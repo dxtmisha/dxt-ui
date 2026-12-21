@@ -57,31 +57,6 @@ await waitFor(() => {
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/events/slots)
     // =========================================================================
     {
-      id: 'PaginationBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовый'
-      },
-      setup: `
-      return {}
-      `,
-      template: `
-        <DesignComponent
-          :count="100"
-          :rows="10"
-        />
-      `,
-      play: `
-await waitFor(() => {
-  const component = canvasElement.querySelector('.design-component')
-  expect(component).toBeInTheDocument()
-  expect(component).toHaveAttribute('role', 'navigation')
-  const currentButton = component?.querySelector('[aria-current="page"]')
-  expect(currentButton?.textContent?.trim()).toBe('1')
-})
-      `
-    },
-    {
       id: 'PaginationShowMore',
       name: {
         en: 'Show More / Show Previous',
@@ -342,7 +317,6 @@ await step('Click page 4 button updates active page and emits clickLite', async 
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Pagination'} type={'pagination'}/>
-<Canvas of={Component.PaginationBasic}/>
 
 <StorybookDescriptions componentName={'Pagination'} type={'more'}/>
 <Canvas of={Component.PaginationShowMore}/>

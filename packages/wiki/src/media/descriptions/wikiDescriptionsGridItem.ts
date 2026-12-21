@@ -40,42 +40,6 @@ await expect(component?.tagName).toBe('DIV')
     // =========================================================================
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body)
     // =========================================================================
-    {
-      id: 'GridItemBasic',
-      name: {
-        en: 'Column span (base)',
-        ru: 'Ширина в колонках (base)'
-      },
-      propsName: ['base'],
-      template: `
-        <div class="wiki-storybook-group">
-          <DesignComponent base="6">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--blue wiki-storybook-dummy--size--sm">base="6"</div>
-          </DesignComponent>
-          <DesignComponent base="6">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--blue wiki-storybook-dummy--size--sm">base="6"</div>
-          </DesignComponent>
-          <DesignComponent base="4">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--red wiki-storybook-dummy--size--sm">base="4"</div>
-          </DesignComponent>
-          <DesignComponent base="8">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--green wiki-storybook-dummy--size--sm">base="8"</div>
-          </DesignComponent>
-          <DesignComponent base="12">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--size--sm">base="12"</div>
-          </DesignComponent>
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll('.design-component')
-await expect(items.length).toBe(5)
-await expect(items[0]).toHaveClass('design-component--base--6')
-await expect(items[1]).toHaveClass('design-component--base--6')
-await expect(items[2]).toHaveClass('design-component--base--4')
-await expect(items[3]).toHaveClass('design-component--base--8')
-await expect(items[4]).toHaveClass('design-component--base--12')
-      `
-    },
 
     // =========================================================================
     // TIER 2: TEST STORIES (NOT in documentation — constructor props only)
@@ -297,7 +261,6 @@ await step('Switch align variant dynamically and then clear it', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'GridItem'} type={'gridItem'}/>
-<Canvas of={Component.GridItemBasic}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>

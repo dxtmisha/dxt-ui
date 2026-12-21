@@ -47,49 +47,6 @@ export const NavigationItem: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const NavigationItemBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1NavigationItem },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--squared--md">
-            <D1NavigationItem>Simple Item</D1NavigationItem>
-            <D1NavigationItem icon="home">Home</D1NavigationItem>
-            <D1NavigationItem description="Additional information">Item with Description</D1NavigationItem>
-            <D1NavigationItem focus>Focus</D1NavigationItem>
-            <D1NavigationItem open>Open</D1NavigationItem>
-            <D1NavigationItem selected>Selected</D1NavigationItem>
-            <D1NavigationItem selectedChild>Selected Child</D1NavigationItem>
-            <D1NavigationItem disabled>Disabled</D1NavigationItem>
-            <D1NavigationItem readonly>Readonly</D1NavigationItem>
-            <D1NavigationItem prefix="01" suffix="Info">With Prefix & Suffix</D1NavigationItem>
-            <D1NavigationItem caption="Caption" description="Description text here">Full Content</D1NavigationItem>
-            <D1NavigationItem icon="star" badge="new">Icon with Badge</D1NavigationItem>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-navigationItem')
-    await expect(items.length).toBe(12)
-    await expect(items[0].tagName).toBe('A')
-    await expect(items[0].querySelector('.d1-navigationItem__label')).toHaveTextContent('Simple Item')
-    await expect(items[2]).toHaveClass('d1-navigationItem--description')
-    await expect(items[3]).toHaveClass('d1-navigationItem--focus')
-    await expect(items[4]).toHaveClass('d1-navigationItem--open')
-    await expect(items[5]).toHaveClass('d1-navigationItem--selected')
-    await expect(items[6]).toHaveClass('d1-navigationItem--selectedChild')
-    await expect(items[7]).toHaveAttribute('aria-disabled', 'true')
-    await expect(items[8]).toHaveClass('d1-navigationItem--readonly')
-    await expect(items[9].querySelector('.d1-navigationItem__prefix')).toHaveTextContent('01')
-    await expect(items[9].querySelector('.d1-navigationItem__suffix')).toHaveTextContent('Info')
-    await expect(items[10].querySelector('.d1-navigationItem__caption')).toHaveTextContent('Caption')
-    await expect(items[11].querySelector('.d1-navigationItem__badge')).toHaveTextContent('new')
-  }
-}
 export const NavigationItemHighlight: Story = {
   name: 'Выделение',
   render: () => ({

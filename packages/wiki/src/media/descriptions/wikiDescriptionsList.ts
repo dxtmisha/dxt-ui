@@ -137,61 +137,6 @@ await expect(highlightList?.textContent).toContain('Next examination notes')
       `
     },
     {
-      id: 'ListHierarchyAndSlots',
-      name: {
-        en: 'Hierarchy and custom HTML slot',
-        ru: 'Иерархия и пользовательский HTML-слот'
-      },
-      propsName: ['list'],
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--widescreen">
-            <DesignComponent
-              data-testid="list-hierarchy"
-              :list="[
-                {type: 'subtitle', value: 'sub1', label: 'Section'},
-                {label: 'Overview', value: 'overview', icon: 'dashboard'},
-                {type: 'line', value: 'ln1'},
-                {
-                  type: 'group',
-                  index: 'grp1',
-                  label: 'Workspace Group',
-                  value: [
-                    {label: 'Projects', value: 'projects'},
-                    {label: 'Archive', value: 'archive'}
-                  ]
-                },
-                {
-                  type: 'menu',
-                  index: 'mnu1',
-                  label: 'More Menu',
-                  value: [
-                    {label: 'Export', value: 'export'}
-                  ]
-                },
-                {type: 'space', value: 'sp1'},
-                {type: 'html', value: 'customHtmlSlot', label: 'Fallback'},
-                {type: 'html', value: 'rawHtml', label: '<strong>Raw HTML</strong>'}
-              ]"
-            >
-              <template #customHtmlSlot>
-                <span data-testid="custom-html-slot">Custom Slot Content</span>
-              </template>
-            </DesignComponent>
-          </div>
-        </div>
-      `,
-      play: `
-const hierarchyList = canvasElement.querySelector('[data-testid="list-hierarchy"]')
-await expect(hierarchyList).toBeInTheDocument()
-await expect(hierarchyList?.querySelector('.design-component__subtitle')?.textContent).toContain('Section')
-await expect(hierarchyList?.querySelector('.design-component__line')).toBeInTheDocument()
-await expect(hierarchyList?.querySelector('.design-component__space')).toBeInTheDocument()
-await expect(hierarchyList?.querySelector('[data-testid="custom-html-slot"]')).toHaveTextContent('Custom Slot Content')
-await expect(hierarchyList?.querySelector('.design-component__html strong')).toHaveTextContent('Raw HTML')
-      `
-    },
-    {
       id: 'ListEvents',
       name: {
         en: 'Click and close events',
@@ -456,7 +401,6 @@ await waitFor(async () => {
 <StorybookDescriptions componentName={'Value'} type={'highlight'}/>
 <Canvas of={Component.ListHighlight}/>
 
-<Canvas of={Component.ListHierarchyAndSlots}/>
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'click'}/>

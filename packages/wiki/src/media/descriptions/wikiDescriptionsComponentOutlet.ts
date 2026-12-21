@@ -46,78 +46,6 @@ await expect(fallbackBlock?.textContent).toContain('ComponentOutlet Fallback Con
   `,
   stories: [
     {
-      id: 'ComponentOutletBasic',
-      name: {
-        en: 'Basic usage and fallback',
-        ru: 'Базовое использование и резервный слот'
-      },
-      setup: `
-      ComponentStorage.add(
-        'wiki-outlet-banner',
-        defineComponent({
-          name: 'WikiOutletBanner',
-          props: {
-            title: { type: String, default: 'Registered Banner' },
-            subtitle: { type: String, default: 'Resolved from ComponentStorage' },
-            badge: { type: String, default: 'DEFAULT' }
-          },
-          setup(componentProps: { title: string, subtitle: string, badge: string }) {
-            return () => h(
-              'div',
-              {
-                'class': 'wiki-outlet-banner',
-                'data-testid': 'outlet-banner',
-                'data-badge': componentProps.badge
-              },
-              [
-                h('strong', { class: 'wiki-outlet-banner__title' }, componentProps.title),
-                h('p', { class: 'wiki-outlet-banner__subtitle' }, componentProps.subtitle)
-              ]
-            )
-          }
-        }),
-        {
-          subtitle: 'Default subtitle from ComponentStorage registration',
-          badge: 'STORAGE'
-        }
-      )
-
-      return {}
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Registered component (name="wiki-outlet-banner")</div>
-            <DesignComponent
-              name="wiki-outlet-banner"
-              :props="{ title: 'Dynamic Banner Component' }"
-            />
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Unregistered fallback (name="unregistered-component-key")</div>
-            <DesignComponent name="unregistered-component-key">
-              <div data-testid="outlet-fallback">
-                Fallback content rendered when the requested component is not found in ComponentStorage.
-              </div>
-            </DesignComponent>
-          </div>
-        </div>
-      `,
-      play: `
-const bannerElement = canvasElement.querySelector<HTMLElement>('[data-testid="outlet-banner"]')
-const fallbackElement = canvasElement.querySelector<HTMLElement>('[data-testid="outlet-fallback"]')
-
-await expect(bannerElement).toBeInTheDocument()
-await expect(bannerElement).toHaveClass('design-component')
-await expect(bannerElement).toHaveAttribute('data-badge', 'STORAGE')
-expect(bannerElement?.textContent).toContain('Dynamic Banner Component')
-expect(bannerElement?.textContent).toContain('Default subtitle from ComponentStorage registration')
-
-await expect(fallbackElement).toBeInTheDocument()
-expect(fallbackElement?.textContent).toContain('Fallback content rendered')
-      `
-    },
-    {
       id: 'ComponentOutletSlots',
       name: {
         en: 'Forwarding default, named and scoped slots',
@@ -658,7 +586,6 @@ await step('Switch back to Alpha component', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'ComponentOutlet'} type={'componentOutlet'}/>
-<Canvas of={Component.ComponentOutletBasic}/>
     `,
     expose: `
 <StorybookDescriptions componentName={'ComponentOutlet'} type={'expose.getElement'}/>

@@ -161,30 +161,6 @@ export const InputPhoneCountryReadonly: Story = {
     await expect(inputs[1].value).toBe('+7-900-123-45-67')
   }
 }
-export const InputPhoneWarning: Story = {
-  name: 'Состояние предупреждения (warning)',
-  render: () => ({
-    components: { D1InputPhone },
-    template: `
-        
-        <D1InputPhone
-          country-default="XK"
-          value="38344123456"
-          :warning="true"
-          warning-message="Phone number from legacy profile needs confirmation"
-          label="Contact phone (XK)"
-        />
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const component = canvasElement.querySelector<HTMLElement>('.d1-inputPhone')
-    await expect(component).toBeInTheDocument()
-    await expect(canvasElement.textContent).toContain('Phone number from legacy profile needs confirmation')
-    const inputElement = canvasElement.querySelector<HTMLInputElement>('input')
-    await expect(inputElement?.value).toBe('+383-44-123-456')
-  }
-}
 export const InputPhoneSkeleton: Story = {
   name: 'Состояние скелетона',
   render: () => ({

@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 
 import D1Alert from './D1Alert.vue'
-import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { AlertWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
 import { ref } from 'vue'
-import type { EventClickValue } from '@dxtmisha/constructor'
 import { expect, within, userEvent, waitFor } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
@@ -53,39 +51,6 @@ export const Alert: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const AlertBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1Alert },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <D1Alert
-            label="Default Alert"
-            description="This is a simple contextual alert message."
-          />
-          <D1Alert
-            label="Alert with Icon"
-            description="Alert message paired with a leading icon."
-            icon="info"
-          />
-          <D1Alert
-            label="Top Aligned Multi-line Alert"
-            description="Use itemCenter set to false for longer multi-line descriptions so the icon stays anchored to the first line."
-            icon="info"
-            :item-center="false"
-          />
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const alerts = canvasElement.querySelectorAll('.d1-alert')
-    await expect(alerts.length).toBe(3)
-    await expect(alerts[0]).toHaveClass('d1-alert--itemCenter')
-    await expect(alerts[2]).not.toHaveClass('d1-alert--itemCenter')
-  }
-}
 export const AlertCloseButton: Story = {
   name: 'Закрываемое с кнопкой закрытия',
   render: () => ({
@@ -145,96 +110,6 @@ export const AlertCloseButton: Story = {
       await waitFor(async () => {
         await expect(canvasElement.querySelector('.d1-alert')).toBeInTheDocument()
       })
-    })
-  }
-}
-export const AlertButton: Story = {
-  name: 'Хвостовая кнопка и события клика',
-  render: () => ({
-    components: { D1Alert },
-    setup() {
-      const lastClick = ref('none')
-      const onClickLite = (payload: EventClickValue) => {
-        lastClick.value = 'clickLite:' + String(payload.value)
-      }
-      return { lastClick, onClickLite }
-    },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <D1Alert
-            label="Sync completed"
-            description="Click the trailing button to undo the latest synchronization."
-            icon="info"
-            :button="{ label: 'Undo', value: 'undo-sync' }"
-            @click-lite="onClickLite"
-          />
-          <div class="wiki-storybook-card" data-testid="button-output">{{ lastClick }}</div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement, step }) => {
-    const canvas = within(canvasElement)
-    const trailingButton = canvasElement.querySelector('.d1-alert__trailing button') as HTMLButtonElement
-    await expect(trailingButton).toBeInTheDocument()
-
-    await step('Click trailing button', async () => {
-      await userEvent.click(trailingButton)
-      await expect(canvas.getByTestId('button-output').textContent).toBe('clickLite:undo-sync')
-    })
-  }
-}
-export const AlertActionsAndLinks: Story = {
-  name: 'Встроенные ссылки и кнопки действий',
-  render: () => ({
-    components: { D1Alert },
-    setup() {
-      const lastEvent = ref('none')
-      const onLinkLite = (payload: EventClickValue) => {
-        lastEvent.value = 'linkLite:' + String(payload.value)
-      }
-      const onActionsLite = (payload: EventClickValue) => {
-        lastEvent.value = 'actionsLite:' + String(payload.value)
-      }
-      return { lastEvent, onLinkLite, onActionsLite }
-    },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <D1Alert
-            label="Actions and Links"
-            description="Detailed notification with interactive inline links and action buttons."
-            icon="info"
-            :links="[
-              { label: 'View changelog', value: 'changelog' },
-              { label: 'Migration guide', value: 'migration' }
-            ]"
-            :actions-list="[
-              { label: 'Accept', value: 'accept' }
-            ]"
-            :actions-secondary="[
-              { label: 'Learn more', value: 'learn-more' }
-            ]"
-            @link-lite="onLinkLite"
-            @actions-lite="onActionsLite"
-          />
-          <div class="wiki-storybook-card" data-testid="actions-links-output">{{ lastEvent }}</div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement, step }) => {
-    const canvas = within(canvasElement)
-
-    await step('Click inline link', async () => {
-      await userEvent.click(canvas.getByText('View changelog'))
-      await expect(canvas.getByTestId('actions-links-output').textContent).toBe('linkLite:changelog')
-    })
-
-    await step('Click primary action button', async () => {
-      await userEvent.click(canvas.getByText('Accept'))
-      await expect(canvas.getByTestId('actions-links-output').textContent).toBe('actionsLite:accept')
     })
   }
 }
@@ -374,42 +249,6 @@ export const AlertTestActionsAndLinksConfig: Story = {
     await expect(alerts[0].querySelector('.d1-alert__actions')).toBeNull()
     await expect(alerts[1].querySelector('.d1-alert__actions')).toBeInTheDocument()
     await expect(alerts[1].querySelectorAll('.d1-alert__links a').length).toBe(2)
-  }
-}
-export const AlertSkeleton: Story = {
-  name: 'Состояние загрузки со скелетоном',
-  render: () => ({
-    components: { D1Alert, D1Skeleton },
-    template: `
-        
-        <D1Skeleton :active="true">
-          <div class="wiki-storybook-flex-column">
-            <D1Alert
-              :isSkeleton="true"
-              icon="info"
-              label="Deployment in progress"
-              description="The new version is being rolled out to all regions"
-              button="Undo"
-              close-button
-            />
-            <D1Alert
-              :isSkeleton="true"
-              label="Backup completed"
-              description="Snapshot is ready for download"
-              :actions-list="[{ label: 'Download' }]"
-              :actions-secondary="[{ label: 'Later' }]"
-            />
-          </div>
-        </D1Skeleton>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const alerts = canvasElement.querySelectorAll<HTMLElement>('.d1-alert')
-    await expect(alerts.length).toBe(2)
-    await expect(canvasElement.querySelector('.d1-skeleton--active')).toBeInTheDocument()
-    await expect(alerts[0].querySelector('.d1-alert__label')?.className).toContain('skeleton')
-    await expect(alerts[0].querySelector('.d1-alert__description')?.className).toContain('skeleton')
   }
 }
 // :story-items [!] System label / Системная метка

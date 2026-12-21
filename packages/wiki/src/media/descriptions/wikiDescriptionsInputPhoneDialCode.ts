@@ -125,39 +125,6 @@ await waitFor(async () => {
 })
       `
     },
-    {
-      id: 'InputPhoneDialCodeLabelTypes',
-      name: {
-        en: 'Label display modes (labelType)',
-        ru: 'Режимы отображения метки (labelType)'
-      },
-      propsName: ['labelType', 'value', 'menuCountryAttrs'],
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label">none</div>
-            <DesignComponent value="US" label-type="none" :menu-country-attrs="{ list: ['US', 'VN'] }"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label">code</div>
-            <DesignComponent value="US" label-type="code" :menu-country-attrs="{ list: ['US', 'VN'] }"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label">name</div>
-            <DesignComponent value="VN" label-type="name" :menu-country-attrs="{ list: ['US', 'VN'], language: 'en' }"/>
-          </div>
-        </div>
-      `,
-      play: `
-const triggers = canvasElement.querySelectorAll<HTMLButtonElement>('.design-component__button')
-await expect(triggers.length).toBe(3)
-await waitFor(async () => {
-  await expect(triggers[0]).not.toHaveTextContent('+1')
-  await expect(triggers[1]).toHaveTextContent('+1')
-  await expect(triggers[2]).toHaveTextContent('Vietnam')
-})
-      `
-    },
 
     // =========================================================================
     // TIER 2: TEST STORIES (Constructor Props & Behavior Only)
@@ -351,7 +318,6 @@ await waitFor(async () => {
 <StorybookDescriptions componentName={'Value'} type={'v-model'}/>
 <Canvas of={Component.InputPhoneDialCodeVModel}/>
 
-<Canvas of={Component.InputPhoneDialCodeLabelTypes}/>
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'click'}/>

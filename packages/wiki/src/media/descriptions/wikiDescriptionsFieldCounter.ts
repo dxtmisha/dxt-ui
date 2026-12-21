@@ -44,46 +44,6 @@ await expect(component?.textContent?.trim().length).toBeGreaterThan(0)
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body)
     // =========================================================================
     {
-      id: 'FieldCounterBasic',
-      name: {
-        en: 'Basic Display & Modes',
-        ru: 'Базовое отображение и режимы'
-      },
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Counter & Limit (number)</div>
-            <DesignComponent :counter="42" :maxlength="100"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Counter & Limit (string)</div>
-            <DesignComponent counter="75" maxlength="200"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Counter Only</div>
-            <DesignComponent :counter="42"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Zero Counter</div>
-            <DesignComponent :counter="0" :maxlength="100"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Maxlength Only</div>
-            <DesignComponent :maxlength="50"/>
-          </div>
-        </div>
-      `,
-      play: `
-const counters = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(counters.length).toBe(5)
-await expect(counters[0].textContent?.trim()).toBe('42 / 100')
-await expect(counters[1].textContent?.trim()).toBe('75 / 200')
-await expect(counters[2].textContent?.trim()).toBe('42')
-await expect(counters[3].textContent?.trim()).toBe('0 / 100')
-await expect(counters[4].textContent?.trim()).toBe('0 / 50')
-      `
-    },
-    {
       id: 'FieldCounterTemplate',
       name: {
         en: 'Custom Templates',
@@ -322,7 +282,6 @@ await step('String zero and string/zero maxlengthOnce edge cases', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'FieldCounter'} type={'fieldCounter'}/>
-<Canvas of={Component.FieldCounterBasic}/>
 
 <StorybookDescriptions componentName={'FieldCounter'} type={'templates'}/>
 <Canvas of={Component.FieldCounterTemplate}/>

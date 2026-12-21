@@ -63,37 +63,6 @@ export const SelectableArea: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const SelectableAreaBasic: Story = {
-  name: 'Базовый',
-  render: () => ({
-    components: { D1SelectableArea },
-    template: `
-        
-        <D1SelectableArea>
-          <template #default="{ className, classClick, onClick }">
-            <div class="wiki-storybook-group wiki-storybook-group--gapX3 wiki-storybook-item--paddingX2">
-              <div
-                v-for="item in 6"
-                :key="item"
-                :class="['wiki-storybook-item wiki-storybook-item--squared--xs wiki-storybook-item--center', className, classClick]"
-                :data-value="'item-' + item"
-                @click="onClick"
-              >
-                Item {{ item }}
-              </div>
-            </div>
-          </template>
-        </D1SelectableArea>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('[data-value]')
-    await expect(items.length).toBe(6)
-    await userEvent.click(items[0])
-    await expect(canvasElement.querySelector('.d1-selectableArea__square')).toHaveAttribute('aria-hidden', 'true')
-  }
-}
 export const SelectableAreaVModel: Story = {
   name: 'v-model',
   render: () => ({

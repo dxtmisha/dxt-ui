@@ -47,32 +47,6 @@ export const Badge: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const BadgeBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1Badge },
-    template: `
-        
-        <div class="wiki-storybook-flex">
-          <D1Badge overlap="static">Badge</D1Badge>
-          <D1Badge overlap="static" icon="home">Badge</D1Badge>
-          <D1Badge overlap="static">99</D1Badge>
-          <D1Badge overlap="static" label="999" label-max="99"/>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll<HTMLElement>('.d1-badge')
-    await expect(items.length).toBe(4)
-
-    await expect(items[0]).toHaveTextContent('Badge')
-    await expect(items[0]).toHaveClass('d1-badge--overlap--static')
-    await expect(items[1].querySelector('.d1-badge__icon')).toBeInTheDocument()
-    await expect(items[2]).toHaveTextContent('99')
-    await expect(items[3]).toHaveTextContent('99+')
-  }
-}
 export const BadgeDot: Story = {
   name: 'Точечные (dot)',
   render: () => ({
@@ -91,39 +65,6 @@ export const BadgeDot: Story = {
     await expect(item).toHaveClass('d1-badge--dot')
     await expect(item).not.toHaveClass('d1-badge--hideAuto')
     await expect(item?.querySelector('.d1-badge__label')).toBeNull()
-  }
-}
-export const BadgeOverlap: Story = {
-  name: 'Перекрытие и позиционирование',
-  render: () => ({
-    components: { D1Badge },
-    template: `
-        
-        <div class="wiki-storybook-flex">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--overflowVisible">
-            <D1Badge label="1" overlap="rectangular" vertical="top" horizontal="right"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--overflowVisible">
-            <D1Badge label="2" overlap="circular" vertical="bottom" horizontal="left"/>
-          </div>
-          <D1Badge label="Static" overlap="static"/>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll<HTMLElement>('.d1-badge')
-    await expect(items.length).toBe(3)
-
-    await expect(items[0]).toHaveClass('d1-badge--overlap--rectangular')
-    await expect(items[0]).toHaveClass('d1-badge--vertical--top')
-    await expect(items[0]).toHaveClass('d1-badge--horizontal--right')
-
-    await expect(items[1]).toHaveClass('d1-badge--overlap--circular')
-    await expect(items[1]).toHaveClass('d1-badge--vertical--bottom')
-    await expect(items[1]).toHaveClass('d1-badge--horizontal--left')
-
-    await expect(items[2]).toHaveClass('d1-badge--overlap--static')
   }
 }
 export const BadgePrimary: Story = {

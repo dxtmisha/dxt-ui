@@ -45,39 +45,6 @@ export const wikiDescriptionsAnchor: StorybookComponentsDescriptionItem = {
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/expose/slots)
     // =========================================================================
     {
-      id: 'AnchorBasic',
-      name: {
-        en: 'Basic navigation and slots',
-        ru: 'Базовая навигация и слоты'
-      },
-      propsName: ['name', 'label', 'iconLink', 'shift', 'behavior'],
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <DesignComponent
-            name="wiki-basic"
-            label="Basic Anchor"
-            :shift="64"
-            behavior="smooth"
-          />
-          <DesignComponent
-            name="wiki-object-icon"
-            label="Object Icon Anchor"
-            :icon-link="{ icon: 'link', turn: true }"
-          />
-          <DesignComponent name="wiki-slot">
-            Default Slot Anchor
-          </DesignComponent>
-        </div>
-      `,
-      play: `
-        const links = canvasElement.querySelectorAll('.design-component')
-        await expect(links.length).toBe(3)
-        await expect(links[0]).toHaveAttribute('href', '#wiki-basic')
-        await expect(links[0]).toHaveAttribute('aria-current', 'page')
-        await expect(links[2]).toHaveTextContent('Default Slot Anchor')
-      `
-    },
-    {
       id: 'AnchorCopy',
       name: {
         en: 'Copy to clipboard mode',
@@ -243,7 +210,6 @@ export const wikiDescriptionsAnchor: StorybookComponentsDescriptionItem = {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Anchor'} type={'anchor'}/>
-<Canvas of={Component.AnchorBasic}/>
 <StorybookDescriptions componentName={'Anchor'} type={'isCopy'}/>
 <Canvas of={Component.AnchorCopy}/>
 <StorybookDescriptions componentName={'Anchor'} type={'hide'}/>

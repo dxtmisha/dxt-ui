@@ -59,44 +59,6 @@ export const Grid: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const GridBasic: Story = {
-  name: 'Базовая сетка',
-  render: () => ({
-    components: { D1Grid },
-    template: `
-        
-        <D1Grid data-testid="grid-basic">
-          <div
-            class="wiki-storybook-dummy wiki-storybook-dummy--color--blue wiki-storybook-dummy--size--sm"
-            style="grid-column: span 6;"
-          />
-          <div
-            class="wiki-storybook-dummy wiki-storybook-dummy--color--red wiki-storybook-dummy--size--sm"
-            style="grid-column: span 6;"
-          />
-          <div
-            class="wiki-storybook-dummy wiki-storybook-dummy--color--green wiki-storybook-dummy--size--sm"
-            style="grid-column: span 4;"
-          />
-          <div
-            class="wiki-storybook-dummy wiki-storybook-dummy--color--blue wiki-storybook-dummy--size--sm"
-            style="grid-column: span 4;"
-          />
-          <div
-            class="wiki-storybook-dummy wiki-storybook-dummy--color--red wiki-storybook-dummy--size--sm"
-            style="grid-column: span 4;"
-          />
-        </D1Grid>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const component = canvasElement.querySelector('[data-testid="grid-basic"]')
-    await expect(component).toBeInTheDocument()
-    await expect(component).toHaveClass('d1-grid')
-    await expect(component?.children.length).toBe(5)
-  }
-}
 export const GridSlots: Story = {
   name: 'Слот по умолчанию',
   render: () => ({

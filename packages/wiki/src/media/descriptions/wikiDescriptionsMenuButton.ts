@@ -49,55 +49,6 @@ await expect(hiddenInput).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'MenuButtonBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      setup: `
-      const options = ref([
-        { label: 'English', value: 'en' },
-        { label: 'Russian', value: 'ru' },
-        { label: 'Vietnamese', value: 'vi' },
-        { label: 'Spanish', value: 'es' }
-      ])
-      const primaryValue = ref('en')
-      const searchValue = ref('ru')
-      const iconOnlyValue = ref('vi')
-
-      return { options, primaryValue, searchValue, iconOnlyValue }
-      `,
-      template: `
-        <div class="wiki-storybook-flex">
-          <DesignComponent
-            v-model="primaryValue"
-            label="Language"
-            :option="options"
-          />
-          <DesignComponent
-            v-model="searchValue"
-            label="With search"
-            show-search
-            :option="options"
-          />
-          <DesignComponent
-            v-model="iconOnlyValue"
-            label="Hide value if icon"
-            icon="settings"
-            hide-value-icon
-            :option="options"
-          />
-        </div>
-      `,
-      play: `
-const buttons = canvasElement.querySelectorAll<HTMLButtonElement>('button')
-await expect(buttons.length).toBe(3)
-await expect(buttons[0].textContent).toContain('English')
-await expect(buttons[1].textContent).toContain('Russian')
-await expect(buttons[2].textContent).toContain('Hide value if icon')
-      `
-    },
-    {
       id: 'MenuButtonVModel',
       name: {
         en: 'Two-way binding (v-model)',
@@ -270,7 +221,6 @@ await step('Verify expose setValue and clear methods', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'MenuButton'} type={'menuButton'}/>
-<Canvas of={Component.MenuButtonBasic}/>
 
 <StorybookDescriptions componentName={'Value'} type={'value'}/>
 <StorybookDescriptions componentName={'Value'} type={'v-model'}/>

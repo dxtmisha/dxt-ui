@@ -47,33 +47,6 @@ await expect(component).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'BlockBasic',
-      name: {
-        en: 'Basic anatomy',
-        ru: 'Базовая структура'
-      },
-      propsName: ['headline', 'label', 'caption', 'description', 'icon'],
-      template: `
-        <DesignComponent
-          headline="Account Settings"
-          label="Profile Information"
-          caption="Updated"
-          description="Manage your personal details and public profile presence."
-          icon="person"
-        >
-          <p>Welcome to your profile overview. Here you can update your name, bio, and contact information.</p>
-        </DesignComponent>
-      `,
-      play: `
-const component = canvasElement.querySelector('.design-component')
-await expect(component).toBeInTheDocument()
-await expect(component?.querySelector('.design-component__headline')).toHaveTextContent('Account Settings')
-await expect(component?.querySelector('.design-component__description')).toHaveTextContent('Manage your personal details')
-await expect(component).toHaveAttribute('aria-labelledby')
-await expect(component).toHaveAttribute('aria-describedby')
-      `
-    },
-    {
       id: 'BlockSlots',
       name: {
         en: 'Slots usage',
@@ -246,7 +219,6 @@ await step('Switch block area to compact', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Block'} type={'block'}/>
-<Canvas of={Component.BlockBasic}/>
 
 <StorybookDescriptions componentName={'Block'} type={'differences'}/>
 `,

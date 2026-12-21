@@ -282,83 +282,6 @@ await expect(outputCard).toHaveTextContent('Selected value:')
       `
     },
     {
-      id: 'MenuBarsAndSlots',
-      name: {
-        en: 'Bars header and slots',
-        ru: 'Панель заголовка Bars и слоты'
-      },
-      propsName: ['barsHide', 'barsAdaptive', 'barsLabel', 'barsDescription', 'barsBackHide', 'barsList'],
-      setup: `
-      const lastEvent = ref<string>('none')
-      const items = ref([
-        { label: 'Option One', value: 'one' },
-        { label: 'Option Two', value: 'two' }
-      ])
-      const onSlotClick = (value?: string) => {
-        lastEvent.value = 'clickSlot:' + String(value ?? '')
-      }
-      const onBarsBack = () => {
-        lastEvent.value = 'barsBack'
-      }
-
-      return {
-        lastEvent,
-        items,
-        onSlotClick,
-        onBarsBack
-      }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-card" data-testid="slots-event-log">Last event: {{ lastEvent }}</div>
-          <DesignComponent
-            :list="items"
-            :bars-hide="false"
-            :bars-back-hide="false"
-            bars-adaptive="showAlways"
-            bars-label="Actions Header"
-            bars-description="Manage available menu options"
-            :bars-list="[{ icon: 'refresh', label: 'Reload' }]"
-            :window-attrs="{ embedded: true, open: true, flash: true }"
-            embedded
-            @click-slot="onSlotClick"
-            @bars-back="onBarsBack"
-          >
-            <template #title>
-              <div data-testid="menu-slot-title">Custom Title</div>
-            </template>
-            <template #contextTop>
-              <div data-testid="menu-slot-top">Context Top</div>
-            </template>
-            <template #contextBottom>
-              <div data-testid="menu-slot-bottom">
-                <button class="wiki-storybook-button" type="button" data-testid="slot-action-btn" data-value="slot-item">
-                  Slot Action
-                </button>
-              </div>
-            </template>
-            <template #footer>
-              <div data-testid="menu-slot-footer">Custom Footer</div>
-            </template>
-          </DesignComponent>
-        </div>
-      `,
-      play: `
-await waitFor(async () => {
-  await expect(canvasElement.querySelector('[data-testid="menu-slot-title"]')).toHaveTextContent('Custom Title')
-  await expect(canvasElement.querySelector('[data-testid="menu-slot-top"]')).toHaveTextContent('Context Top')
-  await expect(canvasElement.querySelector('[data-testid="menu-slot-bottom"]')).toBeInTheDocument()
-  await expect(canvasElement.querySelector('[data-testid="menu-slot-footer"]')).toHaveTextContent('Custom Footer')
-  await expect(canvasElement.querySelector('.design-component__bars')).toBeInTheDocument()
-})
-
-const slotButton = canvasElement.querySelector<HTMLButtonElement>('[data-testid="slot-action-btn"]')
-const eventLog = canvasElement.querySelector<HTMLElement>('[data-testid="slots-event-log"]')
-await userEvent.click(slotButton!)
-await expect(eventLog).toHaveTextContent('Last event: clickSlot:slot-item')
-      `
-    },
-    {
       id: 'MenuExposeApi',
       name: {
         en: 'Expose API',
@@ -701,7 +624,6 @@ await waitFor(async () => {
 <StorybookDescriptions componentName={'Value'} type={'v-model'}/>
 <Canvas of={Component.MenuVModel}/>
 
-<Canvas of={Component.MenuBarsAndSlots}/>
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'click'}/>

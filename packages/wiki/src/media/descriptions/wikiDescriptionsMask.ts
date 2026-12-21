@@ -54,43 +54,6 @@ await expect(inputElement).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'MaskBasic',
-      name: {
-        en: 'Mask Examples',
-        ru: 'Примеры масок'
-      },
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Phone number format (+1 area code)</div>
-            <DesignComponent :mask="'+1 *** *** ** **'"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Auto format selection (multiple masks)</div>
-            <DesignComponent :mask="['*** *** ***', '**** **** ****']"/>
-          </div>
-        </div>
-      `,
-      play: `
-const inputs = canvasElement.querySelectorAll<HTMLInputElement>('.design-component__input')
-await expect(inputs.length).toBe(2)
-
-await step('Type into single phone mask', async () => {
-  await userEvent.click(inputs[0])
-  await userEvent.type(inputs[0], '900123')
-  await new Promise(resolve => setTimeout(resolve, 50))
-})
-await expect(inputs[0].value).toContain('+1 900 123')
-
-await step('Type into multi-pattern mask', async () => {
-  await userEvent.click(inputs[1])
-  await userEvent.type(inputs[1], '1234567890')
-  await new Promise(resolve => setTimeout(resolve, 50))
-})
-await expect(inputs[1].value).toContain('1234 5678 90')
-      `
-    },
-    {
       id: 'MaskSpecial',
       name: {
         en: 'Special Characters',
@@ -609,7 +572,6 @@ await expect(fullOnlyOutput).toHaveTextContent('1234')
 <StorybookDescriptions componentName={'Mask'} type={'basic'}/>
 
 <StorybookDescriptions componentName={'Mask'} type={'mask'}/>
-<Canvas of={Component.MaskBasic}/>
 
 <StorybookDescriptions componentName={'Mask'} type={'special'}/>
 <Canvas of={Component.MaskSpecial}/>

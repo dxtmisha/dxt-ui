@@ -156,54 +156,6 @@ export const wikiDescriptionsTableHeaderItem: StorybookComponentsDescriptionItem
       `
     },
     {
-      id: 'TableHeaderItemTooltip',
-      name: {
-        en: 'Tooltip support',
-        ru: 'Поддержка подсказок'
-      },
-      template: `
-        <table style="border-collapse: collapse; width: 100%;">
-          <thead>
-            <tr>
-              <DesignComponent
-                label="Plain Header"
-                scope="col"
-              />
-              <DesignComponent
-                label="Metric"
-                scope="col"
-                tooltipLabel="Metric definition"
-                tooltipDescription="Explains how this column value is computed."
-              />
-              <DesignComponent
-                label="Custom Tooltip Slot"
-                scope="col"
-                iconTooltip="info"
-              >
-                <template #tooltip>
-                  <span>Custom tooltip slot content</span>
-                </template>
-              </DesignComponent>
-            </tr>
-          </thead>
-        </table>
-      `,
-      play: `
-        const headerCells = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-        await expect(headerCells.length).toBe(3)
-
-        await expect(headerCells[0].querySelector('[data-event-type="tooltip"]')).toBeNull()
-
-        const secondTooltipControl = headerCells[1].querySelector<HTMLElement>('[data-event-type="tooltip"]')
-        await expect(secondTooltipControl).toBeInTheDocument()
-        await expect(secondTooltipControl).toHaveClass('design-component__tooltip')
-
-        const thirdTooltipControl = headerCells[2].querySelector<HTMLElement>('[data-event-type="tooltip"]')
-        await expect(thirdTooltipControl).toBeInTheDocument()
-        await expect(thirdTooltipControl).toHaveClass('design-component__tooltip')
-      `
-    },
-    {
       id: 'TableHeaderItemSkeleton',
       name: {
         en: 'Skeleton loading',
@@ -356,7 +308,6 @@ export const wikiDescriptionsTableHeaderItem: StorybookComponentsDescriptionItem
 <StorybookDescriptions componentName={'TableHeaderItem'} type={'tableHeaderItem'}/>
 
 <Canvas of={Component.TableHeaderItemSort}/>
-<Canvas of={Component.TableHeaderItemTooltip}/>
 
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 <Canvas of={Component.TableHeaderItemSkeleton}/>

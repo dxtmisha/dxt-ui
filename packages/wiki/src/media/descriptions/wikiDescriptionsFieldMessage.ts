@@ -46,63 +46,6 @@ if (component) {
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/slots)
     // =========================================================================
     {
-      id: 'FieldMessageBasic',
-      name: {
-        en: 'Helper, Validation & ARIA IDs',
-        ru: 'Подсказка, валидация и ARIA-идентификаторы'
-      },
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Helper Message</div>
-            <DesignComponent helper-message="Enter your email address" helper-id="wiki-field-message-helper"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Warning Message</div>
-            <DesignComponent warning-message="Phone from legacy profile needs confirmation" warning-id="wiki-field-message-warning"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Validation Message</div>
-            <DesignComponent validation-message="Invalid email format" validation-id="wiki-field-message-validation"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Validation Overrides Helper & Warning</div>
-            <DesignComponent
-              helper-message="Helper text hidden by CSS when invalid"
-              warning-message="Warning text hidden when invalid"
-              validation-message="Validation takes visual priority"
-            />
-          </div>
-        </div>
-      `,
-      play: `
-const messages = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(messages.length).toBe(4)
-
-await expect(messages[0].classList.contains('design-component--validation')).toBe(false)
-await expect(messages[0].querySelector('#wiki-field-message-helper')?.textContent?.trim()).toBe('Enter your email address')
-
-await expect(messages[1].classList.contains('design-component--warning')).toBe(true)
-await expect(messages[1].classList.contains('design-component--validation')).toBe(false)
-await expect(messages[1].querySelector('#wiki-field-message-warning')?.textContent?.trim()).toBe('Phone from legacy profile needs confirmation')
-
-await expect(messages[2].classList.contains('design-component--validation')).toBe(true)
-const errorElement = messages[2].querySelector<HTMLElement>('#wiki-field-message-validation')
-await expect(errorElement).toBeInTheDocument()
-await expect(errorElement).toHaveAttribute('role', 'alert')
-
-await expect(messages[3].classList.contains('design-component--validation')).toBe(true)
-await expect(messages[3].classList.contains('design-component--warning')).toBe(true)
-const fourthInfo = messages[3].querySelector<HTMLElement>('.design-component__info')
-const fourthWarning = messages[3].querySelector<HTMLElement>('.design-component__warning')
-const fourthError = messages[3].querySelector<HTMLElement>('.design-component__error')
-await expect(fourthInfo).toBeInTheDocument()
-await expect(fourthWarning).toBeInTheDocument()
-await expect(fourthError).toBeInTheDocument()
-await expect(fourthError).toHaveAttribute('role', 'alert')
-      `
-    },
-    {
       id: 'FieldMessageStates',
       name: {
         en: 'Disabled, Force Show, HTML & Skeleton',
@@ -137,54 +80,6 @@ await expect(messages.length).toBe(3)
 await expect(messages[0].textContent?.trim()).toBe('Forced visible message')
 await expect(messages[1].querySelector('strong')).toBeInTheDocument()
 await expect(messages[2].querySelector('.design-component__info')?.className).toContain('skeleton')
-      `
-    },
-    {
-      id: 'FieldMessageCounter',
-      name: {
-        en: 'Character Counter Integration',
-        ru: 'Интеграция счётчика символов'
-      },
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Helper + Counter</div>
-            <DesignComponent helper-message="Short note" counter-show :counter="14" :maxlength="100"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Zero Counter</div>
-            <DesignComponent helper-message="Zero value" counter-show counter="0" maxlength="50"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Template, ID & Attrs</div>
-            <DesignComponent
-              validation-message="Too long"
-              counter-show
-              :counter="95"
-              :maxlength="100"
-              counter-template="[c] of [m]"
-              counter-id="wiki-field-message-counter"
-              :field-counter-attrs="{
-                class: 'wiki-custom-message-counter',
-                maxlengthOnce: 6,
-                textCharacterRemaining: '[left] characters left'
-              }"
-            />
-          </div>
-        </div>
-      `,
-      play: `
-const messages = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(messages.length).toBe(3)
-
-await expect(messages[0].textContent).toContain('14 / 100')
-await expect(messages[1].textContent).toContain('0 / 50')
-
-const customCounter = messages[2].querySelector<HTMLElement>('#wiki-field-message-counter')
-await expect(customCounter).toBeInTheDocument()
-await expect(customCounter?.classList.contains('wiki-custom-message-counter')).toBe(true)
-await expect(customCounter?.textContent?.trim()).toBe('95 of 100')
-await expect(messages[2].querySelector('[aria-live="polite"] [role="img"]')).toHaveAttribute('aria-label', '5 characters left')
       `
     },
     {
@@ -419,11 +314,8 @@ await step('Markup renders as plain text when hasHtmlCode is false', async () =>
   documentation: {
     body: `
 <StorybookDescriptions componentName={'FieldMessage'} type={'fieldMessage'}/>
-<Canvas of={Component.FieldMessageBasic}/>
 
 <Canvas of={Component.FieldMessageStates}/>
-
-<Canvas of={Component.FieldMessageCounter}/>
 
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
     `,

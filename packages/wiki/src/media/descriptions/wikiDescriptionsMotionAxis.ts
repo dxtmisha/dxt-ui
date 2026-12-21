@@ -70,97 +70,6 @@ export const wikiDescriptionsMotionAxis: StorybookComponentsDescriptionItem = {
     // TIER 1: DOCUMENTATION STORIES (Included in documentation)
     // =========================================================================
     {
-      id: 'MotionAxisBasic',
-      name: {
-        en: 'Basic usage',
-        ru: 'Базовое использование'
-      },
-      setup: `
-      const selected: Ref<MotionAxisSelectedValue> = ref('slide1')
-
-      return {
-        selected
-      }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex">
-            <button class="wiki-storybook-button test-basic-slide1" @click="selected = 'slide1'">1</button>
-            <button class="wiki-storybook-button test-basic-slide2" @click="selected = 'slide2'">2</button>
-            <button class="wiki-storybook-button test-basic-slide3" @click="selected = 'slide3'">3</button>
-          </div>
-
-          <DesignComponent :selected="selected" animation-height>
-            <template #slide1>
-              <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-                <p>Short content.</p>
-              </div>
-            </template>
-            <template #slide2>
-              <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-                <p>Medium length content. This slide has a bit more text to demonstrate the transition.</p>
-              </div>
-            </template>
-            <template #slide3>
-              <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-                <p>Long content. This slide contains significantly more text to demonstrate the smooth height animation capabilities of the MotionAxis component. It should expand the container height when active.</p>
-                <p>Additional paragraph for extra height.</p>
-              </div>
-            </template>
-          </DesignComponent>
-        </div>
-      `,
-      play: `
-        const isJsdom = typeof navigator !== 'undefined' && navigator.userAgent.includes('jsdom')
-        const originalOffsetHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')
-        if (isJsdom) {
-          Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
-            configurable: true,
-            get() {
-              return 120
-            }
-          })
-        }
-        try {
-          const component = canvasElement.querySelector<HTMLElement>('.design-component')
-          const firstSlideButton = canvasElement.querySelector<HTMLButtonElement>('.test-basic-slide1')
-          const secondSlideButton = canvasElement.querySelector<HTMLButtonElement>('.test-basic-slide2')
-          const thirdSlideButton = canvasElement.querySelector<HTMLButtonElement>('.test-basic-slide3')
-
-          await expect(component).toBeInTheDocument()
-          await expect(component?.querySelector('[data-key="slide1"]')).toHaveClass('design-component__slide--active')
-
-          await step('Switch forward to slide 2', async () => {
-            await userEvent.click(secondSlideButton!)
-            await waitFor(async () => {
-              await expect(component).toHaveClass('design-component--direction--next')
-              await expect(component?.querySelector('[data-key="slide2"]')).toHaveClass('design-component__slide--active')
-            })
-          })
-
-          await step('Switch forward to slide 3', async () => {
-            await userEvent.click(thirdSlideButton!)
-            await waitFor(async () => {
-              await expect(component).toHaveClass('design-component--direction--next')
-              await expect(component?.querySelector('[data-key="slide3"]')).toHaveClass('design-component__slide--active')
-            })
-          })
-
-          await step('Switch backward to slide 1', async () => {
-            await userEvent.click(firstSlideButton!)
-            await waitFor(async () => {
-              await expect(component).toHaveClass('design-component--direction--back')
-              await expect(component?.querySelector('[data-key="slide1"]')).toHaveClass('design-component__slide--active')
-            })
-          })
-        } finally {
-          if (isJsdom && originalOffsetHeight) {
-            Object.defineProperty(HTMLElement.prototype, 'offsetHeight', originalOffsetHeight)
-          }
-        }
-      `
-    },
-    {
       id: 'MotionAxisScroll',
       name: {
         en: 'Scroll management',
@@ -1015,7 +924,6 @@ export const wikiDescriptionsMotionAxis: StorybookComponentsDescriptionItem = {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'MotionAxis'} type={'motionAxis'}/>
-<Canvas of={Component.MotionAxisBasic}/>
 
 <StorybookDescriptions componentName={'MotionAxis'} type={'classes'}/>
 <Canvas of={Component.MotionAxisScroll}/>

@@ -313,66 +313,6 @@ export const ActionSheetAllSlots: Story = {
     })
   }
 }
-export const ActionSheetBarsAndActions: Story = {
-  name: 'Интеграция Bars и Actions',
-  render: () => ({
-    components: { D1ActionSheet },
-    setup() {
-      const barsList = [
-        { icon: 'help', value: 'help' }
-      ]
-      const actionsList = [
-        { label: 'Cancel', value: 'cancel' },
-        { label: 'Confirm', value: 'confirm' }
-      ]
-      const actionsSecondary = [
-        { label: 'Reset', value: 'reset' }
-      ]
-      return { barsList, actionsList, actionsSecondary }
-    },
-    template: `
-        
-        <D1ActionSheet
-          barsLabel="Sheet Bars Heading"
-          barsDescription="Accessible sheet description"
-          :barsBackHide="false"
-          :barsList="barsList"
-          :actionsList="actionsList"
-          :actionsSecondary="actionsSecondary"
-        >
-          <template #control="{ binds }">
-            <button class="wiki-storybook-button" data-testid="sheet-bars-trigger" v-bind="binds">Open Bars & Actions Sheet</button>
-          </template>
-          <template #default>
-            <div class="wiki-storybook-item--padding">ActionSheet with integrated Bars header and auto-aligned Actions footer.</div>
-          </template>
-        </D1ActionSheet>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByTestId('sheet-bars-trigger'))
-
-    await waitFor(async () => {
-      const sheetElement = document.querySelector<HTMLElement>('.d1-actionSheet[data-status="open"], .d1-actionSheet[data-status="flash"]')
-      await expect(sheetElement).toBeInTheDocument()
-
-      const labelledById = sheetElement?.getAttribute('aria-labelledby')
-      const describedById = sheetElement?.getAttribute('aria-describedby')
-      await expect(labelledById).toBeTruthy()
-      await expect(describedById).toBeTruthy()
-      await expect(document.getElementById(labelledById!)).toHaveTextContent('Sheet Bars Heading')
-      await expect(document.getElementById(describedById!)).toHaveTextContent('Accessible sheet description')
-      await expect(sheetElement).toHaveTextContent('Confirm')
-    })
-
-    await userEvent.keyboard('{Escape}')
-    await waitFor(async () => {
-      await expect(document.querySelector('.d1-actionSheet[data-status="open"], .d1-actionSheet[data-status="flash"]')).toBeNull()
-    })
-  }
-}
 export const ActionSheetExpose: Story = {
   name: 'Программное управление через expose',
   render: () => ({

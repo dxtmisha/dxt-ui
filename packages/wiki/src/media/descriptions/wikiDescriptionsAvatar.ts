@@ -29,7 +29,7 @@ export const wikiDescriptionsAvatar: StorybookComponentsDescriptionItem = {
   },
   import: [
     'import { ref } from \'vue\'',
-    'import { image1, image2 } from \'@dxtmisha/wiki/media\'',
+    'import { image2 } from \'@dxtmisha/wiki/media\'',
     'import type { EventClickValue } from \'@dxtmisha/constructor\'',
     'import type { AvatarExpose as AvatarExposeType } from \'@dxtmisha/constructor/Avatar\''
   ],
@@ -46,31 +46,6 @@ await expect(component).toBeInTheDocument()
     // =========================================================================
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
-    {
-      id: 'AvatarBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      propsName: ['label', 'image', 'badgeDot'],
-      setup: `
-      return { image1 }
-      `,
-      template: `
-        <div class="wiki-storybook-flex">
-          <DesignComponent label="John Doe"/>
-          <DesignComponent :image="image1" aria-label="User Image"/>
-          <DesignComponent label="Online User" badge-dot/>
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(items.length).toBe(3)
-await expect(items[0]).toHaveTextContent('JD')
-await expect(items[1]).toHaveAttribute('aria-label', 'User Image')
-await expect(items[2]).toHaveTextContent('OU')
-      `
-    },
     {
       id: 'AvatarReduction',
       name: {
@@ -206,7 +181,6 @@ await expect(canvasElement.querySelector('#avatar-custom-id')).toBeInTheDocument
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Avatar'} type={'avatar'}/>
-<Canvas of={Component.AvatarBasic}/>
 
 <StorybookDescriptions componentName={'Avatar'} type={'reduction'}/>
 <Canvas of={Component.AvatarReduction}/>

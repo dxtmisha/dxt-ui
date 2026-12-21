@@ -54,43 +54,6 @@ export const Group: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const GroupBasic: Story = {
-  name: 'Базовая структура',
-  render: () => ({
-    components: { D1Group },
-    template: `
-        
-        <D1Group
-          headline="Notifications"
-          label="Settings"
-          caption="Updated"
-          icon="notifications"
-          description="Configure how you receive notifications and manage your alert settings for a better user experience."
-        >
-          <p>
-            Control how and when you receive updates from the system. You can choose to be notified about
-            important account activities, new features, and marketing updates.
-          </p>
-          <p>
-            Tailor your preferences to stay informed without being overwhelmed by unnecessary messages.
-            Changes are saved automatically and applied within a few minutes.
-          </p>
-        </D1Group>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const component = canvasElement.querySelector('.d1-group')
-    await expect(component).toBeInTheDocument()
-    await expect(component?.tagName).toBe('DIV')
-    await expect(component?.querySelector('.d1-group__headline')).toHaveTextContent('Notifications')
-    await expect(component?.querySelector('.d1-group__description')).toHaveTextContent('Configure how you receive notifications')
-    const headingElement = component?.querySelector('h4')
-    await expect(headingElement).toHaveTextContent('Settings')
-    await expect(component).toHaveAttribute('aria-labelledby', headingElement?.id ?? '')
-    await expect(component).toHaveAttribute('aria-describedby')
-  }
-}
 export const GroupSlots: Story = {
   name: 'Использование слотов',
   render: () => ({

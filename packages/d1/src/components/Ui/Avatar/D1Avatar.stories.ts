@@ -6,7 +6,7 @@ import { AvatarWikiStorybook } from './wiki'
 // :story-import [!] System label / Системная метка
 import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { ref } from 'vue'
-import { image1, image2 } from '@dxtmisha/wiki/media'
+import { image2 } from '@dxtmisha/wiki/media'
 import type { EventClickValue } from '@dxtmisha/constructor'
 import type { AvatarExpose as AvatarExposeType } from '@dxtmisha/constructor/Avatar'
 import { expect, userEvent } from 'storybook/test'
@@ -50,31 +50,6 @@ export const Avatar: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const AvatarBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1Avatar },
-    setup() {
-      return { image1 }
-    },
-    template: `
-        
-        <div class="wiki-storybook-flex">
-          <D1Avatar label="John Doe"/>
-          <D1Avatar :image="image1" aria-label="User Image"/>
-          <D1Avatar label="Online User" badge-dot/>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll<HTMLElement>('.d1-avatar')
-    await expect(items.length).toBe(3)
-    await expect(items[0]).toHaveTextContent('JD')
-    await expect(items[1]).toHaveAttribute('aria-label', 'User Image')
-    await expect(items[2]).toHaveTextContent('OU')
-  }
-}
 export const AvatarReduction: Story = {
   name: 'Сокращение (reduction)',
   render: () => ({

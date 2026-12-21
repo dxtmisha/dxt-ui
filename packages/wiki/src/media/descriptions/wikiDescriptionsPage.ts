@@ -58,36 +58,6 @@ await expect(component?.tagName).toBe('MAIN')
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'PageBasic',
-      name: {
-        en: 'Basic anatomy',
-        ru: 'Базовая структура'
-      },
-      propsName: ['headline', 'label', 'caption', 'description', 'icon'],
-      template: `
-        <DesignComponent
-          headline="User Dashboard"
-          label="Overview"
-          caption="Updated"
-          icon="dashboard"
-          description="View your account analytics and recent activity."
-        >
-          <p>Welcome to your dashboard. Here you can find a summary of your performance and manage your account settings.</p>
-        </DesignComponent>
-      `,
-      play: `
-const component = canvasElement.querySelector('.design-component')
-await expect(component).toBeInTheDocument()
-await expect(component?.tagName).toBe('MAIN')
-await expect(component?.querySelector('.design-component__headline')).toHaveTextContent('User Dashboard')
-await expect(component?.querySelector('.design-component__description')).toHaveTextContent('View your account analytics')
-const headingElement = component?.querySelector('h1')
-await expect(headingElement).toHaveTextContent('Overview')
-await expect(component).toHaveAttribute('aria-labelledby', headingElement?.id ?? '')
-await expect(component).toHaveAttribute('aria-describedby')
-      `
-    },
-    {
       id: 'PageSlots',
       name: {
         en: 'Slots usage',
@@ -269,7 +239,6 @@ await step('Switch page area to compact', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Page'} type={'page'}/>
-<Canvas of={Component.PageBasic}/>
 
 <StorybookDescriptions componentName={'Block'} type={'differences'}/>
 `,

@@ -38,36 +38,6 @@ export const wikiDescriptionsPlaceholder: StorybookComponentsDescriptionItem = {
   `,
   stories: [
     {
-      id: 'PlaceholderBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовый'
-      },
-      setup: `
-      return {
-        image1
-      }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <DesignComponent
-            :image="image1"
-            label="No Internet Connection"
-            description="Please check your network settings and try again."
-            :actions-list="[{ label: 'Retry' }]"
-          />
-        </div>
-      `,
-      play: `
-        const component = canvasElement.querySelector('.design-component')
-        await expect(component).toBeInTheDocument()
-        await expect(component?.querySelector('.design-component__image')).toBeInTheDocument()
-        await expect(component?.querySelector('.design-component__label')).toHaveTextContent('No Internet Connection')
-        await expect(component?.querySelector('.design-component__description')).toHaveTextContent('Please check your network settings')
-        await expect(within(canvasElement).getByRole('button', { name: 'Retry' })).toBeInTheDocument()
-      `
-    },
-    {
       id: 'PlaceholderSlots',
       name: {
         en: 'Slots usage',
@@ -171,7 +141,6 @@ export const wikiDescriptionsPlaceholder: StorybookComponentsDescriptionItem = {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Placeholder'} type={'placeholder'}/>
-<Canvas of={Component.PlaceholderBasic}/>
     `,
     events: `
 <StorybookDescriptions componentName={'Image'} type={'event.load'}/>

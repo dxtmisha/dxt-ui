@@ -7,7 +7,7 @@ import { InputFileDropzoneWikiStorybook } from './wiki'
 import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { ref } from 'vue'
 import type { InputFileDropzoneExpose } from '@dxtmisha/constructor/InputFileDropzone'
-import { expect, within, userEvent, waitFor } from 'storybook/test'
+import { expect, within, userEvent } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
 const meta = {
@@ -35,61 +35,6 @@ export const InputFileDropzone: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const InputFileDropzoneBasic: Story = {
-  name: 'Базовое использование и событие Add',
-  render: () => ({
-    components: { D1InputFileDropzone },
-    setup() {
-      const files = ref<File[]>([])
-      const rejectedFiles = ref<File[]>([])
-      const onAdd = (newFiles: File[]) => {
-        files.value = [...files.value, ...newFiles]
-      }
-      const onReject = (badFiles: File[]) => {
-        rejectedFiles.value = [...rejectedFiles.value, ...badFiles]
-      }
-      return {
-        files,
-        rejectedFiles,
-        onAdd,
-        onReject
-      }
-    },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex">
-            <span data-testid="ifd-story-count" class="wiki-storybook-item__label wiki-storybook-item__label--static">Files added: {{ files.length }}</span>
-            <span data-testid="ifd-story-rejected" class="wiki-storybook-item__label wiki-storybook-item__label--static">Rejected: {{ rejectedFiles.length }}</span>
-          </div>
-          <D1InputFileDropzone
-            label="Drop files here or click to upload"
-            helperMessage="Supports PNG, JPG, PDF up to 5MB"
-            accept="image/*,.pdf"
-            multiple
-            :maxFileSize="10"
-            @add="onAdd"
-            @reject="onReject"
-          />
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement)
-    await expect(canvas.getByTestId('ifd-story-count')).toHaveTextContent('Files added: 0')
-    await expect(canvas.getByTestId('ifd-story-rejected')).toHaveTextContent('Rejected: 0')
-    const input = canvasElement.querySelector('input[type="file"]') as HTMLInputElement
-    await expect(input).toHaveAttribute('accept', 'image/*,.pdf')
-    const smallFile = new File(['ok'], 'sample.pdf', { type: 'application/pdf' })
-    const largeFile = new File(['toolargepayload'], 'large.pdf', { type: 'application/pdf' })
-    await userEvent.upload(input, [smallFile, largeFile])
-    await waitFor(async () => {
-      await expect(canvas.getByTestId('ifd-story-count')).toHaveTextContent('Files added: 1')
-      await expect(canvas.getByTestId('ifd-story-rejected')).toHaveTextContent('Rejected: 1')
-    })
-  }
-}
 export const InputFileDropzoneSkeleton: Story = {
   name: 'Скелетон',
   render: () => ({

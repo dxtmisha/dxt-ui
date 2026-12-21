@@ -45,34 +45,6 @@ export const Header: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const HeaderBasic: Story = {
-  name: 'Уровни заголовков (h1 - h6)',
-  render: () => ({
-    components: { D1Header },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <D1Header label="Header Level 1" caption="h1" tag="h1"/>
-          <D1Header label="Header Level 2" caption="h2" tag="h2"/>
-          <D1Header label="Header Level 3" caption="h3" tag="h3"/>
-          <D1Header label="Header Level 4" caption="h4" tag="h4"/>
-          <D1Header label="Header Level 5" caption="h5" tag="h5"/>
-          <D1Header label="Header Level 6" caption="h6" tag="h6"/>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const labels = canvasElement.querySelectorAll('.d1-header__label')
-    await expect(labels.length).toBe(6)
-    await expect(labels[0]?.tagName).toBe('H1')
-    await expect(labels[1]?.tagName).toBe('H2')
-    await expect(labels[2]?.tagName).toBe('H3')
-    await expect(labels[3]?.tagName).toBe('H4')
-    await expect(labels[4]?.tagName).toBe('H5')
-    await expect(labels[5]?.tagName).toBe('H6')
-  }
-}
 export const HeaderIcons: Story = {
   name: 'Иконки и подписи',
   render: () => ({

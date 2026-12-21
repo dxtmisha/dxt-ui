@@ -7,8 +7,8 @@ const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'actionsAttrs', type: 'ConstrBind<ActionsProps>' },
   { name: 'actionsHide', type: 'boolean' },
-  { name: 'actionsList', type: '(ConstrBind<ButtonProps>[] & Record<string, any> & { key?: string ; class?: ConstrClass | undefined; style?: ConstrStyles | undefined; }) | undefined' },
-  { name: 'actionsSecondary', type: '(ConstrBind<ButtonProps>[] & Record<string, any> & { key?: string ; class?: ConstrClass | undefined; style?: ConstrStyles | undefined; }) | undefined' },
+  { name: 'actionsList', type: 'ConstrBind<ButtonProps>[]' },
+  { name: 'actionsSecondary', type: 'ConstrBind<ButtonProps>[]' },
   { name: 'ariaLive', type: 'string', option: ['off', 'polite', 'assertive'] },
   { name: 'button', type: 'string | number | ConstrBind<ButtonProps>' },
   { name: 'closeButton', type: 'boolean' },

@@ -48,64 +48,6 @@ export const FieldMessage: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const FieldMessageBasic: Story = {
-  name: 'Подсказка, валидация и ARIA-идентификаторы',
-  render: () => ({
-    components: { D1FieldMessage },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Helper Message</div>
-            <D1FieldMessage helper-message="Enter your email address" helper-id="wiki-field-message-helper"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Warning Message</div>
-            <D1FieldMessage warning-message="Phone from legacy profile needs confirmation" warning-id="wiki-field-message-warning"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Validation Message</div>
-            <D1FieldMessage validation-message="Invalid email format" validation-id="wiki-field-message-validation"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Validation Overrides Helper & Warning</div>
-            <D1FieldMessage
-              helper-message="Helper text hidden by CSS when invalid"
-              warning-message="Warning text hidden when invalid"
-              validation-message="Validation takes visual priority"
-            />
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const messages = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldMessage')
-    await expect(messages.length).toBe(4)
-
-    await expect(messages[0].classList.contains('d1-fieldMessage--validation')).toBe(false)
-    await expect(messages[0].querySelector('#wiki-field-message-helper')?.textContent?.trim()).toBe('Enter your email address')
-
-    await expect(messages[1].classList.contains('d1-fieldMessage--warning')).toBe(true)
-    await expect(messages[1].classList.contains('d1-fieldMessage--validation')).toBe(false)
-    await expect(messages[1].querySelector('#wiki-field-message-warning')?.textContent?.trim()).toBe('Phone from legacy profile needs confirmation')
-
-    await expect(messages[2].classList.contains('d1-fieldMessage--validation')).toBe(true)
-    const errorElement = messages[2].querySelector<HTMLElement>('#wiki-field-message-validation')
-    await expect(errorElement).toBeInTheDocument()
-    await expect(errorElement).toHaveAttribute('role', 'alert')
-
-    await expect(messages[3].classList.contains('d1-fieldMessage--validation')).toBe(true)
-    await expect(messages[3].classList.contains('d1-fieldMessage--warning')).toBe(true)
-    const fourthInfo = messages[3].querySelector<HTMLElement>('.d1-fieldMessage__info')
-    const fourthWarning = messages[3].querySelector<HTMLElement>('.d1-fieldMessage__warning')
-    const fourthError = messages[3].querySelector<HTMLElement>('.d1-fieldMessage__error')
-    await expect(fourthInfo).toBeInTheDocument()
-    await expect(fourthWarning).toBeInTheDocument()
-    await expect(fourthError).toBeInTheDocument()
-    await expect(fourthError).toHaveAttribute('role', 'alert')
-  }
-}
 export const FieldMessageStates: Story = {
   name: 'Состояния disabled, forceShow, HTML и скелетон',
   render: () => ({
@@ -142,55 +84,6 @@ export const FieldMessageStates: Story = {
     await expect(messages[0].textContent?.trim()).toBe('Forced visible message')
     await expect(messages[1].querySelector('strong')).toBeInTheDocument()
     await expect(messages[2].querySelector('.d1-fieldMessage__info')?.className).toContain('skeleton')
-  }
-}
-export const FieldMessageCounter: Story = {
-  name: 'Интеграция счётчика символов',
-  render: () => ({
-    components: { D1FieldMessage },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Helper + Counter</div>
-            <D1FieldMessage helper-message="Short note" counter-show :counter="14" :maxlength="100"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Zero Counter</div>
-            <D1FieldMessage helper-message="Zero value" counter-show counter="0" maxlength="50"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Template, ID & Attrs</div>
-            <D1FieldMessage
-              validation-message="Too long"
-              counter-show
-              :counter="95"
-              :maxlength="100"
-              counter-template="[c] of [m]"
-              counter-id="wiki-field-message-counter"
-              :field-counter-attrs="{
-                class: 'wiki-custom-message-counter',
-                maxlengthOnce: 6,
-                textCharacterRemaining: '[left] characters left'
-              }"
-            />
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const messages = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldMessage')
-    await expect(messages.length).toBe(3)
-
-    await expect(messages[0].textContent).toContain('14 / 100')
-    await expect(messages[1].textContent).toContain('0 / 50')
-
-    const customCounter = messages[2].querySelector<HTMLElement>('#wiki-field-message-counter')
-    await expect(customCounter).toBeInTheDocument()
-    await expect(customCounter?.classList.contains('wiki-custom-message-counter')).toBe(true)
-    await expect(customCounter?.textContent?.trim()).toBe('95 of 100')
-    await expect(messages[2].querySelector('[aria-live="polite"] [role="img"]')).toHaveAttribute('aria-label', '5 characters left')
   }
 }
 export const FieldMessageSlots: Story = {

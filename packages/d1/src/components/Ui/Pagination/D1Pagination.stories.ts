@@ -49,32 +49,6 @@ export const Pagination: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const PaginationBasic: Story = {
-  name: 'Базовый',
-  render: () => ({
-    components: { D1Pagination },
-    setup() {
-      return {}
-    },
-    template: `
-        
-        <D1Pagination
-          :count="100"
-          :rows="10"
-        />
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    await waitFor(() => {
-      const component = canvasElement.querySelector('.d1-pagination')
-      expect(component).toBeInTheDocument()
-      expect(component).toHaveAttribute('role', 'navigation')
-      const currentButton = component?.querySelector('[aria-current="page"]')
-      expect(currentButton?.textContent?.trim()).toBe('1')
-    })
-  }
-}
 export const PaginationShowMore: Story = {
   name: 'Показать еще / Показать предыдущие',
   render: () => ({

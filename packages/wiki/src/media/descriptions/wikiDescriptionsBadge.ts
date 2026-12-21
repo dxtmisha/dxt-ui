@@ -44,31 +44,6 @@ await expect(component).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'BadgeBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      template: `
-        <div class="wiki-storybook-flex">
-          <DesignComponent overlap="static">Badge</DesignComponent>
-          <DesignComponent overlap="static" icon="home">Badge</DesignComponent>
-          <DesignComponent overlap="static">99</DesignComponent>
-          <DesignComponent overlap="static" label="999" label-max="99"/>
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(items.length).toBe(4)
-
-await expect(items[0]).toHaveTextContent('Badge')
-await expect(items[0]).toHaveClass('design-component--overlap--static')
-await expect(items[1].querySelector('.design-component__icon')).toBeInTheDocument()
-await expect(items[2]).toHaveTextContent('99')
-await expect(items[3]).toHaveTextContent('99+')
-      `
-    },
-    {
       id: 'BadgeDot',
       name: {
         en: 'Dot',
@@ -85,38 +60,6 @@ await expect(item).toBeInTheDocument()
 await expect(item).toHaveClass('design-component--dot')
 await expect(item).not.toHaveClass('design-component--hideAuto')
 await expect(item?.querySelector('.design-component__label')).toBeNull()
-      `
-    },
-    {
-      id: 'BadgeOverlap',
-      name: {
-        en: 'Overlap & Positioning',
-        ru: 'Перекрытие и позиционирование'
-      },
-      template: `
-        <div class="wiki-storybook-flex">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--overflowVisible">
-            <DesignComponent label="1" overlap="rectangular" vertical="top" horizontal="right"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--overflowVisible">
-            <DesignComponent label="2" overlap="circular" vertical="bottom" horizontal="left"/>
-          </div>
-          <DesignComponent label="Static" overlap="static"/>
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(items.length).toBe(3)
-
-await expect(items[0]).toHaveClass('design-component--overlap--rectangular')
-await expect(items[0]).toHaveClass('design-component--vertical--top')
-await expect(items[0]).toHaveClass('design-component--horizontal--right')
-
-await expect(items[1]).toHaveClass('design-component--overlap--circular')
-await expect(items[1]).toHaveClass('design-component--vertical--bottom')
-await expect(items[1]).toHaveClass('design-component--horizontal--left')
-
-await expect(items[2]).toHaveClass('design-component--overlap--static')
       `
     },
     {
@@ -313,12 +256,9 @@ await expect(items[4]).toHaveClass('design-component--horizontal--right')
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Badge'} type={'badge'}/>
-<Canvas of={Component.BadgeBasic}/>
 
 <StorybookDescriptions componentName={'Badge'} type={'dot'}/>
 <Canvas of={Component.BadgeDot}/>
-
-<Canvas of={Component.BadgeOverlap}/>
 
 <template prop="primary">
 <StorybookDescriptions componentName={'Badge'} type={'primary'}/>

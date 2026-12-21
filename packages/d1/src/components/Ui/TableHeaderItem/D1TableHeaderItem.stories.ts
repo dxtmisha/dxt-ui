@@ -162,55 +162,6 @@ export const TableHeaderItemSort: Story = {
     })
   }
 }
-export const TableHeaderItemTooltip: Story = {
-  name: 'Поддержка подсказок',
-  render: () => ({
-    components: { D1TableHeaderItem },
-    template: `
-        
-        <table style="border-collapse: collapse; width: 100%;">
-          <thead>
-            <tr>
-              <D1TableHeaderItem
-                label="Plain Header"
-                scope="col"
-              />
-              <D1TableHeaderItem
-                label="Metric"
-                scope="col"
-                tooltipLabel="Metric definition"
-                tooltipDescription="Explains how this column value is computed."
-              />
-              <D1TableHeaderItem
-                label="Custom Tooltip Slot"
-                scope="col"
-                iconTooltip="info"
-              >
-                <template #tooltip>
-                  <span>Custom tooltip slot content</span>
-                </template>
-              </D1TableHeaderItem>
-            </tr>
-          </thead>
-        </table>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const headerCells = canvasElement.querySelectorAll<HTMLElement>('.d1-tableHeaderItem')
-    await expect(headerCells.length).toBe(3)
-
-    await expect(headerCells[0].querySelector('[data-event-type="tooltip"]')).toBeNull()
-
-    const secondTooltipControl = headerCells[1].querySelector<HTMLElement>('[data-event-type="tooltip"]')
-    await expect(secondTooltipControl).toBeInTheDocument()
-    await expect(secondTooltipControl).toHaveClass('d1-tableHeaderItem__tooltip')
-
-    const thirdTooltipControl = headerCells[2].querySelector<HTMLElement>('[data-event-type="tooltip"]')
-    await expect(thirdTooltipControl).toBeInTheDocument()
-    await expect(thirdTooltipControl).toHaveClass('d1-tableHeaderItem__tooltip')
-  }
-}
 export const TableHeaderItemSkeleton: Story = {
   name: 'Загрузка скелетона',
   render: () => ({

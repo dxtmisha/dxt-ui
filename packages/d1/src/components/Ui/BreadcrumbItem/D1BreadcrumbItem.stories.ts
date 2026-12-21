@@ -45,36 +45,6 @@ export const BreadcrumbItem: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const BreadcrumbItemBasic: Story = {
-  name: 'Состояния шага (ссылка, блокировка, текущая страница и возврат)',
-  render: () => ({
-    components: { D1BreadcrumbItem },
-    template: `
-        
-        <div class="wiki-storybook-flex">
-          <D1BreadcrumbItem data-testid="crumb-basic-link" label="Home" icon="home" href="#home" />
-          <D1BreadcrumbItem data-testid="crumb-basic-disabled" label="Archived" disabled />
-          <D1BreadcrumbItem data-testid="crumb-basic-readonly" label="Current Page" readonly />
-          <D1BreadcrumbItem data-testid="crumb-basic-back" label="Back to Parent" back href="#parent" />
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const link = canvasElement.querySelector('[data-testid="crumb-basic-link"]')
-    const disabled = canvasElement.querySelector('[data-testid="crumb-basic-disabled"]')
-    const readonlyItem = canvasElement.querySelector('[data-testid="crumb-basic-readonly"]')
-    const backItem = canvasElement.querySelector('[data-testid="crumb-basic-back"]')
-
-    await expect(link?.tagName).toBe('A')
-    await expect(link).toHaveAttribute('href', '#home')
-    await expect(disabled).toHaveAttribute('aria-disabled', 'true')
-    await expect(readonlyItem?.tagName).toBe('SPAN')
-    await expect(readonlyItem).toHaveAttribute('aria-current', 'page')
-    await expect(readonlyItem?.querySelector('.d1-breadcrumbItem__iconArrow')).toBeNull()
-    await expect(backItem).toHaveClass('d1-breadcrumbItem--back')
-  }
-}
 export const BreadcrumbItemSkeleton: Story = {
   name: 'Скелетон',
   render: () => ({

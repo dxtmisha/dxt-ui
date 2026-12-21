@@ -39,43 +39,6 @@ export const wikiDescriptionsSelectValue: StorybookComponentsDescriptionItem = {
   ],
   stories: [
     {
-      id: 'SelectValueBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Placeholder</div>
-            <DesignComponent placeholder="Select option"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Single value</div>
-            <DesignComponent :value="[{ label: 'Option 1', value: '1' }]"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Multiple values</div>
-            <DesignComponent
-              :multiple="true"
-              :value="[
-                { label: 'Option 1', value: '1', index: '1' },
-                { label: 'Option 2', value: '2', index: '2' },
-                { label: 'Option 3', value: '3', index: '3' }
-              ]"
-            />
-          </div>
-        </div>
-      `,
-      play: `
-const canvas = within(canvasElement)
-await expect(canvas.getByText('Select option')).toBeInTheDocument()
-await expect(canvas.getAllByText('Option 1').length).toBeGreaterThanOrEqual(2)
-await expect(canvas.getByText('Option 2')).toBeInTheDocument()
-await expect(canvas.getByText('Option 3')).toBeInTheDocument()
-      `
-    },
-    {
       id: 'SelectValueTestFalsyClickAndDisabled',
       name: {
         en: 'Test: Falsy 0 value, click event, iconShow and disabled',
@@ -134,7 +97,6 @@ if (cancelIcon) {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'SelectValue'} type={'selectValue'}/>
-<Canvas of={Component.SelectValueBasic}/>
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'click'}/>

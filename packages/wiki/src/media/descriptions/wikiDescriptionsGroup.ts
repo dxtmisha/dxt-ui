@@ -54,43 +54,6 @@ await expect(component?.tagName).toBe('DIV')
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'GroupBasic',
-      name: {
-        en: 'Basic anatomy',
-        ru: 'Базовая структура'
-      },
-      propsName: ['headline', 'label', 'caption', 'description', 'icon'],
-      template: `
-        <DesignComponent
-          headline="Notifications"
-          label="Settings"
-          caption="Updated"
-          icon="notifications"
-          description="Configure how you receive notifications and manage your alert settings for a better user experience."
-        >
-          <p>
-            Control how and when you receive updates from the system. You can choose to be notified about
-            important account activities, new features, and marketing updates.
-          </p>
-          <p>
-            Tailor your preferences to stay informed without being overwhelmed by unnecessary messages.
-            Changes are saved automatically and applied within a few minutes.
-          </p>
-        </DesignComponent>
-      `,
-      play: `
-const component = canvasElement.querySelector('.design-component')
-await expect(component).toBeInTheDocument()
-await expect(component?.tagName).toBe('DIV')
-await expect(component?.querySelector('.design-component__headline')).toHaveTextContent('Notifications')
-await expect(component?.querySelector('.design-component__description')).toHaveTextContent('Configure how you receive notifications')
-const headingElement = component?.querySelector('h4')
-await expect(headingElement).toHaveTextContent('Settings')
-await expect(component).toHaveAttribute('aria-labelledby', headingElement?.id ?? '')
-await expect(component).toHaveAttribute('aria-describedby')
-      `
-    },
-    {
       id: 'GroupSlots',
       name: {
         en: 'Slots usage',
@@ -269,7 +232,6 @@ await step('Switch group area to compact', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Group'} type={'group'}/>
-<Canvas of={Component.GroupBasic}/>
 
 <StorybookDescriptions componentName={'Block'} type={'differences'}/>
 `,

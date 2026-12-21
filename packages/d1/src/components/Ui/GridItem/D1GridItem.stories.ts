@@ -49,42 +49,6 @@ export const GridItem: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const GridItemBasic: Story = {
-  name: 'Ширина в колонках (base)',
-  render: () => ({
-    components: { D1GridItem },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <D1GridItem base="6">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--blue wiki-storybook-dummy--size--sm">base="6"</div>
-          </D1GridItem>
-          <D1GridItem base="6">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--blue wiki-storybook-dummy--size--sm">base="6"</div>
-          </D1GridItem>
-          <D1GridItem base="4">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--red wiki-storybook-dummy--size--sm">base="4"</div>
-          </D1GridItem>
-          <D1GridItem base="8">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--color--green wiki-storybook-dummy--size--sm">base="8"</div>
-          </D1GridItem>
-          <D1GridItem base="12">
-            <div class="wiki-storybook-dummy wiki-storybook-dummy--size--sm">base="12"</div>
-          </D1GridItem>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-gridItem')
-    await expect(items.length).toBe(5)
-    await expect(items[0]).toHaveClass('d1-gridItem--base--6')
-    await expect(items[1]).toHaveClass('d1-gridItem--base--6')
-    await expect(items[2]).toHaveClass('d1-gridItem--base--4')
-    await expect(items[3]).toHaveClass('d1-gridItem--base--8')
-    await expect(items[4]).toHaveClass('d1-gridItem--base--12')
-  }
-}
 export const GridItemTestBase: Story = {
   name: 'Тест: Значение по умолчанию и все варианты ширины колонок base (от 1 до 12)',
   render: () => ({

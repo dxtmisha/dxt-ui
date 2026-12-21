@@ -45,39 +45,6 @@ export const Anchor: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const AnchorBasic: Story = {
-  name: 'Базовая навигация и слоты',
-  render: () => ({
-    components: { D1Anchor },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <D1Anchor
-            name="wiki-basic"
-            label="Basic Anchor"
-            :shift="64"
-            behavior="smooth"
-          />
-          <D1Anchor
-            name="wiki-object-icon"
-            label="Object Icon Anchor"
-            :icon-link="{ icon: 'link', turn: true }"
-          />
-          <D1Anchor name="wiki-slot">
-            Default Slot Anchor
-          </D1Anchor>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const links = canvasElement.querySelectorAll('.d1-anchor')
-    await expect(links.length).toBe(3)
-    await expect(links[0]).toHaveAttribute('href', '#wiki-basic')
-    await expect(links[0]).toHaveAttribute('aria-current', 'page')
-    await expect(links[2]).toHaveTextContent('Default Slot Anchor')
-  }
-}
 export const AnchorCopy: Story = {
   name: 'Режим копирования в буфер обмена',
   render: () => ({

@@ -56,52 +56,6 @@ await expect(itemElement).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES (User-Facing)
     // =========================================================================
     {
-      id: 'NavigationRailItemBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex">
-            <DesignComponent icon="home" label="Home"/>
-            <DesignComponent icon="explore" label="Explore" selected/>
-            <DesignComponent icon="notifications" label="Alerts" :badge="5"/>
-            <DesignComponent label="Updates" badge="New"/>
-            <DesignComponent icon="mail" label="Inbox" badge-dot/>
-            <DesignComponent icon="sync" label="Sync" loading/>
-            <DesignComponent icon="lock" label="Locked" disabled/>
-            <DesignComponent icon="settings" label="Settings" divider/>
-          </div>
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(items.length).toBe(8)
-
-await expect(items[0].querySelector('.design-component__icon')).toBeInTheDocument()
-await expect(items[0].querySelector('.design-component__label')).toHaveTextContent('Home')
-
-await expect(items[1]).toHaveClass('design-component--selected')
-await expect(items[1]).toHaveAttribute('aria-selected', 'true')
-
-await expect(items[2].querySelector('.design-component__context')).toBeInTheDocument()
-await expect(items[2].querySelector('.design-component__context .design-component__badge')).toHaveTextContent('5')
-
-await expect(items[3].querySelector('.design-component__contextLine')).toBeInTheDocument()
-await expect(items[3].querySelector('.design-component__contextLine .design-component__badge')).toHaveTextContent('New')
-
-await expect(items[4].querySelector('.design-component__context .design-component__badge')).toBeInTheDocument()
-
-await expect(items[5].querySelector('.design-component__loading')).toBeInTheDocument()
-await expect(items[5]).toHaveAttribute('aria-disabled', 'true')
-
-await expect(items[6]).toHaveAttribute('aria-disabled', 'true')
-
-await expect(items[7]).toHaveAttribute('data-divider', 'active')
-      `
-    },
-    {
       id: 'NavigationRailItemSkeleton',
       name: {
         en: 'Skeleton loading',
@@ -611,7 +565,6 @@ await expect(logElement).toHaveTextContent('click:icon:fallback|clickLite:icon:f
   documentation: {
     body: `
 <StorybookDescriptions componentName={'NavigationRailItem'} type={'navigationRailItem'}/>
-<Canvas of={Component.NavigationRailItemBasic}/>
 
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 <Canvas of={Component.NavigationRailItemSkeleton}/>

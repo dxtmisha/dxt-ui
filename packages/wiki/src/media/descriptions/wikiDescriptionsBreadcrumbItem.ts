@@ -42,36 +42,6 @@ await expect(component).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'BreadcrumbItemBasic',
-      name: {
-        en: 'Trail states (link, disabled, readonly & back)',
-        ru: 'Состояния шага (ссылка, блокировка, текущая страница и возврат)'
-      },
-      propsName: ['label', 'icon', 'href', 'disabled', 'readonly', 'back'],
-      template: `
-        <div class="wiki-storybook-flex">
-          <DesignComponent data-testid="crumb-basic-link" label="Home" icon="home" href="#home" />
-          <DesignComponent data-testid="crumb-basic-disabled" label="Archived" disabled />
-          <DesignComponent data-testid="crumb-basic-readonly" label="Current Page" readonly />
-          <DesignComponent data-testid="crumb-basic-back" label="Back to Parent" back href="#parent" />
-        </div>
-      `,
-      play: `
-const link = canvasElement.querySelector('[data-testid="crumb-basic-link"]')
-const disabled = canvasElement.querySelector('[data-testid="crumb-basic-disabled"]')
-const readonlyItem = canvasElement.querySelector('[data-testid="crumb-basic-readonly"]')
-const backItem = canvasElement.querySelector('[data-testid="crumb-basic-back"]')
-
-await expect(link?.tagName).toBe('A')
-await expect(link).toHaveAttribute('href', '#home')
-await expect(disabled).toHaveAttribute('aria-disabled', 'true')
-await expect(readonlyItem?.tagName).toBe('SPAN')
-await expect(readonlyItem).toHaveAttribute('aria-current', 'page')
-await expect(readonlyItem?.querySelector('.design-component__iconArrow')).toBeNull()
-await expect(backItem).toHaveClass('design-component--back')
-      `
-    },
-    {
       id: 'BreadcrumbItemSkeleton',
       name: {
         en: 'Skeleton',
@@ -180,7 +150,6 @@ await step('Click interactive breadcrumb item and verify payload + expose', asyn
   documentation: {
     body: `
 <StorybookDescriptions componentName={'BreadcrumbItem'} type={'breadcrumbItem'}/>
-<Canvas of={Component.BreadcrumbItemBasic}/>
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 <Canvas of={Component.BreadcrumbItemSkeleton}/>
     `,

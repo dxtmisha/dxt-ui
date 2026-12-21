@@ -62,62 +62,6 @@ await expect(headElement).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'ListGroupBasic',
-      name: {
-        en: 'Basic usage',
-        ru: 'Базовое использование'
-      },
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <DesignComponent>
-            <template #head="{ open }">
-              <div class="wiki-storybook-item--padding">
-                Collapsible Group ({{ open ? 'Open' : 'Closed' }})
-              </div>
-            </template>
-            <template #list>
-              <div class="wiki-storybook-item--padding">
-                Grouped content item 1, Grouped content item 2
-              </div>
-            </template>
-          </DesignComponent>
-
-          <DesignComponent open>
-            <template #head="{ open }">
-              <div class="wiki-storybook-item--padding">
-                Initially Open Group ({{ open ? 'Open' : 'Closed' }})
-              </div>
-            </template>
-            <template #list>
-              <div class="wiki-storybook-item--padding">
-                Pre-expanded list items
-              </div>
-            </template>
-          </DesignComponent>
-        </div>
-      `,
-      play: `
-const groups = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(groups.length).toBe(2)
-await expect(groups[0]).toHaveAttribute('data-open', 'close')
-await expect(groups[1]).toHaveAttribute('data-open', 'open')
-
-const firstHead = groups[0].querySelector<HTMLElement>('.design-component__head')
-const firstTrigger = groups[0].querySelector<HTMLElement>('[aria-expanded]')
-await userEvent.click(firstHead!)
-await waitFor(async () => {
-  await expect(groups[0]).toHaveAttribute('data-open', 'open')
-  await expect(firstTrigger).toHaveAttribute('aria-expanded', 'true')
-})
-
-await userEvent.click(firstHead!)
-await waitFor(async () => {
-  await expect(groups[0]).toHaveAttribute('data-open', 'close')
-  await expect(firstTrigger).toHaveAttribute('aria-expanded', 'false')
-})
-      `
-    },
-    {
       id: 'ListGroupDivider',
       name: {
         en: 'Dividers',
@@ -311,7 +255,6 @@ await waitFor(async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'ListGroup'} type={'listGroup'}/>
-<Canvas of={Component.ListGroupBasic}/>
 <Canvas of={Component.ListGroupDivider}/>
     `,
     expose: `

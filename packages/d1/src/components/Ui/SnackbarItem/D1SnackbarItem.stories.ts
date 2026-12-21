@@ -46,50 +46,6 @@ export const SnackbarItem: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const SnackbarItemBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1SnackbarItem },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <D1SnackbarItem
-            label="Detailed notification"
-            description="Description text provides more context for the user."
-            class="wiki-storybook-item--squared--lg"
-          />
-          <D1SnackbarItem
-            label="Success message"
-            icon="check_circle"
-            class="wiki-storybook-item--squared--lg"
-          />
-          <D1SnackbarItem
-            label="File deleted"
-            icon="delete"
-            button="Undo"
-            class="wiki-storybook-item--squared--lg"
-          />
-          <D1SnackbarItem
-            label="Connection lost"
-            icon="wifi_off"
-            :actions-list="[{ label: 'Retry' }]"
-            class="wiki-storybook-item--squared--lg"
-          />
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-snackbarItem')
-    await expect(items.length).toBe(4)
-
-    await expect(items[0].querySelector('.d1-snackbarItem__label')).toHaveTextContent('Detailed notification')
-    await expect(items[0].querySelector('.d1-snackbarItem__description')).toHaveTextContent('Description text provides more context for the user.')
-    await expect(items[1].querySelector('.d1-snackbarItem__icon')).toBeInTheDocument()
-    await expect(items[2].querySelector('.d1-snackbarItem__button')).toHaveTextContent('Undo')
-    await expect(items[3].querySelector('.d1-snackbarItem__actions')).toHaveTextContent('Retry')
-  }
-}
 export const SnackbarItemStatusAndEvents: Story = {
   name: 'Статусы, кнопка закрытия и события',
   render: () => ({

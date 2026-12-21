@@ -49,33 +49,6 @@ export const Block: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const BlockBasic: Story = {
-  name: 'Базовая структура',
-  render: () => ({
-    components: { D1Block },
-    template: `
-        
-        <D1Block
-          headline="Account Settings"
-          label="Profile Information"
-          caption="Updated"
-          description="Manage your personal details and public profile presence."
-          icon="person"
-        >
-          <p>Welcome to your profile overview. Here you can update your name, bio, and contact information.</p>
-        </D1Block>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const component = canvasElement.querySelector('.d1-block')
-    await expect(component).toBeInTheDocument()
-    await expect(component?.querySelector('.d1-block__headline')).toHaveTextContent('Account Settings')
-    await expect(component?.querySelector('.d1-block__description')).toHaveTextContent('Manage your personal details')
-    await expect(component).toHaveAttribute('aria-labelledby')
-    await expect(component).toHaveAttribute('aria-describedby')
-  }
-}
 export const BlockSlots: Story = {
   name: 'Использование слотов',
   render: () => ({

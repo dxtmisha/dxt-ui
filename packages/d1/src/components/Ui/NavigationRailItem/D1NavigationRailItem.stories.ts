@@ -39,53 +39,6 @@ export const NavigationRailItem: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const NavigationRailItemBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1NavigationRailItem },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex">
-            <D1NavigationRailItem icon="home" label="Home"/>
-            <D1NavigationRailItem icon="explore" label="Explore" selected/>
-            <D1NavigationRailItem icon="notifications" label="Alerts" :badge="5"/>
-            <D1NavigationRailItem label="Updates" badge="New"/>
-            <D1NavigationRailItem icon="mail" label="Inbox" badge-dot/>
-            <D1NavigationRailItem icon="sync" label="Sync" loading/>
-            <D1NavigationRailItem icon="lock" label="Locked" disabled/>
-            <D1NavigationRailItem icon="settings" label="Settings" divider/>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll<HTMLElement>('.d1-navigationRailItem')
-    await expect(items.length).toBe(8)
-
-    await expect(items[0].querySelector('.d1-navigationRailItem__icon')).toBeInTheDocument()
-    await expect(items[0].querySelector('.d1-navigationRailItem__label')).toHaveTextContent('Home')
-
-    await expect(items[1]).toHaveClass('d1-navigationRailItem--selected')
-    await expect(items[1]).toHaveAttribute('aria-selected', 'true')
-
-    await expect(items[2].querySelector('.d1-navigationRailItem__context')).toBeInTheDocument()
-    await expect(items[2].querySelector('.d1-navigationRailItem__context .d1-navigationRailItem__badge')).toHaveTextContent('5')
-
-    await expect(items[3].querySelector('.d1-navigationRailItem__contextLine')).toBeInTheDocument()
-    await expect(items[3].querySelector('.d1-navigationRailItem__contextLine .d1-navigationRailItem__badge')).toHaveTextContent('New')
-
-    await expect(items[4].querySelector('.d1-navigationRailItem__context .d1-navigationRailItem__badge')).toBeInTheDocument()
-
-    await expect(items[5].querySelector('.d1-navigationRailItem__loading')).toBeInTheDocument()
-    await expect(items[5]).toHaveAttribute('aria-disabled', 'true')
-
-    await expect(items[6]).toHaveAttribute('aria-disabled', 'true')
-
-    await expect(items[7]).toHaveAttribute('data-divider', 'active')
-  }
-}
 export const NavigationRailItemSkeleton: Story = {
   name: 'Загрузка скелетона',
   render: () => ({

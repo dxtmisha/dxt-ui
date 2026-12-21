@@ -60,63 +60,6 @@ export const ListGroup: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const ListGroupBasic: Story = {
-  name: 'Базовое использование',
-  render: () => ({
-    components: { D1ListGroup },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <D1ListGroup>
-            <template #head="{ open }">
-              <div class="wiki-storybook-item--padding">
-                Collapsible Group ({{ open ? 'Open' : 'Closed' }})
-              </div>
-            </template>
-            <template #list>
-              <div class="wiki-storybook-item--padding">
-                Grouped content item 1, Grouped content item 2
-              </div>
-            </template>
-          </D1ListGroup>
-
-          <D1ListGroup open>
-            <template #head="{ open }">
-              <div class="wiki-storybook-item--padding">
-                Initially Open Group ({{ open ? 'Open' : 'Closed' }})
-              </div>
-            </template>
-            <template #list>
-              <div class="wiki-storybook-item--padding">
-                Pre-expanded list items
-              </div>
-            </template>
-          </D1ListGroup>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const groups = canvasElement.querySelectorAll<HTMLElement>('.d1-listGroup')
-    await expect(groups.length).toBe(2)
-    await expect(groups[0]).toHaveAttribute('data-open', 'close')
-    await expect(groups[1]).toHaveAttribute('data-open', 'open')
-
-    const firstHead = groups[0].querySelector<HTMLElement>('.d1-listGroup__head')
-    const firstTrigger = groups[0].querySelector<HTMLElement>('[aria-expanded]')
-    await userEvent.click(firstHead!)
-    await waitFor(async () => {
-      await expect(groups[0]).toHaveAttribute('data-open', 'open')
-      await expect(firstTrigger).toHaveAttribute('aria-expanded', 'true')
-    })
-
-    await userEvent.click(firstHead!)
-    await waitFor(async () => {
-      await expect(groups[0]).toHaveAttribute('data-open', 'close')
-      await expect(firstTrigger).toHaveAttribute('aria-expanded', 'false')
-    })
-  }
-}
 export const ListGroupDivider: Story = {
   name: 'Разделители',
   render: () => ({

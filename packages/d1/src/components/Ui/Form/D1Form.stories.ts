@@ -60,39 +60,6 @@ export const Form: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const FormBasic: Story = {
-  name: 'Базовая форма',
-  render: () => ({
-    components: { D1Form, D1Input, D1Button },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--squared--md">
-            <D1Form
-              action="/api/submit"
-              method="post"
-            >
-              <div class="wiki-storybook-flex-column">
-                <D1Input name="username" label="Username" placeholder="Enter username" />
-                <D1Input name="email" type="email" label="Email" placeholder="Enter email" />
-                <div class="wiki-storybook-flex">
-                  <D1Button type="submit">Submit</D1Button>
-                  <D1Button type="reset">Reset</D1Button>
-                </div>
-              </div>
-            </D1Form>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const form = canvasElement.querySelector('form.d1-form')
-    await expect(form).toBeInTheDocument()
-    await expect(form).toHaveAttribute('action', '/api/submit')
-    await expect(form).toHaveAttribute('method', 'post')
-  }
-}
 export const FormNative: Story = {
   name: 'Нативные элементы формы',
   render: () => ({

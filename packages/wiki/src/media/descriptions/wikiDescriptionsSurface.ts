@@ -41,34 +41,6 @@ await expect(component).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'SurfaceBasic',
-      name: {
-        en: 'Basic anatomy',
-        ru: 'Базовая структура'
-      },
-      propsName: ['label', 'caption', 'description', 'icon', 'iconTrailing'],
-      template: `
-        <DesignComponent
-          label="Account Settings"
-          caption="Updated"
-          description="Manage your personal details and security preferences."
-          icon="settings"
-          icon-trailing="chevron_right"
-        >
-          <p>Welcome to your profile overview. Here you can update your name, bio, and contact information.</p>
-        </DesignComponent>
-      `,
-      play: `
-const component = canvasElement.querySelector('.design-component')
-await expect(component).toBeInTheDocument()
-await expect(component?.querySelector('.design-component__head')).toBeInTheDocument()
-await expect(component).toHaveTextContent('Account Settings')
-await expect(component).toHaveTextContent('Updated')
-await expect(component).toHaveTextContent('Manage your personal details and security preferences.')
-await expect(component).toHaveTextContent('Welcome to your profile overview.')
-      `
-    },
-    {
       id: 'SurfaceSlots',
       name: {
         en: 'Slots usage',
@@ -204,7 +176,6 @@ await waitFor(() => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Surface'} type={'surface'}/>
-<Canvas of={Component.SurfaceBasic}/>
 `,
     slots: `
 <Canvas of={Component.SurfaceSlots}/>

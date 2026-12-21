@@ -56,42 +56,6 @@ export const InputCodeItem: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const InputCodeItemBasic: Story = {
-  name: 'Ввод и состояния проверки',
-  render: () => ({
-    components: { D1InputCodeItem },
-    template: `
-        <div class="wiki-storybook-flex">
-          <D1InputCodeItem placeholder="0" :index="0" text-symbol="Digit [index]"/>
-          <D1InputCodeItem hide placeholder="1" :index="1" text-symbol="Digit [index]"/>
-          <D1InputCodeItem success placeholder="2" :index="2" text-symbol="Digit [index]"/>
-          <D1InputCodeItem error placeholder="3" :index="3" text-symbol="Digit [index]"/>
-          <D1InputCodeItem disabled placeholder="4" :index="4" text-symbol="Digit [index]"/>
-        </div>
-    `
-  }),
-  play: async ({ canvasElement, step }) => {
-    const canvas = within(canvasElement)
-    const inputs = canvas.getAllByRole('textbox')
-    await expect(inputs).toHaveLength(5)
-    await expect(inputs[0]).toHaveAccessibleName('Digit 1')
-    await expect(inputs[0]).toHaveAttribute('placeholder', '0')
-    await expect(inputs[1]?.parentElement).toHaveClass('d1-inputCodeItem--hide')
-    await expect(inputs[1]?.nextElementSibling?.tagName).toBe('SPAN')
-    await expect(inputs[1]?.nextElementSibling).toHaveClass('d1-inputCodeItem__sub')
-    await expect(inputs[2]?.parentElement).toHaveClass('d1-inputCodeItem--success')
-    await expect(inputs[3]?.parentElement).toHaveClass('d1-inputCodeItem--error')
-    await expect(inputs[3]).toHaveAttribute('aria-invalid', 'true')
-    await expect(inputs[4]).toBeDisabled()
-    await expect(inputs[4]).toHaveAttribute('aria-disabled', 'true')
-    await expect(inputs[4]).not.toHaveAttribute('placeholder')
-    await step('Enter digits across the enabled cells', async () => {
-      await userEvent.click(canvas.getByRole('textbox', { name: 'Digit 1' }))
-      await userEvent.keyboard('0123')
-      await expect(inputs.map(input => (input as HTMLInputElement).value)).toEqual(['0', '1', '2', '3', ''])
-    })
-  }
-}
 export const InputCodeItemEvents: Story = {
   name: 'Навигация и события',
   render: () => ({

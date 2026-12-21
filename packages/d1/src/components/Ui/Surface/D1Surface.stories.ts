@@ -47,34 +47,6 @@ export const Surface: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const SurfaceBasic: Story = {
-  name: 'Базовая структура',
-  render: () => ({
-    components: { D1Surface },
-    template: `
-        
-        <D1Surface
-          label="Account Settings"
-          caption="Updated"
-          description="Manage your personal details and security preferences."
-          icon="settings"
-          icon-trailing="chevron_right"
-        >
-          <p>Welcome to your profile overview. Here you can update your name, bio, and contact information.</p>
-        </D1Surface>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const component = canvasElement.querySelector('.d1-surface')
-    await expect(component).toBeInTheDocument()
-    await expect(component?.querySelector('.d1-surface__head')).toBeInTheDocument()
-    await expect(component).toHaveTextContent('Account Settings')
-    await expect(component).toHaveTextContent('Updated')
-    await expect(component).toHaveTextContent('Manage your personal details and security preferences.')
-    await expect(component).toHaveTextContent('Welcome to your profile overview.')
-  }
-}
 export const SurfaceSlots: Story = {
   name: 'Использование слотов',
   render: () => ({

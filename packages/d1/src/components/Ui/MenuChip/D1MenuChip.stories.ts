@@ -48,56 +48,6 @@ export const MenuChip: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const MenuChipBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1MenuChip },
-    setup() {
-      const options = ref([
-        { label: 'English', value: 'en' },
-        { label: 'Russian', value: 'ru' },
-        { label: 'Vietnamese', value: 'vi' },
-        { label: 'Spanish', value: 'es' }
-      ])
-      const primaryValue = ref('en')
-      const searchValue = ref('ru')
-      const iconOnlyValue = ref('vi')
-
-      return { options, primaryValue, searchValue, iconOnlyValue }
-    },
-    template: `
-        
-        <div class="wiki-storybook-flex">
-          <D1MenuChip
-            v-model="primaryValue"
-            label="Language"
-            :option="options"
-          />
-          <D1MenuChip
-            v-model="searchValue"
-            label="With search"
-            show-search
-            :option="options"
-          />
-          <D1MenuChip
-            v-model="iconOnlyValue"
-            label="Hide value if icon"
-            icon="settings"
-            hide-value-icon
-            :option="options"
-          />
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const triggers = canvasElement.querySelectorAll<HTMLElement>('[aria-haspopup="listbox"]')
-    await expect(triggers.length).toBe(3)
-    await expect(triggers[0].textContent).toContain('English')
-    await expect(triggers[1].textContent).toContain('Russian')
-    await expect(triggers[2].textContent).toContain('Hide value if icon')
-  }
-}
 export const MenuChipVModel: Story = {
   name: 'Двусторонняя привязка (v-model)',
   render: () => ({

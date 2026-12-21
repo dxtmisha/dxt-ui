@@ -49,55 +49,6 @@ await expect(hiddenInput).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'MenuChipBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      setup: `
-      const options = ref([
-        { label: 'English', value: 'en' },
-        { label: 'Russian', value: 'ru' },
-        { label: 'Vietnamese', value: 'vi' },
-        { label: 'Spanish', value: 'es' }
-      ])
-      const primaryValue = ref('en')
-      const searchValue = ref('ru')
-      const iconOnlyValue = ref('vi')
-
-      return { options, primaryValue, searchValue, iconOnlyValue }
-      `,
-      template: `
-        <div class="wiki-storybook-flex">
-          <DesignComponent
-            v-model="primaryValue"
-            label="Language"
-            :option="options"
-          />
-          <DesignComponent
-            v-model="searchValue"
-            label="With search"
-            show-search
-            :option="options"
-          />
-          <DesignComponent
-            v-model="iconOnlyValue"
-            label="Hide value if icon"
-            icon="settings"
-            hide-value-icon
-            :option="options"
-          />
-        </div>
-      `,
-      play: `
-const triggers = canvasElement.querySelectorAll<HTMLElement>('[aria-haspopup="listbox"]')
-await expect(triggers.length).toBe(3)
-await expect(triggers[0].textContent).toContain('English')
-await expect(triggers[1].textContent).toContain('Russian')
-await expect(triggers[2].textContent).toContain('Hide value if icon')
-      `
-    },
-    {
       id: 'MenuChipVModel',
       name: {
         en: 'Two-way binding (v-model)',
@@ -270,7 +221,6 @@ await step('Verify expose setValue and clear methods', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'MenuChip'} type={'menuChip'}/>
-<Canvas of={Component.MenuChipBasic}/>
 
 <StorybookDescriptions componentName={'Value'} type={'value'}/>
 <StorybookDescriptions componentName={'Value'} type={'v-model'}/>

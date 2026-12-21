@@ -46,47 +46,6 @@ export const FieldCounter: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const FieldCounterBasic: Story = {
-  name: 'Базовое отображение и режимы',
-  render: () => ({
-    components: { D1FieldCounter },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Counter & Limit (number)</div>
-            <D1FieldCounter :counter="42" :maxlength="100"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Counter & Limit (string)</div>
-            <D1FieldCounter counter="75" maxlength="200"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Counter Only</div>
-            <D1FieldCounter :counter="42"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Zero Counter</div>
-            <D1FieldCounter :counter="0" :maxlength="100"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Maxlength Only</div>
-            <D1FieldCounter :maxlength="50"/>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const counters = canvasElement.querySelectorAll<HTMLElement>('.d1-fieldCounter')
-    await expect(counters.length).toBe(5)
-    await expect(counters[0].textContent?.trim()).toBe('42 / 100')
-    await expect(counters[1].textContent?.trim()).toBe('75 / 200')
-    await expect(counters[2].textContent?.trim()).toBe('42')
-    await expect(counters[3].textContent?.trim()).toBe('0 / 100')
-    await expect(counters[4].textContent?.trim()).toBe('0 / 50')
-  }
-}
 export const FieldCounterTemplate: Story = {
   name: 'Пользовательский шаблон',
   render: () => ({

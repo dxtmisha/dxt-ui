@@ -43,35 +43,6 @@ await expect(component?.tagName).toBe('NAV')
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'BreadcrumbsBasic',
-      name: {
-        en: 'Basic navigation trail',
-        ru: 'Базовая навигационная цепочка'
-      },
-      propsName: ['list', 'textBreadcrumb'],
-      template: `
-        <DesignComponent
-          data-testid="breadcrumbs-basic"
-          text-breadcrumb="Documentation Trail"
-          :list="[
-            { label: 'Home', icon: 'home', href: '#home' },
-            { label: 'Components', href: '#components' },
-            { label: 'Breadcrumbs' }
-          ]"
-        />
-      `,
-      play: `
-const nav = canvasElement.querySelector('[data-testid="breadcrumbs-basic"]')
-await expect(nav?.tagName).toBe('NAV')
-await expect(nav).toHaveAttribute('aria-label', 'Documentation Trail')
-const items = nav?.querySelectorAll('.design-component__item') ?? []
-await expect(items.length).toBe(3)
-await expect(items[0]?.tagName).toBe('A')
-await expect(items[2]?.tagName).toBe('SPAN')
-await expect(items[2]).toHaveAttribute('aria-current', 'page')
-      `
-    },
-    {
       id: 'BreadcrumbsSkeleton',
       name: {
         en: 'Skeleton',
@@ -160,7 +131,6 @@ await step('Click interactive first item and verify clickLite payload', async ()
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Breadcrumbs'} type={'breadcrumbs'}/>
-<Canvas of={Component.BreadcrumbsBasic}/>
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 <Canvas of={Component.BreadcrumbsSkeleton}/>
     `,

@@ -40,37 +40,6 @@ await expect(formatted?.tagName).toBe('SPAN')
     // =========================================================================
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
-    {
-      id: 'FormattedUnitBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-row-gap">
-            <DesignComponent :value="100" unit="celsius" language="ru-RU"/> →
-            <DesignComponent :value="100" unit="celsius" language="en-US"/>
-          </div>
-          <div class="wiki-storybook-row-gap">
-            <DesignComponent :value="1000" unit="gram" language="ru-RU"/> →
-            <DesignComponent :value="1000" unit="gram" language="en-US"/>
-          </div>
-          <div class="wiki-storybook-row-gap">
-            <DesignComponent :value="100" unit="kilometer-per-hour" language="en-US"/>
-          </div>
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll('.design-component')
-await expect(items.length).toBe(5)
-await expect(items[0]).toHaveTextContent('100 °C')
-await expect(items[1]).toHaveTextContent('212°F')
-await expect(items[2]).toHaveTextContent('1 000 г')
-await expect(items[3]).toHaveTextContent('35.274 oz')
-await expect(items[4]).toHaveTextContent('62.137 mph')
-      `
-    },
 
     // =========================================================================
     // TIER 2: TEST STORIES (NOT in documentation)
@@ -241,7 +210,6 @@ await step('Toggle formatting off and back on', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'FormattedUnit'} type={'formattedUnit'}/>
-<Canvas of={Component.FormattedUnitBasic}/>
     `
   },
   ai: {

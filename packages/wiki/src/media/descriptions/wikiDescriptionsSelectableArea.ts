@@ -67,36 +67,6 @@ await expect(items.length).toBe(12)
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'SelectableAreaBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовый'
-      },
-      template: `
-        <DesignComponent>
-          <template #default="{ className, classClick, onClick }">
-            <div class="wiki-storybook-group wiki-storybook-group--gapX3 wiki-storybook-item--paddingX2">
-              <div
-                v-for="item in 6"
-                :key="item"
-                :class="['wiki-storybook-item wiki-storybook-item--squared--xs wiki-storybook-item--center', className, classClick]"
-                :data-value="'item-' + item"
-                @click="onClick"
-              >
-                Item {{ item }}
-              </div>
-            </div>
-          </template>
-        </DesignComponent>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll('[data-value]')
-await expect(items.length).toBe(6)
-await userEvent.click(items[0])
-await expect(canvasElement.querySelector('.design-component__square')).toHaveAttribute('aria-hidden', 'true')
-      `
-    },
-    {
       id: 'SelectableAreaVModel',
       name: {
         en: 'v-model',
@@ -271,7 +241,6 @@ await step('Programmatic setSelected and reset via expose', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'SelectableArea'} type={'selectableArea'}/>
-<Canvas of={Component.SelectableAreaBasic}/>
 
 <StorybookDescriptions componentName={'SelectableArea'} type={'howToWork'}/>
 

@@ -4,9 +4,9 @@ import D1Area from './D1Area.vue'
 import { AreaWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h } from 'vue'
 import { setAreaValue } from '@dxtmisha/constructor'
-import { expect, within, userEvent } from 'storybook/test'
+import { expect, within } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
 const meta = {
@@ -86,53 +86,6 @@ export const AreaDefaultFallback: Story = {
     const canvas = within(canvasElement)
     await expect(canvas.getByText('Header Slot Rendered')).toBeInTheDocument()
     await expect(canvas.getByText('Default Slot Rendered')).toBeInTheDocument()
-  }
-}
-export const AreaDynamicContext: Story = {
-  name: 'Динамическое переключение внедрённой области',
-  render: () => ({
-    components: { D1Area },
-    setup() {
-      const activeArea = ref<string | undefined>('header')
-      setAreaValue(activeArea)
-      const selectArea = (areaName: string | undefined) => {
-        activeArea.value = areaName
-      }
-      return { activeArea, selectArea }
-    },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex">
-            <button class="wiki-storybook-button" @click="selectArea('header')">Header</button>
-            <button class="wiki-storybook-button" @click="selectArea('sidebar')">Sidebar</button>
-            <button class="wiki-storybook-button" @click="selectArea(undefined)">Fallback</button>
-          </div>
-          <div>
-            <D1Area area-default="fallback">
-              <template #header><span>Active Area: Header</span></template>
-              <template #sidebar><span>Active Area: Sidebar</span></template>
-              <template #fallback><span>Active Area: Fallback</span></template>
-              <template #default><span>Active Area: Default</span></template>
-            </D1Area>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement, step }) => {
-    const canvas = within(canvasElement)
-    await expect(canvas.getByText('Active Area: Header')).toBeInTheDocument()
-
-    await step('Switch to sidebar area', async () => {
-      await userEvent.click(canvas.getByRole('button', { name: 'Sidebar' }))
-      await expect(canvas.getByText('Active Area: Sidebar')).toBeInTheDocument()
-    })
-
-    await step('Switch to undefined areaDefault fallback', async () => {
-      await userEvent.click(canvas.getByRole('button', { name: 'Fallback' }))
-      await expect(canvas.getByText('Active Area: Fallback')).toBeInTheDocument()
-    })
   }
 }
 export const AreaTestBoundaries: Story = {

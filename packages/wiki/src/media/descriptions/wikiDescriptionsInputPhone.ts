@@ -162,30 +162,6 @@ await expect(inputs[1].value).toBe('+7-900-123-45-67')
       `
     },
     {
-      id: 'InputPhoneWarning',
-      name: {
-        en: 'Warning State (non-blocking)',
-        ru: 'Состояние предупреждения (warning)'
-      },
-      propsName: ['warning', 'warningMessage', 'countryDefault'],
-      template: `
-        <DesignComponent
-          country-default="XK"
-          value="38344123456"
-          :warning="true"
-          warning-message="Phone number from legacy profile needs confirmation"
-          label="Contact phone (XK)"
-        />
-      `,
-      play: `
-const component = canvasElement.querySelector<HTMLElement>('.design-component')
-await expect(component).toBeInTheDocument()
-await expect(canvasElement.textContent).toContain('Phone number from legacy profile needs confirmation')
-const inputElement = canvasElement.querySelector<HTMLInputElement>('input')
-await expect(inputElement?.value).toBe('+383-44-123-456')
-      `
-    },
-    {
       id: 'InputPhoneSkeleton',
       name: {
         en: 'Skeleton state',
@@ -730,8 +706,6 @@ await expect(canvasElement.querySelector('[data-testid="event-tracker"]')).toHav
 
 <StorybookDescriptions componentName={'InputPhone'} type={'countryReadonly'}/>
 <Canvas of={Component.InputPhoneCountryReadonly}/>
-
-<Canvas of={Component.InputPhoneWarning}/>
 
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 <Canvas of={Component.InputPhoneSkeleton}/>

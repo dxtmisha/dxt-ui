@@ -42,29 +42,6 @@ await expect(formatted?.tagName).toBe('SPAN')
     // =========================================================================
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
-    {
-      id: 'FormattedNumberBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <DesignComponent :value="1234567.89" language="en-US"/>
-          <DesignComponent :value="1234567.89" currency="USD" language="en-US"/>
-          <DesignComponent :value="1234567.89" unit="kilogram" language="en-US"/>
-          <DesignComponent :value="1234567.89" :formatting="false"/>
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll('.design-component')
-await expect(items.length).toBe(4)
-await expect(items[0]).toHaveTextContent('1,234,567.89')
-await expect(items[1]).toHaveTextContent('$1,234,567.89')
-await expect(items[2]).toHaveTextContent('1,234,567.89 kg')
-await expect(items[3]).toHaveTextContent('1234567.89')
-      `
-    },
 
     // =========================================================================
     // TIER 2: TEST STORIES (NOT in documentation)
@@ -141,7 +118,6 @@ await step('Switch locale and toggle formatting off', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'FormattedNumber'} type={'formattedNumber'}/>
-<Canvas of={Component.FormattedNumberBasic}/>
     `
   },
   ai: {

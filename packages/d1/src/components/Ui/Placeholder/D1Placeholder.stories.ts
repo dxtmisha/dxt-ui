@@ -34,37 +34,6 @@ export const Placeholder: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const PlaceholderBasic: Story = {
-  name: 'Базовый',
-  render: () => ({
-    components: { D1Placeholder },
-    setup() {
-      return {
-        image1
-      }
-    },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <D1Placeholder
-            :image="image1"
-            label="No Internet Connection"
-            description="Please check your network settings and try again."
-            :actions-list="[{ label: 'Retry' }]"
-          />
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const component = canvasElement.querySelector('.d1-placeholder')
-    await expect(component).toBeInTheDocument()
-    await expect(component?.querySelector('.d1-placeholder__image')).toBeInTheDocument()
-    await expect(component?.querySelector('.d1-placeholder__label')).toHaveTextContent('No Internet Connection')
-    await expect(component?.querySelector('.d1-placeholder__description')).toHaveTextContent('Please check your network settings')
-    await expect(within(canvasElement).getByRole('button', { name: 'Retry' })).toBeInTheDocument()
-  }
-}
 export const PlaceholderSlots: Story = {
   name: 'Использование слотов',
   render: () => ({

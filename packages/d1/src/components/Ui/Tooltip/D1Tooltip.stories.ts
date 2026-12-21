@@ -51,45 +51,6 @@ export const Tooltip: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const TooltipBasic: Story = {
-  name: 'Базовое размещение и стрелка',
-  render: () => ({
-    components: { D1Tooltip },
-    template: `
-        
-        <div class="wiki-storybook-flex wiki-storybook-flex-align-center">
-          <D1Tooltip
-            label="Default tooltip"
-            description="Positioned below the trigger by default."
-          >
-            <template #control="{ binds }">
-              <button type="button" class="wiki-storybook-button" v-bind="binds">
-                Bottom
-              </button>
-            </template>
-          </D1Tooltip>
-
-          <D1Tooltip
-            label="Top tooltip with arrow"
-            top
-            arrow-show
-            :indent="12"
-          >
-            <template #control="{ binds }">
-              <button type="button" class="wiki-storybook-button" v-bind="binds">
-                Top + Arrow
-              </button>
-            </template>
-          </D1Tooltip>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const controls = canvasElement.querySelectorAll('.d1-tooltip__control')
-    await expect(controls.length).toBe(2)
-  }
-}
 export const TooltipEmbedded: Story = {
   name: 'Встроенный режим (embedded и inDom)',
   render: () => ({

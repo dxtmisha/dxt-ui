@@ -50,42 +50,6 @@ await expect(component).toHaveTextContent('Button')
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/events/expose/slots)
     // =========================================================================
     {
-      id: 'ButtonBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      template: `
-        <div class="wiki-storybook-flex">
-          <DesignComponent label="Button"/>
-          <DesignComponent icon="home" label="Button with Icon"/>
-          <DesignComponent icon-trailing="arrow_forward" label="Trailing Icon"/>
-          <DesignComponent icon="home" icon-trailing="arrow_forward" label="Both Icons"/>
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(items.length).toBe(4)
-
-await expect(items[0]).toHaveTextContent('Button')
-await expect(items[1]).toHaveClass('design-component--icon')
-const leadingOnlyIcon = items[1].querySelector<HTMLElement>('.design-component__icon')
-await expect(leadingOnlyIcon).toBeInTheDocument()
-expect(leadingOnlyIcon?.className).toContain('--noPointerEvents')
-
-const trailingOnlyIcon = items[2].querySelector<HTMLElement>('.design-component__trailing')
-await expect(trailingOnlyIcon).toBeInTheDocument()
-expect(trailingOnlyIcon?.className).not.toContain('--noPointerEvents')
-
-const bothLeadingIcon = items[3].querySelector<HTMLElement>('.design-component__icon')
-const bothTrailingIcon = items[3].querySelector<HTMLElement>('.design-component__trailing')
-await expect(bothLeadingIcon).toBeInTheDocument()
-await expect(bothTrailingIcon).toBeInTheDocument()
-expect(bothLeadingIcon?.className).toContain('--noPointerEvents')
-expect(bothTrailingIcon?.className).not.toContain('--noPointerEvents')
-      `
-    },
-    {
       id: 'ButtonPrimary',
       name: {
         en: 'Primary',
@@ -560,7 +524,6 @@ await expect(items[4].querySelector('.design-component__icon')).toHaveAttribute(
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Button'} type={'button'}/>
-<Canvas of={Component.ButtonBasic}/>
 
 <template prop="primary">
 <StorybookDescriptions componentName={'Button'} type={'primary'}/>

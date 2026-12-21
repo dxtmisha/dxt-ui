@@ -51,45 +51,6 @@ export const wikiDescriptionsTooltip: StorybookComponentsDescriptionItem = {
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/events/expose/slots)
     // =========================================================================
     {
-      id: 'TooltipBasic',
-      name: {
-        en: 'Basic placement and arrow',
-        ru: 'Базовое размещение и стрелка'
-      },
-      propsName: ['label', 'description', 'top', 'arrowShow', 'indent'],
-      template: `
-        <div class="wiki-storybook-flex wiki-storybook-flex-align-center">
-          <DesignComponent
-            label="Default tooltip"
-            description="Positioned below the trigger by default."
-          >
-            <template #control="{ binds }">
-              <button type="button" class="wiki-storybook-button" v-bind="binds">
-                Bottom
-              </button>
-            </template>
-          </DesignComponent>
-
-          <DesignComponent
-            label="Top tooltip with arrow"
-            top
-            arrow-show
-            :indent="12"
-          >
-            <template #control="{ binds }">
-              <button type="button" class="wiki-storybook-button" v-bind="binds">
-                Top + Arrow
-              </button>
-            </template>
-          </DesignComponent>
-        </div>
-      `,
-      play: `
-        const controls = canvasElement.querySelectorAll('.design-component__control')
-        await expect(controls.length).toBe(2)
-      `
-    },
-    {
       id: 'TooltipEmbedded',
       name: {
         en: 'Embedded and inDom rendering',
@@ -348,7 +309,6 @@ export const wikiDescriptionsTooltip: StorybookComponentsDescriptionItem = {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Tooltip'} type={'tooltip'}/>
-<Canvas of={Component.TooltipBasic}/>
 <Canvas of={Component.TooltipEmbedded}/>
     `,
     events: `

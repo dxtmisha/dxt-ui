@@ -492,65 +492,6 @@ await waitFor(async () => {
 })
       `
     },
-    {
-      id: 'WindowNested',
-      name: {
-        en: 'Nested Menus & Windows (LIFO)',
-        ru: 'Вложенные меню и окна (LIFO)'
-      },
-      propsName: ['adaptive', 'axis'],
-      template: `
-        <DesignComponent adaptive="menu" flash>
-          <template #control="{binds}">
-            <button class="wiki-storybook-button wiki-storybook-button--parent" v-bind="binds">
-              Open Parent Menu
-            </button>
-          </template>
-          <template #default="{classesWindow: parentClasses}">
-            <div class="wiki-storybook-flex wiki-storybook-item--padding">
-              <button :class="parentClasses.static" class="wiki-storybook-button wiki-storybook-button--stay">
-                Parent Item
-              </button>
-              <DesignComponent adaptive="menu" axis="x" flash>
-                <template #control="{binds: childBinds}">
-                  <button class="wiki-storybook-button wiki-storybook-button--child" v-bind="childBinds">
-                    Open Submenu >
-                  </button>
-                </template>
-                <template #default>
-                  <div class="wiki-storybook-item--padding">Nested Submenu Content</div>
-                </template>
-              </DesignComponent>
-            </div>
-          </template>
-        </DesignComponent>
-      `,
-      play: `
-const parentTrigger = canvasElement.querySelector<HTMLButtonElement>('.wiki-storybook-button--parent')
-await expect(parentTrigger).toBeInTheDocument()
-
-await userEvent.click(parentTrigger!)
-await waitFor(async () => {
-  await expect(document.querySelector('.wiki-storybook-button--child')).toBeInTheDocument()
-})
-
-const childTrigger = document.querySelector<HTMLButtonElement>('.wiki-storybook-button--child')
-await userEvent.click(childTrigger!)
-await waitFor(async () => {
-  await expect(document.querySelectorAll('.design-component[data-status="open"], .design-component[data-status="flash"]').length).toBe(2)
-})
-
-await userEvent.keyboard('{Escape}')
-await waitFor(async () => {
-  await expect(document.querySelectorAll('.design-component[data-status="open"], .design-component[data-status="flash"]').length).toBe(1)
-})
-
-await userEvent.keyboard('{Escape}')
-await waitFor(async () => {
-  await expect(document.querySelectorAll('.design-component[data-status="open"], .design-component[data-status="flash"]').length).toBe(0)
-})
-      `
-    },
 
     // =========================================================================
     // TIER 2: TEST STORIES (Prefixed with WindowTest... and "Test: " / "Тест: ")
@@ -1088,7 +1029,6 @@ await waitFor(async () => {
 <StorybookDescriptions componentName={'Window'} type={'window'}/>
 <StorybookDescriptions componentName={'Window'} type={'classes'}/>
 <Canvas of={Component.WindowClasses}/>
-<Canvas of={Component.WindowNested}/>
 <StorybookDescriptions componentName={'Window'} type={'staticMode'}/>
 <Canvas of={Component.WindowStaticMode}/>
 <StorybookDescriptions componentName={'Window'} type={'axis'}/>

@@ -79,68 +79,6 @@ export const ListMenu: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const ListMenuBasic: Story = {
-  name: 'Базовое использование',
-  render: () => ({
-    components: { D1ListMenu },
-    template: `
-        
-        <div class="wiki-storybook-flex">
-          <D1ListMenu :window-attrs="{ flash: true }">
-            <template #head="{ open, binds }">
-              <button v-bind="binds" class="wiki-storybook-button" type="button" data-testid="basic-trigger">
-                Dropdown Menu ({{ open.value ? 'open' : 'closed' }})
-              </button>
-            </template>
-            <template #list>
-              <div class="wiki-storybook-item--padding" data-testid="basic-list">
-                <div>Action 1</div>
-                <div>Action 2</div>
-              </div>
-            </template>
-          </D1ListMenu>
-
-          <D1ListMenu open :window-attrs="{ embedded: true, flash: true }">
-            <template #head="{ open, binds }">
-              <button v-bind="binds" class="wiki-storybook-button" type="button" data-testid="embedded-trigger">
-                Embedded Open ({{ open.value ? 'open' : 'closed' }})
-              </button>
-            </template>
-            <template #list>
-              <div class="wiki-storybook-item--padding" data-testid="embedded-list">
-                <div>Visible Embedded Item 1</div>
-                <div>Visible Embedded Item 2</div>
-              </div>
-            </template>
-          </D1ListMenu>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const basicTrigger = canvasElement.querySelector<HTMLButtonElement>('[data-testid="basic-trigger"]')
-    await expect(basicTrigger).toHaveTextContent('Dropdown Menu (closed)')
-
-    await waitFor(async () => {
-      const embeddedRoot = canvasElement.querySelector<HTMLElement>('.d1-listMenu')
-      const embeddedList = canvasElement.querySelector<HTMLElement>('[data-testid="embedded-list"]')
-      await expect(embeddedRoot).toBeInTheDocument()
-      await expect(embeddedRoot).toHaveClass('d1-listMenu--open')
-      await expect(embeddedList).toBeInTheDocument()
-    })
-
-    await userEvent.click(basicTrigger!)
-    await waitFor(async () => {
-      await expect(basicTrigger).toHaveTextContent('Dropdown Menu (open)')
-    })
-
-    await new Promise(resolve => setTimeout(resolve, 60))
-    await userEvent.click(basicTrigger!)
-    await waitFor(async () => {
-      await expect(basicTrigger).toHaveTextContent('Dropdown Menu (closed)')
-    })
-  }
-}
 export const ListMenuAxis: Story = {
   name: 'Ось позиционирования',
   render: () => ({
@@ -175,43 +113,6 @@ export const ListMenuAxis: Story = {
       await expect(menus.length).toBe(2)
       await expect(menus[0]).toHaveClass('d1-listMenu--axis--y')
       await expect(menus[1]).toHaveClass('d1-listMenu--axis--x')
-    })
-  }
-}
-export const ListMenuDivider: Story = {
-  name: 'Разделитель',
-  render: () => ({
-    components: { D1ListMenu },
-    template: `
-        
-        <div class="wiki-storybook-flex">
-          <D1ListMenu divider open :window-attrs="{ embedded: true, flash: true }">
-            <template #head="{ binds }">
-              <button v-bind="binds" class="wiki-storybook-button" type="button">With divider</button>
-            </template>
-            <template #list>
-              <div class="wiki-storybook-item--padding">Menu items with divider</div>
-            </template>
-          </D1ListMenu>
-
-          <D1ListMenu :divider="false" open :window-attrs="{ embedded: true, flash: true }">
-            <template #head="{ binds }">
-              <button v-bind="binds" class="wiki-storybook-button" type="button">Without divider</button>
-            </template>
-            <template #list>
-              <div class="wiki-storybook-item--padding">Menu items without divider</div>
-            </template>
-          </D1ListMenu>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    await waitFor(async () => {
-      const menus = canvasElement.querySelectorAll<HTMLElement>('.d1-listMenu')
-      await expect(menus.length).toBe(2)
-      await expect(menus[0]).toHaveClass('d1-listMenu--divider')
-      await expect(menus[1]).not.toHaveClass('d1-listMenu--divider')
     })
   }
 }

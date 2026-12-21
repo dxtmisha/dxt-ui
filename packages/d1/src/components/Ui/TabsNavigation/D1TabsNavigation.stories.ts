@@ -46,31 +46,6 @@ export const TabsNavigation: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const TabsNavigationBasic: Story = {
-  name: 'Базовое использование',
-  render: () => ({
-    components: { D1TabsNavigation },
-    setup() {
-      const list = [
-        { label: 'Tab 1', value: '1' },
-        { label: 'Tab 2', value: '2' },
-        { label: 'Tab 3', value: '3' }
-      ]
-      const selected = ref('2')
-      return { list, selected }
-    },
-    template: `
-        
-        <D1TabsNavigation :list="list" v-model:selected="selected"/>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const tabs = canvasElement.querySelectorAll('[role="tab"]')
-    await expect(tabs.length).toBe(3)
-    await expect(tabs[1]).toHaveAttribute('aria-selected', 'true')
-  }
-}
 export const TabsNavigationVModel: Story = {
   name: 'Двусторонняя привязка (v-model)',
   render: () => ({

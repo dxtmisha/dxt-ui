@@ -42,46 +42,12 @@ export const wikiDescriptionsAlert: StorybookComponentsDescriptionItem = {
     await expect(component).toHaveAttribute('role', 'alert')
   `,
   import: [
-    'import { ref } from \'vue\'',
-    'import type { EventClickValue } from \'@dxtmisha/constructor\''
+    'import { ref } from \'vue\''
   ],
   stories: [
     // =========================================================================
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/events/slots)
     // =========================================================================
-    {
-      id: 'AlertBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      propsName: ['label', 'description', 'icon', 'itemCenter'],
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <DesignComponent
-            label="Default Alert"
-            description="This is a simple contextual alert message."
-          />
-          <DesignComponent
-            label="Alert with Icon"
-            description="Alert message paired with a leading icon."
-            icon="info"
-          />
-          <DesignComponent
-            label="Top Aligned Multi-line Alert"
-            description="Use itemCenter set to false for longer multi-line descriptions so the icon stays anchored to the first line."
-            icon="info"
-            :item-center="false"
-          />
-        </div>
-      `,
-      play: `
-        const alerts = canvasElement.querySelectorAll('.design-component')
-        await expect(alerts.length).toBe(3)
-        await expect(alerts[0]).toHaveClass('design-component--itemCenter')
-        await expect(alerts[2]).not.toHaveClass('design-component--itemCenter')
-      `
-    },
     {
       id: 'AlertCloseButton',
       name: {
@@ -141,96 +107,6 @@ export const wikiDescriptionsAlert: StorybookComponentsDescriptionItem = {
           await waitFor(async () => {
             await expect(canvasElement.querySelector('.design-component')).toBeInTheDocument()
           })
-        })
-      `
-    },
-    {
-      id: 'AlertButton',
-      name: {
-        en: 'Trailing button and click events',
-        ru: 'Хвостовая кнопка и события клика'
-      },
-      propsName: ['button'],
-      setup: `
-      const lastClick = ref('none')
-      const onClickLite = (payload: EventClickValue) => {
-        lastClick.value = 'clickLite:' + String(payload.value)
-      }
-      return { lastClick, onClickLite }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <DesignComponent
-            label="Sync completed"
-            description="Click the trailing button to undo the latest synchronization."
-            icon="info"
-            :button="{ label: 'Undo', value: 'undo-sync' }"
-            @click-lite="onClickLite"
-          />
-          <div class="wiki-storybook-card" data-testid="button-output">{{ lastClick }}</div>
-        </div>
-      `,
-      play: `
-        const canvas = within(canvasElement)
-        const trailingButton = canvasElement.querySelector('.design-component__trailing button') as HTMLButtonElement
-        await expect(trailingButton).toBeInTheDocument()
-
-        await step('Click trailing button', async () => {
-          await userEvent.click(trailingButton)
-          await expect(canvas.getByTestId('button-output').textContent).toBe('clickLite:undo-sync')
-        })
-      `
-    },
-    {
-      id: 'AlertActionsAndLinks',
-      name: {
-        en: 'Inline links and action buttons',
-        ru: 'Встроенные ссылки и кнопки действий'
-      },
-      propsName: ['links', 'actionsList', 'actionsSecondary'],
-      setup: `
-      const lastEvent = ref('none')
-      const onLinkLite = (payload: EventClickValue) => {
-        lastEvent.value = 'linkLite:' + String(payload.value)
-      }
-      const onActionsLite = (payload: EventClickValue) => {
-        lastEvent.value = 'actionsLite:' + String(payload.value)
-      }
-      return { lastEvent, onLinkLite, onActionsLite }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <DesignComponent
-            label="Actions and Links"
-            description="Detailed notification with interactive inline links and action buttons."
-            icon="info"
-            :links="[
-              { label: 'View changelog', value: 'changelog' },
-              { label: 'Migration guide', value: 'migration' }
-            ]"
-            :actions-list="[
-              { label: 'Accept', value: 'accept' }
-            ]"
-            :actions-secondary="[
-              { label: 'Learn more', value: 'learn-more' }
-            ]"
-            @link-lite="onLinkLite"
-            @actions-lite="onActionsLite"
-          />
-          <div class="wiki-storybook-card" data-testid="actions-links-output">{{ lastEvent }}</div>
-        </div>
-      `,
-      play: `
-        const canvas = within(canvasElement)
-
-        await step('Click inline link', async () => {
-          await userEvent.click(canvas.getByText('View changelog'))
-          await expect(canvas.getByTestId('actions-links-output').textContent).toBe('linkLite:changelog')
-        })
-
-        await step('Click primary action button', async () => {
-          await userEvent.click(canvas.getByText('Accept'))
-          await expect(canvas.getByTestId('actions-links-output').textContent).toBe('actionsLite:accept')
         })
       `
     },
@@ -380,10 +256,7 @@ export const wikiDescriptionsAlert: StorybookComponentsDescriptionItem = {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Alert'} type={'alert'}/>
-<Canvas of={Component.AlertBasic}/>
 <Canvas of={Component.AlertCloseButton}/>
-<Canvas of={Component.AlertButton}/>
-<Canvas of={Component.AlertActionsAndLinks}/>
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'click'}/>

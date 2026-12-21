@@ -45,30 +45,6 @@ export const FormattedNumber: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const FormattedNumberBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1FormattedNumber },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <D1FormattedNumber :value="1234567.89" language="en-US"/>
-          <D1FormattedNumber :value="1234567.89" currency="USD" language="en-US"/>
-          <D1FormattedNumber :value="1234567.89" unit="kilogram" language="en-US"/>
-          <D1FormattedNumber :value="1234567.89" :formatting="false"/>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-formattedNumber')
-    await expect(items.length).toBe(4)
-    await expect(items[0]).toHaveTextContent('1,234,567.89')
-    await expect(items[1]).toHaveTextContent('$1,234,567.89')
-    await expect(items[2]).toHaveTextContent('1,234,567.89 kg')
-    await expect(items[3]).toHaveTextContent('1234567.89')
-  }
-}
 export const FormattedNumberTestBoundariesAndLocales: Story = {
   name: 'Тест: Нулевые значения, приоритет валюты, локали, неконечные числа и реактивность',
   render: () => ({

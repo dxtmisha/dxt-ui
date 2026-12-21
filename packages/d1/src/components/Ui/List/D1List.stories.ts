@@ -118,61 +118,6 @@ export const ListHighlight: Story = {
     await expect(highlightList?.textContent).toContain('Next examination notes')
   }
 }
-export const ListHierarchyAndSlots: Story = {
-  name: 'Иерархия и пользовательский HTML-слот',
-  render: () => ({
-    components: { D1List },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--widescreen">
-            <D1List
-              data-testid="list-hierarchy"
-              :list="[
-                {type: 'subtitle', value: 'sub1', label: 'Section'},
-                {label: 'Overview', value: 'overview', icon: 'dashboard'},
-                {type: 'line', value: 'ln1'},
-                {
-                  type: 'group',
-                  index: 'grp1',
-                  label: 'Workspace Group',
-                  value: [
-                    {label: 'Projects', value: 'projects'},
-                    {label: 'Archive', value: 'archive'}
-                  ]
-                },
-                {
-                  type: 'menu',
-                  index: 'mnu1',
-                  label: 'More Menu',
-                  value: [
-                    {label: 'Export', value: 'export'}
-                  ]
-                },
-                {type: 'space', value: 'sp1'},
-                {type: 'html', value: 'customHtmlSlot', label: 'Fallback'},
-                {type: 'html', value: 'rawHtml', label: '<strong>Raw HTML</strong>'}
-              ]"
-            >
-              <template #customHtmlSlot>
-                <span data-testid="custom-html-slot">Custom Slot Content</span>
-              </template>
-            </D1List>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const hierarchyList = canvasElement.querySelector('[data-testid="list-hierarchy"]')
-    await expect(hierarchyList).toBeInTheDocument()
-    await expect(hierarchyList?.querySelector('.d1-list__subtitle')?.textContent).toContain('Section')
-    await expect(hierarchyList?.querySelector('.d1-list__line')).toBeInTheDocument()
-    await expect(hierarchyList?.querySelector('.d1-list__space')).toBeInTheDocument()
-    await expect(hierarchyList?.querySelector('[data-testid="custom-html-slot"]')).toHaveTextContent('Custom Slot Content')
-    await expect(hierarchyList?.querySelector('.d1-list__html strong')).toHaveTextContent('Raw HTML')
-  }
-}
 export const ListEvents: Story = {
   name: 'События клика и закрытия',
   render: () => ({

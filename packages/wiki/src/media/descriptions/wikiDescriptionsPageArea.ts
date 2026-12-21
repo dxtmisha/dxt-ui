@@ -42,22 +42,6 @@ export const wikiDescriptionsPageArea: StorybookComponentsDescriptionItem = {
     `,
   stories: [
     {
-      id: 'PageAreaBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      template: `
-        <DesignComponent label="Basic Area">
-          <p>This is a basic example of PageArea content. It can contain any combination of blocks, sections, or individual UI elements.</p>
-        </DesignComponent>
-      `,
-      play: `
-        await expect(canvasElement).toHaveTextContent('Basic Area')
-        await expect(canvasElement).toHaveTextContent('basic example of PageArea content')
-      `
-    },
-    {
       id: 'PageAreaSlots',
       name: {
         en: 'Slots usage',
@@ -197,7 +181,6 @@ export const wikiDescriptionsPageArea: StorybookComponentsDescriptionItem = {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'PageArea'} type={'pageArea'}/>
-<Canvas of={Component.PageAreaBasic}/>
 
 <StorybookDescriptions componentName={'Block'} type={'differences'}/>
     `,

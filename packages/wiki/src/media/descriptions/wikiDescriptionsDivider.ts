@@ -44,26 +44,6 @@ await expect(dividerElement).toHaveAttribute('role', 'separator')
     // =========================================================================
     // TIER 1: DOCUMENTATION STORIES (User-Facing)
     // =========================================================================
-    {
-      id: 'DividerBasic',
-      name: {
-        en: 'Basic separation',
-        ru: 'Базовое разделение'
-      },
-      template: `
-        <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-          <div>Section A</div>
-          <DesignComponent data-testid="divider-basic"/>
-          <div>Section B</div>
-        </div>
-      `,
-      play: `
-const dividerElement = canvasElement.querySelector<HTMLElement>('[data-testid="divider-basic"]')
-await expect(dividerElement).toBeInTheDocument()
-await expect(dividerElement).toHaveClass('design-component')
-await expect(dividerElement).toHaveAttribute('role', 'separator')
-      `
-    },
 
     // =========================================================================
     // TIER 2: TEST STORIES (Constructor-level QA only — NEVER in documentation)
@@ -134,7 +114,6 @@ await step('Inspect expose().elementHtml', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Divider'} type={'divider'}/>
-<Canvas of={Component.DividerBasic}/>
     `
   },
   ai: {

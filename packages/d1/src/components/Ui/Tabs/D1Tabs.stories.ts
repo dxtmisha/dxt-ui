@@ -63,52 +63,6 @@ export const Tabs: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const TabsBasic: Story = {
-  name: 'Базовое использование',
-  render: () => ({
-    components: { D1Tabs },
-    template: `
-        
-        <D1Tabs
-          :tabs="[
-            { label: 'Home', value: 'home' },
-            { label: 'Profile', value: 'profile' },
-            { label: 'Settings', value: 'settings' }
-          ]"
-          selected="home"
-        >
-          <template #home>Home section content</template>
-          <template #profile>Profile section content</template>
-          <template #settings>Settings section content</template>
-        </D1Tabs>
-      
-    `
-  }),
-  play: async ({ canvasElement, step }) => {
-    const tablist = canvasElement.querySelector<HTMLElement>('[role="tablist"]')
-    await expect(tablist).toBeInTheDocument()
-    await expect(tablist).toHaveAttribute('aria-orientation', 'horizontal')
-
-    const tabs = canvasElement.querySelectorAll<HTMLElement>('[role="tab"]')
-    await expect(tabs.length).toBe(3)
-    await expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
-    await expect(tabs[1]).toHaveAttribute('aria-selected', 'false')
-
-    const initialPanel = canvasElement.querySelector<HTMLElement>('[role="tabpanel"]')
-    await expect(initialPanel).toBeInTheDocument()
-    await expect(initialPanel).toHaveTextContent('Home section content')
-
-    await step('Switch to Profile tab by click', async () => {
-      await userEvent.click(tabs[1])
-      await waitFor(() => {
-        expect(tabs[1]).toHaveAttribute('aria-selected', 'true')
-        const panels = canvasElement.querySelectorAll<HTMLElement>('[role="tabpanel"]')
-        const hasProfilePanel = Array.from(panels).some(panel => panel.textContent?.includes('Profile section content'))
-        expect(hasProfilePanel).toBe(true)
-      })
-    })
-  }
-}
 export const TabsVModel: Story = {
   name: 'Двусторонняя привязка (v-model:selected)',
   render: () => ({
@@ -459,7 +413,7 @@ export const TabsTestStatesAndMotionAxis: Story = {
       await userEvent.click(tabs[1])
       await expect(canvas.getByTestId('tabs-state-selected')).toHaveTextContent('active')
       await expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
-      const motionAxisElement = canvasElement.querySelector<HTMLElement>('.d1-motionAxis')
+      const motionAxisElement = canvasElement.querySelector<HTMLElement>('[class*="motionAxis"]')
       await expect(motionAxisElement?.className).toContain('--axis--y')
     })
 

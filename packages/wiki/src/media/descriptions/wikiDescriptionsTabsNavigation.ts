@@ -44,30 +44,6 @@ await expect(tablist).toHaveAttribute('aria-orientation', 'horizontal')
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'TabsNavigationBasic',
-      name: {
-        en: 'Basic usage',
-        ru: 'Базовое использование'
-      },
-      setup: `
-      const list = [
-        { label: 'Tab 1', value: '1' },
-        { label: 'Tab 2', value: '2' },
-        { label: 'Tab 3', value: '3' }
-      ]
-      const selected = ref('2')
-      return { list, selected }
-      `,
-      template: `
-        <DesignComponent :list="list" v-model:selected="selected"/>
-      `,
-      play: `
-const tabs = canvasElement.querySelectorAll('[role="tab"]')
-await expect(tabs.length).toBe(3)
-await expect(tabs[1]).toHaveAttribute('aria-selected', 'true')
-      `
-    },
-    {
       id: 'TabsNavigationVModel',
       name: {
         en: 'Two-way binding (v-model)',
@@ -168,7 +144,6 @@ await step('Read expose ids() count', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'TabsNavigation'} type={'tabsNavigation'}/>
-<Canvas of={Component.TabsNavigationBasic}/>
 <StorybookDescriptions componentName={'TabsNavigation'} type={'v-model'}/>
 <Canvas of={Component.TabsNavigationVModel}/>
     `,

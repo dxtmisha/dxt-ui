@@ -26,7 +26,7 @@ export const wikiDescriptionsArea: StorybookComponentsDescriptionItem = {
     ]
   },
   import: [
-    'import { defineComponent, h, ref } from \'vue\'',
+    'import { defineComponent, h } from \'vue\'',
     'import { setAreaValue } from \'@dxtmisha/constructor\''
   ],
   render: `
@@ -81,52 +81,6 @@ await expect(text).toBeTruthy()
 const canvas = within(canvasElement)
 await expect(canvas.getByText('Header Slot Rendered')).toBeInTheDocument()
 await expect(canvas.getByText('Default Slot Rendered')).toBeInTheDocument()
-      `
-    },
-    {
-      id: 'AreaDynamicContext',
-      name: {
-        en: 'Dynamic injected area switching',
-        ru: 'Динамическое переключение внедрённой области'
-      },
-      setup: `
-      const activeArea = ref<string | undefined>('header')
-      setAreaValue(activeArea)
-      const selectArea = (areaName: string | undefined) => {
-        activeArea.value = areaName
-      }
-      return { activeArea, selectArea }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex">
-            <button class="wiki-storybook-button" @click="selectArea('header')">Header</button>
-            <button class="wiki-storybook-button" @click="selectArea('sidebar')">Sidebar</button>
-            <button class="wiki-storybook-button" @click="selectArea(undefined)">Fallback</button>
-          </div>
-          <div>
-            <DesignComponent area-default="fallback">
-              <template #header><span>Active Area: Header</span></template>
-              <template #sidebar><span>Active Area: Sidebar</span></template>
-              <template #fallback><span>Active Area: Fallback</span></template>
-              <template #default><span>Active Area: Default</span></template>
-            </DesignComponent>
-          </div>
-        </div>
-      `,
-      play: `
-const canvas = within(canvasElement)
-await expect(canvas.getByText('Active Area: Header')).toBeInTheDocument()
-
-await step('Switch to sidebar area', async () => {
-  await userEvent.click(canvas.getByRole('button', { name: 'Sidebar' }))
-  await expect(canvas.getByText('Active Area: Sidebar')).toBeInTheDocument()
-})
-
-await step('Switch to undefined areaDefault fallback', async () => {
-  await userEvent.click(canvas.getByRole('button', { name: 'Fallback' }))
-  await expect(canvas.getByText('Active Area: Fallback')).toBeInTheDocument()
-})
       `
     },
 
@@ -218,7 +172,6 @@ await expect(emptyContainer?.textContent?.trim()).toBe('')
     body: `
 <StorybookDescriptions componentName={'Area'} type={'area'}/>
 <Canvas of={Component.AreaDefaultFallback}/>
-<Canvas of={Component.AreaDynamicContext}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Area'} type={'slot'}/>

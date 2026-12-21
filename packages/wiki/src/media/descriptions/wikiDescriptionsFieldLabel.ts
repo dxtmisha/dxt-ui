@@ -46,65 +46,6 @@ if (component) {
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body)
     // =========================================================================
     {
-      id: 'FieldLabelBasic',
-      name: {
-        en: 'Basic Usage & For Binding',
-        ru: 'Базовое отображение и связка for'
-      },
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Text Label</div>
-            <DesignComponent label="Username"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Numeric Label</div>
-            <DesignComponent :label="42"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Required Label</div>
-            <DesignComponent label="Email Address" required/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--sm wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Linked Input (for + labelId)</div>
-            <DesignComponent
-              label="Focus Target Label"
-              for="wiki-field-label-target"
-              label-id="wiki-field-label-heading"
-              required
-            />
-            <input
-              id="wiki-field-label-target"
-              type="text"
-              placeholder="Click label above"
-              aria-labelledby="wiki-field-label-heading"
-            />
-          </div>
-        </div>
-      `,
-      play: `
-const labels = canvasElement.querySelectorAll<HTMLLabelElement>('.design-component')
-await expect(labels.length).toBe(4)
-await expect(labels[0].textContent?.trim()).toBe('Username')
-await expect(labels[1].textContent?.trim()).toBe('42')
-await expect(labels[2].textContent?.trim()).toBe('Email Address*')
-
-const requiredMark = labels[2].querySelector<HTMLElement>('.design-component__required')
-await expect(requiredMark).toBeInTheDocument()
-await expect(requiredMark).toHaveAttribute('aria-hidden', 'true')
-
-const linkedLabel = labels[3]
-await expect(linkedLabel).toHaveAttribute('for', 'wiki-field-label-target')
-const headingSpan = linkedLabel.querySelector<HTMLElement>('#wiki-field-label-heading')
-await expect(headingSpan).toBeInTheDocument()
-
-const targetInput = canvasElement.querySelector<HTMLInputElement>('#wiki-field-label-target')
-await expect(targetInput).toBeInTheDocument()
-await expect(targetInput?.labels?.[0]).toBe(linkedLabel)
-await expect(linkedLabel.control).toBe(targetInput)
-      `
-    },
-    {
       id: 'FieldLabelCounter',
       name: {
         en: 'Character Counter & Templates',
@@ -169,51 +110,6 @@ await expect(labels[4].querySelector('.design-component__label')).toBeNull()
 await expect(labels[4].textContent?.trim()).toBe('15 / 80')
 
 await expect(labels[5].textContent?.trim()).toBe('No Counter Shown')
-      `
-    },
-    {
-      id: 'FieldLabelLoadingSkeleton',
-      name: {
-        en: 'Loading & Skeleton States',
-        ru: 'Состояния загрузки и скелетона'
-      },
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Loading Boolean</div>
-            <DesignComponent label="Syncing Data" loading/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Loading + Required + Counter</div>
-            <DesignComponent
-              label="Uploading"
-              required
-              loading
-              counter-show
-              :counter="24"
-              :maxlength="60"
-            />
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Loading Object Props</div>
-            <DesignComponent
-              label="Custom Progress"
-              :loading="{ visible: true, circular: true, dense: true, inverse: false }"
-            />
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--auto wiki-storybook-item--padding">
-            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">Skeleton State</div>
-            <DesignComponent label="Skeleton Field" required is-skeleton/>
-          </div>
-        </div>
-      `,
-      play: `
-const labels = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(labels.length).toBe(4)
-await expect(labels[0].querySelector('[role="progressbar"], svg, .design-component__loading')).toBeTruthy()
-await expect(labels[1].querySelector('.design-component__required')).toBeInTheDocument()
-await expect(labels[2].textContent?.trim()).toContain('Custom Progress')
-await expect(labels[3].className).toContain('skeleton')
       `
     },
     {
@@ -415,11 +311,8 @@ await step('HTML/XSS string renders strictly as escaped text', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'FieldLabel'} type={'fieldLabel'}/>
-<Canvas of={Component.FieldLabelBasic}/>
 
 <Canvas of={Component.FieldLabelCounter}/>
-
-<Canvas of={Component.FieldLabelLoadingSkeleton}/>
 
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 

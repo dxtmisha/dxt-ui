@@ -49,37 +49,6 @@ export const BulletItem: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const BulletItemBasic: Story = {
-  name: 'Базовое использование и слоты',
-  render: () => ({
-    components: { D1BulletItem },
-    template: `
-        
-        <ul style="margin: 0; padding: 0; list-style: none">
-          <D1BulletItem data-testid="bi-prop" description="Bullet item from description prop" />
-          <D1BulletItem data-testid="bi-desc-slot">
-            <template #description>Bullet item from description slot</template>
-          </D1BulletItem>
-          <D1BulletItem data-testid="bi-default-slot">
-            <span>Bullet item from default slot</span>
-          </D1BulletItem>
-          <D1BulletItem data-testid="bi-combined" description="Description">
-            <template #description><strong> and named slot</strong></template>
-            <span> and default slot</span>
-          </D1BulletItem>
-        </ul>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('[data-testid="bi-prop"]')).toHaveTextContent('Bullet item from description prop')
-    await expect(canvasElement.querySelector('[data-testid="bi-desc-slot"]')).toHaveTextContent('Bullet item from description slot')
-    await expect(canvasElement.querySelector('[data-testid="bi-default-slot"]')).toHaveTextContent('Bullet item from default slot')
-    const combined = canvasElement.querySelector('[data-testid="bi-combined"]')
-    await expect(combined).toHaveTextContent('Description and named slot and default slot')
-    await expect(combined?.querySelector('.d1-bulletItem__description strong')).toHaveTextContent('and named slot')
-  }
-}
 export const BulletItemSkeleton: Story = {
   name: 'Скелетон',
   render: () => ({

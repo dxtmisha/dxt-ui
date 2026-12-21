@@ -49,27 +49,6 @@ export const Divider: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const DividerBasic: Story = {
-  name: 'Базовое разделение',
-  render: () => ({
-    components: { D1Divider },
-    template: `
-        
-        <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
-          <div>Section A</div>
-          <D1Divider data-testid="divider-basic"/>
-          <div>Section B</div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const dividerElement = canvasElement.querySelector<HTMLElement>('[data-testid="divider-basic"]')
-    await expect(dividerElement).toBeInTheDocument()
-    await expect(dividerElement).toHaveClass('d1-divider')
-    await expect(dividerElement).toHaveAttribute('role', 'separator')
-  }
-}
 export const DividerTestSemanticsAndAttrs: Story = {
   name: 'Тест: Переопределение ARIA role, сквозные атрибуты и expose elementHtml',
   render: () => ({

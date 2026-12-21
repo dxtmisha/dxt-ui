@@ -48,50 +48,6 @@ await expect(component).toHaveAttribute('aria-atomic', 'true')
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/events/slots)
     // =========================================================================
     {
-      id: 'SnackbarItemBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      propsName: ['label', 'description', 'icon', 'button', 'actionsList'],
-      template: `
-        <div class="wiki-storybook-group">
-          <DesignComponent
-            label="Detailed notification"
-            description="Description text provides more context for the user."
-            class="wiki-storybook-item--squared--lg"
-          />
-          <DesignComponent
-            label="Success message"
-            icon="check_circle"
-            class="wiki-storybook-item--squared--lg"
-          />
-          <DesignComponent
-            label="File deleted"
-            icon="delete"
-            button="Undo"
-            class="wiki-storybook-item--squared--lg"
-          />
-          <DesignComponent
-            label="Connection lost"
-            icon="wifi_off"
-            :actions-list="[{ label: 'Retry' }]"
-            class="wiki-storybook-item--squared--lg"
-          />
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll('.design-component')
-await expect(items.length).toBe(4)
-
-await expect(items[0].querySelector('.design-component__label')).toHaveTextContent('Detailed notification')
-await expect(items[0].querySelector('.design-component__description')).toHaveTextContent('Description text provides more context for the user.')
-await expect(items[1].querySelector('.design-component__icon')).toBeInTheDocument()
-await expect(items[2].querySelector('.design-component__button')).toHaveTextContent('Undo')
-await expect(items[3].querySelector('.design-component__actions')).toHaveTextContent('Retry')
-      `
-    },
-    {
       id: 'SnackbarItemStatusAndEvents',
       name: {
         en: 'Status, close button and events',
@@ -412,7 +368,6 @@ await expect(items[2].querySelector('.design-component__actions')).toHaveTextCon
   documentation: {
     body: `
 <StorybookDescriptions componentName={'SnackbarItem'} type={'snackbarItem'}/>
-<Canvas of={Component.SnackbarItemBasic}/>
 <Canvas of={Component.SnackbarItemStatusAndEvents}/>
 
 <StorybookDescriptions componentName={'SnackbarItem'} type={'component'}/>

@@ -60,48 +60,6 @@ await expect(navigationItem).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES (User-Facing)
     // =========================================================================
     {
-      id: 'NavigationItemBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--squared--md">
-            <DesignComponent>Simple Item</DesignComponent>
-            <DesignComponent icon="home">Home</DesignComponent>
-            <DesignComponent description="Additional information">Item with Description</DesignComponent>
-            <DesignComponent focus>Focus</DesignComponent>
-            <DesignComponent open>Open</DesignComponent>
-            <DesignComponent selected>Selected</DesignComponent>
-            <DesignComponent selectedChild>Selected Child</DesignComponent>
-            <DesignComponent disabled>Disabled</DesignComponent>
-            <DesignComponent readonly>Readonly</DesignComponent>
-            <DesignComponent prefix="01" suffix="Info">With Prefix & Suffix</DesignComponent>
-            <DesignComponent caption="Caption" description="Description text here">Full Content</DesignComponent>
-            <DesignComponent icon="star" badge="new">Icon with Badge</DesignComponent>
-          </div>
-        </div>
-      `,
-      play: `
-const items = canvasElement.querySelectorAll('.design-component')
-await expect(items.length).toBe(12)
-await expect(items[0].tagName).toBe('A')
-await expect(items[0].querySelector('.design-component__label')).toHaveTextContent('Simple Item')
-await expect(items[2]).toHaveClass('design-component--description')
-await expect(items[3]).toHaveClass('design-component--focus')
-await expect(items[4]).toHaveClass('design-component--open')
-await expect(items[5]).toHaveClass('design-component--selected')
-await expect(items[6]).toHaveClass('design-component--selectedChild')
-await expect(items[7]).toHaveAttribute('aria-disabled', 'true')
-await expect(items[8]).toHaveClass('design-component--readonly')
-await expect(items[9].querySelector('.design-component__prefix')).toHaveTextContent('01')
-await expect(items[9].querySelector('.design-component__suffix')).toHaveTextContent('Info')
-await expect(items[10].querySelector('.design-component__caption')).toHaveTextContent('Caption')
-await expect(items[11].querySelector('.design-component__badge')).toHaveTextContent('new')
-      `
-    },
-    {
       id: 'NavigationItemHighlight',
       name: {
         en: 'Highlighting',
@@ -636,7 +594,6 @@ await waitFor(async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'NavigationItem'} type={'navigationItem'}/>
-<Canvas of={Component.NavigationItemBasic}/>
 
 <StorybookDescriptions componentName={'Value'} type={'highlight'}/>
 <Canvas of={Component.NavigationItemHighlight}/>

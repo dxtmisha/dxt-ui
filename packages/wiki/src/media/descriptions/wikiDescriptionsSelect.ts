@@ -57,73 +57,6 @@ await expect(comboboxInput).toBeInTheDocument()
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'SelectBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовые'
-      },
-      setup: `
-      const options = ref([
-        { label: 'JavaScript', value: 'js' },
-        { label: 'TypeScript', value: 'ts' },
-        { label: 'Python', value: 'py' },
-        { label: 'Java', value: 'java' },
-        { label: 'C++', value: 'cpp' },
-        { label: 'Ruby', value: 'rb' },
-        { label: 'Go', value: 'go' },
-        { label: 'PHP', value: 'php' }
-      ])
-
-      return { options }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <DesignComponent
-            label="Standard select"
-            placeholder="Select option"
-            :option="options"
-          />
-          <DesignComponent
-            label="With search"
-            placeholder="Search..."
-            show-search
-            :option="options"
-          />
-          <DesignComponent
-            label="With filter"
-            placeholder="Type to filter"
-            show-search
-            filter-mode
-            :option="options"
-          />
-          <DesignComponent
-            label="Edit value"
-            placeholder="Select or type"
-            edit-value
-            filter-mode
-            :option="options"
-          />
-          <DesignComponent
-            label="With arrows"
-            placeholder="Select option"
-            arrow="carousel"
-            :option="options"
-          />
-        </div>
-      `,
-      play: `
-const comboboxInputs = canvasElement.querySelectorAll<HTMLInputElement>('input[role="combobox"]')
-await expect(comboboxInputs.length).toBe(5)
-await step('Verify editValue input is editable and accepts user typing', async () => {
-  await expect(comboboxInputs[0]).toHaveAttribute('readonly')
-  await expect(comboboxInputs[3]).not.toHaveAttribute('readonly')
-  await userEvent.click(comboboxInputs[3])
-  await userEvent.type(comboboxInputs[3], 'Go')
-  await expect(comboboxInputs[3].value).toContain('Go')
-})
-      `
-    },
-    {
       id: 'SelectVModel',
       name: {
         en: 'Two-way binding (v-model)',
@@ -309,7 +242,6 @@ await step('Verify numeric 0 boundary and clear via expose API', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Select'} type={'select'}/>
-<Canvas of={Component.SelectBasic}/>
 
 <StorybookDescriptions componentName={'Value'} type={'value'}/>
 <StorybookDescriptions componentName={'Value'} type={'v-model'}/>

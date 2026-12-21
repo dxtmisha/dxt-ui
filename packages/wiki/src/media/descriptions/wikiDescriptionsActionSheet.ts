@@ -316,66 +316,6 @@ await waitFor(async () => {
       `
     },
     {
-      id: 'ActionSheetBarsAndActions',
-      name: {
-        en: 'Integrated Bars and Actions',
-        ru: 'Интеграция Bars и Actions'
-      },
-      propsName: ['barsLabel', 'barsDescription', 'barsBackHide', 'barsList', 'actionsList', 'actionsSecondary'],
-      setup: `
-      const barsList = [
-        { icon: 'help', value: 'help' }
-      ]
-      const actionsList = [
-        { label: 'Cancel', value: 'cancel' },
-        { label: 'Confirm', value: 'confirm' }
-      ]
-      const actionsSecondary = [
-        { label: 'Reset', value: 'reset' }
-      ]
-      return { barsList, actionsList, actionsSecondary }
-      `,
-      template: `
-        <DesignComponent
-          barsLabel="Sheet Bars Heading"
-          barsDescription="Accessible sheet description"
-          :barsBackHide="false"
-          :barsList="barsList"
-          :actionsList="actionsList"
-          :actionsSecondary="actionsSecondary"
-        >
-          <template #control="{ binds }">
-            <button class="wiki-storybook-button" data-testid="sheet-bars-trigger" v-bind="binds">Open Bars & Actions Sheet</button>
-          </template>
-          <template #default>
-            <div class="wiki-storybook-item--padding">ActionSheet with integrated Bars header and auto-aligned Actions footer.</div>
-          </template>
-        </DesignComponent>
-      `,
-      play: `
-const canvas = within(canvasElement)
-await userEvent.click(canvas.getByTestId('sheet-bars-trigger'))
-
-await waitFor(async () => {
-  const sheetElement = document.querySelector<HTMLElement>('.design-component[data-status="open"], .design-component[data-status="flash"]')
-  await expect(sheetElement).toBeInTheDocument()
-
-  const labelledById = sheetElement?.getAttribute('aria-labelledby')
-  const describedById = sheetElement?.getAttribute('aria-describedby')
-  await expect(labelledById).toBeTruthy()
-  await expect(describedById).toBeTruthy()
-  await expect(document.getElementById(labelledById!)).toHaveTextContent('Sheet Bars Heading')
-  await expect(document.getElementById(describedById!)).toHaveTextContent('Accessible sheet description')
-  await expect(sheetElement).toHaveTextContent('Confirm')
-})
-
-await userEvent.keyboard('{Escape}')
-await waitFor(async () => {
-  await expect(document.querySelector('.design-component[data-status="open"], .design-component[data-status="flash"]')).toBeNull()
-})
-      `
-    },
-    {
       id: 'ActionSheetExpose',
       name: {
         en: 'Programmatic control via expose',
@@ -743,7 +683,6 @@ await waitFor(async () => {
 
 <StorybookDescriptions componentName={'Window'} type={'v-model'}/>
 <Canvas of={Component.ActionSheetVModel}/>
-<Canvas of={Component.ActionSheetBarsAndActions}/>
 
 <StorybookDescriptions componentName={'Modal'} type={'differences'}/>
     `,

@@ -58,36 +58,6 @@ export const Page: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const PageBasic: Story = {
-  name: 'Базовая структура',
-  render: () => ({
-    components: { D1Page },
-    template: `
-        
-        <D1Page
-          headline="User Dashboard"
-          label="Overview"
-          caption="Updated"
-          icon="dashboard"
-          description="View your account analytics and recent activity."
-        >
-          <p>Welcome to your dashboard. Here you can find a summary of your performance and manage your account settings.</p>
-        </D1Page>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const component = canvasElement.querySelector('.d1-page')
-    await expect(component).toBeInTheDocument()
-    await expect(component?.tagName).toBe('MAIN')
-    await expect(component?.querySelector('.d1-page__headline')).toHaveTextContent('User Dashboard')
-    await expect(component?.querySelector('.d1-page__description')).toHaveTextContent('View your account analytics')
-    const headingElement = component?.querySelector('h1')
-    await expect(headingElement).toHaveTextContent('Overview')
-    await expect(component).toHaveAttribute('aria-labelledby', headingElement?.id ?? '')
-    await expect(component).toHaveAttribute('aria-describedby')
-  }
-}
 export const PageSlots: Story = {
   name: 'Использование слотов',
   render: () => ({

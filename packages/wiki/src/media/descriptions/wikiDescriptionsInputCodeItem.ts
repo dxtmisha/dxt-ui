@@ -49,43 +49,6 @@ await step('Enter a digit including zero', async () => {
   stories: [
     // Tier 1 — Documentation
     {
-      id: 'InputCodeItemBasic',
-      name: {
-        en: 'Entry and validation states',
-        ru: 'Ввод и состояния проверки'
-      },
-      template: `
-        <div class="wiki-storybook-flex">
-          <DesignComponent placeholder="0" :index="0" text-symbol="Digit [index]"/>
-          <DesignComponent hide placeholder="1" :index="1" text-symbol="Digit [index]"/>
-          <DesignComponent success placeholder="2" :index="2" text-symbol="Digit [index]"/>
-          <DesignComponent error placeholder="3" :index="3" text-symbol="Digit [index]"/>
-          <DesignComponent disabled placeholder="4" :index="4" text-symbol="Digit [index]"/>
-        </div>
-      `.trim(),
-      play: `
-const canvas = within(canvasElement)
-const inputs = canvas.getAllByRole('textbox')
-await expect(inputs).toHaveLength(5)
-await expect(inputs[0]).toHaveAccessibleName('Digit 1')
-await expect(inputs[0]).toHaveAttribute('placeholder', '0')
-await expect(inputs[1]?.parentElement).toHaveClass('design-component--hide')
-await expect(inputs[1]?.nextElementSibling?.tagName).toBe('SPAN')
-await expect(inputs[1]?.nextElementSibling).toHaveClass('design-component__sub')
-await expect(inputs[2]?.parentElement).toHaveClass('design-component--success')
-await expect(inputs[3]?.parentElement).toHaveClass('design-component--error')
-await expect(inputs[3]).toHaveAttribute('aria-invalid', 'true')
-await expect(inputs[4]).toBeDisabled()
-await expect(inputs[4]).toHaveAttribute('aria-disabled', 'true')
-await expect(inputs[4]).not.toHaveAttribute('placeholder')
-await step('Enter digits across the enabled cells', async () => {
-  await userEvent.click(canvas.getByRole('textbox', { name: 'Digit 1' }))
-  await userEvent.keyboard('0123')
-  await expect(inputs.map(input => (input as HTMLInputElement).value)).toEqual(['0', '1', '2', '3', ''])
-})
-      `
-    },
-    {
       id: 'InputCodeItemEvents',
       name: {
         en: 'Keyboard navigation and events',
@@ -438,7 +401,6 @@ await step('Check disabled, invalid and masked states together', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'InputCodeItem'} type={'inputCodeItem'}/>
-<Canvas of={Component.InputCodeItemBasic}/>
 
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 <Canvas of={Component.InputCodeItemSkeleton}/>

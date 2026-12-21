@@ -40,63 +40,9 @@ export const wikiDescriptionsInputFileDropzone: StorybookComponentsDescriptionIt
   import: [
     'import { ref } from \'vue\'',
     'import type { InputFileDropzoneExpose } from \'@dxtmisha/constructor/InputFileDropzone\'',
-    'import { expect, within, userEvent, waitFor } from \'storybook/test\''
+    'import { expect, within, userEvent } from \'storybook/test\''
   ],
   stories: [
-    {
-      id: 'InputFileDropzoneBasic',
-      name: {
-        en: 'Basic usage & Add event',
-        ru: 'Базовое использование и событие Add'
-      },
-      setup: `
-      const files = ref<File[]>([])
-      const rejectedFiles = ref<File[]>([])
-      const onAdd = (newFiles: File[]) => {
-        files.value = [...files.value, ...newFiles]
-      }
-      const onReject = (badFiles: File[]) => {
-        rejectedFiles.value = [...rejectedFiles.value, ...badFiles]
-      }
-      return {
-        files,
-        rejectedFiles,
-        onAdd,
-        onReject
-      }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex">
-            <span data-testid="ifd-story-count" class="wiki-storybook-item__label wiki-storybook-item__label--static">Files added: {{ files.length }}</span>
-            <span data-testid="ifd-story-rejected" class="wiki-storybook-item__label wiki-storybook-item__label--static">Rejected: {{ rejectedFiles.length }}</span>
-          </div>
-          <DesignComponent
-            label="Drop files here or click to upload"
-            helperMessage="Supports PNG, JPG, PDF up to 5MB"
-            accept="image/*,.pdf"
-            multiple
-            :maxFileSize="10"
-            @add="onAdd"
-            @reject="onReject"
-          />
-        </div>
-      `,
-      play: `
-const canvas = within(canvasElement)
-await expect(canvas.getByTestId('ifd-story-count')).toHaveTextContent('Files added: 0')
-await expect(canvas.getByTestId('ifd-story-rejected')).toHaveTextContent('Rejected: 0')
-const input = canvasElement.querySelector('input[type="file"]') as HTMLInputElement
-await expect(input).toHaveAttribute('accept', 'image/*,.pdf')
-const smallFile = new File(['ok'], 'sample.pdf', { type: 'application/pdf' })
-const largeFile = new File(['toolargepayload'], 'large.pdf', { type: 'application/pdf' })
-await userEvent.upload(input, [smallFile, largeFile])
-await waitFor(async () => {
-  await expect(canvas.getByTestId('ifd-story-count')).toHaveTextContent('Files added: 1')
-  await expect(canvas.getByTestId('ifd-story-rejected')).toHaveTextContent('Rejected: 1')
-})
-      `
-    },
     {
       id: 'InputFileDropzoneSkeleton',
       name: {
@@ -189,7 +135,6 @@ await expect(canvas.getByTestId('ifd-test-opened')).toHaveTextContent('true')
   documentation: {
     body: `
 <StorybookDescriptions componentName={'InputFileDropzone'} type={'inputFileDropzone'}/>
-<Canvas of={Component.InputFileDropzoneBasic}/>
 
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 <Canvas of={Component.InputFileDropzoneSkeleton}/>

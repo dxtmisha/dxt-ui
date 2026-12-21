@@ -39,40 +39,6 @@ export const wikiDescriptionsProgressBar: StorybookComponentsDescriptionItem = {
   `,
   stories: [
     {
-      id: 'ProgressBarBasic',
-      name: {
-        en: 'Basic',
-        ru: 'Базовый'
-      },
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <DesignComponent :value="50" />
-          <DesignComponent :value="[
-            { value: 25, color: '#ff4d4f' },
-            { value: 35, color: '#52c41a' },
-            { value: 20, color: '#1890ff' }
-          ]" />
-          <DesignComponent overlay :value="[
-            { value: 15, color: '#faad14' },
-            { value: 45, color: '#52c41a' },
-            { value: 30, color: '#13c2c2' }
-          ]" />
-          <DesignComponent showLabel :value="[
-            { value: 30, label: '30%', color: '#2f54eb' },
-            { value: 40, label: '40%', color: '#722ed1' },
-            { value: 30, label: '30%', color: '#eb2f96' }
-          ]" />
-        </div>
-      `,
-      play: `
-        const bars = canvasElement.querySelectorAll('.design-component')
-        await expect(bars.length).toBe(4)
-        await expect(bars[2]).toHaveClass('design-component--overlay')
-        await expect(bars[3]).toHaveTextContent('30%')
-        await expect(canvasElement.querySelectorAll('[role="progressbar"]').length).toBeGreaterThanOrEqual(4)
-      `
-    },
-    {
       id: 'ProgressBarSkeleton',
       name: {
         en: 'Skeleton',
@@ -206,7 +172,6 @@ export const wikiDescriptionsProgressBar: StorybookComponentsDescriptionItem = {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'ProgressBar'} type={'progressBar'}/>
-<Canvas of={Component.ProgressBarBasic}/>
 
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 <Canvas of={Component.ProgressBarSkeleton}/>

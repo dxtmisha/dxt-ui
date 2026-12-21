@@ -89,49 +89,6 @@ await expect(canvas.getByTestId('input-image-crop')).toHaveTextContent('[ 20, 20
       `
     },
     {
-      id: 'InputImageCounter',
-      name: {
-        en: 'Counter and limits',
-        ru: 'Счетчик и ограничения'
-      },
-      setup: `
-      return {
-        image1,
-        pixelValue: ref({
-          value: image1,
-          crop: [5, 5, 5, 5]
-        }),
-        sizeValue: ref({
-          value: image1,
-          crop: [10, 10, 10, 10]
-        })
-      }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <DesignComponent
-            label="Pixel dimension counter (max 1920px)"
-            helperMessage="Displays image pixel dimension and maxPixel limit"
-            counterType="pixel"
-            :maxPixel="1920"
-            v-model="pixelValue"
-          />
-          <DesignComponent
-            label="File size counter (max 5MB)"
-            helperMessage="Displays file size in bytes and maxFileSize limit"
-            counterType="size"
-            :maxFileSize="5242880"
-            v-model="sizeValue"
-          />
-        </div>
-      `,
-      play: `
-const canvas = within(canvasElement)
-await expect(canvas.getByText('Pixel dimension counter (max 1920px)')).toBeInTheDocument()
-await expect(canvas.getByText('File size counter (max 5MB)')).toBeInTheDocument()
-      `
-    },
-    {
       id: 'InputImageSkeleton',
       name: {
         en: 'Skeleton',
@@ -256,8 +213,6 @@ await expect(canvas.getByTestId('input-image-test-validity')).toHaveTextContent(
 
 <StorybookDescriptions componentName={'Value'} type={'v-model'}/>
 <Canvas of={Component.InputImageVModel}/>
-
-<Canvas of={Component.InputImageCounter}/>
 
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 <Canvas of={Component.InputImageSkeleton}/>

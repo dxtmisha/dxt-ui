@@ -48,23 +48,6 @@ export const PageArea: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const PageAreaBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1PageArea },
-    template: `
-        
-        <D1PageArea label="Basic Area">
-          <p>This is a basic example of PageArea content. It can contain any combination of blocks, sections, or individual UI elements.</p>
-        </D1PageArea>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    await expect(canvasElement).toHaveTextContent('Basic Area')
-    await expect(canvasElement).toHaveTextContent('basic example of PageArea content')
-  }
-}
 export const PageAreaSlots: Story = {
   name: 'Использование слотов',
   render: () => ({

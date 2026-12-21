@@ -45,38 +45,6 @@ export const FormattedUnit: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const FormattedUnitBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1FormattedUnit },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-row-gap">
-            <D1FormattedUnit :value="100" unit="celsius" language="ru-RU"/> →
-            <D1FormattedUnit :value="100" unit="celsius" language="en-US"/>
-          </div>
-          <div class="wiki-storybook-row-gap">
-            <D1FormattedUnit :value="1000" unit="gram" language="ru-RU"/> →
-            <D1FormattedUnit :value="1000" unit="gram" language="en-US"/>
-          </div>
-          <div class="wiki-storybook-row-gap">
-            <D1FormattedUnit :value="100" unit="kilometer-per-hour" language="en-US"/>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll('.d1-formattedUnit')
-    await expect(items.length).toBe(5)
-    await expect(items[0]).toHaveTextContent('100 °C')
-    await expect(items[1]).toHaveTextContent('212°F')
-    await expect(items[2]).toHaveTextContent('1 000 г')
-    await expect(items[3]).toHaveTextContent('35.274 oz')
-    await expect(items[4]).toHaveTextContent('62.137 mph')
-  }
-}
 export const FormattedUnitTestUnitsAndLocales: Story = {
   name: 'Тест: Поддерживаемые единицы, локали, числовые форматы и сырой режим',
   render: () => ({

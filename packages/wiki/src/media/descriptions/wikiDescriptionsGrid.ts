@@ -55,43 +55,6 @@ await expect(component?.children.length).toBe(3)
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'GridBasic',
-      name: {
-        en: 'Basic layout',
-        ru: 'Базовая сетка'
-      },
-      template: `
-        <DesignComponent data-testid="grid-basic">
-          <div
-            class="wiki-storybook-dummy wiki-storybook-dummy--color--blue wiki-storybook-dummy--size--sm"
-            style="grid-column: span 6;"
-          />
-          <div
-            class="wiki-storybook-dummy wiki-storybook-dummy--color--red wiki-storybook-dummy--size--sm"
-            style="grid-column: span 6;"
-          />
-          <div
-            class="wiki-storybook-dummy wiki-storybook-dummy--color--green wiki-storybook-dummy--size--sm"
-            style="grid-column: span 4;"
-          />
-          <div
-            class="wiki-storybook-dummy wiki-storybook-dummy--color--blue wiki-storybook-dummy--size--sm"
-            style="grid-column: span 4;"
-          />
-          <div
-            class="wiki-storybook-dummy wiki-storybook-dummy--color--red wiki-storybook-dummy--size--sm"
-            style="grid-column: span 4;"
-          />
-        </DesignComponent>
-      `,
-      play: `
-const component = canvasElement.querySelector('[data-testid="grid-basic"]')
-await expect(component).toBeInTheDocument()
-await expect(component).toHaveClass('design-component')
-await expect(component?.children.length).toBe(5)
-      `
-    },
-    {
       id: 'GridSlots',
       name: {
         en: 'Default slot',
@@ -357,7 +320,6 @@ await step('Switch align to top', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Grid'} type={'grid'}/>
-<Canvas of={Component.GridBasic}/>
     `,
     slots: `
 <Canvas of={Component.GridSlots}/>

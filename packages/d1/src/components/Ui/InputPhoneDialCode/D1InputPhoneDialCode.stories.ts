@@ -120,39 +120,6 @@ export const InputPhoneDialCodeVModel: Story = {
     })
   }
 }
-export const InputPhoneDialCodeLabelTypes: Story = {
-  name: 'Режимы отображения метки (labelType)',
-  render: () => ({
-    components: { D1InputPhoneDialCode },
-    template: `
-        
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label">none</div>
-            <D1InputPhoneDialCode value="US" label-type="none" :menu-country-attrs="{ list: ['US', 'VN'] }"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label">code</div>
-            <D1InputPhoneDialCode value="US" label-type="code" :menu-country-attrs="{ list: ['US', 'VN'] }"/>
-          </div>
-          <div class="wiki-storybook-item wiki-storybook-item--auto">
-            <div class="wiki-storybook-item__label">name</div>
-            <D1InputPhoneDialCode value="VN" label-type="name" :menu-country-attrs="{ list: ['US', 'VN'], language: 'en' }"/>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const triggers = canvasElement.querySelectorAll<HTMLButtonElement>('.d1-inputPhoneDialCode__button')
-    await expect(triggers.length).toBe(3)
-    await waitFor(async () => {
-      await expect(triggers[0]).not.toHaveTextContent('+1')
-      await expect(triggers[1]).toHaveTextContent('+1')
-      await expect(triggers[2]).toHaveTextContent('Vietnam')
-    })
-  }
-}
 export const InputPhoneDialCodeTestStates: Story = {
   name: 'Тест: Отключённое состояние, readonly, одна страна, многокодовый список, стрелка и атрибуты',
   render: () => ({

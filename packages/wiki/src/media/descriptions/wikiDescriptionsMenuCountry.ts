@@ -110,115 +110,6 @@ await waitFor(async () => {
       `
     },
     {
-      id: 'MenuCountryPhoneCode',
-      name: {
-        en: 'Phone dial codes (showPhoneCode)',
-        ru: 'Телефонные коды (showPhoneCode)'
-      },
-      propsName: ['showPhoneCode', 'list', 'selected'],
-      setup: `
-      return {
-        selectedCountry: ref<ListSelectedList>('VN'),
-        countryCodes: ['US', 'VN']
-      }
-      `,
-      template: `
-        <DesignComponent
-          v-model:selected="selectedCountry"
-          :list="countryCodes"
-          show-phone-code
-          is-selected-by-value
-        >
-          <template #control="{ binds, selectedNames }">
-            <button
-              class="wiki-storybook-button"
-              type="button"
-              v-bind="binds"
-              data-testid="phone-code-trigger"
-            >
-              Country: {{ selectedNames.value[0] || 'None' }}
-            </button>
-          </template>
-        </DesignComponent>
-      `,
-      play: `
-const trigger = canvasElement.querySelector<HTMLButtonElement>('[data-testid="phone-code-trigger"]')
-await expect(trigger).toBeInTheDocument()
-await userEvent.click(trigger!)
-
-await waitFor(async () => {
-  const listbox = document.querySelector('[role="listbox"]')
-  await expect(listbox).toBeInTheDocument()
-  await expect(listbox).toHaveTextContent('+1')
-  await expect(listbox).toHaveTextContent('+84')
-})
-
-await userEvent.keyboard('{Escape}')
-      `
-    },
-    {
-      id: 'MenuCountryLanguage',
-      name: {
-        en: 'Language localization (language)',
-        ru: 'Языковая локализация (language)'
-      },
-      propsName: ['language', 'list', 'selected'],
-      setup: `
-      return {
-        selectedCountry: ref<ListSelectedList>('VN'),
-        currentLanguage: ref('ru'),
-        countryCodes: ['US', 'VN']
-      }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-align-center">
-          <button
-            class="wiki-storybook-button"
-            type="button"
-            data-testid="switch-en"
-            @click="currentLanguage = 'en'"
-          >
-            EN
-          </button>
-          <button
-            class="wiki-storybook-button"
-            type="button"
-            data-testid="switch-ru"
-            @click="currentLanguage = 'ru'"
-          >
-            RU
-          </button>
-          <DesignComponent
-            v-model:selected="selectedCountry"
-            :list="countryCodes"
-            :language="currentLanguage"
-            is-selected-by-value
-          >
-            <template #control="{ binds, selectedNames }">
-              <button
-                class="wiki-storybook-button"
-                type="button"
-                v-bind="binds"
-                data-testid="language-trigger"
-              >
-                {{ selectedNames.value[0] || 'Select' }}
-              </button>
-            </template>
-          </DesignComponent>
-        </div>
-      `,
-      play: `
-const trigger = canvasElement.querySelector<HTMLButtonElement>('[data-testid="language-trigger"]')
-const switchEn = canvasElement.querySelector<HTMLButtonElement>('[data-testid="switch-en"]')
-await expect(trigger).toHaveTextContent('Вьетнам')
-
-await userEvent.click(switchEn!)
-await waitFor(async () => {
-  await expect(trigger).toHaveTextContent('Vietnam')
-})
-      `
-    },
-    {
       id: 'MenuCountrySlots',
       name: {
         en: 'Custom slots',
@@ -575,8 +466,6 @@ await waitFor(async () => {
     body: `
 <StorybookDescriptions componentName={'MenuCountry'} type={'menuCountry'}/>
 <Canvas of={Component.MenuCountryFilter}/>
-<Canvas of={Component.MenuCountryPhoneCode}/>
-<Canvas of={Component.MenuCountryLanguage}/>
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'click'}/>

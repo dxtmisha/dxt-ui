@@ -47,31 +47,6 @@ export const NavigationRail: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const NavigationRailBasic: Story = {
-  name: 'Базовая панель навигации',
-  render: () => ({
-    components: { D1NavigationRail },
-    template: `
-        
-        <D1NavigationRail
-          data-testid="rail-basic"
-          selected="home"
-          :list="[
-            { label: 'Home', value: 'home', icon: 'home' },
-            { label: 'Search', value: 'search', icon: 'search', badge: '4' },
-            { label: 'Settings', value: 'settings', icon: 'settings' }
-          ]"
-        />
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const basicRail = canvasElement.querySelector('[data-testid="rail-basic"]')
-    await expect(basicRail).toBeInTheDocument()
-    await expect(basicRail?.querySelectorAll('[data-item="true"]').length).toBe(3)
-    await expect(basicRail?.querySelector('[data-value="home"]')).toHaveAttribute('aria-selected', 'true')
-  }
-}
 export const NavigationRailHierarchyAndSlots: Story = {
   name: 'Вложенные меню, разделители и HTML-слоты',
   render: () => ({

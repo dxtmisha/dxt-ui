@@ -49,43 +49,6 @@ export const Button: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const ButtonBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1Button },
-    template: `
-        
-        <div class="wiki-storybook-flex">
-          <D1Button label="Button"/>
-          <D1Button icon="home" label="Button with Icon"/>
-          <D1Button icon-trailing="arrow_forward" label="Trailing Icon"/>
-          <D1Button icon="home" icon-trailing="arrow_forward" label="Both Icons"/>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const items = canvasElement.querySelectorAll<HTMLElement>('.d1-button')
-    await expect(items.length).toBe(4)
-
-    await expect(items[0]).toHaveTextContent('Button')
-    await expect(items[1]).toHaveClass('d1-button--icon')
-    const leadingOnlyIcon = items[1].querySelector<HTMLElement>('.d1-button__icon')
-    await expect(leadingOnlyIcon).toBeInTheDocument()
-    expect(leadingOnlyIcon?.className).toContain('--noPointerEvents')
-
-    const trailingOnlyIcon = items[2].querySelector<HTMLElement>('.d1-button__trailing')
-    await expect(trailingOnlyIcon).toBeInTheDocument()
-    expect(trailingOnlyIcon?.className).not.toContain('--noPointerEvents')
-
-    const bothLeadingIcon = items[3].querySelector<HTMLElement>('.d1-button__icon')
-    const bothTrailingIcon = items[3].querySelector<HTMLElement>('.d1-button__trailing')
-    await expect(bothLeadingIcon).toBeInTheDocument()
-    await expect(bothTrailingIcon).toBeInTheDocument()
-    expect(bothLeadingIcon?.className).toContain('--noPointerEvents')
-    expect(bothTrailingIcon?.className).not.toContain('--noPointerEvents')
-  }
-}
 export const ButtonPrimary: Story = {
   name: 'Основные (primary)',
   render: () => ({

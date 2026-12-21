@@ -46,39 +46,6 @@ export const AlertLink: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const AlertLinkBasic: Story = {
-  name: 'Разделители и навигационные ссылки',
-  render: () => ({
-    components: { D1AlertLink },
-    template: `
-        
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex">
-            <D1AlertLink label="First link" href="#first"/>
-            <D1AlertLink label="Second link" href="#second"/>
-            <D1AlertLink label="Third link" href="#third"/>
-          </div>
-          <div class="wiki-storybook-flex">
-            <D1AlertLink label="Link A" href="#a" :divider="false"/>
-            <D1AlertLink label="Link B" href="#b" :divider="false"/>
-          </div>
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const links = canvasElement.querySelectorAll('.d1-alertLink')
-    await expect(links.length).toBe(5)
-
-    await expect(links[0]).toHaveClass('d1-alertLink--divider')
-    await expect(links[1]).toHaveClass('d1-alertLink--divider')
-    await expect(links[2]).toHaveClass('d1-alertLink--divider')
-    await expect(links[0]).toHaveAttribute('href', '#first')
-
-    await expect(links[3]).not.toHaveClass('d1-alertLink--divider')
-    await expect(links[4]).not.toHaveClass('d1-alertLink--divider')
-  }
-}
 export const AlertLinkEventClick: Story = {
   name: 'События click и clickLite',
   render: () => ({

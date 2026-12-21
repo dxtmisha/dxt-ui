@@ -11,6 +11,7 @@ const propsNames: StorybookProps = [
   { name: 'description', type: 'string | number' },
   { name: 'descriptionId', type: 'string' },
   { name: 'divider', type: 'boolean' },
+  { name: 'group', type: 'string' },
   { name: 'icon', type: 'IconValue<IconProps>' },
   { name: 'iconArrowDown', type: 'IconValue<IconProps>' },
   { name: 'label', type: 'NumberOrString' },

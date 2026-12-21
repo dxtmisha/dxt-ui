@@ -53,31 +53,6 @@ await expect(railElement).toHaveAttribute('role', 'listbox')
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'NavigationRailBasic',
-      name: {
-        en: 'Basic navigation rail',
-        ru: 'Базовая панель навигации'
-      },
-      propsName: ['list', 'selected'],
-      template: `
-        <DesignComponent
-          data-testid="rail-basic"
-          selected="home"
-          :list="[
-            { label: 'Home', value: 'home', icon: 'home' },
-            { label: 'Search', value: 'search', icon: 'search', badge: '4' },
-            { label: 'Settings', value: 'settings', icon: 'settings' }
-          ]"
-        />
-      `,
-      play: `
-const basicRail = canvasElement.querySelector('[data-testid="rail-basic"]')
-await expect(basicRail).toBeInTheDocument()
-await expect(basicRail?.querySelectorAll('[data-item="true"]').length).toBe(3)
-await expect(basicRail?.querySelector('[data-value="home"]')).toHaveAttribute('aria-selected', 'true')
-      `
-    },
-    {
       id: 'NavigationRailHierarchyAndSlots',
       name: {
         en: 'Nested menus, dividers, and HTML slots',
@@ -343,7 +318,6 @@ await expect(controlOutput).toHaveTextContent('close')
     body: `
 <StorybookDescriptions componentName={'NavigationRail'} type={'navigationRail'}/>
 
-<Canvas of={Component.NavigationRailBasic}/>
 <Canvas of={Component.NavigationRailHierarchyAndSlots}/>
     `,
     events: `

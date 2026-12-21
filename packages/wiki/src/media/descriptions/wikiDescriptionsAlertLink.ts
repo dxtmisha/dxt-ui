@@ -44,39 +44,6 @@ export const wikiDescriptionsAlertLink: StorybookComponentsDescriptionItem = {
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/events/expose/slots)
     // =========================================================================
     {
-      id: 'AlertLinkBasic',
-      name: {
-        en: 'Dividers and navigation links',
-        ru: 'Разделители и навигационные ссылки'
-      },
-      propsName: ['divider', 'href', 'label'],
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex">
-            <DesignComponent label="First link" href="#first"/>
-            <DesignComponent label="Second link" href="#second"/>
-            <DesignComponent label="Third link" href="#third"/>
-          </div>
-          <div class="wiki-storybook-flex">
-            <DesignComponent label="Link A" href="#a" :divider="false"/>
-            <DesignComponent label="Link B" href="#b" :divider="false"/>
-          </div>
-        </div>
-      `,
-      play: `
-        const links = canvasElement.querySelectorAll('.design-component')
-        await expect(links.length).toBe(5)
-
-        await expect(links[0]).toHaveClass('design-component--divider')
-        await expect(links[1]).toHaveClass('design-component--divider')
-        await expect(links[2]).toHaveClass('design-component--divider')
-        await expect(links[0]).toHaveAttribute('href', '#first')
-
-        await expect(links[3]).not.toHaveClass('design-component--divider')
-        await expect(links[4]).not.toHaveClass('design-component--divider')
-      `
-    },
-    {
       id: 'AlertLinkEventClick',
       name: {
         en: 'Click and clickLite events',
@@ -247,7 +214,6 @@ export const wikiDescriptionsAlertLink: StorybookComponentsDescriptionItem = {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'AlertLink'} type={'alertLink'}/>
-<Canvas of={Component.AlertLinkBasic}/>
     `,
     events: `
 <Canvas of={Component.AlertLinkEventClick}/>

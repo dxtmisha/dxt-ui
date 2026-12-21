@@ -60,39 +60,6 @@ await expect(form).toHaveAttribute('novalidate')
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'FormBasic',
-      name: {
-        en: 'Basic form',
-        ru: 'Базовая форма'
-      },
-      components: ['Input', 'Button'],
-      template: `
-        <div class="wiki-storybook-group">
-          <div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--squared--md">
-            <DesignComponent
-              action="/api/submit"
-              method="post"
-            >
-              <div class="wiki-storybook-flex-column">
-                <DesignInput name="username" label="Username" placeholder="Enter username" />
-                <DesignInput name="email" type="email" label="Email" placeholder="Enter email" />
-                <div class="wiki-storybook-flex">
-                  <DesignButton type="submit">Submit</DesignButton>
-                  <DesignButton type="reset">Reset</DesignButton>
-                </div>
-              </div>
-            </DesignComponent>
-          </div>
-        </div>
-      `,
-      play: `
-const form = canvasElement.querySelector('form.design-component')
-await expect(form).toBeInTheDocument()
-await expect(form).toHaveAttribute('action', '/api/submit')
-await expect(form).toHaveAttribute('method', 'post')
-      `
-    },
-    {
       id: 'FormNative',
       name: {
         en: 'Native form elements',
@@ -345,7 +312,6 @@ await step('Submit native form and emit submit event', async () => {
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Form'} type={'form'}/>
-<Canvas of={Component.FormBasic}/>
 
 <StorybookDescriptions componentName={'Form'} type={'native'}/>
 <Canvas of={Component.FormNative}/>

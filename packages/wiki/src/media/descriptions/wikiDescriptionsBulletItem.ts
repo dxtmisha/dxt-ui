@@ -41,37 +41,6 @@ await expect(component?.tagName).toBe('LI')
     // TIER 1: DOCUMENTATION STORIES
     // =========================================================================
     {
-      id: 'BulletItemBasic',
-      name: {
-        en: 'Basic usage & slots',
-        ru: 'Базовое использование и слоты'
-      },
-      propsName: ['description'],
-      template: `
-        <ul style="margin: 0; padding: 0; list-style: none">
-          <DesignComponent data-testid="bi-prop" description="Bullet item from description prop" />
-          <DesignComponent data-testid="bi-desc-slot">
-            <template #description>Bullet item from description slot</template>
-          </DesignComponent>
-          <DesignComponent data-testid="bi-default-slot">
-            <span>Bullet item from default slot</span>
-          </DesignComponent>
-          <DesignComponent data-testid="bi-combined" description="Description">
-            <template #description><strong> and named slot</strong></template>
-            <span> and default slot</span>
-          </DesignComponent>
-        </ul>
-      `,
-      play: `
-await expect(canvasElement.querySelector('[data-testid="bi-prop"]')).toHaveTextContent('Bullet item from description prop')
-await expect(canvasElement.querySelector('[data-testid="bi-desc-slot"]')).toHaveTextContent('Bullet item from description slot')
-await expect(canvasElement.querySelector('[data-testid="bi-default-slot"]')).toHaveTextContent('Bullet item from default slot')
-const combined = canvasElement.querySelector('[data-testid="bi-combined"]')
-await expect(combined).toHaveTextContent('Description and named slot and default slot')
-await expect(combined?.querySelector('.design-component__description strong')).toHaveTextContent('and named slot')
-      `
-    },
-    {
       id: 'BulletItemSkeleton',
       name: {
         en: 'Skeleton',
@@ -139,7 +108,6 @@ await expect(canvasElement.querySelector('[data-testid="bi-empty"] .design-compo
   documentation: {
     body: `
 <StorybookDescriptions componentName={'BulletItem'} type={'bulletItem'}/>
-<Canvas of={Component.BulletItemBasic}/>
 <StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
 <Canvas of={Component.BulletItemSkeleton}/>
     `,

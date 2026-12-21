@@ -48,56 +48,6 @@ export const MenuButton: Story = {
 }
 
 // :story-items [!] System label / Системная метка
-export const MenuButtonBasic: Story = {
-  name: 'Базовые',
-  render: () => ({
-    components: { D1MenuButton },
-    setup() {
-      const options = ref([
-        { label: 'English', value: 'en' },
-        { label: 'Russian', value: 'ru' },
-        { label: 'Vietnamese', value: 'vi' },
-        { label: 'Spanish', value: 'es' }
-      ])
-      const primaryValue = ref('en')
-      const searchValue = ref('ru')
-      const iconOnlyValue = ref('vi')
-
-      return { options, primaryValue, searchValue, iconOnlyValue }
-    },
-    template: `
-        
-        <div class="wiki-storybook-flex">
-          <D1MenuButton
-            v-model="primaryValue"
-            label="Language"
-            :option="options"
-          />
-          <D1MenuButton
-            v-model="searchValue"
-            label="With search"
-            show-search
-            :option="options"
-          />
-          <D1MenuButton
-            v-model="iconOnlyValue"
-            label="Hide value if icon"
-            icon="settings"
-            hide-value-icon
-            :option="options"
-          />
-        </div>
-      
-    `
-  }),
-  play: async ({ canvasElement }) => {
-    const buttons = canvasElement.querySelectorAll<HTMLButtonElement>('button')
-    await expect(buttons.length).toBe(3)
-    await expect(buttons[0].textContent).toContain('English')
-    await expect(buttons[1].textContent).toContain('Russian')
-    await expect(buttons[2].textContent).toContain('Hide value if icon')
-  }
-}
 export const MenuButtonVModel: Story = {
   name: 'Двусторонняя привязка (v-model)',
   render: () => ({

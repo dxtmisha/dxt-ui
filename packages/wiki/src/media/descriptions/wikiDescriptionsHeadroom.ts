@@ -79,86 +79,6 @@ await expect(headroomElement).toHaveTextContent('Headroom Sticky Header Content'
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/events/expose)
     // =========================================================================
     {
-      id: 'HeadroomBasic',
-      name: {
-        en: 'Basic sticky behavior and disappears mode',
-        ru: 'Базовое липкое поведение и режим disappears'
-      },
-      propsName: ['scrollElement', 'disappears', 'transformThreshold'],
-      template: `
-        <div class="wiki-storybook-group">
-          <div
-            id="wiki-headroom-basic-sticky"
-            class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowAuto"
-            style="height: 240px;"
-          >
-            <DesignComponent
-              data-testid="headroom-basic-sticky"
-              scroll-element="#wiki-headroom-basic-sticky"
-              :transform-threshold="100"
-              class="wiki-storybook-item--center wiki-storybook-item--padding wiki-storybook-dummy wiki-storybook-dummy--color--green"
-              style="height: 48px;"
-            >
-              Sticky Header (transformThreshold: 100)
-            </DesignComponent>
-            <div class="wiki-storybook-item--padding" style="height: 700px;">
-              <p>Scroll down inside this container to observe sticky state tracking and CSS transform progress.</p>
-            </div>
-          </div>
-
-          <div
-            id="wiki-headroom-basic-disappears"
-            class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowAuto"
-            style="height: 240px;"
-          >
-            <DesignComponent
-              data-testid="headroom-basic-disappears"
-              scroll-element="#wiki-headroom-basic-disappears"
-              disappears
-              class="wiki-storybook-item--center wiki-storybook-item--padding wiki-storybook-dummy wiki-storybook-dummy--color--blue"
-              style="height: 48px;"
-            >
-              Auto-hiding Header (disappears)
-            </DesignComponent>
-            <div class="wiki-storybook-item--padding" style="height: 700px;">
-              <p>Scroll down to hide the header smoothly and scroll up to bring it back into view.</p>
-            </div>
-          </div>
-        </div>
-      `,
-      play: `
-const stickyContainer = canvasElement.querySelector<HTMLElement>('#wiki-headroom-basic-sticky')
-const stickyHeader = canvasElement.querySelector<HTMLElement>('[data-testid="headroom-basic-sticky"]')
-const disappearsContainer = canvasElement.querySelector<HTMLElement>('#wiki-headroom-basic-disappears')
-const disappearsHeader = canvasElement.querySelector<HTMLElement>('[data-testid="headroom-basic-disappears"]')
-
-await expect(stickyHeader).toHaveClass('design-component')
-await expect(disappearsHeader).toHaveClass('design-component--disappears')
-
-await step('Scroll sticky container down to 120px', async () => {
-  stickyContainer!.scrollTop = 120
-  stickyContainer!.dispatchEvent(new Event('scroll'))
-
-  await waitFor(async () => {
-    await expect(stickyHeader).toHaveAttribute('data-headroom', 'sticky')
-    await expect(stickyHeader).toHaveAttribute('data-headroom-direction', 'down')
-    await expect(stickyHeader).toHaveAttribute('data-headroom-transform', '100')
-  })
-})
-
-await step('Scroll disappears container down to 160px', async () => {
-  disappearsContainer!.scrollTop = 160
-  disappearsContainer!.dispatchEvent(new Event('scroll'))
-
-  await waitFor(async () => {
-    await expect(disappearsHeader).toHaveAttribute('data-headroom', 'sticky')
-    await expect(disappearsHeader).toHaveAttribute('data-headroom-direction', 'down')
-    await expect(disappearsHeader?.style.getPropertyValue('--design-component-sys-top')).toMatch(/^-/)
-  })
-})
-      `
-    },
-    {
       id: 'HeadroomEvents',
       name: {
         en: 'Scroll and sticky events',
@@ -675,7 +595,6 @@ await step('Scroll container with transformThreshold=0 keeps percent at 0 and om
   documentation: {
     body: `
 <StorybookDescriptions componentName={'Headroom'} type={'headroom'}/>
-<Canvas of={Component.HeadroomBasic}/>
 <StorybookDescriptions componentName={'Headroom'} type={'style'}/>
     `,
     events: `

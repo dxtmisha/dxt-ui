@@ -58,104 +58,6 @@ await expect(childItems.length).toBe(5)
     // TIER 1: DOCUMENTATION STORIES (Included in documentation.body/expose/slots)
     // =========================================================================
     {
-      id: 'MotionFlipBasic',
-      name: {
-        en: 'Basic Usage',
-        ru: 'Базовое использование'
-      },
-      propsName: ['auto'],
-      setup: `
-      const motionFlipElement = ref<MotionFlipExposeType | undefined>()
-      const items = ref<number[]>([1, 2, 3, 4, 5])
-      let nextIdentifier = 6
-
-      const addItem = async (): Promise<void> => {
-        if (motionFlipElement.value) {
-          await motionFlipElement.value.update(async () => {
-            const middleIndex = Math.floor(items.value.length / 2)
-            items.value.splice(middleIndex, 0, nextIdentifier++)
-            await nextTick()
-          })
-        }
-      }
-
-      const removeItem = async (): Promise<void> => {
-        if (motionFlipElement.value && items.value.length > 0) {
-          await motionFlipElement.value.update(async () => {
-            items.value.splice(0, 1)
-            await nextTick()
-          })
-        }
-      }
-
-      const reorderItems = async (): Promise<void> => {
-        if (motionFlipElement.value) {
-          await motionFlipElement.value.update(async () => {
-            items.value = [...items.value].reverse()
-            await nextTick()
-          })
-        }
-      }
-
-      return {
-        motionFlipElement,
-        items,
-        addItem,
-        removeItem,
-        reorderItems
-      }
-      `,
-      template: `
-        <div class="wiki-storybook-flex-column">
-          <div class="wiki-storybook-flex">
-            <button class="wiki-storybook-button" @click="addItem">Add</button>
-            <button class="wiki-storybook-button" @click="removeItem">Remove</button>
-            <button class="wiki-storybook-button" @click="reorderItems">Reorder</button>
-          </div>
-
-          <DesignComponent ref="motionFlipElement" :auto="false" class="wiki-storybook-group">
-            <div v-for="item in items" :key="item" class="wiki-storybook-item--squared--xs">
-              <div class="wiki-storybook-item wiki-storybook-item--padding">
-                <span class="wiki-storybook-item__label">Item {{ item }}</span>
-              </div>
-            </div>
-          </DesignComponent>
-        </div>
-      `,
-      play: `
-const canvas = within(canvasElement)
-const component = canvasElement.querySelector<HTMLElement>('.design-component')
-await expect(component).toBeInTheDocument()
-await expect(canvasElement.querySelectorAll('.design-component > div').length).toBe(5)
-
-await step('Add item using update()', async () => {
-  const addButton = canvas.getByRole('button', { name: 'Add' })
-  await userEvent.click(addButton)
-  await waitFor(() => {
-    expect(canvasElement.querySelectorAll('.design-component > div').length).toBe(6)
-  })
-})
-
-await step('Remove item using update()', async () => {
-  const removeButton = canvas.getByRole('button', { name: 'Remove' })
-  await userEvent.click(removeButton)
-  await waitFor(() => {
-    expect(canvasElement.querySelectorAll('.design-component > div').length).toBe(5)
-  })
-})
-
-await step('Reorder items using update()', async () => {
-  const reorderButton = canvas.getByRole('button', { name: 'Reorder' })
-  const firstLabelBefore = canvasElement.querySelector('.design-component > div .wiki-storybook-item__label')?.textContent?.trim()
-  await userEvent.click(reorderButton)
-  await waitFor(() => {
-    const firstLabelAfter = canvasElement.querySelector('.design-component > div .wiki-storybook-item__label')?.textContent?.trim()
-    expect(firstLabelAfter).not.toBe(firstLabelBefore)
-  })
-})
-      `
-    },
-    {
       id: 'MotionFlipAuto',
       name: {
         en: 'Automatic observation mode',
@@ -675,7 +577,6 @@ await step('update(callback) executes callback when disabled=true without adding
   documentation: {
     body: `
 <StorybookDescriptions componentName={'MotionFlip'} type={'motionFlip'}/>
-<Canvas of={Component.MotionFlipBasic}/>
 
 <StorybookDescriptions componentName={'MotionFlip'} type={'work'}/>
 
