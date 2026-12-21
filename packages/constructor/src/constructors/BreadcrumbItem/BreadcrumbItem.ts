@@ -108,11 +108,11 @@ export class BreadcrumbItem extends DesignLogicAbstract<
    * @returns ARIA attributes object / объект ARIA-атрибутов
    */
   get aria(): AriaList {
-    if (this.i('enabled').isReadonly) {
+    const enabled = this.i('enabled')
+
+    if (enabled.isReadonly) {
       return AriaStaticInclude.current('page')
     }
-
-    const enabled = this.i('enabled')
 
     if (enabled.isDisabled) {
       return AriaStaticInclude.disabled(true)
@@ -135,13 +135,14 @@ export class BreadcrumbItem extends DesignLogicAbstract<
    * @returns element bindings / привязки элемента
    */
   get binds(): ConstrBind {
-    if (this.i('enabled').isReadonly) {
+    const enabled = this.i('enabled')
+
+    if (enabled.isReadonly) {
       return {
         ...this.aria
       }
     }
 
-    const enabled = this.i('enabled')
     const event = this.i('event')
 
     if (enabled.isDisabled) {

@@ -1,5 +1,6 @@
 {
   "main": "{d.breadcrumbItem}",
+  "min-height": "{sys.spacing.size.sm}",
   "gap": "{sys.spacing.x}",
   "font": "{font.labelLarge}",
   "#iconArrow": {

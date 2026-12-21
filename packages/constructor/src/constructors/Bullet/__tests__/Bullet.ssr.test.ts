@@ -92,6 +92,7 @@ describe('Bullet (SSR)', () => {
 
   it('should sanitize raw html and inject BulletItem classes in Node SSR', async () => {
     const html = await renderToString(createSsrBulletApp({
+      sanitizeHtml: true,
       html: '<li>SSR HTML</li><script>alert(1)</script><li onclick="evil()">Clean</li>'
     }))
 

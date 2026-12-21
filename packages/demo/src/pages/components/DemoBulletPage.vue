@@ -32,10 +32,9 @@ const htmlContent = `
 `
 
 const sanitizedHtmlContent = [
-  '<li>Safe text before forbidden elements<scr',
-  'ipt>window.__xss = true</scr',
-  'ipt></li>',
-  '<li>Sanitized image <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%232563eb%22%2F%3E%3C%2Fsvg%3E" onerror="window.__xssImg = true"> and <a href="javascript:alert(1)">stripped unsafe URI</a></li>'
+  '<li>Safe text before forbidden elements<' + 'script>window.__xss = true<' + '/script></li>',
+  '<li>Sanitized image <img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%232563eb%22%2F%3E%3C%2Fsvg%3E" onerror="window.__xssImg = true"> and <a href="javascript:alert(1)">stripped unsafe URI</a></li>',
+  '<li>Sanitized bypasses <img/onerror="alert(1)" src="x"> <svg/onload="alert(1)"></svg> <a href="&#106;avascript:alert(1)">encoded</a></li>'
 ].join('\n')
 
 const boundaryList: NumberOrString[] = [
@@ -128,6 +127,7 @@ const resetBulletList = (): void => {
           />
           <D1Bullet
             data-testid="demo-bullet-html-sanitized"
+            sanitize-html
             :html="sanitizedHtmlContent"
           />
         </DemoFlex>

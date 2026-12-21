@@ -171,7 +171,8 @@ export class HeaderInclude<
         iconHide: props.iconHide,
         iconDir: props.iconDir,
         iconPalette: props.iconPalette,
-        iconAttrs: props.iconAttrs
+        iconAttrs: props.iconAttrs,
+        selected: props.selected
       })
     ) as Partial<ConstrBind<PropsExtra>>
   }

@@ -149,6 +149,7 @@ describe('BulletDesign', () => {
 
     const { container } = mountBulletDesign(
       {
+        sanitizeHtml: true,
         html: '<li>First <em>HTML</em> item</li><li class="accent">Second item</li><script>window.__xss = true</script>'
       },
       undefined,

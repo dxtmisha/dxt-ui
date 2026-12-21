@@ -13,8 +13,10 @@ export type BulletPropsBasic<
 > = BulletItemPropsInclude<BulletItem>
   & SkeletonPropsInclude
   & {
-    /** Raw HTML list markup (`<li>...</li>`) rendered with sanitized attributes and BulletItem classes / HTML-разметка списка (`<li>...</li>`) с санитизацией и классами BulletItem */
+    /** Raw HTML list markup (`<li>...</li>`) rendered with injected BulletItem classes / HTML-разметка списка (`<li>...</li>`) с внедрением классов BulletItem */
     html?: string
+    /** Enables XSS sanitization for raw `html` markup (disabled by default) / Включает XSS-санитизацию для сырой HTML-разметки (по умолчанию выключено) */
+    sanitizeHtml?: boolean
   }
 
 /**
@@ -28,6 +30,7 @@ export type BulletProps = BulletPropsBasic & BulletPropsToken
  * Значение по умолчанию для свойства
  */
 export const defaultsBullet: BulletProps = {
+  sanitizeHtml: false,
   ...{
     // :default [!] System label / Системная метка
     // :default [!] System label / Системная метка

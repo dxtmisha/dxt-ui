@@ -63,12 +63,43 @@ describe('Bullet (isolated class)', () => {
       )
     })
 
-    it('should strip executable tags, inline event handlers, and dangerous URI schemes while keeping safe markup', () => {
+    it('should preserve data-class attribute instead of corrupting it when injecting BulletItem classes', () => {
       const instance = createBullet({
+        html: '<li data-class="foo">DataAttr</li>'
+      })
+
+      expect(instance.getHtml()).toBe('<li class="d1-bulletItem d1-bullet__item" data-class="foo">DataAttr</li>')
+    })
+
+    it('should not sanitize markup when sanitizeHtml is omitted or false', () => {
+      const instance = createBullet({
+        html: '<li data-note="trusted"><a href="https://example.com">Link</a><span onclick="custom()">Raw</span></li>'
+      })
+
+      expect(instance.getHtml()).toBe(
+        '<li class="d1-bulletItem d1-bullet__item" data-note="trusted"><a href="https://example.com">Link</a><span onclick="custom()">Raw</span></li>'
+      )
+    })
+
+    it('should strip executable tags, inline event handlers, and dangerous URI schemes (including bypasses) when sanitizeHtml is true', () => {
+      const instance = createBullet({
+        sanitizeHtml: true,
         html: '<li>Safe <strong>bold</strong> and <a href="https://example.com" target="_blank" rel="noopener noreferrer">link</a></li>'
           + '<script>alert("xss")</script>'
-          + '<iframe src="https://evil.example"></iframe>'
-          + '<li onclick="alert(1)" onmouseover=\'steal()\'><img src="x" onerror=alert(2)><a href="javascript:alert(3)">Bad</a><a href="data:text/html,<svg onload=alert(4)>">Data</a></li>'
+          + '<scr<script></script>ipt>alert("nested")</script>'
+          + '<iframe src="https://evil.example" srcdoc="<p>bad</p>"></iframe>'
+          + '<svg/onload=alert(1)></svg>'
+          + '<math><mi>x</mi></math>'
+          + '<template><div>tpl</div></template>'
+          + '<li onclick="alert(1)" onmouseover=\'steal()\'>'
+          + '<img src="x" onerror=alert(2)>'
+          + '<img/onerror=alert(3) src=x>'
+          + '<img src="x"/onerror="alert(4)">'
+          + '<img src="data:image/svg+xml,<svg onload=alert(5)>">'
+          + '<a href="javascript:alert(6)">Bad</a>'
+          + '<a href="&#106;avascript:alert(7)">Entity</a>'
+          + '<a href="java&#x09;script:alert(8)">Tab</a>'
+          + '<a href="data:text/html,<svg onload=alert(9)>">Data</a></li>'
       })
 
       const result = instance.getHtml() ?? ''
@@ -76,12 +107,33 @@ describe('Bullet (isolated class)', () => {
       expect(result).toContain('href="https://example.com"')
       expect(result).not.toContain('<script')
       expect(result).not.toContain('alert("xss")')
+      expect(result).not.toContain('alert("nested")')
       expect(result).not.toContain('<iframe')
+      expect(result).not.toContain('srcdoc')
+      expect(result).not.toContain('<svg')
+      expect(result).not.toContain('<math')
+      expect(result).not.toContain('<template')
       expect(result).not.toContain('onclick')
       expect(result).not.toContain('onmouseover')
       expect(result).not.toContain('onerror')
+      expect(result).not.toContain('onload')
       expect(result).not.toContain('javascript:')
+      expect(result).not.toContain('&#106;')
+      expect(result).not.toContain('java&#x09;')
       expect(result).not.toContain('data:text/html')
+      expect(result).not.toContain('data:image/svg+xml')
+    })
+
+    it('should ignore out-of-range numeric HTML entities without throwing RangeError', () => {
+      const instance = createBullet({
+        sanitizeHtml: true,
+        html: '<li><a href="javascript&#x110000;:alert(1)">Bad</a><a href="https://example.com/?code=&#99999999;">Safe</a></li>'
+      })
+
+      const result = instance.getHtml() ?? ''
+      expect(result).not.toContain('javascript')
+      expect(result).not.toContain('&#x110000;')
+      expect(result).toContain('href="https://example.com/?code=&#99999999;"')
     })
   })
 

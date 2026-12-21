@@ -5,6 +5,7 @@ import {
   type ConstrBind,
   getObjectNoUndefined,
   isFilled,
+  isFilledOrNumber,
   type RawSlots
 } from '@dxtmisha/functional'
 
@@ -134,10 +135,16 @@ export class BulletItemInclude<
     const length = list.length
 
     for (let index = 0; index < length; index++) {
+      const item = list[index]
+
+      if (!isFilledOrNumber(item)) {
+        continue
+      }
+
       this.components.renderAdd(
         listElements,
         this.name,
-        mergeProps(sharedAttrs, getObjectNoUndefined({ description: list[index] })),
+        mergeProps(sharedAttrs, getObjectNoUndefined({ description: item })),
         slotsChildren as RawSlots,
         `bulletItem-${index}`
       )

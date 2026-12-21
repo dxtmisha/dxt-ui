@@ -13,6 +13,8 @@
   & {
     gap: var(--d1-sys-spacing-x);
     
+    min-height: var(--d1-sys-spacing-size-sm);
+    
     font-family: var(--d1-sys-font-family-basic), sans-serif;
     @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
     font-weight: var(--d1-sys-font-weight-medium);

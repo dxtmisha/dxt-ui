@@ -115,19 +115,19 @@ export class BreadcrumbItemInclude<
     ) {
       const props = this.getProps()
       const list = props.list
-      const length = list?.length ?? 0
 
-      if (length === 0) {
+      if (!list || list.length === 0) {
         return []
       }
 
+      const length = list.length
       const lastIndex = length - 1
       const listElements: VNode[] = []
       const propsAttrs = getObjectNoUndefined((this.getPropsAttrs() ?? {}) as Record<string, unknown>)
       const extraAttrs = getObjectNoUndefined((attrs ?? {}) as Record<string, unknown>)
 
       for (let index = 0; index < length; index++) {
-        const item = list![index]
+        const item = list[index]
         const itemObject = getObjectNoUndefined((item ?? {}) as Record<string, unknown>)
         const keySlot = `breadcrumbItem-${index}-${String(item?.value ?? item?.label ?? index)}`
 
