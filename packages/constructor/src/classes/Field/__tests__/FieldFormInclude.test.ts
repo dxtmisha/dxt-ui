@@ -33,6 +33,7 @@ describe('FieldFormInclude', () => {
     props?: Readonly<FieldAllProps>
     context?: FormElementRegistration
     extra?: FunctionOr<Record<string, unknown>>
+    elementFocus?: () => void
     useNestedScope?: boolean
   }) => {
     let instance!: FieldFormInclude
@@ -44,7 +45,8 @@ describe('FieldFormInclude', () => {
           options.props ?? {},
           valueGetterSpy,
           validationGetterSpy,
-          options.extra
+          options.extra,
+          options.elementFocus
         )
 
         if (options.useNestedScope) {
@@ -390,6 +392,25 @@ describe('FieldFormInclude', () => {
       expect(html).toBe('<div>ssrField</div>')
       expect(registerSpy).toHaveBeenCalledTimes(1)
       expect(warnSpy).not.toHaveBeenCalled()
+    })
+
+    it('should forward elementFocus callback through getElement().focus() and safely no-op when omitted', () => {
+      const focusSpy = vi.fn()
+      const { instance: withFocus } = mountWithContext({
+        props: { name: 'email' },
+        context: mockContext,
+        elementFocus: focusSpy
+      })
+
+      withFocus.getElement()?.toFocus()
+      expect(focusSpy).toHaveBeenCalledTimes(1)
+
+      const { instance: withoutFocus } = mountWithContext({
+        props: { name: 'note' },
+        context: mockContext
+      })
+
+      expect(() => withoutFocus.getElement()?.toFocus()).not.toThrow()
     })
   })
 })

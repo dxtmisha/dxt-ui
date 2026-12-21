@@ -166,6 +166,11 @@ const handleClearExposed = (): void => {
   exposedTarget.value?.clear()
   handleReadExposed()
 }
+
+const handleFocusExposed = (): void => {
+  exposedTarget.value?.toFocus()
+  exposedResult.value = `focused=${String(document.activeElement?.tagName === 'INPUT')}`
+}
 </script>
 
 <template>
@@ -180,7 +185,7 @@ const handleClearExposed = (): void => {
           <DemoBox><D1Input label="Tonal" tonal value="Tonal"/></DemoBox>
           <DemoBox><D1Input label="Boxed" boxed value="Boxed"/></DemoBox>
           <DemoBox><D1Input label="Basic" basic value="Basic"/></DemoBox>
-          <DemoBox><D1Input label="Custom Width (240px)" outlined width="240px" value="Fixed 240px"/></DemoBox>
+          <DemoBox><D1Input label="Custom Width (280px)" outlined width="280px" value="Fixed 280px"/></DemoBox>
           <DemoBox><D1Input label="Block Width" outlined block value="Full width input"/></DemoBox>
           <DemoBox><D1Input label="Field Palette Blue" outlined :field-attrs="{ palette: 'blue' }" value="Blue field"/></DemoBox>
           <DemoBox><D1Input label="Forced isValue" outlined is-value placeholder="Placeholder with isValue"/></DemoBox>
@@ -895,6 +900,7 @@ const handleClearExposed = (): void => {
             <D1Button label="Read Values" size="sm" @click="handleReadExposed"/>
             <D1Button label="setValue('Preset Value')" size="sm" outline @click="handleSetExposed"/>
             <D1Button label="clear()" size="sm" outline @click="handleClearExposed"/>
+            <D1Button label="toFocus()" size="sm" outline @click="handleFocusExposed"/>
           </DemoFlex>
           <DemoValue label="Expose Output" :value="exposedResult"/>
         </DemoFlex>
@@ -977,7 +983,7 @@ const handleClearExposed = (): void => {
           <DemoBox><D1Input label="Null Value" :value="undefined" placeholder="Undefined/empty"/></DemoBox>
           <DemoBox><D1Input label="Single Character" value="A"/></DemoBox>
           <DemoBox><D1Input label="Negative Number" type="number" :value="-42"/></DemoBox>
-          <DemoBox><D1Input label="Decimal Number" type="number" :value="3.14"/></DemoBox>
+          <DemoBox><D1Input label="Decimal Number" type="number" :value="3.14" :fraction="true" step="any"/></DemoBox>
           <DemoBox>
             <D1Input
               label="Long Multi-Sentence Text"

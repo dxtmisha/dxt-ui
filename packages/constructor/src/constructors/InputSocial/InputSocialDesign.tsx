@@ -68,7 +68,8 @@ export class InputSocialDesign<
   protected initExpose(): EXPOSE {
     return {
       ...this.item.i('value').expose(),
-      ...this.item.i('validation').expose()
+      ...this.item.i('validation').expose(),
+      ...this.item.i('elementItem').expose()
     } as EXPOSE
   }
 

@@ -8,6 +8,7 @@ import type { MaskCharacter } from './MaskCharacter'
 import type { MaskDate } from './MaskDate'
 import type { MaskEmit } from './MaskEmit'
 import type { MaskFocus } from './MaskFocus'
+import type { MaskFormat } from './MaskFormat'
 import type { MaskItem } from './MaskItem'
 import type { MaskMatch } from './MaskMatch'
 import type { MaskRubber } from './MaskRubber'
@@ -39,6 +40,7 @@ export class MaskData extends DesignLifecycleAbstract {
    * @param date object for working with date types / объект для работы с типом даты
    * @param emit object for handling callback events / объект для работы с событиями
    * @param focus object for handling input field focus / объект для работы с фокусом поля ввода
+   * @param format object for managing numeric mask types / объект для управления числовыми типами масок
    * @param mask object for managing masks / объект управления маской
    * @param match object for managing the input character match logic / объект для управления совпадением символов ввода
    * @param rubber object for working with rubber types / объект для работы с резиновыми типами
@@ -56,6 +58,7 @@ export class MaskData extends DesignLifecycleAbstract {
     protected readonly date: () => MaskDate,
     protected readonly emit: () => MaskEmit,
     protected readonly focus: () => MaskFocus,
+    protected readonly format: () => MaskFormat,
     protected readonly mask: () => MaskItem,
     protected readonly match: () => MaskMatch,
     protected readonly rubber: () => MaskRubber,
@@ -91,6 +94,15 @@ export class MaskData extends DesignLifecycleAbstract {
     const list = isString(chars) ? Array.from(chars) : chars
 
     list.forEach((char) => {
+      if (
+        this.type().isCurrencyOrNumber()
+        && (char === '-' || char === '\u2212')
+      ) {
+        this.format().toggleNegative()
+        update = true
+        return
+      }
+
       const immediate = this.character().getImmediate()
 
       this.selection().setShift(
@@ -138,8 +150,19 @@ export class MaskData extends DesignLifecycleAbstract {
   reset(value = ''): this {
     this.character().reset()
     this.rubber().reset()
+    this.format().resetNegative()
 
     if (isFilled(value, true)) {
+      if (this.type().isCurrencyOrNumber()) {
+        const trimmed = value.trimStart()
+
+        if (trimmed.startsWith('-') || trimmed.startsWith('\u2212')) {
+          this.format().setNegative(true)
+          this.add(0, this.extra(Array.from(trimmed.slice(1))))
+          return this
+        }
+      }
+
       const chars = this.type().isDate() ? this.date().getValue(value) : value
       this.add(0, this.extra(Array.from(chars)))
     }
@@ -265,6 +288,22 @@ export class MaskData extends DesignLifecycleAbstract {
       start >= 0
       && end <= this.mask().maxLength.value
     ) {
+      if (
+        this.type().isCurrencyOrNumber()
+        && this.format().isNegative()
+        && (
+          (start === end && start > 0 && start <= this.selection().getFirst())
+          || (start === 0 && end >= this.mask().getLength())
+        )
+      ) {
+        this.format().resetNegative()
+
+        if (start === end) {
+          this.goSelection()
+          return this
+        }
+      }
+
       let quantity = this.mask().getQuantity(start, end)
 
       if (focus) {

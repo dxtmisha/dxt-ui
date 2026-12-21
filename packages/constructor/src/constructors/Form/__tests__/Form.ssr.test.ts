@@ -62,7 +62,8 @@ describe('Form (SSR)', () => {
           clear: () => {},
           isChanged: () => false,
           checkValidity: () => true,
-          getValidationMessage: () => ''
+          getValidationMessage: () => '',
+          toFocus: () => {}
         })
 
         return () => h('input', { name: 'email', value: String(context?.getValue('email') ?? '') })

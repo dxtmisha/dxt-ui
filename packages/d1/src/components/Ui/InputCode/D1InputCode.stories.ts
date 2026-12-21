@@ -299,7 +299,7 @@ export const InputCodeTestLengthAndExpose: Story = {
         readValue.value = codeReference.value?.getValue() ?? ''
       }
       const callFocus = () => {
-        codeReference.value?.focus()
+        codeReference.value?.toFocus()
       }
       return {
         codeReference,

@@ -12,6 +12,7 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { FieldAttributesInclude } from '../../classes/Field/FieldAttributesInclude'
 import { FieldChangeInclude } from '../../classes/Field/FieldChangeInclude'
 import { FieldCodeInclude } from '../../classes/Field/FieldCodeInclude'
+import { FieldElementInclude } from '../../classes/Field/FieldElementInclude'
 import { FieldEventInclude } from '../../classes/Field/FieldEventInclude'
 import { FieldFormInclude } from '../../classes/Field/FieldFormInclude'
 import { FieldValidationInclude } from '../../classes/Field/FieldValidationInclude'
@@ -130,7 +131,9 @@ export class SliderField extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         () => this.i('value'),
-        () => this.i('validation')
+        () => this.i('validation'),
+        undefined,
+        () => this.focus()
       ]
     },
     icon: {
@@ -286,6 +289,15 @@ export class SliderField extends DesignLogicAbstract<
     }
 
     return undefined
+  }
+
+  /**
+   * Moves keyboard focus to the first numeric input or slider thumb control.
+   *
+   * Переводит фокус ввода на первое числовое поле ввода или ползунок слайдера.
+   */
+  focus(): void {
+    FieldElementInclude.focusElement(this.element.value, 'input:not([type="hidden"]), [role="slider"]')
   }
 
   /**

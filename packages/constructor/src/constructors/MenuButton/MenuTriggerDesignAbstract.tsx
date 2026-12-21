@@ -1,4 +1,4 @@
-import { h, mergeProps, type VNode, type VNodeChild } from 'vue'
+import { h, mergeProps, type Ref, type VNode, type VNodeChild } from 'vue'
 import {
   type ConstrInstance,
   type ConstrStyles,
@@ -11,6 +11,7 @@ import type { ButtonInclude } from '../Button'
 import type { ChipInclude } from '../Chip'
 import type { SelectAbstractConstructors } from '../Select/SelectAbstract'
 import type { MenuControlItem } from '../Menu'
+import type { FieldElementInput } from '../../types/fieldTypes'
 import type { MenuButtonPropsBasic } from './props'
 import type {
   MenuButtonClasses,
@@ -41,6 +42,8 @@ export abstract class MenuTriggerDesignAbstract<
   > {
   /** Shared lazy dependencies / Общие ленивые зависимости */
   protected abstract readonly item: {
+    readonly triggerElement: Ref<FieldElementInput>
+    focus(): void
     i<K extends keyof SelectAbstractConstructors & string>(name: K): ConstrInstance<SelectAbstractConstructors, K>
   }
 
@@ -66,6 +69,7 @@ export abstract class MenuTriggerDesignAbstract<
       mergeProps(
         props.binds,
         {
+          ref: this.item.triggerElement,
           iconTurn: props.open.value,
           onFocus: event.onFocus,
           onBlur: event.onBlur

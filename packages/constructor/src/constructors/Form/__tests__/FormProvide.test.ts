@@ -80,6 +80,7 @@ describe('FormProvide', () => {
       isChanged: () => false,
       checkValidity: () => true,
       getValidationMessage: () => '',
+      toFocus: vi.fn(),
       data: { value: 'admin', status: true }
     }
 
@@ -135,7 +136,8 @@ describe('FormProvide', () => {
       clear: vi.fn(),
       isChanged: () => false,
       checkValidity: () => true,
-      getValidationMessage: () => ''
+      getValidationMessage: () => '',
+      toFocus: vi.fn()
     })
 
     expect(formProvide.getValue('count')).toBe(0)

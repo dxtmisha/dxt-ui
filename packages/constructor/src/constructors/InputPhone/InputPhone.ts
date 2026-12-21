@@ -197,7 +197,9 @@ export class InputPhone extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         () => this.i('value'),
-        () => this.i('validation')
+        () => this.i('validation'),
+        undefined,
+        () => this.i('elementItem').focus()
       ]
     },
     format: {

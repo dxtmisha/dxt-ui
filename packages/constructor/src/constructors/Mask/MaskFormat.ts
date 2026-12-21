@@ -1,5 +1,6 @@
 // ai-none
 
+import { ref } from 'vue'
 import { GeoIntl, isNumber, strFill } from '@dxtmisha/functional'
 
 import type { MaskRubberItem } from './MaskRubberItem'
@@ -22,6 +23,9 @@ export class MaskFormat {
       defaultValue: '0'
     }
   }
+
+  /** Whether the current numeric/currency value is negative / Является ли текущее числовое или валютное значение отрицательным */
+  readonly negative = ref<boolean>(false)
 
   /**
    * Constructor
@@ -108,6 +112,16 @@ export class MaskFormat {
   }
 
   /**
+   * Checks whether the negative sign flag is active.
+   *
+   * Проверяет, активен ли флаг отрицательного знака.
+   * @returns true if value is negative / true, если значение отрицательное
+   */
+  isNegative(): boolean {
+    return this.negative.value
+  }
+
+  /**
    * Returns currency mask string with appended currency symbol.
    *
    * Возвращает строку маски валюты с добавленным символом валюты.
@@ -163,24 +177,70 @@ export class MaskFormat {
   }
 
   /**
-   * Returns standardized raw numeric value (integer or integer.fraction).
+   * Returns standardized raw numeric value (optional sign, integer, and optional fraction).
    *
-   * Возвращает стандартизированное «сырое» числовое значение (целое или целое.дробь).
+   * Возвращает стандартизированное «сырое» числовое значение (необязательный знак, целая и необязательная дробная части).
    * @param value masks data object / объект масок
    * @returns standardized numeric string / стандартизированная числовая строка
    */
   getValueStandard(value: FieldMasks): string {
+    const sign = this.negative.value ? '-' : ''
+
     if (this.type().isNumber()) {
-      return value?.n?.value || ''
+      const integer = value?.n?.value || ''
+
+      if (integer === '') {
+        return ''
+      }
+
+      if (this.fraction > 0 && value?.f?.value) {
+        return `${sign}${integer}.${value.f.value}`
+      }
+
+      return `${sign}${integer}`
     }
 
     const number = `${value?.n?.value || '0'}.${value?.f?.value || '0'}`
 
     if (number === '0.0') {
-      return '0'
+      return this.negative.value ? '-0' : '0'
     }
 
-    return number
+    return `${sign}${number}`
+  }
+
+  /**
+   * Sets whether the numeric value is negative.
+   *
+   * Устанавливает признак отрицательности числового значения.
+   * @param value negative flag / флаг отрицательного значения
+   * @returns current instance / текущий экземпляр
+   */
+  setNegative(value: boolean): this {
+    this.negative.value = value
+    return this
+  }
+
+  /**
+   * Resets the negative sign flag to false.
+   *
+   * Сбрасывает флаг отрицательного знака в false.
+   * @returns current instance / текущий экземпляр
+   */
+  resetNegative(): this {
+    this.negative.value = false
+    return this
+  }
+
+  /**
+   * Toggles the negative sign flag.
+   *
+   * Переключает флаг отрицательного знака.
+   * @returns current instance / текущий экземпляр
+   */
+  toggleNegative(): this {
+    this.negative.value = !this.negative.value
+    return this
   }
 
   /**
@@ -202,11 +262,12 @@ export class MaskFormat {
   protected getNumberForString(): string {
     const fraction = this.fraction
 
+    const sign = this.negative.value ? '-' : ''
     const number = strFill('9', this.rubberItem().getByIndex('n') + 1)
     const numberFraction = fraction ? `.${strFill('3', fraction)}` : ''
     const currency = this.type().isCurrency() && this.props.currency ? ` ${this.props.currency}` : ''
 
-    return `${number}${numberFraction}${currency}`
+    return `${sign}${number}${numberFraction}${currency}`
   }
 
   /**

@@ -91,6 +91,43 @@ describe('FieldSize', () => {
 
       fieldSize.onUnmounted()
     })
+
+    it('should store logical inline-start/inline-end offsets when computed direction is rtl', () => {
+      window.requestAnimationFrame = (callback) => {
+        callback(0)
+        return 1
+      }
+
+      const label = document.createElement('label')
+      label.style.direction = 'rtl'
+      const spaceElement = document.createElement('span')
+      spaceElement.className = 'field-class__body__scoreboard__space'
+      Object.defineProperty(spaceElement, 'offsetLeft', { value: 51, configurable: true })
+      Object.defineProperty(spaceElement, 'offsetWidth', { value: 167, configurable: true })
+
+      const parentElement = document.createElement('span')
+      Object.defineProperty(parentElement, 'offsetWidth', { value: 241, configurable: true })
+      parentElement.appendChild(spaceElement)
+      label.appendChild(parentElement)
+
+      const prefixElement = document.createElement('div')
+      prefixElement.className = 'field-class__prefix'
+      Object.defineProperty(prefixElement, 'offsetLeft', { value: 180, configurable: true })
+      Object.defineProperty(prefixElement, 'offsetWidth', { value: 38, configurable: true })
+      parentElement.appendChild(prefixElement)
+
+      const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
+      vi.spyOn(window, 'getComputedStyle').mockReturnValue({ direction: 'rtl' } as CSSStyleDeclaration)
+      try {
+        fieldSize.onMounted()
+
+        expect(label.style.getPropertyValue('--field-class-sys-left')).toBe('23px')
+        expect(label.style.getPropertyValue('--field-class-sys-right')).toBe('51px')
+        expect(label.style.getPropertyValue('--field-class-sys-title')).toBe('23px')
+      } finally {
+        fieldSize.onUnmounted()
+      }
+    })
   })
 
   describe('Boundary values, recursion guards, and stale state protection', () => {

@@ -52,12 +52,14 @@ export class FieldFormInclude extends DesignLifecycleAbstract {
    * @param value function returning object for working with values / функция, возвращающая объект для работы со значениями
    * @param validation function returning object for working with validity / функция, возвращающая объект для работы с валидностью
    * @param extra additional parameters or function returning parameters / дополнительные параметры или функция, возвращающая параметры
+   * @param elementFocus optional callback focusing the field control / необязательный коллбэк фокусировки элемента управления поля
    */
   constructor(
     protected readonly props: Readonly<FieldAllProps>,
     protected readonly value: () => FieldValueInclude,
     protected readonly validation: () => FieldValidationInclude,
-    protected readonly extra?: FunctionOr<Record<string, unknown>>
+    protected readonly extra?: FunctionOr<Record<string, unknown>>,
+    protected readonly elementFocus?: () => void
   ) {
     super()
 
@@ -93,6 +95,7 @@ export class FieldFormInclude extends DesignLifecycleAbstract {
       id: this.id,
       name: this.props.name,
       data: this.validation().item.value,
+      toFocus: () => this.elementFocus?.(),
       ...this.value().expose(),
       ...this.validation().expose(),
       ...executeFunction(this.extra)

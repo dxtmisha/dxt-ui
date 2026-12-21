@@ -133,6 +133,93 @@ describe('Mask (integration)', () => {
     expect(exposed.getValue()).toBe('0')
   })
 
+  it('should preserve negative numbers, decimal numbers with fraction, and negative formatted/currency values', async () => {
+    const { container: negativeContainer, exposed: negativeExposed } = await mountMask({
+      type: 'number',
+      value: -42
+    })
+    const negativeInput = negativeContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    expect(negativeInput.value).toBe('-42')
+    expect(negativeExposed.getValue()).toBe('-42')
+
+    const { container: decimalContainer, exposed: decimalExposed } = await mountMask({
+      type: 'number',
+      fraction: true,
+      value: 3.14
+    })
+    const decimalInput = decimalContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    expect(decimalInput.value).toBe('3.14')
+    expect(decimalExposed.getValue()).toBe('3.14')
+
+    const { container: formatContainer, exposed: formatExposed } = await mountMask({
+      type: 'number-format',
+      language: 'en-US',
+      fraction: 2,
+      value: -9876.54
+    })
+    const formatInput = formatContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    expect(formatInput.value).toBe('-9,876.54')
+    expect(formatExposed.getValue()).toBe('-9876.54')
+
+    const { container: currencyEnContainer, exposed: currencyEnExposed } = await mountMask({
+      type: 'currency',
+      currency: 'USD',
+      language: 'en-US',
+      value: -1234.56
+    })
+    const currencyEnInput = currencyEnContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    expect(currencyEnInput.value).toContain('-')
+    expect(currencyEnInput.value).toContain('1,234.56')
+    expect(currencyEnExposed.getValue()).toBe('-1234.56')
+
+    const { container: currencyRuContainer, exposed: currencyRuExposed } = await mountMask({
+      type: 'currency',
+      currency: 'RUB',
+      language: 'ru-RU',
+      value: -4990
+    })
+    const currencyRuInput = currencyRuContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    expect(currencyRuInput.value).toMatch(/[-\u2212]/)
+    expect(currencyRuExposed.getValue()).toBe('-4990.0')
+  })
+
+  it('should toggle negative sign on keyboard minus and clear sign with Backspace', async () => {
+    vi.useFakeTimers()
+    const { container, exposed } = await mountMask({
+      type: 'number'
+    })
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    input.dispatchEvent(new FocusEvent('focus'))
+
+    input.setSelectionRange(0, 0)
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: '-', bubbles: true }))
+    input.dispatchEvent(new InputEvent('beforeinput', { data: '-', bubbles: true }))
+    await nextTick()
+    vi.runAllTimers()
+    await nextTick()
+    expect(input.value).toBe('-')
+
+    input.setSelectionRange(1, 1)
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: '4', bubbles: true }))
+    input.dispatchEvent(new InputEvent('beforeinput', { data: '4', bubbles: true }))
+    await nextTick()
+    vi.runAllTimers()
+    await nextTick()
+    expect(input.value).toBe('-4')
+    expect(exposed.getValue()).toBe('-4')
+
+    input.setSelectionRange(1, 1)
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }))
+    input.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true }))
+    await nextTick()
+    vi.runAllTimers()
+    await nextTick()
+    expect(input.value).toBe('4')
+    expect(exposed.getValue()).toBe('4')
+
+    vi.useRealTimers()
+  })
+
   it('should handle currency and date mask types', async () => {
     const { container: currencyContainer, exposed: currencyExposed } = await mountMask({
       type: 'currency',

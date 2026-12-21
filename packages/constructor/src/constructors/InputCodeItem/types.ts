@@ -41,7 +41,7 @@ export interface InputCodeItemExpose extends ConstrExpose<HTMLDivElement, object
   /** Reset the item's value / Сбросить значение элемента */
   reset(): void
   /** Focus the input element / Сфокусировать элемент ввода */
-  focusInput(): void
+  toFocus(): void
 }
 
 /**

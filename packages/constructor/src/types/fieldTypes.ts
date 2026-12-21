@@ -224,6 +224,8 @@ export type FieldBasicExpose<T = string> = {
   checkValidity: () => boolean
   /** Returns validation message/ Возвращает сообщение валидации */
   getValidationMessage: () => string
+  /** Moves keyboard focus to the field element/ Переводит фокус ввода на элемент поля */
+  toFocus: () => void
 }
 
 /**

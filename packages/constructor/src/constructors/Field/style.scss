@@ -26,19 +26,19 @@
       }
 
       &::before {
-        border-left-width: ui.v('??sys.border.width');
+        border-inline-start-width: ui.v('??sys.border.width');
       }
 
       &::after {
-        border-right-width: ui.v('??sys.border.width');
+        border-inline-end-width: ui.v('??sys.border.width');
       }
     }
 
     &__border {
       border-top-width: 0;
-      border-right-width: ui.v('??sys.border.width', 0);
+      border-inline-end-width: ui.v('??sys.border.width', 0);
       border-bottom-width: ui.v('??sys.border.width', 0);
-      border-left-width: ui.v('??sys.border.width', 0);
+      border-inline-start-width: ui.v('??sys.border.width', 0);
       @include ui.paletteBorder(ui.v('??sys.border.color'));
       @include ui.borderOpacity(ui.v('??sys.border.opacity', 1));
     }
@@ -127,9 +127,9 @@
       z-index: 2;
 
       @include ui.paddingTop(calc(ui.v('??sys.half') - ui.v('??sys.title.half') + ui.v('??sys.shift')));
-      @include ui.paddingRight(calc((ui.v('??sys.right') * ui.isDirLeft()) + (ui.v('??sys.left') * ui.isDirRight())));
+      @include ui.paddingRight(ui.v('??sys.right'));
       @include ui.paddingBottom(calc(ui.v('??sys.half') - ui.v('??sys.title.half') - ui.v('??sys.shift')));
-      @include ui.paddingLeft(calc((ui.v('??sys.left') * ui.isDirLeft()) + (ui.v('??sys.right') * ui.isDirRight())));
+      @include ui.paddingLeft(ui.v('??sys.left'));
 
       width: 100%;
       min-height: ui.v('??height');
@@ -137,7 +137,7 @@
       color: inherit;
       font: inherit;
       letter-spacing: inherit;
-      text-align: left;
+      text-align: ui.dirLeft();
       line-height: calc(#{ui.v('??sys.title.half')} * 2);
 
       background-color: transparent;
@@ -259,6 +259,7 @@
         flex-grow: 1;
         flex-shrink: 1;
         order: 48;
+        min-width: 0;
 
         @include ui.marginX(ui.v('??space'));
         @include ui.textSelectNone;

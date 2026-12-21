@@ -324,7 +324,7 @@ await step('Filters disallowed symbols via match regex and updates hidden form i
         readValue.value = codeReference.value?.getValue() ?? ''
       }
       const callFocus = () => {
-        codeReference.value?.focus()
+        codeReference.value?.toFocus()
       }
       return {
         codeReference,

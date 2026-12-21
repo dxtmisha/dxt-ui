@@ -171,8 +171,8 @@ const callReset = (): void => {
 }
 
 const callFocus = (): void => {
-  exposeRef.value?.focusInput()
-  exposeReadout.value = 'focusInput() called'
+  exposeRef.value?.toFocus()
+  exposeReadout.value = 'toFocus() called'
 }
 
 const callTabindex = (value: number | string | undefined): void => {

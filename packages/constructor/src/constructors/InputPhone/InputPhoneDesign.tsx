@@ -83,6 +83,7 @@ export class InputPhoneDesign<
     return {
       ...this.item.i('value').expose(),
       ...this.item.i('validation').expose(),
+      ...this.item.i('elementItem').expose(),
       getDetail: () => this.item.i('data').getDetail()
     } as EXPOSE
   }

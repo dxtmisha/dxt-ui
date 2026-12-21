@@ -221,5 +221,9 @@ describe('InputDesign', () => {
     exposed.clear()
     await nextTick()
     expect(exposed.getValue()).toBeUndefined()
+
+    const focusSpy = vi.spyOn(input, 'focus')
+    exposed.toFocus()
+    expect(focusSpy).toHaveBeenCalledTimes(1)
   })
 })

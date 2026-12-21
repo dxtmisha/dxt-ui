@@ -113,7 +113,7 @@ describe('InputCodeItem (Integration)', () => {
   it('keeps focus and the last valid digit when input bypasses keydown', () => {
     const { rootElement, exposed, emitted } = mountInputCodeItem({ index: 0 })
     const input = rootElement.querySelector('input')!
-    exposed.value?.focusInput()
+    exposed.value?.toFocus()
     expect(document.activeElement).toBe(input)
     expect(emitted.focus).toEqual([[0]])
     exposed.value?.set('7')

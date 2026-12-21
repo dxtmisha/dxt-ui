@@ -39,7 +39,8 @@ describe('FormError', () => {
         clear: vi.fn(),
         isChanged: () => false,
         checkValidity: () => false,
-        getValidationMessage: () => 'Invalid email address'
+        getValidationMessage: () => 'Invalid email address',
+        toFocus: vi.fn()
       })
       elements.register({
         name: 'phone',
@@ -50,6 +51,7 @@ describe('FormError', () => {
         isChanged: () => false,
         checkValidity: () => true,
         getValidationMessage: () => '',
+        toFocus: vi.fn(),
         data: { value: '', status: false, validityMessage: 'Phone required' }
       })
       elements.register({
@@ -60,7 +62,8 @@ describe('FormError', () => {
         clear: vi.fn(),
         isChanged: () => false,
         checkValidity: () => false,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
 
       expect(formError.update()).toBe(formError)
@@ -97,7 +100,8 @@ describe('FormError', () => {
         clear: vi.fn(),
         isChanged: () => false,
         checkValidity: () => true,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
 
       formErrorA.onMounted()
@@ -238,7 +242,8 @@ describe('FormError', () => {
           clear: vi.fn(),
           isChanged: () => false,
           checkValidity,
-          getValidationMessage: () => ''
+          getValidationMessage: () => '',
+          toFocus: vi.fn()
         })
       }
 

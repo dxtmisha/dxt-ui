@@ -152,8 +152,30 @@ describe('MaskFormat', () => {
       expect(maskFormat.getValueStandard({})).toBe('0')
 
       vi.mocked(mockType.isNumber).mockReturnValue(true)
+      expect(maskFormat.getValueStandard(masks)).toBe('100.50')
+
+      mockProps.fraction = undefined
       expect(maskFormat.getValueStandard(masks)).toBe('100')
       expect(maskFormat.getValueStandard({})).toBe('')
+
+      maskFormat.setNegative(true)
+      expect(maskFormat.isNegative()).toBe(true)
+      expect(maskFormat.getValueStandard(masks)).toBe('-100')
+      expect(maskFormat.getNumber()).toBe('-9')
+
+      mockProps.fraction = 2
+      expect(maskFormat.getValueStandard(masks)).toBe('-100.50')
+      expect(maskFormat.getValueStandard({})).toBe('')
+
+      vi.mocked(mockType.isNumber).mockReturnValue(false)
+      expect(maskFormat.getValueStandard(createMaskGroups({ n: '0', f: '0' }))).toBe('-0')
+
+      maskFormat.toggleNegative()
+      expect(maskFormat.isNegative()).toBe(false)
+      maskFormat.toggleNegative()
+      expect(maskFormat.isNegative()).toBe(true)
+      maskFormat.resetNegative()
+      expect(maskFormat.isNegative()).toBe(false)
     })
   })
 

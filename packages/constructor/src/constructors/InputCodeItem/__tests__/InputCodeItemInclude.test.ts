@@ -12,7 +12,7 @@ const createMockItem = (
 ): Reactive<InputCodeItemExpose> & {
   setTabindex: ReturnType<typeof vi.fn>
   set: ReturnType<typeof vi.fn>
-  focusInput: ReturnType<typeof vi.fn>
+  toFocus: ReturnType<typeof vi.fn>
 } => {
   let current = initialValue
 
@@ -26,7 +26,7 @@ const createMockItem = (
     reset: vi.fn(() => {
       current = ''
     }),
-    focusInput: vi.fn<() => void>()
+    toFocus: vi.fn<() => void>()
   }
 }
 
@@ -88,7 +88,7 @@ describe('InputCodeItemInclude', () => {
       expect(item2.set).toHaveBeenCalledWith('8')
       expect(item3.set).toHaveBeenCalledWith('9')
       expect(onUpdate).toHaveBeenCalledWith('189')
-      expect(item3.focusInput).toHaveBeenCalledTimes(1)
+      expect(item3.toFocus).toHaveBeenCalledTimes(1)
 
       item1.set('')
       include.onBackspace()
@@ -114,10 +114,10 @@ describe('InputCodeItemInclude', () => {
 
       include.items.value = [item1, item2]
       include.update('1')
-      expect(item2.focusInput).toHaveBeenCalledTimes(1)
+      expect(item2.toFocus).toHaveBeenCalledTimes(1)
 
       include.update('12')
-      expect(item2.focusInput).toHaveBeenCalledTimes(2)
+      expect(item2.toFocus).toHaveBeenCalledTimes(2)
     })
 
     it('preserves keyboard focus when the parent echoes the compacted code', () => {
@@ -131,13 +131,13 @@ describe('InputCodeItemInclude', () => {
       include.onBackspace()
       expect(onUpdate).toHaveBeenCalledWith('42')
       include.update('42')
-      expect(third.focusInput).not.toHaveBeenCalled()
+      expect(third.toFocus).not.toHaveBeenCalled()
       expect(first.set).not.toHaveBeenCalled()
       include.update('40')
       expect(second.getValue()).toBe('0')
-      expect(third.focusInput).toHaveBeenCalledOnce()
+      expect(third.toFocus).toHaveBeenCalledOnce()
       include.resetValue()
-      expect(first.focusInput).toHaveBeenCalledOnce()
+      expect(first.toFocus).toHaveBeenCalledOnce()
     })
 
     it('updates cell values and tabindex without moving focus when isFocus is false', () => {
@@ -148,8 +148,8 @@ describe('InputCodeItemInclude', () => {
       include.items.value = [first, second, third]
 
       include.update('', false)
-      expect(first.focusInput).not.toHaveBeenCalled()
-      expect(second.focusInput).not.toHaveBeenCalled()
+      expect(first.toFocus).not.toHaveBeenCalled()
+      expect(second.toFocus).not.toHaveBeenCalled()
       expect(first.setTabindex).toHaveBeenLastCalledWith(undefined)
       expect(second.setTabindex).toHaveBeenLastCalledWith(-1)
       expect(third.setTabindex).toHaveBeenLastCalledWith(-1)
@@ -158,9 +158,9 @@ describe('InputCodeItemInclude', () => {
       expect(first.getValue()).toBe('4')
       expect(second.getValue()).toBe('2')
       expect(third.getValue()).toBe('')
-      expect(first.focusInput).not.toHaveBeenCalled()
-      expect(second.focusInput).not.toHaveBeenCalled()
-      expect(third.focusInput).not.toHaveBeenCalled()
+      expect(first.toFocus).not.toHaveBeenCalled()
+      expect(second.toFocus).not.toHaveBeenCalled()
+      expect(third.toFocus).not.toHaveBeenCalled()
       expect(third.setTabindex).toHaveBeenLastCalledWith(undefined)
     })
 
@@ -260,7 +260,7 @@ describe('InputCodeItemInclude', () => {
       expect(item2.setTabindex).toHaveBeenLastCalledWith(-1)
 
       include.focus()
-      expect(item1.focusInput).toHaveBeenCalledTimes(1)
+      expect(item1.toFocus).toHaveBeenCalledTimes(1)
 
       include.onBackspace()
       expect(item1.set).toHaveBeenCalledWith('0')

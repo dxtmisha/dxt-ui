@@ -185,7 +185,9 @@ export class InputImage extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         () => this.i('value'),
-        () => this.i('validation')
+        () => this.i('validation'),
+        undefined,
+        () => this.focus()
       ]
     },
     imageCrop: {
@@ -321,5 +323,14 @@ export class InputImage extends DesignLogicAbstract<
     return {
       [this.naming.getStatusClass('hasImage')]: this.i('files').hasImage()
     }
+  }
+
+  /**
+   * Moves keyboard focus to the underlying file input element.
+   *
+   * Переводит фокус ввода на базовый элемент выбора файла.
+   */
+  focus(): void {
+    this.i('elementItem').focus('input[type="file"]')
   }
 }

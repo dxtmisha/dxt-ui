@@ -27,6 +27,8 @@ export type TextareaAutosizeEmits = {
 export interface TextareaAutosizeExpose extends ConstrExpose<HTMLTextAreaElement, object> {
   /** Returns the current value / Возвращает текущее значение */
   getValue(): string
+  /** Moves keyboard focus to the textarea element / Переводит фокус ввода на элемент textarea */
+  toFocus(): void
 }
 
 /**

@@ -88,7 +88,8 @@ export class MaskDesign<
       getValueBasic: () => this.item.i('control').basic.value,
       getValue: () => this.item.i('value').item.value,
       setValue: (value: string) => this.item.i('control').set(value),
-      clear: () => this.item.i('control').clear()
+      clear: () => this.item.i('control').clear(),
+      toFocus: () => this.element.value?.focus()
     } as EXPOSE
   }
 

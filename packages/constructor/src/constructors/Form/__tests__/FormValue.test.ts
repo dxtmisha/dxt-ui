@@ -182,6 +182,7 @@ describe('FormValue', () => {
         isChanged: () => false,
         checkValidity: () => true,
         getValidationMessage: () => '',
+        toFocus: vi.fn(),
         data: { value: 'admin', status: true }
       })
 
@@ -280,7 +281,8 @@ describe('FormValue', () => {
         clear: vi.fn(),
         isChanged: () => false,
         checkValidity: () => true,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
 
       const formValue = new FormValue(props, () => elementsValue, () => native)
@@ -315,7 +317,8 @@ describe('FormValue', () => {
         },
         isChanged: () => false,
         checkValidity: () => true,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
       elements.register({
         name: 'accepted',
@@ -329,7 +332,8 @@ describe('FormValue', () => {
         },
         isChanged: () => false,
         checkValidity: () => true,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
       elements.register({
         name: 'note',
@@ -343,7 +347,8 @@ describe('FormValue', () => {
         },
         isChanged: () => false,
         checkValidity: () => true,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
 
       const formValue = new FormValue(

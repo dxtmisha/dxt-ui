@@ -175,7 +175,7 @@ export class InputCodeItem extends DesignLogicAbstract<
       set: (value: string) => this.i('value').set(value),
       setTabindex: (value: number | string | undefined) => this.i('tabindex').set(value),
       reset: () => this.i('value').reset(),
-      focusInput: this.focus
+      toFocus: this.focus
     }
   }
 

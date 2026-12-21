@@ -113,7 +113,7 @@ describe('InputCodeItem (Unit)', () => {
     expect(instance.expose.getValue()).toBe('9')
     instance.expose.setTabindex(-1)
     expect(instance.inputBinds.tabindex).toBe(-1)
-    instance.expose.focusInput()
+    instance.expose.toFocus()
     expect(focusSpy).toHaveBeenCalledTimes(1)
     instance.expose.reset()
     expect(instance.expose.getValue()).toBe('')

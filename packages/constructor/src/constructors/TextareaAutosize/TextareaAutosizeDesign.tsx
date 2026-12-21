@@ -145,7 +145,8 @@ export class TextareaAutosizeDesign<
    */
   protected initExpose(): EXPOSE {
     return {
-      getValue: () => this.item.getValue()
+      getValue: () => this.item.getValue(),
+      toFocus: () => this.element.value?.focus()
     } as EXPOSE
   }
 

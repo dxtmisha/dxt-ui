@@ -29,6 +29,7 @@ function createMockElement(
     isChanged: () => false,
     checkValidity: () => true,
     getValidationMessage: () => '',
+    toFocus: vi.fn(),
     ...overrides
   }
 }
@@ -229,7 +230,8 @@ describe('FormElementsValue', () => {
         clear: vi.fn(),
         isChanged: () => false,
         checkValidity: () => true,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
 
       elementsValue.set('username', 'superadmin')
@@ -278,7 +280,8 @@ describe('FormElementsValue', () => {
         clear: undefined as unknown as () => void,
         isChanged: () => false,
         checkValidity: () => true,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
 
       elementsValue.setValuesAll({

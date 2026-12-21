@@ -181,7 +181,7 @@ describe('InputCodeItemDesign', () => {
       await nextTick()
       expect(input.getAttribute('tabindex')).toBe('-1')
 
-      exposed.value?.focusInput()
+      exposed.value?.toFocus()
       expect(focusSpy).toHaveBeenCalledTimes(1)
 
       exposed.value?.reset()

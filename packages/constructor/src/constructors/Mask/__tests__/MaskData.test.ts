@@ -7,6 +7,7 @@ import type { MaskCharacter } from '../MaskCharacter'
 import type { MaskDate } from '../MaskDate'
 import type { MaskEmit } from '../MaskEmit'
 import type { MaskFocus } from '../MaskFocus'
+import type { MaskFormat } from '../MaskFormat'
 import type { MaskItem } from '../MaskItem'
 import type { MaskMatch } from '../MaskMatch'
 import type { MaskRubber } from '../MaskRubber'
@@ -23,6 +24,7 @@ describe('MaskData', () => {
   let mockType: MaskType
   let mockBuffer: MaskBuffer
   let mockFocus: MaskFocus
+  let mockFormat: MaskFormat
   let mockRubberTransition: MaskRubberTransition
   let mockDate: MaskDate
   let mockSpecial: MaskSpecial
@@ -51,7 +53,8 @@ describe('MaskData', () => {
     transitionItem = ref('')
 
     mockType = {
-      isDate: vi.fn().mockReturnValue(false)
+      isDate: vi.fn().mockReturnValue(false),
+      isCurrencyOrNumber: vi.fn().mockReturnValue(false)
     } as unknown as MaskType
 
     mockBuffer = {
@@ -64,6 +67,23 @@ describe('MaskData', () => {
     mockFocus = {
       is: vi.fn().mockReturnValue(true)
     } as unknown as MaskFocus
+
+    let negativeState = false
+    mockFormat = {
+      isNegative: vi.fn(() => negativeState),
+      setNegative: vi.fn((value: boolean) => {
+        negativeState = value
+        return mockFormat
+      }),
+      resetNegative: vi.fn(() => {
+        negativeState = false
+        return mockFormat
+      }),
+      toggleNegative: vi.fn(() => {
+        negativeState = !negativeState
+        return mockFormat
+      })
+    } as unknown as MaskFormat
 
     mockRubberTransition = {
       is: vi.fn(() => transitionItem.value !== ''),
@@ -95,6 +115,7 @@ describe('MaskData', () => {
     mockMask = {
       maxLength: computed(() => maskMaxLength.value),
       getByChar: vi.fn().mockReturnValue(0),
+      getLength: vi.fn(() => maskChars.value.length),
       getQuantity: vi.fn().mockReturnValue(1),
       item: computed(() => maskChars.value),
       info: computed(() => maskInfo.value)
@@ -103,6 +124,7 @@ describe('MaskData', () => {
     mockSelection = {
       setByMask: vi.fn(),
       setShift: vi.fn(),
+      getFirst: vi.fn().mockReturnValue(0),
       getImmediate: vi.fn().mockReturnValue(0),
       getShift: vi.fn().mockReturnValue(1)
     } as unknown as MaskSelection
@@ -142,6 +164,7 @@ describe('MaskData', () => {
       () => mockDate,
       () => mockEmit,
       () => mockFocus,
+      () => mockFormat,
       () => mockMask,
       () => mockMatch,
       () => mockRubber,
@@ -261,6 +284,40 @@ describe('MaskData', () => {
     maskData.reset('2026-09-23')
     expect(mockDate.getValue).toHaveBeenCalledWith('2026-09-23')
     expect(spyAdd).toHaveBeenCalledWith(0, ['0', '9', '2', '3', '2', '0', '2', '6'])
+  })
+
+  it('should toggle, reset, and clear negative sign for numeric and currency masks', () => {
+    vi.mocked(mockType.isCurrencyOrNumber).mockReturnValue(true)
+    vi.mocked(mockSelection.getFirst).mockReturnValue(1)
+    const spyAdd = vi.spyOn(maskData, 'add')
+
+    maskData.reset('-42')
+    expect(mockFormat.setNegative).toHaveBeenCalledWith(true)
+    expect(spyAdd).toHaveBeenCalledWith(0, ['4', '2'])
+    expect(mockFormat.isNegative()).toBe(true)
+
+    maskData.reset('\u22127')
+    expect(mockFormat.setNegative).toHaveBeenLastCalledWith(true)
+    expect(spyAdd).toHaveBeenLastCalledWith(0, ['7'])
+
+    spyAdd.mockRestore()
+    vi.mocked(mockCharacter.add).mockClear()
+    maskData.add(0, '-', true)
+    expect(mockFormat.isNegative()).toBe(false)
+    expect(mockCharacter.add).not.toHaveBeenCalled()
+
+    maskData.add(0, '-', true)
+    expect(mockFormat.isNegative()).toBe(true)
+
+    maskData.pop(1, 1, true)
+    expect(mockFormat.isNegative()).toBe(false)
+    expect(mockCharacter.pop).not.toHaveBeenCalled()
+
+    maskData.add(0, '-', true)
+    expect(mockFormat.isNegative()).toBe(true)
+    maskData.pop(0, maskChars.value.length, true)
+    expect(mockFormat.isNegative()).toBe(false)
+    expect(mockCharacter.pop).toHaveBeenCalled()
   })
 
   it('should deduplicate static mask prefix digits in extra() when empty, and preserve non-matching or filled inputs', () => {

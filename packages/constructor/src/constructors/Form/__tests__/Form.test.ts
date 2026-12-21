@@ -67,7 +67,8 @@ const MockField = defineComponent({
       },
       isChanged: () => value.value !== fieldProps.initialValue,
       checkValidity: isFieldValid,
-      getValidationMessage: () => (isFieldValid() ? '' : `${fieldProps.name} is required`)
+      getValidationMessage: () => (isFieldValid() ? '' : `${fieldProps.name} is required`),
+      toFocus: () => {}
     })
 
     onScopeDispose(() => {

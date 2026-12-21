@@ -234,7 +234,7 @@ describe('InputCode (Unit)', () => {
     instance.expose.reset()
     expect(resetValueSpy).toHaveBeenCalledTimes(1)
 
-    instance.expose.focus()
+    instance.expose.toFocus()
     expect(focusSpy).toHaveBeenCalledTimes(1)
 
     scope.stop()

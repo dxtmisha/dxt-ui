@@ -246,7 +246,7 @@ describe('InputCode (Integration)', () => {
     const inputs = Array.from(rootElement.querySelectorAll<HTMLInputElement>('.d1-inputCodeItem input'))
     expect(document.activeElement).toBe(document.body)
 
-    exposed.value?.focus()
+    exposed.value?.toFocus()
     expect(document.activeElement).toBe(inputs[3])
 
     for (const code of ['429', '42']) {
@@ -343,7 +343,7 @@ describe('InputCode (Integration)', () => {
     expect(exposed.value?.getValue()).toBe('')
 
     const firstFocusSpy = vi.spyOn(inputs[0]!, 'focus')
-    exposed.value?.focus()
+    exposed.value?.toFocus()
     expect(firstFocusSpy).toHaveBeenCalledTimes(1)
   })
 

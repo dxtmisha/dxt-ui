@@ -60,6 +60,8 @@ export interface MaskExpose extends ConstrExpose<HTMLInputElement, object> {
 
   /** Clears the current value/ Очищает текущее значение */
   clear(): boolean
+  /** Moves keyboard focus to the mask input element/ Переводит фокус ввода на элемент маски */
+  toFocus(): void
 }
 
 /**

@@ -47,7 +47,8 @@ describe('FormEvent', () => {
         clear: vi.fn(),
         isChanged: () => false,
         checkValidity: () => true,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
 
       const updateSpy = vi.spyOn(formValue, 'update')
@@ -109,7 +110,8 @@ describe('FormEvent', () => {
         clear: vi.fn(),
         isChanged: () => false,
         checkValidity: () => true,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
 
       const updateSpy = vi.spyOn(formValue, 'update')
@@ -230,7 +232,8 @@ describe('FormEvent', () => {
           clear: vi.fn(),
           isChanged: () => false,
           checkValidity: () => true,
-          getValidationMessage: () => ''
+          getValidationMessage: () => '',
+          toFocus: vi.fn()
         })
       }
 

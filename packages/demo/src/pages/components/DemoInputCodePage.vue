@@ -45,7 +45,7 @@ const callReset = (): void => {
 }
 
 const callFocus = (): void => {
-  exposeReference.value?.focus()
+  exposeReference.value?.toFocus()
 }
 
 const onFormSubmit = (event: Event): void => {

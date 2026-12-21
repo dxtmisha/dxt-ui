@@ -58,7 +58,7 @@ export interface InputCodeExpose extends ConstrExpose<HTMLDivElement, object> {
    *
    * Установить фокус.
    */
-  focus(): void
+  toFocus(): void
 }
 
 /**

@@ -12,7 +12,7 @@ describe('InputCodeItem (SSR)', () => {
     const renderCell = (props: InputCodeItemProps) => renderToString(createSSRApp({
       setup() {
         const design = new InputCodeItemDesign('d1.inputCodeItem', props)
-        design.expose().focusInput()
+        design.expose().toFocus()
         return design.render()
       }
     }))

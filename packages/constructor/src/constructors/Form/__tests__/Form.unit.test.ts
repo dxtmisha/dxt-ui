@@ -179,7 +179,8 @@ describe('Form (unit)', () => {
           },
           isChanged: () => false,
           checkValidity: () => true,
-          getValidationMessage: () => ''
+          getValidationMessage: () => '',
+          toFocus: () => {}
         })
         form.i('elements').register({
           name: 'email',
@@ -193,7 +194,8 @@ describe('Form (unit)', () => {
           },
           isChanged: () => false,
           checkValidity: () => true,
-          getValidationMessage: () => ''
+          getValidationMessage: () => '',
+          toFocus: () => {}
         })
 
         form.setValues({ username: 'alice' })

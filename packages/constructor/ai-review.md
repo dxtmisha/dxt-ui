@@ -261,9 +261,6 @@ src/classes/Field/FieldArrowInclude.ts
 src/classes/Field/FieldInputModeInclude.ts
 src/classes/Field/FieldMatchInclude.ts
 src/classes/Field/FieldPatternInclude.ts
-src/constructors/Input/InputPassword.ts
-src/constructors/Input/Input.ts
-src/constructors/Input/InputDesign.tsx
 
 src/constructors/InputFileDropzone/InputFileDropzoneFiles.ts
 src/constructors/InputFileDropzone/InputFileDropzoneEvent.ts
@@ -468,3 +465,7 @@ src/constructors/Accordion/AccordionDesign.tsx
 src/classes/LabelNumberInclude.ts
 src/constructors/Badge/Badge.ts
 src/constructors/Badge/BadgeDesign.tsx
+src/constructors/Input/InputPassword.ts
+src/constructors/Input/InputDesignAbstract.tsx
+src/constructors/Input/Input.ts
+src/constructors/Input/InputDesign.tsx

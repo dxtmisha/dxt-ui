@@ -281,4 +281,55 @@ describe('FieldElementInclude', () => {
       expect(new FieldElementInclude({}, nullRef).get()).toBeUndefined()
     })
   })
+
+  describe('focus and expose', () => {
+    it('should focus direct input elements and expose focus()', () => {
+      const elementRef = ref<FieldElementInput>(inputElement)
+      const fieldElement = new FieldElementInclude({}, elementRef)
+      const focusSpy = vi.spyOn(inputElement, 'focus')
+
+      fieldElement.expose().toFocus()
+
+      expect(focusSpy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should skip hidden inputs and focus the visible control inside a wrapper label', () => {
+      const label = document.createElement('label')
+      const hiddenInput = document.createElement('input')
+      hiddenInput.type = 'hidden'
+      const checkboxInput = document.createElement('input')
+      checkboxInput.type = 'checkbox'
+      label.append(hiddenInput, checkboxInput)
+      document.body.appendChild(label)
+
+      const hiddenSpy = vi.spyOn(hiddenInput, 'focus')
+      const checkboxSpy = vi.spyOn(checkboxInput, 'focus')
+
+      FieldElementInclude.focusElement(label)
+
+      expect(hiddenSpy).not.toHaveBeenCalled()
+      expect(checkboxSpy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should focus the matching selector inside a container and no-op in non-DOM runtime', () => {
+      const wrapper = document.createElement('div')
+      const button = document.createElement('button')
+      const fileInput = document.createElement('input')
+      fileInput.type = 'file'
+      wrapper.append(button, fileInput)
+      document.body.appendChild(wrapper)
+
+      const buttonSpy = vi.spyOn(button, 'focus')
+      const fileSpy = vi.spyOn(fileInput, 'focus')
+
+      FieldElementInclude.focusElement(wrapper, 'input[type="file"]')
+
+      expect(buttonSpy).not.toHaveBeenCalled()
+      expect(fileSpy).toHaveBeenCalledTimes(1)
+
+      vi.spyOn(functional, 'isDomRuntime').mockReturnValue(false)
+      FieldElementInclude.focusElement(wrapper, 'input[type="file"]')
+      expect(fileSpy).toHaveBeenCalledTimes(1)
+    })
+  })
 })

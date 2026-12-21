@@ -72,7 +72,7 @@ const MockInputCodeItem = defineComponent({
       reset: () => {
         cellValue.value = ''
       },
-      focusInput: () => undefined
+      toFocus: () => undefined
     })
 
     return () => h('div', {
@@ -264,7 +264,7 @@ describe('InputCodeDesign (isolated class)', () => {
     expect(typeof design.expose().getValue).toBe('function')
     expect(typeof design.expose().set).toBe('function')
     expect(typeof design.expose().reset).toBe('function')
-    expect(typeof design.expose().focus).toBe('function')
+    expect(typeof design.expose().toFocus).toBe('function')
   })
 
   it('should render hidden input with name, value, and disabled state when name prop is filled', async () => {

@@ -155,7 +155,7 @@ export const InputCodeItemMethods: Story = {
             <button class="wiki-storybook-button" type="button" @click="cell?.setTabindex(-1)">Skip</button>
             <button class="wiki-storybook-button" type="button" @click="cell?.setTabindex('0')">Include</button>
             <button class="wiki-storybook-button" type="button" @click="cell?.setTabindex(undefined)">Default</button>
-            <button class="wiki-storybook-button" type="button" @click="cell?.focusInput()">Focus</button>
+            <button class="wiki-storybook-button" type="button" @click="cell?.toFocus()">Focus</button>
           </div>
           <output class="wiki-storybook-card">{{ result }}</output>
         </div>

@@ -91,14 +91,19 @@ export class FieldSize extends FrameAbstract {
       const elementPrefix = this.getElementPrefix()
 
       if (elementSpace) {
-        this.left = elementSpace.offsetLeft
-        this.right = (elementSpace.parentElement?.offsetWidth ?? 0) - this.left - elementSpace.offsetWidth
+        const parentWidth = elementSpace.parentElement?.offsetWidth ?? 0
+        const rawLeft = elementSpace.offsetLeft
+        const rawRight = parentWidth - rawLeft - elementSpace.offsetWidth
+        const isRtl = this.isRtl()
+
+        this.left = isRtl ? rawRight : rawLeft
+        this.right = isRtl ? rawLeft : rawRight
+        this.title = this.getStartOffset(elementPrefix, isRtl, parentWidth) ?? this.left
       } else {
         this.left = 0
         this.right = 0
+        this.title = this.getStartOffset(elementPrefix, this.isRtl()) ?? 0
       }
-
-      this.title = elementPrefix?.offsetLeft ?? elementSpace?.offsetLeft ?? 0
 
       if (this.left <= 0) {
         this.update(limit - 1)
@@ -106,6 +111,22 @@ export class FieldSize extends FrameAbstract {
         this.make()
       }
     })
+  }
+
+  /**
+   * Checks whether the field element is rendered in right-to-left direction.
+   *
+   * Проверяет, отображается ли элемент поля в направлении справа налево (RTL).
+   * @returns true if computed direction is rtl / true, если вычисленное направление rtl
+   */
+  protected isRtl(): boolean {
+    const element = this.element.value
+
+    if (element && isDomRuntime()) {
+      return window.getComputedStyle(element).direction === 'rtl'
+    }
+
+    return false
   }
 
   /**
@@ -126,6 +147,35 @@ export class FieldSize extends FrameAbstract {
    */
   protected getElementSpace(): HTMLElement | undefined {
     return this.element.value?.querySelector<HTMLElement>(`.${this.naming.getSubClass('body', 'scoreboard', 'space')}`) ?? undefined
+  }
+
+  /**
+   * Calculates inline-start offset of a child element for LTR and RTL layouts.
+   *
+   * Вычисляет отступ от начального края (inline-start) дочернего элемента для LTR и RTL.
+   * @param target target DOM element / целевой DOM-элемент
+   * @param isRtl whether RTL direction is active / активно ли направление RTL
+   * @param fallbackParentWidth fallback container width / резервная ширина контейнера
+   * @returns inline-start offset in pixels or undefined / отступ от inline-start в пикселях или undefined
+   */
+  protected getStartOffset(
+    target: HTMLElement | undefined,
+    isRtl: boolean,
+    fallbackParentWidth?: number
+  ): number | undefined {
+    if (!target) {
+      return undefined
+    }
+
+    if (isRtl) {
+      const parentWidth = target.offsetParent instanceof HTMLElement
+        ? target.offsetParent.offsetWidth
+        : target.parentElement?.offsetWidth ?? fallbackParentWidth ?? 0
+
+      return parentWidth - target.offsetLeft - target.offsetWidth
+    }
+
+    return target.offsetLeft
   }
 
   /**

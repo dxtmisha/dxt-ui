@@ -28,6 +28,7 @@ function createMockElement(
     isChanged: () => false,
     checkValidity: () => true,
     getValidationMessage: () => '',
+    toFocus: vi.fn(),
     ...overrides
   }
 }
@@ -195,7 +196,8 @@ describe('FormElements', () => {
         clear: vi.fn(),
         isChanged: () => false,
         checkValidity: undefined as unknown as () => boolean,
-        getValidationMessage: () => ''
+        getValidationMessage: () => '',
+        toFocus: vi.fn()
       })
 
       expect(elements.isError()).toBe(false)

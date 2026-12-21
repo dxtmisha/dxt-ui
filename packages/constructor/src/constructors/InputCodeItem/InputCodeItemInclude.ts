@@ -167,12 +167,12 @@ export class InputCodeItemInclude extends ComponentIncludeAbstract<
     if (itemsLength > 0) {
       for (const item of this.items.value) {
         if (!isFilled(item.getValue(), true)) {
-          item.focusInput()
+          item.toFocus()
           return
         }
       }
 
-      this.items.value[itemsLength - 1]?.focusInput()
+      this.items.value[itemsLength - 1]?.toFocus()
     }
   }
 

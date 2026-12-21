@@ -103,6 +103,8 @@ export type MaskPropsInclude<
   currencyHide?: boolean
   /** Fraction part of the mask/ Дробная часть маски */
   fraction?: MaskFractionItem
+  /** Representation language/ Язык представления */
+  language?: string
   /** Additional attributes for the mask/ Дополнительные атрибуты для маски */
   maskAttrs?: ConstrBind<Mask>
 }

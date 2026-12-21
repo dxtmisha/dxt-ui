@@ -154,6 +154,7 @@ export class Mask extends DesignLogicAbstract<
         () => this.i('date'),
         () => this.i('emit'),
         () => this.i('focus'),
+        () => this.i('format'),
         () => this.i('item'),
         () => this.i('match'),
         () => this.i('rubber'),

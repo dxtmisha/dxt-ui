@@ -168,7 +168,7 @@ export class InputCode extends DesignLogicAbstract<
       getValue: () => this.value.value,
       set: this.set,
       reset: () => this.i('inputCodeItem').resetValue(),
-      focus: () => this.i('inputCodeItem').focus()
+      toFocus: () => this.i('inputCodeItem').focus()
     }
   }
 

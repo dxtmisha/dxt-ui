@@ -1,7 +1,13 @@
 import { type Ref, unref } from 'vue'
 import { isDomRuntime, isFunction, isObject, isString } from '@dxtmisha/functional'
 
-import type { FieldAllProps, FieldElementInput } from '../../types/fieldTypes'
+import type { FieldAllProps, FieldBasicExpose, FieldElementInput } from '../../types/fieldTypes'
+
+/** Default CSS selector matching focusable controls inside wrapper elements / CSS-селектор по умолчанию для поиска фокусируемых элементов управления внутри обёрток */
+const DEFAULT_FOCUS_SELECTOR = 'input:not([type="hidden"]), textarea, select, button, [role="slider"], [tabindex]:not([tabindex="-1"])'
+
+/** CSS selector matching directly focusable interactive controls / CSS-селектор непосредственно фокусируемых интерактивных элементов */
+const DIRECT_FOCUS_SELECTOR = 'input:not([type="hidden"]), textarea, select, button, [role="slider"]'
 
 /**
  * Class for resolving and interacting with the underlying input DOM element of a field component.
@@ -13,6 +19,69 @@ import type { FieldAllProps, FieldElementInput } from '../../types/fieldTypes'
  * делегирует вызов `clear()` обёрнутым элементам и выполняет SSR-безопасный поиск по имени в форме или по селектору.
  */
 export class FieldElementInclude {
+  /**
+   * Moves keyboard focus to the resolved DOM control or first matching descendant.
+   *
+   * Переводит фокус ввода на разрешённый DOM-элемент управления или первый подходящий дочерний элемент.
+   * @param target element reference value or component expose / значение ref элемента или expose компонента
+   * @param selector optional CSS selector for finding a descendant control / необязательный CSS-селектор для поиска дочернего элемента управления
+   */
+  static focusElement(
+    target: FieldElementInput,
+    selector?: string
+  ): void {
+    if (!isDomRuntime()) {
+      return
+    }
+
+    const element = FieldElementInclude.resolveElement(target)
+
+    if (!element) {
+      return
+    }
+
+    const matchSelector = selector ?? DIRECT_FOCUS_SELECTOR
+    const querySelector = selector ?? DEFAULT_FOCUS_SELECTOR
+
+    if (
+      isFunction(element.matches)
+      && !element.matches(matchSelector)
+    ) {
+      if (isFunction(element.querySelector)) {
+        element.querySelector<HTMLElement>(querySelector)?.focus()
+      }
+
+      return
+    }
+
+    if (isFunction(element.focus)) {
+      element.focus()
+    }
+  }
+
+  /**
+   * Unwraps a native input element from direct nodes or component exposes (`input` or `elementHtml`).
+   *
+   * Извлекает нативный элемент ввода из прямых DOM-узлов или expose-объектов компонентов (`input` или `elementHtml`).
+   * @param target element reference value or component expose / значение ref элемента или expose компонента
+   * @returns unwrapped HTML element or undefined / извлечённый HTML-элемент или undefined
+   */
+  static resolveElement(target: FieldElementInput): HTMLInputElement | undefined {
+    if (isObject(target)) {
+      if ('input' in target) {
+        return (unref(target.input) as HTMLInputElement | null | undefined) ?? undefined
+      }
+
+      if ('elementHtml' in target) {
+        return (unref(target.elementHtml) as HTMLInputElement | null | undefined) ?? undefined
+      }
+
+      return target as unknown as HTMLInputElement
+    }
+
+    return undefined
+  }
+
   /**
    * Constructor
    *
@@ -33,21 +102,7 @@ export class FieldElementInclude {
    * @returns input element or undefined / элемент ввода или undefined
    */
   get(): HTMLInputElement | undefined {
-    const element = this.element.value
-
-    if (isObject(element)) {
-      if ('input' in element) {
-        return (unref(element.input) as HTMLInputElement | null | undefined) ?? undefined
-      }
-
-      if ('elementHtml' in element) {
-        return (unref(element.elementHtml) as HTMLInputElement | null | undefined) ?? undefined
-      }
-
-      return element as unknown as HTMLInputElement
-    }
-
-    return undefined
+    return FieldElementInclude.resolveElement(this.element.value)
   }
 
   /**
@@ -78,6 +133,29 @@ export class FieldElementInclude {
     }
 
     return this
+  }
+
+  /**
+   * Returns element interaction methods for expose.
+   *
+   * Возвращает методы взаимодействия с элементом для экспонирования.
+   * @param selector optional CSS selector for finding a descendant control / необязательный CSS-селектор для поиска дочернего элемента управления
+   * @returns element expose object / объект экспонирования элемента
+   */
+  readonly expose = (selector?: string): Pick<FieldBasicExpose, 'toFocus'> => {
+    return {
+      toFocus: () => this.focus(selector)
+    }
+  }
+
+  /**
+   * Moves keyboard focus to the underlying field control element.
+   *
+   * Переводит фокус ввода на базовый элемент управления поля.
+   * @param selector optional CSS selector for finding a descendant control / необязательный CSS-селектор для поиска дочернего элемента управления
+   */
+  readonly focus = (selector?: string): void => {
+    FieldElementInclude.focusElement(this.element.value, selector)
   }
 
   /**

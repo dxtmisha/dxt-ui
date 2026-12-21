@@ -142,6 +142,15 @@ export abstract class SelectAbstract<
   }
 
   /**
+   * Moves keyboard focus to the underlying field control element.
+   *
+   * Переводит фокус ввода на базовый элемент управления поля.
+   */
+  focus(): void {
+    this.i('elementItem').focus()
+  }
+
+  /**
    * Builds the field and menu dependencies.
    *
    * Собирает зависимости поля и меню.
@@ -190,7 +199,9 @@ export abstract class SelectAbstract<
         parameters: () => [
           this.props,
           () => this.i('value'),
-          () => this.i('validation')
+          () => this.i('validation'),
+          undefined,
+          () => this.focus()
         ]
       },
       menu: {

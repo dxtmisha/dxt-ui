@@ -79,7 +79,8 @@ export class MenuChipDesign<
     return {
       ...this.item.i('menu').expose,
       ...this.item.i('value').expose(),
-      ...this.item.i('validation').expose()
+      ...this.item.i('validation').expose(),
+      toFocus: () => this.item.focus()
     } as EXPOSE
   }
 
