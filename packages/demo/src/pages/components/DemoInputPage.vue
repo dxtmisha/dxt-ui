@@ -171,7 +171,7 @@ const handleClearExposed = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Input">
-    <D1Section class="demo-input-page">
+    <D1Section class="demo-input-page" description="Universal input component with support for masking, currency and number formatting, validation, password visibility toggle, counters, arrows, and slots.">
       <D1Group label="Appearances & Layout">
         <DemoFlex>
           <DemoBox><D1Input label="Classic (default)" classic value="Classic"/></DemoBox>

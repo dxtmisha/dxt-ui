@@ -61,7 +61,7 @@ const dynamicStateSummary = computed<string>(
 <template>
   <DemoLinkBlack/>
   <D1Page label="Accordion">
-    <D1Section>
+    <D1Section description="Expandable container component that reveals and hides content with smooth animations">
       <D1Group label="Basic & Data Formats">
         <D1Accordion
           label="Default Accordion"

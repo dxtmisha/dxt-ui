@@ -54,7 +54,7 @@ const inspectExpose = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="CollageBar">
-    <D1Section class="demo-collage-bar-page">
+    <D1Section class="demo-collage-bar-page" description="A toolbar and caption component for media elements, collages, and gallery items">
       <D1Group label="Basic & Content Formats">
         <div class="demo-collage-bar-page__stack" data-testid="demo-collage-bar-basic">
           <DemoBox>

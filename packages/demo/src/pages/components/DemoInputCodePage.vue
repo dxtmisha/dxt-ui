@@ -63,7 +63,7 @@ const onFormReset = (): void => {
 <template>
   <DemoLinkBlack />
   <D1Page label="InputCode" class="demo-input-code-page">
-    <D1Section>
+    <D1Section description="A validation code input component designed for OTP (One-Time Passwords) or SMS verification codes">
       <D1Block label="General Usage & Sizes">
         <D1Group label="Basic (4 Digits, v-model)">
           <DemoFlex>

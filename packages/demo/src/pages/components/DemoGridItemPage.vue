@@ -47,7 +47,7 @@ const isGridItemMounted = ref<boolean>(true)
 <template>
   <DemoLinkBlack/>
   <D1Page label="GridItem">
-    <D1Section class="demo-grid-item-page">
+    <D1Section class="demo-grid-item-page" description="Individual item within a Grid component">
       <D1Group label="Basic Usage (Default Span)">
         <DemoBox>
           <D1Grid>

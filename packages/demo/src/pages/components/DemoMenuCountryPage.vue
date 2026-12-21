@@ -103,7 +103,7 @@ const checkExposeState = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="MenuCountry">
-    <D1Section>
+    <D1Section description="Specialized menu for selecting countries with automatic flag and name loading">
       <D1Group label="Basic Usage (Default List)">
         <DemoFlex>
           <D1MenuCountry v-model:selected="selectedBasic">

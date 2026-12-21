@@ -117,7 +117,7 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="CarouselPagination">
-    <D1Section>
+    <D1Section description="Navigation indicator and progress component for carousels, sliders, and multi-step viewports.">
       <D1Group label="Types (All 5: Bullet, Dot, Line, Fraction, Progressbar)">
         <DemoFlex>
           <DemoBox

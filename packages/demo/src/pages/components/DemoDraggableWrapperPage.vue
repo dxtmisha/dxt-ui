@@ -272,7 +272,7 @@ const formatSlotBindings = (slotProps: DraggableWrapperControl): Record<string, 
 <template>
   <DemoLinkBlack/>
   <D1Page label="DraggableWrapper" class="demo-draggable-wrapper-page">
-    <D1Section>
+    <D1Section description="A component wrapper designed for drag-and-drop elements reordering and sorting">
       <D1Group label="Basic Usage (Sorting & Scoped Slot Bindings)">
         <D1DraggableWrapper
           ref="draggableBasicRef"

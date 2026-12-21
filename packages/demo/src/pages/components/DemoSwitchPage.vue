@@ -177,7 +177,7 @@ const handleFormReset = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Switch">
-    <D1Section>
+    <D1Section description="Interactive toggle switch component for binary on/off state selection with WAI-ARIA switch semantics.">
       <D1Group label="Basic & v-model Controls">
         <D1Switch
           v-model="modelValue"

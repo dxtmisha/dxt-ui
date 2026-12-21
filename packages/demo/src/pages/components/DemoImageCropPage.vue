@@ -59,7 +59,7 @@ const { eventName, onEvent } = useDemoEvent()
 <template>
   <DemoLinkBlack />
   <D1Page label="ImageCrop">
-    <D1Section>
+    <D1Section description="Interactive image cropping component combining an image display with an overlay crop area">
       <D1Group label="Basic (Interactive v-model)">
         <DemoFlex>
           <D1Button label="Center 50%" data-testid="ic-preset-center" @click="coordinator = [25, 25, 25, 25]" />

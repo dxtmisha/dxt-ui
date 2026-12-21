@@ -166,7 +166,7 @@ const checkExposeState = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="MenuLanguage">
-    <D1Section>
+    <D1Section description="Specialized menu for selecting languages with automatic flag, localized name, and native name loading">
       <D1Group label="Basic Usage (Default List)">
         <DemoFlex>
           <D1MenuLanguage v-model:selected="selectedBasic">

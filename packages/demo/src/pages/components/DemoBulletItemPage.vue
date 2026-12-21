@@ -45,7 +45,7 @@ const allPaletteOptions: ReadonlyArray<NonNullable<BulletItemProps['palette']>> 
 <template>
   <DemoLinkBlack/>
   <D1Page label="BulletItem">
-    <D1Section>
+    <D1Section description="Individual semantic &lt;li&gt; item within a bulleted list with logical marker alignment and skeleton support">
       <D1Group label="Size Variants (sm, md, lg) & RTL Alignment">
         <DemoFlex>
           <D1Button

@@ -95,7 +95,7 @@ const readExposeValues = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="TabItem">
-    <D1Section>
+    <D1Section description="A versatile component for creating tabs, navigation links, or list items. Supports icons, badges, labels, and various interactive states.">
       <D1Group label="Basic & Interactive Selection">
         <div class="demo-tab-item-page" role="tablist" aria-label="Basic tab items">
           <D1TabItem

@@ -143,7 +143,7 @@ const onCollageClick = (mouseEvent: MouseEvent, clickValue: EventClickValue): vo
 <template>
   <DemoLinkBlack/>
   <D1Page label="Collage">
-    <D1Section>
+    <D1Section description="A responsive media container and layout engine for collages, galleries, and Bento grids with dynamic layout variants">
       <D1Group label="Standard Variant & Media Sources">
         <D1Collage
           data-testid="demo-collage-standard"

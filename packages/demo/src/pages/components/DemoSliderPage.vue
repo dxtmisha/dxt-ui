@@ -138,7 +138,7 @@ const onFormSubmit = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page class="demo-slider-page" label="Slider">
-    <D1Section>
+    <D1Section description="Component for selecting a numeric value or range using a movable thumb control">
       <D1Group label="Basic Single Value, v-model & String Data Formats">
         <DemoFlex class="demo-slider-page__controls" align="center">
           <D1Button label="Set 0" @click="basicValue = 0"/>

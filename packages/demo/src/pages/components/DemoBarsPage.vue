@@ -50,7 +50,7 @@ const getCloseText = (): string => 'Dismiss action bar'
 <template>
   <DemoLinkBlack/>
   <D1Page label="Bars">
-    <D1Section>
+    <D1Section description="A versatile bar component for headers, toolbars, or action bars, displaying titles, descriptions, and interactive buttons.">
       <D1Group label="Basic">
         <DemoBox>
           <D1Bars

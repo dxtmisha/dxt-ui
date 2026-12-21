@@ -59,7 +59,7 @@ const toggleCurrencyUnitMode = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="FormattedNumber" class="demo-formatted-number-page">
-    <D1Section>
+    <D1Section description="Inline formatted text component for displaying numbers, currencies, and units of measurement">
       <D1Group label="Basic Numbers (number & string)">
         <DemoFlex>
           <DemoBox size="sm">

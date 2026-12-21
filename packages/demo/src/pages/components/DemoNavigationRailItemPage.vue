@@ -115,7 +115,7 @@ const switchExposePayload = async (): Promise<void> => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="NavigationRailItem">
-    <D1Section class="demo-navigation-rail-item-page">
+    <D1Section class="demo-navigation-rail-item-page" description="Compact navigation rail item component designed for vertical navigation rails and sidebars">
       <D1Group label="Basic & Data Formats">
         <DemoBox>
           <DemoFlex align="center">

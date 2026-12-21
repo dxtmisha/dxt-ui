@@ -47,7 +47,7 @@ const setSortPreset = (column?: string, direction?: SortDir): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page class="demo-table-header-item-page" label="TableHeaderItem">
-    <D1Section>
+    <D1Section description="Table header cell component representing a th element with sorting and tooltip support">
       <D1Group label="Basic Usage & Header Scopes (scope)">
         <table class="demo-table-header-item-page__table" aria-label="Header scopes table">
           <thead>

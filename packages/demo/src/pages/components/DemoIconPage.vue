@@ -229,7 +229,7 @@ const handleIconLoad = (event: ImageEventData): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Icon">
-    <D1Section class="demo-icon-page">
+    <D1Section class="demo-icon-page" description="Component for displaying vector icons with support for state management, interactive accessibility, automatic directionality adaptation, and design system styling.">
       <D1Group label="Sizes (auto, x, xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl, 7xl, 8xl, 9xl)">
         <DemoFlex align="center">
           <D1Icon icon="home" size="auto" overlay/>

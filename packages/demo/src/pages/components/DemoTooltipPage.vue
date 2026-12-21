@@ -81,7 +81,7 @@ const handleTooltipEvent = (isOpen: boolean): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Tooltip">
-    <D1Section>
+    <D1Section description="Component for displaying a contextual popup hint relative to a trigger element">
       <D1Group label="Basic Usage & Placement">
         <DemoFlex>
           <D1Tooltip label="This is a simple tooltip">

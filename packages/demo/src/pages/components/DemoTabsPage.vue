@@ -194,7 +194,7 @@ const handleReadExpose = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Tabs">
-    <D1Section class="demo-tabs-page">
+    <D1Section class="demo-tabs-page" description="Compound tabbed interface component combining TabsNavigation and MotionAxis for synchronized navigation and animated content switching.">
       <D1Group label="Basic Usage, Icons, Badges & v-model:selected">
         <DemoFlex align="center">
           <D1Button label="Select Overview" size="sm" outline @click="selectedBasic = 'overview'"/>

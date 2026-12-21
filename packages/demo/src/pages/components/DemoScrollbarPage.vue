@@ -107,7 +107,7 @@ const scrollToBottom = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Scrollbar">
-    <D1Section>
+    <D1Section description="Custom scrollbar component with dynamic boundary dividers, scroll position tracking, and native engine fallback">
       <D1Group label="Basic Usage">
         <D1Scrollbar class="demo-scrollbar-page__scrollbar">
           <p v-for="paragraph in paragraphs" :key="paragraph.id">{{ paragraph.text }}</p>

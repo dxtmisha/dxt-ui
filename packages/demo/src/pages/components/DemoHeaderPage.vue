@@ -21,7 +21,7 @@ const tags: Array<NonNullable<HeaderProps['tag']>> = ['h1', 'h2', 'h3', 'h4', 'h
 <template>
   <DemoLinkBlack/>
   <D1Page label="Header">
-    <D1Section class="demo-header-page">
+    <D1Section class="demo-header-page" description="Component for displaying semantic section headers with icons, captions, and trailing content">
       <D1Group label="Heading Tags (h1 - h6)">
         <DemoBox>
           <D1Header tag="h1" label="Heading Level 1" caption="Display scale"/>

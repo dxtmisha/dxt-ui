@@ -134,7 +134,7 @@ const handleFormReset = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="TextareaAutosize">
-    <D1Section class="demo-textarea-autosize-page">
+    <D1Section class="demo-textarea-autosize-page" description="Textarea component that automatically adjusts its height based on content">
       <D1Group label="Basic Autosize & Controlled Value">
         <DemoBox>
           <D1TextareaAutosize

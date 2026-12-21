@@ -37,7 +37,7 @@ const callOpen = (): void => {
 <template>
   <DemoLinkBlack />
   <D1Page label="InputFileDropzone">
-    <D1Section>
+    <D1Section description="Composite file dropzone input with integrated label, message containers, and drag-and-drop upload">
       <D1Block label="General Usage & Constraints">
         <D1Group label="Accept, Multiple & MaxFileSize (<= 512 B)">
           <D1InputFileDropzone

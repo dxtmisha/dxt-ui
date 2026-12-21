@@ -19,7 +19,7 @@ const boundaryUnbroken = 'SuperLongUnbrokenIdentifierWithoutAnySpaces_0123456789
 <template>
   <DemoLinkBlack/>
   <D1Page class="demo-table-item-page" label="TableItem">
-    <D1Section>
+    <D1Section description="Baseline table cell component representing a td element">
       <D1Group label="Basic Usage & Data Formats">
         <table class="demo-table-item-page__table" aria-label="Basic table item examples">
           <tbody>

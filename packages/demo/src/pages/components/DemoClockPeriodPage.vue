@@ -98,7 +98,7 @@ const onUpdateModelValue = (value: ClockPeriodType): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="ClockPeriod">
-    <D1Section>
+    <D1Section description="Selector component for switching between AM and PM time periods in 12-hour format">
       <D1Group label="Orientations, v-model & Programmatic Controls">
         <DemoFlex>
           <D1Button

@@ -61,7 +61,7 @@ const handleReadExposed = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="InputSearch">
-    <D1Section class="demo-input-search-page">
+    <D1Section class="demo-input-search-page" description="Search input field component with debouncing, minimum query length, and clear button support">
       <D1Group label="Basic (Interactive v-model)">
         <DemoFlex>
           <D1Button label="Set Query" @click="valueBasic = 'Typography tokens'"/>

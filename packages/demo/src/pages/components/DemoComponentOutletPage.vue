@@ -214,7 +214,7 @@ const checkLifecycleElement = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="ComponentOutlet">
-    <D1Section class="demo-component-outlet-page">
+    <D1Section class="demo-component-outlet-page" description="Dynamic component renderer that resolves and mounts components by key from ComponentStorage with fallback slot support">
       <D1Group label="Basic Usage (Component Resolution)">
         <DemoFlex align="center">
           <D1ComponentOutlet name="demo-outlet-button"/>

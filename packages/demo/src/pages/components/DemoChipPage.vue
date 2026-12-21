@@ -154,7 +154,7 @@ const switchDynamicPayload = async (): Promise<void> => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Chip">
-    <D1Section>
+    <D1Section description="Compact element that represents an input, attribute, or action">
       <D1Group label="Basic & Icons">
         <DemoFlex data-testid="demo-chip-basic" align="center">
           <D1Chip label="Classic Chip"/>

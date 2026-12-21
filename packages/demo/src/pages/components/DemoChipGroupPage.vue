@@ -118,7 +118,7 @@ const toggleZeroInMultiple = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="ChipGroup">
-    <D1Section>
+    <D1Section description="Component for managing a group of interactive chips with support for selection and data binding">
       <D1Group label="Basic Single Selection (v-model:selected & Controls)">
         <D1ChipGroup
           v-model:selected="selectedSingle"

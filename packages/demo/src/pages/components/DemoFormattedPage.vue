@@ -6,7 +6,7 @@ import DemoFlex from '../../components/DemoFlex.vue'
 <template>
   <DemoLinkBlack/>
   <D1Page label="Formatted">
-    <D1Section>
+    <D1Section description="Locale-aware formatting components for displaying numbers, currencies, and physical units">
       <D1Group label="Formatted Number - Basic">
         <DemoFlex>
           <D1FormattedNumber :value="123456.789" />

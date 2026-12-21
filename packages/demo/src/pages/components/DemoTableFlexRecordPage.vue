@@ -99,7 +99,7 @@ const resetSort = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="TableFlexRecord">
-    <D1Section>
+    <D1Section description="Flexbox-based table row component rendering div[role=&quot;row&quot;] with lazy viewport virtualization and header/footer slot orchestration">
       <D1Group label="Basic Rows (role='row', columns, index, tableItemAttrs & tableItemColumnAttrs)">
         <div role="table" aria-label="Basic flex records" class="demo-table-flex-record-page__table">
           <D1TableFlexRecord

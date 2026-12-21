@@ -28,7 +28,7 @@ const scriptXssString = '<' + 'script>alert("xss")<' + '/script>'
 <template>
   <DemoLinkBlack/>
   <D1Page label="ClientOnly">
-    <D1Section>
+    <D1Section description="Component for managing rendering exclusively on the client side, essential for SSR compatibility">
       <D1Group label="Default (clientOnly=true)">
         <DemoBox data-testid="demo-co-default">
           <D1ClientOnly>

@@ -109,7 +109,7 @@ const statusValue = computed<string>(() => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Modal">
-    <D1Section>
+    <D1Section description="Simplified wrapper over a Window component for creating centered modal dialogs with integrated Bars and Actions.">
       <D1Group label="Basic Usage, Slots, Bars & Actions">
         <DemoFlex>
           <D1Modal v-model:open="openBasic">

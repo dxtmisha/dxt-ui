@@ -145,7 +145,7 @@ const onInspectExpose = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="CollageItem">
-    <D1Section class="demo-collage-item-page">
+    <D1Section class="demo-collage-item-page" description="A composite media item component for collages, galleries, and Bento grids with image cropping, checkmark indicator, and caption bar">
       <D1Group label="Bento Spans & Bar Positions">
         <div class="demo-collage-item-page__grid" data-testid="demo-collage-item-spans">
           <D1CollageItem

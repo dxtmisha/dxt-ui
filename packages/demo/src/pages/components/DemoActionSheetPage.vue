@@ -163,7 +163,7 @@ const exposeSummary = computed(() => {
 <template>
   <DemoLinkBlack />
   <D1Page label="ActionSheet">
-    <D1Section class="demo-action-sheet-page">
+    <D1Section class="demo-action-sheet-page" description="Mobile-optimized modal component for displaying contextual action sheets with touch swipe-to-close support and integrated Bars and Actions.">
       <D1Group label="Basic Usage & Slots">
         <DemoFlex>
           <D1ActionSheet v-model:open="openBasic">

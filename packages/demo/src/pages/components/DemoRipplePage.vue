@@ -70,7 +70,7 @@ const triggerHiddenProgrammatic = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Ripple">
-    <D1Section>
+    <D1Section description="Component for creating an animated ripple wave effect on user touch and click interactions.">
       <D1Group label="Basic Usage">
         <DemoBox size="lg" center class="demo-ripple-page__interactive">
           <D1Ripple/>

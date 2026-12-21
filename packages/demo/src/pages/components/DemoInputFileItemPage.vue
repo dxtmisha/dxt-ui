@@ -51,7 +51,7 @@ const triggerRetry = (): void => {
 <template>
   <DemoLinkBlack />
   <D1Page label="InputFileItem">
-    <D1Section>
+    <D1Section description="Individual file item presentation component with thumbnail preview, upload progress, lifecycle statuses, and action controls">
       <D1Block label="Appearance: List & Statuses">
         <D1Group label="Idle, Uploading (Determinate/Indeterminate), Uploaded, Error">
           <div class="d1-flex-column">

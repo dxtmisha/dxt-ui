@@ -172,7 +172,7 @@ const handleFormReset = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Checkbox">
-    <D1Section>
+    <D1Section description="Interactive checkbox component for binary or indeterminate state selection">
       <D1Group label="Basic & v-model Controls">
         <D1Checkbox
           v-model="modelValue"

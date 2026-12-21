@@ -268,7 +268,7 @@ const isMounted = ref<boolean>(true)
 <template>
   <DemoLinkBlack/>
   <D1Page label="InputCodeItem" class="demo-input-code-item-page">
-    <D1Section>
+    <D1Section description="An individual input field cell representing a single character or digit within a verification code sequence">
       <D1Group label="Basic & Sizes">
         <DemoFlex align="center">
           <D1InputCodeItem :move="false" size="sm" placeholder="S" :index="0" text-symbol="Small cell [index]"/>

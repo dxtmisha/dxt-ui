@@ -248,7 +248,7 @@ const activeBoundaryList = computed(() => (
 <template>
   <DemoLinkBlack/>
   <D1Page class="demo-table-page" label="Table">
-    <D1Section>
+    <D1Section description="Table component orchestrating grid-like column indexes and list row records">
       <D1Group label="Basic Table, Caption & Column Widths">
         <DemoFlex align="center">
           <D1Button label="Toggle Caption Bottom" @click="isCaptionBottom = !isCaptionBottom"/>

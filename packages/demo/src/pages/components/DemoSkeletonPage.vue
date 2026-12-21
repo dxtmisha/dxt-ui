@@ -106,7 +106,7 @@ const readExposeState = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Skeleton" class="demo-skeleton-page">
-    <D1Section>
+    <D1Section description="Structural loading container that transforms interface markup and child components into animated skeleton placeholders during data fetching.">
       <D1Group label="Basic & Active States (Interactive, Active, Inactive)">
         <DemoFlex align="center">
           <D1Button label="Toggle Active" @click="toggleBasicActive"/>

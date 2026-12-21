@@ -118,8 +118,8 @@ const onScrollNestedContainer = (left: number): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Arrow">
-    <D1Section>
-      <D1Group tag-header="h2" label="Static Positions">
+    <D1Section description="Component for displaying a directional pointer connecting a floating container to its target element.">
+      <D1Group label="Static Positions">
         <DemoBox>
           <DemoFlex align="center" justify="around">
             <div class="demo-arrow-page__slot">
@@ -150,7 +150,7 @@ const onScrollNestedContainer = (left: number): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group tag-header="h2" label="Sizes">
+      <D1Group label="Sizes">
         <DemoBox>
           <DemoFlex align="center" justify="around">
             <div class="demo-arrow-page__slot">
@@ -175,7 +175,7 @@ const onScrollNestedContainer = (left: number): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group tag-header="h2" label="Parent Surface, Border & Radius Inheritance">
+      <D1Group label="Parent Surface, Border & Radius Inheritance">
         <DemoBox>
           <DemoFlex align="center" justify="around">
             <div class="demo-arrow-page__slot">
@@ -200,7 +200,7 @@ const onScrollNestedContainer = (left: number): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group tag-header="h2" label="Auto Position by Element Target Formats">
+      <D1Group label="Auto Position by Element Target Formats">
         <DemoBox>
           <DemoFlex align="center" justify="around">
             <div class="demo-arrow-page__auto-pair">
@@ -271,7 +271,7 @@ const onScrollNestedContainer = (left: number): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group tag-header="h2" label="Interactive Target & Exposed update()">
+      <D1Group label="Interactive Target & Exposed update()">
         <DemoBox>
           <DemoFlex direction="column">
             <DemoFlex align="center">
@@ -355,7 +355,7 @@ const onScrollNestedContainer = (left: number): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group tag-header="h2" label="Nested Scroll Container (capture: true)">
+      <D1Group label="Nested Scroll Container (capture: true)">
         <DemoBox>
           <DemoFlex direction="column">
             <DemoFlex align="center">
@@ -405,7 +405,7 @@ const onScrollNestedContainer = (left: number): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group tag-header="h2" label="Dynamic Position Switching">
+      <D1Group label="Dynamic Position Switching">
         <DemoBox>
           <DemoFlex direction="column">
             <DemoFlex align="center">
@@ -438,7 +438,7 @@ const onScrollNestedContainer = (left: number): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group tag-header="h2" label="Accessibility (A11y)">
+      <D1Group label="Accessibility (A11y)">
         <DemoBox>
           <DemoFlex align="center">
             <div class="demo-arrow-page__slot">
@@ -455,7 +455,7 @@ const onScrollNestedContainer = (left: number): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group tag-header="h2" label="Boundary & Edge Cases">
+      <D1Group label="Boundary & Edge Cases">
         <DemoBox>
           <DemoFlex align="center" justify="around">
             <div class="demo-arrow-page__slot">
@@ -508,7 +508,7 @@ const onScrollNestedContainer = (left: number): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group tag-header="h2" label="Scaled Parent (transform: scale(0.4))">
+      <D1Group label="Scaled Parent (transform: scale(0.4))">
         <DemoBox>
           <DemoFlex direction="column">
             <DemoFlex align="center">
@@ -548,7 +548,7 @@ const onScrollNestedContainer = (left: number): void => {
         </DemoBox>
       </D1Group>
 
-      <D1Group tag-header="h2" label="SSR & Lifecycle (Mount / Unmount)">
+      <D1Group label="SSR & Lifecycle (Mount / Unmount)">
         <DemoFlex>
           <D1Button
             :label="isArrowMounted ? 'Unmount Arrow' : 'Mount Arrow'"

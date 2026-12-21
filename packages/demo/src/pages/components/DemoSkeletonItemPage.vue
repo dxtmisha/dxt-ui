@@ -34,7 +34,7 @@ const onItemClick = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="SkeletonItem">
-    <D1Section>
+    <D1Section description="An individual skeleton placeholder item element">
       <D1Group label="All 6 Token Variants Inside Active Skeleton">
         <DemoFlex align="center">
           <D1Button label="Toggle Skeleton Active" @click="isActive = !isActive"/>

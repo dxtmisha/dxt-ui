@@ -251,7 +251,7 @@ const readExposeState = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Menu">
-    <D1Section class="demo-menu-page">
+    <D1Section class="demo-menu-page" description="Composite menu that combines Window, Bars, and List for nested interactive navigation">
       <!-- Basic Usage, Record List & Custom Keys -->
       <D1Group label="Basic, Record List & Custom Keys">
         <DemoFlex>

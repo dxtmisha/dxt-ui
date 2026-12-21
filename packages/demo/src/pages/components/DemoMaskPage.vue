@@ -215,7 +215,7 @@ const trackEvent = (name: string, payload?: unknown): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Mask">
-    <D1Section class="demo-mask-page">
+    <D1Section class="demo-mask-page" description="Input masking utility for text, numbers, currency and dates with flexible patterns and validation.">
       <D1Group label="Standard & Multi-Pattern Masks">
         <DemoFlex direction="column">
           <DemoBox>

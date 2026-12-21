@@ -26,7 +26,7 @@ const headerTags: readonly NonNullable<HeaderProps['tag']>[] = ['h1', 'h2', 'h3'
 <template>
   <DemoLinkBlack/>
   <D1Page class="demo-group-page" label="Group">
-    <D1Section>
+    <D1Section description="A structural component designed to group related content with support for headers, descriptions, and flexible layout options. It uses the &lt;div&gt; tag and &lt;h4&gt; header by default.">
       <D1Group label="Full Anatomy (Default div & h4 Hierarchy)">
         <DemoBox>
           <D1Group

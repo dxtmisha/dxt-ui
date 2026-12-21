@@ -47,7 +47,7 @@ const statusValue = computed<string>(() => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Motion Transform">
-    <D1Section>
+    <D1Section description="Low-level motion system that manages element transforms, state transitions, and interaction events for contextual UI like windows and menus">
       <D1Group label="Basic Transformation">
         <D1MotionTransform>
           <template #head>

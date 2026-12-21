@@ -141,7 +141,7 @@ const containerFlexibleModes = [
 <template>
   <DemoLinkBlack/>
   <D1Page label="Actions">
-    <D1Section>
+    <D1Section description="A flexible layout container for action buttons with primary and secondary groupings, alignment modes, automatic spacing, and adaptive behavior.">
       <D1Group label="Basic Lists">
         <DemoBox>
           <D1Actions :list="listBasic" />

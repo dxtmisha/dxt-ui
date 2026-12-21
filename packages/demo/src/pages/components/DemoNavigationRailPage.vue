@@ -170,7 +170,7 @@ const isLifecycleMounted = ref<boolean>(true)
 <template>
   <DemoLinkBlack/>
   <D1Page label="NavigationRail">
-    <D1Section class="demo-navigation-rail-page">
+    <D1Section class="demo-navigation-rail-page" description="Vertical navigation rail component for sidebars and application navigation panels">
       <D1Group label="Basic & Selection (Single & Multiple)">
         <DemoFlex>
           <DemoBox>

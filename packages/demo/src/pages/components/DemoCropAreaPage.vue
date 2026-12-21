@@ -88,7 +88,7 @@ const handleUpdateModelValue = (coordinates: CropAreaCoordinator): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="CropArea">
-    <D1Section class="demo-crop-area-page">
+    <D1Section class="demo-crop-area-page" description="An interactive component for defining rectangular crop and clipping boundaries over images and media">
       <D1Group label="Basic Interactive (v-model & value)">
         <DemoFlex>
           <D1Button label="Center [25, 25, 25, 25]" size="sm" @click="interactiveCoordinator = [25, 25, 25, 25]"/>

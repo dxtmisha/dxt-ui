@@ -51,7 +51,7 @@ const handleClickTrackEvent = (name: string, options?: EventClickValue) => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Pagination">
-    <D1Section>
+    <D1Section description="Orchestrated navigation controls to divide large datasets into discrete pages, manage row limit per page and load next items.">
       <D1Group label="Basic & Two-Way Binding (v-model:value & v-model:rows)">
         <DemoFlex>
           <D1Button

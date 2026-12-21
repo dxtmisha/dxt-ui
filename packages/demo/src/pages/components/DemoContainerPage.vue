@@ -36,7 +36,7 @@ const inspectElement = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Container">
-    <D1Section class="demo-container-page">
+    <D1Section class="demo-container-page" description="A lightweight layout container for centering and constraining content width with configurable horizontal alignment and area context propagation.">
       <D1Group label="Basic Usage (Default Center Alignment)">
         <DemoBox>
           <D1Container>

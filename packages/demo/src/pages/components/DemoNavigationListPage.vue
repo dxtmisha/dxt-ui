@@ -213,7 +213,7 @@ const isLifecycleMounted = ref<boolean>(true)
 <template>
   <DemoLinkBlack/>
   <D1Page label="NavigationList">
-    <D1Section class="demo-navigation-list-page">
+    <D1Section class="demo-navigation-list-page" description="Specialized navigation list component for sidebars, navigation drawers, and top bars">
       <D1Group label="Basic & Selection (Single & Multiple)">
         <DemoFlex>
           <DemoBox>

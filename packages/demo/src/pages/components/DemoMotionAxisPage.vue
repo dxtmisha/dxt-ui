@@ -235,7 +235,7 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
 <template>
   <DemoLinkBlack/>
   <D1Page label="Motion Axis">
-    <D1Section class="demo-motion-axis-page">
+    <D1Section class="demo-motion-axis-page" description="A component for organizing transitions between elements (slides). Allows animating content changes along X, Y, Z axes with slide effects. Supports automatic animation direction detection, container height management, and lazy loading (DOM).">
       <D1Group label="Axis X (Horizontal Slide - Default)">
         <DemoFlex>
           <D1Button

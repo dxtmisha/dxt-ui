@@ -71,7 +71,7 @@ const toggleIconHide = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Badge">
-    <D1Section>
+    <D1Section description="Small visual indicator for displaying status, count, or notifications on interface elements">
       <D1Group label="Types">
         <DemoFlex class="demo-badge-page__types">
           <div class="demo-badge-page__wrapper">

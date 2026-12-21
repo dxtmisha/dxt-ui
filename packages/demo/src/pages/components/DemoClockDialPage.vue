@@ -121,7 +121,7 @@ const onUpdateModelValue = (value: number): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="ClockDial">
-    <D1Section>
+    <D1Section description="An interactive circular clock dial component for picking and displaying hours, minutes, and seconds">
       <D1Group label="Types, v-model & Programmatic Controls">
         <DemoFlex>
           <D1Button

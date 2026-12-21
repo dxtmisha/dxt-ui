@@ -245,7 +245,7 @@ const handleImageLoad = (event: ImageEventData): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Image">
-    <D1Section class="demo-image-page">
+    <D1Section class="demo-image-page" description="Universal component for displaying images, icons, country flags, and PDF documents. Supports files, binary buffers, direct URLs, and Material symbols.">
       <D1Group label="Basic & Source Types (URL, image: Prefix, Empty Prefix, PDF)">
         <D1Grid>
           <D1GridItem :base="'2'" class="demo-image-page__item">

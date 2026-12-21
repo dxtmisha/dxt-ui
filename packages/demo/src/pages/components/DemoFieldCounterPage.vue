@@ -70,7 +70,7 @@ const setA11yCounter = (count: number): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="FieldCounter" class="demo-field-counter-page">
-    <D1Section>
+    <D1Section description="Component for displaying entered character count and maximum limits with customizable templates and screen reader live announcements.">
       <D1Group label="Basic Display">
         <DemoFlex direction="column">
           <div class="demo-field-counter-page__row">

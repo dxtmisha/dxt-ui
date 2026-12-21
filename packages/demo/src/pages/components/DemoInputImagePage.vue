@@ -55,7 +55,7 @@ const handleReadExposed = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="InputImage">
-    <D1Section>
+    <D1Section description="Composite image input component with drag-and-drop upload, automated resizing, and interactive cropping">
       <D1Group label="Basic (Interactive v-model)">
         <DemoFlex>
           <D1Button label="Set Image 1" @click="valueBasic = { value: demoImage1, crop: [10, 15, 10, 15] }"/>

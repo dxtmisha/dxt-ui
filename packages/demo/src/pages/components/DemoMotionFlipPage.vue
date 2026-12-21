@@ -415,7 +415,7 @@ const shuffleLifecycleItems = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="MotionFlip" class="demo-motion-flip-page">
-    <D1Section>
+    <D1Section description="A component for performing FLIP (First, Last, Invert, Play) layout animations on child elements during DOM changes such as list item additions, removals, or reordering.">
       <D1Group label="Basic Usage (Auto FLIP)">
         <DemoFlex>
           <D1Button label="Shuffle" size="sm" @click="shuffleBasicItems"/>

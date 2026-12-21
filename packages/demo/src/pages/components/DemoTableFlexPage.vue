@@ -169,7 +169,7 @@ const applyRowsPerPage = (rows: number): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="TableFlex">
-    <D1Section class="demo-table-flex-page">
+    <D1Section class="demo-table-flex-page" description="Flexbox-based table component orchestrating div[role=&quot;table&quot;] layout, column indexes, lazy rows, sorting, searching, and pagination">
       <D1Group label="Basic Usage (role='table', columns, header, list, column slot)">
         <D1TableFlex
           :columns="dataTableColumns"

@@ -46,7 +46,7 @@ const allPaletteOptions: ReadonlyArray<NonNullable<ProgressBarProps['palette']>>
 <template>
   <DemoLinkBlack/>
   <D1Page label="ProgressBar">
-    <D1Section class="demo-progress-bar-page">
+    <D1Section class="demo-progress-bar-page" description="Component for displaying multi-segment progress tracking bar">
       <D1Group label="Accepted Value Formats (Number, String, Object, Array)">
         <div class="demo-progress-bar-page__stack">
           <D1ProgressBar data-testid="pb-number" :value="50" :max="100"/>

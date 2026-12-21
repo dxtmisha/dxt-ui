@@ -103,7 +103,7 @@ const onFormReset = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="SliderField">
-    <D1Section>
+    <D1Section description="Complete form slider input control combining field labels, validation messages, embedded Slider, optional numeric input textboxes with commit clamping, and static value badges">
       <D1Group label="Basic Single Value & v-model">
         <DemoFlex align="center">
           <D1Button label="Set 0" @click="basicValue = 0"/>

@@ -126,7 +126,7 @@ const toggleEventsScroll = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="MotionSticky">
-    <D1Section class="demo-motion-sticky-page">
+    <D1Section class="demo-motion-sticky-page" description="A component for sticky element positioning that automatically applies CSS classes and emits status events.">
       <D1Group label="Basic Sticky Header">
         <DemoFlex>
           <D1Button

@@ -36,7 +36,7 @@ const incrementCounter = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="FieldLabel" class="demo-field-label-page">
-    <D1Section>
+    <D1Section description="Component for displaying a semantic form field label with required indicator, character counter, loading progress, and skeleton state.">
       <D1Group label="Basic Usage & For Binding">
         <DemoFlex direction="column">
           <DemoBox>

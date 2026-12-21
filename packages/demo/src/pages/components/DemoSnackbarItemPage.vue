@@ -122,7 +122,7 @@ const handleCloseEvent = (itemValue: string | undefined): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="SnackbarItem">
-    <D1Section>
+    <D1Section description="Individual notification message element used within a Snackbar or as a standalone feedback banner.">
       <D1Group label="Basic & Semantic States">
         <div class="demo-snackbar-item-page">
           <D1SnackbarItem

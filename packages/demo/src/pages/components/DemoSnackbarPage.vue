@@ -242,7 +242,7 @@ const pushLifecycleNotification = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Snackbar">
-    <D1Section>
+    <D1Section description="An orchestration component for managing and displaying a queue of temporary notification messages (Snackbars).">
       <D1Group label="Basic Live Queue & Notification Types">
         <DemoFlex align="center">
           <D1Button

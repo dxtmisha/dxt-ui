@@ -188,7 +188,7 @@ const handleFormReset = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Radio">
-    <D1Section>
+    <D1Section description="Interactive radio button component for single choice selection from a group">
       <D1Group label="Basic & v-model Controls">
         <D1Radio
           v-model="modelValue"

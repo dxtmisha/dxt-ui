@@ -112,7 +112,7 @@ const checkExpose = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="NavigationItem">
-    <D1Section class="demo-navigation-item-page">
+    <D1Section class="demo-navigation-item-page" description="Specialized navigation list item component for navigation bars and menus">
       <D1Group label="Basic & Data Formats">
         <DemoBox>
           <D1NavigationItem label="Simple Label"/>

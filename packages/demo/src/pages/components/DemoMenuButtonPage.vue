@@ -54,7 +54,7 @@ const handleReadExposed = (): void => {
 <template>
   <DemoLinkBlack />
   <D1Page label="MenuButton">
-    <D1Section class="demo-menu-button-page">
+    <D1Section class="demo-menu-button-page" description="Button-based dropdown selector combining Button, Menu, and Select for clean, compact selection interfaces">
       <D1Group label="Basic Usage & Label Formatting">
         <DemoFlex>
           <D1MenuButton

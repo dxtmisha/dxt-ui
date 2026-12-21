@@ -147,7 +147,7 @@ const handleClearExposed = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Textarea">
-    <D1Section class="demo-textarea-page">
+    <D1Section class="demo-textarea-page" description="Multi-line text input component wrapping Field and TextareaAutosize with support for auto-sizing, validation, character counter, cancel button, labels, helper messages, icons, slots, and exposed methods.">
       <D1Group label="Appearances, Palettes & Layout">
         <DemoFlex>
           <DemoBox><D1Textarea label="Classic (default)" classic value="Classic appearance"/></DemoBox>

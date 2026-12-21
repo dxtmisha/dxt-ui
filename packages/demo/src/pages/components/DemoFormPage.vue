@@ -277,7 +277,7 @@ const onResetValidationForm = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Form" class="demo-form-page">
-    <D1Section>
+    <D1Section description="Form container constructor for managing input state, validation, native form controls, and form submissions">
       <D1Grid>
         <D1GridItem base="12" lg="8">
           <D1Form

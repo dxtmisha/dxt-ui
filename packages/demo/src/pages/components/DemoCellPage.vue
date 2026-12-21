@@ -108,7 +108,7 @@ const switchDynamicPayload = async (): Promise<void> => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Cell">
-    <D1Section>
+    <D1Section description="Versatile container component for displaying structured content rows with hierarchical text (label, caption, description), media accessories, trailing actions, and interactive states.">
       <D1Group label="Basic & Data Formats">
         <D1Cell
           label="Default Cell"

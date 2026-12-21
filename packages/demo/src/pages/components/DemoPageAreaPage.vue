@@ -17,9 +17,9 @@ const isMounted = ref(true)
 <template>
   <DemoLinkBlack/>
   <D1Page class="demo-page-area-page" label="PageArea" tag="div" tag-header="h1">
-    <D1Section aria-label="PageArea examples">
+    <D1Section aria-label="PageArea examples" description="Selects Page, Section, Block, or Group from the nearest parent layout area and forwards content and attributes to that component.">
 
-      <D1Group label="Hierarchical delegation" tag-header="h2">
+      <D1Group label="Hierarchical delegation">
         <D1Container>
           <D1PageArea
             class="demo-page-area-page__delegated"
@@ -60,7 +60,7 @@ const isMounted = ref(true)
         </D1Container>
       </D1Group>
 
-      <D1Group label="Props, tags and actions" tag-header="h2">
+      <D1Group label="Props, tags and actions">
         <DemoFlex align="center">
           <D1Button
             size="sm"
@@ -142,7 +142,7 @@ const isMounted = ref(true)
         <D1PageArea data-testid="demo-page-area-no-icon" label="No icon" :icon="null"/>
       </D1Group>
 
-      <D1Group label="Slots" tag-header="h2">
+      <D1Group label="Slots">
         <D1Block area="page">
           <D1PageArea data-testid="demo-page-area-slots">
             <template #headline>Custom Headline Slot</template>
@@ -157,7 +157,7 @@ const isMounted = ref(true)
         </D1Block>
       </D1Group>
 
-      <D1Group label="Boundary values" tag-header="h2">
+      <D1Group label="Boundary values">
         <DemoFlex direction="column">
           <D1PageArea
             data-testid="demo-page-area-zero"
@@ -191,7 +191,7 @@ const isMounted = ref(true)
         </DemoFlex>
       </D1Group>
 
-      <D1Group label="Mount and unmount" tag-header="h2">
+      <D1Group label="Mount and unmount">
         <DemoFlex align="center">
           <D1Button
             size="sm"

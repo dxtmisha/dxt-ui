@@ -183,7 +183,7 @@ const handleFormReset = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Dropzone" class="demo-dropzone-page">
-    <D1Section>
+    <D1Section description="Component for drag-and-drop file upload and selection">
       <D1Group label="Basic & Default Fallback Text">
         <DemoFlex>
           <div class="demo-dropzone-page__item">

@@ -86,7 +86,7 @@ const inspectElement = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="TextLabel" class="demo-text-label-page">
-    <D1Section>
+    <D1Section description="A lightweight component for displaying text labels and headings with dynamic HTML tag support">
       <D1Group label="Basic & Sizes (xs, sm, md, lg)">
         <D1TextLabel
           v-for="sizeName in sizeList"

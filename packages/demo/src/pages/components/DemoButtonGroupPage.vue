@@ -98,7 +98,7 @@ const handleToolSelect = (clickValue: EventClickValue): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="ButtonGroup">
-    <D1Section>
+    <D1Section description="Accessible container component for grouping multiple buttons with shared attributes, orientation, wrapping, and click events">
       <D1Group label="Basic & ARIA Group">
         <D1ButtonGroup
           aria-label="Alignment actions"

@@ -41,7 +41,7 @@ const checkExposeState = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="ListMenu">
-    <D1Section class="demo-list-menu-page">
+    <D1Section class="demo-list-menu-page" description="Auxiliary component for the List component to create nested menus and organize navigation elements with expandable structure">
       <D1Group label="Basic">
         <DemoBox>
           <D1ListMenu>

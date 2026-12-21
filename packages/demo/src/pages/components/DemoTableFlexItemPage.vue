@@ -23,7 +23,7 @@ const stickyRows = [
 <template>
   <DemoLinkBlack/>
   <D1Page label="TableFlexItem">
-    <D1Section>
+    <D1Section description="Flexbox-based table cell component representing a semantic div[role=&quot;cell&quot;] layout item">
       <D1Group label="Basic Usage, Labels, Descriptions & Metadata">
         <div role="table" aria-label="Basic flex table items" class="demo-table-flex-item-page__table">
           <div role="row" class="demo-table-flex-item-page__row">

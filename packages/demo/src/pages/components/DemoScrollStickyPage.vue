@@ -18,7 +18,7 @@ const toggleWidth = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="ScrollSticky">
-    <D1Section class="demo-scroll-sticky-page">
+    <D1Section class="demo-scroll-sticky-page" description="Helper component for horizontal scroll synchronization with sticky positioning">
       <D1Group label="Sticky Horizontal Scroll Synchronization">
         <p>Scroll the page vertically to observe the synchronized horizontal scrollbar sticking to the bottom of the viewport.</p>
         <DemoFlex>

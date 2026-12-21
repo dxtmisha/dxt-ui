@@ -68,7 +68,7 @@ const onRestoreDismissible = (): void => {
 <template>
   <DemoLinkBlack />
   <D1Page label="Alert">
-    <D1Section>
+    <D1Section description="An alert component for displaying contextual messages, notifications, or status updates.">
       <D1Group label="Basic">
         <D1Alert
           label="Default Alert"

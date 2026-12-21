@@ -255,7 +255,7 @@ const isLifecycleMounted = ref<boolean>(true)
 <template>
   <DemoLinkBlack/>
   <D1Page label="List">
-    <D1Section class="demo-list-page">
+    <D1Section class="demo-list-page" description="Advanced list component with keyboard navigation, search functionality, and hierarchical data support">
       <D1Group label="Basic & Selection (Single & Multiple)">
         <DemoFlex>
           <DemoBox>

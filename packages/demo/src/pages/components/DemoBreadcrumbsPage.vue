@@ -131,7 +131,7 @@ const handleBreadcrumbClickLite = (payload: EventClickValue): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Breadcrumbs">
-    <D1Section>
+    <D1Section description="Hierarchical navigation trail component rendering a semantic &lt;nav&gt; landmark of BreadcrumbItem steps">
       <D1Group label="Basic Trail & Localized Landmark Label (textBreadcrumb)">
         <DemoFlex>
           <D1Button

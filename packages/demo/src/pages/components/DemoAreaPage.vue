@@ -38,7 +38,7 @@ const onToggleProviderMounted = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Area">
-    <D1Section>
+    <D1Section description="Component for rendering content based on the current area context">
       <D1Group label="Dynamic Area Switching & Scoped Slots">
         <DemoFlex>
           <D1Button label="header" size="sm" @click="activeArea = 'header'"/>

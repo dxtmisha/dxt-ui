@@ -56,7 +56,7 @@ const incrementCounter = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="FieldMessage" class="demo-field-message-page">
-    <D1Section>
+    <D1Section description="Component for displaying helper, warning, and validation messages, character counters, and skeleton states beneath form fields.">
       <D1Group label="Helper, Warning, Validation & Priority">
         <DemoFlex direction="column">
           <DemoBox>

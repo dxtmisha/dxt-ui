@@ -24,7 +24,7 @@ const areaOptions: readonly string[] = ['page', 'block', 'compact']
 <template>
   <DemoLinkBlack/>
   <D1Page label="Page" class="demo-page-page">
-    <D1Section>
+    <D1Section description="A top-level semantic container component representing the main content of a document. It uses the &lt;main&gt; tag and &lt;h1&gt; header by default, inheriting Block capabilities.">
       <D1Group label="Default Semantic Page & Full Anatomy">
         <DemoBox>
           <D1Page

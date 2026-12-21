@@ -128,7 +128,7 @@ const handleHeadroomSticky = (event: HeadroomEventItem): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Headroom">
-    <D1Section class="demo-headroom-page">
+    <D1Section class="demo-headroom-page" description="A component for sticky header position management, scroll calculations, transformation metrics, and disappears mode offset updates.">
       <D1Group label="Basic Sticky Header">
         <DemoFlex>
           <D1Button

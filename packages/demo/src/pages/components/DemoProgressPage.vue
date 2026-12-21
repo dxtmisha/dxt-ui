@@ -121,7 +121,7 @@ const isLifecycleMounted = ref<boolean>(true)
 <template>
   <DemoLinkBlack/>
   <D1Page label="Progress" class="demo-progress-page">
-    <D1Section>
+    <D1Section description="Component for displaying progress of operations or loading states">
       <D1Group label="Mode: Linear">
         <D1Grid>
           <D1GridItem :base="'2'" class="demo-progress-page__item">

@@ -103,7 +103,7 @@ const readExposeIds = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="TabsNavigation">
-    <D1Section>
+    <D1Section description="Component for managing navigation between tabs. Supports horizontal scrolling, selection management, and focus.">
       <D1Group label="Basic, Divider, Disabled State & v-model:selected">
         <DemoFlex align="center">
           <D1Button label="Select Overview" size="sm" @click="selectedBasic = 'overview'"/>

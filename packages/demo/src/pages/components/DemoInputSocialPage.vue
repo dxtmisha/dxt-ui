@@ -38,7 +38,7 @@ const handleReadExposed = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="InputSocial">
-    <D1Section class="demo-input-social-page">
+    <D1Section class="demo-input-social-page" description="Input field component for social networks with integrated masks and prefixes">
       <D1Group label="Social Network Types (Interactive v-model)">
         <DemoFlex>
           <DemoBox style="width: 300px;">

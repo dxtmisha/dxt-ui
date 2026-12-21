@@ -46,7 +46,7 @@ const allPaletteOptions: ReadonlyArray<NonNullable<SurfaceProps['palette']>> = [
 <template>
   <DemoLinkBlack/>
   <D1Page label="Surface">
-    <D1Section class="demo-surface-page">
+    <D1Section class="demo-surface-page" description="A panel container with an optional Cell-based header for title, caption, icon, and description alongside default body content">
       <D1Group label="Basic Panel (Default Slot Only)">
         <D1Surface data-testid="surface-basic">
           <p>Panel body content without a header.</p>

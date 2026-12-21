@@ -96,7 +96,7 @@ const inspectElement = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Dummy" class="demo-dummy-page">
-    <D1Section>
+    <D1Section description="A placeholder component used for structural presentation or testing">
       <D1Group label="Basic & Default Slot">
         <DemoFlex>
           <D1Dummy/>

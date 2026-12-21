@@ -28,7 +28,7 @@ const scrollToSelected = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="HorizontalScroll">
-    <D1Section>
+    <D1Section description="Component for creating a horizontally scrollable container. Supports smooth scrolling to the selected element.">
       <D1Group label="Basic (Scrollable Dummies & Selected Slot)">
         <D1HorizontalScroll data-testid="hs-basic">
           <template #default="{ classItem, classItemSelected }">

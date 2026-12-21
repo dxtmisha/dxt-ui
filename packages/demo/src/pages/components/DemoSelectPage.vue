@@ -56,7 +56,7 @@ const handleReadExposed = (): void => {
 <template>
   <DemoLinkBlack />
   <D1Page label="Select">
-    <D1Section class="demo-select-page">
+    <D1Section class="demo-select-page" description="Complete select dropdown control combining Field, Menu, SelectValue and Input for sophisticated selection interface">
       <D1Group label="Basic Modes (Standard, Search, Filter, EditValue, Arrow Carousel)">
         <DemoFlex>
           <DemoBox class="demo-select-page__box">

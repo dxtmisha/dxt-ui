@@ -261,7 +261,7 @@ const handleFormReset = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="InputPhone">
-    <D1Section class="demo-input-phone-page">
+    <D1Section class="demo-input-phone-page" description="Phone number input component with automatic country dial code selection, dynamic phone mask formatting, multi-format output, and validation.">
       <D1Group label="Basic & v-model">
         <DemoFlex>
           <DemoBox>

@@ -155,7 +155,7 @@ const resetSort = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="TableRecord">
-    <D1Section>
+    <D1Section description="Table row component coordinating column cell rendering from data">
       <D1Group label="Basic Data Row & Cell Value Formats">
         <table class="demo-table-record-page__table" aria-label="Basic table record rows">
           <tbody>

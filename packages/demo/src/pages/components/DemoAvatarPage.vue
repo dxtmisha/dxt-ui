@@ -124,7 +124,7 @@ const onToggleMounted = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Avatar">
-    <D1Section>
+    <D1Section description="Visual representation of a user or entity, supporting initials shortening, images, loading skeletons, badges, and interactive navigation">
       <D1Group label="Basic & Initials Reduction">
         <DemoFlex align="center">
           <D1Avatar label="Misha Ivanov"/>

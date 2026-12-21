@@ -74,7 +74,7 @@ const onToggleMounted = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Anchor">
-    <D1Section>
+    <D1Section description="Component for creating anchor navigation links, hidden scroll targets, and click-to-copy permalinks">
       <D1Group label="Basic Usage & Slots">
         <div class="demo-anchor-page">
           <D1Anchor

@@ -72,7 +72,7 @@ const resetExposedProperties = async (): Promise<void> => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="BreadcrumbItem">
-    <D1Section>
+    <D1Section description="Individual navigation step element in a breadcrumbs trail with automatic link/current-page semantics">
       <D1Group label="Navigation & Link Formats (href, to String, to Object, Action & Index)">
         <DemoBox>
           <DemoFlex>

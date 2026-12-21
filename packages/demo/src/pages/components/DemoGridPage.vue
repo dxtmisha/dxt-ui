@@ -32,7 +32,7 @@ const threeColumnItems: readonly number[] = [1, 2, 3]
 <template>
   <DemoLinkBlack/>
   <D1Page label="Grid">
-    <D1Section class="demo-grid-page">
+    <D1Section class="demo-grid-page" description="Layout component for creating CSS Grid structures with configurable columns and item alignment">
       <D1Group label="Basic 12-Column Grid (D1GridItem Spans)">
         <DemoBox>
           <D1Grid data-testid="demo-grid-span-4">

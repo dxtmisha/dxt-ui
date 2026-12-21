@@ -38,7 +38,7 @@ const handleImageLoad = (data: unknown): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Placeholder">
-    <D1Section class="demo-placeholder-page">
+    <D1Section class="demo-placeholder-page" description="Component for displaying warnings, empty states, or informative placeholders">
       <D1Group label="Basic Empty & Error States">
         <DemoFlex>
           <DemoBox class="demo-placeholder-page__card">

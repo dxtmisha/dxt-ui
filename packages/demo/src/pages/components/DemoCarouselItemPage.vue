@@ -94,7 +94,7 @@ const toggleExposeSelected = async (): Promise<void> => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="CarouselItem">
-    <D1Section>
+    <D1Section description="An individual slide item component for carousels, sliders, and walkthrough viewports with image, snap alignment, and accessibility support.">
       <D1Group label="Basic & Selection States (Scoped Default Slot)">
         <div ref="selectionTrack" class="demo-carousel-item-page__track">
           <D1CarouselItem

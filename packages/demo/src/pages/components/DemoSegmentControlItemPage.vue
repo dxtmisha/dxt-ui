@@ -95,7 +95,7 @@ const readExposeValues = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="SegmentControlItem">
-    <D1Section>
+    <D1Section description="A versatile component for creating segment controls, tab controls, or navigation links. Supports icons, badges, labels, and various interactive states.">
       <D1Group label="Basic & Interactive Selection">
         <div class="demo-segment-control-item-page" role="tablist" aria-label="Timeframe segments">
           <D1SegmentControlItem

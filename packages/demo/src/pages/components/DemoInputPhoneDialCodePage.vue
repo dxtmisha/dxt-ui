@@ -68,7 +68,7 @@ const handleBlockedEvent = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="InputPhoneDialCode">
-    <D1Section class="demo-input-phone-dial-code-page">
+    <D1Section class="demo-input-phone-dial-code-page" description="Trigger button for selecting a country phone dial code via a country menu">
       <D1Group label="Basic Usage & Two-Way Binding">
         <DemoFlex>
           <D1InputPhoneDialCode/>

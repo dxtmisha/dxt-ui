@@ -23,7 +23,7 @@ const headerTags: readonly NonNullable<HeaderProps['tag']>[] = ['h1', 'h2', 'h3'
 <template>
   <DemoLinkBlack/>
   <D1Page label="Block">
-    <D1Section>
+    <D1Section description="A versatile structural container with support for headlines, headers, icons, captions, descriptions, and semantic ARIA linking">
       <D1Group label="Full Anatomy (Headline, Header, Description & Content)">
         <DemoBox>
           <D1Block

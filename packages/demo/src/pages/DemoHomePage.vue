@@ -4,7 +4,7 @@ import DemoLink from '../components/DemoLink.vue'
 
 <template>
   <D1Page label="Demo">
-    <D1Section>
+    <D1Section description="Directory of interactive demo pages for D1 components and SSR utilities">
       <D1Group label="Test SSR">
         <DemoLink label="Api" name="test-api"/>
         <DemoLink label="GeoRef" name="geo-ref"/>

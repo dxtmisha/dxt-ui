@@ -36,7 +36,7 @@ setTitle('Geo')
   <DemoLinkBlack />
   <div class="demo-geo-ref-page">
     <D1Page label="Geo Management">
-      <D1Section>
+      <D1Section description="Interactive demonstration of reactive locale, formatting, and calendar state with GeoRef">
 
         <D1Block>
           <DemoFlex>

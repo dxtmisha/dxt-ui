@@ -49,7 +49,7 @@ const onTrackClick = (name: string, ...args: unknown[]) => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="AlertLink">
-    <D1Section>
+    <D1Section description="A specialized inline link component optimized for alerts with optional dividers, click events, and keyboard accessibility.">
       <D1Group label="Basic & Data Formats">
         <DemoBox>
           <DemoFlex>

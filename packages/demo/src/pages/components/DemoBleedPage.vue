@@ -23,7 +23,7 @@ const availableTags: readonly string[] = [
 <template>
   <DemoLinkBlack/>
   <D1Page label="Bleed">
-    <D1Section>
+    <D1Section description="A component that allows content to expand beyond the horizontal boundaries of its parent container">
       <D1Group label="Basic Full-Bleed Layout">
         <DemoBox>
           <p>Standard padded container text aligned to container inset.</p>

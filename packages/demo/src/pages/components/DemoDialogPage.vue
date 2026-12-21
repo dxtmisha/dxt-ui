@@ -159,7 +159,7 @@ const handleWindowEvent = (options: WindowEmitOptions): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Dialog">
-    <D1Section class="demo-dialog-page">
+    <D1Section class="demo-dialog-page" description="Modal dialog component for displaying alerts, confirmations, and informational messages with icon and action buttons">
       <D1Group label="Basic Usage">
         <DemoFlex>
           <D1Dialog

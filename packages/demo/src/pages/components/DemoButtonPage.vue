@@ -144,7 +144,7 @@ const toggleDynamicPayload = async (): Promise<void> => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Button">
-    <D1Section>
+    <D1Section description="Interactive button component for triggering actions, navigation, and form workflows with built-in icons, progress indicators, skeleton loading, and accessibility.">
       <D1Group label="Appearances">
         <DemoFlex align="center">
           <D1Button label="Primary" primary/>

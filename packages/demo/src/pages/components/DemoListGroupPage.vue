@@ -44,7 +44,7 @@ const formatSlotPropsSummary = (slotProps: ListGroupSlotsPropsInclude): string =
 <template>
   <DemoLinkBlack/>
   <D1Page label="ListGroup">
-    <D1Section class="demo-list-group-page">
+    <D1Section class="demo-list-group-page" description="Auxiliary component for the List component to group and organize list items with a collapsible structure">
       <D1Group label="Basic">
         <DemoBox>
           <D1ListGroup>

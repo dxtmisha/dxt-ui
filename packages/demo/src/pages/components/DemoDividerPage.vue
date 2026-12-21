@@ -23,7 +23,7 @@ const resetInteractive = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Divider">
-    <D1Section class="demo-divider-page">
+    <D1Section class="demo-divider-page" description="A semantic separator component for visual division of content blocks">
       <D1Group label="Basic Usage (Default)">
         <DemoBox>
           <div>Top block content</div>

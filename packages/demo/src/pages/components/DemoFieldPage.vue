@@ -149,7 +149,7 @@ const handleFormReset = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Field" class="demo-field-page">
-    <D1Section>
+    <D1Section description="Base container for form controls that composes label, messages, counter, icons and progress">
       <D1Group label="Visual Styles (All 6)">
         <DemoFlex direction="column">
           <DemoBox>

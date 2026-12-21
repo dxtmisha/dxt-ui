@@ -254,7 +254,7 @@ const exposeStatus = computed<string>(() => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Window">
-    <D1Section>
+    <D1Section description="Flexible modal and popup window component with advanced positioning, adaptive layouts, and lifecycle animations.">
       <D1Group label="Basic Usage & Slots">
         <DemoFlex>
           <D1Window>

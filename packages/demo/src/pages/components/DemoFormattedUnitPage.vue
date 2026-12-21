@@ -67,7 +67,7 @@ const toggleFormatting = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="FormattedUnit" class="demo-formatted-unit-page">
-    <D1Section>
+    <D1Section description="Inline formatted text component for displaying and automatically converting units of measurement">
       <D1Group label="Basic Conversions & Locales">
         <DemoFlex>
           <DemoBox size="sm">

@@ -58,7 +58,7 @@ const handleAddChip = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="SelectValue">
-    <D1Section class="demo-select-value-page">
+    <D1Section class="demo-select-value-page" description="Display component for selected values in select controls, showing chips for multiple selection or single text value">
       <D1Group label="Basic Modes (Placeholder, Single, Zero)">
         <DemoFlex>
           <DemoBox>

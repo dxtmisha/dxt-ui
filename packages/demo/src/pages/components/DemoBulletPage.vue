@@ -75,7 +75,7 @@ const resetBulletList = (): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="Bullet">
-    <D1Section>
+    <D1Section description="Semantic &lt;ul&gt; container component for displaying structured bulleted lists from arrays, HTML, or slots">
       <D1Group label="Basic List, Dynamic Mutations & RTL Direction">
         <DemoFlex>
           <D1Button

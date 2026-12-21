@@ -36,7 +36,7 @@ const applySortPreset = (column?: string, direction?: SortDir): void => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="TableFlexHeaderItem">
-    <D1Section>
+    <D1Section description="Flexbox-based table header cell component representing a semantic div[role=&quot;columnheader&quot;] item with sorting and tooltip support">
       <D1Group label="Basic Column Headers & Scope (role='columnheader')">
         <div role="table" aria-label="Basic flex header items" class="demo-table-flex-header-item-page__table">
           <div role="row" class="demo-table-flex-header-item-page__row">

@@ -120,7 +120,7 @@ const toggleExposeSelected = async (): Promise<void> => {
 <template>
   <DemoLinkBlack/>
   <D1Page label="CarouselPaginationItem">
-    <D1Section>
+    <D1Section description="Individual interactive pagination indicator button with WAI-ARIA tab semantics, dynamic scale variants, and roving tabindex.">
       <D1Group label="Types & Vertical Orientation (bullet, dot, line, vertical)">
         <DemoFlex align="center">
           <DemoBox v-for="typeOption in typeOptions" :key="`horiz-${typeOption}`">
