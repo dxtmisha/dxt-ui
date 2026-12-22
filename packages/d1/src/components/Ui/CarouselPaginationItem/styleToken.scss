@@ -11,17 +11,25 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
+    position: relative;
+    
     @include ui.width(#{var(--d1-ref-spacing-2)});
     @include ui.height(#{var(--d1-ref-spacing-2)});
     
     @include ui.color(#{var(--d1-sys-palette-onSurface)});
     
     @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
-    @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)});
+    @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
     @include ui.gradient(#{var(--sys-color)});
     @include ui.gradientOpacity(#{0});
     
     border-radius: var(--d1-sys-rounded-full);
+    
+    &::after {
+      content: ' ';
+      position: absolute;
+      @include ui.inset(#{min(0px, calc(50% - var(--d1-ref-spacing-12px)))});
+    }
     
     @include ui.hover {
       @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
@@ -37,6 +45,7 @@
       outline-width: var(--d1-ref-spacing-2px);
       outline-style: solid;
       @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      outline-offset: var(--d1-ref-spacing-2px);
     }
     
     &--type {
@@ -68,8 +77,16 @@
       @include ui.color(#{var(--d1-sys-palette-onPrimary)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
       
-      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.backgroundColor('init');
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-onSurface)});
+      
+      @include ui.disabled('.d1-carouselPaginationItem') {
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-disabled)}); @include ui.backgroundColor('init');
+      }
+    }
+    
+    &--disabled {
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)}); @include ui.backgroundColor('init');
     }
   }
   // :style [!] System label / Системная метка

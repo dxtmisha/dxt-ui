@@ -2,7 +2,7 @@
   "main": "{d.segmentControl}",
   "borderWidth": "{sys.spacing.outline}",
   "borderColor": "{sys.palette.outline}",
-  "borderOpacity": "{sys.opacity.outline}",
+  "borderOpacity": "{sys.opacity.border}",
   "gap": "{sys.spacing.x}",
   "paddingX": "{sys.spacing.x}",
   "height": "{ref.spacing.12}",

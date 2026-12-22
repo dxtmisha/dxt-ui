@@ -57,6 +57,57 @@ export class EventClickInclude {
   }
 
   /**
+   * Returns the handlers to bind to a child component so that its click and route navigation are re-emitted.
+   *
+   * Возвращает обработчики для дочернего компонента, чтобы его клик и переход по маршруту пробрасывались дальше.
+   * @param event event include of the parent; a replaced class may provide only `onClick` / подключение событий родителя; заменённый класс может содержать только `onClick`
+   * @returns handlers for a child component / обработчики для дочернего компонента
+   */
+  static getForwardBinds(
+    event: Pick<EventClickInclude, 'onClick'> & Partial<Pick<EventClickInclude, 'onClickTo'>>
+  ): Partial<Pick<EventClickInclude, 'onClick' | 'onClickTo'>> {
+    return {
+      onClick: event.onClick,
+      onClickTo: event.onClickTo
+    }
+  }
+
+  /**
+   * Re-emits a child click under the given name, as `<name>` and `<name>Lite`.
+   *
+   * Пробрасывает клик дочернего компонента под заданным именем: `<name>` и `<name>Lite`.
+   * @param emits parent emitter / эмиттер родителя
+   * @param name base name of the parent event / базовое имя события родителя
+   * @param event native mouse event / нативное событие мыши
+   * @param options click payload / данные события клика
+   */
+  static forward(
+    emits: ((...args: any[]) => void) | undefined,
+    name: string,
+    event: MouseEvent,
+    options: EventClickValue
+  ): void {
+    emits?.(name, event, options)
+    emits?.(`${name}Lite`, options)
+  }
+
+  /**
+   * Re-emits child route navigation under the given name, as `<name>To`.
+   *
+   * Пробрасывает переход дочернего компонента под заданным именем: `<name>To`.
+   * @param emits parent emitter / эмиттер родителя
+   * @param name base name of the parent event / базовое имя события родителя
+   * @param options click payload / данные события клика
+   */
+  static forwardTo(
+    emits: ((...args: any[]) => void) | undefined,
+    name: string,
+    options: EventClickValue
+  ): void {
+    emits?.(`${name}To`, options)
+  }
+
+  /**
    * Exported component values.
    *
    * Экспонируемые значения компонента.
@@ -113,8 +164,11 @@ export class EventClickInclude {
         if (this.isEnabled()) {
           this.emit(event, options)
         }
+      } else if (this.isNativeNavigation(event)) {
+        return
       } else if (this.toRouter()) {
         event.preventDefault()
+        this.emits('clickTo', this.getOptions(event))
       } else if (this.isTargetHref(event)) {
         return
       } else {
@@ -128,6 +182,16 @@ export class EventClickInclude {
         }
       }
     }
+  }
+
+  /**
+   * Re-emits route navigation performed by a child component.
+   *
+   * Пробрасывает переход по маршруту, выполненный дочерним компонентом.
+   * @param options click payload / данные события клика
+   */
+  readonly onClickTo = (options: EventClickValue): void => {
+    this.emits?.('clickTo', options)
   }
 
   /**
@@ -145,6 +209,7 @@ export class EventClickInclude {
       event.isComposing
       || this.isDisabled()
       || this.isTargetHref(event)
+      || this.isNativeNavigation(event)
     ) {
       return
     }
@@ -198,6 +263,27 @@ export class EventClickInclude {
       return (event.target as HTMLElement | null)
         ?.closest?.('a[href]')
         ?.getAttribute('href') === href
+    }
+
+    return false
+  }
+
+  /**
+   * Checks whether a modified activation of a `to` link must be left to the browser,
+   * for example to open it in a new tab or window.
+   *
+   * Проверяет, нужно ли оставить браузеру активацию ссылки с `to` с клавишей-модификатором,
+   * например чтобы открыть её в новой вкладке или окне.
+   * @param event mouse or keyboard event object / объект события мыши или клавиатуры
+   * @returns true if the browser must handle the navigation / true, если переход должен выполнить браузер
+   */
+  protected isNativeNavigation(event: MouseEvent | KeyboardEvent): boolean {
+    if (
+      this.props?.to
+      && this.isEnabled()
+      && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+    ) {
+      return Boolean((event.target as HTMLElement | null)?.closest?.('a[href]'))
     }
 
     return false

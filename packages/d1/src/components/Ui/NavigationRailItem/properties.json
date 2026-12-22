@@ -8,7 +8,7 @@
   "gradient-opacity": "0",
   "border-width": "{sys.spacing.outline}",
   "border-color": "{sys.palette.outline}",
-  "border-opacity": "{sys.opacity.outline}",
+  "border-opacity": "{sys.opacity.border}",
   "border-radius": "{sys.rounded.lg}",
   "outline": "none",
   "#contextLine": {

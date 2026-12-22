@@ -200,4 +200,17 @@ describe('ActionsInclude (Embedding Helper)', () => {
       expect(onEmits).toHaveBeenNthCalledWith(2, 'actionsLite', payload)
     })
   })
+
+  describe('Route navigation forwarding', () => {
+    it('should bind onClickTo and re-emit it as actionsTo', () => {
+      const emits = vi.fn()
+      const include = new ActionsInclude(reactive<ActionsPropsInclude>({}), naming, undefined, undefined, undefined, emits)
+      const value = { type: 'button', value: 'save', detail: undefined }
+      const binds = include.binds.value as { onClickTo?: (options: EventClickValue) => void }
+
+      binds.onClickTo?.(value)
+
+      expect(emits.mock.calls).toEqual([['actionsTo', value]])
+    })
+  })
 })

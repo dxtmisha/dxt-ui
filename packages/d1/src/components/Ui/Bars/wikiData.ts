@@ -43,6 +43,7 @@ const eventsNames: StorybookSlots = [
   // :eventsList [!] System label / Системная метка
   { name: 'click', description: `Full click event with MouseEvent/ Полное событие клика с MouseEvent`, properties: [{ name: 'event', type: 'MouseEvent' }, { name: 'value', type: 'EventClickValue' }] },
   { name: 'clickLite', description: `Lightweight click event/ Упрощённое событие клика`, properties: [{ name: 'value', type: 'EventClickValue' }] },
+  { name: 'clickTo', description: `Navigation by the to property was requested/ Запрошен переход по свойству to`, properties: [{ name: 'value', type: 'EventClickValue' }] },
   { name: 'update:action', description: `Event for updating the action mode status/ Событие обновления статуса режима действия`, properties: [{ name: 'value', type: 'boolean' }] },
   { name: 'update:modelAction', description: `Event for updating the action mode model status/ Событие обновления статуса модели режима действия`, properties: [{ name: 'value', type: 'boolean' }] }
   // :eventsList [!] System label / Системная метка

@@ -13,7 +13,7 @@
   & {
     --d1-accordion-borderWidth: var(--d1-sys-spacing-outline);
     --d1-accordion-borderColor: var(--d1-sys-palette-outline);
-    --d1-accordion-borderOpacity: var(--d1-sys-opacity-outline);
+    --d1-accordion-borderOpacity: var(--d1-sys-opacity-border);
     
     &__body {
       @include ui.paddingX(#{var(--d1-layout-paddingX)});

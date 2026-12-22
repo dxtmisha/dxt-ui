@@ -23,7 +23,7 @@ defineProps<UiFigmaFramesItem>()
   border-style: solid;
   border-width: 1px;
   border-color: var(--sys-palette-outline);
-  @include ui.borderOpacity(ui.v('?sys.opacity.outline'));
+  @include ui.borderOpacity(ui.v('?sys.opacity.border'));
   border-radius: var(--sys-rounded-md);
 
   &__image {

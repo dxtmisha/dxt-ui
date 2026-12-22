@@ -13,7 +13,7 @@
   & {
     --d1-listGroup-borderWidth: var(--d1-sys-spacing-outline);
     --d1-listGroup-borderColor: var(--d1-sys-palette-outline);
-    --d1-listGroup-borderOpacity: var(--d1-sys-opacity-outline);
+    --d1-listGroup-borderOpacity: var(--d1-sys-opacity-border);
     
     &__head {
       & > .d1-listItem:not(.d1-listItem--divider) {

@@ -2,7 +2,7 @@
   "main": "{d.accordion}",
   "border-width": "{sys.spacing.outline}",
   "border-color": "{sys.palette.outline}",
-  "border-opacity": "{sys.opacity.outline}",
+  "border-opacity": "{sys.opacity.border}",
   "#body": {
     "paddingX": "{layout.paddingX}",
     "paddingY": "{layout.paddingY}"

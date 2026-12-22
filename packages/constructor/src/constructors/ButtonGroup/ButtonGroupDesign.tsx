@@ -1,3 +1,4 @@
+import { EventClickInclude } from '../../classes/EventClickInclude'
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
@@ -159,7 +160,7 @@ export class ButtonGroupDesign<
               getObjectNoUndefined({
                 isSkeleton: this.props.isSkeleton,
                 class: this.classes?.value.item,
-                onClick: this.item.i('event').onClick
+                ...EventClickInclude.getForwardBinds(this.item.i('event'))
               }),
               sharedAttrs,
               getObjectNoUndefined((buttonItem ?? {}) as Record<string, unknown>)

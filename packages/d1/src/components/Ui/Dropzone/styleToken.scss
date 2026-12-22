@@ -26,7 +26,7 @@
     border-radius: var(--d1-sys-rounded-lg);
     border-width: var(--d1-sys-spacing-2px);
     @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-    @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
     
     backdrop-filter: var(--d1-sys-blur-md);
     
@@ -49,7 +49,7 @@
     @include ui.disabled {
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
       
-      @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-outline) * var(--d1-sys-opacity-surface-disabled))}); @include ui.borderColor('init');
+      @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled))}); @include ui.borderColor('init');
     }
     
     &--enter {

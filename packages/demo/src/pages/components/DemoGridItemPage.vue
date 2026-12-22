@@ -325,7 +325,7 @@ const isGridItemMounted = ref<boolean>(true)
     height: 100%;
     padding: 8px 12px;
     border-width: 1px;
-    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
     border-radius: ui.v('?sys.rounded.md');
     @include ui.backgroundColor(ui.v('?sys.palette.primary'), 0.08);
     overflow-wrap: anywhere;

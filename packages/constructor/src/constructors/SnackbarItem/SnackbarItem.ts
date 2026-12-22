@@ -97,7 +97,7 @@ export class SnackbarItem extends DesignLogicAbstract<
 
             if (isFilled(bind)) {
               return mergeProps(
-                { onClick: this.i('event').onClick },
+                EventClickInclude.getForwardBinds(this.i('event')),
                 bind
               )
             }

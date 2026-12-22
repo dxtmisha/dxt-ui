@@ -165,7 +165,7 @@ const toggleWidth = (): void => {
     max-width: 480px;
     border-style: solid;
     border-width: ui.v('?sys.spacing.outline');
-    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
     border-radius: ui.v('?sys.rounded.lg');
     padding: ui.v('?ref.spacing.4');
   }

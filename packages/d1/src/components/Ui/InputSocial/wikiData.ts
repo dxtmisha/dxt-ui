@@ -25,6 +25,7 @@ const propsNames: StorybookProps = [
   { name: 'forceShowMessage', type: 'boolean' },
   { name: 'form', type: 'string' },
   { name: 'fraction', type: 'MaskFractionItem' },
+  { name: 'fullOnly', type: 'boolean' },
   { name: 'hasHtmlCode', type: 'boolean' },
   { name: 'helperId', type: 'string' },
   { name: 'helperMessage', type: 'string' },

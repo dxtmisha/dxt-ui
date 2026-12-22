@@ -11,7 +11,7 @@
   "backdrop-filter": "{sys.blur.md}",
   "border-width": "{sys.spacing.2px}",
   "border-color": "{sys.palette.outline}",
-  "border-opacity": "{sys.opacity.outline}",
+  "border-opacity": "{sys.opacity.border}",
   "border-radius": "{sys.rounded.lg}",
   "#label": {
     "link|font": "{font.titleMedium}"
@@ -21,7 +21,7 @@
   },
   "disabled": {
     "color-opacity": "{sys.opacity.surface.disabled}",
-    "border-opacity": "calc({sys.opacity.outline} * {sys.opacity.surface.disabled})"
+    "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})"
   },
   "~enter": {
     "palette-border": "{sys.palette.primary}",

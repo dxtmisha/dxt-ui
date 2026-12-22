@@ -786,7 +786,7 @@ const shuffleLifecycleItems = (): void => {
     border-style: solid;
     border-width: var(--d1-sys-spacing-outline);
     @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-    @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
     border-radius: var(--d1-sys-rounded-md);
     @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
 

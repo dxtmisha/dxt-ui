@@ -609,7 +609,7 @@ const formatSlotBindings = (slotProps: DraggableWrapperControl): Record<string, 
   &__list-item {
     padding: 10px 14px;
     border-width: 1px;
-    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
     border-radius: ui.v('?sys.rounded.md');
     cursor: grab;
   }

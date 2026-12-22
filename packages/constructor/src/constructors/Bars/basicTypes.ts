@@ -18,6 +18,8 @@ export type BarsEmitsInclude = {
   bars: EventClickEmits['click']
   /** Simple click event for bars/ Простое событие клика для панелей */
   barsLite: EventClickEmits['clickLite']
+  /** Route navigation of a bar button/ Переход по маршруту из кнопки панели */
+  barsTo: EventClickEmits['clickTo']
   /** Back button click event for bars/ Событие клика кнопки назад для панелей */
   barsBack: EventClickEmits['clickLite']
 }

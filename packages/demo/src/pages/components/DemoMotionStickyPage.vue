@@ -977,7 +977,7 @@ const toggleEventsScroll = (): void => {
     overflow-y: auto;
     border-style: solid;
     border-width: 1px;
-    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
     border-radius: ui.v('?sys.rounded.md');
 
     &--short {
@@ -999,7 +999,7 @@ const toggleEventsScroll = (): void => {
     border-bottom-width: 1px;
     @include ui.backgroundColor(ui.v('?sys.palette.surface'));
     @include ui.color(ui.v('?sys.palette.onSurface'));
-    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
     transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, box-shadow 0.2s ease-in-out, border-color 0.2s ease-in-out;
 
     &--stuck {

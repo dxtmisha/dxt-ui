@@ -168,4 +168,19 @@ describe('BarsInclude (isolated class)', () => {
       expect(host.querySelector('.d1-modal__bars')?.textContent).toBe('Modal Header')
     })
   })
+
+  describe('Route navigation forwarding', () => {
+    it('should re-emit navigation as barsTo and keep barsBack for the back button', () => {
+      const emits = vi.fn()
+      const include = new BarsInclude({}, new DesignName('d1.dialog'), undefined, undefined, undefined, emits)
+      const save = { value: 'save', type: 'button', detail: undefined }
+      const back = { value: 'back', type: 'button', detail: undefined }
+      const binds = include.binds.value as { onClickTo?: (options: typeof save) => void }
+
+      binds.onClickTo?.(save)
+      binds.onClickTo?.(back)
+
+      expect(emits.mock.calls).toEqual([['barsTo', save], ['barsTo', back], ['barsBack', back]])
+    })
+  })
 })

@@ -769,7 +769,7 @@ const handleHeadroomSticky = (event: HeadroomEventItem): void => {
     height: 260px;
     overflow-y: auto;
     border-width: 1px;
-    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
     border-radius: ui.v('?sys.rounded.md');
   }
 
@@ -779,7 +779,7 @@ const handleHeadroomSticky = (event: HeadroomEventItem): void => {
     border-bottom-width: 1px;
     @include ui.backgroundColor(ui.v('?sys.palette.surface'));
     @include ui.color(ui.v('?sys.palette.onSurface'));
-    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
 
     &--accent {
       @include ui.backgroundColor(ui.v('?sys.palette.primary'));

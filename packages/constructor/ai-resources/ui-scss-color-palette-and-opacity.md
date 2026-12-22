@@ -65,7 +65,7 @@ Colors are stored as RGB channel triples, while opacity is decoupled into a sepa
 
   border-style: solid;
   border-width: ui.v('?sys.spacing.outline');
-  @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+  @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
 
   &:focus-visible {
     outline-style: solid;
@@ -101,7 +101,7 @@ When configuring UI properties in JSON, use semantic tokens and component modifi
 
 - `"background-color": "{sys.palette.surface}"` / `"background-opacity": "{sys.opacity.primary.high}"`
 - `"color": "{sys.palette.onSurface}"` / `"color-opacity": "{sys.opacity.surface.high}"`
-- `"border-color": "{sys.palette.outline}"` (or `"as-color"`) / `"border-opacity": "{sys.opacity.outline}"`
+- `"border-color": "{sys.palette.outline}"` (or `"as-color"`) / `"border-opacity": "{sys.opacity.border}"`
 - `"outline-color": "{sys.palette.primary}"` / `"outline-opacity": "{sys.opacity.outline}"`
 - `"gradient": "var(--sys-color)"` / `"gradient-opacity": "{sys.opacity.hover}"`
 - `"fill"` / `"fill-opacity"`, `"stroke"` / `"stroke-opacity"`
@@ -109,7 +109,7 @@ When configuring UI properties in JSON, use semantic tokens and component modifi
 ### Common Semantic Tokens
 
 - **Colors (`sys.palette.*`)**: `primary`, `primaryVariant`, `onPrimary`, `surface`, `onSurface`, `outline`, `outlineVariant`, `warning`, `success`, `error`, `scrim`, `inversePrimary`, `inverseSurface`, `inverseOnPrimary`, `inverseOnSurface`.
-- **Opacities (`sys.opacity.*`)**: `hover`, `focus`, `pressed`, `selected`, `disabled`, `overlay`, `outline`, `scrim`, `primary.high` / `medium` / `disabled`, `surface.high` / `medium` / `disabled`.
+- **Opacities (`sys.opacity.*`)**: `hover`, `focus`, `pressed`, `selected`, `disabled`, `overlay`, `border` (borders), `outline` (focus rings), `scrim`, `primary.high` / `medium` / `disabled`, `surface.high` / `medium` / `disabled`.
 
 ### State Opacity Example
 

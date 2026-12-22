@@ -66,8 +66,7 @@ export class CarouselPaginationItem extends DesignLogicAbstract<
       item: TextInclude,
       canCreate: () => (
         !this.props.ariaLabel
-        && !isNull(this.props.value)
-        && this.props.value !== ''
+        && this.hasValue()
       ),
       parameters: () => [this.props]
     }
@@ -83,7 +82,7 @@ export class CarouselPaginationItem extends DesignLogicAbstract<
     return {
       ...AriaStaticInclude.role('tab'),
       ...AriaStaticInclude.selected(Boolean(this.props.selected)),
-      ...AriaStaticInclude.disabled(this.i('enabled').isDisabled),
+      ...AriaStaticInclude.disabled(!this.i('enabled').isEnabled),
       ...AriaStaticInclude.label(this.getLabel()),
       tabindex: this.getTabindex()
     }
@@ -99,8 +98,10 @@ export class CarouselPaginationItem extends DesignLogicAbstract<
     return {
       'type': 'button',
       'disabled': this.i('enabled').isDisabledOrUndefined,
-      'data-value': this.props.value,
+      'data-value': this.getValue(),
       ...this.i('event').binds,
+      // `href` is not a valid attribute of a button
+      'href': undefined,
       ...this.aria
     }
   }
@@ -126,7 +127,7 @@ export class CarouselPaginationItem extends DesignLogicAbstract<
    */
   get slotData(): CarouselPaginationItemSlotDefault {
     return {
-      value: this.props.value,
+      value: this.getValue(),
       selected: Boolean(this.props.selected)
     }
   }
@@ -142,17 +143,14 @@ export class CarouselPaginationItem extends DesignLogicAbstract<
       return this.props.ariaLabel
     }
 
-    if (
-      isNull(this.props.value)
-      || this.props.value === ''
-    ) {
+    if (!this.hasValue()) {
       return undefined
     }
 
     const slideText = this.callInstance('text', item => item.slide)
 
     return slideText
-      ? applyTemplate(slideText, { index: this.props.value })
+      ? applyTemplate(slideText, { index: this.getValue() })
       : undefined
   }
 
@@ -160,16 +158,39 @@ export class CarouselPaginationItem extends DesignLogicAbstract<
    * Calculates the roving tabindex value for the pagination item.
    *
    * Вычисляет значение roving tabindex для элемента пагинации.
-   * @returns `0` when enabled and selected, otherwise `-1` / `0` при активном и выбранном состоянии, иначе `-1`
+   * @returns `0` when enabled, selected and visible, otherwise `-1` / `0` при активном, выбранном и видимом состоянии, иначе `-1`
    */
   getTabindex(): number {
     if (
       this.i('enabled').isEnabled
       && this.props.selected
+      && this.props.scale !== 'none'
     ) {
       return 0
     }
 
     return -1
+  }
+
+  /**
+   * Checks whether the item has a value that can be announced.
+   *
+   * Проверяет, есть ли у элемента значение, которое можно озвучить.
+   * @returns true if the value or index is filled / true, если значение или индекс заполнены
+   */
+  protected hasValue(): boolean {
+    const value = this.getValue()
+
+    return !isNull(value) && value !== ''
+  }
+
+  /**
+   * Returns the item value, falling back to the index like the click payload does.
+   *
+   * Возвращает значение элемента, а при его отсутствии — индекс, как и в данных клика.
+   * @returns item value or index / значение или индекс элемента
+   */
+  protected getValue(): CarouselPaginationItemSlotDefault['value'] {
+    return this.props.value ?? this.props.index
   }
 }

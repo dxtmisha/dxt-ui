@@ -73,7 +73,7 @@
       
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)}); @include ui.backgroundColor('init');
       
-      @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-outline) * var(--d1-sys-opacity-surface-disabled))}); @include ui.borderColor('init');
+      @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled))}); @include ui.borderColor('init');
       
       & .d1-inputFileItem__label {
         @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');

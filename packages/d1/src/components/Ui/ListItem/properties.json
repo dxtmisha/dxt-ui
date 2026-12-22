@@ -8,7 +8,7 @@
   "gradient-opacity": "0",
   "border-width": "{sys.spacing.outline}",
   "border-color": "{sys.palette.outline}",
-  "border-opacity": "{sys.opacity.outline}",
+  "border-opacity": "{sys.opacity.border}",
   "border-radius": "var(--sys-height) * {sys.rounded.adaptive.sm}",
   "outline": "none",
   "media|md": {

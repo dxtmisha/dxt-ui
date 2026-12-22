@@ -22,7 +22,7 @@
       @include ui.height(#{var(--d1-sys-spacing-outline)});
       
       @include ui.backgroundColor(#{var(--d1-sys-palette-outline)});
-      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-outline)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-border)});
     }
     
     &__subtitle {

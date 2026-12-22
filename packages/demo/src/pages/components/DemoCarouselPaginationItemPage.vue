@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, type Ref } from 'vue'
 import type { EventClickValue } from '@dxtmisha/constructor'
 import type { CarouselPaginationItemExpose } from '@dxtmisha/constructor/CarouselPaginationItem'
 import type { CarouselPaginationItemProps } from '@dxtmisha/d1/D1CarouselPaginationItem'
@@ -97,6 +97,60 @@ const handleBlockedClick = (): void => {
 const handleSlotSelect = (payload: EventClickValue): void => {
   selectedSlotSlide.value = Number(payload.value)
 }
+
+const getKeyboardTarget = (key: string, current: number, total: number): number | undefined => {
+  const targets: Record<string, number> = {
+    ArrowRight: Math.min(current + 1, total),
+    ArrowLeft: Math.max(current - 1, 1),
+    Home: 1,
+    End: total
+  }
+
+  return targets[key]
+}
+
+// Horizontal arrows are mirrored in right-to-left layouts
+const getLogicalKey = (key: string, isRtl: boolean): string => {
+  if (isRtl && key === 'ArrowRight') {
+    return 'ArrowLeft'
+  }
+
+  if (isRtl && key === 'ArrowLeft') {
+    return 'ArrowRight'
+  }
+
+  return key
+}
+
+// Outside CarouselPagination the parent tablist owns arrow navigation
+const handleTablistKeydown = async (
+  event: KeyboardEvent,
+  selected: Ref<number>,
+  total: number
+): Promise<void> => {
+  const tablist = event.currentTarget as HTMLElement
+  const target = getKeyboardTarget(
+    getLogicalKey(event.key, getComputedStyle(tablist).direction === 'rtl'),
+    selected.value,
+    total
+  )
+
+  if (target === undefined) {
+    return
+  }
+
+  event.preventDefault()
+  selected.value = target
+
+  await nextTick()
+  tablist.querySelector<HTMLElement>(`[data-value="${target}"]`)?.focus()
+}
+
+const onInteractiveKeydown = (event: KeyboardEvent): Promise<void> =>
+  handleTablistKeydown(event, selectedSlide, 5)
+
+const onSlotKeydown = (event: KeyboardEvent): Promise<void> =>
+  handleTablistKeydown(event, selectedSlotSlide, 4)
 
 const inspectExpose = async (): Promise<void> => {
   await nextTick()
@@ -293,7 +347,8 @@ const toggleExposeSelected = async (): Promise<void> => {
             <div
               role="tablist"
               aria-label="Interactive slides"
-              class="demo-carousel-pagination-item-page__row"
+              class="demo-carousel-pagination-item-page__row demo-carousel-pagination-item-page__row--targets"
+              @keydown="onInteractiveKeydown"
             >
               <D1CarouselPaginationItem
                 v-for="slideNumber in 5"
@@ -341,6 +396,7 @@ const toggleExposeSelected = async (): Promise<void> => {
             role="tablist"
             aria-label="Numbered slides"
             class="demo-carousel-pagination-item-page__row"
+            @keydown="onSlotKeydown"
           >
             <D1CarouselPaginationItem
               v-for="slideNumber in 4"
@@ -511,6 +567,10 @@ const toggleExposeSelected = async (): Promise<void> => {
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+
+    &--targets {
+      gap: 16px;
+    }
   }
 
   &__pill {

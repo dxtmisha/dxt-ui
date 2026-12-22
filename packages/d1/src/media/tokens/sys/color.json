@@ -45,7 +45,7 @@
   "dragged": "rgba({sys.palette.primary}, {sys.opacity.dragged})",
   "selected": "rgba({sys.palette.primary}, {sys.opacity.selected})",
   "disabled": "rgba({sys.palette.onSurface}, {sys.opacity.disabled})",
-  "outline": "rgba({sys.palette.outline}, {sys.opacity.outline})",
-  "outlineVariant": "rgba({sys.palette.outlineVariant}, {sys.opacity.outlineVariant})",
+  "outline": "rgba({sys.palette.outline}, {sys.opacity.border})",
+  "outlineVariant": "rgba({sys.palette.outlineVariant}, {sys.opacity.border})",
   "scrim": "rgba({sys.palette.scrim}, {sys.opacity.scrim})"
 }

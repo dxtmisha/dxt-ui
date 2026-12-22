@@ -164,7 +164,7 @@ export class NavigationRail extends DesignLogicAbstract<
       {
         tag: this.props.tag,
         divider: this.props.divider,
-        onClick: this.i('event').onClick
+        ...EventClickInclude.getForwardBinds(this.i('event'))
       },
       this.props.itemAttrs ?? {},
       {

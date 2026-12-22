@@ -76,25 +76,25 @@
   &--outline {
     border-width: var(--d1-ref-spacing-px);
     @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-    @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
   }
   
   &--outlineBold {
     border-width: var(--d1-ref-spacing-2px);
     @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-    @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
   }
   
   &--outlineVariant {
     border-width: var(--d1-ref-spacing-px);
     @include ui.borderColor(#{var(--d1-sys-palette-outlineVariant)});
-    @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
   }
   
   &--outlineVariantBold {
     border-width: var(--d1-ref-spacing-2px);
     @include ui.borderColor(#{var(--d1-sys-palette-outlineVariant)});
-    @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
   }
   
   &--palette {

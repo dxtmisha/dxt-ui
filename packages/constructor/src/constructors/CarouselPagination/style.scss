@@ -55,4 +55,17 @@
   &--hide {
     display: none;
   }
+
+  // System colors keep the progress visible in forced-colors mode. The nested selectors outweigh token styles
+  $root: &;
+
+  @include ui.mediaForcedColors {
+    #{$root}__progress {
+      background-color: GrayText;
+    }
+
+    #{$root}__progressBar {
+      background-color: Highlight;
+    }
+  }
 }

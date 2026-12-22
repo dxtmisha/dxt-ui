@@ -107,7 +107,8 @@ export class ChipGroupDesign<
         getObjectNoUndefined({
           class: this.classes?.value.item,
           iconHide: this.props.iconWhenSelected ? !item.selected : undefined,
-          onClick: this.item.onClick
+          onClick: this.item.onClick,
+          onClickTo: this.item.i('event').onClickTo
         }),
         getObjectNoUndefined(this.props.chipAttrs ?? {}),
         getObjectNoUndefined(item)

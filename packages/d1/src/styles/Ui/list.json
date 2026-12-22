@@ -2863,12 +2863,12 @@
               "outline": {
                 "name": "--d1-sys-color-outline",
                 "type": "var",
-                "value": "rgba({sys.palette.outline}, {sys.opacity.outline})"
+                "value": "rgba({sys.palette.outline}, {sys.opacity.border})"
               },
               "outlineVariant": {
                 "name": "--d1-sys-color-outlineVariant",
                 "type": "var",
-                "value": "rgba({sys.palette.outlineVariant}, {sys.opacity.outlineVariant})"
+                "value": "rgba({sys.palette.outlineVariant}, {sys.opacity.border})"
               },
               "scrim": {
                 "name": "--d1-sys-color-scrim",
@@ -3158,10 +3158,15 @@
                 "type": "var",
                 "value": "{ref.opacity.12}"
               },
+              "border": {
+                "name": "--d1-sys-opacity-border",
+                "type": "var",
+                "value": "{ref.opacity.12}"
+              },
               "outline": {
                 "name": "--d1-sys-opacity-outline",
                 "type": "var",
-                "value": "{ref.opacity.12}"
+                "value": "{ref.opacity.72}"
               },
               "outlineMedium": {
                 "name": "--d1-sys-opacity-outlineMedium",
@@ -7502,7 +7507,7 @@
           "borderOpacity": {
             "name": "--d1-accordion-borderOpacity",
             "type": "var",
-            "value": "{sys.opacity.outline}"
+            "value": "{sys.opacity.border}"
           }
         }
       },
@@ -9438,7 +9443,7 @@
           "borderOpacity": {
             "name": "--d1-field-borderOpacity",
             "type": "var",
-            "value": "{sys.opacity.outline}"
+            "value": "{sys.opacity.border}"
           },
           "borderRadius": {
             "name": "--d1-field-borderRadius",
@@ -9477,7 +9482,7 @@
               "outlineOpacity": {
                 "name": "--d1-field-focusWithin-outlineOpacity",
                 "type": "var",
-                "value": "{sys.opacity.outline}"
+                "value": "{sys.opacity.border}"
               },
               "outlineWidth": {
                 "name": "--d1-field-focusWithin-outlineWidth",
@@ -9536,7 +9541,7 @@
               "borderOpacity": {
                 "name": "--d1-field-borderOpacity",
                 "type": "var",
-                "value": "{sys.opacity.outline} * {sys.opacity.surface.disabled}"
+                "value": "{sys.opacity.border} * {sys.opacity.surface.disabled}"
               }
             }
           },
@@ -10000,7 +10005,7 @@
           "borderOpacity": {
             "name": "--d1-listGroup-borderOpacity",
             "type": "var",
-            "value": "{sys.opacity.outline}"
+            "value": "{sys.opacity.border}"
           }
         }
       },
@@ -11017,7 +11022,7 @@
               "opacity": {
                 "name": "--d1-scrollbar-outline-opacity",
                 "type": "var",
-                "value": "{sys.opacity.outline}"
+                "value": "{sys.opacity.border}"
               }
             }
           }
@@ -11040,7 +11045,7 @@
           "borderOpacity": {
             "name": "--d1-segmentControl-borderOpacity",
             "type": "var",
-            "value": "{sys.opacity.outline}"
+            "value": "{sys.opacity.border}"
           }
         }
       },
@@ -11119,7 +11124,7 @@
           "borderOpacity": {
             "name": "--d1-skeleton-borderOpacity",
             "type": "var",
-            "value": "{sys.opacity.outline}"
+            "value": "{sys.opacity.border}"
           },
           "colorOpacityVariant": {
             "name": "--d1-skeleton-colorOpacityVariant",
@@ -11557,7 +11562,7 @@
           "borderOpacity": {
             "name": "--d1-tableFlexHeaderItem-borderOpacity",
             "type": "var",
-            "value": "{sys.opacity.outline}"
+            "value": "{sys.opacity.border}"
           }
         }
       },
@@ -11583,7 +11588,7 @@
           "borderOpacity": {
             "name": "--d1-tableFlexItem-borderOpacity",
             "type": "var",
-            "value": "{sys.opacity.outline}"
+            "value": "{sys.opacity.border}"
           }
         }
       },
@@ -11620,7 +11625,7 @@
           "borderOpacity": {
             "name": "--d1-tableHeaderItem-borderOpacity",
             "type": "var",
-            "value": "{sys.opacity.outline}"
+            "value": "{sys.opacity.border}"
           }
         }
       },
@@ -11646,7 +11651,7 @@
           "borderOpacity": {
             "name": "--d1-tableItem-borderOpacity",
             "type": "var",
-            "value": "{sys.opacity.outline}"
+            "value": "{sys.opacity.border}"
           }
         }
       },
@@ -11667,7 +11672,7 @@
           "borderOpacity": {
             "name": "--d1-tabsNavigation-borderOpacity",
             "type": "var",
-            "value": "{sys.opacity.outline}"
+            "value": "{sys.opacity.border}"
           }
         }
       },

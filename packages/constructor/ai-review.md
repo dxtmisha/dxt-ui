@@ -95,7 +95,6 @@ src/constructors/FieldMessage/FieldMessageMessage.ts
 src/constructors/FieldMessage/FieldMessage.ts
 src/constructors/FieldMessage/FieldMessageDesign.tsx
 src/classes/EnabledInclude.ts
-src/classes/EventClickInclude.ts
 src/constructors/Icon/IconLiteInclude.ts
 src/constructors/Icon/IconInclude.ts
 src/constructors/Icon/IconTrailingInclude.ts
@@ -469,3 +468,8 @@ src/constructors/InputImage/InputImageFiles.ts
 src/constructors/InputImage/InputImageSize.ts
 src/constructors/InputImage/InputImage.ts
 src/constructors/InputImage/InputImageDesign.tsx
+src/constructors/CarouselPaginationItem/CarouselPaginationItem.ts
+src/constructors/CarouselPaginationItem/CarouselPaginationItemDesign.tsx
+src/constructors/CarouselPaginationItem/CarouselPaginationItemInclude.ts
+src/classes/EventClickInclude.ts
+src/constructors/BreadcrumbItem/BreadcrumbItemInclude.ts

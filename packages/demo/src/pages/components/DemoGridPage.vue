@@ -365,7 +365,7 @@ const threeColumnItems: readonly number[] = [1, 2, 3]
     padding: ui.v('?layout.paddingY') ui.v('?layout.paddingX');
     border-style: dashed;
     border-width: 1px;
-    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
     border-radius: ui.v('?sys.rounded.sm');
     @include ui.backgroundColor(ui.v('?sys.palette.primary'), 0.08);
     overflow-wrap: anywhere;

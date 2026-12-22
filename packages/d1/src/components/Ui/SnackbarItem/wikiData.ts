@@ -55,6 +55,7 @@ const eventsNames: StorybookSlots = [
   { name: 'actionsLite', description: `Simple click event for actions / Простое событие клика для действий`, properties: [{ name: 'value', type: 'EventClickValue' }] },
   { name: 'click', description: `Full click event with MouseEvent/ Полное событие клика с MouseEvent`, properties: [{ name: 'event', type: 'MouseEvent' }, { name: 'value', type: 'EventClickValue' }] },
   { name: 'clickLite', description: `Lightweight click event/ Упрощённое событие клика`, properties: [{ name: 'value', type: 'EventClickValue' }] },
+  { name: 'clickTo', description: `Navigation by the to property was requested/ Запрошен переход по свойству to`, properties: [{ name: 'value', type: 'EventClickValue' }] },
   { name: 'close', description: `Event triggered when notification is closed / Событие при закрытии уведомления`, properties: [{ name: 'value', type: 'string | undefined' }] }
   // :eventsList [!] System label / Системная метка
 ]

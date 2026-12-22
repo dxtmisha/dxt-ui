@@ -2,7 +2,7 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 The `CarouselPaginationItem` component represents an individual interactive pagination indicator button inside a carousel pagination bar or standalone slide indicator group.
 
-It renders a semantic `<button type="button">` with WAI-ARIA tab semantics (`role="tab"`, `aria-selected`, `aria-disabled`, `aria-label`), manages roving `tabindex` (`0` when enabled and selected, `-1` otherwise), supports visual indicator types (`bullet`, `dot`, `line`), horizontal and vertical orientation (`vertical`), dynamic scale modifiers (`none`, `xs`, `sm`, `md`), handles click events with structured `EventClickValue` payloads, and exposes a scoped `#default` slot for custom indicator content.
+It renders a semantic `<button type="button">` with WAI-ARIA tab semantics (`role="tab"`, `aria-selected`, `aria-disabled`, `aria-label`), manages roving `tabindex` (`0` when enabled, selected and not scaled to `none`, `-1` otherwise), falls back to `index` when `value` is omitted, supports visual indicator types (`bullet`, `dot`, `line`), horizontal and vertical orientation (`vertical`), dynamic scale modifiers (`none`, `xs`, `sm`, `md`), handles click events with structured `EventClickValue` payloads, and exposes a scoped `#default` slot for custom indicator content.
 
 **Key features:**
 
@@ -41,5 +41,7 @@ const selectedSlide = ref(1)
   `}
     language="html"
 />
+
+> Without the `CarouselPagination` parent, the tablist that wraps the items must handle arrow key navigation itself: only the selected item is in the tab order.
 
 > CarouselPaginationItem encapsulates single-indicator accessibility, scaling, state management, and click handling for carousel pagination layouts.

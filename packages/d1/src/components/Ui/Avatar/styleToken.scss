@@ -35,7 +35,7 @@
         border-width: var(--d1-sys-spacing-outline);
         border-style: solid;
         @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-        @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
       }
     }
     

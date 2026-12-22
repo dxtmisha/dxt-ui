@@ -62,22 +62,22 @@
   "outline": {
     "border-width": "{ref.spacing.px}",
     "borderColor": "{sys.palette.outline}",
-    "borderOpacity": "{sys.opacity.outline}"
+    "borderOpacity": "{sys.opacity.border}"
   },
   "outlineBold": {
     "border-width": "{ref.spacing.2px}",
     "borderColor": "{sys.palette.outline}",
-    "borderOpacity": "{sys.opacity.outline}"
+    "borderOpacity": "{sys.opacity.border}"
   },
   "outlineVariant": {
     "border-width": "{ref.spacing.px}",
     "borderColor": "{sys.palette.outlineVariant}",
-    "borderOpacity": "{sys.opacity.outline}"
+    "borderOpacity": "{sys.opacity.border}"
   },
   "outlineVariantBold": {
     "border-width": "{ref.spacing.2px}",
     "borderColor": "{sys.palette.outlineVariant}",
-    "borderOpacity": "{sys.opacity.outline}"
+    "borderOpacity": "{sys.opacity.border}"
   },
   "palette": {
     "primary": {

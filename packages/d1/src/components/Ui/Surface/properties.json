@@ -3,7 +3,7 @@
   "background": "{sys.background.1}",
   "border-width": "{sys.spacing.outline}",
   "border-color": "{sys.palette.outline}",
-  "border-opacity": "{sys.opacity.outline}",
+  "border-opacity": "{sys.opacity.border}",
   "#body": {
     "paddingX": "{layout.paddingX}",
     "paddingY": "{layout.paddingY}"
@@ -20,7 +20,7 @@
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.overlay}",
     "palette-border": "{sys.palette.primary}",
-    "border-opacity": "{sys.opacity.outline}",
+    "border-opacity": "{sys.opacity.border}",
     "_category": "style"
   },
   "~blur": {

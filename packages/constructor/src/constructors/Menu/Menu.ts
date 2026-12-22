@@ -166,6 +166,7 @@ export class Menu extends DesignLogicAbstract<
       lazyMargin: this.props.lazyMargin,
       lazyCacheHeight: this.props.lazyCacheHeight,
       onClick: this.onClick,
+      onClickTo: this.i('event').onClickTo,
       onClose: () => this.i('window').expose.toClose(),
 
       itemAttrs: this.props.itemAttrs,

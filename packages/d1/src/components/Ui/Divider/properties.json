@@ -1,7 +1,7 @@
 {
   "main": "{d.divider}",
   "border-color": "{sys.palette.outline}",
-  "border-opacity": "{sys.opacity.outline}",
+  "border-opacity": "{sys.opacity.border}",
   "~size": {
     "~sm": {
       "borderWidth": "{sys.spacing.outline}"

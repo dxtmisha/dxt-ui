@@ -27,7 +27,7 @@ D1-specific color tokens, dynamic palette/dark-mode scopes, and utility classes.
   border-style: solid;
   border-width: var(--d1-sys-spacing-outline);
   @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-  @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+  @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
 }
 
 // Custom D1 palette scope using a D1 ref palette token
@@ -53,4 +53,4 @@ D1-specific color tokens, dynamic palette/dark-mode scopes, and utility classes.
 - `--d1-sys-palette-*` *(RGB triples — pass to `@dxtmisha/styles` mixins)*: `primary`, `primaryVariant`, `warning`, `success`, `error`, `surface`, `onPrimary`, `onSurface`, `outline`, `outlineVariant`, `scrim`, `inversePrimary`, `inversePrimaryVariant`, `inverseSurface`, `inverseOnPrimary`, `inverseOnSurface`, `shadow`.
 - `--d1-sys-background-*` *(ready `rgb(...)` elevation surfaces, reactive to `.d1-dark`)*: `0`, `1`, `2`, `3`, `4`, `5`.
 - `--d1-sys-color-*` *(ready `rgba(...)` state & semantic colors)*: `{primary, primaryVariant, warning, success, error, surface, onPrimary, onSurface}-{high, medium, disabled}`, `focus`, `hover`, `pressed`, `dragged`, `selected`, `disabled`, `outline`, `scrim`.
-- `--d1-sys-opacity-*`: `primary-high`, `primary-medium`, `primary-disabled`, `surface-high`, `surface-medium`, `surface-disabled`, `focus`, `hover`, `pressed`, `dragged`, `overlay`, `selected`, `disabled`, `outline`, `outlineMedium`, `scrim`.
+- `--d1-sys-opacity-*`: `primary-high`, `primary-medium`, `primary-disabled`, `surface-high`, `surface-medium`, `surface-disabled`, `focus`, `hover`, `pressed`, `dragged`, `overlay`, `selected`, `disabled`, `border` (borders and dividers), `outline` (focus rings), `outlineMedium`, `scrim`.

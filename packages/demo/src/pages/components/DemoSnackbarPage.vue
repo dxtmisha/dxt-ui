@@ -795,7 +795,7 @@ const pushLifecycleNotification = (): void => {
     gap: ui.v('?sys.spacing.sm');
     padding: ui.v('?layout.paddingY') ui.v('?layout.paddingX');
     border-width: 1px;
-    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
     border-radius: ui.v('?sys.rounded.lg');
     @include ui.backgroundColor(ui.v('?sys.palette.surface'), ui.v('?sys.opacity.primary.high'));
     @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.primary.high'));

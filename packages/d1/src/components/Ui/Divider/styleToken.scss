@@ -12,7 +12,7 @@
   // :style [!] System label / Системная метка
   & {
     @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-    @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
     
     &--size {
       &--sm {

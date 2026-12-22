@@ -107,6 +107,7 @@ export class CollageDesign<
         getObjectNoUndefined({
           class: this.classes?.value.item,
           onClick: this.item.onClick,
+          onClickTo: this.item.i('event').onClickTo,
           ...this.item.getBindsItem()
         }),
         getObjectNoUndefined((this.props.collageItemAttrs ?? {}) as Record<string, unknown>),

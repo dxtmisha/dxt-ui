@@ -8,7 +8,7 @@
     "margin-y": "{sys.spacing.sm}",
     "height": "{sys.spacing.outline}",
     "background-color": "{sys.palette.outline}",
-    "background-opacity": "{sys.opacity.outline}"
+    "background-opacity": "{sys.opacity.border}"
   },
   "#subtitle": {
     "margin-x": "{sys.spacing.x} + {sys.spacing.xs}",

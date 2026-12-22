@@ -14,7 +14,7 @@
     "border-style": "solid",
     "border-width": "{sys.spacing.outline}",
     "palette-border": "{sys.palette.outline}",
-    "border-opacity": "{sys.opacity.outline}",
+    "border-opacity": "{sys.opacity.border}",
     "border-radius": "{sys.rounded.md}",
     "focus-visible": {
       "outline": "{outline.md}"
@@ -32,7 +32,7 @@
     "border-style": "solid",
     "border-width": "{sys.spacing.outline}",
     "palette-border": "{sys.palette.outline}",
-    "border-opacity": "{sys.opacity.outline}",
+    "border-opacity": "{sys.opacity.border}",
     "border-radius": "{sys.rounded.md}",
     "palette-background": "{sys.palette.surface}",
     "background-opacity": "{sys.opacity.overlay}"

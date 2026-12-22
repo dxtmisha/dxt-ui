@@ -18,6 +18,8 @@ export type ActionsEmitsInclude = {
   actions: EventClickEmits['click']
   /** Simple click event for actions / Простое событие клика для действий */
   actionsLite: EventClickEmits['clickLite']
+  /** Route navigation of an action/ Переход по маршруту из действия */
+  actionsTo: EventClickEmits['clickTo']
 }
 
 /**

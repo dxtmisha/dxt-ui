@@ -12,12 +12,21 @@
       transform: scale(0);
     }
 
+    // The counter-scale of ::after keeps the pointer target at its full size
     &--xs {
       transform: scale(0.48);
+
+      &::after {
+        transform: scale(calc(1 / 0.48));
+      }
     }
 
     &--sm {
       transform: scale(0.76);
+
+      &::after {
+        transform: scale(calc(1 / 0.76));
+      }
     }
 
     &--md {
@@ -27,5 +36,38 @@
 
   @include ui.enabled {
     cursor: pointer;
+  }
+
+  // The doubled selector outweighs token styles, which are emitted after this mixin
+  @at-root #{&}#{&} {
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    // System colors stay visible in forced-colors mode, where author backgrounds are replaced
+    @include ui.mediaForcedColors {
+      background-color: ButtonText;
+
+      &:disabled {
+        background-color: GrayText;
+      }
+
+      &[aria-selected="true"] {
+        background-color: Highlight;
+      }
+
+      // The ring keeps a disabled selected item different from a selected one
+      &[aria-selected="true"]:disabled {
+        background-color: GrayText;
+        outline-style: solid;
+        outline-width: ui.v('?sys.spacing.outline');
+        outline-offset: ui.v('?sys.spacing.outline');
+        outline-color: GrayText;
+      }
+
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+    }
   }
 }

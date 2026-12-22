@@ -28,7 +28,7 @@
       border-radius: inherit;
       border-width: var(--d1-sys-spacing-outline);
       @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-      @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
     }
     
     @include ui.hover {
@@ -43,13 +43,13 @@
       &::after {
         content: ' ';
         @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-        @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-outline) * var(--d1-sys-opacity-surface-disabled))});
+        @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled))});
       }
     }
     
     &:focus-within {
       @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
-      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-border)});
       
       outline-width: var(--d1-ref-spacing-1);
       @include ui.outlineColor(#{var(--d1-sys-palette-primary)});

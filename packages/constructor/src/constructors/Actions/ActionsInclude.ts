@@ -10,6 +10,7 @@ import {
 } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
+import { EventClickInclude } from '../../classes/EventClickInclude'
 
 import type { ComponentIncludeExtra, ComponentIncludeProps } from '../../types/componentInclude'
 import type { EventClickValue } from '../../types/eventClickTypes'
@@ -104,8 +105,17 @@ export class ActionsInclude extends ComponentIncludeAbstract<
    * @param value payload with event details / данные события с подробностями
    */
   readonly onClick = (event: MouseEvent, value: EventClickValue): void => {
-    this.emits?.('actions', event, value)
-    this.emits?.('actionsLite', value)
+    EventClickInclude.forward(this.emits, 'actions', event, value)
+  }
+
+  /**
+   * Re-emits route navigation of an action as `actionsTo`.
+   *
+   * Пробрасывает переход по маршруту из действия как `actionsTo`.
+   * @param value click payload / данные события клика
+   */
+  readonly onClickTo = (value: EventClickValue): void => {
+    EventClickInclude.forwardTo(this.emits, 'actions', value)
   }
 
   /**
@@ -123,7 +133,8 @@ export class ActionsInclude extends ComponentIncludeAbstract<
       {
         ...(props.actionsList !== undefined ? { list: props.actionsList } : {}),
         ...(props.actionsSecondary !== undefined ? { listSecondary: props.actionsSecondary } : {}),
-        onClick: this.onClick
+        onClick: this.onClick,
+        onClickTo: this.onClickTo
       }
     )
   }

@@ -15,14 +15,14 @@
     --d1-field-space: var(--d1-sys-spacing-x);
     --d1-field-borderWidth: var(--d1-sys-spacing-outline);
     --d1-field-borderColor: var(--d1-sys-palette-outline);
-    --d1-field-borderOpacity: var(--d1-sys-opacity-outline);
+    --d1-field-borderOpacity: var(--d1-sys-opacity-border);
     --d1-field-borderRadius: calc(var(--d1-field-height) * var(--d1-sys-rounded-adaptive-md));
     --d1-field-focusWithin-color: var(--d1-sys-palette-primary);
     --d1-field-focusWithin-colorOpacity: var(--d1-sys-opacity-surface-high);
     --d1-field-focusWithin-borderColor: var(--d1-sys-palette-primary);
     --d1-field-focusWithin-borderWidth: var(--d1-ref-spacing-2px);
     --d1-field-focusWithin-outlineColor: var(--d1-sys-palette-primary);
-    --d1-field-focusWithin-outlineOpacity: var(--d1-sys-opacity-outline);
+    --d1-field-focusWithin-outlineOpacity: var(--d1-sys-opacity-border);
     --d1-field-focusWithin-outlineWidth: var(--d1-ref-spacing-1);
     --d1-field-focusWithin-caption-opacity: var(--d1-sys-opacity-surface-disabled);
     --d1-field-warning-color: var(--d1-sys-palette-warning);
@@ -95,7 +95,7 @@
     }
     
     @include ui.disabled {
-      --d1-field-borderOpacity: calc(var(--d1-sys-opacity-outline) * var(--d1-sys-opacity-surface-disabled));
+      --d1-field-borderOpacity: calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled));
       
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
       

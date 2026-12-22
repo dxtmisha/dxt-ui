@@ -66,6 +66,7 @@ const eventsNames: StorybookSlots = [
   // :eventsList [!] System label / Системная метка
   { name: 'click', description: `Full click event with MouseEvent/ Полное событие клика с MouseEvent`, properties: [{ name: 'event', type: 'MouseEvent' }, { name: 'value', type: 'EventClickValue' }] },
   { name: 'clickLite', description: `Lightweight click event/ Упрощённое событие клика`, properties: [{ name: 'value', type: 'EventClickValue' }] },
+  { name: 'clickTo', description: `Navigation by the to property was requested/ Запрошен переход по свойству to`, properties: [{ name: 'value', type: 'EventClickValue' }] },
   { name: 'more', description: `Show more button click event / Событие клика по кнопке «Показать еще»`, properties: [{ name: 'event', type: 'MouseEvent' }, { name: 'options?', type: 'EventClickValue | undefined' }] },
   { name: 'moreLite', description: `Lightweight show more event / Упрощённое событие «Показать еще»`, properties: [{ name: 'options?', type: 'EventClickValue | undefined' }] },
   { name: 'morePrev', description: `Show previous button click event / Событие клика по кнопке «Показать предыдущие»`, properties: [{ name: 'event', type: 'MouseEvent' }, { name: 'options?', type: 'EventClickValue | undefined' }] },

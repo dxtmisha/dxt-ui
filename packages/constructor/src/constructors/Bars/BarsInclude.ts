@@ -11,6 +11,7 @@ import {
 } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
+import { EventClickInclude } from '../../classes/EventClickInclude'
 
 import type { ComponentIncludeExtra, ComponentIncludeProps } from '../../types/componentInclude'
 import type { EventClickValue } from '../../types/eventClickTypes'
@@ -99,8 +100,23 @@ export class BarsInclude<
    * @param value payload with { type, value, detail } / данные события с { type, value, detail }
    */
   readonly onClick = (event: MouseEvent, value: EventClickValue): void => {
-    this.emits?.('bars', event, value)
-    this.emits?.('barsLite', value)
+    EventClickInclude.forward(this.emits, 'bars', event, value)
+
+    if (
+      value.type === 'back'
+      || value.value === 'back'
+    ) {
+      this.emits?.('barsBack', value)
+    }
+  }
+
+  /**
+   * Re-emits route navigation of a bar button as `barsTo` /
+   * Пробрасывает переход по маршруту из кнопки панели как `barsTo`
+   * @param value click payload / данные события клика
+   */
+  readonly onClickTo = (value: EventClickValue): void => {
+    EventClickInclude.forwardTo(this.emits, 'bars', value)
 
     if (
       value.type === 'back'
@@ -128,7 +144,8 @@ export class BarsInclude<
         description: props.barsDescription,
         backHide: props.barsBackHide,
         bars: props.barsList,
-        onClick: this.onClick
+        onClick: this.onClick,
+        onClickTo: this.onClickTo
       }
     ) as Partial<ConstrBind<PropsExtra>>
   }

@@ -6,5 +6,5 @@
   "background-color": "{sys.palette.inverseSurface}",
   "background-opacity": "{sys.opacity.overlay}",
   "border-color": "{sys.palette.inverseSurface}",
-  "border-opacity": "{sys.opacity.outline}"
+  "border-opacity": "{sys.opacity.border}"
 }

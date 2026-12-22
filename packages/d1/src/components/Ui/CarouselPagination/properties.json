@@ -8,7 +8,7 @@
     "backdrop-filter": "{sys.blur.sm}"
   },
   "main": "{d.carouselPagination}",
-  "gap": "{sys.spacing.xs}",
+  "gap": "{sys.spacing.md}",
   "focus-visible": {
     "outline": "{outline.md}"
   },

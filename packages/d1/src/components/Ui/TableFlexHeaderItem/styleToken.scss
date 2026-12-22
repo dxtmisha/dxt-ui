@@ -14,7 +14,7 @@
     --d1-tableFlexHeaderItem-borderStyleX: dashed;
     --d1-tableFlexHeaderItem-borderWidth: var(--d1-sys-spacing-outline);
     --d1-tableFlexHeaderItem-borderColor: var(--d1-sys-palette-outline);
-    --d1-tableFlexHeaderItem-borderOpacity: var(--d1-sys-opacity-outline);
+    --d1-tableFlexHeaderItem-borderOpacity: var(--d1-sys-opacity-border);
     
     @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
     @include ui.paddingY(#{var(--d1-sys-spacing-x)});

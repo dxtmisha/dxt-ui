@@ -193,6 +193,8 @@ export class Bars extends DesignLogicAbstract<
           },
           iconDir: true,
           value: 'back',
+          // The click handler is not called for a `to` button, so the action mode closes here
+          onClickTo: () => this.i('action').close(),
           class: [
             this.i('windowClasses').get().close,
             this.i('motionTransformClasses').get().close
@@ -282,7 +284,8 @@ export class Bars extends DesignLogicAbstract<
     return mergeProps(
       {
         isSkeleton: this.props.isSkeleton,
-        onClick
+        onClick,
+        onClickTo: this.i('event').onClickTo
       },
       this.props.buttonAttrs ?? {},
       item ?? {},

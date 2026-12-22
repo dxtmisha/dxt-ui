@@ -26,7 +26,7 @@
     outline: none;
     
     border-radius: var(--d1-sys-rounded-lg);
-    @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
     
     transition-duration: var(--d-sys-transitionDuration-fade-enter);
     transition-property: background-color, background-image, border, box-shadow;

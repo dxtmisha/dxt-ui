@@ -25,6 +25,10 @@ export type EventClickEmits = {
   clickLite: [
     value: EventClickValue
   ]
+  /** Navigation by the to property was requested/ Запрошен переход по свойству to */
+  clickTo: [
+    value: EventClickValue
+  ]
 }
 
 /**

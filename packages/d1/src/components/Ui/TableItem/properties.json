@@ -3,7 +3,7 @@
   "border-styleX": "dashed",
   "border-width": "{sys.spacing.outline}",
   "border-color": "{sys.palette.outline}",
-  "border-opacity": "{sys.opacity.outline}",
+  "border-opacity": "{sys.opacity.border}",
   "paddingX": "{sys.spacing.xs}",
   "paddingY": "{sys.spacing.x}",
   "link|font": "{font.bodyMedium}",

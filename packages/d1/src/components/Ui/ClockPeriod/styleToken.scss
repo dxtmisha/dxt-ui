@@ -22,7 +22,7 @@
     
     border-radius: var(--d1-sys-rounded-md);
     @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-    @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
     
     &__item {
       @include ui.paddingX(#{var(--d1-sys-spacing-md)});
@@ -41,7 +41,7 @@
       @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
       
       @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-      @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
       
       @include ui.hover('.d1-clockPeriod') {
         @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
@@ -72,7 +72,7 @@
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
       
-      @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-outline) * var(--d1-sys-opacity-surface-disabled))}); @include ui.borderColor('init');
+      @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled))}); @include ui.borderColor('init');
       
       & .d1-clockPeriod__item {
         @include ui.color(#{var(--d1-sys-palette-onSurface)});
@@ -80,7 +80,7 @@
         
         @include ui.backgroundOpacity(#{0}); @include ui.backgroundColor('init');
         
-        @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-outline) * var(--d1-sys-opacity-surface-disabled))}); @include ui.borderColor('init');
+        @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled))}); @include ui.borderColor('init');
       }
     }
   }

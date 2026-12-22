@@ -168,7 +168,7 @@ export class List extends DesignLogicAbstract<
         lazy: this.props.lazy,
         lazyMargin: this.props.lazyMargin,
         lazyCacheHeight: this.props.lazyCacheHeight,
-        onClick: this.i('event').onClick
+        ...EventClickInclude.getForwardBinds(this.i('event'))
       },
       this.props.itemAttrs ?? {},
       {

@@ -13,6 +13,6 @@
   "outline": {
     "width": "{sys.spacing.outline}",
     "color": "{sys.palette.outline}",
-    "opacity": "{sys.opacity.outline}"
+    "opacity": "{sys.opacity.border}"
   }
 }

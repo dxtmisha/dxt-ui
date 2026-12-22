@@ -141,4 +141,19 @@ describe('BreadcrumbItemInclude (isolated class)', () => {
     expect(updatedItems[1]?.getAttribute('data-readonly')).toBe('false')
     expect(updatedItems[0]?.getAttribute('data-skeleton')).toBe('true')
   })
+
+  it('should forward the router navigation event of an item as clickTo only', () => {
+    const emits = vi.fn()
+    const include = new BreadcrumbItemInclude(
+      { list: [] },
+      new DesignName('d1.breadcrumbs'),
+      new DesignComponents({ breadcrumbItem: MockBreadcrumbItem }),
+      emits as unknown as ConstrEmit<BreadcrumbItemEmitsInclude>
+    )
+    const value = { type: 'click', value: 'home', detail: undefined }
+
+    include.onClickTo(value)
+
+    expect(emits).toHaveBeenCalledExactlyOnceWith('clickTo', value)
+  })
 })

@@ -2,7 +2,7 @@
   "main": "{d.cell}",
   "border-width": "{sys.spacing.outline}",
   "border-color": "{sys.palette.outline}",
-  "border-opacity": "{sys.opacity.outline}",
+  "border-opacity": "{sys.opacity.border}",
   "gap": "{sys.spacing.md}",
   "#context": {
     "column-gap": "{sys.spacing.x}"

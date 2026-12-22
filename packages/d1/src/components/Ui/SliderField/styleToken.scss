@@ -34,7 +34,7 @@
       border-radius: var(--d1-sys-rounded-md);
       border-width: var(--d1-sys-spacing-outline);
       border-style: solid;
-      @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)}); @include ui.borderColor('init');
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)}); @include ui.borderColor('init');
       @include ui.paletteBorder(#{var(--d1-sys-palette-outline)});
       
       @include ui.focus('.d1-sliderField') {
@@ -69,7 +69,7 @@
       border-radius: var(--d1-sys-rounded-md);
       border-width: var(--d1-sys-spacing-outline);
       border-style: solid;
-      @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)}); @include ui.borderColor('init');
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)}); @include ui.borderColor('init');
       @include ui.paletteBorder(#{var(--d1-sys-palette-outline)});
     }
     

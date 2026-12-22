@@ -17,7 +17,7 @@
       "border-style": "solid",
       "border-width": "{sys.spacing.outline}",
       "border-color": "{sys.palette.outline}",
-      "border-opacity": "{sys.opacity.outline}"
+      "border-opacity": "{sys.opacity.border}"
     }
   },
   "disabled": {

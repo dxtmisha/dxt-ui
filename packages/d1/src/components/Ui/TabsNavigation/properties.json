@@ -2,7 +2,7 @@
   "main": "{d.tabsNavigation}",
   "borderWidth": "{sys.spacing.outline}",
   "borderColor": "{sys.palette.outline}",
-  "borderOpacity": "{sys.opacity.outline}",
+  "borderOpacity": "{sys.opacity.border}",
   "gap": "{sys.spacing.x}",
   "paddingY": "{sys.spacing.x}",
   "focus-visible": {

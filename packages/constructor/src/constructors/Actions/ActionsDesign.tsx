@@ -1,3 +1,4 @@
+import { EventClickInclude } from '../../classes/EventClickInclude'
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
@@ -247,7 +248,7 @@ export class ActionsDesign<
                 this.classes?.value.item,
                 className
               ],
-              onClick: this.item.i('event').onClick
+              ...EventClickInclude.getForwardBinds(this.item.i('event'))
             },
             buttonAttrs ?? {},
             item

@@ -11,6 +11,7 @@ import {
 } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
+import { EventClickInclude } from '../../classes/EventClickInclude'
 
 import type { ComponentIncludeProps } from '../../types/componentInclude'
 import type { EventClickValue } from '../../types/eventClickTypes'
@@ -91,8 +92,17 @@ export class BreadcrumbItemInclude<
    * @param value click payload / данные события клика
    */
   readonly onClick = (event: MouseEvent, value: EventClickValue): void => {
-    this.emits?.('click', event, value)
-    this.emits?.('clickLite', value)
+    EventClickInclude.forward(this.emits, 'click', event, value)
+  }
+
+  /**
+   * Forwards the item router navigation event (`clickTo`) to the parent emitter.
+   *
+   * Перенаправляет событие перехода роутера по элементу (`clickTo`) в родительский эмиттер.
+   * @param value click payload / данные события клика
+   */
+  readonly onClickTo = (value: EventClickValue): void => {
+    EventClickInclude.forwardTo(this.emits, 'click', value)
   }
 
   /**
@@ -140,7 +150,8 @@ export class BreadcrumbItemInclude<
               readonly: index === lastIndex,
               isSkeleton: props.isSkeleton,
               class: this.naming.getSubClass('item'),
-              onClick: this.onClick
+              onClick: this.onClick,
+              onClickTo: this.onClickTo
             }),
             propsAttrs,
             extraAttrs,

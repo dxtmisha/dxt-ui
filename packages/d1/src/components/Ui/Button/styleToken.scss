@@ -438,7 +438,7 @@
         border-radius: inherit;
         border-width: var(--d1-sys-spacing-outline);
         border-style: solid;
-        @include ui.borderOpacity(#{var(--d1-sys-opacity-outline)}); @include ui.borderColor('init');
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-border)}); @include ui.borderColor('init');
         @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
         
         transition-timing-function: linear;

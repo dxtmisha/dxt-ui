@@ -35,7 +35,7 @@ const classList = computed(() => ({
   padding: ui.v('?layout.paddingY') ui.v('?layout.paddingX');
 
   border-width: 1px;
-  @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.outline'));
+  @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
   border-radius: ui.v('?sys.rounded.md');
 
   &--center {

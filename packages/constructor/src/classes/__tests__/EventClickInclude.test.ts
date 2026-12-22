@@ -90,6 +90,61 @@ describe('EventClickInclude', () => {
   })
 
   describe('Click event handling and router navigation', () => {
+    it.each(['ctrlKey', 'metaKey', 'shiftKey', 'altKey'])(
+      'should leave a %s activation of a to link to the browser',
+      (modifier) => {
+        const emits = vi.fn()
+        const include = new EventClickInclude({ to: '/profile' }, undefined, emits)
+        const anchor = document.createElement('a')
+        anchor.setAttribute('href', '/profile')
+
+        for (const event of [
+          new MouseEvent('click', { cancelable: true, [modifier]: true }),
+          new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, [modifier]: true })
+        ]) {
+          Object.defineProperty(event, 'target', { value: anchor })
+
+          if (event instanceof MouseEvent) {
+            include.onClick(event)
+          } else {
+            include.onKeydown(event)
+          }
+
+          expect(event.defaultPrevented).toBe(false)
+        }
+
+        expect(RouterItemRef.push).not.toHaveBeenCalled()
+        expect(emits).not.toHaveBeenCalled()
+      }
+    )
+
+    it('should still use the router for a modified click outside a link', () => {
+      const include = new EventClickInclude({ to: '/profile' }, undefined, vi.fn())
+      const event = new MouseEvent('click', { cancelable: true, metaKey: true })
+      Object.defineProperty(event, 'target', { value: document.createElement('button') })
+
+      include.onClick(event)
+
+      expect(RouterItemRef.push).toHaveBeenCalledWith('/profile')
+      expect(event.defaultPrevented).toBe(true)
+    })
+
+    it('should emit clickTo after navigation, including keyboard activation', () => {
+      const emits = vi.fn()
+      const include = new EventClickInclude(
+        { to: '/profile', value: 'item-1', detail: { count: 1 } },
+        undefined,
+        emits
+      )
+      const payload = { type: 'click', value: 'item-1', detail: { count: 1 } }
+
+      include.onClick(new MouseEvent('click', { cancelable: true }))
+      include.onKeydown(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }))
+
+      expect(RouterItemRef.push).toHaveBeenCalledTimes(2)
+      expect(emits.mock.calls).toEqual([['clickTo', payload], ['clickTo', payload]])
+    })
+
     it('should perform router push and prevent default on click when to prop is provided and enabled', () => {
       const event = new MouseEvent('click', { cancelable: true })
       const preventDefaultSpy = vi.spyOn(event, 'preventDefault')
@@ -99,7 +154,8 @@ describe('EventClickInclude', () => {
       include.onClick(event)
       expect(RouterItemRef.push).toHaveBeenCalledWith('/profile')
       expect(preventDefaultSpy).toHaveBeenCalledTimes(1)
-      expect(emits).not.toHaveBeenCalled()
+      expect(emits).not.toHaveBeenCalledWith('click', expect.anything(), expect.anything())
+      expect(emits).not.toHaveBeenCalledWith('clickLite', expect.anything())
     })
 
     it('should not perform router push when enabled state is false', () => {
@@ -261,7 +317,7 @@ describe('EventClickInclude', () => {
       include.onClick(event)
       expect(RouterItemRef.push).toHaveBeenCalledWith({ name: 'profile' })
       expect(event.defaultPrevented).toBe(true)
-      expect(emits).not.toHaveBeenCalled()
+      expect(emits).toHaveBeenCalledExactlyOnceWith('clickTo', expect.anything())
     })
 
     it('should still emit click when target is an <a> element without href', () => {
@@ -390,7 +446,7 @@ describe('EventClickInclude', () => {
       includeTo.onKeydown(toEvent)
       expect(RouterItemRef.push).toHaveBeenCalledWith('/profile')
       expect(toEvent.defaultPrevented).toBe(true)
-      expect(emits).not.toHaveBeenCalled()
+      expect(emits).toHaveBeenCalledExactlyOnceWith('clickTo', { type: 'click', value: 'card', detail: undefined })
     })
 
     it('should trigger onClick on Space key and ignore Enter during IME composition', () => {
@@ -555,6 +611,35 @@ describe('EventClickInclude', () => {
           onKeydown: (event: KeyboardEvent, options?: EventClickValue) => void
         }
       >()
+    })
+  })
+
+  describe('forwarding of child events', () => {
+    it('should re-emit a click and a route navigation under the given name', () => {
+      const emits = vi.fn()
+      const event = new MouseEvent('click')
+      const options = { type: 'button', value: 'save', detail: undefined }
+
+      EventClickInclude.forward(emits, 'actions', event, options)
+      EventClickInclude.forwardTo(emits, 'actions', options)
+
+      expect(emits.mock.calls).toEqual([
+        ['actions', event, options],
+        ['actionsLite', options],
+        ['actionsTo', options]
+      ])
+    })
+
+    it('should give a child both handlers that emit through the parent', () => {
+      const emits = vi.fn()
+      const include = new EventClickInclude(undefined, undefined, emits)
+      const binds = EventClickInclude.getForwardBinds(include)
+      const options = { type: 'button', value: 'save', detail: undefined }
+
+      binds.onClickTo?.(options)
+
+      expect(binds.onClick).toBe(include.onClick)
+      expect(emits).toHaveBeenCalledWith('clickTo', options)
     })
   })
 })

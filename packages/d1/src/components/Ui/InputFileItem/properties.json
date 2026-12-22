@@ -42,7 +42,7 @@
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.disabled}",
     "background-opacity": "{sys.opacity.disabled}",
-    "border-opacity": "calc({sys.opacity.outline} * {sys.opacity.surface.disabled})",
+    "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})",
     "#label": {
       "color-opacity": "{sys.opacity.surface.disabled}"
     },

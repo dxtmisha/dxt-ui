@@ -112,6 +112,7 @@ export abstract class TabsNavigationDesignAbstract<
           key: item.index,
           id: this.item.i('ids').getIdByValue(item.value),
           onClick: this.item.onClick,
+          onClickTo: this.item.i('event').onClickTo,
           class: [
             itemClass,
             isSelected ? props.classItemSelected : undefined

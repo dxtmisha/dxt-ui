@@ -39,3 +39,21 @@ Event fires when clicking on the component, passing only data without the origin
 
 **Parameters:**
 - `value: EventClickValue` — object with component data
+
+### `clickTo`
+
+Event fires when the component starts router navigation by the `to` property, without waiting for it to finish. In this case `click` and `clickLite` do not fire. It does not fire when the component is disabled or read-only.
+
+A click with Ctrl, Cmd, Shift or Alt on a component rendered as a link is left to the browser (new tab or window), so `clickTo` does not fire.
+
+**Parameters:**
+- `value: EventClickValue` — object with component data
+
+<Source
+    code={`
+<template>
+  <Component to="/profile" @click-to="({ value }) => console.log('Navigated:', value)"/>
+</template>
+  `}
+    language="html"
+/>

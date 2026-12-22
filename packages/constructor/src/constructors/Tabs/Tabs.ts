@@ -96,6 +96,7 @@ export class Tabs extends DesignLogicAbstract<
         () => ({
           'selected': this.i('selected').item.value,
           'onClick': this.onClick,
+          'onClickTo': this.onClickTo,
           'onUpdate:selected': this.onUpdateSelected
         })
       ]
@@ -113,6 +114,16 @@ export class Tabs extends DesignLogicAbstract<
       getValue: () => this.i('event').expose.getValue?.(),
       getDetail: () => this.i('event').expose.getDetail?.()
     }
+  }
+
+  /**
+   * Re-emits route navigation of a tab.
+   *
+   * Пробрасывает переход по маршруту из вкладки.
+   * @param options click payload / данные события клика
+   */
+  protected readonly onClickTo = (options: EventClickValue): void => {
+    this.i('event').onClickTo(options)
   }
 
   /**

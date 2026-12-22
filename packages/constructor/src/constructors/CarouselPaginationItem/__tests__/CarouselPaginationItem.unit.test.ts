@@ -129,7 +129,7 @@ describe('CarouselPaginationItem (orchestrator unit)', () => {
       props.readonly = true
       expect(instance.getTabindex()).toBe(-1)
       expect(instance.aria.tabindex).toBe(-1)
-      expect(instance.aria['aria-disabled']).toBeUndefined()
+      expect(instance.aria['aria-disabled']).toBe('true')
       expect(instance.binds.disabled).toBeUndefined()
 
       props.readonly = false
@@ -187,6 +187,31 @@ describe('CarouselPaginationItem (orchestrator unit)', () => {
       expect(second.instance.getTabindex()).toBe(-1)
       expect(second.instance.aria['aria-selected']).toBe('false')
       expect(second.instance.binds.disabled).toBe(true)
+    })
+  })
+
+  describe('Index fallback, link props and hidden scale', () => {
+    it('should use index as value, label and slot data when value is omitted', () => {
+      const { instance } = createInstance({ value: undefined, index: 4 })
+
+      expect(instance.binds['data-value']).toBe(4)
+      expect(instance.getLabel()).toBe('Slide 4')
+      expect(instance.slotData.value).toBe(4)
+    })
+
+    it('should not put href on the button', () => {
+      const { instance } = createInstance({ href: '#slide' })
+
+      expect(instance.binds.href).toBeUndefined()
+    })
+
+    it('should drop a selected item with scale "none" from the tab order', () => {
+      const { instance, props } = createInstance({ selected: true, scale: 'none' })
+
+      expect(instance.getTabindex()).toBe(-1)
+
+      props.scale = 'md'
+      expect(instance.getTabindex()).toBe(0)
     })
   })
 

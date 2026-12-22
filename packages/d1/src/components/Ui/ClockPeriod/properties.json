@@ -4,14 +4,14 @@
   "color": "{sys.palette.onSurface}",
   "color-opacity": "{sys.opacity.surface.high}",
   "border-color": "{sys.palette.outline}",
-  "border-opacity": "{sys.opacity.outline}",
+  "border-opacity": "{sys.opacity.border}",
   "border-radius": "{sys.rounded.md}",
   "background-color": "{sys.palette.surface}",
   "overflow": "hidden",
   "#item": {
     "link|font": "{font.labelLarge}",
     "border-color": "{sys.palette.outline}",
-    "border-opacity": "{sys.opacity.outline}",
+    "border-opacity": "{sys.opacity.border}",
     "paddingX": "{sys.spacing.md}",
     "paddingY": "{sys.spacing.xs}",
     "min-width": "{ref.spacing.12}",
@@ -37,12 +37,12 @@
   "~disabled": {
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.disabled}",
-    "border-opacity": "calc({sys.opacity.outline} * {sys.opacity.surface.disabled})",
+    "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})",
     "#item": {
       "color": "{sys.palette.onSurface}",
       "color-opacity": "{sys.opacity.surface.disabled}",
       "background-opacity": "0",
-      "border-opacity": "calc({sys.opacity.outline} * {sys.opacity.surface.disabled})"
+      "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})"
     }
   },
   "@@palette": "{palette}"
