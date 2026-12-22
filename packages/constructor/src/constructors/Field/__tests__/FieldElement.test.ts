@@ -15,22 +15,23 @@ describe('FieldElement', () => {
     it('should initialize, resolve inputElement on mount, react to element ref changes, and clean up on unmount', async () => {
       const mockInput = document.createElement('input')
       mockInput.setAttribute('data-length', '10')
-      const mockLabel = document.createElement('label')
-      mockLabel.appendChild(mockInput)
+      const mockContainer = document.createElement('div')
+      mockContainer.appendChild(mockInput)
 
-      const labelRef = ref<HTMLLabelElement | undefined>(mockLabel)
+      const containerRef = ref<HTMLDivElement | undefined>(mockContainer)
       const scope = effectScope()
       let fieldElement!: FieldElement
 
       scope.run(() => {
-        fieldElement = new FieldElement({}, labelRef)
+        fieldElement = new FieldElement({}, containerRef)
       })
       cleanups.push(() => scope.stop())
 
       expect(fieldElement.inputElement.value).toBeUndefined()
       expectTypeOf(fieldElement.id).toEqualTypeOf<string>()
       expectTypeOf(fieldElement.forId).toEqualTypeOf<string | undefined>()
-      expectTypeOf(fieldElement.tag).toEqualTypeOf<'div' | 'label'>()
+      expectTypeOf(fieldElement.labelTag).toEqualTypeOf<'label' | 'span'>()
+      expectTypeOf(fieldElement.tag).toEqualTypeOf<'div'>()
 
       scope.run(() => {
         fieldElement.onMounted()
@@ -40,19 +41,19 @@ describe('FieldElement', () => {
 
       const nextInput = document.createElement('input')
       nextInput.setAttribute('data-length', '20')
-      const nextLabel = document.createElement('label')
-      nextLabel.appendChild(nextInput)
+      const nextContainer = document.createElement('div')
+      nextContainer.appendChild(nextInput)
 
-      labelRef.value = nextLabel
+      containerRef.value = nextContainer
       await nextTick()
       expect(fieldElement.inputElement.value).toBe(nextInput)
 
-      labelRef.value = undefined
+      containerRef.value = undefined
       await nextTick()
       expect(fieldElement.inputElement.value).toBeUndefined()
 
       fieldElement.stopWatch()
-      labelRef.value = mockLabel
+      containerRef.value = mockContainer
       await nextTick()
       expect(fieldElement.inputElement.value).toBeUndefined()
     })
@@ -60,10 +61,10 @@ describe('FieldElement', () => {
     it('should skip deferred nextTick update if unmounted before nextTick resolves', async () => {
       const mockInput = document.createElement('input')
       mockInput.setAttribute('data-length', '5')
-      const mockLabel = document.createElement('label')
-      mockLabel.appendChild(mockInput)
+      const mockContainer = document.createElement('div')
+      mockContainer.appendChild(mockInput)
 
-      const fieldElement = new FieldElement({}, ref(mockLabel))
+      const fieldElement = new FieldElement({}, ref(mockContainer))
       fieldElement.onMounted()
       fieldElement.stopAll()
 
@@ -80,13 +81,21 @@ describe('FieldElement', () => {
       expect(FieldElement.isClassic({ classic: true, basic: true })).toBe(false)
       expect(FieldElement.isClassic({ classic: true, tonal: true })).toBe(false)
 
-      const classicField = new FieldElement({ classic: true }, ref(undefined))
+      const classicField = new FieldElement({ classic: true, label: 'Name' }, ref(undefined))
       expect(classicField.tag).toBe('div')
+      expect(classicField.labelTag).toBe('span')
       expect(classicField.forId).toBeUndefined()
 
-      const nonClassicField = new FieldElement({ classic: false }, ref(undefined))
-      expect(nonClassicField.tag).toBe('label')
+      const nonClassicField = new FieldElement({ classic: false, label: 'Name' }, ref(undefined))
+      expect(nonClassicField.tag).toBe('div')
+      expect(nonClassicField.labelTag).toBe('label')
       expect(nonClassicField.forId).toBe(nonClassicField.id)
+
+      expect(new FieldElement({ classic: false, label: 0 }, ref(undefined)).labelTag).toBe('label')
+      expect(new FieldElement({ classic: false, label: '0' }, ref(undefined)).labelTag).toBe('label')
+      expect(new FieldElement({ classic: false, label: '' }, ref(undefined)).labelTag).toBe('span')
+      expect(new FieldElement({ classic: false, label: '   ' }, ref(undefined)).labelTag).toBe('span')
+      expect(new FieldElement({ classic: false }, ref(undefined)).labelTag).toBe('span')
     })
   })
 

@@ -222,10 +222,8 @@ src/classes/SuffixInclude.ts
 src/constructors/Field/FieldElement.ts
 src/constructors/Field/FieldIcons.ts
 src/constructors/Field/FieldSpace.ts
-src/constructors/Field/FieldSize.ts
 src/constructors/Field/Field.ts
 src/constructors/Field/FieldDesign.tsx
-src/constructors/Field/FieldInclude.ts
 src/classes/AreaInclude.ts
 src/constructors/Header/Header.ts
 src/constructors/Header/HeaderDesign.tsx
@@ -469,3 +467,5 @@ src/constructors/Window/WindowStyles.ts
 src/constructors/Window/WindowVerification.ts
 src/constructors/Window/Window.ts
 src/constructors/Window/WindowDesign.tsx
+src/constructors/Field/FieldSize.ts
+src/constructors/Field/FieldInclude.ts

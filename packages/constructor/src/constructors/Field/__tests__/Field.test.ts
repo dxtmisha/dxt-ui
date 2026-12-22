@@ -269,6 +269,36 @@ describe('Field component integration', () => {
     expect(root.querySelector('.mock-field-message')?.id).toBe('err-msg')
   })
 
+  it('should emit a single cancel click without icon ligature text inside non-classic label', async () => {
+    const { container, emittedClicks } = await mountField(
+      {
+        classic: false,
+        outlined: true,
+        id: 'outlined-cancel',
+        label: 'Search Field',
+        icon: 'search',
+        iconTrailing: 'visibility',
+        cancel: 'always',
+        iconClose: 'close'
+      },
+      {
+        default: control => h('input', { ...control.binds, type: 'text' })
+      }
+    )
+
+    const root = container.firstElementChild as HTMLElement
+    const label = root.querySelector('label') as HTMLLabelElement
+    const cancelButton = root.querySelector('[data-event-type="cancel"]') as HTMLButtonElement
+
+    expect(root.tagName).toBe('DIV')
+    expect(label.getAttribute('for')).toBe('outlined-cancel')
+    expect(label.textContent).toBe('Search Field')
+
+    cancelButton.click()
+    expect(emittedClicks).toHaveLength(1)
+    expect((emittedClicks[0]?.[1] as { type: string }).type).toBe('cancel')
+  })
+
   it('should clean up window resize listeners when unmounted', async () => {
     const addSpy = vi.spyOn(window, 'addEventListener')
     const removeSpy = vi.spyOn(window, 'removeEventListener')

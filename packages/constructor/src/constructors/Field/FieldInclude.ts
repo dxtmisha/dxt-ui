@@ -114,7 +114,7 @@ export class FieldInclude extends ComponentIncludeAbstract<
    */
   protected resetFocus(): void {
     const element = unref(
-      (this.element.value as { elementHtml?: HTMLLabelElement } | undefined)?.elementHtml
+      (this.element.value as { elementHtml?: HTMLDivElement } | undefined)?.elementHtml
     )
 
     if (element) {
@@ -190,9 +190,9 @@ export class FieldInclude extends ComponentIncludeAbstract<
   }
 
   /**
-   * Keydown event trigger function when pressing the space bar or enter key.
+   * Keydown event trigger function when pressing the Enter key.
    *
-   * Функция вызова события клавиш при нажатии на пробел или клавишу Enter.
+   * Функция вызова события клавиш при нажатии на клавишу Enter.
    * @param event event object / объект события
    * @param options clicked element configuration / конфигурация кликнутого элемента
    */

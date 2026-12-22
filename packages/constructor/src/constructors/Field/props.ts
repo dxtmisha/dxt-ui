@@ -68,7 +68,7 @@ export type FieldPropsBasic<
     /** Unique identifier for the field / Уникальный идентификатор для поля */
     id?: string | number
 
-    /** Whether the counter is positioned at the top / Находится ли счетчик сверху */
+    /** Whether the counter is positioned at the top (works only in the classic style) / Находится ли счетчик сверху (работает только в стиле classic) */
     counterTop?: boolean
 
     /** Whether to show the cancel button / Показывать ли кнопку отмены */

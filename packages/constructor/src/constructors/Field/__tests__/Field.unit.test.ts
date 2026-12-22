@@ -46,7 +46,7 @@ function createField(
 ) {
   const scope = effectScope()
   const props = reactive<FieldProps>({ ...properties })
-  const element = ref<HTMLLabelElement | undefined>()
+  const element = ref<HTMLDivElement | undefined>()
   const naming = new DesignName('d1.field')
 
   let instance!: InspectableField
@@ -308,7 +308,7 @@ describe('Field (unit)', () => {
 
       const Host = defineComponent({
         setup() {
-          const element = ref<HTMLLabelElement | undefined>()
+          const element = ref<HTMLDivElement | undefined>()
           fieldInstance = new InspectableField(
             props,
             element,
@@ -319,7 +319,7 @@ describe('Field (unit)', () => {
             { size: SpyFieldSize }
           )
 
-          return () => h('label', { ref: element }, String(props.label ?? ''))
+          return () => h('div', { ref: element }, String(props.label ?? ''))
         }
       })
 

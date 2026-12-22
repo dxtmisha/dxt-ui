@@ -32,7 +32,7 @@ export class FieldSize extends FrameAbstract {
    * @param naming component naming helper / помощник именования компонента
    */
   constructor(
-    protected readonly element: Ref<HTMLLabelElement | undefined>,
+    protected readonly element: Ref<HTMLDivElement | undefined>,
     protected readonly naming: DesignName
   ) {
     super()

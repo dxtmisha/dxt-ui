@@ -274,7 +274,11 @@ export const FieldTestStates: Story = {
     await expect(items[0]).toHaveClass('d1-field--block')
     await expect(items[0]).toHaveClass('d1-field--validation')
 
-    await expect(items[1].tagName).toBe('LABEL')
+    await expect(items[1].tagName).toBe('DIV')
+    await expect(items[1].getAttribute('for')).toBeNull()
+    await expect(items[1].querySelector('label.d1-field__body__title__label__text')?.getAttribute('for')).toBe(
+      items[1].querySelector('input')?.id
+    )
     await expect(items[1]).toHaveClass('d1-field--outlined')
     await expect(items[1]).not.toHaveClass('d1-field--validation')
 

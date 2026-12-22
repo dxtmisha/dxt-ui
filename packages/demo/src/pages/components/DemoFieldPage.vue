@@ -712,49 +712,51 @@ const handleFormReset = (): void => {
           </DemoFlex>
 
           <DemoBox data-testid="interactive-field-box">
-            <D1Field
-              :classic="interactiveStyle === 'classic'"
-              :outlined="interactiveStyle === 'outlined'"
-              :filled="interactiveStyle === 'filled'"
-              :tonal="interactiveStyle === 'tonal'"
-              :boxed="interactiveStyle === 'boxed'"
-              :basic="interactiveStyle === 'basic'"
-              :focus="interactiveFocus"
-              :selected="interactiveSelected"
-              :disabled="interactiveDisabled"
-              :readonly="interactiveReadonly"
-              :loading="interactiveLoading"
-              :warning="Boolean(interactiveWarning)"
-              :warning-message="interactiveWarning"
-              :validation-message="interactiveValidation"
-              :force-show-message="interactiveForceShow"
-              :is-skeleton="interactiveSkeleton"
-              :blur="interactiveBlur"
-              :counter-top="interactiveCounterTop"
-              :is-value="Boolean(interactiveValue)"
-              :cancel-show="Boolean(interactiveValue)"
-              :value="interactiveValue"
-              :detail="{ source: 'demo-field' }"
-              :index="1"
-              :counter="interactiveValue.length"
-              :maxlength="50"
-              counter-show
-              label="Interactive Field"
-              prefix=">"
-              suffix="txt"
-              icon="edit"
-              helper-message="Type or click clear icon"
-              @click="handleFieldClick"
-              @click-lite="handleFieldClickLite"
-            >
-              <template #default="{ binds }">
-                <input
-                  v-model="interactiveValue"
-                  v-bind="binds"
-                  type="text"
-                />
-              </template>
-            </D1Field>
+            <D1Skeleton :active="interactiveSkeleton">
+              <D1Field
+                :classic="interactiveStyle === 'classic'"
+                :outlined="interactiveStyle === 'outlined'"
+                :filled="interactiveStyle === 'filled'"
+                :tonal="interactiveStyle === 'tonal'"
+                :boxed="interactiveStyle === 'boxed'"
+                :basic="interactiveStyle === 'basic'"
+                :focus="interactiveFocus"
+                :selected="interactiveSelected"
+                :disabled="interactiveDisabled"
+                :readonly="interactiveReadonly"
+                :loading="interactiveLoading"
+                :warning="Boolean(interactiveWarning)"
+                :warning-message="interactiveWarning"
+                :validation-message="interactiveValidation"
+                :force-show-message="interactiveForceShow"
+                :is-skeleton="interactiveSkeleton"
+                :blur="interactiveBlur"
+                :counter-top="interactiveCounterTop"
+                :is-value="Boolean(interactiveValue)"
+                :cancel-show="Boolean(interactiveValue)"
+                :value="interactiveValue"
+                :detail="{ source: 'demo-field' }"
+                :index="1"
+                :counter="interactiveValue.length"
+                :maxlength="50"
+                counter-show
+                label="Interactive Field"
+                prefix=">"
+                suffix="txt"
+                icon="edit"
+                helper-message="Type or click clear icon"
+                @click="handleFieldClick"
+                @click-lite="handleFieldClickLite"
+              >
+                <template #default="{ binds }">
+                  <input
+                    v-model="interactiveValue"
+                    v-bind="binds"
+                    type="text"
+                  />
+                </template>
+              </D1Field>
+            </D1Skeleton>
           </DemoBox>
 
           <DemoBox>

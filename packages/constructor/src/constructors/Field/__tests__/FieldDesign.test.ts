@@ -100,7 +100,7 @@ async function mountFieldDesign(
     ...initialProps
   })
 
-  let exposed!: FieldExpose & { elementHtml: { value: HTMLLabelElement | undefined } }
+  let exposed!: FieldExpose & { elementHtml: { value: HTMLDivElement | undefined } }
 
   const Inner = defineComponent({
     inheritAttrs: false,
@@ -128,7 +128,7 @@ async function mountFieldDesign(
         }
       })
 
-      exposed = design.expose() as unknown as FieldExpose & { elementHtml: { value: HTMLLabelElement | undefined } }
+      exposed = design.expose() as unknown as FieldExpose & { elementHtml: { value: HTMLDivElement | undefined } }
       return design.render()
     }
   })
@@ -166,17 +166,20 @@ describe('FieldDesign', () => {
     expect(root.querySelector('.mock-field-label')?.getAttribute('for')).toBe('classic-id')
     expect(root.querySelector('.d1-field__body')).not.toBeNull()
     expect(root.querySelector('.d1-field__body__title')?.getAttribute('aria-hidden')).toBe('true')
+    expect(root.querySelector('.d1-field__body__title__label__text')?.tagName).toBe('SPAN')
     expect(root.querySelector('.d1-field__required')?.getAttribute('aria-hidden')).toBe('true')
     expect(root.querySelector('.d1-field__body__border')).not.toBeNull()
   })
 
-  it('should render non-classic label container with for attribute and merge external attrs/classes/styles', async () => {
+  it('should render non-classic div container with inner label for attribute and exclude icon ligatures from label text', async () => {
     const { container } = await mountFieldDesign(
       {
         classic: false,
         outlined: true,
         id: 'outlined-id',
-        label: 'Outlined Label'
+        label: 'Outlined Label',
+        icon: 'search',
+        iconTrailing: 'visibility'
       },
       {},
       {
@@ -187,8 +190,12 @@ describe('FieldDesign', () => {
     )
 
     const root = container.firstElementChild as HTMLElement
-    expect(root.tagName).toBe('LABEL')
-    expect(root.getAttribute('for')).toBe('outlined-id')
+    const inlineLabel = root.querySelector('.d1-field__body__title__label__text') as HTMLElement
+    expect(root.tagName).toBe('DIV')
+    expect(root.getAttribute('for')).toBeNull()
+    expect(inlineLabel.tagName).toBe('LABEL')
+    expect(inlineLabel.getAttribute('for')).toBe('outlined-id')
+    expect(inlineLabel.textContent).toBe('Outlined Label')
     expect(root.classList.contains('d1-field')).toBe(true)
     expect(root.classList.contains('d1-field--outlined')).toBe(true)
     expect(root.classList.contains('external-class')).toBe(true)
@@ -196,6 +203,30 @@ describe('FieldDesign', () => {
     expect(root.getAttribute('data-test')).toBe('field-attr')
     expect(root.querySelector('.d1-field__body__title')?.getAttribute('aria-hidden')).toBeNull()
     expect(root.querySelector('.mock-field-label')).toBeNull()
+  })
+
+  it('should render span instead of empty label when non-classic label is empty or whitespace', async () => {
+    const { container, props } = await mountFieldDesign({
+      classic: false,
+      outlined: true,
+      id: 'empty-label-id',
+      label: ''
+    })
+
+    const inlineTitle = container.querySelector('.d1-field__body__title__label__text') as HTMLElement
+    expect(inlineTitle.tagName).toBe('SPAN')
+    expect(inlineTitle.getAttribute('for')).toBeNull()
+
+    props.label = '   '
+    await nextTick()
+    expect(container.querySelector('.d1-field__body__title__label__text')?.tagName).toBe('SPAN')
+
+    props.label = 0
+    await nextTick()
+    const zeroLabel = container.querySelector('.d1-field__body__title__label__text') as HTMLElement
+    expect(zeroLabel.tagName).toBe('LABEL')
+    expect(zeroLabel.getAttribute('for')).toBe('empty-label-id')
+    expect(zeroLabel.textContent).toBe('0')
   })
 
   it('should omit invalid min-width inline style and mark space input aria-hidden when inputElement is absent for caption space', async () => {
@@ -262,5 +293,45 @@ describe('FieldDesign', () => {
     expect(container.querySelector('.mock-progress')).not.toBeNull()
     expect(container.querySelector('.mock-field-message')?.textContent).toBe('Amount in USD')
     expect(container.querySelectorAll('.mock-icon')).toHaveLength(2)
+  })
+
+  it('should delegate body clicks to input focus while skipping interactive controls and disabled fields', async () => {
+    const { container, props } = await mountFieldDesign(
+      {
+        classic: false,
+        outlined: true,
+        id: 'delegate-field',
+        label: 'Delegate',
+        cancel: 'always',
+        iconClose: 'close'
+      },
+      {
+        default: control => h('input', control.binds),
+        leading: () => h('a', { href: '#lead', class: 'slot-link' }, 'Link')
+      }
+    )
+
+    const body = container.querySelector('.d1-field__body') as HTMLElement
+    const input = container.querySelector('input') as HTMLInputElement
+    const cancelButton = container.querySelector('[data-event-type="cancel"]') as HTMLElement
+    const slotLink = container.querySelector('.slot-link') as HTMLElement
+    const focusSpy = vi.spyOn(input, 'focus')
+
+    cancelButton.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    expect(focusSpy).not.toHaveBeenCalled()
+
+    slotLink.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    expect(focusSpy).not.toHaveBeenCalled()
+
+    input.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    expect(focusSpy).not.toHaveBeenCalled()
+
+    body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    expect(focusSpy).toHaveBeenCalledTimes(1)
+
+    props.disabled = true
+    await nextTick()
+    body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    expect(focusSpy).toHaveBeenCalledTimes(1)
   })
 })

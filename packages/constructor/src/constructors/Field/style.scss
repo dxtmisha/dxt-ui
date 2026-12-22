@@ -251,6 +251,7 @@
       @include ui.translateY(ui.v('??sys.half'));
 
       &__left {
+        flex-shrink: 0;
         order: 12;
       }
 
@@ -268,6 +269,7 @@
       }
 
       &__right {
+        flex-shrink: 0;
         order: 84;
       }
 
@@ -457,8 +459,8 @@
   &--filled {
     @include ui.initByCustom('sys.shift', calc(ui.v('??sys.half') / 3));
     @include shiftMixin($this) {
-      @include ui.initByCustom('sys.title.shift', ui.v('??sys.shift'));
-      @include ui.initByCustom('sys.title.scale', .875);
+      @include ui.initByCustom('sys.title.shift', calc(ui.v('??sys.shift') * 1.25));
+      @include ui.initByCustom('sys.title.scale', .75);
     }
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;

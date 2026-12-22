@@ -18,7 +18,7 @@ export const wikiDescriptionsField: StorybookComponentsDescriptionItem = {
       'supports prefix, suffix, caption, leading and trailing slots',
       'validation and non-blocking warning highlighting based on validationMessage, warning, warningMessage, and forceShowMessage',
       'optional cancel and navigation (arrow) icons with visibility flags',
-      'counter position control with counterTop',
+      'counter position control with counterTop (classic style only)',
       'integrated helpers for sizing, element semantics, and icons (FieldSize, FieldElement, FieldIcons)'
     ],
     ru: [
@@ -27,7 +27,7 @@ export const wikiDescriptionsField: StorybookComponentsDescriptionItem = {
       'поддерживает слоты prefix, suffix, caption, leading и trailing',
       'подсветка валидации и неблокирующих предупреждений на основе validationMessage, warning, warningMessage и forceShowMessage',
       'дополнительные иконки отмены и навигации (стрелки) с флагами видимости',
-      'управление позицией счётчика через counterTop',
+      'управление позицией счётчика через counterTop (только для стиля classic)',
       'встроенные помощники для размеров, семантики элемента и иконок (FieldSize, FieldElement, FieldIcons)'
     ]
   },

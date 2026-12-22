@@ -1,16 +1,16 @@
 // ai-none
 
 import { nextTick, shallowRef, watch, type Ref } from 'vue'
-import { DesignLifecycleAbstract, getElementId, isFilled, isFilledOrNumber } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, getElementId, isFilled, isFilledOrNumber, isNumber } from '@dxtmisha/functional'
 
 import type { FieldProps } from './props'
 
 /**
  * Class for managing DOM elements and their attributes in the field.
- * It handles tag selection (div/label), label 'for' attributes, and references to the input element.
+ * It handles the root container tag, inline label tag/for attributes, and references to the input element.
  *
  * Класс для управления DOM-элементами и их атрибутами в поле.
- * Управляет выбором тега (div/label), атрибутом 'for' для метки и ссылками на элемент ввода.
+ * Управляет корневым тегом контейнера, тегом/атрибутом 'for' встроенной метки и ссылками на элемент ввода.
  */
 export class FieldElement extends DesignLifecycleAbstract {
   /**
@@ -43,7 +43,7 @@ export class FieldElement extends DesignLifecycleAbstract {
    */
   constructor(
     protected readonly props: Readonly<FieldProps>,
-    protected readonly element: Ref<HTMLLabelElement | undefined>
+    protected readonly element: Ref<HTMLDivElement | undefined>
   ) {
     super()
   }
@@ -91,13 +91,30 @@ export class FieldElement extends DesignLifecycleAbstract {
   }
 
   /**
-   * Returns the tag name depending on whether it is classic.
+   * Returns the tag name for the inline body title text element.
+   * Uses `<label>` only for non-classic fields with a non-empty label so raw DOM label text excludes icon ligatures.
    *
-   * Возвращает название тега в зависимости от того, является ли поле классическим.
-   * @returns tag name / название тега
+   * Возвращает название тега для встроенного элемента текста заголовка в теле поля.
+   * Использует `<label>` только для не-classic полей с непустой меткой, чтобы сырой текст DOM метки не включал лигатуры иконок.
+   * @returns inline title tag name / название тега встроенного заголовка
    */
-  get tag(): 'div' | 'label' {
-    return FieldElement.isClassic(this.props) ? 'div' : 'label'
+  get labelTag(): 'label' | 'span' {
+    return (
+      !FieldElement.isClassic(this.props)
+      && (isFilled(this.props.label, true) || isNumber(this.props.label))
+    )
+      ? 'label'
+      : 'span'
+  }
+
+  /**
+   * Returns the root container tag name for the field.
+   *
+   * Возвращает название корневого тега-контейнера поля.
+   * @returns root tag name / название корневого тега
+   */
+  get tag(): 'div' {
+    return 'div'
   }
 
   /**

@@ -86,8 +86,8 @@ export const wikiFieldCounterInclude: StorybookArgsToList = {
     options: {
       category: StorybookCategory.counter,
       description: {
-        en: 'Displays the counter above the field',
-        ru: 'Отображает счетчик над полем'
+        en: 'Displays the counter above the field (only in classic style)',
+        ru: 'Отображает счетчик над полем (только в стиле classic)'
       }
     },
     isDemo: true,

@@ -203,10 +203,11 @@ describe('Field (SSR)', () => {
         }
       )
 
-      expect(html).toContain('<label')
+      expect(html.startsWith('<div ')).toBe(true)
+      expect(html).not.toContain('class="d1-field d1-field--outlined d1-field--suffix" for=')
+      expect(html).toContain('<label class="d1-field__body__title__label__text" for="ssr-weight">Weight</label>')
       expect(html).toContain('d1-field--outlined')
       expect(html).toContain('d1-field--suffix')
-      expect(html).toContain('for="ssr-weight"')
       expect(html).toContain('d1-field__body__scoreboard__input')
       expect(html).toContain('>10<')
       expect(html).toContain('Net')

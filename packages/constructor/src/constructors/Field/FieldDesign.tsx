@@ -34,7 +34,7 @@ export class FieldDesign<
   CLASSES extends FieldClasses,
   P extends FieldPropsBasic
 > extends DesignConstructorAbstract<
-    HTMLLabelElement,
+    HTMLDivElement,
     COMP,
     FieldEmits,
     EXPOSE,
@@ -100,7 +100,8 @@ export class FieldDesign<
             class: [
               this.classes?.value.body,
               this.item.callInstance('skeleton', item => item.classes, {})
-            ]
+            ],
+            onClick: this.onBodyClick
           },
           this.item.i('event').binds
         ),
@@ -116,6 +117,9 @@ export class FieldDesign<
    * @returns title label virtual node / виртуальный узел метки заголовка
    */
   readonly renderBodyLabel = (): VNode => {
+    const fieldElement = this.item.i('fieldElement')
+    const labelTag = fieldElement.labelTag
+    const isInnerLabel = labelTag === 'label'
     const children: (string | number | VNode | undefined)[] = [
       this.props.label
     ]
@@ -140,8 +144,11 @@ export class FieldDesign<
         'span',
         this.getKeyClass('bodyTitleLabel'),
         h(
-          'span',
-          this.getKeyClass('bodyTitleLabelText'),
+          labelTag,
+          {
+            ...this.getKeyClass('bodyTitleLabelText'),
+            ...(isInnerLabel ? { for: fieldElement.forId } : {})
+          },
           children
         )
       )
@@ -369,11 +376,42 @@ export class FieldDesign<
         {
           ref: this.element,
           class: this.classes?.value.main,
-          style: this.styles?.value,
-          for: fieldElement.forId
+          style: this.styles?.value
         }
       ),
       children
     )
+  }
+
+  /**
+   * Delegates clicks on non-interactive body areas to focus the field input control.
+   *
+   * Перенаправляет клики по неинтерактивным областям тела поля для фокусировки элемента ввода.
+   * @param event mouse event object / объект события мыши
+   */
+  protected readonly onBodyClick = (event: MouseEvent): void => {
+    if (this.props.disabled || event.defaultPrevented) {
+      return
+    }
+
+    const target = event.target as HTMLElement | null
+    const currentTarget = event.currentTarget as HTMLElement | null
+
+    if (
+      !target
+      || !currentTarget
+      || target.closest?.('input, textarea, select, button, a[href], label[for], [role="button"], [contenteditable=""], [contenteditable="true"], [data-event-type]')
+    ) {
+      return
+    }
+
+    const inputElement = currentTarget.querySelector<HTMLElement>('[data-input]')
+
+    if (
+      inputElement
+      && !inputElement.hasAttribute('disabled')
+    ) {
+      inputElement.focus()
+    }
   }
 }

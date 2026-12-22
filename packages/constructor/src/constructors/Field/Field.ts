@@ -73,7 +73,7 @@ export type FieldConstructors = {
  * Управляет состояниями разметки, метками, валидационными сообщениями и вспомогательными элементами.
  */
 export class Field extends DesignLogicAbstract<
-  HTMLLabelElement,
+  HTMLDivElement,
   FieldComponents,
   FieldEmits,
   FieldSlots,
@@ -234,7 +234,7 @@ export class Field extends DesignLogicAbstract<
    */
   constructor(
     props: Readonly<FieldProps>,
-    element: Ref<HTMLLabelElement | undefined>,
+    element: Ref<HTMLDivElement | undefined>,
     naming: DesignName,
     components?: DesignComp<FieldComponents, FieldProps>,
     slots?: FieldSlots,

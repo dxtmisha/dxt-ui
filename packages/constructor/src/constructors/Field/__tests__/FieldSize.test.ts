@@ -30,7 +30,7 @@ describe('FieldSize', () => {
         return 1
       }
 
-      const label = document.createElement('label')
+      const label = document.createElement('div')
       const spaceElement = document.createElement('span')
       spaceElement.className = 'field-class__body__scoreboard__space'
       Object.defineProperty(spaceElement, 'offsetLeft', { value: 10, configurable: true })
@@ -68,7 +68,7 @@ describe('FieldSize', () => {
         return rafCount
       }
 
-      const label = document.createElement('label')
+      const label = document.createElement('div')
       const spaceElement = document.createElement('span')
       spaceElement.className = 'field-class__body__scoreboard__space'
       Object.defineProperty(spaceElement, 'offsetLeft', { value: 16, configurable: true })
@@ -98,7 +98,7 @@ describe('FieldSize', () => {
         return 1
       }
 
-      const label = document.createElement('label')
+      const label = document.createElement('div')
       label.style.direction = 'rtl'
       const spaceElement = document.createElement('span')
       spaceElement.className = 'field-class__body__scoreboard__space'
@@ -139,7 +139,7 @@ describe('FieldSize', () => {
         return rafCalls
       }
 
-      const label = document.createElement('label')
+      const label = document.createElement('div')
       const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
 
       fieldSize.update(0)
@@ -159,7 +159,7 @@ describe('FieldSize', () => {
         return rafCalls
       }
 
-      const label = document.createElement('label')
+      const label = document.createElement('div')
       const spaceElement = document.createElement('span')
       spaceElement.className = 'field-class__body__scoreboard__space'
       Object.defineProperty(spaceElement, 'offsetLeft', { value: 12, configurable: true })
@@ -197,7 +197,7 @@ describe('FieldSize', () => {
       window.cancelAnimationFrame = cancelSpy
 
       const scope = effectScope()
-      const label = document.createElement('label')
+      const label = document.createElement('div')
       let fieldSize!: FieldSize
 
       scope.run(() => {
@@ -220,16 +220,16 @@ describe('FieldSize', () => {
       window.requestAnimationFrame = rafSpy
       window.cancelAnimationFrame = vi.fn()
 
-      const firstLabel = document.createElement('label')
-      const secondLabel = document.createElement('label')
-      const elementRef = ref<HTMLLabelElement | undefined>(firstLabel)
+      const firstElement = document.createElement('div')
+      const secondElement = document.createElement('div')
+      const elementRef = ref<HTMLDivElement | undefined>(firstElement)
       const fieldSize = new FieldSize(elementRef, new DesignName('field.class'))
 
       fieldSize.onMounted()
       expect(rafSpy).toHaveBeenCalledTimes(1)
 
       fieldSize.onUnmounted()
-      elementRef.value = secondLabel
+      elementRef.value = secondElement
       await nextTick()
 
       expect(rafSpy).toHaveBeenCalledTimes(1)
@@ -240,7 +240,7 @@ describe('FieldSize', () => {
       window.requestAnimationFrame = rafSpy
       window.cancelAnimationFrame = vi.fn()
 
-      const label = document.createElement('label')
+      const label = document.createElement('div')
       const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
 
       fieldSize.onMounted()
@@ -259,7 +259,7 @@ describe('FieldSize', () => {
       window.requestAnimationFrame = rafSpy
       window.cancelAnimationFrame = vi.fn()
 
-      const label = document.createElement('label')
+      const label = document.createElement('div')
       const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
 
       fieldSize.onMounted()
@@ -278,7 +278,7 @@ describe('FieldSize', () => {
       const rafSpy = vi.fn(() => 1)
       window.requestAnimationFrame = rafSpy
 
-      const label = document.createElement('label')
+      const label = document.createElement('div')
       const fieldSize = new FieldSize(ref(label), new DesignName('field.class'))
 
       expect(() => fieldSize.onMounted()).not.toThrow()

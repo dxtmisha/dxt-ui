@@ -35,7 +35,7 @@ export type FieldEmits = EventClickEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface FieldExpose extends ConstrExpose<HTMLLabelElement, object> {
+export interface FieldExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**
