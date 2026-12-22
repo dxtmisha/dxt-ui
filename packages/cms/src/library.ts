@@ -15,6 +15,7 @@ export * from './classes/CmsUserItem'
 // Composables
 export * from './composables/useCmsAuth'
 export * from './composables/useCmsAuthForm'
+export * from './composables/useCmsPasswordReset'
 export * from './composables/useCmsUser'
 
 // Functions
@@ -25,6 +26,7 @@ export * from './types/cmsAuthTypes'
 export * from './types/cmsCodeItemTypes'
 export * from './types/cmsComponentOutletTypes'
 export * from './types/cmsCreatedOriginTypes'
+export * from './types/cmsPasswordResetTypes'
 export * from './types/cmsPermissionTypes'
 export * from './types/cmsRoleTypes'
 export * from './types/cmsSessionTypes'
