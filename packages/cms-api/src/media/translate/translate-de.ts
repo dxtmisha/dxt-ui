@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Autor',
   'cms-role-author_description': 'Erstellt und bearbeitet Inhaltseinträge und lädt Mediendateien hoch',
   'cms-role-viewer': 'Betrachter',
-  'cms-role-viewer_description': 'Lesezugriff auf Inhaltseinträge und Mediendateien im Administrationsbereich'
+  'cms-role-viewer_description': 'Lesezugriff auf Inhaltseinträge und Mediendateien im Administrationsbereich',
+
+  'cms-auth-password_reset_email_subject': 'Anfrage zum Zurücksetzen des Passworts',
+  'cms-auth-password_reset_email_greeting': 'Hallo, [name]',
+  'cms-auth-password_reset_email_link_body': 'Verwenden Sie den folgenden Link, um Ihr Passwort zurückzusetzen: [url]',
+  'cms-auth-password_reset_email_token_body': 'Verwenden Sie den folgenden Code, um Ihr Passwort zurückzusetzen: [token]',
+  'cms-auth-password_reset_expires': 'Dieser Code ist gültig für [duration]',
+  'cms-auth-password_reset_ignore': 'Wenn Sie kein Zurücksetzen des Passworts angefordert haben, können Sie diese Nachricht ignorieren',
+  'cms-auth-password_reset_sms_body': 'Ihr Code zum Zurücksetzen des Passworts: [code]. Gültig für [duration]',
+  'cms-auth-password_reset_minutes_plural': 'Minute|Minuten'
 }

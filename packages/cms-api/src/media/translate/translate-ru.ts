@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Автор',
   'cms-role-author_description': 'Создание и редактирование записей контента и загрузка медиафайлов',
   'cms-role-viewer': 'Наблюдатель',
-  'cms-role-viewer_description': 'Доступ только для чтения контента и медиафайлов в админ-панели'
+  'cms-role-viewer_description': 'Доступ только для чтения контента и медиафайлов в админ-панели',
+
+  'cms-auth-password_reset_email_subject': 'Запрос на сброс пароля',
+  'cms-auth-password_reset_email_greeting': 'Здравствуйте, [name]',
+  'cms-auth-password_reset_email_link_body': 'Используйте ссылку ниже для сброса пароля: [url]',
+  'cms-auth-password_reset_email_token_body': 'Используйте код ниже для сброса пароля: [token]',
+  'cms-auth-password_reset_expires': 'Срок действия кода: [duration]',
+  'cms-auth-password_reset_ignore': 'Если вы не запрашивали сброс пароля, просто проигнорируйте это сообщение',
+  'cms-auth-password_reset_sms_body': 'Ваш код сброса пароля: [code]. Действует [duration]',
+  'cms-auth-password_reset_minutes_plural': 'минута|минуты|минут'
 }

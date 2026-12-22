@@ -5,6 +5,9 @@ import { createCmsAuthLoginHandler } from '../functions/api/auth/createCmsAuthLo
 import { createCmsAuthLogoutAllHandler } from '../functions/api/auth/createCmsAuthLogoutAllHandler'
 import { createCmsAuthLogoutHandler } from '../functions/api/auth/createCmsAuthLogoutHandler'
 import { createCmsAuthMeHandler } from '../functions/api/auth/createCmsAuthMeHandler'
+import { createCmsAuthPasswordResetConfirmHandler } from '../functions/api/auth/createCmsAuthPasswordResetConfirmHandler'
+import { createCmsAuthPasswordResetRequestHandler } from '../functions/api/auth/createCmsAuthPasswordResetRequestHandler'
+import { createCmsAuthPasswordResetVerifyHandler } from '../functions/api/auth/createCmsAuthPasswordResetVerifyHandler'
 import { createCmsAuthSessionListHandler } from '../functions/api/auth/createCmsAuthSessionListHandler'
 import { createCmsAuthSessionRevokeHandler } from '../functions/api/auth/createCmsAuthSessionRevokeHandler'
 import { createCmsCreatedOriginCreateHandler } from '../functions/api/createdOrigin/createCmsCreatedOriginCreateHandler'
@@ -136,6 +139,9 @@ export class CmsNitroRouter extends CmsNitroBasePathAbstract {
     this.app.post('/auth/logout', createCmsAuthLogoutHandler(this.authOptions))
     this.app.post('/auth/logout-all', createCmsAuthLogoutAllHandler(this.authOptions))
     this.app.get('/auth/me', createCmsAuthMeHandler(this.authOptions))
+    this.app.post('/auth/password-reset/request', createCmsAuthPasswordResetRequestHandler(this.authOptions))
+    this.app.post('/auth/password-reset/verify', createCmsAuthPasswordResetVerifyHandler(this.authOptions))
+    this.app.post('/auth/password-reset/confirm', createCmsAuthPasswordResetConfirmHandler(this.authOptions))
     this.app.get('/auth/sessions', createCmsAuthSessionListHandler(this.authOptions))
     this.app.post('/auth/sessions/revoke', createCmsAuthSessionRevokeHandler(this.authOptions))
     this.app.delete('/auth/sessions/:sessionId', createCmsAuthSessionRevokeHandler(this.authOptions))

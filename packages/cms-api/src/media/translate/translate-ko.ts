@@ -52,5 +52,14 @@ export default {
   'cms-role-author': '작성자',
   'cms-role-author_description': '콘텐츠를 생성 및 수정하고 미디어 파일을 업로드합니다',
   'cms-role-viewer': '조회자',
-  'cms-role-viewer_description': '관리자 패널에서 콘텐츠와 미디어 파일에 대한 읽기 전용 접근 권한'
+  'cms-role-viewer_description': '관리자 패널에서 콘텐츠와 미디어 파일에 대한 읽기 전용 접근 권한',
+
+  'cms-auth-password_reset_email_subject': '비밀번호 재설정 요청',
+  'cms-auth-password_reset_email_greeting': '안녕하세요, [name]님',
+  'cms-auth-password_reset_email_link_body': '비밀번호를 재설정하려면 다음 링크를 사용하세요: [url]',
+  'cms-auth-password_reset_email_token_body': '비밀번호를 재설정하려면 다음 코드를 사용하세요: [token]',
+  'cms-auth-password_reset_expires': '이 코드는 [duration] 동안 유효합니다',
+  'cms-auth-password_reset_ignore': '비밀번호 재설정을 요청하지 않았다면 이 메시지를 무시하셔도 됩니다',
+  'cms-auth-password_reset_sms_body': '비밀번호 재설정 코드: [code]. 유효 시간: [duration]',
+  'cms-auth-password_reset_minutes_plural': '분'
 }

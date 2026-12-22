@@ -104,6 +104,67 @@ export class CmsStorageLocal extends CmsStorageAbstract {
   }
 
   /**
+   * Atomically claims a storage entry file via POSIX `fs.rename()`, reads its payload, and removes the claimed file.
+   * Guarantees that exactly one concurrent caller (within a process or across processes sharing the directory) receives the entry.
+   *
+   * Атомарно забирает файл записи через POSIX `fs.rename()`, читает его содержимое и удаляет временный `.claim`-файл.
+   * Гарантирует, что только один из параллельных вызовов получит запись.
+   * @param storageKey Full resolved storage key / Полный сформированный ключ хранилища
+   * @returns Raw JSON entry string or `undefined` if missing or already claimed / Сырая JSON-строка или `undefined`
+   */
+  protected override async consumeRaw(storageKey: string): Promise<string | undefined> {
+    const { fs, path } = await this.getModules()
+    const filePath = this.resolveSafePath(path, storageKey)
+    const claimPath = `${filePath}.${this.createUniqueSuffix()}.claim`
+
+    try {
+      await fs.rename(filePath, claimPath)
+    } catch (error) {
+      if (this.isNotFoundError(error)) {
+        return undefined
+      }
+
+      throw error
+    }
+
+    let payload: string
+    try {
+      payload = await fs.readFile(claimPath, 'utf8')
+    } catch (error) {
+      try {
+        await fs.unlink(claimPath)
+      } catch {
+        // Ignore cleanup failure so the original read error propagates / Игнорируем ошибку удаления, чтобы не скрывать исходную ошибку чтения
+      }
+
+      throw error
+    }
+
+    try {
+      await fs.unlink(claimPath)
+    } catch (error) {
+      if (!this.isNotFoundError(error)) {
+        throw error
+      }
+    }
+
+    return payload
+  }
+
+  /**
+   * Builds a unique monotonic suffix for temporary and claim filenames.
+   *
+   * Формирует уникальный монотонный суффикс для имён временных и `.claim`-файлов.
+   * @returns Unique filename suffix / Уникальный суффикс имени файла
+   */
+  protected createUniqueSuffix(): string {
+    this.writeSequence += 1
+    const randomSuffix = Math.random().toString(36).slice(2, 8)
+
+    return `${Date.now()}.${this.writeSequence}.${randomSuffix}`
+  }
+
+  /**
    * Deletes a JSON file by storage key from the local filesystem, ignoring missing file errors.
    *
    * Удаляет JSON-файл по ключу из локальной файловой системы, игнорируя ошибку отсутствия файла.
@@ -194,9 +255,7 @@ export class CmsStorageLocal extends CmsStorageAbstract {
 
     await fs.mkdir(parentDirectory, { recursive: true })
 
-    this.writeSequence += 1
-    const randomSuffix = Math.random().toString(36).slice(2, 8)
-    const temporaryPath = `${filePath}.${Date.now()}.${this.writeSequence}.${randomSuffix}.tmp`
+    const temporaryPath = `${filePath}.${this.createUniqueSuffix()}.tmp`
 
     try {
       await fs.writeFile(temporaryPath, payload, 'utf8')

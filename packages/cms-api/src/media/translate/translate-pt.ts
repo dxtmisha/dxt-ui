@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Autor',
   'cms-role-author_description': 'Cria e edita conteúdos e envia arquivos de mídia',
   'cms-role-viewer': 'Visualizador',
-  'cms-role-viewer_description': 'Acesso somente leitura ao conteúdo e arquivos de mídia no painel administrativo'
+  'cms-role-viewer_description': 'Acesso somente leitura ao conteúdo e arquivos de mídia no painel administrativo',
+
+  'cms-auth-password_reset_email_subject': 'Solicitação de redefinição de senha',
+  'cms-auth-password_reset_email_greeting': 'Olá, [name]',
+  'cms-auth-password_reset_email_link_body': 'Use o link abaixo para redefinir sua senha: [url]',
+  'cms-auth-password_reset_email_token_body': 'Use o código abaixo para redefinir sua senha: [token]',
+  'cms-auth-password_reset_expires': 'Este código é válido por [duration]',
+  'cms-auth-password_reset_ignore': 'Se você não solicitou a redefinição de senha, pode ignorar esta mensagem',
+  'cms-auth-password_reset_sms_body': 'Seu código de redefinição de senha: [code]. Válido por [duration]',
+  'cms-auth-password_reset_minutes_plural': 'minuto|minutos'
 }

@@ -9,4 +9,7 @@ seedCms
 initPluginCmsCsrf
 initPluginCms
 createCmsPlugin
+createCmsAuthPasswordResetRequestHandler
+createCmsAuthPasswordResetVerifyHandler
+createCmsAuthPasswordResetConfirmHandler
 

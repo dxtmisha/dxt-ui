@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Autor',
   'cms-role-author_description': 'Tworzy i edytuje wpisy oraz przesyła pliki multimedialne',
   'cms-role-viewer': 'Obserwator',
-  'cms-role-viewer_description': 'Dostęp tylko do odczytu treści i plików multimedialnych w panelu administracyjnym'
+  'cms-role-viewer_description': 'Dostęp tylko do odczytu treści i plików multimedialnych w panelu administracyjnym',
+
+  'cms-auth-password_reset_email_subject': 'Żądanie zresetowania hasła',
+  'cms-auth-password_reset_email_greeting': 'Cześć, [name]',
+  'cms-auth-password_reset_email_link_body': 'Użyj poniższego linku, aby zresetować hasło: [url]',
+  'cms-auth-password_reset_email_token_body': 'Użyj poniższego kodu, aby zresetować hasło: [token]',
+  'cms-auth-password_reset_expires': 'Ten kod jest ważny przez [duration]',
+  'cms-auth-password_reset_ignore': 'Jeśli nie prosiłeś o zresetowanie hasła, możesz zignorować tę wiadomość',
+  'cms-auth-password_reset_sms_body': 'Kod do zresetowania hasła: [code]. Ważny przez [duration]',
+  'cms-auth-password_reset_minutes_plural': 'minuta|minuty|minut'
 }

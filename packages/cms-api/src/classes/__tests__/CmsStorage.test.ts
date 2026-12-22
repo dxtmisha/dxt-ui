@@ -39,6 +39,29 @@ describe('CmsStorage', () => {
       expect(await CmsStorage.get('global-key')).toBeUndefined()
     })
 
+    it('atomically consumes entries once (including falsy values and expired TTL)', async () => {
+      await CmsStorage.set('token', { userId: 1 }, 60_000, 'auth:reset')
+      await CmsStorage.set('zero', 0)
+
+      const results = await Promise.all([
+        CmsStorage.consume<{ userId: number }>('token', 'auth:reset'),
+        CmsStorage.consume<{ userId: number }>('token', 'auth:reset')
+      ])
+      expect(results.filter(item => item !== undefined)).toEqual([{ userId: 1 }])
+      expect(await CmsStorage.get('token', 'auth:reset')).toBeUndefined()
+
+      expect(await CmsStorage.consume<number>('zero')).toBe(0)
+      expect(await CmsStorage.consume<number>('zero')).toBeUndefined()
+      expect(await CmsStorage.consume('   ')).toBeUndefined()
+      expect(await CmsStorage.consume('missing')).toBeUndefined()
+
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-12-06T10:00:00.000Z'))
+      await CmsStorage.set('short', 'secret', 1_000)
+      vi.advanceTimersByTime(1_000)
+      expect(await CmsStorage.consume('short')).toBeUndefined()
+    })
+
     it('isolates composite keys so group + key cannot collide with raw separator strings', async () => {
       await CmsStorage.set('b', 'grouped', undefined, 'a')
       await CmsStorage.set('a:b', 'ungrouped')
@@ -245,6 +268,45 @@ describe('CmsStorage', () => {
 
       CmsStorage.reset()
       expect(await CmsStorage.get('  rawKey  ', '  rawGroup  ')).toBeUndefined()
+    })
+
+    it('delegates consume() to custom consumeListener, provider.consume, or falls back to get() + remove()', async () => {
+      const consumeListener = vi.fn(async () => 'atomic-value')
+      CmsStorage.init(undefined, undefined, undefined, undefined, consumeListener)
+      expect(await CmsStorage.consume('  key1  ', '  grp  ')).toBe('atomic-value')
+      expect(consumeListener).toHaveBeenCalledWith('key1', 'grp')
+
+      const external = new Map<string, unknown>([['grp:k', 'fallback-value']])
+      const removeListener = vi.fn(async (key: string, group?: string) => {
+        external.delete(`${group ?? ''}:${key}`)
+      })
+      CmsStorage.init(
+        async (key, group) => external.get(`${group ?? ''}:${key}`),
+        undefined,
+        removeListener
+      )
+      expect(await CmsStorage.consume('k', 'grp')).toBe('fallback-value')
+      expect(removeListener).toHaveBeenCalledWith('k', 'grp')
+      expect(await CmsStorage.consume('k', 'grp')).toBeUndefined()
+      expect(removeListener).toHaveBeenCalledTimes(1)
+
+      const providerConsume = vi.fn(async () => 'provider-consumed')
+      CmsStorage.init({
+        get: vi.fn(async () => undefined),
+        set: vi.fn(async () => undefined),
+        remove: vi.fn(async () => undefined),
+        clear: vi.fn(async () => undefined),
+        consume: providerConsume,
+        toInitOptions: () => ({
+          get: vi.fn(async () => undefined),
+          set: vi.fn(async () => undefined),
+          remove: vi.fn(async () => undefined),
+          clear: vi.fn(async () => undefined),
+          consume: providerConsume
+        })
+      })
+      expect(await CmsStorage.consume('rawKey', 'rawGroup')).toBe('provider-consumed')
+      expect(providerConsume).toHaveBeenCalledWith('rawKey', 'rawGroup')
     })
   })
 })

@@ -348,6 +348,20 @@ export class CmsUserItem extends CmsDbUserPermissionAbstract<
   }
 
   /**
+   * Loads a user record by normalized international phone number (E.164 digits without +) from the database into the local snapshot.
+   *
+   * Загружает запись пользователя по нормализованному международному номеру телефона (цифры E.164 без +) из базы данных в локальный снимок.
+   * @param phone User phone number / Номер телефона пользователя
+   * @returns Current user item instance / Текущий экземпляр пользователя
+   */
+  async loadByPhone(phone: string): Promise<this> {
+    return this.loadByField(
+      users.phone,
+      CmsVerification.normalizePhone(phone, false)
+    )
+  }
+
+  /**
    * Loads a user record by trimmed username from the database into the local snapshot.
    *
    * Загружает запись пользователя по очищенному логину из базы данных в локальный снимок.

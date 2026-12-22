@@ -22,6 +22,7 @@ import type {
   CmsPasswordVerifyListener
 } from '../classes/CmsPassword'
 import type { CmsAuthConfig } from './cmsAuthTypes'
+import type { CmsPasswordResetConfig } from './cmsPasswordResetTypes'
 import type {
   CmsFileInitOptions,
   CmsFileProvider
@@ -361,4 +362,6 @@ export interface CmsInitOptions {
   storage?: CmsStorageProvider | CmsStorageInitOptions
   /** Custom session authentication configuration for `CmsAuth.init()` / Пользовательские параметры сессионной аутентификации для `CmsAuth.init()` */
   auth?: CmsAuthConfig
+  /** Custom password reset configuration for `CmsAuthPasswordReset.init()` / Пользовательские параметры сброса пароля для `CmsAuthPasswordReset.init()` */
+  passwordReset?: CmsPasswordResetConfig
 }

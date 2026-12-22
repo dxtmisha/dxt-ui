@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Auteur',
   'cms-role-author_description': 'Crée et modifie des contenus et téléverse des fichiers médias',
   'cms-role-viewer': 'Lecteur',
-  'cms-role-viewer_description': 'Accès en lecture seule aux contenus et fichiers médias dans le panneau d’administration'
+  'cms-role-viewer_description': 'Accès en lecture seule aux contenus et fichiers médias dans le panneau d’administration',
+
+  'cms-auth-password_reset_email_subject': 'Demande de réinitialisation du mot de passe',
+  'cms-auth-password_reset_email_greeting': 'Bonjour, [name]',
+  'cms-auth-password_reset_email_link_body': 'Utilisez le lien ci-dessous pour réinitialiser votre mot de passe : [url]',
+  'cms-auth-password_reset_email_token_body': 'Utilisez le code ci-dessous pour réinitialiser votre mot de passe : [token]',
+  'cms-auth-password_reset_expires': 'Ce code est valable pendant [duration]',
+  'cms-auth-password_reset_ignore': 'Si vous n’avez pas demandé de réinitialisation du mot de passe, vous pouvez ignorer ce message',
+  'cms-auth-password_reset_sms_body': 'Votre code de réinitialisation du mot de passe : [code]. Valable pendant [duration]',
+  'cms-auth-password_reset_minutes_plural': 'minute|minutes'
 }

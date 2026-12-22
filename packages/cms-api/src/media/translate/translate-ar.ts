@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'مؤلف',
   'cms-role-author_description': 'إنشاء عناصر المحتوى وتعديلها ورفع ملفات الوسائط',
   'cms-role-viewer': 'مُشاهِد',
-  'cms-role-viewer_description': 'صلاحية القراءة فقط للمحتوى وملفات الوسائط في لوحة التحكم'
+  'cms-role-viewer_description': 'صلاحية القراءة فقط للمحتوى وملفات الوسائط في لوحة التحكم',
+
+  'cms-auth-password_reset_email_subject': 'طلب إعادة تعيين كلمة المرور',
+  'cms-auth-password_reset_email_greeting': 'مرحبًا [name]',
+  'cms-auth-password_reset_email_link_body': 'استخدم الرابط التالي لإعادة تعيين كلمة المرور: [url]',
+  'cms-auth-password_reset_email_token_body': 'استخدم الرمز التالي لإعادة تعيين كلمة المرور: [token]',
+  'cms-auth-password_reset_expires': 'هذا الرمز صالح لمدة [duration]',
+  'cms-auth-password_reset_ignore': 'إذا لم تطلب إعادة تعيين كلمة المرور فيمكنك تجاهل هذه الرسالة',
+  'cms-auth-password_reset_sms_body': 'رمز إعادة تعيين كلمة المرور: [code]. صالح لمدة [duration]',
+  'cms-auth-password_reset_minutes_plural': 'دقيقة|دقيقتان|دقائق|دقيقة|دقيقة|دقيقة'
 }

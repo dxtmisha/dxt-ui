@@ -503,6 +503,17 @@ describe('CmsUserItem', () => {
       expect(item.getData()).toBeUndefined()
       expect(findOneSpy).toHaveBeenCalledTimes(3)
 
+      const loadedByPhone = makePublicUser({ id: 7, email: 'carol@example.com', phone: '84901112233' })
+      findOneSpy.mockResolvedValueOnce(loadedByPhone)
+      await item.loadByPhone('+84 (90) 111-22-33')
+      expect(item.getId()).toBe(7)
+      expect(item.getPhone()).toBe('84901112233')
+      expect(findOneSpy).toHaveBeenCalledTimes(4)
+
+      expect(await item.loadByPhone('not-a-phone')).toBe(item)
+      expect(item.hasId()).toBe(false)
+      expect(findOneSpy).toHaveBeenCalledTimes(4)
+
       const persisted = new CmsUserItem(loadedByUsername, databaseInstance)
       await persisted.delete()
       expect(deleteSpy).toHaveBeenCalledTimes(1)

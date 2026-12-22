@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Tác giả',
   'cms-role-author_description': 'Tạo, chỉnh sửa nội dung và tải lên tệp phương tiện',
   'cms-role-viewer': 'Người xem',
-  'cms-role-viewer_description': 'Quyền chỉ đọc đối với nội dung và tệp phương tiện trong bảng quản trị'
+  'cms-role-viewer_description': 'Quyền chỉ đọc đối với nội dung và tệp phương tiện trong bảng quản trị',
+
+  'cms-auth-password_reset_email_subject': 'Yêu cầu đặt lại mật khẩu',
+  'cms-auth-password_reset_email_greeting': 'Xin chào, [name]',
+  'cms-auth-password_reset_email_link_body': 'Sử dụng liên kết bên dưới để đặt lại mật khẩu: [url]',
+  'cms-auth-password_reset_email_token_body': 'Sử dụng mã bên dưới để đặt lại mật khẩu: [token]',
+  'cms-auth-password_reset_expires': 'Mã này có hiệu lực trong [duration]',
+  'cms-auth-password_reset_ignore': 'Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua thông báo này',
+  'cms-auth-password_reset_sms_body': 'Mã đặt lại mật khẩu của bạn: [code]. Có hiệu lực trong [duration]',
+  'cms-auth-password_reset_minutes_plural': 'phút'
 }

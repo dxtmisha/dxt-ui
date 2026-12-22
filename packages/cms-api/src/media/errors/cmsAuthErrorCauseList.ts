@@ -78,5 +78,26 @@ export const cmsAuthErrorCauseList: ErrorCenterCauseList = [
     code: 'unauthorized',
     label: 'Unauthorized',
     message: 'Authentication is required.'
+  },
+  // Unsupported password reset channel / Неподдерживаемый канал сброса пароля
+  {
+    group: CMS_AUTH_ERROR_GROUP,
+    code: 'invalidResetChannel',
+    label: 'Invalid Password Reset Channel',
+    message: 'Password reset channel must be either "email" or "sms".'
+  },
+  // Invalid, expired, superseded, or exhausted password reset token or code / Недействительный, истёкший, заменённый или исчерпанный токен или код сброса пароля
+  {
+    group: CMS_AUTH_ERROR_GROUP,
+    code: 'invalidResetToken',
+    label: 'Invalid Password Reset Token',
+    message: 'Password reset token or code is invalid or expired.'
+  },
+  // Requested password reset delivery provider is not configured / Провайдер доставки для выбранного канала сброса пароля не настроен
+  {
+    group: CMS_AUTH_ERROR_GROUP,
+    code: 'resetChannelUnavailable',
+    label: 'Password Reset Channel Unavailable',
+    message: 'Password reset delivery channel is not configured.'
   }
 ]

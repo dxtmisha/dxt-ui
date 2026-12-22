@@ -160,6 +160,26 @@ describe('CmsStorageLocal', () => {
       const files = await fs.readdir(path.join(rootDirectory, 'root'))
       expect(files).toEqual(['shared.json'])
     })
+
+    it('claims entries atomically under concurrent consume() calls without leaving claim files', async () => {
+      const rootDirectory = await createTempDirectory()
+      const storageA = new CmsStorageLocal({ directory: rootDirectory })
+      const storageB = new CmsStorageLocal({ directory: rootDirectory })
+
+      await storageA.set('one-time', { token: 'abc' }, 60_000, 'auth:reset')
+
+      const results = await Promise.all([
+        storageA.consume<{ token: string }>('one-time', 'auth:reset'),
+        storageB.consume<{ token: string }>('one-time', 'auth:reset'),
+        storageA.consume<{ token: string }>('one-time', 'auth:reset')
+      ])
+
+      expect(results.filter(item => item !== undefined)).toEqual([{ token: 'abc' }])
+      expect(await storageA.get('one-time', 'auth:reset')).toBeUndefined()
+
+      const groupDirectory = path.join(rootDirectory, 'g', 'auth%3Areset')
+      expect(await fs.readdir(groupDirectory)).toEqual([])
+    })
   })
 
   describe('Boundary values, TTL expiration, and missing or corrupted files', () => {

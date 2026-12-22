@@ -10,6 +10,9 @@ vi.mock('@dxtmisha/cms-api', async (importOriginal) => {
     apiCmsAuthLogout: vi.fn(async () => ({ status: 'success', data: { revoked: true } })),
     apiCmsAuthLogoutAll: vi.fn(async () => ({ status: 'success', data: { revokedCount: 2 } })),
     apiCmsAuthMe: vi.fn(async () => ({ status: 'success', data: { user: { id: 1 }, session: { id: 10 } } })),
+    apiCmsAuthPasswordResetConfirm: vi.fn(async () => ({ status: 'success', data: { reset: true, revokedSessionsCount: 1 } })),
+    apiCmsAuthPasswordResetRequest: vi.fn(async () => ({ status: 'success', data: { accepted: true, channel: 'email', expiresInMs: 1800000 } })),
+    apiCmsAuthPasswordResetVerify: vi.fn(async () => ({ status: 'success', data: { valid: true, channel: 'email', expiresAt: '2026-12-23T10:30:00.000Z' } })),
     apiCmsAuthSessionList: vi.fn(async () => ({ status: 'success', data: [] })),
     apiCmsAuthSessionRevoke: vi.fn(async () => ({ status: 'success', data: { revoked: true } })),
     apiCmsCreatedOriginCreate: vi.fn(async () => ({ status: 'success', data: { id: 1 } })),
@@ -66,6 +69,27 @@ describe('CmsNitroRouter', () => {
         body: JSON.stringify({ identifier: 'admin', password: 'secret' })
       })
       expect(loginResponse.status).toBe(200)
+
+      const resetRequestResponse = await router.request('/cms/auth/password-reset/request', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ channel: 'email', identifier: 'admin@example.com' })
+      })
+      expect(resetRequestResponse.status).toBe(200)
+
+      const resetVerifyResponse = await router.request('/cms/auth/password-reset/verify', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ channel: 'email', token: 'token' })
+      })
+      expect(resetVerifyResponse.status).toBe(200)
+
+      const resetConfirmResponse = await router.request('/cms/auth/password-reset/confirm', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ channel: 'email', token: 'token', password: 'NewPassword!1' })
+      })
+      expect(resetConfirmResponse.status).toBe(200)
 
       const logoutResponse = await router.request('/cms/auth/logout', { method: 'POST' })
       expect(logoutResponse.status).toBe(200)

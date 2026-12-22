@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Автор',
   'cms-role-author_description': 'Створення та редагування записів контенту й завантаження медіафайлів',
   'cms-role-viewer': 'Спостерігач',
-  'cms-role-viewer_description': 'Доступ лише для читання контенту й медіафайлів в адмін-панелі'
+  'cms-role-viewer_description': 'Доступ лише для читання контенту й медіафайлів в адмін-панелі',
+
+  'cms-auth-password_reset_email_subject': 'Запит на скидання пароля',
+  'cms-auth-password_reset_email_greeting': 'Вітаємо, [name]',
+  'cms-auth-password_reset_email_link_body': 'Використайте посилання нижче для скидання пароля: [url]',
+  'cms-auth-password_reset_email_token_body': 'Використайте код нижче для скидання пароля: [token]',
+  'cms-auth-password_reset_expires': 'Термін дії коду: [duration]',
+  'cms-auth-password_reset_ignore': 'Якщо ви не запитували скидання пароля, просто проігноруйте це повідомлення',
+  'cms-auth-password_reset_sms_body': 'Ваш код скидання пароля: [code]. Діє [duration]',
+  'cms-auth-password_reset_minutes_plural': 'хвилина|хвилини|хвилин'
 }

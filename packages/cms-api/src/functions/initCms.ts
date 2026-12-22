@@ -1,4 +1,5 @@
 import { CmsAuth } from '../classes/auth/CmsAuth'
+import { CmsAuthPasswordReset } from '../classes/auth/CmsAuthPasswordReset'
 import { CmsEmail } from '../classes/CmsEmail'
 import { CmsFile } from '../classes/CmsFile'
 import { CmsPassword } from '../classes/CmsPassword'
@@ -80,7 +81,8 @@ export async function initCms(
         options.storage.get,
         options.storage.set,
         options.storage.remove,
-        options.storage.clear
+        options.storage.clear,
+        options.storage.consume
       )
     }
   }
@@ -88,6 +90,11 @@ export async function initCms(
   // Session authentication configuration / Конфигурация сессионной аутентификации
   if (options.auth) {
     CmsAuth.init(options.auth)
+  }
+
+  // Password reset configuration / Конфигурация сброса пароля
+  if (options.passwordReset) {
+    CmsAuthPasswordReset.init(options.passwordReset)
   }
 
   // Database connection URI / Строка подключения к базе данных

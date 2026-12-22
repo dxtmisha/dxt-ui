@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'כותב',
   'cms-role-author_description': 'יצירה ועריכה של פריטי תוכן והעלאת קובצי מדיה',
   'cms-role-viewer': 'צופה',
-  'cms-role-viewer_description': 'גישת קריאה בלבד לתוכן ולקובצי מדיה בלוח הניהול'
+  'cms-role-viewer_description': 'גישת קריאה בלבד לתוכן ולקובצי מדיה בלוח הניהול',
+
+  'cms-auth-password_reset_email_subject': 'בקשה לאיפוס סיסמה',
+  'cms-auth-password_reset_email_greeting': 'שלום, [name]',
+  'cms-auth-password_reset_email_link_body': 'השתמשו בקישור הבא כדי לאפס את הסיסמה שלכם: [url]',
+  'cms-auth-password_reset_email_token_body': 'השתמשו בקוד הבא כדי לאפס את הסיסמה שלכם: [token]',
+  'cms-auth-password_reset_expires': 'קוד זה תקף למשך [duration]',
+  'cms-auth-password_reset_ignore': 'אם לא ביקשתם לאפס את הסיסמה, ניתן להתעלם מהודעה זו',
+  'cms-auth-password_reset_sms_body': 'קוד לאיפוס הסיסמה שלכם: [code]. תקף למשך [duration]',
+  'cms-auth-password_reset_minutes_plural': 'דקה|דקות|דקות'
 }

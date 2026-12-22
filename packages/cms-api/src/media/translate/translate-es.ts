@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Autor',
   'cms-role-author_description': 'Crea y edita entradas de contenido y sube archivos multimedia',
   'cms-role-viewer': 'Lector',
-  'cms-role-viewer_description': 'Acceso de solo lectura al contenido y archivos multimedia en el panel de administración'
+  'cms-role-viewer_description': 'Acceso de solo lectura al contenido y archivos multimedia en el panel de administración',
+
+  'cms-auth-password_reset_email_subject': 'Solicitud de restablecimiento de contraseña',
+  'cms-auth-password_reset_email_greeting': 'Hola, [name]',
+  'cms-auth-password_reset_email_link_body': 'Usa el siguiente enlace para restablecer tu contraseña: [url]',
+  'cms-auth-password_reset_email_token_body': 'Usa el siguiente código para restablecer tu contraseña: [token]',
+  'cms-auth-password_reset_expires': 'Este código es válido durante [duration]',
+  'cms-auth-password_reset_ignore': 'Si no solicitaste restablecer tu contraseña, puedes ignorar este mensaje',
+  'cms-auth-password_reset_sms_body': 'Tu código para restablecer la contraseña: [code]. Válido durante [duration]',
+  'cms-auth-password_reset_minutes_plural': 'minuto|minutos'
 }

@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Author',
   'cms-role-author_description': 'Creates and edits content entries and uploads media files',
   'cms-role-viewer': 'Viewer',
-  'cms-role-viewer_description': 'Read-only access to content entries and media files in the admin panel'
+  'cms-role-viewer_description': 'Read-only access to content entries and media files in the admin panel',
+
+  'cms-auth-password_reset_email_subject': 'Password reset request',
+  'cms-auth-password_reset_email_greeting': 'Hello, [name]',
+  'cms-auth-password_reset_email_link_body': 'Use the link below to reset your password: [url]',
+  'cms-auth-password_reset_email_token_body': 'Use the code below to reset your password: [token]',
+  'cms-auth-password_reset_expires': 'This code is valid for [duration]',
+  'cms-auth-password_reset_ignore': 'If you did not request a password reset, you can safely ignore this message',
+  'cms-auth-password_reset_sms_body': 'Your password reset code: [code]. Valid for [duration]',
+  'cms-auth-password_reset_minutes_plural': 'minute|minutes'
 }

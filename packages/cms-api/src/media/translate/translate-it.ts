@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Autore',
   'cms-role-author_description': 'Crea e modifica contenuti e carica file multimediali',
   'cms-role-viewer': 'Visualizzatore',
-  'cms-role-viewer_description': 'Accesso in sola lettura ai contenuti e ai file multimediali nel pannello di amministrazione'
+  'cms-role-viewer_description': 'Accesso in sola lettura ai contenuti e ai file multimediali nel pannello di amministrazione',
+
+  'cms-auth-password_reset_email_subject': 'Richiesta di reimpostazione della password',
+  'cms-auth-password_reset_email_greeting': 'Ciao, [name]',
+  'cms-auth-password_reset_email_link_body': 'Usa il link seguente per reimpostare la password: [url]',
+  'cms-auth-password_reset_email_token_body': 'Usa il codice seguente per reimpostare la password: [token]',
+  'cms-auth-password_reset_expires': 'Questo codice è valido per [duration]',
+  'cms-auth-password_reset_ignore': 'Se non hai richiesto la reimpostazione della password, puoi ignorare questo messaggio',
+  'cms-auth-password_reset_sms_body': 'Codice per reimpostare la password: [code]. Valido per [duration]',
+  'cms-auth-password_reset_minutes_plural': 'minuto|minuti'
 }

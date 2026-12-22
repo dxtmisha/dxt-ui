@@ -52,5 +52,14 @@ export default {
   'cms-role-author': '作者',
   'cms-role-author_description': '创建和编辑内容条目并上传媒体文件',
   'cms-role-viewer': '查看者',
-  'cms-role-viewer_description': '在管理后台中仅具有查看内容和媒体文件的只读权限'
+  'cms-role-viewer_description': '在管理后台中仅具有查看内容和媒体文件的只读权限',
+
+  'cms-auth-password_reset_email_subject': '密码重置请求',
+  'cms-auth-password_reset_email_greeting': '您好，[name]',
+  'cms-auth-password_reset_email_link_body': '请使用以下链接重置您的密码：[url]',
+  'cms-auth-password_reset_email_token_body': '请使用以下验证码重置您的密码：[token]',
+  'cms-auth-password_reset_expires': '此验证码有效期为 [duration]',
+  'cms-auth-password_reset_ignore': '如果您未请求重置密码，请忽略此消息',
+  'cms-auth-password_reset_sms_body': '您的密码重置验证码：[code]，有效期为 [duration]',
+  'cms-auth-password_reset_minutes_plural': '分钟'
 }

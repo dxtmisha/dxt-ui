@@ -11,7 +11,7 @@ node_modules
 dist-ssr
 *.local
 .output
-.cms-storage
+.cms
 
 ai-types.md
 ai-description.md

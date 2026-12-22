@@ -22,6 +22,12 @@ export type CmsStorageRemoveListener = (
   group?: string
 ) => Promise<void> | void
 
+/** Callback signature for atomically reading and removing a value from external CMS storage / Сигнатура функции атомарного чтения и удаления значения из внешнего хранилища CMS */
+export type CmsStorageConsumeListener = (
+  key: string,
+  group?: string
+) => Promise<unknown> | unknown
+
 /** Callback signature for clearing all or group-scoped values in external CMS storage / Сигнатура функции очистки всех или групповых записей во внешнем хранилище CMS */
 export type CmsStorageClearListener = (
   group?: string
@@ -37,15 +43,19 @@ export interface CmsStorageInitOptions {
   remove?: CmsStorageRemoveListener
   /** Custom clear handler / Пользовательский обработчик очистки хранилища */
   clear?: CmsStorageClearListener
+  /** Optional atomic read-and-delete handler (e.g. Redis `GETDEL`) / Необязательный обработчик атомарного чтения и удаления (например, Redis `GETDEL`) */
+  consume?: CmsStorageConsumeListener
 }
 
 /**
  * Common interface implemented by external CMS storage provider adapters /
  * Общий интерфейс, реализуемый адаптерами внешних хранилищ CMS
  */
-export interface CmsStorageProvider extends Required<CmsStorageInitOptions> {
+export interface CmsStorageProvider extends Required<Omit<CmsStorageInitOptions, 'consume'>> {
+  /** Optional atomic read-and-delete handler / Необязательный обработчик атомарного чтения и удаления */
+  consume?: CmsStorageConsumeListener
   /** Returns bound `CmsStorageInitOptions` handlers for `CmsStorage.init()` or `initCms({ storage })` / Возвращает привязанные обработчики `CmsStorageInitOptions` для `CmsStorage.init()` или `initCms({ storage })` */
-  toInitOptions(): Required<CmsStorageInitOptions>
+  toInitOptions(): Required<Omit<CmsStorageInitOptions, 'consume'>> & Pick<CmsStorageInitOptions, 'consume'>
 }
 
 /**

@@ -150,6 +150,12 @@ describe('CmsStorageAbstract', () => {
 
       await CmsStorage.clear()
       expect(provider.store.size).toBe(0)
+
+      await provider.set('otp', '42', 60_000, 'auth')
+      expect(await initOptions.consume('otp', 'auth')).toBe('42')
+      expect(await provider.get('otp', 'auth')).toBeUndefined()
+      expect(await provider.consume('otp', 'auth')).toBeUndefined()
+      expect(await provider.consume('   ')).toBeUndefined()
     })
 
     it('supports passing destructured provider methods without losing this context', async () => {

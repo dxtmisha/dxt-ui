@@ -6,6 +6,7 @@ import { CmsProviderAbstract } from './abstract/CmsProviderAbstract'
 import { CmsVerification } from './CmsVerification'
 import type {
   CmsStorageClearListener,
+  CmsStorageConsumeListener,
   CmsStorageGetListener,
   CmsStorageProvider,
   CmsStorageRemoveListener,
@@ -49,6 +50,9 @@ export class CmsStorage {
 
   /** Custom listener for clearing storage entries / Пользовательский обработчик очистки хранилища */
   protected static clearListener?: CmsStorageClearListener
+
+  /** Custom listener for atomically reading and removing a value / Пользовательский обработчик атомарного чтения и удаления значения */
+  protected static consumeListener?: CmsStorageConsumeListener
 
   /** Lazily initialized built-in in-memory fallback map / Лениво инициализируемое встроенное резервное in-memory хранилище */
   protected static memoryEntries?: Map<string, CmsStorageMemoryEntry>
@@ -180,6 +184,7 @@ export class CmsStorage {
     this.setListener = undefined
     this.removeListener = undefined
     this.clearListener = undefined
+    this.consumeListener = undefined
     this.memoryEntries?.clear()
     this.memoryEntries = undefined
   }
@@ -220,6 +225,58 @@ export class CmsStorage {
   }
 
   /**
+   * Atomically reads and removes a stored value by key and optional group.
+   * Uses the provider/listener `consume` handler when configured, synchronous delete-on-read for the built-in in-memory store,
+   * or falls back to `get()` followed by `remove()` for custom adapters that do not supply `consume`.
+   *
+   * Атомарно читает и удаляет сохранённое значение по ключу и необязательной группе.
+   * Использует обработчик `consume` провайдера/слушателя (при наличии), синхронное чтение с удалением во встроенной памяти
+   * или резервную связку `get()` + `remove()` для адаптеров без `consume`.
+   * @param key Storage key / Ключ хранилища
+   * @param group Optional logical storage group / Необязательная логическая группа хранилища
+   * @returns Consumed value or `undefined` if missing or expired / Прочитанное и удалённое значение или `undefined`
+   */
+  static async consume<T = unknown>(
+    key?: unknown,
+    group?: string | null
+  ): Promise<T | undefined> {
+    if (this.provider) {
+      if (this.provider.consume) {
+        return (await this.provider.consume(key as string, group ?? undefined)) as T | undefined
+      }
+
+      const value = await this.provider.get(key as string, group ?? undefined)
+      if (value !== undefined) {
+        await this.provider.remove(key as string, group ?? undefined)
+      }
+
+      return value as T | undefined
+    }
+
+    const normalizedKey = CmsVerification.normalizeKey(key)
+    if (!normalizedKey) {
+      return undefined
+    }
+
+    const normalizedGroup = CmsVerification.normalizeGroup(group)
+
+    if (this.consumeListener) {
+      return (await this.consumeListener(normalizedKey, normalizedGroup)) as T | undefined
+    }
+
+    if (this.getListener || this.removeListener) {
+      const value = await this.get<T>(normalizedKey, normalizedGroup)
+      if (value !== undefined) {
+        await this.remove(normalizedKey, normalizedGroup)
+      }
+
+      return value
+    }
+
+    return this.consumeDefault<T>(normalizedKey, normalizedGroup)
+  }
+
+  /**
    * Registers a storage provider instance directly (single validation/normalization pass).
    *
    * Регистрирует экземпляр провайдера хранилища напрямую (один проход валидации и нормализации).
@@ -243,13 +300,15 @@ export class CmsStorage {
     getListener?: CmsStorageGetListener,
     setListener?: CmsStorageSetListener,
     removeListener?: CmsStorageRemoveListener,
-    clearListener?: CmsStorageClearListener
+    clearListener?: CmsStorageClearListener,
+    consumeListener?: CmsStorageConsumeListener
   ): typeof CmsStorage
   static init(
     providerOrGetListener?: CmsStorageProvider | CmsStorageGetListener,
     setListener?: CmsStorageSetListener,
     removeListener?: CmsStorageRemoveListener,
-    clearListener?: CmsStorageClearListener
+    clearListener?: CmsStorageClearListener,
+    consumeListener?: CmsStorageConsumeListener
   ): typeof CmsStorage {
     if (CmsProviderAbstract.isProvider<CmsStorageProvider>(providerOrGetListener)) {
       this.provider = providerOrGetListener
@@ -257,6 +316,7 @@ export class CmsStorage {
       this.setListener = undefined
       this.removeListener = undefined
       this.clearListener = undefined
+      this.consumeListener = undefined
 
       return this
     }
@@ -266,8 +326,44 @@ export class CmsStorage {
     this.setListener = setListener
     this.removeListener = removeListener
     this.clearListener = clearListener
+    this.consumeListener = consumeListener
 
     return this
+  }
+
+  /**
+   * Synchronously reads and removes an entry from the built-in in-memory store, returning `undefined` when missing or expired.
+   *
+   * Синхронно читает и удаляет запись из встроенного in-memory хранилища; возвращает `undefined`, если запись отсутствует или истекла.
+   * @param key Normalized storage key / Нормализованный ключ хранилища
+   * @param group Optional normalized logical storage group / Необязательная нормализованная группа хранилища
+   * @returns Cloned consumed value or `undefined` / Клонированное значение или `undefined`
+   */
+  protected static consumeDefault<T = unknown>(
+    key: string,
+    group?: string
+  ): T | undefined {
+    if (!this.memoryEntries) {
+      return undefined
+    }
+
+    const memoryKey = this.toMemoryKey(key, group)
+    const entry = this.memoryEntries.get(memoryKey)
+
+    if (!entry) {
+      return undefined
+    }
+
+    this.memoryEntries.delete(memoryKey)
+
+    if (
+      entry.expiresAt !== undefined
+      && Date.now() >= entry.expiresAt
+    ) {
+      return undefined
+    }
+
+    return this.cloneValue(entry.value) as T
   }
 
   /**

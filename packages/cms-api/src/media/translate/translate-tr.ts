@@ -52,5 +52,14 @@ export default {
   'cms-role-author': 'Yazar',
   'cms-role-author_description': 'İçerik kayıtları oluşturur, düzenler ve medya dosyaları yükler',
   'cms-role-viewer': 'Görüntüleyici',
-  'cms-role-viewer_description': 'Yönetim panelinde içerik ve medya dosyalarına salt okunur erişim'
+  'cms-role-viewer_description': 'Yönetim panelinde içerik ve medya dosyalarına salt okunur erişim',
+
+  'cms-auth-password_reset_email_subject': 'Şifre sıfırlama isteği',
+  'cms-auth-password_reset_email_greeting': 'Merhaba, [name]',
+  'cms-auth-password_reset_email_link_body': 'Şifrenizi sıfırlamak için aşağıdaki bağlantıyı kullanın: [url]',
+  'cms-auth-password_reset_email_token_body': 'Şifrenizi sıfırlamak için aşağıdaki kodu kullanın: [token]',
+  'cms-auth-password_reset_expires': 'Bu kod [duration] boyunca geçerlidir',
+  'cms-auth-password_reset_ignore': 'Şifre sıfırlama talebinde bulunmadıysanız bu mesajı dikkate almayabilirsiniz',
+  'cms-auth-password_reset_sms_body': 'Şifre sıfırlama kodunuz: [code]. [duration] boyunca geçerlidir',
+  'cms-auth-password_reset_minutes_plural': 'dakika'
 }

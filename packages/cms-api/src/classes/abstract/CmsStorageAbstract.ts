@@ -37,6 +37,7 @@ export abstract class CmsStorageAbstract extends CmsProviderAbstract implements 
     this.set = this.set.bind(this)
     this.remove = this.remove.bind(this)
     this.clear = this.clear.bind(this)
+    this.consume = this.consume.bind(this)
   }
 
   /**
@@ -160,6 +161,41 @@ export abstract class CmsStorageAbstract extends CmsProviderAbstract implements 
   }
 
   /**
+   * Reads and deletes a stored entry by key and optional group via `consumeRaw()`.
+   * Subclasses backed by atomic transports (such as POSIX `rename` in `CmsStorageLocal` or Redis `GETDEL`) override `consumeRaw()` for strict atomicity.
+   *
+   * Читает и удаляет запись по ключу и необязательной группе через `consumeRaw()`.
+   * Наследники с атомарным транспортом (например, POSIX `rename` в `CmsStorageLocal` или Redis `GETDEL`) переопределяют `consumeRaw()`.
+   * @param key Storage key / Ключ хранилища
+   * @param group Optional logical storage group / Необязательная логическая группа хранилища
+   * @returns Consumed value or `undefined` when missing, invalid, or expired / Прочитанное значение или `undefined`
+   */
+  async consume<T = unknown>(
+    key?: unknown,
+    group?: string | null
+  ): Promise<T | undefined> {
+    const normalizedKey = CmsVerification.normalizeKey(key)
+    if (!normalizedKey) {
+      return undefined
+    }
+
+    const normalizedGroup = CmsVerification.normalizeGroup(group)
+    const storageKey = this.toStorageKey(normalizedKey, normalizedGroup)
+
+    try {
+      const raw = await this.consumeRaw(storageKey)
+      if (!isString(raw) || raw.length === 0) {
+        return undefined
+      }
+
+      const parsed = this.parseEntry(raw)
+      return parsed.expired ? undefined : (parsed.value as T | undefined)
+    } catch (error) {
+      return this.handleError('read', error)
+    }
+  }
+
+  /**
    * Returns bound `CmsStorageInitOptions` handlers ready for `CmsStorage.init()` or `initCms({ storage })`.
    *
    * Возвращает привязанные обработчики `CmsStorageInitOptions` для передачи в `CmsStorage.init()` или `initCms({ storage })`.
@@ -170,7 +206,8 @@ export abstract class CmsStorageAbstract extends CmsProviderAbstract implements 
       get: this.get,
       set: this.set,
       remove: this.remove,
-      clear: this.clear
+      clear: this.clear,
+      consume: this.consume
     }
   }
 
@@ -181,6 +218,26 @@ export abstract class CmsStorageAbstract extends CmsProviderAbstract implements 
    * @param prefix Key prefix to delete / Префикс ключей для удаления
    */
   protected abstract clearByPrefix(prefix: string): Promise<void>
+
+  /**
+   * Reads and deletes a raw serialized entry string by storage key.
+   * Default implementation calls `readRaw()` followed by `deleteRaw()` for backends without native atomic `GETDEL`.
+   *
+   * Читает и удаляет сырую сериализованную строку записи по ключу.
+   * Реализация по умолчанию вызывает `readRaw()` и затем `deleteRaw()` для бэкендов без атомарного `GETDEL`.
+   * @param storageKey Full resolved storage key / Полный сформированный ключ хранилища
+   * @returns Raw JSON entry string or `undefined` / Сырая JSON-строка записи или `undefined`
+   */
+  protected async consumeRaw(storageKey: string): Promise<string | undefined> {
+    const raw = await this.readRaw(storageKey)
+    if (!isString(raw) || raw.length === 0) {
+      return undefined
+    }
+
+    await this.deleteRaw(storageKey)
+
+    return raw
+  }
 
   /**
    * Deletes a raw entry by storage key from the concrete backend (no-op if missing).

@@ -109,3 +109,7 @@ CmsNotificationAbstract
 CmsEmailAbstract
 CmsEmail
 CmsSms
+CmsAuthPasswordReset
+apiCmsAuthPasswordResetRequest
+apiCmsAuthPasswordResetVerify
+apiCmsAuthPasswordResetConfirm

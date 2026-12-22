@@ -52,5 +52,14 @@ export default {
   'cms-role-author': '作成者',
   'cms-role-author_description': 'コンテンツの作成・編集およびメディアファイルのアップロードを行います',
   'cms-role-viewer': '閲覧者',
-  'cms-role-viewer_description': '管理画面内のコンテンツおよびメディアファイルに対する読み取り専用アクセス権'
+  'cms-role-viewer_description': '管理画面内のコンテンツおよびメディアファイルに対する読み取り専用アクセス権',
+
+  'cms-auth-password_reset_email_subject': 'パスワードリセットのリクエスト',
+  'cms-auth-password_reset_email_greeting': '[name] 様',
+  'cms-auth-password_reset_email_link_body': 'パスワードをリセットするには、以下のリンクを使用してください: [url]',
+  'cms-auth-password_reset_email_token_body': 'パスワードをリセットするには、以下のコードを使用してください: [token]',
+  'cms-auth-password_reset_expires': 'このコードの有効期限は [duration] です',
+  'cms-auth-password_reset_ignore': 'パスワードリセットをリクエストしていない場合は、このメッセージを無視してください',
+  'cms-auth-password_reset_sms_body': 'パスワードリセットコード: [code]。有効期限: [duration]',
+  'cms-auth-password_reset_minutes_plural': '分'
 }
