@@ -163,5 +163,30 @@ describe('CmsFile', () => {
       expect(await CmsFile.add(descriptor, ' người_dùng:ảnh ')).toBe('/cdn/người_dùng:ảnh/doc.pdf')
       expect(descriptor).toEqual(snapshot)
     })
+
+    it('delegates directly to a CmsFileProvider instance passed to init() and clears on reset()', async () => {
+      const provider = {
+        add: vi.fn(async () => '/uploads/direct.png'),
+        remove: vi.fn(async () => true),
+        get: vi.fn(async () => 'https://cdn.example.com/direct.png'),
+        toInitOptions: () => ({
+          add: provider.add,
+          remove: provider.remove,
+          get: provider.get
+        })
+      }
+
+      CmsFile.init(provider)
+      expect(await CmsFile.add('bytes', '  user:avatar  ')).toBe('/uploads/direct.png')
+      expect(await CmsFile.get('direct.png', '  user:avatar  ')).toBe('https://cdn.example.com/direct.png')
+      expect(await CmsFile.remove('direct.png', '  user:avatar  ')).toBe(true)
+
+      expect(provider.add).toHaveBeenCalledWith('bytes', '  user:avatar  ')
+      expect(provider.get).toHaveBeenCalledWith('direct.png', '  user:avatar  ')
+      expect(provider.remove).toHaveBeenCalledWith('direct.png', '  user:avatar  ')
+
+      CmsFile.reset()
+      expect(await CmsFile.get('direct.png', 'user:avatar')).toBeUndefined()
+    })
   })
 })

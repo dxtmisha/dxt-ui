@@ -1,24 +1,22 @@
-// md5:840593ad94f8edcb1c3779416e971c4a true
+// md5:ea581812b102acb98cc16f774d0912bc true
 import type { ConstrBind, ListList } from '@dxtmisha/functional';
-
-export type SelectValuePropsToken = {};
-
+type SelectValuePropsToken = {};
+/** Base select value properties. @keywords select value props */
 export type SelectValuePropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Chip extends ChipPropsBasic = ChipPropsBasic> = EnabledProps & ChipPropsInclude<Chip> & {
-  /** Placeholder text */
-  placeholder?: string;
-  /** Current selected value */
-  value?: ListList;
-  /** Whether multiple selection is enabled */
-  multiple?: boolean;
-  /** Whether to show the icon */
-  iconShow?: boolean;
-  /** Additional attributes for the icon */
-  iconAttrs?: ConstrBind<Icon>;
-  /** Icon for cancellation */
-  iconCancel?: IconValue<Icon>;
+    /** Placeholder text. @keywords placeholder text */
+    placeholder?: string;
+    /** Selected value(s). @keywords value selected */
+    value?: ListList;
+    /** Enables multiple selection. @keywords multiple selection */
+    multiple?: boolean;
+    /** Shows the icon. @keywords icon show */
+    iconShow?: boolean;
+    /** Additional icon attributes. @keywords icon attrs */
+    iconAttrs?: ConstrBind<Icon>;
+    /** Cancel icon. @keywords cancel icon */
+    iconCancel?: IconValue<Icon>;
 };
-
+/** Incoming properties. @keywords props select value */
 export type SelectValueProps = SelectValuePropsBasic & SelectValuePropsToken;
-
-/** Default values for select value properties @keywords default, select, value */
+/** Default property values. @keywords defaults */
 export declare const defaultsSelectValue: {};

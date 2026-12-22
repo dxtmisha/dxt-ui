@@ -2,11 +2,13 @@ import {
   isEmpty,
   isString
 } from '@dxtmisha/functional-basic'
+import { CmsProviderAbstract } from './abstract/CmsProviderAbstract'
 import { CmsVerification } from './CmsVerification'
 
 import type {
   CmsFileAddListener,
   CmsFileGetListener,
+  CmsFileProvider,
   CmsFileRemoveListener,
   CmsFileValue
 } from '../types/cmsFileTypes'
@@ -19,6 +21,9 @@ import type {
  * При отсутствии подключённых обработчиков через `init()` методы не выполняют никаких действий и возвращают пустые значения (`undefined` или `false`).
  */
 export class CmsFile {
+  /** Active file storage provider instance (bypasses facade double-normalization) / Активный экземпляр провайдера файлов (без повторной нормализации) */
+  protected static provider?: CmsFileProvider
+
   /** Custom listener for reading or resolving a file URL / Пользовательский обработчик получения файла или его ссылки */
   protected static getListener?: CmsFileGetListener
 
@@ -42,6 +47,10 @@ export class CmsFile {
     file?: unknown,
     group?: string | null
   ): Promise<string | undefined> {
+    if (this.provider) {
+      return await this.provider.get(file, group ?? undefined) ?? undefined
+    }
+
     if (
       !this.getListener
       || isEmpty(file)
@@ -68,6 +77,14 @@ export class CmsFile {
     file?: CmsFileValue | null,
     group?: string | null
   ): Promise<string | undefined> {
+    if (this.provider) {
+      if (isEmpty(file)) {
+        return undefined
+      }
+
+      return await this.provider.add(file, group ?? undefined) ?? undefined
+    }
+
     if (
       !this.addListener
       || isEmpty(file)
@@ -94,6 +111,10 @@ export class CmsFile {
     file?: unknown,
     group?: string | null
   ): Promise<boolean> {
+    if (this.provider) {
+      return Boolean(await this.provider.remove(file, group ?? undefined))
+    }
+
     if (
       !this.removeListener
       || isEmpty(file)
@@ -107,16 +128,25 @@ export class CmsFile {
   }
 
   /**
-   * Resets all custom file listeners back to the inactive no-op state.
+   * Resets all custom file providers and listeners back to the inactive no-op state.
    *
-   * Сбрасывает все пользовательские обработчики файлов в неактивное состояние.
+   * Сбрасывает все пользовательские провайдеры и обработчики файлов в неактивное состояние.
    */
   static reset(): void {
+    this.provider = undefined
     this.getListener = undefined
     this.addListener = undefined
     this.removeListener = undefined
   }
 
+  /**
+   * Registers a file storage provider instance directly (single validation/normalization pass).
+   *
+   * Регистрирует экземпляр провайдера файлового хранилища напрямую (один проход валидации и нормализации).
+   * @param provider File storage provider instance / Экземпляр провайдера файлового хранилища
+   * @returns CmsFile class reference / Ссылка на класс CmsFile
+   */
+  static init(provider: CmsFileProvider): typeof CmsFile
   /**
    * Registers optional external listeners for adding, removing, and resolving files.
    * Passing `undefined` for any listener leaves that operation inactive (no-op).
@@ -132,8 +162,23 @@ export class CmsFile {
     addListener?: CmsFileAddListener,
     removeListener?: CmsFileRemoveListener,
     getListener?: CmsFileGetListener
+  ): typeof CmsFile
+  static init(
+    providerOrAddListener?: CmsFileProvider | CmsFileAddListener,
+    removeListener?: CmsFileRemoveListener,
+    getListener?: CmsFileGetListener
   ): typeof CmsFile {
-    this.addListener = addListener
+    if (CmsProviderAbstract.isProvider<CmsFileProvider>(providerOrAddListener)) {
+      this.provider = providerOrAddListener
+      this.addListener = undefined
+      this.removeListener = undefined
+      this.getListener = undefined
+
+      return this
+    }
+
+    this.provider = undefined
+    this.addListener = providerOrAddListener
     this.removeListener = removeListener
     this.getListener = getListener
 

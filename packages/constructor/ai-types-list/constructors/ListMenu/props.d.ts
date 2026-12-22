@@ -1,12 +1,15 @@
-// md5:7e75089fe4d7ec23093957c2906321b1 true
-export type ListMenuPropsToken = {
-    open?: boolean;
-    axis?: 'x' | 'y';
-    divider?: boolean;
+// md5:436c3f389fba6dd9daf550764def8f19 true
+/** Token properties for ListMenu. @keywords ListMenu token props */
+type ListMenuPropsToken = {
+  open?: boolean;
+  axis?: 'x' | 'y';
+  divider?: boolean;
 };
+/** Basic properties for ListMenu. @keywords ListMenu basic props */
 export type ListMenuPropsBasic<Window extends WindowPropsBasic = WindowPropsBasic> = WindowPropsInclude<Window>;
+/** Type describing incoming properties of ListMenu. @keywords ListMenu props */
 export type ListMenuProps = ListMenuPropsBasic & ListMenuPropsToken;
-/** Default property values for ListMenu. @keywords list-menu, defaults */
+/** Default values for ListMenu properties. @keywords ListMenu defaults autoClose */
 export declare const defaultsListMenu: {
-    autoClose: boolean;
+  autoClose: boolean;
 };

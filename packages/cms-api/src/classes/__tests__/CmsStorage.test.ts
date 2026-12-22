@@ -217,5 +217,34 @@ describe('CmsStorage', () => {
       expect(await CmsStorage.get('k')).toBe('from-custom-get')
       expect(getSpy).toHaveBeenCalledWith('k', undefined)
     })
+
+    it('delegates directly to a CmsStorageProvider instance passed to init() and clears on reset()', async () => {
+      const provider = {
+        get: vi.fn(async () => 'provider-value'),
+        set: vi.fn(async () => undefined),
+        remove: vi.fn(async () => undefined),
+        clear: vi.fn(async () => undefined),
+        toInitOptions: () => ({
+          get: provider.get,
+          set: provider.set,
+          remove: provider.remove,
+          clear: provider.clear
+        })
+      }
+
+      CmsStorage.init(provider)
+      await CmsStorage.set('  rawKey  ', { ok: true }, 5_000, '  rawGroup  ')
+      expect(await CmsStorage.get('  rawKey  ', '  rawGroup  ')).toBe('provider-value')
+      await CmsStorage.remove('  rawKey  ', '  rawGroup  ')
+      await CmsStorage.clear('  rawGroup  ')
+
+      expect(provider.set).toHaveBeenCalledWith('  rawKey  ', { ok: true }, 5_000, '  rawGroup  ')
+      expect(provider.get).toHaveBeenCalledWith('  rawKey  ', '  rawGroup  ')
+      expect(provider.remove).toHaveBeenCalledWith('  rawKey  ', '  rawGroup  ')
+      expect(provider.clear).toHaveBeenCalledWith('  rawGroup  ')
+
+      CmsStorage.reset()
+      expect(await CmsStorage.get('  rawKey  ', '  rawGroup  ')).toBeUndefined()
+    })
   })
 })

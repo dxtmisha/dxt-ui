@@ -1,0 +1,118 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsNotificationAbstract - Базовый провайдер уведомлений (Abstract)'/>
+
+# Класс CmsNotificationAbstract
+
+Класс `CmsNotificationAbstract` наследует `CmsProviderAbstract` и является **абстрактным базовым классом** в `@dxtmisha/cms-api`, реализующим `CmsNotificationProvider` для адаптеров отправки email и SMS (`CmsEmailAbstract`, `CmsSmsAbstract`). Он предоставляет единый API `send()` и `toInitOptions()`, нормализацию и дедупликацию получателей за `O(n)`, защиту от управляющих символов (`CR`, `LF`, `NUL`), подстановку `defaultFrom`, очистку `metadata`, нормализацию результата и маршрутизацию ошибок через `ErrorCenterThrow`.
+
+## Ключевые особенности
+
+- **Единый контракт `CmsNotificationProvider`** — реализует `send()` и `toInitOptions()`, привязывая `send` в конструкторе, чтобы экземпляр провайдера можно было передавать напрямую в `CmsEmail.init()`, `CmsSms.init()` или `initCms()` с одним проходом валидации и нормализации.
+- **Защита от управляющих символов (`CR`/`LF`/`NUL`)** — отклоняет небезопасные символы `\r`, `\n` и `\0` через `hasControlCharacters()` в `normalizeOptionalSender()` и переопределениях каналов.
+- **Дедупликация получателей за `O(n)`** — преобразует одиночного получателя или массив через `toArray()` и удаляет дубликаты с помощью `Set<string>`.
+- **Нормализованный результат и безопасные метаданные** — приводит `void`, `boolean` и частичный `CmsNotificationResult` к строгому объекту `{ sent, id?, provider?, metadata? }`, отбрасывая пробельные `id`/`provider` и очищая `metadata` от ключей prototype pollution.
+- **Разделение ошибок** — сохраняет точные коды ошибок валидации (`invalidRecipient`, `invalidMessage`, `config`), а неожиданные исключения транспорта маршрутизирует через `ErrorCenterThrow.handle()` с кодом `'send'`.
+
+## Инициализация
+
+Подклассы вызывают `super(options)` и затем `this.initDefaultFrom(options.defaultFrom)` после инициализации поля `this.errorGroup`.
+
+**Параметры:**
+- `options: CmsNotificationProviderOptions = {}` — необязательные параметры провайдера (`prefix`, `defaultFrom`).
+
+```typescript
+import {
+  CmsNotificationAbstract,
+  type CmsNotificationMessageBase,
+  type CmsNotificationProviderOptions,
+  type CmsNotificationResult
+} from '@dxtmisha/cms-api'
+
+export class CustomNotificationProvider extends CmsNotificationAbstract<CmsNotificationMessageBase> {
+  protected readonly errorGroup = 'cms-custom-notification'
+
+  constructor(options: CmsNotificationProviderOptions = {}) {
+    super(options)
+    this.initDefaultFrom(options.defaultFrom)
+  }
+
+  protected override normalizeRecipient(recipient: unknown): string {
+    return String(recipient ?? '').trim()
+  }
+
+  protected override normalizeMessage(message: CmsNotificationMessageBase): CmsNotificationMessageBase {
+    return {
+      ...message,
+      to: this.normalizeRecipients(message.to, true)
+    }
+  }
+
+  protected override async sendRaw(message: CmsNotificationMessageBase): Promise<CmsNotificationResult> {
+    return { sent: true, provider: 'custom', metadata: { recipients: message.to } }
+  }
+}
+```
+
+## Методы
+
+### Публичные методы
+
+#### `send`
+
+Проверяет, что `message` является обычным объектом, нормализует его через `normalizeMessage()`, вызывает `sendRaw()` и возвращает нормализованный `CmsNotificationResult`.
+
+**Параметры:**
+- `message: TMessage` — исходящее сообщение уведомления.
+
+**Возвращает:** `Promise<CmsNotificationResult>` — нормализованный результат отправки (`{ sent, id?, provider?, metadata? }`).
+
+```typescript
+const result = await provider.send({
+  to: 'user@example.com',
+  text: 'Привет!'
+})
+```
+
+#### `toInitOptions`
+
+Возвращает привязанные параметры инициализации, совместимые с `CmsEmail.init()`, `CmsSms.init()` и `initCms()`.
+
+**Возвращает:** `{ send: CmsNotificationSendListener<TNormalized>; defaultFrom?: string }` — привязанную функцию `send` и необязательный нормализованный `defaultFrom`.
+
+```typescript
+const options = provider.toInitOptions()
+```
+
+### Защищённые вспомогательные методы
+
+- `hasControlCharacters(value: string): boolean` — проверяет, содержит ли строка `\r`, `\n` или `\0`.
+- `initDefaultFrom(value: unknown): void` — проверяет и сохраняет `this.defaultFrom` после инициализации `errorGroup` в подклассе.
+- `normalizeOptionalSender(value: unknown, isError?: boolean): string | undefined` — обрезает пробелы в поле отправителя и отклоняет управляющие символы.
+- `normalizeRecipients(recipients: CmsNotificationRecipient | null | undefined, required?: boolean): string[]` — нормализует и дедуплицирует получателей за `O(n)`; при `required = false` трактует `null`/`undefined` как пустой список.
+- `normalizeResult(result: CmsNotificationResult | boolean | void): CmsNotificationResult` — преобразует `void` (`{ sent: true }`), `boolean` или объект в строгий `CmsNotificationResult`, отбрасывая пробельные `id`/`provider` и очищая `metadata`.
+- `resolveDefaultFrom(value: unknown): string` — валидирует `defaultFrom` без лишней ошибки `invalidRecipient`, выбрасывая `'config'` при некорректном значении.
+- `resolveFrom(from: unknown): string | undefined` — отдаёт приоритет явному `message.from` перед `this.defaultFrom`.
+- `sanitizeMetadata(metadata: unknown): Record<string, unknown> | undefined` — очищает необязательные метаданные через `CmsVerification.normalizeMetadata()`.
+
+### Абстрактные методы для реализации
+
+- `normalizeRecipient(recipient: unknown): string` — проверяет и нормализует одного получателя канала или выбрасывает `invalidRecipient`.
+- `normalizeMessage(message: TMessage): TNormalized` — проверяет и нормализует исходящее сообщение канала.
+- `sendRaw(message: TNormalized): Promise<CmsNotificationResult | boolean | void> | CmsNotificationResult | boolean | void` — выполняет фактическую отправку через внешний транспорт или SDK.
+
+## Типы
+
+### `CmsNotificationProviderOptions`
+- `prefix?: string` — *(наследуется от `CmsProviderBaseOptions`)* необязательный префикс провайдера.
+- `defaultFrom?: string` — необязательный адрес или идентификатор отправителя по умолчанию.
+
+### `CmsNotificationResult`
+- `sent: boolean` — было ли сообщение принято к отправке.
+- `id?: string` — необязательный идентификатор сообщения у провайдера.
+- `provider?: string` — необязательное имя провайдера.
+- `metadata?: Record<string, unknown>` — необязательные очищенные метаданные провайдера.
+
+## Порядок инициализации конструктора
+
+В TypeScript/ES2022 поля подклассов инициализируются после завершения `super()`, поэтому `CmsNotificationAbstract` намеренно **не** обращается к `this.errorGroup` в своём конструкторе. Подклассы обязаны вызывать `this.initDefaultFrom(options.defaultFrom)` сразу после `super(options)`, чтобы ошибки конфигурации регистрировались в группе `errorGroup` конкретного канала.

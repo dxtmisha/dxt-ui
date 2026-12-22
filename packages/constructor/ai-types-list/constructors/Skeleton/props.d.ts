@@ -1,17 +1,19 @@
-// md5:7e34d3bdfc5679371b72546eb0cde702 true
-export type SkeletonPropsToken = {};
+// md5:0a998a80a5aff5b91d09692fff62c2e9 true
+type SkeletonPropsToken = {};
+/** Skeleton component base props. @keywords skeleton props active delay delayHide invisible */
 export type SkeletonPropsBasic = {
-    /** Activates skeleton placeholder state. */
+    /** Enables skeleton loading mode. @keywords active skeleton */
     active?: boolean;
-    /** Delay before showing skeleton. */
+    /** Delay before showing the skeleton. @keywords delay show timing */
     delay?: number | string;
-    /** Delay before hiding skeleton. */
+    /** Delay before hiding the skeleton. @keywords delayHide hide timing */
     delayHide?: number | string;
-    /** Hides content while skeleton is active. */
+    /** Keeps content invisible when active. @keywords invisible hidden content */
     invisible?: boolean;
 };
+/** Complete skeleton props including design tokens. @keywords skeleton props type */
 export type SkeletonProps = SkeletonPropsBasic & SkeletonPropsToken;
-/** Default property values for the Skeleton component. @keywords skeleton, defaults */
+/** Default skeleton property values. @keywords skeleton defaults delay delayHide invisible */
 export declare const defaultsSkeleton: {
     delay: number;
     delayHide: number;

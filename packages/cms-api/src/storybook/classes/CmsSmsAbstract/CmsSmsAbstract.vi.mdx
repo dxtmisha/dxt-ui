@@ -1,0 +1,61 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsSmsAbstract - Trình cung cấp SMS cơ sở (Abstract)'/>
+
+# Lớp CmsSmsAbstract
+
+Lớp `CmsSmsAbstract` kế thừa `CmsNotificationAbstract` và là **Lớp cơ sở trừu tượng** trong `@dxtmisha/cms-api` cho các adapter gửi SMS (Twilio, Vonage, AWS SNS, v.v.). Lớp thiết lập `CMS_SMS_ERROR_GROUP` (`'cms-sms'`), kiểm tra và chuẩn hóa số điện thoại người nhận sang chuỗi chữ số E.164 qua `CmsVerification.normalizePhone()`, bắt buộc trường `text` không rỗng và hỗ trợ Sender ID dạng chữ-số kèm bảo vệ khỏi ký tự điều khiển.
+
+## Các tính năng chính
+
+- **Chuẩn hóa số điện thoại E.164** — loại bỏ ký tự định dạng và xác thực số điện thoại bằng `CmsVerification.normalizePhone(recipient, false)` (chỉ gồm chữ số, không có dấu `+`).
+- **Hỗ trợ Sender ID dạng chữ-số** — chấp nhận cả số điện thoại và định danh người gửi (như `'DXT-CMS'`) cho `from`/`defaultFrom`, đồng thời chặn `CR`, `LF`, `NUL`.
+- **Kiểm tra nội dung bắt buộc** — cắt khoảng trắng `text` và ném `cms-sms:invalidMessage` nếu rỗng hoặc thiếu.
+- **Đăng ký trực tiếp** — các lớp con kế thừa `send()` và `toInitOptions()`, truyền thẳng vào `CmsSms.init(provider)` hoặc `initCms({ sms: provider })`.
+
+## Khởi tạo
+
+Lớp con truyền `CmsNotificationProviderOptions` vào `super(options)`. `CmsSmsAbstract` xác thực `options.defaultFrom` ngay sau `super(options)` và ném `cms-sms:config` nếu rỗng hoặc chứa ký tự điều khiển.
+
+**Tham số:**
+- `options: CmsNotificationProviderOptions = {}` — tùy chọn cấu hình SMS provider (`prefix`, `defaultFrom`).
+
+```typescript
+import {
+  CmsSmsAbstract,
+  type CmsNotificationResult,
+  type CmsSmsNormalizedMessage
+} from '@dxtmisha/cms-api'
+
+export class TwilioSmsProvider extends CmsSmsAbstract {
+  constructor(
+    private readonly sendViaApi: (message: CmsSmsNormalizedMessage) => Promise<string>,
+    defaultFrom?: string
+  ) {
+    super({ defaultFrom })
+  }
+
+  protected override async sendRaw(
+    message: CmsSmsNormalizedMessage
+  ): Promise<CmsNotificationResult> {
+    const id = await this.sendViaApi(message)
+    return { sent: true, id, provider: 'twilio' }
+  }
+}
+```
+
+## Phương thức
+
+### Kiểm tra & chuẩn hóa SMS (protected)
+
+- `normalizeMessage(message: CmsSmsMessage): CmsSmsNormalizedMessage` — kiểm tra và chuẩn hóa `to`, `from`, `text`, `group` và `metadata`.
+- `normalizeRecipient(recipient: unknown): string` — xác thực một số điện thoại qua `CmsVerification.normalizePhone(recipient, false)` hoặc ném `cms-sms:invalidRecipient`.
+
+Các số điện thoại trùng nhau sau khi chuẩn hóa về chữ số (ví dụ `'+84 90 123 4567'` và `'84901234567'`) sẽ tự động được loại trùng theo độ phức tạp `O(n)`.
+
+## Nguyên nhân lỗi (`cms-sms`)
+
+- **config** — `defaultFrom` rỗng hoặc chứa ký tự điều khiển.
+- **invalidRecipient** — số điện thoại người nhận không hợp lệ/trống hoặc `from` chứa `CR`/`LF`/`NUL`.
+- **invalidMessage** — thiếu nội dung `text` hoặc chỉ gồm khoảng trắng.
+- **send** — lỗi phát sinh từ `sendRaw()`.

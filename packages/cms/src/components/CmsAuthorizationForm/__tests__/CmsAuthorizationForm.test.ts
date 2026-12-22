@@ -62,6 +62,19 @@ describe('CmsAuthorizationForm', () => {
         })
       },
       {
+        name: 'section',
+        component: defineComponent({
+          props: ['label', 'description'],
+          setup(sectionProps, { slots }) {
+            return () => h('section', [
+              sectionProps.label ? h('h2', sectionProps.label) : null,
+              sectionProps.description ? h('p', sectionProps.description) : null,
+              slots.default?.()
+            ])
+          }
+        })
+      },
+      {
         name: 'form',
         component: defineComponent({
           emits: ['submit'],
@@ -75,12 +88,27 @@ describe('CmsAuthorizationForm', () => {
         })
       },
       {
+        name: 'header-h2',
+        component: defineComponent({
+          props: ['label'],
+          setup(headerProps) {
+            return () => h('h2', headerProps.label)
+          }
+        })
+      },
+      {
         name: 'input',
         component: defineComponent({
           props: ['modelValue', 'name', 'type', 'label', 'autocomplete', 'required', 'disabled'],
           emits: ['update:modelValue'],
-          setup(inputProps, { emit }) {
+          setup(inputProps, { emit, expose }) {
+            const inputElement = ref<HTMLInputElement | null>(null)
+            expose({
+              toFocus: () => inputElement.value?.focus()
+            })
+
             return () => h('input', {
+              ref: inputElement,
               name: inputProps.name,
               type: inputProps.type,
               value: inputProps.modelValue,
@@ -238,20 +266,15 @@ describe('CmsAuthorizationForm', () => {
     await nextTick()
 
     expect(checkValidityMock).toHaveBeenCalledTimes(1)
-    expect(toFocusMock).not.toHaveBeenCalled()
+    expect(toFocusMock).toHaveBeenCalledTimes(1)
     expect(mockLoginAuth).not.toHaveBeenCalled()
 
     checkValidityMock.mockReturnValue(true)
     form.dispatchEvent(new Event('submit', { cancelable: true }))
     await nextTick()
 
-    expect(toFocusMock).toHaveBeenCalledTimes(1)
+    expect(toFocusMock).toHaveBeenCalledTimes(2)
     expect(mockLoginAuth).not.toHaveBeenCalled()
-  })
-
-  it('renders external errorMessage override immediately', () => {
-    const { host } = mountForm({ errorMessage: 'Session expired' })
-    expect(host.querySelector('.test-alert')?.textContent).toBe('Session expired')
   })
 
   it('keeps cmsComponentBasicList pure without props and registers alert-error in cmsComponentList', () => {

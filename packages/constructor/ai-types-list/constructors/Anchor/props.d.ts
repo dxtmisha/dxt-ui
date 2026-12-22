@@ -1,24 +1,24 @@
-// md5:179217b85403f9090e79da0be71302ed true
-export type AnchorPropsToken = {};
-/** Basic properties for the anchor component @keywords anchor, props, navigation */
+// md5:233f865e413a947793f646861006b5a3 true
+type AnchorPropsToken = {};
+/** Base properties for the anchor component. @keywords anchor props base */
 export type AnchorPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Tooltip extends TooltipProps = TooltipProps> = LabelProps & TooltipPropsInclude<Tooltip> & TextCopiedClipboardPropsInclude & AnchorScrollProps & {
-    /** Whether to hide the anchor */
+    /** Whether to hide the anchor. @keywords hide visibility anchor */
     hide?: boolean;
-    /** Unique name of the anchor for navigation */
+    /** Unique anchor name for navigation. @keywords name anchor navigation */
     name?: string;
-    /** Whether copying is enabled */
+    /** Whether copying is enabled. @keywords copy clipboard anchor */
     isCopy?: boolean;
-    /** Icon for the link */
+    /** Icon for the link. @keywords icon link anchor */
     iconLink?: IconValue<Icon>;
-    /** Icon for the tag */
+    /** Icon for the tag. @keywords icon tag anchor */
     iconTag?: IconValue<Icon>;
-    /** Icon for the copy action */
+    /** Icon for the copy action. @keywords icon copy anchor */
     iconContentCopy?: IconValue<Icon>;
-    /** Delay before hiding */
+    /** Delay before hiding. @keywords delay hide anchor */
     delayHide?: number;
 };
 export type AnchorProps = AnchorPropsBasic & AnchorPropsToken;
-/** Default values for anchor properties @keywords anchor, defaults */
+/** Default anchor property values. @keywords anchor defaults */
 export declare const defaultsAnchor: {
     shift: number;
     delayHide: number;

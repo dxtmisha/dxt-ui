@@ -1,4 +1,4 @@
-// md5:2f935812eee0d118657989756481e58b true
+// md5:a87705f49dcdc1b421d1832ffa2de3b7 true
 import type { ConstrBind } from '@dxtmisha/functional';
 
 export type ActionsComponentInclude = {
@@ -10,10 +10,10 @@ export type ActionsEmitsInclude = {
     actionsLite: EventClickEmits['clickLite'];
 };
 
-/** Props for embedding and configuring the Actions component. @keywords actions, props, include */
+/** Props for including and configuring Actions. @keywords actions props include */
 export type ActionsPropsInclude<Actions extends ActionsPropsBasic = ActionsPropsBasic> = {
     actionsHide?: boolean;
-    actionsList?: ConstrBind<Actions['list']>;
-    actionsSecondary?: ConstrBind<Actions['listSecondary']>;
+    actionsList?: Actions['list'];
+    actionsSecondary?: Actions['listSecondary'];
     actionsAttrs?: ConstrBind<Actions>;
 };

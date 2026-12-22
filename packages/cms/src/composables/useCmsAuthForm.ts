@@ -13,12 +13,8 @@ export interface CmsAuthFormInstance {
 
 /** Minimal focusable input ref contract / Минимальный контракт ссылки на фокусируемое поле */
 export interface CmsAuthFormFieldInstance {
-  /** Focuses the underlying input element / Устанавливает фокус на поле ввода */
-  focus?: () => void
   /** Focuses the underlying field control (`FieldElementInclude` expose) / Устанавливает фокус на элемент управления поля */
   toFocus?: () => void
-  /** Root element of a wrapped Vue component / Корневой DOM-элемент компонента */
-  $el?: Element | null
 }
 
 /** Return contract for `useCmsAuthForm` / Возвращаемый контракт `useCmsAuthForm` */
@@ -37,33 +33,12 @@ export interface UseCmsAuthFormReturn {
   authFormError: Ref<boolean>
   /** Whether login submission is currently in progress / Выполняется ли сейчас отправка входа */
   authFormLoading: Ref<boolean>
+  /** Updates the identifier input value / Обновляет значение поля идентификатора */
+  updateAuthFormIdentifier(value: unknown): void
+  /** Updates the password input value / Обновляет значение поля пароля */
+  updateAuthFormPassword(value: unknown): void
   /** Validates and submits the authorization form / Проверяет валидность и отправляет форму авторизации */
   submitAuthForm(event?: SubmitEvent): Promise<ApiData<CmsUserSession> | undefined>
-}
-
-/**
- * Moves focus to the target field component or its inner `<input>` element.
- *
- * Переводит фокус на переданное поле или вложенный элемент `<input>`.
- * @param field Field component instance or element / Экземпляр компонента поля или DOM-элемент
- */
-function focusField(field: CmsAuthFormFieldInstance | null | undefined): void {
-  if (field?.toFocus) {
-    field.toFocus()
-    return
-  }
-
-  if (field?.focus) {
-    field.focus()
-    return
-  }
-
-  if (field?.$el instanceof HTMLInputElement) {
-    field.$el.focus()
-    return
-  }
-
-  field?.$el?.querySelector<HTMLInputElement>('input')?.focus()
 }
 
 /**
@@ -89,6 +64,26 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
   const authFormError = ref(false)
 
   /**
+   * Updates the identifier input value.
+   *
+   * Обновляет значение поля идентификатора.
+   * @param value Raw value from input update event / Исходное значение из события обновления поля
+   */
+  const updateAuthFormIdentifier = (value: unknown): void => {
+    authFormIdentifier.value = String(value ?? '')
+  }
+
+  /**
+   * Updates the password input value.
+   *
+   * Обновляет значение поля пароля.
+   * @param value Raw value from input update event / Исходное значение из события обновления поля
+   */
+  const updateAuthFormPassword = (value: unknown): void => {
+    authFormPassword.value = String(value ?? '')
+  }
+
+  /**
    * Validates the form and submits credentials via `useCmsAuth().loginAuth`.
    *
    * Проверяет валидность формы и отправляет учётные данные через `useCmsAuth().loginAuth`.
@@ -102,18 +97,20 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
       return undefined
     }
 
-    if (authFormElement.value?.getElement()?.checkValidity?.() === false) {
-      return undefined
-    }
-
+    const isFormValid = authFormElement.value?.getElement()?.checkValidity?.() !== false
     const normalizedIdentifier = authFormIdentifier.value.trim()
+
     if (!normalizedIdentifier) {
-      focusField(authFormIdentifierElement.value?.getElement())
+      authFormIdentifierElement.value?.getElement()?.toFocus?.()
       return undefined
     }
 
     if (!authFormPassword.value) {
-      focusField(authFormPasswordElement.value?.getElement())
+      authFormPasswordElement.value?.getElement()?.toFocus?.()
+      return undefined
+    }
+
+    if (!isFormValid) {
       return undefined
     }
 
@@ -141,6 +138,8 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
     authFormPassword,
     authFormError,
     authFormLoading: authLoginLoading,
+    updateAuthFormIdentifier,
+    updateAuthFormPassword,
     submitAuthForm
   }
 }

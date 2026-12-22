@@ -105,3 +105,7 @@ CmsFileAmazon
 CmsFileCloudflareR2
 CmsFileGoogle
 CmsFileLocal
+CmsNotificationAbstract
+CmsEmailAbstract
+CmsEmail
+CmsSms

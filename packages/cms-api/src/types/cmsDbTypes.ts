@@ -22,8 +22,23 @@ import type {
   CmsPasswordVerifyListener
 } from '../classes/CmsPassword'
 import type { CmsAuthConfig } from './cmsAuthTypes'
-import type { CmsFileInitOptions } from './cmsFileTypes'
-import type { CmsStorageInitOptions } from './cmsStorageTypes'
+import type {
+  CmsFileInitOptions,
+  CmsFileProvider
+} from './cmsFileTypes'
+import type {
+  CmsEmailInitOptions,
+  CmsEmailMessage,
+  CmsEmailNormalizedMessage,
+  CmsNotificationProvider,
+  CmsSmsInitOptions,
+  CmsSmsMessage,
+  CmsSmsNormalizedMessage
+} from './cmsNotificationTypes'
+import type {
+  CmsStorageInitOptions,
+  CmsStorageProvider
+} from './cmsStorageTypes'
 import type { CmsUserPublic } from './cmsUserTypes'
 
 /** System record status for main CMS entities / Системный статус записи для основных сущностей CMS */
@@ -336,10 +351,14 @@ export interface CmsInitOptions {
   causes?: ErrorCenterCauseList
   /** Custom password hashing and verification handlers for `CmsPassword.init()` / Пользовательские обработчики хэширования и проверки пароля для `CmsPassword.init()` */
   password?: CmsPasswordInitOptions
-  /** Custom file storage handlers for `CmsFile.init()` / Пользовательские обработчики файлового хранилища для `CmsFile.init()` */
-  file?: CmsFileInitOptions
-  /** Custom key-value storage handlers for `CmsStorage.init()` / Пользовательские обработчики хранилища для `CmsStorage.init()` */
-  storage?: CmsStorageInitOptions
+  /** Custom file storage provider or handlers for `CmsFile.init()` / Провайдер или обработчики файлового хранилища для `CmsFile.init()` */
+  file?: CmsFileProvider | CmsFileInitOptions
+  /** Custom email delivery provider or handlers for `CmsEmail.init()` / Провайдер или обработчики отправки email для `CmsEmail.init()` */
+  email?: CmsNotificationProvider<CmsEmailMessage, CmsEmailNormalizedMessage> | CmsEmailInitOptions
+  /** Custom SMS delivery provider or handlers for `CmsSms.init()` / Провайдер или обработчики отправки SMS для `CmsSms.init()` */
+  sms?: CmsNotificationProvider<CmsSmsMessage, CmsSmsNormalizedMessage> | CmsSmsInitOptions
+  /** Custom key-value storage provider or handlers for `CmsStorage.init()` / Провайдер или обработчики хранилища для `CmsStorage.init()` */
+  storage?: CmsStorageProvider | CmsStorageInitOptions
   /** Custom session authentication configuration for `CmsAuth.init()` / Пользовательские параметры сессионной аутентификации для `CmsAuth.init()` */
   auth?: CmsAuthConfig
 }

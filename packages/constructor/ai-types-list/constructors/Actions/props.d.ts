@@ -1,25 +1,26 @@
-// md5:79a4f413d7b8c957226b9f5143aff23e true
+// md5:84eaee52690b22afbaec3444076de376 true
 import type { ConstrBind } from '@dxtmisha/functional';
-
-export type ActionsPropsToken = {
+type ActionsPropsToken = {
     align?: 'none' | 'center' | 'left' | 'right' | 'block' | 'auto';
     flexible?: boolean;
     wrap?: boolean;
 };
-/** Basic properties for Actions component. @keywords actions, props */
+/** Base props for Actions component with action lists and shared button attributes. @keywords actions props button list */
 export type ActionsPropsBasic<Button extends ButtonPropsBasic = ButtonPropsBasic> = AreaPropsInclude & AriaLabelPropsInclude & AriaRolePropsInclude & TextActionsPropsInclude & {
-    /** Primary list of action configurations. */
+    /** Primary action list. */
     list?: ConstrBind<Button>[];
-    /** Secondary list of action configurations. */
+    /** Secondary action list. */
     listSecondary?: ConstrBind<Button>[];
-    /** Shared attributes for buttons in primary list. */
+    /** Shared attributes for primary buttons. */
     buttonAttrs?: ConstrBind<Button>;
-    /** Shared attributes for buttons in secondary list. */
+    /** Shared attributes for secondary buttons. */
     buttonSecondaryAttrs?: ConstrBind<Button>;
 };
+/** Incoming props for Actions component, combining base and token props. @keywords actions props token */
 export type ActionsProps = ActionsPropsBasic & ActionsPropsToken;
-/** Default values for Actions component properties. @keywords actions, defaults */
+/** Default values for Actions props. @keywords actions defaults */
 export declare const defaultsActions: {
     align: string;
     area: string;
+    role: string;
 };

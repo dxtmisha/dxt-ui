@@ -1,8 +1,11 @@
-// md5:a4cf268e22864679ee2d01a4c6106466 true
-export type RipplePropsToken = {};
+// md5:e8ceee3dc118d62716110d6b0850772e true
+type RipplePropsToken = {};
+/** Basic Ripple component properties. @keywords ripple props basic disabled */
 export type RipplePropsBasic = {
+    /** Whether the ripple effect is disabled. @keywords ripple disabled */
     disabled?: boolean;
 };
+/** Incoming Ripple component properties. @keywords ripple props */
 export type RippleProps = RipplePropsBasic & RipplePropsToken;
-/** Default properties for the Ripple component. @keywords ripple, defaults */
+/** Default values for Ripple component properties. @keywords ripple defaults */
 export declare const defaultsRipple: {};

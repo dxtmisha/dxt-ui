@@ -1,47 +1,56 @@
-// md5:3b09582faf264d53e736c37c2839c081 true
+// md5:ae55ff7fd2c051037e7782e98d6c4bb8 true
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
+/** Components required for mask functionality. @keywords mask components connection */
 export type MaskComponents = {};
-/** Available mask component events. @keywords mask, emits, events */
+/** Events emitted by the mask input. @keywords mask events emits */
 export type MaskEmits = {
-    /** Triggered on focus. */
+    /** Fires on focus. @keywords focus event */
     focus: [event: FocusEvent];
-    /** Triggered on blur. */
+    /** Fires on blur. @keywords blur event */
     blur: [event: FocusEvent];
-    /** Triggered on key down. */
+    /** Fires on key down. @keywords keydown event */
     keydown: [event: KeyboardEvent];
-    /** Triggered on key up. */
+    /** Fires on key up. @keywords keyup event */
     keyup: [event: KeyboardEvent];
-    /** Triggered before input. */
+    /** Fires before input. @keywords beforeinput event */
     beforeinput: [event: InputEvent];
-    /** Triggered on input with validation item. */
+    /** Fires on input with validation value. @keywords input event validation */
     input: [event: InputEvent, value: FieldValidationItem];
-    /** Triggered on simplified input. */
+    /** Fires on simplified input with validation value. @keywords input lite validation */
     inputLite: [value: FieldValidationItem];
-    /** Triggered on change with validation item. */
+    /** Fires on change with validation value. @keywords change event validation */
     change: [event: InputEvent, value: FieldValidationItem];
-    /** Triggered on simplified change. */
+    /** Fires on simplified change with validation value. @keywords change lite validation */
     changeLite: [value: FieldValidationItem];
-    /** Triggered on paste. */
+    /** Fires on paste. @keywords paste event */
     paste: [event: ClipboardEvent];
-    /** Triggered on reset. */
+    /** Fires on reset. @keywords reset event */
     reset: [event: Event];
 };
-/** Exposed mask component methods and properties. @keywords mask, expose, api */
+/** Public API exposed by the mask component. @keywords mask expose api */
 export interface MaskExpose extends ConstrExpose<HTMLInputElement, object> {
-    /** Returns the raw unformatted value. @keywords mask, value, raw, basic */
+    /** Returns the raw unformatted value. @keywords raw unformatted value basic */
     getValueBasic(): string;
-    /** Returns the current formatted value. @keywords mask, value, formatted */
+    /** Returns the current formatted value. @keywords formatted value current */
     getValue(): string;
-    /** Sets a new value. @keywords mask, setValue, update */
+    /** Sets a new value. @keywords set value update */
     setValue(value: string): boolean;
-    /** Clears the current value. @keywords mask, clear, reset */
+    /** Clears the current value. @keywords clear reset value */
     clear(): boolean;
+    /** Moves keyboard focus to the mask input. @keywords focus input keyboard */
+    toFocus(): void;
 }
+/** Available slots for the mask component. @keywords mask slots */
 export interface MaskSlots {
 }
+/** CSS class map for mask component parts. @keywords mask classes css */
 export type MaskClasses = {
+    /** Root element class. @keywords main root */
     main: ConstrClass;
+    /** Input element class. @keywords input field */
     input: string;
+    /** Character wrapper class. @keywords character wrapper */
     character: string;
+    /** Individual character class. @keywords character item */
     characterItem: string;
 };

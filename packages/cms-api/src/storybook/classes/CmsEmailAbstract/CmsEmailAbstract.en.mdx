@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsEmailAbstract - Base Email Provider (Abstract)'/>
+
+# CmsEmailAbstract Class
+
+The `CmsEmailAbstract` class extends `CmsNotificationAbstract` and is the **Abstract Base Class** in `@dxtmisha/cms-api` for email delivery adapters (SMTP, Resend, SendGrid, AWS SES, etc.). It configures `CMS_EMAIL_ERROR_GROUP` (`'cms-email'`), validates and lowercases email addresses via `CmsVerification.normalizeEmail()`, enforces a non-empty `subject` and body (`text` or `html`), protects headers against `CR`/`LF`/`NUL` injection, and validates email attachments.
+
+## Key Features
+
+- **Email Address Validation & Deduplication** — normalizes `to`, `cc`, `bcc`, `from`, `replyTo`, and `defaultFrom` to lowercase trimmed emails using `CmsVerification.normalizeEmail()`.
+- **Header Injection Prevention** — rejects `\r`, `\n`, and `\0` characters in `subject`, `attachment.filename`, `attachment.contentType`, and sender fields.
+- **Required Content Validation** — enforces a non-empty trimmed `subject` and at least one of `text` or `html`.
+- **Attachment Type Safety** — verifies that each attachment provides a safe non-empty `filename` and valid content (`string`, `ArrayBufferView`, or `ArrayBuffer`).
+- **Direct Registration** — subclasses inherit `send()` and `toInitOptions()` and can be passed directly to `CmsEmail.init(provider)` or `initCms({ email: provider })`.
+
+## Initialization
+
+Subclasses pass `CmsNotificationProviderOptions` to `super(options)`. `CmsEmailAbstract` validates `options.defaultFrom` immediately after `super(options)` and throws `cms-email:config` if invalid.
+
+**Parameters:**
+- `options: CmsNotificationProviderOptions = {}` — Optional email provider options (`prefix`, `defaultFrom`).
+
+```typescript
+import {
+  CmsEmailAbstract,
+  type CmsEmailNormalizedMessage,
+  type CmsNotificationResult
+} from '@dxtmisha/cms-api'
+
+export class ResendEmailProvider extends CmsEmailAbstract {
+  constructor(
+    private readonly sendViaApi: (message: CmsEmailNormalizedMessage) => Promise<string>,
+    defaultFrom?: string
+  ) {
+    super({ defaultFrom })
+  }
+
+  protected override async sendRaw(
+    message: CmsEmailNormalizedMessage
+  ): Promise<CmsNotificationResult> {
+    const id = await this.sendViaApi(message)
+    return { sent: true, id, provider: 'resend' }
+  }
+}
+```
+
+## Methods
+
+### Email Validation & Normalization (Protected)
+
+- `normalizeAttachments(attachments: unknown): CmsNotificationAttachment[] | undefined` — Validates that `attachments` is an array of objects with safe non-empty `filename`, valid content (`string | ArrayBufferView | ArrayBuffer`), and control-character-free `contentType`.
+- `normalizeMessage(message: CmsEmailMessage): CmsEmailNormalizedMessage` — Validates and normalizes `to`, `cc`, `bcc`, `from`, `replyTo`, `subject`, `text`, `html`, `attachments`, `group`, and `metadata`.
+- `normalizeOptionalSender(value: unknown, isError?: boolean): string | undefined` — Normalizes optional email sender/reply-to addresses; returns `undefined` when blank or when invalid and `isError` is `false`.
+- `normalizeRecipient(recipient: unknown): string` — Validates a single email address via `CmsVerification.normalizeEmail(recipient, false)` or throws `cms-email:invalidRecipient`.
+
+Optional `cc`/`bcc` fields accept `undefined`, `null`, or `[]` and are omitted from the normalized payload when empty. `subject` must be non-empty and free of `CR`/`LF`/`NUL`, and at least one of `text` or `html` must be non-empty.
+
+## Error Causes (`cms-email`)
+
+- **config** — Invalid or empty `defaultFrom` email address.
+- **invalidRecipient** — Malformed or missing email address in `to`, `cc`, `bcc`, `from`, or `replyTo`.
+- **invalidMessage** — Missing `subject`, missing body (`text` and `html`), unsafe control characters, or malformed `attachments`.
+- **send** — Failure thrown by `sendRaw()`.

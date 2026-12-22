@@ -1,0 +1,118 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsNotificationAbstract - Trình cung cấp thông báo cơ sở (Abstract)'/>
+
+# Lớp CmsNotificationAbstract
+
+Lớp `CmsNotificationAbstract` kế thừa `CmsProviderAbstract` và là **Lớp cơ sở trừu tượng** trong `@dxtmisha/cms-api` triển khai `CmsNotificationProvider` cho các adapter gửi email và SMS (`CmsEmailAbstract`, `CmsSmsAbstract`). Lớp cung cấp API thống nhất `send()` và `toInitOptions()`, chuẩn hóa và loại trùng người nhận với độ phức tạp `O(n)`, bảo vệ khỏi ký tự điều khiển (`CR`, `LF`, `NUL`), gán `defaultFrom`, làm sạch `metadata`, chuẩn hóa kết quả gửi và định tuyến lỗi tập trung qua `ErrorCenterThrow`.
+
+## Các tính năng chính
+
+- **Hợp đồng `CmsNotificationProvider` thống nhất** — triển khai `send()` và `toInitOptions()`, ràng buộc ngữ cảnh `send` trong constructor để truyền trực tiếp instance vào `CmsEmail.init()`, `CmsSms.init()` hoặc `initCms()` với duy nhất một lần kiểm tra và chuẩn hóa.
+- **Bảo vệ khỏi ký tự điều khiển (`CR`/`LF`/`NUL`)** — từ chối `\r`, `\n`, `\0` thông qua `hasControlCharacters()` trong `normalizeOptionalSender()` và các lớp con.
+- **Loại trùng người nhận `O(n)`** — chuẩn hóa người nhận đơn lẻ hoặc mảng qua `toArray()` và loại trùng bằng `Set<string>`.
+- **Kết quả chuẩn hóa & metadata an toàn** — chuyển đổi `void`, `boolean` và đối tượng `CmsNotificationResult` thành cấu trúc `{ sent, id?, provider?, metadata? }`, bỏ qua `id`/`provider` chỉ chứa khoảng trắng và làm sạch `metadata` khỏi prototype pollution.
+- **Phân tách lỗi rõ ràng** — giữ nguyên mã lỗi kiểm tra dữ liệu (`invalidRecipient`, `invalidMessage`, `config`), đồng thời định tuyến ngoại lệ ngoài ý muốn từ transport qua `ErrorCenterThrow.handle()` với mã `'send'`.
+
+## Khởi tạo
+
+Lớp con gọi `super(options)` rồi gọi `this.initDefaultFrom(options.defaultFrom)` sau khi `this.errorGroup` đã được khởi tạo.
+
+**Tham số:**
+- `options: CmsNotificationProviderOptions = {}` — tùy chọn cấu hình cơ sở (`prefix`, `defaultFrom`).
+
+```typescript
+import {
+  CmsNotificationAbstract,
+  type CmsNotificationMessageBase,
+  type CmsNotificationProviderOptions,
+  type CmsNotificationResult
+} from '@dxtmisha/cms-api'
+
+export class CustomNotificationProvider extends CmsNotificationAbstract<CmsNotificationMessageBase> {
+  protected readonly errorGroup = 'cms-custom-notification'
+
+  constructor(options: CmsNotificationProviderOptions = {}) {
+    super(options)
+    this.initDefaultFrom(options.defaultFrom)
+  }
+
+  protected override normalizeRecipient(recipient: unknown): string {
+    return String(recipient ?? '').trim()
+  }
+
+  protected override normalizeMessage(message: CmsNotificationMessageBase): CmsNotificationMessageBase {
+    return {
+      ...message,
+      to: this.normalizeRecipients(message.to, true)
+    }
+  }
+
+  protected override async sendRaw(message: CmsNotificationMessageBase): Promise<CmsNotificationResult> {
+    return { sent: true, provider: 'custom', metadata: { recipients: message.to } }
+  }
+}
+```
+
+## Phương thức
+
+### Phương thức công khai
+
+#### `send`
+
+Kiểm tra `message` là đối tượng thuần, chuẩn hóa qua `normalizeMessage()`, gọi `sendRaw()` và trả về `CmsNotificationResult` đã chuẩn hóa.
+
+**Tham số:**
+- `message: TMessage` — dữ liệu thông báo cần gửi.
+
+**Trả về:** `Promise<CmsNotificationResult>` — kết quả gửi chuẩn hóa (`{ sent, id?, provider?, metadata? }`).
+
+```typescript
+const result = await provider.send({
+  to: 'user@example.com',
+  text: 'Xin chào!'
+})
+```
+
+#### `toInitOptions`
+
+Trả về các tùy chọn khởi tạo đã ràng buộc, tương thích với `CmsEmail.init()`, `CmsSms.init()` và `initCms()`.
+
+**Trả về:** `{ send: CmsNotificationSendListener<TNormalized>; defaultFrom?: string }` — hàm `send` đã ràng buộc và `defaultFrom` tùy chọn.
+
+```typescript
+const options = provider.toInitOptions()
+```
+
+### Phương thức hỗ trợ (protected)
+
+- `hasControlCharacters(value: string): boolean` — kiểm tra chuỗi có chứa `\r`, `\n` hoặc `\0` hay không.
+- `initDefaultFrom(value: unknown): void` — kiểm tra và lưu `this.defaultFrom` sau khi lớp con khởi tạo `errorGroup`.
+- `normalizeOptionalSender(value: unknown, isError?: boolean): string | undefined` — cắt khoảng trắng người gửi tùy chọn và chặn ký tự điều khiển.
+- `normalizeRecipients(recipients: CmsNotificationRecipient | null | undefined, required?: boolean): string[]` — chuẩn hóa và loại trùng người nhận theo `O(n)`; coi `null`/`undefined` là mảng rỗng khi `required = false`.
+- `normalizeResult(result: CmsNotificationResult | boolean | void): CmsNotificationResult` — chuyển `void` (`{ sent: true }`), `boolean` hoặc object thành `CmsNotificationResult`, bỏ qua `id`/`provider` rỗng và làm sạch `metadata`.
+- `resolveDefaultFrom(value: unknown): string` — kiểm tra `defaultFrom` không phát sinh lỗi `invalidRecipient` phụ và ném mã `'config'` nếu không hợp lệ.
+- `resolveFrom(from: unknown): string | undefined` — ưu tiên `message.from` rõ ràng hơn `this.defaultFrom`.
+- `sanitizeMetadata(metadata: unknown): Record<string, unknown> | undefined` — làm sạch metadata tùy chọn qua `CmsVerification.normalizeMetadata()`.
+
+### Phương thức trừu tượng cần triển khai
+
+- `normalizeRecipient(recipient: unknown): string` — kiểm tra và chuẩn hóa một người nhận hoặc ném `invalidRecipient`.
+- `normalizeMessage(message: TMessage): TNormalized` — kiểm tra và chuẩn hóa thông điệp gửi đi.
+- `sendRaw(message: TNormalized): Promise<CmsNotificationResult | boolean | void> | CmsNotificationResult | boolean | void` — thực hiện gửi thực tế qua transport hoặc SDK bên ngoài.
+
+## Kiểu dữ liệu
+
+### `CmsNotificationProviderOptions`
+- `prefix?: string` — *(kế thừa từ `CmsProviderBaseOptions`)* tiền tố tùy chọn của provider.
+- `defaultFrom?: string` — địa chỉ hoặc định danh người gửi mặc định.
+
+### `CmsNotificationResult`
+- `sent: boolean` — thông điệp đã được chấp nhận gửi hay chưa.
+- `id?: string` — định danh thông điệp từ provider.
+- `provider?: string` — tên provider.
+- `metadata?: Record<string, unknown>` — metadata đã được làm sạch từ provider.
+
+## Thứ tự khởi tạo constructor
+
+Trong TypeScript/ES2022, các thuộc tính của lớp con chỉ được khởi tạo sau khi `super()` kết thúc, nên `CmsNotificationAbstract` chủ ý **không** đọc `this.errorGroup` trong constructor của nó. Các lớp con phải gọi `this.initDefaultFrom(options.defaultFrom)` ngay sau `super(options)` để lỗi cấu hình thuộc đúng `errorGroup`.

@@ -1,23 +1,24 @@
-// md5:be23da463b3687025d2660d068a1da95 true
-import type { VNode } from 'vue';
+// md5:aacab7bac73a2a980afb45f75a451232 true
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type SelectableAreaComponents = {};
-/** Available events for SelectableArea @keywords emits, events, selection */
+/** Available events for selection area. @keywords selectable area emits events selected */
 export type SelectableAreaEmits = ModelEmitsSelected<string[]> & {
-    /** Emitted when items are selected @keywords selected, selection */
-    selected: [parameters: SelectableAreaEventParameters];
+    /** Triggered when items are selected. @keywords selectable area selected event */
+    selected: [
+        parameters: SelectableAreaEventParameters
+    ];
 };
-/** Exposed API for SelectableArea @keywords expose, methods, selection */
+/** Public API for selection area. @keywords selectable area expose reset setSelected */
 export interface SelectableAreaExpose extends ConstrExpose<HTMLDivElement, object> {
-    /** Resets the current selection @keywords reset, clear */
+    /** Resets the selection. @keywords selectable area reset clear */
     reset: () => void;
-    /** Selects items programmatically @keywords select, setSelected */
+    /** Selects items programmatically. @keywords selectable area setSelected select */
     setSelected: (value: string | readonly string[]) => void;
 }
-/** Available slots for SelectableArea @keywords slots */
+/** Slots for selection area. @keywords selectable area slots default */
 export interface SelectableAreaSlots {
-    /** Default slot containing selectable child elements @keywords default, slot, children */
-    default?(props: SelectableAreaControl): VNode[];
+    /** Default slot containing selectable children. @keywords selectable area default slot */
+    default?(props: SelectableAreaControl): any;
 }
 export type SelectableAreaClasses = {
     main: ConstrClass;

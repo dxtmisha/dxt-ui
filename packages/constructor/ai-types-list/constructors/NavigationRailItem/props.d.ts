@@ -1,36 +1,35 @@
-// md5:47c5230849df29bd656d79a44a3fea82 true
-/** Token properties for NavigationRailItem. @keywords navigation-rail, token, state */
-export type NavigationRailItemPropsToken = {
-    focus?: boolean;
-    open?: boolean;
-    selectedChild?: boolean;
-    readonly?: boolean;
-    disabled?: boolean;
-    divider?: boolean;
+// md5:321bbfb128aa2550ec80e35510ea9b2d true
+type NavigationRailItemPropsToken = {
+  focus?: boolean;
+  open?: boolean;
+  selectedChild?: boolean;
+  readonly?: boolean;
+  disabled?: boolean;
+  divider?: boolean;
 };
-/** Base properties for NavigationRailItem component. @keywords navigation-rail, item, props */
+/** Base props for NavigationRailItem, combining label, icon, badge, progress, skeleton, enabled, click, and ARIA role props with navigation options. @keywords navigation rail item props base */
 export type NavigationRailItemPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Badge extends BadgePropsBasic = BadgePropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = LabelProps & IconPropsInclude<Icon> & BadgePropsInclude<Badge> & ProgressPropsInclude<Progress> & SkeletonPropsInclude & EnabledProps & EventClickProps & AriaRolePropsInclude & {
-    /** Target URL for link navigation. */
-    href?: string;
-    /** HTML tag used to render the item element. */
-    tag?: 'button' | 'a' | 'span' | 'li' | 'div' | string;
-    /** Whether to render a divider. */
-    divider?: boolean;
-    /** Selection indicator style. */
-    selectionStyle?: 'radio' | 'checkbox' | 'checkmark' | 'none';
-    /** Tab index for keyboard navigation. */
-    tabindex?: number | string;
-    /** Item type identifier. */
-    type?: string;
-    /** Parent item identifier. */
-    parent?: string;
-    /** Identifier of the parent list. */
-    listId?: number;
+  /** Link URL. */
+  href?: string;
+  /** HTML tag for the item. */
+  tag?: 'button' | 'a' | 'span' | 'li' | 'div' | string;
+  /** Show divider. */
+  divider?: boolean;
+  /** Selection style. */
+  selectionStyle?: 'radio' | 'checkbox' | 'checkmark' | 'none';
+  /** Tab index for keyboard navigation. */
+  tabindex?: number | string;
+  /** Item type. */
+  type?: string;
+  /** Parent identifier. */
+  parent?: string;
+  /** List identifier. */
+  listId?: number;
 };
-/** Complete properties for NavigationRailItem component. @keywords navigation-rail, item, props */
+/** Incoming navigation rail item props. @keywords navigation rail item props */
 export type NavigationRailItemProps = NavigationRailItemPropsBasic & NavigationRailItemPropsToken;
-/** Default property values for NavigationRailItem. @keywords navigation-rail, defaults */
+/** Default values for NavigationRailItem props. @keywords navigation rail item defaults */
 export declare const defaultsNavigationRailItem: {
-    tabindex: string;
-    role: string;
+  tabindex: string;
+  role: string;
 };

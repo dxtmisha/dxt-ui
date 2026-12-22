@@ -1,47 +1,33 @@
-// md5:48f50e461626a542836fe6928a55fbdf true
+// md5:b37a018d8bcc86f21e832ffd756fa559 true
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
+/** Component dependencies descriptor. @keywords input code item components dependencies */
 export type InputCodeItemComponents = {};
-/** Events emitted by the input code item. @keywords emits, events */
+/** Available events of the code input item. @keywords input code item events emits focus input paste backspace */
 export type InputCodeItemEmits = {
-    /** Triggered on focus. @keywords focus */
-    focus: [
-        index: InputCodeItemPropsBasic['index']
-    ];
-    /** Triggered on input. @keywords input */
-    input: [
-        index: InputCodeItemPropsBasic['index'],
-        value: string
-    ];
-    /** Triggered on paste. @keywords paste */
-    paste: [
-        index: InputCodeItemPropsBasic['index'],
-        value: string
-    ];
-    /** Triggered on Backspace key press. @keywords backspace */
-    backspace: [
-        index: InputCodeItemPropsBasic['index']
-    ];
+    focus: [index: InputCodeItemPropsBasic['index']];
+    input: [index: InputCodeItemPropsBasic['index'], value: string];
+    paste: [index: InputCodeItemPropsBasic['index'], value: string];
+    backspace: [index: InputCodeItemPropsBasic['index']];
 };
-/** Exposed properties and methods of the input code item. @keywords expose, api */
+/** Public API of the code input item. @keywords input code item expose api value index focus */
 export interface InputCodeItemExpose extends ConstrExpose<HTMLDivElement, object> {
-    /** Item index. */
     index: InputCodeItemPropsBasic['index'];
-    /** Gets the current cell value. @keywords getValue, value */
+    /** Returns the current cell value. @keywords input code item get value */
     getValue(): string;
-    /** Sets the item value. @keywords set, value */
+    /** Sets the cell value. @keywords input code item set value */
     set(value: string): void;
-    /** Sets the tabindex attribute. @keywords setTabindex, tabindex */
+    /** Sets the element tabindex. @keywords input code item tabindex */
     setTabindex(value: number | string | undefined): void;
-    /** Resets the item value. @keywords reset, clear */
+    /** Resets the cell value. @keywords input code item reset */
     reset(): void;
-    /** Focuses the input element. @keywords focusInput, focus */
-    focusInput(): void;
+    /** Focuses the input element. @keywords input code item focus */
+    toFocus(): void;
 }
+/** Available slots of the code input item. @keywords input code item slots */
 export interface InputCodeItemSlots {
 }
-/** CSS class names for the input code item. @keywords classes, styles */
+/** Available CSS classes of the code input item. @keywords input code item classes css */
 export type InputCodeItemClasses = {
-    /** Main class. */
     main: ConstrClass;
     input: string;
     sub: string;

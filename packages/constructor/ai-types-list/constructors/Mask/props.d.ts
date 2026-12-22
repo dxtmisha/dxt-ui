@@ -1,50 +1,51 @@
-// md5:7e8a0b4ec6bd8ab8d2c2af4e5bfac1da true
+// md5:0298edb86e7881693625afe4f7ce8cea true
 import type { ConstrBind } from '@dxtmisha/functional';
-export type MaskPropsToken = {
+type MaskPropsToken = {
     visible?: boolean;
     visiblePartly?: boolean;
     align?: 'center' | 'left' | 'right';
     dir?: 'ltr' | 'rtl';
 };
-/** Basic properties for Mask @keywords mask, props, input */
+/** Basic Mask properties. @keywords mask, props, input, form */
 export type MaskPropsBasic = {
-    /** Field name */
+    /** Field name. */
     name?: string;
-    /** Current value */
+    /** Current value. */
     value?: string | number;
-    /** Default value */
+    /** Default value. */
     valueDefault?: string | number;
-    /** Currency code */
+    /** Currency code. */
     currency?: string;
-    /** Whether to hide the currency symbol */
+    /** Hide currency symbol. */
     currencyHide?: boolean;
-    /** Whether only full values are allowed */
+    /** Allow only full values. */
     fullOnly?: boolean;
-    /** Mask string or list of masks */
+    /** Mask string or list of masks. */
     mask?: MaskList;
-    /** Special mask properties */
+    /** Special mask properties. */
     special?: MaskSpecialProp;
-    /** Matching rules */
+    /** Matching rules. */
     match?: MaskMatchItem;
-    /** Whether to save the group */
+    /** Save group. */
     groupSave?: boolean;
-    /** Pattern for validation */
+    /** Validation pattern. */
     pattern?: FieldPatternItemOrFunction;
-    /** Function for additional validation */
+    /** Additional check function. */
     check?: FieldPatternItemOrFunction;
-    /** Fraction part settings */
+    /** Fraction part settings. */
     fraction?: MaskFractionItem;
-    /** Mask type */
+    /** Mask type. */
     type?: MaskTypeItem;
-    /** Representation view */
+    /** View representation. */
     view?: string;
-    /** Additional attributes for the input element */
+    /** Additional input attributes. */
     inputAttrs?: ConstrBind<Partial<HTMLInputElement>>;
-    /** Representation language */
+    /** Representation language. */
     language?: string;
 };
+/** Incoming Mask properties. @keywords mask, props */
 export type MaskProps = MaskPropsBasic & MaskPropsToken;
-/** Default property values for Mask @keywords mask, defaults */
+/** Default Mask property values. @keywords mask, defaults */
 export declare const defaultsMask: {
     visible: boolean;
     special: string;

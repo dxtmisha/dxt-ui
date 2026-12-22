@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-component-showcase-page.md",
+  "md5": "bbb3a5c4a437dccacbdcb791e94fa0fc",
+  "name": "Component Showcase Page for Screenshot Capture",
+  "description": "Showcase page (src/App.vue, src/demo/, project showcase component or DxtTestShowcaseItem) for component libraries captured by dxt-screenshot. Use when building a library showcase when App.vue is unexported, or when asked to create a showcase. For interactive demos use @dxtmisha/functional:demo-create-component-test-page.md."
+}

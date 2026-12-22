@@ -1,0 +1,61 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsSmsAbstract - Base SMS Provider (Abstract)'/>
+
+# CmsSmsAbstract Class
+
+The `CmsSmsAbstract` class extends `CmsNotificationAbstract` and is the **Abstract Base Class** in `@dxtmisha/cms-api` for SMS delivery adapters (Twilio, Vonage, AWS SNS, etc.). It configures `CMS_SMS_ERROR_GROUP` (`'cms-sms'`), validates and normalizes recipient phone numbers into E.164 digit-only strings via `CmsVerification.normalizePhone()`, requires a non-empty `text` body, and supports alphanumeric Sender IDs with control-character protection.
+
+## Key Features
+
+- **E.164 Phone Normalization** — cleans formatting characters and validates recipient numbers using `CmsVerification.normalizePhone(recipient, false)` (digits only, no leading `+`).
+- **Alphanumeric Sender ID Support** — allows both phone numbers and alphanumeric sender identifiers (such as `'DXT-CMS'`) for `from` and `defaultFrom`, while rejecting `CR`, `LF`, and `NUL` characters.
+- **Required Body Validation** — trims `text` and throws `cms-sms:invalidMessage` if empty or missing.
+- **Direct Registration** — subclasses inherit `send()` and `toInitOptions()` and can be passed directly to `CmsSms.init(provider)` or `initCms({ sms: provider })`.
+
+## Initialization
+
+Subclasses pass `CmsNotificationProviderOptions` to `super(options)`. `CmsSmsAbstract` validates `options.defaultFrom` immediately after `super(options)` and throws `cms-sms:config` if blank or containing control characters.
+
+**Parameters:**
+- `options: CmsNotificationProviderOptions = {}` — Optional SMS provider options (`prefix`, `defaultFrom`).
+
+```typescript
+import {
+  CmsSmsAbstract,
+  type CmsNotificationResult,
+  type CmsSmsNormalizedMessage
+} from '@dxtmisha/cms-api'
+
+export class TwilioSmsProvider extends CmsSmsAbstract {
+  constructor(
+    private readonly sendViaApi: (message: CmsSmsNormalizedMessage) => Promise<string>,
+    defaultFrom?: string
+  ) {
+    super({ defaultFrom })
+  }
+
+  protected override async sendRaw(
+    message: CmsSmsNormalizedMessage
+  ): Promise<CmsNotificationResult> {
+    const id = await this.sendViaApi(message)
+    return { sent: true, id, provider: 'twilio' }
+  }
+}
+```
+
+## Methods
+
+### SMS Validation & Normalization (Protected)
+
+- `normalizeMessage(message: CmsSmsMessage): CmsSmsNormalizedMessage` — Validates and normalizes `to`, `from`, `text`, `group`, and `metadata`.
+- `normalizeRecipient(recipient: unknown): string` — Validates a single recipient phone number via `CmsVerification.normalizePhone(recipient, false)` or throws `cms-sms:invalidRecipient`.
+
+Duplicate phone numbers that normalize to the same digits-only value (for example, `'+84 90 123 4567'` and `'84901234567'`) are deduplicated automatically in `O(n)`.
+
+## Error Causes (`cms-sms`)
+
+- **config** — Blank `defaultFrom` or unsafe control characters.
+- **invalidRecipient** — Invalid/empty recipient phone number or sender containing `CR`/`LF`/`NUL`.
+- **invalidMessage** — Missing or whitespace-only `text` body.
+- **send** — Failure thrown by `sendRaw()`.

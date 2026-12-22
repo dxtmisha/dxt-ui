@@ -4,6 +4,7 @@ import DemoHomePage from './pages/DemoHomePage.vue'
 
 import DemoApiPage from './pages/DemoApiPage.vue'
 import DemoGeoRefPage from './pages/DemoGeoRefPage.vue'
+import DemoCmsAuthorizationFormPage from './pages/cms/DemoCmsAuthorizationFormPage.vue'
 
 import DemoAccordionPage from './pages/components/DemoAccordionPage.vue'
 import DemoActionSheetPage from './pages/components/DemoActionSheetPage.vue'
@@ -783,5 +784,10 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-window',
     name: 'component-window',
     component: DemoWindowPage
+  },
+  {
+    path: '/cms-authorization-form',
+    name: 'cms-authorization-form',
+    component: DemoCmsAuthorizationFormPage
   }
 ]

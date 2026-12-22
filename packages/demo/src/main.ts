@@ -1,11 +1,17 @@
 import { uiCreateApp } from '@dxtmisha/nitro-basic/client'
-import { Geo, Icons } from '@dxtmisha/functional'
+import { ComponentStorage, Geo, Icons } from '@dxtmisha/functional'
+import { Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
 import { d1MakeIcons } from '@dxtmisha/d1/media'
 import { registerFileIcons } from '@dxtmisha/media/files'
 import { UsSvg, VnSvg } from '@dxtmisha/media/flags'
 import { registerSocialIcons } from '@dxtmisha/media/socials'
 
+import { cmsComponentList } from '../../cms/src/media/components/cmsComponentList'
+import translateEn from '../../cms/src/media/translate/translate-en'
+import '../../cms/src/media/translate/translate'
+
 import App from './App.vue'
+import { registerEmulators } from './media/emulators/emulators'
 import { routes } from './router'
 
 import '@dxtmisha/d1/style.css'
@@ -16,6 +22,11 @@ registerFileIcons()
 registerSocialIcons()
 Icons.add('flag-us', UsSvg)
 Icons.add('flag-vn', VnSvg)
+ComponentStorage.addList(cmsComponentList)
+Translate.addSyncByLocation({
+  [TRANSLATE_GLOBAL_PREFIX]: translateEn
+})
+registerEmulators()
 
 export function createApp() {
   return uiCreateApp(App, {

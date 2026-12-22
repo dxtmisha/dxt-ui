@@ -9,6 +9,9 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Api" name="test-api"/>
         <DemoLink label="GeoRef" name="geo-ref"/>
       </D1Group>
+      <D1Group label="CMS">
+        <DemoLink label="CmsAuthorizationForm" name="cms-authorization-form"/>
+      </D1Group>
       <D1Group label="Components">
         <DemoLink label="Accordion" name="component-accordion"/>
         <DemoLink label="ActionSheet" name="component-action-sheet"/>

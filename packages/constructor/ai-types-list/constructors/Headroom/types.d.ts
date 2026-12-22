@@ -1,14 +1,12 @@
-// md5:f13ace7cb165ec78db0c716dc4b3ab7e true
-import type { VNode } from 'vue';
-import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
+// md5:8789888e8328e2f81db2349fc2f16a34 true
 export type HeadroomComponents = {};
 export type HeadroomEmits = HeadroomEmitsInclude;
 export type HeadroomExpose = ConstrExpose<HTMLDivElement, HeadroomExposeInclude>;
 export interface HeadroomSlots {
-    /** Default slot for headroom content */
-    default?(props?: Record<string, unknown>): VNode[];
+    /** Default slot rendering headroom content. @keywords headroom slot default content */
+    default?(props?: Record<string, unknown>): any;
 }
 export type HeadroomClasses = {
-    /** Main headroom class */
+    /** Main headroom class. @keywords headroom class main */
     main: ConstrClass;
 };

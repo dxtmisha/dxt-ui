@@ -1,6 +1,6 @@
-// md5:1ffcfb02e52867dea6703f27a4f86df0 true
-export type BulletItemPropsToken = {};
+// md5:d62fd7413f07f5e8cbf96248369fb6c7 true
+type BulletItemPropsToken = {};
 export type BulletItemPropsBasic = DescriptionProps & SkeletonPropsInclude;
 export type BulletItemProps = BulletItemPropsBasic & BulletItemPropsToken;
-/** Default properties for BulletItem component. @keywords bullet item, defaults */
+/** Default BulletItem property values. @keywords defaults BulletItem default props */
 export declare const defaultsBulletItem: BulletItemProps;

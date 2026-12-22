@@ -1,13 +1,84 @@
-import {Meta} from '@storybook/addon-docs/blocks'
-import {StorybookMain} from '@dxtmisha/wiki/storybook'
+import { Meta, Source } from '@storybook/addon-docs/blocks'
+import { StorybookMain } from '@dxtmisha/wiki/storybook'
 
 import * as Component from './CmsAuthorizationForm.stories'
 
 <Meta of={Component}/>
 <StorybookMain
     name={'CmsAuthorizationForm'}
-    description={'[description]'}
+    description={'CMS user authorization form'}
     story={Component.Component}
 />
 
-[doc]
+Ready-to-use CMS sign-in form composed strictly through `CmsComponentOutlet` and `ComponentStorage`, delegating state, validation, focus handling, and submission to `useCmsAuthForm`.
+
+All UI primitives are resolved dynamically by their registered names so host applications can customize or substitute design-system components without modifying the form implementation.
+
+**Key Features:**
+
+- Renders exclusively via `CmsComponentOutlet` with zero direct UI library imports
+- Encapsulates reactive state, validation, error state, and submission inside `useCmsAuthForm`
+- Validates form fields with `checkValidity()` and moves focus to the first empty input via `toFocus()`
+- Displays localized error feedback using the registered `alert-error` component with `role="alert"` and `aria-live="polite"`
+- Prevents duplicate submissions while authentication is in progress by binding `loading` and `disabled` to the submit button
+- Clears the password input automatically after a successful sign-in response
+- Localizes all visible text across 16 languages through `useTranslateRef`
+
+**Typical Use Cases:**
+
+- CMS administration panel sign-in page
+- Session re-authentication screen
+- Embedded authorization section inside a custom CMS layout
+
+## Basic Usage
+
+Register `cmsComponentList` in `ComponentStorage` during application startup and place `CmsAuthorizationForm` inside your page or view.
+
+<Source
+  code={`
+<script setup lang="ts">
+import { ComponentStorage } from '@dxtmisha/functional'
+import { CmsAuthorizationForm, cmsComponentList } from '@dxtmisha/cms'
+
+ComponentStorage.addList(cmsComponentList)
+</script>
+
+<template>
+  <CmsAuthorizationForm />
+</template>
+`}
+  language="html"
+/>
+
+## Registered UI Components
+
+The component resolves the following entries from `ComponentStorage` through `CmsComponentOutlet`:
+
+- `form` — Root form container handling `@submit` and exposing `checkValidity()`
+- `section` — Outer layout section displaying the title (`label`), description (`description`), and vertical spacing
+- `block` — Inner group wrapping the identifier and password input fields
+- `input` — Text (`identifier`, `autocomplete="username"`) and password (`password`, `autocomplete="current-password"`) inputs exposing `toFocus()`
+- `alert-error` — Error banner rendered when `authFormError` is `true` (configured with `palette: 'red'` in `cmsComponentAppearanceList.ts`)
+- `button` — Primary submit button bound to `loading` and `disabled` during request execution
+
+## Localization
+
+All user-visible strings are loaded reactively via `useTranslateRef` with an `as const` key tuple:
+
+- `cms-auth-title` — Section heading label
+- `cms-auth-description` — Supporting description below the heading
+- `cms-auth-identifier` — Email or username input label
+- `cms-auth-password` — Password input label
+- `cms-auth-submit` — Submit button label
+- `cms-auth-error` — Alert message shown after a failed sign-in attempt
+
+## Validation and Submission Flow
+
+Submitting the form calls `submitAuthForm()` from `useCmsAuthForm`:
+
+- Ignores duplicate submissions while `authFormLoading` is `true`
+- Aborts submission if the registered `form` instance returns `false` from `checkValidity()`
+- Trims whitespace from `authFormIdentifier` and calls `toFocus()` on the identifier or password field when empty
+- Sends credentials via `useCmsAuth().loginAuth({ identifier, password })`
+- Clears `authFormPassword` on success (`isApiSuccess(response) && response.data`)
+- Sets `authFormError` to `true` on failure to display the `alert-error` banner

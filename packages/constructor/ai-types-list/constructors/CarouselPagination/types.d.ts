@@ -1,46 +1,43 @@
-// md5:778a099dc871227de015d559bbba394f true
-import type { VNode } from 'vue';
-import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
+// md5:c4e29ed0d34209a8f1b45f38b1a9162a true
 export type CarouselPaginationComponents = CarouselPaginationItemComponentInclude;
-/** Available carousel pagination events @keywords carousel, pagination, emits, events */
+/** Available events for the carousel pagination component. @keywords carousel pagination emits events change */
 export type CarouselPaginationEmits = CarouselPaginationItemEmitsInclude & ModelEmitsSelected<number> & {
-    /** Slide change event @keywords change, slide */
+    /** Fires when the active slide changes. @keywords change slide event */
     change: [selected: number];
 };
-/** Exposed API for carousel pagination @keywords carousel, pagination, expose, api */
+/** Public expose API for the carousel pagination component. @keywords carousel pagination expose api */
 export interface CarouselPaginationExpose extends ConstrExpose<HTMLDivElement, object> {
-    /** Returns the current active slide index @keywords getSelected, active, slide */
+    /** Returns the current active slide index. @keywords selected slide index */
     getSelected(): number;
-    /** Returns the total number of items @keywords getCount, total, count */
+    /** Returns the total item count. @keywords count total */
     getCount(): number;
-    /** Sets the active slide index @keywords set, active, slide */
+    /** Sets the active slide index. @keywords set active slide */
     set(selected: number): void;
-    /** Advances to the next slide @keywords next, slide */
+    /** Advances to the next slide. @keywords next slide */
     next(): void;
-    /** Moves to the previous slide @keywords previous, slide */
+    /** Moves to the previous slide. @keywords previous slide */
     previous(): void;
 }
-/** Available slots for carousel pagination @keywords carousel, pagination, slots */
+/** Available slots for the carousel pagination component. @keywords carousel pagination slots */
 export interface CarouselPaginationSlots {
-    /** Custom content inside each CarouselPaginationItem @keywords item, slot */
-    item?(props: CarouselPaginationItemSlotDefault): VNode[];
-    /** Custom rendering for fraction indicator @keywords fraction, slot */
+    /** Slot for custom content inside each pagination item. @keywords item slot */
+    item?(props: CarouselPaginationItemSlotDefault): any;
+    /** Slot for custom rendering of fraction text. @keywords fraction slot */
     fraction?(props: {
         binds: CarouselPaginationFractionBinds;
         active: number;
         total: number;
         text: string;
-    }): VNode[];
-    /** Custom rendering for progress bar @keywords progress, slot */
+    }): any;
+    /** Slot for custom rendering of progress bar. @keywords progress slot */
     progress?(props: {
         binds: CarouselPaginationProgressBinds;
         active: number;
         total: number;
         percent: number;
-    }): VNode[];
+    }): any;
 }
 export type CarouselPaginationClasses = {
-    /** Root element class */
     main: ConstrClass;
     item: string;
     fraction: string;

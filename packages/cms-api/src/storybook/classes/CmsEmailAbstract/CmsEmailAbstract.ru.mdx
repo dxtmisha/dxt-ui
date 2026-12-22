@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsEmailAbstract - Базовый email-провайдер (Abstract)'/>
+
+# Класс CmsEmailAbstract
+
+Класс `CmsEmailAbstract` наследует `CmsNotificationAbstract` и является **абстрактным базовым классом** в `@dxtmisha/cms-api` для адаптеров отправки email (SMTP, Resend, SendGrid, AWS SES и др.). Он задаёт `CMS_EMAIL_ERROR_GROUP` (`'cms-email'`), проверяет и приводит email-адреса к нижнему регистру через `CmsVerification.normalizeEmail()`, требует непустые `subject` и тело письма (`text` или `html`), защищает заголовки от `CR`/`LF`/`NUL` инъекций и валидирует вложения.
+
+## Ключевые особенности
+
+- **Валидация и дедупликация email** — нормализует `to`, `cc`, `bcc`, `from`, `replyTo` и `defaultFrom` через `CmsVerification.normalizeEmail()`.
+- **Защита от инъекции заголовков** — отклоняет символы `\r`, `\n` и `\0` в `subject`, `attachment.filename`, `attachment.contentType` и полях отправителя.
+- **Проверка обязательного содержимого** — требует непустую тему `subject` и хотя бы одно из полей `text` или `html`.
+- **Строгая проверка вложений** — убеждается, что у каждого вложения безопасное непустое `filename` и корректный тип `content` (`string`, `ArrayBufferView` или `ArrayBuffer`).
+- **Прямая регистрация** — подклассы наследуют `send()` и `toInitOptions()` и могут передаваться напрямую в `CmsEmail.init(provider)` или `initCms({ email: provider })`.
+
+## Инициализация
+
+Подклассы передают `CmsNotificationProviderOptions` в `super(options)`. `CmsEmailAbstract` валидирует `options.defaultFrom` сразу после `super(options)` и выбрасывает `cms-email:config` при ошибке.
+
+**Параметры:**
+- `options: CmsNotificationProviderOptions = {}` — необязательные параметры email-провайдера (`prefix`, `defaultFrom`).
+
+```typescript
+import {
+  CmsEmailAbstract,
+  type CmsEmailNormalizedMessage,
+  type CmsNotificationResult
+} from '@dxtmisha/cms-api'
+
+export class ResendEmailProvider extends CmsEmailAbstract {
+  constructor(
+    private readonly sendViaApi: (message: CmsEmailNormalizedMessage) => Promise<string>,
+    defaultFrom?: string
+  ) {
+    super({ defaultFrom })
+  }
+
+  protected override async sendRaw(
+    message: CmsEmailNormalizedMessage
+  ): Promise<CmsNotificationResult> {
+    const id = await this.sendViaApi(message)
+    return { sent: true, id, provider: 'resend' }
+  }
+}
+```
+
+## Методы
+
+### Валидация и нормализация email (protected)
+
+- `normalizeAttachments(attachments: unknown): CmsNotificationAttachment[] | undefined` — проверяет массив вложений: безопасное непустое `filename`, допустимый `content` (`string | ArrayBufferView | ArrayBuffer`) и отсутствие управляющих символов в `contentType`.
+- `normalizeMessage(message: CmsEmailMessage): CmsEmailNormalizedMessage` — валидирует и нормализует `to`, `cc`, `bcc`, `from`, `replyTo`, `subject`, `text`, `html`, `attachments`, `group` и `metadata`.
+- `normalizeOptionalSender(value: unknown, isError?: boolean): string | undefined` — нормализует необязательный адрес отправителя или `replyTo`; возвращает `undefined` для пустого значения либо при ошибке и `isError = false`.
+- `normalizeRecipient(recipient: unknown): string` — проверяет один email через `CmsVerification.normalizeEmail(recipient, false)` или выбрасывает `cms-email:invalidRecipient`.
+
+Необязательные поля `cc`/`bcc` принимают `undefined`, `null` или `[]` и опускаются из нормализованного объекта, если пусты. `subject` должен быть непустым и не содержать `CR`/`LF`/`NUL`, а хотя бы одно из полей `text`/`html` — непустым.
+
+## Причины ошибок (`cms-email`)
+
+- **config** — некорректный или пустой email в `defaultFrom`.
+- **invalidRecipient** — некорректный или отсутствующий email в `to`, `cc`, `bcc`, `from` или `replyTo`.
+- **invalidMessage** — пустая тема `subject`, отсутствие тела (`text` и `html`), управляющие символы или некорректные вложения.
+- **send** — ошибка при выполнении `sendRaw()`.

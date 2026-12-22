@@ -1,6 +1,5 @@
-// md5:4ac5f672c0411e9ff3c19d35ed051977 true
-/** Design token properties for the Cell component. @keywords cell, token, props */
-export type CellPropsToken = {
+// md5:efde8c5783e1dda0654c9eec46d7770d true
+type CellPropsToken = {
     focus?: boolean;
     selected?: boolean;
     readonly?: boolean;
@@ -11,18 +10,17 @@ export type CellPropsToken = {
     dividerLabel?: 'always' | 'none';
     iconTop?: boolean;
 };
-/** Base properties for the Cell component. @keywords cell, base, props */
+/** Base properties for Cell. @keywords cell base props label description caption enabled icon progress skeleton click aria role tag divider dynamic */
 export type CellPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = LabelProps & DescriptionProps & CaptionProps & EnabledProps & IconTrailingPropsInclude<Icon> & ProgressPropsInclude<Progress> & SkeletonPropsInclude & EventClickProps & AriaRolePropsInclude & {
     /** HTML tag for the cell container. */
     tag?: string;
     /** Whether to show the divider. */
     divider?: boolean;
-    /** Dynamic hover and active interaction state behavior. */
+    /** Whether the cell has dynamic behavior (hover/active states). */
     dynamic?: boolean;
 };
-/** Cell component properties. @keywords cell, props */
 export type CellProps = CellPropsBasic & CellPropsToken;
-/** Default property values for the Cell component. @keywords cell, defaults */
+/** Default values for Cell properties. @keywords cell defaults divider */
 export declare const defaultsCell: {
     divider: boolean;
 };

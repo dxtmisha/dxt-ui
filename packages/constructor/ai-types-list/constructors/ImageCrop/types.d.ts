@@ -1,13 +1,17 @@
-// md5:dc33bf4b2d16072c9625b09f5cbf4a08 true
-import type { VNode } from 'vue';
-import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
+// md5:f250a65650f41c79fadcdcba5bb10319 true
+/** Components required by ImageCrop to function. @keywords ImageCrop components includes */
 export type ImageCropComponents = ImageComponentInclude & CropAreaComponentInclude & ProgressComponentInclude;
+/** Events emitted by ImageCrop. @keywords ImageCrop events emits */
 export type ImageCropEmits = CropAreaEmitsInclude & ImageEmitsInclude & ModelEmits<CropAreaCoordinator>;
+/** Public API exposed by ImageCrop. @keywords ImageCrop expose api */
 export interface ImageCropExpose extends ConstrExpose<HTMLDivElement, object> {
 }
+/** Slots available in ImageCrop. @keywords ImageCrop slots default */
 export interface ImageCropSlots {
-    default?: (props?: Record<string, unknown>) => VNode[];
+    /** Default slot. @keywords ImageCrop default slot */
+    default?: (props?: Record<string, unknown>) => any;
 }
+/** CSS class names used by ImageCrop. @keywords ImageCrop classes styles */
 export type ImageCropClasses = {
     main: ConstrClass;
     body: string;

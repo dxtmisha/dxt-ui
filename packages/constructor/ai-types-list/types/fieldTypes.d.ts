@@ -1,304 +1,321 @@
-// md5:abb4b2a6efc15276b4b2d0c894ef0f26 true
+// md5:bda50735301c1b93400bdd2dec5cd2da true
 import type { Ref } from 'vue';
 import type { ConstrBind, ListRecord, NumberOrString, NumberOrStringOrBoolean } from '@dxtmisha/functional';
+/** Supported field types. @keywords field type input types */
 export type FieldType = 'text' | 'search' | 'number' | 'number-format' | 'currency' | 'email' | 'password' | 'datetime' | 'date' | 'year-month' | 'time' | 'hour-minute' | 'tel' | 'url' | 'checkbox' | 'radio';
+/** Base input or textarea element. @keywords DOM input textarea */
 export type FieldElementDom = HTMLInputElement | HTMLTextAreaElement;
+/** Any supported field element (native, wrapper, record). @keywords field element input */
 export type FieldElementInput = FieldElementDom | HTMLElement | Record<string, any> | undefined;
+/** Map validity flags to custom messages. @keywords validity validation message */
 export type FieldValidityCodeItem = {
     [K in keyof ValidityState]?: string;
 };
+/** Global validation message or map. @keywords validity message */
 export type FieldValidityCode = string | FieldValidityCodeItem;
-/** Single mask fragment metadata @keywords mask, fragment */
+/** Single mask fragment metadata. @keywords mask fragment */
 export type FieldMaskItem = {
-    /** Group key */
+    /** Group key. */
     group: string;
-    /** Accumulated value */
+    /** Accumulated value. */
     value: string;
-    /** Max length for fragment */
+    /** Max length for fragment. */
     maxLength: number;
-    /** Fragment filled flag */
+    /** Fragment filled flag. */
     full: boolean;
-    /** Caret end flag */
+    /** Caret end flag. */
     end: boolean;
-    /** Characters extracted from value */
+    /** Characters extracted from value. */
     chars: string[];
 };
+/** Masks data split by groups. @keywords masks groups */
 export type FieldMasks = Record<string, FieldMaskItem>;
+/** Partial input element for pattern. @keywords pattern input element */
 export type FieldPatternElement = Partial<HTMLInputElement>;
+/** Pattern string or element. @keywords pattern */
 export type FieldPatternItem = string | FieldPatternElement;
+/** Pattern or factory function. @keywords pattern factory */
 export type FieldPatternItemOrFunction = FieldPatternItem | ((item?: FieldMasks) => FieldPatternItem);
+/** Named pattern list. @keywords pattern list */
 export type FieldPatternList = Record<string, FieldPatternItemOrFunction>;
-/** Match validation configuration @keywords match, validation */
+/** Match config object. @keywords match validation */
 export type FieldMatchItem = {
-    /** Target name or input element */
+    /** Target name or element. */
     name?: string | HTMLInputElement;
-    /** Custom validation error message */
+    /** Custom validation message. */
     validationMessage?: string;
 };
+/** Match definition (string, element, or object). @keywords match */
 export type FieldMatch = string | HTMLInputElement | FieldMatchItem;
-/** Default validation group name */
+/** Default validation group name. @keywords validation group default */
 export declare const FIELD_GROUP_DEFAULT = "check";
-/** Base data for validation check @keywords validation, check */
+/** Base data for validation check. @keywords validation check */
 export type FieldCheckMain = {
-    /** Group key */
+    /** Group key. */
     group?: string;
-    /** Related input element */
+    /** Related input element. */
     input?: FieldElementDom;
-    /** Validation pattern */
+    /** Pattern used. */
     pattern?: FieldPatternItemOrFunction;
 };
-/** Validation check item @keywords validation, check */
+/** Check item interface. @keywords validation check item */
 export type FieldCheckItem<Value = any> = FieldCheckMain & {
-    /** Run validation check for value @keywords validate, check */
+    /** Run validation for value. */
     check(value: Value): FieldValidationItem<Value>;
 };
+/** Map of check items. @keywords validation check list */
 export type FieldCheckList = Record<string, FieldCheckItem>;
+/** List of input check classes. @keywords input check list */
 export type FieldInputCheckListInclude = Record<string, FieldInputCheckInclude>;
-/** Single validation result @keywords validation, result, validity */
+/** Single validation result. @keywords validation result */
 export type FieldValidationItem<Value = any> = FieldCheckMain & {
-    /** Custom type marker */
+    /** Custom type marker. */
     type?: string;
-    /** Validation pass status */
+    /** Pass status. */
     status?: boolean;
-    /** Required flag */
+    /** Required flag. */
     required?: boolean;
-    /** Full value flag */
+    /** Full value flag. */
     isFull?: boolean;
-    /** Validation message text */
+    /** Message text. */
     validationMessage?: string;
-    /** Native validity state */
+    /** Native validity state. */
     validity?: ValidityState;
-    /** Custom validity message overriding native */
+    /** Custom validity message (overrides native). */
     validityMessage?: string;
-    /** Original value */
+    /** Original value. */
     value: Value;
-    /** Raw input value */
+    /** Raw input value. */
     valueInput?: Value;
-    /** Extra validation details */
+    /** Extra details. */
     detail?: Record<string, any>;
 };
-/** File field value structure with metadata, source, dimensions, and crop coordinates @keywords file, upload, crop, thumbnail */
+/** File field value structure with metadata, source, dimensions, and optional crop coordinates. @keywords file value metadata crop */
 export type FieldFileValue = {
-    /** Unique item identifier */
+    /** Unique item identifier. */
     id?: string | number;
-    /** File or image source (URL, data URL, or base64) */
+    /** File or image source (URL, data URL, or base64). */
     value?: string;
-    /** File name */
+    /** File name. */
     name?: string;
-    /** File MIME type */
+    /** File MIME type. */
     type?: string;
-    /** File size in bytes */
+    /** File size in bytes. */
     size?: number;
-    /** Media width in pixels */
+    /** Image or media width in pixels. */
     width?: number;
-    /** Media height in pixels */
+    /** Image or media height in pixels. */
     height?: number;
-    /** Last modified timestamp */
+    /** Last modified timestamp. */
     lastModified?: number;
-    /** Crop coordinates [top, right, bottom, left] */
+    /** Crop coordinates [top, right, bottom, left]. */
     crop?: CropAreaCoordinator;
-    /** Thumbnail image source (URL, data URL, or base64) */
+    /** Thumbnail source (URL, data URL, or base64). */
     thumbnail?: string;
-    /** Raw File instance */
+    /** Raw File instance. */
     file?: File;
 };
-/** Emitted events for field value handling @keywords emits, events, input, change, focus, blur */
+/** Emitted events for field value handling. @keywords emits field value events */
 export type FieldValueEmits<T = any> = {
-    /** Emitted on input events while typing */
+    /** Emitted on input (every change). */
     input: [
         event: InputEvent | Event,
         value: FieldValidationItem<T>
     ];
-    /** Lightweight input emit without DOM event */
+    /** Lightweight input emit without DOM event. */
     inputLite: [
         value: FieldValidationItem<T>
     ];
-    /** Emitted when value is committed */
+    /** Emitted when value is committed (blur/confirm). */
     change: [
         event: InputEvent | Event,
         value: FieldValidationItem<T>
     ];
-    /** Lightweight change emit without DOM event */
+    /** Lightweight change emit without DOM event. */
     changeLite: [
         value: FieldValidationItem<T>
     ];
-    /** Emitted when field receives focus */
+    /** Emitted when field receives focus. */
     focus: [
         event: FocusEvent
     ];
-    /** Emitted when field loses focus */
+    /** Emitted when field loses focus. */
     blur: [
         event: FocusEvent
     ];
 };
+/** Emitted events for field components. @keywords emits field events */
 export type FieldBasicEmits<T = any> = ModelEmits<T> & FieldValueEmits<T>;
-/** Exposed API for basic field functionality @keywords expose, field, value, validation */
+/** Exposed properties for basic field functionality. @keywords expose field API */
 export type FieldBasicExpose<T = string> = {
     value: Ref<T>;
-    /** Returns the current value @keywords getValue, value */
+    /** Returns current value. */
     getValue: () => T | undefined;
-    /** Sets the field value @keywords setValue, value */
+    /** Sets value. */
     setValue: (value: any) => void;
-    /** Clears the field value @keywords clear, reset */
+    /** Clears value. */
     clear: () => void;
-    /** Checks whether the field was modified @keywords isChanged, dirty */
+    /** Checks whether field was changed. */
     isChanged: () => boolean;
-    /** Validates the field and returns status @keywords checkValidity, validate */
+    /** Checks field validity and returns status. */
     checkValidity: () => boolean;
-    /** Returns current validation message @keywords getValidationMessage, error */
+    /** Returns validation message. */
     getValidationMessage: () => string;
+    /** Moves focus to field element. */
+    toFocus: () => void;
 };
-/** Value and constraint properties used by ValueInclude @keywords value, props, maxlength, multiple */
+/** Properties describing value and its handling. @keywords value props */
 export type FieldValueProps<Value = any> = ModelProps<Value> & {
-    /** Placeholder text when value is empty */
+    /** Placeholder text shown when empty. */
     placeholder?: string;
-    /** Multiple selection or value mode */
+    /** Multiple selection/value mode. */
     multiple?: boolean;
-    /** Maximum allowed value length */
+    /** Maximum allowed length. */
     maxlength?: NumberOrString;
-    /** Controlled value without v-model */
+    /** Controlled value (without v-model). */
     value?: Value;
-    /** Additional event details */
+    /** Additional event details. */
     detail?: Record<string, any> | undefined;
 };
-/** Basic HTML input attributes without multiple and maxlength constraints @keywords input, props, attributes, validation */
+/** Basic HTML input attributes without value-length specifics. @keywords basic input props */
 export type FieldBasicProps<Value = any> = Omit<FieldValueProps<Value>, 'multiple' | 'maxlength'> & {
-    /** Input type */
+    /** Input type. */
     type?: 'text' | 'search' | 'number' | 'number-format' | 'currency' | 'email' | 'password' | 'datetime' | 'date' | 'year-month' | 'time' | 'hour-minute' | 'tel' | 'url' | 'checkbox' | 'radio';
-    /** Input name attribute */
+    /** Input name attribute. */
     name?: string;
-    /** Input id attribute */
+    /** Input id attribute. */
     id?: string | number;
-    /** Required flag */
+    /** Required flag. */
     required?: boolean;
-    /** Readonly state */
+    /** Readonly state. */
     readonly?: boolean;
-    /** Disabled state */
+    /** Disabled state. */
     disabled?: boolean;
-    /** Autofocus flag */
+    /** Autofocus flag. */
     autofocus?: boolean;
-    /** Tab index order */
+    /** Tab index order. */
     tabindex?: number;
-    /** Associated form id */
+    /** Form id this input belongs to. */
     form?: string;
-    /** Validation error text or map of texts */
+    /** Validation error text or map. */
     validationCode?: FieldValidityCode;
-    /** Standard validation message overriding default */
+    /** Standard validation message (overrides default). */
     validationMessage?: string;
-    /** Match configuration for comparing with another field */
+    /** Match config to compare with another field. */
     match?: FieldMatch;
-    /** Additional attributes for the input element */
+    /** Additional attributes for input element. */
     inputAttrs?: ConstrBind<Record<string, any>>;
 };
-/** Numeric stepping and range constraint props @keywords step, min, max, numeric */
+/** Numeric stepping and range constraints. @keywords step range */
 export type FieldStepProps = {
-    /** Step size for numeric inputs */
+    /** Step size for numeric inputs. */
     step?: NumberOrString;
-    /** Minimum value */
+    /** Minimum value. */
     min?: NumberOrString;
-    /** Maximum value */
+    /** Maximum value. */
     max?: NumberOrString;
 };
-/** Input arrow control props for numeric fields @keywords arrow, stepper, number */
+/** Input arrow controls (type="number"). @keywords arrow controls */
 export type FieldArrowProps = {
-    /** Arrow display type */
+    /** Arrow type. */
     arrow?: 'auto' | 'carousel' | 'stepper' | 'none';
-    /** Step size for input arrows */
+    /** Step size for input arrows (type="number" only). */
     arrowStep?: NumberOrString;
-    /** Arrow alignment */
+    /** Arrow alignment. */
     arrowAlign?: 'center' | 'right' | 'left';
 };
-/** Text length constraint props @keywords minlength, maxlength, length */
+/** Text length constraints. @keywords length min max */
 export type FieldLengthProps = {
-    /** Minimum length */
+    /** Minimum length. */
     minlength?: NumberOrString;
-    /** Maximum length */
+    /** Maximum length. */
     maxlength?: NumberOrString;
 };
-/** Validation pattern prop @keywords pattern, regexp */
+/** Validation pattern attribute. @keywords pattern validation */
 export type FieldPatternProps = {
-    /** Validation regexp pattern */
+    /** Validation pattern (regexp). */
     pattern?: string;
 };
-/** UX input control attributes @keywords autocomplete, inputMode, spellcheck, ux */
+/** UX input control attributes. @keywords ux autocomplete */
 export type FieldUxProps = {
-    /** Autocomplete hint */
+    /** Autocomplete hint. */
     autocomplete?: string;
-    /** Auto capitalization mode */
+    /** Auto capitalization mode. */
     autocapitalize?: 'off' | 'none' | 'sentences' | 'words' | 'characters' | string;
-    /** Virtual keyboard input mode hint */
+    /** Input mode hint (virtual keyboard). */
     inputMode?: 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url' | string;
-    /** Enter key hint */
+    /** Enter key hint. */
     enterKeyHint?: 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send' | string;
-    /** Spellcheck flag */
+    /** Spellcheck flag. */
     spellcheck?: boolean | 'true' | 'false';
-    /** Autocorrect mode */
+    /** Autocorrect mode (iOS/Safari). */
     autocorrect?: 'on' | 'off' | string;
 };
-/** Composite props for standard textual and numeric inputs @keywords input, props, datalist, password */
+/** Composite props for standard textual/numeric inputs. @keywords input props */
 export type FieldInputProps<Value = any> = FieldBasicProps<Value> & FieldStepProps & FieldArrowProps & FieldLengthProps & FieldPatternProps & FieldUxProps & {
-    /** Datalist id reference */
+    /** Datalist id reference. */
     list?: string;
-    /** Icon name for visible password state */
+    /** Icon name for password visibility. */
     iconVisibility?: string;
-    /** Icon name for hidden password state */
+    /** Icon name for hidden password. */
     iconVisibilityOff?: string;
 };
-/** Props for phone input fields @keywords phone, tel, props */
+/** Props for phone input elements. @keywords phone input props */
 export type FieldInputPhoneProps = Omit<FieldBasicProps<string>, 'match' | 'pattern'> & FieldPatternProps & {
-    /** Autocomplete hint */
+    /** Autocomplete hint. */
     autocomplete?: string;
 };
-/** Props for social input fields @keywords social, props */
+/** Props for social field elements (type="social"). @keywords social input props */
 export type FieldInputSocialProps = Omit<FieldBasicProps<string>, 'match' | 'pattern'> & {
-    /** Autocomplete hint */
+    /** Autocomplete hint. */
     autocomplete?: string;
 };
-/** Props for file input fields @keywords file, upload, accept, capture */
+/** Props for file input elements (type="file"). @keywords file input props */
 export type FieldInputFileProps<Value = FieldFileValue> = Omit<FieldBasicProps<Value>, 'type'> & FieldLengthProps & FieldUxProps & {
-    /** Multiple files selection flag */
+    /** Multiple files selection flag. */
     multiple?: boolean;
-    /** Accepted file MIME types or extensions */
+    /** Accept file types list (MIME, extensions). */
     accept?: string;
-    /** Media capture mode */
+    /** Capture mode for media input (mobile). */
     capture?: string | boolean;
-    /** Maximum file size in bytes */
+    /** Maximum file size in bytes. */
     maxFileSize?: number;
 };
-/** Props for checkbox and radio inputs @keywords checkbox, radio, check, indeterminate */
+/** Props for checkbox & radio inputs (excluding type). @keywords checkbox radio props */
 export type FieldInputCheckProps<Value = boolean> = Omit<FieldBasicProps<Value>, 'type'> & FieldUxProps & {
-    /** Value when checked */
+    /** Target value for checkbox/radio when checked. */
     valueVariant?: NumberOrStringOrBoolean;
-    /** Value when unchecked */
+    /** Target value when unchecked. */
     valueVariantHide?: NumberOrStringOrBoolean;
-    /** Indeterminate visual state for checkbox */
+    /** Indeterminate visual state (checkbox only). */
     indeterminate?: boolean;
 };
-/** Props for textarea elements with sizing and wrapping @keywords textarea, rows, cols, wrap */
+/** Props for textarea elements with sizing & wrapping. @keywords textarea props */
 export type FieldTextareaProps<Value = any> = Omit<FieldBasicProps<Value>, 'type'> & FieldLengthProps & FieldUxProps & {
-    /** Number of visible text lines */
+    /** Number of visible text lines. */
     rows?: NumberOrString;
-    /** Number of visible columns */
+    /** Number of visible columns. */
     cols?: NumberOrString;
-    /** Text wrapping mode */
+    /** Text wrapping mode. */
     wrap?: 'soft' | 'hard' | 'off' | string;
-    /** CSS field-sizing mode */
+    /** Automatic field sizing mode (CSS field-sizing). */
     fieldSizing?: 'content' | 'fixed' | string;
 };
-/** Props for select elements supporting single and multiple selection @keywords select, option, multiple */
+/** Props for select elements (single & multiple). @keywords select props */
 export type FieldSelectProps<Value = any> = Omit<FieldBasicProps<Value>, 'type'> & Omit<FieldStepProps, 'min' | 'step'> & FieldArrowProps & FieldUxProps & {
-    /** Selected list option */
+    /** Selected item option. */
     option?: ListRecord;
-    /** Multiple selection mode */
+    /** Multiple selection mode. */
     multiple?: boolean;
-    /** Selection visual style */
+    /** Selection style. */
     selectionStyle?: ListItemPropsBasic['selectionStyle'] | 'auto';
 };
+/** Simplified properties for lightweight select component. @keywords select lite props */
 export type FieldSelectLiteProps<Value = any> = Omit<FieldSelectProps<Value>, 'placeholder' | 'validationMessage' | 'validationCode' | 'arrow' | 'arrowAlign' | 'arrowStep'>;
-/** Props for slider input elements @keywords slider, range, props */
+/** Props for slider input elements (excluding type). @keywords slider props */
 export type FieldSliderProps<Value = any> = Omit<FieldBasicProps<Value>, 'type' | 'match'> & FieldStepProps & {
-    /** Range selection mode with two thumbs */
+    /** Range selection mode with two thumbs. */
     multiple?: boolean;
 };
-/** Combined properties for all field types @keywords field, props, all */
+/** All possible field properties combined. @keywords all field props */
 export type FieldAllProps<Value = any> = FieldInputProps<Value> & FieldInputFileProps<Value> & FieldInputCheckProps<Value> & FieldTextareaProps<Value> & FieldSelectProps<Value> & FieldSliderProps<Value>;

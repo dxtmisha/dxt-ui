@@ -1,34 +1,30 @@
-// md5:260fb32b4d386f1e37e532fa7cab78b5 true
+// md5:b251831172e41a298cce166f3eb96b3f true
 import type { ConstrBind, ListSelectedList } from '@dxtmisha/functional';
-
-export type ChipGroupPropsToken = {};
-
-/** Base properties for ChipGroup component @keywords chip, group, props */
+type ChipGroupPropsToken = {};
+/** Basic incoming properties for ChipGroup with configurable chip data, selection, and styling. @keywords ChipGroup props basic selection multiple readonly */
 export type ChipGroupPropsBasic<Chip extends ChipPropsBasic = ChipPropsBasic> = ModelPropsSelected<ListSelectedList> & {
-  /** Whether the group is in read-only mode @keywords readonly */
-  readonly?: boolean;
-  /** List of selected values @keywords selected, selection */
-  selected?: ListSelectedList;
-  /** Data list for generating chips @keywords list, items, data */
-  list?: ChipGroupData;
-  /** Whether to show an icon when a chip is selected @keywords icon, selected */
-  iconWhenSelected?: boolean;
-  /** Whether multiple chips can be selected @keywords multiple, multiselect */
-  multiple?: boolean;
-  /** Key for the label in the data object @keywords key, label */
-  keyLabel?: string;
-  /** Key for the value in the data object @keywords key, value */
-  keyValue?: string;
-  /** Additional attributes for the Chip component @keywords attributes, chip */
-  chipAttrs?: ConstrBind<Chip>;
+    /** Whether the group is read-only. @keywords readonly disabled */
+    readonly?: boolean;
+    /** List of selected values. @keywords selected values */
+    selected?: ListSelectedList;
+    /** Data list for generating chips. @keywords list data chips */
+    list?: ChipGroupData;
+    /** Whether to show an icon when a chip is selected. @keywords icon selected */
+    iconWhenSelected?: boolean;
+    /** Whether multiple chips can be selected. @keywords multiple selection */
+    multiple?: boolean;
+    /** Key for the label in the data object. @keywords key label */
+    keyLabel?: string;
+    /** Key for the value in the data object. @keywords key value */
+    keyValue?: string;
+    /** Additional attributes for the Chip component. @keywords chip attrs attributes */
+    chipAttrs?: ConstrBind<Chip>;
 };
-
-/** Incoming properties for ChipGroup component @keywords props, chip, group */
+/** Incoming properties for ChipGroup. @keywords ChipGroup props */
 export type ChipGroupProps = ChipGroupPropsBasic & ChipGroupPropsToken;
-
-/** Default property values for ChipGroup @keywords defaults, chip */
+/** Default values for ChipGroup properties. @keywords ChipGroup defaults */
 export declare const defaultsChipGroup: {
-  modelSelected: undefined;
-  selected: undefined;
-  readonly: boolean;
+    modelSelected: undefined;
+    selected: undefined;
+    readonly: boolean;
 };

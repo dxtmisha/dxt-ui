@@ -1,7 +1,6 @@
-// md5:700f2409ec01a3ccd02673cff99bd2b5 true
+// md5:26349383d8fc2e8d742d4cb94155a3e1 true
 import type { ElementOrString, NormalOrPromise } from '@dxtmisha/functional';
-
-export type WindowPropsToken = {
+type WindowPropsToken = {
     width?: string | 'auto' | 'max' | 'custom';
     height?: string | 'auto' | 'max' | 'custom';
     hide?: boolean;
@@ -17,61 +16,60 @@ export type WindowPropsToken = {
     closeMobileHide?: boolean;
     widthMatch?: boolean;
 };
-
-export type WindowPropsBasic<Scrollbar extends ScrollbarPropsBasic = ScrollbarPropsBasic, Icon extends IconPropsBasic = IconPropsBasic, Image extends ImagePropsBasic = ImagePropsBasic> = ScrollbarPropsInclude<Scrollbar> & ImagePropsInclude<Image> & AriaRoleByPropsInclude & AriaHaspopupPropsInclude & TextClosePropsInclude & ModelPropsOpen & {
+/** Window element properties with scrollbar, image, aria, and modal support. @keywords window props properties modal dialog popup */
+export type WindowPropsBasic<Scrollbar extends ScrollbarPropsBasic = ScrollbarPropsBasic, Icon extends IconPropsBasic = IconPropsBasic, Image extends ImagePropsBasic = ImagePropsBasic> = ScrollbarPropsInclude<Scrollbar> & ImagePropsInclude<Image> & AriaRoleByPropsInclude & AriaHaspopupPropsInclude & AriaLabelPropsInclude & TextClosePropsInclude & ModelPropsOpen & {
     /** Whether the window is open. */
     open?: boolean;
     /** Whether the window is disabled. */
     disabled?: boolean;
-    /** Hook called during window preparation. @keywords preparation, setup, lifecycle */
+    /** Hook called during window preparation. */
     preparation?(): NormalOrPromise<void>;
-    /** Hook called before the window starts opening. @keywords before-opening, lifecycle */
+    /** Hook called before the window starts opening. */
     beforeOpening?(): NormalOrPromise<boolean>;
-    /** Hook called while the window is opening. @keywords opening, lifecycle */
+    /** Hook called while the window is opening. */
     opening?(): NormalOrPromise<boolean>;
-    /** Hook called before the window starts closing. @keywords before-closing, lifecycle */
+    /** Hook called before the window starts closing. */
     beforeClosing?(): NormalOrPromise<boolean>;
-    /** Hook called while the window is closing. @keywords closing, lifecycle */
+    /** Hook called while the window is closing. */
     closing?(): NormalOrPromise<boolean>;
-    /** Whether to enable context menu mode. */
+    /** Whether to enable the context menu. */
     contextmenu?: boolean;
-    /** Whether to enable static positioning mode. */
+    /** Whether to enable static mode. */
     staticMode?: boolean;
-    /** Target element over which the window is positioned. */
+    /** The element over which the window is displayed. */
     overElement?: ElementOrString<HTMLElement>;
-    /** Whether to automatically close the window on outside interaction. */
+    /** Whether to automatically close the window. */
     autoClose?: boolean;
-    /** Whether the window is persistent and cannot be closed by clicking outside. */
+    /** Whether the window is persistent (cannot be closed by clicking outside). */
     persistent?: boolean;
-    /** Whether to trigger a flash animation when persistent window is clicked outside. */
+    /** Whether to use a flash effect. */
     flash?: boolean;
-    /** Whether the window should remain in the DOM when closed. */
+    /** Whether the window should be in the DOM. */
     inDom?: boolean;
-    /** Indent offset in pixels from the anchor control element. */
+    /** Indent from the control element. */
     indent?: number;
-    /** Whether to render a divider. */
+    /** Whether to show a divider. */
     divider?: boolean;
-    /** Whether to display a close button. */
+    /** Whether to show a close button. */
     closeButton?: boolean;
-    /** Icon configuration for the close button. */
+    /** Icon for the close button. */
     iconClose?: IconValue<Icon>;
-    /** Whether the window is marked as inert. */
+    /** Whether the window is inert. */
     inert?: boolean;
-    /** Whether to automatically manage focus tab indices within the window. */
+    /** Whether to automatically manage tab index. */
     autoTabIndex?: boolean;
-    /** Whether to disable restoring focus to the previous element upon closing. */
+    /** Whether to disable returning focus to the previous element on close. */
     disableFocusReturn?: boolean;
-    /** Whether to close the window when the Escape key is pressed. */
+    /** Whether to close the window on Esc key press. */
     closeOnEsc?: boolean;
-    /** Whether to open the window when the Arrow Down key is pressed on the trigger. */
+    /** Whether to open the window on Arrow Down key press. */
     openOnArrowDown?: boolean;
-    /** Whether the window renders inline within its parent instead of a portal. */
+    /** Showcase (embedded) display mode: renders inside the current parent element and cannot be closed by user actions (clicks, scrim, close, or Escape). */
     embedded?: boolean;
 };
-
+/** Window properties combining basic and token configurations. @keywords window props properties */
 export type WindowProps = WindowPropsBasic & WindowPropsToken;
-
-/** Default configuration values for the window component. @keywords window, defaults, options */
+/** Default property values for the Window component. @keywords window defaults default values */
 export declare const defaultsWindow: {
     axis: string;
     imagePosition: string;

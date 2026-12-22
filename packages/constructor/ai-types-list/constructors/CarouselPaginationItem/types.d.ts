@@ -1,19 +1,15 @@
-// md5:21392a3a24a0e8bd342cfeff235d876b true
-import type { VNode } from 'vue';
-import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
+// md5:d0bfbc74093e89f6b13946cf81e757c8 true
 export type CarouselPaginationItemComponents = {};
 export type CarouselPaginationItemEmits = CarouselPaginationItemEmitsInclude;
-/** Exposed properties and methods for carousel pagination item @keywords expose, carousel, pagination */
 export interface CarouselPaginationItemExpose extends EventClickExpose, ConstrExpose<HTMLButtonElement, object> {
-    /** Checks whether the item is currently selected @keywords selected, active */
+    /** Checks whether the item is currently selected. @keywords isSelected selected state */
     isSelected(): boolean;
 }
-/** Available slots for carousel pagination item @keywords slots, carousel, pagination */
 export interface CarouselPaginationItemSlots {
-    /** Default slot for custom pagination item content @keywords slot, default */
-    default?(props: CarouselPaginationItemSlotDefault): VNode[];
+    /** Default slot for custom pagination item content. @keywords slot default content */
+    default?(props: CarouselPaginationItemSlotDefault): any;
 }
 export type CarouselPaginationItemClasses = {
-    /** Root element classes */
+    /** Root element classes. @keywords classes root */
     main: ConstrClass;
 };

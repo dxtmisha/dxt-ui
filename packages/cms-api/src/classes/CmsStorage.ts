@@ -2,10 +2,12 @@ import {
   copyObject,
   isObject
 } from '@dxtmisha/functional-basic'
+import { CmsProviderAbstract } from './abstract/CmsProviderAbstract'
 import { CmsVerification } from './CmsVerification'
 import type {
   CmsStorageClearListener,
   CmsStorageGetListener,
+  CmsStorageProvider,
   CmsStorageRemoveListener,
   CmsStorageSetListener
 } from '../types/cmsStorageTypes'
@@ -33,6 +35,9 @@ interface CmsStorageMemoryEntry {
  * По умолчанию использует встроенное in-memory хранилище на `Map` с автоочисткой, если внешние обработчики не заданы через `init()`.
  */
 export class CmsStorage {
+  /** Active storage provider instance (bypasses facade double-normalization) / Активный экземпляр провайдера хранилища (без повторной нормализации) */
+  protected static provider?: CmsStorageProvider
+
   /** Custom listener for reading a value by key / Пользовательский обработчик чтения значения по ключу */
   protected static getListener?: CmsStorageGetListener
 
@@ -77,6 +82,10 @@ export class CmsStorage {
     key?: unknown,
     group?: string | null
   ): Promise<T | undefined> {
+    if (this.provider) {
+      return (await this.provider.get(key as string, group ?? undefined)) as T | undefined
+    }
+
     const normalizedKey = CmsVerification.normalizeKey(key)
     if (!normalizedKey) {
       return undefined
@@ -108,6 +117,11 @@ export class CmsStorage {
     ttlMs?: number | null,
     group?: string | null
   ): Promise<void> {
+    if (this.provider) {
+      await this.provider.set(key as string, value, ttlMs ?? undefined, group ?? undefined)
+      return
+    }
+
     const normalizedKey = CmsVerification.normalizeKey(key)
     if (!normalizedKey) {
       return
@@ -135,6 +149,11 @@ export class CmsStorage {
     key?: unknown,
     group?: string | null
   ): Promise<void> {
+    if (this.provider) {
+      await this.provider.remove(key as string, group ?? undefined)
+      return
+    }
+
     const normalizedKey = CmsVerification.normalizeKey(key)
     if (!normalizedKey) {
       return
@@ -156,6 +175,7 @@ export class CmsStorage {
    * Сбрасывает все пользовательские обработчики хранилища к встроенной in-memory реализации и очищает записи в памяти.
    */
   static reset(): void {
+    this.provider = undefined
     this.getListener = undefined
     this.setListener = undefined
     this.removeListener = undefined
@@ -171,6 +191,11 @@ export class CmsStorage {
    * @param group Optional logical storage group to clear / Необязательная логическая группа для очистки
    */
   static async clear(group?: string | null): Promise<void> {
+    if (this.provider) {
+      await this.provider.clear(group ?? undefined)
+      return
+    }
+
     const normalizedGroup = CmsVerification.normalizeGroup(group)
 
     if (this.clearListener) {
@@ -195,6 +220,14 @@ export class CmsStorage {
   }
 
   /**
+   * Registers a storage provider instance directly (single validation/normalization pass).
+   *
+   * Регистрирует экземпляр провайдера хранилища напрямую (один проход валидации и нормализации).
+   * @param provider Storage provider instance / Экземпляр провайдера хранилища
+   * @returns `CmsStorage` class reference / Ссылка на класс `CmsStorage`
+   */
+  static init(provider: CmsStorageProvider): typeof CmsStorage
+  /**
    * Registers optional external storage listeners (e.g. Redis, Nitro `useStorage`, Memcached).
    * Passing `undefined` for any listener leaves that operation on the built-in in-memory implementation.
    *
@@ -211,8 +244,25 @@ export class CmsStorage {
     setListener?: CmsStorageSetListener,
     removeListener?: CmsStorageRemoveListener,
     clearListener?: CmsStorageClearListener
+  ): typeof CmsStorage
+  static init(
+    providerOrGetListener?: CmsStorageProvider | CmsStorageGetListener,
+    setListener?: CmsStorageSetListener,
+    removeListener?: CmsStorageRemoveListener,
+    clearListener?: CmsStorageClearListener
   ): typeof CmsStorage {
-    this.getListener = getListener
+    if (CmsProviderAbstract.isProvider<CmsStorageProvider>(providerOrGetListener)) {
+      this.provider = providerOrGetListener
+      this.getListener = undefined
+      this.setListener = undefined
+      this.removeListener = undefined
+      this.clearListener = undefined
+
+      return this
+    }
+
+    this.provider = undefined
+    this.getListener = providerOrGetListener
     this.setListener = setListener
     this.removeListener = removeListener
     this.clearListener = clearListener

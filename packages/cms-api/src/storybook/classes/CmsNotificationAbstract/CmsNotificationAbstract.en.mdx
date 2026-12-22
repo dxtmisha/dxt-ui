@@ -1,0 +1,118 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsNotificationAbstract - Base Notification Provider (Abstract)'/>
+
+# CmsNotificationAbstract Class
+
+The `CmsNotificationAbstract` class extends `CmsProviderAbstract` and is the **Abstract Base Class** in `@dxtmisha/cms-api` implementing `CmsNotificationProvider` for email and SMS delivery adapters (`CmsEmailAbstract`, `CmsSmsAbstract`). It provides a unified `send()` and `toInitOptions()` API, recipient normalization and `O(n)` deduplication, control-character protection (`CR`, `LF`, `NUL`), `defaultFrom` resolution, metadata sanitization, delivery result normalization, and centralized `ErrorCenterThrow` error routing.
+
+## Key Features
+
+- **Unified `CmsNotificationProvider` Contract** — implements `send()` and `toInitOptions()`, binding `send` in the constructor so provider instances can be passed directly to `CmsEmail.init()`, `CmsSms.init()`, or `initCms()` with a single validation/normalization pass.
+- **Control-Character Protection (`CR`/`LF`/`NUL`)** — rejects unsafe `\r`, `\n`, and `\0` characters via `hasControlCharacters()` inside `normalizeOptionalSender()` and channel overrides.
+- **`O(n)` Recipient Deduplication** — normalizes single recipients or arrays via `toArray()` and deduplicates normalized values with a `Set<string>`.
+- **Normalized Results & Safe Metadata** — converts `void`, `boolean`, and partial `CmsNotificationResult` values into strict `{ sent, id?, provider?, metadata? }` objects, dropping blank `id`/`provider` strings and stripping prototype-pollution keys from `metadata`.
+- **Error Separation** — preserves specific validation error codes (`invalidRecipient`, `invalidMessage`, `config`) while routing unexpected transport exceptions through `ErrorCenterThrow.handle()` with code `'send'`.
+
+## Initialization
+
+Subclasses call `super(options)` and then invoke `this.initDefaultFrom(options.defaultFrom)` after `this.errorGroup` has been initialized.
+
+**Parameters:**
+- `options: CmsNotificationProviderOptions = {}` — Optional provider configuration (`prefix`, `defaultFrom`).
+
+```typescript
+import {
+  CmsNotificationAbstract,
+  type CmsNotificationMessageBase,
+  type CmsNotificationProviderOptions,
+  type CmsNotificationResult
+} from '@dxtmisha/cms-api'
+
+export class CustomNotificationProvider extends CmsNotificationAbstract<CmsNotificationMessageBase> {
+  protected readonly errorGroup = 'cms-custom-notification'
+
+  constructor(options: CmsNotificationProviderOptions = {}) {
+    super(options)
+    this.initDefaultFrom(options.defaultFrom)
+  }
+
+  protected override normalizeRecipient(recipient: unknown): string {
+    return String(recipient ?? '').trim()
+  }
+
+  protected override normalizeMessage(message: CmsNotificationMessageBase): CmsNotificationMessageBase {
+    return {
+      ...message,
+      to: this.normalizeRecipients(message.to, true)
+    }
+  }
+
+  protected override async sendRaw(message: CmsNotificationMessageBase): Promise<CmsNotificationResult> {
+    return { sent: true, provider: 'custom', metadata: { recipients: message.to } }
+  }
+}
+```
+
+## Methods
+
+### Public Methods
+
+#### `send`
+
+Validates that `message` is a plain object, normalizes it via `normalizeMessage()`, executes `sendRaw()`, and returns a normalized `CmsNotificationResult`.
+
+**Parameters:**
+- `message: TMessage` — Outgoing notification payload.
+
+**Returns:** `Promise<CmsNotificationResult>` — Normalized delivery outcome (`{ sent, id?, provider?, metadata? }`).
+
+```typescript
+const result = await provider.send({
+  to: 'user@example.com',
+  text: 'Hello!'
+})
+```
+
+#### `toInitOptions`
+
+Returns bound initialization options compatible with `CmsEmail.init()`, `CmsSms.init()`, and `initCms()`.
+
+**Returns:** `{ send: CmsNotificationSendListener<TNormalized>; defaultFrom?: string }` — Bound `send` callback and optional normalized `defaultFrom`.
+
+```typescript
+const options = provider.toInitOptions()
+```
+
+### Protected Helpers
+
+- `hasControlCharacters(value: string): boolean` — Checks whether a string contains `\r`, `\n`, or `\0`.
+- `initDefaultFrom(value: unknown): void` — Validates and stores `this.defaultFrom` after subclass `errorGroup` initialization.
+- `normalizeOptionalSender(value: unknown, isError?: boolean): string | undefined` — Trims an optional sender and rejects control characters.
+- `normalizeRecipients(recipients: CmsNotificationRecipient | null | undefined, required?: boolean): string[]` — Normalizes and deduplicates recipients in `O(n)`; treats `null`/`undefined` as empty when `required` is `false`.
+- `normalizeResult(result: CmsNotificationResult | boolean | void): CmsNotificationResult` — Converts `void` (`{ sent: true }`), `boolean`, or object results into strict `CmsNotificationResult`, trimming blank `id`/`provider` and sanitizing `metadata`.
+- `resolveDefaultFrom(value: unknown): string` — Validates `defaultFrom` without throwing noisy `invalidRecipient` errors, raising `'config'` on failure.
+- `resolveFrom(from: unknown): string | undefined` — Prefers explicit `message.from` over `this.defaultFrom`.
+- `sanitizeMetadata(metadata: unknown): Record<string, unknown> | undefined` — Sanitizes optional metadata via `CmsVerification.normalizeMetadata()`.
+
+### Abstract Methods to Implement
+
+- `normalizeRecipient(recipient: unknown): string` — Validates and normalizes a single channel recipient or throws `invalidRecipient`.
+- `normalizeMessage(message: TMessage): TNormalized` — Validates and normalizes the outgoing channel message.
+- `sendRaw(message: TNormalized): Promise<CmsNotificationResult | boolean | void> | CmsNotificationResult | boolean | void` — Performs actual delivery against the external transport or SDK.
+
+## Types
+
+### `CmsNotificationProviderOptions`
+- `prefix?: string` — *(Inherited from `CmsProviderBaseOptions`)* Optional provider prefix.
+- `defaultFrom?: string` — Optional default sender address or identifier.
+
+### `CmsNotificationResult`
+- `sent: boolean` — Whether the message was accepted for delivery.
+- `id?: string` — Optional provider message identifier.
+- `provider?: string` — Optional provider name.
+- `metadata?: Record<string, unknown>` — Optional sanitized provider metadata.
+
+## Constructor Initialization Order
+
+Because TypeScript/ES2022 initializes subclass fields after `super()` returns, `CmsNotificationAbstract` intentionally does **not** read `this.errorGroup` inside its constructor. Subclasses must call `this.initDefaultFrom(options.defaultFrom)` immediately after `super(options)` so configuration failures report under the subclass's `errorGroup`.

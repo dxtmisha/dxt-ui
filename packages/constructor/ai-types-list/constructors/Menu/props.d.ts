@@ -1,63 +1,60 @@
-// md5:914a38ad8c7363845febe16571ad55d4 true
-import type { ApiFetch, ConstrBind, ListRecord, ListSelectedList, NormalOrPromise } from '@dxtmisha/functional';
-
-export type MenuPropsToken = {
+// md5:f496271f7765089af4f79494dc9ac0e3 true
+type MenuPropsToken = {
     hideList?: boolean;
     barsAdaptive?: 'showAlways';
 };
-
+/** Basic properties for Menu component. @keywords menu props basic list items */
 export type MenuPropsBasic<List extends ListPropsBasic = ListPropsBasic, ListItem extends ListItemPropsBasic = ListItemPropsBasic, Bars extends BarsPropsBasic = BarsPropsBasic, Window extends WindowPropsBasic = WindowPropsBasic> = BarsPropsInclude<Bars> & WindowPropsInclude<Window> & ModelPropsSelected & ListItemLazyPropsInclude & {
-    /** Selected item identifiers or values. */
+    /** List of selected items. */
     selected?: ListSelectedList;
     /** Whether to hide the list. */
     hideList?: boolean;
-    /** Data record list. */
+    /** Data list. */
     list?: ListRecord<ListItem>;
-    /** Threshold count for enabling lite mode. */
+    /** Threshold for enabling lite mode. */
     liteThreshold?: number;
-    /** Search string for text highlighting. */
+    /** Search string for highlighting. */
     highlight?: string;
-    /** Minimum search text length to begin highlighting. */
+    /** Starting length for search highlighting. */
     highlightLengthStart?: number;
-    /** Whether to display the search input field. */
+    /** Whether to show the search input. */
     showSearch?: boolean;
-    /** Whether filtering mode is enabled. */
+    /** Whether to enable filtering mode. */
     filterMode?: boolean;
-    /** AJAX endpoint or function returning list items. */
+    /** AJAX request or function to fetch the list. */
     ajax?: string | (() => NormalOrPromise<ListRecord<ListItem>>);
-    /** Fetch handler instance for network requests. */
+    /** Fetch function for the request. */
     request?: ApiFetch;
-    /** Whether to cache fetched results. */
+    /** Whether to cache the results. */
     cache?: boolean;
-    /** Property key for item label display. */
+    /** Key for the label in the data object. */
     keyLabel?: string;
-    /** Property key for item value resolution. */
+    /** Key for the value in the data object. */
     keyValue?: string;
-    /** Maximum item display limit. */
+    /** Maximum number of items. */
     max?: string | number;
-    /** HTML tag name for rendered menu items. */
+    /** HTML tag for the menu item. */
     tag?: ListItemProps['tag'];
-    /** Navigation scroll or jump step size. */
+    /** Step for navigation. */
     step?: string | number;
-    /** Visual style applied to selection. */
+    /** Selection style. */
     selectionStyle?: ListItem['selectionStyle'];
-    /** Additional bound attributes for the list container. */
+    /** Additional attributes for the List component. */
     listAttrs?: ConstrBind<List>;
-    /** Additional bound attributes for individual list items. */
+    /** Additional attributes for the List Item components. */
     itemAttrs?: ConstrBind<ListItem>;
-    /** ARIA accessibility role for the list container. */
+    /** ARIA role for the list. */
     roleList?: RoleType;
-    /** ARIA accessibility role for individual items. */
+    /** ARIA role for items. */
     roleItem?: RoleType;
-    /** Whether selection matches item by value instead of key. */
+    /** Whether selection is determined by value. */
     isSelectedByValue?: boolean;
-    /** Whether menu renders in embedded mode without popup window. */
+    /** Whether the menu is embedded. */
     embedded?: boolean;
 };
-
+/** Incoming menu properties. @keywords menu props incoming */
 export type MenuProps = MenuPropsBasic & MenuPropsToken;
-
-/** Default property values for the menu component. @keywords menu, defaults */
+/** Default values for menu properties. @keywords menu defaults */
 export declare const defaultsMenu: {
     modelSelected: undefined;
     selected: undefined;

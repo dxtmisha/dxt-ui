@@ -1,0 +1,117 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsEmail - Gửi email (Static)'/>
+
+# Lớp CmsEmail
+
+Lớp `CmsEmail` là **Lớp tiện ích tĩnh** trong `@dxtmisha/cms-api` dùng để gửi email qua các trình cung cấp bên ngoài (SMTP, Resend, SendGrid, AWS SES, v.v.). Lớp tuân theo cùng mẫu thiết kế với `CmsFile`, `CmsStorage` và `CmsPassword`: khi chưa cấu hình provider hoặc listener qua `CmsEmail.init()`, `send()` không gây tác dụng phụ và trả về `{ sent: false }`.
+
+## Các tính năng chính
+
+- **Mặc định an toàn (no-op)** — trả về `{ sent: false }` mà không ném lỗi khi chưa cấu hình (`isConfigured() === false`).
+- **Hỗ trợ truyền provider trực tiếp (một lần chuẩn hóa)** — chấp nhận trực tiếp instance `CmsNotificationProvider<CmsEmailMessage, CmsEmailNormalizedMessage>` (gọi thẳng `provider.send()` không lặp chuẩn hóa) hoặc callback `CmsEmailSendListener`.
+- **Kiểm tra & bảo vệ header đầy đủ** — xác thực địa chỉ email, `subject`, `text`/`html`, `attachments` và chặn ký tự điều khiển `CR`/`LF`/`NUL` qua `CmsEmailAbstract`.
+- **Trạng thái kênh độc lập** — giữ tham chiếu `provider` tĩnh riêng biệt, hoàn toàn tách khỏi `CmsSms`.
+
+## Phương thức
+
+### Cấu hình
+
+#### `CmsEmail.isConfigured`
+
+Kiểm tra đã đăng ký email provider hoặc callback gửi hay chưa.
+
+**Trả về:** `boolean` — `true` nếu đã cấu hình, ngược lại `false`.
+
+```typescript
+import { CmsEmail } from '@dxtmisha/cms-api'
+
+if (CmsEmail.isConfigured()) {
+  console.log('Email transport đã sẵn sàng')
+}
+```
+
+#### `CmsEmail.reset`
+
+Đặt lại provider/listener gửi email và địa chỉ gửi mặc định về trạng thái không hoạt động.
+
+**Trả về:** `void`
+
+```typescript
+import { CmsEmail } from '@dxtmisha/cms-api'
+
+CmsEmail.reset()
+```
+
+#### `CmsEmail.init`
+
+Đăng ký trực tiếp instance email provider (chỉ chuẩn hóa một lần khi không truyền `defaultFrom`) hoặc callback gửi tùy chỉnh kèm địa chỉ người gửi mặc định. Truyền `undefined` sẽ đưa kênh về trạng thái không hoạt động.
+
+**Tham số:**
+- `providerOrListener?: CmsNotificationProvider<CmsEmailMessage, CmsEmailNormalizedMessage> | CmsEmailSendListener` — instance provider hoặc hàm callback gửi.
+- `defaultFrom?: string` — địa chỉ email người gửi mặc định tùy chọn (bọc provider nếu truyền kèm để ghi đè `defaultFrom`).
+
+**Trả về:** `typeof CmsEmail` — tham chiếu lớp `CmsEmail` để gọi nối chuỗi.
+
+```typescript
+import { CmsEmail, initCms } from '@dxtmisha/cms-api'
+
+// 1. Đăng ký callback listener kèm người gửi mặc định
+CmsEmail.init(
+  async (message) => {
+    const id = await mailer.send(message)
+    return { sent: true, id, provider: 'smtp' }
+  },
+  'noreply@example.com'
+)
+
+// 2. Đăng ký trực tiếp provider CmsEmailAbstract (chuẩn hóa một lần)
+CmsEmail.init(emailProvider)
+
+// 3. Hoặc cấu hình qua initCms()
+await initCms({ email: emailProvider })
+```
+
+### Gửi email
+
+#### `CmsEmail.send`
+
+Kiểm tra, chuẩn hóa và gửi email thông qua provider hoặc listener đã cấu hình. Trả về `{ sent: false }` an toàn khi chưa cấu hình.
+
+**Tham số:**
+- `message: CmsEmailMessage` — dữ liệu email cần gửi.
+
+**Trả về:** `Promise<CmsNotificationResult>` — kết quả gửi chuẩn hóa (`{ sent, id?, provider?, metadata? }`).
+
+```typescript
+import { CmsEmail } from '@dxtmisha/cms-api'
+
+const result = await CmsEmail.send({
+  to: ['user@example.com'],
+  subject: 'Đặt lại mật khẩu',
+  text: 'Sử dụng liên kết này để đặt lại mật khẩu.',
+  html: '<p>Sử dụng liên kết này để đặt lại mật khẩu.</p>',
+  group: 'auth:reset'
+})
+```
+
+## Kiểu dữ liệu
+
+### `CmsEmailMessage`
+- `to: string | readonly string[]` — địa chỉ hoặc danh sách người nhận.
+- `from?: string` — địa chỉ người gửi tùy chọn (mặc định dùng `defaultFrom`).
+- `subject: string` — tiêu đề bắt buộc không rỗng, không chứa `CR`/`LF`/`NUL`.
+- `text?: string` — nội dung văn bản thuần (cần ít nhất `text` hoặc `html`).
+- `html?: string` — nội dung HTML tùy chọn.
+- `cc?: string | readonly string[]` — danh sách CC tùy chọn.
+- `bcc?: string | readonly string[]` — danh sách BCC tùy chọn.
+- `replyTo?: string` — địa chỉ trả lời tùy chọn.
+- `attachments?: CmsNotificationAttachment[]` — tệp đính kèm tùy chọn.
+- `group?: string | null` — nhóm thông báo logic tùy chọn.
+- `metadata?: Record<string, unknown>` — metadata tùy chỉnh.
+
+### `CmsEmailNormalizedMessage`
+- Cùng các trường như `CmsEmailMessage`, với `to`, `cc?`, `bcc?` đã chuẩn hóa và loại trùng thành `string[]`, `group` dạng `string | undefined` và `metadata` đã làm sạch.
+
+### `CmsEmailSendListener`
+- `(message: CmsEmailNormalizedMessage) => Promise<CmsNotificationResult | boolean | void> | CmsNotificationResult | boolean | void` — chữ ký callback gửi email đã chuẩn hóa.

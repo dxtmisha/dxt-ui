@@ -1,17 +1,15 @@
-// md5:6a0f01b8949c12351b6f4a788953dba5 true
-import type { VNode } from 'vue';
+// md5:b1bf86efcd55310c698ab341c482d692 true
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
 export type ButtonGroupComponents = ButtonComponentInclude;
 export type ButtonGroupEmits = EventClickEmits;
-export interface ButtonGroupExpose extends ConstrExpose<HTMLDivElement, object> {}
-/** Available button group slots @keywords slots, button group */
-export interface ButtonGroupSlots {
-    /** Default slot for custom button elements */
-    default?(props?: Record<string, unknown>): VNode[];
+export interface ButtonGroupExpose extends ConstrExpose<HTMLDivElement, object> {
 }
-/** CSS class definitions for button group elements @keywords classes, styles */
+export interface ButtonGroupSlots {
+    /** Default slot for custom button elements @keywords slot default custom buttons */
+    default?(props?: Record<string, unknown>): any;
+}
 export type ButtonGroupClasses = {
-    /** Root element class */
+    /** Root element class @keywords root element class */
     main: ConstrClass;
     item: string;
 };

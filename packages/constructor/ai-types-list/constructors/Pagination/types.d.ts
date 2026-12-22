@@ -1,58 +1,40 @@
-// md5:0505b6f8a2059318665b6e467ce8e21e true
-import type { VNode } from 'vue';
+// md5:267383688b6ff2a5766c633b782bd23c true
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
+/** Component dependencies required for Pagination to work. @keywords pagination components dependencies include */
 export type PaginationComponents = ButtonComponentInclude & MenuComponentInclude;
-/** Pagination component emitted events @keywords pagination, emits, events */
+/** Available Pagination events. @keywords pagination events emits */
 export type PaginationEmits = EventClickEmits & ModelEmits<number> & {
-    /** Rows per page update event @keywords rows, update */
-    'update:rows': [
-        value: number
-    ];
-    /** Model rows per page update event @keywords modelRows, update */
-    'update:modelRows': [
-        value: number
-    ];
-    /** Show more button click event @keywords more, click */
-    'more': [
-        event: MouseEvent,
-        options?: EventClickValue
-    ];
-    /** Lightweight show more event @keywords moreLite */
-    'moreLite': [
-        options?: EventClickValue
-    ];
-    /** Show previous button click event @keywords morePrev, click */
-    'morePrev': [
-        event: MouseEvent,
-        options?: EventClickValue
-    ];
-    /** Lightweight show previous event @keywords morePrevLite */
-    'morePrevLite': [
-        options?: EventClickValue
-    ];
-    /** Rows per page selection event @keywords rows, click */
-    'rows': [
-        event: MouseEvent,
-        options?: EventClickValue
-    ];
-    /** Lightweight rows selection event @keywords rowsLite */
-    'rowsLite': [
-        options?: EventClickValue
-    ];
+    /** Rows per page update event. @keywords update rows */
+    'update:rows': [value: number];
+    /** Model rows per page update event. @keywords update modelRows rows */
+    'update:modelRows': [value: number];
+    /** Show more button click event. @keywords more click show button */
+    'more': [event: MouseEvent, options?: EventClickValue];
+    /** Lightweight show more event. @keywords moreLite lite show */
+    'moreLite': [options?: EventClickValue];
+    /** Show previous button click event. @keywords morePrev click previous button */
+    'morePrev': [event: MouseEvent, options?: EventClickValue];
+    /** Lightweight show previous event. @keywords morePrevLite lite previous */
+    'morePrevLite': [options?: EventClickValue];
+    /** Rows per page selection event. @keywords rows select count */
+    'rows': [event: MouseEvent, options?: EventClickValue];
+    /** Lightweight rows selection event. @keywords rowsLite lite select count */
+    'rowsLite': [options?: EventClickValue];
 };
-export interface PaginationExpose extends ConstrExpose<HTMLDivElement, object> {
-}
-/** Pagination component slots @keywords pagination, slots */
+/** Exposed Pagination API references. @keywords pagination expose api */
+export interface PaginationExpose extends ConstrExpose<HTMLDivElement, object> {}
+/** Available Pagination slots. @keywords pagination slots leading info trailing */
 export interface PaginationSlots {
-    /** Slot at the start of the component @keywords slot, leading */
-    leading?(props?: Record<string, unknown>): VNode[];
-    /** Slot in the middle before the spacer @keywords slot, info */
-    info?(props?: Record<string, unknown>): VNode[];
-    /** Slot at the end of the component @keywords slot, trailing */
-    trailing?(props?: Record<string, unknown>): VNode[];
+    /** Slot rendered at the very beginning of the component. @keywords slot leading start */
+    leading?(props?: Record<string, unknown>): any;
+    /** Slot rendered in the middle, before the spacer. @keywords slot info middle */
+    info?(props?: Record<string, unknown>): any;
+    /** Slot rendered at the very end of the component. @keywords slot trailing end */
+    trailing?(props?: Record<string, unknown>): any;
 }
+/** CSS classes used by Pagination sub-elements. @keywords pagination classes styles */
 export type PaginationClasses = {
-    /** Main root element class */
+    /** Main root element class. */
     main: ConstrClass;
     button: string;
     navigation: string;

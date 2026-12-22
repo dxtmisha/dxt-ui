@@ -1,0 +1,109 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsSms - Gửi SMS (Static)'/>
+
+# Lớp CmsSms
+
+Lớp `CmsSms` là **Lớp tiện ích tĩnh** trong `@dxtmisha/cms-api` dùng để gửi tin nhắn SMS qua các trình cung cấp bên ngoài (Twilio, Vonage, AWS SNS, v.v.). Lớp tuân theo cùng mẫu thiết kế với `CmsFile`, `CmsStorage` và `CmsPassword`: khi chưa cấu hình provider hoặc listener qua `CmsSms.init()`, `send()` không gây tác dụng phụ và trả về `{ sent: false }`.
+
+## Các tính năng chính
+
+- **Mặc định an toàn (no-op)** — trả về `{ sent: false }` mà không ném lỗi khi chưa cấu hình (`isConfigured() === false`).
+- **Hỗ trợ truyền provider trực tiếp (một lần chuẩn hóa)** — chấp nhận trực tiếp instance `CmsNotificationProvider<CmsSmsMessage, CmsSmsNormalizedMessage>` (gọi thẳng `provider.send()` không lặp chuẩn hóa) hoặc callback `CmsSmsSendListener`.
+- **Kiểm tra E.164 & bảo vệ Sender ID** — chuẩn hóa số điện thoại người nhận sang chữ số E.164 và chặn `CR`/`LF`/`NUL` trong `from`/`defaultFrom` qua `CmsSmsAbstract`.
+- **Trạng thái kênh độc lập** — giữ tham chiếu `provider` tĩnh riêng biệt, hoàn toàn tách khỏi `CmsEmail`.
+
+## Phương thức
+
+### Cấu hình
+
+#### `CmsSms.isConfigured`
+
+Kiểm tra đã đăng ký SMS provider hoặc callback gửi hay chưa.
+
+**Trả về:** `boolean` — `true` nếu đã cấu hình, ngược lại `false`.
+
+```typescript
+import { CmsSms } from '@dxtmisha/cms-api'
+
+if (CmsSms.isConfigured()) {
+  console.log('SMS transport đã sẵn sàng')
+}
+```
+
+#### `CmsSms.reset`
+
+Đặt lại provider/listener gửi SMS và người gửi mặc định về trạng thái không hoạt động.
+
+**Trả về:** `void`
+
+```typescript
+import { CmsSms } from '@dxtmisha/cms-api'
+
+CmsSms.reset()
+```
+
+#### `CmsSms.init`
+
+Đăng ký trực tiếp instance SMS provider (chỉ chuẩn hóa một lần khi không truyền `defaultFrom`) hoặc callback gửi tùy chỉnh kèm Sender ID hoặc số điện thoại mặc định. Truyền `undefined` sẽ đưa kênh về trạng thái không hoạt động.
+
+**Tham số:**
+- `providerOrListener?: CmsNotificationProvider<CmsSmsMessage, CmsSmsNormalizedMessage> | CmsSmsSendListener` — instance provider hoặc hàm callback gửi.
+- `defaultFrom?: string` — Sender ID hoặc số điện thoại người gửi mặc định tùy chọn (bọc provider nếu truyền kèm để ghi đè `defaultFrom`).
+
+**Trả về:** `typeof CmsSms` — tham chiếu lớp `CmsSms` để gọi nối chuỗi.
+
+```typescript
+import { CmsSms, initCms } from '@dxtmisha/cms-api'
+
+// 1. Đăng ký callback listener kèm Sender ID chữ-số
+CmsSms.init(
+  async (message) => {
+    const id = await smsClient.send(message)
+    return { sent: true, id, provider: 'twilio' }
+  },
+  'DXT-CMS'
+)
+
+// 2. Đăng ký trực tiếp provider CmsSmsAbstract (chuẩn hóa một lần)
+CmsSms.init(smsProvider)
+
+// 3. Hoặc cấu hình qua initCms()
+await initCms({ sms: smsProvider })
+```
+
+### Gửi SMS
+
+#### `CmsSms.send`
+
+Kiểm tra, chuẩn hóa và gửi SMS thông qua provider hoặc listener đã cấu hình. Trả về `{ sent: false }` an toàn khi chưa cấu hình.
+
+**Tham số:**
+- `message: CmsSmsMessage` — dữ liệu tin nhắn SMS cần gửi.
+
+**Trả về:** `Promise<CmsNotificationResult>` — kết quả gửi chuẩn hóa (`{ sent, id?, provider?, metadata? }`).
+
+```typescript
+import { CmsSms } from '@dxtmisha/cms-api'
+
+const result = await CmsSms.send({
+  to: '+84 90 123 4567',
+  text: 'Mã xác thực của bạn là 482910',
+  group: 'auth:otp'
+})
+```
+
+## Kiểu dữ liệu
+
+### `CmsSmsMessage`
+- `to: string | readonly string[]` — số điện thoại hoặc danh sách số điện thoại người nhận.
+- `from?: string` — số điện thoại hoặc Sender ID chữ-số tùy chọn (mặc định dùng `defaultFrom`).
+- `text: string` — nội dung tin nhắn SMS bắt buộc không rỗng.
+- `group?: string | null` — nhóm thông báo logic tùy chọn.
+- `metadata?: Record<string, unknown>` — metadata tùy chỉnh.
+
+### `CmsSmsNormalizedMessage`
+- Cùng các trường như `CmsSmsMessage`, với `to` đã chuẩn hóa và loại trùng thành `string[]` chữ số E.164, `group` dạng `string | undefined` và `metadata` đã làm sạch.
+
+### `CmsSmsSendListener`
+- `(message: CmsSmsNormalizedMessage) => Promise<CmsNotificationResult | boolean | void> | CmsNotificationResult | boolean | void` — chữ ký callback gửi SMS đã chuẩn hóa.

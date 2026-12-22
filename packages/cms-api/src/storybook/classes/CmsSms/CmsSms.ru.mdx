@@ -1,0 +1,109 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsSms - Отправка SMS (Static)'/>
+
+# Класс CmsSms
+
+Класс `CmsSms` — это **статический вспомогательный класс** в `@dxtmisha/cms-api` для отправки SMS-сообщений с подключаемыми внешними провайдерами (Twilio, Vonage, AWS SNS и др.). Повторяет паттерн фасадов `CmsFile`, `CmsStorage` и `CmsPassword`: если провайдер или обработчик не настроен через `CmsSms.init()`, `send()` не выполняет действий и безопасно возвращает `{ sent: false }`.
+
+## Ключевые особенности
+
+- **Безопасное поведение по умолчанию (no-op)** — возвращает `{ sent: false }` без ошибок, если канал не настроен (`isConfigured() === false`).
+- **Прямая поддержка провайдеров (один проход)** — принимает либо экземпляр `CmsNotificationProvider<CmsSmsMessage, CmsSmsNormalizedMessage>` (делегируя напрямую в `provider.send()` без двойной нормализации), либо коллбек `CmsSmsSendListener`.
+- **Валидация E.164 и защита Sender ID** — нормализует телефоны получателей к строкам цифр E.164 и блокирует `CR`/`LF`/`NUL` в `from`/`defaultFrom` через `CmsSmsAbstract`.
+- **Изолированное состояние канала** — хранит собственную статическую ссылку `provider`, полностью независимую от `CmsEmail`.
+
+## Методы
+
+### Конфигурация
+
+#### `CmsSms.isConfigured`
+
+Проверяет, зарегистрирован ли провайдер или обработчик отправки SMS.
+
+**Возвращает:** `boolean` — `true`, если канал настроен, иначе `false`.
+
+```typescript
+import { CmsSms } from '@dxtmisha/cms-api'
+
+if (CmsSms.isConfigured()) {
+  console.log('SMS-транспорт готов к работе')
+}
+```
+
+#### `CmsSms.reset`
+
+Сбрасывает подключённый провайдер/обработчик отправки SMS и отправителя по умолчанию в неактивное состояние.
+
+**Возвращает:** `void`
+
+```typescript
+import { CmsSms } from '@dxtmisha/cms-api'
+
+CmsSms.reset()
+```
+
+#### `CmsSms.init`
+
+Регистрирует либо экземпляр SMS-провайдера напрямую (один проход валидации и нормализации, если `defaultFrom` не передан), либо пользовательский обработчик с необязательным Sender ID или номером отправителя по умолчанию. Передача `undefined` переводит канал в неактивное состояние.
+
+**Параметры:**
+- `providerOrListener?: CmsNotificationProvider<CmsSmsMessage, CmsSmsNormalizedMessage> | CmsSmsSendListener` — экземпляр провайдера или функция отправки.
+- `defaultFrom?: string` — необязательный Sender ID или номер отправителя по умолчанию (при передаче вместе с провайдером оборачивает его для переопределения отправителя).
+
+**Возвращает:** `typeof CmsSms` — ссылку на класс `CmsSms` для цепочки вызовов.
+
+```typescript
+import { CmsSms, initCms } from '@dxtmisha/cms-api'
+
+// 1. Регистрация коллбека с буквенно-цифровым Sender ID
+CmsSms.init(
+  async (message) => {
+    const id = await smsClient.send(message)
+    return { sent: true, id, provider: 'twilio' }
+  },
+  'DXT-CMS'
+)
+
+// 2. Прямая регистрация провайдера CmsSmsAbstract (один проход нормализации)
+CmsSms.init(smsProvider)
+
+// 3. Или настройка через initCms()
+await initCms({ sms: smsProvider })
+```
+
+### Отправка
+
+#### `CmsSms.send`
+
+Проверяет, нормализует и отправляет SMS-сообщение через настроенный провайдер или обработчик. Безопасно возвращает `{ sent: false }`, если канал не настроен.
+
+**Параметры:**
+- `message: CmsSmsMessage` — данные исходящего SMS-сообщения.
+
+**Возвращает:** `Promise<CmsNotificationResult>` — нормализованный результат отправки (`{ sent, id?, provider?, metadata? }`).
+
+```typescript
+import { CmsSms } from '@dxtmisha/cms-api'
+
+const result = await CmsSms.send({
+  to: '+84 90 123 4567',
+  text: 'Ваш код подтверждения: 482910',
+  group: 'auth:otp'
+})
+```
+
+## Типы
+
+### `CmsSmsMessage`
+- `to: string | readonly string[]` — номер или список номеров телефонов получателей.
+- `from?: string` — необязательный номер или буквенно-цифровой Sender ID (по умолчанию `defaultFrom`).
+- `text: string` — обязательный непустой текст SMS-сообщения.
+- `group?: string | null` — необязательная логическая группа уведомления.
+- `metadata?: Record<string, unknown>` — необязательные пользовательские метаданные.
+
+### `CmsSmsNormalizedMessage`
+- Те же поля, что и в `CmsSmsMessage`, где `to` нормализован и дедуплицирован к массиву цифр E.164 `string[]`, `group` приведён к `string | undefined`, а `metadata` очищены.
+
+### `CmsSmsSendListener`
+- `(message: CmsSmsNormalizedMessage) => Promise<CmsNotificationResult | boolean | void> | CmsNotificationResult | boolean | void` — сигнатура коллбека для отправки нормализованного SMS.

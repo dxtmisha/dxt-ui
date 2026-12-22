@@ -1,17 +1,19 @@
-// md5:fd3be40a5b11610f57d103dd38be326c true
-import type { VNode } from 'vue';
+// md5:a8ae6d34f323bcf1b82d5174256d3e02 true
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
+/** Connected components required for Bullet to work. @keywords bullet components */
 export type BulletComponents = BulletItemComponentInclude;
+/** Available Bullet events. @keywords bullet events */
 export type BulletEmits = {};
+/** Available Bullet exposed properties and methods. @keywords bullet expose api */
 export interface BulletExpose extends ConstrExpose<HTMLUListElement, object> {}
-/** Available slots for the Bullet component @keywords slots, bullet */
+/** Available Bullet slots. @keywords bullet slots */
 export interface BulletSlots {
-    /** Default slot for custom bullet items */
-    default?(props?: Record<string, unknown>): VNode[];
+    /** Default slot for custom bullet items. @keywords bullet item slot */
+    default?(props?: Record<string, unknown>): any;
 }
-/** Class definitions for the Bullet component @keywords classes, styles */
+/** Available Bullet CSS classes. @keywords bullet classes */
 export type BulletClasses = {
-    /** Root element class */
+    /** Root element class. */
     main: ConstrClass;
     item: string;
 };

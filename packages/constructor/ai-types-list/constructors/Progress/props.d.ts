@@ -1,9 +1,6 @@
-// md5:1521dd607a087d415aec3216454f19e2 true
-import type { AriaLabelPropsInclude } from '../../types/ariaTypes';
-import type { TextLoadingPropsInclude } from '../../types/textTypes';
-import type { ClientOnlyPropsInclude } from '../../types/clientOnlyTypes';
-
-export type ProgressPropsToken = {
+// md5:5f6d40e7322508c524da84e583662fb6 true
+/** Token properties for Progress. @keywords token progress */
+type ProgressPropsToken = {
     point?: boolean;
     linear?: boolean;
     circular?: boolean;
@@ -12,23 +9,28 @@ export type ProgressPropsToken = {
     dense?: boolean;
     inverse?: boolean;
 };
-
+/** Basic properties for Progress. @keywords basic progress */
 export type ProgressPropsBasic = AriaLabelPropsInclude & TextLoadingPropsInclude & ClientOnlyPropsInclude & {
+    /** Whether the progress is visible. @keywords visible */
     visible?: boolean;
+    /** Current progress value. @keywords value */
     value?: number | string;
+    /** Maximum progress value. @keywords max */
     max?: number | string;
+    /** Whether to use linear progress. @keywords linear */
     linear?: boolean;
+    /** Whether to use circular progress. @keywords circular */
     circular?: boolean;
-    /** Display stop indicator dot on linear progress (determinate value or indeterminate type1; ignored for circular). @keywords point, dot */
+    /** Whether to display a stop indicator dot on linear progress (determinate value or indeterminate="type1"; ignored for circular). @keywords point indicator */
     point?: boolean;
+    /** Delay before showing. @keywords delay */
     delay?: number | string;
+    /** Delay before hiding. @keywords delayHide */
     delayHide?: number | string;
 };
-
-/** Progress component incoming properties. @keywords progress, props */
+/** Incoming properties for Progress. @keywords progress props */
 export type ProgressProps = ProgressPropsBasic & ProgressPropsToken;
-
-/** Default property values for the Progress component. @keywords progress, defaults */
+/** Default values for Progress properties. @keywords defaults progress */
 export declare const defaultsProgress: {
     linear: boolean;
     indeterminate: string;

@@ -1,0 +1,64 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Classes/CmsEmailAbstract - Trình cung cấp email cơ sở (Abstract)'/>
+
+# Lớp CmsEmailAbstract
+
+Lớp `CmsEmailAbstract` kế thừa `CmsNotificationAbstract` và là **Lớp cơ sở trừu tượng** trong `@dxtmisha/cms-api` cho các adapter gửi email (SMTP, Resend, SendGrid, AWS SES, v.v.). Lớp thiết lập `CMS_EMAIL_ERROR_GROUP` (`'cms-email'`), kiểm tra và chuyển email về chữ thường qua `CmsVerification.normalizeEmail()`, bắt buộc `subject` và nội dung (`text` hoặc `html`), chặn tấn công chèn header (`CR`/`LF`/`NUL`) và xác thực tệp đính kèm.
+
+## Các tính năng chính
+
+- **Kiểm tra & loại trùng địa chỉ email** — chuẩn hóa `to`, `cc`, `bcc`, `from`, `replyTo` và `defaultFrom` qua `CmsVerification.normalizeEmail()`.
+- **Ngăn chặn chèn header** — từ chối các ký tự `\r`, `\n`, `\0` trong `subject`, `attachment.filename`, `attachment.contentType` và thông tin người gửi.
+- **Kiểm tra nội dung bắt buộc** — yêu cầu `subject` không rỗng và có ít nhất một trong hai trường `text` hoặc `html`.
+- **An toàn kiểu cho tệp đính kèm** — đảm bảo mỗi tệp đính kèm có `filename` an toàn không rỗng và `content` hợp lệ (`string`, `ArrayBufferView` hoặc `ArrayBuffer`).
+- **Đăng ký trực tiếp** — các lớp con kế thừa `send()` và `toInitOptions()`, truyền thẳng vào `CmsEmail.init(provider)` hoặc `initCms({ email: provider })`.
+
+## Khởi tạo
+
+Lớp con truyền `CmsNotificationProviderOptions` vào `super(options)`. `CmsEmailAbstract` kiểm tra `options.defaultFrom` ngay sau `super(options)` và ném `cms-email:config` nếu không hợp lệ.
+
+**Tham số:**
+- `options: CmsNotificationProviderOptions = {}` — tùy chọn cấu hình email provider (`prefix`, `defaultFrom`).
+
+```typescript
+import {
+  CmsEmailAbstract,
+  type CmsEmailNormalizedMessage,
+  type CmsNotificationResult
+} from '@dxtmisha/cms-api'
+
+export class ResendEmailProvider extends CmsEmailAbstract {
+  constructor(
+    private readonly sendViaApi: (message: CmsEmailNormalizedMessage) => Promise<string>,
+    defaultFrom?: string
+  ) {
+    super({ defaultFrom })
+  }
+
+  protected override async sendRaw(
+    message: CmsEmailNormalizedMessage
+  ): Promise<CmsNotificationResult> {
+    const id = await this.sendViaApi(message)
+    return { sent: true, id, provider: 'resend' }
+  }
+}
+```
+
+## Phương thức
+
+### Kiểm tra & chuẩn hóa email (protected)
+
+- `normalizeAttachments(attachments: unknown): CmsNotificationAttachment[] | undefined` — xác thực mảng tệp đính kèm: `filename` an toàn không rỗng, `content` hợp lệ (`string | ArrayBufferView | ArrayBuffer`) và `contentType` không chứa ký tự điều khiển.
+- `normalizeMessage(message: CmsEmailMessage): CmsEmailNormalizedMessage` — kiểm tra và chuẩn hóa `to`, `cc`, `bcc`, `from`, `replyTo`, `subject`, `text`, `html`, `attachments`, `group` và `metadata`.
+- `normalizeOptionalSender(value: unknown, isError?: boolean): string | undefined` — chuẩn hóa người gửi/`replyTo` tùy chọn; trả về `undefined` khi rỗng hoặc khi không hợp lệ với `isError = false`.
+- `normalizeRecipient(recipient: unknown): string` — kiểm tra một địa chỉ email qua `CmsVerification.normalizeEmail(recipient, false)` hoặc ném `cms-email:invalidRecipient`.
+
+Các trường `cc`/`bcc` tùy chọn chấp nhận `undefined`, `null` hoặc `[]` và sẽ được lược bỏ khỏi payload đã chuẩn hóa khi rỗng. `subject` phải không rỗng và không chứa `CR`/`LF`/`NUL`, đồng thời ít nhất một trong `text`/`html` phải có nội dung.
+
+## Nguyên nhân lỗi (`cms-email`)
+
+- **config** — `defaultFrom` rỗng hoặc sai định dạng email.
+- **invalidRecipient** — địa chỉ email sai hoặc thiếu trong `to`, `cc`, `bcc`, `from` hoặc `replyTo`.
+- **invalidMessage** — thiếu `subject`, thiếu nội dung (`text` và `html`), có ký tự điều khiển hoặc `attachments` không hợp lệ.
+- **send** — lỗi phát sinh từ `sendRaw()`.

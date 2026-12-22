@@ -1,20 +1,16 @@
-// md5:8dab555ad1f1042959c0aead59b445bf true
+// md5:c0215800a798ba93b658f4e98a116440 true
 import type { ConstrBind } from '@dxtmisha/functional';
-
-export type ButtonGroupPropsToken = {
+type ButtonGroupPropsToken = {
     orientation?: 'horizontal' | 'vertical';
     wrap?: boolean;
 };
-
-/** Basic properties for ButtonGroup component. @keywords button-group, basic, props */
+/** Basic properties for ButtonGroup component. @keywords ButtonGroup props basic */
 export type ButtonGroupPropsBasic<Button extends ButtonPropsBasic = ButtonPropsBasic> = AreaPropsInclude & AriaLabelPropsInclude & AriaRolePropsInclude & SkeletonPropsInclude & {
-    /** Primary list of button configurations. */
+    /** Primary list of button configurations. @keywords ButtonGroup list */
     list?: readonly ConstrBind<Button>[];
-    /** Shared attributes applied across buttons. */
+    /** Shared attributes for buttons. @keywords ButtonGroup buttonAttrs */
     buttonAttrs?: ConstrBind<Button>;
 };
-
 export type ButtonGroupProps = ButtonGroupPropsBasic & ButtonGroupPropsToken;
-
-/** Default property values for ButtonGroup component. @keywords defaults, button-group */
+/** Default configuration values for ButtonGroup. @keywords ButtonGroup defaults configuration */
 export declare const defaultsButtonGroup: ButtonGroupProps;

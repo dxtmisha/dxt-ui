@@ -48,7 +48,9 @@
     "@dxtmisha/functional": ">=2.8.0",
     "vue": ">=3.5.47"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "@dxtmisha/test": ">=0.2.2"
+  },
   "sideEffects": [
     "*.css",
     "**/*.css"

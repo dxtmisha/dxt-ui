@@ -1,0 +1,109 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsSms - SMS Delivery Operations (Static)'/>
+
+# CmsSms Class
+
+The `CmsSms` class is a **Static Utility Class** in `@dxtmisha/cms-api` for sending SMS messages with pluggable external providers (Twilio, Vonage, AWS SNS, etc.). It mirrors the facade pattern of `CmsFile`, `CmsStorage`, and `CmsPassword`: when no provider or listener is configured via `CmsSms.init()`, `send()` performs no side effects and safely returns `{ sent: false }`.
+
+## Key Features
+
+- **Safe No-Op Defaults** — returns `{ sent: false }` without throwing errors when unconfigured (`isConfigured() === false`).
+- **Direct Provider Support (Single Pass)** — accepts either a `CmsNotificationProvider<CmsSmsMessage, CmsSmsNormalizedMessage>` instance (delegating straight to `provider.send()` without duplicate normalization) or a raw `CmsSmsSendListener` callback.
+- **E.164 Validation & Sender ID Protection** — normalizes phone recipients to E.164 digit-only strings and rejects `CR`/`LF`/`NUL` control characters in `from`/`defaultFrom` via `CmsSmsAbstract`.
+- **Isolated Channel State** — maintains its own static `provider` reference, completely independent from `CmsEmail`.
+
+## Methods
+
+### Configuration
+
+#### `CmsSms.isConfigured`
+
+Checks whether an SMS provider or send listener is currently registered.
+
+**Returns:** `boolean` — `true` if configured, otherwise `false`.
+
+```typescript
+import { CmsSms } from '@dxtmisha/cms-api'
+
+if (CmsSms.isConfigured()) {
+  console.log('SMS transport is ready')
+}
+```
+
+#### `CmsSms.reset`
+
+Resets the configured SMS provider/listener and default sender back to the inactive no-op state.
+
+**Returns:** `void`
+
+```typescript
+import { CmsSms } from '@dxtmisha/cms-api'
+
+CmsSms.reset()
+```
+
+#### `CmsSms.init`
+
+Registers either an SMS provider instance directly (single validation/normalization pass when `defaultFrom` is omitted) or a custom delivery callback with an optional default sender ID or phone number. Passing `undefined` resets the channel to the inactive state.
+
+**Parameters:**
+- `providerOrListener?: CmsNotificationProvider<CmsSmsMessage, CmsSmsNormalizedMessage> | CmsSmsSendListener` — Provider instance or custom delivery callback.
+- `defaultFrom?: string` — Optional default sender ID or phone number (wraps the provider if passed alongside a provider instance to apply the override).
+
+**Returns:** `typeof CmsSms` — The `CmsSms` class reference for chaining.
+
+```typescript
+import { CmsSms, initCms } from '@dxtmisha/cms-api'
+
+// 1. Register a callback listener with an alphanumeric sender ID
+CmsSms.init(
+  async (message) => {
+    const id = await smsClient.send(message)
+    return { sent: true, id, provider: 'twilio' }
+  },
+  'DXT-CMS'
+)
+
+// 2. Register a CmsSmsAbstract provider directly (single normalization pass)
+CmsSms.init(smsProvider)
+
+// 3. Or configure during initCms()
+await initCms({ sms: smsProvider })
+```
+
+### Delivery
+
+#### `CmsSms.send`
+
+Validates, normalizes, and sends an SMS message through the configured provider or listener. Returns `{ sent: false }` safely when unconfigured.
+
+**Parameters:**
+- `message: CmsSmsMessage` — Outgoing SMS message payload.
+
+**Returns:** `Promise<CmsNotificationResult>` — Normalized delivery outcome (`{ sent, id?, provider?, metadata? }`).
+
+```typescript
+import { CmsSms } from '@dxtmisha/cms-api'
+
+const result = await CmsSms.send({
+  to: '+84 90 123 4567',
+  text: 'Your verification code is 482910',
+  group: 'auth:otp'
+})
+```
+
+## Types
+
+### `CmsSmsMessage`
+- `to: string | readonly string[]` — Target phone number or list of phone numbers.
+- `from?: string` — Optional sender phone number or alphanumeric Sender ID (falls back to `defaultFrom`).
+- `text: string` — Required non-empty plain-text SMS body.
+- `group?: string | null` — Optional logical notification group.
+- `metadata?: Record<string, unknown>` — Optional custom metadata.
+
+### `CmsSmsNormalizedMessage`
+- Same fields as `CmsSmsMessage`, with `to` normalized and deduplicated to E.164 digit-only `string[]`, `group` trimmed to `string | undefined`, and `metadata` sanitized.
+
+### `CmsSmsSendListener`
+- `(message: CmsSmsNormalizedMessage) => Promise<CmsNotificationResult | boolean | void> | CmsNotificationResult | boolean | void` — Callback signature for sending normalized SMS messages.

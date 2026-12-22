@@ -31,6 +31,20 @@ export abstract class CmsProviderAbstract {
   }
 
   /**
+   * Checks whether a value implements the provider contract exposing `toInitOptions()`.
+   *
+   * Проверяет, реализует ли значение контракт провайдера с методом `toInitOptions()`.
+   * @param value Candidate provider or init options object / Проверяемый объект провайдера или параметров инициализации
+   * @returns True if the value is a provider instance / True, если значение является экземпляром провайдера
+   */
+  static isProvider<TProvider extends { toInitOptions(): unknown }>(
+    value: unknown
+  ): value is TProvider {
+    return isObjectNotArray(value)
+      && typeof value.toInitOptions === 'function'
+  }
+
+  /**
    * Checks whether an error thrown by an underlying storage SDK represents a missing resource (`404` / `NoSuchKey` / `NotFound`).
    *
    * Проверяет, соответствует ли исключение SDK отсутствующему ресурсу (`404` / `NoSuchKey` / `NotFound`).

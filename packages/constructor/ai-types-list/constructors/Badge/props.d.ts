@@ -1,6 +1,6 @@
-// md5:73b16656e0579b3e85f7e75ee056fdd1 true
-/** Badge token styling and positioning properties. @keywords badge, token, position */
-export type BadgePropsToken = {
+// md5:436f01c6dcd653b03026fcd82fd4069e true
+/** Token properties controlling Badge appearance and placement. @keywords badge token props overlap vertical horizontal dot hide selected */
+type BadgePropsToken = {
     selected?: boolean;
     hide?: boolean;
     dot?: boolean;
@@ -8,13 +8,14 @@ export type BadgePropsToken = {
     vertical?: 'top' | 'center' | 'bottom';
     horizontal?: 'right' | 'center' | 'left';
 };
-/** Basic properties for Badge component. @keywords badge, basic, props */
-export type BadgePropsBasic<Icon extends IconPropsBasic = IconPropsBasic> = IconPropsInclude<Icon> & LabelNumberProps & AriaLabelPropsInclude & {
+/** Basic properties of the Badge component. @keywords badge props basic label icon skeleton */
+export type BadgePropsBasic<Icon extends IconPropsBasic = IconPropsBasic> = IconPropsInclude<Icon> & LabelNumberProps & AriaLabelPropsInclude & SkeletonPropsInclude & {
+    /** Show badge as a dot. @keywords badge dot indicator */
     dot?: boolean;
 };
-/** Complete properties for Badge component combining basic and token props. @keywords badge, props */
+/** Incoming properties of the Badge component. @keywords badge props input */
 export type BadgeProps = BadgePropsBasic & BadgePropsToken;
-/** Default positioning properties for Badge. @keywords badge, defaults */
+/** Default token values for Badge. @keywords badge defaults */
 export declare const defaultsBadge: {
     overlap: string;
     vertical: string;

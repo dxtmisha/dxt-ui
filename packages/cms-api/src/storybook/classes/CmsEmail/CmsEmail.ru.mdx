@@ -1,0 +1,117 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-api/Classes/CmsEmail - Отправка email (Static)'/>
+
+# Класс CmsEmail
+
+Класс `CmsEmail` — это **статический вспомогательный класс** в `@dxtmisha/cms-api` для отправки email-сообщений с подключаемыми внешними провайдерами (SMTP, Resend, SendGrid, AWS SES и др.). Повторяет паттерн фасадов `CmsFile`, `CmsStorage` и `CmsPassword`: если провайдер или обработчик не настроен через `CmsEmail.init()`, `send()` не выполняет действий и безопасно возвращает `{ sent: false }`.
+
+## Ключевые особенности
+
+- **Безопасное поведение по умолчанию (no-op)** — возвращает `{ sent: false }` без ошибок, если канал не настроен (`isConfigured() === false`).
+- **Прямая поддержка провайдеров (один проход)** — принимает либо экземпляр `CmsNotificationProvider<CmsEmailMessage, CmsEmailNormalizedMessage>` (делегируя напрямую в `provider.send()` без двойной нормализации), либо коллбек `CmsEmailSendListener`.
+- **Полная валидация и защита заголовков** — проверяет email-адреса, `subject`, `text`/`html`, `attachments` и блокирует `CR`/`LF`/`NUL` через `CmsEmailAbstract`.
+- **Изолированное состояние канала** — хранит собственную статическую ссылку `provider`, полностью независимую от `CmsSms`.
+
+## Методы
+
+### Конфигурация
+
+#### `CmsEmail.isConfigured`
+
+Проверяет, зарегистрирован ли провайдер или обработчик отправки email.
+
+**Возвращает:** `boolean` — `true`, если канал настроен, иначе `false`.
+
+```typescript
+import { CmsEmail } from '@dxtmisha/cms-api'
+
+if (CmsEmail.isConfigured()) {
+  console.log('Email-транспорт готов к работе')
+}
+```
+
+#### `CmsEmail.reset`
+
+Сбрасывает подключённый провайдер/обработчик отправки email и отправителя по умолчанию в неактивное состояние.
+
+**Возвращает:** `void`
+
+```typescript
+import { CmsEmail } from '@dxtmisha/cms-api'
+
+CmsEmail.reset()
+```
+
+#### `CmsEmail.init`
+
+Регистрирует либо экземпляр email-провайдера напрямую (один проход валидации и нормализации, если `defaultFrom` не передан), либо пользовательский обработчик с необязательным адресом отправителя по умолчанию. Передача `undefined` переводит канал в неактивное состояние.
+
+**Параметры:**
+- `providerOrListener?: CmsNotificationProvider<CmsEmailMessage, CmsEmailNormalizedMessage> | CmsEmailSendListener` — экземпляр провайдера или функция отправки.
+- `defaultFrom?: string` — необязательный адрес отправителя по умолчанию (при передаче вместе с провайдером оборачивает его для переопределения отправителя).
+
+**Возвращает:** `typeof CmsEmail` — ссылку на класс `CmsEmail` для цепочки вызовов.
+
+```typescript
+import { CmsEmail, initCms } from '@dxtmisha/cms-api'
+
+// 1. Регистрация коллбека с отправителем по умолчанию
+CmsEmail.init(
+  async (message) => {
+    const id = await mailer.send(message)
+    return { sent: true, id, provider: 'smtp' }
+  },
+  'noreply@example.com'
+)
+
+// 2. Прямая регистрация провайдера CmsEmailAbstract (один проход нормализации)
+CmsEmail.init(emailProvider)
+
+// 3. Или настройка через initCms()
+await initCms({ email: emailProvider })
+```
+
+### Отправка
+
+#### `CmsEmail.send`
+
+Проверяет, нормализует и отправляет email-сообщение через настроенный провайдер или обработчик. Безопасно возвращает `{ sent: false }`, если канал не настроен.
+
+**Параметры:**
+- `message: CmsEmailMessage` — данные исходящего email-сообщения.
+
+**Возвращает:** `Promise<CmsNotificationResult>` — нормализованный результат отправки (`{ sent, id?, provider?, metadata? }`).
+
+```typescript
+import { CmsEmail } from '@dxtmisha/cms-api'
+
+const result = await CmsEmail.send({
+  to: ['user@example.com'],
+  subject: 'Сброс пароля',
+  text: 'Используйте эту ссылку для сброса пароля.',
+  html: '<p>Используйте эту ссылку для сброса пароля.</p>',
+  group: 'auth:reset'
+})
+```
+
+## Типы
+
+### `CmsEmailMessage`
+- `to: string | readonly string[]` — адрес или список адресов получателей.
+- `from?: string` — необязательный email отправителя (по умолчанию `defaultFrom`).
+- `subject: string` — обязательная непустая тема без `CR`/`LF`/`NUL`.
+- `text?: string` — необязательный текст письма (обязательно хотя бы одно из `text` или `html`).
+- `html?: string` — необязательное HTML-тело письма.
+- `cc?: string | readonly string[]` — необязательные получатели копии.
+- `bcc?: string | readonly string[]` — необязательные получатели скрытой копии.
+- `replyTo?: string` — необязательный адрес для ответа.
+- `attachments?: CmsNotificationAttachment[]` — необязательные вложения.
+- `group?: string | null` — необязательная логическая группа уведомления.
+- `metadata?: Record<string, unknown>` — необязательные пользовательские метаданные.
+
+### `CmsEmailNormalizedMessage`
+- Те же поля, что и в `CmsEmailMessage`, где `to`, `cc?`, `bcc?` нормализованы и дедуплицированы в `string[]`, `group` приведён к `string | undefined`, а `metadata` очищены.
+
+### `CmsEmailSendListener`
+- `(message: CmsEmailNormalizedMessage) => Promise<CmsNotificationResult | boolean | void> | CmsNotificationResult | boolean | void` — сигнатура коллбека для отправки нормализованного email.

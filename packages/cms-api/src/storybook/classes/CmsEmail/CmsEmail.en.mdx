@@ -1,0 +1,117 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Classes/CmsEmail - Email Delivery Operations (Static)'/>
+
+# CmsEmail Class
+
+The `CmsEmail` class is a **Static Utility Class** in `@dxtmisha/cms-api` for sending emails with pluggable external providers (SMTP, Resend, SendGrid, AWS SES, etc.). It mirrors the facade pattern of `CmsFile`, `CmsStorage`, and `CmsPassword`: when no provider or listener is configured via `CmsEmail.init()`, `send()` performs no side effects and safely returns `{ sent: false }`.
+
+## Key Features
+
+- **Safe No-Op Defaults** — returns `{ sent: false }` without throwing errors when unconfigured (`isConfigured() === false`).
+- **Direct Provider Support (Single Pass)** — accepts either a `CmsNotificationProvider<CmsEmailMessage, CmsEmailNormalizedMessage>` instance (delegating straight to `provider.send()` without duplicate normalization) or a raw `CmsEmailSendListener` callback.
+- **Full Validation & Header Protection** — validates email addresses, `subject`, `text`/`html`, `attachments`, and rejects `CR`/`LF`/`NUL` control characters via `CmsEmailAbstract`.
+- **Isolated Channel State** — maintains its own static `provider` reference, completely independent from `CmsSms`.
+
+## Methods
+
+### Configuration
+
+#### `CmsEmail.isConfigured`
+
+Checks whether an email provider or send listener is currently registered.
+
+**Returns:** `boolean` — `true` if configured, otherwise `false`.
+
+```typescript
+import { CmsEmail } from '@dxtmisha/cms-api'
+
+if (CmsEmail.isConfigured()) {
+  console.log('Email transport is ready')
+}
+```
+
+#### `CmsEmail.reset`
+
+Resets the configured email provider/listener and default sender back to the inactive no-op state.
+
+**Returns:** `void`
+
+```typescript
+import { CmsEmail } from '@dxtmisha/cms-api'
+
+CmsEmail.reset()
+```
+
+#### `CmsEmail.init`
+
+Registers either an email provider instance directly (single validation/normalization pass when `defaultFrom` is omitted) or a custom delivery callback with an optional default sender email address. Passing `undefined` resets the channel to the inactive state.
+
+**Parameters:**
+- `providerOrListener?: CmsNotificationProvider<CmsEmailMessage, CmsEmailNormalizedMessage> | CmsEmailSendListener` — Provider instance or custom delivery callback.
+- `defaultFrom?: string` — Optional default sender email address (wraps the provider if passed alongside a provider instance to apply the override).
+
+**Returns:** `typeof CmsEmail` — The `CmsEmail` class reference for chaining.
+
+```typescript
+import { CmsEmail, initCms } from '@dxtmisha/cms-api'
+
+// 1. Register a callback listener with a default sender
+CmsEmail.init(
+  async (message) => {
+    const id = await mailer.send(message)
+    return { sent: true, id, provider: 'smtp' }
+  },
+  'noreply@example.com'
+)
+
+// 2. Register a CmsEmailAbstract provider directly (single normalization pass)
+CmsEmail.init(emailProvider)
+
+// 3. Or configure during initCms()
+await initCms({ email: emailProvider })
+```
+
+### Delivery
+
+#### `CmsEmail.send`
+
+Validates, normalizes, and sends an email message through the configured provider or listener. Returns `{ sent: false }` safely when unconfigured.
+
+**Parameters:**
+- `message: CmsEmailMessage` — Outgoing email message payload.
+
+**Returns:** `Promise<CmsNotificationResult>` — Normalized delivery outcome (`{ sent, id?, provider?, metadata? }`).
+
+```typescript
+import { CmsEmail } from '@dxtmisha/cms-api'
+
+const result = await CmsEmail.send({
+  to: ['user@example.com'],
+  subject: 'Password reset',
+  text: 'Use this link to reset your password.',
+  html: '<p>Use this link to reset your password.</p>',
+  group: 'auth:reset'
+})
+```
+
+## Types
+
+### `CmsEmailMessage`
+- `to: string | readonly string[]` — Target recipient email address or list.
+- `from?: string` — Optional sender email address (falls back to `defaultFrom`).
+- `subject: string` — Required non-empty subject without `CR`/`LF`/`NUL`.
+- `text?: string` — Optional plain-text body (at least one of `text` or `html` is required).
+- `html?: string` — Optional HTML body.
+- `cc?: string | readonly string[]` — Optional carbon-copy recipients.
+- `bcc?: string | readonly string[]` — Optional blind carbon-copy recipients.
+- `replyTo?: string` — Optional reply-to email address.
+- `attachments?: CmsNotificationAttachment[]` — Optional email attachments.
+- `group?: string | null` — Optional logical notification group.
+- `metadata?: Record<string, unknown>` — Optional custom metadata.
+
+### `CmsEmailNormalizedMessage`
+- Same fields as `CmsEmailMessage`, with `to`, `cc?`, `bcc?` normalized and deduplicated to `string[]`, `group` trimmed to `string | undefined`, and `metadata` sanitized.
+
+### `CmsEmailSendListener`
+- `(message: CmsEmailNormalizedMessage) => Promise<CmsNotificationResult | boolean | void> | CmsNotificationResult | boolean | void` — Callback signature for sending normalized email messages.
