@@ -62,7 +62,7 @@ describe('splice', () => {
         after: { shared: 'fromLinkAfter', linkExtra: 2 }
       }
 
-      const result = splice(target, replacement, 'anchor')
+      const result = splice<unknown>(target, replacement, 'anchor')
 
       expect(Object.keys(result)).toEqual(['before', 'injected', 'after'])
       expect(result).toEqual({
@@ -83,7 +83,7 @@ describe('splice', () => {
         modifiers: ['from-link', 'after']
       }
 
-      const result = splice(target, replacement, 'link')
+      const result = splice<unknown>(target, replacement, 'link')
 
       expect(result).toEqual({
         tags: ['base', 'shared', 'from-link'],
@@ -110,7 +110,7 @@ describe('splice', () => {
         '{"__proto__": {"pollutedSource": true}, "constructor": {"hacked": true}, "prototype": {"bad": true}, "clean": 10}'
       ) as Record<string, unknown>
 
-      const result = splice(pollutedTarget, pollutedReplacement, 'anchor')
+      const result = splice<unknown>(pollutedTarget, pollutedReplacement, 'anchor')
       const resultNullTarget = splice(undefined, pollutedReplacement)
       const verificationObject: Record<string, unknown> = {}
 
@@ -182,7 +182,7 @@ describe('splice', () => {
         insertedFalse: false
       }
 
-      const result = splice(target, replacement, 'anchor')
+      const result = splice<unknown>(target, replacement, 'anchor')
 
       expect(result).toEqual({
         zero: 0,
@@ -214,8 +214,8 @@ describe('splice', () => {
         ngônNgữ: 'Việt Nam ✨'
       }
 
-      const byKey = splice(target, replacement, 'якорь')
-      const byValue = splice(target, replacement, 'tiếng Việt')
+      const byKey = splice<unknown>(target, replacement, 'якорь')
+      const byValue = splice<unknown>(target, replacement, 'tiếng Việt')
 
       expect(Object.keys(byKey)).toEqual(['привет', 'ngônNgữ', 'cjk', 'emoji'])
       expect(byValue).toEqual(byKey)
@@ -236,8 +236,8 @@ describe('splice', () => {
         replaced: nestedReplacement
       }
 
-      const resultWithIndex = splice(target, replacement, 'trigger')
-      const resultWithoutIndex = splice(target, replacement)
+      const resultWithIndex = splice<unknown>(target, replacement, 'trigger')
+      const resultWithoutIndex = splice<unknown>(target, replacement)
 
       expect(resultWithIndex.before).not.toBe(nestedBefore)
       expect(resultWithIndex.after).not.toBe(nestedAfter)

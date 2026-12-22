@@ -437,7 +437,8 @@ describe('ApiInstance', () => {
   })
 
   it('should report HTTP status errors (401, 403, 404, 500, and custom) to ErrorCenter', async () => {
-    const errorCenterSpy = vi.spyOn(ErrorCenter.getItem(), 'on').mockImplementation(() => {})
+    const errorCenter = ErrorCenter.getItem()
+    const errorCenterSpy = vi.spyOn(errorCenter, 'on').mockImplementation(() => errorCenter)
 
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }))
     await api.get({ path: 'error-404' })
@@ -481,7 +482,8 @@ describe('ApiInstance', () => {
   })
 
   it('should pass raw Response to ErrorCenter when initError is false', async () => {
-    const errorCenterSpy = vi.spyOn(ErrorCenter.getItem(), 'on').mockImplementation(() => {})
+    const errorCenter = ErrorCenter.getItem()
+    const errorCenterSpy = vi.spyOn(errorCenter, 'on').mockImplementation(() => errorCenter)
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }))
 
     await api.get({ path: 'error-503-raw', initError: false })
@@ -494,7 +496,8 @@ describe('ApiInstance', () => {
   })
 
   it('should report timeout, offline, and unknown errors to ErrorCenter and ignore AbortError', async () => {
-    const errorCenterSpy = vi.spyOn(ErrorCenter.getItem(), 'on').mockImplementation(() => {})
+    const errorCenter = ErrorCenter.getItem()
+    const errorCenterSpy = vi.spyOn(errorCenter, 'on').mockImplementation(() => errorCenter)
     const onLineSpy = vi.spyOn(isOnLineModule, 'isOnLine')
 
     onLineSpy.mockReturnValue(false)
@@ -577,23 +580,27 @@ describe('ApiInstance', () => {
   })
 
   it('should support wrapping request with request-level wrapper and instance-level wrapper', async () => {
-    const requestWrapper = vi.fn(async <R>(callback: () => Promise<R>, _apiFetch: ApiFetch): Promise<R> => {
+    const requestWrapperSpy = vi.fn()
+    const requestWrapper = async <R>(callback: () => Promise<R>, apiFetch: ApiFetch): Promise<R> => {
+      requestWrapperSpy(apiFetch)
       const response = await callback()
       return { ...(response as Record<string, unknown>), wrappedByRequest: true } as R
-    })
+    }
 
     const requestWrappedResult = await api.request<{ wrappedByRequest: boolean }>({
       path: 'wrapper-test',
       wrapper: requestWrapper
     })
 
-    expect(requestWrapper).toHaveBeenCalledOnce()
+    expect(requestWrapperSpy).toHaveBeenCalledOnce()
     expect(requestWrappedResult).toEqual(expect.objectContaining({ wrappedByRequest: true }))
 
-    const instanceWrapper = vi.fn(async <R>(callback: () => Promise<R>, _apiFetch: ApiFetch): Promise<R> => {
+    const instanceWrapperSpy = vi.fn()
+    const instanceWrapper = async <R>(callback: () => Promise<R>, apiFetch: ApiFetch): Promise<R> => {
+      instanceWrapperSpy(apiFetch)
       const response = await callback()
       return { ...(response as Record<string, unknown>), wrappedByInstance: true } as R
-    })
+    }
 
     api.setWrapper(instanceWrapper)
 
@@ -601,7 +608,7 @@ describe('ApiInstance', () => {
       path: 'instance-wrapper-test'
     })
 
-    expect(instanceWrapper).toHaveBeenCalledOnce()
+    expect(instanceWrapperSpy).toHaveBeenCalledOnce()
     expect(instanceWrappedResult).toEqual(expect.objectContaining({ wrappedByInstance: true }))
   })
 })

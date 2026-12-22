@@ -174,7 +174,10 @@ describe('setElementItemStyle', () => {
         value: { polluted: 'yes' },
         enumerable: true
       })
-      styleObject.constructor = 'bad'
+      Object.defineProperty(styleObject, 'constructor', {
+        value: 'bad',
+        enumerable: true
+      })
       styleObject.prototype = 'bad'
 
       const result = setElementItemStyle(element, styleObject)

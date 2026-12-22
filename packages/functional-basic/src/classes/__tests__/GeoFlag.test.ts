@@ -4,6 +4,7 @@ import { GeoFlag, GEO_FLAG_ICON_NAME } from '../GeoFlag'
 import { Geo } from '../Geo'
 import { GeoIntl } from '../GeoIntl'
 import { ServerStorage } from '../ServerStorage'
+import type { GeoItemFull } from '../../types/geoTypes'
 
 describe('GeoFlag', () => {
   beforeEach(() => {
@@ -140,8 +141,8 @@ describe('GeoFlag', () => {
   describe('Boundary values, empty inputs, and fallback behavior', () => {
     it('should return undefined from get() and getLanguage() when Geo.find() returns undefined', () => {
       vi.spyOn(Geo, 'find')
-        .mockReturnValueOnce(undefined)
-        .mockReturnValueOnce(undefined)
+        .mockReturnValueOnce(undefined as unknown as GeoItemFull)
+        .mockReturnValueOnce(undefined as unknown as GeoItemFull)
       const flag = new GeoFlag('en-US')
 
       expect(flag.get('UNKNOWN')).toBeUndefined()

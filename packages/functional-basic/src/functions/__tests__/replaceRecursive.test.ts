@@ -40,7 +40,7 @@ describe('replaceRecursive', () => {
     it('should merge elements by index keys when replacement is an array or readonly tuple', () => {
       const target: Record<string, unknown> = { 0: 'initial', existing: true }
       const tupleReplacement = ['replaced', 'second'] as const
-      const result = replaceRecursive(target, tupleReplacement)
+      const result = replaceRecursive<unknown>(target, tupleReplacement)
 
       expect(result).toEqual({
         0: 'replaced',

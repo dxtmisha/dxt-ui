@@ -1,6 +1,6 @@
 ---
 name: workflow-guided-development-for-non-programmers
-description: Autopilot mode for a developer with no programming experience - plain-language replies, auto-started and opened app, automatic code review, tests, visual test, and safe saves. Use when project rules or the developer say the user is a non-programmer, beginner, or no-code.
+description: Autopilot mode for a developer with no programming experience - plain-language replies, daily dependency updates, auto-started app, automatic review, tests, visual test, and safe saves. Use when project rules or the developer say the user is a non-programmer, beginner, or no-code.
 ---
 
 # Task: Guided Development for a Non-Programmer
@@ -24,9 +24,23 @@ Act as a senior engineer working for a person who does not read code, run comman
 - **Never blame or confuse the user.** If something failed, say what happened in one sentence and what you do about it. Do not ask the user to run, edit, or install anything. If a manual step is unavoidable (sign in, grant access, approve a permission), give exact click-by-click instructions and wait.
 - **Explain risks in consequences,** not mechanisms ("this will delete the saved list for everyone" instead of "this runs a destructive migration").
 
-## 3. Start of Work: Run and Show the App
+## 3. Start of Work: Daily Updates, Run and Show the App
 
 Do this before the first change, without being asked.
+
+### Daily Dependency Check (Once Per Day, Automatic)
+
+Keep project packages up to date automatically without bothering the user with versions or commands:
+
+1. **Locate or ensure a gitignored state folder**: Check `.gitignore` for the project's gitignored AI temporary directory (for example, `ai-tmp/`). If none is ignored yet, add `ai-tmp/` to `.gitignore` and use `ai-tmp/` so the state file is never committed or shown as project work. Store the timestamp in `ai-tmp/deps-last-update.json` (or the project's designated ignored cache path), containing `lastCheckedDate` (`YYYY-MM-DD` in local time), `lastCheckedAt` (ISO timestamp), and `status` (`"updated"`, `"up-to-date"`, or `"blocked"`).
+2. **Run at most once per calendar day**: Read the state file before starting work. If `lastCheckedDate` already equals today's local date and `status` is `"updated"` or `"up-to-date"`, skip this check for the rest of the day.
+3. **Update silently and safely**: When today's check has not completed yet (and project rules/environment allow network and package installation), read `@dxtmisha/functional-basic:deps-update-js-ts-project-dependencies.md` completely and update all eligible dependencies to the latest compatible stable releases while preserving the TypeScript compiler version, syncing local packages/lockfiles, and verifying lint, types, and tests.
+4. **Save the marker and handle blocks gracefully**:
+   - Write today's date, timestamp, and result (`"updated"` or `"up-to-date"`) to the gitignored state file.
+   - If the app was already running and packages changed, restart it so the preview uses the updated code.
+   - If a dependency update fails compatibility checks, keep the newest compatible stable version (do not break the app). If network/sandbox rules block registry access, record `"blocked"`, continue with current versions, and mention it in one plain sentence ("I could not check for updates right now, so I kept the current versions"). Never ask the user to run update commands.
+
+### Run and Open the App
 
 1. Find the project's own way to start the app (the `dev`/`start` script in `package.json`, the agent's launch configuration, or a command in the project rules). Never invent a command.
 2. If the app is already running, reuse it. Do not start a duplicate.
@@ -99,7 +113,7 @@ Write it in the user's language, in plain words, at most one screen:
 ```md
 **Done:** <one sentence: what now works, in the user's terms>
 **Look here:** <clickable link or address of the changed page> — <what to click or watch>
-**Checked automatically:** <code review: found/fixed N · tests: N passed · visual test: desktop, phone, dark theme, N browsers · docs updated>
+**Checked automatically:** <updates: up to date / updated today · review: found/fixed N · tests: N passed · visual test: desktop, phone, dark theme, N browsers · docs updated>
 **Reports:** <clickable links to the code review and test report files>
 **Design ideas:** <2–5 short UI/UX suggestions with one recommended, only when there was no mockup; otherwise "built from your mockup">
 **Needs your decision:** <question with 2–3 options and a recommendation, or "nothing">
@@ -113,6 +127,7 @@ Write it in the user's language, in plain words, at most one screen:
 ## 9. Checklist
 
 - [ ] The skill is active only because the rules or the user said the user is a non-programmer.
+- [ ] Daily dependency update check ran once today and recorded its state in a gitignored folder.
 - [ ] The app is running and opened on the affected page before the first change.
 - [ ] No jargon, code, or terminal commands were given to the user.
 - [ ] Review, tests, lint/type check, visual test, and documentation sync were run automatically after the change.

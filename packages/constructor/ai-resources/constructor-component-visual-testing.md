@@ -7,9 +7,13 @@ description: Visual testing of components built on @dxtmisha/constructor — res
 
 Use this workflow for rendered components built on the constructor library in `packages/constructor` (`@dxtmisha/constructor`), regardless of their UI library, design system, or containing project.
 
+> **Mandatory Project Rules Compliance:**
+> Strictly follow **all** rules of the active project and target UI library throughout every step — root `AGENTS.md` and `ai-prompt.md`, package `ai-developer.md` and `ai-memory.md`, design-system token/styling/accessibility/build rules, and all relevant `ai-resources` guides. Project-specific conventions (artifact locations such as `ai-tests/`, report language, build/script execution guards, demonstration rules, and coding constraints) **always** apply and take precedence on conflict.
+
 ## 1. Identify the component and constructor
 
 - Start with the supplied component name, source path, URL, or route.
+- Read the active project's and UI library's rules (`ai-prompt.md`, `ai-developer.md`, `ai-memory.md`, `ai-types.md`, and relevant `ai-resources` skills) before inspecting or modifying any files.
 - Resolve the concrete rendered component through the project's actual imports, exports, component registrations, and routing configuration.
 - Trace its implementation and inheritance or delegation chain to the corresponding `@dxtmisha/constructor` classes. Resolve the relevant constructor and concrete UI source paths using local sources or the installed package.
 - Determine the component's canonical name and owning UI project. Request clarification only if the target cannot be identified reliably.
@@ -17,13 +21,13 @@ Use this workflow for rendered components built on the constructor library in `p
 ## 2. Locate the component demonstration
 
 - Find the actual demo page, story, or test fixture that renders the identified component. Follow its component imports and route or story registration to verify the correct demonstration URL.
-- Use the owning project's demonstration rules (including `@dxtmisha/functional:demo-create-component-test-page.md` when applicable) and the demonstration preparation requirements of `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` to create or update the stand if required for complete coverage.
+- Use the owning project's demonstration and implementation rules (including `@dxtmisha/functional:demo-create-component-test-page.md` when applicable) and the demonstration preparation requirements of `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` to create or update the stand if required for complete coverage.
 - When the target is a finished application page, preserve its implementation and use a dedicated demonstration for additional isolated component scenarios when necessary.
 
 ## 3. Execute visual testing
 
-Read the applicable project rules and `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` in full.
+Read all applicable project rules and `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` in full.
 
-Pass the resolved component name, UI and constructor source paths, verified target URL or demonstration, and owning UI project to that workflow. Use the requested or established test results directory.
+Pass the resolved component name, UI and constructor source paths, verified target URL or demonstration, and owning UI project to that workflow. Use the requested or project-established test results directory (`ai-tests/<Component>/` when present).
 
-Execute all applicable testing, evidence collection, and reporting according to that guide and the project's rules.
+Execute all applicable testing (including real browser data input, validation, and model updates whenever the component exposes editable or form controls), evidence collection, and reporting in strict compliance with `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` and all project rules.

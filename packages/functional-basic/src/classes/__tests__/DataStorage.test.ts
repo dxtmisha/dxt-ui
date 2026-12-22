@@ -364,7 +364,7 @@ describe('DataStorage', () => {
   describe('error handling', () => {
     it('should handle corrupted JSON data gracefully and report to ErrorCenter', () => {
       const customErrorCenter = new ErrorCenterInstance()
-      const errorSpy = vi.spyOn(customErrorCenter, 'on').mockImplementation(() => undefined)
+      const errorSpy = vi.spyOn(customErrorCenter, 'on').mockImplementation(() => customErrorCenter)
 
       localStorage.setItem('ui-storage__test-corrupted', 'invalid-json')
       const storage = new DataStorage('test-corrupted', false, customErrorCenter)
@@ -385,7 +385,7 @@ describe('DataStorage', () => {
 
     it('should report error via ErrorCenter when setItem throws QuotaExceededError', () => {
       const customErrorCenter = new ErrorCenterInstance()
-      const errorSpy = vi.spyOn(customErrorCenter, 'on').mockImplementation(() => undefined)
+      const errorSpy = vi.spyOn(customErrorCenter, 'on').mockImplementation(() => customErrorCenter)
       const storage = new DataStorage('test-quota', false, customErrorCenter)
       const quotaError = new Error('QuotaExceededError')
 
@@ -403,7 +403,7 @@ describe('DataStorage', () => {
 
     it('should report error via ErrorCenter when removeItem throws', () => {
       const customErrorCenter = new ErrorCenterInstance()
-      const errorSpy = vi.spyOn(customErrorCenter, 'on').mockImplementation(() => undefined)
+      const errorSpy = vi.spyOn(customErrorCenter, 'on').mockImplementation(() => customErrorCenter)
       const storage = new DataStorage('test-remove-error', false, customErrorCenter)
       const securityError = new Error('SecurityError')
 
@@ -421,7 +421,7 @@ describe('DataStorage', () => {
 
     it('should report error via ErrorCenter when accessing window.localStorage throws SecurityError', () => {
       const customErrorCenter = new ErrorCenterInstance()
-      const errorSpy = vi.spyOn(customErrorCenter, 'on').mockImplementation(() => undefined)
+      const errorSpy = vi.spyOn(customErrorCenter, 'on').mockImplementation(() => customErrorCenter)
       const accessError = new Error('Access denied')
 
       vi.spyOn(window, 'localStorage', 'get').mockImplementationOnce(() => {

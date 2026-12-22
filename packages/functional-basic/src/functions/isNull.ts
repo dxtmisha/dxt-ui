@@ -7,6 +7,6 @@ import { type Undefined } from '../types/basicTypes'
  * @param value input value / входное значение
  * @returns true if null or undefined / true, если null или undefined
  */
-export function isNull<T = Undefined>(value?: T): value is Extract<T | undefined, Undefined> {
+export function isNull<T = Undefined>(value?: T): value is Extract<Undefined, T | undefined> {
   return value === null || value === undefined
 }

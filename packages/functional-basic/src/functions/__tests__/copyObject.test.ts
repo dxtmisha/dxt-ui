@@ -90,7 +90,7 @@ describe('copyObject', () => {
         nested: Object.freeze({ count: 5 })
       })
 
-      const copy = copyObject(frozenSource)
+      const copy = copyObject(frozenSource) as { title: string, nested: { count: number } }
 
       expect(Object.isFrozen(copy)).toBe(false)
       expect(Object.isFrozen(copy.nested)).toBe(false)

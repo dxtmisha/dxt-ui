@@ -1,5 +1,4 @@
 import { describe, it, expect, expectTypeOf } from 'vitest'
-import vm from 'node:vm'
 import { isFunction } from '../isFunction'
 import { type FunctionAnyType } from '../../types/basicTypes'
 
@@ -47,7 +46,11 @@ describe('isFunction', () => {
       expect(isFunction(dynamicFunction)).toBe(true)
     })
 
-    it('should return true for functions created in a separate VM realm (cross-realm)', () => {
+    it('should return true for functions created in a separate VM realm (cross-realm)', async () => {
+      const vmSpecifier = 'node:vm'
+      const vm = await import(/* @vite-ignore */ vmSpecifier) as {
+        runInNewContext: (code: string) => unknown
+      }
       const crossRealmFunction = vm.runInNewContext('(function() { return "cross-realm"; })')
       // Cross-realm functions fail `instanceof Function` because of separate Function prototypes
       expect(crossRealmFunction instanceof Function).toBe(false)

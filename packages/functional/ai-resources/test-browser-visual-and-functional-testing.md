@@ -103,9 +103,10 @@ Use the following six categories for the specification and report. Include each 
 
 ### INT — Functional behavior and interaction states
 
-- Exercise actual user workflows, including click, keyboard, input, pointer, touch, scroll, drag, navigation, and form submission where supported.
+- Exercise actual user workflows, including click, keyboard, real user input, pointer, touch, scroll, drag, navigation, and form submission where supported.
 - Verify applicable initial, hovered, focused, pressed, selected, checked, open, disabled, read-only, loading, empty, invalid, error, and recovery states.
-- Test public input changes, content or slot changes, observable callbacks, events, and model synchronization. Check that parent-driven updates and user-driven updates remain consistent.
+- When the target includes editable fields, selectors, search/filter inputs, or forms, design explicit `TC-INT` and `TC-BND` scenarios for real user data entry (typing, editing, clearing, pasting, boundary/invalid values, and submission) alongside programmatic/preset controls, verifying live values, model synchronization, callbacks/events, and validation feedback.
+- Test content or slot changes and confirm that parent-driven updates and user-driven updates remain consistent.
 - Verify cancellation, repeated actions, double submission, competing actions, and asynchronous success or failure. Check that visible feedback, data, event payloads, and focus remain correct.
 - Exercise interrupted pointer interactions such as pointer cancellation, loss of pointer capture, or window focus loss where supported. Verify that partial gestures do not leave active states or unintended actions behind.
 - Add dedicated cases for every applicable animation or transition, including normal execution, interruption, reversal, and cleanup.
@@ -214,6 +215,7 @@ Run every applicable planned case in its assigned environments. Preserve test is
 
 - Use fresh browser contexts or reset relevant state, cookies, storage, viewport, theme, and test data between independent cases. Preserve the authorized authenticated session for protected cases and reset scenario-specific state independently.
 - Perform interactions through meaningful accessible locators, public controls, or stable test selectors. Use the application's normal interaction paths.
+- **Mandatory real data input for editable controls**: Whenever the tested target contains editable inputs or form controls (`<input>`, `<textarea>`, `<select>`, `[contenteditable]`, masked/numeric/OTP inputs, comboboxes, search/filter fields, or forms), perform real browser input (focusing the field, typing characters, pasting, editing/clearing with Backspace/Delete or clear actions, submitting, and testing invalid/boundary input from `INT`, `BND`, and the target-specific catalogue). Never substitute real user data entry with demo preset buttons, static `:value` fixtures, or programmatic `setValue`/model actions alone (except when separately verifying a programmatic API). Verify resulting DOM values, caret/formatting, model readouts, emitted events, and validation messages.
 - Await meaningful state transitions, rendering, and required asynchronous operations using bounded, observable conditions. Avoid arbitrary delays when a deterministic readiness condition exists.
 - Use actual screenshots and browser inspection. Measure geometry with DOM bounding boxes, computed styles, scroll dimensions, accessible state, and relevant public outputs.
 - Verify both the expected action and its consequences. For absence checks, establish a positive control proving that the tested event or effect can occur in the relevant setup.
@@ -322,7 +324,7 @@ Keep active failures current. When a previously failing case passes after a fix,
 
 ## 5. Complete the verification workflow
 
-- Review all planned cases against their actual results and required environments. Investigate missing evidence and discrepancies in the summary counts.
+- Review all planned cases against their actual results and required environments. Investigate missing evidence and discrepancies in the summary counts, and confirm that whenever the tested target has editable inputs or forms, real browser data-entry scenarios were executed and recorded rather than skipped or replaced by preset controls.
 - Re-run failed cases after authorized fixes and execute relevant regression checks. Preserve a reproducible failure when its source defect remains unresolved.
 - Keep the test specification and report aligned with actual behavior, evidence, and tested revision. Verify that local artifact links resolve.
 - Report verified defects, successful checks, partial coverage, unavailable tools or environments, and remaining work explicitly. Claim full completion only when the required browser matrix and applicable scenarios have been executed and verified.
