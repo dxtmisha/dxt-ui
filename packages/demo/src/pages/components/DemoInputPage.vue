@@ -27,6 +27,7 @@ const valueArrowCarousel = ref<number>(3)
 const valueArrowNone = ref<number>(7)
 const valueNumberFormatEn = ref<number>(12345.67)
 const valueNumberFormatRu = ref<number>(987654.321)
+const valueNumberFormatDynamic = ref<number>(9876.5432)
 const valueCurrencyUsd = ref<number>(1499.95)
 const valueCurrencyEur = ref<number>(2500.5)
 const valueCurrencyRub = ref<number>(4990)
@@ -413,12 +414,13 @@ const handleFocusExposed = (): void => {
           </DemoBox>
           <DemoBox>
             <D1Input
+              v-model="valueNumberFormatDynamic"
               type="number-format"
               language="en-US"
               :fraction="true"
-              value="9876.5432"
               label="Dynamic Fraction"
             />
+            <DemoValue :value="valueNumberFormatDynamic"/>
           </DemoBox>
         </DemoFlex>
       </D1Group>

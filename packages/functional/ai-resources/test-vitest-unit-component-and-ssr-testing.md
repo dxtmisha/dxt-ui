@@ -81,9 +81,9 @@ Combine the sections that apply to the target. For a feature with multiple layer
 - Render through the framework's public API. Exercise defaults, props and updates, children or slots, callbacks or emitted events, two-way binding, and exposed public actions where supported. Include a parent-driven update to verify the full data flow.
 - Locate controls by accessible role and name, associated label, or visible content where possible. Use the installed user interaction helpers. Assert visible outcomes, event payloads, focus, accessible state, and the absence of unintended actions.
 - Cover loading, empty, populated, invalid, disabled, read-only, submitting, failed, and recovered states as applicable. Verify repeated submission, cancellation, validation feedback, and focus restoration.
-- Exercise keyboard activation and navigation, pointer interactions, and supported input modes. For relevant controls test IME composition, right-to-left navigation, drag cancellation, loss of focus, and Escape handling in nested overlays.
+- Exercise keyboard activation, navigation, pointer interactions, and **chained state transitions** derived from the component's contract — for editable/composite controls cover insertion, selection replacement, backward and forward deletion (boundaries, prefixes/delimiters, partial/full selection), clear followed by re-entry or secondary controls, partial/incomplete edits preserving untouched state, locale/special keys, IME composition, right-to-left navigation, drag cancellation, loss of focus, and Escape handling in nested overlays.
 - Check labels, descriptions, role-specific states, and references to existing IDs. Assess keyboard behavior independently of ARIA attributes. Use configured accessibility checks as additional evidence.
-- Keep collaborators real when their interaction is the behavior under test. Stub only unrelated boundaries. Restrict snapshots to small, stable outputs and inspect every changed snapshot.
+- Keep collaborators real when their interaction is the behavior under test. Stub only unrelated boundaries. When a test mounts a real child component inside a thin host/stub shell (instead of the full public component), preserve the child's actual prop defaults and declared `emits`/event contract so test wiring cannot silently alter defaults or hide warnings. Restrict snapshots to small, stable outputs and inspect every changed snapshot.
 
 ### Component systems with multiple layers
 
@@ -92,7 +92,7 @@ When a workflow requires class, integration, and SSR coverage, deliver and run a
 | Suite | Responsibility |
 | --- | --- |
 | `<ClassName>.test.ts` for each class | Exercise each helper, controller, design layer, and orchestrator independently. Use `<Component>.unit.test.ts` for a class sharing the component name when needed. |
-| `<Component>.test.ts` | Exercise the assembled component with its real layers. Verify how inputs and user actions reach state, rendering, and emitted results. |
+| `<Component>.test.ts` | Exercise the assembled component with its real layers. Verify how inputs and user actions reach state, rendering, and emitted results. Whenever a component delegates interaction to a child component/controller with controlled or two-way state, wire the parent feedback loop (emitted updates feeding back into props) and execute real chained user interactions — standalone child tests cannot detect re-entrant resets, stale flags, or echoed empty/undefined updates across layers. |
 | `<Component>.ssr.test.ts` | Render the complete component through the server renderer in Node and verify the server contract. |
 
 ### Services, asynchronous work, and external boundaries

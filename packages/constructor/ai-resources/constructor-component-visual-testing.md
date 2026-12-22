@@ -30,4 +30,4 @@ Read all applicable project rules and `@dxtmisha/functional:test-browser-visual-
 
 Pass the resolved component name, UI and constructor source paths, verified target URL or demonstration, and owning UI project to that workflow. Use the requested or project-established test results directory (`ai-tests/<Component>/` when present).
 
-Execute all applicable testing (including real browser data input, validation, and model updates whenever the component exposes editable or form controls), evidence collection, and reporting in strict compliance with `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` and all project rules.
+Execute all applicable testing — deriving real browser interactions, chained state transitions, recovery paths, boundary cases, validation checks, and live controlled-state/event verification from the component's own public contract and `@dxtmisha/functional:test-browser-visual-and-functional-testing.md` — together with evidence collection and reporting in strict compliance with all project rules.
