@@ -158,6 +158,21 @@ export class MaskEvent {
         if (start > 0 || start !== end) {
           this.data().pop(start, end)
         }
+      } else if (event.key === 'Delete') {
+        if (start !== end) {
+          this.data().pop(start, end)
+        } else if (start < this.selection().getFirst()) {
+          this.data().pop(this.selection().getFirst(), this.selection().getFirst())
+        } else {
+          const nextKey = this.selection().getNextKey(start)
+
+          if (
+            nextKey !== undefined
+            && nextKey < this.valueBasic().getLength()
+          ) {
+            this.data().pop(nextKey, nextKey + 1)
+          }
+        }
       } else if (Array.from(event.key).length <= 1) {
         if (start === end) {
           if (this.buffer().go(event.key)) {

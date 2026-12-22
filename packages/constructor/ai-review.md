@@ -24,7 +24,6 @@ src/constructors/Mask/MaskData.ts
 src/classes/AriaStaticInclude.ts
 src/constructors/Mask/MaskDesign.tsx
 src/classes/ComponentIncludeAbstract.ts
-src/constructors/Mask/MaskInclude.ts
 src/constructors/Mask/MaskValue.ts
 src/constructors/Mask/MaskControl.ts
 src/constructors/Mask/MaskEvent.ts
@@ -200,9 +199,6 @@ src/constructors/Arrow/ArrowDesign.tsx
 src/classes/Field/FieldAttributesInclude.ts
 src/classes/Field/FieldChangeInclude.ts
 src/classes/Field/FieldCodeInclude.ts
-src/classes/Field/FieldElementInclude.ts
-src/classes/Field/FieldEventInclude.ts
-src/classes/Field/FieldFormInclude.ts
 src/classes/Field/FieldValidationInclude.ts
 src/classes/Field/FieldValueInclude.ts
 src/constructors/Checkbox/CheckboxIcon.ts
@@ -441,10 +437,6 @@ src/constructors/Accordion/AccordionDesign.tsx
 src/classes/LabelNumberInclude.ts
 src/constructors/Badge/Badge.ts
 src/constructors/Badge/BadgeDesign.tsx
-src/constructors/Input/InputPassword.ts
-src/constructors/Input/InputDesignAbstract.tsx
-src/constructors/Input/Input.ts
-src/constructors/Input/InputDesign.tsx
 src/constructors/Window/WindowClassesData.ts
 src/constructors/Window/WindowClassesInclude.ts
 src/constructors/Window/WindowClient.ts
@@ -469,3 +461,11 @@ src/constructors/Window/Window.ts
 src/constructors/Window/WindowDesign.tsx
 src/constructors/Field/FieldSize.ts
 src/constructors/Field/FieldInclude.ts
+src/classes/Field/FieldElementInclude.ts
+src/classes/Field/FieldEventInclude.ts
+src/classes/Field/FieldFormInclude.ts
+src/constructors/Mask/MaskInclude.ts
+src/constructors/Input/InputPassword.ts
+src/constructors/Input/InputDesignAbstract.tsx
+src/constructors/Input/Input.ts
+src/constructors/Input/InputDesign.tsx

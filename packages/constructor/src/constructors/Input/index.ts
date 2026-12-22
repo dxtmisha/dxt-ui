@@ -1,5 +1,6 @@
 export * from './Input'
 export * from './InputDesign'
+export * from './InputDesignAbstract'
 export * from './InputPassword'
 export * from './props'
 export * from './types'

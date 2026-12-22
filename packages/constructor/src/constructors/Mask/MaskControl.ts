@@ -93,6 +93,16 @@ export class MaskControl extends DesignLifecycleAbstract {
     const newValue = anyToString(value)
 
     if (
+      !force
+      && newValue === ''
+      && this.emit().consumeIncomplete()
+    ) {
+      return false
+    }
+
+    this.emit().resetIncomplete()
+
+    if (
       force
       || isNull(this.props.valueDefault)
       || newValue !== anyToString(this.props.valueDefault)

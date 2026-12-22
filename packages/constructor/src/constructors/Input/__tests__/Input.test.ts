@@ -188,31 +188,49 @@ const RealField = defineComponent({
 const RealMask = defineComponent({
   name: 'RealMask',
   inheritAttrs: false,
-  props: Object.keys(defaultsMask).concat([
-    'name',
-    'value',
-    'valueDefault',
-    'currency',
-    'currencyHide',
-    'fullOnly',
-    'mask',
-    'special',
-    'match',
-    'groupSave',
-    'pattern',
-    'check',
-    'fraction',
-    'type',
-    'view',
-    'inputAttrs',
-    'language',
-    'visible',
-    'visiblePartly',
-    'align',
-    'dir',
-    'modelValue'
-  ]),
-  emits: ['update:value', 'update:modelValue', 'input', 'inputLite', 'change', 'changeLite', 'focus', 'blur', 'reset'],
+  props: {
+    name: String,
+    value: [String, Number],
+    valueDefault: [String, Number],
+    currency: String,
+    currencyHide: Boolean,
+    fullOnly: Boolean,
+    mask: [String, Array],
+    special: {
+      type: [String, Array, Object],
+      default: defaultsMask.special
+    },
+    match: {
+      type: [String, RegExp],
+      default: defaultsMask.match
+    },
+    groupSave: {
+      type: Boolean,
+      default: defaultsMask.groupSave
+    },
+    pattern: [String, RegExp, Function, Object],
+    check: [String, RegExp, Function, Object],
+    fraction: [Number, String, Boolean],
+    type: {
+      type: String,
+      default: defaultsMask.type
+    },
+    view: {
+      type: String,
+      default: defaultsMask.view
+    },
+    inputAttrs: Object,
+    language: String,
+    visible: {
+      type: Boolean,
+      default: defaultsMask.visible
+    },
+    visiblePartly: Boolean,
+    align: String,
+    dir: String,
+    modelValue: [String, Number]
+  },
+  emits: ['update:value', 'update:modelValue', 'input', 'inputLite', 'change', 'changeLite', 'focus', 'blur', 'keydown', 'keyup', 'beforeinput', 'paste', 'reset'],
   setup(componentProps, { emit, expose }) {
     const classesToken = computed<ConstrClasses>(() => ({
       main: {
@@ -485,6 +503,155 @@ describe('Input (integration)', () => {
       exposed.clear()
       await nextTick()
       expect(exposed.getValue()).toBeUndefined()
+    })
+
+    it('should handle number-format clear, typing without leading zeros, Delete key, partial echo preservation, and stepper sync', async () => {
+      vi.useFakeTimers()
+
+      try {
+        const typeKey = async (input: HTMLInputElement, key: string): Promise<void> => {
+          input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+          input.dispatchEvent(new InputEvent('beforeinput', { data: key, bubbles: true }))
+          await nextTick()
+          vi.runAllTimers()
+          await nextTick()
+        }
+
+        const pressDeleteKey = async (input: HTMLInputElement, key: 'Backspace' | 'Delete'): Promise<void> => {
+          input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+          input.dispatchEvent(new InputEvent('beforeinput', {
+            inputType: key === 'Backspace' ? 'deleteContentBackward' : 'deleteContentForward',
+            bubbles: true
+          }))
+          await nextTick()
+          vi.runAllTimers()
+          await nextTick()
+        }
+
+        const { container: ruContainer, props: ruProps } = await mountInput({
+          type: 'number-format',
+          language: 'ru-RU',
+          fraction: '3',
+          arrow: 'auto',
+          modelValue: 987654.321
+        })
+
+        const ruInput = ruContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+        const ruPrevious = ruContainer.querySelector<HTMLButtonElement>('[data-event-type="previous"]')!
+        const ruNext = ruContainer.querySelector<HTMLButtonElement>('[data-event-type="next"]')!
+
+        expect(ruInput.value).toBe('987\u00A0654,321')
+        ruInput.dispatchEvent(new FocusEvent('focus'))
+
+        // Select all + Backspace clears without materializing '0'
+        ruInput.setSelectionRange(0, ruInput.value.length)
+        await pressDeleteKey(ruInput, 'Backspace')
+        expect(ruInput.value).toBe('0,000')
+        expect(ruInput.selectionStart).toBe(0)
+        expect(ruProps.modelValue).toBeUndefined()
+        expect(ruContainer.querySelector('.d1-mask')?.classList.contains('d1-mask--value')).toBe(false)
+
+        // Typing digits right after clearing produces 123,000 (not 01,023)
+        await typeKey(ruInput, '1')
+        await typeKey(ruInput, '2')
+        await typeKey(ruInput, '3')
+        expect(ruInput.value).toBe('123,000')
+        expect(ruProps.modelValue).toBe('123.0')
+
+        // Transitioning with ',' enters the fraction group cleanly
+        await typeKey(ruInput, ',')
+        await typeKey(ruInput, '4')
+        await typeKey(ruInput, '5')
+        expect(ruInput.value).toBe('123,450')
+        expect(ruProps.modelValue).toBe('123.45')
+
+        // Select all + Delete clears cleanly
+        ruInput.setSelectionRange(0, ruInput.value.length)
+        await pressDeleteKey(ruInput, 'Delete')
+        expect(ruInput.value).toBe('0,000')
+        expect(ruProps.modelValue).toBeUndefined()
+
+        // Steppers restore isFull=true and update v-model instead of staying empty
+        ruPrevious.click()
+        await nextTick()
+        expect(ruInput.value).toBe('-1,000')
+        expect(ruProps.modelValue).toBe('-1')
+
+        ruPrevious.click()
+        await nextTick()
+        expect(ruInput.value).toBe('-2,000')
+        expect(ruProps.modelValue).toBe('-2')
+
+        ruNext.click()
+        await nextTick()
+        expect(ruInput.value).toBe('-1,000')
+        expect(ruProps.modelValue).toBe('-1')
+
+        ruNext.click()
+        await nextTick()
+        expect(ruInput.value).toBe('0,000')
+        expect(ruProps.modelValue).toBe('0')
+
+        // Delete at index 0 before '-' removes negative sign cleanly
+        ruPrevious.click()
+        await nextTick()
+        expect(ruInput.value).toBe('-1,000')
+        ruInput.setSelectionRange(0, 0)
+        await pressDeleteKey(ruInput, 'Delete')
+        expect(ruInput.value).toBe('1,000')
+        expect(ruProps.modelValue).toBe('1.0')
+
+        // Deleting integer digit when fraction is present preserves fraction despite echoed undefined modelValue
+        const { container: enContainer, props: enProps } = await mountInput({
+          type: 'number-format',
+          language: 'en-US',
+          fraction: 2,
+          modelValue: 5.23
+        })
+
+        const enInput = enContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+        enInput.dispatchEvent(new FocusEvent('focus'))
+        enInput.setSelectionRange(0, 0)
+        await pressDeleteKey(enInput, 'Delete')
+        expect(enInput.value).toBe('0.23')
+        expect(enProps.modelValue).toBeUndefined()
+
+        // Typing '9' restores integer part without having lost '.23'
+        enInput.setSelectionRange(0, 0)
+        await typeKey(enInput, '9')
+        expect(enInput.value).toBe('9.23')
+        expect(enProps.modelValue).toBe('9.23')
+
+        // Dynamic Fraction clear + typing
+        const { container: dynamicContainer } = await mountInput({
+          type: 'number-format',
+          language: 'en-US',
+          fraction: true,
+          value: '9876.5432'
+        })
+
+        const dynamicInput = dynamicContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+        dynamicInput.dispatchEvent(new FocusEvent('focus'))
+        dynamicInput.setSelectionRange(0, dynamicInput.value.length)
+        await pressDeleteKey(dynamicInput, 'Backspace')
+        expect(dynamicInput.value).toBe('0.0')
+
+        await typeKey(dynamicInput, '1')
+        await typeKey(dynamicInput, '2')
+        await typeKey(dynamicInput, '3')
+        expect(dynamicInput.value).toBe('123.0')
+
+        await typeKey(dynamicInput, '.')
+        await typeKey(dynamicInput, '4')
+        await typeKey(dynamicInput, '5')
+        expect(dynamicInput.value).toBe('123.45')
+
+        dynamicInput.setSelectionRange(0, dynamicInput.value.length)
+        await pressDeleteKey(dynamicInput, 'Delete')
+        expect(dynamicInput.value).toBe('0.0')
+      } finally {
+        vi.useRealTimers()
+      }
     })
 
     it('should register and push updateData into parent Form context when name is provided', async () => {

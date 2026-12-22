@@ -357,6 +357,57 @@ describe('Input (unit)', () => {
       expect(instance.i('match').getValidationMessage()).toBe('Custom passwords do not match')
     })
 
+    it('should omit NaN and preserve numeric 0 when forwarding value and modelValue to MaskInclude', () => {
+      const renderSpy = vi.fn(() => [])
+      const components = {
+        render: renderSpy
+      } as unknown as DesignComponents<InputComponents, InputProps>
+
+      const { instance, props, stop } = createInput(
+        {
+          type: 'number',
+          value: Number.NaN,
+          modelValue: Number.NaN
+        },
+        undefined,
+        components
+      )
+      cleanups.push(stop)
+
+      instance.i('mask').render()
+      expect(renderSpy).toHaveBeenLastCalledWith(
+        'mask',
+        expect.not.objectContaining({
+          value: 'NaN'
+        }),
+        undefined,
+        undefined
+      )
+
+      props.modelValue = 0
+      instance.i('mask').render()
+      expect(renderSpy).toHaveBeenLastCalledWith(
+        'mask',
+        expect.objectContaining({
+          value: '0'
+        }),
+        undefined,
+        undefined
+      )
+
+      props.modelValue = undefined
+      props.value = 'NaN'
+      instance.i('mask').render()
+      expect(renderSpy).toHaveBeenLastCalledWith(
+        'mask',
+        expect.objectContaining({
+          value: 'NaN'
+        }),
+        undefined,
+        undefined
+      )
+    })
+
     it('should ignore checkbox and radio types and normalize them to text', () => {
       const { instance: checkboxInstance, props: checkboxProps, stop: stopCheckbox } = createInput({
         type: 'checkbox'

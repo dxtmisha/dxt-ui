@@ -3,14 +3,12 @@ import type { ConstrOptions } from '@dxtmisha/functional'
 import { Input, type InputConstructors } from './Input'
 import { InputDesignAbstract } from './InputDesignAbstract'
 
-import {
-  type InputPropsBasic
-} from './props'
-import {
-  type InputClasses,
-  type InputComponents,
-  type InputEmits,
-  type InputExpose
+import type { InputPropsBasic } from './props'
+import type {
+  InputClasses,
+  InputComponents,
+  InputEmits,
+  InputExpose
 } from './types'
 
 /**

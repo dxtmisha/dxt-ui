@@ -310,6 +310,36 @@ describe('FieldValueInclude', () => {
       }).not.toThrow()
     })
 
+    it('should not echo setValue back to the wrapped element when updated via setByEvent()', () => {
+      const setValueSpy = vi.fn()
+      const elementMock = {
+        clear: vi.fn(),
+        getElement: () => ref({ setValue: setValueSpy })
+      } as unknown as FieldElementInclude
+
+      const valueInclude = new FieldValueInclude({ value: '12345.67' }, () => elementMock)
+
+      valueInclude.setByEvent({ value: '0', isFull: false })
+      expect(valueInclude.get()).toBe('0')
+      expect(valueInclude.isFull.value).toBe(false)
+      expect(setValueSpy).not.toHaveBeenCalled()
+
+      const targetInput = document.createElement('input')
+      targetInput.value = '42'
+      valueInclude.setByEvent({ target: targetInput, isFull: true })
+      expect(valueInclude.get()).toBe('42')
+      expect(setValueSpy).not.toHaveBeenCalled()
+
+      valueInclude.setByEvent('99')
+      expect(valueInclude.get()).toBe('99')
+      expect(setValueSpy).not.toHaveBeenCalled()
+
+      // Direct imperative set() still syncs wrapped element
+      valueInclude.set('100')
+      expect(setValueSpy).toHaveBeenCalledTimes(1)
+      expect(setValueSpy).toHaveBeenCalledWith('100')
+    })
+
     it('should handle setByEvent, setByTarget, setByChecked, setByRadio, setValueByRadio, and null targets safely', () => {
       const valueInclude = new FieldValueInclude({ value: 'orig', valueVariant: 'v1' })
 

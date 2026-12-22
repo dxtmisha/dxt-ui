@@ -1,30 +1,27 @@
-# Code Review: `InputDesign.tsx`
+# Код-ревью: `InputDesign` (`packages/constructor/src/constructors/Input/InputDesign.tsx`)
 
 ## 1. Executive Summary & Quality Score
 
-- **Файл:** [InputDesign.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/InputDesign.tsx)
-- **Оценка:** **100 / 100 (`A`)**
-- **Автоисправления:** в `initExpose()` добавлен `...this.item.i('elementItem').expose()` (`toFocus()`), добавлена проверка `exposed.toFocus()` в `InputDesign.test.ts`.
-- **Статус финализации:** **Fast Track** (`0` `P0`/`P1`).
+- **Оценка:** **99 → 100 / 100 (A)** (переведено на `import type`)
+- **Гейт:** **Fast Track** (`0` `P0`, `0` `P1`)
 
 | Категория | Оценка | Комментарий |
-|---|---|---|
-| Architecture & Modularity | 10/10 | Тонкая обёртка над `InputDesignAbstract`. |
-| Dependencies & Usages | 10/10 | Минимальные импорты, `ItemConstructor` поддерживает DI. |
-| Modernity vs Legacy | 10/10 | Чистая типизация `COMP`/`EXPOSE`/`CLASSES`/`P`. |
-| Component / Class / Hook Design | 10/10 | `initExpose()` агрегирует `value`, `validation` и `elementItem` (`toFocus`). |
-| Security | 10/10 | Без опасных операций. |
-| Accessibility & ARIA | 10/10 | Делегируется `InputDesignAbstract` и `Field`. |
-| SSR & Isomorphism | 10/10 | `Input.ssr.test.ts` проходит без предупреждений. |
-| Memory Safety | 10/10 | Нет собственных подписок. |
-| Bugs & Edge Cases | 10/10 | `toFocus()` не конфликтует с пропом `focus?: boolean` в `D1Input`. |
-| Unit Tests | 10/10 | [InputDesign.test.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/__tests__/InputDesign.test.ts) покрывает `attrs`/`class`/`style`, переключение `Mask` и `expose` (включая `toFocus()`). |
-| Project Rules | 10/10 | Двуязычный JSDoc, нет `any`, нет сокращений, системные метки `// :classes [!]` не тронуты. |
+| --- | --- | --- |
+| Architecture & Modularity | A | Тонкий адаптер над `InputDesignAbstract` и `Input` |
+| Dependencies & Usages | A | Чистая интеграция с `Input`, `InputDesignAbstract`, типами контрактов |
+| Modernity vs Legacy | A | `initExpose()` объединяет `value`, `validation` и `elementItem` (включая `toFocus()`) |
+| Component / Class / Hook Design | A | Поддержка DI через `ItemConstructor`, системные метки `// :classes [!]` сохранены |
+| Security | A | Нет небезопасных операций |
+| Accessibility & ARIA | A | Наследуется через `InputDesignAbstract` и `Field` |
+| SSR & Isomorphism | A | Безопасный серверный рендеринг |
+| Memory Safety | A | Ресурсы управляются в `Input` и `DesignLogicAbstract` |
+| Bugs & Edge Cases | A | Нет дефектов |
+| Unit Tests | A | `InputDesign.test.ts` (3 теста) и `Input.ssr.test.ts` (4 теста) зелёные |
+| Project Rules | A | Двуязычный JSDoc, без `any`, без сокращений |
 
 ## 2. Applied Immediate Fixes (`P2` & Non-Behavioral `P1`)
 
-- **[InputDesign.tsx:83-89](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/InputDesign.tsx#L83-L89):** добавлен `...this.item.i('elementItem').expose()`, экспонирующий `toFocus(): void`.
-- **[InputDesign.test.ts:225-228](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/__tests__/InputDesign.test.ts#L225-L228):** добавлена проверка `exposed.toFocus()`.
+- [InputDesign.tsx:6-12](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/InputDesign.tsx#L6-L12) — заменены `import { type ... }` на `import type { ... }`.
 
 ## 3. Detailed Findings & Bugs (`P0`–`P3`)
 

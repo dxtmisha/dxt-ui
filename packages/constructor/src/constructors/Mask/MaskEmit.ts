@@ -20,6 +20,8 @@ export class MaskEmit {
   protected deferredType?: 'input' | 'change'
   /** Deferred native event object for input/change / Отложенный нативный объект события для input/change */
   protected deferredEvent?: Event
+  /** Tracks whether the last emitted input/change value was incomplete / Отслеживает, было ли последнее отправленное значение input/change неполным */
+  protected incomplete: boolean = false
 
   /**
    * Constructor
@@ -140,6 +142,29 @@ export class MaskEmit {
   }
 
   /**
+   * Resets the incomplete emit tracking flag.
+   *
+   * Сбрасывает флаг отслеживания неполной отправки значения.
+   * @returns current instance / текущий экземпляр
+   */
+  resetIncomplete(): this {
+    this.incomplete = false
+    return this
+  }
+
+  /**
+   * Consumes and clears the incomplete emit tracking flag.
+   *
+   * Возвращает и сбрасывает флаг отслеживания неполной отправки значения.
+   * @returns true if the last input/change emit was incomplete / true, если последняя отправка input/change была неполной
+   */
+  consumeIncomplete(): boolean {
+    const wasIncomplete = this.incomplete
+    this.incomplete = false
+    return wasIncomplete
+  }
+
+  /**
    * Initializes event handling and emits event with optional validation payload
    *
    * Инициализирует обработку и вызывает событие с опциональной валидацией
@@ -175,8 +200,11 @@ export class MaskEmit {
       }
 
       if (isValueEvent) {
+        this.incomplete = Boolean(validation && !validation.isFull)
         this.deferredType = undefined
         this.deferredEvent = undefined
+      } else if (type === 'reset') {
+        this.incomplete = false
       }
 
       this.type = undefined

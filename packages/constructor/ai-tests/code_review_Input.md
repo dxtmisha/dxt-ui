@@ -1,37 +1,44 @@
-# Code Review: `Input` (Entity Review)
+# Код-ревью сущности: `Input` (`packages/constructor/src/constructors/Input`)
 
 ## 1. Executive Summary & Quality Score
 
-- **Сущность:** [Input](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input) (`Input.ts`, `InputDesign.tsx`, `InputDesignAbstract.tsx`, `InputPassword.ts`, `props.ts`, `types.ts`, `basicTypes.ts`, `index.ts`, `properties.json`, `style.scss`) и обёртка [D1Input.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Input/D1Input.vue).
-- **Итоговая оценка:** **99 / 100 (`A`)**
-- **Пофайловые отчёты:**
-  - [code_review_InputPassword.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/code_review_InputPassword.md) — `100 / 100 (A)`
-  - [code_review_InputDesignAbstract.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/code_review_InputDesignAbstract.md) — `98 / 100 (A)`
-  - [code_review_Input.ts.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/code_review_Input.ts.md) — `98 / 100 (A)`
-  - [code_review_InputDesign.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/code_review_InputDesign.md) — `100 / 100 (A)`
-- **Ключевое архитектурное решение:** метод фокусировки в `FieldBasicExpose` и всех конструкторах ввода (включая `InputCode`, `InputCodeItem`, `Mask`, `TextareaAutosize`) синхронизирован под единым именем **`toFocus(): void`**, что устраняет конфликт с дизайн-пропом `focus?: boolean` в 9 компонентах `@dxtmisha/d1` (`D1Input`, `D1InputPhone`, `D1InputSearch`, `D1InputSocial`, `D1Select`, `D1Checkbox`, `D1Radio`, `D1Switch`, `D1Textarea`).
+- **Оценка сущности:** **99 → 100 / 100 (A)** (все 3 запрошенных `P3`-исправления применены)
+- **Гейт:** **Fast Track** (`0` `P0`, `0` `P1`)
 
-| Категория | Оценка | Комментарий |
-|---|---|---|
-| Architecture & Modularity | 10/10 | Чёткое разделение `Input`, `InputDesign`, `InputDesignAbstract`, `InputPassword`. |
-| Dependencies & Usages | 10/10 | Чистая интеграция с `Field`, `Mask`, `FieldFormInclude`, `FieldElementInclude`; `index.ts` экспортирует канонические сущности без алиасов. |
-| Modernity vs Legacy | 10/10 | Ленивая инициализация зависимостей, `mergeProps`, `unref`. |
-| Component / Class / Hook Design | 10/10 | `InputExpose` наследует `FieldBasicExpose` (включая `toFocus()`). |
-| Security | 10/10 | Без XSS/инъекций; значения пароля не логируются. |
-| Accessibility & ARIA | 10/10 | Корректные `ariaLabel` для переключения пароля, связь `label`/`message`/`validation`, клавиатурное управление. |
-| SSR & Isomorphism | 10/10 | Полный прогон SSR-тестов и `isDomRuntime()`-гвард в `FieldElementInclude.focusElement()`. |
-| Memory Safety | 10/10 | Без утечек слушателей/таймеров. |
-| Bugs & Edge Cases | 9.5/10 | Числовой `0`, `checkbox`/`radio`→`text`, `readonly`/`disabled`, `mask`↔plain; отмечен нюанс `maxlength ?? max` (`P3`). |
-| Unit Tests | 9.5/10 | 5 файлов тестов `Input` + синхронизация `Form`, `Field`, `InputCode`, `InputCodeItem`. |
-| Project Rules | 10/10 | Двуязычный JSDoc, нет `any`, нет сокращений, системные метки не нарушены. |
+| Файл | Оценка | Примечание |
+| --- | --- | --- |
+| [FieldElementInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/classes/Field/FieldElementInclude.ts) | 100 / 100 (A) | Зависимость (`6915ca5ee`), `isFunction`, `toFocus` |
+| [FieldEventInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/classes/Field/FieldEventInclude.ts) | 100 / 100 (A) | Зависимость (`3014ba479`), `watch` в `onMounted` |
+| [FieldFormInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/classes/Field/FieldFormInclude.ts) | 100 / 100 (A) | Зависимость (`6915ca5ee`), `toFocus` в `Form` |
+| [MaskInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Mask/MaskInclude.ts) | 100 / 100 (A) | Зависимость (`30b655838`, `6915ca5ee`), `language` проброшен |
+| [InputPassword.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/InputPassword.ts) | 100 / 100 (A) | Переключатель пароля |
+| [InputDesignAbstract.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/InputDesignAbstract.tsx) | 100 / 100 (A) | Экспортируется из `Input/index.ts`, используется в `InputDesign` и `InputSocialDesign` |
+| [InputDesign.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/InputDesign.tsx) | 99 → 100 / 100 (A) | Переведено на `import type` |
+| [Input.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/Input.ts) | 99 → 100 / 100 (A) | Добавлен `toMaskValue()` с фильтрацией `NaN` |
+
+| Категория сущности | Оценка | Комментарий |
+| --- | --- | --- |
+| Architecture & Modularity | A | Полная декомпозиция на оркестратор `Input`, абстрактный рендерер `InputDesignAbstract`, `InputDesign` и `InputPassword` |
+| Dependencies & Usages | A | Все изменённые зависимости (`Field*Include`, `MaskInclude`) актуальны; `InputDesignAbstract` переиспользуется в `InputSocialDesign` |
+| Modernity vs Legacy | A | `mergeProps`, ленивая инстанциация `DesignLogicAbstract`, единый `toFocus(): void` |
+| Component / Class / Hook Design | A | `props.ts`, `types.ts`, `basicTypes.ts`, `index.ts`, `style.scss` согласованы между `constructor` и `D1Input` |
+| Security | A | Нет `v-html`/XSS/prototype pollution/ReDoS |
+| Accessibility & ARIA | A | После рефакторинга `Field` (`d7d31813e`) `<label for="...">` очищен от иконочных лигатур и не синтезирует двойной клик |
+| SSR & Isomorphism | A | Проверено в Node (`Input.ssr.test.ts` — 4/4) |
+| Memory Safety | A | Очистка подписок/формы/таймеров через `DesignLifecycleAbstract` и `onScopeDispose` |
+| Bugs & Edge Cases | A | Проверены `0`, `'0'`, `null`, `undefined`, отрицательные и дробные числа, `checkbox`/`radio`, `password` |
+| Unit Tests | A | `Input` (`5/5` файлов) и связанные тесты зелёные |
+| Project Rules | A | Двуязычный JSDoc, без `any`, без сокращений и алиасов, системные метки не нарушены |
 
 ## 2. Applied Immediate Fixes (`P2` & Non-Behavioral `P1`)
 
-- Синхронизирован метод **`toFocus(): void`** во всём слое полей и ввода (`FieldBasicExpose`, `FieldElementInclude`, `FieldFormInclude`, `Input`, `InputPhone`, `InputSearch`, `InputSocial`, `Textarea`, `TextareaAutosize`, `Mask`, `Select`, `Checkbox`/`Radio`/`Switch`, `InputImage`, `SliderField`, `MenuButton`, `MenuChip`, `InputCode`, `InputCodeItem`).
-- Обновлены 17 старых моков `FormElementItem` в `packages/constructor/src/constructors/Form/__tests__/` (пойманы `vue-tsc -b` при сборке).
-- Обновлены `DemoInputPage.vue`, `DemoInputCodePage.vue`, `DemoInputCodeItemPage.vue`, `D1InputCode*.stories.ts`, `wikiDescriptionsInputCode*.ts`, `wiki/src/media/mdx/InputCode*` и тесты `Field`/`Form`/`Input`/`InputCode`/`InputCodeItem`.
+Применены по запросу разработчика:
+1. [Input.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/Input.ts) — добавлен метод `protected toMaskValue(value?: NumberOrString | null): string | undefined`, который отбрасывает `null`, `undefined` и `NaN` (не допуская `'NaN'` в `MaskInclude`), сохраняя `0` и строку `'NaN'`. Добавлен unit-тест в [Input.unit.test.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/__tests__/Input.unit.test.ts).
+2. [InputDesign.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/InputDesign.tsx#L6-L12) — заменены `import { type ... }` на `import type { ... }`.
+3. [index.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/index.ts#L3) и [InputSocialDesign.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/InputSocial/InputSocialDesign.tsx#L4) — добавлен `export * from './InputDesignAbstract'`, импорт в `InputSocialDesign.tsx` переведён на `'../Input'`.
 
 ## 3. Detailed Findings & Bugs (`P0`–`P3`)
 
-- **`P3` (наблюдение):** см. [code_review_Input.ts.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/code_review_Input.ts.md) (`maxlength: this.props.maxlength ?? this.props.max` для `type="number"` с `counterShow`).
-- **`P3` (покрытие):** см. [code_review_InputDesignAbstract.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/code_review_InputDesignAbstract.md).
+- **Оставшаяся `P3` заметка:**
+  1. [Input.ts:145](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/Input.ts#L145) — `maxlength: this.props.maxlength ?? this.props.max` (осознанное поведение из `fd8510f97`).
+  2. Вспомогательные файлы `props.ts`, `types.ts`, `basicTypes.ts`, `style.scss`, `properties.json`, а также обёртка `packages/d1/src/components/Ui/Input/D1Input.vue` полностью соответствуют контракту конструктора.

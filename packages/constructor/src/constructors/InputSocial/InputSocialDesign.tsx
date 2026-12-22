@@ -1,7 +1,7 @@
 import type { ConstrBind, ConstrOptions } from '@dxtmisha/functional'
 
 import { InputSocial, type InputSocialConstructors } from './InputSocial'
-import { InputDesignAbstract } from '../Input/InputDesignAbstract'
+import { InputDesignAbstract } from '../Input'
 
 import type { FieldPropsBasic } from '../Field'
 import type { InputSocialPropsBasic } from './props'

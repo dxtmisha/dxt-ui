@@ -172,8 +172,8 @@ export class Input extends DesignLogicAbstract<
       parameters: () => [
         () => ({
           ...this.props,
-          value: isNull(this.props.value) ? undefined : String(this.props.value),
-          modelValue: isNull(this.props.modelValue) ? undefined : String(this.props.modelValue)
+          value: this.toMaskValue(this.props.value),
+          modelValue: this.toMaskValue(this.props.modelValue)
         }),
         this.naming,
         this.components,
@@ -300,5 +300,23 @@ export class Input extends DesignLogicAbstract<
         onChange: event.onChange
       }
     )
+  }
+
+  /**
+   * Converts a raw input value to a string suitable for MaskInclude, dropping nullish and NaN values.
+   *
+   * Преобразует исходное значение ввода в строку для MaskInclude, отбрасывая null, undefined и NaN.
+   * @param value raw input or model value / исходное значение ввода или модели
+   * @returns string value or undefined / строковое значение или undefined
+   */
+  protected toMaskValue(value?: NumberOrString | null): string | undefined {
+    if (
+      isNull(value)
+      || Number.isNaN(value)
+    ) {
+      return undefined
+    }
+
+    return String(value)
   }
 }

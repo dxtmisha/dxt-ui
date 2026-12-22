@@ -19,6 +19,8 @@ const createMaskControl = (initialProps: Partial<MaskProps> = {}) => {
   const dataReset = vi.fn()
   const emitGo = vi.fn()
   const emitSet = vi.fn(() => ({ go: emitGo }))
+  const emitConsumeIncomplete = vi.fn(() => false)
+  const emitResetIncomplete = vi.fn()
   const scrollSync = vi.fn()
 
   const isRight = ref(false)
@@ -31,7 +33,11 @@ const createMaskControl = (initialProps: Partial<MaskProps> = {}) => {
     props,
     element,
     () => ({ reset: dataReset }) as unknown as MaskData,
-    () => ({ set: emitSet }) as unknown as MaskEmit,
+    () => ({
+      set: emitSet,
+      consumeIncomplete: emitConsumeIncomplete,
+      resetIncomplete: emitResetIncomplete
+    }) as unknown as MaskEmit,
     () => ({ isRight: () => isRight.value }) as unknown as MaskRight,
     () => ({ sync: scrollSync }) as unknown as MaskScroll,
     () => ({ item: computed(() => valueItem.value) }) as unknown as MaskValue,
@@ -49,6 +55,8 @@ const createMaskControl = (initialProps: Partial<MaskProps> = {}) => {
     dataReset,
     emitSet,
     emitGo,
+    emitConsumeIncomplete,
+    emitResetIncomplete,
     scrollSync,
     isRight,
     valueItem,
@@ -115,6 +123,24 @@ describe('MaskControl', () => {
     const { control, dataReset } = createMaskControl()
 
     expect(control.reset()).toBe(true)
+    expect(dataReset).toHaveBeenCalledWith('')
+  })
+
+  it('should skip echoed empty reset once after an incomplete emit while still allowing force or non-empty resets', () => {
+    const { control, dataReset, emitConsumeIncomplete, emitResetIncomplete } = createMaskControl()
+    emitConsumeIncomplete.mockReturnValueOnce(true)
+
+    expect(control.reset(undefined, false)).toBe(false)
+    expect(emitConsumeIncomplete).toHaveBeenCalledTimes(1)
+    expect(dataReset).not.toHaveBeenCalled()
+
+    expect(control.reset(undefined, false)).toBe(true)
+    expect(dataReset).toHaveBeenCalledWith('')
+    expect(emitResetIncomplete).toHaveBeenCalled()
+
+    dataReset.mockClear()
+    emitConsumeIncomplete.mockReturnValueOnce(true)
+    expect(control.reset('', true)).toBe(true)
     expect(dataReset).toHaveBeenCalledWith('')
   })
 

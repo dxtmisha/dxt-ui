@@ -12,6 +12,7 @@ describe('FieldArrowInclude', () => {
   let mockValue: {
     number: number
     set: ReturnType<typeof vi.fn>
+    setFull: ReturnType<typeof vi.fn>
   }
 
   beforeEach(() => {
@@ -19,7 +20,8 @@ describe('FieldArrowInclude', () => {
       number: 10,
       set: vi.fn((nextValue: string) => {
         mockValue.number = Number(nextValue)
-      })
+      }),
+      setFull: vi.fn()
     }
   })
 
@@ -131,8 +133,13 @@ describe('FieldArrowInclude', () => {
       )
       expect(defaultArrow.next()).toBe(defaultArrow)
       expect(mockValue.set).toHaveBeenLastCalledWith('11')
+      expect(mockValue.setFull).toHaveBeenLastCalledWith(true)
+      expect(mockValue.set.mock.invocationCallOrder.at(-1)).toBeLessThan(
+        mockValue.setFull.mock.invocationCallOrder.at(-1) ?? 0
+      )
       expect(defaultArrow.previous()).toBe(defaultArrow)
       expect(mockValue.set).toHaveBeenLastCalledWith('10')
+      expect(mockValue.setFull).toHaveBeenLastCalledWith(true)
 
       const stepArrow = new FieldArrowInclude(
         { step: 2, min: 0, max: 20 },
@@ -187,8 +194,10 @@ describe('FieldArrowInclude', () => {
       )
       expect(jumpArrow.toMin()).toBe(jumpArrow)
       expect(mockValue.number).toBe(2)
+      expect(mockValue.setFull).toHaveBeenLastCalledWith(true)
       expect(jumpArrow.toMax()).toBe(jumpArrow)
       expect(mockValue.number).toBe(25)
+      expect(mockValue.setFull).toHaveBeenLastCalledWith(true)
 
       const unboundedArrow = new FieldArrowInclude(
         {},
@@ -320,13 +329,15 @@ describe('FieldArrowInclude', () => {
         number: 4,
         set: vi.fn((value: string) => {
           valueFirst.number = Number(value)
-        })
+        }),
+        setFull: vi.fn()
       }
       const valueSecond = {
         number: 8,
         set: vi.fn((value: string) => {
           valueSecond.number = Number(value)
-        })
+        }),
+        setFull: vi.fn()
       }
 
       const firstArrow = new FieldArrowInclude(frozenProps, () => valueFirst as unknown as FieldValueInclude)
@@ -369,7 +380,7 @@ describe('FieldArrowInclude', () => {
           const typeInclude = new FieldTypeInclude({ type: 'number' })
           const arrow = new FieldArrowInclude(
             { arrow: 'auto', min: 0, max: 10 },
-            () => ({ number: 0, set: vi.fn() } as unknown as FieldValueInclude),
+            () => ({ number: 0, set: vi.fn(), setFull: vi.fn() } as unknown as FieldValueInclude),
             () => typeInclude
           )
 

@@ -77,6 +77,23 @@ export class MaskSelection {
   }
 
   /**
+   * Returns the key of the first special character at or after the given mask position.
+   *
+   * Возвращает ключ первого специального символа на указанной позиции маски или после неё.
+   * @param selection mask character index / индекс символа маски
+   * @returns mask key of the next special character or undefined / ключ следующего спецсимвола или undefined
+   */
+  getNextKey(selection: number): number | undefined {
+    for (const item of this.mask().info.value) {
+      if (item.key >= selection) {
+        return item.key
+      }
+    }
+
+    return undefined
+  }
+
+  /**
    * Getting the previous key of the selected symbol.
    *
    * Получение предыдущего ключа выделенного символа.

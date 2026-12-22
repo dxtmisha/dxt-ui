@@ -43,6 +43,7 @@ describe('MaskSelection', () => {
       expectTypeOf(maskSelection.getFocus()).toEqualTypeOf<number>()
       expectTypeOf(maskSelection.getImmediate()).toEqualTypeOf<number>()
       expectTypeOf(maskSelection.getNext()).toEqualTypeOf<number>()
+      expectTypeOf(maskSelection.getNextKey(0)).toEqualTypeOf<number | undefined>()
       expectTypeOf(maskSelection.getPrevious()).toEqualTypeOf<number>()
       expectTypeOf(maskSelection.getShift()).toEqualTypeOf<number>()
       expectTypeOf(maskSelection.set(0)).toEqualTypeOf<MaskSelection>()
@@ -59,6 +60,9 @@ describe('MaskSelection', () => {
 
       expect(maskSelection.getFocus()).toBe(2)
       expect(maskSelection.getNext()).toBe(4)
+      expect(maskSelection.getNextKey(0)).toBe(1)
+      expect(maskSelection.getNextKey(3)).toBe(4)
+      expect(maskSelection.getNextKey(5)).toBeUndefined()
       expect(maskSelection.getPrevious()).toBe(1)
 
       expect(maskSelection.setImmediate(2)).toBe(maskSelection)

@@ -213,6 +213,7 @@ export class FieldArrowInclude {
       && limit !== undefined
     ) {
       this.value().set(limit.toString())
+      this.value().setFull(true)
     }
 
     return this
@@ -232,6 +233,7 @@ export class FieldArrowInclude {
 
     if (direction < 0 ? this.isPrevious(value) : this.isNext(value)) {
       this.value().set(value.toString())
+      this.value().setFull(true)
     } else if (direction < 0) {
       this.toMin()
     } else {

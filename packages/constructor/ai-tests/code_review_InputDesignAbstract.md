@@ -1,30 +1,28 @@
-# Code Review: `InputDesignAbstract.tsx`
+# Код-ревью: `InputDesignAbstract` (`packages/constructor/src/constructors/Input/InputDesignAbstract.tsx`)
 
 ## 1. Executive Summary & Quality Score
 
-- **Файл:** [InputDesignAbstract.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/InputDesignAbstract.tsx)
-- **Оценка:** **98 / 100 (`A`)**
-- **Автоисправления:** не требуются.
-- **Статус финализации:** **Fast Track** (`0` `P0`/`P1`).
+- **Оценка:** **100 / 100 (A)** (полное повторное ревью)
+- **Гейт:** **Fast Track** (`0` `P0`, `0` `P1`)
 
 | Категория | Оценка | Комментарий |
-|---|---|---|
-| Architecture & Modularity | 10/10 | Общий абстрактный рендерер для `InputDesign` и `InputSocialDesign` (поле + обычный `<input>` либо `Mask`). |
-| Dependencies & Usages | 10/10 | Переиспользует `DesignConstructorAbstract`, `mergeProps` и типовые контракты `Field`/`Mask`. |
-| Modernity vs Legacy | 10/10 | Корректные `readonly` arrow-методы `renderInput` и `renderMask`, `mergeProps` вместо `toBind`. |
-| Component / Class / Hook Design | 10/10 | Точка расширения `getFieldExtra()`, `ref: this.element` привязан в обеих ветках (`input` и `mask`). |
-| Security | 10/10 | Без `v-html` / небезопасных DOM-операций. |
-| Accessibility & ARIA | 10/10 | Передаёт `input.binds` и `attributes.listForInput` без потерь. |
-| SSR & Isomorphism | 10/10 | Без прямых обращений к браузерному DOM. |
-| Memory Safety | 10/10 | Без побочных эффектов. |
-| Bugs & Edge Cases | 10/10 | Корректно объединяет внешние классы/стили/обработчики через `mergeProps`. |
-| Unit Tests | 8.5/10 | Покрывается интеграционно через `InputDesign.test.ts`, `Input.test.ts` и `InputSocial`; отдельного теста абстрактного класса нет (`P3`). |
-| Project Rules | 10/10 | Двуязычный JSDoc, нет `any`, нет сокращений, не экспортируется лишним алиасом. |
+| --- | --- | --- |
+| Architecture & Modularity | A | Базовый абстрактный рендерер для `InputDesign` и `InputSocialDesign` |
+| Dependencies & Usages | A | `mergeProps`, `DesignConstructorAbstract`, `import type` для контрактов |
+| Modernity vs Legacy | A | Переключение на `Mask` по `this.item.i('mask').is`, безопасное слияние пропсов |
+| Component / Class / Hook Design | A | Стрелочные `renderInput` / `renderMask`, точка расширения `getFieldExtra()` |
+| Security | A | Нет `innerHTML` / `v-html` или небезопасных атрибутов |
+| Accessibility & ARIA | A | Корректно пробрасывает `input.binds` (`aria-invalid`, `aria-describedby`, `id`) в нативный `<input>` и `Mask` (`inputAttrs`) |
+| SSR & Isomorphism | A | Чистый VNode рендер без DOM-обращений |
+| Memory Safety | A | Нет подписок или таймеров |
+| Bugs & Edge Cases | A | `ref: this.element` привязан в обоих режимах (обычный `<input>` и `Mask`) |
+| Unit Tests | A | Покрыто в `InputDesign.test.ts` и `Input.test.ts` |
+| Project Rules | A | Двуязычный JSDoc, без `any`, без сокращений и алиасов |
 
 ## 2. Applied Immediate Fixes (`P2` & Non-Behavioral `P1`)
 
-No automated fixes required (code is originally clean).
+Автоматические исправления не потребовались (код изначально чист).
 
 ## 3. Detailed Findings & Bugs (`P0`–`P3`)
 
-- **`P3` (покрытие):** [InputDesignAbstract.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/InputDesignAbstract.tsx) проверяется через наследников (`InputDesign`, `InputSocialDesign`); при дальнейшем расширении абстракции полезно добавить прямой тест на `getFieldExtra()` (не блокирует).
+Замечаний нет.

@@ -169,6 +169,26 @@ describe('MaskEmit', () => {
     expect(second.emitsSpy).not.toHaveBeenCalled()
   })
 
+  it('should track incomplete input/change emissions and clear on full emit, reset, or consume', () => {
+    harness.validationItem.value = { status: true, value: '0.23', isFull: false }
+    harness.instance.set('input', new Event('input')).go()
+    expect(harness.instance.consumeIncomplete()).toBe(true)
+    expect(harness.instance.consumeIncomplete()).toBe(false)
+
+    harness.instance.set('change', new Event('change')).go()
+    harness.instance.resetIncomplete()
+    expect(harness.instance.consumeIncomplete()).toBe(false)
+
+    harness.instance.set('input', new Event('input')).go()
+    harness.instance.set('reset', new Event('reset')).go()
+    expect(harness.instance.consumeIncomplete()).toBe(false)
+
+    harness.instance.set('input', new Event('input')).go()
+    harness.validationItem.value = { status: true, value: '1.23', isFull: true }
+    harness.instance.set('input', new Event('input')).go()
+    expect(harness.instance.consumeIncomplete()).toBe(false)
+  })
+
   it('should match public TypeScript method signatures', () => {
     expectTypeOf(harness.instance.set).returns.toEqualTypeOf<MaskEmit>()
     expectTypeOf(harness.instance.isValue).returns.toEqualTypeOf<boolean>()
@@ -176,7 +196,9 @@ describe('MaskEmit', () => {
     expectTypeOf(harness.instance.setType).returns.toEqualTypeOf<MaskEmit>()
     expectTypeOf(harness.instance.reset).returns.toEqualTypeOf<MaskEmit>()
     expectTypeOf(harness.instance.resetEvent).returns.toEqualTypeOf<MaskEmit>()
+    expectTypeOf(harness.instance.resetIncomplete).returns.toEqualTypeOf<MaskEmit>()
     expectTypeOf(harness.instance.resetType).returns.toEqualTypeOf<MaskEmit>()
+    expectTypeOf(harness.instance.consumeIncomplete).returns.toEqualTypeOf<boolean>()
     expectTypeOf(harness.instance.go).returns.toEqualTypeOf<MaskEmit>()
   })
 })

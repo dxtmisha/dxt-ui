@@ -62,6 +62,7 @@ describe('MaskEvent', () => {
 
     mockSelection = {
       getFirst: vi.fn().mockReturnValue(0),
+      getNextKey: vi.fn().mockReturnValue(undefined),
       getShift: vi.fn().mockReturnValue(0)
     } as unknown as MaskSelection
 
@@ -187,6 +188,45 @@ describe('MaskEvent', () => {
     Object.defineProperty(emojiBackspace, 'target', { value: inputElement })
     maskEvent.onKeydown(emojiBackspace)
     expect(mockData.pop).toHaveBeenCalledWith(2, 2)
+  })
+
+  it('should handle onKeydown for Delete on selection, before negative sign/prefix, over delimiters, and at end', () => {
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 3
+    const rangeDelete = new KeyboardEvent('keydown', { key: 'Delete' })
+    Object.defineProperty(rangeDelete, 'target', { value: inputElement })
+    maskEvent.onKeydown(rangeDelete)
+    expect(mockData.pop).toHaveBeenCalledWith(0, 3)
+
+    vi.mocked(mockData.pop).mockClear()
+    vi.mocked(mockSelection.getFirst).mockReturnValue(1)
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 0
+    const prefixDelete = new KeyboardEvent('keydown', { key: 'Delete' })
+    Object.defineProperty(prefixDelete, 'target', { value: inputElement })
+    maskEvent.onKeydown(prefixDelete)
+    expect(mockData.pop).toHaveBeenCalledWith(1, 1)
+
+    vi.mocked(mockData.pop).mockClear()
+    vi.mocked(mockSelection.getFirst).mockReturnValue(0)
+    vi.mocked(mockSelection.getNextKey).mockReturnValueOnce(2)
+    vi.mocked(mockValueBasic.getLength).mockReturnValue(3)
+    inputElement.selectionStart = 1
+    inputElement.selectionEnd = 1
+    const forwardDelete = new KeyboardEvent('keydown', { key: 'Delete' })
+    Object.defineProperty(forwardDelete, 'target', { value: inputElement })
+    maskEvent.onKeydown(forwardDelete)
+    expect(mockSelection.getNextKey).toHaveBeenCalledWith(1)
+    expect(mockData.pop).toHaveBeenCalledWith(2, 3)
+
+    vi.mocked(mockData.pop).mockClear()
+    vi.mocked(mockSelection.getNextKey).mockReturnValueOnce(undefined)
+    inputElement.selectionStart = 3
+    inputElement.selectionEnd = 3
+    const endDelete = new KeyboardEvent('keydown', { key: 'Delete' })
+    Object.defineProperty(endDelete, 'target', { value: inputElement })
+    maskEvent.onKeydown(endDelete)
+    expect(mockData.pop).not.toHaveBeenCalled()
   })
 
   it('should cut only when a non-empty text selection exists and ignore Cmd+X / Ctrl+X with collapsed caret', async () => {

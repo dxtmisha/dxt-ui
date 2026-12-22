@@ -171,33 +171,7 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
    * @returns current instance / текущий экземпляр
    */
   set(value: unknown): this {
-    const multiple = Boolean(executeFunctionRef(this.isMultiple) && this.props.multiple)
-
-    if (
-      multiple
-      || this.isDifference(value)
-    ) {
-      this.item.value = setValues(
-        this.item.value,
-        value as Value,
-        {
-          multiple,
-          maxlength: toNumber(this.props.maxlength)
-        }
-      ) as Value
-
-      const elementValue = this.element?.()?.getElement().value
-
-      if (
-        elementValue
-        && 'setValue' in elementValue
-        && isFunction(elementValue.setValue)
-      ) {
-        elementValue.setValue(this.item.value)
-      }
-    }
-
-    return this
+    return this.applyValue(value, true)
   }
 
   /**
@@ -234,9 +208,18 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
             'value' in data
             && data.value !== undefined
           ) {
-            this.set(data.value)
+            this.applyValue(data.value, false)
           } else if ('target' in data) {
-            this.setByTarget(data.target as FieldElementDom | HTMLSelectElement | null | undefined)
+            const target = data.target as FieldElementDom | HTMLSelectElement | null | undefined
+
+            if (target) {
+              this.applyValue(
+                this.isCheckbox(target)
+                  ? target.checked
+                  : target.value,
+                false
+              )
+            }
           }
 
           if (
@@ -256,7 +239,7 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
 
         break
       default:
-        this.set(eventValue)
+        this.applyValue(eventValue, false)
         break
     }
 
@@ -467,6 +450,49 @@ export class FieldValueInclude<Value = any> extends DesignLifecycleAbstract {
     }
 
     return unref(this.original)
+  }
+
+  /**
+   * Updates the internal value and optionally forwards it to a wrapped element exposing `setValue`.
+   *
+   * Обновляет внутреннее значение и при необходимости передаёт его во вложенный элемент с методом `setValue`.
+   * @param value changeable value / изменяемое значение
+   * @param isSyncElement whether to sync the value back into the wrapped element / нужно ли синхронизировать значение обратно во вложенный элемент
+   * @returns current instance / текущий экземпляр
+   */
+  protected applyValue(
+    value: unknown,
+    isSyncElement: boolean
+  ): this {
+    const multiple = Boolean(executeFunctionRef(this.isMultiple) && this.props.multiple)
+
+    if (
+      multiple
+      || this.isDifference(value)
+    ) {
+      this.item.value = setValues(
+        this.item.value,
+        value as Value,
+        {
+          multiple,
+          maxlength: toNumber(this.props.maxlength)
+        }
+      ) as Value
+
+      if (isSyncElement) {
+        const elementValue = this.element?.()?.getElement().value
+
+        if (
+          elementValue
+          && 'setValue' in elementValue
+          && isFunction(elementValue.setValue)
+        ) {
+          elementValue.setValue(this.item.value)
+        }
+      }
+    }
+
+    return this
   }
 
   /**
