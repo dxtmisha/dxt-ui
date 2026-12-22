@@ -38,6 +38,7 @@
     font: inherit;
     line-height: inherit;
     letter-spacing: inherit;
+    color: inherit;
     text-align: center;
     background-color: transparent;
     border: none;
@@ -74,10 +75,6 @@
         @include ui.subclass('sub') {
           display: flex;
         }
-      }
-
-      &:after {
-        content: "@";
       }
     }
   }

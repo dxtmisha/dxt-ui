@@ -430,7 +430,15 @@ export class Mask extends DesignLogicAbstract<
         this.i('data').goSelection(false)
         this.i('scroll').sync(true)
       }),
-      watch([GeoRef.getStandard(), () => this.props.language], () => control.reset(this.i('value').getValueCache(), true))
+      watch([GeoRef.getStandard(), () => this.props.language], () => {
+        const isNumericEmpty = this.i('type').isCurrencyOrNumber()
+          && !this.i('characterLength').is()
+        const nextValue = isNumericEmpty
+          ? (this.i('format').isNegative() ? '-' : '')
+          : this.i('value').getValueCache()
+
+        control.reset(nextValue, true)
+      })
     )
   }
 

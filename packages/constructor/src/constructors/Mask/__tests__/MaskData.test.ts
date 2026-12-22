@@ -122,10 +122,12 @@ describe('MaskData', () => {
     } as unknown as MaskItem
 
     mockSelection = {
+      set: vi.fn(),
       setByMask: vi.fn(),
       setShift: vi.fn(),
       getFirst: vi.fn().mockReturnValue(0),
       getImmediate: vi.fn().mockReturnValue(0),
+      getNextKey: vi.fn().mockReturnValue(undefined),
       getShift: vi.fn().mockReturnValue(1)
     } as unknown as MaskSelection
 
@@ -240,6 +242,22 @@ describe('MaskData', () => {
     expect(mockCharacter.add).toHaveBeenCalledWith('5')
   })
 
+  it('should insert leading zero before transitioning to fraction group on empty numeric mask', () => {
+    vi.mocked(mockType.isCurrencyOrNumber).mockReturnValue(true)
+    vi.mocked(mockSelection.getNextKey).mockReturnValue(2)
+    vi.mocked(mockMask.getByChar).mockReturnValue(0)
+    vi.mocked(mockRubber.update).mockImplementation(() => {
+      transitionItem.value = 'n'
+      return false
+    })
+    vi.mocked(mockMatch.is).mockReturnValue(false)
+
+    expect(maskData.add(0, '.', true)).toBe(true)
+    expect(mockSelection.set).toHaveBeenCalledWith(0)
+    expect(mockCharacter.add).toHaveBeenCalledWith('0')
+    expect(mockSelection.setByMask).toHaveBeenLastCalledWith(1, true)
+  })
+
   it('should delete characters on pop() and ignore out-of-range boundaries', () => {
     vi.mocked(mockMask.getQuantity).mockReturnValue(2)
     expect(maskData.pop(0, 2, true)).toBe(maskData)
@@ -313,11 +331,46 @@ describe('MaskData', () => {
     expect(mockFormat.isNegative()).toBe(false)
     expect(mockCharacter.pop).not.toHaveBeenCalled()
 
+    maskChars.value = ['-', '9', '9']
+    maskInfo.value = [
+      { index: 0, key: 1, char: '9' },
+      { index: 1, key: 2, char: '9' }
+    ]
+
     maskData.add(0, '-', true)
     expect(mockFormat.isNegative()).toBe(true)
     maskData.pop(0, maskChars.value.length, true)
     expect(mockFormat.isNegative()).toBe(false)
     expect(mockCharacter.pop).toHaveBeenCalled()
+
+    // Partial selection covering only the minus sign clears negative without deleting digits
+    vi.mocked(mockCharacter.pop).mockClear()
+    vi.mocked(mockMask.getQuantity).mockReturnValueOnce(0)
+    maskChars.value = ['-', '9', '9']
+    maskData.add(0, '-', true)
+    maskData.pop(0, 1, true)
+    expect(mockFormat.isNegative()).toBe(false)
+    expect(mockCharacter.pop).not.toHaveBeenCalled()
+
+    // Partial selection starting at minus sign and including digits clears negative and maps caret before resetting sign
+    vi.mocked(mockCharacter.pop).mockClear()
+    vi.mocked(mockSelection.setByMask).mockClear()
+    vi.mocked(mockMask.getQuantity).mockReturnValueOnce(1)
+    maskChars.value = ['-', '9', '9']
+    maskData.add(0, '-', true)
+    maskData.pop(0, 2, true)
+    expect(mockFormat.isNegative()).toBe(false)
+    expect(mockSelection.setByMask).toHaveBeenCalledWith(2)
+    expect(mockCharacter.pop).toHaveBeenCalledTimes(1)
+
+    // Selection not covering minus sign preserves negative state
+    vi.mocked(mockCharacter.pop).mockClear()
+    vi.mocked(mockMask.getQuantity).mockReturnValueOnce(1)
+    maskChars.value = ['-', '9', '9']
+    maskData.add(0, '-', true)
+    maskData.pop(1, 2, true)
+    expect(mockFormat.isNegative()).toBe(true)
+    expect(mockCharacter.pop).toHaveBeenCalledTimes(1)
   })
 
   it('should deduplicate static mask prefix digits in extra() when empty, and preserve non-matching or filled inputs', () => {

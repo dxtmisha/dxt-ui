@@ -28,7 +28,7 @@
     font: inherit;
     line-height: inherit;
     letter-spacing: inherit;
-    color: transparent;
+    color: transparent !important;
     @include ui.color(ui.v('??sys.color'), ui.v('??caretOpacity', 1), null, 'caret-color');
     text-align: ui.v('??sys.align');
 

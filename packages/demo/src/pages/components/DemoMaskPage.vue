@@ -21,6 +21,9 @@ const dateLanguage = ref<string>('en-US')
 const valueTime = ref<string>('')
 const valueNumber = ref<string>('123456')
 const numberLanguage = ref<string>('en-US')
+const valueNumberEmpty = ref<string>('')
+const numberEmptyLanguage = ref<string>('en-US')
+const valueNegativeNumber = ref<string>('-42')
 const valueCurrency = ref<string>('123456.7')
 const currencyCode = ref<string>('EUR')
 const currencyHideFlag = ref<boolean>(false)
@@ -42,7 +45,11 @@ const exposedBasicValue = ref<string>('')
 const exposedActionResult = ref<string>('None')
 const isLifecycleMounted = ref<boolean>(true)
 
-const maskReference = ref<MaskExpose | undefined>()
+type MaskExposeTarget = Omit<MaskExpose, 'elementHtml'> & {
+  elementHtml?: HTMLInputElement
+}
+
+const maskReference = ref<MaskExposeTarget | undefined>()
 const eventsMaskReference = ref<MaskExpose | undefined>()
 const formReference = ref<HTMLFormElement | null>(null)
 
@@ -104,6 +111,12 @@ const onClearExposed = (): void => {
   const result = maskReference.value?.clear()
   exposedActionResult.value = `clear() -> ${String(result)}`
   onUpdateExposed()
+}
+
+const onFocusExposed = (): void => {
+  maskReference.value?.toFocus()
+  const isFocused = document.activeElement === maskReference.value?.elementHtml
+  exposedActionResult.value = `toFocus() -> focused=${String(isFocused)}`
 }
 
 const onTriggerEventsReset = (): void => {
@@ -169,6 +182,14 @@ const onTimeInput = (validation: FieldValidationItem): void => {
 
 const onNumberInput = (validation: FieldValidationItem): void => {
   valueNumber.value = String(validation.value ?? '')
+}
+
+const onNumberEmptyInput = (validation: FieldValidationItem): void => {
+  valueNumberEmpty.value = String(validation.value ?? '')
+}
+
+const onNegativeNumberInput = (validation: FieldValidationItem): void => {
+  valueNegativeNumber.value = String(validation.value ?? '')
 }
 
 const onCurrencyInput = (validation: FieldValidationItem): void => {
@@ -379,8 +400,8 @@ const trackEvent = (name: string, payload?: unknown): void => {
           <DemoBox>
             <D1Mask
               mask="****"
-              check="^[0-9]{4}$"
-              value="12"
+              check="^1234$"
+              value="1299"
               :input-attrs="{ 'aria-label': 'Global check pattern' }"
             />
           </DemoBox>
@@ -566,6 +587,32 @@ const trackEvent = (name: string, payload?: unknown): void => {
           </DemoBox>
           <DemoBox>
             <D1Mask
+              :value="valueNumberEmpty"
+              type="number-format"
+              :fraction="2"
+              :language="numberEmptyLanguage"
+              :input-attrs="{ 'aria-label': 'Interactive empty formatted number mask' }"
+              @input-lite="onNumberEmptyInput"
+            />
+            <DemoFlex>
+              <D1Button label="Empty Number en-US" size="sm" @click="numberEmptyLanguage = 'en-US'"/>
+              <D1Button label="Empty Number ru-RU" size="sm" outline @click="numberEmptyLanguage = 'ru-RU'"/>
+              <D1Button label="Reset Empty Number" size="sm" outline @click="valueNumberEmpty = ''"/>
+            </DemoFlex>
+            <DemoValue label="emptyNumberValue" :value="valueNumberEmpty"/>
+          </DemoBox>
+          <DemoBox>
+            <D1Mask
+              :value="valueNegativeNumber"
+              type="number"
+              :fraction="true"
+              :input-attrs="{ 'aria-label': 'Interactive negative number mask' }"
+              @input-lite="onNegativeNumberInput"
+            />
+            <DemoValue label="negativeNumberValue" :value="valueNegativeNumber"/>
+          </DemoBox>
+          <DemoBox>
+            <D1Mask
               :value="valueCurrency"
               type="currency"
               :currency="currencyCode"
@@ -628,6 +675,7 @@ const trackEvent = (name: string, payload?: unknown): void => {
             <D1Button label="Set 987654" @click="onSetExposed"/>
             <D1Button label="Set Empty" outline @click="onSetEmptyExposed"/>
             <D1Button label="Clear" outline @click="onClearExposed"/>
+            <D1Button label="Focus Mask" outline @click="onFocusExposed"/>
           </DemoFlex>
           <DemoValue label="getValue" :value="exposedValue"/>
           <DemoValue label="getValueBasic" :value="exposedBasicValue"/>

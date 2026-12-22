@@ -127,6 +127,46 @@ describe('InputCodeItemEvent', () => {
     expect(emits).toHaveBeenCalledWith('paste', 0, '9876')
   })
 
+  it('uses event.data for insertText when a filled cell receives input without selection', () => {
+    const { mockValue, mockGo } = createMocks(true)
+    const emits = vi.fn()
+    const eventHandler = new InputCodeItemEvent(
+      { index: 0 },
+      () => mockGo,
+      () => mockValue,
+      emits
+    )
+    const input = document.createElement('input')
+    input.addEventListener('input', eventHandler.onInput)
+
+    mockValue.set('1')
+    input.value = '12'
+    input.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: '2' }))
+    expect(mockValue.get()).toBe('2')
+    expect(input.value).toBe('2')
+    expect(emits).toHaveBeenLastCalledWith('input', 0, '2')
+    expect(mockGo.next).toHaveBeenCalledTimes(1)
+
+    input.value = '22'
+    input.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: '2' }))
+    expect(mockValue.get()).toBe('2')
+    expect(input.value).toBe('2')
+    expect(emits).toHaveBeenLastCalledWith('input', 0, '2')
+    expect(mockGo.next).toHaveBeenCalledTimes(2)
+
+    input.value = '2a'
+    input.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: 'a' }))
+    expect(mockValue.get()).toBe('2')
+    expect(input.value).toBe('2')
+    expect(emits).toHaveBeenCalledTimes(2)
+
+    input.value = '25678'
+    input.dispatchEvent(new InputEvent('input', { inputType: 'insertText', data: '5678' }))
+    expect(mockValue.get()).toBe('2')
+    expect(input.value).toBe('2')
+    expect(emits).toHaveBeenLastCalledWith('paste', 0, '5678')
+  })
+
   it.each([/[0-9]/g, /[0-9]/y])('validates repeated input without mutating %s', (match) => {
     const { mockGo } = createMocks()
     const value = new InputCodeItemValue(shallowRef())

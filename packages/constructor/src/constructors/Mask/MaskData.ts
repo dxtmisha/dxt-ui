@@ -73,6 +73,36 @@ export class MaskData extends DesignLifecycleAbstract {
   }
 
   /**
+   * Resets all values or applies provided value
+   *
+   * Сбрасывает все значения или применяет переданное
+   * @param value new raw value to apply / новое значение для применения
+   * @returns current instance / текущий экземпляр
+   */
+  reset(value = ''): this {
+    this.character().reset()
+    this.rubber().reset()
+    this.format().resetNegative()
+
+    if (isFilled(value, true)) {
+      if (this.type().isCurrencyOrNumber()) {
+        const trimmed = value.trimStart()
+
+        if (trimmed.startsWith('-') || trimmed.startsWith('\u2212')) {
+          this.format().setNegative(true)
+          this.add(0, this.extra(Array.from(trimmed.slice(1))))
+          return this
+        }
+      }
+
+      const chars = this.type().isDate() ? this.date().getValue(value) : value
+      this.add(0, this.extra(Array.from(chars)))
+    }
+
+    return this
+  }
+
+  /**
    * Adds new characters entered by user
    *
    * Добавляет новые символы, вводимые пользователем
@@ -110,13 +140,24 @@ export class MaskData extends DesignLifecycleAbstract {
       )
 
       if (this.rubberTransition().is()) {
-        this.selection().setByMask(
-          this.mask().getByChar(
-            this.rubberTransition().item.value,
-            this.selection().getImmediate()
-          ) + 1,
-          focus
-        )
+        const transitionGroup = this.rubberTransition().item.value
+        const nextPosition = this.mask().getByChar(
+          transitionGroup,
+          this.selection().getImmediate()
+        ) + 1
+
+        if (
+          this.type().isCurrencyOrNumber()
+          && transitionGroup === 'n'
+          && !this.value().info.value.n?.chars.length
+          && this.selection().getNextKey(nextPosition) !== undefined
+        ) {
+          this.selection().set(0)
+          this.character().add('0')
+          update = true
+        }
+
+        this.selection().setByMask(nextPosition, focus)
       }
 
       const groupName = this.character().getFocus()
@@ -138,36 +179,6 @@ export class MaskData extends DesignLifecycleAbstract {
 
     this.goSelection()
     return update
-  }
-
-  /**
-   * Resets all values or applies provided value
-   *
-   * Сбрасывает все значения или применяет переданное
-   * @param value new raw value to apply / новое значение для применения
-   * @returns current instance / текущий экземпляр
-   */
-  reset(value = ''): this {
-    this.character().reset()
-    this.rubber().reset()
-    this.format().resetNegative()
-
-    if (isFilled(value, true)) {
-      if (this.type().isCurrencyOrNumber()) {
-        const trimmed = value.trimStart()
-
-        if (trimmed.startsWith('-') || trimmed.startsWith('\u2212')) {
-          this.format().setNegative(true)
-          this.add(0, this.extra(Array.from(trimmed.slice(1))))
-          return this
-        }
-      }
-
-      const chars = this.type().isDate() ? this.date().getValue(value) : value
-      this.add(0, this.extra(Array.from(chars)))
-    }
-
-    return this
   }
 
   /**
@@ -288,26 +299,33 @@ export class MaskData extends DesignLifecycleAbstract {
       start >= 0
       && end <= this.mask().maxLength.value
     ) {
+      const isNegative = this.type().isCurrencyOrNumber() && this.format().isNegative()
+
       if (
-        this.type().isCurrencyOrNumber()
-        && this.format().isNegative()
-        && (
-          (start === end && start > 0 && start <= this.selection().getFirst())
-          || (start === 0 && end >= this.mask().getLength())
-        )
+        isNegative
+        && start === end
+        && start > 0
+        && start <= this.selection().getFirst()
       ) {
         this.format().resetNegative()
-
-        if (start === end) {
-          this.goSelection()
-          return this
-        }
+        this.goSelection()
+        return this
       }
 
       let quantity = this.mask().getQuantity(start, end)
 
       if (focus) {
         this.selection().setByMask(end)
+      }
+
+      if (
+        isNegative
+        && start < end
+        && this.mask().item.value
+          .slice(start, end)
+          .some(char => char === '-' || char === '\u2212')
+      ) {
+        this.format().resetNegative()
       }
 
       while (quantity--) {

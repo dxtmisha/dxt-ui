@@ -151,6 +151,7 @@ export class MaskInclude<
         currency: props.currency,
         currencyHide: props.currencyHide,
         fraction: props.fraction,
+        fullOnly: props.fullOnly,
         language: props.language,
         type: this.type?.().item,
         visible: props.maskVisible,

@@ -157,11 +157,16 @@ describe('MaskDesign', () => {
     expect(root?.getAttribute('data-test')).toBe('mask')
   })
 
-  it('should expose getValueBasic, getValue, setValue, clear, and elementHtml pointing to input', async () => {
-    const { exposed, emitted } = await mountMaskDesign({
+  it('should expose getValueBasic, getValue, setValue, clear, toFocus, and elementHtml pointing to input', async () => {
+    const { container, exposed, emitted } = await mountMaskDesign({
       mask: '(*)-*',
       value: '1'
     })
+
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    const focusSpy = vi.spyOn(input, 'focus')
+    exposed.toFocus()
+    expect(focusSpy).toHaveBeenCalledTimes(1)
 
     expect(exposed.elementHtml.value?.tagName).toBe('INPUT')
     expect(exposed.getValueBasic()).toBe('(1)-')

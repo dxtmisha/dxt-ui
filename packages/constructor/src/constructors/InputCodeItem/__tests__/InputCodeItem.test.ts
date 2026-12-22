@@ -187,6 +187,7 @@ describe('InputCodeItem (Integration)', () => {
     const input = rootElement.querySelector('input') as HTMLInputElement
     expect(input.getAttribute('aria-disabled')).toBe('true')
     expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('placeholder')).toBe(' ')
     expect(input.disabled).toBe(true)
   })
 })

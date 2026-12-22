@@ -194,8 +194,9 @@ export class InputCodeItem extends DesignLogicAbstract<
       name: this.getName(),
       autocomplete: this.props.autocomplete,
       inputMode: this.props.inputMode,
-      maxLength: 1,
-      placeholder: this.props.disabled ? undefined : this.props.placeholder,
+      placeholder: this.props.hide
+        ? (this.props.disabled || !this.props.placeholder ? ' ' : this.props.placeholder)
+        : (this.props.disabled ? undefined : this.props.placeholder),
       [this.i('go').getKey()]: this.props.index,
       disabled: this.props.disabled,
       tabindex: this.i('tabindex').get(),

@@ -76,13 +76,27 @@ export class InputCodeItemDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
+   * Render of the input element.
    *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed API object / объект экспортируемого API
+   * Рендер элемента ввода.
+   * @returns array of virtual nodes / массив виртуальных нод
    */
-  protected initExpose(): EXPOSE {
-    return this.item.expose as EXPOSE
+  readonly renderInput = (): VNode[] => {
+    return [h('input', this.item.inputBinds)]
+  }
+
+  /**
+   * Render of the hidden block (mask/placeholder) element.
+   *
+   * Рендер скрытого блока (маски/плейсхолдера).
+   * @returns array of virtual nodes / массив виртуальных нод
+   */
+  readonly renderSub = (): VNode[] => {
+    if (this.props.hide) {
+      return [h('span', this.getKeyClass('sub'))]
+    }
+
+    return []
   }
 
   /**
@@ -104,13 +118,13 @@ export class InputCodeItemDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns custom styles map / карта пользовательских стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed API object / объект экспортируемого API
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return this.item.expose as EXPOSE
   }
 
   /**
@@ -140,26 +154,12 @@ export class InputCodeItemDesign<
   }
 
   /**
-   * Render of the input element.
+   * Refinement of the received list of styles.
    *
-   * Рендер элемента ввода.
-   * @returns array of virtual nodes / массив виртуальных нод
+   * Доработка полученного списка стилей.
+   * @returns custom styles map / карта пользовательских стилей
    */
-  readonly renderInput = (): VNode[] => {
-    return [h('input', this.item.inputBinds)]
-  }
-
-  /**
-   * Render of the hidden block (mask/placeholder) element.
-   *
-   * Рендер скрытого блока (маски/плейсхолдера).
-   * @returns array of virtual nodes / массив виртуальных нод
-   */
-  readonly renderSub = (): VNode[] => {
-    if (this.props.hide) {
-      return [h('span', this.getKeyClass('sub'))]
-    }
-
-    return []
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

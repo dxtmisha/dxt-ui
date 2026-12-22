@@ -291,6 +291,74 @@ describe('MaskEvent', () => {
     expect(mockEmit.set).toHaveBeenCalledWith('input', beforeInputEvent)
   })
 
+  it('should suppress input emission on beforeinput for no-op Delete/Backspace while still blocking native edit', () => {
+    // 1. Delete before non-numeric prefix (pop does not mutate control.basic)
+    vi.mocked(mockSelection.getFirst).mockReturnValue(4)
+    controlBasicValue.value = '+7 (999)'
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 0
+    const prefixDelete = new KeyboardEvent('keydown', { key: 'Delete' })
+    Object.defineProperty(prefixDelete, 'target', { value: inputElement })
+    maskEvent.onKeydown(prefixDelete)
+
+    vi.mocked(mockEmit.set).mockClear()
+    const beforePrefixDelete = new InputEvent('beforeinput', { cancelable: true, inputType: 'deleteContentForward' })
+    Object.defineProperty(beforePrefixDelete, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(beforePrefixDelete)
+    expect(beforePrefixDelete.defaultPrevented).toBe(true)
+    expect(mockEmit.set).not.toHaveBeenCalledWith('input', beforePrefixDelete)
+
+    // 2. Backspace at first special key when value does not change
+    inputElement.selectionStart = 4
+    inputElement.selectionEnd = 4
+    const firstBackspace = new KeyboardEvent('keydown', { key: 'Backspace' })
+    Object.defineProperty(firstBackspace, 'target', { value: inputElement })
+    maskEvent.onKeydown(firstBackspace)
+
+    vi.mocked(mockEmit.set).mockClear()
+    const beforeFirstBackspace = new InputEvent('beforeinput', { cancelable: true, inputType: 'deleteContentBackward' })
+    Object.defineProperty(beforeFirstBackspace, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(beforeFirstBackspace)
+    expect(beforeFirstBackspace.defaultPrevented).toBe(true)
+    expect(mockEmit.set).not.toHaveBeenCalledWith('input', beforeFirstBackspace)
+
+    // 3. Delete at end of value (nextKey undefined)
+    vi.mocked(mockSelection.getFirst).mockReturnValue(0)
+    vi.mocked(mockSelection.getNextKey).mockReturnValueOnce(undefined)
+    inputElement.selectionStart = 3
+    inputElement.selectionEnd = 3
+    const endDelete = new KeyboardEvent('keydown', { key: 'Delete' })
+    Object.defineProperty(endDelete, 'target', { value: inputElement })
+    maskEvent.onKeydown(endDelete)
+
+    vi.mocked(mockEmit.set).mockClear()
+    const beforeEndDelete = new InputEvent('beforeinput', { cancelable: true, inputType: 'deleteContentForward' })
+    Object.defineProperty(beforeEndDelete, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(beforeEndDelete)
+    expect(beforeEndDelete.defaultPrevented).toBe(true)
+    expect(mockEmit.set).not.toHaveBeenCalledWith('input', beforeEndDelete)
+
+    // 4. Delete before negative sign that DOES mutate control.basic must emit input
+    vi.mocked(mockSelection.getFirst).mockReturnValue(1)
+    controlBasicValue.value = '-12'
+    vi.mocked(mockData.pop).mockImplementationOnce(() => {
+      controlBasicValue.value = '12'
+      return mockData
+    })
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 0
+    const minusDelete = new KeyboardEvent('keydown', { key: 'Delete' })
+    Object.defineProperty(minusDelete, 'target', { value: inputElement })
+    maskEvent.onKeydown(minusDelete)
+
+    vi.mocked(mockEmit.set).mockClear()
+    const beforeMinusDelete = new InputEvent('beforeinput', { cancelable: true, inputType: 'deleteContentForward' })
+    Object.defineProperty(beforeMinusDelete, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(beforeMinusDelete)
+    expect(beforeMinusDelete.defaultPrevented).toBe(true)
+    expect(mockEmit.set).toHaveBeenCalledWith('input', beforeMinusDelete)
+  })
+
   it('should handle onChange by resetting value and emitting change', () => {
     const changeEvent = new Event('change')
     Object.defineProperty(changeEvent, 'target', { value: inputElement })
@@ -343,6 +411,23 @@ describe('MaskEvent', () => {
       group: 'clipboard',
       code: 'error'
     }))
+
+    // Ignore resolved paste when input becomes disabled or readOnly asynchronously
+    vi.mocked(mockData.add).mockClear()
+    vi.mocked(mockEmit.set).mockClear()
+    let resolveClipboard!: (text: string) => void
+    clipboardSpy.mockReturnValueOnce(new Promise<string>((resolve) => {
+      resolveClipboard = resolve
+    }))
+    const asyncPaste = new Event('paste', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(asyncPaste, 'target', { value: inputElement })
+    maskEvent.onPaste(asyncPaste)
+    inputElement.readOnly = true
+    resolveClipboard('99')
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(mockData.add).not.toHaveBeenCalled()
+    expect(mockEmit.set).not.toHaveBeenCalledWith('paste', asyncPaste)
   })
 
   it('should handle onAnimationstart for browser autofill', () => {

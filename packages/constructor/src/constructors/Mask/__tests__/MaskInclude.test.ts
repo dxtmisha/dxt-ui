@@ -21,6 +21,7 @@ describe('MaskInclude', () => {
       name: 'phoneInput',
       currency: 'USD',
       fraction: 2,
+      fullOnly: true,
       language: 'ru-RU',
       modelValue: '123'
     })
@@ -96,6 +97,7 @@ describe('MaskInclude', () => {
     expect(stringBindings.name).toBe('phoneInput')
     expect(stringBindings.currency).toBe('USD')
     expect(stringBindings.fraction).toBe(2)
+    expect(stringBindings.fullOnly).toBe(true)
     expect(stringBindings.language).toBe('ru-RU')
     expect(stringBindings.value).toBe('123')
     expect(stringBindings.mask).toBe('+1 (___) ___-____')
@@ -139,6 +141,7 @@ describe('MaskInclude', () => {
         visible: false,
         currency: 'EUR',
         fraction: 4,
+        fullOnly: true,
         language: 'de-DE'
       },
       maskAttrs: {
@@ -153,6 +156,7 @@ describe('MaskInclude', () => {
     expect(bindings.currency).toBe('EUR')
     expect(bindings.currencyHide).toBe(true)
     expect(bindings.fraction).toBe(4)
+    expect(bindings.fullOnly).toBe(true)
     expect(bindings.language).toBe('de-DE')
     expect(bindings.name).toBe('customMaskName')
   })

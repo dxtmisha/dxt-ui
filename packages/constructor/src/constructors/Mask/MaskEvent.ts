@@ -45,6 +45,8 @@ export class MaskEvent {
   protected isKeydown: boolean = false
   /** Paste event presence flag / Флаг наличия события вставки */
   protected isPaste: boolean = false
+  /** Skips emitting input on beforeinput when a handled keydown was a no-op / Пропускает отправку input в beforeinput, если обработанное нажатие не изменило значение */
+  protected skipChange: boolean = false
 
   /**
    * Constructor
@@ -126,6 +128,7 @@ export class MaskEvent {
     if (this.isBlocked(event)) {
       this.isKeydown = false
       this.unidentified = undefined
+      this.skipChange = false
       return
     }
 
@@ -153,16 +156,28 @@ export class MaskEvent {
 
     if (this.isKey(event)) {
       this.isKeydown = true
+      this.skipChange = false
 
       if (event.key === 'Backspace') {
         if (start > 0 || start !== end) {
-          this.data().pop(start, end)
+          if (start === end && start <= this.selection().getFirst()) {
+            const beforeValue = this.control().basic.value
+            this.data().pop(start, end)
+            this.skipChange = beforeValue === this.control().basic.value
+          } else {
+            this.data().pop(start, end)
+          }
+        } else {
+          this.skipChange = true
         }
       } else if (event.key === 'Delete') {
         if (start !== end) {
           this.data().pop(start, end)
         } else if (start < this.selection().getFirst()) {
-          this.data().pop(this.selection().getFirst(), this.selection().getFirst())
+          const firstKey = this.selection().getFirst()
+          const beforeValue = this.control().basic.value
+          this.data().pop(firstKey, firstKey)
+          this.skipChange = beforeValue === this.control().basic.value
         } else {
           const nextKey = this.selection().getNextKey(start)
 
@@ -171,6 +186,8 @@ export class MaskEvent {
             && nextKey < this.valueBasic().getLength()
           ) {
             this.data().pop(nextKey, nextKey + 1)
+          } else {
+            this.skipChange = true
           }
         }
       } else if (Array.from(event.key).length <= 1) {
@@ -187,6 +204,7 @@ export class MaskEvent {
       }
     } else {
       this.isKeydown = false
+      this.skipChange = false
       this.unidentified = info
     }
   }
@@ -235,7 +253,11 @@ export class MaskEvent {
       && this.isKeydown
       && !this.unidentified
     ) {
-      this.makeChange(event)
+      if (!this.skipChange) {
+        this.makeChange(event)
+      }
+
+      this.skipChange = false
       eventStopPropagation(event)
     }
   }
@@ -255,6 +277,7 @@ export class MaskEvent {
     ) {
       this.unidentified = undefined
       this.isKeydown = false
+      this.skipChange = false
       return
     }
 
@@ -319,6 +342,12 @@ export class MaskEvent {
 
     getClipboardData(event)
       .then((data) => {
+        this.isPaste = false
+
+        if (this.isBlocked(event)) {
+          return
+        }
+
         const text = Array.from(data)
 
         if (start === end) {
@@ -329,7 +358,6 @@ export class MaskEvent {
             .add(this.selection().getShift(), this.data().extra(text))
         }
 
-        this.isPaste = false
         this.makeChange(event)
         this.emit()
           .set('paste', event)
@@ -355,6 +383,7 @@ export class MaskEvent {
     if (this.isBlocked(event)) {
       this.unidentified = undefined
       this.isKeydown = false
+      this.skipChange = false
       return
     }
 

@@ -187,6 +187,16 @@ describe('MaskEmit', () => {
     harness.validationItem.value = { status: true, value: '1.23', isFull: true }
     harness.instance.set('input', new Event('input')).go()
     expect(harness.instance.consumeIncomplete()).toBe(false)
+
+    // Imperative reset clears stale deferred input/change event so subsequent go() does not re-emit it
+    harness.emitsSpy.mockClear()
+    harness.validationItem.value = { status: true, value: '0.23', isFull: false }
+    harness.instance.set('input', new Event('input'))
+    harness.instance.set('reset', new Event('reset')).go()
+    harness.instance.go()
+    expect(harness.emitsSpy).toHaveBeenCalledTimes(1)
+    expect(harness.emitsSpy).toHaveBeenCalledWith('reset', expect.any(Event), undefined)
+    expect(harness.instance.consumeIncomplete()).toBe(false)
   })
 
   it('should match public TypeScript method signatures', () => {

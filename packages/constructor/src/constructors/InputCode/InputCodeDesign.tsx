@@ -145,16 +145,6 @@ export class InputCodeDesign<
   }
 
   /**
-   * Initializes exposed methods and properties of the component.
-   *
-   * Инициализирует методы и свойства компонента, доступные извне.
-   * @returns object with exposed methods / объект с открытыми методами
-   */
-  protected initExpose(): EXPOSE {
-    return this.item.expose as EXPOSE
-  }
-
-  /**
    * Resolves and modifies CSS classes for the component.
    *
    * Получает и дорабатывает список классов для компонента.
@@ -172,13 +162,13 @@ export class InputCodeDesign<
   }
 
   /**
-   * Resolves and modifies inline styles for the component.
+   * Initializes exposed methods and properties of the component.
    *
-   * Получает и дорабатывает список стилей для компонента.
-   * @returns map of inline styles / карта встроенных стилей
+   * Инициализирует методы и свойства компонента, доступные извне.
+   * @returns object with exposed methods / объект с открытыми методами
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return this.item.expose as EXPOSE
   }
 
   /**
@@ -216,5 +206,15 @@ export class InputCodeDesign<
       ),
       children
     )
+  }
+
+  /**
+   * Resolves and modifies inline styles for the component.
+   *
+   * Получает и дорабатывает список стилей для компонента.
+   * @returns map of inline styles / карта встроенных стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

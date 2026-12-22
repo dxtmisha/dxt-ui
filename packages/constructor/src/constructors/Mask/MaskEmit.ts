@@ -37,6 +37,19 @@ export class MaskEmit {
   }
 
   /**
+   * Checks whether extra data (validation) should be generated for current event.
+   *
+   * Проверяет, нужно ли генерировать дополнительные данные (валидацию) для текущего события.
+   * @param type event name to check / проверяемое название события
+   * @returns true if validation data is required / true, если нужны данные валидации
+   */
+  isValue(
+    type: (string & keyof MaskEmits) | undefined = this.type ?? this.deferredType
+  ): boolean {
+    return type === 'input' || type === 'change'
+  }
+
+  /**
    * Sets both event type and native event object.
    *
    * Устанавливает одновременно тип события и объект события.
@@ -52,19 +65,6 @@ export class MaskEmit {
     this.setEvent(event)
 
     return this
-  }
-
-  /**
-   * Checks whether extra data (validation) should be generated for current event.
-   *
-   * Проверяет, нужно ли генерировать дополнительные данные (валидацию) для текущего события.
-   * @param type event name to check / проверяемое название события
-   * @returns true if validation data is required / true, если нужны данные валидации
-   */
-  isValue(
-    type: (string & keyof MaskEmits) | undefined = this.type ?? this.deferredType
-  ): boolean {
-    return type === 'input' || type === 'change'
   }
 
   /**
@@ -128,6 +128,17 @@ export class MaskEmit {
   }
 
   /**
+   * Resets the incomplete emit tracking flag.
+   *
+   * Сбрасывает флаг отслеживания неполной отправки значения.
+   * @returns current instance / текущий экземпляр
+   */
+  resetIncomplete(): this {
+    this.incomplete = false
+    return this
+  }
+
+  /**
    * Resets stored event type.
    *
    * Сбрасывает сохранённый тип события.
@@ -138,17 +149,6 @@ export class MaskEmit {
     this.deferredType = undefined
     this.deferredEvent = undefined
 
-    return this
-  }
-
-  /**
-   * Resets the incomplete emit tracking flag.
-   *
-   * Сбрасывает флаг отслеживания неполной отправки значения.
-   * @returns current instance / текущий экземпляр
-   */
-  resetIncomplete(): this {
-    this.incomplete = false
     return this
   }
 
@@ -205,6 +205,8 @@ export class MaskEmit {
         this.deferredEvent = undefined
       } else if (type === 'reset') {
         this.incomplete = false
+        this.deferredType = undefined
+        this.deferredEvent = undefined
       }
 
       this.type = undefined

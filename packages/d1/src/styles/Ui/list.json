@@ -9896,7 +9896,7 @@
           "paddingX": {
             "name": "--d1-inputCodeItem-paddingX",
             "type": "var",
-            "value": "{sys.spacing.sm}"
+            "value": "{sys.spacing.x}"
           },
           "size": {
             "name": "&--size",

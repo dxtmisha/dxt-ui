@@ -1,28 +1,30 @@
-# Код-ревью: `Input.ts` (`packages/constructor/src/constructors/Input/Input.ts`)
+# Код-ревью файла: `Input.ts` (`packages/constructor/src/constructors/Input/Input.ts`)
 
 ## 1. Executive Summary & Quality Score
 
-- **Оценка:** **99 → 100 / 100 (A)** (исправлено `NaN` при передаче в `MaskInclude`)
-- **Гейт:** **Fast Track** (`0` `P0`, `0` `P1`)
+- **Оценка:** **100 / 100 (A)** (полная регрессия, `2026-12-22`)
+- **Гейт:** **Fast Track** (`0` `P0`, `0` `P1`, `0` `P2`)
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
-| Architecture & Modularity | A | Чистый оркестратор `DesignLogicAbstract` с 18 подконструкторами в алфавитном порядке |
-| Dependencies & Usages | A | Все 4 изменённых зависимости (`FieldElementInclude`, `FieldEventInclude`, `FieldFormInclude`, `MaskInclude`) перепроверены — `100/100` |
-| Modernity vs Legacy | A | Ленивые фабрики `() => this.i(...)`, `canCreate` для `form` и `password`, `mergeProps` в `binds` |
-| Component / Class / Hook Design | A | Канонический порядок ключей `InputConstructors` и `constructorItems`, нет прокси-геттеров |
-| Security | A | Нет инъекций, XSS или ReDoS |
-| Accessibility & ARIA | A | Проброс `ariaLabel` пароля, `describedby`/`invalid` через `Field`, `toFocus()` в `form` |
-| SSR & Isomorphism | A | Нет браузерных глобалов |
-| Memory Safety | A | Осознанный eager-старт только для `event`, `validation`, `form`; остальные ленивые |
-| Bugs & Edge Cases | A | `isNull(...)` сохраняет `0` и `''` при передаче в `MaskInclude`; смена `type` между `password` и `text` безопасна |
-| Unit Tests | A | `Input.unit.test.ts` и `Input.test.ts` полностью покрывают ленивость, `0`, `'0'`, `password`, `match`, `form`, `Mask` |
-| Project Rules | A | Двуязычный JSDoc, без `any`, без сокращений и алиасов |
+| Architecture & Modularity | A | Чистый оркестратор `DesignLogicAbstract` из 18 ленивых зависимостей (`constructorItems`) |
+| Dependencies & Usages | A | Ключи `constructorItems` и `InputConstructors` строго по алфавиту; DI через `constructors?: Partial<InputConstructors>` |
+| Modernity vs Legacy | A | `mergeProps`, ленивые геттеры `() => this.i(...)`, `callInstance` для `canCreate`-зависимостей (`form`, `password`) |
+| Component / Class / Hook Design | A | Порядок членов соблюдён (`constructorItems` → `constructor` → `get binds` → `protected toMaskValue`) |
+| Security | A | Нет опасного рендеринга, `eval`, ReDoS или prototype pollution |
+| Accessibility & ARIA | A | Локализованные `TextInclude` тексты для `match` и `password`; `attributes` + `validation` синхронизированы |
+| SSR & Isomorphism | A | Нулевой прямой доступ к `window`/`document`; проверено `Input.ssr.test.ts` (`4/4`) |
+| Memory Safety | A | Очистка подписок/формы управляется через `DesignLogicAbstract` и `effectScope` |
+| Bugs & Edge Cases | A | `toMaskValue()` отбрасывает `null`, `undefined`, `NaN`, сохраняя `0`, `''` и строку `'NaN'`; `checkbox`/`radio` нормализуются в `text`; `inputAttrs.onInput` безопасно объединяется через `mergeProps` |
+| Unit Tests | A | `Input.unit.test.ts` (`12/12`), `Input.test.ts` (`11/11`) |
+| Project Rules | A | Двуязычный JSDoc, без `any`, без сокращений и алиасов, `<Name>Constructors` объявлен локально в `Input.ts` |
 
 ## 2. Applied Immediate Fixes (`P2` & Non-Behavioral `P1`)
 
-- [Input.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/Input.ts) — добавлен метод `protected toMaskValue(value?: NumberOrString | null): string | undefined` (`isNull(value) || Number.isNaN(value) ? undefined : String(value)`), добавлен тест в [Input.unit.test.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/__tests__/Input.unit.test.ts).
+Автоматические исправления не потребовались (код изначально чист).
 
 ## 3. Detailed Findings & Bugs (`P0`–`P3`)
 
-- **`P3` (семантика `maxlength` для числовых полей):** в [Input.ts:145](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/Input.ts#L145) `maxlength: this.props.maxlength ?? this.props.max` передаёт числовой `max` (например `100`) в `FieldCounter` как лимит длины строки. Это осознанное изменение автора (`fd8510f97`: *«Исправлена работа maxlength в Input»*), оставлено без изменений.
+- **Заметка `P3` (подтверждённое поведение, не менять):**
+  1. [Input.ts:145](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/Input.ts#L145) — `maxlength: this.props.maxlength ?? this.props.max` (намеренное поведение из `fd8510f97`).
+  2. [Input.ts:240](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Input/Input.ts#L240) — `isZeroTrue = true` в `FieldValueInclude`: числовой `0` считается заполненным, что также удерживает `d1-field--isValue` при частичном вводе (`-0.00`) и предотвращает наложение плавающего `label` на текст.

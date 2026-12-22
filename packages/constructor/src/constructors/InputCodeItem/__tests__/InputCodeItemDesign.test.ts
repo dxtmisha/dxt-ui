@@ -133,7 +133,7 @@ describe('InputCodeItemDesign', () => {
       expect(input.name).toBe('verify-code__2')
       expect(input.autocomplete).toBe('one-time-code')
       expect(input.inputMode).toBe('numeric')
-      expect(input.maxLength).toBe(1)
+      expect(input.getAttribute('maxlength')).toBeNull()
       expect(input.placeholder).toBe('_')
       expect(input.getAttribute('data-code')).toBe('2')
       expect(input.getAttribute('tabindex')).toBe('0')
@@ -239,6 +239,26 @@ describe('InputCodeItemDesign', () => {
       expect(input.getAttribute('placeholder')).toBe('*')
       expect(input.getAttribute('aria-disabled')).toBeNull()
       expect(input.getAttribute('aria-invalid')).toBeNull()
+    })
+
+    it('should preserve a space placeholder when hide is enabled with disabled or empty placeholder', async () => {
+      const { rootElement, reactiveProps } = mountDesign({
+        placeholder: '*',
+        hide: true,
+        disabled: true
+      })
+
+      const input = rootElement.querySelector('input') as HTMLInputElement
+      expect(input.getAttribute('placeholder')).toBe(' ')
+
+      reactiveProps.disabled = false
+      reactiveProps.placeholder = ''
+      await nextTick()
+      expect(input.getAttribute('placeholder')).toBe(' ')
+
+      reactiveProps.placeholder = '*'
+      await nextTick()
+      expect(input.getAttribute('placeholder')).toBe('*')
     })
   })
 

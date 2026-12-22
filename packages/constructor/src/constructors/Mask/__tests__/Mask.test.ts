@@ -564,6 +564,132 @@ describe('Mask (integration)', () => {
     expect(exposed.getValue()).toBe('2026-09-23')
   })
 
+  it('should preserve empty state and lone minus sign when switching language on number-format mask', async () => {
+    vi.useFakeTimers()
+    const { container, props, exposed } = await mountMask({
+      type: 'number-format',
+      fraction: 2,
+      language: 'en-US'
+    })
+
+    const root = container.querySelector('.d1-mask')!
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    expect(input.value).toBe('0.00')
+    expect(root.classList.contains('d1-mask--value')).toBe(false)
+
+    props.language = 'ru-RU'
+    await nextTick()
+    expect(input.value).toBe('0,00')
+    expect(root.classList.contains('d1-mask--value')).toBe(false)
+
+    input.dispatchEvent(new FocusEvent('focus'))
+    input.setSelectionRange(0, 0)
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: '-', bubbles: true }))
+    input.dispatchEvent(new InputEvent('beforeinput', { data: '-', bubbles: true }))
+    await nextTick()
+    vi.runAllTimers()
+    await nextTick()
+    expect(input.value).toBe('-0,00')
+    expect(root.classList.contains('d1-mask--value')).toBe(false)
+
+    props.language = 'en-US'
+    await nextTick()
+    expect(input.value).toBe('-0.00')
+    expect(root.classList.contains('d1-mask--value')).toBe(false)
+    expect(exposed.getValue()).toBe('-0')
+    vi.useRealTimers()
+  })
+
+  it('should clear negative sign when deleting a partial selection covering minus and replacing with a digit', async () => {
+    vi.useFakeTimers()
+    const { container, exposed } = await mountMask({
+      type: 'number-format',
+      fraction: 2,
+      language: 'en-US',
+      value: '-12.34'
+    })
+
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    expect(input.value).toBe('-12.34')
+
+    input.dispatchEvent(new FocusEvent('focus'))
+    input.setSelectionRange(0, 3)
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: '5', bubbles: true }))
+    input.dispatchEvent(new InputEvent('beforeinput', { data: '5', bubbles: true }))
+    await nextTick()
+    vi.runAllTimers()
+    await nextTick()
+
+    expect(input.value).toBe('5.34')
+    expect(exposed.getValue()).toBe('5.34')
+
+    input.setSelectionRange(0, 0)
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: '-', bubbles: true }))
+    input.dispatchEvent(new InputEvent('beforeinput', { data: '-', bubbles: true }))
+    await nextTick()
+    vi.runAllTimers()
+    await nextTick()
+    expect(input.value).toBe('-5.34')
+
+    input.setSelectionRange(0, 1)
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', bubbles: true }))
+    input.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true }))
+    await nextTick()
+    vi.runAllTimers()
+    await nextTick()
+    expect(input.value).toBe('5.34')
+    expect(exposed.getValue()).toBe('5.34')
+
+    vi.useRealTimers()
+  })
+
+  it('should auto-insert leading zero when typing decimal separator first on empty numeric mask (negative and positive)', async () => {
+    vi.useFakeTimers()
+    const { container, exposed } = await mountMask({
+      type: 'number-format',
+      fraction: true,
+      language: 'en-US'
+    })
+
+    const input = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    input.dispatchEvent(new FocusEvent('focus'))
+    input.setSelectionRange(0, 0)
+
+    for (const key of ['-', '.', '2', '3']) {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      input.dispatchEvent(new InputEvent('beforeinput', { data: key, bubbles: true }))
+      await nextTick()
+      vi.runAllTimers()
+      await nextTick()
+    }
+
+    expect(input.value).toBe('-0.23')
+    expect(exposed.getValue()).toBe('-0.23')
+
+    const { container: ruContainer, exposed: ruExposed } = await mountMask({
+      type: 'number-format',
+      fraction: 2,
+      language: 'ru-RU'
+    })
+
+    const ruInput = ruContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+    ruInput.dispatchEvent(new FocusEvent('focus'))
+    ruInput.setSelectionRange(0, 0)
+
+    for (const key of [',', '2', '3']) {
+      ruInput.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      ruInput.dispatchEvent(new InputEvent('beforeinput', { data: key, bubbles: true }))
+      await nextTick()
+      vi.runAllTimers()
+      await nextTick()
+    }
+
+    expect(ruInput.value).toBe('0,23')
+    expect(ruExposed.getValue()).toBe('0.23')
+
+    vi.useRealTimers()
+  })
+
   it('should render, edit, and backspace 4-byte Unicode emoji surrogate pairs without U+FFFD replacement', async () => {
     vi.useFakeTimers()
     const { container, exposed } = await mountMask({

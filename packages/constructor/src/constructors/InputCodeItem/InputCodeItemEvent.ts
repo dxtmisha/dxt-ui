@@ -95,7 +95,11 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
     const input = event.target as HTMLInputElement
 
     if (event.inputType !== 'insertFromComposition' || input.value !== this.value().get()) {
-      this.commit(input, input.value)
+      const text = event.inputType === 'insertText' && event.data
+        ? event.data
+        : input.value
+
+      this.commit(input, text)
     }
   }
 
@@ -222,6 +226,11 @@ export class InputCodeItemEvent extends DesignLifecycleAbstract {
     }
 
     value.set(text)
+
+    if (input.value !== value.get()) {
+      input.value = value.get()
+    }
+
     this.emits?.('input', this.getIndex(), text)
 
     if (value.is()) {
