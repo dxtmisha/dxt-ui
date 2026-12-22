@@ -96,8 +96,8 @@ export const wikiTechnical: StorybookArgsToList = {
     options: {
       category: StorybookCategory.technical,
       description: {
-        en: 'The window will be displayed inside the current parent element',
-        ru: 'Окно будет отображаться внутри текущего родительского элемента'
+        en: 'Showcase mode: displays the window inside the current parent element and prevents closing via user interactions',
+        ru: 'Режим витрины: отображает окно внутри текущего родительского элемента и запрещает его закрытие действиями пользователя'
       }
     },
     hide: true

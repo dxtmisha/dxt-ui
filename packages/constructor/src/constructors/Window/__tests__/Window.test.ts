@@ -159,9 +159,9 @@ function getWindowEvents(emits: ReturnType<typeof vi.fn>): WindowEmitOptions[] {
  *
  * Завершает переход закрытия, отправляя transitionend на главный элемент.
  */
-async function finishClosing(): Promise<void> {
+async function finishClosing(mainElement: HTMLDivElement | null = getMain()): Promise<void> {
   await flush(32)
-  getMain()?.dispatchEvent(new Event('transitionend'))
+  mainElement?.dispatchEvent(new Event('transitionend'))
   await flush(200)
 }
 
@@ -401,6 +401,245 @@ describe('Window (integration)', () => {
       await flush()
 
       expect(exposed.getOpen()).toBe(false)
+    })
+
+    it('should prevent Escape from closing parent window while a closeOnEsc:false or persistent child is open', async () => {
+      const parentWindow = mountWindow({ closeOnEsc: true })
+      const childWindow = mountWindow({ closeOnEsc: false })
+      await flush()
+
+      await parentWindow.exposed.toOpen()
+      await flush()
+      await childWindow.exposed.toOpen()
+      await flush()
+
+      expect(parentWindow.exposed.getOpen()).toBe(true)
+      expect(childWindow.exposed.getOpen()).toBe(true)
+
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }))
+      await flush()
+
+      expect(childWindow.exposed.getOpen()).toBe(true)
+      expect(parentWindow.exposed.getOpen()).toBe(true)
+
+      await childWindow.exposed.toClose()
+      await finishClosing(childWindow.exposed.elementHtml.value ?? null)
+      expect(childWindow.exposed.getOpen()).toBe(false)
+
+      // Also verify persistent child blocks parent Escape until closed
+      const persistentChild = mountWindow({ persistent: true })
+      await flush()
+      await persistentChild.exposed.toOpen()
+      await flush()
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }))
+      await flush()
+      expect(persistentChild.exposed.getOpen()).toBe(true)
+      expect(parentWindow.exposed.getOpen()).toBe(true)
+
+      await persistentChild.exposed.toClose()
+      await finishClosing(persistentChild.exposed.elementHtml.value ?? null)
+      expect(persistentChild.exposed.getOpen()).toBe(false)
+
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }))
+      await finishClosing(parentWindow.exposed.elementHtml.value ?? null)
+
+      expect(parentWindow.exposed.getOpen()).toBe(false)
+    })
+
+    it('should never close embedded showcase window on control re-click, backdrop click, close button, or Escape', async () => {
+      const { exposed } = mountWindow({ embedded: true, closeButton: true })
+      await flush()
+
+      getControl().click()
+      await flush()
+      expect(exposed.getOpen()).toBe(true)
+
+      // Control re-click
+      getControl().click()
+      await flush()
+      expect(exposed.getOpen()).toBe(true)
+
+      // Close button / backdrop click
+      getMain()!.querySelector<HTMLElement>('.d1-window__close')?.click()
+      await flush()
+      getMain()!.click()
+      await flush()
+      expect(exposed.getOpen()).toBe(true)
+
+      // Escape key
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }))
+      await flush()
+      expect(exposed.getOpen()).toBe(true)
+    })
+
+    it('should keep menu -> modal -> modal parents open on L3 scrim click while collapsing menu -> menu -> menu leaf clicks', async () => {
+      const createNestedApp = (middleProps: WindowPropsBasic, leafProps: WindowPropsBasic, isMiddleMenu: boolean) => {
+        const container = document.createElement('div')
+        document.body.appendChild(container)
+
+        let exposedLevel1!: WindowExpose & { elementHtml: Ref<HTMLDivElement | undefined> }
+        let exposedLevel2!: WindowExpose & { elementHtml: Ref<HTMLDivElement | undefined> }
+        let exposedLevel3!: WindowExpose & { elementHtml: Ref<HTMLDivElement | undefined> }
+
+        const Level3 = defineComponent({
+          inheritAttrs: false,
+          setup() {
+            const design = new WindowDesign<
+              WindowComponents,
+              WindowExpose,
+              WindowClasses,
+              WindowPropsBasic
+            >(
+              'd1.window',
+              reactive<WindowPropsBasic>({ ...defaultsWindow, ...leafProps } as WindowPropsBasic),
+              { classes: computed(() => ({ main: { 'd1-window': true } })) }
+            )
+            exposedLevel3 = design.expose() as typeof exposedLevel3
+            return design.render()
+          }
+        })
+
+        const Level2 = defineComponent({
+          inheritAttrs: false,
+          setup() {
+            const design = new WindowDesign<
+              WindowComponents,
+              WindowExpose,
+              WindowClasses,
+              WindowPropsBasic
+            >(
+              'd1.window',
+              reactive<WindowPropsBasic>({ ...defaultsWindow, ...middleProps } as WindowPropsBasic),
+              { classes: computed(() => ({ main: { 'd1-window': true } })) }
+            )
+            exposedLevel2 = design.expose() as typeof exposedLevel2
+            return design.render()
+          }
+        })
+
+        const Level1 = defineComponent({
+          inheritAttrs: false,
+          setup() {
+            const design = new WindowDesign<
+              WindowComponents,
+              WindowExpose,
+              WindowClasses,
+              WindowPropsBasic
+            >(
+              'd1.window',
+              reactive<WindowPropsBasic>({ ...defaultsWindow } as WindowPropsBasic),
+              { classes: computed(() => ({ main: { 'd1-window': true } })) }
+            )
+            exposedLevel1 = design.expose() as typeof exposedLevel1
+            return design.render()
+          }
+        })
+
+        const Root = defineComponent({
+          setup() {
+            return () => h(Level1, {}, {
+              control: (control: WindowControlItem) => h('button', { ...control.binds, 'data-test': 'ctrl-l1' }, 'L1'),
+              default: () => h(Level2, {}, {
+                control: (control: WindowControlItem) => h('button', { ...control.binds, 'data-test': 'ctrl-l2' }, 'L2'),
+                default: () => h(Level3, {}, {
+                  control: (control: WindowControlItem) => h('button', { ...control.binds, 'data-test': 'ctrl-l3' }, 'L3'),
+                  default: () => h('button', { 'data-test': 'leaf-l3' }, 'Leaf')
+                })
+              })
+            })
+          }
+        })
+
+        const originalGetComputedStyle = window.getComputedStyle
+        vi.spyOn(window, 'getComputedStyle').mockImplementation((targetElement: Element, pseudoElement?: string | null) => {
+          const baseStyle = originalGetComputedStyle.call(window, targetElement, pseudoElement)
+          const dataWindow = (targetElement as HTMLElement).dataset?.window
+          let bodyType = ''
+          if (dataWindow === exposedLevel1?.elementHtml.value?.dataset.window || dataWindow === exposedLevel3?.elementHtml.value?.dataset.window) {
+            bodyType = '--MENU--'
+          } else if (dataWindow === exposedLevel2?.elementHtml.value?.dataset.window) {
+            bodyType = isMiddleMenu ? '--MENU--' : '--MODAL--'
+          }
+          if (!bodyType) {
+            return baseStyle
+          }
+          return new Proxy(baseStyle, {
+            get(target, prop) {
+              if (prop === 'getPropertyValue') {
+                return (name: string) => (name === '--sys-type-body' ? bodyType : baseStyle.getPropertyValue(name))
+              }
+              const value = Reflect.get(target, prop)
+              return typeof value === 'function' ? value.bind(target) : value
+            }
+          })
+        })
+
+        const app = createApp(Root)
+        app.mount(container)
+        cleanups.push(() => {
+          app.unmount()
+          container.remove()
+        })
+
+        return {
+          container,
+          get exposedLevel1() {
+            return exposedLevel1
+          },
+          get exposedLevel2() {
+            return exposedLevel2
+          },
+          get exposedLevel3() {
+            return exposedLevel3
+          }
+        }
+      }
+
+      // Case 1: Menu -> Modal -> Modal -> click L3 scrim keeps L1 & L2 open
+      const modalChain = createNestedApp({}, {}, false)
+      await flush()
+
+      modalChain.container.querySelector<HTMLElement>('[data-test="ctrl-l1"]')!.click()
+      await flush()
+      modalChain.exposedLevel1.elementHtml.value!.querySelector<HTMLElement>('[data-test="ctrl-l2"]')!.click()
+      await flush()
+      modalChain.exposedLevel2.elementHtml.value!.querySelector<HTMLElement>('[data-test="ctrl-l3"]')!.click()
+      await flush()
+
+      expect(modalChain.exposedLevel1.getOpen()).toBe(true)
+      expect(modalChain.exposedLevel2.getOpen()).toBe(true)
+      expect(modalChain.exposedLevel3.getOpen()).toBe(true)
+
+      modalChain.exposedLevel3.elementHtml.value!.click()
+      await finishClosing(modalChain.exposedLevel3.elementHtml.value ?? null)
+
+      expect(modalChain.exposedLevel3.getOpen()).toBe(false)
+      expect(modalChain.exposedLevel2.getOpen()).toBe(true)
+      expect(modalChain.exposedLevel1.getOpen()).toBe(true)
+
+      // Case 2: Menu -> Menu -> Menu -> click autoClose leaf collapses entire menu chain
+      vi.restoreAllMocks()
+      const menuChain = createNestedApp({}, { autoClose: true }, true)
+      await flush()
+
+      menuChain.container.querySelector<HTMLElement>('[data-test="ctrl-l1"]')!.click()
+      await flush()
+      menuChain.exposedLevel1.elementHtml.value!.querySelector<HTMLElement>('[data-test="ctrl-l2"]')!.click()
+      await flush()
+      menuChain.exposedLevel2.elementHtml.value!.querySelector<HTMLElement>('[data-test="ctrl-l3"]')!.click()
+      await flush()
+
+      menuChain.exposedLevel3.elementHtml.value!.querySelector<HTMLElement>('[data-test="leaf-l3"]')!.click()
+      await flush(32)
+      menuChain.exposedLevel3.elementHtml.value?.dispatchEvent(new Event('transitionend'))
+      await flush(100)
+      menuChain.exposedLevel2.elementHtml.value?.dispatchEvent(new Event('transitionend'))
+      menuChain.exposedLevel1.elementHtml.value?.dispatchEvent(new Event('transitionend'))
+      await flush(250)
+
+      expect(menuChain.exposedLevel3.getOpen()).toBe(false)
+      expect(menuChain.exposedLevel2.getOpen()).toBe(false)
+      expect(menuChain.exposedLevel1.getOpen()).toBe(false)
     })
   })
 

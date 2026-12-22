@@ -62,11 +62,7 @@ export class WindowOrigin {
     if (!this.client().is()) {
       this.x = 0
       this.y = 0
-    } else if (
-      this.element()
-        .getTypeBody()
-        .includes('--MENU--')
-    ) {
+    } else if (this.element().isMenuType()) {
       const rect = this.element().getBodyRect()
 
       if (rect) {

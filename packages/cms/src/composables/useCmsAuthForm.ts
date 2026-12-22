@@ -2,6 +2,7 @@ import { ref, useTemplateRef, type Ref, type TemplateRef } from 'vue'
 import { isApiSuccess, type ApiData } from '@dxtmisha/functional'
 
 import { useCmsAuth } from './useCmsAuth'
+import type { CmsComponentOutletExpose } from '../types/cmsComponentOutletTypes'
 import type { CmsUserSession } from '../types/cmsUserTypes'
 
 /** Minimal form ref contract returned by the registered form component / Минимальный контракт ссылки на компонент формы */
@@ -14,18 +15,20 @@ export interface CmsAuthFormInstance {
 export interface CmsAuthFormFieldInstance {
   /** Focuses the underlying input element / Устанавливает фокус на поле ввода */
   focus?: () => void
+  /** Focuses the underlying field control (`FieldElementInclude` expose) / Устанавливает фокус на элемент управления поля */
+  toFocus?: () => void
   /** Root element of a wrapped Vue component / Корневой DOM-элемент компонента */
   $el?: Element | null
 }
 
 /** Return contract for `useCmsAuthForm` / Возвращаемый контракт `useCmsAuthForm` */
 export interface UseCmsAuthFormReturn {
-  /** Template ref to the form component instance / Ссылка на экземпляр компонента формы */
-  authFormElement: TemplateRef<CmsAuthFormInstance>
-  /** Template ref to the identifier input / Ссылка на поле ввода идентификатора */
-  authFormIdentifierElement: TemplateRef<CmsAuthFormFieldInstance>
-  /** Template ref to the password input / Ссылка на поле ввода пароля */
-  authFormPasswordElement: TemplateRef<CmsAuthFormFieldInstance>
+  /** Template ref to the `CmsComponentOutlet` wrapping the form component / Ссылка на `CmsComponentOutlet`, оборачивающий компонент формы */
+  authFormElement: TemplateRef<CmsComponentOutletExpose<CmsAuthFormInstance>>
+  /** Template ref to the `CmsComponentOutlet` wrapping the identifier input / Ссылка на `CmsComponentOutlet`, оборачивающий поле идентификатора */
+  authFormIdentifierElement: TemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>
+  /** Template ref to the `CmsComponentOutlet` wrapping the password input / Ссылка на `CmsComponentOutlet`, оборачивающий поле пароля */
+  authFormPasswordElement: TemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>
   /** Email or username input value / Значение поля email или логина */
   authFormIdentifier: Ref<string>
   /** Password input value / Значение поля пароля */
@@ -45,6 +48,11 @@ export interface UseCmsAuthFormReturn {
  * @param field Field component instance or element / Экземпляр компонента поля или DOM-элемент
  */
 function focusField(field: CmsAuthFormFieldInstance | null | undefined): void {
+  if (field?.toFocus) {
+    field.toFocus()
+    return
+  }
+
   if (field?.focus) {
     field.focus()
     return
@@ -67,12 +75,12 @@ function focusField(field: CmsAuthFormFieldInstance | null | undefined): void {
 export function useCmsAuthForm(): UseCmsAuthFormReturn {
   const { authLoginLoading, loginAuth } = useCmsAuth()
 
-  /** Template ref to the form component instance / Ссылка на экземпляр компонента формы */
-  const authFormElement = useTemplateRef<CmsAuthFormInstance>('formElement')
-  /** Template ref to the identifier input / Ссылка на поле ввода идентификатора */
-  const authFormIdentifierElement = useTemplateRef<CmsAuthFormFieldInstance>('identifierElement')
-  /** Template ref to the password input / Ссылка на поле ввода пароля */
-  const authFormPasswordElement = useTemplateRef<CmsAuthFormFieldInstance>('passwordElement')
+  /** Template ref to the `CmsComponentOutlet` wrapping the form component / Ссылка на `CmsComponentOutlet`, оборачивающий компонент формы */
+  const authFormElement = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormInstance>>('formElement')
+  /** Template ref to the `CmsComponentOutlet` wrapping the identifier input / Ссылка на `CmsComponentOutlet`, оборачивающий поле идентификатора */
+  const authFormIdentifierElement = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>('identifierElement')
+  /** Template ref to the `CmsComponentOutlet` wrapping the password input / Ссылка на `CmsComponentOutlet`, оборачивающий поле пароля */
+  const authFormPasswordElement = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>('passwordElement')
   /** Current email or username input value / Текущее значение поля email или логина */
   const authFormIdentifier = ref('')
   /** Current password input value / Текущее значение поля пароля */
@@ -94,18 +102,18 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
       return undefined
     }
 
-    if (authFormElement.value?.checkValidity?.() === false) {
+    if (authFormElement.value?.getElement()?.checkValidity?.() === false) {
       return undefined
     }
 
     const normalizedIdentifier = authFormIdentifier.value.trim()
     if (!normalizedIdentifier) {
-      focusField(authFormIdentifierElement.value)
+      focusField(authFormIdentifierElement.value?.getElement())
       return undefined
     }
 
     if (!authFormPassword.value) {
-      focusField(authFormPasswordElement.value)
+      focusField(authFormPasswordElement.value?.getElement())
       return undefined
     }
 

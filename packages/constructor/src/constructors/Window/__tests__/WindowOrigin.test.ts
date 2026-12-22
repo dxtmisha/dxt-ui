@@ -1,33 +1,40 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { ref } from 'vue'
+import { WindowElement } from '../WindowElement'
 import { WindowOrigin } from '../WindowOrigin'
+import type { WindowClassesData } from '../WindowClassesData'
+import type { WindowProps } from '../props'
 
 describe('WindowOrigin', () => {
   let mockClient: any
-  let mockElement: any
+  let mockElement: WindowElement
   let mockPosition: any
+  let mockProps: WindowProps
   let mainElement: HTMLDivElement
 
   beforeEach(() => {
     mainElement = document.createElement('div')
+    mockProps = {}
     mockClient = {
       update: vi.fn(),
       is: vi.fn().mockReturnValue(true),
       getShiftX: vi.fn().mockImplementation((value: number) => 50 - value),
       getShiftY: vi.fn().mockImplementation((value: number) => 100 - value)
     }
-    mockElement = {
-      getMain: vi.fn().mockReturnValue(mainElement),
-      getBodyRect: vi.fn().mockReturnValue({
-        left: 20,
-        top: 40
-      } as DOMRect),
-      getTypeBody: vi.fn((element: HTMLElement | undefined = mockElement.getMain()) => (
-        element
-          ? window.getComputedStyle(element).getPropertyValue('--sys-type-body').trim()
-          : ''
-      ))
-    }
+    const bodyElement = document.createElement('div')
+    bodyElement.getBoundingClientRect = () => ({
+      left: 20,
+      top: 40
+    }) as DOMRect
+
+    mockElement = new WindowElement(
+      mockProps,
+      ref(mainElement),
+      () => ({
+        findBody: () => bodyElement
+      } as unknown as WindowClassesData)
+    )
     mockPosition = {
       getX: vi.fn().mockReturnValue(10),
       getY: vi.fn().mockReturnValue(15)
@@ -66,10 +73,9 @@ describe('WindowOrigin', () => {
   })
 
   it('should compute menu origin shift based on body rect if menu computed type matches --MENU--', () => {
-    vi.restoreAllMocks()
     vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({
       getPropertyValue: () => '--MENU--'
-    } as any))
+    }) as unknown as CSSStyleDeclaration)
 
     const origin = new WindowOrigin(() => mockClient, () => mockElement, () => mockPosition)
     origin.update()
@@ -88,6 +94,19 @@ describe('WindowOrigin', () => {
     // shiftY = 100 - position.getY() (15) = 85
     expect(origin.getStyleX()).toBe('40px')
     expect(origin.getStyleY()).toBe('85px')
+  })
+
+  it('should fall back to props.adaptive === "menu" when --sys-type-body is empty', () => {
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({
+      getPropertyValue: () => ''
+    }) as unknown as CSSStyleDeclaration)
+    mockProps.adaptive = 'menu'
+
+    const origin = new WindowOrigin(() => mockClient, () => mockElement, () => mockPosition)
+    origin.update()
+
+    expect(origin.getStyleX()).toBe('30px')
+    expect(origin.getStyleY()).toBe('60px')
   })
 
   it('should reset coordinate properties to null', () => {

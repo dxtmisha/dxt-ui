@@ -1,6 +1,7 @@
 import _DxtTestBlock from './components/DxtTestBlock.vue'
 import _DxtTestButton from './components/DxtTestButton.vue'
 import _DxtTestPage from './components/DxtTestPage.vue'
+import _DxtTestShowcaseItem from './components/DxtTestShowcaseItem.vue'
 import _DxtTestWiki from './components/Wiki/DxtTestWiki.vue'
 import _DxtTestWikiAnchor from './components/Wiki/DxtTestWikiAnchor.vue'
 import _DxtTestWikiCode from './components/Wiki/DxtTestWikiCode.vue'
@@ -15,12 +16,14 @@ export * from './composables/useWikiItemFocus'
 export * from './composables/useWikiPropsHide'
 
 // Types
+export * from './types/showcaseTypes'
 export * from './types/wikiTypes'
 
 // Components
 export const DxtTestBlock = _DxtTestBlock
 export const DxtTestButton = _DxtTestButton
 export const DxtTestPage = _DxtTestPage
+export const DxtTestShowcaseItem = _DxtTestShowcaseItem
 export const DxtTestWiki = _DxtTestWiki
 export const DxtTestWikiAnchor = _DxtTestWikiAnchor
 export const DxtTestWikiCode = _DxtTestWikiCode

@@ -9,6 +9,7 @@ const propsNames: StorybookProps = [
   { name: 'alignment', type: 'string', option: ['top', 'left', 'center', 'topRight', 'topLeft', 'topFull', 'right', 'rightFull', 'bottom', 'bottomRight', 'bottomLeft', 'bottomFull', 'leftFull'] },
   { name: 'ariaDescribedby', type: 'string' },
   { name: 'ariaHaspopup', type: 'string', option: ['menu', 'dialog', 'grid', 'listbox', 'tree', 'true', 'false'] },
+  { name: 'ariaLabel', type: 'string' },
   { name: 'ariaLabelledby', type: 'string' },
   { name: 'autoClose', type: 'boolean' },
   { name: 'autoTabIndex', type: 'boolean' },

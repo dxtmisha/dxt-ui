@@ -110,9 +110,7 @@ export class WindowStatic extends DesignLifecycleAbstract {
    * @returns true if static window is active / true, если статичное окно активно
    */
   protected isStatic(): boolean {
-    return this.element()
-      .getTypeBody()
-      .includes('--STATIC--')
+    return this.element().isStaticType()
   }
 
   /**

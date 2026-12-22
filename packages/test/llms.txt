@@ -9,6 +9,7 @@ Provides dedicated test containers (`DxtTestPage`, `DxtTestBlock`, `DxtTestButto
 - [DxtTestPage](src/components/DxtTestPage.vue): Root layout wrapper for component test and AI wiki suites.
 - [DxtTestBlock](src/components/DxtTestBlock.vue): Isolated scenario container with title, description, and anchor support for rendering individual component states.
 - [DxtTestButton](src/components/DxtTestButton.vue): Compact control button with `selected` state support for test harness actions.
+- [DxtTestShowcaseItem](src/components/DxtTestShowcaseItem.vue): Showcase card rendering a preview component or default slot together with its header metadata and formatted props code block.
 - [DxtTestWiki](src/components/Wiki/DxtTestWiki.vue): Main AI wiki documentation block rendering component demos, descriptions, type headers (`Props`, `Emits`, `Slots`, `Expose`), and filtered property items; respects `useWikiItemFocus` and `useWikiPropsHide` (`getAiHide()` / `isHide()`).
 - [DxtTestWikiPropItem](src/components/Wiki/DxtTestWikiPropItem.vue): Property item renderer displaying prop name, type, description, default value, and compact interactive option demos; conditionally rendered via `v-if` based on `useWikiPropsHide`.
 - [DxtTestWikiDemo](src/components/Wiki/DxtTestWikiDemo.vue): Live component preview and formatted JSX/template code snippet generator with `compact` inline mode support.
@@ -19,6 +20,7 @@ Provides dedicated test containers (`DxtTestPage`, `DxtTestBlock`, `DxtTestButto
 - [DxtTestWikiPossibilities](src/components/Wiki/DxtTestWikiPossibilities.vue): Bulleted list renderer for component capabilities.
 - [useWikiItemFocus](src/composables/useWikiItemFocus.ts): Session-backed composable (`useSessionRef`) managing active component focus (`'all'` or component name).
 - [useWikiPropsHide](src/composables/useWikiPropsHide.ts): Session-backed composable (`useSessionRef`) managing visibility of hidden properties and AI-hidden components.
+- [showcaseTypes.ts](src/types/showcaseTypes.ts): TypeScript interfaces for `DxtTestShowcaseItem` props and slots (`TestShowcaseItemProps`, `TestShowcaseItemSlots`).
 - [wikiTypes.ts](src/types/wikiTypes.ts): TypeScript interfaces for custom demo slot rendering (`TestWikiDemoClasses`, `TestWikiSlotRender`).
 - [library.ts](src/library.ts): Main entry point exporting all composables, types, and Vue test harness components.
 

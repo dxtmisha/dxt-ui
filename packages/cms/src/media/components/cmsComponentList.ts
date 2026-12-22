@@ -1,4 +1,5 @@
 import type { ComponentStorageList } from '@dxtmisha/functional'
+import { cmsComponentAppearanceList } from './cmsComponentAppearanceList'
 import { cmsComponentBasicList } from './cmsComponentBasicList'
 
 /**
@@ -7,5 +8,6 @@ import { cmsComponentBasicList } from './cmsComponentBasicList'
  * Главный список компонентов для регистрации в `ComponentStorage` и отображения через `CmsComponentOutlet`.
  */
 export const cmsComponentList: ComponentStorageList = [
-  ...cmsComponentBasicList
+  ...cmsComponentBasicList,
+  ...cmsComponentAppearanceList
 ]

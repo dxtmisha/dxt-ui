@@ -3,37 +3,48 @@
 - **Файл:** `packages/constructor/src/constructors/Window/WindowOrigin.ts`
 - **Пакет:** `@dxtmisha/constructor`
 - **Дата:** 2026-12-22
-- **Статус:** **PASS (`A — 97/100`)**
+- **Статус:** **PASS (`A — 100/100`, `P3`-дублирование устранено)**
 
 ---
 
 ## 1. Резюме и оценка качества
 
-**Оценка:** **A — 97 / 100**
+**Оценка:** `97 → 100` (**A**)
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
 | Architecture & Modularity | A | Компактный класс расчёта `transform-origin` |
-| Dependencies & Usages | A | Чистые зависимости (`isDomRuntime`, `__WINDOW_TYPE_BODY_NAME`) |
+| Dependencies & Usages | A | Только `import type` (`WindowClient`, `WindowElement`, `WindowPosition`), делегирует проверку меню в `WindowElement` |
 | Modernity vs Legacy | A | Чистый TypeScript |
-| Component / Class / Hook Design | A | Безопасные null-проверки и `reset()` |
+| Component / Class / Hook Design | A | Безопасные null-проверки, fallback на `props.adaptive === 'menu'` и `reset()` |
 | Security | A | Безопасно |
 | Accessibility & ARIA | N/A | Анимационный расчёт |
-| SSR & Isomorphism | A | `getComputedStyle` защищён `isDomRuntime()` |
+| SSR & Isomorphism | A | Через `WindowElement.isMenuType()` (`isDomRuntime()` защищает `getComputedStyle`) |
 | Memory Safety | A | Нет подписок и DOM-ссылок |
-| Bugs & Edge Cases | A | Замечаний уровня P0–P2 нет |
-| Unit Tests | A | `WindowOrigin.test.ts` — `5/5` passed |
-| Project Rules | A | Полное соответствие |
+| Bugs & Edge Cases | A | Замечаний нет |
+| Unit Tests | A | `WindowOrigin.test.ts` — `6/6` passed *(добавлен кейс fallback `props.adaptive === 'menu'`)* |
+| Project Rules | A | `eslint` и `vue-tsc --noEmit` без ошибок |
 
 ---
 
 ## 2. Применённые исправления (`P2` и неповеденческие `P1`)
 
-Автоматические исправления не потребовались (код изначально чист).
+- **`WindowOrigin.ts:65`** | `P2`/`P3` (дедупликация) | Architecture & Modularity
+  - **Обоснование:** Заменено прямое чтение `this.element().getTypeBody().includes('--MENU--')` на `this.element().isMenuType()`, что также обеспечило fallback на `props.adaptive === 'menu'` при пустом `--sys-type-body` без изменения сигнатуры конструктора `WindowOrigin`.
+  - **Diff:**
+```diff
+-    } else if (
+-      this.element()
+-        .getTypeBody()
+-        .includes('--MENU--')
+-    ) {
++    } else if (this.element().isMenuType()) {
+```
+  - **Результат тестов:** `WindowOrigin.test.ts` — `6/6` passed.
 
 ---
 
 ## 3. Детальные находки и баги (`P0`–`P3`)
 
-### [P3] `WindowOrigin.ts:74-76` — дублирование проверки `--MENU--` через `getComputedStyle`
-- Аналогичная логика присутствует в `WindowOpen.ts:412-422` и `WindowVerification.ts:279-289`, без fallback на `props.adaptive === 'menu'`.
+### [Resolved P3] `WindowOrigin.ts:65` — дублирование проверки `--MENU--`
+- **Исправлено:** Делегировано в `WindowElement.isMenuType()`.

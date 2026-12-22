@@ -218,7 +218,11 @@ export class WindowDesign<
     const bodyAttrs: Record<string, unknown> = {}
 
     for (const [key, value] of Object.entries(attrs)) {
-      if (key === 'aria-label' || key === 'aria-labelledby' || key === 'aria-describedby') {
+      if (
+        key === 'aria-label'
+        || key === 'aria-labelledby'
+        || key === 'aria-describedby'
+      ) {
         mainAttrs[key] = value
       } else {
         bodyAttrs[key] = value

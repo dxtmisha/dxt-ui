@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { ref } from 'vue'
+import { WindowElement } from '../WindowElement'
 import { WindowVerification } from '../WindowVerification'
+import type { WindowClassesData } from '../WindowClassesData'
 import type { WindowProps } from '../props'
 
 describe('WindowVerification', () => {
@@ -48,14 +50,15 @@ describe('WindowVerification', () => {
       isWindow: vi.fn().mockReturnValue(false),
       getId: vi.fn().mockReturnValue('window-123')
     }
-    mockElement = {
-      getMain: vi.fn().mockReturnValue(document.createElement('div')),
-      getTypeBody: vi.fn((element: HTMLElement | undefined = mockElement.getMain()) => (
-        element
-          ? window.getComputedStyle(element).getPropertyValue('--sys-type-body').trim()
-          : ''
-      ))
-    }
+    const mainElement = document.createElement('div')
+    mockElement = new WindowElement(
+      mockProps as WindowProps,
+      ref(mainElement),
+      () => ({} as WindowClassesData)
+    )
+    vi.spyOn(mockElement, 'getMain').mockReturnValue(mainElement)
+    vi.spyOn(mockElement, 'getTypeBody')
+    vi.spyOn(mockElement, 'isMenuType')
     mockStatic = {
       item: ref(false)
     }
@@ -430,6 +433,192 @@ describe('WindowVerification', () => {
     await Promise.resolve()
 
     expect(mockOpen.toggle).toHaveBeenCalledTimes(1)
+
+    verification.onUnmounted()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  it('should never close an open embedded showcase window on verification update', async () => {
+    mockProps.embedded = true
+    mockOpen.item.value = false
+
+    const verification = new WindowVerification(
+      mockProps as WindowProps,
+      () => mockClasses,
+      () => mockElement,
+      () => mockOpen,
+      () => mockPersistent,
+      () => mockStatic,
+      isMountedRef
+    )
+
+    // Opening embedded window via control works when currently closed
+    await verification.update(targetElement)
+    expect(mockOpen.toggle).toHaveBeenCalledTimes(1)
+
+    // Clicking control / child again while open must not close embedded showcase window
+    mockOpen.toggle.mockClear()
+    mockOpen.item.value = true
+    await verification.update(targetElement)
+    expect(mockOpen.toggle).not.toHaveBeenCalled()
+
+    verification.onUnmounted()
+  })
+
+  it('should keep parent menu open when a deeper child closes below an open non-menu modal child', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      callback(0)
+      return 1
+    })
+
+    const parentMenu = document.createElement('div')
+    parentMenu.dataset.window = 'window-123'
+    parentMenu.dataset.status = 'open'
+    const middleControl = document.createElement('button')
+    parentMenu.appendChild(middleControl)
+    document.body.appendChild(parentMenu)
+
+    const middleModal = document.createElement('div')
+    middleModal.dataset.window = 'modal-l2'
+    middleModal.dataset.status = 'open'
+    const deepControl = document.createElement('button')
+    middleModal.appendChild(deepControl)
+    document.body.appendChild(middleModal)
+
+    const deepModal = document.createElement('div')
+    deepModal.dataset.window = 'modal-l3'
+    deepModal.dataset.status = 'hide'
+    document.body.appendChild(deepModal)
+
+    mockOpen.item.value = true
+    mockElement.getMain.mockReturnValue(parentMenu)
+    mockClasses.findMain.mockImplementation((element?: HTMLElement) => {
+      if (element === middleControl) {
+        return parentMenu
+      }
+      if (element === deepControl) {
+        return middleModal
+      }
+      if (element === deepModal) {
+        return deepModal
+      }
+      return undefined
+    })
+    mockClasses.findControlByElement.mockImplementation((element?: HTMLElement) => {
+      if (element === deepModal) {
+        return deepControl
+      }
+      if (element === middleModal) {
+        return middleControl
+      }
+      return undefined
+    })
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element: Element) => ({
+      getPropertyValue: () => (element === parentMenu ? '--MENU--' : '--MODAL--')
+    }) as unknown as CSSStyleDeclaration)
+
+    const verification = new WindowVerification(
+      mockProps as WindowProps,
+      () => mockClasses,
+      () => mockElement,
+      () => mockOpen,
+      () => mockPersistent,
+      () => mockStatic,
+      isMountedRef
+    )
+
+    await verification.update(deepModal)
+    vi.advanceTimersByTime(40)
+    await Promise.resolve()
+
+    // Intermediate modal-l2 stays open, so parentMenu (window-123) must not close
+    expect(mockOpen.toggle).not.toHaveBeenCalled()
+
+    // Once intermediate modal-l2 also starts closing, closing propagates to parentMenu
+    middleModal.dataset.status = 'hide'
+    await verification.update(deepModal)
+    vi.advanceTimersByTime(40)
+    await Promise.resolve()
+
+    expect(mockOpen.toggle).toHaveBeenCalledTimes(1)
+
+    verification.onUnmounted()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  it('should use adaptive="menu" fallback for self without leaking menu type onto unstyled child modals', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      callback(0)
+      return 1
+    })
+
+    const parentMenu = document.createElement('div')
+    parentMenu.dataset.window = 'window-123'
+    parentMenu.dataset.status = 'open'
+    const middleControl = document.createElement('button')
+    parentMenu.appendChild(middleControl)
+    document.body.appendChild(parentMenu)
+
+    const middleModal = document.createElement('div')
+    middleModal.dataset.window = 'modal-l2'
+    middleModal.dataset.status = 'open'
+    const deepControl = document.createElement('button')
+    middleModal.appendChild(deepControl)
+    document.body.appendChild(middleModal)
+
+    const deepModal = document.createElement('div')
+    deepModal.dataset.window = 'modal-l3'
+    deepModal.dataset.status = 'hide'
+    document.body.appendChild(deepModal)
+
+    mockProps.adaptive = 'menu'
+    mockOpen.item.value = true
+    mockElement.getMain.mockReturnValue(parentMenu)
+    mockClasses.findMain.mockImplementation((element?: HTMLElement) => {
+      if (element === middleControl) {
+        return parentMenu
+      }
+      if (element === deepControl) {
+        return middleModal
+      }
+      if (element === deepModal) {
+        return deepModal
+      }
+      return undefined
+    })
+    mockClasses.findControlByElement.mockImplementation((element?: HTMLElement) => {
+      if (element === deepModal) {
+        return deepControl
+      }
+      if (element === middleModal) {
+        return middleControl
+      }
+      return undefined
+    })
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({
+      getPropertyValue: () => ''
+    }) as unknown as CSSStyleDeclaration)
+
+    const verification = new WindowVerification(
+      mockProps as WindowProps,
+      () => mockClasses,
+      () => mockElement,
+      () => mockOpen,
+      () => mockPersistent,
+      () => mockStatic,
+      isMountedRef
+    )
+
+    // Parent menu uses props.adaptive='menu', while unstyled middleModal must NOT inherit it
+    await verification.update(deepModal)
+    vi.advanceTimersByTime(40)
+    await Promise.resolve()
+
+    expect(mockOpen.toggle).not.toHaveBeenCalled()
 
     verification.onUnmounted()
     vi.unstubAllGlobals()

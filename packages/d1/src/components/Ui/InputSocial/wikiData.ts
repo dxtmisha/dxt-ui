@@ -45,6 +45,7 @@ const propsNames: StorybookProps = [
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'label', type: 'NumberOrString' },
   { name: 'labelId', type: 'string' },
+  { name: 'language', type: 'string' },
   { name: 'loading', type: 'boolean | ConstrBind<ProgressProps>' },
   { name: 'mask', type: 'string | ConstrBind<MaskProps>' },
   { name: 'maskAttrs', type: 'ConstrBind<MaskProps>' },

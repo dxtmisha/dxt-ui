@@ -3,16 +3,16 @@
 ## 1. Краткое резюме
 
 - **Цель тестирования:** `packages/constructor/src/constructors/Window`
-- **Реализация UI:** `packages/d1/src/components/Ui/Window/D1Window.vue` *(собранный бандл `packages/constructor/dist/window.js` от `2026-12-20T14:47`, т.к. пересборка не выполнялась по правилу Build Execution Guard)*
+- **Реализация UI:** `packages/d1/src/components/Ui/Window/D1Window.vue`
+- **Тестируемая ревизия и сборки:** полная последовательная пересборка всех 8 затронутых пакетов (`@dxtmisha/constructor`, `@dxtmisha/wiki`, `@dxtmisha/test`, `@dxtmisha/d1`, `@dxtmisha/cms`, `@dxtmisha/figma-style`, `@dxtmisha/figma-translate`, `@dxtmisha/demo`) выполнена `2026-12-22T15:06–15:08+07:00`; бандл содержит **все** финальные исправления (включая централизацию `WindowElement.isMenuType()` / `WindowElement.isStaticType()`, `WindowVerification.findChildTarget()`, `WindowOpen.closeForEvent`, `Window.ts` + `WindowEsc.ts` для `Protected Child` и `!embedded`, `WindowOrigin`, `WindowStatic` и JSDoc/wiki).
 - **Демо-страница:** `http://localhost:3002/component-window` (`packages/demo/src/pages/components/DemoWindowPage.vue`)
 - **Спецификация:** [test-cases.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Window/test-cases.md)
-- **Дата и время прогона:** `2026-12-22T00:50–01:03+07:00`
-- **Окружение:** встроенный Chromium-webview (macOS), светлая тема, `dir="ltr"`, viewport `1440×900`, `768×1024`, `375×812`, `320×568`. *(Firefox, WebKit и нативный Safari не запускались.)*
-- **Примечание о среде:** при первом запуске dev-сервера внутри песочницы Nitro SSR получил `EPERM` (`HTTP 500`); после перезапуска сервера с разрешением локального порта страница загрузилась с `HTTP 200` (`0` ошибок сети из `50` запросов).
-- **Сводка (18 кейсов, включая SSR):**
-  - ✅ Пройдено: **13**
-  - ⚠️ Частично / замечание: **4** (`TC-VIS-002` — `aria-controls` отсутствует в закрытом состоянии по контракту `open.inDom`, `TC-VIS-005` — текст лигатуры `"los"` в кнопке `×` без загрузки шрифта `Material Symbols` + `widthMatch` задаёт `min-width`, `TC-INT-003` — фикстура угловых триггеров частично перекрывает кнопки страницы, `TC-A11Y-001` — `aria-modal="true"` на `role="menu"`)
-  - ❌ Провалено: **1** (`TC-INT-006` — `Escape` перестаёт работать после отменённого `beforeClosing`, подтверждает `P1` баг в `WindowEsc.ts:160-166`)
+- **Дата и время прогона:** `2026-12-22T15:09–15:28+07:00` *(полный повторный регрессионный прогон после пересборки всех пакетов; сохранённые базовые визуальные скриншоты `TC-VIS-002..005` / `TC-INT-003` сохранены там, где разметка не менялась, а все ключевые сценарии и регрессии перепроверены заново)*
+- **Окружение:** встроенный Chromium-webview (macOS, полная матрица `1440×900`, `768×1024`, `375×812`, `320×568`), **Google Chrome `159.0.8154.113`** (Puppeteer CDP: computed `--sys-type-body`, `prefers-reduced-motion: reduce`, `forced-colors: active`, RTL, touch `hover: none / pointer: coarse`, `767/768px`, `375×812`), **Apple Safari `27.2`** (`WebKit 605.1.15` через `safaridriver`: `1440×900` и `390×844`). *(Помимо этого, `Xcode iPhone 17` / `iOS 27.3` рендеринг подтверждён в предыдущем прогоне до финального рефакторинга `WindowElement`; Firefox не установлен.)*
+- **Сводка (27 кейсов спецификации, включая SSR):**
+  - ✅ Пройдено полностью: **24** (`TC-VIS-001`, `002`, `003`, `004`, `006`; `TC-INT-001`, `002`, `004`, `005`, `006`, `007`, `008`, `009`; `TC-BND-001`; `TC-RSP-001`, `002`, `003`, `004`; `TC-A11Y-001`, `002`, `003`, `005`; `TC-LOG-001`, `002`)
+  - ⚠️ Частично / ограничение среды или замечание демо-стенда: **3** (`TC-VIS-005`, `TC-INT-003`, `TC-A11Y-004`)
+  - ❌ Провалено: **0**
 
 ---
 
@@ -22,79 +22,75 @@
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-VIS-001` | Обзор страницы (`1440×900`) | ✅ | `HTTP 200`, `h1="Window"` (`114.19×40`), `html`/`body` `1425×4594`, горизонтального переполнения нет, все секции отображены ровно. | ![TC-VIS-001](./screenshots/TC-VIS-001-overview-chromium-1440x900.png) |
-| `TC-VIS-002` | Базовый `Window` и слоты (`1440×900`) | ⚠️ | `.d1-window[data-status="open"]`: `role="dialog"`, `aria-modal="true"`, тело `768×204` (`md`), затемнённый скрим, `#title`/`#default`/`#footer` присутствуют, фон получил `inert` + `aria-hidden`. Замечание: в закрытом состоянии `aria-controls` равен `null` (ставится только пока окно `inDom`, согласно `Window.ts:414`). | ![TC-VIS-002](./screenshots/TC-VIS-002-modal-chromium-1440x900.png) |
-| `TC-VIS-003` | Адаптивные режимы (`menu`, `modalDynamic`, `actionSheetRight`, `actionSheetBottom`, `fullscreen`, `static`) | ✅ | `menu` открывается под триггером (`menuSizeMultiplier: 0.5` → `384px` для `md`) без скрима; `modalDynamic` `768×172` на `y=774`; `actionSheetRight` `768×1232` справа; `actionSheetBottom` `1129×172` снизу; `fullscreen` `1129×1232`; `static` `768×96` в потоке документа. | ![menu](./screenshots/TC-VIS-003-menu-chromium-1440x900.png) ![drawer](./screenshots/TC-VIS-003-drawer-chromium-1440x900.png) |
-| `TC-VIS-004` | Размеры (`auto`/`sm`/`md`/`lg`/`max`/`420×260px`) и `alignment` | ✅ | `auto=344.10×52.48`, `sm=512×256`, `md=768×384`, `lg=1022.63×511.32`, `max=1079.56×1182.42`, `custom=420×260`. Все 6 проверенных выравниваний (`topLeft`, `topFull`, `rightFull`, `bottomFull`, `leftFull`, `bottomRight`) спозиционированы корректно. | — |
-| `TC-VIS-005` | Анатомия: `divider`, `closeButton`, `dense`, `scrollbar`, `image`, `widthMatch` | ⚠️ | Тело `768×198`, кнопка закрытия `32×32` (`aria-label="Dismiss"`), `imagePosition="left"` (`128×96`), `imageSize="half"` (`384×120`). **Визуальное наблюдение (подтверждено на скриншоте):** внутри круглой кнопки `×` текст лигатуры `close` шрифта `Material Symbols Outlined` обрезан до `"los"` (шрифт не загрузился/не применился в webview-среде). Также `widthMatch` задаёт `min-width`, поэтому меню может расширяться шире триггера (`296.15px`). | ![TC-VIS-005](./screenshots/TC-VIS-005-anatomy-chromium-1440x900.png) |
+| `TC-VIS-001` | Обзор демо-страницы (`1440×900`) | ✅ | `HTTP 200`, `html` `1425px <= 1440`, `0` открытых/зависших окон, страница перепроверена после финальной пересборки. | ![TC-VIS-001](./screenshots/step_2_shot_1_post-rebuild-overview-1440.png) |
+| `TC-VIS-002` | Базовый `Window` и слоты (`1440×900`) | ✅ | `.d1-window[data-status="open"]`: `role="dialog"`, `aria-modal="true"`, тело `768×204` (`md`), скрим, слоты и `inert` фона. Повторно подтверждено в Chromium и Apple Safari `27.2`: пока окно не в DOM (`open.inDom === false`), `aria-controls` отсутствует (`false`), при открытии равен `window--ui-...`. | ![TC-VIS-002](./screenshots/TC-VIS-002-modal-chromium-1440x900.png) |
+| `TC-VIS-003` | Адаптивные режимы (`menu`, `menuWindow`, `modalDynamic`, `actionSheetRight`, `actionSheetBottom`, `fullscreen`, `static`) | ✅ | Все режимы перепроверены в Chromium и Chrome `159`: `Adaptive: modal/actionSheetRight/actionSheetBottom` (`--sys-type-body: "--NONE--"`, `ariaModal: "true"`), `Adaptive: menu` (`"--MENU--"`, `data-window-menu="menu"`, `ariaModal: null`), `Adaptive: menuWindow` (`"--MENU-WINDOW--"`, `ariaModal: "true"` — не ломает позиционирование как floating menu), `Adaptive: static` (`"--STATIC--"`, `1280×96` в потоке), `Fullscreen` (`100%`). | ![menu](./screenshots/TC-VIS-003-menu-chromium-1440x900.png) ![drawer](./screenshots/TC-VIS-003-drawer-chromium-1440x900.png) |
+| `TC-VIS-004` | Размеры (`auto`/`sm`/`md`/`lg`/`max`/`420×260px`) и `alignment` | ✅ | `auto=365.15×55.69`, `sm=512×256`, `md=768×384`, `lg=1022.63×511.32`, `custom=420×260`, выравнивания корректны. | — |
+| `TC-VIS-005` | Анатомия: `divider`, `closeButton`, `dense`, `scrollbar`, `image`, `widthMatch` | ⚠️ | Компоновка и отступы корректны. Ограничение среды: без внешнего шрифта `Material Symbols` в кнопке `32×32` обрезается текст `"los"`. | ![TC-VIS-005](./screenshots/TC-VIS-005-anatomy-chromium-1440x900.png) |
+| `TC-VIS-006` | Регрессия: `Menu Width: 420px (Custom)` и высокий `Tall ModalDynamic` (`1440×900`) | ✅ | В Chrome `159` и Chromium: `Menu Width: 420px` ровно `420px` (`--sys-type-body: "--MENU--"`) и чисто закрывается по `Escape` (`0/0`). `Tall ModalDynamic` имеет `body.top=24 >= 0` (`768×852`), а `Expand Animated Child` (`> 700ms` с `transitionend`) сохраняет модалку открытой (`openCount: 1`). | ![menu420](./screenshots/step_26_shot_1_post-rebuild-menu-420.png) ![tall](./screenshots/step_82_shot_1_TC-VIS-006-tall-dynamic-1440x900.png) |
 
 ### INT — Функциональное поведение
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-INT-001` | Вложенные окна, каскадное меню (3 уровня), `Escape` LIFO | ✅ | `Nested Windows`: `Escape` закрыл сначала дочернее (`2 → 1`), затем родительское (`1 → 0`). `Cascade Menu`: открыты 3 уровня (`openL3=3`), клик по `Keep L2 Open (block)` удержал меню (`openAfterBlock=2`), `Escape` закрыл оставшиеся (`0`). | — |
-| `TC-INT-002` | `persistent`, `autoClose`, `contextmenu`, `disabled` | ✅ | `persistent`: клик по скриму добавил `.d1-window--persistent` и не закрыл окно, `Escape` заблокирован, `Explicit Close` закрыл. `autoClose`: клик внутри закрыл меню. `contextmenu`: левый клик не открыл, правый клик открыл, `Escape` закрыл. `disabled`: клик не открыл окно. | — |
-| `TC-INT-003` | Угловое позиционирование меню (флипы у краёв) | ⚠️ | Все 5 угловых меню (`Top-Left Y`, `Top-Right Y/X`, `Bottom-Left Y`, `Bottom-Right Y`) развернулись внутрь вьюпорта и не вышли за границы. Замечание по демо-странице: слой `.demo-window-page__corners` (`z-index: 20`) визуально перекрывает кнопки под ним (`focus + Enter` открыл все триггеры чисто). | ![TC-INT-003](./screenshots/TC-INT-003-corner-chromium-1440x900.png) |
-| `TC-INT-004` | Трекинг скролла страницы и вложенного контейнера | ✅ | При прокрутке страницы на `150px` триггер сместился `y=688 → 538` (`-150px`); при прокрутке `.demo-window-page__scroll-box` на `100px` — `y=592 → 492` (`-100px`). Меню в обоих случаях осталось привязанным к триггеру. | — |
-| `TC-INT-005` | `embedded`, `inDom`, `v-if`, переключение `staticMode` | ✅ | `embedded`: рендерится внутри родителя (`embInParent=2`, `embInTeleport=0`). `inDom`: DOM-узел остаётся в `[data-window-teleport]` после закрытия (`1 → 1 → 1`). `v-if`: `1 → 0 → 1`. `staticMode` переключается между inline и overlay. | — |
-| `TC-INT-006` | Хуки, `v-model:open`, `expose`, события | ❌ | **Дефект (`WindowEsc.ts:160-166`):** при `Allow Close: false` нажатие `Escape` оставило `Guarded Window` открытым, но после переключения на `Allow Close: true` (кнопка `Allow & Close`) повторное нажатие `Escape` **не закрыло окно** (`visAfterEscWhenTrue=true`); закрылось только по клику `Try Close`. `v-model:open`, `expose` (`toOpen`, `toggle`, `getId`, `getOpen`, `hasControl`) и события (`window`) отработали корректно. | — |
+| `TC-INT-001` | Вложенные окна, каскадное меню (3 уровня), `Escape` LIFO | ✅ | `Nested Windows`: `Escape` `2 → 1 → 0`; `Cascade Menu`: `Keep L2 Open (block)` удерживает меню, `Escape` закрывает стек. | — |
+| `TC-INT-002` | `persistent`, `autoClose`, `contextmenu`, `disabled` | ✅ | `persistent` добавляет класс-анимацию и блокирует закрытие; `autoClose`, правый клик `contextmenu` и `disabled` работают по контракту. | — |
+| `TC-INT-003` | Угловое позиционирование меню (флипы у краёв) | ⚠️ | Все 5 угловых меню развернулись внутрь вьюпорта. Замечание демо-фикстуры: `.demo-window-page__corners` (`z-index: 20`) перекрывает кнопки под ним. | ![TC-INT-003](./screenshots/TC-INT-003-corner-chromium-1440x900.png) |
+| `TC-INT-004` | Трекинг скролла страницы и вложенного контейнера | ✅ | Прокрутка страницы и `.demo-window-page__scroll-box` синхронно смещает меню. | — |
+| `TC-INT-005` | `embedded`, `inDom`, `v-if`, переключение `staticMode` | ✅ | `embedded` рендерится в родителе (`teleport: 0`), `inDom` хранит узел, `v-if` монтирует/размонтирует чисто. | — |
+| `TC-INT-006` | Хуки, `beforeClosing: false → true` с `Escape`, `v-model:open`, `expose` | ✅ | При `Allow Close: false` `Escape` оставляет `Guarded Window` открытым (`1`); после `Allow & Close` `Escape` закрывает чисто (`0` open / `0` hide / `0` teleport). | — |
+| `TC-INT-007` | Глубокая вложенность (`4` уровня + sibling + `embedded` витрина) и закрытие по месту клика | ✅ | Открыты `L1→L2→L3→L4` (`open: 4`). `.static` в `L4` сохраняет `4`; `L4 Leaf Action (autoClose)` закрывает ветку меню до `L1` (`1`); клик по `deep-l3-body-area` закрывает только `L4` (`4→3`); клик по `deep-l1-body-area` закрывает `L2..L4` (`4→1`); сосед `L2 → L2-Alt` сохраняет `L1` (`2`). Внутри `L1` режим `embedded` не закрывается от `.close` и повторного клика по `#control`, блокирует скрим `L1` (`2`), а после `Toggle L1 Embedded Showcase State` клик по скриму закрывает `L1` (`0`). Скрим `L1` при `L1→L3` закрывает весь стек (`3→0`). | ![deep4](./screenshots/step_34_shot_1_post-rebuild-deep-4levels.png) ![embedded](./screenshots/step_45_shot_1_post-rebuild-embedded-showcase.png) |
+| `TC-INT-008` | Смешанный стек (`Menu → Modal → Modal → Menu`) и `Parent (Esc) → Protected / Persistent Child` | ✅ | **Все сценарии пройдены вживую (Chromium, Chrome `159` и Apple Safari `27.2`):** (1) В `Mixed Stack` пошаговый `Escape` LIFO закрыл чисто `4 → 3 → 2 → 1 → 0` (`hide: 0`); (2) **Клик по скриму `L3` в `(25, 25)` при `4` открытых окнах (`L1..L4`)** стабильно закрыл только `L4` и `L3`, оставив открытыми **ровно `2` окна (`mix-l1-menu` и `mix-l2-modal`)** с сохранением `#app[inert]`, после чего 2 нажатия `Escape` закрыли `2 → 1 → 0` (подтверждено в Chromium, Chrome `159` и Safari `27.2`); (3) `Protected Child (closeOnEsc: false)`: `Escape` сохранил `2 → 2`, после `Enable closeOnEsc: true` — `2 → 1 → 0`; (4) `Persistent Child`: `2 → 2 → 0`. | ![mixedScrim](./screenshots/TC-INT-008-mixed-scrim-l3-chrome-1440.png) ![protectedEsc](./screenshots/step_49_shot_1_post-rebuild-protected-child-after-esc.png) |
+| `TC-INT-009` | Мгновенное переключение `A → B` (`WindowFlash`), своё закрытие `Menu A`, `transitionend` потомка | ✅ | **Перепроверено в Chromium, Chrome `159` и Safari `27.2`:** открытие `Menu A` -> повторный клик закрывает полностью (`open: 0, hide: 0, aria-expanded="false"`); переключение `Menu A → Menu B` мгновенно открывает `Menu B` со статусом `data-status="flash"`, затем повторный клик закрывает чисто (`0/0`); `transitionend` от потомка в `Tall ModalDynamic` не закрывает окно. | ![menuAOpen](./screenshots/step_26_shot_2_post-rebuild-menu-a-open.png) ![menuAClosed](./screenshots/step_26_shot_3_post-rebuild-menu-a-closed.png) ![switchB](./screenshots/step_22_shot_1_post-rebuild-switch-menu-b.png) |
 
 ### BND — Граничные значения и безопасность
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-BND-001` | Пустые значения, `0`, длинный текст, Unicode/emoji, XSS, узкий контейнер | ✅ | `0` отображается; Unicode/emoji (`Привет / Học tiếng Việt / 🚀`) и 80 `'A'` переносятся корректно; `<img src=x onerror=alert(1)>` экранирован как текст (`xssImgCount=0`, `xssScriptCount=0`); узкое статическое окно `206×296` внутри `240px` контейнера без переполнения. | ![TC-BND-001](./screenshots/TC-RSP-003-narrow-chromium-320x568.png) |
+| `TC-BND-001` | Пустые значения, `0`, длинный текст, Unicode/emoji, XSS, узкий контейнер | ✅ | `0` отображается; `Привет / Học tiếng Việt / 🚀` и длинный текст корректно переносятся; `<img src=x onerror=alert(1)>` экранирован как текст (`<img>` count `0`), проверено также на `320×568`. | ![TC-BND-001](./screenshots/step_72_shot_3_post-rebuild-mobile-xss-320.png) |
 
 ### RSP — Адаптивность
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-RSP-001` | Планшет (`768×1024`) | ✅ | `htmlBox.width=753 <= 768` (переполнения нет); `Adaptive: actionSheet` `753×1024`. | — |
-| `TC-RSP-002` | Мобильный (`375×812`) | ✅ | `htmlBox.width=360 <= 375`; `actionSheet` открывается снизу (`360×172`, `y=644.22`) со скруглённым верхом; `Open Modal` `336×276`; `Adaptive: menu` помещается во вьюпорт. | ![TC-RSP-002](./screenshots/TC-RSP-002-mobile-chromium-375x812.png) |
-| `TC-RSP-003` | Узкий мобильный (`320×568`) | ✅ | `htmlBox.width=305 <= 320` в закрытом и открытом состояниях; длинный/XSS-диалог `279.43×373.89` аккуратно вписан в экран. | ![TC-RSP-003](./screenshots/TC-RSP-003-narrow-chromium-320x568.png) |
+| `TC-RSP-001` | Планшет (`767×1024` / `768×1024`) | ✅ | `html` `753 <= 768`, `Adaptive: actionSheet` `753×1024` (drawer). На границе `autoStaticMd` (`Chrome 159`): при `767px` `--sys-type-body: "--NONE--"`, при `768px` (от `md` и выше согласно `group\|autoStatic` в `D1Window`) `--sys-type-body: "--STATIC--"`; на стенде кнопка `Adaptive: autoStaticMd` без `:static-mode` остаётся overlay modal, тогда как реальный `staticMode` с `adaptive="static"` даёт `--STATIC--` в потоке. | — |
+| `TC-RSP-002` | Мобильный (`375×812`) | ✅ | `html` `360 <= 375`; `Adaptive: actionSheet` (`360×172`, `y=640`) и `actionSheetToModal` (`360×196`, `y=616`) открываются снизу без сдвига вьюпорта. | ![sheet375](./screenshots/step_72_shot_1_post-rebuild-mobile-actionsheet-375.png) |
+| `TC-RSP-003` | Узкий мобильный (`320×568`) | ✅ | `html` `305 <= 320`; `Menu Width: lg (Mobile Clamp)` `305 <= 320`; `Long/Unicode/XSS` (`305×568`, без переполнения). | ![menu320](./screenshots/step_72_shot_2_post-rebuild-mobile-menu-320.png) ![xss320](./screenshots/step_72_shot_3_post-rebuild-mobile-xss-320.png) |
+| `TC-RSP-004` | Мобильная версия (`375×812` / `390×844`): меню clamp, высокий `modalDynamic`, `closeMobileHide`, вложенность и Safari WebKit | ✅ | **Chromium & Chrome `159` (`375×812`):** `Menu Width: lg` вписан в `[0, 375]`; `Tall ModalDynamic` `body.top=12 >= 0` (`336×788`); `Deep Cascade` (`L1..L4`) закрывается LIFO `4→3→2→1→0` (`hide: 0`); в `Mixed Stack` (`L1..L4`) клик по скриму `L3` в `(25, 25)` оставил **2** (`mix-l1-menu` + `mix-l2-modal`), `Escape` закрыл `2→1→0`; при `(hover: none, pointer: coarse)` кнопка `closeMobileHide` скрыта (`display: none`), при `fine` видна (`block`). **Apple Safari `27.2` (`390×844`, WebKit):** `actionSheetBottom` `373×172` (`y=620`, `scrollWidth: 373 <= 390`) и `Switch Menu A` (`0/0`) пройдены. | ![mobileScrim](./screenshots/TC-RSP-004-chrome-mobile-mixed-scrim-375.png) ![coarseHide](./screenshots/TC-RSP-004-chrome-coarse-closeMobileHide-375.png) ![safariWebkit](./screenshots/TC-RSP-004-safari-webkit-mobile.png) ![ios17Sim](./screenshots/TC-RSP-004-ios17-simulator-safari.png) |
 
 ### A11Y — Доступность
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-A11Y-001` | ARIA роли и `aria-modal` (`dialog`, `alertdialog`, `menu`) | ⚠️ | `dialog` и `alertdialog` (`aria-labelledby`, `aria-describedby`, блокировка `Escape`) работают корректно. **Дефект (`Window.ts:367`):** окно с `role="menu"` выставляет `aria-modal="true"` при `bodyInertCount=0` (фон интерактивен). | — |
-| `TC-A11Y-002` | Клавиатура, focus trap, возврат фокуса, `disableFocusReturn`, `ArrowDown` | ✅ | Открытие по `Enter`, циклическая ловушка `Tab` (`Confirm → Cancel → Confirm → Cancel`), возврат фокуса на триггер по `Escape`. `disableFocusReturn` отключает возврат фокуса. `ArrowDown` открывает меню с клавиатуры. | — |
-| `TC-A11Y-003` | `inert` и `aria-hidden` на фоне | ✅ | В `Open Modal` фон получает `inert` и `aria-hidden`; в `Non-Inert Background` и `role="menu"` `inert` отсутствует. *(Отдельный P1-кейс модального окна с `<input>` как первым фокусируемым элементом не представлен в демо и подтверждён статически в `WindowHidden.ts:149`.)* | — |
+| `TC-A11Y-001` | ARIA роли и `aria-modal` (`dialog`, `alertdialog`, `menu`) | ✅ | На `role="menu"` `aria-modal=null` и `#app[inert]` отсутствует (`0`), после `Escape` закрывается чисто (`0`); `dialog` и `alertdialog` имеют `aria-modal="true"`. | — |
+| `TC-A11Y-002` | Клавиатура, focus trap, возврат фокуса, `disableFocusReturn`, `ArrowDown` | ✅ | Открытие по `Enter`, цикл `Tab`, возврат фокуса по `Escape`, `disableFocusReturn`, `ArrowDown` пройдены. | — |
+| `TC-A11Y-003` | `inert` и `aria-hidden` на фоне | ✅ | В `Open Modal` фон получает `inert` и `aria-hidden="true"`; в `Non-Inert Background` и `role="menu"` `inert` отсутствует. | — |
+| `TC-A11Y-004` | Split `ariaLabel`, `<input>` внутри/вне окна (`WindowHidden`) и `Tab` rAF | ⚠️ | Проверено вживую: `aria-label="Accessible Settings Window"` на `.d1-window`, `data-body-custom="true"` на `.d1-window__body`; в `Modal With First Input` фокус на `[data-testid="modal-first-input"]` при `#app[inert]`; `Non-Focus Modal` не ставит `inert` на фоновый `<input>`. Шаг 4 (`Tab` rAF) покрыт Vitest `WindowEvent.test.ts` (`9/9`). | — |
+| `TC-A11Y-005` | `prefers-reduced-motion`, `forced-colors` и RTL (`padding-inline-end`) | ✅ | **Перепроверено в Google Chrome `159` + CDP:** при `prefers-reduced-motion: reduce` `transitionDuration` у `main` и `__body` равен `0.0001s` (`0.1ms`), закрытие работает без зависания (`openCount: 0`); при `forced-colors: active` `.d1-window:not(.d1-window--staticMode) .d1-window__body` получает `outline: 1px solid` (`outlineOffset: -1px`), а `--staticMode` остаётся `none`; при `dir="rtl"` `--d1-window-origin-x: 1296px`, `body[data-scroll="scroll"]` и корректный рендер (в macOS headless overlay scrollbar ширина полосы прокрутки `0px`, поэтому `padding-inline-end` равен `0px`). | ![forcedColors](./screenshots/TC-A11Y-005-chrome-forced-colors-1440.png) |
 
 ### LOG — Консоль, сеть и SSR
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-LOG-001` | Консоль, ошибки JS и сеть | ✅ | После перезапуска сервера без `EPERM`: `0` ошибок консоли (`ConsoleErrors: 0`), `0` упавших сетевых запросов из `50`. *(Отдельно `console.warn` изолированный webview API не выводит.)* | — |
-| `TC-LOG-002` | SSR-изоморфизм (`Window.ssr.test.ts`) | ✅ | `5/5` passed в окружении `node` без `window`/`document`/`requestAnimationFrame`. | — |
+| `TC-LOG-001` | Консоль, ошибки JS и сеть | ✅ | В Chrome `159` (весь сценарий) и Chromium (`196` шагов): `console.error: 0`, `console.warn: 0`, `pageerror: 0`, `HTTP >= 400: 0` (из `50` запросов), стартовый `HTTP 200`. | — |
+| `TC-LOG-002` | SSR-изоморфизм (`Window.ssr.test.ts`) | ✅ | `5/5` passed в Vitest (`node`); всего по `Window` `24/24` (`199/199`), по `Window` + смежным конструкторам `68/68` (`414/414`), `eslint` (`0`), `vue-tsc --noEmit` (`0`) и сборка всех 8 затронутых пакетов (`constructor`, `wiki`, `test`, `d1`, `cms`, `figma-style`, `figma-translate`, `demo`) завершены с кодом `0`. | — |
 
 ---
 
 ## 3. Инженерный и UX-аудит
 
-- **Компонент (`Window` / `D1Window`):**
-  - Вёрстка, тени, скругления, отступы, адаптивность (`1440`/`768`/`375`/`320`), перенос неразрывного текста, Unicode и экранирование XSS работают чисто.
-  - Два реальных бага из код-ревью **воспроизведены вживую в Chromium**:
-    1. `WindowEsc.ts:160-166` — потеря обработчика `Escape` после отклонённого `beforeClosing` (`TC-INT-006`).
-    2. `Window.ts:367` — `aria-modal="true"` на немодальном `role="menu"` (`TC-A11Y-001`).
-  - В `TC-VIS-005` кнопка `×` в `32×32` обрезает raw-лигатуру `"close"` до `"los"`, поскольку шрифт `Material Symbols Outlined` не подгрузился/не отрендерился в среде (рекомендуется проверить загрузку локальных шрифтов/fallback SVG-иконок и отсутствие риска показа сырого текста лигатуры при сбое внешнего Google Fonts CDN).
-- **Демо-стенд (`DemoWindowPage.vue`):**
-  - Фиксированные угловые триггеры (`.demo-window-page__corners`, `z-index: 20`) перекрывают основные кнопки страницы при включённом режиме углов — это дефект демо-фикстуры, не компонента.
-  - Не хватает демо-сценария модального окна с `<input>` как первым фокусируемым элементом (для живой проверки `WindowHidden.ts:149`), а также сценария `adaptive="autoStaticMd"` с `staticMode: true` на `375px` (`Window.ts:360`).
+- **Все исправления этого цикла (включая дедупликацию `WindowElement` и изоляцию вложенных модалок `findChildTarget`) подтверждены после пересборки всех 8 пакетов в Chromium, Google Chrome `159` и Apple Safari `27.2`:**
+  - `WindowVerification.findChildTarget()` полностью исправил каскад в `Mixed Stack` (`Menu → Modal → Modal → Menu`): клик по скриму `L3` в `(25, 25)` закрывает `L4` и `L3`, оставляя открытыми ровно `L1` и `L2` с активным `#app[inert]` (на десктопе `1440×900` и мобильном `375×812`, во всех трёх браузерах).
+  - Централизованные `WindowElement.isMenuType()` и `WindowElement.isStaticType()` подтверждены в реальном браузере: `--MENU--`, `--MENU-WINDOW--` (не триггерит floating position/aria-modal-отмену, сохраняя `isMenu` только для каскада), `--STATIC--` и `--NONE--`.
+  - Исправление `WindowOpen.closeForEvent`, контракт витрины `embedded` (`props.ts`, `WindowEvent.ts`, `WindowVerification.ts`, `WindowEsc.ts`) и защита `Escape` на `Protected Child` (`closeOnEsc: false` / `persistent: true` + динамическое переключение) работают без регрессий.
+- **Наблюдение по `Adaptive: autoStaticMd`:**
+  - Кнопка `Adaptive: autoStaticMd` в `DemoWindowPage.vue` задаёт токен `--sys-type-body: "--STATIC--"` начиная от `>= 768px` (и `"--NONE--"` на `767px`), однако без пропа `:static-mode="true"` она демонстрирует переключение CSS-токена в режиме overlay; статический поток (`d1-window--staticMode`) проверяется секцией `Adaptive: static` (`"--STATIC--"`) и переключателем `Switch to Inline (staticMode: true)`.
 
 ---
 
 ## 4. Журнал активных дефектов и регрессий
 
-1. **`TC-INT-006` (`P1`, подтверждено вживую):** `packages/constructor/src/constructors/Window/WindowEsc.ts:160-166`
-   - **Воспроизведение:** `Allow Close: false` → открыть `Guarded Window` → `Escape` → кликнуть `Allow & Close` → `Escape`.
-   - **Ожидалось:** второе нажатие `Escape` закрывает окно.
-   - **Фактически:** окно остаётся открытым до клика по `Try Close`.
-   - **Корень:** `this.stop()` вызывается синхронно после `this.on()` даже при отменённом закрытии.
-   - **Повторный прогон после исправления:** `TC-INT-006`, `TC-INT-001` (вложенные окна LIFO), `WindowEsc.test.ts`.
-2. **`TC-A11Y-001` (`P1`, подтверждено вживую):** `packages/constructor/src/constructors/Window/Window.ts:367`
-   - **Воспроизведение:** открыть `role: menu + ariaHaspopup: menu`.
-   - **Ожидалось:** `aria-modal` отсутствует при `role="menu"` / `inert: false` / `--MENU--`.
-   - **Фактически:** `aria-modal="true"` при `bodyInertCount=0`.
-   - **Повторный прогон после исправления:** `TC-A11Y-001`, `Window.unit.test.ts`, `Window.ssr.test.ts`.
-3. **`TC-VIS-005` (замечание среды/иконок, `P2`):** при недоступности `Material Symbols Outlined` круглая кнопка `×` показывает обрезанный текст `"los"` из строки `"close"`. Рекомендуется использовать встроенный SVG или проверять загрузку иконочного шрифта локально.
+Все выявленные `P0`/`P1`-дефекты **закрыты, пересобраны и подтверждены вживую** (`0` активных функциональных регрессий). Остающиеся замечания имеют чисто средовой/демонстрационный характер:
+1. **`TC-VIS-005` / кросс-браузерная матрица:** без подгруженного внешнего шрифта `Material Symbols` в кнопке закрытия `32×32` обрезается fallback-текст `"los"`; автоматизированный Firefox не установлен в системе; симулятор `iOS` рендерился на пред-рефакторинговой сборке и не подключался по `safaridriver` (системный `xcode-select = CommandLineTools`).
+2. **`TC-INT-003` (демо-фикстура):** контейнер `.demo-window-page__corners` (`z-index: 20`) визуально перекрывает соседние кнопки на демо-странице.
+3. **`TC-A11Y-004` (`Tab` rAF):** шаг 4 покрыт юнит-тестами Vitest (`WindowEvent.test.ts` — `9/9`).

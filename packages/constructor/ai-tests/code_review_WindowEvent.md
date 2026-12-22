@@ -3,13 +3,13 @@
 - **Файл:** `packages/constructor/src/constructors/Window/WindowEvent.ts`
 - **Пакет:** `@dxtmisha/constructor`
 - **Дата:** 2026-12-22
-- **Статус:** **PASS (`A — 96/100`, оба P1 исправлены)**
+- **Статус:** **PASS (`A — 97/100`, поведение `embedded` подтверждено как витрина и отражено в JSDoc)**
 
 ---
 
 ## 1. Резюме и оценка качества
 
-**Оценка:** `68 → 96` (**A**) *(исправлены `onTransition`, `Tab` на `#control` и сброс `WindowFlash.setControl()` в `finally`)*
+**Оценка:** `68 → 97` (**A**) *(исправлены `onTransition`, `Tab` через `rAF`, сброс `WindowFlash.setControl()`, `P2` в `onGlobal` и уточнён JSDoc `start()` для режима витрины `embedded`)*
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
@@ -21,7 +21,7 @@
 | Accessibility & ARIA | A | `Tab` проверяет фактический `document.activeElement` на следующем кадре через `startAnimationFrame`; остаётся `P2` по клавиатурному открытию `contextmenu` |
 | SSR & Isomorphism | A | Слушатели регистрируются только в `onMounted` |
 | Memory Safety | A | `this.stopAll()` в `onUnmounted` |
-| Bugs & Edge Cases | A | Исправлены `onTransition`, `Tab` и `finally { this.flash().setControl() }` |
+| Bugs & Edge Cases | A | Исправлены `onTransition`, `Tab` и `finally`; пропуск `'global'` при `embedded: true` является намеренным контрактом витрины |
 | Unit Tests | A | `WindowEvent.test.ts` — `9/9` passed *(добавлен тест `Tab` через `rAF`)* |
 | Project Rules | A | `eslint` и `vue-tsc` без ошибок |
 
@@ -29,6 +29,10 @@
 
 ## 2. Применённые исправления (`P2` и неповеденческие `P1`)
 
+- **`WindowEvent.ts:160-174`** | `P2` (JSDoc) | Project Rules
+  - **Обоснование:** Уточнён JSDoc метода `start()`: указано, что `global` слушатель намеренно отключается в режиме витрины (`embedded`), так как встроенное окно не должно закрываться действиями пользователя (см. также JSDoc в `props.ts:108-112` и `wikiTechnical.ts:94-104`).
+- **`WindowEvent.ts:265-270`** | `P2` | Dead Code & Boundary Hygiene
+  - **Обоснование:** Удалена недостижимая проверка `|| this.isTab(event as KeyboardEvent)` внутри `onGlobal`: глобальный `EventItem` слушает только `['click', 'contextmenu']`, а клавиша `Tab` обрабатывается в `onKeydown`.
 - **`WindowEvent.ts:137-148`** | `P1` | Accessibility & ARIA / Bugs & Edge Cases
   - **Обоснование:** При `Tab` с `#control` `keydown` срабатывает до перемещения фокуса. Проверка перенесена в `this.startAnimationFrame(...)` с передачей фактического `document.activeElement` (отменяется автоматически в `onUnmounted()` через `stopAll()`).
   - **Результат тестов:** `WindowEvent.test.ts` — `9/9` passed.
@@ -53,7 +57,8 @@
 
 ## 3. Детальные находки и баги (`P0`–`P3`)
 
-### [Resolved P1] `WindowEvent.ts:137-142` — исправлено (см. раздел 2)
+### [Resolved] Поведение `embedded: true` в `start()` (`WindowEvent.ts:168-174`)
+- Разработчик подтвердил, что `embedded` является режимом витрины и не должен никак закрываться; отключение глобальных событий в `start()` зафиксировано в JSDoc (`WindowEvent.ts`, `props.ts`, `wikiTechnical.ts`).
 
 ### [P2] `WindowEvent.ts:109-114, 128-136` — отсутствие клавиатурного открытия при `contextmenu: true`
 - В режиме `contextmenu: true` `onClick` не выполняется (`WindowEvent.ts:97`), поэтому `Enter` / `ArrowDown` ничего не делают; клавиши `ContextMenu` / `Shift+F10` не поддержаны (WCAG 2.1.1).

@@ -2,23 +2,30 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { ref, nextTick } from 'vue'
 
+import { WindowElement } from '../WindowElement'
 import { WindowStatic } from '../WindowStatic'
+import type { WindowClassesData } from '../WindowClassesData'
 import type { WindowProps } from '../props'
 
 const instances: WindowStatic[] = []
 
 function createWindowStatic(
   initialProperties: Partial<WindowProps>,
-  mockElement: any
+  mainElement: HTMLDivElement
 ) {
   const reactiveProperties = ref({
     staticMode: false,
     ...initialProperties
   })
+  const windowElement = new WindowElement(
+    reactiveProperties.value as unknown as WindowProps,
+    ref(mainElement),
+    () => ({} as WindowClassesData)
+  )
 
   const windowStatic = new WindowStatic(
     reactiveProperties.value as unknown as WindowProps,
-    () => mockElement
+    () => windowElement
   )
   windowStatic.onMounted()
   instances.push(windowStatic)
@@ -26,19 +33,10 @@ function createWindowStatic(
 }
 
 describe('WindowStatic', () => {
-  let mockElement: any
   let mainElement: HTMLDivElement
 
   beforeEach(() => {
     mainElement = document.createElement('div')
-    mockElement = {
-      getMain: vi.fn().mockReturnValue(mainElement),
-      getTypeBody: vi.fn((element: HTMLElement | undefined = mockElement.getMain()) => (
-        element
-          ? window.getComputedStyle(element).getPropertyValue('--sys-type-body').trim()
-          : ''
-      ))
-    }
 
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => callback(0))
   })
@@ -54,15 +52,15 @@ describe('WindowStatic', () => {
     expect(WindowStatic.is({} as WindowProps)).toBe(false)
     expect(WindowStatic.is({ staticMode: true } as WindowProps)).toBe(true)
 
-    const { windowStatic } = createWindowStatic({ staticMode: false }, mockElement)
+    const { windowStatic } = createWindowStatic({ staticMode: false }, mainElement)
     expect(windowStatic.is()).toBe(false)
 
-    const { windowStatic: windowStaticActive } = createWindowStatic({ staticMode: true }, mockElement)
+    const { windowStatic: windowStaticActive } = createWindowStatic({ staticMode: true }, mainElement)
     expect(windowStaticActive.is()).toBe(true)
   })
 
   it('should start and stop resize listeners on prop staticMode change', async () => {
-    const { windowStatic, reactiveProperties } = createWindowStatic({ staticMode: false }, mockElement)
+    const { windowStatic, reactiveProperties } = createWindowStatic({ staticMode: false }, mainElement)
 
     // Initially listener should not start
     expect(windowStatic.is()).toBe(false)
@@ -86,7 +84,7 @@ describe('WindowStatic', () => {
       } as any
     })
 
-    const { windowStatic } = createWindowStatic({ staticMode: true }, mockElement)
+    const { windowStatic } = createWindowStatic({ staticMode: true }, mainElement)
 
     // Dispatch resize event
     const resizeEvent = new Event('resize')
@@ -109,7 +107,7 @@ describe('WindowStatic', () => {
     })
     vi.stubGlobal('cancelAnimationFrame', cancelFrameSpy)
 
-    const { windowStatic, reactiveProperties } = createWindowStatic({ staticMode: true }, mockElement)
+    const { windowStatic, reactiveProperties } = createWindowStatic({ staticMode: true }, mainElement)
     expect(queuedFrames.size).toBe(1)
 
     // Toggle false -> true to start managed resize EventItem
@@ -133,7 +131,7 @@ describe('WindowStatic', () => {
       getPropertyValue: (property: string) => property === '--sys-type-body' ? typeBodyValue : ''
     })) as unknown as typeof window.getComputedStyle)
 
-    const { windowStatic, reactiveProperties } = createWindowStatic({ staticMode: true }, mockElement)
+    const { windowStatic, reactiveProperties } = createWindowStatic({ staticMode: true }, mainElement)
     expect(windowStatic.item.value).toBe(false)
 
     // Responsive breakpoint change on resize updates item.value without prop toggle
@@ -146,6 +144,21 @@ describe('WindowStatic', () => {
     await nextTick()
     expect(windowStatic.item.value).toBe(false)
 
+    window.dispatchEvent(new Event('resize'))
+    expect(windowStatic.item.value).toBe(false)
+  })
+
+  it('should fall back to props.adaptive === "static" when --sys-type-body is empty', () => {
+    let typeBodyValue = ''
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((() => ({
+      getPropertyValue: (property: string) => property === '--sys-type-body' ? typeBodyValue : ''
+    })) as unknown as typeof window.getComputedStyle)
+
+    const { windowStatic } = createWindowStatic({ staticMode: true, adaptive: 'static' }, mainElement)
+    expect(windowStatic.item.value).toBe(true)
+
+    // Computed non-static CSS token takes precedence over adaptive='static'
+    typeBodyValue = '--POPUP--'
     window.dispatchEvent(new Event('resize'))
     expect(windowStatic.item.value).toBe(false)
   })

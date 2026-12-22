@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { ref } from 'vue'
+import { WindowElement } from '../WindowElement'
 import { WindowOpen } from '../WindowOpen'
+import type { WindowClassesData } from '../WindowClassesData'
 import type { WindowProps } from '../props'
 
 const frameState = vi.hoisted(() => ({
@@ -46,12 +48,15 @@ describe('WindowOpen', () => {
   let windowOpen: WindowOpen
 
   let mainElement: HTMLDivElement
+  let bodyElement: HTMLDivElement
 
   beforeEach(() => {
     vi.useFakeTimers()
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => callback(0))
 
     mainElement = document.createElement('div')
+    bodyElement = document.createElement('div')
+    mainElement.appendChild(bodyElement)
     document.body.appendChild(mainElement)
 
     mockProps = {
@@ -69,15 +74,16 @@ describe('WindowOpen', () => {
       opening: vi.fn().mockResolvedValue(undefined),
       closing: vi.fn().mockResolvedValue(undefined)
     }
-    mockElement = {
-      getMain: vi.fn().mockReturnValue(mainElement),
-      isMain: vi.fn().mockReturnValue(true),
-      getTypeBody: vi.fn((element: HTMLElement | undefined = mockElement.getMain()) => (
-        element
-          ? window.getComputedStyle(element).getPropertyValue('--sys-type-body').trim()
-          : ''
-      ))
-    }
+    mockElement = new WindowElement(
+      mockProps as WindowProps,
+      ref(mainElement),
+      () => ({} as WindowClassesData)
+    )
+    vi.spyOn(mockElement, 'getMain').mockReturnValue(mainElement)
+    vi.spyOn(mockElement, 'getBody').mockReturnValue(bodyElement)
+    vi.spyOn(mockElement, 'isMain').mockReturnValue(true)
+    vi.spyOn(mockElement, 'getTypeBody')
+    vi.spyOn(mockElement, 'isMenuType')
     mockTabIndex = {
       updateOldElement: vi.fn(),
       goTo: vi.fn(),
@@ -431,9 +437,9 @@ describe('WindowOpen', () => {
     expect(mockHook.closing).toHaveBeenCalled()
   })
 
-  it('should ignore bubbling transitionend events whose target is not the main window element', () => {
+  it('should handle closeForEvent only for main and body elements and ignore bubbling child transitionend', () => {
     const childElement = document.createElement('button')
-    mainElement.appendChild(childElement)
+    bodyElement.appendChild(childElement)
     const bubblingEvent = new Event('transitionend', { bubbles: true })
     Object.defineProperty(bubblingEvent, 'target', { value: childElement })
 
@@ -446,11 +452,21 @@ describe('WindowOpen', () => {
     windowOpen.closeForEvent(bubblingEvent)
     expect(mockHook.closing).not.toHaveBeenCalled()
 
-    const selfEvent = new Event('transitionend')
-    Object.defineProperty(selfEvent, 'target', { value: mainElement })
+    const selfMainEvent = new Event('transitionend')
+    Object.defineProperty(selfMainEvent, 'target', { value: mainElement })
     mockStatus.isHide.mockReturnValue(true)
-    windowOpen.closeForEvent(selfEvent)
+    windowOpen.closeForEvent(selfMainEvent)
     expect(mockStatus.toClose).toHaveBeenCalledTimes(1)
+
+    const selfBodyEvent = new Event('transitionend', { bubbles: true })
+    Object.defineProperty(selfBodyEvent, 'target', { value: bodyElement })
+    windowOpen.closeForEvent(selfBodyEvent)
+    expect(mockStatus.toClose).toHaveBeenCalledTimes(2)
+
+    mockStatus.isHide.mockReturnValue(false)
+    mockStatus.isOpen.mockReturnValue(false)
+    windowOpen.closeForEvent(selfBodyEvent)
+    expect(mockHook.closing).toHaveBeenCalledTimes(1)
   })
 
   it('should save previously focused element when opening via toggle() and not when closing', async () => {

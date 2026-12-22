@@ -14,6 +14,8 @@ vi.mock('../../../composables/useCmsAuth', () => ({
 }))
 
 import CmsAuthorizationForm from '../CmsAuthorizationForm.vue'
+import { cmsComponentBasicList } from '../../../media/components/cmsComponentBasicList'
+import { cmsComponentList } from '../../../media/components/cmsComponentList'
 
 function clearComponentStorage(): void {
   ;(ComponentStorage.getItem() as unknown as { items: Map<string, unknown> }).items.clear()
@@ -101,13 +103,14 @@ describe('CmsAuthorizationForm', () => {
         })
       },
       {
-        name: 'alert',
+        name: 'alert-error',
         component: defineComponent({
           props: ['label', 'palette', 'role'],
           setup(alertProps) {
             return () => h('div', {
-              role: alertProps.role,
-              class: 'test-alert'
+              'role': alertProps.role,
+              'data-palette': alertProps.palette,
+              'class': 'test-alert'
             }, alertProps.label)
           }
         })
@@ -148,7 +151,7 @@ describe('CmsAuthorizationForm', () => {
     expect(passwordInput.value).toBe('')
   })
 
-  it('shows error alert on failed login', async () => {
+  it('shows error alert on failed login without passing appearance props from template', async () => {
     const errorResponse = { status: 'error', code: 'invalidCredentials', message: 'Invalid identifier or password.' }
     mockLoginAuth.mockResolvedValueOnce(errorResponse)
 
@@ -167,7 +170,11 @@ describe('CmsAuthorizationForm', () => {
     await Promise.resolve()
     await nextTick()
 
-    expect(host.querySelector('.test-alert')).not.toBeNull()
+    const alert = host.querySelector('.test-alert')
+    expect(alert).not.toBeNull()
+    expect(alert?.getAttribute('role')).toBe('alert')
+    expect(alert?.getAttribute('aria-live')).toBe('polite')
+    expect(alert?.getAttribute('data-palette')).toBeNull()
   })
 
   it('does not submit and focuses the first empty field', async () => {
@@ -193,8 +200,67 @@ describe('CmsAuthorizationForm', () => {
     expect(document.activeElement).toBe(passwordInput)
   })
 
+  it('respects form checkValidity and input toFocus through CmsComponentOutlet', async () => {
+    const checkValidityMock = vi.fn(() => false)
+    const toFocusMock = vi.fn()
+
+    ComponentStorage.add('form', defineComponent({
+      emits: ['submit'],
+      setup(_props, { emit, expose, slots }) {
+        expose({ checkValidity: checkValidityMock })
+        return () => h(
+          'form',
+          { onSubmit: (event: SubmitEvent) => emit('submit', event) },
+          [slots.header?.(), slots.default?.(), slots.footer?.()]
+        )
+      }
+    }))
+
+    ComponentStorage.add('input', defineComponent({
+      props: ['modelValue', 'name', 'type', 'label', 'autocomplete', 'required', 'disabled'],
+      emits: ['update:modelValue'],
+      setup(inputProps, { expose }) {
+        expose({ toFocus: toFocusMock })
+        return () => h('div', [
+          h('input', {
+            name: inputProps.name,
+            type: inputProps.type,
+            value: inputProps.modelValue
+          })
+        ])
+      }
+    }))
+
+    const { host } = mountForm()
+    const form = host.querySelector('form')!
+
+    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    await nextTick()
+
+    expect(checkValidityMock).toHaveBeenCalledTimes(1)
+    expect(toFocusMock).not.toHaveBeenCalled()
+    expect(mockLoginAuth).not.toHaveBeenCalled()
+
+    checkValidityMock.mockReturnValue(true)
+    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    await nextTick()
+
+    expect(toFocusMock).toHaveBeenCalledTimes(1)
+    expect(mockLoginAuth).not.toHaveBeenCalled()
+  })
+
   it('renders external errorMessage override immediately', () => {
     const { host } = mountForm({ errorMessage: 'Session expired' })
     expect(host.querySelector('.test-alert')?.textContent).toBe('Session expired')
+  })
+
+  it('keeps cmsComponentBasicList pure without props and registers alert-error in cmsComponentList', () => {
+    for (const item of cmsComponentBasicList) {
+      expect(item.props).toBeUndefined()
+    }
+
+    const alertErrorEntry = cmsComponentList.find(item => item.name === 'alert-error')
+    expect(alertErrorEntry).toBeDefined()
+    expect(alertErrorEntry?.props).toEqual({ palette: 'red' })
   })
 })

@@ -247,7 +247,14 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    * @param event transition end event / событие окончания CSS-перехода
    */
   closeForEvent(event?: Event): void {
-    if (event && event.target !== this.element().getMain()) {
+    const target = event?.target
+    const element = this.element()
+
+    if (
+      event
+      && target !== element.getMain()
+      && target !== element.getBody()
+    ) {
       return
     }
 
@@ -385,7 +392,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
       && this.isMounted.value
       && !this.unmounted
     ) {
-      this.isMenu.value = this.checkMenuType(element)
+      this.isMenu.value = this.element().isMenuType(element)
       this.styles().updateType(this.isMenu.value)
 
       this.position().update()
@@ -412,21 +419,6 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
     return sequence === this.frameSequence
       && this.isMounted.value
       && !this.unmounted
-  }
-
-  /**
-   * Checks whether the current window element uses the floating menu body type (--MENU--).
-   *
-   * Проверяет, использует ли текущий элемент окна тип всплывающего меню (--MENU--).
-   * @param element window main element / главный элемент окна
-   * @returns true if menu mode is active / true, если активен режим меню
-   */
-  protected checkMenuType(element: HTMLElement): boolean {
-    const typeBody = this.element().getTypeBody(element)
-
-    return typeBody
-      ? typeBody.includes('--MENU--')
-      : this.props.adaptive === 'menu'
   }
 
   /**
@@ -602,7 +594,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
         const element = this.element().getMain()
 
         if (element) {
-          const isMenu = this.checkMenuType(element)
+          const isMenu = this.element().isMenuType(element)
 
           this.isMenu.value = isMenu
           this.styles().updateType(isMenu)

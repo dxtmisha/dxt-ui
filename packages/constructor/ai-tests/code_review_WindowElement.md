@@ -13,23 +13,25 @@
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
-| Architecture & Modularity | A | Тонкий фасад доступа к `main`, `control`, `body`, `bodyContext` и их `DOMRect` |
-| Dependencies & Usages | A | Только `import type` |
-| Modernity vs Legacy | A | Чистый TypeScript |
-| Component / Class / Hook Design | A | Безопасное опциональное обращение `?.getBoundingClientRect()` |
+| Architecture & Modularity | A | Фасад доступа к элементам (`main`, `control`, `body`, `bodyContext`) и единая проверка типа тела (`isMenuType`, `isStaticType`, `isTypeBodyMatch`) |
+| Dependencies & Usages | A | Только `import type` (`Ref`, `WindowClassesData`, `WindowProps`), `isDomRuntime` |
+| Modernity vs Legacy | A | Чистый TypeScript, статические `as const` таблицы токенов без аллокаций в `frame()` |
+| Component / Class / Hook Design | A | Безопасное опциональное обращение `?.getBoundingClientRect()` и ограничение fallback `props.adaptive` только для собственного `getMain()` |
 | Security | A | Безопасно |
 | Accessibility & ARIA | N/A | DOM-аксессор |
-| SSR & Isomorphism | A | Не обращается к DOM напрямую |
+| SSR & Isomorphism | A | Проверяет `isDomRuntime()` перед `getComputedStyle()` |
 | Memory Safety | A | Хранит только ссылку `Ref` |
-| Bugs & Edge Cases | A | Замечаний нет |
-| Unit Tests | A | `WindowElement.test.ts` — `2/2` passed |
-| Project Rules | A | Полное соответствие |
+| Bugs & Edge Cases | A | Замечаний нет; чужие/дочерние элементы не наследуют `props.adaptive` текущего окна |
+| Unit Tests | A | `WindowElement.test.ts` — `5/5` passed |
+| Project Rules | A | `eslint` и `vue-tsc --noEmit` без ошибок, порядок методов (`is...` → `get...` → `protected is...`) соблюдён |
 
 ---
 
 ## 2. Применённые исправления (`P2` и неповеденческие `P1`)
 
-Автоматические исправления не потребовались (код изначально чист).
+- **`WindowElement.ts:1-213`** + **`Window.ts:130-136`** | `P2` (дедупликация) | Architecture & Modularity
+  - **Обоснование:** В `WindowElement` через DI добавлен `props: Readonly<WindowProps>`, а проверки `--MENU--` / `--MENU-WINDOW--` / `--STATIC--` унифицированы в `isMenuType()`, `isStaticType()` и `protected isTypeBodyMatch()` с fallback на `props.adaptive` исключительно для `element === this.getMain()`.
+  - **Результат тестов:** `WindowElement.test.ts` — `5/5` passed, `Window` — `24/24` (`199/199` passed).
 
 ---
 

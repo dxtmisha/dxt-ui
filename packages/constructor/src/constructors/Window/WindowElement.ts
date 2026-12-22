@@ -5,6 +5,25 @@ import { isDomRuntime } from '@dxtmisha/functional'
 
 import type { WindowClassesData } from './WindowClassesData'
 import { __WINDOW_TYPE_BODY_NAME } from './basicTypes'
+import type { WindowProps } from './props'
+
+/** Type body tokens indicating floating menu display / Токены типа тела, указывающие на отображение всплывающего меню */
+const WINDOW_MENU_TOKENS = ['--MENU--'] as const
+
+/** Type body tokens indicating menu or responsive menu-window display / Токены типа тела, указывающие на меню или адаптивное меню-окно */
+const WINDOW_MENU_WINDOW_TOKENS = ['--MENU--', '--MENU-WINDOW--'] as const
+
+/** Adaptive prop fallbacks indicating floating menu mode / Запасные значения свойства adaptive для режима всплывающего меню */
+const WINDOW_MENU_ADAPTIVE = ['menu'] as const
+
+/** Adaptive prop fallbacks indicating menu or menu-window mode / Запасные значения свойства adaptive для режима меню или меню-окна */
+const WINDOW_MENU_WINDOW_ADAPTIVE = ['menu', 'menuWindow'] as const
+
+/** Type body tokens indicating static mode / Токены типа тела, указывающие на статичный режим */
+const WINDOW_STATIC_TOKENS = ['--STATIC--'] as const
+
+/** Adaptive prop fallbacks indicating static mode / Запасные значения свойства adaptive для статичного режима */
+const WINDOW_STATIC_ADAPTIVE = ['static'] as const
 
 /**
  * A class for working with elements.
@@ -16,10 +35,12 @@ export class WindowElement {
    * Constructor.
    *
    * Конструктор.
+   * @param props input data / входные данные
    * @param element the element of the window itself / элемент самого окна
    * @param classes function returning an object for working with classes and searching for elements / функция, возвращающая объект для работы с классами и поиском элементов
    */
   constructor(
+    protected readonly props: Readonly<WindowProps>,
     protected readonly element: Ref<HTMLDivElement | undefined>,
     protected readonly classes: () => WindowClassesData
   ) {
@@ -33,6 +54,44 @@ export class WindowElement {
    */
   isMain(): boolean {
     return Boolean(this.element.value)
+  }
+
+  /**
+   * Checks if the element has a menu body type (`--MENU--`, or also `--MENU-WINDOW--` when enabled).
+   * Falls back to `props.adaptive` for this window's main element when `--sys-type-body` is empty.
+   *
+   * Проверяет, имеет ли элемент тип тела меню (`--MENU--`, а также `--MENU-WINDOW--` при включении).
+   * Использует `props.adaptive` как запасной вариант для главного элемента этого окна при пустом `--sys-type-body`.
+   * @param element target element (defaults to the main window element) / целевой элемент (по умолчанию главный элемент окна)
+   * @param includeMenuWindow whether to also match `--MENU-WINDOW--` / учитывать ли также `--MENU-WINDOW--`
+   * @returns true if menu type matches / true, если тип меню совпадает
+   */
+  isMenuType(
+    element: HTMLElement | undefined = this.getMain(),
+    includeMenuWindow: boolean = false
+  ): boolean {
+    return this.isTypeBodyMatch(
+      includeMenuWindow ? WINDOW_MENU_WINDOW_TOKENS : WINDOW_MENU_TOKENS,
+      includeMenuWindow ? WINDOW_MENU_WINDOW_ADAPTIVE : WINDOW_MENU_ADAPTIVE,
+      element
+    )
+  }
+
+  /**
+   * Checks if the element has a static body type (`--STATIC--`).
+   * Falls back to `props.adaptive === 'static'` for this window's main element when `--sys-type-body` is empty.
+   *
+   * Проверяет, имеет ли элемент статичный тип тела (`--STATIC--`).
+   * Использует `props.adaptive === 'static'` как запасной вариант для главного элемента этого окна при пустом `--sys-type-body`.
+   * @param element target element (defaults to the main window element) / целевой элемент (по умолчанию главный элемент окна)
+   * @returns true if static type matches / true, если статичный тип совпадает
+   */
+  isStaticType(element: HTMLElement | undefined = this.getMain()): boolean {
+    return this.isTypeBodyMatch(
+      WINDOW_STATIC_TOKENS,
+      WINDOW_STATIC_ADAPTIVE,
+      element
+    )
   }
 
   /**
@@ -120,5 +179,35 @@ export class WindowElement {
     }
 
     return ''
+  }
+
+  /**
+   * Checks whether the element matches one of the computed `--sys-type-body` tokens,
+   * falling back to `props.adaptive` only for this window's own main element when the token is empty.
+   *
+   * Проверяет, соответствует ли элемент одному из вычисленных токенов `--sys-type-body`,
+   * используя `props.adaptive` в качестве запасного варианта только для собственного главного элемента окна при пустом токене.
+   * @param tokens CSS body-type tokens to match / токены CSS типа тела для проверки
+   * @param adaptiveValues adaptive prop fallback values / запасные значения свойства adaptive
+   * @param element target element / целевой элемент
+   * @returns true if the element matches / true, если элемент соответствует заданному типу
+   */
+  protected isTypeBodyMatch(
+    tokens: readonly string[],
+    adaptiveValues: readonly string[],
+    element: HTMLElement | undefined
+  ): boolean {
+    if (!element) {
+      return false
+    }
+
+    const typeBody = this.getTypeBody(element)
+
+    if (typeBody) {
+      return tokens.some(token => typeBody.includes(token))
+    }
+
+    return element === this.getMain()
+      && adaptiveValues.includes(this.props.adaptive ?? '')
   }
 }

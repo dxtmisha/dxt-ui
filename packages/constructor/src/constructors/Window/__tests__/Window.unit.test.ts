@@ -511,7 +511,7 @@ describe('Window (orchestrator unit)', () => {
       scope.stop()
     })
 
-    it('should activate esc handling on mount by default and skip it for persistent windows', async () => {
+    it('should create esc handling on mount for persistent/closeOnEsc:false windows and skip it for embedded mode', async () => {
       const naming = new DesignName('d1.window')
 
       const defaultScope = effectScope()
@@ -533,13 +533,37 @@ describe('Window (orchestrator unit)', () => {
       persistentItem.triggerMounted()
       await nextTick()
 
-      expect(persistentItem.hasInstance('esc')).toBe(false)
+      expect(persistentItem.hasInstance('esc')).toBe(true)
       expect(persistentItem.hasInstance('persistent')).toBe(false)
       expect(persistentItem.callInstance('persistent', item => item)).toBeDefined()
       expect(persistentItem.hasInstance('persistent')).toBe(true)
 
       persistentItem.triggerUnmounted()
       persistentScope.stop()
+
+      const noEscScope = effectScope()
+      const noEscProps: WindowPropsBasic = reactive({ closeOnEsc: false }) as any
+      const noEscItem = noEscScope.run(() => new InspectableWindow(noEscProps, ref<HTMLDivElement>(), naming))!
+
+      noEscItem.triggerMounted()
+      await nextTick()
+
+      expect(noEscItem.hasInstance('esc')).toBe(true)
+
+      noEscItem.triggerUnmounted()
+      noEscScope.stop()
+
+      const embeddedScope = effectScope()
+      const embeddedProps: WindowPropsBasic = reactive({ embedded: true }) as any
+      const embeddedItem = embeddedScope.run(() => new InspectableWindow(embeddedProps, ref<HTMLDivElement>(), naming))!
+
+      embeddedItem.triggerMounted()
+      await nextTick()
+
+      expect(embeddedItem.hasInstance('esc')).toBe(false)
+
+      embeddedItem.triggerUnmounted()
+      embeddedScope.stop()
     })
 
     it('should keep focus return enabled by default for the tabIndex helper', async () => {

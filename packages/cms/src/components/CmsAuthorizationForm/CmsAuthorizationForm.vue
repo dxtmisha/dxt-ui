@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import {
-  ComponentStorage,
-  useTranslateRef
-} from '@dxtmisha/functional'
+import { useTranslateRef } from '@dxtmisha/functional'
 
+import CmsComponentOutlet from '../CmsComponentOutlet.vue'
 import { useCmsAuthForm } from '../../composables/useCmsAuthForm'
 import {
   CmsAuthorizationFormDefaults,
@@ -30,13 +28,6 @@ const translate = useTranslateRef([
   'cms-auth-error'
 ] as const)
 
-/** Resolved UI components from `ComponentStorage` / Разрешённые UI-компоненты из `ComponentStorage` */
-const blockComponent = ComponentStorage.get('block')
-const formComponent = ComponentStorage.get('form')
-const alertComponent = ComponentStorage.get('alert')
-const inputComponent = ComponentStorage.get('input')
-const buttonComponent = ComponentStorage.get('button')
-
 const {
   authFormIdentifier,
   authFormPassword,
@@ -49,20 +40,26 @@ const {
 const activeErrorMessage = computed(
   () => props.errorMessage || (authFormError.value ? translate.value['cms-auth-error'] : undefined)
 )
+
+/** Updates the identifier model value from input events / Обновляет значение идентификатора при изменении поля */
+const updateIdentifier = (value: unknown): void => {
+  authFormIdentifier.value = String(value ?? '')
+}
+
+/** Updates the password model value from input events / Обновляет значение пароля при изменении поля */
+const updatePassword = (value: unknown): void => {
+  authFormPassword.value = String(value ?? '')
+}
 </script>
 
 <template>
-  <component
-    :is="blockComponent.component"
-    v-if="blockComponent"
-    v-bind="blockComponent.props"
+  <CmsComponentOutlet
+    name="block"
     class="cms-authorization-form"
   >
-    <component
-      :is="formComponent.component"
-      v-if="formComponent"
+    <CmsComponentOutlet
       ref="formElement"
-      v-bind="formComponent.props"
+      name="form"
       class="cms-authorization-form__form"
       @submit="submitAuthForm"
     >
@@ -77,67 +74,67 @@ const activeErrorMessage = computed(
       </template>
 
       <div class="cms-authorization-form__fields">
-        <component
-          :is="alertComponent.component"
-          v-if="activeErrorMessage && alertComponent"
-          v-bind="alertComponent.props"
+        <CmsComponentOutlet
+          v-if="activeErrorMessage"
+          name="alert-error"
           class="cms-authorization-form__error"
-          :label="activeErrorMessage"
-          palette="error"
           role="alert"
           aria-live="polite"
+          :props="{
+            label: activeErrorMessage
+          }"
         />
 
-        <component
-          :is="inputComponent.component"
-          v-if="inputComponent"
+        <CmsComponentOutlet
           ref="identifierElement"
-          v-bind="inputComponent.props"
+          name="input"
           class="cms-authorization-form__field"
-          :model-value="authFormIdentifier"
-          name="identifier"
-          type="text"
-          :label="translate['cms-auth-identifier']"
-          autocomplete="username"
-          required
-          :disabled="authFormLoading"
-          @update:model-value="(value: string) => { authFormIdentifier = value ?? '' }"
+          :props="{
+            modelValue: authFormIdentifier,
+            name: 'identifier',
+            type: 'text',
+            label: translate['cms-auth-identifier'],
+            autocomplete: 'username',
+            required: true,
+            disabled: authFormLoading
+          }"
+          @update:model-value="updateIdentifier"
         />
 
-        <component
-          :is="inputComponent.component"
-          v-if="inputComponent"
+        <CmsComponentOutlet
           ref="passwordElement"
-          v-bind="inputComponent.props"
+          name="input"
           class="cms-authorization-form__field"
-          :model-value="authFormPassword"
-          name="password"
-          type="password"
-          :label="translate['cms-auth-password']"
-          autocomplete="current-password"
-          required
-          :disabled="authFormLoading"
-          @update:model-value="(value: string) => { authFormPassword = value ?? '' }"
+          :props="{
+            modelValue: authFormPassword,
+            name: 'password',
+            type: 'password',
+            label: translate['cms-auth-password'],
+            autocomplete: 'current-password',
+            required: true,
+            disabled: authFormLoading
+          }"
+          @update:model-value="updatePassword"
         />
       </div>
 
       <template #footer>
         <div class="cms-authorization-form__actions">
-          <component
-            :is="buttonComponent.component"
-            v-if="buttonComponent"
-            v-bind="buttonComponent.props"
+          <CmsComponentOutlet
+            name="button"
             class="cms-authorization-form__submit"
-            type="submit"
-            :label="translate['cms-auth-submit']"
-            :loading="authFormLoading"
-            :disabled="authFormLoading"
+            :props="{
+              type: 'submit',
+              label: translate['cms-auth-submit'],
+              loading: authFormLoading,
+              disabled: authFormLoading
+            }"
           />
           <slot name="footer"/>
         </div>
       </template>
-    </component>
-  </component>
+    </CmsComponentOutlet>
+  </CmsComponentOutlet>
 </template>
 
 <style lang="scss">

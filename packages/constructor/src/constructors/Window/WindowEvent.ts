@@ -159,8 +159,10 @@ export class WindowEvent extends DesignLifecycleAbstract {
 
   /**
    * Starts listening to global events.
+   * Skipped in showcase (`embedded`) mode because an embedded window must never close on user interactions.
    *
    * Стартует прослушивание глобальных событий.
+   * Пропускается в режиме витрины (`embedded`), так как встроенное окно не должно закрываться действиями пользователя.
    * @returns this instance / текущий экземпляр
    */
   start(): this {
@@ -265,7 +267,6 @@ export class WindowEvent extends DesignLifecycleAbstract {
   protected readonly onGlobal = async (event?: Event): Promise<void> => {
     if (
       !event
-      || this.isTab(event as KeyboardEvent)
       || (event.type === 'click' && (!this.props.contextmenu || this.open().item.value))
       || (event.type === 'contextmenu' && this.props.contextmenu)
     ) {

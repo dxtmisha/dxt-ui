@@ -90,6 +90,12 @@ const showCornerTriggers = ref<boolean>(false)
 const isLifecycleMounted = ref<boolean>(true)
 const hookHistory = ref<string>('Idle')
 const windowReference = ref<WindowExpose | null>(null)
+const innerBoxExpanded = ref<boolean>(false)
+const deepL1EmbeddedOpen = ref<boolean>(false)
+const protectedChildCloseOnEsc = ref<boolean>(false)
+const isExternalInputModalOpen = ref<boolean>(false)
+const backgroundInputValue = ref<string>('')
+const modalInputValue = ref<string>('')
 let pendingAsyncResolver: ((allowed: boolean) => void) | null = null
 let delayedHookCounts = { preparation: 0, opening: 0, closing: 0 }
 
@@ -560,6 +566,324 @@ const exposeStatus = computed<string>(() => {
                   <p>Menu opened from inside static window.</p>
                 </div>
               </D1Window>
+            </div>
+          </D1Window>
+        </DemoFlex>
+      </D1Group>
+
+      <D1Group label="Deep Nesting (4 Levels + Sibling + Embedded + Protected Esc)">
+        <DemoFlex>
+          <D1Window adaptive="modal">
+            <template #control="{ binds: l1Binds }">
+              <D1Button label="Deep Mixed Cascade (4 Levels + Embedded)" primary v-bind="l1Binds"/>
+            </template>
+            <template #title>
+              <h3 class="demo-window-page__title">Deep L1 Modal</h3>
+            </template>
+            <div class="demo-window-page__content" data-testid="deep-l1-body-area">
+              <p>Click blank area inside L1 to keep L1 open while closing L2/L3/L4 menus.</p>
+              <DemoFlex>
+                <D1Window adaptive="menu" :indent="8">
+                  <template #control="{ binds: l2Binds }">
+                    <D1Button label="Open Deep L2 Menu" secondary v-bind="l2Binds"/>
+                  </template>
+                  <div class="demo-window-page__content" data-testid="deep-l2-body-area">
+                    <h4 class="demo-window-page__title">Deep L2 Menu</h4>
+                    <D1Window adaptive="menu" axis="x" :indent="8">
+                      <template #control="{ binds: l3Binds }">
+                        <D1Button label="Open Deep L3 Menu" secondary v-bind="l3Binds"/>
+                      </template>
+                      <div class="demo-window-page__content" data-testid="deep-l3-body-area">
+                        <h4 class="demo-window-page__title">Deep L3 Menu</h4>
+                        <D1Window adaptive="menu" axis="x" :indent="8" :auto-close="true">
+                          <template #control="{ binds: l4Binds }">
+                            <D1Button label="Open Deep L4 Menu" primary v-bind="l4Binds"/>
+                          </template>
+                          <template #default="{ classesWindow: l4Classes }">
+                            <div class="demo-window-page__content" data-testid="deep-l4-body-area">
+                              <h4 class="demo-window-page__title">Deep L4 Menu</h4>
+                              <D1Button
+                                label="L4 Stay Open (.static)"
+                                secondary
+                                :class="l4Classes.static"
+                                data-testid="deep-l4-static"
+                              />
+                              <D1Button
+                                label="L4 Leaf Action (autoClose)"
+                                primary
+                                data-testid="deep-l4-leaf"
+                              />
+                              <D1Button
+                                label="L4 Explicit Close (.close)"
+                                outline
+                                :class="l4Classes.close"
+                                data-testid="deep-l4-close"
+                              />
+                            </div>
+                          </template>
+                        </D1Window>
+                      </div>
+                    </D1Window>
+                  </div>
+                </D1Window>
+
+                <D1Window adaptive="menu" :indent="8">
+                  <template #control="{ binds: l2AltBinds }">
+                    <D1Button label="Open Deep L2-Alt Sibling" secondary v-bind="l2AltBinds"/>
+                  </template>
+                  <div class="demo-window-page__content" data-testid="deep-l2-alt-body-area">
+                    <h4 class="demo-window-page__title">Sibling L2-Alt Menu</h4>
+                    <p>Replaces Deep L2 instantly without closing L1.</p>
+                  </div>
+                </D1Window>
+
+                <D1Window v-model:open="deepL1EmbeddedOpen" embedded adaptive="modal">
+                  <template #control="{ binds: embChildBinds }">
+                    <D1Button label="Open L1 Embedded Child" outline v-bind="embChildBinds"/>
+                  </template>
+                  <template #default="{ classesWindow: embClasses }">
+                    <div class="demo-window-page__content" data-testid="deep-l1-embedded-body">
+                      <p>Embedded showcase mode renders inside L1 body, ignores close clicks and Escape, and blocks L1 scrim while mounted open.</p>
+                      <D1Button
+                        label="Embedded .close (stays open)"
+                        primary
+                        :class="embClasses.close"
+                        data-testid="deep-l1-embedded-close"
+                      />
+                    </div>
+                  </template>
+                </D1Window>
+
+                <D1Button
+                  label="Toggle L1 Embedded Showcase State"
+                  outline
+                  data-testid="deep-l1-embedded-state-toggle"
+                  @click="deepL1EmbeddedOpen = !deepL1EmbeddedOpen"
+                />
+              </DemoFlex>
+            </div>
+            <template #footer="{ classesWindow: l1Classes }">
+              <div class="demo-window-page__footer">
+                <D1Button label="Close Deep L1" secondary :class="l1Classes.close"/>
+              </div>
+            </template>
+          </D1Window>
+
+          <D1Window adaptive="modal">
+            <template #control="{ binds: escParentBinds }">
+              <D1Button label="Closable Parent -> Protected Child (no Esc)" secondary v-bind="escParentBinds"/>
+            </template>
+            <template #title>
+              <h3 class="demo-window-page__title">Closable Parent (closeOnEsc: true)</h3>
+            </template>
+            <div class="demo-window-page__content" data-testid="nest-esc-parent-body">
+              <p>Tests Escape behavior when a closeOnEsc: false child opens on top of a normal parent.</p>
+              <DemoFlex>
+                <D1Window :close-on-esc="protectedChildCloseOnEsc" adaptive="modal">
+                  <template #control="{ binds: escChildBinds }">
+                    <D1Button label="Open Protected Child" primary v-bind="escChildBinds"/>
+                  </template>
+                  <template #title>
+                    <h3 class="demo-window-page__title">Protected Child (closeOnEsc: {{ protectedChildCloseOnEsc }})</h3>
+                  </template>
+                  <div class="demo-window-page__content" data-testid="nest-esc-child-body">
+                    <p>Top-most modal with dynamic closeOnEsc ({{ protectedChildCloseOnEsc }}).</p>
+                    <D1Button
+                      :label="protectedChildCloseOnEsc ? 'Set closeOnEsc: false' : 'Enable closeOnEsc: true'"
+                      secondary
+                      data-testid="toggle-protected-child-esc"
+                      @click="protectedChildCloseOnEsc = !protectedChildCloseOnEsc"
+                    />
+                  </div>
+                  <template #footer="{ classesWindow: escChildClasses }">
+                    <div class="demo-window-page__footer">
+                      <D1Button label="Close Protected Child" primary :class="escChildClasses.close"/>
+                    </div>
+                  </template>
+                </D1Window>
+
+                <D1Window persistent adaptive="modal">
+                  <template #control="{ binds: persistentChildBinds }">
+                    <D1Button label="Open Persistent Child" secondary v-bind="persistentChildBinds"/>
+                  </template>
+                  <template #title>
+                    <h3 class="demo-window-page__title">Persistent Child (blocks Parent Esc)</h3>
+                  </template>
+                  <div class="demo-window-page__content" data-testid="nest-persistent-child-body">
+                    <p>Persistent child above closable parent blocks parent Escape and backdrop dismissal.</p>
+                  </div>
+                  <template #footer="{ classesWindow: persistentChildClasses }">
+                    <div class="demo-window-page__footer">
+                      <D1Button label="Close Persistent Child" primary :class="persistentChildClasses.close"/>
+                    </div>
+                  </template>
+                </D1Window>
+              </DemoFlex>
+            </div>
+            <template #footer="{ classesWindow: escParentClasses }">
+              <div class="demo-window-page__footer">
+                <D1Button label="Close Esc Parent" secondary :class="escParentClasses.close"/>
+              </div>
+            </template>
+          </D1Window>
+
+          <D1Window adaptive="menu">
+            <template #control="{ binds: mixL1Binds }">
+              <D1Button label="Mixed Stack: Menu -> Modal -> Modal -> Menu" secondary v-bind="mixL1Binds"/>
+            </template>
+            <div class="demo-window-page__content" data-testid="mix-l1-menu">
+              <D1Window adaptive="modal">
+                <template #control="{ binds: mixL2Binds }">
+                  <D1Button label="Open Mixed Modal L2" primary v-bind="mixL2Binds"/>
+                </template>
+                <template #title>
+                  <h3 class="demo-window-page__title">Mixed Modal L2</h3>
+                </template>
+                <div class="demo-window-page__content" data-testid="mix-l2-modal">
+                  <D1Window adaptive="modal">
+                    <template #control="{ binds: mixL3Binds }">
+                      <D1Button label="Open Mixed Modal L3" primary v-bind="mixL3Binds"/>
+                    </template>
+                    <template #title>
+                      <h3 class="demo-window-page__title">Mixed Modal L3</h3>
+                    </template>
+                    <div class="demo-window-page__content" data-testid="mix-l3-modal">
+                      <D1Window adaptive="menu" :auto-close="true">
+                        <template #control="{ binds: mixL4Binds }">
+                          <D1Button label="Open Mixed Menu L4" secondary v-bind="mixL4Binds"/>
+                        </template>
+                        <div class="demo-window-page__content" data-testid="mix-l4-menu">
+                          <D1Button label="Mixed L4 Leaf" primary/>
+                        </div>
+                      </D1Window>
+                    </div>
+                  </D1Window>
+                </div>
+              </D1Window>
+            </div>
+          </D1Window>
+        </DemoFlex>
+      </D1Group>
+
+      <D1Group label="Regression Checks (Switch Flash, Menu Custom Width, ARIA Split, Inputs & Transitions)">
+        <DemoFlex align="center">
+          <D1Window adaptive="menu" width="auto">
+            <template #control="{ binds: switchABinds }">
+              <D1Button label="Switch Menu A" secondary v-bind="switchABinds"/>
+            </template>
+            <div class="demo-window-page__content" data-testid="flash-switch-a">
+              <p>Menu A content (switches without animation to Menu B).</p>
+            </div>
+          </D1Window>
+
+          <D1Window adaptive="menu" width="auto">
+            <template #control="{ binds: switchBBinds }">
+              <D1Button label="Switch Menu B" secondary v-bind="switchBBinds"/>
+            </template>
+            <div class="demo-window-page__content" data-testid="flash-switch-b">
+              <p>Menu B content (opens instantly when switching from Menu A).</p>
+            </div>
+          </D1Window>
+
+          <D1Window adaptive="menu" width="420px">
+            <template #control="{ binds: customMenuBinds }">
+              <D1Button label="Menu Width: 420px (Custom)" secondary v-bind="customMenuBinds"/>
+            </template>
+            <div class="demo-window-page__content" data-testid="menu-width-custom">
+              <p>Menu body should keep exact 420px width (or clamp on narrow viewports) without 0.5 multiplier.</p>
+            </div>
+          </D1Window>
+
+          <D1Window adaptive="menu" width="lg">
+            <template #control="{ binds: lgMenuBinds }">
+              <D1Button label="Menu Width: lg (Mobile Clamp)" secondary v-bind="lgMenuBinds"/>
+            </template>
+            <div class="demo-window-page__content" data-testid="menu-width-lg">
+              <p>Large menu verifying mobile viewport clamping at 375px and 320px.</p>
+            </div>
+          </D1Window>
+        </DemoFlex>
+
+        <DemoFlex align="center">
+          <D1Window aria-label="Accessible Settings Window" data-body-custom="true">
+            <template #control="{ binds: ariaBinds }">
+              <D1Button label="ARIA Label + Body Attr Split" secondary v-bind="ariaBinds"/>
+            </template>
+            <div class="demo-window-page__content" data-testid="aria-split-window">
+              <p>Checks aria-label on main .d1-window and custom attrs on .d1-window__body.</p>
+            </div>
+          </D1Window>
+
+          <D1Window adaptive="modalDynamic">
+            <template #control="{ binds: tallDynBinds }">
+              <D1Button label="Tall ModalDynamic + Child Transition" secondary v-bind="tallDynBinds"/>
+            </template>
+            <template #title>
+              <h3 class="demo-window-page__title">Tall ModalDynamic & Child Transition</h3>
+            </template>
+            <div class="demo-window-page__content" data-testid="tall-dynamic-window">
+              <D1Button
+                :label="innerBoxExpanded ? 'Collapse Animated Child' : 'Expand Animated Child'"
+                primary
+                @click="innerBoxExpanded = !innerBoxExpanded"
+              />
+              <div
+                class="demo-window-page__child-transition"
+                :class="{ 'is-expanded': innerBoxExpanded }"
+                data-testid="child-transition-box"
+              >
+                Animated child container (child transitionend must not close modal)
+              </div>
+              <p v-for="paragraphIndex in 12" :key="paragraphIndex">
+                Paragraph {{ paragraphIndex }}: {{ longSentenceText }}
+              </p>
+            </div>
+            <template #footer="{ classesWindow: tallClasses }">
+              <div class="demo-window-page__footer">
+                <D1Button label="Close Tall" secondary :class="tallClasses.close"/>
+              </div>
+            </template>
+          </D1Window>
+
+          <D1Window>
+            <template #control="{ binds: inputModalBinds }">
+              <D1Button label="Modal With First Input" secondary v-bind="inputModalBinds"/>
+            </template>
+            <template #title>
+              <h3 class="demo-window-page__title">Modal With Inner Input</h3>
+            </template>
+            <div class="demo-window-page__content" data-testid="modal-input-window">
+              <input
+                v-model="modalInputValue"
+                type="text"
+                class="demo-window-page__input"
+                data-testid="modal-first-input"
+                placeholder="First focusable input inside modal"
+              />
+              <p>Focus lands inside modal input while background becomes inert.</p>
+            </div>
+          </D1Window>
+        </DemoFlex>
+
+        <DemoFlex align="center">
+          <input
+            v-model="backgroundInputValue"
+            type="text"
+            class="demo-window-page__input"
+            data-testid="bg-focus-input"
+            placeholder="Background focused input"
+          />
+          <D1Button
+            label="Open Non-Focus Modal (autoTabIndex: false)"
+            outline
+            @click="isExternalInputModalOpen = !isExternalInputModalOpen"
+          />
+          <D1Window v-model:open="isExternalInputModalOpen" :auto-tab-index="false">
+            <template #title>
+              <h3 class="demo-window-page__title">Non-Focus Modal</h3>
+            </template>
+            <div class="demo-window-page__content" data-testid="non-focus-modal">
+              <p>Verifies WindowHidden skips inert when background input holds active focus.</p>
             </div>
           </D1Window>
         </DemoFlex>
@@ -1493,6 +1817,26 @@ const exposeStatus = computed<string>(() => {
   &__scroll-spacer {
     padding: ui.v('?sys.spacing.xl') 0;
     min-height: 180px;
+  }
+
+  &__child-transition {
+    padding: ui.v('?sys.spacing.xs') ui.v('?sys.spacing.sm');
+    border-radius: ui.v('?sys.rounded.sm');
+    background: ui.v('?sys.background.3');
+    transition: padding 120ms linear;
+
+    &.is-expanded {
+      padding: ui.v('?sys.spacing.lg') ui.v('?sys.spacing.sm');
+    }
+  }
+
+  &__input {
+    padding: ui.v('?sys.spacing.xs') ui.v('?sys.spacing.sm');
+    border-width: 1px;
+    border-style: solid;
+    @include ui.borderColor(ui.v('?sys.palette.outline'));
+    border-radius: ui.v('?sys.rounded.sm');
+    min-height: 36px;
   }
 }
 </style>

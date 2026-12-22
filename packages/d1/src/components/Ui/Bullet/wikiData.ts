@@ -8,7 +8,8 @@ const propsNames: StorybookProps = [
   { name: 'html', type: 'string' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'itemAttrs', type: 'ConstrBind<BulletItemProps>' },
-  { name: 'list', type: 'readonly NumberOrString[]' }
+  { name: 'list', type: 'readonly NumberOrString[]' },
+  { name: 'sanitizeHtml', type: 'boolean' }
   // :propsList [!] System label / Системная метка
 ]
 

@@ -1,4 +1,3 @@
-import './media/translate/translate'
 import _CmsComponentOutlet from './components/CmsComponentOutlet.vue'
 
 // Classes

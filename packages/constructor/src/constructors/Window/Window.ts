@@ -130,6 +130,7 @@ export class Window extends DesignLogicAbstract<
     element: {
       item: WindowElement,
       parameters: () => [
+        this.props,
         this.element,
         () => this.i('classesData')
       ]
@@ -144,7 +145,7 @@ export class Window extends DesignLogicAbstract<
     },
     esc: {
       item: WindowEsc,
-      conditions: () => WindowEsc.is(this.props),
+      conditions: () => !this.props.embedded,
       parameters: () => [
         this.i('open').item,
         () => this.i('open').close(),

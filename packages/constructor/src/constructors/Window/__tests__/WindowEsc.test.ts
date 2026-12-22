@@ -205,4 +205,56 @@ describe('WindowEsc', () => {
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     expect(outerCallback).not.toHaveBeenCalled()
   })
+
+  it('should block outer window Escape while nested inner window has active = false until inner closes', async () => {
+    const outerOpen = ref(false)
+    const innerOpen = ref(false)
+    const innerActive = ref(false)
+    const outerCallback = vi.fn(() => {
+      outerOpen.value = false
+    })
+    const innerCallback = vi.fn(() => {
+      innerOpen.value = false
+    })
+
+    const outerEsc = new WindowEsc(outerOpen, outerCallback, true)
+    const innerEsc = new WindowEsc(innerOpen, innerCallback, () => innerActive.value)
+    outerEsc.onMounted()
+    innerEsc.onMounted()
+
+    outerOpen.value = true
+    await nextTick()
+    innerOpen.value = true
+    await nextTick()
+
+    // Protected inner layer (active = false) swallows Escape and keeps outer open
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(innerCallback).not.toHaveBeenCalled()
+    expect(outerCallback).not.toHaveBeenCalled()
+
+    // Enabling active dynamically while open lets Escape close inner
+    innerActive.value = true
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(innerCallback).toHaveBeenCalledTimes(1)
+    expect(outerCallback).not.toHaveBeenCalled()
+
+    // Next Escape now closes outer window
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(outerCallback).toHaveBeenCalledTimes(1)
+
+    outerEsc.onUnmounted()
+    innerEsc.onUnmounted()
+  })
+
+  it('should disable WindowEsc.is in embedded, persistent, and closeOnEsc:false modes', () => {
+    expect(WindowEsc.is({})).toBe(true)
+    expect(WindowEsc.is({ closeOnEsc: true })).toBe(true)
+    expect(WindowEsc.is({ closeOnEsc: false })).toBe(false)
+    expect(WindowEsc.is({ persistent: true })).toBe(false)
+    expect(WindowEsc.is({ embedded: true })).toBe(false)
+    expect(WindowEsc.is({ embedded: true, closeOnEsc: true })).toBe(false)
+  })
 })

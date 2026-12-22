@@ -17,18 +17,25 @@ Only frontend-related functionality is implemented in this package:
 
 ---
 
-#### 2. Component Registration & Usage (`ComponentStorage`)
+#### 2. Component Registration & Usage (`CmsComponentOutlet` & `ComponentStorage`)
 
-- **No Direct Component Imports**: Components in `@dxtmisha/cms` **MUST NOT** be imported or connected directly in other components or views.
-- **Mandatory Registration**: Every UI component used by the package must be registered in `src/media/components` (for example, in `cmsComponentBasicList.ts` and aggregated in `cmsComponentList.ts`).
-- **Resolution via `ComponentStorage`**: Register and consume components exclusively through `ComponentStorage` from `@dxtmisha/functional` (using `ComponentStorage.addList`, `ComponentStorage.get`, `ComponentStorage.has`, or `ComponentStorage.render`), enabling global substitution and default prop overrides by logical name.
+- **No Direct Component Imports or `ComponentStorage` Calls in SFCs**: UI library components (such as `@dxtmisha/d1`) **MUST NOT** be imported directly in `@dxtmisha/cms` views/components, and `ComponentStorage.get(...)` / `ComponentStorage.render(...)` **MUST NOT** be called directly inside Vue components.
+- **Render via `CmsComponentOutlet`**: Every registered UI component used inside `@dxtmisha/cms` components/views **MUST** be rendered via `src/components/CmsComponentOutlet.vue` (`<CmsComponentOutlet name="..." :props="{ ... }" />`), accessing the inner component instance or DOM element through `getElement()` when needed.
+- **Pure Base Registry (`cmsComponentBasicList.ts`)**: `src/media/components/cmsComponentBasicList.ts` **MUST** always contain only pure, unmodified base UI components (`name` and `component`, without any `props` modifications).
+- **Separate Entry for Appearance Overrides**: Whenever a component requires modified appearance-related `props` (e.g., `palette`, `primary`, `secondary`, `outline`, `size`, `roundedFull`), do **NOT** pass those props in templates and do **NOT** modify `cmsComponentBasicList.ts`. Register a separate entry with a dedicated `name` and `props` in `src/media/components/` (for example, in `src/media/components/cmsComponentAppearanceList.ts`, aggregated in `src/media/components/cmsComponentList.ts`) and render it via `<CmsComponentOutlet name="..." />`.
+- **App Registration**: Register `cmsComponentList` at application startup via `ComponentStorage.addList(cmsComponentList)` so `CmsComponentOutlet` can resolve all registered names globally.
 
 ```typescript
-// src/media/components/cmsComponentBasicList.ts
+// src/media/components/cmsComponentBasicList.ts (always pure, no props overrides)
 import type { ComponentStorageList } from '@dxtmisha/functional'
+import { D1Alert } from '@dxtmisha/d1/D1Alert'
 import { D1Button } from '@dxtmisha/d1/D1Button'
 
 export const cmsComponentBasicList: ComponentStorageList = [
+  {
+    name: 'alert',
+    component: D1Alert
+  },
   {
     name: 'button',
     component: D1Button
@@ -37,23 +44,47 @@ export const cmsComponentBasicList: ComponentStorageList = [
 ```
 
 ```typescript
-// src/media/components/cmsComponentList.ts
+// src/media/components/cmsComponentAppearanceList.ts (separate entries for appearance props)
 import type { ComponentStorageList } from '@dxtmisha/functional'
-import { cmsComponentBasicList } from './cmsComponentBasicList'
+import { D1Alert } from '@dxtmisha/d1/D1Alert'
 
-export const cmsComponentList: ComponentStorageList = [
-  ...cmsComponentBasicList
+export const cmsComponentAppearanceList: ComponentStorageList = [
+  {
+    name: 'alert-error',
+    component: D1Alert,
+    props: {
+      palette: 'red'
+    }
+  }
 ]
 ```
 
 ```typescript
-// Registering and consuming via ComponentStorage
+// src/media/components/cmsComponentList.ts
+import type { ComponentStorageList } from '@dxtmisha/functional'
+import { cmsComponentAppearanceList } from './cmsComponentAppearanceList'
+import { cmsComponentBasicList } from './cmsComponentBasicList'
+
+export const cmsComponentList: ComponentStorageList = [
+  ...cmsComponentBasicList,
+  ...cmsComponentAppearanceList
+]
+```
+
+```typescript
+// Registering the component list at app initialization
 import { ComponentStorage } from '@dxtmisha/functional'
 import { cmsComponentList } from './media/components/cmsComponentList'
 
 ComponentStorage.addList(cmsComponentList)
+```
 
-const renderButton = ComponentStorage.render('button', { label: 'Save' })
+```vue
+<!-- Consuming components inside @dxtmisha/cms SFCs -->
+<CmsComponentOutlet
+  name="alert-error"
+  :props="{ label: errorMessage }"
+/>
 ```
 
 ---

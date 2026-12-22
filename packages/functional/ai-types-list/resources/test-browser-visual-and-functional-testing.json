@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/test-browser-visual-and-functional-testing.md",
-  "md5": "6891c6dd3484589617750008a8e41a94",
+  "md5": "839a0cd26766521a36753a30e10abc74",
   "name": "Visual and functional browser testing",
   "description": "Specification-driven browser testing of UI (visual, functional, responsive, accessibility, cross-browser, screenshot, and animation checks) with test reports. Use when asked to test a UI in the browser. For unit or SSR tests use `@dxtmisha/functional:test-vitest-unit-component-and-ssr-testing.md`."
 }

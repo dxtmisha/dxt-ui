@@ -20,14 +20,18 @@ const activeEscStack: WindowEsc[] = []
  */
 export class WindowEsc extends DesignLifecycleAbstract {
   /**
-   * Checks whether escape key handling should be active.
+   * Checks whether escape key closing should be active.
+   * Disabled in showcase mode (`embedded`), persistent mode, or when `closeOnEsc` is false.
    *
-   * Проверяет, должна ли быть активна обработка клавиши Escape.
+   * Проверяет, должно ли быть активно закрытие по клавише Escape.
+   * Отключается в режиме витрины (`embedded`), постоянном режиме (`persistent`) или при `closeOnEsc: false`.
    * @param props component properties / свойства компонента
    * @returns true if close on escape is enabled / true, если закрытие по escape включено
    */
   static is(props?: Readonly<WindowProps>): boolean {
-    return !props?.persistent && (props?.closeOnEsc ?? true)
+    return !props?.embedded
+      && !props?.persistent
+      && (props?.closeOnEsc ?? true)
   }
 
   /**
@@ -57,7 +61,7 @@ export class WindowEsc extends DesignLifecycleAbstract {
       watch(
         this.open,
         (value) => {
-          if (value && executeFunction(unref(this.active))) {
+          if (value) {
             this.start()
           } else {
             this.stop()
@@ -156,6 +160,10 @@ export class WindowEsc extends DesignLifecycleAbstract {
       event.preventDefault()
       event.stopPropagation()
       event.stopImmediatePropagation()
+
+      if (!executeFunction(unref(this.active))) {
+        return
+      }
 
       if (this.on) {
         this.on()

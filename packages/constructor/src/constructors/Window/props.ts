@@ -106,8 +106,8 @@ export type WindowPropsBasic<
     openOnArrowDown?: boolean
 
     /**
-     * The window will be displayed inside the current parent element/
-     * Окно будет отображаться внутри текущего родительского элемента
+     * Showcase (embedded) display mode: the window renders inside the current parent element and cannot be closed by user actions (clicks, scrim, `.close`, or `Escape`) /
+     * Режим витрины (встроенное отображение): окно рендерится внутри текущего родительского элемента и не может быть закрыто действиями пользователя (кликами, скримом, `.close` или `Escape`)
      */
     embedded?: boolean
   }

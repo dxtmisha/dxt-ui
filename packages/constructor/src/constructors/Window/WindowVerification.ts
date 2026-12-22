@@ -103,7 +103,8 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
 
     if (this.open().item.value) {
       if (
-        this.isOpenOnly()
+        this.props.embedded
+        || this.isOpenOnly()
         || this.isBlockOther()
       ) {
         return
@@ -115,15 +116,15 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
         await this.open().toggle()
       } else if (!this.isFocus()) {
         if (this.isNotBlock()) {
-          if (this.isChildren()) {
-            const focusElement = this.focus
+          const childTarget = this.findChildTarget()
+
+          if (childTarget) {
             this.startTimeout(() => {
               this.startAnimationFrame(async () => {
                 if (
                   this.isMounted.value
                   && this.open().item.value
-                  && focusElement
-                  && !['open', 'flash'].includes(focusElement.dataset.status ?? '')
+                  && !['open', 'flash'].includes(childTarget.dataset.status ?? '')
                   && this.isMenu()
                 ) {
                   await this.open().toggle()
@@ -203,22 +204,7 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
     target: HTMLElement = this.getTarget(),
     visited: Set<HTMLElement> = new Set()
   ): boolean {
-    const focus = this.classes().findMain(target)
-
-    if (focus && !visited.has(focus)) {
-      if (focus.dataset.window === this.classes().getId()) {
-        return true
-      }
-
-      visited.add(focus)
-      const control = this.classes().findControlByElement(focus)
-
-      if (control) {
-        return this.isChildren(control, visited)
-      }
-    }
-
-    return false
+    return Boolean(this.findChildTarget(target, visited))
   }
 
   /**
@@ -276,10 +262,7 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
    * @returns true if the element is a menu / true, если элемент является меню
    */
   protected isMenu(element: HTMLElement | undefined = this.element().getMain()): boolean {
-    const value = this.element().getTypeBody(element)
-
-    return value.includes('--MENU--')
-      || value.includes('--MENU-WINDOW--')
+    return this.element().isMenuType(element, true)
   }
 
   /**
@@ -370,5 +353,40 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
   protected clearTimers(): void {
     this.stopTimeout()
     this.stopAnimationFrame()
+  }
+
+  /**
+   * Returns the descendant window element whose status controls closing this menu,
+   * stopping at the nearest non-menu (e.g. modal) descendant in the chain if present.
+   *
+   * Возвращает дочернее окно, статус которого определяет закрытие текущего меню,
+   * останавливаясь на ближайшем не-меню потомке (например, модальном окне) в цепочке.
+   * @param target the selected window element / выбранный элемент окна
+   * @param visited set of already visited window elements to prevent cycles / набор уже посещённых элементов окон
+   * @param nonMenu nearest non-menu window found along the child chain / ближайшее не-меню окно в цепочке потомков
+   * @returns child target element or undefined if target is not a descendant / целевой дочерний элемент или undefined
+   */
+  protected findChildTarget(
+    target: HTMLElement = this.getTarget(),
+    visited: Set<HTMLElement> = new Set(),
+    nonMenu?: HTMLElement
+  ): HTMLElement | undefined {
+    const focus = this.classes().findMain(target)
+
+    if (focus && !visited.has(focus)) {
+      if (focus.dataset.window === this.classes().getId()) {
+        return nonMenu ?? this.focus ?? focus
+      }
+
+      visited.add(focus)
+      const nextNonMenu = !this.isMenu(focus) ? focus : nonMenu
+      const control = this.classes().findControlByElement(focus)
+
+      if (control) {
+        return this.findChildTarget(control, visited, nextNonMenu)
+      }
+    }
+
+    return undefined
   }
 }
