@@ -45,10 +45,12 @@ describe('InputImage (Unit)', () => {
     expect(instance.hasInstance('actions')).toBe(false)
     expect(instance.hasInstance('imageCrop')).toBe(false)
 
-    expect(instance.aria).toEqual({})
-    expect(instance.hasInstance('label')).toBe(true)
+    expect(instance.aria).toEqual({
+      role: 'group'
+    })
+    expect(instance.hasInstance('label')).toBe(false)
     expect(instance.hasInstance('message')).toBe(true)
-    expect(instance.hasInstance('size')).toBe(true)
+    expect(instance.hasInstance('size')).toBe(false)
 
     scope.stop()
   })

@@ -203,7 +203,14 @@ export class FieldLabelInclude extends ComponentIncludeAbstract<
     )
 
     if (this.showCounter()) {
-      return mergeProps(binds, getObjectNoUndefined(this.fieldCounter.bindsIntermediary))
+      const extra = this.getExtra()
+      const bindsIntermediary = getObjectNoUndefined(this.fieldCounter.bindsIntermediary)
+
+      return mergeProps(
+        binds,
+        bindsIntermediary,
+        extra?.counterShow !== undefined ? { counterShow: extra.counterShow } : {}
+      )
     }
 
     return binds

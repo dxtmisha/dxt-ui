@@ -20,6 +20,9 @@ import type { InputImageProps } from './props'
  * Класс для управления файлами изображений, загрузкой, изменением размера и состоянием кадрирования в InputImage.
  */
 export class InputImageFiles {
+  /** Currently loaded or selected file object / Текущий загруженный или выбранный объект файла */
+  readonly file = ref<File | undefined>()
+
   /** Monotonic request identifier to prevent stale async resolution / Монотонный идентификатор запроса для защиты от устаревших асинхронных результатов */
   private activeFileRequest = 0
 
@@ -35,9 +38,6 @@ export class InputImageFiles {
     protected readonly value: () => FieldValueInclude<InputImageItem>
   ) {
   }
-
-  /** Currently loaded or selected file object / Текущий загруженный или выбранный объект файла */
-  readonly file = ref<File | undefined>()
 
   /**
    * Returns crop coordinates.
@@ -118,9 +118,9 @@ export class InputImageFiles {
    */
   async setFile(file?: File): Promise<string | undefined> {
     const requestId = ++this.activeFileRequest
-    this.file.value = file
 
     if (!file) {
+      this.file.value = undefined
       return undefined
     }
 
@@ -137,6 +137,7 @@ export class InputImageFiles {
         return undefined
       }
 
+      this.file.value = file
       this.updateValue({
         value: source,
         name: file.name,
@@ -152,7 +153,6 @@ export class InputImageFiles {
       return source
     }
 
-    this.file.value = undefined
     return undefined
   }
 
@@ -182,17 +182,21 @@ export class InputImageFiles {
    * @returns object with width and height or undefined / объект с шириной и высотой или undefined
    */
   protected async getDimensions(source: string): Promise<{ width?: number, height?: number } | undefined> {
-    const item = await ImageFile.createImage(source)
+    try {
+      const item = await ImageFile.createImage(source)
 
-    if (
-      isObject(item)
-      && 'width' in item
-      && 'height' in item
-    ) {
-      return {
-        width: item.width,
-        height: item.height
+      if (
+        isObject(item)
+        && 'width' in item
+        && 'height' in item
+      ) {
+        return {
+          width: item.width,
+          height: item.height
+        }
       }
+    } catch {
+      // ErrorCenter is notified inside ImageFile.createImage
     }
 
     return undefined

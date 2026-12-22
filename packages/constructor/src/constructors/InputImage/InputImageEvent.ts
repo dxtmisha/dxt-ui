@@ -31,8 +31,10 @@ export class InputImageEvent {
    * @param event crop area event parameters / параметры события области кадрирования
    */
   readonly onCropResize = (event: CropAreaEventParameters): void => {
-    this.files().setCrop(event.coordinator)
-    this.event().onValue()
+    if (this.event().isEnabled()) {
+      this.files().setCrop(event.coordinator)
+      this.event().onValue()
+    }
   }
 
   /**
@@ -46,8 +48,11 @@ export class InputImageEvent {
     event: Event,
     data: FieldValidationItem<FileList | undefined>
   ): Promise<void> => {
-    await this.files().setFiles(data.value)
-    this.event().onAndChange(event)
+    const source = await this.files().setFiles(data.value)
+
+    if (source !== undefined) {
+      this.event().onAndChange(event)
+    }
   }
 
   /**

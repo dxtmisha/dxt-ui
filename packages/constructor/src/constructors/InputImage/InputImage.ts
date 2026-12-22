@@ -5,7 +5,9 @@ import {
   type ConstrItems,
   type DesignComp,
   DesignLogicAbstract,
-  type DesignName
+  type DesignName,
+  getElementId,
+  isFilledOrNumber
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -85,6 +87,9 @@ export class InputImage extends DesignLogicAbstract<
   InputImageProps,
   InputImageConstructors
 > {
+  /** Default unique identifier for the underlying file input / Уникальный идентификатор по умолчанию для базового поля выбора файла */
+  readonly inputId: string = getElementId()
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<InputImageConstructors> = {
     actions: {
@@ -104,7 +109,7 @@ export class InputImage extends DesignLogicAbstract<
             {
               icon: this.props.iconClose,
               label: this.i('text').cancel,
-              onClick: this.i('event').onClear
+              onClick: this.clear
             }
           ]
         })
@@ -139,7 +144,11 @@ export class InputImage extends DesignLogicAbstract<
           disabled: this.props.disabled,
           readonly: this.props.readonly,
           isSkeleton: this.props.isSkeleton,
-          inputAttrs: this.i('attributes').listForInput,
+          inputAttrs: {
+            ...this.i('attributes').listForInput,
+            id: this.inputId,
+            tabindex: this.i('files').hasImage() ? -1 : undefined
+          },
           onInput: this.i('eventItem').onDropzoneInput,
           onFocus: this.i('event').onFocus,
           onBlur: this.i('event').onBlur
@@ -217,7 +226,7 @@ export class InputImage extends DesignLogicAbstract<
           isSkeleton: this.props.isSkeleton
         }),
         undefined,
-        undefined,
+        () => this.inputId,
         () => this.i('size').isCounter()
       ]
     },
@@ -307,8 +316,15 @@ export class InputImage extends DesignLogicAbstract<
    * @returns ARIA attribute object / объект ARIA-атрибутов
    */
   get aria(): AriaList {
+    const hasLabel = isFilledOrNumber(this.props.label) || Boolean(this.slots?.label)
+
     return {
-      ...AriaStaticInclude.labelledby(this.i('label').id),
+      ...AriaStaticInclude.role('group'),
+      ...AriaStaticInclude.labelledby(
+        hasLabel
+          ? this.i('label').labelId
+          : undefined
+      ),
       ...AriaStaticInclude.describedby(this.i('message').id)
     }
   }
@@ -322,6 +338,18 @@ export class InputImage extends DesignLogicAbstract<
   get classes(): ConstrClassObject {
     return {
       [this.naming.getStatusClass('hasImage')]: this.i('files').hasImage()
+    }
+  }
+
+  /**
+   * Clears the selected image value and releases the stored File reference.
+   *
+   * Очищает выбранное изображение и освобождает сохранённую ссылку на File.
+   */
+  readonly clear = (): void => {
+    if (this.i('event').isEnabled()) {
+      this.i('files').file.value = undefined
+      this.i('event').onClear()
     }
   }
 

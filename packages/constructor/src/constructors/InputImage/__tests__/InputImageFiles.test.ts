@@ -358,6 +358,34 @@ describe('InputImageFiles', () => {
       expect(files.src).toBe('data:image/png;base64,bmV3')
       expect(files.file.value).toBe(secondFile)
     })
+
+    it('preserves previous file reference when a subsequent file is invalid or oversized', async () => {
+      mockImagePipeline(200, 200)
+      const { files } = createHelper({ maxFileSize: 100 })
+      const validFile = new File(['ok'], 'valid.png', { type: 'image/png' })
+
+      await files.setFile(validFile)
+      expect(files.file.value).toBe(validFile)
+
+      vi.spyOn(ImageFile, 'isImage').mockReturnValue(false)
+      await expect(files.setFile(new File(['bad'], 'doc.txt', { type: 'text/plain' }))).resolves.toBeUndefined()
+      expect(files.file.value).toBe(validFile)
+      expect(files.src).toBe(DATA_URL)
+    })
+
+    it('stores the image without dimensions when ImageFile.createImage throws', async () => {
+      vi.spyOn(ImageFile, 'isImage').mockReturnValue(true)
+      vi.spyOn(ImageFile, 'getImageDataUrl').mockResolvedValue(DATA_URL)
+      vi.spyOn(ImageFile, 'createImage').mockRejectedValue(new Error('decode error'))
+      const { files } = createHelper()
+
+      await expect(files.setFile(new File(['content'], 'avatar.png', { type: 'image/png' }))).resolves.toBe(DATA_URL)
+      expect(files.get()).toMatchObject({
+        value: DATA_URL,
+        width: undefined,
+        height: undefined
+      })
+    })
   })
 
   describe('setFiles', () => {

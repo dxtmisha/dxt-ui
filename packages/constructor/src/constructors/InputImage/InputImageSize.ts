@@ -18,6 +18,12 @@ import type { InputImageProps } from './props'
  * Класс для управления вычислением размера изображения и его состоянием в InputImage.
  */
 export class InputImageSize extends DesignLifecycleAbstract {
+  /** Reactive current image file size in bytes / Реактивный текущий размер файла изображения в байтах */
+  readonly fileSize = ref<number | undefined>()
+
+  /** Reactive current image size (max dimension) / Реактивный текущий размер изображения (максимальное измерение) */
+  readonly item = ref<number | undefined>()
+
   /** Monotonic token to prevent stale async size updates / Монотонный токен для защиты от устаревших асинхронных обновлений размера */
   private updateToken = 0
 
@@ -34,12 +40,6 @@ export class InputImageSize extends DesignLifecycleAbstract {
   ) {
     super()
   }
-
-  /** Reactive current image file size in bytes / Реактивный текущий размер файла изображения в байтах */
-  readonly fileSize = ref<number | undefined>()
-
-  /** Reactive current image size (max dimension) / Реактивный текущий размер изображения (максимальное измерение) */
-  readonly item = ref<number | undefined>()
 
   /**
    * Checks whether the counter should be displayed.
@@ -221,7 +221,7 @@ export class InputImageSize extends DesignLifecycleAbstract {
       return
     }
 
-    if (src?.startsWith('data:')) {
+    if (src.startsWith('data:')) {
       const commaIndex = src.indexOf(',')
 
       if (commaIndex !== -1) {

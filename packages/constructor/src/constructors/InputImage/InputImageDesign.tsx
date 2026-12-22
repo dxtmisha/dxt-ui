@@ -134,7 +134,7 @@ export class InputImageDesign<
       ...this.item.i('validation').expose(),
       toFocus: () => this.item.focus(),
       open: this.item.i('eventItem').open,
-      clear: () => this.item.i('event').onClear()
+      clear: this.item.clear
     } as EXPOSE
   }
 

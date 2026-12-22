@@ -288,6 +288,33 @@ describe('FieldLabelInclude (isolated class)', () => {
       expect(include.binds.value).not.toHaveProperty('counterShow')
     })
 
+    it('should preserve extra.counterShow when Vue coerces omitted props.counterShow to false', () => {
+      const props = reactive<FieldLabelPropsInclude>({
+        label: 'Banner',
+        counterShow: false
+      })
+      const include = new FieldLabelInclude(
+        props,
+        new DesignName('d1.inputImage'),
+        undefined,
+        () => ({
+          counter: 600,
+          maxlength: 2000,
+          counterShow: true
+        }),
+        undefined,
+        undefined,
+        true
+      )
+
+      expect(include.binds.value).toMatchObject({
+        counter: 600,
+        maxlength: 2000,
+        counterShow: true
+      })
+      expect(include.id).toBeTruthy()
+    })
+
     it('should render lazily when component is registered and condition is met', async () => {
       const props = reactive<FieldLabelPropsInclude>({
         label: undefined

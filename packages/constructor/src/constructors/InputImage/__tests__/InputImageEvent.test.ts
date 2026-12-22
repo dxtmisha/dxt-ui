@@ -13,6 +13,7 @@ describe('InputImageEvent', () => {
   let setCrop: Mock<InputImageFiles['setCrop']>
   let setFiles: Mock<InputImageFiles['setFiles']>
   let open: Mock<() => void>
+  let isEnabled: Mock<FieldEventInclude['isEnabled']>
   let onValue: Mock<FieldEventInclude['onValue']>
   let onAndChange: Mock<FieldEventInclude['onAndChange']>
 
@@ -27,7 +28,7 @@ describe('InputImageEvent', () => {
     expose: { open?: () => void } = { open }
   ): InputImageEvent => new InputImageEvent(
     () => ({ expose }) as unknown as DropzoneInclude,
-    () => ({ onValue, onAndChange }) as unknown as FieldEventInclude,
+    () => ({ isEnabled, onValue, onAndChange }) as unknown as FieldEventInclude,
     () => ({ setCrop, setFiles }) as unknown as InputImageFiles
   )
 
@@ -46,6 +47,7 @@ describe('InputImageEvent', () => {
     setCrop = vi.fn<InputImageFiles['setCrop']>()
     setFiles = vi.fn<InputImageFiles['setFiles']>().mockResolvedValue('data:image/png;base64,bW9jaw==')
     open = vi.fn<() => void>()
+    isEnabled = vi.fn<FieldEventInclude['isEnabled']>().mockReturnValue(true)
     onValue = vi.fn<FieldEventInclude['onValue']>()
     onAndChange = vi.fn<FieldEventInclude['onAndChange']>()
   })
@@ -85,6 +87,20 @@ describe('InputImageEvent', () => {
       expect(onValue).toHaveBeenCalledWith()
       expect(setCrop.mock.invocationCallOrder[0]).toBeLessThan(onValue.mock.invocationCallOrder[0])
     })
+
+    it('ignores crop resize when the field is disabled or readonly', () => {
+      isEnabled.mockReturnValue(false)
+      const parameters: CropAreaEventParameters = {
+        direction: 'center',
+        value: 0,
+        coordinator: [10, 20, 100, 200]
+      }
+
+      createEvent().onCropResize(parameters)
+
+      expect(setCrop).not.toHaveBeenCalled()
+      expect(onValue).not.toHaveBeenCalled()
+    })
   })
 
   describe('onDropzoneInput', () => {
@@ -117,13 +133,14 @@ describe('InputImageEvent', () => {
       expect(onAndChange).toHaveBeenCalledTimes(1)
     })
 
-    it('forwards an empty selection and still emits events', async () => {
+    it('does not emit events when setFiles rejects or returns undefined', async () => {
       const event = new Event('input')
+      setFiles.mockResolvedValueOnce(undefined)
 
       await createEvent().onDropzoneInput(event, { value: undefined })
 
       expect(setFiles).toHaveBeenCalledWith(undefined)
-      expect(onAndChange).toHaveBeenCalledWith(event)
+      expect(onAndChange).not.toHaveBeenCalled()
     })
   })
 })

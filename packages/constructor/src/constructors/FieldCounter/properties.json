@@ -1,4 +1,5 @@
 {
   "white-space": "nowrap",
-  "#aria": {}
+  "#aria": {},
+  "~dir": {}
 }

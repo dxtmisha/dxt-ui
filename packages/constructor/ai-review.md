@@ -210,7 +210,6 @@ src/classes/AreaInclude.ts
 src/constructors/Header/Header.ts
 src/constructors/Header/HeaderDesign.tsx
 src/constructors/Header/HeaderInclude.ts
-src/constructors/FieldLabel/FieldLabelInclude.ts
 src/constructors/SliderField/SliderFieldValue.ts
 src/constructors/SliderField/SliderFieldLabel.ts
 src/constructors/SliderField/SliderField.ts
@@ -291,11 +290,6 @@ src/constructors/CollageItem/CollageItem.ts
 src/constructors/CollageItem/CollageItemDesign.tsx
 src/constructors/Group/Group.ts
 src/constructors/Group/GroupDesign.tsx
-src/constructors/InputImage/InputImageEvent.ts
-src/constructors/InputImage/InputImageFiles.ts
-src/constructors/InputImage/InputImageSize.ts
-src/constructors/InputImage/InputImage.ts
-src/constructors/InputImage/InputImageDesign.tsx
 
 src/constructors/ListItem/ListItemLazyHeight.ts
 src/constructors/ListItem/ListItemLazy.ts
@@ -469,3 +463,9 @@ src/constructors/InputCodeItem/InputCodeItemDesign.tsx
 src/constructors/InputCodeItem/InputCodeItemInclude.ts
 src/constructors/InputCode/InputCode.ts
 src/constructors/InputCode/InputCodeDesign.tsx
+src/constructors/FieldLabel/FieldLabelInclude.ts
+src/constructors/InputImage/InputImageEvent.ts
+src/constructors/InputImage/InputImageFiles.ts
+src/constructors/InputImage/InputImageSize.ts
+src/constructors/InputImage/InputImage.ts
+src/constructors/InputImage/InputImageDesign.tsx

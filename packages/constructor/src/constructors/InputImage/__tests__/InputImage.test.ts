@@ -10,19 +10,22 @@ const DATA_IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAA
 
 const DropzoneMock = defineComponent({
   props: {
-    disabled: { type: Boolean, default: false }
+    disabled: { type: Boolean, default: false },
+    inputAttrs: { type: Object, default: undefined }
   },
   emits: ['input', 'focus', 'blur'],
-  setup(_props, { emit, expose }) {
+  setup(props, { emit, expose }) {
     const openSpy = vi.fn()
     expose({ open: openSpy })
 
     return () => h(
       'button',
       {
-        type: 'button',
-        class: 'test-dropzone',
-        onClick: () => {
+        'type': 'button',
+        'class': 'test-dropzone',
+        'data-input-id': String(props.inputAttrs?.id ?? ''),
+        'data-input-tabindex': String(props.inputAttrs?.tabindex ?? ''),
+        'onClick': () => {
           const file = new File(['abc'], 'photo.png', { type: 'image/png' })
           const fileList = {
             0: file,
@@ -86,6 +89,8 @@ const ImageCropMock = defineComponent({
 const FieldLabelMock = defineComponent({
   props: {
     label: { type: String, default: undefined },
+    for: { type: String, default: undefined },
+    labelId: { type: String, default: undefined },
     counter: { type: Number, default: undefined },
     maxlength: { type: Number, default: undefined },
     counterShow: { type: Boolean, default: false },
@@ -96,12 +101,13 @@ const FieldLabelMock = defineComponent({
       'label',
       {
         'class': 'test-label',
+        'for': props.for,
         'data-counter-show': String(Boolean(props.counterShow)),
         'data-counter': String(props.counter ?? ''),
         'data-maxlength': String(props.maxlength ?? '')
       },
       [
-        slots.label ? slots.label({}) : props.label,
+        h('span', { id: props.labelId }, slots.label ? slots.label({}) : props.label),
         props.counterShow ? h('span', { id: props.counterId, class: 'test-counter' }, String(props.maxlength ?? '')) : null
       ]
     )
@@ -223,7 +229,6 @@ describe('InputImage (Integration)', () => {
       label: 'Profile photo',
       helperMessage: 'PNG or JPG',
       maxPixel: 1024,
-      counterShow: true,
       value: {
         value: DATA_IMAGE,
         crop: [1, 2, 3, 4]
@@ -233,7 +238,16 @@ describe('InputImage (Integration)', () => {
     await nextTick()
 
     expect(root.classList.contains('d1-inputImage--hasImage')).toBe(true)
+    expect(root.getAttribute('role')).toBe('group')
+    const labelledby = root.getAttribute('aria-labelledby')
+    expect(labelledby).toBeTruthy()
+    expect(root.querySelector(`#${labelledby}`)?.textContent).toBe('Profile photo')
+    const labelFor = root.querySelector('.test-label')?.getAttribute('for')
+    expect(labelFor).toBeTruthy()
+    expect(root.querySelector('.test-dropzone')?.getAttribute('data-input-id')).toBe(labelFor)
+    expect(root.querySelector('.test-dropzone')?.getAttribute('data-input-tabindex')).toBe('-1')
     expect(root.getAttribute('aria-describedby')).toBeTruthy()
+    expect(root.querySelector('.test-label')?.getAttribute('data-counter-show')).toBe('true')
     expect(root.querySelector('.test-label')?.getAttribute('data-maxlength')).toBe('1024')
     expect(root.querySelector('.test-imageCrop')?.getAttribute('data-image')).toBe(DATA_IMAGE)
 

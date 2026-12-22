@@ -24,7 +24,8 @@ const props = withDefaults(defineProps<FieldCounterProps>(), defaults)
 const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
-    'd1-fieldCounter': true
+    'd1-fieldCounter': true,
+    'd1-fieldCounter--dir': props.dir
     // :classes-values [!] System label / Системная метка
   }
 }))

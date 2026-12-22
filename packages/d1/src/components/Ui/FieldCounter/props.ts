@@ -7,6 +7,7 @@ export const propsValues = {
 
 type PropsToken = {
   // :type [!] System label / Системная метка
+  dir?: boolean
   // :type [!] System label / Системная метка
 }
 

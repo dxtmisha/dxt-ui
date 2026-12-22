@@ -6,6 +6,7 @@ import type {
 /** Generated counter token properties / Сгенерированные свойства токенов счётчика */
 type FieldCounterPropsToken = {
   // :type [!] System label / Системная метка
+  dir?: boolean
   // :type [!] System label / Системная метка
 }
 
