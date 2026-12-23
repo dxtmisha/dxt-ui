@@ -68,7 +68,28 @@ export class InputPhoneValue extends FieldValueInclude<string> {
       watch([
         () => this.props.value,
         () => this.props.modelValue
-      ], this.update),
+      ], ([nextValue, nextModelValue], [previousValue, previousModelValue]) => {
+        const hasResetToEmpty = (
+          nextValue === ''
+          && previousValue !== ''
+          && previousValue !== undefined
+        ) || (
+          nextModelValue === ''
+          && previousModelValue !== ''
+          && previousModelValue !== undefined
+        )
+
+        if (
+          hasResetToEmpty
+          && !this.props.countryBlock
+        ) {
+          this.isFull.value = false
+          this.set(this.data().valueDefault.value)
+          return
+        }
+
+        this.update()
+      }),
       watch(
         () => this.props.e164 ?? this.props.modelE164,
         (nextValue) => {
@@ -86,6 +107,23 @@ export class InputPhoneValue extends FieldValueInclude<string> {
         }
       )
     )
+  }
+
+  /**
+   * Clears the value to the original one and synchronizes completeness flag.
+   *
+   * Очищает значение до исходного и синхронизирует флаг полноты номера.
+   * @returns current instance / текущий экземпляр
+   */
+  override clear(): this {
+    super.clear()
+
+    const currentValue = this.item.value
+    this.isFull.value = currentValue
+      ? this.data().isCompletePhone(currentValue)
+      : false
+
+    return this
   }
 
   /**
@@ -142,6 +180,13 @@ export class InputPhoneValue extends FieldValueInclude<string> {
 
     if (isFilled(original)) {
       return original
+    }
+
+    if (
+      this.props.value === ''
+      || this.props.modelValue === ''
+    ) {
+      return undefined
     }
 
     return this.props.e164

@@ -138,7 +138,13 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
     event: MouseEvent | InputEvent,
     data?: EventClickValue
   ): void => {
-    void event
+    if (
+      !this.event().isEnabled()
+      || this.props.countryBlock
+      || this.props.countryReadonly
+    ) {
+      return
+    }
 
     if (
       data
@@ -157,7 +163,7 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
 
       this.item.value = country
       this.value().setFull(false)
-      this.event().onValue(phone)
+      this.event().onValue(phone, event)
     }
   }
 
@@ -265,6 +271,10 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
    * Обновляет состояние страны при изменении списка разрешённых стран, если текущая страна больше не входит в список.
    */
   protected updateByAllowed(): void {
+    if (!this.event().isEnabled()) {
+      return
+    }
+
     if (!this.list().isAllowed(this.item.value)) {
       const fallbackCountry = this.list().getFirst()
 
@@ -286,6 +296,10 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
    * @param country new country code / новый код страны
    */
   protected updateByProp(country?: string): void {
+    if (!this.event().isEnabled()) {
+      return
+    }
+
     if (
       country
       && country !== this.active.value
@@ -307,11 +321,16 @@ export class InputPhoneCountry extends DesignLifecycleAbstract {
    */
   protected updateDefault(): void {
     const countryDefault = this.props.countryDefault
+    const currentValue = this.value().item.value
+    const cleanValue = currentValue ? GeoPhone.cleanPhone(currentValue) : ''
+    const isDefaultOrEmpty = !cleanValue || this.data().isBarePrefix(cleanValue)
 
     if (
       countryDefault
       && !this.props.country
       && !this.props.modelCountry
+      && this.event().isEnabled()
+      && isDefaultOrEmpty
       && countryDefault !== this.item.value
       && this.item.value === Geo.getCountry()
       && this.list().isAllowed(countryDefault)

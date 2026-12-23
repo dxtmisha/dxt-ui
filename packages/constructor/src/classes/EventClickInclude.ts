@@ -170,7 +170,14 @@ export class EventClickInclude {
     event: MouseEvent,
     options?: EventClickValue
   ): void => {
-    if (this.isDisabled()) {
+    if (
+      this.isDisabled()
+      || (
+        !options
+        && this.isLinkBlocked()
+        && this.getTargetType(event) !== 'icon-trailing'
+      )
+    ) {
       event.preventDefault()
       return
     }
@@ -230,7 +237,7 @@ export class EventClickInclude {
       event.isComposing
       || this.isDisabled()
       || this.isTargetControl(event)
-      || this.isTargetHref(event)
+      || (this.isEnabled() && this.isTargetHref(event))
       || this.isNativeNavigation(event)
     ) {
       return

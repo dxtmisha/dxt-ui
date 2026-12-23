@@ -145,14 +145,13 @@ export class InputPhone extends DesignLogicAbstract<
     },
     dialCode: {
       item: InputPhoneDialCodeInclude,
-      canCreate: () => !this.props.countryBlock,
       parameters: () => [
         this.props,
         this.naming,
         this.components,
         () => ({
           value: this.i('country').activeDialCode.value,
-          ...(this.props.countryReadonly ? { readonly: true } : {}),
+          ...(this.props.countryBlock || this.props.countryReadonly ? { readonly: true } : {}),
           onClick: this.i('country').onCountry,
           onWindow: this.i('data').onWindow
         })
@@ -326,7 +325,6 @@ export class InputPhone extends DesignLogicAbstract<
     this.i('country')
     this.i('data')
     this.i('event')
-    this.i('validation')
     this.callInstance('form', item => item)
   }
 }

@@ -195,14 +195,18 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
    *
    * Вызов события для установки конкретного значения.
    * @param value new value / новое значение
+   * @param event event object / объект события
    */
-  readonly onValue = (value?: unknown): void => {
+  readonly onValue = (
+    value?: unknown,
+    event?: InputEvent | Event
+  ): void => {
     if (this.isEnabled()) {
       if (value !== undefined) {
         this.value().set(value)
       }
 
-      this.onAndChange()
+      this.onAndChange(event)
     }
   }
 

@@ -150,7 +150,11 @@ export class InputPhoneAutofill {
    * @returns resolved country code and formatted phone, or undefined / код страны и номер или undefined
    */
   protected resolveAutofill(rawValue: string): InputPhoneResolved | undefined {
-    const appendedPlus = rawValue.match(/^[^\d+]*\+?\d+[^\d+]*(\+[\d\s()-]+)$/)?.[1]
+    const lastPlusIndex = rawValue.lastIndexOf('+')
+    const appendedCandidate = lastPlusIndex > 0 ? rawValue.slice(lastPlusIndex) : undefined
+    const appendedPlus = appendedCandidate && /^\+[\d\s()-]+$/.test(appendedCandidate)
+      ? appendedCandidate
+      : undefined
 
     if (appendedPlus) {
       const byAppended = this.paste().resolveFull(GeoPhone.cleanPhone(appendedPlus))

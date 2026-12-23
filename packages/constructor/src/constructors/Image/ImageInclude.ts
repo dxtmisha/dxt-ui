@@ -1,7 +1,7 @@
 // ai-none
 
 import { mergeProps } from 'vue'
-import { type ConstrBind, type ConstrEmit, type DesignComponents, type DesignName, getBind, isNull } from '@dxtmisha/functional'
+import { type ConstrBind, type ConstrEmit, type DesignComponents, type DesignName, getBind, isFilled, isNull } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 import type { ComponentIncludeExtra, ComponentIncludeProps } from '../../types/componentInclude'
@@ -31,7 +31,7 @@ export class ImageInclude extends ComponentIncludeAbstract<
    * @returns true when an image is configured / true, если изображение задано
    */
   static is(props?: ImagePropsInclude): boolean {
-    return Boolean(props?.image)
+    return isFilled(props?.image)
   }
 
   /**

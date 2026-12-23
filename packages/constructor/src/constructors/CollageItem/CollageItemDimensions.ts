@@ -1,10 +1,11 @@
 // ai-none
 
-import { hasInjectionContext, inject, ref } from 'vue'
+import { hasInjectionContext, inject, ref, watch } from 'vue'
 import {
   type ConstrBind,
   type ConstrEmit,
   type ConstrStyles,
+  DesignLifecycleAbstract,
   type DesignName,
   isObjectNotArray
 } from '@dxtmisha/functional'
@@ -29,7 +30,7 @@ import type { CollageItemEmits } from './types'
  * Вычисляет коэффициенты ячеек сетки по размерам загруженного изображения, формирует data-атрибуты
  * и CSS-переменные, а также уведомляет родительские контейнеры Collage о пересчёте макета.
  */
-export class CollageItemDimensions {
+export class CollageItemDimensions extends DesignLifecycleAbstract {
   /** Injected callback from parent Collage for layout update / Внедрённый коллбэк от родительского Collage для обновления макета */
   readonly update: CollageUpdate | undefined = hasInjectionContext()
     ? inject<CollageUpdate | undefined>(COLLAGE_NAME_UPDATE, undefined)
@@ -56,6 +57,8 @@ export class CollageItemDimensions {
     protected readonly naming: DesignName,
     protected readonly emits?: ConstrEmit<CollageItemEmits>
   ) {
+    super()
+
     this.property = {
       height: naming.getStyle('height'),
       width: naming.getStyle('width')
@@ -133,6 +136,36 @@ export class CollageItemDimensions {
   readonly getWidth = (): number | undefined => this.width.value
 
   /**
+   * Resets calculated height and width factors when image is cleared or fails validation.
+   *
+   * Сбрасывает вычисленные коэффициенты высоты и ширины при очистке или невалидном изображении.
+   */
+  readonly reset = (): void => {
+    this.height.value = undefined
+    this.width.value = undefined
+  }
+
+  /**
+   * Registers a reactive watcher resetting stale dimensions whenever props.image changes.
+   *
+   * Регистрирует реактивный наблюдатель, сбрасывающий устаревшие размеры при изменении props.image.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.props.image,
+        (nextImage, previousImage) => {
+          if (nextImage !== previousImage) {
+            this.reset()
+            this.update?.()
+          }
+        }
+      )
+    )
+  }
+
+  /**
    * Handles image load event, computes proportional grid factors, triggers updates, and emits load event.
    *
    * Обрабатывает событие загрузки изображения, вычисляет пропорциональные коэффициенты сетки, запускает обновления и вызывает событие загрузки.
@@ -148,8 +181,10 @@ export class CollageItemDimensions {
       && Number.isFinite(image.height)
       && image.height > 0
     ) {
-      this.height.value = Math.floor(image.height * COLLAGE_ITEM_SCALE / image.width)
-      this.width.value = Math.floor(image.width * COLLAGE_ITEM_SCALE / image.height)
+      this.height.value = Math.max(1, Math.floor(image.height * COLLAGE_ITEM_SCALE / image.width))
+      this.width.value = Math.max(1, Math.floor(image.width * COLLAGE_ITEM_SCALE / image.height))
+    } else {
+      this.reset()
     }
 
     this.update?.()

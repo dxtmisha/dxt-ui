@@ -59,9 +59,9 @@ export class InputPhoneDialCodeStatus {
   }
 
   /**
-   * Checks whether country selection is read-only (explicit readonly or at most one single-code country in list).
+   * Checks whether country selection is read-only (explicit readonly or exactly one single-code country in list).
    *
-   * Проверяет, заблокирован ли выбор страны (явный readonly или список не более чем из одной страны с одним кодом).
+   * Проверяет, заблокирован ли выбор страны (явный readonly или список ровно из одной страны с одним кодом).
    * @returns true if selector interaction is read-only / true, если селектор доступен только для чтения
    */
   isReadonly(): boolean {
@@ -73,7 +73,7 @@ export class InputPhoneDialCodeStatus {
 
     if (
       isArray(countryList)
-      && countryList.length <= 1
+      && countryList.length === 1
     ) {
       const singleCountry = countryList[0]
 

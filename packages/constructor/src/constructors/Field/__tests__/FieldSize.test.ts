@@ -287,6 +287,127 @@ describe('FieldSize', () => {
 
       expect(() => fieldSize.onUnmounted()).not.toThrow()
     })
+
+    it('should share one ResizeObserver across fields, observe only minimal targets, batch updates, and disconnect when last unmounts', () => {
+      const originalResizeObserver = globalThis.ResizeObserver
+      let resizeCallback: ResizeObserverCallback | undefined
+      let constructorCalls = 0
+      const observeSpy = vi.fn()
+      const unobserveSpy = vi.fn()
+      const disconnectSpy = vi.fn()
+
+      class MockResizeObserver {
+        constructor(callback: ResizeObserverCallback) {
+          constructorCalls += 1
+          resizeCallback = callback
+        }
+
+        observe = observeSpy
+        unobserve = unobserveSpy
+        disconnect = disconnectSpy
+      }
+
+      globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver
+      window.requestAnimationFrame = (callback) => {
+        callback(0)
+        return 1
+      }
+
+      try {
+        const firstLabel = document.createElement('div')
+        const firstScoreboard = document.createElement('span')
+        const firstSpace = document.createElement('span')
+        const firstCancel = document.createElement('span')
+        firstSpace.className = 'field-class__body__scoreboard__space'
+        Object.defineProperty(firstScoreboard, 'offsetWidth', { value: 195, configurable: true })
+        Object.defineProperty(firstSpace, 'offsetLeft', { value: 83, configurable: true })
+        let firstSpaceWidth = 85
+        Object.defineProperty(firstSpace, 'offsetWidth', {
+          get: () => firstSpaceWidth,
+          configurable: true
+        })
+        firstScoreboard.appendChild(firstSpace)
+        firstScoreboard.appendChild(firstCancel)
+        firstLabel.appendChild(firstScoreboard)
+
+        const secondLabel = document.createElement('div')
+        const secondScoreboard = document.createElement('span')
+        const secondSpace = document.createElement('span')
+        secondSpace.className = 'field-class__body__scoreboard__space'
+        Object.defineProperty(secondScoreboard, 'offsetWidth', { value: 220, configurable: true })
+        Object.defineProperty(secondSpace, 'offsetLeft', { value: 83, configurable: true })
+        Object.defineProperty(secondSpace, 'offsetWidth', { value: 86, configurable: true })
+        secondScoreboard.appendChild(secondSpace)
+        secondLabel.appendChild(secondScoreboard)
+
+        const firstFieldSize = new FieldSize(ref(firstLabel), new DesignName('field.class'))
+        const secondFieldSize = new FieldSize(ref(secondLabel), new DesignName('field.class'))
+        firstFieldSize.onMounted()
+        secondFieldSize.onMounted()
+
+        // Only one ResizeObserver instance is created across both fields, and cancel child is not observed separately
+        expect(constructorCalls).toBe(1)
+        expect(observeSpy).toHaveBeenCalledWith(firstScoreboard)
+        expect(observeSpy).toHaveBeenCalledWith(firstSpace)
+        expect(observeSpy).not.toHaveBeenCalledWith(firstCancel)
+        expect(observeSpy).toHaveBeenCalledWith(secondScoreboard)
+        expect(observeSpy).toHaveBeenCalledWith(secondSpace)
+        expect(firstLabel.style.getPropertyValue('--field-class-sys-right')).toBe('27px')
+
+        // Space shrinks when cancel expands; shared batched callback updates only affected field
+        firstSpaceWidth = 60
+        resizeCallback?.(
+          [{ target: firstSpace } as unknown as ResizeObserverEntry],
+          {} as ResizeObserver
+        )
+        expect(firstLabel.style.getPropertyValue('--field-class-sys-right')).toBe('52px')
+
+        firstFieldSize.onUnmounted()
+        expect(disconnectSpy).not.toHaveBeenCalled()
+
+        secondFieldSize.onUnmounted()
+        expect(disconnectSpy).toHaveBeenCalledTimes(1)
+      } finally {
+        globalThis.ResizeObserver = originalResizeObserver
+      }
+    })
+
+    it('should reapply CSS offsets when element ref swaps to a new DOM node with identical measurements', async () => {
+      window.requestAnimationFrame = (callback) => {
+        callback(0)
+        return 1
+      }
+
+      const createField = () => {
+        const root = document.createElement('div')
+        const scoreboard = document.createElement('span')
+        const space = document.createElement('span')
+        space.className = 'field-class__body__scoreboard__space'
+        Object.defineProperty(scoreboard, 'offsetWidth', { value: 200, configurable: true })
+        Object.defineProperty(space, 'offsetLeft', { value: 80, configurable: true })
+        Object.defineProperty(space, 'offsetWidth', { value: 70, configurable: true })
+        scoreboard.appendChild(space)
+        root.appendChild(scoreboard)
+        return root
+      }
+
+      const firstRoot = createField()
+      const secondRoot = createField()
+      const elementRef = ref<HTMLDivElement | undefined>(firstRoot)
+      const fieldSize = new FieldSize(elementRef, new DesignName('field.class'))
+      fieldSize.onMounted()
+
+      expect(firstRoot.style.getPropertyValue('--field-class-sys-left')).toBe('80px')
+      expect(firstRoot.style.getPropertyValue('--field-class-sys-right')).toBe('50px')
+
+      elementRef.value = secondRoot
+      await nextTick()
+
+      expect(secondRoot.style.getPropertyValue('--field-class-sys-left')).toBe('80px')
+      expect(secondRoot.style.getPropertyValue('--field-class-sys-right')).toBe('50px')
+
+      fieldSize.onUnmounted()
+    })
   })
 
   describe('Visibility changes', () => {

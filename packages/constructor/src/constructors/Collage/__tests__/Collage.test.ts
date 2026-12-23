@@ -328,17 +328,24 @@ describe('Collage (component integration)', () => {
       items[1].scrollIntoView = vi.fn()
 
       expect(root.getAttribute('tabindex')).toBe('0')
+      expect(root.getAttribute('role')).toBe('listbox')
+      expect(root.getAttribute('aria-multiselectable')).toBe('true')
+      expect(items[0].getAttribute('role')).toBe('option')
+      expect(items[0].getAttribute('aria-selected')).toBe('true')
+      expect(items[1].getAttribute('aria-selected')).toBe('false')
 
       root.dispatchEvent(new FocusEvent('focus'))
       await nextTick()
       expect(items[0].classList.contains('d1-collageItem--focus')).toBe(true)
-      expect(root.getAttribute('aria-activedescendant')).toBe('collage-item-item-1')
+      expect(items[0].id).toBeTruthy()
+      expect(root.getAttribute('aria-activedescendant')).toBe(items[0].id)
 
       root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
       await nextTick()
       expect(items[0].classList.contains('d1-collageItem--focus')).toBe(false)
       expect(items[1].classList.contains('d1-collageItem--focus')).toBe(true)
-      expect(root.getAttribute('aria-activedescendant')).toBe('collage-item-item-2')
+      expect(items[1].id).toBeTruthy()
+      expect(root.getAttribute('aria-activedescendant')).toBe(items[1].id)
 
       // IME composing must be ignored
       root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }))

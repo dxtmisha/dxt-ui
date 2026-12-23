@@ -29,6 +29,7 @@ const propsNames: StorybookProps = [
   { name: 'inverse', type: 'boolean' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'label', type: 'NumberOrString' },
+  { name: 'labelDir', type: 'string', option: ['ltr', 'rtl'] },
   { name: 'labelId', type: 'string' },
   { name: 'loading', type: 'boolean | ConstrBind<ProgressProps>' },
   { name: 'outline', type: 'boolean' },

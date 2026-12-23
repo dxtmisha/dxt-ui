@@ -135,7 +135,7 @@ const readExposeIds = (): void => {
       <D1Group label="Without Divider, Custom Keys (Numeric 0) & Record Map Format">
         <D1TabsNavigation
           v-model:selected="selectedCustomKeys"
-          :list="customKeyTabs"
+          :list="customKeyTabs as unknown as TabsNavigationProps['list']"
           :divider="false"
           key-value="id"
           key-label="title"
@@ -145,7 +145,7 @@ const readExposeIds = (): void => {
 
         <D1TabsNavigation
           v-model:selected="selectedRecord"
-          :list="recordTabs"
+          :list="recordTabs as unknown as TabsNavigationProps['list']"
           aria-label="Record object tabs"
         />
         <DemoValue label="Selected Record Key" :value="selectedRecord"/>

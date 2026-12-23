@@ -214,6 +214,7 @@ describe('Button (integration)', () => {
 
       const root = container.querySelector('button.d1-button') as HTMLButtonElement
       expect(container.querySelector('.mock-progress.d1-button__loading')).not.toBeNull()
+      expect(root.classList.contains('d1-button--loading')).toBe(true)
       expect(root.getAttribute('aria-disabled')).toBe('true')
 
       root.click()
@@ -223,6 +224,7 @@ describe('Button (integration)', () => {
       await nextTick()
 
       expect(container.querySelector('.mock-progress')).toBeNull()
+      expect(root.classList.contains('d1-button--loading')).toBe(false)
       root.click()
       expect(emitted).toHaveLength(2)
     })
@@ -244,6 +246,8 @@ describe('Button (integration)', () => {
       props.readonly = true
       await nextTick()
 
+      expect(root.disabled).toBe(false)
+      expect(root.getAttribute('aria-disabled')).toBe('true')
       root.click()
       expect(emitted).toHaveLength(0)
     })

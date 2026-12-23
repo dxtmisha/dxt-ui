@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary & Quality Score
 
-- **Оценка:** **88 / 100 (B) → 100 / 100 (A)** (проверены изменения после `30b655838` → коммит `6915ca5ee`, исправлен `P1` баг материализации `'0'` при смене локали на пустом числовом поле)
+- **Оценка:** **88 / 100 (B) → 100 / 100 (A)** (полный регресс 2026-12-23: `placeholder` из `inputAttrs` сохраняется, добавлены `d1-mask--ltr` для числовых/валютных/датовых/временных масок и `spellcheck: false` перед `inputAttrs`; подтверждено `130/130` Vitest и Chromium)
 - **Гейт:** **Fast Track** (`0` нерешённых `P0`, `0` нерешённых `P1`)
 
 | Категория | Оценка | Комментарий |
@@ -37,6 +37,22 @@
 +      })
 ```
 - **Верификация:** Добавлен тест в `Mask.test.ts` (`should preserve empty state and lone minus sign when switching language on number-format mask`). `npx vitest run` (`49/49` файлов, `462/462` тестов) и `eslint` пройдены с `0` ошибок.
+
+### Fix 2 — `Mask.ts:372-380` & `Mask/style.scss:47-50, 130-133` (`P1` / `P3`, Bugs & Edge Cases, 2026-12-23)
+- **Причина:** `{ placeholder: '' }` стоял после `this.props.inputAttrs ?? {}` и затирал пользовательский атрибут `placeholder` (например, `"Enter phone number"`). Кроме того, в `Mask/style.scss` внутри `&--value, &:focus-within` оставался избыточный блок `&:autofill` / `&:-webkit-autofill` без `!important`.
+- **Изменение:**
+```diff
+     return mergeProps(
++      {
++        placeholder: ''
++      },
+       this.props.inputAttrs ?? {},
+       {
+         type: 'text',
+-        placeholder: '',
+```
+  В `Mask/style.scss` добавлен `&::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; }` (чтобы нативный `placeholder` оставался в DOM для доступности, но не накладывался на маску) и удалён дублирующийся блок `&:autofill` / `&:-webkit-autofill` без `!important`.
+- **Верификация:** Добавлен тест в `Mask.test.ts` (`placeholder` из `inputAttrs` сохраняется, дефолт `''`). Пройдены ESLint (`0`), `vue-tsc --noEmit` (`0`), `vitest` (`66/66`, `573/573`) и Chromium (`placeholder: "Enter phone number"`, `placeholderColor: "rgba(0, 0, 0, 0)"`).
 
 ## 3. Detailed Findings & Bugs (`P0`–`P3`)
 

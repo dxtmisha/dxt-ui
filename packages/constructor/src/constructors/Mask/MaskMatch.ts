@@ -48,7 +48,8 @@ export class MaskMatch {
     }
 
     if (isString(match)) {
-      return Boolean(char.match(new RegExp(match)))
+      const regExp = this.toRegExp(match)
+      return regExp ? Boolean(char.match(regExp)) : false
     }
 
     return Boolean(char.match(MATCH_DEFAULT))
@@ -80,8 +81,40 @@ export class MaskMatch {
     }
 
     const special = this.special().item.value
+    const matchers = special.map((groupName) => {
+      const match = this.get(groupName)
+
+      if (isRegExp(match)) {
+        return match
+      }
+
+      if (isString(match)) {
+        return this.toRegExp(match)
+      }
+
+      return MATCH_DEFAULT
+    }).filter((matcher): matcher is RegExp => matcher !== undefined)
+
+    if (matchers.length === 0) {
+      return []
+    }
 
     return Array.from(text)
-      .filter(char => special.some(groupName => this.is(char, groupName)))
+      .filter(char => matchers.some(matcher => Boolean(char.match(matcher))))
+  }
+
+  /**
+   * Safely compiles a string match pattern into a RegExp.
+   *
+   * Безопасно компилирует строковый шаблон проверки в RegExp.
+   * @param pattern string regex pattern / строковый шаблон регулярного выражения
+   * @returns compiled RegExp or undefined if invalid / скомпилированный RegExp или undefined при ошибке
+   */
+  protected toRegExp(pattern: string): RegExp | undefined {
+    try {
+      return new RegExp(pattern)
+    } catch {
+      return undefined
+    }
   }
 }

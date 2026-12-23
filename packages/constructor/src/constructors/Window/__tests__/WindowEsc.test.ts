@@ -270,6 +270,27 @@ describe('WindowEsc', () => {
     innerEsc.onUnmounted()
   })
 
+  it('should allow sibling document.body keydown listeners to handle Escape when active is false', async () => {
+    const windowEscCallback = vi.fn()
+    const siblingListener = vi.fn()
+    const esc = new WindowEsc(openRef, windowEscCallback, () => false)
+    esc.onMounted()
+
+    openRef.value = true
+    await nextTick()
+    document.body.addEventListener('keydown', siblingListener)
+
+    const escapeEvent = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
+    document.body.dispatchEvent(escapeEvent)
+
+    expect(windowEscCallback).not.toHaveBeenCalled()
+    expect(siblingListener).toHaveBeenCalledTimes(1)
+    expect(escapeEvent.defaultPrevented).toBe(false)
+
+    document.body.removeEventListener('keydown', siblingListener)
+    esc.onUnmounted()
+  })
+
   it('should disable WindowEsc.is in embedded, persistent, and closeOnEsc:false modes', () => {
     expect(WindowEsc.is({})).toBe(true)
     expect(WindowEsc.is({ closeOnEsc: true })).toBe(true)

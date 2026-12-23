@@ -190,7 +190,8 @@ describe('InputPhoneDialCode (Unit)', () => {
       icon: 'flag-vn',
       iconTrailing: 'keyboard_arrow_down',
       iconTurn: true,
-      label: '+84'
+      label: '+84',
+      labelDir: 'ltr'
     })
 
     props.labelType = 'name'
@@ -346,6 +347,59 @@ describe('InputPhoneDialCode (Unit)', () => {
 
     dialCode.i('event')
     expect(customEvent).toHaveBeenCalledTimes(1)
+
+    scope.stop()
+  })
+
+  it('should resolve selected prop, subcodes, empty countryList, and fallback invalid/whitespace values', async () => {
+    const scope = effectScope()
+    const props = reactive<InputPhoneDialCodeProps>({
+      selected: 'GB',
+      value: 'VN',
+      countryList: []
+    })
+    const emits = vi.fn()
+
+    const dialCode = scope.run(() => new InputPhoneDialCode(
+      props,
+      ref<HTMLDivElement>(),
+      naming,
+      undefined,
+      undefined,
+      emits as unknown as ConstrEmit<InputPhoneDialCodeEmits>
+    ))!
+
+    expect(dialCode.i('model').get()).toBe('GB')
+    expect(dialCode.i('status').isReadonly()).toBe(false)
+    expect(dialCode.bindsMenu.disabled).toBeUndefined()
+
+    props.selected = 'JP'
+    await nextTick()
+    expect(dialCode.i('model').get()).toBe('JP')
+
+    props.selected = undefined
+    props.value = 'DO-1-829'
+    await nextTick()
+    expect(dialCode.i('model').get()).toBe('DO-1-829')
+
+    props.value = '   '
+    await nextTick()
+    expect(dialCode.i('model').get()).toBe(Geo.getCountry())
+
+    props.value = 'ZZ'
+    await nextTick()
+    expect(dialCode.i('model').get()).toBe(Geo.getCountry())
+
+    props.selected = false
+    props.value = 'VN'
+    await nextTick()
+    expect(dialCode.i('model').get()).toBe('VN')
+
+    props.selected = true
+    props.modelSelected = false
+    props.value = undefined
+    await nextTick()
+    expect(dialCode.i('model').get()).toBe(Geo.getCountry())
 
     scope.stop()
   })

@@ -3,6 +3,10 @@
 import { type Ref, watch } from 'vue'
 import { EventItem, isDomRuntime, type DesignName } from '@dxtmisha/functional'
 import { FrameAbstract } from '../../classes/FrameAbstract'
+import {
+  type ResizeObserverBatchItem,
+  ResizeObserverInstance
+} from '../../classes/ResizeObserverInstance'
 
 /** Default recursion limit for layout measurement frames / Лимит рекурсии по умолчанию для кадров расчёта разметки */
 const UPDATE_LIMIT = 128
@@ -14,7 +18,7 @@ const UPDATE_LIMIT = 128
  * Класс управления динамическими отступами для элемента ввода на основе вспомогательных элементов (префикс, суффикс, разделители).
  * Вычисляет значения реактивно и устанавливает пользовательские переменные CSS на элементе поля.
  */
-export class FieldSize extends FrameAbstract {
+export class FieldSize extends FrameAbstract implements ResizeObserverBatchItem {
   /** Offset value from the left / Значение смещения слева */
   protected left: number = 0
 
@@ -24,7 +28,18 @@ export class FieldSize extends FrameAbstract {
   /** Title offset position value / Значение позиции смещения заголовка */
   protected title: number = 0
 
-  protected resizeObserver?: ResizeObserver
+  /** Observed DOM elements for resize tracking / Отслеживаемые DOM-элементы для слежения за размером */
+  protected observedElements: Set<Element> = new Set()
+
+  /** Last element that received applied CSS offset values / Последний элемент, получивший применённые CSS-отступы */
+  protected appliedElement?: HTMLDivElement
+
+  /** Last applied CSS offset values / Последние применённые значения CSS-отступов */
+  protected appliedValues?: {
+    left: number
+    right: number
+    title: number
+  }
 
   /**
    * Constructor for initializing FieldSize.
@@ -51,10 +66,7 @@ export class FieldSize extends FrameAbstract {
     this.stopAll()
 
     this.registerWatch(
-      watch(this.element, () => {
-        this.initResizeObserver()
-        this.update()
-      })
+      watch(this.element, () => this.update())
     )
 
     if (isDomRuntime()) {
@@ -65,21 +77,61 @@ export class FieldSize extends FrameAbstract {
       )
     }
 
-    this.initResizeObserver()
     this.update()
   }
 
   /**
    * Lifecycle hook executed after component unmounting.
-   * Stops registered watchers, event listeners, and pending animation frames.
+   * Stops registered watchers, resize subscriptions, event listeners, and pending animation frames.
    *
    * Хук жизненного цикла, выполняемый после демонтирования компонента.
-   * Останавливает зарегистрированные наблюдатели, слушатели событий и ожидающие кадры анимации.
+   * Останавливает зарегистрированные наблюдатели, подписки resize, слушатели событий и ожидающие кадры анимации.
    */
   override readonly onUnmounted = (): void => {
+    ResizeObserverInstance.getInstance().unobserveAll(this.observedElements, this)
+    this.appliedElement = undefined
+    this.appliedValues = undefined
     this.stopAll()
     this.stopFrame()
-    this.disconnectResizeObserver()
+  }
+
+  /**
+   * Reads current scoreboard geometry, updates shared resize subscriptions, and returns whether CSS offsets need writing.
+   *
+   * Читает текущую геометрию scoreboard, обновляет общие подписки resize и возвращает необходимость записи CSS-отступов.
+   * @returns true if offsets should be applied / true, если требуется применить отступы
+   */
+  measure(): boolean {
+    const elementSpace = this.getElementSpace()
+    const elementPrefix = this.getElementPrefix()
+
+    if (elementSpace) {
+      const parentWidth = elementSpace.parentElement?.offsetWidth ?? 0
+      const rawLeft = elementSpace.offsetLeft
+      const rawRight = parentWidth - rawLeft - elementSpace.offsetWidth
+      const isRtl = this.isRtl()
+
+      this.left = isRtl ? rawRight : rawLeft
+      this.right = isRtl ? rawLeft : rawRight
+      this.title = this.getStartOffset(elementPrefix, isRtl, parentWidth) ?? this.left
+    } else {
+      this.left = 0
+      this.right = 0
+      this.title = this.getStartOffset(elementPrefix, this.isRtl()) ?? 0
+    }
+
+    this.syncResizeObserver(elementSpace, elementPrefix)
+
+    return this.left > 0
+  }
+
+  /**
+   * Applies measured CSS custom properties to the field root element.
+   *
+   * Применяет вычисленные пользовательские свойства CSS к корневому элементу поля.
+   */
+  apply(): void {
+    this.make()
   }
 
   /**
@@ -94,60 +146,12 @@ export class FieldSize extends FrameAbstract {
     }
 
     this.startFrame(() => {
-      const elementSpace = this.getElementSpace()
-      const elementPrefix = this.getElementPrefix()
-
-      if (elementSpace) {
-        const parentWidth = elementSpace.parentElement?.offsetWidth ?? 0
-        const rawLeft = elementSpace.offsetLeft
-        const rawRight = parentWidth - rawLeft - elementSpace.offsetWidth
-        const isRtl = this.isRtl()
-
-        this.left = isRtl ? rawRight : rawLeft
-        this.right = isRtl ? rawLeft : rawRight
-        this.title = this.getStartOffset(elementPrefix, isRtl, parentWidth) ?? this.left
-      } else {
-        this.left = 0
-        this.right = 0
-        this.title = this.getStartOffset(elementPrefix, this.isRtl()) ?? 0
-      }
-
-      if (this.left <= 0) {
+      if (!this.measure()) {
         this.update(limit - 1)
       } else {
-        this.make()
+        this.apply()
       }
     })
-  }
-
-  /**
-   * Stops watching the size of the field element.
-   *
-   * Прекращает отслеживание размера элемента поля.
-   */
-  protected disconnectResizeObserver(): void {
-    this.resizeObserver?.disconnect()
-    this.resizeObserver = undefined
-  }
-
-  /**
-   * Watches the size of the field element, so that a field mounted hidden is measured once it is shown.
-   *
-   * Отслеживает размер элемента поля, чтобы скрытое при монтировании поле измерялось после его показа.
-   */
-  protected initResizeObserver(): void {
-    this.disconnectResizeObserver()
-
-    const element = this.element.value
-
-    if (
-      element
-      && isDomRuntime()
-      && typeof ResizeObserver !== 'undefined'
-    ) {
-      this.resizeObserver = new ResizeObserver(() => this.update())
-      this.resizeObserver.observe(element)
-    }
   }
 
   /**
@@ -216,6 +220,35 @@ export class FieldSize extends FrameAbstract {
   }
 
   /**
+   * Synchronizes shared ResizeObserver subscriptions with minimal scoreboard targets (space, scoreboard, prefix).
+   *
+   * Синхронизирует подписки общего ResizeObserver с минимальным набором элементов (space, scoreboard, prefix).
+   * @param elementSpace scoreboard space element / элемент разделителя scoreboard
+   * @param elementPrefix prefix element / элемент префикса
+   */
+  protected syncResizeObserver(
+    elementSpace: HTMLElement | undefined,
+    elementPrefix: HTMLElement | undefined
+  ): void {
+    const nextElements = new Set<Element>()
+    const scoreboard = elementSpace?.parentElement
+
+    if (elementSpace) {
+      nextElements.add(elementSpace)
+    }
+
+    if (scoreboard) {
+      nextElements.add(scoreboard)
+    }
+
+    if (elementPrefix) {
+      nextElements.add(elementPrefix)
+    }
+
+    ResizeObserverInstance.getInstance().sync(this.observedElements, nextElements, this)
+  }
+
+  /**
    * Updates CSS custom properties for input field margins and triggers show animation state.
    *
    * Обновляет пользовательские свойства CSS для отступов поля ввода и запускает анимацию показа.
@@ -224,9 +257,23 @@ export class FieldSize extends FrameAbstract {
     const element = this.element.value
 
     if (element) {
-      element.style.setProperty(this.naming.getStyle('left'), `${this.left}px`)
-      element.style.setProperty(this.naming.getStyle('right'), `${this.right}px`)
-      element.style.setProperty(this.naming.getStyle('title'), `${this.title}px`)
+      const hasChanged = this.appliedElement !== element
+        || !this.appliedValues
+        || this.appliedValues.left !== this.left
+        || this.appliedValues.right !== this.right
+        || this.appliedValues.title !== this.title
+
+      if (hasChanged) {
+        element.style.setProperty(this.naming.getStyle('left'), `${this.left}px`)
+        element.style.setProperty(this.naming.getStyle('right'), `${this.right}px`)
+        element.style.setProperty(this.naming.getStyle('title'), `${this.title}px`)
+        this.appliedElement = element
+        this.appliedValues = {
+          left: this.left,
+          right: this.right,
+          title: this.title
+        }
+      }
 
       if (!element.classList.contains(this.naming.getStatusClass('show'))) {
         this.startFrame(() => {

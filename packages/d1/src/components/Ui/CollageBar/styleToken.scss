@@ -96,4 +96,20 @@
 
   // Here are the user styles
   // Здесь пользовательские стили
+  &--position {
+    &--top,
+    &--bottom {
+      @include ui.color(#{var(--d1-ref-palette-slate-50)});
+      @include ui.backgroundColor(#{var(--d1-ref-palette-slate-950)});
+    }
+  }
+
+  &--selected {
+    &.d1-collageBar--position {
+      &--top,
+      &--bottom {
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+      }
+    }
+  }
 }

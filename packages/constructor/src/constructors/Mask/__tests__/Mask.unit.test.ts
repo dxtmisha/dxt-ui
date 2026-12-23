@@ -195,6 +195,7 @@ describe('Mask (unit)', () => {
       const binds = instance.binds
       expect(binds.type).toBe('text')
       expect(binds.placeholder).toBe('')
+      expect(binds.spellcheck).toBe(false)
       expect(binds.inputMode).toBe('numeric')
       expect(binds.class).toBe('external-input')
       expect(Array.isArray(binds.onFocus)).toBe(true)
@@ -217,7 +218,7 @@ describe('Mask (unit)', () => {
       expect(instance.i('control').basic.value).toBe('+1 23_')
     })
 
-    it('should compute --value and --end status classes', () => {
+    it('should compute --value, --end, and --ltr status classes', () => {
       const { instance, props, stop } = createMask({
         mask: '***',
         value: '12'
@@ -226,14 +227,39 @@ describe('Mask (unit)', () => {
 
       expect(instance.classes).toEqual({
         'd1-mask--value': true,
-        'd1-mask--end': false
+        'd1-mask--end': false,
+        'd1-mask--ltr': false
       })
 
       props.dir = 'rtl'
       expect(instance.classes).toEqual({
         'd1-mask--value': true,
-        'd1-mask--end': true
+        'd1-mask--end': true,
+        'd1-mask--ltr': false
       })
+
+      props.dir = undefined
+      props.type = 'number-format'
+      expect(instance.classes).toEqual({
+        'd1-mask--value': true,
+        'd1-mask--end': true,
+        'd1-mask--ltr': true
+      })
+
+      props.type = 'currency'
+      expect(instance.classes['d1-mask--ltr']).toBe(true)
+
+      props.type = 'number'
+      expect(instance.classes['d1-mask--ltr']).toBe(true)
+
+      props.type = 'date'
+      expect(instance.classes['d1-mask--ltr']).toBe(true)
+
+      props.type = 'time'
+      expect(instance.classes['d1-mask--ltr']).toBe(true)
+
+      props.dir = 'rtl'
+      expect(instance.classes['d1-mask--ltr']).toBe(false)
     })
   })
 

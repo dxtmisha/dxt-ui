@@ -9,15 +9,13 @@ import {
 import { InputPhone } from './InputPhone'
 
 import type { FieldControl, FieldPropsBasic } from '../Field'
-import {
-  type InputPhonePropsBasic
-} from './props'
-import {
-  type InputPhoneClasses,
-  type InputPhoneComponents,
-  type InputPhoneEmits,
-  type InputPhoneExpose,
-  type InputPhoneSlots
+import type { InputPhonePropsBasic } from './props'
+import type {
+  InputPhoneClasses,
+  InputPhoneComponents,
+  InputPhoneEmits,
+  InputPhoneExpose,
+  InputPhoneSlots
 } from './types'
 
 /**
@@ -145,13 +143,9 @@ export class InputPhoneDesign<
    * @returns leading slot object / объект ведущего слота
    */
   readonly renderDialCodeSlot = (): Partial<InputPhoneSlots> => {
-    if (!this.props.countryBlock) {
-      return {
-        leading: () => this.item.callInstance('dialCode', item => item.render(), [])
-      }
+    return {
+      leading: () => this.item.callInstance('dialCode', item => item.render(), [])
     }
-
-    return {}
   }
 
   /**
@@ -187,6 +181,7 @@ export class InputPhoneDesign<
       mergeProps(
         {
           autocomplete: 'tel',
+          dir: 'ltr',
           inputMode: 'tel',
           onFocus: event.onFocus,
           onBlur: event.onBlur
@@ -212,6 +207,8 @@ export class InputPhoneDesign<
     const autofill = this.item.i('autofill')
     const event = this.item.i('event')
     const paste = this.item.i('paste')
+    const inputBinds: Partial<FieldControl['binds']> = { ...input.binds }
+    delete inputBinds.class
 
     return this.item.i('mask').render(undefined, {
       ref: this.element,
@@ -226,7 +223,7 @@ export class InputPhoneDesign<
           onAnimationstart: autofill.onAnimationstart
         },
         this.item.i('attributes').listForInput,
-        input.binds
+        inputBinds
       ),
       onFocus: event.onFocus,
       onBlur: event.onBlur,

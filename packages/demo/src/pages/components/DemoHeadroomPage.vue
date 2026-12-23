@@ -44,7 +44,6 @@ const activeThreshold = ref<number>(120)
 const transformMetrics = ref<HeadroomEventItem | null>(null)
 
 // Polymorphic tag state
-const tagScrollerRef = ref<HTMLElement | null>(null)
 const activeTag = ref<HeadroomTagOption>('header')
 
 // Scroll element format refs
@@ -65,7 +64,6 @@ const lastEventPayload = ref<string>('No events triggered yet')
 
 // Boundary & edge cases refs
 const zeroThresholdScrollerRef = ref<HTMLElement | null>(null)
-const narrowScrollerRef = ref<HTMLElement | null>(null)
 
 // Lifecycle state
 const lifecycleScrollerRef = ref<HTMLElement | null>(null)
@@ -360,7 +358,6 @@ const handleHeadroomSticky = (event: HeadroomEventItem): void => {
         </DemoFlex>
         <div
           id="demo-headroom-tag-scroller"
-          ref="tagScrollerRef"
           class="demo-headroom-page__scroller"
           data-testid="headroom-tag-reactive-scroller"
           tabindex="0"
@@ -683,7 +680,6 @@ const handleHeadroomSticky = (event: HeadroomEventItem): void => {
         <DemoBox class="demo-headroom-page__narrow" size="sm">
           <div
             id="demo-headroom-narrow-scroller"
-            ref="narrowScrollerRef"
             class="demo-headroom-page__scroller"
             data-testid="headroom-narrow-scroller"
           >

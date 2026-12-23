@@ -184,7 +184,8 @@ describe('CollageDesign', () => {
     expect(listNodes).toHaveLength(3)
 
     // Verify key preserves falsy numeric value 0 and remains distinct across items
-    expect(listNodes[0].key).toBe('.0')
+    expect(String(listNodes[0].key)).toMatch(/^\.0(?:\.|$)/)
+    expect(listNodes[0].props?.id).toBeTruthy()
     expect(String(listNodes[1].key)).toContain('second')
     expect(listNodes[0].key).not.toBe(listNodes[1].key)
     expect(listNodes[0].props?.['data-shared']).toBe('yes')
@@ -219,5 +220,20 @@ describe('CollageDesign', () => {
 
     expect(listNodes).toHaveLength(1)
     expect(container.querySelector('.fallback-slot')?.textContent).toBe('Fallback')
+  })
+
+  it('should deduplicate VNode keys when items share the same value', () => {
+    const { listNodes } = setupCollageDesign(
+      {
+        images: [
+          { value: 'dup', label: 'First' },
+          { value: 'dup', label: 'Second' }
+        ]
+      },
+      { components: { collageItem: stubCollageItem } }
+    )
+
+    expect(listNodes).toHaveLength(2)
+    expect(listNodes[0].key).not.toBe(listNodes[1].key)
   })
 })

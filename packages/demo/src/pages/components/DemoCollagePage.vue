@@ -212,7 +212,7 @@ const onCollageClick = (mouseEvent: MouseEvent, clickValue: EventClickValue): vo
           data-testid="demo-collage-masonry-vertical"
           variant="masonryVertical"
           columns="3"
-          :cell-size="80"
+          :cell-size="240"
           :images="masonryVerticalImages"
           :collage-item-attrs="{ collageBarAttrs: { position: 'bottom' } }"
         />
@@ -394,7 +394,7 @@ const onCollageClick = (mouseEvent: MouseEvent, clickValue: EventClickValue): vo
           data-testid="demo-collage-lifecycle"
           variant="masonryVertical"
           columns="2"
-          :cell-size="90"
+          :cell-size="240"
           :images="masonryVerticalImages"
         />
         <DemoValue data-testid="demo-collage-mounted" label="Mounted" :value="isLifecycleMounted"/>

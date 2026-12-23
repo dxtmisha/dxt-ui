@@ -20,6 +20,9 @@ import type { InputPhonePropsBasic } from './props'
  * вставляемого значения полному формату номера телефона с кодом страны.
  */
 export class InputPhonePaste {
+  /** Sequence counter preventing stale async paste updates / Счётчик последовательности для защиты от устаревших асинхронных вставок */
+  protected applySequence: number = 0
+
   /**
    * Constructor
    *
@@ -56,7 +59,7 @@ export class InputPhonePaste {
       && this.isAllowedPaste(resolved.country, resolved.format)
     ) {
       eventStopPropagation(event)
-      void this.applyFullPaste(resolved.country, resolved.format)
+      void this.applyFullPaste(resolved.country, resolved.format, event)
     }
   }
 
@@ -194,19 +197,30 @@ export class InputPhonePaste {
    * Применяет полный номер телефона с определённым кодом страны.
    * @param targetCountry resolved country code / определённый код страны
    * @param formattedPhone formatted full phone string / отформатированная строка полного номера
+   * @param event source DOM event triggering the replacement / исходное DOM-событие, вызвавшее замену
    */
   protected async applyFullPaste(
     targetCountry: string,
-    formattedPhone: string
+    formattedPhone: string,
+    event?: Event
   ): Promise<void> {
+    const currentSequence = ++this.applySequence
+
     if (!this.props.countryBlock) {
       this.country().item.value = targetCountry
     }
 
     this.value().setFull(true)
-    this.event().onValue(formattedPhone)
+    this.event().onValue(formattedPhone, event)
 
     await nextTick()
+
+    if (
+      currentSequence !== this.applySequence
+      || this.value().item.value !== formattedPhone
+    ) {
+      return
+    }
 
     const element = this.element().getElement().value
 

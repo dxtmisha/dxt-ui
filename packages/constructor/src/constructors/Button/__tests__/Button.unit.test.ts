@@ -176,6 +176,58 @@ describe('Button (unit)', () => {
       })
     })
 
+    it('should omit disabled attribute on non-button tags and set aria-disabled/tabindex appropriately for links and readonly buttons', () => {
+      const scope = effectScope()
+      cleanups.push(() => scope.stop())
+      const element = ref<HTMLDivElement>()
+      const props: ButtonPropsBasic = reactive({
+        href: 'https://example.com',
+        disabled: true
+      })
+
+      scope.run(() => {
+        const button = new Button(props, element, naming)
+
+        expect(button.tag).toBe('a')
+        expect(button.binds.href).toBeUndefined()
+        expect(button.binds.disabled).toBeUndefined()
+        expect(button.aria.role).toBeUndefined()
+        expect(button.aria['aria-disabled']).toBe('true')
+        expect(button.aria.tabindex).toBe('-1')
+
+        props.disabled = false
+        props.readonly = true
+        expect(button.binds.href).toBeUndefined()
+        expect(button.binds.disabled).toBeUndefined()
+        expect(button.aria['aria-disabled']).toBe('true')
+        expect(button.aria.tabindex).toBeUndefined()
+
+        props.readonly = false
+        props.loading = true
+        expect(button.binds.href).toBeUndefined()
+        expect(button.binds.disabled).toBeUndefined()
+        expect(button.aria['aria-disabled']).toBe('true')
+        expect(button.classes[naming.getStatusClass('loading')]).toBe(true)
+
+        props.loading = false
+        expect(button.binds.href).toBe('https://example.com')
+        expect(button.classes[naming.getStatusClass('loading')]).toBe(false)
+
+        props.readonly = true
+        props.href = undefined
+        expect(button.tag).toBe('button')
+        expect(button.binds.disabled).toBeUndefined()
+        expect(button.aria['aria-disabled']).toBe('true')
+
+        props.readonly = false
+        props.tag = 'span'
+        props.disabled = true
+        expect(button.binds.disabled).toBeUndefined()
+        expect(button.aria.role).toBe('button')
+        expect(button.aria['aria-disabled']).toBe('true')
+      })
+    })
+
     it('should include aria-label when ariaLabel prop is provided', () => {
       const scope = effectScope()
       cleanups.push(() => scope.stop())

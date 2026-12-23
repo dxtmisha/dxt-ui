@@ -22,6 +22,24 @@ import type { FieldAllProps, FieldBasicEmits, FieldValidationItem } from '../../
  * и синхронизируя отдельные модели `v-model:e164` и `v-model:digits`.
  */
 export class InputPhoneEvent extends FieldEventInclude {
+  /** Whether the main model value has already been emitted / Было ли уже отправлено основное значение модели */
+  protected hasEmittedValue: boolean = false
+
+  /** Whether the E.164 model value has already been emitted / Было ли уже отправлено значение модели E.164 */
+  protected hasEmittedE164: boolean = false
+
+  /** Whether the digits model value has already been emitted / Было ли уже отправлено значение модели цифр */
+  protected hasEmittedDigits: boolean = false
+
+  /** Last emitted main model value / Последнее отправленное основное значение модели */
+  protected lastEmittedValue?: unknown
+
+  /** Last emitted E.164 model value / Последнее отправленное значение модели E.164 */
+  protected lastEmittedE164?: string
+
+  /** Last emitted digits model value / Последнее отправленное значение модели цифр */
+  protected lastEmittedDigits?: string
+
   /**
    * Constructor
    *
@@ -64,19 +82,40 @@ export class InputPhoneEvent extends FieldEventInclude {
       watch(
         this.value().itemByFull,
         (newValue) => {
-          this.model.emit(newValue)
+          if (
+            !this.hasEmittedValue
+            || !Object.is(this.lastEmittedValue, newValue)
+          ) {
+            this.hasEmittedValue = true
+            this.lastEmittedValue = newValue
+            this.model.emit(newValue)
+          }
         }
       ),
       watch(
         this.data().e164,
         (newValue) => {
-          this.modelE164?.().emit(newValue)
+          if (
+            !this.hasEmittedE164
+            || !Object.is(this.lastEmittedE164, newValue)
+          ) {
+            this.hasEmittedE164 = true
+            this.lastEmittedE164 = newValue
+            this.modelE164?.().emit(newValue)
+          }
         }
       ),
       watch(
         this.data().digits,
         (newValue) => {
-          this.modelDigits?.().emit(newValue)
+          if (
+            !this.hasEmittedDigits
+            || !Object.is(this.lastEmittedDigits, newValue)
+          ) {
+            this.hasEmittedDigits = true
+            this.lastEmittedDigits = newValue
+            this.modelDigits?.().emit(newValue)
+          }
         }
       )
     )
@@ -101,13 +140,31 @@ export class InputPhoneEvent extends FieldEventInclude {
   }
 
   /**
-   * Emits updates for main model value as well as `v-model:e164` and `v-model:digits`.
+   * Emits updates for main model value as well as `v-model:e164` and `v-model:digits`,
+   * recording the emitted values so reactive watchers do not emit duplicates.
    *
-   * Испускает обновления основной модели, а также `v-model:e164` и `v-model:digits`.
+   * Испускает обновления основной модели, а также `v-model:e164` и `v-model:digits`,
+   * запоминая отправленные значения, чтобы реактивные наблюдатели не дублировали события.
    */
   protected override emitModel(): void {
+    const nextValue = this.value().itemByFull.value
+
+    this.hasEmittedValue = true
+    this.lastEmittedValue = nextValue
     super.emitModel()
-    this.modelE164?.().emit(this.data().e164.value)
-    this.modelDigits?.().emit(this.data().digits.value)
+
+    if (this.modelE164) {
+      const nextE164 = this.data().e164.value
+      this.hasEmittedE164 = true
+      this.lastEmittedE164 = nextE164
+      this.modelE164().emit(nextE164)
+    }
+
+    if (this.modelDigits) {
+      const nextDigits = this.data().digits.value
+      this.hasEmittedDigits = true
+      this.lastEmittedDigits = nextDigits
+      this.modelDigits().emit(nextDigits)
+    }
   }
 }

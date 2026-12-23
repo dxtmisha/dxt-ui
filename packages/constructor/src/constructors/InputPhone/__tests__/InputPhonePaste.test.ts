@@ -141,7 +141,7 @@ describe('InputPhonePaste', () => {
     expect(pasteEvent.defaultPrevented).toBe(true)
     expect(country.item.value).toBe('RU')
     expect(setFullSpy).toHaveBeenCalledWith(true)
-    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67')
+    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67', pasteEvent)
     expect(maskExpose.setValue).toHaveBeenCalledWith('+7-900-123-45-67')
   })
 
@@ -177,7 +177,7 @@ describe('InputPhonePaste', () => {
     expect(pasteEvent.defaultPrevented).toBe(true)
     expect(country.item.value).toBe('RU')
     expect(setFullSpy).toHaveBeenCalledWith(true)
-    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67')
+    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67', pasteEvent)
     expect(maskExpose.setValue).toHaveBeenCalledWith('+7-900-123-45-67')
   })
 
@@ -193,7 +193,7 @@ describe('InputPhonePaste', () => {
     expect(trunkPlusEvent.defaultPrevented).toBe(true)
     expect(country.item.value).toBe('RU')
     expect(setFullSpy).toHaveBeenCalledWith(true)
-    expect(onValueSpy).toHaveBeenCalledWith('+7-902-334-33-33')
+    expect(onValueSpy).toHaveBeenCalledWith('+7-902-334-33-33', trunkPlusEvent)
     expect(maskExpose.setValue).toHaveBeenCalledWith('+7-902-334-33-33')
 
     onValueSpy.mockClear()
@@ -204,7 +204,7 @@ describe('InputPhonePaste', () => {
 
     expect(vietnamEvent.defaultPrevented).toBe(true)
     expect(country.item.value).toBe('VN')
-    expect(onValueSpy).toHaveBeenCalledWith('+84-91-2345-678')
+    expect(onValueSpy).toHaveBeenCalledWith('+84-91-2345-678', vietnamEvent)
   })
 
   it('should not treat incomplete local or incomplete trunk numbers as full country phones', () => {
@@ -234,7 +234,7 @@ describe('InputPhonePaste', () => {
     paste.onPaste(sameCountryEvent)
     expect(sameCountryEvent.defaultPrevented).toBe(true)
     expect(country.item.value).toBe('RU')
-    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67')
+    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67', sameCountryEvent)
 
     onValueSpy.mockClear()
 
@@ -265,7 +265,7 @@ describe('InputPhonePaste', () => {
     await nextTick()
     expect(allowedBelarusEvent.defaultPrevented).toBe(true)
     expect(country.item.value).toBe('BY')
-    expect(onValueSpy).toHaveBeenCalledWith('+375-29-123-45-67')
+    expect(onValueSpy).toHaveBeenCalledWith('+375-29-123-45-67', allowedBelarusEvent)
   })
 
   it('should ignore paste when disabled, readonly, or clipboard text is missing or empty', () => {
@@ -289,5 +289,26 @@ describe('InputPhonePaste', () => {
     enabledPaste.onPaste(nonDigitClipboardEvent)
     expect(nonDigitClipboardEvent.defaultPrevented).toBe(false)
     expect(enabledOnValueSpy).not.toHaveBeenCalled()
+  })
+
+  it('should ignore stale async paste updates after a newer paste or value change before nextTick', async () => {
+    const input = document.createElement('input')
+    input.value = '+44-'
+    const { paste, country, valueRef, maskExpose } = createPaste({ countryDefault: 'GB' }, '44', input)
+
+    paste.onPaste(createPasteEvent('+7 (900) 123-45-67', input, 4))
+    paste.onPaste(createPasteEvent('+49 30 12345678', input, 4))
+    await nextTick()
+
+    expect(country.item.value).toBe('DE')
+    expect(maskExpose.setValue).toHaveBeenCalledTimes(1)
+    expect(maskExpose.setValue).toHaveBeenCalledWith('+49-301-234-5678')
+
+    maskExpose.setValue.mockClear()
+    paste.onPaste(createPasteEvent('+7 (900) 123-45-67', input, 4))
+    valueRef.value = '1'
+    await nextTick()
+
+    expect(maskExpose.setValue).not.toHaveBeenCalled()
   })
 })

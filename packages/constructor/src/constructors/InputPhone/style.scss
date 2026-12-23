@@ -1,5 +1,17 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinInputPhone {
+  [dir="rtl"] &,
+  .dir-rtl & {
+    input#{ui.c('?field__body__input')}[dir="ltr"] {
+      @include ui.paddingLeft(ui.v('?field.sys.right'));
+      @include ui.paddingRight(ui.v('?field.sys.left'));
+    }
 
+    &:not(#{ui.c('?field--align--center')}):not(#{ui.c('?field--align--right')}) {
+      input#{ui.c('?field__body__input')}[dir="ltr"] {
+        text-align: right;
+      }
+    }
+  }
 }

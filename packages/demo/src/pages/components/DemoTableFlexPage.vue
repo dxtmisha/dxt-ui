@@ -45,20 +45,20 @@ const isBleed = ref<boolean>(false)
 
 const multiRowHeader = [
   {
-    id: { label: 'ID', align: 'right', tooltipLabel: 'Identifier', tooltipDescription: 'Unique row index.' },
-    name: { label: 'Profile', colspan: 2, align: 'center', tooltipLabel: 'Member Profile' },
+    id: { label: 'ID', align: 'right' as const, tooltipLabel: 'Identifier', tooltipDescription: 'Unique row index.' },
+    name: { label: 'Profile', colspan: 2, align: 'center' as const, tooltipLabel: 'Member Profile' },
     role: '*none',
-    age: { label: 'Metrics & Compensation', colspan: 3, align: 'center', tooltipLabel: 'Age, Status & Salary' },
+    age: { label: 'Metrics & Compensation', colspan: 3, align: 'center' as const, tooltipLabel: 'Age, Status & Salary' },
     status: '*none',
     salary: '*none'
   },
   {
-    id: { label: '#', align: 'right' },
+    id: { label: '#', align: 'right' as const },
     name: 'Name',
     role: 'Role',
-    age: { label: 'Age', align: 'right' },
+    age: { label: 'Age', align: 'right' as const },
     status: 'Status',
-    salary: { label: 'Salary', align: 'right' }
+    salary: { label: 'Salary', align: 'right' as const }
   }
 ]
 
@@ -77,12 +77,12 @@ const lastSortPayload = ref<string>('Initial sort: age (asc)')
 
 const sortableHeader = [
   {
-    id: { label: 'ID', showSort: true, align: 'right' },
+    id: { label: 'ID', showSort: true, align: 'right' as const },
     name: { label: 'Name', showSort: true, tooltipLabel: 'Sort by member name' },
     role: { label: 'Role', showSort: true },
-    age: { label: 'Age', showSort: true, align: 'right' },
+    age: { label: 'Age', showSort: true, align: 'right' as const },
     status: { label: 'Status' },
-    salary: { label: 'Salary', showSort: true, align: 'right' }
+    salary: { label: 'Salary', showSort: true, align: 'right' as const }
   }
 ]
 

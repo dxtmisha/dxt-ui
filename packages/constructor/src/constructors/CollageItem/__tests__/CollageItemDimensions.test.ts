@@ -116,21 +116,79 @@ describe('CollageItemDimensions', () => {
       })
     })
 
-    it('should preserve calculated 0 factor in styles and binds for ultra-wide images', () => {
+    it('should clamp calculated factor to at least 1 in styles and binds for ultra-wide images', () => {
       const dimensions = new CollageItemDimensions({ value: 'banner' }, new DesignName('d1.collageItem'))
 
-      // height = Math.floor(100 * 10 / 2000) = 0
-      // width = Math.floor(2000 * 10 / 100) = 200
+      // height = Math.max(1, Math.floor(100 * 10 / 2000)) = 1
+      // width = Math.max(1, Math.floor(2000 * 10 / 100)) = 200
       dimensions.onLoad(createImageEvent(2000, 100))
 
-      expect(dimensions.getHeight()).toBe(0)
+      expect(dimensions.getHeight()).toBe(1)
       expect(dimensions.getWidth()).toBe(200)
       expect(dimensions.styles).toEqual({
-        '--d1-collageItem-sys-height': '0',
+        '--d1-collageItem-sys-height': '1',
         '--d1-collageItem-sys-width': '200'
       })
-      expect(dimensions.binds['data-height']).toBe(0)
+      expect(dimensions.binds['data-height']).toBe(1)
       expect(dimensions.binds['data-width']).toBe(200)
+    })
+
+    it('should reset stale dimensions when onLoad receives an invalid payload after a valid load', () => {
+      const dimensions = new CollageItemDimensions({ value: 'dynamic' }, new DesignName('d1.collageItem'))
+
+      dimensions.onLoad(createImageEvent(800, 400))
+      expect(dimensions.getHeight()).toBe(5)
+      expect(dimensions.getWidth()).toBe(20)
+
+      dimensions.onLoad({ type: undefined, image: undefined })
+      expect(dimensions.getHeight()).toBeUndefined()
+      expect(dimensions.getWidth()).toBeUndefined()
+      expect(dimensions.styles).toEqual({})
+    })
+
+    it('should reset stale dimensions and notify parent update when props.image changes while mounted', async () => {
+      const { nextTick } = await import('vue')
+      const parentUpdate = vi.fn()
+      const props = reactive<CollageItemProps>({ value: 'watched', image: 'https://example.com/a.jpg' })
+      let capturedDimensions!: CollageItemDimensions
+
+      const Child = defineComponent({
+        setup() {
+          capturedDimensions = new CollageItemDimensions(props, new DesignName('d1.collageItem'))
+          capturedDimensions.onMounted()
+          return () => h('div')
+        }
+      })
+
+      const Parent = defineComponent({
+        setup() {
+          provide(COLLAGE_NAME_UPDATE, parentUpdate)
+          return () => h(Child)
+        }
+      })
+
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      const app = createApp(Parent)
+      app.mount(container)
+      mountedCleanups.push(() => {
+        capturedDimensions.stopAll()
+        app.unmount()
+        container.remove()
+      })
+
+      capturedDimensions.onLoad(createImageEvent(800, 400))
+      expect(capturedDimensions.getHeight()).toBe(5)
+      expect(capturedDimensions.getWidth()).toBe(20)
+      parentUpdate.mockClear()
+
+      props.image = undefined
+      await nextTick()
+
+      expect(capturedDimensions.getHeight()).toBeUndefined()
+      expect(capturedDimensions.getWidth()).toBeUndefined()
+      expect(capturedDimensions.styles).toEqual({})
+      expect(parentUpdate).toHaveBeenCalledTimes(1)
     })
 
     it('should update dimensions when onLoad is triggered again with a new image', () => {

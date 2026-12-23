@@ -116,7 +116,7 @@ describe('InputPhoneAutofill', () => {
     expect(isEventStopped(duplicatedRuEvent)).toBe(true)
     expect(country.item.value).toBe('RU')
     expect(setFullSpy).toHaveBeenCalledWith(true)
-    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67')
+    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67', duplicatedRuEvent)
     expect(maskExpose.setValue).toHaveBeenCalledWith('+7-900-123-45-67')
 
     onValueSpy.mockClear()
@@ -129,7 +129,7 @@ describe('InputPhoneAutofill', () => {
     await nextTick()
     expect(isEventStopped(kazakhstanEvent)).toBe(true)
     expect(country.item.value).toBe('KZ')
-    expect(onValueSpy).toHaveBeenCalledWith('+7-7-01-123-45-67')
+    expect(onValueSpy).toHaveBeenCalledWith('+7-7-01-123-45-67', kazakhstanEvent)
 
     onValueSpy.mockClear()
 
@@ -143,7 +143,7 @@ describe('InputPhoneAutofill', () => {
     await nextTick()
     expect(isEventStopped(trunkEvent)).toBe(true)
     expect(country.item.value).toBe('RU')
-    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67')
+    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67', trunkEvent)
 
     onValueSpy.mockClear()
 
@@ -155,7 +155,7 @@ describe('InputPhoneAutofill', () => {
     await nextTick()
     expect(isEventStopped(appendedForeignEvent)).toBe(true)
     expect(country.item.value).toBe('VN')
-    expect(onValueSpy).toHaveBeenCalledWith('+84-91-2345-678')
+    expect(onValueSpy).toHaveBeenCalledWith('+84-91-2345-678', appendedForeignEvent)
 
     onValueSpy.mockClear()
 
@@ -169,7 +169,7 @@ describe('InputPhoneAutofill', () => {
     await nextTick()
     expect(isEventStopped(duplicatedGbEvent)).toBe(true)
     expect(country.item.value).toBe('GB')
-    expect(onValueSpy).toHaveBeenCalledWith('+44-20-7123-4567')
+    expect(onValueSpy).toHaveBeenCalledWith('+44-20-7123-4567', duplicatedGbEvent)
 
     onValueSpy.mockClear()
 
@@ -189,7 +189,7 @@ describe('InputPhoneAutofill', () => {
     autofill.onAnimationstart(animationEvent)
     await nextTick()
     expect(isEventStopped(animationEvent)).toBe(true)
-    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67')
+    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67', animationEvent)
   })
 
   it('should ignore autofill events when disabled, readonly, or non-autofill animation starts', () => {
@@ -216,6 +216,41 @@ describe('InputPhoneAutofill', () => {
     Object.defineProperty(otherAnimationEvent, 'target', { value: input })
     autofill.onAnimationstart(otherAnimationEvent)
     expect(isEventStopped(otherAnimationEvent)).toBe(false)
+    expect(onValueSpy).not.toHaveBeenCalled()
+  })
+
+  it('should extract appended international numbers after multi-segment dial codes and partial digits', async () => {
+    const input = document.createElement('input')
+    const { autofill, country, onValueSpy } = createAutofill({ countryDefault: 'DO' }, '1829', input)
+
+    input.value = '+1-829-+7 900 123 45 67'
+    const multiSegmentEvent = new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: null })
+    Object.defineProperty(multiSegmentEvent, 'target', { value: input })
+    autofill.onInput(multiSegmentEvent)
+    await nextTick()
+    expect(isEventStopped(multiSegmentEvent)).toBe(true)
+    expect(country.item.value).toBe('RU')
+    expect(onValueSpy).toHaveBeenCalledWith('+7-900-123-45-67', multiSegmentEvent)
+
+    onValueSpy.mockClear()
+
+    input.value = '+7-900+84 91 234 5678'
+    const partialDigitsEvent = new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: null })
+    Object.defineProperty(partialDigitsEvent, 'target', { value: input })
+    autofill.onInput(partialDigitsEvent)
+    await nextTick()
+    expect(isEventStopped(partialDigitsEvent)).toBe(true)
+    expect(country.item.value).toBe('VN')
+    expect(onValueSpy).toHaveBeenCalledWith('+84-91-2345-678', partialDigitsEvent)
+
+    onValueSpy.mockClear()
+
+    input.value = '+7-900-123+abc'
+    const invalidSuffixEvent = new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText', data: null })
+    Object.defineProperty(invalidSuffixEvent, 'target', { value: input })
+    autofill.onInput(invalidSuffixEvent)
+    await nextTick()
+    expect(isEventStopped(invalidSuffixEvent)).toBe(false)
     expect(onValueSpy).not.toHaveBeenCalled()
   })
 })

@@ -118,4 +118,40 @@ describe('InputPhoneDialCodeEvent', () => {
 
     scope.stop()
   })
+
+  it('should ignore onClick and onUpdate when isBlocked returns true', () => {
+    const scope = effectScope()
+    const emits = vi.fn()
+    const blocked = { value: true }
+
+    scope.run(() => {
+      const eventClick = new EventClickInclude(undefined, undefined, emits as unknown as ConstrEmit)
+      const model = new ModelValueInclude<ListSelectedList | undefined>(
+        'selected',
+        emits as unknown as ConstrEmit,
+        undefined,
+        computed(() => 'US')
+      )
+      const dialCodeEvent = new InputPhoneDialCodeEvent(
+        () => eventClick,
+        () => model,
+        emits as unknown as ConstrEmit<InputPhoneDialCodeEmits>,
+        () => blocked.value
+      )
+
+      const mouseEvent = new MouseEvent('click')
+      dialCodeEvent.onClick(mouseEvent, { type: 'item', value: 'DE', detail: undefined })
+      dialCodeEvent.onUpdate('DE')
+
+      expect(model.get()).toBe('US')
+      expect(emits).not.toHaveBeenCalled()
+
+      blocked.value = false
+      dialCodeEvent.onUpdate('DE')
+      expect(model.get()).toBe('DE')
+      expect(emits).toHaveBeenCalledWith('updateValue', 'DE')
+    })
+
+    scope.stop()
+  })
 })

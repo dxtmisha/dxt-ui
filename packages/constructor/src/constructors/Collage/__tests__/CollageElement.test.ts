@@ -96,6 +96,30 @@ describe('CollageElement', () => {
       expect(collageElement.getItems()).toEqual([])
       expect(collageElement.getItems('.missing')).toEqual([])
     })
+
+    it('should exclude items belonging to a nested Collage container', () => {
+      const outer = document.createElement('div')
+      outer.setAttribute('data-collage', 'true')
+
+      const ownItem = document.createElement('div')
+      ownItem.setAttribute('data-collage-item', 'true')
+
+      const nested = document.createElement('div')
+      nested.setAttribute('data-collage', 'true')
+
+      const nestedItem = document.createElement('div')
+      nestedItem.setAttribute('data-collage-item', 'true')
+
+      nested.appendChild(nestedItem)
+      outer.appendChild(ownItem)
+      outer.appendChild(nested)
+
+      const outerElement = new CollageElement(ref<HTMLElement | undefined>(outer))
+      const nestedElement = new CollageElement(ref<HTMLElement | undefined>(nested))
+
+      expect(outerElement.getItems()).toEqual([ownItem])
+      expect(nestedElement.getItems()).toEqual([nestedItem])
+    })
   })
 
   describe('Width change detection (isResize)', () => {

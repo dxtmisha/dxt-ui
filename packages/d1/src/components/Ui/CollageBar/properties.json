@@ -18,9 +18,9 @@
     "~top": {
       "paddingX": "{sys.spacing.xs}",
       "paddingY": "{sys.spacing.x}",
-      "color": "{sys.palette.onPrimary}",
+      "color": "{ref.palette.slate.50}",
       "color-opacity": "{sys.opacity.primary.high}",
-      "background-color": "{sys.palette.scrim}",
+      "background-color": "{ref.palette.slate.950}",
       "background-opacity": "{sys.opacity.scrim}",
       "backdrop-filter": "{sys.blur.md}",
       "#description": {
@@ -30,9 +30,9 @@
     "~bottom": {
       "paddingX": "{sys.spacing.xs}",
       "paddingY": "{sys.spacing.x}",
-      "color": "{sys.palette.onPrimary}",
+      "color": "{ref.palette.slate.50}",
       "color-opacity": "{sys.opacity.primary.high}",
-      "background-color": "{sys.palette.scrim}",
+      "background-color": "{ref.palette.slate.950}",
       "background-opacity": "{sys.opacity.scrim}",
       "backdrop-filter": "{sys.blur.md}",
       "#description": {
@@ -44,10 +44,12 @@
     "color": "{sys.palette.primaryVariant}",
     "~position": {
       "~top": {
+        "color": "{sys.palette.onPrimary}",
         "palette-background": "{sys.palette.primaryVariant}",
         "background-opacity": "{sys.opacity.primary.high}"
       },
       "~bottom": {
+        "color": "{sys.palette.onPrimary}",
         "palette-background": "{sys.palette.primaryVariant}",
         "background-opacity": "{sys.opacity.primary.high}"
       }

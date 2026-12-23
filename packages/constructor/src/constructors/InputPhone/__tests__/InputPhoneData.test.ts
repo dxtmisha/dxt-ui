@@ -37,10 +37,12 @@ function createData(
     }
   })
 
+  const reactiveProps = reactive<InputPhonePropsBasic>({ ...props })
   const mockElement = {
     get: () => inputElement
   } as unknown as FieldElementInclude
   const mockEvent = {
+    isEnabled: () => reactiveProps.disabled !== true && reactiveProps.readonly !== true,
     onValue: onValueSpy
   } as unknown as FieldEventInclude
   const mockValue = {
@@ -58,7 +60,6 @@ function createData(
     emit: emitCountrySpy
   } as unknown as ModelInclude<string>
 
-  const reactiveProps = reactive<InputPhonePropsBasic>({ ...props })
   const countryList = new InputPhoneCountryList(reactiveProps)
   const country: InputPhoneCountry = new InputPhoneCountry(
     reactiveProps,
@@ -232,6 +233,23 @@ describe('InputPhoneData', () => {
       expect(data.isBarePrefix('1829')).toBe(true)
       expect(isFullRef.value).toBe(false)
 
+      // Clearing value to empty or undefined resets isFull to false
+      valueRef.value = '79001234567'
+      await nextTick()
+      expect(isFullRef.value).toBe(true)
+
+      valueRef.value = undefined
+      await nextTick()
+      expect(isFullRef.value).toBe(false)
+
+      valueRef.value = '79001234567'
+      await nextTick()
+      expect(isFullRef.value).toBe(true)
+
+      valueRef.value = ''
+      await nextTick()
+      expect(isFullRef.value).toBe(false)
+
       data.stopWatch()
       country.stopWatch()
     })
@@ -308,6 +326,42 @@ describe('InputPhoneData', () => {
       expect(blockedKzPrefixedDetail.full).toBe('77011234567')
       expect(blockedKzPrefixedDetail.format).toBe('+7-7-01-123-45-67')
       expect(blockedKzPrefixedDetail.isFull).toBe(true)
+    })
+
+    it('should mark incomplete programmatic values as isFull=false on mount and on subsequent updates', async () => {
+      const { country, data, valueRef, isFullRef } = createData({ countryDefault: 'RU' }, '7900')
+
+      country.onMounted()
+      data.onMounted()
+      expect(isFullRef.value).toBe(false)
+
+      valueRef.value = '79001234567'
+      await nextTick()
+      expect(isFullRef.value).toBe(true)
+
+      valueRef.value = '+790012'
+      await nextTick()
+      expect(isFullRef.value).toBe(false)
+
+      valueRef.value = '   '
+      await nextTick()
+      expect(isFullRef.value).toBe(false)
+
+      data.stopWatch()
+      country.stopWatch()
+    })
+
+    it('should keep partial RU 10-digit value starting with 7 as RU in countryBlock mode without doubling prefix to KZ', () => {
+      const { data } = createData({ countryDefault: 'RU', countryBlock: true }, '7900123456')
+      const detail = data.getDetail()
+
+      expect(detail.item?.value).toBe('RU')
+      expect(detail.format).toBe('+7-900-123-45-6')
+      expect(data.isCompletePhone('7900123456')).toBe(false)
+      expect(data.isCompletePhone('79001234567')).toBe(true)
+      expect(data.isCompletePhone('9001234567')).toBe(true)
+      expect(data.isCompletePhone('900')).toBe(false)
+      expect(data.isCompletePhone('   ')).toBe(false)
     })
   })
 })

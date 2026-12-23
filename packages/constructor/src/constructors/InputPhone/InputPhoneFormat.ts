@@ -1,5 +1,4 @@
 import { computed } from 'vue'
-import { GeoPhone } from '@dxtmisha/functional'
 
 import type { FieldValueInclude } from '../../classes/Field/FieldValueInclude'
 import type { InputPhoneCountry } from './InputPhoneCountry'
@@ -9,8 +8,10 @@ import type { InputPhonePropsBasic } from './props'
 
 /**
  * Class for formatting phone values for display in disabled and readonly states.
+ * Delegates formatting to InputPhoneData to keep a single source of truth across modes.
  *
  * Класс для форматирования телефонных значений при отображении в состояниях disabled и readonly.
+ * Делегирует форматирование в InputPhoneData для единого источника правды во всех режимах.
  */
 export class InputPhoneFormat {
   /**
@@ -38,40 +39,6 @@ export class InputPhoneFormat {
       return ''
     }
 
-    if (this.props.countryBlock) {
-      return this.formatByCountry(currentValue)
-    }
-
-    return GeoPhone.getByPhoneFull(currentValue, true).format
+    return this.data().getDetail(currentValue).format
   })
-
-  /**
-   * Formats a phone value when countryBlock is enabled, ensuring the active country prefix is applied.
-   *
-   * Форматирует значение телефона при включенном countryBlock, подставляя префикс активной страны.
-   * @param value raw phone value / исходное значение телефона
-   * @returns formatted phone string / отформатированная строка телефона
-   */
-  protected formatByCountry(value: string): string {
-    const defaultPrefix = this.data().valueDefault.value
-    const cleanValue = GeoPhone.cleanPhone(value)
-    const info = GeoPhone.getByPhoneFull(value, true)
-
-    if (
-      cleanValue
-      && (
-        info.item?.value !== this.country().item.value
-        || !cleanValue.startsWith(defaultPrefix)
-      )
-    ) {
-      const prefixedValue = `${defaultPrefix}${cleanValue}`
-      const prefixed = GeoPhone.getByPhoneFull(prefixedValue, true)
-
-      if (prefixed.format !== prefixedValue) {
-        return prefixed.format
-      }
-    }
-
-    return info.format
-  }
 }

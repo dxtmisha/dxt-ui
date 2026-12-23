@@ -1,5 +1,9 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinMenuCountry {
-
+  #{ui.c('?listItem__caption')},
+  #{ui.c('?listGroup__list')} #{ui.c('?listItem__label')} {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
 }

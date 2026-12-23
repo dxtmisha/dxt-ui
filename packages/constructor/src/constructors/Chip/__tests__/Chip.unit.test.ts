@@ -141,7 +141,7 @@ describe('Chip (unit)', () => {
         const chip = new Chip(props, element, naming)
 
         expect(chip.aria['aria-disabled']).toBe('true')
-        expect(chip.binds.disabled).toBe(true)
+        expect(chip.binds.disabled).toBeUndefined()
 
         props.disabled = false
         props.readonly = true

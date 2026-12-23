@@ -39,6 +39,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-button--inverse': props.inverse,
     'd1-button--grid': props.grid,
     [`d1-button--textAlign--${props.textAlign}`]: inArray(propsValues.textAlign, props.textAlign),
+    [`d1-button--labelDir--${props.labelDir}`]: inArray(propsValues.labelDir, props.labelDir),
     'd1-button--primary': props.primary && !props.secondary && !props.outline && !props.text,
     'd1-button--secondary': props.secondary,
     'd1-button--outline': props.outline,

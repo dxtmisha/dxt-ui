@@ -47,7 +47,8 @@ describe('InputPhoneDialCodeStatus', () => {
     expect(status.binds).toEqual({ disabled: false, readonly: true })
 
     props.menuCountryAttrs = { list: [] }
-    expect(status.isReadonly()).toBe(true)
+    expect(status.isReadonly()).toBe(false)
+    expect(status.isBlocked()).toBe(false)
 
     props.countryList = ['US', 'VN']
     props.menuCountryAttrs = { list: ['RU'] }

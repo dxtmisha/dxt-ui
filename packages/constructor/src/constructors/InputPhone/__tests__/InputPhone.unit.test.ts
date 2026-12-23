@@ -92,7 +92,6 @@ describe('InputPhone (unit)', () => {
       expect(instance.hasInstance('countryList')).toBe(true)
       expect(instance.hasInstance('data')).toBe(true)
       expect(instance.hasInstance('event')).toBe(true)
-      expect(instance.hasInstance('validation')).toBe(true)
 
       expect(instance.hasInstance('attributes')).toBe(false)
       expect(instance.hasInstance('autofill')).toBe(false)
@@ -106,21 +105,22 @@ describe('InputPhone (unit)', () => {
       expect(instance.hasInstance('mask')).toBe(false)
       expect(instance.hasInstance('paste')).toBe(false)
       expect(instance.hasInstance('phoneMask')).toBe(false)
+      expect(instance.hasInstance('validation')).toBe(false)
       expect(instance.hasInstance('value')).toBe(false)
     })
 
-    it('should respect dialCode canCreate guard when countryBlock is true', () => {
+    it('should create dialCode as readonly when countryBlock is true and toggle reactively', () => {
       const { instance, props, stop } = createInputPhone({ countryBlock: true })
       cleanups.push(stop)
 
-      const skippedResult = instance.callInstance('dialCode', item => item.binds.value, 'fallback')
-      expect(skippedResult).toBe('fallback')
-      expect(instance.hasInstance('dialCode')).toBe(false)
+      const blockedBinds = instance.i('dialCode').binds.value as { value?: string, readonly?: boolean }
+      expect(blockedBinds.value).toBeDefined()
+      expect(blockedBinds.readonly).toBe(true)
+      expect(instance.hasInstance('dialCode')).toBe(true)
 
       props.countryBlock = false
-      const createdResult = instance.callInstance('dialCode', item => item.binds.value)
-      expect(createdResult).toBeDefined()
-      expect(instance.hasInstance('dialCode')).toBe(true)
+      const unlockedBinds = instance.i('dialCode').binds.value as { value?: string, readonly?: boolean }
+      expect(unlockedBinds.readonly).toBeUndefined()
     })
 
     it('should lazily instantiate phoneMask and dialCode via i() with reactive country value', () => {
