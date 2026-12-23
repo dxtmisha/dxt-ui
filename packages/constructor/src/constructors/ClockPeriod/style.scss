@@ -13,7 +13,7 @@
     flex: 1 1 0;
     background-color: transparent;
     cursor: pointer;
-    user-select: none;
+    @include ui.textSelectNone;
     color: inherit;
   }
 
@@ -49,5 +49,40 @@
 
   @include ui.disabled {
     pointer-events: none;
+  }
+
+  // The doubled selector outweighs token styles, which are emitted after this mixin
+  @at-root #{&}#{&} {
+    @include ui.mediaForcedColors {
+      border-color: ButtonText;
+
+      @include ui.subclass('item') {
+        color: ButtonText;
+        border-color: ButtonText;
+
+        &:disabled {
+          color: GrayText;
+          border-color: GrayText;
+        }
+
+        &[aria-checked="true"] {
+          background-color: Highlight;
+          color: HighlightText;
+        }
+
+        &[aria-checked="true"]:disabled {
+          background-color: GrayText;
+          color: Canvas;
+          outline-style: solid;
+          outline-width: ui.v('??borderWidth', 1px);
+          outline-color: GrayText;
+          outline-offset: calc(0px - #{ui.v('??borderWidth', 1px)} * 2);
+        }
+      }
+
+      &:focus-visible {
+        outline-color: Highlight;
+      }
+    }
   }
 }

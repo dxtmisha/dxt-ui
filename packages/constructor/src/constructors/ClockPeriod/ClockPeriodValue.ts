@@ -17,6 +17,9 @@ const NOON_HOUR = 12
  * Синхронизируется со значением модели и предоставляет методы для установки периода по значению или часу.
  */
 export class ClockPeriodValue extends DesignLifecycleAbstract {
+  /** Reactive reference to the period value ('am' or 'pm') / Реактивная ссылка на значение периода ('am' или 'pm') */
+  readonly value: Ref<ClockPeriodType> = ref<ClockPeriodType>(ClockPeriodType.am)
+
   /**
    * Constructor for ClockPeriodValue.
    *
@@ -33,8 +36,24 @@ export class ClockPeriodValue extends DesignLifecycleAbstract {
     this.value.value = this.initValue()
   }
 
-  /** Reactive reference to the period value ('am' or 'pm') / Реактивная ссылка на значение периода ('am' или 'pm') */
-  readonly value: Ref<ClockPeriodType> = ref<ClockPeriodType>(ClockPeriodType.am)
+  /**
+   * Normalizes an incoming period value to a valid ClockPeriodType.
+   *
+   * Нормализует входящее значение периода к допустимому ClockPeriodType.
+   * @param value raw period value / исходное значение периода
+   * @returns normalized period value / нормализованное значение периода
+   */
+  static normalize(value?: unknown): ClockPeriodType {
+    if (isString(value)) {
+      const normalized = value.trim().toLowerCase()
+
+      if (normalized === ClockPeriodType.pm) {
+        return ClockPeriodType.pm
+      }
+    }
+
+    return ClockPeriodType.am
+  }
 
   /**
    * Checks whether the current period is AM.
@@ -175,14 +194,6 @@ export class ClockPeriodValue extends DesignLifecycleAbstract {
    * @returns normalized period value / нормализованное значение периода
    */
   protected normalizeValue(value?: unknown): ClockPeriodType {
-    if (isString(value)) {
-      const normalized = value.trim().toLowerCase()
-
-      if (normalized === ClockPeriodType.pm) {
-        return ClockPeriodType.pm
-      }
-    }
-
-    return ClockPeriodType.am
+    return ClockPeriodValue.normalize(value)
   }
 }

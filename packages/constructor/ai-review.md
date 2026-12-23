@@ -514,3 +514,9 @@ src/constructors/ClockDial/ClockDialList.ts
 src/constructors/ClockDial/ClockDialSelect.ts
 src/constructors/ClockDial/ClockDialValue.ts
 src/constructors/ClockDial
+src/constructors/ClockPeriod/ClockPeriod.ts
+src/constructors/ClockPeriod/ClockPeriodDesign.tsx
+src/constructors/ClockPeriod/ClockPeriodEvent.ts
+src/constructors/ClockPeriod/ClockPeriodInclude.ts
+src/constructors/ClockPeriod/ClockPeriodValue.ts
+src/constructors/ClockPeriod

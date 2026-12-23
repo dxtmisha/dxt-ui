@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { ref } from 'vue'
 import { EnabledInclude } from '../../../classes/EnabledInclude'
 import { EventClickInclude } from '../../../classes/EventClickInclude'
 import { ModelInclude } from '../../../classes/ModelInclude'
@@ -273,6 +274,43 @@ describe('ClockPeriodEvent', () => {
       readonlyFixture.eventManager.select(ClockPeriodType.pm)
       expect(readonlyFixture.value.get()).toBe(ClockPeriodType.am)
       expect(readonlyFixture.emitsSpy).not.toHaveBeenCalled()
+    })
+
+    it('should invert ArrowLeft and ArrowRight in horizontal RTL mode', () => {
+      const rtlContainer = document.createElement('div')
+      rtlContainer.setAttribute('dir', 'rtl')
+      document.body.appendChild(rtlContainer)
+
+      try {
+        const props: ClockPeriodProps = { value: ClockPeriodType.am, orientation: 'horizontal' }
+        const emitsSpy = vi.fn()
+        const enabled = new EnabledInclude(props)
+        const eventClick = new EventClickInclude(undefined, () => enabled, emitsSpy)
+        const model = new ModelInclude<ClockPeriodType>('value', emitsSpy)
+        const value = new ClockPeriodValue(props, () => model)
+        const eventManager = new ClockPeriodEvent(
+          () => enabled,
+          () => eventClick,
+          () => value,
+          props,
+          ref(rtlContainer)
+        )
+        const preventDefault = vi.fn()
+
+        eventManager.onKeydown({ key: 'ArrowLeft', preventDefault } as unknown as KeyboardEvent)
+        expect(value.get()).toBe(ClockPeriodType.pm)
+
+        eventManager.onKeydown({ key: 'ArrowRight', preventDefault } as unknown as KeyboardEvent)
+        expect(value.get()).toBe(ClockPeriodType.am)
+
+        eventManager.onKeydown({ key: 'ArrowDown', preventDefault } as unknown as KeyboardEvent)
+        expect(value.get()).toBe(ClockPeriodType.pm)
+
+        eventManager.onKeydown({ key: 'ArrowUp', preventDefault } as unknown as KeyboardEvent)
+        expect(value.get()).toBe(ClockPeriodType.am)
+      } finally {
+        rtlContainer.remove()
+      }
     })
 
     it('should fall back safely when MouseEvent is unavailable (SSR / non-DOM runtime)', () => {

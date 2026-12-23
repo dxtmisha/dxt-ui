@@ -100,13 +100,15 @@ describe('ClockPeriod (isolated orchestrator)', () => {
 
       expect(instance.aria).toEqual({
         'role': 'radiogroup',
-        'aria-orientation': 'vertical'
+        'aria-orientation': 'vertical',
+        'aria-activedescendant': instance.getItemId(ClockPeriodType.am)
       })
       expect(instance.tabindex).toBe(0)
       expect(instance.binds).toMatchObject({
         'tabindex': 0,
         'role': 'radiogroup',
         'aria-orientation': 'vertical',
+        'aria-activedescendant': instance.getItemId(ClockPeriodType.am),
         'onKeydown': expect.any(Function)
       })
 
@@ -118,6 +120,7 @@ describe('ClockPeriod (isolated orchestrator)', () => {
       expect(instance.aria).toEqual({
         'role': 'radiogroup',
         'aria-orientation': 'horizontal',
+        'aria-activedescendant': instance.getItemId(ClockPeriodType.am),
         'aria-readonly': 'true',
         'aria-disabled': 'true'
       })
@@ -128,6 +131,7 @@ describe('ClockPeriod (isolated orchestrator)', () => {
       expect(instance.aria).toEqual({
         'role': 'radiogroup',
         'aria-orientation': 'horizontal',
+        'aria-activedescendant': instance.getItemId(ClockPeriodType.am),
         'aria-disabled': 'true'
       })
     })

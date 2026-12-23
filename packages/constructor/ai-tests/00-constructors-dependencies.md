@@ -11,10 +11,10 @@
 | Максимальный уровень runtime-зависимостей | **7** |
 | Runtime-циклы | **0** |
 | Type-only циклы | **1** (`Collage ↔ CollageItem`) |
-| Код-ревью пройдено (`Grade A`) | **33** / 127 |
+| Код-ревью пройдено (`Grade A`) | **34** / 127 |
 | Код-ревью заблокировано / `Frozen` | **2** (`Cell`, `Mask`) |
-| Визуальное тестирование пройдено (`0 ❌`) | **35** / 127 |
-| Успешно пройдены **оба** (код-ревью + виз. тест) | **33** / 127 |
+| Визуальное тестирование пройдено (`0 ❌`) | **36** / 127 |
+| Успешно пройдены **оба** (код-ревью + виз. тест) | **34** / 127 |
 
 > Порядок сортировки: уровень runtime-зависимостей (`Уровень`), количество прямых runtime-зависимостей, общее количество прямых зависимостей (включая `type-only`), количество транзитивных зависимостей, далее по алфавиту.
 
@@ -29,7 +29,7 @@
 | 5 | [CarouselPaginationItem](../src/constructors/CarouselPaginationItem) | [✅ A — 98/100](./CarouselPaginationItem/code_review_CarouselPaginationItem_entity.md) | [✅ 14 / ⚠️ 2 / ❌ 0](./CarouselPaginationItem/test-report.md) | ✅ | 0 | 0 | 0 | — |
 | 6 | [ClientOnly](../src/constructors/ClientOnly) | [✅ A — 100/100](./ClientOnly/code_review_ClientOnly_entity.md) | [✅ 7 / ⚠️ 0 / ❌ 0](./ClientOnly/test-report.md) | ✅ | 0 | 0 | 0 | — |
 | 7 | [ClockDial](../src/constructors/ClockDial) | [✅ A — 100/100](./ClockDial/code_review_ClockDial_entity.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./ClockDial/test-report.md) | ✅ | 0 | 0 | 0 | — |
-| 8 | [ClockPeriod](../src/constructors/ClockPeriod) | — | — | — | 0 | 0 | 0 | — |
+| 8 | [ClockPeriod](../src/constructors/ClockPeriod) | [✅ A — 100/100](./ClockPeriod/code_review_ClockPeriod_entity.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./ClockPeriod/test-report.md) | ✅ | 0 | 0 | 0 | — |
 | 9 | [ComponentOutlet](../src/constructors/ComponentOutlet) | — | — | — | 0 | 0 | 0 | — |
 | 10 | [Container](../src/constructors/Container) | — | — | — | 0 | 0 | 0 | — |
 | 11 | [CropArea](../src/constructors/CropArea) | — | — | — | 0 | 0 | 0 | — |

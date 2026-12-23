@@ -1,3 +1,6 @@
+import type { Ref } from 'vue'
+import { isRtl } from '@dxtmisha/functional'
+
 import type { EnabledInclude } from '../../classes/EnabledInclude'
 import type { EventClickInclude } from '../../classes/EventClickInclude'
 
@@ -5,6 +8,7 @@ import type { ClockPeriodValue } from './ClockPeriodValue'
 
 import type { EventClickValue } from '../../types/eventClickTypes'
 import { ClockPeriodType } from './basicTypes'
+import type { ClockPeriodProps } from './props'
 
 /**
  * Class for managing click and keyboard events for ClockPeriod.
@@ -19,11 +23,15 @@ export class ClockPeriodEvent {
    * @param enabled getter returning enabled state manager instance / функция, возвращающая экземпляр менеджера состояния активности
    * @param eventClick getter returning click event manager instance / функция, возвращающая экземпляр менеджера событий клика
    * @param value getter returning period value manager instance / функция, возвращающая экземпляр менеджера значения периода
+   * @param props component input properties for orientation awareness / входные свойства компонента для учёта ориентации
+   * @param element root element reference for RTL detection / ссылка на корневой элемент для определения RTL
    */
   constructor(
     protected readonly enabled: () => EnabledInclude,
     protected readonly eventClick: () => EventClickInclude,
-    protected readonly value: () => ClockPeriodValue
+    protected readonly value: () => ClockPeriodValue,
+    protected readonly props?: Readonly<ClockPeriodProps>,
+    protected readonly element?: Readonly<Ref<HTMLElement | undefined>>
   ) { }
 
   /**
@@ -60,14 +68,20 @@ export class ClockPeriodEvent {
     if (this.enabled().isEnabled) {
       switch (event.key) {
         case 'ArrowUp':
-        case 'ArrowLeft':
           event.preventDefault()
           this.select(ClockPeriodType.am)
           break
+        case 'ArrowLeft':
+          event.preventDefault()
+          this.select(this.isHorizontalRtl() ? ClockPeriodType.pm : ClockPeriodType.am)
+          break
         case 'ArrowDown':
-        case 'ArrowRight':
           event.preventDefault()
           this.select(ClockPeriodType.pm)
+          break
+        case 'ArrowRight':
+          event.preventDefault()
+          this.select(this.isHorizontalRtl() ? ClockPeriodType.am : ClockPeriodType.pm)
           break
         case ' ':
         case 'Enter':
@@ -98,6 +112,17 @@ export class ClockPeriodEvent {
       this.getEvent(event),
       this.getOptions(period)
     )
+  }
+
+  /**
+   * Checks whether horizontal arrow navigation should invert for RTL directionality.
+   *
+   * Проверяет, нужно ли инвертировать горизонтальную навигацию стрелками для RTL-направления.
+   * @returns true in horizontal RTL mode / true в горизонтальном режиме RTL
+   */
+  protected isHorizontalRtl(): boolean {
+    return this.props?.orientation === 'horizontal'
+      && isRtl(this.element?.value)
   }
 
   /**

@@ -137,6 +137,8 @@ describe('ClockPeriodDesign (isolated design class)', () => {
       expect(pmButton?.textContent).toBe('Chiều')
       expect(pmButton?.getAttribute('aria-checked')).toBe('true')
       expect(pmButton?.getAttribute('data-value')).toBe('pm')
+      expect(pmButton?.id).toBeTruthy()
+      expect(root?.getAttribute('aria-activedescendant')).toBe(pmButton?.id)
       expect(pmButton?.classList.contains('d1-clockPeriod__pm')).toBe(true)
       expect(pmButton?.classList.contains('d1-clockPeriod--selected')).toBe(true)
 
