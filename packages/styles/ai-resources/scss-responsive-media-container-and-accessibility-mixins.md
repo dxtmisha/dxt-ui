@@ -1,6 +1,6 @@
 ---
 name: scss-responsive-media-container-and-accessibility-mixins
-description: SCSS media mixins mediaMinWidth, mediaMaxWidth, mediaMinMaxWidth, container queries containerMinWidth, containerMaxWidth, mediaPrefersReducedMotion and mediaForcedColors. Use whenever building responsive layouts, adaptive components, reduced-motion fallbacks, or forced-colors styles in CSS/SCSS.
+description: SCSS media mixins mediaMinWidth, mediaMaxWidth, mediaMinMaxWidth, container queries containerMinWidth, containerMaxWidth, mediaPrefersReducedMotion, mediaForcedColors and the state mixins forcedColorsSelected, forcedColorsFocus, forcedColorsSurface, forcedColorsDisabled. Use whenever building responsive layouts, adaptive components, reduced-motion fallbacks, or forced-colors (high contrast) states of components in CSS/SCSS.
 ---
 
 # Media & Container Query Mixins (`@dxtmisha/styles`)
@@ -30,6 +30,10 @@ Practical guide for responsive viewport breakpoints, `@container` queries, and a
 | `ui.mediaMinMaxWidth($min, $max)` | `@media screen and (min-width: media($min)) and (max-width: media($max) - 1)` |
 | `ui.mediaPrefersReducedMotion` | `@media (prefers-reduced-motion: reduce)` |
 | `ui.mediaForcedColors` | `@media (forced-colors: active)` (Windows High Contrast) |
+| `ui.forcedColorsSelected` | Forced colors: solid `Highlight` outline for the selected state |
+| `ui.forcedColorsFocus` | Forced colors: dashed `CanvasText` outline for a focus state set by a class |
+| `ui.forcedColorsSurface` | Forced colors: solid `CanvasText` outline around a floating surface |
+| `ui.forcedColorsDisabled` | Forced colors: `GrayText` color and no state outline for the disabled state |
 | `ui.containerMinWidth($width)` | `@container (min-width: media($width))` |
 | `ui.containerMaxWidth($width)` | `@container (max-width: media($width) - 1)` |
 | `ui.containerMinMaxWidth($min, $max)` | `@container (min-width: media($min)) and (max-width: media($max) - 1)` |
@@ -105,10 +109,42 @@ Practical guide for responsive viewport breakpoints, `@container` queries, and a
     transition: none;
     animation: none;
   }
+}
+```
 
-  // Ensure crisp borders in Windows High Contrast / forced-colors mode
-  @include ui.mediaForcedColors {
-    border: 1px solid CanvasText;
+---
+
+## 6. Component States in Forced Colors (`forcedColors*`)
+
+In forced colors the browser removes backgrounds, gradients and shadows, so a state shown only by them disappears. Use the standard mixins instead of writing outlines by hand; each one already contains the `forced-colors` media query, so **do not wrap them in `mediaForcedColors`**.
+
+| Mixin | Where to include |
+|---|---|
+| `ui.forcedColorsSelected` | Selected state (`&--selected`) |
+| `ui.forcedColorsFocus` | Focus state set by a class (`&--focus`); a native `:focus-visible` ring does not need it |
+| `ui.forcedColorsDisabled` | Disabled state (`&--disabled`) |
+| `ui.forcedColorsSurface` | Body of a floating surface (window, popup) |
+| `ui.forcedColorsOutline($style, $color)` | Base of the mixins above, for a new state |
+
+```scss
+@use '@dxtmisha/styles/properties' as ui;
+
+@mixin mixinMyItem {
+  &--selected {
+    @include ui.forcedColorsSelected;
+  }
+
+  // After the selected state, so that focus on a selected item stays visible
+  &--focus {
+    @include ui.forcedColorsFocus;
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
   }
 }
 ```
+
+- **Indicator pseudo-element**: a positioned `::before`/`::after` covering the element paints over its outline. Include the same mixin on the pseudo-element too (see `TabItem/style.scss`).
+- **Width**: `2px` by default; change it with the `--sys-forced-outline-width` variable, not by overriding the outline.
+- **Values**: declarations use `!important`, so theme styles do not override the system colors.

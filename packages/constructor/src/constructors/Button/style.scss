@@ -128,4 +128,16 @@
       }
     }
   }
+
+  &--selected {
+    @include ui.forcedColorsSelected;
+  }
+
+  &--focus {
+    @include ui.forcedColorsFocus;
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+  }
 }

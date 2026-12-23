@@ -137,7 +137,7 @@ describe('SegmentControl (integration)', () => {
     expect(onClick).toHaveBeenCalled()
 
     // Keyboard navigation from focus skips disabled item
-    tablist.dispatchEvent(new FocusEvent('focus'))
+    tablist.dispatchEvent(new FocusEvent('focusin'))
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await nextTick()

@@ -17,6 +17,14 @@
     &__body {
       @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-1);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      }
     }
     
     &__icon {
@@ -37,7 +45,7 @@
       & .d1-collageItem__body {
         &::after {
           content: ' ';
-          @include ui.backgroundColor(#{var(--d1-sys-palette-scrim)});
+          @include ui.backgroundColor(#{var(--d1-ref-palette-slate-950)});
           @include ui.backgroundOpacity(#{var(--d1-sys-opacity-scrim)});
         }
       }

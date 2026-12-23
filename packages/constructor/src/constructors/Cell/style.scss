@@ -89,14 +89,16 @@
     cursor: default;
   }
 
-  // The selection background is removed by forced colors, so it is marked with an outline
   &--selected {
-    @include ui.mediaForcedColors {
-      outline-style: solid;
-      outline-width: 2px;
-      outline-offset: -2px;
-      @include ui.outlineColor(Highlight);
-    }
+    @include ui.forcedColorsSelected;
+  }
+
+  &--focus {
+    @include ui.forcedColorsFocus;
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
   }
 
   &--dividerLabel {

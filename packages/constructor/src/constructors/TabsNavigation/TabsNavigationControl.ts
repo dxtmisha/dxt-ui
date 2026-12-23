@@ -19,6 +19,9 @@ import type { TabsNavigationSelected } from './TabsNavigationSelected'
  * Класс для управления контролем клавиатурной навигации вкладок и обработчиками клавиатурных событий.
  */
 export class TabsNavigationControl extends DesignLifecycleAbstract {
+  /** Tablist container that last received focus / Контейнер tablist, последним получивший фокус */
+  protected container?: HTMLElement
+
   /**
    * Constructor for initializing keyboard control components.
    *
@@ -38,15 +41,17 @@ export class TabsNavigationControl extends DesignLifecycleAbstract {
   }
 
   /**
-   * Returns event bindings for focus and blur for the tablist container.
+   * Returns event bindings for focus entering and leaving the tablist container.
+   * `focusin` and `focusout` bubble, so focus on a tab inside the container is handled too.
    *
-   * Возвращает привязки событий фокуса и потери фокуса для контейнера tablist.
-   * @returns object containing focus and blur event handlers / объект с обработчиками событий focus и blur
+   * Возвращает привязки событий входа и выхода фокуса для контейнера tablist.
+   * `focusin` и `focusout` всплывают, поэтому фокус на вкладке внутри контейнера тоже обрабатывается.
+   * @returns object containing focusin and focusout event handlers / объект с обработчиками событий focusin и focusout
    */
   get binds(): ConstrBind {
     return {
-      onFocus: this.onFocus,
-      onBlur: this.onBlur
+      onFocusin: this.onFocus,
+      onFocusout: this.onBlur
     }
   }
 
@@ -71,20 +76,53 @@ export class TabsNavigationControl extends DesignLifecycleAbstract {
   }
 
   /**
-   * Handler for the focus event, initiates global keyboard event listener.
+   * Handler for focus entering the container or one of its tabs, initiates global keyboard event listener.
+   * The focus position is shown only when the container itself is focused; a tab focused by the pointer
+   * only starts the listener. Other focusable content, such as controls in slots, keeps its own keys.
    *
-   * Обработчик события фокуса, инициализирует глобальный слушатель событий клавиатуры.
+   * Обработчик входа фокуса в контейнер или на одну из вкладок, инициализирует глобальный слушатель событий клавиатуры.
+   * Позиция фокуса показывается только при фокусе на самом контейнере; вкладка, получившая фокус от указателя,
+   * только запускает слушатель. Прочее фокусируемое содержимое, например элементы в слотах, сохраняет свои клавиши.
+   * @param event native focus event / нативное событие фокуса
    */
-  readonly onFocus = (): void => {
-    this.start()
+  readonly onFocus = (event?: FocusEvent): void => {
+    const container = event?.currentTarget as HTMLElement | null | undefined
+    const target = event?.target as HTMLElement | null | undefined
+
+    if (container) {
+      this.container = container
+    }
+
+    if (target === container) {
+      this.start()
+      this.focus().position()
+    } else if (target?.getAttribute?.('role') === 'tab') {
+      this.start()
+      this.focus().reset()
+    } else {
+      this.stop()
+    }
   }
 
   /**
-   * Handler for the blur event, stops and removes keyboard event listener.
+   * Handler for focus leaving, stops and removes keyboard event listener.
+   * Moving between the container and its tabs keeps the listener.
    *
-   * Обработчик события потери фокуса, останавливает и удаляет слушатель событий клавиатуры.
+   * Обработчик ухода фокуса, останавливает и удаляет слушатель событий клавиатуры.
+   * Переход между контейнером и его вкладками сохраняет слушатель.
+   * @param event native focus event / нативное событие фокуса
    */
-  readonly onBlur = (): void => {
+  readonly onBlur = (event?: FocusEvent): void => {
+    const container = event?.currentTarget as Node | null | undefined
+    const next = event?.relatedTarget as Node | null | undefined
+
+    if (
+      next
+      && container?.contains(next)
+    ) {
+      return
+    }
+
     this.stop()
   }
 
@@ -208,6 +246,23 @@ export class TabsNavigationControl extends DesignLifecycleAbstract {
   }
 
   /**
+   * Moves DOM focus from a tab to the container before arrow navigation,
+   * so that Enter and Space act on the navigated tab and not on the previously focused one.
+   *
+   * Переносит DOM-фокус с вкладки на контейнер перед навигацией стрелками,
+   * чтобы Enter и пробел действовали на выбираемую вкладку, а не на ранее сфокусированную.
+   * @param event native KeyboardEvent object / объект нативного события KeyboardEvent
+   */
+  protected focusContainer(event: KeyboardEvent): void {
+    if (
+      this.container
+      && event.target !== this.container
+    ) {
+      this.container.focus({ preventScroll: true })
+    }
+  }
+
+  /**
    * Starts the keyboard keydown event listener.
    *
    * Запускает прослушивание события keydown на клавиатуре.
@@ -223,7 +278,6 @@ export class TabsNavigationControl extends DesignLifecycleAbstract {
         )
       )
 
-      this.focus().position()
       this.startEventItem('keydown')
     }
   }
@@ -254,8 +308,13 @@ export class TabsNavigationControl extends DesignLifecycleAbstract {
       return
     }
 
-    const item = this.data().getFocusItem()
     const key = event.code || event.key
+
+    if (['ArrowLeft', 'Left', 'ArrowRight', 'Right', 'Home', 'End'].includes(key)) {
+      this.focusContainer(event)
+    }
+
+    const item = this.data().getFocusItem()
 
     switch (key) {
       case 'ArrowLeft':

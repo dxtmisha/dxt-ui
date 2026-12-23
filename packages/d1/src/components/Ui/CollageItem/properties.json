@@ -4,7 +4,10 @@
   "iconPaddingY": "{sys.spacing.xs}",
   "#body": {
     "background-color": "{sys.palette.onSurface}",
-    "background-opacity": "{sys.opacity.overlay}"
+    "background-opacity": "{sys.opacity.overlay}",
+    "focus-visible": {
+      "outline": "{outline.md}"
+    }
   },
   "#icon": {
     "color": "{ref.palette.white.50}"

@@ -79,19 +79,19 @@ describe('TabsNavigation (unit)', () => {
     expect(binds.tabindex).toBe(0)
     expect(binds.role).toBe('tablist')
     expect(binds['aria-orientation']).toBe('horizontal')
-    expect(typeof binds.onFocus).toBe('function')
-    expect(typeof binds.onBlur).toBe('function')
+    expect(typeof binds.onFocusin).toBe('function')
+    expect(typeof binds.onFocusout).toBe('function')
     expect(instance.hasInstance('control')).toBe(false)
 
     // Calling onBlur before control exists must remain a no-op and not instantiate control
-    ;(binds.onBlur as () => void)()
+    ;(binds.onFocusout as () => void)()
     expect(instance.hasInstance('control')).toBe(false)
 
     // Calling onFocus lazily instantiates control
-    ;(binds.onFocus as () => void)()
+    ;(binds.onFocusin as () => void)()
     expect(instance.hasInstance('control')).toBe(true)
 
-    ;(binds.onBlur as () => void)()
+    ;(binds.onFocusout as () => void)()
     scope.stop()
   })
 
@@ -152,7 +152,7 @@ describe('TabsNavigation (unit)', () => {
       { control: CustomControl }
     )
 
-    ;(instance.binds.onFocus as () => void)()
+    ;(instance.binds.onFocusin as () => void)()
     expect(focusSpy).toHaveBeenCalledTimes(1)
 
     scope.stop()

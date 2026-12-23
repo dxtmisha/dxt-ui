@@ -135,6 +135,8 @@ Pass RGB triple CSS variables (`#{var(--...)}`) and control alpha independently 
 
 ## 5. Borders, Dividers & Outlines (`borderColor`, `paletteBorder`, `outlineColor`)
 
+> **Forced colors**: outlines of component states are set by the `ui.forcedColors*` mixins, not by these color mixins; see `@dxtmisha/styles:scss-responsive-media-container-and-accessibility-mixins.md`.
+
 Declare `border-style` / `border-width` (and `outline-style` / `outline-width`) separately from color and opacity; always use `:focus-visible` (`>= 3:1` contrast) for focus rings:
 
 ```scss

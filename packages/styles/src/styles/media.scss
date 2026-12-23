@@ -41,6 +41,46 @@
   }
 }
 
+/// Standard outline of a component state in forced colors, where backgrounds, gradients and shadows are removed
+/// Стандартная рамка состояния компонента в forced colors, где фоны, градиенты и тени убираются
+/// @param {String} $style outline style/ стиль рамки
+/// @param {String} $color system color keyword/ системный цвет
+@mixin forcedColorsOutline($style, $color) {
+  @include mediaForcedColors {
+    outline-style: $style !important;
+    outline-width: var(--sys-forced-outline-width, 2px) !important;
+    outline-offset: calc(-1 * var(--sys-forced-outline-width, 2px)) !important;
+    outline-color: $color !important;
+  }
+}
+
+/// Selected state in forced colors: solid outline
+/// Выбранное состояние в forced colors: сплошная рамка
+@mixin forcedColorsSelected() {
+  @include forcedColorsOutline(solid, Highlight);
+}
+
+/// Focus state set by a class in forced colors: dashed outline, different from the selected one
+/// Состояние фокуса, заданное классом, в forced colors: пунктирная рамка, отличная от рамки выбранного
+@mixin forcedColorsFocus() {
+  @include forcedColorsOutline(dashed, CanvasText);
+}
+
+/// Edge of a floating surface in forced colors, where its shadow and background no longer separate it
+/// Край всплывающей поверхности в forced colors, где тень и фон больше не отделяют её
+@mixin forcedColorsSurface() {
+  @include forcedColorsOutline(solid, CanvasText);
+}
+
+/// Disabled state in forced colors: system color of inactive text, without the state outline
+/// Отключённое состояние в forced colors: системный цвет неактивного текста, без рамки состояния
+@mixin forcedColorsDisabled() {
+  @include mediaForcedColors {
+    color: GrayText !important;
+    outline-style: none !important;
+  }
+}
+
 @mixin containerMinWidth($width) {
   @container (min-width: media($width)) {
     @content;

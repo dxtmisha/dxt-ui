@@ -98,8 +98,8 @@ describe('TabsNavigationControl', () => {
     const { control } = createFixture()
 
     expect(control.binds).toEqual({
-      onFocus: control.onFocus,
-      onBlur: control.onBlur
+      onFocusin: control.onFocus,
+      onFocusout: control.onBlur
     })
     expect(control.getFirstItem()).toBe('tab-1')
     expect(control.getLastItem()).toBe('tab-3')
@@ -243,5 +243,33 @@ describe('TabsNavigationControl', () => {
     expect(setFocus).toHaveBeenLastCalledWith('tab-2')
 
     control.onUnmounted()
+  })
+
+  it('should listen when a tab inside the container takes focus, without showing a focus position', () => {
+    const { control, positionFocus, resetFocus } = createFixture()
+    const container = document.createElement('div')
+    const tab = container.appendChild(document.createElement('button'))
+    tab.setAttribute('role', 'tab')
+
+    control.onFocus({ currentTarget: container, target: tab } as unknown as FocusEvent)
+
+    expect(positionFocus).not.toHaveBeenCalled()
+    expect(resetFocus).toHaveBeenCalledTimes(1)
+  })
+
+  it('should keep listening while focus moves inside the container and ignore other controls', () => {
+    const { control, positionFocus, resetFocus } = createFixture()
+    const container = document.createElement('div')
+    const tab = container.appendChild(document.createElement('button'))
+    const input = container.appendChild(document.createElement('input'))
+
+    control.onFocus({ currentTarget: container, target: container } as unknown as FocusEvent)
+    expect(positionFocus).toHaveBeenCalledTimes(1)
+
+    control.onBlur({ currentTarget: container, relatedTarget: tab } as unknown as FocusEvent)
+    expect(resetFocus).not.toHaveBeenCalled()
+
+    control.onFocus({ currentTarget: container, target: input } as unknown as FocusEvent)
+    expect(resetFocus).toHaveBeenCalledTimes(1)
   })
 })

@@ -34,6 +34,8 @@ Practical guide for enabled-guarded interactive states (`hover`, `active`, `focu
 
 ---
 
+> **Forced colors**: for `selected`, class-based `focus` and `disabled` states also include `ui.forcedColorsSelected`, `ui.forcedColorsFocus` and `ui.forcedColorsDisabled`; see `@dxtmisha/styles:scss-responsive-media-container-and-accessibility-mixins.md`.
+
 ## 3. Interactive States (`hover`, `active`, `focus`)
 
 ```scss

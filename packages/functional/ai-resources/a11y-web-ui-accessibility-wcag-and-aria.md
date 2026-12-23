@@ -44,6 +44,7 @@ All public-facing and commercial UI components and applications must comply with
 
 - **Reduced Motion (WCAG 2.3.3)**: support `@media (prefers-reduced-motion: reduce)` (`@include ui.mediaPrefersReducedMotion`) to disable or minimize non-essential animations, auto-scrolling, and loading pulses.
 - **Forced Colors / Windows High Contrast**: support `@media (forced-colors: active)` (`@include ui.mediaForcedColors`) and use real CSS `border` / `outline` / `currentColor` rules rather than background-only visual cues.
+  - For `selected`, class-based `focus`, `disabled` states and floating surfaces use the standard `ui.forcedColorsSelected` / `ui.forcedColorsFocus` / `ui.forcedColorsDisabled` / `ui.forcedColorsSurface` mixins (`@dxtmisha/styles:scss-responsive-media-container-and-accessibility-mixins.md`).
 - **Images, Icons & Media (WCAG 1.1.1, 1.2)**:
   - Informative images/logos: provide concise descriptive `alt` (or `role="img"` + `aria-label`).
   - Decorative icons, spacers, and dividers: apply `aria-hidden="true"` and `alt=""`.

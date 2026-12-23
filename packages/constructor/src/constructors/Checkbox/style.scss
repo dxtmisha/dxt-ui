@@ -75,6 +75,10 @@
       }
     }
   }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+  }
 }
 
 @mixin mixinCheckbox {

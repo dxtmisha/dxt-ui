@@ -65,6 +65,30 @@
       opacity: 1;
       width: calc(100% - (2 * #{ui.v('??paddingX', 0px)}));
       transition-property: left, width;
+
+      @include ui.mediaPrefersReducedMotion {
+        transition-property: none;
+      }
+
+      @include ui.forcedColorsSelected;
+    }
+  }
+
+  // The indicator paints over the element outline, so focus and disabled are set on it too
+  // and follow the selected state to override it
+  &--focus {
+    @include ui.forcedColorsFocus;
+
+    &::before {
+      @include ui.forcedColorsFocus;
+    }
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+
+    &::before {
+      @include ui.forcedColorsDisabled;
     }
   }
 }

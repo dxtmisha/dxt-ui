@@ -197,4 +197,16 @@
       @include ui.borderColor(ui.v('??borderColor'));
     }
   }
+
+  &--selected {
+    @include ui.forcedColorsSelected;
+  }
+
+  &--focus {
+    @include ui.forcedColorsFocus;
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+  }
 }

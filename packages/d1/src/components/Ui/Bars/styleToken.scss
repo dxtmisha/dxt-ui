@@ -11,6 +11,8 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
+    --d1-bars-labelReserve: var(--d1-ref-spacing-16);
+    
     gap: var(--d1-sys-spacing-xs);
     
     @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});

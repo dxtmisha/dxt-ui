@@ -442,4 +442,20 @@ describe('TabItem (unit)', () => {
       })
     })
   })
+
+  it('should use the tabindex prop and fall back to -1', () => {
+    const scope = effectScope()
+    cleanups.push(() => scope.stop())
+    const element = ref<HTMLDivElement>()
+    const props = reactive<TabItemPropsBasic>({ tabindex: 0 })
+
+    scope.run(() => {
+      const tabItem = new TabItem(props, element, naming)
+
+      expect(tabItem.binds.tabindex).toBe(0)
+
+      props.tabindex = undefined
+      expect(tabItem.binds.tabindex).toBe(-1)
+    })
+  })
 })

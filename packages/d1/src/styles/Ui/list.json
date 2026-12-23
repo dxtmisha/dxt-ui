@@ -7786,6 +7786,17 @@
           }
         }
       },
+      "bars": {
+        "name": "d1-bars",
+        "type": "component",
+        "value": {
+          "labelReserve": {
+            "name": "--d1-bars-labelReserve",
+            "type": "var",
+            "value": "{ref.spacing.16}"
+          }
+        }
+      },
       "bleed": {
         "name": "d1-bleed",
         "type": "component",

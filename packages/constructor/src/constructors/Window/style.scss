@@ -253,12 +253,9 @@
     }
   }
 
-  @include ui.mediaForcedColors {
-    &:not(#{ui.c('??-staticMode')}) {
-      @include ui.subclass('body') {
-        outline: 1px solid CanvasText;
-        outline-offset: -1px;
-      }
+  &:not(#{ui.c('??-staticMode')}) {
+    @include ui.subclass('body') {
+      @include ui.forcedColorsSurface;
     }
   }
 
