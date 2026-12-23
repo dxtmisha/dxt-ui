@@ -57,16 +57,31 @@ describe('TabsNavigationControl', () => {
     const resetFocus = vi.fn(() => {
       focusValue.value = undefined
     })
+    const setSelected = vi.fn((value?: string | number | boolean) => {
+      selectedValue.value = value as string | number | undefined
+    })
+    const clickItem = vi.fn()
+
+    items.forEach((item) => {
+      const button = document.createElement('button')
+
+      button.dataset.value = String(item.value)
+      button.disabled = Boolean(item.disabled)
+      button.addEventListener('click', () => {
+        clickItem(item.value)
+        setSelected(item.value)
+      })
+      container.appendChild(button)
+    })
+
     const focus = {
+      getElement: () => container.querySelector<HTMLElement>(`[data-value="${focusValue.value}"]`) ?? undefined,
       get: () => focusValue.value,
       set: setFocus,
       position: positionFocus,
       reset: resetFocus
     } as unknown as TabsNavigationFocus
 
-    const setSelected = vi.fn((value?: string | number | boolean) => {
-      selectedValue.value = value as string | number | undefined
-    })
     const selected = {
       set: setSelected
     } as unknown as TabsNavigationSelected
@@ -90,6 +105,7 @@ describe('TabsNavigationControl', () => {
       positionFocus,
       resetFocus,
       setSelected,
+      clickItem,
       control
     }
   }
@@ -98,8 +114,8 @@ describe('TabsNavigationControl', () => {
     const { control } = createFixture()
 
     expect(control.binds).toEqual({
-      onFocus: control.onFocus,
-      onBlur: control.onBlur
+      onFocusin: control.onFocus,
+      onFocusout: control.onBlur
     })
     expect(control.getFirstItem()).toBe('tab-1')
     expect(control.getLastItem()).toBe('tab-3')
@@ -206,6 +222,58 @@ describe('TabsNavigationControl', () => {
     emptyFixture.control.onUnmounted()
   })
 
+  it('should activate the focused item by clicking its element', () => {
+    const { control, clickItem } = createFixture()
+
+    control.onFocus()
+
+    for (const code of ['Enter', 'Space']) {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { code, cancelable: true }))
+    }
+
+    expect(clickItem.mock.calls).toEqual([['tab-1'], ['tab-1']])
+
+    control.onUnmounted()
+  })
+
+  it('should leave modified keys to the browser', () => {
+    const { control, setFocus, setSelected } = createFixture()
+
+    control.onFocus()
+
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+      for (const code of ['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter', 'Space']) {
+        const event = new KeyboardEvent('keydown', { code, [modifier]: true, cancelable: true })
+
+        document.body.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(false)
+      }
+    }
+
+    expect(setFocus).not.toHaveBeenCalled()
+    expect(setSelected).not.toHaveBeenCalled()
+
+    control.onUnmounted()
+  })
+
+  it('should keep the native activation of a focused tab while there is no virtual focus', () => {
+    const { control, focusValue, setSelected } = createFixture()
+
+    control.onFocus()
+    focusValue.value = undefined
+
+    for (const code of ['Enter', 'Space']) {
+      const event = new KeyboardEvent('keydown', { code, cancelable: true })
+
+      document.body.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    }
+
+    expect(setSelected).not.toHaveBeenCalled()
+
+    control.onUnmounted()
+  })
+
   it('should navigate numeric 0 tab indices accurately', () => {
     const { control, setFocus, setSelected } = createFixture([
       { value: 0, label: 'Zero' },
@@ -243,5 +311,33 @@ describe('TabsNavigationControl', () => {
     expect(setFocus).toHaveBeenLastCalledWith('tab-2')
 
     control.onUnmounted()
+  })
+
+  it('should listen when a tab inside the container takes focus, without showing a focus position', () => {
+    const { control, positionFocus, resetFocus } = createFixture()
+    const container = document.createElement('div')
+    const tab = container.appendChild(document.createElement('button'))
+    tab.setAttribute('role', 'tab')
+
+    control.onFocus({ currentTarget: container, target: tab } as unknown as FocusEvent)
+
+    expect(positionFocus).not.toHaveBeenCalled()
+    expect(resetFocus).toHaveBeenCalledTimes(1)
+  })
+
+  it('should keep listening while focus moves inside the container and ignore other controls', () => {
+    const { control, positionFocus, resetFocus } = createFixture()
+    const container = document.createElement('div')
+    const tab = container.appendChild(document.createElement('button'))
+    const input = container.appendChild(document.createElement('input'))
+
+    control.onFocus({ currentTarget: container, target: container } as unknown as FocusEvent)
+    expect(positionFocus).toHaveBeenCalledTimes(1)
+
+    control.onBlur({ currentTarget: container, relatedTarget: tab } as unknown as FocusEvent)
+    expect(resetFocus).not.toHaveBeenCalled()
+
+    control.onFocus({ currentTarget: container, target: input } as unknown as FocusEvent)
+    expect(resetFocus).toHaveBeenCalledTimes(1)
   })
 })

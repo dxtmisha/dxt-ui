@@ -29,6 +29,14 @@
     @include ui.stroke(ui.v('??palette'));
   }
 
+  &__circle {
+    @include ui.forcedColorsStroke;
+  }
+
+  &__circleSub {
+    @include ui.forcedColorsStroke(GrayText);
+  }
+
   &__point {
     position: absolute;
     @include ui.right(0);
@@ -38,6 +46,8 @@
 
     @include ui.backgroundColor(ui.v('??palette'), 1);
     border-radius: ui.v('??borderRadius');
+
+    @include ui.forcedColorsFill;
   }
 
   &--visible,
@@ -79,6 +89,8 @@
     @include ui.backgroundColor(ui.v('??palette'), ui.v('??opacity'));
     border-radius: ui.v('??borderRadius');
 
+    @include ui.forcedColorsFill(GrayText);
+
     &::after,
     &::before {
       position: absolute;
@@ -93,6 +105,8 @@
 
       transition-property: background-color;
       transition-duration: inherit;
+
+      @include ui.forcedColorsFill;
     }
 
     @include ui.state('visible') {

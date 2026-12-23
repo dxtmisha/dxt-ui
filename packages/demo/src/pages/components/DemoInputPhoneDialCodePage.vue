@@ -100,7 +100,7 @@ const handleBlockedEvent = (): void => {
           <D1InputPhoneDialCode
             :value="typeof selectedModel === 'string' ? selectedModel : undefined"
             label-type="name"
-            @update:selected="(nextValue) => selectedModel = nextValue"
+            @update:selected="(nextValue: ListSelectedList) => selectedModel = nextValue"
           />
         </DemoFlex>
         <DemoValue label="selectedModel (:value + @update:selected)" :value="selectedModel"/>
@@ -295,7 +295,7 @@ const handleBlockedEvent = (): void => {
             @click="onClickEvent"
             @click-lite="onClickLiteEvent"
             @update:selected="onUpdateSelectedEvent"
-            @update:model-selected="(nextValue) => { selectedEvents = nextValue; onUpdateModelSelectedEvent(nextValue) }"
+            @update:model-selected="(nextValue: ListSelectedList) => { selectedEvents = nextValue; onUpdateModelSelectedEvent(nextValue) }"
             @update-value="onUpdateValueEvent"
             @window="onWindowEvent"
           />

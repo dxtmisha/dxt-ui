@@ -744,8 +744,8 @@ const checkExposeState = (): void => {
             :list="['en', 'vi', 'fr', 'ru']"
             @click="onMenuClick"
             @click-lite="onMenuClickLite"
-            @update:selected="(value) => { selectedExpose = value; trackEvent('update:selected', value) }"
-            @update:model-selected="(value) => trackEvent('update:modelSelected', value)"
+            @update:selected="(value: ListSelectedList) => { selectedExpose = value; trackEvent('update:selected', value) }"
+            @update:model-selected="(value: ListSelectedList) => trackEvent('update:modelSelected', value)"
             @update-value="onMenuUpdateValue"
             @window="onWindowEvent"
           >

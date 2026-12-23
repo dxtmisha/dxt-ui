@@ -3,8 +3,10 @@ import {
   type ConstrBind,
   type ConstrItems,
   DesignLogicAbstract,
+  isNull,
   ListDataRef,
-  type ListSelectedList
+  type ListSelectedList,
+  type NumberOrString
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -156,14 +158,21 @@ export class TabsNavigation extends DesignLogicAbstract<
 
   /**
    * Returns ARIA attributes for the tablist container element.
+   * `aria-activedescendant` announces the tab reached with arrow keys while focus stays on the container.
    *
    * Возвращает ARIA-атрибуты для контейнера списка вкладок.
+   * `aria-activedescendant` объявляет вкладку, выбранную стрелками, пока фокус остаётся на контейнере.
    * @returns ARIA attributes dictionary / словарь ARIA-атрибутов
    */
   get aria(): AriaList {
+    const focus = this.i('focus').get()
+
     return {
       ...AriaStaticInclude.role('tablist'),
-      ...AriaStaticInclude.orientation('horizontal')
+      ...AriaStaticInclude.orientation('horizontal'),
+      ...AriaStaticInclude.activedescendant(
+        isNull(focus) ? undefined : this.i('ids').getIdByValue(focus as NumberOrString)
+      )
     }
   }
 
@@ -176,8 +185,8 @@ export class TabsNavigation extends DesignLogicAbstract<
   get binds(): ConstrBind {
     return {
       tabindex: 0,
-      onFocus: this.onFocus,
-      onBlur: this.onBlur,
+      onFocusin: this.onFocus,
+      onFocusout: this.onBlur,
       ...this.aria
     }
   }
@@ -210,22 +219,24 @@ export class TabsNavigation extends DesignLogicAbstract<
   }
 
   /**
-   * Lazily initializes keyboard control on container focus.
+   * Lazily initializes keyboard control when focus enters the container or one of its tabs.
    *
-   * Лениво инициализирует управление клавиатурой при получении фокуса контейнером.
+   * Лениво инициализирует управление клавиатурой, когда фокус входит в контейнер или на одну из вкладок.
+   * @param event native focus event / нативное событие фокуса
    */
-  protected readonly onFocus = (): void => {
-    this.i('control').onFocus()
+  protected readonly onFocus = (event?: FocusEvent): void => {
+    this.i('control').onFocus(event)
   }
 
   /**
-   * Stops active keyboard control on container blur when initialized.
+   * Stops active keyboard control when focus leaves the container, if initialized.
    *
-   * Останавливает активное управление клавиатурой при потере фокуса контейнером, если оно инициализировано.
+   * Останавливает активное управление клавиатурой при уходе фокуса из контейнера, если оно инициализировано.
+   * @param event native focus event / нативное событие фокуса
    */
-  protected readonly onBlur = (): void => {
+  protected readonly onBlur = (event?: FocusEvent): void => {
     if (this.hasInstance('control')) {
-      this.i('control').onBlur()
+      this.i('control').onBlur(event)
     }
   }
 }

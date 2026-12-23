@@ -147,7 +147,7 @@ export class TabItem extends DesignLogicAbstract<
    */
   get aria(): AriaList {
     const aria: AriaList = {
-      tabindex: -1,
+      tabindex: this.props.tabindex ?? -1,
       ...AriaStaticInclude.role(this.props.role),
       ...AriaStaticInclude.labelledby(
         this.callInstance('label', item => (item.is ? item.id : undefined))

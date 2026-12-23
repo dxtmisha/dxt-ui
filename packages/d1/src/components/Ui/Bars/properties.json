@@ -1,5 +1,6 @@
 {
   "main": "{d.bars}",
+  "labelReserve": "{ref.spacing.16}",
   "gap": "{sys.spacing.xs}",
   "background-color": "{sys.palette.surface}",
   "background-opacity": "{sys.opacity.primary.high}",

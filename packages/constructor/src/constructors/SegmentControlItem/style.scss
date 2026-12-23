@@ -8,7 +8,7 @@
     top: 0;
     left: calc(#{ui.v('?item.sys.left')});
 
-    width: 100%;
+    width: #{ui.v('?item.sys.width', 100%)};
     height: auto;
 
     border-radius: inherit;
@@ -17,6 +17,7 @@
   &--selected {
     &::before {
       left: 0;
+      width: 100%;
     }
   }
 }

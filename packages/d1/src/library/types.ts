@@ -67,6 +67,7 @@ import _D1InputPhone from '../components/Ui/InputPhone/D1InputPhone.vue'
 import _D1InputPhoneDialCode from '../components/Ui/InputPhoneDialCode/D1InputPhoneDialCode.vue'
 import _D1InputSearch from '../components/Ui/InputSearch/D1InputSearch.vue'
 import _D1InputSocial from '../components/Ui/InputSocial/D1InputSocial.vue'
+import _D1Link from '../components/Ui/Link/D1Link.vue'
 import _D1List from '../components/Ui/List/D1List.vue'
 import _D1ListGroup from '../components/Ui/ListGroup/D1ListGroup.vue'
 import _D1ListItem from '../components/Ui/ListItem/D1ListItem.vue'
@@ -196,6 +197,7 @@ declare module '@vue/runtime-core' {
     D1InputPhoneDialCode: typeof _D1InputPhoneDialCode
     D1InputSearch: typeof _D1InputSearch
     D1InputSocial: typeof _D1InputSocial
+    D1Link: typeof _D1Link
     D1List: typeof _D1List
     D1ListGroup: typeof _D1ListGroup
     D1ListItem: typeof _D1ListItem

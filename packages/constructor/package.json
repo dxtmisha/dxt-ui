@@ -598,6 +598,10 @@
     "./Surface": {
       "types": "./dist/constructors/Surface/index.d.ts",
       "default": "./dist/surface.js"
+    },
+    "./Link": {
+      "types": "./dist/constructors/Link/index.d.ts",
+      "default": "./dist/link.js"
     }
   },
   "buildOptions": {

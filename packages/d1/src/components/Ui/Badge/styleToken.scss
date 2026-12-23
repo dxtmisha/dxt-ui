@@ -45,6 +45,18 @@
       &.d1-badge--selected {
         @include ui.paletteBackground(#{var(--d1-sys-palette-primaryVariant)});
       }
+      
+      &.d1-badge--inverse {
+        & .d1-badge__label {
+          @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+          @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+        }
+        
+        & .d1-badge__icon {
+          @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+          @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+        }
+      }
     }
     
     &--secondary {

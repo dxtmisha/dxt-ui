@@ -38,9 +38,13 @@ export type TabItemPropsBasic<
   & EventClickProps
   & AriaRolePropsInclude
   & {
-    /** Style / Стили */
     /** HTML tag for the tab item / HTML-тег для элемента вкладки */
     tag?: 'button' | 'a' | 'span' | 'li' | 'div' | string
+    /**
+     * Tabindex of the element, -1 by default; set 0 for an item used on its own /
+     * Tabindex элемента, по умолчанию -1; задайте 0 для элемента, используемого отдельно
+     */
+    tabindex?: number | string
   }
 
 /**

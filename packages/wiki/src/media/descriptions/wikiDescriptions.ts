@@ -66,6 +66,7 @@ import { wikiDescriptionsInputPhone } from './wikiDescriptionsInputPhone'
 import { wikiDescriptionsInputPhoneDialCode } from './wikiDescriptionsInputPhoneDialCode'
 import { wikiDescriptionsInputSearch } from './wikiDescriptionsInputSearch'
 import { wikiDescriptionsInputSocial } from './wikiDescriptionsInputSocial'
+import { wikiDescriptionsLink } from './wikiDescriptionsLink'
 import { wikiDescriptionsList } from './wikiDescriptionsList'
 import { wikiDescriptionsListGroup } from './wikiDescriptionsListGroup'
 import { wikiDescriptionsListItem } from './wikiDescriptionsListItem'
@@ -194,6 +195,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsInputPhoneDialCode,
   wikiDescriptionsInputSearch,
   wikiDescriptionsInputSocial,
+  wikiDescriptionsLink,
   wikiDescriptionsList,
   wikiDescriptionsListGroup,
   wikiDescriptionsListItem,

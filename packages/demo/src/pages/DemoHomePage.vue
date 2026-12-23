@@ -11,6 +11,7 @@ import DemoLink from '../components/DemoLink.vue'
       </D1Group>
       <D1Group label="CMS">
         <DemoLink label="CmsAuthorizationForm" name="cms-authorization-form"/>
+        <DemoLink label="CmsPasswordResetForm" name="cms-password-reset-form"/>
       </D1Group>
       <D1Group label="Components">
         <DemoLink label="Accordion" name="component-accordion"/>

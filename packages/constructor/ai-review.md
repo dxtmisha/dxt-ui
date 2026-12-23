@@ -319,15 +319,11 @@ src/constructors/Snackbar/Snackbar.ts
 src/constructors/Snackbar/SnackbarDesign.tsx
 src/constructors/TableFlexHeaderItem/TableFlexHeaderItem.ts
 src/constructors/TableFlexHeaderItem/TableFlexHeaderItemDesign.tsx
-src/constructors/TabsNavigation/TabsNavigationFocus.ts
 src/constructors/TabsNavigation/TabsNavigationIds.ts
 src/constructors/TabsNavigation/TabsNavigationInclude.ts
 src/constructors/TabsNavigation/TabsNavigationIndicator.ts
 src/constructors/TabsNavigation/TabsNavigationSelected.ts
 src/constructors/TabsNavigation/TabsNavigationSize.ts
-src/constructors/TabsNavigation/TabsNavigationControl.ts
-src/constructors/TabsNavigation/TabsNavigation.ts
-src/constructors/TabsNavigation/TabsNavigationDesignAbstract.tsx
 src/constructors/TabsNavigation/TabsNavigationDesign.tsx
 src/constructors/ListMenu/ListMenu.ts
 src/constructors/ListMenu/ListMenuDesign.tsx
@@ -335,8 +331,6 @@ src/constructors/Modal/ModalAbstract.ts
 src/constructors/Modal/Modal.ts
 src/constructors/Modal/ModalDesignAbstract.tsx
 src/constructors/Modal/ModalDesign.tsx
-src/constructors/SegmentControl/SegmentControl.ts
-src/constructors/SegmentControl/SegmentControlDesign.tsx
 src/classes/PaginationInclude.ts
 src/classes/SearchInclude.ts
 src/classes/SortInclude.ts
@@ -520,3 +514,11 @@ src/constructors/ClockPeriod/ClockPeriodEvent.ts
 src/constructors/ClockPeriod/ClockPeriodInclude.ts
 src/constructors/ClockPeriod/ClockPeriodValue.ts
 src/constructors/ClockPeriod
+src/functions/escapeAttributeValue.ts
+src/constructors/HorizontalScroll/HorizontalScrollInclude.ts
+src/constructors/TabsNavigation/TabsNavigationFocus.ts
+src/constructors/TabsNavigation/TabsNavigationControl.ts
+src/constructors/TabsNavigation/TabsNavigation.ts
+src/constructors/TabsNavigation/TabsNavigationDesignAbstract.tsx
+src/constructors/SegmentControl/SegmentControl.ts
+src/constructors/SegmentControl/SegmentControlDesign.tsx

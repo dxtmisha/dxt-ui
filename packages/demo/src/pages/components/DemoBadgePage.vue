@@ -108,6 +108,20 @@ const toggleIconHide = (): void => {
         </DemoFlex>
       </D1Group>
 
+      <D1Group label="Inverse">
+        <DemoFlex>
+          <D1Badge overlap="static" label="5"/>
+          <D1Badge overlap="static" label="5" inverse/>
+          <D1Badge overlap="static" label="5" icon="notifications" inverse/>
+          <D1Button primary>
+            <template #default>
+              Primary button
+              <D1Badge overlap="static" label="5" inverse/>
+            </template>
+          </D1Button>
+        </DemoFlex>
+      </D1Group>
+
       <D1Group label="Icons & Icon Modifiers">
         <DemoFlex align="center">
           <D1Badge overlap="static" icon="home"/>

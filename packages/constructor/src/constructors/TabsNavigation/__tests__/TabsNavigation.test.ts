@@ -267,14 +267,16 @@ describe('TabsNavigation (integration)', () => {
     const tabs = () => Array.from(container.querySelectorAll('[role="tab"]')) as HTMLElement[]
 
     // Focus tablist -> focus initializes on selected ('first')
-    tablist.dispatchEvent(new FocusEvent('focus'))
+    tablist.dispatchEvent(new FocusEvent('focusin'))
     await nextTick()
     expect(tabs()[0]?.classList.contains('d1-tabItem--focus')).toBe(true)
+    expect(tablist.getAttribute('aria-activedescendant')).toBe(tabs()[0]?.id)
 
     // ArrowRight -> 'second'
     document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', cancelable: true }))
     await nextTick()
     expect(tabs()[1]?.classList.contains('d1-tabItem--focus')).toBe(true)
+    expect(tablist.getAttribute('aria-activedescendant')).toBe(tabs()[1]?.id)
 
     // End -> 'third'
     document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'End', cancelable: true }))
@@ -315,8 +317,9 @@ describe('TabsNavigation (integration)', () => {
     expect(tabs()[1]?.classList.contains('d1-tabItem--focus')).toBe(true)
 
     // Blur resets focus state
-    tablist.dispatchEvent(new FocusEvent('blur'))
+    tablist.dispatchEvent(new FocusEvent('focusout'))
     await nextTick()
+    expect(tablist.hasAttribute('aria-activedescendant')).toBe(false)
     expect(tabs()[1]?.classList.contains('d1-tabItem--focus')).toBe(false)
 
     // External prop reactivity
@@ -391,7 +394,7 @@ describe('TabsNavigation (integration)', () => {
     })
 
     const tablist = container.querySelector('[role="tablist"]') as HTMLElement
-    tablist.dispatchEvent(new FocusEvent('focus'))
+    tablist.dispatchEvent(new FocusEvent('focusin'))
 
     app.unmount()
     container.remove()

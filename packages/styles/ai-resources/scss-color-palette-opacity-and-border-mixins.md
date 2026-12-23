@@ -1,6 +1,6 @@
 ---
 name: scss-color-palette-opacity-and-border-mixins
-description: SCSS color mixins color, backgroundColor, paletteColor, paletteBackground, paletteBorder, borderColor, outlineColor, gradient, stroke, fill with decoupled opacity. Use whenever writing CSS/SCSS colors, surfaces, theme palettes, borders, dividers, or focus outlines.
+description: SCSS color mixins color, backgroundColor, paletteColor, paletteBackground, paletteBorder, borderColor, outlineColor, gradient, stroke, fill, colorContrast with decoupled opacity. Use whenever writing CSS/SCSS colors, surfaces, theme palettes, borders, dividers, or focus outlines.
 ---
 
 # Color, Palette & Opacity Mixins (`@dxtmisha/styles`)
@@ -32,6 +32,7 @@ Practical guide for applying tokenized colors, decoupled opacities, dynamic pale
 | Gradient overlay | `ui.gradient($c, $op, $imp)` | `ui.paletteGradient($c)` | `ui.gradientOpacity($op)` |
 | Border | `ui.borderColor($c, $op, $imp)` | `ui.paletteBorder($c)` | `ui.borderOpacity($op)` |
 | Outline | `ui.outlineColor($c, $op, $imp)` | — (`ui.outlineAsColor`) | `ui.outlineOpacity($op)` |
+| Text on an unknown surface | `ui.colorContrast($surface, $important)`: black or white by the surface lightness | — | — |
 | SVG stroke / fill | `ui.stroke($c, $op)` / `ui.fill($c, $op)` | `ui.paletteStroke($c)` / `ui.paletteFill($c)` | `ui.strokeOpacity($op)` / `ui.fillOpacity($op)` |
 
 ---
@@ -134,6 +135,8 @@ Pass RGB triple CSS variables (`#{var(--...)}`) and control alpha independently 
 ---
 
 ## 5. Borders, Dividers & Outlines (`borderColor`, `paletteBorder`, `outlineColor`)
+
+> **Forced colors**: outlines of component states are set by the `ui.forcedColors*` mixins, not by these color mixins; see `@dxtmisha/styles:scss-responsive-media-container-and-accessibility-mixins.md`.
 
 Declare `border-style` / `border-width` (and `outline-style` / `outline-width`) separately from color and opacity; always use `:focus-visible` (`>= 3:1` contrast) for focus rings:
 

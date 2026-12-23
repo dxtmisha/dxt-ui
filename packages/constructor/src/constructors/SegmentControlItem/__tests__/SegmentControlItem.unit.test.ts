@@ -470,4 +470,20 @@ describe('SegmentControlItem (unit)', () => {
       })
     })
   })
+
+  it('should use the tabindex prop and fall back to -1', () => {
+    const scope = effectScope()
+    cleanups.push(() => scope.stop())
+    const element = ref<HTMLDivElement>()
+    const props = reactive<SegmentControlItemPropsBasic>({ tabindex: 0 })
+
+    scope.run(() => {
+      const segmentControlItem = new SegmentControlItem(props, element, naming)
+
+      expect(segmentControlItem.binds.tabindex).toBe(0)
+
+      props.tabindex = undefined
+      expect(segmentControlItem.binds.tabindex).toBe(-1)
+    })
+  })
 })

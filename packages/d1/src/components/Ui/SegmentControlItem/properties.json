@@ -10,12 +10,19 @@
     "border-radius": "inherit"
   },
   "selected": {
-    "color": "{sys.palette.onPrimary}",
-    "color-opacity": "{sys.opacity.primary.high}",
-    "palette-gradient": "{sys.palette.onPrimary}",
-    "&.d1-palette--white": {
-      "color": "{ref.palette.slate.950}",
-      "palette-gradient": "{ref.palette.slate.950}"
+    "&:not(.??--disabled)": {
+      "color": "{sys.palette.onPrimary}",
+      "color-opacity": "{sys.opacity.primary.high}",
+      "palette-gradient": "{sys.palette.onPrimary}",
+      "&.d1-palette--white": {
+        "color": "{ref.palette.slate.950}",
+        "palette-gradient": "{ref.palette.slate.950}"
+      }
+    },
+    "&.??--disabled": {
+      "before": {
+        "opacity": "0"
+      }
     }
   }
 }

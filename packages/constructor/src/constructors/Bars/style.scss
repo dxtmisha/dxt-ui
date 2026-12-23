@@ -21,7 +21,7 @@
   }
 
   &__context > &__label {
-    width: calc(100% - 64px);
+    width: calc(100% - #{ui.v('??labelReserve', 0px)});
     min-width: 80%;
     @include ui.clamp(2);
   }

@@ -37,8 +37,8 @@ describe('SegmentControl (unit)', () => {
       'aria-orientation': 'horizontal'
     })
     expect(instance.binds.tabindex).toBe(0)
-    expect(typeof instance.binds.onFocus).toBe('function')
-    expect(typeof instance.binds.onBlur).toBe('function')
+    expect(typeof instance.binds.onFocusin).toBe('function')
+    expect(typeof instance.binds.onFocusout).toBe('function')
     expect(Object.keys(instance.expose.ids())).toEqual(['one', 'two'])
 
     instance.onClick(new MouseEvent('click'), { value: 'two', type: 'click', detail: undefined })

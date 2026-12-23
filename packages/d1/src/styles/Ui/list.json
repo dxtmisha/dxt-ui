@@ -7786,6 +7786,17 @@
           }
         }
       },
+      "bars": {
+        "name": "d1-bars",
+        "type": "component",
+        "value": {
+          "labelReserve": {
+            "name": "--d1-bars-labelReserve",
+            "type": "var",
+            "value": "{ref.spacing.16}"
+          }
+        }
+      },
       "bleed": {
         "name": "d1-bleed",
         "type": "component",
@@ -9985,6 +9996,22 @@
             "name": "--d1-inputSocial-main",
             "type": "var",
             "value": "{d.inputSocial}"
+          }
+        }
+      },
+      "link": {
+        "name": "d1-link",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-link-gap",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "transitionFunction": {
+            "name": "--d1-link-transitionFunction",
+            "type": "var",
+            "value": "{d.sys.transitionFunction.standard}"
           }
         }
       },
@@ -12906,6 +12933,17 @@
             "name": "--d-grid-columns",
             "type": "var",
             "value": "12"
+          }
+        }
+      },
+      "link": {
+        "name": "d-link",
+        "type": "component",
+        "value": {
+          "transitionFunction": {
+            "name": "--d-link-transitionFunction",
+            "type": "var",
+            "value": "{d.sys.transitionFunction.standard}"
           }
         }
       },

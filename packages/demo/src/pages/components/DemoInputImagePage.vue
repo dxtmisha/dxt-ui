@@ -212,7 +212,7 @@ const handleReadExposed = (): void => {
           @change-lite="(value) => handleEvent('changeLite', undefined, value)"
           @focus="(event) => handleEvent('focus', event)"
           @blur="(event) => handleEvent('blur', event)"
-          @update:model-value="(value) => handleEvent('update:modelValue', undefined, value)"
+          @update:model-value="(value: unknown) => handleEvent('update:modelValue', undefined, value)"
         />
         <DemoValue :value="eventName" label="Last Event"/>
         <DemoValue :value="eventPayload" label="Last Payload"/>
