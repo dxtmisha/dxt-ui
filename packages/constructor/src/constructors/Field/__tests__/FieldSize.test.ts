@@ -411,30 +411,46 @@ describe('FieldSize', () => {
   })
 
   describe('Visibility changes', () => {
-    it('should measure again when the field element changes size and stop on unmount', () => {
-      const disconnect = vi.fn()
-      let resize: () => void = () => undefined
+    it('should measure a field mounted hidden once its space element gets a size', () => {
+      let resize: ResizeObserverCallback = () => undefined
 
       vi.stubGlobal('ResizeObserver', class {
-        constructor(callback: () => void) {
+        constructor(callback: ResizeObserverCallback) {
           resize = callback
         }
 
         observe(): void {}
 
-        readonly disconnect = disconnect
+        unobserve(): void {}
+
+        disconnect(): void {}
       })
+      window.requestAnimationFrame = (callback) => {
+        callback(0)
+        return 1
+      }
 
-      const fieldSize = new FieldSize(ref(document.createElement('div')), new DesignName('field.class'))
-      const update = vi.fn()
+      const root = document.createElement('div')
+      const scoreboard = document.createElement('span')
+      const space = document.createElement('span')
+      let offset = 0
 
+      space.className = 'field-class__body__scoreboard__space'
+      Object.defineProperty(space, 'offsetLeft', { get: () => offset })
+      scoreboard.appendChild(space)
+      root.appendChild(scoreboard)
+
+      const fieldSize = new FieldSize(ref(root), new DesignName('field.class'))
       fieldSize.onMounted()
-      Object.defineProperty(fieldSize, 'update', { value: update })
-      resize()
-      fieldSize.onUnmounted()
 
-      expect(update).toHaveBeenCalledTimes(1)
-      expect(disconnect).toHaveBeenCalled()
+      expect(root.style.getPropertyValue('--field-class-sys-left')).toBe('')
+
+      offset = 40
+      resize([{ target: space } as unknown as ResizeObserverEntry], {} as ResizeObserver)
+
+      expect(root.style.getPropertyValue('--field-class-sys-left')).toBe('40px')
+
+      fieldSize.onUnmounted()
       vi.unstubAllGlobals()
     })
   })
