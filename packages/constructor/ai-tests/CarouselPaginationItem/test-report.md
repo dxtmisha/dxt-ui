@@ -1,89 +1,80 @@
-# Отчёт о визуальном тестировании: CarouselPaginationItem
+# Отчёт о визуальном и функциональном тестировании: `CarouselPaginationItem`
 
 ## 1. Сводка
-23.12.2026. Ревизия `03521aec2` (компонент без локальных изменений). Chrome for Testing 158 headless shell (macOS, 1440×900, 375×812, 320×568), встроенный браузер (смоук), iOS Simulator iPhone 17 / iOS 27.3 (только рендер). Данные бэкенда не используются.
 
-**Не проверено:** Firefox, WebKit desktop, касания в iOS, интеграция внутри `CarouselPagination` (отдельной демо-страницы нет), скринридер, zoom 200%.
+| Параметр | Значение |
+| --- | --- |
+| Компонент | `CarouselPaginationItem` (`packages/constructor/src/constructors/CarouselPaginationItem`, `packages/d1/src/components/Ui/CarouselPaginationItem`) |
+| Стенд | `http://localhost:3000/component-carousel-pagination-item` (`@dxtmisha/demo`) |
+| Дата прогона | 23.12.2026 |
+| Ревизия | текущее дерево после `5d7e44f35` |
+| Браузер и окружение | Встроенный браузер (macOS, `1440×900`, `375×812`, `320×568`, светлая/тёмная тема, LTR/RTL) |
+| Данные бэкенда | Не используются |
+| Итог | **14 ✅ / 2 ⚠️ / 0 ❌ / 1 ⏭️** (всего 17 кейсов) |
+| Связанное код-ревью | [code_review_CarouselPaginationItem_entity.md](./code_review_CarouselPaginationItem_entity.md) — **A (98/100)** |
+| Качество кода | `vitest`: 5/5 файлов (23/23 PASS), `eslint`: 0 ошибок, `vue-tsc`: 0 ошибок |
 
-## 2. Матрица
-### VIS
-| ID | Сценарий | Статус | Факт | Скриншот |
-|---|---|---|---|---|
-| TC-VIS-001 | типы | ✅ | dot 8×8, bullet выбранный 24×8, line 24×4, вертикаль 8×24 / 4×24 | [png](./screenshots/TC-VIS-001-chromium-1440x900.png) |
-| TC-VIS-002 | состояния | ⚠️ | disabled и readonly выглядят как обычные | [png](./screenshots/TC-VIS-002-states-light.png) |
-| TC-VIS-003 | тёмная тема | ✅ | 0.12 / 0.72 светлого цвета | [png](./screenshots/TC-VIS-003-states-dark.png) |
-| TC-VIS-004 | iOS Safari | ✅ | рендер совпадает; первая загрузка dev-сервера шла без стилей несколько секунд | [png](./screenshots/TC-VIS-004-ios-safari.png) |
+**Не проверялось в этом прогоне:** `iOS Simulator` (`CoreSimulatorService` недоступен: `Connection refused`), `Firefox`, `WebKit desktop`, скринридер, визуальная эмуляция `forced-colors` в DevTools (для `forced-colors` и `prefers-reduced-motion` подтверждены CSS-правила в активном `<style>`).
 
-### INT
-| ID | Сценарий | Статус | Факт | Скриншот |
-|---|---|---|---|---|
-| TC-INT-001 | клик | ✅ | выбор и payload `{value, detail}` | — |
-| TC-INT-002 | Enter/Space | ✅ | выбор меняется, нативных click 0 | — |
-| TC-INT-003 | блокировка | ✅ | счётчик 0 | — |
-| TC-INT-004 | реактивность | ✅ | scale 0 / 3.8 / 6.1 / 8 px, slot `[3]`, v-if | — |
+## 2. Матрица проверок
 
-### BND
-| ID | Сценарий | Статус | Факт | Скриншот |
-|---|---|---|---|---|
-| TC-BND-001 | значения | ✅ | "Slide 0", "Slide -1"; пустые без метки; HTML как текст | — |
-| TC-BND-002 | to/href | ⚠️ | переход на `/slide`, предупреждение роутера (маршрута нет в демо) | — |
+### VIS — Визуальный рендер и темы
 
-### RSP
-| ID | Сценарий | Статус | Факт | Скриншот |
-|---|---|---|---|---|
-| TC-RSP-001 | 375/320 | ✅ | переполнение 0 px | [png](./screenshots/TC-RSP-320x568.png) |
-| TC-RSP-002 | RTL | ✅ | переполнение 0 px | — |
+| ID | Сценарий | Статус | Фактический результат |
+| --- | --- | :---: | --- |
+| `TC-VIS-001` | Варианты и ориентация | ✅ | `dot`: 8×8 px; `bullet` выбранный: 24×8 px (вертикальный: 8×24 px); `line`: 24×4 px (вертикальная: 4×24 px) |
+| `TC-VIS-002` | Состояния (светлая тема) | ⚠️ | `default` — `rgba(2, 6, 23, 0.52)`, `selected` — `0.92`, `disabled` — `0.12`, `selected+disabled` — `0.36`. **Замечания:** `readonly` визуально не отличается по прозрачности от обычного/выбранного (убран только `cursor: pointer`, выставлены `aria-disabled="true"` и `tabindex="-1"`); `palette="white"` на светлом фоне сливается с поверхностью карточки |
+| `TC-VIS-003` | Тёмная тема | ✅ | `.d1-dark` инвертирует поверхность (`slate-800`), индикаторы (`slate-50`) и фокус (`blue-200`), все состояния и палитры читаемы |
+| `TC-VIS-004` | iOS Safari / Simulator | ⏭️ | `/Applications/Xcode.app` установлен, но `CoreSimulatorService` недоступен в песочнице (`Connection refused`) |
 
-### A11Y
-| ID | Сценарий | Статус | Факт | Скриншот |
-|---|---|---|---|---|
-| TC-A11Y-001 | контраст | ❌ | 1.3:1 | — |
-| TC-A11Y-002 | фокус | ❌ | ≈1.2:1 | [png](./screenshots/TC-A11Y-focus-chromium.png) |
-| TC-A11Y-003 | forced-colors | ❌ | индикаторы исчезают | [png](./screenshots/TC-A11Y-forced-colors-chromium.png) |
-| TC-A11Y-004 | цель | ❌ | 8×8, интервал 16 px | — |
-| TC-A11Y-005 | клавиатура вне CarouselPagination | ❌ | достижим только выбранный | — |
-| TC-A11Y-006 | reduced motion | ⚠️ | 0.1s сохраняется | — |
+### INT — Интерактивность и состояния
 
-### LOG
-| ID | Сценарий | Статус | Факт | Скриншот |
-|---|---|---|---|---|
-| TC-LOG-001 | консоль | ✅ | ошибок нет | — |
+| ID | Сценарий | Статус | Фактический результат |
+| --- | --- | :---: | --- |
+| `TC-INT-001` | Клик и события | ✅ | Клик по `Slide 2` обновляет `aria-selected="true"`, `tabindex="0"`, payload `clickLite`: `{"type":"click","value":2,"detail":{"slide":2,"group":"interactive"}}`. Проверены слот `#default`, `expose` и `mount`/`unmount` |
+| `TC-INT-002` | Клавиатурная навигация | ✅ | Работают `Tab`, `ArrowRight`, `ArrowLeft`, `Home`, `End`, `Enter`, `Space` |
+| `TC-INT-003` | Блокировка `disabled` / `readonly` | ✅ | На обоих `aria-disabled="true"` и `tabindex="-1"`; на `disabled` установлен нативный `disabled`. Клик, `Enter` и `Space` не меняют выбор (`Blocked Click Count: 0`) |
+| `TC-INT-004` | Реактивность | ✅ | Переключение `type` (`bullet`/`dot`/`line`), `vertical`, `scale` (`none` → `scale(0)` и `tabindex="-1"`, `xs` → 3.84×3.84, `sm` → 6.08×6.08, `md` → 8×8), `selected`, `readonly`, `disabled` корректно обновляет DOM и классы |
 
-## 3. Аудит
-Поведение и ARIA-состояния соответствуют контракту. Проблемы — в визуальном слое D1 и в использовании вне родителя.
+### BND — Граничные значения
 
-## 4. Активные дефекты
-Приоритеты, трассы и исправления: [code_review_CarouselPaginationItem_entity.md](./code_review_CarouselPaginationItem_entity.md). Шаги: открыть стенд и выполнить соответствующий кейс (forced-colors — эмуляция в DevTools; фокус — Tab). После исправления перепрогнать TC-A11Y-001…005 и TC-VIS-001…004.
+| ID | Сценарий | Статус | Фактический результат |
+| --- | --- | :---: | --- |
+| `TC-BND-001` | Крайние и небезопасные значения | ✅ | `0` и `"0"` → `aria-label="Slide 0"`, `-1` → `Slide -1`, пустые/`null`/`undefined` — без `aria-label`, Unicode (`"Trang 1 — Tiếng Việt 🚀"`) корректен, HTML (`<img src=x onerror=alert(1)>`) экранирован как текст |
+| `TC-BND-002` | `to` / `href` | ⚠️ | У всех 81 `.d1-carouselPaginationItem` атрибуты `href` и `to` на `<button>` отсутствуют (`null`). Клик по `demo-cpi-bnd-empty` выполняет клиентский переход `vue-router` на `/slide` (маршрута нет в демо, открывается пустой `main` без readout); клики по `null`/`undefined` переход не вызывают |
 
-## Повторная проверка после исправлений
+### RSP — Адаптивность и RTL
 
-Chrome headless 158, стили из исходников подставлены на демо (без сборки D1); затем повторено на сборке, см. ниже.
+| ID | Сценарий | Статус | Фактический результат |
+| --- | --- | :---: | --- |
+| `TC-RSP-001` | `375×812` и `320×568` | ✅ | Горизонтального переполнения нет (`scrollWidth <= innerWidth`). Мелкое замечание демо-страницы: на `320 px` заголовок `<h1>` `CarouselPaginationItem` переносится по буквам (`overflow-wrap: anywhere`) |
+| `TC-RSP-002` | RTL (`dir="rtl"`) | ✅ | Переключено через `Direction: LTR → RTL` (`<html dir="rtl">`) и восстановлено обратно. На `1440×900` переполнение `0 px` (`scrolledHorizontally: false`), все секции и `Interactive Tablist` отзеркалены справа налево (`Slide 1..5`: `x = 1335, 1311, 1287, 1263, 1239`) |
 
-| Проверка | Результат |
-|---|---|
-| Невыбранный индикатор | `rgba(2,6,23,.52)` на белом (было .12); в тёмной теме .52 — PASS |
-| Disabled / selected+disabled | .12 / .36, отличаются от активных — PASS |
-| Кольцо фокуса | `rgba(30,64,175,.92) solid 2px`, offset 2px — PASS |
-| Forced-colors | индикаторы видимы, выбранный отличается цветом — PASS |
-| Зона нажатия точки 8×8 | попадание на ±11 px от центра — PASS |
-| Стрелки / Home / End в демо | фокус и выбор переходят, на краях останавливаются — PASS |
-| Reduced motion | `transition-duration: 0s` — PASS |
-| 320 px | overflow 0 — PASS |
-| Ошибки в консоли | нет — PASS |
-| Unit-тесты | 110/110 |
+### A11Y — Доступность
 
-Не проверено повторно: iOS Simulator, Firefox, WebKit, скринридер. Скриншоты: `screenshots/*-build*.png`.
+| ID | Сценарий | Статус | Фактический результат |
+| --- | --- | :---: | --- |
+| `TC-A11Y-001` | Фокус-кольцо и контраст | ✅ | `:focus-visible` — `solid 2px`, `outline-offset: 2px`, `rgba(30, 64, 175, 0.72)` (светлая) / `rgba(191, 219, 254, 0.72)` (тёмная); контрастные opacity: `0.52` (невыбранный) vs `0.92` (выбранный) |
+| `TC-A11Y-002` | Зона нажатия ≥ 24×24 px | ✅ | `::after` расширяет зону `8×8` до `24×24 px`; обратный масштаб для `xs`/`sm` (`2.08333` / `1.31579`). Реальные клики попадают на `±11 px` по X и Y и не попадают на `+13 px` по X |
+| `TC-A11Y-003` | `forced-colors` (CSS) | ✅ | В активном `<style>` присутствуют все правила `@media (forced-colors:active)` (`buttontext`, `:disabled` → `graytext`, `[aria-selected=true]` → `highlight`, `[aria-selected=true]:disabled` → `graytext` + контур `var(--d1-sys-spacing-outline)`, `:focus-visible` → `highlight`) |
+| `TC-A11Y-006` | `prefers-reduced-motion` (CSS) | ✅ | В активном `<style>` присутствует правило `@media (prefers-reduced-motion:reduce){.d1-carouselPaginationItem.d1-carouselPaginationItem{transition:none}}` |
 
-## Проверка на сборке
+### LOG — Консоль и сеть
 
-`npm run build` в `constructor` и `d1` — успешно. Та же проверка без подстановки стилей: все пункты таблицы выше PASS. Дополнительно в браузере подтверждены изменения логики: `readonly` → `aria-disabled="true"`, `scale="none"` → `tabindex="-1"`, `href` на кнопке отсутствует.
+| ID | Сценарий | Статус | Фактический результат |
+| --- | --- | :---: | --- |
+| `TC-LOG-001` | Ошибки консоли и запросы | ✅ | `0` ошибок `console.error`/исключений, `50/50` запросов успешно (`0` HTTP ≥ 400). HUD браузерного сабагента не выводит `console.warn` |
 
-## Зона нажатия при scale xs/sm и forced-colors
+## 3. Инженерный и UX-аудит
 
-Стили из исходников подставлены на демо (без пересборки).
+- **Конструктор (`@dxtmisha/constructor`)**: поведение, ARIA-модель (`role="tab"`, `aria-selected`, `aria-disabled`, `aria-label`, roving `tabindex`), зона нажатия (`::after` с компенсацией масштаба для `xs`/`sm`), `forced-colors` и `prefers-reduced-motion` соответствуют контракту. Критических дефектов нет.
+- **Слой оформления (`@dxtmisha/d1`)**: состояния `default`, `selected`, `disabled` и `selected+disabled` различимы в светлой и тёмной темах; фокус-кольцо заметно.
+- **Ограничения стенда (`@dxtmisha/demo`)**: ссылка `/slide` не зарегистрирована в роутере демо; на `320 px` переносится по буквам заголовок `<h1>`.
 
-| Проверка | Результат |
-|---|---|
-| Точка `xs` (3.8 px) и `sm` (6.1 px), клик на ±11 px от центра | PASS |
-| Forced-colors: selected+disabled отличается от selected (серый цвет и контур) | PASS |
-| Unit-тесты / eslint / vue-tsc | 110/110, без замечаний |
+## 4. Открытые замечания (без блокеров)
+
+| ID | Уровень | Суть | Где |
+| --- | :---: | --- | --- |
+| `TC-VIS-002` | P3 | `--readonly` не имеет отдельного токена прозрачности (визуально совпадает с обычным/выбранным, отличается курсором и ARIA) | `packages/d1/src/components/Ui/CarouselPaginationItem/styleToken.scss` |
+| `TC-VIS-002` | P3 | `palette="white"` на светлой поверхности карточки теряет визуальный контраст | `packages/d1/src/components/Ui/CarouselPaginationItem` / демо |
+| `TC-BND-002` | P3 | Демо-ссылка `to="/slide"` ведёт на несуществующий маршрут в `@dxtmisha/demo` | `packages/demo/src/pages/components/DemoCarouselPaginationItemPage.vue` |

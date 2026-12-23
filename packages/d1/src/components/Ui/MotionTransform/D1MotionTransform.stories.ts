@@ -287,6 +287,30 @@ export const MotionTransformVModel: Story = {
     })
   }
 }
+export const MotionTransformCloseButton: Story = {
+  name: 'Кнопка закрытия (полный экран)',
+  render: () => ({
+    components: { D1MotionTransform },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+          <D1MotionTransform close-button adaptive="plane2xl">
+            <template #head>
+              <div class="wiki-storybook-item--padding">
+                <h4>Open fullscreen</h4>
+              </div>
+            </template>
+            <template #body>
+              <div class="wiki-storybook-item--padding">
+                <p>The close button is shown while the component is open fullscreen (window narrower than the 2xl breakpoint).</p>
+              </div>
+            </template>
+          </D1MotionTransform>
+        </div>
+      
+    `
+  })
+}
 export const MotionTransformTestSection: Story = {
   name: 'Тест: Режим секции (section)',
   render: () => ({

@@ -22,8 +22,8 @@ const propsNames: StorybookProps = [
   { name: 'label', type: 'NumberOrString' },
   { name: 'labelId', type: 'string' },
   { name: 'modelAction', type: 'boolean' },
-  { name: 'onUpdate:action', type: '((value: boolean) => void)' },
-  { name: 'onUpdate:modelAction', type: '((value: boolean) => void)' },
+  { name: 'onUpdate:action', type: 'ModelUpdateHandler<boolean>' },
+  { name: 'onUpdate:modelAction', type: 'ModelUpdateHandler<boolean>' },
   { name: 'padding', type: 'string', option: ['sm', 'md', 'lg', 'ySm', 'yMd', 'yLg', 'none'] },
   { name: 'paddingByIndent', type: 'boolean' },
   { name: 'textClose', type: 'TextValue' }

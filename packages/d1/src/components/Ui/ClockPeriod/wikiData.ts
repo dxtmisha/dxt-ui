@@ -7,8 +7,8 @@ const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'disabled', type: 'boolean' },
   { name: 'modelValue', type: 'string', option: ['am', 'pm'] },
-  { name: 'onUpdate:modelValue', type: '((value: ClockPeriodType) => void)' },
-  { name: 'onUpdate:value', type: '((value: ClockPeriodType) => void)' },
+  { name: 'onUpdate:modelValue', type: 'ModelUpdateHandler<ClockPeriodType>' },
+  { name: 'onUpdate:value', type: 'ModelUpdateHandler<ClockPeriodType>' },
   { name: 'orientation', type: 'string', option: ['vertical', 'horizontal'] },
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'readonly', type: 'boolean' },

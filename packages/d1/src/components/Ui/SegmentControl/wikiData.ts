@@ -14,8 +14,8 @@ const propsNames: StorybookProps = [
   { name: 'keyValue', type: 'string' },
   { name: 'list', type: 'ListRecord<SegmentControlItemProps>' },
   { name: 'modelSelected', type: 'ListSelectedList' },
-  { name: 'onUpdate:modelSelected', type: '((value: ListSelectedList) => void)' },
-  { name: 'onUpdate:selected', type: '((value: ListSelectedList) => void)' },
+  { name: 'onUpdate:modelSelected', type: 'ModelUpdateHandler<ListSelectedList>' },
+  { name: 'onUpdate:selected', type: 'ModelUpdateHandler<ListSelectedList>' },
   { name: 'selected', type: 'ListSelectedList' },
   { name: 'tag', type: 'string' }
   // :propsList [!] System label / Системная метка

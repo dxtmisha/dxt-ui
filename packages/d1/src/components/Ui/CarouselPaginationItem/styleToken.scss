@@ -16,7 +16,7 @@
     @include ui.width(#{var(--d1-ref-spacing-2)});
     @include ui.height(#{var(--d1-ref-spacing-2)});
     
-    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    @include ui.color(#{var(--d1-sys-palette-onPrimary)});
     
     @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
     @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});

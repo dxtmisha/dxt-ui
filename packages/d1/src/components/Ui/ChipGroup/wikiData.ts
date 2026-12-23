@@ -12,8 +12,8 @@ const propsNames: StorybookProps = [
   { name: 'list', type: 'ChipGroupData' },
   { name: 'modelSelected', type: 'ListSelectedList' },
   { name: 'multiple', type: 'boolean' },
-  { name: 'onUpdate:modelSelected', type: '((value: ListSelectedList) => void)' },
-  { name: 'onUpdate:selected', type: '((value: ListSelectedList) => void)' },
+  { name: 'onUpdate:modelSelected', type: 'ModelUpdateHandler<ListSelectedList>' },
+  { name: 'onUpdate:selected', type: 'ModelUpdateHandler<ListSelectedList>' },
   { name: 'readonly', type: 'boolean' },
   { name: 'selected', type: 'ListSelectedList' }
   // :propsList [!] System label / Системная метка

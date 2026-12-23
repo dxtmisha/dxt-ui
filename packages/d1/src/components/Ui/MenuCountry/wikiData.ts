@@ -14,8 +14,8 @@ const propsNames: StorybookProps = [
   { name: 'list', type: 'string[]' },
   { name: 'menuAttrs', type: 'ConstrBind<MenuProps>' },
   { name: 'modelSelected', type: 'ListSelectedList' },
-  { name: 'onUpdate:modelSelected', type: '((value: ListSelectedList) => void)' },
-  { name: 'onUpdate:selected', type: '((value: ListSelectedList) => void)' },
+  { name: 'onUpdate:modelSelected', type: 'ModelUpdateHandler<ListSelectedList>' },
+  { name: 'onUpdate:selected', type: 'ModelUpdateHandler<ListSelectedList>' },
   { name: 'selected', type: 'ListSelectedList' },
   { name: 'showPhoneCode', type: 'boolean' },
   { name: 'showSearch', type: 'boolean' }

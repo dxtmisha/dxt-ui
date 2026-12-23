@@ -8,6 +8,7 @@ export const propsValues = {
   adaptive: ['iconAlways', 'block', 'auto', 'iconSm', 'iconMd', 'iconLg', 'iconXl', 'icon2xl', 'fullSm', 'fullMd', 'fullLg', 'fullXl', 'full2xl'],
   container: ['iconSm', 'iconMd', 'iconLg', 'iconXl', 'icon2xl', 'fullSm', 'fullMd', 'fullLg', 'fullXl', 'full2xl'],
   textAlign: ['left', 'center', 'right'],
+  labelDir: ['ltr', 'rtl'],
   size: ['xs', 'sm', 'md', 'lg'],
   palette: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black']
   // :values [!] System label / Системная метка
@@ -24,6 +25,7 @@ type PropsToken = {
   inverse?: boolean
   grid?: boolean
   textAlign?: 'left' | 'center' | 'right'
+  labelDir?: 'ltr' | 'rtl'
   input?: boolean
   assistive?: boolean
   size?: 'xs' | 'sm' | 'md' | 'lg'
