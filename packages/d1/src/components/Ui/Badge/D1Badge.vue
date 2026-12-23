@@ -31,6 +31,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-badge--selected': props.selected,
     'd1-badge--hide': props.hide,
     'd1-badge--dot': props.dot,
+    'd1-badge--inverse': props.inverse,
     [`d1-badge--overlap--${props.overlap}`]: inArray(propsValues.overlap, props.overlap),
     [`d1-badge--vertical--${props.vertical}`]: inArray(propsValues.vertical, props.vertical),
     [`d1-badge--horizontal--${props.horizontal}`]: inArray(propsValues.horizontal, props.horizontal),

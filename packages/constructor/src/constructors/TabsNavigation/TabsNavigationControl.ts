@@ -301,8 +301,12 @@ export class TabsNavigationControl extends DesignLifecycleAbstract {
    * @param event native KeyboardEvent object / объект нативного события KeyboardEvent
    */
   protected readonly on = (event: KeyboardEvent): void => {
+    // Modified keys belong to the browser and the operating system (Alt+ArrowLeft goes back)
     if (
       event.isComposing
+      || event.altKey
+      || event.ctrlKey
+      || event.metaKey
       || !this.data().getLength()
     ) {
       return
@@ -349,13 +353,12 @@ export class TabsNavigationControl extends DesignLifecycleAbstract {
       case 'Space':
       case 'Spacebar':
       case ' ':
-        event.preventDefault()
+        // Without a virtual focus the key stays with the focused element, so a tab keeps its native click
+        if (item) {
+          event.preventDefault()
 
-        if (
-          item
-          && !item.disabled
-        ) {
-          this.selected().set(item.index)
+          // Activated by the same click as with a pointer: events, links and item states behave alike
+          this.focus().getElement()?.click()
         }
         break
     }

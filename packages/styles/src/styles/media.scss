@@ -81,6 +81,24 @@
   }
 }
 
+/// SVG stroke in forced colors, where the browser keeps the authored stroke
+/// Обводка SVG в forced colors, где браузер сохраняет заданный автором цвет обводки
+/// @param {String} $color system color keyword/ системный цвет
+@mixin forcedColorsStroke($color: CanvasText) {
+  @include mediaForcedColors {
+    stroke: $color !important;
+  }
+}
+
+/// Shape drawn only by its background (bar, dot), which forced colors would remove
+/// Фигура, нарисованная только фоном (полоса, точка), которую forced colors убрали бы
+/// @param {String} $color system color keyword/ системный цвет
+@mixin forcedColorsFill($color: CanvasText) {
+  @include mediaForcedColors {
+    background-color: $color !important;
+  }
+}
+
 @mixin containerMinWidth($width) {
   @container (min-width: media($width)) {
     @content;

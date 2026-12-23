@@ -17,6 +17,7 @@ type PropsToken = {
   selected?: boolean
   hide?: boolean
   dot?: boolean
+  inverse?: boolean
   overlap?: 'rectangular' | 'circular' | 'static'
   vertical?: 'top' | 'center' | 'bottom'
   horizontal?: 'right' | 'center' | 'left'

@@ -72,6 +72,7 @@ import { wikiMdxInputPhone } from './InputPhone/wikiMdxInputPhone'
 import { wikiMdxInputPhoneDialCode } from './InputPhoneDialCode/wikiMdxInputPhoneDialCode'
 import { wikiMdxInputSearch } from './InputSearch/wikiMdxInputSearch'
 import { wikiMdxInputSocial } from './InputSocial/wikiMdxInputSocial'
+import { wikiMdxLink } from './Link/wikiMdxLink'
 import { wikiMdxList } from './List/wikiMdxList'
 import { wikiMdxListGroup } from './ListGroup/wikiMdxListGroup'
 import { wikiMdxListItem } from './ListItem/wikiMdxListItem'
@@ -206,6 +207,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxInputPhoneDialCode,
   wikiMdxInputSearch,
   wikiMdxInputSocial,
+  wikiMdxLink,
   wikiMdxList,
   wikiMdxListGroup,
   wikiMdxListItem,

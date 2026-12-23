@@ -50,6 +50,25 @@ export class TabsNavigationFocus {
   }
 
   /**
+   * Resolves and returns the actual focused HTML element by querying data-value attribute.
+   *
+   * Находит и возвращает сфокусированный HTML-элемент путем поиска по атрибуту data-value.
+   * @returns focused HTMLElement or undefined / сфокусированный HTMLElement или undefined
+   */
+  getElement(): HTMLElement | undefined {
+    const value = this.get()
+
+    if (!isNull(value)) {
+      const escapedValue = escapeAttributeValue(value)
+
+      return this.scroll().elementHtml
+        ?.querySelector<HTMLElement>(`[data-value="${escapedValue}"]`) || undefined
+    }
+
+    return undefined
+  }
+
+  /**
    * Programmatically sets focus to a specified tab index and scrolls its DOM element into view.
    *
    * Программным образом устанавливает фокус на указанный индекс вкладки и прокручивает его DOM-элемент в область видимости.
@@ -119,24 +138,5 @@ export class TabsNavigationFocus {
     }
 
     return this
-  }
-
-  /**
-   * Resolves and returns the actual focused HTML element by querying data-value attribute.
-   *
-   * Находит и возвращает сфокусированный HTML-элемент путем поиска по атрибуту data-value.
-   * @returns focused HTMLElement or undefined / сфокусированный HTMLElement или undefined
-   */
-  protected getElement(): HTMLElement | undefined {
-    const value = this.get()
-
-    if (!isNull(value)) {
-      const escapedValue = escapeAttributeValue(value)
-
-      return this.scroll().elementHtml
-        ?.querySelector<HTMLElement>(`[data-value="${escapedValue}"]`) || undefined
-    }
-
-    return undefined
   }
 }

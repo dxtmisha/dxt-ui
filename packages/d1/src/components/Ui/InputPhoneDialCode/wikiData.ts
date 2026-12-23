@@ -15,9 +15,10 @@ const propsNames: StorybookProps = [
   { name: 'labelType', type: 'string', option: ['name', 'none', 'code'] },
   { name: 'menuCountryAttrs', type: 'ConstrBind<MenuCountryProps>' },
   { name: 'modelSelected', type: 'ListSelectedList' },
-  { name: 'onUpdate:modelSelected', type: '((value: ListSelectedList) => void)' },
-  { name: 'onUpdate:selected', type: '((value: ListSelectedList) => void)' },
+  { name: 'onUpdate:modelSelected', type: 'ModelUpdateHandler<ListSelectedList>' },
+  { name: 'onUpdate:selected', type: 'ModelUpdateHandler<ListSelectedList>' },
   { name: 'readonly', type: 'boolean' },
+  { name: 'selected', type: 'ListSelectedList' },
   { name: 'showSearch', type: 'boolean' },
   { name: 'value', type: 'string' }
   // :propsList [!] System label / Системная метка

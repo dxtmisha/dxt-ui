@@ -605,6 +605,10 @@
     "./D1Surface": {
       "types": "./dist/library/D1Surface.d.ts",
       "default": "./dist/library/D1Surface.js"
+    },
+    "./D1Link": {
+      "types": "./dist/library/D1Link.d.ts",
+      "default": "./dist/library/D1Link.js"
     }
   },
   "buildOptions": {

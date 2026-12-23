@@ -17,6 +17,7 @@ const propsNames: StorybookProps = [
   { name: 'iconHide', type: 'boolean' },
   { name: 'iconPalette', type: 'boolean' },
   { name: 'iconTurn', type: 'boolean' },
+  { name: 'inverse', type: 'boolean' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'label', type: 'NumberOrString' },
   { name: 'labelId', type: 'string' },

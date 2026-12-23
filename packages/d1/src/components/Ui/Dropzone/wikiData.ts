@@ -22,8 +22,8 @@ const propsNames: StorybookProps = [
   { name: 'labelId', type: 'string' },
   { name: 'modelFiles', type: 'FileList' },
   { name: 'multiple', type: 'boolean' },
-  { name: 'onUpdate:files', type: '((value: FileList ) => void) | ((value: FileList | undefined) => void)[] | undefined' },
-  { name: 'onUpdate:modelFiles', type: '((value: FileList ) => void) | ((value: FileList | undefined) => void)[] | undefined' },
+  { name: 'onUpdate:files', type: 'ModelUpdateHandler<FileList > | undefined' },
+  { name: 'onUpdate:modelFiles', type: 'ModelUpdateHandler<FileList > | undefined' },
   { name: 'readonly', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
   { name: 'textDropzone', type: 'TextValue' }

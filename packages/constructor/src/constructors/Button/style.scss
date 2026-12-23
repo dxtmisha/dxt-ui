@@ -94,6 +94,21 @@
     --sys-color: unset !important;
     --sys-background: var(--sys-color) !important;
     --sys-gradient: var(--sys-color) !important;
+
+    // The text color of the surroundings becomes the background, so the content color is picked by it
+    @include ui.initByCustom('_surface', var(--sys-color));
+
+    @include ui.subclass('label') {
+      @include ui.colorContrast(ui.v('??_surface'), true);
+    }
+
+    @include ui.subclass('icon') {
+      @include ui.colorContrast(ui.v('??_surface'), true);
+    }
+
+    @include ui.subclass('trailing') {
+      @include ui.colorContrast(ui.v('??_surface'), true);
+    }
   }
 
   &--labelDir {

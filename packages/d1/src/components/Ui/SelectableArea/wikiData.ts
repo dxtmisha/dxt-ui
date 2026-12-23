@@ -8,8 +8,8 @@ const propsNames: StorybookProps = [
   { name: 'active', type: 'boolean' },
   { name: 'disabled', type: 'boolean' },
   { name: 'modelSelected', type: 'string | string[]' },
-  { name: 'onUpdate:modelSelected', type: '((value: string | string[]) => void)' },
-  { name: 'onUpdate:selected', type: '((value: string | string[]) => void)' },
+  { name: 'onUpdate:modelSelected', type: 'ModelUpdateHandler<string | string[]>' },
+  { name: 'onUpdate:selected', type: 'ModelUpdateHandler<string | string[]>' },
   { name: 'selected', type: 'string | string[]' },
   { name: 'tag', type: 'string' }
   // :propsList [!] System label / Системная метка

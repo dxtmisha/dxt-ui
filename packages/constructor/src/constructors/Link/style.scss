@@ -1,0 +1,41 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinLink {
+  @include ui.flexInlineX;
+  gap: ui.v('??gap', 0);
+
+  box-sizing: border-box;
+  max-width: 100%;
+
+  text-decoration: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-style: solid;
+  }
+
+  @include ui.disabled {
+    cursor: default;
+    @include ui.forcedColorsDisabled;
+  }
+
+  @include ui.readonly {
+    cursor: default;
+  }
+
+  &__label {
+    display: block;
+    min-width: 0;
+
+    order: 4;
+    @include ui.truncate;
+  }
+
+  &--selected {
+    @include ui.forcedColorsSelected;
+  }
+
+  &--focus {
+    @include ui.forcedColorsFocus;
+  }
+}

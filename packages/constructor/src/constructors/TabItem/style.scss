@@ -74,21 +74,21 @@
     }
   }
 
-  // The indicator paints over the element outline, so focus and disabled are set on it too
-  // and follow the selected state to override it
-  &--focus {
-    @include ui.forcedColorsFocus;
-
-    &::before {
-      @include ui.forcedColorsFocus;
-    }
-  }
-
+  // The indicator paints over the element outline, so disabled and focus are set on it too.
+  // Focus goes last: the keyboard can stop on a disabled or selected item and must stay visible
   &--disabled {
     @include ui.forcedColorsDisabled;
 
     &::before {
       @include ui.forcedColorsDisabled;
+    }
+  }
+
+  &--focus {
+    @include ui.forcedColorsFocus;
+
+    &::before {
+      @include ui.forcedColorsFocus;
     }
   }
 }

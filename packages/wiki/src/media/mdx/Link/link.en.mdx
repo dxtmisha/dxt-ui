@@ -1,0 +1,44 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Link` component is a lightweight interactive anchor primitive that always renders a native `<a>` element with optional leading and trailing icons.
+
+It provides a streamlined subset of button functionality without progress indicators, ripple effects, or skeleton wrappers, coordinating text labels, default slot content, dual icons, activity states (`disabled`, `readonly`, `selected`, `focus`), WAI-ARIA attributes, and click or router navigation events.
+
+**Key features:**
+
+- **Always Renders `<a>`:** Semantic anchor element for external URLs (`href`), router navigation (`to`), or button-role actions (`role="button"` when neither `href` nor `to` is provided)
+- **Leading & Trailing Icons:** Optional start (`icon`) and end (`iconTrailing`) icons with automatic ordering and direction, rotation, palette, and visibility controls
+- **Activity States & Accessibility:** Supports `disabled`, `readonly`, `selected`, and `focus` states; omits `href` when blocked, sets `aria-disabled="true"`, keeps `readonly` links focusable (`tabindex="0"`), and removes `disabled` links from tab order (`tabindex="-1"`)
+- **Click & Router Telemetry:** Handles native links, Vue Router navigation (`clickTo`), keyboard activation (`Enter` and `Space` in button role), and `click` / `clickLite` payloads with `value`, `index`, and `detail`
+
+**Common use cases:**
+
+- Standalone navigation links with directional arrows or external-link icons
+- Inline call-to-action links inside cards, headers, footers, and empty states
+- Lightweight action triggers styled as anchors when full button chrome is not needed
+
+<Source
+    code={`
+<template>
+  <Link
+    label="Documentation"
+    href="https://example.com/docs"
+    icon="menu_book"
+    icon-trailing="arrow_forward"
+  />
+  <Link
+    label="Account settings"
+    to="/settings"
+    icon="settings"
+  />
+  <Link
+    label="Reset filter"
+    value="reset"
+    @click-lite="onAction"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> Link delivers clean, accessible anchor navigation and action links with flexible leading and trailing icons.

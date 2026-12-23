@@ -57,6 +57,9 @@ const design = new SegmentControlItemDesign(
       icon: D1Icon,
       badge: D1Badge,
       progress: D1Progress
+    },
+    compMod: {
+      badge: { inverse: true }
     }
   }
 )

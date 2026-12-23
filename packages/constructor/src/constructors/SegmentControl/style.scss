@@ -1,8 +1,11 @@
-@use "@dxtmisha/styles/properties" as ui;
 @use "../TabsNavigation/style" as tabsNavigation;
 
 @mixin mixinSegmentControl {
   @include tabsNavigation.mixinTabsNavigation;
 
-  @include ui.flexX;
+  // Center each segment on its own: the root is also a HorizontalScroll, whose `display` and
+  // `align-items` have the same specificity and win or lose depending on the order of the styles.
+  & > * {
+    align-self: center;
+  }
 }

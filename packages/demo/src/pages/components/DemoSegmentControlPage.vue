@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 import type { EventClickValue } from '@dxtmisha/constructor'
 import type { SegmentControlExpose } from '@dxtmisha/constructor/SegmentControl'
+import type { BadgeProps } from '@dxtmisha/d1/D1Badge'
 import type { SegmentControlProps } from '@dxtmisha/d1/D1SegmentControl'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
@@ -11,6 +13,33 @@ import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
+const route = useRoute()
+
+const badgeVariantItems: Array<{ name: string, badge: BadgeProps }> = [
+  { name: 'inverse (default)', badge: { label: '5' } },
+  { name: 'primary', badge: { label: '5', inverse: false } },
+  { name: 'secondary', badge: { label: '5', inverse: false, secondary: true } },
+  { name: 'outline', badge: { label: '5', inverse: false, outline: true } },
+  { name: 'selected', badge: { label: '5', inverse: false, selected: true } },
+  { name: 'palette white', badge: { label: '5', inverse: false, palette: 'white' } },
+  { name: 'outline + palette white', badge: { label: '5', inverse: false, outline: true, palette: 'white' } },
+  { name: 'secondary + palette white', badge: { label: '5', inverse: false, secondary: true, palette: 'white' } },
+  { name: 'palette red', badge: { label: '5', inverse: false, palette: 'red' } },
+  { name: 'palette amber', badge: { label: '5', inverse: false, palette: 'amber' } }
+]
+
+const badgeVariantList = badgeVariantItems.map(({ name, badge }) => ({
+  name,
+  list: [
+    { label: name, value: 'selected', badge },
+    { label: 'Not selected', value: 'other', badge }
+  ]
+}))
+
+const linkList = [
+  { label: 'Orders', value: 'orders', to: '/component-segment-control?segment=orders' },
+  { label: 'Invoices', value: 'invoices', to: '/component-segment-control?segment=invoices' }
+]
 
 const selectedBasic = ref<string>('first')
 const selectedIcon = ref<string>('home')
@@ -122,6 +151,16 @@ const readExposeIds = (): void => {
         <DemoValue label="Selected Badge" :value="selectedBadge"/>
       </D1Group>
 
+      <D1Group label="Badge Variants">
+        <D1SegmentControl
+          v-for="variant in badgeVariantList"
+          :key="variant.name"
+          :list="variant.list"
+          selected="selected"
+          :aria-label="`Badge variant ${variant.name}`"
+        />
+      </D1Group>
+
       <D1Group label="Disabled & Loading Items">
         <D1SegmentControl
           v-model:selected="selectedDisabled"
@@ -189,6 +228,15 @@ const readExposeIds = (): void => {
         <DemoValue label="Last Event" :value="eventName"/>
         <DemoValue label="Event Payload" :value="eventPayload"/>
         <DemoValue label="Expose ids()" :value="exposeIdsOutput"/>
+      </D1Group>
+
+      <D1Group label="Router Links (to)">
+        <D1SegmentControl
+          :list="linkList"
+          :selected="String(route.query.segment ?? 'orders')"
+          aria-label="Link segment control"
+        />
+        <DemoValue label="Route Segment" :value="route.query.segment ?? 'none'"/>
       </D1Group>
 
       <D1Group label="Boundary Values, Narrow Container & Lifecycle">

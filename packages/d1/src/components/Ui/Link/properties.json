@@ -1,0 +1,53 @@
+{
+  "main": "{d.link}",
+  "gap": "{sys.spacing.x}",
+  "palette-color": "{sys.palette.primary}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "border-radius": "{sys.rounded.xs}",
+  "focus-visible": {
+    "outline": "{outline.sm}"
+  },
+  "hover": {
+    "color-opacity": "{sys.opacity.surface.high} + {sys.opacity.hover}",
+    "#label": {
+      "text-decoration": "underline"
+    }
+  },
+  "active": {
+    "color-opacity": "{sys.opacity.surface.high} + {sys.opacity.pressed}"
+  },
+  "selected": {
+    "color": "{sys.palette.primaryVariant}"
+  },
+  "readonly": {
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "disabled": {
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.disabled}"
+  },
+  "~underline": {
+    "#label": {
+      "text-decoration": "underline"
+    }
+  },
+  "~size": {
+    "xs": {
+      "link|font": "{font.bodySmall}"
+    },
+    "sm": {
+      "link|font": "{font.bodyMedium}"
+    },
+    "md": {
+      "link|font": "{font.bodyLarge}"
+    },
+    "lg": {
+      "link|font": "{font.titleMedium}"
+    },
+    "xl": {
+      "link|font": "{font.titleLarge}"
+    },
+    "_default": "md"
+  },
+  "@@palette": "{palette}"
+}

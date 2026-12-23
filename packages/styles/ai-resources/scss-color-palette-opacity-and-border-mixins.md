@@ -1,6 +1,6 @@
 ---
 name: scss-color-palette-opacity-and-border-mixins
-description: SCSS color mixins color, backgroundColor, paletteColor, paletteBackground, paletteBorder, borderColor, outlineColor, gradient, stroke, fill with decoupled opacity. Use whenever writing CSS/SCSS colors, surfaces, theme palettes, borders, dividers, or focus outlines.
+description: SCSS color mixins color, backgroundColor, paletteColor, paletteBackground, paletteBorder, borderColor, outlineColor, gradient, stroke, fill, colorContrast with decoupled opacity. Use whenever writing CSS/SCSS colors, surfaces, theme palettes, borders, dividers, or focus outlines.
 ---
 
 # Color, Palette & Opacity Mixins (`@dxtmisha/styles`)
@@ -32,6 +32,7 @@ Practical guide for applying tokenized colors, decoupled opacities, dynamic pale
 | Gradient overlay | `ui.gradient($c, $op, $imp)` | `ui.paletteGradient($c)` | `ui.gradientOpacity($op)` |
 | Border | `ui.borderColor($c, $op, $imp)` | `ui.paletteBorder($c)` | `ui.borderOpacity($op)` |
 | Outline | `ui.outlineColor($c, $op, $imp)` | — (`ui.outlineAsColor`) | `ui.outlineOpacity($op)` |
+| Text on an unknown surface | `ui.colorContrast($surface, $important)`: black or white by the surface lightness | — | — |
 | SVG stroke / fill | `ui.stroke($c, $op)` / `ui.fill($c, $op)` | `ui.paletteStroke($c)` / `ui.paletteFill($c)` | `ui.strokeOpacity($op)` / `ui.fillOpacity($op)` |
 
 ---

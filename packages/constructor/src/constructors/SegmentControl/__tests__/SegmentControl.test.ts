@@ -139,9 +139,14 @@ describe('SegmentControl (integration)', () => {
     // Keyboard navigation from focus skips disabled item
     tablist.dispatchEvent(new FocusEvent('focusin'))
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+    onClick.mockClear()
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     await nextTick()
     expect(props.selected).toBe(0)
+
+    // Keyboard activation emits the same click as the pointer
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onClick.mock.calls[0]?.[1]).toMatchObject({ value: 0 })
 
     app.unmount()
   })

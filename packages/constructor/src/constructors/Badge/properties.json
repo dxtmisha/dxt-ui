@@ -15,6 +15,7 @@
     "transition-duration": "{d.sys.transitionDuration.lg.close}"
   },
   "~dot": {},
+  "~inverse": {},
   "~overlap": {
     "~rectangular": {},
     "~circular": {},

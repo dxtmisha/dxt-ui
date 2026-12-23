@@ -586,6 +586,22 @@ $hex-digits: (
   }
 }
 
+/// Black or white text, whichever reads on the given surface color. Browsers without the relative color syntax keep their color
+/// Чёрный или белый текст в зависимости от того, что читается на цвете поверхности. Браузеры без синтаксиса относительных цветов сохраняют свой цвет
+/// @param {String} $surface RGB triple of the surface/ RGB-тройка цвета поверхности
+/// @param {Boolean} $important high priority/ высокий приоритет
+@mixin colorContrast($surface, $important: false) {
+  $value: 'oklch(from rgb(#{$surface}) clamp(0, (0.65 - l) * 1000, 1) 0 0)';
+
+  @if $important {
+    $value: '#{$value} !important';
+  }
+
+  @supports (color: oklch(from white l c h)) {
+    color: #{$value};
+  }
+}
+
 /// Applies the computed system color to the text property
 /// Применяет вычисленный системный цвет к свойству текста
 /// @group Color-Properties

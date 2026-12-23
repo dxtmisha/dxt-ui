@@ -9999,6 +9999,22 @@
           }
         }
       },
+      "link": {
+        "name": "d1-link",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-link-gap",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "transitionFunction": {
+            "name": "--d1-link-transitionFunction",
+            "type": "var",
+            "value": "{d.sys.transitionFunction.standard}"
+          }
+        }
+      },
       "listGroup": {
         "name": "d1-listGroup",
         "type": "component",
@@ -12917,6 +12933,17 @@
             "name": "--d-grid-columns",
             "type": "var",
             "value": "12"
+          }
+        }
+      },
+      "link": {
+        "name": "d-link",
+        "type": "component",
+        "value": {
+          "transitionFunction": {
+            "name": "--d-link-transitionFunction",
+            "type": "var",
+            "value": "{d.sys.transitionFunction.standard}"
           }
         }
       },

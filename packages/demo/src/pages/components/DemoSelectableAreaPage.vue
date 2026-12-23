@@ -236,8 +236,8 @@ const setModelValue = (values: string[]): void => {
           ref="selectableAreaRef"
           :selected="selectedEvents"
           @selected="onSelected"
-          @update:selected="(values) => { selectedEvents = values; onUpdateModelEvent('update:selected', values) }"
-          @update:model-selected="(values) => onUpdateModelEvent('update:modelSelected', values)"
+          @update:selected="(values: string | string[]) => { selectedEvents = values; onUpdateModelEvent('update:selected', values) }"
+          @update:model-selected="(values: string | string[]) => onUpdateModelEvent('update:modelSelected', values)"
         >
           <template #default="{ className, classClick, onClick }">
             <DemoSectionSelectableAreaList

@@ -11,8 +11,8 @@ const propsNames: StorybookProps = [
   { name: 'inDom', type: 'boolean' },
   { name: 'inDomSlide', type: 'string[]' },
   { name: 'modelSelected', type: 'MotionAxisSelectedValue' },
-  { name: 'onUpdate:modelSelected', type: '((value: MotionAxisSelectedValue) => void)' },
-  { name: 'onUpdate:selected', type: '((value: MotionAxisSelectedValue) => void)' },
+  { name: 'onUpdate:modelSelected', type: 'ModelUpdateHandler<MotionAxisSelectedValue>' },
+  { name: 'onUpdate:selected', type: 'ModelUpdateHandler<MotionAxisSelectedValue>' },
   { name: 'selected', type: 'MotionAxisSelectedValue' }
   // :propsList [!] System label / Системная метка
 ]

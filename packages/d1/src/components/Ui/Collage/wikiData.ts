@@ -13,8 +13,8 @@ const propsNames: StorybookProps = [
   { name: 'keyLabel', type: 'string' },
   { name: 'keyValue', type: 'string' },
   { name: 'modelSelected', type: 'ListSelectedList' },
-  { name: 'onUpdate:modelSelected', type: '((value: ListSelectedList) => void)' },
-  { name: 'onUpdate:selected', type: '((value: ListSelectedList) => void)' },
+  { name: 'onUpdate:modelSelected', type: 'ModelUpdateHandler<ListSelectedList>' },
+  { name: 'onUpdate:selected', type: 'ModelUpdateHandler<ListSelectedList>' },
   { name: 'selected', type: 'ListSelectedList' },
   { name: 'variant', type: 'string', option: ['standard', 'quilted', 'woven', 'masonryHorizontal', 'masonryVertical'] }
   // :propsList [!] System label / Системная метка

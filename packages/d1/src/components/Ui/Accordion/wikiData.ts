@@ -12,14 +12,15 @@ const propsNames: StorybookProps = [
   { name: 'descriptionId', type: 'string' },
   { name: 'divider', type: 'boolean' },
   { name: 'group', type: 'string' },
+  { name: 'headingLevel', type: 'string', option: ['1', '2', '3', '4', '5', '6'] },
   { name: 'icon', type: 'IconValue<IconProps>' },
   { name: 'iconArrowDown', type: 'IconValue<IconProps>' },
   { name: 'label', type: 'NumberOrString' },
   { name: 'labelId', type: 'string' },
   { name: 'modelOpen', type: 'boolean' },
   { name: 'motionTransformAttrs', type: 'ConstrBind<MotionTransformProps>' },
-  { name: 'onUpdate:modelOpen', type: '((value: boolean) => void)' },
-  { name: 'onUpdate:open', type: '((value: boolean) => void)' },
+  { name: 'onUpdate:modelOpen', type: 'ModelUpdateHandler<boolean>' },
+  { name: 'onUpdate:open', type: 'ModelUpdateHandler<boolean>' },
   { name: 'open', type: 'boolean' }
   // :propsList [!] System label / Системная метка
 ]

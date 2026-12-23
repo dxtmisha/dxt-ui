@@ -67,6 +67,7 @@ import D1InputPhone from '../../src/components/Ui/InputPhone/D1InputPhoneAiWiki.
 import D1InputPhoneDialCode from '../../src/components/Ui/InputPhoneDialCode/D1InputPhoneDialCodeAiWiki.vue'
 import D1InputSearch from '../../src/components/Ui/InputSearch/D1InputSearchAiWiki.vue'
 import D1InputSocial from '../../src/components/Ui/InputSocial/D1InputSocialAiWiki.vue'
+import D1Link from '../../src/components/Ui/Link/D1LinkAiWiki.vue'
 import D1List from '../../src/components/Ui/List/D1ListAiWiki.vue'
 import D1ListGroup from '../../src/components/Ui/ListGroup/D1ListGroupAiWiki.vue'
 import D1ListItem from '../../src/components/Ui/ListItem/D1ListItemAiWiki.vue'
@@ -195,6 +196,7 @@ export const aiList: any[] = [
   D1InputPhoneDialCode,
   D1InputSearch,
   D1InputSocial,
+  D1Link,
   D1List,
   D1ListGroup,
   D1ListItem,

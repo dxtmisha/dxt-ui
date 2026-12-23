@@ -11,8 +11,8 @@ const propsNames: StorybookProps = [
   { name: 'image', type: 'string | ConstrBind<ImageProps>' },
   { name: 'imageAttrs', type: 'ConstrBind<ImageProps>' },
   { name: 'modelValue', type: 'CropAreaCoordinator' },
-  { name: 'onUpdate:modelValue', type: '((value: CropAreaCoordinator) => void)' },
-  { name: 'onUpdate:value', type: '((value: CropAreaCoordinator) => void)' },
+  { name: 'onUpdate:modelValue', type: 'ModelUpdateHandler<CropAreaCoordinator>' },
+  { name: 'onUpdate:value', type: 'ModelUpdateHandler<CropAreaCoordinator>' },
   { name: 'readonly', type: 'boolean' },
   { name: 'value', type: 'CropAreaCoordinator' }
   // :propsList [!] System label / Системная метка

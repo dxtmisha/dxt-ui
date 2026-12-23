@@ -7,8 +7,8 @@ const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'modelSelected', type: 'ListSelectedList' },
   { name: 'motionAxisAttrs', type: 'ConstrBind<MotionAxisProps>' },
-  { name: 'onUpdate:modelSelected', type: '((value: ListSelectedList) => void)' },
-  { name: 'onUpdate:selected', type: '((value: ListSelectedList) => void)' },
+  { name: 'onUpdate:modelSelected', type: 'ModelUpdateHandler<ListSelectedList>' },
+  { name: 'onUpdate:selected', type: 'ModelUpdateHandler<ListSelectedList>' },
   { name: 'selected', type: 'MotionAxisSelectedValue' },
   { name: 'tabItemAttrs', type: 'ConstrBind<TabItemProps>' },
   { name: 'tabs', type: 'ListRecord<TabItemProps> | ConstrBind<TabsNavigationProps>' },
