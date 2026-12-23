@@ -1,0 +1,68 @@
+# AI Prompt: Component Implementation & Development (Materials)
+
+You **MUST** read, study, and strictly follow the implementation rules, architectural constraints, and folder structures specified in:
+- `node_modules/@dxtmisha/scripts/ai-resources/componentMaterials.md`
+
+---
+CRITICAL PRIORITY OVERRIDE:
+Everything below this line has the absolute highest priority and overrides any previous constraints.
+
+## Component Overview
+- **Name**: `CmsPasswordResetForm`
+- **Package**: `@dxtmisha/cms` (frontend-only; never import or depend on `@dxtmisha/cms-api` or `@dxtmisha/cms-nitro`).
+- **Purpose**: Multi-step CMS password reset form supporting both Email and SMS delivery channels across `request`, `verify`, `confirm`, and `success` steps.
+
+## Architecture & Component Resolution Rules
+- **Render Exclusively via `CmsComponentOutlet`**: Do **NOT** import `@dxtmisha/d1` components or call `ComponentStorage.get(...)` / `ComponentStorage.render(...)` directly inside `CmsPasswordResetForm.vue`.
+- **No Raw HTML Substitutes**: Do **NOT** replace missing UI library components with raw HTML tags or custom markup. If a required component is missing from `src/media/components/`, stop and ask the developer to add it.
+- **Required Registered Components**:
+  - `form` (`D1Form`) — root form container handling `@submit` and exposing `checkValidity()`.
+  - `section` (`D1Section`) — layout wrapper providing `label`, `description`, and vertical spacing.
+  - `segment-control` (`D1SegmentControl`) — channel switcher between `email` and `sms` on `request` and `verify` steps.
+  - `motion-axis` (`D1MotionAxis`) — directional horizontal slide transition container (`axis: 'x'`, `direction: 'auto'`, `animationHeight: true`) switching between `#request`, `#verify`, `#confirm`, and `#success` slots.
+  - `block` (`D1Block`) — field container wrapping active step inputs.
+  - `input` (`D1Input`) — email, email reset token, new password, and confirm password fields exposing `toFocus()`.
+  - `input-phone` (`D1InputPhone`) — phone input for SMS channel exposing `toFocus()` and emitting `update:e164`.
+  - `input-code` (`D1InputCode`) — 6-digit OTP verification code input for SMS channel exposing `toFocus()`.
+  - `actions` (`D1Actions`) — wrapping action bar hosting `#secondary` actions and primary submit button (`wrap: true`).
+  - `alert-success` (`D1Alert` with `palette: 'green'` in `cmsComponentAppearanceList.ts`) — anti-enumeration notice and final success banner (`role="status"`, `aria-live="polite"`).
+  - `alert-error` (`D1Alert` with `palette: 'red'` in `cmsComponentAppearanceList.ts`) — error banner (`role="alert"`, `aria-live="polite"`).
+  - `button` (`D1Button`) — primary submit button (`type="submit"`, bound to `loading` and `disabled`).
+  - `button-outline` (`D1Button` with `outline: true` in `cmsComponentAppearanceList.ts`) — Back and Start over buttons (`type="button"`).
+  - `button-text` (`D1Button` with `text: true` in `cmsComponentAppearanceList.ts`) — "I already have a token or code" and Resend buttons (`type="button"`).
+- **Pure Base Registry**: Keep `src/media/components/cmsComponentBasicList.ts` free of `props` overrides; place appearance overrides only in `src/media/components/cmsComponentAppearanceList.ts`.
+
+## Flow & Steps
+1. **`request`**: Choose channel (`email` or `sms`), enter email or phone number, submit `requestPasswordReset`, or jump to `verify` via "I already have a token or code".
+2. **`verify`**: Displays optional anti-enumeration sent notice, allows channel switching, Back, or Resend. Email verifies opaque `token`; SMS verifies `phone` + 6-digit `code`.
+3. **`confirm`**: Locked to the verified channel. Requires new password (min 8 chars) and matching confirmation password. Calls `confirmPasswordReset` (which resets `useCmsUser` on success), clears sensitive fields, and transitions to `success`.
+4. **`success`**: Displays localized success alert and "Reset another password" button returning to `request`.
+
+## State, Logic & Composable Contract
+- All reactive state, step transitions, channel switching, validation, focus management, and submission live in `src/composables/useCmsPasswordResetForm.ts`.
+- Every returned member of `useCmsPasswordResetForm()` uses the `passwordResetForm` entity prefix (`isPasswordResetForm*`, `<verb>PasswordResetForm*`, `passwordResetForm*`).
+- Constants: `CMS_PASSWORD_RESET_SMS_CODE_LENGTH = 6`, `CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH = 8`.
+- Guard against duplicate submissions and mid-flight step/channel changes while `passwordResetFormLoading` is `true`.
+- Keep entered email/phone values when switching channels or navigating Back. Clear password fields when leaving `confirm` and clear token, code, and passwords on successful reset.
+
+## Subcomponent Decomposition (`subcomponents/`)
+- Keep `CmsPasswordResetForm.vue` as a thin orchestrator (`form`, `section`, `segment-control`, `motion-axis`, `alert-error`, translations, and step switching).
+- `subcomponents/CmsPasswordResetRequestStep.vue` — Email or phone input field with `defineExpose({ focusField })`.
+- `subcomponents/CmsPasswordResetVerifyStep.vue` — Optional anti-enumeration notice plus email token or SMS phone + 6-digit code fields with `defineExpose({ focusToken, focusPhone, focusCode })`.
+- `subcomponents/CmsPasswordResetConfirmStep.vue` — New password (min 8 chars) and confirmation password fields with `defineExpose({ focusPassword, focusPasswordConfirm })`.
+- `subcomponents/CmsPasswordResetSuccessStep.vue` — Success alert banner and "Reset another password" button emitting `start-over`.
+- `subcomponents/CmsPasswordResetActions.vue` — Wrapping action bar (`wrap: true`) rendering step-specific `#secondary` buttons and primary submit button.
+- Subcomponents receive data and localized labels strictly via typed `props` (declared in `types.ts`) and communicate changes via `emits`.
+
+## Public TypeScript Contract (`types.ts` & `index.ts`)
+- No `interface` or `type` declarations inside `CmsPasswordResetForm.vue` (keep them in `types.ts`).
+- `CmsPasswordResetFormProps`: empty interface (`{}`) — no external props.
+- `CmsPasswordResetFormEmits`: empty object type (`{}`) — no custom emits.
+- `CmsPasswordResetFormSlots`: empty interface (`{}`) — no slots.
+
+## Localization (`useTranslateRef`)
+- Resolve all user-visible strings and ARIA labels via `useTranslateRef([...])` with `as const` and zero hardcoded copy across all 16 dictionaries in `src/media/translate/translate-*.ts`.
+- Format the minimum password length message using `applyTemplate` with the `[min]` placeholder.
+
+## Styling
+- Leave `<style lang="scss"></style>` empty; spacing, typography, and layout flow are provided by the registered UI components.

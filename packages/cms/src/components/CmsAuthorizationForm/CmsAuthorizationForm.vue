@@ -16,21 +16,25 @@ defineOptions({
 withDefaults(defineProps<CmsAuthorizationFormProps>(), CmsAuthorizationFormDefaults)
 defineEmits<CmsAuthorizationFormEmits>()
 
-/** Reactive translations for default form labels and error message / Реактивные переводы подписей формы и сообщения об ошибке */
+/** Reactive translations for default form labels and error messages / Реактивные переводы подписей формы и сообщений об ошибках */
 const translate = useTranslateRef([
   'cms-auth-title',
   'cms-auth-description',
   'cms-auth-identifier',
   'cms-auth-password',
   'cms-auth-submit',
-  'cms-auth-error'
+  'cms-auth-error',
+  'cms-auth-error_blocked',
+  'cms-auth-already_authenticated'
 ] as const)
 
 const {
   authFormIdentifier,
   authFormPassword,
   authFormError,
+  authFormErrorKey,
   authFormLoading,
+  isAuthFormAuthenticated,
   updateAuthFormIdentifier,
   updateAuthFormPassword,
   submitAuthForm
@@ -39,6 +43,17 @@ const {
 
 <template>
   <CmsComponentOutlet
+    v-if="isAuthFormAuthenticated"
+    name="alert-warning"
+    class="cms-authorization-form__warning"
+    role="status"
+    aria-live="polite"
+    :props="{
+      label: translate['cms-auth-already_authenticated']
+    }"
+  />
+  <CmsComponentOutlet
+    v-else
     ref="formElement"
     name="form"
     class="cms-authorization-form"
@@ -95,7 +110,7 @@ const {
         role="alert"
         aria-live="polite"
         :props="{
-          label: translate['cms-auth-error']
+          label: translate[authFormErrorKey]
         }"
       />
 

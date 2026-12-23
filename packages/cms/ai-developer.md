@@ -25,6 +25,7 @@ Only frontend-related functionality is implemented in this package:
 - **Pure Base Registry (`cmsComponentBasicList.ts`)**: `src/media/components/cmsComponentBasicList.ts` **MUST** always contain only pure, unmodified base UI components (`name` and `component`, without any `props` modifications).
 - **Separate Entry for Appearance Overrides**: Whenever a component requires modified appearance-related `props` (e.g., `palette`, `primary`, `secondary`, `outline`, `size`, `roundedFull`), do **NOT** pass those props in templates and do **NOT** modify `cmsComponentBasicList.ts`. Register a separate entry with a dedicated `name` and `props` in `src/media/components/` (for example, in `src/media/components/cmsComponentAppearanceList.ts`, aggregated in `src/media/components/cmsComponentList.ts`) and render it via `<CmsComponentOutlet name="..." />`.
 - **App Registration**: Register `cmsComponentList` at application startup via `ComponentStorage.addList(cmsComponentList)` so `CmsComponentOutlet` can resolve all registered names globally.
+- **Mandatory Subcomponent Decomposition**: Never build monolithic mega-components — split multi-step flows, distinct UI regions, action bars, or large SFCs into focused `.vue` files inside `subcomponents/` with typed `props`/`emits` (in `types.ts`) and narrow `defineExpose` focus helpers (see `@dxtmisha/functional:vue-component-implementation-standards.md`).
 
 ```typescript
 // src/media/components/cmsComponentBasicList.ts (always pure, no props overrides)

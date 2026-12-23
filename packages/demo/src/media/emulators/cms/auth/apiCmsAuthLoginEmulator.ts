@@ -14,7 +14,7 @@ import {
   CMS_LONG_CONTENT_USER_SESSION,
   CMS_MINIMAL_USER_SESSION,
   createCmsError,
-  createCmsSuccess
+  createCmsSuccessData
 } from '../fixtures/cmsEmulatorFixtures'
 
 /**
@@ -54,7 +54,7 @@ export const apiCmsAuthLoginEmulator: ApiResponseEmulatorItem = {
       }
 
       const isEmail = identifier.includes('@')
-      return createCmsSuccess<CmsUserSession>({
+      return createCmsSuccessData<CmsUserSession>({
         user: {
           ...CMS_ADMIN_USER,
           ...(isEmail ? { email: identifier } : { username: identifier })
@@ -62,10 +62,10 @@ export const apiCmsAuthLoginEmulator: ApiResponseEmulatorItem = {
         session: CMS_BASE_SESSION
       })
     },
-    success: createCmsSuccess<CmsUserSession>(CMS_ADMIN_USER_SESSION),
-    editor: createCmsSuccess<CmsUserSession>(CMS_EDITOR_USER_SESSION),
-    minimalProfile: createCmsSuccess<CmsUserSession>(CMS_MINIMAL_USER_SESSION),
-    longContent: createCmsSuccess<CmsUserSession>(CMS_LONG_CONTENT_USER_SESSION),
+    success: createCmsSuccessData<CmsUserSession>(CMS_ADMIN_USER_SESSION),
+    editor: createCmsSuccessData<CmsUserSession>(CMS_EDITOR_USER_SESSION),
+    minimalProfile: createCmsSuccessData<CmsUserSession>(CMS_MINIMAL_USER_SESSION),
+    longContent: createCmsSuccessData<CmsUserSession>(CMS_LONG_CONTENT_USER_SESSION),
     invalidCredentials: createCmsError('invalidCredentials', 'Invalid identifier or password.'),
     validationError: createCmsError('validation', 'Validation failed', {
       errors: {
@@ -82,7 +82,7 @@ export const apiCmsAuthLoginEmulator: ApiResponseEmulatorItem = {
     cryptoUnavailable: createCmsError('cryptoUnavailable', 'Web Crypto API (crypto.subtle and crypto.getRandomValues) is unavailable.'),
     error: createCmsError('SERVER_ERROR', 'Internal server error'),
     serviceUnavailable: createCmsError('SERVICE_UNAVAILABLE', 'Authentication service is temporarily unavailable.'),
-    emptyData: createCmsSuccess<CmsUserSession | undefined>(undefined),
+    emptyData: { success: true, status: 'success' },
     warning: createCmsError('PARTIAL_WARNING', 'Authentication completed with warnings', { status: 'warning' }),
     malformed: {}
   }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
-import { GeoRef } from '@dxtmisha/functional'
+import { GeoRef, useMountedRef } from '@dxtmisha/functional'
 import {
   ApiResponseEmulator,
   Translate,
@@ -26,10 +26,7 @@ const EMULATOR_IDS = [
   'cms-auth-login',
   'cms-auth-me',
   'cms-auth-logout',
-  'cms-auth-logout-all',
-  'cms-auth-session-list',
-  'cms-auth-session-revoke',
-  'cms-auth-session-revoke-delete'
+  'cms-auth-logout-all'
 ] as const
 
 type EmulatorId = (typeof EMULATOR_IDS)[number]
@@ -64,11 +61,24 @@ const {
   logoutAllAuth
 } = useCmsAuth()
 
+const isClientMounted = useMountedRef()
 const remountKey = ref<number>(0)
 const isMounted = ref<boolean>(true)
 const activeLanguage = ref<DemoLanguage>('en')
 const lastActionResult = ref<string>('none')
 const emulatorVersion = ref<number>(0)
+
+const displayedAuthenticated = computed<boolean>(() => isClientMounted.value ? isUserAuthenticated.value : false)
+const displayedUser = computed<string>(() => (
+  isClientMounted.value && user.value
+    ? `${user.value.email} (${user.value.roles.join(', ') || 'no roles'})`
+    : 'none'
+))
+const displayedLoading = computed<string>(() => (
+  isClientMounted.value
+    ? `${authLoading.value} / ${userLoading.value}`
+    : 'false / false'
+))
 
 const emulatorInfos = computed<ApiResponseEmulatorInfo[]>(() => {
   void emulatorVersion.value
@@ -164,9 +174,9 @@ onUnmounted(() => {
             @click="handleLogoutAll"
           />
         </DemoFlex>
-        <DemoValue label="Authenticated" :value="isUserAuthenticated"/>
-        <DemoValue label="User" :value="user ? `${user.email} (${user.roles.join(', ') || 'no roles'})` : 'none'"/>
-        <DemoValue label="Loading (auth / user)" :value="`${authLoading} / ${userLoading}`"/>
+        <DemoValue label="Authenticated" :value="displayedAuthenticated"/>
+        <DemoValue label="User" :value="displayedUser"/>
+        <DemoValue label="Loading (auth / user)" :value="displayedLoading"/>
         <DemoValue label="Last Action" :value="lastActionResult"/>
       </D1Group>
 

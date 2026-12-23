@@ -31,6 +31,12 @@ export interface EmulatedCmsSuccessResponse<TData> {
   data: TData
 }
 
+/** Standard unwrapped emulated success payload matching `ApiDataReturn` (`toData: true`) / Развёрнутый успешный ответ эмулятора, соответствующий `ApiDataReturn` (`toData: true`) */
+export type EmulatedCmsUnwrappedSuccessResponse<TData extends object> = TData & {
+  success: true
+  status: 'success'
+}
+
 /** Standard emulated error/warning wrapper matching `CmsApiErrorResponse` and `isApiSuccess()` / Стандартная обёртка ошибки или предупреждения */
 export interface EmulatedCmsErrorResponse {
   success: false
@@ -71,6 +77,17 @@ export function createCmsSuccess<TData>(data: TData): EmulatedCmsSuccessResponse
     success: true,
     status: 'success',
     data
+  }
+}
+
+/** Creates an unwrapped success response matching `ApiDataReturn` (`toData: true`) / Создаёт развёрнутый успешный ответ, соответствующий `ApiDataReturn` (`toData: true`) */
+export function createCmsSuccessData<TData extends object>(
+  data: TData
+): EmulatedCmsUnwrappedSuccessResponse<TData> {
+  return {
+    ...data,
+    success: true,
+    status: 'success'
   }
 }
 

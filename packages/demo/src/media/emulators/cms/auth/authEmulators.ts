@@ -4,6 +4,9 @@ import { apiCmsAuthLoginEmulator } from './apiCmsAuthLoginEmulator'
 import { apiCmsAuthLogoutAllEmulator } from './apiCmsAuthLogoutAllEmulator'
 import { apiCmsAuthLogoutEmulator } from './apiCmsAuthLogoutEmulator'
 import { apiCmsAuthMeEmulator } from './apiCmsAuthMeEmulator'
+import { apiCmsAuthPasswordResetConfirmEmulator } from './apiCmsAuthPasswordResetConfirmEmulator'
+import { apiCmsAuthPasswordResetRequestEmulator } from './apiCmsAuthPasswordResetRequestEmulator'
+import { apiCmsAuthPasswordResetVerifyEmulator } from './apiCmsAuthPasswordResetVerifyEmulator'
 import { apiCmsAuthSessionListEmulator } from './apiCmsAuthSessionListEmulator'
 import { apiCmsAuthSessionRevokeEmulators } from './apiCmsAuthSessionRevokeEmulator'
 
@@ -13,6 +16,9 @@ export const authEmulators: ApiResponseEmulatorList = [
   apiCmsAuthLogoutEmulator,
   apiCmsAuthLogoutAllEmulator,
   apiCmsAuthMeEmulator,
+  apiCmsAuthPasswordResetRequestEmulator,
+  apiCmsAuthPasswordResetVerifyEmulator,
+  apiCmsAuthPasswordResetConfirmEmulator,
   apiCmsAuthSessionListEmulator,
   ...apiCmsAuthSessionRevokeEmulators
 ]

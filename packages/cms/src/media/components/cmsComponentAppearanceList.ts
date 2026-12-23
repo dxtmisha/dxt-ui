@@ -1,5 +1,6 @@
 import type { ComponentStorageList } from '@dxtmisha/functional'
 import { D1Alert } from '@dxtmisha/d1/D1Alert'
+import { D1Button } from '@dxtmisha/d1/D1Button'
 import { D1Header } from '@dxtmisha/d1/D1Header'
 
 /**
@@ -13,6 +14,34 @@ export const cmsComponentAppearanceList: ComponentStorageList = [
     component: D1Alert,
     props: {
       palette: 'red'
+    }
+  },
+  {
+    name: 'alert-success',
+    component: D1Alert,
+    props: {
+      palette: 'green'
+    }
+  },
+  {
+    name: 'alert-warning',
+    component: D1Alert,
+    props: {
+      palette: 'amber'
+    }
+  },
+  {
+    name: 'button-outline',
+    component: D1Button,
+    props: {
+      outline: true
+    }
+  },
+  {
+    name: 'button-text',
+    component: D1Button,
+    props: {
+      text: true
     }
   },
   {

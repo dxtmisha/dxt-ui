@@ -5,11 +5,18 @@ import { ComponentStorage } from '@dxtmisha/functional'
 
 const mockLoginAuth = vi.fn()
 const mockLoginLoading = ref(false)
+const mockIsUserAuthenticated = ref(false)
 
 vi.mock('../../../composables/useCmsAuth', () => ({
   useCmsAuth: () => ({
     authLoginLoading: mockLoginLoading,
     loginAuth: mockLoginAuth
+  })
+}))
+
+vi.mock('../../../composables/useCmsUser', () => ({
+  useCmsUser: () => ({
+    isUserAuthenticated: mockIsUserAuthenticated
   })
 }))
 
@@ -50,6 +57,7 @@ describe('CmsAuthorizationForm', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockLoginLoading.value = false
+    mockIsUserAuthenticated.value = false
     clearComponentStorage()
 
     ComponentStorage.addList([
@@ -142,6 +150,19 @@ describe('CmsAuthorizationForm', () => {
             }, alertProps.label)
           }
         })
+      },
+      {
+        name: 'alert-warning',
+        component: defineComponent({
+          props: ['label', 'palette', 'role'],
+          setup(alertProps) {
+            return () => h('div', {
+              'role': alertProps.role,
+              'data-palette': alertProps.palette,
+              'class': 'test-alert-warning'
+            }, alertProps.label)
+          }
+        })
       }
     ])
   })
@@ -155,7 +176,7 @@ describe('CmsAuthorizationForm', () => {
 
   it('submits trimmed identifier and password and clears password on success', async () => {
     const sessionData = { user: { id: 1, email: 'admin@example.com' }, session: { id: 10 } }
-    mockLoginAuth.mockResolvedValueOnce({ status: 'success', data: sessionData })
+    mockLoginAuth.mockResolvedValueOnce({ status: 'success', ...sessionData })
 
     const { host } = mountForm()
     const identifierInput = host.querySelector<HTMLInputElement>('input[name="identifier"]')!
@@ -277,7 +298,7 @@ describe('CmsAuthorizationForm', () => {
     expect(mockLoginAuth).not.toHaveBeenCalled()
   })
 
-  it('keeps cmsComponentBasicList pure without props and registers alert-error in cmsComponentList', () => {
+  it('keeps cmsComponentBasicList pure without props and registers alert-error and alert-warning in cmsComponentList', () => {
     for (const item of cmsComponentBasicList) {
       expect(item.props).toBeUndefined()
     }
@@ -285,5 +306,76 @@ describe('CmsAuthorizationForm', () => {
     const alertErrorEntry = cmsComponentList.find(item => item.name === 'alert-error')
     expect(alertErrorEntry).toBeDefined()
     expect(alertErrorEntry?.props).toEqual({ palette: 'red' })
+
+    const alertWarningEntry = cmsComponentList.find(item => item.name === 'alert-warning')
+    expect(alertWarningEntry).toBeDefined()
+    expect(alertWarningEntry?.props).toEqual({ palette: 'amber' })
+  })
+
+  it('hides the form and displays warning alert when user is already authenticated', async () => {
+    mockIsUserAuthenticated.value = true
+
+    const { host } = mountForm()
+    await nextTick()
+
+    expect(host.querySelector('form')).toBeNull()
+
+    const warning = host.querySelector('.test-alert-warning')
+    expect(warning).not.toBeNull()
+    expect(warning?.getAttribute('role')).toBe('status')
+    expect(warning?.getAttribute('aria-live')).toBe('polite')
+    expect(warning?.getAttribute('data-palette')).toBeNull()
+  })
+
+  it('uses blocked account translation key when login returns accountInactive error', async () => {
+    const errorResponse = { status: 'error', code: 'accountInactive', message: 'User account is blocked.' }
+    mockLoginAuth.mockResolvedValueOnce(errorResponse)
+
+    const { host } = mountForm()
+    const identifierInput = host.querySelector<HTMLInputElement>('input[name="identifier"]')!
+    const passwordInput = host.querySelector<HTMLInputElement>('input[name="password"]')!
+    const form = host.querySelector('form')!
+
+    identifierInput.value = 'blocked@example.com'
+    identifierInput.dispatchEvent(new Event('input'))
+    passwordInput.value = 'secret123'
+    passwordInput.dispatchEvent(new Event('input'))
+    await nextTick()
+
+    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    await Promise.resolve()
+    await nextTick()
+
+    const alert = host.querySelector('.test-alert')
+    expect(alert).not.toBeNull()
+    expect(alert?.textContent).toBe('cms-auth-error_blocked')
+  })
+
+  it('uses generic translation key for non-blocked error codes including rateLimited and nested error.code', async () => {
+    mockLoginAuth.mockResolvedValueOnce({ status: 'error', code: 'rateLimited', message: 'Too many attempts.' })
+
+    const { host } = mountForm()
+    const identifierInput = host.querySelector<HTMLInputElement>('input[name="identifier"]')!
+    const passwordInput = host.querySelector<HTMLInputElement>('input[name="password"]')!
+    const form = host.querySelector('form')!
+
+    identifierInput.value = 'admin@example.com'
+    identifierInput.dispatchEvent(new Event('input'))
+    passwordInput.value = 'secret123'
+    passwordInput.dispatchEvent(new Event('input'))
+    await nextTick()
+
+    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    await Promise.resolve()
+    await nextTick()
+
+    expect(host.querySelector('.test-alert')?.textContent).toBe('cms-auth-error')
+
+    mockLoginAuth.mockResolvedValueOnce({ status: 'error', error: { code: 'accountInactive', message: 'Blocked' } })
+    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    await Promise.resolve()
+    await nextTick()
+
+    expect(host.querySelector('.test-alert')?.textContent).toBe('cms-auth-error_blocked')
   })
 })

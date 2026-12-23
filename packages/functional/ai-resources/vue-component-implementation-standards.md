@@ -34,7 +34,7 @@ Core engineering, UI layout, styling, SSR, i18n, and accessibility rules for imp
     - `index.ts` — Entry point re-exporting `./types` and exporting the typed component (`export const <ComponentName>: DefineSetupFnComponent<...> = item`).
     - `types.ts` — Component contracts (`<ComponentName>Emits`, `<ComponentName>Slots`, `<ComponentName>Props`) and `<ComponentName>Defaults`.
     - `materials/prompt.md` — Must describe what the component is, its purpose, and behavior; also place any relevant reference materials (e.g., extracted from mockups/specs when available) into `materials/`.
-    - `subcomponents/.gitignore` — Directory for component-local subcomponents. Whenever a component can be decomposed into smaller parts following industry best practices, you MUST split its logic and UI into focused plain `.vue` files inside `subcomponents/`.
+    - `subcomponents/.gitignore` — Directory for component-local subcomponents. Always decompose multi-step, multi-region, or large components into focused plain `.vue` files inside `subcomponents/` (see "Mandatory Decomposition" below).
     - `wiki/<ComponentName>.mdx` — Storybook MDX documentation (must be populated with component documentation, not left as boilerplate).
     - `wiki/<ComponentName>.stories.ts` — Storybook Vue 3 stories (must be populated with component stories/examples, not left as boilerplate).
     - `wiki/prompt.md` — AI prompt instructions for component Wiki documentation.
@@ -54,7 +54,16 @@ Core engineering, UI layout, styling, SSR, i18n, and accessibility rules for imp
   - Always use unique stable `:key` values in `v-for` (never use the array index for dynamic/mutable lists).
   - Never place `v-if` and `v-for` on the same element (wrap with `<template v-if>` or filter via `computed`).
 - **Atomicity & Separation of Concerns**:
-  - Keep Vue components minimal and single-purpose; split large templates or mixed responsibilities into focused sub-components.
+  - **Mandatory Decomposition — Never Build Mega-Components**: Split a component into focused, single-purpose child `.vue` files inside `subcomponents/` (library) or adjacent component files (application) **before** writing code whenever **any** of the following triggers applies:
+    - **Multiple steps, modes, views, or tabs** exist in one component (e.g., `request` / `verify` / `confirm` / `success`) — extract **one subcomponent per step or mode**.
+    - **Distinct conditional or repeating UI regions** exist (e.g., an action bar switching buttons per state, a filter bar, a header/footer panel, or a complex row/card).
+    - **Size threshold**: the parent SFC would exceed **~150–200 total lines** or **~80 lines of `<template>`**.
+  - **Thin Parent Orchestrator**: Keep the root SFC responsible only for outer layout containers, composable wiring, translation lookups, state-driven conditional rendering of subcomponents, and top-level error/status presentation.
+  - **Subcomponent Contracts & Focus Delegation**:
+    - Name subcomponents in multi-word `PascalCase` prefixed with the parent domain (`<Parent><Role>.vue`, e.g., `CmsPasswordResetRequestStep.vue`, `CmsPasswordResetActions.vue`) with a matching `kebab-case` BEM root class.
+    - Pass data and localized labels down via explicit typed `props` and emit changes up via `emits` so each subcomponent stays pure and independently testable in Vitest and Storybook. Place subcomponent types in the parent's `types.ts` when the package forbids inline types inside `.vue` files.
+    - **Forbidden rationalization**: Never keep a multi-step or large form in a single SFC just to hold `useTemplateRef()` field refs in one file. Keep input refs local inside each subcomponent and expose narrow action methods via `defineExpose` (e.g., `focusField()`). After toggling a step with `v-if`, call `await nextTick()` before invoking an exposed focus method.
+    - When adding `subcomponents/`, add unit tests and dedicated Storybook `Test*` stories covering each subcomponent (see `@dxtmisha/scripts:componentWiki.md`).
   - **Logic Extraction to Composables (Applies to All Components)**:
     - Extract processing/business logic, reusable reactive state, and API calls outside the component into composables (hooks) placed in the project's designated composables directory (e.g., `src/composables/`), using `executeUseLocal`, `executeUseGlobal`, or `executeUseProvide` from `@dxtmisha/functional` for shared state/API orchestration rather than calling `useApi*` directly inside components.
     - If the logic is complex, split it into multiple focused composables instead of one monolithic hook.

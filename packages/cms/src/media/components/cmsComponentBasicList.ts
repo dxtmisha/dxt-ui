@@ -1,13 +1,19 @@
 import type { ComponentStorageList } from '@dxtmisha/functional'
+import { D1Actions } from '@dxtmisha/d1/D1Actions'
 import { D1Alert } from '@dxtmisha/d1/D1Alert'
 import { D1Block } from '@dxtmisha/d1/D1Block'
 import { D1Button } from '@dxtmisha/d1/D1Button'
 import { D1Form } from '@dxtmisha/d1/D1Form'
 import { D1Header } from '@dxtmisha/d1/D1Header'
 import { D1Input } from '@dxtmisha/d1/D1Input'
+import { D1InputCode } from '@dxtmisha/d1/D1InputCode'
+import { D1InputPhone } from '@dxtmisha/d1/D1InputPhone'
+import { D1MotionAxis } from '@dxtmisha/d1/D1MotionAxis'
 import { D1Section } from '@dxtmisha/d1/D1Section'
+import { D1SegmentControl } from '@dxtmisha/d1/D1SegmentControl'
 
 import { CmsAuthorizationForm } from '../../components/CmsAuthorizationForm'
+import { CmsPasswordResetForm } from '../../components/CmsPasswordResetForm'
 
 /**
  * Standard list of basic UI components for registration in `ComponentStorage`.
@@ -15,6 +21,10 @@ import { CmsAuthorizationForm } from '../../components/CmsAuthorizationForm'
  * Стандартный список базовых UI-компонентов для регистрации в `ComponentStorage`.
  */
 export const cmsComponentBasicList: ComponentStorageList = [
+  {
+    name: 'actions',
+    component: D1Actions
+  },
   {
     name: 'alert',
     component: D1Alert
@@ -44,7 +54,27 @@ export const cmsComponentBasicList: ComponentStorageList = [
     component: D1Input
   },
   {
+    name: 'input-code',
+    component: D1InputCode
+  },
+  {
+    name: 'input-phone',
+    component: D1InputPhone
+  },
+  {
+    name: 'motion-axis',
+    component: D1MotionAxis
+  },
+  {
+    name: 'password-reset-form',
+    component: CmsPasswordResetForm
+  },
+  {
     name: 'section',
     component: D1Section
+  },
+  {
+    name: 'segment-control',
+    component: D1SegmentControl
   }
 ]

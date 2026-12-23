@@ -16,6 +16,7 @@ export * from './classes/CmsUserItem'
 export * from './composables/useCmsAuth'
 export * from './composables/useCmsAuthForm'
 export * from './composables/useCmsPasswordReset'
+export * from './composables/useCmsPasswordResetForm'
 export * from './composables/useCmsUser'
 
 // Functions
@@ -35,3 +36,4 @@ export * from './types/cmsUserTypes'
 // Components
 export * from './components/CmsAuthorizationForm/index'
 export const CmsComponentOutlet = _CmsComponentOutlet
+export * from './components/CmsPasswordResetForm/index'
