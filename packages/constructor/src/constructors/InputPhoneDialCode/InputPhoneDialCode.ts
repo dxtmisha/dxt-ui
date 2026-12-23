@@ -4,6 +4,8 @@ import {
   type ConstrItems,
   DesignLogicAbstract,
   Geo,
+  GeoPhone,
+  isString,
   type ListSelectedList
 } from '@dxtmisha/functional'
 
@@ -78,7 +80,8 @@ export class InputPhoneDialCode extends DesignLogicAbstract<
       parameters: () => [
         () => this.i('event'),
         () => this.i('model'),
-        this.emits
+        this.emits,
+        () => this.i('status').isBlocked()
       ]
     },
     item: {
@@ -103,7 +106,7 @@ export class InputPhoneDialCode extends DesignLogicAbstract<
         'selected',
         this.emits,
         undefined,
-        computed(() => this.props.modelSelected || this.props.value || Geo.getCountry()),
+        computed(() => this.resolveSelected()),
         () => this.i('status').isBlocked()
       ]
     },
@@ -149,5 +152,49 @@ export class InputPhoneDialCode extends DesignLogicAbstract<
       showPhoneCode: true,
       ...this.i('events').binds
     }
+  }
+
+  /**
+   * Resolves the initial/reactive selected country from `selected`, `modelSelected`, or `value`,
+   * falling back to `Geo.getCountry()` when empty, whitespace-only, or unknown.
+   *
+   * Определяет выбранную страну из `selected`, `modelSelected` или `value`,
+   * возвращая `Geo.getCountry()` при пустом, пробельном или неизвестном коде.
+   * @returns valid selected country value / корректное выбранное значение страны
+   */
+  protected resolveSelected(): ListSelectedList {
+    const candidates = [this.props.selected, this.props.modelSelected, this.props.value]
+
+    for (const candidate of candidates) {
+      if (
+        candidate === undefined
+        || candidate === null
+        || candidate === ''
+        || candidate === false
+        || candidate === true
+      ) {
+        continue
+      }
+
+      if (isString(candidate)) {
+        const trimmed = candidate.trim()
+
+        if (!trimmed) {
+          continue
+        }
+
+        const countryCode = trimmed.split('-')[0] ?? trimmed
+
+        if (GeoPhone.get(trimmed) || GeoPhone.get(countryCode)) {
+          return trimmed
+        }
+
+        continue
+      }
+
+      return candidate
+    }
+
+    return Geo.getCountry()
   }
 }

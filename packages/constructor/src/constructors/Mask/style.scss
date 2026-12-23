@@ -95,9 +95,7 @@
 
   &__character {
     grid-area: 1 / 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: ui.v('??sys.align.flex');
+    display: block;
     overflow: hidden;
     white-space: nowrap;
     opacity: ui.v('??sys.opacity.all');
@@ -106,10 +104,10 @@
     pointer-events: none;
 
     max-width: 100%;
+    text-align: ui.v('??sys.align');
 
     &__item {
       @include ui.color(ui.v('??sys.color'), ui.v('??colorOpacity', 1));
-      flex-shrink: 0;
       pointer-events: none;
 
       &--placeholder {
@@ -151,9 +149,19 @@
     &--center {
       @include ui.initByCustom('sys.align', center);
       @include ui.initByCustom('sys.align.flex', center);
+    }
+  }
+
+  &--ltr {
+    &#{$this} {
+      @include ui.subclass('input') {
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
 
       @include ui.subclass('character') {
-        justify-content: center;
+        direction: ltr;
+        unicode-bidi: isolate;
       }
     }
   }
@@ -170,6 +178,7 @@
         @include ui.subclass('character') {
           direction: ltr;
           unicode-bidi: isolate;
+          text-align: left;
         }
       }
     }
@@ -185,6 +194,7 @@
         @include ui.subclass('character') {
           direction: rtl;
           unicode-bidi: isolate;
+          text-align: right;
         }
       }
     }

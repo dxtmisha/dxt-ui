@@ -150,6 +150,27 @@ export class Button extends DesignLogicAbstract<
       }
     }
 
+    const enabled = this.i('enabled')
+
+    if (this.tag === 'a') {
+      if (!enabled.isEnabled) {
+        return {
+          ...aria,
+          ...AriaStaticInclude.disabled(true),
+          ...(enabled.isDisabled ? { tabindex: '-1' } : {})
+        }
+      }
+
+      return aria
+    }
+
+    if (enabled.isReadonly && !enabled.isDisabled) {
+      return {
+        ...aria,
+        ...AriaStaticInclude.disabled(true)
+      }
+    }
+
     return aria
   }
 
@@ -163,7 +184,7 @@ export class Button extends DesignLogicAbstract<
     return {
       'type': this.props.type ?? (this.tag === 'button' ? 'button' : undefined),
       'data-value': this.props.value,
-      'disabled': this.i('enabled').isDisabledOrUndefined,
+      'disabled': this.tag === 'button' ? this.i('enabled').isDisabledOrUndefined : undefined,
       ...this.eventList,
       ...this.aria
     }
@@ -177,9 +198,11 @@ export class Button extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     const icon = this.callInstance('icon', item => item.isIcon(), false)
+    const loading = this.callInstance('progress', item => item.is, false)
     const skeletonClasses = this.callInstance('skeleton', item => item.classes)
     const classes: ConstrClassObject = {
       [this.naming.getStatusClass('icon')]: icon,
+      [this.naming.getStatusClass('loading')]: loading,
       [getClassTagAStatic(this.naming.getDesign())]: true
     }
 
@@ -199,7 +222,7 @@ export class Button extends DesignLogicAbstract<
   get eventList(): ConstrBind {
     const event = this.i('event')
     const events: ConstrBind = {
-      ...event.href,
+      ...(this.i('enabled').isEnabled ? event.href : {}),
       onClick: event.onClick
     }
 

@@ -108,6 +108,17 @@ describe('MaskMatch', () => {
       expect(maskMatch.filter('a🚀b🔥c')).toEqual(['🚀', '🔥'])
     })
 
+    it('should return false and skip invalid string regex patterns without throwing', () => {
+      mockProps.match = '['
+      specialItems.value = ['x']
+      vi.mocked(mockSpecial.getMatch).mockReturnValue(undefined)
+
+      expect(() => maskMatch.is('1', 'x')).not.toThrow()
+      expect(maskMatch.is('1', 'x')).toBe(false)
+      expect(() => maskMatch.filter('123')).not.toThrow()
+      expect(maskMatch.filter('123')).toEqual([])
+    })
+
     it('should isolate match configuration across separate instances', () => {
       const digitMatch = new MaskMatch({ match: /[0-9]/ }, () => mockSpecial)
       const upperMatch = new MaskMatch({ match: /[A-Z]/ }, () => mockSpecial)

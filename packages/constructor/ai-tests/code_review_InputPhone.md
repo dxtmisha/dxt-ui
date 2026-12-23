@@ -8,12 +8,12 @@
 ## 1. Executive Summary & Quality Score
 
 - **Оценка сущности:** **78 / 100 (`C`) → 95 / 100 (`A`) → 98 / 100 (`A`) → 99 / 100 (`A`, Fast Track)** *(повторный полный регресс `InputPhone`: перечитаны все 12 файлов исходников, исправлен 1 `P2` TSDoc `@param activeCountry` в `InputPhoneData.ts`, все 6 `P1` и 8 пунктов обзора закрыты и подтверждены)*
-- **Quality Gate:** `eslint` — `0` ошибок/предупреждений, `vue-tsc --noEmit -p packages/constructor/tsconfig.app.json` — `0` ошибок, `vitest` — **`55/55` файлов (`498/498` тестов, включая SSR, `InputPhone`, `InputPhoneDialCode`, `Mask`, `FieldSize`, `WindowEsc`, `ResizeObserverInstance`)**, Chromium-регресс — **`26/26` ✅ (`0` ⚠️, `0` ❌)**.
+- **Quality Gate:** `eslint` — `0` ошибок/предупреждений, `vue-tsc --noEmit` (`packages/constructor/tsconfig.json`, `packages/d1/tsconfig.json`) — `0` ошибок, `vitest` — **`62/62` файлов (`520/520` тестов, включая SSR, `InputPhone`, `InputPhoneDialCode`, `MenuCountry`, `Mask`, `FieldSize`, `WindowEsc`, `ResizeObserverInstance`)**, Chromium-регресс — **`26/26` ✅ (`0` ⚠️, `0` ❌)**.
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
 | Architecture & Modularity | A | Единый источник правды для `countryBlock` (`InputPhoneData.isCompletePhone()` / `getDetail()`), `InputPhoneFormat` делегирует в `InputPhoneData`, общий `ResizeObserverInstance`. |
-| Dependencies & Usages | A | Дублирование `countryBlock`-логики устранено; `InputPhoneDialCode` ещё не проходил отдельное полное ревью в `packages/constructor/ai-review.md`, `ResizeObserverInstance.ts` не добавлен в `src/library.ts` (`npm run library` не запрашивался). |
+| Dependencies & Usages | A | Дублирование `countryBlock`-логики устранено; `InputPhoneDialCode` проверен и добавлен в `packages/constructor/ai-review.md`, `ResizeObserverInstance.ts` не добавлен в `src/library.ts` (`npm run library` не запрашивался). |
 | Modernity vs Legacy | A | `ConstrItems`, `mergeProps`, `import type`, `DesignLifecycleAbstract`, `:dir(rtl)`/`:dir(ltr)` в `Button/style.scss`. |
 | Component / Class / Hook Design | A | Дедупликация эмитов в `InputPhoneEvent`, чистый `inputBinds` без дублирования `input.binds.class` в `InputPhoneDesign`, сохранённый `placeholder` в `Mask.ts`. |
 | Security | A | `hasKey` (`Object.hasOwn`), `try/catch` в `new RegExp(rule)`, XSS-строка экранирована в Chromium (`xssImgCount: 0`), `appendedPlus` без ReDoS (`lastIndexOf`). |
@@ -46,4 +46,3 @@
 ### Оставшиеся информационные `P3`-заметки
 
 - **`P3` (`ResizeObserverInstance.ts`):** не экспортирован из `packages/constructor/src/library.ts` (`npm run library` не запрашивался).
-- **`P3` (`InputPhoneDialCode`):** отдельный полный обзор в `packages/constructor/ai-review.md` ещё не проводился.

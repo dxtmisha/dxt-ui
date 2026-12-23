@@ -46,3 +46,5 @@ const selectedValue = ref('US')
 />
 
 > MenuCountry combines localized country metadata and flag rendering with full Menu popup and selection ergonomics.
+
+> **Multi-code countries (`showPhoneCode`):** For countries with multiple alternative dial codes (such as `DO` or `VA`), selectable items are rendered as nested group options whose `label` is `"+<code>"`. As a result, `selectedNames.value[0]` returns the selected dial code (for example, `"+1-809"` or `"+1-829"`) instead of the country name; use `selectedList.value[0]?.detail?.label` when you need the localized country name in the control slot.

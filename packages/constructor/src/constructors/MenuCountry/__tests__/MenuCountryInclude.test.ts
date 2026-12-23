@@ -25,9 +25,10 @@ describe('MenuCountryInclude', () => {
       showPhoneCode: true
     })
 
-    props.menuCountryAttrs = { showPhoneCode: true }
+    props.menuCountryAttrs = { showPhoneCode: true, disabled: true, showSearch: true }
     props.disabled = false
     expect(include.binds.value.disabled).toBe(false)
+    expect(include.binds.value.showSearch).toBe(true)
 
     props.countryList = ['RU', 'VN']
     expect(include.binds.value.list).toEqual(['RU', 'VN'])
@@ -36,10 +37,10 @@ describe('MenuCountryInclude', () => {
     expect(include.binds.value.disableFocusReturn).toBe(true)
 
     props.highlightLengthStart = 1
-    props.showSearch = true
+    props.showSearch = false
     props.filterMode = false
     expect(include.binds.value.highlightLengthStart).toBe(1)
-    expect(include.binds.value.showSearch).toBe(true)
+    expect(include.binds.value.showSearch).toBe(false)
     expect(include.binds.value.filterMode).toBe(false)
   })
 

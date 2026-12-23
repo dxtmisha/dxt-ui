@@ -1,6 +1,6 @@
 // ai-none
 
-import { computed, type ComputedRef, toRef } from 'vue'
+import { computed, type ComputedRef } from 'vue'
 import {
   forEach,
   type GeoFlagNational,
@@ -118,8 +118,12 @@ export class MenuCountryList {
 
   /**
    * Builds nested menu items for alternative phone dial codes of a country.
+   * For multi-code countries (for example, `DO` or `VA`), each nested item sets `label` to `"+<code>"`
+   * so `selectedNames[0]` returns the dial code (`"+1-809"` / `"+1-829"`), while the country name is stored in `detail.label`.
    *
    * Формирует вложенные элементы меню для альтернативных телефонных кодов страны.
+   * Для стран с несколькими кодами (например, `DO` или `VA`) каждый вложенный элемент задаёт `label` как `"+<code>"`,
+   * поэтому `selectedNames[0]` возвращает телефонный код (`"+1-809"` / `"+1-829"`), а название страны хранится в `detail.label`.
    * @param flag country flag item / элемент флага страны
    * @param codes list of phone dial codes / список телефонных кодов
    * @returns list of nested subcode menu items / список вложенных элементов подкодов
@@ -199,6 +203,12 @@ export class MenuCountryList {
    * @returns reactive list of national flag items / реактивный список элементов национальных флагов
    */
   protected initFlagList(): ComputedRef<GeoFlagNational[]> {
-    return this.flag().getNational(toRef(this.props, 'list'))
+    return this.flag().getNational(
+      computed(() => (
+        this.props.list && this.props.list.length > 0
+          ? this.props.list
+          : undefined
+      ))
+    )
   }
 }

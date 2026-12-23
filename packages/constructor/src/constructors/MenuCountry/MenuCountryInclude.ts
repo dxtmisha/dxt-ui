@@ -1,7 +1,7 @@
 // ai-none
 
 import { mergeProps, type Ref } from 'vue'
-import type { ConstrBind } from '@dxtmisha/functional'
+import { type ConstrBind, getObjectNoUndefined } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 import { MENU_EXPOSE_ITEMS } from '../Menu/basicTypes'
@@ -41,18 +41,30 @@ export class MenuCountryInclude extends ComponentIncludeAbstract<
    */
   protected override toBinds(): Partial<ConstrBind<MenuCountryProps>> {
     const props = this.getProps()
+    const mappedProps: Partial<ConstrBind<MenuCountryProps>> = {
+      ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
+      ...(props.disableFocusReturn !== undefined ? { disableFocusReturn: props.disableFocusReturn } : {}),
+      ...(props.countryList !== undefined && props.countryList.length > 0 ? { list: props.countryList } : {}),
+      ...(props.highlightLengthStart !== undefined ? { highlightLengthStart: props.highlightLengthStart } : {}),
+      ...(props.showSearch !== undefined ? { showSearch: props.showSearch } : {}),
+      ...(props.filterMode !== undefined ? { filterMode: props.filterMode } : {})
+    }
 
-    return mergeProps(
-      {
-        ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
-        ...(props.disableFocusReturn !== undefined ? { disableFocusReturn: props.disableFocusReturn } : {}),
-        ...(props.countryList !== undefined ? { list: props.countryList } : {}),
-        ...(props.highlightLengthStart !== undefined ? { highlightLengthStart: props.highlightLengthStart } : {}),
-        ...(props.showSearch !== undefined ? { showSearch: props.showSearch } : {}),
-        ...(props.filterMode !== undefined ? { filterMode: props.filterMode } : {})
-      },
-      super.toBinds()
+    const binds = mergeProps(
+      getObjectNoUndefined(this.getPropsAttrs() ?? {}),
+      mappedProps,
+      getObjectNoUndefined(this.getExtra() ?? {}),
+      { class: this.getClassName() }
     ) as Partial<ConstrBind<MenuCountryProps>>
+
+    if (this.hasInitElement) {
+      return {
+        ref: this.element,
+        ...binds
+      }
+    }
+
+    return binds
   }
 
   /**

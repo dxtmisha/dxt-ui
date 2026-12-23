@@ -6,7 +6,7 @@
 - **URL стенда:** `http://localhost:3002/component-input-phone` (`packages/demo/src/pages/components/DemoInputPhonePage.vue`, **CSR-режим** Vite с алиасами исходников `packages/constructor/src` и патчами `Button`/`Mask`/`InputPhone`; SSR-режим Nitro `:3000` в песочнице возвращает HTTP `500` из-за `EPERM`, SSR проверен через `InputPhone.ssr.test.ts` в Node; сборка `dist/` не выполнялась)
 - **Спецификация:** [test-cases.md](./test-cases.md)
 - **Связанное код-ревью:** [code_review_InputPhone.md](../code_review_InputPhone.md) · [code_review_ResizeObserverInstance.md](../code_review_ResizeObserverInstance.md) · [code_review_FieldSize.md](../code_review_FieldSize.md)
-- **Дата последнего полного регресса:** 2026-12-23 (UTC+7, расширенный полный регресс `InputPhone`: код-ревью всех 12 файлов + `55/55` Vitest + `26/26` сценариев Chromium)
+- **Дата последнего полного регресса:** 2026-12-23 (UTC+7, полный совместный регресс `InputPhoneDialCode` + `InputPhone`: аудит кода + `62/62` Vitest + `26/26` сценариев Chromium)
 - **Окружение:** Puppeteer headless `Chrome/160.0.8195.19` (Blink), macOS, `deviceScaleFactor: 1`, Light/Dark (`html.d1-dark`), LTR/RTL (`html[dir="rtl"]`), Dark+RTL, `1920×1080` / `1440×900` / `1024×768` / `768×1024` / `375×812` / `320×568`.
 - **Напоминание про iOS Simulator и cross-browser:** `xcrun simctl` недоступен (только Command Line Tools без Xcode) — проверка в iOS Simulator не выполнялась. Автоматизированный прогон выполнен только в Chromium (Firefox/WebKit не запускались).
 - **Сводка (`26` сценариев):**
@@ -71,8 +71,8 @@
 
 | ID | Scenario | Status | Actual Result | Screenshot |
 | --- | --- | --- | --- | --- |
-| `TC-LOG-001` | Консоль и сеть (базовый прогон) | ✅ | `3331` запрос, `failedRequestsCount: 0`, `consoleErrorsCount: 0`, `consoleWarningsCount: 0`. | - |
-| `TC-LOG-002` | Консоль и сеть (расширенный прогон) | ✅ | `1666` запросов, `failedRequestsCount: 0`, `consoleErrorsCount: 0`, `consoleWarningsCount: 0`. | - |
+| `TC-LOG-001` | Консоль и сеть (базовый прогон) | ✅ | `3327` запросов, `failedRequestsCount: 0`, `consoleErrorsCount: 0`, `consoleWarningsCount: 0`. | - |
+| `TC-LOG-002` | Консоль и сеть (расширенный прогон) | ✅ | `1664` запросов, `failedRequestsCount: 0`, `consoleErrorsCount: 0`, `consoleWarningsCount: 0`. | - |
 
 ---
 

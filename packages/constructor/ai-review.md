@@ -486,3 +486,14 @@ src/constructors/InputPhone/InputPhoneValidation.ts
 src/constructors/InputPhone/InputPhoneValue.ts
 src/constructors/InputPhone/InputPhone.ts
 src/constructors/InputPhone/InputPhoneDesign.tsx
+src/constructors/InputPhoneDialCode/InputPhoneDialCodeEvent.ts
+src/constructors/InputPhoneDialCode/InputPhoneDialCodeInclude.ts
+src/constructors/InputPhoneDialCode/InputPhoneDialCodeItem.ts
+src/constructors/InputPhoneDialCode/InputPhoneDialCodeStatus.ts
+src/constructors/InputPhoneDialCode/InputPhoneDialCode.ts
+src/constructors/InputPhoneDialCode/InputPhoneDialCodeDesign.tsx
+src/constructors/MenuCountry/MenuCountryEvent.ts
+src/constructors/MenuCountry/MenuCountryInclude.ts
+src/constructors/MenuCountry/MenuCountryList.ts
+src/constructors/MenuCountry/MenuCountry.ts
+src/constructors/MenuCountry/MenuCountryDesign.tsx

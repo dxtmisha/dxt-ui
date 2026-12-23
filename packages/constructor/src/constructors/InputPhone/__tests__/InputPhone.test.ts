@@ -372,7 +372,14 @@ const RealInputPhoneDialCode = defineComponent({
   inheritAttrs: false,
   props: {
     value: String,
-    modelSelected: [String, Number, Boolean, Array],
+    selected: {
+      type: [String, Number, Boolean, Array],
+      default: defaultsInputPhoneDialCode.selected
+    },
+    modelSelected: {
+      type: [String, Number, Boolean, Array],
+      default: defaultsInputPhoneDialCode.modelSelected
+    },
     labelType: String,
     iconArrowDown: [String, Object],
     disabled: Boolean,

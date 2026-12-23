@@ -34,6 +34,8 @@ export type InputPhoneDialCodePropsBasic<
     // Value
     /** Selected country code / Выбранный код страны */
     value?: string
+    /** Selected country code (v-model:selected) / Выбранный код страны (v-model:selected) */
+    selected?: ListSelectedList
 
     /** Display type for the selected country label: phone code, name, or none / Тип отображения метки выбранной страны: телефонный код, название или без метки */
     labelType?: 'name' | 'code' | 'none'
@@ -55,6 +57,7 @@ export type InputPhoneDialCodeProps = InputPhoneDialCodePropsBasic & InputPhoneD
  * Значение по умолчанию для свойства.
  */
 export const defaultsInputPhoneDialCode: InputPhoneDialCodeProps = {
+  selected: undefined,
   modelSelected: undefined,
   disableFocusReturn: true,
   highlightLengthStart: 1,

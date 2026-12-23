@@ -11,15 +11,13 @@ import { InputPhoneDialCode } from './InputPhoneDialCode'
 import type { ButtonPropsBasic } from '../Button'
 import type { MenuControlItem } from '../Menu'
 import type { MenuCountryPropsBasic } from '../MenuCountry'
-import {
-  type InputPhoneDialCodePropsBasic
-} from './props'
-import {
-  type InputPhoneDialCodeClasses,
-  type InputPhoneDialCodeComponents,
-  type InputPhoneDialCodeEmits,
-  type InputPhoneDialCodeExpose,
-  type InputPhoneDialCodeSlots
+import type { InputPhoneDialCodePropsBasic } from './props'
+import type {
+  InputPhoneDialCodeClasses,
+  InputPhoneDialCodeComponents,
+  InputPhoneDialCodeEmits,
+  InputPhoneDialCodeExpose,
+  InputPhoneDialCodeSlots
 } from './types'
 
 /**
@@ -148,8 +146,7 @@ export class InputPhoneDialCodeDesign<
       {},
       mergeProps(
         props.binds,
-        selectedList?.length ? this.item.i('item').getBinds(selectedList) : {},
-        { class: this.classes?.value.button }
+        selectedList?.length ? this.item.i('item').getBinds(selectedList) : {}
       ) as Partial<ConstrBind<ButtonPropsBasic>>,
       () => true
     )

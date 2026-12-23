@@ -375,7 +375,8 @@ export class Mask extends DesignLogicAbstract<
 
     return mergeProps(
       {
-        placeholder: ''
+        placeholder: '',
+        spellcheck: false
       },
       this.props.inputAttrs ?? {},
       {
@@ -404,9 +405,15 @@ export class Mask extends DesignLogicAbstract<
    * @returns CSS class object / объект CSS-классов
    */
   get classes(): ConstrClassObject {
+    const type = this.i('type')
+
     return {
       [this.naming.getStatusClass('value')]: this.i('characterLength').is(),
-      [this.naming.getStatusClass('end')]: this.i('right').isEnd()
+      [this.naming.getStatusClass('end')]: this.i('right').isEnd(),
+      [this.naming.getStatusClass('ltr')]: !this.props.dir && (
+        type.isCurrencyOrNumber()
+        || type.isDate()
+      )
     }
   }
 

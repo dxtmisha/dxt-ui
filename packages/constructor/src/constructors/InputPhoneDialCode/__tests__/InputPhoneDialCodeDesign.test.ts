@@ -105,7 +105,7 @@ describe('InputPhoneDialCodeDesign', () => {
       () => boolean
     ]
     expect(buttonAttrs).toMatchObject({
-      'class': 'd1-window__control d1-inputPhoneDialCode__button',
+      'class': 'd1-window__control',
       'aria-expanded': false,
       'onClick': controlClick
     })

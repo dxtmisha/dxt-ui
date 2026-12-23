@@ -185,6 +185,37 @@ describe('EventClickInclude', () => {
       expect(RouterItemRef.push).not.toHaveBeenCalled()
     })
 
+    it('should cancel href and to navigation on click and Enter when readonly or loading (with or without emits)', () => {
+      const emits = vi.fn()
+      const anchor = document.createElement('a')
+      anchor.setAttribute('href', '/profile')
+
+      for (const state of [{ readonly: true }, { loading: true }]) {
+        const enabled = new EnabledInclude(
+          { readonly: state.readonly },
+          state.loading ? () => ({ is: true }) as never : undefined
+        )
+
+        for (const props of [{ href: '/profile' }, { to: '/profile' }]) {
+          for (const handler of [emits, undefined]) {
+            const include = new EventClickInclude(props, () => enabled, handler)
+            const clickEvent = new MouseEvent('click', { cancelable: true })
+            Object.defineProperty(clickEvent, 'target', { value: anchor })
+            include.onClick(clickEvent)
+            expect(clickEvent.defaultPrevented).toBe(true)
+
+            const enterEvent = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })
+            Object.defineProperty(enterEvent, 'target', { value: anchor })
+            include.onKeydown(enterEvent)
+            expect(enterEvent.defaultPrevented).toBe(true)
+          }
+        }
+      }
+
+      expect(emits).not.toHaveBeenCalled()
+      expect(RouterItemRef.push).not.toHaveBeenCalled()
+    })
+
     it('should emit custom options on click only when enabled or when enabled manager is omitted', () => {
       const emits = vi.fn()
       const event = new MouseEvent('click')
@@ -541,7 +572,7 @@ describe('EventClickInclude', () => {
       const routerEvent = new MouseEvent('click', { cancelable: true })
       includeReadonly.onClick(routerEvent)
       expect(RouterItemRef.push).not.toHaveBeenCalled()
-      expect(routerEvent.defaultPrevented).toBe(false)
+      expect(routerEvent.defaultPrevented).toBe(true)
 
       const includeEnabled = new EventClickInclude({ to: { path: '/settings' } }, undefined, emits)
       const activeEvent = new MouseEvent('click', { cancelable: true })

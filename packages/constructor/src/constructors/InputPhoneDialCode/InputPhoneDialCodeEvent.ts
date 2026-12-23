@@ -30,11 +30,13 @@ export class InputPhoneDialCodeEvent {
    * @param event function returning click event helper / функция, возвращающая помощник события клика
    * @param model function returning model value helper / функция, возвращающая помощник значения модели
    * @param emits function called when an event is triggered / функция, вызываемая при возникновении события
+   * @param isBlocked optional function returning whether interaction is blocked / необязательная функция проверки блокировки взаимодействия
    */
   constructor(
     protected readonly event: () => EventClickInclude,
     protected readonly model: () => ModelValueInclude<ListSelectedList | undefined>,
-    protected readonly emits?: ConstrEmit<InputPhoneDialCodeEmits>
+    protected readonly emits?: ConstrEmit<InputPhoneDialCodeEmits>,
+    protected readonly isBlocked?: () => boolean
   ) {
   }
 
@@ -67,7 +69,8 @@ export class InputPhoneDialCodeEvent {
     options?: EventClickValue
   ): void => {
     if (
-      options?.type === 'group'
+      this.isBlocked?.()
+      || options?.type === 'group'
       || isArray(options?.value)
     ) {
       return
@@ -84,6 +87,10 @@ export class InputPhoneDialCodeEvent {
    * @param value new country code value / новое значение кода страны
    */
   readonly onUpdate = (value?: NumberOrStringOrBoolean): void => {
+    if (this.isBlocked?.()) {
+      return
+    }
+
     this.model().onUpdate(value)
     this.emits?.('updateValue', value)
   }

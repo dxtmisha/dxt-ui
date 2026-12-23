@@ -112,9 +112,9 @@
     }
   }
 
-  &--labelDir--ltr:dir(rtl),
+  [dir="rtl"] &--labelDir--ltr,
   .dir-rtl &--labelDir--ltr,
-  &--labelDir--rtl:dir(ltr),
+  [dir="ltr"] &--labelDir--rtl,
   .dir-ltr &--labelDir--rtl {
     @include ui.subclass('label') {
       &:has(~ #{$this}__icon):not(:has(~ #{$this}__trailing)) {

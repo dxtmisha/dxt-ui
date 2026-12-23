@@ -194,6 +194,13 @@ const toggleDynamicPayload = async (): Promise<void> => {
           <D1Button label="Icon Attrs" icon="tune" :icon-attrs="{ size: 'sm' }"/>
           <D1Button icon="settings" aria-label="Settings"/>
         </DemoFlex>
+        <DemoFlex align="center">
+          <D1Button label="+84" icon="flag" label-dir="ltr" text size="sm"/>
+          <D1Button label="+84" icon-trailing="flag" label-dir="ltr" text size="sm"/>
+          <D1Button label="+84" icon="flag" icon-trailing="expand_more" label-dir="ltr" text size="sm"/>
+          <D1Button label="مرحبا" icon="flag" label-dir="rtl" text size="sm"/>
+          <D1Button label="مرحبا" icon-trailing="flag" label-dir="rtl" text size="sm"/>
+        </DemoFlex>
       </D1Group>
 
       <D1Group label="Visual States & Combinations">
@@ -331,6 +338,9 @@ const toggleDynamicPayload = async (): Promise<void> => {
           <D1Button label="Router Link (String)" to="/component-button"/>
           <D1Button label="Span Role Button" tag="span" aria-label="Custom Span Button"/>
           <D1Button label="Span Disabled" tag="span" disabled aria-label="Disabled Span Button"/>
+          <D1Button label="Link Disabled" href="https://example.com" disabled target="_blank" rel="noopener noreferrer"/>
+          <D1Button label="Link Readonly" href="https://example.com" readonly target="_blank" rel="noopener noreferrer"/>
+          <D1Button label="Link Loading" href="https://example.com" loading target="_blank" rel="noopener noreferrer"/>
         </DemoFlex>
         <form @submit.prevent="handleFormSubmit" @reset="handleFormReset">
           <DemoFlex align="center">
