@@ -96,4 +96,11 @@ describe('WindowClient', () => {
     expect(windowClient.getX()).toBe(10)
     expect(windowClient.getY()).toBe(20)
   })
+
+  it('should treat -1 as a real coordinate once it is set', () => {
+    const client = new WindowClient(() => ({}) as any)
+    expect(client.is()).toBe(false)
+    expect(client.set(-1, -1).is()).toBe(true)
+    expect(client.reset().is()).toBe(false)
+  })
 })

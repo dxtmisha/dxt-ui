@@ -60,9 +60,9 @@ export type WindowEmitOptions = {
   /** Unique window identifier/ Уникальный идентификатор окна */
   id: string
   /** Window DOM element/ DOM элемент окна */
-  element: HTMLDivElement
+  element?: HTMLDivElement
   /** Control DOM element/ DOM элемент управления */
-  control: HTMLElement
+  control?: HTMLElement
   /** Window open state/ Состояние открытия окна */
   open: boolean
 }

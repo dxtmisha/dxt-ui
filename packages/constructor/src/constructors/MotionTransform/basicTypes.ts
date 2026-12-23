@@ -1,8 +1,15 @@
 import type { ConstrBind } from '@dxtmisha/functional'
 
-import type { AriaRoleControlPropsInclude } from '../../types/ariaTypes'
+import type { AriaList } from '../../types/ariaTypes'
 import type { MotionTransformEmits, MotionTransformExpose } from './types'
 import type { MotionTransformProps } from './props'
+
+/**
+ * Heading level of the head element.
+ *
+ * Уровень заголовка для элемента шапки.
+ */
+export type MotionTransformHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 
 /**
  * Options for MotionTransform events /
@@ -81,7 +88,7 @@ export type MotionTransformControlItem = {
   idBody: string
 
   /** Binding attributes for element / Атрибуты привязки для элемента */
-  binds: AriaRoleControlPropsInclude
+  binds: AriaList
 }
 
 /**

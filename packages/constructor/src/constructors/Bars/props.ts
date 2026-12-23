@@ -7,6 +7,7 @@ import type { SkeletonPropsInclude } from '../Skeleton'
 import type { LabelProps } from '../../types/labelTypes'
 import type { DescriptionProps } from '../../types/descriptionTypes'
 import type { TextClosePropsInclude } from '../../types/textTypes'
+import type { ModelUpdateHandler } from '../../types/modelTypes'
 
 /**
  * Token properties for Bars.
@@ -61,9 +62,9 @@ export type BarsPropsBasic<
     /** Whether the action mode model is active / Активна ли модель режима действия */
     'modelAction'?: boolean
     /** Event for updating the action mode status / Событие обновления статуса режима действия */
-    'onUpdate:action'?: (value: boolean) => void
+    'onUpdate:action'?: ModelUpdateHandler<boolean>
     /** Event for updating the action mode model status / Событие обновления статуса модели режима действия */
-    'onUpdate:modelAction'?: (value: boolean) => void
+    'onUpdate:modelAction'?: ModelUpdateHandler<boolean>
   }
 
 /**

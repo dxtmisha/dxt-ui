@@ -1,6 +1,6 @@
 // ai-none
 
-import { domQuerySelector, type DesignName, getElementId } from '@dxtmisha/functional'
+import { type DesignName, domQuerySelector, getElementId, isDomRuntime } from '@dxtmisha/functional'
 import { type WindowClassesList, WindowStatusControlItem, WindowStatusItem } from './basicTypes'
 
 /**
@@ -169,6 +169,18 @@ export class WindowClassesData {
    */
   findControl(): HTMLElement | undefined {
     return domQuerySelector<HTMLElement>(this.getSelectorControl())
+  }
+
+  /**
+   * Search and return all control elements of the current component.
+   *
+   * Поиск и возврат всех элементов управления текущего компонента.
+   * @returns list of control elements / список элементов управления
+   */
+  findControls(): HTMLElement[] {
+    return isDomRuntime()
+      ? Array.from(document.querySelectorAll<HTMLElement>(this.getSelectorControl()))
+      : []
   }
 
   /**

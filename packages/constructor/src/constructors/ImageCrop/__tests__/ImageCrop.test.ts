@@ -121,7 +121,8 @@ describe('ImageCrop (Integration)', () => {
     const app = createApp({
       render: () => h(
         Component,
-        { ...props, ...attrs },
+        // The listeners of ModelProps allow an array, which the typed overload of h() does not accept
+        { ...props, ...attrs } as Record<string, unknown>,
         withSlot ? { default: () => h('span', { 'data-testid': 'custom-overlay' }, 'Overlay') } : undefined
       )
     })

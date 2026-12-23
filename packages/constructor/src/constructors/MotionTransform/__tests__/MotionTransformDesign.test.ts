@@ -554,6 +554,50 @@ describe('MotionTransformDesign', () => {
       expect(designInstance.renderScrim()).toEqual([])
     })
 
+    it('should wrap the head in a heading only when headingLevel is set and keep toggling', async () => {
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      cleanups.push(() => container.remove())
+
+      const props = reactive<MotionTransformPropsBasic>({
+        ...defaultsMotionTransform,
+        animationShow: false
+      })
+
+      const Component = defineComponent({
+        setup() {
+          return new MotionTransformDesign<
+            MotionTransformComponents,
+            MotionTransformExpose,
+            MotionTransformClasses,
+            MotionTransformPropsBasic
+          >('d1.motionTransform', props).render()
+        }
+      })
+
+      const app = createApp(Component)
+      app.mount(container)
+      cleanups.push(() => app.unmount())
+      await nextTick()
+
+      expect(container.querySelector('[role="heading"]')).toBeNull()
+
+      props.headingLevel = 3
+      await nextTick()
+
+      const heading = container.querySelector('[role="heading"]') as HTMLElement
+      const head = heading.firstElementChild as HTMLElement
+
+      expect(heading.getAttribute('aria-level')).toBe('3')
+      expect(head.getAttribute('role')).toBe('button')
+      expect(head.getAttribute('aria-expanded')).toBe('false')
+
+      head.click()
+      await nextTick()
+
+      expect(head.getAttribute('aria-expanded')).toBe('true')
+    })
+
     it('should merge external class, style, and onTransitionend via mergeProps and emit update:open', async () => {
       const container = document.createElement('div')
       document.body.appendChild(container)
@@ -705,6 +749,82 @@ describe('MotionTransformDesign', () => {
       await nextTick()
 
       expect(designInstance.renderScrim()).toHaveLength(1)
+    })
+  })
+
+  describe('Close button', () => {
+    const mount = async (closeButton: boolean) => {
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      cleanups.push(() => container.remove())
+
+      const Button = defineComponent({
+        inheritAttrs: false,
+        props: { icon: { type: String, default: '' } },
+        setup: (props, { attrs }) => () => h('button', { ...attrs, 'data-icon': props.icon })
+      })
+
+      let designInstance!: MotionTransformDesign<
+        MotionTransformComponents,
+        MotionTransformExpose,
+        MotionTransformClasses,
+        MotionTransformPropsBasic
+      >
+
+      const Component = defineComponent({
+        setup() {
+          designInstance = new MotionTransformDesign<
+            MotionTransformComponents,
+            MotionTransformExpose,
+            MotionTransformClasses,
+            MotionTransformPropsBasic
+          >('d1.motionTransform', reactive<MotionTransformPropsBasic>({
+            ...defaultsMotionTransform,
+            closeButton,
+            inDom: true,
+            textClose: 'Dismiss'
+          }), {
+            components: { button: Button }
+          })
+
+          return designInstance.render()
+        }
+      })
+
+      const app = createApp(Component)
+      app.mount(container)
+      cleanups.push(() => app.unmount())
+      await nextTick()
+
+      const item = (designInstance as unknown as { item: MotionTransform }).item
+      const teleport = async (value: boolean) => {
+        item.i('state').teleport.value = value
+        await nextTick()
+      }
+      const button = () => document.querySelector('.d1-motionTransform__close > button')
+
+      return { teleport, button }
+    }
+
+    it('should render a labelled close button only while fullscreen', async () => {
+      const { teleport, button } = await mount(true)
+
+      expect(button()).toBeNull()
+
+      await teleport(true)
+      expect(button()?.getAttribute('aria-label')).toBe('Dismiss')
+      expect(button()?.getAttribute('data-icon')).toBe('close')
+      expect(button()?.classList.contains('d1-motionTransform--close')).toBe(true)
+
+      await teleport(false)
+      expect(button()).toBeNull()
+    })
+
+    it('should not render the close button without closeButton', async () => {
+      const { teleport, button } = await mount(false)
+
+      await teleport(true)
+      expect(button()).toBeNull()
     })
   })
 })

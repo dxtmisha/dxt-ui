@@ -33,6 +33,31 @@
 
 ---
 
+## Регресс 2026-12-23
+
+Перечитаны все 22 логических файла. **Оценка: A — 94 / 100.** `vitest` по `Window` 200/200, `eslint` и `vue-tsc --noEmit` без ошибок.
+
+### Исправлено
+- **`WindowVerification.ts`, `isNotBlockChildren()`** | `P1` (без изменения задуманного поведения). Селектор `[data-status="open"]` совпадал не только с вложенными окнами, но и с раскрытой группой `List` и открытой `NavigationRail`: клик по фону переставал закрывать окно. Воспроизведено в Chrome на сборке до исправления и в `WindowVerification.test.ts` (тест падал, после правки проходит). После пересборки `constructor` и `d1` исправление подтверждено в Chrome.
+```diff
+-      && !body?.querySelector('[data-status="open"], [data-status="flash"]')
++      && !body?.querySelector(
++        `.${this.classes().getClassStatus(WindowStatusItem.open)}, .${this.classes().getClassStatus(WindowStatusItem.flash)}`
++      )
+```
+
+### Изменения после прошлого ревью (не закоммичены)
+- `WindowEsc.ts`: окно с выключенным `active` больше не гасит `Escape`, его получает, например, список меню. Родительское окно по-прежнему не закрывается: проверка вершины стека стоит раньше.
+- `Window.ts`, `WindowClassesData.findControls()`, `TabIndexInclude`: возврат фокуса на элемент управления, если до открытия фокус был на `body`.
+
+### Открытые замечания
+- **`P2`, `WindowOpen.toggle` / `runToggle`.** Клик по `#control` во время анимации закрытия не открывает окно снова, а сразу завершает закрытие (проверено при 8, 30 и 60 мс после `Escape`; при 120 мс окно открывается). `set(true)` в этот момент открывает. Исправление меняет поведение, поэтому не внесено.
+- **`P3`, `WindowOpen.runToggle(true)`.** При повторном открытии во время закрытия `updateOldElement()` запоминает элемент внутри самого окна, и после следующего закрытия фокус может остаться на `body`. Выведено из кода, в браузере не воспроизводилось.
+- **`P3`, `WindowPersistent`.** `animationend` от дочернего элемента всплывает и может раньше снять класс анимации. Выведено из кода.
+- Одна аномалия из встроенной панели браузера (фокус на `.d1-window__body`, `aria-expanded` остаётся `true`) в headless Chrome не повторилась: 30 из 30 закрытий с задержками 0–200 мс прошли. Причина не установлена.
+
+---
+
 ## 1. Резюме и оценка качества
 
 **Итоговая оценка сущности `@dxtmisha/constructor/Window`:** **A — 95 / 100** *(после исправления всех `P1` и `P2`, включая регрессию `WindowOpen`, защиту `Escape` на `closeOnEsc: false` и контракт витрины `embedded`)*
@@ -89,3 +114,15 @@
 - **`properties.json:209, 232` (`P3`, исправлено):** `"body"` заменено на `"#body"` для единообразия со всеми остальными строками файла.
 - **`types.ts` & `index.ts`:** все слоты возвращают `any` (соответствует `ai-developer.md`), `// :classes [!]` не тронуты, реэкспорты полны (`22` файла + `props`, `types`, `basicTypes`).
 - **Кросс-файловое дублирование (`P2`, полностью исправлено):** чтение `--sys-type-body` через `getComputedStyle` и сопоставление режимов с fallback на `props.adaptive` (строго для собственного `getMain()`) централизованы в `WindowElement` (`getTypeBody`, `isMenuType`, `isStaticType`, `isTypeBodyMatch`) и переиспользованы во всех 4 классах (`WindowOpen.ts`, `WindowOrigin.ts`, `WindowStatic.ts`, `WindowVerification.ts`).
+
+### Исправления 2026-12-23 по замечаниям `Window`
+- Исправлено: повторное открытие во время закрытия; запасные таймеры для `transitionend` и `animationend`; пересчёт `location` при смене высоты тела; блокировка прокрутки по `documentElement.scrollHeight`; отрицательные координаты; `Shift+F10` для `contextmenu`; замена (а не смешивание) хуков `extra`/`windowAttrs`; необязательные `element`/`control` в `WindowEmitOptions`; кэш `slotData`; флаг заданных координат в `WindowClient`; `divider` только для `scrollbar`; значения по умолчанию `opening`/`closing`; `data-window-menu="modal"`.
+- Не изменялось: прямое `this.i('open').item` в `parameters` (конструкторы `ModelInclude` и `WindowEsc` принимают `Ref`).
+- Проверки: `212/212` тестов `Window`, `7221/7221` `constructor` и `d1`, ESLint и `vue-tsc` без ошибок; после пересборки в Chrome повторный клик открывает окно.
+
+## Повторный регресс 2026-12-23
+**Оценка: A (92/100).** Открытых `P0`/`P1` нет.
+
+- Открытые `P2`: (1) блокировка прокрутки не работает с контейнером `#teleports`; (2) исправлено: меню уезжает за экран вместе с кнопкой; (3) `getComputedStyle` и пересчёты на каждом кадре (принято разработчиком); (4) скачок на величину отступа у верхней границы; (5) соседи внутри `#teleports` без `aria-hidden`.
+- Открытые `P3`: двойной хук `closing` при переходе дольше `1000ms`; `animationend` дочернего элемента; фокус после повторного открытия (по коду); `window__control`; параметр `classes`; `initStyles()`; `event.keyCode`; `closest('body')` в Shadow DOM.
+- Проверки: `212/212` `Window`, ESLint, `vue-tsc`; Chrome и iOS Simulator.

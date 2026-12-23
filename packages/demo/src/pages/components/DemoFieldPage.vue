@@ -67,6 +67,9 @@ const blockedClickCount = ref<number>(0)
 const formEmail = ref<string>('')
 const formStatus = ref<string>('Not submitted')
 const isLifecycleMounted = ref<boolean>(true)
+const readonlyStepperValue = ref<number>(5)
+const limitedStepperValue = ref<string>('')
+const isHiddenFieldShown = ref<boolean>(false)
 
 const interactiveSummary = computed<string>(() => JSON.stringify({
   value: interactiveValue.value,
@@ -776,6 +779,27 @@ const handleFormReset = (): void => {
           <DemoValue label="Event Name" :value="eventName"/>
           <DemoValue label="Event Payload" :value="eventPayload"/>
           <DemoValue label="State" :value="interactiveSummary"/>
+        </DemoFlex>
+      </D1Group>
+
+      <D1Group label="Arrow Limits & Hidden Mount">
+        <DemoFlex direction="column">
+          <DemoBox data-testid="readonly-stepper-box">
+            <D1Input v-model="readonlyStepperValue" outlined readonly type="number" arrow="stepper" label="Readonly Stepper"/>
+            <DemoValue label="Readonly value" :value="readonlyStepperValue"/>
+          </DemoBox>
+
+          <DemoBox data-testid="limited-stepper-box">
+            <D1Input v-model="limitedStepperValue" outlined type="number" arrow="stepper" min="10" max="20" label="Stepper 10-20"/>
+            <DemoValue label="Limited value" :value="limitedStepperValue"/>
+          </DemoBox>
+
+          <DemoBox data-testid="hidden-field-box">
+            <D1Button label="Toggle hidden field" size="sm" outline @click="isHiddenFieldShown = !isHiddenFieldShown"/>
+            <div v-show="isHiddenFieldShown">
+              <D1Input model-value="199" outlined prefix="Total price $" suffix="USD" label="Mounted hidden"/>
+            </div>
+          </DemoBox>
         </DemoFlex>
       </D1Group>
 

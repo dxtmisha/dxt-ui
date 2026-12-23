@@ -16,6 +16,22 @@ import type {
   EventClickValue
 } from '../types/eventClickTypes'
 
+/** Selector of elements that handle activation keys themselves / Селектор элементов, которые сами обрабатывают клавиши активации */
+// An element with data-event-type passes its activation to the parent, so it is not a separate control
+const CONTROL_SELECTOR = [
+  'input',
+  'textarea',
+  'select',
+  'button',
+  'a[href]',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[role="button"]:not([data-event-type])',
+  '[role="link"]:not([data-event-type])',
+  '[role="checkbox"]:not([data-event-type])',
+  '[role="radio"]:not([data-event-type])',
+  '[role="switch"]:not([data-event-type])'
+].join(', ')
+
 /**
  * Base class for managing button events and click logic.
  * It handles standard browser clicks, keyboard interactions, router navigation, and emits click events.
@@ -159,6 +175,11 @@ export class EventClickInclude {
       return
     }
 
+    // A link that is not available at the moment (readonly, loading) must not open
+    if (this.isLinkBlocked()) {
+      event.preventDefault()
+    }
+
     if (this.emits) {
       if (options) {
         if (this.isEnabled()) {
@@ -208,6 +229,7 @@ export class EventClickInclude {
     if (
       event.isComposing
       || this.isDisabled()
+      || this.isTargetControl(event)
       || this.isTargetHref(event)
       || this.isNativeNavigation(event)
     ) {
@@ -247,6 +269,25 @@ export class EventClickInclude {
   }
 
   /**
+   * Checks whether the key was pressed in a control nested inside the element that listens to the event,
+   * so that the control keeps its native behavior.
+   *
+   * Проверяет, нажата ли клавиша в элементе управления внутри элемента, слушающего событие,
+   * чтобы этот элемент управления сохранил своё нативное поведение.
+   * @param event keyboard event object / объект события клавиатуры
+   * @returns true if a nested control must handle the key / true, если клавишу должен обработать вложенный элемент управления
+   */
+  protected isTargetControl(event: KeyboardEvent): boolean {
+    const control = (event.target as HTMLElement | null)?.closest?.(CONTROL_SELECTOR)
+
+    return Boolean(
+      control
+      && control !== event.currentTarget
+      && (event.currentTarget as Node | null)?.contains(control)
+    )
+  }
+
+  /**
    * Checks if the clicked target belongs to an `<a>` element matching this component's `href`.
    *
    * Проверяет, относится ли целевой элемент клика к элементу `<a>`, ссылка которого совпадает с собственным `href` компонента.
@@ -266,6 +307,16 @@ export class EventClickInclude {
     }
 
     return false
+  }
+
+  /**
+   * Checks whether the element is a link that cannot be opened now.
+   *
+   * Проверяет, является ли элемент ссылкой, которую сейчас нельзя открыть.
+   * @returns true if the link is blocked / true, если переход по ссылке заблокирован
+   */
+  protected isLinkBlocked(): boolean {
+    return Boolean(this.props?.to || this.props?.href) && !this.isEnabled()
   }
 
   /**

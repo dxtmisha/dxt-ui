@@ -1,4 +1,4 @@
-import type { Ref } from 'vue'
+import { computed, type Ref } from 'vue'
 import {
   type ConstrBind,
   type ConstrEmit,
@@ -11,12 +11,14 @@ import {
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ModelInclude } from '../../classes/ModelInclude'
 import { TabIndexInclude } from '../../classes/TabIndexInclude'
+import { TextInclude } from '../../classes/TextInclude'
 import { TeleportInclude } from '../../classes/TeleportInclude'
 import { WindowEsc } from '../Window'
 
 import { MotionTransformElement } from './MotionTransformElement'
 import { MotionTransformEvent } from './MotionTransformEvent'
 import { MotionTransformGo } from './MotionTransformGo'
+import { MotionTransformHidden } from './MotionTransformHidden'
 import { MotionTransformSize } from './MotionTransformSize'
 import { MotionTransformState } from './MotionTransformState'
 
@@ -38,6 +40,8 @@ export type MotionTransformConstructors = {
   event: typeof MotionTransformEvent
   /** Control actions manager constructor / Конструктор менеджера действий перехода */
   go: typeof MotionTransformGo
+  /** Background blocking constructor / Конструктор блокировки фона */
+  hidden: typeof MotionTransformHidden
   /** Model synchronization constructor / Конструктор синхронизации модели */
   model: typeof ModelInclude<boolean>
   /** Size calculation manager constructor / Конструктор менеджера расчёта размеров */
@@ -46,6 +50,8 @@ export type MotionTransformConstructors = {
   state: typeof MotionTransformState
   /** Tab index manager constructor / Конструктор менеджера таб-индекса */
   tabIndex: typeof TabIndexInclude
+  /** System text constructor / Конструктор системных текстов */
+  text: typeof TextInclude
   /** Teleport manager constructor / Конструктор менеджера телепорта */
   teleport: typeof TeleportInclude
 }
@@ -80,11 +86,11 @@ export class MotionTransform extends DesignLogicAbstract<
     },
     esc: {
       item: WindowEsc,
-      conditions: () => Boolean(this.props.clickOpen),
       parameters: () => [
-        this.i('state').open,
-        () => this.i('go').close(),
-        () => Boolean(this.props.clickOpen)
+        // Without click toggling only a fullscreen window is closed by Escape, as it covers every other control
+        computed(() => this.i('state').open.value
+          && (Boolean(this.props.clickOpen) || this.i('state').teleport.value)),
+        () => this.i('go').close()
       ]
     },
     event: {
@@ -99,6 +105,17 @@ export class MotionTransform extends DesignLogicAbstract<
     go: {
       item: MotionTransformGo,
       parameters: () => [
+        () => this.i('state')
+      ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
+    },
+    hidden: {
+      item: MotionTransformHidden,
+      parameters: () => [
+        () => this.i('element'),
         () => this.i('state')
       ]
     },
@@ -171,6 +188,8 @@ export class MotionTransform extends DesignLogicAbstract<
     )
 
     this.i('model')
+    this.i('hidden')
+    this.i('esc')
   }
 
   /**
@@ -190,12 +209,50 @@ export class MotionTransform extends DesignLogicAbstract<
         ...props,
         tabindex: 0,
         ...AriaStaticInclude.role('button'),
+        ...AriaStaticInclude.labelledby(this.props.ariaLabelledby),
+        ...AriaStaticInclude.describedby(this.props.ariaDescribedby),
         onKeydown: this.i('event').onKeydown,
         ...this.slotData.binds
       }
     }
 
     return props
+  }
+
+  /**
+   * Computed HTML attributes of the close button.
+   *
+   * Вычисляемые HTML-атрибуты кнопки закрытия.
+   * @returns element binding attributes / атрибуты привязки элемента
+   */
+  get bindsClose(): ConstrBind {
+    return {
+      key: 'button-close',
+      class: MotionTransformElement.getClassesList(this.naming.getName()).close,
+      icon: this.props.iconClose,
+      ...AriaStaticInclude.label(this.i('text').close)
+    }
+  }
+
+  /**
+   * Computed HTML attributes of the main element: a fullscreen window is a modal dialog.
+   *
+   * Вычисляемые HTML-атрибуты главного элемента: полноэкранное окно является модальным диалогом.
+   * @returns element binding attributes / атрибуты привязки элемента
+   */
+  get bindsMain(): ConstrBind {
+    if (!this.i('state').teleport.value) {
+      return {}
+    }
+
+    return {
+      ...AriaStaticInclude.role('dialog'),
+      ...AriaStaticInclude.modal(
+        true,
+        this.props.ariaLabelledby ?? (this.props.clickOpen ? this.i('element').idControl : undefined),
+        this.props.ariaDescribedby
+      )
+    }
   }
 
   /**

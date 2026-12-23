@@ -102,7 +102,7 @@ export class WindowHook {
       return await executePromise(this.props.opening)
     }
 
-    return false
+    return true
   }
 
   /**
@@ -116,6 +116,6 @@ export class WindowHook {
       return await executePromise(this.props.closing)
     }
 
-    return false
+    return true
   }
 }

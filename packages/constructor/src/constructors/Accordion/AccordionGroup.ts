@@ -67,10 +67,6 @@ export class AccordionGroup extends DesignLifecycleAbstract {
       })
     )
     this.setGroup(this.props.group)
-
-    if (this.open().open.value) {
-      this.closeOthers()
-    }
   }
 
   /**
@@ -108,8 +104,10 @@ export class AccordionGroup extends DesignLifecycleAbstract {
 
   /**
    * Registers this instance under the given group name, unregistering from the previous one.
+   * An already open instance closes the other open accordions of the new group.
    *
    * Регистрирует текущий экземпляр в указанной группе, удаляя его из предыдущей.
+   * Уже открытый экземпляр закрывает остальные открытые аккордеоны новой группы.
    * @param group target group name / целевое имя группы
    */
   protected setGroup(group?: string): void {
@@ -132,6 +130,10 @@ export class AccordionGroup extends DesignLifecycleAbstract {
 
       groupSet.add(this)
       this.registeredGroup = normalizedGroup
+
+      if (this.open().open.value) {
+        this.closeOthers()
+      }
     }
   }
 

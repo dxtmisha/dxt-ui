@@ -9,6 +9,7 @@ import type { WindowClassesData } from './WindowClassesData'
 import type { WindowElement } from './WindowElement'
 import type { WindowOpen } from './WindowOpen'
 
+import { WindowStatusItem } from './basicTypes'
 import type { WindowProps } from './props'
 
 /** Delay in milliseconds before verifying child window status / Задержка в миллисекундах перед проверкой статуса дочернего окна */
@@ -285,7 +286,10 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
     const body = this.classes().findBody()
 
     return !body?.querySelector(`.${this.classes().list.blockChildren}`)
-      && !body?.querySelector('[data-status="open"], [data-status="flash"]')
+      // Only windows block: a list or navigation rail with an expanded group also uses data-status
+      && !body?.querySelector(
+        `.${this.classes().getClassStatus(WindowStatusItem.open)}, .${this.classes().getClassStatus(WindowStatusItem.flash)}`
+      )
   }
 
   /**

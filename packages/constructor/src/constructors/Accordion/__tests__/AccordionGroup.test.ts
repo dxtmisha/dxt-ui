@@ -62,6 +62,32 @@ describe('AccordionGroup', () => {
     groupC.onUnmounted()
   })
 
+  it('should close the open neighbour as soon as an open accordion moves into its group', async () => {
+    const propsA = reactive<AccordionProps>({ group: 'epsilon' })
+    const propsB = reactive<AccordionProps>({ group: 'zeta' })
+
+    const openA = new AccordionOpen(propsA)
+    const openB = new AccordionOpen(propsB)
+
+    const groupA = new AccordionGroup(propsA, () => openA)
+    const groupB = new AccordionGroup(propsB, () => openB)
+
+    groupA.onMounted()
+    groupB.onMounted()
+    openA.sync(true)
+    openB.sync(true)
+    await nextTick()
+
+    propsB.group = 'epsilon'
+    await nextTick()
+
+    expect(openA.open.value).toBe(false)
+    expect(openB.open.value).toBe(true)
+
+    groupA.onUnmounted()
+    groupB.onUnmounted()
+  })
+
   it('should close other open accordions when mounting already open', () => {
     const propsA = reactive<AccordionProps>({ group: 'gamma', open: true })
     const propsB = reactive<AccordionProps>({ group: 'gamma', open: true })

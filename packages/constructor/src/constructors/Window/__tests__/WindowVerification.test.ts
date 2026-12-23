@@ -35,6 +35,7 @@ describe('WindowVerification', () => {
       findControlByElement: vi.fn(),
       findBody: vi.fn(),
       findBodyOther: vi.fn(),
+      getClassStatus: vi.fn((status: string) => `d1-window[data-status="${status}"]`),
       getSelectorControl: vi.fn().mockReturnValue('.d1-window__control'),
       list: {
         controlStatic: 'd1-window--control-static',
@@ -304,8 +305,18 @@ describe('WindowVerification', () => {
     await verification.update(mainElement)
     expect(mockOpen.toggle).not.toHaveBeenCalled()
 
+    // A list or navigation rail with an expanded group also uses data-status and does not block
+    const expandedGroup = document.createElement('div')
+    expandedGroup.dataset.status = 'open'
+    bodyElement.innerHTML = ''
+    bodyElement.appendChild(expandedGroup)
+    await verification.update(mainElement)
+    expect(mockOpen.toggle).toHaveBeenCalledTimes(1)
+    mockOpen.toggle.mockClear()
+
     // Blocked when body contains an open embedded child window ([data-status="open"] or "flash")
     const openChild = document.createElement('div')
+    openChild.className = 'd1-window'
     openChild.dataset.status = 'open'
     bodyElement.innerHTML = ''
     bodyElement.appendChild(openChild)

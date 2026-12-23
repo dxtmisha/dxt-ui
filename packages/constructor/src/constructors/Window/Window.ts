@@ -1,4 +1,4 @@
-import type { Ref } from 'vue'
+import { computed, type Ref } from 'vue'
 import {
   type ConstrBind,
   type ConstrClassObject,
@@ -287,7 +287,8 @@ export class Window extends DesignLogicAbstract<
         () => this.i('element').getBody(),
         undefined,
         () => Boolean(this.props.autoTabIndex),
-        () => !this.props.disableFocusReturn
+        () => !this.props.disableFocusReturn,
+        () => this.i('classesData').findControls()
       ]
     },
     teleport: {
@@ -344,6 +345,9 @@ export class Window extends DesignLogicAbstract<
 
     this.i('model')
   }
+
+  /** Cached control and binding data for slots / Кэшированные данные управления и привязки для слотов */
+  protected readonly controlItem = computed<WindowControlItem>(() => this.getControlItem())
 
   /**
    * Returns attributes for the main element.
@@ -403,6 +407,38 @@ export class Window extends DesignLogicAbstract<
    * @returns control and binding data for slots / данные управления и привязки для слотов
    */
   get slotData(): WindowControlItem {
+    return this.controlItem.value
+  }
+
+  /**
+   * Checks if the role is a menu.
+   *
+   * Проверяет, является ли роль меню.
+   * @returns boolean true if role is menu / true если роль является меню
+   */
+  isMenu(): boolean {
+    return this.props.role === 'menu'
+      || this.props.role === 'menuitemcheckbox'
+      || this.props.role === 'menuitemradio'
+  }
+
+  /**
+   * Checks if the component is rendered on client.
+   *
+   * Проверяет, отрендерен ли компонент на клиенте.
+   * @returns boolean true if rendered on client / true если компонент отрендерен на клиенте
+   */
+  isRender(): boolean {
+    return this.isMounted.value
+  }
+
+  /**
+   * Builds data for managing slot data.
+   *
+   * Собирает данные для управления данными слотами.
+   * @returns control and binding data for slots / данные управления и привязки для слотов
+   */
+  protected getControlItem(): WindowControlItem {
     const classes = this.i('classesData')
     const event = this.i('event')
     const open = this.i('open')
@@ -427,27 +463,5 @@ export class Window extends DesignLogicAbstract<
         )
       }
     }
-  }
-
-  /**
-   * Checks if the role is a menu.
-   *
-   * Проверяет, является ли роль меню.
-   * @returns boolean true if role is menu / true если роль является меню
-   */
-  isMenu(): boolean {
-    return this.props.role === 'menu'
-      || this.props.role === 'menuitemcheckbox'
-      || this.props.role === 'menuitemradio'
-  }
-
-  /**
-   * Checks if the component is rendered on client.
-   *
-   * Проверяет, отрендерен ли компонент на клиенте.
-   * @returns boolean true if rendered on client / true если компонент отрендерен на клиенте
-   */
-  isRender(): boolean {
-    return this.isMounted.value
   }
 }

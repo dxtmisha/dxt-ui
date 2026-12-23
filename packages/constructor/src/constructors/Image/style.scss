@@ -46,6 +46,11 @@
 
       @include ui.state('background') {
         @include ui.backgroundAsColor;
+
+        // A mask is painted by the background, which has to follow the dimmed color of the disabled state
+        @include ui.disabled(ui.$designsClassName) {
+          background-color: currentColor;
+        }
       }
     }
 

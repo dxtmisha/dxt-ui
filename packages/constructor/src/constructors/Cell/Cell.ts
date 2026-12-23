@@ -27,6 +27,9 @@ import type { CellClassesSub } from './basicTypes'
 import type { CellComponents, CellEmits, CellSlots } from './types'
 import type { CellProps } from './props'
 
+// Roles that express the selection with aria-selected, the others use aria-current
+const ROLES_SELECTABLE: readonly string[] = ['option', 'tab', 'row', 'gridcell', 'treeitem']
+
 /** Cell dependency constructors type / Тип конструкторов зависимостей Cell */
 export type CellConstructors = {
   /** Caption constructor / Конструктор подписи */
@@ -266,7 +269,11 @@ export class Cell extends DesignLogicAbstract<
    * @returns ARIA attributes object / объект ARIA-атрибутов
    */
   get aria(): AriaList {
-    return AriaStaticInclude.role(this.role)
+    return {
+      ...AriaStaticInclude.role(this.role),
+      ...AriaStaticInclude.disabled(this.isAriaDisabled()),
+      ...this.getAriaSelected()
+    }
   }
 
   /**
@@ -291,5 +298,36 @@ export class Cell extends DesignLogicAbstract<
     }
 
     return props
+  }
+
+  /**
+   * Checks whether an interactive cell has to be announced as disabled.
+   * A static cell carries no action, so it is not announced.
+   *
+   * Проверяет, нужно ли объявить интерактивную ячейку отключённой.
+   * У статичной ячейки нет действия, поэтому она не объявляется.
+   * @returns true if the action of the cell is unavailable / true, если действие ячейки недоступно
+   */
+  protected isAriaDisabled(): boolean {
+    return Boolean(this.props.dynamic || this.props.to || this.props.href)
+      && !this.i('enabled').isEnabled
+  }
+
+  /**
+   * Returns the ARIA attribute of the selected cell, according to its role.
+   *
+   * Возвращает ARIA-атрибут выбранной ячейки в соответствии с её ролью.
+   * @returns ARIA attributes / ARIA-атрибуты
+   */
+  protected getAriaSelected(): AriaList {
+    if (!this.props.selected) {
+      return {}
+    }
+
+    if (this.role && ROLES_SELECTABLE.includes(this.role)) {
+      return AriaStaticInclude.selected(true)
+    }
+
+    return AriaStaticInclude.current(true)
   }
 }

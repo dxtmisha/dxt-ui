@@ -65,3 +65,7 @@
 
 ### [P3] `WindowEvent.ts:245-247, 265-266` — приведение `event.target as HTMLElement` без проверки `instanceof Element`
 - При синтетических событиях на текстовом узле или `document` вызов `.closest()` в `WindowVerification` / `WindowFlash` выбросит `TypeError`. В обычных кликах браузера целью является `Element` (`HTMLElement`/`SVGElement`).
+
+## Повторный регресс 2026-12-23
+
+Исправлено: `Shift+F10` открывает контекстное окно у центра кнопки (проверено в Chrome); цель события проверяется через `instanceof Element`.

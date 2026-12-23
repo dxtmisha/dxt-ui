@@ -106,7 +106,7 @@ export class FieldIcons {
     return {
       'class': this.naming.getSubClass('previous'),
       'icon': this.props.arrowCarousel ? this.props.iconArrowLeft : this.props.iconMinus,
-      'disabled': this.props.disabled || this.props.disabledPrevious,
+      'disabled': this.props.disabled || this.props.readonly || this.props.disabledPrevious,
       'dynamic': true,
       'data-event-type': 'previous',
       'ariaLabel': this.props.arrowCarousel ? text.previous : text.decrement
@@ -125,7 +125,7 @@ export class FieldIcons {
     return {
       'class': this.naming.getSubClass('next'),
       'icon': this.props.arrowCarousel ? this.props.iconArrowRight : this.props.iconPlus,
-      'disabled': this.props.disabled || this.props.disabledNext,
+      'disabled': this.props.disabled || this.props.readonly || this.props.disabledNext,
       'dynamic': true,
       'data-event-type': 'next',
       'ariaLabel': this.props.arrowCarousel ? text.next : text.increment

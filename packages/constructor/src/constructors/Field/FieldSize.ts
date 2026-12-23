@@ -24,6 +24,8 @@ export class FieldSize extends FrameAbstract {
   /** Title offset position value / Значение позиции смещения заголовка */
   protected title: number = 0
 
+  protected resizeObserver?: ResizeObserver
+
   /**
    * Constructor for initializing FieldSize.
    *
@@ -49,7 +51,10 @@ export class FieldSize extends FrameAbstract {
     this.stopAll()
 
     this.registerWatch(
-      watch(this.element, () => this.update())
+      watch(this.element, () => {
+        this.initResizeObserver()
+        this.update()
+      })
     )
 
     if (isDomRuntime()) {
@@ -60,6 +65,7 @@ export class FieldSize extends FrameAbstract {
       )
     }
 
+    this.initResizeObserver()
     this.update()
   }
 
@@ -73,6 +79,7 @@ export class FieldSize extends FrameAbstract {
   override readonly onUnmounted = (): void => {
     this.stopAll()
     this.stopFrame()
+    this.disconnectResizeObserver()
   }
 
   /**
@@ -111,6 +118,36 @@ export class FieldSize extends FrameAbstract {
         this.make()
       }
     })
+  }
+
+  /**
+   * Stops watching the size of the field element.
+   *
+   * Прекращает отслеживание размера элемента поля.
+   */
+  protected disconnectResizeObserver(): void {
+    this.resizeObserver?.disconnect()
+    this.resizeObserver = undefined
+  }
+
+  /**
+   * Watches the size of the field element, so that a field mounted hidden is measured once it is shown.
+   *
+   * Отслеживает размер элемента поля, чтобы скрытое при монтировании поле измерялось после его показа.
+   */
+  protected initResizeObserver(): void {
+    this.disconnectResizeObserver()
+
+    const element = this.element.value
+
+    if (
+      element
+      && isDomRuntime()
+      && typeof ResizeObserver !== 'undefined'
+    ) {
+      this.resizeObserver = new ResizeObserver(() => this.update())
+      this.resizeObserver.observe(element)
+    }
   }
 
   /**

@@ -14,6 +14,14 @@ const eventPayload = ref<string>('No events triggered yet')
 const openManual = ref(false)
 const openModelOpen = ref(false)
 const openExternal = ref(false)
+const openFullscreen = ref(false)
+const fullscreenSelect = ref('')
+const fullscreenSelectList = [
+  { label: 'Hanoi', value: 'Hanoi' },
+  { label: 'Da Nang', value: 'Da Nang' },
+  { label: 'Ho Chi Minh', value: 'Ho Chi Minh' }
+]
+const fullscreenRows = 40
 const isLifecycleMounted = ref(true)
 
 const transformRef = ref<MotionTransformExpose | null>(null)
@@ -53,7 +61,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Search something... (Click to expand)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <D1Input label="Search query" icon="search" autofocus/>
           </template>
         </D1MotionTransform>
@@ -68,12 +79,69 @@ const statusValue = computed<string>(() => {
         </D1MotionTransform>
       </D1Group>
 
+      <D1Group label="Fullscreen (window mode, below the 2xl breakpoint)">
+        <DemoFlex>
+          <D1Button
+            data-testid="fullscreen-external"
+            label="Open from outside (v-model:open)"
+            @click.stop="openFullscreen = true"
+          />
+        </DemoFlex>
+        <D1MotionTransform
+          v-model:open="openFullscreen"
+          data-testid="fullscreen-main"
+          adaptive="plane2xl"
+        >
+          <template #head>
+            <span>Fullscreen With Controls</span>
+          </template>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" data-testid="fullscreen-close" label="Close" primary/>
+            </DemoFlex>
+            <D1Input label="Name" data-testid="fullscreen-input"/>
+            <D1Select v-model="fullscreenSelect" label="City" :option="fullscreenSelectList"/>
+            <DemoValue label="City" :value="fullscreenSelect || 'empty'"/>
+            <D1MotionTransform data-testid="fullscreen-nested" adaptive="plane2xl">
+              <template #head>
+                <span>Nested Fullscreen</span>
+              </template>
+              <template #body="{ classes: nestedClasses }">
+                <DemoFlex>
+                  <D1Button :class="nestedClasses.close" data-testid="nested-close" label="Close nested"/>
+                </DemoFlex>
+                <span>Escape must close only this inner window.</span>
+              </template>
+            </D1MotionTransform>
+            <p v-for="row in fullscreenRows" :key="row">Scrollable row {{ row }}</p>
+          </template>
+        </D1MotionTransform>
+        <DemoValue label="openFullscreen" :value="openFullscreen"/>
+
+        <D1MotionTransform
+          data-testid="fullscreen-instant"
+          close-button
+          adaptive="plane2xl"
+          :animation-show="false"
+        >
+          <template #head>
+            <span>Fullscreen Without Animation</span>
+          </template>
+          <template #body>
+            <span>The built-in close button is above (close-button).</span>
+          </template>
+        </D1MotionTransform>
+      </D1Group>
+
       <D1Group label="Animation Head Position">
         <D1MotionTransform animation-head-position="top">
           <template #head>
             <span>Top Anchor (Default) — Click to open</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>With animationHeadPosition="top", the head remains stationary at the top while the body content expands smoothly below it.</span>
           </template>
         </D1MotionTransform>
@@ -82,7 +150,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Bottom Reveal — Click to open</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>With animationHeadPosition="toBottom", the head element moves towards the bottom together with the revealed content.</span>
           </template>
         </D1MotionTransform>
@@ -93,7 +164,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Section Header (Always visible)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>In section mode, the head element stays visible alongside the body content, making it ideal for persistent section containers.</span>
           </template>
         </D1MotionTransform>
@@ -113,7 +187,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Adaptive Plane (planeSm — Static on sm and above)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Switches to static plane mode starting from sm breakpoint and above.</span>
           </template>
         </D1MotionTransform>
@@ -122,7 +199,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Adaptive Plane (planeMd — Static on md and above)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>This layout automatically switches to plane mode on medium screens and above, while providing smooth transform transitions on smaller screens.</span>
           </template>
         </D1MotionTransform>
@@ -131,7 +211,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Adaptive Plane (planeLg — Static on lg and above)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Switches to static plane mode starting from lg breakpoint and above.</span>
           </template>
         </D1MotionTransform>
@@ -140,7 +223,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Adaptive Plane (planeXl — Static on xl and above)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Switches to static plane mode starting from xl breakpoint and above.</span>
           </template>
         </D1MotionTransform>
@@ -149,7 +235,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Adaptive Plane (plane2xl — Static on 2xl and above)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Switches to static plane mode starting from 2xl breakpoint and above.</span>
           </template>
         </D1MotionTransform>
@@ -160,7 +249,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Click Open Enabled (Default — click header to toggle)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Header click opens and closes the content automatically.</span>
           </template>
         </D1MotionTransform>
@@ -178,7 +270,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Click Open Disabled (Header click ignored, use button above)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>This component ignores header clicks. It can only be toggled through external controls or v-model:open.</span>
           </template>
         </D1MotionTransform>
@@ -189,7 +284,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Auto Close Enabled (Default)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Clicking anywhere outside this container will automatically close it.</span>
           </template>
         </D1MotionTransform>
@@ -216,7 +314,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Ignore Selector (.demo-ignore-click)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Clicking the button above will NOT trigger auto-close because it matches the ignore-selector property.</span>
           </template>
         </D1MotionTransform>
@@ -233,7 +334,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Ignore by ID Selector (ignore="#demo-ignore-id-zone")</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Clicking the ignored ID button above keeps this panel open.</span>
           </template>
         </D1MotionTransform>
@@ -241,7 +345,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Ignore by HTMLElement Ref (:ignore="ignoreElementRef")</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Clicking the element ref button above keeps this panel open.</span>
           </template>
         </D1MotionTransform>
@@ -252,7 +359,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Animated Transition (Default)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Smooth height and position transition using requestAnimationFrame and CSS transforms.</span>
           </template>
         </D1MotionTransform>
@@ -261,7 +371,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Instant Toggle (animationShow: false)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Opens and closes immediately without transition delays.</span>
           </template>
         </D1MotionTransform>
@@ -272,7 +385,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Rendered In DOM (Always preserved)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>The content is always present in the DOM even when closed. This is essential for SSR pre-rendering, search indexing, and retaining form state.</span>
           </template>
         </D1MotionTransform>
@@ -281,7 +397,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Custom Tag: &lt;article&gt;</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>This body container is rendered using a semantic &lt;article&gt; tag instead of the default &lt;section&gt; element.</span>
           </template>
         </D1MotionTransform>
@@ -297,7 +416,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Conditional Mount Panel (v-if)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Verifies clean timer, animation frame, and global click listener cleanup on unmount.</span>
           </template>
         </D1MotionTransform>
@@ -343,7 +465,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>ARIA Labelled & Described Panel (Tab, Enter, Escape)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>This panel connects aria-labelledby and aria-describedby to external semantic elements and supports Enter/Escape keyboard flows.</span>
           </template>
         </D1MotionTransform>
@@ -354,7 +479,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>{{ '' }}0</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>0</span>
           </template>
         </D1MotionTransform>
@@ -363,7 +491,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Unicode & XSS Header: {{ unicodePayload }} | {{ xssPayload }}</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <div class="demo-motion-transform-page__wrap">
               <p>{{ unicodePayload }}</p>
               <p>{{ xssPayload }}</p>
@@ -400,7 +531,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Controlled via v-model:open</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>This component state is two-way synchronized with the openManual ref.</span>
           </template>
         </D1MotionTransform>
@@ -408,7 +542,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Controlled via v-model:model-open</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>This component state is two-way synchronized with the openModelOpen ref.</span>
           </template>
         </D1MotionTransform>
@@ -443,7 +580,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Programmatic Ref Control</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Controlled via exposed methods: toOpen, toClose, setOpen, and toggle. Inspecting state via getOpen() and isShow().</span>
           </template>
         </D1MotionTransform>
@@ -460,7 +600,10 @@ const statusValue = computed<string>(() => {
           <template #head>
             <span>Event Tracking (@update:open / @update:model-open / @transform / @transform-lite)</span>
           </template>
-          <template #body>
+          <template #body="{ classes }">
+            <DemoFlex>
+              <D1Button :class="classes.close" label="Close"/>
+            </DemoFlex>
             <span>Toggling this component emits update:open, update:modelOpen, transform and transform-lite events with trigger source options.</span>
           </template>
         </D1MotionTransform>

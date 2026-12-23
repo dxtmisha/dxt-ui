@@ -112,4 +112,22 @@ describe('WindowPersistent', () => {
 
     expect(() => persistent.onUnmounted()).not.toThrow()
   })
+
+  it('should allow the animation again when animationend never fires', async () => {
+    vi.useFakeTimers()
+    const main = document.createElement('div')
+    const persistent = new WindowPersistent(
+      { persistent: true },
+      () => ({ list: { persistent: 'persistent' } }) as any,
+      () => ({ getMain: () => main }) as any
+    )
+    persistent.onMounted()
+    persistent.on()
+    await vi.advanceTimersByTimeAsync(1100)
+
+    expect(persistent.item.value).toBe(false)
+    expect(main.classList.contains('persistent')).toBe(false)
+    persistent.onUnmounted()
+    vi.useRealTimers()
+  })
 })

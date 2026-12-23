@@ -247,10 +247,10 @@ describe('WindowDesign', () => {
 
     const contextNodes = designInstance.renderBodyContext()
     expect(contextNodes).toHaveLength(1)
+    expect(contextNodes[0]?.props).not.toHaveProperty('divider')
     expect(contextNodes[0]?.type).toBe('div')
     expect(contextNodes[0]?.props).toEqual(expect.objectContaining({
       'key': 'bodyContext',
-      'divider': true,
       'data-window-body': '1'
     }))
   })

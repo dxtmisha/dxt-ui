@@ -1,5 +1,31 @@
 @use "@dxtmisha/styles/properties" as ui;
 
+/// Styles only the own head, also inside the heading wrapper, never a nested MotionTransform
+/// Стилизует только собственную шапку (в том числе в обёртке заголовка), не затрагивая вложенные MotionTransform
+@mixin motionTransformHead {
+  > {
+    @include ui.subclass('head') {
+      @content;
+    }
+  }
+
+  > [role="heading"] > {
+    @include ui.subclass('head') {
+      @content;
+    }
+  }
+}
+
+/// Styles only the own body, never a nested MotionTransform
+/// Стилизует только собственное тело, не затрагивая вложенные MotionTransform
+@mixin motionTransformBody {
+  > {
+    @include ui.subclass('body') {
+      @content;
+    }
+  }
+}
+
 @mixin mixinMotionTransform {
   $this: &;
 
@@ -72,6 +98,19 @@
     position: fixed;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+
+    @include motionTransformBody {
+      > {
+        @include ui.subclass('close') {
+          position: sticky;
+          top: 0;
+          z-index: 1;
+          display: flex;
+          justify-content: flex-end;
+        }
+      }
+    }
     @include ui.inset();
     z-index: ui.v('??zIndex');
 
@@ -82,7 +121,7 @@
     @include ui.scale(ui.v('??sys.scale', 1));
     transform-origin: ui.v('??sys.left', auto) ui.v('??sys.top', auto);
 
-    @include ui.subclass('head') {
+    @include motionTransformHead {
       width: ui.v('??sys.head.width', auto);
 
       @include ui.scale(ui.v('??sys.head.scale', 1));
@@ -91,7 +130,7 @@
   }
 
   &[data-open="none"][data-show="none"] {
-    @include ui.subclass('body') {
+    @include motionTransformBody {
       display: none;
     }
   }
@@ -99,7 +138,7 @@
   &[data-show="show"] {
     overflow-y: hidden;
 
-    @include ui.subclass('head') {
+    @include motionTransformHead {
       overflow: hidden;
       transition: opacity 67ms linear 50ms, visibility 67ms linear 50ms;
 
@@ -112,7 +151,7 @@
   &[data-open="open"] {
     height: ui.v('??sys.body.height', auto);
 
-    @include ui.subclass('head') {
+    @include motionTransformHead {
       visibility: hidden;
       position: absolute;
       top: 0;
@@ -121,7 +160,7 @@
       opacity: 0;
     }
 
-    @include ui.subclass('body') {
+    @include motionTransformBody {
       position: static;
       opacity: 1;
 
@@ -129,7 +168,7 @@
     }
 
     &[data-show="show"] {
-      @include ui.subclass('head') {
+      @include motionTransformHead {
         transition: opacity 60ms linear 60ms, visibility 60ms linear 60ms;
       }
     }
@@ -153,7 +192,7 @@
   }
 
   &--section {
-    @include ui.subclass('head') {
+    @include motionTransformHead {
       visibility: visible;
       position: static;
       opacity: 1;
@@ -163,12 +202,12 @@
       transition-duration: ui.v('d.sys.transitionDuration.container.close');
     }
 
-    @include ui.subclass('body') {
+    @include motionTransformBody {
       position: static;
     }
 
     &[data-open="open"] {
-      @include ui.subclass('head') {
+      @include motionTransformHead {
         visibility: visible;
         position: static;
         opacity: 1;
@@ -184,17 +223,17 @@
 
   &--animationHeadPosition--toBottom:not([data-teleport="teleport"]):not(&--section) {
     &[data-show="show"] {
-      @include ui.subclass('head') {
+      @include motionTransformHead {
         position: absolute;
       }
     }
 
-    @include ui.subclass('body') {
+    @include motionTransformBody {
       top: auto;
       bottom: 0;
     }
 
-    @include ui.subclass('head') {
+    @include motionTransformHead {
       top: auto;
       bottom: 0;
     }

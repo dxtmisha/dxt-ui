@@ -197,7 +197,7 @@ describe('Field (unit)', () => {
       expect(instance.hasInstance('fieldMessage')).toBe(true)
 
       props.classic = false
-      expect(instance.describedby).toBe('pref-zero suf-zero bottom-hint')
+      expect(instance.describedby).toBe('pref-zero suf-zero bottom-hint top-counter')
     })
 
     it('should avoid instantiating progress from enabled when loading is falsy', () => {

@@ -30,6 +30,21 @@ describe('FieldArrowInclude', () => {
   })
 
   describe('Standard functional requirements (Happy path & Usage scenarios)', () => {
+    it('should return a value from outside of the range into the range', () => {
+      const arrow = new FieldArrowInclude(
+        { arrow: 'stepper', min: 10, max: 20 },
+        () => mockValue as unknown as FieldValueInclude
+      )
+
+      mockValue.number = 0
+      arrow.next()
+      expect(mockValue.set).toHaveBeenLastCalledWith('10')
+
+      mockValue.number = 150
+      arrow.previous()
+      expect(mockValue.set).toHaveBeenLastCalledWith('20')
+    })
+
     it('should detect arrow enabled state, carousel/stepper modes, and preserve return types', () => {
       const arrowStepper = new FieldArrowInclude(
         { arrow: 'stepper', arrowAlign: 'right' },

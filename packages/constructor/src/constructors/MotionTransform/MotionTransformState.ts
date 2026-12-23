@@ -17,6 +17,8 @@ const TRANSITION_RESET_DELAY_MS = 480
 export class MotionTransformState extends DesignLifecycleDelayAbstract {
   /** Pending target open state during animated transition / Ожидаемое целевое состояние открытия во время анимированного перехода */
   protected targetOpen?: boolean
+  /** Focus awaits the end of a change made without animation / Фокус ожидает завершения изменения без анимации */
+  protected focusPending = false
 
   /**
    * Constructor.
@@ -65,6 +67,12 @@ export class MotionTransformState extends DesignLifecycleDelayAbstract {
       this.startAnimationFrame(() => {
         this.open.value = this.getOpenProp()
         this.calculations()
+
+        // A window that is open from the start also takes the focus
+        if (this.teleport.value) {
+          this.focusPending = true
+          this.startTimeout(() => this.reset(), TRANSITION_RESET_DELAY_MS)
+        }
       })
     }
   }
@@ -152,6 +160,7 @@ export class MotionTransformState extends DesignLifecycleDelayAbstract {
       } else {
         this.targetOpen = undefined
         this.open.value = open
+        this.focusPending = true
         this.calculations()
       }
 
@@ -178,7 +187,11 @@ export class MotionTransformState extends DesignLifecycleDelayAbstract {
       this.make()
       this.tabIndex().toggle(this.open.value)
       this.size().reset()
+    } else if (this.focusPending) {
+      this.tabIndex().toggle(this.open.value)
     }
+
+    this.focusPending = false
 
     if (
       !this.open.value

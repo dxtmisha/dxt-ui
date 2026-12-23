@@ -206,6 +206,27 @@ describe('WindowEsc', () => {
     expect(outerCallback).not.toHaveBeenCalled()
   })
 
+  it('should leave Escape to later listeners while active is false', async () => {
+    const esc = new WindowEsc(openRef, undefined, () => false)
+    esc.onMounted()
+
+    openRef.value = true
+    await nextTick()
+
+    const listener = vi.fn()
+    document.body.addEventListener('keydown', listener)
+
+    const escapeEvent = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })
+    document.body.dispatchEvent(escapeEvent)
+
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(escapeEvent.defaultPrevented).toBe(false)
+    expect(openRef.value).toBe(true)
+
+    document.body.removeEventListener('keydown', listener)
+    esc.onUnmounted()
+  })
+
   it('should block outer window Escape while nested inner window has active = false until inner closes', async () => {
     const outerOpen = ref(false)
     const innerOpen = ref(false)
@@ -227,7 +248,7 @@ describe('WindowEsc', () => {
     innerOpen.value = true
     await nextTick()
 
-    // Protected inner layer (active = false) swallows Escape and keeps outer open
+    // Protected inner layer (active = false) ignores Escape and keeps outer open
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await nextTick()
     expect(innerCallback).not.toHaveBeenCalled()

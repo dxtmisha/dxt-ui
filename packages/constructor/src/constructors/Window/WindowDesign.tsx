@@ -139,13 +139,12 @@ export class WindowDesign<
     const binds = {
       'key': 'bodyContext',
       'class': this.classes?.value.bodyContext,
-      'divider': this.props.divider,
       'data-window-body': '1'
     }
 
     return this.item.callInstance(
       'scrollbar',
-      item => item.render(this.renderDefault, binds),
+      item => item.render(this.renderDefault, { ...binds, divider: this.props.divider }),
       () => [
         h(
           'div',

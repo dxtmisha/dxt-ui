@@ -201,6 +201,12 @@ describe('Accordion (Unit)', () => {
       expect(emitSpy.mock.calls.filter(([name]) => name === 'update:modelOpen')).toHaveLength(1)
     })
 
+    it('should pass headingLevel to MotionTransform', () => {
+      const { accordion } = createMountedAccordion({ headingLevel: 4 })
+
+      expect(accordion.getMotionTransformExtra().headingLevel).toBe(4)
+    })
+
     it('should support constructor injection overrides', () => {
       class CustomHead extends AccordionHead {}
 

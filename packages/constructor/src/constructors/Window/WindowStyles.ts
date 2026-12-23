@@ -72,16 +72,15 @@ export class WindowStyles extends DesignLifecycleAbstract {
    */
   updateType(isMenu: boolean): void {
     const element = this.element().getMain()
+    const type = isMenu ? 'menu' : 'modal'
 
     if (
-      element && (
-        (isMenu && (element.dataset.windowMenu !== 'menu'))
-        || (!isMenu && (element.dataset.windowMenu === 'menu'))
-      )
+      element
+      && element.dataset.windowMenu !== type
     ) {
       const teleportElement = element.parentElement
 
-      element.dataset.windowMenu = isMenu ? 'menu' : 'modal'
+      element.dataset.windowMenu = type
 
       if (
         teleportElement

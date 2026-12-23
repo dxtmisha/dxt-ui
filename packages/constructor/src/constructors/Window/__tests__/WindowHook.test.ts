@@ -51,10 +51,10 @@ describe('WindowHook', () => {
     expect(result).toBe(true)
   })
 
-  it('should return false if opening is not defined', async () => {
+  it('should return true if opening is not defined', async () => {
     const windowHook = new WindowHook({} as WindowProps)
     const result = await windowHook.after(true)
-    expect(result).toBe(false)
+    expect(result).toBe(true)
   })
 
   it('should call closing when after(false) is invoked', async () => {
@@ -66,9 +66,9 @@ describe('WindowHook', () => {
     expect(result).toBe(true)
   })
 
-  it('should return false if closing is not defined', async () => {
+  it('should return true if closing is not defined', async () => {
     const windowHook = new WindowHook({} as WindowProps)
     const result = await windowHook.after(false)
-    expect(result).toBe(false)
+    expect(result).toBe(true)
   })
 })

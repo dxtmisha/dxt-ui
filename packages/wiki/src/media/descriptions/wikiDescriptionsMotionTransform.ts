@@ -17,6 +17,7 @@ export const wikiDescriptionsMotionTransform: StorybookComponentsDescriptionItem
       'size measurement and CSS variable updates for smooth animations',
       'teleport control for window-like behavior and off-DOM rendering',
       'click/close/auto-close handling with ignore areas',
+      'fullscreen mode as a modal dialog with an optional close button',
       'programmatic API for open/close/toggle and state transitions',
       'designed to be embedded into higher-level components (Window, Dropdown, etc.)'
     ],
@@ -25,6 +26,7 @@ export const wikiDescriptionsMotionTransform: StorybookComponentsDescriptionItem
       'измерение размеров и обновление CSS‑переменных для плавных анимаций',
       'управление телепортацией для «оконного» поведения и рендера вне DOM',
       'обработка кликов/закрытия/автозакрытия с зонами игнорирования',
+      'полноэкранный режим в виде модального диалога с опциональной кнопкой закрытия',
       'программный API для open/close/toggle и переходов состояний',
       'предназначена для встраивания в компоненты верхнего уровня (Window, Dropdown и т. п.)'
     ]
@@ -281,6 +283,30 @@ export const wikiDescriptionsMotionTransform: StorybookComponentsDescriptionItem
           await expect(root).toHaveAttribute('data-open', 'none')
           await expect(toggleButton).toHaveTextContent('Toggle (false)')
         })
+      `
+    },
+
+    {
+      id: 'MotionTransformCloseButton',
+      name: {
+        en: 'Close button (fullscreen)',
+        ru: 'Кнопка закрытия (полный экран)'
+      },
+      template: `
+        <div class="wiki-storybook-flex-column">
+          <DesignComponent close-button adaptive="plane2xl">
+            <template #head>
+              <div class="wiki-storybook-item--padding">
+                <h4>Open fullscreen</h4>
+              </div>
+            </template>
+            <template #body>
+              <div class="wiki-storybook-item--padding">
+                <p>The close button is shown while the component is open fullscreen (window narrower than the 2xl breakpoint).</p>
+              </div>
+            </template>
+          </DesignComponent>
+        </div>
       `
     },
 
@@ -773,6 +799,8 @@ export const wikiDescriptionsMotionTransform: StorybookComponentsDescriptionItem
 <Canvas of={Component.MotionTransformIgnore}/>
 <StorybookDescriptions componentName={'MotionTransform'} type={'v-model'}/>
 <Canvas of={Component.MotionTransformVModel}/>
+<StorybookDescriptions componentName={'MotionTransform'} type={'closeButton'}/>
+<Canvas of={Component.MotionTransformCloseButton}/>
     `,
     events: `
 <StorybookDescriptions componentName={'MotionTransform'} type={'events'}/>

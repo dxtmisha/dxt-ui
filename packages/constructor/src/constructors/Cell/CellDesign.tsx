@@ -129,6 +129,8 @@ export class CellDesign<
     return h(
       this.item.tag,
       mergeProps(
+        // Without the type a button cell would submit the surrounding form; attributes can override it
+        this.item.tag === 'button' ? { type: 'button' } : {},
         this.getAttrs(),
         this.item.binds,
         {

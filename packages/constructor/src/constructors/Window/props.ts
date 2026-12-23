@@ -66,7 +66,7 @@ export type WindowPropsBasic<
     closing?(): NormalOrPromise<boolean>
 
     /** Style/ Стили */
-    /** Whether to enable the context menu/ Включено ли контекстное меню */
+    /** Whether to enable the context menu/ Включено ли контекстное меню. Shift+F10 opens it from the keyboard/ С клавиатуры открывается по Shift+F10 */
     contextmenu?: boolean
     /** Whether to enable static mode/ Включен ли статический режим */
     staticMode?: boolean

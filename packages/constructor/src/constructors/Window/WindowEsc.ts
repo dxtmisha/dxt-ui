@@ -157,13 +157,14 @@ export class WindowEsc extends DesignLifecycleAbstract {
     }
 
     if (this.isEsc(event)) {
-      event.preventDefault()
-      event.stopPropagation()
-      event.stopImmediatePropagation()
-
+      // An inactive window leaves the event to other listeners, such as the list of a menu
       if (!executeFunction(unref(this.active))) {
         return
       }
+
+      event.preventDefault()
+      event.stopPropagation()
+      event.stopImmediatePropagation()
 
       if (this.on) {
         this.on()

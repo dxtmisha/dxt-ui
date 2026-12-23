@@ -2,76 +2,100 @@
 
 ## 1. Краткое резюме
 
-- **Цель тестирования:** `packages/constructor/src/constructors/Accordion` (после добавления пропа `group`, выделения `AccordionGroup.ts` и `:autoClose="false"` на стенде `Programmatic Control`)
-- **Демо-страница:** `http://localhost:3001/component-accordion` (`packages/demo/src/pages/components/DemoAccordionPage.vue`)
-- **Ревизия:** локальные правки поверх `4a07558b2` + пересборка `@dxtmisha/constructor` и `@dxtmisha/d1`
-- **Дата и время полного регрессионного прогона:** `2026-12-20T21:20–21:22+07:00`
-- **Окружение:** встроенный Chromium-webview (macOS), viewport `1440×900`, `375×812` (ранее также `768×1024`, `320×568`), светлая тема, `dir="ltr"`.
-- **Ограничения окружения:**
-  1. Проверка выполнена в Vite SPA (`http://localhost:3001/component-accordion`); SSR покрыт `Accordion.ssr.test.ts` (`7/7` passed).
-  2. Firefox, WebKit и нативный Safari в данной сессии не запускались.
-- **Сводка прогона (20 кейсов):**
-  - ✅ Пройдено: **20** (`TC-VIS-001`–`006`, `TC-INT-001`–`005`, `TC-BND-001`, `TC-RSP-001`–`003`, `TC-A11Y-001`–`003`, `TC-LOG-001`–`002`)
-  - ⚠️ Частично / предупреждение: **0**
-  - ❌ Провалено: **0**
-
----
+- **Вывод:** оба дефекта `P1` исправлены, открытых дефектов нет; остаются два замечания.
+- **Ревизия:** `19d66d009` + исправления `P1` + демо-кейс `Interactive Header Content`
+- **Дата:** 2026-12-23, +07:00
+- **URL:** `http://localhost:3001/component-accordion`
+- **Окружение:** Chrome 159 headless (Puppeteer), встроенный браузер, iOS Simulator `iPhone 17` (iOS 27.3, Safari; только рендер и тап)
+- **Ширины:** `1440`, `1024`, `768`, `375`, `320`
+- **Не проверено:** Firefox, desktop WebKit, скринридеры, zoom 200%, forced-colors; клавиатура и `click` в iOS Safari
+- **Итог (24 кейсов):** ✅ 22 · ❌ 0 · ⚠️ 2 (после правок перепройдены `TC-INT-004`, `006`, `007`, `TC-A11Y-001`, `002`)
 
 ## 2. Базовая матрица
 
-### VIS — Визуальный рендеринг и соответствие дизайн-системе
+### VIS
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-VIS-001` | Базовый рендеринг и числовые форматы | ✅ | `Default Accordion`, `Label Only`, `2048`/`99999` отрендерены ровно без обрезки. | ![TC-VIS-001](./screenshots/TC-VIS-001-top-chromium-1440x900.png) |
-| `TC-VIS-002` | Разделители `divider` между соседними аккордеонами | ✅ | Чёткие разделительные линии между соседними `divider: true` (`d1-accordion--divider`, `data-divider="divider"`); на `Without Divider` линии нет (`data-divider: null`). | ![TC-VIS-002](./screenshots/TC-INT-005-groups-chromium-1440x900.png) |
-| `TC-VIS-003` | Статические и динамические состояния | ✅ | Все статические состояния и 4 переключателя (`Disabled`, `Loading`, `Skeleton`, `Divider`) работают чисто. | ![TC-VIS-003](./screenshots/TC-VIS-003-states-icons-chromium-1440x900.png) |
-| `TC-VIS-004` | Иконки и `iconArrowDown` | ✅ | Красное сердце `favorite`, синяя стрелка `expand_circle_down`, `null` скрывает обе иконки. | ![TC-VIS-004](./screenshots/TC-VIS-003-states-icons-chromium-1440x900.png) |
-| `TC-VIS-005` | Пользовательские слоты и scoped `default` | ✅ | `Custom Label Slot`, `caption`, `description`, `New` badge и scoped-метаданные корректны. | — |
-| `TC-VIS-006` | Палитры заголовка через `cellAttrs` | ✅ | Все 6 заголовков (`Blue`, `Slate`, `Indigo`, `Green`, `Amber`, `Red`) отрендерены в своих цветах. | ![TC-VIS-006](./screenshots/TC-VIS-006-palettes-chromium-1440x900.png) |
+| `TC-VIS-001` | Базовый рендер и числа | ✅ | Без обрезки | [1440](./screenshots/TC-RSP-1440.png) |
+| `TC-VIS-002` | Разделители | ✅ | Есть у `divider: true`, нет без него | [группы](./screenshots/TC-INT-005-groups.png) |
+| `TC-VIS-003` | Состояния | ✅ | Переключатели работают; `cellAttrs.focus: true` даёт подложку фокуса (стиль `focus` в `D1Cell`) | [skeleton](./screenshots/TC-VIS-003-skeleton.png) |
+| `TC-VIS-004` | Иконки | ✅ | Строка, объект, своя стрелка, `null` | [иконки](./screenshots/TC-VIS-004-icons.png) |
+| `TC-VIS-005` | Слоты | ✅ | `label`, `caption`, `description`, `trailing`, scoped `default` | [слоты](./screenshots/TC-VIS-005-slots.png) |
+| `TC-VIS-006` | Палитры | ✅ | Все шесть применяются | [палитры](./screenshots/TC-VIS-006-palettes.png) |
+| `TC-VIS-007` | Тёмная тема, RTL | ✅ | Переполнения нет | [dark](./screenshots/TC-VIS-007-dark.png), [rtl](./screenshots/TC-VIS-007-rtl.png) |
 
-### INT — Функциональное поведение и интерактивные состояния
-
-| ID | Сценарий | Статус | Фактический результат | Скриншот |
-| --- | --- | --- | --- | --- |
-| `TC-INT-001` | `v-model:open` и `v-model:model-open` | ✅ | Оба режима двусторонне синхронны (кнопка ↔ заголовок ↔ `aria-expanded` ↔ `Value`). | — |
-| `TC-INT-002` | Программное управление (`expose`) | ✅ | С `:autoClose="false"` все методы (`toOpen`, повторный `setOpen(true)` — идемпотентно, `toClose`, `toggle`×2, `setOpen(true)`, `setOpen(false)`) работают идеально. | — |
-| `TC-INT-003` | `clickOpen: false`, `autoClose: false`, `v-if` lifecycle | ✅ | `clickOpen: false` открывается только кнопкой; `autoClose: false` не закрывается внешним кликом; `Unmount`/`Mount` чистые. | — |
-| `TC-INT-004` | Эмиссия событий (`Interactive Event Tracker`) | ✅ | За клик открытия и за клик закрытия логируются ровно по **4 уникальных события** (`update:modelOpen`, `update:open`, `transformLite`, `transform`), **0 дублей**. | ![TC-INT-004](./screenshots/TC-INT-004-events-history-chromium-1440x900.png) |
-| `TC-INT-005` | Разделение авто-закрытия по группам (`group`) | ✅ | `Group A — Item 1` + `Group B — Item 1` открыты одновременно; при открытии `Group A — Item 2` автоматически закрывается `Group A — Item 1` (`aria-expanded="false"`), а `Group B — Item 1` остаётся открытым (`aria-expanded="true"`). | ![TC-INT-005](./screenshots/TC-INT-005-groups-chromium-1440x900.png) |
-
-### BND — Граничные значения и безопасность
+### INT
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-BND-001` | Пустые, `0`, отрицательные/дробные, длинный токен, Unicode, XSS, `280px` | ✅ | Все кейсы чистые (`0` внедрённых тегов); стрелка пустого `<D1Accordion />` прижата к правому краю. | ![TC-BND-001](./screenshots/TC-RSP-002-boundary-chromium-375x812.png) |
+| `TC-INT-001` | `v-model:open`, `v-model:model-open` | ✅ | Кнопка и заголовок синхронны | - |
+| `TC-INT-002` | `expose` | ✅ | `toOpen`, `toClose`, `toggle`, `setOpen` | - |
+| `TC-INT-003` | `clickOpen: false`, `autoClose`, `v-if`, `Escape` | ✅ | Соответствует ожиданиям | - |
+| `TC-INT-004` | События трансформации и модели | ✅ | По четыре события без дублей | - |
+| `TC-INT-005` | Группы | ✅ | Закрывается только сосед по группе | [группы](./screenshots/TC-INT-005-groups.png) |
+| `TC-INT-006` | `click`/`clickLite` | ✅ | Текст, стрелка, `Enter`, `Space`: по одному событию | - |
+| `TC-INT-007` | Поле и кнопка в заголовке | ✅ | `hello world` вводится; кнопка с `--none` реагирует на `Enter`/`Space`, панель не переключается | [поле](./screenshots/TC-INT-006-header-input.png) |
 
-### RSP — Адаптивность
+### BND
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-RSP-001` | Десктоп `1440×900` | ✅ | Без горизонтального переполнения. | ![TC-RSP-001](./screenshots/TC-INT-005-groups-chromium-1440x900.png) |
-| `TC-RSP-002` | Планшет `768×1024` и мобильный `375×812` | ✅ | На `375×812` без переполнения (`bodyWidth=360`, `mainWidth=336`, `longDesc=272×100`, `narrow=254`). | ![TC-RSP-002](./screenshots/TC-RSP-002-boundary-chromium-375x812.png) |
-| `TC-RSP-003` | Узкий мобильный `320×568` | ✅ | Без переполнения (`mainWidth=281`, `longDesc=217`, `narrow=254`). | ![TC-RSP-003](./screenshots/TC-RSP-003-mobile-chromium-320x568.png) |
+| `TC-BND-001` | Пустые, длинные, Unicode, XSS | ✅ | Внедрённых тегов `0`, переполнения нет | [320](./screenshots/TC-RSP-320.png) |
 
-### A11Y — Доступность (WCAG 2.2 AA & WAI-ARIA)
+### RSP
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+| --- | --- | --- | --- | --- |
+| `TC-RSP-001` | `1440`, `1024` | ✅ | Переполнение `0` | [1024](./screenshots/TC-RSP-1024.png) |
+| `TC-RSP-002` | `768`, `375` | ✅ | Переполнение `0`; тап в iOS Safari открывает панель | [375](./screenshots/TC-RSP-375.png) |
+| `TC-RSP-003` | `320` | ✅ | Переполнение `0`, высота заголовка от `40px` | [320](./screenshots/TC-RSP-320.png) |
+
+### A11Y
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+| --- | --- | --- | --- | --- |
+| `TC-A11Y-001` | Один триггер, `Enter`/`Space` | ✅ | Вложенных `role="button"` нет | - |
+| `TC-A11Y-002` | `disabled`, `clickOpen: false` | ✅ | Не фокусируются; у `disabled` есть `role="button"` и `aria-disabled="true"` | - |
+| `TC-A11Y-003` | ARIA-ссылки и `id` | ✅ | Дублей и битых ссылок нет | - |
+| `TC-A11Y-004` | Фокус, reduced motion, контраст | ⚠️ | Фокус `solid 4px`, анимация отключается; описания в цветных палитрах ниже `4.5:1` (WCAG 1.4.3) | [фокус](./screenshots/TC-A11Y-004-focus.png) |
+
+Контраст описаний (`14px`): blue `3.56`, slate `4.58`, indigo `3.80`, green `3.12`, amber `3.18`, red `3.75`. Это палитры D1 на демо, а не логика конструктора.
+
+### LOG
 
 | ID | Сценарий | Статус | Фактический результат |
 | --- | --- | --- | --- |
-| `TC-A11Y-001` | Семантика триггера, уникальность `id`, вложенные `role="button"` | ✅ | `id="ui-10007-control"` (`count === 1`), единственный `role="button"` и `tabindex="0"` на `.d1-motionTransform__head`; внутренний элемент без дублей. `Enter` и `Space` переключают `aria-expanded`. |
-| `TC-A11Y-002` | `disabled` и `clickOpen: false` | ✅ | `role=null` и `tabindex=null` на обоих элементах. |
-| `TC-A11Y-003` | `aria-labelledby`, `aria-describedby` и пустой `<D1Accordion />` | ✅ | Пустой аккордеон без висящих ссылок; кастомные ID привязаны (`count: 1`). |
+| `TC-LOG-001` | Консоль и сеть | ✅ | В прогоне Chrome ошибок, предупреждений и ответов `>= 400` нет |
+| `TC-LOG-002` | SSR | ⚠️ | `Accordion.ssr.test.ts` проходит; гидрация в браузере отдельно не проверялась |
 
-### LOG — Консоль, сеть и SSR
+## 3. Активные дефекты
 
-| ID | Сценарий | Статус | Фактический результат |
+Нет. Исправления описаны в [code_review_AccordionHead.md](../code_review_AccordionHead.md).
+
+## 4. История
+
+Отчёт от 2026-12-20 отмечал `20/20`: кейс событий не требовал `click`, поэтому отсутствие этих событий не было замечено.
+
+### Регрессионный прогон 2026-12-23 (после исправлений `P1`)
+
+- **Chrome 159 headless:** повторены все прежние сценарии. Открытие, группы, `v-model`, `expose`, ARIA, `320`–`1440`, тёмная тема, RTL, анимация, XSS: без расхождений; в консоли и сети ошибок нет.
+- **Сравнение скриншотов:** `11` из `14` совпадают попиксельно. Отличия: введённый пробел в поле заголовка (ожидаемо) и две области до `56px` (фокус, skeleton).
+- **iOS Simulator `iPhone 17`:** в поле заголовка пробел вводится, `Return` не переключает панель.
+- **Потребители `EventClickInclude`:** `Cell`, `ListItem`, `Chip`, `Button` отвечают на `Enter`/`Space`; в `Input`, `Textarea`, `InputSearch`, `Select` пробел вводится.
+- **Наблюдение вне Accordion:** на странице `Select` после `Enter` значение поля в части прогонов становится `js`, в части остаётся набранным. Причина не разбиралась.
+- **Не проверено:** Firefox, desktop WebKit, скринридеры, zoom 200%, forced-colors.
+
+### Регресс после пересборки с `headingLevel` (2026-12-23)
+
+`constructor` и `d1` пересобраны. Chrome 159 headless и iOS Simulator `iPhone 17`.
+
+| ID | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- |
-| `TC-LOG-001` | Консоль, предупреждения Vue и сеть | ✅ | `0` ошибок консоли, `0` предупреждений Vue, `50` сетевых запросов (`>= 400`: `0`). |
-| `TC-LOG-002` | SSR-изоморфизм | ✅ | `Accordion.ssr.test.ts` — `7/7` passed. |
+| `TC-INT-008` | ✅ | До переноса открыты оба, после закрыт только `Target Group Item` | [перенос](./screenshots/TC-INT-008-group-move.png) |
+| `TC-A11Y-005` | ✅ | Chrome и iOS: заголовок уровня `5` с именем только по названию; в Chrome описание передаётся отдельно | [заголовок](./screenshots/TC-A11Y-005-heading.png) |
 
----
+- Прежние сценарии повторены без расхождений; в консоли ошибок нет.
+- Отличия скриншотов `1440`–`375` вызваны сдвигом прокрутки из-за новых групп на демо.
+- **Не проверено:** Firefox, desktop WebKit, скринридеры, zoom 200%, forced-colors.
 
-## 3. Журнал регрессии
-
-- **`TC-INT-002` (закрыт):** после добавления `:autoClose="false"` в `DemoAccordionPage.vue` для стенда `Programmatic Control` повторный клик `setOpen(true)` на открытом аккордеоне стал идемпотентным — статус изменён с `⚠️` на `✅`.
-- **`TC-INT-005` (новый):** полностью подтверждён в живом браузере после пересборки `constructor` + `d1` и выделения `AccordionGroup.ts`.

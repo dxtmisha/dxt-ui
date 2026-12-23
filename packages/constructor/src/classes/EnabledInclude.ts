@@ -23,6 +23,8 @@ export class EnabledInclude {
     protected readonly props: EnabledProps & {
       /** Dynamic interactive state / Динамическое интерактивное состояние */
       dynamic?: boolean
+      to?: unknown
+      href?: string
     },
     protected readonly progress?: () => ProgressInclude | undefined
   ) {
@@ -68,6 +70,9 @@ export class EnabledInclude {
     return Boolean(
       !('dynamic' in this.props)
       || this.props.dynamic
+      // A link has its own action even without the dynamic flag
+      || this.props.to
+      || this.props.href
     )
   }
 

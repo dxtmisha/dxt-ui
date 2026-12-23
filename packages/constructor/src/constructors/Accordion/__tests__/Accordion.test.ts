@@ -84,7 +84,13 @@ const MotionTransformMock = defineComponent({
     'tag': String
   },
   emits: ['transform', 'transformLite'],
-  setup(props, { attrs, slots }) {
+  setup(props, { attrs, emit, slots }) {
+    const toggle = (event: Event) => {
+      if (props.clickOpen !== false) {
+        emit('transform', event, { type: 'head', open: !props.open })
+      }
+    }
+
     return () => h(
       props.tag ?? 'div',
       {
@@ -101,7 +107,13 @@ const MotionTransformMock = defineComponent({
             'id': 'mock-head-id',
             'role': props.clickOpen === false ? undefined : 'button',
             'tabindex': props.clickOpen === false ? undefined : 0,
-            'aria-expanded': props.clickOpen === false ? undefined : (props.open ? 'true' : 'false')
+            'aria-expanded': props.clickOpen === false ? undefined : (props.open ? 'true' : 'false'),
+            'onClick': (event: MouseEvent) => toggle(event),
+            'onKeydown': (event: KeyboardEvent) => {
+              if (event.key === 'Enter') {
+                toggle(event)
+              }
+            }
           },
           slots.head?.({
             isOpen: props.open,
@@ -327,7 +339,7 @@ describe('Accordion (Unified Component)', () => {
   })
 
   describe('User Interaction & Event Emission', () => {
-    it('should emit click events when header cell is clicked or Enter is pressed', async () => {
+    it('should emit click events once when the header is clicked or Enter is pressed', async () => {
       const emitSpy = vi.fn()
       const { container } = mountAccordion(
         {
@@ -344,8 +356,8 @@ describe('Accordion (Unified Component)', () => {
       head.click()
       await nextTick()
 
-      expect(emitSpy).toHaveBeenCalledWith('click', expect.anything(), expect.anything())
-      expect(emitSpy).toHaveBeenCalledWith('clickLite', expect.anything())
+      expect(emitSpy.mock.calls.filter(([name]) => name === 'click')).toHaveLength(1)
+      expect(emitSpy.mock.calls.filter(([name]) => name === 'clickLite')).toHaveLength(1)
 
       emitSpy.mockClear()
       head.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
@@ -484,7 +496,6 @@ describe('Accordion (Unified Component)', () => {
       const binds = head!.binds
       expect(binds.labelId).toBe(head!.labelId)
       expect(binds.descriptionId).toBe(head!.descriptionId)
-      expect(typeof binds.onClick).toBe('function')
     })
 
     it('should support dependency injection override via constructors option', () => {

@@ -2,17 +2,16 @@ import { mergeProps, type Ref, shallowRef } from 'vue'
 import { type ConstrBind, getElementId, getObjectNoUndefined, isFilledOrNumber, isFunction } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
-import type { EventClickInclude } from '../../classes/EventClickInclude'
 import type { CellExpose } from '../Cell'
 import type { AccordionProps } from './props'
 import type { AccordionSlots } from './types'
 
 /**
  * Class representing the header element logic of the Accordion component.
- * It manages cell element bindings, ARIA accessibility identifiers, and interaction events.
+ * It manages cell element bindings and ARIA accessibility attributes.
  *
  * Класс, представляющий логику головного элемента компонента Accordion.
- * Управляет привязками элемента ячейки, идентификаторами доступности ARIA и событиями взаимодействия.
+ * Управляет привязками элемента ячейки и ARIA-атрибутами доступности.
  */
 export class AccordionHead {
   /** Reference to the head cell component / Ссылка на компонент ячейки заголовка */
@@ -25,16 +24,14 @@ export class AccordionHead {
   readonly descriptionId: string = getElementId()
 
   /**
-   * Constructor for initializing AccordionHead properties and event bindings.
+   * Constructor for initializing AccordionHead properties.
    *
-   * Конструктор для инициализации свойств AccordionHead и привязок событий.
+   * Конструктор для инициализации свойств AccordionHead.
    * @param props component properties / свойства компонента
-   * @param event event click instance getter / геттер экземпляра события клика
    * @param slots component slots / слоты компонента
    */
   constructor(
     protected readonly props: Readonly<AccordionProps>,
-    protected readonly event: () => EventClickInclude,
     protected readonly slots?: AccordionSlots
   ) {}
 
@@ -45,8 +42,6 @@ export class AccordionHead {
    * @returns bindings object / объект привязок
    */
   get binds(): ConstrBind {
-    const event = this.event()
-
     return mergeProps(
       this.props.cellAttrs ?? {},
       getObjectNoUndefined({
@@ -61,12 +56,33 @@ export class AccordionHead {
         dynamic: false,
 
         descriptionId: this.getDescriptionId(),
-        labelId: this.getLabelId(),
-
-        onClick: event.onClick,
-        onKeydown: event.onKeydown
-      }
+        labelId: this.getLabelId()
+      },
+      this.getBindsDisabled()
     )
+  }
+
+  /**
+   * Returns ARIA attributes that expose a disabled header as a disabled button
+   * named by its label and described by its description.
+   *
+   * Возвращает ARIA-атрибуты, представляющие отключённый заголовок как отключённую кнопку
+   * с именем по названию и пояснением по описанию.
+   * @returns bindings object / объект привязок
+   */
+  protected getBindsDisabled(): ConstrBind {
+    if (!this.props.cellAttrs?.disabled) {
+      return {}
+    }
+
+    const section = this.getBindsSection()
+
+    return {
+      ...AriaStaticInclude.role('button'),
+      ...AriaStaticInclude.disabled(true),
+      ...AriaStaticInclude.labelledby(section['aria-labelledby']),
+      ...AriaStaticInclude.describedby(section['aria-describedby'])
+    }
   }
 
   /**

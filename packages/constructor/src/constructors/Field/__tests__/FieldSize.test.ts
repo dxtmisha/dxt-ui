@@ -288,4 +288,33 @@ describe('FieldSize', () => {
       expect(() => fieldSize.onUnmounted()).not.toThrow()
     })
   })
+
+  describe('Visibility changes', () => {
+    it('should measure again when the field element changes size and stop on unmount', () => {
+      const disconnect = vi.fn()
+      let resize: () => void = () => undefined
+
+      vi.stubGlobal('ResizeObserver', class {
+        constructor(callback: () => void) {
+          resize = callback
+        }
+
+        observe(): void {}
+
+        readonly disconnect = disconnect
+      })
+
+      const fieldSize = new FieldSize(ref(document.createElement('div')), new DesignName('field.class'))
+      const update = vi.fn()
+
+      fieldSize.onMounted()
+      Object.defineProperty(fieldSize, 'update', { value: update })
+      resize()
+      fieldSize.onUnmounted()
+
+      expect(update).toHaveBeenCalledTimes(1)
+      expect(disconnect).toHaveBeenCalled()
+      vi.unstubAllGlobals()
+    })
+  })
 })

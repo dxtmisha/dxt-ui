@@ -20,6 +20,7 @@ describe('MotionTransformEvent', () => {
 
     const stateMock = {
       open: ref(false),
+      teleport: ref(false),
       set: vi.fn(),
       toggle: vi.fn(),
       reset: vi.fn()
@@ -97,6 +98,7 @@ describe('MotionTransformEvent', () => {
   it('should ignore click and keydown when clickOpen is false', () => {
     const stateMock = {
       open: ref(false),
+      teleport: ref(false),
       toggle: vi.fn()
     } as unknown as MotionTransformState
 
@@ -124,6 +126,7 @@ describe('MotionTransformEvent', () => {
   it('should ignore non-Element targets on click and keydown without throwing', () => {
     const stateMock = {
       open: ref(false),
+      teleport: ref(false),
       toggle: vi.fn()
     } as unknown as MotionTransformState
 
@@ -156,6 +159,7 @@ describe('MotionTransformEvent', () => {
 
     const stateMock = {
       open: ref(false),
+      teleport: ref(false),
       set: vi.fn(),
       toggle: vi.fn(),
       reset: vi.fn()
@@ -201,6 +205,7 @@ describe('MotionTransformEvent', () => {
 
     const stateMock = {
       open: ref(false),
+      teleport: ref(false),
       set: vi.fn(),
       toggle: vi.fn(),
       reset: vi.fn()
@@ -252,6 +257,7 @@ describe('MotionTransformEvent', () => {
 
     const stateMock = {
       open: ref(true),
+      teleport: ref(false),
       set: vi.fn(),
       toggle: vi.fn(),
       reset: vi.fn()
@@ -289,6 +295,7 @@ describe('MotionTransformEvent', () => {
 
     const stateMock = {
       open: ref(true),
+      teleport: ref(false),
       set: vi.fn(),
       toggle: vi.fn(),
       reset: vi.fn()
@@ -340,5 +347,31 @@ describe('MotionTransformEvent', () => {
     mainElement.remove()
     trigger.remove()
     outsideElement.remove()
+  })
+
+  it('should keep a teleported window open on a click outside its DOM', () => {
+    const stateMock = {
+      open: ref(true),
+      teleport: ref(true),
+      set: vi.fn()
+    } as unknown as MotionTransformState
+    const elementMock = {
+      isClickGlobal: vi.fn().mockReturnValue(true),
+      isClose: vi.fn().mockReturnValue(false),
+      isOutside: vi.fn().mockReturnValue(true),
+      isIgnore: vi.fn().mockReturnValue(true)
+    } as unknown as MotionTransformElement
+    const eventHandler = new MotionTransformEvent(
+      { autoClose: true },
+      () => elementMock,
+      () => stateMock
+    )
+
+    eventHandler.onMounted()
+    document.body.click()
+
+    expect(stateMock.set).not.toHaveBeenCalled()
+
+    eventHandler.onUnmounted()
   })
 })

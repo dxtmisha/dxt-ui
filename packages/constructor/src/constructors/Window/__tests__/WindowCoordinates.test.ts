@@ -159,4 +159,26 @@ describe('WindowCoordinates', () => {
 
     expect(coordinates.getLocation()).toBe('0px')
   })
+
+  it('should recalculate location only when the body height changes', () => {
+    let height = 100
+    const main = document.createElement('div')
+    const body = document.createElement('div')
+    Object.defineProperty(body, 'offsetHeight', { get: () => height })
+    const coordinates = new WindowCoordinates(
+      () => ({}) as any,
+      () => ({
+        getMain: () => main,
+        getBody: () => body,
+        getControlRect: () => ({ top: 300, right: 100, bottom: 340, left: 60, width: 40, height: 40 })
+      }) as any
+    )
+    coordinates.update()
+    const location = coordinates.getLocation()
+
+    expect(coordinates.updateLocation()).toBe(false)
+    height = 200
+    expect(coordinates.updateLocation()).toBe(true)
+    expect(coordinates.getLocation()).not.toBe(location)
+  })
 })

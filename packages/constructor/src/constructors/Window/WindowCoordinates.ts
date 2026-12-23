@@ -22,6 +22,8 @@ export class WindowCoordinates {
   protected width: number = 0
   /** Height of window element / Высота элемента окна */
   protected height: number = 0
+  /** Height of window body used for the location / Высота тела окна, использованная для положения */
+  protected bodyHeight: number = 0
   /** Viewport inner width / Внутренняя ширина окна браузера */
   protected innerWidth: number = 0
   /** Viewport inner height / Внутренняя высота окна браузера */
@@ -204,6 +206,7 @@ export class WindowCoordinates {
         || this.height !== element.offsetHeight
         || this.innerWidth !== window.innerWidth
         || this.innerHeight !== window.innerHeight
+        || this.bodyHeight !== this.getBodyHeight()
       )
     ) {
       this.top = rect.top
@@ -226,6 +229,25 @@ export class WindowCoordinates {
   }
 
   /**
+   * Recalculates only the vertical location when the body height changes.
+   *
+   * Пересчитывает только вертикальное положение при изменении высоты тела окна.
+   * @returns true if location was recalculated / true, если положение пересчитано
+   */
+  updateLocation(): boolean {
+    if (
+      !this.location
+      || this.bodyHeight === this.getBodyHeight()
+    ) {
+      return false
+    }
+
+    this.location = this.initLocation(this.top + (this.controlHeight / 2))
+
+    return true
+  }
+
+  /**
    * Resets all data to initial values.
    *
    * Сбрасывает все данные к начальным значениям.
@@ -238,6 +260,7 @@ export class WindowCoordinates {
     this.left = 0
     this.width = 0
     this.height = 0
+    this.bodyHeight = 0
     this.innerWidth = 0
     this.innerHeight = 0
     this.controlWidth = 0
@@ -246,6 +269,16 @@ export class WindowCoordinates {
     this.location = ''
 
     return this
+  }
+
+  /**
+   * Returns the current height of the window body.
+   *
+   * Возвращает текущую высоту тела окна.
+   * @returns body height in pixels / высота тела в пикселях
+   */
+  protected getBodyHeight(): number {
+    return this.element().getBody()?.offsetHeight ?? 0
   }
 
   /**
@@ -279,7 +312,9 @@ export class WindowCoordinates {
   protected initLocation(
     top: number
   ): string {
-    const height = this.element().getBody()?.offsetHeight ?? 0
+    const height = this.getBodyHeight()
+    this.bodyHeight = height
+
     const half = height / 2
     const max = Math.max(0, this.innerHeight - (this.padding * 2) - height)
     const position = top - half - this.padding

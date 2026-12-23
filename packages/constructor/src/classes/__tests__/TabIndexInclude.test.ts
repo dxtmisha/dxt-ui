@@ -555,4 +555,54 @@ describe('TabIndexInclude', () => {
       expect(elementGetter).not.toHaveBeenCalled()
     })
   })
+
+  describe('control as a fallback for the focus return', () => {
+    const save = (control?: () => HTMLElement) => {
+      const instance = createInstance(ref(parentElement), () => true, () => true, () => true, control && (() => [control()]))
+      instance.updateOldElement()
+      return (instance as unknown as { oldElement?: Element }).oldElement
+    }
+
+    const createControl = (content: string): HTMLElement => {
+      const control = document.body.appendChild(document.createElement('div'))
+      control.innerHTML = content
+      return control
+    }
+
+    it('should save the focusable element of the control when the focus is on the body', () => {
+      const control = createControl('<span>arrow</span><input style="opacity: 0">')
+
+      expect(save(() => control)).toBe(control.querySelector('input'))
+      control.remove()
+    })
+
+    it('should skip a control without focusable elements', () => {
+      const value = createControl('<span>value</span>')
+      const input = createControl('<input>').querySelector('input')!
+      const instance = createInstance(ref(parentElement), () => true, () => true, () => true, () => [value, input])
+      instance.updateOldElement()
+
+      expect((instance as unknown as { oldElement?: Element }).oldElement).toBe(input)
+      value.remove()
+      input.parentElement?.remove()
+    })
+
+    it('should keep the focused element', () => {
+      const control = createControl('<input>')
+      const other = createControl('<button>other</button>').querySelector('button')!
+      other.focus()
+
+      expect(save(() => control)).toBe(other)
+      control.remove()
+      other.parentElement?.remove()
+    })
+
+    it('should keep the body without a control or a focusable element in it', () => {
+      const control = createControl('<input disabled><span>text</span>')
+
+      expect(save()).toBe(document.body)
+      expect(save(() => control)).toBe(document.body)
+      control.remove()
+    })
+  })
 })
