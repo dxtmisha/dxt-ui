@@ -160,7 +160,11 @@ export class CropAreaEvents extends DesignLifecycleAbstract {
    * @param event mouse or touch event / событие мыши или касания
    */
   readonly onMousedown = (event: MouseEvent | TouchEvent): void => {
-    if (this.props.disabled || this.props.readonly) {
+    if (
+      this.props.disabled
+      || this.props.readonly
+      || (event instanceof MouseEvent && event.button !== 0)
+    ) {
       return
     }
 
@@ -200,16 +204,16 @@ export class CropAreaEvents extends DesignLifecycleAbstract {
   }
 
   /**
-   * Cancels the active drag when the crop area becomes readonly.
+   * Cancels the active drag when the crop area becomes readonly or disabled.
    *
-   * Отменяет активное перетаскивание при переходе области кадрирования в режим только для чтения.
+   * Отменяет активное перетаскивание при переходе области кадрирования в режим только для чтения или отключённого состояния.
    */
   override readonly onMounted = (): void => {
     this.registerWatch(
       watch(
-        () => this.props.readonly,
-        (readonly) => {
-          if (readonly) {
+        () => Boolean(this.props.readonly || this.props.disabled),
+        (inactive) => {
+          if (inactive) {
             this.onCancel()
           }
         },

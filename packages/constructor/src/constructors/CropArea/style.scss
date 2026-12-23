@@ -6,6 +6,7 @@
 
   @include ui.absolute;
   display: flex;
+  direction: ltr;
   z-index: 4;
   box-sizing: border-box;
   pointer-events: auto;
@@ -36,6 +37,7 @@
     @include ui.flexDynamic;
     position: relative;
     cursor: move;
+    touch-action: none;
 
     &::after {
       content: "";
@@ -48,6 +50,7 @@
     box-sizing: border-box;
     position: relative;
     flex-basis: 0;
+    touch-action: none;
 
     &::after {
       content: "";
@@ -166,15 +169,84 @@
     @include ui.textSelectNone;
   }
 
+  &--disabledTop {
+    @include ui.subclass('move') {
+      &[data-value="top"],
+      &[data-value="left-top"],
+      &[data-value="right-top"] {
+        cursor: default;
+        touch-action: auto;
+      }
+    }
+  }
+
+  &--disabledRight {
+    @include ui.subclass('move') {
+      &[data-value="right"],
+      &[data-value="right-top"],
+      &[data-value="right-bottom"] {
+        cursor: default;
+        touch-action: auto;
+      }
+    }
+  }
+
+  &--disabledBottom {
+    @include ui.subclass('move') {
+      &[data-value="bottom"],
+      &[data-value="left-bottom"],
+      &[data-value="right-bottom"] {
+        cursor: default;
+        touch-action: auto;
+      }
+    }
+  }
+
+  &--disabledLeft {
+    @include ui.subclass('move') {
+      &[data-value="left"],
+      &[data-value="left-top"],
+      &[data-value="left-bottom"] {
+        cursor: default;
+        touch-action: auto;
+      }
+    }
+  }
+
   @include ui.disabled {
     cursor: default;
 
     @include ui.subclass('crop') {
       cursor: default;
+      touch-action: auto;
     }
 
     @include ui.subclass('move') {
       cursor: default;
+      touch-action: auto;
+    }
+  }
+
+  // The doubled selector outweighs token styles, which are emitted after this mixin
+  @at-root #{&}#{&} {
+    @include ui.mediaForcedColors {
+      @include ui.subclass('crop') {
+        border-color: Highlight;
+      }
+
+      @include ui.subclass('move') {
+        &::after {
+          background-color: Highlight;
+          outline-width: 1px;
+          outline-style: solid;
+          outline-color: CanvasText;
+          outline-offset: -1px;
+        }
+      }
+
+      &:focus-visible {
+        outline-color: Highlight;
+      }
     }
   }
 }

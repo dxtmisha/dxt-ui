@@ -11,7 +11,8 @@
     "background-opacity": "{sys.opacity.scrim}"
   },
   "focus-visible": {
-    "outline": "{outline.md}"
+    "outline": "{outline.md}",
+    "outline-offset": "calc(0px - {ref.spacing.1})"
   },
   "disabled": {
     "#crop": {

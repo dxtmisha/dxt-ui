@@ -299,6 +299,27 @@ describe('CropAreaEvents', () => {
       Object.defineProperty(event, 'target', { value: plainDiv })
       events.onMousedown(event)
       expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(false)
+
+      // Non-primary mouse buttons (middle/right click) must not start drag
+      const rightHandle = document.createElement('div')
+      rightHandle.dataset.value = 'top'
+      const rightClick = new MouseEvent('mousedown', { bubbles: true, button: 2 })
+      Object.defineProperty(rightClick, 'target', { value: rightHandle })
+      events.onMousedown(rightClick)
+      expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(false)
+    })
+
+    it('should cancel active drag when disabled becomes true mid-drag', () => {
+      const { coordinates, events, props } = createInstances()
+      const resetSpy = vi.spyOn(coordinates, 'reset')
+
+      events.onMounted()
+      startDrag(events, 'top')
+      expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(true)
+
+      props.disabled = true
+      expect(document.body.classList.contains('d1-cropArea__blockSelection')).toBe(false)
+      expect(resetSpy).toHaveBeenCalledTimes(1)
     })
 
     it('should safely handle non-DOM runtime without adding or removing window listeners', () => {

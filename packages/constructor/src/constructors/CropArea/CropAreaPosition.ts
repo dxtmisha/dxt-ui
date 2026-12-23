@@ -271,10 +271,22 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
     }
 
     const oppositeValue = this.item.value[opposite]
-    const size = this.round(100 - candidate - oppositeValue)
 
-    if (size < this.min || size > this.max) {
+    if (this.min > this.max) {
       return undefined
+    }
+
+    const maxCandidate = this.round(100 - oppositeValue - this.min)
+    const minCandidate = Math.max(0, this.round(100 - oppositeValue - this.max))
+
+    if (minCandidate > maxCandidate) {
+      return undefined
+    }
+
+    if (candidate > maxCandidate) {
+      candidate = maxCandidate
+    } else if (candidate < minCandidate) {
+      candidate = minCandidate
     }
 
     if (this.item.value[index] !== candidate) {
@@ -407,7 +419,7 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
   protected toCoordinate(value: unknown): number {
     const numeric = Number(value)
 
-    return Number.isFinite(numeric) ? this.round(numeric) : 0
+    return Number.isFinite(numeric) ? Math.max(0, this.round(numeric)) : 0
   }
 
   /**

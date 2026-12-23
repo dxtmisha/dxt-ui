@@ -187,19 +187,32 @@ describe('CropAreaPosition', () => {
       expect(position.moveSingle('top', 0, -5)).toBeUndefined()
       expect(emits).not.toHaveBeenCalled()
 
-      // Exceeding min boundary (100 - candidate - 10 < 8 => candidate > 82)
-      expect(position.moveSingle('top', 0, 85)).toBeUndefined()
+      // Exceeding min boundary clamps to 82 (100 - 10 - 8); repeating at limit returns undefined
+      expect(position.moveSingle('top', 0, 85)).toBe(82)
+      expect(position.get()[0]).toBe(82)
+      expect(position.moveSingle('top', 82, 5)).toBeUndefined()
 
       // Guard non-finite inputs
       expect(position.moveSingle('top', Number.NaN, 5)).toBeUndefined()
       expect(position.moveSingle('top', 0, Number.POSITIVE_INFINITY)).toBeUndefined()
     })
 
-    it('should enforce max size constraint during moveSingle', () => {
-      const { position } = createInstances({ value: [20, 20, 20, 20], min: 8, max: 70 })
+    it('should enforce max size constraint during moveSingle and guard inverted limits', () => {
+      const { position, props } = createInstances({ value: [20, 20, 20, 20], min: 8, max: 70 })
 
       expect(position.moveSingle('top', 20, -5)).toBe(15)
-      expect(position.moveSingle('top', 15, -20)).toBeUndefined()
+      // Clamps to minCandidate = 100 - 20 - 70 = 10; repeating at limit returns undefined
+      expect(position.moveSingle('top', 15, -20)).toBe(10)
+      expect(position.moveSingle('top', 10, -20)).toBeUndefined()
+
+      // Inverted min > max safely returns undefined
+      props.min = 80
+      props.max = 20
+      expect(position.moveSingle('top', 10, 5)).toBeUndefined()
+
+      // Opposite edge leaving less than min safely returns undefined (no negative clamp)
+      const cramped = createInstances({ value: [0, 0, 96, 0], min: 8, max: 100 })
+      expect(cramped.position.moveSingle('top', 0, 1)).toBeUndefined()
     })
 
     it.each<{
@@ -286,11 +299,13 @@ describe('CropAreaPosition', () => {
       expect(emits).not.toHaveBeenCalled()
       expect(element.style.getPropertyValue('--d1-cropArea-sys-crop-left')).toBe('10%')
 
-      // Readonly as-const tuples and normalization on set() / moveCenter()
+      // Readonly as-const tuples and normalization (including negative clamp) on set() / moveCenter()
       const readonlyTuple = [12.34, Number.NaN, -0, 15] as const
       expectTypeOf(position.get()).toEqualTypeOf<CropAreaCoordinator>()
       position.set(readonlyTuple)
       expect(position.get()).toEqual([12.3, 0, 0, 15])
+      position.set([-10, 5.55, -4.44, 15.25])
+      expect(position.get()).toEqual([0, 5.6, 0, 15.3])
       expect(position.moveCenter([10, 10, 10, 10] as const, 5, 0)).toEqual([10, 5, 10, 15])
 
       // Reset with undefined initial props falls back to [0, 0, 0, 0]

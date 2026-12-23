@@ -11,10 +11,10 @@
 | Максимальный уровень runtime-зависимостей | **7** |
 | Runtime-циклы | **0** |
 | Type-only циклы | **1** (`Collage ↔ CollageItem`) |
-| Код-ревью пройдено (`Grade A`) | **34** / 127 |
+| Код-ревью пройдено (`Grade A`) | **37** / 127 |
 | Код-ревью заблокировано / `Frozen` | **2** (`Cell`, `Mask`) |
-| Визуальное тестирование пройдено (`0 ❌`) | **36** / 127 |
-| Успешно пройдены **оба** (код-ревью + виз. тест) | **34** / 127 |
+| Визуальное тестирование пройдено (`0 ❌`) | **39** / 127 |
+| Успешно пройдены **оба** (код-ревью + виз. тест) | **37** / 127 |
 
 > Порядок сортировки: уровень runtime-зависимостей (`Уровень`), количество прямых runtime-зависимостей, общее количество прямых зависимостей (включая `type-only`), количество транзитивных зависимостей, далее по алфавиту.
 
@@ -30,9 +30,9 @@
 | 6 | [ClientOnly](../src/constructors/ClientOnly) | [✅ A — 100/100](./ClientOnly/code_review_ClientOnly_entity.md) | [✅ 7 / ⚠️ 0 / ❌ 0](./ClientOnly/test-report.md) | ✅ | 0 | 0 | 0 | — |
 | 7 | [ClockDial](../src/constructors/ClockDial) | [✅ A — 100/100](./ClockDial/code_review_ClockDial_entity.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./ClockDial/test-report.md) | ✅ | 0 | 0 | 0 | — |
 | 8 | [ClockPeriod](../src/constructors/ClockPeriod) | [✅ A — 100/100](./ClockPeriod/code_review_ClockPeriod_entity.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./ClockPeriod/test-report.md) | ✅ | 0 | 0 | 0 | — |
-| 9 | [ComponentOutlet](../src/constructors/ComponentOutlet) | — | — | — | 0 | 0 | 0 | — |
-| 10 | [Container](../src/constructors/Container) | — | — | — | 0 | 0 | 0 | — |
-| 11 | [CropArea](../src/constructors/CropArea) | — | — | — | 0 | 0 | 0 | — |
+| 9 | [ComponentOutlet](../src/constructors/ComponentOutlet) | [✅ A — 100/100](./ComponentOutlet/code_review_ComponentOutlet_entity.md) | [✅ 8 / ⚠️ 0 / ❌ 0](./ComponentOutlet/test-report.md) | ✅ | 0 | 0 | 0 | — |
+| 10 | [Container](../src/constructors/Container) | [✅ A — 100/100](./Container/code_review_Container_entity.md) | [✅ 7 / ⚠️ 0 / ❌ 0](./Container/test-report.md) | ✅ | 0 | 0 | 0 | — |
+| 11 | [CropArea](../src/constructors/CropArea) | [✅ A — 100/100](./CropArea/code_review_CropArea_entity.md) | [✅ 10 / ⚠️ 0 / ❌ 0](./CropArea/test-report.md) | ✅ | 0 | 0 | 0 | — |
 | 12 | [Divider](../src/constructors/Divider) | — | — | — | 0 | 0 | 0 | — |
 | 13 | [DraggableWrapper](../src/constructors/DraggableWrapper) | — | — | — | 0 | 0 | 0 | — |
 | 14 | [Dummy](../src/constructors/Dummy) | — | — | — | 0 | 0 | 0 | — |
