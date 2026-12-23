@@ -24,7 +24,7 @@ const selectedActive = ref<string[]>([])
 const selectedDisabled = ref<string[]>(['item-1'])
 const selectedSingleProp = ref<string>('item-3')
 const selectedAccessible = ref<string[]>(['option-1'])
-const selectedEvents = ref<string[]>([])
+const selectedEvents = ref<string | string[]>([])
 const selectedBoundary = ref<string[]>([])
 const isLifecycleMounted = ref<boolean>(true)
 const isDynamicDisabled = ref<boolean>(true)
@@ -52,7 +52,7 @@ const onSelected = (parameters: SelectableAreaEventParameters): void => {
   eventDetail.value = `selected: ${JSON.stringify(parameters.selected)} | focus: ${String(parameters.focus)} | count: ${parameters.items.length}`
 }
 
-const onUpdateModelEvent = (name: string, values: string[]): void => {
+const onUpdateModelEvent = (name: string, values: string | string[]): void => {
   onEvent(name, values)
   eventDetail.value = `${name}: ${JSON.stringify(values)}`
 }

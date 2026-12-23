@@ -374,10 +374,12 @@ export class Mask extends DesignLogicAbstract<
     const event = this.i('event')
 
     return mergeProps(
+      {
+        placeholder: ''
+      },
       this.props.inputAttrs ?? {},
       {
         type: 'text',
-        placeholder: '',
 
         onFocus: event.onFocus,
         onBlur: event.onBlur,

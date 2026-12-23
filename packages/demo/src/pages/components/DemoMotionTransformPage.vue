@@ -316,7 +316,7 @@ const statusValue = computed<string>(() => {
                 :class="classes.click"
               />
               <span :class="classes.none">Ignored in head (classes.none)</span>
-              <span>Show: {{ isShow }} | Control: {{ idControl }} | Body: {{ idBody }} | Expanded: {{ binds['aria-expanded'] }}</span>
+              <span>Show: {{ isShow }} | Control: {{ idControl }} | Body: {{ idBody }} | Expanded: {{ (binds as Record<string, unknown>)['aria-expanded'] }}</span>
             </DemoFlex>
           </template>
           <template #body="{ classes, idControl, idBody }">

@@ -1,6 +1,8 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinButton {
+  $this: &;
+
   @include ui.initByCustom('padding', 0);
   @include ui.initByCustom('compressed', 1);
 
@@ -92,5 +94,38 @@
     --sys-color: unset !important;
     --sys-background: var(--sys-color) !important;
     --sys-gradient: var(--sys-color) !important;
+  }
+
+  &--labelDir {
+    &--ltr {
+      @include ui.subclass('label') {
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+    }
+
+    &--rtl {
+      @include ui.subclass('label') {
+        direction: rtl;
+        unicode-bidi: isolate;
+      }
+    }
+  }
+
+  &--labelDir--ltr:dir(rtl),
+  .dir-rtl &--labelDir--ltr,
+  &--labelDir--rtl:dir(ltr),
+  .dir-ltr &--labelDir--rtl {
+    @include ui.subclass('label') {
+      &:has(~ #{$this}__icon):not(:has(~ #{$this}__trailing)) {
+        @include ui.paddingLeft(calc(ui.v('??padding') * ui.v('??compressed')));
+        @include ui.paddingRight(ui.v('??padding'));
+      }
+
+      &:has(~ #{$this}__trailing):not(:has(~ #{$this}__icon)) {
+        @include ui.paddingLeft(ui.v('??padding'));
+        @include ui.paddingRight(calc(ui.v('??padding') * ui.v('??compressed')));
+      }
+    }
   }
 }

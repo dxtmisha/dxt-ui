@@ -25,6 +25,7 @@ type ButtonPropsToken = {
   inverse?: boolean
   grid?: boolean
   textAlign?: 'left' | 'center' | 'right'
+  labelDir?: 'ltr' | 'rtl'
   // :type [!] System label / Системная метка
 }
 

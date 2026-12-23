@@ -42,7 +42,8 @@ describe('InputPhoneDialCode (Integration)', () => {
         icon: String,
         iconTrailing: String,
         iconTurn: Boolean,
-        label: String
+        label: String,
+        labelDir: String
       },
       setup(props, { attrs }) {
         return () => h(
@@ -56,6 +57,7 @@ describe('InputPhoneDialCode (Integration)', () => {
             'data-icon': props.icon ?? '',
             'data-icon-trailing': props.iconTrailing ?? '',
             'data-icon-turn': String(Boolean(props.iconTurn)),
+            'data-label-dir': props.labelDir ?? '',
             'onClick': attrs.onClick as ((event: MouseEvent) => void) | undefined
           },
           props.label ?? ''
@@ -260,6 +262,7 @@ describe('InputPhoneDialCode (Integration)', () => {
     expect(buttonElement.classList.contains('d1-window__control')).toBe(true)
     expect(buttonElement.getAttribute('data-icon')).toBe('flag-us')
     expect(buttonElement.getAttribute('data-icon-trailing')).toBe('keyboard_arrow_down')
+    expect(buttonElement.getAttribute('data-label-dir')).toBe('ltr')
     expect(buttonElement.textContent).toBe('+1')
 
     expect(lastMenuAttrs.value).toMatchObject({
@@ -277,15 +280,18 @@ describe('InputPhoneDialCode (Integration)', () => {
 
     const getButton = () => container.querySelector('button.d1-inputPhoneDialCode__button') as HTMLButtonElement
     expect(getButton().textContent).toBe('Germany')
+    expect(getButton().getAttribute('data-label-dir')).toBe('')
     expect(getButton().getAttribute('data-icon')).toBe('flag-de')
 
     state.labelType = 'code'
     await nextTick()
     expect(getButton().textContent).toBe('+49')
+    expect(getButton().getAttribute('data-label-dir')).toBe('ltr')
 
     state.labelType = 'none'
     await nextTick()
     expect(getButton().textContent).toBe('')
+    expect(getButton().getAttribute('data-label-dir')).toBe('')
 
     state.disabled = true
     await nextTick()

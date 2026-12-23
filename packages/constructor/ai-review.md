@@ -473,3 +473,16 @@ src/constructors/CarouselPaginationItem/CarouselPaginationItemDesign.tsx
 src/constructors/CarouselPaginationItem/CarouselPaginationItemInclude.ts
 src/classes/EventClickInclude.ts
 src/constructors/BreadcrumbItem/BreadcrumbItemInclude.ts
+src/classes/ResizeObserverInstance.ts
+src/constructors/InputPhone/InputPhoneAutofill.ts
+src/constructors/InputPhone/InputPhoneCountry.ts
+src/constructors/InputPhone/InputPhoneCountryList.ts
+src/constructors/InputPhone/InputPhoneData.ts
+src/constructors/InputPhone/InputPhoneEvent.ts
+src/constructors/InputPhone/InputPhoneFormat.ts
+src/constructors/InputPhone/InputPhoneMask.ts
+src/constructors/InputPhone/InputPhonePaste.ts
+src/constructors/InputPhone/InputPhoneValidation.ts
+src/constructors/InputPhone/InputPhoneValue.ts
+src/constructors/InputPhone/InputPhone.ts
+src/constructors/InputPhone/InputPhoneDesign.tsx

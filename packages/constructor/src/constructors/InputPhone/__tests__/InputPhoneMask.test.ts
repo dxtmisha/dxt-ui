@@ -57,18 +57,19 @@ describe('InputPhoneMask', () => {
 
     expect(unlockedMask.mask.value).toEqual(['+1 (***) ***-****', '+1 *** *** ****'])
     expect(unlockedMask.maskProps.value.maskVisible).toBe(false)
-    expect(unlockedMask.maskProps.value.modelValue).toBe('15550001122')
+    expect(unlockedMask.maskProps.value.modelValue).toBeUndefined()
     expect(unlockedMask.maskProps.value.value).toBe('1')
-    expect(unlockedMask.maskProps.value.maskAttrs).toEqual({ clearable: true })
+    expect(unlockedMask.maskProps.value.maskAttrs).toEqual({ dir: 'ltr', clearable: true })
 
     const lockedMask = new InputPhoneMask(
-      { countryBlock: true },
+      { countryBlock: true, maskAttrs: { dir: 'rtl' } as Record<string, unknown> },
       () => mockData,
       () => mockValue
     )
 
     expect(lockedMask.mask.value).toEqual(['(***) ***-****'])
     expect(lockedMask.maskProps.value.maskVisible).toBe(true)
+    expect(lockedMask.maskProps.value.maskAttrs).toEqual({ dir: 'rtl' })
   })
 
   it('should fall back to "+************" when country mask array is empty', () => {

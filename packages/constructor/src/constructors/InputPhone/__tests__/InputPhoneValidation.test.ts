@@ -498,4 +498,33 @@ describe('InputPhoneValidation', () => {
     expect(validation.checkValidity()).toBe(true)
     expect(validation.message).toBe('')
   })
+
+  it('should evaluate HTML5 pattern against cleaned phone digits while preserving original formatted value', async () => {
+    const { validation, valueInclude, changeInclude } = await createValidation(
+      {
+        required: false,
+        pattern: '^7[0-9]{10}$',
+        validationCode: {
+          patternMismatch: 'Enter 11 digits starting with 7'
+        }
+      },
+      '+7-900-123-45-67',
+      '7',
+      'RU'
+    )
+
+    changeInclude.to()
+    valueInclude.setFull(true)
+    expect(validation.checkValidity()).toBe(true)
+    expect(validation.message).toBe('')
+
+    valueInclude.set('+1-202-555-0147')
+    expect(validation.checkValidity()).toBe(false)
+    expect(validation.message).toBe('Enter 11 digits starting with 7')
+    expect(validation.item.value.value).toBe('+1-202-555-0147')
+
+    valueInclude.set('+7-900-123-45-6')
+    expect(validation.checkValidity()).toBe(false)
+    expect(validation.message).toBe('Enter 11 digits starting with 7')
+  })
 })

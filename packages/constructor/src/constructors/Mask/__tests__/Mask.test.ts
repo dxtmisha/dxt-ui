@@ -324,7 +324,7 @@ describe('Mask (integration)', () => {
     vi.useRealTimers()
   })
 
-  it('should support align and dir reactive modifiers', async () => {
+  it('should support align and dir reactive modifiers without setting dir on root', async () => {
     const { container, props } = await mountMask({
       mask: '***',
       align: 'center',
@@ -334,11 +334,15 @@ describe('Mask (integration)', () => {
     const root = container.querySelector('.d1-mask')
     expect(root?.classList.contains('d1-mask--align--center')).toBe(true)
     expect(root?.classList.contains('d1-mask--dir--rtl')).toBe(true)
+    expect(root?.getAttribute('dir')).toBeNull()
     expect(root?.classList.contains('d1-mask--end')).toBe(true)
 
     props.align = 'left'
+    props.dir = 'ltr'
     await nextTick()
     expect(root?.classList.contains('d1-mask--align--left')).toBe(true)
+    expect(root?.classList.contains('d1-mask--dir--ltr')).toBe(true)
+    expect(root?.getAttribute('dir')).toBeNull()
     expect(root?.classList.contains('d1-mask--end')).toBe(false)
   })
 
@@ -733,5 +737,18 @@ describe('Mask (integration)', () => {
     expect(input.selectionStart).toBe(input.value.length)
 
     vi.useRealTimers()
+  })
+
+  it('should preserve inputAttrs.placeholder and default to empty string when omitted', async () => {
+    const { container: withPlaceholder } = await mountMask({
+      mask: '+1-***-***-****',
+      inputAttrs: { placeholder: 'Enter phone number' }
+    })
+    expect(withPlaceholder.querySelector('input.d1-mask__input')?.getAttribute('placeholder')).toBe('Enter phone number')
+
+    const { container: withoutPlaceholder } = await mountMask({
+      mask: '+1-***-***-****'
+    })
+    expect(withoutPlaceholder.querySelector('input.d1-mask__input')?.getAttribute('placeholder')).toBe('')
   })
 })

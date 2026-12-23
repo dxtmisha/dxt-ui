@@ -248,22 +248,26 @@ describe('InputPhoneDesign', () => {
     expect(plainInput.getAttribute('autocomplete')).toBe('off')
   })
 
-  it('should omit dialCode when countryBlock is true and toggle reactively', async () => {
+  it('should render dialCode as readonly when countryBlock is true and toggle reactively', async () => {
     const { container, props } = await mountInputPhoneDesign({
       countryDefault: 'RU',
       countryBlock: true
     })
 
-    expect(container.querySelector('.mock-dial-code')).toBeNull()
+    const blockedDialCode = container.querySelector('.mock-dial-code')
+    expect(blockedDialCode?.getAttribute('data-country')).toBe('RU')
+    expect(blockedDialCode?.getAttribute('data-readonly')).toBe('true')
     expect(container.querySelector('.mock-mask')).not.toBeNull()
 
     props.countryBlock = false
     await nextTick()
-    expect(container.querySelector('.mock-dial-code')?.getAttribute('data-country')).toBe('RU')
+    const unlockedDialCode = container.querySelector('.mock-dial-code')
+    expect(unlockedDialCode?.getAttribute('data-country')).toBe('RU')
+    expect(unlockedDialCode?.getAttribute('data-readonly')).toBe('false')
 
     props.countryBlock = true
     await nextTick()
-    expect(container.querySelector('.mock-dial-code')).toBeNull()
+    expect(container.querySelector('.mock-dial-code')?.getAttribute('data-readonly')).toBe('true')
   })
 
   it('should render plain disabled/readonly input with merged attributes instead of Mask', async () => {

@@ -190,7 +190,8 @@ describe('InputPhoneDialCode (Unit)', () => {
       icon: 'flag-vn',
       iconTrailing: 'keyboard_arrow_down',
       iconTurn: true,
-      label: '+84'
+      label: '+84',
+      labelDir: 'ltr'
     })
 
     props.labelType = 'name'

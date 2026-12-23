@@ -78,7 +78,6 @@ export class InputPhoneMask {
     const mask = this.mask.value
 
     return {
-      modelValue: this.props.modelValue,
       value: this.value().item.value ?? this.data().valueDefault.value,
 
       mask: {
@@ -90,7 +89,10 @@ export class InputPhoneMask {
       },
 
       maskVisible: isArray(mask) && mask.length < 2,
-      maskAttrs: this.props.maskAttrs
+      maskAttrs: {
+        dir: 'ltr',
+        ...this.props.maskAttrs
+      }
     }
   })
 }

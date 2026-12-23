@@ -156,7 +156,7 @@ const handleBlockedTrigger = (): void => {
   blockedTriggerCount.value += 1
 }
 
-const attemptBlockedOpen = (target: DropzoneExpose | null): void => {
+const attemptBlockedOpen = (target: Pick<DropzoneExpose, 'open'> | null): void => {
   target?.open()
 }
 

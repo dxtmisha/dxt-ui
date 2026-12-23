@@ -36,10 +36,12 @@ function createCountry(
     }
   })
 
+  const reactiveProps = reactive<InputPhonePropsBasic>({ ...props })
   const mockElement = {
     get: () => undefined
   } as unknown as FieldElementInclude
   const mockEvent = {
+    isEnabled: () => reactiveProps.disabled !== true && reactiveProps.readonly !== true,
     onValue: onValueSpy
   } as unknown as FieldEventInclude
   const mockValue = {
@@ -56,7 +58,6 @@ function createCountry(
     emit: emitCountrySpy
   } as unknown as ModelInclude<string>
 
-  const reactiveProps = reactive<InputPhonePropsBasic>({ ...props })
   const countryList = new InputPhoneCountryList(reactiveProps)
   const country: InputPhoneCountry = new InputPhoneCountry(
     reactiveProps,
@@ -80,7 +81,9 @@ function createCountry(
     data,
     props: reactiveProps,
     valueRef,
+    isFullRef,
     setSpy,
+    setFullSpy,
     onValueSpy,
     emitCountrySpy
   }
@@ -109,9 +112,10 @@ describe('InputPhoneCountry', () => {
   it('should update country and trigger event.onValue on valid onCountry and ignore empty or group payloads', () => {
     const { country, onValueSpy } = createCountry({ countryDefault: 'RU' }, '7')
 
-    country.onCountry(new MouseEvent('click'), { type: 'click', value: 'DE', detail: undefined })
+    const clickEvent = new MouseEvent('click')
+    country.onCountry(clickEvent, { type: 'click', value: 'DE', detail: undefined })
     expect(country.item.value).toBe('DE')
-    expect(onValueSpy).toHaveBeenCalledWith('49')
+    expect(onValueSpy).toHaveBeenCalledWith('49', clickEvent)
 
     onValueSpy.mockClear()
     country.onCountry(new MouseEvent('click'), { type: 'click', value: undefined, detail: undefined })
@@ -127,14 +131,15 @@ describe('InputPhoneCountry', () => {
     country.onMounted()
     data.onMounted()
 
-    country.onCountry(new MouseEvent('click'), {
+    const selectEvent = new MouseEvent('click')
+    country.onCountry(selectEvent, {
       type: 'item',
       value: 'DO-1-829',
       detail: { country: 'DO', phone: '1829' }
     })
 
     expect(country.item.value).toBe('DO')
-    expect(onValueSpy).toHaveBeenCalledWith('1829')
+    expect(onValueSpy).toHaveBeenCalledWith('1829', selectEvent)
 
     valueRef.value = '18295550123'
     expect(country.active.value).toBe('DO')
@@ -269,5 +274,113 @@ describe('InputPhoneCountry', () => {
     expect(sjCountry.item.value).toBe('SJ')
     expect(sjCountry.active.value).toBe('SJ')
     expect(sjCountryList.resolveAllowed(sjData.valueItem.value)).toBe('SJ')
+  })
+
+  it('should guard onCountry, updateByProp, and updateByAllowed when disabled, readonly, countryBlock, or countryReadonly', async () => {
+    const {
+      country: disabledCountry,
+      data: disabledData,
+      props: disabledProps,
+      valueRef: disabledValue,
+      isFullRef: disabledFull,
+      setFullSpy: disabledSetFull,
+      onValueSpy: disabledOnValue
+    } = createCountry(
+      { disabled: true, country: 'RU', countryList: ['RU', 'DE'] },
+      '79001234567'
+    )
+    disabledCountry.onMounted()
+    disabledData.onMounted()
+    disabledFull.value = true
+    disabledSetFull.mockClear()
+
+    disabledCountry.onCountry(new MouseEvent('click'), { type: 'click', value: 'DE', detail: undefined })
+    expect(disabledCountry.item.value).toBe('RU')
+    expect(disabledFull.value).toBe(true)
+    expect(disabledSetFull).not.toHaveBeenCalled()
+    expect(disabledOnValue).not.toHaveBeenCalled()
+
+    disabledProps.country = 'DE'
+    await nextTick()
+    expect(disabledCountry.item.value).toBe('RU')
+    expect(disabledFull.value).toBe(true)
+    expect(disabledSetFull).not.toHaveBeenCalled()
+    expect(disabledOnValue).not.toHaveBeenCalled()
+
+    // Stop data watcher so assertion isolates InputPhoneCountry.updateByAllowed from InputPhoneData.syncFullState
+    disabledData.stopWatch()
+    disabledProps.countryList = ['DE']
+    await nextTick()
+    expect(disabledCountry.item.value).toBe('RU')
+    expect(disabledFull.value).toBe(true)
+    expect(disabledSetFull).not.toHaveBeenCalled()
+    expect(disabledOnValue).not.toHaveBeenCalled()
+    expect(disabledValue.value).toBe('79001234567')
+    disabledCountry.stopWatch()
+
+    const { country: readonlyCountry, isFullRef: readonlyFull, onValueSpy: readonlyOnValue } = createCountry(
+      { readonly: true, countryDefault: 'RU' },
+      '79001234567'
+    )
+    readonlyCountry.onCountry(new MouseEvent('click'), { type: 'click', value: 'DE', detail: undefined })
+    expect(readonlyCountry.item.value).toBe('RU')
+    expect(readonlyFull.value).toBe(true)
+    expect(readonlyOnValue).not.toHaveBeenCalled()
+
+    const { country: blockedCountry, isFullRef: blockedFull, onValueSpy: blockedOnValue } = createCountry(
+      { countryBlock: true, countryDefault: 'RU' },
+      '9001234567'
+    )
+    blockedCountry.onCountry(new MouseEvent('click'), { type: 'click', value: 'DE', detail: undefined })
+    expect(blockedCountry.item.value).toBe('RU')
+    expect(blockedFull.value).toBe(true)
+    expect(blockedOnValue).not.toHaveBeenCalled()
+
+    const { country: countryReadonly, isFullRef: countryReadonlyFull, onValueSpy: countryReadonlyOnValue } = createCountry(
+      { countryReadonly: true, countryDefault: 'RU' },
+      '79001234567'
+    )
+    countryReadonly.onCountry(new MouseEvent('click'), { type: 'click', value: 'DE', detail: undefined })
+    expect(countryReadonly.item.value).toBe('RU')
+    expect(countryReadonlyFull.value).toBe(true)
+    expect(countryReadonlyOnValue).not.toHaveBeenCalled()
+  })
+
+  it('should preserve user-entered Geo default country phone when countryDefault changes', async () => {
+    const defaultCountry = Geo.getCountry()
+    const targetCountry = defaultCountry === 'DE' ? 'FR' : 'DE'
+    const defaultPrefix = String(GeoPhone.get(defaultCountry)?.phone ?? '1')
+    const userPhone = `${defaultPrefix}2025550147`
+    const { country, data, props, valueRef, isFullRef, setSpy } = createCountry({}, userPhone)
+
+    country.onMounted()
+    data.onMounted()
+    setSpy.mockClear()
+
+    props.countryDefault = targetCountry
+    await nextTick()
+
+    expect(country.item.value).toBe(defaultCountry)
+    expect(valueRef.value).toBe(userPhone)
+    expect(isFullRef.value).toBe(true)
+    expect(setSpy).not.toHaveBeenCalled()
+
+    country.stopWatch()
+    data.stopWatch()
+
+    const { country: disabledCountry, data: disabledData, props: disabledProps, valueRef: disabledValue } = createCountry(
+      { disabled: true },
+      ''
+    )
+    disabledCountry.onMounted()
+    disabledData.onMounted()
+    disabledProps.countryDefault = targetCountry
+    await nextTick()
+
+    expect(disabledCountry.item.value).toBe(defaultCountry)
+    expect(disabledValue.value).toBe(defaultPrefix)
+
+    disabledCountry.stopWatch()
+    disabledData.stopWatch()
   })
 })

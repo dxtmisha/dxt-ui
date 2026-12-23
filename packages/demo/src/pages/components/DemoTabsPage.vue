@@ -167,7 +167,7 @@ const handleTabClickLite = (value: EventClickValue): void => {
 }
 
 const handleUpdateSelected = (value?: ListSelectedList): void => {
-  if (typeof value === 'string' || typeof value === 'number') {
+  if (typeof value === 'string') {
     selectedEvents.value = value
   }
   onEvent('update:selected', value)
@@ -280,13 +280,14 @@ const handleReadExpose = (): void => {
           <D1Button label="Select 2" size="sm" outline @click="selectedCustomKeys = 2"/>
         </DemoFlex>
         <D1Tabs
-          v-model:selected="selectedCustomKeys"
+          :selected="selectedCustomKeys as unknown as string"
           :tabs="customKeyTabs"
           :tabs-navigation-attrs="{
             keyValue: 'id',
             keyLabel: 'title',
             'aria-label': 'Numeric zero custom key tabs'
           }"
+          @update:selected="(value) => { if (typeof value === 'string' || typeof value === 'number') selectedCustomKeys = Number(value) }"
         >
           <template #0>
             <span>Numeric value 0 resolved cleanly as the active tabpanel.</span>

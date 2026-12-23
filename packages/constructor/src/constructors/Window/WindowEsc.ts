@@ -157,13 +157,13 @@ export class WindowEsc extends DesignLifecycleAbstract {
     }
 
     if (this.isEsc(event)) {
-      event.preventDefault()
-      event.stopPropagation()
-      event.stopImmediatePropagation()
-
       if (!executeFunction(unref(this.active))) {
         return
       }
+
+      event.preventDefault()
+      event.stopPropagation()
+      event.stopImmediatePropagation()
 
       if (this.on) {
         this.on()

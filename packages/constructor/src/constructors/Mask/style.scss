@@ -1,13 +1,18 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinMask {
-  @include ui.initByCustom('sys.align', left);
+  $this: &;
+
+  @include ui.initByCustom('sys.align', ui.dirLeft());
   @include ui.initByCustom('sys.align.flex', flex-start);
   @include ui.initByCustom('sys.color', ui.v('??color', var(--sys-color, inherit)));
   @include ui.initByCustom('sys.opacity', 0);
   @include ui.initByCustom('sys.opacity.all', 0);
 
-  display: inline-block;
+  display: inline-grid;
+  grid-template-columns: minmax(0, max-content);
+  justify-content: ui.v('??sys.align.flex');
+  align-items: center;
 
   box-sizing: border-box;
   position: relative;
@@ -17,40 +22,55 @@
   text-align: ui.v('??sys.align');
 
   &__input {
+    grid-area: 1 / 1;
     box-sizing: border-box;
-    @include ui.inset(0);
+    position: relative;
     z-index: 4;
 
-    padding: inherit;
+    padding: 0;
 
-    width: 100%;
+    width: 0;
+    min-width: 100%;
 
     font: inherit;
     line-height: inherit;
     letter-spacing: inherit;
     color: transparent !important;
+    -webkit-text-fill-color: transparent !important;
+    text-shadow: none !important;
+    text-decoration: none !important;
     @include ui.color(ui.v('??sys.color'), ui.v('??caretOpacity', 1), null, 'caret-color');
     text-align: ui.v('??sys.align');
 
-    background: transparent;
-    border: none;
+    appearance: none !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
 
-    -webkit-tap-highlight-color: transparent;
+    -webkit-tap-highlight-color: transparent !important;
 
-    &:focus {
+    &:focus,
+    &:focus-visible {
       outline: none !important;
     }
 
+    &::placeholder {
+      color: transparent !important;
+      -webkit-text-fill-color: transparent !important;
+    }
+
     &:autofill {
-      -webkit-text-fill-color: transparent;
-      color: transparent;
+      -webkit-text-fill-color: transparent !important;
+      color: transparent !important;
       animation-name: ui.n('??autofill');
       animation-duration: 0.001s;
     }
 
     &:-webkit-autofill {
-      -webkit-text-fill-color: transparent;
-      color: transparent;
+      -webkit-text-fill-color: transparent !important;
+      color: transparent !important;
       animation-name: ui.n('??autofill');
       animation-duration: 0.001s;
     }
@@ -66,10 +86,15 @@
   }
 
   & &__input {
-    position: absolute;
+    position: relative;
+    padding: 0;
+    width: 0;
+    min-width: 100%;
+    min-height: 0;
   }
 
   &__character {
+    grid-area: 1 / 1;
     display: inline-flex;
     align-items: center;
     justify-content: ui.v('??sys.align.flex');
@@ -105,18 +130,6 @@
   &--value,
   &:focus-within {
     @include ui.initByCustom('sys.opacity.all', 1);
-
-    @include ui.subclass('input') {
-      &:autofill {
-        -webkit-text-fill-color: transparent;
-        color: transparent;
-      }
-
-      &:-webkit-autofill {
-        -webkit-text-fill-color: transparent;
-        color: transparent;
-      }
-    }
   }
 
   &--end {
@@ -132,13 +145,47 @@
 
     &--left {
       @include ui.initByCustom('sys.align', ui.dirLeft());
+      @include ui.initByCustom('sys.align.flex', flex-start);
     }
 
     &--center {
       @include ui.initByCustom('sys.align', center);
+      @include ui.initByCustom('sys.align.flex', center);
 
       @include ui.subclass('character') {
         justify-content: center;
+      }
+    }
+  }
+
+  &--dir {
+    &--ltr {
+      &#{$this} {
+        @include ui.subclass('input') {
+          direction: ltr;
+          unicode-bidi: isolate;
+          text-align: left;
+        }
+
+        @include ui.subclass('character') {
+          direction: ltr;
+          unicode-bidi: isolate;
+        }
+      }
+    }
+
+    &--rtl {
+      &#{$this} {
+        @include ui.subclass('input') {
+          direction: rtl;
+          unicode-bidi: isolate;
+          text-align: right;
+        }
+
+        @include ui.subclass('character') {
+          direction: rtl;
+          unicode-bidi: isolate;
+        }
       }
     }
   }

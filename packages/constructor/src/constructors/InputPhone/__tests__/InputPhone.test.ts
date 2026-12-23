@@ -241,9 +241,11 @@ const RealMask = defineComponent({
   ]),
   emits: ['update:value', 'update:modelValue', 'input', 'inputLite', 'change', 'changeLite', 'focus', 'blur', 'reset', 'paste'],
   setup(componentProps, { emit, expose }) {
+    const maskProps = componentProps as Readonly<MaskProps>
     const classesToken = computed<ConstrClasses>(() => ({
       main: {
-        'd1-mask': true
+        'd1-mask': true,
+        [`d1-mask--dir--${maskProps.dir}`]: Boolean(maskProps.dir)
       }
     }))
 
@@ -540,14 +542,17 @@ describe('InputPhone (Integration)', () => {
     expect(container.querySelector('.mock-menu-country')?.getAttribute('data-selected')).toBe('DE')
   })
 
-  it('should hide DialCode when countryBlock is true and preserve country mask', async () => {
+  it('should render readonly DialCode flag when countryBlock is true and preserve country mask', async () => {
     const { container, exposed } = await mountInputPhone({
       countryDefault: 'DE',
       countryBlock: true,
       value: '30123456'
     })
 
-    expect(container.querySelector('.d1-inputPhoneDialCode')).toBeNull()
+    const dialCode = container.querySelector('.d1-inputPhoneDialCode')
+    expect(dialCode).not.toBeNull()
+    expect(container.querySelector('.mock-menu-country')?.getAttribute('data-selected')).toBe('DE')
+    expect(container.querySelector('.mock-menu-country')?.getAttribute('data-disabled')).toBe('true')
     expect(container.querySelector('.d1-mask')).not.toBeNull()
     expect(exposed.getValue()).toBe('30123456')
   })
@@ -607,6 +612,7 @@ describe('InputPhone (Integration)', () => {
     exposed.clear()
     await nextTick()
     expect(exposed.getValue()).toBeUndefined()
+    expect(exposed.getDetail().isFull).toBe(false)
   })
 
   it('should render plain disabled/readonly input without Mask and keep accessible attributes', async () => {
@@ -622,6 +628,7 @@ describe('InputPhone (Integration)', () => {
     expect(input).not.toBeNull()
     expect(input.disabled).toBe(true)
     expect(input.name).toBe('lockedPhone')
+    expect(input.getAttribute('dir')).toBe('ltr')
     expect(input.getAttribute('inputmode')).toBe('tel')
     expect(input.value).toBe('+7-900-123-45-67')
   })
@@ -1211,6 +1218,7 @@ describe('InputPhone (Integration)', () => {
     exposed.clear()
     await nextTick()
     expect(exposed.getValue()).toBeUndefined()
+    expect(exposed.getDetail().isFull).toBe(false)
     expect(props.modelE164).toBeUndefined()
     expect(props.modelDigits).toBeUndefined()
   })
@@ -1267,10 +1275,33 @@ describe('InputPhone (Integration)', () => {
     await nextTick()
     await nextTick()
 
+    expect(container.querySelector('.d1-mask')?.getAttribute('dir')).toBeNull()
+    expect(container.querySelector('.d1-mask')?.classList.contains('d1-mask--dir--ltr')).toBe(true)
     expect(input.value).toBe('+1-829-')
     expect(exposed.getValue()).toBeUndefined()
     expect(exposed.checkValidity()).toBe(true)
     expect(exposed.getValidationMessage()).toBe('')
     expect(container.querySelector('.d1-field')?.classList.contains('d1-field--validation')).toBe(false)
+  })
+
+  it('should restore default dial prefix and clear isFull when modelValue resets to empty string', async () => {
+    const { container, props, exposed } = await mountInputPhone({
+      countryDefault: 'US',
+      modelValue: '+1-202-555-0147'
+    })
+
+    const input = container.querySelector('.d1-mask input') as HTMLInputElement
+    expect(input.value).toBe('+1-202-555-0147')
+    expect(exposed.getDetail().isFull).toBe(true)
+
+    props.modelValue = ''
+    await nextTick()
+    expect(input.value).toBe('+1-')
+    expect(exposed.getDetail().isFull).toBe(false)
+
+    await nextTick()
+    expect(input.value).toBe('+1-')
+    expect(exposed.getDetail().isFull).toBe(false)
+    expect(exposed.getValue()).toBeUndefined()
   })
 })

@@ -309,7 +309,7 @@ const isLifecycleMounted = ref<boolean>(true)
           </DemoBox>
           <DemoBox>
             <D1List
-              :list="stringItems"
+              :list="stringItems as unknown as ListProps['list']"
               selected="Plain Option B"
             />
           </DemoBox>

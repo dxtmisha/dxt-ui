@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, reactive, ref } from 'vue'
 import { GeoPhone } from '@dxtmisha/functional'
 
@@ -18,19 +18,32 @@ describe('InputPhoneValue', () => {
 
   function createValue(
     initialProps: InputPhonePropsBasic = {},
-    country: string = 'RU'
+    country: string = 'RU',
+    original?: string
   ) {
     const scope = effectScope()
     const props = reactive<InputPhonePropsBasic>({ ...initialProps })
     const setValueSpy: Array<unknown> = []
 
     const mockElement = {
+      clear: vi.fn(),
       getElement: () => ref({
         setValue: (value: unknown) => setValueSpy.push(value)
       })
     } as unknown as FieldElementInclude
 
     const mockData = {
+      valueDefault: ref(country === 'RU' ? '7' : '1'),
+      isBarePrefix: (cleanValue: string) => cleanValue === (country === 'RU' ? '7' : '1'),
+      isCompletePhone: (rawValue: string) => {
+        const cleanValue = GeoPhone.cleanPhone(rawValue)
+        const dialCode = country === 'RU' ? '7' : '1'
+        const candidate = props.countryBlock && cleanValue && !cleanValue.startsWith(dialCode)
+          ? `${dialCode}${cleanValue}`
+          : cleanValue
+        const info = GeoPhone.getByPhoneFull(candidate, false)
+        return Boolean(info.item?.value && info.format !== info.full)
+      },
       getDetail: (rawValue?: unknown) => {
         const valueString = String(rawValue ?? '')
         const info = GeoPhone.getByPhoneFull(valueString, true)
@@ -50,7 +63,8 @@ describe('InputPhoneValue', () => {
       valueInstance = new InputPhoneValue(
         props,
         () => mockData,
-        () => mockElement
+        () => mockElement,
+        original
       )
       valueInstance.onMounted()
     })
@@ -129,5 +143,80 @@ describe('InputPhoneValue', () => {
     byDigitsProps.modelDigits = '79001234567'
     await nextTick()
     expect(byDigits.item.value).toBe('79001234567')
+  })
+
+  it('should reset isFull to false on clear() and restore valueDefault when modelValue resets to empty string', async () => {
+    const { props, valueInstance, setValueSpy } = createValue({
+      modelValue: '+1-202-555-0147'
+    }, 'US')
+
+    expect(valueInstance.isFull.value).toBe(true)
+
+    valueInstance.clear()
+    expect(valueInstance.item.value).toBeUndefined()
+    expect(valueInstance.isFull.value).toBe(false)
+
+    valueInstance.set('+1-202-555-0147')
+    valueInstance.setFull(true)
+    setValueSpy.length = 0
+
+    props.modelValue = ''
+    await nextTick()
+    expect(valueInstance.item.value).toBe('1')
+    expect(valueInstance.isFull.value).toBe(false)
+    expect(setValueSpy).toEqual(['1'])
+  })
+
+  it('should clear to undefined when modelValue resets to empty string in countryBlock mode', async () => {
+    const { props, valueInstance } = createValue({
+      countryBlock: true,
+      modelValue: '2025550147'
+    }, 'US')
+
+    props.modelValue = ''
+    await nextTick()
+    expect(valueInstance.item.value).toBeUndefined()
+  })
+
+  it('should not fall back to stale e164 or digits in getOriginal when value or modelValue is explicitly empty string', async () => {
+    const { props, valueInstance } = createValue({
+      countryBlock: true,
+      modelValue: '79001234567',
+      e164: '+79001234567',
+      digits: '79001234567'
+    }, 'RU')
+
+    props.modelValue = ''
+    await nextTick()
+    expect(valueInstance.item.value).toBeUndefined()
+
+    const { valueInstance: emptyValueProp } = createValue({
+      value: '',
+      e164: '+79001234567',
+      digits: '79001234567'
+    }, 'RU')
+
+    emptyValueProp.clear()
+    expect(emptyValueProp.item.value).toBeUndefined()
+  })
+
+  it('should compute isFull via InputPhoneData.isCompletePhone when clearing in countryBlock mode', () => {
+    const { valueInstance: completeNational } = createValue({
+      countryBlock: true,
+      value: '9001234567'
+    }, 'RU', '9001234567')
+    completeNational.set('9009998877')
+    completeNational.clear()
+    expect(completeNational.item.value).toBe('9001234567')
+    expect(completeNational.isFull.value).toBe(true)
+
+    const { valueInstance: partialNational } = createValue({
+      countryBlock: true,
+      value: '900'
+    }, 'RU', '900')
+    partialNational.set('9001234567')
+    partialNational.clear()
+    expect(partialNational.item.value).toBe('900')
+    expect(partialNational.isFull.value).toBe(false)
   })
 })

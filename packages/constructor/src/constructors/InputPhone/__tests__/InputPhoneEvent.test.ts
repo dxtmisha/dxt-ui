@@ -124,6 +124,18 @@ describe('InputPhoneEvent', () => {
     expect(emitE164Spy).toHaveBeenCalledWith('+79001234567')
     expect(emitDigitsSpy).toHaveBeenCalledWith('79001234567')
 
+    // Synchronous emitModel followed by reactive watcher flush must not emit duplicates
+    emitE164Spy.mockClear()
+    emitDigitsSpy.mockClear()
+    e164Ref.value = '+493012345678'
+    digitsRef.value = '493012345678'
+    phoneEvent.on(new Event('input'))
+    await nextTick()
+    expect(emitE164Spy).toHaveBeenCalledTimes(1)
+    expect(emitE164Spy).toHaveBeenCalledWith('+493012345678')
+    expect(emitDigitsSpy).toHaveBeenCalledTimes(1)
+    expect(emitDigitsSpy).toHaveBeenCalledWith('493012345678')
+
     phoneEvent.stopWatch()
     scope.stop()
   })

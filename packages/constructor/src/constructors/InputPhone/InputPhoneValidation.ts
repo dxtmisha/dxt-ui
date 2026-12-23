@@ -4,6 +4,7 @@ import {
   GeoPhone,
   hasKey,
   isFunction,
+  isObject,
   isObjectNotArray,
   isRegExp,
   isString
@@ -79,9 +80,10 @@ export class InputPhoneValidation extends FieldValidationInclude {
    * @param validation values for validity / значения для валидности
    * @returns current instance / текущий экземпляр
    */
-  override set(validation: Record<string, unknown> | FieldValidationItem): this {
+  override set(validation: Event | Record<string, unknown> | FieldValidationItem): this {
     if (
-      'status' in validation
+      isObject(validation)
+      && 'status' in validation
       && validation.status === true
     ) {
       this.validation.value = undefined
@@ -158,12 +160,18 @@ export class InputPhoneValidation extends FieldValidationInclude {
       }
 
       const upperCountry = country.toUpperCase()
-      if (hasKey(phoneMatch, upperCountry)) {
+      if (
+        upperCountry !== country
+        && hasKey(phoneMatch, upperCountry)
+      ) {
         return phoneMatch[upperCountry]
       }
 
       const lowerCountry = country.toLowerCase()
-      if (hasKey(phoneMatch, lowerCountry)) {
+      if (
+        lowerCountry !== country
+        && hasKey(phoneMatch, lowerCountry)
+      ) {
         return phoneMatch[lowerCountry]
       }
     }
@@ -190,13 +198,16 @@ export class InputPhoneValidation extends FieldValidationInclude {
       return super.checkByInput('')
     }
 
-    const nativeCheck = super.checkByInput(value)
+    const nativeCheck = super.checkByInput(cleanValue)
 
     if (
       nativeCheck
       && !nativeCheck.status
     ) {
-      return nativeCheck
+      return {
+        ...nativeCheck,
+        value
+      }
     }
 
     if (
@@ -213,6 +224,11 @@ export class InputPhoneValidation extends FieldValidationInclude {
     }
 
     return nativeCheck
+      ? {
+          ...nativeCheck,
+          value
+        }
+      : undefined
   }
 
   /**

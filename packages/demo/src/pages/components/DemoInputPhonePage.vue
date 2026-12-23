@@ -432,7 +432,7 @@ const handleFormReset = (): void => {
               country-default="DE"
               :country-block="true"
               label="Locked to Germany (DE)"
-              helper-message="Hides dial code selector and keeps local mask"
+              helper-message="Locks country and keeps colored flag visible without arrow or menu"
             />
             <DemoValue :value="valueBlocked"/>
           </DemoBox>
@@ -482,15 +482,17 @@ const handleFormReset = (): void => {
       </D1Group>
 
       <D1Group label="Appearances & Layout">
-        <DemoFlex>
-          <DemoBox><D1InputPhone label="Classic (default)" classic value="12025550147"/></DemoBox>
-          <DemoBox><D1InputPhone label="Filled" filled value="12025550147"/></DemoBox>
-          <DemoBox><D1InputPhone label="Outlined" outlined value="12025550147"/></DemoBox>
-          <DemoBox><D1InputPhone label="Tonal" tonal value="12025550147"/></DemoBox>
-          <DemoBox><D1InputPhone label="Boxed" boxed value="12025550147"/></DemoBox>
-          <DemoBox><D1InputPhone label="Basic" basic value="12025550147"/></DemoBox>
-          <DemoBox><D1InputPhone label="isValue Active Label" outlined is-value value=""/></DemoBox>
-          <DemoBox><D1InputPhone label="Custom Width (280px)" outlined width="280px" value="12025550147"/></DemoBox>
+        <DemoFlex direction="column">
+          <DemoFlex>
+            <DemoBox><D1InputPhone label="Classic (default)" classic value="12025550147"/></DemoBox>
+            <DemoBox><D1InputPhone label="Filled" filled value="12025550147"/></DemoBox>
+            <DemoBox><D1InputPhone label="Outlined" outlined value="12025550147"/></DemoBox>
+            <DemoBox><D1InputPhone label="Tonal" tonal value="12025550147"/></DemoBox>
+            <DemoBox><D1InputPhone label="Boxed" boxed value="12025550147"/></DemoBox>
+            <DemoBox><D1InputPhone label="Basic" basic value="12025550147"/></DemoBox>
+            <DemoBox><D1InputPhone label="isValue Active Label" outlined is-value value=""/></DemoBox>
+            <DemoBox><D1InputPhone label="Custom Width (280px)" outlined width="280px" value="12025550147"/></DemoBox>
+          </DemoFlex>
           <DemoBox><D1InputPhone label="Block Width" outlined block value="12025550147"/></DemoBox>
         </DemoFlex>
       </D1Group>
@@ -831,6 +833,7 @@ const handleFormReset = (): void => {
             name="contact-phone"
             country-default="US"
             label="Contact Phone"
+            :validation-code="{ valueMissing: 'Phone is required' }"
             required
           />
           <DemoFlex>

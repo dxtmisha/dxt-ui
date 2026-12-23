@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import type { EventClickValue } from '@dxtmisha/constructor'
 import type { SegmentControlExpose } from '@dxtmisha/constructor/SegmentControl'
+import type { SegmentControlProps } from '@dxtmisha/d1/D1SegmentControl'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
@@ -133,7 +134,7 @@ const readExposeIds = (): void => {
       <D1Group label="Divider & Custom Keys (Numeric 0)">
         <D1SegmentControl
           v-model:selected="selectedCustomKeys"
-          :list="customKeyList"
+          :list="customKeyList as unknown as SegmentControlProps['list']"
           :divider="true"
           key-value="id"
           key-label="title"

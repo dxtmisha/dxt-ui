@@ -57,12 +57,14 @@ const MockDialCode = defineComponent({
   name: 'MockDialCode',
   props: {
     value: String,
-    disabled: Boolean
+    disabled: Boolean,
+    readonly: Boolean
   },
   setup(componentProps) {
     return () => h('span', {
       'class': 'mock-dial-code',
-      'data-country': componentProps.value ?? ''
+      'data-country': componentProps.value ?? '',
+      'data-readonly': String(Boolean(componentProps.readonly))
     }, componentProps.value ?? '')
   }
 })
@@ -160,14 +162,16 @@ describe('InputPhone (SSR)', () => {
     expect(html).toContain('value="79001234567"')
   })
 
-  it('should omit dialCode on SSR when countryBlock is true and render disabled input cleanly', async () => {
+  it('should render readonly dialCode on SSR when countryBlock is true and render disabled input cleanly', async () => {
     const lockedHtml = await renderInputPhoneSsr({
       countryDefault: 'DE',
       countryBlock: true,
       value: '30123456'
     })
 
-    expect(lockedHtml).not.toContain('mock-dial-code')
+    expect(lockedHtml).toContain('mock-dial-code')
+    expect(lockedHtml).toContain('data-country="DE"')
+    expect(lockedHtml).toContain('data-readonly="true"')
     expect(lockedHtml).toContain('value="30123456"')
 
     const disabledHtml = await renderInputPhoneSsr({

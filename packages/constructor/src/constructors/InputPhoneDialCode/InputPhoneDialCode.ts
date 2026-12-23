@@ -130,7 +130,8 @@ export class InputPhoneDialCode extends DesignLogicAbstract<
       ...status.binds,
       ...this.i('item').binds,
       iconTrailing: status.isBlocked() ? undefined : this.props.iconArrowDown,
-      iconTurn: this.i('menu').getElement()?.getOpen()
+      iconTurn: this.i('menu').getElement()?.getOpen(),
+      labelDir: this.props.labelType === 'code' ? 'ltr' : undefined
     }
   }
 

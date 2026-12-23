@@ -113,6 +113,34 @@ export class InputPhoneData extends DesignLifecycleAbstract {
   }
 
   /**
+   * Returns whether a raw phone value forms a complete allowed phone number
+   * (respecting `countryBlock` and `countryList`).
+   *
+   * Возвращает, является ли исходное значение полным разрешённым номером телефона
+   * (с учётом `countryBlock` и `countryList`).
+   * @param rawValue raw input phone string / исходная строка номера
+   * @returns true if value matches a complete allowed mask / true, если значение соответствует полной разрешённой маске
+   */
+  isCompletePhone(rawValue: string): boolean {
+    const cleanValue = GeoPhone.cleanPhone(rawValue)
+
+    if (
+      !cleanValue
+      || (!this.props.countryBlock && this.isBarePrefix(cleanValue))
+    ) {
+      return false
+    }
+
+    const info = this.getPhoneInfo(cleanValue, this.country().active.value, false)
+
+    return Boolean(
+      info.item?.value
+      && info.format !== info.full
+      && (this.props.countryBlock || this.countryList().resolveAllowed(info.item))
+    )
+  }
+
+  /**
    * Returns current phone metadata context preserving the `GeoPhoneMapInfoFull` structure (`item`, `phone`, `full`, `format`) plus `isFull`.
    *
    * Возвращает текущий контекст метаданных телефона в структуре `GeoPhoneMapInfoFull` (`item`, `phone`, `full`, `format`) с флагом `isFull`.
@@ -151,6 +179,8 @@ export class InputPhoneData extends DesignLifecycleAbstract {
     if (!this.value().boolean) {
       this.value().set(this.valueDefault.value)
       this.value().setFull(false)
+    } else {
+      this.syncFullState()
     }
 
     this.registerWatch(
@@ -187,30 +217,37 @@ export class InputPhoneData extends DesignLifecycleAbstract {
    * Проверяет, содержит ли строка цифр в режиме `countryBlock` уже включённый телефонный код страны.
    * @param cleanValue cleaned digits string / строка из очищенных цифр
    * @param dialCode active country dial code digits / цифры телефонного кода активной страны
+   * @param activeCountry active ISO country code / активный ISO-код страны
    * @returns true if digits already include the dial code / true, если цифры уже включают код страны
    */
   protected isPrefixedFullPhone(
     cleanValue: string,
-    dialCode: string
+    dialCode: string,
+    activeCountry: string
   ): boolean {
-    const directInfo = GeoPhone.getByPhoneFull(cleanValue)
-    const isDirectFull = Boolean(
-      directInfo.item?.value
-      && directInfo.format !== cleanValue
-    )
+    const directInfo = GeoPhone.getByPhoneFull(cleanValue, true)
 
-    if (!isDirectFull) {
+    if (
+      !directInfo.item?.value
+      || directInfo.format === cleanValue
+    ) {
       return false
     }
 
     const withPrefix = `${dialCode}${cleanValue}`
-    const prefixedInfo = GeoPhone.getByPhoneFull(withPrefix)
-    const isPrefixedFull = Boolean(
+    const prefixedInfo = GeoPhone.getByPhoneFull(withPrefix, true)
+
+    if (
+      directInfo.item.value === activeCountry
+      && prefixedInfo.item?.value !== activeCountry
+    ) {
+      return true
+    }
+
+    return !(
       prefixedInfo.item?.value
       && prefixedInfo.format !== withPrefix
     )
-
-    return !isPrefixedFull
   }
 
   /**
@@ -219,11 +256,13 @@ export class InputPhoneData extends DesignLifecycleAbstract {
    * Получает `GeoPhoneMapInfoFull` для указанного значения телефона, при необходимости подставляя префикс страны в режиме `countryBlock`.
    * @param rawValue raw input phone string / исходная строка номера
    * @param activeCountry active ISO country code / активный ISO-код страны
+   * @param partial whether partial masks should be formatted / нужно ли форматировать неполные маски
    * @returns extended GeoPhone info / расширенная информация GeoPhone
    */
   protected getPhoneInfo(
     rawValue: string,
-    activeCountry: string
+    activeCountry: string,
+    partial: boolean = true
   ): GeoPhoneMapInfoFull {
     const cleanValue = GeoPhone.cleanPhone(rawValue)
 
@@ -246,15 +285,15 @@ export class InputPhoneData extends DesignLifecycleAbstract {
         && (
           rawValue.trim().startsWith('+')
           || cleanValue === defaultPrefix
-          || this.isPrefixedFullPhone(cleanValue, defaultPrefix)
+          || this.isPrefixedFullPhone(cleanValue, defaultPrefix, activeCountry)
         )
 
       if (!hasExplicitPrefix) {
-        return GeoPhone.getByPhoneFull(`${defaultPrefix}${cleanValue}`, true)
+        return GeoPhone.getByPhoneFull(`${defaultPrefix}${cleanValue}`, partial)
       }
     }
 
-    return GeoPhone.getByPhoneFull(rawValue, true)
+    return GeoPhone.getByPhoneFull(rawValue, partial)
   }
 
   /**
@@ -297,31 +336,10 @@ export class InputPhoneData extends DesignLifecycleAbstract {
     }
 
     const currentValue = this.value().item.value
+    const isComplete = currentValue ? this.isCompletePhone(currentValue) : false
 
-    if (!currentValue) {
-      return
-    }
-
-    const cleanValue = GeoPhone.cleanPhone(currentValue)
-
-    if (this.isBarePrefix(cleanValue)) {
-      this.value().setFull(false)
-      return
-    }
-
-    if (
-      !this.value().isFull.value
-      && cleanValue
-    ) {
-      const info = GeoPhone.getByPhoneFull(cleanValue)
-
-      if (
-        info.item?.value
-        && info.format !== cleanValue
-        && this.countryList().resolveAllowed(info.item)
-      ) {
-        this.value().setFull(true)
-      }
+    if (this.value().isFull.value !== isComplete) {
+      this.value().setFull(isComplete)
     }
   }
 }
