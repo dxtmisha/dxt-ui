@@ -504,3 +504,13 @@ src/constructors/Collage/CollageDesign.tsx
 src/constructors/ClientOnly/ClientOnly.ts
 src/constructors/ClientOnly/ClientOnlyDesign.tsx
 src/constructors/ClientOnly
+src/constructors/ClockDial/ClockDial.ts
+src/constructors/ClockDial/ClockDialArrows.ts
+src/constructors/ClockDial/ClockDialControl.ts
+src/constructors/ClockDial/ClockDialDesign.tsx
+src/constructors/ClockDial/ClockDialEmit.ts
+src/constructors/ClockDial/ClockDialEvent.ts
+src/constructors/ClockDial/ClockDialList.ts
+src/constructors/ClockDial/ClockDialSelect.ts
+src/constructors/ClockDial/ClockDialValue.ts
+src/constructors/ClockDial

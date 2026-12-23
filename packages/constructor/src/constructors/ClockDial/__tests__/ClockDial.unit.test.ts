@@ -117,6 +117,20 @@ describe('ClockDial (Orchestrator Unit)', () => {
       expect(instance.tabindex).toBe(-1)
     })
 
+    it('derives default aria-valuemin and aria-valuemax from dial type when min/max are omitted', () => {
+      const twelve = createOrchestrator({ type: '12', value: 3 })
+      expect(twelve.instance.aria['aria-valuemin']).toBe(1)
+      expect(twelve.instance.aria['aria-valuemax']).toBe(12)
+
+      const twentyFour = createOrchestrator({ type: '24', value: 14 })
+      expect(twentyFour.instance.aria['aria-valuemin']).toBe(0)
+      expect(twentyFour.instance.aria['aria-valuemax']).toBe(23)
+
+      const minutes = createOrchestrator({ type: 'minute', value: 25 })
+      expect(minutes.instance.aria['aria-valuemin']).toBe(0)
+      expect(minutes.instance.aria['aria-valuemax']).toBe(59)
+    })
+
     it('computes section class only when value is actively selected in 24-hour inner ring', async () => {
       const { instance, props } = createOrchestrator({ type: '24' })
 

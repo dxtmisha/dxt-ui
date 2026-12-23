@@ -125,6 +125,17 @@ describe('ClockDialDesign', () => {
     expect(exposed.selectByCoordinates(100, 100)).toBeNull()
   })
 
+  it('preserves caller aria-label attribute in clock display mode', async () => {
+    const { container } = mountDesign(
+      { type: '24', clock: true, hour: 10, minute: 15 },
+      { attrs: { 'aria-label': 'Custom clock label' } }
+    )
+    await nextTick()
+
+    const root = container.querySelector('.d1-clockDial') as HTMLDivElement
+    expect(root.getAttribute('aria-label')).toBe('Custom clock label')
+  })
+
   it('merges external attrs (class, style, onKeydown) cleanly via mergeProps', async () => {
     const externalKeydown = vi.fn()
     const emitsSpy = vi.fn()
