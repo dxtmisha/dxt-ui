@@ -37,6 +37,10 @@
       "gradient-opacity": "{sys.opacity.hover}"
     }
   },
+  "focus": {
+    "gradient": "var(--sys-color)",
+    "gradient-opacity": "{sys.opacity.focus}"
+  },
   "selected": {
     "palette-background": "{sys.palette.primaryVariant}",
     "background-opacity": "{sys.opacity.overlay}"

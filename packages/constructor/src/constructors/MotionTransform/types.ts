@@ -8,7 +8,10 @@ import type { MotionTransformControlItem, MotionTransformEmitOptions } from './b
  *
  * Интерфейс для описания, какие компоненты надо подключить для работы.
  */
-export type MotionTransformComponents = {}
+export type MotionTransformComponents = {
+  /** Close button component / Компонент кнопки закрытия */
+  button?: object
+}
 
 /**
  * Type describing available events.
@@ -82,5 +85,6 @@ export type MotionTransformClasses = {
   backdrop: string
   scrim: string
   clickNone: string
+  close: string
   // :classes [!] System label / Системная метка
 }

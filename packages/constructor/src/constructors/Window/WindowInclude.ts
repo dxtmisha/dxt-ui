@@ -95,7 +95,7 @@ export class WindowInclude<
    * @returns preparation hook result / результат хука подготовки
    */
   protected readonly getPreparation = (): NormalOrPromise<void> | undefined =>
-    this.getExtra()?.preparation?.() ?? this.getProps().windowAttrs?.preparation?.()
+    (this.getExtra()?.preparation ?? this.getProps().windowAttrs?.preparation)?.()
 
   /**
    * Returns opening result.
@@ -104,7 +104,7 @@ export class WindowInclude<
    * @returns opening hook result / результат хука открытия
    */
   protected readonly getOpening = (): NormalOrPromise<boolean> =>
-    this.getExtra()?.opening?.() ?? this.getProps().windowAttrs?.opening?.() ?? true
+    (this.getExtra()?.opening ?? this.getProps().windowAttrs?.opening)?.() ?? true
 
   /**
    * Returns closing result.
@@ -113,7 +113,7 @@ export class WindowInclude<
    * @returns closing hook result / результат хука закрытия
    */
   protected readonly getClosing = (): NormalOrPromise<boolean> =>
-    this.getExtra()?.closing?.() ?? this.getProps().windowAttrs?.closing?.() ?? true
+    (this.getExtra()?.closing ?? this.getProps().windowAttrs?.closing)?.() ?? true
 
   /**
    * Emits 'window' event upward.

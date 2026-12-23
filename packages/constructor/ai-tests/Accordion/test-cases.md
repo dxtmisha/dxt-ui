@@ -73,6 +73,17 @@
   - После шага 2 оба элемента (`Group A — Item 1` и `Group B — Item 1`) открыты одновременно.
   - После шага 3 `Group A — Item 1` автоматически закрывается, `Group A — Item 2` открыт, а `Group B — Item 1` остаётся открытым.
 
+
+### [TC-INT-006] `click` / `clickLite` от мыши и клавиатуры
+- **Priority:** P1 | **Requirement:** `AccordionEmits` (`EventClickEmits`)
+- **Steps:** На `Interactive Event Tracker` отдельно кликнуть по тексту и по стрелке, затем нажать `Enter` и `Space` на заголовке.
+- **Expected:** Каждое действие даёт по одному `click` и `clickLite`.
+
+### [TC-INT-007] Интерактивное содержимое заголовка
+- **Priority:** P1 | **Requirement:** WCAG 2.1.1
+- **Steps:** В `Header With Text Field` ввести `hello world`; в заголовке нажать кнопку мышью, `Enter` и `Space`.
+- **Expected:** Пробел вводится, кнопка срабатывает всеми тремя способами, панель не переключается.
+
 ---
 
 ## BND — Граничные значения и безопасность
@@ -123,3 +134,19 @@
 
 ### [TC-LOG-002] SSR-изоморфизм (`Accordion.ssr.test.ts`)
 - **Priority:** P1 | **Expected:** `renderToString` проходит без браузерных глобалов и предупреждений.
+
+### [TC-VIS-007] Тёмная тема и RTL
+- **Priority:** P2 | **Expected:** Без переполнения, стрелка и текст зеркалируются в RTL.
+
+### [TC-A11Y-004] Видимый фокус, reduced motion, контраст палитр
+- **Priority:** P1 | **Expected:** Заметный `:focus-visible`; без анимации при `prefers-reduced-motion`; контраст текста не ниже `4.5:1`.
+
+### [TC-INT-008] Перенос открытого аккордеона в другую группу
+- **Priority:** P2 | **Requirement:** `props.group`
+- **Steps:** В `Moving Between Groups` открыть оба аккордеона и нажать `Move To Target Group`.
+- **Expected:** `Target Group Item` закрывается, `Movable Item` остаётся открытым.
+
+### [TC-A11Y-005] Заголовок по `headingLevel`
+- **Priority:** P2 | **Requirement:** WAI-ARIA APG (Accordion)
+- **Steps:** Проверить дерево доступности `Heading Level 5`, нажать `Enter`, `Space`, кликнуть.
+- **Expected:** Заголовок уровня `5` с кнопкой внутри; переключение работает; без пропа заголовка нет.

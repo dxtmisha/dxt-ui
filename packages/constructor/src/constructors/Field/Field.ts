@@ -129,7 +129,7 @@ export class Field extends DesignLogicAbstract<
     },
     fieldMessage: {
       item: FieldMessageInclude,
-      canCreate: () => FieldMessageInclude.is(this.props, undefined, !this.props.counterTop),
+      canCreate: () => FieldMessageInclude.is(this.props, undefined, this.isCounterBottom()),
       parameters: () => [
         this.props,
         this.naming,
@@ -137,7 +137,7 @@ export class Field extends DesignLogicAbstract<
         () => this.callInstance('skeleton', item => item.binds),
         undefined,
         undefined,
-        () => !this.props.counterTop
+        () => this.isCounterBottom()
       ]
     },
     icon: {
@@ -325,5 +325,15 @@ export class Field extends DesignLogicAbstract<
     ]
 
     return list.filter(Boolean).join(' ')
+  }
+
+  /**
+   * Checks whether the counter is shown below the field. Only the classic style can move it to the label.
+   *
+   * Проверяет, выводится ли счётчик под полем. Перенести его в метку может только стиль classic.
+   * @returns true if the bottom message holds the counter / true, если счётчик находится в нижнем сообщении
+   */
+  protected isCounterBottom(): boolean {
+    return !(this.props.counterTop && FieldElement.isClassic(this.props))
   }
 }

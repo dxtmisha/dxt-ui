@@ -157,6 +157,7 @@ export class WindowEsc extends DesignLifecycleAbstract {
     }
 
     if (this.isEsc(event)) {
+      // An inactive window leaves the event to other listeners, such as the list of a menu
       if (!executeFunction(unref(this.active))) {
         return
       }

@@ -81,7 +81,6 @@ export class Accordion extends DesignLogicAbstract<
       item: AccordionHead,
       parameters: () => [
         this.props,
-        () => this.i('event'),
         this.slots
       ]
     },
@@ -109,6 +108,7 @@ export class Accordion extends DesignLogicAbstract<
         undefined,
         () => ({
           ...this.i('head').getBindsSection(this.i('open').getProp()),
+          headingLevel: this.props.headingLevel,
           onTransform: this.onTransform
         })
       ]
@@ -177,8 +177,10 @@ export class Accordion extends DesignLogicAbstract<
 
   /**
    * Handles MotionTransform `transform` event, syncs open state, and emits transform events.
+   * Activation of the header by mouse or keyboard also emits click events.
    *
    * Обрабатывает событие `transform` у MotionTransform, синхронизирует состояние открытия и вызывает события трансформации.
+   * Активация заголовка мышью или клавиатурой также вызывает события клика.
    * @param event native event / нативное событие
    * @param options transform emit options / параметры события трансформации
    */
@@ -187,6 +189,14 @@ export class Accordion extends DesignLogicAbstract<
     options: MotionTransformEmitOptions
   ): void => {
     this.i('open').sync(options?.open)
+
+    if (
+      event
+      && options?.type === 'head'
+    ) {
+      this.i('event').onClick(event as MouseEvent)
+    }
+
     this.emits?.('transform', event, options)
     this.emits?.('transformLite', options)
   }

@@ -80,6 +80,25 @@ describe('MotionTransformElement', () => {
     }
   )
 
+  it('should not treat a click on a teleported nested window as outside', () => {
+    const item = new MotionTransformElement(
+      {},
+      ref(document.createElement('div')),
+      new DesignName('test-motion')
+    )
+    const nested = document.createElement('div')
+    const child = document.createElement('span')
+
+    nested.className = new DesignName('test-motion').getName()
+    nested.appendChild(child)
+
+    expect(item.isOutside(child)).toBe(true)
+
+    nested.dataset.teleport = 'teleport'
+
+    expect(item.isOutside(child)).toBe(false)
+  })
+
   it('should keep selector access safe when the DOM runtime and CSS API are absent', () => {
     const element = document.createElement('div')
     element.id = 'server-id'
@@ -178,5 +197,32 @@ describe('MotionTransformElement', () => {
     expect(item.isWindow()).toBe(true)
 
     expect(MotionTransformElement.getClassesListByDesign('d1')).toEqual(item.classes)
+  })
+
+  it('should treat popups opened from inside, including submenus, as inside', () => {
+    document.body.innerHTML = `
+      <div id="panel"><div class="window--menu"></div></div>
+      <div class="window--menu" data-window="window--menu"><div class="window--sub"></div><span id="item"></span></div>
+      <div class="window--sub" data-window="window--sub"><span id="sub"></span></div>
+      <div class="window--other" data-window="window--other"><span id="foreign"></span></div>
+    `
+    const panel = document.getElementById('panel') as HTMLDivElement
+
+    class Probe extends MotionTransformElement {
+      override getElement(): HTMLDivElement {
+        return panel
+      }
+
+      check(id: string): boolean {
+        return this.isOpenedFromInside(document.getElementById(id)!)
+      }
+    }
+
+    const element = new Probe({}, ref(panel), new DesignName('test-motion'))
+
+    expect(element.check('item')).toBe(true)
+    expect(element.check('sub')).toBe(true)
+    expect(element.check('foreign')).toBe(false)
+    document.body.innerHTML = ''
   })
 })

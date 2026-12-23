@@ -409,4 +409,49 @@ describe('FieldSize', () => {
       fieldSize.onUnmounted()
     })
   })
+
+  describe('Visibility changes', () => {
+    it('should measure a field mounted hidden once its space element gets a size', () => {
+      let resize: ResizeObserverCallback = () => undefined
+
+      vi.stubGlobal('ResizeObserver', class {
+        constructor(callback: ResizeObserverCallback) {
+          resize = callback
+        }
+
+        observe(): void {}
+
+        unobserve(): void {}
+
+        disconnect(): void {}
+      })
+      window.requestAnimationFrame = (callback) => {
+        callback(0)
+        return 1
+      }
+
+      const root = document.createElement('div')
+      const scoreboard = document.createElement('span')
+      const space = document.createElement('span')
+      let offset = 0
+
+      space.className = 'field-class__body__scoreboard__space'
+      Object.defineProperty(space, 'offsetLeft', { get: () => offset })
+      scoreboard.appendChild(space)
+      root.appendChild(scoreboard)
+
+      const fieldSize = new FieldSize(ref(root), new DesignName('field.class'))
+      fieldSize.onMounted()
+
+      expect(root.style.getPropertyValue('--field-class-sys-left')).toBe('')
+
+      offset = 40
+      resize([{ target: space } as unknown as ResizeObserverEntry], {} as ResizeObserver)
+
+      expect(root.style.getPropertyValue('--field-class-sys-left')).toBe('40px')
+
+      fieldSize.onUnmounted()
+      vi.unstubAllGlobals()
+    })
+  })
 })

@@ -160,7 +160,7 @@ export class WindowPosition {
   updateBody(): void {
     if (isDomRuntime()) {
       const body = document.body
-      const value = body.offsetHeight > window.innerHeight ? 'scroll' : 'none'
+      const value = document.documentElement.scrollHeight > window.innerHeight ? 'scroll' : 'none'
 
       if (body.dataset.scroll !== value) {
         body.dataset.scroll = value
@@ -322,7 +322,7 @@ export class WindowPosition {
       return outValue - length
     }
 
-    return (innerLength / 2) - (maxSize / 2)
+    return Math.max(0, (innerLength / 2) - (maxSize / 2))
   }
 
   /**
@@ -367,6 +367,6 @@ export class WindowPosition {
       return value
     }
 
-    return innerLength - length - padding
+    return Math.max(0, innerLength - length - padding)
   }
 }

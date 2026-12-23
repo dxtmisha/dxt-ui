@@ -51,7 +51,7 @@ const eventClick = new EventClickInclude(
 
 #### `onClick`
 
-Handles mouse clicks (and forwarded keyboard activations): cancels default behavior when disabled, emits custom `options` directly when provided, performs `RouterItemRef.push(to)` when active, yields to matching native `<a href>` targets, or resolves `data-event-type` and emits `click` and `clickLite`.
+Handles mouse clicks (and forwarded keyboard activations): cancels default behavior when disabled or when a link is unavailable (readonly, loading), emits custom `options` directly when provided, performs `RouterItemRef.push(to)` when active, yields to matching native `<a href>` targets, or resolves `data-event-type` and emits `click` and `clickLite`.
 
 **Parameters:**
 - `event: MouseEvent` — Native mouse event (or forwarded keyboard event).
@@ -69,7 +69,7 @@ eventClick.onClick(mouseEvent, {
 
 #### `onKeydown`
 
-Handles keyboard activation on non-native interactive elements: returns early if disabled or targeting a matching native `<a href>`, and forwards `Enter`/`Space` presses (outside IME composition) to `onClick` while preventing default scrolling/submission.
+Handles keyboard activation on non-native interactive elements: returns early if disabled or targeting a matching native `<a href>`, and forwards `Enter`/`Space` presses (outside IME composition) to `onClick` while preventing default scrolling/submission. Keys pressed in an `input`, `textarea`, `select`, `button`, link, or `contenteditable` element nested inside the listening element are ignored, so these controls keep their native behavior.
 
 **Parameters:**
 - `event: KeyboardEvent` — Native keyboard event.

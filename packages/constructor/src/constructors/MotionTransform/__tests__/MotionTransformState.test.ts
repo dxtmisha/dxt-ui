@@ -321,6 +321,33 @@ describe('MotionTransformState', () => {
     otherButton.remove()
   })
 
+  it('should move focus after a change made without animation', () => {
+    vi.useFakeTimers()
+    const scope = effectScope()
+    const mockElement = createElementMock({ windowMode: true })
+    const sizeMock = { update: vi.fn(), reset: vi.fn() } as unknown as MotionTransformSize
+    const tabIndexMock = { updateOldElement: vi.fn(), toggle: vi.fn() } as unknown as TabIndexInclude
+
+    const state = scope.run(() => new MotionTransformState(
+      {},
+      () => mockElement,
+      () => sizeMock,
+      () => tabIndexMock
+    ))!
+
+    state.set(true)
+    expect(tabIndexMock.toggle).not.toHaveBeenCalled()
+
+    vi.runAllTimers()
+    expect(tabIndexMock.toggle).toHaveBeenCalledExactlyOnceWith(true)
+
+    state.reset()
+    expect(tabIndexMock.toggle).toHaveBeenCalledTimes(1)
+
+    state.onUnmounted()
+    scope.stop()
+  })
+
   it('should synchronize initial and reactive modelOpen prop changes', async () => {
     vi.useFakeTimers()
     const scope = effectScope()

@@ -1,4 +1,10 @@
 /**
+ * Update handler of v-model. Vue merges it into an array when the consumer also listens to the same event/
+ * Обработчик обновления v-model. Vue объединяет его в массив, если потребитель подписан и на само событие
+ */
+export type ModelUpdateHandler<Value> = ((value: Value) => void) | ((value: Value) => void)[]
+
+/**
  * Event signatures for model updates/
  * Сигнатуры событий для обновления модели
  */
@@ -83,9 +89,9 @@ export type ModelProps<Value = string, EmitsValue = Value> = {
   /** Model value prop/ Свойство значения модели */
   'modelValue'?: Value
   /** Update value handler/ Обработчик обновления значения */
-  'onUpdate:value'?: (value: EmitsValue) => void
+  'onUpdate:value'?: ModelUpdateHandler<EmitsValue>
   /** Update model value handler/ Обработчик обновления значения модели */
-  'onUpdate:modelValue'?: (value: EmitsValue) => void
+  'onUpdate:modelValue'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**
@@ -98,9 +104,9 @@ export type ModelPropsCountry<Value = string, EmitsValue = Value> = {
   /** Model country prop/ Свойство страны модели */
   'modelCountry'?: Value
   /** Update country handler/ Обработчик обновления страны */
-  'onUpdate:country'?: (value: EmitsValue) => void
+  'onUpdate:country'?: ModelUpdateHandler<EmitsValue>
   /** Update model country handler/ Обработчик обновления страны модели */
-  'onUpdate:modelCountry'?: (value: EmitsValue) => void
+  'onUpdate:modelCountry'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**
@@ -113,9 +119,9 @@ export type ModelPropsDigits<Value = string | undefined, EmitsValue = Value> = {
   /** Model digits prop/ Свойство цифр номера модели */
   'modelDigits'?: Value
   /** Update digits handler/ Обработчик обновления цифр номера */
-  'onUpdate:digits'?: (value: EmitsValue) => void
+  'onUpdate:digits'?: ModelUpdateHandler<EmitsValue>
   /** Update model digits handler/ Обработчик обновления цифр номера модели */
-  'onUpdate:modelDigits'?: (value: EmitsValue) => void
+  'onUpdate:modelDigits'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**
@@ -128,9 +134,9 @@ export type ModelPropsE164<Value = string | undefined, EmitsValue = Value> = {
   /** Model E.164 prop/ Свойство номера E.164 модели */
   'modelE164'?: Value
   /** Update E.164 handler/ Обработчик обновления номера E.164 */
-  'onUpdate:e164'?: (value: EmitsValue) => void
+  'onUpdate:e164'?: ModelUpdateHandler<EmitsValue>
   /** Update model E.164 handler/ Обработчик обновления номера E.164 модели */
-  'onUpdate:modelE164'?: (value: EmitsValue) => void
+  'onUpdate:modelE164'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**
@@ -143,9 +149,9 @@ export type ModelPropsFiles<Value = FileList | undefined, EmitsValue = Value> = 
   /** Model files prop/ Свойство файлов модели */
   'modelFiles'?: Value
   /** Update files handler/ Обработчик обновления файлов */
-  'onUpdate:files'?: ((value: EmitsValue) => void) | (((value: EmitsValue) => void)[])
+  'onUpdate:files'?: ModelUpdateHandler<EmitsValue>
   /** Update model files handler/ Обработчик обновления файлов модели */
-  'onUpdate:modelFiles'?: ((value: EmitsValue) => void) | (((value: EmitsValue) => void)[])
+  'onUpdate:modelFiles'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**
@@ -156,9 +162,9 @@ export type ModelPropsOpen<Value = boolean, EmitsValue = Value> = {
   /** Model value prop/ Свойство значения модели */
   'modelOpen'?: Value
   /** Update value handler/ Обработчик обновления значения */
-  'onUpdate:open'?: (value: EmitsValue) => void
+  'onUpdate:open'?: ModelUpdateHandler<EmitsValue>
   /** Update model value handler/ Обработчик обновления значения модели */
-  'onUpdate:modelOpen'?: (value: EmitsValue) => void
+  'onUpdate:modelOpen'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**
@@ -169,7 +175,7 @@ export type ModelPropsSelected<Value = string, EmitsValue = Value> = {
   /** Model value prop/ Свойство значения модели */
   'modelSelected'?: Value
   /** Update value handler/ Обработчик обновления значения */
-  'onUpdate:selected'?: (value: EmitsValue) => void
+  'onUpdate:selected'?: ModelUpdateHandler<EmitsValue>
   /** Update model value handler/ Обработчик обновления значения модели */
-  'onUpdate:modelSelected'?: (value: EmitsValue) => void
+  'onUpdate:modelSelected'?: ModelUpdateHandler<EmitsValue>
 }

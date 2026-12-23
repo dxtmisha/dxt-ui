@@ -49,8 +49,8 @@ export class WindowEmit {
   protected getEmitOptions(open: boolean): WindowEmitOptions {
     return {
       id: this.classes().getId(),
-      element: this.element().getMain() as HTMLDivElement,
-      control: this.element().getControl() as HTMLElement,
+      element: this.element().getMain(),
+      control: this.element().getControl(),
       open
     }
   }

@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+## Close button
+
+While the component is open fullscreen, its head is hidden and clicks outside are impossible. The built-in close button gives touch users a way to leave the window.
+
+**Properties:**
+
+- `closeButton` — shows the button; it is off by default and rendered only in the fullscreen mode
+- `iconClose` — icon of the button, `close` by default
+
+The accessible name of the button is taken from `textClose`. Escape closes the window as well. In the fullscreen mode the component is a modal dialog, the page behind it is inert, and `autoClose` is not applied.
+
+<Source
+    code={`
+<template>
+  <!-- Close button -->
+  <MotionTransform close-button />
+
+  <!-- iconClose, textClose -->
+  <MotionTransform close-button iconClose="arrow_back" textClose="Back" />
+</template>
+  `}
+    language="html"
+/>

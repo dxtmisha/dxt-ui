@@ -5,7 +5,11 @@ import type { DescriptionProps } from '../../types/descriptionTypes'
 
 import type { IconLitePropsInclude, IconPropsBasic, IconValue } from '../Icon'
 import type { CellPropsBasic } from '../Cell'
-import type { MotionTransformPropsBasic, MotionTransformPropsInclude } from '../MotionTransform'
+import type {
+  MotionTransformHeadingLevel,
+  MotionTransformPropsBasic,
+  MotionTransformPropsInclude
+} from '../MotionTransform'
 
 import type { ModelPropsOpen } from '../../types/modelTypes'
 
@@ -41,6 +45,9 @@ export type AccordionPropsBasic<
 
     /** Additional attributes for the header cell component / Дополнительные атрибуты для компонента ячейки заголовка */
     cellAttrs?: ConstrBind<Cell>
+
+    /** Heading level of the header for assistive technologies; match the page outline / Уровень заголовка шапки для вспомогательных технологий; задаётся по структуре страницы */
+    headingLevel?: MotionTransformHeadingLevel
 
     /** Group identifier for mutually exclusive auto-closing / Идентификатор группы для взаимоисключающего автозакрытия */
     group?: string

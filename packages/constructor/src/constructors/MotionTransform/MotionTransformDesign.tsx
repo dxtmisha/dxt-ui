@@ -5,6 +5,7 @@ import {
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { MotionTransform } from './MotionTransform'
 
 import type {
@@ -76,6 +77,32 @@ export class MotionTransformDesign<
   }
 
   /**
+   * Rendering the close button of a fullscreen window.
+   *
+   * Рендеринг кнопки закрытия полноэкранного окна.
+   * @returns close button node list / список узлов кнопки закрытия
+   */
+  readonly renderClose = (): VNode[] => {
+    if (
+      !this.props.closeButton
+      || !this.item.i('state').teleport.value
+    ) {
+      return []
+    }
+
+    return [
+      h(
+        'div',
+        {
+          key: 'close',
+          class: this.classes?.value.close
+        },
+        this.components?.render('button', this.item.bindsClose) ?? []
+      )
+    ]
+  }
+
+  /**
    * Rendering the content.
    *
    * Рендеринг содержимого.
@@ -93,7 +120,10 @@ export class MotionTransformDesign<
             class: this.classes?.value.body,
             ...this.item.bindsBody
           },
-          this.initSlot('body', undefined, this.item.slotData)
+          [
+            ...this.renderClose(),
+            this.initSlot('body', undefined, this.item.slotData)
+          ]
         )
       ]
     }
@@ -103,19 +133,34 @@ export class MotionTransformDesign<
 
   /**
    * Rendering the title.
+   * With `headingLevel` the head is wrapped in an element with the heading role.
    *
    * Рендеринг заголовка.
+   * При заданном `headingLevel` шапка оборачивается элементом с ролью заголовка.
    * @returns rendered head virtual node list / список виртуальных узлов заголовка
    */
   readonly renderHead = (): VNode[] => {
+    const head = h(
+      'div',
+      {
+        class: this.classes?.value.head,
+        ...this.item.bindsHead
+      },
+      this.initSlot('head', undefined, this.item.slotData)
+    )
+
+    if (!this.props.headingLevel) {
+      return [head]
+    }
+
     return [
       h(
         'div',
         {
-          class: this.classes?.value.head,
-          ...this.item.bindsHead
+          ...AriaStaticInclude.role('heading'),
+          'aria-level': this.props.headingLevel
         },
-        this.initSlot('head', undefined, this.item.slotData)
+        [head]
       )
     ]
   }
@@ -132,6 +177,7 @@ export class MotionTransformDesign<
         'div',
         mergeProps(
           this.getAttrs(),
+          this.item.bindsMain,
           {
             ref: this.element,
             key: 'main',
@@ -180,7 +226,8 @@ export class MotionTransformDesign<
         body: this.naming.getSubClass('body'),
         backdrop: this.naming.getSubClass('backdrop'),
         scrim: this.naming.getSubClass('scrim'),
-        clickNone: this.naming.getSubClass('clickNone')
+        clickNone: this.naming.getSubClass('clickNone'),
+        close: this.naming.getSubClass('close')
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>

@@ -25,7 +25,6 @@ If the mode is unclear, ask the developer before starting.
 **Common rules (both modes)**
 - Do exactly what was requested; no unsolicited refactoring or edits to unrelated files.
 - Never stop silently: on any unresolved blocking problem (failed check, ambiguity in materials, contract conflict) stop and report it.
-- Do not run project builds on your own initiative; build only when the developer asks, or when a step below explicitly requires it for a library and the developer's rules allow it.
 - Reuse existing design-system components, tokens, and composables before writing anything new.
 
 ---

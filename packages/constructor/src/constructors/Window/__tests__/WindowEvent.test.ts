@@ -207,4 +207,29 @@ describe('WindowEvent', () => {
     menuItemButton.remove()
     vi.unstubAllGlobals()
   })
+
+  it.each([
+    [true, 1],
+    [false, 0]
+  ])('should open by Shift+F10 only for a context menu window (%s)', async (contextmenu, count) => {
+    const update = vi.fn()
+    const client = { set: vi.fn(), update: vi.fn() }
+    client.set.mockReturnValue(client)
+    const event = new WindowEvent(
+      { contextmenu },
+      () => client as any,
+      () => ({}) as any,
+      () => ({ item: { value: false } }) as any,
+      () => ({}) as any,
+      () => ({ updateOldElement: vi.fn() }) as any,
+      () => ({ update }) as any
+    )
+    const keydown = new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, cancelable: true })
+    document.createElement('button').dispatchEvent(keydown)
+    Object.defineProperty(keydown, 'target', { value: document.createElement('button') })
+    await event.onKeydown(keydown)
+
+    expect(update).toHaveBeenCalledTimes(count)
+    expect(keydown.defaultPrevented).toBe(contextmenu)
+  })
 })

@@ -11,6 +11,8 @@ import {
   type MotionTransformSlots
 } from '@dxtmisha/constructor/MotionTransform'
 
+import D1Button from '../Button/D1Button.vue'
+
 import { defaults, type MotionTransformProps, propsValues } from './props'
 import './styleToken.scss'
 
@@ -43,7 +45,18 @@ const design = new MotionTransformDesign(
   {
     emits,
     classes: classesToken,
-    styles: stylesToken
+    styles: stylesToken,
+    components: {
+      button: D1Button
+    },
+    compMod: {
+      button: {
+        secondary: true,
+        roundedFull: true,
+        size: 'xs',
+        palette: 'neutral'
+      }
+    }
   }
 )
 

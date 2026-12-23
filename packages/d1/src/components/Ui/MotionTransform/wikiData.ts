@@ -12,6 +12,9 @@ const propsNames: StorybookProps = [
   { name: 'ariaLabelledby', type: 'string' },
   { name: 'autoClose', type: 'boolean' },
   { name: 'clickOpen', type: 'boolean' },
+  { name: 'closeButton', type: 'boolean' },
+  { name: 'headingLevel', type: 'string', option: ['1', '2', '3', '4', '5', '6'] },
+  { name: 'iconClose', type: 'string' },
   { name: 'ignore', type: 'string | HTMLElement' },
   { name: 'ignoreSelector', type: 'string' },
   { name: 'inDom', type: 'boolean' },
@@ -20,7 +23,8 @@ const propsNames: StorybookProps = [
   { name: 'onUpdate:open', type: '((value: boolean) => void)' },
   { name: 'open', type: 'boolean' },
   { name: 'section', type: 'boolean' },
-  { name: 'tagBody', type: 'string' }
+  { name: 'tagBody', type: 'string' },
+  { name: 'textClose', type: 'TextValue' }
   // :propsList [!] System label / Системная метка
 ]
 

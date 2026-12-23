@@ -144,6 +144,10 @@
       border: none;
       border-radius: inherit;
 
+      &:placeholder-shown {
+        @include ui.textOverflow(ellipsis);
+      }
+
       &::-webkit-clear-button,
       &::-webkit-outer-spin-button,
       &::-webkit-inner-spin-button,
@@ -165,6 +169,8 @@
       @include ui.absolute;
       z-index: 8;
       opacity: 0;
+      // iOS zooms the page on focusing a field with a font smaller than 16px
+      @include ui.fontSize(16px);
     }
 
     &__title {
@@ -524,6 +530,8 @@
           &__label {
             &::after {
               @include ui.borderOpacity(0);
+              // A forced-colors mode repaints a transparent border, so the notch also needs a zero width
+              border-top-width: 0;
               transition: none;
             }
 

@@ -1,19 +1,22 @@
 // ai-none
 
 import { ref, watch } from 'vue'
-import { DesignLifecycleAbstract } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract } from '@dxtmisha/functional'
 
 import type { WindowClassesData } from './WindowClassesData'
 import type { WindowElement } from './WindowElement'
 
 import type { WindowProps } from './props'
 
+/** Maximum wait for the animation end in milliseconds / Максимальное ожидание окончания анимации в миллисекундах */
+const DELAY_ANIMATION_FALLBACK = 1000
+
 /**
  * Class for managing the animation output before closing the window.
  *
  * Класс управления выводом анимации перед закрытием окна.
  */
-export class WindowPersistent extends DesignLifecycleAbstract {
+export class WindowPersistent extends DesignLifecycleDelayAbstract {
   /** Element currently subscribed to animationend / Элемент, подписанный на событие animationend */
   protected elementListening?: HTMLDivElement
 
@@ -65,6 +68,7 @@ export class WindowPersistent extends DesignLifecycleAbstract {
             element.classList.add(this.classes().list.persistent)
             element.addEventListener('animationend', this.onTransitionend)
             this.elementListening = element
+            this.startTimeout(this.onTransitionend, DELAY_ANIMATION_FALLBACK)
           } else {
             this.removeEvent()
             element.classList.remove(this.classes().list.persistent)
@@ -129,6 +133,7 @@ export class WindowPersistent extends DesignLifecycleAbstract {
    * Удаляет событие окончания анимации.
    */
   protected removeEvent(): void {
+    this.stopTimeout()
     this.elementListening?.removeEventListener('animationend', this.onTransitionend)
     this.elementListening = undefined
   }

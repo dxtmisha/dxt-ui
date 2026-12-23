@@ -37,3 +37,7 @@
 
 ### [P2] `WindowEmit.ts:52-53` — `as HTMLDivElement` / `as HTMLElement` скрывают возможный `undefined`
 - При использовании `<D1Window v-model:open="open">` без слота `#control` (или при закрытии после размонтирования) `getControl()` возвращает `undefined`, но `WindowEmitOptions` (`basicTypes.ts:63-65`) объявляет `element: HTMLDivElement` и `control: HTMLElement` как обязательные. Рекомендуется опционализировать поля в рамках согласованного обновления контракта.
+
+## Повторный регресс 2026-12-23
+
+Исправлено: `element` и `control` необязательные, приведения `as` убраны.

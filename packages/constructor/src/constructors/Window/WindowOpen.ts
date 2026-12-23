@@ -22,8 +22,12 @@ import type { WindowProps } from './props'
 const TIMEOUT_CLOSE_NAME = 'close'
 /** Timeout identifier for resetting consecutive clicks / Идентификатор таймера для сброса последовательных кликов */
 const TIMEOUT_CLICKS_NAME = 'clicks'
+/** Timeout identifier for closing without transitionend / Идентификатор таймера закрытия без события transitionend */
+const TIMEOUT_HIDE_NAME = 'hide'
 /** Close transition delay in milliseconds / Задержка перехода закрытия в миллисекундах */
 const DELAY_CLOSE = 48
+/** Maximum wait for the closing transition in milliseconds / Максимальное ожидание перехода закрытия в миллисекундах */
+const DELAY_HIDE_FALLBACK = 1000
 /** Delay in milliseconds before resetting consecutive click counter / Задержка в миллисекундах перед сбросом счётчика последовательных кликов */
 const DELAY_CLICKS_RESET = 128
 /** Interval in milliseconds for checking window DOM presence / Интервал в миллисекундах для проверки присутствия окна в DOM */
@@ -319,7 +323,9 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    * Переключает состояние, то есть открывает или закрывает окно, в зависимости от значения item.
    * @returns promise that resolves when toggle is complete / промис, который разрешается по завершении переключения
    */
-  readonly toggle = async (): Promise<void> => this.runToggle(!this.item.value)
+  readonly toggle = async (): Promise<void> => this.runToggle(
+    !this.item.value || this.status().isHide() || this.closing
+  )
 
   /**
    * Executes an open or close transition without prematurely mutating item state before hooks resolve.
@@ -434,6 +440,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
     this.frameResolve = undefined
     this.clearTimer()
     this.stopTimeout(TIMEOUT_CLOSE_NAME)
+    this.stopTimeout(TIMEOUT_HIDE_NAME)
     this.stopAnimationFrame()
   }
 
@@ -462,6 +469,15 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
 
     this.status().toHide()
     this.resetClicks()
+
+    this.startTimeout(() => {
+      if (
+        this.isSequenceActive(sequence)
+        && this.status().isHide()
+      ) {
+        this.toClose()
+      }
+    }, DELAY_HIDE_FALLBACK, TIMEOUT_HIDE_NAME)
   }
 
   /**
@@ -530,6 +546,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
   protected toClose(): void {
     const sequence = this.frameSequence
     this.closing = true
+    this.stopTimeout(TIMEOUT_HIDE_NAME)
 
     this.startTimeout(async () => {
       if (!this.isSequenceActive(sequence)) {
@@ -599,13 +616,19 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
           this.isMenu.value = isMenu
           this.styles().updateType(isMenu)
 
-          if (isMenu && this.position().update()) {
-            this.styles().update()
+          this.position().updateBody()
 
-            if (!this.originLocked) {
-              this.origin().update()
+          if (isMenu) {
+            if (this.position().update()) {
               this.styles().update()
+
+              if (!this.originLocked) {
+                this.origin().update()
+                this.styles().update()
+              }
             }
+          } else if (this.coordinates().updateLocation()) {
+            this.styles().update()
           }
         }
       },

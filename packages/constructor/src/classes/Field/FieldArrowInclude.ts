@@ -232,7 +232,10 @@ export class FieldArrowInclude {
     const value = roundDecimal(current + step * direction, current, step)
 
     if (direction < 0 ? this.isPrevious(value) : this.isNext(value)) {
-      this.value().set(value.toString())
+      // A value outside of the range (an empty field with a positive minimum) returns to the range
+      const limited = Math.min(Math.max(value, this.min ?? value), this.max ?? value)
+
+      this.value().set(limited.toString())
       this.value().setFull(true)
     } else if (direction < 0) {
       this.toMin()

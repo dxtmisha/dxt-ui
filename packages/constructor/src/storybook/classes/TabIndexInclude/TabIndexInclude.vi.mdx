@@ -85,7 +85,7 @@ tabIndex.toggle(isOpen.value)
 
 ### Truy vấn phần tử và vòng đời
 
-- `updateOldElement(): void` — Lưu phần tử đang nhận tiêu điểm hiện tại (bao gồm phần tử bên trong `ShadowRoot` mở) để khôi phục sau đó.
+- `updateOldElement(): void` — Lưu phần tử đang nhận tiêu điểm hiện tại (bao gồm phần tử bên trong `ShadowRoot` mở) để khôi phục sau đó. Nếu không có phần tử nào đang được focus và có tham số thứ năm `control` của constructor, phần tử có thể focus của control đó sẽ được lưu thay thế.
 - `findFirstElement(): HTMLElement | undefined` — Tìm phần tử nhận tiêu điểm đầu tiên đang hiển thị, không bị vô hiệu hóa và không nằm trong `[inert]` bên trong vùng chứa.
 - `findLastElement(): HTMLElement | undefined` — Tìm phần tử nhận tiêu điểm cuối cùng đang hiển thị, không bị vô hiệu hóa và không nằm trong `[inert]` bên trong vùng chứa.
 - `destroy(): this` — Hủy các khung hình hoạt ảnh đang chờ, khôi phục `tabindex` tạm, xóa `oldElement`, dừng và giải phóng trình lắng nghe `keydown` toàn cục.

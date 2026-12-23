@@ -34,6 +34,12 @@ const openModel = ref(false)
 /** Reactive value for click-disabled programmatic accordion / Реактивное значение для аккордеона с отключенным кликом */
 const openNonClick = ref(false)
 
+/** Group of the accordion that can be moved between groups / Группа аккордеона, переносимого между группами */
+const movableGroup = ref('group-move-source')
+
+/** Value of the text field placed in the header / Значение текстового поля в заголовке */
+const headerText = ref('')
+
 /** Dynamic state toggles / Переключатели динамических состояний */
 const dynamicDisabled = ref(false)
 const dynamicLoading = ref(false)
@@ -567,6 +573,57 @@ const dynamicStateSummary = computed<string>(
             <span>Content inside a constrained DemoBox adapts without horizontal overflow.</span>
           </D1Accordion>
         </DemoBox>
+      </D1Group>
+
+      <D1Group label="Interactive Header Content">
+        <D1Accordion label="Header With Text Field">
+          <template #body>
+            <input
+              v-model="headerText"
+              class="d1-motionTransform--none"
+              data-testid="header-input"
+              style="border: 1px solid currentColor"
+              aria-label="Header text field"
+              @click.stop
+            >
+          </template>
+          <span>A text field inside the header must accept the Space key without toggling the panel.</span>
+        </D1Accordion>
+        <DemoValue label="Header Text" :value="headerText || 'empty'"/>
+      </D1Group>
+
+      <D1Group label="Moving Between Groups">
+        <D1Button
+          label="Move To Target Group"
+          size="sm"
+          outline
+          @click.stop="movableGroup = 'group-move-target'"
+        />
+        <D1Accordion
+          label="Target Group Item"
+          group="group-move-target"
+          :autoClose="false"
+        >
+          <span>Closes when an open accordion moves into its group.</span>
+        </D1Accordion>
+        <D1Accordion
+          label="Movable Item"
+          :group="movableGroup"
+          :autoClose="false"
+        >
+          <span>Open both items, then move this one into the target group.</span>
+        </D1Accordion>
+        <DemoValue label="Movable Group" :value="movableGroup"/>
+      </D1Group>
+
+      <D1Group label="Heading Level (headingLevel)">
+        <D1Accordion
+          label="Heading Level 5"
+          description="The header is exposed as a level 5 heading."
+          :headingLevel="5"
+        >
+          <span>Screen readers can reach this accordion through the list of headings.</span>
+        </D1Accordion>
       </D1Group>
 
       <D1Group label="Events">

@@ -84,6 +84,21 @@
     cursor: default;
   }
 
+  // A dynamic cell in loading has no action either
+  &[aria-disabled="true"] {
+    cursor: default;
+  }
+
+  // The selection background is removed by forced colors, so it is marked with an outline
+  &--selected {
+    @include ui.mediaForcedColors {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: -2px;
+      @include ui.outlineColor(Highlight);
+    }
+  }
+
   &--dividerLabel {
     &__context {
       border-bottom-style: solid;

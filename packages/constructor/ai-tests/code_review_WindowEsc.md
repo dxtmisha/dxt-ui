@@ -29,6 +29,10 @@
 
 ## 2. Применённые исправления (`P2` и неповеденческие `P1`)
 
+- **2026-12-23, `listener()`** | `P1` | Accessibility & ARIA
+  - **Обоснование:** проверка `active` перенесена выше `preventDefault()` / `stopImmediatePropagation()`. Раньше неактивное окно гасило `Escape`, и список `D1Select` его не получал. Описание ниже о проверке после `stopPropagation()` этим заменено.
+  - **Результат тестов:** `WindowEsc.test.ts` проходит, включая новый кейс о передаче события следующим слушателям.
+
 - **`WindowEsc.ts:168-174`** | `P1` | Accessibility & ARIA / Bugs & Edge Cases
   - **Обоснование:** `this.stop()` вызывается только для прямого закрытия `this.open.value = false`; при `this.on` остановку выполняет `watch(this.open)` после фактического закрытия, поэтому отклонённый `beforeClosing()` не отключает `Escape`.
 - **`WindowEsc.ts:31-35, 61-71, 159-167` + `Window.ts:147`** | `P1` (подтверждено разработчиком) | Bugs & Edge Cases

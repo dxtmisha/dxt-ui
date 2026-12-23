@@ -37,3 +37,7 @@
 
 ### [P3] `WindowStyles.ts:78-79` — `data-window-menu="modal"` не выставляется при начальном `isMenu === false`
 - Безопасно, так как CSS проверяет `:not([data-window-menu="menu"])`.
+
+## Повторный регресс 2026-12-23
+
+Исправлено: `data-window-menu="modal"` выставляется с первого открытия.

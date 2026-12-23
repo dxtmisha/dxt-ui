@@ -1,5 +1,7 @@
 import type { AriaByPropsInclude } from '../../types/ariaTypes'
 import type { ModelPropsOpen } from '../../types/modelTypes'
+import type { TextClosePropsInclude } from '../../types/textTypes'
+import type { MotionTransformHeadingLevel } from './basicTypes'
 
 /**
  * Type describing token properties for MotionTransform.
@@ -22,6 +24,7 @@ type MotionTransformPropsToken = {
 export type MotionTransformPropsBasic
   = AriaByPropsInclude
     & ModelPropsOpen
+    & TextClosePropsInclude
     & {
     // Status
       /** Current transformation state (v-model:open) / Текущее состояние трансформации (v-model:open) */
@@ -38,13 +41,20 @@ export type MotionTransformPropsBasic
       // Style
       /** Enables toggling the transformation state by clicking on the head element / Включает переключение состояния трансформации при клике по элементу заголовка */
       clickOpen?: boolean
-      /** Enables automatic state reset when clicking outside the component / Включает автоматический сброс состояния при клике вне компонента */
+      /** Enables automatic state reset when clicking outside the component; not applied while it is open fullscreen / Включает автоматический сброс состояния при клике вне компонента; не действует, пока он открыт на весь экран */
       autoClose?: boolean
       /** Enables transition animations for smooth transformation state changes / Включает анимацию перехода для плавного изменения состояния трансформации */
       animationShow?: boolean
 
+      /** Shows a close button while the component is open fullscreen / Показывает кнопку закрытия, пока компонент открыт на весь экран */
+      closeButton?: boolean
+      /** Icon for the close button / Иконка для кнопки закрытия */
+      iconClose?: string
+
       /** The HTML tag for the body element / HTML-тег для элемента тела */
       tagBody?: string
+      /** Exposes the head element as a heading of this level for assistive technologies / Представляет элемент шапки заголовком этого уровня для вспомогательных технологий */
+      headingLevel?: MotionTransformHeadingLevel
     }
 
 /**
@@ -64,6 +74,7 @@ export const defaultsMotionTransform = {
   autoClose: true,
   animationShow: true,
   tagBody: 'section',
+  iconClose: 'close',
   ...{
     // :default [!] System label / Системная метка
     animationHeadPosition: 'top'

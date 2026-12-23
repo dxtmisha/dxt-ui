@@ -29,6 +29,17 @@
 
 ## 2. Применённые исправления (`P2` и неповеденческие `P1`)
 
+- **2026-12-23, `isNotBlockChildren()`** | `P1` | Bugs & Edge Cases
+  - **Обоснование:** селектор `[data-status="open"]` совпадал с раскрытой группой `List` и `NavigationRail`, из-за чего клик по фону не закрывал окно. Теперь блокируют только окна.
+  - **Diff:**
+```diff
+-      && !body?.querySelector('[data-status="open"], [data-status="flash"]')
++      && !body?.querySelector(
++        `.${this.classes().getClassStatus(WindowStatusItem.open)}, .${this.classes().getClassStatus(WindowStatusItem.flash)}`
++      )
+```
+  - **Результат тестов:** `WindowVerification.test.ts` — `14/14`, `Window` — `200/200`.
+
 - **`WindowVerification.ts:264-266`** | `P2` | Component / Class / Hook Design
   - **Обоснование:** Устранено дублирование прямого чтения `--sys-type-body` между `WindowVerification`, `WindowOpen`, `WindowOrigin` и `WindowStatic`. `isMenu()` теперь делегирует `this.element().isMenuType(element, true)`, добавляя fallback на `props.adaptive` (`'menu' | 'menuWindow'`) строго для собственного главного элемента окна (`element === this.getMain()`), без утечки на нестилизованные дочерние/чужие окна (например, `middleModal` в `findChildTarget()`).
   - **Diff:**

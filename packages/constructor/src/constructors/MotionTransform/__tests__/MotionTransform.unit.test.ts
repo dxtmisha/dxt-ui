@@ -23,6 +23,24 @@ class InspectableMotionTransform extends MotionTransform {
   }
 
   /**
+   * Returns the go sub-constructor.
+   *
+   * Возвращает подконструктор переходов.
+   */
+  get goItem() {
+    return this.i('go')
+  }
+
+  /**
+   * Returns the state sub-constructor.
+   *
+   * Возвращает подконструктор состояния.
+   */
+  get stateItem() {
+    return this.i('state')
+  }
+
+  /**
    * Simulates component mount lifecycle.
    *
    * Симулирует жизненный цикл монтирования компонента.
@@ -72,6 +90,8 @@ describe('MotionTransform (Unit)', () => {
     expect(transform.bindsHead.role).toBe('button')
     expect(typeof transform.bindsHead.onClick).toBe('function')
     expect(typeof transform.bindsHead.onKeydown).toBe('function')
+    expect(transform.bindsHead['aria-labelledby']).toBe('title-id')
+    expect(transform.bindsHead['aria-describedby']).toBe('desc-id')
 
     expect(transform.bindsBody).toBeDefined()
     expect(transform.bindsBody.key).toBe('body')
@@ -80,7 +100,7 @@ describe('MotionTransform (Unit)', () => {
     expect(transform.bindsBody['aria-describedby']).toBe('desc-id')
 
     expect(transform.instantiatedItems.model).toBeDefined()
-    expect(transform.instantiatedItems.esc).toBeUndefined()
+    expect(transform.instantiatedItems.esc).toBeDefined()
 
     const slotData = transform.slotData
     expect(slotData).toBeDefined()
@@ -109,6 +129,7 @@ describe('MotionTransform (Unit)', () => {
     expect(transform.bindsHead.tabindex).toBeUndefined()
     expect(transform.bindsHead.role).toBeUndefined()
     expect(transform.bindsHead.onKeydown).toBeUndefined()
+    expect(transform.bindsHead['aria-labelledby']).toBeUndefined()
 
     scope.stop()
   })
@@ -133,7 +154,7 @@ describe('MotionTransform (Unit)', () => {
     scope.stop()
   })
 
-  it('should activate esc conditionally when clickOpen is true upon mount', async () => {
+  it('should close by Escape while open with clickOpen', async () => {
     const scope = effectScope()
     const props = reactive<MotionTransformProps>({ clickOpen: true })
     const element = ref(document.createElement('div'))
@@ -144,38 +165,70 @@ describe('MotionTransform (Unit)', () => {
       element,
       naming
     ))!
+    const close = vi.spyOn(transform.goItem, 'close').mockResolvedValue()
+    const press = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
 
-    expect(transform.instantiatedItems.esc).toBeUndefined()
     transform.triggerMounted()
-    await nextTick()
+    press()
+    expect(close).not.toHaveBeenCalled()
 
-    expect(transform.instantiatedItems.esc).toBeDefined()
+    transform.stateItem.open.value = true
+    await nextTick()
+    press()
+    expect(close).toHaveBeenCalledTimes(1)
 
     transform.triggerUnmounted()
     scope.stop()
   })
 
-  it('should keep esc uninstantiated when clickOpen is false on mount and activate if enabled later', async () => {
+  it('should close by Escape without clickOpen only in the fullscreen mode', async () => {
     const scope = effectScope()
-    const props = reactive<MotionTransformProps>({ clickOpen: false })
     const element = ref(document.createElement('div'))
     const naming = new DesignName('test-motion')
 
     const transform = scope.run(() => new InspectableMotionTransform(
-      props,
+      { clickOpen: false },
+      element,
+      naming
+    ))!
+    const close = vi.spyOn(transform.goItem, 'close').mockResolvedValue()
+    const press = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+
+    transform.triggerMounted()
+    transform.stateItem.open.value = true
+    await nextTick()
+    press()
+    expect(close).not.toHaveBeenCalled()
+
+    transform.stateItem.teleport.value = true
+    await nextTick()
+    press()
+    expect(close).toHaveBeenCalledTimes(1)
+
+    transform.triggerUnmounted()
+    scope.stop()
+  })
+
+  it('should expose a fullscreen window as a modal dialog', () => {
+    const scope = effectScope()
+    const element = ref(document.createElement('div'))
+    const naming = new DesignName('test-motion')
+
+    const transform = scope.run(() => new InspectableMotionTransform(
+      { clickOpen: true, ariaLabelledby: 'title-id' },
       element,
       naming
     ))!
 
-    transform.triggerMounted()
-    await nextTick()
-    expect(transform.instantiatedItems.esc).toBeUndefined()
+    expect(transform.bindsMain).toEqual({})
 
-    props.clickOpen = true
-    await nextTick()
-    expect(transform.instantiatedItems.esc).toBeDefined()
+    transform.stateItem.teleport.value = true
+    expect(transform.bindsMain).toMatchObject({
+      'role': 'dialog',
+      'aria-modal': 'true',
+      'aria-labelledby': 'title-id'
+    })
 
-    transform.triggerUnmounted()
     scope.stop()
   })
 

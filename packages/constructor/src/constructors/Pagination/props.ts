@@ -1,7 +1,7 @@
 import type { ConstrBind } from '@dxtmisha/functional'
 
 import type { AreaPropsInclude } from '../../types/areaTypes'
-import type { ModelProps } from '../../types/modelTypes'
+import type { ModelProps, ModelUpdateHandler } from '../../types/modelTypes'
 import type {
   TextFirstPropsInclude,
   TextInfoPropsInclude,
@@ -106,9 +106,9 @@ export type PaginationPropsBasic<
     /** Model rows prop / Свойство количества строк модели */
     'modelRows'?: number | string
     /** Update rows handler / Обработчик обновления строк */
-    'onUpdate:rows'?: (value: number) => void
+    'onUpdate:rows'?: ModelUpdateHandler<number>
     /** Update model rows handler / Обработчик обновления количества строк модели */
-    'onUpdate:modelRows'?: (value: number) => void
+    'onUpdate:modelRows'?: ModelUpdateHandler<number>
   }
 
 /**

@@ -105,7 +105,8 @@ describe('WindowOpen', () => {
       isOpen: vi.fn().mockReturnValue(false)
     }
     mockCoordinates = {
-      reset: vi.fn()
+      reset: vi.fn(),
+      updateLocation: vi.fn().mockReturnValue(false)
     }
     mockPosition = {
       updateScroll: vi.fn(),
@@ -692,5 +693,26 @@ describe('WindowOpen', () => {
 
     expect(windowOpen.item.value).toBe(true)
     expect(mockStatus.toDisplay).toHaveBeenCalledTimes(1)
+  })
+
+  it('should open again when toggle is requested while the window is hiding', async () => {
+    await windowOpen.setOpen(true)
+    mockStatus.isHide.mockReturnValue(true)
+
+    await windowOpen.toggle()
+
+    expect(mockHook.before).toHaveBeenCalledWith(true)
+  })
+
+  it('should finish closing when transitionend never fires', async () => {
+    await windowOpen.setOpen(true)
+    await windowOpen.toggle()
+    await vi.advanceTimersByTimeAsync(0)
+    mockStatus.isHide.mockReturnValue(true)
+
+    await vi.advanceTimersByTimeAsync(1100)
+
+    expect(mockStatus.toClose).toHaveBeenCalled()
+    expect(windowOpen.item.value).toBe(false)
   })
 })

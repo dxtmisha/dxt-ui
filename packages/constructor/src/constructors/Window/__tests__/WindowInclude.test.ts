@@ -228,4 +228,21 @@ describe('WindowInclude', () => {
     expect(mockModel.emit).toHaveBeenCalledWith(true)
     expect(mockEmits).toHaveBeenCalledWith('window', emitOptions)
   })
+
+  it('should let extra hooks replace windowAttrs hooks', () => {
+    class Include extends WindowInclude {
+      run = () => this.getPreparation()
+    }
+    const attrs = vi.fn()
+    const extra = vi.fn()
+    new Include(
+      { windowAttrs: { preparation: attrs } },
+      {} as any,
+      undefined,
+      { preparation: extra }
+    ).run()
+
+    expect(extra).toHaveBeenCalledTimes(1)
+    expect(attrs).not.toHaveBeenCalled()
+  })
 })

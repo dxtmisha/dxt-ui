@@ -59,12 +59,15 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
    * @param active whether focus management is active / активно ли управление фокусом
    * @param activeOpen is active when opening / активен при открытии
    * @param activeClose is active when closing / активен при закрытии
+   * @param controls elements that open the container, one of them receives the focus back if nothing was focused /
+   * элементы, открывающие контейнер, один из них получает фокус обратно, если фокуса ни на чём не было
    */
   constructor(
     protected readonly element: RefOrNormalOrFunction<E | undefined>,
     protected readonly active: () => boolean = () => true,
     protected readonly activeOpen: () => boolean = () => true,
-    protected readonly activeClose: () => boolean = () => true
+    protected readonly activeClose: () => boolean = () => true,
+    protected readonly controls?: () => ArrayLike<HTMLElement> | undefined
   ) {
     super()
   }
@@ -80,8 +83,10 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
 
   /**
    * Save the currently focused element.
+   * A click on a non-focusable part of the control leaves the focus on the body, then the control is saved instead.
    *
    * Сохраняет текущий сфокусированный элемент.
+   * Клик по нефокусируемой части элемента управления оставляет фокус на body, тогда сохраняется сам элемент управления.
    */
   updateOldElement(): void {
     if (isDomRuntime()) {
@@ -93,7 +98,9 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
         activeElement = activeElement.shadowRoot.activeElement
       }
 
-      this.oldElement = activeElement
+      this.oldElement = !activeElement || activeElement === document.body
+        ? this.findControlElement() ?? activeElement
+        : activeElement
     }
   }
 
@@ -233,6 +240,25 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
     }
 
     return this
+  }
+
+  /**
+   * Finds the element of the controls that can receive the focus.
+   * Opacity is not checked inside a control: fields keep a transparent input for the focus.
+   *
+   * Находит элемент среди элементов управления, способный получить фокус.
+   * Прозрачность внутри элемента управления не проверяется: поля держат для фокуса прозрачный input.
+   * @returns focusable element of the controls / фокусируемый элемент управления
+   */
+  protected findControlElement(): HTMLElement | undefined {
+    return Array.from(this.controls?.() ?? [])
+      .flatMap(control => [control, ...control.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)])
+      .find(element => element.matches(FOCUSABLE_SELECTOR)
+        && element.tabIndex >= 0
+        && !element.matches(':disabled')
+        && !element.closest('[inert]')
+        // A transparent input is a valid target, a hidden block is not
+        && isElementVisible(element.parentElement))
   }
 
   /**

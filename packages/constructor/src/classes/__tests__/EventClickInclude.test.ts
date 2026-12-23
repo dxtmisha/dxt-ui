@@ -504,6 +504,38 @@ describe('EventClickInclude', () => {
       expect(emits).not.toHaveBeenCalled()
     })
 
+    it.each(['input', 'textarea', 'select', 'button'])(
+      'should leave Space and Enter to a nested %s',
+      (tag) => {
+        const emits = vi.fn()
+        const include = new EventClickInclude({}, undefined, emits)
+        const root = document.createElement('div')
+        const control = root.appendChild(document.createElement(tag))
+        root.addEventListener('keydown', event => include.onKeydown(event))
+
+        for (const key of [' ', 'Enter']) {
+          const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+          control.dispatchEvent(event)
+
+          expect(event.defaultPrevented).toBe(false)
+        }
+
+        expect(emits).not.toHaveBeenCalled()
+      }
+    )
+
+    it('should still activate when the listening element is itself a button', () => {
+      const emits = vi.fn()
+      const include = new EventClickInclude({}, undefined, emits)
+      const button = document.createElement('button')
+      const label = button.appendChild(document.createElement('span'))
+      button.addEventListener('keydown', event => include.onKeydown(event))
+
+      label.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+
+      expect(emits).toHaveBeenCalledWith('clickLite', expect.anything())
+    })
+
     it('should forward custom options from onKeydown and handle null/non-Element target safely', () => {
       const emits = vi.fn()
       const include = new EventClickInclude({ href: '/profile' }, undefined, emits)
@@ -567,11 +599,13 @@ describe('EventClickInclude', () => {
       const customEvent = new MouseEvent('click', { cancelable: true })
       includeReadonly.onClick(customEvent, { type: 'custom', value: 1, detail: undefined })
       expect(emits).not.toHaveBeenCalled()
-      expect(customEvent.defaultPrevented).toBe(false)
+      // A readonly link must not open
+      expect(customEvent.defaultPrevented).toBe(true)
 
       const routerEvent = new MouseEvent('click', { cancelable: true })
       includeReadonly.onClick(routerEvent)
       expect(RouterItemRef.push).not.toHaveBeenCalled()
+      // A readonly link must not open
       expect(routerEvent.defaultPrevented).toBe(true)
 
       const includeEnabled = new EventClickInclude({ to: { path: '/settings' } }, undefined, emits)

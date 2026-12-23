@@ -4,6 +4,8 @@ import animationHeadPositionEn from './animationHeadPosition.en.mdx'
 import animationHeadPositionRu from './animationHeadPosition.ru.mdx'
 import classesEn from './classes.en.mdx'
 import classesRu from './classes.ru.mdx'
+import closeButtonEn from './closeButton.en.mdx'
+import closeButtonRu from './closeButton.ru.mdx'
 import eventsEn from './events.en.mdx'
 import eventsRu from './events.ru.mdx'
 import exposeEn from './expose.en.mdx'
@@ -34,6 +36,10 @@ export const wikiMdxMotionTransform: StorybookComponentsMdxItem = {
     'classes': {
       en: classesEn,
       ru: classesRu
+    },
+    'closeButton': {
+      en: closeButtonEn,
+      ru: closeButtonRu
     },
     'events': {
       en: eventsEn,

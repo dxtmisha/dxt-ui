@@ -85,7 +85,7 @@ tabIndex.toggle(isOpen.value)
 
 ### Element Queries & Lifecycle
 
-- `updateOldElement(): void` — Captures the currently focused element (including active elements inside an open `ShadowRoot`) for later restoration.
+- `updateOldElement(): void` — Captures the currently focused element (including active elements inside an open `ShadowRoot`) for later restoration. If nothing is focused and the fifth constructor argument `control` is given, the focusable element of that control is saved instead.
 - `findFirstElement(): HTMLElement | undefined` — Finds the first visible, enabled, non-`inert` focusable element inside the container.
 - `findLastElement(): HTMLElement | undefined` — Finds the last visible, enabled, non-`inert` focusable element inside the container.
 - `destroy(): this` — Cancels pending animation frames, restores temporary `tabindex`, clears `oldElement`, and stops and releases the global `keydown` listener.

@@ -202,7 +202,7 @@ describe('List (Unit)', () => {
         },
         idControl: 'ctrl-1',
         idBody: 'body-1',
-        binds: { ariaHaspopup: 'listbox' },
+        binds: { 'aria-haspopup': 'listbox' },
         open: true
       })
       expect(mgmtGroup.iconTrailing).toBe('arrow_down')

@@ -191,6 +191,8 @@ export class MotionTransformEvent extends DesignLifecycleAbstract {
         element.isClose(target)
         || (
           this.props.autoClose
+          // A teleported window covers the whole page: what is clicked outside its DOM lies above it
+          && !state.teleport.value
           && element.isOutside(target)
           && element.isIgnore(target)
         )

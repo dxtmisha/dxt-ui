@@ -27,6 +27,18 @@ const alignmentList: NonNullable<WindowProps['alignment']>[] = [
   'leftFull'
 ]
 
+const expandableList = [
+  {
+    type: 'group',
+    index: 'group-window',
+    label: 'Expandable Group',
+    value: [
+      { label: 'Projects', value: 'projects' },
+      { label: 'Templates', value: 'templates' }
+    ]
+  }
+]
+
 const originList: NonNullable<WindowProps['origin']>[] = [
   'center',
   'top',
@@ -291,6 +303,21 @@ const exposeStatus = computed<string>(() => {
                 />
               </div>
             </template>
+          </D1Window>
+
+          <D1Window>
+            <template #control="{ binds }">
+              <D1Button
+                label="Window With Expandable List"
+                secondary
+                data-testid="list-window"
+                v-bind="binds"
+              />
+            </template>
+            <div class="demo-window-page__content">
+              <p>Expand the group, then click the backdrop: the window must close.</p>
+              <D1List :list="expandableList"/>
+            </div>
           </D1Window>
 
           <D1Window>

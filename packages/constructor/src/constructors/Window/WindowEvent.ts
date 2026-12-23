@@ -125,7 +125,10 @@ export class WindowEvent extends DesignLifecycleAbstract {
       return
     }
 
-    if (
+    if (this.isContextmenuKey(event as KeyboardEvent)) {
+      event.preventDefault()
+      await this.on(event)
+    } else if (
       (
         isEnter(event as KeyboardEvent, false)
         || this.isArrowDown(event as KeyboardEvent)
@@ -207,6 +210,22 @@ export class WindowEvent extends DesignLifecycleAbstract {
   }
 
   /**
+   * Checks if Shift+F10 asks to open a closed context menu window.
+   *
+   * Проверяет, просит ли Shift+F10 открыть закрытое окно контекстного меню.
+   * @param event event object / объект события
+   * @returns true if the context menu shortcut is pressed / true, если нажато сочетание контекстного меню
+   */
+  protected isContextmenuKey(event: KeyboardEvent): boolean {
+    return Boolean(
+      this.props.contextmenu
+      && event.shiftKey
+      && event.key === 'F10'
+      && !this.open().item.value
+    )
+  }
+
+  /**
    * Checks if the down arrow key is pressed.
    *
    * Проверяет, нажата ли стрелка вниз.
@@ -252,7 +271,11 @@ export class WindowEvent extends DesignLifecycleAbstract {
       getMouseClientY(event as MouseEvent | TouchEvent)
     )
 
-    if ('target' in event) {
+    if (this.isContextmenuKey(event as KeyboardEvent)) {
+      this.client().update()
+    }
+
+    if (event.target instanceof Element) {
       await this.verification().update(event.target as HTMLElement)
     }
   }
@@ -270,6 +293,10 @@ export class WindowEvent extends DesignLifecycleAbstract {
       || (event.type === 'click' && (!this.props.contextmenu || this.open().item.value))
       || (event.type === 'contextmenu' && this.props.contextmenu)
     ) {
+      if (event && !(event.target instanceof Element)) {
+        return
+      }
+
       if (this.open().item.value) {
         this.flash().setControl(event?.target as HTMLElement)
         try {

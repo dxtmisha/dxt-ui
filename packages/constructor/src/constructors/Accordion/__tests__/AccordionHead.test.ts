@@ -2,7 +2,6 @@
 import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
-import { EventClickInclude } from '../../../classes/EventClickInclude'
 import { AccordionHead } from '../AccordionHead'
 import type { AccordionProps } from '../props'
 
@@ -13,8 +12,7 @@ afterEach(() => {
 describe('AccordionHead', () => {
   describe('ARIA identifiers and initialization', () => {
     it('should generate distinct labelId and descriptionId by default', () => {
-      const eventGetter = () => new EventClickInclude()
-      const head = new AccordionHead({}, eventGetter)
+      const head = new AccordionHead({})
 
       expect(head.labelId).toBeTruthy()
       expect(head.descriptionId).toBeTruthy()
@@ -24,12 +22,11 @@ describe('AccordionHead', () => {
     })
 
     it('should prefer explicit props.labelId and props.descriptionId over generated IDs', () => {
-      const eventGetter = () => new EventClickInclude()
       const props = reactive<AccordionProps>({
         labelId: 'custom-label-id',
         descriptionId: 'custom-description-id'
       })
-      const head = new AccordionHead(props, eventGetter)
+      const head = new AccordionHead(props)
 
       expect(head.getLabelId()).toBe('custom-label-id')
       expect(head.getDescriptionId()).toBe('custom-description-id')
@@ -45,31 +42,44 @@ describe('AccordionHead', () => {
   })
 
   describe('Bindings and non-destructive merging', () => {
-    it('should lazily resolve event getter only when binds is accessed', () => {
-      const event = new EventClickInclude()
-      const eventGetter = vi.fn(() => event)
-      const head = new AccordionHead({ label: 'Section' }, eventGetter)
-
-      expect(eventGetter).not.toHaveBeenCalled()
-
+    it('should not bind its own click and keydown handlers to the cell', () => {
+      const head = new AccordionHead({ label: 'Section' })
       const binds = head.binds
-      expect(eventGetter).toHaveBeenCalledTimes(1)
-      expect(binds.onClick).toBe(event.onClick)
-      expect(binds.onKeydown).toBe(event.onKeydown)
+
+      expect(binds.onClick).toBeUndefined()
+      expect(binds.onKeydown).toBeUndefined()
       expect(binds.dynamic).toBe(false)
       expect(binds.ref).toBe(head.element)
     })
 
+    it('should expose a disabled header as a disabled button', () => {
+      const props = reactive<AccordionProps>({ cellAttrs: { disabled: true } })
+      const head = new AccordionHead(props)
+
+      expect(head.binds.role).toBe('button')
+      expect(head.binds['aria-disabled']).toBe('true')
+      expect(head.binds['aria-labelledby']).toBeUndefined()
+
+      props.label = 'Title'
+      props.description = 'Text'
+
+      expect(head.binds['aria-labelledby']).toBe(head.getLabelId())
+      expect(head.binds['aria-describedby']).toBe(head.getDescriptionId())
+
+      props.cellAttrs = { disabled: false }
+
+      expect(head.binds.role).toBeUndefined()
+      expect(head.binds['aria-disabled']).toBeUndefined()
+    })
+
     it('should preserve numeric 0 and empty string boundary values for label and description', () => {
-      const event = new EventClickInclude()
       const head = new AccordionHead(
         {
           label: 0,
           description: 0,
           icon: 'folder',
           iconArrowDown: 'chevron_down'
-        },
-        () => event
+        }
       )
 
       const binds = head.binds
@@ -80,7 +90,6 @@ describe('AccordionHead', () => {
     })
 
     it('should preserve cellAttrs fallbacks when top-level props are undefined', () => {
-      const event = new EventClickInclude()
       const head = new AccordionHead(
         {
           cellAttrs: {
@@ -90,8 +99,7 @@ describe('AccordionHead', () => {
             iconTrailing: 'arrow_drop_down',
             class: 'custom-cell'
           }
-        },
-        () => event
+        }
       )
 
       const binds = head.binds
@@ -102,49 +110,20 @@ describe('AccordionHead', () => {
       expect(binds.class).toBe('custom-cell')
     })
 
-    it('should compose cellAttrs event handlers with AccordionHead event handlers', () => {
-      const cellClickSpy = vi.fn()
-      const cellKeydownSpy = vi.fn()
-      const emitSpy = vi.fn()
-      const event = new EventClickInclude(undefined, undefined, emitSpy)
+    it('should keep cellAttrs event handlers', () => {
+      const onClick = vi.fn()
+      const head = new AccordionHead({ cellAttrs: { onClick } })
 
-      const head = new AccordionHead(
-        {
-          label: 'Interactive',
-          cellAttrs: {
-            onClick: cellClickSpy,
-            onKeydown: cellKeydownSpy
-          }
-        },
-        () => event
-      )
-
-      const binds = head.binds
-      expect(Array.isArray(binds.onClick)).toBe(true)
-      expect(Array.isArray(binds.onKeydown)).toBe(true)
-
-      const clickEvent = new MouseEvent('click')
-      ;(binds.onClick as Array<(e: MouseEvent) => void>).forEach(handler => handler(clickEvent))
-
-      expect(cellClickSpy).toHaveBeenCalledWith(clickEvent)
-      expect(emitSpy).toHaveBeenCalledWith('click', clickEvent, expect.any(Object))
-
-      const keyEvent = new KeyboardEvent('keydown', { key: 'Enter' })
-      ;(binds.onKeydown as Array<(e: KeyboardEvent) => void>).forEach(handler => handler(keyEvent))
-
-      expect(cellKeydownSpy).toHaveBeenCalledWith(keyEvent)
-      expect(emitSpy).toHaveBeenCalledWith('click', keyEvent, expect.any(Object))
+      expect(head.binds.onClick).toBe(onClick)
     })
   })
 
   describe('getBindsSection', () => {
-    const eventGetter = () => new EventClickInclude()
-
     it('should omit aria-labelledby when label is absent and include it when label comes from props, cellAttrs or slots', () => {
-      const empty = new AccordionHead({}, eventGetter)
-      const fromProps = new AccordionHead({ label: 0 }, eventGetter)
-      const fromCellAttrs = new AccordionHead({ cellAttrs: { label: 'Title' } }, eventGetter)
-      const fromSlots = new AccordionHead({}, eventGetter, { label: () => 'Title' })
+      const empty = new AccordionHead({})
+      const fromProps = new AccordionHead({ label: 0 })
+      const fromCellAttrs = new AccordionHead({ cellAttrs: { label: 'Title' } })
+      const fromSlots = new AccordionHead({}, { label: () => 'Title' })
 
       expect(empty.getBindsSection(true)['aria-labelledby']).toBeUndefined()
       expect(empty.getBindsSection(true)['aria-describedby']).toBeUndefined()
@@ -153,20 +132,20 @@ describe('AccordionHead', () => {
         expect(head.getBindsSection(true)['aria-labelledby']).toBe(head.getLabelId())
       }
 
-      const withWhitespaceDescription = new AccordionHead({ cellAttrs: { description: '   ' } }, eventGetter)
+      const withWhitespaceDescription = new AccordionHead({ cellAttrs: { description: '   ' } })
       expect(withWhitespaceDescription.getBindsSection()['aria-describedby']).toBeUndefined()
     })
 
     it('should keep open undefined when the open state is not controlled', () => {
-      const head = new AccordionHead({}, eventGetter)
+      const head = new AccordionHead({})
 
       expect(head.getBindsSection().open).toBeUndefined()
     })
 
     it('should reference description ID when description comes from props, cellAttrs or slots', () => {
-      const fromProps = new AccordionHead({ description: 'Text' }, eventGetter)
-      const fromCellAttrs = new AccordionHead({ cellAttrs: { description: 'Text' } }, eventGetter)
-      const fromSlots = new AccordionHead({}, eventGetter, { description: () => 'Text' })
+      const fromProps = new AccordionHead({ description: 'Text' })
+      const fromCellAttrs = new AccordionHead({ cellAttrs: { description: 'Text' } })
+      const fromSlots = new AccordionHead({}, { description: () => 'Text' })
 
       for (const head of [fromProps, fromCellAttrs, fromSlots]) {
         expect(head.getBindsSection()['aria-describedby']).toBe(head.getDescriptionId())
@@ -175,8 +154,7 @@ describe('AccordionHead', () => {
 
     it('should prefer explicit labelId and descriptionId props', () => {
       const head = new AccordionHead(
-        { label: 'Title', labelId: 'custom-label', descriptionId: 'custom-description', description: 'Text' },
-        eventGetter
+        { label: 'Title', labelId: 'custom-label', descriptionId: 'custom-description', description: 'Text' }
       )
       const binds = head.getBindsSection()
 
@@ -185,8 +163,8 @@ describe('AccordionHead', () => {
     })
 
     it('should set data-divider only when the divider prop is enabled', () => {
-      expect(new AccordionHead({ divider: true }, eventGetter).getBindsSection()['data-divider']).toBe('divider')
-      expect(new AccordionHead({ divider: false }, eventGetter).getBindsSection()['data-divider']).toBeUndefined()
+      expect(new AccordionHead({ divider: true }).getBindsSection()['data-divider']).toBe('divider')
+      expect(new AccordionHead({ divider: false }).getBindsSection()['data-divider']).toBeUndefined()
     })
   })
 })

@@ -53,3 +53,26 @@
 6. **`P3` — [Field/style.scss:123-158](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Field/style.scss#L123-L158):** нет `text-overflow: ellipsis` на `&__body__input` (длинный placeholder обрезается жёстко).
 
 7. **`P3` — [FieldDesign.tsx:365-377](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Field/FieldDesign.tsx#L365-L377):** на полях с иконками внутри `<label for="...">` текст иконок (`search`, `visibility`) присутствует в DOM `innerText` (хотя сами спаны имеют `aria-hidden="true"`).
+
+## Повторный аудит 2026-12-23
+
+**Оценка: A (92/100).** Открытых `P0` и `P1` нет.
+
+### Исправлено
+- `P1` [FieldSize](./code_review_FieldSize.md): отступы поля, смонтированного скрытым.
+- `P1` [FieldArrowInclude](./code_review_FieldArrowInclude.md): выход значения степпера за `min`/`max`.
+- `P2` `style.scss`: в `forced-colors` линия рамки перечёркивала подпись `outlined`; добавлено `border-top-width: 0` для выреза.
+- Замечания прошлого аудита про двойной `click` при очистке и `flex-shrink` больше не воспроизводятся.
+
+### Открыто
+- Исправлено: `counterTop` действует только в `classic`.
+- Исправлено: длинный placeholder обрезается многоточием.
+- `P3`: стрелки в `readonly` выглядят активными.
+- `P3`: значение и `caption` стоят без зазора (`199.00Tax incl.`).
+- `P3`: в `filled` подпись и значение почти касаются.
+- `P3`: в `forced-colors` `disabled` не отличается от обычного, у `tonal` нет границы.
+
+### Проверки
+`Field`, `classes/Field`, `Input`: `938/938`; ESLint и `vue-tsc` без ошибок; `constructor` и `d1` пересобраны.
+
+**Правка после повторной проверки:** в `readonly` стрелки остаются на месте, но отключены (`FieldIcons`). Значки-маски в `disabled` теперь тоже приглушаются (`Image/style.scss`). Проверено в браузере, тест `FieldIcons.readonly.test.ts`.

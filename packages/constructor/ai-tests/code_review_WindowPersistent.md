@@ -37,3 +37,7 @@
 
 ### [P2] `WindowPersistent.ts:93-100` — повторная анимация блокируется, если `animationend` не сработал
 - `on()` выставляет `this.item.value = true`. Если анимация отключена стилями или `animationend` не сгенерирован, `item.value` остаётся `true`, и `watch(this.item)` больше не срабатывает на повторные клики по скриму. Связано с `style.scss:234-242` (см. отчёт сущности `code_review_Window.md`).
+
+## Повторный регресс 2026-12-23
+
+Исправлено: запасной таймер `1000ms` без `animationend` (проверено в Chrome с `animation: none`).

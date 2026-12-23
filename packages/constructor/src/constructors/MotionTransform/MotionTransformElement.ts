@@ -146,11 +146,11 @@ export class MotionTransformElement {
   }
 
   /**
-   * Checks if the target matches any elements configured to be ignored.
+   * Checks that the target does not match any element configured to be ignored.
    *
-   * Проверяет, соответствует ли цель элементам, настроенным на игнорирование.
+   * Проверяет, что цель не соответствует элементам, настроенным на игнорирование.
    * @param target target element to inspect / целевой элемент для проверки
-   * @returns true if target is ignored / true, если цель игнорируется
+   * @returns true if target is not ignored / true, если цель не игнорируется
    */
   isIgnore(target: HTMLElement): boolean {
     return !(this.props.ignore && target.closest(getElementId(this.props.ignore, ' ')))
@@ -159,13 +159,48 @@ export class MotionTransformElement {
 
   /**
    * Checks if the target is located outside the body element.
+   * A click on a teleported window is never outside: a nested window leaves this DOM subtree when it opens.
+   * The same applies to a popup window (select, menu, submenu) whose control belongs to this element.
    *
    * Проверяет, находится ли цель за пределами элемента тела.
+   * Клик по телепортированному окну не считается внешним: вложенное окно при открытии покидает это поддерево DOM.
+   * То же относится к всплывающему окну (список, меню, подменю), элемент управления которого принадлежит этому элементу.
    * @param target target element to inspect / целевой элемент для проверки
    * @returns true if target is outside / true, если цель находится снаружи
    */
   isOutside(target: HTMLElement): boolean {
     return !target.closest(this.idSelector)
+      && !target.closest(`.${this.naming.getName()}[data-teleport="teleport"]`)
+      && !this.isOpenedFromInside(target)
+  }
+
+  /**
+   * Checks if the target lies in a popup window opened from this element, following the chain of parent windows.
+   *
+   * Проверяет, находится ли цель во всплывающем окне, открытом из этого элемента, проходя по цепочке родительских окон.
+   * @param target target element to inspect / целевой элемент для проверки
+   * @returns true if the popup chain starts inside this element / true, если цепочка окон начинается внутри этого элемента
+   */
+  protected isOpenedFromInside(target: HTMLElement): boolean {
+    const element = this.getElement()
+    const visited = new Set<string>()
+    let windowId = target.closest<HTMLElement>('[data-window]')?.dataset.window
+
+    while (element && windowId && !visited.has(windowId)) {
+      visited.add(windowId)
+
+      // The window itself also has the id class, its controls do not have the data attribute
+      const controls: Element[] = Array.from(document.getElementsByClassName(windowId))
+        .filter(item => !item.hasAttribute('data-window'))
+
+      if (controls.some(control => element.contains(control))) {
+        return true
+      }
+
+      windowId = controls[0]?.closest<HTMLElement>('[data-window]')?.dataset.window
+    }
+
+    return false
   }
 
   /**

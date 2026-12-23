@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+## Кнопка закрытия
+
+Пока компонент открыт на весь экран, его шапка скрыта, а клик снаружи невозможен. Встроенная кнопка закрытия позволяет выйти из окна на сенсорном экране.
+
+**Свойства:**
+
+- `closeButton` — показывает кнопку; по умолчанию выключена и рендерится только в полноэкранном режиме
+- `iconClose` — иконка кнопки, по умолчанию `close`
+
+Доступное имя кнопки берётся из `textClose`. Окно закрывается и клавишей Escape. В полноэкранном режиме компонент является модальным диалогом, страница под ним неактивна, а `autoClose` не действует.
+
+<Source
+    code={`
+<template>
+  <!-- Кнопка закрытия -->
+  <MotionTransform close-button />
+
+  <!-- iconClose, textClose -->
+  <MotionTransform close-button iconClose="arrow_back" textClose="Back" />
+</template>
+  `}
+    language="html"
+/>

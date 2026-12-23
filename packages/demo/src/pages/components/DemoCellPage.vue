@@ -300,6 +300,12 @@ const switchDynamicPayload = async (): Promise<void> => {
           @click="handleBlockedClick"
           @click-lite="handleBlockedClick"
         />
+        <D1Cell
+          label="Blocked Readonly Link"
+          description="A link must not open while readonly"
+          to="/"
+          readonly
+        />
         <DemoValue label="Blocked Click Count" :value="blockedClickCount"/>
       </D1Group>
 

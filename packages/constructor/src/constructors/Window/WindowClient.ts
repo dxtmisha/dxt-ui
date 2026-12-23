@@ -3,13 +3,9 @@
 import type { WindowElement } from './WindowElement'
 
 /**
- * Sentinel value for an "unset" client coordinate.
- * Used to distinguish the absence of data from a valid point (including 0,0).
- * -1 is chosen as a value that cannot occur for clientX/clientY within the visible viewport.
+ * Value returned for a coordinate that was not set; use is() to check the state.
  *
- * Маркерное значение для «не заданных» координат клика пользователя.
- * Используется, чтобы отличать отсутствие данных от валидной точки (включая 0,0).
- * -1 выбран как значение, невозможное для clientX/clientY в видимой области.
+ * Значение незаданной координаты; для проверки состояния используйте is().
  */
 const WINDOW_NULL_VALUE = -1
 
@@ -25,6 +21,8 @@ export class WindowClient {
   protected x: number = WINDOW_NULL_VALUE
   /** Client Y coordinate / Клиентская координата Y */
   protected y: number = WINDOW_NULL_VALUE
+  /** Whether coordinates were set / Заданы ли координаты */
+  protected assigned: boolean = false
 
   /**
    * Constructor.
@@ -44,7 +42,7 @@ export class WindowClient {
    * @returns true if coordinates are set / true, если координаты заданы
    */
   is(): boolean {
-    return this.x !== WINDOW_NULL_VALUE && this.y !== WINDOW_NULL_VALUE
+    return this.assigned
   }
 
   /**
@@ -110,6 +108,7 @@ export class WindowClient {
   set(x: number, y: number): this {
     this.x = x
     this.y = y
+    this.assigned = true
 
     return this
   }
@@ -147,6 +146,7 @@ export class WindowClient {
   reset(): this {
     this.x = WINDOW_NULL_VALUE
     this.y = WINDOW_NULL_VALUE
+    this.assigned = false
 
     return this
   }

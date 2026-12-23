@@ -114,4 +114,18 @@ describe('WindowStyles', () => {
 
     expect(thirdElement.style.getPropertyValue('--d1-window-sys-inset-x')).toBe('')
   })
+
+  it('should mark a window that is not a menu as modal from the start', () => {
+    const main = document.createElement('div')
+    const windowStyles = new WindowStyles(
+      {} as any,
+      () => ({}) as any,
+      () => ({ getMain: () => main }) as any,
+      () => ({}) as any,
+      () => ({}) as any
+    )
+    windowStyles.updateType(false)
+
+    expect(main.dataset.windowMenu).toBe('modal')
+  })
 })

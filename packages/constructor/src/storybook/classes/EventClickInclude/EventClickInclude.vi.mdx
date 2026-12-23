@@ -51,7 +51,7 @@ const eventClick = new EventClickInclude(
 
 #### `onClick`
 
-Xử lý sự kiện nhấp chuột (và kích hoạt từ bàn phím được chuyển tiếp): hủy hành vi mặc định khi bị vô hiệu hóa, phát trực tiếp `options` tùy chỉnh khi được truyền, gọi `RouterItemRef.push(to)` khi đang hoạt động, nhường điều hướng gốc cho `<a href>` trùng khớp hoặc phân giải `data-event-type` và phát `click` cùng `clickLite`.
+Xử lý sự kiện nhấp chuột (và kích hoạt từ bàn phím được chuyển tiếp): hủy hành vi mặc định khi bị vô hiệu hóa hoặc khi liên kết không khả dụng (readonly, loading), phát trực tiếp `options` tùy chỉnh khi được truyền, gọi `RouterItemRef.push(to)` khi đang hoạt động, nhường điều hướng gốc cho `<a href>` trùng khớp hoặc phân giải `data-event-type` và phát `click` cùng `clickLite`.
 
 **Tham số:**
 - `event: MouseEvent` — Sự kiện chuột gốc (hoặc sự kiện bàn phím được chuyển tiếp).
@@ -69,7 +69,7 @@ eventClick.onClick(mouseEvent, {
 
 #### `onKeydown`
 
-Xử lý kích hoạt bằng bàn phím trên các phần tử tương tác không phải thẻ gốc: thoát sớm nếu bị vô hiệu hóa hoặc nhắm vào thẻ `<a href>` trùng khớp, và chuyển tiếp phím `Enter`/`Space` (ngoài phiên gõ IME) tới `onClick` đồng thời ngăn cuộn/gửi biểu mẫu mặc định.
+Xử lý kích hoạt bằng bàn phím trên các phần tử tương tác không phải thẻ gốc: thoát sớm nếu bị vô hiệu hóa hoặc nhắm vào thẻ `<a href>` trùng khớp, và chuyển tiếp phím `Enter`/`Space` (ngoài phiên gõ IME) tới `onClick` đồng thời ngăn cuộn/gửi biểu mẫu mặc định. Các phím được nhấn trong `input`, `textarea`, `select`, `button`, liên kết hoặc phần tử `contenteditable` nằm bên trong phần tử đang lắng nghe sẽ được bỏ qua, nhờ đó chúng giữ nguyên hành vi gốc.
 
 **Tham số:**
 - `event: KeyboardEvent` — Sự kiện bàn phím gốc.

@@ -77,4 +77,34 @@ describe('WindowPosition', () => {
     const position = new WindowPosition(mockProps as WindowProps, () => mockClient, () => mockCoordinates, () => mockElement)
     expect(() => position.updateScroll()).not.toThrow()
   })
+
+  it.each([
+    [false, 500, 'none'],
+    [false, 5000, 'scroll']
+  ])('should lock by the document height (%s, %i)', (_, scrollHeight, expected) => {
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(scrollHeight)
+    const position = new WindowPosition(mockProps as WindowProps, () => mockClient, () => mockCoordinates, () => mockElement)
+    position.updateBody()
+
+    expect(document.body.dataset.scroll).toBe(expected)
+    vi.restoreAllMocks()
+  })
+
+  it('should follow a control that left the viewport and clamp only an oversized window', () => {
+    class Position extends WindowPosition {
+      follow = () => this.calculationInner(-40, -90, 200, 800, 100)
+      over = () => this.calculationOver(0, -60, -20, 100, 800)
+      oversized = () => this.calculationInner(100, 100, 2000, 800, 2000)
+    }
+    const position = new Position(
+      mockProps as WindowProps,
+      () => mockClient,
+      () => ({ getPadding: () => 16 }) as any,
+      () => mockElement
+    )
+
+    expect(position.follow()).toBe(-40)
+    expect(position.over()).toBe(-20)
+    expect(position.oversized()).toBe(0)
+  })
 })
