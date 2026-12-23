@@ -227,9 +227,6 @@ src/constructors/ButtonGroup/ButtonGroupDesign.tsx
 src/constructors/Image/ImageEvent.ts
 src/constructors/Image/ImageInclude.ts
 src/constructors/Image/Image.ts
-src/constructors/CollageBar/CollageBar.ts
-src/constructors/CollageBar/CollageBarDesign.tsx
-src/constructors/CollageBar/CollageBarInclude.ts
 src/classes/Field/FieldVisibilityInclude.ts
 src/classes/Field/FieldTypeInclude.ts
 src/classes/Field/FieldArrowInclude.ts
@@ -284,9 +281,6 @@ src/constructors/Chip/ChipDesign.tsx
 src/constructors/Chip/ChipInclude.ts
 src/constructors/ChipGroup/ChipGroup.ts
 src/constructors/ChipGroup/ChipGroupDesign.tsx
-src/constructors/CollageItem/CollageItemDimensions.ts
-src/constructors/CollageItem/CollageItem.ts
-src/constructors/CollageItem/CollageItemDesign.tsx
 src/constructors/Group/Group.ts
 src/constructors/Group/GroupDesign.tsx
 
@@ -329,15 +323,6 @@ src/constructors/Bars/BarsAction.ts
 src/constructors/Bars/BarsInclude.ts
 src/constructors/Bars/Bars.ts
 src/constructors/Bars/BarsDesign.tsx
-src/constructors/Collage/CollageElement.ts
-src/constructors/Collage/CollageGrow.ts
-src/constructors/Collage/CollageInclude.ts
-src/constructors/Collage/CollageWoven.ts
-src/constructors/Collage/CollageMasonryHorizontal.ts
-src/constructors/Collage/CollageMasonryVertical.ts
-src/constructors/Collage/CollageVariant.ts
-src/constructors/Collage/Collage.ts
-src/constructors/Collage/CollageDesign.tsx
 src/constructors/ListGroup/ListGroupOpen.ts
 src/constructors/ListGroup/ListGroupDesign.tsx
 src/constructors/NavigationItem/NavigationItem.ts
@@ -497,3 +482,18 @@ src/constructors/MenuCountry/MenuCountryInclude.ts
 src/constructors/MenuCountry/MenuCountryList.ts
 src/constructors/MenuCountry/MenuCountry.ts
 src/constructors/MenuCountry/MenuCountryDesign.tsx
+src/constructors/CollageItem/CollageItemDimensions.ts
+src/constructors/CollageItem/CollageItem.ts
+src/constructors/CollageItem/CollageItemDesign.tsx
+src/constructors/CollageBar/CollageBar.ts
+src/constructors/CollageBar/CollageBarDesign.tsx
+src/constructors/CollageBar/CollageBarInclude.ts
+src/constructors/Collage/CollageElement.ts
+src/constructors/Collage/CollageGrow.ts
+src/constructors/Collage/CollageInclude.ts
+src/constructors/Collage/CollageWoven.ts
+src/constructors/Collage/CollageMasonryHorizontal.ts
+src/constructors/Collage/CollageMasonryVertical.ts
+src/constructors/Collage/CollageVariant.ts
+src/constructors/Collage/Collage.ts
+src/constructors/Collage/CollageDesign.tsx

@@ -14,6 +14,8 @@ describe('ImageInclude', () => {
       expect(ImageInclude.is()).toBe(false)
       expect(ImageInclude.is({})).toBe(false)
       expect(ImageInclude.is({ image: '' })).toBe(false)
+      expect(ImageInclude.is({ image: '   ' })).toBe(false)
+      expect(ImageInclude.is({ image: {} })).toBe(false)
       expect(ImageInclude.is({ image: '/photo.png' })).toBe(true)
       expect(ImageInclude.is({ image: { value: '/photo.png', alt: 'Photo' } })).toBe(true)
     })

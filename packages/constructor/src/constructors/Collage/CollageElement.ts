@@ -66,14 +66,20 @@ export class CollageElement {
    * @returns array of item elements / массив элементов
    */
   getItems(selector?: string): HTMLElement[] {
-    if (!this.element.value) {
+    const container = this.element.value
+
+    if (!container) {
       return []
     }
 
     return Array.from(
-      this.element.value.querySelectorAll<HTMLElement>(
+      container.querySelectorAll<HTMLElement>(
         `[data-collage-item]${selector ?? ''}`
       )
-    )
+    ).filter((itemElement) => {
+      const owner = itemElement.closest('[data-collage]')
+
+      return owner === null || owner === container
+    })
   }
 }

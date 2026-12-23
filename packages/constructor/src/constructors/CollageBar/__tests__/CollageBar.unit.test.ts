@@ -184,6 +184,7 @@ describe('CollageBar (unit)', () => {
         button: { icon: 'open_in_new', disabled: true },
         detail: { source: 'gallery' },
         value: 0,
+        index: 'fallback-index',
         href: 'https://example.com'
       })
 
@@ -194,6 +195,7 @@ describe('CollageBar (unit)', () => {
       expect(binds.disabled).toBe(true)
       expect(binds.detail).toEqual({ source: 'gallery' })
       expect(binds.value).toBe(0)
+      expect(binds.index).toBe('fallback-index')
       expect(binds.href).toBe('https://example.com')
       expect(typeof binds.onClick).toBe('function')
       expect(typeof binds.onKeydown).toBe('function')

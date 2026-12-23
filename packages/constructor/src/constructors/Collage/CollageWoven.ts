@@ -87,6 +87,12 @@ export class CollageWoven extends DesignLifecycleAbstract {
         return
       }
 
+      const container = elementItem.getElement().value
+
+      if (container && getComputedStyle(container).display === 'none') {
+        return
+      }
+
       const items = elementItem.getItems()
       const columns = this.getColumns(items)
 

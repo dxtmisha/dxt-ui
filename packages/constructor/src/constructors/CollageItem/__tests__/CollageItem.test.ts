@@ -382,4 +382,95 @@ describe('CollageItem (integration)', () => {
 
     expect(container.querySelector('[data-stub="icon"]')?.getAttribute('data-icon')).toBe('check_circle')
   })
+
+  it('should align figure collageBarPosition class with collageBarAttrs.position precedence', async () => {
+    const { container, root } = await mountCollageItem({
+      collageBarPosition: 'top',
+      collageBarAttrs: { position: 'bottom' },
+      label: 'Caption',
+      selected: true
+    })
+
+    expect(root().classList.contains('d1-collageItem--collageBarPosition--bottom')).toBe(true)
+    expect(root().classList.contains('d1-collageItem--collageBarPosition--top')).toBe(false)
+    expect(container.querySelector('[data-stub="collageBar"]')?.getAttribute('data-position')).toBe('bottom')
+  })
+
+  it('should delegate direct figure and non-interactive bar clicks without firing on bar interactive controls or double-emitting', async () => {
+    const emitSpy = vi.fn()
+    const { container, root } = await mountCollageItem(
+      {
+        image: 'https://example.com/item.jpg',
+        label: 'Card',
+        value: 'tile-direct'
+      },
+      {
+        emits: emitSpy as unknown as ConstrEmit<CollageItemEmits>,
+        slots: {
+          barTrailing: () => h('button', { 'data-testid': 'bar-action' }, 'Action')
+        }
+      }
+    )
+
+    root().click()
+    expect(emitSpy).toHaveBeenCalledTimes(2)
+    expect(emitSpy).toHaveBeenCalledWith('clickLite', {
+      type: 'click',
+      value: 'tile-direct',
+      detail: undefined
+    })
+
+    emitSpy.mockClear()
+    ;(container.querySelector('[data-stub="collageBar"]') as HTMLElement).click()
+    expect(emitSpy).toHaveBeenCalledTimes(2)
+    expect(emitSpy).toHaveBeenCalledWith('clickLite', {
+      type: 'click',
+      value: 'tile-direct',
+      detail: undefined
+    })
+
+    emitSpy.mockClear()
+    ;(container.querySelector('[data-testid="bar-action"]') as HTMLElement).click()
+    expect(emitSpy).not.toHaveBeenCalled()
+
+    ;(container.querySelector('.d1-collageItem__body') as HTMLElement).click()
+    expect(emitSpy).toHaveBeenCalledTimes(2)
+  })
+
+  it('should not render an image sub-component when image is whitespace-only', async () => {
+    const { container } = await mountCollageItem({
+      image: '   ',
+      label: 'Whitespace Image'
+    })
+
+    expect(container.querySelector('[data-stub="image"]')).toBeNull()
+  })
+
+  it('should expose role="button", tabindex="0", and fallback accessible name for non-link interactive body outside controlled collage', async () => {
+    const standalone = await mountCollageItem({
+      image: 'https://example.com/item.jpg',
+      label: 'Standalone Card'
+    })
+    const standaloneBody = standalone.container.querySelector('.d1-collageItem__body') as HTMLElement
+    expect(standaloneBody.getAttribute('role')).toBe('button')
+    expect(standaloneBody.getAttribute('tabindex')).toBe('0')
+    expect(standaloneBody.getAttribute('aria-label')).toBe('Standalone Card')
+
+    const controlled = await mountCollageItem(
+      {
+        image: 'https://example.com/item.jpg',
+        label: 'Controlled Card'
+      },
+      {
+        attrs: {
+          role: 'option',
+          tabindex: -1
+        }
+      }
+    )
+    const controlledBody = controlled.container.querySelector('.d1-collageItem__body') as HTMLElement
+    expect(controlledBody.getAttribute('role')).toBeNull()
+    expect(controlledBody.getAttribute('tabindex')).toBeNull()
+    expect(controlledBody.getAttribute('aria-label')).toBe('Controlled Card')
+  })
 })

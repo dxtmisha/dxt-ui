@@ -20,6 +20,9 @@ import { ImageInclude } from '../Image'
 import type { CollageItemProps } from './props'
 import type { CollageItemComponents, CollageItemEmits, CollageItemSlots } from './types'
 
+/** Default icon name for the selection check indicator / Имя иконки по умолчанию для индикатора выбора */
+const DEFAULT_ICON_CHECK = 'check_circle'
+
 /** CollageItem dependency constructors type / Тип конструкторов зависимостей CollageItem */
 export type CollageItemConstructors = {
   /** Collage bar manager constructor / Конструктор менеджера панели коллажа */
@@ -79,11 +82,11 @@ export class CollageItem extends DesignLogicAbstract<
     icon: {
       item: IconLiteInclude,
       canCreate: () => IconLiteInclude.is({
-        icon: this.props.iconCheck === undefined ? 'check_circle' : this.props.iconCheck
+        icon: this.props.iconCheck === undefined ? DEFAULT_ICON_CHECK : this.props.iconCheck
       }),
       parameters: () => [
         () => ({
-          icon: this.props.iconCheck === undefined ? 'check_circle' : this.props.iconCheck
+          icon: this.props.iconCheck === undefined ? DEFAULT_ICON_CHECK : this.props.iconCheck
         }),
         this.naming,
         this.components
@@ -165,8 +168,8 @@ export class CollageItem extends DesignLogicAbstract<
    * @returns classes values / значения классов
    */
   get classes(): ConstrClassObject {
-    const position = this.props.collageBarPosition
-      ?? this.props.collageBarAttrs?.position
+    const position = this.props.collageBarAttrs?.position
+      ?? this.props.collageBarPosition
 
     if (position) {
       return {

@@ -143,6 +143,7 @@ export class CollageBarInclude<
         to: props.to,
         href: props.href,
         value: props.value,
+        index: props.index,
         detail: props.detail
       }),
       super.toBinds()

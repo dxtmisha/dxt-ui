@@ -152,19 +152,19 @@ describe('CollageItem (unit)', () => {
   })
 
   describe('Public getters (binds, classes, styles, tag)', () => {
-    it('should compute collageBarPosition status class from collageBarPosition or collageBarAttrs.position', () => {
+    it('should compute collageBarPosition status class giving priority to collageBarAttrs.position over collageBarPosition', () => {
       const { scope, props, item } = createCollageItem({})
 
       expect(item.classes).toEqual({})
 
-      props.collageBarAttrs = { position: 'top' }
-      expect(item.classes).toEqual({
-        'd1-collageItem--collageBarPosition--top': true
-      })
-
       props.collageBarPosition = 'bottom'
       expect(item.classes).toEqual({
         'd1-collageItem--collageBarPosition--bottom': true
+      })
+
+      props.collageBarAttrs = { position: 'top' }
+      expect(item.classes).toEqual({
+        'd1-collageItem--collageBarPosition--top': true
       })
 
       scope.stop()

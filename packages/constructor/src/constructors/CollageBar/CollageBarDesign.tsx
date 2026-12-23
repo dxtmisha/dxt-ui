@@ -7,15 +7,13 @@ import {
 
 import { CollageBar } from './CollageBar'
 
-import {
-  type CollageBarProps
-} from './props'
-import {
-  type CollageBarClasses,
-  type CollageBarComponents,
-  type CollageBarEmits,
-  type CollageBarExpose,
-  type CollageBarSlots
+import type { CollageBarProps } from './props'
+import type {
+  CollageBarClasses,
+  CollageBarComponents,
+  CollageBarEmits,
+  CollageBarExpose,
+  CollageBarSlots
 } from './types'
 
 /**

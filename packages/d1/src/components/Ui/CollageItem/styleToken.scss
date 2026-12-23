@@ -47,4 +47,22 @@
 
   // Here are the user styles
   // Здесь пользовательские стили
+  &__body {
+    &:focus-visible {
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+
+      outline-width: var(--d1-ref-spacing-1);
+      outline-style: solid;
+      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      outline-offset: 2px;
+    }
+  }
+
+  &--selected {
+    & .d1-collageItem__body {
+      &::after {
+        @include ui.backgroundColor(#{var(--d1-ref-palette-slate-950)});
+      }
+    }
+  }
 }

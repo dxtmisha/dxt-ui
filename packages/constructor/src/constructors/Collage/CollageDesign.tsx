@@ -95,11 +95,13 @@ export class CollageDesign<
    * Рендерит отдельный элемент коллажа с объединёнными общими атрибутами, свойствами элемента и обработчиками событий.
    * @param item normalized collage item data / нормализованные данные элемента коллажа
    * @param key fallback item index / резервный индекс элемента
+   * @param itemKey optional unique VNode key / опциональный уникальный ключ VNode
    * @returns rendered virtual node or undefined / отрендеренный виртуальный узел или undefined
    */
   readonly renderItem = (
     item: ListList[number],
-    key: number
+    key: number,
+    itemKey: string = String(item.value ?? item.index ?? key)
   ): VNode | undefined => {
     return this.components?.renderOne(
       'collageItem',
@@ -108,13 +110,13 @@ export class CollageDesign<
           class: this.classes?.value.item,
           onClick: this.item.onClick,
           onClickTo: this.item.i('event').onClickTo,
-          ...this.item.getBindsItem()
+          ...this.item.getBindsItem(item, key)
         }),
         getObjectNoUndefined((this.props.collageItemAttrs ?? {}) as Record<string, unknown>),
         getObjectNoUndefined(item as Record<string, unknown>)
       ),
       undefined,
-      String(item.value ?? item.index ?? key)
+      itemKey
     )
   }
 
@@ -128,9 +130,15 @@ export class CollageDesign<
     const children: VNode[] = []
     const list = this.item.getList()
     const length = list.length
+    const seenKeys = new Set<string>()
 
     for (let index = 0; index < length; index++) {
-      const node = this.renderItem(list[index] as ListList[number], index)
+      const item = list[index] as ListList[number]
+      const baseKey = String(item.value ?? item.index ?? index)
+      const uniqueKey = seenKeys.has(baseKey) ? `${baseKey}-${index}` : baseKey
+      seenKeys.add(uniqueKey)
+
+      const node = this.renderItem(item, index, uniqueKey)
 
       if (node) {
         children.push(node)
@@ -197,9 +205,10 @@ export class CollageDesign<
         this.getAttrs(),
         this.item.binds,
         {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
+          'ref': this.element,
+          'data-collage': 'true',
+          'class': this.classes?.value.main,
+          'style': this.styles?.value
         }
       ),
       this.renderBody()

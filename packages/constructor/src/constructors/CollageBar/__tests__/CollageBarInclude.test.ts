@@ -99,6 +99,7 @@ describe('CollageBarInclude (unit)', () => {
         to: '/sunset',
         href: 'https://example.com/sunset',
         value: 0,
+        index: 'bar-index-1',
         detail: { id: 7 }
       })
       const naming = new DesignName('d1.collageItem')
@@ -116,6 +117,7 @@ describe('CollageBarInclude (unit)', () => {
         to: '/sunset',
         href: 'https://example.com/sunset',
         value: 0,
+        index: 'bar-index-1',
         detail: { id: 7 }
       })
       expect('ref' in include.binds.value).toBe(false)

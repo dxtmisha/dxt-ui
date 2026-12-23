@@ -60,6 +60,7 @@ export class CollageBar extends DesignLogicAbstract<
             icon: this.props.icon,
             detail: this.props.detail,
             value: this.props.value,
+            index: this.props.index,
             ...this.i('event').binds
           })
 

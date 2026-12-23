@@ -252,6 +252,25 @@ describe('CollageWoven', () => {
 
       element.value = document.createElement('div')
       expect(() => collageWoven.resize()).not.toThrow()
+
+      const hiddenContainer = document.createElement('div')
+      hiddenContainer.style.display = 'none'
+      const firstHiddenItem = document.createElement('div')
+      firstHiddenItem.setAttribute('data-collage-item', 'true')
+      const secondHiddenItem = document.createElement('div')
+      secondHiddenItem.setAttribute('data-collage-item', 'true')
+      hiddenContainer.appendChild(firstHiddenItem)
+      hiddenContainer.appendChild(secondHiddenItem)
+      document.body.appendChild(hiddenContainer)
+
+      try {
+        element.value = hiddenContainer
+        collageWoven.resize()
+        expect(firstHiddenItem.classList.contains(collageWoven.classCompact)).toBe(false)
+        expect(secondHiddenItem.classList.contains(collageWoven.classCompact)).toBe(false)
+      } finally {
+        hiddenContainer.remove()
+      }
     })
 
     it('should safely skip animation frames in SSR runtime without window or document', () => {

@@ -20,6 +20,10 @@
     @include ui.fluid;
   }
 
+  *[data-collage-item][role="option"] {
+    cursor: pointer;
+  }
+
   &--variant {
 
     &--standard,
@@ -65,14 +69,14 @@
 
     &--masonryVertical {
       @include ui.subclass('body') {
-        grid-template-rows: calc((ui.v('??cell-size') - (ui.v('??gap') * 9)) / 10);
-        grid-auto-rows: calc((ui.v('??cell-size') - (ui.v('??gap') * 9)) / 10);
+        grid-template-rows: max(1px, calc((ui.v('??cell-size') - (ui.v('??gap') * 9)) / 10));
+        grid-auto-rows: max(1px, calc((ui.v('??cell-size') - (ui.v('??gap') * 9)) / 10));
       }
 
       *[data-collage-item] {
         grid-column: auto / span 1;
         grid-row: auto / span #{ui.v('??sys-item-grow', ui.v('?collageItem-sys-height', 1))};
-        min-height: calc((#{ui.v('?collageItem-sys-height', 1)} * ((ui.v('??cell-size') - (ui.v('??gap') * 9)) / 10)) + (ui.v('??gap') * (#{ui.v('?collageItem-sys-height', 1)} - 1)));
+        min-height: calc((#{ui.v('?collageItem-sys-height', 1)} * max(1px, calc((ui.v('??cell-size') - (ui.v('??gap') * 9)) / 10))) + (ui.v('??gap') * (#{ui.v('?collageItem-sys-height', 1)} - 1)));
       }
     }
   }

@@ -20,7 +20,7 @@
   "~selected": {
     "#body": {
       "after": {
-        "background-color": "{sys.palette.scrim}",
+        "background-color": "{ref.palette.slate.950}",
         "background-opacity": "{sys.opacity.scrim}"
       }
     }

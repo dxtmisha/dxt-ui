@@ -91,8 +91,17 @@ describe('Collage (unit)', () => {
       expect(instance.hasInstance('focusDirection')).toBe(false)
 
       props.control = true
-      expect(instance.binds).toMatchObject({ tabindex: 0 })
-      expect(instance.getBindsItem()).toMatchObject({ tabindex: -1 })
+      expect(instance.binds).toMatchObject({
+        'role': 'listbox',
+        'aria-multiselectable': 'true',
+        'tabindex': 0
+      })
+      expect(instance.getBindsItem({ type: 'item', index: 'a', value: 'a', selected: true }, 0)).toMatchObject({
+        'role': 'option',
+        'aria-selected': 'true',
+        'tabindex': -1
+      })
+      expect(instance.getBindsItem({ type: 'item', index: 'a', value: 'a', selected: true }, 0).id).toBeTruthy()
       expect(instance.hasInstance('focusDirection')).toBe(true)
 
       props.control = false
@@ -138,6 +147,8 @@ describe('Collage (unit)', () => {
       [' 10em ', { '--d1-collage-cell-size': '10em' }],
       ['', {}],
       ['   ', {}],
+      [-50, {}],
+      ['-50', {}],
       [Number.NaN, {}],
       [Number.POSITIVE_INFINITY, {}],
       [undefined, {}]

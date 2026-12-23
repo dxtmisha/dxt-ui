@@ -3,7 +3,8 @@ import {
   getCurrentInstance,
   provide,
   type Ref,
-  toRef
+  toRef,
+  useId
 } from 'vue'
 import {
   type ConstrBind,
@@ -13,6 +14,7 @@ import {
   type DesignComponents,
   DesignLogicAbstract,
   type DesignName,
+  getElementId,
   isFilled,
   isNumber,
   ListDataRef,
@@ -20,6 +22,7 @@ import {
   type ListSelectedList
 } from '@dxtmisha/functional'
 
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { CollageElement } from './CollageElement'
 import { CollageGrow } from './CollageGrow'
 import { CollageMasonryHorizontal } from './CollageMasonryHorizontal'
@@ -77,6 +80,9 @@ export class Collage extends DesignLogicAbstract<
   CollageProps,
   CollageConstructors
 > {
+  /** Deterministic SSR-safe ID prefix for controlled collage items / Детерминированный SSR-безопасный префикс ID для управляемых элементов коллажа */
+  protected readonly itemIdPrefix: string = getCurrentInstance() ? useId() : getElementId()
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<CollageConstructors> = {
     data: {
@@ -224,6 +230,14 @@ export class Collage extends DesignLogicAbstract<
    * @returns root element bindings / привязки корневого элемента
    */
   get binds(): ConstrBind {
+    if (this.props.control) {
+      return {
+        ...AriaStaticInclude.role('listbox'),
+        ...AriaStaticInclude.multiselectable(true),
+        ...this.callInstance('focusDirection', item => item.binds, {})
+      }
+    }
+
     return this.callInstance('focusDirection', item => item.binds, {})
   }
 
@@ -245,13 +259,45 @@ export class Collage extends DesignLogicAbstract<
   }
 
   /**
-   * Returns focus navigation bindings for a child collage item element.
+   * Returns focus navigation and accessibility bindings for a child collage item element.
    *
-   * Возвращает привязки навигации фокуса для дочернего элемента коллажа.
+   * Возвращает привязки навигации фокуса и доступности для дочернего элемента коллажа.
+   * @param item normalized collage item data / нормализованные данные элемента коллажа
+   * @param key fallback item index / резервный индекс элемента
    * @returns child item bindings / привязки дочернего элемента
    */
-  getBindsItem(): ConstrBind {
-    return this.callInstance('focusDirection', item => item.bindsItem(), {})
+  getBindsItem(item?: ListList[number], key?: number): ConstrBind {
+    if (!this.props.control) {
+      return this.callInstance('focusDirection', instance => instance.bindsItem(), {})
+    }
+
+    const binds: ConstrBind = {
+      ...AriaStaticInclude.role('option'),
+      ...AriaStaticInclude.selected(Boolean(item?.selected)),
+      ...this.callInstance('focusDirection', instance => instance.bindsItem(), {})
+    }
+
+    if (item && key !== undefined) {
+      binds.id = this.getItemId(item, key)
+    }
+
+    return binds
+  }
+
+  /**
+   * Generates a deterministic SSR-safe element ID for a controlled collage item.
+   *
+   * Генерирует детерминированный SSR-безопасный идентификатор элемента для управляемого элемента коллажа.
+   * @param item normalized collage item data / нормализованные данные элемента коллажа
+   * @param key fallback item index / резервный индекс элемента
+   * @returns element ID string / строка идентификатора элемента
+   */
+  getItemId(item: ListList[number], key: number): string {
+    const rawValue = String(item.value ?? item.index ?? key)
+      .trim()
+      .replace(/\s+/g, '-')
+
+    return `${this.itemIdPrefix}-${key}-${rawValue || 'item'}`
   }
 
   /**
@@ -304,6 +350,10 @@ export class Collage extends DesignLogicAbstract<
     }
 
     if (isNumber(cellSize)) {
+      if (Number(cellSize) < 0) {
+        return undefined
+      }
+
       return `${String(cellSize).trim()}px`
     }
 
