@@ -283,10 +283,12 @@ export class Cell extends DesignLogicAbstract<
    * @returns element binding attributes / атрибуты привязки элемента
    */
   get binds(): ConstrBind {
+    const event = this.i('event').binds
     const props: ConstrBind = {
       'data-value': this.props.value,
       'data-divider': this.props.divider ? 'active' : undefined,
-      ...this.i('event').binds,
+      // An unavailable link has no address, so that no way of activation, including the middle button, opens it
+      ...(this.i('enabled').isEnabled ? event : { onClick: event.onClick, onKeydown: event.onKeydown }),
       ...this.aria
     }
 

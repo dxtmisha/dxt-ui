@@ -34,6 +34,26 @@ describe('Cell aria-disabled', () => {
   })
 })
 
+describe('Cell link address', () => {
+  const getHref = (props: CellProps): unknown => effectScope().run(() => new Cell(
+    reactive(props),
+    ref<HTMLDivElement>(),
+    new DesignName('d1.cell')
+  ).binds.href)
+
+  it.each([
+    { disabled: true },
+    { readonly: true },
+    { loading: true }
+  ])('should drop the address of an unavailable link for %o', (state) => {
+    expect(getHref({ href: '#link', ...state })).toBeUndefined()
+  })
+
+  it('should keep the address of an available link', () => {
+    expect(getHref({ href: '#link' })).toBe('#link')
+  })
+})
+
 describe('Cell selection', () => {
   it('should use aria-selected for selectable roles and aria-current for the others', () => {
     expect(getAria({ role: 'option', selected: true }, 'aria-selected')).toBe('true')
