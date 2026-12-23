@@ -137,13 +137,14 @@
       
       & .d1-clockDial__point {
         @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-disabled)});
       }
     }
     
     &--type {
       &--24 {
         & .d1-clockDial__value {
-          &:nth-child(n+13) {
+          &:nth-child(n+13):not(.d1-clockDial__value--selected):not(.d1-clockDial__value--disabled) {
             @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
           }
         }

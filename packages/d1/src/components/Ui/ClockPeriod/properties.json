@@ -8,6 +8,9 @@
   "border-radius": "{sys.rounded.md}",
   "background-color": "{sys.palette.surface}",
   "overflow": "hidden",
+  "focus-visible": {
+    "outline": "{outline.md}"
+  },
   "#item": {
     "link|font": "{font.labelLarge}",
     "border-color": "{sys.palette.outline}",
@@ -19,7 +22,8 @@
     "palette-gradient": "{sys.palette.primary}",
     "gradient-opacity": "0",
     "focus-visible": {
-      "outline": "{outline.md}"
+      "outline": "{outline.sm}",
+      "outline-offset": "calc(0px - {ref.spacing.2px})"
     },
     "hover": {
       "gradient-opacity": "{sys.opacity.hover}"
@@ -29,10 +33,19 @@
     }
   },
   "~selected": {
-    "color": "{sys.palette.primaryVariant}",
+    "palette-color": "{sys.palette.primaryVariant}",
     "palette-background": "{sys.palette.primaryVariant}",
     "background-opacity": "{sys.opacity.selected}",
     "palette-gradient": "{sys.palette.primaryVariant}"
+  },
+  "~readonly": {
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.medium})",
+    "#item": {
+      "&.??--selected": {
+        "background-opacity": "calc({sys.opacity.selected} * {sys.opacity.surface.medium})"
+      }
+    }
   },
   "~disabled": {
     "color": "{sys.palette.onSurface}",
@@ -41,8 +54,14 @@
     "#item": {
       "color": "{sys.palette.onSurface}",
       "color-opacity": "{sys.opacity.surface.disabled}",
-      "background-opacity": "0",
-      "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})"
+      "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})",
+      "&:not(.??--selected)": {
+        "background-opacity": "0"
+      },
+      "&.??--selected": {
+        "palette-background": "{sys.palette.onSurface}",
+        "background-opacity": "{sys.opacity.disabled}"
+      }
     }
   },
   "@@palette": "{palette}"

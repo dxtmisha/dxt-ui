@@ -77,13 +77,14 @@
       "background-opacity": "{sys.opacity.surface.disabled}"
     },
     "#point": {
-      "background-color": "{sys.palette.onSurface}"
+      "background-color": "{sys.palette.onSurface}",
+      "background-opacity": "{sys.opacity.surface.disabled}"
     }
   },
   "~type": {
     "24": {
       "#value": {
-        "&:nth-child(n+13)": {
+        "&:nth-child(n+13):not(.??__value--selected):not(.??__value--disabled)": {
           "color-opacity": "{sys.opacity.surface.medium}"
         }
       }

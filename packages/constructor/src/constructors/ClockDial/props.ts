@@ -49,8 +49,6 @@ export type ClockDialProps = ClockDialPropsBasic & ClockDialPropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsClockDial: ClockDialProps = {
-  min: 0,
-  max: 60,
   step: 1,
   ...{
     // :default [!] System label / Системная метка

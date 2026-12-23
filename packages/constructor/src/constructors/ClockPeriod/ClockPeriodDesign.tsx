@@ -99,6 +99,7 @@ export class ClockPeriodDesign<
       'button',
       {
         'key': period,
+        'id': this.item.getItemId(period),
         'type': 'button',
         'class': [
           this.classes?.value.item,

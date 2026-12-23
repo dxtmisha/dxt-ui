@@ -1,7 +1,8 @@
 import {
   type ConstrBind,
   type ConstrItems,
-  DesignLogicAbstract
+  DesignLogicAbstract,
+  getElementId
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -53,6 +54,9 @@ export class ClockPeriod extends DesignLogicAbstract<
   ClockPeriodProps,
   ClockPeriodConstructors
 > {
+  /** Unique base identifier for radiogroup descendant IDs / Уникальный базовый идентификатор для потомков radiogroup */
+  protected readonly id: string = getElementId()
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<ClockPeriodConstructors> = {
     enabled: {
@@ -64,7 +68,9 @@ export class ClockPeriod extends DesignLogicAbstract<
       parameters: () => [
         () => this.i('enabled'),
         () => this.i('eventClick'),
-        () => this.i('value')
+        () => this.i('value'),
+        this.props,
+        this.element
       ]
     },
     eventClick: {
@@ -103,10 +109,14 @@ export class ClockPeriod extends DesignLogicAbstract<
    */
   get aria(): AriaList {
     const enabled = this.i('enabled')
+    const activePeriod = this.hasInstance('value')
+      ? this.i('value').get()
+      : ClockPeriodValue.normalize(this.props.modelValue ?? this.props.value)
 
     return {
       ...AriaStaticInclude.role('radiogroup'),
       ...AriaStaticInclude.orientation(this.props.orientation ?? 'vertical'),
+      ...AriaStaticInclude.activedescendant(this.getItemId(activePeriod)),
       ...AriaStaticInclude.readonly(enabled.isReadonly),
       ...enabled.aria
     }
@@ -148,5 +158,16 @@ export class ClockPeriod extends DesignLogicAbstract<
       ...AriaStaticInclude.role('radio'),
       ...AriaStaticInclude.checked(this.i('value').isSelected(period))
     }
+  }
+
+  /**
+   * Returns the unique element ID for a period button.
+   *
+   * Возвращает уникальный идентификатор элемента для кнопки периода.
+   * @param period period type / тип периода
+   * @returns element ID string / строка идентификатора элемента
+   */
+  getItemId(period: ClockPeriodType): string {
+    return `${this.id}-${period}`
   }
 }

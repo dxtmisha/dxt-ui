@@ -335,11 +335,16 @@ export class ClockDialDesign<
       ...this.renderCensor()
     ]
 
+    const attrs = this.getAttrs()
+    const binds = attrs?.['aria-label'] !== undefined
+      ? { ...this.item.binds, 'aria-label': attrs['aria-label'] }
+      : this.item.binds
+
     return h(
       'div',
       mergeProps(
-        this.getAttrs(),
-        this.item.binds,
+        attrs,
+        binds,
         {
           ref: this.element,
           class: this.classes?.value.main,

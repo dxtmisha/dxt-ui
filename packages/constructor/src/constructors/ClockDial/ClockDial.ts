@@ -163,12 +163,21 @@ export class ClockDial extends DesignLogicAbstract<
       }
     }
 
+    const minimum = this.props.min ?? (this.props.type === '12' ? 1 : 0)
+    const maximum = this.props.max ?? (
+      this.props.type === '12'
+        ? 12
+        : this.props.type === '24'
+          ? 23
+          : 59
+    )
+
     return {
       ...AriaStaticInclude.role('slider'),
       ...AriaStaticInclude.valueMinMax(
         this.i('value').value,
-        this.props.min,
-        this.props.max
+        minimum,
+        maximum
       ),
       ...this.i('enabled').aria,
       ...AriaStaticInclude.readonly(Boolean(this.props.readonly))
