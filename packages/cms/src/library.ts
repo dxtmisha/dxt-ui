@@ -17,6 +17,9 @@ export * from './composables/useCmsAuth'
 export * from './composables/useCmsAuthForm'
 export * from './composables/useCmsPasswordReset'
 export * from './composables/useCmsPasswordResetForm'
+export * from './composables/useCmsPasswordResetFormConfirm'
+export * from './composables/useCmsPasswordResetFormRequest'
+export * from './composables/useCmsPasswordResetFormVerify'
 export * from './composables/useCmsUser'
 
 // Functions
