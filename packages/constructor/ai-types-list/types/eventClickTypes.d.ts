@@ -1,31 +1,44 @@
-// md5:3a5749b5af3fdbdea392cabf08a86380 true
+// md5:55c408f2a51e8ff604a8a203902d6207 true
 import type { RouteLocationRaw } from 'vue-router';
-/** Click event payload containing event type, value, and details @keywords click event value payload */
+
+/** Value object for click events. @keywords click event value detail */
 export type EventClickValue = {
+    /** Event type. */
     type: string;
+    /** Event value. */
     value: any;
+    /** Additional event details. */
     detail: Record<string, any> | undefined;
 };
-/** Emitted events for click handling @keywords click emits event */
+
+/** Emits for click event handling. @keywords emits click clickLite clickTo */
 export type EventClickEmits = {
-    /** Full click event with MouseEvent @keywords click mouse event */
+    /** Full click event with MouseEvent. */
     click: [event: MouseEvent, value: EventClickValue];
-    /** Lightweight click event without MouseEvent @keywords click lite event */
+    /** Lightweight click event. */
     clickLite: [value: EventClickValue];
+    /** Navigation via the `to` property requested. */
+    clickTo: [value: EventClickValue];
 };
-/** Exposed methods for accessing click event data @keywords click expose methods */
+
+/** Exposed properties for click functionality. @keywords expose getValue getDetail */
 export interface EventClickExpose {
-    /** Returns the click event value @keywords getValue click value */
+    /** Returns the click event value. @keywords getValue value */
     getValue: () => EventClickValue['value'] | undefined;
-    /** Returns the click event details @keywords getDetail click detail */
+    /** Returns the click event detail. @keywords getDetail detail */
     getDetail: () => EventClickValue['detail'] | undefined;
 }
-/** Props for configuring click event and navigation behavior @keywords click props navigation */
+
+/** Props for click event handling. @keywords props click to href value detail index */
 export type EventClickProps = {
-    /** Navigation target route @keywords route navigation to */
+    /** Navigation target (string or route object). */
     to?: string | RouteLocationRaw;
+    /** Click event href. */
     href?: string;
+    /** Click event value. */
     value?: EventClickValue['value'];
+    /** Additional click event details. */
     detail?: EventClickValue['detail'];
+    /** Item index. */
     index?: number | string;
 };

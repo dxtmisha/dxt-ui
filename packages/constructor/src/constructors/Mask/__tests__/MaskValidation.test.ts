@@ -1,5 +1,6 @@
+import './testWarnings'
 import { describe, it, expect, expectTypeOf, vi, beforeEach } from 'vitest'
-import { computed, ref, type ComputedRef } from 'vue'
+import { computed, effectScope, nextTick, ref, watch, type ComputedRef } from 'vue'
 import { MaskValidation } from '../MaskValidation'
 import type { FieldInputCheckInclude } from '../../../classes/Field/FieldInputCheckInclude'
 import type { MaskPattern } from '../MaskPattern'
@@ -155,7 +156,8 @@ describe('MaskValidation', () => {
       group: 'num',
       status: false,
       validationMessage: 'Invalid number',
-      value: 'prefix-99'
+      value: 'prefix-99',
+      isFull: false
     })
     expect(harness.instance.checkValidity()).toBe(false)
     expect(harness.instance.isError('num')).toBe(true)
@@ -200,7 +202,8 @@ describe('MaskValidation', () => {
       group: FIELD_GROUP_DEFAULT,
       status: false,
       validationMessage: 'Global mismatch',
-      value: '20'
+      value: '20',
+      isFull: false
     })
     expect(harness.instance.checkValidity()).toBe(false)
     expect(harness.instance.isError('num')).toBe(true)
@@ -238,5 +241,54 @@ describe('MaskValidation', () => {
     expectTypeOf(harness.instance.item).toEqualTypeOf<ComputedRef<FieldValidationItem>>()
     expectTypeOf(harness.instance.isError).returns.toEqualTypeOf<boolean>()
     expectTypeOf(harness.instance.checkValidity).returns.toEqualTypeOf<boolean>()
+  })
+
+  it('should reactively track group and global validation inside effectScope and stop cleanly', async () => {
+    const scope = effectScope()
+    const scopedHarness = createHarness({
+      hasGlobalCheck: true,
+      patternItems: {
+        num: createCheckMock('num', value => ({
+          group: 'num',
+          status: value !== '99',
+          validationMessage: value === '99' ? 'Group error' : '',
+          value
+        })),
+        [FIELD_GROUP_DEFAULT]: createCheckMock(FIELD_GROUP_DEFAULT, value => ({
+          group: FIELD_GROUP_DEFAULT,
+          status: value === '10',
+          validationMessage: value === '10' ? '' : 'Global error',
+          value
+        }))
+      }
+    })
+
+    const observed = vi.fn()
+    scope.run(() => {
+      watch(
+        scopedHarness.instance.item,
+        (validation) => {
+          observed({
+            valid: Boolean(validation.status),
+            isFull: validation.isFull
+          })
+        },
+        { immediate: true }
+      )
+    })
+
+    expect(observed).toHaveBeenLastCalledWith({ valid: true, isFull: true })
+
+    scopedHarness.groups.value = { num: createMaskGroup('num', '99', true) }
+    scopedHarness.formattedValue.value = '99'
+    await nextTick()
+    expect(observed).toHaveBeenLastCalledWith({ valid: false, isFull: false })
+    const callsBeforeStop = observed.mock.calls.length
+
+    scope.stop()
+    scopedHarness.groups.value = { num: createMaskGroup('num', '10', true) }
+    scopedHarness.formattedValue.value = '10'
+    await nextTick()
+    expect(observed).toHaveBeenCalledTimes(callsBeforeStop)
   })
 })

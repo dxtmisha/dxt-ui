@@ -71,6 +71,17 @@ export class MaskRubber {
   protected readonly transitionSet = computed<ReadonlySet<string>>(() => new Set(this.transition.value))
 
   /**
+   * Checks if the symbol is a transition.
+   *
+   * Проверяет, является ли символ символом перехода.
+   * @param char checkable symbol / проверяемый символ
+   * @returns true if symbol is a transition char / true, если символ является символом перехода
+   */
+  isTransition(char: string): boolean {
+    return this.transitionSet.value.has(char)
+  }
+
+  /**
    * Getting properties for the rubber group.
    *
    * Получение свойства для резиновой группы.
@@ -80,17 +91,6 @@ export class MaskRubber {
   get(groupName: string): MaskSpecialItem | undefined {
     const list = this.list.value
     return Object.hasOwn(list, groupName) ? list[groupName] : undefined
-  }
-
-  /**
-   * Checks if the symbol is a transition.
-   *
-   * Проверяет, является ли символ символом перехода.
-   * @param char checkable symbol / проверяемый символ
-   * @returns true if symbol is a transition char / true, если символ является символом перехода
-   */
-  isTransition(char: string): boolean {
-    return this.transitionSet.value.has(char)
   }
 
   /**
@@ -108,7 +108,7 @@ export class MaskRubber {
     char: string
   ): boolean {
     const item = this.get(groupName)
-    const value = data?.[groupName]
+    const value = Object.hasOwn(data, groupName) ? data[groupName] : undefined
 
     if (item?.rubber && value) {
       if (

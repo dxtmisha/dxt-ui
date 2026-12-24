@@ -42,6 +42,46 @@ describe('DesignReplace', () => {
     expect(replace.get()).toContain('../../core')
   })
 
+  it('keeps enum props and defaults when the constructor manages the modifier class', () => {
+    vi.spyOn(PropertiesConfig, 'getDesignName').mockReturnValue('d1')
+    const structure = new DesignStructure('motionAxis')
+    vi.spyOn(structure, 'get').mockReturnValue({
+      axis: {
+        name: 'axis',
+        index: 'axis',
+        type: 'property',
+        classBinding: false,
+        value: ['x', 'y', 'z'],
+        valueAll: ['x', 'y', 'z'],
+        default: 'x',
+        state: []
+      },
+      visible: {
+        name: 'visible',
+        index: 'visible',
+        type: 'property',
+        value: [true],
+        valueAll: [true],
+        state: []
+      }
+    })
+    const sample = ['type', 'default', 'values', 'classes-values']
+      .map(mark => `  // :${mark} [!]\n  // :${mark} [!]`)
+      .join('\n')
+    const result = new DesignReplace(structure, 'component', sample)
+      .replaceType()
+      .replaceDefault()
+      .replacePropsValues()
+      .replaceClassesValues()
+      .get()
+
+    expect(result).toContain('axis?: \'x\' | \'y\' | \'z\'')
+    expect(result).toContain('axis: \'x\'')
+    expect(result).toContain('axis: [\'x\', \'y\', \'z\']')
+    expect(result).toContain('\'d1-motionAxis--visible\': props.visible')
+    expect(result).not.toContain('d1-motionAxis--axis')
+  })
+
   it('returns raw template when calling get()', () => {
     const structure = new DesignStructure('card')
     const replace = new DesignReplace(structure, 'Card', '<div>Hello</div>')

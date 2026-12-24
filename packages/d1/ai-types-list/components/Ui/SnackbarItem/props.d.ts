@@ -1,13 +1,16 @@
-// md5:b968c996b64dacd06dd2bd0c2b30ea56 true
+// md5:cbf7cd4f2af4144fcddbe6556010ef25 true
 import { type SnackbarItemPropsBasic } from '@dxtmisha/constructor/SnackbarItem';
+/** Available property value options. @keywords snackbar item props values palette */
 export declare const propsValues: {
     palette: string[];
 };
 type PropsToken = {
     success?: boolean;
     error?: boolean;
-    palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
+/** Snackbar item incoming properties with palette and state tokens. @keywords snackbar item props palette success error */
 export type SnackbarItemProps = SnackbarItemPropsBasic<IconProps, ButtonProps, ActionsProps> & PropsToken;
-/** Default property values. @keywords snackbar, defaults */
+/** Default values for SnackbarItem properties. @keywords snackbar item defaults */
 export declare const defaults: Record<never, never>;
+export {};

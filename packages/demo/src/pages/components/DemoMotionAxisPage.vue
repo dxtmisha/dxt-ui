@@ -101,6 +101,8 @@ const toggleInDomSlide = (slideKey: string): void => {
 }
 
 const motionAxisRef = ref<MotionAxisExpose | null>(null)
+const exposeAxis = ref<NonNullable<MotionAxisProps['axis']>>('x')
+const exposeDirection = ref<NonNullable<MotionAxisProps['direction']>>('auto')
 const selectedExpose = ref<MotionAxisSelectedValue>('slide1')
 const modelSelectedDemo = ref<MotionAxisSelectedValue>('slide1')
 const selectedRtl = ref<string>('slide1')
@@ -544,6 +546,26 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
       <D1Group label="Two-Way Binding (v-model:selected) & Programmatic Expose">
         <DemoFlex>
           <D1Button
+            v-for="axis in (['x', 'y', 'z'] as const)"
+            :key="axis"
+            :label="`Expose axis: ${axis}`"
+            :primary="exposeAxis === axis"
+            :outline="exposeAxis !== axis"
+            size="sm"
+            @click="exposeAxis = axis"
+          />
+          <D1Button
+            v-for="direction in (['auto', 'next', 'back'] as const)"
+            :key="direction"
+            :label="`Expose direction: ${direction}`"
+            :secondary="exposeDirection === direction"
+            :outline="exposeDirection !== direction"
+            size="sm"
+            @click="exposeDirection = direction"
+          />
+        </DemoFlex>
+        <DemoFlex>
+          <D1Button
             label="back()"
             secondary
             @click="motionAxisRef?.back()"
@@ -626,7 +648,12 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
             @click="selectedExpose = undefined"
           />
         </DemoFlex>
-        <D1MotionAxis ref="motionAxisRef" v-model:selected="selectedExpose">
+        <D1MotionAxis
+          ref="motionAxisRef"
+          v-model:selected="selectedExpose"
+          :axis="exposeAxis"
+          :direction="exposeDirection"
+        >
           <template #slide1>
             <span>Slide 1 (Controlled via Expose & v-model:selected)</span>
           </template>

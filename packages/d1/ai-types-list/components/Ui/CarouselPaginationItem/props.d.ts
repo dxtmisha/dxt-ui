@@ -1,11 +1,12 @@
-// md5:c87a9b4a42ac82da0bc4ec928c5b0c4a true
+// md5:708948b966c398a24dd1f3b57361a53e true
 import { type CarouselPaginationItemPropsBasic } from '@dxtmisha/constructor/CarouselPaginationItem';
-/** Allowed property values for carousel pagination item. @keywords carousel, pagination, values */
+/** Default allowed options for type, scale, and palette props @keywords carousel pagination defaults values */
 export declare const propsValues: {
     type: string[];
     scale: string[];
     palette: string[];
 };
+/** Token-based styling and state props for carousel pagination items */
 type PropsToken = {
     type?: 'bullet' | 'dot' | 'line';
     vertical?: boolean;
@@ -13,9 +14,9 @@ type PropsToken = {
     readonly?: boolean;
     disabled?: boolean;
     scale?: 'none' | 'xs' | 'sm' | 'md';
-    palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Carousel pagination item properties. @keywords carousel, pagination, item, props */
+/** Props for CarouselPaginationItem combining base props with token styling @keywords carousel pagination item props, bullet, dot, line */
 export type CarouselPaginationItemProps = CarouselPaginationItemPropsBasic & PropsToken;
-/** Default property values. @keywords carousel, pagination, defaults */
+/** Default prop values for CarouselPaginationItem @keywords carousel pagination item defaults */
 export declare const defaults: Record<never, never>;

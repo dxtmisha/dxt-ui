@@ -1,0 +1,1036 @@
+{
+  "version": "160.0.8195.19",
+  "errors": [],
+  "frames": {},
+  "source": true,
+  "initial": [
+    [
+      "motion-sticky-basic",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-bottom",
+      "FOOTER",
+      "sticky",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-selector",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-ref",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-class",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-tag-div",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-tag-header",
+      "HEADER",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-tag-section",
+      "SECTION",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-tag-reactive",
+      "HEADER",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-slot",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-events",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-a11y",
+      "HEADER",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-empty",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-whitespace",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-zero",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-negative",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-single-char",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-long-text",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-narrow",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-short",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ],
+    [
+      "motion-sticky-lifecycle",
+      "DIV",
+      "none",
+      "zero",
+      "sticky"
+    ]
+  ],
+  "ssr": 21,
+  "basicInitial": {
+    "tag": "DIV",
+    "sticky": "none",
+    "scroll": "zero",
+    "classes": "d1-motionSticky demo-motion-sticky-page__header",
+    "top": 40,
+    "bottom": 177,
+    "height": 41,
+    "scrollTop": 0,
+    "position": "sticky",
+    "offset": "0px",
+    "overflow": 0,
+    "text": "Sticky Header Area"
+  },
+  "basic": [
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "zero",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 40,
+      "bottom": 177,
+      "height": 41,
+      "scrollTop": 0,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    }
+  ],
+  "wheel": {
+    "tag": "DIV",
+    "sticky": "sticky",
+    "scroll": "active",
+    "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+    "top": 0,
+    "bottom": 217,
+    "height": 41,
+    "scrollTop": 79,
+    "position": "sticky",
+    "offset": "0px",
+    "overflow": 0,
+    "text": "Sticky Header Area"
+  },
+  "bottom": [
+    {
+      "tag": "FOOTER",
+      "sticky": "sticky",
+      "scroll": "zero",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--bottom demo-motion-sticky-page__header--stuck",
+      "top": 217,
+      "bottom": 0,
+      "height": 41,
+      "scrollTop": 0,
+      "position": "sticky",
+      "offset": "auto",
+      "overflow": 0,
+      "text": "Bottom Sticky Footer Bar"
+    },
+    {
+      "tag": "FOOTER",
+      "sticky": "none",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--bottom",
+      "top": 177,
+      "bottom": 40,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "auto",
+      "overflow": 0,
+      "text": "Bottom Sticky Footer Bar"
+    },
+    {
+      "tag": "FOOTER",
+      "sticky": "sticky",
+      "scroll": "zero",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--bottom demo-motion-sticky-page__header--stuck",
+      "top": 217,
+      "bottom": 0,
+      "height": 41,
+      "scrollTop": 0,
+      "position": "sticky",
+      "offset": "auto",
+      "overflow": 0,
+      "text": "Bottom Sticky Footer Bar"
+    }
+  ],
+  "selector": [
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "CSS Selector Target: #demo-motion-sticky-selector-scroller"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "zero",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 40,
+      "bottom": 177,
+      "height": 41,
+      "scrollTop": 0,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "CSS Selector Target: #demo-motion-sticky-selector-scroller"
+    }
+  ],
+  "ref": [
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "HTMLElement Ref Target"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "zero",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 40,
+      "bottom": 177,
+      "height": 41,
+      "scrollTop": 0,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "HTMLElement Ref Target"
+    }
+  ],
+  "classes": [
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Dynamic classActivity: demo-motion-sticky-page__header--stuck"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--accent",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Dynamic classActivity: demo-motion-sticky-page__header--accent"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck demo-motion-sticky-page__header--ring",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Dynamic classActivity: demo-motion-sticky-page__header--stuck dem"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Dynamic classActivity: undefined"
+    }
+  ],
+  "classReleased": {
+    "tag": "DIV",
+    "sticky": "none",
+    "scroll": "zero",
+    "classes": "d1-motionSticky demo-motion-sticky-page__header",
+    "top": 40,
+    "bottom": 177,
+    "height": 41,
+    "scrollTop": 0,
+    "position": "sticky",
+    "offset": "0px",
+    "overflow": 0,
+    "text": "Dynamic classActivity: undefined"
+  },
+  "tags": [
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Reactive Tag: <div>"
+    },
+    {
+      "tag": "SECTION",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Reactive Tag: <section>"
+    },
+    {
+      "tag": "HEADER",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Reactive Tag: <header>"
+    }
+  ],
+  "slot": [
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--accent",
+      "top": 0,
+      "bottom": 201,
+      "height": 57,
+      "scrollTop": 95,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Toolbar Slot\nSticky\nClicks: 1\nTop"
+    },
+    "Slot Action Count: 1",
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "zero",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 40,
+      "bottom": 161,
+      "height": 57,
+      "scrollTop": 0,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Toolbar Slot\nResting\nClicks: 1\nTop"
+    }
+  ],
+  "events": [
+    [
+      "Event Count: 1",
+      "Last Payload: false",
+      {
+        "tag": "DIV",
+        "sticky": "none",
+        "scroll": "zero",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header",
+        "top": 40,
+        "bottom": 177,
+        "height": 41,
+        "scrollTop": 0,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "Event Tracking Sticky Bar"
+      }
+    ],
+    [
+      "Event Count: 2",
+      "Last Payload: true",
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 217,
+        "height": 41,
+        "scrollTop": 79,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "Event Tracking Sticky Bar"
+      }
+    ],
+    [
+      "Event Count: 2",
+      "Last Payload: true",
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 217,
+        "height": 41,
+        "scrollTop": 79,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "Event Tracking Sticky Bar"
+      }
+    ],
+    [
+      "Event Count: 3",
+      "Last Payload: false",
+      {
+        "tag": "DIV",
+        "sticky": "none",
+        "scroll": "zero",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header",
+        "top": 40,
+        "bottom": 177,
+        "height": 41,
+        "scrollTop": 0,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "Event Tracking Sticky Bar"
+      }
+    ],
+    [
+      "Event Count: 4",
+      "Last Payload: true",
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 217,
+        "height": 41,
+        "scrollTop": 79,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "Event Tracking Sticky Bar"
+      }
+    ],
+    [
+      "Event Count: 5",
+      "Last Payload: false",
+      {
+        "tag": "DIV",
+        "sticky": "none",
+        "scroll": "zero",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header",
+        "top": 40,
+        "bottom": 177,
+        "height": 41,
+        "scrollTop": 0,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "Event Tracking Sticky Bar"
+      }
+    ]
+  ],
+  "keyboard": [
+    "Focusable Action Count: 2",
+    {
+      "tag": "HEADER",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 201,
+      "height": 57,
+      "scrollTop": 95,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Accessible <header role=\"banner\">\nFocus Action\narrow_upward"
+    }
+  ],
+  "focus": "btn-a11y-icon-top",
+  "back": "btn-a11y-focus-action",
+  "keyScroll": {
+    "tag": "HEADER",
+    "sticky": "sticky",
+    "scroll": "active",
+    "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+    "top": 0,
+    "bottom": 201,
+    "height": 57,
+    "scrollTop": 95,
+    "position": "sticky",
+    "offset": "0px",
+    "overflow": 0,
+    "text": "Accessible <header role=\"banner\">\nFocus Action\narrow_upward"
+  },
+  "axe": [
+    [
+      "landmark-banner-is-top-level",
+      1
+    ]
+  ],
+  "boundary": [
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 241,
+      "height": 17,
+      "scrollTop": 100,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": ""
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 0,
+      "bottom": 241,
+      "height": 17,
+      "scrollTop": 100,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": ""
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 100,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "0"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 15,
+      "bottom": 202,
+      "height": 41,
+      "scrollTop": 100,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "-12.5"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 56,
+      "bottom": 161,
+      "height": 41,
+      "scrollTop": 100,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "A"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "zero",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 40,
+      "bottom": 0,
+      "height": 41,
+      "scrollTop": 0,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Non-scrollable container sticky bar"
+    }
+  ],
+  "long": [
+    true,
+    0,
+    0
+  ],
+  "sizes": [
+    [
+      768,
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__unbroken demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 97,
+        "height": 161,
+        "scrollTop": 100,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "SuperLongUnbrokenStickyTokenWithoutAnySpacesOrHyphens1234567890AB"
+      },
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__unbroken demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 169,
+        "height": 89,
+        "scrollTop": 124,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "This is an intentionally verbose sticky header message designed t"
+      },
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 217,
+        "height": 41,
+        "scrollTop": 79,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "Sticky Header Area"
+      }
+    ],
+    [
+      375,
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__unbroken demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 121,
+        "height": 137,
+        "scrollTop": 100,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "SuperLongUnbrokenStickyTokenWithoutAnySpacesOrHyphens1234567890AB"
+      },
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__unbroken demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 97,
+        "height": 161,
+        "scrollTop": 124,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "This is an intentionally verbose sticky header message designed t"
+      },
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 217,
+        "height": 41,
+        "scrollTop": 79,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "Sticky Header Area"
+      }
+    ],
+    [
+      320,
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__unbroken demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 121,
+        "height": 137,
+        "scrollTop": 100,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "SuperLongUnbrokenStickyTokenWithoutAnySpacesOrHyphens1234567890AB"
+      },
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__unbroken demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 73,
+        "height": 185,
+        "scrollTop": 148,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "This is an intentionally verbose sticky header message designed t"
+      },
+      {
+        "tag": "DIV",
+        "sticky": "sticky",
+        "scroll": "active",
+        "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+        "top": 0,
+        "bottom": 217,
+        "height": 41,
+        "scrollTop": 103,
+        "position": "sticky",
+        "offset": "0px",
+        "overflow": 0,
+        "text": "Sticky Header Area"
+      }
+    ]
+  ],
+  "zoom": {
+    "tag": "DIV",
+    "sticky": "sticky",
+    "scroll": "active",
+    "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__unbroken demo-motion-sticky-page__header--stuck",
+    "top": 0,
+    "bottom": 57,
+    "height": 201,
+    "scrollTop": 100,
+    "position": "sticky",
+    "offset": "0px",
+    "overflow": 0,
+    "text": "SuperLongUnbrokenStickyTokenWithoutAnySpacesOrHyphens1234567890AB"
+  },
+  "lifecycle": [
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Conditionally Mounted MotionSticky (v-if)"
+    },
+    0,
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "zero",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 40,
+      "bottom": 177,
+      "height": 41,
+      "scrollTop": 0,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Conditionally Mounted MotionSticky (v-if)"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Conditionally Mounted MotionSticky (v-if)"
+    }
+  ],
+  "window": [
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 759,
+      "height": 41,
+      "scrollTop": 1913,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Window Scroll Target (default omitted)"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "zero",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 1893,
+      "bottom": -1134,
+      "height": 41,
+      "scrollTop": 0,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Window Scroll Target (default omitted)"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 759,
+      "height": 41,
+      "scrollTop": 1913,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Window Scroll Target (explicit window)"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "zero",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 1893,
+      "bottom": -1134,
+      "height": 41,
+      "scrollTop": 0,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Window Scroll Target (explicit window)"
+    }
+  ],
+  "reduce": [
+    true,
+    "0.2s, 0.2s, 0.2s, 0.2s"
+  ],
+  "offsets": [
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 12.5,
+      "bottom": 204.5,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "12.5px",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": -8,
+      "bottom": 225,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "-8px",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 16,
+      "bottom": 201,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "16px",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": -39,
+      "bottom": 256,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "auto",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    }
+  ],
+  "done": true
+}

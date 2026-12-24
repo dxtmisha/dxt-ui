@@ -130,7 +130,8 @@ export class MaskInclude<
     return getBind(
       this.getProps().mask,
       super.getExtra(),
-      'mask'
+      'mask',
+      true
     ) as PropsExtra
   }
 
@@ -142,19 +143,26 @@ export class MaskInclude<
    */
   protected override toBinds(): Partial<ConstrBind<PropsExtra>> {
     const props = this.getProps()
+    const valueDefault = executeFunctionRef(this.valueDefault)
+    const fieldType = this.type?.().item
+    const maskType = fieldType && MASK_AUTO_TYPES.has(fieldType)
+      ? fieldType
+      : undefined
 
     return mergeProps(
+      getObjectNoUndefined({
+        type: maskType,
+        visible: props.maskVisible
+      }),
       super.toBinds(),
       getObjectNoUndefined({
         name: props.name,
-        valueDefault: executeFunctionRef(this.valueDefault),
+        valueDefault: valueDefault === '' ? undefined : valueDefault,
         currency: props.currency,
         currencyHide: props.currencyHide,
         fraction: props.fraction,
         fullOnly: props.fullOnly,
         language: props.language,
-        type: this.type?.().item,
-        visible: props.maskVisible,
         value: props.modelValue ?? props.value
       })
     ) as Partial<ConstrBind<PropsExtra>>

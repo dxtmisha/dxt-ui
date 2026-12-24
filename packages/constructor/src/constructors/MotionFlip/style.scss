@@ -56,4 +56,12 @@
       }
     }
   }
+
+  @include ui.mediaPrefersReducedMotion {
+    &--go > &--enter,
+    &--go > &__item > * {
+      transition-delay: 0.1ms !important;
+      transition-duration: 0.1ms !important;
+    }
+  }
 }

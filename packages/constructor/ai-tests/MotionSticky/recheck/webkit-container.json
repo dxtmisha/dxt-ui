@@ -1,0 +1,278 @@
+{
+  "version": "26.5",
+  "errors": [],
+  "frames": [
+    [
+      1997,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(255, 255, 255, 0.925)"
+    ],
+    [
+      2013,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(255, 255, 255, 0.976)"
+    ],
+    [
+      2030,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(255, 255, 255)"
+    ],
+    [
+      2047,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(255, 255, 255)"
+    ],
+    [
+      2063,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(255, 255, 255)"
+    ],
+    [
+      2065,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(255, 255, 255)"
+    ],
+    [
+      2066,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(255, 255, 255)"
+    ],
+    [
+      2079,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgb(255, 255, 255)"
+    ],
+    [
+      2098,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgb(251, 252, 254)"
+    ],
+    [
+      2113,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgb(242, 244, 250)"
+    ],
+    [
+      2129,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgb(226, 230, 245)"
+    ],
+    [
+      2147,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgb(201, 209, 236)"
+    ],
+    [
+      2148,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgb(199, 208, 235)"
+    ],
+    [
+      2149,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgb(198, 206, 235)"
+    ],
+    [
+      2163,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(173, 185, 226)"
+    ],
+    [
+      2180,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(182, 193, 229)"
+    ],
+    [
+      2196,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(207, 214, 238)"
+    ],
+    [
+      2213,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(238, 241, 249)"
+    ],
+    [
+      2229,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(254, 254, 254)"
+    ],
+    [
+      2230,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(254, 254, 255)"
+    ],
+    [
+      2231,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgb(254, 254, 255)"
+    ],
+    [
+      2246,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgb(255, 255, 255)"
+    ],
+    [
+      2263,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgb(252, 252, 254)"
+    ],
+    [
+      2280,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgb(242, 244, 250)"
+    ]
+  ],
+  "source": true,
+  "container": [
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 33,
+      "bottom": 184,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    }
+  ],
+  "done": true
+}

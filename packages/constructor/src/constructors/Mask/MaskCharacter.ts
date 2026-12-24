@@ -117,7 +117,7 @@ export class MaskCharacter {
    */
   reset(): this {
     this.item.value = []
-    this.selection().set(0).resetImmediate()
+    this.selection().set(0).resetImmediate().setShift(false)
     this.updateLength()
 
     return this
@@ -137,6 +137,9 @@ export class MaskCharacter {
         this.item.value[key] = MASK_CHAR_DELETE
       } else {
         this.item.value.splice(key, 1)
+        while (this.item.value[this.item.value.length - 1] === MASK_CHAR_DELETE) {
+          this.item.value.pop()
+        }
         this.updateLength()
       }
 
@@ -182,6 +185,7 @@ export class MaskCharacter {
 
           if (
             charNext
+            && this.item.value[index] !== MASK_CHAR_DELETE
             && this.special().isSpecial(charNext)
             && char !== charNext
           ) {

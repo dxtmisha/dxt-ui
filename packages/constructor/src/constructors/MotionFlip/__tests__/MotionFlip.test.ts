@@ -195,13 +195,12 @@ describe('MotionFlip (Full Component Integration)', () => {
       await nextTick()
     })
 
-    // Frame 1: freeze + CSS vars
-    flushNextFrame()
+    // The inverse layout is applied before the first frame.
     expect(rootElement.classList.contains('d1-motionFlip--freeze')).toBe(true)
     expect(itemElements[0]!.classList.contains('d1-motionFlip__item')).toBe(true)
     expect(itemElements[0]!.style.getPropertyValue('--d1-motionFlip-sys-top')).toBe('-60px')
 
-    // Frame 2: go class
+    // The first frame starts the transition.
     flushNextFrame()
     expect(rootElement.classList.contains('d1-motionFlip--go')).toBe(true)
 
@@ -237,7 +236,6 @@ describe('MotionFlip (Full Component Integration)', () => {
       await nextTick()
     })
 
-    flushNextFrame()
     flushNextFrame()
     expect(rootElement.classList.contains('d1-motionFlip--go')).toBe(true)
 
@@ -419,8 +417,7 @@ describe('MotionFlip (Full Component Integration)', () => {
 
     expect(goSpy).toHaveBeenCalledTimes(1)
 
-    // Frame 1: A and B moved -> get __item; stationary C stays completely untouched
-    flushNextFrame()
+    // A and B move before the first frame. Stationary C stays untouched.
     const [cardB, cardA, cardC] = getCardElements()
     expect(cardA!.classList.contains('d1-motionFlip__item')).toBe(true)
     expect(cardB!.classList.contains('d1-motionFlip__item')).toBe(true)
@@ -440,7 +437,6 @@ describe('MotionFlip (Full Component Integration)', () => {
     await nextTick()
     mutationCallback?.([], {} as MutationObserver)
 
-    flushNextFrame()
     const cardsWithD = getCardElements()
     const cardD = cardsWithD[3]!
     expect(cardsWithD[0]!.classList.contains('d1-motionFlip__item')).toBe(false)

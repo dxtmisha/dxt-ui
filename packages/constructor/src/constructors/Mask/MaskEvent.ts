@@ -30,6 +30,13 @@ const ARROW_KEYS = /* #__PURE__ */ new Set([
   'ArrowDown',
   'ArrowLeft'
 ])
+/** InputEvent inputTypes not produced by handled physical keydown events / Типы InputEvent, не вызываемые обработанным клавиатурным вводом */
+const NON_KEYBOARD_INPUT_TYPES = /* #__PURE__ */ new Set([
+  'insertFromDrop',
+  'insertReplacementText',
+  'historyUndo',
+  'historyRedo'
+])
 
 /**
  * Class for working with events.
@@ -41,10 +48,14 @@ export class MaskEvent {
   protected change: boolean = false
   /** Unidentified selection data / Данные неопознанного выделения */
   protected unidentified?: MaskEventSelection
+  /** Active IME composition flag (guards browsers that omit event.isComposing) / Флаг активной IME-композиции (для браузеров, где event.isComposing может быть false) */
+  protected isComposing: boolean = false
   /** Keydown event presence flag / Флаг наличия события нажатия клавиши */
   protected isKeydown: boolean = false
   /** Paste event presence flag / Флаг наличия события вставки */
   protected isPaste: boolean = false
+  /** Token invalidating stale async paste completions after blur/focus or overlapping paste / Токен, отменяющий устаревшие асинхронные вставки после blur/focus или новой вставки */
+  protected pasteToken: number = 0
   /** Skips emitting input on beforeinput when a handled keydown was a no-op / Пропускает отправку input в beforeinput, если обработанное нажатие не изменило значение */
   protected skipChange: boolean = false
 
@@ -76,160 +87,26 @@ export class MaskEvent {
   }
 
   /**
-   * Capture of the event in focus.
+   * Intercept animation start event to detect browser autofill.
    *
-   * Перехват события при получении фокуса.
-   * @param event event object / объект события
-   */
-  readonly onFocus = (event: FocusEvent): void => {
-    this.change = false
-    this.focus().in()
-
-    this.checkAutofill(event)
-
-    this.emit()
-      .set('focus', event)
-      .go()
-  }
-
-  /**
-   * Capture of the event when focus is lost.
-   *
-   * Перехват события при потере фокуса.
-   * @param event event object / объект события
-   */
-  readonly onBlur = (event: FocusEvent): void => {
-    if (this.change) {
-      this.emit()
-        .setType('change')
-        .go()
-    }
-
-    this.focus().out()
-    this.emit()
-      .set('blur', event)
-      .go()
-  }
-
-  /**
-   * Intercepting key press to get a character.
-   *
-   * Перехват нажатия клавиши для получения символа.
+   * Перехват события начала анимации для определения автозаполнения браузером.
    * @param event invoked event / вызываемое событие
    */
-  readonly onKeydown = (event: KeyboardEvent): void => {
-    const info = this.getSelectionInfo(event)
-    const { start, end } = info
-
-    this.emit()
-      .set('keydown', event)
-      .go()
-
-    if (this.isBlocked(event)) {
-      this.isKeydown = false
-      this.unidentified = undefined
-      this.skipChange = false
-      return
-    }
-
+  readonly onAnimationstart = (event: AnimationEvent): void => {
     if (
-      this.isCut(event)
-      && this.isSelection(info)
+      isEventStopped(event)
+      || this.isBlocked(event)
     ) {
-      this.data().pop(start, end)
-      writeClipboardData(
-        Array.from((event.target as HTMLInputElement).value).slice(start, end).join('')
-      ).catch((error) => {
-        ErrorCenter.on({
-          group: 'clipboard',
-          code: 'error',
-          details: error
-        })
-      })
-
-      this.makeChange(event)
-    }
-
-    if (isMetaKey(event)) {
       return
     }
 
-    if (this.isKey(event)) {
-      this.isKeydown = true
-      this.skipChange = false
+    if (event.animationName.includes('autofill')) {
+      const target = event.target as HTMLInputElement
 
-      if (event.key === 'Backspace') {
-        if (start > 0 || start !== end) {
-          if (start === end && start <= this.selection().getFirst()) {
-            const beforeValue = this.control().basic.value
-            this.data().pop(start, end)
-            this.skipChange = beforeValue === this.control().basic.value
-          } else {
-            this.data().pop(start, end)
-          }
-        } else {
-          this.skipChange = true
-        }
-      } else if (event.key === 'Delete') {
-        if (start !== end) {
-          this.data().pop(start, end)
-        } else if (start < this.selection().getFirst()) {
-          const firstKey = this.selection().getFirst()
-          const beforeValue = this.control().basic.value
-          this.data().pop(firstKey, firstKey)
-          this.skipChange = beforeValue === this.control().basic.value
-        } else {
-          const nextKey = this.selection().getNextKey(start)
-
-          if (
-            nextKey !== undefined
-            && nextKey < this.valueBasic().getLength()
-          ) {
-            this.data().pop(nextKey, nextKey + 1)
-          } else {
-            this.skipChange = true
-          }
-        }
-      } else if (Array.from(event.key).length <= 1) {
-        if (start === end) {
-          if (this.buffer().go(event.key)) {
-            this.data().add(start, event.key)
-          }
-        } else {
-          this.buffer().goStart()
-          this.data()
-            .pop(start, end)
-            .add(this.selection().getShift(), event.key)
-        }
+      if (target?.value) {
+        this.data().reset(target.value)
+        this.makeChange(event)
       }
-    } else {
-      this.isKeydown = false
-      this.skipChange = false
-      this.unidentified = info
-    }
-  }
-
-  /**
-   * Intercept key release to check arrow presses.
-   *
-   * Перехват отпускания клавиши для проверки нажатия стрелок.
-   * @param event invoked event / вызываемое событие
-   */
-  readonly onKeyup = (event: KeyboardEvent): void => {
-    this.emit()
-      .set('keyup', event)
-      .go()
-
-    if (isMetaKey(event)) {
-      return
-    }
-
-    if (
-      this.isKey(event)
-      && ARROW_KEYS.has(event.key)
-    ) {
-      this.makeToEnd(event)
-      this.makeToStart(event)
     }
   }
 
@@ -250,16 +127,164 @@ export class MaskEvent {
 
     if (
       !event.isComposing
+      && !this.isComposing
       && this.isKeydown
       && !this.unidentified
+      && !NON_KEYBOARD_INPUT_TYPES.has(event.inputType)
     ) {
       if (!this.skipChange) {
         this.makeChange(event)
       }
 
       this.skipChange = false
+      if (event.cancelable) {
+        this.isKeydown = false
+      }
       eventStopPropagation(event)
     }
+  }
+
+  /**
+   * Capture of the event when focus is lost.
+   *
+   * Перехват события при потере фокуса.
+   * @param event event object / объект события
+   */
+  readonly onBlur = (event: FocusEvent): void => {
+    this.isComposing = false
+    this.isPaste = false
+    this.pasteToken++
+    this.resetKeyState()
+
+    const flushed = this.data().flushBuffer()
+
+    if (this.change || flushed) {
+      this.change = false
+      this.emit()
+        .setType('change')
+        .go()
+    }
+
+    this.focus().out()
+    this.emit()
+      .set('blur', event)
+      .go()
+  }
+
+  /**
+   * Intercept change event (autocomplete support).
+   *
+   * Перехват события изменения (поддержка автозаполнения).
+   * @param event invoked event / вызываемое событие
+   */
+  readonly onChange = (event: Event): void => {
+    if (this.isBlocked(event)) {
+      return
+    }
+
+    const target = event.target as HTMLInputElement
+
+    this.change = false
+    this.data().reset(target.value)
+    this.emit()
+      .set('change', event)
+      .go()
+  }
+
+  /**
+   * Intercept click to adjust selection if needed.
+   *
+   * Перехват клика для корректировки выделения при необходимости.
+   * @param event invoked event / вызываемое событие
+   */
+  readonly onClick = (event: MouseEvent): void => {
+    this.makeToEnd(event)
+    this.makeToStart(event)
+  }
+
+  /**
+   * Intercept composition end event to apply finalized IME input.
+   *
+   * Перехват завершения IME-композиции для применения итогового ввода.
+   * @param event invoked event / вызываемое событие
+   */
+  readonly onCompositionend = (event: CompositionEvent): void => {
+    this.isComposing = false
+
+    if (this.isBlocked(event)) {
+      this.unidentified = undefined
+      this.isKeydown = false
+      this.skipChange = false
+      return
+    }
+
+    const target = event.target as HTMLInputElement
+
+    this.data().reset(target.value)
+    this.makeChange(event)
+    this.unidentified = undefined
+    this.isKeydown = false
+  }
+
+  /**
+   * Intercept composition start event to track active IME composition.
+   *
+   * Перехват начала IME-композиции для отслеживания активного составного ввода.
+   * @param event invoked event / вызываемое событие
+   */
+  readonly onCompositionstart = (event: CompositionEvent): void => {
+    if (this.isBlocked(event)) {
+      return
+    }
+
+    this.isComposing = true
+    this.isKeydown = false
+    this.unidentified = undefined
+    this.skipChange = false
+  }
+
+  /**
+   * Intercept cut event (context menu, Shift+Delete, Edit -> Cut).
+   *
+   * Перехват события вырезания (контекстное меню, Shift+Delete, «Правка → Вырезать»).
+   * @param event invoked event / вызываемое событие
+   */
+  readonly onCut = (event: ClipboardEvent): void => {
+    if (
+      isEventStopped(event)
+      || this.isBlocked(event)
+    ) {
+      return
+    }
+
+    const info = this.getSelectionInfo(event)
+
+    if (!this.isSelection(info)) {
+      return
+    }
+
+    eventStopPropagation(event)
+    this.performCut(event, info)
+  }
+
+  /**
+   * Capture of the event in focus.
+   *
+   * Перехват события при получении фокуса.
+   * @param event event object / объект события
+   */
+  readonly onFocus = (event: FocusEvent): void => {
+    this.change = false
+    this.isPaste = false
+    this.pasteToken++
+    this.resetKeyState()
+    this.focus().in()
+
+    this.checkAutofill(event)
+
+    this.emit()
+      .set('focus', event)
+      .go()
   }
 
   /**
@@ -281,7 +306,7 @@ export class MaskEvent {
       return
     }
 
-    if (event.isComposing) {
+    if (event.isComposing || this.isComposing) {
       return
     }
 
@@ -323,6 +348,138 @@ export class MaskEvent {
   }
 
   /**
+   * Intercepting key press to get a character.
+   *
+   * Перехват нажатия клавиши для получения символа.
+   * @param event invoked event / вызываемое событие
+   */
+  readonly onKeydown = (event: KeyboardEvent): void => {
+    const info = this.getSelectionInfo(event)
+    const { start, end } = info
+
+    this.emit()
+      .set('keydown', event)
+      .go()
+
+    if (this.isBlocked(event)) {
+      this.isKeydown = false
+      this.unidentified = undefined
+      this.skipChange = false
+      return
+    }
+
+    if (
+      this.isCut(event)
+      && this.isSelection(info)
+    ) {
+      eventStopPropagation(event)
+      this.performCut(event, info)
+      return
+    }
+
+    if (isMetaKey(event)) {
+      return
+    }
+
+    if (this.isKey(event)) {
+      if (event.key === 'Backspace') {
+        if (start > 0 || start !== end) {
+          this.isKeydown = true
+          this.skipChange = false
+          this.unidentified = undefined
+
+          if (start !== end || start <= this.selection().getFirst()) {
+            const beforeValue = this.control().basic.value
+            this.data().pop(start, end)
+            this.skipChange = beforeValue === this.control().basic.value
+          } else {
+            this.data().pop(start, end)
+          }
+        } else {
+          this.resetKeyState()
+        }
+      } else if (event.key === 'Delete') {
+        this.isKeydown = true
+        this.skipChange = false
+        this.unidentified = undefined
+
+        if (start !== end) {
+          const beforeValue = this.control().basic.value
+          this.data().pop(start, end)
+          this.skipChange = beforeValue === this.control().basic.value
+        } else if (start < this.selection().getFirst()) {
+          const firstKey = this.selection().getFirst()
+          const beforeValue = this.control().basic.value
+          this.data().pop(firstKey, firstKey)
+          this.skipChange = beforeValue === this.control().basic.value
+        } else {
+          const nextKey = this.selection().getNextKey(start)
+
+          if (
+            nextKey !== undefined
+            && nextKey < this.valueBasic().getLength()
+          ) {
+            const beforeValue = this.control().basic.value
+            this.data().pop(nextKey, nextKey + 1)
+            this.skipChange = beforeValue === this.control().basic.value
+          } else {
+            this.skipChange = true
+          }
+        }
+      } else if (Array.from(event.key).length <= 1) {
+        this.isKeydown = true
+        this.skipChange = false
+        this.unidentified = undefined
+
+        if (start === end) {
+          if (this.buffer().go(event.key)) {
+            this.skipChange = !this.data().add(start, event.key)
+          }
+        } else {
+          this.buffer().goStart()
+          const beforeValue = this.control().basic.value
+          const updated = this.data()
+            .pop(start, end)
+            .add(this.selection().getShift(), event.key)
+          this.skipChange = !updated && beforeValue === this.control().basic.value
+        }
+      } else {
+        this.resetKeyState()
+      }
+    } else {
+      this.resetKeyState()
+      this.unidentified = info
+    }
+  }
+
+  /**
+   * Intercept key release to check arrow presses.
+   *
+   * Перехват отпускания клавиши для проверки нажатия стрелок.
+   * @param event invoked event / вызываемое событие
+   */
+  readonly onKeyup = (event: KeyboardEvent): void => {
+    this.emit()
+      .set('keyup', event)
+      .go()
+
+    if (isMetaKey(event)) {
+      return
+    }
+
+    if (
+      this.isKey(event)
+      && ARROW_KEYS.has(event.key)
+    ) {
+      this.makeToEnd(event)
+      this.makeToStart(event)
+    }
+
+    this.isKeydown = false
+    this.skipChange = false
+  }
+
+  /**
    * Intercept paste event for inserting data from clipboard.
    *
    * Перехват события вставки данных из буфера обмена.
@@ -338,13 +495,16 @@ export class MaskEvent {
 
     eventStopPropagation(event)
     this.isPaste = true
+    const currentPasteToken = ++this.pasteToken
     const { start, end } = this.getSelectionInfo(event)
 
     getClipboardData(event)
       .then((data) => {
-        this.isPaste = false
-
-        if (this.isBlocked(event)) {
+        if (
+          !this.isPaste
+          || this.pasteToken !== currentPasteToken
+          || this.isBlocked(event)
+        ) {
           return
         }
 
@@ -364,89 +524,17 @@ export class MaskEvent {
           .go()
       })
       .catch((error) => {
-        this.isPaste = false
         ErrorCenter.on({
           group: 'clipboard',
           code: 'error',
           details: error
         })
       })
-  }
-
-  /**
-   * Intercept composition end event to apply finalized IME input.
-   *
-   * Перехват завершения IME-композиции для применения итогового ввода.
-   * @param event invoked event / вызываемое событие
-   */
-  readonly onCompositionend = (event: CompositionEvent): void => {
-    if (this.isBlocked(event)) {
-      this.unidentified = undefined
-      this.isKeydown = false
-      this.skipChange = false
-      return
-    }
-
-    const target = event.target as HTMLInputElement
-
-    this.data().reset(target.value)
-    this.makeChange(event)
-    this.unidentified = undefined
-    this.isKeydown = false
-  }
-
-  /**
-   * Intercept change event (autocomplete support).
-   *
-   * Перехват события изменения (поддержка автозаполнения).
-   * @param event invoked event / вызываемое событие
-   */
-  readonly onChange = (event: Event): void => {
-    if (this.isBlocked(event)) {
-      return
-    }
-
-    const target = event.target as HTMLInputElement
-
-    this.data().reset(target.value)
-    this.emit()
-      .set('change', event)
-      .go()
-  }
-
-  /**
-   * Intercept animation start event to detect browser autofill.
-   *
-   * Перехват события начала анимации для определения автозаполнения браузером.
-   * @param event invoked event / вызываемое событие
-   */
-  readonly onAnimationstart = (event: AnimationEvent): void => {
-    if (
-      isEventStopped(event)
-      || this.isBlocked(event)
-    ) {
-      return
-    }
-
-    if (event.animationName.includes('autofill')) {
-      const target = event.target as HTMLInputElement
-
-      if (target?.value) {
-        this.data().reset(target.value)
-        this.makeChange(event)
-      }
-    }
-  }
-
-  /**
-   * Intercept click to adjust selection if needed.
-   *
-   * Перехват клика для корректировки выделения при необходимости.
-   * @param event invoked event / вызываемое событие
-   */
-  readonly onClick = (event: MouseEvent): void => {
-    this.makeToEnd(event)
-    this.makeToStart(event)
+      .finally(() => {
+        if (this.pasteToken === currentPasteToken) {
+          this.isPaste = false
+        }
+      })
   }
 
   /**
@@ -482,14 +570,14 @@ export class MaskEvent {
    * @returns true if cut operation / true, если операция вырезания
    */
   protected isCut(event: KeyboardEvent): boolean {
-    return event.type === 'cut'
-      || Boolean(
-        event.key?.toLowerCase() === 'x'
-        && (
-          event.metaKey
-          || event.ctrlKey
-        )
+    return Boolean(
+      event.key?.toLowerCase() === 'x'
+      && !event.altKey
+      && (
+        event.metaKey
+        || event.ctrlKey
       )
+    )
   }
 
   /**
@@ -502,6 +590,7 @@ export class MaskEvent {
   protected isKey(event: KeyboardEvent): boolean {
     return Boolean(
       !event.isComposing
+      && !this.isComposing
       && event.key
       && event.key !== 'Unidentified'
       && event.key !== 'Process'
@@ -537,6 +626,17 @@ export class MaskEvent {
       end: Array.from(value.slice(0, target.selectionEnd ?? 0)).length,
       length: Array.from(value).length
     }
+  }
+
+  /**
+   * Resets transient keyboard tracking flags.
+   *
+   * Сбрасывает временные флаги отслеживания клавиатурного ввода.
+   */
+  protected resetKeyState(): void {
+    this.isKeydown = false
+    this.skipChange = false
+    this.unidentified = undefined
   }
 
   /**
@@ -628,5 +728,29 @@ export class MaskEvent {
       target.selectionStart = offset
       target.selectionEnd = offset
     }
+  }
+
+  /**
+   * Removes selected slice, writes it to clipboard, and triggers mask change.
+   *
+   * Удаляет выделенный фрагмент, копирует его в буфер обмена и инициирует изменение маски.
+   * @param event invoked event / вызываемое событие
+   * @param info selection data / данные выделения
+   */
+  protected performCut(event: Event, info: MaskEventSelection): void {
+    const { start, end } = info
+
+    this.data().pop(start, end)
+    writeClipboardData(
+      Array.from((event.target as HTMLInputElement).value).slice(start, end).join('')
+    ).catch((error) => {
+      ErrorCenter.on({
+        group: 'clipboard',
+        code: 'error',
+        details: error
+      })
+    })
+
+    this.makeChange(event)
   }
 }

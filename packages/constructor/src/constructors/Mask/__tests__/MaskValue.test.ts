@@ -1,3 +1,4 @@
+import './testWarnings'
 import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from 'vitest'
 import { computed, nextTick, reactive, ref, type ComputedRef } from 'vue'
 import { MaskValue } from '../MaskValue'
@@ -78,7 +79,7 @@ const createHarness = (
     () => typeMock,
     () => valueBasicMock
   )
-  instance.onMounted()
+  instance.onMounted?.()
 
   return {
     instance,
@@ -139,7 +140,7 @@ describe('MaskValue', () => {
     })
   })
 
-  it('should ignore MASK_CHAR_DELETE placeholders when collecting group chars', () => {
+  it('should ignore MASK_CHAR_DELETE placeholders when collecting group chars and strip "~" from item.value', () => {
     harness.basicValue.value = `+1 ${MASK_CHAR_DELETE}23`
 
     const groupItem = harness.instance.getInfoItem('*')
@@ -149,6 +150,24 @@ describe('MaskValue', () => {
     expect(groupItem?.value).toBe('')
     expect(harness.instance.isFull.value).toBe(false)
     expect(harness.instance.isEnd.value).toBe(false)
+    expect(harness.instance.item.value).toBe('+1 23')
+  })
+
+  it('should resolve getValueCache() synchronously on date mask change before nextTick', () => {
+    const dateHarness = createHarness({
+      isDate: true,
+      maskChars: ['M', 'M', '/', 'D', 'D', '/', 'Y', 'Y', 'Y', 'Y'],
+      basicValue: '09/23/2026',
+      specialChars: ['M', 'D', 'Y']
+    })
+
+    expect(dateHarness.instance.item.value).toBe('2026-09-23')
+    dateHarness.maskChars.value = ['D', 'D', '.', 'M', 'M', '.', 'Y', 'Y', 'Y', 'Y']
+
+    // Must preserve date immediately without waiting for async watcher flush
+    expect(dateHarness.instance.getValueCache()).toBe('2026-09-23')
+
+    dateHarness.instance.stopWatch()
   })
 
   it('should apply defaultValue for unfilled trailing special slots and mark group full when isDefault is true', () => {
@@ -249,6 +268,52 @@ describe('MaskValue', () => {
 
   it('should return current item from getValueCache() when no cache was recorded', () => {
     expect(harness.instance.getValueCache()).toBe('+1 123')
+  })
+
+  it('should clear infoCache on user edits, type switches away from date, and unmount', async () => {
+    const dateHarness = createHarness({
+      isDate: true,
+      maskChars: ['M', 'M', '/', 'D', 'D', '/', 'Y', 'Y', 'Y', 'Y'],
+      basicValue: '09/23/2026',
+      specialChars: ['M', 'D', 'Y', 'h']
+    })
+
+    // User deletes a digit on the same mask -> infoCache must NOT resurrect the deleted date
+    dateHarness.basicValue.value = '09/23/202'
+    await nextTick()
+    expect(dateHarness.instance.getValueCache()).toBe('')
+
+    // Fill date again, then switch mask (caches full date), then switch type to currency -> must return currency value
+    dateHarness.basicValue.value = '09/23/2026'
+    await nextTick()
+    dateHarness.maskChars.value = ['D', 'D', '.', 'M', 'M', '.', 'Y', 'Y', 'Y', 'Y', ' ', 'h', 'h']
+    await nextTick()
+    expect(dateHarness.instance.getValueCache()).toBe('2026-09-23')
+
+    dateHarness.isDate.value = false
+    dateHarness.isCurrencyOrNumber.value = true
+    expect(dateHarness.instance.getValueCache()).toBe('100.00')
+
+    // Switching back to date after type change clears stale cache on next update
+    dateHarness.maskChars.value = ['M', 'M', '/', 'D', 'D', '/', 'Y', 'Y', 'Y', 'Y']
+    await nextTick()
+    dateHarness.isCurrencyOrNumber.value = false
+    dateHarness.isDate.value = true
+    dateHarness.basicValue.value = ''
+    await nextTick()
+    expect(dateHarness.instance.getValueCache()).toBe('')
+
+    // onUnmounted clears infoCache immediately
+    dateHarness.basicValue.value = '09/23/2026'
+    await nextTick()
+    dateHarness.maskChars.value = ['D', 'D', '.', 'M', 'M', '.', 'Y', 'Y', 'Y', 'Y', ' ', 'h', 'h']
+    await nextTick()
+    expect(dateHarness.instance.getValueCache()).toBe('2026-09-23')
+
+    dateHarness.instance.onUnmounted()
+    expect(dateHarness.instance.getValueCache()).toBe('')
+
+    dateHarness.instance.stopWatch()
   })
 
   it('should preserve 4-byte emoji characters in info, valueFinal, and getForCheck()', () => {

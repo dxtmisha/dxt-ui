@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/code-review-js-ts-architecture-security-and-quality.md",
-  "md5": "048ec9165dd31a8c14391cca02dbfed5",
+  "md5": "2ae819b6ece25ad22a614c85fba5f269",
   "name": "Architectural & Quality Code Review",
-  "description": "Evidence-based JS/TS code review of architecture, runtime bugs, OWASP security, SSR, memory leaks, and performance, with safe P2 auto-fixes and a report. Use when asked to review, audit, or check files, classes, composables, directories, or diffs/PRs. For a full cycle use `@dxtmisha/functional-basic:code-review-test-and-document-code-entity.md`."
+  "description": "Evidence-based JS/TS code review of architecture, runtime bugs, OWASP security, SSR, memory leaks, and performance, with P2 and non-behavioral P1 bug auto-fixes and a report. Use when asked to review, audit, or check files, classes, composables, directories, or diffs/PRs. For a full cycle use `@dxtmisha/functional-basic:code-review-test-and-document-code-entity.md`."
 }

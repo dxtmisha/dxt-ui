@@ -109,4 +109,13 @@
       @include ui.initByCustom('scalePrevious', .8);
     }
   }
+
+  @include ui.mediaPrefersReducedMotion {
+    &,
+    &__slide--previous,
+    &__slide--active {
+      transition-delay: 0.1ms !important;
+      transition-duration: 0.1ms !important;
+    }
+  }
 }

@@ -37,7 +37,8 @@ export class MaskValidation {
         if (check && !check.status) {
           return {
             ...check,
-            value: this.value().item.value
+            value: this.value().item.value,
+            isFull: false
           }
         }
       }
@@ -88,7 +89,10 @@ export class MaskValidation {
         const check = this.pattern().getInput(item.group)?.check(item.value)
 
         if (check && !check.status) {
-          return check
+          return {
+            ...check,
+            isFull: false
+          }
         }
       }
 

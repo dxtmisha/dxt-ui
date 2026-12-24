@@ -143,6 +143,31 @@ describe('MaskDesign', () => {
     expect(hidden).not.toBeNull()
     expect(hidden?.name).toBe('phone')
     expect(hidden?.value).toBe('12')
+    expect(hidden?.hasAttribute('form')).toBe(false)
+  })
+
+  it('should forward inputAttrs.form to the hidden input when name and form are set', async () => {
+    const { container, props } = await mountMaskDesign({
+      name: 'external-account',
+      mask: '***-***',
+      value: '123456',
+      inputAttrs: {
+        form: 'checkout-form'
+      }
+    })
+
+    const hidden = container.querySelector<HTMLInputElement>('input[type="hidden"]')
+    const visible = container.querySelector<HTMLInputElement>('input.d1-mask__input')
+
+    expect(hidden).not.toBeNull()
+    expect(hidden?.getAttribute('name')).toBe('external-account')
+    expect(hidden?.getAttribute('form')).toBe('checkout-form')
+    expect(visible?.getAttribute('form')).toBe('checkout-form')
+    expect(visible?.hasAttribute('name')).toBe(false)
+
+    props.inputAttrs = { form: 'updated-form' }
+    await nextTick()
+    expect(container.querySelector('input[type="hidden"]')?.getAttribute('form')).toBe('updated-form')
   })
 
   it('should merge external attrs and classes onto root element cleanly', async () => {

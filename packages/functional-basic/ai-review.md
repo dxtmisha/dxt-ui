@@ -73,7 +73,6 @@ getColumn
 inArray
 toDate
 toNumber
-GeoIntl
 Datetime
 isPrototypeKey
 getItemByPath
@@ -225,3 +224,5 @@ isFileList
 isRadioNodeList
 createFileList
 setElementValue
+replaceCurrencySymbol
+GeoIntl

@@ -9,6 +9,8 @@ import type { MaskProps } from './props'
 
 /** Default character matching regular expression / Регулярное выражение сопоставления символов по умолчанию */
 const MATCH_DEFAULT = /[0-9]/
+/** Maximum cached compiled regex patterns / Максимальное количество кэшированных скомпилированных RegExp */
+const REGEXP_CACHE_LIMIT = 64
 
 /**
  * Class for checking an incoming character.
@@ -16,6 +18,9 @@ const MATCH_DEFAULT = /[0-9]/
  * Класс для проверки входящего символа.
  */
 export class MaskMatch {
+  /** Cache of compiled string regex patterns / Кэш скомпилированных строковых шаблонов RegExp */
+  protected readonly regExpCache = new Map<string, RegExp | undefined>()
+
   /**
    * Constructor
    *
@@ -41,18 +46,8 @@ export class MaskMatch {
     char: string,
     groupName?: string
   ): boolean {
-    const match = this.get(groupName)
-
-    if (isRegExp(match)) {
-      return Boolean(char.match(match))
-    }
-
-    if (isString(match)) {
-      const regExp = this.toRegExp(match)
-      return regExp ? Boolean(char.match(regExp)) : false
-    }
-
-    return Boolean(char.match(MATCH_DEFAULT))
+    const matcher = this.resolveMatcher(groupName)
+    return matcher ? matcher.test(char) : false
   }
 
   /**
@@ -81,40 +76,79 @@ export class MaskMatch {
     }
 
     const special = this.special().item.value
-    const matchers = special.map((groupName) => {
-      const match = this.get(groupName)
-
-      if (isRegExp(match)) {
-        return match
-      }
-
-      if (isString(match)) {
-        return this.toRegExp(match)
-      }
-
-      return MATCH_DEFAULT
-    }).filter((matcher): matcher is RegExp => matcher !== undefined)
+    const matchers = special
+      .map(groupName => this.resolveMatcher(groupName))
+      .filter((matcher): matcher is RegExp => matcher !== undefined)
 
     if (matchers.length === 0) {
       return []
     }
 
     return Array.from(text)
-      .filter(char => matchers.some(matcher => Boolean(char.match(matcher))))
+      .filter(char => matchers.some(matcher => matcher.test(char)))
   }
 
   /**
-   * Safely compiles a string match pattern into a RegExp.
+   * Strips stateful global/sticky flags so single-character matching never depends on lastIndex.
    *
-   * Безопасно компилирует строковый шаблон проверки в RegExp.
+   * Удаляет флаги g/y с состоянием, чтобы проверка одного символа не зависела от lastIndex.
+   * @param regExp source regular expression / исходное регулярное выражение
+   * @returns stateless regular expression / регулярное выражение без состояния
+   */
+  protected normalizeRegExp(regExp: RegExp): RegExp {
+    if (!regExp.global && !regExp.sticky) {
+      return regExp
+    }
+
+    return new RegExp(regExp.source, regExp.flags.replace(/[gy]/g, ''))
+  }
+
+  /**
+   * Resolves a stateless RegExp matcher for the given group name or global settings.
+   *
+   * Разрешает регулярное выражение без состояния для указанной группы или глобальных настроек.
+   * @param groupName optional group name / необязательное имя группы
+   * @returns compiled stateless RegExp or undefined / скомпилированный RegExp без состояния или undefined
+   */
+  protected resolveMatcher(groupName?: string): RegExp | undefined {
+    const match = this.get(groupName)
+
+    if (isRegExp(match)) {
+      return this.normalizeRegExp(match)
+    }
+
+    if (isString(match)) {
+      return this.toRegExp(match)
+    }
+
+    return MATCH_DEFAULT
+  }
+
+  /**
+   * Safely compiles and caches a string match pattern into a stateless RegExp.
+   *
+   * Безопасно компилирует и кэширует строковый шаблон проверки в RegExp без состояния.
    * @param pattern string regex pattern / строковый шаблон регулярного выражения
    * @returns compiled RegExp or undefined if invalid / скомпилированный RegExp или undefined при ошибке
    */
   protected toRegExp(pattern: string): RegExp | undefined {
-    try {
-      return new RegExp(pattern)
-    } catch {
-      return undefined
+    if (this.regExpCache.has(pattern)) {
+      return this.regExpCache.get(pattern)
     }
+
+    let compiled: RegExp | undefined
+
+    try {
+      compiled = new RegExp(pattern)
+    } catch {
+      compiled = undefined
+    }
+
+    if (this.regExpCache.size >= REGEXP_CACHE_LIMIT) {
+      this.regExpCache.clear()
+    }
+
+    this.regExpCache.set(pattern, compiled)
+    return compiled
   }
 }

@@ -96,7 +96,7 @@ describe('MotionStickyScroll', () => {
       scroll.onUnmounted()
     })
 
-    it('should match top boundaries with round/floor tolerance and bottom boundaries with ceil/floor tolerance including zero', () => {
+    it('should match both boundaries within half a CSS pixel including zero', () => {
       const container = document.createElement('div')
       const target = document.createElement('div')
       document.body.appendChild(container)
@@ -109,24 +109,20 @@ describe('MotionStickyScroll', () => {
       const scroll = new MotionStickyScroll({}, () => stickyElement)
       scroll.onMounted()
 
-      // Top match via floor (10.6 -> floor 10 === 10)
       styleSpy.mockReturnValue({ top: 10, bottom: undefined })
       positionSpy.mockReturnValue({ top: 10.6, bottom: 200 })
       container.dispatchEvent(new Event('scroll'))
-      expect(setStatusSpy).toHaveBeenLastCalledWith(true)
+      expect(setStatusSpy).toHaveBeenLastCalledWith(false)
 
-      // Top match via round (9.6 -> round 10 === 10)
       positionSpy.mockReturnValue({ top: 9.6, bottom: 200 })
       container.dispatchEvent(new Event('scroll'))
       expect(setStatusSpy).toHaveBeenLastCalledWith(true)
 
-      // Bottom match via ceil (19.4 -> ceil 20 === 20)
       styleSpy.mockReturnValue({ top: undefined, bottom: 20 })
       positionSpy.mockReturnValue({ top: 100, bottom: 19.4 })
       container.dispatchEvent(new Event('scroll'))
-      expect(setStatusSpy).toHaveBeenLastCalledWith(true)
+      expect(setStatusSpy).toHaveBeenLastCalledWith(false)
 
-      // Bottom match via floor (20.4 -> floor 20 === 20)
       positionSpy.mockReturnValue({ top: 100, bottom: 20.4 })
       container.dispatchEvent(new Event('scroll'))
       expect(setStatusSpy).toHaveBeenLastCalledWith(true)
@@ -138,6 +134,68 @@ describe('MotionStickyScroll', () => {
       expect(setStatusSpy).toHaveBeenLastCalledWith(true)
 
       scroll.onUnmounted()
+    })
+
+    it.each([
+      { side: 'top', offset: 12.5 },
+      { side: 'top', offset: -8 },
+      { side: 'bottom', offset: 12.5 }
+    ] as const)('should detect $side at $offset px from the actual rectangle', ({ side, offset }) => {
+      const container = document.createElement('div')
+      const target = document.createElement('div')
+      container.appendChild(target)
+      document.body.appendChild(container)
+      target.style.position = 'sticky'
+      target.style[side] = `${offset}px`
+      vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 300, 200))
+      const top = side === 'top' ? offset : 160 - offset
+      vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, top, 300, 40))
+      const stickyElement = new MotionStickyElement({ elementScroll: container, classActivity: 'pinned' }, ref(target))
+      const scroll = new MotionStickyScroll({}, () => stickyElement)
+      scroll.onMounted()
+      vi.runAllTimers()
+
+      expect(target.dataset.sticky).toBe('sticky')
+      expect(target.classList.contains('pinned')).toBe(true)
+      scroll.onUnmounted()
+    })
+
+    it('should refresh on resize and clear the active state once when sticky positioning is disabled', () => {
+      const container = document.createElement('div')
+      const target = document.createElement('div')
+      container.appendChild(target)
+      document.body.appendChild(container)
+      target.style.position = 'sticky'
+      target.style.top = '0px'
+      container.scrollTop = 79
+      const emits = vi.fn()
+      const stickyElement = new MotionStickyElement({ elementScroll: container, classActivity: 'pinned' }, ref(target), emits)
+      const position = vi.spyOn(stickyElement, 'getPositionElement').mockReturnValue({ top: 0, bottom: 100 })
+      const scroll = new MotionStickyScroll({}, () => stickyElement)
+      scroll.onMounted()
+      vi.runAllTimers()
+
+      position.mockReturnValue({ top: 9, bottom: 91 })
+      window.dispatchEvent(new Event('resize'))
+      vi.runAllTimers()
+      expect(target.dataset.sticky).toBe('none')
+      expect(target.classList.contains('pinned')).toBe(false)
+
+      position.mockReturnValue({ top: 0, bottom: 100 })
+      container.dispatchEvent(new Event('scroll'))
+      target.style.position = 'static'
+      container.scrollTop = 0
+      container.dispatchEvent(new Event('scroll'))
+      container.dispatchEvent(new Event('scroll'))
+      expect(target.dataset.sticky).toBe('none')
+      expect(target.dataset.stickyScroll).toBe('zero')
+      expect(target.classList.contains('pinned')).toBe(false)
+      expect(emits.mock.calls).toEqual([['sticky', true], ['sticky', false], ['sticky', true], ['sticky', false]])
+
+      scroll.onUnmounted()
+      window.dispatchEvent(new Event('resize'))
+      vi.runAllTimers()
+      expect(vi.getTimerCount()).toBe(0)
     })
 
     it('should not falsely match top=0 when CSS top is auto (undefined)', () => {
@@ -215,7 +273,9 @@ describe('MotionStickyScroll', () => {
       await nextTick()
 
       expect(removeBSpy).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true })
-      expect(addBSpy).toHaveBeenCalledTimes(2)
+      expect(addBSpy.mock.calls.filter(([event]) => event === 'scroll')).toHaveLength(2)
+      expect(addBSpy.mock.calls.filter(([event]) => event === 'resize')).toHaveLength(2)
+      expect(removeBSpy.mock.calls.filter(([event]) => event === 'resize')).toHaveLength(1)
 
       scroll.onUnmounted()
     })
@@ -287,11 +347,11 @@ describe('MotionStickyScroll', () => {
       scroll.onMounted()
       scroll.onMounted()
 
-      expect(removeSpy).toHaveBeenCalledTimes(1)
+      expect(removeSpy.mock.calls.map(([event]) => event).sort()).toEqual(['resize', 'scroll'])
 
       removeSpy.mockClear()
       scroll.stopAll()
-      expect(removeSpy).toHaveBeenCalledTimes(1)
+      expect(removeSpy.mock.calls.map(([event]) => event).sort()).toEqual(['resize', 'scroll'])
 
       const addSpyAfterStop = vi.spyOn(container, 'addEventListener')
       elementRef.value = document.createElement('div')

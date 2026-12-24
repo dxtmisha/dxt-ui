@@ -16,10 +16,10 @@ const MOTION_FLIP_RESET_TIMEOUT_MS = 1024
 
 /**
  * Class for managing FLIP animation actions and updates.
- * Coordinates two-frame layout transitions (`freeze` -> `go`), transition-end resets, fallback timeout cleanup, memory release, and unmount disposal.
+ * Coordinates pre-paint inversion and layout transitions (`freeze` -> `go`), transition-end resets, fallback timeout cleanup, memory release, and unmount disposal.
  *
  * Класс для управления действиями и обновлениями FLIP-анимации.
- * Координирует двухкадровые переходы макета (`freeze` -> `go`), сброс по окончании перехода, запасной таймаут, освобождение памяти и очистку при размонтировании.
+ * Координирует инверсию до отрисовки и переходы макета (`freeze` -> `go`), сброс по окончании перехода, запасной таймаут, освобождение памяти и очистку при размонтировании.
  */
 export class MotionFlipAction extends DesignLifecycleDelayAbstract {
   /** Flag indicating whether a FLIP animation or update is currently active / Флаг активности FLIP-анимации или обновления */
@@ -27,6 +27,9 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
 
   /** Flag indicating active transition cleanup / Флаг активности завершения перехода */
   protected isTransitioning = false
+
+  /** Version invalidating pending updates on stop / Версия для отмены ожидающих обновлений при остановке */
+  protected cancellationVersion = 0
 
   /** Counter of currently executing manual update callbacks / Счётчик выполняющихся ручных колбэков в update */
   protected updateCount = 0
@@ -87,9 +90,10 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
   readonly update = async (callback: MotionFlipCallback): Promise<void> => {
     if (this.isEnable()) {
       if (this.isAnimating) {
-        this.stop()
+        this.resetAnimation()
       }
 
+      const version = this.cancellationVersion
       this.isAnimating = true
       this.updateCount++
       this.items().init()
@@ -115,11 +119,19 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
 
       this.updateCount = Math.max(0, this.updateCount - 1)
 
+      if (version !== this.cancellationVersion) {
+        if (this.updateCount === 0 && !this.isAnimating) {
+          this.refreshItems()
+        }
+
+        return
+      }
+
       if (this.isEnable()) {
         this.go()
       } else if (this.updateCount === 0) {
         if (this.isAnimationScheduled()) {
-          this.stop()
+          this.resetAnimation()
         } else {
           this.isAnimating = false
         }
@@ -142,7 +154,7 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
    */
   readonly reset = (): void => {
     if (!isDomRuntime()) {
-      this.stop()
+      this.resetAnimation()
 
       if (!this.props.auto) {
         this.items().clear()
@@ -155,16 +167,9 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
       this.isTransitioning = true
 
       this.startAnimationFrame(() => {
-        this.stop()
+        this.resetAnimation()
 
-        if (
-          this.props.auto
-          && this.isEnable()
-        ) {
-          this.items().init()
-        } else {
-          this.items().clear()
-        }
+        this.refreshItems()
       })
     }
   }
@@ -175,7 +180,7 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
    * Запускает обновление кадров FLIP-анимации, если хотя бы один элемент изменил геометрию или появился.
    */
   readonly go = (): void => {
-    this.stop()
+    this.resetAnimation()
 
     if (
       !isDomRuntime()
@@ -188,39 +193,22 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
       return
     }
 
+    if (!this.items().update()) {
+      this.refreshItems()
+      return
+    }
+
+    // Invert before paint so the new layout never appears before the animation.
     this.isAnimating = true
+    this.elementManager().addClassFreeze()
 
     this.startAnimationFrame(() => {
-      if (
-        this.isEnable()
-        && this.items().update()
-      ) {
-        this.elementManager().addClassFreeze()
-
-        this.startAnimationFrame(() => {
-          if (this.isEnable()) {
-            this.elementManager().addClassGo()
-
-            this.startTimeout(() => this.reset(), MOTION_FLIP_RESET_TIMEOUT_MS)
-          } else {
-            this.stop()
-
-            if (!this.props.auto) {
-              this.items().clear()
-            }
-          }
-        })
+      if (this.isEnable()) {
+        this.elementManager().addClassGo()
+        this.startTimeout(() => this.reset(), MOTION_FLIP_RESET_TIMEOUT_MS)
       } else {
-        this.isAnimating = false
-
-        if (
-          this.props.auto
-          && this.isEnable()
-        ) {
-          this.items().init()
-        } else {
-          this.items().clear()
-        }
+        this.resetAnimation()
+        this.items().clear()
       }
     })
   }
@@ -248,11 +236,34 @@ export class MotionFlipAction extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Stops active FLIP animation, cancels pending animation frames and fallback timeouts, and resets element and item states.
+   * Stops the current animation and prevents pending callbacks from starting another transition.
    *
-   * Останавливает активную FLIP-анимацию, отменяет ожидающие кадры анимации и запасные таймеры, а также сбрасывает состояния элемента и дочерних элементов.
+   * Останавливает текущую анимацию и предотвращает запуск перехода после завершения ожидающих колбэков.
    */
   readonly stop = (): void => {
+    this.cancellationVersion++
+    this.resetAnimation()
+  }
+
+  /**
+   * Refreshes the automatic baseline or releases tracked items in manual mode.
+   *
+   * Обновляет исходную геометрию в автоматическом режиме или освобождает элементы в ручном.
+   */
+  protected refreshItems(): void {
+    if (this.props.auto && this.isEnable()) {
+      this.items().init()
+    } else {
+      this.items().clear()
+    }
+  }
+
+  /**
+   * Clears the current animation without invalidating pending callbacks.
+   *
+   * Сбрасывает текущую анимацию, сохраняя ожидающие колбэки.
+   */
+  protected resetAnimation(): void {
     this.stopAnimationFrame()
     this.stopTimeout()
 

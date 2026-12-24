@@ -2,6 +2,7 @@ import { getColumn } from '../functions/getColumn'
 import { inArray } from '../functions/inArray'
 import { isDomRuntime } from '../functions/isDomRuntime'
 import { isString } from '../functions/isString'
+import { replaceCurrencySymbol } from '../functions/replaceCurrencySymbol'
 import { toDate } from '../functions/toDate'
 import { toNumber } from '../functions/toNumber'
 
@@ -369,7 +370,47 @@ export class GeoIntl {
     value: NumberOrString,
     options?: Intl.NumberFormatOptions
   ): string {
-    return this.numberObject(options)?.format(toNumber(value)) || value.toString()
+    const formattedValue = this.numberObject(options)?.format(toNumber(value)) || value.toString()
+
+    if (options?.style === 'currency') {
+      return this.normalizeCurrencyOutput(formattedValue, options.currencyDisplay)
+    }
+
+    return formattedValue
+  }
+
+  /**
+   * Returns localized number formatting parts for the specified value.
+   *
+   * Возвращает локализованные части форматирования числа для указанного значения.
+   * @param value a number, bigint, or string, to format / число для форматирования
+   * @param options an object with some or all properties / объект с некоторыми или всеми свойствами
+   * @returns list of formatted number parts / список частей отформатированного числа
+   */
+  numberToParts(
+    value: NumberOrString,
+    options?: Intl.NumberFormatOptions
+  ): Intl.NumberFormatPart[] {
+    const parts = this.numberObject(options)?.formatToParts(toNumber(value)) ?? []
+
+    if (
+      options?.style === 'currency'
+      && options.currencyDisplay !== 'code'
+      && options.currencyDisplay !== 'name'
+    ) {
+      return parts.map((part) => {
+        if (part.type === 'currency') {
+          return {
+            ...part,
+            value: this.normalizeCurrencyOutput(part.value, options.currencyDisplay)
+          }
+        }
+
+        return part
+      })
+    }
+
+    return parts
   }
 
   /**
@@ -451,13 +492,29 @@ export class GeoIntl {
     currency: string,
     currencyDisplay: keyof Intl.NumberFormatOptionsCurrencyDisplayRegistry = 'symbol'
   ): string {
-    return this.numberObject({
+    const symbol = this.numberObject({
       style: 'currency',
       currencyDisplay,
       currency
     })
       ?.formatToParts(100)
       .find(item => item.type === 'currency')?.value || currency
+
+    return this.normalizeCurrencyOutput(symbol, currencyDisplay)
+  }
+
+  /**
+   * Returns the maximum number of fraction digits for the specified currency (ISO 4217).
+   *
+   * Возвращает максимальное количество знаков после запятой для указанной валюты (ISO 4217).
+   * @param currency currency code (ISO 4217) / код валюты (ISO 4217)
+   * @returns maximum fraction digits count (defaults to 2) / максимальное количество знаков после запятой (по умолчанию 2)
+   */
+  currencyFractionDigits(currency: string): number {
+    return this.numberObject({
+      style: 'currency',
+      currency
+    })?.resolvedOptions().maximumFractionDigits ?? 2
   }
 
   /**
@@ -648,19 +705,41 @@ export class GeoIntl {
     hour24?: boolean
   ): string {
     const date = toDate(value)
-
-    const isDisplay = isString(styleOptions)
-    const options = this.dateOptions(type, isDisplay ? styleOptions : 'short')
-
-    if (hour24) {
-      options.hour12 = false
-    }
-
-    if (!isDisplay) {
-      Object.assign(options, styleOptions)
-    }
+    const options = this.resolveDateOptions(type, styleOptions, hour24)
 
     return date.toLocaleString(this.getLocation(), options)
+  }
+
+  /**
+   * Returns localized date and time formatting parts for the specified value.
+   *
+   * Возвращает локализованные части форматирования даты и времени для указанного значения.
+   * @param value the date to format / дата для форматирования
+   * @param type type of data format / тип формата даты
+   * @param styleOptions the representation of the month or Intl options / представление месяца или опции Intl
+   * @param hour24 whether to use 24-hour time / использовать ли 24-часовое время
+   * @returns list of formatted date and time parts / список частей отформатированной даты и времени
+   */
+  dateToParts(
+    value: NumberOrStringOrDate,
+    type?: GeoDate,
+    styleOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions,
+    hour24?: boolean
+  ): Intl.DateTimeFormatPart[] {
+    try {
+      if (this.hasIntlDateTimeFormat()) {
+        const options = this.resolveDateOptions(type, styleOptions, hour24)
+        return new Intl.DateTimeFormat(this.getLocation(), options).formatToParts(toDate(value))
+      }
+    } catch (error) {
+      this.errorCenter?.on({
+        group: 'intl',
+        code: 'datetime',
+        details: error
+      })
+    }
+
+    return []
   }
 
   /**
@@ -1119,6 +1198,28 @@ export class GeoIntl {
   }
 
   /**
+   * Normalizes currency symbols when formatting in symbol display mode.
+   *
+   * Нормализует символы валют при отображении в режиме символа.
+   * @param value formatted currency string or symbol / отформатированная строка валюты или символ
+   * @param currencyDisplay Intl currencyDisplay option / опция currencyDisplay в Intl
+   * @returns normalized value / нормализованное значение
+   */
+  private normalizeCurrencyOutput(
+    value: string,
+    currencyDisplay?: keyof Intl.NumberFormatOptionsCurrencyDisplayRegistry
+  ): string {
+    if (
+      currencyDisplay === 'code'
+      || currencyDisplay === 'name'
+    ) {
+      return value
+    }
+
+    return replaceCurrencySymbol(value, this.getLocation())
+  }
+
+  /**
    * The object enables language-sensitive number formatting.
    *
    * Объект включает форматирование чисел с учетом языка.
@@ -1142,6 +1243,34 @@ export class GeoIntl {
     }
 
     return undefined
+  }
+
+  /**
+   * Resolves Intl.DateTimeFormatOptions for date() and dateToParts().
+   *
+   * Разрешает опции Intl.DateTimeFormatOptions для date() и dateToParts().
+   * @param type type of data format / тип формата даты
+   * @param styleOptions the representation of the month or Intl options / представление месяца или опции Intl
+   * @param hour24 whether to use 24-hour time / использовать ли 24-часовое время
+   * @returns resolved formatting options / разрешённые опции форматирования
+   */
+  private resolveDateOptions(
+    type?: GeoDate,
+    styleOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions,
+    hour24?: boolean
+  ): Intl.DateTimeFormatOptions {
+    const isDisplay = isString(styleOptions)
+    const options = this.dateOptions(type, isDisplay ? styleOptions : 'short')
+
+    if (hour24) {
+      options.hour12 = false
+    }
+
+    if (!isDisplay) {
+      Object.assign(options, styleOptions)
+    }
+
+    return options
   }
 }
 

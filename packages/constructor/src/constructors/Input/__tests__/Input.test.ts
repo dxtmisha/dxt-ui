@@ -195,7 +195,7 @@ const RealMask = defineComponent({
     currency: String,
     currencyHide: Boolean,
     fullOnly: Boolean,
-    mask: [String, Array],
+    mask: [String, Array, Object],
     special: {
       type: [String, Array, Object],
       default: defaultsMask.special
@@ -737,6 +737,145 @@ describe('Input (integration)', () => {
 
       expect(disabledEmitted.some(item => item.type === 'focus')).toBe(false)
       expect(disabledEmitted.some(item => item.type === 'blur')).toBe(false)
+    })
+
+    it('should integrate object mask currency config without FieldTypeInclude override and forward form attribute to hidden mask input', async () => {
+      const { container } = await mountInput({
+        mask: {
+          type: 'currency',
+          currency: 'EUR',
+          language: 'en-US'
+        },
+        name: 'price',
+        form: 'checkout-form',
+        modelValue: '150.50'
+      })
+
+      const visibleInput = container.querySelector<HTMLInputElement>('input.d1-mask__input')!
+      const hiddenInput = container.querySelector<HTMLInputElement>('input[type="hidden"]')!
+
+      expect(visibleInput.value).toBe('€150.50')
+      expect(hiddenInput.getAttribute('name')).toBe('price')
+      expect(hiddenInput.getAttribute('form')).toBe('checkout-form')
+      expect(visibleInput.getAttribute('form')).toBe('checkout-form')
+    })
+
+    it('should prevent partial or invalid mask inputs from leaking into v-model while preserving visible input and zero-decimal currency values', async () => {
+      vi.useFakeTimers()
+
+      try {
+        // 1. Partial invalid group paste must not leak into v-model
+        const { container: partialContainer, props: partialProps, exposed: partialExposed } = await mountInput({
+          mask: {
+            mask: 'AAA-***',
+            special: {
+              'A': { match: /[a-z]/, pattern: 'ok' },
+              '*': { match: /[0-9]/ }
+            }
+          }
+        })
+        const partialInput = partialContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+        partialInput.dispatchEvent(new FocusEvent('focus'))
+        partialInput.setSelectionRange(0, 0)
+
+        for (const key of ['b', 'a', 'd']) {
+          partialInput.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+          partialInput.dispatchEvent(new InputEvent('beforeinput', { data: key, bubbles: true }))
+          await nextTick()
+          vi.runAllTimers()
+          await nextTick()
+        }
+
+        expect(partialInput.value).toBe('bad-')
+        expect(partialExposed.checkValidity()).toBe(false)
+        expect(partialExposed.getValue()).toBeUndefined()
+        expect(partialProps.modelValue).toBeUndefined()
+
+        // 2. Editing a valid date to an invalid rollover date ('02/30/2023') drops v-model to undefined without clearing input
+        const { container: dateContainer, props: dateProps, exposed: dateExposed } = await mountInput({
+          type: 'date',
+          language: 'en-US',
+          modelValue: '2023-02-28'
+        })
+        const dateInput = dateContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+        expect(dateInput.value).toBe('02/28/2023')
+        expect(dateProps.modelValue).toBe('2023-02-28')
+
+        dateInput.dispatchEvent(new FocusEvent('focus'))
+        dateInput.setSelectionRange(3, 5)
+        for (const key of ['3', '0']) {
+          dateInput.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+          dateInput.dispatchEvent(new InputEvent('beforeinput', { data: key, bubbles: true }))
+          await nextTick()
+          vi.runAllTimers()
+          await nextTick()
+        }
+
+        expect(dateInput.value).toBe('02/30/2023')
+        expect(dateExposed.checkValidity()).toBe(false)
+        expect(dateProps.modelValue).toBeUndefined()
+
+        // Fixing back to valid date restores v-model cleanly
+        dateInput.setSelectionRange(3, 5)
+        for (const key of ['2', '7']) {
+          dateInput.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+          dateInput.dispatchEvent(new InputEvent('beforeinput', { data: key, bubbles: true }))
+          await nextTick()
+          vi.runAllTimers()
+          await nextTick()
+        }
+
+        expect(dateInput.value).toBe('02/27/2023')
+        expect(dateExposed.checkValidity()).toBe(true)
+        expect(dateProps.modelValue).toBe('2023-02-27')
+
+        // 3. Global check mismatch after valid full input resets v-model to undefined without erasing user input
+        const { container: checkContainer, props: checkProps, exposed: checkExposed } = await mountInput({
+          mask: {
+            mask: '***-***',
+            check: '^[A-Z]{3}-[0-9]{3}$',
+            special: {
+              '*': { match: /[0-9A-Z]/ }
+            }
+          },
+          modelValue: 'ABC-123'
+        })
+        const checkInput = checkContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+        expect(checkInput.value).toBe('ABC-123')
+        expect(checkProps.modelValue).toBe('ABC-123')
+
+        checkInput.dispatchEvent(new FocusEvent('focus'))
+        checkInput.setSelectionRange(0, 1)
+        checkInput.dispatchEvent(new KeyboardEvent('keydown', { key: '1', bubbles: true }))
+        checkInput.dispatchEvent(new InputEvent('beforeinput', { data: '1', bubbles: true }))
+        await nextTick()
+        vi.runAllTimers()
+        await nextTick()
+
+        expect(checkInput.value).toBe('1BC-123')
+        expect(checkExposed.checkValidity()).toBe(false)
+        expect(checkProps.modelValue).toBeUndefined()
+
+        // 4. Zero-decimal currency Input emits clean integer v-model without .0
+        const { container: vndContainer, props: vndProps } = await mountInput({
+          type: 'currency',
+          currency: 'VND',
+          language: 'vi-VN',
+          modelValue: '150000'
+        })
+        const vndInput = vndContainer.querySelector<HTMLInputElement>('input.d1-mask__input')!
+        vndInput.dispatchEvent(new FocusEvent('focus'))
+        vndInput.setSelectionRange(7, 7)
+        vndInput.dispatchEvent(new KeyboardEvent('keydown', { key: '5', bubbles: true }))
+        vndInput.dispatchEvent(new InputEvent('beforeinput', { data: '5', bubbles: true }))
+        await nextTick()
+        vi.runAllTimers()
+        await nextTick()
+
+        expect(vndProps.modelValue).toBe('1500005')
+      } finally {
+        vi.useRealTimers()
+      }
     })
   })
 

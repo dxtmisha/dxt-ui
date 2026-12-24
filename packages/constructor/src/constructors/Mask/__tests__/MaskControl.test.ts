@@ -17,6 +17,7 @@ const createMaskControl = (initialProps: Partial<MaskProps> = {}) => {
   const element = ref<HTMLInputElement | undefined>(undefined)
 
   const dataReset = vi.fn()
+  const dataSyncSelection = vi.fn()
   const emitGo = vi.fn()
   const emitSet = vi.fn(() => ({ go: emitGo }))
   const emitConsumeIncomplete = vi.fn(() => false)
@@ -32,7 +33,7 @@ const createMaskControl = (initialProps: Partial<MaskProps> = {}) => {
   const control = new MaskControl(
     props,
     element,
-    () => ({ reset: dataReset }) as unknown as MaskData,
+    () => ({ reset: dataReset, syncSelection: dataSyncSelection }) as unknown as MaskData,
     () => ({
       set: emitSet,
       consumeIncomplete: emitConsumeIncomplete,
@@ -53,6 +54,7 @@ const createMaskControl = (initialProps: Partial<MaskProps> = {}) => {
     props,
     element,
     dataReset,
+    dataSyncSelection,
     emitSet,
     emitGo,
     emitConsumeIncomplete,
@@ -83,15 +85,27 @@ describe('MaskControl', () => {
   it('should handle reset and set according to valueDefault, float guard, and current value', () => {
     const { control, dataReset, emitSet, emitGo, valueItem, valueBasicItem } = createMaskControl({ valueDefault: 0 })
 
+    // Updating from '12' to valueDefault (0) must succeed and emit a real Event('reset')
+    expect(control.reset(0)).toBe(true)
+    expect(dataReset).toHaveBeenCalledWith('0')
+    expect(emitSet).toHaveBeenCalledWith('reset', expect.any(Event))
+    expect(emitGo).toHaveBeenCalledTimes(1)
+
+    // Already equal to '0': must be a no-op
+    dataReset.mockClear()
+    emitSet.mockClear()
+    emitGo.mockClear()
+    valueItem.value = '0'
     expect(control.reset(0)).toBe(false)
     expect(dataReset).not.toHaveBeenCalled()
 
+    valueItem.value = '12'
     expect(control.reset('12')).toBe(false)
     expect(dataReset).not.toHaveBeenCalled()
 
     expect(control.set('99')).toBe(true)
     expect(dataReset).toHaveBeenCalledWith('99')
-    expect(emitSet).toHaveBeenCalledWith('reset', expect.any(Object))
+    expect(emitSet).toHaveBeenCalledWith('reset', expect.any(Event))
     expect(emitGo).toHaveBeenCalledTimes(1)
 
     dataReset.mockClear()
@@ -100,7 +114,7 @@ describe('MaskControl', () => {
 
     expect(control.set(0)).toBe(true)
     expect(dataReset).toHaveBeenCalledWith('0')
-    expect(emitSet).toHaveBeenCalledWith('reset', expect.any(Object))
+    expect(emitSet).toHaveBeenCalledWith('reset', expect.any(Event))
     expect(emitGo).toHaveBeenCalledTimes(1)
 
     dataReset.mockClear()
@@ -131,10 +145,12 @@ describe('MaskControl', () => {
     emitConsumeIncomplete.mockReturnValueOnce(true)
 
     expect(control.reset(undefined, false)).toBe(false)
-    expect(emitConsumeIncomplete).toHaveBeenCalledTimes(1)
+    expect(emitConsumeIncomplete).toHaveBeenCalledWith(true)
     expect(dataReset).not.toHaveBeenCalled()
 
-    expect(control.reset(undefined, false)).toBe(true)
+    emitConsumeIncomplete.mockClear()
+    expect(control.reset('', false)).toBe(true)
+    expect(emitConsumeIncomplete).toHaveBeenCalledWith(false)
     expect(dataReset).toHaveBeenCalledWith('')
     expect(emitResetIncomplete).toHaveBeenCalled()
 
@@ -152,7 +168,7 @@ describe('MaskControl', () => {
     })
     const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
 
-    const { control, element, dataReset, emitSet, emitGo, scrollSync } = createMaskControl({
+    const { control, element, dataReset, dataSyncSelection, emitSet, emitGo, scrollSync } = createMaskControl({
       valueDefault: '9'
     })
 
@@ -173,6 +189,7 @@ describe('MaskControl', () => {
     expect(control.clear()).toBe(true)
     frameCallback?.(0)
     expect(input.focus).toHaveBeenCalledTimes(1)
+    expect(dataSyncSelection).toHaveBeenCalledWith(true)
     expect(scrollSync).toHaveBeenCalledTimes(1)
 
     // Tolerates element becoming undefined before scheduled frame executes

@@ -202,6 +202,8 @@ export class MotionFlipElement {
 
     if (element) {
       element.classList.add(this.getClassFreeze())
+      // Commit the inverted layout before the next frame applies the transition.
+      element.getBoundingClientRect()
     }
   }
 

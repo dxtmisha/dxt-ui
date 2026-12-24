@@ -80,7 +80,7 @@ export class MaskRubberItem {
     forEach(this.item.value, (length, index) => {
       if (length > 0 && index) {
         value = value.replace(
-          getExp(index, 'g', '([:value]+)'),
+          getExp(index, 'gu', '((?:[:value])+)'),
           (all: string) => `${all}${strFill(index, length)}`
         )
       }

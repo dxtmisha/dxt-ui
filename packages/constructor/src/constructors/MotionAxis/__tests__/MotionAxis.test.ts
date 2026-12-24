@@ -180,6 +180,35 @@ describe('MotionAxis (integration)', () => {
     expect(container.querySelector('[data-key="slide-1"]')).toBeNull()
   })
 
+  it('selects a newly added slot in the same update after earlier navigation', async () => {
+    vi.useFakeTimers()
+    const { container, props, slotsRef } = await mountMotionAxis({ selected: 'slide-1' })
+    props.selected = 'slide-2'
+    await nextTick()
+    expect(container.querySelector('[data-key="slide-2"]')).toBeTruthy()
+
+    slotsRef['slide-4'] = () => h('div', 'Slide 4')
+    props.selected = 'slide-4'
+    await nextTick()
+
+    expect(container.querySelector('.d1-motionAxis__slide--preparation')?.textContent).toBe('Slide 4')
+  })
+
+  it.each(['auto', 'next', 'back'] as const)('preserves the active slide when the selected prop is cleared in %s mode', async (direction) => {
+    const { container, props, emitted, scrollWrapper } = await mountMotionAxis({
+      selected: 'slide-2',
+      direction
+    })
+
+    props.selected = undefined
+    await nextTick()
+
+    expect(container.querySelector('.d1-motionAxis__slide--active')?.getAttribute('data-key')).toBe('slide-2')
+    expect(container.querySelectorAll('[data-key]')).toHaveLength(1)
+    expect(scrollWrapper.classList.contains('d1-motionAxis__scroll--hidden')).toBe(false)
+    expect(emitted).toHaveLength(0)
+  })
+
   it('should support exposed imperative navigation and dynamic slot updates via onUpdated', async () => {
     const rafQueue: FrameRequestCallback[] = []
     vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((callback) => {

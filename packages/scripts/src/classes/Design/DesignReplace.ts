@@ -619,6 +619,10 @@ export class DesignReplace {
     const templates: string[] = []
 
     forEach(items, (item) => {
+      if (item.classBinding === false) {
+        return
+      }
+
       const {
         name,
         value,

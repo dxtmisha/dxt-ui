@@ -1,17 +1,19 @@
-// md5:3f06f42d82870c87b23b32a12e4ba1e3 true
+// md5:7a9dd8cca7bf83f734489c60da1cf576 true
+import type { ConstrBind } from '@dxtmisha/functional';
 type AccordionPropsToken = {
     divider?: boolean;
 };
-/** Base properties for Accordion combining label, description, icon, motion, and open-state contracts. @keywords accordion props base expand */
+/** Base properties for Accordion. @keywords accordion props base */
 export type AccordionPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Cell extends CellPropsBasic = CellPropsBasic, MotionTransform extends MotionTransformPropsBasic = MotionTransformPropsBasic> = LabelProps & DescriptionProps & IconLitePropsInclude<Icon> & MotionTransformPropsInclude<MotionTransform> & ModelPropsOpen & {
-    /** Dropdown indicator icon. @keywords accordion icon arrow */
+    /** Icon for dropdown indicator. @keywords icon arrow down */
     iconArrowDown?: IconValue<Icon>;
-    /** Additional attributes for the header cell component. @keywords accordion cell attrs */
+    /** Additional attributes for header cell component. @keywords cell attributes */
     cellAttrs?: ConstrBind<Cell>;
-    /** Group identifier for mutually exclusive auto-closing. @keywords accordion group exclusive */
+    /** Heading level of header for assistive technologies; match page outline. @keywords heading level accessibility */
+    headingLevel?: MotionTransformHeadingLevel;
+    /** Group identifier for mutually exclusive auto-closing. @keywords group auto close */
     group?: string;
 };
-/** Incoming Accordion properties including token options. @keywords accordion props */
 export type AccordionProps = AccordionPropsBasic & AccordionPropsToken;
 /** Default values for Accordion properties. @keywords accordion defaults */
 export declare const defaultsAccordion: {

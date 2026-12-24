@@ -115,10 +115,11 @@ export class MaskView {
    */
   protected getSpecialToView(char: string): string {
     if (this.special().isSpecial(char)) {
-      return this.getViewChar(char)
+      const view = this.getViewChar(char)
         ?? this.special().getView(char)
         ?? this.props.view
-        ?? MASK_VIEW_DEFAULT
+
+      return view ? view : MASK_VIEW_DEFAULT
     }
 
     return char

@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/test-vitest-unit-component-and-ssr-testing.md",
-  "md5": "4c7b190983dd5f9f2ae68e9996bbc507",
+  "md5": "1af12b19f77d265158ce5a92c321eb1b",
   "name": "Write and verify Vitest tests",
   "description": "Vitest suites for functions, classes, composables, stores, components, and SSR, covering contracts, failure modes, and isolation. Use when asked to write, fix, review, or run unit, component, or SSR tests. For browser or visual tests use `@dxtmisha/functional:test-browser-visual-and-functional-testing.md`."
 }

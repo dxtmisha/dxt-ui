@@ -264,9 +264,9 @@ export class MotionAxis extends DesignLogicAbstract<
   }
 
   /**
-   * Updating data based on its status.
+   * Updates the selected slide and preserves the current slide when the external selection is cleared.
    *
-   * Обновление данных по его статусу.
+   * Обновляет выбранный слайд и сохраняет текущий при очистке внешнего значения.
    * @param selected incoming selected slide identifier / входящий идентификатор выбранного слайда
    * @param previousSelected previous prop value before update / предыдущее значение свойства до обновления
    */
@@ -286,9 +286,12 @@ export class MotionAxis extends DesignLogicAbstract<
     }
 
     if (
-      !this.i('selected').is(selected)
+      selected !== undefined
+      && !this.i('selected').is(selected)
     ) {
       if (this.props.direction === 'auto') {
+        // Props and slots can change together before onUpdated refreshes the slide order.
+        this.instances.slides?.update()
         this.i('go').to(selected)
         return
       }

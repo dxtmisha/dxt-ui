@@ -246,6 +246,8 @@ export enum PropertyKey {
   varKey = '_var',
   /** Component property identifier / Идентификатор свойства компонента */
   prop = '_prop',
+  /** Automatic modifier class binding / Автоматическая привязка класса модификатора */
+  classBinding = '_class',
   /** Theme property identifier / Идентификатор свойства темы */
   theme = '_theme',
 
@@ -384,6 +386,9 @@ export type PropertyItem = {
    * Указывает, что это свойство является свойством компонента с указанным названием
    */
   _prop?: string | boolean
+
+  /** Set to false when the constructor supplies the modifier class / Укажите false, если класс модификатора задаёт конструктор */
+  _class?: boolean
 
   /** Theme property name / Название свойства темы */
   _theme?: string

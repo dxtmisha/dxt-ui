@@ -1,88 +1,89 @@
-// md5:995a6a875e4d45fdfc370997d2c00fa9 true
+// md5:6b0dfd4c837fd97136f3ba6abfd565f7 true
 import type { ConstrBind, GeoDate } from '@dxtmisha/functional';
-/** Supported mask input types. @keywords mask type input */
 export type MaskTypeItem = GeoDate | 'text' | 'number' | 'number-format' | 'currency';
-/** Masked input element reference. @keywords mask input element */
 export type MaskElementInput = HTMLInputElement | undefined;
-/** Mask matching rule: regex or literal string. @keywords mask match regex */
 export type MaskMatchItem = RegExp | string;
-/** Fraction configuration value. @keywords mask fraction */
 export type MaskFractionItem = string | boolean | number;
-/** Configuration of a single special mask item. @keywords mask special item config */
+/** Configuration for a special mask element. @keywords mask special element config */
 export type MaskSpecialItem = {
-    /** Default value used when empty. */
+    /** Default value. */
     defaultValue?: string;
-    /** Whether the item allows variable-length ("rubber") input. */
+    /** Whether the element is flexible. */
     rubber?: boolean;
-    /** Character(s) that trigger transition to the next item. */
+    /** Characters used for transition. */
     transitionChar?: string | string[];
-    /** Minimum accepted length. */
+    /** Minimum length. */
     minLength?: number;
-    /** Maximum accepted length. */
+    /** Maximum length. */
     maxLength?: number;
-    /** Matching rule for the item. */
+    /** Matching rule. */
     match?: MaskMatchItem;
-    /** Validation pattern for the item. */
+    /** Validation pattern. */
     pattern?: FieldPatternItemOrFunction;
-    /** Display representation of the item. */
+    /** View representation. */
     view?: string;
 };
-/** Resolved position and metadata of a special mask item. @keywords mask special info index */
+/** Position and character of a special mask element. @keywords mask special info index key char */
 export type MaskSpecialInfo = {
+    /** Element index. */
     index: number;
+    /** Element key. */
     key: number;
+    /** Element character. */
     char: string;
 };
-/** Map of special mask items keyed by name. @keywords mask special list map */
 export type MaskSpecialList = Record<string, MaskSpecialItem>;
-/** Accepted forms for defining special mask items. @keywords mask special prop */
 export type MaskSpecialProp = string | string[] | MaskSpecialList;
-/** Single rendered mask cell with class and character value. @keywords mask view item cell */
+/** Rendered mask view item. @keywords mask view item css class value */
 export type MaskViewItem = {
+    /** CSS class name. */
     className: string;
+    /** Mask character value. */
     value: string;
 };
-/** Ordered list of rendered mask cells. @keywords mask view list */
 export type MaskViewList = MaskViewItem[];
-/** Mask definition: single or multiple patterns. @keywords mask list pattern */
 export type MaskList = string | string[];
-/** Validation result payload emitted by mask events. @keywords mask event data validation */
 export type MaskEventData = FieldValidationItem;
-/** Snapshot of the input selection range during masking. @keywords mask selection range cursor */
+/** Selection state within a mask input. @keywords mask selection input target start end length */
 export type MaskEventSelection = {
+    /** Target input element. */
     target: HTMLInputElement;
+    /** Selection start position. */
     start: number;
+    /** Selection end position. */
     end: number;
+    /** Selection length. */
     length: number;
 };
-/** Mixin allowing a component to accept mask configuration. @keywords mask component include */
 export type MaskComponentInclude = {
-    /** Mask component configuration. */
     mask?: object;
 };
-/** Mixin exposing controlled value, mask and currency properties. @keywords mask props include v-model currency */
+/** Props for mask-enabled components. @keywords mask props include value name currency fraction */
 export type MaskPropsInclude<Mask extends MaskPropsBasic = MaskPropsBasic> = ModelProps & {
+    /** Field name. */
     name?: string;
-    /** Controlled value (without v-model). */
+    /** Controlled value without v-model. */
     value?: string;
-    /** Mask name, pattern or bound configuration. */
+    /** Mask value or attributes. */
     mask?: string | ConstrBind<Mask>;
-    /** Whether the mask is shown. */
+    /** Whether the mask is visible. */
     maskVisible?: boolean;
-    /** Whether the mask behavior is disabled. */
+    /** Whether to disable the mask. */
     maskNone?: boolean;
-    /** Currency code for currency masks. */
+    /** Currency code. */
     currency?: string;
-    /** Whether the currency symbol is hidden. */
+    /** Whether to hide the currency symbol. */
     currencyHide?: boolean;
-    /** Fraction part configuration. */
+    /** Fraction part of the mask. */
     fraction?: MaskFractionItem;
-    /** Language used for mask rendering. */
+    /** Whether only full values are allowed. */
+    fullOnly?: boolean;
+    /** Representation language. */
     language?: string;
-    /** Additional attributes forwarded to the mask. */
+    /** Additional mask attributes. */
     maskAttrs?: ConstrBind<Mask>;
 };
-/** Special character that marks an item for deletion. @keywords mask delete char constant */
+/** Special character used to delete mask elements. @keywords mask delete char special */
 export declare const MASK_CHAR_DELETE = "~";
-/** Default placeholder character shown for empty mask cells. @keywords mask view placeholder constant */
+/** Default placeholder character for mask display. @keywords mask view default placeholder */
 export declare const MASK_VIEW_DEFAULT = "_";

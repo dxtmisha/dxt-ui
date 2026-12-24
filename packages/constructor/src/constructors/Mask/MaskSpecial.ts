@@ -67,7 +67,7 @@ export class MaskSpecial {
       return Object.keys(special)
     }
 
-    return [special]
+    return special === '' ? [] : [special]
   })
 
   /**
@@ -97,7 +97,7 @@ export class MaskSpecial {
    * @returns map of rubber-enabled special groups / карта резиновых групп спецсимволов
    */
   get rubberList(): MaskSpecialList {
-    const data: MaskSpecialList = {}
+    const data: MaskSpecialList = Object.create(null)
 
     if (isObjectNotArray(this.special.value)) {
       forEach(this.special.value, (item, index) => {

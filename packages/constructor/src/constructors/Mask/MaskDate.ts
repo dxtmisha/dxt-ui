@@ -22,12 +22,13 @@ const PATTERN_FOR_DATE: FieldPatternList = {
     const monthValue = Number.isInteger(monthNumber) && monthNumber >= 1 && monthNumber <= 12
       ? String(monthNumber).padStart(2, '0')
       : '01'
-    const date = new Datetime(`${yearValue}-${monthValue}-01`)
+    const date = new Date(0)
+    date.setUTCFullYear(Number(yearValue), Number(monthValue), 0)
 
     return {
       type: 'number',
       min: '1',
-      max: date.getMaxDay().toString()
+      max: date.getUTCDate().toString()
     }
   },
   h: {
@@ -46,6 +47,19 @@ const PATTERN_FOR_DATE: FieldPatternList = {
     max: '59'
   }
 }
+/** Maps Intl date/time part types to mask group tokens / Сопоставляет типы частей даты/времени Intl токенам групп маски */
+const PART_MASK_MAP: ReadonlyMap<Intl.DateTimeFormatPartTypes, string> = /* #__PURE__ */ new Map<Intl.DateTimeFormatPartTypes, string>([
+  ['year', 'YYYY'],
+  ['month', 'MM'],
+  ['day', 'DD'],
+  ['hour', 'hh'],
+  ['minute', 'mm'],
+  ['second', 'ss']
+])
+/** Matches canonical two-digit short GeoDate values / Соответствует каноническим двузначным коротким значениям GeoDate */
+const REGEXP_SHORT_TWO_DIGITS = /^\d{2}$/
+/** Matches canonical day-month standard values (`MM-DD`) / Соответствует каноническим стандартным значениям дня и месяца (`MM-DD`) */
+const REGEXP_SHORT_DAY_MONTH = /^\d{2}-\d{2}$/
 /** Display placeholder characters for date and time groups / Символы-плейсхолдеры отображения для групп даты и времени */
 const VIEW_LIST: ReadonlyMap<string, string> = /* #__PURE__ */ new Map<string, string>([
   ['Y', 'y'],
@@ -77,8 +91,15 @@ export class MaskDate {
 
   /** Mask template for current date type / Шаблон маски для текущего типа даты */
   get mask(): string[] {
+    const datetime = this.getDatetime()
+    const parts = datetime.localeToParts(undefined, '2-digit')
+
+    if (parts.length > 0) {
+      return parts.flatMap(part => Array.from(PART_MASK_MAP.get(part.type) ?? part.value))
+    }
+
     return Array.from(
-      this.getDatetime()
+      datetime
         .locale(undefined, '2-digit')
         .replace('1987', 'YYYY')
         .replace('12', 'MM')
@@ -97,7 +118,11 @@ export class MaskDate {
    * @returns Datetime instance / экземпляр Datetime
    */
   getDatetime(date?: string): Datetime {
-    return new Datetime(date ?? '1987-12-18T10:20:30', this.type().getByDate(), this.props.language)
+    return new Datetime(
+      this.normalizeDateInput(date) ?? '1987-12-18T10:20:30',
+      this.type().getByDate(),
+      this.props.language
+    )
       .setHour24(true)
   }
 
@@ -138,14 +163,31 @@ export class MaskDate {
   }
 
   /**
-   * Returns localized formatted date/time value.
+   * Returns localized formatted date/time value in ASCII Gregorian tokens matching the mask layout.
    *
-   * Возвращает локализованное форматированное значение даты/времени.
+   * Возвращает локализованное значение даты/времени в ASCII-григорианских числах, соответствующих порядку полей маски.
    * @param date filled date string / заполненная строка даты
    * @returns localized date/time string / локализованная строка даты/времени
    */
   getValue(date?: string): string {
-    return this.getDatetime(date).locale(undefined, '2-digit')
+    const datetime = this.getDatetime(date)
+    const parsed = datetime.getDate()
+    const parts = datetime.localeToParts(undefined, '2-digit')
+
+    if (parts.length > 0 && !Number.isNaN(parsed.getTime())) {
+      const valueMap: ReadonlyMap<Intl.DateTimeFormatPartTypes, string> = new Map<Intl.DateTimeFormatPartTypes, string>([
+        ['year', String(parsed.getFullYear()).padStart(4, '0')],
+        ['month', String(parsed.getMonth() + 1).padStart(2, '0')],
+        ['day', String(parsed.getDate()).padStart(2, '0')],
+        ['hour', String(parsed.getHours()).padStart(2, '0')],
+        ['minute', String(parsed.getMinutes()).padStart(2, '0')],
+        ['second', String(parsed.getSeconds()).padStart(2, '0')]
+      ])
+
+      return parts.map(part => valueMap.get(part.type) ?? part.value).join('')
+    }
+
+    return datetime.locale(undefined, '2-digit')
   }
 
   /**
@@ -157,7 +199,45 @@ export class MaskDate {
    */
   getValueStandard(date: FieldMasks): string {
     const value = this.getValueStandardFull(date)
-    return value === '' ? '' : this.getDatetime(value).standard(false)
+
+    if (value === '') {
+      return ''
+    }
+
+    const [datePart = '', timePart = ''] = value.split('T')
+    const [year = '', month = '', day = ''] = datePart.split('-')
+    const [hour = '', minute = '', second = ''] = timePart.split(':')
+
+    switch (this.type().getByDate()) {
+      case 'full':
+        return `${year}-${month}-${day}T${hour}:${minute}:${second}`
+      case 'datetime':
+        return `${year}-${month}-${day}T${hour}:${minute}:00`
+      case 'date':
+        return `${year}-${month}-${day}`
+      case 'year-month':
+        return `${year}-${month}`
+      case 'year':
+        return year
+      case 'month':
+        return month
+      case 'day':
+        return day
+      case 'day-month':
+        return `${month}-${day}`
+      case 'time':
+        return `${hour}:${minute}:${second}`
+      case 'hour-minute':
+        return `${hour}:${minute}`
+      case 'hour':
+        return hour
+      case 'minute':
+        return minute
+      case 'second':
+        return second
+      default:
+        return value
+    }
   }
 
   /**
@@ -178,7 +258,7 @@ export class MaskDate {
     const parsed = new Date(`${value}Z`)
 
     if (
-      isNaN(parsed.getTime())
+      Number.isNaN(parsed.getTime())
       || parsed.getUTCFullYear() !== Number(year)
       || parsed.getUTCMonth() + 1 !== Number(month)
       || parsed.getUTCDate() !== Number(day)
@@ -201,5 +281,45 @@ export class MaskDate {
    */
   getView(groupName: string): string | undefined {
     return VIEW_LIST.get(groupName)
+  }
+
+  /**
+   * Normalizes canonical short GeoDate values (`MM`, `DD`, `MM-DD`, `hh`, `mm`, `ss`) into full ISO-like strings.
+   *
+   * Нормализует канонические короткие значения GeoDate (`MM`, `DD`, `MM-DD`, `hh`, `mm`, `ss`) в полные ISO-подобные строки.
+   * @param date input date string / входная строка даты
+   * @returns normalized date string / нормализованная строка даты
+   */
+  protected normalizeDateInput(date?: string): string | undefined {
+    if (!date) {
+      return date
+    }
+
+    const trimmed = date.trim()
+    const type = this.type().getByDate()
+
+    if (REGEXP_SHORT_TWO_DIGITS.test(trimmed)) {
+      switch (type) {
+        case 'month':
+          return `2000-${trimmed}-01`
+        case 'day':
+          return `2000-01-${trimmed}`
+        case 'hour':
+          return `2000-01-01T${trimmed}:00:00`
+        case 'minute':
+          return `2000-01-01T00:${trimmed}:00`
+        case 'second':
+          return `2000-01-01T00:00:${trimmed}`
+      }
+    }
+
+    if (
+      type === 'day-month'
+      && REGEXP_SHORT_DAY_MONTH.test(trimmed)
+    ) {
+      return `2000-${trimmed}`
+    }
+
+    return date
   }
 }

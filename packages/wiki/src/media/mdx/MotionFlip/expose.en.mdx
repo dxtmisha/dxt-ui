@@ -14,4 +14,6 @@ The `update` method orchestrates FLIP layout animations during DOM modifications
 
 Calling `stop()` cancels any pending animation frames and timers, immediately removing active modifier classes and system CSS variables.
 
+If an asynchronous callback is still running, it can finish updating the DOM. Its completion will no longer start an animation. A subsequent `update()` can animate normally.
+
 > Important: When orchestrating updates manually, wrap DOM-modifying state changes inside the `update` callback so initial and final element coordinates are measured accurately.

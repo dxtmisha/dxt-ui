@@ -1,3 +1,4 @@
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ServerStorage } from '@dxtmisha/functional'
 import { MaskFormat } from '../MaskFormat'
@@ -144,6 +145,27 @@ describe('MaskFormat', () => {
       expect(maskFormat.mask.join('')).toContain('n,nnn.ff')
     })
 
+    it.each([
+      { language: 'en-US', integerIndex: 9, fraction: 6, negative: false, expected: 'n,nnn,nnn,nnn.ffffff' },
+      { language: 'en-US', integerIndex: 6, fraction: 9, negative: false, expected: 'n,nnn,nnn.fffffffff' },
+      { language: 'en-US', integerIndex: 8, fraction: 9, negative: false, expected: 'nnn,nnn,nnn.fffffffff' },
+      { language: 'en-US', integerIndex: 0, fraction: 10, negative: false, expected: 'n.ffffffffff' },
+      { language: 'en-US', integerIndex: 9, fraction: 6, negative: true, expected: '-n,nnn,nnn,nnn.ffffff' },
+      { language: 'en-US', integerIndex: 3, fraction: 0, negative: false, expected: 'n,nnn' },
+      { language: 'ru-RU', integerIndex: 9, fraction: 6, negative: false, expected: 'n\u00A0nnn\u00A0nnn\u00A0nnn,ffffff' }
+    ])(
+      'should preserve exact n/f slots without IEEE 754 rounding or 9-digit truncation ($language, n=$integerIndex, f=$fraction, negative=$negative)',
+      ({ language, integerIndex, fraction, negative, expected }) => {
+        mockProps.language = language
+        mockProps.fraction = fraction
+        maskFormat.setNegative(negative)
+        vi.mocked(mockType.isNumberFormat).mockReturnValue(true)
+        vi.mocked(mockRubberItem.getByIndex).mockImplementation((group: string) => (group === 'n' ? integerIndex : 0))
+
+        expect(maskFormat.mask.join('')).toBe(expected)
+      }
+    )
+
     it('should format standardized numeric values via getValueStandard()', () => {
       const masks = createMaskGroups({ n: '100', f: '50' })
       expect(maskFormat.getValueStandard(masks)).toBe('100.50')
@@ -177,6 +199,37 @@ describe('MaskFormat', () => {
       maskFormat.resetNegative()
       expect(maskFormat.isNegative()).toBe(false)
     })
+
+    it('should return integer standardized values without .0 when fraction is 0 (number-format and zero-decimal currencies)', () => {
+      vi.mocked(mockType.isNumberFormat).mockReturnValue(true)
+      mockProps.fraction = 0
+
+      expect(maskFormat.getValueStandard(createMaskGroups({ n: '42' }))).toBe('42')
+      expect(maskFormat.getValueStandard({})).toBe('0')
+
+      maskFormat.setNegative(true)
+      expect(maskFormat.getValueStandard(createMaskGroups({ n: '42' }))).toBe('-42')
+      expect(maskFormat.getValueStandard({})).toBe('-0')
+      maskFormat.resetNegative()
+
+      vi.mocked(mockType.isNumberFormat).mockReturnValue(false)
+      vi.mocked(mockType.isCurrency).mockReturnValue(true)
+
+      mockProps.language = 'vi-VN'
+      mockProps.currency = 'VND'
+      expect(maskFormat.getValueStandard(createMaskGroups({ n: '50000' }))).toBe('50000')
+      expect(maskFormat.getCurrency()).toContain('9')
+
+      mockProps.currencyHide = true
+      expect(maskFormat.getCurrency()).toBe('9')
+      mockProps.currencyHide = false
+
+      mockProps.language = 'ja-JP'
+      mockProps.currency = 'JPY'
+      maskFormat.setNegative(true)
+      expect(maskFormat.getValueStandard(createMaskGroups({ n: '1500' }))).toBe('-1500')
+      expect(maskFormat.getValueStandard(createMaskGroups({ n: '0' }))).toBe('-0')
+    })
   })
 
   describe('Fraction parsing, rubber behavior, and crash resilience', () => {
@@ -207,6 +260,58 @@ describe('MaskFormat', () => {
       expect(maskFormat.fraction).toBe(2)
       expect(maskFormat.isFractionRubber()).toBe(false)
     })
+
+    it.each([
+      { language: 'vi-VN', currency: 'VND', expectedFraction: 0, expectedMask: 'n\u00A0₫' },
+      { language: 'ja-JP', currency: 'JPY', expectedFraction: 0, expectedMask: '￥n' },
+      { language: 'en-US', currency: 'JPY', expectedFraction: 0, expectedMask: '¥n' },
+      { language: 'en-US', currency: 'BHD', expectedFraction: 3, expectedMask: 'BHD\u00A0n.fff' },
+      { language: 'en-US', currency: 'KWD', expectedFraction: 3, expectedMask: 'KWD\u00A0n.fff' },
+      { language: 'en-US', currency: 'USD', expectedFraction: 2, expectedMask: '$n.ff' },
+      { language: 'ru-RU', currency: 'RUB', expectedFraction: 2, expectedMask: 'n,ff\u00A0₽' }
+    ])(
+      'should resolve ISO 4217 currency fraction digits and editable mask slots ($language, $currency)',
+      ({ language, currency, expectedFraction, expectedMask }) => {
+        mockProps.language = language
+        mockProps.currency = currency
+        vi.mocked(mockType.isCurrency).mockReturnValue(true)
+
+        expect(maskFormat.fraction).toBe(expectedFraction)
+        expect(maskFormat.mask.join('')).toBe(expectedMask)
+      }
+    )
+
+    it('should fall back to 2 fraction digits when currency is missing or invalid', () => {
+      vi.mocked(mockType.isCurrency).mockReturnValue(true)
+
+      mockProps.currency = undefined
+      expect(maskFormat.fraction).toBe(2)
+
+      mockProps.currency = 'INVALID'
+      expect(() => maskFormat.fraction).not.toThrow()
+      expect(maskFormat.fraction).toBe(2)
+    })
+
+    it.each([
+      { language: 'ar-EG', type: 'number-format', currency: undefined, integerIndex: 3, fraction: 2, expected: 'n٬nnn٫ff' },
+      { language: 'fa-IR', type: 'number-format', currency: undefined, integerIndex: 3, fraction: 2, expected: 'n٬nnn٫ff' },
+      { language: 'bn-BD', type: 'number-format', currency: undefined, integerIndex: 3, fraction: 2, expected: 'n,nnn.ff' },
+      { language: 'ar-EG', type: 'currency', currency: 'EGP', integerIndex: 0, fraction: 2, expected: '\u200Fn٫ff\u00A0ج.م.\u200F' },
+      { language: 'fa-IR', type: 'currency', currency: 'IRR', integerIndex: 0, fraction: 0, expected: '\u200Eریال\u00A0n' },
+      { language: 'bn-BD', type: 'currency', currency: 'BDT', integerIndex: 0, fraction: 2, expected: 'n.ff৳' }
+    ])(
+      'should produce editable n/f slots for non-Latin numbering systems ($language, $type, $currency)',
+      ({ language, type, currency, integerIndex, fraction, expected }) => {
+        mockProps.language = language
+        mockProps.currency = currency
+        mockProps.fraction = fraction
+        vi.mocked(mockType.isNumberFormat).mockReturnValue(type === 'number-format')
+        vi.mocked(mockType.isCurrency).mockReturnValue(type === 'currency')
+        vi.mocked(mockRubberItem.getByIndex).mockImplementation((group: string) => (group === 'n' ? integerIndex : 0))
+
+        expect(maskFormat.mask.join('')).toBe(expected)
+      }
+    )
 
     it('should safely clamp negative, non-finite, and malformed fraction values to 0 without throwing RangeError', () => {
       const invalidFractions: Array<MaskProps['fraction']> = [

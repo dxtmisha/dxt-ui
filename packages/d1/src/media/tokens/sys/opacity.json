@@ -6,7 +6,7 @@
   "overlay": "{ref.opacity.8}",
   "selected": "{ref.opacity.8}",
   "disabled": "{ref.opacity.12}",
-  "border": "{ref.opacity.12}",
+  "border": "{ref.opacity.16}",
   "outline": "{ref.opacity.72}",
   "outlineMedium": "{ref.opacity.4}",
   "scrim": "{ref.opacity.32}",

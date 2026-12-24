@@ -9,6 +9,7 @@ import {
   DesignLogicAbstract,
   type DesignName,
   GeoRef,
+  getObjectNoUndefined,
   isNull
 } from '@dxtmisha/functional'
 
@@ -372,13 +373,14 @@ export class Mask extends DesignLogicAbstract<
    */
   get binds(): ConstrBind {
     const event = this.i('event')
+    const { name, ...inputAttrs } = this.props.inputAttrs ?? {}
 
     return mergeProps(
       {
         placeholder: '',
         spellcheck: false
       },
-      this.props.inputAttrs ?? {},
+      getObjectNoUndefined(inputAttrs),
       {
         type: 'text',
 
@@ -388,8 +390,10 @@ export class Mask extends DesignLogicAbstract<
         onKeyup: event.onKeyup,
         onBeforeinput: event.onBeforeinput,
         onInput: event.onInput,
+        onCompositionstart: event.onCompositionstart,
         onCompositionend: event.onCompositionend,
         onChange: event.onChange,
+        onCut: event.onCut,
         onPaste: event.onPaste,
         onClick: event.onClick,
         onScroll: this.i('scroll').onScroll,
@@ -413,7 +417,8 @@ export class Mask extends DesignLogicAbstract<
       [this.naming.getStatusClass('ltr')]: !this.props.dir && (
         type.isCurrencyOrNumber()
         || type.isDate()
-      )
+      ),
+      [this.naming.getStatusClass('outlineNone')]: this.props.outlineNone !== false
     }
   }
 
@@ -431,23 +436,26 @@ export class Mask extends DesignLogicAbstract<
       watch(
         [
           () => this.props.value,
-          () => anyToString(this.props.mask, { isArrayString: false, trim: false })
+          () => anyToString(this.props.mask, { isArrayString: false, trim: false }),
+          () => this.props.type
         ],
-        ([value, mask], [, previousMask]) => control.reset(value, mask !== previousMask)
+        ([value, mask, type], [, previousMask, previousType]) => control.reset(
+          value,
+          mask !== previousMask || type !== previousType
+        )
       ),
-      watch(control.basic, () => {
-        this.i('data').goSelection(false)
-        this.i('scroll').sync(true)
-      }),
-      watch([GeoRef.getStandard(), () => this.props.language], () => {
-        const isNumericEmpty = this.i('type').isCurrencyOrNumber()
-          && !this.i('characterLength').is()
-        const nextValue = isNumericEmpty
-          ? (this.i('format').isNegative() ? '-' : '')
-          : this.i('value').getValueCache()
-
-        control.reset(nextValue, true)
-      })
+      watch(
+        control.basic,
+        () => {
+          this.i('data').syncSelection().goSelection(false)
+          this.i('scroll').sync(true)
+        },
+        { flush: 'post' }
+      ),
+      watch(
+        [GeoRef.getStandard(), () => this.props.language],
+        this.updateByLocale
+      )
     )
   }
 
@@ -459,5 +467,26 @@ export class Mask extends DesignLogicAbstract<
   protected override readonly onUnmounted = (): void => {
     this.watchStops.forEach(stop => stop())
     this.watchStops = []
+  }
+
+  /**
+   * Resets locale-dependent mask values (date, number, currency) when locale or language changes.
+   *
+   * Сбрасывает значения локализуемых масок (дата, число, валюта) при смене локали или языка.
+   */
+  protected readonly updateByLocale = (): void => {
+    const type = this.i('type')
+
+    if (!type.isCurrencyOrNumber() && !type.isDate()) {
+      return
+    }
+
+    const isNumericEmpty = type.isCurrencyOrNumber()
+      && !this.i('characterLength').is()
+    const nextValue = isNumericEmpty
+      ? (this.i('format').isNegative() ? '-' : '')
+      : this.i('value').getValueCache()
+
+    this.i('control').reset(nextValue, true)
   }
 }

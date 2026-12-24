@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/workflow-guided-development-for-non-programmers.md",
+  "md5": "d99cbd124827545a47db84fc188083b0",
+  "name": "Task: Guided Development for a Non-Programmer",
+  "description": "Autopilot mode for a developer with no programming experience - plain-language replies, daily dependency updates, auto-started app, automatic review, tests, visual test, and safe saves. Use when project rules or the developer say the user is a non-programmer, beginner, or no-code."
+}

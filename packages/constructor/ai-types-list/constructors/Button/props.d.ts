@@ -1,25 +1,24 @@
-// md5:bb3b1d5eaddb36d4f57071df998401b4 true
-import type { ConstrHrefProps } from '@dxtmisha/functional';
-/** Token properties for Button. @keywords button token props */
+// md5:e0c6aac9befc166f533f6ac7c3b9a30a true
+import type { ConstrHrefProps } from '@dxtmicha/functional';
 type ButtonPropsToken = {
-  focus?: boolean;
-  disabled?: boolean;
-  selected?: boolean;
-  readonly?: boolean;
-  adaptive?: 'iconAlways' | 'block' | 'auto';
-  container?: boolean;
-  inverse?: boolean;
-  grid?: boolean;
-  textAlign?: 'left' | 'center' | 'right';
+    focus?: boolean;
+    disabled?: boolean;
+    selected?: boolean;
+    readonly?: boolean;
+    adaptive?: 'iconAlways' | 'block' | 'auto';
+    container?: boolean;
+    inverse?: boolean;
+    grid?: boolean;
+    textAlign?: 'left' | 'center' | 'right';
+    labelDir?: 'ltr' | 'rtl';
 };
-/** Basic properties for the Button component. @keywords button props basic */
+/** Button base properties with icon, progress, skeleton, click, href, and aria support. @keywords button props base href icon progress skeleton */
 export type ButtonPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = LabelProps & EnabledProps & IconTrailingPropsInclude<Icon> & ProgressPropsInclude<Progress> & SkeletonPropsInclude & EventClickProps & ConstrHrefProps & AriaLabelPropsInclude & {
-  /** HTML tag for the button container. */
-  tag?: 'button' | 'a' | 'span' | string;
-  /** HTML type for the button element. */
-  type?: 'button' | 'submit' | 'reset' | string;
+    /** HTML tag for the button container. @keywords button tag html */
+    tag?: 'button' | 'a' | 'span' | string;
+    /** HTML type for the button element. @keywords button type html */
+    type?: 'button' | 'submit' | 'reset' | string;
 };
-/** Incoming properties for Button. @keywords button props */
 export type ButtonProps = ButtonPropsBasic & ButtonPropsToken;
-/** Default values for Button properties. @keywords button defaults */
+/** Default Button property values. @keywords button defaults props */
 export declare const defaultsButton: {};

@@ -198,6 +198,56 @@ describe('MaskPattern', () => {
     expect(dynamicDayRule).toHaveBeenLastCalledWith(dateHarness.valueInfo.value)
   })
 
+  it('should reuse cached FieldInputCheckInclude instances when resolved patterns are unchanged', () => {
+    const dynamicDayRule = vi.fn((info?: FieldMasks) => ({
+      type: 'number',
+      min: '1',
+      max: info?.M?.value === '02' ? '28' : '31'
+    }))
+
+    const dateHarness = createHarness({
+      isDate: true,
+      datePatterns: {
+        Y: '[0-9]{4}',
+        M: { type: 'number', min: '1', max: '12' },
+        D: dynamicDayRule
+      },
+      valueInfo: {
+        M: { group: 'M', value: '01', maxLength: 2, full: true, end: true, chars: ['0', '1'] }
+      }
+    })
+
+    dateHarness.instance.onMounted()
+
+    const initialYearInput = dateHarness.instance.getInput('Y')
+    const initialMonthInput = dateHarness.instance.getInput('M')
+    const initialDayInput = dateHarness.instance.getInput('D')
+
+    // Change info without changing any resolved pattern -> all instances reused
+    dateHarness.valueInfo.value = {
+      M: { group: 'M', value: '03', maxLength: 2, full: true, end: true, chars: ['0', '3'] }
+    }
+
+    expect(dateHarness.instance.getInput('Y')).toBe(initialYearInput)
+    expect(dateHarness.instance.getInput('M')).toBe(initialMonthInput)
+    expect(dateHarness.instance.getInput('D')).toBe(initialDayInput)
+
+    // Change resolved pattern for D only -> Y and M reused, D recreated
+    dateHarness.valueInfo.value = {
+      M: { group: 'M', value: '02', maxLength: 2, full: true, end: true, chars: ['0', '2'] }
+    }
+
+    expect(dateHarness.instance.getInput('Y')).toBe(initialYearInput)
+    expect(dateHarness.instance.getInput('M')).toBe(initialMonthInput)
+    expect(dateHarness.instance.getInput('D')).not.toBe(initialDayInput)
+    expect(dateHarness.instance.getInput('D')?.pattern).toEqual({ type: 'number', min: '1', max: '28' })
+
+    // Unmount clears cache so remount creates fresh instances
+    dateHarness.instance.onUnmounted()
+    dateHarness.instance.onMounted()
+    expect(dateHarness.instance.getInput('Y')).not.toBe(initialYearInput)
+  })
+
   it('should keep state isolated across separate instances', () => {
     const first = createHarness({ specialItems: ['a'], specialPatterns: { a: '[0-9]' } })
     const second = createHarness({ specialItems: ['b'], specialPatterns: { b: '[a-z]' } })

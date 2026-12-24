@@ -485,6 +485,26 @@ export class Datetime {
   }
 
   /**
+   * Returns localized date and time formatting parts.
+   *
+   * Возвращает локализованные части форматирования даты и времени.
+   * @param type type of date format for output / тип формата даты вывода
+   * @param styleOptions month representation or Intl formatting options / представление месяца или опции форматирования Intl
+   * @returns list of formatted date and time parts / список частей отформатированной даты и времени
+   */
+  localeToParts(
+    type: GeoDate = this.type,
+    styleOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions
+  ): Intl.DateTimeFormatPart[] {
+    return this.getIntl().dateToParts(
+      this.date,
+      type,
+      styleOptions,
+      this.hour24
+    )
+  }
+
+  /**
    * Returns the formatted year.
    *
    * Возвращает отформатированный год.

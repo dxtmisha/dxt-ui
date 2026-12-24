@@ -1,10 +1,10 @@
-// md5:53d325a48c79c4ecc2c51c70af543944 true
-import { type CellPropsBasic } from '@dxtmisha/constructor/Cell';
-
+// md5:09713d230bd7a2fa4da3debd839c9795 true
+import { type CellPropsBasic } from '@dxtmira/constructor/Cell';
 export declare const propsValues: {
     dividerLabel: string[];
     padding: string[];
 };
+/** Token flags supported by Cell props. @keywords cell props token */
 type PropsToken = {
     focus?: boolean;
     selected?: boolean;
@@ -15,10 +15,10 @@ type PropsToken = {
     divider?: boolean;
     dividerLabel?: 'always' | 'none' | 'adaptiveSm' | 'adaptiveMd' | 'adaptiveLg' | 'adaptiveXl' | 'adaptive2xl' | 'containerSm' | 'containerMd' | 'containerLg' | 'containerXl' | 'container2xl';
     iconTop?: boolean;
-    padding?: 'sm' | 'md' | 'lg' | 'ySm' | 'yMd' | 'yLg' | 'none';
     paddingByIndent?: boolean;
+    padding?: 'sm' | 'md' | 'lg' | 'ySm' | 'yMd' | 'yLg' | 'none';
 };
-/** Component properties for Cell. @keywords cell, props */
+/** Incoming Cell component props combining base props and token flags. @keywords cell props properties */
 export type CellProps = CellPropsBasic<IconProps, ProgressProps> & PropsToken;
-/** Default property values. @keywords defaults */
+/** Empty default values for Cell props. @keywords cell defaults */
 export declare const defaults: Record<never, never>;

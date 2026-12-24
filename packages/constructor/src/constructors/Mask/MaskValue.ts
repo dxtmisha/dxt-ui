@@ -22,6 +22,10 @@ import type { MaskProps } from './props'
 export class MaskValue extends DesignLifecycleAbstract {
   /** Cached previous group info for date locale updates / Кэшированная предыдущая информация о группах для смены локали даты */
   protected infoCache?: FieldMasks
+  /** Last evaluated date group info / Последняя вычисленная информация о группах даты */
+  protected lastDateInfo?: FieldMasks
+  /** Last evaluated date mask signature / Последняя сигнатура маски даты */
+  protected lastDateMaskKey?: string
 
   /**
    * Constructor
@@ -50,9 +54,10 @@ export class MaskValue extends DesignLifecycleAbstract {
   /** Receiving a list with information about standard values / Получение списка с информацией о стандартных значениях */
   readonly info = computed<FieldMasks>(() => {
     const standard = this.valueBasic().chars.value
-    const data: FieldMasks = {}
+    const mask = this.mask().item.value
+    const data: FieldMasks = Object.create(null)
 
-    this.mask().item.value.forEach((char, index) => {
+    mask.forEach((char, index) => {
       if (this.special().isSpecial(char)) {
         const value = this.add(data, char)
 
@@ -70,6 +75,28 @@ export class MaskValue extends DesignLifecycleAbstract {
       }
     })
 
+    if (this.type().isDate()) {
+      const maskKey = mask.join('')
+
+      if (
+        this.lastDateMaskKey !== undefined
+        && maskKey !== this.lastDateMaskKey
+      ) {
+        this.infoCache = this.lastDateInfo && this.isFullInfo(this.lastDateInfo)
+          ? this.lastDateInfo
+          : undefined
+      } else {
+        this.infoCache = undefined
+      }
+
+      this.lastDateMaskKey = maskKey
+      this.lastDateInfo = data
+    } else {
+      this.infoCache = undefined
+      this.lastDateMaskKey = undefined
+      this.lastDateInfo = undefined
+    }
+
     return data
   })
 
@@ -81,7 +108,13 @@ export class MaskValue extends DesignLifecycleAbstract {
 
   /** Checks if the mask is fully filled by length / Проверяет, полностью ли заполнена маска по длине */
   readonly isEnd = computed<boolean>(() => {
-    for (const item of Object.values(this.info.value)) {
+    const items = Object.values(this.info.value)
+
+    if (items.length === 0) {
+      return false
+    }
+
+    for (const item of items) {
       if (!item.end) {
         return false
       }
@@ -104,8 +137,10 @@ export class MaskValue extends DesignLifecycleAbstract {
     let data = ''
 
     for (let index = 0; index < maskLength; index++) {
-      if (index < basicLength) {
-        data += basic[index]
+      const char = index < basicLength ? basic[index] : undefined
+
+      if (char !== undefined && char !== MASK_CHAR_DELETE) {
+        data += char
       } else if (mask[index]) {
         const defaultValue = this.special().getDefault(mask[index])
 
@@ -157,27 +192,47 @@ export class MaskValue extends DesignLifecycleAbstract {
    * @returns cached or current formatted value / кэшированное или текущее отформатированное значение
    */
   getValueCache(): string {
-    if (this.infoCache && this.isFullInfo(this.infoCache)) {
-      return this.getValue(this.infoCache)
+    if (this.type().isDate()) {
+      const info = this.info.value
+
+      if (
+        this.infoCache
+        && this.isFullInfo(this.infoCache)
+      ) {
+        return this.getValue(this.infoCache)
+      }
+
+      return this.getValue(info)
     }
 
     return this.item.value
   }
 
   /**
-   * Setup lifecycle watchers on mount.
+   * Keeps computed date mask tracking warm when mounted so post-mount reactive edits update lastDateInfo cleanly.
    *
-   * Инициализация наблюдателей при монтировании компонента.
+   * Поддерживает актуальность расчёта маски даты при монтировании, чтобы реактивные правки обновляли lastDateInfo.
    */
   override readonly onMounted = (): void => {
     this.stopWatch()
     this.registerWatch(
-      watch(this.info, (_, previousInfo) => {
-        if (this.type().isDate()) {
-          this.infoCache = previousInfo
-        }
-      })
+      watch(
+        this.info,
+        () => undefined,
+        { immediate: true }
+      )
     )
+  }
+
+  /**
+   * Clears cached date info on unmount.
+   *
+   * Очищает кэшированную информацию о дате при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.infoCache = undefined
+    this.lastDateInfo = undefined
+    this.lastDateMaskKey = undefined
   }
 
   /**
@@ -188,7 +243,13 @@ export class MaskValue extends DesignLifecycleAbstract {
    * @returns true if every group in info is marked full / true, если каждая группа в info заполнена
    */
   protected isFullInfo(info: FieldMasks): boolean {
-    for (const item of Object.values(info)) {
+    const items = Object.values(info)
+
+    if (items.length === 0) {
+      return false
+    }
+
+    for (const item of items) {
       if (!item.full) {
         return false
       }

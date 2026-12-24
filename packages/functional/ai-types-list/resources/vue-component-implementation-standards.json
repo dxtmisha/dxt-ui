@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-component-implementation-standards.md",
-  "md5": "bf594bd9769e69680cb99ce774640480",
+  "md5": "6626be2544028bf3ad11eb1eb0074e46",
   "name": "Vue Component Implementation & Layout Standards",
   "description": "Mandatory standards for any Vue 3 component or UI view (`<script setup lang=\"ts\">`, BEM, RTL/LTR CSS, SSR safety, i18n, accessibility, `npm run component`/`npm run library`). Use when designing, creating, laying out, or refactoring components. For the whole process use `@dxtmisha/functional:vue-component-development-cycle.md`."
 }

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from 'vitest'
 import { computed, ref } from 'vue'
 import * as functional from '@dxtmisha/functional'
@@ -85,6 +86,7 @@ describe('MaskEvent', () => {
       add: vi.fn().mockReturnValue(true),
       pop: vi.fn().mockReturnThis(),
       reset: vi.fn().mockReturnThis(),
+      flushBuffer: vi.fn().mockReturnValue(false),
       extra: vi.fn((chars: readonly string[]) => [...chars])
     } as unknown as MaskData
 
@@ -138,15 +140,21 @@ describe('MaskEvent', () => {
     expect(mockData.reset).toHaveBeenCalledWith('123.45')
   })
 
-  it('should handle onBlur and emit blur', () => {
+  it('should handle onBlur, flush buffered characters, and emit change when flushed', () => {
     const blurEvent = new FocusEvent('blur')
     Object.defineProperty(blurEvent, 'target', { value: inputElement })
 
     maskEvent.onBlur(blurEvent)
 
+    expect(mockData.flushBuffer).toHaveBeenCalledTimes(1)
     expect(mockFocus.out).toHaveBeenCalled()
     expect(mockEmit.set).toHaveBeenCalledWith('blur', blurEvent)
     expect(mockEmit.go).toHaveBeenCalled()
+
+    vi.mocked(mockEmit.setType).mockClear()
+    vi.mocked(mockData.flushBuffer).mockReturnValueOnce(true)
+    maskEvent.onBlur(blurEvent)
+    expect(mockEmit.setType).toHaveBeenCalledWith('change')
   })
 
   it('should handle onKeydown for Backspace and regular single character input including selection replacement', () => {
@@ -242,15 +250,69 @@ describe('MaskEvent', () => {
     expect(mockData.pop).not.toHaveBeenCalled()
     expect(writeSpy).not.toHaveBeenCalled()
 
-    // Active range selection (start !== end): cuts selected slice
+    // Active range selection (start !== end): cuts selected slice and stops native cut
     inputElement.selectionStart = 0
     inputElement.selectionEnd = 2
-    const rangeCutEvent = new KeyboardEvent('keydown', { key: 'x', ctrlKey: true })
+    const rangeCutEvent = new KeyboardEvent('keydown', { key: 'x', ctrlKey: true, cancelable: true })
     Object.defineProperty(rangeCutEvent, 'target', { value: inputElement })
 
     maskEvent.onKeydown(rangeCutEvent)
+    expect(rangeCutEvent.defaultPrevented).toBe(true)
     expect(mockData.pop).toHaveBeenCalledWith(0, 2)
     expect(writeSpy).toHaveBeenCalledWith('12')
+
+    // Ctrl+Alt+X (AltGr+X) must NOT trigger cut
+    vi.mocked(mockData.pop).mockClear()
+    writeSpy.mockClear()
+    const altGrCutEvent = new KeyboardEvent('keydown', { key: 'x', ctrlKey: true, altKey: true, cancelable: true })
+    Object.defineProperty(altGrCutEvent, 'target', { value: inputElement })
+
+    maskEvent.onKeydown(altGrCutEvent)
+    expect(altGrCutEvent.defaultPrevented).toBe(false)
+    expect(mockData.pop).not.toHaveBeenCalled()
+    expect(writeSpy).not.toHaveBeenCalled()
+  })
+
+  it('should handle onCut for context menu / Shift+Delete selection cut and ignore collapsed, stopped, or blocked events', () => {
+    const writeSpy = vi.spyOn(functional, 'writeClipboardData').mockResolvedValue(undefined)
+
+    // Collapsed caret: no-op
+    inputElement.selectionStart = 1
+    inputElement.selectionEnd = 1
+    const collapsedCut = new Event('cut', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(collapsedCut, 'target', { value: inputElement })
+    maskEvent.onCut(collapsedCut)
+    expect(collapsedCut.defaultPrevented).toBe(false)
+    expect(mockData.pop).not.toHaveBeenCalled()
+    expect(writeSpy).not.toHaveBeenCalled()
+
+    // Already stopped event: no-op
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 2
+    const stoppedCut = new Event('cut', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(stoppedCut, 'target', { value: inputElement })
+    eventStopPropagation(stoppedCut)
+    maskEvent.onCut(stoppedCut)
+    expect(mockData.pop).not.toHaveBeenCalled()
+
+    // Active selection cut
+    const activeCut = new Event('cut', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(activeCut, 'target', { value: inputElement })
+    maskEvent.onCut(activeCut)
+    expect(activeCut.defaultPrevented).toBe(true)
+    expect(mockData.pop).toHaveBeenCalledWith(0, 2)
+    expect(writeSpy).toHaveBeenCalledWith('12')
+
+    // Disabled input blocks cut
+    vi.mocked(mockData.pop).mockClear()
+    writeSpy.mockClear()
+    inputElement.disabled = true
+    const disabledCut = new Event('cut', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(disabledCut, 'target', { value: inputElement })
+    maskEvent.onCut(disabledCut)
+    expect(disabledCut.defaultPrevented).toBe(false)
+    expect(mockData.pop).not.toHaveBeenCalled()
+    expect(writeSpy).not.toHaveBeenCalled()
   })
 
   it('should handle onKeyup for arrow keys and onClick including right-alignment and start clamping', () => {
@@ -289,6 +351,63 @@ describe('MaskEvent', () => {
 
     expect(beforeInputEvent.defaultPrevented).toBe(true)
     expect(mockEmit.set).toHaveBeenCalledWith('input', beforeInputEvent)
+  })
+
+  it('should not swallow subsequent non-keyboard beforeinput after navigation/service keys, blur, focus, or a consumed cancelable beforeinput', () => {
+    for (const key of ['ArrowRight', 'Shift', 'Tab', 'Enter', 'Escape', 'F1', 'Dead']) {
+      vi.mocked(mockEmit.set).mockClear()
+      const navKey = new KeyboardEvent('keydown', { key })
+      Object.defineProperty(navKey, 'target', { value: inputElement })
+      maskEvent.onKeydown(navKey)
+
+      const dropBeforeInput = new InputEvent('beforeinput', {
+        cancelable: true,
+        inputType: 'insertFromDrop',
+        data: '9'
+      })
+      Object.defineProperty(dropBeforeInput, 'target', { value: inputElement })
+      maskEvent.onBeforeinput(dropBeforeInput)
+
+      expect(dropBeforeInput.defaultPrevented).toBe(false)
+      expect(mockEmit.set).not.toHaveBeenCalledWith('input', dropBeforeInput)
+    }
+
+    // Backspace followed by blur must not swallow beforeinput after refocus
+    const backspaceKey = new KeyboardEvent('keydown', { key: 'Backspace' })
+    Object.defineProperty(backspaceKey, 'target', { value: inputElement })
+    maskEvent.onKeydown(backspaceKey)
+
+    const blurEvent = new FocusEvent('blur')
+    Object.defineProperty(blurEvent, 'target', { value: inputElement })
+    maskEvent.onBlur(blurEvent)
+
+    const focusEvent = new FocusEvent('focus')
+    Object.defineProperty(focusEvent, 'target', { value: inputElement })
+    maskEvent.onFocus(focusEvent)
+
+    const replacementAfterBlur = new InputEvent('beforeinput', {
+      cancelable: true,
+      inputType: 'insertReplacementText',
+      data: '9'
+    })
+    Object.defineProperty(replacementAfterBlur, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(replacementAfterBlur)
+    expect(replacementAfterBlur.defaultPrevented).toBe(false)
+
+    // Consumed cancelable beforeinput must clear isKeydown so a second beforeinput is not swallowed
+    const digitKey = new KeyboardEvent('keydown', { key: '5' })
+    Object.defineProperty(digitKey, 'target', { value: inputElement })
+    maskEvent.onKeydown(digitKey)
+
+    const firstBeforeInput = new InputEvent('beforeinput', { cancelable: true, data: '5' })
+    Object.defineProperty(firstBeforeInput, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(firstBeforeInput)
+    expect(firstBeforeInput.defaultPrevented).toBe(true)
+
+    const secondBeforeInput = new InputEvent('beforeinput', { cancelable: true, inputType: 'deleteByCut' })
+    Object.defineProperty(secondBeforeInput, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(secondBeforeInput)
+    expect(secondBeforeInput.defaultPrevented).toBe(false)
   })
 
   it('should suppress input emission on beforeinput for no-op Delete/Backspace while still blocking native edit', () => {
@@ -428,6 +547,125 @@ describe('MaskEvent', () => {
     await Promise.resolve()
     expect(mockData.add).not.toHaveBeenCalled()
     expect(mockEmit.set).not.toHaveBeenCalledWith('paste', asyncPaste)
+
+    // Clear stale isPaste on onBlur / onFocus so pending paste never swallows subsequent input or applies stale data
+    inputElement.readOnly = false
+    vi.mocked(mockData.add).mockClear()
+    vi.mocked(mockData.reset).mockClear()
+    vi.mocked(mockEmit.set).mockClear()
+    let resolveBlurredPaste!: (text: string) => void
+    clipboardSpy.mockReturnValueOnce(new Promise<string>((resolve) => {
+      resolveBlurredPaste = resolve
+    }))
+    const pasteBeforeBlur = new Event('paste', { cancelable: true }) as ClipboardEvent
+    Object.defineProperty(pasteBeforeBlur, 'target', { value: inputElement })
+    maskEvent.onPaste(pasteBeforeBlur)
+
+    const blurDuringPaste = new FocusEvent('blur')
+    Object.defineProperty(blurDuringPaste, 'target', { value: inputElement })
+    maskEvent.onBlur(blurDuringPaste)
+
+    const focusAfterPasteBlur = new FocusEvent('focus')
+    Object.defineProperty(focusAfterPasteBlur, 'target', { value: inputElement })
+    maskEvent.onFocus(focusAfterPasteBlur)
+
+    const typedAfterFocus = new InputEvent('input', { data: '7', inputType: 'insertText' })
+    Object.defineProperty(typedAfterFocus, 'target', { value: inputElement })
+    inputElement.value = '7'
+    maskEvent.onInput(typedAfterFocus)
+    expect(mockData.reset).toHaveBeenCalledWith('7')
+
+    resolveBlurredPaste('88')
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(mockData.add).not.toHaveBeenCalled()
+    expect(mockEmit.set).not.toHaveBeenCalledWith('paste', pasteBeforeBlur)
+  })
+
+  it('should suppress input and blur change when onKeydown single char is rejected or static selection deletion is a no-op', () => {
+    vi.mocked(mockData.add).mockReturnValueOnce(false)
+    inputElement.selectionStart = 1
+    inputElement.selectionEnd = 1
+
+    const invalidKeydown = new KeyboardEvent('keydown', { key: 'a' })
+    Object.defineProperty(invalidKeydown, 'target', { value: inputElement })
+    maskEvent.onKeydown(invalidKeydown)
+
+    const beforeInvalidInput = new InputEvent('beforeinput', { cancelable: true, data: 'a' })
+    Object.defineProperty(beforeInvalidInput, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(beforeInvalidInput)
+
+    expect(beforeInvalidInput.defaultPrevented).toBe(true)
+    expect(mockEmit.set).not.toHaveBeenCalledWith('input', beforeInvalidInput)
+
+    const blurAfterInvalid = new FocusEvent('blur')
+    Object.defineProperty(blurAfterInvalid, 'target', { value: inputElement })
+    maskEvent.onBlur(blurAfterInvalid)
+    expect(mockEmit.setType).not.toHaveBeenCalledWith('change')
+
+    // Range Backspace over static prefix only (control.basic unchanged)
+    vi.mocked(mockEmit.set).mockClear()
+    controlBasicValue.value = '+7 ('
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 3
+    const prefixRangeBackspace = new KeyboardEvent('keydown', { key: 'Backspace' })
+    Object.defineProperty(prefixRangeBackspace, 'target', { value: inputElement })
+    maskEvent.onKeydown(prefixRangeBackspace)
+
+    const beforePrefixBackspace = new InputEvent('beforeinput', { cancelable: true, inputType: 'deleteContentBackward' })
+    Object.defineProperty(beforePrefixBackspace, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(beforePrefixBackspace)
+    expect(beforePrefixBackspace.defaultPrevented).toBe(true)
+    expect(mockEmit.set).not.toHaveBeenCalledWith('input', beforePrefixBackspace)
+
+    // Backspace at (0, 0) must not leave stale key state that swallows insertFromDrop
+    inputElement.selectionStart = 0
+    inputElement.selectionEnd = 0
+    const startBackspace = new KeyboardEvent('keydown', { key: 'Backspace' })
+    Object.defineProperty(startBackspace, 'target', { value: inputElement })
+    maskEvent.onKeydown(startBackspace)
+
+    const dropAfterBackspace = new InputEvent('beforeinput', {
+      cancelable: true,
+      inputType: 'insertFromDrop',
+      data: '9'
+    })
+    Object.defineProperty(dropAfterBackspace, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(dropAfterBackspace)
+    expect(dropAfterBackspace.defaultPrevented).toBe(false)
+
+    // Delete on an already-deleted slot where control.basic does not change must skip input
+    vi.mocked(mockEmit.set).mockClear()
+    vi.mocked(mockSelection.getFirst).mockReturnValue(0)
+    vi.mocked(mockSelection.getNextKey).mockReturnValueOnce(1)
+    vi.mocked(mockValueBasic.getLength).mockReturnValue(5)
+    controlBasicValue.value = 'A_-12'
+    inputElement.selectionStart = 1
+    inputElement.selectionEnd = 1
+    const noopSlotDelete = new KeyboardEvent('keydown', { key: 'Delete' })
+    Object.defineProperty(noopSlotDelete, 'target', { value: inputElement })
+    maskEvent.onKeydown(noopSlotDelete)
+
+    const beforeNoopSlotDelete = new InputEvent('beforeinput', { cancelable: true, inputType: 'deleteContentForward' })
+    Object.defineProperty(beforeNoopSlotDelete, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(beforeNoopSlotDelete)
+    expect(beforeNoopSlotDelete.defaultPrevented).toBe(true)
+    expect(mockEmit.set).not.toHaveBeenCalledWith('input', beforeNoopSlotDelete)
+
+    // Releasing key via onKeyup clears pending isKeydown/skipChange state
+    maskEvent.onKeydown(noopSlotDelete)
+    const noopKeyup = new KeyboardEvent('keyup', { key: 'Delete' })
+    Object.defineProperty(noopKeyup, 'target', { value: inputElement })
+    maskEvent.onKeyup(noopKeyup)
+
+    const replacementAfterKeyup = new InputEvent('beforeinput', {
+      cancelable: true,
+      inputType: 'insertReplacementText',
+      data: '7'
+    })
+    Object.defineProperty(replacementAfterKeyup, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(replacementAfterKeyup)
+    expect(replacementAfterKeyup.defaultPrevented).toBe(false)
   })
 
   it('should handle onAnimationstart for browser autofill', () => {
@@ -576,6 +814,46 @@ describe('MaskEvent', () => {
     expect(mockEmit.set).toHaveBeenCalledWith('input', compositionEndEvent)
   })
 
+  it('should track compositionstart even when event.isComposing is false (Safari IME) and clear on compositionend or blur', () => {
+    const startEvent = new CompositionEvent('compositionstart', { data: '' })
+    Object.defineProperty(startEvent, 'target', { value: inputElement })
+    maskEvent.onCompositionstart(startEvent)
+
+    const safariKeydown = new KeyboardEvent('keydown', { key: 'a', isComposing: false })
+    Object.defineProperty(safariKeydown, 'target', { value: inputElement })
+    maskEvent.onKeydown(safariKeydown)
+
+    const safariBeforeInput = new InputEvent('beforeinput', { cancelable: true, data: 'ă', isComposing: false })
+    Object.defineProperty(safariBeforeInput, 'target', { value: inputElement })
+    maskEvent.onBeforeinput(safariBeforeInput)
+
+    const safariInput = new InputEvent('input', { data: 'ă', isComposing: false })
+    Object.defineProperty(safariInput, 'target', { value: inputElement })
+    maskEvent.onInput(safariInput)
+
+    expect(safariBeforeInput.defaultPrevented).toBe(false)
+    expect(mockData.add).not.toHaveBeenCalled()
+    expect(mockData.reset).not.toHaveBeenCalled()
+
+    inputElement.value = 'ă'
+    const endEvent = new CompositionEvent('compositionend', { data: 'ă' })
+    Object.defineProperty(endEvent, 'target', { value: inputElement })
+    maskEvent.onCompositionend(endEvent)
+    expect(mockData.reset).toHaveBeenCalledWith('ă')
+
+    // compositionstart followed by blur clears composing flag
+    vi.mocked(mockData.reset).mockClear()
+    maskEvent.onCompositionstart(startEvent)
+    const blurEvent = new FocusEvent('blur')
+    Object.defineProperty(blurEvent, 'target', { value: inputElement })
+    maskEvent.onBlur(blurEvent)
+
+    const postBlurInput = new InputEvent('input', { data: '5', inputType: 'insertReplacementText' })
+    Object.defineProperty(postBlurInput, 'target', { value: inputElement })
+    maskEvent.onInput(postBlurInput)
+    expect(mockData.reset).toHaveBeenCalledWith('ă')
+  })
+
   it.each([
     { state: 'readOnly' as const },
     { state: 'disabled' as const }
@@ -648,6 +926,8 @@ describe('MaskEvent', () => {
     expectTypeOf(maskEvent.onBeforeinput).toEqualTypeOf<(event: InputEvent) => void>()
     expectTypeOf(maskEvent.onInput).toEqualTypeOf<(event: InputEvent) => void>()
     expectTypeOf(maskEvent.onPaste).toEqualTypeOf<(event: ClipboardEvent) => void>()
+    expectTypeOf(maskEvent.onCut).toEqualTypeOf<(event: ClipboardEvent) => void>()
+    expectTypeOf(maskEvent.onCompositionstart).toEqualTypeOf<(event: CompositionEvent) => void>()
     expectTypeOf(maskEvent.onCompositionend).toEqualTypeOf<(event: CompositionEvent) => void>()
     expectTypeOf(maskEvent.onChange).toEqualTypeOf<(event: Event) => void>()
     expectTypeOf(maskEvent.onAnimationstart).toEqualTypeOf<(event: AnimationEvent) => void>()

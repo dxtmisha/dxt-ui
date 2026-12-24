@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/d1-color-tokens-palettes-and-dark-mode.md",
-  "md5": "6b2a53aed3f47b20dd5e3604483903c0",
+  "md5": "714b58650b11635f67108a412ceedee2",
   "name": "Colors, Palettes & Utility Classes (`@dxtmisha/d1`)",
   "description": "@dxtmisha/d1 color tokens (--d1-sys-palette-*, --d1-sys-background-*, --d1-sys-opacity-*), dark mode (.d1-dark), dynamic palettes (.d1-palette--*) and color utility classes. Use when choosing or applying colors, palettes, opacity, or dark mode with D1 tokens."
 }

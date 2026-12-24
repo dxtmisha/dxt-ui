@@ -1,7 +1,7 @@
 # Тест-кейсы: `Mask` (`D1Mask`)
 
 - **Целевой компонент:** `D1Mask` (`packages/d1/src/components/Ui/Mask/D1Mask.vue`) → `MaskDesign` / `Mask` (`packages/constructor/src/constructors/Mask/`)
-- **Стенд:** `http://localhost:3001/component-mask` (`packages/demo/src/pages/components/DemoMaskPage.vue`)
+- **Стенд:** `http://localhost:3000/component-mask` (`packages/demo/src/pages/components/DemoMaskPage.vue`)
 - **Спецификация и правила:** `packages/functional/ai-resources/test-browser-visual-and-functional-testing.md`, `packages/constructor/ai-resources/constructor-component-visual-testing.md`
 - **Примечание:** Обязателен реальный пользовательский ввод (клик, набор с клавиатуры, выделение, замена, `Backspace`/`Delete`, очистка и повторный ввод, смена локали) с проверкой видимого значения, положения курсора, живого `DemoValue`, событий и валидации после каждого шага.
 
@@ -15,7 +15,8 @@
 - Steps:
   1. Проверить верхний блок `Standard & Multi-Pattern Masks`, `Visibility, Alignment & Direction`, `Date & Time Masks`, `Number & Currency Masks`.
   2. Измерить `boundingBox` и вычисленные стили `.d1-mask`, `.d1-mask__input`, `.d1-mask__character`.
-- Expected result: Все группы отображаются без наложений, обрезаний и сдвига; плейсхолдеры видны при `visible: true`, скрыты при `visible: false`, частично видны при `visiblePartly: true`; `align` (`left`/`center`/`right`) и `dir` (`ltr`/`rtl`) соответствуют классам; `number-format` и `currency` выровнены по концу (`--end`).
+  3. Проверить атрибуты `<input>` у полей с `name` (`phone-empty`, `phone-filled`, `rubber-field`, `account-code`, `external-account`): видимый `<input type="text">` не имеет атрибута `name`, а скрытый `<input type="hidden">` содержит `name` и не имеет `disabled`.
+- Expected result: Все группы отображаются без наложений, обрезаний и сдвига; плейсхолдеры видны при `visible: true`, скрыты при `visible: false`, частично видны при `visiblePartly: true`; `align` (`left`/`center`/`right`) и `dir` (`ltr`/`rtl`) соответствуют классам; `number-format` и `currency` выровнены по концу (`--end`); `name` присутствует только на скрытом `<input type="hidden">`.
 - Evidence: Скриншот `TC-VIS-001-chromium-1440x900-light.png` + измерения геометрии и стилей.
 
 ### [TC-VIS-002] Переключение на тёмную тему (Dark, Desktop 1440×900)
@@ -51,8 +52,10 @@
   1. Ввести `9991234567` в `Empty phone mask` с клавиатуры. Проверить `+7 (999) 123-45-67`.
   2. Установить курсор перед `-` (после `123`) и нажать `Delete`. Проверить удаление `4` без удаления `-` и смещения последующих цифр.
   3. Установить курсор перед префиксом `+7` (позиция `0`) и нажать `Delete`. Проверить, что `+7 (` не повреждён.
-  4. В `Group save enabled` (`123-456`) выделить и удалить цифру в первой группе (`Backspace`). Проверить, что вторая группа `456` сохраняется (появляется плейсхолдер).
-  5. В `Group save disabled` (`123-456`) удалить цифру в первой группе. Проверить сдвиг символов без сохранения границы группы.
+  4. Выделить сегмент телефонной маски, выполнить `Cut` (`Meta+x` / `Ctrl+x`) и убедиться в корректном удалении без сдвига хвостовой части; также нажать `Alt+Meta+x` / `Ctrl+Alt+x` и убедиться, что вырезание игнорируется (`!altKey`).
+  5. Вставить смешанную строку `'ab12cd34'` в числовую/телефонную маску и проверить фильтрацию недопустимых символов через `data().extra()`.
+  6. В `Group save enabled` (`123-456`) выделить и удалить цифру в первой группе (`Backspace`). Проверить, что вторая группа `456` сохраняется (появляется плейсхолдер).
+  7. В `Group save disabled` (`123-456`) удалить цифру в первой группе. Проверить сдвиг символов без сохранения границы группы.
 - Expected result: Живой `DemoValue`, DOM `input.value` и оверлей `.d1-mask__character` синхронны на каждом шаге.
 - Evidence: Значения DOM и `DemoValue` после каждого шага.
 
@@ -115,10 +118,13 @@
 - Preconditions: Соответствующие карточки на `/component-mask`
 - Steps:
   1. `Rubber mask`: ввести `123.45` → проверить `123-45` и `rubberValue`.
-  2. `RegExp hex match` / `String letter match`: попробовать ввести недопустимый символ (`z` в hex, `1` в letters) — должен быть проигнорирован.
-  3. `Pattern validation error state` (`[6-9]{3}`, `123`) и `Global check pattern` (`^1234$`, `1299`): проверить наличие `--error`; после ввода `1234` в `Global check pattern` ошибки снимаются (`0` `--error`).
-  4. `Function check pattern mask`: ввести `9999` → `checkStatus = Invalid`; заменить на `1234` → `checkStatus = Valid`.
-  5. `Full only mask`: ввести `12` → `DemoValue` пустой; допечатать `34` → `DemoValue = 1234`.
+  2. `Rubber transition multi-group mask` (`*-n-n`): ввести `12` и затем набрать или вставить `'-ab'` → проверить `12-a-b` без повторного перескока курсора (`rubberTransition` срабатывает однократно и сбрасывается после коммита следующей группы).
+  3. `Empty view fallback mask` (`view=""`) и `Empty special mask` (`special=""`): убедиться, что `view=""` отображает плейсхолдер `'___-___'`, а `special=""` рендерит шаблон без ошибок.
+  4. `RegExp hex match` / `String letter match`: попробовать ввести недопустимый символ (`z` в hex, `1` в letters) — должен быть проигнорирован.
+  5. `Pattern validation error state` (`[6-9]{3}`, `123`) и `Global check pattern` (`^1234$`, `1299`): проверить наличие `--error`; после ввода `1234` в `Global check pattern` ошибки снимаются (`0` `--error`).
+  6. `Function check pattern mask`: ввести `9999` → `checkStatus = Invalid`; заменить на `1234` → `checkStatus = Valid`.
+  7. `Full only mask`: ввести `12` → `DemoValue` пустой; допечатать `34` → `DemoValue = 1234`.
+  8. `Combined groups + fullOnly + groupSave + outlineNone false` (`***-###`, `'*'` pattern `[1-9][0-9]{2}`): ввести `'012'` (ошибка первой группы) → проверить `combinedStatus: Invalid / full=false` и пустое значение `combinedSafe` (а не `full=undefined` и утечка в модель).
 - Expected result: Все правила валидации, фильтрации и `fullOnly` работают строго по контракту.
 - Evidence: Состояния DOM и `DemoValue`.
 
@@ -128,7 +134,7 @@
 - Environment: Chromium, 1440×900
 - Preconditions: Карточки `Blocked States`, `Form Integration & Validation`, `Exposed API Controls`, `Events`, `Lifecycle`
 - Steps:
-  1. В `Readonly mask input` попробовать набрать `9` и `Backspace` — значение должно остаться `654-321`. Проверить `disabled` атрибут у `Disabled mask input`.
+  1. В `Readonly mask input` попробовать набрать `9`, `Backspace`, `Paste` и `Cut` — значение должно остаться `654-321`. Проверить `disabled` атрибут и блокировку изменений у `Disabled mask input`.
   2. В `Form Integration & Validation` ввести `123456`, нажать `Submit Form` → проверить `formStatus = Submitted (valid)` и `formData` содержит `account-code`. Нажать `Reset Form` → проверить сброс.
   3. В `Exposed API Controls` нажать `Read Values`, `Set 987654`, `Set Empty`, `Clear`, `Focus Mask` (`toFocus() -> focused=true`, `document.activeElement` — `input` этой маски).
   4. В `Events` сфокусироваться, ввести цифру, нажать `Set Sample Value`, нажать `Trigger Reset` → проверить обновление `event` и `payload`.
@@ -189,3 +195,91 @@
   1. Зафиксировать все `console.error`, `console.warn`, `pageerror` и неуспешные сетевые запросы (4xx/5xx) за всю сессию.
 - Expected result: `0` ошибок рантайма, `0` предупреждений Vue, `0` ошибок сети (кроме ожидаемых dev-индикаций, если есть).
 - Evidence: Полный лог консоли и сети в отчёте.
+
+---
+
+## Расширенные комбинаторные и граничные кейсы
+
+### [TC-VIS-004] Minimal Smoke Reference & Interactive Combinations Playground (смешивание пропсов)
+- Priority: P1
+- Requirement: Покрытие комбинаций `type` × `language` × `currency` × `fraction` × `align` × `dir` × `outlineNone` × `visible`/`visiblePartly` × `fullOnly`/`groupSave`
+- Environment: Chromium, 1440×900, Light/Dark
+- Preconditions: Секции `Minimal Smoke Reference`, `Interactive Combinations Playground` и `Visibility, Alignment, Direction & Outline Matrix`
+- Steps:
+  1. Проверить рендер минимального `<D1Mask mask="***-***" />`.
+  2. В Playground переключить `type:text` → сменить локаль `en-US` → `ru-RU` → `th-TH` и убедиться, что `type="text"` не переформатирует и не затирает текущее значение (`updateByLocale` guard); затем переключить `type:currency` (`currency:BHD`, `ru-RU`/`ar-EG`) → `type:date` (`th-TH`) → обратно `type:number-format` (`frac:10`); переключать `align`, `dir`, `visible`, `partly`, `outlineNone`, `disabled`/`readonly`; проверить `Read Playground`, `Set '' (empty)`, `Clear Playground`.
+  3. Проверить комбинированные фиксированные карточки (`rubber` + `alpha` + `#` + `fullOnly` + `groupSave`, `special + pattern + groupSave + fullOnly + outlineNone=false`, `align × dir × visiblePartly`).
+- Expected result: При переключении типов/локалей старый кэш даты/валюты не протекает в другой тип, все комбинации классов и выравниваний корректны.
+- Evidence: Классы, значения DOM и `mixBasic`/`mixValidation`.
+
+### [TC-INT-008] ISO 4217 валюты (`VND`/`JPY`/`BHD`/`EGP`), `fraction: 10` и не-латинские числа (`ar-EG`/`fa-IR`/`bn-BD`)
+- Priority: P0
+- Requirement: Точные minor units валют, отсутствие IEEE 754 артефактов и поддержка не-латинских цифр
+- Environment: Chromium, 1440×900
+- Preconditions: Карточки в секции `Number & Currency Masks`
+- Steps:
+  1. Ввести цифры в `Currency VND` (`150000` → набрать `5` → `1.500.005 ₫` и `valueCurrencyVnd = 1500005` без `.0`), `Currency JPY` (`1500` → набрать `0` → `￥15,000` (`U+FFE5`) и `valueCurrencyJpy = 15000` без `.0`), `Currency BHD` (3 знака, проверить ввод 3-го знака `12.345`), `Currency EGP ar-EG`.
+  2. Ввести 10 дробных цифр в `High precision 10 fraction mask` (убедиться, что нет лишней `'2'`/`'4'` и усечения на 9 знаках).
+  3. Ввести цифры в `ar-EG`, `fa-IR`, `bn-BD` `number-format` — убедиться, что слоты `'n'`/`'f'` редактируемы, и проверить `ar-EG`/`ar-SA`/`fa-IR`/`bn-BD`/`th-TH` в `Interactive date mask` (`th-TH` — год `YYYY`, а не `25ss`).
+- Expected result: Все локали и точности работают корректно и обновляют `DemoValue`.
+- Evidence: Значения DOM и `DemoValue`.
+
+### [TC-INT-009] Короткие `GeoDate` (`month`, `day`, `day-month`, `hour`, `minute`, `second`) и смена локали
+- Priority: P1
+- Requirement: Round-trip `getValue()` ↔ `getValueStandard()` для всех `GeoDate`
+- Environment: Chromium, 1440×900
+- Preconditions: Карточка `Short GeoDate round-trip mask`
+- Steps:
+  1. Последовательно переключить `month`, `day`, `day-month`, `hour`, `minute`, `second`, ввести значения с клавиатуры и проверить `shortDateValue`.
+- Expected result: Поле инициализируется и обновляется без `Invalid Date` и сброса в пустую строку.
+- Evidence: Значения DOM, `shortDateValue`, отсутствие `ErrorCenter`/консольных ошибок.
+
+### [TC-INT-010] `D1Input` + `MaskInclude` (`:mask` объект, `VND` `0` знаков, невалидная дата в `v-model`) и внешняя `<form id="...">` (`inputAttrs.form`)
+- Priority: P1
+- Requirement: Прозрачная интеграция `MaskInclude` без перезаписи `mask.type`, отсутствие `.0` в `v-model` для целочисленных валют, сброс `v-model` в `undefined` при ошибке маски без стирания видимого ввода (`isFull: false`) и сабмит через внешний `form`
+- Environment: Chromium, 1440×900
+- Preconditions: Секции `D1Input + D1Mask Integration` и `External Form Association`
+- Steps:
+  1. В `Input with :mask currency object` ввести/стереть сумму и проверить форматирование `EUR` и модель `inputMaskObject`.
+  2. В `Input type=number-format ru-RU arrow=auto` проверить стрелки `-`/`+` и ввод с `,`.
+  3. В `Input type=currency VND 0 decimals (v-model)` допечатать `'5'` к `'150000'` → проверить `'1.500.005 ₫'` и `inputCurrencyVnd = 1500005` (без `.0`).
+  4. В `Input type=date en-US v-model (invalid keeps input)` (`02/28/2023`) заменить день `'28'` на `'30'` → проверить `02/30/2023` (ввод сохраняется, `2` `--error` сегмента) и сброс `inputDate` (пустой `DemoValue` / `undefined`), затем заменить `'30'` на `'27'` → проверить `02/27/2023`, `0` `--error` и восстановление `inputDate = 2023-02-27`.
+  5. В `External form linked mask` ввести `123456`, нажать `Submit External Form` и проверить `externalFormData` (`{"external-account":"123-456"}`).
+- Expected result: Объектный `:mask` не сбрасывается в `text`, `VND` `v-model` без `.0`, невалидная дата сбрасывает `v-model` без стирания текста, внешняя форма получает скрытый `external-account`.
+- Evidence: Скриншот при падении и значения `inputMaskObject`/`externalFormData`.
+
+### [TC-INT-011] Контракт `Events`: арность, `skipChange`, `paste` + `blur`/`focus`, `flushBuffer()` и `reset`
+- Priority: P0
+- Requirement: Одиночные события передают ровно 1 аргумент слушателю Vue (без 3-го `undefined` в `emits`); отклонённый ввод и `Backspace`/`Delete` по статическому префиксу не эмитят `input`/`change`; `change` переиспользует `lastValueEvent` (не `KeyboardEvent`); буфер сбрасывается на `blur`; `reset` передаёт реальный `Event`; `paste` не блокирует ввод после `blur`/`focus`
+- Environment: Chromium, 1440×900
+- Preconditions: Секция `Events`
+- Steps:
+  1. Сфокусироваться на `Events tracker mask`, проверить `lastEventArgs` (`focus: args=1`). Ввести отклонённый символ `'a'` и перевести фокус (`blur`) → проверить `eventCounts` (`input=0, change=0, reset=0`) и `blur: args=1`. Нажать `Reset Event Counters`.
+  2. В `Events prefix mask` (`+7 (***) ***`, начальное значение `+7 (900) ___`) выделить статический префикс `+7 (` (`0..3`) и нажать `Backspace`, затем снова выделить `+7 (` и нажать `Delete` → проверить `prefixEventCounts` (`input=0, change=0`) и сохранность `+7 (900) ___`.
+  3. В `Events tracker mask` быстро набрать `1234` и сразу перевести фокус (`blur`) → проверить `1234-____`, `lastValueEvent` (`change:InputEvent(type=beforeinput)`, не `KeyboardEvent`), `eventCounts` (`input >= 1, change=1`), `lastEventArgs` (`args=2` для `input`/`change`).
+  4. Выполнить вставку смешанной строки `'ab56cd78'` (`paste`), проверить `lastEventArgs` (`paste: args=1`) и фильтрацию цифр (`5678-____`), перевести фокус `blur` → `focus` и ввести `'9'` (убедиться, что флаг `isPaste` сброшен и ввод работает).
+  5. Нажать `Set Sample Value` и `Trigger Reset`, проверить `reset: args=1`, `payload: type=reset` и увеличение `reset`-счётчика.
+- Expected result: Одиночные события приходят с `args=1`, `skipChange` подавляет ложные `input`/`change`, `paste`/`blur`/`focus` не теряют ввод, буфер дожимается на `blur`, `reset` передаёт реальный `Event`.
+- Evidence: `event`, `payload`, `lastEventArgs`, `lastValueEvent`, `eventCounts`, `prefixEventCounts`.
+
+### [TC-A11Y-002] `outlineNone: false` vs `outlineNone: true` и `forced-colors`
+- Priority: P1
+- Requirement: Видимое кольцо фокуса у standalone `Mask` при `outlineNone: false` и скрытый контур при `outlineNone: true`
+- Environment: Chromium, 1440×900
+- Preconditions: Карточка `Standalone outlineNone true/false` и `Accessibility (A11y)`
+- Steps:
+  1. Проверить классы `d1-mask--outlineNone` (присутствует у default/`true`, отсутствует у `false`).
+  2. Перейти `Tab` на оба поля и проверить правила `:focus-visible` и `@media (forced-colors: active)` (включая Chromium emulation `forcedColors: 'active'` при наличии CDP/Playwright).
+- Expected result: Поле с `outlineNone: false` показывает фокус с клавиатуры, в `forced-colors` видны пунктир фокуса, `GrayText` плейсхолдера и подчёркивание `--error`.
+- Evidence: Скриншот фокуса / эмуляции `forced-colors` + правила `<style>`.
+
+### [TC-BND-002] Нативная IME-композиция и суррогатные пары (CDP / Playwright + кросс-браузер)
+- Priority: P1
+- Requirement: Безопасная обработка `compositionstart`/`compositionend` (вьетнамский Telex/VNI, CJK) и `ExpandMask` эмодзи (`'🚀'`)
+- Environment: Chromium CDP (`Input.imeSetComposition` / `Input.insertText`), Firefox, WebKit, iOS Simulator (при доступности)
+- Preconditions: `/component-mask` открыт в инструменте с поддержкой IME и кросс-движков
+- Steps:
+  1. Эмулировать `imeSetComposition` на `Empty phone mask` / `Unicode mask` → `insertText` → убедиться, что промежуточный ввод не ломает маску, а финал применяется корректно.
+  2. Проверить ключевые сценарии ввода/RTL в Firefox, WebKit и iOS Simulator (при недоступности — зафиксировать пробел в отчёте).
+- Expected result: Отсутствуют дубли/потери символов при IME и рендерные расхождения в доступных движках.
+- Evidence: Логи событий композиции и снимки движков.

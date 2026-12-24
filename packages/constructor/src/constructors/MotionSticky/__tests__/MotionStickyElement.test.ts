@@ -174,7 +174,7 @@ describe('MotionStickyElement', () => {
       expect(stickyElement.getPositionElement()).toEqual({ top: 0, bottom: 350 })
     })
 
-    it('should clamp focusElement bounds to viewport for document scroll and normalize subpixel -0 to +0', () => {
+    it('should clamp document bounds to the viewport and preserve signed subpixel offsets', () => {
       const target = document.createElement('div')
       document.body.appendChild(target)
 
@@ -184,7 +184,7 @@ describe('MotionStickyElement', () => {
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 })
 
       const documentSticky = new MotionStickyElement({}, ref(target))
-      expect(documentSticky.getPositionElement()).toEqual({ top: 0, bottom: 20 })
+      expect(documentSticky.getPositionElement()).toEqual({ top: -2, bottom: 20 })
 
       const container = document.createElement('div')
       container.appendChild(target)
@@ -195,9 +195,8 @@ describe('MotionStickyElement', () => {
       vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(createRect(50, 400.2))
 
       const subpixelResult = containerSticky.getPositionElement()
-      expect(subpixelResult).toEqual({ top: 0, bottom: 0 })
-      expect(Object.is(subpixelResult?.top, 0)).toBe(true)
-      expect(Object.is(subpixelResult?.bottom, 0)).toBe(true)
+      expect(subpixelResult?.top).toBeCloseTo(-0.2)
+      expect(subpixelResult?.bottom).toBeCloseTo(-0.2)
     })
 
     it('should measure custom scroll container offsets relative to container edges even when container is scrolled outside viewport', () => {

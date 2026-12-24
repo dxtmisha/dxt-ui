@@ -82,9 +82,11 @@ describe('MaskEmit', () => {
     expect(harness.emitsSpy).toHaveBeenCalledTimes(2)
   })
 
-  it('should emit change and changeLite events on go() including reusing prior event via setType()', () => {
+  it('should emit change and changeLite events on go() reusing last value event even after keyup', () => {
     const inputEvent = new Event('input')
+    const keyupEvent = new Event('keyup')
     harness.instance.set('input', inputEvent).go()
+    harness.instance.set('keyup', keyupEvent).go()
     harness.emitsSpy.mockClear()
 
     harness.instance.setType('change').go()
@@ -107,7 +109,7 @@ describe('MaskEmit', () => {
     harness.instance.set('blur', blurEvent).go()
 
     expect(harness.emitsSpy).toHaveBeenCalledTimes(1)
-    expect(harness.emitsSpy).toHaveBeenCalledWith('blur', blurEvent, undefined)
+    expect(harness.emitsSpy).toHaveBeenCalledWith('blur', blurEvent)
   })
 
   it('should preserve deferred input and change emissions across intermediate non-value events', () => {
@@ -118,7 +120,7 @@ describe('MaskEmit', () => {
     harness.instance.set('keyup', keyupEvent).go()
     harness.instance.go()
 
-    expect(harness.emitsSpy).toHaveBeenNthCalledWith(1, 'keyup', keyupEvent, undefined)
+    expect(harness.emitsSpy).toHaveBeenNthCalledWith(1, 'keyup', keyupEvent)
     expect(harness.emitsSpy).toHaveBeenNthCalledWith(2, 'input', inputEvent, {
       status: true,
       value: '123',
@@ -169,11 +171,21 @@ describe('MaskEmit', () => {
     expect(second.emitsSpy).not.toHaveBeenCalled()
   })
 
-  it('should track incomplete input/change emissions and clear on full emit, reset, or consume', () => {
+  it('should track empty and partial incomplete emissions and honor allowPartialEcho', () => {
+    // Non-empty incomplete value (e.g. number-format '0.23' or '0') skips undefined echoes but not explicit ''
     harness.validationItem.value = { status: true, value: '0.23', isFull: false }
     harness.instance.set('input', new Event('input')).go()
-    expect(harness.instance.consumeIncomplete()).toBe(true)
-    expect(harness.instance.consumeIncomplete()).toBe(false)
+    expect(harness.instance.consumeIncomplete(false)).toBe(false)
+
+    harness.instance.set('input', new Event('input')).go()
+    expect(harness.instance.consumeIncomplete(true)).toBe(true)
+    expect(harness.instance.consumeIncomplete(true)).toBe(false)
+
+    // Empty incomplete value (e.g. fullOnly: true) skips both undefined and explicit '' echoes once
+    harness.validationItem.value = { status: true, value: '', isFull: false }
+    harness.instance.set('input', new Event('input')).go()
+    expect(harness.instance.consumeIncomplete(false)).toBe(true)
+    expect(harness.instance.consumeIncomplete(true)).toBe(false)
 
     harness.instance.set('change', new Event('change')).go()
     harness.instance.resetIncomplete()
@@ -190,13 +202,21 @@ describe('MaskEmit', () => {
 
     // Imperative reset clears stale deferred input/change event so subsequent go() does not re-emit it
     harness.emitsSpy.mockClear()
-    harness.validationItem.value = { status: true, value: '0.23', isFull: false }
+    harness.validationItem.value = { status: true, value: '', isFull: false }
     harness.instance.set('input', new Event('input'))
     harness.instance.set('reset', new Event('reset')).go()
     harness.instance.go()
     expect(harness.emitsSpy).toHaveBeenCalledTimes(1)
-    expect(harness.emitsSpy).toHaveBeenCalledWith('reset', expect.any(Event), undefined)
+    expect(harness.emitsSpy).toHaveBeenCalledWith('reset', expect.any(Event))
     expect(harness.instance.consumeIncomplete()).toBe(false)
+
+    // setType('change') must not overwrite a pending deferred 'input'
+    harness.emitsSpy.mockClear()
+    const deferredInput = new Event('beforeinput')
+    harness.instance.set('input', deferredInput)
+    harness.instance.setType('change')
+    expect(harness.instance.isValue()).toBe(true)
+    harness.instance.reset()
   })
 
   it('should match public TypeScript method signatures', () => {

@@ -1,12 +1,14 @@
 {
   "#slide": {},
   "~axis": {
+    "_class": false,
     "x": {},
     "y": {},
     "z": {},
     "_default": "x"
   },
   "~direction": {
+    "_class": false,
     "next": {},
     "back": {},
     "auto": {},

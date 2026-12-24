@@ -16,10 +16,12 @@ export * from './classes/MediaSocialValue'
 export * from './functions/isDangerousProtocol'
 
 // Media
+export * from './media/currencySymbolList'
 export * from './media/fileList'
 export * from './media/socialList'
 
 // Types
+export * from './types/currencySymbolTypes'
 export * from './types/socialTypes'
 export * from './types/fileTypes'
 

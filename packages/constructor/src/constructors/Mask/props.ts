@@ -55,9 +55,11 @@ export type MaskPropsBasic = {
   type?: MaskTypeItem
   /** Representation view/ Вид представления */
   view?: string
+  /** Whether to disable the focus outline on the input element/ Отключать ли контур фокуса у элемента ввода */
+  outlineNone?: boolean
 
   /** Additional attributes for the input element/ Дополнительные атрибуты для элемента ввода */
-  inputAttrs?: ConstrBind<Partial<HTMLInputElement>>
+  inputAttrs?: ConstrBind<Partial<Omit<HTMLInputElement, 'form'> & { form?: string }>>
 
   /** Representation language/ Язык представления */
   language?: string
@@ -81,6 +83,7 @@ export const defaultsMask = {
   type: 'text',
   groupSave: true,
   view: '_',
+  outlineNone: true,
   ...{
     // :default [!] System label / Системная метка
     visible: true

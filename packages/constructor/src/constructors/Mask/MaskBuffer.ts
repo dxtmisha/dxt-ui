@@ -28,7 +28,7 @@ export class MaskBuffer {
    * @returns list of buffered characters / список символов в буфере
    */
   get(): string[] {
-    return this.chars
+    return [...this.chars]
   }
 
   /**

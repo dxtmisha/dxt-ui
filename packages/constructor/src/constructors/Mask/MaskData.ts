@@ -1,7 +1,7 @@
 // ai-none
 
 import { type Ref } from 'vue'
-import { DesignLifecycleAbstract, isFilled, isString } from '@dxtmisha/functional'
+import { DesignLifecycleAbstract, isString } from '@dxtmisha/functional'
 
 import type { MaskBuffer } from './MaskBuffer'
 import type { MaskCharacter } from './MaskCharacter'
@@ -73,36 +73,6 @@ export class MaskData extends DesignLifecycleAbstract {
   }
 
   /**
-   * Resets all values or applies provided value
-   *
-   * Сбрасывает все значения или применяет переданное
-   * @param value new raw value to apply / новое значение для применения
-   * @returns current instance / текущий экземпляр
-   */
-  reset(value = ''): this {
-    this.character().reset()
-    this.rubber().reset()
-    this.format().resetNegative()
-
-    if (isFilled(value, true)) {
-      if (this.type().isCurrencyOrNumber()) {
-        const trimmed = value.trimStart()
-
-        if (trimmed.startsWith('-') || trimmed.startsWith('\u2212')) {
-          this.format().setNegative(true)
-          this.add(0, this.extra(Array.from(trimmed.slice(1))))
-          return this
-        }
-      }
-
-      const chars = this.type().isDate() ? this.date().getValue(value) : value
-      this.add(0, this.extra(Array.from(chars)))
-    }
-
-    return this
-  }
-
-  /**
    * Adds new characters entered by user
    *
    * Добавляет новые символы, вводимые пользователем
@@ -134,12 +104,16 @@ export class MaskData extends DesignLifecycleAbstract {
       }
 
       const immediate = this.character().getImmediate()
+      const previousTransition = this.rubberTransition().item.value
 
       this.selection().setShift(
         this.rubber().update(this.value().info.value, immediate, char)
       )
 
-      if (this.rubberTransition().is()) {
+      if (
+        this.rubberTransition().is()
+        && this.rubberTransition().item.value !== previousTransition
+      ) {
         const transitionGroup = this.rubberTransition().item.value
         const nextPosition = this.mask().getByChar(
           transitionGroup,
@@ -172,6 +146,7 @@ export class MaskData extends DesignLifecycleAbstract {
           )
         ) {
           this.character().add(char)
+          this.rubberTransition().reset()
           update = true
         }
       }
@@ -179,6 +154,40 @@ export class MaskData extends DesignLifecycleAbstract {
 
     this.goSelection()
     return update
+  }
+
+  /**
+   * Resets all values or applies provided value
+   *
+   * Сбрасывает все значения или применяет переданное
+   * @param value new raw value to apply / новое значение для применения
+   * @returns current instance / текущий экземпляр
+   */
+  reset(value = ''): this {
+    this.stopAnimationFrame()
+    this.pendingUpdateBuffer = false
+    this.buffer().reset()
+    this.character().reset()
+    this.rubber().reset()
+    this.rubberTransition().reset()
+    this.format().resetNegative()
+
+    if (value !== '') {
+      if (this.type().isCurrencyOrNumber()) {
+        const trimmed = value.trimStart()
+
+        if (trimmed.startsWith('-') || trimmed.startsWith('\u2212')) {
+          this.format().setNegative(true)
+          this.add(0, this.extra(Array.from(trimmed.slice(1))))
+          return this
+        }
+      }
+
+      const chars = this.type().isDate() ? this.date().getValue(value) : value
+      this.add(0, this.extra(Array.from(chars)))
+    }
+
+    return this
   }
 
   /**
@@ -196,51 +205,73 @@ export class MaskData extends DesignLifecycleAbstract {
     const list = this.mask().item.value
     const data: string[] = [...chars]
 
-    let match = this.match().get(this.mask().info.value[0]?.char)
+    let matchGroup = this.mask().info.value[0]?.char
     let key = 0
 
-    if (match) {
-      for (const maskChar of list) {
-        if (maskChar) {
-          if (this.special().isSpecial(maskChar)) {
-            for (let indexChar = key; indexChar < data.length; indexChar++) {
-              key++
+    for (const maskChar of list) {
+      if (maskChar) {
+        if (this.special().isSpecial(maskChar)) {
+          for (let indexChar = key; indexChar < data.length; indexChar++) {
+            const dataChar = data[indexChar]
+            key++
 
-              if (data[indexChar]?.match(match)) {
-                break
-              }
-            }
-
-            match = this.match().get(maskChar)
-          } else if (maskChar.match(match)) {
-            let exit = false
-
-            for (let indexChar = key; indexChar < data.length; indexChar++) {
-              const dataChar = data[indexChar]
-
-              key++
-
-              if (dataChar?.match(match)) {
-                if (maskChar === dataChar) {
-                  data.splice(indexChar, 1)
-                  key--
-                } else {
-                  exit = true
-                }
-
-                break
-              }
-            }
-
-            if (exit) {
+            if (dataChar !== undefined && this.match().is(dataChar, matchGroup)) {
               break
             }
+          }
+
+          matchGroup = maskChar
+        } else if (this.match().is(maskChar, matchGroup)) {
+          let exit = false
+
+          for (let indexChar = key; indexChar < data.length; indexChar++) {
+            const dataChar = data[indexChar]
+            key++
+
+            if (dataChar !== undefined && this.match().is(dataChar, matchGroup)) {
+              if (maskChar === dataChar) {
+                data.splice(indexChar, 1)
+                key--
+              } else {
+                exit = true
+              }
+
+              break
+            }
+          }
+
+          if (exit) {
+            break
           }
         }
       }
     }
 
     return data
+  }
+
+  /**
+   * Flushes any queued buffered characters immediately and cancels pending selection frame.
+   *
+   * Немедленно применяет накопленные символы из буфера и отменяет ожидающий кадр восстановления курсора.
+   * @returns true if buffered characters were applied / true, если символы из буфера были применены
+   */
+  flushBuffer(): boolean {
+    this.stopAnimationFrame()
+    this.pendingUpdateBuffer = false
+
+    if (this.buffer().is()) {
+      const chars = this.buffer().get()
+      this.buffer().reset()
+      this.add(this.selection().getShift(), chars)
+      this.stopAnimationFrame()
+      this.pendingUpdateBuffer = false
+      this.emit().go()
+      return true
+    }
+
+    this.buffer().reset()
+    return false
   }
 
   /**
@@ -267,18 +298,22 @@ export class MaskData extends DesignLifecycleAbstract {
             || !this.goBuffer()
           )
         ) {
-          const length = this.valueBasic().getLength()
-          const shift = this.selection().getShift()
-          const selection = length < shift ? length : shift
-          const newSelection = this.valueBasic().getSelectionOffset(selection, this.element.value.value)
-
-          this.element.value.selectionEnd = newSelection
-          this.element.value.selectionStart = newSelection
+          this.syncSelection()
         }
       })
     }
 
     return this
+  }
+
+  /**
+   * Cancels pending selection restoration frame on unmount.
+   *
+   * Отменяет ожидающий кадр восстановления курсора при размонтировании.
+   */
+  override readonly onUnmounted = (): void => {
+    this.stopAnimationFrame()
+    this.pendingUpdateBuffer = false
   }
 
   /**
@@ -346,13 +381,27 @@ export class MaskData extends DesignLifecycleAbstract {
   }
 
   /**
-   * Cancels pending selection restoration frame on unmount.
+   * Synchronizes the native input caret position immediately after reset or clear.
    *
-   * Отменяет ожидающий кадр восстановления курсора при размонтировании.
+   * Синхронизирует нативную позицию курсора непосредственно после сброса или очистки.
+   * @param force applies selection even before async focus propagation / применяет выделение даже до распространения события фокуса
+   * @returns current instance / текущий экземпляр
    */
-  override readonly onUnmounted = (): void => {
-    this.stopAnimationFrame()
-    this.pendingUpdateBuffer = false
+  syncSelection(force: boolean = false): this {
+    if (
+      this.element.value
+      && (force || this.focus().is())
+    ) {
+      const length = this.valueBasic().getLength()
+      const shift = this.selection().getShift()
+      const selection = length < shift ? length : shift
+      const newSelection = this.valueBasic().getSelectionOffset(selection, this.element.value.value)
+
+      this.element.value.selectionEnd = newSelection
+      this.element.value.selectionStart = newSelection
+    }
+
+    return this
   }
 
   /**

@@ -81,6 +81,9 @@ export type DesignStructureClassesList = DesignStructureClassesItem[]
  * Подэлемент структуры дизайна, представляющий ветвь с вложенными состояниями.
  */
 export type DesignStructureItemSub = {
+  /** Automatic modifier class binding / Автоматическая привязка класса модификатора */
+  classBinding?: boolean
+
   /** Sub-item name / Название подэлемента */
   name: string
 
@@ -111,6 +114,9 @@ export type DesignStructureItem = {
 
   /** CSS class name / Название CSS-класса */
   className?: string
+
+  /** Automatic modifier class binding / Автоматическая привязка класса модификатора */
+  classBinding?: boolean
 
   /** Current active values array / Массив текущих активных значений */
   value: (string | boolean)[]

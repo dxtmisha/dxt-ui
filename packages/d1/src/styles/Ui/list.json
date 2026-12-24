@@ -3161,7 +3161,7 @@
               "border": {
                 "name": "--d1-sys-opacity-border",
                 "type": "var",
-                "value": "{ref.opacity.12}"
+                "value": "{ref.opacity.16}"
               },
               "outline": {
                 "name": "--d1-sys-opacity-outline",

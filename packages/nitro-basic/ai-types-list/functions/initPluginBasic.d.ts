@@ -1,4 +1,6 @@
-// md5:a69e016e5d0f02f02f62fc666f38524b true
-import type { NitroApp } from 'nitro/types';
-/** Initializes basic functionality and configuration for Nitro applications. @keywords nitro, plugin, init, initialize, basic */
-export declare function initPluginBasic<N = NitroApp>(_?: N, config?: NitroAppBasicConfig): void;
+// md5:f718589bc48e2e4474f5101a83f5d7f1 true
+/**
+ * Initializes Nitro basics: API caching, global server storages (ServerStorage, CookieStorage, ID generator), and H3 middleware wrapping each request in an isolated appContext.
+ * @keywords init bootstrap setup nitro plugin cache storage middleware appContext
+ */
+export declare function initPluginBasic<N extends Partial<NitroApp> = NitroApp>(nitroApp?: N, config?: NitroAppBasicConfig): void;

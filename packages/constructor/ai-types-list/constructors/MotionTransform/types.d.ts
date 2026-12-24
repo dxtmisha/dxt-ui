@@ -1,35 +1,46 @@
-// md5:302ca694459dfb87043e19fbd2177630 true
-import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
-export type MotionTransformComponents = {};
-/** Emitted events for the MotionTransform component. @keywords emits, events, transform */
-export type MotionTransformEmits = ModelEmitsOpen & {
-    /** Fired upon transformation completion. @keywords transform, event */
-    transform: [event: Event | undefined, options: MotionTransformEmitOptions];
-    /** Fired as a lightweight transformation event. @keywords transform, lite, event */
-    transformLite: [options: MotionTransformEmitOptions];
+// md5:2599af1fa35fc66bfe1dfac68c9e8b3a true
+/** Components required for MotionTransform to work. @keywords MotionTransform components dependencies */
+export type MotionTransformComponents = {
+    /** Close button component. */
+    button?: object;
 };
-/** Exposed public API methods for MotionTransform. @keywords expose, ref, methods */
+/** Available MotionTransform events. @keywords MotionTransform events emits transform transformLite */
+export type MotionTransformEmits = ModelEmitsOpen & {
+    /** Fired when transformation completes. */
+    transform: [
+        event: Event | undefined,
+        options: MotionTransformEmitOptions
+    ];
+    /** Lightweight transformation event. */
+    transformLite: [
+        options: MotionTransformEmitOptions
+    ];
+};
+/** Available MotionTransform exposed API. @keywords MotionTransform expose open toggle show */
 export interface MotionTransformExpose extends ConstrExpose<HTMLDivElement, object> {
-    /** Checks if the component is shown or preparing to display. @keywords show, visible, state */
+    /** Returns computed state indicating if component is shown or being prepared for display. @keywords isShow visible shown */
     isShow(): boolean;
-    /** Returns the current open visibility state. @keywords open, state, get */
+    /** Returns visibility state. @keywords getOpen visible */
     getOpen(): boolean;
-    /** Sets the open visibility state. @keywords open, state, set */
+    /** Sets open state. @keywords setOpen visible */
     setOpen(open: boolean): void;
-    /** Transitions to the opening state. @keywords open, show, transition */
+    /** Transitions to opening state. @keywords toOpen show */
     toOpen(): void;
-    /** Transitions to the closing state. @keywords close, hide, transition */
+    /** Transitions to closing state. @keywords toClose hide */
     toClose(): void;
-    /** Toggles the open visibility state. @keywords toggle, open, close */
+    /** Toggles open state. @keywords toggle */
     toggle(): void;
 }
+/** Available MotionTransform slots. @keywords MotionTransform slots head body */
 export interface MotionTransformSlots {
-    /** Head slot for control elements. @keywords slot, head, controls */
+    /** Head slot for controls. */
     head?(props: MotionTransformControlItem): any;
-    /** Body slot for main content. @keywords slot, body, content */
+    /** Body slot for content. */
     body?(props: MotionTransformControlItem): any;
 }
+/** CSS class names for MotionTransform. @keywords MotionTransform classes styling */
 export type MotionTransformClasses = {
+    /** Main class. */
     main: ConstrClass;
     context: string;
     head: string;
@@ -37,4 +48,5 @@ export type MotionTransformClasses = {
     backdrop: string;
     scrim: string;
     clickNone: string;
+    close: string;
 };

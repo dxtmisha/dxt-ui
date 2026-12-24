@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/vue-component-development-cycle.md",
-  "md5": "4aaee8e2d8ffbb618555947c47f75d6c",
+  "md5": "a8a2c71d59e64b91fffed9102cbc44e6",
   "name": "Vue Component Development Cycle",
   "description": "Full Vue 3 component cycle (materials, implementation, code review, tests, visual testing, docs, finalization) in Library or Project mode. Use when the developer names a component with a general command such as \"implement\", \"full cycle\", \"full check\", or \"finalize\". For rules only use `@dxtmisha/functional:vue-component-implementation-standards.md`."
 }

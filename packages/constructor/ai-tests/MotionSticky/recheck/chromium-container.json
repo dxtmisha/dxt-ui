@@ -1,0 +1,218 @@
+{
+  "version": "160.0.8195.19",
+  "errors": [],
+  "frames": [
+    [
+      1954.5,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(255, 255, 255, 0.643)"
+    ],
+    [
+      1971.1,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(255, 255, 255, 0.77)"
+    ],
+    [
+      1987.8,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(255, 255, 255, 0.87)"
+    ],
+    [
+      2004.5,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(255, 255, 255, 0.945)"
+    ],
+    [
+      2021.2,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(255, 255, 255, 0.99)"
+    ],
+    [
+      2037.8,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgba(255, 255, 255, 1)"
+    ],
+    [
+      2054.5,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgba(252, 252, 254, 1)"
+    ],
+    [
+      2071.1,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgba(242, 244, 251, 1)"
+    ],
+    [
+      2087.8,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgba(226, 230, 245, 1)"
+    ],
+    [
+      2104.5,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgba(203, 211, 236, 1)"
+    ],
+    [
+      2121.1,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(174, 187, 226, 1)"
+    ],
+    [
+      2137.8,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(175, 187, 227, 1)"
+    ],
+    [
+      2154.5,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(179, 190, 228, 1)"
+    ],
+    [
+      2171.1,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(185, 195, 230, 1)"
+    ],
+    [
+      2187.8,
+      0,
+      40,
+      41,
+      "none",
+      "none",
+      "1",
+      "rgba(193, 202, 233, 1)"
+    ],
+    [
+      2204.5,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgba(203, 211, 237, 1)"
+    ],
+    [
+      2221.2,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgba(201, 209, 236, 1)"
+    ],
+    [
+      2237.9,
+      79,
+      0,
+      41,
+      "sticky",
+      "none",
+      "1",
+      "rgba(194, 203, 233, 1)"
+    ]
+  ],
+  "source": true,
+  "container": [
+    {
+      "tag": "DIV",
+      "sticky": "none",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header",
+      "top": 33,
+      "bottom": 184,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    },
+    {
+      "tag": "DIV",
+      "sticky": "sticky",
+      "scroll": "active",
+      "classes": "d1-motionSticky demo-motion-sticky-page__header demo-motion-sticky-page__header--stuck",
+      "top": 0,
+      "bottom": 217,
+      "height": 41,
+      "scrollTop": 79,
+      "position": "sticky",
+      "offset": "0px",
+      "overflow": 0,
+      "text": "Sticky Header Area"
+    }
+  ],
+  "done": true
+}

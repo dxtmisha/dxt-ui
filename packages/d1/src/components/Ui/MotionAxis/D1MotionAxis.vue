@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  inArray,
   type ConstrClasses,
   type ConstrStyles
 } from '@dxtmisha/functional'
@@ -11,7 +10,7 @@ import {
   type MotionAxisSlots
 } from '@dxtmisha/constructor/MotionAxis'
 
-import { defaults, type MotionAxisProps, propsValues } from './props'
+import { defaults, type MotionAxisProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
@@ -25,9 +24,7 @@ const props = withDefaults(defineProps<MotionAxisProps>(), defaults)
 const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
-    'd1-motionAxis': true,
-    [`d1-motionAxis--axis--${props.axis}`]: inArray(propsValues.axis, props.axis),
-    [`d1-motionAxis--direction--${props.direction}`]: inArray(propsValues.direction, props.direction)
+    'd1-motionAxis': true
     // :classes-values [!] System label / Системная метка
   }
 }))

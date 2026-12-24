@@ -1,5 +1,4 @@
-// md5:f1a103d44d750d72c0cf96ee0a07eedf true
-import { type AlertPropsBasic } from '@dxtmisha/constructor/Alert';
+// md5:831b8f63e78b2efd6e6d61824f60c91b true
 export declare const propsValues: {
     palette: string[];
 };
@@ -7,9 +6,10 @@ type PropsToken = {
     itemCenter?: boolean;
     primary?: boolean;
     secondary?: boolean;
-    palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Alert component properties. @keywords alert, props */
+/** Alert component props combining base alert properties with token options (color palette, emphasis, item alignment). @keywords alert props types palette primary secondary itemCenter */
 export type AlertProps = AlertPropsBasic<IconProps, AlertLinkProps, ActionsProps, ButtonProps> & PropsToken;
-/** Default property values. @keywords alert, defaults */
+/** Default values for alert props. @keywords alert defaults */
 export declare const defaults: Record<never, never>;
+export {};

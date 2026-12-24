@@ -105,6 +105,23 @@ describe('MaskDate', () => {
       expect(datetimeMask).not.toMatch(/AM|PM/i)
     })
 
+    it.each([
+      { language: 'ar-EG', expectedMask: 'DD\u200F/MM\u200F/YYYY', expectedValue: '23\u200F/09\u200F/2026' },
+      { language: 'ar-SA', expectedMask: 'DD\u200F/MM\u200F/YYYY', expectedValue: '23\u200F/09\u200F/2026' },
+      { language: 'fa-IR', expectedMask: 'YYYY/MM/DD', expectedValue: '2026/09/23' },
+      { language: 'bn-BD', expectedMask: 'DD/MM/YYYY', expectedValue: '23/09/2026' },
+      { language: 'th-TH', expectedMask: 'DD/MM/YYYY', expectedValue: '23/09/2026' }
+    ])(
+      'should generate editable mask tokens and ASCII Gregorian values for $language',
+      ({ language, expectedMask, expectedValue }) => {
+        currentDateType = 'date'
+        mockProps.language = language
+
+        expect(maskDate.mask.join('')).toBe(expectedMask)
+        expect(maskDate.getValue('2026-09-23')).toBe(expectedValue)
+      }
+    )
+
     it('should create 24-hour Datetime instances and preserve 24-hour times in getValue() for 12-hour locales', () => {
       mockProps.language = 'en-US'
       currentDateType = 'datetime'
@@ -243,6 +260,131 @@ describe('MaskDate', () => {
         m: '05',
         s: '09'
       }))).toBe('08:05:09')
+    })
+
+    it.each<
+      {
+        type: GeoDate
+        groups: Record<string, string>
+        expectedStandard: string
+        expectedDisplay: string
+      }
+    >([
+      {
+        type: 'full' as GeoDate,
+        groups: { Y: '2026', M: '09', D: '23', h: '14', m: '30', s: '05' },
+        expectedStandard: '2026-09-23T14:30:05',
+        expectedDisplay: '09/23/2026, 14:30:05'
+      },
+      {
+        type: 'datetime' as GeoDate,
+        groups: { Y: '2026', M: '09', D: '23', h: '14', m: '30' },
+        expectedStandard: '2026-09-23T14:30:00',
+        expectedDisplay: '09/23/2026, 14:30'
+      },
+      {
+        type: 'date' as GeoDate,
+        groups: { Y: '2026', M: '09', D: '23' },
+        expectedStandard: '2026-09-23',
+        expectedDisplay: '09/23/2026'
+      },
+      {
+        type: 'year-month' as GeoDate,
+        groups: { Y: '2026', M: '09' },
+        expectedStandard: '2026-09',
+        expectedDisplay: '09/2026'
+      },
+      {
+        type: 'year' as GeoDate,
+        groups: { Y: '2026' },
+        expectedStandard: '2026',
+        expectedDisplay: '2026'
+      },
+      {
+        type: 'month' as GeoDate,
+        groups: { M: '09' },
+        expectedStandard: '09',
+        expectedDisplay: '09'
+      },
+      {
+        type: 'day' as GeoDate,
+        groups: { D: '23' },
+        expectedStandard: '23',
+        expectedDisplay: '23'
+      },
+      {
+        type: 'day-month' as GeoDate,
+        groups: { M: '09', D: '23' },
+        expectedStandard: '09-23',
+        expectedDisplay: '09/23'
+      },
+      {
+        type: 'day-month' as GeoDate,
+        groups: { M: '02', D: '29' },
+        expectedStandard: '02-29',
+        expectedDisplay: '02/29'
+      },
+      {
+        type: 'time' as GeoDate,
+        groups: { h: '14', m: '30', s: '05' },
+        expectedStandard: '14:30:05',
+        expectedDisplay: '14:30:05'
+      },
+      {
+        type: 'hour-minute' as GeoDate,
+        groups: { h: '14', m: '30' },
+        expectedStandard: '14:30',
+        expectedDisplay: '14:30'
+      },
+      {
+        type: 'hour' as GeoDate,
+        groups: { h: '14' },
+        expectedStandard: '14',
+        expectedDisplay: '14'
+      },
+      {
+        type: 'minute' as GeoDate,
+        groups: { m: '30' },
+        expectedStandard: '30',
+        expectedDisplay: '30'
+      },
+      {
+        type: 'second' as GeoDate,
+        groups: { s: '05' },
+        expectedStandard: '05',
+        expectedDisplay: '05'
+      }
+    ])(
+      'should round-trip getValueStandard() <-> getValue() for $type ($expectedStandard) without ErrorCenter errors',
+      ({ type, groups, expectedStandard, expectedDisplay }) => {
+        const errorSpy = vi.spyOn(ErrorCenter, 'on')
+        currentDateType = type
+        mockProps.language = 'en-US'
+
+        const standardValue = maskDate.getValueStandard(createMaskGroups(groups))
+        expect(standardValue).toBe(expectedStandard)
+        expect(maskDate.getValue(standardValue)).toBe(expectedDisplay)
+        expect(errorSpy).not.toHaveBeenCalled()
+      }
+    )
+
+    it('should preserve locale formatting on short GeoDate values and still reject out-of-range values', () => {
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const errorSpy = vi.spyOn(ErrorCenter, 'on')
+      currentDateType = 'day-month'
+      mockProps.language = 'ru-RU'
+      expect(maskDate.getValue('09-23')).toBe('23.09')
+
+      currentDateType = 'year'
+      mockProps.language = 'en-US'
+      expect(maskDate.getValue('0000')).toBe('0000')
+      expect(errorSpy).not.toHaveBeenCalled()
+
+      currentDateType = 'month'
+      expect(maskDate.getValue('13')).toBe('Invalid Date')
+      expect(maskDate.getValue('')).toBe('Invalid Date')
+      expect(errorSpy).toHaveBeenCalledTimes(2)
+      expect(consoleErrorSpy).toHaveBeenCalled()
     })
   })
 

@@ -13,10 +13,19 @@ import type { MaskValue } from './MaskValue'
 import {
   FIELD_GROUP_DEFAULT,
   type FieldInputCheckListInclude,
+  type FieldMasks,
   type FieldPatternItemOrFunction,
   type FieldPatternList
 } from '../../types/fieldTypes'
 import type { MaskProps } from './props'
+
+/** Cached validation input entry keyed by serialized pattern / Кэшированная запись валидатора с ключом сериализованного паттерна */
+type MaskPatternCacheEntry = {
+  /** Serialized pattern key for change detection / Сериализованный ключ паттерна для отслеживания изменений */
+  patternKey: string
+  /** Cached validation input instance / Кэшированный экземпляр валидатора */
+  instance: FieldInputCheckInclude
+}
 
 /**
  * Class for producing validation pattern data per mask group.
@@ -24,6 +33,9 @@ import type { MaskProps } from './props'
  * Класс для получения данных паттернов валидации по группам маски.
  */
 export class MaskPattern extends DesignLifecycleAbstract {
+  /** Cached FieldInputCheckInclude instances per group / Кэш экземпляров FieldInputCheckInclude по группам */
+  protected readonly inputCache = new Map<string, MaskPatternCacheEntry>()
+
   /**
    * Constructor
    *
@@ -44,31 +56,38 @@ export class MaskPattern extends DesignLifecycleAbstract {
     super()
   }
 
-  /** Whether component is mounted on client / Смонтирован ли компонент на клиенте */
-  protected readonly mounted = ref<boolean>(false)
-
   /** Validation input objects by group / Объекты проверки по названию группы */
   readonly item = computed<FieldInputCheckListInclude>(() => {
     if (!this.mounted.value) {
       return {}
     }
 
-    const inputList = {} as FieldInputCheckListInclude
+    const inputList: FieldInputCheckListInclude = Object.create(null)
+    const activeGroups = new Set<string>()
+    let valueInfo: FieldMasks | undefined
 
     forEach(this.list.value, (pattern, group) => {
       const resolved = isFunction(pattern)
-        ? pattern(this.value().info.value)
+        ? pattern(valueInfo ??= this.value().info.value)
         : pattern
 
-      inputList[group] = new FieldInputCheckInclude(resolved, group)
+      inputList[group] = this.getOrCreateInput(group, resolved)
+      activeGroups.add(group)
     })
 
     if (this.props.check) {
       const resolvedCheck = isFunction(this.props.check)
-        ? this.props.check(this.value().info.value)
+        ? this.props.check(valueInfo ??= this.value().info.value)
         : this.props.check
 
-      inputList[FIELD_GROUP_DEFAULT] = new FieldInputCheckInclude(resolvedCheck)
+      inputList[FIELD_GROUP_DEFAULT] = this.getOrCreateInput(FIELD_GROUP_DEFAULT, resolvedCheck)
+      activeGroups.add(FIELD_GROUP_DEFAULT)
+    }
+
+    for (const cachedGroup of this.inputCache.keys()) {
+      if (!activeGroups.has(cachedGroup)) {
+        this.inputCache.delete(cachedGroup)
+      }
     }
 
     return inputList
@@ -77,7 +96,7 @@ export class MaskPattern extends DesignLifecycleAbstract {
   /** Patterns list by group / Список паттернов по группам */
   readonly list = computed<FieldPatternList>(() => {
     const basePatterns = this.getByType()
-    const patterns: FieldPatternList = {}
+    const patterns: FieldPatternList = Object.create(null)
 
     for (const [index, base] of Object.entries(basePatterns)) {
       const item = this.getPattern(index)
@@ -103,6 +122,9 @@ export class MaskPattern extends DesignLifecycleAbstract {
 
     return patterns
   })
+
+  /** Whether component is mounted on client / Смонтирован ли компонент на клиенте */
+  protected readonly mounted = ref<boolean>(false)
 
   /**
    * Checks if there is a global check pattern.
@@ -138,12 +160,13 @@ export class MaskPattern extends DesignLifecycleAbstract {
   }
 
   /**
-   * Resets mounted state on unmount.
+   * Resets mounted state and clears cached validation inputs on unmount.
    *
-   * Сбрасывает состояние монтирования при размонтировании.
+   * Сбрасывает состояние монтирования и очищает кэш валидаторов при размонтировании.
    */
   override readonly onUnmounted = (): void => {
     this.mounted.value = false
+    this.inputCache.clear()
   }
 
   /**
@@ -157,13 +180,37 @@ export class MaskPattern extends DesignLifecycleAbstract {
       return this.date().getPattern()
     }
 
-    const patterns: FieldPatternList = {}
+    const patterns: FieldPatternList = Object.create(null)
 
     this.special().item.value.forEach((name) => {
       patterns[name] = {}
     })
 
     return patterns
+  }
+
+  /**
+   * Returns a cached validation input when the resolved pattern is unchanged, otherwise creates a new one.
+   *
+   * Возвращает кэшированный валидатор, если разрешённый паттерн не изменился, иначе создаёт новый.
+   * @param group group name / имя группы
+   * @param resolved resolved pattern definition / разрешённое определение паттерна
+   * @returns validation input helper / помощник проверки
+   */
+  protected getOrCreateInput(
+    group: string,
+    resolved: FieldPatternItemOrFunction
+  ): FieldInputCheckInclude {
+    const patternKey = JSON.stringify(resolved)
+    const cached = this.inputCache.get(group)
+
+    if (cached && cached.patternKey === patternKey) {
+      return cached.instance
+    }
+
+    const instance = new FieldInputCheckInclude(resolved, group)
+    this.inputCache.set(group, { patternKey, instance })
+    return instance
   }
 
   /**

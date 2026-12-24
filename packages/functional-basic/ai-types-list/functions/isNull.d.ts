@@ -1,3 +1,10 @@
-// md5:071f3e554f4a3c01a8686b8688051251 true
-/** Checks whether the value is null or undefined. @keywords isNull, null, undefined, nil, check, type guard */
-export declare function isNull<T = Undefined>(value?: T): value is Extract<T | undefined, Undefined>;
+// md5:8e91df50841251576455930f499a1e27
+import { type Undefined } from '../types/basicTypes';
+/**
+ * Is the variable equal to null or undefined.
+ *
+ * Является ли переменная равной null или undefined.
+ * @param value input value / входное значение
+ * @returns true if null or undefined / true, если null или undefined
+ */
+export declare function isNull<T = Undefined>(value?: T): value is Extract<Undefined, T | undefined>;

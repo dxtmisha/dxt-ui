@@ -1,6 +1,6 @@
-// md5:9126bf45b23dbc6a44f6e98fdfbd1198 true
+// md5:8cdb1db1d78b37e9ded1ec7a0affd1fb true
 import { type FieldPropsBasic } from '@dxtmisha/constructor/Field';
-
+/** Available option values for Field component properties. @keywords field props values options */
 export declare const propsValues: {
     arrowAlign: string[];
     cancel: string[];
@@ -9,7 +9,7 @@ export declare const propsValues: {
     size: string[];
     palette: string[];
 };
-
+/** Token-based visual and state properties for Field component. @keywords field token props */
 type PropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -31,11 +31,9 @@ type PropsToken = {
     width?: string | 'custom';
     size?: 'sm' | 'md' | 'lg' | 'display';
     blur?: boolean;
-    palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-
-/** Field component properties. @keywords field, properties, options */
+/** Props for Field component combining base field props with token-based styling and behavior options. @keywords field props component input form */
 export type FieldProps = FieldPropsBasic<IconProps, FieldLabelProps, FieldMessageProps, FieldCounterProps, ProgressProps> & PropsToken;
-
-/** Default property values. @keywords defaults, field */
+/** Default values for Field component properties. @keywords field defaults props */
 export declare const defaults: Record<never, never>;

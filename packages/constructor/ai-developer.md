@@ -2,6 +2,11 @@
 
 This is a professional technical guide for AI developers. The document details the process of creating the abstract business logic layer (Constructors) in the dxt-ui project. Forget about final UI components — here we design only the "skeleton", independent of styles and frameworks.
 
+## Constructor Statistics
+
+- **Canonical Report**: When the developer refers to constructor statistics, the constructor status table, review or visual testing progress across constructors, constructor dependency statistics, or any semantically similar request, interpret it as referring to [00-constructors-dependencies.md](ai-tests/00-constructors-dependencies.md).
+- Always open and study this report first and use it as the primary source for answering or updating the requested statistics.
+
 ## STEP 0: MANDATORY REQUIREMENT BEFORE STARTING
 **CRITICALLY IMPORTANT:** Before starting the implementation of any new constructor, the AI developer must randomly open and analyze **at least 10 existing constructors** (e.g.: Select, Tabs, Scrollbar, Snackbar, Switch, Menu, etc.) and their internal classes in the `src/constructors/` directory. This is necessary to fully understand how the project architecture works in real code. Without this step, starting code generation is prohibited!
 

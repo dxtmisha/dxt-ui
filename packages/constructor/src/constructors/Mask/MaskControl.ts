@@ -3,8 +3,7 @@
 import { computed, type Ref } from 'vue'
 import {
   anyToString,
-  DesignLifecycleAbstract,
-  isNull
+  DesignLifecycleAbstract
 } from '@dxtmisha/functional'
 
 import type { MaskData } from './MaskData'
@@ -95,7 +94,7 @@ export class MaskControl extends DesignLifecycleAbstract {
     if (
       !force
       && newValue === ''
-      && this.emit().consumeIncomplete()
+      && this.emit().consumeIncomplete(value === undefined)
     ) {
       return false
     }
@@ -104,21 +103,15 @@ export class MaskControl extends DesignLifecycleAbstract {
 
     if (
       force
-      || isNull(this.props.valueDefault)
-      || newValue !== anyToString(this.props.valueDefault)
+      || this.value().item.value !== newValue
+      || (
+        newValue === ''
+        && this.valueBasic().item.value !== ''
+      )
     ) {
-      if (
-        force
-        || this.value().item.value !== newValue
-        || (
-          newValue === ''
-          && this.valueBasic().item.value !== ''
-        )
-      ) {
-        this.data().reset(newValue)
-        this.emit().set('reset', {} as Event).go()
-        return true
-      }
+      this.data().reset(newValue)
+      this.emit().set('reset', new Event('reset')).go()
+      return true
     }
 
     return false
@@ -132,7 +125,7 @@ export class MaskControl extends DesignLifecycleAbstract {
    */
   readonly clear = (): boolean => {
     this.data().reset(anyToString(this.props.valueDefault))
-    this.emit().set('reset', {} as Event).go()
+    this.emit().set('reset', new Event('reset')).go()
 
     if (this.element.value) {
       this.element.value.value = this.basic.value
@@ -142,6 +135,7 @@ export class MaskControl extends DesignLifecycleAbstract {
           if (this.element.value) {
             this.element.value.value = this.basic.value
             this.element.value.focus()
+            this.data().syncSelection?.(true)
             this.scroll().sync()
           }
         })

@@ -156,8 +156,10 @@ describe('Mask (unit)', () => {
         onKeyup: vi.fn(),
         onBeforeinput: vi.fn(),
         onInput: vi.fn(),
+        onCompositionstart: vi.fn(),
         onCompositionend: vi.fn(),
         onChange: vi.fn(),
+        onCut: vi.fn(),
         onPaste: vi.fn(),
         onClick: vi.fn(),
         onAnimationstart: vi.fn()
@@ -205,6 +207,24 @@ describe('Mask (unit)', () => {
       expect(externalFocus).toHaveBeenCalledTimes(1)
     })
 
+    it('should never pass name from inputAttrs to the visible input', () => {
+      const inputAttrs = { name: 'phone', inputMode: 'tel' }
+      const { instance: withoutPropName, stop: stopWithout } = createMask({
+        mask: '***',
+        inputAttrs
+      })
+      const { instance: withPropName, stop: stopWith } = createMask({
+        mask: '***',
+        name: 'phone',
+        inputAttrs
+      })
+      cleanups.push(stopWithout, stopWith)
+
+      expect(withoutPropName.binds).not.toHaveProperty('name')
+      expect(withPropName.binds).not.toHaveProperty('name')
+      expect(inputAttrs.name).toBe('phone')
+    })
+
     it('should compute basic string for standard and right-aligned masks', () => {
       const { instance, props, stop } = createMask({
         mask: '+1 ***',
@@ -228,14 +248,22 @@ describe('Mask (unit)', () => {
       expect(instance.classes).toEqual({
         'd1-mask--value': true,
         'd1-mask--end': false,
-        'd1-mask--ltr': false
+        'd1-mask--ltr': false,
+        'd1-mask--outlineNone': true
       })
+
+      props.outlineNone = false
+      expect(instance.classes['d1-mask--outlineNone']).toBe(false)
+
+      props.outlineNone = true
+      expect(instance.classes['d1-mask--outlineNone']).toBe(true)
 
       props.dir = 'rtl'
       expect(instance.classes).toEqual({
         'd1-mask--value': true,
         'd1-mask--end': true,
-        'd1-mask--ltr': false
+        'd1-mask--ltr': false,
+        'd1-mask--outlineNone': true
       })
 
       props.dir = undefined
@@ -243,7 +271,8 @@ describe('Mask (unit)', () => {
       expect(instance.classes).toEqual({
         'd1-mask--value': true,
         'd1-mask--end': true,
-        'd1-mask--ltr': true
+        'd1-mask--ltr': true,
+        'd1-mask--outlineNone': true
       })
 
       props.type = 'currency'
@@ -264,7 +293,7 @@ describe('Mask (unit)', () => {
   })
 
   describe('Reset, set, clear, and lifecycle watchers', () => {
-    it('should reset value, emit reset event, and respect numeric valueDefault: 0', () => {
+    it('should reset value, emit reset Event, and update to numeric valueDefault: 0 when current value differs', () => {
       const emits = vi.fn()
       const { instance, stop } = createMask({
         type: 'number',
@@ -273,12 +302,17 @@ describe('Mask (unit)', () => {
       }, emits)
       cleanups.push(stop)
 
+      expect(instance.i('control').reset(0)).toBe(true)
+      expect(instance.i('value').item.value).toBe('0')
+      expect(emits).toHaveBeenCalledWith('reset', expect.any(Event))
+
+      emits.mockClear()
       expect(instance.i('control').reset(0)).toBe(false)
       expect(emits).not.toHaveBeenCalled()
 
       expect(instance.i('control').set('99')).toBe(true)
       expect(instance.i('value').item.value).toBe('99')
-      expect(emits).toHaveBeenCalledWith('reset', expect.any(Object), undefined)
+      expect(emits).toHaveBeenCalledWith('reset', expect.any(Event))
     })
 
     it('should clear value to valueDefault, focus input element, and cancel pending frame on unmount', () => {
@@ -324,6 +358,29 @@ describe('Mask (unit)', () => {
       props.value = '89'
       await nextTick()
       expect(instance.i('value').item.value).toBe('45')
+    })
+
+    it('should ignore locale changes on text masks so partial fullOnly input is preserved without reset emit', async () => {
+      const emits = vi.fn()
+      const { instance, props, stop } = createMask({
+        type: 'text',
+        mask: '****',
+        fullOnly: true,
+        language: 'en-US'
+      }, emits)
+      cleanups.push(stop)
+
+      instance.mount()
+      instance.i('control').set('12')
+      expect(instance.i('control').basic.value).toBe('12')
+      expect(instance.i('value').item.value).toBe('')
+      emits.mockClear()
+
+      props.language = 'ru-RU'
+      await nextTick()
+
+      expect(instance.i('control').basic.value).toBe('12')
+      expect(emits).not.toHaveBeenCalled()
     })
 
     it('should cancel pending MaskData animation frame on unmount', () => {

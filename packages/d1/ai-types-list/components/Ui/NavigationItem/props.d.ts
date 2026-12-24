@@ -1,12 +1,5 @@
-// md5:11191dc05b3967f176c843034f530357 true
-import { type NavigationItemPropsBasic } from '@dxtmisha/constructor/NavigationItem';
-export declare const propsValues: {
-    iconAlign: string[];
-    controlPosition: string[];
-    fill: never[];
-    size: string[];
-    palette: string[];
-};
+// md5:7f8009a15f02da317d26cc6d0efa59b3 true
+export declare const propsValues: { iconAlign: string[]; controlPosition: string[]; fill: never[]; size: string[]; palette: string[]; };
 type PropsToken = {
     focus?: boolean;
     open?: boolean;
@@ -20,9 +13,10 @@ type PropsToken = {
     divider?: boolean;
     size?: 'sm' | 'md' | 'lg';
     dense?: boolean;
-    palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Incoming navigation item component properties. @keywords navigation, item, props */
+/** Incoming properties for NavigationItem, combining base props with state and style tokens. @keywords NavigationItem props properties */
 export type NavigationItemProps = NavigationItemPropsBasic<IconProps, BadgeProps, ProgressProps, CheckboxProps, RadioProps> & PropsToken;
-/** Default navigation item property values. @keywords navigation, defaults */
+/** Default property values for NavigationItem. @keywords NavigationItem defaults values */
 export declare const defaults: Record<never, never>;
+export {};

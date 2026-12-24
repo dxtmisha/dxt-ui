@@ -161,6 +161,76 @@ describe('MaskInclude', () => {
     expect(bindings.name).toBe('customMaskName')
   })
 
+  it('should spread object mask props without a nested mask key and still wrap array masks', () => {
+    const standaloneProps = ref<MaskPropsInclude>({
+      mask: {
+        type: 'currency',
+        currency: 'EUR',
+        visible: false
+      }
+    })
+    const standaloneInclude = new MaskInclude(
+      () => standaloneProps.value,
+      new DesignName('d1.input')
+    )
+
+    const objectBindings = standaloneInclude.binds.value
+    expect(objectBindings.mask).toBeUndefined()
+    expect(objectBindings.type).toBe('currency')
+    expect(objectBindings.currency).toBe('EUR')
+    expect(objectBindings.visible).toBe(false)
+
+    standaloneProps.value = {
+      mask: ['***-***', '****-****']
+    }
+    expect(standaloneInclude.binds.value.mask).toEqual(['***-***', '****-****'])
+  })
+
+  it('should not let FieldTypeInclude default "text" or non-mask type overwrite object mask/maskAttrs type and visible flags', () => {
+    mockTypeValue.value = 'text'
+    mockPropsRef.value = {
+      mask: {
+        type: 'currency',
+        currency: 'EUR',
+        visible: false
+      },
+      maskVisible: true
+    }
+
+    const currencyBindings = maskInclude.binds.value
+    expect(currencyBindings.type).toBe('currency')
+    expect(currencyBindings.currency).toBe('EUR')
+    expect(currencyBindings.visible).toBe(false)
+
+    mockTypeValue.value = 'tel'
+    mockPropsRef.value = {
+      mask: {
+        type: 'date'
+      },
+      maskVisible: false
+    }
+    expect(maskInclude.binds.value.type).toBe('date')
+    expect(maskInclude.binds.value.visible).toBe(false)
+
+    mockTypeValue.value = 'number-format'
+    mockPropsRef.value = {
+      mask: {
+        fraction: 3
+      },
+      maskVisible: true
+    }
+    expect(maskInclude.binds.value.type).toBe('number-format')
+    expect(maskInclude.binds.value.fraction).toBe(3)
+
+    mockTypeValue.value = 'text'
+    mockPropsRef.value = {
+      maskAttrs: {
+        type: 'date'
+      }
+    }
+    expect(maskInclude.binds.value.type).toBe('date')
+  })
+
   it('should watch active state and call value.setFull(true) when deactivated and stop watching after stopWatch()', async () => {
     mockPropsRef.value = {
       ...mockPropsRef.value,

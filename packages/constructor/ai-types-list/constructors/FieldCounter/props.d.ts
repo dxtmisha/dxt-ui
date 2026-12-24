@@ -1,18 +1,20 @@
-// md5:8dfd502c28b056bf9dbab96b97d7296f true
-type FieldCounterPropsToken = {};
-/** Base counter properties. @keywords field counter props base counter maxlength template */
+// md5:5a93b8bb8f8b3da6c017d0ec5e68019d true
+type FieldCounterPropsToken = {
+    dir?: boolean;
+};
+/** Base counter properties. @keywords field counter base props */
 export type FieldCounterPropsBasic = TextCharacterLimitPropsInclude & TextCharacterRemainingPropsInclude & {
-    /** Current counter value. @keywords counter value current */
+    /** Current counter value. @keywords counter value */
     counter?: string | number;
-    /** Maximum allowed length. @keywords maxlength maximum length limit */
+    /** Maximum allowed length. @keywords maxlength limit */
     maxlength?: string | number;
-    /** Remaining-character threshold at which screen readers start announcing. @keywords maxlength screen reader announcement threshold */
+    /** Number of remaining characters at which screen reader starts announcing. @keywords maxlengthOnce screen reader remaining */
     maxlengthOnce?: string | number;
-    /** Counter template using [c] and [m] placeholders with trusted HTML. @keywords template counter placeholders HTML */
+    /** Counter template with [c] and [m] placeholders and trusted HTML. @keywords template counter placeholders */
     template?: string;
-    /** Unique element identifier. @keywords id unique identifier element */
+    /** Unique element identifier. @keywords id identifier */
     id?: string;
 };
 export type FieldCounterProps = FieldCounterPropsBasic & FieldCounterPropsToken;
-/** Default values for counter properties. @keywords defaults FieldCounter counter */
+/** Default value for property. @keywords defaults field counter */
 export declare const defaultsFieldCounter: {};

@@ -112,11 +112,11 @@ export class MotionStickyElement {
         const focusBottom = isDocumentScroll && focusRectangle.bottom > window.innerHeight
           ? window.innerHeight
           : focusRectangle.bottom - focusBorderBottom
-        const topOffset = Math.round(targetRectangle.top - focusTop)
-        const bottomOffset = Math.round(focusBottom - targetRectangle.bottom)
+        const topOffset = targetRectangle.top - focusTop
+        const bottomOffset = focusBottom - targetRectangle.bottom
 
         return {
-          top: topOffset <= 0 ? 0 : topOffset,
+          top: topOffset === 0 ? 0 : topOffset,
           bottom: bottomOffset === 0 ? 0 : bottomOffset
         }
       }

@@ -198,9 +198,11 @@ describe('MotionFlip (Orchestrator Unit)', () => {
       expect(host.flip.isActive()).toBe(false)
       expect(host.flip.hasInstance('action')).toBe(false)
 
-      await host.flip.update(async () => undefined)
+      await host.flip.update(() => {
+        expect(host.flip.isActive()).toBe(true)
+      })
       expect(host.flip.hasInstance('action')).toBe(true)
-      expect(host.flip.isActive()).toBe(true)
+      expect(host.flip.isActive()).toBe(false)
 
       host.flip.stop()
       expect(host.flip.isActive()).toBe(false)

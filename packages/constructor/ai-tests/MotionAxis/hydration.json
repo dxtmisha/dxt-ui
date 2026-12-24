@@ -1,0 +1,470 @@
+{
+  "chromium": {
+    "version": "160.0.8195.19",
+    "normal": {
+      "injected": null,
+      "warnings": [],
+      "classes": {
+        "server": [
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--z d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--next d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--back d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ]
+        ],
+        "client": [
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--z d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--next d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--back d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ]
+        ]
+      },
+      "interactive": true
+    },
+    "clientOnlyOverrides": [
+      {
+        "axis": "y",
+        "warnings": [
+          "[Vue warn]: Hydration class mismatch on JSHandle@node \n  - rendered on server: class=\"d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis\"\n  - expected on client: class=\"d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis\"\n  Note: this mismatch is check-only. The DOM will not be rectified in production due to performance overhead.\n  You should fix the source of the mismatch. \n  at <D1MotionAxis ref=\"motionAxisRef\" axis=\"y\" selected=\"slide1\"  ... > \n  at <D1Group label=\"Two-Way Binding (v-model:selected) & Programmatic Expose\" > \n  at <D1Section class=\"demo-motion-axis-page\" description=\"A component for organizing transitions between elements (slides). Allows animating content changes along X, Y, Z axes with slide effects. Supports automatic animation direction detection, container height management, and lazy loading (DOM).\" > \n  at <D1Page label=\"Motion Axis\" > \n  at <DemoMotionAxisPage onVnodeUnmounted=fn onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > \n  at <RouterView> \n  at <D1Container class=\"demo-app\" > \n  at <App>",
+          "Hydration completed but contains mismatches."
+        ],
+        "serverClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "actualClientClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "interactive": true
+      },
+      {
+        "axis": "z",
+        "warnings": [
+          "[Vue warn]: Hydration class mismatch on JSHandle@node \n  - rendered on server: class=\"d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis\"\n  - expected on client: class=\"d1-motionAxis--axis--z d1-motionAxis--direction--auto d1-motionAxis\"\n  Note: this mismatch is check-only. The DOM will not be rectified in production due to performance overhead.\n  You should fix the source of the mismatch. \n  at <D1MotionAxis ref=\"motionAxisRef\" axis=\"z\" selected=\"slide1\"  ... > \n  at <D1Group label=\"Two-Way Binding (v-model:selected) & Programmatic Expose\" > \n  at <D1Section class=\"demo-motion-axis-page\" description=\"A component for organizing transitions between elements (slides). Allows animating content changes along X, Y, Z axes with slide effects. Supports automatic animation direction detection, container height management, and lazy loading (DOM).\" > \n  at <D1Page label=\"Motion Axis\" > \n  at <DemoMotionAxisPage onVnodeUnmounted=fn onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > \n  at <RouterView> \n  at <D1Container class=\"demo-app\" > \n  at <App>",
+          "Hydration completed but contains mismatches."
+        ],
+        "serverClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "actualClientClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "interactive": true
+      }
+    ]
+  },
+  "firefox": {
+    "version": "153.0",
+    "normal": {
+      "injected": null,
+      "warnings": [],
+      "classes": {
+        "server": [
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--z d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--next d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--back d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ]
+        ],
+        "client": [
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--z d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--next d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--back d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ]
+        ]
+      },
+      "interactive": true
+    },
+    "clientOnlyOverrides": [
+      {
+        "axis": "y",
+        "warnings": [
+          "[Vue warn]: Hydration class mismatch on JSHandle@node \n  - rendered on server: class=\"d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis\"\n  - expected on client: class=\"d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis\"\n  Note: this mismatch is check-only. The DOM will not be rectified in production due to performance overhead.\n  You should fix the source of the mismatch. \n  at <D1MotionAxis ref=\"motionAxisRef\" axis=\"y\" selected=\"slide1\"  ... > \n  at <D1Group label=\"Two-Way Binding (v-model:selected) & Programmatic Expose\" > \n  at <D1Section class=\"demo-motion-axis-page\" description=\"A component for organizing transitions between elements (slides). Allows animating content changes along X, Y, Z axes with slide effects. Supports automatic animation direction detection, container height management, and lazy loading (DOM).\" > \n  at <D1Page label=\"Motion Axis\" > \n  at <DemoMotionAxisPage onVnodeUnmounted=fn onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > \n  at <RouterView> \n  at <D1Container class=\"demo-app\" > \n  at <App>",
+          "Hydration completed but contains mismatches."
+        ],
+        "serverClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "actualClientClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "interactive": true
+      },
+      {
+        "axis": "z",
+        "warnings": [
+          "[Vue warn]: Hydration class mismatch on JSHandle@node \n  - rendered on server: class=\"d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis\"\n  - expected on client: class=\"d1-motionAxis--axis--z d1-motionAxis--direction--auto d1-motionAxis\"\n  Note: this mismatch is check-only. The DOM will not be rectified in production due to performance overhead.\n  You should fix the source of the mismatch. \n  at <D1MotionAxis ref=\"motionAxisRef\" axis=\"z\" selected=\"slide1\"  ... > \n  at <D1Group label=\"Two-Way Binding (v-model:selected) & Programmatic Expose\" > \n  at <D1Section class=\"demo-motion-axis-page\" description=\"A component for organizing transitions between elements (slides). Allows animating content changes along X, Y, Z axes with slide effects. Supports automatic animation direction detection, container height management, and lazy loading (DOM).\" > \n  at <D1Page label=\"Motion Axis\" > \n  at <DemoMotionAxisPage onVnodeUnmounted=fn onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > \n  at <RouterView> \n  at <D1Container class=\"demo-app\" > \n  at <App>",
+          "Hydration completed but contains mismatches."
+        ],
+        "serverClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "actualClientClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "interactive": true
+      }
+    ]
+  },
+  "webkit": {
+    "version": "26.5",
+    "normal": {
+      "injected": null,
+      "warnings": [],
+      "classes": {
+        "server": [
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--z d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--next d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--back d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ]
+        ],
+        "client": [
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--z d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--next d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--back d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis",
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ],
+          [
+            "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+          ]
+        ]
+      },
+      "interactive": true
+    },
+    "clientOnlyOverrides": [
+      {
+        "axis": "y",
+        "warnings": [
+          "[Vue warn]: Hydration class mismatch on JSHandle@node \n  - rendered on server: class=\"d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis\"\n  - expected on client: class=\"d1-motionAxis--axis--y d1-motionAxis--direction--auto d1-motionAxis\"\n  Note: this mismatch is check-only. The DOM will not be rectified in production due to performance overhead.\n  You should fix the source of the mismatch. \n  at <D1MotionAxis ref=\"motionAxisRef\" axis=\"y\" selected=\"slide1\"  ... > \n  at <D1Group label=\"Two-Way Binding (v-model:selected) & Programmatic Expose\" > \n  at <D1Section class=\"demo-motion-axis-page\" description=\"A component for organizing transitions between elements (slides). Allows animating content changes along X, Y, Z axes with slide effects. Supports automatic animation direction detection, container height management, and lazy loading (DOM).\" > \n  at <D1Page label=\"Motion Axis\" > \n  at <DemoMotionAxisPage onVnodeUnmounted=fn onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > \n  at <RouterView> \n  at <D1Container class=\"demo-app\" > \n  at <App>",
+          "Hydration completed but contains mismatches."
+        ],
+        "serverClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "actualClientClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "interactive": true
+      },
+      {
+        "axis": "z",
+        "warnings": [
+          "[Vue warn]: Hydration class mismatch on JSHandle@node \n  - rendered on server: class=\"d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis\"\n  - expected on client: class=\"d1-motionAxis--axis--z d1-motionAxis--direction--auto d1-motionAxis\"\n  Note: this mismatch is check-only. The DOM will not be rectified in production due to performance overhead.\n  You should fix the source of the mismatch. \n  at <D1MotionAxis ref=\"motionAxisRef\" axis=\"z\" selected=\"slide1\"  ... > \n  at <D1Group label=\"Two-Way Binding (v-model:selected) & Programmatic Expose\" > \n  at <D1Section class=\"demo-motion-axis-page\" description=\"A component for organizing transitions between elements (slides). Allows animating content changes along X, Y, Z axes with slide effects. Supports automatic animation direction detection, container height management, and lazy loading (DOM).\" > \n  at <D1Page label=\"Motion Axis\" > \n  at <DemoMotionAxisPage onVnodeUnmounted=fn onVnodeMounted=fn<onVnodeSettled> onVnodeUpdated=fn<onVnodeSettled>  ... > \n  at <RouterView> \n  at <D1Container class=\"demo-app\" > \n  at <App>",
+          "Hydration completed but contains mismatches."
+        ],
+        "serverClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "actualClientClasses": [
+          "d1-motionAxis--axis--x d1-motionAxis--direction--auto d1-motionAxis"
+        ],
+        "interactive": true
+      }
+    ]
+  }
+}

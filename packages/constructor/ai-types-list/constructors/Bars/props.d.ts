@@ -1,38 +1,37 @@
-// md5:79828f416a179ea9d9242363dfd14fb9 true
-import type { ConstrBind } from '@dxtmisha/functional';
+// md5:2e324129f6334a6ce20fecdd821702d2 true
+import type { ConstrBind } from '@dxtmira/functional';
 type BarsPropsToken = {};
-/** Base properties for Bars. @keywords Bars props basic action back button bars */
+/** Base properties for the Bars component: navigation, back button, action mode, action buttons and icons. @keywords bars, header, navigation, action, back button, buttons, icons */
 export type BarsPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Button extends ButtonPropsBasic = ButtonPropsBasic> = LabelProps & DescriptionProps & SkeletonPropsInclude & TextClosePropsInclude & {
-    /** Whether action mode is active. @keywords action mode */
+    /** Whether the action mode is active */
     'action'?: boolean;
-    /** Properties for the back button. @keywords back button */
+    /** Properties for the back button */
     'backButton'?: ConstrBind<Button>;
-    /** Whether to hide the back button. @keywords back hide */
+    /** Whether to hide the back button */
     'backHide'?: boolean;
-    /** Whether to hide the back button in action mode. @keywords back action hide */
+    /** Whether to hide the back button in action mode only */
     'backActionHide'?: boolean;
-    /** Additional button list. @keywords bars buttons */
+    /** List of additional buttons */
     'bars'?: ConstrBind<Button>[];
-    /** Label override for action mode. @keywords action label */
+    /** Label override for action mode */
     'actionLabel'?: LabelProps['label'];
-    /** Description override for action mode. @keywords action description */
+    /** Description override for action mode */
     'actionDescription'?: DescriptionProps['description'];
-    /** Button list for action mode. @keywords action bars buttons */
+    /** List of buttons for action mode */
     'actionBars'?: ConstrBind<Button>[];
-    /** Button component attributes. @keywords button attrs */
+    /** Attributes for the button component */
     'buttonAttrs'?: ConstrBind<Button>;
-    /** Back button icon. @keywords icon back */
+    /** Icon for the back button */
     'iconBack'?: IconValue<Icon>;
-    /** Close button icon. @keywords icon close */
+    /** Icon for the close button */
     'iconClose'?: IconValue<Icon>;
-    /** Whether action mode model is active. @keywords model action */
+    /** Whether the action mode model is active */
     'modelAction'?: boolean;
-    /** Event for updating action mode status. @keywords update action event */
-    'onUpdate:action'?: (value: boolean) => void;
-    /** Event for updating action mode model status. @keywords update model action event */
-    'onUpdate:modelAction'?: (value: boolean) => void;
+    /** Handler for updating the action mode status */
+    'onUpdate:action'?: ModelUpdateHandler<boolean>;
+    /** Handler for updating the action mode model status */
+    'onUpdate:modelAction'?: ModelUpdateHandler<boolean>;
 };
-/** Incoming properties for Bars. @keywords Bars props */
 export type BarsProps = BarsPropsBasic & BarsPropsToken;
-/** Default values for Bars properties. @keywords Bars defaults */
+/** Default property values for Bars. */
 export declare const defaultsBars: {};

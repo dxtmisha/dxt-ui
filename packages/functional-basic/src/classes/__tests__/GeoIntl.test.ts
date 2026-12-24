@@ -227,6 +227,78 @@ describe('GeoIntl', () => {
       expect(intl.currencySymbol('USD', 'code')).toContain('USD')
     })
 
+    it('currencyFractionDigits returns ISO 4217 minor units and falls back to 2 on invalid currency', () => {
+      expect(intl.currencyFractionDigits('VND')).toBe(0)
+      expect(intl.currencyFractionDigits('JPY')).toBe(0)
+      expect(intl.currencyFractionDigits('USD')).toBe(2)
+      expect(intl.currencyFractionDigits('BHD')).toBe(3)
+
+      const customErrorCenter = { on: vi.fn() }
+      const customIntl = new GeoIntl('en-GB', customErrorCenter as never)
+
+      expect(customIntl.currencyFractionDigits('INVALID')).toBe(2)
+      expect(customErrorCenter.on).toHaveBeenCalledWith(
+        expect.objectContaining({ group: 'intl', code: 'number' })
+      )
+    })
+
+    it('numberToParts returns structured Intl.NumberFormatPart array', () => {
+      const arIntl = new GeoIntl('ar-EG')
+      const parts = arIntl.numberToParts(9999, { maximumFractionDigits: 0 })
+
+      expect(parts.some(part => part.type === 'integer')).toBe(true)
+      expect(parts.some(part => part.type === 'group')).toBe(true)
+    })
+
+    it('should normalize client browser currency symbol discrepancies in currency, currencySymbol, number, and numberToParts', () => {
+      const mockJapaneseIntl = {
+        format: () => '\u00A51,500',
+        formatToParts: () => [
+          { type: 'currency', value: '\u00A5' },
+          { type: 'integer', value: '1' },
+          { type: 'group', value: ',' },
+          { type: 'integer', value: '500' }
+        ],
+        resolvedOptions: () => ({ maximumFractionDigits: 0 })
+      } as unknown as Intl.NumberFormat
+
+      const japaneseIntl = new GeoIntl('ja-JP')
+      vi.spyOn(
+        japaneseIntl as unknown as { numberObject: () => Intl.NumberFormat },
+        'numberObject'
+      ).mockReturnValue(mockJapaneseIntl)
+
+      expect(japaneseIntl.currency(1500, 'JPY')).toBe('\uFFE51,500')
+      expect(japaneseIntl.currencySymbol('JPY')).toBe('\uFFE5')
+      expect(japaneseIntl.number(1500, { style: 'currency', currency: 'JPY' })).toBe('\uFFE51,500')
+      expect(
+        japaneseIntl.numberToParts(1500, { style: 'currency', currency: 'JPY' })
+          .find(part => part.type === 'currency')?.value
+      ).toBe('\uFFE5')
+
+      const mockArabicRiyalIntl = {
+        format: () => '\u0661\u066C\u0665\u0660\u0660\u00A0\u20C1',
+        formatToParts: () => [
+          { type: 'integer', value: '\u0661' },
+          { type: 'currency', value: '\u20C1' }
+        ],
+        resolvedOptions: () => ({ maximumFractionDigits: 2 })
+      } as unknown as Intl.NumberFormat
+
+      const arabicIntl = new GeoIntl('ar-SA')
+      vi.spyOn(
+        arabicIntl as unknown as { numberObject: () => Intl.NumberFormat },
+        'numberObject'
+      ).mockReturnValue(mockArabicRiyalIntl)
+
+      expect(arabicIntl.currencySymbol('SAR')).toBe('\u0631.\u0633.')
+      expect(arabicIntl.currency(1500, 'SAR')).toContain('\u0631.\u0633.')
+
+      // Explicit currencyDisplay='code' must not be altered
+      const englishIntl = new GeoIntl('en-US')
+      expect(englishIntl.currencySymbol('XCG', 'code')).toBe('XCG')
+    })
+
     it('unit formats with unit label', () => {
       expect(intl.unit(50, 'celsius')).toContain('50°C')
     })

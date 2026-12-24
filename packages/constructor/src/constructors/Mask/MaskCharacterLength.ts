@@ -12,6 +12,16 @@ export class MaskCharacterLength {
   protected readonly length = ref<number>(0)
 
   /**
+   * Checks if there is at least one entered character.
+   *
+   * Проверяет, есть ли хотя бы один введённый символ.
+   * @returns true if length is greater than zero / true, если длина больше нуля
+   */
+  is(): boolean {
+    return this.length.value > 0
+  }
+
+  /**
    * Returns current length.
    *
    * Возвращает текущую длину.
@@ -31,15 +41,5 @@ export class MaskCharacterLength {
   set(length: number): this {
     this.length.value = length
     return this
-  }
-
-  /**
-   * Checks if there is at least one entered character.
-   *
-   * Проверяет, есть ли хотя бы один введённый символ.
-   * @returns true if length is greater than zero / true, если длина больше нуля
-   */
-  is(): boolean {
-    return this.length.value > 0
   }
 }

@@ -47,14 +47,8 @@
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    outline: none !important;
 
     -webkit-tap-highlight-color: transparent !important;
-
-    &:focus,
-    &:focus-visible {
-      outline: none !important;
-    }
 
     &::placeholder {
       color: transparent !important;
@@ -112,6 +106,17 @@
 
       &--placeholder {
         opacity: ui.v('??sys.opacity');
+
+        @include ui.mediaForcedColors {
+          color: GrayText;
+          opacity: 1;
+        }
+      }
+
+      &--error {
+        @include ui.mediaForcedColors {
+          text-decoration: underline;
+        }
       }
     }
   }
@@ -149,6 +154,25 @@
     &--center {
       @include ui.initByCustom('sys.align', center);
       @include ui.initByCustom('sys.align.flex', center);
+    }
+  }
+
+  &--outlineNone {
+    &#{$this} {
+      @include ui.subclass('input') {
+        outline: none !important;
+
+        &:focus,
+        &:focus-visible {
+          outline: none !important;
+        }
+      }
+    }
+  }
+
+  &:not(&--outlineNone) {
+    &:has(> #{$this}__input:focus-visible) {
+      @include ui.forcedColorsFocus;
     }
   }
 

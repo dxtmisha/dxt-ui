@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/constructor-architecture-and-scaffolding.md",
-  "md5": "fd38464122540453089698b34dafa071",
+  "md5": "5e88ae88a28c7f47c842d1129b117b8b",
   "name": "Constructor Architecture & Scaffolding Guide",
   "description": "Architecture of component constructors in @dxtmisha/constructor — `npm run constructor` (`dxt-constructor`), `DesignLogicAbstract`, `DesignConstructorAbstract`. Use when creating, extending, or editing a constructor or DesignLogic orchestrator. For UI-library wrappers use `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md`."
 }

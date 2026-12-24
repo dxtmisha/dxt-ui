@@ -1,5 +1,4 @@
-// md5:8acb4a5cd986a51a73cc057162f81da1 true
-import { type RadioPropsBasic } from '@dxtmisha/constructor/Radio';
+// md5:f6dce0b39a6056c63c1e3962e61015da true
 export declare const propsValues: {
     adaptive: string[];
     container: string[];
@@ -13,9 +12,9 @@ type PropsToken = {
     itemCenter?: boolean;
     focus?: boolean;
     disabled?: boolean;
-    palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Radio component properties. @keywords radio, props */
+/** Incoming radio properties including layout, focus, disabled and palette tokens. @keywords radio props properties tokens adaptive container palette */
 export type RadioProps = RadioPropsBasic<ImageProps, FieldMessageProps, FieldCounterProps, ProgressProps> & PropsToken;
-/** Default property values. @keywords radio, defaults */
+/** Default property values for the radio component. @keywords radio defaults values */
 export declare const defaults: Record<never, never>;

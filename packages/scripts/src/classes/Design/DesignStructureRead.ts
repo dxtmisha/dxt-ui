@@ -182,6 +182,7 @@ export class DesignStructureRead extends DesignStructureItemAbstract<DesignStruc
         index,
         type,
         className,
+        classBinding: item[PropertyKey.classBinding],
         value: [],
         valueAll: [],
         state: [],
@@ -282,6 +283,7 @@ export class DesignStructureRead extends DesignStructureItemAbstract<DesignStruc
         if (parent) {
           const value: DesignStructureItemSub = {
             name: structure.name,
+            classBinding: item[PropertyKey.classBinding],
             index,
             value: this.toValue(item.value),
             state: []

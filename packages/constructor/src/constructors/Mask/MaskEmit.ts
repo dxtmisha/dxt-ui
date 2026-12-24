@@ -3,7 +3,6 @@
 import type { ConstrEmit } from '@dxtmisha/functional'
 
 import type { MaskValidation } from './MaskValidation'
-import type { MaskEventData } from './basicTypes'
 import type { MaskEmits } from './types'
 
 /**
@@ -20,8 +19,12 @@ export class MaskEmit {
   protected deferredType?: 'input' | 'change'
   /** Deferred native event object for input/change / Отложенный нативный объект события для input/change */
   protected deferredEvent?: Event
+  /** Last native event for input/change reused when emitting change on blur / Последнее нативное событие input/change для повторного использования при отправке change на blur */
+  protected lastValueEvent?: Event
   /** Tracks whether the last emitted input/change value was incomplete / Отслеживает, было ли последнее отправленное значение input/change неполным */
   protected incomplete: boolean = false
+  /** Tracks whether the last incomplete emitted value was empty ('') / Отслеживает, было ли последнее неполное отправленное значение пустой строкой ('') */
+  protected incompleteEmpty: boolean = false
 
   /**
    * Constructor
@@ -79,6 +82,7 @@ export class MaskEmit {
 
     if (this.type === 'input' || this.type === 'change') {
       this.deferredEvent = event
+      this.lastValueEvent = event
     }
 
     return this
@@ -94,7 +98,10 @@ export class MaskEmit {
   setType(type: string & keyof MaskEmits): this {
     this.type = type
 
-    if (type === 'input' || type === 'change') {
+    if (
+      type === 'input'
+      || (type === 'change' && this.deferredType !== 'input')
+    ) {
       this.deferredType = type
     }
 
@@ -123,6 +130,7 @@ export class MaskEmit {
   resetEvent(): this {
     this.event = undefined
     this.deferredEvent = undefined
+    this.lastValueEvent = undefined
 
     return this
   }
@@ -135,6 +143,7 @@ export class MaskEmit {
    */
   resetIncomplete(): this {
     this.incomplete = false
+    this.incompleteEmpty = false
     return this
   }
 
@@ -156,12 +165,13 @@ export class MaskEmit {
    * Consumes and clears the incomplete emit tracking flag.
    *
    * Возвращает и сбрасывает флаг отслеживания неполной отправки значения.
-   * @returns true if the last input/change emit was incomplete / true, если последняя отправка input/change была неполной
+   * @param allowPartialEcho allow skipping non-empty incomplete echoes (e.g., undefined from Input) / разрешить пропуск непустого неполного эха (например, undefined от Input)
+   * @returns true if the reset echo should be skipped / true, если эхо-сброс следует пропустить
    */
-  consumeIncomplete(): boolean {
-    const wasIncomplete = this.incomplete
-    this.incomplete = false
-    return wasIncomplete
+  consumeIncomplete(allowPartialEcho: boolean = true): boolean {
+    const shouldSkip = this.incomplete && (allowPartialEcho || this.incompleteEmpty)
+    this.resetIncomplete()
+    return shouldSkip
   }
 
   /**
@@ -172,41 +182,51 @@ export class MaskEmit {
    */
   go(): this {
     const type = this.type ?? this.deferredType
-    const event = this.type ? this.event : this.deferredEvent
+    const event = this.type === 'change'
+      ? (this.deferredEvent ?? this.lastValueEvent ?? this.event)
+      : (this.type ? this.event : this.deferredEvent)
 
     if (
       type
       && event
     ) {
       const isValueEvent = this.isValue(type)
-      const validation = isValueEvent ? this.validation().item.value : undefined
-
-      this.emits?.(
-        type as 'input',
-        event as InputEvent,
-        validation as MaskEventData
-      )
-
-      if (type === 'input' && validation) {
-        this.emits?.(
-          'inputLite',
-          validation
-        )
-      } else if (type === 'change' && validation) {
-        this.emits?.(
-          'changeLite',
-          validation
-        )
-      }
 
       if (isValueEvent) {
-        this.incomplete = Boolean(validation && !validation.isFull)
+        const validation = this.validation().item.value
+
+        this.emits?.(
+          type as 'input',
+          event as InputEvent,
+          validation
+        )
+        if (type === 'input') {
+          this.emits?.(
+            'inputLite',
+            validation
+          )
+        } else {
+          this.emits?.(
+            'changeLite',
+            validation
+          )
+        }
+
+        this.incomplete = Boolean(!validation.isFull)
+        this.incompleteEmpty = Boolean(this.incomplete && validation.value === '')
         this.deferredType = undefined
         this.deferredEvent = undefined
-      } else if (type === 'reset') {
-        this.incomplete = false
-        this.deferredType = undefined
-        this.deferredEvent = undefined
+      } else {
+        this.emits?.(
+          type as 'reset',
+          event
+        )
+
+        if (type === 'reset') {
+          this.resetIncomplete()
+          this.deferredType = undefined
+          this.deferredEvent = undefined
+        }
       }
 
       this.type = undefined

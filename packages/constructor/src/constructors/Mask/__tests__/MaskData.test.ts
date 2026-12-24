@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from 'vitest'
 import { computed, ref, type Ref } from 'vue'
 import { MaskData } from '../MaskData'
@@ -242,6 +243,26 @@ describe('MaskData', () => {
     expect(mockCharacter.add).toHaveBeenCalledWith('5')
   })
 
+  it('should jump only once per rubberTransition and reset after committing the next valid char', () => {
+    vi.mocked(mockRubber.update).mockImplementation((_info, _immediate, char) => {
+      if (char === '-') {
+        transitionItem.value = 'n'
+      }
+      return false
+    })
+    vi.mocked(mockMask.getByChar).mockReturnValue(1)
+    vi.mocked(mockMatch.is).mockImplementation((char: string) => char !== '-')
+
+    maskData.add(0, '-ab', true)
+
+    expect(mockMask.getByChar).toHaveBeenCalledTimes(1)
+    expect(mockSelection.setByMask).toHaveBeenCalledTimes(2)
+    expect(mockSelection.setByMask).toHaveBeenNthCalledWith(1, 0, true)
+    expect(mockSelection.setByMask).toHaveBeenNthCalledWith(2, 2, true)
+    expect(mockCharacter.add).toHaveBeenCalledTimes(2)
+    expect(transitionItem.value).toBe('')
+  })
+
   it('should insert leading zero before transitioning to fraction group on empty numeric mask', () => {
     vi.mocked(mockType.isCurrencyOrNumber).mockReturnValue(true)
     vi.mocked(mockSelection.getNextKey).mockReturnValue(2)
@@ -377,9 +398,16 @@ describe('MaskData', () => {
     maskChars.value = ['+', '7', ' ', '(', '*', '*', '*', ')']
     maskInfo.value = [{ index: 0, key: 4, char: '*' }]
     vi.mocked(mockSpecial.isSpecial).mockImplementation((char: string) => char === '*')
+    vi.mocked(mockMatch.is).mockImplementation((char: string) => /[0-9]/.test(char))
 
     expect(maskData.extra(['+', '7', '9', '9', '9'])).toEqual(['+', '9', '9', '9'])
     expect(maskData.extra(['8', '9', '9', '9'])).toEqual(['8', '9', '9', '9'])
+
+    // Invalid regex string handled safely via match.is() returning false without throwing SyntaxError
+    vi.mocked(mockMatch.get).mockReturnValue('[a-z')
+    vi.mocked(mockMatch.is).mockReturnValue(false)
+    expect(() => maskData.extra(['a', 'b', 'c'])).not.toThrow()
+    expect(maskData.extra(['a', 'b', 'c'])).toEqual(['a', 'b', 'c'])
 
     vi.mocked(mockCharacter.is).mockReturnValue(true)
     expect(maskData.extra(['+', '7', '9', '9', '9'])).toEqual(['+', '7', '9', '9', '9'])
@@ -444,6 +472,39 @@ describe('MaskData', () => {
     expect(mockEmit.go).not.toHaveBeenCalled()
   })
 
+  it('should reset buffer and cancel pending animation frame on reset() and flush queued chars on flushBuffer()', () => {
+    let frameCounter = 200
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => ++frameCounter)
+    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined)
+
+    maskData.goSelection(true)
+    maskData.reset('')
+    expect(cancelSpy).toHaveBeenCalledWith(201)
+    expect(mockBuffer.reset).toHaveBeenCalledTimes(1)
+
+    cancelSpy.mockClear()
+    vi.mocked(mockBuffer.reset).mockClear()
+    maskData.goSelection(true)
+    expect(maskData.flushBuffer()).toBe(false)
+    expect(cancelSpy).toHaveBeenCalledWith(202)
+    expect(mockBuffer.reset).toHaveBeenCalledTimes(1)
+    expect(mockEmit.go).not.toHaveBeenCalled()
+
+    cancelSpy.mockClear()
+    vi.mocked(mockBuffer.reset).mockClear()
+    vi.mocked(mockBuffer.is).mockReturnValue(true)
+    vi.mocked(mockBuffer.get).mockReturnValue(['7', '8'])
+    const spyAdd = vi.spyOn(maskData, 'add')
+
+    maskData.goSelection(true)
+    expect(maskData.flushBuffer()).toBe(true)
+    expect(cancelSpy).toHaveBeenCalledWith(203)
+    expect(cancelSpy).toHaveBeenCalledWith(204)
+    expect(mockBuffer.reset).toHaveBeenCalledTimes(1)
+    expect(spyAdd).toHaveBeenCalledWith(1, ['7', '8'])
+    expect(mockEmit.go).toHaveBeenCalledTimes(1)
+  })
+
   it('should skip animation frame scheduling when unfocused or when requestAnimationFrame is unavailable (SSR)', () => {
     const rafSpy = vi.spyOn(window, 'requestAnimationFrame')
     vi.mocked(mockFocus.is).mockReturnValue(false)
@@ -456,11 +517,29 @@ describe('MaskData', () => {
     expect(() => maskData.onUnmounted()).not.toThrow()
   })
 
+  it('should apply syncSelection immediately when force=true even before focus listener propagates', () => {
+    inputElement.value = '$0.00'
+    inputElement.selectionStart = 5
+    inputElement.selectionEnd = 5
+    vi.mocked(mockFocus.is).mockReturnValue(false)
+    vi.mocked(mockValueBasic.getLength).mockReturnValue(1)
+    vi.mocked(mockSelection.getShift).mockReturnValue(1)
+
+    maskData.syncSelection(false)
+    expect(inputElement.selectionStart).toBe(5)
+
+    maskData.syncSelection(true)
+    expect(inputElement.selectionStart).toBe(1)
+    expect(inputElement.selectionEnd).toBe(1)
+  })
+
   it('should match public TypeScript method signatures', () => {
     expectTypeOf(maskData.add).returns.toEqualTypeOf<boolean>()
     expectTypeOf(maskData.reset).returns.toEqualTypeOf<MaskData>()
     expectTypeOf(maskData.extra).returns.toEqualTypeOf<string[]>()
+    expectTypeOf(maskData.flushBuffer).returns.toEqualTypeOf<boolean>()
     expectTypeOf(maskData.goSelection).returns.toEqualTypeOf<MaskData>()
     expectTypeOf(maskData.pop).returns.toEqualTypeOf<MaskData>()
+    expectTypeOf(maskData.syncSelection).returns.toEqualTypeOf<MaskData>()
   })
 })

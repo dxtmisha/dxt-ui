@@ -1,3 +1,4 @@
+import './testWarnings'
 import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from 'vitest'
 import { ref, type Ref } from 'vue'
 import { MaskCharacter } from '../MaskCharacter'
@@ -68,7 +69,8 @@ describe('MaskCharacter', () => {
         }
         return mockSelection
       }),
-      resetImmediate: vi.fn().mockReturnThis()
+      resetImmediate: vi.fn().mockReturnThis(),
+      setShift: vi.fn().mockReturnThis()
     } as unknown as MaskSelection
 
     maskCharacter = new MaskCharacter(
@@ -267,6 +269,36 @@ describe('MaskCharacter', () => {
 
       expect(maskCharacter.item.value).toEqual(['b', 'c'])
       expect(mockCharacterLength.set).toHaveBeenCalledWith(2)
+    })
+
+    it('should not leave orphaned MASK_CHAR_DELETE placeholders when ahead groups are already deleted or last char is removed', () => {
+      mockProps.groupSave = true
+      maskInfo.value = [
+        { index: 0, key: 0, char: 'D' },
+        { index: 1, key: 1, char: 'D' },
+        { index: 2, key: 3, char: 'M' },
+        { index: 3, key: 4, char: 'M' }
+      ]
+
+      // Ahead positions contain only MASK_CHAR_DELETE -> splice and trim trailing placeholders
+      maskCharacter.item.value = ['1', MASK_CHAR_DELETE, MASK_CHAR_DELETE, MASK_CHAR_DELETE]
+      selectionValue = 1
+
+      maskCharacter.pop()
+
+      expect(maskCharacter.item.value).toEqual([])
+      expect(maskCharacter.is()).toBe(false)
+      expect(mockCharacterLength.set).toHaveBeenLastCalledWith(0)
+
+      // Deleting the last real character after a MASK_CHAR_DELETE trims the trailing placeholder
+      maskCharacter.item.value = [MASK_CHAR_DELETE, '2']
+      selectionValue = 2
+
+      maskCharacter.pop()
+
+      expect(maskCharacter.item.value).toEqual([])
+      expect(maskCharacter.is()).toBe(false)
+      expect(mockCharacterLength.set).toHaveBeenLastCalledWith(0)
     })
   })
 

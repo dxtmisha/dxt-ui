@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/a11y-web-ui-accessibility-wcag-and-aria.md",
-  "md5": "dc0b8a7001b75dd72ad54e272dd958ce",
+  "md5": "82a71b62427047bfb9298d1fa263d12b",
   "name": "Web & UI Component Accessibility Guide (WCAG 2.2 AA, EU EAA, US ADA)",
   "description": "Mandatory web accessibility rules (WCAG 2.2 AA, WAI-ARIA, EU EAA, US ADA/Section 508) covering keyboard navigation, focus management, color contrast, touch targets, and forms. Use when creating, modifying, or reviewing any UI component, form, overlay, or navigation."
 }

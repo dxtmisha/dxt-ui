@@ -215,7 +215,7 @@ export class MaskSelection {
    * @returns current instance / текущий экземпляр
    */
   goNext(): this {
-    if (this.value <= this.mask().getLength()) {
+    if (this.value < this.mask().getLengthBySpecial()) {
       this.value++
     }
 

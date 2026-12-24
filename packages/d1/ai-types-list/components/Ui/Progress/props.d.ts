@@ -1,13 +1,11 @@
-// md5:a6575dd73b157cf8cec9e3afa2acc0f7 true
-import { type ProgressPropsBasic } from '@dxtmisha/constructor/Progress';
-
+// md5:48c1b31dcb23d2cecb69ff115029b03d true
+import { type ProgressPropsBasic } from '@dxtmiha/constructor/Progress';
 export declare const propsValues: {
     indeterminate: string[];
     position: string[];
     size: string[];
     palette: string[];
 };
-
 type PropsToken = {
     point?: boolean;
     linear?: boolean;
@@ -17,11 +15,9 @@ type PropsToken = {
     dense?: boolean;
     inverse?: boolean;
     size?: 'sm' | 'md' | 'lg';
-    palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-
-/** Progress component properties. @keywords progress, props */
+/** Progress props combining base props with token overrides. @keywords progress props base token overrides */
 export type ProgressProps = ProgressPropsBasic & PropsToken;
-
-/** Default property values. @keywords defaults, progress */
+/** Default values for progress properties. @keywords defaults progress empty */
 export declare const defaults: Record<never, never>;

@@ -1,3 +1,4 @@
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import { MaskSpecial } from '../MaskSpecial'
@@ -81,6 +82,10 @@ describe('MaskSpecial', () => {
       mockProps.special = undefined
       expect(maskSpecial.item.value).toEqual(['*'])
       expect(maskSpecial.isSpecial('*')).toBe(true)
+
+      mockProps.special = ''
+      expect(maskSpecial.item.value).toEqual([])
+      expect(maskSpecial.isSpecial('*')).toBe(false)
     })
 
     it('should delegate special groups to MaskFormat and MaskDate for numeric, time, and date types', () => {

@@ -24,9 +24,6 @@ export class MaskFormat {
     }
   }
 
-  /** Whether the current numeric/currency value is negative / Является ли текущее числовое или валютное значение отрицательным */
-  readonly negative = ref<boolean>(false)
-
   /**
    * Constructor
    *
@@ -42,10 +39,15 @@ export class MaskFormat {
   ) {
   }
 
+  /** Whether the current numeric/currency value is negative / Является ли текущее числовое или валютное значение отрицательным */
+  readonly negative = ref<boolean>(false)
+
   /** Fraction digits count / Количество знаков после запятой */
   get fraction(): number {
     if (this.type().isCurrency()) {
-      return 2
+      return this.props.currency
+        ? this.getIntl().currencyFractionDigits(this.props.currency)
+        : 2
     }
 
     const fraction = this.props.fraction
@@ -67,11 +69,11 @@ export class MaskFormat {
   /** Returns mask characters for current numeric type / Возвращает символы маски для текущего числового типа */
   get mask(): string[] {
     if (this.type().isCurrency()) {
-      return this.toSpecial(this.getCurrency())
+      return this.getCurrencyMask()
     }
 
     if (this.type().isNumberFormat()) {
-      return this.toSpecial(this.getNumberFormat())
+      return this.getNumberFormatMask()
     }
 
     return this.toSpecial(this.getNumber())
@@ -163,7 +165,14 @@ export class MaskFormat {
    * @returns localized number mask string / локализованная строка маски числа
    */
   getNumberFormat(): string {
-    return this.getIntl().number(this.getNumberForString(), { maximumFractionDigits: 9 })
+    const intl = this.getIntl()
+    const integerFormatted = intl.number(this.getIntegerDigits(), { maximumFractionDigits: 0 })
+    const fraction = this.fraction
+    const fractionFormatted = fraction > 0
+      ? `${intl.decimal()}${strFill('3', fraction)}`
+      : ''
+
+    return `${integerFormatted}${fractionFormatted}`
   }
 
   /**
@@ -188,16 +197,21 @@ export class MaskFormat {
 
     if (this.type().isNumber()) {
       const integer = value?.n?.value || ''
+      const fraction = this.fraction > 0 ? (value?.f?.value || '') : ''
 
-      if (integer === '') {
+      if (integer === '' && fraction === '') {
         return ''
       }
 
-      if (this.fraction > 0 && value?.f?.value) {
-        return `${sign}${integer}.${value.f.value}`
+      if (fraction !== '') {
+        return `${sign}${integer || '0'}.${fraction}`
       }
 
       return `${sign}${integer}`
+    }
+
+    if (this.fraction === 0) {
+      return `${sign}${value?.n?.value || '0'}`
     }
 
     const number = `${value?.n?.value || '0'}.${value?.f?.value || '0'}`
@@ -244,6 +258,62 @@ export class MaskFormat {
   }
 
   /**
+   * Builds currency mask characters from Intl number parts so non-Latin digits map to n/f slots.
+   *
+   * Формирует символы маски валюты из частей Intl, чтобы не-латинские цифры преобразовывались в слоты n/f.
+   * @returns array of mask symbols / массив символов маски
+   */
+  protected getCurrencyMask(): string[] {
+    const parts = this.getCurrencyParts()
+
+    if (parts.length === 0) {
+      return this.toSpecial(this.getCurrency())
+    }
+
+    return this.toSpecialFromParts(parts)
+  }
+
+  /**
+   * Resolves currency formatting parts via GeoIntl with currencyHide filtering.
+   *
+   * Получает части форматирования валюты через GeoIntl с фильтрацией при currencyHide.
+   * @returns formatted number parts / части отформатированного числа
+   */
+  protected getCurrencyParts(): Intl.NumberFormatPart[] {
+    const options: Intl.NumberFormatOptions = this.props.currency
+      ? {
+          style: 'currency',
+          currencyDisplay: 'symbol',
+          currency: this.props.currency
+        }
+      : {
+          style: 'decimal',
+          minimumFractionDigits: this.fraction,
+          maximumFractionDigits: this.fraction
+        }
+
+    const numericValue = this.getNumberForString(false)
+    const parts = this.getIntl().numberToParts(numericValue, options)
+
+    if (this.props.currencyHide) {
+      return parts.filter(part => part.type !== 'currency' && part.type !== 'literal')
+    }
+
+    return parts
+  }
+
+  /**
+   * Builds placeholder integer digit string with optional minus sign.
+   *
+   * Формирует строку-шаблон целых цифр с необязательным знаком минуса.
+   * @returns integer pattern digits / строка цифр целой части
+   */
+  protected getIntegerDigits(): string {
+    const sign = this.negative.value ? '-' : ''
+    return `${sign}${strFill('9', this.rubberItem().getByIndex('n') + 1)}`
+  }
+
+  /**
    * Returns GeoIntl helper instance.
    *
    * Возвращает экземпляр помощника GeoIntl.
@@ -257,17 +327,43 @@ export class MaskFormat {
    * Builds base numeric pattern string (with optional fraction & currency).
    *
    * Формирует базовую строку числового паттерна (с необязательной дробью и валютой).
+   * @param includeCurrency include ISO currency suffix when applicable / добавлять суффикс кода валюты
    * @returns raw numeric pattern string / сырая строка числового шаблона
    */
-  protected getNumberForString(): string {
+  protected getNumberForString(includeCurrency: boolean = true): string {
     const fraction = this.fraction
 
-    const sign = this.negative.value ? '-' : ''
-    const number = strFill('9', this.rubberItem().getByIndex('n') + 1)
+    const number = this.getIntegerDigits()
     const numberFraction = fraction ? `.${strFill('3', fraction)}` : ''
-    const currency = this.type().isCurrency() && this.props.currency ? ` ${this.props.currency}` : ''
+    const currency = includeCurrency && this.type().isCurrency() && this.props.currency
+      ? ` ${this.props.currency}`
+      : ''
 
-    return `${sign}${number}${numberFraction}${currency}`
+    return `${number}${numberFraction}${currency}`
+  }
+
+  /**
+   * Builds formatted number mask characters from Intl integer parts and string fraction slots.
+   *
+   * Формирует символы маски форматированного числа из частей целой части Intl и строковых слотов дроби.
+   * @returns array of mask symbols / массив символов маски
+   */
+  protected getNumberFormatMask(): string[] {
+    const intl = this.getIntl()
+    const integerParts = intl.numberToParts(this.getIntegerDigits(), { maximumFractionDigits: 0 })
+
+    if (integerParts.length === 0) {
+      return this.toSpecial(this.getNumberFormat())
+    }
+
+    const mask = this.toSpecialFromParts(integerParts)
+    const fraction = this.fraction
+
+    if (fraction > 0) {
+      mask.push(...Array.from(intl.decimal()), ...Array.from({ length: fraction }, () => 'f'))
+    }
+
+    return mask
   }
 
   /**
@@ -282,5 +378,28 @@ export class MaskFormat {
       mask.replace(/9/g, 'n')
         .replace(/3/g, 'f')
     )
+  }
+
+  /**
+   * Converts Intl number format parts into mask symbols regardless of locale numbering system.
+   *
+   * Преобразует части Intl.NumberFormat в символы маски независимо от системы счисления локали.
+   * @param parts formatted number parts / части отформатированного числа
+   * @returns array of mask symbols / массив символов маски
+   */
+  protected toSpecialFromParts(parts: readonly Intl.NumberFormatPart[]): string[] {
+    const result: string[] = []
+
+    for (const part of parts) {
+      if (part.type === 'integer') {
+        result.push(...Array.from(part.value, () => 'n'))
+      } else if (part.type === 'fraction') {
+        result.push(...Array.from(part.value, () => 'f'))
+      } else {
+        result.push(...Array.from(part.value))
+      }
+    }
+
+    return result
   }
 }

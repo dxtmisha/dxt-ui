@@ -1,3 +1,4 @@
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { ref, type Ref } from 'vue'
 import { MaskMatch } from '../MaskMatch'
@@ -80,13 +81,27 @@ describe('MaskMatch', () => {
   })
 
   describe('Boundary values, stateful RegExp, Unicode, and instance isolation', () => {
-    it('should handle stateful global RegExp (/g) consistently across repeated is() calls', () => {
+    it('should handle stateful global (/g) and sticky (/y) RegExp consistently across repeated is() calls', () => {
       mockProps.match = /[0-9]/g
 
       expect(maskMatch.is('1')).toBe(true)
       expect(maskMatch.is('2')).toBe(true)
       expect(maskMatch.is('3')).toBe(true)
       expect(maskMatch.is('a')).toBe(false)
+
+      mockProps.match = /[0-9]/y
+      expect(maskMatch.is('1')).toBe(true)
+      expect(maskMatch.is('2')).toBe(true)
+      expect(maskMatch.is('a')).toBe(false)
+    })
+
+    it('should evict string pattern cache cleanly beyond limit without errors', () => {
+      for (let index = 0; index < 70; index++) {
+        mockProps.match = `[0-${index % 10}]`
+        expect(maskMatch.is('0')).toBe(true)
+      }
+      mockProps.match = '[0-9]'
+      expect(maskMatch.is('5')).toBe(true)
     })
 
     it('should handle empty groupName and empty special items list safely', () => {

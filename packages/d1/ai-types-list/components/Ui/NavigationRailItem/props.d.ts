@@ -1,10 +1,14 @@
-// md5:c2bc4684546f1c9a8ad000eecffbb0f3 true
-import { type NavigationRailItemPropsBasic } from '@dxtmisha/constructor/NavigationRailItem';
-
+// md5:c3b706a3f59fe62bb55885983096e688 true
+/**
+ * @keywords navigation rail item palette values props colors options
+ */
 export declare const propsValues: {
     palette: string[];
 };
-
+/**
+ * State token properties for navigation rail item.
+ * @keywords navigation rail item tokens focus open selected readonly disabled divider palette
+ */
 type PropsToken = {
     focus?: boolean;
     open?: boolean;
@@ -12,11 +16,15 @@ type PropsToken = {
     readonly?: boolean;
     disabled?: boolean;
     divider?: boolean;
-    palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-
-/** Navigation rail item props. @keywords navigation, rail, item, props */
+/**
+ * Props for navigation rail item, combining base props with state tokens.
+ * @keywords navigation rail item props type incoming properties state tokens
+ */
 export type NavigationRailItemProps = NavigationRailItemPropsBasic<IconProps, BadgeProps, ProgressProps> & PropsToken;
-
-/** Default property values. @keywords defaults */
+/**
+ * Default property values for navigation rail item.
+ * @keywords navigation rail item defaults values
+ */
 export declare const defaults: Record<never, never>;

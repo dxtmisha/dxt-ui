@@ -1,5 +1,6 @@
-// md5:73a2b45beb22cf0b3cf6a87a5985d818 true
+// md5:330d45e2e06ee1c4db708a4eecfbbf77 true
 import { type InputFileItemPropsBasic } from '@dxtmisha/constructor/InputFileItem';
+/** Allowed values for appearance, status, and palette properties. @keywords props values enum appearance status palette */
 export declare const propsValues: {
     appearance: string[];
     status: string[];
@@ -12,9 +13,9 @@ type PropsToken = {
     readonly?: boolean;
     appearance?: 'list' | 'compact' | 'tile';
     status?: 'uploading' | 'uploaded' | 'error' | 'idle';
-    palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Input file item incoming properties. @keywords input file item, props */
+/** Incoming properties for input file item. @keywords input-file-item props */
 export type InputFileItemProps = InputFileItemPropsBasic<ButtonProps, ImageProps, ProgressProps, ImageCropProps> & PropsToken;
-/** Default property values. @keywords defaults */
+/** Default values for input file item properties. @keywords defaults */
 export declare const defaults: Record<never, never>;

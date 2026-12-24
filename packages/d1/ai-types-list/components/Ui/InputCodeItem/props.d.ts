@@ -1,11 +1,10 @@
-// md5:1cbe67ab6b58daf91d2d1bca32dc2060 true
+// md5:c940817f1cdc9dbf582832b836f10cf1 true
 import { type InputCodeItemPropsBasic } from '@dxtmisha/constructor/InputCodeItem';
-
+/** Allowed values for InputCodeItem props. @keywords propsValues, size, palette, allowed values */
 export declare const propsValues: {
     size: string[];
     palette: string[];
 };
-
 type PropsToken = {
     disabled?: boolean;
     success?: boolean;
@@ -13,11 +12,9 @@ type PropsToken = {
     hide?: boolean;
     size?: 'sm' | 'md' | 'lg' | 'display';
     blur?: boolean;
-    palette?: 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black' | 'white';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-
-/** Input code item component properties. @keywords input, code, item, props */
+/** Props for InputCodeItem, combining base props with token variants. @keywords InputCodeItem props, token, size, palette, state */
 export type InputCodeItemProps = InputCodeItemPropsBasic & PropsToken;
-
-/** Default property values. @keywords defaults, properties */
+/** Default prop values for InputCodeItem. @keywords defaults, InputCodeItem */
 export declare const defaults: Record<never, never>;
