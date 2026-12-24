@@ -2,13 +2,14 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 ## Порог оповещений и доступность (ARIA)
 
-Чтобы не перегружать скринридер при каждом нажатии клавиши, `FieldCounter` активирует скрытый регион `aria-live="polite"` только когда остаток символов не превышает порог `maxlengthOnce` (по умолчанию 10% от `maxlength`) либо при достижении/превышении лимита.
+Чтобы не перегружать скринридер при каждом нажатии клавиши, `FieldCounter` активирует скрытый регион `role="status"` (`aria-live="polite"`, `aria-atomic="true"`) только когда остаток символов не превышает порог `maxlengthOnce` (по умолчанию 10% от `maxlength`) либо при достижении/превышении лимита.
 
 **Свойства:**
 
 - `id` — явный HTML-идентификатор для связи через `aria-describedby` с элементом ввода
 - `maxlengthOnce` — пороговое количество оставшихся символов для начала оповещений (по умолчанию 10% от `maxlength`)
-- `textCharacterRemaining` — текст остатка с плейсхолдером `[left]` (`Remaining [left] characters`)
+- `textCharacterRemaining` — текст остатка с плейсхолдерами `[count]` (число со словом) или `[left]` (только число) (`Remaining [count]`)
+- `textCharacterWords` — формы множественного числа слова для `[count]` в формате `GeoIntl.plural` (`символ|символа|символов`).
 - `textCharacterLimit` — текст при достижении или превышении лимита (`Character limit exceeded`)
 
 <Source

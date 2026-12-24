@@ -3,6 +3,7 @@
 @mixin mixinFieldMessage {
   display: flex;
   align-items: ui.dirFlexLeft();
+  justify-content: flex-end;
 
   @include ui.paddingX(ui.v('??-padding', 0));
 
@@ -21,8 +22,6 @@
 
   &__fieldCounter {
     flex-shrink: 0;
-    margin-inline-start: auto;
-    text-align: end;
     white-space: nowrap;
   }
 

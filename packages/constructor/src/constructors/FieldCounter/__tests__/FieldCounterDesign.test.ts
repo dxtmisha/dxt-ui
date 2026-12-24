@@ -104,7 +104,7 @@ describe('FieldCounterDesign (unit & DOM)', () => {
     expect(onExternalClick).toHaveBeenCalledTimes(1)
   })
 
-  it('should render aria live region only when screen reader announcement text is available', async () => {
+  it('should keep the aria live region mounted and change only its text', async () => {
     const props = reactive<FieldCounterProps>({
       counter: 10,
       maxlength: 100
@@ -129,16 +129,19 @@ describe('FieldCounterDesign (unit & DOM)', () => {
     mountedCleanups.push(() => app.unmount())
     await nextTick()
 
-    expect(container.querySelector('[aria-live="polite"]')).toBeNull()
+    const region = container.querySelector('[aria-live="polite"]')
+    expect(region).not.toBeNull()
+    expect(region?.textContent).toBe('')
 
     props.counter = 95
     await nextTick()
 
-    const liveRegion = container.querySelector('.d1-fieldCounter__aria')
-    expect(liveRegion).not.toBeNull()
-    expect(liveRegion?.getAttribute('aria-live')).toBe('polite')
+    expect(container.querySelector('.d1-fieldCounter__aria')).toBe(region)
+    expect(region?.textContent).toBe('Remaining 5 characters')
 
-    const ariaSpan = liveRegion?.querySelector('span[role="img"]')
-    expect(ariaSpan?.getAttribute('aria-label')).toBe('Remaining 5 characters')
+    props.maxlength = undefined
+    await nextTick()
+
+    expect(container.querySelector('[aria-live]')).toBeNull()
   })
 })

@@ -74,31 +74,25 @@ export class FieldCounterDesign<
   }
 
   /**
-   * Render hidden element for screen reader.
+   * Render hidden live region for screen reader. It stays in the DOM while a maximum length is set,
+   * so that changes of its text are announced.
    *
-   * Рендер скрытого элемента для скринридера.
+   * Рендер скрытой живой области для скринридера. Она остаётся в DOM, пока задана максимальная длина,
+   * чтобы изменения её текста озвучивались.
    * @returns list of virtual nodes / список виртуальных узлов
    */
   readonly renderAria = (): VNode[] => {
-    const ariaText = this.item.ariaText
-
-    if (ariaText) {
+    if (this.item.isMax()) {
       return [
         h(
           'div',
           {
             class: this.classes?.value.aria,
-            ...AriaStaticInclude.live('polite')
+            ...AriaStaticInclude.role('status'),
+            ...AriaStaticInclude.live('polite'),
+            ...AriaStaticInclude.atomic(true)
           },
-          [
-            h(
-              'span',
-              {
-                ...AriaStaticInclude.role('img'),
-                ...AriaStaticInclude.label(ariaText)
-              }
-            )
-          ]
+          this.item.ariaText
         )
       ]
     }

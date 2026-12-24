@@ -38,6 +38,7 @@ vi.mock('@dxtmisha/functional', async () => {
 })
 
 import { useCmsPasswordReset } from '../useCmsPasswordReset'
+import { CmsPasswordResetChannel } from '../../types/cmsPasswordResetTypes'
 
 describe('useCmsPasswordReset', () => {
   beforeEach(() => {
@@ -68,32 +69,32 @@ describe('useCmsPasswordReset', () => {
     const passwordReset = useCmsPasswordReset()
 
     await passwordReset.requestPasswordReset({
-      channel: 'email',
+      channel: CmsPasswordResetChannel.email,
       identifier: 'admin@example.com'
     })
     expect(mockRequestSend).toHaveBeenCalledWith({
-      channel: 'email',
+      channel: CmsPasswordResetChannel.email,
       identifier: 'admin@example.com'
     })
 
     await passwordReset.verifyPasswordReset({
-      channel: 'sms',
+      channel: CmsPasswordResetChannel.sms,
       phone: '+84901234567',
       code: '123456'
     })
     expect(mockVerifySend).toHaveBeenCalledWith({
-      channel: 'sms',
+      channel: CmsPasswordResetChannel.sms,
       phone: '+84901234567',
       code: '123456'
     })
 
     await passwordReset.confirmPasswordReset({
-      channel: 'email',
+      channel: CmsPasswordResetChannel.email,
       token: 'opaque-token',
       password: 'NewPassword!1'
     })
     expect(mockConfirmSend).toHaveBeenCalledWith({
-      channel: 'email',
+      channel: CmsPasswordResetChannel.email,
       token: 'opaque-token',
       password: 'NewPassword!1'
     })

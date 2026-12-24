@@ -123,3 +123,4 @@ const {
 - **No Hardcoded Copy**: Do not hardcode user-visible strings directly in templates, props defaults, or script logic.
 - **Strict Key Typing**: Always pass translation key arrays with `as const` (e.g., `useTranslateRef(['cms-auth-title', 'cms-auth-submit'] as const)`) so TypeScript infers exact keys on the returned `ShallowRef`.
 - **Dynamic Replacements**: For dynamic or reactive placeholders, load the template key via `useTranslateRef` and format it with `applyTemplate` inside `computed()`.
+- **Subcomponents Resolve Their Own Translations**: Subcomponents inside `subcomponents/` **MUST** resolve their own user-visible strings directly via `useTranslateRef` (and `applyTemplate` inside `computed()` for dynamic placeholders) instead of receiving pre-translated label, message, or notice props from the parent component.

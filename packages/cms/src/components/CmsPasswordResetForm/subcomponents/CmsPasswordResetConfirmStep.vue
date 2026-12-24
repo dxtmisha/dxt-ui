@@ -1,23 +1,38 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
+import { useTranslateRef } from '@dxtmisha/functional'
+import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
+import {
+  CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH,
+  useCmsPasswordResetForm
+} from '../../../composables/useCmsPasswordResetForm'
 import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
 import type {
   CmsPasswordResetConfirmStepExpose,
   CmsPasswordResetFormFieldInstance
-} from '../../../composables/useCmsPasswordResetForm'
-import type {
-  CmsPasswordResetConfirmStepEmits,
-  CmsPasswordResetConfirmStepProps
-} from '../types'
+} from '../../../types/cmsPasswordResetFormTypes'
 
 defineOptions({
   name: 'CmsPasswordResetConfirmStep'
 })
 
-const props = defineProps<CmsPasswordResetConfirmStepProps>()
-const emit = defineEmits<CmsPasswordResetConfirmStepEmits>()
+const {
+  passwordResetFormPassword,
+  passwordResetFormPasswordConfirm,
+  passwordResetFormLoading,
+  updatePasswordResetFormPassword,
+  updatePasswordResetFormPasswordConfirm
+} = useCmsPasswordResetForm()
+
+/** Reactive translations for confirm step labels and validation messages / Реактивные переводы подписей и сообщений валидации шага подтверждения */
+const translate = useTranslateRef([
+  'cms-password_reset-new_password',
+  'cms-password_reset-confirm_password',
+  'cms-password_reset-error_password_length',
+  'cms-password_reset-error_password_mismatch'
+] as const)
 
 /** Template ref to the new password input outlet / Ссылка на поле нового пароля */
 const passwordElement = useTemplateRef<CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>>('passwordElement')
@@ -26,13 +41,16 @@ const passwordConfirmElement = useTemplateRef<CmsComponentOutletExpose<CmsPasswo
 
 /** Validation messages for the new password input / Сообщения валидации для поля нового пароля */
 const passwordValidationCode = computed(() => ({
-  tooShort: props.passwordMinLengthMessage
+  tooShort: applyTemplate(
+    translate.value['cms-password_reset-error_password_length'],
+    { min: CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH }
+  )
 }))
 
 /** Cross-field validation matcher for password confirmation / Конфигурация проверки совпадения паролей */
 const passwordMatchConfig = computed(() => ({
   name: 'password',
-  validationMessage: props.passwordMismatchMessage
+  validationMessage: translate.value['cms-password_reset-error_password_mismatch']
 }))
 
 /**
@@ -70,17 +88,17 @@ defineExpose<CmsPasswordResetConfirmStepExpose>({
       name="input"
       class="cms-password-reset-confirm-step__field"
       :props="{
-        modelValue: password,
+        modelValue: passwordResetFormPassword,
         name: 'password',
         type: 'password',
-        label: passwordLabel,
+        label: translate['cms-password_reset-new_password'],
         autocomplete: 'new-password',
-        minlength: passwordMinLength,
+        minlength: CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH,
         validationCode: passwordValidationCode,
         required: true,
-        disabled: loading
+        disabled: passwordResetFormLoading
       }"
-      @update:model-value="emit('update:password', $event)"
+      @update:model-value="updatePasswordResetFormPassword"
     />
 
     <CmsComponentOutlet
@@ -89,16 +107,16 @@ defineExpose<CmsPasswordResetConfirmStepExpose>({
       name="input"
       class="cms-password-reset-confirm-step__field"
       :props="{
-        modelValue: passwordConfirm,
+        modelValue: passwordResetFormPasswordConfirm,
         name: 'passwordConfirm',
         type: 'password',
-        label: passwordConfirmLabel,
+        label: translate['cms-password_reset-confirm_password'],
         autocomplete: 'new-password',
         match: passwordMatchConfig,
         required: true,
-        disabled: loading
+        disabled: passwordResetFormLoading
       }"
-      @update:model-value="emit('update:passwordConfirm', $event)"
+      @update:model-value="updatePasswordResetFormPasswordConfirm"
     />
   </CmsComponentOutlet>
 </template>

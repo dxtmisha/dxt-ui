@@ -38,12 +38,12 @@ Component constructors in `@dxtmisha/constructor` **must use `TextInclude`** (`t
 
 ### Built-in `TextInclude` Keys (`TextIndex`)
 
-`TextIncludeInstance` provides English defaults for 44 standard UI keys (mapped in `TextInclude` getters and `Text*PropsInclude` props):
+`TextIncludeInstance` provides English defaults for 45 standard UI keys (mapped in `TextInclude` getters and `Text*PropsInclude` props):
 
 - **Actions & Dialogs**: `actions`, `cancel`, `change`, `close`, `crop`, `decrement`, `delete`, `deleteConfirm`, `edit`, `increment`, `ok`, `retry`
 - **Status & Feedback**: `copiedClipboard`, `error`, `loading`, `loadingFile`, `notFound`, `notifications`, `uploadSuccess`
 - **Navigation & Pagination**: `breadcrumb`, `first`, `last`, `more`, `morePrev`, `next`, `page`, `pagination`, `previous`, `rowsPerPage`, `slide` (`'Slide [index]'`), `info` (`'[item] of [count]'`)
-- **Fields & Validation**: `characterLimit`, `characterRemaining` (`'Remaining [left] characters'`), `dropzone`, `entriesMatch`, `hide`, `invalidPhone`, `max`, `min`, `search`, `show`, `symbol` (`'Symbol [index]'`)
+- **Fields & Validation**: `characterLimit`, `characterRemaining` (`'Remaining [count]'`, also accepts `[left]`), `characterWords` (`'character|characters'`), `dropzone`, `entriesMatch`, `hide`, `invalidPhone`, `max`, `min`, `search`, `show`, `symbol` (`'Symbol [index]'`)
 - **Time**: `am`, `pm`
 
 ### Wiring `TextInclude` into a Constructor
@@ -65,7 +65,7 @@ Component constructors in `@dxtmisha/constructor` **must use `TextInclude`** (`t
 Dynamic text placeholders across `TextInclude`, `Translate`, and components use **square brackets** `[key]` (also compatible with `{key}` in `applyTemplate`):
 
 - Built-in constructor templates include:
-  - `'Remaining [left] characters'` (`characterRemaining` in `FieldCounter`)
+  - `'Remaining [count]'` (`characterRemaining` in `FieldCounter`; `[count]` is the number with the word form from `characterWords` chosen by `TextInclude.getPlural()`, `[left]` is the number alone)
   - `'[item] of [count]'` (`info`)
   - `'Slide [index]'` (`slide`)
   - `'Symbol [index]'` (`symbol`)

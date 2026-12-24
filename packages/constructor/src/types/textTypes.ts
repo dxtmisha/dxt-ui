@@ -9,6 +9,7 @@ export type TextIndex = 'actions'
   | 'change'
   | 'characterLimit'
   | 'characterRemaining'
+  | 'characterWords'
   | 'close'
   | 'copiedClipboard'
   | 'crop'
@@ -91,6 +92,15 @@ export type TextCharacterLimitPropsInclude = {
 export type TextCharacterRemainingPropsInclude = {
   /** Remaining characters text/ Текст об оставшихся символах */
   textCharacterRemaining?: TextValue
+}
+
+/** Interface for including character word forms/ Интерфейс для включения форм слова «символ» */
+export type TextCharacterWordsPropsInclude = {
+  /**
+   * Plural forms of the word for characters in the `GeoIntl.plural` format (`one|two|few|many|other|zero`)/
+   * Формы множественного числа слова «символ» в формате `GeoIntl.plural`
+   */
+  textCharacterWords?: TextValue
 }
 
 /** Interface for including close text/ Интерфейс для включения текста закрытия */
@@ -323,6 +333,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextChangePropsInclude
   & TextCharacterLimitPropsInclude
   & TextCharacterRemainingPropsInclude
+  & TextCharacterWordsPropsInclude
   & TextClosePropsInclude
   & TextCopiedClipboardPropsInclude
   & TextCropPropsInclude

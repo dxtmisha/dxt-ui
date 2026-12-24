@@ -2,6 +2,7 @@ import type { ShallowRef } from 'vue'
 import {
   executeFunction,
   executeFunctionRef,
+  GeoIntl,
   hasKey,
   type RefOrNormalOrFunction,
   ServerStorage,
@@ -95,6 +96,11 @@ export class TextInclude {
   /** Remaining characters text / Текст об оставшихся символах */
   get characterRemaining(): string | undefined {
     return this.get('textCharacterRemaining')
+  }
+
+  /** Plural forms of the word for characters / Формы множественного числа слова «символ» */
+  get characterWords(): string | undefined {
+    return this.get('textCharacterWords')
   }
 
   /** Close text / Текст закрытия */
@@ -311,6 +317,24 @@ export class TextInclude {
     }
 
     return getter()
+  }
+
+  /**
+   * Returns the number with the word form matching the plural rules of the current locale.
+   *
+   * Возвращает число со словом в форме, соответствующей правилам множественного числа текущей локали.
+   * @param value number that defines the word form / число, определяющее форму слова
+   * @param name property name with pipe-separated word forms / название свойства с формами слова через вертикальную черту
+   * @returns number with the word or undefined / число со словом или undefined
+   */
+  getPlural(value: number, name: keyof TextAllPropsInclude): string | undefined {
+    const words = this.get(name)
+
+    if (words) {
+      return GeoIntl.getInstance().plural(value, words)
+    }
+
+    return undefined
   }
 
   /**

@@ -4,11 +4,11 @@ import {
 } from '@dxtmisha/functional-basic'
 
 import { CmsApiPath } from '../../../../../../cms/src/classes/CmsApiPath'
-import type {
+import {
   CmsPasswordResetChannel,
-  CmsPasswordResetEmailVerifyPayload,
-  CmsPasswordResetSmsVerifyPayload,
-  CmsPasswordResetVerifyData
+  type CmsPasswordResetEmailVerifyPayload,
+  type CmsPasswordResetSmsVerifyPayload,
+  type CmsPasswordResetVerifyData
 } from '../../../../../../cms/src/types/cmsPasswordResetTypes'
 import {
   CMS_EMULATOR_EXPIRES_AT,
@@ -53,7 +53,7 @@ export const apiCmsAuthPasswordResetVerifyEmulator: ApiResponseEmulatorItem = {
 
         return createCmsSuccess<CmsPasswordResetVerifyData>({
           valid: true,
-          channel: 'email',
+          channel: CmsPasswordResetChannel.email,
           expiresAt: CMS_EMULATOR_EXPIRES_AT
         })
       }
@@ -67,18 +67,18 @@ export const apiCmsAuthPasswordResetVerifyEmulator: ApiResponseEmulatorItem = {
 
       return createCmsSuccess<CmsPasswordResetVerifyData>({
         valid: true,
-        channel: 'sms',
+        channel: CmsPasswordResetChannel.sms,
         expiresAt: CMS_EMULATOR_EXPIRES_AT
       })
     },
     emailValid: createCmsSuccess<CmsPasswordResetVerifyData>({
       valid: true,
-      channel: 'email',
+      channel: CmsPasswordResetChannel.email,
       expiresAt: CMS_EMULATOR_EXPIRES_AT
     }),
     smsValid: createCmsSuccess<CmsPasswordResetVerifyData>({
       valid: true,
-      channel: 'sms',
+      channel: CmsPasswordResetChannel.sms,
       expiresAt: CMS_EMULATOR_EXPIRES_AT
     }),
     invalidResetToken: createCmsError('invalidResetToken', 'Password reset token or code is invalid or expired.'),

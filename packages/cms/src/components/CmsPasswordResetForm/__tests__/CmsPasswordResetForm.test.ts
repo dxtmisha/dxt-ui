@@ -22,6 +22,7 @@ vi.mock('../../../composables/useCmsPasswordReset', () => ({
 }))
 
 import CmsPasswordResetForm from '../CmsPasswordResetForm.vue'
+import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
 import { cmsComponentBasicList } from '../../../media/components/cmsComponentBasicList'
 import { cmsComponentList } from '../../../media/components/cmsComponentList'
 import translateEn from '../../../media/translate/translate-en'
@@ -32,12 +33,12 @@ function clearComponentStorage(): void {
 
 const cleanups: Array<() => void> = []
 
-function mountForm() {
+function mountForm(listeners: Record<string, () => void> = {}) {
   const host = document.createElement('div')
   document.body.appendChild(host)
 
   const app = createApp({
-    render: () => h(CmsPasswordResetForm)
+    render: () => h(CmsPasswordResetForm, listeners)
   })
 
   app.mount(host)
@@ -350,7 +351,9 @@ describe('CmsPasswordResetForm', () => {
       data: { reset: true, revokedSessionsCount: 2 }
     })
 
-    const { host } = mountForm()
+    const onSuccess = vi.fn()
+    const onBack = vi.fn()
+    const { host } = mountForm({ onSuccess, onBack })
     const form = host.querySelector('form')!
     const emailInput = host.querySelector<HTMLInputElement>('input[name="email"]')!
 
@@ -405,11 +408,27 @@ describe('CmsPasswordResetForm', () => {
     const successAlert = host.querySelector('.test-alert-success')
     expect(successAlert?.textContent).toBe(translateEn['cms-password_reset-success'])
 
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+    expect(onBack).not.toHaveBeenCalled()
+
     const startOverButton = host.querySelector<HTMLButtonElement>('.test-button-outline')!
     expect(startOverButton.getAttribute('data-outline')).toBeNull()
     startOverButton.click()
     await nextTick()
 
+    expect(onBack).toHaveBeenCalledTimes(1)
+
+    expect(host.querySelector('input[name="email"]')).not.toBeNull()
+  })
+
+  it('reports leaving the form from the first step', async () => {
+    const onBack = vi.fn()
+    const { host } = mountForm({ onBack })
+
+    host.querySelector<HTMLElement>('.cms-password-reset-form__back')!.click()
+    await nextTick()
+
+    expect(onBack).toHaveBeenCalledTimes(1)
     expect(host.querySelector('input[name="email"]')).not.toBeNull()
   })
 
@@ -538,7 +557,7 @@ describe('CmsPasswordResetForm', () => {
     const { host } = mountForm()
     const form = host.querySelector('form')!
 
-    host.querySelector<HTMLAnchorElement>('.test-link')!.click()
+    host.querySelector<HTMLAnchorElement>('.cms-password-reset-actions__have-code')!.click()
     await nextTick()
 
     const tokenInput = host.querySelector<HTMLInputElement>('input[name="token"]')!
@@ -581,7 +600,7 @@ describe('CmsPasswordResetForm', () => {
   })
 
   it('shows the step forced by the step prop and follows its changes', async () => {
-    const step = ref<'confirm' | 'success'>('confirm')
+    const step = ref<CmsPasswordResetFormStep>(CmsPasswordResetFormStep.confirm)
     const host = document.createElement('div')
     document.body.appendChild(host)
     const app = createApp({
@@ -595,7 +614,7 @@ describe('CmsPasswordResetForm', () => {
 
     expect(host.querySelector('input[name="passwordConfirm"]')).not.toBeNull()
 
-    step.value = 'success'
+    step.value = CmsPasswordResetFormStep.success
     await nextTick()
 
     expect(host.querySelector('input[name="passwordConfirm"]')).toBeNull()

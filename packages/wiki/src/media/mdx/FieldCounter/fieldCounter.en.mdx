@@ -2,7 +2,7 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 The `FieldCounter` component displays entered character counts and maximum limits with customizable formatting templates and built-in screen reader live announcements.
 
-It automatically resolves visual formatting between `[c] / [m]` (when `maxlength` is set) and `[c]` (counter-only mode), supports HTML formatting inside templates, handles `0` cleanly, and hides itself completely when both `counter` and `maxlength` are omitted. When the remaining character count enters the warning threshold (`maxlengthOnce`, defaulting to 10% of `maxlength`), it dynamically mounts an `aria-live="polite"` region announcing remaining characters or limit exceeded states.
+It automatically resolves visual formatting between `[c] / [m]` (when `maxlength` is set) and `[c]` (counter-only mode), supports HTML formatting inside templates, handles `0` cleanly, and hides itself completely when both `counter` and `maxlength` are omitted. When the remaining character count enters the warning threshold (`maxlengthOnce`, defaulting to 10% of `maxlength`), its `role="status"` live region announces the remaining characters or the exceeded limit.
 
 **Key features:**
 
@@ -10,7 +10,20 @@ It automatically resolves visual formatting between `[c] / [m]` (when `maxlength
 - **Dual Display Modes:** Displays `counter / maxlength` when limit is provided, or `counter` alone otherwise
 - `template` accepts `[c]` and `[m]` placeholders and renders inline HTML. Use a trusted template string.
 - **Smart ARIA Live Announcements:** Automatically activates `aria-live="polite"` warnings within `maxlengthOnce` threshold (default 10%) and at limit
-- **Zero-Config & Custom Accessibility Texts:** Built-in fallback messages overridable via `textCharacterRemaining` (with `[left]`) and `textCharacterLimit`
+- **Zero-Config & Custom Accessibility Texts:** Built-in fallback messages overridable via `textCharacterRemaining` (with `[count]` or `[left]`) and `textCharacterLimit`
+
+**Text direction**
+
+By default the counter is always left-to-right, so `12 / 50` keeps its order on right-to-left pages. Set `dir` when the template contains right-to-left text: the counter then inherits the direction of its parent.
+
+<Source
+    code={`
+<div dir="rtl">
+  <DesignComponent :counter="12" :maxlength="50" template="[c] من [m]" dir />
+</div>
+  `}
+    language="html"
+/>
 
 **Common use cases**
 

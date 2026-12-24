@@ -1,23 +1,35 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
+import { useTranslateRef } from '@dxtmisha/functional'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
+import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
 import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
 import type {
   CmsPasswordResetFormFieldInstance,
   CmsPasswordResetRequestStepExpose
-} from '../../../composables/useCmsPasswordResetForm'
-import type {
-  CmsPasswordResetRequestStepEmits,
-  CmsPasswordResetRequestStepProps
-} from '../types'
+} from '../../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
 
 defineOptions({
   name: 'CmsPasswordResetRequestStep'
 })
 
-const props = defineProps<CmsPasswordResetRequestStepProps>()
-const emit = defineEmits<CmsPasswordResetRequestStepEmits>()
+const {
+  passwordResetFormChannel,
+  passwordResetFormEmail,
+  passwordResetFormPhone,
+  passwordResetFormLoading,
+  updatePasswordResetFormEmail,
+  updatePasswordResetFormPhone,
+  updatePasswordResetFormPhoneE164
+} = useCmsPasswordResetForm()
+
+/** Reactive translations for request step field labels / Реактивные переводы подписей полей шага запроса */
+const translate = useTranslateRef([
+  'cms-password_reset-email',
+  'cms-password_reset-phone'
+] as const)
 
 /** Template ref to the email input outlet / Ссылка на поле email */
 const emailElement = useTemplateRef<CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>>('emailElement')
@@ -30,7 +42,7 @@ const phoneElement = useTemplateRef<CmsComponentOutletExpose<CmsPasswordResetFor
  * Устанавливает фокус на активное поле email или телефона.
  */
 const focusField = (): void => {
-  if (props.channel === 'email') {
+  if (passwordResetFormChannel.value === CmsPasswordResetChannel.email) {
     emailElement.value?.getElement()?.toFocus?.()
     return
   }
@@ -49,21 +61,20 @@ defineExpose<CmsPasswordResetRequestStepExpose>({
     class="cms-password-reset-request-step"
   >
     <CmsComponentOutlet
-      v-if="channel === 'email'"
+      v-if="passwordResetFormChannel === CmsPasswordResetChannel.email"
       ref="emailElement"
       key="email"
       name="input"
       class="cms-password-reset-request-step__field"
       :props="{
-        modelValue: email,
+        modelValue: passwordResetFormEmail,
         name: 'email',
         type: 'email',
-        label: emailLabel,
+        label: translate['cms-password_reset-email'],
         autocomplete: 'email',
-        required: true,
-        disabled: loading
+        disabled: passwordResetFormLoading
       }"
-      @update:model-value="emit('update:email', $event)"
+      @update:model-value="updatePasswordResetFormEmail"
     />
 
     <CmsComponentOutlet
@@ -73,15 +84,14 @@ defineExpose<CmsPasswordResetRequestStepExpose>({
       name="input-phone"
       class="cms-password-reset-request-step__field"
       :props="{
-        modelValue: phone,
+        modelValue: passwordResetFormPhone,
         name: 'phone',
-        label: phoneLabel,
+        label: translate['cms-password_reset-phone'],
         autocomplete: 'tel',
-        required: true,
-        disabled: loading
+        disabled: passwordResetFormLoading
       }"
-      @update:model-value="emit('update:phone', $event)"
-      @update:e164="emit('update:phoneE164', $event)"
+      @update:model-value="updatePasswordResetFormPhone"
+      @update:e164="updatePasswordResetFormPhoneE164"
     />
   </CmsComponentOutlet>
 </template>

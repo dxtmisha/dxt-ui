@@ -1,16 +1,23 @@
 <script setup lang="ts">
+import { useTranslateRef } from '@dxtmisha/functional'
+
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
-import type {
-  CmsPasswordResetSuccessStepEmits,
-  CmsPasswordResetSuccessStepProps
-} from '../types'
+import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
+import type { CmsPasswordResetSuccessStepEmits } from '../types'
 
 defineOptions({
   name: 'CmsPasswordResetSuccessStep'
 })
 
-defineProps<CmsPasswordResetSuccessStepProps>()
 const emit = defineEmits<CmsPasswordResetSuccessStepEmits>()
+
+const { passwordResetFormLoading } = useCmsPasswordResetForm()
+
+/** Reactive translations for success step notice and button labels / Реактивные переводы уведомления и кнопки шага успеха */
+const translate = useTranslateRef([
+  'cms-password_reset-success',
+  'cms-password_reset-action_back'
+] as const)
 </script>
 
 <template>
@@ -24,7 +31,7 @@ const emit = defineEmits<CmsPasswordResetSuccessStepEmits>()
       role="status"
       aria-live="polite"
       :props="{
-        label: successLabel
+        label: translate['cms-password_reset-success']
       }"
     />
 
@@ -33,8 +40,8 @@ const emit = defineEmits<CmsPasswordResetSuccessStepEmits>()
       class="cms-password-reset-success-step__start-over"
       :props="{
         type: 'button',
-        label: startOverLabel,
-        disabled: loading
+        label: translate['cms-password_reset-action_back'],
+        disabled: passwordResetFormLoading
       }"
       @click="emit('start-over')"
     />

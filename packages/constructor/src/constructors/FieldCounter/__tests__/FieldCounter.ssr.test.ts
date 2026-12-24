@@ -92,8 +92,7 @@ describe('FieldCounter (SSR)', () => {
       expect(html).toContain('95 / 100')
       expect(html).toContain('d1-fieldCounter__aria')
       expect(html).toContain('aria-live="polite"')
-      expect(html).toContain('role="img"')
-      expect(html).toContain('aria-label="Remaining 5 characters"')
+      expect(html).toContain('>Remaining 5 characters</div>')
     })
 
     it('should render template output and limit message in SSR', async () => {
@@ -104,7 +103,7 @@ describe('FieldCounter (SSR)', () => {
       })
 
       expect(html).toContain('100 of 100')
-      expect(html).toContain('aria-label="Character limit exceeded"')
+      expect(html).toContain('>Character limit exceeded</div>')
     })
 
     it('should isolate ServerStorage across separate SSR requests', async () => {
@@ -117,9 +116,10 @@ describe('FieldCounter (SSR)', () => {
       const secondHtml = await renderFieldCounterSsr({ counter: 10, maxlength: 10 })
 
       expect(firstHtml).toContain('0 / 10')
-      expect(firstHtml).not.toContain('aria-live')
+      expect(firstHtml).toContain('aria-live="polite"')
+      expect(firstHtml).not.toContain('Character limit exceeded')
       expect(secondHtml).toContain('10 / 10')
-      expect(secondHtml).toContain('aria-label="Character limit exceeded"')
+      expect(secondHtml).toContain('>Character limit exceeded</div>')
     })
   })
 })

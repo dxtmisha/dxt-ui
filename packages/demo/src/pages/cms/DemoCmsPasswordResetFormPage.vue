@@ -190,7 +190,11 @@ onUnmounted(() => {
     <D1Section description="Interactive visual testing page for @dxtmisha/cms CmsPasswordResetForm with full ApiResponseEmulator scenarios and step subcomponents">
       <D1Group label="Default Password Reset Form">
         <DemoBox data-testid="cms-password-reset-demo-default">
-          <CmsPasswordResetForm :key="remountKey"/>
+          <CmsPasswordResetForm
+            :key="remountKey"
+            @success="lastActionResult = 'Event: success'"
+            @back="lastActionResult = 'Event: back'"
+          />
         </DemoBox>
         <DemoFlex>
           <D1Button

@@ -148,6 +148,30 @@ describe('FieldCounter (unit)', () => {
     })
   })
 
+  describe('Plural word forms', () => {
+    it.each([
+      [99, 'Remaining 1 character'],
+      [98, 'Remaining 2 characters']
+    ])('should pick the word form for counter %i', (counter, expected) => {
+      const { instance, stop } = createFieldCounter({ counter, maxlength: 100 })
+      cleanups.push(stop)
+
+      expect(instance.ariaText).toBe(expected)
+    })
+
+    it('should support [count] with custom word forms and keep [left] as a plain number', () => {
+      const { instance, stop } = createFieldCounter({
+        counter: 99,
+        maxlength: 100,
+        textCharacterRemaining: '[count] / [left]',
+        textCharacterWords: 'sign|signs'
+      })
+      cleanups.push(stop)
+
+      expect(instance.ariaText).toBe('1 sign / 1')
+    })
+  })
+
   describe('Boundary values, zero/falsy traps, and limit thresholds', () => {
     it('should treat numeric 0 and string "0" as valid counter values', () => {
       const { instance, props, stop } = createFieldCounter({

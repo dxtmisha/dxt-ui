@@ -15,7 +15,6 @@ src/classes/Field/FieldInputCheckInclude.ts
 src/constructors/Mask/MaskPattern.ts
 src/constructors/Mask/MaskView.ts
 src/classes/AriaStaticInclude.ts
-src/classes/ComponentIncludeAbstract.ts
 src/constructors/MotionAxis/MotionAxisElement.ts
 src/constructors/MotionAxis/MotionAxisStyles.ts
 src/constructors/MotionAxis/MotionAxisPrevious.ts
@@ -34,8 +33,6 @@ src/constructors/MotionFlip/MotionFlipItem.ts
 src/constructors/MotionFlip/MotionFlipItems.ts
 src/constructors/MotionFlip/MotionFlipAction.ts
 src/constructors/MotionFlip/MotionFlipObserver.ts
-src/classes/TextIncludeInstance.ts
-src/classes/TextInclude.ts
 src/constructors/Progress/ProgressVisible.ts
 src/constructors/Progress/Progress.ts
 src/constructors/Progress/ProgressDesign.tsx
@@ -75,9 +72,6 @@ src/constructors/CarouselItem/CarouselItemData.ts
 src/constructors/CarouselItem/CarouselItem.ts
 src/classes/Plugin/PluginClean.ts
 src/constructors/FieldLabel/FieldLabelDesign.tsx
-src/constructors/FieldCounter/FieldCounter.ts
-src/constructors/FieldCounter/FieldCounterDesign.tsx
-src/constructors/FieldCounter/FieldCounterInclude.ts
 src/constructors/Progress/ProgressInclude.ts
 src/constructors/FieldLabel/FieldLabel.ts
 src/constructors/FieldMessage/FieldMessageMessage.ts
@@ -551,3 +545,9 @@ src/constructors/Form/FormValue.ts
 src/constructors/Form/Form.ts
 src/constructors/Form/FormDesign.tsx
 src/constructors/Form
+src/classes/ComponentIncludeAbstract.ts
+src/classes/TextIncludeInstance.ts
+src/classes/TextInclude.ts
+src/constructors/FieldCounter/FieldCounter.ts
+src/constructors/FieldCounter/FieldCounterDesign.tsx
+src/constructors/FieldCounter/FieldCounterInclude.ts

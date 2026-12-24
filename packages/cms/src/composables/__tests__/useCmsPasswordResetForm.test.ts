@@ -19,6 +19,7 @@ vi.mock('../useCmsPasswordReset', () => ({
 }))
 
 import { useCmsPasswordResetForm } from '../useCmsPasswordResetForm'
+import { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
 
 describe('useCmsPasswordResetForm', () => {
   beforeEach(() => {
@@ -86,7 +87,7 @@ describe('useCmsPasswordResetForm', () => {
     await form.submitPasswordResetForm()
     expect(form.passwordResetFormRequestSent.value).toBe(true)
 
-    form.passwordResetFormStep.value = 'confirm'
+    form.passwordResetFormStep.value = CmsPasswordResetFormStep.confirm
     form.updatePasswordResetFormPassword('NewPassword!1')
     form.updatePasswordResetFormPasswordConfirm('NewPassword!1')
     form.goBackPasswordResetForm()
@@ -138,7 +139,7 @@ describe('useCmsPasswordResetForm', () => {
     expect(form.passwordResetFormError.value).toBe(true)
     expect(form.passwordResetFormErrorKey.value).toBe('cms-password_reset-error_request')
 
-    form.passwordResetFormStep.value = 'confirm'
+    form.passwordResetFormStep.value = CmsPasswordResetFormStep.confirm
     form.updatePasswordResetFormToken('expired-token')
     form.updatePasswordResetFormPassword('ValidPassword!1')
     form.updatePasswordResetFormPasswordConfirm('ValidPassword!1')

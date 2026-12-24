@@ -62,7 +62,10 @@ export class FieldCounter extends DesignLogicAbstract<
         if (characterRemaining) {
           return applyTemplate(
             characterRemaining,
-            { left: remaining }
+            {
+              left: remaining,
+              count: this.i('text').getPlural(remaining, 'textCharacterWords') ?? remaining
+            }
           )
         }
       }

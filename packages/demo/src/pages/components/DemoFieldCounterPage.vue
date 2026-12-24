@@ -235,7 +235,7 @@ const setA11yCounter = (count: number): void => {
               :maxlength="interactiveMaxlength"
               :maxlength-once="interactiveThreshold"
               template="Characters: [c] of [m]"
-              text-character-remaining="Remaining [left] characters"
+              text-character-remaining="Remaining [count]"
               text-character-limit="Character limit exceeded"
             />
           </DemoFlex>
@@ -271,7 +271,7 @@ const setA11yCounter = (count: number): void => {
               :counter="a11yCounter"
               :maxlength="50"
               :maxlength-once="10"
-              text-character-remaining="[left] characters remaining"
+              text-character-remaining="[count] remaining"
               text-character-limit="Character limit reached"
               data-testid="a11y-counter-element"
             />
@@ -328,6 +328,30 @@ const setA11yCounter = (count: number): void => {
               template="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA [c]/[m]"
             />
           </DemoBox>
+        </DemoFlex>
+      </D1Group>
+
+      <D1Group label="Text Direction (dir)">
+        <DemoFlex direction="column">
+          <div dir="rtl" class="demo-field-counter-page__row">
+            <span class="demo-field-counter-page__label">RTL container, default:</span>
+            <D1FieldCounter
+              id="demo-counter-rtl-default"
+              :counter="12"
+              :maxlength="50"
+              template="[c] من [m]"
+            />
+          </div>
+          <div dir="rtl" class="demo-field-counter-page__row">
+            <span class="demo-field-counter-page__label">RTL container, dir:</span>
+            <D1FieldCounter
+              id="demo-counter-rtl-inherit"
+              :counter="12"
+              :maxlength="50"
+              template="[c] من [m]"
+              dir
+            />
+          </div>
         </DemoFlex>
       </D1Group>
 

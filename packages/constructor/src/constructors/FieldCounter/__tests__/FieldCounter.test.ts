@@ -73,22 +73,28 @@ describe('FieldCounter component integration', () => {
     expect(span).not.toBeNull()
     expect(span?.getAttribute('id')).toBe('input-counter')
     expect(span?.innerHTML).toBe('0 / 100')
-    expect(container.querySelector('.d1-fieldCounter__aria')).toBeNull()
+    const region = container.querySelector('.d1-fieldCounter__aria')
+    expect(region?.getAttribute('role')).toBe('status')
+    expect(region?.getAttribute('aria-live')).toBe('polite')
+    expect(region?.getAttribute('aria-atomic')).toBe('true')
+    expect(region?.textContent).toBe('')
 
     props.counter = 90
     await nextTick()
 
     expect(span?.innerHTML).toBe('90 / 100')
-    expect(
-      container.querySelector('.d1-fieldCounter__aria span')?.getAttribute('aria-label')
-    ).toBe('Remaining 10 characters')
+    expect(container.querySelector('.d1-fieldCounter__aria')).toBe(region)
+    expect(region?.textContent).toBe('Remaining 10 characters')
+
+    props.counter = 99
+    await nextTick()
+
+    expect(region?.textContent).toBe('Remaining 1 character')
 
     props.counter = 100
     await nextTick()
 
-    expect(
-      container.querySelector('.d1-fieldCounter__aria span')?.getAttribute('aria-label')
-    ).toBe('Character limit exceeded')
+    expect(region?.textContent).toBe('Character limit exceeded')
 
     props.template = '<b>[c]</b> / [m]'
     await nextTick()

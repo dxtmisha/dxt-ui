@@ -20,7 +20,7 @@ describe('TextInclude', () => {
     vi.restoreAllMocks()
   })
 
-  describe('Standard functional requirements (Happy path & All 44 getters)', () => {
+  describe('Standard functional requirements (Happy path & All 45 getters)', () => {
     it.each<[keyof TextInclude, keyof TextAllPropsInclude, string]>([
       ['actions', 'textActions', 'Actions'],
       ['am', 'textAm', 'AM'],
@@ -28,7 +28,8 @@ describe('TextInclude', () => {
       ['cancel', 'textCancel', 'Cancel'],
       ['change', 'textChange', 'Change'],
       ['characterLimit', 'textCharacterLimit', 'Character limit exceeded'],
-      ['characterRemaining', 'textCharacterRemaining', 'Remaining [left] characters'],
+      ['characterRemaining', 'textCharacterRemaining', 'Remaining [count]'],
+      ['characterWords', 'textCharacterWords', 'character|characters'],
       ['close', 'textClose', 'Close'],
       ['copiedClipboard', 'textCopiedClipboard', 'Copied to the clipboard'],
       ['crop', 'textCrop', 'Crop'],

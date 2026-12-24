@@ -1,23 +1,57 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
+import { useTranslateRef } from '@dxtmisha/functional'
+import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
+import {
+  CMS_PASSWORD_RESET_SMS_CODE_LENGTH,
+  useCmsPasswordResetForm
+} from '../../../composables/useCmsPasswordResetForm'
 import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
 import type {
   CmsPasswordResetFormFieldInstance,
   CmsPasswordResetVerifyStepExpose
-} from '../../../composables/useCmsPasswordResetForm'
-import type {
-  CmsPasswordResetVerifyStepEmits,
-  CmsPasswordResetVerifyStepProps
-} from '../types'
+} from '../../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
 
 defineOptions({
   name: 'CmsPasswordResetVerifyStep'
 })
 
-defineProps<CmsPasswordResetVerifyStepProps>()
-const emit = defineEmits<CmsPasswordResetVerifyStepEmits>()
+const {
+  passwordResetFormChannel,
+  passwordResetFormPhone,
+  passwordResetFormToken,
+  passwordResetFormCode,
+  passwordResetFormRequestSent,
+  passwordResetFormLoading,
+  isPasswordResetFormPhoneCodeSent,
+  updatePasswordResetFormPhone,
+  updatePasswordResetFormPhoneE164,
+  updatePasswordResetFormToken,
+  updatePasswordResetFormCode
+} = useCmsPasswordResetForm()
+
+/** Reactive translations for verify step notices and field labels / Реактивные переводы уведомлений и подписей полей шага проверки */
+const translate = useTranslateRef([
+  'cms-password_reset-notice_sent_email',
+  'cms-password_reset-notice_sent_sms',
+  'cms-password_reset-token',
+  'cms-password_reset-phone',
+  'cms-password_reset-code'
+] as const)
+
+/** Confirmation notice shown after reset instructions are requested / Уведомление об отправке инструкций сброса */
+const noticeSentLabel = computed(() => (
+  passwordResetFormChannel.value === CmsPasswordResetChannel.email
+    ? translate.value['cms-password_reset-notice_sent_email']
+    : applyTemplate(
+        translate.value['cms-password_reset-notice_sent_sms'],
+        // The isolate keeps the number left-to-right inside RTL text / Изоляция сохраняет порядок цифр номера в RTL-тексте
+        { phone: `\u2066${passwordResetFormPhone.value}\u2069` }
+      )
+))
 
 /** Template ref to the email token input outlet / Ссылка на поле токена сброса */
 const tokenElement = useTemplateRef<CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>>('tokenElement')
@@ -66,7 +100,7 @@ defineExpose<CmsPasswordResetVerifyStepExpose>({
     class="cms-password-reset-verify-step"
   >
     <CmsComponentOutlet
-      v-if="requestSent || phoneCodeSent"
+      v-if="passwordResetFormRequestSent || isPasswordResetFormPhoneCodeSent"
       name="alert-info"
       class="cms-password-reset-verify-step__notice"
       role="status"
@@ -77,40 +111,40 @@ defineExpose<CmsPasswordResetVerifyStepExpose>({
     />
 
     <CmsComponentOutlet
-      v-if="channel === 'email'"
+      v-if="passwordResetFormChannel === CmsPasswordResetChannel.email"
       ref="tokenElement"
       key="token"
       name="input"
       class="cms-password-reset-verify-step__field"
       :props="{
-        modelValue: token,
+        modelValue: passwordResetFormToken,
         name: 'token',
         type: 'text',
-        label: tokenLabel,
+        label: translate['cms-password_reset-token'],
         autocomplete: 'one-time-code',
         required: true,
-        disabled: loading
+        disabled: passwordResetFormLoading
       }"
-      @update:model-value="emit('update:token', $event)"
+      @update:model-value="updatePasswordResetFormToken"
     />
 
     <template v-else>
       <CmsComponentOutlet
-        v-if="!phoneCodeSent"
+        v-if="!isPasswordResetFormPhoneCodeSent"
         ref="phoneElement"
         key="phone-verify"
         name="input-phone"
         class="cms-password-reset-verify-step__field"
         :props="{
-          modelValue: phone,
+          modelValue: passwordResetFormPhone,
           name: 'phone',
-          label: phoneLabel,
+          label: translate['cms-password_reset-phone'],
           autocomplete: 'tel',
           required: true,
-          disabled: loading
+          disabled: passwordResetFormLoading
         }"
-        @update:model-value="emit('update:phone', $event)"
-        @update:e164="emit('update:phoneE164', $event)"
+        @update:model-value="updatePasswordResetFormPhone"
+        @update:e164="updatePasswordResetFormPhoneE164"
       />
 
       <CmsComponentOutlet
@@ -119,15 +153,15 @@ defineExpose<CmsPasswordResetVerifyStepExpose>({
         name="input-code"
         class="cms-password-reset-verify-step__field"
         :props="{
-          modelValue: code,
+          modelValue: passwordResetFormCode,
           name: 'code',
-          length: codeLength,
-          label: codeLabel,
+          length: CMS_PASSWORD_RESET_SMS_CODE_LENGTH,
+          label: translate['cms-password_reset-code'],
           autocomplete: 'one-time-code',
           inputMode: 'numeric',
-          disabled: loading
+          disabled: passwordResetFormLoading
         }"
-        @update:model-value="emit('update:code', $event)"
+        @update:model-value="updatePasswordResetFormCode"
       />
     </template>
   </CmsComponentOutlet>

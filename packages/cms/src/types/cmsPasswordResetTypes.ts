@@ -1,5 +1,10 @@
 /** Supported delivery channels for CMS password reset / Поддерживаемые каналы доставки сброса пароля CMS */
-export type CmsPasswordResetChannel = 'email' | 'sms'
+export enum CmsPasswordResetChannel {
+  /** Email delivery channel / Канал доставки email */
+  email = 'email',
+  /** SMS delivery channel / Канал доставки SMS */
+  sms = 'sms'
+}
 
 /** Request payload for initiating a password reset (`POST /auth/password-reset/request`) / Данные запроса для инициации сброса пароля (`POST /auth/password-reset/request`) */
 export interface CmsPasswordResetRequestPayload {
@@ -24,7 +29,7 @@ export interface CmsPasswordResetRequestData {
 /** Email verification payload (`POST /auth/password-reset/verify`) / Данные проверки для канала email (`POST /auth/password-reset/verify`) */
 export interface CmsPasswordResetEmailVerifyPayload {
   /** Email reset channel / Канал сброса email */
-  channel: 'email'
+  channel: CmsPasswordResetChannel.email
   /** Raw opaque reset token received via email / Непрозрачный токен сброса из email */
   token: string
 }
@@ -32,7 +37,7 @@ export interface CmsPasswordResetEmailVerifyPayload {
 /** SMS verification payload (`POST /auth/password-reset/verify`) / Данные проверки для канала SMS (`POST /auth/password-reset/verify`) */
 export interface CmsPasswordResetSmsVerifyPayload {
   /** SMS reset channel / Канал сброса SMS */
-  channel: 'sms'
+  channel: CmsPasswordResetChannel.sms
   /** User phone number / Номер телефона пользователя */
   phone: string
   /** One-time numeric code received via SMS / Одноразовый цифровой код из SMS */

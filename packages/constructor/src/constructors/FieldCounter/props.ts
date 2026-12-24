@@ -1,6 +1,7 @@
 import type {
   TextCharacterLimitPropsInclude,
-  TextCharacterRemainingPropsInclude
+  TextCharacterRemainingPropsInclude,
+  TextCharacterWordsPropsInclude
 } from '../../types/textTypes'
 
 /** Generated counter token properties / Сгенерированные свойства токенов счётчика */
@@ -13,6 +14,7 @@ type FieldCounterPropsToken = {
 /** Base counter properties / Базовые свойства счётчика */
 export type FieldCounterPropsBasic = TextCharacterLimitPropsInclude
   & TextCharacterRemainingPropsInclude
+  & TextCharacterWordsPropsInclude
   & {
     /** Current counter value / Текущее значение счетчика */
     counter?: string | number

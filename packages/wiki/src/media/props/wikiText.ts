@@ -94,6 +94,18 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textCharacterWords: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Plural forms of the word for characters (one|two|few|many|other|zero)',
+        ru: 'Формы множественного числа слова «символ» (one|two|few|many|other|zero)'
+      }
+    },
+    hide: true
+  },
   textClose: {
     type: StorybookControl.text,
     options: {

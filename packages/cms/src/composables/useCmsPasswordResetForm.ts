@@ -1,14 +1,22 @@
 import { computed, getCurrentScope, nextTick, onScopeDispose, ref, useTemplateRef, type ComputedRef, type Ref, type TemplateRef } from 'vue'
-import { isApiSuccess, type ApiData } from '@dxtmisha/functional'
+import { executeUseProvide, isApiSuccess, type ApiData } from '@dxtmisha/functional'
 import { isArray } from '@dxtmisha/functional-basic'
 
 import { useCmsPasswordReset } from './useCmsPasswordReset'
 import type { CmsComponentOutletExpose } from '../types/cmsComponentOutletTypes'
-import type {
+import {
+  CmsPasswordResetFormErrorKey,
+  CmsPasswordResetFormStep,
+  type CmsPasswordResetConfirmStepExpose,
+  type CmsPasswordResetFormInstance,
+  type CmsPasswordResetRequestStepExpose,
+  type CmsPasswordResetVerifyStepExpose
+} from '../types/cmsPasswordResetFormTypes'
+import {
   CmsPasswordResetChannel,
-  CmsPasswordResetConfirmData,
-  CmsPasswordResetRequestData,
-  CmsPasswordResetVerifyData
+  type CmsPasswordResetConfirmData,
+  type CmsPasswordResetRequestData,
+  type CmsPasswordResetVerifyData
 } from '../types/cmsPasswordResetTypes'
 
 /** Default SMS verification code digit length / Длина цифрового SMS-кода подтверждения по умолчанию */
@@ -19,53 +27,6 @@ export const CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH = 8
 
 /** Resend delay used when the server does not report one / Пауза повторной отправки, если сервер её не сообщил */
 export const CMS_PASSWORD_RESET_RESEND_COOLDOWN_MS = 30 * 60 * 1000
-
-/** Steps supported by `CmsPasswordResetForm` / Шаги, поддерживаемые `CmsPasswordResetForm` */
-export type CmsPasswordResetFormStep = 'request' | 'verify' | 'confirm' | 'success'
-
-/** Translation keys for form-level error messages / Ключи переводов для сообщений об ошибках формы */
-export type CmsPasswordResetFormErrorKey =
-  | 'cms-password_reset-error_request'
-  | 'cms-password_reset-error_verify'
-  | 'cms-password_reset-error_confirm'
-  | 'cms-password_reset-error_password_mismatch'
-  | 'cms-password_reset-error_resend_locked'
-
-/** Minimal form ref contract returned by the registered form component / Минимальный контракт ссылки на компонент формы */
-export interface CmsPasswordResetFormInstance {
-  /** Validates all registered form fields / Проверяет валидность всех зарегистрированных полей формы */
-  checkValidity?: () => boolean
-}
-
-/** Minimal focusable field ref contract / Минимальный контракт ссылки на фокусируемое поле */
-export interface CmsPasswordResetFormFieldInstance {
-  /** Focuses the underlying field control / Устанавливает фокус на элемент управления поля */
-  toFocus?: () => void
-}
-
-/** Exposed focus API for `CmsPasswordResetRequestStep` / Экспортируемый API фокуса `CmsPasswordResetRequestStep` */
-export interface CmsPasswordResetRequestStepExpose {
-  /** Focuses the active email or phone input / Устанавливает фокус на активное поле email или телефона */
-  focusField(): void
-}
-
-/** Exposed focus API for `CmsPasswordResetVerifyStep` / Экспортируемый API фокуса `CmsPasswordResetVerifyStep` */
-export interface CmsPasswordResetVerifyStepExpose {
-  /** Focuses the email token input / Устанавливает фокус на поле токена email */
-  focusToken(): void
-  /** Focuses the phone input / Устанавливает фокус на поле телефона */
-  focusPhone(): void
-  /** Focuses the SMS code input / Устанавливает фокус на поле SMS-кода */
-  focusCode(): void
-}
-
-/** Exposed focus API for `CmsPasswordResetConfirmStep` / Экспортируемый API фокуса `CmsPasswordResetConfirmStep` */
-export interface CmsPasswordResetConfirmStepExpose {
-  /** Focuses the new password input / Устанавливает фокус на поле нового пароля */
-  focusPassword(): void
-  /** Focuses the confirm password input / Устанавливает фокус на поле подтверждения пароля */
-  focusPasswordConfirm(): void
-}
 
 /** Return contract for `useCmsPasswordResetForm` / Возвращаемый контракт `useCmsPasswordResetForm` */
 export interface UseCmsPasswordResetFormReturn {
@@ -161,22 +122,15 @@ export interface UseCmsPasswordResetFormReturn {
 function resolveChannel(value: unknown): CmsPasswordResetChannel | undefined {
   const candidate = isArray(value) ? value[0] : value
 
-  if (candidate === 'email' || candidate === 'sms') {
+  if (candidate === CmsPasswordResetChannel.email || candidate === CmsPasswordResetChannel.sms) {
     return candidate
   }
 
   return undefined
 }
 
-/**
- * Encapsulates reactive multi-step state, validation, focus management, channel switching,
- * and API submission logic for `CmsPasswordResetForm`.
- *
- * Инкапсулирует реактивное многошаговое состояние, валидацию, управление фокусом, переключение каналов
- * и отправку API-запросов для `CmsPasswordResetForm`.
- * @returns Reactive form state, template refs, and step handlers / Реактивное состояние формы, ссылки на элементы и обработчики шагов
- */
-export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
+/** Internal provide/inject singleton for `CmsPasswordResetForm` state / Внутренний provide/inject-синглтон состояния `CmsPasswordResetForm` */
+const useCmsPasswordResetFormItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormReturn => {
   const {
     passwordResetLoading,
     requestPasswordReset,
@@ -194,9 +148,9 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
   const passwordResetFormConfirmStepElement = useTemplateRef<CmsPasswordResetConfirmStepExpose>('confirmStepElement')
 
   /** Current step of the reset flow / Текущий шаг сценария сброса */
-  const passwordResetFormStep = ref<CmsPasswordResetFormStep>('request')
+  const passwordResetFormStep = ref<CmsPasswordResetFormStep>(CmsPasswordResetFormStep.request)
   /** Selected delivery channel / Выбранный канал доставки */
-  const passwordResetFormChannel = ref<CmsPasswordResetChannel>('email')
+  const passwordResetFormChannel = ref<CmsPasswordResetChannel>(CmsPasswordResetChannel.email)
   /** Email input value / Значение поля email */
   const passwordResetFormEmail = ref('')
   /** Formatted phone input value / Отформатированное значение поля телефона */
@@ -214,7 +168,7 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
   /** Whether an error alert is visible / Отображается ли сообщение об ошибке */
   const passwordResetFormError = ref(false)
   /** Translation key of the active error alert / Ключ перевода активной ошибки */
-  const passwordResetFormErrorKey = ref<CmsPasswordResetFormErrorKey>('cms-password_reset-error_request')
+  const passwordResetFormErrorKey = ref<CmsPasswordResetFormErrorKey>(CmsPasswordResetFormErrorKey.request)
   /** Channel and identifier of the latest accepted send / Канал и получатель последней принятой отправки */
   const passwordResetFormSentKey = ref('')
   /** Moment each channel and identifier is locked until / До какого момента заблокирован каждый получатель */
@@ -225,17 +179,17 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
   let resendTimer: ReturnType<typeof setInterval> | undefined
 
   /** Whether email delivery channel is active / Активен ли канал доставки email */
-  const isPasswordResetFormEmailChannel = computed(() => passwordResetFormChannel.value === 'email')
+  const isPasswordResetFormEmailChannel = computed(() => passwordResetFormChannel.value === CmsPasswordResetChannel.email)
   /** Whether SMS delivery channel is active / Активен ли канал доставки SMS */
-  const isPasswordResetFormSmsChannel = computed(() => passwordResetFormChannel.value === 'sms')
+  const isPasswordResetFormSmsChannel = computed(() => passwordResetFormChannel.value === CmsPasswordResetChannel.sms)
   /** Whether the active step is `'request'` / Активен ли шаг `'request'` */
-  const isPasswordResetFormRequestStep = computed(() => passwordResetFormStep.value === 'request')
+  const isPasswordResetFormRequestStep = computed(() => passwordResetFormStep.value === CmsPasswordResetFormStep.request)
   /** Whether the active step is `'verify'` / Активен ли шаг `'verify'` */
-  const isPasswordResetFormVerifyStep = computed(() => passwordResetFormStep.value === 'verify')
+  const isPasswordResetFormVerifyStep = computed(() => passwordResetFormStep.value === CmsPasswordResetFormStep.verify)
   /** Whether the active step is `'confirm'` / Активен ли шаг `'confirm'` */
-  const isPasswordResetFormConfirmStep = computed(() => passwordResetFormStep.value === 'confirm')
+  const isPasswordResetFormConfirmStep = computed(() => passwordResetFormStep.value === CmsPasswordResetFormStep.confirm)
   /** Whether the active step is `'success'` / Активен ли шаг `'success'` */
-  const isPasswordResetFormSuccessStep = computed(() => passwordResetFormStep.value === 'success')
+  const isPasswordResetFormSuccessStep = computed(() => passwordResetFormStep.value === CmsPasswordResetFormStep.success)
 
   /**
    * Resolves the phone identifier preferring normalized E.164 output.
@@ -309,7 +263,7 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
     resendClock.value = Date.now()
 
     if (
-      passwordResetFormErrorKey.value === 'cms-password_reset-error_resend_locked'
+      passwordResetFormErrorKey.value === CmsPasswordResetFormErrorKey.resendLocked
       && !passwordResetFormResendWait.value
     ) {
       passwordResetFormError.value = false
@@ -372,11 +326,11 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
 
     if (delay > 0) {
       lockResend(delay)
-      setFormError('cms-password_reset-error_resend_locked')
+      setFormError(CmsPasswordResetFormErrorKey.resendLocked)
       return
     }
 
-    setFormError('cms-password_reset-error_request')
+    setFormError(CmsPasswordResetFormErrorKey.request)
   }
 
   /**
@@ -475,7 +429,7 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
     passwordResetFormCode.value = code
 
     if (
-      passwordResetFormStep.value === 'verify'
+      passwordResetFormStep.value === CmsPasswordResetFormStep.verify
       && code.trim().length >= CMS_PASSWORD_RESET_SMS_CODE_LENGTH
       && resolvePhoneIdentifier()
     ) {
@@ -515,7 +469,7 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
     }
 
     clearAlerts()
-    passwordResetFormStep.value = 'verify'
+    passwordResetFormStep.value = CmsPasswordResetFormStep.verify
   }
 
   /**
@@ -541,14 +495,14 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
 
     clearAlerts()
 
-    if (passwordResetFormStep.value === 'confirm') {
+    if (passwordResetFormStep.value === CmsPasswordResetFormStep.confirm) {
       clearPasswords()
-      passwordResetFormStep.value = 'verify'
+      passwordResetFormStep.value = CmsPasswordResetFormStep.verify
       return
     }
 
-    if (passwordResetFormStep.value === 'verify') {
-      passwordResetFormStep.value = 'request'
+    if (passwordResetFormStep.value === CmsPasswordResetFormStep.verify) {
+      passwordResetFormStep.value = CmsPasswordResetFormStep.request
     }
   }
 
@@ -566,7 +520,7 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
     const identifier = resolveRequestIdentifier()
 
     if (!identifier) {
-      passwordResetFormStep.value = 'request'
+      passwordResetFormStep.value = CmsPasswordResetFormStep.request
       await nextTick()
       passwordResetFormRequestStepElement.value?.focusField()
       return undefined
@@ -606,7 +560,7 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
     passwordResetFormToken.value = ''
     passwordResetFormCode.value = ''
     passwordResetFormSentKey.value = ''
-    passwordResetFormStep.value = 'request'
+    passwordResetFormStep.value = CmsPasswordResetFormStep.request
   }
 
   /**
@@ -629,7 +583,7 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
     }
 
     if (passwordResetFormResendWait.value) {
-      setFormError('cms-password_reset-error_resend_locked')
+      setFormError(CmsPasswordResetFormErrorKey.resendLocked)
       return undefined
     }
 
@@ -641,7 +595,7 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
     if (response && isApiSuccess(response)) {
       clearAlerts()
       markRequestSent(response.data?.resendAfterMs)
-      passwordResetFormStep.value = 'verify'
+      passwordResetFormStep.value = CmsPasswordResetFormStep.verify
       return response
     }
 
@@ -671,17 +625,17 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
       }
 
       const response = await verifyPasswordReset({
-        channel: 'email',
+        channel: CmsPasswordResetChannel.email,
         token: normalizedToken
       })
 
       if (response && isApiSuccess(response) && response.data?.valid) {
         clearAlerts()
-        passwordResetFormStep.value = 'confirm'
+        passwordResetFormStep.value = CmsPasswordResetFormStep.confirm
         return response
       }
 
-      setFormError('cms-password_reset-error_verify')
+      setFormError(CmsPasswordResetFormErrorKey.verify)
       return response
     }
 
@@ -704,18 +658,18 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
     }
 
     const response = await verifyPasswordReset({
-      channel: 'sms',
+      channel: CmsPasswordResetChannel.sms,
       phone,
       code: normalizedCode
     })
 
     if (response && isApiSuccess(response) && response.data?.valid) {
       clearAlerts()
-      passwordResetFormStep.value = 'confirm'
+      passwordResetFormStep.value = CmsPasswordResetFormStep.confirm
       return response
     }
 
-    setFormError('cms-password_reset-error_verify')
+    setFormError(CmsPasswordResetFormErrorKey.verify)
     return response
   }
 
@@ -744,7 +698,7 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
     }
 
     if (passwordResetFormPassword.value !== passwordResetFormPasswordConfirm.value) {
-      setFormError('cms-password_reset-error_password_mismatch')
+      setFormError(CmsPasswordResetFormErrorKey.passwordMismatch)
       passwordResetFormConfirmStepElement.value?.focusPasswordConfirm()
       return undefined
     }
@@ -759,13 +713,13 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
       const normalizedToken = passwordResetFormToken.value.trim()
 
       if (!normalizedToken) {
-        passwordResetFormStep.value = 'verify'
-        setFormError('cms-password_reset-error_verify')
+        passwordResetFormStep.value = CmsPasswordResetFormStep.verify
+        setFormError(CmsPasswordResetFormErrorKey.verify)
         return undefined
       }
 
       response = await confirmPasswordReset({
-        channel: 'email',
+        channel: CmsPasswordResetChannel.email,
         token: normalizedToken,
         password: passwordResetFormPassword.value
       })
@@ -774,13 +728,13 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
       const normalizedCode = passwordResetFormCode.value.trim()
 
       if (!phone || normalizedCode.length < CMS_PASSWORD_RESET_SMS_CODE_LENGTH) {
-        passwordResetFormStep.value = 'verify'
-        setFormError('cms-password_reset-error_verify')
+        passwordResetFormStep.value = CmsPasswordResetFormStep.verify
+        setFormError(CmsPasswordResetFormErrorKey.verify)
         return undefined
       }
 
       response = await confirmPasswordReset({
-        channel: 'sms',
+        channel: CmsPasswordResetChannel.sms,
         phone,
         code: normalizedCode,
         password: passwordResetFormPassword.value
@@ -792,11 +746,11 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
       passwordResetFormToken.value = ''
       passwordResetFormCode.value = ''
       clearAlerts()
-      passwordResetFormStep.value = 'success'
+      passwordResetFormStep.value = CmsPasswordResetFormStep.success
       return response
     }
 
-    setFormError('cms-password_reset-error_confirm')
+    setFormError(CmsPasswordResetFormErrorKey.confirm)
     return response
   }
 
@@ -816,15 +770,15 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
       return undefined
     }
 
-    if (passwordResetFormStep.value === 'request') {
+    if (passwordResetFormStep.value === CmsPasswordResetFormStep.request) {
       return await submitRequestStep()
     }
 
-    if (passwordResetFormStep.value === 'verify') {
+    if (passwordResetFormStep.value === CmsPasswordResetFormStep.verify) {
       return await submitVerifyStep()
     }
 
-    if (passwordResetFormStep.value === 'confirm') {
+    if (passwordResetFormStep.value === CmsPasswordResetFormStep.confirm) {
       return await submitConfirmStep()
     }
 
@@ -872,4 +826,14 @@ export function useCmsPasswordResetForm(): UseCmsPasswordResetFormReturn {
     resetPasswordResetForm,
     submitPasswordResetForm
   }
-}
+})
+
+/**
+ * Encapsulates reactive multi-step state, validation, focus management, channel switching,
+ * and API submission logic for `CmsPasswordResetForm`, shared across its subtree via `executeUseProvide`.
+ *
+ * Инкапсулирует реактивное многошаговое состояние, валидацию, управление фокусом, переключение каналов
+ * и отправку API-запросов для `CmsPasswordResetForm`, разделяемые в поддереве через `executeUseProvide`.
+ * @returns Reactive form state, template refs, and step handlers / Реактивное состояние формы, ссылки на элементы и обработчики шагов
+ */
+export const useCmsPasswordResetForm = (): ReturnType<typeof useCmsPasswordResetFormItem> => useCmsPasswordResetFormItem()

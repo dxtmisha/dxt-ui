@@ -4,9 +4,10 @@ import {
 } from '@dxtmisha/functional-basic'
 
 import { CmsApiPath } from '../../../../../../cms/src/classes/CmsApiPath'
-import type {
-  CmsPasswordResetRequestData,
-  CmsPasswordResetRequestPayload
+import {
+  CmsPasswordResetChannel,
+  type CmsPasswordResetRequestData,
+  type CmsPasswordResetRequestPayload
 } from '../../../../../../cms/src/types/cmsPasswordResetTypes'
 import { createCmsError, createCmsSuccess } from '../fixtures/cmsEmulatorFixtures'
 
@@ -66,13 +67,13 @@ export const apiCmsAuthPasswordResetRequestEmulator: ApiResponseEmulatorItem = {
     },
     emailAccepted: createCmsSuccess<CmsPasswordResetRequestData>({
       accepted: true,
-      channel: 'email',
+      channel: CmsPasswordResetChannel.email,
       expiresInMs: EMAIL_TOKEN_TTL_MS,
       resendAfterMs: RESEND_COOLDOWN_MS
     }),
     smsAccepted: createCmsSuccess<CmsPasswordResetRequestData>({
       accepted: true,
-      channel: 'sms',
+      channel: CmsPasswordResetChannel.sms,
       expiresInMs: SMS_CODE_TTL_MS,
       resendAfterMs: RESEND_COOLDOWN_MS
     }),
