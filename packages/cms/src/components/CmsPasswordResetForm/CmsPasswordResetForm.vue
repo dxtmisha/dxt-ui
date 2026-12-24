@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useTranslateRef } from '@dxtmisha/functional'
-import { applyTemplate } from '@dxtmisha/functional-basic'
+import { isApiSuccess, useTranslateRef } from '@dxtmisha/functional'
 
 import CmsComponentOutlet from '../CmsComponentOutlet.vue'
-import CmsPasswordResetChannelSwitch from './subcomponents/CmsPasswordResetChannelSwitch.vue'
-import CmsPasswordResetConfirmStep from './subcomponents/CmsPasswordResetConfirmStep.vue'
-import CmsPasswordResetRequestStep from './subcomponents/CmsPasswordResetRequestStep.vue'
-import CmsPasswordResetSuccessStep from './subcomponents/CmsPasswordResetSuccessStep.vue'
-import CmsPasswordResetVerifyStep from './subcomponents/CmsPasswordResetVerifyStep.vue'
+import CmsPasswordResetFormConfirm from './subcomponents/CmsPasswordResetFormConfirm.vue'
+import CmsPasswordResetFormRequest from './subcomponents/CmsPasswordResetFormRequest.vue'
+import CmsPasswordResetFormSuccess from './subcomponents/CmsPasswordResetFormSuccess.vue'
+import CmsPasswordResetFormVerify from './subcomponents/CmsPasswordResetFormVerify.vue'
 import { useCmsPasswordResetForm } from '../../composables/useCmsPasswordResetForm'
 import { useCmsPasswordResetFormChannel } from '../../composables/useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormConfirm } from '../../composables/useCmsPasswordResetFormConfirm'
 import { useCmsPasswordResetFormRequest } from '../../composables/useCmsPasswordResetFormRequest'
+import { useCmsPasswordResetFormStep } from '../../composables/useCmsPasswordResetFormStep'
 import { useCmsPasswordResetFormVerify } from '../../composables/useCmsPasswordResetFormVerify'
 import { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetChannel } from '../../types/cmsPasswordResetTypes'
 import {
   CmsPasswordResetFormDefaults,
   type CmsPasswordResetFormEmits,
@@ -30,7 +30,7 @@ const props = withDefaults(defineProps<CmsPasswordResetFormProps>(), CmsPassword
 const emit = defineEmits<CmsPasswordResetFormEmits>()
 defineSlots<CmsPasswordResetFormSlots>()
 
-/** Reactive translations for password reset form labels, hints, and error messages / Реактивные переводы подписей, подсказок и сообщений об ошибках формы сброса пароля */
+/** Reactive translations for password reset form labels and step descriptions / Реактивные переводы подписей и описаний шагов формы сброса пароля */
 const translate = useTranslateRef([
   'cms-password_reset-title',
   'cms-password_reset-description_request',
@@ -38,47 +38,40 @@ const translate = useTranslateRef([
   'cms-password_reset-description_verify_sms',
   'cms-password_reset-description_confirm',
   'cms-password_reset-description_success',
-  'cms-password_reset-error_password_mismatch',
-  'cms-password_reset-action_back',
-  'cms-password_reset-error_request',
-  'cms-password_reset-error_resend_locked',
-  'cms-password_reset-error_verify',
-  'cms-password_reset-error_confirm'
+  'cms-password_reset-action_back'
 ] as const)
 
 /** Initializes provide/inject state for the form and its steps / Инициализирует provide/inject-состояние формы и её шагов */
+const { passwordResetFormLoading } = useCmsPasswordResetForm()
+
+/** Init step state provider / Инициализация провайдера шагов */
 const {
   passwordResetFormStep,
-  passwordResetFormError,
-  passwordResetFormErrorKey,
-  passwordResetFormLoading,
-  isPasswordResetFormRequestStep,
-  isPasswordResetFormVerifyStep,
-  isPasswordResetFormConfirmStep,
-  isPasswordResetFormSuccessStep,
-  clearPasswordResetFormAlerts,
-  forcePasswordResetFormStep
-} = useCmsPasswordResetForm()
+  prevPasswordResetFormStep,
+  setPasswordResetFormStep
+} = useCmsPasswordResetFormStep()
 
 /** Init channel switcher provider / Инициализация провайдера переключателя каналов */
-const { isPasswordResetFormEmailChannel } = useCmsPasswordResetFormChannel()
+const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
 
 /** Init request step provider / Инициализация провайдера шага запроса */
 const {
-  passwordResetFormResendWait,
   clearPasswordResetRequestSent,
+  clearPasswordResetRequestError,
   submitPasswordResetRequestStep
 } = useCmsPasswordResetFormRequest()
 
 /** Init verify step provider / Инициализация провайдера шага проверки */
 const {
   clearPasswordResetVerifyFields,
+  clearPasswordResetVerifyError,
   submitPasswordResetVerifyStep
 } = useCmsPasswordResetFormVerify()
 
 /** Init confirm step provider / Инициализация провайдера шага подтверждения */
 const {
   clearPasswordResetPasswords,
+  clearPasswordResetConfirmError,
   submitPasswordResetConfirmStep
 } = useCmsPasswordResetFormConfirm()
 
@@ -86,7 +79,7 @@ watch(
   () => props.step,
   (step) => {
     if (step) {
-      forcePasswordResetFormStep(step)
+      setPasswordResetFormStep(step)
     }
   },
   { immediate: true }
@@ -105,20 +98,20 @@ const submitForm = async (event?: SubmitEvent): Promise<void> => {
     return
   }
 
-  if (isPasswordResetFormRequestStep.value) {
+  if (passwordResetFormStep.value === CmsPasswordResetFormStep.request) {
     await submitPasswordResetRequestStep()
     return
   }
 
-  if (isPasswordResetFormVerifyStep.value) {
+  if (passwordResetFormStep.value === CmsPasswordResetFormStep.verify) {
     await submitPasswordResetVerifyStep()
     return
   }
 
-  if (isPasswordResetFormConfirmStep.value) {
-    await submitPasswordResetConfirmStep()
+  if (passwordResetFormStep.value === CmsPasswordResetFormStep.confirm) {
+    const response = await submitPasswordResetConfirmStep()
 
-    if (isPasswordResetFormSuccessStep.value) {
+    if (response && isApiSuccess(response) && response.data?.reset) {
       emit('success')
     }
   }
@@ -134,22 +127,20 @@ const goBack = (): void => {
     return
   }
 
-  if (isPasswordResetFormRequestStep.value) {
+  if (passwordResetFormStep.value === CmsPasswordResetFormStep.request) {
     emit('back')
     return
   }
 
-  clearPasswordResetFormAlerts()
+  clearPasswordResetRequestError()
+  clearPasswordResetVerifyError()
+  clearPasswordResetConfirmError()
 
-  if (isPasswordResetFormConfirmStep.value) {
+  if (passwordResetFormStep.value === CmsPasswordResetFormStep.confirm) {
     clearPasswordResetPasswords()
-    passwordResetFormStep.value = CmsPasswordResetFormStep.verify
-    return
   }
 
-  if (isPasswordResetFormVerifyStep.value) {
-    passwordResetFormStep.value = CmsPasswordResetFormStep.request
-  }
+  prevPasswordResetFormStep()
 }
 
 /**
@@ -162,38 +153,34 @@ const goBackFromSuccess = (): void => {
     return
   }
 
-  clearPasswordResetFormAlerts()
+  clearPasswordResetRequestError()
+  clearPasswordResetVerifyError()
+  clearPasswordResetConfirmError()
   clearPasswordResetPasswords()
   clearPasswordResetVerifyFields()
   clearPasswordResetRequestSent()
-  passwordResetFormStep.value = CmsPasswordResetFormStep.request
+  setPasswordResetFormStep(CmsPasswordResetFormStep.request)
   emit('back')
 }
 
 /** Supporting section description matching the active step and channel / Описание секции для текущего шага и канала */
 const sectionDescription = computed(() => {
-  if (isPasswordResetFormRequestStep.value) {
+  if (passwordResetFormStep.value === CmsPasswordResetFormStep.request) {
     return translate.value['cms-password_reset-description_request']
   }
 
-  if (isPasswordResetFormVerifyStep.value) {
-    return isPasswordResetFormEmailChannel.value
+  if (passwordResetFormStep.value === CmsPasswordResetFormStep.verify) {
+    return passwordResetFormChannel.value === CmsPasswordResetChannel.email
       ? translate.value['cms-password_reset-description_verify_email']
       : translate.value['cms-password_reset-description_verify_sms']
   }
 
-  if (isPasswordResetFormConfirmStep.value) {
+  if (passwordResetFormStep.value === CmsPasswordResetFormStep.confirm) {
     return translate.value['cms-password_reset-description_confirm']
   }
 
   return translate.value['cms-password_reset-description_success']
 })
-
-/** Error banner label / Текст баннера ошибки */
-const errorLabel = computed(() => applyTemplate(
-  translate.value[passwordResetFormErrorKey.value],
-  { time: passwordResetFormResendWait.value }
-))
 </script>
 
 <template>
@@ -204,7 +191,7 @@ const errorLabel = computed(() => applyTemplate(
     @submit="submitForm"
   >
     <CmsComponentOutlet
-      v-if="!isPasswordResetFormSuccessStep"
+      v-if="passwordResetFormStep !== CmsPasswordResetFormStep.success"
       name="link"
       class="cms-password-reset-form__back"
       :props="{
@@ -221,8 +208,6 @@ const errorLabel = computed(() => applyTemplate(
         description: sectionDescription
       }"
     >
-      <CmsPasswordResetChannelSwitch v-if="isPasswordResetFormRequestStep" />
-
       <CmsComponentOutlet
         name="motion-axis"
         class="cms-password-reset-form__steps"
@@ -234,32 +219,21 @@ const errorLabel = computed(() => applyTemplate(
         }"
       >
         <template #request>
-          <CmsPasswordResetRequestStep ref="requestStepElement" />
+          <CmsPasswordResetFormRequest ref="requestStepElement" />
         </template>
 
         <template #verify>
-          <CmsPasswordResetVerifyStep ref="verifyStepElement" />
+          <CmsPasswordResetFormVerify ref="verifyStepElement" />
         </template>
 
         <template #confirm>
-          <CmsPasswordResetConfirmStep ref="confirmStepElement" />
+          <CmsPasswordResetFormConfirm ref="confirmStepElement" />
         </template>
 
         <template #success>
-          <CmsPasswordResetSuccessStep @start-over="goBackFromSuccess" />
+          <CmsPasswordResetFormSuccess @start-over="goBackFromSuccess" />
         </template>
       </CmsComponentOutlet>
-
-      <CmsComponentOutlet
-        v-if="passwordResetFormError"
-        name="alert-error"
-        class="cms-password-reset-form__error"
-        role="alert"
-        aria-live="polite"
-        :props="{
-          label: errorLabel
-        }"
-      />
     </CmsComponentOutlet>
   </CmsComponentOutlet>
 </template>

@@ -50,7 +50,7 @@ export type PaginationPropsBasic<
     'value'?: number | string
     /** Total item count / Общее количество элементов */
     'count'?: number | string
-    /** Number of rows per page / Количество строк на странице */
+    /** Number of rows per page, 10 by default / Количество строк на странице, по умолчанию 10 */
     'rows'?: number | string
     /** Option list for rows count select / Список вариантов количества строк */
     'menuRows'?: number[]

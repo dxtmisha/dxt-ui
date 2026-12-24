@@ -25,7 +25,8 @@ Only frontend-related functionality is implemented in this package:
 - **Pure Base Registry (`cmsComponentBasicList.ts`)**: `src/media/components/cmsComponentBasicList.ts` **MUST** always contain only pure, unmodified base UI components (`name` and `component`, without any `props` modifications).
 - **Separate Entry for Appearance Overrides**: Whenever a component requires modified appearance-related `props` (e.g., `palette`, `primary`, `secondary`, `outline`, `size`, `roundedFull`), do **NOT** pass those props in templates and do **NOT** modify `cmsComponentBasicList.ts`. Register a separate entry with a dedicated `name` and `props` in `src/media/components/` (for example, in `src/media/components/cmsComponentAppearanceList.ts`, aggregated in `src/media/components/cmsComponentList.ts`) and render it via `<CmsComponentOutlet name="..." />`.
 - **App Registration**: Register `cmsComponentList` at application startup via `ComponentStorage.addList(cmsComponentList)` so `CmsComponentOutlet` can resolve all registered names globally.
-- **Mandatory Subcomponent Decomposition**: Never build monolithic mega-components — split multi-step flows, distinct UI regions, action bars, or large SFCs into focused `.vue` files inside `subcomponents/` with typed `props`/`emits` (in `types.ts`) and narrow `defineExpose` focus helpers (see `@dxtmisha/functional:vue-component-implementation-standards.md`).
+- **Mandatory Subcomponent Decomposition**: Never build monolithic mega-components — split multi-step flows, distinct UI regions, action bars, or large SFCs into focused `.vue` files inside `subcomponents/` with narrow `defineExpose` focus helpers (see `@dxtmisha/functional:vue-component-implementation-standards.md`).
+- **Keep Subcomponent Props Inline**: Do **NOT** extract `props` types for internal subcomponents (`subcomponents/*.vue`) into the parent component's `types.ts`. Define them inline directly in `defineProps<{ ... }>()` inside the subcomponent SFC.
 
 ```typescript
 // src/media/components/cmsComponentBasicList.ts (always pure, no props overrides)
@@ -91,33 +92,7 @@ ComponentStorage.addList(cmsComponentList)
 
 ---
 
-#### 3. Composable Naming Rules (`useCms<Entity>`)
-
-- **Mandatory Entity Prefix**: Every property and method returned by a CMS composable (`useCms<Entity>`) **MUST** include the entity name as a prefix or qualifier:
-  - State / values: `<entity><Field>` (e.g., `user`, `userSession`, `userRoles`, `userPermissions`, `userLoading`, `userErrorItem`)
-  - Boolean flags: `is<Entity><State>` (e.g., `isUserAuthenticated`)
-  - Predicates & actions: `<verb><Entity>[<Target>]` (e.g., `hasUserRole`, `hasUserPermission`, `initUser`, `resetUser`)
-- **No Unprefixed Generic Names**: Never return bare names such as `loading`, `errorItem`, `session`, `roles`, `init`, or `reset` — this avoids collisions when destructuring multiple composables in the same scope.
-
-```typescript
-const {
-  user,
-  userSession,
-  isUserAuthenticated,
-  userRoles,
-  userPermissions,
-  userLoading,
-  userErrorItem,
-  hasUserRole,
-  hasUserPermission,
-  initUser,
-  resetUser
-} = useCmsUser()
-```
-
----
-
-#### 4. Localization & UI Text (`useTranslateRef`)
+#### 3. Localization & UI Text (`useTranslateRef`)
 
 - **All UI Texts via `useTranslateRef`**: Every user-visible string in `@dxtmisha/cms` components (headings, descriptions, field labels, button labels, error messages, empty states, ARIA attributes, and defaults) **MUST** be resolved reactively through `useTranslateRef` (or its shorthand `t`) from `@dxtmisha/functional`.
 - **No Hardcoded Copy**: Do not hardcode user-visible strings directly in templates, props defaults, or script logic.

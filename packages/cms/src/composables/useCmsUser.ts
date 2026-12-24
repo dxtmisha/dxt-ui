@@ -65,15 +65,15 @@ export const useCmsUser = /* #__PURE__ */ executeUseLocal((): UseCmsUserReturn =
   /** Current authenticated user record / Текущая запись аутентифицированного пользователя */
   const user = computed(() => meRequest.data.value?.user)
   /** Wrapped current authenticated user item / Обёртка текущего аутентифицированного пользователя */
-  const userItem = computed(() => new CmsUserItem(meRequest.data.value?.user))
+  const item = computed(() => new CmsUserItem(meRequest.data.value?.user))
   /** Wrapped active session item / Обёртка текущей активной сессии */
-  const userSession = computed(() => new CmsSessionItem(meRequest.data.value?.session))
+  const session = computed(() => new CmsSessionItem(meRequest.data.value?.session))
   /** Whether both user and session data are present / Признак наличия данных пользователя и сессии */
-  const isUserAuthenticated = computed(() => Boolean(meRequest.data.value?.user && userSession.value.hasData()))
+  const isAuthenticated = computed(() => Boolean(meRequest.data.value?.user && session.value.hasData()))
   /** Wrapped role list for the current user / Обёрнутый список ролей текущего пользователя */
-  const userRoles = computed(() => new CmsRoleList(meRequest.data.value?.user?.rolesData))
+  const roles = computed(() => new CmsRoleList(meRequest.data.value?.user?.rolesData))
   /** Aggregated wrapped permission list from the user's roles / Объединённый список прав доступа из ролей пользователя */
-  const userPermissions = computed(() => userRoles.value.getPermissions())
+  const permissions = computed(() => roles.value.getPermissions())
 
   /**
    * Checks whether the current user has the specified role code.
@@ -82,7 +82,7 @@ export const useCmsUser = /* #__PURE__ */ executeUseLocal((): UseCmsUserReturn =
    * @param code Role code to check / Код роли для проверки
    * @returns True if the role is assigned to the user / True, если роль назначена пользователю
    */
-  const hasUserRole = (code: string): boolean => {
+  const hasRole = (code: string): boolean => {
     return Boolean(user.value?.roles.includes(code))
   }
 
@@ -93,21 +93,21 @@ export const useCmsUser = /* #__PURE__ */ executeUseLocal((): UseCmsUserReturn =
    * @param code Permission code to check / Код права доступа для проверки
    * @returns True if the permission is granted by any assigned role / True, если право предоставляется хотя бы одной ролью
    */
-  const hasUserPermission = (code: string): boolean => {
-    return userRoles.value.hasPermission(code)
+  const hasPermission = (code: string): boolean => {
+    return roles.value.hasPermission(code)
   }
 
   return {
     user,
-    userItem,
-    userSession,
-    isUserAuthenticated,
-    userRoles,
-    userPermissions,
+    userItem: item,
+    userSession: session,
+    isUserAuthenticated: isAuthenticated,
+    userRoles: roles,
+    userPermissions: permissions,
     userLoading: meRequest.loading,
     userErrorItem: meRequest.errorItem,
-    hasUserRole,
-    hasUserPermission,
+    hasUserRole: hasRole,
+    hasUserPermission: hasPermission,
     initUser: meRequest.init,
     resetUser: meRequest.reset
   }

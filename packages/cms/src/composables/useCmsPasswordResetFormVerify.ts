@@ -4,11 +4,12 @@ import { executeUseProvide, isApiSuccess, type ApiData } from '@dxtmisha/functio
 import { useCmsPasswordReset } from './useCmsPasswordReset'
 import { useCmsPasswordResetForm } from './useCmsPasswordResetForm'
 import { useCmsPasswordResetFormChannel } from './useCmsPasswordResetFormChannel'
-import { useCmsPasswordResetFormRequest } from './useCmsPasswordResetFormRequest'
+import { useCmsPasswordResetFormRequestPhone } from './useCmsPasswordResetFormRequestPhone'
+import { useCmsPasswordResetFormStep } from './useCmsPasswordResetFormStep'
 import {
   CmsPasswordResetFormErrorKey,
   CmsPasswordResetFormStep,
-  type CmsPasswordResetVerifyStepExpose
+  type CmsPasswordResetFormVerifyExpose
 } from '../types/cmsPasswordResetFormTypes'
 import {
   CmsPasswordResetChannel,
@@ -21,11 +22,19 @@ export const CMS_PASSWORD_RESET_SMS_CODE_LENGTH = 6
 /** Return contract for `useCmsPasswordResetFormVerify` / Возвращаемый контракт `useCmsPasswordResetFormVerify` */
 export interface UseCmsPasswordResetFormVerifyReturn {
   /** Template ref to the verify step subcomponent / Ссылка на подкомпонент шага проверки */
-  passwordResetFormVerifyStepElement: TemplateRef<CmsPasswordResetVerifyStepExpose>
+  passwordResetFormVerifyStepElement: TemplateRef<CmsPasswordResetFormVerifyExpose>
   /** Email reset token value / Значение токена сброса email */
   passwordResetFormToken: Ref<string>
   /** SMS verification code value / Значение SMS-кода подтверждения */
   passwordResetFormCode: Ref<string>
+  /** Whether the verify step currently displays an error / Отображается ли ошибка шага проверки */
+  passwordResetFormVerifyError: Ref<boolean>
+  /** Translation key of the active verify step error / Ключ перевода ошибки шага проверки */
+  passwordResetFormVerifyErrorKey: Ref<CmsPasswordResetFormErrorKey>
+  /** Sets the verify step error / Устанавливает ошибку шага проверки */
+  setPasswordResetVerifyError(errorKey: CmsPasswordResetFormErrorKey): void
+  /** Clears the verify step error / Сбрасывает ошибку шага проверки */
+  clearPasswordResetVerifyError(): void
   /** Updates the email reset token value / Обновляет значение токена сброса email */
   updatePasswordResetFormToken(value: unknown): void
   /** Updates the SMS verification code value / Обновляет значение SMS-кода подтверждения */
@@ -41,21 +50,47 @@ const useCmsPasswordResetFormVerifyItem = /* #__PURE__ */ executeUseProvide((): 
   const { verifyPasswordReset } = useCmsPasswordReset()
   const {
     passwordResetFormElement,
-    passwordResetFormStep,
-    passwordResetFormLoading,
-    clearPasswordResetFormAlerts,
-    setPasswordResetFormError
+    passwordResetFormLoading
   } = useCmsPasswordResetForm()
-  const { isPasswordResetFormEmailChannel } = useCmsPasswordResetFormChannel()
-  const { resolvePhoneIdentifier } = useCmsPasswordResetFormRequest()
+  const {
+    passwordResetFormStep,
+    nextPasswordResetFormStep
+  } = useCmsPasswordResetFormStep()
+  const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
+  const { resolvePhoneIdentifier } = useCmsPasswordResetFormRequestPhone()
+
+  /** Whether the verify step error is visible / Отображается ли ошибка шага проверки */
+  const error = ref(false)
+  /** Translation key of the active verify step error / Ключ перевода ошибки шага проверки */
+  const errorKey = ref<CmsPasswordResetFormErrorKey>(CmsPasswordResetFormErrorKey.verify)
+
+  /**
+   * Sets the verify step error state and translation key.
+   *
+   * Устанавливает ошибку и ключ перевода для шага проверки.
+   * @param nextErrorKey Error translation key / Ключ перевода ошибки
+   */
+  const setError = (nextErrorKey: CmsPasswordResetFormErrorKey): void => {
+    errorKey.value = nextErrorKey
+    error.value = true
+  }
+
+  /**
+   * Clears the verify step error banner.
+   *
+   * Сбрасывает баннер ошибки шага проверки.
+   */
+  const clearError = (): void => {
+    error.value = false
+  }
 
   /** Template ref to the verify step subcomponent / Ссылка на подкомпонент шага проверки */
-  const passwordResetFormVerifyStepElement = useTemplateRef<CmsPasswordResetVerifyStepExpose>('verifyStepElement')
+  const stepElement = useTemplateRef<CmsPasswordResetFormVerifyExpose>('verifyStepElement')
 
   /** Email reset token value / Значение токена сброса email */
-  const passwordResetFormToken = ref('')
+  const token = ref('')
   /** SMS verification code value / Значение SMS-кода подтверждения */
-  const passwordResetFormCode = ref('')
+  const code = ref('')
 
   /**
    * Validates and submits the token or SMS code verification step.
@@ -63,18 +98,18 @@ const useCmsPasswordResetFormVerifyItem = /* #__PURE__ */ executeUseProvide((): 
    * Проверяет и отправляет шаг проверки токена или SMS-кода.
    * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
    */
-  const submitPasswordResetVerifyStep = async (): Promise<ApiData<CmsPasswordResetVerifyData> | undefined> => {
+  const submitStep = async (): Promise<ApiData<CmsPasswordResetVerifyData> | undefined> => {
     if (passwordResetFormLoading.value) {
       return undefined
     }
 
     const isFormValid = passwordResetFormElement.value?.getElement()?.checkValidity?.() !== false
 
-    if (isPasswordResetFormEmailChannel.value) {
-      const normalizedToken = passwordResetFormToken.value.trim()
+    if (passwordResetFormChannel.value === CmsPasswordResetChannel.email) {
+      const normalizedToken = token.value.trim()
 
       if (!normalizedToken) {
-        passwordResetFormVerifyStepElement.value?.focusToken()
+        stepElement.value?.focusToken()
         return undefined
       }
 
@@ -88,26 +123,26 @@ const useCmsPasswordResetFormVerifyItem = /* #__PURE__ */ executeUseProvide((): 
       })
 
       if (response && isApiSuccess(response) && response.data?.valid) {
-        clearPasswordResetFormAlerts()
-        passwordResetFormStep.value = CmsPasswordResetFormStep.confirm
+        clearError()
+        nextPasswordResetFormStep()
         return response
       }
 
-      setPasswordResetFormError(CmsPasswordResetFormErrorKey.verify)
+      setError(CmsPasswordResetFormErrorKey.verify)
       return response
     }
 
     const phone = resolvePhoneIdentifier()
 
     if (!phone) {
-      passwordResetFormVerifyStepElement.value?.focusPhone()
+      stepElement.value?.focusPhone()
       return undefined
     }
 
-    const normalizedCode = passwordResetFormCode.value.trim()
+    const normalizedCode = code.value.trim()
 
     if (!normalizedCode || normalizedCode.length < CMS_PASSWORD_RESET_SMS_CODE_LENGTH) {
-      passwordResetFormVerifyStepElement.value?.focusCode()
+      stepElement.value?.focusCode()
       return undefined
     }
 
@@ -122,12 +157,12 @@ const useCmsPasswordResetFormVerifyItem = /* #__PURE__ */ executeUseProvide((): 
     })
 
     if (response && isApiSuccess(response) && response.data?.valid) {
-      clearPasswordResetFormAlerts()
-      passwordResetFormStep.value = CmsPasswordResetFormStep.confirm
+      clearError()
+      nextPasswordResetFormStep()
       return response
     }
 
-    setPasswordResetFormError(CmsPasswordResetFormErrorKey.verify)
+    setError(CmsPasswordResetFormErrorKey.verify)
     return response
   }
 
@@ -137,8 +172,8 @@ const useCmsPasswordResetFormVerifyItem = /* #__PURE__ */ executeUseProvide((): 
    * Обновляет значение токена сброса email.
    * @param value Raw value from input update event / Исходное значение события обновления поля
    */
-  const updatePasswordResetFormToken = (value: unknown): void => {
-    passwordResetFormToken.value = String(value ?? '')
+  const updateToken = (value: unknown): void => {
+    token.value = String(value ?? '')
   }
 
   /**
@@ -147,22 +182,22 @@ const useCmsPasswordResetFormVerifyItem = /* #__PURE__ */ executeUseProvide((): 
    * Обновляет значение SMS-кода подтверждения и автоматически отправляет его при заполнении.
    * @param value Raw value from `input-code` update event / Исходное значение события обновления `input-code`
    */
-  const updatePasswordResetFormCode = (value: unknown): void => {
-    const code = String(value ?? '')
+  const updateCode = (value: unknown): void => {
+    const nextCode = String(value ?? '')
 
-    if (code === passwordResetFormCode.value) {
+    if (nextCode === code.value) {
       return
     }
 
-    passwordResetFormCode.value = code
+    code.value = nextCode
 
     if (
       passwordResetFormStep.value === CmsPasswordResetFormStep.verify
-      && code.trim().length >= CMS_PASSWORD_RESET_SMS_CODE_LENGTH
+      && nextCode.trim().length >= CMS_PASSWORD_RESET_SMS_CODE_LENGTH
       && resolvePhoneIdentifier()
     ) {
       // Waits for the inputs to sync their validity / Ждёт, пока поля обновят свою валидность
-      void nextTick(() => submitPasswordResetVerifyStep())
+      void nextTick(() => submitStep())
     }
   }
 
@@ -171,19 +206,23 @@ const useCmsPasswordResetFormVerifyItem = /* #__PURE__ */ executeUseProvide((): 
    *
    * Очищает поля токена и SMS-кода.
    */
-  const clearPasswordResetVerifyFields = (): void => {
-    passwordResetFormToken.value = ''
-    passwordResetFormCode.value = ''
+  const clearFields = (): void => {
+    token.value = ''
+    code.value = ''
   }
 
   return {
-    passwordResetFormVerifyStepElement,
-    passwordResetFormToken,
-    passwordResetFormCode,
-    updatePasswordResetFormToken,
-    updatePasswordResetFormCode,
-    clearPasswordResetVerifyFields,
-    submitPasswordResetVerifyStep
+    passwordResetFormVerifyStepElement: stepElement,
+    passwordResetFormToken: token,
+    passwordResetFormCode: code,
+    passwordResetFormVerifyError: error,
+    passwordResetFormVerifyErrorKey: errorKey,
+    setPasswordResetVerifyError: setError,
+    clearPasswordResetVerifyError: clearError,
+    updatePasswordResetFormToken: updateToken,
+    updatePasswordResetFormCode: updateCode,
+    clearPasswordResetVerifyFields: clearFields,
+    submitPasswordResetVerifyStep: submitStep
   }
 })
 

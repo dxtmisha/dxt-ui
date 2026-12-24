@@ -4,23 +4,26 @@ import { useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
-import CmsPasswordResetSubmitButton from './CmsPasswordResetSubmitButton.vue'
+import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
+import CmsPasswordResetFormSubmitButton from './CmsPasswordResetFormSubmitButton.vue'
 import {
   CMS_PASSWORD_RESET_SMS_CODE_LENGTH,
   useCmsPasswordResetForm
 } from '../../../composables/useCmsPasswordResetForm'
 import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormRequest } from '../../../composables/useCmsPasswordResetFormRequest'
+import { useCmsPasswordResetFormRequestPhone } from '../../../composables/useCmsPasswordResetFormRequestPhone'
 import { useCmsPasswordResetFormVerify } from '../../../composables/useCmsPasswordResetFormVerify'
 import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
-import type {
-  CmsPasswordResetFormFieldInstance,
-  CmsPasswordResetVerifyStepExpose
+import {
+  CmsPasswordResetFormErrorKey,
+  type CmsPasswordResetFormFieldInstance,
+  type CmsPasswordResetFormVerifyExpose
 } from '../../../types/cmsPasswordResetFormTypes'
 import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
 
 defineOptions({
-  name: 'CmsPasswordResetVerifyStep'
+  name: 'CmsPasswordResetFormVerify'
 })
 
 const { passwordResetFormLoading } = useCmsPasswordResetForm()
@@ -28,23 +31,28 @@ const { passwordResetFormLoading } = useCmsPasswordResetForm()
 const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
 
 const {
-  passwordResetFormPhone,
   passwordResetFormRequestSent,
   passwordResetFormResendWait,
-  isPasswordResetFormPhoneCodeSent,
-  updatePasswordResetFormPhone,
-  updatePasswordResetFormPhoneE164,
+  passwordResetFormRequestError,
   resendPasswordResetForm
 } = useCmsPasswordResetFormRequest()
 
 const {
+  passwordResetFormPhone,
+  updatePasswordResetFormPhone,
+  updatePasswordResetFormPhoneE164
+} = useCmsPasswordResetFormRequestPhone()
+
+const {
   passwordResetFormToken,
   passwordResetFormCode,
+  passwordResetFormVerifyError,
+  passwordResetFormVerifyErrorKey,
   updatePasswordResetFormToken,
   updatePasswordResetFormCode
 } = useCmsPasswordResetFormVerify()
 
-/** Reactive translations for verify step notices and field labels / Реактивные переводы уведомлений и подписей полей шага проверки */
+/** Reactive translations for verify step notices, field labels, and errors / Реактивные переводы уведомлений, подписей полей и ошибок шага проверки */
 const translate = useTranslateRef([
   'cms-password_reset-notice_sent_email',
   'cms-password_reset-notice_sent_sms',
@@ -53,8 +61,34 @@ const translate = useTranslateRef([
   'cms-password_reset-code',
   'cms-password_reset-submit_verify',
   'cms-password_reset-action_resend',
-  'cms-password_reset-action_resend_wait'
+  'cms-password_reset-action_resend_wait',
+  'cms-password_reset-error_verify',
+  'cms-password_reset-error_request',
+  'cms-password_reset-error_resend_locked'
 ] as const)
+
+/** Localized error message for the verify step / Локализованный текст ошибки шага проверки */
+const errorLabel = computed(() => {
+  if (
+    passwordResetFormVerifyError.value
+    && passwordResetFormVerifyErrorKey.value === CmsPasswordResetFormErrorKey.verify
+  ) {
+    return translate.value['cms-password_reset-error_verify']
+  }
+
+  if (passwordResetFormRequestError.value) {
+    if (passwordResetFormResendWait.value) {
+      return applyTemplate(
+        translate.value['cms-password_reset-error_resend_locked'],
+        { time: passwordResetFormResendWait.value }
+      )
+    }
+
+    return translate.value['cms-password_reset-error_request']
+  }
+
+  return ''
+})
 
 /** Resend link label, with the countdown while locked / Подпись ссылки повтора, с отсчётом во время блокировки */
 const resendLabel = computed(() => (
@@ -108,7 +142,7 @@ const focusCode = (): void => {
   codeElement.value?.getElement()?.toFocus?.()
 }
 
-defineExpose<CmsPasswordResetVerifyStepExpose>({
+defineExpose<CmsPasswordResetFormVerifyExpose>({
   focusToken,
   focusPhone,
   focusCode
@@ -121,7 +155,7 @@ defineExpose<CmsPasswordResetVerifyStepExpose>({
     class="cms-password-reset-verify-step"
   >
     <CmsComponentOutlet
-      v-if="passwordResetFormRequestSent || isPasswordResetFormPhoneCodeSent"
+      v-if="passwordResetFormRequestSent"
       name="alert-info"
       class="cms-password-reset-verify-step__notice"
       role="status"
@@ -151,7 +185,7 @@ defineExpose<CmsPasswordResetVerifyStepExpose>({
 
     <template v-else>
       <CmsComponentOutlet
-        v-if="!isPasswordResetFormPhoneCodeSent"
+        v-if="!passwordResetFormRequestSent"
         ref="phoneElement"
         key="phone-verify"
         name="input-phone"
@@ -186,11 +220,13 @@ defineExpose<CmsPasswordResetVerifyStepExpose>({
       />
     </template>
 
+    <CmsPasswordResetFormError :label="errorLabel" />
+
     <CmsComponentOutlet
       name="actions-block"
       class="cms-password-reset-actions"
     >
-      <CmsPasswordResetSubmitButton :label="translate['cms-password_reset-submit_verify']" />
+      <CmsPasswordResetFormSubmitButton :label="translate['cms-password_reset-submit_verify']" />
 
       <CmsComponentOutlet
         name="link"

@@ -129,7 +129,7 @@ describe('SelectableArea (unit)', () => {
 
       expect(binds).toHaveProperty('onKeydown', orchestrator.i('events').onKeydown)
       expect(binds).toHaveProperty('onMousedown', orchestrator.i('events').onMousedown)
-      expect(binds).toHaveProperty('onTouchstart', orchestrator.i('events').onMousedown)
+      expect(binds).toHaveProperty('onTouchstart', orchestrator.i('events').onTouchstart)
       expect(orchestrator.hasInstance('events')).toBe(true)
       expectTypeOf(binds).toEqualTypeOf<ConstrBind>()
 

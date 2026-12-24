@@ -13,6 +13,24 @@
   & {
     gap: var(--d1-sys-spacing-xs);
     
+    &__navigation {
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-1);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      }
+      
+      @media screen and (max-width: calc(640px - 1px)) {
+        gap: 0;
+        
+        & > button {
+          min-width: var(--d1-ref-spacing-8);
+        }
+      }
+    }
+    
     &__menuRows {
       gap: var(--d1-sys-spacing-x);
     }

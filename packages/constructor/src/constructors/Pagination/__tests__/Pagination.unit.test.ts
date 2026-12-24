@@ -153,16 +153,18 @@ describe('Pagination (unit)', () => {
       expect(pagination.hasInstance('focusDirection')).toBe(false)
     })
 
-    it('should combine FocusDirectionInclude binds and ARIA attributes in binds getter', () => {
+    it('should keep the focus stop on the panel of page buttons, not on the container', () => {
       const { pagination } = createOrchestrator({ textPagination: 'Pages' })
-      const binds = pagination.binds
 
-      expect(binds.role).toBe('navigation')
-      expect(binds['aria-label']).toBe('Pages')
-      expect(binds.tabindex).toBe(0)
-      expect(typeof binds.onFocus).toBe('function')
-      expect(typeof binds.onBlur).toBe('function')
-      expect(pagination.hasInstance('focusDirection')).toBe(true)
+      expect(pagination.binds).toEqual({
+        'role': 'navigation',
+        'aria-label': 'Pages'
+      })
+      expect(pagination.navigationBinds).toMatchObject({
+        'role': 'toolbar',
+        'aria-label': 'Pages',
+        'tabindex': 0
+      })
     })
 
     it('should evaluate isRender() without instantiating page when hideIfOne is false', () => {

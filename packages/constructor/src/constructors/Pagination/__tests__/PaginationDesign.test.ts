@@ -129,7 +129,7 @@ describe('PaginationDesign (unit)', () => {
       expect(vnode.type).toBe('div')
       expect(vnode.props?.role).toBe('navigation')
       expect(vnode.props?.['aria-label']).toBe('Main pagination')
-      expect(vnode.props?.tabindex).toBe(0)
+      expect(vnode.props?.tabindex).toBeUndefined()
     })
 
     it('should render unique keys and aria-hidden=true on first and last ellipses', () => {

@@ -5,6 +5,7 @@ import {
   type ConstrItems,
   type DesignComponents,
   DesignLogicAbstract,
+  getElementId,
   type DesignName
 } from '@dxtmisha/functional'
 
@@ -50,11 +51,11 @@ export type PaginationConstructors = {
 
 /**
  * Pagination orchestrator class coordinating page calculations, rows-per-page menu,
- * navigation buttons, events, directional keyboard focus, area context, and WAI-ARIA bindings
+ * navigation buttons, events, area context, and WAI-ARIA bindings
  * with lazy dependency instantiation and unified lifecycle management.
  *
  * Класс-оркестратор Pagination, координирующий расчёты страниц, меню выбора количества строк,
- * кнопки навигации, события, направленную клавиатурную навигацию фокуса, контекст области и WAI-ARIA привязки
+ * кнопки навигации, события, контекст области и WAI-ARIA привязки
  * с ленивой инициализацией зависимостей и единым управлением жизненным циклом.
  */
 export class Pagination extends DesignLogicAbstract<
@@ -101,7 +102,7 @@ export class Pagination extends DesignLogicAbstract<
     focusDirection: {
       item: FocusDirectionInclude,
       parameters: () => [
-        () => this.element.value,
+        () => this.element.value?.querySelector<HTMLElement>(`.${this.naming.getSubClass('navigation')}`) ?? undefined,
         `.${this.naming.getSubClass('button')}:not(:disabled)`,
         `.${this.naming.getDesign()}-button--selected`,
         `${this.naming.getDesign()}-button--focus`
@@ -135,7 +136,8 @@ export class Pagination extends DesignLogicAbstract<
       item: PaginationPage,
       parameters: () => [
         this.props,
-        () => this.i('text')
+        () => this.i('text'),
+        () => this.i('modelValue')
       ]
     },
     text: {
@@ -143,6 +145,9 @@ export class Pagination extends DesignLogicAbstract<
       parameters: () => [this.props]
     }
   }
+
+  /** Prefix of the button identifiers / Префикс идентификаторов кнопок */
+  protected readonly id: string = getElementId()
 
   /**
    * Constructor for orchestrating the Pagination logic subsystems.
@@ -199,25 +204,71 @@ export class Pagination extends DesignLogicAbstract<
   }
 
   /**
-   * Returns binding attributes for the root container element combining keyboard focus navigation and ARIA attributes.
+   * Returns binding attributes for the root container element.
+   * Keyboard focus lives on the buttons, so the container takes no focus of its own.
    *
-   * Возвращает атрибуты привязки для корневого контейнера, объединяющие клавиатурную навигацию фокуса и ARIA-атрибуты.
+   * Возвращает атрибуты привязки для корневого контейнера.
+   * Клавиатурный фокус находится на кнопках, поэтому сам контейнер фокус не получает.
    * @returns root element bindings / привязки корневого элемента
    */
   get binds(): ConstrBind {
     return {
-      ...this.i('focusDirection').binds,
       ...this.aria
     }
   }
 
   /**
+   * Returns binding attributes for the panel of page buttons: it is a single Tab stop
+   * and arrows move the active button.
+   *
+   * Возвращает атрибуты привязки для панели кнопок страниц: она является одной Tab-остановкой,
+   * а стрелки перемещают активную кнопку.
+   * @returns panel bindings / привязки панели
+   */
+  get navigationBinds(): ConstrBind {
+    return {
+      ...AriaStaticInclude.role('toolbar'),
+      ...AriaStaticInclude.label(this.i('text').pagination),
+      ...this.i('focusDirection').binds
+    }
+  }
+
+  /**
+   * Returns binding attributes of a panel button. The identifier lets `aria-activedescendant` point to it.
+   *
+   * Возвращает атрибуты привязки кнопки панели. Идентификатор позволяет `aria-activedescendant` ссылаться на неё.
+   * @param type button type / тип кнопки
+   * @param value button value / значение кнопки
+   * @returns button bindings / привязки кнопки
+   */
+  getNavigationItemBinds(type: string, value: unknown): ConstrBind {
+    return this.i('focusDirection').bindsItem({
+      id: type === 'page' ? `${this.id}-page-${value}` : `${this.id}-${type}`
+    })
+  }
+
+  /**
    * Checks whether the pagination container should be rendered based on hideIfOne and total page count.
+   * A rows menu that can still split the list keeps the container, so the choice can be undone.
    *
    * Проверяет, должен ли рендериться контейнер пагинации с учётом hideIfOne и общего числа страниц.
+   * Меню строк, способное разделить список, сохраняет контейнер, чтобы выбор можно было отменить.
    * @returns true if pagination should be rendered / true, если пагинация должна рендериться
    */
   isRender(): boolean {
-    return !this.props.hideIfOne || this.i('page').pagesCount > 1
+    return !this.props.hideIfOne
+      || this.i('page').pagesCount > 1
+      || this.isRowsChoice()
+  }
+
+  /**
+   * Checks whether the rows menu offers a value smaller than the total item count.
+   *
+   * Проверяет, есть ли в меню строк значение меньше общего количества элементов.
+   * @returns true if the list can be split into pages / true, если список можно разделить на страницы
+   */
+  protected isRowsChoice(): boolean {
+    return PaginationMenuRows.is(this.props)
+      && this.i('page').count > Math.min(...(this.props.menuRows ?? []))
   }
 }

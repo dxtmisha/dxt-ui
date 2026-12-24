@@ -68,3 +68,4 @@ src/functions/ref/setRefChanged.ts
 src/classes/design/DesignLifecycleAbstract.ts
 src/classes/design/DesignLifecycleDelayAbstract.ts
 src/classes/ref/RegistryRef.ts
+src/composables/ref/useTimerRef.ts

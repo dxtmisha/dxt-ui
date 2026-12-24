@@ -68,7 +68,7 @@ const useCmsAuthItem = /* #__PURE__ */ executeUseLocal((): UseCmsAuthReturn => {
   })
 
   /** Whether any authentication request is currently in progress / Выполняется ли сейчас любой запрос аутентификации */
-  const authLoading = computed(
+  const loading = computed(
     () => loginRequest.loading.value
       || logoutRequest.loading.value
       || logoutAllRequest.loading.value
@@ -80,15 +80,15 @@ const useCmsAuthItem = /* #__PURE__ */ executeUseLocal((): UseCmsAuthReturn => {
    * Отзывает текущую сессию без передачи тела запроса.
    * @returns Standard API response with revocation status / Стандартный ответ API со статусом отзыва
    */
-  const logoutAuth = () => logoutRequest.send()
+  const logout = () => logoutRequest.send()
 
   return {
-    authLoading,
+    authLoading: loading,
     authLoginLoading: loginRequest.loading,
     authLogoutLoading: logoutRequest.loading,
     authLogoutAllLoading: logoutAllRequest.loading,
     loginAuth: loginRequest.send,
-    logoutAuth,
+    logoutAuth: logout,
     logoutAllAuth: logoutAllRequest.send
   }
 })

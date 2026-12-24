@@ -44,8 +44,12 @@
       border-radius: inherit;
     }
 
-    &--selected::before {
-      display: block;
+    &--selected {
+      @include ui.forcedColorsSelected;
+
+      &::before {
+        display: block;
+      }
     }
   }
 

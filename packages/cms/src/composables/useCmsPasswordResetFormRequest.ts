@@ -1,15 +1,20 @@
-import { computed, getCurrentScope, nextTick, onScopeDispose, ref, useTemplateRef, type ComputedRef, type Ref, type TemplateRef } from 'vue'
-import { executeUseProvide, isApiSuccess, type ApiData } from '@dxtmisha/functional'
+import { nextTick, ref, useTemplateRef, type ComputedRef, type Ref, type TemplateRef } from 'vue'
+import { executeUseProvide, isApiSuccess, useTimerRef, type ApiData } from '@dxtmisha/functional'
 
 import { useCmsPasswordReset } from './useCmsPasswordReset'
 import { useCmsPasswordResetForm } from './useCmsPasswordResetForm'
 import { useCmsPasswordResetFormChannel } from './useCmsPasswordResetFormChannel'
+import { useCmsPasswordResetFormRequestEmail } from './useCmsPasswordResetFormRequestEmail'
+import { useCmsPasswordResetFormRequestPhone } from './useCmsPasswordResetFormRequestPhone'
+import { useCmsPasswordResetFormStep } from './useCmsPasswordResetFormStep'
 import {
-  CmsPasswordResetFormErrorKey,
   CmsPasswordResetFormStep,
-  type CmsPasswordResetRequestStepExpose
+  type CmsPasswordResetFormRequestExpose
 } from '../types/cmsPasswordResetFormTypes'
-import type { CmsPasswordResetRequestData } from '../types/cmsPasswordResetTypes'
+import {
+  CmsPasswordResetChannel,
+  type CmsPasswordResetRequestData
+} from '../types/cmsPasswordResetTypes'
 
 /** Resend delay used when the server does not report one / Пауза повторной отправки, если сервер её не сообщил */
 export const CMS_PASSWORD_RESET_RESEND_COOLDOWN_MS = 30 * 60 * 1000
@@ -17,27 +22,15 @@ export const CMS_PASSWORD_RESET_RESEND_COOLDOWN_MS = 30 * 60 * 1000
 /** Return contract for `useCmsPasswordResetFormRequest` / Возвращаемый контракт `useCmsPasswordResetFormRequest` */
 export interface UseCmsPasswordResetFormRequestReturn {
   /** Template ref to the request step subcomponent / Ссылка на подкомпонент шага запроса */
-  passwordResetFormRequestStepElement: TemplateRef<CmsPasswordResetRequestStepExpose>
-  /** Email input value / Значение поля email */
-  passwordResetFormEmail: Ref<string>
-  /** Formatted phone input value / Отформатированное значение поля телефона */
-  passwordResetFormPhone: Ref<string>
-  /** Normalized E.164 phone value / Нормализованное E.164 значение телефона */
-  passwordResetFormPhoneE164: Ref<string>
+  passwordResetFormRequestStepElement: TemplateRef<CmsPasswordResetFormRequestExpose>
   /** Whether reset instructions were accepted on the latest request / Были ли инструкции сброса приняты в последнем запросе */
-  passwordResetFormRequestSent: ComputedRef<boolean>
-  /** Time left before the current identifier accepts another send, `MM:SS` or empty / Остаток до повторной отправки, `MM:SS` или пусто */
+  passwordResetFormRequestSent: Ref<boolean>
+  /** Time left before another send is allowed, `MM:SS` or empty / Остаток до повторной отправки, `MM:SS` или пусто */
   passwordResetFormResendWait: ComputedRef<string>
-  /** Whether an SMS code was already sent to the current phone / Отправлен ли уже SMS-код на текущий номер */
-  isPasswordResetFormPhoneCodeSent: ComputedRef<boolean>
-  /** Resolves the phone identifier preferring E.164 / Возвращает идентификатор телефона с приоритетом E.164 */
-  resolvePhoneIdentifier(): string
-  /** Updates the email input value / Обновляет значение поля email */
-  updatePasswordResetFormEmail(value: unknown): void
-  /** Updates the formatted phone input value / Обновляет отформатированное значение поля телефона */
-  updatePasswordResetFormPhone(value: unknown): void
-  /** Updates the normalized E.164 phone value / Обновляет нормализованное E.164 значение телефона */
-  updatePasswordResetFormPhoneE164(value: unknown): void
+  /** Whether the request step currently displays an error / Отображается ли ошибка шага запроса */
+  passwordResetFormRequestError: Ref<boolean>
+  /** Clears the stored request step error / Сбрасывает сохранённую ошибку шага запроса */
+  clearPasswordResetRequestError(): void
   /** Clears the remembered delivery state / Сбрасывает сохранённый статус отправки */
   clearPasswordResetRequestSent(): void
   /** Resends reset instructions for the current channel and identifier / Повторно отправляет инструкции сброса */
@@ -51,44 +44,48 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
   const { requestPasswordReset } = useCmsPasswordReset()
   const {
     passwordResetFormElement,
-    passwordResetFormStep,
-    passwordResetFormError,
-    passwordResetFormErrorKey,
-    passwordResetFormLoading,
-    clearPasswordResetFormAlerts,
-    setPasswordResetFormError
+    passwordResetFormLoading
   } = useCmsPasswordResetForm()
   const {
-    passwordResetFormChannel,
-    isPasswordResetFormEmailChannel
-  } = useCmsPasswordResetFormChannel()
+    nextPasswordResetFormStep,
+    setPasswordResetFormStep
+  } = useCmsPasswordResetFormStep()
+  const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
+  const {
+    passwordResetFormEmail,
+    focusPasswordResetFormEmail
+  } = useCmsPasswordResetFormRequestEmail()
+  const {
+    resolvePhoneIdentifier,
+    focusPasswordResetFormPhone
+  } = useCmsPasswordResetFormRequestPhone()
 
   /** Template ref to the request step subcomponent / Ссылка на подкомпонент шага запроса */
-  const passwordResetFormRequestStepElement = useTemplateRef<CmsPasswordResetRequestStepExpose>('requestStepElement')
+  const stepElement = useTemplateRef<CmsPasswordResetFormRequestExpose>('requestStepElement')
 
-  /** Email input value / Значение поля email */
-  const passwordResetFormEmail = ref('')
-  /** Formatted phone input value / Отформатированное значение поля телефона */
-  const passwordResetFormPhone = ref('')
-  /** Normalized E.164 phone value / Нормализованное E.164 значение телефона */
-  const passwordResetFormPhoneE164 = ref('')
-  /** Channel and identifier of the latest accepted send / Канал и получатель последней принятой отправки */
-  const passwordResetFormSentKey = ref('')
-  /** Moment each channel and identifier is locked until / До какого момента заблокирован каждый получатель */
-  const resendLocks = ref<Record<string, number>>({})
-  /** Current time of the countdown / Текущее время обратного отсчёта */
-  const resendClock = ref(0)
-  /** Countdown interval, running only while a lock is active / Интервал отсчёта, работает только при активной блокировке */
-  let resendTimer: ReturnType<typeof setInterval> | undefined
+  /** Whether the request step failed / Завершился ли шаг запроса ошибкой */
+  const error = ref(false)
+  /** Whether reset instructions were accepted / Были ли приняты инструкции сброса */
+  const sent = ref(false)
+  /** Resend cooldown timer / Таймер блокировки повторной отправки */
+  const timer = useTimerRef({
+    onFinish: () => {
+      error.value = false
+    }
+  })
 
   /**
-   * Resolves the phone identifier preferring normalized E.164 output.
+   * Focuses the active email or phone input.
    *
-   * Возвращает идентификатор телефона с приоритетом нормализованного формата E.164.
-   * @returns Trimmed phone identifier / Очищенный идентификатор телефона
+   * Устанавливает фокус на активное поле email или телефона.
    */
-  const resolvePhoneIdentifier = (): string => {
-    return passwordResetFormPhoneE164.value.trim() || passwordResetFormPhone.value.trim()
+  const focusField = (): void => {
+    if (passwordResetFormChannel.value === CmsPasswordResetChannel.email) {
+      focusPasswordResetFormEmail()
+      return
+    }
+
+    focusPasswordResetFormPhone()
   }
 
   /**
@@ -97,149 +94,44 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
    * Возвращает идентификатор получателя для шагов `request` и `resend`.
    * @returns Trimmed email or phone identifier / Очищенный email или номер телефона
    */
-  const resolveRequestIdentifier = (): string => {
-    return isPasswordResetFormEmailChannel.value
+  const resolveIdentifier = (): string => {
+    return passwordResetFormChannel.value === CmsPasswordResetChannel.email
       ? passwordResetFormEmail.value.trim()
       : resolvePhoneIdentifier()
   }
 
   /**
-   * Builds the lock key of the active channel and identifier.
+   * Handles the API response: updates sent/error state and starts the cooldown timer.
    *
-   * Формирует ключ блокировки для текущего канала и получателя.
-   * @returns Lock key / Ключ блокировки
+   * Обрабатывает ответ API: обновляет статус отправки/ошибки и запускает таймер блокировки.
+   * @param response API response payload / Ответ API
+   * @returns Whether the request succeeded / Успешен ли запрос
    */
-  const resolveResendLockKey = (): string => (
-    `${passwordResetFormChannel.value}:${resolveRequestIdentifier().toLowerCase()}`
-  )
-
-  /** Whether the current identifier already received instructions / Получал ли уже текущий получатель инструкции */
-  const passwordResetFormRequestSent = computed(() => (
-    passwordResetFormSentKey.value === resolveResendLockKey()
-  ))
-
-  /** Whether the current phone already received an SMS code / Получал ли текущий номер SMS-код */
-  const isPasswordResetFormPhoneCodeSent = computed(() => (
-    !isPasswordResetFormEmailChannel.value && passwordResetFormRequestSent.value
-  ))
-
-  /** Countdown for the active identifier / Обратный отсчёт для текущего получателя */
-  const passwordResetFormResendWait = computed(() => {
-    const seconds = Math.ceil(((resendLocks.value[resolveResendLockKey()] ?? 0) - resendClock.value) / 1000)
-
-    if (seconds <= 0) {
-      return ''
+  const handleResponse = (response: ApiData<CmsPasswordResetRequestData> | undefined): boolean => {
+    if (response && isApiSuccess(response)) {
+      error.value = false
+      sent.value = true
+      timer.start(response.data?.resendAfterMs ?? CMS_PASSWORD_RESET_RESEND_COOLDOWN_MS)
+      return true
     }
 
-    return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
-  })
-
-  /**
-   * Stops the countdown interval.
-   *
-   * Останавливает интервал отсчёта.
-   */
-  const stopResendTimer = (): void => {
-    clearInterval(resendTimer)
-    resendTimer = undefined
-  }
-
-  /**
-   * Advances the countdown and removes the lock error once it expires.
-   *
-   * Продвигает отсчёт и убирает ошибку блокировки после её окончания.
-   */
-  const updateResendClock = (): void => {
-    resendClock.value = Date.now()
-
-    if (
-      passwordResetFormErrorKey.value === CmsPasswordResetFormErrorKey.resendLocked
-      && !passwordResetFormResendWait.value
-    ) {
-      passwordResetFormError.value = false
-    }
-
-    if (Object.values(resendLocks.value).every(until => until <= resendClock.value)) {
-      stopResendTimer()
-    }
-  }
-
-  /**
-   * Locks further sends for the active identifier.
-   *
-   * Блокирует повторную отправку для текущего получателя.
-   * @param delay Lock duration in milliseconds / Длительность блокировки в миллисекундах
-   */
-  const lockResend = (delay: number): void => {
-    resendClock.value = Date.now()
-    resendLocks.value = {
-      ...resendLocks.value,
-      [resolveResendLockKey()]: resendClock.value + delay
-    }
-    resendTimer ??= setInterval(updateResendClock, 1000)
-  }
-
-  if (getCurrentScope()) {
-    onScopeDispose(stopResendTimer)
-  }
-
-  /**
-   * Remembers a successfully requested delivery.
-   *
-   * Запоминает успешно запрошенную отправку.
-   * @param delay Delay before the next send / Пауза до следующей отправки
-   */
-  const markRequestSent = (delay = CMS_PASSWORD_RESET_RESEND_COOLDOWN_MS): void => {
-    passwordResetFormSentKey.value = resolveResendLockKey()
-    lockResend(delay)
-  }
-
-  /**
-   * Reports a rejected send, starting the countdown when the server says how long to wait.
-   *
-   * Сообщает об отклонённой отправке и запускает отсчёт, если сервер сообщил время ожидания.
-   * @param response Rejected API response / Отклонённый ответ API
-   */
-  const setRequestError = (response: unknown): void => {
-    const delay = Number((response as { retryAfterMs?: unknown } | undefined)?.retryAfterMs)
+    error.value = true
+    const delay = Number(response?.retryAfterMs)
 
     if (delay > 0) {
-      lockResend(delay)
-      setPasswordResetFormError(CmsPasswordResetFormErrorKey.resendLocked)
-      return
+      timer.start(delay)
     }
 
-    setPasswordResetFormError(CmsPasswordResetFormErrorKey.request)
+    return false
   }
 
   /**
-   * Updates the email input value.
+   * Clears the stored request step error.
    *
-   * Обновляет значение поля email.
-   * @param value Raw value from input update event / Исходное значение события обновления поля
+   * Сбрасывает сохранённую ошибку шага запроса.
    */
-  const updatePasswordResetFormEmail = (value: unknown): void => {
-    passwordResetFormEmail.value = String(value ?? '')
-  }
-
-  /**
-   * Updates the formatted phone input value.
-   *
-   * Обновляет отформатированное значение поля телефона.
-   * @param value Raw value from input update event / Исходное значение события обновления поля
-   */
-  const updatePasswordResetFormPhone = (value: unknown): void => {
-    passwordResetFormPhone.value = String(value ?? '')
-  }
-
-  /**
-   * Updates the normalized E.164 phone value.
-   *
-   * Обновляет нормализованное E.164 значение телефона.
-   * @param value Raw E.164 value emitted by `input-phone` / Исходное E.164 значение из `input-phone`
-   */
-  const updatePasswordResetFormPhoneE164 = (value: unknown): void => {
-    passwordResetFormPhoneE164.value = String(value ?? '')
+  const clearError = (): void => {
+    error.value = false
   }
 
   /**
@@ -247,8 +139,8 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
    *
    * Сбрасывает сохранённый статус отправки.
    */
-  const clearPasswordResetRequestSent = (): void => {
-    passwordResetFormSentKey.value = ''
+  const clearRequestSent = (): void => {
+    sent.value = false
   }
 
   /**
@@ -257,21 +149,21 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
    * Повторно отправляет инструкции сброса пароля для выбранного канала и идентификатора.
    * @returns API response payload or undefined when skipped / Ответ API или undefined, если отправка пропущена
    */
-  const resendPasswordResetForm = async (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
+  const resend = async (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
     if (passwordResetFormLoading.value) {
       return undefined
     }
 
-    const identifier = resolveRequestIdentifier()
+    const identifier = resolveIdentifier()
 
     if (!identifier) {
-      passwordResetFormStep.value = CmsPasswordResetFormStep.request
+      setPasswordResetFormStep(CmsPasswordResetFormStep.request)
       await nextTick()
-      passwordResetFormRequestStepElement.value?.focusField()
+      focusField()
       return undefined
     }
 
-    if (passwordResetFormResendWait.value) {
+    if (timer.isActive.value) {
       return undefined
     }
 
@@ -280,13 +172,7 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
       identifier
     })
 
-    if (response && isApiSuccess(response)) {
-      clearPasswordResetFormAlerts()
-      markRequestSent(response.data?.resendAfterMs)
-      return response
-    }
-
-    setRequestError(response)
+    handleResponse(response)
     return response
   }
 
@@ -296,21 +182,16 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
    * Проверяет и отправляет шаг инициации сброса пароля.
    * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
    */
-  const submitPasswordResetRequestStep = async (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
+  const submitStep = async (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
     const isFormValid = passwordResetFormElement.value?.getElement()?.checkValidity?.() !== false
-    const identifier = resolveRequestIdentifier()
+    const identifier = resolveIdentifier()
 
     if (!identifier) {
-      passwordResetFormRequestStepElement.value?.focusField()
+      focusField()
       return undefined
     }
 
-    if (!isFormValid) {
-      return undefined
-    }
-
-    if (passwordResetFormResendWait.value) {
-      setPasswordResetFormError(CmsPasswordResetFormErrorKey.resendLocked)
+    if (!isFormValid || timer.isActive.value) {
       return undefined
     }
 
@@ -319,41 +200,31 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
       identifier
     })
 
-    if (response && isApiSuccess(response)) {
-      clearPasswordResetFormAlerts()
-      markRequestSent(response.data?.resendAfterMs)
-      passwordResetFormStep.value = CmsPasswordResetFormStep.verify
-      return response
+    if (handleResponse(response)) {
+      nextPasswordResetFormStep()
     }
 
-    setRequestError(response)
     return response
   }
 
   return {
-    passwordResetFormRequestStepElement,
-    passwordResetFormEmail,
-    passwordResetFormPhone,
-    passwordResetFormPhoneE164,
-    passwordResetFormRequestSent,
-    passwordResetFormResendWait,
-    isPasswordResetFormPhoneCodeSent,
-    resolvePhoneIdentifier,
-    updatePasswordResetFormEmail,
-    updatePasswordResetFormPhone,
-    updatePasswordResetFormPhoneE164,
-    clearPasswordResetRequestSent,
-    resendPasswordResetForm,
-    submitPasswordResetRequestStep
+    passwordResetFormRequestStepElement: stepElement,
+    passwordResetFormRequestSent: sent,
+    passwordResetFormResendWait: timer.format,
+    passwordResetFormRequestError: error,
+    clearPasswordResetRequestError: clearError,
+    clearPasswordResetRequestSent: clearRequestSent,
+    resendPasswordResetForm: resend,
+    submitPasswordResetRequestStep: submitStep
   }
 })
 
 /**
- * Manages the `request` step of `CmsPasswordResetForm` via `executeUseProvide`: contact inputs,
- * resend cooldown timer, request submission, and resending.
+ * Manages the `request` step of `CmsPasswordResetForm` via `executeUseProvide`: resend cooldown timer,
+ * request submission, and resending.
  *
- * Управляет шагом `request` формы `CmsPasswordResetForm` через `executeUseProvide`: полями контактов,
- * таймером повторной отправки, отправкой запроса и повторным запросом.
+ * Управляет шагом `request` формы `CmsPasswordResetForm` через `executeUseProvide`: таймером повторной отправки,
+ * отправкой запроса и повторным запросом.
  * @returns Request step state and handlers / Состояние и обработчики шага запроса
  */
 export const useCmsPasswordResetFormRequest = (): ReturnType<typeof useCmsPasswordResetFormRequestItem> => useCmsPasswordResetFormRequestItem()

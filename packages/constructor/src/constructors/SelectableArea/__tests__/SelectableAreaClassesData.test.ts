@@ -211,4 +211,24 @@ describe('SelectableAreaClassesData', () => {
       expect(first.isMain(secondWrapper)).toBe(false)
     })
   })
+
+  describe('Pointer coordinates', () => {
+    it('should add the wrapper scroll and subtract its border', () => {
+      const element = document.createElement('div')
+      element.getBoundingClientRect = vi.fn().mockReturnValue({ left: 20, top: 10 })
+      Object.defineProperty(element, 'clientLeft', { value: 2 })
+      Object.defineProperty(element, 'clientTop', { value: 3 })
+      element.scrollLeft = 5
+      element.scrollTop = 30
+      const data = new SelectableAreaClassesData(ref<HTMLElement | undefined>(element), new DesignName('d1.selectableArea'))
+
+      expect(data.getPoint({ x: 100, y: 50 })).toEqual({ x: 83, y: 67 })
+    })
+
+    it('should return undefined without the wrapper element', () => {
+      const data = new SelectableAreaClassesData(ref<HTMLElement | undefined>(undefined), new DesignName('d1.selectableArea'))
+
+      expect(data.getPoint({ x: 1, y: 1 })).toBeUndefined()
+    })
+  })
 })

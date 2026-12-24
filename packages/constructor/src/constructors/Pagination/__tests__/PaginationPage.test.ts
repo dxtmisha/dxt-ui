@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, reactive } from 'vue'
 
+import { ModelInclude } from '../../../classes/ModelInclude'
 import { TextInclude } from '../../../classes/TextInclude'
 import { PaginationPage } from '../PaginationPage'
 import type { PaginationProps } from '../props'
@@ -21,7 +22,7 @@ describe('PaginationPage', () => {
         ends: 2
       })
       const text = new TextInclude(props)
-      const page = new PaginationPage(props, () => text)
+      const page = new PaginationPage(props, () => text, () => new ModelInclude<number>('value'))
 
       expect(page.value).toBe(2)
       expect(page.rows).toBe(10)
@@ -40,7 +41,7 @@ describe('PaginationPage', () => {
         count: 100
       })
       const text = new TextInclude(props)
-      const page = new PaginationPage(props, () => text)
+      const page = new PaginationPage(props, () => text, () => new ModelInclude<number>('value'))
 
       expect(page.value).toBe(4)
       expect(page.rows).toBe(25)
@@ -54,7 +55,7 @@ describe('PaginationPage', () => {
         count: '45'
       })
       const text = new TextInclude(props)
-      const page = new PaginationPage(props, () => text)
+      const page = new PaginationPage(props, () => text, () => new ModelInclude<number>('value'))
 
       expect(page.value).toBe(3)
       expect(page.rows).toBe(15)
@@ -70,7 +71,7 @@ describe('PaginationPage', () => {
         textInfo: 'Showing [item] of [count] items'
       })
       const text = new TextInclude(props)
-      const page = new PaginationPage(props, () => text)
+      const page = new PaginationPage(props, () => text, () => new ModelInclude<number>('value'))
 
       expect(page.info.value).toBe('Showing 21-30 of 100 items')
 
@@ -85,7 +86,7 @@ describe('PaginationPage', () => {
         count: 100
       })
       const emptyText = { info: undefined } as unknown as TextInclude
-      const page = new PaginationPage(props, () => emptyText)
+      const page = new PaginationPage(props, () => emptyText, () => new ModelInclude<number>('value'))
 
       expect(page.info.value).toBe('')
     })
@@ -97,7 +98,7 @@ describe('PaginationPage', () => {
         count: 100
       })
       const text = new TextInclude(props)
-      const page = new PaginationPage(props, () => text)
+      const page = new PaginationPage(props, () => text, () => new ModelInclude<number>('value'))
 
       page.setValue(4)
       page.setRows(20)
@@ -109,7 +110,8 @@ describe('PaginationPage', () => {
       page.setValue('7')
       page.setRows('25')
 
-      expect(page.value).toBe(7)
+      // The page is limited to the last one / Страница ограничена последней
+      expect(page.value).toBe(4)
       expect(page.rows).toBe(25)
       expect(page.pagesCount).toBe(4)
     })
@@ -124,7 +126,7 @@ describe('PaginationPage', () => {
         textInfo: '[item] / [count]'
       })
       const text = new TextInclude(props)
-      const page = new PaginationPage(props, () => text)
+      const page = new PaginationPage(props, () => text, () => new ModelInclude<number>('value'))
 
       expect(page.count).toBe(0)
       expect(page.pagesCount).toBe(0)
@@ -140,10 +142,10 @@ describe('PaginationPage', () => {
           rows: rawRows,
           count: 50
         })
-        const page = new PaginationPage(props, () => new TextInclude(props))
+        const page = new PaginationPage(props, () => new TextInclude(props), () => new ModelInclude<number>('value'))
 
-        expect(page.rows).toBe(1)
-        expect(page.pagesCount).toBe(50)
+        expect(page.rows).toBe(10)
+        expect(page.pagesCount).toBe(5)
         expect(Number.isFinite(page.pagesCount)).toBe(true)
       })
     })
@@ -155,7 +157,7 @@ describe('PaginationPage', () => {
         visible: 0,
         ends: 0
       })
-      const page = new PaginationPage(props, () => new TextInclude(props))
+      const page = new PaginationPage(props, () => new TextInclude(props), () => new ModelInclude<number>('value'))
 
       expect(page.value).toBe(1)
       expect(page.count).toBe(0)
@@ -172,10 +174,10 @@ describe('PaginationPage', () => {
         visible: Number.NaN,
         ends: Number.POSITIVE_INFINITY
       })
-      const page = new PaginationPage(props, () => new TextInclude(props))
+      const page = new PaginationPage(props, () => new TextInclude(props), () => new ModelInclude<number>('value'))
 
       expect(page.value).toBe(1)
-      expect(page.rows).toBe(1)
+      expect(page.rows).toBe(10)
       expect(page.count).toBe(0)
       expect(page.visible).toBe(3)
       expect(page.ends).toBe(1)
@@ -188,9 +190,9 @@ describe('PaginationPage', () => {
         count: 25,
         textInfo: '[item] of [count]'
       })
-      const page = new PaginationPage(props, () => new TextInclude(props))
+      const page = new PaginationPage(props, () => new TextInclude(props), () => new ModelInclude<number>('value'))
 
-      expect(page.info.value).toBe('25-25 of 25')
+      expect(page.info.value).toBe('21-25 of 25')
     })
 
     it('should floor fractional numbers for value, rows, count, visible, and ends', () => {
@@ -201,7 +203,7 @@ describe('PaginationPage', () => {
         visible: 4.9,
         ends: 2.3
       })
-      const page = new PaginationPage(props, () => new TextInclude(props))
+      const page = new PaginationPage(props, () => new TextInclude(props), () => new ModelInclude<number>('value'))
 
       expect(page.value).toBe(2)
       expect(page.rows).toBe(10)
@@ -219,7 +221,7 @@ describe('PaginationPage', () => {
         rows: 10,
         count: 100
       })
-      const page = new PaginationPage(props, () => new TextInclude(props))
+      const page = new PaginationPage(props, () => new TextInclude(props), () => new ModelInclude<number>('value'))
 
       // Before mount, watchers are not yet registered
       props.value = 3
@@ -239,9 +241,9 @@ describe('PaginationPage', () => {
 
       // Updating value does not clobber locally set rows
       page.setRows(25)
-      props.value = 6
+      props.value = 4
       await nextTick()
-      expect(page.value).toBe(6)
+      expect(page.value).toBe(4)
       expect(page.rows).toBe(25)
 
       // Unmounting stops both watchers cleanly
@@ -250,7 +252,7 @@ describe('PaginationPage', () => {
       props.value = 1
       props.rows = 50
       await nextTick()
-      expect(page.value).toBe(6)
+      expect(page.value).toBe(4)
       expect(page.rows).toBe(25)
     })
 
@@ -260,7 +262,7 @@ describe('PaginationPage', () => {
         rows: 10,
         count: 100
       })
-      const page = new PaginationPage(props, () => new TextInclude(props))
+      const page = new PaginationPage(props, () => new TextInclude(props), () => new ModelInclude<number>('value'))
       const setValueSpy = vi.spyOn(page, 'setValue')
 
       page.onMounted()

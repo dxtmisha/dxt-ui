@@ -13,6 +13,7 @@ type AdaptiveLineMode = 'lineAlways' | 'lineSm' | 'lineMd' | 'lineLg' | 'lineXl'
 
 const controlledPage = ref(2)
 const controlledRows = ref(10)
+const controlledCount = ref(100)
 const controlledModelPage = ref(3)
 const controlledModelRows = ref(20)
 const menuRowsOptions = [5, 10, 20, 50]
@@ -73,7 +74,7 @@ const handleClickTrackEvent = (name: string, options?: EventClickValue) => {
             size="sm"
             outline
             label="Reset"
-            @click="controlledPage = 2; controlledRows = 10"
+            @click="controlledPage = 2; controlledRows = 10; controlledCount = 100"
           />
           <D1Button
             data-testid="demo-pagination-rtl-toggle"
@@ -81,6 +82,20 @@ const handleClickTrackEvent = (name: string, options?: EventClickValue) => {
             outline
             label="Toggle RTL"
             @click="isRightToLeft = !isRightToLeft"
+          />
+          <D1Button
+            data-testid="demo-pagination-set-count-25"
+            size="sm"
+            outline
+            label="Count 25 (same page)"
+            @click="controlledCount = 25"
+          />
+          <D1Button
+            data-testid="demo-pagination-filter"
+            size="sm"
+            outline
+            label="Count 20 and page 1"
+            @click="controlledCount = 20; controlledPage = 1"
           />
         </DemoFlex>
         <div
@@ -91,7 +106,7 @@ const handleClickTrackEvent = (name: string, options?: EventClickValue) => {
             data-testid="demo-pagination-basic"
             v-model:value="controlledPage"
             v-model:rows="controlledRows"
-            :count="100"
+            :count="controlledCount"
             :menu-rows="menuRowsOptions"
             show-info
             show-ends
@@ -402,6 +417,16 @@ const handleClickTrackEvent = (name: string, options?: EventClickValue) => {
             :text-more="unbrokenText"
           />
         </DemoBox>
+      </D1Group>
+
+      <D1Group label="Rows Menu When One Page Is Enough (hideIfOne)">
+        <D1Pagination
+          data-testid="demo-pagination-rows-cover-count"
+          :count="40"
+          :rows="10"
+          :menu-rows="[10, 50]"
+          show-info
+        />
       </D1Group>
 
       <D1Group label="DOM Lifecycle (Conditional v-if Mount & Unmount)">

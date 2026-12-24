@@ -100,33 +100,17 @@
         @include ui.paddingX(#{var(--d1-sys-spacing-x)});
         @include ui.paddingY(#{var(--d1-sys-spacing-xs)});
       }
+      
+      &.d1-carouselPagination--type--progressbar {
+        & .d1-carouselPagination__progress {
+          @include ui.width(#{var(--d1-ref-spacing-1)});
+          min-height: var(--d1-ref-spacing-32);
+        }
+      }
     }
   }
   // :style [!] System label / Системная метка
 
   // Here are the user styles
   // Здесь пользовательские стили
-  &__fraction {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    white-space: nowrap;
-  }
-
-  &__progress {
-    display: flex;
-    align-items: center;
-  }
-
-  &--vertical {
-    &.d1-carouselPagination--type--progressbar {
-      & .d1-carouselPagination__progress {
-        min-width: auto;
-        min-height: var(--d1-ref-spacing-32);
-        width: var(--d1-ref-spacing-1);
-        height: 100%;
-      }
-    }
-  }
 }
-

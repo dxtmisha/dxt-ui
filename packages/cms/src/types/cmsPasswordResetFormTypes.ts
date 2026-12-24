@@ -36,14 +36,14 @@ export interface CmsPasswordResetFormFieldInstance {
   toFocus?: () => void
 }
 
-/** Exposed focus API for `CmsPasswordResetRequestStep` / Экспортируемый API фокуса `CmsPasswordResetRequestStep` */
-export interface CmsPasswordResetRequestStepExpose {
+/** Exposed focus API for `CmsPasswordResetFormRequest` / Экспортируемый API фокуса `CmsPasswordResetFormRequest` */
+export interface CmsPasswordResetFormRequestExpose {
   /** Focuses the active email or phone input / Устанавливает фокус на активное поле email или телефона */
   focusField(): void
 }
 
-/** Exposed focus API for `CmsPasswordResetVerifyStep` / Экспортируемый API фокуса `CmsPasswordResetVerifyStep` */
-export interface CmsPasswordResetVerifyStepExpose {
+/** Exposed focus API for `CmsPasswordResetFormVerify` / Экспортируемый API фокуса `CmsPasswordResetFormVerify` */
+export interface CmsPasswordResetFormVerifyExpose {
   /** Focuses the email token input / Устанавливает фокус на поле токена email */
   focusToken(): void
   /** Focuses the phone input / Устанавливает фокус на поле телефона */
@@ -52,8 +52,8 @@ export interface CmsPasswordResetVerifyStepExpose {
   focusCode(): void
 }
 
-/** Exposed focus API for `CmsPasswordResetConfirmStep` / Экспортируемый API фокуса `CmsPasswordResetConfirmStep` */
-export interface CmsPasswordResetConfirmStepExpose {
+/** Exposed focus API for `CmsPasswordResetFormConfirm` / Экспортируемый API фокуса `CmsPasswordResetFormConfirm` */
+export interface CmsPasswordResetFormConfirmExpose {
   /** Focuses the new password input / Устанавливает фокус на поле нового пароля */
   focusPassword(): void
   /** Focuses the confirm password input / Устанавливает фокус на поле подтверждения пароля */

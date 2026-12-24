@@ -160,6 +160,8 @@ export class PaginationButton {
     const label = this.text().previous
 
     return {
+      // Arrows point along the reading direction, so they are mirrored in RTL
+      'iconDir': true,
       ...this.binds,
       'key': 'item__back',
       'icon': this.props.iconArrowLeft,
@@ -184,6 +186,8 @@ export class PaginationButton {
     const label = this.text().next
 
     return {
+      // Arrows point along the reading direction, so they are mirrored in RTL
+      'iconDir': true,
       ...this.binds,
       'key': 'item__next',
       'icon': this.props.iconArrowRight,
@@ -206,6 +210,8 @@ export class PaginationButton {
     const label = this.text().first
 
     return {
+      // Arrows point along the reading direction, so they are mirrored in RTL
+      'iconDir': true,
       ...this.binds,
       'key': 'item__first',
       'icon': this.props.iconArrowFirst,
@@ -229,6 +235,8 @@ export class PaginationButton {
     const label = this.text().last
 
     return {
+      // Arrows point along the reading direction, so they are mirrored in RTL
+      'iconDir': true,
       ...this.binds,
       'key': 'item__last',
       'icon': this.props.iconArrowLast,
@@ -247,13 +255,16 @@ export class PaginationButton {
    * @returns button binding properties / свойства привязки кнопки
    */
   get menu(): ConstrBind<ButtonPropsBasic> {
+    const rows = this.page().rows.toString()
+
     return mergeProps(
       this.bindsBase,
       {
         key: 'menuControl',
-        label: this.page().rows.toString(),
+        label: rows,
         iconTrailing: this.props.iconArrowDown,
-        ...AriaStaticInclude.label(this.text().rowsPerPage)
+        // The accessible name has to contain the visible value of the button
+        ...AriaStaticInclude.label(`${this.text().rowsPerPage}: ${rows}`)
       },
       (this.props.buttonMenuAttrs ?? {}) as Record<string, unknown>
     ) as ConstrBind<ButtonPropsBasic>
@@ -359,8 +370,7 @@ export class PaginationButton {
   protected get bindsBase(): ConstrBind<ButtonPropsBasic> {
     return mergeProps(
       {
-        hasLabelMinWidth: false,
-        tabindex: -1
+        hasLabelMinWidth: false
       },
       (this.props.buttonAttrs ?? {}) as Record<string, unknown>
     ) as ConstrBind<ButtonPropsBasic>

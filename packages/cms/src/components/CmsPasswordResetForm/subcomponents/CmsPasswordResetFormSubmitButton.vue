@@ -3,7 +3,7 @@ import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
 
 defineOptions({
-  name: 'CmsPasswordResetSubmitButton'
+  name: 'CmsPasswordResetFormSubmitButton'
 })
 
 defineProps<{

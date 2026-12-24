@@ -1,4 +1,4 @@
-import { h, mergeProps, type VNode } from 'vue'
+import { cloneVNode, h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrOptions,
@@ -75,6 +75,23 @@ export class PaginationDesign<
       this.slots,
       this.emits
     )
+  }
+
+  /**
+   * Adds the keyboard navigation attributes to the buttons of the panel.
+   *
+   * Добавляет кнопкам панели атрибуты клавиатурной навигации.
+   * @param nodes rendered nodes of the panel / отрисованные узлы панели
+   * @returns nodes with attributes on the buttons / узлы с атрибутами на кнопках
+   */
+  readonly toNavigationItems = (nodes: VNode[]): VNode[] => {
+    return nodes.map((node) => {
+      const type = node.props?.['data-event-type']
+
+      return type
+        ? cloneVNode(node, this.item.getNavigationItemBinds(type, node.props?.value))
+        : node
+    })
   }
 
   /**
@@ -378,8 +395,11 @@ export class PaginationDesign<
       return [
         h(
           'div',
-          this.getKeyClass('navigation'),
-          [
+          mergeProps(
+            this.getKeyClass('navigation'),
+            this.item.navigationBinds
+          ),
+          this.toNavigationItems([
             ...this.renderFirst(),
             ...this.renderBack(),
             ...this.renderPaginationFirst(),
@@ -389,7 +409,7 @@ export class PaginationDesign<
             ...this.renderPaginationLast(),
             ...this.renderNext(),
             ...this.renderLast()
-          ]
+          ])
         )
       ]
     }

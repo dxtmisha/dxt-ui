@@ -28,6 +28,7 @@ const selectedEvents = ref<string | string[]>([])
 const selectedBoundary = ref<string[]>([])
 const isLifecycleMounted = ref<boolean>(true)
 const isDynamicDisabled = ref<boolean>(true)
+const selectedInput = ref<string[]>([])
 
 const selectableAreaRef = ref<SelectableAreaExpose | null>(null)
 const eventDetail = ref<string>('No selection event yet')
@@ -295,6 +296,24 @@ const setModelValue = (values: string[]): void => {
         <DemoValue label="Draggable Selected" :value="selectedDraggable"/>
         <DemoValue label="Draggable Order" :value="draggableItems.map(item => item.label).join(', ')"/>
         <DemoValue label="Last Reorder" :value="draggableLastMove"/>
+      </D1Group>
+
+      <D1Group label="Text Field Inside an Item (Space and Enter Stay in the Field)">
+        <D1SelectableArea v-model:selected="selectedInput" data-testid="selectable-input-area">
+          <template #default="{ className, classClick, classSelection, onClick, onKeydown, selected }">
+            <DemoBox
+              size="sm"
+              tabindex="0"
+              :class="[className, selected.includes('file-1') && classSelection]"
+              data-value="file-1"
+              @keydown="onKeydown"
+            >
+              <span :class="classClick" @click="onClick">Report</span>
+              <D1Input label="New name"/>
+            </DemoBox>
+          </template>
+        </D1SelectableArea>
+        <DemoValue label="Text Field Area Selected" :value="selectedInput"/>
       </D1Group>
 
       <D1Group label="Boundary Values, Empty Area, Special data-value, Narrow Container & Lifecycle">

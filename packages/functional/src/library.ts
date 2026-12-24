@@ -49,6 +49,7 @@ export * from './composables/ref/useSearchRef'
 export * from './composables/ref/useSearchValueRef'
 export * from './composables/ref/useSessionRef'
 export * from './composables/ref/useStorageRef'
+export * from './composables/ref/useTimerRef'
 export * from './composables/ref/useTranslateRef'
 
 // Functions

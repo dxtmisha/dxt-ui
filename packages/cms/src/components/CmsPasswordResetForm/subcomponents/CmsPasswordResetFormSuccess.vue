@@ -3,13 +3,13 @@ import { useTranslateRef } from '@dxtmisha/functional'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
-import type { CmsPasswordResetSuccessStepEmits } from '../types'
+import type { CmsPasswordResetFormSuccessEmits } from '../types'
 
 defineOptions({
-  name: 'CmsPasswordResetSuccessStep'
+  name: 'CmsPasswordResetFormSuccess'
 })
 
-const emit = defineEmits<CmsPasswordResetSuccessStepEmits>()
+const emit = defineEmits<CmsPasswordResetFormSuccessEmits>()
 
 const { passwordResetFormLoading } = useCmsPasswordResetForm()
 

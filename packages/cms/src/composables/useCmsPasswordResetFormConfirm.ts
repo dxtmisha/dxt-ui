@@ -4,7 +4,8 @@ import { executeUseProvide, isApiSuccess, type ApiData } from '@dxtmisha/functio
 import { useCmsPasswordReset } from './useCmsPasswordReset'
 import { useCmsPasswordResetForm } from './useCmsPasswordResetForm'
 import { useCmsPasswordResetFormChannel } from './useCmsPasswordResetFormChannel'
-import { useCmsPasswordResetFormRequest } from './useCmsPasswordResetFormRequest'
+import { useCmsPasswordResetFormRequestPhone } from './useCmsPasswordResetFormRequestPhone'
+import { useCmsPasswordResetFormStep } from './useCmsPasswordResetFormStep'
 import {
   CMS_PASSWORD_RESET_SMS_CODE_LENGTH,
   useCmsPasswordResetFormVerify
@@ -12,7 +13,7 @@ import {
 import {
   CmsPasswordResetFormErrorKey,
   CmsPasswordResetFormStep,
-  type CmsPasswordResetConfirmStepExpose
+  type CmsPasswordResetFormConfirmExpose
 } from '../types/cmsPasswordResetFormTypes'
 import {
   CmsPasswordResetChannel,
@@ -25,11 +26,17 @@ export const CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH = 8
 /** Return contract for `useCmsPasswordResetFormConfirm` / Возвращаемый контракт `useCmsPasswordResetFormConfirm` */
 export interface UseCmsPasswordResetFormConfirmReturn {
   /** Template ref to the confirm step subcomponent / Ссылка на подкомпонент шага подтверждения */
-  passwordResetFormConfirmStepElement: TemplateRef<CmsPasswordResetConfirmStepExpose>
+  passwordResetFormConfirmStepElement: TemplateRef<CmsPasswordResetFormConfirmExpose>
   /** New password input value / Значение поля нового пароля */
   passwordResetFormPassword: Ref<string>
   /** New password confirmation value / Значение поля подтверждения нового пароля */
   passwordResetFormPasswordConfirm: Ref<string>
+  /** Whether the confirm step currently displays an error / Отображается ли ошибка шага подтверждения */
+  passwordResetFormConfirmError: Ref<boolean>
+  /** Translation key of the active confirm step error / Ключ перевода ошибки шага подтверждения */
+  passwordResetFormConfirmErrorKey: Ref<CmsPasswordResetFormErrorKey>
+  /** Clears the confirm step error / Сбрасывает ошибку шага подтверждения */
+  clearPasswordResetConfirmError(): void
   /** Updates the new password input value / Обновляет значение поля нового пароля */
   updatePasswordResetFormPassword(value: unknown): void
   /** Updates the confirm password input value / Обновляет значение поля подтверждения нового пароля */
@@ -43,27 +50,52 @@ export interface UseCmsPasswordResetFormConfirmReturn {
 /** Internal provide/inject singleton for the `confirm` step / Внутренний provide/inject-синглтон шага `confirm` */
 const useCmsPasswordResetFormConfirmItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormConfirmReturn => {
   const { confirmPasswordReset } = useCmsPasswordReset()
+  const { passwordResetFormElement } = useCmsPasswordResetForm()
   const {
-    passwordResetFormElement,
-    passwordResetFormStep,
-    clearPasswordResetFormAlerts,
-    setPasswordResetFormError
-  } = useCmsPasswordResetForm()
-  const { isPasswordResetFormEmailChannel } = useCmsPasswordResetFormChannel()
-  const { resolvePhoneIdentifier } = useCmsPasswordResetFormRequest()
+    nextPasswordResetFormStep,
+    setPasswordResetFormStep
+  } = useCmsPasswordResetFormStep()
+  const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
+  const { resolvePhoneIdentifier } = useCmsPasswordResetFormRequestPhone()
   const {
     passwordResetFormToken,
     passwordResetFormCode,
+    setPasswordResetVerifyError,
     clearPasswordResetVerifyFields
   } = useCmsPasswordResetFormVerify()
 
+  /** Whether the confirm step error is visible / Отображается ли ошибка шага подтверждения */
+  const error = ref(false)
+  /** Translation key of the active confirm step error / Ключ перевода ошибки шага подтверждения */
+  const errorKey = ref<CmsPasswordResetFormErrorKey>(CmsPasswordResetFormErrorKey.confirm)
+
+  /**
+   * Sets the confirm step error state and translation key.
+   *
+   * Устанавливает ошибку и ключ перевода для шага подтверждения.
+   * @param nextErrorKey Error translation key / Ключ перевода ошибки
+   */
+  const setError = (nextErrorKey: CmsPasswordResetFormErrorKey): void => {
+    errorKey.value = nextErrorKey
+    error.value = true
+  }
+
+  /**
+   * Clears the confirm step error banner.
+   *
+   * Сбрасывает баннер ошибки шага подтверждения.
+   */
+  const clearError = (): void => {
+    error.value = false
+  }
+
   /** Template ref to the confirm step subcomponent / Ссылка на подкомпонент шага подтверждения */
-  const passwordResetFormConfirmStepElement = useTemplateRef<CmsPasswordResetConfirmStepExpose>('confirmStepElement')
+  const stepElement = useTemplateRef<CmsPasswordResetFormConfirmExpose>('confirmStepElement')
 
   /** New password input value / Значение нового пароля */
-  const passwordResetFormPassword = ref('')
+  const password = ref('')
   /** New password confirmation value / Значение подтверждения нового пароля */
-  const passwordResetFormPasswordConfirm = ref('')
+  const passwordConfirm = ref('')
 
   /**
    * Updates the new password input value.
@@ -71,8 +103,8 @@ const useCmsPasswordResetFormConfirmItem = /* #__PURE__ */ executeUseProvide(():
    * Обновляет значение поля нового пароля.
    * @param value Raw value from input update event / Исходное значение события обновления поля
    */
-  const updatePasswordResetFormPassword = (value: unknown): void => {
-    passwordResetFormPassword.value = String(value ?? '')
+  const updatePassword = (value: unknown): void => {
+    password.value = String(value ?? '')
   }
 
   /**
@@ -81,8 +113,8 @@ const useCmsPasswordResetFormConfirmItem = /* #__PURE__ */ executeUseProvide(():
    * Обновляет значение поля подтверждения нового пароля.
    * @param value Raw value from input update event / Исходное значение события обновления поля
    */
-  const updatePasswordResetFormPasswordConfirm = (value: unknown): void => {
-    passwordResetFormPasswordConfirm.value = String(value ?? '')
+  const updatePasswordConfirm = (value: unknown): void => {
+    passwordConfirm.value = String(value ?? '')
   }
 
   /**
@@ -90,9 +122,9 @@ const useCmsPasswordResetFormConfirmItem = /* #__PURE__ */ executeUseProvide(():
    *
    * Очищает поля пароля.
    */
-  const clearPasswordResetPasswords = (): void => {
-    passwordResetFormPassword.value = ''
-    passwordResetFormPasswordConfirm.value = ''
+  const clearPasswords = (): void => {
+    password.value = ''
+    passwordConfirm.value = ''
   }
 
   /**
@@ -101,27 +133,27 @@ const useCmsPasswordResetFormConfirmItem = /* #__PURE__ */ executeUseProvide(():
    * Проверяет и отправляет шаг подтверждения нового пароля.
    * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
    */
-  const submitPasswordResetConfirmStep = async (): Promise<ApiData<CmsPasswordResetConfirmData> | undefined> => {
+  const submitStep = async (): Promise<ApiData<CmsPasswordResetConfirmData> | undefined> => {
     const isFormValid = passwordResetFormElement.value?.getElement()?.checkValidity?.() !== false
 
-    if (!passwordResetFormPassword.value) {
-      passwordResetFormConfirmStepElement.value?.focusPassword()
+    if (!password.value) {
+      stepElement.value?.focusPassword()
       return undefined
     }
 
-    if (passwordResetFormPassword.value.length < CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH) {
-      passwordResetFormConfirmStepElement.value?.focusPassword()
+    if (password.value.length < CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH) {
+      stepElement.value?.focusPassword()
       return undefined
     }
 
-    if (!passwordResetFormPasswordConfirm.value) {
-      passwordResetFormConfirmStepElement.value?.focusPasswordConfirm()
+    if (!passwordConfirm.value) {
+      stepElement.value?.focusPasswordConfirm()
       return undefined
     }
 
-    if (passwordResetFormPassword.value !== passwordResetFormPasswordConfirm.value) {
-      setPasswordResetFormError(CmsPasswordResetFormErrorKey.passwordMismatch)
-      passwordResetFormConfirmStepElement.value?.focusPasswordConfirm()
+    if (password.value !== passwordConfirm.value) {
+      setError(CmsPasswordResetFormErrorKey.passwordMismatch)
+      stepElement.value?.focusPasswordConfirm()
       return undefined
     }
 
@@ -131,27 +163,27 @@ const useCmsPasswordResetFormConfirmItem = /* #__PURE__ */ executeUseProvide(():
 
     let response: ApiData<CmsPasswordResetConfirmData> | undefined
 
-    if (isPasswordResetFormEmailChannel.value) {
+    if (passwordResetFormChannel.value === CmsPasswordResetChannel.email) {
       const normalizedToken = passwordResetFormToken.value.trim()
 
       if (!normalizedToken) {
-        passwordResetFormStep.value = CmsPasswordResetFormStep.verify
-        setPasswordResetFormError(CmsPasswordResetFormErrorKey.verify)
+        setPasswordResetFormStep(CmsPasswordResetFormStep.verify)
+        setPasswordResetVerifyError(CmsPasswordResetFormErrorKey.verify)
         return undefined
       }
 
       response = await confirmPasswordReset({
         channel: CmsPasswordResetChannel.email,
         token: normalizedToken,
-        password: passwordResetFormPassword.value
+        password: password.value
       })
     } else {
       const phone = resolvePhoneIdentifier()
       const normalizedCode = passwordResetFormCode.value.trim()
 
       if (!phone || normalizedCode.length < CMS_PASSWORD_RESET_SMS_CODE_LENGTH) {
-        passwordResetFormStep.value = CmsPasswordResetFormStep.verify
-        setPasswordResetFormError(CmsPasswordResetFormErrorKey.verify)
+        setPasswordResetFormStep(CmsPasswordResetFormStep.verify)
+        setPasswordResetVerifyError(CmsPasswordResetFormErrorKey.verify)
         return undefined
       }
 
@@ -159,30 +191,33 @@ const useCmsPasswordResetFormConfirmItem = /* #__PURE__ */ executeUseProvide(():
         channel: CmsPasswordResetChannel.sms,
         phone,
         code: normalizedCode,
-        password: passwordResetFormPassword.value
+        password: password.value
       })
     }
 
     if (response && isApiSuccess(response) && response.data?.reset) {
-      clearPasswordResetPasswords()
+      clearPasswords()
       clearPasswordResetVerifyFields()
-      clearPasswordResetFormAlerts()
-      passwordResetFormStep.value = CmsPasswordResetFormStep.success
+      clearError()
+      nextPasswordResetFormStep()
       return response
     }
 
-    setPasswordResetFormError(CmsPasswordResetFormErrorKey.confirm)
+    setError(CmsPasswordResetFormErrorKey.confirm)
     return response
   }
 
   return {
-    passwordResetFormConfirmStepElement,
-    passwordResetFormPassword,
-    passwordResetFormPasswordConfirm,
-    updatePasswordResetFormPassword,
-    updatePasswordResetFormPasswordConfirm,
-    clearPasswordResetPasswords,
-    submitPasswordResetConfirmStep
+    passwordResetFormConfirmStepElement: stepElement,
+    passwordResetFormPassword: password,
+    passwordResetFormPasswordConfirm: passwordConfirm,
+    passwordResetFormConfirmError: error,
+    passwordResetFormConfirmErrorKey: errorKey,
+    clearPasswordResetConfirmError: clearError,
+    updatePasswordResetFormPassword: updatePassword,
+    updatePasswordResetFormPasswordConfirm: updatePasswordConfirm,
+    clearPasswordResetPasswords: clearPasswords,
+    submitPasswordResetConfirmStep: submitStep
   }
 })
 

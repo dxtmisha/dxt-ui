@@ -1,9 +1,18 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinCarouselPaginationItem {
+  @include ui.flexInlineCenter;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
   transform-origin: center center;
 
-  transition-property: transform, opacity, width, height;
+  transition-property: width, height, background-color, opacity, transform;
   transition-duration: ui.v('d.sys.transitionDuration.sm');
   transition-timing-function: ui.v('d.sys.transitionFunction.emphasized');
 

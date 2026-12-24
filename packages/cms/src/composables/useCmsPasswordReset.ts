@@ -67,14 +67,14 @@ const useCmsPasswordResetItem = /* #__PURE__ */ executeUseLocal((): UseCmsPasswo
   })
 
   /** Whether any password reset request is currently in progress / Выполняется ли сейчас любой запрос сброса пароля */
-  const passwordResetLoading = computed(
+  const loading = computed(
     () => requestMutation.loading.value
       || verifyMutation.loading.value
       || confirmMutation.loading.value
   )
 
   return {
-    passwordResetLoading,
+    passwordResetLoading: loading,
     passwordResetRequestLoading: requestMutation.loading,
     passwordResetVerifyLoading: verifyMutation.loading,
     passwordResetConfirmLoading: confirmMutation.loading,

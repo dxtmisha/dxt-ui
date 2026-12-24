@@ -7,6 +7,17 @@
   "focus-visible": {
     "outline": "{outline.md}"
   },
+  "#navigation": {
+    "focus-visible": {
+      "outline": "{outline.md}"
+    },
+    "media-max|sm": {
+      "gap": "0",
+      "& > button": {
+        "min-width": "{ref.spacing.8}"
+      }
+    }
+  },
   "~adaptive": {
     "_default": "lineMd"
   },

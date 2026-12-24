@@ -4,6 +4,7 @@ import type { Ref } from 'vue'
 import {
   type DesignName,
   getElementId,
+  type ImageCoordinator,
   isDomRuntime
 } from '@dxtmisha/functional'
 
@@ -97,6 +98,27 @@ export class SelectableAreaClassesData {
    */
   getName(): string {
     return this.naming.getName()
+  }
+
+  /**
+   * Converts pointer coordinates to the coordinates of the wrapper content, taking its border and scroll into account.
+   *
+   * Переводит координаты указателя в координаты содержимого обертки с учетом ее рамки и прокрутки.
+   * @param client pointer coordinates in the viewport / координаты указателя в окне просмотра
+   * @returns coordinates inside the wrapper or undefined / координаты внутри обертки или undefined
+   */
+  getPoint(client: Readonly<ImageCoordinator>): ImageCoordinator | undefined {
+    const element = this.getElement()
+    const rectangle = this.getRect()
+
+    if (!element || !rectangle) {
+      return undefined
+    }
+
+    return {
+      x: client.x - rectangle.left - element.clientLeft + element.scrollLeft,
+      y: client.y - rectangle.top - element.clientTop + element.scrollTop
+    }
   }
 
   /**

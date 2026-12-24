@@ -51,6 +51,12 @@
     "&.??--type--dot": {
       "paddingX": "{sys.spacing.x}",
       "paddingY": "{sys.spacing.xs}"
+    },
+    "&.??--type--progressbar": {
+      "& .??__progress": {
+        "width": "{ref.spacing.1}",
+        "min-height": "{ref.spacing.32}"
+      }
     }
   },
   "~dynamic": {},

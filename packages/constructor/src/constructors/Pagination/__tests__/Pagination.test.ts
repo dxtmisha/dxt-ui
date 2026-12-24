@@ -224,7 +224,7 @@ describe('Pagination (integrated component)', () => {
       expect(root).not.toBeNull()
       expect(root?.getAttribute('role')).toBe('navigation')
       expect(root?.getAttribute('aria-label')).toBe('Pagination')
-      expect(root?.getAttribute('tabindex')).toBe('0')
+      expect(root?.getAttribute('tabindex')).toBeNull()
 
       const pageButtons = container.querySelectorAll<HTMLButtonElement>('button[data-event-type="page"]')
       expect(Array.from(pageButtons).map(button => button.textContent)).toEqual(['1', '2', '3', '4', '5'])
@@ -391,19 +391,13 @@ describe('Pagination (integrated component)', () => {
     })
   })
 
-  describe('Keyboard focus navigation (FocusDirectionInclude) & unmount cleanup', () => {
-    it('should navigate enabled buttons via ArrowRight/ArrowLeft, activate via Enter, and clean up keydown listener on unmount', async () => {
-      const { container, emits, unmount } = mountComponent({
-        value: 2,
-        rows: 10,
-        count: 50,
-        visible: 5
-      })
+  describe('Keyboard access', () => {
+    it('should keep the page buttons as one Tab stop and move the active button with arrows', async () => {
+      const { container, emits } = mountComponent({ value: 2, rows: 10, count: 50, visible: 5 })
+      const panel = container.querySelector<HTMLElement>('[role="toolbar"]')!
+      const buttons = [...panel.querySelectorAll<HTMLButtonElement>('button')]
 
-      const root = container.querySelector<HTMLDivElement>('.d1-pagination')!
-      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('.d1-pagination__button:not(:disabled)'))
-
-      // Mock deterministic horizontal layout geometry for FocusDirectionInclude
+      // Deterministic horizontal layout for FocusDirectionInclude / Детерминированная горизонтальная раскладка
       buttons.forEach((button, index) => {
         vi.spyOn(button, 'getBoundingClientRect').mockReturnValue({
           left: index * 40,
@@ -419,34 +413,72 @@ describe('Pagination (integrated component)', () => {
         button.scrollIntoView = vi.fn()
       })
 
-      const removeListenerSpy = vi.spyOn(root, 'removeEventListener')
+      const press = async (key: string) => {
+        panel.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+        await nextTick()
+      }
+      const activeText = () => document.getElementById(panel.getAttribute('aria-activedescendant') ?? '')?.textContent
 
-      // Focusing container activates selected page button (page 2)
-      root.dispatchEvent(new FocusEvent('focus'))
+      expect(panel.getAttribute('aria-label')).toBe('Pagination')
+      expect(panel.getAttribute('tabindex')).toBe('0')
+      expect(buttons.every(button => button.getAttribute('tabindex') === '-1')).toBe(true)
+      expect(new Set(buttons.map(button => button.id)).size).toBe(buttons.length)
+
+      panel.dispatchEvent(new FocusEvent('focus'))
+      await nextTick()
+      expect(activeText()).toBe('2')
+
+      await press('ArrowRight')
+      expect(activeText()).toBe('3')
+
+      await press('Enter')
+      expect(emits).toHaveBeenCalledWith('update:value', 3)
+    })
+  })
+
+  describe('Rows and count changes', () => {
+    it('should move an out of range page to the last page and report it', async () => {
+      const { container, state, emits } = mountComponent({ value: 8, rows: 10, count: 100, showInfo: true, textInfo: '[item] of [count]' })
+
+      state.count = 25
       await nextTick()
 
-      const selectedButton = root.querySelector<HTMLButtonElement>('.d1-button--selected')!
-      expect(selectedButton.classList.contains('d1-button--focus')).toBe(true)
-
-      // Move right from page 2 to page 3
-      root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
-      await nextTick()
-
-      const page3Button = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-event-type="page"]'))
-        .find(button => button.textContent === '3')!
-      expect(page3Button.classList.contains('d1-button--focus')).toBe(true)
-      expect(selectedButton.classList.contains('d1-button--focus')).toBe(false)
-
-      // Press Enter to click focused page 3
-      root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-      await nextTick()
-
+      expect(container.querySelector('button[data-selected="true"]')?.textContent).toBe('3')
+      expect(container.querySelector('.d1-pagination__info')?.textContent).toBe('21-25 of 25')
       expect(emits).toHaveBeenCalledWith('update:value', 3)
       expect(emits).toHaveBeenCalledWith('update:modelValue', 3)
+    })
 
-      // Unmount triggers FocusDirectionInclude.onUnmounted -> removes keydown listener cleanly
-      unmount()
-      expect(removeListenerSpy).toHaveBeenCalledWith('keydown', expect.any(Function), undefined)
+    it('should accept a page passed together with a smaller count, whatever the order of the props', async () => {
+      const { state, emits } = mountComponent({ count: 100, value: 8, rows: 10 })
+
+      state.count = 20
+      state.value = 1
+      await nextTick()
+      await nextTick()
+
+      expect(emits).not.toHaveBeenCalledWith('update:value', expect.anything())
+    })
+
+    it('should keep the page while the count is unknown', async () => {
+      const { state, emits } = mountComponent({ value: 8, rows: 10, count: 0 })
+
+      state.count = 100
+      await nextTick()
+
+      expect(emits).not.toHaveBeenCalledWith('update:value', expect.anything())
+    })
+
+    it('should keep the rows menu when one page suffices for the chosen rows', async () => {
+      const { container, state } = mountComponent({ count: 40, rows: 10, menuRows: [10, 50], hideIfOne: true })
+
+      state.rows = 50
+      await nextTick()
+      expect(container.querySelector('.d1-pagination__menuRows')).not.toBeNull()
+
+      state.count = 5
+      await nextTick()
+      expect(container.querySelector('.d1-pagination')).toBeNull()
     })
   })
 })

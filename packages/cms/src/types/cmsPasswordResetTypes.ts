@@ -24,6 +24,8 @@ export interface CmsPasswordResetRequestData {
   expiresInMs: number
   /** Delay before another send is accepted / Пауза до следующей отправки */
   resendAfterMs?: number
+  /** Delay before retrying after a rate-limited rejection / Пауза перед повторной попыткой при отклонении */
+  retryAfterMs?: number
 }
 
 /** Email verification payload (`POST /auth/password-reset/verify`) / Данные проверки для канала email (`POST /auth/password-reset/verify`) */

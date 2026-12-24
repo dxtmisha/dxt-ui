@@ -1,0 +1,67 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional/Composables/useTimerRef - Countdown timer'/>
+
+# `useTimerRef`
+
+Reactive countdown timer composable backed by `secondToTime`, with timestamp-based remaining calculation and automatic cleanup when the current Vue scope is disposed.
+
+## Key Features
+
+- **Timestamp Precision**: Calculates `remaining` time from `Date.now()` and the target end timestamp rather than counting ticks, avoiding cumulative drift.
+- **Formatted Output**: Computes `seconds` (rounded up with `Math.ceil`) and `format` (`MM:SS` or `HH:MM:SS` via `secondToTime`, returning `''` when inactive).
+- **Safe Restarts & Guards**: Calling `start(delay)` resets any active interval cleanly; non-positive, `NaN`, or `Infinity` delays stop the timer immediately, and invalid `interval` values fall back to `1000` ms.
+- **Automatic Cleanup**: Registers `stop` with `onScopeDispose` when invoked inside an active Vue `EffectScope`.
+
+**Parameters:**
+- `options: UseTimerRefOptions` *(optional)*:
+  - `interval?: number` — tick interval in milliseconds (default: `1000`; invalid values fall back to `1000`).
+  - `hasHour?: boolean` — forces `HH:MM:SS` formatting in `format` instead of `MM:SS` (default: `false`).
+  - `onFinish?: () => void` — callback invoked when the countdown reaches zero.
+
+**Returns (`UseTimerRefReturn`):**
+- `remaining: ComputedRef<number>` — remaining time in milliseconds (`0` when inactive).
+- `seconds: ComputedRef<number>` — remaining whole seconds rounded up (`Math.ceil`).
+- `format: ComputedRef<string>` — formatted remaining time (`MM:SS` or `HH:MM:SS`), or `''` when stopped.
+- `isActive: ComputedRef<boolean>` — whether the countdown is currently running (`remaining.value > 0`).
+- `start: (delay: number) => void` — starts or restarts the countdown for the given delay in milliseconds.
+- `stop: () => void` — stops the countdown, clears the interval, and resets remaining time to `0`.
+
+## Example
+
+```vue
+<script setup lang="ts">
+import { useTimerRef } from '@dxtmisha/functional'
+
+const {
+  format,
+  isActive,
+  seconds,
+  start,
+  stop
+} = useTimerRef({
+  onFinish: () => {
+    console.log('Countdown finished')
+  }
+})
+
+const sendCode = () => {
+  start(60_000)
+}
+</script>
+
+<template>
+  <div>
+    <button :disabled="isActive" @click="sendCode">
+      {{ isActive ? `Resend in ${format} (${seconds}s)` : 'Send code' }}
+    </button>
+    <button v-if="isActive" @click="stop">
+      Reset
+    </button>
+  </div>
+</template>
+```
+
+## SSR & Lifecycle
+
+Creating the composable via `useTimerRef()` is safe in SSR because no interval is started until `start()` is explicitly called. Call `start()` in client-side event handlers or lifecycle hooks (such as `onMounted`) rather than unconditionally during server setup; inside components or `effectScope`, active intervals are automatically cleared on dispose via `onScopeDispose`.

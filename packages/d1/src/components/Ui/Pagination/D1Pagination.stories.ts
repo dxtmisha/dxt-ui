@@ -6,7 +6,7 @@ import { PaginationWikiStorybook } from './wiki'
 // :story-import [!] System label / Системная метка
 import { ref } from 'vue'
 import type { EventClickValue } from '@dxtmisha/constructor'
-import { expect, within, userEvent, waitFor, fireEvent } from 'storybook/test'
+import { expect, within, userEvent, waitFor } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
 const meta = {
@@ -38,10 +38,10 @@ export const Pagination: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
+    await waitFor(async () => {
       const component = canvasElement.querySelector('.d1-pagination')
       if (component) {
-        expect(component).toHaveAttribute('role', 'navigation')
+        await expect(component).toHaveAttribute('role', 'navigation')
       }
     })
   }
@@ -74,11 +74,11 @@ export const PaginationShowMore: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(() => {
+    await waitFor(async () => {
       const components = canvasElement.querySelectorAll('.d1-pagination')
-      expect(components.length).toBe(2)
-      expect(components[0].querySelector('.d1-pagination__morePrev')).toBeInTheDocument()
-      expect(components[1].querySelector('.d1-pagination__more')).toBeInTheDocument()
+      await expect(components.length).toBe(2)
+      await expect(components[0].querySelector('.d1-pagination__morePrev')).toBeInTheDocument()
+      await expect(components[1].querySelector('.d1-pagination__more')).toBeInTheDocument()
     })
   }
 }
@@ -119,17 +119,17 @@ export const PaginationVModel: Story = {
 
     await step('Update page to 5 via external button', async () => {
       await userEvent.click(canvas.getByTestId('story-go-page-5'))
-      await waitFor(() => {
-        expect(canvas.getByTestId('story-page')).toHaveTextContent('5')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('story-page')).toHaveTextContent('5')
         const currentButton = canvasElement.querySelector('[aria-current="page"]')
-        expect(currentButton?.textContent?.trim()).toBe('5')
+        await expect(currentButton?.textContent?.trim()).toBe('5')
       })
     })
 
     await step('Update rows to 20 via external button', async () => {
       await userEvent.click(canvas.getByTestId('story-set-rows-20'))
-      await waitFor(() => {
-        expect(canvas.getByTestId('story-rows')).toHaveTextContent('20')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('story-rows')).toHaveTextContent('20')
       })
     })
   }
@@ -205,23 +205,23 @@ export const PaginationTestOptionsAndSlots: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
 
-    await waitFor(() => {
+    await waitFor(async () => {
       const endsComponent = canvas.getByTestId('test-ends')
-      expect(endsComponent).toHaveAttribute('aria-label', 'Custom navigation')
-      expect(endsComponent).toHaveClass('d1-pagination--adaptive--lineAlways')
-      expect(endsComponent.querySelector('.d1-pagination__ellipsis')).toHaveTextContent('•••')
-      expect(endsComponent.querySelector('.d1-pagination__info')).toHaveTextContent('41-50 / 200')
-      expect(canvas.getByTestId('slot-leading')).toHaveTextContent('Start')
-      expect(canvas.getByTestId('slot-trailing')).toHaveTextContent('End')
+      await expect(endsComponent).toHaveAttribute('aria-label', 'Custom navigation')
+      await expect(endsComponent).toHaveClass('d1-pagination--adaptive--lineAlways')
+      await expect(endsComponent.querySelector('.d1-pagination__ellipsis')).toHaveTextContent('•••')
+      await expect(endsComponent.querySelector('.d1-pagination__info')).toHaveTextContent('41-50 / 200')
+      await expect(canvas.getByTestId('slot-leading')).toHaveTextContent('Start')
+      await expect(canvas.getByTestId('slot-trailing')).toHaveTextContent('End')
 
       const minimalComponent = canvas.getByTestId('test-minimal')
-      expect(canvas.getByTestId('slot-info')).toHaveTextContent('Custom info slot')
+      await expect(canvas.getByTestId('slot-info')).toHaveTextContent('Custom info slot')
       expect(minimalComponent.querySelector('.d1-pagination__menuRowsLabel')).not.toBeInTheDocument()
 
       expect(canvas.queryByTestId('test-hidden-single')).not.toBeInTheDocument()
 
       const zeroComponent = canvas.getByTestId('test-visible-zero')
-      expect(zeroComponent.querySelector('.d1-pagination__info')).toHaveTextContent('0-0')
+      await expect(zeroComponent.querySelector('.d1-pagination__info')).toHaveTextContent('0-0')
     })
   }
 }
@@ -269,39 +269,41 @@ export const PaginationTestEventsAndKeyboard: Story = {
 
     await step('Click Show More button emits moreLite with next page', async () => {
       const moreButton = canvasElement.querySelector('.d1-pagination__more') as HTMLElement
-      expect(moreButton).toBeInTheDocument()
+      await expect(moreButton).toBeInTheDocument()
       await userEvent.click(moreButton)
-      await waitFor(() => {
-        expect(canvas.getByTestId('test-event-output')).toHaveTextContent('moreLite:4')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('test-event-output')).toHaveTextContent('moreLite:4')
       })
     })
 
     await step('Click Show Previous button emits morePrevLite with previous page', async () => {
       const morePrevButton = canvasElement.querySelector('.d1-pagination__morePrev') as HTMLElement
-      expect(morePrevButton).toBeInTheDocument()
+      await expect(morePrevButton).toBeInTheDocument()
       await userEvent.click(morePrevButton)
-      await waitFor(() => {
-        expect(canvas.getByTestId('test-event-output')).toHaveTextContent('morePrevLite:2')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('test-event-output')).toHaveTextContent('morePrevLite:2')
       })
     })
 
-    await step('Keyboard focus + Enter activates focused page via FocusDirectionInclude', async () => {
+    await step('Arrows move the active button of the panel, Enter activates it', async () => {
       const container = canvas.getByTestId('test-events-pagination')
-      expect(container).toHaveAttribute('tabindex', '0')
-      container.focus()
-      await fireEvent.keyDown(container, { key: 'Enter' })
-      await waitFor(() => {
-        expect(canvas.getByTestId('test-event-output')).toHaveTextContent('page:3')
+      expect(container).not.toHaveAttribute('tabindex')
+      const panel = container.querySelector('[role="toolbar"]') as HTMLElement
+      panel.focus()
+      await userEvent.keyboard('{ArrowRight}')
+      await userEvent.keyboard('{Enter}')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('test-event-output')).toHaveTextContent('page:3')
       })
     })
 
     await step('Click page 4 button updates active page and emits clickLite', async () => {
       const pageFourButton = canvasElement.querySelector('[data-event-type="page"][data-value="4"]') as HTMLElement
-      expect(pageFourButton).toBeInTheDocument()
+      await expect(pageFourButton).toBeInTheDocument()
       await userEvent.click(pageFourButton)
-      await waitFor(() => {
-        expect(canvas.getByTestId('test-event-output')).toHaveTextContent('page:4')
-        expect(pageFourButton).toHaveAttribute('aria-current', 'page')
+      await waitFor(async () => {
+        await expect(canvas.getByTestId('test-event-output')).toHaveTextContent('page:4')
+        await expect(pageFourButton).toHaveAttribute('aria-current', 'page')
       })
     })
   }

@@ -3,11 +3,15 @@
 import { computed, ref, watch } from 'vue'
 import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 
+import type { ModelInclude } from '../../classes/ModelInclude'
 import type { TextInclude } from '../../classes/TextInclude'
 import type { PaginationProps } from './props'
 
-/** Default page number and minimum rows per page / Номер страницы и минимальное количество строк по умолчанию */
+/** Default page number / Номер страницы по умолчанию */
 const DEFAULT_PAGE_VALUE = 1
+
+/** Default number of rows per page / Количество строк на странице по умолчанию */
+const DEFAULT_ROWS = 10
 
 /** Default number of visible page buttons / Количество отображаемых кнопок страниц по умолчанию */
 const DEFAULT_VISIBLE = 3
@@ -29,10 +33,12 @@ export class PaginationPage extends DesignLifecycleAbstract {
    * Конструктор для PaginationPage.
    * @param props input properties / входные свойства
    * @param text lazy getter for text manager / ленивый геттер менеджера текстов
+   * @param modelValue lazy getter for model value synchronizer / ленивый геттер синхронизатора значения модели
    */
   constructor(
     protected readonly props: Readonly<PaginationProps>,
-    protected readonly text: () => TextInclude
+    protected readonly text: () => TextInclude,
+    protected readonly modelValue: () => ModelInclude<number>
   ) {
     super()
 
@@ -44,7 +50,7 @@ export class PaginationPage extends DesignLifecycleAbstract {
   readonly valueItem = ref<number>(DEFAULT_PAGE_VALUE)
 
   /** Reactive rows per page count / Реактивное количество строк на странице */
-  readonly rowsItem = ref<number>(DEFAULT_PAGE_VALUE)
+  readonly rowsItem = ref<number>(DEFAULT_ROWS)
 
   /**
    * Returns localized page range information string (e.g. '1-10 of 100').
@@ -117,13 +123,16 @@ export class PaginationPage extends DesignLifecycleAbstract {
   }
 
   /**
-   * Returns the current active page number (1-indexed).
+   * Returns the current active page number (1-indexed), limited to the last page once the page count is known.
    *
-   * Возвращает номер текущей активной страницы (начиная с 1).
+   * Возвращает номер текущей активной страницы (начиная с 1), не больше последней, когда число страниц известно.
    * @returns positive active page number / положительный номер активной страницы
    */
   get value(): number {
-    return this.valueItem.value
+    const value = this.valueItem.value
+    const pagesCount = this.pagesCount
+
+    return pagesCount > 0 ? Math.min(value, pagesCount) : value
   }
 
   /**
@@ -143,7 +152,7 @@ export class PaginationPage extends DesignLifecycleAbstract {
    * @param rows target rows per page count / целевое количество строк на странице
    */
   setRows(rows?: number | string): void {
-    this.rowsItem.value = this.toPositiveNumber(rows, DEFAULT_PAGE_VALUE)
+    this.rowsItem.value = this.toPositiveNumber(rows, DEFAULT_ROWS)
   }
 
   /**
@@ -180,8 +189,38 @@ export class PaginationPage extends DesignLifecycleAbstract {
           () => this.props.modelRows
         ],
         this.updateRows
+      ),
+      watch(
+        [
+          this.valueItem,
+          () => this.pagesCount
+        ],
+        this.updateOutOfRange,
+        // After the prop watchers, so that a page passed together with a new count wins / После наблюдателей свойств, чтобы приоритет был у страницы, переданной вместе с новым count
+        { flush: 'post' }
       )
     )
+
+    this.updateOutOfRange()
+  }
+
+  /**
+   * Moves a page left outside the range to the last page and reports it to the model.
+   * An unknown page count (zero) changes nothing, as the data may still be loading.
+   *
+   * Переносит страницу, оказавшуюся за пределами диапазона, на последнюю и сообщает об этом модели.
+   * При неизвестном числе страниц (ноль) ничего не меняет, так как данные могут ещё загружаться.
+   */
+  protected readonly updateOutOfRange = (): void => {
+    const pagesCount = this.pagesCount
+
+    if (
+      pagesCount > 0
+      && this.valueItem.value > pagesCount
+    ) {
+      this.setValue(pagesCount)
+      this.modelValue().emit(pagesCount)
+    }
   }
 
   /**

@@ -2,7 +2,7 @@
 
 import {
   type ConstrBind,
-  DesignLifecycleAbstract,
+  DesignLifecycleDelayAbstract,
   getKey,
   getMouseClient,
   type ImageCoordinator,
@@ -25,14 +25,38 @@ const DRAG_END_EVENTS: ReadonlySet<string> = /* #__PURE__ */ new Set([
   'pointercancel'
 ])
 
+/** Drag end events meaning the browser or system took the gesture away / События завершения, означающие, что браузер или система забрали жест */
+const DRAG_CANCEL_EVENTS: ReadonlySet<string> = /* #__PURE__ */ new Set([
+  'touchcancel',
+  'pointercancel'
+])
+
+/** Time a finger has to rest before the selection square starts, in milliseconds / Время удержания пальца до запуска квадрата выделения, в миллисекундах */
+const TOUCH_HOLD_DELAY = 400
+
+/** Finger shift that turns a hold into a scroll, in pixels / Смещение пальца, превращающее удержание в прокрутку, в пикселях */
+const TOUCH_HOLD_TOLERANCE = 10
+
 /**
  * Class managing selectable area event bindings.
  *
  * Класс, управляющий привязками событий области выделения.
  */
-export class SelectableAreaEvents extends DesignLifecycleAbstract {
+export class SelectableAreaEvents extends DesignLifecycleDelayAbstract {
   /** Active listener flag / Флаг активности слушателей */
   protected isListeners = false
+
+  /** Keyboard events already processed by this instance / События клавиатуры, уже обработанные этим экземпляром */
+  protected readonly handledKeyboardEvents = new WeakSet<KeyboardEvent>()
+
+  /** Active touch drag flag / Флаг активного перетаскивания пальцем */
+  protected isTouchDrag = false
+
+  /** Finger position of a pending touch hold / Позиция пальца при ожидающем удержании */
+  protected holdClient?: ImageCoordinator
+
+  /** Selection saved when the drag started, restored on cancel / Выделение на момент начала перетаскивания, восстанавливаемое при отмене */
+  protected selectedBeforeDrag: string[] = []
 
   /** Latest pointer coordinates queued for the next animation frame / Последние координаты указателя в очереди на следующий кадр анимации */
   protected pendingClient?: ImageCoordinator
@@ -65,8 +89,31 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
     return {
       onKeydown: this.onKeydown,
       onMousedown: this.onMousedown,
-      onTouchstart: this.onMousedown
+      onTouchstart: this.onTouchstart
     }
+  }
+
+  /**
+   * Checks if the target is a form field or editable content that handles Enter and Space itself.
+   *
+   * Проверяет, является ли цель полем формы или редактируемым содержимым, которое само обрабатывает Enter и пробел.
+   * @param target event target / цель события
+   * @returns check result / результат проверки
+   */
+  isEditable(target: EventTarget | null): boolean {
+    return target instanceof Element
+      && target.closest('input, select, textarea, [contenteditable]:not([contenteditable="false"])') !== null
+  }
+
+  /**
+   * Checks if the event means the gesture was cancelled rather than finished.
+   *
+   * Проверяет, означает ли событие отмену жеста, а не его завершение.
+   * @param event event object / объект события
+   * @returns check result / результат проверки
+   */
+  isCancel(event: Event): boolean {
+    return DRAG_CANCEL_EVENTS.has(event.type)
   }
 
   /**
@@ -136,15 +183,21 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
     if (
       event.isComposing
       || this.props.disabled
+      || this.handledKeyboardEvents.has(event)
     ) {
       return
     }
+
+    // The same event reaches the handler on the item and again on the wrapper
+    this.handledKeyboardEvents.add(event)
 
     const key = getKey(event)
 
     if (key === 'Escape') {
       if (this.item().get().length > 0) {
         event.preventDefault()
+        // Outer overlays must not close on the same key press that cleared the selection
+        event.stopPropagation()
         this.item().reset()
       }
 
@@ -157,6 +210,11 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
       || key === 'Space'
     ) {
       const target = event.target
+
+      if (this.isEditable(target)) {
+        return
+      }
+
       const classesData = this.classes()
       const item = classesData.findItem(target)
       const value = item?.dataset.value
@@ -185,55 +243,102 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
     event: MouseEvent | TouchEvent
   ): void => {
     if (
-      this.isListeners
-      || this.props.active
-      || this.props.disabled
+      !this.isStartAllowed(event)
       || (event instanceof MouseEvent && event.button !== 0)
-      || (event as MouseEvent).ctrlKey
-      || (event as MouseEvent).shiftKey
+      || !this.classes().isMain(event.target)
     ) {
       return
     }
 
-    const classesData = this.classes()
-
-    if (!classesData.isMain(event.target)) {
-      return
-    }
-
-    const wrapperRectangle = classesData.getRect()
-
-    if (!wrapperRectangle) {
-      return
-    }
+    const isStarted = this.startDrag(
+      getMouseClient(event),
+      Boolean((event as MouseEvent).metaKey)
+    )
 
     if (
-      event instanceof MouseEvent
+      isStarted
+      && event instanceof MouseEvent
       && event.cancelable
     ) {
       event.preventDefault()
     }
+  }
 
-    if (isDomRuntime()) {
-      window.getSelection()?.removeAllRanges()
+  /**
+   * Waits for a touch hold before starting the square, so that a swipe keeps scrolling the page.
+   *
+   * Ожидает удержания пальца перед запуском квадрата, чтобы свайп по-прежнему прокручивал страницу.
+   * @param event touch event / событие касания
+   */
+  readonly onTouchstart = (event: TouchEvent): void => {
+    // A second finger means a multi-touch gesture, not a hold
+    if (this.holdClient) {
+      this.cancelHold()
+      return
     }
 
-    const selected = (event as MouseEvent).metaKey
-      ? [...this.item().get()]
-      : []
+    if (
+      !this.isStartAllowed(event)
+      || (event.touches?.length ?? 0) > 1
+      || !this.classes().isMain(event.target)
+      || !isDomRuntime()
+    ) {
+      return
+    }
+
+    this.holdClient = getMouseClient(event)
+
+    // Registered before the gesture starts, otherwise the browser does not let touchmove be cancelled
+    window.addEventListener('touchmove', this.onHoldMove, { passive: false })
+    window.addEventListener('touchend', this.cancelHold)
+    window.addEventListener('touchcancel', this.cancelHold)
+    window.addEventListener('pointercancel', this.cancelHold)
+
+    this.startTimeout(this.startHoldDrag, TOUCH_HOLD_DELAY)
+  }
+
+  /**
+   * Drops the pending hold when the finger moves away before the delay ends.
+   *
+   * Отменяет ожидающее удержание, если палец сместился до окончания задержки.
+   * @param event touch event / событие касания
+   */
+  readonly onHoldMove = (event: TouchEvent): void => {
+    const start = this.holdClient
+
+    if (!start) {
+      return
+    }
 
     const client = getMouseClient(event)
 
-    this.square().start(
-      {
-        x: client.x - wrapperRectangle.left,
-        y: client.y - wrapperRectangle.top
-      },
-      selected
-    )
+    if (Math.hypot(client.x - start.x, client.y - start.y) > TOUCH_HOLD_TOLERANCE) {
+      this.cancelHold()
+    }
+  }
 
-    this.addListeners()
-    classesData.setBlockSelection(true)
+  /**
+   * Stops waiting for a touch hold.
+   *
+   * Прекращает ожидание удержания.
+   */
+  readonly cancelHold = (): void => {
+    this.stopTimeout()
+
+    if (!this.holdClient) {
+      return
+    }
+
+    this.holdClient = undefined
+
+    if (!isDomRuntime()) {
+      return
+    }
+
+    window.removeEventListener('touchmove', this.onHoldMove)
+    window.removeEventListener('touchend', this.cancelHold)
+    window.removeEventListener('touchcancel', this.cancelHold)
+    window.removeEventListener('pointercancel', this.cancelHold)
   }
 
   /**
@@ -243,6 +348,24 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
    * @param event mouse, touch, or cancellation event / событие мыши, касания или отмены
    */
   readonly onMousemove = (event: MouseEvent | TouchEvent | Event): void => {
+    if (this.isTouchDrag) {
+      // Long press opens the context menu on touch devices, the drag goes on
+      if (event.type === 'contextmenu') {
+        event.preventDefault()
+        return
+      }
+
+      // Emulated mouse events do not belong to the touch gesture
+      if (event.type.startsWith('mouse')) {
+        return
+      }
+    }
+
+    if (this.isCancel(event)) {
+      this.cancelDrag()
+      return
+    }
+
     if (
       this.isEnd(event)
       || this.isNoButtons(event)
@@ -267,7 +390,33 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
       return
     }
 
+    if (
+      this.isTouchDrag
+      && event.cancelable
+    ) {
+      event.preventDefault()
+    }
+
     this.scheduleMove(getMouseClient(event as MouseEvent | TouchEvent))
+  }
+
+  /**
+   * Cancels the active drag on Escape before outer overlays receive the key.
+   *
+   * Отменяет активное перетаскивание по Escape до того, как клавишу получат внешние оверлеи.
+   * @param event keyboard event / событие клавиатуры
+   */
+  readonly onDragKeydown = (event: KeyboardEvent): void => {
+    if (
+      event.isComposing
+      || getKey(event) !== 'Escape'
+    ) {
+      return
+    }
+
+    event.preventDefault()
+    event.stopPropagation()
+    this.cancelDrag()
   }
 
   /**
@@ -276,6 +425,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
    * Очищает активные слушатели перетаскивания, кадры анимации и блокировку выделения body при размонтировании.
    */
   override readonly onUnmounted = (): void => {
+    this.cancelHold()
     this.cancelMoveFrame()
 
     if (this.isListeners) {
@@ -283,6 +433,89 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
       this.classes().setBlockSelection(false)
       this.removeListeners()
     }
+  }
+
+  /**
+   * Checks whether a new drag may start from this event.
+   *
+   * Проверяет, можно ли начать новое перетаскивание этим событием.
+   * @param event start event / событие начала
+   * @returns check result / результат проверки
+   */
+  protected isStartAllowed(event: MouseEvent | TouchEvent): boolean {
+    return !this.isListeners
+      && !this.props.active
+      && !this.props.disabled
+      && !(event as MouseEvent).ctrlKey
+      && !(event as MouseEvent).shiftKey
+  }
+
+  /**
+   * Starts the selection square at the given point of the wrapper.
+   *
+   * Запускает квадрат выделения в указанной точке обертки.
+   * @param client pointer coordinates / координаты указателя
+   * @param isKeepSelected whether the current selection is kept / сохраняется ли текущее выделение
+   * @returns true if the drag started / true, если перетаскивание началось
+   */
+  protected startDrag(
+    client: Readonly<ImageCoordinator>,
+    isKeepSelected: boolean
+  ): boolean {
+    const classesData = this.classes()
+    const point = classesData.getPoint(client)
+
+    if (!point) {
+      return false
+    }
+
+    if (isDomRuntime()) {
+      window.getSelection()?.removeAllRanges()
+    }
+
+    this.selectedBeforeDrag = [...this.item().get()]
+    this.square().start(point, isKeepSelected ? this.selectedBeforeDrag : [])
+
+    this.addListeners()
+    classesData.setBlockSelection(true)
+
+    return true
+  }
+
+  /**
+   * Starts the square after the finger has rested long enough.
+   *
+   * Запускает квадрат после достаточного удержания пальца.
+   */
+  protected readonly startHoldDrag = (): void => {
+    const client = this.holdClient
+    this.cancelHold()
+
+    if (
+      !client
+      || this.isListeners
+      || this.props.active
+      || this.props.disabled
+    ) {
+      return
+    }
+
+    if (this.startDrag(client, false)) {
+      this.isTouchDrag = true
+    }
+  }
+
+  /**
+   * Aborts the active drag and restores the selection it started with.
+   *
+   * Прерывает активное перетаскивание и восстанавливает выделение, с которого оно началось.
+   */
+  protected cancelDrag(): void {
+    this.cancelMoveFrame()
+    this.square().reset()
+    this.classes().setBlockSelection(false)
+    this.removeListeners()
+    this.item().set(this.selectedBeforeDrag)
   }
 
   /**
@@ -305,6 +538,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
     window.addEventListener('touchend', this.onMousemove, { passive: false })
     window.addEventListener('touchcancel', this.onMousemove, { passive: false })
     window.addEventListener('pointercancel', this.onMousemove)
+    window.addEventListener('keydown', this.onDragKeydown, { capture: true })
   }
 
   /**
@@ -314,6 +548,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
    */
   protected removeListeners(): void {
     this.isListeners = false
+    this.isTouchDrag = false
 
     if (!isDomRuntime()) {
       return
@@ -327,6 +562,7 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
     window.removeEventListener('touchend', this.onMousemove)
     window.removeEventListener('touchcancel', this.onMousemove)
     window.removeEventListener('pointercancel', this.onMousemove)
+    window.removeEventListener('keydown', this.onDragKeydown, { capture: true })
   }
 
   /**
@@ -352,18 +588,15 @@ export class SelectableAreaEvents extends DesignLifecycleAbstract {
       return
     }
 
-    const wrapperRectangle = this.classes().getRect()
+    const point = this.classes().getPoint(client)
 
-    if (!wrapperRectangle) {
+    if (!point) {
       return
     }
 
     const square = this.square()
 
-    square.move({
-      x: client.x - wrapperRectangle.left,
-      y: client.y - wrapperRectangle.top
-    })
+    square.move(point)
     this.item().set(square.getSelectedCurrent())
   }
 

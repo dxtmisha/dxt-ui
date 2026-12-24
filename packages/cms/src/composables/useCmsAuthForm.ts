@@ -90,19 +90,19 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
   const { isUserAuthenticated } = useCmsUser()
 
   /** Template ref to the `CmsComponentOutlet` wrapping the form component / Ссылка на `CmsComponentOutlet`, оборачивающий компонент формы */
-  const authFormElement = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormInstance>>('formElement')
+  const element = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormInstance>>('formElement')
   /** Template ref to the `CmsComponentOutlet` wrapping the identifier input / Ссылка на `CmsComponentOutlet`, оборачивающий поле идентификатора */
-  const authFormIdentifierElement = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>('identifierElement')
+  const identifierElement = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>('identifierElement')
   /** Template ref to the `CmsComponentOutlet` wrapping the password input / Ссылка на `CmsComponentOutlet`, оборачивающий поле пароля */
-  const authFormPasswordElement = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>('passwordElement')
+  const passwordElement = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>('passwordElement')
   /** Current email or username input value / Текущее значение поля email или логина */
-  const authFormIdentifier = ref('')
+  const identifier = ref('')
   /** Current password input value / Текущее значение поля пароля */
-  const authFormPassword = ref('')
+  const password = ref('')
   /** Whether the last login attempt failed / Флаг ошибки последней попытки входа */
-  const authFormError = ref(false)
+  const error = ref(false)
   /** Translation key of the active login error message / Ключ перевода активного сообщения об ошибке входа */
-  const authFormErrorKey = ref<CmsAuthFormErrorKey>('cms-auth-error')
+  const errorKey = ref<CmsAuthFormErrorKey>('cms-auth-error')
 
   /**
    * Updates the identifier input value.
@@ -110,8 +110,8 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
    * Обновляет значение поля идентификатора.
    * @param value Raw value from input update event / Исходное значение из события обновления поля
    */
-  const updateAuthFormIdentifier = (value: unknown): void => {
-    authFormIdentifier.value = String(value ?? '')
+  const updateIdentifier = (value: unknown): void => {
+    identifier.value = String(value ?? '')
   }
 
   /**
@@ -120,8 +120,8 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
    * Обновляет значение поля пароля.
    * @param value Raw value from input update event / Исходное значение из события обновления поля
    */
-  const updateAuthFormPassword = (value: unknown): void => {
-    authFormPassword.value = String(value ?? '')
+  const updatePassword = (value: unknown): void => {
+    password.value = String(value ?? '')
   }
 
   /**
@@ -131,23 +131,23 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
    * @param event Optional native submit event / Необязательное событие отправки формы
    * @returns API response payload or undefined when submission is skipped / Ответ API или undefined, если отправка пропущена
    */
-  const submitAuthForm = async (event?: SubmitEvent): Promise<ApiData<CmsUserSession> | undefined> => {
+  const submit = async (event?: SubmitEvent): Promise<ApiData<CmsUserSession> | undefined> => {
     event?.preventDefault()
 
     if (authLoginLoading.value || isUserAuthenticated.value) {
       return undefined
     }
 
-    const isFormValid = authFormElement.value?.getElement()?.checkValidity?.() !== false
-    const normalizedIdentifier = authFormIdentifier.value.trim()
+    const isFormValid = element.value?.getElement()?.checkValidity?.() !== false
+    const normalizedIdentifier = identifier.value.trim()
 
     if (!normalizedIdentifier) {
-      authFormIdentifierElement.value?.getElement()?.toFocus?.()
+      identifierElement.value?.getElement()?.toFocus?.()
       return undefined
     }
 
-    if (!authFormPassword.value) {
-      authFormPasswordElement.value?.getElement()?.toFocus?.()
+    if (!password.value) {
+      passwordElement.value?.getElement()?.toFocus?.()
       return undefined
     }
 
@@ -155,38 +155,38 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
       return undefined
     }
 
-    authFormError.value = false
-    authFormErrorKey.value = 'cms-auth-error'
+    error.value = false
+    errorKey.value = 'cms-auth-error'
 
     const response = await loginAuth({
       identifier: normalizedIdentifier,
-      password: authFormPassword.value
+      password: password.value
     })
 
     if (response && isApiSuccess(response) && response.user && response.session) {
-      authFormPassword.value = ''
+      password.value = ''
       return response
     }
 
-    authFormErrorKey.value = resolveAuthErrorCode(response) === CMS_AUTH_ERROR_CODE_ACCOUNT_INACTIVE
+    errorKey.value = resolveAuthErrorCode(response) === CMS_AUTH_ERROR_CODE_ACCOUNT_INACTIVE
       ? 'cms-auth-error_blocked'
       : 'cms-auth-error'
-    authFormError.value = true
+    error.value = true
     return response
   }
 
   return {
-    authFormElement,
-    authFormIdentifierElement,
-    authFormPasswordElement,
-    authFormIdentifier,
-    authFormPassword,
-    authFormError,
-    authFormErrorKey,
+    authFormElement: element,
+    authFormIdentifierElement: identifierElement,
+    authFormPasswordElement: passwordElement,
+    authFormIdentifier: identifier,
+    authFormPassword: password,
+    authFormError: error,
+    authFormErrorKey: errorKey,
     authFormLoading: authLoginLoading,
     isAuthFormAuthenticated: isUserAuthenticated,
-    updateAuthFormIdentifier,
-    updateAuthFormPassword,
-    submitAuthForm
+    updateAuthFormIdentifier: updateIdentifier,
+    updateAuthFormPassword: updatePassword,
+    submitAuthForm: submit
   }
 }

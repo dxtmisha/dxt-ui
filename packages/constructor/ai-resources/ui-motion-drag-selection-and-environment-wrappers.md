@@ -133,6 +133,7 @@ function onPosition(params: DraggableWrapperEventParameters) {
   - **Scoped slot (`DraggableWrapperControl`)**: `{ className, classClick, classDrop, classPosition, classSelected }`. Add `className` and `data-value` to draggable items, `classClick` to drag handles, and `classDrop` to drop zones.
   - **Events & Expose**: emits `drop(params)` and `position(params)` (`DraggableWrapperEventParameters`: `{ active, selection, to, value, valueActive, valueSelection, valueTo, before }`); `DraggableWrapperExpose.toNewPosition(values, parameters)` returns the reordered array.
 - **`SelectableArea`**:
+  - **Marquee gesture**: a mouse starts the square at once; a finger has to rest for 400 ms first, so a swipe keeps scrolling the page. A gesture cancelled by the browser or by `Escape` restores the previous selection. An `Escape` press that cancels the square or clears the selection does not reach outer overlays.
   - **Props**: `selected` / `v-model:selected` (`string | string[]`), `active`, `disabled`, `tag` (`'div'`).
   - **Scoped slot (`SelectableAreaControl`)**: `{ className, classSelection, classClick, onClick, onKeydown, selected }`.
   - **Events & Expose**: emits `update:selected`, `update:modelSelected`, `selected(params: SelectableAreaEventParameters)`; `SelectableAreaExpose` provides `setSelected(value)` and `reset()`.

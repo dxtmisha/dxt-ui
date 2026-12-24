@@ -23,6 +23,9 @@ import { useCmsPasswordResetForm } from '../useCmsPasswordResetForm'
 import { useCmsPasswordResetFormChannel } from '../useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormConfirm } from '../useCmsPasswordResetFormConfirm'
 import { useCmsPasswordResetFormRequest } from '../useCmsPasswordResetFormRequest'
+import { useCmsPasswordResetFormRequestEmail } from '../useCmsPasswordResetFormRequestEmail'
+import { useCmsPasswordResetFormRequestPhone } from '../useCmsPasswordResetFormRequestPhone'
+import { useCmsPasswordResetFormStep } from '../useCmsPasswordResetFormStep'
 import { useCmsPasswordResetFormVerify } from '../useCmsPasswordResetFormVerify'
 import { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
 
@@ -31,8 +34,11 @@ const cleanups: Array<() => void> = []
 function createFormScope() {
   let result!: {
     form: ReturnType<typeof useCmsPasswordResetForm>
+    step: ReturnType<typeof useCmsPasswordResetFormStep>
     channel: ReturnType<typeof useCmsPasswordResetFormChannel>
     request: ReturnType<typeof useCmsPasswordResetFormRequest>
+    email: ReturnType<typeof useCmsPasswordResetFormRequestEmail>
+    phone: ReturnType<typeof useCmsPasswordResetFormRequestPhone>
     verify: ReturnType<typeof useCmsPasswordResetFormVerify>
     confirm: ReturnType<typeof useCmsPasswordResetFormConfirm>
   }
@@ -42,8 +48,11 @@ function createFormScope() {
     setup() {
       result = {
         form: useCmsPasswordResetForm(),
+        step: useCmsPasswordResetFormStep(),
         channel: useCmsPasswordResetFormChannel(),
         request: useCmsPasswordResetFormRequest(),
+        email: useCmsPasswordResetFormRequestEmail(),
+        phone: useCmsPasswordResetFormRequestPhone(),
         verify: useCmsPasswordResetFormVerify(),
         confirm: useCmsPasswordResetFormConfirm()
       }
@@ -69,16 +78,13 @@ describe('useCmsPasswordResetForm', () => {
   })
 
   it('switches channels safely, preserves contact inputs, and ignores invalid values', () => {
-    const { form, channel, request } = createFormScope()
+    const { channel, request, email } = createFormScope()
 
-    request.updatePasswordResetFormEmail('admin@example.com')
-    form.passwordResetFormError.value = true
+    email.updatePasswordResetFormEmail('admin@example.com')
 
     channel.updatePasswordResetFormChannel('sms')
     expect(channel.passwordResetFormChannel.value).toBe('sms')
-    expect(channel.isPasswordResetFormSmsChannel.value).toBe(true)
-    expect(request.passwordResetFormEmail.value).toBe('admin@example.com')
-    expect(form.passwordResetFormError.value).toBe(false)
+    expect(email.passwordResetFormEmail.value).toBe('admin@example.com')
     expect(request.passwordResetFormRequestSent.value).toBe(false)
 
     channel.updatePasswordResetFormChannel(['email'])
@@ -86,19 +92,15 @@ describe('useCmsPasswordResetForm', () => {
 
     channel.updatePasswordResetFormChannel('invalid-channel')
     expect(channel.passwordResetFormChannel.value).toBe('email')
-
-    mockPasswordResetLoading.value = true
-    channel.updatePasswordResetFormChannel('sms')
-    expect(channel.passwordResetFormChannel.value).toBe('email')
   })
 
   it('prevents SMS verify submission with an incomplete OTP code', async () => {
-    const { form, channel, request, verify } = createFormScope()
+    const { step, channel, phone, verify } = createFormScope()
 
     channel.updatePasswordResetFormChannel('sms')
-    request.updatePasswordResetFormPhone('0901234567')
-    request.updatePasswordResetFormPhoneE164('+84901234567')
-    form.openPasswordResetFormVerify()
+    phone.updatePasswordResetFormPhone('0901234567')
+    phone.updatePasswordResetFormPhoneE164('+84901234567')
+    step.setPasswordResetFormStep(CmsPasswordResetFormStep.verify)
     verify.updatePasswordResetFormCode('12345')
 
     const result = await verify.submitPasswordResetVerifyStep()
@@ -112,9 +114,9 @@ describe('useCmsPasswordResetForm', () => {
       data: { accepted: true, channel: 'email', expiresInMs: 1_800_000 }
     })
 
-    const { form, request, verify, confirm } = createFormScope()
-    request.updatePasswordResetFormEmail('admin@example.com')
-    form.openPasswordResetFormVerify()
+    const { step, request, email, verify, confirm } = createFormScope()
+    email.updatePasswordResetFormEmail('admin@example.com')
+    step.setPasswordResetFormStep(CmsPasswordResetFormStep.verify)
 
     await request.resendPasswordResetForm()
     expect(mockRequestPasswordReset).toHaveBeenCalledWith({
@@ -141,14 +143,14 @@ describe('useCmsPasswordResetForm', () => {
   })
 
   it('redirects resend to request step when identifier is missing and ignores submit while loading', async () => {
-    const { form, request } = createFormScope()
-    form.openPasswordResetFormVerify()
+    const { step, request, email } = createFormScope()
+    step.setPasswordResetFormStep(CmsPasswordResetFormStep.verify)
 
     await request.resendPasswordResetForm()
-    expect(form.passwordResetFormStep.value).toBe('request')
+    expect(step.passwordResetFormStep.value).toBe('request')
     expect(mockRequestPasswordReset).not.toHaveBeenCalled()
 
-    request.updatePasswordResetFormEmail('admin@example.com')
+    email.updatePasswordResetFormEmail('admin@example.com')
     mockPasswordResetLoading.value = true
     const result = await request.resendPasswordResetForm()
     expect(result).toBeUndefined()
@@ -167,20 +169,42 @@ describe('useCmsPasswordResetForm', () => {
       message: 'Expired token'
     })
 
-    const { form, request, verify, confirm } = createFormScope()
-    request.updatePasswordResetFormEmail('admin@example.com')
+    const { step, request, email, verify, confirm } = createFormScope()
+    email.updatePasswordResetFormEmail('admin@example.com')
     await request.submitPasswordResetRequestStep()
 
-    expect(form.passwordResetFormError.value).toBe(true)
-    expect(form.passwordResetFormErrorKey.value).toBe('cms-password_reset-error_request')
+    expect(request.passwordResetFormRequestError.value).toBe(true)
 
-    form.passwordResetFormStep.value = CmsPasswordResetFormStep.confirm
+    step.setPasswordResetFormStep(CmsPasswordResetFormStep.confirm)
     verify.updatePasswordResetFormToken('expired-token')
     confirm.updatePasswordResetFormPassword('ValidPassword!1')
     confirm.updatePasswordResetFormPasswordConfirm('ValidPassword!1')
     await confirm.submitPasswordResetConfirmStep()
 
-    expect(form.passwordResetFormError.value).toBe(true)
-    expect(form.passwordResetFormErrorKey.value).toBe('cms-password_reset-error_confirm')
+    expect(confirm.passwordResetFormConfirmError.value).toBe(true)
+    expect(confirm.passwordResetFormConfirmErrorKey.value).toBe('cms-password_reset-error_confirm')
+  })
+
+  it('tracks retryAfterMs cooldown and clears request error when timer finishes', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+    mockRequestPasswordReset.mockResolvedValueOnce({
+      status: 'error',
+      code: 'rateLimited',
+      message: 'Too many requests',
+      retryAfterMs: 5_000
+    })
+
+    const { request, email } = createFormScope()
+    email.updatePasswordResetFormEmail('admin@example.com')
+    await request.submitPasswordResetRequestStep()
+
+    expect(request.passwordResetFormRequestError.value).toBe(true)
+    expect(request.passwordResetFormResendWait.value).toBe('00:05')
+
+    vi.advanceTimersByTime(5_000)
+    expect(request.passwordResetFormResendWait.value).toBe('')
+    expect(request.passwordResetFormRequestError.value).toBe(false)
+
+    vi.useRealTimers()
   })
 })

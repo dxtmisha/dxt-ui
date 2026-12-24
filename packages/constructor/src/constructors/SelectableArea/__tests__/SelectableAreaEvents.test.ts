@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { ref } from 'vue'
 import type { ConstrBind } from '@dxtmisha/functional'
 
+import { WindowEsc } from '../../Window/WindowEsc'
 import type { SelectableAreaClassesData } from '../SelectableAreaClassesData'
 import { SelectableAreaEvents } from '../SelectableAreaEvents'
 import type { SelectableAreaItem } from '../SelectableAreaItem'
@@ -19,7 +21,7 @@ describe('SelectableAreaEvents', () => {
     const props: SelectableAreaProps = { disabled: false, active: false, ...propsOverride }
     const mockClasses = {
       isMain: vi.fn().mockReturnValue(true),
-      getRect: vi.fn().mockReturnValue({ left: 10, top: 10, right: 110, bottom: 110 }),
+      getPoint: vi.fn((client: { x: number, y: number }): { x: number, y: number } | undefined => ({ x: client.x - 10, y: client.y - 10 })),
       findClick: vi.fn(),
       findItem: vi.fn(),
       setBlockSelection: vi.fn()
@@ -58,7 +60,7 @@ describe('SelectableAreaEvents', () => {
       expect(events.binds).toEqual({
         onKeydown: events.onKeydown,
         onMousedown: events.onMousedown,
-        onTouchstart: events.onMousedown
+        onTouchstart: events.onTouchstart
       })
       expectTypeOf(events.binds).toEqualTypeOf<ConstrBind>()
       expectTypeOf(events.isEnd).returns.toEqualTypeOf<boolean>()
@@ -265,7 +267,8 @@ describe('SelectableAreaEvents', () => {
       events.onMousedown(startEvent)
       window.dispatchEvent(new Event('pointercancel', { cancelable: false }))
 
-      expect(mockSquare.end).toHaveBeenCalledTimes(2)
+      expect(mockSquare.reset).toHaveBeenCalledTimes(1)
+      expect(mockSquare.end).toHaveBeenCalledTimes(1)
       expect(mockClasses.setBlockSelection).toHaveBeenLastCalledWith(false)
     })
 
@@ -344,7 +347,7 @@ describe('SelectableAreaEvents', () => {
       events.onMousedown(ignoredEvent)
       expect(mockSquare.start).not.toHaveBeenCalled()
 
-      mockClasses.getRect.mockReturnValueOnce(undefined)
+      mockClasses.getPoint.mockReturnValueOnce(undefined)
       events.onMousedown(ignoredEvent)
       expect(mockSquare.start).not.toHaveBeenCalled()
 
@@ -362,6 +365,180 @@ describe('SelectableAreaEvents', () => {
       expect(mockSquare.move).toHaveBeenCalledWith({ x: 50, y: 60 })
 
       events.onUnmounted()
+    })
+  })
+
+  describe('Keyboard delivery and nested form fields', () => {
+    const createKeyboardTarget = (tag = 'div') => {
+      const itemElement = document.createElement('div')
+      const target = document.createElement(tag)
+      itemElement.dataset.value = '7'
+      itemElement.append(target)
+
+      return { itemElement, target }
+    }
+
+    it('should toggle once when one event reaches the handler on the item and on the wrapper', () => {
+      const { events, mockClasses, mockItem } = createDeps()
+      const { itemElement, target } = createKeyboardTarget()
+      mockClasses.findItem.mockReturnValue(itemElement)
+      const event = new KeyboardEvent('keydown', { key: ' ', ctrlKey: true, cancelable: true })
+      Object.defineProperty(event, 'target', { value: target })
+
+      events.onKeydown(event)
+      events.onKeydown(event)
+
+      expect(mockItem.selectionByMeta).toHaveBeenCalledTimes(1)
+      expect(mockItem.selectionByMeta).toHaveBeenCalledWith('7')
+    })
+
+    it.each(['input', 'textarea', 'select'])('should leave Space to a nested %s', (tag) => {
+      const { events, mockClasses, mockItem } = createDeps()
+      const { itemElement, target } = createKeyboardTarget(tag)
+      mockClasses.findItem.mockReturnValue(itemElement)
+      const event = new KeyboardEvent('keydown', { key: ' ', cancelable: true })
+      Object.defineProperty(event, 'target', { value: target })
+
+      events.onKeydown(event)
+
+      expect(event.defaultPrevented).toBe(false)
+      expect(mockItem.selectionByClick).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('Touch hold and cancelled gestures', () => {
+    const createTouch = (type: string, clientX = 20, clientY = 20) => {
+      const event = new Event(type, { cancelable: true })
+      const points = [{ clientX, clientY, pageX: clientX, pageY: clientY }]
+      Object.defineProperty(event, 'touches', { value: points })
+      Object.defineProperty(event, 'targetTouches', { value: points })
+      Object.defineProperty(event, 'target', { value: document.body })
+
+      return event as unknown as TouchEvent
+    }
+
+    const hold = () => {
+      vi.useFakeTimers()
+      const dependencies = createDeps()
+      dependencies.events.onTouchstart(createTouch('touchstart'))
+
+      return dependencies
+    }
+
+    it('should start the square only after the finger has rested for the delay', () => {
+      const { events, mockSquare } = hold()
+
+      vi.advanceTimersByTime(399)
+      expect(mockSquare.start).not.toHaveBeenCalled()
+
+      vi.advanceTimersByTime(1)
+      expect(mockSquare.start).toHaveBeenCalledWith({ x: 10, y: 10 }, [])
+
+      events.onUnmounted()
+    })
+
+    it.each([
+      ['a swipe', () => createTouch('touchmove', 20, 60)],
+      ['a lifted finger', () => createTouch('touchend')],
+      ['a browser scroll', () => createTouch('pointercancel')]
+    ])('should not start after %s', (_name, create) => {
+      const { mockSquare, mockItem } = hold()
+
+      window.dispatchEvent(create() as unknown as Event)
+      vi.advanceTimersByTime(1000)
+
+      expect(mockSquare.start).not.toHaveBeenCalled()
+      expect(mockItem.set).not.toHaveBeenCalled()
+    })
+
+    it('should not start after unmount', () => {
+      const { events, mockSquare } = hold()
+
+      events.onUnmounted()
+      vi.advanceTimersByTime(1000)
+
+      expect(mockSquare.start).not.toHaveBeenCalled()
+    })
+
+    it('should block scrolling and keep the drag through the context menu', () => {
+      const { events, mockSquare } = hold()
+      vi.advanceTimersByTime(400)
+
+      const menu = new Event('contextmenu', { cancelable: true })
+      window.dispatchEvent(menu)
+      const move = createTouch('touchmove', 40, 40) as unknown as Event
+      window.dispatchEvent(move)
+
+      expect(menu.defaultPrevented).toBe(true)
+      expect(move.defaultPrevented).toBe(true)
+      expect(mockSquare.end).not.toHaveBeenCalled()
+
+      events.onUnmounted()
+    })
+
+    it.each(['touchcancel', 'pointercancel'])('should restore the selection on %s', (type) => {
+      const { mockItem, mockSquare } = hold()
+      vi.advanceTimersByTime(400)
+
+      window.dispatchEvent(new Event(type))
+
+      expect(mockSquare.reset).toHaveBeenCalledTimes(1)
+      expect(mockItem.set).toHaveBeenCalledExactlyOnceWith(['current-val'])
+    })
+  })
+
+  describe('Escape inside an outer window', () => {
+    const createWindow = () => {
+      const open = ref(true)
+      const windowEsc = new WindowEsc(open)
+      const areaElement = document.createElement('div')
+      document.body.append(areaElement)
+      windowEsc.start()
+
+      const press = () => areaElement.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      )
+      const close = () => {
+        windowEsc.stop()
+        areaElement.remove()
+      }
+
+      return { open, areaElement, press, close }
+    }
+
+    it('should clear the selection first and leave the next press to the window', () => {
+      const { events, mockItem } = createDeps()
+      const { open, areaElement, press, close } = createWindow()
+      mockItem.get.mockReturnValueOnce(['1']).mockReturnValue([])
+      areaElement.addEventListener('keydown', events.onKeydown)
+
+      press()
+      expect(mockItem.reset).toHaveBeenCalledTimes(1)
+      expect(open.value).toBe(true)
+
+      press()
+      expect(open.value).toBe(false)
+
+      close()
+    })
+
+    it('should cancel an active drag, restore the selection and keep the window open', () => {
+      const { events, mockItem, mockSquare } = createDeps()
+      const { open, areaElement, press, close } = createWindow()
+      const start = new MouseEvent('mousedown', { button: 0 })
+      Object.defineProperty(start, 'target', { value: areaElement })
+      events.onMousedown(start)
+
+      press()
+
+      expect(mockSquare.reset).toHaveBeenCalledTimes(1)
+      expect(mockItem.set).toHaveBeenCalledExactlyOnceWith(['current-val'])
+      expect(open.value).toBe(true)
+
+      press()
+      expect(open.value).toBe(false)
+
+      close()
     })
   })
 })

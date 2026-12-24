@@ -1,4 +1,4 @@
-import { watch } from 'vue'
+import { nextTick, watch } from 'vue'
 import {
   type ConstrBind,
   DesignLifecycleAbstract,
@@ -15,7 +15,7 @@ import { FocusDirectionActive } from './FocusDirectionActive'
 import { FocusDirectionCoordinates } from './FocusDirectionCoordinates'
 
 /**
- * Class for managing directional focus navigation on child elements via keyboard arrow keys,
+ * Class for managing directional focus navigation on child elements via keyboard arrow keys, Home and End,
  * while keeping actual browser focus on the parent element.
  *
  * Класс для управления направленной навигацией фокуса по дочерним элементам с помощью клавиш со стрелками,
@@ -181,11 +181,51 @@ export class FocusDirectionInclude<E extends HTMLElement = HTMLElement> extends 
     const bestCandidate = this.coordinates.findNearest(direction)
 
     if (bestCandidate) {
-      this.active.set(bestCandidate)
+      this.activate(bestCandidate)
+    }
+  }
 
-      if (isFunction(bestCandidate.scrollIntoView)) {
-        bestCandidate.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-      }
+  /**
+   * Moves focus to the first or last element participating in focus.
+   *
+   * Перемещает фокус на первый или последний элемент, участвующий в фокусировке.
+   * @param isLast true for the last element, false for the first / true для последнего элемента, false для первого
+   */
+  protected moveToEnd(isLast: boolean): void {
+    const items = this.active.getElement()?.querySelectorAll<HTMLElement>(this.selector)
+    const item = items?.[isLast ? items.length - 1 : 0]
+
+    if (item) {
+      this.activate(item)
+    }
+  }
+
+  /**
+   * Makes the element active and scrolls it into view.
+   *
+   * Делает элемент активным и прокручивает до него.
+   * @param element element to activate / элемент для активации
+   */
+  protected activate(element: HTMLElement): void {
+    this.active.set(element)
+
+    if (isFunction(element.scrollIntoView)) {
+      element.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }
+
+  /**
+   * Returns the focus class to the activated element, as a re-render after the click replaces its classes.
+   *
+   * Возвращает класс фокуса активированному элементу, так как перерисовка после клика заменяет его классы.
+   * @param targetElement activated element / активированный элемент
+   */
+  protected restore(targetElement: HTMLElement): void {
+    if (
+      this.keydownEvent
+      && this.active.get() === targetElement
+    ) {
+      this.active.set(targetElement)
     }
   }
 
@@ -213,12 +253,16 @@ export class FocusDirectionInclude<E extends HTMLElement = HTMLElement> extends 
     if (isArrow(key)) {
       event.preventDefault()
       this.move(key)
+    } else if (key === 'Home' || key === 'End') {
+      event.preventDefault()
+      this.moveToEnd(key === 'End')
     } else if (isEnter(event)) {
       const activeElement = this.active.get()
 
       if (activeElement) {
         event.preventDefault()
         activeElement.click()
+        nextTick(() => this.restore(activeElement))
       }
     }
   }

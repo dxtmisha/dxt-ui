@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createSSRApp, defineComponent, h, reactive, ref, type VNode } from 'vue'
+import { createSSRApp, defineComponent, h, reactive, ref, useId, type VNode } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { ServerStorage } from '@dxtmisha/functional'
+import { initGetElementId, resetGetElementId, ServerStorage } from '@dxtmisha/functional'
 
 import { PaginationDesign } from '../PaginationDesign'
 import { defaultsPagination, type PaginationProps } from '../props'
@@ -59,12 +59,15 @@ const stubSsrMenu = defineComponent({
 })
 
 beforeEach(() => {
+  // Identifiers as an application sets them up for SSR / Идентификаторы так, как их настраивает приложение для SSR
+  initGetElementId(() => useId())
   ServerStorage.reset()
   const request: Record<string, unknown> = {}
   ServerStorage.init(() => request)
 })
 
 afterEach(() => {
+  resetGetElementId()
   ServerStorage.reset()
 })
 
@@ -144,7 +147,8 @@ describe('Pagination (SSR)', () => {
 
     expect(html).toContain('role="navigation"')
     expect(html).toContain('aria-label="SSR Pagination"')
-    expect(html).toContain('tabindex="0"')
+    expect(html).toContain('role="toolbar"')
+    expect(html.match(/tabindex="0"/g)).toHaveLength(1)
     expect(html).toContain('class="d1-pagination__info"')
     expect(html).toContain('41-50 of 100')
     expect(html).toContain('class="d1-pagination__menuRows"')

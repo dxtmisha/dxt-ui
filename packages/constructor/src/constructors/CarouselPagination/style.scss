@@ -8,10 +8,13 @@
   outline: none;
 
   &__fraction {
+    @include ui.flexInlineCenter;
     user-select: none;
+    white-space: nowrap;
   }
 
   &__progress {
+    @include ui.flexX;
     position: relative;
     overflow: hidden;
     width: 100%;
@@ -50,6 +53,11 @@
   &--type--progressbar#{&}--vertical {
     width: auto;
     height: 100%;
+
+    @include ui.subclass('progress') {
+      height: 100%;
+      min-width: auto;
+    }
   }
 
   &--hide {

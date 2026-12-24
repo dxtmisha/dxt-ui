@@ -1,0 +1,67 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional/Composables/useTimerRef - Таймер обратного отсчёта'/>
+
+# `useTimerRef`
+
+Реактивный composable-хук таймера обратного отсчёта на базе `secondToTime` с расчётом остатка времени по временным меткам и автоматической очисткой при уничтожении текущего скоупа Vue.
+
+## Ключевые особенности
+
+- **Точность по временным меткам**: вычисляет `remaining` через разницу `Date.now()` и целевой метки окончания вместо подсчёта тиков, исключая накопление погрешности.
+- **Форматированный вывод**: вычисляет `seconds` (с округлением вверх через `Math.ceil`) и `format` (`MM:SS` или `HH:MM:SS` через `secondToTime`, либо `''` при остановке).
+- **Безопасный перезапуск и валидация**: повторный вызов `start(delay)` корректно пересоздаёт интервал; неположительные значения, `NaN` и `Infinity` останавливают таймер, а некорректный `interval` откатывается к `1000` мс.
+- **Автоматическая очистка**: при вызове внутри активного `EffectScope` регистрирует `stop` в `onScopeDispose`.
+
+**Параметры:**
+- `options: UseTimerRefOptions` *(необязательно)*:
+  - `interval?: number` — интервал обновления в миллисекундах (по умолчанию `1000`; при некорректном значении используется `1000`).
+  - `hasHour?: boolean` — принудительно использует формат `HH:MM:SS` в `format` вместо `MM:SS` (по умолчанию `false`).
+  - `onFinish?: () => void` — функция обратного вызова, выполняемая по завершении отсчёта.
+
+**Возвращает (`UseTimerRefReturn`):**
+- `remaining: ComputedRef<number>` — оставшееся время в миллисекундах (`0` в остановленном состоянии).
+- `seconds: ComputedRef<number>` — оставшееся количество целых секунд с округлением вверх (`Math.ceil`).
+- `format: ComputedRef<string>` — отформатированное время (`MM:SS` или `HH:MM:SS`), либо `''` при остановке.
+- `isActive: ComputedRef<boolean>` — флаг активности таймера (`remaining.value > 0`).
+- `start: (delay: number) => void` — запускает или перезапускает отсчёт на указанную длительность в миллисекундах.
+- `stop: () => void` — останавливает таймер, очищает интервал и сбрасывает остаток времени в `0`.
+
+## Пример
+
+```vue
+<script setup lang="ts">
+import { useTimerRef } from '@dxtmisha/functional'
+
+const {
+  format,
+  isActive,
+  seconds,
+  start,
+  stop
+} = useTimerRef({
+  onFinish: () => {
+    console.log('Отсчёт завершён')
+  }
+})
+
+const sendCode = () => {
+  start(60_000)
+}
+</script>
+
+<template>
+  <div>
+    <button :disabled="isActive" @click="sendCode">
+      {{ isActive ? `Повторно через ${format} (${seconds}с)` : 'Отправить код' }}
+    </button>
+    <button v-if="isActive" @click="stop">
+      Сбросить
+    </button>
+  </div>
+</template>
+```
+
+## SSR и жизненный цикл
+
+Инициализация `useTimerRef()` безопасна для SSR, так как интервал не запускается до явного вызова `start()`. Вызывайте `start()` в клиентских обработчиках событий или хуках жизненного цикла (например, `onMounted`), а не безусловно во время серверного `setup()`; внутри компонентов и `effectScope` активный интервал автоматически очищается через `onScopeDispose`.

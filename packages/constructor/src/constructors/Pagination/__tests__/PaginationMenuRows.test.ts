@@ -19,7 +19,7 @@ describe('PaginationMenuRows', () => {
       ...initialProps
     })
     const text = new TextInclude(props)
-    const page = new PaginationPage(props, () => text)
+    const page = new PaginationPage(props, () => text, () => new ModelInclude<number>('value'))
     const eventClick = new EventClickInclude(props)
     const modelRows = new ModelInclude<number>('rows')
     const modelValue = new ModelInclude<number>('value')
@@ -27,7 +27,8 @@ describe('PaginationMenuRows', () => {
       () => eventClick,
       () => modelRows,
       () => modelValue,
-      () => page
+      () => page,
+      () => undefined
     )
     const menuRows = new PaginationMenuRows(
       props,

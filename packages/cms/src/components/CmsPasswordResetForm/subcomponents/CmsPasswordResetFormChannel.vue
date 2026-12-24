@@ -8,7 +8,7 @@ import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPassw
 import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
 
 defineOptions({
-  name: 'CmsPasswordResetChannelSwitch'
+  name: 'CmsPasswordResetFormChannel'
 })
 
 const { passwordResetFormLoading } = useCmsPasswordResetForm()

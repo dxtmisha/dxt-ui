@@ -21,7 +21,7 @@ export const wikiDescriptionsPagination: StorybookComponentsDescriptionItem = {
       '"Show previous" button trigger for prepending items when starting from a non-first page (showMorePrev)',
       'localized range information labels (showInfo)',
       'custom attribute bindings for buttons, menu, and more buttons',
-      'directional keyboard navigation via FocusDirectionInclude and ARIA navigation landmark',
+      'a single Tab stop with arrow, Home and End navigation between page buttons and ARIA navigation landmark',
       'uncontrolled or controlled state management with v-model:value and v-model:rows'
     ],
     ru: [
@@ -33,7 +33,7 @@ export const wikiDescriptionsPagination: StorybookComponentsDescriptionItem = {
       'триггер кнопки «Показать предыдущие» для добавления записей в начало при старте не с первой страницы (showMorePrev)',
       'локализованные информационные метки диапазона (showInfo)',
       'пользовательские биндинги атрибутов для кнопок, меню и кнопки «Показать еще»',
-      'направленная клавиатурная навигация через FocusDirectionInclude и ARIA-ориентир navigation',
+      'одна Tab-остановка с переходом между кнопками страниц стрелками, Home и End и ARIA-ориентир navigation',
       'управление контролируемым или неконтролируемым состоянием через v-model:value и v-model:rows'
     ]
   },
@@ -292,11 +292,13 @@ await step('Click Show Previous button emits morePrevLite with previous page', a
   })
 })
 
-await step('Keyboard focus + Enter activates focused page via FocusDirectionInclude', async () => {
+await step('Arrows move the active button of the panel, Enter activates it', async () => {
   const container = canvas.getByTestId('test-events-pagination')
-  expect(container).toHaveAttribute('tabindex', '0')
-  container.focus()
-  await fireEvent.keyDown(container, { key: 'Enter' })
+  expect(container).not.toHaveAttribute('tabindex')
+  const panel = container.querySelector('[role="toolbar"]') as HTMLElement
+  panel.focus()
+  await userEvent.keyboard('{ArrowRight}')
+  await userEvent.keyboard('{Enter}')
   await waitFor(() => {
     expect(canvas.getByTestId('test-event-output')).toHaveTextContent('page:3')
   })

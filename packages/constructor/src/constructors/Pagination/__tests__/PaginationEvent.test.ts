@@ -25,7 +25,7 @@ describe('PaginationEvent', () => {
     const eventClick = new EventClickInclude(props, undefined, emits)
     const modelRows = new ModelInclude<number>('rows', emits)
     const modelValue = new ModelInclude<number>('value', emits)
-    const page = new PaginationPage(props, () => new TextInclude(props))
+    const page = new PaginationPage(props, () => new TextInclude(props), () => new ModelInclude<number>('value'))
 
     const eventClickSpy = vi.spyOn(eventClick, 'onClick')
     const modelRowsSpy = vi.spyOn(modelRows, 'emit')
@@ -238,7 +238,7 @@ describe('PaginationEvent', () => {
       const eventClick = new EventClickInclude(props)
       const modelRows = new ModelInclude<number>('rows')
       const modelValue = new ModelInclude<number>('value')
-      const page = new PaginationPage(props, () => new TextInclude(props))
+      const page = new PaginationPage(props, () => new TextInclude(props), () => new ModelInclude<number>('value'))
       const handler = new PaginationEvent(
         () => eventClick,
         () => modelRows,
@@ -263,7 +263,7 @@ describe('PaginationEvent', () => {
       const eventClick = new EventClickInclude(props, undefined, emits)
       const modelRows = new ModelInclude<number>('rows', emits)
       const modelValue = new ModelInclude<number>('value', emits)
-      const page = new PaginationPage(props, () => new TextInclude(props))
+      const page = new PaginationPage(props, () => new TextInclude(props), () => new ModelInclude<number>('value'))
 
       const eventGetter = vi.fn(() => eventClick)
       const modelRowsGetter = vi.fn(() => modelRows)

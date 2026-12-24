@@ -500,4 +500,45 @@ describe('FocusDirectionInclude', () => {
       expect(() => focusDirection.onUnmounted()).not.toThrow()
     })
   })
+
+  describe('Home and End', () => {
+    it('should activate the first and the last participating element', () => {
+      const focusDirection = new FocusDirectionInclude(() => parentElement)
+      focusDirection.binds.onFocus()
+
+      const press = (key: string) => {
+        const event = new KeyboardEvent('keydown', { key, cancelable: true })
+        parentElement.dispatchEvent(event)
+        return event.defaultPrevented
+      }
+
+      expect(press('End')).toBe(true)
+      expect(focusDirection.getActive().get()).toBe(itemBottomRight)
+      expect(press('Home')).toBe(true)
+      expect(focusDirection.getActive().get()).toBe(itemTopLeft)
+
+      focusDirection.binds.onBlur()
+    })
+  })
+
+  describe('focus class after activation', () => {
+    it('should return the focus class removed by a re-render after Enter', async () => {
+      const container = document.createElement('div')
+      const item = document.createElement('button')
+      item.className = 'sys-focusDirection__item'
+      item.addEventListener('click', () => queueMicrotask(() => item.className = 'sys-focusDirection__item'))
+      container.append(item)
+      document.body.append(container)
+
+      const focusDirection = new FocusDirectionInclude(() => container)
+      focusDirection.binds.onFocus()
+      container.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+      await new Promise(resolve => setTimeout(resolve))
+
+      expect(item.classList.contains('sys-focusDirection__item--active')).toBe(true)
+
+      focusDirection.binds.onBlur()
+      container.remove()
+    })
+  })
 })

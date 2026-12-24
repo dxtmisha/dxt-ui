@@ -1,0 +1,67 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional/Composables/useTimerRef - Bộ đếm ngược thời gian'/>
+
+# `useTimerRef`
+
+Composable đếm ngược phản hồi dựa trên `secondToTime`, tính thời gian còn lại theo dấu thời gian và tự động dọn dẹp khi phạm vi Vue hiện tại bị hủy.
+
+## Tính năng chính
+
+- **Độ chính xác theo dấu thời gian**: tính `remaining` dựa trên `Date.now()` và mốc kết thúc thay vì đếm số tick, tránh sai số tích lũy.
+- **Đầu ra có định dạng**: tính `seconds` (làm tròn lên với `Math.ceil`) và `format` (`MM:SS` hoặc `HH:MM:SS` qua `secondToTime`, trả về `''` khi dừng).
+- **Khởi động lại an toàn và kiểm tra đầu vào**: gọi `start(delay)` khi đang chạy sẽ đặt lại interval gọn gàng; giá trị không dương, `NaN` hoặc `Infinity` sẽ dừng bộ đếm ngay lập tức, còn `interval` không hợp lệ tự động quay về `1000` ms.
+- **Tự động dọn dẹp**: đăng ký `stop` với `onScopeDispose` khi được gọi trong một Vue `EffectScope` đang hoạt động.
+
+**Tham số:**
+- `options: UseTimerRefOptions` *(tùy chọn)*:
+  - `interval?: number` — chu kỳ cập nhật tính bằng mili-giây (mặc định: `1000`; giá trị không hợp lệ quay về `1000`).
+  - `hasHour?: boolean` — bắt buộc dùng định dạng `HH:MM:SS` trong `format` thay cho `MM:SS` (mặc định: `false`).
+  - `onFinish?: () => void` — hàm callback được gọi khi đếm ngược về `0`.
+
+**Giá trị trả về (`UseTimerRefReturn`):**
+- `remaining: ComputedRef<number>` — thời gian còn lại tính bằng mili-giây (`0` khi dừng).
+- `seconds: ComputedRef<number>` — số giây nguyên còn lại được làm tròn lên (`Math.ceil`).
+- `format: ComputedRef<string>` — chuỗi thời gian đã định dạng (`MM:SS` hoặc `HH:MM:SS`), hoặc `''` khi dừng.
+- `isActive: ComputedRef<boolean>` — cho biết bộ đếm ngược có đang chạy hay không (`remaining.value > 0`).
+- `start: (delay: number) => void` — bắt đầu hoặc khởi động lại bộ đếm ngược theo thời lượng mili-giây.
+- `stop: () => void` — dừng bộ đếm ngược, xóa interval và đặt lại thời gian còn lại về `0`.
+
+## Ví dụ
+
+```vue
+<script setup lang="ts">
+import { useTimerRef } from '@dxtmisha/functional'
+
+const {
+  format,
+  isActive,
+  seconds,
+  start,
+  stop
+} = useTimerRef({
+  onFinish: () => {
+    console.log('Đã hết thời gian đếm ngược')
+  }
+})
+
+const sendCode = () => {
+  start(60_000)
+}
+</script>
+
+<template>
+  <div>
+    <button :disabled="isActive" @click="sendCode">
+      {{ isActive ? `Gửi lại sau ${format} (${seconds}s)` : 'Gửi mã' }}
+    </button>
+    <button v-if="isActive" @click="stop">
+      Đặt lại
+    </button>
+  </div>
+</template>
+```
+
+## SSR và vòng đời
+
+Việc khởi tạo `useTimerRef()` an toàn với SSR vì không có interval nào chạy cho đến khi `start()` được gọi tường minh. Hãy gọi `start()` trong các hàm xử lý sự kiện phía client hoặc vòng đời (như `onMounted`) thay vì gọi vô điều kiện trong `setup()` trên server; bên trong component hoặc `effectScope`, interval đang chạy sẽ tự động được dọn dẹp qua `onScopeDispose`.

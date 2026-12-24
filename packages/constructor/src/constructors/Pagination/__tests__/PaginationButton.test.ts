@@ -32,7 +32,7 @@ describe('PaginationButton', () => {
       ...initialProps
     })
     const text = new TextInclude(props)
-    const page = new PaginationPage(props, () => text)
+    const page = new PaginationPage(props, () => text, () => new ModelInclude<number>('value'))
     const eventClick = new EventClickInclude(props)
     const modelRows = new ModelInclude<number>('rows')
     const modelValue = new ModelInclude<number>('value')
@@ -155,6 +155,7 @@ describe('PaginationButton', () => {
       })
 
       const backButton = button.back
+      expect(backButton.iconDir).toBe(true)
       expect(backButton.value).toBe(2)
       expect(backButton.icon).toBe('left-icon')
       expect(backButton.disabled).toBe(false)
@@ -197,7 +198,7 @@ describe('PaginationButton', () => {
       const menuButton = button.menu
       expect(menuButton.label).toBe('25')
       expect(menuButton.iconTrailing).toBe('down-icon')
-      expect(menuButton['aria-label']).toBe('Rows per page')
+      expect(menuButton['aria-label']).toBe('Rows per page: 25')
       expect(menuButton['data-menu']).toBe('menu')
       expect(menuButton.class).toBe('base-class menu-extra')
       // Menu control button must NOT inherit PaginationEvent.onClick
@@ -299,7 +300,7 @@ describe('PaginationButton', () => {
         visible: 3
       })
       const emptyText = { page: undefined } as unknown as TextInclude
-      const page = new PaginationPage(props, () => emptyText)
+      const page = new PaginationPage(props, () => emptyText, () => new ModelInclude<number>('value'))
       const event = new PaginationEvent(
         () => new EventClickInclude(props),
         () => new ModelInclude<number>('rows'),
