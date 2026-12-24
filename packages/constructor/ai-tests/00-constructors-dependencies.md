@@ -11,10 +11,10 @@
 | Максимальный уровень runtime-зависимостей | **7** |
 | Runtime-циклы | **0** |
 | Type-only циклы | **1** (`Collage ↔ CollageItem`) |
-| Код-ревью пройдено (`Grade A`) | **61** / 128 |
+| Код-ревью пройдено (`Grade A`) | **71** / 128 |
 | Код-ревью заблокировано / `Frozen` | **1** (`Cell`) |
-| Визуальное тестирование пройдено (`0 ❌`) | **61** / 128 |
-| Успешно пройдены **оба** (код-ревью + виз. тест) | **60** / 128 |
+| Визуальное тестирование пройдено (`0 ❌`) | **71** / 128 |
+| Успешно пройдены **оба** (код-ревью + виз. тест) | **70** / 128 |
 
 > Порядок сортировки: уровень runtime-зависимостей (`Уровень`), количество прямых runtime-зависимостей, общее количество прямых зависимостей (включая `type-only`), количество транзитивных зависимостей, далее по алфавиту.
 >
@@ -52,10 +52,10 @@
 | 26 | [MotionAxis](../src/constructors/MotionAxis) | [✅ A — 100/100](./MotionAxis/code_review_MotionAxis_entity.md) | [✅ 18 / ⚠️ 1 / ❌ 0](./MotionAxis/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 27 | [MotionFlip](../src/constructors/MotionFlip) | [✅ A — 100/100](./MotionFlip/code_review_MotionFlip_entity.md) | [✅ 17 / ⚠️ 1 / ❌ 0](./MotionFlip/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 28 | [MotionSticky](../src/constructors/MotionSticky) | [✅ A — 100/100](./MotionSticky/code_review_MotionSticky_entity.md) | [✅ 20 / ⚠️ 4 / ❌ 0](./MotionSticky/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
-| 29 | [Progress](../src/constructors/Progress) | — | — | — | 0 | 0 | 0 | — | — |
+| 29 | [Progress](../src/constructors/Progress) | [✅ A — 100/100](./code_review_Progress.md) | [✅ 16 / ⚠️ 0 / ❌ 0](./Progress/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 30 | [Ripple](../src/constructors/Ripple) | [✅ A — 100/100](./Ripple/code_review_Ripple_entity.md) | [✅ 10 / ⚠️ 0 / ❌ 0](./Ripple/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
-| 31 | [Scrollbar](../src/constructors/Scrollbar) | — | — | — | 0 | 0 | 0 | — | — |
-| 32 | [ScrollSticky](../src/constructors/ScrollSticky) | — | — | — | 0 | 0 | 0 | — | — |
+| 31 | [Scrollbar](../src/constructors/Scrollbar) | [✅ A — 100/100](./code_review_Scrollbar.md) | [✅ 13 / ⚠️ 0 / ❌ 0](./Scrollbar/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
+| 32 | [ScrollSticky](../src/constructors/ScrollSticky) | [✅ A — 100/100](./code_review_ScrollSticky.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./ScrollSticky/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 33 | [SelectableArea](../src/constructors/SelectableArea) | — | — | — | 0 | 0 | 0 | — | — |
 | 34 | [Skeleton](../src/constructors/Skeleton) | [✅ A — 100/100](./Skeleton/code_review_Skeleton_entity.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./Skeleton/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 35 | [TextareaAutosize](../src/constructors/TextareaAutosize) | [✅ A — 100/100](./TextareaAutosize/code_review_TextareaAutosize_entity.md) | [✅ 13 / ⚠️ 0 / ❌ 0](./TextareaAutosize/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
@@ -63,23 +63,23 @@
 | 37 | [TextLabel](../src/constructors/TextLabel) | [✅ A — 100/100](./TextLabel/code_review_TextLabel_entity.md) | [✅ 9 / ⚠️ 0 / ❌ 0](./TextLabel/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 38 | [PageArea](../src/constructors/PageArea) | [✅ A — 100/100](./PageArea/code_review_PageArea_entity.md) | [✅ 9 / ⚠️ 0 / ❌ 0](./PageArea/test-report.md) | ✅ | 0 | 0 (+1 type) | 5 | 0 | `Block` *(type)* |
 | 39 | [Actions](../src/constructors/Actions) | [✅ A — 99/100](./code_review_Actions.md) | [✅ 17 / ⚠️ 0 / ❌ 0](./Actions/test-report.md) | ✅ | 0 | 0 (+1 type) | 6 | 0 | `Button` *(type)* |
-| 40 | [ChipGroup](../src/constructors/ChipGroup) | — | — | — | 0 | 0 (+1 type) | 7 | 0 (+1 type) | `Chip` *(type)* |
+| 40 | [ChipGroup](../src/constructors/ChipGroup) | [✅ A — 100/100](./code_review_ChipGroup.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./ChipGroup/test-report.md) | ✅ | 0 | 0 (+1 type) | 7 | 0 (+1 type) | `Chip` *(type)* |
 | 41 | [Collage](../src/constructors/Collage) | [✅ A — 100/100](./code_review_Collage.md) | [✅ 13 / ⚠️ 2 / ❌ 0](./Collage/test-report.md) | ✅ | 0 | 0 (+1 type) | 8 | 0 | `CollageItem` *(type)* |
-| 42 | [Snackbar](../src/constructors/Snackbar) | — | — | — | 0 | 0 (+1 type) | 8 | 0 (+1 type) | `SnackbarItem` *(type)* |
-| 43 | [ListGroup](../src/constructors/ListGroup) | — | — | — | 0 | 0 (+1 type) | 9 | 0 | `MotionTransform` *(type)* |
-| 44 | [ButtonGroup](../src/constructors/ButtonGroup) | — | — | — | 0 | 0 (+2 type) | 6 | 0 (+1 type) | `Button` *(type)*, `Skeleton` *(type)* |
+| 42 | [Snackbar](../src/constructors/Snackbar) | [✅ A — 100/100](./code_review_Snackbar.md) | [✅ 11 / ⚠️ 0 / ❌ 0](./Snackbar/test-report.md) · [Регресс 25.12](./Snackbar/test-report.md#1-итог) · [TC-INT-002](./Snackbar/test-report.md#tc-int-002) · [TC-INT-003](./Snackbar/test-report.md#tc-int-003) | ✅ | 0 | 0 (+1 type) | 8 | 0 (+1 type) | `SnackbarItem` *(type)* |
+| 43 | [ListGroup](../src/constructors/ListGroup) | [✅ A — 100/100](./code_review_ListGroup.md) | [✅ 13 / ⚠️ 0 / ❌ 0](./ListGroup/test-report.md) | ✅ | 0 | 0 (+1 type) | 9 | 0 | `MotionTransform` *(type)* |
+| 44 | [ButtonGroup](../src/constructors/ButtonGroup) | [✅ A — 100/100](./code_review_ButtonGroup.md) | [✅ 11 / ⚠️ 0 / ❌ 0](./ButtonGroup/test-report.md) | ✅ | 0 | 0 (+2 type) | 6 | 0 (+1 type) | `Button` *(type)*, `Skeleton` *(type)* |
 | 45 | [Pagination](../src/constructors/Pagination) | — | — | — | 0 | 0 (+3 type) | 24 | 0 (+2 type) | `Button` *(type)*, `Icon` *(type)*, `Menu` *(type)* |
-| 46 | [BulletItem](../src/constructors/BulletItem) | — | — | — | 1 | 1 | 1 | 1 | `Skeleton` |
+| 46 | [BulletItem](../src/constructors/BulletItem) | [✅ A — 100/100](./code_review_BulletItem.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./BulletItem/test-report.md) | ✅ | 1 | 1 | 1 | 0 | `Skeleton` |
 | 47 | [CarouselPagination](../src/constructors/CarouselPagination) | — | — | — | 1 | 1 | 1 | 0 | `CarouselPaginationItem` |
 | 48 | [InputCodeItem](../src/constructors/InputCodeItem) | [✅ A — 100/100](./code_review_InputCodeItem.md) | [✅ 14 / ⚠️ 0 / ❌ 0](./InputCodeItem/test-report.md) | ✅ | 1 | 1 | 1 | 1 | `Skeleton` |
-| 49 | [ProgressBar](../src/constructors/ProgressBar) | — | — | — | 1 | 1 | 1 | 1 | `Skeleton` |
+| 49 | [ProgressBar](../src/constructors/ProgressBar) | [✅ A — 100/100](./code_review_ProgressBar.md) | [✅ 11 / ⚠️ 0 / ❌ 0](./ProgressBar/test-report.md) | ✅ | 1 | 1 | 1 | 0 | `Skeleton` |
 | 50 | [SkeletonItem](../src/constructors/SkeletonItem) | — | — | — | 1 | 1 | 1 | 1 | `Skeleton` |
 | 51 | [TableItem](../src/constructors/TableItem) | — | — | — | 1 | 1 | 1 | 1 | `Skeleton` |
 | 52 | [Tooltip](../src/constructors/Tooltip) | — | — | — | 1 | 1 | 1 | 0 | `Arrow` |
-| 53 | [Icon](../src/constructors/Icon) | — | — | — | 1 | 1 (+1 type) | 2 | 1 | `Skeleton`, `Image` *(type)* |
+| 53 | [Icon](../src/constructors/Icon) | [✅ A — 100/100](./code_review_Icon.md) | [✅ 15 / ⚠️ 0 / ❌ 0](./Icon/test-report.md) | ✅ | 1 | 1 (+1 type) | 2 | 1 | `Skeleton`, `Image` *(type)* |
 | 54 | [TabsNavigation](../src/constructors/TabsNavigation) | — | — | — | 1 | 1 (+1 type) | 9 | 1 (+1 type) | `HorizontalScroll`, `TabItem` *(type)* |
 | 55 | [CarouselItem](../src/constructors/CarouselItem) | — | — | — | 1 | 2 | 2 | 1 | `Image`, `Skeleton` |
-| 56 | [FieldMessage](../src/constructors/FieldMessage) | — | — | — | 1 | 2 | 2 | 1 | `FieldCounter`, `Skeleton` |
+| 56 | [FieldMessage](../src/constructors/FieldMessage) | [✅ A — 100/100](./code_review_FieldMessage.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./FieldMessage/test-report.md) | ✅ | 1 | 2 | 2 | 0 | `FieldCounter`, `Skeleton` |
 | 57 | [Slider](../src/constructors/Slider) | — | — | — | 1 | 2 | 2 | 2 | `Ripple`, `Skeleton` |
 | 58 | [Placeholder](../src/constructors/Placeholder) | — | — | — | 1 | 2 | 7 | 0 | `Actions`, `Image` |
 | 59 | [Window](../src/constructors/Window) | [✅ A — 95/100](./code_review_Window.md) | [✅ 24 / ⚠️ 3 / ❌ 0](./Window/test-report.md) | ✅ | 1 | 2 (+2 type) | 7 | 1 (+1 type) | `Image`, `Scrollbar`, `Button` *(type)*, `Icon` *(type)* |

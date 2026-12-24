@@ -46,6 +46,8 @@ export class SnackbarData extends DesignLifecycleDelayAbstract {
   protected displayTokenCounter: number = 0
   /** Flag indicating whether the component has been unmounted / Флаг, указывающий на размонтирование компонента */
   protected isUnmounted: boolean = false
+  /** Whether the queue is paused, including items awaiting visibility / Приостановлена ли очередь, включая ожидающие появления уведомления */
+  protected isPaused: boolean = false
   /** Active display generation tokens keyed by item value / Активные токены поколения отображения по ключу элемента */
   protected readonly displayTokens: Map<string, number> = new Map()
   /** Active hide transitionend listeners keyed by item value / Активные слушатели transitionend скрытия по ключу элемента */
@@ -201,6 +203,7 @@ export class SnackbarData extends DesignLifecycleDelayAbstract {
    */
   override readonly onUnmounted = (): void => {
     this.isUnmounted = true
+    this.isPaused = false
 
     if (typeof cancelAnimationFrame === 'function') {
       this.stopAnimationFrame()
@@ -225,6 +228,7 @@ export class SnackbarData extends DesignLifecycleDelayAbstract {
    * Приостанавливает таймер автоматического закрытия для всех отображаемых уведомлений.
    */
   readonly pause = (): void => {
+    this.isPaused = true
     this.item.value.forEach(currentItem => currentItem.resumableTimer?.pause())
   }
 
@@ -234,6 +238,7 @@ export class SnackbarData extends DesignLifecycleDelayAbstract {
    * Возобновляет таймер автоматического закрытия для всех отображаемых уведомлений.
    */
   readonly resume = (): void => {
+    this.isPaused = false
     this.item.value.forEach(currentItem => currentItem.resumableTimer?.resume())
   }
 
@@ -309,9 +314,18 @@ export class SnackbarData extends DesignLifecycleDelayAbstract {
    * @returns resolved unique identifier / определённый уникальный идентификатор
    */
   protected getItemValue(item: SnackbarValue): string {
-    return isFilled(item.value, true)
-      ? item.value
-      : `snackbar-item-${++this.itemNumber}`
+    if (isFilled(item.value, true)) {
+      return item.value
+    }
+
+    const occupiedValues = new Set(this.item.value.map(currentItem => currentItem.value))
+    let value: string
+
+    do {
+      value = `snackbar-item-${++this.itemNumber}`
+    } while (occupiedValues.has(value))
+
+    return value
   }
 
   /**
@@ -335,7 +349,8 @@ export class SnackbarData extends DesignLifecycleDelayAbstract {
     ) {
       item.resumableTimer = new ResumableTimer(
         () => this.remove(value),
-        delay + SHOW_DELAY_OFFSET
+        delay + SHOW_DELAY_OFFSET,
+        this.isPaused
       )
     }
 
@@ -469,6 +484,11 @@ export class SnackbarData extends DesignLifecycleDelayAbstract {
     if (item) {
       item.resumableTimer?.clear()
       this.item.value = this.item.value.filter(currentItem => currentItem.value !== value)
+
+      if (!this.isItem()) {
+        this.isPaused = false
+      }
+
       this.event().hide(value, item)
     }
   }

@@ -114,45 +114,63 @@
     }
     
     @media screen and (min-width: 768px) {
-      --d1-snackbar-transformPreparation: translateX(calc(64px * #{ui.isDir()}));
-      --d1-snackbar-transformOrigin: center #{ui.dirRight()};
-      
-      @include ui.right(#{var(--d1-snackbar-paddingX)});
-      
-      align-items: flex-end;
-      @include ui.justifyContent(#{flex-end});
-      
+      &:not([class*="d1-snackbar--vertical--"]) {
+        @include ui.justifyContent(#{flex-end});
+      }
+
+      &:not([class*="d1-snackbar--horizontal--"]) {
+        @include ui.right(#{var(--d1-snackbar-paddingX)});
+
+        align-items: flex-end;
+      }
+
+      &:not([class*="d1-snackbar--origin--"]) {
+        --d1-snackbar-transformPreparation: translateX(calc(64px * #{ui.isDir()}));
+        --d1-snackbar-transformOrigin: center #{ui.dirRight()};
+      }
+
       & aside:nth-of-type(-n+4) {
         display: block;
       }
-      
-      & div:nth-of-type(n+7) {
-        display: none;
+
+      &:not([class*="d1-snackbar--limit--"]) {
+        & div:nth-of-type(n+7) {
+          display: none;
+        }
       }
     }
-    
+
     @media screen and (max-width: calc(768px - 1px)) {
-      --d1-snackbar-transformPreparation: translateY(-64px);
-      --d1-snackbar-transformOrigin: top center;
-      
-      @include ui.right(#{var(--d1-snackbar-paddingX)});
-      @include ui.left(#{var(--d1-snackbar-paddingX)});
-      
-      align-items: stretch;
-      @include ui.justifyContent(#{flex-start});
-      
       & .d1-snackbar__space {
         flex-grow: 1;
       }
-      
-      & .d1-snackbar__priority {
-        --d1-snackbar-transformPreparation: translateY(64px);
-        
-        transform-origin: bottom center;
+
+      &:not([class*="d1-snackbar--vertical--"]) {
+        @include ui.justifyContent(#{flex-start});
       }
-      
-      & div:nth-of-type(n+2) {
-        display: none;
+
+      &:not([class*="d1-snackbar--horizontal--"]) {
+        @include ui.right(#{var(--d1-snackbar-paddingX)});
+        @include ui.left(#{var(--d1-snackbar-paddingX)});
+
+        align-items: stretch;
+      }
+
+      &:not([class*="d1-snackbar--origin--"]) {
+        --d1-snackbar-transformPreparation: translateY(-64px);
+        --d1-snackbar-transformOrigin: top center;
+
+        & .d1-snackbar__priority {
+          --d1-snackbar-transformPreparation: translateY(64px);
+
+          transform-origin: bottom center;
+        }
+      }
+
+      &:not([class*="d1-snackbar--limit--"]) {
+        & div:nth-of-type(n+2) {
+          display: none;
+        }
       }
     }
   }

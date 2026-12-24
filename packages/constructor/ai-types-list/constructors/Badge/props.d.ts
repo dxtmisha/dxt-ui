@@ -1,23 +1,46 @@
-// md5:023856274c795118b22c9b61e99dc845 true
-/** Token properties for Badge: selection, visibility, dot mode, inverse colors, and overlap/alignment positions. @keywords badge token props state position */
+// md5:d0c36153c21b6fd65d35a9f7e73598f1
+import type { IconPropsBasic, IconPropsInclude } from '../Icon';
+import type { SkeletonPropsInclude } from '../Skeleton';
+import type { LabelNumberProps } from '../../types/labelTypes';
+import type { AriaLabelPropsInclude } from '../../types/ariaTypes';
+/**
+ * Type describing token properties for Badge.
+ *
+ * Тип, описывающий свойства токенов для Badge.
+ */
 type BadgePropsToken = {
     selected?: boolean;
     hide?: boolean;
     dot?: boolean;
     inverse?: boolean;
+    inverseContrast?: boolean;
     overlap?: 'rectangular' | 'circular' | 'static';
     vertical?: 'top' | 'center' | 'bottom';
     horizontal?: 'right' | 'center' | 'left';
 };
-/** Base Badge properties including icon, label/number, aria-label, skeleton, and dot mode. @keywords badge props icon label dot */
+/**
+ * Type describing basic properties for the Badge component.
+ *
+ * Тип, описывающий базовые свойства компонента Badge.
+ */
 export type BadgePropsBasic<Icon extends IconPropsBasic = IconPropsBasic> = IconPropsInclude<Icon> & LabelNumberProps & AriaLabelPropsInclude & SkeletonPropsInclude & {
+    /** Whether to show as a dot/ Отображать как точку */
     dot?: boolean;
 };
-/** Incoming Badge properties combining base props and token props. @keywords badge props */
+/**
+ * Type describing incoming properties.
+ *
+ * Тип, описывающий входящие свойства.
+ */
 export type BadgeProps = BadgePropsBasic & BadgePropsToken;
-/** Default Badge property values: overlap, vertical, and horizontal positions. @keywords badge defaults overlap vertical horizontal */
+/**
+ * Default value for property.
+ *
+ * Значение по умолчанию для свойства.
+ */
 export declare const defaultsBadge: {
     overlap: string;
     vertical: string;
     horizontal: string;
 };
+export {};

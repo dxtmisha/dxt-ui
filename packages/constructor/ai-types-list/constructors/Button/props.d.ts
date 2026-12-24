@@ -1,5 +1,17 @@
-// md5:e0c6aac9befc166f533f6ac7c3b9a30a true
-import type { ConstrHrefProps } from '@dxtmicha/functional';
+// md5:29d78b191004bcba8b6a13713c2aadc6
+import type { ConstrHrefProps } from '@dxtmisha/functional';
+import type { IconPropsBasic, IconTrailingPropsInclude } from '../Icon';
+import type { ProgressPropsBasic, ProgressPropsInclude } from '../Progress';
+import type { SkeletonPropsInclude } from '../Skeleton';
+import type { LabelProps } from '../../types/labelTypes';
+import type { EnabledProps } from '../../types/enabledTypes';
+import type { EventClickProps } from '../../types/eventClickTypes';
+import type { AriaLabelPropsInclude } from '../../types/ariaTypes';
+/**
+ * Type describing token properties for Button.
+ *
+ * Тип, описывающий свойства токенов для Button.
+ */
 type ButtonPropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -8,17 +20,32 @@ type ButtonPropsToken = {
     adaptive?: 'iconAlways' | 'block' | 'auto';
     container?: boolean;
     inverse?: boolean;
+    inverseContrast?: boolean;
     grid?: boolean;
     textAlign?: 'left' | 'center' | 'right';
     labelDir?: 'ltr' | 'rtl';
 };
-/** Button base properties with icon, progress, skeleton, click, href, and aria support. @keywords button props base href icon progress skeleton */
+/**
+ * Type describing basic properties for the Button component.
+ *
+ * Тип, описывающий базовые свойства компонента Button.
+ */
 export type ButtonPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = LabelProps & EnabledProps & IconTrailingPropsInclude<Icon> & ProgressPropsInclude<Progress> & SkeletonPropsInclude & EventClickProps & ConstrHrefProps & AriaLabelPropsInclude & {
-    /** HTML tag for the button container. @keywords button tag html */
+    /** HTML tag for the button container / HTML-тег для контейнера кнопки */
     tag?: 'button' | 'a' | 'span' | string;
-    /** HTML type for the button element. @keywords button type html */
+    /** HTML type for the button element / HTML-тип для элемента кнопки */
     type?: 'button' | 'submit' | 'reset' | string;
 };
+/**
+ * Type describing incoming properties.
+ *
+ * Тип, описывающий входящие свойства.
+ */
 export type ButtonProps = ButtonPropsBasic & ButtonPropsToken;
-/** Default Button property values. @keywords button defaults props */
+/**
+ * Default value for property.
+ *
+ * Значение по умолчанию для свойства.
+ */
 export declare const defaultsButton: {};
+export {};

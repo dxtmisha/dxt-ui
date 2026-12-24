@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/constructor-component-properties-json-and-design-tokens.md",
-  "md5": "4df982c51f120aa7930c43bf10fa80b7",
+  "md5": "0e422592ad9dd78895c3f4042943c38d",
   "name": "Authoring Component `properties.json` (`@dxtmisha/constructor` & UI Libraries)",
   "description": "Authoring properties.json for abstract constructors and inheriting UI components (`main` with `{d.<name>}`, key prefixes, `link|*`, `mixin|*`, `_type`/`_default`/`_prop` flags, calc() tokens). Use whenever creating or editing a component properties.json or regenerating code via `npm run ui` / `npm run constructor`."
 }

@@ -198,7 +198,7 @@ const formatSlotPropsSummary = (slotProps: ListGroupSlotsPropsInclude): string =
 
       <D1Group label="Blocked & Disabled Trigger">
         <DemoBox>
-          <D1ListGroup>
+          <D1ListGroup disabled>
             <template #head="{ open }">
               <D1ListItem
                 label="Disabled Group Header"

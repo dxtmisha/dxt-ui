@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
@@ -9,19 +9,78 @@ import DemoValue from '../../components/DemoValue.vue'
 const isVisible = ref<boolean>(true)
 const contentWidth = ref<number>(1200)
 const lifecycleMounted = ref<boolean>(true)
+const contextScrollLeft = ref<number>(0)
+const stickyScrollLeft = ref<number>(0)
+const mainWrapperRef = ref<HTMLElement | null>(null)
+
+const columnCount = computed<number>(() => (contentWidth.value === 1800 ? 12 : 8))
+const columns = computed<number[]>(() => Array.from({ length: columnCount.value }, (_, index) => index + 1))
+const rows = Array.from({ length: 18 }, (_, index) => index + 1)
+
+const getElements = (): { context: HTMLElement | null, scroll: HTMLElement | null } => {
+  const root = mainWrapperRef.value
+  if (!root) {
+    return { context: null, scroll: null }
+  }
+
+  return {
+    context: root.querySelector('.d1-scrollSticky__context'),
+    scroll: root.querySelector('.d1-scrollSticky__scroll')
+  }
+}
+
+const syncReadout = (): void => {
+  const { context, scroll } = getElements()
+  contextScrollLeft.value = Math.round(context?.scrollLeft ?? 0)
+  stickyScrollLeft.value = Math.round(scroll?.scrollLeft ?? 0)
+}
 
 const toggleWidth = (): void => {
   contentWidth.value = contentWidth.value === 1200 ? 1800 : 1200
 }
+
+const scrollToX = (targetLeft: number): void => {
+  const { context } = getElements()
+  if (context) {
+    context.scrollLeft = targetLeft
+    syncReadout()
+    requestAnimationFrame(syncReadout)
+  }
+}
+
+const scrollToEnd = (): void => {
+  const { context } = getElements()
+  if (context) {
+    context.scrollLeft = context.scrollWidth - context.clientWidth
+    syncReadout()
+    requestAnimationFrame(syncReadout)
+  }
+}
+
+onMounted(() => {
+  mainWrapperRef.value?.addEventListener('scroll', syncReadout, { passive: true, capture: true })
+  syncReadout()
+})
+
+onBeforeUnmount(() => {
+  mainWrapperRef.value?.removeEventListener('scroll', syncReadout, { capture: true })
+})
 </script>
 
 <template>
   <DemoLinkBlack/>
   <D1Page label="ScrollSticky">
-    <D1Section class="demo-scroll-sticky-page" description="Helper component for horizontal scroll synchronization with sticky positioning">
+    <D1Section
+      class="demo-scroll-sticky-page"
+      description="Sticky horizontal scrollbar synchronized with a tall, wide scrollable container"
+    >
       <D1Group label="Sticky Horizontal Scroll Synchronization">
-        <p>Scroll the page vertically to observe the synchronized horizontal scrollbar sticking to the bottom of the viewport.</p>
-        <DemoFlex>
+        <p>
+          Scroll the page vertically until this tall table fills the viewport — the horizontal scrollbar sticks to the
+          bottom edge of the screen and stays synchronized with the table columns.
+        </p>
+
+        <DemoFlex align="center">
           <D1Button
             :label="isVisible ? 'Hide Sticky Scrollbar' : 'Show Sticky Scrollbar'"
             size="sm"
@@ -34,35 +93,64 @@ const toggleWidth = (): void => {
             outline
             @click="toggleWidth"
           />
+          <D1Button label="Scroll Left (0)" size="sm" text @click="scrollToX(0)"/>
+          <D1Button label="Scroll Middle (300)" size="sm" text @click="scrollToX(300)"/>
+          <D1Button label="Scroll End" size="sm" text @click="scrollToEnd"/>
         </DemoFlex>
-        <DemoValue label="state" :value="{ visible: isVisible, contentWidth }"/>
 
-        <div class="demo-scroll-sticky-page__spacer-top">
-          Scroll down to inspect sticky scrollbar behavior
-        </div>
+        <DemoValue
+          label="state"
+          :value="{
+            visible: isVisible,
+            contentWidth,
+            contextScrollLeft,
+            stickyScrollLeft
+          }"
+        />
 
-        <D1ScrollSticky
-          data-testid="demo-scroll-sticky-main"
-          :visible="isVisible"
-          class="demo-scroll-sticky-page__container"
-        >
-          <template #default="{ onResize }">
-            <div
-              class="demo-scroll-sticky-page__wide-content"
-              :class="{ 'demo-scroll-sticky-page__wide-content--xl': contentWidth === 1800 }"
-            >
-              <h3>Synchronized Horizontal Scroll ({{ contentWidth }}px)</h3>
-              <p>This area exceeds the 480px container width to trigger synchronized horizontal scrolling.</p>
-              <D1Button label="Recalculate Width (onResize)" size="sm" @click="onResize"/>
-              <div class="demo-scroll-sticky-page__banner">
-                Inner scrollable area
+        <div ref="mainWrapperRef">
+          <D1ScrollSticky
+            data-testid="demo-scroll-sticky-main"
+            :visible="isVisible"
+            class="demo-scroll-sticky-page__container"
+          >
+            <template #default="{ onResize }">
+              <div
+                class="demo-scroll-sticky-page__wide-content"
+                :class="{ 'demo-scroll-sticky-page__wide-content--xl': contentWidth === 1800 }"
+              >
+                <div class="demo-scroll-sticky-page__toolbar">
+                  <strong>Synchronized Tall Table ({{ contentWidth }}px, {{ columnCount }} columns × {{ rows.length }} rows)</strong>
+                  <D1Button label="Recalculate Width (onResize)" size="sm" @click="onResize"/>
+                </div>
+
+                <div class="demo-scroll-sticky-page__table">
+                  <div class="demo-scroll-sticky-page__row demo-scroll-sticky-page__row--header">
+                    <div
+                      v-for="column in columns"
+                      :key="`head-${column}`"
+                      class="demo-scroll-sticky-page__cell"
+                    >
+                      Column {{ column }}
+                    </div>
+                  </div>
+                  <div
+                    v-for="row in rows"
+                    :key="`row-${row}`"
+                    class="demo-scroll-sticky-page__row"
+                  >
+                    <div
+                      v-for="column in columns"
+                      :key="`cell-${row}-${column}`"
+                      class="demo-scroll-sticky-page__cell"
+                    >
+                      R{{ row }} · C{{ column }}
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          </template>
-        </D1ScrollSticky>
-
-        <div class="demo-scroll-sticky-page__spacer-bottom">
-          Scroll up to inspect sticky pinning again
+            </template>
+          </D1ScrollSticky>
         </div>
       </D1Group>
 
@@ -74,7 +162,15 @@ const toggleWidth = (): void => {
           <template #context="{ bindsContext }">
             <div v-bind="bindsContext" data-testid="demo-ss-custom-context">
               <div class="demo-scroll-sticky-page__wide-content">
-                Custom #context slot content (1200px wide)
+                <div class="demo-scroll-sticky-page__row demo-scroll-sticky-page__row--header">
+                  <div
+                    v-for="column in 8"
+                    :key="`slot-col-${column}`"
+                    class="demo-scroll-sticky-page__cell"
+                  >
+                    Custom Slot Col {{ column }}
+                  </div>
+                </div>
               </div>
             </div>
           </template>
@@ -94,7 +190,7 @@ const toggleWidth = (): void => {
               aria-label="Horizontally scrollable release table"
             >
               <div class="demo-scroll-sticky-page__wide-content">
-                Focus this scrollable region with Tab and press ArrowLeft / ArrowRight to scroll horizontally.
+                Focus this scrollable region with Tab and press ArrowLeft / ArrowRight to scroll horizontally (1200px wide).
               </div>
             </div>
           </template>
@@ -147,22 +243,10 @@ const toggleWidth = (): void => {
 @use '@dxtmisha/d1/ui-properties' as ui;
 
 .demo-scroll-sticky-page {
-  &__spacer-top {
-    height: 40vh;
-    display: flex;
-    align-items: flex-end;
-    padding-bottom: ui.v('?ref.spacing.4');
-    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
-  }
-
-  &__spacer-bottom {
-    height: 40vh;
-    padding-top: ui.v('?ref.spacing.4');
-    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
-  }
-
   &__container {
-    max-width: 480px;
+    --d1-scrollSticky-scrollHeight: 16px;
+
+    max-width: 520px;
     border-style: solid;
     border-width: ui.v('?sys.spacing.outline');
     @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
@@ -178,15 +262,35 @@ const toggleWidth = (): void => {
     }
   }
 
-  &__banner {
-    height: 220px;
-    @include ui.backgroundColor(ui.v('?sys.palette.primary'), ui.v('?sys.opacity.overlay'));
-    margin-top: ui.v('?ref.spacing.4');
-    border-radius: ui.v('?sys.rounded.md');
+  &__toolbar {
     display: flex;
     align-items: center;
-    justify-content: center;
-    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.high'));
+    gap: ui.v('?ref.spacing.4');
+    margin-bottom: ui.v('?ref.spacing.4');
+  }
+
+  &__table {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 164px;
+    gap: 6px;
+
+    &--header {
+      font-weight: 600;
+    }
+  }
+
+  &__cell {
+    padding: 10px 12px;
+    border-radius: ui.v('?sys.rounded.sm');
+    @include ui.backgroundColor(ui.v('?sys.palette.primary'), ui.v('?sys.opacity.overlay'));
+    white-space: nowrap;
   }
 
   &__narrow {

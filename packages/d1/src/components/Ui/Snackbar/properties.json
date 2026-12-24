@@ -4,20 +4,36 @@
   "paddingX": "{layout.paddingX}",
   "paddingY": "{layout.paddingY}",
   "media|md": {
-    "link|vertical": "{??vertical.bottom}",
-    "link|horizontal": "{??horizontal.right}",
-    "link|origin": "{??origin.rightToLeft}",
+    "&:not([class*=\"??--vertical--\"])": {
+      "link|vertical": "{??vertical.bottom}"
+    },
+    "&:not([class*=\"??--horizontal--\"])": {
+      "link|horizontal": "{??horizontal.right}"
+    },
+    "&:not([class*=\"??--origin--\"])": {
+      "link|origin": "{??origin.rightToLeft}"
+    },
     "link|all": "{??all}",
-    "link|limit": "{??limit.6}"
+    "&:not([class*=\"??--limit--\"])": {
+      "link|limit": "{??limit.6}"
+    }
   },
   "media-max|md": {
-    "link|vertical": "{??vertical.top}",
-    "link|horizontal": "{??horizontal.block}",
-    "link|origin": "{??origin.topToBottom}",
+    "&:not([class*=\"??--vertical--\"])": {
+      "link|vertical": "{??vertical.top}"
+    },
+    "&:not([class*=\"??--horizontal--\"])": {
+      "link|horizontal": "{??horizontal.block}"
+    },
+    "&:not([class*=\"??--origin--\"])": {
+      "link|origin": "{??origin.topToBottom}",
+      "#priority": {
+        "link|origin": "{??origin.bottomToTop}"
+      }
+    },
     "link|all": "{??full}",
-    "link|limit": "{??limit.1}",
-    "#priority": {
-      "link|origin": "{??origin.bottomToTop}"
+    "&:not([class*=\"??--limit--\"])": {
+      "link|limit": "{??limit.1}"
     }
   }
 }

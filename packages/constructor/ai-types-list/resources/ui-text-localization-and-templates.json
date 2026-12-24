@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/ui-text-localization-and-templates.md",
-  "md5": "2b3c2a281ab4c2f44e086063a497ae09",
+  "md5": "95397720c4c27137f23e6ec141f775b6",
   "name": "`TextInclude`, Text Registries & Templates Guide",
   "description": "UI text localization with `TextInclude`, `TextIncludeInstance`, `TextIndex`, and `applyTemplate` placeholders. Use when customizing or translating default component texts, aria-label strings, placeholders and messages, registering global text entries, or formatting text with placeholders."
 }

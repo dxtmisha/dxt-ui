@@ -177,6 +177,41 @@ describe('SnackbarData', () => {
       data.onUnmounted()
     })
 
+    it.each([true, false])('should respect hover during delayed display (still hovering: %s)', (hovering) => {
+      mockVisible = false
+      const container = document.createElement('div')
+      const element = document.createElement('div')
+      element.setAttribute('data-snackbar-item', 'early')
+      container.appendChild(element)
+      const { emits, eventGetter } = createEventFixture()
+      const data = new SnackbarData({}, ref(container), new DesignName('d1.snackbar'), eventGetter)
+
+      data.add({ value: 'early', delay: 1200 })
+      vi.advanceTimersByTime(0)
+      data.pause()
+      if (!hovering) {
+        data.resume()
+      }
+      mockVisible = true
+      vi.advanceTimersByTime(129)
+      expect(emits).toHaveBeenCalledWith('show', 'early', expect.anything())
+
+      if (hovering) {
+        vi.advanceTimersByTime(1800)
+        expect(data.isItem()).toBe(true)
+        data.resume()
+      }
+
+      vi.advanceTimersByTime(1455)
+      expect(element.classList.contains('d1-snackbar--hide')).toBe(false)
+      vi.advanceTimersByTime(1)
+      expect(element.classList.contains('d1-snackbar--hide')).toBe(true)
+      element.dispatchEvent(new Event('transitionend'))
+      expect(data.isItem()).toBe(false)
+      expect(emits).toHaveBeenCalledTimes(2)
+      data.onUnmounted()
+    })
+
     it('should pause and resume auto-close timers for all displayed items', () => {
       const container = document.createElement('div')
       const { emits, eventGetter } = createEventFixture()
@@ -350,6 +385,26 @@ describe('SnackbarData', () => {
       vi.advanceTimersByTime(756)
       expect(itemElement.classList.contains('d1-snackbar--hide')).toBe(true)
 
+      data.onUnmounted()
+    })
+
+    it('should skip occupied generated IDs and replace only explicitly repeated IDs', () => {
+      const { eventGetter } = createEventFixture()
+      const data = new SnackbarData({}, ref(undefined), new DesignName('d1.snackbar'), eventGetter)
+
+      data.add({ value: 'snackbar-item-1', delay: -1, data: { label: 'First' } })
+      data.add({ value: 'snackbar-item-2', delay: -1, data: { label: 'Second' } })
+      data.add({ delay: -1, data: { label: 'Automatic' } })
+
+      expect(data.item.value).toEqual([
+        { value: 'snackbar-item-1', delay: -1, data: { label: 'First' } },
+        { value: 'snackbar-item-2', delay: -1, data: { label: 'Second' } },
+        { value: 'snackbar-item-3', delay: -1, data: { label: 'Automatic' } }
+      ])
+
+      data.add({ value: 'snackbar-item-1', delay: -1, data: { label: 'Updated' } })
+      expect(data.item.value).toHaveLength(3)
+      expect(data.getItemByValue('snackbar-item-1')?.data?.label).toBe('Updated')
       data.onUnmounted()
     })
 

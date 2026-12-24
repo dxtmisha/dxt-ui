@@ -1,51 +1,68 @@
-// md5:0298edb86e7881693625afe4f7ce8cea true
+// md5:73b19318dea575c166dcb3cc75f707e6
 import type { ConstrBind } from '@dxtmisha/functional';
+import type { FieldPatternItemOrFunction } from '../../types/fieldTypes';
+import type { MaskFractionItem, MaskList, MaskMatchItem, MaskSpecialProp, MaskTypeItem } from './basicTypes';
+/** Token properties for Mask / Токен-свойства для Mask */
 type MaskPropsToken = {
     visible?: boolean;
     visiblePartly?: boolean;
     align?: 'center' | 'left' | 'right';
     dir?: 'ltr' | 'rtl';
 };
-/** Basic Mask properties. @keywords mask, props, input, form */
+/** Basic properties for Mask / Базовые свойства для Mask */
 export type MaskPropsBasic = {
-    /** Field name. */
+    /** Value/ Значения */
+    /** Field name/ Имя поля */
     name?: string;
-    /** Current value. */
+    /** Current value/ Текущее значение */
     value?: string | number;
-    /** Default value. */
+    /** Default value/ Значение по умолчанию */
     valueDefault?: string | number;
-    /** Currency code. */
+    /** Currency code/ Код валюты */
     currency?: string;
-    /** Hide currency symbol. */
+    /** Whether to hide the currency symbol/ Скрыт ли символ валюты */
     currencyHide?: boolean;
-    /** Allow only full values. */
+    /** Whether only full values are allowed/ Разрешены ли только полные значения */
     fullOnly?: boolean;
-    /** Mask string or list of masks. */
+    /** Mask string or list of masks/ Строка маски или список масок */
     mask?: MaskList;
-    /** Special mask properties. */
+    /** Special mask properties/ Специальные свойства маски */
     special?: MaskSpecialProp;
-    /** Matching rules. */
+    /** Matching rules/ Правила соответствия */
     match?: MaskMatchItem;
-    /** Save group. */
+    /** Whether to save the group/ Сохранять ли группу */
     groupSave?: boolean;
-    /** Validation pattern. */
+    /** Pattern for validation/ Шаблон для валидации */
     pattern?: FieldPatternItemOrFunction;
-    /** Additional check function. */
+    /** Function for additional checking/ Функция для дополнительной проверки */
     check?: FieldPatternItemOrFunction;
-    /** Fraction part settings. */
+    /** Fraction part settings/ Настройки дробной части */
     fraction?: MaskFractionItem;
-    /** Mask type. */
+    /** Style/ Стили */
+    /** Mask type/ Тип маски */
     type?: MaskTypeItem;
-    /** View representation. */
+    /** Representation view/ Вид представления */
     view?: string;
-    /** Additional input attributes. */
-    inputAttrs?: ConstrBind<Partial<HTMLInputElement>>;
-    /** Representation language. */
+    /** Whether to disable the focus outline on the input element/ Отключать ли контур фокуса у элемента ввода */
+    outlineNone?: boolean;
+    /** Additional attributes for the input element/ Дополнительные атрибуты для элемента ввода */
+    inputAttrs?: ConstrBind<Partial<Omit<HTMLInputElement, 'form'> & {
+        form?: string;
+    }>>;
+    /** Representation language/ Язык представления */
     language?: string;
 };
-/** Incoming Mask properties. @keywords mask, props */
+/**
+ * Type describing incoming properties.
+ *
+ * Тип, описывающий входящие свойства.
+ */
 export type MaskProps = MaskPropsBasic & MaskPropsToken;
-/** Default Mask property values. @keywords mask, defaults */
+/**
+ * Default value for property.
+ *
+ * Значение по умолчанию для свойства.
+ */
 export declare const defaultsMask: {
     visible: boolean;
     special: string;
@@ -53,4 +70,6 @@ export declare const defaultsMask: {
     type: string;
     groupSave: boolean;
     view: string;
+    outlineNone: boolean;
 };
+export {};

@@ -11295,15 +11295,21 @@
             "name": "(min-width: 768px)",
             "type": "media",
             "value": {
-              "transformPreparation": {
-                "name": "--d1-snackbar-transformPreparation",
-                "type": "var",
-                "value": "translateX(calc(64px * #{ui.isDir()}))"
-              },
-              "transformOrigin": {
-                "name": "--d1-snackbar-transformOrigin",
-                "type": "var",
-                "value": "center #{ui.dirRight()}"
+              "&:not([class*=\"??--origin--\"])": {
+                "name": "&:not([class*=\"d1-snackbar--origin--\"])",
+                "type": "scss",
+                "value": {
+                  "transformPreparation": {
+                    "name": "--d1-snackbar-transformPreparation",
+                    "type": "var",
+                    "value": "translateX(calc(64px * #{ui.isDir()}))"
+                  },
+                  "transformOrigin": {
+                    "name": "--d1-snackbar-transformOrigin",
+                    "type": "var",
+                    "value": "center #{ui.dirRight()}"
+                  }
+                }
               }
             }
           },
@@ -11311,24 +11317,30 @@
             "name": "(max-width: calc(768px - 1px))",
             "type": "media-max",
             "value": {
-              "transformPreparation": {
-                "name": "--d1-snackbar-transformPreparation",
-                "type": "var",
-                "value": "translateY(-64px)"
-              },
-              "transformOrigin": {
-                "name": "--d1-snackbar-transformOrigin",
-                "type": "var",
-                "value": "top center"
-              },
-              "priority": {
-                "name": "& .d1-snackbar__priority",
-                "type": "subclass",
+              "&:not([class*=\"??--origin--\"])": {
+                "name": "&:not([class*=\"d1-snackbar--origin--\"])",
+                "type": "scss",
                 "value": {
                   "transformPreparation": {
                     "name": "--d1-snackbar-transformPreparation",
                     "type": "var",
-                    "value": "translateY(64px)"
+                    "value": "translateY(-64px)"
+                  },
+                  "transformOrigin": {
+                    "name": "--d1-snackbar-transformOrigin",
+                    "type": "var",
+                    "value": "top center"
+                  },
+                  "priority": {
+                    "name": "& .d1-snackbar__priority",
+                    "type": "subclass",
+                    "value": {
+                      "transformPreparation": {
+                        "name": "--d1-snackbar-transformPreparation",
+                        "type": "var",
+                        "value": "translateY(64px)"
+                      }
+                    }
                   }
                 }
               }
