@@ -20,7 +20,11 @@ const fillerParagraphs = [
   'Paragraph 4: When disappears mode is enabled, downward scrolling slides the header out of view while upward scrolling reveals it.',
   'Paragraph 5: Threshold values normalize scroll progress between 0 and 1 via CSS custom properties for smooth visual transitions.',
   'Paragraph 6: Deterministic scroll offsets ensure predictable verification across desktop, tablet, and mobile viewports.',
-  'Paragraph 7: Bottom boundary content ensures enough overflow height to test full threshold traversal and disappears hiding.'
+  'Paragraph 7: Bottom boundary content ensures enough overflow height to test full threshold traversal and disappears hiding.',
+  'Paragraph 8: Extended scroll range guarantees that 120px and 200px transform thresholds remain reachable on wide desktop viewports.',
+  'Paragraph 9: Additional vertical content keeps sticky positioning active throughout multi-step scroll down and scroll up sequences.',
+  'Paragraph 10: Consistent line wrapping across Chromium and WebKit ensures reproducible scroll metrics in automated checks.',
+  'Paragraph 11: Final boundary paragraph provides extra overflow buffer beyond the maximum configured transform threshold.'
 ]
 
 const thresholdOptions: readonly number[] = [0, 80, 120, 200]

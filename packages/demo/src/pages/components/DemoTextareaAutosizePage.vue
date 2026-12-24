@@ -326,7 +326,7 @@ const handleFormReset = (): void => {
         <DemoValue label="Event Payload" :value="eventPayload"/>
       </D1Group>
 
-      <D1Group label="Programmatic Expose (getValue)">
+      <D1Group label="Programmatic Expose (getValue, toFocus)">
         <DemoBox>
           <D1TextareaAutosize
             ref="exposeRef"
@@ -338,6 +338,7 @@ const handleFormReset = (): void => {
         </DemoBox>
         <DemoFlex align="center">
           <D1Button label="Read getValue()" size="sm" @click="handleReadExpose"/>
+          <D1Button label="Focus (toFocus)" size="sm" outline @click="exposeRef?.toFocus()"/>
           <D1Button label="Set Multiline" size="sm" outline @click="handleSetMultiline"/>
           <D1Button label="Clear" size="sm" outline @click="handleClearExpose"/>
         </DemoFlex>

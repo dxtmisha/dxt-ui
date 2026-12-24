@@ -11,10 +11,10 @@
 | Максимальный уровень runtime-зависимостей | **7** |
 | Runtime-циклы | **0** |
 | Type-only циклы | **1** (`Collage ↔ CollageItem`) |
-| Код-ревью пройдено (`Grade A`) | **52** / 128 |
+| Код-ревью пройдено (`Grade A`) | **61** / 128 |
 | Код-ревью заблокировано / `Frozen` | **1** (`Cell`) |
-| Визуальное тестирование пройдено (`0 ❌`) | **53** / 128 |
-| Успешно пройдены **оба** (код-ревью + виз. тест) | **52** / 128 |
+| Визуальное тестирование пройдено (`0 ❌`) | **61** / 128 |
+| Успешно пройдены **оба** (код-ревью + виз. тест) | **60** / 128 |
 
 > Порядок сортировки: уровень runtime-зависимостей (`Уровень`), количество прямых runtime-зависимостей, общее количество прямых зависимостей (включая `type-only`), количество транзитивных зависимостей, далее по алфавиту.
 >
@@ -37,15 +37,15 @@
 | 11 | [CropArea](../src/constructors/CropArea) | [✅ A — 100/100](./CropArea/code_review_CropArea_entity.md) | [✅ 10 / ⚠️ 0 / ❌ 0](./CropArea/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 12 | [Divider](../src/constructors/Divider) | [✅ A — 100/100](./Divider/code_review_Divider_entity.md) | [✅ 16 / ⚠️ 4 / ❌ 0](./Divider/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 13 | [DraggableWrapper](../src/constructors/DraggableWrapper) | [✅ A — 100/100](./DraggableWrapper/code_review_DraggableWrapper_entity.md) | [✅ 56 / ⚠️ 4 / ❌ 0](./DraggableWrapper/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
-| 14 | [Dummy](../src/constructors/Dummy) | — | — | — | 0 | 0 | 0 | — | — |
+| 14 | [Dummy](../src/constructors/Dummy) | [✅ A — 100/100](./Dummy/code_review_Dummy_entity.md) | [⚠️ 18 / ⚠️ 2 / ❌ 3](./Dummy/test-report.md) | — | 0 | 0 | 0 | — | — |
 | 15 | [FieldCounter](../src/constructors/FieldCounter) | [✅ A — 99/100](./FieldCounter/code_review_FieldCounter_entity.md) | [✅ 14 / ⚠️ 0 / ❌ 0](./FieldCounter/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 16 | [Form](../src/constructors/Form) | [✅ A — 100/100](./Form/code_review_Form_entity.md) | [✅ 45 / ⚠️ 3 / ❌ 0](./Form/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 17 | [FormattedNumber](../src/constructors/FormattedNumber) | [✅ A — 98/100](./FormattedNumber/code_review_FormattedNumber_entity.md) | [✅ 13 / ⚠️ 1 / ❌ 0](./FormattedNumber/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 18 | [FormattedUnit](../src/constructors/FormattedUnit) | [✅ A — 95/100](./FormattedUnit/code_review_FormattedUnit_entity.md) | [✅ 16 / ⚠️ 1 / ❌ 0](./FormattedUnit/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 19 | [Grid](../src/constructors/Grid) | [✅ A — 96/100](./Grid/code_review_Grid_entity.md) | [✅ 13 / ⚠️ 0 / ❌ 0](./Grid/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 20 | [GridItem](../src/constructors/GridItem) | [✅ A — 98/100](./GridItem/code_review_GridItem_entity.md) | [✅ 15 / ⚠️ 0 / ❌ 0](./GridItem/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
-| 21 | [Headroom](../src/constructors/Headroom) | — | — | — | 0 | 0 | 0 | — | — |
-| 22 | [HorizontalScroll](../src/constructors/HorizontalScroll) | — | — | — | 0 | 0 | 0 | — | — |
+| 21 | [Headroom](../src/constructors/Headroom) | [✅ A — 100/100](./Headroom/code_review_Headroom_entity.md) | [✅ 15 / ⚠️ 0 / ❌ 0](./Headroom/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
+| 22 | [HorizontalScroll](../src/constructors/HorizontalScroll) | [✅ A — 100/100](./HorizontalScroll/code_review_HorizontalScroll_entity.md) | [✅ 12 / ⚠️ 1 / ❌ 0](./HorizontalScroll/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 23 | [Image](../src/constructors/Image) | [✅ A — 99/100](./Image/code_review_Image_entity.md) | [✅ 18 / ⚠️ 1 / ❌ 0](./Image/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 24 | [InputFile](../src/constructors/InputFile) | — | — | — | 0 | 0 | 0 | — | — |
 | 25 | [Mask](../src/constructors/Mask) | [✅ A — 99/100](./Mask/code_review_Mask_entity.md) | [✅ 16 / ⚠️ 1 / ❌ 0](./Mask/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
@@ -53,15 +53,15 @@
 | 27 | [MotionFlip](../src/constructors/MotionFlip) | [✅ A — 100/100](./MotionFlip/code_review_MotionFlip_entity.md) | [✅ 17 / ⚠️ 1 / ❌ 0](./MotionFlip/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 28 | [MotionSticky](../src/constructors/MotionSticky) | [✅ A — 100/100](./MotionSticky/code_review_MotionSticky_entity.md) | [✅ 20 / ⚠️ 4 / ❌ 0](./MotionSticky/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 29 | [Progress](../src/constructors/Progress) | — | — | — | 0 | 0 | 0 | — | — |
-| 30 | [Ripple](../src/constructors/Ripple) | — | — | — | 0 | 0 | 0 | — | — |
+| 30 | [Ripple](../src/constructors/Ripple) | [✅ A — 100/100](./Ripple/code_review_Ripple_entity.md) | [✅ 10 / ⚠️ 0 / ❌ 0](./Ripple/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 31 | [Scrollbar](../src/constructors/Scrollbar) | — | — | — | 0 | 0 | 0 | — | — |
 | 32 | [ScrollSticky](../src/constructors/ScrollSticky) | — | — | — | 0 | 0 | 0 | — | — |
 | 33 | [SelectableArea](../src/constructors/SelectableArea) | — | — | — | 0 | 0 | 0 | — | — |
-| 34 | [Skeleton](../src/constructors/Skeleton) | — | — | — | 0 | 0 | 0 | — | — |
-| 35 | [TextareaAutosize](../src/constructors/TextareaAutosize) | — | — | — | 0 | 0 | 0 | — | — |
-| 36 | [TextDescription](../src/constructors/TextDescription) | — | — | — | 0 | 0 | 0 | — | — |
-| 37 | [TextLabel](../src/constructors/TextLabel) | — | — | — | 0 | 0 | 0 | — | — |
-| 38 | [PageArea](../src/constructors/PageArea) | — | — | — | 0 | 0 (+1 type) | 5 | 0 | `Block` *(type)* |
+| 34 | [Skeleton](../src/constructors/Skeleton) | [✅ A — 100/100](./Skeleton/code_review_Skeleton_entity.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./Skeleton/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
+| 35 | [TextareaAutosize](../src/constructors/TextareaAutosize) | [✅ A — 100/100](./TextareaAutosize/code_review_TextareaAutosize_entity.md) | [✅ 13 / ⚠️ 0 / ❌ 0](./TextareaAutosize/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
+| 36 | [TextDescription](../src/constructors/TextDescription) | [✅ A — 100/100](./TextDescription/code_review_TextDescription_entity.md) | [✅ 9 / ⚠️ 0 / ❌ 0](./TextDescription/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
+| 37 | [TextLabel](../src/constructors/TextLabel) | [✅ A — 100/100](./TextLabel/code_review_TextLabel_entity.md) | [✅ 9 / ⚠️ 0 / ❌ 0](./TextLabel/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
+| 38 | [PageArea](../src/constructors/PageArea) | [✅ A — 100/100](./PageArea/code_review_PageArea_entity.md) | [✅ 9 / ⚠️ 0 / ❌ 0](./PageArea/test-report.md) | ✅ | 0 | 0 (+1 type) | 5 | 0 | `Block` *(type)* |
 | 39 | [Actions](../src/constructors/Actions) | [✅ A — 99/100](./code_review_Actions.md) | [✅ 17 / ⚠️ 0 / ❌ 0](./Actions/test-report.md) | ✅ | 0 | 0 (+1 type) | 6 | 0 | `Button` *(type)* |
 | 40 | [ChipGroup](../src/constructors/ChipGroup) | — | — | — | 0 | 0 (+1 type) | 7 | 0 (+1 type) | `Chip` *(type)* |
 | 41 | [Collage](../src/constructors/Collage) | [✅ A — 100/100](./code_review_Collage.md) | [✅ 13 / ⚠️ 2 / ❌ 0](./Collage/test-report.md) | ✅ | 0 | 0 (+1 type) | 8 | 0 | `CollageItem` *(type)* |

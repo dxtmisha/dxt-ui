@@ -75,9 +75,11 @@ describe('TextareaAutosizeDesign', () => {
       expect(textarea?.classList.contains('d1-textareaAutosize--autosize')).toBe(true)
       expect(textarea?.style.getPropertyValue('--d1-textareaAutosize-minHeight')).toBe('64px')
       expect(textarea?.value).toBe('initial text')
-      const { getValue } = exposed
+      const { getValue, toFocus } = exposed
       expect(getValue()).toBe('initial text')
       expect(exposed.elementHtml?.value).toBe(textarea)
+      toFocus()
+      expect(document.activeElement).toBe(textarea)
     } finally {
       app.unmount()
       host.remove()
