@@ -144,7 +144,8 @@ describe('CmsAuthPasswordReset', () => {
       expect(requestResult).toEqual({
         accepted: true,
         channel: CmsPasswordResetChannel.email,
-        expiresInMs: 30 * 60 * 1000
+        expiresInMs: 30 * 60 * 1000,
+        resendAfterMs: expect.any(Number)
       })
       expect(sentEmails).toHaveLength(1)
       expect(sentEmails[0]?.to).toEqual(['alice@example.com'])
@@ -309,7 +310,8 @@ describe('CmsAuthPasswordReset', () => {
       expect(requestResult).toEqual({
         accepted: true,
         channel: CmsPasswordResetChannel.sms,
-        expiresInMs: 10 * 60 * 1000
+        expiresInMs: 10 * 60 * 1000,
+        resendAfterMs: expect.any(Number)
       })
       expect(sentSms).toHaveLength(1)
       expect(sentSms[0]?.to).toEqual(['84901234567'])

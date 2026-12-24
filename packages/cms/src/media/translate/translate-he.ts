@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'הגדר סיסמה חדשה',
   'cms-password_reset-action_have_code': 'כבר יש לי אסימון או קוד',
   'cms-password_reset-action_resend': 'שלח שוב',
+  'cms-password_reset-action_resend_wait': 'שליחה חוזרת בעוד [time]',
   'cms-password_reset-action_back': 'חזור',
   'cms-password_reset-action_start_over': 'איפוס סיסמה נוספת',
   'cms-password_reset-notice_sent_email': 'אם קיים חשבון התואם לאימייל זה, נשלחו הוראות איפוס',
-  'cms-password_reset-notice_sent_sms': 'אם קיים חשבון התואם למספר טלפון זה, נשלח קוד אימות',
+  'cms-password_reset-notice_sent_sms': 'אם קיים חשבון התואם למספר [phone], נשלח קוד אימות',
   'cms-password_reset-success': 'הסיסמה עודכנה בהצלחה',
   'cms-password_reset-error_request': 'שליחת הוראות איפוס הסיסמה נכשלה. נסה שוב',
+  'cms-password_reset-error_resend_locked': 'ניתן לשלוח שוב בעוד [time]',
   'cms-password_reset-error_verify': 'אסימון האיפוס או קוד האימות אינם תקינים או שפג תוקפם',
   'cms-password_reset-error_confirm': 'איפוס הסיסמה נכשל. בדוק את הסיסמה ונסה שוב'
 }

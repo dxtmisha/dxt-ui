@@ -94,6 +94,12 @@
     --sys-color: unset !important;
     --sys-background: var(--sys-color) !important;
     --sys-gradient: var(--sys-color) !important;
+  }
+
+  &--inverseContrast {
+    --sys-color: unset !important;
+    --sys-background: var(--sys-color) !important;
+    --sys-gradient: var(--sys-color) !important;
 
     // The text color of the surroundings becomes the background, so the content color is picked by it
     @include ui.initByCustom('_surface', var(--sys-color));

@@ -1,6 +1,6 @@
 import { uiCreateApp } from '@dxtmisha/nitro-basic/client'
 import { ComponentStorage, Geo, Icons } from '@dxtmisha/functional'
-import { Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
+import { ServerStorage, Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
 import { d1MakeIcons } from '@dxtmisha/d1/media'
 import { registerFileIcons } from '@dxtmisha/media/files'
 import { UsSvg, VnSvg } from '@dxtmisha/media/flags'
@@ -26,7 +26,10 @@ ComponentStorage.addList(cmsComponentList)
 Translate.addSyncByLocation({
   [TRANSLATE_GLOBAL_PREFIX]: translateEn
 })
+// Emulators are registered at import time, before any request context exists / Эмуляторы регистрируются при импорте, когда контекста запроса ещё нет
+ServerStorage.setErrorStatus(true)
 registerEmulators()
+ServerStorage.setErrorStatus(false)
 
 export function createApp() {
   return uiCreateApp(App, {

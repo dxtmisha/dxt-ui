@@ -53,6 +53,10 @@ export interface GeoItem {
   phoneMask?: string | string[]
   /** Name format pattern / Шаблон формата имени */
   nameFormat?: 'fl' | 'fsl' | 'lf' | 'lsf' | string
+  /** ISO 4217 currency code / Код валюты ISO 4217 */
+  currency?: string
+  /** Currency symbol / Символ валюты */
+  currencySymbol?: string
 
   /** Units of measurement configuration / Конфигурация единиц измерения */
   unit?: {

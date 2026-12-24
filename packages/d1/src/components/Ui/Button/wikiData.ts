@@ -27,6 +27,7 @@ const propsNames: StorybookProps = [
   { name: 'iconTurn', type: 'boolean' },
   { name: 'index', type: 'string | number' },
   { name: 'inverse', type: 'boolean' },
+  { name: 'inverseContrast', type: 'boolean' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'label', type: 'NumberOrString' },
   { name: 'labelDir', type: 'string', option: ['ltr', 'rtl'] },

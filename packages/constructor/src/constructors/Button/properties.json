@@ -69,6 +69,7 @@
     }
   },
   "~inverse": {},
+  "~inverseContrast": {},
   "~grid": {},
   "~textAlign": {
     "left": {

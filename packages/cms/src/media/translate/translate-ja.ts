@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': '新しいパスワードを設定',
   'cms-password_reset-action_have_code': 'トークンまたはコードをすでにお持ちの場合',
   'cms-password_reset-action_resend': '再送信',
+  'cms-password_reset-action_resend_wait': '[time] 後に再送信',
   'cms-password_reset-action_back': '戻る',
   'cms-password_reset-action_start_over': '別のパスワードをリセット',
   'cms-password_reset-notice_sent_email': '該当するアカウントがある場合、リセット手順をメールで送信しました',
-  'cms-password_reset-notice_sent_sms': '該当するアカウントがある場合、確認コードをSMSで送信しました',
+  'cms-password_reset-notice_sent_sms': '[phone] に該当するアカウントがある場合、確認コードをSMSで送信しました',
   'cms-password_reset-success': 'パスワードが正常に更新されました',
   'cms-password_reset-error_request': 'リセット手順の送信に失敗しました。もう一度お試しください',
+  'cms-password_reset-error_resend_locked': '[time] 後に再送信できます',
   'cms-password_reset-error_verify': 'リセットトークンまたは確認コードが無効か期限切れです',
   'cms-password_reset-error_confirm': 'パスワードのリセットに失敗しました。パスワードを確認してもう一度お試しください'
 }

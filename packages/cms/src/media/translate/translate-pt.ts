@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'Definir nova senha',
   'cms-password_reset-action_have_code': 'Já tenho um token ou código',
   'cms-password_reset-action_resend': 'Reenviar',
+  'cms-password_reset-action_resend_wait': 'Reenviar em [time]',
   'cms-password_reset-action_back': 'Voltar',
   'cms-password_reset-action_start_over': 'Redefinir outra senha',
   'cms-password_reset-notice_sent_email': 'Se houver uma conta para este e-mail, as instruções foram enviadas',
-  'cms-password_reset-notice_sent_sms': 'Se houver uma conta para este telefone, um código de verificação foi enviado',
+  'cms-password_reset-notice_sent_sms': 'Se houver uma conta para o telefone [phone], um código de verificação foi enviado',
   'cms-password_reset-success': 'Senha atualizada com sucesso',
   'cms-password_reset-error_request': 'Falha ao enviar as instruções de redefinição. Tente novamente',
+  'cms-password_reset-error_resend_locked': 'Você poderá enviar novamente em [time]',
   'cms-password_reset-error_verify': 'Token de redefinição ou código de verificação inválido ou expirado',
   'cms-password_reset-error_confirm': 'Falha ao redefinir a senha. Verifique sua senha e tente novamente'
 }

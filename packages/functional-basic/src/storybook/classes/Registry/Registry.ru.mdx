@@ -1,0 +1,55 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Classes/Registry - Глобальный реестр (Static)'/>
+
+# Класс Registry
+
+Статическая обёртка над единым глобальным экземпляром синглтона `RegistryInstance`. Хранит глобальные настройки приложения и исполняемые записи с уникальным `id` и группой `group`.
+
+Реестр **намеренно является общим для всего серверного процесса** (включая SSR-запросы). Не храните в `Registry` данные конкретного пользователя или запроса — для изоляции используйте `ServerStorage` или отдельный экземпляр `RegistryInstance`.
+
+## Связь с RegistryInstance
+
+Все статические методы делегируют вызовы единому экземпляру `Registry.getItem()`, который лениво создаёт и возвращает `RegistryInstance`.
+
+## Методы
+
+### Проверка и доступ
+- `is(id: RegistryId): boolean` — Проверяет, существует ли запись и активна ли она сейчас.
+- `has(id: RegistryId, includeInactive?: boolean): boolean` — Проверяет наличие записи с указанным `id` (по умолчанию учитывает неактивные записи; `includeInactive = true`).
+- `hasGroup(group: RegistryGroup, includeInactive?: boolean): boolean` — Проверяет наличие хотя бы одной записи для `group`.
+- `get<Data = Record<string, unknown>, Result = unknown>(id: RegistryId, includeInactive?: boolean): RegistryItem<Data, Result> | undefined` — Возвращает запись по `id`.
+- `getByGroup<Data = Record<string, unknown>, Result = unknown>(group: RegistryGroup, includeInactive?: boolean): RegistryItem<Data, Result>[]` — Возвращает записи группы `group`, отсортированные по убыванию приоритета.
+- `getItem(): RegistryInstance` — Возвращает глобальный экземпляр синглтона `RegistryInstance`.
+- `getList<Data = Record<string, unknown>, Result = unknown>(includeInactive?: boolean): RegistryItem<Data, Result>[]` — Возвращает поверхностную копию записей, отсортированных по убыванию приоритета.
+
+### Регистрация и очистка
+- `add<Data = Record<string, unknown>, Result = unknown>(item: RegistryItem<Data, Result>): void` — Добавляет запись или заменяет существующую с тем же `id`.
+- `addCallback(callback: RegistryChangeCallback): void` — Регистрирует функцию обратного вызова, вызываемую при каждом фактическом изменении (`'add' | 'addList' | 'remove' | 'removeByGroup' | 'reset'`); повторные ссылки игнорируются.
+- `addList<Data = Record<string, unknown>, Result = unknown>(items: ReadonlyArray<RegistryItem<Data, Result>>): void` / `addList(items: ReadonlyArray<RegistryItem<unknown, unknown>>): void` — Добавляет несколько однотипных или разнородных записей, заменяя совпадающие `id`.
+- `remove(id: RegistryId): void` — Удаляет запись по `id`.
+- `removeByGroup(group: RegistryGroup): void` — Удаляет все записи группы `group`.
+- `removeCallback(callback: RegistryChangeCallback): void` — Отменяет регистрацию слушателя изменений.
+- `reset(): void` — Удаляет все записи из глобального реестра, сохраняя зарегистрированные слушатели изменений.
+
+### Выполнение
+- `execute<Result = unknown>(id: RegistryId): Result | undefined` — Выполняет активную запись по `id`, передавая `item.data` в `item.execute`.
+- `executeByGroup<Result = unknown>(group: RegistryGroup): Result[]` — Выполняет все активные записи группы `group` в порядке убывания приоритета.
+
+## Примеры
+
+```typescript
+import { Registry } from '@dxtmisha/functional-basic'
+
+Registry.add({
+  id: 'theme-default',
+  group: 'settings',
+  priority: 800,
+  data: { mode: 'dark' },
+  isActive: data => Boolean(data?.mode),
+  execute: data => data?.mode
+})
+
+const mode = Registry.execute<string>('theme-default')
+const settings = Registry.getByGroup('settings')
+```

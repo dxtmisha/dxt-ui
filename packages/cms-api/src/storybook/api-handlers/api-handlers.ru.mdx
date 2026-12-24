@@ -10,7 +10,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 `executeCmsApi` безопасно выполняет синхронную или асинхронную функцию и возвращает `CmsApiResponse<T>`:
 - **Успех**: `{ status: 'success', data }`
-- **Ошибка**: `{ status: 'error', code, message }` (преобразуется через `toApiErrorResponse`)
+- **Ошибка**: `{ status: 'error', code, message, retryAfterMs? }` (преобразуется через `toApiErrorResponse`)
 
 ```ts
 import { executeCmsApi } from '@dxtmisha/cms-api'

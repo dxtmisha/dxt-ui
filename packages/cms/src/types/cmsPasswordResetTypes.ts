@@ -17,6 +17,8 @@ export interface CmsPasswordResetRequestData {
   channel: CmsPasswordResetChannel
   /** Token or code lifetime in milliseconds / Время жизни токена или кода в миллисекундах */
   expiresInMs: number
+  /** Delay before another send is accepted / Пауза до следующей отправки */
+  resendAfterMs?: number
 }
 
 /** Email verification payload (`POST /auth/password-reset/verify`) / Данные проверки для канала email (`POST /auth/password-reset/verify`) */

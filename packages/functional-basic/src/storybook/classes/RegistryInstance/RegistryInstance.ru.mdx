@@ -1,0 +1,70 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional-basic/Classes/RegistryInstance - Экземпляр глобального реестра'/>
+
+# Класс RegistryInstance
+
+`RegistryInstance` хранит и выполняет приоритизированные записи, сгруппированные по `group` и уникально идентифицируемые по `id`. Каждая запись может содержать произвольные данные `data`, необязательную функцию проверки активности `isActive` (по умолчанию `true`), числовой приоритет `priority` (по умолчанию `500`) и необязательную функцию выполнения `execute`, получающую `data`.
+
+Вы можете создавать отдельные экземпляры `RegistryInstance`, когда нужны изолированные реестры, или использовать статический фасад `Registry` для единого экземпляра на процесс.
+
+## Ключевые особенности
+
+- **Уникальные ID и группировка** — поиск, выполнение и удаление записей по уникальному `id` или по `group`.
+- **Сортировка по приоритету** — записи сортируются по убыванию `priority` (чем выше значение, тем раньше); при равном приоритете сохраняется порядок добавления.
+- **Динамическая проверка активности** — `isActive(data)` вычисляется при чтении и выполнении (если не передана, запись считается активной).
+- **Цепочка вызовов** — методы изменения возвращают `this`.
+
+## Инициализация
+
+Для создания экземпляра вызовите `new RegistryInstance(items)`.
+
+**Параметры:**
+- `items?: ReadonlyArray<RegistryItem<unknown, unknown>>` — необязательный начальный список записей.
+
+```typescript
+import { RegistryInstance } from '@dxtmisha/functional-basic'
+
+const registry = new RegistryInstance([
+  {
+    id: 'feature-analytics',
+    group: 'analytics',
+    priority: 100,
+    data: { provider: 'ga' },
+    execute: data => console.log('Init:', data?.provider)
+  }
+])
+```
+
+## Методы
+
+### Проверка и доступ
+- `is(id: RegistryId): boolean` — Проверяет, существует ли запись и активна ли она сейчас.
+- `has(id: RegistryId, includeInactive?: boolean): boolean` — Проверяет наличие записи с указанным `id` (по умолчанию учитывает неактивные записи; `includeInactive = true`).
+- `hasGroup(group: RegistryGroup, includeInactive?: boolean): boolean` — Проверяет наличие хотя бы одной записи для `group`.
+- `get<Data = Record<string, unknown>, Result = unknown>(id: RegistryId, includeInactive?: boolean): RegistryItem<Data, Result> | undefined` — Возвращает запись по `id` (по умолчанию только активную).
+- `getByGroup<Data = Record<string, unknown>, Result = unknown>(group: RegistryGroup, includeInactive?: boolean): RegistryItem<Data, Result>[]` — Возвращает записи группы, отсортированные по убыванию приоритета.
+- `getList<Data = Record<string, unknown>, Result = unknown>(includeInactive?: boolean): RegistryItem<Data, Result>[]` — Возвращает поверхностную копию записей, отсортированных по убыванию приоритета.
+
+### Регистрация и очистка
+- `add<Data = Record<string, unknown>, Result = unknown>(item: RegistryItem<Data, Result>): this` — Добавляет запись или заменяет существующую с тем же `id`, затем пересортирует список.
+- `addCallback(callback: RegistryChangeCallback): this` — Регистрирует функцию обратного вызова, вызываемую при каждом фактическом изменении (`'add' | 'addList' | 'remove' | 'removeByGroup' | 'reset'`); повторные ссылки игнорируются.
+- `addList<Data = Record<string, unknown>, Result = unknown>(items: ReadonlyArray<RegistryItem<Data, Result>>): this` / `addList(items: ReadonlyArray<RegistryItem<unknown, unknown>>): this` — Добавляет несколько однотипных или разнородных записей, заменяя совпадающие `id`, и выполняет сортировку один раз.
+- `remove(id: RegistryId): this` — Удаляет запись по `id`.
+- `removeByGroup(group: RegistryGroup): this` — Удаляет все записи группы `group`.
+- `removeCallback(callback: RegistryChangeCallback): this` — Отменяет регистрацию слушателя изменений.
+- `reset(): this` — Удаляет все записи из реестра, сохраняя зарегистрированные слушатели изменений.
+
+### Выполнение
+- `execute<Result = unknown>(id: RegistryId): Result | undefined` — Вызывает `item.execute(item.data)`, если запись существует, активна и содержит `execute`.
+- `executeByGroup<Result = unknown>(group: RegistryGroup): Result[]` — Вызывает `item.execute(item.data)` для всех активных исполняемых записей группы `group` в порядке убывания приоритета и возвращает массив результатов.
+
+## Типы
+
+### RegistryItem
+- `id: RegistryId` — обязательный уникальный идентификатор записи (`string`).
+- `group: RegistryGroup` — обязательный идентификатор группы (`string`).
+- `isActive?: (data?: Data) => boolean` — необязательная функция проверки активности (по умолчанию `true`).
+- `priority?: number` — необязательный числовой приоритет (по умолчанию `500`, выше — раньше).
+- `data?: Data` — необязательные произвольные данные, передаваемые в `isActive` и `execute`.
+- `execute?: (data?: Data) => Result` — необязательная функция выполнения, получающая `data`.

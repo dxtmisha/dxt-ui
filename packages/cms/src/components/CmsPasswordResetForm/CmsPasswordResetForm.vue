@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
@@ -26,7 +26,7 @@ defineOptions({
   name: 'CmsPasswordResetForm'
 })
 
-withDefaults(defineProps<CmsPasswordResetFormProps>(), CmsPasswordResetFormDefaults)
+const props = withDefaults(defineProps<CmsPasswordResetFormProps>(), CmsPasswordResetFormDefaults)
 defineEmits<CmsPasswordResetFormEmits>()
 defineSlots<CmsPasswordResetFormSlots>()
 
@@ -54,12 +54,14 @@ const translate = useTranslateRef([
   'cms-password_reset-submit_confirm',
   'cms-password_reset-action_have_code',
   'cms-password_reset-action_resend',
+  'cms-password_reset-action_resend_wait',
   'cms-password_reset-action_back',
   'cms-password_reset-action_start_over',
   'cms-password_reset-notice_sent_email',
   'cms-password_reset-notice_sent_sms',
   'cms-password_reset-success',
   'cms-password_reset-error_request',
+  'cms-password_reset-error_resend_locked',
   'cms-password_reset-error_verify',
   'cms-password_reset-error_confirm'
 ] as const)
@@ -76,6 +78,8 @@ const {
   passwordResetFormError,
   passwordResetFormErrorKey,
   passwordResetFormRequestSent,
+  passwordResetFormResendWait,
+  isPasswordResetFormPhoneCodeSent,
   passwordResetFormLoading,
   isPasswordResetFormEmailChannel,
   isPasswordResetFormRequestStep,
@@ -90,11 +94,22 @@ const {
   updatePasswordResetFormPassword,
   updatePasswordResetFormPasswordConfirm,
   openPasswordResetFormVerify,
+  forcePasswordResetFormStep,
   goBackPasswordResetForm,
   resendPasswordResetForm,
   resetPasswordResetForm,
   submitPasswordResetForm
 } = useCmsPasswordResetForm()
+
+watch(
+  () => props.step,
+  (step) => {
+    if (step) {
+      forcePasswordResetFormStep(step)
+    }
+  },
+  { immediate: true }
+)
 
 /** Localized channel switcher items / Локализованные элементы переключателя каналов */
 const channelList = computed(() => [
@@ -133,7 +148,24 @@ const sectionDescription = computed(() => {
 const noticeSentLabel = computed(() => (
   isPasswordResetFormEmailChannel.value
     ? translate.value['cms-password_reset-notice_sent_email']
-    : translate.value['cms-password_reset-notice_sent_sms']
+    : applyTemplate(
+        translate.value['cms-password_reset-notice_sent_sms'],
+        // The isolate keeps the number left-to-right inside RTL text / Изоляция сохраняет порядок цифр номера в RTL-тексте
+        { phone: `\u2066${passwordResetFormPhone.value}\u2069` }
+      )
+))
+
+/** Resend link label, with the countdown while locked / Подпись ссылки повтора, с отсчётом во время блокировки */
+const resendLabel = computed(() => (
+  passwordResetFormResendWait.value
+    ? applyTemplate(translate.value['cms-password_reset-action_resend_wait'], { time: passwordResetFormResendWait.value })
+    : translate.value['cms-password_reset-action_resend']
+))
+
+/** Error banner label / Текст баннера ошибки */
+const errorLabel = computed(() => applyTemplate(
+  translate.value[passwordResetFormErrorKey.value],
+  { time: passwordResetFormResendWait.value }
 ))
 
 /** Submit button label matching the active step / Подпись кнопки отправки для текущего шага */
@@ -169,6 +201,17 @@ const passwordMinLengthMessage = computed(() => applyTemplate(
     @submit="submitPasswordResetForm"
   >
     <CmsComponentOutlet
+      v-if="isPasswordResetFormVerifyStep || isPasswordResetFormConfirmStep"
+      name="link"
+      class="cms-password-reset-form__back"
+      :props="{
+        label: translate['cms-password_reset-action_back'],
+        disabled: passwordResetFormLoading
+      }"
+      @click="goBackPasswordResetForm"
+    />
+
+    <CmsComponentOutlet
       name="section"
       :props="{
         label: translate['cms-password_reset-title'],
@@ -176,7 +219,7 @@ const passwordMinLengthMessage = computed(() => applyTemplate(
       }"
     >
       <CmsComponentOutlet
-        v-if="isPasswordResetFormRequestStep || isPasswordResetFormVerifyStep"
+        v-if="isPasswordResetFormRequestStep"
         name="segment-control"
         class="cms-password-reset-form__channel"
         :aria-label="translate['cms-password_reset-channel_aria']"
@@ -222,6 +265,7 @@ const passwordMinLengthMessage = computed(() => applyTemplate(
             :code-length="CMS_PASSWORD_RESET_SMS_CODE_LENGTH"
             :loading="passwordResetFormLoading"
             :request-sent="passwordResetFormRequestSent"
+            :phone-code-sent="isPasswordResetFormPhoneCodeSent"
             :notice-sent-label="noticeSentLabel"
             :token-label="translate['cms-password_reset-token']"
             :phone-label="translate['cms-password_reset-phone']"
@@ -266,7 +310,7 @@ const passwordMinLengthMessage = computed(() => applyTemplate(
         role="alert"
         aria-live="polite"
         :props="{
-          label: translate[passwordResetFormErrorKey]
+          label: errorLabel
         }"
       />
 
@@ -275,11 +319,10 @@ const passwordMinLengthMessage = computed(() => applyTemplate(
         :step="activeActionsStep"
         :submit-label="submitLabel"
         :have-code-label="translate['cms-password_reset-action_have_code']"
-        :back-label="translate['cms-password_reset-action_back']"
-        :resend-label="translate['cms-password_reset-action_resend']"
+        :resend-label="resendLabel"
+        :resend-disabled="!!passwordResetFormResendWait"
         :loading="passwordResetFormLoading"
         @open-verify="openPasswordResetFormVerify"
-        @back="goBackPasswordResetForm"
         @resend="resendPasswordResetForm"
       />
     </CmsComponentOutlet>

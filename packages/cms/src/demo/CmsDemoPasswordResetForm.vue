@@ -16,11 +16,38 @@ defineOptions({
   <D1Section label="CmsPasswordResetForm">
     <D1Block>
       <D1Grid>
-        <D1GridItem base="12" sm="12" md="6" lg="5">
+        <D1GridItem base="12" sm="12" md="4" lg="4">
           <DxtTestShowcaseItem
             label="Default password reset form"
             description="Multi-step password reset flow supporting email tokens and SMS OTP verification codes"
             :component="CmsPasswordResetForm"
+            name="CmsPasswordResetForm"
+          />
+        </D1GridItem>
+        <D1GridItem base="12" sm="12" md="4" lg="4">
+          <DxtTestShowcaseItem
+            label="Step: verify"
+            description="Email token or SMS code input"
+            :component="CmsPasswordResetForm"
+            :binds="{ step: 'verify' }"
+            name="CmsPasswordResetForm"
+          />
+        </D1GridItem>
+        <D1GridItem base="12" sm="12" md="4" lg="4">
+          <DxtTestShowcaseItem
+            label="Step: confirm"
+            description="New password and confirmation inputs"
+            :component="CmsPasswordResetForm"
+            :binds="{ step: 'confirm' }"
+            name="CmsPasswordResetForm"
+          />
+        </D1GridItem>
+        <D1GridItem base="12" sm="12" md="4" lg="4">
+          <DxtTestShowcaseItem
+            label="Step: success"
+            description="Success notice with restart action"
+            :component="CmsPasswordResetForm"
+            :binds="{ step: 'success' }"
             name="CmsPasswordResetForm"
           />
         </D1GridItem>

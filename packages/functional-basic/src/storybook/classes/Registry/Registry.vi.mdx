@@ -1,0 +1,55 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Classes/Registry - Sổ đăng ký toàn cục (Static)'/>
+
+# Lớp Registry
+
+Lớp bao tĩnh cho một thực thể singleton `RegistryInstance` duy nhất trên toàn tiến trình. Lưu trữ các thiết lập toàn cục của ứng dụng và các bản ghi có thể thực thi, được định danh bằng `id` duy nhất và gom nhóm theo `group`.
+
+Sổ đăng ký này **được chia sẻ có chủ đích trên toàn bộ tiến trình máy chủ** (bao gồm các yêu cầu SSR). Không lưu dữ liệu riêng theo người dùng hoặc yêu cầu trong `Registry`; dùng `ServerStorage` hoặc một `RegistryInstance` riêng khi cần cách ly.
+
+## Mối quan hệ với RegistryInstance
+
+Tất cả phương thức tĩnh ủy quyền trực tiếp cho `Registry.getItem()`, vốn khởi tạo lười và trả về một `RegistryInstance` dùng chung duy nhất.
+
+## Phương thức
+
+### Kiểm tra & Truy cập
+- `is(id: RegistryId): boolean` — Kiểm tra bản ghi có tồn tại và đang hoạt động hay không.
+- `has(id: RegistryId, includeInactive?: boolean): boolean` — Kiểm tra bản ghi có `id` có tồn tại không (mặc định tính cả bản ghi không hoạt động; `includeInactive = true`).
+- `hasGroup(group: RegistryGroup, includeInactive?: boolean): boolean` — Kiểm tra có bản ghi nào thuộc `group` không.
+- `get<Data = Record<string, unknown>, Result = unknown>(id: RegistryId, includeInactive?: boolean): RegistryItem<Data, Result> | undefined` — Trả về bản ghi theo `id`.
+- `getByGroup<Data = Record<string, unknown>, Result = unknown>(group: RegistryGroup, includeInactive?: boolean): RegistryItem<Data, Result>[]` — Trả về các bản ghi thuộc `group`, sắp xếp theo độ ưu tiên giảm dần.
+- `getItem(): RegistryInstance` — Trả về thực thể singleton toàn cục `RegistryInstance`.
+- `getList<Data = Record<string, unknown>, Result = unknown>(includeInactive?: boolean): RegistryItem<Data, Result>[]` — Trả về bản sao nông các bản ghi đã sắp xếp theo độ ưu tiên giảm dần.
+
+### Đăng ký & Dọn dẹp
+- `add<Data = Record<string, unknown>, Result = unknown>(item: RegistryItem<Data, Result>): void` — Thêm bản ghi hoặc thay thế bản ghi cùng `id`.
+- `addCallback(callback: RegistryChangeCallback): void` — Đăng ký hàm callback được gọi khi có thay đổi thực tế (`'add' | 'addList' | 'remove' | 'removeByGroup' | 'reset'`); tham chiếu trùng lặp sẽ bị bỏ qua.
+- `addList<Data = Record<string, unknown>, Result = unknown>(items: ReadonlyArray<RegistryItem<Data, Result>>): void` / `addList(items: ReadonlyArray<RegistryItem<unknown, unknown>>): void` — Thêm nhiều bản ghi đồng nhất hoặc không đồng nhất, thay thế các `id` trùng.
+- `remove(id: RegistryId): void` — Xóa bản ghi theo `id`.
+- `removeByGroup(group: RegistryGroup): void` — Xóa tất cả bản ghi thuộc `group`.
+- `removeCallback(callback: RegistryChangeCallback): void` — Hủy đăng ký hàm theo dõi thay đổi.
+- `reset(): void` — Xóa tất cả bản ghi khỏi sổ đăng ký toàn cục nhưng giữ nguyên các callback đã đăng ký.
+
+### Thực thi
+- `execute<Result = unknown>(id: RegistryId): Result | undefined` — Thực thi bản ghi đang hoạt động theo `id` bằng cách truyền `item.data` vào `item.execute`.
+- `executeByGroup<Result = unknown>(group: RegistryGroup): Result[]` — Thực thi tất cả bản ghi đang hoạt động trong `group` theo thứ tự độ ưu tiên giảm dần.
+
+## Ví dụ
+
+```typescript
+import { Registry } from '@dxtmisha/functional-basic'
+
+Registry.add({
+  id: 'theme-default',
+  group: 'settings',
+  priority: 800,
+  data: { mode: 'dark' },
+  isActive: data => Boolean(data?.mode),
+  execute: data => data?.mode
+})
+
+const mode = Registry.execute<string>('theme-default')
+const settings = Registry.getByGroup('settings')
+```

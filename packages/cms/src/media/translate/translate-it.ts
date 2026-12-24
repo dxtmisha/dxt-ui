@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'Imposta nuova password',
   'cms-password_reset-action_have_code': 'Ho già un token o un codice',
   'cms-password_reset-action_resend': 'Invia di nuovo',
+  'cms-password_reset-action_resend_wait': 'Invia di nuovo tra [time]',
   'cms-password_reset-action_back': 'Indietro',
   'cms-password_reset-action_start_over': 'Reimposta un’altra password',
   'cms-password_reset-notice_sent_email': 'Se esiste un account associato a questa email, le istruzioni sono state inviate',
-  'cms-password_reset-notice_sent_sms': 'Se esiste un account associato a questo numero, è stato inviato un codice di verifica',
+  'cms-password_reset-notice_sent_sms': 'Se esiste un account associato al numero [phone], è stato inviato un codice di verifica',
   'cms-password_reset-success': 'Password aggiornata con successo',
   'cms-password_reset-error_request': 'Impossibile inviare le istruzioni di reimpostazione. Riprova',
+  'cms-password_reset-error_resend_locked': 'Potrai inviare di nuovo tra [time]',
   'cms-password_reset-error_verify': 'Token di reimpostazione o codice di verifica non valido o scaduto',
   'cms-password_reset-error_confirm': 'Impossibile reimpostare la password. Controlla la password e riprova'
 }

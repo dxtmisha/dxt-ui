@@ -31,7 +31,6 @@ describe('useCmsPasswordResetForm', () => {
 
     form.updatePasswordResetFormEmail('admin@example.com')
     form.passwordResetFormError.value = true
-    form.passwordResetFormRequestSent.value = true
 
     form.updatePasswordResetFormChannel('sms')
     expect(form.passwordResetFormChannel.value).toBe('sms')
@@ -80,6 +79,11 @@ describe('useCmsPasswordResetForm', () => {
       channel: 'email',
       identifier: 'admin@example.com'
     })
+    expect(form.passwordResetFormRequestSent.value).toBe(true)
+
+    // The notice stays while the token is being verified / Уведомление остаётся во время проверки токена
+    form.updatePasswordResetFormToken('wrong-token')
+    await form.submitPasswordResetForm()
     expect(form.passwordResetFormRequestSent.value).toBe(true)
 
     form.passwordResetFormStep.value = 'confirm'

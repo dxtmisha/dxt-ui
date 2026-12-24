@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'تعيين كلمة المرور الجديدة',
   'cms-password_reset-action_have_code': 'لدي رمز إعادة تعيين أو تحقق بالفعل',
   'cms-password_reset-action_resend': 'إعادة الإرسال',
+  'cms-password_reset-action_resend_wait': 'إعادة الإرسال بعد [time]',
   'cms-password_reset-action_back': 'رجوع',
   'cms-password_reset-action_start_over': 'إعادة تعيين كلمة مرور أخرى',
   'cms-password_reset-notice_sent_email': 'إذا كان هناك حساب مطابق لهذا البريد الإلكتروني فقد تم إرسال التعليمات',
-  'cms-password_reset-notice_sent_sms': 'إذا كان هناك حساب مطابق لرقم الهاتف هذا فقد تم إرسال رمز التحقق',
+  'cms-password_reset-notice_sent_sms': 'إذا كان هناك حساب مطابق للرقم [phone] فقد تم إرسال رمز التحقق',
   'cms-password_reset-success': 'تم تحديث كلمة المرور بنجاح',
   'cms-password_reset-error_request': 'فشل إرسال تعليمات إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى',
+  'cms-password_reset-error_resend_locked': 'يمكنك الإرسال مرة أخرى بعد [time]',
   'cms-password_reset-error_verify': 'رمز إعادة التعيين أو رمز التحقق غير صالح أو منتهي الصلاحية',
   'cms-password_reset-error_confirm': 'فشل إعادة تعيين كلمة المرور. تحقق من كلمة المرور وحاول مرة أخرى'
 }

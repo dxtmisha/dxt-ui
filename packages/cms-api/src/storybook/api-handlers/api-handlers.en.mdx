@@ -10,7 +10,7 @@ All API endpoints in `@dxtmisha/cms-api` follow a unified response envelope and 
 
 `executeCmsApi` wraps any synchronous or asynchronous operation and guarantees a predictable `CmsApiResponse<T>`:
 - **Success**: `{ status: 'success', data }`
-- **Error**: `{ status: 'error', code, message }` (converted via `toApiErrorResponse`)
+- **Error**: `{ status: 'error', code, message, retryAfterMs? }` (converted via `toApiErrorResponse`)
 
 ```ts
 import { executeCmsApi } from '@dxtmisha/cms-api'

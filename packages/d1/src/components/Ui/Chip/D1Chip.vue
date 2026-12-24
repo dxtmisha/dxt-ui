@@ -37,6 +37,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     [`d1-chip--adaptive--${props.adaptive}`]: inArray(propsValues.adaptive, props.adaptive),
     [`d1-chip--container--${props.container}`]: inArray(propsValues.container, props.container),
     'd1-chip--inverse': props.inverse,
+    'd1-chip--inverseContrast': props.inverseContrast,
     'd1-chip--grid': props.grid,
     [`d1-chip--textAlign--${props.textAlign}`]: inArray(propsValues.textAlign, props.textAlign),
     [`d1-chip--labelDir--${props.labelDir}`]: inArray(propsValues.labelDir, props.labelDir),

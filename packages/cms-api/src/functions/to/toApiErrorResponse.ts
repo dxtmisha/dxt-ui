@@ -1,5 +1,7 @@
 import {
   ErrorCenterError,
+  isNumber,
+  isObjectNotArray,
   isString
 } from '@dxtmisha/functional-basic'
 import type { CmsApiErrorResponse } from '../../types/cmsApiTypes'
@@ -22,10 +24,16 @@ export function toApiErrorResponse(
 ): CmsApiErrorResponse {
   let code: string | number = DEFAULT_API_ERROR_CODE
   let message: string
+  let retryAfterMs: number | undefined
 
   if (error instanceof ErrorCenterError) {
     code = error.getCode()
     message = error.getMessage() ?? error.message
+
+    const details: unknown = error.getDetails()
+    if (isObjectNotArray(details) && isNumber(details.retryAfterMs)) {
+      retryAfterMs = Number(details.retryAfterMs)
+    }
   } else if (error instanceof Error) {
     message = error.message || DEFAULT_API_ERROR_MESSAGE
   } else {
@@ -35,6 +43,7 @@ export function toApiErrorResponse(
   return {
     status: 'error',
     code,
-    message
+    message,
+    ...(retryAfterMs === undefined ? {} : { retryAfterMs })
   }
 }

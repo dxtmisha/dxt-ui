@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'Зберегти новий пароль',
   'cms-password_reset-action_have_code': 'У мене вже є токен або код',
   'cms-password_reset-action_resend': 'Надіслати повторно',
+  'cms-password_reset-action_resend_wait': 'Надіслати знову через [time]',
   'cms-password_reset-action_back': 'Назад',
   'cms-password_reset-action_start_over': 'Скинути інший пароль',
   'cms-password_reset-notice_sent_email': 'Якщо обліковий запис із таким email існує, інструкції надіслано',
-  'cms-password_reset-notice_sent_sms': 'Якщо обліковий запис із таким номером існує, код підтвердження надіслано',
+  'cms-password_reset-notice_sent_sms': 'Якщо обліковий запис із номером [phone] існує, код підтвердження надіслано',
   'cms-password_reset-success': 'Пароль успішно оновлено',
   'cms-password_reset-error_request': 'Не вдалося надіслати інструкції для скидання пароля. Спробуйте ще раз',
+  'cms-password_reset-error_resend_locked': 'Повторне надсилання буде доступне через [time]',
   'cms-password_reset-error_verify': 'Недійсний або прострочений токен чи код підтвердження',
   'cms-password_reset-error_confirm': 'Не вдалося скинути пароль. Перевірте пароль і спробуйте ще раз'
 }

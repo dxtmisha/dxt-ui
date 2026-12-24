@@ -16,6 +16,7 @@ type ChipPropsToken = {
   adaptive?: 'iconAlways' | 'block' | 'auto'
   container?: boolean
   inverse?: boolean
+  inverseContrast?: boolean
   grid?: boolean
   textAlign?: 'left' | 'center' | 'right'
   labelDir?: 'ltr' | 'rtl'

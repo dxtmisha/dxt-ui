@@ -12,6 +12,8 @@
     "zone": "America/New_York",
     "phoneCode": "1",
     "phoneMask": "+1-***-***-****",
+    "currency": "USD",
+    "currencySymbol": "$",
     "unit": {
       "millimeter": "inch",
       "centimeter": "inch",
@@ -34,7 +36,9 @@
     "firstDay": "Mo",
     "zone": "Europe/Andorra",
     "phoneCode": "376",
-    "phoneMask": "+376-***-***"
+    "phoneMask": "+376-***-***",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "AL",
@@ -46,7 +50,9 @@
     "phoneMask": [
       "+355-**-***-***",
       "+355-***-***-***"
-    ]
+    ],
+    "currency": "ALL",
+    "currencySymbol": "Lekë"
   },
   {
     "country": "AM",
@@ -55,7 +61,9 @@
     "zone": "Asia/Yerevan",
     "phoneCode": "374",
     "phoneWithin": "0",
-    "phoneMask": "+374-**-***-***"
+    "phoneMask": "+374-**-***-***",
+    "currency": "AMD",
+    "currencySymbol": "֏"
   },
   {
     "country": "AZ",
@@ -64,7 +72,9 @@
     "zone": "Asia/Baku",
     "phoneCode": "994",
     "phoneWithin": "0",
-    "phoneMask": "+994-**-***-**-**"
+    "phoneMask": "+994-**-***-**-**",
+    "currency": "AZN",
+    "currencySymbol": "₼"
   },
   {
     "country": "BA",
@@ -76,7 +86,9 @@
     "phoneMask": [
       "+387-**-***-***",
       "+387-**-***-****"
-    ]
+    ],
+    "currency": "BAM",
+    "currencySymbol": "KM"
   },
   {
     "country": "BD",
@@ -89,7 +101,9 @@
       "+880-**-***-***",
       "+880-**-***-****",
       "+880-**-****-****"
-    ]
+    ],
+    "currency": "BDT",
+    "currencySymbol": "৳"
   },
   {
     "country": "BG",
@@ -101,7 +115,9 @@
     "phoneMask": [
       "+359-**-***-***",
       "+359-***-***-***"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "BT",
@@ -112,7 +128,9 @@
     "phoneMask": [
       "+975-*-***-***",
       "+975-**-***-***"
-    ]
+    ],
+    "currency": "BTN",
+    "currencySymbol": "Nu."
   },
   {
     "country": "BY",
@@ -125,7 +143,9 @@
     "phoneCode": "375",
     "phoneWithin": "8",
     "phoneMask": "+375-**-***-**-**",
-    "nameFormat": "lsf"
+    "nameFormat": "lsf",
+    "currency": "BYN",
+    "currencySymbol": "Br"
   },
   {
     "country": "CN",
@@ -139,7 +159,9 @@
       "+86-***-****-****",
       "+86-**-*****-*****"
     ],
-    "nameFormat": "lf"
+    "nameFormat": "lf",
+    "currency": "CNY",
+    "currencySymbol": "¥"
   },
   {
     "country": "CZ",
@@ -150,7 +172,9 @@
     "firstDay": "Mo",
     "zone": "Europe/Prague",
     "phoneCode": "420",
-    "phoneMask": "+420-***-***-***"
+    "phoneMask": "+420-***-***-***",
+    "currency": "CZK",
+    "currencySymbol": "Kč"
   },
   {
     "country": "DE",
@@ -167,7 +191,9 @@
       "+49-***-***-****",
       "+49-****-***-****",
       "+49-****-***-*****"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "DK",
@@ -175,7 +201,9 @@
     "firstDay": "Mo",
     "zone": "Europe/Copenhagen",
     "phoneCode": "45",
-    "phoneMask": "+45-**-**-**-**"
+    "phoneMask": "+45-**-**-**-**",
+    "currency": "DKK",
+    "currencySymbol": "kr"
   },
   {
     "country": "EE",
@@ -186,7 +214,9 @@
     "phoneMask": [
       "+372-***-****",
       "+372-****-****"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "ER",
@@ -198,7 +228,9 @@
     "zone": "Africa/Asmara",
     "phoneCode": "291",
     "phoneWithin": "0",
-    "phoneMask": "+291-*-***-***"
+    "phoneMask": "+291-*-***-***",
+    "currency": "ERN",
+    "currencySymbol": "Nfk"
   },
   {
     "country": "ES",
@@ -209,7 +241,9 @@
     "firstDay": "Mo",
     "zone": "Europe/Madrid",
     "phoneCode": "34",
-    "phoneMask": "+34-***-***-***"
+    "phoneMask": "+34-***-***-***",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "ET",
@@ -218,7 +252,9 @@
     "zone": "Africa/Addis_Ababa",
     "phoneCode": "251",
     "phoneWithin": "0",
-    "phoneMask": "+251-**-***-****"
+    "phoneMask": "+251-**-***-****",
+    "currency": "ETB",
+    "currencySymbol": "ብር"
   },
   {
     "country": "FI",
@@ -232,7 +268,9 @@
       "+358-**-***-***",
       "+358-***-***-**-*",
       "+358-***-***-**-**"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "FO",
@@ -240,7 +278,9 @@
     "firstDay": "Mo",
     "zone": "Atlantic/Faroe",
     "phoneCode": "298",
-    "phoneMask": "+298-***-***"
+    "phoneMask": "+298-***-***",
+    "currency": "DKK",
+    "currencySymbol": "kr"
   },
   {
     "country": "FR",
@@ -249,7 +289,9 @@
     "zone": "Europe/Paris",
     "phoneCode": "33",
     "phoneWithin": "0",
-    "phoneMask": "+33-***-***-***"
+    "phoneMask": "+33-***-***-***",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "GB",
@@ -262,6 +304,8 @@
     "phoneCode": "44",
     "phoneWithin": "0",
     "phoneMask": "+44-**-****-****",
+    "currency": "GBP",
+    "currencySymbol": "£",
     "unit": {
       "kilometer": "mile",
       "kilometer-per-hour": "mile-per-hour"
@@ -274,7 +318,9 @@
     "zone": "Asia/Tbilisi",
     "phoneCode": "995",
     "phoneWithin": "0",
-    "phoneMask": "+995-***-***-***"
+    "phoneMask": "+995-***-***-***",
+    "currency": "GEL",
+    "currencySymbol": "₾"
   },
   {
     "country": "GL",
@@ -282,7 +328,9 @@
     "firstDay": "Mo",
     "zone": "America/Nuuk",
     "phoneCode": "299",
-    "phoneMask": "+299-**-**-**"
+    "phoneMask": "+299-**-**-**",
+    "currency": "DKK",
+    "currencySymbol": "kr"
   },
   {
     "country": "GR",
@@ -290,7 +338,9 @@
     "firstDay": "Mo",
     "zone": "Europe/Athens",
     "phoneCode": "30",
-    "phoneMask": "+30-***-***-****"
+    "phoneMask": "+30-***-***-****",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "HR",
@@ -302,7 +352,9 @@
     "phoneMask": [
       "+385-**-***-***",
       "+385-**-***-****"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "HT",
@@ -310,7 +362,9 @@
     "firstDay": "Mo",
     "zone": "America/Port-au-Prince",
     "phoneCode": "509",
-    "phoneMask": "+509-**-**-****"
+    "phoneMask": "+509-**-**-****",
+    "currency": "HTG",
+    "currencySymbol": "HTG"
   },
   {
     "country": "HU",
@@ -323,7 +377,9 @@
       "+36-*-***-****",
       "+36-***-***-***"
     ],
-    "nameFormat": "lf"
+    "nameFormat": "lf",
+    "currency": "HUF",
+    "currencySymbol": "Ft"
   },
   {
     "country": "ID",
@@ -342,7 +398,9 @@
       "+62-***-***-****",
       "+62-***-****-****",
       "+62-***-****-*****"
-    ]
+    ],
+    "currency": "IDR",
+    "currencySymbol": "Rp"
   },
   {
     "country": "IL",
@@ -358,7 +416,9 @@
     "phoneMask": [
       "+972-*-***-****",
       "+972-**-***-****"
-    ]
+    ],
+    "currency": "ILS",
+    "currencySymbol": "₪"
   },
   {
     "country": "IN",
@@ -367,7 +427,9 @@
     "zone": "Asia/Kolkata",
     "phoneCode": "91",
     "phoneWithin": "0",
-    "phoneMask": "+91-****-***-***"
+    "phoneMask": "+91-****-***-***",
+    "currency": "INR",
+    "currencySymbol": "₹"
   },
   {
     "country": "IR",
@@ -376,7 +438,9 @@
     "zone": "Asia/Tehran",
     "phoneCode": "98",
     "phoneWithin": "0",
-    "phoneMask": "+98-***-***-****"
+    "phoneMask": "+98-***-***-****",
+    "currency": "IRR",
+    "currencySymbol": "ریال"
   },
   {
     "country": "IS",
@@ -384,7 +448,9 @@
     "firstDay": "Mo",
     "zone": "Atlantic/Reykjavik",
     "phoneCode": "354",
-    "phoneMask": "+354-***-****"
+    "phoneMask": "+354-***-****",
+    "currency": "ISK",
+    "currencySymbol": "kr"
   },
   {
     "country": "IT",
@@ -397,7 +463,9 @@
       "+39-***-***-***",
       "+39-***-****-***",
       "+39-***-****-****"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "JP",
@@ -410,7 +478,9 @@
       "+81-***-***-***",
       "+81-**-****-****"
     ],
-    "nameFormat": "lf"
+    "nameFormat": "lf",
+    "currency": "JPY",
+    "currencySymbol": "¥"
   },
   {
     "country": "KG",
@@ -419,7 +489,9 @@
     "zone": "Asia/Bishkek",
     "phoneCode": "996",
     "phoneWithin": "0",
-    "phoneMask": "+996-***-***-***"
+    "phoneMask": "+996-***-***-***",
+    "currency": "KGS",
+    "currencySymbol": "⃀"
   },
   {
     "country": "KH",
@@ -432,7 +504,9 @@
       "+855-**-***-***",
       "+855-**-***-****"
     ],
-    "nameFormat": "lf"
+    "nameFormat": "lf",
+    "currency": "KHR",
+    "currencySymbol": "៛"
   },
   {
     "country": "KR",
@@ -446,7 +520,9 @@
       "+82-**-***-****",
       "+82-**-****-****"
     ],
-    "nameFormat": "lf"
+    "nameFormat": "lf",
+    "currency": "KRW",
+    "currencySymbol": "₩"
   },
   {
     "country": "KP",
@@ -460,7 +536,9 @@
       "+850-**-***-***",
       "+850-***-****-***"
     ],
-    "nameFormat": "lf"
+    "nameFormat": "lf",
+    "currency": "KPW",
+    "currencySymbol": "₩"
   },
   {
     "country": "KZ",
@@ -474,7 +552,9 @@
       "+7-6-**-***-**-**",
       "+7-7-**-***-**-**"
     ],
-    "nameFormat": "lsf"
+    "nameFormat": "lsf",
+    "currency": "KZT",
+    "currencySymbol": "₸"
   },
   {
     "country": "LA",
@@ -487,7 +567,9 @@
       "+856-**-***-***",
       "+856-**-***-****",
       "+856-**-**-***-***"
-    ]
+    ],
+    "currency": "LAK",
+    "currencySymbol": "₭"
   },
   {
     "country": "LK",
@@ -496,7 +578,9 @@
     "zone": "Asia/Colombo",
     "phoneCode": "94",
     "phoneWithin": "0",
-    "phoneMask": "+94-**-***-****"
+    "phoneMask": "+94-**-***-****",
+    "currency": "LKR",
+    "currencySymbol": "රු."
   },
   {
     "country": "LT",
@@ -505,7 +589,9 @@
     "zone": "Europe/Vilnius",
     "phoneCode": "370",
     "phoneWithin": "0",
-    "phoneMask": "+370-***-**-***"
+    "phoneMask": "+370-***-**-***",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "LU",
@@ -520,7 +606,9 @@
       "+352-***-***-***",
       "+352-***-***-****",
       "+352-***-****-****"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "LV",
@@ -528,7 +616,9 @@
     "firstDay": "Mo",
     "zone": "Europe/Riga",
     "phoneCode": "371",
-    "phoneMask": "+371-**-***-***"
+    "phoneMask": "+371-**-***-***",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "MH",
@@ -536,7 +626,9 @@
     "firstDay": "Su",
     "zone": "Pacific/Majuro",
     "phoneCode": "692",
-    "phoneMask": "+692-***-****"
+    "phoneMask": "+692-***-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "MK",
@@ -545,7 +637,9 @@
     "zone": "Europe/Skopje",
     "phoneCode": "389",
     "phoneWithin": "0",
-    "phoneMask": "+389-**-***-***"
+    "phoneMask": "+389-**-***-***",
+    "currency": "MKD",
+    "currencySymbol": "ден."
   },
   {
     "country": "MM",
@@ -561,6 +655,8 @@
       "+95-*-****-****",
       "+95-*-***-***-***"
     ],
+    "currency": "MMK",
+    "currencySymbol": "K",
     "unit": {
       "millimeter": "inch",
       "centimeter": "inch",
@@ -584,7 +680,9 @@
     "phoneCode": "976",
     "phoneWithin": "0",
     "phoneMask": "+976-**-**-****",
-    "nameFormat": "lf"
+    "nameFormat": "lf",
+    "currency": "MNT",
+    "currencySymbol": "₮"
   },
   {
     "country": "MT",
@@ -592,7 +690,9 @@
     "firstDay": "Su",
     "zone": "Europe/Malta",
     "phoneCode": "356",
-    "phoneMask": "+356-****-****"
+    "phoneMask": "+356-****-****",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "MV",
@@ -600,7 +700,9 @@
     "firstDay": "Su",
     "zone": "Indian/Maldives",
     "phoneCode": "960",
-    "phoneMask": "+960-***-****"
+    "phoneMask": "+960-***-****",
+    "currency": "MVR",
+    "currencySymbol": "MVR"
   },
   {
     "country": "MW",
@@ -612,7 +714,9 @@
     "phoneMask": [
       "+265-*-***-***",
       "+265-*-****-****"
-    ]
+    ],
+    "currency": "MWK",
+    "currencySymbol": "MWK"
   },
   {
     "country": "MY",
@@ -625,7 +729,9 @@
       "+60-*-***-****",
       "+60-**-***-****",
       "+60-**-****-****"
-    ]
+    ],
+    "currency": "MYR",
+    "currencySymbol": "RM"
   },
   {
     "country": "NL",
@@ -634,7 +740,9 @@
     "zone": "Europe/Amsterdam",
     "phoneCode": "31",
     "phoneWithin": "0",
-    "phoneMask": "+31-**-***-****"
+    "phoneMask": "+31-**-***-****",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "NO",
@@ -646,7 +754,9 @@
     "firstDay": "Mo",
     "zone": "Europe/Oslo",
     "phoneCode": "47",
-    "phoneMask": "+47-***-**-***"
+    "phoneMask": "+47-***-**-***",
+    "currency": "NOK",
+    "currencySymbol": "kr"
   },
   {
     "country": "NP",
@@ -658,7 +768,9 @@
     "phoneMask": [
       "+977-**-***-***",
       "+977-***-***-****"
-    ]
+    ],
+    "currency": "NPR",
+    "currencySymbol": "रू"
   },
   {
     "country": "NR",
@@ -667,7 +779,9 @@
     "zone": "Pacific/Nauru",
     "phoneCode": "674",
     "phoneWithin": "0",
-    "phoneMask": "+674-***-****"
+    "phoneMask": "+674-***-****",
+    "currency": "AUD",
+    "currencySymbol": "$"
   },
   {
     "country": "PH",
@@ -683,7 +797,9 @@
       "+63-**-***-***",
       "+63-*-****-****",
       "+63-***-***-****"
-    ]
+    ],
+    "currency": "PHP",
+    "currencySymbol": "₱"
   },
   {
     "country": "PK",
@@ -692,7 +808,9 @@
     "zone": "Asia/Karachi",
     "phoneCode": "92",
     "phoneWithin": "0",
-    "phoneMask": "+92-***-***-****"
+    "phoneMask": "+92-***-***-****",
+    "currency": "PKR",
+    "currencySymbol": "Rs"
   },
   {
     "country": "PL",
@@ -700,7 +818,9 @@
     "firstDay": "Mo",
     "zone": "Europe/Warsaw",
     "phoneCode": "48",
-    "phoneMask": "+48-***-***-***"
+    "phoneMask": "+48-***-***-***",
+    "currency": "PLN",
+    "currencySymbol": "zł"
   },
   {
     "country": "PT",
@@ -708,7 +828,9 @@
     "firstDay": "Su",
     "zone": "Europe/Lisbon",
     "phoneCode": "351",
-    "phoneMask": "+351-**-***-****"
+    "phoneMask": "+351-**-***-****",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "RO",
@@ -717,7 +839,9 @@
     "zone": "Europe/Bucharest",
     "phoneCode": "40",
     "phoneWithin": "0",
-    "phoneMask": "+40-**-***-****"
+    "phoneMask": "+40-**-***-****",
+    "currency": "RON",
+    "currencySymbol": "lei"
   },
   {
     "country": "RS",
@@ -729,7 +853,9 @@
     "phoneMask": [
       "+381-**-***-***",
       "+381-**-***-****"
-    ]
+    ],
+    "currency": "RSD",
+    "currencySymbol": "RSD"
   },
   {
     "country": "RU",
@@ -739,7 +865,9 @@
     "phoneCode": "7",
     "phoneWithin": "8",
     "phoneMask": "+7-***-***-**-**",
-    "nameFormat": "lsf"
+    "nameFormat": "lsf",
+    "currency": "RUB",
+    "currencySymbol": "₽"
   },
   {
     "country": "RW",
@@ -748,7 +876,9 @@
     "zone": "Africa/Kigali",
     "phoneCode": "250",
     "phoneWithin": "0",
-    "phoneMask": "+250-***-***-***"
+    "phoneMask": "+250-***-***-***",
+    "currency": "RWF",
+    "currencySymbol": "RF"
   },
   {
     "country": "SA",
@@ -760,7 +890,9 @@
     "phoneMask": [
       "+966-*-***-****",
       "+966-**-***-****"
-    ]
+    ],
+    "currency": "SAR",
+    "currencySymbol": "ر.س."
   },
   {
     "country": "SE",
@@ -774,7 +906,9 @@
       "+46-*-***-****",
       "+46-**-***-****",
       "+46-**-****-****"
-    ]
+    ],
+    "currency": "SEK",
+    "currencySymbol": "kr"
   },
   {
     "country": "SI",
@@ -783,7 +917,9 @@
     "zone": "Europe/Ljubljana",
     "phoneCode": "386",
     "phoneWithin": "0",
-    "phoneMask": "+386-**-***-***"
+    "phoneMask": "+386-**-***-***",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "SK",
@@ -792,7 +928,9 @@
     "zone": "Europe/Bratislava",
     "phoneCode": "421",
     "phoneWithin": "0",
-    "phoneMask": "+421-***-***-***"
+    "phoneMask": "+421-***-***-***",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "SO",
@@ -805,7 +943,9 @@
       "+252-*-***-***",
       "+252-**-***-***",
       "+252-**-***-****"
-    ]
+    ],
+    "currency": "SOS",
+    "currencySymbol": "S"
   },
   {
     "country": "TH",
@@ -817,7 +957,9 @@
     "phoneMask": [
       "+66-*-***-****",
       "+66-**-***-****"
-    ]
+    ],
+    "currency": "THB",
+    "currencySymbol": "฿"
   },
   {
     "country": "TJ",
@@ -826,7 +968,9 @@
     "zone": "Asia/Dushanbe",
     "phoneCode": "992",
     "phoneWithin": "8",
-    "phoneMask": "+992-**-***-****"
+    "phoneMask": "+992-**-***-****",
+    "currency": "TJS",
+    "currencySymbol": "сом."
   },
   {
     "country": "TM",
@@ -835,7 +979,9 @@
     "zone": "Asia/Ashgabat",
     "phoneCode": "993",
     "phoneWithin": "8",
-    "phoneMask": "+993-*-***-****"
+    "phoneMask": "+993-*-***-****",
+    "currency": "TMT",
+    "currencySymbol": "TMT"
   },
   {
     "country": "TO",
@@ -846,7 +992,9 @@
     "phoneMask": [
       "+676-*****",
       "+676-***-****"
-    ]
+    ],
+    "currency": "TOP",
+    "currencySymbol": "T$"
   },
   {
     "country": "TR",
@@ -855,7 +1003,9 @@
     "zone": "Europe/Istanbul",
     "phoneCode": "90",
     "phoneWithin": "0",
-    "phoneMask": "+90-***-***-****"
+    "phoneMask": "+90-***-***-****",
+    "currency": "TRY",
+    "currencySymbol": "₺"
   },
   {
     "country": "TZ",
@@ -864,7 +1014,9 @@
     "zone": "Africa/Dar_es_Salaam",
     "phoneCode": "255",
     "phoneWithin": "0",
-    "phoneMask": "+255-**-***-****"
+    "phoneMask": "+255-**-***-****",
+    "currency": "TZS",
+    "currencySymbol": "TSh"
   },
   {
     "country": "UA",
@@ -877,7 +1029,9 @@
     "phoneCode": "380",
     "phoneWithin": "0",
     "phoneMask": "+380-**-***-**-**",
-    "nameFormat": "lsf"
+    "nameFormat": "lsf",
+    "currency": "UAH",
+    "currencySymbol": "₴"
   },
   {
     "country": "UZ",
@@ -885,7 +1039,9 @@
     "firstDay": "Mo",
     "zone": "Asia/Tashkent",
     "phoneCode": "998",
-    "phoneMask": "+998-**-***-****"
+    "phoneMask": "+998-**-***-****",
+    "currency": "UZS",
+    "currencySymbol": "soʻm"
   },
   {
     "country": "VA",
@@ -899,7 +1055,9 @@
     "phoneMask": [
       "+379-*****",
       "+39-06-698-*****"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "VN",
@@ -912,7 +1070,9 @@
       "+84-**-****-***",
       "+84-***-****-***"
     ],
-    "nameFormat": "lsf"
+    "nameFormat": "lsf",
+    "currency": "VND",
+    "currencySymbol": "₫"
   },
   {
     "country": "VU",
@@ -923,7 +1083,9 @@
     "phoneMask": [
       "+678-*****",
       "+678-**-*****"
-    ]
+    ],
+    "currency": "VUV",
+    "currencySymbol": "VUV"
   },
   {
     "country": "WS",
@@ -935,7 +1097,9 @@
       "+685-*****",
       "+685-**-****",
       "+685-**-*****"
-    ]
+    ],
+    "currency": "WST",
+    "currencySymbol": "WST"
   },
   {
     "country": "ZA",
@@ -949,7 +1113,9 @@
     "zone": "Africa/Johannesburg",
     "phoneCode": "27",
     "phoneWithin": "0",
-    "phoneMask": "+27-**-***-****"
+    "phoneMask": "+27-**-***-****",
+    "currency": "ZAR",
+    "currencySymbol": "R"
   },
   {
     "country": "AE",
@@ -961,7 +1127,9 @@
     "phoneMask": [
       "+971-*-***-****",
       "+971-**-***-****"
-    ]
+    ],
+    "currency": "AED",
+    "currencySymbol": "د.إ."
   },
   {
     "country": "AF",
@@ -970,7 +1138,9 @@
     "zone": "Asia/Kabul",
     "phoneCode": "93",
     "phoneWithin": "0",
-    "phoneMask": "+93-**-***-****"
+    "phoneMask": "+93-**-***-****",
+    "currency": "AFN",
+    "currencySymbol": "؋"
   },
   {
     "country": "AG",
@@ -978,7 +1148,9 @@
     "firstDay": "Su",
     "zone": "America/Antigua",
     "phoneCode": "1-268",
-    "phoneMask": "+1-268-***-****"
+    "phoneMask": "+1-268-***-****",
+    "currency": "XCD",
+    "currencySymbol": "$"
   },
   {
     "country": "AI",
@@ -986,7 +1158,9 @@
     "firstDay": "Mo",
     "zone": "America/Anguilla",
     "phoneCode": "1-264",
-    "phoneMask": "+1-264-***-****"
+    "phoneMask": "+1-264-***-****",
+    "currency": "XCD",
+    "currencySymbol": "$"
   },
   {
     "country": "AO",
@@ -994,7 +1168,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Luanda",
     "phoneCode": "244",
-    "phoneMask": "+244-***-***-***"
+    "phoneMask": "+244-***-***-***",
+    "currency": "AOA",
+    "currencySymbol": "Kz"
   },
   {
     "country": "AQ",
@@ -1011,7 +1187,9 @@
     "zone": "America/Argentina/Buenos_Aires",
     "phoneCode": "54",
     "phoneWithin": "0",
-    "phoneMask": "+54-***-***-****"
+    "phoneMask": "+54-***-***-****",
+    "currency": "ARS",
+    "currencySymbol": "$"
   },
   {
     "country": "AS",
@@ -1019,7 +1197,9 @@
     "firstDay": "Su",
     "zone": "Pacific/Pago_Pago",
     "phoneCode": "1-684",
-    "phoneMask": "+1-684-***-****"
+    "phoneMask": "+1-684-***-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "AT",
@@ -1037,7 +1217,9 @@
       "+43-***-***-*****",
       "+43-****-***-*****",
       "+43-****-****-*****"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "AU",
@@ -1046,7 +1228,9 @@
     "zone": "Australia/Sydney",
     "phoneCode": "61",
     "phoneWithin": "0",
-    "phoneMask": "+61-*-****-****"
+    "phoneMask": "+61-*-****-****",
+    "currency": "AUD",
+    "currencySymbol": "$"
   },
   {
     "country": "AW",
@@ -1054,7 +1238,9 @@
     "firstDay": "Mo",
     "zone": "America/Aruba",
     "phoneCode": "297",
-    "phoneMask": "+297-***-****"
+    "phoneMask": "+297-***-****",
+    "currency": "AWG",
+    "currencySymbol": "Afl."
   },
   {
     "country": "AX",
@@ -1067,7 +1253,9 @@
     "phoneMask": [
       "+358-18-*****",
       "+358-18-******"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "BB",
@@ -1075,7 +1263,9 @@
     "firstDay": "Mo",
     "zone": "America/Barbados",
     "phoneCode": "1-246",
-    "phoneMask": "+1-246-***-****"
+    "phoneMask": "+1-246-***-****",
+    "currency": "BBD",
+    "currencySymbol": "$"
   },
   {
     "country": "BE",
@@ -1087,7 +1277,9 @@
     "phoneMask": [
       "+32-*-***-**-**",
       "+32-***-***-***"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "BF",
@@ -1095,7 +1287,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Ouagadougou",
     "phoneCode": "226",
-    "phoneMask": "+226-**-**-****"
+    "phoneMask": "+226-**-**-****",
+    "currency": "XOF",
+    "currencySymbol": "F CFA"
   },
   {
     "country": "BH",
@@ -1103,7 +1297,9 @@
     "firstDay": "Sa",
     "zone": "Asia/Bahrain",
     "phoneCode": "973",
-    "phoneMask": "+973-****-****"
+    "phoneMask": "+973-****-****",
+    "currency": "BHD",
+    "currencySymbol": "د.ب."
   },
   {
     "country": "BI",
@@ -1111,7 +1307,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Bujumbura",
     "phoneCode": "257",
-    "phoneMask": "+257-**-**-****"
+    "phoneMask": "+257-**-**-****",
+    "currency": "BIF",
+    "currencySymbol": "FBu"
   },
   {
     "country": "BJ",
@@ -1122,7 +1320,9 @@
     "phoneMask": [
       "+229-**-**-****",
       "+229-**-**-**-**-**"
-    ]
+    ],
+    "currency": "XOF",
+    "currencySymbol": "F CFA"
   },
   {
     "country": "GP",
@@ -1131,7 +1331,9 @@
     "zone": "America/Guadeloupe",
     "phoneCode": "590",
     "phoneWithin": "0",
-    "phoneMask": "+590-***-**-**-**"
+    "phoneMask": "+590-***-**-**-**",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "BL",
@@ -1140,7 +1342,9 @@
     "zone": "America/St_Barthelemy",
     "phoneCode": "590",
     "phoneWithin": "0",
-    "phoneMask": "+590-***-**-**-**"
+    "phoneMask": "+590-***-**-**-**",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "BM",
@@ -1148,7 +1352,9 @@
     "firstDay": "Mo",
     "zone": "Atlantic/Bermuda",
     "phoneCode": "1-441",
-    "phoneMask": "+1-441-***-****"
+    "phoneMask": "+1-441-***-****",
+    "currency": "BMD",
+    "currencySymbol": "$"
   },
   {
     "country": "BN",
@@ -1156,7 +1362,9 @@
     "firstDay": "Mo",
     "zone": "Asia/Brunei",
     "phoneCode": "673",
-    "phoneMask": "+673-***-****"
+    "phoneMask": "+673-***-****",
+    "currency": "BND",
+    "currencySymbol": "$"
   },
   {
     "country": "BO",
@@ -1165,7 +1373,9 @@
     "zone": "America/La_Paz",
     "phoneCode": "591",
     "phoneWithin": "0",
-    "phoneMask": "+591-*-***-****"
+    "phoneMask": "+591-*-***-****",
+    "currency": "BOB",
+    "currencySymbol": "Bs"
   },
   {
     "country": "BQ",
@@ -1179,7 +1389,9 @@
       "+599-3-***-****",
       "+599-4-***-****",
       "+599-7-***-****"
-    ]
+    ],
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "BR",
@@ -1191,7 +1403,9 @@
     "phoneMask": [
       "+55-**-****-****",
       "+55-**-*****-****"
-    ]
+    ],
+    "currency": "BRL",
+    "currencySymbol": "R$"
   },
   {
     "country": "BS",
@@ -1199,7 +1413,9 @@
     "firstDay": "Su",
     "zone": "America/Nassau",
     "phoneCode": "1-242",
-    "phoneMask": "+1-242-***-****"
+    "phoneMask": "+1-242-***-****",
+    "currency": "BSD",
+    "currencySymbol": "$"
   },
   {
     "country": "BV",
@@ -1207,7 +1423,9 @@
     "firstDay": "Mo",
     "zone": "Europe/Oslo",
     "phoneCode": "47",
-    "phoneMask": "+47-***-**-***"
+    "phoneMask": "+47-***-**-***",
+    "currency": "NOK",
+    "currencySymbol": "kr"
   },
   {
     "country": "BW",
@@ -1218,7 +1436,9 @@
     "phoneMask": [
       "+267-***-****",
       "+267-**-***-***"
-    ]
+    ],
+    "currency": "BWP",
+    "currencySymbol": "P"
   },
   {
     "country": "BZ",
@@ -1227,7 +1447,9 @@
     "zone": "America/Belize",
     "phoneCode": "501",
     "phoneWithin": "0",
-    "phoneMask": "+501-***-****"
+    "phoneMask": "+501-***-****",
+    "currency": "BZD",
+    "currencySymbol": "$"
   },
   {
     "country": "CA",
@@ -1292,7 +1514,9 @@
       "+1-902-***-****",
       "+1-905-***-****",
       "+1-942-***-****"
-    ]
+    ],
+    "currency": "CAD",
+    "currencySymbol": "$"
   },
   {
     "country": "CC",
@@ -1301,7 +1525,9 @@
     "zone": "Indian/Cocos",
     "phoneCode": "61",
     "phoneWithin": "0",
-    "phoneMask": "+61-*-****-****"
+    "phoneMask": "+61-*-****-****",
+    "currency": "AUD",
+    "currencySymbol": "$"
   },
   {
     "country": "CD",
@@ -1310,7 +1536,9 @@
     "zone": "Africa/Kinshasa",
     "phoneCode": "243",
     "phoneWithin": "0",
-    "phoneMask": "+243-***-***-***"
+    "phoneMask": "+243-***-***-***",
+    "currency": "CDF",
+    "currencySymbol": "FC"
   },
   {
     "country": "CF",
@@ -1318,7 +1546,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Bangui",
     "phoneCode": "236",
-    "phoneMask": "+236-**-**-****"
+    "phoneMask": "+236-**-**-****",
+    "currency": "XAF",
+    "currencySymbol": "FCFA"
   },
   {
     "country": "CG",
@@ -1326,7 +1556,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Brazzaville",
     "phoneCode": "242",
-    "phoneMask": "+242-**-***-****"
+    "phoneMask": "+242-**-***-****",
+    "currency": "XAF",
+    "currencySymbol": "FCFA"
   },
   {
     "country": "CH",
@@ -1335,7 +1567,9 @@
     "zone": "Europe/Zurich",
     "phoneCode": "41",
     "phoneWithin": "0",
-    "phoneMask": "+41-**-***-****"
+    "phoneMask": "+41-**-***-****",
+    "currency": "CHF",
+    "currencySymbol": "CHF"
   },
   {
     "country": "CI",
@@ -1343,7 +1577,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Abidjan",
     "phoneCode": "225",
-    "phoneMask": "+225-**-**-**-****"
+    "phoneMask": "+225-**-**-**-****",
+    "currency": "XOF",
+    "currencySymbol": "F CFA"
   },
   {
     "country": "CK",
@@ -1351,7 +1587,9 @@
     "firstDay": "Mo",
     "zone": "Pacific/Rarotonga",
     "phoneCode": "682",
-    "phoneMask": "+682-**-***"
+    "phoneMask": "+682-**-***",
+    "currency": "NZD",
+    "currencySymbol": "$"
   },
   {
     "country": "CL",
@@ -1359,7 +1597,9 @@
     "firstDay": "Mo",
     "zone": "America/Santiago",
     "phoneCode": "56",
-    "phoneMask": "+56-*-****-****"
+    "phoneMask": "+56-*-****-****",
+    "currency": "CLP",
+    "currencySymbol": "$"
   },
   {
     "country": "CM",
@@ -1367,7 +1607,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Douala",
     "phoneCode": "237",
-    "phoneMask": "+237-***-***-***"
+    "phoneMask": "+237-***-***-***",
+    "currency": "XAF",
+    "currencySymbol": "FCFA"
   },
   {
     "country": "CO",
@@ -1375,7 +1617,9 @@
     "firstDay": "Su",
     "zone": "America/Bogota",
     "phoneCode": "57",
-    "phoneMask": "+57-***-***-****"
+    "phoneMask": "+57-***-***-****",
+    "currency": "COP",
+    "currencySymbol": "$"
   },
   {
     "country": "CR",
@@ -1383,7 +1627,9 @@
     "firstDay": "Mo",
     "zone": "America/Costa_Rica",
     "phoneCode": "506",
-    "phoneMask": "+506-****-****"
+    "phoneMask": "+506-****-****",
+    "currency": "CRC",
+    "currencySymbol": "₡"
   },
   {
     "country": "CU",
@@ -1392,7 +1638,9 @@
     "zone": "America/Havana",
     "phoneCode": "53",
     "phoneWithin": "0",
-    "phoneMask": "+53-*-***-****"
+    "phoneMask": "+53-*-***-****",
+    "currency": "CUP",
+    "currencySymbol": "$"
   },
   {
     "country": "CV",
@@ -1400,7 +1648,9 @@
     "firstDay": "Mo",
     "zone": "Atlantic/Cape_Verde",
     "phoneCode": "238",
-    "phoneMask": "+238-***-**-**"
+    "phoneMask": "+238-***-**-**",
+    "currency": "CVE",
+    "currencySymbol": "Esc"
   },
   {
     "country": "CW",
@@ -1415,7 +1665,9 @@
     "phoneMask": [
       "+599-***-****",
       "+599-*-***-****"
-    ]
+    ],
+    "currency": "XCG",
+    "currencySymbol": "Cg"
   },
   {
     "country": "CX",
@@ -1424,7 +1676,9 @@
     "zone": "Indian/Christmas",
     "phoneCode": "61",
     "phoneWithin": "0",
-    "phoneMask": "+61-*-****-****"
+    "phoneMask": "+61-*-****-****",
+    "currency": "AUD",
+    "currencySymbol": "$"
   },
   {
     "country": "CY",
@@ -1432,7 +1686,9 @@
     "firstDay": "Mo",
     "zone": "Asia/Nicosia",
     "phoneCode": "357",
-    "phoneMask": "+357-**-***-***"
+    "phoneMask": "+357-**-***-***",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "DJ",
@@ -1440,7 +1696,9 @@
     "firstDay": "Sa",
     "zone": "Africa/Djibouti",
     "phoneCode": "253",
-    "phoneMask": "+253-**-**-**-**"
+    "phoneMask": "+253-**-**-**-**",
+    "currency": "DJF",
+    "currencySymbol": "Fdj"
   },
   {
     "country": "DM",
@@ -1448,7 +1706,9 @@
     "firstDay": "Su",
     "zone": "America/Dominica",
     "phoneCode": "1-767",
-    "phoneMask": "+1-767-***-****"
+    "phoneMask": "+1-767-***-****",
+    "currency": "XCD",
+    "currencySymbol": "$"
   },
   {
     "country": "DO",
@@ -1460,7 +1720,9 @@
       "+1-809-***-****",
       "+1-829-***-****",
       "+1-849-***-****"
-    ]
+    ],
+    "currency": "DOP",
+    "currencySymbol": "$"
   },
   {
     "country": "DZ",
@@ -1472,7 +1734,9 @@
     "phoneMask": [
       "+213-**-***-***",
       "+213-**-***-****"
-    ]
+    ],
+    "currency": "DZD",
+    "currencySymbol": "د.ج."
   },
   {
     "country": "EC",
@@ -1484,7 +1748,9 @@
     "phoneMask": [
       "+593-*-***-****",
       "+593-**-***-****"
-    ]
+    ],
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "EG",
@@ -1496,7 +1762,9 @@
     "phoneMask": [
       "+20-*-****-****",
       "+20-***-***-****"
-    ]
+    ],
+    "currency": "EGP",
+    "currencySymbol": "E£"
   },
   {
     "country": "MA",
@@ -1505,7 +1773,9 @@
     "zone": "Africa/Casablanca",
     "phoneCode": "212",
     "phoneWithin": "0",
-    "phoneMask": "+212-**-****-***"
+    "phoneMask": "+212-**-****-***",
+    "currency": "MAD",
+    "currencySymbol": "د.م."
   },
   {
     "country": "EH",
@@ -1514,7 +1784,9 @@
     "zone": "Africa/El_Aaiun",
     "phoneCode": "212",
     "phoneWithin": "0",
-    "phoneMask": "+212-**-****-***"
+    "phoneMask": "+212-**-****-***",
+    "currency": "MAD",
+    "currencySymbol": "د.م."
   },
   {
     "country": "FJ",
@@ -1522,7 +1794,9 @@
     "firstDay": "Mo",
     "zone": "Pacific/Fiji",
     "phoneCode": "679",
-    "phoneMask": "+679-**-*****"
+    "phoneMask": "+679-**-*****",
+    "currency": "FJD",
+    "currencySymbol": "$"
   },
   {
     "country": "FK",
@@ -1530,7 +1804,9 @@
     "firstDay": "Mo",
     "zone": "Atlantic/Stanley",
     "phoneCode": "500",
-    "phoneMask": "+500-*****"
+    "phoneMask": "+500-*****",
+    "currency": "FKP",
+    "currencySymbol": "£"
   },
   {
     "country": "FM",
@@ -1538,7 +1814,9 @@
     "firstDay": "Mo",
     "zone": "Pacific/Pohnpei",
     "phoneCode": "691",
-    "phoneMask": "+691-***-****"
+    "phoneMask": "+691-***-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "GA",
@@ -1550,7 +1828,9 @@
     "phoneMask": [
       "+241-*-**-**-**",
       "+241-**-**-**-**"
-    ]
+    ],
+    "currency": "XAF",
+    "currencySymbol": "FCFA"
   },
   {
     "country": "GD",
@@ -1558,7 +1838,9 @@
     "firstDay": "Mo",
     "zone": "America/Grenada",
     "phoneCode": "1-473",
-    "phoneMask": "+1-473-***-****"
+    "phoneMask": "+1-473-***-****",
+    "currency": "XCD",
+    "currencySymbol": "$"
   },
   {
     "country": "GF",
@@ -1567,7 +1849,9 @@
     "zone": "America/Cayenne",
     "phoneCode": "594",
     "phoneWithin": "0",
-    "phoneMask": "+594-*****-****"
+    "phoneMask": "+594-*****-****",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "GG",
@@ -1582,7 +1866,9 @@
       "+44-7781-******",
       "+44-7839-******",
       "+44-7911-******"
-    ]
+    ],
+    "currency": "GBP",
+    "currencySymbol": "£"
   },
   {
     "country": "GH",
@@ -1591,7 +1877,9 @@
     "zone": "Africa/Accra",
     "phoneCode": "233",
     "phoneWithin": "0",
-    "phoneMask": "+233-***-***-***"
+    "phoneMask": "+233-***-***-***",
+    "currency": "GHS",
+    "currencySymbol": "GH₵"
   },
   {
     "country": "GI",
@@ -1599,7 +1887,9 @@
     "firstDay": "Mo",
     "zone": "Europe/Gibraltar",
     "phoneCode": "350",
-    "phoneMask": "+350-***-*****"
+    "phoneMask": "+350-***-*****",
+    "currency": "GIP",
+    "currencySymbol": "£"
   },
   {
     "country": "GM",
@@ -1607,7 +1897,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Banjul",
     "phoneCode": "220",
-    "phoneMask": "+220-***-**-**"
+    "phoneMask": "+220-***-**-**",
+    "currency": "GMD",
+    "currencySymbol": "D"
   },
   {
     "country": "GN",
@@ -1615,7 +1907,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Conakry",
     "phoneCode": "224",
-    "phoneMask": "+224-***-**-**-**"
+    "phoneMask": "+224-***-**-**-**",
+    "currency": "GNF",
+    "currencySymbol": "FG"
   },
   {
     "country": "GQ",
@@ -1623,7 +1917,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Malabo",
     "phoneCode": "240",
-    "phoneMask": "+240-**-***-****"
+    "phoneMask": "+240-**-***-****",
+    "currency": "XAF",
+    "currencySymbol": "FCFA"
   },
   {
     "country": "GT",
@@ -1631,7 +1927,9 @@
     "firstDay": "Su",
     "zone": "America/Guatemala",
     "phoneCode": "502",
-    "phoneMask": "+502-*-***-****"
+    "phoneMask": "+502-*-***-****",
+    "currency": "GTQ",
+    "currencySymbol": "Q"
   },
   {
     "country": "GU",
@@ -1639,7 +1937,9 @@
     "firstDay": "Su",
     "zone": "Pacific/Guam",
     "phoneCode": "1-671",
-    "phoneMask": "+1-671-***-****"
+    "phoneMask": "+1-671-***-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "GW",
@@ -1650,7 +1950,9 @@
     "phoneMask": [
       "+245-*-******",
       "+245-***-***-***"
-    ]
+    ],
+    "currency": "XOF",
+    "currencySymbol": "F CFA"
   },
   {
     "country": "GY",
@@ -1659,7 +1961,9 @@
     "zone": "America/Guyana",
     "phoneCode": "592",
     "phoneWithin": "0",
-    "phoneMask": "+592-***-****"
+    "phoneMask": "+592-***-****",
+    "currency": "GYD",
+    "currencySymbol": "$"
   },
   {
     "country": "HK",
@@ -1668,7 +1972,9 @@
     "zone": "Asia/Hong_Kong",
     "phoneCode": "852",
     "phoneMask": "+852-****-****",
-    "nameFormat": "lf"
+    "nameFormat": "lf",
+    "currency": "HKD",
+    "currencySymbol": "$"
   },
   {
     "country": "HM",
@@ -1676,7 +1982,9 @@
     "firstDay": "Mo",
     "zone": "Indian/Kerguelen",
     "phoneCode": "672",
-    "phoneMask": "+672-*-**-***"
+    "phoneMask": "+672-*-**-***",
+    "currency": "AUD",
+    "currencySymbol": "$"
   },
   {
     "country": "HN",
@@ -1684,7 +1992,9 @@
     "firstDay": "Su",
     "zone": "America/Tegucigalpa",
     "phoneCode": "504",
-    "phoneMask": "+504-****-****"
+    "phoneMask": "+504-****-****",
+    "currency": "HNL",
+    "currencySymbol": "L"
   },
   {
     "country": "IE",
@@ -1697,7 +2007,9 @@
       "+353-**-***-**",
       "+353-**-***-***",
       "+353-***-***-***"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "IM",
@@ -1712,7 +2024,9 @@
       "+44-7524-******",
       "+44-7624-******",
       "+44-7924-******"
-    ]
+    ],
+    "currency": "GBP",
+    "currencySymbol": "£"
   },
   {
     "country": "IO",
@@ -1720,7 +2034,9 @@
     "firstDay": "Mo",
     "zone": "Indian/Chagos",
     "phoneCode": "246",
-    "phoneMask": "+246-***-****"
+    "phoneMask": "+246-***-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "IQ",
@@ -1733,7 +2049,9 @@
       "+964-*-***-****",
       "+964-**-***-****",
       "+964-***-***-****"
-    ]
+    ],
+    "currency": "IQD",
+    "currencySymbol": "د.ع."
   },
   {
     "country": "JE",
@@ -1748,7 +2066,9 @@
       "+44-7700-******",
       "+44-7797-******",
       "+44-7829-******"
-    ]
+    ],
+    "currency": "GBP",
+    "currencySymbol": "£"
   },
   {
     "country": "JM",
@@ -1759,7 +2079,9 @@
     "phoneMask": [
       "+1-876-***-****",
       "+1-658-***-****"
-    ]
+    ],
+    "currency": "JMD",
+    "currencySymbol": "$"
   },
   {
     "country": "JO",
@@ -1771,7 +2093,9 @@
     "phoneMask": [
       "+962-*-***-****",
       "+962-*-****-****"
-    ]
+    ],
+    "currency": "JOD",
+    "currencySymbol": "د.أ."
   },
   {
     "country": "KE",
@@ -1780,7 +2104,9 @@
     "zone": "Africa/Nairobi",
     "phoneCode": "254",
     "phoneWithin": "0",
-    "phoneMask": "+254-***-******"
+    "phoneMask": "+254-***-******",
+    "currency": "KES",
+    "currencySymbol": "Ksh"
   },
   {
     "country": "KI",
@@ -1792,7 +2118,9 @@
     "phoneMask": [
       "+686-**-***",
       "+686-****-****"
-    ]
+    ],
+    "currency": "AUD",
+    "currencySymbol": "$"
   },
   {
     "country": "KM",
@@ -1800,7 +2128,9 @@
     "firstDay": "Mo",
     "zone": "Indian/Comoro",
     "phoneCode": "269",
-    "phoneMask": "+269-**-*****"
+    "phoneMask": "+269-**-*****",
+    "currency": "KMF",
+    "currencySymbol": "CF"
   },
   {
     "country": "KN",
@@ -1808,7 +2138,9 @@
     "firstDay": "Mo",
     "zone": "America/St_Kitts",
     "phoneCode": "1-869",
-    "phoneMask": "+1-869-***-****"
+    "phoneMask": "+1-869-***-****",
+    "currency": "XCD",
+    "currencySymbol": "$"
   },
   {
     "country": "KW",
@@ -1816,7 +2148,9 @@
     "firstDay": "Sa",
     "zone": "Asia/Kuwait",
     "phoneCode": "965",
-    "phoneMask": "+965-****-****"
+    "phoneMask": "+965-****-****",
+    "currency": "KWD",
+    "currencySymbol": "د.ك."
   },
   {
     "country": "KY",
@@ -1824,7 +2158,9 @@
     "firstDay": "Mo",
     "zone": "America/Cayman",
     "phoneCode": "1-345",
-    "phoneMask": "+1-345-***-****"
+    "phoneMask": "+1-345-***-****",
+    "currency": "KYD",
+    "currencySymbol": "$"
   },
   {
     "country": "LB",
@@ -1836,7 +2172,9 @@
     "phoneMask": [
       "+961-*-***-***",
       "+961-**-***-***"
-    ]
+    ],
+    "currency": "LBP",
+    "currencySymbol": "L£"
   },
   {
     "country": "LC",
@@ -1844,7 +2182,9 @@
     "firstDay": "Mo",
     "zone": "America/St_Lucia",
     "phoneCode": "1-758",
-    "phoneMask": "+1-758-***-****"
+    "phoneMask": "+1-758-***-****",
+    "currency": "XCD",
+    "currencySymbol": "$"
   },
   {
     "country": "LI",
@@ -1855,7 +2195,9 @@
     "phoneMask": [
       "+423-***-**-**",
       "+423-***-***-***"
-    ]
+    ],
+    "currency": "CHF",
+    "currencySymbol": "CHF"
   },
   {
     "country": "LR",
@@ -1869,6 +2211,8 @@
       "+231-**-***-***",
       "+231-**-***-****"
     ],
+    "currency": "LRD",
+    "currencySymbol": "$",
     "unit": {
       "millimeter": "inch",
       "centimeter": "inch",
@@ -1890,7 +2234,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Maseru",
     "phoneCode": "266",
-    "phoneMask": "+266-*-***-****"
+    "phoneMask": "+266-*-***-****",
+    "currency": "LSL",
+    "currencySymbol": "LSL"
   },
   {
     "country": "LY",
@@ -1902,7 +2248,9 @@
     "phoneMask": [
       "+218-**-***-***",
       "+218-**-***-****"
-    ]
+    ],
+    "currency": "LYD",
+    "currencySymbol": "د.ل."
   },
   {
     "country": "MC",
@@ -1913,7 +2261,9 @@
     "phoneMask": [
       "+377-**-***-***",
       "+377-***-***-***"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "MD",
@@ -1922,7 +2272,9 @@
     "zone": "Europe/Chisinau",
     "phoneCode": "373",
     "phoneWithin": "0",
-    "phoneMask": "+373-****-****"
+    "phoneMask": "+373-****-****",
+    "currency": "MDL",
+    "currencySymbol": "L"
   },
   {
     "country": "ME",
@@ -1931,7 +2283,9 @@
     "zone": "Europe/Podgorica",
     "phoneCode": "382",
     "phoneWithin": "0",
-    "phoneMask": "+382-**-***-***"
+    "phoneMask": "+382-**-***-***",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "MF",
@@ -1940,7 +2294,9 @@
     "zone": "America/Marigot",
     "phoneCode": "590",
     "phoneWithin": "0",
-    "phoneMask": "+590-***-**-**-**"
+    "phoneMask": "+590-***-**-**-**",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "MG",
@@ -1949,7 +2305,9 @@
     "zone": "Indian/Antananarivo",
     "phoneCode": "261",
     "phoneWithin": "0",
-    "phoneMask": "+261-**-**-*****"
+    "phoneMask": "+261-**-**-*****",
+    "currency": "MGA",
+    "currencySymbol": "Ar"
   },
   {
     "country": "ML",
@@ -1957,7 +2315,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Bamako",
     "phoneCode": "223",
-    "phoneMask": "+223-**-**-****"
+    "phoneMask": "+223-**-**-****",
+    "currency": "XOF",
+    "currencySymbol": "F CFA"
   },
   {
     "country": "MO",
@@ -1966,7 +2326,9 @@
     "zone": "Asia/Macau",
     "phoneCode": "853",
     "phoneMask": "+853-****-****",
-    "nameFormat": "lf"
+    "nameFormat": "lf",
+    "currency": "MOP",
+    "currencySymbol": "MOP$"
   },
   {
     "country": "MP",
@@ -1974,7 +2336,9 @@
     "firstDay": "Mo",
     "zone": "Pacific/Saipan",
     "phoneCode": "1-670",
-    "phoneMask": "+1-670-***-****"
+    "phoneMask": "+1-670-***-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "MQ",
@@ -1983,7 +2347,9 @@
     "zone": "America/Martinique",
     "phoneCode": "596",
     "phoneWithin": "0",
-    "phoneMask": "+596-***-**-**-**"
+    "phoneMask": "+596-***-**-**-**",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "MR",
@@ -1991,7 +2357,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Nouakchott",
     "phoneCode": "222",
-    "phoneMask": "+222-**-**-****"
+    "phoneMask": "+222-**-**-****",
+    "currency": "MRU",
+    "currencySymbol": "أ.م."
   },
   {
     "country": "MS",
@@ -1999,7 +2367,9 @@
     "firstDay": "Mo",
     "zone": "America/Montserrat",
     "phoneCode": "1-664",
-    "phoneMask": "+1-664-***-****"
+    "phoneMask": "+1-664-***-****",
+    "currency": "XCD",
+    "currencySymbol": "$"
   },
   {
     "country": "MU",
@@ -2010,7 +2380,9 @@
     "phoneMask": [
       "+230-***-****",
       "+230-****-****"
-    ]
+    ],
+    "currency": "MUR",
+    "currencySymbol": "Rs"
   },
   {
     "country": "MX",
@@ -2018,7 +2390,9 @@
     "firstDay": "Su",
     "zone": "America/Mexico_City",
     "phoneCode": "52",
-    "phoneMask": "+52-***-***-****"
+    "phoneMask": "+52-***-***-****",
+    "currency": "MXN",
+    "currencySymbol": "$"
   },
   {
     "country": "MZ",
@@ -2029,7 +2403,9 @@
     "phoneMask": [
       "+258-**-***-***",
       "+258-**-***-****"
-    ]
+    ],
+    "currency": "MZN",
+    "currencySymbol": "MTn"
   },
   {
     "country": "NA",
@@ -2041,7 +2417,9 @@
     "phoneMask": [
       "+264-**-***-***",
       "+264-**-***-****"
-    ]
+    ],
+    "currency": "NAD",
+    "currencySymbol": "$"
   },
   {
     "country": "NC",
@@ -2049,7 +2427,9 @@
     "firstDay": "Mo",
     "zone": "Pacific/Noumea",
     "phoneCode": "687",
-    "phoneMask": "+687-**-****"
+    "phoneMask": "+687-**-****",
+    "currency": "XPF",
+    "currencySymbol": "FCFP"
   },
   {
     "country": "NE",
@@ -2057,7 +2437,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Niamey",
     "phoneCode": "227",
-    "phoneMask": "+227-**-**-****"
+    "phoneMask": "+227-**-**-****",
+    "currency": "XOF",
+    "currencySymbol": "F CFA"
   },
   {
     "country": "NF",
@@ -2065,7 +2447,9 @@
     "firstDay": "Mo",
     "zone": "Pacific/Norfolk",
     "phoneCode": "672-3",
-    "phoneMask": "+672-3-**-***"
+    "phoneMask": "+672-3-**-***",
+    "currency": "AUD",
+    "currencySymbol": "$"
   },
   {
     "country": "NG",
@@ -2078,7 +2462,9 @@
       "+234-**-***-**",
       "+234-**-***-***",
       "+234-***-***-****"
-    ]
+    ],
+    "currency": "NGN",
+    "currencySymbol": "₦"
   },
   {
     "country": "NI",
@@ -2086,7 +2472,9 @@
     "firstDay": "Su",
     "zone": "America/Managua",
     "phoneCode": "505",
-    "phoneMask": "+505-****-****"
+    "phoneMask": "+505-****-****",
+    "currency": "NIO",
+    "currencySymbol": "C$"
   },
   {
     "country": "NU",
@@ -2097,7 +2485,9 @@
     "phoneMask": [
       "+683-****",
       "+683-***-****"
-    ]
+    ],
+    "currency": "NZD",
+    "currencySymbol": "$"
   },
   {
     "country": "NZ",
@@ -2110,7 +2500,9 @@
       "+64-**-***-***",
       "+64-***-***-***",
       "+64-***-***-****"
-    ]
+    ],
+    "currency": "NZD",
+    "currencySymbol": "$"
   },
   {
     "country": "OM",
@@ -2118,7 +2510,9 @@
     "firstDay": "Su",
     "zone": "Asia/Muscat",
     "phoneCode": "968",
-    "phoneMask": "+968-**-***-***"
+    "phoneMask": "+968-**-***-***",
+    "currency": "OMR",
+    "currencySymbol": "ر.ع."
   },
   {
     "country": "PA",
@@ -2129,7 +2523,9 @@
     "phoneMask": [
       "+507-***-****",
       "+507-****-****"
-    ]
+    ],
+    "currency": "PAB",
+    "currencySymbol": "B/."
   },
   {
     "country": "PE",
@@ -2141,7 +2537,9 @@
     "phoneMask": [
       "+51-*-***-****",
       "+51-***-***-***"
-    ]
+    ],
+    "currency": "PEN",
+    "currencySymbol": "S/"
   },
   {
     "country": "PF",
@@ -2149,7 +2547,9 @@
     "firstDay": "Mo",
     "zone": "Pacific/Tahiti",
     "phoneCode": "689",
-    "phoneMask": "+689-**-**-**-**"
+    "phoneMask": "+689-**-**-**-**",
+    "currency": "XPF",
+    "currencySymbol": "FCFP"
   },
   {
     "country": "PG",
@@ -2160,7 +2560,9 @@
     "phoneMask": [
       "+675-***-****",
       "+675-***-**-***"
-    ]
+    ],
+    "currency": "PGK",
+    "currencySymbol": "K"
   },
   {
     "country": "PM",
@@ -2168,7 +2570,9 @@
     "firstDay": "Mo",
     "zone": "America/Miquelon",
     "phoneCode": "508",
-    "phoneMask": "+508-**-**-**"
+    "phoneMask": "+508-**-**-**",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "PN",
@@ -2177,7 +2581,9 @@
     "zone": "Pacific/Pitcairn",
     "phoneCode": "64",
     "phoneWithin": "0",
-    "phoneMask": "+64-**-***-***"
+    "phoneMask": "+64-**-***-***",
+    "currency": "NZD",
+    "currencySymbol": "$"
   },
   {
     "country": "PR",
@@ -2188,7 +2594,9 @@
     "phoneMask": [
       "+1-787-***-****",
       "+1-939-***-****"
-    ]
+    ],
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "PS",
@@ -2200,7 +2608,9 @@
     "phoneMask": [
       "+970-*-***-****",
       "+970-**-***-****"
-    ]
+    ],
+    "currency": "ILS",
+    "currencySymbol": "₪"
   },
   {
     "country": "PW",
@@ -2208,7 +2618,9 @@
     "firstDay": "Mo",
     "zone": "Pacific/Palau",
     "phoneCode": "680",
-    "phoneMask": "+680-***-****"
+    "phoneMask": "+680-***-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "PY",
@@ -2220,7 +2632,9 @@
     "phoneMask": [
       "+595-**-***-***",
       "+595-***-***-***"
-    ]
+    ],
+    "currency": "PYG",
+    "currencySymbol": "₲"
   },
   {
     "country": "QA",
@@ -2228,7 +2642,9 @@
     "firstDay": "Sa",
     "zone": "Asia/Qatar",
     "phoneCode": "974",
-    "phoneMask": "+974-****-****"
+    "phoneMask": "+974-****-****",
+    "currency": "QAR",
+    "currencySymbol": "ر.ق."
   },
   {
     "country": "RE",
@@ -2237,7 +2653,9 @@
     "zone": "Indian/Reunion",
     "phoneCode": "262",
     "phoneWithin": "0",
-    "phoneMask": "+262-*****-****"
+    "phoneMask": "+262-*****-****",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "SB",
@@ -2248,7 +2666,9 @@
     "phoneMask": [
       "+677-*****",
       "+677-***-****"
-    ]
+    ],
+    "currency": "SBD",
+    "currencySymbol": "$"
   },
   {
     "country": "SC",
@@ -2256,7 +2676,9 @@
     "firstDay": "Mo",
     "zone": "Indian/Mahe",
     "phoneCode": "248",
-    "phoneMask": "+248-*-***-***"
+    "phoneMask": "+248-*-***-***",
+    "currency": "SCR",
+    "currencySymbol": "SR"
   },
   {
     "country": "SD",
@@ -2265,7 +2687,9 @@
     "zone": "Africa/Khartoum",
     "phoneCode": "249",
     "phoneWithin": "0",
-    "phoneMask": "+249-**-***-****"
+    "phoneMask": "+249-**-***-****",
+    "currency": "SDG",
+    "currencySymbol": "ج.س."
   },
   {
     "country": "SG",
@@ -2273,7 +2697,9 @@
     "firstDay": "Su",
     "zone": "Asia/Singapore",
     "phoneCode": "65",
-    "phoneMask": "+65-****-****"
+    "phoneMask": "+65-****-****",
+    "currency": "SGD",
+    "currencySymbol": "$"
   },
   {
     "country": "SH",
@@ -2284,7 +2710,9 @@
     "phoneMask": [
       "+290-****",
       "+290-*****"
-    ]
+    ],
+    "currency": "SHP",
+    "currencySymbol": "£"
   },
   {
     "country": "SJ",
@@ -2292,7 +2720,9 @@
     "firstDay": "Mo",
     "zone": "Arctic/Longyearbyen",
     "phoneCode": "47",
-    "phoneMask": "+47-***-**-***"
+    "phoneMask": "+47-***-**-***",
+    "currency": "NOK",
+    "currencySymbol": "kr"
   },
   {
     "country": "SL",
@@ -2301,7 +2731,9 @@
     "zone": "Africa/Freetown",
     "phoneCode": "232",
     "phoneWithin": "0",
-    "phoneMask": "+232-**-******"
+    "phoneMask": "+232-**-******",
+    "currency": "SLE",
+    "currencySymbol": "Le"
   },
   {
     "country": "SM",
@@ -2309,7 +2741,9 @@
     "firstDay": "Mo",
     "zone": "Europe/San_Marino",
     "phoneCode": "378",
-    "phoneMask": "+378-****-******"
+    "phoneMask": "+378-****-******",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "SN",
@@ -2317,7 +2751,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Dakar",
     "phoneCode": "221",
-    "phoneMask": "+221-**-***-****"
+    "phoneMask": "+221-**-***-****",
+    "currency": "XOF",
+    "currencySymbol": "F CFA"
   },
   {
     "country": "SR",
@@ -2329,7 +2765,9 @@
     "phoneMask": [
       "+597-***-***",
       "+597-***-****"
-    ]
+    ],
+    "currency": "SRD",
+    "currencySymbol": "$"
   },
   {
     "country": "SS",
@@ -2338,7 +2776,9 @@
     "zone": "Africa/Juba",
     "phoneCode": "211",
     "phoneWithin": "0",
-    "phoneMask": "+211-**-***-****"
+    "phoneMask": "+211-**-***-****",
+    "currency": "SSP",
+    "currencySymbol": "£"
   },
   {
     "country": "ST",
@@ -2346,7 +2786,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Sao_Tome",
     "phoneCode": "239",
-    "phoneMask": "+239-**-*****"
+    "phoneMask": "+239-**-*****",
+    "currency": "STN",
+    "currencySymbol": "Db"
   },
   {
     "country": "SV",
@@ -2354,7 +2796,9 @@
     "firstDay": "Su",
     "zone": "America/El_Salvador",
     "phoneCode": "503",
-    "phoneMask": "+503-**-**-****"
+    "phoneMask": "+503-**-**-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "SX",
@@ -2362,7 +2806,9 @@
     "firstDay": "Mo",
     "zone": "America/Lower_Princes",
     "phoneCode": "1-721",
-    "phoneMask": "+1-721-***-****"
+    "phoneMask": "+1-721-***-****",
+    "currency": "XCG",
+    "currencySymbol": "Cg"
   },
   {
     "country": "SY",
@@ -2374,7 +2820,9 @@
     "phoneMask": [
       "+963-**-***-***",
       "+963-**-****-***"
-    ]
+    ],
+    "currency": "SYP",
+    "currencySymbol": "£"
   },
   {
     "country": "SZ",
@@ -2382,7 +2830,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Mbabane",
     "phoneCode": "268",
-    "phoneMask": "+268-**-**-****"
+    "phoneMask": "+268-**-**-****",
+    "currency": "SZL",
+    "currencySymbol": "E"
   },
   {
     "country": "TC",
@@ -2390,7 +2840,9 @@
     "firstDay": "Mo",
     "zone": "America/Grand_Turk",
     "phoneCode": "1-649",
-    "phoneMask": "+1-649-***-****"
+    "phoneMask": "+1-649-***-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "TD",
@@ -2398,7 +2850,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Ndjamena",
     "phoneCode": "235",
-    "phoneMask": "+235-**-**-**-**"
+    "phoneMask": "+235-**-**-**-**",
+    "currency": "XAF",
+    "currencySymbol": "FCFA"
   },
   {
     "country": "TG",
@@ -2406,7 +2860,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Lome",
     "phoneCode": "228",
-    "phoneMask": "+228-**-***-***"
+    "phoneMask": "+228-**-***-***",
+    "currency": "XOF",
+    "currencySymbol": "F CFA"
   },
   {
     "country": "TK",
@@ -2417,7 +2873,9 @@
     "phoneMask": [
       "+690-****",
       "+690-*****"
-    ]
+    ],
+    "currency": "NZD",
+    "currencySymbol": "$"
   },
   {
     "country": "TL",
@@ -2428,7 +2886,9 @@
     "phoneMask": [
       "+670-***-****",
       "+670-****-****"
-    ]
+    ],
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "TN",
@@ -2436,7 +2896,9 @@
     "firstDay": "Mo",
     "zone": "Africa/Tunis",
     "phoneCode": "216",
-    "phoneMask": "+216-**-***-***"
+    "phoneMask": "+216-**-***-***",
+    "currency": "TND",
+    "currencySymbol": "د.ت."
   },
   {
     "country": "TT",
@@ -2444,7 +2906,9 @@
     "firstDay": "Su",
     "zone": "America/Port_of_Spain",
     "phoneCode": "1-868",
-    "phoneMask": "+1-868-***-****"
+    "phoneMask": "+1-868-***-****",
+    "currency": "TTD",
+    "currencySymbol": "$"
   },
   {
     "country": "TV",
@@ -2455,7 +2919,9 @@
     "phoneMask": [
       "+688-*****",
       "+688-**-****"
-    ]
+    ],
+    "currency": "AUD",
+    "currencySymbol": "$"
   },
   {
     "country": "TW",
@@ -2468,7 +2934,9 @@
       "+886-****-****",
       "+886-*-****-****"
     ],
-    "nameFormat": "lf"
+    "nameFormat": "lf",
+    "currency": "TWD",
+    "currencySymbol": "$"
   },
   {
     "country": "UG",
@@ -2477,7 +2945,9 @@
     "zone": "Africa/Kampala",
     "phoneCode": "256",
     "phoneWithin": "0",
-    "phoneMask": "+256-***-***-***"
+    "phoneMask": "+256-***-***-***",
+    "currency": "UGX",
+    "currencySymbol": "USh"
   },
   {
     "country": "UY",
@@ -2486,7 +2956,9 @@
     "zone": "America/Montevideo",
     "phoneCode": "598",
     "phoneWithin": "0",
-    "phoneMask": "+598-*-***-**-**"
+    "phoneMask": "+598-*-***-**-**",
+    "currency": "UYU",
+    "currencySymbol": "$"
   },
   {
     "country": "VC",
@@ -2494,7 +2966,9 @@
     "firstDay": "Mo",
     "zone": "America/St_Vincent",
     "phoneCode": "1-784",
-    "phoneMask": "+1-784-***-****"
+    "phoneMask": "+1-784-***-****",
+    "currency": "XCD",
+    "currencySymbol": "$"
   },
   {
     "country": "VE",
@@ -2503,7 +2977,9 @@
     "zone": "America/Caracas",
     "phoneCode": "58",
     "phoneWithin": "0",
-    "phoneMask": "+58-***-***-****"
+    "phoneMask": "+58-***-***-****",
+    "currency": "VES",
+    "currencySymbol": "Bs.S"
   },
   {
     "country": "VG",
@@ -2511,7 +2987,9 @@
     "firstDay": "Mo",
     "zone": "America/Tortola",
     "phoneCode": "1-284",
-    "phoneMask": "+1-284-***-****"
+    "phoneMask": "+1-284-***-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "VI",
@@ -2519,7 +2997,9 @@
     "firstDay": "Su",
     "zone": "America/St_Thomas",
     "phoneCode": "1-340",
-    "phoneMask": "+1-340-***-****"
+    "phoneMask": "+1-340-***-****",
+    "currency": "USD",
+    "currencySymbol": "$"
   },
   {
     "country": "WF",
@@ -2527,7 +3007,9 @@
     "firstDay": "Mo",
     "zone": "Pacific/Wallis",
     "phoneCode": "681",
-    "phoneMask": "+681-**-****"
+    "phoneMask": "+681-**-****",
+    "currency": "XPF",
+    "currencySymbol": "FCFP"
   },
   {
     "country": "XK",
@@ -2539,7 +3021,9 @@
     "phoneMask": [
       "+383-**-***-***",
       "+383-**-***-****"
-    ]
+    ],
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "YE",
@@ -2552,7 +3036,9 @@
       "+967-*-***-***",
       "+967-**-***-***",
       "+967-***-***-***"
-    ]
+    ],
+    "currency": "YER",
+    "currencySymbol": "ر.ي."
   },
   {
     "country": "YT",
@@ -2561,7 +3047,9 @@
     "zone": "Indian/Mayotte",
     "phoneCode": "262",
     "phoneWithin": "0",
-    "phoneMask": "+262-*****-****"
+    "phoneMask": "+262-*****-****",
+    "currency": "EUR",
+    "currencySymbol": "€"
   },
   {
     "country": "ZM",
@@ -2570,7 +3058,9 @@
     "zone": "Africa/Lusaka",
     "phoneCode": "260",
     "phoneWithin": "0",
-    "phoneMask": "+260-**-***-****"
+    "phoneMask": "+260-**-***-****",
+    "currency": "ZMW",
+    "currencySymbol": "ZK"
   },
   {
     "country": "ZW",
@@ -2583,6 +3073,8 @@
       "+263-*-******",
       "+263-**-***-***",
       "+263-**-***-****"
-    ]
+    ],
+    "currency": "ZWG",
+    "currencySymbol": "ZWG"
   }
 ]

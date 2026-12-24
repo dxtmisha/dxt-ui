@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'Ustaw nowe hasło',
   'cms-password_reset-action_have_code': 'Mam już token lub kod',
   'cms-password_reset-action_resend': 'Wyślij ponownie',
+  'cms-password_reset-action_resend_wait': 'Wyślij ponownie za [time]',
   'cms-password_reset-action_back': 'Wstecz',
   'cms-password_reset-action_start_over': 'Zresetuj kolejne hasło',
   'cms-password_reset-notice_sent_email': 'Jeśli istnieje konto powiązane z tym adresem e-mail, wysłaliśmy instrukcje',
-  'cms-password_reset-notice_sent_sms': 'Jeśli istnieje konto powiązane z tym numerem telefonu, wysłaliśmy kod weryfikacyjny',
+  'cms-password_reset-notice_sent_sms': 'Jeśli istnieje konto powiązane z numerem [phone], wysłaliśmy kod weryfikacyjny',
   'cms-password_reset-success': 'Hasło zostało pomyślnie zaktualizowane',
   'cms-password_reset-error_request': 'Nie udało się wysłać instrukcji resetowania hasła. Spróbuj ponownie',
+  'cms-password_reset-error_resend_locked': 'Ponowne wysłanie będzie możliwe za [time]',
   'cms-password_reset-error_verify': 'Nieprawidłowy lub wygasły token resetowania lub kod weryfikacyjny',
   'cms-password_reset-error_confirm': 'Nie udało się zresetować hasła. Sprawdź hasło i spróbuj ponownie'
 }

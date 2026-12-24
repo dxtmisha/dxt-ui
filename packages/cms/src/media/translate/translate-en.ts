@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'Set new password',
   'cms-password_reset-action_have_code': 'I already have a token or code',
   'cms-password_reset-action_resend': 'Resend',
+  'cms-password_reset-action_resend_wait': 'Resend in [time]',
   'cms-password_reset-action_back': 'Back',
   'cms-password_reset-action_start_over': 'Reset another password',
   'cms-password_reset-notice_sent_email': 'If an account matches this email, reset instructions have been sent',
-  'cms-password_reset-notice_sent_sms': 'If an account matches this phone number, a verification code has been sent',
+  'cms-password_reset-notice_sent_sms': 'If an account matches [phone], a verification code has been sent',
   'cms-password_reset-success': 'Password updated successfully',
   'cms-password_reset-error_request': 'Failed to send password reset instructions. Please try again',
+  'cms-password_reset-error_resend_locked': 'You can send again in [time]',
   'cms-password_reset-error_verify': 'Invalid or expired reset token or verification code',
   'cms-password_reset-error_confirm': 'Failed to reset password. Check your password and try again'
 }

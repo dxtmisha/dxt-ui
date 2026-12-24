@@ -20,8 +20,14 @@ Translate.addSyncByLocation({
 const meta = {
   title: '@dxtmisha/cms/CmsPasswordResetForm - CMS password reset form',
   component: CmsPasswordResetForm,
-  // CmsPasswordResetForm declares no external props.
-  argTypes: {}
+  argTypes: {
+    step: {
+      control: 'select',
+      options: ['request', 'verify', 'confirm', 'success'],
+      description: 'Forces the displayed step; every change switches the slide.',
+      table: { defaultValue: { summary: 'undefined' } }
+    }
+  }
 } satisfies Meta<typeof CmsPasswordResetForm>
 
 export default meta
@@ -69,7 +75,7 @@ export const TestDefaultRender: Story = {
     await expect(submitButton).toBeInTheDocument()
     await expect(submitButton.getAttribute('type')).toBe('submit')
     await expect(haveCodeButton).toBeInTheDocument()
-    await expect(haveCodeButton.getAttribute('type')).toBe('button')
+    await expect(haveCodeButton.tagName).toBe('A')
     await expect(canvas.queryByRole('alert')).not.toBeInTheDocument()
   }
 }
@@ -126,14 +132,19 @@ export const TestVerifyNavigationAndFocus: Story = {
     await userEvent.click(canvas.getByRole('button', { name: translateEn['cms-password_reset-submit_verify'] }))
     await expect(document.activeElement).toBe(tokenInput)
 
-    await userEvent.click(canvas.getByRole('tab', { name: translateEn['cms-password_reset-channel_sms'] }))
-    await expect(canvas.getByText(translateEn['cms-password_reset-description_verify_sms'])).toBeInTheDocument()
-    await expect(canvasElement.querySelector('input[name="phone"]')).not.toBeNull()
-    await expect(canvasElement.querySelector('input[name="code"]')).not.toBeNull()
+    await expect(canvas.queryByRole('tablist')).toBeNull()
 
     await userEvent.click(canvas.getByRole('button', { name: translateEn['cms-password_reset-action_back'] }))
     await waitFor(() => {
       expect(canvas.getByText(translateEn['cms-password_reset-description_request'])).toBeInTheDocument()
+    })
+
+    await userEvent.click(canvas.getByRole('tab', { name: translateEn['cms-password_reset-channel_sms'] }))
+    await userEvent.click(canvas.getByRole('button', { name: translateEn['cms-password_reset-action_have_code'] }))
+    await waitFor(() => {
+      expect(canvas.getByText(translateEn['cms-password_reset-description_verify_sms'])).toBeInTheDocument()
+      expect(canvasElement.querySelector('input[name="phone"]')).not.toBeNull()
+      expect(canvasElement.querySelector('input[name="code"]')).not.toBeNull()
     })
   }
 }
@@ -211,6 +222,23 @@ export const TestSubConfirmStep: Story = {
   }
 }
 
+export const TestStepProp: Story = {
+  name: 'Test: Forced step',
+  args: { step: 'confirm' },
+  render: args => ({
+    components: { CmsPasswordResetForm },
+    setup() {
+      return { args }
+    },
+    template: `<div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--auto">
+      <CmsPasswordResetForm v-bind="args" />
+    </div>`
+  }),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector('input[name="passwordConfirm"]')).not.toBeNull())
+  }
+}
+
 export const TestSubSuccessStep: Story = {
   name: 'Test: Subcomponent CmsPasswordResetSuccessStep',
   render: () => ({
@@ -239,7 +267,6 @@ export const TestSubActions: Story = {
         step="verify"
         submit-label="Verify"
         have-code-label="I already have a token or code"
-        back-label="Back"
         resend-label="Resend"
         :loading="false"
       />
@@ -247,7 +274,6 @@ export const TestSubActions: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByRole('button', { name: 'Back' })).toBeInTheDocument()
     await expect(canvas.getByRole('button', { name: 'Resend' })).toBeInTheDocument()
     await expect(canvas.getByRole('button', { name: 'Verify' })).toBeInTheDocument()
   }

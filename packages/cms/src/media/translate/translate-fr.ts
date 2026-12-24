@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'Définir le nouveau mot de passe',
   'cms-password_reset-action_have_code': 'J’ai déjà un jeton ou un code',
   'cms-password_reset-action_resend': 'Renvoyer',
+  'cms-password_reset-action_resend_wait': 'Renvoyer dans [time]',
   'cms-password_reset-action_back': 'Retour',
   'cms-password_reset-action_start_over': 'Réinitialiser un autre mot de passe',
   'cms-password_reset-notice_sent_email': 'Si un compte correspond à cet e-mail, les instructions ont été envoyées',
-  'cms-password_reset-notice_sent_sms': 'Si un compte correspond à ce numéro, un code de vérification a été envoyé',
+  'cms-password_reset-notice_sent_sms': 'Si un compte correspond au numéro [phone], un code de vérification a été envoyé',
   'cms-password_reset-success': 'Mot de passe mis à jour avec succès',
   'cms-password_reset-error_request': 'Échec de l’envoi des instructions de réinitialisation. Veuillez réessayer',
+  'cms-password_reset-error_resend_locked': 'Vous pourrez renvoyer dans [time]',
   'cms-password_reset-error_verify': 'Jeton de réinitialisation ou code de vérification invalide ou expiré',
   'cms-password_reset-error_confirm': 'Échec de la réinitialisation du mot de passe. Vérifiez votre mot de passe et réessayez'
 }

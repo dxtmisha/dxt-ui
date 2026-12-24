@@ -10,7 +10,7 @@ Tất cả các điểm cuối API trong `@dxtmisha/cms-api` đều tuân theo �
 
 `executeCmsApi` bọc mọi tác vụ đồng bộ hoặc bất đồng bộ và đảm bảo trả về `CmsApiResponse<T>`:
 - **Thành công**: `{ status: 'success', data }`
-- **Lỗi**: `{ status: 'error', code, message }` (chuyển đổi qua `toApiErrorResponse`)
+- **Lỗi**: `{ status: 'error', code, message, retryAfterMs? }` (chuyển đổi qua `toApiErrorResponse`)
 
 ```ts
 import { executeCmsApi } from '@dxtmisha/cms-api'

@@ -209,6 +209,27 @@ function registerStubComponents(): void {
       })
     },
     {
+      name: 'actions-block',
+      component: defineComponent({
+        setup(_props, { slots }) {
+          return () => h('div', { class: 'test-actions' }, slots.default?.())
+        }
+      })
+    },
+    {
+      name: 'link',
+      component: defineComponent({
+        props: ['label', 'disabled'],
+        setup(linkProps) {
+          return () => h('a', {
+            'role': 'button',
+            'aria-disabled': linkProps.disabled,
+            'class': 'test-link'
+          }, linkProps.label)
+        }
+      })
+    },
+    {
       name: 'button',
       component: defineComponent({
         props: ['type', 'label', 'loading', 'disabled'],
@@ -258,6 +279,19 @@ function registerStubComponents(): void {
             'role': alertProps.role,
             'data-palette': alertProps.palette,
             'class': 'test-alert-error'
+          }, alertProps.label)
+        }
+      })
+    },
+    {
+      name: 'alert-info',
+      component: defineComponent({
+        props: ['label', 'palette', 'role'],
+        setup(alertProps) {
+          return () => h('div', {
+            'role': alertProps.role,
+            'data-palette': alertProps.palette,
+            'class': 'test-alert-info'
           }, alertProps.label)
         }
       })
@@ -332,7 +366,7 @@ describe('CmsPasswordResetForm', () => {
       identifier: 'admin@example.com'
     })
 
-    const sentAlert = host.querySelector('.test-alert-success')
+    const sentAlert = host.querySelector('.test-alert-info')
     expect(sentAlert).not.toBeNull()
     expect(sentAlert?.getAttribute('role')).toBe('status')
     expect(sentAlert?.getAttribute('aria-live')).toBe('polite')
@@ -379,6 +413,47 @@ describe('CmsPasswordResetForm', () => {
     expect(host.querySelector('input[name="email"]')).not.toBeNull()
   })
 
+  it('locks resending for 30 minutes after a send', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
+    mockRequestPasswordReset.mockResolvedValue({
+      status: 'success',
+      data: { accepted: true, channel: 'sms', expiresInMs: 600_000, resendAfterMs: 30 * 60 * 1000 }
+    })
+
+    const { host } = mountForm()
+
+    host.querySelector<HTMLButtonElement>('button[data-channel="sms"]')!.click()
+    await nextTick()
+
+    const phoneInput = host.querySelector<HTMLInputElement>('input[name="phone"]')!
+    phoneInput.value = '+84901234567'
+    phoneInput.dispatchEvent(new Event('input'))
+    await nextTick()
+
+    host.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await flushPromises()
+
+    const resend = (): HTMLAnchorElement => host.querySelector<HTMLAnchorElement>(
+      '.cms-password-reset-actions__resend'
+    )!
+
+    expect(resend().getAttribute('aria-disabled')).toBe('true')
+
+    resend().click()
+    await flushPromises()
+    expect(mockRequestPasswordReset).toHaveBeenCalledTimes(1)
+
+    vi.advanceTimersByTime(30 * 60 * 1000)
+    await nextTick()
+    expect(resend().getAttribute('aria-disabled')).not.toBe('true')
+
+    resend().click()
+    await flushPromises()
+    expect(mockRequestPasswordReset).toHaveBeenCalledTimes(2)
+
+    vi.useRealTimers()
+  })
+
   it('completes the full SMS password reset flow', async () => {
     mockRequestPasswordReset.mockResolvedValueOnce({
       status: 'success',
@@ -412,14 +487,18 @@ describe('CmsPasswordResetForm', () => {
       identifier: '+84901234567'
     })
 
+    expect(host.querySelector('.test-segment-control')).toBeNull()
+    // The number is already known: a notice replaces the phone field / Номер уже известен: вместо поля — уведомление
+    expect(host.querySelector('input[name="phone"]')).toBeNull()
+    expect(host.querySelector('.test-alert-info')).not.toBeNull()
+
     const codeInput = host.querySelector<HTMLInputElement>('input[name="code"]')!
     codeInput.value = '123456'
     codeInput.dispatchEvent(new Event('input'))
-    await nextTick()
-
-    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    // The full code starts the verification without a submit / Полный код запускает проверку без отправки формы
     await flushPromises()
 
+    expect(mockVerifyPasswordReset).toHaveBeenCalledTimes(1)
     expect(mockVerifyPasswordReset).toHaveBeenCalledWith({
       channel: 'sms',
       phone: '+84901234567',
@@ -459,7 +538,7 @@ describe('CmsPasswordResetForm', () => {
     const { host } = mountForm()
     const form = host.querySelector('form')!
 
-    host.querySelector<HTMLButtonElement>('.test-button-text')!.click()
+    host.querySelector<HTMLAnchorElement>('.test-link')!.click()
     await nextTick()
 
     const tokenInput = host.querySelector<HTMLInputElement>('input[name="token"]')!
@@ -501,6 +580,28 @@ describe('CmsPasswordResetForm', () => {
     expect(document.activeElement).toBe(confirmInput)
   })
 
+  it('shows the step forced by the step prop and follows its changes', async () => {
+    const step = ref<'confirm' | 'success'>('confirm')
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const app = createApp({
+      render: () => h(CmsPasswordResetForm, { step: step.value })
+    })
+    app.mount(host)
+    cleanups.push(() => {
+      app.unmount()
+      host.remove()
+    })
+
+    expect(host.querySelector('input[name="passwordConfirm"]')).not.toBeNull()
+
+    step.value = 'success'
+    await nextTick()
+
+    expect(host.querySelector('input[name="passwordConfirm"]')).toBeNull()
+    expect(host.querySelector('.test-alert-success')?.textContent).toBe(translateEn['cms-password_reset-success'])
+  })
+
   it('keeps cmsComponentBasicList pure and registers all password reset UI entries', () => {
     for (const item of cmsComponentBasicList) {
       expect(item.props).toBeUndefined()
@@ -508,10 +609,13 @@ describe('CmsPasswordResetForm', () => {
 
     expect(cmsComponentList.find(item => item.name === 'actions')).toBeDefined()
     expect(cmsComponentList.find(item => item.name === 'input-code')).toBeDefined()
+    expect(cmsComponentList.find(item => item.name === 'link')).toBeDefined()
+    expect(cmsComponentList.find(item => item.name === 'actions-block')?.props).toEqual({ align: 'block', paddingByIndent: false })
     expect(cmsComponentList.find(item => item.name === 'input-phone')).toBeDefined()
     expect(cmsComponentList.find(item => item.name === 'motion-axis')).toBeDefined()
     expect(cmsComponentList.find(item => item.name === 'password-reset-form')).toBeDefined()
     expect(cmsComponentList.find(item => item.name === 'segment-control')).toBeDefined()
+    expect(cmsComponentList.find(item => item.name === 'alert-info')?.props).toEqual({ palette: 'blue' })
     expect(cmsComponentList.find(item => item.name === 'alert-success')?.props).toEqual({ palette: 'green' })
     expect(cmsComponentList.find(item => item.name === 'button-outline')?.props).toEqual({ outline: true })
     expect(cmsComponentList.find(item => item.name === 'button-text')?.props).toEqual({ text: true })

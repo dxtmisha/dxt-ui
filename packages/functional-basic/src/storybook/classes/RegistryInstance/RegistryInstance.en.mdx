@@ -1,0 +1,70 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Classes/RegistryInstance - Global Registry Instance'/>
+
+# RegistryInstance Class
+
+`RegistryInstance` stores and executes prioritized entries grouped by `group` and uniquely identified by `id`. Each entry can hold arbitrary `data`, an optional `isActive` predicate (defaults to `true`), a numeric `priority` (defaults to `500`), and an optional `execute` callback that receives the entry's `data`.
+
+You can create independent `RegistryInstance` objects when isolated registries are needed, or use the static `Registry` facade for a single process-wide instance.
+
+## Key Features
+
+- **Unique IDs & Grouping** — look up, execute, or remove entries by unique `id` or by `group`.
+- **Priority Ordering** — entries are sorted by descending `priority` (higher value runs first); equal priorities preserve insertion order.
+- **Dynamic Activity Checks** — `isActive(data)` is evaluated on read and execution (omitting it treats the entry as active).
+- **Chainable API** — mutating methods return `this`.
+
+## Initialization
+
+To create an instance, call `new RegistryInstance(items)`.
+
+**Parameters:**
+- `items?: ReadonlyArray<RegistryItem<unknown, unknown>>` — optional initial list of registry entries.
+
+```typescript
+import { RegistryInstance } from '@dxtmisha/functional-basic'
+
+const registry = new RegistryInstance([
+  {
+    id: 'feature-analytics',
+    group: 'analytics',
+    priority: 100,
+    data: { provider: 'ga' },
+    execute: data => console.log('Init:', data?.provider)
+  }
+])
+```
+
+## Methods
+
+### Verification & Access
+- `is(id: RegistryId): boolean` — Checks whether an entry exists and is currently active.
+- `has(id: RegistryId, includeInactive?: boolean): boolean` — Checks whether an entry with `id` exists (includes inactive entries by default; `includeInactive = true`).
+- `hasGroup(group: RegistryGroup, includeInactive?: boolean): boolean` — Checks whether any entry exists for `group`.
+- `get<Data = Record<string, unknown>, Result = unknown>(id: RegistryId, includeInactive?: boolean): RegistryItem<Data, Result> | undefined` — Returns the entry matching `id` (active-only by default).
+- `getByGroup<Data = Record<string, unknown>, Result = unknown>(group: RegistryGroup, includeInactive?: boolean): RegistryItem<Data, Result>[]` — Returns matching entries in `group` sorted by descending priority.
+- `getList<Data = Record<string, unknown>, Result = unknown>(includeInactive?: boolean): RegistryItem<Data, Result>[]` — Returns a shallow copy of entries sorted by descending priority.
+
+### Registration & Cleanup
+- `add<Data = Record<string, unknown>, Result = unknown>(item: RegistryItem<Data, Result>): this` — Adds a new entry or replaces the existing entry with the same `id`, then re-sorts by priority.
+- `addCallback(callback: RegistryChangeCallback): this` — Registers a callback invoked on every actual change (`'add' | 'addList' | 'remove' | 'removeByGroup' | 'reset'`); duplicate references are ignored.
+- `addList<Data = Record<string, unknown>, Result = unknown>(items: ReadonlyArray<RegistryItem<Data, Result>>): this` / `addList(items: ReadonlyArray<RegistryItem<unknown, unknown>>): this` — Adds multiple homogeneous or heterogeneous entries, replacing matching `id`s, and sorts once after all updates.
+- `remove(id: RegistryId): this` — Removes the entry with the given `id`.
+- `removeByGroup(group: RegistryGroup): this` — Removes all entries in the given `group`.
+- `removeCallback(callback: RegistryChangeCallback): this` — Unregisters a previously registered change callback.
+- `reset(): this` — Removes all entries from the registry while keeping registered change callbacks.
+
+### Execution
+- `execute<Result = unknown>(id: RegistryId): Result | undefined` — Invokes `item.execute(item.data)` if the entry exists, is active, and defines `execute`.
+- `executeByGroup<Result = unknown>(group: RegistryGroup): Result[]` — Invokes `item.execute(item.data)` for all active executable entries in `group` in descending priority order and returns their results.
+
+## Types
+
+### RegistryItem
+- `id: RegistryId` — required unique entry identifier (`string`).
+- `group: RegistryGroup` — required group identifier (`string`).
+- `isActive?: (data?: Data) => boolean` — optional active check (defaults to `true`).
+- `priority?: number` — optional numeric priority (defaults to `500`, higher runs first).
+- `data?: Data` — optional arbitrary payload passed to `isActive` and `execute`.
+- `execute?: (data?: Data) => Result` — optional execution callback receiving `data`.

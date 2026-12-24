@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': '设置新密码',
   'cms-password_reset-action_have_code': '我已有令牌或验证码',
   'cms-password_reset-action_resend': '重新发送',
+  'cms-password_reset-action_resend_wait': '[time] 后重新发送',
   'cms-password_reset-action_back': '返回',
   'cms-password_reset-action_start_over': '重置其他密码',
   'cms-password_reset-notice_sent_email': '如果该邮箱对应存在账户，重置说明已发送',
-  'cms-password_reset-notice_sent_sms': '如果该手机号对应存在账户，验证码已发送',
+  'cms-password_reset-notice_sent_sms': '如果手机号 [phone] 对应存在账户，验证码已发送',
   'cms-password_reset-success': '密码已成功更新',
   'cms-password_reset-error_request': '发送密码重置说明失败，请重试',
+  'cms-password_reset-error_resend_locked': '[time] 后可再次发送',
   'cms-password_reset-error_verify': '重置令牌或验证码无效或已过期',
   'cms-password_reset-error_confirm': '重置密码失败，请检查密码后重试'
 }

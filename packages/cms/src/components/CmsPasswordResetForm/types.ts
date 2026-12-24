@@ -8,7 +8,10 @@ export type CmsPasswordResetFormEmits = {}
 export interface CmsPasswordResetFormSlots {}
 
 /** Input props for `CmsPasswordResetForm` / Входные свойства `CmsPasswordResetForm` */
-export interface CmsPasswordResetFormProps {}
+export interface CmsPasswordResetFormProps {
+  /** Forces the displayed step; every change switches the slide / Принудительно задаёт шаг; каждое изменение переключает слайд */
+  step?: CmsPasswordResetFormStep
+}
 
 /** Default prop values for `CmsPasswordResetForm` / Значения свойств по умолчанию для `CmsPasswordResetForm` */
 export const CmsPasswordResetFormDefaults: CmsPasswordResetFormProps = {}
@@ -58,6 +61,8 @@ export interface CmsPasswordResetVerifyStepProps {
   loading: boolean
   /** Whether reset instructions were accepted on the latest request / Были ли инструкции сброса приняты */
   requestSent: boolean
+  /** Whether the SMS code was already sent to this phone, which hides the phone field / Отправлен ли уже SMS-код на этот номер — тогда поле телефона скрыто */
+  phoneCodeSent?: boolean
   /** Localized confirmation notice label / Локализованный текст уведомления об отправке */
   noticeSentLabel: string
   /** Localized email token field label / Локализованная подпись поля токена */
@@ -132,10 +137,10 @@ export interface CmsPasswordResetActionsProps {
   submitLabel: string
   /** Localized direct verify jump button label / Локализованная подпись кнопки перехода к вводу кода */
   haveCodeLabel: string
-  /** Localized back button label / Локализованная подпись кнопки возврата */
-  backLabel: string
   /** Localized resend button label / Локализованная подпись кнопки повторной отправки */
   resendLabel: string
+  /** Whether resending is temporarily locked / Заблокирована ли повторная отправка */
+  resendDisabled?: boolean
   /** Whether a request is currently running / Выполняется ли сейчас запрос */
   loading: boolean
 }
@@ -144,8 +149,6 @@ export interface CmsPasswordResetActionsProps {
 export type CmsPasswordResetActionsEmits = {
   /** Emitted when user chooses to enter an existing token or code / Событие перехода к вводу существующего токена или кода */
   'open-verify': []
-  /** Emitted when user navigates back / Событие возврата на предыдущий шаг */
-  'back': []
   /** Emitted when user requests resending instructions / Событие повторной отправки инструкций */
   'resend': []
 }

@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'Neues Passwort festlegen',
   'cms-password_reset-action_have_code': 'Ich habe bereits einen Token oder Code',
   'cms-password_reset-action_resend': 'Erneut senden',
+  'cms-password_reset-action_resend_wait': 'Erneut senden in [time]',
   'cms-password_reset-action_back': 'Zurück',
   'cms-password_reset-action_start_over': 'Weiteres Passwort zurücksetzen',
   'cms-password_reset-notice_sent_email': 'Falls ein Konto zu dieser E-Mail passt, wurden Anweisungen gesendet',
-  'cms-password_reset-notice_sent_sms': 'Falls ein Konto zu dieser Telefonnummer passt, wurde ein Bestätigungscode gesendet',
+  'cms-password_reset-notice_sent_sms': 'Falls ein Konto zur Nummer [phone] passt, wurde ein Bestätigungscode gesendet',
   'cms-password_reset-success': 'Passwort erfolgreich aktualisiert',
   'cms-password_reset-error_request': 'Anweisungen zum Zurücksetzen konnten nicht gesendet werden. Bitte versuchen Sie es erneut',
+  'cms-password_reset-error_resend_locked': 'Erneutes Senden ist in [time] möglich',
   'cms-password_reset-error_verify': 'Ungültiger oder abgelaufener Reset-Token oder Bestätigungscode',
   'cms-password_reset-error_confirm': 'Passwort konnte nicht zurückgesetzt werden. Überprüfen Sie Ihr Passwort und versuchen Sie es erneut'
 }

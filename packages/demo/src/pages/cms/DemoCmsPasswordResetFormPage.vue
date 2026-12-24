@@ -76,7 +76,6 @@ const translate = useTranslateRef([
   'cms-password_reset-submit_confirm',
   'cms-password_reset-action_have_code',
   'cms-password_reset-action_resend',
-  'cms-password_reset-action_back',
   'cms-password_reset-action_start_over',
   'cms-password_reset-notice_sent_email',
   'cms-password_reset-notice_sent_sms',
@@ -360,7 +359,8 @@ onUnmounted(() => {
                   :code-length="CMS_PASSWORD_RESET_SMS_CODE_LENGTH"
                   :loading="false"
                   :request-sent="true"
-                  :notice-sent-label="translate['cms-password_reset-notice_sent_sms']"
+                  :phone-code-sent="true"
+                  :notice-sent-label="applyTemplate(translate['cms-password_reset-notice_sent_sms'], { phone: showcasePhone })"
                   :token-label="translate['cms-password_reset-token']"
                   :phone-label="translate['cms-password_reset-phone']"
                   :code-label="translate['cms-password_reset-code']"
@@ -380,7 +380,8 @@ onUnmounted(() => {
                   :code-length="CMS_PASSWORD_RESET_SMS_CODE_LENGTH"
                   :loading="true"
                   :request-sent="true"
-                  :notice-sent-label="translate['cms-password_reset-notice_sent_sms']"
+                  :phone-code-sent="true"
+                  :notice-sent-label="applyTemplate(translate['cms-password_reset-notice_sent_sms'], { phone: showcasePhone })"
                   :token-label="translate['cms-password_reset-token']"
                   :phone-label="translate['cms-password_reset-phone']"
                   :code-label="translate['cms-password_reset-code']"
@@ -462,7 +463,6 @@ onUnmounted(() => {
                     step="request"
                     :submit-label="translate['cms-password_reset-submit_request']"
                     :have-code-label="translate['cms-password_reset-action_have_code']"
-                    :back-label="translate['cms-password_reset-action_back']"
                     :resend-label="translate['cms-password_reset-action_resend']"
                     :loading="false"
                     @open-verify="logSubcomponentEvent('actions:request:open-verify')"
@@ -477,10 +477,8 @@ onUnmounted(() => {
                     step="verify"
                     :submit-label="translate['cms-password_reset-submit_verify']"
                     :have-code-label="translate['cms-password_reset-action_have_code']"
-                    :back-label="translate['cms-password_reset-action_back']"
                     :resend-label="translate['cms-password_reset-action_resend']"
                     :loading="false"
-                    @back="logSubcomponentEvent('actions:verify:back')"
                     @resend="logSubcomponentEvent('actions:verify:resend')"
                   />
                 </D1Form>
@@ -493,10 +491,8 @@ onUnmounted(() => {
                     step="confirm"
                     :submit-label="translate['cms-password_reset-submit_confirm']"
                     :have-code-label="translate['cms-password_reset-action_have_code']"
-                    :back-label="translate['cms-password_reset-action_back']"
                     :resend-label="translate['cms-password_reset-action_resend']"
                     :loading="false"
-                    @back="logSubcomponentEvent('actions:confirm:back')"
                   />
                 </D1Form>
               </DemoBox>
@@ -508,7 +504,6 @@ onUnmounted(() => {
                     step="verify"
                     :submit-label="translate['cms-password_reset-submit_verify']"
                     :have-code-label="translate['cms-password_reset-action_have_code']"
-                    :back-label="translate['cms-password_reset-action_back']"
                     :resend-label="translate['cms-password_reset-action_resend']"
                     :loading="true"
                   />

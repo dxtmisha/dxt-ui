@@ -29,7 +29,7 @@ export const apiCmsAuthPasswordResetConfirmEmulator: ApiResponseEmulatorItem = {
   emulator: {
     path: CmsApiPath.getUrl('auth:passwordResetConfirm'),
     method: ApiMethodItem.post,
-    lag: 300
+    lag: 2000
   },
   responses: {
     default: (request: unknown) => {

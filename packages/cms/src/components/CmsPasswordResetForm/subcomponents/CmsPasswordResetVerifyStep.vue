@@ -66,8 +66,8 @@ defineExpose<CmsPasswordResetVerifyStepExpose>({
     class="cms-password-reset-verify-step"
   >
     <CmsComponentOutlet
-      v-if="requestSent"
-      name="alert-success"
+      v-if="requestSent || phoneCodeSent"
+      name="alert-info"
       class="cms-password-reset-verify-step__notice"
       role="status"
       aria-live="polite"
@@ -96,6 +96,7 @@ defineExpose<CmsPasswordResetVerifyStepExpose>({
 
     <template v-else>
       <CmsComponentOutlet
+        v-if="!phoneCodeSent"
         ref="phoneElement"
         key="phone-verify"
         name="input-phone"

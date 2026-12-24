@@ -1,0 +1,55 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Classes/Registry - Global Registry (Static)'/>
+
+# Registry Class
+
+A static wrapper for a single process-wide `RegistryInstance` singleton. It stores global application settings and executable entries identified by a unique `id` and grouped by `group`.
+
+The registry is **intentionally shared across the entire server process** (including SSR requests). Do not store user- or request-scoped data in `Registry`; use `ServerStorage` or a dedicated `RegistryInstance` when isolation is required.
+
+## Relationship with RegistryInstance
+
+All static methods delegate directly to `Registry.getItem()`, which lazily creates and returns one shared `RegistryInstance`.
+
+## Methods
+
+### Verification & Access
+- `is(id: RegistryId): boolean` — Checks whether an entry exists and is currently active.
+- `has(id: RegistryId, includeInactive?: boolean): boolean` — Checks whether an entry with `id` exists (includes inactive entries by default; `includeInactive = true`).
+- `hasGroup(group: RegistryGroup, includeInactive?: boolean): boolean` — Checks whether any entry exists for `group`.
+- `get<Data = Record<string, unknown>, Result = unknown>(id: RegistryId, includeInactive?: boolean): RegistryItem<Data, Result> | undefined` — Returns an entry by `id`.
+- `getByGroup<Data = Record<string, unknown>, Result = unknown>(group: RegistryGroup, includeInactive?: boolean): RegistryItem<Data, Result>[]` — Returns entries in `group` sorted by descending priority.
+- `getItem(): RegistryInstance` — Returns the global singleton `RegistryInstance`.
+- `getList<Data = Record<string, unknown>, Result = unknown>(includeInactive?: boolean): RegistryItem<Data, Result>[]` — Returns a shallow copy of entries sorted by descending priority.
+
+### Registration & Cleanup
+- `add<Data = Record<string, unknown>, Result = unknown>(item: RegistryItem<Data, Result>): void` — Adds an entry or replaces an existing entry with the same `id`.
+- `addCallback(callback: RegistryChangeCallback): void` — Registers a callback invoked on every actual change (`'add' | 'addList' | 'remove' | 'removeByGroup' | 'reset'`); duplicate references are ignored.
+- `addList<Data = Record<string, unknown>, Result = unknown>(items: ReadonlyArray<RegistryItem<Data, Result>>): void` / `addList(items: ReadonlyArray<RegistryItem<unknown, unknown>>): void` — Adds multiple homogeneous or heterogeneous entries, replacing matching `id`s.
+- `remove(id: RegistryId): void` — Removes the entry with the given `id`.
+- `removeByGroup(group: RegistryGroup): void` — Removes all entries in the given `group`.
+- `removeCallback(callback: RegistryChangeCallback): void` — Unregisters a previously registered change callback.
+- `reset(): void` — Removes all entries from the global registry while keeping registered change callbacks.
+
+### Execution
+- `execute<Result = unknown>(id: RegistryId): Result | undefined` — Executes the active entry matching `id` by passing `item.data` to `item.execute`.
+- `executeByGroup<Result = unknown>(group: RegistryGroup): Result[]` — Executes all active entries in `group` in descending priority order.
+
+## Examples
+
+```typescript
+import { Registry } from '@dxtmisha/functional-basic'
+
+Registry.add({
+  id: 'theme-default',
+  group: 'settings',
+  priority: 800,
+  data: { mode: 'dark' },
+  isActive: data => Boolean(data?.mode),
+  execute: data => data?.mode
+})
+
+const mode = Registry.execute<string>('theme-default')
+const settings = Registry.getByGroup('settings')
+```

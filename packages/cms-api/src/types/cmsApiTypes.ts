@@ -12,6 +12,8 @@ export interface CmsApiErrorResponse extends ApiDataValidation {
   code: string | number
   /** Human-readable error message / Человекочитаемое сообщение об ошибке */
   message: string
+  /** Delay before the blocked operation can be repeated / Пауза до повтора заблокированной операции */
+  retryAfterMs?: number
 }
 
 /**

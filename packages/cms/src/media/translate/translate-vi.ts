@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'Đặt mật khẩu mới',
   'cms-password_reset-action_have_code': 'Tôi đã có mã thông báo hoặc mã xác minh',
   'cms-password_reset-action_resend': 'Gửi lại',
+  'cms-password_reset-action_resend_wait': 'Gửi lại sau [time]',
   'cms-password_reset-action_back': 'Quay lại',
   'cms-password_reset-action_start_over': 'Đặt lại mật khẩu khác',
   'cms-password_reset-notice_sent_email': 'Nếu có tài khoản khớp với email này, hướng dẫn đặt lại đã được gửi',
-  'cms-password_reset-notice_sent_sms': 'Nếu có tài khoản khớp với số điện thoại này, mã xác minh đã được gửi',
+  'cms-password_reset-notice_sent_sms': 'Nếu có tài khoản khớp với số [phone], mã xác minh đã được gửi',
   'cms-password_reset-success': 'Cập nhật mật khẩu thành công',
   'cms-password_reset-error_request': 'Không thể gửi hướng dẫn đặt lại mật khẩu. Vui lòng thử lại',
+  'cms-password_reset-error_resend_locked': 'Bạn có thể gửi lại sau [time]',
   'cms-password_reset-error_verify': 'Mã thông báo hoặc mã xác minh không hợp lệ hoặc đã hết hạn',
   'cms-password_reset-error_confirm': 'Không thể đặt lại mật khẩu. Vui lòng kiểm tra lại và thử lại'
 }

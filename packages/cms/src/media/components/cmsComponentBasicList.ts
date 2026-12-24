@@ -8,6 +8,7 @@ import { D1Header } from '@dxtmisha/d1/D1Header'
 import { D1Input } from '@dxtmisha/d1/D1Input'
 import { D1InputCode } from '@dxtmisha/d1/D1InputCode'
 import { D1InputPhone } from '@dxtmisha/d1/D1InputPhone'
+import { D1Link } from '@dxtmisha/d1/D1Link'
 import { D1MotionAxis } from '@dxtmisha/d1/D1MotionAxis'
 import { D1Section } from '@dxtmisha/d1/D1Section'
 import { D1SegmentControl } from '@dxtmisha/d1/D1SegmentControl'
@@ -60,6 +61,10 @@ export const cmsComponentBasicList: ComponentStorageList = [
   {
     name: 'input-phone',
     component: D1InputPhone
+  },
+  {
+    name: 'link',
+    component: D1Link
   },
   {
     name: 'motion-axis',

@@ -15,6 +15,9 @@ const EMAIL_TOKEN_TTL_MS = 1_800_000
 /** Default SMS reset code lifetime in milliseconds (10 minutes) / Время жизни SMS-кода сброса по умолчанию (10 минут) */
 const SMS_CODE_TTL_MS = 600_000
 
+/** Delay before the next send / Пауза до следующей отправки */
+const RESEND_COOLDOWN_MS = 30 * 60 * 1000
+
 /**
  * Emulator for `POST /api/cms/auth/password-reset/request` (`apiCmsAuthPasswordResetRequest`).
  *
@@ -26,7 +29,7 @@ export const apiCmsAuthPasswordResetRequestEmulator: ApiResponseEmulatorItem = {
   emulator: {
     path: CmsApiPath.getUrl('auth:passwordResetRequest'),
     method: ApiMethodItem.post,
-    lag: 300
+    lag: 2000
   },
   responses: {
     default: (request: unknown) => {
@@ -57,18 +60,21 @@ export const apiCmsAuthPasswordResetRequestEmulator: ApiResponseEmulatorItem = {
       return createCmsSuccess<CmsPasswordResetRequestData>({
         accepted: true,
         channel,
-        expiresInMs: channel === 'email' ? EMAIL_TOKEN_TTL_MS : SMS_CODE_TTL_MS
+        expiresInMs: channel === 'email' ? EMAIL_TOKEN_TTL_MS : SMS_CODE_TTL_MS,
+        resendAfterMs: RESEND_COOLDOWN_MS
       })
     },
     emailAccepted: createCmsSuccess<CmsPasswordResetRequestData>({
       accepted: true,
       channel: 'email',
-      expiresInMs: EMAIL_TOKEN_TTL_MS
+      expiresInMs: EMAIL_TOKEN_TTL_MS,
+      resendAfterMs: RESEND_COOLDOWN_MS
     }),
     smsAccepted: createCmsSuccess<CmsPasswordResetRequestData>({
       accepted: true,
       channel: 'sms',
-      expiresInMs: SMS_CODE_TTL_MS
+      expiresInMs: SMS_CODE_TTL_MS,
+      resendAfterMs: RESEND_COOLDOWN_MS
     }),
     invalidResetChannel: createCmsError('invalidResetChannel', 'Password reset channel must be either "email" or "sms".'),
     resetChannelUnavailable: createCmsError('resetChannelUnavailable', 'Password reset delivery channel is not configured.'),

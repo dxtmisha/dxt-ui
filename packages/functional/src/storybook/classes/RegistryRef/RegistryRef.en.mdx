@@ -1,0 +1,54 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional/Classes/RegistryRef - Reactive Global Registry'/>
+
+# RegistryRef Class
+
+Static reactive facade over the global `Registry` from `@dxtmisha/functional-basic`. It subscribes once to `Registry.addCallback(...)` using a single shared version counter so every returned `ComputedRef` updates automatically on registry mutations without leaking per-request SSR listeners.
+
+## Key Features
+
+- **Automatic Reactivity** — any `add`, `addList`, `remove`, `removeByGroup`, or `reset` on `Registry` (or `RegistryRef`) refreshes all dependent computed projections and watchers.
+- **Reactive Arguments** — `id`, `group`, and `includeInactive` accept either plain values or Vue refs (`RefOrNormal`).
+- **Single Shared Subscription** — subscribes once process-wide, matching `Registry`'s SSR lifecycle.
+- **Zero Nested Computed Option** — use `RegistryRef.getVersion().value` inside an existing `computed()` or `watch()`.
+
+## Usage
+
+```typescript
+import { Registry, RegistryRef } from '@dxtmisha/functional'
+
+const theme = RegistryRef.get<{ mode: string }>('theme')
+const settings = RegistryRef.getByGroup('settings')
+
+Registry.add({
+  id: 'theme',
+  group: 'settings',
+  data: { mode: 'dark' }
+})
+
+theme.value?.data?.mode // 'dark'
+settings.value.length // 1
+```
+
+## Methods
+
+### Reactive Reads
+- `is(id: RefOrNormal<RegistryId>): ComputedRef<boolean>` — Returns a computed active flag for `id`.
+- `has(id: RefOrNormal<RegistryId>, includeInactive?: RefOrNormal<boolean>): ComputedRef<boolean>` — Returns a computed existence flag (`includeInactive = true` by default).
+- `hasGroup(group: RefOrNormal<RegistryGroup>, includeInactive?: RefOrNormal<boolean>): ComputedRef<boolean>` — Returns a computed flag indicating whether entries exist for `group`.
+- `get<Data = Record<string, unknown>, Result = unknown>(id: RefOrNormal<RegistryId>, includeInactive?: RefOrNormal<boolean>): ComputedRef<RegistryItem<Data, Result> | undefined>` — Returns a computed entry matching `id`.
+- `getByGroup<Data = Record<string, unknown>, Result = unknown>(group: RefOrNormal<RegistryGroup>, includeInactive?: RefOrNormal<boolean>): ComputedRef<RegistryItem<Data, Result>[]>` — Returns a computed list of entries in `group` sorted by descending priority.
+- `getList<Data = Record<string, unknown>, Result = unknown>(includeInactive?: RefOrNormal<boolean>): ComputedRef<RegistryItem<Data, Result>[]>` — Returns a computed shallow copy of entries sorted by descending priority.
+- `getVersion(): Readonly<ShallowRef<number>>` — Returns the shared read-only mutation version ref.
+
+### Registration, Cleanup & Execution
+- `add<Data = Record<string, unknown>, Result = unknown>(item: RegistryItem<Data, Result>): void` — Adds or replaces an entry in `Registry`.
+- `addCallback(callback: RegistryChangeCallback): void` — Registers a change listener callback on `Registry`.
+- `addList<Data = Record<string, unknown>, Result = unknown>(items: ReadonlyArray<RegistryItem<Data, Result>>): void` / `addList(items: ReadonlyArray<RegistryItem<unknown, unknown>>): void` — Adds multiple homogeneous or heterogeneous entries to `Registry`.
+- `remove(id: RegistryId): void` — Removes an entry by `id`.
+- `removeByGroup(group: RegistryGroup): void` — Removes all entries in `group`.
+- `removeCallback(callback: RegistryChangeCallback): void` — Unregisters a change listener callback.
+- `reset(): void` — Removes all entries from `Registry` while keeping registered callbacks.
+- `execute<Result = unknown>(id: RegistryId): Result | undefined` — Executes the active entry matching `id`.
+- `executeByGroup<Result = unknown>(group: RegistryGroup): Result[]` — Executes all active entries in `group` in descending priority order.

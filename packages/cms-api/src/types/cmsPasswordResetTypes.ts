@@ -92,7 +92,7 @@ export interface CmsPasswordResetConfig {
   smsCodeLength?: number
   /** Maximum failed verification attempts per SMS code before invalidation (defaults to 5) / Максимум неудачных попыток ввода SMS-кода до аннулирования (по умолчанию 5) */
   maxCodeAttempts?: number
-  /** Minimum delay in milliseconds between consecutive reset requests for the same identifier and channel (defaults to 60 seconds; `0` disables) / Минимальная пауза в мс между повторными запросами сброса (по умолчанию 60 секунд; `0` отключает) */
+  /** Minimum delay in milliseconds between consecutive reset requests for the same identifier and channel (defaults to 30 minutes; `0` disables) / Минимальная пауза в мс между повторными запросами сброса (по умолчанию 30 минут; `0` отключает) */
   resendCooldownMs?: number
   /** Minimum required length for the new password (defaults to 8) / Минимальная длина нового пароля (по умолчанию 8) */
   minPasswordLength?: number
@@ -184,6 +184,8 @@ export interface CmsPasswordResetRequestResult {
   channel: CmsPasswordResetChannel
   /** Token or code lifetime in milliseconds / Время жизни токена или кода в миллисекундах */
   expiresInMs: number
+  /** Delay before another request for the same identifier is accepted / Пауза до следующего запроса для того же получателя */
+  resendAfterMs: number
 }
 
 /** Response payload returned by `CmsAuthPasswordReset.verify()` / Результат метода `CmsAuthPasswordReset.verify()` */

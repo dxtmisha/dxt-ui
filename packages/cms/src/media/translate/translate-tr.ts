@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'Yeni şifreyi kaydet',
   'cms-password_reset-action_have_code': 'Zaten bir belirteç veya kodum var',
   'cms-password_reset-action_resend': 'Tekrar gönder',
+  'cms-password_reset-action_resend_wait': '[time] sonra tekrar gönder',
   'cms-password_reset-action_back': 'Geri',
   'cms-password_reset-action_start_over': 'Başka bir şifre sıfırla',
   'cms-password_reset-notice_sent_email': 'Bu e-postayla eşleşen bir hesap varsa sıfırlama talimatları gönderildi',
-  'cms-password_reset-notice_sent_sms': 'Bu telefon numarasıyla eşleşen bir hesap varsa doğrulama kodu gönderildi',
+  'cms-password_reset-notice_sent_sms': '[phone] numarasıyla eşleşen bir hesap varsa doğrulama kodu gönderildi',
   'cms-password_reset-success': 'Şifre başarıyla güncellendi',
   'cms-password_reset-error_request': 'Şifre sıfırlama talimatları gönderilemedi. Lütfen tekrar deneyin',
+  'cms-password_reset-error_resend_locked': '[time] sonra tekrar gönderebilirsiniz',
   'cms-password_reset-error_verify': 'Geçersiz veya süresi dolmuş sıfırlama belirteci ya da doğrulama kodu',
   'cms-password_reset-error_confirm': 'Şifre sıfırlanamadı. Şifrenizi kontrol edip tekrar deneyin'
 }

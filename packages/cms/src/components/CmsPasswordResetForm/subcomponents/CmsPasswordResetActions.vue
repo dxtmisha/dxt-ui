@@ -15,71 +15,39 @@ const emit = defineEmits<CmsPasswordResetActionsEmits>()
 
 <template>
   <CmsComponentOutlet
-    name="actions"
+    name="actions-block"
     class="cms-password-reset-actions"
-    :props="{
-      wrap: true
-    }"
   >
-    <template #secondary>
-      <CmsComponentOutlet
-        v-if="step === 'request'"
-        name="button-text"
-        class="cms-password-reset-actions__have-code"
-        :props="{
-          type: 'button',
-          label: haveCodeLabel,
-          disabled: loading
-        }"
-        @click="emit('open-verify')"
-      />
-
-      <template v-else-if="step === 'verify'">
-        <CmsComponentOutlet
-          name="button-outline"
-          class="cms-password-reset-actions__back"
-          :props="{
-            type: 'button',
-            label: backLabel,
-            disabled: loading
-          }"
-          @click="emit('back')"
-        />
-
-        <CmsComponentOutlet
-          name="button-text"
-          class="cms-password-reset-actions__resend"
-          :props="{
-            type: 'button',
-            label: resendLabel,
-            disabled: loading
-          }"
-          @click="emit('resend')"
-        />
-      </template>
-
-      <CmsComponentOutlet
-        v-else-if="step === 'confirm'"
-        name="button-outline"
-        class="cms-password-reset-actions__back"
-        :props="{
-          type: 'button',
-          label: backLabel,
-          disabled: loading
-        }"
-        @click="emit('back')"
-      />
-    </template>
-
     <CmsComponentOutlet
       name="button"
       class="cms-password-reset-actions__submit"
       :props="{
         type: 'submit',
         label: submitLabel,
-        loading,
+        loading
+      }"
+    />
+
+    <CmsComponentOutlet
+      v-if="step === 'request'"
+      name="link"
+      class="cms-password-reset-actions__have-code"
+      :props="{
+        label: haveCodeLabel,
         disabled: loading
       }"
+      @click="emit('open-verify')"
+    />
+
+    <CmsComponentOutlet
+      v-if="step === 'verify'"
+      name="link"
+      class="cms-password-reset-actions__resend"
+      :props="{
+        label: resendLabel,
+        disabled: loading || resendDisabled
+      }"
+      @click="emit('resend')"
     />
   </CmsComponentOutlet>
 </template>

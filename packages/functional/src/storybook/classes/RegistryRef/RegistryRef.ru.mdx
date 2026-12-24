@@ -1,0 +1,54 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/functional/Classes/RegistryRef - Реактивный глобальный реестр'/>
+
+# Класс RegistryRef
+
+Статический реактивный фасад над глобальным реестром `Registry` из `@dxtmisha/functional-basic`. Подписывается один раз на `Registry.addCallback(...)` через общий счётчик версии, поэтому все возвращаемые `ComputedRef` автоматически обновляются при любых изменениях реестра без утечек слушателей на каждый SSR-запрос.
+
+## Ключевые особенности
+
+- **Автоматическая реактивность** — любое `add`, `addList`, `remove`, `removeByGroup` или `reset` в `Registry` (или `RegistryRef`) обновляет зависимые `computed` и `watch`.
+- **Реактивные аргументы** — `id`, `group` и `includeInactive` принимают как обычные значения, так и Vue-ссылки (`RefOrNormal`).
+- **Единая подписка** — одна подписка на весь процесс, совпадающая с жизненным циклом `Registry` в SSR.
+- **Без вложенных `computed()`** — внутри существующего `computed()` или `watch()` можно читать `RegistryRef.getVersion().value`.
+
+## Использование
+
+```typescript
+import { Registry, RegistryRef } from '@dxtmisha/functional'
+
+const theme = RegistryRef.get<{ mode: string }>('theme')
+const settings = RegistryRef.getByGroup('settings')
+
+Registry.add({
+  id: 'theme',
+  group: 'settings',
+  data: { mode: 'dark' }
+})
+
+theme.value?.data?.mode // 'dark'
+settings.value.length // 1
+```
+
+## Методы
+
+### Реактивное чтение
+- `is(id: RefOrNormal<RegistryId>): ComputedRef<boolean>` — Возвращает вычисляемый флаг активности записи по `id`.
+- `has(id: RefOrNormal<RegistryId>, includeInactive?: RefOrNormal<boolean>): ComputedRef<boolean>` — Возвращает вычисляемый флаг наличия записи (по умолчанию `includeInactive = true`).
+- `hasGroup(group: RefOrNormal<RegistryGroup>, includeInactive?: RefOrNormal<boolean>): ComputedRef<boolean>` — Возвращает вычисляемый флаг наличия записей группы `group`.
+- `get<Data = Record<string, unknown>, Result = unknown>(id: RefOrNormal<RegistryId>, includeInactive?: RefOrNormal<boolean>): ComputedRef<RegistryItem<Data, Result> | undefined>` — Возвращает вычисляемую запись по `id`.
+- `getByGroup<Data = Record<string, unknown>, Result = unknown>(group: RefOrNormal<RegistryGroup>, includeInactive?: RefOrNormal<boolean>): ComputedRef<RegistryItem<Data, Result>[]>` — Возвращает вычисляемый список записей группы `group`, отсортированных по убыванию приоритета.
+- `getList<Data = Record<string, unknown>, Result = unknown>(includeInactive?: RefOrNormal<boolean>): ComputedRef<RegistryItem<Data, Result>[]>` — Возвращает вычисляемую поверхностную копию записей, отсортированных по убыванию приоритета.
+- `getVersion(): Readonly<ShallowRef<number>>` — Возвращает общий счётчик изменений только для чтения.
+
+### Регистрация, очистка и выполнение
+- `add<Data = Record<string, unknown>, Result = unknown>(item: RegistryItem<Data, Result>): void` — Добавляет или заменяет запись в `Registry`.
+- `addCallback(callback: RegistryChangeCallback): void` — Регистрирует слушатель изменений в `Registry`.
+- `addList<Data = Record<string, unknown>, Result = unknown>(items: ReadonlyArray<RegistryItem<Data, Result>>): void` / `addList(items: ReadonlyArray<RegistryItem<unknown, unknown>>): void` — Добавляет несколько однотипных или разнородных записей в `Registry`.
+- `remove(id: RegistryId): void` — Удаляет запись по `id`.
+- `removeByGroup(group: RegistryGroup): void` — Удаляет все записи группы `group`.
+- `removeCallback(callback: RegistryChangeCallback): void` — Отменяет регистрацию слушателя изменений.
+- `reset(): void` — Удаляет все записи из `Registry`, сохраняя зарегистрированные слушатели.
+- `execute<Result = unknown>(id: RegistryId): Result | undefined` — Выполняет активную запись по `id`.
+- `executeByGroup<Result = unknown>(group: RegistryGroup): Result[]` — Выполняет все активные записи группы `group` в порядке убывания приоритета.

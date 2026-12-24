@@ -22,6 +22,7 @@ type PropsToken = {
   adaptive?: 'iconAlways' | 'block' | 'auto' | 'iconSm' | 'iconMd' | 'iconLg' | 'iconXl' | 'icon2xl' | 'fullSm' | 'fullMd' | 'fullLg' | 'fullXl' | 'full2xl'
   container?: 'iconSm' | 'iconMd' | 'iconLg' | 'iconXl' | 'icon2xl' | 'fullSm' | 'fullMd' | 'fullLg' | 'fullXl' | 'full2xl'
   inverse?: boolean
+  inverseContrast?: boolean
   grid?: boolean
   textAlign?: 'left' | 'center' | 'right'
   labelDir?: 'ltr' | 'rtl'

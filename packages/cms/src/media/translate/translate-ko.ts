@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': '새 비밀번호 설정',
   'cms-password_reset-action_have_code': '이미 토큰 또는 코드가 있습니다',
   'cms-password_reset-action_resend': '다시 보내기',
+  'cms-password_reset-action_resend_wait': '[time] 후 다시 보내기',
   'cms-password_reset-action_back': '이전',
   'cms-password_reset-action_start_over': '다른 비밀번호 재설정',
   'cms-password_reset-notice_sent_email': '이 이메일과 일치하는 계정이 있으면 재설정 안내가 전송됩니다',
-  'cms-password_reset-notice_sent_sms': '이 전화번호와 일치하는 계정이 있으면 인증 코드가 전송됩니다',
+  'cms-password_reset-notice_sent_sms': '[phone] 번호와 일치하는 계정이 있으면 인증 코드가 전송됩니다',
   'cms-password_reset-success': '비밀번호가 성공적으로 변경되었습니다',
   'cms-password_reset-error_request': '비밀번호 재설정 안내 전송에 실패했습니다. 다시 시도하세요',
+  'cms-password_reset-error_resend_locked': '[time] 후에 다시 보낼 수 있습니다',
   'cms-password_reset-error_verify': '재설정 토큰 또는 인증 코드가 올바르지 않거나 만료되었습니다',
   'cms-password_reset-error_confirm': '비밀번호 재설정에 실패했습니다. 비밀번호를 확인하고 다시 시도하세요'
 }

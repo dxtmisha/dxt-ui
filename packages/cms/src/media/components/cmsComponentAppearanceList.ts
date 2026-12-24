@@ -1,4 +1,5 @@
 import type { ComponentStorageList } from '@dxtmisha/functional'
+import { D1Actions } from '@dxtmisha/d1/D1Actions'
 import { D1Alert } from '@dxtmisha/d1/D1Alert'
 import { D1Button } from '@dxtmisha/d1/D1Button'
 import { D1Header } from '@dxtmisha/d1/D1Header'
@@ -10,10 +11,25 @@ import { D1Header } from '@dxtmisha/d1/D1Header'
  */
 export const cmsComponentAppearanceList: ComponentStorageList = [
   {
+    name: 'actions-block',
+    component: D1Actions,
+    props: {
+      align: 'block',
+      paddingByIndent: false
+    }
+  },
+  {
     name: 'alert-error',
     component: D1Alert,
     props: {
       palette: 'red'
+    }
+  },
+  {
+    name: 'alert-info',
+    component: D1Alert,
+    props: {
+      palette: 'blue'
     }
   },
   {

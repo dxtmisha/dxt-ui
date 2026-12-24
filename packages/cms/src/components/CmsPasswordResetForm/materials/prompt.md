@@ -18,23 +18,26 @@ Everything below this line has the absolute highest priority and overrides any p
 - **Required Registered Components**:
   - `form` (`D1Form`) — root form container handling `@submit` and exposing `checkValidity()`.
   - `section` (`D1Section`) — layout wrapper providing `label`, `description`, and vertical spacing.
-  - `segment-control` (`D1SegmentControl`) — channel switcher between `email` and `sms` on `request` and `verify` steps.
+  - `segment-control` (`D1SegmentControl`) — channel switcher between `email` and `sms` on the `request` step.
   - `motion-axis` (`D1MotionAxis`) — directional horizontal slide transition container (`axis: 'x'`, `direction: 'auto'`, `animationHeight: true`) switching between `#request`, `#verify`, `#confirm`, and `#success` slots.
   - `block` (`D1Block`) — field container wrapping active step inputs.
   - `input` (`D1Input`) — email, email reset token, new password, and confirm password fields exposing `toFocus()`.
   - `input-phone` (`D1InputPhone`) — phone input for SMS channel exposing `toFocus()` and emitting `update:e164`.
   - `input-code` (`D1InputCode`) — 6-digit OTP verification code input for SMS channel exposing `toFocus()`.
-  - `actions` (`D1Actions`) — wrapping action bar hosting `#secondary` actions and primary submit button (`wrap: true`).
-  - `alert-success` (`D1Alert` with `palette: 'green'` in `cmsComponentAppearanceList.ts`) — anti-enumeration notice and final success banner (`role="status"`, `aria-live="polite"`).
+  - `actions-block` (`D1Actions` with `align: 'block'`, `paddingByIndent: false` in `cmsComponentAppearanceList.ts`) — action bar of all steps: full-width submit button with links below it.
+  - `link` (`D1Link`) — "I already have a token or code" and Resend links below the submit button, and the Back link above the section title.
+  - `alert-info` (`D1Alert` with `palette: 'blue'` in `cmsComponentAppearanceList.ts`) — anti-enumeration notice (`role="status"`, `aria-live="polite"`).
+  - `alert-success` (`D1Alert` with `palette: 'green'` in `cmsComponentAppearanceList.ts`) — final success banner (`role="status"`, `aria-live="polite"`).
   - `alert-error` (`D1Alert` with `palette: 'red'` in `cmsComponentAppearanceList.ts`) — error banner (`role="alert"`, `aria-live="polite"`).
-  - `button` (`D1Button`) — primary submit button (`type="submit"`, bound to `loading` and `disabled`).
-  - `button-outline` (`D1Button` with `outline: true` in `cmsComponentAppearanceList.ts`) — Back and Start over buttons (`type="button"`).
-  - `button-text` (`D1Button` with `text: true` in `cmsComponentAppearanceList.ts`) — "I already have a token or code" and Resend buttons (`type="button"`).
+  - `button` (`D1Button`) — primary submit button (`type="submit"`, bound to `loading` only, never `disabled` during requests).
+  - `button-outline` (`D1Button` with `outline: true` in `cmsComponentAppearanceList.ts`) — Start over button (`type="button"`).
 - **Pure Base Registry**: Keep `src/media/components/cmsComponentBasicList.ts` free of `props` overrides; place appearance overrides only in `src/media/components/cmsComponentAppearanceList.ts`.
 
 ## Flow & Steps
+- The optional `step` prop forces the displayed step; every change switches the slide, and internal navigation keeps working afterwards.
+
 1. **`request`**: Choose channel (`email` or `sms`), enter email or phone number, submit `requestPasswordReset`, or jump to `verify` via "I already have a token or code".
-2. **`verify`**: Displays optional anti-enumeration sent notice, allows channel switching, Back, or Resend. Email verifies opaque `token`; SMS verifies `phone` + 6-digit `code`.
+2. **`verify`**: Displays optional anti-enumeration sent notice, allows Back or Resend (the channel is chosen on `request` only). Email verifies opaque `token`; SMS verifies `phone` + 6-digit `code`. Once a code was sent to the number, the notice with that number (`[phone]`) replaces the phone input. Entering all 6 digits starts the verification automatically. Every send locks the same identifier for 30 minutes (`resendAfterMs`, or `retryAfterMs` on rejection), with a countdown; the server enforces the lock.
 3. **`confirm`**: Locked to the verified channel. Requires new password (min 8 chars) and matching confirmation password. Calls `confirmPasswordReset` (which resets `useCmsUser` on success), clears sensitive fields, and transitions to `success`.
 4. **`success`**: Displays localized success alert and "Reset another password" button returning to `request`.
 
@@ -48,10 +51,10 @@ Everything below this line has the absolute highest priority and overrides any p
 ## Subcomponent Decomposition (`subcomponents/`)
 - Keep `CmsPasswordResetForm.vue` as a thin orchestrator (`form`, `section`, `segment-control`, `motion-axis`, `alert-error`, translations, and step switching).
 - `subcomponents/CmsPasswordResetRequestStep.vue` — Email or phone input field with `defineExpose({ focusField })`.
-- `subcomponents/CmsPasswordResetVerifyStep.vue` — Optional anti-enumeration notice plus email token or SMS phone + 6-digit code fields with `defineExpose({ focusToken, focusPhone, focusCode })`.
+- `subcomponents/CmsPasswordResetVerifyStep.vue` — Optional anti-enumeration notice plus email token or SMS 6-digit code fields (phone field only when `phoneCodeSent` is false) with `defineExpose({ focusToken, focusPhone, focusCode })`.
 - `subcomponents/CmsPasswordResetConfirmStep.vue` — New password (min 8 chars) and confirmation password fields with `defineExpose({ focusPassword, focusPasswordConfirm })`.
 - `subcomponents/CmsPasswordResetSuccessStep.vue` — Success alert banner and "Reset another password" button emitting `start-over`.
-- `subcomponents/CmsPasswordResetActions.vue` — Wrapping action bar (`wrap: true`) rendering step-specific `#secondary` buttons and primary submit button.
+- `subcomponents/CmsPasswordResetActions.vue` — Stacked action bar (`actions-block`) rendering the primary submit button and step-specific links below it.
 - Subcomponents receive data and localized labels strictly via typed `props` (declared in `types.ts`) and communicate changes via `emits`.
 
 ## Public TypeScript Contract (`types.ts` & `index.ts`)

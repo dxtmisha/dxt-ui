@@ -226,3 +226,5 @@ createFileList
 setElementValue
 replaceCurrencySymbol
 GeoIntl
+RegistryInstance
+Registry

@@ -85,8 +85,8 @@ const MAX_SMS_CODE_LENGTH = 10
 /** Default maximum failed attempts per SMS reset code / Максимум неудачных попыток ввода SMS-кода по умолчанию */
 const DEFAULT_MAX_CODE_ATTEMPTS = 5
 
-/** Default resend cooldown in milliseconds (60 seconds) / Минимальная пауза перед повторным запросом сброса (60 секунд) */
-const DEFAULT_RESEND_COOLDOWN_MS = 60 * 1000
+/** Default resend cooldown in milliseconds (30 minutes) / Минимальная пауза перед повторным запросом сброса (30 минут) */
+const DEFAULT_RESEND_COOLDOWN_MS = 30 * 60 * 1000
 
 /** Default minimum password length required on reset / Минимальная длина нового пароля при сбросе по умолчанию */
 const DEFAULT_MIN_PASSWORD_LENGTH = 8
@@ -510,7 +510,8 @@ export class CmsAuthPasswordReset {
       return {
         accepted: true,
         channel,
-        expiresInMs
+        expiresInMs,
+        resendAfterMs: this.resendCooldownMs
       }
     }
 
@@ -520,7 +521,8 @@ export class CmsAuthPasswordReset {
       return {
         accepted: true,
         channel,
-        expiresInMs
+        expiresInMs,
+        resendAfterMs: this.resendCooldownMs
       }
     }
 
@@ -535,7 +537,8 @@ export class CmsAuthPasswordReset {
     return {
       accepted: true,
       channel,
-      expiresInMs
+      expiresInMs,
+      resendAfterMs: this.resendCooldownMs
     }
   }
 

@@ -30,12 +30,14 @@ export default {
   'cms-password_reset-submit_confirm': 'Guardar nueva contraseña',
   'cms-password_reset-action_have_code': 'Ya tengo un token o código',
   'cms-password_reset-action_resend': 'Reenviar',
+  'cms-password_reset-action_resend_wait': 'Reenviar en [time]',
   'cms-password_reset-action_back': 'Atrás',
   'cms-password_reset-action_start_over': 'Restablecer otra contraseña',
   'cms-password_reset-notice_sent_email': 'Si existe una cuenta con este correo, se han enviado las instrucciones',
-  'cms-password_reset-notice_sent_sms': 'Si existe una cuenta con este teléfono, se ha enviado un código de verificación',
+  'cms-password_reset-notice_sent_sms': 'Si existe una cuenta con el teléfono [phone], se ha enviado un código de verificación',
   'cms-password_reset-success': 'Contraseña actualizada correctamente',
   'cms-password_reset-error_request': 'No se pudieron enviar las instrucciones de restablecimiento. Inténtalo de nuevo',
+  'cms-password_reset-error_resend_locked': 'Podrá volver a enviar en [time]',
   'cms-password_reset-error_verify': 'Token de restablecimiento o código de verificación no válido o caducado',
   'cms-password_reset-error_confirm': 'No se pudo restablecer la contraseña. Verifica tu contraseña e inténtalo de nuevo'
 }

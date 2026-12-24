@@ -1,0 +1,54 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional/Classes/RegistryRef - Sổ đăng ký toàn cục phản ứng'/>
+
+# Lớp RegistryRef
+
+Lớp bao tĩnh phản ứng cho `Registry` toàn cục từ `@dxtmisha/functional-basic`. Lớp đăng ký một lần vào `Registry.addCallback(...)` thông qua một bộ đếm phiên bản dùng chung, nên mọi `ComputedRef` trả về đều tự động cập nhật khi sổ đăng ký thay đổi mà không rò rỉ listener theo từng yêu cầu SSR.
+
+## Tính năng chính
+
+- **Phản ứng tự động** — mọi thao tác `add`, `addList`, `remove`, `removeByGroup`, hoặc `reset` trên `Registry` (hoặc `RegistryRef`) đều làm mới các `computed` và `watch` phụ thuộc.
+- **Tham số phản ứng** — `id`, `group`, và `includeInactive` chấp nhận giá trị thường hoặc Vue ref (`RefOrNormal`).
+- **Một đăng ký duy nhất** — chỉ đăng ký một lần trên toàn tiến trình, phù hợp vòng đời SSR của `Registry`.
+- **Tránh `computed()` lồng nhau** — có thể đọc `RegistryRef.getVersion().value` bên trong `computed()` hoặc `watch()` hiện có.
+
+## Cách dùng
+
+```typescript
+import { Registry, RegistryRef } from '@dxtmisha/functional'
+
+const theme = RegistryRef.get<{ mode: string }>('theme')
+const settings = RegistryRef.getByGroup('settings')
+
+Registry.add({
+  id: 'theme',
+  group: 'settings',
+  data: { mode: 'dark' }
+})
+
+theme.value?.data?.mode // 'dark'
+settings.value.length // 1
+```
+
+## Phương thức
+
+### Đọc phản ứng
+- `is(id: RefOrNormal<RegistryId>): ComputedRef<boolean>` — Trả về cờ hoạt động dạng computed cho `id`.
+- `has(id: RefOrNormal<RegistryId>, includeInactive?: RefOrNormal<boolean>): ComputedRef<boolean>` — Trả về cờ tồn tại dạng computed (mặc định `includeInactive = true`).
+- `hasGroup(group: RefOrNormal<RegistryGroup>, includeInactive?: RefOrNormal<boolean>): ComputedRef<boolean>` — Trả về cờ computed cho biết `group` có bản ghi nào không.
+- `get<Data = Record<string, unknown>, Result = unknown>(id: RefOrNormal<RegistryId>, includeInactive?: RefOrNormal<boolean>): ComputedRef<RegistryItem<Data, Result> | undefined>` — Trả về bản ghi dạng computed khớp với `id`.
+- `getByGroup<Data = Record<string, unknown>, Result = unknown>(group: RefOrNormal<RegistryGroup>, includeInactive?: RefOrNormal<boolean>): ComputedRef<RegistryItem<Data, Result>[]>` — Trả về danh sách computed các bản ghi thuộc `group`, sắp xếp theo độ ưu tiên giảm dần.
+- `getList<Data = Record<string, unknown>, Result = unknown>(includeInactive?: RefOrNormal<boolean>): ComputedRef<RegistryItem<Data, Result>[]>` — Trả về bản sao nông dạng computed các bản ghi theo độ ưu tiên giảm dần.
+- `getVersion(): Readonly<ShallowRef<number>>` — Trả về ref bộ đếm thay đổi chỉ đọc dùng chung.
+
+### Đăng ký, dọn dẹp & thực thi
+- `add<Data = Record<string, unknown>, Result = unknown>(item: RegistryItem<Data, Result>): void` — Thêm hoặc thay thế bản ghi trong `Registry`.
+- `addCallback(callback: RegistryChangeCallback): void` — Đăng ký hàm theo dõi thay đổi trên `Registry`.
+- `addList<Data = Record<string, unknown>, Result = unknown>(items: ReadonlyArray<RegistryItem<Data, Result>>): void` / `addList(items: ReadonlyArray<RegistryItem<unknown, unknown>>): void` — Thêm nhiều bản ghi đồng nhất hoặc không đồng nhất vào `Registry`.
+- `remove(id: RegistryId): void` — Xóa bản ghi theo `id`.
+- `removeByGroup(group: RegistryGroup): void` — Xóa tất cả bản ghi thuộc `group`.
+- `removeCallback(callback: RegistryChangeCallback): void` — Hủy đăng ký hàm theo dõi thay đổi.
+- `reset(): void` — Xóa tất cả bản ghi khỏi `Registry` nhưng giữ nguyên các callback đã đăng ký.
+- `execute<Result = unknown>(id: RegistryId): Result | undefined` — Thực thi bản ghi đang hoạt động theo `id`.
+- `executeByGroup<Result = unknown>(group: RegistryGroup): Result[]` — Thực thi tất cả bản ghi đang hoạt động trong `group` theo thứ tự độ ưu tiên giảm dần.
