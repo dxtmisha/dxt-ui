@@ -8,6 +8,7 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 - **Автоматическая конвертация:** Пересчет метрических величин в традиционные единицы измерения на основе локали (`en-US`, `ru-RU`, `de-DE` и др.)
 - **Поддержка стандартных единиц:** Поддерживает `millimeter`, `centimeter`, `meter`, `kilometer`, `square-meter`, `hectare`, `gram`, `kilogram`, `tonne`, `milliliter`, `liter`, `celsius` и `kilometer-per-hour`
+- **Замена некорректного значения:** Пока форматирование включено, значение, не являющееся числом, заменяется текстом `valueInvalid` (по умолчанию `--`), включая отсутствующее и пустое значение
 - **Отключение форматирования:** При `:formatting="false"` выводит исходное значение, приведенное к строке, без конвертации
 - **Переопределение локали:** Настройка локали через свойство `language` с реактивным откатом к глобальной локали
 - **Легковесный рендеринг:** Рендерится в виде строчного HTML-элемента `<span>`
@@ -31,6 +32,10 @@ import { Source } from '@storybook/addon-docs/blocks';
 
     <!-- Вывод исходного значения без форматирования -->
     <FormattedUnit :value="100" unit="celsius" :formatting="false"/> <!-- "100" -->
+
+    <!-- Значение, не являющееся числом -->
+    <FormattedUnit value="N/A" unit="meter"/> <!-- "--" -->
+    <FormattedUnit value="N/A" unit="meter" value-invalid="no data"/> <!-- "no data" -->
   </div>
 </template>
   `}

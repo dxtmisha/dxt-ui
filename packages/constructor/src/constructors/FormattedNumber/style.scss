@@ -1,5 +1,5 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinFormattedNumber {
-
+  unicode-bidi: plaintext;
 }

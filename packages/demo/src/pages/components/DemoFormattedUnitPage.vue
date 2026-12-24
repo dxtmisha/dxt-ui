@@ -287,6 +287,9 @@ const toggleFormatting = (): void => {
               :formatting="false"
             />
           </DemoBox>
+          <DemoBox size="sm" data-testid="custom-invalid-probe">
+            <D1FormattedUnit value="N/A" value-invalid="no data" unit="kilometer" language="en-US"/>
+          </DemoBox>
         </DemoFlex>
 
         <DemoBox class="demo-formatted-unit-page__narrow" size="sm">

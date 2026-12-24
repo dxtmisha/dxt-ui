@@ -36,6 +36,18 @@ export const wikiImage: StorybookArgsToList = {
     hide: true
   },
 
+  'image.textPdf': {
+    type: StorybookControl.string,
+    options: {
+      category: StorybookCategory.value,
+      description: {
+        en: 'Accessible name of the PDF viewer when alt is not set',
+        ru: 'Доступное имя просмотрщика PDF, когда alt не задан'
+      }
+    },
+    hide: true
+  },
+
   // Adaptive
   'image.adaptive': {
     type: StorybookControl.boolean,

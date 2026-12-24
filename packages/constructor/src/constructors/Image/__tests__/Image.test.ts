@@ -187,13 +187,11 @@ describe('Image (complete component)', () => {
       const data = computed(() => fixture.item.expose().getData())
       await flushUpdates()
 
-      const decoder = browser.images[0]!
-      loadImage(decoder, 400, 300)
-      await flushUpdates()
+      expect(browser.images).toHaveLength(0)
       expect(fixture.item.expose().getData()).toBeUndefined()
       expect(data.value).toBeUndefined()
       expect(emits).not.toHaveBeenCalled()
-      expect(image.getAttribute('src')).toBe(decoder.src)
+      expect(image.getAttribute('src')).toBe('/fallback.png')
 
       Object.defineProperties(image, {
         complete: { configurable: true, value: true },
@@ -224,7 +222,7 @@ describe('Image (complete component)', () => {
       expect(data.value).toEqual(small)
       expect(emits).toHaveBeenCalledTimes(2)
       expect(emits).toHaveBeenLastCalledWith('load', { type: ImageTypeValue.image, image: small })
-      expect(image.getAttribute('src')).toBe(decoder.src)
+      expect(image.getAttribute('src')).toBe('/fallback.png')
 
       Object.defineProperties(image, {
         naturalWidth: { configurable: true, value: 0 },
@@ -265,6 +263,36 @@ describe('Image (complete component)', () => {
       expect(fixture.host.querySelector('object')?.getAttribute('data')).toBe(source)
       expect(fixture.item.expose().getType()).toBe(ImageTypeValue.pdf)
       expect(fixture.item.expose().getData()).toBe(source)
+    })
+
+    it('should expose the PDF viewer to assistive technologies', async () => {
+      const props = reactive({ value: '/document.pdf', alt: undefined as string | undefined })
+      const fixture = mountImage(props)
+      await flushUpdates()
+
+      const root = fixture.host.querySelector('.test-image')!
+      const viewer = root.querySelector('object')!
+
+      expect(root.hasAttribute('role')).toBe(false)
+      expect(root.hasAttribute('aria-hidden')).toBe(false)
+      expect(viewer.getAttribute('aria-label')).toBe('PDF document')
+
+      props.alt = 'Annual report'
+      await flushUpdates()
+      expect(root.hasAttribute('aria-label')).toBe(false)
+      expect(root.querySelector('object')!.getAttribute('aria-label')).toBe('Annual report')
+
+      props.alt = undefined
+      Object.assign(props, { textPdf: 'Tài liệu PDF' })
+      await flushUpdates()
+      expect(root.querySelector('object')!.getAttribute('aria-label')).toBe('Tài liệu PDF')
+
+      props.alt = 'Annual report'
+      props.value = '/photo.png'
+      await flushUpdates()
+      const image = fixture.host.querySelector('.test-image')!
+      expect(image.getAttribute('role')).toBe('img')
+      expect(image.getAttribute('aria-label')).toBe('Annual report')
     })
 
     it('should never mount an object for an HTML data URL ending in .pdf', async () => {
@@ -331,8 +359,10 @@ describe('Image (complete component)', () => {
       props.value = 'flag-vn'
       await flushUpdates()
       expect(fixture.item.expose().getType()).toBe(ImageTypeValue.flag)
-      expect(root.style.backgroundImage).toContain('/icon.svg')
-      expect(root.style.backgroundSize).toBe('contain')
+      expect(root.style.backgroundImage).toBe('')
+      const flag = root.querySelector('svg > image')!
+      expect(flag.getAttribute('href')).toContain('/icon.svg')
+      expect(flag.getAttribute('preserveAspectRatio')).toBe('none')
     })
 
     it('should bind onLoad in ImageInclude and forward load events via emits', () => {
@@ -500,9 +530,7 @@ describe('Image (complete component)', () => {
       const fixture = mountImage(props)
       const exposed = fixture.item.expose()
       await flushUpdates()
-      const fallback = browser.images[0]!
-      loadImage(fallback)
-      await flushUpdates()
+      expect(browser.images).toHaveLength(0)
       const image = fixture.host.querySelector('img')!
       Object.defineProperties(image, {
         complete: { configurable: true, value: true },
@@ -512,6 +540,9 @@ describe('Image (complete component)', () => {
       expect(exposed.getData()).toMatchObject({ image, src: '/wide.png' })
 
       props.srcset = undefined
+      await flushUpdates()
+      const fallback = browser.images[0]!
+      loadImage(fallback)
       await flushUpdates()
       expect(exposed.getData()).toMatchObject({ image: fallback, src: fallback.src })
       props.srcset = '/wide.png 2x'

@@ -60,6 +60,11 @@ describe('ImageUint8Array', () => {
       { name: 'AVIF', bytes: [0, 0, 0, 0, 0x66, 0x74, 0x79, 0x70, 0x61, 0x76, 0x69, 0x66], mime: 'image/avif' },
       { name: 'SVG (<svg)', bytes: [0x3C, 0x73, 0x76, 0x67], mime: 'image/svg+xml' },
       { name: 'SVG (<?xml)', bytes: [0x3C, 0x3F, 0x78, 0x6D, 0x6C], mime: 'image/svg+xml' },
+      { name: 'SVG with BOM', bytes: [0xEF, 0xBB, 0xBF, ...new TextEncoder().encode('<svg>')], mime: 'image/svg+xml' },
+      { name: 'SVG after whitespace', bytes: [...new TextEncoder().encode('  \n\t<svg>')], mime: 'image/svg+xml' },
+      { name: 'SVG after comment', bytes: [...new TextEncoder().encode('<!-- a --><svg>')], mime: 'image/svg+xml' },
+      { name: 'SVG after doctype', bytes: [...new TextEncoder().encode('<!DOCTYPE svg><svg>')], mime: 'image/svg+xml' },
+      { name: 'HTML doctype (default)', bytes: [...new TextEncoder().encode('<!DOCTYPE html>')], mime: 'image/jpeg' },
       { name: 'BMP', bytes: [0x42, 0x4D], mime: 'image/bmp' },
       { name: 'ICO', bytes: [0x00, 0x00, 0x01, 0x00], mime: 'image/x-icon' },
       { name: 'JPEG (default)', bytes: [0xFF, 0xD8, 0xFF], mime: 'image/jpeg' }

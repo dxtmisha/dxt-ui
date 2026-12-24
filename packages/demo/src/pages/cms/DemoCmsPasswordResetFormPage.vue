@@ -1,29 +1,25 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
-import { GeoRef, useMountedRef, useTranslateRef } from '@dxtmisha/functional'
+import { GeoRef, useMountedRef } from '@dxtmisha/functional'
 import {
   ApiResponseEmulator,
-  applyTemplate,
   Translate,
   TRANSLATE_GLOBAL_PREFIX,
   type ApiResponseEmulatorInfo
 } from '@dxtmisha/functional-basic'
 
 import { CmsPasswordResetForm } from '../../../../cms/src/components/CmsPasswordResetForm'
-import CmsPasswordResetActions from '../../../../cms/src/components/CmsPasswordResetForm/subcomponents/CmsPasswordResetActions.vue'
 import CmsPasswordResetConfirmStep from '../../../../cms/src/components/CmsPasswordResetForm/subcomponents/CmsPasswordResetConfirmStep.vue'
 import CmsPasswordResetRequestStep from '../../../../cms/src/components/CmsPasswordResetForm/subcomponents/CmsPasswordResetRequestStep.vue'
+import CmsPasswordResetSubmitButton from '../../../../cms/src/components/CmsPasswordResetForm/subcomponents/CmsPasswordResetSubmitButton.vue'
 import CmsPasswordResetSuccessStep from '../../../../cms/src/components/CmsPasswordResetForm/subcomponents/CmsPasswordResetSuccessStep.vue'
 import CmsPasswordResetVerifyStep from '../../../../cms/src/components/CmsPasswordResetForm/subcomponents/CmsPasswordResetVerifyStep.vue'
 import { useCmsPasswordReset } from '../../../../cms/src/composables/useCmsPasswordReset'
-import {
-  CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH,
-  CMS_PASSWORD_RESET_SMS_CODE_LENGTH
-} from '../../../../cms/src/composables/useCmsPasswordResetForm'
 import { useCmsUser } from '../../../../cms/src/composables/useCmsUser'
 import { translateList } from '../../../../cms/src/media/translate/translate'
 
 import DemoBox from '../../components/DemoBox.vue'
+import DemoCmsPasswordResetStepScope from '../../components/DemoCmsPasswordResetStepScope.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
 import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
@@ -62,26 +58,6 @@ const AVAILABLE_LANGUAGES = [
 
 type DemoLanguage = (typeof AVAILABLE_LANGUAGES)[number]
 
-const translate = useTranslateRef([
-  'cms-password_reset-email',
-  'cms-password_reset-phone',
-  'cms-password_reset-token',
-  'cms-password_reset-code',
-  'cms-password_reset-new_password',
-  'cms-password_reset-confirm_password',
-  'cms-password_reset-error_password_mismatch',
-  'cms-password_reset-error_password_length',
-  'cms-password_reset-submit_request',
-  'cms-password_reset-submit_verify',
-  'cms-password_reset-submit_confirm',
-  'cms-password_reset-action_have_code',
-  'cms-password_reset-action_resend',
-  'cms-password_reset-action_start_over',
-  'cms-password_reset-notice_sent_email',
-  'cms-password_reset-notice_sent_sms',
-  'cms-password_reset-success'
-] as const)
-
 const {
   user,
   isUserAuthenticated,
@@ -104,13 +80,6 @@ const lastActionResult = ref<string>('none')
 const lastSubcomponentEvent = ref<string>('none')
 const emulatorVersion = ref<number>(0)
 
-const showcaseEmail = ref<string>('admin@example.com')
-const showcasePhone = ref<string>('+84901234567')
-const showcaseToken = ref<string>('reset-token-demo-123')
-const showcaseCode = ref<string>('123456')
-const showcasePassword = ref<string>('NewSecurePass123!')
-const showcasePasswordConfirm = ref<string>('NewSecurePass123!')
-
 const displayedAuthenticated = computed<boolean>(() => isClientMounted.value ? isUserAuthenticated.value : false)
 const displayedUser = computed<string>(() => (
   isClientMounted.value && user.value
@@ -121,11 +90,6 @@ const displayedLoading = computed<string>(() => (
   isClientMounted.value
     ? `${passwordResetRequestLoading.value} / ${passwordResetVerifyLoading.value} / ${passwordResetConfirmLoading.value} / ${userLoading.value}`
     : 'false / false / false / false'
-))
-
-const passwordMinLengthMessage = computed<string>(() => applyTemplate(
-  translate.value['cms-password_reset-error_password_length'],
-  { min: CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH }
 ))
 
 const emulatorInfos = computed<ApiResponseEmulatorInfo[]>(() => {
@@ -273,43 +237,22 @@ onUnmounted(() => {
 
         <D1Block label="CmsPasswordResetRequestStep">
           <D1Grid>
-            <D1GridItem base="12" md="4">
+            <D1GridItem base="12" md="6">
               <DemoBox data-testid="cms-password-reset-step-request-email">
-                <CmsPasswordResetRequestStep
-                  channel="email"
-                  :email="showcaseEmail"
-                  :phone="showcasePhone"
-                  :loading="false"
-                  :email-label="translate['cms-password_reset-email']"
-                  :phone-label="translate['cms-password_reset-phone']"
-                  @update:email="showcaseEmail = String($event ?? ''); logSubcomponentEvent('request:update:email', $event)"
-                />
+                <DemoCmsPasswordResetStepScope step="request" channel="email">
+                  <D1Form @submit.prevent="logSubcomponentEvent('request-email:submit')">
+                    <CmsPasswordResetRequestStep/>
+                  </D1Form>
+                </DemoCmsPasswordResetStepScope>
               </DemoBox>
             </D1GridItem>
-            <D1GridItem base="12" md="4">
+            <D1GridItem base="12" md="6">
               <DemoBox data-testid="cms-password-reset-step-request-sms">
-                <CmsPasswordResetRequestStep
-                  channel="sms"
-                  :email="showcaseEmail"
-                  :phone="showcasePhone"
-                  :loading="false"
-                  :email-label="translate['cms-password_reset-email']"
-                  :phone-label="translate['cms-password_reset-phone']"
-                  @update:phone="showcasePhone = String($event ?? ''); logSubcomponentEvent('request:update:phone', $event)"
-                  @update:phone-e164="logSubcomponentEvent('request:update:phoneE164', $event)"
-                />
-              </DemoBox>
-            </D1GridItem>
-            <D1GridItem base="12" md="4">
-              <DemoBox data-testid="cms-password-reset-step-request-loading">
-                <CmsPasswordResetRequestStep
-                  channel="email"
-                  :email="showcaseEmail"
-                  :phone="showcasePhone"
-                  :loading="true"
-                  :email-label="translate['cms-password_reset-email']"
-                  :phone-label="translate['cms-password_reset-phone']"
-                />
+                <DemoCmsPasswordResetStepScope step="request" channel="sms">
+                  <D1Form @submit.prevent="logSubcomponentEvent('request-sms:submit')">
+                    <CmsPasswordResetRequestStep/>
+                  </D1Form>
+                </DemoCmsPasswordResetStepScope>
               </DemoBox>
             </D1GridItem>
           </D1Grid>
@@ -318,78 +261,21 @@ onUnmounted(() => {
         <D1Block label="CmsPasswordResetVerifyStep">
           <D1Grid>
             <D1GridItem base="12" md="6">
-              <DemoBox data-testid="cms-password-reset-step-verify-email-sent">
-                <CmsPasswordResetVerifyStep
-                  channel="email"
-                  :phone="showcasePhone"
-                  :token="showcaseToken"
-                  :code="showcaseCode"
-                  :code-length="CMS_PASSWORD_RESET_SMS_CODE_LENGTH"
-                  :loading="false"
-                  :request-sent="true"
-                  :notice-sent-label="translate['cms-password_reset-notice_sent_email']"
-                  :token-label="translate['cms-password_reset-token']"
-                  :phone-label="translate['cms-password_reset-phone']"
-                  :code-label="translate['cms-password_reset-code']"
-                  @update:token="showcaseToken = String($event ?? ''); logSubcomponentEvent('verify:update:token', $event)"
-                />
-              </DemoBox>
-            </D1GridItem>
-            <D1GridItem base="12" md="6">
               <DemoBox data-testid="cms-password-reset-step-verify-email">
-                <CmsPasswordResetVerifyStep
-                  channel="email"
-                  :phone="showcasePhone"
-                  token=""
-                  :code="showcaseCode"
-                  :code-length="CMS_PASSWORD_RESET_SMS_CODE_LENGTH"
-                  :loading="false"
-                  :request-sent="false"
-                  :notice-sent-label="translate['cms-password_reset-notice_sent_email']"
-                  :token-label="translate['cms-password_reset-token']"
-                  :phone-label="translate['cms-password_reset-phone']"
-                  :code-label="translate['cms-password_reset-code']"
-                  @update:token="logSubcomponentEvent('verify-empty:update:token', $event)"
-                />
+                <DemoCmsPasswordResetStepScope step="verify" channel="email">
+                  <D1Form @submit.prevent="logSubcomponentEvent('verify-email:submit')">
+                    <CmsPasswordResetVerifyStep/>
+                  </D1Form>
+                </DemoCmsPasswordResetStepScope>
               </DemoBox>
             </D1GridItem>
             <D1GridItem base="12" md="6">
-              <DemoBox data-testid="cms-password-reset-step-verify-sms-sent">
-                <CmsPasswordResetVerifyStep
-                  channel="sms"
-                  :phone="showcasePhone"
-                  :token="showcaseToken"
-                  :code="showcaseCode"
-                  :code-length="CMS_PASSWORD_RESET_SMS_CODE_LENGTH"
-                  :loading="false"
-                  :request-sent="true"
-                  :phone-code-sent="true"
-                  :notice-sent-label="applyTemplate(translate['cms-password_reset-notice_sent_sms'], { phone: showcasePhone })"
-                  :token-label="translate['cms-password_reset-token']"
-                  :phone-label="translate['cms-password_reset-phone']"
-                  :code-label="translate['cms-password_reset-code']"
-                  @update:phone="showcasePhone = String($event ?? ''); logSubcomponentEvent('verify:update:phone', $event)"
-                  @update:phone-e164="logSubcomponentEvent('verify:update:phoneE164', $event)"
-                  @update:code="showcaseCode = String($event ?? ''); logSubcomponentEvent('verify:update:code', $event)"
-                />
-              </DemoBox>
-            </D1GridItem>
-            <D1GridItem base="12" md="6">
-              <DemoBox data-testid="cms-password-reset-step-verify-sms-loading">
-                <CmsPasswordResetVerifyStep
-                  channel="sms"
-                  :phone="showcasePhone"
-                  :token="showcaseToken"
-                  :code="showcaseCode"
-                  :code-length="CMS_PASSWORD_RESET_SMS_CODE_LENGTH"
-                  :loading="true"
-                  :request-sent="true"
-                  :phone-code-sent="true"
-                  :notice-sent-label="applyTemplate(translate['cms-password_reset-notice_sent_sms'], { phone: showcasePhone })"
-                  :token-label="translate['cms-password_reset-token']"
-                  :phone-label="translate['cms-password_reset-phone']"
-                  :code-label="translate['cms-password_reset-code']"
-                />
+              <DemoBox data-testid="cms-password-reset-step-verify-sms">
+                <DemoCmsPasswordResetStepScope step="verify" channel="sms">
+                  <D1Form @submit.prevent="logSubcomponentEvent('verify-sms:submit')">
+                    <CmsPasswordResetVerifyStep/>
+                  </D1Form>
+                </DemoCmsPasswordResetStepScope>
               </DemoBox>
             </D1GridItem>
           </D1Grid>
@@ -399,36 +285,11 @@ onUnmounted(() => {
           <D1Grid>
             <D1GridItem base="12" md="6">
               <DemoBox data-testid="cms-password-reset-step-confirm-default">
-                <D1Form @submit.prevent="logSubcomponentEvent('confirm:submit')">
-                  <CmsPasswordResetConfirmStep
-                    :password="showcasePassword"
-                    :password-confirm="showcasePasswordConfirm"
-                    :password-min-length="CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH"
-                    :loading="false"
-                    :password-label="translate['cms-password_reset-new_password']"
-                    :password-confirm-label="translate['cms-password_reset-confirm_password']"
-                    :password-min-length-message="passwordMinLengthMessage"
-                    :password-mismatch-message="translate['cms-password_reset-error_password_mismatch']"
-                    @update:password="showcasePassword = String($event ?? ''); logSubcomponentEvent('confirm:update:password', '[redacted]')"
-                    @update:password-confirm="showcasePasswordConfirm = String($event ?? ''); logSubcomponentEvent('confirm:update:passwordConfirm', '[redacted]')"
-                  />
-                </D1Form>
-              </DemoBox>
-            </D1GridItem>
-            <D1GridItem base="12" md="6">
-              <DemoBox data-testid="cms-password-reset-step-confirm-loading">
-                <D1Form @submit.prevent>
-                  <CmsPasswordResetConfirmStep
-                    :password="showcasePassword"
-                    :password-confirm="showcasePasswordConfirm"
-                    :password-min-length="CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH"
-                    :loading="true"
-                    :password-label="translate['cms-password_reset-new_password']"
-                    :password-confirm-label="translate['cms-password_reset-confirm_password']"
-                    :password-min-length-message="passwordMinLengthMessage"
-                    :password-mismatch-message="translate['cms-password_reset-error_password_mismatch']"
-                  />
-                </D1Form>
+                <DemoCmsPasswordResetStepScope step="confirm">
+                  <D1Form @submit.prevent="logSubcomponentEvent('confirm:submit')">
+                    <CmsPasswordResetConfirmStep/>
+                  </D1Form>
+                </DemoCmsPasswordResetStepScope>
               </DemoBox>
             </D1GridItem>
           </D1Grid>
@@ -438,80 +299,41 @@ onUnmounted(() => {
           <D1Grid>
             <D1GridItem base="12" md="6">
               <DemoBox data-testid="cms-password-reset-step-success-default">
-                <CmsPasswordResetSuccessStep
-                  :success-label="translate['cms-password_reset-success']"
-                  :start-over-label="translate['cms-password_reset-action_start_over']"
-                  :loading="false"
-                  @start-over="logSubcomponentEvent('success:start-over')"
-                />
-              </DemoBox>
-            </D1GridItem>
-            <D1GridItem base="12" md="6">
-              <DemoBox data-testid="cms-password-reset-step-success-loading">
-                <CmsPasswordResetSuccessStep
-                  :success-label="translate['cms-password_reset-success']"
-                  :start-over-label="translate['cms-password_reset-action_start_over']"
-                  :loading="true"
-                />
+                <DemoCmsPasswordResetStepScope step="success">
+                  <CmsPasswordResetSuccessStep @start-over="logSubcomponentEvent('success:start-over')"/>
+                </DemoCmsPasswordResetStepScope>
               </DemoBox>
             </D1GridItem>
           </D1Grid>
         </D1Block>
 
-        <D1Block label="CmsPasswordResetActions">
+        <D1Block label="CmsPasswordResetSubmitButton">
           <D1Grid>
             <D1GridItem base="12" md="6">
-              <DemoBox data-testid="cms-password-reset-actions-request">
-                <D1Form @submit.prevent="logSubcomponentEvent('actions:request:submit')">
-                  <CmsPasswordResetActions
-                    step="request"
-                    :submit-label="translate['cms-password_reset-submit_request']"
-                    :have-code-label="translate['cms-password_reset-action_have_code']"
-                    :resend-label="translate['cms-password_reset-action_resend']"
-                    :loading="false"
-                    @open-verify="logSubcomponentEvent('actions:request:open-verify')"
-                  />
-                </D1Form>
+              <DemoBox data-testid="cms-password-reset-submit-request">
+                <DemoCmsPasswordResetStepScope step="request">
+                  <D1Form @submit.prevent="logSubcomponentEvent('submit-request:submit')">
+                    <CmsPasswordResetSubmitButton/>
+                  </D1Form>
+                </DemoCmsPasswordResetStepScope>
               </DemoBox>
             </D1GridItem>
             <D1GridItem base="12" md="6">
-              <DemoBox data-testid="cms-password-reset-actions-verify">
-                <D1Form @submit.prevent="logSubcomponentEvent('actions:verify:submit')">
-                  <CmsPasswordResetActions
-                    step="verify"
-                    :submit-label="translate['cms-password_reset-submit_verify']"
-                    :have-code-label="translate['cms-password_reset-action_have_code']"
-                    :resend-label="translate['cms-password_reset-action_resend']"
-                    :loading="false"
-                    @resend="logSubcomponentEvent('actions:verify:resend')"
-                  />
-                </D1Form>
+              <DemoBox data-testid="cms-password-reset-submit-verify">
+                <DemoCmsPasswordResetStepScope step="verify">
+                  <D1Form @submit.prevent="logSubcomponentEvent('submit-verify:submit')">
+                    <CmsPasswordResetSubmitButton/>
+                  </D1Form>
+                </DemoCmsPasswordResetStepScope>
               </DemoBox>
             </D1GridItem>
             <D1GridItem base="12" md="6">
-              <DemoBox data-testid="cms-password-reset-actions-confirm">
-                <D1Form @submit.prevent="logSubcomponentEvent('actions:confirm:submit')">
-                  <CmsPasswordResetActions
-                    step="confirm"
-                    :submit-label="translate['cms-password_reset-submit_confirm']"
-                    :have-code-label="translate['cms-password_reset-action_have_code']"
-                    :resend-label="translate['cms-password_reset-action_resend']"
-                    :loading="false"
-                  />
-                </D1Form>
-              </DemoBox>
-            </D1GridItem>
-            <D1GridItem base="12" md="6">
-              <DemoBox data-testid="cms-password-reset-actions-loading">
-                <D1Form @submit.prevent>
-                  <CmsPasswordResetActions
-                    step="verify"
-                    :submit-label="translate['cms-password_reset-submit_verify']"
-                    :have-code-label="translate['cms-password_reset-action_have_code']"
-                    :resend-label="translate['cms-password_reset-action_resend']"
-                    :loading="true"
-                  />
-                </D1Form>
+              <DemoBox data-testid="cms-password-reset-submit-confirm">
+                <DemoCmsPasswordResetStepScope step="confirm">
+                  <D1Form @submit.prevent="logSubcomponentEvent('submit-confirm:submit')">
+                    <CmsPasswordResetSubmitButton/>
+                  </D1Form>
+                </DemoCmsPasswordResetStepScope>
               </DemoBox>
             </D1GridItem>
           </D1Grid>

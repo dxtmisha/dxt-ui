@@ -216,6 +216,9 @@ const toggleCurrencyUnitMode = (): void => {
           <DemoBox size="sm">
             <D1FormattedNumber value="Not a number" language="en-US"/>
           </DemoBox>
+          <DemoBox size="sm" data-testid="custom-invalid-probe">
+            <D1FormattedNumber value="N/A" value-invalid="no data" currency="USD" language="en-US"/>
+          </DemoBox>
           <DemoBox size="sm">
             <D1FormattedNumber value="Tiếng Việt / Кириллица 🚀" :formatting="false"/>
           </DemoBox>

@@ -38,6 +38,7 @@ export type TextIndex = 'actions'
   | 'ok'
   | 'page'
   | 'pagination'
+  | 'pdf'
   | 'pm'
   | 'previous'
   | 'retry'
@@ -271,6 +272,12 @@ export type TextPaginationPropsInclude = {
   textPagination?: TextValue
 }
 
+/** Interface for including PDF document text/ Интерфейс для включения текста PDF-документа */
+export type TextPdfPropsInclude = {
+  /** PDF document text/ Текст PDF-документа */
+  textPdf?: TextValue
+}
+
 /** Interface for including PM text/ Интерфейс для включения текста PM */
 export type TextPmPropsInclude = {
   /** PM text/ Текст PM */
@@ -362,6 +369,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextOkPropsInclude
   & TextPagePropsInclude
   & TextPaginationPropsInclude
+  & TextPdfPropsInclude
   & TextPmPropsInclude
   & TextPreviousPropsInclude
   & TextRetryPropsInclude

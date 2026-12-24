@@ -50,6 +50,19 @@ export class ImageBackground {
   }
 
   /**
+   * Checks whether the background size is calculated from the dimensions of the loaded image.
+   *
+   * Проверяет, вычисляется ли размер фона по размерам загруженного изображения.
+   * @param props image properties / свойства изображения
+   * @returns true if the image dimensions are required / true, если нужны размеры изображения
+   */
+  static isImageSizeRequired(props: ImageProps): boolean {
+    return ImageAdaptiveItem.is(props)
+      || ImageCoordinator.is(props)
+      || REGEXP_PERCENT.test(String(props.size ?? ''))
+  }
+
+  /**
    * Constructor for initializing background style calculations.
    *
    * Конструктор для инициализации вычислений стилей фона.

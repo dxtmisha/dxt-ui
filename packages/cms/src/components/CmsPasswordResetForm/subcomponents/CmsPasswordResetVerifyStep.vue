@@ -4,10 +4,13 @@ import { useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
+import CmsPasswordResetSubmitButton from './CmsPasswordResetSubmitButton.vue'
 import {
   CMS_PASSWORD_RESET_SMS_CODE_LENGTH,
   useCmsPasswordResetForm
 } from '../../../composables/useCmsPasswordResetForm'
+import { useCmsPasswordResetFormRequest } from '../../../composables/useCmsPasswordResetFormRequest'
+import { useCmsPasswordResetFormVerify } from '../../../composables/useCmsPasswordResetFormVerify'
 import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
 import type {
   CmsPasswordResetFormFieldInstance,
@@ -21,17 +24,25 @@ defineOptions({
 
 const {
   passwordResetFormChannel,
+  passwordResetFormLoading
+} = useCmsPasswordResetForm()
+
+const {
   passwordResetFormPhone,
-  passwordResetFormToken,
-  passwordResetFormCode,
   passwordResetFormRequestSent,
-  passwordResetFormLoading,
+  passwordResetFormResendWait,
   isPasswordResetFormPhoneCodeSent,
   updatePasswordResetFormPhone,
   updatePasswordResetFormPhoneE164,
+  resendPasswordResetForm
+} = useCmsPasswordResetFormRequest()
+
+const {
+  passwordResetFormToken,
+  passwordResetFormCode,
   updatePasswordResetFormToken,
   updatePasswordResetFormCode
-} = useCmsPasswordResetForm()
+} = useCmsPasswordResetFormVerify()
 
 /** Reactive translations for verify step notices and field labels / Реактивные переводы уведомлений и подписей полей шага проверки */
 const translate = useTranslateRef([
@@ -39,8 +50,17 @@ const translate = useTranslateRef([
   'cms-password_reset-notice_sent_sms',
   'cms-password_reset-token',
   'cms-password_reset-phone',
-  'cms-password_reset-code'
+  'cms-password_reset-code',
+  'cms-password_reset-action_resend',
+  'cms-password_reset-action_resend_wait'
 ] as const)
+
+/** Resend link label, with the countdown while locked / Подпись ссылки повтора, с отсчётом во время блокировки */
+const resendLabel = computed(() => (
+  passwordResetFormResendWait.value
+    ? applyTemplate(translate.value['cms-password_reset-action_resend_wait'], { time: passwordResetFormResendWait.value })
+    : translate.value['cms-password_reset-action_resend']
+))
 
 /** Confirmation notice shown after reset instructions are requested / Уведомление об отправке инструкций сброса */
 const noticeSentLabel = computed(() => (
@@ -164,6 +184,23 @@ defineExpose<CmsPasswordResetVerifyStepExpose>({
         @update:model-value="updatePasswordResetFormCode"
       />
     </template>
+
+    <CmsComponentOutlet
+      name="actions-block"
+      class="cms-password-reset-actions"
+    >
+      <CmsPasswordResetSubmitButton />
+
+      <CmsComponentOutlet
+        name="link"
+        class="cms-password-reset-actions__resend"
+        :props="{
+          label: resendLabel,
+          disabled: passwordResetFormLoading || Boolean(passwordResetFormResendWait)
+        }"
+        @click="resendPasswordResetForm"
+      />
+    </CmsComponentOutlet>
   </CmsComponentOutlet>
 </template>
 

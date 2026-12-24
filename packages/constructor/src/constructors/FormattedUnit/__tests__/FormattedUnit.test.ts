@@ -47,6 +47,10 @@ const TestFormattedUnit = defineComponent({
     language: {
       type: String,
       default: undefined
+    },
+    valueInvalid: {
+      type: String,
+      default: defaultsFormattedUnit.valueInvalid
     }
   },
   setup(props, { expose }) {
@@ -205,13 +209,13 @@ describe('FormattedUnit (integration)', () => {
       expect(getText('string-zero')).toBe(GeoUnit.getInstance('en-US').format('0', 'meter'))
       expect(getText('padded-zero')).toBe(GeoUnit.getInstance('en-US').format(' 0 ', 'meter'))
       expect(getText('negative')).toBe(GeoUnit.getInstance('en-US').format(-20, 'celsius'))
-      expect(getText('empty-undefined')).toBe('')
-      expect(getText('empty-string')).toBe('')
-      expect(getText('whitespace-value')).toBe('   ')
+      expect(getText('empty-undefined')).toBe('--')
+      expect(getText('empty-string')).toBe('--')
+      expect(getText('whitespace-value')).toBe('--')
       expect(getText('whitespace-unit')).toBe('42')
       expect(getText('unknown-unit')).toBe('42')
-      expect(getText('nan-value')).toBe('NaN')
-      expect(getText('infinity-value')).toBe('Infinity')
+      expect(getText('nan-value')).toBe('--')
+      expect(getText('infinity-value')).toBe('--')
     })
   })
 

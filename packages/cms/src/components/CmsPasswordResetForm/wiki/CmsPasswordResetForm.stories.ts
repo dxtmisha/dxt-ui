@@ -4,12 +4,14 @@ import { ComponentStorage } from '@dxtmisha/functional'
 import { Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
 
 import CmsPasswordResetForm from './../CmsPasswordResetForm.vue'
-import CmsPasswordResetActions from './../subcomponents/CmsPasswordResetActions.vue'
 import CmsPasswordResetConfirmStep from './../subcomponents/CmsPasswordResetConfirmStep.vue'
 import CmsPasswordResetRequestStep from './../subcomponents/CmsPasswordResetRequestStep.vue'
+import CmsPasswordResetSubmitButton from './../subcomponents/CmsPasswordResetSubmitButton.vue'
 import CmsPasswordResetSuccessStep from './../subcomponents/CmsPasswordResetSuccessStep.vue'
 import CmsPasswordResetVerifyStep from './../subcomponents/CmsPasswordResetVerifyStep.vue'
 import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
+import { useCmsPasswordResetFormRequest } from '../../../composables/useCmsPasswordResetFormRequest'
+import { useCmsPasswordResetFormVerify } from '../../../composables/useCmsPasswordResetFormVerify'
 import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
 import { cmsComponentList } from '../../../media/components/cmsComponentList'
 import translateEn from '../../../media/translate/translate-en'
@@ -157,8 +159,9 @@ export const TestSubRequestStep: Story = {
     components: { CmsPasswordResetRequestStep },
     setup() {
       const form = useCmsPasswordResetForm()
+      const request = useCmsPasswordResetFormRequest()
       form.updatePasswordResetFormChannel('email')
-      form.updatePasswordResetFormEmail('admin@example.com')
+      request.updatePasswordResetFormEmail('admin@example.com')
     },
     template: `<div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--auto">
       <CmsPasswordResetRequestStep />
@@ -177,9 +180,11 @@ export const TestSubVerifyStep: Story = {
     components: { CmsPasswordResetVerifyStep },
     setup() {
       const form = useCmsPasswordResetForm()
+      const request = useCmsPasswordResetFormRequest()
+      const verify = useCmsPasswordResetFormVerify()
       form.updatePasswordResetFormChannel('sms')
-      form.updatePasswordResetFormPhone('+84901234567')
-      form.updatePasswordResetFormCode('123456')
+      request.updatePasswordResetFormPhone('+84901234567')
+      verify.updatePasswordResetFormCode('123456')
     },
     template: `<div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--auto">
       <CmsPasswordResetVerifyStep />
@@ -243,21 +248,20 @@ export const TestSubSuccessStep: Story = {
   }
 }
 
-export const TestSubActions: Story = {
-  name: 'Test: Subcomponent CmsPasswordResetActions',
+export const TestSubSubmitButton: Story = {
+  name: 'Test: Subcomponent CmsPasswordResetSubmitButton',
   render: () => ({
-    components: { CmsPasswordResetActions },
+    components: { CmsPasswordResetSubmitButton },
     setup() {
       const form = useCmsPasswordResetForm()
       form.forcePasswordResetFormStep(CmsPasswordResetFormStep.verify)
     },
     template: `<div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--auto">
-      <CmsPasswordResetActions />
+      <CmsPasswordResetSubmitButton />
     </div>`
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByRole('button', { name: translateEn['cms-password_reset-action_resend'] })).toBeInTheDocument()
     await expect(canvas.getByRole('button', { name: translateEn['cms-password_reset-submit_verify'] })).toBeInTheDocument()
   }
 }

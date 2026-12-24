@@ -145,28 +145,44 @@ describe('FormattedNumber (isolated class)', () => {
       expect(stringZero.instance.item).toBe('0')
     })
 
-    it('should handle negative values, non-finite numbers, empty strings, and nullish values safely', () => {
-      expect(createInstance({ value: -1234.56, language: 'en-US' }).instance.item)
-        .toBe(new GeoIntl('en-US').number(-1234.56))
-      expect(createInstance({ value: Number.NaN, currency: 'USD', language: 'en-US' }).instance.item)
-        .toBe('NaN')
-      expect(createInstance({ value: Number.POSITIVE_INFINITY, currency: 'USD', language: 'en-US' }).instance.item)
-        .toBe('Infinity')
-      expect(createInstance({ value: Number.NEGATIVE_INFINITY, currency: 'USD', language: 'en-US' }).instance.item)
-        .toBe('-Infinity')
-      expect(createInstance({}).instance.item).toBe('')
-      expect(createInstance({ value: '' }).instance.item).toBe('')
-      expect(createInstance({ value: '   ' }).instance.item).toBe('   ')
-      expect(createInstance({ value: 'undefined', currency: 'USD', language: 'en-US' }).instance.item).toBe('undefined')
-      expect(createInstance({ value: 'null', currency: 'USD', language: 'en-US' }).instance.item).toBe('null')
+    it.each([
+      { label: 'missing value', value: undefined },
+      { label: 'empty string', value: '' },
+      { label: 'whitespace', value: '   ' },
+      { label: 'NaN', value: Number.NaN },
+      { label: 'positive infinity', value: Number.POSITIVE_INFINITY },
+      { label: 'negative infinity', value: Number.NEGATIVE_INFINITY },
+      { label: 'text', value: 'Not a number' },
+      { label: 'abbreviation', value: 'N/A' },
+      { label: 'word "undefined"', value: 'undefined' }
+    ])('should replace $label with valueInvalid for numbers, currencies, and units', ({ value }) => {
+      for (const options of [{}, { currency: 'USD' }, { unit: 'kilogram' }]) {
+        const result = createInstance({ value, ...options, valueInvalid: '--', language: 'en-US' })
+        expect(result.instance.item).toBe('--')
+      }
+    })
 
-      const runtimeNullProps = reactive({ value: null as unknown as undefined })
-      const nullInstance = new FormattedNumber(
-        runtimeNullProps,
-        ref<HTMLSpanElement | undefined>(undefined),
-        new DesignName('d1.formattedNumber')
-      )
-      expect(nullInstance.item).toBe('')
+    it.each([' 12 ', '.5', '-1,234.56', '1 234,56', '$1,000', '1.000,50 €', '85%', '250 USD', '250USD', '5 kg', '1e5', '12-34', '12abc'])('should format the numeric string "%s"', (value) => {
+      const result = createInstance({ value, valueInvalid: '--', language: 'en-US' })
+
+      expect(result.instance.item).toBe(new GeoIntl('en-US').number(value))
+    })
+
+    it('should use a custom valueInvalid, including an empty one, and keep the raw value without formatting', () => {
+      const { props, instance } = createInstance({ value: 'N/A', valueInvalid: 'no data' })
+      expect(instance.item).toBe('no data')
+
+      props.valueInvalid = ''
+      expect(instance.item).toBe('')
+
+      props.formatting = false
+      expect(instance.item).toBe('N/A')
+
+      props.value = undefined
+      expect(instance.item).toBe('')
+
+      expect(createInstance({ value: null as unknown as undefined, valueInvalid: '--' }).instance.item).toBe('--')
+      expect(createInstance({ value: 'N/A' }).instance.item).toBe('')
     })
 
     it('should ignore whitespace-only currency, unit, and language props and gracefully handle invalid codes', () => {

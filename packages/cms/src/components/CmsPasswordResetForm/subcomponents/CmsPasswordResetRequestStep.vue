@@ -3,7 +3,9 @@ import { useTemplateRef } from 'vue'
 import { useTranslateRef } from '@dxtmisha/functional'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
+import CmsPasswordResetSubmitButton from './CmsPasswordResetSubmitButton.vue'
 import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
+import { useCmsPasswordResetFormRequest } from '../../../composables/useCmsPasswordResetFormRequest'
 import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
 import type {
   CmsPasswordResetFormFieldInstance,
@@ -17,18 +19,23 @@ defineOptions({
 
 const {
   passwordResetFormChannel,
+  passwordResetFormLoading,
+  openPasswordResetFormVerify
+} = useCmsPasswordResetForm()
+
+const {
   passwordResetFormEmail,
   passwordResetFormPhone,
-  passwordResetFormLoading,
   updatePasswordResetFormEmail,
   updatePasswordResetFormPhone,
   updatePasswordResetFormPhoneE164
-} = useCmsPasswordResetForm()
+} = useCmsPasswordResetFormRequest()
 
 /** Reactive translations for request step field labels / Реактивные переводы подписей полей шага запроса */
 const translate = useTranslateRef([
   'cms-password_reset-email',
-  'cms-password_reset-phone'
+  'cms-password_reset-phone',
+  'cms-password_reset-action_have_code'
 ] as const)
 
 /** Template ref to the email input outlet / Ссылка на поле email */
@@ -93,6 +100,23 @@ defineExpose<CmsPasswordResetRequestStepExpose>({
       @update:model-value="updatePasswordResetFormPhone"
       @update:e164="updatePasswordResetFormPhoneE164"
     />
+
+    <CmsComponentOutlet
+      name="actions-block"
+      class="cms-password-reset-actions"
+    >
+      <CmsPasswordResetSubmitButton />
+
+      <CmsComponentOutlet
+        name="link"
+        class="cms-password-reset-actions__have-code"
+        :props="{
+          label: translate['cms-password_reset-action_have_code'],
+          disabled: passwordResetFormLoading
+        }"
+        @click="openPasswordResetFormVerify"
+      />
+    </CmsComponentOutlet>
   </CmsComponentOutlet>
 </template>
 

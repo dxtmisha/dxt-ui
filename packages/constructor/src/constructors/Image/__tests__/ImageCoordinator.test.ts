@@ -50,6 +50,15 @@ describe('ImageCoordinator', () => {
     })
   })
 
+  describe('Overlapping offsets', () => {
+    it('should never produce a negative size when opposite offsets exceed 100', () => {
+      const coordinator = new ImageCoordinator({ coordinator: [60, 70] })
+
+      expect(coordinator.size).toEqual({ width: 0, height: 0 })
+      expect(coordinator.backgroundSize).toEqual({ width: '100%', height: '100%' })
+    })
+  })
+
   describe('Empty, nullish, and invalid tuple shapes', () => {
     it.each([
       undefined,

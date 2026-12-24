@@ -20,6 +20,14 @@ describe('ImageInclude', () => {
       expect(ImageInclude.is({ image: { value: '/photo.png', alt: 'Photo' } })).toBe(true)
     })
 
+    it('should include binary image sources that have no own keys', () => {
+      const file = new File(['image'], 'photo.png', { type: 'image/png' })
+
+      expect(ImageInclude.is({ image: file as unknown as string })).toBe(true)
+      expect(ImageInclude.is({ image: new ArrayBuffer(4) as unknown as string })).toBe(true)
+      expect(ImageInclude.is({ image: new Uint8Array([1]) as unknown as string })).toBe(true)
+    })
+
     it('should report display presence (is) based on the image property', () => {
       const naming = new DesignName('d1.card')
 

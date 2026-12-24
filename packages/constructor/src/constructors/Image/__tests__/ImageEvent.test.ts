@@ -153,12 +153,13 @@ describe('ImageEvent', () => {
       await flushUpdates()
       expect(item.data.image.value).toBe('/photo.png')
       await flushUpdates()
-      loadImage(browser.images[0]!)
-      await flushUpdates()
+      expect(browser.images).toHaveLength(0)
       item.event.onLoad()
       expect(emits).not.toHaveBeenCalled()
 
       props.srcset = undefined
+      await flushUpdates()
+      loadImage(browser.images[0]!)
       await flushUpdates()
       expect(emits).toHaveBeenCalledExactlyOnceWith('load', {
         type: ImageTypeValue.image,

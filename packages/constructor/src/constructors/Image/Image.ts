@@ -9,6 +9,7 @@ import {
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { TextInclude } from '../../classes/TextInclude'
 
 import { ImageAdaptiveItem } from './ImageAdaptiveItem'
 import { ImageBackground } from './ImageBackground'
@@ -50,6 +51,8 @@ export type ImageConstructors = {
   responsive: typeof ImageResponsive
   /** Text constructor / Конструктор текста */
   text: typeof ImageText
+  /** Localized component texts constructor / Конструктор локализуемых текстов компонента */
+  textInclude: typeof TextInclude
   /** Type constructor / Конструктор типа */
   type: typeof ImageType
   /** Uint8Array constructor / Конструктор Uint8Array */
@@ -164,6 +167,10 @@ export class Image extends DesignLogicAbstract<
         () => this.i('type')
       ]
     },
+    textInclude: {
+      item: TextInclude,
+      parameters: () => [this.props]
+    },
     type: {
       item: ImageType,
       parameters: () => [this.props, this.isMounted]
@@ -181,6 +188,11 @@ export class Image extends DesignLogicAbstract<
    * @returns image ARIA attributes / ARIA-атрибуты изображения
    */
   get aria(): AriaList {
+    // `role="img"` and `aria-hidden` would hide the PDF viewer from assistive technologies
+    if (this.i('type').get() === ImageTypeValue.pdf) {
+      return {}
+    }
+
     return {
       ...AriaStaticInclude.role('img'),
       ...(isFilled(this.props.alt) ? AriaStaticInclude.label(this.props.alt) : AriaStaticInclude.hidden())
@@ -287,15 +299,11 @@ export class Image extends DesignLogicAbstract<
           return {
             'background-image': this.i('background').image
           }
-        case ImageTypeValue.flag:
-          return {
-            'background-image': this.i('background').image,
-            'background-size': 'contain'
-          }
         case ImageTypeValue.public:
           return { 'mask-image': this.i('background').image }
         case ImageTypeValue.color:
-          if (isString(value)) {
+          // A semicolon would add extra declarations to the SSR style attribute
+          if (isString(value) && !value.includes(';')) {
             return { 'background-color': value }
           }
       }
@@ -311,9 +319,12 @@ export class Image extends DesignLogicAbstract<
    * @returns value element bindings / привязки элемента значения
    */
   get valueBinds(): ConstrBind {
+    const isPdf = this.i('type').get() === ImageTypeValue.pdf
+
     return {
       key: 'value',
-      data: this.i('data').image.value
+      data: this.i('data').image.value,
+      ...(isPdf ? AriaStaticInclude.label(this.props.alt || this.i('textInclude').pdf) : {})
     }
   }
 }

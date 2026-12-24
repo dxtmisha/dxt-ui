@@ -6,7 +6,7 @@ import {
   isFilled,
   isNull
 } from '@dxtmisha/functional'
-import { canFormatNumber } from '@dxtmisha/functional-basic'
+import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
 
 import type { FormattedUnitProps } from './props'
 import type { FormattedUnitComponents, FormattedUnitEmits, FormattedUnitSlots } from './types'
@@ -34,23 +34,26 @@ export class FormattedUnit extends DesignLogicAbstract<
 
   /**
    * Returns the formatted string value according to locale and unit conversion settings.
+   * A value that is not a number is replaced with `valueInvalid` while formatting is enabled.
    *
    * Возвращает отформатированное строковое значение с учётом настроек локали и конвертации единиц измерения.
+   * Значение, не являющееся числом, заменяется на `valueInvalid`, пока форматирование включено.
    * @returns formatted value / отформатированное значение
    */
   get item(): string {
     const value = this.props.value
 
-    if (isNull(value)) {
-      return ''
+    if (this.props.formatting === false) {
+      return isNull(value) ? '' : value.toString()
+    }
+
+    if (isNull(value) || toNumberOrUndefined(value) === undefined) {
+      return this.props.valueInvalid ?? ''
     }
 
     const unitKey = this.props.unit
 
-    if (
-      canFormatNumber(value, this.props.formatting)
-      && isFilled(unitKey)
-    ) {
+    if (isFilled(unitKey)) {
       return this.getUnit().format(value, unitKey)
     }
 

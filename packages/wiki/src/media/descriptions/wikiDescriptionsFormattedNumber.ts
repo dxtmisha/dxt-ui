@@ -17,6 +17,7 @@ export const wikiDescriptionsFormattedNumber: StorybookComponentsDescriptionItem
       'currency formatting with code support and priority over unit',
       'unit of measurement formatting support',
       'optional formatting toggle (raw value output)',
+      'valueInvalid text (-- by default) for a value that is not a number',
       'custom language/locale configuration and reactive zero handling'
     ],
     ru: [
@@ -24,6 +25,7 @@ export const wikiDescriptionsFormattedNumber: StorybookComponentsDescriptionItem
       'форматирование валюты с поддержкой кодов и приоритетом над unit',
       'поддержка форматирования единиц измерения',
       'опциональное отключение форматирования (вывод исходного значения)',
+      'текст valueInvalid (по умолчанию --) для значения, не являющегося числом',
       'настройка пользовательского языка/локали и корректная обработка нуля'
     ]
   },
@@ -52,7 +54,7 @@ await expect(formatted?.tagName).toBe('SPAN')
         en: 'Test: Zero values, currency priority, locales, non-finite and reactive updates',
         ru: 'Тест: Нулевые значения, приоритет валюты, локали, неконечные числа и реактивность'
       },
-      propsName: ['value', 'currency', 'unit', 'formatting', 'language'],
+      propsName: ['value', 'currency', 'unit', 'formatting', 'language', 'valueInvalid'],
       setup: `
       const currentValue = ref<number | string>(0)
       const currentLanguage = ref('en-US')
@@ -81,6 +83,7 @@ await expect(formatted?.tagName).toBe('SPAN')
             <DesignComponent :value="Number.NaN" currency="USD" language="en-US" data-testid="nan-value"/>
             <DesignComponent :value="Number.POSITIVE_INFINITY" language="en-US" data-testid="infinity-value"/>
             <DesignComponent :value="undefined" data-testid="undefined-value"/>
+            <DesignComponent value="N/A" value-invalid="no data" data-testid="custom-invalid"/>
           </div>
           <div class="wiki-storybook-flex">
             <DesignComponent
@@ -101,9 +104,10 @@ await expect(canvas.getByTestId('zero-currency')).toHaveTextContent('$0.00')
 await expect(canvas.getByTestId('zero-unit')).toHaveTextContent('0 kg')
 await expect(canvas.getByTestId('zero-raw')).toHaveTextContent('0')
 await expect(canvas.getByTestId('currency-priority')).toHaveTextContent('$42.00')
-await expect(canvas.getByTestId('nan-value')).toHaveTextContent('NaN')
-await expect(canvas.getByTestId('infinity-value')).toHaveTextContent('Infinity')
-await expect(canvas.getByTestId('undefined-value')).toHaveTextContent('')
+await expect(canvas.getByTestId('nan-value')).toHaveTextContent('--')
+await expect(canvas.getByTestId('infinity-value')).toHaveTextContent('--')
+await expect(canvas.getByTestId('undefined-value')).toHaveTextContent('--')
+await expect(canvas.getByTestId('custom-invalid')).toHaveTextContent('no data')
 
 await step('Switch locale and toggle formatting off', async () => {
   await expect(canvas.getByTestId('reactive-number')).toHaveTextContent('$0.00')

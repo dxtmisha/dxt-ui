@@ -6,6 +6,12 @@ import { DesignLifecycleAbstract } from '@dxtmisha/functional'
 import type { ImageItem, ImageUint8ArrayType } from './basicTypes'
 import type { ImageProps } from './props'
 
+/** Start of an SVG document: element, XML declaration, comment or doctype / Начало SVG-документа: элемент, объявление XML, комментарий или doctype */
+const REGEX_SVG = /^\s*<(?:svg|\?xml|!--|!doctype\s+svg)/i
+
+/** Number of leading bytes inspected to recognise SVG / Количество начальных байт для распознавания SVG */
+const SVG_DETECTION_LENGTH = 256
+
 /**
  * Class for working with an image in Uint8Array format.
  *
@@ -155,23 +161,8 @@ export class ImageUint8Array extends DesignLifecycleAbstract {
       return 'image/avif'
     }
 
-    if (
-      (
-        bytes.length >= 4
-        && bytes[0] === 0x3C
-        && bytes[1] === 0x73
-        && bytes[2] === 0x76
-        && bytes[3] === 0x67
-      )
-      || (
-        bytes.length >= 5
-        && bytes[0] === 0x3C
-        && bytes[1] === 0x3F
-        && bytes[2] === 0x78
-        && bytes[3] === 0x6D
-        && bytes[4] === 0x6C
-      )
-    ) {
+    // TextDecoder drops the byte order mark, so the check starts at the first meaningful character
+    if (REGEX_SVG.test(new TextDecoder().decode(bytes.subarray(0, SVG_DETECTION_LENGTH)))) {
       return 'image/svg+xml'
     }
 

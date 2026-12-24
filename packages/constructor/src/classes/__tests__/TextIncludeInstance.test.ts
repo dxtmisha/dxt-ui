@@ -45,6 +45,7 @@ describe('TextIncludeInstance', () => {
       ['notifications', 'Notifications'],
       ['ok', 'OK'],
       ['page', 'Page'],
+      ['pdf', 'PDF document'],
       ['pagination', 'Pagination'],
       ['pm', 'PM'],
       ['previous', 'Previous'],

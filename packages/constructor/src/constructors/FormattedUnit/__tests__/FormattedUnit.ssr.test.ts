@@ -44,6 +44,10 @@ const TestFormattedUnitSsr = defineComponent({
     language: {
       type: String,
       default: undefined
+    },
+    valueInvalid: {
+      type: String,
+      default: defaultsFormattedUnit.valueInvalid
     }
   },
   setup(props) {
@@ -127,7 +131,7 @@ describe('FormattedUnit (SSR)', () => {
     expect(html).toContain('>50</span>')
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
     expect(html).not.toContain('<script>alert(1)</script>')
-    expect(html).toMatch(/<span[^>]*data-mode="empty"[^>]*><\/span>/)
+    expect(html).toMatch(/<span[^>]*data-mode="empty"[^>]*>--<\/span>/)
   })
 
   it('should isolate global GeoRef locale state across separate SSR requests', async () => {

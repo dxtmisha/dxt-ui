@@ -35,5 +35,18 @@ export const wikiFormattedUnit: StorybookArgsToList = {
       value: 'gram'
     },
     hide: true
+  },
+  'formattedUnit.valueInvalid': {
+    type: StorybookControl.string,
+    options: {
+      category: StorybookCategory.value,
+      type: ['string'],
+      description: {
+        en: 'Text shown instead of a value that is not a number',
+        ru: 'Текст вместо значения, не являющегося числом'
+      },
+      value: '--'
+    },
+    hide: true
   }
 }

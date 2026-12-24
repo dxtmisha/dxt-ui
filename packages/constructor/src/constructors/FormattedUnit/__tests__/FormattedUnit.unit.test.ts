@@ -161,24 +161,12 @@ describe('FormattedUnit (isolated class)', () => {
       expect(createInstance({ value: 0 }).instance.item).toBe('0')
     })
 
-    it('should handle negative values, non-finite numbers, empty strings, whitespace, and nullish values safely', () => {
+    it('should handle negative and nullish values safely', () => {
       expect(createInstance({ value: -15, unit: 'celsius', language: 'en-US' }).instance.item)
         .toBe(GeoUnit.getInstance('en-US').format(-15, 'celsius'))
       expect(createInstance({ value: -250.5, unit: 'meter', language: 'ru-RU' }).instance.item)
         .toBe(GeoUnit.getInstance('ru-RU').format(-250.5, 'meter'))
-      expect(createInstance({ value: Number.NaN, unit: 'kilogram', language: 'en-US' }).instance.item)
-        .toBe('NaN')
-      expect(createInstance({ value: Number.POSITIVE_INFINITY, unit: 'kilogram', language: 'en-US' }).instance.item)
-        .toBe('Infinity')
-      expect(createInstance({ value: Number.NEGATIVE_INFINITY, unit: 'kilogram', language: 'en-US' }).instance.item)
-        .toBe('-Infinity')
-      expect(createInstance({ unit: 'kilogram' }).instance.item).toBe('')
-      expect(createInstance({ value: '', unit: 'kilogram' }).instance.item).toBe('')
-      expect(createInstance({ value: '   ', unit: 'kilogram' }).instance.item).toBe('   ')
-      expect(createInstance({ value: 'undefined', unit: 'kilogram', language: 'en-US' }).instance.item)
-        .toBe('undefined')
-      expect(createInstance({ value: 'null', unit: 'kilogram', language: 'en-US' }).instance.item)
-        .toBe('null')
+      expect(createInstance({ value: -250, unit: 'meter', formatting: false }).instance.item).toBe('-250')
 
       const runtimeNullProps = reactive({ value: null as unknown as undefined, unit: 'kilogram' })
       const nullInstance = new FormattedUnit(
@@ -187,6 +175,29 @@ describe('FormattedUnit (isolated class)', () => {
         new DesignName('d1.formattedUnit')
       )
       expect(nullInstance.item).toBe('')
+    })
+
+    it.each([undefined, '', '   ', Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, 'N/A', 'undefined', 'null'])(
+      'should return "--" for the value %j that is not a number',
+      (value) => {
+        expect(createInstance({ value, unit: 'kilogram', valueInvalid: '--', language: 'en-US' }).instance.item).toBe('--')
+        expect(createInstance({ value, valueInvalid: '--' }).instance.item).toBe('--')
+      }
+    )
+
+    it.each([' 12 ', '.5', '-1,234.56', '1 234,56', '85%', '5 kg', '1e5', '12-34', '12abc'])(
+      'should format the numeric string %j',
+      (value) => {
+        expect(createInstance({ value, unit: 'kilogram', valueInvalid: '--', language: 'en-US' }).instance.item)
+          .toBe(GeoUnit.getInstance('en-US').format(value, 'kilogram'))
+      }
+    )
+
+    it('should use custom valueInvalid and keep the raw value when formatting is false', () => {
+      expect(createInstance({ value: 'N/A', unit: 'meter', valueInvalid: 'no data' }).instance.item).toBe('no data')
+      expect(createInstance({ value: 'N/A', unit: 'meter', valueInvalid: '' }).instance.item).toBe('')
+      expect(createInstance({ value: 'N/A', unit: 'meter', valueInvalid: '--', formatting: false }).instance.item).toBe('N/A')
+      expect(createInstance({ unit: 'meter', valueInvalid: '--', formatting: false }).instance.item).toBe('')
     })
 
     it('should handle whitespace-only unit/language props and unknown units gracefully', () => {

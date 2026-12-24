@@ -170,6 +170,10 @@ export class ImageDesign<
       )
     }
 
+    if (type === ImageTypeValue.flag) {
+      return this.renderFlag()
+    }
+
     if (type === ImageTypeValue.flagCompressed) {
       return h(
         'span',
@@ -178,6 +182,29 @@ export class ImageDesign<
     }
 
     return this.item.callInstance('text', item => item.get())
+  }
+
+  /**
+   * Rendering the flag stretched to the container.
+   * A CSS background keeps the aspect ratio of SVG images, `preserveAspectRatio` of the nested image overrides it.
+   *
+   * Рендеринг флага, растянутого по контейнеру.
+   * CSS-фон сохраняет пропорции SVG-изображений, `preserveAspectRatio` вложенного изображения это отменяет.
+   * @returns rendered flag VNode or undefined while the source is loading /
+   * отрендеренный VNode флага либо undefined, пока источник загружается
+   */
+  readonly renderFlag = (): VNode | undefined => {
+    const href = this.item.i('background').imageSrc
+
+    if (!href) {
+      return undefined
+    }
+
+    return h(
+      'svg',
+      { width: '100%', height: '100%' },
+      h('image', { href, width: '100%', height: '100%', preserveAspectRatio: 'none' })
+    )
   }
 
   /**

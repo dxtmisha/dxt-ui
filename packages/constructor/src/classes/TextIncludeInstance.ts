@@ -46,6 +46,7 @@ export class TextIncludeInstance {
     ok: 'OK',
     page: 'Page',
     pagination: 'Pagination',
+    pdf: 'PDF document',
     pm: 'PM',
     previous: 'Previous',
     retry: 'Retry',

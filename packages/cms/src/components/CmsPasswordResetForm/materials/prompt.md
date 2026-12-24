@@ -42,7 +42,7 @@ Everything below this line has the absolute highest priority and overrides any p
 4. **`success`**: Displays localized success alert and "Reset another password" button returning to `request`.
 
 ## State, Logic & Composable Contract
-- All reactive state, step transitions, channel switching, validation, focus management, and submission live in `src/composables/useCmsPasswordResetForm.ts`.
+- All reactive state, step transitions, channel switching, validation, focus management, and submission live in `src/composables/`: `useCmsPasswordResetForm.ts` (shared step, channel, and alert state) and the `Request`, `Verify`, and `Confirm` step composables.
 - Every returned member of `useCmsPasswordResetForm()` uses the `passwordResetForm` entity prefix (`isPasswordResetForm*`, `<verb>PasswordResetForm*`, `passwordResetForm*`).
 - Constants: `CMS_PASSWORD_RESET_SMS_CODE_LENGTH = 6`, `CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH = 8`.
 - Guard against duplicate submissions and mid-flight step/channel changes while `passwordResetFormLoading` is `true`.
@@ -54,8 +54,8 @@ Everything below this line has the absolute highest priority and overrides any p
 - `subcomponents/CmsPasswordResetVerifyStep.vue` — Optional anti-enumeration notice plus email token or SMS 6-digit code fields (phone field only when `phoneCodeSent` is false) with `defineExpose({ focusToken, focusPhone, focusCode })`.
 - `subcomponents/CmsPasswordResetConfirmStep.vue` — New password (min 8 chars) and confirmation password fields with `defineExpose({ focusPassword, focusPasswordConfirm })`.
 - `subcomponents/CmsPasswordResetSuccessStep.vue` — Success alert banner and "Reset another password" button emitting `start-over`.
-- `subcomponents/CmsPasswordResetActions.vue` — Stacked action bar (`actions-block`) rendering the primary submit button and step-specific links below it.
-- Subcomponents receive data and localized labels strictly via typed `props` (declared in `types.ts`) and communicate changes via `emits`.
+- `subcomponents/CmsPasswordResetSubmitButton.vue` — Submit button of the `request`, `verify`, and `confirm` steps with the label of the active step; each step renders its own links below it inside `actions-block`.
+- Subcomponents read shared state from the `useCmsPasswordResetForm*` composables and resolve their own strings via `useTranslateRef`; they communicate navigation via `emits`.
 
 ## Public TypeScript Contract (`types.ts` & `index.ts`)
 - No `interface` or `type` declarations inside `CmsPasswordResetForm.vue` (keep them in `types.ts`).

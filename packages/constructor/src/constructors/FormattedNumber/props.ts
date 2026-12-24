@@ -19,6 +19,9 @@ export type FormattedNumberPropsBasic = {
 
   /** Language for formatting / Язык для форматирования */
   language?: string
+
+  /** Text shown instead of a value that is not a number / Текст вместо значения, не являющегося числом */
+  valueInvalid?: string
 }
 
 /**
@@ -35,6 +38,7 @@ export type FormattedNumberProps = FormattedNumberPropsBasic & FormattedNumberPr
  */
 export const defaultsFormattedNumber = {
   formatting: true,
+  valueInvalid: '--',
   ...{
     // :default [!] System label / Системная метка
     // :default [!] System label / Системная метка

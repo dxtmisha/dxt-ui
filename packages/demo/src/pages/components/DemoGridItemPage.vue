@@ -141,7 +141,10 @@ const isGridItemMounted = ref<boolean>(true)
             >
               <div
                 class="demo-grid-item-page__cell"
-                :class="{ 'demo-grid-item-page__cell--baseline-tall': alignment === 'baseline' }"
+                :class="{
+                  'demo-grid-item-page__cell--baseline-tall': alignment === 'baseline',
+                  'demo-grid-item-page__cell--content': alignment !== 'stretch'
+                }"
               >
                 align="{{ alignment }}"
               </div>
@@ -151,7 +154,7 @@ const isGridItemMounted = ref<boolean>(true)
               align="baseline"
               data-testid="demo-grid-item-align-baseline-ref"
             >
-              <div class="demo-grid-item-page__cell">baseline ref</div>
+              <div class="demo-grid-item-page__cell demo-grid-item-page__cell--content">baseline ref</div>
             </D1GridItem>
           </D1Grid>
         </DemoBox>
@@ -195,7 +198,10 @@ const isGridItemMounted = ref<boolean>(true)
               :align="activeAlign"
               data-testid="demo-grid-item-controlled"
             >
-              <div class="demo-grid-item-page__cell demo-grid-item-page__cell--primary">
+              <div
+                class="demo-grid-item-page__cell demo-grid-item-page__cell--primary"
+                :class="{ 'demo-grid-item-page__cell--content': activeAlign && activeAlign !== 'stretch' }"
+              >
                 Controlled (base="{{ activeBase }}", align="{{ activeAlign ?? 'default' }}")
               </div>
             </D1GridItem>
@@ -308,8 +314,8 @@ const isGridItemMounted = ref<boolean>(true)
 
 .demo-grid-item-page {
   &__align-grid {
-    grid-template-rows: 120px 120px;
-    grid-auto-rows: 120px;
+    grid-template-rows: minmax(120px, auto);
+    grid-auto-rows: minmax(120px, auto);
   }
 
   &__narrow {
@@ -333,6 +339,10 @@ const isGridItemMounted = ref<boolean>(true)
     &--primary {
       @include ui.backgroundColor(ui.v('?sys.palette.primary'), 0.16);
       @include ui.color(ui.v('?sys.palette.primary'));
+    }
+
+    &--content {
+      height: auto;
     }
 
     &--baseline-tall {

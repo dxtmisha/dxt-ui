@@ -14,6 +14,8 @@ export type FormattedUnitPropsBasic = {
 
   /** Whether to format the value / Требуется ли форматировать значение */
   formatting?: boolean
+  /** Text shown instead of a value that is not a number / Текст вместо значения, не являющегося числом */
+  valueInvalid?: string
 
   /** Language for formatting / Язык для форматирования */
   language?: string
@@ -33,6 +35,7 @@ export type FormattedUnitProps = FormattedUnitPropsBasic & FormattedUnitPropsTok
  */
 export const defaultsFormattedUnit = {
   formatting: true,
+  valueInvalid: '--',
   ...{
     // :default [!] System label / Системная метка
     // :default [!] System label / Системная метка

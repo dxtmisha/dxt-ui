@@ -4,10 +4,12 @@ import { useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
+import CmsPasswordResetSubmitButton from './CmsPasswordResetSubmitButton.vue'
 import {
   CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH,
   useCmsPasswordResetForm
 } from '../../../composables/useCmsPasswordResetForm'
+import { useCmsPasswordResetFormConfirm } from '../../../composables/useCmsPasswordResetFormConfirm'
 import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
 import type {
   CmsPasswordResetConfirmStepExpose,
@@ -18,13 +20,14 @@ defineOptions({
   name: 'CmsPasswordResetConfirmStep'
 })
 
+const { passwordResetFormLoading } = useCmsPasswordResetForm()
+
 const {
   passwordResetFormPassword,
   passwordResetFormPasswordConfirm,
-  passwordResetFormLoading,
   updatePasswordResetFormPassword,
   updatePasswordResetFormPasswordConfirm
-} = useCmsPasswordResetForm()
+} = useCmsPasswordResetFormConfirm()
 
 /** Reactive translations for confirm step labels and validation messages / Реактивные переводы подписей и сообщений валидации шага подтверждения */
 const translate = useTranslateRef([
@@ -118,6 +121,13 @@ defineExpose<CmsPasswordResetConfirmStepExpose>({
       }"
       @update:model-value="updatePasswordResetFormPasswordConfirm"
     />
+
+    <CmsComponentOutlet
+      name="actions-block"
+      class="cms-password-reset-actions"
+    >
+      <CmsPasswordResetSubmitButton />
+    </CmsComponentOutlet>
   </CmsComponentOutlet>
 </template>
 

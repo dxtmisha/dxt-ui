@@ -10,6 +10,7 @@ import {
   skipFrame
 } from '@dxtmisha/functional'
 
+import { ImageBackground } from './ImageBackground'
 import { ImageFile } from './ImageFile'
 import { ImageLazy } from './ImageLazy'
 import { ImagePdf } from './ImagePdf'
@@ -132,6 +133,19 @@ export class ImageData {
   }
 
   /**
+   * Checks whether the browser selects the displayed source itself and the intrinsic size of `value` is not used.
+   *
+   * Проверяет, выбирает ли браузер отображаемый источник сам и не используется ли исходный размер `value`.
+   * @returns true if preloading is not needed / true, если предзагрузка не нужна
+   */
+  protected isSelectedByBrowser(): boolean {
+    // `picture` and `srcset` are read first, so that other properties do not restart loading of plain images
+    return Boolean(this.props.picture || this.props.srcset)
+      && Boolean(this.props.tagImg)
+      && !ImageBackground.isImageSizeRequired(this.props)
+  }
+
+  /**
    * Data initialization.
    *
    * Инициализация данных.
@@ -159,6 +173,11 @@ export class ImageData {
               || (
                 ImageLazy.is(this.props)
                 && this.lazy().isLazy()
+              )
+              // `picture` and `srcset` load their own source, preloading `value` would be a wasted request
+              || (
+                isString(image)
+                && this.isSelectedByBrowser()
               )
             ) {
               return this.initSsr()

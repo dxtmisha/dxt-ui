@@ -76,6 +76,7 @@
       }
     }
 
+    &--flag,
     &--flag-compressed {
       >* {
         @include ui.absolute;

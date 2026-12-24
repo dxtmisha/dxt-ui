@@ -1,3 +1,4 @@
+import type { TextPdfPropsInclude } from '../../types/textTypes'
 import type { ImageAttrs, ImageCoordinatorItem, ImagePicture, ImageUint8ArrayType } from './basicTypes'
 
 /** Image design token properties / Свойства дизайн-токенов изображения */
@@ -75,7 +76,7 @@ export type ImagePropsBasic = {
   fetchPriority?: ImageAttrs['fetchPriority']
   /** Image decoding hint (sync, async, auto) / Подсказка декодирования изображения (sync, async, auto) */
   decoding?: ImageAttrs['decoding']
-}
+} & TextPdfPropsInclude
 
 /**
  * Type describing incoming properties.

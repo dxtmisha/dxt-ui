@@ -8,6 +8,7 @@ The `FormattedUnit` component is an inline formatted text component for displayi
 
 - **Automatic Conversion:** Unit translation and conversion math based on locale customary settings (`en-US`, `ru-RU`, `de-DE`, etc.)
 - **Standard Unit Support:** Supports `millimeter`, `centimeter`, `meter`, `kilometer`, `square-meter`, `hectare`, `gram`, `kilogram`, `tonne`, `milliliter`, `liter`, `celsius`, and `kilometer-per-hour`
+- **Invalid Value Placeholder:** A value that is not a number is replaced with the `valueInvalid` text (`--` by default) while formatting is enabled; this includes a missing or empty value
 - **Formatting Bypass:** When `formatting` is `false`, outputs the raw value converted to a string without conversion
 - **Locale Override:** Custom language/locale configuration via the `language` prop with reactive fallback to the global locale
 - **Lightweight Rendering:** Renders inline as a native `<span>` element
@@ -31,6 +32,10 @@ The `FormattedUnit` component is an inline formatted text component for displayi
 
     <!-- Raw value output with formatting disabled -->
     <FormattedUnit :value="100" unit="celsius" :formatting="false"/> <!-- "100" -->
+
+    <!-- A value that is not a number -->
+    <FormattedUnit value="N/A" unit="meter"/> <!-- "--" -->
+    <FormattedUnit value="N/A" unit="meter" value-invalid="no data"/> <!-- "no data" -->
   </div>
 </template>
   `}

@@ -6,7 +6,7 @@ import {
   isFilled,
   isNull
 } from '@dxtmisha/functional'
-import { canFormatNumber } from '@dxtmisha/functional-basic'
+import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
 
 import type { FormattedNumberProps } from './props'
 import type { FormattedNumberComponents, FormattedNumberEmits, FormattedNumberSlots } from './types'
@@ -34,32 +34,34 @@ export class FormattedNumber extends DesignLogicAbstract<
 
   /**
    * Returns the formatted string value according to locale, currency, and unit settings.
+   * A value that is not a number is replaced with `valueInvalid` while formatting is enabled.
    *
    * Возвращает отформатированное строковое значение с учётом настроек локали, валюты и единицы измерения.
+   * Значение, не являющееся числом, заменяется на `valueInvalid`, пока форматирование включено.
    * @returns formatted value / отформатированное значение
    */
   get item(): string {
     const value = this.props.value
 
-    if (isNull(value)) {
-      return ''
+    if (this.props.formatting === false) {
+      return isNull(value) ? '' : value.toString()
     }
 
-    if (canFormatNumber(value, this.props.formatting)) {
-      const intl = this.getIntl()
-
-      if (isFilled(this.props.currency)) {
-        return intl.currency(value, this.props.currency)
-      }
-
-      if (isFilled(this.props.unit)) {
-        return intl.unit(value, this.props.unit)
-      }
-
-      return intl.number(value)
+    if (isNull(value) || toNumberOrUndefined(value) === undefined) {
+      return this.props.valueInvalid ?? ''
     }
 
-    return value.toString()
+    const intl = this.getIntl()
+
+    if (isFilled(this.props.currency)) {
+      return intl.currency(value, this.props.currency)
+    }
+
+    if (isFilled(this.props.unit)) {
+      return intl.unit(value, this.props.unit)
+    }
+
+    return intl.number(value)
   }
 
   /**

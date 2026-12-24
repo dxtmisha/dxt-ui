@@ -57,6 +57,7 @@ describe('TextInclude', () => {
       ['notifications', 'textNotifications', 'Notifications'],
       ['ok', 'textOk', 'OK'],
       ['page', 'textPage', 'Page'],
+      ['pdf', 'textPdf', 'PDF document'],
       ['pagination', 'textPagination', 'Pagination'],
       ['pm', 'textPm', 'PM'],
       ['previous', 'textPrevious', 'Previous'],

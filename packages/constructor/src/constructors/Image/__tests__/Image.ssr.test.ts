@@ -57,6 +57,16 @@ describe('Image (SSR)', () => {
       expect(html).toContain('aria-label="Home"')
     })
 
+    it('should render a flag as a stretched image in server HTML', async () => {
+      Icons.add('flag-vn', '/flags/vn.svg')
+
+      const html = await renderImage({ value: 'flag-vn' })
+
+      expect(html).toContain('<image href="/flags/vn.svg"')
+      expect(html).toContain('preserveAspectRatio="none"')
+      expect(html).not.toContain('background-image')
+    })
+
     it('should strip the explicit source marker in native server HTML', async () => {
       const html = await renderImage({ value: 'image:photo.png', tagImg: true, alt: 'Photo' })
       expect(html).toContain('src="photo.png"')

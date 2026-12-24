@@ -55,6 +55,43 @@ describe('ImageData', () => {
     })
   })
 
+  describe('Preloading with picture and srcset', () => {
+    it.each([
+      ['srcset', { srcset: '/small.png 1x, /large.png 2x' }],
+      ['picture', { picture: { 640: '/wide.png' } }],
+      ['lazy srcset', { srcset: '/large.png 2x', lazy: true }]
+    ] as [string, ImageProps][])('should leave loading to the browser with %s', async (_, extra) => {
+      const fixture = mountImageGraph(reactive<ImageProps>({ value: 'image:/photo.png', tagImg: true, ...extra }))
+
+      expect(fixture.item.data.image.value).toBe('/photo.png')
+      await flushUpdates()
+      intersect(fixture.element.value!)
+      await flushUpdates()
+
+      expect(browser.images).toHaveLength(0)
+      expect(fixture.item.data.image.value).toBe('/photo.png')
+    })
+
+    it.each([
+      ['adaptive', { adaptive: true }],
+      ['coordinator', { coordinator: [10] }],
+      ['percent size', { size: '50%' }],
+      ['no tagImg', { tagImg: false }]
+    ] as [string, ImageProps][])('should still preload for %s', async (_, extra) => {
+      const fixture = mountImageGraph(reactive<ImageProps>({
+        value: '/photo.png',
+        tagImg: true,
+        srcset: '/large.png 2x',
+        ...extra
+      }))
+
+      expect(fixture.item.data.image.value).toBeDefined()
+      await flushUpdates()
+
+      expect(browser.images).toHaveLength(1)
+    })
+  })
+
   describe('Standard functional requirements (Happy path)', () => {
     it.each(['/photo.png', 'image:photo.png', 'image:https://example.test/photo.png'])('should decode %s and emit intrinsic image data once', async (value) => {
       const emits = vi.fn()

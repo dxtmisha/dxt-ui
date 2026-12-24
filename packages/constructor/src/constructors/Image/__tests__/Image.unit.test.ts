@@ -152,10 +152,8 @@ describe('Image', () => {
 
       props.value = 'flag-vn'
       await flushUpdates()
-      expect(image.styles).toEqual({
-        'background-image': 'url("/icon.svg")',
-        'background-size': 'contain'
-      })
+      // A flag is rendered as a stretched child element, not as a background
+      expect(image.styles).toEqual({})
 
       props.value = '@home'
       await flushUpdates()
@@ -167,6 +165,10 @@ describe('Image', () => {
       expect(image.styles).toEqual({
         'background-color': '#123456'
       })
+
+      // Extra CSS declarations must not reach the style attribute
+      props.value = '#123456;position:fixed'
+      expect(image.styles).toEqual({})
 
       props.value = 'outlined-home'
       expect(image.styles).toEqual({})

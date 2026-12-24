@@ -16,12 +16,14 @@ export const wikiDescriptionsFormattedUnit: StorybookComponentsDescriptionItem =
       'automatic metric-to-customary unit conversion based on country locale (e.g. Celsius to Fahrenheit, grams to ounces)',
       'localized unit formatting using GeoUnit',
       'optional formatting toggle (raw value output)',
+      'valueInvalid text (-- by default) for a value that is not a number',
       'custom language/locale configuration'
     ],
     ru: [
       'автоматическая конвертация метрических единиц в традиционные на основе локали страны (например, Цельсий в Фаренгейт, граммы в унции)',
       'локализованное форматирование единиц с использованием GeoUnit',
       'опциональное отключение форматирования (вывод исходного значения)',
+      'текст valueInvalid (по умолчанию --) для значения, не являющегося числом',
       'настройка пользовательского языка/локали'
     ]
   },
@@ -103,7 +105,7 @@ await expect(canvas.getByTestId('raw-string')).toHaveTextContent('250')
         en: 'Test: Boundary inputs, unknown units and reactive switching',
         ru: 'Тест: Граничные значения, неизвестные единицы и реактивное переключение'
       },
-      propsName: ['value', 'unit', 'language', 'formatting'],
+      propsName: ['value', 'unit', 'language', 'formatting', 'valueInvalid'],
       setup: `
       const currentValue = ref<number | string>(100)
       const currentUnit = ref('celsius')
@@ -144,6 +146,8 @@ await expect(canvas.getByTestId('raw-string')).toHaveTextContent('250')
             <DesignComponent :value="undefined" unit="celsius" language="en-US" data-testid="undefined-value"/>
             <DesignComponent :value="100" unit="unknown-unit" language="en-US" data-testid="unknown-unit"/>
             <DesignComponent :value="100" language="en-US" data-testid="missing-unit"/>
+            <DesignComponent :value="Number.NaN" unit="meter" data-testid="nan-value"/>
+            <DesignComponent value="N/A" value-invalid="no data" unit="meter" data-testid="custom-invalid"/>
           </div>
           <div class="wiki-storybook-flex">
             <DesignComponent
@@ -166,10 +170,12 @@ const canvas = within(canvasElement)
 await expect(canvas.getByTestId('zero-number')).toHaveTextContent('32°F')
 await expect(canvas.getByTestId('zero-string')).toHaveTextContent('0 °C')
 await expect(canvas.getByTestId('zero-raw')).toHaveTextContent('0')
-await expect(canvas.getByTestId('empty-string')).toHaveTextContent('')
-await expect(canvas.getByTestId('undefined-value')).toHaveTextContent('')
+await expect(canvas.getByTestId('empty-string')).toHaveTextContent('--')
+await expect(canvas.getByTestId('undefined-value')).toHaveTextContent('--')
 await expect(canvas.getByTestId('unknown-unit')).toHaveTextContent('100')
 await expect(canvas.getByTestId('missing-unit')).toHaveTextContent('100')
+await expect(canvas.getByTestId('nan-value')).toHaveTextContent('--')
+await expect(canvas.getByTestId('custom-invalid')).toHaveTextContent('no data')
 
 await expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('212°F')
 

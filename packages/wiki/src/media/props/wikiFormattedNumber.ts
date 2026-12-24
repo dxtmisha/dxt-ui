@@ -22,5 +22,18 @@ export const wikiFormattedNumber: StorybookArgsToList = {
       value: '123456.78'
     },
     hide: true
+  },
+  'formattedNumber.valueInvalid': {
+    type: StorybookControl.string,
+    options: {
+      category: StorybookCategory.value,
+      type: ['string'],
+      description: {
+        en: 'Text shown instead of a value that is not a number',
+        ru: 'Текст вместо значения, не являющегося числом'
+      },
+      value: '--'
+    },
+    hide: true
   }
 }

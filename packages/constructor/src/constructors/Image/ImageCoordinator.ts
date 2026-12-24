@@ -89,8 +89,8 @@ export class ImageCoordinator {
     const coordinator = this.coordinator
 
     return {
-      width: 100 - coordinator[1] - coordinator[3],
-      height: 100 - coordinator[2] - coordinator[0]
+      width: Math.max(0, 100 - coordinator[1] - coordinator[3]),
+      height: Math.max(0, 100 - coordinator[2] - coordinator[0])
     }
   }
 

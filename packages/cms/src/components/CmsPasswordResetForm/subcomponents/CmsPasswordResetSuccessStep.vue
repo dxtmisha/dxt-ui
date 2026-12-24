@@ -36,15 +36,20 @@ const translate = useTranslateRef([
     />
 
     <CmsComponentOutlet
-      name="button-outline"
-      class="cms-password-reset-success-step__start-over"
-      :props="{
-        type: 'button',
-        label: translate['cms-password_reset-action_back'],
-        disabled: passwordResetFormLoading
-      }"
-      @click="emit('start-over')"
-    />
+      name="actions-block"
+      class="cms-password-reset-actions"
+    >
+      <CmsComponentOutlet
+        name="button-outline"
+        class="cms-password-reset-success-step__start-over"
+        :props="{
+          type: 'button',
+          label: translate['cms-password_reset-action_back'],
+          disabled: passwordResetFormLoading
+        }"
+        @click="emit('start-over')"
+      />
+    </CmsComponentOutlet>
   </CmsComponentOutlet>
 </template>
 

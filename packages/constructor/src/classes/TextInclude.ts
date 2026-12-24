@@ -243,6 +243,11 @@ export class TextInclude {
     return this.get('textPagination')
   }
 
+  /** PDF document text / Текст PDF-документа */
+  get pdf(): string | undefined {
+    return this.get('textPdf')
+  }
+
   /** PM text / Текст PM */
   get pm(): string | undefined {
     return this.get('textPm')

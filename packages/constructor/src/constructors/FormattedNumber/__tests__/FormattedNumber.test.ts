@@ -51,6 +51,10 @@ const TestFormattedNumber = defineComponent({
     language: {
       type: String,
       default: undefined
+    },
+    valueInvalid: {
+      type: String,
+      default: defaultsFormattedNumber.valueInvalid
     }
   },
   setup(props, { expose }) {
@@ -211,10 +215,10 @@ describe('FormattedNumber (integration)', () => {
       expect(getText('string-zero')).toBe(new GeoIntl('en-US').currency('0', 'USD'))
       expect(getText('padded-zero')).toBe(new GeoIntl('en-US').currency(' 0 ', 'USD'))
       expect(getText('negative')).toBe(new GeoIntl('en-US').currency(-99.9, 'USD'))
-      expect(getText('empty-undefined')).toBe('')
-      expect(getText('empty-string')).toBe('')
-      expect(getText('nan-value')).toBe('NaN')
-      expect(getText('infinity-value')).toBe('Infinity')
+      expect(getText('empty-undefined')).toBe('--')
+      expect(getText('empty-string')).toBe('--')
+      expect(getText('nan-value')).toBe('--')
+      expect(getText('infinity-value')).toBe('--')
     })
   })
 
