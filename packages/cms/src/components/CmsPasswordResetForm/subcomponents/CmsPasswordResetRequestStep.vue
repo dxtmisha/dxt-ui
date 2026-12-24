@@ -5,6 +5,7 @@ import { useTranslateRef } from '@dxtmisha/functional'
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import CmsPasswordResetSubmitButton from './CmsPasswordResetSubmitButton.vue'
 import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
+import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormRequest } from '../../../composables/useCmsPasswordResetFormRequest'
 import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
 import type {
@@ -18,10 +19,11 @@ defineOptions({
 })
 
 const {
-  passwordResetFormChannel,
   passwordResetFormLoading,
   openPasswordResetFormVerify
 } = useCmsPasswordResetForm()
+
+const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
 
 const {
   passwordResetFormEmail,
@@ -35,6 +37,7 @@ const {
 const translate = useTranslateRef([
   'cms-password_reset-email',
   'cms-password_reset-phone',
+  'cms-password_reset-submit_request',
   'cms-password_reset-action_have_code'
 ] as const)
 
@@ -105,7 +108,7 @@ defineExpose<CmsPasswordResetRequestStepExpose>({
       name="actions-block"
       class="cms-password-reset-actions"
     >
-      <CmsPasswordResetSubmitButton />
+      <CmsPasswordResetSubmitButton :label="translate['cms-password_reset-submit_request']" />
 
       <CmsComponentOutlet
         name="link"

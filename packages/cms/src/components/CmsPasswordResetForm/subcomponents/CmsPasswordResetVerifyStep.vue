@@ -9,6 +9,7 @@ import {
   CMS_PASSWORD_RESET_SMS_CODE_LENGTH,
   useCmsPasswordResetForm
 } from '../../../composables/useCmsPasswordResetForm'
+import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormRequest } from '../../../composables/useCmsPasswordResetFormRequest'
 import { useCmsPasswordResetFormVerify } from '../../../composables/useCmsPasswordResetFormVerify'
 import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
@@ -22,10 +23,9 @@ defineOptions({
   name: 'CmsPasswordResetVerifyStep'
 })
 
-const {
-  passwordResetFormChannel,
-  passwordResetFormLoading
-} = useCmsPasswordResetForm()
+const { passwordResetFormLoading } = useCmsPasswordResetForm()
+
+const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
 
 const {
   passwordResetFormPhone,
@@ -51,6 +51,7 @@ const translate = useTranslateRef([
   'cms-password_reset-token',
   'cms-password_reset-phone',
   'cms-password_reset-code',
+  'cms-password_reset-submit_verify',
   'cms-password_reset-action_resend',
   'cms-password_reset-action_resend_wait'
 ] as const)
@@ -189,7 +190,7 @@ defineExpose<CmsPasswordResetVerifyStepExpose>({
       name="actions-block"
       class="cms-password-reset-actions"
     >
-      <CmsPasswordResetSubmitButton />
+      <CmsPasswordResetSubmitButton :label="translate['cms-password_reset-submit_verify']" />
 
       <CmsComponentOutlet
         name="link"

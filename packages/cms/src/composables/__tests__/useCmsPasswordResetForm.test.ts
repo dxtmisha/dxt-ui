@@ -20,6 +20,7 @@ vi.mock('../useCmsPasswordReset', () => ({
 }))
 
 import { useCmsPasswordResetForm } from '../useCmsPasswordResetForm'
+import { useCmsPasswordResetFormChannel } from '../useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormConfirm } from '../useCmsPasswordResetFormConfirm'
 import { useCmsPasswordResetFormRequest } from '../useCmsPasswordResetFormRequest'
 import { useCmsPasswordResetFormVerify } from '../useCmsPasswordResetFormVerify'
@@ -30,6 +31,7 @@ const cleanups: Array<() => void> = []
 function createFormScope() {
   let result!: {
     form: ReturnType<typeof useCmsPasswordResetForm>
+    channel: ReturnType<typeof useCmsPasswordResetFormChannel>
     request: ReturnType<typeof useCmsPasswordResetFormRequest>
     verify: ReturnType<typeof useCmsPasswordResetFormVerify>
     confirm: ReturnType<typeof useCmsPasswordResetFormConfirm>
@@ -40,6 +42,7 @@ function createFormScope() {
     setup() {
       result = {
         form: useCmsPasswordResetForm(),
+        channel: useCmsPasswordResetFormChannel(),
         request: useCmsPasswordResetFormRequest(),
         verify: useCmsPasswordResetFormVerify(),
         confirm: useCmsPasswordResetFormConfirm()
@@ -66,33 +69,33 @@ describe('useCmsPasswordResetForm', () => {
   })
 
   it('switches channels safely, preserves contact inputs, and ignores invalid values', () => {
-    const { form, request } = createFormScope()
+    const { form, channel, request } = createFormScope()
 
     request.updatePasswordResetFormEmail('admin@example.com')
     form.passwordResetFormError.value = true
 
-    form.updatePasswordResetFormChannel('sms')
-    expect(form.passwordResetFormChannel.value).toBe('sms')
-    expect(form.isPasswordResetFormSmsChannel.value).toBe(true)
+    channel.updatePasswordResetFormChannel('sms')
+    expect(channel.passwordResetFormChannel.value).toBe('sms')
+    expect(channel.isPasswordResetFormSmsChannel.value).toBe(true)
     expect(request.passwordResetFormEmail.value).toBe('admin@example.com')
     expect(form.passwordResetFormError.value).toBe(false)
     expect(request.passwordResetFormRequestSent.value).toBe(false)
 
-    form.updatePasswordResetFormChannel(['email'])
-    expect(form.passwordResetFormChannel.value).toBe('email')
+    channel.updatePasswordResetFormChannel(['email'])
+    expect(channel.passwordResetFormChannel.value).toBe('email')
 
-    form.updatePasswordResetFormChannel('invalid-channel')
-    expect(form.passwordResetFormChannel.value).toBe('email')
+    channel.updatePasswordResetFormChannel('invalid-channel')
+    expect(channel.passwordResetFormChannel.value).toBe('email')
 
     mockPasswordResetLoading.value = true
-    form.updatePasswordResetFormChannel('sms')
-    expect(form.passwordResetFormChannel.value).toBe('email')
+    channel.updatePasswordResetFormChannel('sms')
+    expect(channel.passwordResetFormChannel.value).toBe('email')
   })
 
   it('prevents SMS verify submission with an incomplete OTP code', async () => {
-    const { form, request, verify } = createFormScope()
+    const { form, channel, request, verify } = createFormScope()
 
-    form.updatePasswordResetFormChannel('sms')
+    channel.updatePasswordResetFormChannel('sms')
     request.updatePasswordResetFormPhone('0901234567')
     request.updatePasswordResetFormPhoneE164('+84901234567')
     form.openPasswordResetFormVerify()

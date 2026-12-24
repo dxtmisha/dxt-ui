@@ -3,6 +3,7 @@ import { executeUseProvide, isApiSuccess, type ApiData } from '@dxtmisha/functio
 
 import { useCmsPasswordReset } from './useCmsPasswordReset'
 import { useCmsPasswordResetForm } from './useCmsPasswordResetForm'
+import { useCmsPasswordResetFormChannel } from './useCmsPasswordResetFormChannel'
 import {
   CmsPasswordResetFormErrorKey,
   CmsPasswordResetFormStep,
@@ -51,14 +52,16 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
   const {
     passwordResetFormElement,
     passwordResetFormStep,
-    passwordResetFormChannel,
     passwordResetFormError,
     passwordResetFormErrorKey,
     passwordResetFormLoading,
-    isPasswordResetFormEmailChannel,
     clearPasswordResetFormAlerts,
     setPasswordResetFormError
   } = useCmsPasswordResetForm()
+  const {
+    passwordResetFormChannel,
+    isPasswordResetFormEmailChannel
+  } = useCmsPasswordResetFormChannel()
 
   /** Template ref to the request step subcomponent / Ссылка на подкомпонент шага запроса */
   const passwordResetFormRequestStepElement = useTemplateRef<CmsPasswordResetRequestStepExpose>('requestStepElement')

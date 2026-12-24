@@ -33,6 +33,7 @@ const {
 const translate = useTranslateRef([
   'cms-password_reset-new_password',
   'cms-password_reset-confirm_password',
+  'cms-password_reset-submit_confirm',
   'cms-password_reset-error_password_length',
   'cms-password_reset-error_password_mismatch'
 ] as const)
@@ -126,7 +127,7 @@ defineExpose<CmsPasswordResetConfirmStepExpose>({
       name="actions-block"
       class="cms-password-reset-actions"
     >
-      <CmsPasswordResetSubmitButton />
+      <CmsPasswordResetSubmitButton :label="translate['cms-password_reset-submit_confirm']" />
     </CmsComponentOutlet>
   </CmsComponentOutlet>
 </template>

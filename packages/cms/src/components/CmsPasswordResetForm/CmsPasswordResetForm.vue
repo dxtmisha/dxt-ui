@@ -4,16 +4,17 @@ import { useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import CmsComponentOutlet from '../CmsComponentOutlet.vue'
+import CmsPasswordResetChannelSwitch from './subcomponents/CmsPasswordResetChannelSwitch.vue'
 import CmsPasswordResetConfirmStep from './subcomponents/CmsPasswordResetConfirmStep.vue'
 import CmsPasswordResetRequestStep from './subcomponents/CmsPasswordResetRequestStep.vue'
 import CmsPasswordResetSuccessStep from './subcomponents/CmsPasswordResetSuccessStep.vue'
 import CmsPasswordResetVerifyStep from './subcomponents/CmsPasswordResetVerifyStep.vue'
 import { useCmsPasswordResetForm } from '../../composables/useCmsPasswordResetForm'
+import { useCmsPasswordResetFormChannel } from '../../composables/useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormConfirm } from '../../composables/useCmsPasswordResetFormConfirm'
 import { useCmsPasswordResetFormRequest } from '../../composables/useCmsPasswordResetFormRequest'
 import { useCmsPasswordResetFormVerify } from '../../composables/useCmsPasswordResetFormVerify'
 import { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
-import { CmsPasswordResetChannel } from '../../types/cmsPasswordResetTypes'
 import {
   CmsPasswordResetFormDefaults,
   type CmsPasswordResetFormEmits,
@@ -37,9 +38,6 @@ const translate = useTranslateRef([
   'cms-password_reset-description_verify_sms',
   'cms-password_reset-description_confirm',
   'cms-password_reset-description_success',
-  'cms-password_reset-channel_aria',
-  'cms-password_reset-channel_email',
-  'cms-password_reset-channel_sms',
   'cms-password_reset-error_password_mismatch',
   'cms-password_reset-action_back',
   'cms-password_reset-error_request',
@@ -51,19 +49,19 @@ const translate = useTranslateRef([
 /** Initializes provide/inject state for the form and its steps / Инициализирует provide/inject-состояние формы и её шагов */
 const {
   passwordResetFormStep,
-  passwordResetFormChannel,
   passwordResetFormError,
   passwordResetFormErrorKey,
   passwordResetFormLoading,
-  isPasswordResetFormEmailChannel,
   isPasswordResetFormRequestStep,
   isPasswordResetFormVerifyStep,
   isPasswordResetFormConfirmStep,
   isPasswordResetFormSuccessStep,
   clearPasswordResetFormAlerts,
-  updatePasswordResetFormChannel,
   forcePasswordResetFormStep
 } = useCmsPasswordResetForm()
+
+/** Init channel switcher provider / Инициализация провайдера переключателя каналов */
+const { isPasswordResetFormEmailChannel } = useCmsPasswordResetFormChannel()
 
 /** Init request step provider / Инициализация провайдера шага запроса */
 const {
@@ -172,20 +170,6 @@ const goBackFromSuccess = (): void => {
   emit('back')
 }
 
-/** Localized channel switcher items / Локализованные элементы переключателя каналов */
-const channelList = computed(() => [
-  {
-    label: translate.value['cms-password_reset-channel_email'],
-    value: CmsPasswordResetChannel.email,
-    disabled: passwordResetFormLoading.value
-  },
-  {
-    label: translate.value['cms-password_reset-channel_sms'],
-    value: CmsPasswordResetChannel.sms,
-    disabled: passwordResetFormLoading.value
-  }
-])
-
 /** Supporting section description matching the active step and channel / Описание секции для текущего шага и канала */
 const sectionDescription = computed(() => {
   if (isPasswordResetFormRequestStep.value) {
@@ -237,17 +221,7 @@ const errorLabel = computed(() => applyTemplate(
         description: sectionDescription
       }"
     >
-      <CmsComponentOutlet
-        v-if="isPasswordResetFormRequestStep"
-        name="segment-control"
-        class="cms-password-reset-form__channel"
-        :aria-label="translate['cms-password_reset-channel_aria']"
-        :props="{
-          selected: passwordResetFormChannel,
-          list: channelList
-        }"
-        @update:selected="updatePasswordResetFormChannel"
-      />
+      <CmsPasswordResetChannelSwitch v-if="isPasswordResetFormRequestStep" />
 
       <CmsComponentOutlet
         name="motion-axis"

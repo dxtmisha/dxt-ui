@@ -3,6 +3,7 @@ import { executeUseProvide, isApiSuccess, type ApiData } from '@dxtmisha/functio
 
 import { useCmsPasswordReset } from './useCmsPasswordReset'
 import { useCmsPasswordResetForm } from './useCmsPasswordResetForm'
+import { useCmsPasswordResetFormChannel } from './useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormRequest } from './useCmsPasswordResetFormRequest'
 import {
   CmsPasswordResetFormErrorKey,
@@ -42,10 +43,10 @@ const useCmsPasswordResetFormVerifyItem = /* #__PURE__ */ executeUseProvide((): 
     passwordResetFormElement,
     passwordResetFormStep,
     passwordResetFormLoading,
-    isPasswordResetFormEmailChannel,
     clearPasswordResetFormAlerts,
     setPasswordResetFormError
   } = useCmsPasswordResetForm()
+  const { isPasswordResetFormEmailChannel } = useCmsPasswordResetFormChannel()
   const { resolvePhoneIdentifier } = useCmsPasswordResetFormRequest()
 
   /** Template ref to the verify step subcomponent / Ссылка на подкомпонент шага проверки */

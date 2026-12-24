@@ -3,6 +3,7 @@ import { executeUseProvide, isApiSuccess, type ApiData } from '@dxtmisha/functio
 
 import { useCmsPasswordReset } from './useCmsPasswordReset'
 import { useCmsPasswordResetForm } from './useCmsPasswordResetForm'
+import { useCmsPasswordResetFormChannel } from './useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormRequest } from './useCmsPasswordResetFormRequest'
 import {
   CMS_PASSWORD_RESET_SMS_CODE_LENGTH,
@@ -45,10 +46,10 @@ const useCmsPasswordResetFormConfirmItem = /* #__PURE__ */ executeUseProvide(():
   const {
     passwordResetFormElement,
     passwordResetFormStep,
-    isPasswordResetFormEmailChannel,
     clearPasswordResetFormAlerts,
     setPasswordResetFormError
   } = useCmsPasswordResetForm()
+  const { isPasswordResetFormEmailChannel } = useCmsPasswordResetFormChannel()
   const { resolvePhoneIdentifier } = useCmsPasswordResetFormRequest()
   const {
     passwordResetFormToken,
