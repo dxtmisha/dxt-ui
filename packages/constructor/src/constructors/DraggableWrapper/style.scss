@@ -57,7 +57,7 @@
     }
 
     &--selection-more {
-      opacity: 0;
+      opacity: 0 !important;
     }
 
     &--return {
@@ -94,5 +94,16 @@
 
   &__blockSelection {
     @include ui.textSelectNone;
+  }
+
+  @include ui.mediaPrefersReducedMotion {
+    &__item {
+      &::before,
+      &--active,
+      &--return {
+        transition-delay: 0.1ms !important;
+        transition-duration: 0.1ms !important;
+      }
+    }
   }
 }

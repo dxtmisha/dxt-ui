@@ -15,6 +15,9 @@ import type { FormEmits } from './types'
  * Координирует обработчики ввода, изменения, сброса и отправки, синхронизируя значения с моделью и испуская события компонента.
  */
 export class FormEvent {
+  /** Weak set of DOM events already processed via child updateData to prevent duplicate emission on bubble / Набор DOM-событий, уже обработанных через updateData дочернего поля, для предотвращения дублирования при всплытии */
+  protected readonly handledInputEvents = new WeakSet<Event>()
+
   /**
    * Constructor for FormEvent.
    *
@@ -55,6 +58,14 @@ export class FormEvent {
    * @param event input event / событие ввода
    */
   readonly onInput = (event?: InputEvent | Event): void => {
+    if (event) {
+      if (this.handledInputEvents.has(event)) {
+        return
+      }
+
+      this.handledInputEvents.add(event)
+    }
+
     this.value().update()
 
     const { data, values } = this.getData()

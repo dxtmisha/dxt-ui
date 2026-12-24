@@ -81,8 +81,8 @@ export class FormDesign<
     return {
       checkValidity: () => this.item.i('error').checkValidity(),
       getValues: () => this.item.i('value').get(),
-      reset: () => this.item.i('value').reset(),
-      set: (name: string, value: unknown) => this.item.i('value').set(name, value),
+      reset: this.item.reset,
+      set: this.item.set,
       setValues: this.item.setValues,
       setValuesAll: this.item.setValuesAll,
       submit: this.item.submit

@@ -79,6 +79,7 @@ describe('DraggableWrapperDesign', () => {
 
       const squareElement = rootElement?.querySelector('.my-draggable__square')
       expect(squareElement).not.toBeNull()
+      expect(squareElement?.getAttribute('aria-hidden')).toBe('true')
 
       expect(exposedValue?.toNewPosition).toBeTypeOf('function')
       expect(designRef?.renderSquare).toBeTypeOf('function')
@@ -175,7 +176,7 @@ describe('DraggableWrapperDesign', () => {
   })
 
   describe('Boundary values and custom attributes', () => {
-    it('should render custom HTML tag specified in props', () => {
+    it('should render custom HTML tag specified in props and fall back to div on empty string', () => {
       const props = reactive<DraggableWrapperPropsBasic>({ tag: 'section' })
 
       const InnerComponent = defineComponent({
@@ -202,6 +203,26 @@ describe('DraggableWrapperDesign', () => {
 
       app.unmount()
       container.remove()
+
+      const emptyTagContainer = document.createElement('div')
+      const EmptyTagComponent = defineComponent({
+        setup() {
+          const design = new DraggableWrapperDesign<
+            DraggableWrapperComponents,
+            DraggableWrapperExpose,
+            DraggableWrapperClasses,
+            DraggableWrapperPropsBasic
+          >('my.draggableWrapper', reactive({ tag: '   ' }))
+
+          return design.render()
+        }
+      })
+
+      const emptyApp = createApp(EmptyTagComponent)
+      emptyApp.mount(emptyTagContainer)
+      expect(emptyTagContainer.querySelector('div')).not.toBeNull()
+      emptyApp.unmount()
+      emptyTagContainer.remove()
     })
   })
 })

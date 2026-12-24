@@ -194,7 +194,7 @@ export class DraggableWrapper extends DesignLogicAbstract<
    * @returns tag name / название тега
    */
   get tag(): string {
-    return this.props.tag ?? 'div'
+    return this.props.tag?.trim() || 'div'
   }
 
   /**

@@ -79,8 +79,9 @@ export class DraggableWrapperDesign<
    */
   readonly renderSquare = (): VNode => {
     return h('div', {
-      ref: this.item.i('square').squareElement,
-      class: [
+      'ref': this.item.i('square').squareElement,
+      'aria-hidden': 'true',
+      'class': [
         this.classes?.value.square,
         this.item.i('classesData').getId()
       ]

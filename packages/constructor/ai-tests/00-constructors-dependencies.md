@@ -11,10 +11,10 @@
 | Максимальный уровень runtime-зависимостей | **7** |
 | Runtime-циклы | **0** |
 | Type-only циклы | **1** (`Collage ↔ CollageItem`) |
-| Код-ревью пройдено (`Grade A`) | **44** / 128 |
+| Код-ревью пройдено (`Grade A`) | **46** / 128 |
 | Код-ревью заблокировано / `Frozen` | **1** (`Cell`) |
-| Визуальное тестирование пройдено (`0 ❌`) | **45** / 128 |
-| Успешно пройдены **оба** (код-ревью + виз. тест) | **44** / 128 |
+| Визуальное тестирование пройдено (`0 ❌`) | **47** / 128 |
+| Успешно пройдены **оба** (код-ревью + виз. тест) | **46** / 128 |
 
 > Порядок сортировки: уровень runtime-зависимостей (`Уровень`), количество прямых runtime-зависимостей, общее количество прямых зависимостей (включая `type-only`), количество транзитивных зависимостей, далее по алфавиту.
 
@@ -34,10 +34,10 @@
 | 10 | [Container](../src/constructors/Container) | [✅ A — 100/100](./Container/code_review_Container_entity.md) | [✅ 7 / ⚠️ 0 / ❌ 0](./Container/test-report.md) | ✅ | 0 | 0 | 0 | — |
 | 11 | [CropArea](../src/constructors/CropArea) | [✅ A — 100/100](./CropArea/code_review_CropArea_entity.md) | [✅ 10 / ⚠️ 0 / ❌ 0](./CropArea/test-report.md) | ✅ | 0 | 0 | 0 | — |
 | 12 | [Divider](../src/constructors/Divider) | [✅ A — 100/100](./Divider/code_review_Divider_entity.md) | [✅ 16 / ⚠️ 4 / ❌ 0](./Divider/test-report.md) | ✅ | 0 | 0 | 0 | — |
-| 13 | [DraggableWrapper](../src/constructors/DraggableWrapper) | — | — | — | 0 | 0 | 0 | — |
+| 13 | [DraggableWrapper](../src/constructors/DraggableWrapper) | [✅ A — 100/100](./DraggableWrapper/code_review_DraggableWrapper_entity.md) | [✅ 56 / ⚠️ 4 / ❌ 0](./DraggableWrapper/test-report.md) | ✅ | 0 | 0 | 0 | — |
 | 14 | [Dummy](../src/constructors/Dummy) | — | — | — | 0 | 0 | 0 | — |
 | 15 | [FieldCounter](../src/constructors/FieldCounter) | — | — | — | 0 | 0 | 0 | — |
-| 16 | [Form](../src/constructors/Form) | — | — | — | 0 | 0 | 0 | — |
+| 16 | [Form](../src/constructors/Form) | [✅ A — 100/100](./Form/code_review_Form_entity.md) | [✅ 45 / ⚠️ 3 / ❌ 0](./Form/test-report.md) | ✅ | 0 | 0 | 0 | — |
 | 17 | [FormattedNumber](../src/constructors/FormattedNumber) | — | — | — | 0 | 0 | 0 | — |
 | 18 | [FormattedUnit](../src/constructors/FormattedUnit) | — | — | — | 0 | 0 | 0 | — |
 | 19 | [Grid](../src/constructors/Grid) | — | — | — | 0 | 0 | 0 | — |

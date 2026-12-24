@@ -166,9 +166,9 @@ export class DraggableWrapperClassesData {
     }
 
     if (status) {
-      document.body.classList.add(this.list.blockSelection)
+      document.body?.classList.add(this.list.blockSelection)
     } else {
-      document.body.classList.remove(this.list.blockSelection)
+      document.body?.classList.remove(this.list.blockSelection)
     }
   }
 

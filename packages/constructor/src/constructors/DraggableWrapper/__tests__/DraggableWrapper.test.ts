@@ -876,5 +876,41 @@ describe('DraggableWrapper (integration)', () => {
         'item-4'
       ])
     })
+
+    it('should drop onto a drop zone even when pointer lands over an existing item inside that zone', () => {
+      vi.useFakeTimers()
+      const { rootElement, itemElements, emits } = mountDraggable({
+        props: { delay: 0 },
+        includeDropZone: true
+      })
+
+      const dropZone = rootElement.querySelector<HTMLElement>('[data-testid="zone-trash"]')!
+      const nestedItem = itemElements[2]
+      nestedItem.classList.remove('d1-draggableWrapper__position')
+      dropZone.appendChild(nestedItem)
+
+      vi.spyOn(functionalBasic, 'domElementsFromPoint').mockReturnValue([nestedItem, dropZone, rootElement])
+
+      itemElements[0].dispatchEvent(new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        clientX: 15,
+        clientY: 15
+      }))
+      vi.advanceTimersByTime(0)
+
+      window.dispatchEvent(new MouseEvent('mousemove', { buttons: 1, clientX: 50, clientY: 200 }))
+      vi.advanceTimersByTime(16)
+      expect(dropZone.classList.contains('d1-draggableWrapper__drop--active')).toBe(true)
+
+      window.dispatchEvent(new MouseEvent('mouseup', { buttons: 0 }))
+      vi.advanceTimersByTime(240)
+
+      expect(emits).toHaveBeenCalledWith('drop', expect.objectContaining({
+        valueActive: 'item-1',
+        valueTo: 'zone-trash'
+      }))
+    })
   })
 })

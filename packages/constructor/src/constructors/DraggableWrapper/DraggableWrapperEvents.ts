@@ -30,7 +30,8 @@ const END_EVENTS = /* #__PURE__ */ new Set([
   'contextmenu',
   'blur',
   'touchend',
-  'touchcancel'
+  'touchcancel',
+  'pointercancel'
 ])
 
 /**
@@ -128,6 +129,28 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   }
 
   /**
+   * Suppresses a pointer click on the dragged item or the common ancestor of the press and release targets.
+   *
+   * Подавляет клик по перетаскиваемому элементу или общему предку целей нажатия и отпускания.
+   * @param event click event / событие клика
+   */
+  readonly onClickCapture = (event: MouseEvent): void => {
+    const item = this.pendingClickItem
+    const target = event.target
+
+    if (
+      item
+      && event.detail > 0
+      && target instanceof Node
+      && (item.contains(target) || target.contains(item))
+    ) {
+      this.resetPendingClick()
+      event.stopPropagation()
+      event.preventDefault()
+    }
+  }
+
+  /**
    * Bound start event listener.
    *
    * Привязанный слушатель события запуска.
@@ -189,6 +212,16 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
    * @param event transition event / событие перехода
    */
   readonly onTransitionend = (event: TransitionEvent): void => {
+    const activeElement = this.item().getActive().get()
+
+    if (
+      activeElement
+      && event.target
+      && event.target !== activeElement
+    ) {
+      return
+    }
+
     if (
       event.propertyName === 'transform'
       || event.propertyName === 'left'
@@ -250,6 +283,26 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   }
 
   /**
+   * Clear the previous gesture before a new press.
+   *
+   * Сбрасывает предыдущий жест перед новым нажатием.
+   */
+  readonly resetPendingClick = (): void => {
+    this.pendingClickItem = undefined
+  }
+
+  /**
+   * Clears return fallback timers along with all lifecycle timers and watchers.
+   *
+   * Очищает резервные таймеры возврата вместе со всеми таймерами и наблюдателями жизненного цикла.
+   * @returns current instance / текущий экземпляр
+   */
+  override stopAll(): this {
+    this.clearReturnFallback()
+    return super.stopAll()
+  }
+
+  /**
    * Binds window drag event listeners.
    *
    * Добавляет слушатели событий перетаскивания к окну.
@@ -265,6 +318,7 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
       window.addEventListener('touchmove', this.handleMove, { passive: false })
       window.addEventListener('touchend', this.handleMove, { passive: false })
       window.addEventListener('touchcancel', this.handleMove, { passive: false })
+      window.addEventListener('pointercancel', this.handleMove)
     }
   }
 
@@ -284,6 +338,7 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
       window.removeEventListener('touchmove', this.handleMove)
       window.removeEventListener('touchend', this.handleMove)
       window.removeEventListener('touchcancel', this.handleMove)
+      window.removeEventListener('pointercancel', this.handleMove)
     }
   }
 
@@ -295,11 +350,6 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
   protected cancelMoveFrame(): void {
     this.stopAnimationFrame()
     this.pendingClient = undefined
-  }
-
-  /** Clear the previous gesture before a new press / Сбрасывает предыдущий жест перед новым нажатием */
-  readonly resetPendingClick = (): void => {
-    this.pendingClickItem = undefined
   }
 
   /**
@@ -397,28 +447,6 @@ export class DraggableWrapperEvents extends DesignLifecycleAbstract {
       ) {
         this.stop()
       }
-    }
-  }
-
-  /**
-   * Suppresses a pointer click on the dragged item or the common ancestor of the press and release targets.
-   *
-   * Подавляет клик по перетаскиваемому элементу или общему предку целей нажатия и отпускания.
-   * @param event click event / событие клика
-   */
-  readonly onClickCapture = (event: MouseEvent): void => {
-    const item = this.pendingClickItem
-    const target = event.target
-
-    if (
-      item
-      && event.detail > 0
-      && target instanceof Node
-      && (item.contains(target) || target.contains(item))
-    ) {
-      this.resetPendingClick()
-      event.stopPropagation()
-      event.preventDefault()
     }
   }
 

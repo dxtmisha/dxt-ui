@@ -1,0 +1,167 @@
+{
+  "engine": "chromium",
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "cases": {
+    "TC-LOG-002": {
+      "ssrHasFormClass": true,
+      "ssrHasNovalidate": true,
+      "formCount": 8,
+      "h1Text": "Form"
+    },
+    "TC-VIS-001": {
+      "childrenCount": 3,
+      "childrenTags": [
+        "div",
+        "div",
+        "div"
+      ],
+      "slotOrderCorrect": true,
+      "emptyFormClass": "d1-form",
+      "emptyFormChildren": 0
+    },
+    "TC-INT-001": {
+      "updateValueCount": 1,
+      "updateModelCount": 1,
+      "inputCount": 1,
+      "inputLiteCount": 1,
+      "inputValuesCount": 1,
+      "hasChangeValuesOnBlur": true,
+      "lastEventAfterSubmit": "Last Triggered Event: submit"
+    },
+    "TC-INT-002": {
+      "afterSet": {
+        "inputVal": "updated_user",
+        "vmodelUser": "username: updated_user",
+        "snapshot": "getValues() Snapshot: updated_user / john.doe@example.com"
+      },
+      "afterExposeReset": {
+        "inputVal": "johndoe",
+        "vmodelUser": "username: johndoe"
+      },
+      "afterFill": "alice_wonder",
+      "afterClear": {
+        "inputVal": "",
+        "emailVal": ""
+      },
+      "afterProgSubmit": "Last Triggered Event: submit"
+    },
+    "TC-INT-006": {
+      "beforeFormReset": {
+        "vmodelAgree": "agreement: false",
+        "vmodelNotif": "notification: sms"
+      },
+      "afterFormReset": {
+        "vmodelAgree": "agreement: true",
+        "vmodelNotif": "notification: email",
+        "eventSeq": "Event Sequence: changeValues, reset, update:value, update:modelValue, input, inputLite, inputValues, update:value, update:modelValue, change, changeLite, changeValues"
+      }
+    },
+    "TC-INT-003": {
+      "nativeEdited": {
+        "input": "Edited Native",
+        "readout": "Native Values: {\"title\":\"Edited Native\",\"category\":\"developer\",\"notes\":\"Native textarea notes\",\"subscribe\":true,\"priority\":\"normal\"}"
+      },
+      "nativeFilled": {
+        "input": "Updated Native Title",
+        "readout": "Native Values: {\"title\":\"Updated Native Title\",\"category\":\"designer\",\"notes\":\"Updated via setValues()\",\"subscribe\":false,\"priority\":\"high\"}"
+      },
+      "nativeReset": {
+        "input": "Native Form Title",
+        "readout": "Native Values: {\"title\":\"Native Form Title\",\"category\":\"developer\",\"notes\":\"Native textarea notes\",\"subscribe\":true,\"priority\":\"normal\"}"
+      },
+      "nativeLastEvent": "Last Triggered Event: native-submit"
+    },
+    "TC-INT-004": {
+      "attrsCheck": {
+        "action": "/api/search",
+        "method": "get",
+        "enctype": "application/x-www-form-urlencoded",
+        "target": "_blank",
+        "autocomplete": "off",
+        "novalidate": true
+      },
+      "controlledAfter": {
+        "propReadout": "Controlled :value: {\"coupon\":\"WELCOME50\",\"region\":\"eu\"}",
+        "snapshotReadout": "Controlled getValues(): {\"coupon\":\"WELCOME50\",\"region\":\"eu\"}"
+      }
+    },
+    "TC-INT-005": {
+      "valEmpty": "Validation Flow Result: valid=false | values={}",
+      "valTyped": "Validation Flow Result: valid=true | values={\"requiredCode\":\"CODE-1\"}",
+      "valCleared": "Validation Flow Result: valid=false | values={\"requiredCode\":\"\"}",
+      "valFilled": "Validation Flow Result: valid=true | values={\"requiredCode\":\"VALID-2026\"}",
+      "valReset": "Validation Flow Result: valid=false | values={\"requiredCode\":\"\"}"
+    },
+    "TC-BND-001": {
+      "imgsInsideBox": 0,
+      "xssInput": "<img src=x onerror=alert(1)>",
+      "zeroInput": "0",
+      "unicodeInput": "Tiếng Việt / Кириллица / 🚀🔥✨",
+      "boxOverflow": false
+    },
+    "TC-BND-002": {
+      "emptyFormClass": "d1-form",
+      "emptyFormChildren": 0
+    },
+    "TC-A11Y-001": {
+      "hasAriaLabel": true,
+      "hasFieldset": true,
+      "hasLegend": true,
+      "violations": []
+    },
+    "TC-A11Y-002": {
+      "a11ySubmitEvent": "Last Triggered Event: a11y-submit"
+    },
+    "TC-VIS-002": {
+      "isDark": true,
+      "dir": "rtl"
+    },
+    "TC-RSP-001": {
+      "1280x800": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      },
+      "768x1024": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "overflow": false
+      },
+      "375x812": {
+        "scrollWidth": 375,
+        "innerWidth": 375,
+        "overflow": false
+      },
+      "320x568": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "overflow": false
+      }
+    },
+    "TC-A11Y-003": {
+      "zoom200": {
+        "scrollWidth": 376,
+        "innerWidth": 320,
+        "overflow": true
+      },
+      "mediaCheck": {
+        "reducedMotionMatch": true,
+        "forcedColorsMatch": true,
+        "formCount": 8
+      }
+    },
+    "TC-LOG-001": {
+      "afterUnmount": {
+        "hasInput": false,
+        "mountedText": "Mounted: false"
+      },
+      "afterRemount": {
+        "hasInput": true,
+        "inputVal": "Reborn"
+      }
+    }
+  }
+}

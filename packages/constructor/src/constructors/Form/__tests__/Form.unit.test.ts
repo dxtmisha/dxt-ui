@@ -206,14 +206,23 @@ describe('Form (unit)', () => {
         form.i('value').set('username', 'bob')
         expect(form.i('value').get()).toEqual({ username: 'bob', email: 'john@example.com' })
 
+        emits.mockClear()
+        form.set('username', 'dave')
+        expect(form.i('value').get()).toEqual({ username: 'dave', email: 'john@example.com' })
+        expect(emits).toHaveBeenCalledWith('update:value', { username: 'dave', email: 'john@example.com' })
+        expect(emits).toHaveBeenCalledWith('update:modelValue', { username: 'dave', email: 'john@example.com' })
+
         form.setValuesAll({ username: 'charlie' })
         expect(form.i('value').get()).toEqual({ username: 'charlie' })
         expect(emits).toHaveBeenCalledWith('update:modelValue', { username: 'charlie' })
 
         expect(form.i('error').checkValidity()).toBe(true)
 
-        form.i('value').reset()
+        emits.mockClear()
+        form.reset()
         expect(form.i('value').get()).toEqual({})
+        expect(emits).toHaveBeenCalledWith('update:value', {})
+        expect(emits).toHaveBeenCalledWith('update:modelValue', {})
       })
 
       scope.stop()

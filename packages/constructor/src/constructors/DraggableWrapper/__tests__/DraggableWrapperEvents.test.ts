@@ -108,6 +108,7 @@ describe('DraggableWrapperEvents', () => {
       expect(events.isEnd(new Event('mouseup'))).toBe(true)
       expect(events.isEnd(new Event('touchend'))).toBe(true)
       expect(events.isEnd(new Event('touchcancel'))).toBe(true)
+      expect(events.isEnd(new Event('pointercancel'))).toBe(true)
       expect(events.isEnd(new Event('contextmenu'))).toBe(true)
       expect(events.isEnd(new Event('blur'))).toBe(true)
       expect(events.isEnd(new Event('mousemove'))).toBe(false)
@@ -435,6 +436,54 @@ describe('DraggableWrapperEvents', () => {
       window.dispatchEvent(new Event('blur'))
       expect(blurContext.mockPosition.stop).toHaveBeenCalledTimes(1)
       blurContext.events.onUnmounted()
+    })
+
+    it('should ignore child transitionend events bubbling while active item is returning', () => {
+      const wrapper = document.createElement('div')
+      const activeItem = document.createElement('div')
+      const childButton = document.createElement('button')
+      activeItem.appendChild(childButton)
+      wrapper.appendChild(activeItem)
+
+      const { events, mockPosition } = createMockDeps({
+        clickItem: activeItem,
+        hasActive: true
+      })
+
+      wrapper.addEventListener('transitionend', events.onTransitionend)
+
+      childButton.dispatchEvent(new TransitionEvent('transitionend', {
+        bubbles: true,
+        propertyName: 'transform'
+      }))
+      expect(mockPosition.reset).not.toHaveBeenCalled()
+
+      activeItem.dispatchEvent(new TransitionEvent('transitionend', {
+        bubbles: true,
+        propertyName: 'transform'
+      }))
+      expect(mockPosition.reset).toHaveBeenCalledTimes(1)
+    })
+
+    it('should terminate drag on pointercancel and clear return fallback on stopAll()', () => {
+      vi.useFakeTimers()
+      const targetItem = document.createElement('div')
+      const removeSpy = vi.spyOn(window, 'removeEventListener')
+      const { events, mockPosition } = createMockDeps({
+        clickItem: targetItem,
+        hasActive: true,
+        isReturn: true
+      })
+
+      events.onMousedown(new MouseEvent('mousedown', { cancelable: true, button: 0 }))
+      window.dispatchEvent(new Event('pointercancel'))
+
+      expect(mockPosition.stop).toHaveBeenCalledTimes(1)
+      expect(removeSpy).toHaveBeenCalledWith('pointercancel', expect.any(Function))
+
+      events.stopAll()
+      vi.advanceTimersByTime(400)
+      expect(mockPosition.reset).not.toHaveBeenCalled()
     })
   })
 })

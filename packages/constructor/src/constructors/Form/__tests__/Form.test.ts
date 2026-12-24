@@ -181,13 +181,34 @@ describe('Form (integration)', () => {
       expect(exposed.checkValidity()).toBe(true)
 
       const usernameInput = container.querySelector('input[data-field-id="f-user"]') as HTMLInputElement
+      emitted.length = 0
       usernameInput.value = ''
       usernameInput.dispatchEvent(new InputEvent('input', { bubbles: true }))
       await nextTick()
 
       expect(exposed.checkValidity()).toBe(false)
-      expect(emitted.some(item => item.event === 'inputValues')).toBe(true)
-      expect(emitted.some(item => item.event === 'update:modelValue')).toBe(true)
+      expect(emitted.filter(item => item.event === 'inputValues')).toHaveLength(1)
+      expect(emitted.filter(item => item.event === 'update:modelValue')).toHaveLength(1)
+
+      // Programmatic set(name, value) synchronizes v-model bindings
+      emitted.length = 0
+      exposed.set('username', 'alice-direct')
+      await nextTick()
+      expect(exposed.getValues()).toEqual({ username: 'alice-direct', email: 'john@example.com' })
+      expect(emitted.some(item => item.event === 'update:modelValue' && (item.args[0] as Record<string, unknown>).username === 'alice-direct')).toBe(true)
+
+      // Programmatic reset() restores initial cached values and synchronizes v-model bindings
+      emitted.length = 0
+      exposed.reset()
+      await nextTick()
+      expect(exposed.getValues()).toEqual({ username: 'john', email: 'john@example.com' })
+      expect(emitted.some(item => item.event === 'update:modelValue' && (item.args[0] as Record<string, unknown>).username === 'john')).toBe(true)
+
+      // Re-clear username to test partial setValues recovery next
+      usernameInput.value = ''
+      usernameInput.dispatchEvent(new InputEvent('input', { bubbles: true }))
+      await nextTick()
+      expect(exposed.checkValidity()).toBe(false)
 
       // Programmatic partial setValues preserves untouched fields
       exposed.setValues({ username: 'alice' })
@@ -340,9 +361,11 @@ describe('Form (integration)', () => {
       expect(exposed.checkValidity()).toBe(false)
       expect(emitted.some(item => item.event === 'inputValues')).toBe(true)
 
+      emitted.length = 0
       exposed.set('title', 'Recovered')
       expect(exposed.checkValidity()).toBe(true)
       expect(exposed.getValues().title).toBe('Recovered')
+      expect(emitted.some(item => item.event === 'update:modelValue' && (item.args[0] as Record<string, unknown>).title === 'Recovered')).toBe(true)
 
       exposed.setValuesAll({ title: 'Only Title', role: 'pm' })
       expect(checkbox.checked).toBe(false)
@@ -352,9 +375,11 @@ describe('Form (integration)', () => {
         role: 'pm'
       })
 
+      emitted.length = 0
       exposed.reset()
       expect(titleInput.value).toBe('Initial Title')
       expect(checkbox.checked).toBe(true)
+      expect(emitted.some(item => item.event === 'update:modelValue' && (item.args[0] as Record<string, unknown>).title === 'Initial Title')).toBe(true)
 
       const submitHandler = vi.fn((event: Event) => event.preventDefault())
       formElement.addEventListener('submit', submitHandler)

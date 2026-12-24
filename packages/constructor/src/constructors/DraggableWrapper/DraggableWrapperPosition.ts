@@ -44,22 +44,27 @@ export class DraggableWrapperPosition {
    */
   update(client: ImageCoordinator): void {
     const classes = this.classes()
-    const find = classes.findItemByPoints(client)
+    const find = this.findTarget(client)
 
     if (find) {
       this.updateDropTarget(find)
-      this.updatePositionTarget(find)
+
+      if (!classes.isDrop(find)) {
+        this.updatePositionTarget(find)
+      }
+
       return
     }
 
     const points = domElementsFromPoint(client)
     const mainElement = classes.getElement()
+    const hadDrop = this.client().hasDrop()
 
     this.resetDrop()
 
     if (
-      mainElement
-      && points.indexOf(mainElement) === -1
+      hadDrop
+      || (mainElement && points.indexOf(mainElement) === -1)
     ) {
       this.resetPosition()
     }
@@ -190,6 +195,45 @@ export class DraggableWrapperPosition {
   }
 
   /**
+   * Resolves the effective drop or position target element under coordinates,
+   * falling back to an underlying target when an inner item has neither role.
+   *
+   * Определяет целевой элемент сброса или позиции под координатами,
+   * переходя к нижележащей цели, если вложенный элемент не является ни зоной сброса, ни позицией сортировки.
+   * @param client coordinate tracker / трекер координат
+   * @returns resolved target element or undefined / найденный целевой элемент или undefined
+   */
+  protected findTarget(client: ImageCoordinator): HTMLElement | undefined {
+    const classes = this.classes()
+    const find = classes.findItemByPoints(client)
+
+    if (
+      !find
+      || classes.isDrop(find)
+      || classes.isPosition(find)
+    ) {
+      return find
+    }
+
+    const list = classes.getList()
+    const id = classes.getId?.()
+    const points = domElementsFromPoint(client)
+
+    for (const element of points) {
+      if (
+        element instanceof HTMLElement
+        && (!id || element.classList.contains(id))
+        && !element.classList.contains(list.active)
+        && (classes.isDrop(element) || classes.isPosition(element))
+      ) {
+        return element
+      }
+    }
+
+    return find
+  }
+
+  /**
    * Updates drop target area under coordinates.
    *
    * Обновляет целевую область сброса под координатами.
@@ -209,6 +253,10 @@ export class DraggableWrapperPosition {
     if (classes.isDrop(item)) {
       item.classList.add(classes.getList().dropActive)
       this.square().prepare()
+
+      if (itemHelper.getActive().is()) {
+        classes.setBlockSelection?.(true)
+      }
 
       itemHelper.getGo().set(item)
       this.client().setDrop(true)

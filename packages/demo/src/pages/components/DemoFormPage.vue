@@ -10,6 +10,7 @@ import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
+const eventHistory = ref<string[]>([])
 
 const formRef = ref<FormExpose | null>(null)
 const nativeFormRef = ref<FormExpose | null>(null)
@@ -93,6 +94,7 @@ const singleFieldSnapshot = ref<string>('Not queried')
 const trackEvent = (name: string, payload: unknown): void => {
   onEvent(name, payload)
   eventPayload.value = JSON.stringify(payload)
+  eventHistory.value = [...eventHistory.value.slice(-11), name]
 }
 
 const onFormUpdateModelValue = (values: FormElementsValues): void => {
@@ -519,6 +521,7 @@ const onResetValidationForm = (): void => {
             <D1Group label="Events & Status">
               <DemoValue :value="eventName" label="Last Triggered Event"/>
               <DemoValue :value="eventPayload" label="Event Payload"/>
+              <DemoValue :value="eventHistory.join(', ') || 'None'" label="Event Sequence"/>
               <DemoValue :value="validityStatus ?? 'Not checked'" label="Validity Status"/>
               <DemoValue :value="singleFieldSnapshot" label="getValues() Snapshot"/>
             </D1Group>

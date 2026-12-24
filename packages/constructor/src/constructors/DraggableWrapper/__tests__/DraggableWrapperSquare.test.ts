@@ -135,14 +135,14 @@ describe('DraggableWrapperSquare', () => {
       vi.restoreAllMocks()
     })
 
-    it('should ignore empty tokens in classesSquare array without throwing DOMException', () => {
+    it('should ignore empty tokens and split space-separated entries in classesSquare array without throwing DOMException', () => {
       const parent = document.createElement('div')
       const targetItem = document.createElement('div')
       parent.appendChild(targetItem)
       const squareElement = document.createElement('div')
 
       const square = new DraggableWrapperSquare(
-        { classesSquare: ['custom-valid', '', '   '] },
+        { classesSquare: ['custom-valid', 'custom-split-a custom-split-b', '', '   '] },
         naming,
         () => createMockClasses()
       )
@@ -151,6 +151,8 @@ describe('DraggableWrapperSquare', () => {
       vi.spyOn(window, 'getComputedStyle').mockReturnValue({} as any)
       expect(() => square.prepare(targetItem)).not.toThrow()
       expect(squareElement.classList.contains('custom-valid')).toBe(true)
+      expect(squareElement.classList.contains('custom-split-a')).toBe(true)
+      expect(squareElement.classList.contains('custom-split-b')).toBe(true)
 
       vi.restoreAllMocks()
     })

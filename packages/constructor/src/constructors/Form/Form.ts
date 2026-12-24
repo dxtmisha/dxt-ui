@@ -182,6 +182,20 @@ export class Form extends DesignLogicAbstract<
   }
 
   /**
+   * Sets the value of a single form field and synchronizes the model.
+   *
+   * Устанавливает значение одного поля формы и синхронизирует модель.
+   * @param name field name / имя поля
+   * @param value new field value / новое значение поля
+   */
+  readonly set = (name: string, value: unknown): void => {
+    const formValue = this.i('value')
+
+    formValue.set(name, value)
+    this.i('model').emit(formValue.get())
+  }
+
+  /**
    * Sets multiple form field values without clearing omitted fields and synchronizes the model.
    *
    * Устанавливает несколько значений полей формы без очистки неуказанных полей и синхронизирует модель.
@@ -206,6 +220,18 @@ export class Form extends DesignLogicAbstract<
   readonly setValuesAll = (values: FormElementsValues): void => {
     this.i('value').setValuesAll(values)
     this.i('model').emit(values)
+  }
+
+  /**
+   * Resets all form fields to initial values and synchronizes the model.
+   *
+   * Сбрасывает все поля формы к исходным значениям и синхронизирует модель.
+   */
+  readonly reset = (): void => {
+    const formValue = this.i('value')
+
+    formValue.reset()
+    this.i('model').emit(formValue.get())
   }
 
   /**

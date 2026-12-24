@@ -28,11 +28,6 @@ export class DraggableWrapperDelay extends DesignLifecycleDelayAbstract {
     super()
   }
 
-  /** Callback after component unmounting / Обработчик после демонтирования компонента */
-  override readonly onUnmounted = (): void => {
-    this.stop()
-  }
-
   /**
    * Returns the drag delay value.
    *
@@ -77,5 +72,10 @@ export class DraggableWrapperDelay extends DesignLifecycleDelayAbstract {
     }
 
     return false
+  }
+
+  /** Callback after component unmounting / Обработчик после демонтирования компонента */
+  override readonly onUnmounted = (): void => {
+    this.stop()
   }
 }

@@ -21,6 +21,7 @@ describe('DraggableWrapperPosition', () => {
     isPosition?: boolean
     isReturn?: boolean
   } = {}) => ({
+    getId: () => 'draggable-wrapper--test',
     findItemByPoints: vi.fn(() => options.findItem),
     getElement: vi.fn(() => options.wrapper),
     isDrop: vi.fn((element: HTMLElement) => options.isDrop ?? element.classList.contains('is-drop')),
@@ -116,6 +117,8 @@ describe('DraggableWrapperPosition', () => {
       expect(dropEl.classList.contains('drop-active')).toBe(true)
       expect(mockItem.getGo().get()).toBe(dropEl)
       expect(mockClient.setDrop).toHaveBeenCalledWith(true)
+      expect(mockSquare.prepare).toHaveBeenCalledTimes(1)
+      expect(mockSquare.prepare).toHaveBeenCalledWith()
 
       // Repeated update over the same drop element must not redundantly reset/re-add dropActive
       mockClient.setDrop.mockClear()
@@ -328,6 +331,44 @@ describe('DraggableWrapperPosition', () => {
       position.finalize()
       expect(mockEmit.flush).toHaveBeenCalledTimes(2)
       expect(mockItem.reset).toHaveBeenCalledTimes(1)
+    })
+
+    it('should resolve enclosing drop zone when an inner non-target item is under pointer and restore square on leaving drop zone', () => {
+      const wrapperEl = document.createElement('div')
+      const activeEl = document.createElement('div')
+      const zoneEl = document.createElement('div')
+      zoneEl.classList.add('draggable-wrapper--test', 'is-drop')
+      const innerItemEl = document.createElement('div')
+      innerItemEl.classList.add('draggable-wrapper--test')
+      zoneEl.appendChild(innerItemEl)
+      wrapperEl.appendChild(zoneEl)
+
+      const mockClasses = createMockClasses({ findItem: innerItemEl, wrapper: wrapperEl })
+      const mockItem = createMockItem()
+      mockItem.getActive().set(activeEl)
+      const mockClient = createMockClient()
+      const mockSquare = createMockSquare()
+
+      const spy = vi.spyOn(functionalBasic, 'domElementsFromPoint')
+        .mockReturnValueOnce([innerItemEl, zoneEl, wrapperEl])
+        .mockReturnValueOnce([wrapperEl])
+
+      const position = createPosition(mockClasses, mockClient, createMockEmit(), mockItem, mockSquare)
+
+      position.update({ x: 50, y: 50 })
+      expect(zoneEl.classList.contains('drop-active')).toBe(true)
+      expect(mockItem.getGo().get()).toBe(zoneEl)
+      expect(mockClient.hasDrop()).toBe(true)
+      expect(mockSquare.prepare).toHaveBeenCalledWith()
+
+      // Moving off the drop zone onto empty space inside wrapper must clear drop and restore square
+      mockClasses.findItemByPoints.mockReturnValueOnce(undefined)
+      position.update({ x: 5, y: 5 })
+      expect(zoneEl.classList.contains('drop-active')).toBe(false)
+      expect(mockClient.hasDrop()).toBe(false)
+      expect(mockSquare.prepare).toHaveBeenLastCalledWith(activeEl, true)
+
+      spy.mockRestore()
     })
   })
 })

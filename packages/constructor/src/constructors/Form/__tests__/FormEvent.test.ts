@@ -55,8 +55,11 @@ describe('FormEvent', () => {
       const event = new InputEvent('input')
 
       formEvent.onInput(event)
+      // Repeating the same DOM Event instance (e.g. updateData + DOM bubble) must be deduplicated
+      formEvent.onInput(event)
 
       expect(updateSpy).toHaveBeenCalledTimes(1)
+      expect(emits).toHaveBeenCalledTimes(5)
       expect(emits).toHaveBeenCalledWith('update:value', { username: 'john' })
       expect(emits).toHaveBeenCalledWith('update:modelValue', { username: 'john' })
       expect(emits).toHaveBeenCalledWith(

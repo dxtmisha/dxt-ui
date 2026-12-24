@@ -317,7 +317,7 @@ export class DraggableWrapperSquare {
     const id = this.classes().getId()
 
     return classes
-      .map(classItem => classItem.trim())
+      .flatMap(classItem => classItem.trim().split(/\s+/))
       .filter((classItem) => {
         return classItem.length > 0
           && !classItem.startsWith(name)

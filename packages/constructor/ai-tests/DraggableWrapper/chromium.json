@@ -1,0 +1,363 @@
+{
+  "engine": "chromium",
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "cases": {
+    "TC-LOG-002": {
+      "ssrHasWrapper": true,
+      "ssrHasSquare": true,
+      "wrapperCount": 15,
+      "itemCount": 48,
+      "h1Text": "DraggableWrapper"
+    },
+    "TC-VIS-001": {
+      "slotInfo": {
+        "slotText": "Scoped Slot Classes: {\n  \"className\": \"d1-draggableWrapper__item draggable-wrapper--ui-10009\",\n  \"classClick\": \"d1-draggableWrapper__click\",\n  \"classDrop\": \"d1-draggableWrapper__drop\",\n  \"classPosition\": \"d1-draggableWrapper__position\",\n  \"classSelected\": \"d1-draggableWrapper__item--selected\"\n}",
+        "hasFirstSquareWrapper": true
+      },
+      "vis001Mid": {
+        "squareShow": true,
+        "squareHasCustomClass": true,
+        "squareRect": {
+          "x": 249.6875,
+          "y": 352,
+          "width": 100.84375,
+          "height": 96,
+          "top": 352,
+          "right": 350.53125,
+          "bottom": 448,
+          "left": 249.6875
+        },
+        "item3Rect": {
+          "x": 124.84375,
+          "y": 352,
+          "width": 100.84375,
+          "height": 96,
+          "top": 352,
+          "right": 225.6875,
+          "bottom": 448,
+          "left": 124.84375
+        },
+        "activeRect": {
+          "x": 245.96624755859375,
+          "y": 348.1600036621094,
+          "width": 108.9112548828125,
+          "height": 103.67999267578125,
+          "top": 348.1600036621094,
+          "right": 354.87750244140625,
+          "bottom": 451.8399963378906,
+          "left": 245.96624755859375
+        }
+      },
+      "vis001After": [
+        "square-2",
+        "square-3",
+        "square-1"
+      ]
+    },
+    "TC-VIS-002": {
+      "vis002Mid": [
+        {
+          "id": "multi-1",
+          "active": true,
+          "selection": false,
+          "selectionMore": false,
+          "opacity": "0.64",
+          "rotateVar": ""
+        },
+        {
+          "id": "multi-2",
+          "active": true,
+          "selection": true,
+          "selectionMore": false,
+          "opacity": "0.64",
+          "rotateVar": "-12deg"
+        },
+        {
+          "id": "multi-3",
+          "active": true,
+          "selection": true,
+          "selectionMore": false,
+          "opacity": "0.64",
+          "rotateVar": "-8deg"
+        },
+        {
+          "id": "multi-4",
+          "active": true,
+          "selection": true,
+          "selectionMore": false,
+          "opacity": "0.64",
+          "rotateVar": "-4deg"
+        },
+        {
+          "id": "multi-5",
+          "active": true,
+          "selection": true,
+          "selectionMore": true,
+          "opacity": "0",
+          "rotateVar": "-0deg"
+        }
+      ]
+    },
+    "TC-INT-003": {
+      "int003After": {
+        "order": [
+          "multi-3",
+          "multi-4",
+          "multi-5",
+          "multi-1",
+          "multi-2"
+        ],
+        "activeLeftover": 0
+      }
+    },
+    "TC-INT-001": {
+      "basicAfterEarly": [
+        "item-1",
+        "item-2",
+        "item-3",
+        "item-4",
+        "item-5"
+      ],
+      "basicAfterHold": [
+        "item-2",
+        "item-3",
+        "item-1",
+        "item-4",
+        "item-5"
+      ],
+      "strDelayAfter": [
+        "delay-str-2",
+        "delay-str-3",
+        "delay-str-1"
+      ]
+    },
+    "TC-INT-002": {
+      "handleBodyAttempt": [
+        "handle-1",
+        "handle-2",
+        "handle-3",
+        "handle-4"
+      ],
+      "handleGripAfter": [
+        "handle-2",
+        "handle-3",
+        "handle-1",
+        "handle-4"
+      ]
+    },
+    "TC-INT-004": {
+      "drop1Hover": {
+        "zoneBActive": true,
+        "squareShow": false
+      },
+      "drop2Hover": {
+        "zoneBActiveOverChild": true
+      },
+      "leaveDropMid": {
+        "squareRestored": true,
+        "zoneBActive": false
+      },
+      "dropZonesAfter": {
+        "zoneA": [
+          "drag-c"
+        ],
+        "zoneB": [
+          "drag-a",
+          "drag-b"
+        ],
+        "dragCRect": {
+          "x": 18,
+          "y": 355,
+          "width": 96,
+          "height": 96,
+          "top": 355,
+          "right": 114,
+          "bottom": 451,
+          "left": 18
+        }
+      }
+    },
+    "TC-INT-005": {
+      "childTransitionGuard": {
+        "beforeRet": true,
+        "afterChildTransitionRet": true
+      },
+      "frameCount": 29,
+      "firstFrame": {
+        "t": 0,
+        "x": 236.2,
+        "y": 348.2,
+        "active": true,
+        "ret": false
+      },
+      "midFrame": {
+        "t": 221,
+        "x": 240,
+        "y": 352,
+        "active": false,
+        "ret": false
+      },
+      "lastFrame": {
+        "t": 455,
+        "x": 240,
+        "y": 352,
+        "active": false,
+        "ret": false
+      },
+      "fastOrderAfter": [
+        "fast-2",
+        "fast-3",
+        "fast-1"
+      ]
+    },
+    "TC-INT-006": {
+      "exposeAfterFirst": [
+        "exp-2",
+        "exp-3",
+        "exp-4",
+        "exp-1"
+      ],
+      "exposeAfterLast": [
+        "exp-1",
+        "exp-2",
+        "exp-3",
+        "exp-4"
+      ],
+      "disabledBeforeEnable": [
+        "disabled-1",
+        "disabled-2",
+        "disabled-3"
+      ],
+      "disabledAfterEnable": [
+        "disabled-2",
+        "disabled-3",
+        "disabled-1"
+      ],
+      "blurCheck": {
+        "isReturnAfterBlur": true
+      },
+      "afterBlurCleanup": {
+        "order": [
+          "disabled-3",
+          "disabled-2",
+          "disabled-1"
+        ],
+        "blockSelection": false
+      }
+    },
+    "TC-BND-001": {
+      "xssImgCount": 0,
+      "xssText": "<img src=x onerror=alert(1)>",
+      "longOverflow": false,
+      "zeroText": "0",
+      "emptyChildren": 2,
+      "singleChildren": 1
+    },
+    "TC-BND-002": {
+      "emptyOk": true,
+      "singleOk": true
+    },
+    "TC-BND-003": {
+      "clicksAfterTap": 1,
+      "clicksAfterDrag": 0
+    },
+    "TC-A11Y-001": {
+      "a11yIdle": {
+        "role": "list",
+        "ariaLabel": "Sortable accessible list",
+        "sqAriaHidden": "true",
+        "axeViolations": []
+      },
+      "a11yMid": {
+        "sqShow": true,
+        "sqAriaHidden": "true",
+        "sqDisplay": "block",
+        "axeViolationsMid": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 1
+          }
+        ]
+      }
+    },
+    "TC-A11Y-002": {
+      "focusedText": "Move First to Last",
+      "a11yKeyAfter": [
+        "exp-2",
+        "exp-3",
+        "exp-4",
+        "exp-1"
+      ]
+    },
+    "TC-VIS-003": {
+      "rtlDarkBefore": [
+        "fast-2",
+        "fast-3",
+        "fast-1"
+      ],
+      "rtlDarkOrder": [
+        "fast-2",
+        "fast-1",
+        "fast-3"
+      ]
+    },
+    "TC-RSP-001": {
+      "1280x800": {
+        "scrollWidth": 1280,
+        "innerWidth": 1280,
+        "overflow": false
+      },
+      "768x1024": {
+        "scrollWidth": 768,
+        "innerWidth": 768,
+        "overflow": false
+      },
+      "375x812": {
+        "scrollWidth": 375,
+        "innerWidth": 375,
+        "overflow": false
+      },
+      "320x568": {
+        "scrollWidth": 320,
+        "innerWidth": 320,
+        "overflow": false
+      }
+    },
+    "TC-A11Y-004": {
+      "scrollWidth": 320,
+      "innerWidth": 320,
+      "overflow": false
+    },
+    "TC-A11Y-003": {
+      "duration": "0.0001s",
+      "delay": "0.0001s",
+      "outlineWidth": "4px",
+      "outlineStyle": "solid",
+      "activeLeftAfterReduced": false
+    },
+    "TC-LOG-001": {
+      "midDragBlock": true,
+      "afterUnmountBlock": false,
+      "lifeOrderAfter": [
+        "life-2",
+        "life-1"
+      ]
+    },
+    "TC-RSP-002": {
+      "touchMode": "TouchConstructor",
+      "orderAfterTouch": [
+        "fast-2",
+        "fast-3",
+        "fast-1"
+      ],
+      "cleanAfterTouchCancel": {
+        "active": false,
+        "blockSelection": false
+      }
+    }
+  }
+}
