@@ -41,10 +41,10 @@ describe('FieldLabelDesign (unit & DOM)', () => {
     mountedCleanups.push(() => app.unmount())
     await nextTick()
 
-    expect(container.querySelector('label')).toBeNull()
+    expect(container.querySelector('div > *')).toBeNull()
   })
 
-  it('should render label with for attribute, required asterisk with aria-hidden, and merge external attrs', async () => {
+  it('should render the text label with for attribute, required asterisk with aria-hidden, and merge external attrs', async () => {
     const props = reactive<FieldLabelProps>({
       for: 'phone-input',
       label: 'Phone number',
@@ -53,7 +53,7 @@ describe('FieldLabelDesign (unit & DOM)', () => {
       isSkeleton: true
     })
     const onExternalClick = vi.fn()
-    let exposedElement: HTMLLabelElement | undefined
+    let exposedElement: HTMLDivElement | undefined
 
     const Inner = defineComponent({
       setup() {
@@ -73,7 +73,7 @@ describe('FieldLabelDesign (unit & DOM)', () => {
           styles: computed(() => ({ gap: '8px' }))
         })
 
-        const expose = design.expose() as { elementHtml?: { value?: HTMLLabelElement } }
+        const expose = design.expose() as { elementHtml?: { value?: HTMLDivElement } }
         const renderResult = design.render()
 
         return () => {
@@ -100,10 +100,11 @@ describe('FieldLabelDesign (unit & DOM)', () => {
     mountedCleanups.push(() => app.unmount())
     await nextTick()
 
-    const labelElement = container.querySelector('label')
+    const labelElement = container.querySelector<HTMLDivElement>('.d1-fieldLabel')
     expect(labelElement).not.toBeNull()
     expect(exposedElement).toBe(labelElement)
-    expect(labelElement?.getAttribute('for')).toBe('phone-input')
+    expect(labelElement?.tagName).toBe('DIV')
+    expect(labelElement?.getAttribute('for')).toBeNull()
     expect(labelElement?.classList.contains('d1-fieldLabel')).toBe(true)
     expect(labelElement?.classList.contains('d1-skeleton__textVariant')).toBe(true)
     expect(labelElement?.classList.contains('external-label-class')).toBe(true)
@@ -111,6 +112,8 @@ describe('FieldLabelDesign (unit & DOM)', () => {
     expect(labelElement?.getAttribute('style')).toContain('font-weight: 600')
 
     const textSpan = labelElement?.querySelector('.d1-fieldLabel__label')
+    expect(textSpan?.tagName).toBe('LABEL')
+    expect(textSpan?.getAttribute('for')).toBe('phone-input')
     expect(textSpan?.getAttribute('id')).toBe('phone-label-id')
     expect(textSpan?.classList.contains('d1-skeleton__textVariant')).toBe(true)
     expect(textSpan?.textContent).toBe('Phone number*')

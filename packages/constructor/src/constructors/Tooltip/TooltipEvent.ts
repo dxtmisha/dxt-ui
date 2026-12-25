@@ -1,6 +1,8 @@
 // ai-none
 
-import { DesignLifecycleDelayAbstract, isDomRuntime } from '@dxtmisha/functional'
+import { DesignLifecycleDelayAbstract, isDomRuntime, isTab } from '@dxtmisha/functional'
+
+import type { TabIndexInclude } from '../../classes/TabIndexInclude'
 
 import type { TooltipClassesData } from './TooltipClassesData'
 import type { TooltipOpen } from './TooltipOpen'
@@ -38,13 +40,15 @@ export class TooltipEvent extends DesignLifecycleDelayAbstract {
    * @param open function returning open state manager / функция, возвращающая менеджер открытия
    * @param status function returning status manager / функция, возвращающая менеджер статусов
    * @param style function returning style manager / функция, возвращающая менеджер стилей
+   * @param tabIndex function returning focus manager of the tooltip / функция, возвращающая менеджер фокуса тултипа
    */
   constructor(
     protected readonly props: Readonly<TooltipProps>,
     protected readonly classesData: () => TooltipClassesData,
     protected readonly open: () => TooltipOpen,
     protected readonly status: () => TooltipStatus,
-    protected readonly style: () => TooltipStyle
+    protected readonly style: () => TooltipStyle,
+    protected readonly tabIndex: () => TabIndexInclude
   ) {
     super()
   }
@@ -109,6 +113,128 @@ export class TooltipEvent extends DesignLifecycleDelayAbstract {
         this.frameIdClick = frameId
         this.registerAnimationFrame(frameId)
       }
+    }
+  }
+
+  /**
+   * Opens the tooltip when the control receives the keyboard focus.
+   *
+   * Открывает тултип, когда элемент управления получает фокус с клавиатуры.
+   * @param event focus event / событие фокуса
+   */
+  readonly onFocusin = ({ target, relatedTarget }: FocusEvent): void => {
+    if (
+      this.isNotEmbedded()
+      && !this.unmounted
+      && isDomRuntime()
+      && !this.isInTooltip(relatedTarget)
+      && target instanceof Element
+      && target.matches(':focus-visible')
+    ) {
+      this.stopTimeout()
+      this.next = true
+
+      const sequence = this.frameSequence
+
+      // Safari scrolls to the focused element after the event, so the position is measured in the next frame
+      this.startAnimationFrame(() => {
+        if (
+          sequence !== this.frameSequence
+          || this.unmounted
+          || target !== document.activeElement
+        ) {
+          return
+        }
+
+        this.open().toggle(true).then()
+      })
+
+      this.startTimeout(() => {
+        this.next = false
+      }, DELAY_MOUSEOVER_RESET)
+    }
+  }
+
+  /**
+   * Closes the tooltip when the focus leaves both the control and the tooltip.
+   *
+   * Закрывает тултип, когда фокус покидает и элемент управления, и тултип.
+   * @param event focus event / событие фокуса
+   */
+  readonly onFocusout = ({ relatedTarget }: FocusEvent): void => {
+    if (
+      this.isNotEmbedded()
+      && !this.unmounted
+      && isDomRuntime()
+      && relatedTarget
+      && !this.isInTooltip(relatedTarget)
+      && !this.classesData().findControlByTarget(relatedTarget)
+    ) {
+      this.open().toggle(false).then()
+    }
+  }
+
+  /**
+   * Keyboard events of the control: closes by Escape and moves the focus into an interactive tooltip by Tab.
+   *
+   * События клавиатуры элемента управления: закрытие по Escape и переход фокуса в интерактивный тултип по Tab.
+   * @param event keyboard event / событие клавиатуры
+   */
+  readonly onKeydown = (event: KeyboardEvent): void => {
+    if (
+      !this.isNotEmbedded()
+      || this.unmounted
+      || !this.status().open.value
+    ) {
+      return
+    }
+
+    if (event.key === 'Escape' && !event.isComposing) {
+      event.preventDefault()
+      this.open().toggle(false, true).then()
+    } else if (
+      this.props.interactive
+      && !event.shiftKey
+      && isTab(event)
+      // Only the last element of the control leads into the tooltip, otherwise Tab loops between them
+      && event.target === this.classesData().findFocusableControl(true)
+    ) {
+      const element = this.tabIndex().findFirstElement()
+
+      if (element) {
+        event.preventDefault()
+        element.focus({ preventScroll: true })
+      }
+    }
+  }
+
+  /**
+   * Returns the focus to the control when Tab leaves the tooltip.
+   * The tooltip is rendered at the end of the page, so the browser order has to be continued from the control.
+   *
+   * Возвращает фокус на элемент управления, когда Tab покидает тултип.
+   * Тултип отрисован в конце страницы, поэтому порядок браузера нужно продолжить от элемента управления.
+   * @param event keyboard event / событие клавиатуры
+   */
+  readonly onKeydownTooltip = (event: KeyboardEvent): void => {
+    if (!this.isNotEmbedded() || this.unmounted || !isTab(event)) {
+      return
+    }
+
+    const control = this.classesData().findFocusableControl(true)
+
+    if (!control) {
+      return
+    }
+
+    if (event.shiftKey) {
+      if (event.target === this.tabIndex().findFirstElement()) {
+        event.preventDefault()
+        control.focus()
+      }
+    } else if (event.target === this.tabIndex().findLastElement()) {
+      // The default action is kept, so the focus moves to the element after the control
+      control.focus()
     }
   }
 
@@ -207,6 +333,18 @@ export class TooltipEvent extends DesignLifecycleDelayAbstract {
     ) {
       this.style().setMove(true)
     }
+  }
+
+  /**
+   * Checks whether the target is located inside the tooltip.
+   *
+   * Проверяет, находится ли цель внутри тултипа.
+   * @param target element to check / проверяемый элемент
+   * @returns true if the target is inside the tooltip / true, если цель внутри тултипа
+   */
+  protected isInTooltip(target: EventTarget | null): boolean {
+    return target instanceof Node
+      && Boolean(document.getElementById(this.classesData().getIdItem())?.contains(target))
   }
 
   /**

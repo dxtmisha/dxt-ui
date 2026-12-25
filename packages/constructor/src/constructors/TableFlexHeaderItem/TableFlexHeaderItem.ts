@@ -1,4 +1,4 @@
-import type { ConstrBind } from '@dxtmisha/functional'
+import { type ConstrBind, getObjectNoUndefined } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { TableHeaderItem } from '../TableHeaderItem'
@@ -39,12 +39,14 @@ export class TableFlexHeaderItem extends TableHeaderItem {
    * @returns HTML attributes and bindings object / объект HTML-атрибутов и привязок
    */
   override get binds(): ConstrBind {
-    return {
+    return getObjectNoUndefined({
       'data-colspan': this.props.colspan,
       'data-rowspan': this.props.rowspan,
       'data-index': this.props.index,
+      'data-value': this.props.value,
+      'key': this.props.keyItem,
       ...this.aria
-    }
+    })
   }
 
   /**
@@ -55,5 +57,15 @@ export class TableFlexHeaderItem extends TableHeaderItem {
    */
   override get tag(): string {
     return this.props.tag || 'div'
+  }
+
+  /**
+   * The `columnheader` and `rowheader` roles support `aria-selected`.
+   *
+   * Роли `columnheader` и `rowheader` поддерживают `aria-selected`.
+   * @returns always true / всегда true
+   */
+  protected override isAriaSelected(): boolean {
+    return true
   }
 }

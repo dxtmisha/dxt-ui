@@ -40,6 +40,14 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
 
   /** Sequence counter to cancel stale async transitions / Счётчик последовательности для отмены устаревших асинхронных переходов */
   protected frameSequence: number = 0
+  /** Sequence of the last started opening / Последовательность последнего начатого открытия */
+  protected openSequence: number = 0
+  /** Whether the tooltip is already visible / Виден ли уже тултип */
+  protected shown: boolean = false
+  /** Last state sent by the tooltip event / Последнее состояние, отправленное событием tooltip */
+  protected emittedOpen: boolean = false
+  /** Whether the last requested closing is immediate / Мгновенное ли последнее запрошенное закрытие */
+  protected flashClose: boolean = false
   /** Unmounted flag to prevent post-unmount transitions / Флаг размонтирования для предотвращения переходов после размонтирования */
   protected unmounted: boolean = false
 
@@ -80,10 +88,29 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
         'body',
         () => new EventItem(document.body, ['mouseleave'], this.onScroll)
       )
+      .registerEventItem(
+        'keydown',
+        () => new EventItem<Window, KeyboardEvent>(window, ['keydown'], this.onKeydown, { capture: true })
+      )
+      .registerEventItem(
+        'pointerdown',
+        () => new EventItem<Window, PointerEvent>(window, ['pointerdown'], this.onPointerdown, { capture: true })
+      )
+      .registerEventItem(
+        'scrollNested',
+        () => new EventItem(window, ['scroll'], this.onScrollNested, { capture: true, passive: true })
+      )
 
     this.registerWatch(
       watch(() => this.props.open, () => {
         this.toggle(Boolean(this.props.open)).then()
+      }),
+      watch(() => this.status().isText(), (isText) => {
+        if (!isText) {
+          this.reset()
+        } else if (this.props.open) {
+          this.toggle(true).then()
+        }
       })
     )
 
@@ -104,9 +131,9 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Start listening to scroll and mouseleave events.
+   * Start listening to the events that close a visible tooltip.
    *
-   * Запуск прослушивания событий скролла и ухода мыши.
+   * Запуск прослушивания событий, закрывающих видимый тултип.
    */
   eventStart(): void {
     if (!this.props.embedded && isDomRuntime()) {
@@ -115,9 +142,9 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Stop listening to scroll and mouseleave events.
+   * Stop listening to the events that close a visible tooltip.
    *
-   * Остановка прослушивания событий скролла и ухода мыши.
+   * Остановка прослушивания событий, закрывающих видимый тултип.
    */
   eventStop(): void {
     this.stopEventItem()
@@ -156,12 +183,19 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
 
     if (
       (!open || status.isText())
-      && !status.isMatch(open)
+      && (!status.isMatch(open) || (open && this.isOpenInterrupted()))
     ) {
-      this.clearAsync()
+      if (open) {
+        this.clearAsync()
+      } else {
+        this.clearPending()
+      }
+
       const sequence = this.frameSequence
 
       if (open) {
+        this.openSequence = sequence
+        this.shown = false
         status.setOpen(open)
         status.setShow(true)
 
@@ -195,8 +229,9 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
               }
 
               this.style().setShow(true)
+              this.shown = true
               this.eventStart()
-              this.emits?.('tooltip', true)
+              this.emitTooltip(true)
 
               const delayHide = Number(this.props.delayHide)
 
@@ -209,13 +244,17 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
           }, flash ? DELAY_FLASH : (this.props.delay ?? 0))
         })
       } else {
+        this.flashClose = Boolean(flash)
         this.startTimeout(() => {
           if (sequence !== this.frameSequence || this.unmounted) {
             return
           }
 
+          this.stopTimeout(TIMEOUT_HIDE_NAME)
+          this.position().restoreFocus()
           status.setOpen(open)
           this.style().resetShow()
+          this.shown = false
           this.eventStop()
 
           this.startTimeout(() => {
@@ -225,11 +264,40 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
 
             status.setShow(false)
             status.setPreparation(false)
-            this.emits?.('tooltip', false)
+            this.emitTooltip(false)
           }, DELAY_CLOSE_CLEANUP)
         }, flash ? DELAY_FLASH : DELAY_CLOSE, TIMEOUT_CLOSE_NAME)
       }
     }
+  }
+
+  /**
+   * Checks whether the opening was cancelled before the tooltip became visible.
+   *
+   * Проверяет, было ли открытие отменено до того, как тултип стал виден.
+   * @returns true if the opening has to be started again / true, если открытие нужно запустить заново
+   */
+  protected isOpenInterrupted(): boolean {
+    return !this.shown && this.openSequence !== this.frameSequence
+  }
+
+  /**
+   * Closes the tooltip immediately when there is nothing left to display.
+   *
+   * Немедленно закрывает тултип, когда отображать больше нечего.
+   */
+  protected reset(): void {
+    const status = this.status()
+
+    this.clearAsync()
+    this.eventStop()
+    this.position().restoreFocus()
+    this.style().resetShow()
+    this.shown = false
+    status.setOpen(false)
+    status.setShow(false)
+    status.setPreparation(false)
+    this.emitTooltip(false)
   }
 
   /**
@@ -244,11 +312,88 @@ export class TooltipOpen extends DesignLifecycleDelayAbstract {
   }
 
   /**
+   * Cancels the pending opening and closing while keeping the automatic hiding timer.
+   *
+   * Отменяет ожидающие открытие и закрытие, сохраняя таймер автоматического скрытия.
+   */
+  protected clearPending(): void {
+    this.frameSequence++
+    this.stopTimeout()
+    this.stopTimeout(TIMEOUT_CLOSE_NAME)
+    this.stopAnimationFrame()
+  }
+
+  /**
+   * Sends the tooltip event only when the reported state changes,
+   * so every `false` follows its `true`.
+   *
+   * Отправляет событие tooltip, только когда меняется сообщённое состояние,
+   * поэтому каждому `false` предшествует `true`.
+   * @param open visibility state / состояние видимости
+   */
+  protected emitTooltip(open: boolean): void {
+    if (this.emittedOpen !== open) {
+      this.emittedOpen = open
+      this.emits?.('tooltip', open)
+    }
+  }
+
+  /**
    * Scroll and mouseleave event handler.
    *
    * Обработчик событий скролла и ухода мыши.
    */
   protected readonly onScroll = (): void => {
-    this.toggle(false, true).then()
+    // Every call restarts the delay, so a continuous scroll would keep postponing the closing
+    if (!this.flashClose || !this.hasTimeout(TIMEOUT_CLOSE_NAME)) {
+      this.toggle(false, true).then()
+    }
+  }
+
+  /**
+   * Closes the tooltip by the Escape key.
+   *
+   * Закрывает тултип клавишей Escape.
+   * @param event keyboard event / событие клавиатуры
+   */
+  protected readonly onKeydown = (event: KeyboardEvent): void => {
+    // A tooltip that is already closing must not take the key from the next one
+    if (
+      event.key === 'Escape'
+      && !event.isComposing
+      && !this.hasTimeout(TIMEOUT_CLOSE_NAME)
+    ) {
+      event.preventDefault()
+      event.stopPropagation()
+
+      this.position().restoreFocus()
+      this.toggle(false, true).then()
+    }
+  }
+
+  /**
+   * Closes the tooltip by pressing outside of it and its control.
+   * A tooltip opened by the open property is left to its owner.
+   *
+   * Закрывает тултип нажатием вне его и его элемента управления.
+   * Тултип, открытый свойством open, остаётся под управлением владельца.
+   * @param event pointer event / событие указателя
+   */
+  protected readonly onPointerdown = (event: PointerEvent): void => {
+    if (!this.props.open && !this.position().isOwnElement(event.target)) {
+      this.onScroll()
+    }
+  }
+
+  /**
+   * Closes the tooltip when a container of its control is scrolled.
+   *
+   * Закрывает тултип при прокрутке контейнера его элемента управления.
+   * @param event scroll event / событие прокрутки
+   */
+  protected readonly onScrollNested = (event: Event): void => {
+    if (event.target instanceof Element && this.position().isControlInside(event.target)) {
+      this.onScroll()
+    }
   }
 }

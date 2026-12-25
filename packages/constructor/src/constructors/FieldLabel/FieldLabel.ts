@@ -33,7 +33,7 @@ export type FieldLabelConstructors = {
  * Управляет рендерингом метки, индикатором обязательности, прогрессом загрузки, счетчиком символов и состоянием скелетона.
  */
 export class FieldLabel extends DesignLogicAbstract<
-  HTMLLabelElement,
+  HTMLDivElement,
   FieldLabelComponents,
   FieldLabelEmits,
   FieldLabelSlots,
@@ -62,7 +62,8 @@ export class FieldLabel extends DesignLogicAbstract<
         undefined,
         undefined,
         true,
-        () => this.callInstance('skeleton', item => item)
+        () => this.callInstance('skeleton', item => item),
+        'label'
       ]
     },
     progress: {

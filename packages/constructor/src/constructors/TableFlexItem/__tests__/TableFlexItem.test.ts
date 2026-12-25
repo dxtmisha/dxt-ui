@@ -222,7 +222,7 @@ describe('TableFlexItem (Integration)', () => {
     let root = host.querySelector('.d1-tableFlexItem') as HTMLElement
     expect(root.tagName).toBe('SECTION')
     expect(root.getAttribute('role')).toBe('cell')
-    expect(root.getAttribute('aria-selected')).toBe('true')
+    expect(root.getAttribute('aria-selected')).toBeNull()
     expect(root.getAttribute('aria-disabled')).toBe('true')
     expect(root.querySelector('.d1-tableFlexItem__label .slot-label')?.textContent).toBe('Flex Label')
     expect(root.querySelector('.d1-tableFlexItem__description .slot-description')?.textContent).toBe('Flex Desc')
@@ -312,7 +312,7 @@ describe('TableFlexItem (Integration)', () => {
     expect(cell.getAttribute('data-colspan')).toBe('2')
     expect(cell.getAttribute('data-index')).toBe('name')
     expect(cell.getAttribute('colspan')).toBeNull()
-    expect(cell.getAttribute('aria-selected')).toBe('true')
+    expect(cell.getAttribute('aria-selected')).toBeNull()
     expect(cell.querySelector('.d1-tableFlexItem__label')?.textContent).toBe('Alice')
   })
 })

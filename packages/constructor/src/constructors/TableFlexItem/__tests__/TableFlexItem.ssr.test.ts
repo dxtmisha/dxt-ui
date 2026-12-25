@@ -37,15 +37,11 @@ describe('TableFlexItem (SSR)', () => {
       const item = new TableFlexItem(props, element, naming)
 
       expect(item.tag).toBe('div')
-      expect(item.aria).toEqual({
-        'aria-selected': 'true',
-        'role': 'cell'
-      })
+      expect(item.aria).toEqual({ role: 'cell' })
       expect(item.binds).toEqual({
         'data-colspan': 2,
         'data-rowspan': 1,
         'data-index': 0,
-        'aria-selected': 'true',
         'role': 'cell'
       })
       expect('colspan' in item.binds).toBe(false)
@@ -132,11 +128,7 @@ describe('TableFlexItem (SSR)', () => {
         expect(html).toContain('d1-skeleton__textVariant')
       }
 
-      if (variant.props.selected) {
-        expect(html).toContain('aria-selected="true"')
-      } else {
-        expect(html).not.toContain('aria-selected')
-      }
+      expect(html).not.toContain('aria-selected')
 
       if (variant.props.disabled) {
         expect(html).toContain('aria-disabled="true"')

@@ -13,6 +13,12 @@ export type TooltipControlBinds = AriaList & {
   class: string
   /** Click event handler / Обработчик события клика */
   onClick: () => void
+  /** Focus in event handler / Обработчик события получения фокуса */
+  onFocusin: (event: FocusEvent) => void
+  /** Focus out event handler / Обработчик события потери фокуса */
+  onFocusout: (event: FocusEvent) => void
+  /** Key down event handler / Обработчик события нажатия клавиши */
+  onKeydown: (event: KeyboardEvent) => void
   /** Mouse over event handler / Обработчик события наведения мыши */
   onMouseover: (event: MouseEvent) => void
   /** Mouse out event handler / Обработчик события ухода мыши */

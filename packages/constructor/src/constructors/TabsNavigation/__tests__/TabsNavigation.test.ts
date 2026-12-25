@@ -403,4 +403,63 @@ describe('TabsNavigation (integration)', () => {
     expect(removeSpy).toHaveBeenCalledWith('keydown', expect.any(Function), undefined)
     expect(disconnect).toHaveBeenCalledTimes(1)
   })
+
+  it('should isolate leading/trailing buttons outside role="tablist" and keep keyboard navigation working on slotted tablist', async () => {
+    const { container, emitted } = await mountTabsNavigation(
+      {
+        selected: 'first',
+        list: [
+          { value: 'first', label: 'First' },
+          { value: 'second', label: 'Second' }
+        ]
+      },
+      {
+        attrs: {
+          'aria-label': 'Slotted bar'
+        },
+        slots: {
+          leading: () => [h('button', { type: 'button', class: 'slot-prev' }, 'Prev')],
+          trailing: () => [h('button', { type: 'button', class: 'slot-next' }, 'Next')]
+        }
+      }
+    )
+
+    const root = container.querySelector('.d1-tabsNavigation') as HTMLElement
+    const tablist = container.querySelector('[role="tablist"]') as HTMLElement
+    const prevButton = container.querySelector('.slot-prev') as HTMLElement
+    const nextButton = container.querySelector('.slot-next') as HTMLElement
+
+    expect(root.hasAttribute('role')).toBe(false)
+    expect(root.hasAttribute('aria-label')).toBe(false)
+    expect(tablist).not.toBe(root)
+    expect(tablist.getAttribute('aria-label')).toBe('Slotted bar')
+    expect(tablist.contains(prevButton)).toBe(false)
+    expect(tablist.contains(nextButton)).toBe(false)
+    expect(Array.from(tablist.children).every(el => el.getAttribute('role') === 'tab')).toBe(true)
+
+    // Focusing Prev must not start tablist arrow navigation
+    prevButton.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', cancelable: true }))
+    await nextTick()
+    expect(tablist.hasAttribute('aria-activedescendant')).toBe(false)
+
+    // Focusing tablist activates keyboard navigation; moving focus to Next cleans up
+    tablist.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await nextTick()
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', cancelable: true }))
+    await nextTick()
+    expect(tablist.getAttribute('aria-activedescendant')).toBe(
+      container.querySelector('[data-value="second"]')?.getAttribute('id')
+    )
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', cancelable: true }))
+    await nextTick()
+    flushFrames()
+    await nextTick()
+    expect(emitted.some(entry => entry.event === 'update:selected' && entry.args[0] === 'second')).toBe(true)
+
+    tablist.dispatchEvent(new FocusEvent('focusout', { relatedTarget: nextButton }))
+    await nextTick()
+    expect(tablist.hasAttribute('aria-activedescendant')).toBe(false)
+  })
 })

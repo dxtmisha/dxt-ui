@@ -115,13 +115,15 @@ export class CarouselPaginationItems {
   }
 
   /**
-   * Checks whether the pagination should be hidden.
+   * Checks whether the pagination should be hidden: there are no slides, or only one while `hideIfOne` is set.
    *
-   * Проверяет, должна ли пагинация быть скрыта.
+   * Проверяет, должна ли пагинация быть скрыта: слайдов нет или слайд один при включённом `hideIfOne`.
    * @returns true if pagination should be hidden / true, если пагинация должна быть скрыта
    */
   isHide(): boolean {
-    return Boolean(this.props.hideIfOne && this.selected().total.value <= 1)
+    const total = this.selected().total.value
+
+    return total <= 0 || Boolean(this.props.hideIfOne && total <= 1)
   }
 
   /**

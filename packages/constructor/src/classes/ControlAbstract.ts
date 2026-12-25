@@ -1,5 +1,5 @@
 import { type Ref, unref } from 'vue'
-import { type ConstrBind, isDomRuntime } from '@dxtmisha/functional'
+import { type ConstrBind, isDomRuntime, isMetaKey } from '@dxtmisha/functional'
 import { isRtl } from '@dxtmisha/functional-basic'
 
 import { FrameAbstract } from './FrameAbstract'
@@ -131,6 +131,24 @@ export abstract class ControlAbstract extends FrameAbstract {
   }
 
   /**
+   * Moves to the first item and sets focus to its element.
+   *
+   * Переходит к первому элементу и устанавливает фокус на его элемент.
+   */
+  protected first(): void {
+    this.set(this.getMin())
+  }
+
+  /**
+   * Moves to the last item and sets focus to its element.
+   *
+   * Переходит к последнему элементу и устанавливает фокус на его элемент.
+   */
+  protected last(): void {
+    this.set(this.getMax())
+  }
+
+  /**
    * Sets DOM focus to the element of the specified index.
    *
    * Устанавливает фокус DOM на элемент указанного индекса.
@@ -151,24 +169,6 @@ export abstract class ControlAbstract extends FrameAbstract {
 
       targetElement?.focus()
     })
-  }
-
-  /**
-   * Moves to the first item and sets focus to its element.
-   *
-   * Переходит к первому элементу и устанавливает фокус на его элемент.
-   */
-  protected first(): void {
-    this.set(this.getMin())
-  }
-
-  /**
-   * Moves to the last item and sets focus to its element.
-   *
-   * Переходит к последнему элементу и устанавливает фокус на его элемент.
-   */
-  protected last(): void {
-    this.set(this.getMax())
   }
 
   /**
@@ -196,8 +196,10 @@ export abstract class ControlAbstract extends FrameAbstract {
    * @param event native keyboard event / нативное событие клавиатуры
    */
   protected readonly onKeydown = (event: KeyboardEvent): void => {
+    // Shortcuts with a modifier, such as Alt + ArrowLeft for history, stay with the browser
     if (
       event.isComposing
+      || isMetaKey(event)
       || !this.isFocusable()
     ) {
       return

@@ -36,6 +36,10 @@ const onToggleControlled = (): void => {
   isControlledOpen.value = !isControlledOpen.value
 }
 
+const onControlledTooltip = (isOpen: boolean): void => {
+  isControlledOpen.value = isOpen
+}
+
 const onToggleEmbeddedOpen = (): void => {
   isEmbeddedOpen.value = !isEmbeddedOpen.value
 }
@@ -237,7 +241,9 @@ const handleTooltipEvent = (isOpen: boolean): void => {
             label="Controlled via :open prop"
             description="Toggled reactively from external state."
             :open="isControlledOpen"
+            :disabled="isDynamicDisabled"
             arrow-show
+            @tooltip="onControlledTooltip"
           >
             <template #control="{ binds, open }">
               <D1Button v-bind="binds" :label="open.value ? 'Controlled (Open)' : 'Controlled (Closed)'"/>
@@ -310,6 +316,20 @@ const handleTooltipEvent = (isOpen: boolean): void => {
         </DemoFlex>
       </D1Group>
 
+      <D1Group label="Scrollable Container">
+        <DemoBox>
+          <div class="demo-tooltip-page__scroll" role="region" tabindex="0" aria-label="Scrollable container">
+            <div class="demo-tooltip-page__scroll-content">
+              <D1Tooltip label="Scroll the container while the tooltip is open" :delay="0">
+                <template #control="{ binds }">
+                  <D1Button v-bind="binds" label="Nested Scroll Target"/>
+                </template>
+              </D1Tooltip>
+            </div>
+          </div>
+        </DemoBox>
+      </D1Group>
+
       <D1Group label="Rich Content (Slots)">
         <DemoFlex>
           <D1Tooltip>
@@ -332,6 +352,7 @@ const handleTooltipEvent = (isOpen: boolean): void => {
               <div class="demo-tooltip-page__custom-body">
                 <h4>Cosmos Facts</h4>
                 <p>The observable universe contains over 2 trillion galaxies.</p>
+                <a href="#tooltip-facts">Read more facts</a>
               </div>
             </template>
           </D1Tooltip>
@@ -457,6 +478,20 @@ const handleTooltipEvent = (isOpen: boolean): void => {
     p {
       margin: 0;
     }
+
+    a {
+      color: inherit;
+    }
+  }
+
+  &__scroll {
+    height: 160px;
+    overflow: auto;
+  }
+
+  &__scroll-content {
+    height: 480px;
+    padding-top: 80px;
   }
 
   &__narrow {

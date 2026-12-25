@@ -46,6 +46,13 @@ const design = new InputSocialDesign(
     components: {
       mask: D1Mask,
       field: D1Field
+    },
+    compMod: {
+      field: {
+        iconAttrs: {
+          rounded: 'auto'
+        }
+      }
     }
   }
 )

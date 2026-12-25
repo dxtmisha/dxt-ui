@@ -98,9 +98,14 @@ describe('Tooltip (unit)', () => {
     const idItem = tooltip.i('classesData').getIdItem()
 
     expect(interactiveBinds['aria-expanded']).toBe('false')
-    expect(interactiveBinds['aria-controls']).toBe(idItem)
+    expect(interactiveBinds['aria-controls']).toBeUndefined()
     expect(interactiveBinds['aria-describedby']).toBeUndefined()
     expect(tooltip.hasInstance('open')).toBe(false)
+
+    props.label = 'Hint'
+    props.inDom = true
+    expect(tooltip.bindsControl['aria-controls']).toBe(idItem)
+    expect(tooltip.bindsControl['aria-describedby']).toBe(idItem)
 
     props.interactive = false
     const nonInteractiveBinds = tooltip.bindsControl

@@ -1,4 +1,4 @@
-import type { ConstrBind } from '@dxtmisha/functional'
+import { type ConstrBind, getObjectNoUndefined } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { TableItem } from '../TableItem'
@@ -33,12 +33,14 @@ export class TableFlexItem extends TableItem {
    * @returns HTML attributes and bindings object / объект HTML-атрибутов и привязок
    */
   override get binds(): ConstrBind {
-    return {
+    return getObjectNoUndefined({
       'data-colspan': this.props.colspan,
       'data-rowspan': this.props.rowspan,
       'data-index': this.props.index,
+      'data-value': this.props.value,
+      'key': this.props.keyItem,
       ...this.aria
-    }
+    })
   }
 
   /**

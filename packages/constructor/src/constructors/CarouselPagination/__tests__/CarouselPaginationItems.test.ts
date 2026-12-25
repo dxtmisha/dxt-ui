@@ -80,6 +80,12 @@ describe('CarouselPaginationItems', () => {
       expect(items.isHide()).toBe(false)
     })
 
+    it.each([0, -2, 0.9, 'slides'])('should hide the pagination without slides when count is %s', (count) => {
+      const { items } = createInstance({ count, hideIfOne: false })
+
+      expect(items.isHide()).toBe(true)
+    })
+
     it('should compute fractionText across all template placeholders and percent accurately', () => {
       const { items, props, selected } = createInstance({ count: 4, selected: 2 })
       selected.onMounted()

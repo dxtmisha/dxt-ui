@@ -197,6 +197,7 @@ describe('CarouselPaginationDesign (isolated class)', () => {
 
     const progress = container.querySelector('.d1-carouselPagination__progress')
     expect(progress?.getAttribute('role')).toBe('progressbar')
+    expect(progress?.getAttribute('aria-label')).toBeTruthy()
     expect(progress?.getAttribute('aria-valuenow')).toBe('2')
     expect(progress?.getAttribute('aria-valuemin')).toBe('1')
     expect(progress?.getAttribute('aria-valuemax')).toBe('4')
@@ -206,10 +207,29 @@ describe('CarouselPaginationDesign (isolated class)', () => {
     state.count = 0
     await nextTick()
 
-    const zeroProgress = container.querySelector('.d1-carouselPagination__progress')
-    expect(zeroProgress?.getAttribute('aria-valuenow')).toBe('0')
-    expect(zeroProgress?.getAttribute('aria-valuemin')).toBe('0')
-    expect(zeroProgress?.getAttribute('aria-valuemax')).toBe('0')
+    expect(container.querySelector('.d1-carouselPagination')).toBeNull()
+  })
+
+  it.each([
+    'bullet',
+    'dot',
+    'line',
+    'fraction',
+    'progressbar'
+  ] as const)('should render the %s display only while there are slides', async (type) => {
+    const { container, state } = mountDesign({ type, count: 0, hideIfOne: false })
+
+    expect(container.querySelector('.d1-carouselPagination')).toBeNull()
+
+    state.count = 3
+    await nextTick()
+
+    expect(container.querySelector('.d1-carouselPagination')).not.toBeNull()
+
+    state.count = 0
+    await nextTick()
+
+    expect(container.querySelector('.d1-carouselPagination')).toBeNull()
   })
 
   it('should render nothing when hideIfOne is true and count <= 1', () => {

@@ -2,4 +2,4 @@
 
 > **TooltipControl:**
 > - `open: Ref<boolean>` — реактивное состояние открытия.
-> - `binds: TooltipControlBinds` — атрибуты и обработчики событий (`class`, `onClick`, `onMouseover`, `onMouseout`, а также WAI-ARIA атрибуты `aria-expanded`/`aria-controls` или `aria-describedby`).
+> - `binds: TooltipControlBinds` — атрибуты и обработчики событий (`class`, `onClick`, `onFocusin`, `onFocusout`, `onKeydown`, `onMouseover`, `onMouseout`, а также WAI-ARIA атрибуты: `aria-expanded` для интерактивной подсказки, `aria-controls` и `aria-describedby`, пока подсказка отрисована). Передавайте все привязки фокусируемому элементу: подсказка открывается по фокусу с клавиатуры, закрывается по `Escape` и уходу фокуса, а `Tab` переводит фокус в интерактивную подсказку. Если внутри элемента управления несколько фокусируемых элементов (поле и кнопка очистки), в подсказку ведёт `Tab` с последнего из них.

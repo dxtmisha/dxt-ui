@@ -37,12 +37,11 @@ describe('TableItem (SSR)', () => {
       const item = new TableItem(props, element, naming)
 
       expect(item.tag).toBe('td')
-      expect(item.aria).toEqual({ 'aria-selected': 'true' })
+      expect(item.aria).toEqual({})
       expect(item.binds).toEqual({
         'colspan': 2,
         'rowspan': 1,
-        'data-index': 0,
-        'aria-selected': 'true'
+        'data-index': 0
       })
       expect(item.hasInstance('label')).toBe(false)
       expect(item.hasInstance('description')).toBe(false)

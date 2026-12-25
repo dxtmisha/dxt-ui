@@ -1,6 +1,16 @@
 // ai-none
 
-import { getElementId, type DesignName, isDomRuntime } from '@dxtmisha/functional'
+import { getElementId, type DesignName, isDomRuntime, isFunction } from '@dxtmisha/functional'
+
+/** CSS selector of elements that can receive the focus / CSS-селектор элементов, способных получить фокус */
+const SELECTOR_FOCUSABLE = 'a[href],'
+  + 'button:not(:disabled),'
+  + 'input:not(:disabled):not([type="hidden"]),'
+  + 'select:not(:disabled),'
+  + 'textarea:not(:disabled),'
+  + 'summary,'
+  + '[contenteditable]:not([contenteditable="false"]),'
+  + '[tabindex]:not([tabindex="-1"])'
 
 /**
  * Class for working with class names.
@@ -101,5 +111,47 @@ export class TooltipClassesData {
     }
 
     return undefined
+  }
+
+  /**
+   * Finds the element of the control that can receive the focus.
+   *
+   * Находит элемент управления, способный получить фокус.
+   * @param last whether to take the last one in the Tab order / брать ли последний в порядке обхода Tab
+   * @returns html element or undefined / html-элемент или undefined
+   */
+  findFocusableControl(last?: boolean): HTMLElement | undefined {
+    const control = this.findControl()
+
+    if (!control) {
+      return undefined
+    }
+
+    const elements = Array.from(control.querySelectorAll<HTMLElement>(SELECTOR_FOCUSABLE))
+      .filter(element => this.isReachable(element))
+
+    if (control.matches(SELECTOR_FOCUSABLE)) {
+      elements.unshift(control)
+    }
+
+    return last ? elements.pop() : elements.shift()
+  }
+
+  /**
+   * Checks whether the Tab key can reach the element inside the control.
+   * Opacity is not checked: fields keep a transparent input for the focus.
+   *
+   * Проверяет, можно ли клавишей Tab попасть на элемент внутри элемента управления.
+   * Прозрачность не проверяется: поля держат для фокуса прозрачный input.
+   * @param element element to check / проверяемый элемент
+   * @returns true if the element is reachable / true, если элемент достижим
+   */
+  protected isReachable(element: HTMLElement): boolean {
+    return element.tabIndex >= 0
+      && !element.closest('[inert]')
+      && (
+        !isFunction(element.checkVisibility)
+        || element.checkVisibility({ checkVisibilityCSS: true })
+      )
   }
 }

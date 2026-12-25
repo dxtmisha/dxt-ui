@@ -139,7 +139,7 @@ export class Cell extends DesignLogicAbstract<
     },
     ripple: {
       item: RippleInclude,
-      canCreate: () => RippleInclude.is(this.props),
+      canCreate: () => RippleInclude.is(this.props) && this.i('enabled').isDynamic,
       parameters: () => [
         this.naming,
         () => this.i('enabled'),
@@ -252,7 +252,9 @@ export class Cell extends DesignLogicAbstract<
     }
 
     if (this.tag === 'a') {
-      return undefined
+      return (this.props.to || this.props.href) && !this.i('enabled').isEnabled
+        ? 'link'
+        : undefined
     }
 
     if (this.props.dynamic) {

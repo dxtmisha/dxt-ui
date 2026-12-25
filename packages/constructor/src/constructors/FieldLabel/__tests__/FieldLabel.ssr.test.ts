@@ -116,8 +116,9 @@ describe('FieldLabel (SSR)', () => {
         counterId: 'ssr-counter-id'
       })
 
-      expect(html).toContain('<label')
-      expect(html).toContain('for="ssr-phone"')
+      expect(html).toMatch(/^<div[^>]*[" ]d1-fieldLabel[" ]/)
+      expect(html).toMatch(/<label[^>]*for="ssr-phone"/)
+      expect(html.match(/for="ssr-phone"/g)).toHaveLength(1)
       expect(html).toContain('d1-fieldLabel')
       expect(html).toContain('d1-skeleton__textVariant')
       expect(html).toContain('id="ssr-label-id"')

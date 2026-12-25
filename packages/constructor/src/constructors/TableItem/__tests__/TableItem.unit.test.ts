@@ -160,17 +160,39 @@ describe('TableItem (Logic Orchestrator)', () => {
         expect(item.aria).toEqual({})
 
         props.selected = true
+        expect(item.aria).toEqual({})
+
+        props.tag = 'th'
         expect(item.aria).toEqual({ 'aria-selected': 'true' })
 
+        props.tag = undefined
         props.disabled = true
-        expect(item.aria).toEqual({
-          'aria-selected': 'true',
-          'aria-disabled': 'true'
-        })
+        expect(item.aria).toEqual({ 'aria-disabled': 'true' })
 
         props.selected = undefined
         props.disabled = undefined
         expect(item.aria).toEqual({})
+      })
+
+      scope.stop()
+    })
+
+    it('should bind value as data-value and keyItem as rendering key', () => {
+      const scope = effectScope()
+      const element = ref<HTMLElement>()
+      const props = reactive<TableItemProps>({})
+
+      scope.run(() => {
+        const item = new TableItem(props, element, naming)
+        // Missing keys must not override attributes passed to the component
+        expect('data-index' in item.binds).toBe(false)
+        expect('data-value' in item.binds).toBe(false)
+        expect('key' in item.binds).toBe(false)
+
+        props.value = ''
+        props.keyItem = 'row-1'
+        expect(item.binds['data-value']).toBe('')
+        expect(item.binds.key).toBe('row-1')
       })
 
       scope.stop()
@@ -191,8 +213,7 @@ describe('TableItem (Logic Orchestrator)', () => {
         expect(item.binds).toEqual({
           'colspan': 0,
           'rowspan': '2',
-          'data-index': 0,
-          'aria-selected': 'true'
+          'data-index': 0
         })
 
         props.index = 'price'
@@ -201,7 +222,6 @@ describe('TableItem (Logic Orchestrator)', () => {
           'colspan': 0,
           'rowspan': '2',
           'data-index': 'price',
-          'aria-selected': 'true',
           'aria-disabled': 'true'
         })
       })

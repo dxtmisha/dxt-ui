@@ -1,5 +1,4 @@
 import {
-  type ConstrBind,
   DesignLifecycleAbstract,
   EventItem,
   eventStopPropagation,
@@ -38,21 +37,6 @@ export class TabsNavigationControl extends DesignLifecycleAbstract {
     protected readonly selected: () => TabsNavigationSelected
   ) {
     super()
-  }
-
-  /**
-   * Returns event bindings for focus entering and leaving the tablist container.
-   * `focusin` and `focusout` bubble, so focus on a tab inside the container is handled too.
-   *
-   * Возвращает привязки событий входа и выхода фокуса для контейнера tablist.
-   * `focusin` и `focusout` всплывают, поэтому фокус на вкладке внутри контейнера тоже обрабатывается.
-   * @returns object containing focusin and focusout event handlers / объект с обработчиками событий focusin и focusout
-   */
-  get binds(): ConstrBind {
-    return {
-      onFocusin: this.onFocus,
-      onFocusout: this.onBlur
-    }
   }
 
   /**

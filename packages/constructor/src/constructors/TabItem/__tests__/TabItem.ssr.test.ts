@@ -53,6 +53,7 @@ describe('TabItem (SSR)', () => {
     expect(typeof document).toBe('undefined')
 
     const storage: Record<string, unknown> = {}
+    ServerStorage.reset()
     ServerStorage.init(() => storage)
 
     const scope = effectScope()
@@ -86,6 +87,7 @@ describe('TabItem (SSR)', () => {
 
     const renderOnce = async () => {
       const storage: Record<string, unknown> = {}
+      ServerStorage.reset()
       ServerStorage.init(() => storage)
 
       const TestComponent = defineComponent({
@@ -126,7 +128,9 @@ describe('TabItem (SSR)', () => {
     expect(htmlFirst).toContain('role="tab"')
     expect(htmlFirst).toContain('tabindex="-1"')
     expect(htmlFirst).toContain('data-value="analytics"')
-    expect(htmlFirst).toContain('aria-labelledby="analytics-label"')
+    const labelledbyMatch = htmlFirst.match(/aria-labelledby="analytics-label ([^"]+)"/)
+    expect(labelledbyMatch?.[1]).toBeTruthy()
+    expect(htmlFirst).toContain(`id="${labelledbyMatch?.[1]}"`)
     expect(htmlFirst).toContain('aria-selected="true"')
     expect(htmlFirst).toContain('bar_chart')
     expect(htmlFirst).toContain('Analytics')
@@ -150,6 +154,7 @@ describe('TabItem (SSR)', () => {
 
     for (const variant of variants) {
       const storage: Record<string, unknown> = {}
+      ServerStorage.reset()
       ServerStorage.init(() => storage)
 
       const TestComponent = defineComponent({

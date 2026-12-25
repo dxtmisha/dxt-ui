@@ -265,6 +265,26 @@ describe('ControlAbstract', () => {
       expect(getCurrentIndex()).toBe(2)
     })
 
+    it.each([
+      ['altKey'],
+      ['ctrlKey'],
+      ['metaKey']
+    ])('should leave the key combination with %s to the browser', (modifier) => {
+      const { getCurrentIndex, onKeydown } = createInstance({
+        initialIndex: 2,
+        max: 5
+      })
+
+      for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+        const event = new KeyboardEvent('keydown', { key, [modifier]: true })
+        const preventDefaultSpy = vi.spyOn(event, 'preventDefault')
+        onKeydown(event)
+
+        expect(preventDefaultSpy).not.toHaveBeenCalled()
+        expect(getCurrentIndex()).toBe(2)
+      }
+    })
+
     it('should ignore direct onKeydown calls when isFocusable() returns false', () => {
       const { instance, getCurrentIndex } = createInstance({
         props: { control: false },

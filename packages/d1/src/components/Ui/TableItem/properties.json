@@ -27,8 +27,20 @@
   "~dividerY": {
     "_default": true
   },
+  "~stickyTop": {
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "1",
+    "&.??--selected": {
+      "palette-gradient": "{sys.palette.primaryVariant}",
+      "gradient-opacity": "{sys.opacity.overlay}"
+    }
+  },
   "~stickyLeft": {
     "background-color": "{sys.palette.surface}",
-    "background-opacity": "1"
+    "background-opacity": "1",
+    "&.??--selected": {
+      "palette-gradient": "{sys.palette.primaryVariant}",
+      "gradient-opacity": "{sys.opacity.overlay}"
+    }
   }
 }

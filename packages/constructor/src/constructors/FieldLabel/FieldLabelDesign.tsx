@@ -32,7 +32,7 @@ export class FieldLabelDesign<
   CLASSES extends FieldLabelClasses,
   P extends FieldLabelPropsBasic
 > extends DesignConstructorAbstract<
-    HTMLLabelElement,
+    HTMLDivElement,
     COMP,
     FieldLabelEmits,
     EXPOSE,
@@ -143,21 +143,20 @@ export class FieldLabelDesign<
    */
   protected initRender(): VNode | undefined {
     const children: VNode[] = [
-      ...this.item.callInstance('label', item => item.render(this.renderRequired()), []),
+      ...this.item.callInstance('label', item => item.render(this.renderRequired(), { for: this.props.for }), []),
       ...this.item.callInstance('progress', item => item.render(), []),
       ...this.item.callInstance('fieldCounter', item => item.render(), [])
     ]
 
     if (children.length > 0) {
       return h(
-        'label',
+        'div',
         mergeProps(
           this.getAttrs(),
           {
             ref: this.element,
             class: this.classes?.value.main,
-            style: this.styles?.value,
-            for: this.props.for
+            style: this.styles?.value
           }
         ),
         children

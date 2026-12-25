@@ -110,13 +110,9 @@ describe('TabsNavigationControl', () => {
     }
   }
 
-  it('should define focus/blur binds and expose first and last items', () => {
+  it('should expose first and last items', () => {
     const { control } = createFixture()
 
-    expect(control.binds).toEqual({
-      onFocusin: control.onFocus,
-      onFocusout: control.onBlur
-    })
     expect(control.getFirstItem()).toBe('tab-1')
     expect(control.getLastItem()).toBe('tab-3')
   })

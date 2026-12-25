@@ -1,8 +1,9 @@
-import { mergeProps, type VNode } from 'vue'
+import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
   DesignConstructorAbstract,
+  forOwn,
   type ListDataFullItem
 } from '@dxtmisha/functional'
 
@@ -124,29 +125,89 @@ export abstract class TabsNavigationDesignAbstract<
 
   /**
    * Helper method for rendering the list of tab items inside the scrollable container.
+   * When leading or trailing slots are present, tabs are wrapped in an inner role="tablist" container
+   * so non-tab slot controls remain outside role="tablist" per WAI-ARIA.
    *
    * Вспомогательный метод для рендеринга списка вкладок внутри прокручиваемого контейнера.
+   * При наличии слотов leading или trailing вкладки оборачиваются во внутренний контейнер role="tablist",
+   * чтобы контролы слотов оставались за пределами role="tablist" согласно WAI-ARIA.
    * @param props horizontal scroll control parameters / параметры контроля горизонтальной прокрутки
    * @returns array of VNodes containing leading slot, list items, and trailing slot / массив VNode, содержащий ведущий слот, элементы списка и замыкающий слот
    */
   readonly renderList = (
     props: HorizontalScrollControlItem
   ): VNode[] => {
-    const children: VNode[] = []
-
-    this.initSlot('leading', children)
+    const items: VNode[] = []
 
     this.item.i('data').fullData.value.forEach((item) => {
       const node = this.renderItem(props, item)
 
       if (node) {
-        children.push(node)
+        items.push(node)
       }
     })
+
+    if (!this.hasSideSlots()) {
+      return items
+    }
+
+    const { tablistAttrs } = this.getSplitAttrs()
+    const children: VNode[] = []
+
+    this.initSlot('leading', children)
+
+    children.push(
+      h(
+        'div',
+        mergeProps(
+          { key: 'tablist' },
+          tablistAttrs,
+          this.item.binds
+        ),
+        items
+      )
+    )
 
     this.initSlot('trailing', children)
 
     return children
+  }
+
+  /**
+   * Checks whether leading or trailing slots are provided.
+   *
+   * Проверяет, переданы ли слоты leading или trailing.
+   * @returns true if leading or trailing slot exists / true, если задан слот leading или trailing
+   */
+  protected hasSideSlots(): boolean {
+    return Boolean(this.slots?.leading || this.slots?.trailing)
+  }
+
+  /**
+   * Splits external attributes into ARIA attributes for role="tablist" and remaining root attributes.
+   *
+   * Разделяет внешние атрибуты на ARIA-атрибуты для role="tablist" и остальные корневые атрибуты.
+   * @returns object with rootAttrs and tablistAttrs / объект с rootAttrs и tablistAttrs
+   */
+  protected getSplitAttrs(): {
+    rootAttrs: Record<string, unknown>
+    tablistAttrs: Record<string, unknown>
+  } {
+    const rootAttrs: Record<string, unknown> = {}
+    const tablistAttrs: Record<string, unknown> = {}
+
+    forOwn(this.getAttrs(), (value, key) => {
+      if (String(key).startsWith('aria-')) {
+        tablistAttrs[key] = value
+      } else {
+        rootAttrs[key] = value
+      }
+    })
+
+    return {
+      rootAttrs,
+      tablistAttrs
+    }
   }
 
   /**
@@ -176,16 +237,26 @@ export abstract class TabsNavigationDesignAbstract<
    * @returns array of VNodes representing scrollable wrapper with list items / массив VNode, представляющих прокручиваемую обертку с элементами списка
    */
   protected initRender(): VNode[] {
+    const rootProps = this.hasSideSlots()
+      ? mergeProps(
+          this.getSplitAttrs().rootAttrs,
+          {
+            class: this.classes?.value.main,
+            style: this.styles?.value
+          }
+        )
+      : mergeProps(
+          this.getAttrs(),
+          this.item.binds,
+          {
+            class: this.classes?.value.main,
+            style: this.styles?.value
+          }
+        )
+
     return this.item.i('scroll').render(
       { default: this.renderList },
-      mergeProps(
-        this.getAttrs(),
-        this.item.binds,
-        {
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      )
+      rootProps
     )
   }
 }

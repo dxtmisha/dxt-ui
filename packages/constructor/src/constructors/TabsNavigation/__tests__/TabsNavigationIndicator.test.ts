@@ -94,6 +94,49 @@ describe('TabsNavigationIndicator', () => {
     indicator.onUnmounted()
   })
 
+  it('should compute RTL-aware initial scrollLeft onMounted when dir="rtl" is active', () => {
+    const { container, itemSecond, indicator } = createFixture('tab-2')
+
+    container.setAttribute('dir', 'rtl')
+    Object.defineProperty(container, 'clientWidth', { value: 400, configurable: true })
+    Object.defineProperty(itemSecond, 'offsetWidth', { value: 100, configurable: true })
+    Object.defineProperty(itemSecond, 'offsetLeft', { value: -140, configurable: true })
+
+    indicator.onMounted()
+    flushAnimationFrames()
+
+    expect(container.scrollLeft).toBe(-440)
+
+    indicator.onUnmounted()
+  })
+
+  it('should compensate inline-start bleed padding in LTR and RTL initial scrollLeft calculations', () => {
+    const { container, itemFirst, indicator } = createFixture('tab-1')
+    document.body.appendChild(container)
+
+    container.style.paddingLeft = '12px'
+    Object.defineProperty(itemFirst, 'offsetLeft', { value: 12, configurable: true })
+
+    indicator.onMounted()
+    flushAnimationFrames()
+    expect(container.scrollLeft).toBe(0)
+    indicator.onUnmounted()
+
+    container.setAttribute('dir', 'rtl')
+    container.style.paddingLeft = '0px'
+    container.style.paddingRight = '12px'
+    Object.defineProperty(container, 'clientWidth', { value: 258, configurable: true })
+    Object.defineProperty(itemFirst, 'offsetWidth', { value: 24, configurable: true })
+    Object.defineProperty(itemFirst, 'offsetLeft', { value: 222, configurable: true })
+
+    indicator.onMounted()
+    flushAnimationFrames()
+    expect(container.scrollLeft).toBe(0)
+
+    indicator.onUnmounted()
+    container.remove()
+  })
+
   it('should animate transition variables and remove the exact same variables after 384ms', async () => {
     const { itemFirst, itemSecond, setActual, indicator } = createFixture('tab-1')
 

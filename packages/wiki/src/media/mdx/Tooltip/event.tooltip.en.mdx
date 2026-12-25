@@ -2,7 +2,7 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 ### `tooltip`
 
-Triggered when the tooltip visibility state finishes opening or closing.
+Triggered when the tooltip visibility state finishes opening or closing. `true` and `false` always come in pairs: if the tooltip is closed before it was shown (for example, the pointer leaves before `delay` ends), no event is sent.
 
 **Parameters:**
 

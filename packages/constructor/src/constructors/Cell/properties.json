@@ -31,7 +31,7 @@
       "#context": {
         "border-bottom-style": "solid",
         "border-bottom-width": "{??borderWidth}",
-        "border-color": "{'??borderColor}"
+        "border-color": "{??borderColor}"
       }
     },
     "group|adaptive": {

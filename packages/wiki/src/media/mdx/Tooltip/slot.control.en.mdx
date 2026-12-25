@@ -2,4 +2,4 @@
 
 > **TooltipControl:**
 > - `open: Ref<boolean>` — reactive open state.
-> - `binds: TooltipControlBinds` — attributes and event listeners (`class`, `onClick`, `onMouseover`, `onMouseout`, and WAI-ARIA attributes `aria-expanded`/`aria-controls` or `aria-describedby`).
+> - `binds: TooltipControlBinds` — attributes and event listeners (`class`, `onClick`, `onFocusin`, `onFocusout`, `onKeydown`, `onMouseover`, `onMouseout`, and WAI-ARIA attributes: `aria-expanded` for an interactive tooltip, `aria-controls` and `aria-describedby` while the tooltip is rendered). Pass all bindings to a focusable element: the tooltip opens on keyboard focus, closes on `Escape` and when the focus leaves, and `Tab` moves the focus into an interactive tooltip. When the control has several focusable elements (a field and its clear button), `Tab` leads into the tooltip from the last of them.

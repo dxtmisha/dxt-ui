@@ -3,6 +3,18 @@
 @mixin mixinTabsNavigation {
   position: relative;
 
+  & > [role="tablist"] {
+    display: grid;
+    grid-auto-flow: column;
+    align-items: inherit;
+    justify-content: inherit;
+    gap: inherit;
+
+    &:focus-visible {
+      outline-style: solid;
+    }
+  }
+
   &--divider {
     &::after {
       content: ' ';

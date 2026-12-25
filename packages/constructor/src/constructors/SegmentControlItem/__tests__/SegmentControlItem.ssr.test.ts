@@ -53,6 +53,7 @@ describe('SegmentControlItem (SSR)', () => {
     expect(typeof document).toBe('undefined')
 
     const storage: Record<string, unknown> = {}
+    ServerStorage.reset()
     ServerStorage.init(() => storage)
 
     const scope = effectScope()
@@ -86,6 +87,7 @@ describe('SegmentControlItem (SSR)', () => {
 
     const renderOnce = async () => {
       const storage: Record<string, unknown> = {}
+      ServerStorage.reset()
       ServerStorage.init(() => storage)
 
       const TestComponent = defineComponent({
@@ -126,7 +128,9 @@ describe('SegmentControlItem (SSR)', () => {
     expect(htmlFirst).toContain('role="tab"')
     expect(htmlFirst).toContain('tabindex="-1"')
     expect(htmlFirst).toContain('data-value="monthly"')
-    expect(htmlFirst).toContain('aria-labelledby="monthly-label"')
+    const labelledbyMatch = htmlFirst.match(/aria-labelledby="monthly-label ([^"]+)"/)
+    expect(labelledbyMatch?.[1]).toBeTruthy()
+    expect(htmlFirst).toContain(`id="${labelledbyMatch?.[1]}"`)
     expect(htmlFirst).toContain('aria-selected="true"')
     expect(htmlFirst).toContain('calendar_month')
     expect(htmlFirst).toContain('Monthly')
@@ -137,6 +141,7 @@ describe('SegmentControlItem (SSR)', () => {
 
   it('should render cleanly in SSR without ripple component (D1SegmentControlItem parity)', async () => {
     const storage: Record<string, unknown> = {}
+    ServerStorage.reset()
     ServerStorage.init(() => storage)
 
     const TestComponent = defineComponent({
@@ -180,6 +185,7 @@ describe('SegmentControlItem (SSR)', () => {
 
     for (const variant of variants) {
       const storage: Record<string, unknown> = {}
+      ServerStorage.reset()
       ServerStorage.init(() => storage)
 
       const TestComponent = defineComponent({

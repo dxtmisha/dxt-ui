@@ -90,7 +90,7 @@ describe('TableItemDesign', () => {
     expect(rootElement.getAttribute('colspan')).toBe('2')
     expect(rootElement.getAttribute('rowspan')).toBe('1')
     expect(rootElement.getAttribute('data-index')).toBe('total')
-    expect(rootElement.getAttribute('aria-selected')).toBe('true')
+    expect(rootElement.getAttribute('aria-selected')).toBeNull()
     expect(rootElement.getAttribute('aria-disabled')).toBeNull()
     expect(rootElement.querySelector('.d1-tableItem__label')?.textContent).toBe('Total')
     expect(rootElement.querySelector('.d1-tableItem__description')?.textContent).toBe('USD')

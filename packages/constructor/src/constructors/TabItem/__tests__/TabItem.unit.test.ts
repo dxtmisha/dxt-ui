@@ -185,6 +185,52 @@ describe('TabItem (unit)', () => {
         expect(tabItem.aria['aria-labelledby']).toBeUndefined()
       })
     })
+
+    it('should include visible badge id in aria-labelledby while excluding dot, hidden, and icon-only badges', () => {
+      const scope = effectScope()
+      cleanups.push(() => scope.stop())
+      const element = ref<HTMLDivElement>()
+      const props: TabItemPropsBasic = reactive({
+        label: 'Analytics',
+        labelId: 'tab-analytics-label',
+        badge: '4'
+      })
+
+      scope.run(() => {
+        const tabItem = new TabItem(props, element, naming)
+        const badgeBinds = tabItem.callInstance('badge', item => item.binds.value)
+
+        expect(badgeBinds?.id).toBeTruthy()
+        expect(tabItem.aria['aria-labelledby']).toBe(`tab-analytics-label ${badgeBinds?.id}`)
+
+        props.badge = { id: 'custom-badge-id', label: '7' }
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-analytics-label custom-badge-id')
+
+        props.badgeAttrs = { id: 'attrs-badge-id' }
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-analytics-label attrs-badge-id')
+
+        props.badgeAttrs = undefined
+        props.badgeDot = true
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-analytics-label')
+
+        props.badgeDot = false
+        props.badge = { dot: true, label: '4' }
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-analytics-label')
+
+        props.badge = { hide: true, label: '4' }
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-analytics-label')
+
+        props.badge = { icon: 'star' }
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-analytics-label')
+
+        props.badge = { icon: 'star', ariaLabel: 'Featured' }
+        expect(tabItem.aria['aria-labelledby']).toBe(`tab-analytics-label ${tabItem.callInstance('badge', item => item.binds.value)?.id}`)
+
+        props.label = undefined
+        props.badge = '4'
+        expect(tabItem.aria['aria-labelledby']).toBeUndefined()
+      })
+    })
   })
 
   describe('Lazy loading & on-demand instantiation', () => {
@@ -265,6 +311,7 @@ describe('TabItem (unit)', () => {
         expect(tabItem.instantiatedItems.badge).toBeUndefined()
         const badgeBinds = tabItem.callInstance('badge', item => item.binds.value)
         expect(tabItem.instantiatedItems.badge).toBeDefined()
+        expect(badgeBinds?.id).toBeTruthy()
         expect(badgeBinds?.overlap).toBe('static')
         expect(badgeBinds?.label).toBe('3')
       })

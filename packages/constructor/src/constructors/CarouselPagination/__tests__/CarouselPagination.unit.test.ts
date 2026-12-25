@@ -151,6 +151,31 @@ describe('CarouselPagination (orchestrator unit)', () => {
       })
     })
 
+    it.each([
+      ['fraction', 5],
+      ['progressbar', 5],
+      ['bullet', 0]
+    ] as const)('should expose %s pagination with %s slides as a group because it has no tabs', (type, count) => {
+      const { instance } = createInstance({ type, count, vertical: true })
+
+      expect(instance.aria).toEqual({
+        'role': 'group',
+        'aria-label': 'Pagination'
+      })
+    })
+
+    it('should name the progress bar and describe its current position', () => {
+      const { instance } = createInstance({ type: 'progressbar', count: 5, selected: 2 })
+
+      expect(instance.ariaProgress).toEqual({
+        'role': 'progressbar',
+        'aria-valuenow': 2,
+        'aria-valuemin': 1,
+        'aria-valuemax': 5,
+        'aria-label': 'Pagination'
+      })
+    })
+
     it('should compute dynamic hide class, percent CSS variable style, and container tag', () => {
       const { instance, props } = createInstance({
         count: 4,

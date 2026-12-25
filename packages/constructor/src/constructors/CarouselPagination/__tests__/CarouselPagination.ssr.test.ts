@@ -142,7 +142,9 @@ describe('CarouselPagination (SSR)', () => {
       template: '[active] / [total]',
       vertical: true
     }))
-    expect(fractionHtml).toContain('aria-orientation="vertical"')
+    expect(fractionHtml).toContain('role="group"')
+    expect(fractionHtml).not.toContain('role="tablist"')
+    expect(fractionHtml).not.toContain('aria-orientation')
     expect(fractionHtml).toContain('aria-live="polite"')
     expect(fractionHtml).toContain('2 / 5')
 

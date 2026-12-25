@@ -238,6 +238,21 @@ const incrementCounter = (): void => {
               :field-label-attrs="{ counterId: 'demo-composed-counter' }"
             />
           </DemoBox>
+          <DemoBox>
+            <D1FieldLabel
+              label="Nickname"
+              for="demo-field-label-name-probe"
+              loading
+              counter-show
+              :counter="5"
+              :maxlength="20"
+            />
+            <input
+              id="demo-field-label-name-probe"
+              class="demo-field-label-page__input"
+              type="text"
+            />
+          </DemoBox>
         </DemoFlex>
       </D1Group>
 

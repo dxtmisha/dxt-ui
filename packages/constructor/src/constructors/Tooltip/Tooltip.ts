@@ -11,6 +11,7 @@ import {
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { DescriptionInclude } from '../../classes/DescriptionInclude'
 import { LabelInclude } from '../../classes/LabelInclude'
+import { TabIndexInclude } from '../../classes/TabIndexInclude'
 import { TeleportInclude } from '../../classes/TeleportInclude'
 
 import { ArrowInclude } from '../Arrow'
@@ -48,6 +49,8 @@ export type TooltipConstructors = {
   status: typeof TooltipStatus
   /** Style manager constructor / Конструктор менеджера стилей */
   style: typeof TooltipStyle
+  /** Focus manager constructor of the tooltip / Конструктор менеджера фокуса тултипа */
+  tabIndex: typeof TabIndexInclude
   /** Teleport manager constructor / Конструктор менеджера телепорта */
   teleport: typeof TeleportInclude
 }
@@ -99,7 +102,8 @@ export class Tooltip extends DesignLogicAbstract<
         () => this.i('classesData'),
         () => this.i('open'),
         () => this.i('status'),
-        () => this.i('style')
+        () => this.i('style'),
+        () => this.i('tabIndex')
       ]
     },
     label: {
@@ -145,6 +149,10 @@ export class Tooltip extends DesignLogicAbstract<
         this.element,
         this.naming
       ]
+    },
+    tabIndex: {
+      item: TabIndexInclude,
+      parameters: () => [this.element]
     },
     teleport: {
       item: TeleportInclude
@@ -219,6 +227,8 @@ export class Tooltip extends DesignLogicAbstract<
       id: this.i('classesData').getIdItem(),
       onMouseover: event.onMouseoverTooltip,
       onMouseout: event.onMouseout,
+      onFocusout: event.onFocusout,
+      onKeydown: event.onKeydownTooltip,
       onTransitionend: event.onTransitionend,
       ...this.aria
     }
@@ -236,21 +246,28 @@ export class Tooltip extends DesignLogicAbstract<
     const data = {
       class: classesData.getControl(),
       onClick: event.onClick,
+      onFocusin: event.onFocusin,
+      onFocusout: event.onFocusout,
+      onKeydown: event.onKeydown,
       onMouseover: event.onMouseover,
       onMouseout: event.onMouseout
     }
+    const status = this.i('status')
+    // The references are added only while the element exists, otherwise they point to nothing
+    const idItem = status.isShow() ? classesData.getIdItem() : undefined
 
     if (this.props.interactive) {
       return {
         ...data,
-        ...AriaStaticInclude.expanded(this.i('status').open.value),
-        ...AriaStaticInclude.controls(classesData.getIdItem())
+        ...AriaStaticInclude.expanded(status.open.value),
+        ...AriaStaticInclude.controls(idItem),
+        ...AriaStaticInclude.describedby(idItem)
       }
     }
 
     return {
       ...data,
-      ...AriaStaticInclude.describedby(classesData.getIdItem())
+      ...AriaStaticInclude.describedby(idItem)
     }
   }
 

@@ -274,7 +274,7 @@ describe('TableRecord (Integration)', () => {
     await nextTick()
     expect(row.getAttribute('aria-selected')).toBe('true')
     expect(row.getAttribute('aria-disabled')).toBe('true')
-    expect(cells[0]?.getAttribute('aria-selected')).toBe('true')
+    expect(cells[0]?.getAttribute('aria-selected')).toBeNull()
     expect(cells[0]?.getAttribute('aria-disabled')).toBe('true')
 
     props.selected = false

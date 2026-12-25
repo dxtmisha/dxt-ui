@@ -104,6 +104,32 @@ describe('TooltipClassesData', () => {
     })
   })
 
+  describe('findFocusableControl', () => {
+    it('should return the first or the last element of the control that can receive the focus', () => {
+      const control = document.createElement('div')
+      control.className = classesData.getControl()
+      control.innerHTML = '<input><button></button><button disabled></button><input type="hidden">'
+        + '<button style="display: none"></button><button tabindex="-1"></button>'
+      document.body.appendChild(control)
+
+      control.querySelectorAll('button').forEach((button) => {
+        button.checkVisibility = () => button.style.display !== 'none'
+      })
+
+      expect(classesData.findFocusableControl()).toBe(control.querySelector('input'))
+      expect(classesData.findFocusableControl(true)).toBe(control.querySelector('button'))
+    })
+
+    it('should return the control itself when nothing inside it can receive the focus', () => {
+      const control = document.createElement('button')
+      control.className = classesData.getControl()
+      document.body.appendChild(control)
+
+      expect(classesData.findFocusableControl()).toBe(control)
+      expect(classesData.findFocusableControl(true)).toBe(control)
+    })
+  })
+
   describe('SSR safety and non-DOM runtime behavior', () => {
     it('should return undefined from DOM lookup methods when isDomRuntime() is false', () => {
       const controlElement = document.createElement('div')

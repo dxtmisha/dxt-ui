@@ -205,6 +205,17 @@ describe('TabsNavigation (SSR)', () => {
     expect(htmlFirst).toContain('aria-selected="true"')
     expect(htmlFirst).toContain('Overview')
     expect(htmlFirst).toContain('Analytics')
+
+    // Slotted leading/trailing content must sit outside role="tablist"
+    const leadingIndex = htmlFirst.indexOf('ssr-leading')
+    const tablistIndex = htmlFirst.indexOf('role="tablist"')
+    const trailingIndex = htmlFirst.indexOf('ssr-trailing')
+    const firstTabIndex = htmlFirst.indexOf('data-value="overview"')
+
+    expect(leadingIndex).toBeGreaterThan(-1)
+    expect(tablistIndex).toBeGreaterThan(leadingIndex)
+    expect(firstTabIndex).toBeGreaterThan(tablistIndex)
+    expect(trailingIndex).toBeGreaterThan(firstTabIndex)
   })
 
   it('should render all TabsNavigation edge variants cleanly in SSR', async () => {

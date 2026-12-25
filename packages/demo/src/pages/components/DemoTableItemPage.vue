@@ -12,6 +12,9 @@ const isLabelClamped = ref<boolean>(true)
 const isSkeletonActive = ref<boolean>(true)
 const isMountedDemo = ref<boolean>(true)
 
+const stickyColumns = [1, 2, 3, 4, 5, 6]
+const stickyRows = Array.from({ length: 20 }, (_, index) => index + 1)
+
 const clampText = 'Long description text inside a table cell to verify two-line clamping behavior without breaking the layout across narrow and wide viewports.'
 const boundaryUnbroken = 'SuperLongUnbrokenIdentifierWithoutAnySpaces_0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 </script>
@@ -112,6 +115,14 @@ const boundaryUnbroken = 'SuperLongUnbrokenIdentifierWithoutAnySpaces_0123456789
                 disabled
                 index="state-combined"
               />
+              <D1TableItem
+                label="Header Cell"
+                description="tag='th': announces aria-selected"
+                tag="th"
+                scope="row"
+                :selected="isSelectedState"
+                index="state-header"
+              />
             </tr>
           </tbody>
         </table>
@@ -151,29 +162,53 @@ const boundaryUnbroken = 'SuperLongUnbrokenIdentifierWithoutAnySpaces_0123456789
       </D1Group>
 
       <D1Group label="Sticky Positioning (stickyTop & stickyLeft)">
-        <div class="demo-table-item-page__scroll">
+        <p>Scroll down and sideways: the corner and the header row must stay readable above the body cells.</p>
+        <div class="demo-table-item-page__scroll" tabindex="0" role="region" aria-label="Pinned header and column">
           <table class="demo-table-item-page__wide-table" aria-label="Sticky positioning examples">
             <tbody>
               <tr>
                 <D1TableItem label="Pinned Corner" sticky-top sticky-left index="corner"/>
-                <D1TableItem label="Pinned Top 1" sticky-top index="top-1"/>
-                <D1TableItem label="Pinned Top 2" sticky-top index="top-2"/>
-                <D1TableItem label="Pinned Top 3" sticky-top index="top-3"/>
-                <D1TableItem label="Pinned Top 4" sticky-top index="top-4"/>
+                <D1TableItem
+                  v-for="column in stickyColumns"
+                  :key="column"
+                  :label="`Pinned Top ${column}`"
+                  :selected="column === 2 || undefined"
+                  sticky-top
+                  :index="`top-${column}`"
+                />
               </tr>
-              <tr>
-                <D1TableItem label="Pinned Left A" sticky-left index="left-a"/>
-                <D1TableItem label="Scrollable Data A1" index="a1"/>
-                <D1TableItem label="Scrollable Data A2" index="a2"/>
-                <D1TableItem label="Scrollable Data A3" index="a3"/>
-                <D1TableItem label="Scrollable Data A4" index="a4"/>
+              <tr v-for="row in stickyRows" :key="row">
+                <D1TableItem
+                  :label="`Pinned Left ${row}`"
+                  :description="row === 3 ? 'selected' : row === 5 ? 'disabled' : undefined"
+                  :selected="row === 3 || undefined"
+                  :disabled="row === 5"
+                  sticky-left
+                  :index="`left-${row}`"
+                />
+                <D1TableItem
+                  v-for="column in stickyColumns"
+                  :key="column"
+                  :label="`Scrollable Data ${row}-${column}`"
+                  :selected="row === 7 || undefined"
+                  :index="`cell-${row}-${column}`"
+                />
               </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Header row pinned alone (stickyTop without stickyLeft): body text must not show through it.</p>
+        <div class="demo-table-item-page__scroll" tabindex="0" role="region" aria-label="Pinned header only">
+          <table class="demo-table-item-page__table" aria-label="Sticky top only example">
+            <tbody>
               <tr>
-                <D1TableItem label="Pinned Left B" sticky-left index="left-b"/>
-                <D1TableItem label="Scrollable Data B1" index="b1"/>
-                <D1TableItem label="Scrollable Data B2" index="b2"/>
-                <D1TableItem label="Scrollable Data B3" index="b3"/>
-                <D1TableItem label="Scrollable Data B4" index="b4"/>
+                <D1TableItem label="Header A" sticky-top/>
+                <D1TableItem label="Header B" sticky-top align="right"/>
+              </tr>
+              <tr v-for="row in stickyRows" :key="row">
+                <D1TableItem :label="`Body text ${row}`"/>
+                <D1TableItem :label="`Value ${row}`" align="right"/>
               </tr>
             </tbody>
           </table>
@@ -273,12 +308,12 @@ const boundaryUnbroken = 'SuperLongUnbrokenIdentifierWithoutAnySpaces_0123456789
 
   &__scroll {
     max-inline-size: min(100%, 36rem);
-    max-block-size: 6rem;
+    max-block-size: 12rem;
     overflow: auto;
   }
 
   &__wide-table {
-    min-width: 720px;
+    min-width: 960px;
     border-spacing: 0;
   }
 

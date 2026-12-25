@@ -30,7 +30,7 @@ export type TableItemPropsBasic = LabelProps
   & DescriptionProps
   & SkeletonPropsInclude
   & {
-    /** Value of the table cell / Значение ячейки таблицы */
+    /** Value of the table cell, rendered as `data-value` / Значение ячейки таблицы, выводится как `data-value` */
     value?: string
 
     /** Tag name of the table cell / Имя тега ячейки таблицы */
@@ -42,7 +42,7 @@ export type TableItemPropsBasic = LabelProps
     /** Number of rows the cell should span / Количество объединяемых строк для ячейки */
     rowspan?: string | number
 
-    /** Unique rendering key / Уникальный ключ рендеринга */
+    /** Rendering key of the cell element / Ключ рендеринга элемента ячейки */
     keyItem?: string
 
     /** Column/field index name / Имя индекса колонки/поля */

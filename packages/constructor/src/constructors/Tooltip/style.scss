@@ -21,6 +21,9 @@
 
   z-index: 999999;
 
+  @include ui.wrapAnywhere;
+  @include ui.forcedColorsSurface;
+
   &--top {
     @include ui.initByCustom('origin', 150%);
   }
@@ -41,6 +44,10 @@
     transform: none;
     transition: opacity ui.v('d.sys.transitionDuration.xs') linear,
     transform ui.v('d.sys.transitionDuration.sm') ui.v('d.sys.transitionFunction.deceleration');
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 1ms;
+    }
   }
 
   &--embedded {

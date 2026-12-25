@@ -188,10 +188,10 @@ export class CellInclude extends ComponentIncludeAbstract<
       superBinds,
       getObjectNoUndefined({
         label: props.label,
-        labelId: props.labelId ?? (superBinds.labelId as string | undefined),
+        labelId: props.labelId,
 
         description: props.description,
-        descriptionId: props.descriptionId ?? (superBinds.descriptionId as string | undefined),
+        descriptionId: props.descriptionId,
 
         caption: props.caption,
         captionDecorative: props.captionDecorative,

@@ -1,15 +1,27 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinCell {
+  box-sizing: border-box;
   position: relative;
   display: flex;
   align-items: center;
 
   color: inherit;
+  background-color: transparent;
   text-decoration: none;
+  border-width: 0;
 
   @include ui.hover {
     text-decoration: none;
+  }
+
+  &:where(button) {
+    width: 100%;
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    appearance: none;
   }
 
   &__context {
@@ -99,14 +111,6 @@
 
   &--disabled {
     @include ui.forcedColorsDisabled;
-  }
-
-  &--dividerLabel {
-    &__context {
-      border-bottom-style: solid;
-      border-bottom-width: ui.v('??borderWidth');
-      @include ui.borderColor(ui.v('??borderColor'));
-    }
   }
 
   @at-root {

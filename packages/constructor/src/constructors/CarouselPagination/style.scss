@@ -27,6 +27,10 @@
     transition-property: width, height;
     transition-duration: ui.v('d.sys.transitionDuration.sm');
     transition-timing-function: ui.v('d.sys.transitionFunction.emphasized');
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
   }
 
   &--type {

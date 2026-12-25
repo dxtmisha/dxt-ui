@@ -143,9 +143,40 @@ export class CarouselPagination extends DesignLogicAbstract<
    * @returns ARIA attributes dictionary / словарь ARIA-атрибутов
    */
   get aria(): AriaList {
+    const label = AriaStaticInclude.label(this.i('text').pagination)
+
+    // A tablist has to own tabs, so the displays without items are exposed as a group
+    if (!CarouselPaginationItems.isItems(this.props)) {
+      return {
+        ...AriaStaticInclude.role('group'),
+        ...label
+      }
+    }
+
     return {
       ...AriaStaticInclude.role('tablist'),
       ...AriaStaticInclude.orientation(this.props.vertical ? 'vertical' : 'horizontal'),
+      ...label
+    }
+  }
+
+  /**
+   * Returns ARIA attributes for the progress bar of the `progressbar` display type.
+   *
+   * Возвращает ARIA-атрибуты полосы прогресса для типа отображения `progressbar`.
+   * @returns ARIA attributes dictionary / словарь ARIA-атрибутов
+   */
+  get ariaProgress(): AriaList {
+    const selectedInstance = this.i('selected')
+    const total = selectedInstance.total.value
+
+    return {
+      ...AriaStaticInclude.role('progressbar'),
+      ...AriaStaticInclude.valueMinMax(
+        total > 0 ? selectedInstance.item.value : 0,
+        total > 0 ? 1 : 0,
+        total
+      ),
       ...AriaStaticInclude.label(this.i('text').pagination)
     }
   }

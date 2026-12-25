@@ -32,6 +32,33 @@ export class TooltipPosition {
   }
 
   /**
+   * Checks whether the control is located inside the container.
+   *
+   * Проверяет, находится ли элемент управления внутри контейнера.
+   * @param container element to check / проверяемый элемент
+   * @returns true if the container holds the control / true, если контейнер содержит элемент управления
+   */
+  isControlInside(container: Node): boolean {
+    const control = this.classesData().findControl()
+
+    return Boolean(control && container.contains(control))
+  }
+
+  /**
+   * Checks whether the target belongs to the tooltip or its control.
+   *
+   * Проверяет, относится ли цель к тултипу или его элементу управления.
+   * @param target element to check / проверяемый элемент
+   * @returns true if the target is a part of the component / true, если цель является частью компонента
+   */
+  isOwnElement(target: EventTarget | null): boolean {
+    return Boolean(
+      this.classesData().findControlByTarget(target)
+      || (target instanceof Node && this.element.value?.contains(target))
+    )
+  }
+
+  /**
    * Update all sizes.
    *
    * Обновить все размеры.
@@ -70,6 +97,20 @@ export class TooltipPosition {
         y,
         shift
       )
+    }
+  }
+
+  /**
+   * Returns the focus to the control if the focus is inside the tooltip.
+   *
+   * Возвращает фокус на элемент управления, если фокус находится внутри тултипа.
+   */
+  restoreFocus(): void {
+    if (
+      isDomRuntime()
+      && this.element.value?.contains(document.activeElement)
+    ) {
+      this.classesData().findFocusableControl()?.focus({ preventScroll: true })
     }
   }
 

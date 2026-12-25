@@ -2,7 +2,12 @@ import {
   type ConstrBind,
   type ConstrClassObject,
   type ConstrItems,
-  DesignLogicAbstract
+  DesignLogicAbstract,
+  getElementId,
+  isFilled,
+  isFilledOrNumber,
+  isObjectNotArray,
+  isString
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -55,6 +60,9 @@ export class TabItem extends DesignLogicAbstract<
   TabItemPropsBasic,
   TabItemConstructors
 > {
+  /** Default badge element identifier / Идентификатор элемента бейджа по умолчанию */
+  protected readonly badgeIdDefault = getElementId()
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<TabItemConstructors> = {
     badge: {
@@ -64,9 +72,10 @@ export class TabItem extends DesignLogicAbstract<
         this.props,
         this.naming,
         this.components,
-        {
+        () => ({
+          id: this.getBadgeId(),
           overlap: 'static'
-        }
+        })
       ]
     },
     enabled: {
@@ -146,12 +155,15 @@ export class TabItem extends DesignLogicAbstract<
    * @returns list of ARIA attributes / список ARIA-атрибутов
    */
   get aria(): AriaList {
+    const labelId = this.callInstance('label', item => (item.is ? item.id : undefined))
+    const labelledby = labelId && this.hasVisibleBadgeLabel()
+      ? `${labelId} ${this.getBadgeId()}`
+      : labelId
+
     const aria: AriaList = {
       tabindex: this.props.tabindex ?? -1,
       ...AriaStaticInclude.role(this.props.role),
-      ...AriaStaticInclude.labelledby(
-        this.callInstance('label', item => (item.is ? item.id : undefined))
-      ),
+      ...AriaStaticInclude.labelledby(labelledby),
       ...AriaStaticInclude.selected(Boolean(this.props.selected)),
       ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
     }
@@ -211,5 +223,86 @@ export class TabItem extends DesignLogicAbstract<
     }
 
     return 'button'
+  }
+
+  /**
+   * Checks whether a visible non-dot badge with textual label or accessible `ariaLabel` is configured.
+   * Used to include the badge ID in `aria-labelledby` so visible badge text aligns with the tab's accessible name.
+   *
+   * Проверяет, задан ли видимый бейдж (не в режиме точки) с текстовой меткой или `ariaLabel`.
+   * Используется для включения ID бейджа в `aria-labelledby`, чтобы видимый текст бейджа учитывался в доступном имени вкладки.
+   * @returns true if visible badge label exists / true, если задан видимый текст или ariaLabel бейджа
+   */
+  protected hasVisibleBadgeLabel(): boolean {
+    if (
+      !BadgeInclude.is(this.props)
+      || this.props.badgeDot
+    ) {
+      return false
+    }
+
+    const badge = this.props.badge
+    const badgeAttrs = this.props.badgeAttrs
+
+    if (
+      badgeAttrs?.hide
+      || badgeAttrs?.dot
+    ) {
+      return false
+    }
+
+    if (isObjectNotArray(badge)) {
+      if (
+        (badge.hide && badgeAttrs?.hide !== false)
+        || (badge.dot && badgeAttrs?.dot !== false)
+      ) {
+        return false
+      }
+
+      return Boolean(
+        isFilledOrNumber(badge.label)
+        || isFilledOrNumber(badgeAttrs?.label)
+        || isFilled(badge.ariaLabel)
+        || isFilled(badgeAttrs?.ariaLabel)
+      )
+    }
+
+    return Boolean(
+      isFilledOrNumber(badge)
+      || isFilledOrNumber(badgeAttrs?.label)
+      || isFilled(badgeAttrs?.ariaLabel)
+    )
+  }
+
+  /**
+   * Resolves badge element identifier, honoring explicit overrides (`badgeAttrs.id`, `badge.id`)
+   * before falling back to the generated SSR-safe identifier.
+   *
+   * Разрешает идентификатор элемента бейджа, учитывая явные переопределения (`badgeAttrs.id`, `badge.id`)
+   * и иначе возвращая сгенерированный SSR-безопасный идентификатор.
+   * @returns badge element ID / идентификатор элемента бейджа
+   */
+  protected getBadgeId(): string {
+    const attrsId = this.props.badgeAttrs?.id
+
+    if (
+      isString(attrsId)
+      && isFilled(attrsId, true)
+    ) {
+      return attrsId
+    }
+
+    if (isObjectNotArray(this.props.badge)) {
+      const badgeId = this.props.badge.id
+
+      if (
+        isString(badgeId)
+        && isFilled(badgeId, true)
+      ) {
+        return badgeId
+      }
+    }
+
+    return this.badgeIdDefault
   }
 }

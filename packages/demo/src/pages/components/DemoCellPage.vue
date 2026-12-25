@@ -301,10 +301,22 @@ const switchDynamicPayload = async (): Promise<void> => {
           @click-lite="handleBlockedClick"
         />
         <D1Cell
+          label="Blocked Disabled Link"
+          description="A link must not open while disabled"
+          href="#blocked-link"
+          disabled
+        />
+        <D1Cell
           label="Blocked Readonly Link"
           description="A link must not open while readonly"
           to="/"
           readonly
+        />
+        <D1Cell
+          label="Blocked Loading Link"
+          description="A link must not open while loading"
+          to="/"
+          loading
         />
         <DemoValue label="Blocked Click Count" :value="blockedClickCount"/>
       </D1Group>
@@ -404,14 +416,43 @@ const switchDynamicPayload = async (): Promise<void> => {
       </D1Group>
 
       <D1Group label="Dividers & Divider Labels (All 12)">
+        <DemoBox>
+          <D1Cell
+            v-for="itemIndex in 3"
+            :key="`divider-active-${itemIndex}`"
+            :label="`Divider Enabled Item ${itemIndex}`"
+            description="Consecutive cell with divider enabled (default)"
+            divider
+          />
+        </DemoBox>
+        <DemoBox>
+          <D1Cell
+            v-for="itemIndex in 3"
+            :key="`divider-disabled-${itemIndex}`"
+            :label="`Divider Disabled Item ${itemIndex}`"
+            description="Consecutive cell with divider turned off"
+            :divider="false"
+          />
+        </DemoBox>
+        <DemoBox>
+          <D1Cell
+            v-for="itemIndex in 3"
+            :key="`divider-label-${itemIndex}`"
+            :label="`Divider Label Item ${itemIndex}`"
+            description="Context underline aligned with label text (without icon)"
+            icon="folder"
+            :divider="false"
+            divider-label="always"
+          />
+        </DemoBox>
         <D1Cell
           label="Default Divider"
-          description="Bottom border divider active by default"
+          description="Top border divider between consecutive active cells by default"
           divider
         />
         <D1Cell
           label="Disabled Divider"
-          description="Bottom border divider turned off"
+          description="Divider turned off"
           :divider="false"
         />
         <D1Cell
@@ -499,27 +540,39 @@ const switchDynamicPayload = async (): Promise<void> => {
           description="Explicit labelId and descriptionId attributes for assistive technologies"
           label-id="demo-cell-custom-label"
           description-id="demo-cell-custom-description"
-          aria-labelledby="demo-cell-custom-label"
           aria-describedby="demo-cell-custom-description"
           dynamic
         />
-        <D1Cell
-          label="Role List Item"
-          description="Explicit ARIA role set to listitem"
-          role="listitem"
-        />
-        <D1Cell
-          label="Role Menu Item"
-          description="Explicit ARIA role set to menuitem"
-          role="menuitem"
-          dynamic
-        />
-        <D1Cell
-          label="Role Option"
-          description="Explicit ARIA role set to option"
-          role="option"
-          dynamic
-        />
+        <div role="list">
+          <D1Cell
+            label="Role List Item"
+            description="Explicit ARIA role set to listitem"
+            role="listitem"
+          />
+        </div>
+        <div role="menu">
+          <D1Cell
+            label="Role Menu Item"
+            description="Explicit ARIA role set to menuitem"
+            role="menuitem"
+            dynamic
+          />
+        </div>
+        <div role="listbox" aria-label="Cell options">
+          <D1Cell
+            label="Role Option"
+            description="Explicit ARIA role set to option"
+            role="option"
+            dynamic
+          />
+          <D1Cell
+            label="Selected Role Option"
+            description="Selected option with aria-selected"
+            role="option"
+            selected
+            dynamic
+          />
+        </div>
       </D1Group>
 
       <D1Group label="Events & Expose Methods">

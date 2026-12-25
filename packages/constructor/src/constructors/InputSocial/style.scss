@@ -1,5 +1,21 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinInputSocial {
+  #{ui.c('?field__prefix')},
+  #{ui.c('?field__suffix')} {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
 
+  [dir="rtl"] &,
+  .dir-rtl & {
+    &:not(#{ui.c('?field--align--center')}):not(#{ui.c('?field--align--left')}) {
+      #{ui.c('?mask--dir--ltr')} {
+        #{ui.c('?mask__input')},
+        #{ui.c('?mask__character')} {
+          text-align: right;
+        }
+      }
+    }
+  }
 }

@@ -1,5 +1,6 @@
 export * from './CarouselPagination'
 export * from './CarouselPaginationDesign'
+export * from './CarouselPaginationDynamic'
 export * from './CarouselPaginationFocus'
 export * from './CarouselPaginationItems'
 export * from './CarouselPaginationSelected'

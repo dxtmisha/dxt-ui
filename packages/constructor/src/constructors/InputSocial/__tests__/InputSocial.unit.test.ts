@@ -71,8 +71,14 @@ describe('InputSocial (Unit)', () => {
 
     expect(instance.hasInstance('form')).toBe(true)
     expect(instance.binds.value).toBe('dxtmisha')
+    expect(instance.binds.dir).toBe('ltr')
     expect(instance.bindsMask.mask).toBeTruthy()
     expect(instance.bindsMask.maskVisible).toBe(false)
+    expect(instance.bindsMask.maskAttrs).toEqual({ dir: 'ltr' })
+
+    props.socialType = undefined
+    expect(instance.binds.dir).toBeUndefined()
+    expect(instance.bindsMask.maskAttrs).toBeUndefined()
 
     scope.stop()
   })

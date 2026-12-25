@@ -166,14 +166,10 @@ describe('TableFlexItem (Logic Orchestrator)', () => {
         expect(item.aria).toEqual({ role: 'cell' })
 
         props.selected = true
-        expect(item.aria).toEqual({
-          'aria-selected': 'true',
-          'role': 'cell'
-        })
+        expect(item.aria).toEqual({ role: 'cell' })
 
         props.disabled = true
         expect(item.aria).toEqual({
-          'aria-selected': 'true',
           'aria-disabled': 'true',
           'role': 'cell'
         })
@@ -202,7 +198,6 @@ describe('TableFlexItem (Logic Orchestrator)', () => {
           'data-colspan': 0,
           'data-rowspan': '2',
           'data-index': 0,
-          'aria-selected': 'true',
           'role': 'cell'
         })
         expect('colspan' in item.binds).toBe(false)
@@ -216,7 +211,6 @@ describe('TableFlexItem (Logic Orchestrator)', () => {
           'data-colspan': '3',
           'data-rowspan': 4,
           'data-index': 'price',
-          'aria-selected': 'true',
           'aria-disabled': 'true',
           'role': 'cell'
         })
@@ -266,7 +260,7 @@ describe('TableFlexItem (Logic Orchestrator)', () => {
         expect(second.tag).toBe('div')
         expect(first.binds['data-colspan']).toBe(2)
         expect(second.binds['data-colspan']).toBeUndefined()
-        expect(first.aria['aria-selected']).toBe('true')
+        expect(first.aria['aria-selected']).toBeUndefined()
         expect(second.aria['aria-selected']).toBeUndefined()
       })
 

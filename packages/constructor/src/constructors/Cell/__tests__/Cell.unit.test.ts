@@ -197,6 +197,14 @@ describe('Cell (unit)', () => {
       const cellWithSkeleton = new InspectableCell(reactive({ isSkeleton: true }), element, naming)
       expect(cellWithSkeleton.callInstance('skeleton', item => item)).toBeDefined()
       expect(cellWithSkeleton.hasInstance('skeleton')).toBe(true)
+
+      const staticCell = new InspectableCell(reactive({ dynamic: false }), element, naming)
+      expect(staticCell.callInstance('ripple', item => item)).toBeUndefined()
+      expect(staticCell.hasInstance('ripple')).toBe(false)
+
+      const dynamicCell = new InspectableCell(reactive({ dynamic: true }), element, naming)
+      expect(dynamicCell.callInstance('ripple', item => item)).toBeDefined()
+      expect(dynamicCell.hasInstance('ripple')).toBe(true)
     })
 
     scope.stop()

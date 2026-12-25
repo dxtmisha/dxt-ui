@@ -42,9 +42,24 @@
       }
     }
     
+    &--stickyTop {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{1});
+      
+      &.d1-tableFlexItem--selected {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.gradient('init');
+        @include ui.paletteGradient(#{var(--d1-sys-palette-primaryVariant)});
+      }
+    }
+    
     &--stickyLeft {
       @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
       @include ui.backgroundOpacity(#{1});
+      
+      &.d1-tableFlexItem--selected {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.gradient('init');
+        @include ui.paletteGradient(#{var(--d1-sys-palette-primaryVariant)});
+      }
     }
   }
   // :style [!] System label / Системная метка

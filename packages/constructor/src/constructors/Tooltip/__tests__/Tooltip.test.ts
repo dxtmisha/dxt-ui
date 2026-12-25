@@ -254,3 +254,179 @@ describe('Tooltip (integration)', () => {
     expect(document.body.querySelector('.d1-tooltip')).not.toBeNull()
   })
 })
+
+describe('Tooltip (keyboard and dismissal)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      callback(0)
+      return 1
+    })
+    vi.stubGlobal('cancelAnimationFrame', vi.fn())
+    // jsdom has no layout, so every element would be reported as hidden
+    Object.defineProperty(Element.prototype, 'checkVisibility', { configurable: true, value: () => true })
+  })
+
+  afterEach(() => {
+    cleanups.splice(0).reverse().forEach(cleanup => cleanup())
+    document.body.innerHTML = ''
+    delete (Element.prototype as Partial<Element>).checkVisibility
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+  })
+
+  function mountWithLink(initialProps: Partial<TooltipProps> = {}) {
+    const mounted = mountTooltip(
+      { label: 'Hint', ...initialProps },
+      {
+        control: (control: TooltipControl) => h('button', { ...control.binds, type: 'button' }, 'Trigger'),
+        body: () => h('a', { href: '#details' }, 'Details')
+      }
+    )
+    const outside = document.createElement('button')
+    document.body.appendChild(outside)
+
+    return { ...mounted, button: mounted.container.querySelector('button') as HTMLButtonElement, outside }
+  }
+
+  async function settle(time: number = 640) {
+    await nextTick()
+    await nextTick()
+    await vi.advanceTimersByTimeAsync(time)
+    await nextTick()
+  }
+
+  function findTooltip(): HTMLElement | null {
+    return document.body.querySelector('.d1-tooltip')
+  }
+
+  function pressKey(element: Element, key: string, shiftKey: boolean = false): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true })
+    element.dispatchEvent(event)
+
+    return event
+  }
+
+  it('should open on keyboard focus and link the description only while the tooltip exists', async () => {
+    const { button } = mountWithLink()
+    expect(button.hasAttribute('aria-describedby')).toBe(false)
+    expect(button.hasAttribute('aria-controls')).toBe(false)
+
+    button.focus()
+    await settle()
+
+    const id = findTooltip()?.getAttribute('id')
+    expect(findTooltip()?.classList.contains('d1-tooltip--show')).toBe(true)
+    expect(button.getAttribute('aria-describedby')).toBe(id)
+    expect(button.getAttribute('aria-controls')).toBe(id)
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('should close by Escape and keep the focus on the control', async () => {
+    const { button } = mountWithLink()
+    button.focus()
+    await settle()
+
+    const event = pressKey(button, 'Escape')
+    await settle()
+
+    expect(event.defaultPrevented).toBe(true)
+    expect(findTooltip()).toBeNull()
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('should close when the focus leaves the control and the tooltip', async () => {
+    const { button, outside } = mountWithLink()
+    button.focus()
+    await settle()
+
+    outside.focus()
+    await settle()
+
+    expect(findTooltip()).toBeNull()
+  })
+
+  it('should move the focus into an interactive tooltip and back by Tab', async () => {
+    const { button } = mountWithLink()
+    button.focus()
+    await settle()
+
+    const forward = pressKey(button, 'Tab')
+    const link = findTooltip()?.querySelector('a') as HTMLAnchorElement
+    expect(forward.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(link)
+
+    const backward = pressKey(link, 'Tab', true)
+    await settle()
+    expect(backward.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(button)
+    expect(findTooltip()).not.toBeNull()
+
+    link.focus()
+    const leave = pressKey(link, 'Tab')
+    expect(leave.defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('should return the focus to the control when Escape closes a tooltip that holds it', async () => {
+    const { button } = mountWithLink()
+    button.focus()
+    await settle()
+    pressKey(button, 'Tab')
+
+    pressKey(document.activeElement as Element, 'Escape')
+    await settle()
+
+    expect(document.activeElement).toBe(button)
+    expect(findTooltip()).toBeNull()
+  })
+
+  it('should not move the focus into a non-interactive tooltip', async () => {
+    const { button } = mountWithLink({ interactive: false })
+    button.focus()
+    await settle()
+
+    expect(pressKey(button, 'Tab').defaultPrevented).toBe(false)
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('should close by pressing outside and stay open for presses on itself and the control', async () => {
+    const { button, outside } = mountWithLink()
+    button.focus()
+    await settle()
+
+    findTooltip()?.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    button.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await settle()
+    expect(findTooltip()).not.toBeNull()
+
+    outside.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await settle()
+    expect(findTooltip()).toBeNull()
+  })
+
+  it('should leave a tooltip opened by the open property to its owner on outside presses', async () => {
+    const { outside } = mountWithLink({ open: true })
+    await settle()
+
+    outside.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await settle()
+
+    expect(findTooltip()).not.toBeNull()
+  })
+
+  it('should close when a container of the control is scrolled, not an unrelated one', async () => {
+    const { button, container, outside } = mountWithLink()
+    button.focus()
+    await settle()
+
+    outside.dispatchEvent(new Event('scroll'))
+    await settle()
+    expect(findTooltip()).not.toBeNull()
+
+    container.dispatchEvent(new Event('scroll'))
+    await settle()
+    expect(findTooltip()).toBeNull()
+  })
+})

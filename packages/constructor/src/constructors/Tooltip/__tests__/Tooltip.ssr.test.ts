@@ -71,15 +71,25 @@ describe('Tooltip (SSR integration)', () => {
 
     expect(html).toContain('<button')
     expect(html).toContain('aria-expanded="false"')
-    expect(html).toContain('aria-controls="tooltip--')
+    expect(html).not.toContain('aria-controls')
+    expect(html).not.toContain('aria-describedby')
     expect(html).not.toContain('SSR tooltip')
     expect(context.teleports).toBeUndefined()
   })
 
-  it('should render non-interactive control with aria-describedby', async () => {
-    const { html } = await renderTooltip({
+  it('should render non-interactive control with aria-describedby only with the tooltip in the markup', async () => {
+    const closed = await renderTooltip({
       label: 'Hint',
       interactive: false
+    })
+
+    expect(closed.html).not.toContain('aria-describedby')
+
+    const { html } = await renderTooltip({
+      label: 'Hint',
+      interactive: false,
+      inDom: true,
+      embedded: true
     })
 
     expect(html).toContain('aria-describedby="tooltip--')

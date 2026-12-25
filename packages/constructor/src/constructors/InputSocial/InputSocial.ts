@@ -250,6 +250,7 @@ export class InputSocial extends DesignLogicAbstract<
     return mergeProps(
       this.i('attributes').listForInput,
       {
+        dir: this.data.value ? 'ltr' : undefined,
         value: this.i('value').item.value,
         onFocus: event.onFocus,
         onBlur: event.onBlur,
@@ -268,7 +269,13 @@ export class InputSocial extends DesignLogicAbstract<
     return {
       ...this.props,
       mask: this.data.value?.mask,
-      maskVisible: false
+      maskVisible: false,
+      maskAttrs: this.data.value
+        ? {
+            dir: 'ltr',
+            ...this.props.maskAttrs
+          }
+        : this.props.maskAttrs
     }
   }
 }

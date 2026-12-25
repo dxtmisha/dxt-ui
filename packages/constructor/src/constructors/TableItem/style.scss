@@ -3,6 +3,14 @@
 @mixin mixinTableItem {
   border: none;
 
+  &--selected {
+    @include ui.forcedColorsSelected;
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+  }
+
   &--align {
     &--left {
       @include ui.textAlign('left');
@@ -46,6 +54,7 @@
   &--labelClamp {
     @include ui.subclass('label') {
       @include ui.clamp(2);
+      @include ui.wrapAnywhere;
     }
   }
 
@@ -59,5 +68,9 @@
     position: sticky;
     @include ui.left(ui.v('??sys.sticky.left', 0));
     z-index: 16;
+  }
+
+  &--stickyTop#{&}--stickyLeft {
+    z-index: 20;
   }
 }

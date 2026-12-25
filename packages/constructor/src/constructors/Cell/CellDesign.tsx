@@ -73,6 +73,72 @@ export class CellDesign<
   }
 
   /**
+   * Renders the text context container containing label, caption, and description.
+   *
+   * Рендерит контейнер текстового контекста, содержащий метку, подпись и описание.
+   * @returns array of virtual nodes (VNode) / массив виртуальных узлов (VNode)
+   */
+  readonly renderContext = (): VNode[] => {
+    const children: VNode[] = [
+      ...this.item.callInstance('label', item => item.render(), []),
+      ...this.item.callInstance('caption', item => item.render(), []),
+      ...this.item.callInstance('description', item => item.render(), [])
+    ]
+
+    if (children.length > 0) {
+      return [
+        h(
+          'div',
+          this.getKeyClass('context'),
+          children
+        )
+      ]
+    }
+
+    return []
+  }
+
+  /**
+   * Renders trailing elements container if a trailing slot is provided.
+   *
+   * Рендерит контейнер хвостовых элементов, если передан слот trailing.
+   * @returns array of virtual nodes (VNode) / массив виртуальных узлов (VNode)
+   */
+  readonly renderTrailing = (): VNode[] => {
+    if (isFunction(this.slots?.trailing)) {
+      return [
+        h(
+          'div',
+          this.getKeyClass('contextTrailing'),
+          this.initSlot('trailing', undefined, this.item.classesSub)
+        )
+      ]
+    }
+
+    return []
+  }
+
+  /**
+   * Renders the inner body container if a body slot is provided.
+   *
+   * Рендерит контейнер внутреннего тела, если передан слот body.
+   * @returns array of virtual nodes (VNode) / массив виртуальных узлов (VNode)
+   */
+  readonly renderBody = (): VNode[] => {
+    if (isFunction(this.slots?.body)) {
+      return [
+        h(
+          'div',
+          this.getKeyClass('body'),
+          this.initSlot('body', undefined, this.item.classesSub)
+        )
+      ]
+    }
+
+    return []
+  }
+
+  /**
    * Initializes exposed interface for the cell component.
    *
    * Инициализирует экспортируемые свойства для компонента ячейки.
@@ -148,71 +214,5 @@ export class CellDesign<
         ...this.item.callInstance('progress', item => item.render(), [])
       ]
     )
-  }
-
-  /**
-   * Renders the text context container containing label, caption, and description.
-   *
-   * Рендерит контейнер текстового контекста, содержащий метку, подпись и описание.
-   * @returns array of virtual nodes (VNode) / массив виртуальных узлов (VNode)
-   */
-  readonly renderContext = (): VNode[] => {
-    const children: VNode[] = [
-      ...this.item.callInstance('label', item => item.render(), []),
-      ...this.item.callInstance('caption', item => item.render(), []),
-      ...this.item.callInstance('description', item => item.render(), [])
-    ]
-
-    if (children.length > 0) {
-      return [
-        h(
-          'div',
-          this.getKeyClass('context'),
-          children
-        )
-      ]
-    }
-
-    return []
-  }
-
-  /**
-   * Renders trailing elements container if a trailing slot is provided.
-   *
-   * Рендерит контейнер хвостовых элементов, если передан слот trailing.
-   * @returns array of virtual nodes (VNode) / массив виртуальных узлов (VNode)
-   */
-  readonly renderTrailing = (): VNode[] => {
-    if (isFunction(this.slots?.trailing)) {
-      return [
-        h(
-          'div',
-          this.getKeyClass('contextTrailing'),
-          this.initSlot('trailing', undefined, this.item.classesSub)
-        )
-      ]
-    }
-
-    return []
-  }
-
-  /**
-   * Renders the inner body container if a body slot is provided.
-   *
-   * Рендерит контейнер внутреннего тела, если передан слот body.
-   * @returns array of virtual nodes (VNode) / массив виртуальных узлов (VNode)
-   */
-  readonly renderBody = (): VNode[] => {
-    if (isFunction(this.slots?.body)) {
-      return [
-        h(
-          'div',
-          this.getKeyClass('body'),
-          this.initSlot('body', undefined, this.item.classesSub)
-        )
-      ]
-    }
-
-    return []
   }
 }

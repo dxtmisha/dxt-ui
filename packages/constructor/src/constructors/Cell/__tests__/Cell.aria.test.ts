@@ -6,7 +6,7 @@ import { Cell } from '../Cell'
 import type { CellProps } from '../props'
 
 // Lazy helpers of the cell are created only inside an active effect scope
-const getAria = (props: CellProps, name: 'aria-disabled' | 'aria-selected' | 'aria-current'): unknown => effectScope().run(() => new Cell(
+const getAria = (props: CellProps, name: 'aria-disabled' | 'aria-selected' | 'aria-current' | 'role'): unknown => effectScope().run(() => new Cell(
   reactive(props),
   ref<HTMLDivElement>(),
   new DesignName('d1.cell')
@@ -45,12 +45,15 @@ describe('Cell link address', () => {
     { disabled: true },
     { readonly: true },
     { loading: true }
-  ])('should drop the address of an unavailable link for %o', (state) => {
+  ])('should drop the address and expose role="link" for an unavailable link (%o)', (state) => {
     expect(getHref({ href: '#link', ...state })).toBeUndefined()
+    expect(getAria({ href: '#link', ...state }, 'role')).toBe('link')
+    expect(getAriaDisabled({ href: '#link', ...state })).toBe('true')
   })
 
-  it('should keep the address of an available link', () => {
+  it('should keep the address and omit explicit role for an available link', () => {
     expect(getHref({ href: '#link' })).toBe('#link')
+    expect(getAria({ href: '#link' }, 'role')).toBeUndefined()
   })
 })
 

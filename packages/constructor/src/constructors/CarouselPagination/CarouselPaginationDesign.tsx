@@ -121,12 +121,7 @@ export class CarouselPaginationDesign<
     const total = selectedInstance.total.value
     const binds: CarouselPaginationProgressBinds = {
       ...this.getKeyClass('progress'),
-      ...AriaStaticInclude.role('progressbar'),
-      ...AriaStaticInclude.valueMinMax(
-        total > 0 ? active : 0,
-        total > 0 ? 1 : 0,
-        total
-      )
+      ...this.item.ariaProgress
     }
 
     const slot = this.initSlot('progress', undefined, {

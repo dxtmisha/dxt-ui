@@ -7,11 +7,13 @@ import type { TooltipClassesData } from '../TooltipClassesData'
 import type { TooltipOpen } from '../TooltipOpen'
 import type { TooltipStatus } from '../TooltipStatus'
 import type { TooltipStyle } from '../TooltipStyle'
+import type { TabIndexInclude } from '../../../classes/TabIndexInclude'
 import type { TooltipProps } from '../props'
 
 describe('TooltipEvent', () => {
   let mockProps: Partial<TooltipProps>
-  let mockClasses: { findControlByTarget: ReturnType<typeof vi.fn> }
+  let mockClasses: { findControlByTarget: ReturnType<typeof vi.fn>, findFocusableControl: ReturnType<typeof vi.fn>, getIdItem: ReturnType<typeof vi.fn> }
+  let mockTabIndex: { findFirstElement: ReturnType<typeof vi.fn>, findLastElement: ReturnType<typeof vi.fn> }
   let mockStyle: { setMove: ReturnType<typeof vi.fn> }
   let mockStatus: { open: ReturnType<typeof ref<boolean>> }
   let mockOpen: { toggle: ReturnType<typeof vi.fn>, noHide: ReturnType<typeof vi.fn> }
@@ -29,7 +31,13 @@ describe('TooltipEvent', () => {
       embedded: false
     }
     mockClasses = {
-      findControlByTarget: vi.fn()
+      findControlByTarget: vi.fn(),
+      findFocusableControl: vi.fn(),
+      getIdItem: vi.fn(() => 'tooltip-item')
+    }
+    mockTabIndex = {
+      findFirstElement: vi.fn(),
+      findLastElement: vi.fn()
     }
     mockStyle = {
       setMove: vi.fn()
@@ -47,7 +55,8 @@ describe('TooltipEvent', () => {
       () => mockClasses as unknown as TooltipClassesData,
       () => mockOpen as unknown as TooltipOpen,
       () => mockStatus as unknown as TooltipStatus,
-      () => mockStyle as unknown as TooltipStyle
+      () => mockStyle as unknown as TooltipStyle,
+      () => mockTabIndex as unknown as TabIndexInclude
     )
     tooltipEvent.onMounted()
   })
@@ -57,6 +66,61 @@ describe('TooltipEvent', () => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
     vi.useRealTimers()
+  })
+
+  describe('onFocusin', () => {
+    it('should not open when the focus is lost before the next frame', () => {
+      let frame: FrameRequestCallback | undefined
+      vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+        frame = callback
+        return 1
+      })
+      const button = document.createElement('button')
+      document.body.appendChild(button)
+      button.focus()
+
+      tooltipEvent.onFocusin({ target: button, relatedTarget: null } as unknown as FocusEvent)
+      button.blur()
+      frame?.(0)
+
+      expect(mockOpen.toggle).not.toHaveBeenCalled()
+      button.remove()
+    })
+  })
+
+  describe('onKeydown', () => {
+    it('should move the focus into the tooltip only from the last focusable element of the control', () => {
+      const input = document.createElement('input')
+      const button = document.createElement('button')
+      const link = document.createElement('a')
+      const preventDefault = vi.fn()
+      mockProps.interactive = true
+      mockStatus.open.value = true
+      mockClasses.findFocusableControl.mockReturnValue(button)
+      mockTabIndex.findFirstElement.mockReturnValue(link)
+
+      tooltipEvent.onKeydown({ key: 'Tab', shiftKey: false, target: input, preventDefault } as unknown as KeyboardEvent)
+      expect(preventDefault).not.toHaveBeenCalled()
+
+      tooltipEvent.onKeydown({ key: 'Tab', shiftKey: false, target: button, preventDefault } as unknown as KeyboardEvent)
+      expect(preventDefault).toHaveBeenCalledTimes(1)
+      expect(mockClasses.findFocusableControl).toHaveBeenCalledWith(true)
+    })
+
+    it('should return the focus from the start of the tooltip to the last focusable element of the control', () => {
+      const button = document.createElement('button')
+      const link = document.createElement('a')
+      const focus = vi.spyOn(button, 'focus')
+      const preventDefault = vi.fn()
+      mockClasses.findFocusableControl.mockReturnValue(button)
+      mockTabIndex.findFirstElement.mockReturnValue(link)
+
+      tooltipEvent.onKeydownTooltip({ key: 'Tab', shiftKey: true, target: link, preventDefault } as unknown as KeyboardEvent)
+
+      expect(mockClasses.findFocusableControl).toHaveBeenCalledWith(true)
+      expect(preventDefault).toHaveBeenCalledTimes(1)
+      expect(focus).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('onClick', () => {

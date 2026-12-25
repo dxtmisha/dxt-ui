@@ -174,7 +174,6 @@ describe('SegmentControlItem (integration)', () => {
       expect(root?.getAttribute('role')).toBe('tab')
       expect(root?.getAttribute('tabindex')).toBe('-1')
       expect(root?.getAttribute('data-value')).toBe('segment-1')
-      expect(root?.getAttribute('aria-labelledby')).toBe('segment-monthly-label')
       expect(root?.getAttribute('aria-selected')).toBe('true')
       expect(root?.hasAttribute('aria-disabled')).toBe(false)
 
@@ -190,8 +189,12 @@ describe('SegmentControlItem (integration)', () => {
 
       expect(children[2]?.classList.contains('mock-badge')).toBe(true)
       expect(children[2]?.classList.contains('d1-segmentControlItem__badge')).toBe(true)
+      expect(children[2]?.getAttribute('id')).toBeTruthy()
       expect(children[2]?.getAttribute('data-overlap')).toBe('static')
       expect(children[2]?.textContent).toBe('3')
+      expect(root?.getAttribute('aria-labelledby')).toBe(
+        `segment-monthly-label ${children[2]?.getAttribute('id')}`
+      )
 
       expect(children[3]?.classList.contains('mock-ripple')).toBe(true)
       expect(children[3]?.classList.contains('d1-segmentControlItem__ripple')).toBe(true)

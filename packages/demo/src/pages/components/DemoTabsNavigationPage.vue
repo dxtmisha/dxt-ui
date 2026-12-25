@@ -66,8 +66,8 @@ const a11yTabs = [
 ]
 
 const boundaryTabs = [
-  { value: 'empty', label: '' },
-  { value: 'whitespace', label: '   ' },
+  { 'value': 'empty', 'label': '', 'aria-label': 'Empty label tab' },
+  { 'value': 'whitespace', 'label': '   ', 'aria-label': 'Whitespace label tab' },
   { value: '0', label: '0' },
   { value: 'quoted "val"', label: 'Quoted value' },
   { value: 'unicode', label: 'Привет · Học tiếng Việt · 🚀' },

@@ -1,7 +1,8 @@
 import {
   type ConstrBind,
   type ConstrItems,
-  DesignLogicAbstract
+  DesignLogicAbstract,
+  getObjectNoUndefined
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -91,7 +92,7 @@ export abstract class TableItemAbstract<
    */
   get aria(): AriaList {
     return {
-      ...AriaStaticInclude.selected(this.props.selected || undefined),
+      ...AriaStaticInclude.selected((this.isAriaSelected() && this.props.selected) || undefined),
       ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
     }
   }
@@ -103,12 +104,14 @@ export abstract class TableItemAbstract<
    * @returns HTML attributes and bindings object / объект HTML-атрибутов и привязок
    */
   get binds(): ConstrBind {
-    return {
+    return getObjectNoUndefined({
       'colspan': this.props.colspan,
       'rowspan': this.props.rowspan,
       'data-index': this.props.index,
+      'data-value': this.props.value,
+      'key': this.props.keyItem,
       ...this.aria
-    }
+    })
   }
 
   /**
@@ -119,6 +122,18 @@ export abstract class TableItemAbstract<
    */
   get tag(): string {
     return this.props.tag || 'td'
+  }
+
+  /**
+   * Checks whether the cell role supports `aria-selected`. A plain data cell does not,
+   * the selected state of a row is announced by the row itself.
+   *
+   * Проверяет, поддерживает ли роль ячейки `aria-selected`. Обычная ячейка данных не поддерживает,
+   * выбранное состояние строки озвучивает сама строка.
+   * @returns true for header cells / true для ячеек-заголовков
+   */
+  protected isAriaSelected(): boolean {
+    return this.tag === 'th'
   }
 }
 

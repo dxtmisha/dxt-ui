@@ -207,7 +207,7 @@ describe('TabsNavigationDesign', () => {
     expect(container.querySelectorAll('.mock-tab-item')[0]?.getAttribute('id')).toBe(idsMap['tab-1'])
   })
 
-  it('should render leading and trailing slots around tab items and compose itemAttrs without overwriting tag or onClick', async () => {
+  it('should render leading and trailing slots outside role="tablist", forward aria-* attrs to tablist, and compose itemAttrs', async () => {
     const customItemClick = vi.fn()
     const { container, emitted } = await mountDesign(
       {
@@ -222,6 +222,10 @@ describe('TabsNavigationDesign', () => {
         ]
       },
       {
+        attrs: {
+          'aria-label': 'Slotted navigation',
+          'data-root': 'container'
+        },
         slots: {
           leading: () => [h('span', { class: 'slot-leading' }, 'Start')],
           trailing: () => [h('span', { class: 'slot-trailing' }, 'End')]
@@ -229,20 +233,33 @@ describe('TabsNavigationDesign', () => {
       }
     )
 
-    const root = container.querySelector('[role="tablist"]') as HTMLElement
+    const root = container.querySelector('.d1-tabsNavigation') as HTMLElement
     const children = Array.from(root.children)
 
+    expect(root.hasAttribute('role')).toBe(false)
+    expect(root.hasAttribute('aria-label')).toBe(false)
+    expect(root.getAttribute('data-root')).toBe('container')
+    expect(children).toHaveLength(3)
     expect(children[0]?.classList.contains('slot-leading')).toBe(true)
-    expect(children[1]?.tagName).toBe('A')
-    expect(children[1]?.classList.contains('shared-item-class')).toBe(true)
-    expect(children[1]?.classList.contains('d1-tabsNavigation__item')).toBe(true)
-    expect(children[1]?.classList.contains('d1-horizontalScroll__item')).toBe(true)
-    expect(children[1]?.classList.contains('d1-horizontalScroll__item--selected')).toBe(true)
-    expect(children[1]?.classList.contains('undefined')).toBe(false)
-    expect(children[2]?.tagName).toBe('BUTTON')
-    expect(children[3]?.classList.contains('slot-trailing')).toBe(true)
+    expect(children[2]?.classList.contains('slot-trailing')).toBe(true)
 
-    ;(children[2] as HTMLElement).click()
+    const tablist = children[1] as HTMLElement
+    expect(tablist.getAttribute('role')).toBe('tablist')
+    expect(tablist.getAttribute('aria-orientation')).toBe('horizontal')
+    expect(tablist.getAttribute('aria-label')).toBe('Slotted navigation')
+    expect(tablist.getAttribute('tabindex')).toBe('0')
+
+    const tabItems = Array.from(tablist.children)
+    expect(tabItems).toHaveLength(2)
+    expect(tabItems[0]?.tagName).toBe('A')
+    expect(tabItems[0]?.classList.contains('shared-item-class')).toBe(true)
+    expect(tabItems[0]?.classList.contains('d1-tabsNavigation__item')).toBe(true)
+    expect(tabItems[0]?.classList.contains('d1-horizontalScroll__item')).toBe(true)
+    expect(tabItems[0]?.classList.contains('d1-horizontalScroll__item--selected')).toBe(true)
+    expect(tabItems[0]?.classList.contains('undefined')).toBe(false)
+    expect(tabItems[1]?.tagName).toBe('BUTTON')
+
+    ;(tabItems[1] as HTMLElement).click()
     await nextTick()
 
     expect(customItemClick).toHaveBeenCalledTimes(1)

@@ -170,11 +170,17 @@ describe('TableHeaderItemDesign', () => {
       open: ref(false),
       class: 'tooltip-ctrl',
       onClick: controlClick,
+      onFocusin: () => {},
+      onFocusout: () => {},
+      onKeydown: () => {},
       onMouseover: () => {},
       onMouseout: () => {},
       binds: {
         class: 'tooltip-ctrl',
         onClick: controlClick,
+        onFocusin: () => {},
+        onFocusout: () => {},
+        onKeydown: () => {},
         onMouseover: () => {},
         onMouseout: () => {}
       }
@@ -229,11 +235,17 @@ describe('TableHeaderItemDesign', () => {
       open: ref(false),
       class: 'ctrl',
       onClick: () => {},
+      onFocusin: () => {},
+      onFocusout: () => {},
+      onKeydown: () => {},
       onMouseover: () => {},
       onMouseout: () => {},
       binds: {
         class: 'ctrl',
         onClick: () => {},
+        onFocusin: () => {},
+        onFocusout: () => {},
+        onKeydown: () => {},
         onMouseover: () => {},
         onMouseout: () => {}
       }

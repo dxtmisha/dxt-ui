@@ -339,6 +339,7 @@ const switchDynamicPayload = async (): Promise<void> => {
             <D1Chip
               :label="`Container ${containerMode}`"
               :container="containerMode"
+              :aria-label="`Container ${containerMode}`"
               icon="star"
               size="sm"
             />
@@ -373,7 +374,6 @@ const switchDynamicPayload = async (): Promise<void> => {
           <D1Chip
             icon="label"
             label-id="demo-chip-custom-label"
-            aria-label="Custom labeled chip"
           >
             <template #default>Labeled Slot Chip</template>
           </D1Chip>

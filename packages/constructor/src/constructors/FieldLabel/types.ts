@@ -24,7 +24,7 @@ export type FieldLabelEmits = {}
  *
  * Тип, описывающий доступные свойства.
  */
-export interface FieldLabelExpose extends ConstrExpose<HTMLLabelElement, object> {
+export interface FieldLabelExpose extends ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

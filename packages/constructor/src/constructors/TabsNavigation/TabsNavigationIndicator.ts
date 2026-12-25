@@ -5,6 +5,7 @@ import {
   executeFunctionRef,
   isArray,
   isNull,
+  isRtl,
   type ListSelectedList,
   type RefOrNormalOrFunction
 } from '@dxtmisha/functional'
@@ -119,7 +120,7 @@ export class TabsNavigationIndicator extends DesignLifecycleDelayAbstract<HTMLEl
         const element = this.getElement()
 
         if (element) {
-          element.scrollLeft = this.getItem(this.selected().item.value)?.offsetLeft ?? 0
+          element.scrollLeft = this.getInitialScrollLeft(element)
         }
       }
     })
@@ -143,6 +144,35 @@ export class TabsNavigationIndicator extends DesignLifecycleDelayAbstract<HTMLEl
    */
   protected getElement(): HTMLElement | undefined {
     return executeFunctionRef(this.element)
+  }
+
+  /**
+   * Computes initial horizontal scroll position for the selected tab respecting text direction (LTR/RTL)
+   * and inline-start bleed padding so initial alignment matches CSS `scroll-snap-align: start`.
+   *
+   * Вычисляет начальную горизонтальную прокрутку для выбранной вкладки с учётом направления текста (LTR/RTL)
+   * и начального внутреннего отступа (bleed), чтобы стартовая позиция совпадала с CSS `scroll-snap-align: start`.
+   * @param element scrollable container element / прокручиваемый элемент контейнера
+   * @returns initial scrollLeft value / начальное значение scrollLeft
+   */
+  protected getInitialScrollLeft(element: HTMLElement): number {
+    const item = this.getItem(this.selected().item.value)
+
+    if (!item) {
+      return 0
+    }
+
+    const style = getComputedStyle(element)
+
+    if (isRtl(element)) {
+      const paddingRight = Number.parseFloat(style.paddingRight) || 0
+
+      return item.offsetLeft + item.offsetWidth + paddingRight - element.clientWidth
+    }
+
+    const paddingLeft = Number.parseFloat(style.paddingLeft) || 0
+
+    return item.offsetLeft - paddingLeft
   }
 
   /**

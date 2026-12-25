@@ -170,10 +170,8 @@ describe('TabItem (integration)', () => {
       expect(root?.getAttribute('role')).toBe('tab')
       expect(root?.getAttribute('tabindex')).toBe('-1')
       expect(root?.getAttribute('data-value')).toBe('tab-1')
-      expect(root?.getAttribute('aria-labelledby')).toBe('tab-overview-label')
       expect(root?.getAttribute('aria-selected')).toBe('true')
       expect(root?.hasAttribute('aria-disabled')).toBe(false)
-
       const children = Array.from(root?.children ?? [])
       expect(children).toHaveLength(4)
       expect(children[0]?.classList.contains('mock-icon')).toBe(true)
@@ -186,8 +184,13 @@ describe('TabItem (integration)', () => {
 
       expect(children[2]?.classList.contains('mock-badge')).toBe(true)
       expect(children[2]?.classList.contains('d1-tabItem__badge')).toBe(true)
+      expect(children[2]?.getAttribute('id')).toBeTruthy()
       expect(children[2]?.getAttribute('data-overlap')).toBe('static')
       expect(children[2]?.textContent).toBe('5')
+      expect(root?.textContent).toContain('Overview 5')
+      expect(root?.getAttribute('aria-labelledby')).toBe(
+        `tab-overview-label ${children[2]?.getAttribute('id')}`
+      )
 
       expect(children[3]?.classList.contains('mock-ripple')).toBe(true)
       expect(children[3]?.classList.contains('d1-tabItem__ripple')).toBe(true)

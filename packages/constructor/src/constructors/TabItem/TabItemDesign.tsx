@@ -122,6 +122,9 @@ export class TabItemDesign<
    * @returns rendered virtual node / отрендеренная виртуальная нода
    */
   protected initRender(): VNode {
+    const label = this.item.callInstance('label', item => item.render(), [])
+    const badge = this.item.callInstance('badge', item => item.render(), [])
+
     return h(
       this.item.tag,
       mergeProps(
@@ -136,8 +139,9 @@ export class TabItemDesign<
       [
         ...this.item.callInstance('progress', item => item.render(), []),
         ...this.item.callInstance('icon', item => item.render(), []),
-        ...this.item.callInstance('label', item => item.render(), []),
-        ...this.item.callInstance('badge', item => item.render(), []),
+        ...label,
+        ...(label.length && badge.length ? [' '] : []),
+        ...badge,
         ...this.item.callInstance('ripple', item => item.render(), [])
       ]
     )

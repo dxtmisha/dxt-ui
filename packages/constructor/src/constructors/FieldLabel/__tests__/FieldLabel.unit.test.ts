@@ -47,7 +47,7 @@ function createFieldLabel(
 ) {
   const scope = effectScope()
   const props = reactive<FieldLabelProps>({ ...properties })
-  const element = ref<HTMLLabelElement | undefined>()
+  const element = ref<HTMLDivElement | undefined>()
   const naming = new DesignName('d1.fieldLabel')
 
   let instance!: InspectableFieldLabel

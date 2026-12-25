@@ -61,6 +61,11 @@ const selectedSlot = ref<number>(1)
 const selectedEvents = ref<number>(1)
 const selectedBlocked = ref<number>(2)
 
+const windowSizes: number[] = [3, 4, 7]
+const selectedWindow = ref<number>(5)
+const selectedVerticalDynamic = ref<number>(5)
+const loadedCount = ref<number>(0)
+
 const isLifecycleMounted = ref<boolean>(true)
 const paginationExposeReference = ref<CarouselPaginationExpose | null>(null)
 const exposeOutput = ref<string>('Use buttons to control pagination via ref')
@@ -329,6 +334,60 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
         <DemoValue label="Expose Output" :value="exposeOutput"/>
       </D1Group>
 
+      <D1Group label="Uncontrolled, Count Loaded Later & Dynamic Window Sizes">
+        <DemoFlex align="start">
+          <DemoBox>
+            <div class="demo-carousel-pagination-page__label">Uncontrolled (no selected)</div>
+            <D1CarouselPagination data-test="uncontrolled" :count="4"/>
+          </DemoBox>
+
+          <DemoBox>
+            <div class="demo-carousel-pagination-page__label">Count loaded later (0 → 8)</div>
+            <D1CarouselPagination data-test="loaded-later" :count="loadedCount"/>
+            <D1Button
+              size="sm"
+              outline
+              label="Toggle Slides"
+              @click="loadedCount = loadedCount ? 0 : 8"
+            />
+            <DemoValue label="Loaded Count" :value="loadedCount"/>
+          </DemoBox>
+
+          <DemoBox v-for="windowSize in windowSizes" :key="windowSize">
+            <div class="demo-carousel-pagination-page__label">dynamic, visible={{ windowSize }}</div>
+            <D1CarouselPagination
+              v-model:selected="selectedWindow"
+              :data-test="`window-${windowSize}`"
+              :count="12"
+              :visible="windowSize"
+              dynamic
+            />
+          </DemoBox>
+
+          <DemoBox>
+            <div class="demo-carousel-pagination-page__label">Vertical dynamic</div>
+            <D1CarouselPagination
+              v-model:selected="selectedVerticalDynamic"
+              data-test="vertical-dynamic"
+              :count="12"
+              vertical
+              dynamic
+            />
+          </DemoBox>
+
+          <DemoBox>
+            <div class="demo-carousel-pagination-page__label">Vertical fraction</div>
+            <D1CarouselPagination
+              data-test="vertical-fraction"
+              type="fraction"
+              :count="5"
+              :selected="2"
+              vertical
+            />
+          </DemoBox>
+        </DemoFlex>
+      </D1Group>
+
       <D1Group label="Boundary & Edge Cases">
         <DemoFlex>
           <DemoBox>
@@ -342,12 +401,12 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
           </DemoBox>
 
           <DemoBox>
-            <div class="demo-carousel-pagination-page__label">count=0 (empty)</div>
+            <div class="demo-carousel-pagination-page__label">count=0, hideIfOne=false (nothing rendered)</div>
             <D1CarouselPagination :count="0" :hide-if-one="false"/>
           </DemoBox>
 
           <DemoBox>
-            <div class="demo-carousel-pagination-page__label">Negative count=-2 & selected=0</div>
+            <div class="demo-carousel-pagination-page__label">Negative count=-2 & selected=0 (nothing rendered)</div>
             <D1CarouselPagination :count="-2" :selected="0" :hide-if-one="false"/>
           </DemoBox>
 

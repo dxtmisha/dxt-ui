@@ -111,9 +111,10 @@ describe('FieldLabel component integration', () => {
       counterShow: false
     })
 
-    const labelElement = container.querySelector('label.d1-fieldLabel')
+    const labelElement = container.querySelector('div.d1-fieldLabel')
     expect(labelElement).not.toBeNull()
-    expect(labelElement?.getAttribute('for')).toBe('user-phone')
+    expect(labelElement?.getAttribute('for')).toBeNull()
+    expect(labelElement?.querySelector('label.d1-fieldLabel__label')?.getAttribute('for')).toBe('user-phone')
     expect(labelElement?.querySelector('.d1-fieldLabel__label')?.getAttribute('id')).toBe('user-phone-label')
     expect(labelElement?.querySelector('.d1-fieldLabel__required')?.getAttribute('aria-hidden')).toBe('true')
     expect(container.querySelector('.mock-progress')).toBeNull()
@@ -138,6 +139,8 @@ describe('FieldLabel component integration', () => {
     const counter = container.querySelector('.mock-field-counter')
     expect(counter?.getAttribute('id')).toBe('user-phone-counter')
     expect(counter?.textContent).toBe('4/12')
+    expect(counter?.closest('label')).toBeNull()
+    expect(progress?.closest('label')).toBeNull()
 
     props.loading = false
     await nextTick()
@@ -152,13 +155,14 @@ describe('FieldLabel component integration', () => {
       maxlength: 10
     })
 
-    expect(container.querySelector('label.d1-fieldLabel')).not.toBeNull()
+    expect(container.querySelector('div.d1-fieldLabel')).not.toBeNull()
+    expect(container.querySelector('label')).toBeNull()
     expect(container.querySelector('.d1-fieldLabel__label')).toBeNull()
     expect(container.querySelector('.mock-field-counter')?.textContent).toBe('0/10')
 
     props.counterShow = false
     await nextTick()
 
-    expect(container.querySelector('label')).toBeNull()
+    expect(container.querySelector('.d1-fieldLabel')).toBeNull()
   })
 })
