@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/ui-motion-drag-selection-and-environment-wrappers.md",
-  "md5": "bed56eb0ea71fa1813c9f8b29751df77",
+  "md5": "a246ca4cf781e7c4a75da7d02afcd30c",
   "name": "Motion, Drag, Selection & Environment Wrappers",
   "description": "Motion transitions (`MotionAxis`, `MotionFlip`, `MotionSticky`), `DraggableWrapper`, `SelectableArea`, and SSR/dynamic wrappers (`ComponentOutlet`, `ClientOnly`, `Dummy`). Use when animating transitions, drag-and-drop sorting, marquee selection, or client-only rendering. For MotionTransform use `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md`."
 }

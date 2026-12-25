@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/constructor-component-visual-testing.md",
-  "md5": "2266ef50ff148df95a794d3467ca94fc",
+  "md5": "ab204c1bfecfecd4a256deb9ae3536d8",
   "name": "Visual testing of constructor-based components",
   "description": "Visual testing of components built on @dxtmisha/constructor — resolving the component, finding its demonstration, and running `@dxtmisha/functional:test-browser-visual-and-functional-testing.md`. Use when the developer asks to visually test, check in the browser, or verify a constructor, d1, or derived library component."
 }

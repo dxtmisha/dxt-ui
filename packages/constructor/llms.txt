@@ -27,6 +27,7 @@
 - [ai-resources/constructor-architecture-and-scaffolding.md](ai-resources/constructor-architecture-and-scaffolding.md): Constructor Architecture & Scaffolding Guide.
 - [ai-resources/constructor-component-properties-json-and-design-tokens.md](ai-resources/constructor-component-properties-json-and-design-tokens.md): Authoring Component `properties.json` (`@dxtmisha/constructor` & UI Libraries).
 - [ai-resources/constructor-component-scaffolding-and-child-wiring.md](ai-resources/constructor-component-scaffolding-and-child-wiring.md): Component Scaffolding & Child Wiring (`dxt-ui`, `@dxtmisha/constructor`).
+- [ai-resources/constructor-component-visual-smoke-testing.md](ai-resources/constructor-component-visual-smoke-testing.md): Quick Visual Smoke Test of a Component.
 - [ai-resources/constructor-component-visual-testing.md](ai-resources/constructor-component-visual-testing.md): Visual testing of constructor-based components.
 - [ai-resources/constructor-figma-export-to-vue-layout.md](ai-resources/constructor-figma-export-to-vue-layout.md): Implementing Layouts from Figma Exports (`__style.json` + `__preview.svg`).
 - [ai-resources/constructor-vite-vue-ssr-design-system-setup.md](ai-resources/constructor-vite-vue-ssr-design-system-setup.md): Vite Plugin, App Setup, Media & Project Configuration Guide.

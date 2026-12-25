@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/ui-tabs-accordions-navigation-and-pagination.md",
-  "md5": "92fbf83a838cb05c3b618b13cf6e3b34",
+  "md5": "e40c745fde32e5a5bb6e1c35bc954aa6",
   "name": "Navigation, Tabs, Accordions & Pagination",
   "description": "Navigation components — Tabs, SegmentControl, Accordion, Breadcrumbs, NavigationRail, Pagination, CarouselPagination in UI libraries on @dxtmisha/constructor. Use when building navigation bars, tabs, accordions, breadcrumbs, pagination, or carousels."
 }

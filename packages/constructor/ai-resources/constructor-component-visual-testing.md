@@ -7,6 +7,8 @@ description: Visual testing of components built on @dxtmisha/constructor — res
 
 Use this workflow for rendered components built on the constructor library in `packages/constructor` (`@dxtmisha/constructor`), regardless of their UI library, design system, or containing project.
 
+For a quick check that a component still works, without a test specification or report, use `@dxtmisha/constructor:constructor-component-visual-smoke-testing.md` instead.
+
 > **Mandatory Project Rules Compliance:**
 > Strictly follow **all** rules of the active project and target UI library throughout every step — root `AGENTS.md` and `ai-prompt.md`, package `ai-developer.md` and `ai-memory.md`, design-system token/styling/accessibility/build rules, and all relevant `ai-resources` guides. Project-specific conventions (artifact locations such as `ai-tests/`, report language, build/script execution guards, demonstration rules, and coding constraints) **always** apply and take precedence on conflict.
 

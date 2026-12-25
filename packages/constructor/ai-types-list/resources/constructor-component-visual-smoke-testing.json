@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-component-visual-smoke-testing.md",
+  "md5": "383d3a192bf68d81a9cda2a39bbbdf04",
+  "name": "Task: Quick Visual Smoke Test of a Component",
+  "description": "Quick browser smoke test of a constructor or d1 component - renders, main actions work, console is clean, nothing is visibly broken. Use when asked for a quick, simple, or surface test, or to check that a component still works. For full QA use `@dxtmisha/constructor:constructor-component-visual-testing.md`."
+}
