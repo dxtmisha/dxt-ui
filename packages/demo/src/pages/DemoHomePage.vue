@@ -99,6 +99,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Motion Transform" name="component-motion-transform"/>
         <DemoLink label="NavigationItem" name="component-navigation-item"/>
         <DemoLink label="NavigationList" name="component-navigation-list"/>
+        <DemoLink label="NavigationPanel" name="component-navigation-panel"/>
         <DemoLink label="NavigationRail" name="component-navigation-rail"/>
         <DemoLink label="NavigationRailItem" name="component-navigation-rail-item"/>
         <DemoLink label="Page" name="component-page"/>

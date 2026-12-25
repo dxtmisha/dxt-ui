@@ -213,6 +213,11 @@ export class TextInclude {
     return this.get('textMorePrev')
   }
 
+  /** Navigation landmark text / Текст навигационной области */
+  get navigation(): string | undefined {
+    return this.get('textNavigation')
+  }
+
   /** Next text / Текст следующего */
   get next(): string | undefined {
     return this.get('textNext')

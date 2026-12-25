@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { ComponentStorage, type ConstrItem } from '@dxtmisha/functional'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import CmsComponentOutlet from '../CmsComponentOutlet.vue'
+
 import type { CmsComponentOutletExpose } from '../../types/cmsComponentOutletTypes'
 
 function clearComponentStorage(): void {

@@ -83,10 +83,10 @@ describe('NavigationList (Unit / Logic Orchestrator)', () => {
       expect(item.aria).toEqual({ role: 'listbox' })
       expect(item.binds.tabindex).toBe(0)
 
+      expect(item.hasInstance('control')).toBe(false)
       ;(item.binds.onFocus as () => void)()
       ;(item.binds.onBlur as () => void)()
-      expect(item.hasInstance('control')).toBe(false)
-      expect(item.hasInstance('go')).toBe(false)
+      expect(item.hasInstance('control')).toBe(true)
 
       expect(item.currentItemBinds.tag).toBe('a')
       expect(item.currentItemBinds.listId).toBe(item.listIdValue)

@@ -92,6 +92,7 @@ import DemoMotionStickyPage from './pages/components/DemoMotionStickyPage.vue'
 import DemoMotionTransformPage from './pages/components/DemoMotionTransformPage.vue'
 import DemoNavigationItemPage from './pages/components/DemoNavigationItemPage.vue'
 import DemoNavigationListPage from './pages/components/DemoNavigationListPage.vue'
+import DemoNavigationPanelPage from './pages/components/DemoNavigationPanelPage.vue'
 import DemoNavigationRailPage from './pages/components/DemoNavigationRailPage.vue'
 import DemoNavigationRailItemPage from './pages/components/DemoNavigationRailItemPage.vue'
 import DemoPagePage from './pages/components/DemoPagePage.vue'
@@ -576,6 +577,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-navigation-list',
     name: 'component-navigation-list',
     component: DemoNavigationListPage
+  },
+  {
+    path: '/component-navigation-panel',
+    name: 'component-navigation-panel',
+    component: DemoNavigationPanelPage
   },
   {
     path: '/component-navigation-rail',

@@ -10627,6 +10627,230 @@
           }
         }
       },
+      "navigationPanel": {
+        "name": "d1-navigationPanel",
+        "type": "component",
+        "value": {
+          "width": {
+            "name": "--d1-navigationPanel-width",
+            "type": "var",
+            "value": "{ref.spacing.64}"
+          },
+          "compactWidth": {
+            "name": "--d1-navigationPanel-compactWidth",
+            "type": "var",
+            "value": "{ref.spacing.20}"
+          },
+          "menuWidth": {
+            "name": "--d1-navigationPanel-menuWidth",
+            "type": "var",
+            "value": "{ref.spacing.64}"
+          },
+          "adaptive": {
+            "name": "&--adaptive",
+            "type": "state",
+            "value": {
+              "compactAlways": {
+                "name": "&--compactAlways",
+                "type": "state",
+                "value": {
+                  "sysNavigationPanelCompact": {
+                    "name": "--sys-navigation-panel-compact",
+                    "type": "var",
+                    "value": "1"
+                  }
+                }
+              },
+              "compactSm": {
+                "name": "&--compactSm",
+                "type": "state",
+                "value": {
+                  "mediaSm": {
+                    "name": "(min-width: 640px)",
+                    "type": "media",
+                    "value": {
+                      "sysNavigationPanelCompact": {
+                        "name": "--sys-navigation-panel-compact",
+                        "type": "var",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactMd": {
+                "name": "&--compactMd",
+                "type": "state",
+                "value": {
+                  "mediaMd": {
+                    "name": "(min-width: 768px)",
+                    "type": "media",
+                    "value": {
+                      "sysNavigationPanelCompact": {
+                        "name": "--sys-navigation-panel-compact",
+                        "type": "var",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactLg": {
+                "name": "&--compactLg",
+                "type": "state",
+                "value": {
+                  "mediaLg": {
+                    "name": "(min-width: 1024px)",
+                    "type": "media",
+                    "value": {
+                      "sysNavigationPanelCompact": {
+                        "name": "--sys-navigation-panel-compact",
+                        "type": "var",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactXl": {
+                "name": "&--compactXl",
+                "type": "state",
+                "value": {
+                  "mediaXl": {
+                    "name": "(min-width: 1280px)",
+                    "type": "media",
+                    "value": {
+                      "sysNavigationPanelCompact": {
+                        "name": "--sys-navigation-panel-compact",
+                        "type": "var",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "compact2xl": {
+                "name": "&--compact2xl",
+                "type": "state",
+                "value": {
+                  "media2xl": {
+                    "name": "(min-width: 1536px)",
+                    "type": "media",
+                    "value": {
+                      "sysNavigationPanelCompact": {
+                        "name": "--sys-navigation-panel-compact",
+                        "type": "var",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "fullSm": {
+                "name": "&--fullSm",
+                "type": "state",
+                "value": {
+                  "mediaMaxSm": {
+                    "name": "(max-width: calc(640px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "sysNavigationPanelCompact": {
+                        "name": "--sys-navigation-panel-compact",
+                        "type": "var",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "fullMd": {
+                "name": "&--fullMd",
+                "type": "state",
+                "value": {
+                  "mediaMaxMd": {
+                    "name": "(max-width: calc(768px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "sysNavigationPanelCompact": {
+                        "name": "--sys-navigation-panel-compact",
+                        "type": "var",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "fullLg": {
+                "name": "&--fullLg",
+                "type": "state",
+                "value": {
+                  "mediaMaxLg": {
+                    "name": "(max-width: calc(1024px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "sysNavigationPanelCompact": {
+                        "name": "--sys-navigation-panel-compact",
+                        "type": "var",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "fullXl": {
+                "name": "&--fullXl",
+                "type": "state",
+                "value": {
+                  "mediaMaxXl": {
+                    "name": "(max-width: calc(1280px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "sysNavigationPanelCompact": {
+                        "name": "--sys-navigation-panel-compact",
+                        "type": "var",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              },
+              "full2xl": {
+                "name": "&--full2xl",
+                "type": "state",
+                "value": {
+                  "mediaMax2xl": {
+                    "name": "(max-width: calc(1536px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "sysNavigationPanelCompact": {
+                        "name": "--sys-navigation-panel-compact",
+                        "type": "var",
+                        "value": "1"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "mediaMaxMd": {
+            "name": "(max-width: calc(768px - 1px))",
+            "type": "media-max",
+            "value": {
+              "width": {
+                "name": "--d1-navigationPanel-width",
+                "type": "var",
+                "value": "88dvw"
+              },
+              "menuWidth": {
+                "name": "--d1-navigationPanel-menuWidth",
+                "type": "var",
+                "value": "calc(88dvw - {??compactWidth})"
+              }
+            }
+          }
+        }
+      },
       "navigationRailItem": {
         "name": "d1-navigationRailItem",
         "type": "component",
@@ -13054,6 +13278,29 @@
                     "name": "--d-navigationItem-fill",
                     "type": "var",
                     "value": "{d.navigationItem.sys.fill}"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "navigationPanel": {
+        "name": "d-navigationPanel",
+        "type": "component",
+        "value": {
+          "adaptive": {
+            "name": "&--adaptive",
+            "type": "state",
+            "value": {
+              "compactAlways": {
+                "name": "&--compactAlways",
+                "type": "state",
+                "value": {
+                  "sysNavigationPanelCompact": {
+                    "name": "--sys-navigation-panel-compact",
+                    "type": "var",
+                    "value": "1"
                   }
                 }
               }

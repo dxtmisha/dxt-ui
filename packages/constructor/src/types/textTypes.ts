@@ -32,6 +32,7 @@ export type TextIndex = 'actions'
   | 'min'
   | 'more'
   | 'morePrev'
+  | 'navigation'
   | 'next'
   | 'notFound'
   | 'notifications'
@@ -236,6 +237,12 @@ export type TextMorePrevPropsInclude = {
   textMorePrev?: TextValue
 }
 
+/** Interface for including navigation text/ Интерфейс для включения текста навигации */
+export type TextNavigationPropsInclude = {
+  /** Navigation landmark text/ Текст навигационной области */
+  textNavigation?: TextValue
+}
+
 /** Interface for including next text/ Интерфейс для включения текста следующего */
 export type TextNextPropsInclude = {
   /** Next text/ Текст следующего */
@@ -363,6 +370,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextMinPropsInclude
   & TextMorePropsInclude
   & TextMorePrevPropsInclude
+  & TextNavigationPropsInclude
   & TextNextPropsInclude
   & TextNotFoundPropsInclude
   & TextNotificationsPropsInclude

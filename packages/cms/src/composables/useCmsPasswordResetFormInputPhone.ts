@@ -1,0 +1,62 @@
+import { executeUseProvide, type ApiData } from '@dxtmisha/functional'
+
+import { useCmsPasswordReset } from './useCmsPasswordReset'
+import { useCmsPasswordResetFormElements } from './useCmsPasswordResetFormElements'
+import { useCmsPasswordResetFormValues } from './useCmsPasswordResetFormValues'
+
+import { CmsPasswordResetFormField } from '../types/cmsPasswordResetFormTypes'
+import {
+  CmsPasswordResetChannel,
+  type CmsPasswordResetRequestData
+} from '../types/cmsPasswordResetTypes'
+
+/** Return contract for `useCmsPasswordResetFormInputPhone` / Возвращаемый контракт `useCmsPasswordResetFormInputPhone` */
+export interface UseCmsPasswordResetFormInputPhoneReturn {
+  /** Validates and sends a password reset request via SMS / Проверяет и отправляет запрос сброса пароля по SMS */
+  submitPasswordResetFormInputPhone(): Promise<ApiData<CmsPasswordResetRequestData> | undefined>
+}
+
+/** Internal provide/inject singleton for the phone input / Внутренний provide/inject-синглтон поля телефона */
+const useCmsPasswordResetFormInputPhoneItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormInputPhoneReturn => {
+  const { requestPasswordReset } = useCmsPasswordReset()
+  const { resolvePasswordResetFormPhoneIdentifier } = useCmsPasswordResetFormValues()
+  const {
+    checkPasswordResetFormElementValidity,
+    focusPasswordResetFormElement
+  } = useCmsPasswordResetFormElements()
+
+  /**
+   * Validates the phone input and requests a password reset via SMS.
+   *
+   * Проверяет поле телефона и отправляет запрос сброса пароля по SMS.
+   * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
+   */
+  const submit = async (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
+    const identifier = resolvePasswordResetFormPhoneIdentifier()
+
+    if (
+      !identifier
+      || !checkPasswordResetFormElementValidity(CmsPasswordResetFormField.phone)
+    ) {
+      focusPasswordResetFormElement(CmsPasswordResetFormField.phone)
+      return undefined
+    }
+
+    return await requestPasswordReset({
+      channel: CmsPasswordResetChannel.sms,
+      identifier
+    })
+  }
+
+  return {
+    submitPasswordResetFormInputPhone: submit
+  }
+})
+
+/**
+ * Validates and submits SMS password reset requests for `CmsPasswordResetForm` via `executeUseProvide`.
+ *
+ * Проверяет и отправляет запросы сброса пароля по SMS для `CmsPasswordResetForm` через `executeUseProvide`.
+ * @returns Phone input submit handler / Обработчик отправки поля телефона
+ */
+export const useCmsPasswordResetFormInputPhone = (): ReturnType<typeof useCmsPasswordResetFormInputPhoneItem> => useCmsPasswordResetFormInputPhoneItem()

@@ -1,60 +1,38 @@
-import { ref, type Ref } from 'vue'
+import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import { executeUseProvide } from '@dxtmisha/functional'
 
-import { CmsPasswordResetFormStep } from '../types/cmsPasswordResetFormTypes'
+import { useCmsPasswordResetForm } from './useCmsPasswordResetForm'
 
-/** Ordered list of password reset flow steps / Упорядоченный список шагов сброса пароля */
-const STEP_ORDER: readonly CmsPasswordResetFormStep[] = [
-  CmsPasswordResetFormStep.request,
-  CmsPasswordResetFormStep.verify,
-  CmsPasswordResetFormStep.confirm,
-  CmsPasswordResetFormStep.success
-]
+import { CmsPasswordResetFormStep } from '../types/cmsPasswordResetFormTypes'
 
 /** Return contract for `useCmsPasswordResetFormStep` / Возвращаемый контракт `useCmsPasswordResetFormStep` */
 export interface UseCmsPasswordResetFormStepReturn {
   /** Current step of the password reset flow / Текущий шаг сценария сброса пароля */
   passwordResetFormStep: Ref<CmsPasswordResetFormStep>
+  /** Whether the active step is one of the verification steps (`verifySent` or `verifyCode`) / Является ли текущий шаг одним из шагов проверки (`verifySent` или `verifyCode`) */
+  isPasswordResetFormStepVerify: ComputedRef<boolean>
   /** Advances to the next step / Переводит на следующий шаг */
   nextPasswordResetFormStep(): void
-  /** Returns to the previous step / Возвращает на предыдущий шаг */
+  /** Returns to the first step (`request`) / Возвращает на первый шаг (`request`) */
   prevPasswordResetFormStep(): void
   /** Switches to the specified step / Переводит на указанный шаг */
   setPasswordResetFormStep(step: CmsPasswordResetFormStep): void
+  /** Switches directly to the manual verification step (`verifyCode`) when no request is running / Переводит на шаг ручного ввода кода (`verifyCode`), если нет активного запроса */
+  openPasswordResetFormStepVerifyCode(): void
 }
 
 /** Internal provide/inject singleton for password reset form step state / Внутренний provide/inject-синглтон состояния шагов формы сброса пароля */
 const useCmsPasswordResetFormStepItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormStepReturn => {
+  const { passwordResetFormLoading } = useCmsPasswordResetForm()
+
   /** Current step of the reset flow / Текущий шаг сценария сброса */
   const step = ref<CmsPasswordResetFormStep>(CmsPasswordResetFormStep.request)
 
-  /**
-   * Advances to the next step if one exists.
-   *
-   * Переводит на следующий шаг, если он существует.
-   */
-  const next = (): void => {
-    const index = STEP_ORDER.indexOf(step.value)
-    const nextStep = STEP_ORDER[index + 1]
-
-    if (nextStep) {
-      step.value = nextStep
-    }
-  }
-
-  /**
-   * Returns to the previous step if one exists.
-   *
-   * Возвращает на предыдущий шаг, если он существует.
-   */
-  const prev = (): void => {
-    const index = STEP_ORDER.indexOf(step.value)
-    const prevStep = STEP_ORDER[index - 1]
-
-    if (prevStep) {
-      step.value = prevStep
-    }
-  }
+  /** Whether the current step is a verification step / Является ли текущий шаг шагом проверки */
+  const isVerify = computed(() => (
+    step.value === CmsPasswordResetFormStep.verifySent
+    || step.value === CmsPasswordResetFormStep.verifyCode
+  ))
 
   /**
    * Switches to the specified step.
@@ -66,11 +44,54 @@ const useCmsPasswordResetFormStepItem = /* #__PURE__ */ executeUseProvide((): Us
     step.value = nextStep
   }
 
+  /**
+   * Advances to the next step if one exists.
+   *
+   * Переводит на следующий шаг, если он существует.
+   */
+  const next = (): void => {
+    if (step.value === CmsPasswordResetFormStep.request) {
+      set(CmsPasswordResetFormStep.verifySent)
+      return
+    }
+
+    if (isVerify.value) {
+      set(CmsPasswordResetFormStep.confirm)
+      return
+    }
+
+    if (step.value === CmsPasswordResetFormStep.confirm) {
+      set(CmsPasswordResetFormStep.success)
+    }
+  }
+
+  /**
+   * Returns to the first step (`request`).
+   *
+   * Возвращает на первый шаг (`request`).
+   */
+  const prev = (): void => {
+    set(CmsPasswordResetFormStep.request)
+  }
+
+  /**
+   * Switches directly to the manual verification step when no request is running.
+   *
+   * Переводит на шаг ручного ввода кода, если сейчас нет активного запроса.
+   */
+  const openVerifyCode = (): void => {
+    if (!passwordResetFormLoading.value) {
+      set(CmsPasswordResetFormStep.verifyCode)
+    }
+  }
+
   return {
     passwordResetFormStep: step,
+    isPasswordResetFormStepVerify: isVerify,
     nextPasswordResetFormStep: next,
     prevPasswordResetFormStep: prev,
-    setPasswordResetFormStep: set
+    setPasswordResetFormStep: set,
+    openPasswordResetFormStepVerifyCode: openVerifyCode
   }
 })
 

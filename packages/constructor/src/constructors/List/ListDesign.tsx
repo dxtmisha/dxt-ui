@@ -14,6 +14,7 @@ import {
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { List } from './List'
+import { ListControl } from './ListControl'
 
 import type { ListGroupSlotsPropsInclude } from '../ListGroup'
 import type { WindowControlItem } from '../Window'
@@ -151,13 +152,7 @@ export class ListDesign<
           ref: this.element,
           class: this.classes?.value.main,
           style: this.styles?.value,
-          tabindex: this.props.disabled || this.props.control ? undefined : this.props.tabindex,
-          onFocus: () => this.item.i('control').onFocus(),
-          onBlur: () => {
-            if (this.item.hasInstance('control')) {
-              this.item.i('control').onBlur()
-            }
-          }
+          ...ListControl.getRootBinds(this.props, callback => this.item.callInstance('control', callback))
         }
       ),
       [

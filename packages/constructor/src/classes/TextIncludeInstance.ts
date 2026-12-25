@@ -40,6 +40,7 @@ export class TextIncludeInstance {
     min: 'Minimum',
     more: 'Show more',
     morePrev: 'Show previous',
+    navigation: 'Navigation',
     next: 'Next',
     notFound: 'Nothing found',
     notifications: 'Notifications',

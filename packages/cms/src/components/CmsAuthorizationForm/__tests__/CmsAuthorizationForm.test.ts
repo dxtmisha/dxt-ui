@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createApp, defineComponent, h, nextTick, ref } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ComponentStorage } from '@dxtmisha/functional'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockLoginAuth = vi.fn()
 const mockLoginLoading = ref(false)
@@ -20,9 +20,10 @@ vi.mock('../../../composables/useCmsUser', () => ({
   })
 }))
 
-import CmsAuthorizationForm from '../CmsAuthorizationForm.vue'
 import { cmsComponentBasicList } from '../../../media/components/cmsComponentBasicList'
 import { cmsComponentList } from '../../../media/components/cmsComponentList'
+
+import CmsAuthorizationForm from '../CmsAuthorizationForm.vue'
 
 function clearComponentStorage(): void {
   ;(ComponentStorage.getItem() as unknown as { items: Map<string, unknown> }).items.clear()

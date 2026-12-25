@@ -8,7 +8,7 @@ import type {
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
-import { List, type ListConstructors } from '../List'
+import { List, ListControl, type ListConstructors } from '../List'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { NavigationListProps } from './props'
@@ -79,17 +79,7 @@ export class NavigationList extends List {
   get binds(): ConstrBind<NavigationListProps> {
     return {
       ...this.aria,
-      tabindex: this.props.disabled || this.props.control ? undefined : this.props.tabindex,
-      onFocus: () => {
-        if (this.props.control && !this.props.disabled) {
-          this.i('control').onFocus()
-        }
-      },
-      onBlur: () => {
-        if (this.props.control && !this.props.disabled) {
-          this.i('control').onBlur()
-        }
-      }
+      ...ListControl.getRootBinds(this.props, callback => this.callInstance('control', callback))
     }
   }
 

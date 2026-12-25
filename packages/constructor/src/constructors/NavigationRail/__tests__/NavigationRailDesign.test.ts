@@ -254,4 +254,31 @@ describe('NavigationRailDesign', () => {
     expect(design.logicInstance).toBeInstanceOf(CustomNavigationRail)
     expect(design.logicInstance).toBeInstanceOf(NavigationRail)
   })
+
+  it('renders a subtitle as a separator with its text and not as an item', () => {
+    ServerStorage.init(() => ({}))
+    const Host = defineComponent({
+      setup() {
+        const design = new InspectableNavigationRailDesign(
+          'd1.navigationRail',
+          { ...defaultsNavigationRail, list: [{ type: 'subtitle', value: 'team', label: 'Workspace' }] },
+          { components: { navigationRailItem: MockRailItem } }
+        )
+        return design.render()
+      }
+    })
+
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const application = createApp(Host)
+    applications.push(application)
+    application.mount(host)
+
+    const subtitle = host.querySelector('.d1-navigationRail__subtitle')
+
+    expect(subtitle?.textContent).toBe('Workspace')
+    expect(subtitle?.getAttribute('role')).toBe('separator')
+    expect(subtitle?.getAttribute('title')).toBe('Workspace')
+    expect(host.querySelector('.mock-rail-item')).toBeNull()
+  })
 })

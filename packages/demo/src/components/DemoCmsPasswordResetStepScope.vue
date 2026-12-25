@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { useCmsPasswordResetForm } from '../../../cms/src/composables/useCmsPasswordResetForm'
 import { useCmsPasswordResetFormChannel } from '../../../cms/src/composables/useCmsPasswordResetFormChannel'
-import { useCmsPasswordResetFormConfirm } from '../../../cms/src/composables/useCmsPasswordResetFormConfirm'
-import { useCmsPasswordResetFormRequest } from '../../../cms/src/composables/useCmsPasswordResetFormRequest'
-import { useCmsPasswordResetFormRequestEmail } from '../../../cms/src/composables/useCmsPasswordResetFormRequestEmail'
-import { useCmsPasswordResetFormRequestPhone } from '../../../cms/src/composables/useCmsPasswordResetFormRequestPhone'
+import { useCmsPasswordResetFormElements } from '../../../cms/src/composables/useCmsPasswordResetFormElements'
+import { useCmsPasswordResetFormErrors } from '../../../cms/src/composables/useCmsPasswordResetFormErrors'
 import { useCmsPasswordResetFormStep } from '../../../cms/src/composables/useCmsPasswordResetFormStep'
-import { useCmsPasswordResetFormVerify } from '../../../cms/src/composables/useCmsPasswordResetFormVerify'
+import { useCmsPasswordResetFormStepConfirm } from '../../../cms/src/composables/useCmsPasswordResetFormStepConfirm'
+import { useCmsPasswordResetFormStepRequest } from '../../../cms/src/composables/useCmsPasswordResetFormStepRequest'
+import { useCmsPasswordResetFormStepVerify } from '../../../cms/src/composables/useCmsPasswordResetFormStepVerify'
+import { useCmsPasswordResetFormValues } from '../../../cms/src/composables/useCmsPasswordResetFormValues'
 import type { CmsPasswordResetFormStep } from '../../../cms/src/types/cmsPasswordResetFormTypes'
 import type { CmsPasswordResetChannel } from '../../../cms/src/types/cmsPasswordResetTypes'
 
@@ -29,11 +30,12 @@ const { setPasswordResetFormStep } = useCmsPasswordResetFormStep()
 const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
 
 // Provides the step state the same way CmsPasswordResetForm does / Предоставляет состояние шагов так же, как CmsPasswordResetForm
-useCmsPasswordResetFormRequestEmail()
-useCmsPasswordResetFormRequestPhone()
-useCmsPasswordResetFormRequest()
-useCmsPasswordResetFormVerify()
-useCmsPasswordResetFormConfirm()
+useCmsPasswordResetFormValues()
+useCmsPasswordResetFormElements()
+useCmsPasswordResetFormErrors()
+useCmsPasswordResetFormStepRequest()
+useCmsPasswordResetFormStepVerify()
+useCmsPasswordResetFormStepConfirm()
 
 if (props.channel) {
   passwordResetFormChannel.value = props.channel as CmsPasswordResetChannel

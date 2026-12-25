@@ -1,11 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/vue3-vite'
-import { expect, userEvent, within } from 'storybook/test'
 import { ComponentStorage } from '@dxtmisha/functional'
 import { Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
+import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { expect, userEvent, within } from 'storybook/test'
 
-import CmsAuthorizationForm from './../CmsAuthorizationForm.vue'
 import { cmsComponentList } from '../../../media/components/cmsComponentList'
 import translateEn from '../../../media/translate/translate-en'
+
+import CmsAuthorizationForm from './../CmsAuthorizationForm.vue'
 
 ComponentStorage.addList(cmsComponentList)
 Translate.addSyncByLocation({

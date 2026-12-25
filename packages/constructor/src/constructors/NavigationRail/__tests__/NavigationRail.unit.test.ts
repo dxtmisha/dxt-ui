@@ -86,15 +86,16 @@ describe('NavigationRail (Unit)', () => {
 
       const binds = rail.binds
       expect(binds.tabindex).toBe(0)
-      ;(binds.onFocus as () => void)()
-      ;(binds.onBlur as () => void)()
-      expect(rail.hasInstance('control')).toBe(false)
 
       expect(rail.list).toHaveLength(1)
       expect(rail.hasInstance('data')).toBe(true)
       expect(rail.hasInstance('focus')).toBe(true)
       expect(rail.hasInstance('go')).toBe(false)
       expect(rail.hasInstance('control')).toBe(false)
+
+      ;(binds.onFocus as () => void)()
+      ;(binds.onBlur as () => void)()
+      expect(rail.hasInstance('control')).toBe(true)
 
       unmount()
     })

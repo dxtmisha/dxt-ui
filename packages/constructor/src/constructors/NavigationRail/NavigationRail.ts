@@ -64,7 +64,7 @@ export class NavigationRail extends DesignLogicAbstract<
     control: {
       item: ListControl,
       conditions: () => Boolean(this.props.control && !this.props.disabled),
-      canCreate: () => Boolean(this.props.control && !this.props.disabled),
+      canCreate: () => !this.props.disabled,
       parameters: () => [
         this.props as ListProps,
         this.element,
@@ -142,9 +142,7 @@ export class NavigationRail extends DesignLogicAbstract<
   get binds(): ConstrBind<NavigationRailProps> {
     return {
       ...this.aria,
-      tabindex: this.props.disabled || this.props.control ? undefined : this.props.tabindex,
-      onFocus: () => this.callInstance('control', item => item.onFocus()),
-      onBlur: () => this.callInstance('control', item => item.onBlur())
+      ...ListControl.getRootBinds(this.props as ListProps, callback => this.callInstance('control', callback))
     }
   }
 

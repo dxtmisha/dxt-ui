@@ -236,6 +236,29 @@ export class NavigationRailDesign<
   }
 
   /**
+   * Generates a subtitle of a part of the list. It is not an item: it cannot be selected.
+   *
+   * Генерирует подзаголовок части списка. Это не пункт: его нельзя выбрать.
+   * @param item selected element / выбранный элемент
+   * @returns subtitle virtual node / виртуальный узел подзаголовка
+   */
+  readonly renderSubtitle = (item: ListDataItem): VNode => {
+    return h(
+      'div',
+      mergeProps(
+        AriaStaticInclude.role('separator'),
+        {
+          key: item.value,
+          class: this.naming.getSubClass('subtitle'),
+          // The narrow rail cuts a long text off
+          title: String(item.label ?? '')
+        }
+      ),
+      item.label
+    )
+  }
+
+  /**
    * Generates HTML code by the slot name or the value of the `label` field.
    *
    * Генерирует HTML-код по названию слота или значению поля `label`.
@@ -306,6 +329,9 @@ export class NavigationRailDesign<
           break
         case 'line':
           children.push(this.renderLine(item))
+          break
+        case 'subtitle':
+          children.push(this.renderSubtitle(item))
           break
         case 'html':
           children.push(this.renderHtml(item))

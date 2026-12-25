@@ -606,6 +606,10 @@
     "./MotionFade": {
       "types": "./dist/constructors/MotionFade/index.d.ts",
       "default": "./dist/motionFade.js"
+    },
+    "./NavigationPanel": {
+      "types": "./dist/constructors/NavigationPanel/index.d.ts",
+      "default": "./dist/navigationPanel.js"
     }
   },
   "buildOptions": {

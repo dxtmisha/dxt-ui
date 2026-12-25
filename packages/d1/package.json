@@ -613,6 +613,10 @@
     "./D1MotionFade": {
       "types": "./dist/library/D1MotionFade.d.ts",
       "default": "./dist/library/D1MotionFade.js"
+    },
+    "./D1NavigationPanel": {
+      "types": "./dist/library/D1NavigationPanel.d.ts",
+      "default": "./dist/library/D1NavigationPanel.js"
     }
   },
   "buildOptions": {

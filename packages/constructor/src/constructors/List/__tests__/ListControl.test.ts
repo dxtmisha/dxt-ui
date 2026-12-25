@@ -315,4 +315,28 @@ describe('ListControl', () => {
       control.onUnmounted()
     })
   })
+
+  describe('getRootBinds (bindings of the list root)', () => {
+    it.each([
+      { title: 'own keyboard', props: { tabindex: 0 }, tabindex: 0 },
+      { title: 'external control', props: { tabindex: 0, control: true }, tabindex: undefined },
+      { title: 'disabled', props: { tabindex: 0, disabled: true }, tabindex: undefined }
+    ])('sets tabindex for $title', ({ props, tabindex }) => {
+      expect(ListControl.getRootBinds(props, vi.fn()).tabindex).toBe(tabindex)
+    })
+
+    it('passes focus and blur to the keyboard control only when they happen', () => {
+      const control = { onFocus: vi.fn(), onBlur: vi.fn() }
+      const callControl = vi.fn((callback: (item: ListControl) => void) => callback(control as unknown as ListControl))
+      const binds = ListControl.getRootBinds({}, callControl)
+
+      expect(callControl).not.toHaveBeenCalled()
+
+      ;(binds.onFocus as () => void)()
+      ;(binds.onBlur as () => void)()
+
+      expect(control.onFocus).toHaveBeenCalledTimes(1)
+      expect(control.onBlur).toHaveBeenCalledTimes(1)
+    })
+  })
 })

@@ -99,3 +99,33 @@ ComponentStorage.addList(cmsComponentList)
 - **Strict Key Typing**: Always pass translation key arrays with `as const` (e.g., `useTranslateRef(['cms-auth-title', 'cms-auth-submit'] as const)`) so TypeScript infers exact keys on the returned `ShallowRef`.
 - **Dynamic Replacements**: For dynamic or reactive placeholders, load the template key via `useTranslateRef` and format it with `applyTemplate` inside `computed()`.
 - **Subcomponents Resolve Their Own Translations**: Subcomponents inside `subcomponents/` **MUST** resolve their own user-visible strings directly via `useTranslateRef` (and `applyTemplate` inside `computed()` for dynamic placeholders) instead of receiving pre-translated label, message, or notice props from the parent component.
+
+---
+
+#### 4. Import Grouping & Ordering
+
+In `@dxtmisha/cms` components and TypeScript files, organize `import` statements into four distinct groups separated by a single blank line (omitting empty groups), preferably sorted alphabetically within each group:
+
+1. **External & workspace libraries**: `vue` first, followed by external and workspace packages (`@dxtmisha/functional`, `@dxtmisha/functional-basic`, etc.) in alphabetical order.
+2. **Local composables, classes, and media/data**: `composables/*`, `classes/*`, `media/*` in alphabetical order.
+3. **Vue components**: `CmsComponentOutlet.vue` and local/subcomponent `.vue` imports in alphabetical order.
+4. **Types, enums, and local `./types`**: `types/*`, `../types`, and `./types` in alphabetical order.
+
+```typescript
+import { computed } from 'vue'
+import { useTranslateRef } from '@dxtmisha/functional'
+import { applyTemplate } from '@dxtmisha/functional-basic'
+
+import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
+import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
+import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetFormStepRequest'
+
+import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
+import CmsPasswordResetFormChannel from './CmsPasswordResetFormChannel.vue'
+import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
+import CmsPasswordResetFormInputEmail from './CmsPasswordResetFormInputEmail.vue'
+import CmsPasswordResetFormInputPhone from './CmsPasswordResetFormInputPhone.vue'
+import CmsPasswordResetFormSubmitButton from './CmsPasswordResetFormSubmitButton.vue'
+
+import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
+```

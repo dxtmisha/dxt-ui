@@ -1,0 +1,176 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinNavigationPanel {
+  // System width of the current view, each view takes it from its own variable
+  @include ui.initByCustom('sys.width', ui.v('??width', 256px));
+
+  box-sizing: border-box;
+  @include ui.flexStretchX;
+  height: 100%;
+
+  // The width changes smoothly, the content already has the final width and is only revealed or cut off
+  &__view,
+  &__menu {
+    flex: 0 0 auto;
+    min-height: 0;
+    overflow: hidden;
+
+    transition-property: width;
+    transition-duration: ui.v('d.sys.transitionDuration.container.open');
+    transition-timing-function: ui.v('d.sys.transitionFunction.emphasized');
+  }
+
+  &__view,
+  &__header,
+  &__footer {
+    width: ui.v('??sys.width');
+  }
+
+  // The previous content is positioned inside them while it fades out
+  &__view,
+  &__menu,
+  &__views {
+    position: relative;
+  }
+
+  &__menu {
+    width: 0;
+  }
+
+  &__menu--open,
+  &__menuBody {
+    width: ui.v('??menuWidth', 256px);
+  }
+
+  &__body,
+  &__menuBody {
+    box-sizing: border-box;
+    height: 100%;
+    overflow: hidden auto;
+  }
+
+  &__body {
+    @include ui.flexStretchY;
+  }
+
+  &__header,
+  &__footer {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+  }
+
+  // The slides of MotionFade continue the height chain from the views to the lists
+  &__views,
+  &__motionFade,
+  &__motionFade > div,
+  &__list {
+    @include ui.flexStretchY;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  // The fading slide is positioned absolutely and keeps the full height
+  &__motionFade > div {
+    bottom: 0;
+  }
+
+  // Each view has its own width, so the previous one does not change its layout while it fades out
+  &__list {
+    width: ui.v('??width', 256px);
+  }
+
+  &__list--compact {
+    width: ui.v('??compactWidth', 80px);
+  }
+
+  // The compact lists are not squeezed, the whole body scrolls
+  &--compact &__views,
+  &--compact &__motionFade,
+  &--compact &__motionFade > div,
+  &__list--compact {
+    flex-shrink: 0;
+    min-height: auto;
+  }
+
+  &__motionAxis {
+    @include ui.flexStretchY;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden auto;
+
+    > * {
+      flex: 1 0 auto;
+    }
+  }
+
+  &__content {
+    @include ui.flexStretchY;
+    height: 100%;
+  }
+
+  // Both lists take only their own height, the bottom one is pressed to the end
+  &__top,
+  &__bottom {
+    flex: 0 0 auto;
+  }
+
+  &__bottom {
+    margin-top: auto;
+  }
+
+  // The previous lists disappear first, then the new ones appear
+  &__menuBody-leave-active {
+    position: absolute;
+    top: 0;
+    @include ui.left(0);
+    height: 100%;
+    pointer-events: none;
+  }
+
+  &__menuBody-enter-active,
+  &__menuBody-leave-active {
+    transition-property: opacity;
+  }
+
+  &__menuBody-enter-active {
+    transition-delay: ui.v('d.sys.transitionDuration.fade.exit');
+    transition-duration: ui.v('d.sys.transitionDuration.fade.enter');
+  }
+
+  // The content of the closing menu stays while its width shrinks
+  &__menuBody-leave-active {
+    transition-duration: ui.v('d.sys.transitionDuration.container.open');
+  }
+
+  &__menuBody-enter-from,
+  &__menuBody-leave-to {
+    opacity: 0;
+  }
+
+  &--compact {
+    @include ui.initByCustom('sys.width', ui.v('??compactWidth', 80px));
+  }
+
+  // The adaptive view of the first render appears at once
+  &--instant &__view,
+  &--instant &__menu {
+    transition-property: none;
+  }
+
+  // A classic scrollbar would narrow the lists and blink while the views and menus change
+  &__motionAxis,
+  &--compact &__body,
+  &--compact &__menuBody {
+    @include ui.scrollbarHide;
+  }
+
+  @include ui.mediaPrefersReducedMotion {
+    &__view,
+    &__menu,
+    &__menuBody-enter-active,
+    &__menuBody-leave-active {
+      transition-delay: 0.1ms !important;
+      transition-duration: 0.1ms !important;
+    }
+  }
+}

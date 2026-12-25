@@ -1,0 +1,40 @@
+{
+  "width": {
+    "_type": "var"
+  },
+  "compactWidth": {
+    "_type": "var"
+  },
+  "menuWidth": {
+    "_type": "var"
+  },
+  "#motionFade": {},
+  "#motionAxis": {},
+  "#navigationList": {},
+  "#navigationRail": {},
+  "#view": {},
+  "#body": {},
+  "#views": {},
+  "#list": {},
+  "#header": {},
+  "#footer": {},
+  "#content": {},
+  "#top": {},
+  "#bottom": {},
+  "#menu": {},
+  "#menuBody": {},
+  "~compact": {},
+  "~adaptive": {
+    "~compactAlways": {
+      "=sys-navigation-panel-compact": "1"
+    },
+    "group|compact": {
+      "link|compact": "{??adaptive.compactAlways}",
+      "_type": "media-group"
+    },
+    "group|full": {
+      "link|compact": "{??adaptive.compactAlways}",
+      "_type": "media-max-group"
+    }
+  }
+}

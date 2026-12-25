@@ -10,6 +10,10 @@
     "background-color": "{sys.palette.outline}",
     "background-opacity": "{sys.opacity.border}"
   },
+  "#subtitle": {
+    "link|subtitle": "{?list.subtitle}",
+    "margin-x": "{sys.spacing.x}"
+  },
   "#none": {
     "padding-x": "{?layout.paddingX}",
     "padding-y": "{?layout.paddingY}",

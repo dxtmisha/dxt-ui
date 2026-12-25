@@ -1,37 +1,46 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { computed } from 'vue'
 import { useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
-import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
-import CmsPasswordResetFormSubmitButton from './CmsPasswordResetFormSubmitButton.vue'
 import {
   CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH,
   useCmsPasswordResetForm
 } from '../../../composables/useCmsPasswordResetForm'
-import { useCmsPasswordResetFormConfirm } from '../../../composables/useCmsPasswordResetFormConfirm'
-import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
+import { useCmsPasswordResetFormElements } from '../../../composables/useCmsPasswordResetFormElements'
+import { useCmsPasswordResetFormErrors } from '../../../composables/useCmsPasswordResetFormErrors'
+import { useCmsPasswordResetFormStepConfirm } from '../../../composables/useCmsPasswordResetFormStepConfirm'
+import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetFormValues'
+
+import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
+import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
+import CmsPasswordResetFormSubmitButton from './CmsPasswordResetFormSubmitButton.vue'
+
 import {
   CmsPasswordResetFormErrorKey,
-  type CmsPasswordResetFormConfirmExpose,
-  type CmsPasswordResetFormFieldInstance
+  CmsPasswordResetFormField,
+  CmsPasswordResetFormStep
 } from '../../../types/cmsPasswordResetFormTypes'
 
 defineOptions({
-  name: 'CmsPasswordResetFormConfirm'
+  name: 'CmsPasswordResetFormStepConfirm'
 })
 
-const { passwordResetFormLoading } = useCmsPasswordResetForm()
+const emit = defineEmits<{
+  /** Emitted once the new password is saved / Событие успешного сохранения нового пароля */
+  success: []
+}>()
 
+const { passwordResetFormLoading } = useCmsPasswordResetForm()
+const { setPasswordResetFormElement } = useCmsPasswordResetFormElements()
 const {
   passwordResetFormPassword,
   passwordResetFormPasswordConfirm,
-  passwordResetFormConfirmError,
-  passwordResetFormConfirmErrorKey,
   updatePasswordResetFormPassword,
   updatePasswordResetFormPasswordConfirm
-} = useCmsPasswordResetFormConfirm()
+} = useCmsPasswordResetFormValues()
+const { passwordResetFormError } = useCmsPasswordResetFormErrors()
+const { submitPasswordResetFormStepConfirm } = useCmsPasswordResetFormStepConfirm()
 
 /** Reactive translations for confirm step labels, validation, and errors / Реактивные переводы подписей, валидации и ошибок шага подтверждения */
 const translate = useTranslateRef([
@@ -45,25 +54,16 @@ const translate = useTranslateRef([
 
 /** Localized error message for the confirm step / Локализованный текст ошибки шага подтверждения */
 const errorLabel = computed(() => {
-  if (!passwordResetFormConfirmError.value) {
-    return ''
-  }
-
-  if (passwordResetFormConfirmErrorKey.value === CmsPasswordResetFormErrorKey.passwordMismatch) {
+  if (passwordResetFormError.value === CmsPasswordResetFormErrorKey.passwordMismatch) {
     return translate.value['cms-password_reset-error_password_mismatch']
   }
 
-  if (passwordResetFormConfirmErrorKey.value === CmsPasswordResetFormErrorKey.confirm) {
+  if (passwordResetFormError.value === CmsPasswordResetFormErrorKey.confirm) {
     return translate.value['cms-password_reset-error_confirm']
   }
 
   return ''
 })
-
-/** Template ref to the new password input outlet / Ссылка на поле нового пароля */
-const passwordElement = useTemplateRef<CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>>('passwordElement')
-/** Template ref to the confirm password input outlet / Ссылка на поле подтверждения пароля */
-const passwordConfirmElement = useTemplateRef<CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>>('passwordConfirmElement')
 
 /** Validation messages for the new password input / Сообщения валидации для поля нового пароля */
 const passwordValidationCode = computed(() => ({
@@ -80,27 +80,41 @@ const passwordMatchConfig = computed(() => ({
 }))
 
 /**
- * Focuses the new password input.
+ * Registers or clears the mounted new password input outlet.
  *
- * Устанавливает фокус на поле нового пароля.
+ * Регистрирует или очищает ссылку на смонтированное поле нового пароля.
+ * @param target Mounted outlet instance or null / Экземпляр outlet или null
  */
-const focusPassword = (): void => {
-  passwordElement.value?.getElement()?.toFocus?.()
+const setPasswordElement = (target: unknown): void => {
+  setPasswordResetFormElement(
+    CmsPasswordResetFormStep.confirm,
+    CmsPasswordResetFormField.password,
+    target
+  )
 }
 
 /**
- * Focuses the password confirmation input.
+ * Registers or clears the mounted confirm password input outlet.
  *
- * Устанавливает фокус на поле подтверждения пароля.
+ * Регистрирует или очищает ссылку на смонтированное поле подтверждения пароля.
+ * @param target Mounted outlet instance or null / Экземпляр outlet или null
  */
-const focusPasswordConfirm = (): void => {
-  passwordConfirmElement.value?.getElement()?.toFocus?.()
+const setPasswordConfirmElement = (target: unknown): void => {
+  setPasswordResetFormElement(
+    CmsPasswordResetFormStep.confirm,
+    CmsPasswordResetFormField.passwordConfirm,
+    target
+  )
 }
 
-defineExpose<CmsPasswordResetFormConfirmExpose>({
-  focusPassword,
-  focusPasswordConfirm
-})
+/**
+ * Submits the new password and notifies the parent form on success.
+ *
+ * Отправляет новый пароль и уведомляет родительскую форму об успехе.
+ */
+const onSubmit = async (): Promise<void> => {
+  await submitPasswordResetFormStepConfirm(() => emit('success'))
+}
 </script>
 
 <template>
@@ -109,7 +123,7 @@ defineExpose<CmsPasswordResetFormConfirmExpose>({
     class="cms-password-reset-confirm-step"
   >
     <CmsComponentOutlet
-      ref="passwordElement"
+      :ref="setPasswordElement"
       key="password"
       name="input"
       class="cms-password-reset-confirm-step__field"
@@ -128,7 +142,7 @@ defineExpose<CmsPasswordResetFormConfirmExpose>({
     />
 
     <CmsComponentOutlet
-      ref="passwordConfirmElement"
+      :ref="setPasswordConfirmElement"
       key="password-confirm"
       name="input"
       class="cms-password-reset-confirm-step__field"
@@ -151,7 +165,10 @@ defineExpose<CmsPasswordResetFormConfirmExpose>({
       name="actions-block"
       class="cms-password-reset-actions"
     >
-      <CmsPasswordResetFormSubmitButton :label="translate['cms-password_reset-submit_confirm']" />
+      <CmsPasswordResetFormSubmitButton
+        :label="translate['cms-password_reset-submit_confirm']"
+        @click="onSubmit"
+      />
     </CmsComponentOutlet>
   </CmsComponentOutlet>
 </template>

@@ -1,7 +1,8 @@
 import type { DefineSetupFnComponent, ShortEmitsToObject } from 'vue'
-import type { CmsAuthorizationFormEmits, CmsAuthorizationFormProps } from './types'
 
 import item from './CmsAuthorizationForm.vue'
+
+import type { CmsAuthorizationFormEmits, CmsAuthorizationFormProps } from './types'
 
 export type * from './types'
 

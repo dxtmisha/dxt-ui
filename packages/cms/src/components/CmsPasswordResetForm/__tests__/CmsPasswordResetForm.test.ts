@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { createApp, defineComponent, h, nextTick, ref } from 'vue'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ComponentStorage } from '@dxtmisha/functional'
 import { Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockRequestPasswordReset = vi.fn()
 const mockVerifyPasswordReset = vi.fn()
@@ -21,11 +21,13 @@ vi.mock('../../../composables/useCmsPasswordReset', () => ({
   })
 }))
 
-import CmsPasswordResetForm from '../CmsPasswordResetForm.vue'
-import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
 import { cmsComponentBasicList } from '../../../media/components/cmsComponentBasicList'
 import { cmsComponentList } from '../../../media/components/cmsComponentList'
 import translateEn from '../../../media/translate/translate-en'
+
+import CmsPasswordResetForm from '../CmsPasswordResetForm.vue'
+
+import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
 
 function clearComponentStorage(): void {
   ;(ComponentStorage.getItem() as unknown as { items: Map<string, unknown> }).items.clear()
@@ -340,28 +342,32 @@ describe('CmsPasswordResetForm', () => {
   it('completes the full email password reset flow without passing appearance props from template', async () => {
     mockRequestPasswordReset.mockResolvedValueOnce({
       status: 'success',
-      data: { accepted: true, channel: 'email', expiresInMs: 1_800_000 }
+      accepted: true,
+      channel: 'email',
+      expiresInMs: 1_800_000
     })
     mockVerifyPasswordReset.mockResolvedValueOnce({
       status: 'success',
-      data: { valid: true, channel: 'email', expiresAt: '2026-12-23T12:00:00.000Z' }
+      valid: true,
+      channel: 'email',
+      expiresAt: '2026-12-23T12:00:00.000Z'
     })
     mockConfirmPasswordReset.mockResolvedValueOnce({
       status: 'success',
-      data: { reset: true, revokedSessionsCount: 2 }
+      reset: true,
+      revokedSessionsCount: 2
     })
 
     const onSuccess = vi.fn()
     const onBack = vi.fn()
     const { host } = mountForm({ onSuccess, onBack })
-    const form = host.querySelector('form')!
     const emailInput = host.querySelector<HTMLInputElement>('input[name="email"]')!
 
     emailInput.value = '  admin@example.com  '
     emailInput.dispatchEvent(new Event('input'))
     await nextTick()
 
-    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    host.querySelector<HTMLButtonElement>('.test-button')!.click()
     await flushPromises()
 
     expect(mockRequestPasswordReset).toHaveBeenCalledWith({
@@ -380,7 +386,7 @@ describe('CmsPasswordResetForm', () => {
     tokenInput.dispatchEvent(new Event('input'))
     await nextTick()
 
-    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    host.querySelector<HTMLButtonElement>('.test-button')!.click()
     await flushPromises()
 
     expect(mockVerifyPasswordReset).toHaveBeenCalledWith({
@@ -396,7 +402,7 @@ describe('CmsPasswordResetForm', () => {
     confirmInput.dispatchEvent(new Event('input'))
     await nextTick()
 
-    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    host.querySelector<HTMLButtonElement>('.test-button')!.click()
     await flushPromises()
 
     expect(mockConfirmPasswordReset).toHaveBeenCalledWith({
@@ -436,7 +442,10 @@ describe('CmsPasswordResetForm', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
     mockRequestPasswordReset.mockResolvedValue({
       status: 'success',
-      data: { accepted: true, channel: 'sms', expiresInMs: 600_000, resendAfterMs: 30 * 60 * 1000 }
+      accepted: true,
+      channel: 'sms',
+      expiresInMs: 600_000,
+      resendAfterMs: 30 * 60 * 1000
     })
 
     const { host } = mountForm()
@@ -449,7 +458,7 @@ describe('CmsPasswordResetForm', () => {
     phoneInput.dispatchEvent(new Event('input'))
     await nextTick()
 
-    host.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    host.querySelector<HTMLButtonElement>('.test-button')!.click()
     await flushPromises()
 
     const resend = (): HTMLAnchorElement => host.querySelector<HTMLAnchorElement>(
@@ -476,19 +485,23 @@ describe('CmsPasswordResetForm', () => {
   it('completes the full SMS password reset flow', async () => {
     mockRequestPasswordReset.mockResolvedValueOnce({
       status: 'success',
-      data: { accepted: true, channel: 'sms', expiresInMs: 600_000 }
+      accepted: true,
+      channel: 'sms',
+      expiresInMs: 600_000
     })
     mockVerifyPasswordReset.mockResolvedValueOnce({
       status: 'success',
-      data: { valid: true, channel: 'sms', expiresAt: '2026-12-23T12:00:00.000Z' }
+      valid: true,
+      channel: 'sms',
+      expiresAt: '2026-12-23T12:00:00.000Z'
     })
     mockConfirmPasswordReset.mockResolvedValueOnce({
       status: 'success',
-      data: { reset: true, revokedSessionsCount: 1 }
+      reset: true,
+      revokedSessionsCount: 1
     })
 
     const { host } = mountForm()
-    const form = host.querySelector('form')!
 
     host.querySelector<HTMLButtonElement>('button[data-channel="sms"]')!.click()
     await nextTick()
@@ -498,7 +511,7 @@ describe('CmsPasswordResetForm', () => {
     phoneInput.dispatchEvent(new Event('input'))
     await nextTick()
 
-    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    host.querySelector<HTMLButtonElement>('.test-button')!.click()
     await flushPromises()
 
     expect(mockRequestPasswordReset).toHaveBeenCalledWith({
@@ -532,7 +545,7 @@ describe('CmsPasswordResetForm', () => {
     confirmInput.dispatchEvent(new Event('input'))
     await nextTick()
 
-    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    host.querySelector<HTMLButtonElement>('.test-button')!.click()
     await flushPromises()
 
     expect(mockConfirmPasswordReset).toHaveBeenCalledWith({
@@ -551,21 +564,25 @@ describe('CmsPasswordResetForm', () => {
     })
     mockVerifyPasswordReset.mockResolvedValueOnce({
       status: 'success',
-      data: { valid: true, channel: 'email', expiresAt: '2026-12-23T12:00:00.000Z' }
+      valid: true,
+      channel: 'email',
+      expiresAt: '2026-12-23T12:00:00.000Z'
     })
 
     const { host } = mountForm()
-    const form = host.querySelector('form')!
 
     host.querySelector<HTMLAnchorElement>('.cms-password-reset-actions__have-code')!.click()
     await nextTick()
+
+    expect(host.querySelector('.test-alert-info')).toBeNull()
+    expect(host.querySelector('.cms-password-reset-actions__resend')).toBeNull()
 
     const tokenInput = host.querySelector<HTMLInputElement>('input[name="token"]')!
     tokenInput.value = 'bad-token'
     tokenInput.dispatchEvent(new Event('input'))
     await nextTick()
 
-    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    host.querySelector<HTMLButtonElement>('.test-button')!.click()
     await flushPromises()
 
     const errorAlert = host.querySelector('.test-alert-error')
@@ -578,7 +595,7 @@ describe('CmsPasswordResetForm', () => {
     tokenInput.dispatchEvent(new Event('input'))
     await nextTick()
 
-    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    host.querySelector<HTMLButtonElement>('.test-button')!.click()
     await flushPromises()
 
     const passwordInput = host.querySelector<HTMLInputElement>('input[name="password"]')!
@@ -589,7 +606,7 @@ describe('CmsPasswordResetForm', () => {
     confirmInput.dispatchEvent(new Event('input'))
     await nextTick()
 
-    form.dispatchEvent(new Event('submit', { cancelable: true }))
+    host.querySelector<HTMLButtonElement>('.test-button')!.click()
     await flushPromises()
 
     expect(mockConfirmPasswordReset).not.toHaveBeenCalled()

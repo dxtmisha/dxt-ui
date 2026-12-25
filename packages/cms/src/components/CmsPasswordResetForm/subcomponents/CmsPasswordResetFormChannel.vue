@@ -2,9 +2,11 @@
 import { computed } from 'vue'
 import { useTranslateRef } from '@dxtmisha/functional'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
 import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
+
+import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
+
 import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
 
 defineOptions({

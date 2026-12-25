@@ -2,6 +2,7 @@
 
 import { computed, nextTick, shallowRef, watch, type Ref } from 'vue'
 import {
+  type ConstrBind,
   DesignLifecycleAbstract,
   EventItem,
   getKey,
@@ -33,6 +34,30 @@ export class ListControl extends DesignLifecycleAbstract {
    */
   static is(props?: Readonly<ListProps>): boolean {
     return Boolean(props?.control && !props?.disabled)
+  }
+
+  /**
+   * Returns the bindings of the list root shared by all list components:
+   * the list is reachable by Tab and listens to the keyboard while it is focused.
+   * With external control the list is not focusable, the keyboard is handled from outside.
+   *
+   * Возвращает привязки корня списка, общие для всех компонентов списков:
+   * список доступен по Tab и слушает клавиатуру, пока на нём фокус.
+   * При внешнем управлении список не получает фокус, клавиатура обрабатывается снаружи.
+   * @param props component properties / свойства компонента
+   * @param callControl runs a method of the keyboard control, which is created on the first focus /
+   * выполняет метод управления клавиатурой, которое создаётся при первом фокусе
+   * @returns root element bindings / привязки корневого элемента
+   */
+  static getRootBinds(
+    props: Readonly<ListProps>,
+    callControl: (callback: (control: ListControl) => void) => void
+  ): ConstrBind {
+    return {
+      tabindex: props.disabled || props.control ? undefined : props.tabindex,
+      onFocus: () => callControl(control => control.onFocus()),
+      onBlur: () => callControl(control => control.onBlur())
+    }
   }
 
   /** Reference to the input element / Ссылка на элемент ввода */

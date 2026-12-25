@@ -1,0 +1,38 @@
+{
+  "main": "{d.navigationPanel}",
+  "width": "{ref.spacing.64}",
+  "compactWidth": "{ref.spacing.20}",
+  "menuWidth": "{ref.spacing.64}",
+  "media-max|md": {
+    "width": "88dvw",
+    "menuWidth": "calc(88dvw - {??compactWidth})",
+    "#view": {
+      "& .??__menuBody": {
+        "width": "100%"
+      }
+    }
+  },
+  "background-color": "{sys.palette.surface}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "#header": {
+    "padding-x": "{sys.spacing.xs}",
+    "padding-y": "{sys.spacing.sm}"
+  },
+  "#footer": {
+    "padding-x": "{sys.spacing.xs}",
+    "padding-y": "{sys.spacing.sm}"
+  },
+  "#menu": {
+    "& .??__menuBody": {
+      "border-inline-start-style": "solid",
+      "border-inline-start-width": "{sys.spacing.outline}",
+      "border-color": "{sys.palette.outline}",
+      "border-opacity": "{sys.opacity.border}"
+    }
+  },
+  "#menuBody": {
+    "padding-x": "{sys.spacing.sm}",
+    "padding-y": "{sys.spacing.sm}"
+  }
+}

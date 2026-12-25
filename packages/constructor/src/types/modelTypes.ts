@@ -16,6 +16,17 @@ export type ModelEmits<Value = string> = {
 }
 
 /**
+ * Event signatures for model compact updates/
+ * Сигнатуры событий для обновления компактности модели
+ */
+export type ModelEmitsCompact<Value = boolean> = {
+  /** Update compact event/ Событие обновления компактности */
+  'update:compact': [value: Value]
+  /** Update model compact event/ Событие обновления компактности модели */
+  'update:modelCompact': [value: Value]
+}
+
+/**
  * Event signatures for model country updates/
  * Сигнатуры событий для обновления страны модели
  */
@@ -60,6 +71,17 @@ export type ModelEmitsFiles<Value = FileList | undefined> = {
 }
 
 /**
+ * Event signatures for model menu updates/
+ * Сигнатуры событий для обновления меню модели
+ */
+export type ModelEmitsMenu<Value = string | undefined> = {
+  /** Update menu event/ Событие обновления меню */
+  'update:menu': [value: Value]
+  /** Update model menu event/ Событие обновления меню модели */
+  'update:modelMenu': [value: Value]
+}
+
+/**
  * Event signatures for model open updates/
  * Сигнатуры событий для обновления открытия модели
  */
@@ -92,6 +114,19 @@ export type ModelProps<Value = string, EmitsValue = Value> = {
   'onUpdate:value'?: ModelUpdateHandler<EmitsValue>
   /** Update model value handler/ Обработчик обновления значения модели */
   'onUpdate:modelValue'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
+ * Props for model compact used with v-model/
+ * Свойства для значения компактности модели, используемого с v-model
+ */
+export type ModelPropsCompact<Value = boolean, EmitsValue = Value> = {
+  /** Model value prop/ Свойство значения модели */
+  'modelCompact'?: Value
+  /** Update value handler/ Обработчик обновления значения */
+  'onUpdate:compact'?: ModelUpdateHandler<EmitsValue>
+  /** Update model value handler/ Обработчик обновления значения модели */
+  'onUpdate:modelCompact'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**
@@ -152,6 +187,19 @@ export type ModelPropsFiles<Value = FileList | undefined, EmitsValue = Value> = 
   'onUpdate:files'?: ModelUpdateHandler<EmitsValue>
   /** Update model files handler/ Обработчик обновления файлов модели */
   'onUpdate:modelFiles'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
+ * Props for model menu used with v-model/
+ * Свойства для значения меню модели, используемого с v-model
+ */
+export type ModelPropsMenu<Value = string | undefined, EmitsValue = Value> = {
+  /** Model value prop/ Свойство значения модели */
+  'modelMenu'?: Value
+  /** Update value handler/ Обработчик обновления значения */
+  'onUpdate:menu'?: ModelUpdateHandler<EmitsValue>
+  /** Update model value handler/ Обработчик обновления значения модели */
+  'onUpdate:modelMenu'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**

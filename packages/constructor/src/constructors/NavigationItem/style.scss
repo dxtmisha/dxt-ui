@@ -3,5 +3,10 @@
 
 @mixin mixinNavigationItem {
   @include listItem.mixinListItem;
+
+  // The badge stays in the line of the label, a long label wraps beside it
+  &__label:has(~ &__badge) {
+    @include ui.flexDynamic;
+  }
 }
 

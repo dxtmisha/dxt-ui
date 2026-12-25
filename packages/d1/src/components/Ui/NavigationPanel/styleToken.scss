@@ -1,0 +1,128 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as NavigationPanel;
+
+@include ui.initDesignBasic('d1.navigationPanel') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include NavigationPanel.mixinNavigationPanel;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-navigationPanel-width: var(--d1-ref-spacing-64);
+    --d1-navigationPanel-compactWidth: var(--d1-ref-spacing-20);
+    --d1-navigationPanel-menuWidth: var(--d1-ref-spacing-64);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+    
+    &__header {
+      @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-sm)});
+    }
+    
+    &__footer {
+      @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-sm)});
+    }
+    
+    &__menu {
+      & .d1-navigationPanel__menuBody {
+        @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+        border-inline-start-width: var(--d1-sys-spacing-outline);
+        border-inline-start-style: solid;
+      }
+    }
+    
+    &__menuBody {
+      @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-sm)});
+    }
+    
+    &--adaptive {
+      &--compactAlways {
+        --sys-navigation-panel-compact: 1;
+      }
+      
+      &--compactSm {
+        @media screen and (min-width: 640px) {
+          --sys-navigation-panel-compact: 1;
+        }
+      }
+      
+      &--compactMd {
+        @media screen and (min-width: 768px) {
+          --sys-navigation-panel-compact: 1;
+        }
+      }
+      
+      &--compactLg {
+        @media screen and (min-width: 1024px) {
+          --sys-navigation-panel-compact: 1;
+        }
+      }
+      
+      &--compactXl {
+        @media screen and (min-width: 1280px) {
+          --sys-navigation-panel-compact: 1;
+        }
+      }
+      
+      &--compact2xl {
+        @media screen and (min-width: 1536px) {
+          --sys-navigation-panel-compact: 1;
+        }
+      }
+      
+      &--fullSm {
+        @media screen and (max-width: calc(640px - 1px)) {
+          --sys-navigation-panel-compact: 1;
+        }
+      }
+      
+      &--fullMd {
+        @media screen and (max-width: calc(768px - 1px)) {
+          --sys-navigation-panel-compact: 1;
+        }
+      }
+      
+      &--fullLg {
+        @media screen and (max-width: calc(1024px - 1px)) {
+          --sys-navigation-panel-compact: 1;
+        }
+      }
+      
+      &--fullXl {
+        @media screen and (max-width: calc(1280px - 1px)) {
+          --sys-navigation-panel-compact: 1;
+        }
+      }
+      
+      &--full2xl {
+        @media screen and (max-width: calc(1536px - 1px)) {
+          --sys-navigation-panel-compact: 1;
+        }
+      }
+    }
+    
+    @media screen and (max-width: calc(768px - 1px)) {
+      --d1-navigationPanel-width: 88dvw;
+      --d1-navigationPanel-menuWidth: calc(88dvw - var(--d1-navigationPanel-compactWidth));
+      
+      & .d1-navigationPanel__view {
+        & .d1-navigationPanel__menuBody {
+          @include ui.width(#{100%});
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useTranslateRef } from '@dxtmisha/functional'
 
-import CmsComponentOutlet from '../CmsComponentOutlet.vue'
 import { useCmsAuthForm } from '../../composables/useCmsAuthForm'
+
+import CmsComponentOutlet from '../CmsComponentOutlet.vue'
+
 import {
   CmsAuthorizationFormDefaults,
   type CmsAuthorizationFormEmits,

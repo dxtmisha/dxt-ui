@@ -12873,6 +12873,11 @@
         name: 'd1-navigationList',
         type: 'component',
       ),
+      'navigationPanel':(
+        index: 'navigationPanel',
+        name: 'd1-navigationPanel',
+        type: 'component',
+      ),
       'navigationRail':(
         index: 'navigationRail',
         name: 'd1-navigationRail',
@@ -13774,6 +13779,11 @@
       'navigationList':(
         index: 'navigationList',
         name: 'd-navigationList',
+        type: 'component',
+      ),
+      'navigationPanel':(
+        index: 'navigationPanel',
+        name: 'd-navigationPanel',
         type: 'component',
       ),
       'navigationRail':(

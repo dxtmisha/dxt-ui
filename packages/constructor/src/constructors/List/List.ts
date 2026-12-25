@@ -88,6 +88,7 @@ export class List extends DesignLogicAbstract<
     control: {
       item: ListControl,
       conditions: () => ListControl.is(this.props),
+      canCreate: () => !this.props.disabled,
       parameters: () => [
         this.props,
         this.element,
