@@ -11,18 +11,14 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-checkbox-comp-color: var(--d1-sys-palette-primary);
-    --d1-checkbox-comp-colorOpacity: var(--d1-sys-opacity-surface-high);
-    --d1-checkbox-comp-backgroundColor: var(--d1-sys-palette-primary);
+    --d1-checkbox-comp-colorOpacity: var(--d1-sys-opacity-primary-high);
     --d1-checkbox-comp-backgroundOpacity: 0;
-    --d1-checkbox-comp-borderColor: var(--d1-checkbox-comp-backgroundColor);
     --d1-checkbox-comp-borderOpacity: var(--d1-sys-opacity-primary-high);
-    --d1-checkbox-comp-checked-color: var(--d1-sys-palette-onPrimary);
     --d1-checkbox-comp-checked-colorOpacity: var(--d1-sys-opacity-primary-high);
     --d1-checkbox-comp-checked-backgroundOpacity: var(--d1-sys-opacity-primary-high);
     --d1-checkbox-comp-checked-borderOpacity: 0;
     --d1-checkbox-comp-required-color: var(--d1-sys-palette-error);
-    --d1-checkbox-comp-required-colorOpacity: var(--d1-sys-opacity-surface-high);
+    --d1-checkbox-comp-required-colorOpacity: var(--d1-sys-opacity-primary-high);
     
     &__body {
       gap: var(--d1-sys-spacing-md);
@@ -32,10 +28,10 @@
       @include ui.circle(#{var(--d1-ref-spacing-10)});
       
       @include ui.colorOpacity(#{var(--d1-checkbox-comp-colorOpacity)}); @include ui.color('init');
-      @include ui.paletteColor(#{var(--d1-checkbox-comp-color)});
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       
       @include ui.backgroundOpacity(#{0}); @include ui.backgroundColor('init');
-      @include ui.paletteBackground(#{var(--d1-checkbox-comp-backgroundColor)});
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       @include ui.gradient(#{var(--sys-color)});
       @include ui.gradientOpacity(#{0});
       
@@ -52,13 +48,13 @@
       @include ui.squared(#{var(--d1-ref-spacing-6)});
       
       @include ui.backgroundOpacity(#{var(--d1-checkbox-comp-backgroundOpacity)}); @include ui.backgroundColor('init');
-      @include ui.paletteBackground(#{var(--d1-checkbox-comp-backgroundColor)});
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
       border-radius: calc(var(--sys-width) * var(--d1-sys-rounded-adaptive-md));
       border-width: var(--d1-ref-spacing-2px);
       border-style: solid;
       @include ui.borderOpacity(#{var(--d1-checkbox-comp-borderOpacity)}); @include ui.borderColor('init');
-      @include ui.paletteBorder(#{var(--d1-checkbox-comp-borderColor)});
+      @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
     }
     
     &__loading {
@@ -271,14 +267,10 @@
       }
     }
     
-    &__input:focus ~ * {
-      --d1-checkbox-linkfocus: var(--d1-checkbox-focus);
-    }
-    
-    &__input:checked ~ * {
+    &__input:checked ~ *, &__input[type="checkbox"]:indeterminate ~ * {
       & .d1-checkbox__item {
-        @include ui.colorOpacity(#{var(--d1-checkbox-comp-checked-colorOpacity)}); @include ui.color('init');
-        @include ui.paletteColor(#{var(--d1-checkbox-comp-checked-color)});
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+        @include ui.colorOpacity(#{var(--d1-checkbox-comp-checked-colorOpacity)});
       }
       
       & .d1-checkbox__icon {
@@ -290,11 +282,30 @@
     
     &__input:disabled ~ * {
       --d1-checkbox-comp-colorOpacity: var(--d1-sys-opacity-surface-disabled);
-      --d1-checkbox-comp-backgroundColor: var(--d1-sys-palette-onSurface);
-      --d1-checkbox-comp-borderColor: var(--d1-checkbox-comp-backgroundColor);
       --d1-checkbox-comp-borderOpacity: var(--d1-sys-opacity-primary-disabled);
       --d1-checkbox-comp-checked-colorOpacity: var(--d1-sys-opacity-primary-disabled);
       --d1-checkbox-comp-checked-backgroundOpacity: var(--d1-sys-opacity-primary-disabled);
+      
+      & .d1-checkbox__icon {
+        @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+        
+        @include ui.borderColor(#{var(--d1-sys-palette-onSurface)});
+      }
+    }
+    
+    &:has(input:focus-visible), &--focus {
+      & .d1-checkbox__item {
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.backgroundColor('init');
+      }
+      
+      & .d1-checkbox__icon {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+        outline-offset: var(--d1-ref-spacing-2px);
+      }
     }
   }
   // :style [!] System label / Системная метка

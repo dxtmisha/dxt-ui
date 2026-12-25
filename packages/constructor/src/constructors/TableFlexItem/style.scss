@@ -8,14 +8,42 @@
   flex-shrink: 1;
   @include ui.wrapAnywhere;
 
+  // A flex cell is a block, so `vertical-align` does not apply to it
+  // Ячейка flex-таблицы — это блок, поэтому `vertical-align` на неё не действует
+  &--alignVertical {
+    &--top {
+      align-content: start;
+    }
+
+    &--center {
+      align-content: center;
+    }
+
+    &--bottom {
+      align-content: end;
+    }
+  }
+
   @for $i from 2 through 12 {
     &[data-colspan="#{$i}"] {
       flex-grow: #{$i};
     }
   }
+
+  // A sticky cell cannot leave its flex row, so the row has to stick together with it.
+  // The row goes above the `stickyLeft` cells of the other rows
+  // Закреплённая ячейка не может выйти за пределы своей flex-строки, поэтому закрепляется и строка.
+  // Строка располагается выше ячеек `stickyLeft` из других строк
+  [role="row"]:has(> &--stickyTop) {
+    position: sticky;
+    top: ui.v('?sys.sticky.top', 0);
+    z-index: 20;
+  }
 }
 
 @mixin mixinTableFlexItem {
-  @include tableItem.mixinTableItem;
+  // The base comes first, otherwise its `position: relative` cancels the sticky modifiers
+  // База идёт первой, иначе её `position: relative` отменяет закрепляющие модификаторы
   @include mixinTableFlexItemBase;
+  @include tableItem.mixinTableItem;
 }

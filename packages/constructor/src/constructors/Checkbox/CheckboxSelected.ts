@@ -67,7 +67,9 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
           () => this.getSelectedProp(),
           () => this.props.valueVariant
         ],
-        this.update
+        (_newValues, oldValues) => {
+          this.update(oldValues?.[0] !== undefined)
+        }
       ),
       watch(this.value().item, this.updateByValue),
       watch(this.selected, (newValue) => {
@@ -90,17 +92,23 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
    * Updates the value state and the internal selected state based on the selected/modelSelected prop.
    *
    * Обновляет состояние значения и внутреннее состояние выбора на основе свойства selected/modelSelected.
+   * @param resetOnUndefined whether resetting an explicit selection back to undefined should uncheck the field / нужно ли снимать отметку при сбросе выбранного значения в undefined
    */
-  protected readonly update = (): void => {
+  protected readonly update = (resetOnUndefined = false): void => {
     const selected = this.getSelectedProp()
 
     if (selected === undefined) {
+      if (resetOnUndefined) {
+        this.value().set(false)
+        this.selected.value = undefined
+      }
+
       return
     }
 
     this.value().set(
       this.props.valueVariant !== undefined
-      && selected === anyToString(this.props.valueVariant)
+      && selected === anyToString(this.props.valueVariant, { isBooleanString: true })
     )
     this.selected.value = selected
   }
@@ -115,13 +123,24 @@ export class CheckboxSelected extends DesignLifecycleAbstract {
       return
     }
 
-    const valueVariant = anyToString(this.props.valueVariant)
+    const valueVariant = anyToString(this.props.valueVariant, { isBooleanString: true })
 
     if (
       this.value().item.value
       && this.selected.value !== valueVariant
     ) {
       this.selected.value = valueVariant
+    } else if (
+      !this.value().item.value
+      && this.selected.value === valueVariant
+    ) {
+      const nextValue = this.props.valueVariantHide !== undefined
+        ? anyToString(this.props.valueVariantHide, { isBooleanString: true })
+        : undefined
+
+      this.selected.value = nextValue === valueVariant
+        ? undefined
+        : nextValue
     }
   }
 }

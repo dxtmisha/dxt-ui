@@ -354,10 +354,14 @@ export const NavigationItemTestStatesAndSelection: Story = {
     await expect(items[5]).toHaveClass('d1-navigationItem--controlPosition--start')
     await expect(items[5]).not.toHaveClass('d1-navigationItem--selected')
     await expect(items[5].querySelector('.d1-navigationItem__control')).toBeInTheDocument()
+    await expect(items[5].querySelector('.d1-navigationItem__control')).toHaveAttribute('aria-hidden', 'true')
+    await expect(items[5].querySelector('.d1-navigationItem__control')).toHaveAttribute('inert')
 
     await expect(items[6]).toHaveClass('d1-navigationItem--selectionStyle--radio')
     await expect(items[6]).toHaveClass('d1-navigationItem--controlPosition--end')
     await expect(items[6].querySelector('.d1-navigationItem__control')).toBeInTheDocument()
+    await expect(items[6].querySelector('.d1-navigationItem__control')).toHaveAttribute('aria-hidden', 'true')
+    await expect(items[6].querySelector('.d1-navigationItem__control')).toHaveAttribute('inert')
 
     await expect(items[7]).toHaveClass('d1-navigationItem--selectionStyle--checkmark')
     await expect(items[7].querySelector('.d1-navigationItem__control')).toBeInTheDocument()
@@ -492,6 +496,8 @@ export const NavigationItemTestTagsAriaFilterAndKeyboard: Story = {
           <D1NavigationItem label="Hidden filtered" highlight="vis" filterMode/>
           <D1NavigationItem label="Search metadata match" search="Vietnam +84" highlight="+84" :highlightLengthStart="1" filterMode/>
           <D1NavigationItem label="Below threshold" highlight="b" :highlightLengthStart="3" filterMode/>
+          <D1NavigationItem href="#disabled-href" role="link" disabled data-testid="disabled-href" label="Disabled href"/>
+          <D1NavigationItem href="#readonly-href" readonly data-testid="readonly-href" label="Readonly href"/>
           <div class="wiki-storybook-card" data-testid="keyboard-output">{{ keyboardOutput }}</div>
         </div>
       
@@ -521,7 +527,7 @@ export const NavigationItemTestTagsAriaFilterAndKeyboard: Story = {
     await expect(optionItem).toHaveAttribute('aria-selected', 'true')
 
     const menuitemItem = canvasElement.querySelector<HTMLElement>('[data-testid="menuitem-role"]')
-    await expect(menuitemItem).toHaveAttribute('aria-selected', 'false')
+    await expect(menuitemItem).not.toHaveAttribute('aria-selected')
 
     const radioItem = canvasElement.querySelector<HTMLElement>('[role="menuitemradio"]')
     await expect(radioItem).toHaveAttribute('aria-checked', 'true')
@@ -536,13 +542,23 @@ export const NavigationItemTestTagsAriaFilterAndKeyboard: Story = {
     await expect(canvasElement.querySelector('.d1-navigationItem__caption')).toHaveAttribute('aria-hidden', 'true')
 
     const items = canvasElement.querySelectorAll<HTMLElement>('.d1-navigationItem')
-    await expect(items.length).toBe(12)
+    await expect(items.length).toBe(14)
     await expect(items[9]).toHaveAttribute('data-highlight', 'vis')
     await expect(items[9].querySelector('.d1-navigationItem__highlight')).toHaveTextContent('Vis')
     await expect(items[10]).toHaveAttribute('data-highlight', '+84')
     await expect(items[10].querySelector('.d1-navigationItem__highlight')).toHaveTextContent('Search metadata match')
     await expect(items[11]).toHaveAttribute('data-highlight', 'b')
     await expect(items[11].querySelector('.d1-navigationItem__highlight')).toBeNull()
+
+    const disabledLink = canvasElement.querySelector<HTMLElement>('[data-testid="disabled-href"]')
+    await expect(disabledLink).not.toHaveAttribute('href')
+    await expect(disabledLink).toHaveAttribute('role', 'link')
+    await expect(disabledLink).toHaveAttribute('aria-disabled', 'true')
+
+    const readonlyLink = canvasElement.querySelector<HTMLElement>('[data-testid="readonly-href"]')
+    await expect(readonlyLink).not.toHaveAttribute('href')
+    await expect(readonlyLink).toHaveAttribute('role', 'option')
+    await expect(readonlyLink).toHaveAttribute('aria-disabled', 'true')
   }
 }
 export const NavigationItemTestLazy: Story = {

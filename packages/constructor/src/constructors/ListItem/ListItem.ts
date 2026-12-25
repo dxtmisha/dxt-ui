@@ -222,8 +222,8 @@ export class ListItem extends DesignLogicAbstract<
   get aria(): AriaList {
     const aria: AriaList = {
       tabindex: this.props.tabindex,
-      ...AriaStaticInclude.role(this.props.role),
-      ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
+      ...AriaStaticInclude.role(this.getRole()),
+      ...AriaStaticInclude.disabled(!this.i('enabled').isEnabled)
     }
 
     const progressAria = this.callInstance('progress', item => item.aria.value)
@@ -239,7 +239,6 @@ export class ListItem extends DesignLogicAbstract<
           ...aria,
           ...AriaStaticInclude.checked(Boolean(this.props.selected))
         }
-      case 'menuitem':
       case 'option':
         return {
           ...aria,
@@ -257,6 +256,8 @@ export class ListItem extends DesignLogicAbstract<
    * @returns element binding attributes / атрибуты привязки элемента
    */
   get binds(): ConstrBind {
+    const event = this.i('event').binds
+
     return {
       'data-value': this.props.index ?? this.props.value,
       'data-divider': this.props.divider ? 'active' : undefined,
@@ -265,7 +266,8 @@ export class ListItem extends DesignLogicAbstract<
         ? this.props.highlight
         : undefined,
       'data-list-id': this.props.listId,
-      ...this.i('event').binds,
+      // Omit href when the item is unavailable so secondary clicks cannot navigate
+      ...(this.i('enabled').isEnabled ? event : { onClick: event.onClick, onKeydown: event.onKeydown }),
       ...this.aria
     }
   }
@@ -344,5 +346,27 @@ export class ListItem extends DesignLogicAbstract<
       item => item.isHighlight(),
       () => !this.props.highlight || this.props.highlight.length < (this.props.highlightLengthStart ?? 2)
     )
+  }
+
+  /**
+   * Computes the semantic role attribute, falling back to 'link' for unavailable links.
+   *
+   * Вычисляет семантический атрибут роли, используя 'link' для недоступных ссылок.
+   * @returns ARIA role / ARIA-роль
+   */
+  protected getRole(): string | undefined {
+    if (this.props.role) {
+      return this.props.role
+    }
+
+    if (
+      this.tag === 'a'
+      && (this.props.to || this.props.href)
+      && !this.i('enabled').isEnabled
+    ) {
+      return 'link'
+    }
+
+    return undefined
   }
 }

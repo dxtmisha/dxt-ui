@@ -28,9 +28,17 @@ const SsrImage = defineComponent({
 
 const SsrActions = defineComponent({
   name: 'SsrActions',
-  props: { list: Array },
+  props: { list: Array, listSecondary: Array, align: String },
   setup(props) {
-    return () => h('div', { class: 'd1-actions' }, String(props.list?.length ?? 0))
+    return () => h(
+      'div',
+      {
+        'class': ['d1-actions', props.align ? `d1-actions--align--${props.align}` : undefined],
+        'data-align': props.align,
+        'data-secondary-count': String(props.listSecondary?.length ?? 0)
+      },
+      String(props.list?.length ?? 0)
+    )
   }
 })
 
@@ -88,7 +96,7 @@ describe('Placeholder (SSR)', () => {
     expect(html).toContain('SSR Empty State')
     expect(html).toContain('SSR description text')
     expect(html).toContain('SSR Context')
-    expect(html).toContain('d1-actions d1-placeholder__actions')
+    expect(html).toContain('d1-actions d1-actions--align--center d1-placeholder__actions')
   })
 
   it('omits image wrapper and ARIA links when no content is provided in SSR', async () => {
@@ -98,5 +106,17 @@ describe('Placeholder (SSR)', () => {
     expect(html).not.toContain('d1-placeholder__image')
     expect(html).not.toContain('aria-labelledby')
     expect(html).not.toContain('aria-describedby')
+  })
+
+  it('uses align="right" in SSR when actionsSecondary is supplied', async () => {
+    const html = await renderToString(createSsrPlaceholderApp({
+      label: 'Session Expired',
+      actionsList: [{ label: 'Sign In' }],
+      actionsSecondary: [{ label: 'Help Center' }]
+    }))
+
+    expect(html).toContain('d1-actions--align--right')
+    expect(html).toContain('data-align="right"')
+    expect(html).toContain('data-secondary-count="1"')
   })
 })

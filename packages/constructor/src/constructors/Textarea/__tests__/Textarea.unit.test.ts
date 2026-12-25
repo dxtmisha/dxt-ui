@@ -221,7 +221,8 @@ describe('Textarea (Unit)', () => {
         fieldSizing: 'content',
         inputAttrs: {
           'data-from-input': '1',
-          'class': 'input-cls'
+          'class': 'input-cls',
+          'style': { color: 'red' }
         },
         textareaAttrs: {
           inputAttrs: {
@@ -235,12 +236,16 @@ describe('Textarea (Unit)', () => {
 
       const bindsInput = instance.bindsInput
       expect('type' in bindsInput).toBe(false)
+      expect('fieldSizing' in bindsInput).toBe(false)
       expect(bindsInput.placeholder).toBe('Write here')
       expect(bindsInput.maxlength).toBe(250)
       expect(bindsInput.rows).toBe(5)
       expect(bindsInput.cols).toBe(60)
       expect(bindsInput.wrap).toBe('hard')
-      expect(bindsInput.fieldSizing).toBe('content')
+      expect(bindsInput.style).toEqual({
+        color: 'red',
+        fieldSizing: 'content'
+      })
       expect(bindsInput['data-from-input']).toBe('1')
       expect(bindsInput['data-from-ta']).toBe('2')
       expect(String(bindsInput.class)).toContain('input-cls')
@@ -264,6 +269,7 @@ describe('Textarea (Unit)', () => {
       expect(bindsInput.cols).toBe(50)
       expect(bindsInput.wrap).toBe('off')
       expect('fieldSizing' in bindsInput).toBe(false)
+      expect('style' in bindsInput).toBe(false)
     })
 
     it('should treat string "0" as filled in value and Field bindings', () => {

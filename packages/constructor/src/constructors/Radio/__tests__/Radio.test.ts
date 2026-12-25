@@ -313,7 +313,8 @@ describe('Radio (integration)', () => {
     props.readonly = true
     await nextTick()
 
-    expect(input.getAttribute('aria-readonly')).toBe('true')
+    expect(input.hasAttribute('readonly')).toBe(true)
+    expect(input.getAttribute('aria-readonly')).toBeNull()
     const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true })
     input.dispatchEvent(clickEvent)
     await nextTick()

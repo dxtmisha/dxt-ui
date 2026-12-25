@@ -61,6 +61,14 @@
       &--xl {
         --d1-window-width: var(--d1-ref-spacing-320);
       }
+      
+      &--auto {
+        --d1-window-width: auto;
+        
+        &:not(.d1-window--fullscreen) .d1-window__body {
+          @include ui.width(#{auto});
+        }
+      }
     }
   }
   // :style [!] System label / Системная метка

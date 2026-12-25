@@ -58,6 +58,41 @@ describe('SliderMarks', () => {
     expect(marks.getMarkNeighbor(0, false)).toBe(0)
   })
 
+  it('should treat min and max as magnet stops when the marks do not reach them', () => {
+    const { marks } = createSliderMarks({ min: 0, max: 100, marks: [20, 33], magnet: true })
+
+    expect(marks.getNearest(5)).toBe(0)
+    expect(marks.getNearest(90)).toBe(100)
+    expect(marks.getMarkNeighbor(0, true)).toBe(20)
+    expect(marks.getMarkNeighbor(33, true)).toBe(100)
+    expect(marks.getMarkNeighbor(100, false)).toBe(33)
+    expect(marks.getMarkNeighbor(20, false)).toBe(0)
+  })
+
+  it('should keep a magnet range thumb on a mark when the other thumb blocks it', () => {
+    const { marks } = createSliderMarks({ multiple: true, marks: [0, 50, 100], magnet: true })
+
+    expect(marks.checkValue(100, 0, 100, SliderFocusType.min)).toBe(50)
+    expect(marks.checkValue(50, 0, 50, SliderFocusType.min)).toBe(0)
+    expect(marks.checkValue(0, 0, 100, SliderFocusType.max)).toBe(50)
+    expect(marks.checkValue(50, 50, 100, SliderFocusType.max)).toBe(100)
+  })
+
+  it('should keep an off-mark magnet value that does not touch the other thumb', () => {
+    const { marks } = createSliderMarks({ multiple: true, marks: [0, 50, 100], magnet: true })
+
+    expect(marks.checkValue(10, 10, 40, SliderFocusType.min)).toBe(10)
+    expect(marks.checkValue(40, 10, 40, SliderFocusType.max)).toBe(40)
+  })
+
+  it('should not stop on magnet marks outside min and max', () => {
+    const { marks } = createSliderMarks({ min: 0, max: 100, marks: [-50, 50, 150], magnet: true })
+
+    expect(marks.getNearest(90)).toBe(100)
+    expect(marks.getMarkNeighbor(50, true)).toBe(100)
+    expect(marks.getMarkNeighbor(50, false)).toBe(0)
+  })
+
   it('should snap to nearest mark only when magnet is enabled', () => {
     const withMagnet = createSliderMarks({
       marks: [0, 30, 80, 100],
@@ -111,5 +146,42 @@ describe('SliderMarks', () => {
 
     expect(marks.toMark(50)).toBe(50)
     expect(marks.toMark(23)).toBe(25)
+  })
+
+  it('should reach every magnet mark by pointer when the step is coarser than the marks', () => {
+    const { marks } = createSliderMarks({ min: 0, max: 1, step: 1, marks: [0, 0.25, 0.5, 0.75, 1], magnet: true })
+
+    expect(marks.toMark(50)).toBe(0.5)
+    expect(marks.toMark(30)).toBe(0.25)
+    expect(marks.toMark(70)).toBe(0.75)
+  })
+
+  it('should choose the nearest magnet mark from the pointer position, not from the step grid', () => {
+    const { marks } = createSliderMarks({ step: 30, marks: [0, 40, 100], magnet: true })
+
+    expect(marks.toMark(16)).toBe(0)
+    expect(marks.toMark(24)).toBe(40)
+  })
+
+  it('should keep the exact minimum distance between magnet thumbs on decimal marks', () => {
+    const { marks } = createSliderMarks({
+      multiple: true,
+      min: 0,
+      max: 0.4,
+      step: 0.1,
+      minimumDistance: 0.1,
+      marks: [0, 0.1, 0.2, 0.3, 0.4],
+      magnet: true
+    })
+
+    expect(marks.checkValue(0.2, 0, 0.3, SliderFocusType.min)).toBe(0.2)
+    expect(marks.checkValue(0.3, 0.2, 0.4, SliderFocusType.max)).toBe(0.3)
+  })
+
+  it('should keep step navigation when magnet is enabled without marks', () => {
+    const { marks } = createSliderMarks({ min: 0, max: 100, step: 5, magnet: true })
+
+    expect(marks.getMarkNeighbor(50, true)).toBe(55)
+    expect(marks.getMarkNeighbor(50, false)).toBe(45)
   })
 })

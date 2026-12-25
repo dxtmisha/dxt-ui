@@ -5,6 +5,7 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
+  { name: 'ariaLabel', type: 'string' },
   { name: 'disabled', type: 'boolean' },
   { name: 'inputAttrs', type: 'ConstrBind<Partial<HTMLInputElement>>' },
   { name: 'isSkeleton', type: 'boolean' },
@@ -26,6 +27,8 @@ const propsNames: StorybookProps = [
   { name: 'selected', type: 'boolean' },
   { name: 'showThumbLabel', type: 'boolean' },
   { name: 'step', type: 'NumberOrString' },
+  { name: 'textMax', type: 'TextValue' },
+  { name: 'textMin', type: 'TextValue' },
   { name: 'value', type: 'SliderValueProp' },
   { name: 'vertical', type: 'boolean' }
   // :propsList [!] System label / Системная метка

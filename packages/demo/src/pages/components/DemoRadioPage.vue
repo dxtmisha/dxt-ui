@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
 import type { FieldValidationItem } from '@dxtmisha/constructor'
+import type { FormElementsValues, FormExpose } from '@dxtmisha/constructor/Form'
 import type { RadioExpose } from '@dxtmisha/constructor/Radio'
 import type { RadioProps } from '@dxtmisha/d1/D1Radio'
 import { useDemoEvent } from '../../composables/useDemoEvent'
@@ -76,6 +77,13 @@ const blockedTriggerCount = ref<number>(0)
 
 const formSelected = ref<string>('')
 const formStatus = ref<string>('Not submitted')
+const formSerialized = ref<string>('Not submitted')
+
+const d1FormTarget = ref<FormExpose | null>(null)
+const d1FormValues = ref<FormElementsValues>({
+  d1Delivery: ''
+})
+const d1FormStatus = ref<string>('Not submitted')
 
 const exposeTarget = ref<RadioExpose | null>(null)
 const exposeResult = ref<Record<string, unknown>>({})
@@ -173,7 +181,28 @@ const clearExposeValue = async (): Promise<void> => {
   await syncExposeState()
 }
 
-const handleFormSubmit = (): void => {
+const focusExposeTarget = async (): Promise<void> => {
+  exposeTarget.value?.toFocus()
+  await nextTick()
+  const activeElement = typeof document !== 'undefined'
+    ? document.activeElement
+    : null
+  exposeResult.value = {
+    action: 'toFocus',
+    focusedRadio: activeElement instanceof HTMLInputElement && activeElement.type === 'radio',
+    activeName: activeElement?.getAttribute('name') ?? ''
+  }
+}
+
+const handleFormSubmit = (submitEvent: SubmitEvent): void => {
+  const formElement = submitEvent.target as HTMLFormElement | null
+  if (formElement) {
+    const formData = new FormData(formElement)
+    formSerialized.value = JSON.stringify({
+      get: formData.get('delivery-tier'),
+      getAll: formData.getAll('delivery-tier')
+    })
+  }
   formStatus.value = formSelected.value
     ? `Form submitted: ${formSelected.value}`
     : 'Form blocked (required)'
@@ -182,6 +211,19 @@ const handleFormSubmit = (): void => {
 const handleFormReset = (): void => {
   formSelected.value = ''
   formStatus.value = 'Form reset'
+  formSerialized.value = 'Reset'
+}
+
+const handleD1FormSubmit = (): void => {
+  const isValid = d1FormTarget.value?.checkValidity() ?? false
+  d1FormStatus.value = isValid
+    ? `D1Form valid: ${JSON.stringify(d1FormTarget.value?.getValues() ?? {})}`
+    : 'D1Form invalid (blocked)'
+}
+
+const handleD1FormReset = (): void => {
+  d1FormTarget.value?.reset()
+  d1FormStatus.value = 'D1Form reset'
 }
 </script>
 
@@ -451,6 +493,7 @@ const handleFormReset = (): void => {
           <D1Button label="Set False" size="sm" outline @click="setExposeValue(false)"/>
           <D1Button label="Clear" size="sm" outline @click="clearExposeValue"/>
           <D1Button label="Check Validity" size="sm" outline @click="syncExposeState"/>
+          <D1Button label="toFocus()" size="sm" outline @click="focusExposeTarget"/>
         </DemoFlex>
         <DemoValue label="Expose Output" :value="exposeResult"/>
       </D1Group>
@@ -479,6 +522,34 @@ const handleFormReset = (): void => {
           </DemoFlex>
         </form>
         <DemoValue label="Form Status" :value="formStatus"/>
+        <DemoValue label="FormData (delivery-tier)" :value="formSerialized"/>
+
+        <D1Form
+          ref="d1FormTarget"
+          v-model="d1FormValues"
+          @submit.prevent="handleD1FormSubmit"
+        >
+          <D1Radio
+            name="d1Delivery"
+            value-variant="courier"
+            label="D1Form Courier"
+            required
+          />
+          <D1Radio
+            name="d1Delivery"
+            value-variant="pickup"
+            label="D1Form Pickup"
+            required
+          />
+          <template #footer>
+            <DemoFlex align="center">
+              <D1Button label="Submit D1Form" tag="button" type="submit" size="sm" primary/>
+              <D1Button label="Reset D1Form" tag="button" type="button" size="sm" outline @click="handleD1FormReset"/>
+            </DemoFlex>
+          </template>
+        </D1Form>
+        <DemoValue label="D1Form Values" :value="d1FormValues"/>
+        <DemoValue label="D1Form Status" :value="d1FormStatus"/>
       </D1Group>
 
       <D1Group label="Events">

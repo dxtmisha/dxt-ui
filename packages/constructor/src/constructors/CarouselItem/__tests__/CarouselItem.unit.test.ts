@@ -323,5 +323,52 @@ describe('CarouselItem (unit)', () => {
         })
       })
     })
+
+    it('should ignore clicks originating from nested interactive controls without data-event-type', () => {
+      const scope = effectScope()
+      cleanups.push(() => scope.stop())
+      const element = ref<HTMLDivElement>()
+      const props = reactive<CarouselItemProps>({
+        click: true,
+        value: 'slide-nested'
+      })
+      const emitSpy = vi.fn()
+
+      scope.run(() => {
+        const item = new CarouselItem(
+          props,
+          element,
+          naming,
+          undefined,
+          undefined,
+          emitSpy
+        )
+
+        const root = document.createElement('div')
+        const nestedButton = document.createElement('button')
+        const nestedLink = document.createElement('a')
+        nestedLink.setAttribute('href', '#details')
+        const forwardedControl = document.createElement('span')
+        forwardedControl.setAttribute('role', 'button')
+        forwardedControl.setAttribute('data-event-type', 'action')
+        const captionSpan = document.createElement('span')
+        root.append(nestedButton, nestedLink, forwardedControl, captionSpan)
+
+        item.binds.onClick({ target: nestedButton, currentTarget: root } as unknown as MouseEvent)
+        item.binds.onClick({ target: nestedLink, currentTarget: root } as unknown as MouseEvent)
+        expect(emitSpy).not.toHaveBeenCalled()
+
+        item.binds.onClick({ target: forwardedControl, currentTarget: root } as unknown as MouseEvent)
+        expect(emitSpy).toHaveBeenNthCalledWith(2, 'clickLite', {
+          type: 'action',
+          value: 'slide-nested',
+          detail: undefined
+        })
+
+        emitSpy.mockClear()
+        item.binds.onClick({ target: captionSpan, currentTarget: root } as unknown as MouseEvent)
+        expect(emitSpy).toHaveBeenCalledTimes(2)
+      })
+    })
   })
 })

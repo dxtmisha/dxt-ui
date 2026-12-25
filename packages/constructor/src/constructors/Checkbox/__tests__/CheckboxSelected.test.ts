@@ -306,5 +306,67 @@ describe('CheckboxSelected', () => {
       expect(mockValue.set).toHaveBeenCalledTimes(1)
       expect(mockModel.emit).not.toHaveBeenCalled()
     })
+
+    it('should update selected to valueVariantHide when the checked variant is unchecked', async () => {
+      const valueItem = ref<boolean>(false)
+      const { checkboxSelected, props, mockModel, mount, stop } = createCheckboxSelected({
+        selected: 'alpha',
+        valueVariant: 'alpha',
+        valueVariantHide: 'none'
+      }, valueItem)
+      cleanups.push(stop)
+
+      expect(checkboxSelected).toBeDefined()
+      mount()
+
+      valueItem.value = false
+      await nextTick()
+
+      expect(mockModel.emit).toHaveBeenCalledWith('none')
+
+      props.selected = 'none'
+      await nextTick()
+
+      valueItem.value = true
+      await nextTick()
+
+      expect(mockModel.emit).toHaveBeenCalledWith('alpha')
+    })
+
+    it('should fall back to undefined when valueVariantHide matches valueVariant on uncheck', async () => {
+      const valueItem = ref<boolean>(false)
+      const { props, mockModel, mount, stop } = createCheckboxSelected({
+        selected: '0',
+        valueVariant: 0,
+        valueVariantHide: '0'
+      }, valueItem)
+      cleanups.push(stop)
+
+      mount()
+      expect(props.selected).toBe('0')
+
+      valueItem.value = false
+      await nextTick()
+
+      expect(mockModel.emit).toHaveBeenCalledWith(undefined)
+    })
+
+    it('should uncheck when external selected or modelSelected is reset to undefined after being defined', async () => {
+      const valueItem = ref<boolean>(false)
+      const { props, mockValue, mockModel, mount, stop } = createCheckboxSelected({
+        selected: 'alpha',
+        valueVariant: 'alpha'
+      }, valueItem)
+      cleanups.push(stop)
+
+      mount()
+      expect(mockValue.set).toHaveBeenCalledWith(true)
+
+      props.selected = undefined
+      await nextTick()
+
+      expect(mockValue.set).toHaveBeenLastCalledWith(false)
+      expect(mockModel.emit).toHaveBeenCalledWith(undefined)
+    })
   })
 })

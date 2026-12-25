@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useMeta } from '@dxtmisha/functional'
 import type { HeaderProps } from '@dxtmisha/d1/D1Header'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
 import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
+
+const { setTitle } = useMeta()
+setTitle('Header')
 
 const activeTag = ref<NonNullable<HeaderProps['tag']>>('h3')
 const iconTurn = ref<boolean>(false)
@@ -231,7 +235,7 @@ const tags: Array<NonNullable<HeaderProps['tag']>> = ['h1', 'h2', 'h3', 'h4', 'h
             caption="Extended multi-sentence caption verifying flexbox spacing, line wrapping, and layout resilience across viewports without clipping"
           >
             <template #trailing>
-              <D1Badge label="New"/>
+              <D1Badge label="New" overlap="static"/>
             </template>
           </D1Header>
         </DemoBox>

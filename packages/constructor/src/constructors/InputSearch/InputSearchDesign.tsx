@@ -22,6 +22,10 @@ import type {
  * InputSearchDesign class for assembling the VNode DOM structure of the search input.
  *
  * Класс InputSearchDesign для сборки DOM-структуры VNode компонента поиска.
+ * @template COMP Connected components map / Карта подключённых компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class InputSearchDesign<
   COMP extends InputSearchComponents,
@@ -92,20 +96,6 @@ export class InputSearchDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for export.
-   *
-   * Инициализация всех необходимых свойств для экспорта.
-   * @returns expose object / объект экспонируемых свойств
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('value').expose(),
-      ...this.item.i('validation').expose(),
-      ...this.item.i('elementItem').expose()
-    } as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -122,13 +112,17 @@ export class InputSearchDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for export.
    *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
+   * Инициализация всех необходимых свойств для экспорта.
+   * @returns expose object / объект экспонируемых свойств
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('value').expose(),
+      ...this.item.i('validation').expose(),
+      ...this.item.i('elementItem').expose()
+    } as EXPOSE
   }
 
   /**
@@ -152,5 +146,15 @@ export class InputSearchDesign<
         }
       ) as Partial<ConstrBind<FieldPropsBasic>>
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

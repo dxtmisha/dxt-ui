@@ -11,9 +11,25 @@ import { SkeletonInclude } from '../Skeleton'
 
 import { CarouselItemData } from './CarouselItemData'
 
+import type { EventClickValue } from '../../types/eventClickTypes'
 import type { CarouselItemSlotDefault } from './basicTypes'
 import type { CarouselItemProps } from './props'
 import type { CarouselItemComponents, CarouselItemEmits, CarouselItemSlots } from './types'
+
+/** Selector of interactive child controls whose clicks should not trigger parent slide events / Селектор вложенных интерактивных контролов, клик по которым не должен запускать событие слайда */
+const NESTED_CONTROL_SELECTOR = /* #__PURE__ */ [
+  'input',
+  'textarea',
+  'select',
+  'button',
+  'a[href]',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[role="button"]:not([data-event-type])',
+  '[role="link"]:not([data-event-type])',
+  '[role="checkbox"]:not([data-event-type])',
+  '[role="radio"]:not([data-event-type])',
+  '[role="switch"]:not([data-event-type])'
+].join(', ')
 
 /** CarouselItem dependency constructors type / Тип конструкторов зависимостей CarouselItem */
 export type CarouselItemConstructors = {
@@ -88,8 +104,24 @@ export class CarouselItem extends DesignLogicAbstract<
   get binds(): ConstrBind {
     const event = this.i('event')
     const data = this.i('data')
+    const eventBinds: ConstrBind = this.props.click
+      ? {
+          ...event.href,
+          onClick: (mouseEvent: MouseEvent, options?: EventClickValue) => {
+            if (!options && this.isNestedControlClick(mouseEvent)) {
+              return
+            }
+
+            event.onClick(mouseEvent, options)
+          },
+          onKeydown: event.onKeydown
+        }
+      : {
+          ...event.href
+        }
+
     const binds: ConstrBind = {
-      ...(this.props.click ? event.binds : event.href),
+      ...eventBinds,
       ...data.aria
     }
 
@@ -128,5 +160,33 @@ export class CarouselItem extends DesignLogicAbstract<
       selected: data.isSelected(),
       slide: data.slide
     }
+  }
+
+  /**
+   * Checks whether a click originated from a nested interactive control inside the slide.
+   *
+   * Проверяет, возник ли клик внутри вложенного интерактивного элемента слайда.
+   * @param event mouse click event / событие клика мыши
+   * @returns true if a nested interactive control handles the click / true, если клик относится к вложенному контролу
+   */
+  protected isNestedControlClick(event: MouseEvent): boolean {
+    const target = event.target
+
+    if (!(target instanceof Element)) {
+      return false
+    }
+
+    if (target.closest('[data-event-type]')) {
+      return false
+    }
+
+    const control = target.closest(NESTED_CONTROL_SELECTOR)
+
+    return Boolean(
+      control
+      && control !== event.currentTarget
+      && event.currentTarget instanceof Node
+      && event.currentTarget.contains(control)
+    )
   }
 }

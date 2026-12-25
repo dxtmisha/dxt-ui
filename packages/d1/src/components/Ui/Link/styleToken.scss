@@ -14,16 +14,16 @@
     --d1-link-gap: var(--d1-sys-spacing-x);
     --d1-link-transitionFunction: var(--d-sys-transitionFunction-standard);
     
-    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+    @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
     @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
     
     border-radius: var(--d1-sys-rounded-xs);
     
     transition-duration: var(--d-sys-transitionDuration-fade-enter);
-    transition-property: grid-template-columns, background-color, background-image, border, box-shadow;
+    transition-property: color, text-decoration-color;
     
     @include ui.hover {
-      @include ui.colorOpacity(#{calc(var(--d1-sys-opacity-surface-high) + var(--d1-sys-opacity-hover))}); @include ui.color('init');
+      @include ui.colorOpacity(#{calc(var(--d1-sys-opacity-primary-high) + var(--d1-sys-opacity-hover))}); @include ui.color('init');
       
       transition-duration: var(--d-sys-transitionDuration-sm);
       
@@ -33,7 +33,7 @@
     }
     
     @include ui.active {
-      @include ui.colorOpacity(#{calc(var(--d1-sys-opacity-surface-high) + var(--d1-sys-opacity-pressed))}); @include ui.color('init');
+      @include ui.colorOpacity(#{calc(var(--d1-sys-opacity-primary-high) + var(--d1-sys-opacity-pressed))}); @include ui.color('init');
       
       transition-duration: var(--d-sys-transitionDuration-sm);
     }
@@ -45,20 +45,12 @@
       transition-duration: var(--d-sys-transitionDuration-sm);
     }
     
-    &:focus-visible {
-      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
-      
-      outline-width: var(--d1-ref-spacing-2px);
-      outline-style: solid;
-      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
-    }
-    
     &--selected {
-      @include ui.color(#{var(--d1-sys-palette-primaryVariant)});
+      @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
     }
     
     &--readonly {
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
     }
     
     &--underline {
@@ -107,6 +99,14 @@
         @include ui.lineHeight(#{var(--d1-sys-lineHeight-lg)});
         letter-spacing: var(--d1-sys-letterSpacing-none);
       }
+    }
+    
+    &:focus-visible, &--focus {
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      outline-width: var(--d1-ref-spacing-2px);
+      outline-style: solid;
+      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
     }
   }
   // :style [!] System label / Системная метка

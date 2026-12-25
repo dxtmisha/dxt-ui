@@ -6,8 +6,10 @@ import {
   DesignLogicAbstract
 } from '@dxtmisha/functional'
 
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { EnabledInclude } from '../../classes/EnabledInclude'
 import { ModelValueInclude } from '../../classes/ModelValueInclude'
+import { TextInclude } from '../../classes/TextInclude'
 import { RippleInclude } from '../Ripple'
 import { SkeletonInclude } from '../Skeleton'
 
@@ -21,8 +23,10 @@ import { SliderMarks } from './SliderMarks'
 import { SliderMarksData } from './SliderMarksData'
 import { SliderThumbMax } from './SliderThumbMax'
 import { SliderThumbMin } from './SliderThumbMin'
+import { SliderTouch } from './SliderTouch'
 import { SliderValue } from './SliderValue'
 
+import type { AriaList } from '../../types/ariaTypes'
 import type { SliderValueType } from './basicTypes'
 import type { SliderProps } from './props'
 import type { SliderComponents, SliderEmits, SliderSlots } from './types'
@@ -53,10 +57,14 @@ export type SliderConstructors = {
   skeleton: typeof SkeletonInclude
   /** Slider element manager constructor / Конструктор менеджера элементов слайдера */
   sliderElement: typeof SliderElement
+  /** Text include helper constructor / Конструктор помощника локализованных текстов */
+  text: typeof TextInclude
   /** Max thumb handle manager constructor / Конструктор менеджера максимального ползунка */
   thumbMax: typeof SliderThumbMax
   /** Min thumb handle manager constructor / Конструктор менеджера минимального ползунка */
   thumbMin: typeof SliderThumbMin
+  /** Touch gesture helper constructor / Конструктор помощника жеста касания */
+  touch: typeof SliderTouch
   /** Slider value bounds manager constructor / Конструктор менеджера значений слайдера */
   value: typeof SliderValue
 }
@@ -83,7 +91,8 @@ export class Slider extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         () => this.i('emit'),
-        () => this.i('go')
+        () => this.i('go'),
+        () => this.i('value')
       ]
     },
     emit: {
@@ -106,6 +115,7 @@ export class Slider extends DesignLogicAbstract<
     event: {
       item: SliderEvent,
       parameters: () => [
+        this.props,
         () => this.i('dragEvent'),
         () => this.i('emit'),
         () => this.i('enabled'),
@@ -115,6 +125,7 @@ export class Slider extends DesignLogicAbstract<
         () => this.i('thumbMax'),
         () => this.i('thumbMin'),
         () => this.i('sliderElement'),
+        () => this.i('touch'),
         () => this.i('value')
       ]
     },
@@ -187,13 +198,20 @@ export class Slider extends DesignLogicAbstract<
         () => this.i('thumbMin')
       ]
     },
+    text: {
+      item: TextInclude,
+      parameters: () => [
+        this.props
+      ]
+    },
     thumbMax: {
       item: SliderThumbMax,
       parameters: () => [
         this.props,
         () => this.i('marks'),
         () => this.i('marksData'),
-        () => this.i('value')
+        () => this.i('value'),
+        () => this.i('text')
       ]
     },
     thumbMin: {
@@ -203,7 +221,15 @@ export class Slider extends DesignLogicAbstract<
         this.props,
         () => this.i('marks'),
         () => this.i('marksData'),
-        () => this.i('value')
+        () => this.i('value'),
+        () => this.i('text')
+      ]
+    },
+    touch: {
+      item: SliderTouch,
+      parameters: () => [
+        this.props,
+        () => this.i('dragEvent')
       ]
     },
     value: {
@@ -219,6 +245,16 @@ export class Slider extends DesignLogicAbstract<
   }
 
   /**
+   * Returns ARIA attributes of a thumb that depend on the slider state: a readonly thumb is not disabled.
+   *
+   * Возвращает ARIA-атрибуты ползунка, зависящие от состояния: ползунок только для чтения не отключён.
+   * @returns ARIA attributes list / список ARIA-атрибутов
+   */
+  get aria(): AriaList {
+    return AriaStaticInclude.disabled(this.i('enabled').isDisabled)
+  }
+
+  /**
    * Computed class list for root element.
    *
    * Вычисляемый список классов для корневого элемента.
@@ -226,7 +262,8 @@ export class Slider extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('mark')]: this.i('marksData').is()
+      [this.naming.getStatusClass('mark')]: this.i('marksData').is(),
+      [this.naming.getStatusClass('readonly')]: Boolean(this.props.readonly)
     }
   }
 
@@ -247,12 +284,12 @@ export class Slider extends DesignLogicAbstract<
   }
 
   /**
-   * Returns tabindex value based on enabled state.
+   * Returns tabindex of a thumb: a readonly slider stays reachable so that its value can be read.
    *
-   * Возвращает значение tabindex на основе состояния активности.
-   * @returns tabindex number (0 if enabled, -1 if disabled) / значение tabindex (0 если активен, -1 если отключён)
+   * Возвращает tabindex ползунка: слайдер только для чтения остаётся в порядке Tab, чтобы значение можно было прочитать.
+   * @returns tabindex number (0 if reachable, -1 if disabled) / значение tabindex (0 если доступен, -1 если отключён)
    */
   get tabindex(): number {
-    return this.i('enabled').isEnabled ? 0 : -1
+    return this.i('enabled').isDisabled ? -1 : 0
   }
 }

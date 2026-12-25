@@ -19,6 +19,16 @@ export class SliderThumbMax extends SliderThumb {
   }
 
   /**
+   * Returns the maximum text that names this thumb, only in range mode.
+   *
+   * Возвращает текст максимума, называющий этот ползунок, только в режиме диапазона.
+   * @returns maximum text or undefined for a single thumb / текст максимума или undefined для одиночного ползунка
+   */
+  get rangeName(): string | undefined {
+    return this.props.multiple ? this.text().max : undefined
+  }
+
+  /**
    * Returns current numeric value for maximum thumb.
    *
    * Возвращает текущее числовое значение для максимального ползунка.

@@ -116,7 +116,7 @@ export class Field extends DesignLogicAbstract<
     fieldLabel: {
       item: FieldLabelInclude,
       canCreate: () => FieldElement.isClassic(this.props)
-        && FieldLabelInclude.is(this.props, Boolean(this.props.counterTop)),
+        && FieldLabelInclude.is(this.props, Boolean(this.props.counterTop), this.slots),
       parameters: () => [
         this.props,
         this.naming,

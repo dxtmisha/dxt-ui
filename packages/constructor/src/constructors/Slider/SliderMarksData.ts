@@ -105,16 +105,6 @@ export class SliderMarksData {
   }
 
   /**
-   * Returns list of normalized mark items.
-   *
-   * Возвращает список нормализованных элементов меток.
-   * @returns mark items list or undefined / список элементов меток или undefined
-   */
-  get(): SliderMarkList | undefined {
-    return this.data.value
-  }
-
-  /**
    * Checks if mark items list is present and non-empty.
    *
    * Проверяет, присутствует ли список элементов меток и не пуст ли он.
@@ -122,6 +112,37 @@ export class SliderMarksData {
    */
   is(): this is { data: ComputedRef<SliderMarkList> } {
     return Boolean(this.data.value)
+  }
+
+  /**
+   * Checks whether a mark sits on an end of the rail: on min, max or beyond them.
+   *
+   * Проверяет, стоит ли метка на краю рельса: на min, max или за ними.
+   * @param mark numeric mark value / числовое значение метки
+   * @returns true if the mark is on an end / true, если метка на краю
+   */
+  isEdge(mark: number): boolean {
+    return mark <= this.minNumber || mark >= this.maxNumber
+  }
+
+  /**
+   * Checks whether values snap to marks instead of the step grid.
+   *
+   * Проверяет, привязаны ли значения к меткам, а не к сетке шага.
+   * @returns true if magnet is on and marks exist / true, если включён magnet и есть метки
+   */
+  isMagnet(): boolean {
+    return Boolean(this.props.magnet) && this.is()
+  }
+
+  /**
+   * Returns list of normalized mark items.
+   *
+   * Возвращает список нормализованных элементов меток.
+   * @returns mark items list or undefined / список элементов меток или undefined
+   */
+  get(): SliderMarkList | undefined {
+    return this.data.value
   }
 
   /**
@@ -161,9 +182,45 @@ export class SliderMarksData {
   }
 
   /**
+   * Brings a number inside the bounds and onto the step grid counted from min, like a native range input.
+   * With magnet marks only the bounds apply.
+   *
+   * Приводит число к границам и сетке шага от min, как нативный range.
+   * При привязке к меткам действуют только границы.
+   * @param value numeric value / числовое значение
+   * @param rounding direction of rounding to the grid / направление округления к сетке
+   * @returns value the slider can hold / значение, которое может принять слайдер
+   */
+  toStep(
+    value: number,
+    rounding: (quotient: number) => number = Math.round
+  ): number {
+    const min = this.minNumber
+    const max = this.maxNumber
+    const bounded = Math.max(min, Math.min(max, value))
+
+    if (this.isMagnet()) {
+      return bounded
+    }
+
+    const step = this.stepNumber
+    // Removes the binary tail of a division such as 0.3 / 0.1
+    // Убирает двоичный хвост деления вроде 0.3 / 0.1
+    const toQuotient = (distance: number): number => Number((distance / step).toFixed(9))
+    const quotient = Math.min(
+      rounding(toQuotient(bounded - min)),
+      Math.floor(toQuotient(max - min))
+    )
+
+    return this.roundValue(Math.max(0, quotient) * step + min)
+  }
+
+  /**
    * Converts percentage back into a numeric value relative to min, max, and step.
+   * With magnet marks only the bounds apply.
    *
    * Переводит процент обратно в числовое значение относительно min, max и step.
+   * При привязке к меткам действуют только границы.
    * @param percent percentage value / значение в процентах
    * @returns calculated bounded value / вычисленное ограниченное значение
    */
@@ -175,8 +232,15 @@ export class SliderMarksData {
       return min
     }
 
-    const step = this.stepNumber
     const rawValue = ((max - min) / 100) * percent + min
+
+    // The step grid would move the pointer away from magnet marks that lie between its lines
+    // Сетка шага сдвинула бы указатель от меток магнита, лежащих между её линиями
+    if (this.isMagnet()) {
+      return Math.max(min, Math.min(max, rawValue))
+    }
+
+    const step = this.stepNumber
     const stepValue = this.roundValue(Math.round((rawValue - min) / step) * step + min)
 
     return Math.max(min, Math.min(max, stepValue))

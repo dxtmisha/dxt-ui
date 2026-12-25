@@ -219,6 +219,27 @@ describe('TableFlexItem (Logic Orchestrator)', () => {
       scope.stop()
     })
 
+    it('should bind value as data-value and keyItem as the rendering key only when set', () => {
+      const scope = effectScope()
+      const element = ref<HTMLElement>()
+      const props = reactive<TableFlexItemProps>({})
+
+      scope.run(() => {
+        const item = new TableFlexItem(props, element, naming)
+        expect('data-value' in item.binds).toBe(false)
+        expect('key' in item.binds).toBe(false)
+
+        props.value = ''
+        props.keyItem = 'row-1'
+        expect(item.binds['data-value']).toBe('')
+        expect(item.binds.key).toBe('row-1')
+        expect('value' in item.binds).toBe(false)
+        expect('keyItem' in item.binds).toBe(false)
+      })
+
+      scope.stop()
+    })
+
     it('should resolve tag with fallback to div when undefined or empty string', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
@@ -266,5 +287,20 @@ describe('TableFlexItem (Logic Orchestrator)', () => {
 
       scope.stop()
     })
+  })
+
+  it('should mark a stickyTop cell for the table that holds its row', () => {
+    const scope = effectScope()
+    const props = reactive<TableFlexItemProps>({})
+
+    scope.run(() => {
+      const item = new TableFlexItem(props, ref<HTMLElement>(), new DesignName('dxt.cell'))
+      expect('data-sticky-top' in item.binds).toBe(false)
+
+      props.stickyTop = true
+      expect(item.binds['data-sticky-top']).toBe('active')
+    })
+
+    scope.stop()
   })
 })

@@ -187,6 +187,30 @@ describe('Radio (unit)', () => {
 
       expect(instance.i('value').itemByFull.value).toBe(0)
     })
+
+    it('should match boolean valueVariant with string selected prop', () => {
+      const { instance, stop } = createRadio({
+        selected: 'true',
+        valueVariant: true
+      })
+      cleanups.push(stop)
+
+      expect(instance.i('value').item.value).toBe(true)
+    })
+
+    it('should satisfy required constraint on unselected radio when group already has a selected option', () => {
+      const { instance, props, stop } = createRadio({
+        required: true,
+        selected: '',
+        valueVariant: 'express'
+      })
+      cleanups.push(stop)
+
+      expect(instance.i('attributes').listForCheck.required).toBe(true)
+
+      props.selected = 'standard'
+      expect(instance.i('attributes').listForCheck.required).toBe(false)
+    })
   })
 
   describe('Input event handling, readonly guard, and dependency injection', () => {

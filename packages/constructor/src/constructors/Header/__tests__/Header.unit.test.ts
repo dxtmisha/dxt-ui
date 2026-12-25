@@ -54,6 +54,12 @@ describe('Header (isolated class)', () => {
         props.tag = tag
         expect(instance.tag).toBe(tag)
       }
+
+      props.tag = '' as HeaderProps['tag']
+      expect(instance.tag).toBe('h3')
+
+      props.tag = '   ' as HeaderProps['tag']
+      expect(instance.tag).toBe('h3')
     })
 
     it('should instantiate area immediately on setup and propagate reactive area context to descendants', async () => {

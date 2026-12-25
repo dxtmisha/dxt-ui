@@ -14,9 +14,9 @@
     outline-style: solid;
   }
 
-  @include ui.disabled {
-    cursor: default;
-    @include ui.forcedColorsDisabled;
+  @include ui.mediaPrefersReducedMotion {
+    transition: none !important;
+    animation: none !important;
   }
 
   @include ui.readonly {
@@ -33,6 +33,11 @@
 
   &--selected {
     @include ui.forcedColorsSelected;
+  }
+
+  @include ui.disabled {
+    cursor: default;
+    @include ui.forcedColorsDisabled;
   }
 
   &--focus {

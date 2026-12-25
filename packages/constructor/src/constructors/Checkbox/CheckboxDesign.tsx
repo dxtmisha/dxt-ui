@@ -2,7 +2,8 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
-  DesignConstructorAbstract
+  DesignConstructorAbstract,
+  isDomRuntime
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -179,7 +180,14 @@ export class CheckboxDesign<
    * @returns input VNode / VNode элемента ввода
    */
   readonly renderInput = (): VNode => {
+    const isIndeterminate = Boolean(
+      this.props.indeterminate
+      && this.item.i('value').boolean
+      && this.item.type === 'checkbox'
+    )
+
     return h('input', mergeProps(
+      this.item.binds,
       this.item.i('attributes').listForCheckbox,
       {
         class: this.classes?.value.input,
@@ -189,8 +197,12 @@ export class CheckboxDesign<
         onInput: this.item.onInput,
         onFocus: this.item.i('event').onFocus,
         onBlur: this.item.i('event').onBlur,
-        ...AriaStaticInclude.readonly(Boolean(this.props.readonly)),
+        ...(this.item.type === 'checkbox'
+          ? AriaStaticInclude.readonly(Boolean(this.props.readonly))
+          : {}),
         ...AriaStaticInclude.invalid(this.item.i('validation').isError()),
+        ...(isDomRuntime() ? { indeterminate: isIndeterminate } : {}),
+        ...(isIndeterminate ? AriaStaticInclude.checked('mixed') : {}),
         ...this.item.callInstance('progress', item => item.aria.value)
       }
     ))
@@ -200,14 +212,20 @@ export class CheckboxDesign<
    * Rendering of the hidden input.
    *
    * Рендеринг скрытого input.
-   * @returns hidden input VNode / VNode скрытого элемента ввода
+   * @returns hidden input VNode or undefined / VNode скрытого элемента ввода или undefined
    */
-  readonly renderInputHidden = (): VNode => {
-    return h('input', {
-      name: this.props.name,
-      type: 'hidden',
-      value: this.props.valueVariantHide
-    })
+  readonly renderInputHidden = (): VNode | undefined => {
+    if (this.props.name) {
+      return h('input', {
+        name: this.props.name,
+        type: 'hidden',
+        disabled: this.props.disabled,
+        form: this.props.form,
+        value: this.props.valueVariantHide
+      })
+    }
+
+    return undefined
   }
 
   /**
@@ -268,7 +286,6 @@ export class CheckboxDesign<
       'label',
       mergeProps(
         this.getAttrs(),
-        this.item.binds,
         {
           ref: this.element,
           class: this.classes?.value.main,

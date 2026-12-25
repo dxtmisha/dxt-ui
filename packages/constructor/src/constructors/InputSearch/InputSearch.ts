@@ -114,10 +114,11 @@ export class InputSearch extends DesignLogicAbstract<
         this.naming,
         this.components,
         () => ({
-          loading: this.props.loading || this.i('query').loading.value
+          loading: this.props.loading || this.i('query').loading.value,
+          maxlength: this.props.maxlength
         }),
         undefined,
-        () => this.i('value'),
+        () => this.getFieldValue(),
         () => this.getFieldEvent()
       ]
     },
@@ -140,7 +141,8 @@ export class InputSearch extends DesignLogicAbstract<
       item: InputSearchQuery,
       parameters: () => [
         this.props,
-        () => this.i('event')
+        () => this.i('event'),
+        () => this.i('value')
       ]
     },
     text: {
@@ -163,7 +165,11 @@ export class InputSearch extends DesignLogicAbstract<
       item: FieldValueInclude<string>,
       parameters: () => [
         this.props,
-        () => this.i('elementItem')
+        () => this.i('elementItem'),
+        undefined,
+        false,
+        false,
+        true
       ]
     }
   }
@@ -240,5 +246,31 @@ export class InputSearch extends DesignLogicAbstract<
       Object.create(event) as FieldEventInclude,
       { onClear: this.i('query').onClear }
     )
+  }
+
+  /**
+   * Returns a field value adapter reflecting the active search draft for Field UI state
+   * (`isValue`, `cancelShow`, `counter`, `value`) before debounce commits.
+   *
+   * Возвращает адаптер значения поля, отражающий активный черновик поиска для UI-состояний Field
+   * (`isValue`, `cancelShow`, `counter`, `value`) до фиксации debounce.
+   * @returns field value controller / контроллер значения поля
+   */
+  protected getFieldValue(): FieldValueInclude<string> {
+    const value = this.i('value')
+    const draft = this.i('query').draft.value
+
+    if (draft === undefined) {
+      return value
+    }
+
+    const isFilledDraft = draft.length > 0
+
+    return Object.create(value, {
+      item: { value: { value: draft }, enumerable: true },
+      boolean: { value: isFilledDraft, enumerable: true },
+      length: { value: draft.length, enumerable: true },
+      is: { value: () => isFilledDraft, enumerable: true }
+    }) as FieldValueInclude<string>
   }
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { FieldValidationItem } from '@dxtmisha/constructor'
+import type { FormElementsValues, FormExpose } from '@dxtmisha/constructor/Form'
 import type { TextareaExpose } from '@dxtmisha/constructor/Textarea'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
@@ -31,6 +32,12 @@ const blockedTriggerCount = ref<number>(0)
 
 const formValue = ref<string>('')
 const formStatus = ref<string>('Not submitted')
+
+const d1FormTarget = ref<FormExpose | null>(null)
+const d1FormValues = ref<FormElementsValues>({
+  d1Feedback: ''
+})
+const d1FormStatus = ref<string>('Not submitted')
 
 const eventValue = ref<string>('')
 const eventPayload = ref<string>('No events triggered yet')
@@ -118,6 +125,28 @@ const handleFormReset = (): void => {
   formStatus.value = 'Form reset'
 }
 
+const handleD1FormSubmit = (): void => {
+  const isValid = d1FormTarget.value?.checkValidity() ?? false
+  d1FormStatus.value = isValid
+    ? `D1Form valid: ${JSON.stringify(d1FormTarget.value?.getValues() ?? {})}`
+    : 'D1Form invalid (blocked)'
+}
+
+const handleD1FormReset = (): void => {
+  d1FormTarget.value?.reset()
+  d1FormStatus.value = 'D1Form reset'
+}
+
+const handleFocusExposed = (): void => {
+  exposedTarget.value?.toFocus()
+  const isTextareaFocused = typeof document !== 'undefined'
+    && document.activeElement?.tagName === 'TEXTAREA'
+  exposedResult.value = JSON.stringify({
+    action: 'toFocus',
+    focusedTextarea: isTextareaFocused
+  })
+}
+
 const handleReadExposed = (): void => {
   const currentValue = exposedTarget.value?.getValue()
   const reactiveValue = exposedTarget.value?.value
@@ -156,11 +185,11 @@ const handleClearExposed = (): void => {
           <DemoBox><D1Textarea label="Tonal" tonal value="Tonal appearance"/></DemoBox>
           <DemoBox><D1Textarea label="Boxed" boxed value="Boxed appearance"/></DemoBox>
           <DemoBox><D1Textarea label="Basic" basic value="Basic appearance"/></DemoBox>
-          <DemoBox><D1Textarea label="Palette Blue" outlined :field-attrs="{ palette: 'blue' }" value="Blue palette"/></DemoBox>
-          <DemoBox><D1Textarea label="Palette Emerald" tonal :field-attrs="{ palette: 'emerald' }" value="Emerald palette"/></DemoBox>
-          <DemoBox><D1Textarea label="Palette Red" outlined :field-attrs="{ palette: 'red' }" value="Red palette"/></DemoBox>
+          <DemoBox><D1Textarea label="Palette Blue" outlined width="180px" :field-attrs="{ palette: 'blue' }" value="Blue palette"/></DemoBox>
+          <DemoBox><D1Textarea label="Palette Emerald" tonal width="180px" :field-attrs="{ palette: 'emerald' }" value="Emerald palette"/></DemoBox>
+          <DemoBox><D1Textarea label="Palette Red" outlined width="180px" :field-attrs="{ palette: 'red' }" value="Red palette"/></DemoBox>
           <DemoBox><D1Textarea label="Custom Width (260px)" outlined width="260px" value="Fixed 260px width"/></DemoBox>
-          <DemoBox><D1Textarea label="Block Width" outlined block value="Full width block textarea"/></DemoBox>
+          <DemoBox class="demo-textarea-page__block"><D1Textarea label="Block Width" outlined block value="Full width block textarea"/></DemoBox>
           <DemoBox><D1Textarea label="Forced isValue" outlined is-value placeholder="Placeholder with isValue"/></DemoBox>
         </DemoFlex>
       </D1Group>
@@ -436,6 +465,7 @@ const handleClearExposed = (): void => {
           <DemoBox>
             <D1Textarea
               label="Prop Prefix, Suffix & Caption"
+              width="280px"
               prefix="Note:"
               suffix="END"
               caption="Prop caption"
@@ -468,7 +498,7 @@ const handleClearExposed = (): void => {
             </D1Textarea>
           </DemoBox>
           <DemoBox>
-            <D1Textarea label="Caption Slot" caption-decorative value="Annotated note">
+            <D1Textarea label="Caption Slot" width="240px" caption-decorative value="Annotated note">
               <template #caption>
                 <span>Optional</span>
               </template>
@@ -484,7 +514,7 @@ const handleClearExposed = (): void => {
         </DemoFlex>
       </D1Group>
 
-      <D1Group label="Programmatic Expose (setValue, clear, checkValidity, getValue, value)">
+      <D1Group label="Programmatic Expose (setValue, clear, checkValidity, getValue, value, toFocus)">
         <D1Textarea
           ref="exposedTarget"
           label="Exposed Textarea"
@@ -495,6 +525,7 @@ const handleClearExposed = (): void => {
           <D1Button label="Read Expose & checkValidity()" size="sm" @click="handleReadExposed"/>
           <D1Button label="setValue(...)" size="sm" outline @click="handleSetExposed"/>
           <D1Button label="clear()" size="sm" outline @click="handleClearExposed"/>
+          <D1Button label="toFocus()" size="sm" outline @click="handleFocusExposed"/>
         </DemoFlex>
         <DemoValue label="Expose Output" :value="exposedResult"/>
       </D1Group>
@@ -518,6 +549,28 @@ const handleClearExposed = (): void => {
           </DemoFlex>
         </form>
         <DemoValue label="Form Status" :value="formStatus"/>
+
+        <D1Form
+          ref="d1FormTarget"
+          v-model="d1FormValues"
+          @submit.prevent="handleD1FormSubmit"
+        >
+          <D1Textarea
+            name="d1Feedback"
+            label="D1Form Feedback (required, min 5 chars)"
+            placeholder="Write at least 5 characters in D1Form..."
+            required
+            :minlength="5"
+          />
+          <template #footer>
+            <DemoFlex align="center">
+              <D1Button label="Submit D1Form" tag="button" type="submit" size="sm" primary/>
+              <D1Button label="Reset D1Form" tag="button" type="button" size="sm" outline @click="handleD1FormReset"/>
+            </DemoFlex>
+          </template>
+        </D1Form>
+        <DemoValue label="D1Form Values" :value="d1FormValues"/>
+        <DemoValue label="D1Form Status" :value="d1FormStatus"/>
       </D1Group>
 
       <D1Group label="Events (@input, @change, @input-lite, @change-lite, @focus, @blur)">
@@ -623,6 +676,10 @@ const handleClearExposed = (): void => {
 
 <style lang="scss">
 .demo-textarea-page {
+  &__block {
+    width: 100%;
+  }
+
   &__narrow {
     width: 100%;
     max-width: 240px;

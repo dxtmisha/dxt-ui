@@ -259,9 +259,11 @@ describe('TextareaDesign', () => {
         rows: 4,
         cols: 30,
         wrap: 'off',
+        fieldSizing: 'fixed',
         textareaAttrs: {
           class: 'ta-cls',
           autosize: true,
+          height: 'lg',
           inputAttrs: {
             'data-inner': 'yes'
           }
@@ -283,7 +285,10 @@ describe('TextareaDesign', () => {
     expect(textarea.getAttribute('wrap')).toBe('off')
     expect(textarea.getAttribute('data-inner')).toBe('yes')
     expect(textarea.hasAttribute('autosize')).toBe(false)
+    expect(textarea.hasAttribute('height')).toBe(false)
     expect(textarea.hasAttribute('inputattrs')).toBe(false)
+    expect(textarea.hasAttribute('fieldsizing')).toBe(false)
+    expect(textarea.style.getPropertyValue('field-sizing')).toBe('fixed')
     expect(exposed.elementHtml?.value).toBe(textarea)
   })
 

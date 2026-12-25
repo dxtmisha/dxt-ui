@@ -185,24 +185,66 @@ describe('CheckboxDesign', () => {
     expect(container.querySelector('.d1-skeleton__background')).not.toBeNull()
   })
 
-  it('should bind aria-labelledby, aria-describedby, and render label, description, and validation message', () => {
+  it('should bind id, aria-labelledby, aria-describedby to input, render span description and validation message', () => {
     const { container } = mountCheckboxDesign({
+      id: 'cb-input-id',
       label: 'Subscribe',
       labelId: 'cb-lbl',
       description: 'Weekly digest',
       descriptionId: 'cb-desc',
-      validationMessage: 'Must accept'
+      helperMessage: 'Helper hint',
+      helperId: 'cb-help',
+      validationMessage: 'Must accept',
+      validationId: 'cb-val'
     })
 
     const root = container.querySelector('label') as HTMLLabelElement
     const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
 
-    expect(root.getAttribute('aria-labelledby')).toBe('cb-lbl')
-    expect(root.getAttribute('aria-describedby')).toBe('cb-desc')
+    expect(root.hasAttribute('aria-labelledby')).toBe(false)
+    expect(root.hasAttribute('aria-describedby')).toBe(false)
+    expect(input.getAttribute('id')).toBe('cb-input-id')
+    expect(input.getAttribute('aria-labelledby')).toBe('cb-lbl')
+    expect(input.getAttribute('aria-describedby')).toBe('cb-desc cb-help cb-val')
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(container.querySelector('#cb-lbl')?.textContent).toContain('Subscribe')
+    expect(container.querySelector('#cb-desc')?.tagName).toBe('SPAN')
     expect(container.querySelector('#cb-desc')?.textContent).toContain('Weekly digest')
     expect(container.querySelector('.mock-field-message')?.textContent).toBe('Must accept')
+  })
+
+  it('should synchronize indeterminate property and aria-checked="mixed" on checkbox input when checked', async () => {
+    const { container, props } = mountCheckboxDesign({
+      label: 'Mix',
+      indeterminate: true,
+      modelValue: true
+    })
+
+    const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
+    expect(input.indeterminate).toBe(true)
+    expect(input.getAttribute('aria-checked')).toBe('mixed')
+
+    props.modelValue = false
+    await nextTick()
+    expect(input.indeterminate).toBe(false)
+    expect(input.hasAttribute('aria-checked')).toBe(false)
+  })
+
+  it('should omit hidden input without name and forward disabled and form to hidden input when named', () => {
+    const withoutName = mountCheckboxDesign({ label: 'No name' })
+    expect(withoutName.container.querySelector('input[type="hidden"]')).toBeNull()
+
+    const withName = mountCheckboxDesign({
+      name: 'terms',
+      disabled: true,
+      form: 'external-form',
+      valueVariantHide: 'no'
+    })
+    const hidden = withName.container.querySelector('input[type="hidden"]') as HTMLInputElement
+    expect(hidden).not.toBeNull()
+    expect(hidden.disabled).toBe(true)
+    expect(hidden.getAttribute('form')).toBe('external-form')
+    expect(hidden.value).toBe('no')
   })
 
   it('should compose inputAttrs class and onInput via mergeProps without overwriting internal bindings', () => {

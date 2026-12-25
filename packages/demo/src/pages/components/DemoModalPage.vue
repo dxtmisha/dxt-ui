@@ -10,8 +10,11 @@ import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
+const eventHistory = ref<string[]>([])
 
 const openBasic = ref(false)
+const openOuterNested = ref(false)
+const openInnerNested = ref(false)
 const openAllSlots = ref(false)
 const openBarsActions = ref(false)
 const openHiddenBarsActions = ref(false)
@@ -79,7 +82,7 @@ const actionsSecondary = [
 ]
 
 const barsList = [
-  { icon: 'help', value: 'help' }
+  { icon: 'help', value: 'help', ariaLabel: 'Help' }
 ]
 
 const boundaryZeroActions = [
@@ -92,6 +95,12 @@ const modalRef = ref<ModalExpose | null>(null)
 const trackEvent = (name: string, payload?: unknown): void => {
   onEvent(name, payload)
   eventPayload.value = payload === undefined ? 'undefined' : JSON.stringify(payload)
+  eventHistory.value = [...eventHistory.value, `${name}:${eventPayload.value}`]
+}
+
+const resetEventHistory = (): void => {
+  eventHistory.value = []
+  eventPayload.value = 'No events triggered yet'
 }
 
 const statusValue = computed<string>(() => {
@@ -747,6 +756,63 @@ const statusValue = computed<string>(() => {
         </DemoFlex>
       </D1Group>
 
+      <D1Group label="Nested Modals (Escape Isolation & Background Inert)">
+        <DemoFlex>
+          <D1Modal
+            v-model:open="openOuterNested"
+            bars-label="Outer Nested Modal"
+            bars-description="Pressing Escape when the inner modal is open must close only the inner modal."
+          >
+            <template #control="{ binds }">
+              <D1Button
+                label="Open Outer Nested Modal"
+                primary
+                v-bind="binds"
+              />
+            </template>
+            <div class="demo-modal-page__content">
+              <p>Outer modal content. Use the button below to launch a nested inner modal.</p>
+              <D1Modal
+                v-model:open="openInnerNested"
+                bars-label="Inner Nested Modal"
+                bars-description="Innermost overlay layer."
+                width="sm"
+              >
+                <template #control="{ binds }">
+                  <D1Button
+                    label="Open Inner Nested Modal"
+                    secondary
+                    v-bind="binds"
+                  />
+                </template>
+                <div class="demo-modal-page__content">
+                  <p>Inner modal content. Press Escape to close only this dialog.</p>
+                </div>
+                <template #footer="{ classesWindow }">
+                  <div class="demo-modal-page__footer">
+                    <D1Button
+                      label="Close Inner"
+                      primary
+                      :class="classesWindow.close"
+                    />
+                  </div>
+                </template>
+              </D1Modal>
+            </div>
+            <template #footer="{ classesWindow }">
+              <div class="demo-modal-page__footer">
+                <D1Button
+                  label="Close Outer"
+                  secondary
+                  :class="classesWindow.close"
+                />
+              </div>
+            </template>
+          </D1Modal>
+        </DemoFlex>
+        <DemoValue :value="`outer: ${openOuterNested}, inner: ${openInnerNested}`"/>
+      </D1Group>
+
       <D1Group label="Boundary & Edge Cases (Scroll, 0, Empty, Unicode, XSS, Narrow)">
         <DemoFlex>
           <D1Modal v-model:open="openLongScroll" width="md">
@@ -979,9 +1045,15 @@ const statusValue = computed<string>(() => {
               </div>
             </template>
           </D1Modal>
+          <D1Button
+            label="Clear Event History"
+            outline
+            @click="resetEventHistory"
+          />
         </DemoFlex>
         <DemoValue label="eventName" :value="eventName || 'No events triggered yet'"/>
         <DemoValue label="eventPayload" :value="eventPayload"/>
+        <DemoValue label="eventHistory" :value="eventHistory.length ? eventHistory.join(' | ') : 'Empty'"/>
         <DemoValue :value="`open: ${openEvents}, modelOpen: ${openEventsModelOpen}`"/>
       </D1Group>
 

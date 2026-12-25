@@ -21,7 +21,7 @@ export type InputSearchEmits = FieldBasicEmits<string>
  *
  * Тип, описывающий доступные свойства.
  */
-export interface InputSearchExpose extends FieldBasicExpose<string>, ConstrExpose<HTMLElement, object> {
+export interface InputSearchExpose extends FieldBasicExpose<string | undefined>, ConstrExpose<HTMLElement, object> {
 }
 
 /**

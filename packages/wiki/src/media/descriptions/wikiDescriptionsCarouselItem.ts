@@ -232,7 +232,10 @@ await expect(canvas.getByTestId('ci-expose-result')).toHaveTextContent('{"select
           <DesignComponent href="#carousel-details" aria-label="Carousel details" :index="2">
             <span>Read details</span>
           </DesignComponent>
-          <DesignComponent tag="a" data-testid="ci-anchor-placeholder">Pending destination</DesignComponent>
+          <DesignComponent href="#carousel-slotted-link" :slide="1" :total="5">
+            <span>Promo slide link</span>
+          </DesignComponent>
+          <DesignComponent tag="a" :slide="5" :total="5" data-testid="ci-anchor-placeholder">Pending destination</DesignComponent>
           <DesignComponent :selected="selected" hide-unselected tabindex="0" data-testid="ci-hidden-slide">
             <button type="button">Slide action</button>
           </DesignComponent>
@@ -246,10 +249,14 @@ await expect(link).toHaveAttribute('href', '#carousel-details')
 await expect(link).not.toHaveAttribute('role')
 await expect(link).not.toHaveAttribute('aria-roledescription')
 
+const slottedLink = canvas.getByRole('link', { name: 'Promo slide link' })
+await expect(slottedLink).not.toHaveAttribute('aria-label')
+
 const placeholder = canvas.getByTestId('ci-anchor-placeholder')
 await expect(placeholder.tagName).toBe('A')
 await expect(placeholder).not.toHaveAttribute('href')
 await expect(placeholder).not.toHaveAttribute('role')
+await expect(placeholder).not.toHaveAttribute('aria-label')
 await expect(placeholder).not.toHaveAttribute('aria-roledescription')
 
 const slideElement = canvas.getByTestId('ci-hidden-slide')

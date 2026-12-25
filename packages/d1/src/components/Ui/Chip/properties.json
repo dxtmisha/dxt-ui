@@ -56,7 +56,7 @@
   },
   "~assistive": {
     "palette-color": "{sys.palette.primary}",
-    "color-opacity": "{sys.opacity.surface.high}",
+    "color-opacity": "{sys.opacity.primary.high}",
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.overlay}",
     "selected": {

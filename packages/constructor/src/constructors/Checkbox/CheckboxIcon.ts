@@ -6,6 +6,7 @@ import type { FieldValueInclude } from '../../classes/Field/FieldValueInclude'
 
 import type { IconValue } from '../Icon'
 import type { ImagePropsBasic } from '../Image'
+import { ProgressInclude } from '../Progress'
 import type { CheckboxProps } from './props'
 
 /**
@@ -24,10 +25,12 @@ export class CheckboxIcon {
    * Конструктор
    * @param props input data / входные данные
    * @param value function returning object for working with values / функция, возвращающая объект для работы со значениями
+   * @param type input element type / тип элемента ввода
    */
   constructor(
     protected readonly props: Readonly<CheckboxProps>,
-    protected readonly value: () => FieldValueInclude<boolean>
+    protected readonly value: () => FieldValueInclude<boolean>,
+    protected readonly type: string = 'checkbox'
   ) {
   }
 
@@ -50,9 +53,12 @@ export class CheckboxIcon {
   protected getIcon(): IconValue | undefined {
     if (
       this.value().boolean
-      && !this.props.loading
+      && !ProgressInclude.is(this.props)
     ) {
-      if (this.props.indeterminate) {
+      if (
+        this.props.indeterminate
+        && this.type === 'checkbox'
+      ) {
         return this.props.iconIndeterminate
       }
 

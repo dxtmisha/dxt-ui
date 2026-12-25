@@ -421,7 +421,7 @@
     }
     
     &--assistive {
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');

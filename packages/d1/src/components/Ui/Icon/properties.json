@@ -80,7 +80,7 @@
   },
   "~asPalette": {
     "palette-color": "{sys.palette.primary}",
-    "color-opacity": "{sys.opacity.surface.high}",
+    "color-opacity": "{sys.opacity.primary.high}",
     "~inverse": {
       "color": "{sys.palette.inverseOnSurface}",
       "color-opacity": "{sys.opacity.primary.high}",

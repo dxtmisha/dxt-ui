@@ -25,12 +25,12 @@
     
     &--warning {
       @include ui.color(#{var(--d1-sys-palette-warning)});
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
     }
     
     &--validation {
       @include ui.color(#{var(--d1-sys-palette-error)});
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
     }
   }
   // :style [!] System label / Системная метка

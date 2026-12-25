@@ -7,7 +7,9 @@ import {
   DesignLogicAbstract,
   executeFunctionRef,
   getElementId,
-  isFilled
+  isFilled,
+  isFilledOrNumber,
+  isFunction
 } from '@dxtmisha/functional'
 
 import { ModelInclude } from '../../classes/ModelInclude'
@@ -88,12 +90,20 @@ export abstract class ModalAbstract extends DesignLogicAbstract<
     },
     bars: {
       item: BarsInclude,
-      canCreate: () => Boolean(this.extraBars) || BarsInclude.is(this.props),
+      canCreate: () => {
+        if (this.props.barsHide) {
+          return false
+        }
+
+        return Boolean(this.extraBars) || BarsInclude.is(this.props)
+      },
       parameters: () => [
         this.props,
         this.naming,
         this.components,
-        () => executeFunctionRef(this.extraBars),
+        () => executeFunctionRef(
+          executeFunctionRef(this.extraBars)
+        ),
         undefined,
         this.emits,
         this.labelId,
@@ -104,8 +114,7 @@ export abstract class ModalAbstract extends DesignLogicAbstract<
       item: ModelInclude<boolean>,
       parameters: () => [
         'open',
-        this.emits,
-        this.open
+        this.emits
       ]
     },
     window: {
@@ -114,14 +123,23 @@ export abstract class ModalAbstract extends DesignLogicAbstract<
         this.props,
         this.naming,
         this.components,
-        () => ({
-          open: this.open.value,
-          ...executeFunctionRef(this.extraWindow)
-        }),
+        () => {
+          const ariaLabelledby = this.getAriaLabelledby()
+          const ariaDescribedby = this.getAriaDescribedby()
+
+          return {
+            open: this.open.value,
+            ...(ariaLabelledby ? { ariaLabelledby } : {}),
+            ...(ariaDescribedby ? { ariaDescribedby } : {}),
+            ...executeFunctionRef(
+              executeFunctionRef(this.extraWindow)
+            )
+          }
+        },
         undefined,
         this.emits,
-        this.labelId,
-        this.descriptionId,
+        undefined,
+        undefined,
         () => this.i('model')
       ]
     }
@@ -169,12 +187,90 @@ export abstract class ModalAbstract extends DesignLogicAbstract<
   readonly open = ref<boolean>(this.getOpenProp())
 
   /**
+   * Resolves the element ID for the `#title` slot wrapper when Bars does not own `labelId`.
+   *
+   * Возвращает идентификатор для обёртки слота `#title`, если `Bars` не использует `labelId`.
+   * @returns title element ID or undefined / идентификатор элемента заголовка или undefined
+   */
+  getTitleId(): string | undefined {
+    if (this.hasBarsLabel()) {
+      return undefined
+    }
+
+    return this.labelId
+  }
+
+  /**
    * Updates the open state based on incoming open/modelOpen props.
    *
    * Обновляет состояние открытия на основе входящих свойств open/modelOpen.
    */
   readonly update = (): void => {
     this.open.value = this.getOpenProp()
+  }
+
+  /**
+   * Checks whether Bars renders a description bound to `descriptionId`.
+   *
+   * Проверяет, рендерит ли Bars описание, связанное с `descriptionId`.
+   * @returns true if Bars renders a description / true, если Bars рендерит описание
+   */
+  protected hasBarsDescription(): boolean {
+    if (this.props.barsHide) {
+      return false
+    }
+
+    const extraBars = executeFunctionRef(
+      executeFunctionRef(this.extraBars)
+    )
+
+    return Boolean(
+      isFilled(this.props.barsDescription, true)
+      || isFilled(extraBars?.description, true)
+    )
+  }
+
+  /**
+   * Checks whether Bars renders a label bound to `labelId`.
+   *
+   * Проверяет, рендерит ли Bars заголовок, связанный с `labelId`.
+   * @returns true if Bars renders a label / true, если Bars рендерит заголовок
+   */
+  protected hasBarsLabel(): boolean {
+    if (this.props.barsHide) {
+      return false
+    }
+
+    const extraBars = executeFunctionRef(
+      executeFunctionRef(this.extraBars)
+    )
+
+    return Boolean(
+      isFilledOrNumber(this.props.barsLabel)
+      || isFilledOrNumber(extraBars?.label)
+    )
+  }
+
+  /**
+   * Resolves `aria-describedby` for Window only when a matching target element exists.
+   *
+   * Определяет `aria-describedby` для Window только при наличии целевого элемента в DOM.
+   * @returns description element ID or undefined / идентификатор описания или undefined
+   */
+  protected getAriaDescribedby(): string | undefined {
+    return this.hasBarsDescription() ? this.descriptionId : undefined
+  }
+
+  /**
+   * Resolves `aria-labelledby` for Window only when a matching title or Bars label exists.
+   *
+   * Определяет `aria-labelledby` для Window только при наличии заголовка Bars или слота `#title`.
+   * @returns label element ID or undefined / идентификатор заголовка или undefined
+   */
+  protected getAriaLabelledby(): string | undefined {
+    return this.hasBarsLabel() || isFunction(this.slots?.title)
+      ? this.labelId
+      : undefined
   }
 
   /**

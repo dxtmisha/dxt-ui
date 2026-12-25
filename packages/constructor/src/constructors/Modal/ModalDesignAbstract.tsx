@@ -73,61 +73,6 @@ export abstract class ModalDesignAbstract<
   }
 
   /**
-   * Initialization of the main item.
-   *
-   * Инициализация основного элемента.
-   * @param ItemConstructor constructor class / класс конструктора
-   * @returns item instance / экземпляр элемента
-   */
-  protected abstract initItem(ItemConstructor?: ITEM_CONSTRUCTOR): ITEM
-
-  /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns expose object / объект экспортируемых свойств
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('window').expose
-    } as EXPOSE
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
-   * A method for rendering.
-   *
-   * Метод для рендеринга.
-   * @returns array of VNodes / массив VNode
-   */
-  protected initRender(): VNode[] {
-    return this.item.i('window').render(
-      {
-        control: this.renderControl,
-        title: this.renderTitle,
-        default: this.renderDefault,
-        footer: this.renderFooter
-      },
-      mergeProps(
-        this.getAttrs(),
-        {
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      )
-    )
-  }
-
-  /**
    * Generates data for control.
    *
    * Генерирует данные для контроля.
@@ -141,36 +86,9 @@ export abstract class ModalDesignAbstract<
   }
 
   /**
-   * Generates data for the header.
+   * Generates body content.
    *
-   * Генерирует данные для заголовка.
-   * @param props data for the transferable property / данные для передаваемого свойства
-   * @returns array of VNodes / массив VNode
-   */
-  readonly renderTitle = (
-    props: WindowControlItem
-  ): VNode[] => {
-    const children: VNode[] = [
-      ...this.item.callInstance('bars', item => item.render(), [])
-    ]
-
-    if (isFunction(this.slots?.title)) {
-      children.push(
-        h(
-          'div',
-          this.getKeyClass('title'),
-          this.initSlot('title', undefined, props)
-        )
-      )
-    }
-
-    return children
-  }
-
-  /**
-   * Generates bodies.
-   *
-   * Генерирует тела.
+   * Генерирует содержимое тела.
    * @param props data for the transferable property / данные для передаваемого свойства
    * @returns array of VNodes / массив VNode
    */
@@ -205,7 +123,7 @@ export abstract class ModalDesignAbstract<
   /**
    * Generates data for the footer part.
    *
-   * Генерирует данные для нужной части.
+   * Генерирует данные для нижней части.
    * @param props data for the transferable property / данные для передаваемого свойства
    * @returns array of VNodes / массив VNode
    */
@@ -213,7 +131,7 @@ export abstract class ModalDesignAbstract<
     props: WindowControlItem
   ): VNode[] => {
     const children: VNode[] = [
-      ...this.item.callInstance('actions', item => item.render(), [])
+      ...this.item.callInstanceArray('actions', item => item.render())
     ]
 
     if (isFunction(this.slots?.footer)) {
@@ -227,5 +145,92 @@ export abstract class ModalDesignAbstract<
     }
 
     return children
+  }
+
+  /**
+   * Generates data for the header.
+   *
+   * Генерирует данные для заголовка.
+   * @param props data for the transferable property / данные для передаваемого свойства
+   * @returns array of VNodes / массив VNode
+   */
+  readonly renderTitle = (
+    props: WindowControlItem
+  ): VNode[] => {
+    const children: VNode[] = [
+      ...this.item.callInstanceArray('bars', item => item.render())
+    ]
+
+    if (isFunction(this.slots?.title)) {
+      const titleId = this.item.getTitleId()
+
+      children.push(
+        h(
+          'div',
+          {
+            ...this.getKeyClass('title'),
+            ...(titleId ? { id: titleId } : {})
+          },
+          this.initSlot('title', undefined, props)
+        )
+      )
+    }
+
+    return children
+  }
+
+  /**
+   * Initialization of all the necessary properties for work.
+   *
+   * Инициализация всех необходимых свойств для работы.
+   * @returns expose object / объект экспортируемых свойств
+   */
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('window').expose
+    } as EXPOSE
+  }
+
+  /**
+   * Initialization of the main item.
+   *
+   * Инициализация основного элемента.
+   * @param ItemConstructor constructor class / класс конструктора
+   * @returns item instance / экземпляр элемента
+   */
+  protected abstract initItem(ItemConstructor?: ITEM_CONSTRUCTOR): ITEM
+
+  /**
+   * A method for rendering.
+   *
+   * Метод для рендеринга.
+   * @returns array of VNodes / массив VNode
+   */
+  protected initRender(): VNode[] {
+    return this.item.i('window').render(
+      {
+        control: this.renderControl,
+        title: this.renderTitle,
+        default: this.renderDefault,
+        footer: this.renderFooter
+      },
+      mergeProps(
+        this.getAttrs(),
+        {
+          class: this.classes?.value.main,
+          style: this.styles?.value
+        }
+      )
+    )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

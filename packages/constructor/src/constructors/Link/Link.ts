@@ -68,7 +68,8 @@ export class Link extends DesignLogicAbstract<
         this.naming,
         this.components,
         () => ({ disabled: this.props.disabled }),
-        { noPointerEvents: true }
+        { noPointerEvents: true },
+        () => ({ noPointerEvents: Boolean(this.props.readonly) })
       ]
     },
     label: {
@@ -107,6 +108,7 @@ export class Link extends DesignLogicAbstract<
     if (!enabled.isEnabled) {
       return {
         ...aria,
+        ...AriaStaticInclude.role('link'),
         ...AriaStaticInclude.disabled(true),
         tabindex: enabled.isDisabled ? '-1' : '0'
       }
@@ -152,7 +154,7 @@ export class Link extends DesignLogicAbstract<
     const event = this.i('event')
     const events: ConstrBind = {
       ...(this.i('enabled').isEnabled ? event.href : {}),
-      onClick: event.onClick
+      onClick: this.onClick
     }
 
     if (!this.isLink()) {
@@ -170,5 +172,20 @@ export class Link extends DesignLogicAbstract<
    */
   protected isLink(): boolean {
     return Boolean(this.props.href || this.props.to)
+  }
+
+  /**
+   * Handles click events and blocks activation when the link is readonly.
+   *
+   * Обрабатывает события клика и блокирует активацию, когда ссылка находится в режиме только для чтения.
+   * @param event mouse event object / объект события мыши
+   */
+  protected readonly onClick = (event: MouseEvent): void => {
+    if (this.i('enabled').isReadonly) {
+      event.preventDefault()
+      return
+    }
+
+    this.i('event').onClick(event)
   }
 }

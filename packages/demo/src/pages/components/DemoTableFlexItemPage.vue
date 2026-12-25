@@ -16,7 +16,12 @@ const stickyRows = [
   { id: '2', name: 'Marcus Chen', role: 'Product Designer', location: 'Singapore', status: 'Active', team: 'Design System' },
   { id: '3', name: 'Elena Petrova', role: 'QA Architect', location: 'Berlin', status: 'Review', team: 'Quality' },
   { id: '4', name: 'David Kim', role: 'Staff Engineer', location: 'Seoul', status: 'Active', team: 'Core UI' },
-  { id: '5', name: 'Sofia Rossi', role: 'Frontend Developer', location: 'Milan', status: 'Paused', team: 'Web Experience' }
+  { id: '5', name: 'Sofia Rossi', role: 'Frontend Developer', location: 'Milan', status: 'Paused', team: 'Web Experience' },
+  { id: '6', name: 'Nguyen Minh Anh', role: 'Data Analyst', location: 'Hanoi', status: 'Active', team: 'Insights' },
+  { id: '7', name: 'Liam Walsh', role: 'DevOps Engineer', location: 'Dublin', status: 'Active', team: 'Platform' },
+  { id: '8', name: 'Aisha Bello', role: 'Product Manager', location: 'Lagos', status: 'Review', team: 'Growth' },
+  { id: '9', name: 'Tomás García', role: 'Backend Developer', location: 'Madrid', status: 'Active', team: 'Core API' },
+  { id: '10', name: 'Yuki Tanaka', role: 'UX Researcher', location: 'Osaka', status: 'Paused', team: 'Design System' }
 ]
 </script>
 
@@ -159,7 +164,7 @@ const stickyRows = [
       </D1Group>
 
       <D1Group label="Sticky Positioning (stickyTop, stickyLeft)">
-        <div class="demo-table-flex-item-page__scroll">
+        <div class="demo-table-flex-item-page__scroll" tabindex="0" role="region" aria-label="Scrollable sticky table">
           <div role="table" aria-label="Sticky flex table items" class="demo-table-flex-item-page__table demo-table-flex-item-page__table--wide">
             <div role="row" class="demo-table-flex-item-page__row">
               <D1TableFlexItem label="ID (Top + Left)" sticky-top sticky-left index="id"/>

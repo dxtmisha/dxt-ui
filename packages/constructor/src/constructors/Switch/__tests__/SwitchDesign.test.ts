@@ -204,20 +204,25 @@ describe('SwitchDesign', () => {
     expect(designInstance.renderChecked()).toHaveLength(1)
   })
 
-  it('should bind aria-labelledby, aria-describedby, and render label, description, and validation message', () => {
+  it('should bind id, aria-labelledby, aria-describedby to input and render label, description, and validation message', () => {
     const { container } = mountSwitchDesign({
+      id: 'switch-input-id',
       label: 'Enable alerts',
       labelId: 'switch-lbl',
       description: 'Receive instant notifications',
       descriptionId: 'switch-desc',
-      validationMessage: 'Must confirm setting'
+      validationMessage: 'Must confirm setting',
+      validationId: 'switch-val'
     })
 
     const root = container.querySelector('label') as HTMLLabelElement
     const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
 
-    expect(root.getAttribute('aria-labelledby')).toBe('switch-lbl')
-    expect(root.getAttribute('aria-describedby')).toBe('switch-desc')
+    expect(root.hasAttribute('aria-labelledby')).toBe(false)
+    expect(root.hasAttribute('aria-describedby')).toBe(false)
+    expect(input.getAttribute('id')).toBe('switch-input-id')
+    expect(input.getAttribute('aria-labelledby')).toBe('switch-lbl')
+    expect(input.getAttribute('aria-describedby')).toBe('switch-desc switch-val')
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(container.querySelector('#switch-lbl')?.textContent).toContain('Enable alerts')
     expect(container.querySelector('#switch-desc')?.textContent).toContain('Receive instant notifications')
@@ -280,6 +285,7 @@ describe('SwitchDesign', () => {
 
     props.loading = true
     await nextTick()
+    expect(container.querySelector('input[type="checkbox"]')?.getAttribute('aria-disabled')).toBe('true')
     expect(container.querySelector('.mock-image')?.getAttribute('data-value')).toBe('')
     expect(container.querySelector('.mock-progress')).not.toBeNull()
     expect(container.querySelector('.mock-ripple')).toBeNull()
@@ -347,5 +353,18 @@ describe('SwitchDesign', () => {
 
     expect(spy).toHaveBeenCalledTimes(1)
     expect(clickEvent.defaultPrevented).toBe(true)
+  })
+
+  it('should omit hidden input without name and omit aria-checked="mixed" on switch role', () => {
+    const { container } = mountSwitchDesign({
+      label: 'Switch Mix',
+      indeterminate: true,
+      modelValue: true
+    })
+
+    const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
+    expect(input.getAttribute('role')).toBe('switch')
+    expect(input.hasAttribute('aria-checked')).toBe(false)
+    expect(container.querySelector('input[type="hidden"]')).toBeNull()
   })
 })

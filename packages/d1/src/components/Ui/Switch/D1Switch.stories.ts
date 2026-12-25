@@ -309,10 +309,10 @@ export const SwitchTestStates: Story = {
     const items = canvasElement.querySelectorAll('.d1-switch')
     await expect(items.length).toBe(7)
 
-    items.forEach((item) => {
+    items.forEach(async (item) => {
       const input = item.querySelector<HTMLInputElement>('input[type="checkbox"]')
-      expect(input).toHaveAttribute('role', 'switch')
-      expect(item.querySelector('.d1-switch__track')).toBeInTheDocument()
+      await expect(input).toHaveAttribute('role', 'switch')
+      await expect(item.querySelector('.d1-switch__track')).toBeInTheDocument()
     })
 
     const disabledInput = items[0].querySelector<HTMLInputElement>('input[type="checkbox"]')
@@ -489,8 +489,8 @@ export const SwitchTestCombinationsAndAttributes: Story = {
 
     const adaptiveInput = items[2].querySelector<HTMLInputElement>('input[type="checkbox"]')
     await expect(items[2]).toHaveClass('d1-switch--adaptive--rightAlways')
-    await expect(items[2]).toHaveAttribute('aria-labelledby', 'story-switch-label')
-    await expect(items[2]).toHaveAttribute('aria-describedby', 'story-switch-description')
+    await expect(adaptiveInput).toHaveAttribute('aria-labelledby', 'story-switch-label')
+    await expect(adaptiveInput).toHaveAttribute('aria-describedby', 'story-switch-description')
     await expect(adaptiveInput).toHaveAttribute('role', 'switch')
     await expect(adaptiveInput).toHaveAttribute('id', 'story-switch-input')
     await expect(adaptiveInput).toHaveAttribute('form', 'settings-form')

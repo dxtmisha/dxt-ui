@@ -26,6 +26,10 @@ import {
  *
  * Класс конструктора дизайна для компонента Textarea.
  * Координирует рендеринг обёртки Field вместе с компонентом TextareaAutosize либо нативным элементом textarea.
+ * @template COMP Connected components map / Карта подключённых компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class TextareaDesign<
   COMP extends TextareaComponents,
@@ -106,6 +110,7 @@ export class TextareaDesign<
 
     delete textareaAttrs.inputAttrs
     delete textareaAttrs.autosize
+    delete textareaAttrs.height
 
     return [h(
       'textarea',
@@ -125,20 +130,6 @@ export class TextareaDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / экспонируемые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('value').expose(),
-      ...this.item.i('validation').expose(),
-      ...this.item.i('elementItem').expose()
-    } as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -155,13 +146,17 @@ export class TextareaDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties / экспонируемые свойства
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('value').expose(),
+      ...this.item.i('validation').expose(),
+      ...this.item.i('elementItem').expose()
+    } as EXPOSE
   }
 
   /**
@@ -185,5 +180,15 @@ export class TextareaDesign<
         }
       ) as Partial<ConstrBind<FieldPropsBasic>>
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

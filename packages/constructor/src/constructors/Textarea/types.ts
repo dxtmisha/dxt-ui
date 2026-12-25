@@ -26,7 +26,7 @@ export type TextareaEmits = FieldBasicEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TextareaExpose extends FieldBasicExpose, ConstrExpose<HTMLElement, object> {
+export interface TextareaExpose extends FieldBasicExpose<string | undefined>, ConstrExpose<HTMLElement, object> {
 }
 
 /**

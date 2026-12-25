@@ -11,10 +11,10 @@
 | Максимальный уровень runtime-зависимостей | **7** |
 | Runtime-циклы | **0** |
 | Type-only циклы | **1** (`Collage ↔ CollageItem`) |
-| Код-ревью пройдено (`Grade A`) | **84** / 128 |
+| Код-ревью пройдено (`Grade A`) | **94** / 128 |
 | Код-ревью заблокировано / `Frozen` | **0** |
-| Визуальное тестирование пройдено (`0 ❌`) | **82** / 128 |
-| Успешно пройдены **оба** (код-ревью + виз. тест) | **82** / 128 |
+| Визуальное тестирование пройдено (`0 ❌`) | **91** / 128 |
+| Успешно пройдены **оба** (код-ревью + виз. тест) | **91** / 128 |
 
 > Порядок сортировки: уровень runtime-зависимостей (`Уровень`), количество прямых runtime-зависимостей, общее количество прямых зависимостей (включая `type-only`), количество транзитивных зависимостей, далее по алфавиту.
 >
@@ -78,16 +78,16 @@
 | 52 | [Tooltip](../src/constructors/Tooltip) | [✅ A — 95/100](./Tooltip/code_review_Tooltip_entity.md) | [✅ 46 / ⚠️ 1 / ❌ 0](./Tooltip/test-report.md) | ✅ | 1 | 1 | 1 | 0 | `Arrow` |
 | 53 | [Icon](../src/constructors/Icon) | [✅ A — 100/100](./code_review_Icon.md) | [✅ 15 / ⚠️ 0 / ❌ 0](./Icon/test-report.md) | ✅ | 1 | 1 (+1 type) | 2 | 1 | `Skeleton`, `Image` *(type)* |
 | 54 | [TabsNavigation](../src/constructors/TabsNavigation) | [✅ A — 100/100](./TabsNavigation/code_review_TabsNavigation_entity.md) | [✅ 14 / ⚠️ 2 / ❌ 0](./TabsNavigation/test-report.md) · [Регресс 25.12](./TabsNavigation/test-report.md#1-краткое-резюме) | ✅ | 1 | 1 (+1 type) | 9 | 1 (+1 type) | `HorizontalScroll`, `TabItem` *(type)* |
-| 55 | [CarouselItem](../src/constructors/CarouselItem) | — | — | — | 1 | 2 | 2 | 1 | `Image`, `Skeleton` |
+| 55 | [CarouselItem](../src/constructors/CarouselItem) | [✅ A — 100/100](./CarouselItem/code_review_CarouselItem_entity.md) | [✅ 25 / ⚠️ 2 / ❌ 0](./CarouselItem/test-report.md) | ✅ | 1 | 2 | 2 | 1 | `Image`, `Skeleton` |
 | 56 | [FieldMessage](../src/constructors/FieldMessage) | [✅ A — 100/100](./code_review_FieldMessage.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./FieldMessage/test-report.md) | ✅ | 1 | 2 | 2 | 0 | `FieldCounter`, `Skeleton` |
-| 57 | [Slider](../src/constructors/Slider) | — | — | — | 1 | 2 | 2 | 2 | `Ripple`, `Skeleton` |
-| 58 | [Placeholder](../src/constructors/Placeholder) | — | — | — | 1 | 2 | 7 | 0 | `Actions`, `Image` |
+| 57 | [Slider](../src/constructors/Slider) | [✅ A — 96/100](./Slider/code_review_Slider_entity.md) | [✅ 68 / ⚠️ 1 / ❌ 0](./Slider/test-report.md) | ✅ | 1 | 2 | 2 | 0 | `Ripple`, `Skeleton` |
+| 58 | [Placeholder](../src/constructors/Placeholder) | [✅ A — 95/100](./code_review_Placeholder.md) | [✅ 7 / ⚠️ 3 / ❌ 0](./Placeholder/test-report.md) | ✅ | 1 | 2 | 7 | 0 | `Actions`, `Image` |
 | 59 | [Window](../src/constructors/Window) | [✅ A — 95/100](./code_review_Window.md) | [✅ 24 / ⚠️ 3 / ❌ 0](./Window/test-report.md) | ✅ | 1 | 2 (+2 type) | 7 | 1 (+1 type) | `Image`, `Scrollbar`, `Button` *(type)*, `Icon` *(type)* |
 | 60 | [FieldLabel](../src/constructors/FieldLabel) | [✅ A — 98/100](./FieldLabel/code_review_FieldLabel_entity.md) | [✅ 24 / ⚠️ 3 / ❌ 0](./FieldLabel/test-report.md) | ✅ | 1 | 3 | 3 | 2 | `FieldCounter`, `Progress`, `Skeleton` |
 | 61 | [ImageCrop](../src/constructors/ImageCrop) | — | — | — | 1 | 3 | 3 | 1 | `CropArea`, `Image`, `Progress` |
-| 62 | [TableFlexItem](../src/constructors/TableFlexItem) | — | — | — | 2 | 1 | 2 | 1 | `TableItem` |
-| 63 | [Header](../src/constructors/Header) | — | — | — | 2 | 1 | 3 | 1 | `Icon` |
-| 64 | [Link](../src/constructors/Link) | — | — | — | 2 | 1 | 3 | 1 | `Icon` |
+| 62 | [TableFlexItem](../src/constructors/TableFlexItem) | [✅ A — 96/100](./code_review_TableFlexItem.md) | [✅ 34 / ⚠️ 7 / ❌ 0](./TableFlexItem/test-report.md) | — | 2 | 1 | 2 | 1 | `TableItem` |
+| 63 | [Header](../src/constructors/Header) | [✅ A — 100/100](./Header/code_review_Header_entity.md) | [✅ 21 / ⚠️ 0 / ❌ 0](./Header/test-report.md) | ✅ | 2 | 1 | 3 | 0 | `Icon` |
+| 64 | [Link](../src/constructors/Link) | [✅ A — 99/100](./Link/code_review_Link_entity.md) | [✅ 22 / ⚠️ 3 / ❌ 0](./Link/test-report.md) | ✅ | 2 | 1 | 3 | 0 | `Icon` |
 | 65 | [MotionTransform](../src/constructors/MotionTransform) | [✅ A — 94/100](./code_review_MotionTransform.md) | [✅ 16 / ⚠️ 1 / ❌ 0](./MotionTransform/test-report.md) | ✅ | 2 | 1 | 8 | 0 | `Window` |
 | 66 | [Bullet](../src/constructors/Bullet) | [✅ A — 99/100](./code_review_Bullet.md) | [✅ 11 / ⚠️ 1 / ❌ 0](./Bullet/test-report.md) | ✅ | 2 | 1 (+1 type) | 2 | 1 (+1 type) | `BulletItem`, `Skeleton` *(type)* |
 | 67 | [Anchor](../src/constructors/Anchor) | [✅ A — 99/100](./code_review_Anchor.md) | [✅ 15 / ⚠️ 0 / ❌ 0](./Anchor/test-report.md) | ✅ | 2 | 1 (+1 type) | 5 | 0 | `Tooltip`, `Icon` *(type)* |
@@ -101,8 +101,8 @@
 | 75 | [InputCode](../src/constructors/InputCode) | [✅ A — 100/100](./code_review_InputCode.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./InputCode/test-report.md) | ✅ | 2 | 3 | 6 | 2 | `FieldLabel`, `FieldMessage`, `InputCodeItem` |
 | 76 | [Button](../src/constructors/Button) | [✅ A — 98/100](./code_review_Button.md) | [✅ 17 / ⚠️ 1 / ❌ 0](./Button/test-report.md) | ✅ | 2 | 4 | 5 | 4 | `Icon`, `Progress`, `Ripple`, `Skeleton` |
 | 77 | [Cell](../src/constructors/Cell) | [✅ A — 100/100](./Cell/code_review_Cell_entity.md) | [✅ 14 / ⚠️ 0 / ❌ 0](./Cell/test-report.md) | ✅ | 2 | 4 | 5 | 4 | `Icon`, `Progress`, `Ripple`, `Skeleton` |
-| 78 | [SliderField](../src/constructors/SliderField) | — | — | — | 2 | 4 | 9 | 4 | `FieldLabel`, `FieldMessage`, `Icon`, `Slider` |
-| 79 | [Checkbox](../src/constructors/Checkbox) | — | — | — | 2 | 4 (+3 type) | 7 | 4 (+1 type) | `FieldMessage`, `Progress`, `Ripple`, `Skeleton`, `FieldCounter` *(type)*, `Icon` *(type)*, `Image` *(type)* |
+| 78 | [SliderField](../src/constructors/SliderField) | — | — | — | 2 | 4 | 9 | 0 | `FieldLabel`, `FieldMessage`, `Icon`, `Slider` |
+| 79 | [Checkbox](../src/constructors/Checkbox) | [✅ A — 100/100](./Checkbox/code_review_Checkbox_entity.md) | [✅ 23 / ⚠️ 1 / ❌ 0](./Checkbox/test-report.md) | ✅ | 2 | 4 (+3 type) | 7 | 4 (+1 type) | `FieldMessage`, `Progress`, `Ripple`, `Skeleton`, `FieldCounter` *(type)*, `Icon` *(type)*, `Image` *(type)* |
 | 80 | [Field](../src/constructors/Field) | [✅ A — 90/100](./code_review_Field.md) | [✅ 11 / ⚠️ 1 / ❌ 0](./Field/test-report.md) | ✅ | 2 | 5 (+1 type) | 7 | 5 | `FieldLabel`, `FieldMessage`, `Icon`, `Progress`, `Skeleton`, `FieldCounter` *(type)* |
 | 81 | [Block](../src/constructors/Block) | [✅ A — 99/100](./code_review_Block.md) | [✅ 11 / ⚠️ 2 / ❌ 0](./Block/test-report.md) | ✅ | 3 | 1 (+1 type) | 4 | 1 (+1 type) | `Header`, `Icon` *(type)* |
 | 82 | [Breadcrumbs](../src/constructors/Breadcrumbs) | [✅ A — 100/100](./code_review_Breadcrumbs.md) | [✅ 10 / ⚠️ 1 / ❌ 0](./Breadcrumbs/test-report.md) | ✅ | 3 | 1 (+1 type) | 4 | 0 (+1 type) | `BreadcrumbItem`, `Skeleton` *(type)* |
@@ -111,10 +111,10 @@
 | 85 | [Chip](../src/constructors/Chip) | [✅ A — 100/100](./Chip/code_review_Chip_entity.md) | [✅ 14 / ⚠️ 0 / ❌ 0](./Chip/test-report.md) | ✅ | 3 | 1 (+2 type) | 6 | 0 (+2 type) | `Button`, `Icon` *(type)*, `Progress` *(type)* |
 | 86 | [Accordion](../src/constructors/Accordion) | [✅ A — 95/100](./code_review_Accordion.md) | [✅ 22 / ⚠️ 2 / ❌ 0](./Accordion/test-report.md) | ✅ | 3 | 1 (+2 type) | 10 | 0 (+1 type) | `MotionTransform`, `Cell` *(type)*, `Icon` *(type)* |
 | 87 | [NavigationList](../src/constructors/NavigationList) | — | — | — | 3 | 1 (+3 type) | 23 | 1 (+2 type) | `List`, `Icon` *(type)*, `Input` *(type)*, `NavigationItem` *(type)* |
-| 88 | [Radio](../src/constructors/Radio) | — | — | — | 3 | 1 (+4 type) | 8 | 1 (+2 type) | `Checkbox`, `FieldCounter` *(type)*, `FieldMessage` *(type)*, `Image` *(type)*, `Progress` *(type)* |
-| 89 | [InputSearch](../src/constructors/InputSearch) | — | — | — | 3 | 1 (+5 type) | 8 | 0 (+4 type) | `Field`, `FieldCounter` *(type)*, `FieldLabel` *(type)*, `FieldMessage` *(type)*, `Icon` *(type)*, `Progress` *(type)* |
+| 88 | [Radio](../src/constructors/Radio) | [✅ A — 100/100](./Radio/code_review_Radio_entity.md) | [✅ 22 / ⚠️ 1 / ❌ 0](./Radio/test-report.md) | ✅ | 3 | 1 (+4 type) | 8 | 1 (+2 type) | `Checkbox`, `FieldCounter` *(type)*, `FieldMessage` *(type)*, `Image` *(type)*, `Progress` *(type)* |
+| 89 | [InputSearch](../src/constructors/InputSearch) | [✅ A — 100/100](./InputSearch/code_review_InputSearch_entity.md) | [✅ 23 / ⚠️ 1 / ❌ 0](./InputSearch/test-report.md) | ✅ | 3 | 1 (+5 type) | 8 | 0 (+4 type) | `Field`, `FieldCounter` *(type)*, `FieldLabel` *(type)*, `FieldMessage` *(type)*, `Icon` *(type)*, `Progress` *(type)* |
 | 90 | [NavigationRail](../src/constructors/NavigationRail) | — | — | — | 3 | 1 (+5 type) | 24 | 1 (+4 type) | `List`, `Icon` *(type)*, `ListMenu` *(type)*, `NavigationItem` *(type)*, `NavigationRailItem` *(type)*, `Window` *(type)* |
-| 91 | [Textarea](../src/constructors/Textarea) | — | — | — | 3 | 1 (+6 type) | 9 | 0 (+5 type) | `Field`, `FieldCounter` *(type)*, `FieldLabel` *(type)*, `FieldMessage` *(type)*, `Icon` *(type)*, `Progress` *(type)*, `TextareaAutosize` *(type)* |
+| 91 | [Textarea](../src/constructors/Textarea) | [✅ A — 100/100](./Textarea/code_review_Textarea_entity.md) | [✅ 23 / ⚠️ 1 / ❌ 0](./Textarea/test-report.md) | ✅ | 3 | 1 (+6 type) | 9 | 0 (+5 type) | `Field`, `FieldCounter` *(type)*, `FieldLabel` *(type)*, `FieldMessage` *(type)*, `Icon` *(type)*, `Progress` *(type)*, `TextareaAutosize` *(type)* |
 | 92 | [Switch](../src/constructors/Switch) | — | — | — | 3 | 2 (+4 type) | 8 | 2 (+2 type) | `Checkbox`, `Skeleton`, `FieldCounter` *(type)*, `FieldMessage` *(type)*, `Image` *(type)*, `Progress` *(type)* |
 | 93 | [Input](../src/constructors/Input) | [✅ A — 100/100](./code_review_Input.md) | [✅ 14 / ⚠️ 2 / ❌ 0](./Input/test-report.md) | ✅ | 3 | 2 (+5 type) | 9 | 0 (+4 type) | `Field`, `Mask`, `FieldCounter` *(type)*, `FieldLabel` *(type)*, `FieldMessage` *(type)*, `Icon` *(type)*, `Progress` *(type)* |
 | 94 | [Badge](../src/constructors/Badge) | [✅ A — 98/100](./code_review_Badge.md) | [✅ 6 / ⚠️ 2 / ❌ 0](./Badge/test-report.md) | ✅ | 3 | 3 | 6 | 2 | `Button`, `Icon`, `Skeleton` |
@@ -130,7 +130,7 @@
 | 104 | [Menu](../src/constructors/Menu) | — | — | — | 4 | 2 (+2 type) | 23 | 0 (+2 type) | `Bars`, `Window`, `List` *(type)*, `ListItem` *(type)* |
 | 105 | [Avatar](../src/constructors/Avatar) | [✅ A — 100/100](./code_review_Avatar.md) | [✅ 7 / ⚠️ 3 / ❌ 0](./Avatar/test-report.md) | ✅ | 4 | 3 | 7 | 1 | `Badge`, `Image`, `Skeleton` |
 | 106 | [TableHeaderItem](../src/constructors/TableHeaderItem) | — | — | — | 4 | 3 (+1 type) | 10 | 0 | `Chip`, `TableItem`, `Tooltip`, `Icon` *(type)* |
-| 107 | [Modal](../src/constructors/Modal) | — | — | — | 4 | 3 (+1 type) | 11 | 0 | `Actions`, `Bars`, `Window`, `Image` *(type)* |
+| 107 | [Modal](../src/constructors/Modal) | [✅ A — 100/100](./Modal/code_review_Modal_entity.md) | [✅ 29 / ⚠️ 0 / ❌ 0](./Modal/test-report.md) | ✅ | 4 | 3 (+1 type) | 11 | 0 | `Actions`, `Bars`, `Window`, `Image` *(type)* |
 | 108 | [InputSocial](../src/constructors/InputSocial) | [✅ A — 98/100](./InputSocial/code_review_InputSocial_entity.md) | [✅ 15 / ⚠️ 3 / ❌ 0](./InputSocial/test-report.md) | ✅ | 4 | 3 (+5 type) | 10 | 0 (+4 type) | `Field`, `Input`, `Mask`, `FieldCounter` *(type)*, `FieldLabel` *(type)*, `FieldMessage` *(type)*, `Icon` *(type)*, `Progress` *(type)* |
 | 109 | [CollageItem](../src/constructors/CollageItem) | [✅ A — 98/100](./code_review_CollageItem.md) | [✅ 12 / ⚠️ 2 / ❌ 0](./CollageItem/test-report.md) | ✅ | 4 | 4 | 8 | 1 | `Collage`, `CollageBar`, `Icon`, `Image` |
 | 110 | [NavigationRailItem](../src/constructors/NavigationRailItem) | — | — | — | 4 | 5 | 7 | 4 | `Badge`, `Icon`, `Progress`, `Ripple`, `Skeleton` |
@@ -138,12 +138,12 @@
 | 112 | [ListItem](../src/constructors/ListItem) | — | — | — | 4 | 5 (+2 type) | 11 | 4 (+2 type) | `Badge`, `Icon`, `Progress`, `Ripple`, `Skeleton`, `Checkbox` *(type)*, `Radio` *(type)* |
 | 113 | [MenuCountry](../src/constructors/MenuCountry) | [✅ A — 99/100](./code_review_MenuCountry.md) | [✅ 16 / ⚠️ 0 / ❌ 0](./MenuCountry/test-report.md) | ✅ | 5 | 1 (+2 type) | 24 | 1 (+1 type) | `Menu`, `ListItem` *(type)*, `Window` *(type)* |
 | 114 | [SegmentControlItem](../src/constructors/SegmentControlItem) | [✅ A — 98/100](./code_review_SegmentControlItem.md) | [✅ 14 / ⚠️ 2 / ❌ 0 / ⏭️ 1](./SegmentControlItem/test-report.md) | ✅ | 5 | 1 (+3 type) | 8 | 1 (+2 type) | `TabItem`, `Badge` *(type)*, `Icon` *(type)*, `Progress` *(type)* |
-| 115 | [ActionSheet](../src/constructors/ActionSheet) | [✅ A — 97/100](./code_review_ActionSheet.md) | [✅ 15 / ⚠️ 2 / ❌ 0](./ActionSheet/test-report.md) | ✅ | 5 | 1 (+3 type) | 12 | 1 | `Modal`, `Actions` *(type)*, `Bars` *(type)*, `Window` *(type)* |
-| 116 | [NavigationItem](../src/constructors/NavigationItem) | — | — | — | 5 | 1 (+5 type) | 12 | 1 (+4 type) | `ListItem`, `Badge` *(type)*, `Checkbox` *(type)*, `Icon` *(type)*, `Progress` *(type)*, `Radio` *(type)* |
+| 115 | [ActionSheet](../src/constructors/ActionSheet) | [✅ A — 97/100](./code_review_ActionSheet.md) | [✅ 15 / ⚠️ 2 / ❌ 0](./ActionSheet/test-report.md) | ✅ | 5 | 1 (+3 type) | 12 | 0 | `Modal`, `Actions` *(type)*, `Bars` *(type)*, `Window` *(type)* |
+| 116 | [NavigationItem](../src/constructors/NavigationItem) | [✅ A — 99/100](./NavigationItem/code_review_NavigationItem_entity.md) | [✅ 20 / ⚠️ 1 / ❌ 0](./NavigationItem/test-report.md) | ✅ | 5 | 1 (+5 type) | 12 | 1 (+4 type) | `ListItem`, `Badge` *(type)*, `Checkbox` *(type)*, `Icon` *(type)*, `Progress` *(type)*, `Radio` *(type)* |
 | 117 | [TableRecord](../src/constructors/TableRecord) | — | — | — | 5 | 2 | 11 | 2 | `TableHeaderItem`, `TableItem` |
 | 118 | [TableFlexHeaderItem](../src/constructors/TableFlexHeaderItem) | — | — | — | 5 | 2 (+3 type) | 12 | 2 | `TableFlexItem`, `TableHeaderItem`, `Chip` *(type)*, `Icon` *(type)*, `Tooltip` *(type)* |
 | 119 | [Select](../src/constructors/Select) | — | — | — | 5 | 2 (+7 type) | 27 | 1 (+6 type) | `Field`, `Menu`, `FieldCounter` *(type)*, `FieldLabel` *(type)*, `FieldMessage` *(type)*, `Icon` *(type)*, `ListItem` *(type)*, `Progress` *(type)*, `SelectValue` *(type)* |
-| 120 | [Dialog](../src/constructors/Dialog) | — | — | — | 5 | 4 (+3 type) | 12 | 2 | `Bars`, `Icon`, `Modal`, `Window`, `Actions` *(type)*, `Button` *(type)*, `Image` *(type)* |
+| 120 | [Dialog](../src/constructors/Dialog) | — | — | — | 5 | 4 (+3 type) | 12 | 0 | `Bars`, `Icon`, `Modal`, `Window`, `Actions` *(type)*, `Button` *(type)*, `Image` *(type)* |
 | 121 | [TableFlexRecord](../src/constructors/TableFlexRecord) | — | — | — | 6 | 1 (+2 type) | 14 | 1 (+2 type) | `TableRecord`, `TableFlexHeaderItem` *(type)*, `TableFlexItem` *(type)* |
 | 122 | [Table](../src/constructors/Table) | — | — | — | 6 | 1 (+3 type) | 13 | 1 (+3 type) | `TableRecord`, `ScrollSticky` *(type)*, `TableHeaderItem` *(type)*, `TableItem` *(type)* |
 | 123 | [MenuLanguage](../src/constructors/MenuLanguage) | — | — | — | 6 | 2 | 25 | 1 | `Menu`, `MenuCountry` |

@@ -25,15 +25,19 @@ export class CarouselItemData {
 
   /**
    * Returns the slide's role, accessible label, and optional hidden state.
+   * Keeps link slides anchored to visible text unless explicit ariaLabel is passed,
+   * and omits aria-label on plain anchor placeholders without destination or role.
    *
    * Возвращает роль, доступную метку и признак скрытого слайда.
+   * Не перезаписывает видимый текст ссылок автоматической меткой без явного ariaLabel
+   * и не задаёт aria-label для тега a без назначения или роли.
    * @returns ARIA attribute dictionary / словарь ARIA-атрибутов
    */
   get aria(): AriaList {
     const role = this.role
     const aria: AriaList = {
       ...AriaStaticInclude.role(role),
-      ...AriaStaticInclude.label(this.label)
+      ...AriaStaticInclude.label(this.resolveAriaLabel(role))
     }
 
     if (role && role !== 'link') {
@@ -136,5 +140,26 @@ export class CarouselItemData {
    */
   isSelected(): boolean {
     return Boolean(this.props.selected)
+  }
+
+  /**
+   * Resolves ARIA label according to element semantics and explicit overrides.
+   *
+   * Вычисляет ARIA-метку с учётом семантики элемента и явных переопределений.
+   * @param role resolved ARIA role / определённая ARIA-роль
+   * @returns label string or undefined / строка метки или undefined
+   */
+  protected resolveAriaLabel(role: RoleType | undefined): string | undefined {
+    const { ariaLabel, href, to } = this.props
+
+    if (role && role !== 'link') {
+      return this.label
+    }
+
+    if (role === 'link' || href || to) {
+      return ariaLabel?.trim() ? ariaLabel : undefined
+    }
+
+    return undefined
   }
 }

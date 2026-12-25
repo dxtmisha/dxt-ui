@@ -14,7 +14,7 @@
       },
       "error": {
         "color": "{sys.palette.error}",
-        "color-opacity": "{sys.opacity.surface.high}"
+        "color-opacity": "{sys.opacity.primary.high}"
       }
     }
   }

@@ -224,7 +224,10 @@ export const CarouselItemTestLinksAndVisibility: Story = {
           <D1CarouselItem href="#carousel-details" aria-label="Carousel details" :index="2">
             <span>Read details</span>
           </D1CarouselItem>
-          <D1CarouselItem tag="a" data-testid="ci-anchor-placeholder">Pending destination</D1CarouselItem>
+          <D1CarouselItem href="#carousel-slotted-link" :slide="1" :total="5">
+            <span>Promo slide link</span>
+          </D1CarouselItem>
+          <D1CarouselItem tag="a" :slide="5" :total="5" data-testid="ci-anchor-placeholder">Pending destination</D1CarouselItem>
           <D1CarouselItem :selected="selected" hide-unselected tabindex="0" data-testid="ci-hidden-slide">
             <button type="button">Slide action</button>
           </D1CarouselItem>
@@ -240,10 +243,14 @@ export const CarouselItemTestLinksAndVisibility: Story = {
     await expect(link).not.toHaveAttribute('role')
     await expect(link).not.toHaveAttribute('aria-roledescription')
 
+    const slottedLink = canvas.getByRole('link', { name: 'Promo slide link' })
+    await expect(slottedLink).not.toHaveAttribute('aria-label')
+
     const placeholder = canvas.getByTestId('ci-anchor-placeholder')
     await expect(placeholder.tagName).toBe('A')
     await expect(placeholder).not.toHaveAttribute('href')
     await expect(placeholder).not.toHaveAttribute('role')
+    await expect(placeholder).not.toHaveAttribute('aria-label')
     await expect(placeholder).not.toHaveAttribute('aria-roledescription')
 
     const slideElement = canvas.getByTestId('ci-hidden-slide')

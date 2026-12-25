@@ -166,7 +166,13 @@ export class ListItemDesign<
       return [
         h(
           'div',
-          this.getKeyClass('control'),
+          mergeProps(
+            this.getKeyClass('control'),
+            {
+              'aria-hidden': 'true',
+              'inert': true
+            }
+          ),
           children
         )
       ]

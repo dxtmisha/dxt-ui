@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, reactive } from 'vue'
+import { computed, createApp, createCommentVNode, defineComponent, h, nextTick, reactive } from 'vue'
 import type { ConstrClasses, ConstrStyles } from '@dxtmisha/functional'
 
 import { HeaderDesign } from '../HeaderDesign'
@@ -170,5 +170,21 @@ describe('HeaderDesign (isolated class)', () => {
     expect(container.querySelector('.d1-header__label')).toBeNull()
     expect(container.querySelector('.d1-header__caption')).toBeNull()
     expect(container.querySelector('.d1-header__icon')).toBeNull()
+  })
+
+  it('should not render spacer when trailing slot returns empty array or comment nodes only', () => {
+    const emptySlotMount = mountHeaderDesign(
+      { label: 'Only Empty Trailing' },
+      { trailing: () => [] }
+    )
+    expect(emptySlotMount.getTrailingLength()).toBe(0)
+    expect(emptySlotMount.container.querySelector('.d1-header__space')).toBeNull()
+
+    const commentSlotMount = mountHeaderDesign(
+      { label: 'Only Comment Trailing' },
+      { trailing: () => [createCommentVNode('v-if')] }
+    )
+    expect(commentSlotMount.getTrailingLength()).toBe(0)
+    expect(commentSlotMount.container.querySelector('.d1-header__space')).toBeNull()
   })
 })

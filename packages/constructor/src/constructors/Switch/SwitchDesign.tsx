@@ -92,6 +92,7 @@ export class SwitchDesign<
    */
   readonly renderInput = (): VNode => {
     return h('input', mergeProps(
+      this.item.binds,
       this.item.i('attributes').listForCheckbox,
       {
         class: this.classes?.value.input,
@@ -103,7 +104,8 @@ export class SwitchDesign<
         onBlur: this.item.i('event').onBlur,
         ...AriaStaticInclude.role('switch'),
         ...AriaStaticInclude.readonly(Boolean(this.props.readonly)),
-        ...AriaStaticInclude.invalid(this.item.i('validation').isError())
+        ...AriaStaticInclude.invalid(this.item.i('validation').isError()),
+        ...this.item.callInstance('progress', item => item.aria.value)
       }
     ))
   }

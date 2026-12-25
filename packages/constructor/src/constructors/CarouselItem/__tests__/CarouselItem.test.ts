@@ -313,6 +313,57 @@ describe('CarouselItem (integration)', () => {
       expect(container.querySelector('article.d1-carouselItem')).not.toBeNull()
     })
 
+    it('should preserve slotted link text over slide numbering and omit aria-label on plain anchor tags', async () => {
+      const { container, props } = await mountCarouselItem(
+        {
+          href: 'https://example.com/promo',
+          slide: 1,
+          total: 5,
+          selected: true
+        },
+        {
+          default: () => [h('span', 'Promo link')]
+        }
+      )
+
+      const link = within(container).getByRole('link', { name: 'Promo link' })
+      expect(link.hasAttribute('aria-label')).toBe(false)
+
+      props.href = undefined
+      props.tag = 'a'
+      await nextTick()
+
+      const placeholder = container.querySelector('a.d1-carouselItem')
+      expect(placeholder?.hasAttribute('aria-label')).toBe(false)
+    })
+
+    it('should not trigger slide click events when clicking a nested button inside the default slot', async () => {
+      const nestedClick = vi.fn()
+      const { container, emitted } = await mountCarouselItem(
+        {
+          click: true,
+          selected: true,
+          value: 'promo-4'
+        },
+        {
+          default: () => [
+            h('span', { class: 'slide-body' }, 'Slide Body'),
+            h('button', { type: 'button', onClick: nestedClick }, 'Focusable Slide Content')
+          ]
+        }
+      )
+
+      const user = userEvent.setup()
+      const nestedButton = within(container).getByRole('button', { name: 'Focusable Slide Content' })
+      await user.click(nestedButton)
+
+      expect(nestedClick).toHaveBeenCalledTimes(1)
+      expect(emitted).toHaveLength(0)
+
+      await user.click(container.querySelector('.slide-body') as HTMLElement)
+      expect(emitted.map(item => item.event)).toEqual(['click', 'clickLite'])
+    })
+
     it('should expose a router-resolved link and navigate through the router on Enter', async () => {
       const Page = defineComponent({ render: () => h('div') })
       const router = createRouter({

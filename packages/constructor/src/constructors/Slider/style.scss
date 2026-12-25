@@ -22,12 +22,16 @@
   &__rail {
     @include ui.left(0);
     width: 100%;
+
+    @include ui.forcedColorsSurface;
   }
 
   &__track {
     @include ui.left(ui.v('??sys-thumb-min-x', 0%));
     @include ui.right(calc(100% - #{ui.v('??sys-thumb-max-x', 100%)}));
     transition-property: inset-inline-start, inset-inline-end;
+
+    @include ui.forcedColorsFill(Highlight);
   }
 
   &__select {
@@ -38,6 +42,9 @@
     height: ui.v('??thumbSize');
 
     cursor: pointer;
+    touch-action: pan-y pinch-zoom;
+
+    @include ui.textSelectNone;
   }
 
   &__label {
@@ -52,6 +59,8 @@
     transition-duration: ui.v('d.sys.transitionDuration.fade.enter');
     transition-property: opacity, visibility;
     transition-timing-function: ui.v('d.sys.transitionFunction.standard');
+
+    @include ui.forcedColorsSurface;
   }
 
   &__thumb {
@@ -76,6 +85,9 @@
     transform: translateX(calc(#{ui.v('??thumbAreaSize')} / -2 * #{ui.isDir()}));
 
     cursor: pointer;
+    touch-action: pan-y pinch-zoom;
+
+    @include ui.textSelectNone;
 
     &::after {
       content: '';
@@ -86,13 +98,29 @@
       height: ui.v('??thumbSize');
 
       border-radius: inherit;
+
+      @include ui.forcedColorsFill;
     }
 
-    &:focus,
-    &:hover {
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
+
+    &:focus {
       @include ui.subclass('label') {
         opacity: 1;
         visibility: visible;
+      }
+    }
+
+    // A touch screen keeps :hover on a thumb after the page is scrolled from it
+    // Сенсорный экран оставляет :hover на ползунке после прокрутки страницы, начатой с него
+    @media (hover: hover) {
+      &:hover {
+        @include ui.subclass('label') {
+          opacity: 1;
+          visibility: visible;
+        }
       }
     }
   }
@@ -120,10 +148,46 @@
 
     width: ui.v('??markSize');
     height: ui.v('??markSize');
+
+    @include ui.forcedColorsFill;
+  }
+
+  // A dot on an end of the rail sticks out past it, so only its content stays
+  // Точка на краю рельса выступает за него, поэтому остаётся только её содержимое
+  &__mark--edge {
+    background-color: transparent !important;
+  }
+
+  // The value cannot be changed, so the pointer does not offer it
+  // Значение изменить нельзя, поэтому указатель этого не предлагает
+  @include ui.readonly {
+    @include ui.subclass('select') {
+      cursor: default;
+    }
+
+    @include ui.subclass('thumb') {
+      cursor: default;
+    }
   }
 
   &--disabled {
     pointer-events: none;
+
+    @include ui.mediaForcedColors {
+      @include ui.subclass('rail') {
+        outline-color: GrayText !important;
+      }
+
+      @include ui.subclass('track') {
+        background-color: GrayText !important;
+      }
+
+      @include ui.subclass('thumb') {
+        &::after {
+          background-color: GrayText !important;
+        }
+      }
+    }
   }
 
   &--vertical {
@@ -164,6 +228,20 @@
 
       width: ui.v('??railHeight');
       height: auto;
+
+      touch-action: pan-x pinch-zoom;
+    }
+
+    @include ui.subclass('marks') {
+      margin: 0 auto;
+
+      width: ui.v('??railHeight');
+      height: auto;
+    }
+
+    @include ui.subclass('mark') {
+      top: calc(100% - #{ui.v('??sys.mark', 0%)} - #{ui.v('??markSize', 0px)} / 2);
+      @include ui.left(calc(50% - #{ui.v('??markSize', 0px)} / 2));
     }
 
     @include ui.subclass('thumb') {
@@ -171,6 +249,8 @@
       @include ui.right(auto);
       margin: 0 auto;
       transform: translateY(calc(#{ui.v('??thumbAreaSize')} / -2));
+
+      touch-action: pan-x pinch-zoom;
     }
 
     @include ui.subclass('thumbMin') {

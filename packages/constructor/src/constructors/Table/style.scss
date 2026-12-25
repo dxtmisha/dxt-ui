@@ -14,6 +14,7 @@
 
       position: sticky;
       top: ui.v('??_sys.sticky.top');
+      scroll-margin-top: ui.v('??_sys.sticky.top');
       z-index: 24;
 
       transform: translateY(#{calc(ui.v('??sys-sticky-fix') + ui.v('??_sys.sticky.top'))});
@@ -23,10 +24,95 @@
       transition-duration: ui.v('d.sys.transitionDuration.fade.exit');
       transition-timing-function: linear;
 
+      // The browser holds the header itself, so the script offset must not be added to it.
+      // Браузер сам удерживает заголовок, поэтому смещение скрипта не должно к нему прибавляться.
+      &[data-sticky-native] {
+        transform: none;
+      }
+
       &[data-sticky][data-sticky-scroll] {
         visibility: hidden;
         opacity: 0;
       }
+
+      // `TableStickyRows` holds the header together with the sticky rows: it moves as they do and stays visible.
+      // `TableStickyRows` удерживает заголовок вместе с липкими строками: он движется как они и остаётся видимым.
+      &[data-sticky-header] {
+        position: relative;
+        top: auto;
+        transform: none;
+      }
+
+      &[data-sticky-header][data-sticky] {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      &[data-sticky-header='script'] {
+        transform: translateY(ui.v('??sys-sticky-row-shift', 0px));
+      }
+
+      &[data-sticky-header='timeline'] {
+        animation-name: #{ui.n('??stickyRow')};
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --_table-sticky-rows;
+        animation-range: ui.v('??sys-sticky-row-start') ui.v('??sys-sticky-row-end');
+      }
+    }
+  }
+
+  // Sticky rows that CSS sticky cannot hold, the script marks them and measures the offsets.
+  // Липкие строки, которые CSS sticky удержать не может: скрипт отмечает их и измеряет отступы.
+  &[data-sticky-rows],
+  & [data-sticky-rows] {
+    view-timeline: --_table-sticky-rows block;
+    // The range is counted from the edges of the scroll container, without its `scroll-padding`
+    // Диапазон отсчитывается от краёв контейнера прокрутки, без учёта его `scroll-padding`
+    view-timeline-inset: 0;
+  }
+
+  // The attribute is added by `TableStickyRows`. The `:is` raises the priority above the CSS sticky rules.
+  // Атрибут добавляет `TableStickyRows`. `:is` поднимает приоритет выше правил CSS sticky.
+  & [data-sticky-row]:is(tr, [role='row']) {
+    position: relative;
+    top: auto;
+    // The offset from the top that the script reads / Отступ сверху, который читает скрипт
+    scroll-margin-top: ui.v('?sys.sticky.top', 0px);
+    z-index: 20;
+
+    // The cells keep sticking to the left, but no longer to the top of the box that captures them
+    // Ячейки продолжают прилипать слева, но больше не к верху перехватывающего их блока
+    > * {
+      top: auto;
+    }
+  }
+
+  /* Under a sticky header the browser holds the row itself, at the height of the header /
+     Под липким заголовком строку держит сам браузер, на высоте заголовка */
+  & [data-sticky-row='native']:is(tr, [role='row']) {
+    position: sticky;
+    top: ui.v('??sys-sticky-row-top', 0px);
+  }
+
+  & [data-sticky-row='timeline']:is(tr, [role='row']) {
+    animation-name: #{ui.n('??stickyRow')};
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: --_table-sticky-rows;
+    animation-range: ui.v('??sys-sticky-row-start') ui.v('??sys-sticky-row-end');
+  }
+
+  & [data-sticky-row='script']:is(tr, [role='row']) {
+    transform: translateY(ui.v('??sys-sticky-row-shift', 0px));
+  }
+
+  @keyframes #{ui.n('??stickyRow')} {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(ui.v('??sys-sticky-row-distance', 0px));
     }
   }
 

@@ -15,7 +15,7 @@
     },
     "required": {
       "color": "{sys.palette.error}",
-      "colorOpacity": "{sys.opacity.surface.high}"
+      "colorOpacity": "{sys.opacity.primary.high}"
     },
     "_type": "var"
   },
@@ -55,6 +55,15 @@
   "focus-within": {
     "#item": {
       "background-opacity": "{sys.opacity.focus}"
+    }
+  },
+  "&:has(input:focus-visible), &--focus": {
+    "#item": {
+      "background-opacity": "{sys.opacity.focus}"
+    },
+    "#track": {
+      "outline": "{outline.sm}",
+      "outline-offset": "{ref.spacing.2px}"
     }
   },
   "checked": {

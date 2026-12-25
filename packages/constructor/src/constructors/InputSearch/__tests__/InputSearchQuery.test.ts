@@ -243,17 +243,17 @@ describe('InputSearchQuery', () => {
       expect(valueItem.value).toBe('instant')
     })
 
-    it('should not trigger input when length is strictly less than minQuery', () => {
+    it('should not trigger input when length is strictly less than minQuery while preserving draft text', () => {
       const { searchQuery, event } = createQuery({ minQuery: 3, delay: 300 })
       searchQuery.onInput({ target: { value: 'ab' } } as unknown as InputEvent)
 
       expect(searchQuery.loading.value).toBe(false)
-      expect(searchQuery.draft.value).toBeUndefined()
+      expect(searchQuery.draft.value).toBe('ab')
       vi.advanceTimersByTime(300)
       expect(event.onInput).not.toHaveBeenCalled()
     })
 
-    it('should cancel an active timer if subsequent input drops below minQuery', () => {
+    it('should cancel an active timer and keep draft text if subsequent input drops below minQuery', () => {
       const { searchQuery, event } = createQuery({ minQuery: 3, delay: 300 })
 
       searchQuery.onInput({ target: { value: 'abc' } } as unknown as InputEvent)
@@ -262,7 +262,7 @@ describe('InputSearchQuery', () => {
 
       searchQuery.onInput({ target: { value: 'ab' } } as unknown as InputEvent)
       expect(searchQuery.loading.value).toBe(false)
-      expect(searchQuery.draft.value).toBeUndefined()
+      expect(searchQuery.draft.value).toBe('ab')
 
       vi.advanceTimersByTime(300)
       expect(event.onInput).not.toHaveBeenCalled()

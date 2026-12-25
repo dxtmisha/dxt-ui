@@ -236,4 +236,63 @@ describe('Link (integration)', () => {
     expect(pushSpy).toHaveBeenCalledWith('/settings')
     expect(onClickTo).toHaveBeenCalledTimes(1)
   })
+
+  it('should block trailing icon clicks and set noPointerEvents when readonly', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    cleanups.push(() => container.remove())
+
+    const onClick = vi.fn()
+    const onClickLite = vi.fn()
+    const props: LinkPropsBasic = reactive({
+      href: '/readonly',
+      label: 'Readonly Link',
+      iconTrailing: 'arrow_forward',
+      readonly: true
+    })
+
+    const TestComponent = defineComponent({
+      setup() {
+        const design = new LinkDesign<
+          LinkComponents,
+          LinkExpose,
+          LinkClasses,
+          LinkPropsBasic
+        >('d1.link', props, {
+          components: {
+            icon: MockIcon
+          },
+          emits: ((name: keyof LinkEmits, ...args: unknown[]) => {
+            if (name === 'click') {
+              onClick(...args)
+            } else if (name === 'clickLite') {
+              onClickLite(...args)
+            }
+          }) as never
+        })
+
+        return design.render()
+      }
+    })
+
+    const app = createApp(TestComponent)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    const anchor = container.querySelector('a')!
+    const trailingIcon = container.querySelector('.mock-icon') as HTMLElement
+
+    expect(anchor.getAttribute('href')).toBeNull()
+    expect(anchor.getAttribute('role')).toBe('link')
+    expect(anchor.getAttribute('aria-disabled')).toBe('true')
+    expect(trailingIcon.getAttribute('data-no-pointer-events')).toBe('true')
+
+    trailingIcon.setAttribute('data-event-type', 'icon-trailing')
+    trailingIcon.click()
+    anchor.click()
+
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onClickLite).not.toHaveBeenCalled()
+  })
 })

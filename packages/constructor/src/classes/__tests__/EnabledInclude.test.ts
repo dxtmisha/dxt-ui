@@ -117,6 +117,38 @@ describe('EnabledInclude', () => {
       expect(enabledDynamicFalse.isDisabled).toBe(false)
       expect(enabledDynamicFalse.isDisabledOrUndefined).toBeUndefined()
       expect(enabledDynamicFalse.aria).toEqual({ 'aria-disabled': 'true' })
+
+      const linkHrefWithDynamicFalse = new EnabledInclude({ dynamic: false, href: '/dashboard' })
+      expect(linkHrefWithDynamicFalse.isDynamic).toBe(true)
+      expect(linkHrefWithDynamicFalse.isEnabled).toBe(true)
+      expect(linkHrefWithDynamicFalse.aria).toEqual({})
+
+      const linkToWithDynamicFalse = new EnabledInclude({ dynamic: false, to: { name: 'home' } })
+      expect(linkToWithDynamicFalse.isDynamic).toBe(true)
+      expect(linkToWithDynamicFalse.isEnabled).toBe(true)
+      expect(linkToWithDynamicFalse.aria).toEqual({})
+
+      const emptyHrefWithDynamicFalse = new EnabledInclude({ dynamic: false, href: '' })
+      expect(emptyHrefWithDynamicFalse.isDynamic).toBe(false)
+      expect(emptyHrefWithDynamicFalse.isEnabled).toBe(false)
+      expect(emptyHrefWithDynamicFalse.aria).toEqual({ 'aria-disabled': 'true' })
+    })
+
+    it('should keep isDynamic true for links while staying disabled when disabled, readonly, or progress is active', () => {
+      const disabledHref = new EnabledInclude({ dynamic: false, href: '/blocked', disabled: true })
+      expect(disabledHref.isDynamic).toBe(true)
+      expect(disabledHref.isEnabled).toBe(false)
+
+      const readonlyTo = new EnabledInclude({ dynamic: false, to: '/readonly', readonly: true })
+      expect(readonlyTo.isDynamic).toBe(true)
+      expect(readonlyTo.isEnabled).toBe(false)
+
+      const loadingHref = new EnabledInclude(
+        { dynamic: false, href: '/loading' },
+        () => ({ is: true }) as Pick<ProgressInclude, 'is'> as ProgressInclude
+      )
+      expect(loadingHref.isDynamic).toBe(true)
+      expect(loadingHref.isEnabled).toBe(false)
     })
 
     it('should remain disabled when dynamic is true but disabled, readonly, or progress is active', () => {

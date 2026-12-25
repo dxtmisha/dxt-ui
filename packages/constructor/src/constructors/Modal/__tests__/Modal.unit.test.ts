@@ -72,12 +72,13 @@ describe('Modal (Unit)', () => {
     scope.stop()
   })
 
-  it('should pass adaptive="modal", image, imagePosition, and closeButton to WindowInclude without overwriting windowAttrs with undefined', () => {
+  it('should pass adaptive="modal", image, imageAttrs, imagePosition, and closeButton to WindowInclude without overwriting windowAttrs with undefined', () => {
     const scope = effectScope()
     const element = ref<HTMLDivElement>()
     const props: ModalProps = reactive({
       barsBackHide: true,
       image: '/hero.jpg',
+      imageAttrs: { coordinator: [10, 10, 10, 10] },
       imagePosition: 'left'
     })
 
@@ -86,17 +87,20 @@ describe('Modal (Unit)', () => {
 
     expect(windowBinds.adaptive).toBe('modal')
     expect(windowBinds.image).toBe('/hero.jpg')
+    expect(windowBinds.imageAttrs).toEqual({ coordinator: [10, 10, 10, 10] })
     expect(windowBinds.imagePosition).toBe('left')
     expect(windowBinds.closeButton).toBe(true)
 
     const attrsFallbackProps: ModalProps = reactive({
       windowAttrs: {
         image: '/from-window-attrs.jpg',
+        imageAttrs: { alt: 'Fallback alt' },
         imagePosition: 'top'
       }
     })
     const fallbackModal = scope.run(() => new InspectableModal(attrsFallbackProps, element, naming))!
     expect(fallbackModal.i('window').binds.value.image).toBe('/from-window-attrs.jpg')
+    expect(fallbackModal.i('window').binds.value.imageAttrs).toEqual({ alt: 'Fallback alt' })
     expect(fallbackModal.i('window').binds.value.imagePosition).toBe('top')
 
     scope.stop()

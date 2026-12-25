@@ -12,11 +12,13 @@ import type {
 } from '../../types/fieldTypes'
 import type { TextSearchPropsInclude } from '../../types/textTypes'
 
+/** Token-based properties for InputSearch / Токен-свойства для InputSearch */
 type InputSearchPropsToken = {
   // :type [!] System label / Системная метка
   // :type [!] System label / Системная метка
 }
 
+/** Basic properties for InputSearch / Базовые свойства для InputSearch */
 export type InputSearchPropsBasic<
   Icon extends IconPropsBasic = IconPropsBasic,
   Field extends FieldPropsBasic = FieldPropsBasic,

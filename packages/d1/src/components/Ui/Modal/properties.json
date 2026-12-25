@@ -18,7 +18,12 @@
     "xl": {
       "=?window-width": "{ref.spacing.320}"
     },
-    "auto": {},
+    "auto": {
+      "=?window-width": "auto",
+      "&:not(.?window--fullscreen) .?window__body": {
+        "width": "auto"
+      }
+    },
     "_default": "md"
   }
 }

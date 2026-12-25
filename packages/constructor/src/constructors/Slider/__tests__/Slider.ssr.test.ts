@@ -173,6 +173,8 @@ describe('Slider (SSR)', () => {
 
       if (props.readonly) {
         expect(html).toContain('aria-readonly="true"')
+        expect(html).toContain('tabindex="0"')
+        expect(html).not.toContain('aria-disabled')
       }
 
       if (props.value === 0) {

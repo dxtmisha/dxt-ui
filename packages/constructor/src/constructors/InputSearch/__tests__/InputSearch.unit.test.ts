@@ -244,6 +244,35 @@ describe('InputSearch (Unit)', () => {
 
       scope.stop()
     })
+
+    it('forwards maxlength to FieldInclude, treats string "0" as filled, and exposes draft state to FieldInclude', () => {
+      const props = reactive<InputSearchProps>({
+        value: '0',
+        maxlength: 32,
+        minQuery: 3,
+        delay: 300
+      })
+      const scope = effectScope()
+      let instance!: InputSearch
+
+      scope.run(() => {
+        instance = new InputSearch(
+          props,
+          ref<HTMLElement | undefined>(),
+          new DesignName('d1.inputSearch')
+        )
+      })
+
+      expect(instance.i('field').binds.value.maxlength).toBe(32)
+      expect(instance.i('value').is()).toBe(true)
+      expect(instance.i('value').boolean).toBe(true)
+
+      instance.i('query').onInput({ target: { value: 'ab' } } as unknown as InputEvent)
+      expect(instance.binds.value).toBe('ab')
+      expect(instance.i('query').draft.value).toBe('ab')
+
+      scope.stop()
+    })
   })
 
   describe('Lifecycle cleanup', () => {

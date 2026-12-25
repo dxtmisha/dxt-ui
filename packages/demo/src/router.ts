@@ -74,6 +74,7 @@ import DemoInputPhonePage from './pages/components/DemoInputPhonePage.vue'
 import DemoInputPhoneDialCodePage from './pages/components/DemoInputPhoneDialCodePage.vue'
 import DemoInputSearchPage from './pages/components/DemoInputSearchPage.vue'
 import DemoInputSocialPage from './pages/components/DemoInputSocialPage.vue'
+import DemoLinkPage from './pages/components/DemoLinkPage.vue'
 import DemoListPage from './pages/components/DemoListPage.vue'
 import DemoListGroupPage from './pages/components/DemoListGroupPage.vue'
 import DemoListItemPage from './pages/components/DemoListItemPage.vue'
@@ -487,6 +488,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-input-social',
     name: 'component-input-social',
     component: DemoInputSocialPage
+  },
+  {
+    path: '/component-link',
+    name: 'component-link',
+    component: DemoLinkPage
   },
   {
     path: '/component-list',

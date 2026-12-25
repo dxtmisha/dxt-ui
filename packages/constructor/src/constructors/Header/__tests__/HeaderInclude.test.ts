@@ -70,7 +70,8 @@ describe('HeaderInclude (isolated class)', () => {
         iconHide: false,
         iconDir: true,
         iconPalette: true,
-        iconAttrs: { 'data-icon-extra': 'yes' } as Record<string, unknown>
+        iconAttrs: { 'data-icon-extra': 'yes' } as Record<string, unknown>,
+        selected: true
       })
 
       const include = new HeaderInclude(props, naming, undefined, undefined, undefined, 'lbl-2')
@@ -86,8 +87,15 @@ describe('HeaderInclude (isolated class)', () => {
         iconHide: false,
         iconDir: true,
         iconPalette: true,
-        iconAttrs: { 'data-icon-extra': 'yes' }
+        iconAttrs: { 'data-icon-extra': 'yes' },
+        selected: true
       })
+
+      props.headerAttrs = { labelId: 'attrs-id' }
+      expect(include.binds.value.labelId).toBe('attrs-id')
+
+      props.labelId = 'prop-id'
+      expect(include.binds.value.labelId).toBe('prop-id')
     })
   })
 

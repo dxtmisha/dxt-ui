@@ -265,4 +265,74 @@ describe('InputSearch (Integration)', () => {
     expect(emitted.input).toBeUndefined()
     expect(emitted['update:modelValue']).toBeUndefined()
   })
+
+  it('preserves typed input on Backspace below minQuery and cancels pending debounce on external model updates', async () => {
+    const externalModel = ref('')
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const emitted: string[] = []
+
+    const Component = defineComponent({
+      setup() {
+        const props = {
+          get modelValue() {
+            return externalModel.value
+          },
+          delay: 500,
+          minQuery: 3
+        } as Readonly<InputSearchProps>
+
+        const design = new InputSearchDesign<
+          InputSearchComponents,
+          InputSearchExpose,
+          InputSearchClasses,
+          InputSearchProps
+        >(
+          'd1.inputSearch',
+          props,
+          {
+            emits: ((name: string, payload: unknown) => {
+              if (name === 'update:modelValue') {
+                externalModel.value = String(payload ?? '')
+                emitted.push(externalModel.value)
+              }
+            }) as never,
+            classes: computed(() => ({ main: { 'd1-inputSearch': true } })),
+            components: { field: FieldInteractiveStub as never }
+          }
+        )
+
+        return design.render()
+      }
+    })
+
+    const app = createApp({ render: () => h(Component) })
+    app.mount(container)
+    mountedApps.push({ app, container })
+    await nextTick()
+
+    const input = container.querySelector<HTMLInputElement>('input')!
+
+    input.value = 'abc'
+    input.dispatchEvent(new InputEvent('input'))
+    await nextTick()
+
+    // Backspace below minQuery=3 must keep 'ab' in the input
+    input.value = 'ab'
+    input.dispatchEvent(new InputEvent('input'))
+    await nextTick()
+    expect(input.value).toBe('ab')
+    expect(emitted).toEqual([])
+
+    // External update while pending debounce cancels stale timer
+    input.value = 'xyz'
+    input.dispatchEvent(new InputEvent('input'))
+    await nextTick()
+    externalModel.value = 'from-parent'
+    await nextTick()
+    vi.advanceTimersByTime(600)
+    await nextTick()
+    expect(input.value).toBe('from-parent')
+    expect(externalModel.value).toBe('from-parent')
+  })
 })

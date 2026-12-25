@@ -45,11 +45,25 @@ export class ActionsInclude extends ComponentIncludeAbstract<
       !props?.actionsHide
       && (
         isFilled(props?.actionsList)
-        || isFilled(props?.actionsSecondary)
         || isFilled(props?.actionsAttrs?.list)
-        || isFilled(props?.actionsAttrs?.listSecondary)
+        || this.isSecondary(props)
       )
     )
+  }
+
+  /**
+   * Checks whether secondary actions are present in props.
+   *
+   * Проверяет наличие вторичных действий в свойствах.
+   * @param props actions properties / свойства действий
+   * @returns true if secondary actions are provided / true, если вторичные действия заданы
+   */
+  static isSecondary(props?: ActionsPropsInclude): boolean {
+    const listSecondary = props?.actionsSecondary !== undefined
+      ? props.actionsSecondary
+      : props?.actionsAttrs?.listSecondary
+
+    return isFilled(listSecondary)
   }
 
   /** Component name / Имя компонента */

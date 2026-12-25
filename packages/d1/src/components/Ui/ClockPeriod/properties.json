@@ -34,6 +34,7 @@
   },
   "~selected": {
     "palette-color": "{sys.palette.primaryVariant}",
+    "color-opacity": "{sys.opacity.primary.high}",
     "palette-background": "{sys.palette.primaryVariant}",
     "background-opacity": "{sys.opacity.selected}",
     "palette-gradient": "{sys.palette.primaryVariant}"

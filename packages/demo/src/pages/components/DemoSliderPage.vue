@@ -16,6 +16,7 @@ import DemoValue from '../../components/DemoValue.vue'
 const { eventName, onEvent } = useDemoEvent()
 
 const basicValue = ref<number>(40)
+const magnetValue = ref<number>(50)
 const modelByValue = ref<number>(25)
 const stringValue = ref('35')
 const stringRange = ref<[string, string]>(['20', '70'])
@@ -24,6 +25,13 @@ const stringSlider = ref<SliderExpose>()
 const stringRangeSlider = ref<SliderExpose>()
 const rangeValue = ref<[number, number]>([20, 75])
 const decimalValue = ref<number>(0.3)
+const unevenValue = ref<number>(30)
+const shortMarksValue = ref<number>(0)
+const shortMarks = [0, 33]
+const rangeMarksValue = ref<number[]>([0, 100])
+const rangeMarks = [0, 50, 100]
+const fractionMarksValue = ref<number>(0)
+const fractionMarks = [0, 0.25, 0.5, 0.75, 1]
 const marksValue = ref<number>(50)
 const recordMarksValue = ref<number>(50)
 const customKeyValue = ref<number>(200)
@@ -130,8 +138,10 @@ const callGetValue = (): void => {
   exposeSnapshot.value = JSON.stringify(sliderRef.value?.getValue())
 }
 
-const onFormSubmit = (): void => {
-  formSubmitted.value = `Submitted temperature=${formValue.value}`
+const onFormSubmit = (event: Event): void => {
+  const data = new FormData(event.target as HTMLFormElement)
+
+  formSubmitted.value = `Submitted ${new URLSearchParams(data as unknown as Record<string, string>).toString()}`
 }
 </script>
 
@@ -145,15 +155,15 @@ const onFormSubmit = (): void => {
           <D1Button label="Set 50" @click="basicValue = 50"/>
           <D1Button label="Set 100" @click="basicValue = 100"/>
         </DemoFlex>
-        <D1Slider v-model="basicValue" :min="0" :max="100" :step="1"/>
+        <D1Slider v-model="basicValue" :min="0" :max="100" :step="1" aria-label="Basic"/>
         <DemoValue label="Basic Value (v-model)" :value="basicValue"/>
-        <D1Slider v-model:value="modelByValue" min="0" max="100" step="5"/>
+        <D1Slider v-model:value="modelByValue" min="0" max="100" step="5" aria-label="String bounds"/>
         <DemoValue label="v-model:value (string bounds)" :value="modelByValue"/>
       </D1Group>
 
       <D1Group label="Numeric strings">
-        <D1Slider ref="stringSlider" :model-value="stringValue" min="0" max="100" step="5"/>
-        <D1Slider ref="stringRangeSlider" :value="stringRange" multiple min="0" max="100" step="5" minimum-distance="15"/>
+        <D1Slider ref="stringSlider" :model-value="stringValue" min="0" max="100" step="5" aria-label="String value"/>
+        <D1Slider ref="stringRangeSlider" :value="stringRange" multiple min="0" max="100" step="5" minimum-distance="15" aria-label="String range"/>
         <DemoFlex>
           <D1Button label="Set string values" @click="stringValue = '0'; stringRange = ['30', '50']"/>
           <D1Button label="Reset strings" @click="stringValue = '35'; stringRange = ['20', '70']"/>
@@ -167,16 +177,18 @@ const onFormSubmit = (): void => {
           <D1Button label="Set [10, 90]" @click="rangeValue = [10, 90]"/>
           <D1Button label="Set [40, 60]" @click="rangeValue = [40, 60]"/>
         </DemoFlex>
-        <D1Slider v-model="rangeValue" multiple :min="0" :max="100" :step="5" :minimum-distance="10"/>
+        <D1Slider v-model="rangeValue" multiple :min="0" :max="100" :step="5" :minimum-distance="10" aria-label="Price"/>
         <DemoValue label="Range Value" :value="rangeValue"/>
       </D1Group>
 
       <D1Group label="Marks, Magnet Snapping, Record Format, Custom Keys & Decimal Step">
-        <D1Slider v-model="marksValue" :marks="labeledMarks" magnet :step="5"/>
+        <D1Slider v-model="marksValue" :marks="labeledMarks" magnet :step="5" aria-label="Magnet marks"/>
         <DemoValue label="Magnet Marks Value" :value="marksValue"/>
-        <D1Slider v-model="recordMarksValue" :marks="recordMarks" magnet :step="50"/>
+        <D1Slider v-model="recordMarksValue" :marks="recordMarks" magnet :step="50" aria-label="Level"/>
         <DemoValue label="Object Record Marks" :value="recordMarksValue"/>
-        <D1Slider :value="50" :marks="numericMarks" :show-thumb-label="false"/>
+        <D1Slider :value="50" :marks="numericMarks" :show-thumb-label="false" aria-label="Numeric marks"/>
+        <D1Slider v-model="magnetValue" :step="5" magnet aria-label="Magnet without marks"/>
+        <DemoValue label="Magnet without marks" :value="magnetValue"/>
         <D1Slider
           v-model="customKeyValue"
           :min="0"
@@ -186,19 +198,31 @@ const onFormSubmit = (): void => {
           key-value="code"
           key-label="title"
           magnet
+          aria-label="Custom keys"
         />
         <DemoValue label="Custom Key Marks" :value="customKeyValue"/>
-        <D1Slider v-model="decimalValue" :min="0" :max="1" :step="0.1"/>
+        <D1Slider v-model="decimalValue" :min="0" :max="1" :step="0.1" aria-label="Decimal"/>
         <DemoValue label="Decimal Step (0.1)" :value="decimalValue"/>
+        <D1Slider v-model="unevenValue" :min="0" :max="100" :step="30" aria-label="Uneven step"/>
+        <DemoValue label="Step 30 up to 100" :value="unevenValue"/>
+        <D1Slider v-model="shortMarksValue" :marks="shortMarks" magnet aria-label="Short marks"/>
+        <DemoValue label="Magnet marks below max" :value="shortMarksValue"/>
+        <D1Slider v-model="rangeMarksValue" :marks="rangeMarks" multiple magnet aria-label="Range marks"/>
+        <DemoValue label="Magnet range on marks" :value="rangeMarksValue"/>
+        <D1Slider v-model="fractionMarksValue" :max="1" :marks="fractionMarks" magnet aria-label="Fraction marks"/>
+        <DemoValue label="Magnet on fraction marks" :value="fractionMarksValue"/>
       </D1Group>
 
       <D1Group label="Orientation (Vertical Single & Vertical Range)">
         <DemoFlex>
           <DemoBox size="md" center class="demo-slider-page__vertical-box">
-            <D1Slider v-model="verticalValue" vertical :min="0" :max="100"/>
+            <D1Slider v-model="verticalValue" vertical :min="0" :max="100" aria-label="Vertical"/>
           </DemoBox>
           <DemoBox size="md" center class="demo-slider-page__vertical-box">
-            <D1Slider v-model="verticalRangeValue" vertical multiple :min="0" :max="100" :minimum-distance="10"/>
+            <D1Slider v-model="verticalRangeValue" vertical multiple :min="0" :max="100" :minimum-distance="10" aria-label="Vertical range"/>
+          </DemoBox>
+          <DemoBox size="md" center class="demo-slider-page__vertical-box">
+            <D1Slider :value="50" vertical :marks="labeledMarks" aria-label="Vertical marks"/>
           </DemoBox>
         </DemoFlex>
         <DemoValue label="Vertical Single" :value="verticalValue"/>
@@ -206,18 +230,19 @@ const onFormSubmit = (): void => {
       </D1Group>
 
       <D1Group label="States (Selected, Disabled, Readonly, Hidden Thumb Label, Skeleton)">
-        <D1Slider :value="65" selected/>
-        <D1Slider :value="40" disabled/>
-        <D1Slider :value="60" readonly/>
-        <D1Slider :value="50" :show-thumb-label="false"/>
+        <D1Slider :value="65" selected aria-label="Selected"/>
+        <D1Slider :value="40" disabled aria-label="Disabled"/>
+        <D1Slider :value="[30, 70]" multiple disabled aria-label="Disabled range"/>
+        <D1Slider :value="60" readonly aria-label="Readonly"/>
+        <D1Slider :value="50" :show-thumb-label="false" aria-label="Hidden label"/>
         <DemoFlex align="center">
           <D1Button label="Toggle Skeleton" @click="isSkeletonActive = !isSkeletonActive"/>
           <DemoValue label="Skeleton Active" :value="isSkeletonActive"/>
         </DemoFlex>
         <D1Skeleton :active="isSkeletonActive">
           <div class="demo-slider-page__stack">
-            <D1Slider :value="45" is-skeleton/>
-            <D1Slider :value="[25, 75]" multiple is-skeleton/>
+            <D1Slider :value="45" is-skeleton aria-label="Skeleton"/>
+            <D1Slider :value="[25, 75]" multiple is-skeleton aria-label="Skeleton range"/>
           </div>
         </D1Skeleton>
       </D1Group>
@@ -226,14 +251,14 @@ const onFormSubmit = (): void => {
         <div class="demo-slider-page__palettes">
           <div v-for="palette in palettes" :key="palette" class="demo-slider-page__palette-item">
             <span>{{ palette }}</span>
-            <D1Slider :value="60" :palette="palette"/>
+            <D1Slider :value="60" :palette="palette" :aria-label="palette"/>
           </div>
         </div>
       </D1Group>
 
       <D1Group label="Slots (#minLabel, #maxLabel, #mark)">
         <DemoBox>
-          <D1Slider v-model="slotValue" multiple :marks="labeledMarks" show-thumb-label>
+          <D1Slider v-model="slotValue" multiple :marks="labeledMarks" show-thumb-label aria-label="Slots">
             <template #minLabel="{ value, item }">
               <span>Min: {{ value }} ({{ item.label }})</span>
             </template>
@@ -276,6 +301,7 @@ const onFormSubmit = (): void => {
           :min="0"
           :max="100"
           :step="10"
+          aria-label="Exposed"
           @input="(data) => trackSliderEvent('input', data)"
           @input-lite="(data) => trackSliderEvent('input-lite', data)"
           @change="(data) => trackSliderEvent('change', data)"
@@ -290,6 +316,7 @@ const onFormSubmit = (): void => {
           :min="0"
           :max="100"
           :step="5"
+          aria-label="Exposed range"
         />
         <DemoValue label="Expose Value" :value="exposeValue"/>
         <DemoValue label="Expose Range Value" :value="exposeRangeValue"/>
@@ -308,7 +335,9 @@ const onFormSubmit = (): void => {
             :max="50"
             :step="5"
             :input-attrs="{ id: 'demo-slider-temp' }"
+            aria-label="Temperature"
           />
+          <D1Slider :value="10" name="locked" disabled aria-label="Locked, not submitted"/>
           <DemoFlex align="center">
             <D1Button label="Submit Form" type="submit"/>
             <D1Button label="Reset to 0" @click="formValue = 0"/>
@@ -324,11 +353,11 @@ const onFormSubmit = (): void => {
           <DemoValue label="Mounted" :value="isMountedDemo"/>
         </DemoFlex>
         <DemoBox size="sm" class="demo-slider-page__narrow">
-          <D1Slider v-if="isMountedDemo" v-model="eventValue" :min="0" :max="100" :marks="labeledMarks"/>
+          <D1Slider v-if="isMountedDemo" v-model="eventValue" :min="0" :max="100" :marks="labeledMarks" aria-label="Lifecycle"/>
         </DemoBox>
         <DemoValue label="Lifecycle Slider Value" :value="eventValue"/>
-        <D1Slider :value="0" :min="0" :max="100" :marks="[]"/>
-        <D1Slider :value="50" :min="50" :max="50"/>
+        <D1Slider :value="0" :min="0" :max="100" :marks="[]" aria-label="Empty marks"/>
+        <D1Slider :value="50" :min="50" :max="50" aria-label="Equal bounds"/>
       </D1Group>
     </D1Section>
   </D1Page>

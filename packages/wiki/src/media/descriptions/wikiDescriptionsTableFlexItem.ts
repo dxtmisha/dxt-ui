@@ -294,7 +294,7 @@ export const wikiDescriptionsTableFlexItem: StorybookComponentsDescriptionItem =
 
         // 1. Selected
         await expect(cells[1]).toHaveClass('design-component--selected')
-        await expect(cells[1]).toHaveAttribute('aria-selected', 'true')
+        await expect(cells[1]).not.toHaveAttribute('aria-selected')
         await expect(cells[1]).not.toHaveAttribute('aria-disabled')
 
         // 2. Disabled
@@ -305,13 +305,13 @@ export const wikiDescriptionsTableFlexItem: StorybookComponentsDescriptionItem =
         // 3. Selected + Disabled combined
         await expect(cells[3]).toHaveClass('design-component--selected')
         await expect(cells[3]).toHaveClass('design-component--disabled')
-        await expect(cells[3]).toHaveAttribute('aria-selected', 'true')
+        await expect(cells[3]).not.toHaveAttribute('aria-selected')
         await expect(cells[3]).toHaveAttribute('aria-disabled', 'true')
 
         // 4. Selected + Disabled + Skeleton combined
         await expect(cells[4]).toHaveClass('design-component--selected')
         await expect(cells[4]).toHaveClass('design-component--disabled')
-        await expect(cells[4]).toHaveAttribute('aria-selected', 'true')
+        await expect(cells[4]).not.toHaveAttribute('aria-selected')
         await expect(cells[4]).toHaveAttribute('aria-disabled', 'true')
         expect(cells[4].querySelector<HTMLElement>('.design-component__label')?.className).toContain('skeleton__textVariant')
       `

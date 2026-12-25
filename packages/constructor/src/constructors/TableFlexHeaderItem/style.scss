@@ -3,6 +3,8 @@
 @use "../TableFlexItem/style" as tableFlexItem;
 
 @mixin mixinTableFlexHeaderItem {
-  @include tableHeaderItem.mixinTableHeaderItem;
+  // The base comes first, otherwise its `position: relative` cancels the sticky modifiers
+  // База идёт первой, иначе её `position: relative` отменяет закрепляющие модификаторы
   @include tableFlexItem.mixinTableFlexItemBase;
+  @include tableHeaderItem.mixinTableHeaderItem;
 }

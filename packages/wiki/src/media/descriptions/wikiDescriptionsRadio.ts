@@ -184,7 +184,8 @@ const items = canvasElement.querySelectorAll('.design-component')
 await expect(items.length).toBe(7)
 
 const readonlyInput = items[1].querySelector<HTMLInputElement>('input[type="radio"]')
-await expect(readonlyInput).toHaveAttribute('aria-readonly', 'true')
+await expect(readonlyInput).toHaveAttribute('readonly')
+await expect(readonlyInput).not.toHaveAttribute('aria-readonly')
 await expect(readonlyInput?.checked).toBe(false)
 
 if (readonlyInput) {
@@ -240,7 +241,7 @@ const hiddenInputs = canvasElement.querySelectorAll<HTMLInputElement>('input[typ
 await expect(inputs[0].checked).toBe(true)
 await expect(inputs[1].checked).toBe(false)
 await expect(inputs[2].checked).toBe(false)
-await expect(hiddenInputs[0].value).toBe('none')
+await expect(hiddenInputs.length).toBe(0)
 await expect(card).toHaveTextContent('Selected: alpha | Standalone: false')
 
 await userEvent.click(inputs[1])
@@ -348,13 +349,14 @@ await expect(disabledInput?.disabled).toBe(true)
 
 const readonlyInput = items[1].querySelector<HTMLInputElement>('input[type="radio"]')
 await expect(items[1]).toHaveClass('design-component--focus')
-await expect(readonlyInput).toHaveAttribute('aria-readonly', 'true')
+await expect(readonlyInput).toHaveAttribute('readonly')
+await expect(readonlyInput).not.toHaveAttribute('aria-readonly')
 await expect(readonlyInput?.checked).toBe(true)
 
 const adaptiveInput = items[2].querySelector<HTMLInputElement>('input[type="radio"]')
 await expect(items[2]).toHaveClass('design-component--adaptive--rightAlways')
-await expect(items[2]).toHaveAttribute('aria-labelledby', 'story-radio-label')
-await expect(items[2]).toHaveAttribute('aria-describedby', 'story-radio-desc')
+await expect(adaptiveInput).toHaveAttribute('aria-labelledby', 'story-radio-label')
+await expect(adaptiveInput).toHaveAttribute('aria-describedby', 'story-radio-desc')
 await expect(adaptiveInput).toHaveAttribute('tabindex', '1')
 await expect(adaptiveInput).toHaveAttribute('data-custom', 'radio-input')
 

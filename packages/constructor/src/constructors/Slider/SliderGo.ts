@@ -37,6 +37,30 @@ export class SliderGo {
   ) { }
 
   /**
+   * Updates the active thumb when the slider is enabled and its track can be measured; emits input on a new value.
+   *
+   * Обновляет активный ползунок, когда слайдер активен и доступна дорожка; при новом значении отправляет input.
+   * @param coordinate pointer client coordinate along the track axis / координата указателя в области просмотра вдоль оси дорожки
+   */
+  updateFromCoordinate(coordinate: number): void {
+    if (!this.enabled().isEnabled) {
+      return
+    }
+
+    const sliderElement = this.sliderElement()
+    const sliderRectangle = sliderElement.rectangle
+
+    if (sliderRectangle) {
+      const percentage = sliderElement.getMovePercent(coordinate, sliderRectangle)
+      const markValue = this.marks().toMark(percentage)
+
+      if (this.value().set(markValue, this.focus().get())) {
+        this.emitsItem().emit('input')
+      }
+    }
+  }
+
+  /**
    * Moves the active thumb one step down or to the preceding mark when snapping is enabled.
    *
    * Перемещает активный ползунок на шаг вниз или на предыдущую метку при включённой привязке.
@@ -55,29 +79,6 @@ export class SliderGo {
   }
 
   /**
-   * Updates the active thumb and emits input when the slider is enabled and its track can be measured.
-   *
-   * Обновляет активный ползунок и отправляет input, когда слайдер активен и доступны размеры дорожки.
-   * @param coordinate pointer client coordinate along the track axis / координата указателя в области просмотра вдоль оси дорожки
-   */
-  updateFromCoordinate(coordinate: number): void {
-    if (!this.enabled().isEnabled) {
-      return
-    }
-
-    const sliderElement = this.sliderElement()
-    const sliderRectangle = sliderElement.rectangle
-
-    if (sliderRectangle) {
-      const percentage = sliderElement.getMovePercent(coordinate, sliderRectangle)
-      const markValue = this.marks().toMark(percentage)
-
-      this.value().set(markValue, this.focus().get())
-      this.emitsItem().emit('input')
-    }
-  }
-
-  /**
    * Navigates active thumb value by direction.
    *
    * Изменяет значение активного ползунка в указанном направлении.
@@ -91,9 +92,10 @@ export class SliderGo {
       const currentActiveValue = focus.isMin() ? valueItem.min : valueItem.max
       const targetValue = this.marks().getMarkNeighbor(currentActiveValue, isIncrease)
 
-      valueItem.set(targetValue, focus.get())
-      emitsItem.emit('input')
-      emitsItem.emit('change')
+      if (valueItem.set(targetValue, focus.get())) {
+        emitsItem.emit('input')
+        emitsItem.emit('change')
+      }
     }
   }
 }

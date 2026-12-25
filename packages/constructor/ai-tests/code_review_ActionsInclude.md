@@ -2,7 +2,7 @@
 
 - **Файл:** [ActionsInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Actions/ActionsInclude.ts)
 - **Пакет:** `@dxtmisha/constructor`
-- **Дата:** 2026-12-20
+- **Дата:** 2026-12-25
 - **Статус:** **PASS (`A — 97/100`, Fast Track)**
 
 ---
@@ -11,21 +11,21 @@
 
 **Итоговая оценка:** **A — 97 / 100** (`0` `P0`, `0` `P1`, `0` `P2`, `1` `P3`)
 
-`ActionsInclude` чисто реализует контракт `ComponentIncludeAbstract`: сохраняет `ComponentIncludeProps`/`ComponentIncludeExtra`, корректно проверяет наличие действий в `static is()` и `get is()`, использует `mergeProps` и пробрасывает `onClick` в `actions` / `actionsLite`.
+`ActionsInclude` чисто реализует контракт `ComponentIncludeAbstract`: сохраняет `ComponentIncludeProps`/`ComponentIncludeExtra`, корректно проверяет наличие действий в `static is()`, `static isSecondary()` (с приоритетом явного `actionsSecondary` над `actionsAttrs.listSecondary`) и `get is()`, использует `mergeProps` и пробрасывает `onClick` / `onClickTo` в `actions` / `actionsLite` / `actionsTo`.
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
 | Architecture & Modularity | A | Чистое наследование `ComponentIncludeAbstract` |
 | Dependencies & Usages | A | Корректные `import type`, переиспользуется в `ActionSheet`, `Alert`, `Modal`, `Placeholder`, `SnackbarItem` |
 | Modernity vs Legacy | A | `mergeProps`, опциональные спред-ключи при `!== undefined` |
-| Component / Class / Hook Design | A | Статический предикат `is()` и геттер `get is()` согласованы |
+| Component / Class / Hook Design | A | Статические предикаты `is()` / `isSecondary()` и геттер `get is()` согласованы без дублирования |
 | Security | A | Без небезопасных операций |
 | Accessibility & ARIA | N/A | Конфигурационный прокси-класс |
 | SSR & Isomorphism | A | Без браузерных глобалов |
 | Memory Safety | A | Нет подписок, таймеров и слушателей |
-| Bugs & Edge Cases | A | Защита от перезаписи `list`/`listSecondary` значением `undefined` |
-| Unit Tests | A | `ActionsInclude.test.ts` — `11/11` passed |
-| Project Rules | A | Двуязычный JSDoc, `eslint`/`vue-tsc` — `0` ошибок |
+| Bugs & Edge Cases | A | Защита от перезаписи `list`/`listSecondary` значением `undefined`; корректная обработка `actionsSecondary: []` поверх `actionsAttrs.listSecondary` |
+| Unit Tests | A | `ActionsInclude.test.ts` — `14/14` passed |
+| Project Rules | A | Двуязычный JSDoc, `eslint`/`tsc`/`vue-tsc` — `0` ошибок |
 
 ---
 

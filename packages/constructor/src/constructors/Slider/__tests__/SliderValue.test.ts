@@ -121,4 +121,51 @@ describe('SliderValue', () => {
     sliderValue.set(90, SliderFocusType.max)
     expect(model.get()).toEqual([30, 90])
   })
+
+  it('should keep values from outside inside the bounds and in order', () => {
+    expect(createSliderValue(150, {}).sliderValue.max).toBe(100)
+    expect(createSliderValue(-20, {}).sliderValue.max).toBe(0)
+
+    const { sliderValue } = createSliderValue([80, 20], { multiple: true })
+    expect(sliderValue.min).toBe(20)
+    expect(sliderValue.max).toBe(80)
+    expect(sliderValue.getBounded()).toEqual([20, 80])
+    expect(sliderValue.get()).toEqual([80, 20])
+  })
+
+  it('should report whether set changed the value', () => {
+    const { sliderValue } = createSliderValue(40, {})
+
+    expect(sliderValue.set(40)).toBe(false)
+    expect(sliderValue.set(41)).toBe(true)
+  })
+
+  it('should keep values on the step grid like a native range input', () => {
+    expect(createSliderValue(100, { step: 30 }).sliderValue.max).toBe(90)
+    expect(createSliderValue(33.3, { step: 10 }).sliderValue.max).toBe(30)
+    expect(createSliderValue(0.3, { max: 0.3, step: 0.1 }).sliderValue.max).toBe(0.3)
+
+    const { sliderValue } = createSliderValue(0, { step: 30 })
+    sliderValue.set(100)
+    expect(sliderValue.get()).toBe(90)
+
+    expect(createSliderValue(33, { step: 10, magnet: true, marks: [0, 33, 100] }).sliderValue.max).toBe(33)
+  })
+
+  it('should keep both the step grid and the minimum distance in a range', () => {
+    const { sliderValue } = createSliderValue([0, 100], { multiple: true, step: 10, minimumDistance: 15 })
+
+    sliderValue.set([20, 25])
+
+    expect(sliderValue.get()).toEqual([10, 30])
+  })
+
+  it('should not replace a range with an equal one', () => {
+    const { sliderValue } = createSliderValue([20, 80], { multiple: true })
+    const range = sliderValue.get()
+
+    expect(sliderValue.set([20, 80])).toBe(false)
+    expect(sliderValue.set(80)).toBe(false)
+    expect(sliderValue.get()).toBe(range)
+  })
 })

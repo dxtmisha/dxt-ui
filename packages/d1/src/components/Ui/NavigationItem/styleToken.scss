@@ -87,6 +87,14 @@
       @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
     }
     
+    &:focus-visible {
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      outline-width: var(--d1-ref-spacing-1);
+      outline-style: solid;
+      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+    }
+    
     &--focus {
       @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
     }
@@ -114,16 +122,18 @@
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
       
+      @include ui.backgroundColor(#{transparent});
+      
       & .d1-navigationItem__prefix {
         @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
       }
       
       & .d1-navigationItem__caption {
-        @include ui.colorOpacity(#{0}); @include ui.color('init');
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
       }
       
       & .d1-navigationItem__suffix {
-        @include ui.colorOpacity(#{0}); @include ui.color('init');
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
       }
       
       & .d1-navigationItem__description {

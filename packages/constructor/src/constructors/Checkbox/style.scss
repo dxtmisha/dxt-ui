@@ -10,7 +10,7 @@
     opacity: 0;
     cursor: default;
 
-    &:not(:disabled)~* {
+    &:not(:disabled):not([aria-disabled="true"]):not([readonly])~* {
       cursor: pointer;
     }
   }
@@ -23,6 +23,10 @@
     transition-timing-function: linear;
     transition-duration: ui.v('d.sys.transitionDuration.sm');
     transition-property: background-color, border-color, opacity, transform;
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0ms;
+    }
   }
 
   &__item {
@@ -53,6 +57,7 @@
   }
 
   &__description {
+    display: block;
     @include ui.wrapAnywhere;
   }
 
@@ -60,6 +65,7 @@
     @include ui.subclass('label') {
       &:after {
         content: "*";
+        @include ui.marginLeft(#{0.25em});
         @include ui.color(ui.v('??comp.required.color'), ui.v('??comp.required.colorOpacity'));
       }
     }
@@ -78,6 +84,11 @@
 
   &--disabled {
     @include ui.forcedColorsDisabled;
+  }
+
+  &:has(input:focus-visible),
+  &--focus {
+    @include ui.forcedColorsFocus;
   }
 }
 
@@ -98,15 +109,20 @@
     }
   }
 
-  &__loading#{'.'}#{ui.n('?progress--visible')}~&__item &__icon>* {
+  &__loading#{'.'}#{ui.n('?progress--visible')}~&__icon>* {
     opacity: ui.v('??colorOpacity', 0);
   }
 
   @include ui.active() {
     transition-duration: ui.v('d.sys.transitionDuration.sm');
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0ms;
+    }
   }
 
-  input:checked~* {
+  input:checked~*,
+  input[type="checkbox"]:indeterminate~* {
     @include ui.initByCustom('iconOpacity', 1);
     @include ui.initByCustom('iconClip', #{inset(0 0 0 0)});
     @include ui.initByCustom('iconScale', ui.v('??iconScaleChecked'));

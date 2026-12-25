@@ -42,6 +42,7 @@
   },
   "~selected": {
     "color": "{sys.palette.primaryVariant}",
+    "color-opacity": "{sys.opacity.primary.high}",
     "~position": {
       "~top": {
         "color": "{sys.palette.onPrimary}",

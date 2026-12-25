@@ -7,8 +7,8 @@ The `TableFlexItem` component is a flexbox-based table cell that renders a seman
 - **Flexbox Cell Semantics:** Renders `<div role="cell">` by default (customizable via `tag`) with `data-colspan`, `data-rowspan`, and `data-index` attributes instead of native HTML table attributes
 - **Alignment & Dividers:** Horizontal (`align`) and vertical (`alignVertical`) alignment with optional horizontal and vertical cell dividers (`dividerX`, `dividerY`)
 - **Text Clamping:** Multi-line clamping for dense tabular labels via `labelClamp`
-- **Sticky Positioning:** Supports sticky top headers and sticky left columns (`stickyTop`, `stickyLeft`)
-- **States & Skeleton:** Integrated `selected`, `disabled` (with `aria-selected`/`aria-disabled`), and `isSkeleton` loading support
+- **Sticky Positioning:** Supports sticky top headers and sticky left columns (`stickyTop`, `stickyLeft`). A `stickyTop` cell pins its whole flex row (`role="row"`), so set it on every cell of that row. With several `stickyLeft` columns, shift each next one with the cell variable `--*-tableFlexItem-sys-sticky-left`. Inside `TableFlex` the row is held in every browser, including with `stickyScrollBottom`, and goes below a `headerTop` header
+- **States & Skeleton:** Integrated `selected`, `disabled` (`aria-disabled`; the selected state of a data cell is visual only, the row announces it), and `isSkeleton` loading support
 - **Flexible Slots:** Supports `default`, `description`, and `context` slots for rich cell layouts
 
 **Common use cases:**

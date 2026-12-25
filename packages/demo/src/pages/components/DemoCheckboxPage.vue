@@ -2,6 +2,7 @@
 import { nextTick, ref } from 'vue'
 import type { FieldValidationItem } from '@dxtmisha/constructor'
 import type { CheckboxExpose } from '@dxtmisha/constructor/Checkbox'
+import type { FormElementsValues, FormExpose } from '@dxtmisha/constructor/Form'
 import type { CheckboxProps } from '@dxtmisha/d1/D1Checkbox'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
@@ -74,6 +75,11 @@ const blockedTriggerCount = ref<number>(0)
 
 const formChecked = ref<boolean>(false)
 const formStatus = ref<string>('Not submitted')
+const d1FormRef = ref<FormExpose | null>(null)
+const d1FormValues = ref<FormElementsValues>({
+  newsletter: false
+})
+const d1FormValid = ref<string>('Not checked')
 
 const exposeTarget = ref<CheckboxExpose | null>(null)
 const exposeResult = ref<Record<string, unknown>>({})
@@ -159,6 +165,10 @@ const clearExposeValue = async (): Promise<void> => {
   await syncExposeState()
 }
 
+const focusExposeTarget = (): void => {
+  exposeTarget.value?.toFocus()
+}
+
 const handleFormSubmit = (): void => {
   formStatus.value = formChecked.value ? 'Form submitted (valid)' : 'Form blocked (required)'
 }
@@ -166,6 +176,16 @@ const handleFormSubmit = (): void => {
 const handleFormReset = (): void => {
   formChecked.value = false
   formStatus.value = 'Form reset'
+}
+
+const checkD1Form = (): void => {
+  const isValid = Boolean(d1FormRef.value?.checkValidity())
+  d1FormValid.value = isValid ? 'Valid' : 'Invalid'
+}
+
+const resetD1Form = (): void => {
+  d1FormRef.value?.reset()
+  d1FormValid.value = 'Reset'
 }
 </script>
 
@@ -433,6 +453,7 @@ const handleFormReset = (): void => {
           <D1Button label="Set False" size="sm" outline @click="setExposeValue(false)"/>
           <D1Button label="Clear" size="sm" outline @click="clearExposeValue"/>
           <D1Button label="Check Validity" size="sm" outline @click="syncExposeState"/>
+          <D1Button label="toFocus()" size="sm" outline @click="focusExposeTarget"/>
         </DemoFlex>
         <DemoValue label="Expose Output" :value="exposeResult"/>
       </D1Group>
@@ -452,6 +473,22 @@ const handleFormReset = (): void => {
           </DemoFlex>
         </form>
         <DemoValue label="Form Status" :value="formStatus"/>
+
+        <D1Form ref="d1FormRef" v-model="d1FormValues">
+          <D1Checkbox
+            name="newsletter"
+            label="D1Form Newsletter Consent"
+            required
+          />
+          <template #footer>
+            <DemoFlex align="center">
+              <D1Button label="Check D1Form" size="sm" outline @click="checkD1Form"/>
+              <D1Button label="Reset D1Form" size="sm" outline @click="resetD1Form"/>
+            </DemoFlex>
+          </template>
+        </D1Form>
+        <DemoValue label="D1Form Values" :value="d1FormValues"/>
+        <DemoValue label="D1Form Validity" :value="d1FormValid"/>
       </D1Group>
 
       <D1Group label="Events">

@@ -12,7 +12,7 @@
   // :style [!] System label / Системная метка
   & {
     &--asPalette {
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       
       &.d1-icon--inverse {

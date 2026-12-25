@@ -48,6 +48,7 @@ export class Modal extends ModalAbstract {
       () => ({
         adaptive: 'modal',
         ...(this.props.image !== undefined ? { image: this.props.image } : {}),
+        ...(this.props.imageAttrs !== undefined ? { imageAttrs: this.props.imageAttrs } : {}),
         ...(this.props.imagePosition !== undefined ? { imagePosition: this.props.imagePosition } : {}),
         ...(this.props.barsBackHide !== undefined ? { closeButton: this.props.barsBackHide } : {})
       })

@@ -53,10 +53,7 @@
   "~itemCenter": {
     "_default": true
   },
-  "&__input:focus ~ *": {
-    "link:focus": "{??focus}"
-  },
-  "&__input:checked ~ *": {
+  "&__input:checked ~ *, &__input[type=\"checkbox\"]:indeterminate ~ *": {
     "link:checked": "{??checked}"
   },
   "&__input:disabled ~ *": {

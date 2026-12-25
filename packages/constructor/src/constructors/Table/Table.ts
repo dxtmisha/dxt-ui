@@ -18,6 +18,7 @@ import { StickyInclude } from '../../classes/StickyInclude'
 import { TableRecordInclude } from '../TableRecord'
 import { TableColumns } from './TableColumns'
 import { TableSort } from './TableSort'
+import { TableStickyRows } from './TableStickyRows'
 
 import type { TableItemPropsBasic } from '../TableItem'
 import type { TableProps } from './props'
@@ -40,6 +41,8 @@ export type TableConstructors = {
   sort: typeof TableSort<TableRowItem>
   /** Sticky include constructor / Конструктор включения липкого элемента */
   sticky: typeof StickyInclude
+  /** Sticky rows constructor / Конструктор липких строк */
+  stickyRows: typeof TableStickyRows
   /** Table record include constructor / Конструктор включения записи таблицы */
   tableRecord: typeof TableRecordInclude
 }
@@ -119,6 +122,16 @@ export class Table extends DesignLogicAbstract<
         this.naming,
         this.headerElement,
         this.element
+      ]
+    },
+    stickyRows: {
+      item: TableStickyRows,
+      conditions: () => TableStickyRows.is(this.props),
+      parameters: () => [
+        this.props,
+        this.element,
+        this.naming,
+        this.headerElement
       ]
     },
     tableRecord: {

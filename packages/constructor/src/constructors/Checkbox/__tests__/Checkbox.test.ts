@@ -579,4 +579,103 @@ describe('Checkbox (integration)', () => {
     expect(input.checked).toBe(true)
     expect(exposed.getValue()).toBe(true)
   })
+
+  it('should keep v-model:selected synchronized across check, uncheck, and programmatic re-selection in a group', async () => {
+    const selectedVariant = ref<string>('alpha')
+
+    const OptionCheckbox = defineComponent({
+      props: {
+        label: { type: String, required: true },
+        valueVariant: { type: String, required: true },
+        valueVariantHide: { type: String, default: undefined },
+        selected: { type: String, default: undefined }
+      },
+      emits: [
+        'update:value',
+        'update:modelValue',
+        'update:selected',
+        'update:modelSelected',
+        'input',
+        'inputLite',
+        'change',
+        'changeLite'
+      ],
+      setup(componentProps, { emit }) {
+        const design = new CheckboxDesign(
+          'd1.checkbox',
+          componentProps as CheckboxProps,
+          {
+            emits: emit as never,
+            components: {
+              image: MockImage,
+              fieldMessage: RealFieldMessage,
+              progress: RealProgress,
+              ripple: RealRipple
+            }
+          }
+        )
+
+        return design.render()
+      }
+    })
+
+    const GroupHost = defineComponent({
+      setup() {
+        return () => h('div', [
+          h(OptionCheckbox, {
+            'label': 'Alpha',
+            'valueVariant': 'alpha',
+            'valueVariantHide': 'none',
+            'selected': selectedVariant.value,
+            'onUpdate:selected': (nextValue: string) => {
+              selectedVariant.value = nextValue
+            }
+          }),
+          h(OptionCheckbox, {
+            'label': 'Beta',
+            'valueVariant': 'beta',
+            'valueVariantHide': 'none',
+            'selected': selectedVariant.value,
+            'onUpdate:selected': (nextValue: string) => {
+              selectedVariant.value = nextValue
+            }
+          })
+        ])
+      }
+    })
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const app = createApp(GroupHost)
+    app.mount(container)
+    mountedCleanups.push(() => {
+      app.unmount()
+      container.remove()
+    })
+
+    const inputs = container.querySelectorAll('input[type="checkbox"]') as NodeListOf<HTMLInputElement>
+    expect(inputs.length).toBe(2)
+    expect(inputs[0].checked).toBe(true)
+    expect(inputs[1].checked).toBe(false)
+
+    // Click Beta -> switches selectedVariant to beta
+    inputs[1].checked = true
+    inputs[1].dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(selectedVariant.value).toBe('beta')
+    expect(inputs[0].checked).toBe(false)
+    expect(inputs[1].checked).toBe(true)
+
+    // Uncheck Beta -> must reset selectedVariant to valueVariantHide ('none')
+    inputs[1].checked = false
+    inputs[1].dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(selectedVariant.value).toBe('none')
+    expect(inputs[1].checked).toBe(false)
+
+    // Programmatic re-select Alpha -> must check Alpha again
+    selectedVariant.value = 'alpha'
+    await nextTick()
+    expect(inputs[0].checked).toBe(true)
+  })
 })

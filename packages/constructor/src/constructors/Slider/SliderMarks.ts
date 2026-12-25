@@ -5,6 +5,9 @@ import type { SliderMarksData } from './SliderMarksData'
 import { SliderFocusType, type SliderMarkItem } from './basicTypes'
 import type { SliderPropsBasic } from './props'
 
+/** Binary tail that a sum of decimals may carry past a magnet stop / Двоичный хвост, на который сумма дробей может выйти за позицию магнита */
+const STOP_TOLERANCE = 1e-9
+
 /**
  * Class for handling slider mark calculations, percentage conversions, and position snapping.
  *
@@ -77,37 +80,19 @@ export class SliderMarks {
   }
 
   /**
-   * Finds nearest mark value for magnet snapping.
+   * Finds nearest stop for magnet snapping: a mark, min or max.
    *
-   * Находит ближайшее значение метки для притягивания (магнита).
+   * Находит ближайшую позицию для притягивания (магнита): метку, min или max.
    * @param targetValue target numeric value / целевое числовое значение
-   * @returns nearest mark value / ближайшее значение метки
+   * @returns nearest stop value / ближайшее значение позиции
    */
   getNearest(targetValue: number): number {
-    const data = this.data().get()
-
-    if (
-      this.props.magnet
-      && data
-    ) {
-      const length = data.length
-      let nearestMark = targetValue
-      let minimumDifference = Infinity
-
-      for (let index = 0; index < length; index++) {
-        const markItem = data[index]
-
-        if (markItem) {
-          const difference = Math.abs(markItem.mark - targetValue)
-
-          if (difference < minimumDifference) {
-            nearestMark = markItem.mark
-            minimumDifference = difference
-          }
-        }
-      }
-
-      return nearestMark
+    if (this.data().isMagnet()) {
+      return this.getStops().reduce(
+        (nearest, stop) => Math.abs(stop - targetValue) < Math.abs(nearest - targetValue)
+          ? stop
+          : nearest
+      )
     }
 
     return targetValue
@@ -115,8 +100,10 @@ export class SliderMarks {
 
   /**
    * Validates target value against min/max limits and minimum distance constraints.
+   * With magnet marks a limited value lands on the nearest stop that respects them.
    *
    * Проверяет целевое значение на соответствие ограничениям min/max и минимального расстояния.
+   * При привязке к меткам ограниченное значение встаёт на ближайшую позицию, которая их соблюдает.
    * @param targetValue desired value / желаемое значение
    * @param minCurrent current min thumb value / текущее значение минимального ползунка
    * @param maxCurrent current max thumb value / текущее значение максимального ползунка
@@ -136,13 +123,29 @@ export class SliderMarks {
 
     if (this.props.multiple) {
       if (focusType === SliderFocusType.min) {
-        maxLimit = Math.max(minLimit, maxCurrent - minimumDistance)
+        maxLimit = Math.max(minLimit, data.toStep(maxCurrent - minimumDistance, Math.floor))
       } else {
-        minLimit = Math.min(maxLimit, minCurrent + minimumDistance)
+        minLimit = Math.min(maxLimit, data.toStep(minCurrent + minimumDistance, Math.ceil))
       }
     }
 
-    return Math.max(minLimit, Math.min(maxLimit, targetValue))
+    const value = data.toStep(targetValue)
+    const boundedValue = Math.max(minLimit, Math.min(maxLimit, value))
+
+    // A magnet thumb stopped by a limit moves back to the nearest allowed stop
+    // Ползунок с магнитом, упёршийся в границу, возвращается на ближайшую разрешённую позицию
+    if (
+      data.isMagnet()
+      && boundedValue !== value
+    ) {
+      const stops = this.getStops().filter(
+        stop => stop >= minLimit - STOP_TOLERANCE && stop <= maxLimit + STOP_TOLERANCE
+      )
+
+      return (boundedValue < value ? stops.pop() : stops.shift()) ?? boundedValue
+    }
+
+    return boundedValue
   }
 
   /**
@@ -164,29 +167,13 @@ export class SliderMarks {
    * @returns next value / следующее значение
    */
   protected getNext(currentValue: number): number {
-    if (this.props.magnet) {
-      return this.getNextItem(currentValue)?.mark ?? currentValue
-    }
-
     const data = this.data()
-    return data.roundValue(currentValue + data.stepNumber)
-  }
 
-  /**
-   * Finds next mark item with mark greater than currentValue.
-   *
-   * Находит следующий элемент метки со значением больше currentValue.
-   * @param currentValue current thumb value / текущее значение ползунка
-   * @returns next mark item or undefined / следующий элемент метки или undefined
-   */
-  protected getNextItem(currentValue: number): SliderMarkItem | undefined {
-    const data = this.data().get()
-
-    if (data) {
-      return data.find(item => item.mark > currentValue)
+    if (data.isMagnet()) {
+      return this.getStops().find(stop => stop > currentValue) ?? currentValue
     }
 
-    return undefined
+    return data.roundValue(currentValue + data.stepNumber)
   }
 
   /**
@@ -197,37 +184,29 @@ export class SliderMarks {
    * @returns previous value / предыдущее значение
    */
   protected getPrev(currentValue: number): number {
-    if (this.props.magnet) {
-      return this.getPrevItem(currentValue)?.mark ?? currentValue
+    const data = this.data()
+
+    if (data.isMagnet()) {
+      return this.getStops().filter(stop => stop < currentValue).pop() ?? currentValue
     }
 
-    const data = this.data()
     return data.roundValue(currentValue - data.stepNumber)
   }
 
   /**
-   * Finds previous mark item with mark less than currentValue.
+   * Returns magnet stops in ascending order: min, the marks between the bounds, max.
    *
-   * Находит предыдущий элемент метки со значением меньше currentValue.
-   * @param currentValue current thumb value / текущее значение ползунка
-   * @returns previous mark item or undefined / предыдущий элемент метки или undefined
+   * Возвращает позиции притягивания по возрастанию: min, метки между границами, max.
+   * @returns stop values / значения позиций
    */
-  protected getPrevItem(currentValue: number): SliderMarkItem | undefined {
-    const data = this.data().get()
+  protected getStops(): number[] {
+    const data = this.data()
+    const min = data.minNumber
+    const max = data.maxNumber
+    const marks = data.get()
+      ?.map(item => item.mark)
+      .filter(mark => mark > min && mark < max) ?? []
 
-    if (data) {
-      for (let index = data.length - 1; index >= 0; index--) {
-        const markItem = data[index]
-
-        if (
-          markItem
-          && markItem.mark < currentValue
-        ) {
-          return markItem
-        }
-      }
-    }
-
-    return undefined
+    return [min, ...marks, max]
   }
 }

@@ -12,6 +12,7 @@ import {
   DesignLifecycleAbstract,
   type DesignName,
   isNumber,
+  isObjectNotArray,
   useLazyItemByMarginRef
 } from '@dxtmisha/functional'
 
@@ -27,13 +28,42 @@ import type { TableFlexRecordProps } from './props'
 export class TableFlexRecordLazy extends DesignLifecycleAbstract {
   /**
    * Determines whether lazy loading is enabled for the given flex table record properties.
+   * A row with a `stickyTop` cell is never lazy.
    *
    * Определяет, включена ли ленивая загрузка для переданных свойств записи флекс-таблицы.
+   * Строка с ячейкой `stickyTop` никогда не бывает ленивой.
    * @param props input properties / входные свойства
    * @returns true if lazy loading is active / true, если ленивая загрузка активна
    */
   static is(props?: Readonly<TableFlexRecordProps>): boolean {
-    return Boolean(props?.lazy) && !props?.isHeader && !props?.isFoot
+    return Boolean(props?.lazy) && !props?.isHeader && !props?.isFoot && !this.isStickyTop(props)
+  }
+
+  /**
+   * Determines whether the row holds a `stickyTop` cell, taken from the row property or from the data of its columns.
+   * Such a row must stay rendered: without its cells it cannot be held at the top, so it would never come back into view.
+   *
+   * Определяет, есть ли в строке ячейка `stickyTop`: из свойства строки или из данных её колонок.
+   * Такая строка должна оставаться отрисованной: без ячеек её нечем удерживать сверху, и в область видимости она уже не вернётся.
+   * @param props input properties / входные свойства
+   * @returns true if the row holds a `stickyTop` cell / true, если в строке есть ячейка `stickyTop`
+   */
+  static isStickyTop(props?: Readonly<TableFlexRecordProps>): boolean {
+    if (props?.stickyTop) {
+      return true
+    }
+
+    const record = props?.item
+
+    if (!isObjectNotArray(record)) {
+      return false
+    }
+
+    return Boolean(props?.columns?.some((column) => {
+      const cell = record[column]
+
+      return isObjectNotArray(cell) && Boolean(cell.stickyTop)
+    }))
   }
 
   /** Lazy item tracking instance / Экземпляр отслеживания ленивого элемента */
@@ -72,7 +102,8 @@ export class TableFlexRecordLazy extends DesignLifecycleAbstract {
           this.element,
           () => this.props.lazy,
           () => this.props.isHeader,
-          () => this.props.isFoot
+          () => this.props.isFoot,
+          () => TableFlexRecordLazy.isStickyTop(this.props)
         ],
         () => this.update(),
         { immediate: true }

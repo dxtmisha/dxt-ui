@@ -81,6 +81,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="InputPhoneDialCode" name="component-input-phone-dial-code"/>
         <DemoLink label="InputSearch" name="component-input-search"/>
         <DemoLink label="InputSocial" name="component-input-social"/>
+        <DemoLink label="Link" name="component-link"/>
         <DemoLink label="List" name="component-list"/>
         <DemoLink label="ListGroup" name="component-list-group"/>
         <DemoLink label="ListItem" name="component-list-item"/>

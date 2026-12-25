@@ -2,25 +2,25 @@
   "main": "{d.link}",
   "gap": "{sys.spacing.x}",
   "palette-color": "{sys.palette.primary}",
-  "color-opacity": "{sys.opacity.surface.high}",
+  "color-opacity": "{sys.opacity.primary.high}",
   "border-radius": "{sys.rounded.xs}",
-  "focus-visible": {
+  "&:focus-visible, &--focus": {
     "outline": "{outline.sm}"
   },
   "hover": {
-    "color-opacity": "{sys.opacity.surface.high} + {sys.opacity.hover}",
+    "color-opacity": "{sys.opacity.primary.high} + {sys.opacity.hover}",
     "#label": {
       "text-decoration": "underline"
     }
   },
   "active": {
-    "color-opacity": "{sys.opacity.surface.high} + {sys.opacity.pressed}"
+    "color-opacity": "{sys.opacity.primary.high} + {sys.opacity.pressed}"
   },
   "selected": {
-    "color": "{sys.palette.primaryVariant}"
+    "palette-color": "{sys.palette.primaryVariant}"
   },
   "readonly": {
-    "color-opacity": "{sys.opacity.surface.medium}"
+    "color-opacity": "{sys.opacity.primary.medium}"
   },
   "disabled": {
     "color": "{sys.palette.onSurface}",

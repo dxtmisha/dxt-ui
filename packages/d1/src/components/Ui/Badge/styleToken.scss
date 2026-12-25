@@ -60,21 +60,21 @@
     }
     
     &--secondary {
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
       &.d1-badge--selected {
-        @include ui.color(#{var(--d1-sys-palette-primaryVariant)});
+        @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
         
         @include ui.paletteBackground(#{var(--d1-sys-palette-primaryVariant)});
       }
     }
     
     &--outline {
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       
       @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
@@ -93,7 +93,7 @@
       }
       
       &.d1-badge--selected {
-        @include ui.color(#{var(--d1-sys-palette-primaryVariant)});
+        @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
         
         @include ui.paletteBorder(#{var(--d1-sys-palette-primaryVariant)});
       }

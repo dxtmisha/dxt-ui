@@ -20,7 +20,7 @@
     letter-spacing: var(--d1-sys-letterSpacing-md);
     
     &__label {
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
     }
     
@@ -29,7 +29,7 @@
         text-decoration: underline;
         text-decoration-style: dashed;
         
-        @include ui.colorOpacity(#{calc(var(--d1-sys-opacity-surface-high) + var(--d1-sys-opacity-hover))}); @include ui.color('init');
+        @include ui.colorOpacity(#{calc(var(--d1-sys-opacity-primary-high) + var(--d1-sys-opacity-hover))}); @include ui.color('init');
       }
     }
   }

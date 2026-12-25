@@ -303,6 +303,17 @@ describe('NavigationItem (Integration)', () => {
     await nextTick()
     root.click()
     expect(emittedEvents).toHaveLength(0)
+
+    props.disabled = false
+    props.readonly = true
+    props.href = '#readonly-blocked'
+    await nextTick()
+    expect(root.getAttribute('href')).toBeNull()
+    expect(root.getAttribute('aria-disabled')).toBe('true')
+    const readonlyClickEvent = new MouseEvent('click', { bubbles: true, cancelable: true })
+    root.dispatchEvent(readonlyClickEvent)
+    expect(readonlyClickEvent.defaultPrevented).toBe(true)
+    expect(emittedEvents).toHaveLength(0)
   })
 
   it('should project all slots (leading, default, prefix, caption, suffix, description, body, trailing)', async () => {

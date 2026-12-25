@@ -9,7 +9,7 @@
   "border-radius": "{??height} * {?sys.rounded.adaptive.md}",
   "focusWithin": {
     "color": "{sys.palette.primary}",
-    "color-opacity": "{sys.opacity.surface.high}",
+    "color-opacity": "{sys.opacity.primary.high}",
     "border-color": "{sys.palette.primary}",
     "border-width": "{ref.spacing.2px}",
     "outline-color": "{sys.palette.primary}",

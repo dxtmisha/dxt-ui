@@ -32,7 +32,28 @@ describe('ActionsInclude (Embedding Helper)', () => {
 
     it('should return false when actionsHide is enabled even if actions are present', () => {
       expect(ActionsInclude.is({ actionsHide: true, actionsList: [{ label: 'OK' }] })).toBe(false)
+      expect(ActionsInclude.is({ actionsHide: true, actionsSecondary: [{ label: 'Cancel' }] })).toBe(false)
       expect(ActionsInclude.is({ actionsHide: true, actionsAttrs: { list: [{ label: 'OK' }] } })).toBe(false)
+      expect(ActionsInclude.is({ actionsHide: true, actionsAttrs: { listSecondary: [{ label: 'Cancel' }] } })).toBe(false)
+    })
+  })
+
+  describe('Static isSecondary()', () => {
+    it('should return false when secondary actions are missing or empty', () => {
+      expect(ActionsInclude.isSecondary()).toBe(false)
+      expect(ActionsInclude.isSecondary({})).toBe(false)
+      expect(ActionsInclude.isSecondary({ actionsList: [{ label: 'OK' }] })).toBe(false)
+      expect(ActionsInclude.isSecondary({ actionsSecondary: [] })).toBe(false)
+      expect(ActionsInclude.isSecondary({ actionsAttrs: { listSecondary: [] } })).toBe(false)
+      expect(ActionsInclude.isSecondary({
+        actionsSecondary: [],
+        actionsAttrs: { listSecondary: [{ label: 'Fallback' }] }
+      })).toBe(false)
+    })
+
+    it('should return true when actionsSecondary or actionsAttrs.listSecondary is non-empty', () => {
+      expect(ActionsInclude.isSecondary({ actionsSecondary: [{ label: 'Cancel' }] })).toBe(true)
+      expect(ActionsInclude.isSecondary({ actionsAttrs: { listSecondary: [{ label: 'Cancel' }] } })).toBe(true)
     })
   })
 

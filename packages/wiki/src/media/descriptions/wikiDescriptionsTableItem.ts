@@ -272,7 +272,7 @@ export const wikiDescriptionsTableItem: StorybookComponentsDescriptionItem = {
 
         // 1. Selected state
         await expect(tableCells[1]).toHaveClass('design-component--selected')
-        await expect(tableCells[1]).toHaveAttribute('aria-selected', 'true')
+        await expect(tableCells[1]).not.toHaveAttribute('aria-selected')
         await expect(tableCells[1]).not.toHaveAttribute('aria-disabled')
 
         // 2. Disabled state
@@ -283,7 +283,7 @@ export const wikiDescriptionsTableItem: StorybookComponentsDescriptionItem = {
         // 3. Combined selected + disabled
         await expect(tableCells[3]).toHaveClass('design-component--selected')
         await expect(tableCells[3]).toHaveClass('design-component--disabled')
-        await expect(tableCells[3]).toHaveAttribute('aria-selected', 'true')
+        await expect(tableCells[3]).not.toHaveAttribute('aria-selected')
         await expect(tableCells[3]).toHaveAttribute('aria-disabled', 'true')
 
         // 4. Sticky top

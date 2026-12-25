@@ -262,11 +262,13 @@ await expect(items[1]).toHaveAttribute('href', '#selected')
 
 await expect(items[2]).toHaveClass('design-component--disabled')
 await expect(items[2]).not.toHaveAttribute('href')
+await expect(items[2]).toHaveAttribute('role', 'link')
 await expect(items[2]).toHaveAttribute('aria-disabled', 'true')
 await expect(items[2]).toHaveAttribute('tabindex', '-1')
 
 await expect(items[3]).toHaveClass('design-component--readonly')
 await expect(items[3]).not.toHaveAttribute('href')
+await expect(items[3]).toHaveAttribute('role', 'link')
 await expect(items[3]).toHaveAttribute('aria-disabled', 'true')
 await expect(items[3]).toHaveAttribute('tabindex', '0')
 

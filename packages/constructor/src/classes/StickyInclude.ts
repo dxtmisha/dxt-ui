@@ -43,8 +43,61 @@ export class StickyInclude extends DesignLifecycleAbstract {
     )
   }
 
+  /**
+   * Checks whether the target scrolls the page itself.
+   *
+   * Проверяет, прокручивает ли цель саму страницу.
+   * @param target scroll container / контейнер прокрутки
+   * @returns true for the window, the body and the root element / true для окна, body и корневого элемента
+   */
+  static isPage(target?: HTMLElement | Window): boolean {
+    return target !== undefined
+      && (
+        isWindow(target)
+        || target === document.body
+        || target === document.documentElement
+      )
+  }
+
+  /**
+   * Returns the box that CSS sticky positioning of the element is bound to. A box with
+   * `overflow-y: clip` is skipped: browsers that keep it beside a horizontal scroll do not
+   * capture vertical stickiness there, while the others compute it to `hidden`.
+   *
+   * Возвращает блок, к которому привязано CSS sticky элемента. Блок с `overflow-y: clip`
+   * пропускается: браузеры, сохраняющие это значение рядом с горизонтальной прокруткой,
+   * не перехватывают там вертикальное прилипание, а остальные вычисляют его в `hidden`.
+   * @param element sticky element / липкий элемент
+   * @returns nearest capturing ancestor or window / ближайший перехватывающий предок или window
+   */
+  static getScrollport(element?: HTMLElement): HTMLElement | Window {
+    let parentElement = element?.parentElement
+
+    while (
+      parentElement
+      && !StickyInclude.isPage(parentElement)
+    ) {
+      const overflow = window.getComputedStyle(parentElement).overflowY
+
+      if (
+        overflow === 'auto'
+        || overflow === 'scroll'
+        || overflow === 'hidden'
+      ) {
+        return parentElement
+      }
+
+      parentElement = parentElement.parentElement
+    }
+
+    return window
+  }
+
   /** Currently tracked sticky element / Текущий отслеживаемый липкий элемент */
   protected activeElement?: HTMLElement
+
+  /** Whether the browser keeps the element in place by itself / Удерживает ли браузер элемент на месте самостоятельно */
+  protected native: boolean = false
 
   /** Scroll container targets / Целевые контейнеры прокрутки */
   protected scrollContainer: (HTMLElement | Window)[] = []
@@ -89,7 +142,8 @@ export class StickyInclude extends DesignLifecycleAbstract {
     const clampedTop = this.getClampedTop()
 
     if (
-      element
+      !this.native
+      && element
       && clampedTop !== undefined
     ) {
       element.style.setProperty(this.getCustomProperty(), `${clampedTop}px`)
@@ -118,7 +172,10 @@ export class StickyInclude extends DesignLifecycleAbstract {
           () => this.isEnabled(),
           () => this.getProps().stickyScrollContainer
         ],
-        () => this.reset()
+        () => this.reset(),
+        // The class that makes the element sticky is applied by the same update
+        // Класс, делающий элемент липким, применяется тем же обновлением
+        { flush: 'post' }
       ),
       watch(
         () => unref(this.getProps().stickyTop),
@@ -187,6 +244,34 @@ export class StickyInclude extends DesignLifecycleAbstract {
   }
 
   /**
+   * Checks whether CSS sticky positioning already works for the element. It does when the element
+   * is sticky and no box between it and the scrolled container captures vertical stickiness.
+   * An offset added by the script would then shift the element twice.
+   *
+   * Проверяет, работает ли уже CSS sticky для элемента. Это так, когда элемент липкий и ни один
+   * блок между ним и прокручиваемым контейнером не перехватывает вертикальное прилипание.
+   * Тогда смещение, добавленное скриптом, сдвинуло бы элемент дважды.
+   * @returns true if the browser keeps the element in place / true, если браузер сам удерживает элемент
+   */
+  protected isNative(): boolean {
+    const element = this.element.value
+
+    if (
+      !isDomRuntime()
+      || !element?.isConnected
+      || window.getComputedStyle(element).position !== 'sticky'
+    ) {
+      return false
+    }
+
+    const scrollport = StickyInclude.getScrollport(element)
+    const container = this.scrollContainer[0]
+
+    return scrollport === container
+      || (StickyInclude.isPage(scrollport) && StickyInclude.isPage(container))
+  }
+
+  /**
    * Calculates the top position offset bounded by parent dimensions.
    *
    * Вычисляет верхнее смещение положения, ограниченное размерами родителя.
@@ -244,6 +329,16 @@ export class StickyInclude extends DesignLifecycleAbstract {
    */
   protected getCustomPropertyHeight(): string {
     return this.naming.getStyle('sticky-height')
+  }
+
+  /**
+   * Returns the dataset property name for the state where the browser holds the element itself.
+   *
+   * Возвращает имя свойства dataset для состояния, когда браузер сам удерживает элемент.
+   * @returns dataset property name / имя свойства dataset
+   */
+  protected getDatasetNativeProperty(): string {
+    return 'stickyNative'
   }
 
   /**
@@ -456,7 +551,14 @@ export class StickyInclude extends DesignLifecycleAbstract {
       this.activeElement = element
 
       this.initScrollContainer()
-        .initEventScroll()
+      this.native = this.isNative()
+
+      if (this.native) {
+        element.dataset[this.getDatasetNativeProperty()] = 'active'
+        return
+      }
+
+      this.initEventScroll()
         .initEventResizeParent()
         .initEventResizeElement()
 
@@ -494,10 +596,12 @@ export class StickyInclude extends DesignLifecycleAbstract {
     if (element) {
       element.style.removeProperty(this.getCustomProperty())
       element.style.removeProperty(this.getCustomPropertyHeight())
+      delete element.dataset[this.getDatasetNativeProperty()]
       delete element.dataset[this.getDatasetProperty()]
       this.removeDatasetScroll(element)
     }
 
     this.activeElement = undefined
+    this.native = false
   }
 }

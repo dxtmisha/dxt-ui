@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 import { ModelValueInclude } from '../../../classes/ModelValueInclude'
+import { TextInclude } from '../../../classes/TextInclude'
 import type { SliderValueType } from '../basicTypes'
 import { SliderFocus } from '../SliderFocus'
 import { SliderMarks } from '../SliderMarks'
@@ -27,13 +28,14 @@ describe('SliderThumbMin', () => {
     const model = new ModelValueInclude<SliderValueType>('modelValue', undefined, undefined, ref(75))
     const value = new SliderValue(props, () => focus, () => marks, () => marksData, () => model)
 
-    const thumbMin = new SliderThumbMin(props, () => marks, () => marksData, () => value)
+    const thumbMin = new SliderThumbMin(props, () => marks, () => marksData, () => value, () => new TextInclude(props))
 
     expect(thumbMin.mark).toBe(0)
     expect(thumbMin.value).toBe(0)
     expect(thumbMin.label).toBe('0')
     expect(thumbMin.aria).toEqual({
       'role': 'slider',
+      'aria-label': 'Minimum',
       'aria-valuenow': 0,
       'aria-valuemin': 0,
       'aria-valuemax': 75,
@@ -50,13 +52,14 @@ describe('SliderThumbMin', () => {
     const model = new ModelValueInclude<SliderValueType>('modelValue', undefined, undefined, ref([25, 85]))
     const value = new SliderValue(props, () => focus, () => marks, () => marksData, () => model)
 
-    const thumbMin = new SliderThumbMin(props, () => marks, () => marksData, () => value)
+    const thumbMin = new SliderThumbMin(props, () => marks, () => marksData, () => value, () => new TextInclude(props))
 
     expect(thumbMin.mark).toBe(25)
     expect(thumbMin.value).toBe(25)
     expect(thumbMin.label).toBe('25')
     expect(thumbMin.aria).toEqual({
       'role': 'slider',
+      'aria-label': 'Minimum',
       'aria-valuenow': 25,
       'aria-valuemin': 0,
       'aria-valuemax': 85,

@@ -14,26 +14,6 @@ export class SliderFocus {
   readonly value = ref<SliderFocusType>(SliderFocusType.max)
 
   /**
-   * Returns current focus type.
-   *
-   * Возвращает текущий тип фокуса.
-   * @returns focus type ('min' | 'max') / тип фокуса ('min' | 'max')
-   */
-  get(): SliderFocusType {
-    return this.value.value
-  }
-
-  /**
-   * Sets focus type.
-   *
-   * Устанавливает тип фокуса.
-   * @param focusType new focus type / новый тип фокуса
-   */
-  set(focusType: SliderFocusType): void {
-    this.value.value = focusType
-  }
-
-  /**
    * Checks if min handle is focused.
    *
    * Проверяет, сфокусирован ли минимальный ползунок.
@@ -51,5 +31,25 @@ export class SliderFocus {
    */
   isMax(): boolean {
     return this.value.value === SliderFocusType.max
+  }
+
+  /**
+   * Returns current focus type.
+   *
+   * Возвращает текущий тип фокуса.
+   * @returns focus type ('min' | 'max') / тип фокуса ('min' | 'max')
+   */
+  get(): SliderFocusType {
+    return this.value.value
+  }
+
+  /**
+   * Sets focus type.
+   *
+   * Устанавливает тип фокуса.
+   * @param focusType new focus type / новый тип фокуса
+   */
+  set(focusType: SliderFocusType): void {
+    this.value.value = focusType
   }
 }

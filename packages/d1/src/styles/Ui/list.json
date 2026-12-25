@@ -8392,25 +8392,10 @@
             "name": "comp",
             "type": "var",
             "value": {
-              "color": {
-                "name": "--d1-checkbox-comp-color",
-                "type": "var",
-                "value": "{sys.palette.primary}"
-              },
               "colorOpacity": {
                 "name": "--d1-checkbox-comp-colorOpacity",
                 "type": "var",
-                "value": "{sys.opacity.surface.high}"
-              },
-              "backgroundColor": {
-                "name": "--d1-checkbox-comp-backgroundColor",
-                "type": "var",
-                "value": "{sys.palette.primary}"
-              },
-              "borderColor": {
-                "name": "--d1-checkbox-comp-borderColor",
-                "type": "var",
-                "value": "{??comp.backgroundColor}"
+                "value": "{sys.opacity.primary.high}"
               },
               "borderOpacity": {
                 "name": "--d1-checkbox-comp-borderOpacity",
@@ -8421,11 +8406,6 @@
                 "name": "checked",
                 "type": "var",
                 "value": {
-                  "color": {
-                    "name": "--d1-checkbox-comp-checked-color",
-                    "type": "var",
-                    "value": "{sys.palette.onPrimary}"
-                  },
                   "colorOpacity": {
                     "name": "--d1-checkbox-comp-checked-colorOpacity",
                     "type": "var",
@@ -8450,20 +8430,9 @@
                   "colorOpacity": {
                     "name": "--d1-checkbox-comp-required-colorOpacity",
                     "type": "var",
-                    "value": "{sys.opacity.surface.high}"
+                    "value": "{sys.opacity.primary.high}"
                   }
                 }
-              }
-            }
-          },
-          "&__input:focus ~ *": {
-            "name": "&__input:focus ~ *",
-            "type": "scss",
-            "value": {
-              "linkfocus": {
-                "name": "--d1-checkbox-linkfocus",
-                "type": "var",
-                "value": "{??focus}"
               }
             }
           },
@@ -8479,16 +8448,6 @@
                     "name": "--d1-checkbox-comp-colorOpacity",
                     "type": "var",
                     "value": "{sys.opacity.surface.disabled}"
-                  },
-                  "backgroundColor": {
-                    "name": "--d1-checkbox-comp-backgroundColor",
-                    "type": "var",
-                    "value": "{sys.palette.onSurface}"
-                  },
-                  "borderColor": {
-                    "name": "--d1-checkbox-comp-borderColor",
-                    "type": "var",
-                    "value": "{??comp.backgroundColor}"
                   },
                   "borderOpacity": {
                     "name": "--d1-checkbox-comp-borderOpacity",
@@ -8527,16 +8486,6 @@
                     "name": "--d1-checkbox-comp-colorOpacity",
                     "type": "var",
                     "value": "{sys.opacity.surface.disabled}"
-                  },
-                  "backgroundColor": {
-                    "name": "--d1-checkbox-comp-backgroundColor",
-                    "type": "var",
-                    "value": "{sys.palette.onSurface}"
-                  },
-                  "borderColor": {
-                    "name": "--d1-checkbox-comp-borderColor",
-                    "type": "var",
-                    "value": "{??comp.backgroundColor}"
                   },
                   "borderOpacity": {
                     "name": "--d1-checkbox-comp-borderOpacity",
@@ -9473,7 +9422,7 @@
               "colorOpacity": {
                 "name": "--d1-field-focusWithin-colorOpacity",
                 "type": "var",
-                "value": "{sys.opacity.surface.high}"
+                "value": "{sys.opacity.primary.high}"
               },
               "borderColor": {
                 "name": "--d1-field-focusWithin-borderColor",
@@ -10363,6 +10312,17 @@
                     "value": "{ref.spacing.320}"
                   }
                 }
+              },
+              "auto": {
+                "name": "&--auto",
+                "type": "state",
+                "value": {
+                  "windowWidth": {
+                    "name": "--d1-window-width",
+                    "type": "var",
+                    "value": "auto"
+                  }
+                }
               }
             }
           }
@@ -11021,25 +10981,10 @@
             "name": "comp",
             "type": "var",
             "value": {
-              "color": {
-                "name": "--d1-radio-comp-color",
-                "type": "var",
-                "value": "{sys.palette.primary}"
-              },
               "colorOpacity": {
                 "name": "--d1-radio-comp-colorOpacity",
                 "type": "var",
-                "value": "{sys.opacity.surface.high}"
-              },
-              "backgroundColor": {
-                "name": "--d1-radio-comp-backgroundColor",
-                "type": "var",
-                "value": "{sys.palette.primary}"
-              },
-              "borderColor": {
-                "name": "--d1-radio-comp-borderColor",
-                "type": "var",
-                "value": "{??comp.backgroundColor}"
+                "value": "{sys.opacity.primary.high}"
               },
               "borderOpacity": {
                 "name": "--d1-radio-comp-borderOpacity",
@@ -11050,11 +10995,6 @@
                 "name": "checked",
                 "type": "var",
                 "value": {
-                  "color": {
-                    "name": "--d1-radio-comp-checked-color",
-                    "type": "var",
-                    "value": "{sys.palette.onPrimary}"
-                  },
                   "colorOpacity": {
                     "name": "--d1-radio-comp-checked-colorOpacity",
                     "type": "var",
@@ -11079,7 +11019,7 @@
                   "colorOpacity": {
                     "name": "--d1-radio-comp-required-colorOpacity",
                     "type": "var",
-                    "value": "{sys.opacity.surface.high}"
+                    "value": "{sys.opacity.primary.high}"
                   }
                 }
               }
@@ -11089,17 +11029,6 @@
             "name": "--d1-radio-iconScaleChecked",
             "type": "var",
             "value": ".92"
-          },
-          "&__input:focus ~ *": {
-            "name": "&__input:focus ~ *",
-            "type": "scss",
-            "value": {
-              "linkfocus": {
-                "name": "--d1-radio-linkfocus",
-                "type": "var",
-                "value": "{??focus}"
-              }
-            }
           },
           "&__input:disabled ~ *": {
             "name": "&__input:disabled ~ *",
@@ -11113,16 +11042,6 @@
                     "name": "--d1-radio-comp-colorOpacity",
                     "type": "var",
                     "value": "{sys.opacity.surface.disabled}"
-                  },
-                  "backgroundColor": {
-                    "name": "--d1-radio-comp-backgroundColor",
-                    "type": "var",
-                    "value": "{sys.palette.onSurface}"
-                  },
-                  "borderColor": {
-                    "name": "--d1-radio-comp-borderColor",
-                    "type": "var",
-                    "value": "{??comp.backgroundColor}"
                   },
                   "borderOpacity": {
                     "name": "--d1-radio-comp-borderOpacity",
@@ -11161,16 +11080,6 @@
                     "name": "--d1-radio-comp-colorOpacity",
                     "type": "var",
                     "value": "{sys.opacity.surface.disabled}"
-                  },
-                  "backgroundColor": {
-                    "name": "--d1-radio-comp-backgroundColor",
-                    "type": "var",
-                    "value": "{sys.palette.onSurface}"
-                  },
-                  "borderColor": {
-                    "name": "--d1-radio-comp-borderColor",
-                    "type": "var",
-                    "value": "{??comp.backgroundColor}"
                   },
                   "borderOpacity": {
                     "name": "--d1-radio-comp-borderOpacity",
@@ -11640,25 +11549,14 @@
                   "colorOpacity": {
                     "name": "--d1-switch-comp-required-colorOpacity",
                     "type": "var",
-                    "value": "{sys.opacity.surface.high}"
+                    "value": "{sys.opacity.primary.high}"
                   }
                 }
               }
             }
           },
-          "&__input:focus ~ *": {
-            "name": "&__input:focus ~ *",
-            "type": "scss",
-            "value": {
-              "linkfocus": {
-                "name": "--d1-switch-linkfocus",
-                "type": "var",
-                "value": "{??focus}"
-              }
-            }
-          },
-          "&__input:checked ~ *": {
-            "name": "&__input:checked ~ *",
+          "&__input:checked ~ *, &__input[type=\"checkbox\"]:indeterminate ~ *": {
+            "name": "&__input:checked ~ *, &__input[type=\"checkbox\"]:indeterminate ~ *",
             "type": "scss",
             "value": {
               "comp": {
@@ -12948,19 +12846,8 @@
         "name": "d-checkbox",
         "type": "component",
         "value": {
-          "&__input:focus ~ *": {
-            "name": "&__input:focus ~ *",
-            "type": "scss",
-            "value": {
-              "linkfocus": {
-                "name": "--d-checkbox-linkfocus",
-                "type": "var",
-                "value": "{??focus}"
-              }
-            }
-          },
-          "&__input:checked ~ *": {
-            "name": "&__input:checked ~ *",
+          "&__input:checked ~ *, &__input[type=\"checkbox\"]:indeterminate ~ *": {
+            "name": "&__input:checked ~ *, &__input[type=\"checkbox\"]:indeterminate ~ *",
             "type": "scss",
             "value": {
               "linkchecked": {
@@ -13323,19 +13210,8 @@
         "name": "d-radio",
         "type": "component",
         "value": {
-          "&__input:focus ~ *": {
-            "name": "&__input:focus ~ *",
-            "type": "scss",
-            "value": {
-              "linkfocus": {
-                "name": "--d-radio-linkfocus",
-                "type": "var",
-                "value": "{??focus}"
-              }
-            }
-          },
-          "&__input:checked ~ *": {
-            "name": "&__input:checked ~ *",
+          "&__input:checked ~ *, &__input[type=\"checkbox\"]:indeterminate ~ *": {
+            "name": "&__input:checked ~ *, &__input[type=\"checkbox\"]:indeterminate ~ *",
             "type": "scss",
             "value": {
               "linkchecked": {
@@ -13449,19 +13325,8 @@
         "name": "d-switch",
         "type": "component",
         "value": {
-          "&__input:focus ~ *": {
-            "name": "&__input:focus ~ *",
-            "type": "scss",
-            "value": {
-              "linkfocus": {
-                "name": "--d-switch-linkfocus",
-                "type": "var",
-                "value": "{??focus}"
-              }
-            }
-          },
-          "&__input:checked ~ *": {
-            "name": "&__input:checked ~ *",
+          "&__input:checked ~ *, &__input[type=\"checkbox\"]:indeterminate ~ *": {
+            "name": "&__input:checked ~ *, &__input[type=\"checkbox\"]:indeterminate ~ *",
             "type": "scss",
             "value": {
               "linkchecked": {

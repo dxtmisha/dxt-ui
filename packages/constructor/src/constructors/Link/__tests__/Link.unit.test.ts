@@ -97,6 +97,7 @@ describe('Link (unit)', () => {
 
         expect(link.binds.href).toBeUndefined()
         expect(link.aria).toEqual({
+          'role': 'link',
           'aria-disabled': 'true',
           'tabindex': '-1'
         })
@@ -106,12 +107,14 @@ describe('Link (unit)', () => {
 
         expect(link.binds.href).toBeUndefined()
         expect(link.aria).toEqual({
+          'role': 'link',
           'aria-disabled': 'true',
           'tabindex': '0'
         })
 
         props.disabled = true
         expect(link.aria).toEqual({
+          'role': 'link',
           'aria-disabled': 'true',
           'tabindex': '-1'
         })

@@ -336,13 +336,15 @@ const applyRowsPerPage = (rows: number): void => {
           <DemoValue label="stickyScrollBottom" :value="isStickyScrollBottom"/>
         </DemoFlex>
         <D1TableFlex
+          class="demo-table-flex-page__wide"
           key-value="id"
           :columns="dataTableColumns"
           :header="dataTableHeaderSimple"
-          :list="basicList"
+          :list="paginatedList"
+          :lazy="false"
           :header-top="isHeaderTop"
           :sticky-top="['1']"
-          :sticky-left="['id', 'name']"
+          :sticky-left="['id']"
           :sticky-scroll-bottom="isStickyScrollBottom"
           :table-item-column-attrs="dataTableItemColumnAttrs"
         />
@@ -472,6 +474,11 @@ const applyRowsPerPage = (rows: number): void => {
 
   &__narrow {
     max-width: 320px;
+  }
+
+  /* The table is wider than the screen, so it scrolls horizontally / Таблица шире экрана, поэтому прокручивается по горизонтали */
+  &__wide {
+    --d1-tableFlex-fixWidth: 1200px;
   }
 }
 </style>

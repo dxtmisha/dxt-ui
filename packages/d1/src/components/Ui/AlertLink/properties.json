@@ -4,13 +4,13 @@
   "link|font": "{font.bodyMedium}",
   "#label": {
     "palette-color": "{sys.palette.primary}",
-    "color-opacity": "{sys.opacity.surface.high}"
+    "color-opacity": "{sys.opacity.primary.high}"
   },
   "hover": {
     "#label": {
       "text-decoration": "underline",
       "text-decoration-style": "dashed",
-      "color-opacity": "{sys.opacity.surface.high} + {sys.opacity.hover}"
+      "color-opacity": "{sys.opacity.primary.high} + {sys.opacity.hover}"
     }
   }
 }

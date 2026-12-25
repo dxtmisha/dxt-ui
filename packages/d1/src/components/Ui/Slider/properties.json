@@ -41,7 +41,11 @@
       "gradient-opacity": "{sys.opacity.hover}"
     },
     "focus-visible": {
-      "gradient-opacity": "{sys.opacity.hover}"
+      "gradient-opacity": "{sys.opacity.hover}",
+      "after": {
+        "outline": "{outline.md}",
+        "outline-offset": "{ref.spacing.2px}"
+      }
     },
     "active": {
       "gradient-opacity": "{sys.opacity.pressed}"

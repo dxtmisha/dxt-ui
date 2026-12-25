@@ -61,7 +61,6 @@ export class HeaderInclude<
       || IconInclude.is(props)
       || isFilled(props?.headerAttrs)
       || slots?.label
-      || slots?.caption
       || slots?.trailing
     )
   }

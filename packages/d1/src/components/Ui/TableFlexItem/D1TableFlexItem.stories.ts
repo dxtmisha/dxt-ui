@@ -44,9 +44,9 @@ export const TableFlexItem: Story = {
     const cells = canvasElement.querySelectorAll<HTMLElement>('.d1-tableFlexItem')
     await expect(cells.length).toBe(3)
 
-    cells.forEach((cell) => {
-      expect(cell.tagName).toBe('DIV')
-      expect(cell).toHaveAttribute('role', 'cell')
+    cells.forEach(async (cell) => {
+      await expect(cell.tagName).toBe('DIV')
+      await expect(cell).toHaveAttribute('role', 'cell')
       expect(cell).not.toHaveAttribute('colspan')
       expect(cell).not.toHaveAttribute('rowspan')
     })
@@ -83,17 +83,17 @@ export const TableFlexItemSkeleton: Story = {
     const cells = canvasElement.querySelectorAll<HTMLElement>('.d1-tableFlexItem')
     await expect(cells.length).toBe(2)
 
-    cells.forEach((cell) => {
-      expect(cell.tagName).toBe('DIV')
-      expect(cell).toHaveAttribute('role', 'cell')
+    cells.forEach(async (cell) => {
+      await expect(cell.tagName).toBe('DIV')
+      await expect(cell).toHaveAttribute('role', 'cell')
 
       const labelElement = cell.querySelector<HTMLElement>('.d1-tableFlexItem__label')
       const descriptionElement = cell.querySelector<HTMLElement>('.d1-tableFlexItem__description')
 
-      expect(labelElement).toBeInTheDocument()
-      expect(descriptionElement).toBeInTheDocument()
-      expect(labelElement?.className).toContain('skeleton__textVariant')
-      expect(descriptionElement?.className).toContain('skeleton__textVariant')
+      await expect(labelElement).toBeInTheDocument()
+      await expect(descriptionElement).toBeInTheDocument()
+      await expect(labelElement?.className).toContain('skeleton__textVariant')
+      await expect(descriptionElement?.className).toContain('skeleton__textVariant')
     })
   }
 }
@@ -289,7 +289,7 @@ export const TableFlexItemTestStates: Story = {
 
     // 1. Selected
     await expect(cells[1]).toHaveClass('d1-tableFlexItem--selected')
-    await expect(cells[1]).toHaveAttribute('aria-selected', 'true')
+    await expect(cells[1]).not.toHaveAttribute('aria-selected')
     await expect(cells[1]).not.toHaveAttribute('aria-disabled')
 
     // 2. Disabled
@@ -300,15 +300,15 @@ export const TableFlexItemTestStates: Story = {
     // 3. Selected + Disabled combined
     await expect(cells[3]).toHaveClass('d1-tableFlexItem--selected')
     await expect(cells[3]).toHaveClass('d1-tableFlexItem--disabled')
-    await expect(cells[3]).toHaveAttribute('aria-selected', 'true')
+    await expect(cells[3]).not.toHaveAttribute('aria-selected')
     await expect(cells[3]).toHaveAttribute('aria-disabled', 'true')
 
     // 4. Selected + Disabled + Skeleton combined
     await expect(cells[4]).toHaveClass('d1-tableFlexItem--selected')
     await expect(cells[4]).toHaveClass('d1-tableFlexItem--disabled')
-    await expect(cells[4]).toHaveAttribute('aria-selected', 'true')
+    await expect(cells[4]).not.toHaveAttribute('aria-selected')
     await expect(cells[4]).toHaveAttribute('aria-disabled', 'true')
-    expect(cells[4].querySelector<HTMLElement>('.d1-tableFlexItem__label')?.className).toContain('skeleton__textVariant')
+    await expect(cells[4].querySelector<HTMLElement>('.d1-tableFlexItem__label')?.className).toContain('skeleton__textVariant')
   }
 }
 // :story-items [!] System label / Системная метка

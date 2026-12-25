@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 import { EnabledInclude } from '../../../classes/EnabledInclude'
 import { ModelValueInclude } from '../../../classes/ModelValueInclude'
+import { TextInclude } from '../../../classes/TextInclude'
 import { SliderFocusType, type SliderValueType } from '../basicTypes'
 import { SliderElement } from '../SliderElement'
 import { SliderEmit } from '../SliderEmit'
@@ -28,8 +29,8 @@ function createSliderGo(initialValue: SliderValueType, props: SliderProps = {}) 
   model.value.value = initialValue
   const value = new SliderValue(fullProps, () => focus, () => marks, () => marksData, () => model)
 
-  const minElement = new SliderThumbMin(fullProps, () => marks, () => marksData, () => value)
-  const maxElement = new SliderThumbMax(fullProps, () => marks, () => marksData, () => value)
+  const minElement = new SliderThumbMin(fullProps, () => marks, () => marksData, () => value, () => new TextInclude(fullProps))
+  const maxElement = new SliderThumbMax(fullProps, () => marks, () => marksData, () => value, () => new TextInclude(fullProps))
   const elementRef = ref<HTMLElement | undefined>(undefined)
   const sliderElement = new SliderElement(fullProps, elementRef, () => maxElement, () => minElement)
 
@@ -143,14 +144,17 @@ describe('SliderGo', () => {
   })
 
   it('limits the active range thumb to the minimum distance from the other thumb', () => {
-    const range: SliderValueType = [20, 40]
+    const range: SliderValueType = [20, 50]
     const { go, focus, model } = createSliderGo(range, { multiple: true, minimumDistance: 15 })
     focus.set(SliderFocusType.max)
 
     go.decrease()
+    go.decrease()
 
-    expect(model.get()).toEqual([20, 35])
-    expect(range).toEqual([20, 40])
+    // A distance of 15 on a step of 10 keeps the thumbs 20 apart, so both rules hold
+    // Расстояние 15 при шаге 10 держит ползунки в 20, поэтому соблюдаются оба правила
+    expect(model.get()).toEqual([20, 40])
+    expect(range).toEqual([20, 50])
   })
 
   it.each([

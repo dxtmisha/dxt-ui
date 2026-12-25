@@ -365,10 +365,14 @@ await expect(items[5]).toHaveClass('design-component--selectionStyle--checkbox')
 await expect(items[5]).toHaveClass('design-component--controlPosition--start')
 await expect(items[5]).not.toHaveClass('design-component--selected')
 await expect(items[5].querySelector('.design-component__control')).toBeInTheDocument()
+await expect(items[5].querySelector('.design-component__control')).toHaveAttribute('aria-hidden', 'true')
+await expect(items[5].querySelector('.design-component__control')).toHaveAttribute('inert')
 
 await expect(items[6]).toHaveClass('design-component--selectionStyle--radio')
 await expect(items[6]).toHaveClass('design-component--controlPosition--end')
 await expect(items[6].querySelector('.design-component__control')).toBeInTheDocument()
+await expect(items[6].querySelector('.design-component__control')).toHaveAttribute('aria-hidden', 'true')
+await expect(items[6].querySelector('.design-component__control')).toHaveAttribute('inert')
 
 await expect(items[7]).toHaveClass('design-component--selectionStyle--checkmark')
 await expect(items[7].querySelector('.design-component__control')).toBeInTheDocument()
@@ -503,6 +507,8 @@ await expect(items[3].querySelector('.design-component__badge')).toHaveTextConte
           <DesignComponent label="Hidden filtered" highlight="vis" filterMode/>
           <DesignComponent label="Search metadata match" search="Vietnam +84" highlight="+84" :highlightLengthStart="1" filterMode/>
           <DesignComponent label="Below threshold" highlight="b" :highlightLengthStart="3" filterMode/>
+          <DesignComponent href="#disabled-href" role="link" disabled data-testid="disabled-href" label="Disabled href"/>
+          <DesignComponent href="#readonly-href" readonly data-testid="readonly-href" label="Readonly href"/>
           <div class="wiki-storybook-card" data-testid="keyboard-output">{{ keyboardOutput }}</div>
         </div>
       `,
@@ -530,7 +536,7 @@ const optionItem = canvasElement.querySelector<HTMLElement>('[data-testid="optio
 await expect(optionItem).toHaveAttribute('aria-selected', 'true')
 
 const menuitemItem = canvasElement.querySelector<HTMLElement>('[data-testid="menuitem-role"]')
-await expect(menuitemItem).toHaveAttribute('aria-selected', 'false')
+await expect(menuitemItem).not.toHaveAttribute('aria-selected')
 
 const radioItem = canvasElement.querySelector<HTMLElement>('[role="menuitemradio"]')
 await expect(radioItem).toHaveAttribute('aria-checked', 'true')
@@ -545,13 +551,23 @@ await expect(canvasElement.querySelector('#custom-desc-id')).toHaveTextContent('
 await expect(canvasElement.querySelector('.design-component__caption')).toHaveAttribute('aria-hidden', 'true')
 
 const items = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await expect(items.length).toBe(12)
+await expect(items.length).toBe(14)
 await expect(items[9]).toHaveAttribute('data-highlight', 'vis')
 await expect(items[9].querySelector('.design-component__highlight')).toHaveTextContent('Vis')
 await expect(items[10]).toHaveAttribute('data-highlight', '+84')
 await expect(items[10].querySelector('.design-component__highlight')).toHaveTextContent('Search metadata match')
 await expect(items[11]).toHaveAttribute('data-highlight', 'b')
 await expect(items[11].querySelector('.design-component__highlight')).toBeNull()
+
+const disabledLink = canvasElement.querySelector<HTMLElement>('[data-testid="disabled-href"]')
+await expect(disabledLink).not.toHaveAttribute('href')
+await expect(disabledLink).toHaveAttribute('role', 'link')
+await expect(disabledLink).toHaveAttribute('aria-disabled', 'true')
+
+const readonlyLink = canvasElement.querySelector<HTMLElement>('[data-testid="readonly-href"]')
+await expect(readonlyLink).not.toHaveAttribute('href')
+await expect(readonlyLink).toHaveAttribute('role', 'option')
+await expect(readonlyLink).toHaveAttribute('aria-disabled', 'true')
       `
     },
     {

@@ -115,6 +115,16 @@ describe('CheckboxIcon', () => {
 
       expect(booleanLoading.item).toEqual({})
       expect(objectLoading.item).toEqual({})
+
+      const hiddenObjectLoading = new CheckboxIcon(
+        {
+          loading: { visible: false },
+          iconCheckbox: 'check-icon',
+          iconIndeterminate: 'indeterminate-icon'
+        },
+        () => mockValue
+      )
+      expect(hiddenObjectLoading.item).toEqual({ value: 'check-icon' })
     })
 
     it('should return empty object when iconCheckbox or iconIndeterminate is null or undefined', () => {

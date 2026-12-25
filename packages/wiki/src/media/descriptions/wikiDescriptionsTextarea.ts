@@ -139,9 +139,9 @@ await expect(canvasElement.textContent).toContain('Up to 120 characters')
 
 await step('Update v-model programmatically via button', async () => {
   await userEvent.click(canvas.getByRole('button', { name: 'Set text' }))
-  await waitFor(() => {
-    expect(canvas.getByTestId('textarea-vmodel-value')).toHaveTextContent('Updated description')
-    expect(textareaElement?.value).toBe('Updated description')
+  await waitFor(async () => {
+    await expect(canvas.getByTestId('textarea-vmodel-value')).toHaveTextContent('Updated description')
+    await expect(textareaElement?.value).toBe('Updated description')
   })
 })
 
@@ -153,8 +153,8 @@ await step('Type directly into textarea and verify v-model sync', async () => {
 
 await step('Clear value via button', async () => {
   await userEvent.click(canvas.getByRole('button', { name: 'Clear' }))
-  await waitFor(() => {
-    expect(textareaElement?.value).toBe('')
+  await waitFor(async () => {
+    await expect(textareaElement?.value).toBe('')
   })
 })
       `
@@ -275,15 +275,15 @@ const canvas = within(canvasElement)
 
 await step('Check validity when empty untouched required textarea fails validation', async () => {
   await userEvent.click(canvas.getByTestId('textarea-expose-check'))
-  await waitFor(() => {
-    expect(canvas.getByTestId('textarea-expose-out')).toHaveTextContent('valid:false|hasMessage:false')
+  await waitFor(async () => {
+    await expect(canvas.getByTestId('textarea-expose-out')).toHaveTextContent('valid:false|hasMessage:false')
   })
 })
 
 await step('Set value programmatically and verify getValue and checkValidity', async () => {
   await userEvent.click(canvas.getByTestId('textarea-expose-set'))
-  await waitFor(() => {
-    expect(canvas.getByTestId('textarea-expose-out')).toHaveTextContent('Programmatic value|true|false')
+  await waitFor(async () => {
+    await expect(canvas.getByTestId('textarea-expose-out')).toHaveTextContent('Programmatic value|true|false')
   })
 })
 
@@ -292,12 +292,12 @@ await step('Type, clear value programmatically, and verify validation message af
   await userEvent.click(textareaElement!)
   await userEvent.type(textareaElement!, '!')
   await userEvent.click(canvas.getByTestId('textarea-expose-clear'))
-  await waitFor(() => {
-    expect(canvas.getByTestId('textarea-expose-out')).toHaveTextContent('cleared:')
+  await waitFor(async () => {
+    await expect(canvas.getByTestId('textarea-expose-out')).toHaveTextContent('cleared:')
   })
   await userEvent.click(canvas.getByTestId('textarea-expose-check'))
-  await waitFor(() => {
-    expect(canvas.getByTestId('textarea-expose-out')).toHaveTextContent('valid:false|hasMessage:true')
+  await waitFor(async () => {
+    await expect(canvas.getByTestId('textarea-expose-out')).toHaveTextContent('valid:false|hasMessage:true')
   })
 })
       `
@@ -390,8 +390,8 @@ await expect(textareas[2]).toHaveAttribute('readonly')
 
 // 3. loading state renders indeterminate progress status indicator
 const components = canvasElement.querySelectorAll<HTMLElement>('.design-component')
-await waitFor(() => {
-  expect(components[3].querySelector('[role="status"]')).toBeInTheDocument()
+await waitFor(async () => {
+  await expect(components[3].querySelector('[role="status"]')).toBeInTheDocument()
 })
 
 // 4. cancel="always" clears textarea value on click
@@ -401,8 +401,8 @@ await expect(cancelButton).toBeInTheDocument()
 
 await step('Click cancel button to clear textarea value', async () => {
   await userEvent.click(cancelButton!)
-  await waitFor(() => {
-    expect(textareas[4].value).toBe('')
+  await waitFor(async () => {
+    await expect(textareas[4].value).toBe('')
   })
 })
 
@@ -468,12 +468,12 @@ await expect(components[5].querySelector('[data-event-type="cancel"]')).toBeNull
         </div>
       `,
       play: `
-await waitFor(() => {
-  expect(canvasElement.textContent).toContain('Helpful guidance')
-  expect(canvasElement.textContent).toContain('5')
-  expect(canvasElement.textContent).toContain('50')
-  expect(canvasElement.textContent).toContain('Server rejected this message')
-  expect(canvasElement.textContent).toContain('Potential typo detected')
+await waitFor(async () => {
+  await expect(canvasElement.textContent).toContain('Helpful guidance')
+  await expect(canvasElement.textContent).toContain('5')
+  await expect(canvasElement.textContent).toContain('50')
+  await expect(canvasElement.textContent).toContain('Server rejected this message')
+  await expect(canvasElement.textContent).toContain('Potential typo detected')
 })
 
 await expect(canvasElement.querySelector('[data-test-field="true"]')).toBeInTheDocument()
@@ -573,18 +573,18 @@ await step('Focus textarea and type new text', async () => {
   await expect(canvas.getByTestId('textarea-focus-out')).toHaveTextContent('focused')
 
   await userEvent.type(textareaElement!, 'ed')
-  await waitFor(() => {
-    expect(canvas.getByTestId('textarea-input-out')).toHaveTextContent('input:Started')
-    expect(canvas.getByTestId('textarea-input-lite-out')).toHaveTextContent('inputLite:Started')
+  await waitFor(async () => {
+    await expect(canvas.getByTestId('textarea-input-out')).toHaveTextContent('input:Started')
+    await expect(canvas.getByTestId('textarea-input-lite-out')).toHaveTextContent('inputLite:Started')
   })
 })
 
 await step('Blur textarea to trigger blur and change events', async () => {
   await userEvent.click(canvas.getByRole('button', { name: 'Blur target' }))
-  await waitFor(() => {
-    expect(canvas.getByTestId('textarea-focus-out')).toHaveTextContent('blurred')
-    expect(canvas.getByTestId('textarea-change-out')).toHaveTextContent('change:Started')
-    expect(canvas.getByTestId('textarea-change-lite-out')).toHaveTextContent('changeLite:Started')
+  await waitFor(async () => {
+    await expect(canvas.getByTestId('textarea-focus-out')).toHaveTextContent('blurred')
+    await expect(canvas.getByTestId('textarea-change-out')).toHaveTextContent('change:Started')
+    await expect(canvas.getByTestId('textarea-change-lite-out')).toHaveTextContent('changeLite:Started')
   })
 })
       `

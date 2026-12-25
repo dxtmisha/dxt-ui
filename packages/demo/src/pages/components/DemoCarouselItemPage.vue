@@ -34,6 +34,7 @@ const isLifecycleMounted = ref<boolean>(true)
 
 const exposeReference = ref<CarouselItemExpose | null>(null)
 const exposeOutput = ref<string>('Click a button to inspect exposed API')
+const nestedActionCount = ref<number>(0)
 
 const selectSlide = (slide: number): void => {
   activeSlide.value = slide
@@ -96,7 +97,12 @@ const toggleExposeSelected = async (): Promise<void> => {
   <D1Page label="CarouselItem">
     <D1Section description="An individual slide item component for carousels, sliders, and walkthrough viewports with image, snap alignment, and accessibility support.">
       <D1Group label="Basic & Selection States (Scoped Default Slot)">
-        <div ref="selectionTrack" class="demo-carousel-item-page__track">
+        <div
+          ref="selectionTrack"
+          class="demo-carousel-item-page__track"
+          tabindex="0"
+          aria-label="Carousel slides track"
+        >
           <D1CarouselItem
             class="demo-carousel-item-page__slide"
             :slide="1"
@@ -226,19 +232,21 @@ const toggleExposeSelected = async (): Promise<void> => {
             <DemoBox>Router Link Object (to -> tag a)</DemoBox>
           </D1CarouselItem>
 
-          <D1CarouselItem
-            tag="article"
-            role="listitem"
-            aria-label="Featured promotional slide"
-            :slide="4"
-            :total="5"
-            selected
-          >
-            <DemoBox>Custom tag="article", role="listitem", custom aria-label</DemoBox>
-          </D1CarouselItem>
+          <div role="list" class="demo-carousel-item-page__list-wrap">
+            <D1CarouselItem
+              tag="article"
+              role="listitem"
+              aria-label="Featured promotional slide"
+              :slide="4"
+              :total="5"
+              selected
+            >
+              <DemoBox class="demo-carousel-item-page__box">Custom tag="article", role="listitem", custom aria-label</DemoBox>
+            </D1CarouselItem>
+          </div>
 
           <D1CarouselItem tag="a" :slide="5" :total="5">
-            <DemoBox>Anchor placeholder without a destination</DemoBox>
+            <DemoBox class="demo-carousel-item-page__box">Anchor placeholder without a destination</DemoBox>
           </D1CarouselItem>
         </div>
       </D1Group>
@@ -262,7 +270,7 @@ const toggleExposeSelected = async (): Promise<void> => {
               selected
               :image="slideImagePrimary"
             >
-              <DemoBox class="demo-carousel-item-page__caption">Skeleton slide content</DemoBox>
+              <div class="demo-carousel-item-page__caption">Skeleton slide content</div>
             </D1CarouselItem>
           </div>
         </D1Skeleton>
@@ -288,7 +296,7 @@ const toggleExposeSelected = async (): Promise<void> => {
             @load="handleLoadEvent"
           >
             <div class="demo-carousel-item-page__caption">Enable slide events to use click or Enter</div>
-            <D1Button size="sm" label="Focusable Slide Content"/>
+            <D1Button size="sm" label="Focusable Slide Content" @click="nestedActionCount++"/>
           </D1CarouselItem>
         </div>
         <DemoFlex>
@@ -304,6 +312,7 @@ const toggleExposeSelected = async (): Promise<void> => {
         </DemoFlex>
         <DemoValue label="Event Name" :value="eventName"/>
         <DemoValue label="Event Payload" :value="eventPayload"/>
+        <DemoValue label="Nested Button Clicks" :value="nestedActionCount"/>
         <DemoValue label="Expose Output" :value="exposeOutput"/>
       </D1Group>
 
@@ -312,19 +321,19 @@ const toggleExposeSelected = async (): Promise<void> => {
           <D1CarouselItem/>
           <D1CarouselItem slide="" total="" image=""/>
           <D1CarouselItem :slide="-1" :index="-1" :value="-1.5" selected>
-            <DemoBox>Negative / Decimal (-1, -1.5)</DemoBox>
+            <DemoBox class="demo-carousel-item-page__box">Negative / Decimal (-1, -1.5)</DemoBox>
           </D1CarouselItem>
           <D1CarouselItem slide="A" :total="1" selected>
-            <DemoBox>A</DemoBox>
+            <DemoBox class="demo-carousel-item-page__box">A</DemoBox>
           </D1CarouselItem>
           <D1CarouselItem :slide="2" :total="5" selected>
-            <DemoBox class="demo-carousel-item-page__wrap">
+            <DemoBox class="demo-carousel-item-page__wrap demo-carousel-item-page__box">
               &lt;img src=x onerror=alert(1)&gt; — Tiếng Việt / Кириллица / 🚀
             </DemoBox>
           </D1CarouselItem>
           <DemoBox class="demo-carousel-item-page__narrow" size="sm">
             <D1CarouselItem :slide="3" :total="5" selected>
-              <DemoBox class="demo-carousel-item-page__wrap">
+              <DemoBox class="demo-carousel-item-page__wrap demo-carousel-item-page__box">
                 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
               </DemoBox>
             </D1CarouselItem>
@@ -372,6 +381,15 @@ const toggleExposeSelected = async (): Promise<void> => {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 16px;
+  }
+
+  &__list-wrap {
+    display: flex;
+  }
+
+  &__box {
+    box-sizing: border-box;
+    height: 100%;
   }
 
   &__slide {

@@ -51,7 +51,11 @@ export class Placeholder extends DesignLogicAbstract<
         this.props,
         this.naming,
         this.components,
-        () => ({ align: 'center' }),
+        () => ({
+          align: ActionsInclude.isSecondary(this.props)
+            ? 'right'
+            : 'center'
+        }),
         undefined,
         this.emits
       ]

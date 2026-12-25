@@ -142,6 +142,23 @@ export class Dialog extends ModalAbstract {
   }
 
   /**
+   * Resolves the element ID for the `#title` slot wrapper, avoiding duplicates with Bars or Dialog label.
+   *
+   * Возвращает идентификатор обёртки слота `#title`, избегая дублирования с Bars или заголовком Dialog.
+   * @returns title element ID or undefined / идентификатор заголовка или undefined
+   */
+  override getTitleId(): string | undefined {
+    if (
+      this.props.labelId
+      || LabelInclude.is(this.props, this.getLabelSlots())
+    ) {
+      return undefined
+    }
+
+    return super.getTitleId()
+  }
+
+  /**
    * Renders the dialog description when description text or description slot is provided.
    *
    * Рендерит описание диалогового окна, если задан текст описания или слот description.
@@ -290,6 +307,48 @@ export class Dialog extends ModalAbstract {
     }
 
     return this.props.icon
+  }
+
+  /**
+   * Resolves `aria-describedby` across Bars and Dialog description elements.
+   *
+   * Определяет `aria-describedby` с учётом описания Bars и Dialog.
+   * @returns description element ID or undefined / идентификатор описания или undefined
+   */
+  protected override getAriaDescribedby(): string | undefined {
+    if (this.props.descriptionId) {
+      return this.props.descriptionId
+    }
+
+    if (
+      super.getAriaDescribedby()
+        || DescriptionInclude.is(this.props, this.getDescriptionSlots())
+    ) {
+      return this.descriptionId
+    }
+
+    return undefined
+  }
+
+  /**
+   * Resolves `aria-labelledby` across Bars, `#title` slot, and Dialog label elements.
+   *
+   * Определяет `aria-labelledby` с учётом заголовка Bars, слота `#title` и метки Dialog.
+   * @returns label element ID or undefined / идентификатор заголовка или undefined
+   */
+  protected override getAriaLabelledby(): string | undefined {
+    if (this.props.labelId) {
+      return this.props.labelId
+    }
+
+    if (
+      super.getAriaLabelledby()
+        || LabelInclude.is(this.props, this.getLabelSlots())
+    ) {
+      return this.labelId
+    }
+
+    return undefined
   }
 
   /**

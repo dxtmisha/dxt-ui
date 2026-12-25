@@ -209,6 +209,10 @@ export class Textarea extends DesignLogicAbstract<
    * @returns textarea input bindings / привязки элемента ввода textarea
    */
   get bindsInput(): ConstrBind {
+    const style = this.props.fieldSizing
+      ? { fieldSizing: this.props.fieldSizing }
+      : undefined
+
     return mergeProps(
       this.i('attributes').listForTextarea,
       this.props.textareaAttrs?.inputAttrs ?? {},
@@ -216,7 +220,7 @@ export class Textarea extends DesignLogicAbstract<
         cols: this.props.cols,
         rows: this.props.rows,
         wrap: this.props.wrap,
-        fieldSizing: this.props.fieldSizing
+        style
       })
     )
   }

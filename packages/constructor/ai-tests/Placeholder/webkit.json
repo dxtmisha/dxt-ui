@@ -1,0 +1,873 @@
+{
+  "engine": "webkit",
+  "version": "27.2",
+  "viewportDefault": "1440x900",
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "domLight": {
+    "totalPlaceholders": 12,
+    "cards": [
+      {
+        "index": 0,
+        "testId": "demo-placeholder-basic",
+        "classes": "d1-placeholder d1-placeholder--size--md",
+        "rect": {
+          "width": 594,
+          "height": 512,
+          "scrollWidth": 594,
+          "clientWidth": 594,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "ui-10009",
+          "labelledbyResolves": true,
+          "labelledbyId": "ui-10009",
+          "describedby": "ui-10010",
+          "describedbyResolves": true,
+          "describedbyId": "ui-10010"
+        },
+        "labelText": "No Internet Connection",
+        "descText": "Please check your network settings and try again.",
+        "image": {
+          "rect": {
+            "width": 160,
+            "height": 160
+          },
+          "display": "block",
+          "ariaHidden": null,
+          "role": null,
+          "alt": null
+        },
+        "actions": {
+          "classes": "d1-actions d1-actions--align--center d1-actions--paddingByIndent d1-placeholder__actions",
+          "role": "group",
+          "secondaryDisplay": null,
+          "spacerDisplay": "none",
+          "buttonCount": 2,
+          "buttons": [
+            {
+              "tag": "button",
+              "text": "Retry",
+              "classes": "d1-a--static d1-button d1-button--primary d1-button--size--md d1-button--hasLabelMinWidth d1-actions__item d1-actions__list",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 80,
+              "height": 48,
+              "truncated": false,
+              "meetsTarget24": true,
+              "inSecondary": false
+            },
+            {
+              "tag": "button",
+              "text": "Settings",
+              "classes": "d1-a--static d1-button d1-button--outline d1-button--size--md d1-button--hasLabelMinWidth d1-actions__item d1-actions__list",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 98.8,
+              "height": 48,
+              "truncated": false,
+              "meetsTarget24": true,
+              "inSecondary": false
+            }
+          ]
+        }
+      },
+      {
+        "index": 1,
+        "testId": "demo-placeholder-image",
+        "classes": "d1-placeholder d1-placeholder--size--md",
+        "rect": {
+          "width": 594,
+          "height": 512,
+          "scrollWidth": 594,
+          "clientWidth": 594,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "ui-10013",
+          "labelledbyResolves": true,
+          "labelledbyId": "ui-10013",
+          "describedby": "ui-10014",
+          "describedbyResolves": true,
+          "describedbyId": "ui-10014"
+        },
+        "labelText": "No Files Uploaded",
+        "descText": "Drag documents here or browse your device to get started.",
+        "image": {
+          "rect": {
+            "width": 160,
+            "height": 160
+          },
+          "display": "block",
+          "ariaHidden": null,
+          "role": null,
+          "alt": null
+        },
+        "actions": {
+          "classes": "d1-actions d1-actions--align--center d1-actions--paddingByIndent d1-placeholder__actions",
+          "role": "group",
+          "secondaryDisplay": null,
+          "spacerDisplay": "none",
+          "buttonCount": 1,
+          "buttons": [
+            {
+              "tag": "button",
+              "text": "Upload File",
+              "classes": "d1-a--static d1-button d1-button--primary d1-button--size--md d1-button--hasLabelMinWidth d1-actions__item d1-actions__list",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 119.8,
+              "height": 48,
+              "truncated": false,
+              "meetsTarget24": true,
+              "inSecondary": false
+            }
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "testId": "demo-placeholder-size-sm",
+        "classes": "d1-placeholder d1-placeholder--size--sm",
+        "rect": {
+          "width": 376.67,
+          "height": 392,
+          "scrollWidth": 377,
+          "clientWidth": 377,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "ui-10021",
+          "labelledbyResolves": true,
+          "labelledbyId": "ui-10021",
+          "describedby": "ui-10022",
+          "describedbyResolves": true,
+          "describedbyId": "ui-10022"
+        },
+        "labelText": "Size: sm",
+        "descText": "Illustrative container scaling across size tokens.",
+        "image": {
+          "rect": {
+            "width": 112,
+            "height": 112
+          },
+          "display": "block",
+          "ariaHidden": null,
+          "role": null,
+          "alt": null
+        },
+        "actions": null
+      },
+      {
+        "index": 3,
+        "testId": "demo-placeholder-size-md",
+        "classes": "d1-placeholder d1-placeholder--size--md",
+        "rect": {
+          "width": 376.66,
+          "height": 440,
+          "scrollWidth": 377,
+          "clientWidth": 377,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "ui-10023",
+          "labelledbyResolves": true,
+          "labelledbyId": "ui-10023",
+          "describedby": "ui-10024",
+          "describedbyResolves": true,
+          "describedbyId": "ui-10024"
+        },
+        "labelText": "Size: md",
+        "descText": "Illustrative container scaling across size tokens.",
+        "image": {
+          "rect": {
+            "width": 160,
+            "height": 160
+          },
+          "display": "block",
+          "ariaHidden": null,
+          "role": null,
+          "alt": null
+        },
+        "actions": null
+      },
+      {
+        "index": 4,
+        "testId": "demo-placeholder-size-lg",
+        "classes": "d1-placeholder d1-placeholder--size--lg",
+        "rect": {
+          "width": 376.67,
+          "height": 520,
+          "scrollWidth": 377,
+          "clientWidth": 377,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "ui-10025",
+          "labelledbyResolves": true,
+          "labelledbyId": "ui-10025",
+          "describedby": "ui-10026",
+          "describedbyResolves": true,
+          "describedbyId": "ui-10026"
+        },
+        "labelText": "Size: lg",
+        "descText": "Illustrative container scaling across size tokens.",
+        "image": {
+          "rect": {
+            "width": 240,
+            "height": 240
+          },
+          "display": "block",
+          "ariaHidden": null,
+          "role": null,
+          "alt": null
+        },
+        "actions": null
+      },
+      {
+        "index": 5,
+        "testId": "demo-placeholder-events",
+        "classes": "d1-placeholder d1-placeholder--size--md",
+        "rect": {
+          "width": 1246,
+          "height": 512,
+          "scrollWidth": 1246,
+          "clientWidth": 1246,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "demo-placeholder-session-label",
+          "labelledbyResolves": true,
+          "labelledbyId": "demo-placeholder-session-label",
+          "describedby": "demo-placeholder-session-desc",
+          "describedbyResolves": true,
+          "describedbyId": "demo-placeholder-session-desc"
+        },
+        "labelText": "Session Expired",
+        "descText": "Sign in again to continue working on this document.",
+        "image": {
+          "rect": {
+            "width": 160,
+            "height": 160
+          },
+          "display": "block",
+          "ariaHidden": null,
+          "role": null,
+          "alt": null
+        },
+        "actions": {
+          "classes": "d1-actions d1-actions--align--right d1-actions--paddingByIndent demo-placeholder-actions-extra d1-placeholder__actions",
+          "role": "group",
+          "secondaryDisplay": "flex",
+          "spacerDisplay": "block",
+          "buttonCount": 2,
+          "buttons": [
+            {
+              "tag": "button",
+              "text": "Help Center",
+              "classes": "d1-a--static d1-button d1-button--inverse d1-button--text d1-button--size--md d1-button--hasLabelMinWidth d1-actions__item d1-actions__secondary",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 110.69,
+              "height": 48,
+              "truncated": false,
+              "meetsTarget24": true,
+              "inSecondary": true
+            },
+            {
+              "tag": "button",
+              "text": "Sign In",
+              "classes": "d1-a--static d1-button d1-button--primary d1-button--size--md d1-button--hasLabelMinWidth d1-actions__item d1-actions__list",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 88.58,
+              "height": 48,
+              "truncated": false,
+              "meetsTarget24": true,
+              "inSecondary": false
+            }
+          ]
+        }
+      },
+      {
+        "index": 6,
+        "testId": "demo-placeholder-slots",
+        "classes": "d1-placeholder d1-placeholder--size--md",
+        "rect": {
+          "width": 1246,
+          "height": 568,
+          "scrollWidth": 1246,
+          "clientWidth": 1246,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "ui-10036",
+          "labelledbyResolves": true,
+          "labelledbyId": "ui-10036",
+          "describedby": "ui-10037",
+          "describedbyResolves": true,
+          "describedbyId": "ui-10037"
+        },
+        "labelText": "Custom Default Slot Label",
+        "descText": "Custom description provided via the #description slot.",
+        "image": {
+          "rect": {
+            "width": 160,
+            "height": 160
+          },
+          "display": "block",
+          "ariaHidden": null,
+          "role": null,
+          "alt": null
+        },
+        "actions": {
+          "classes": "d1-actions d1-actions--align--center d1-actions--paddingByIndent d1-placeholder__actions",
+          "role": "group",
+          "secondaryDisplay": null,
+          "spacerDisplay": "none",
+          "buttonCount": 1,
+          "buttons": [
+            {
+              "tag": "button",
+              "text": "Create Item",
+              "classes": "d1-a--static d1-button d1-button--primary d1-button--size--md d1-button--hasLabelMinWidth d1-actions__item d1-actions__list",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 123.44,
+              "height": 48,
+              "truncated": false,
+              "meetsTarget24": true,
+              "inSecondary": false
+            }
+          ]
+        }
+      },
+      {
+        "index": 7,
+        "testId": "demo-placeholder-empty",
+        "classes": "d1-placeholder d1-placeholder--size--md",
+        "rect": {
+          "width": 376.67,
+          "height": 192,
+          "scrollWidth": 377,
+          "clientWidth": 377,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": null,
+          "labelledbyResolves": null,
+          "labelledbyId": null,
+          "describedby": null,
+          "describedbyResolves": null,
+          "describedbyId": null
+        },
+        "labelText": null,
+        "descText": null,
+        "image": null,
+        "actions": null
+      },
+      {
+        "index": 8,
+        "testId": "demo-placeholder-zero",
+        "classes": "d1-placeholder d1-placeholder--size--md",
+        "rect": {
+          "width": 376.66,
+          "height": 252,
+          "scrollWidth": 377,
+          "clientWidth": 377,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "ui-10041",
+          "labelledbyResolves": true,
+          "labelledbyId": "ui-10041",
+          "describedby": "ui-10042",
+          "describedbyResolves": true,
+          "describedbyId": "ui-10042"
+        },
+        "labelText": "0",
+        "descText": "0",
+        "image": null,
+        "actions": null
+      },
+      {
+        "index": 9,
+        "testId": "demo-placeholder-unicode",
+        "classes": "d1-placeholder d1-placeholder--size--md",
+        "rect": {
+          "width": 376.67,
+          "height": 276,
+          "scrollWidth": 377,
+          "clientWidth": 377,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "ui-10043",
+          "labelledbyResolves": true,
+          "labelledbyId": "ui-10043",
+          "describedby": "ui-10044",
+          "describedbyResolves": true,
+          "describedbyId": "ui-10044"
+        },
+        "labelText": "Tiếng Việt • Кириллица 🚀",
+        "descText": "<script>alert('xss')</script> — <img src=x onerror=alert(1)>",
+        "image": null,
+        "actions": null
+      },
+      {
+        "index": 10,
+        "testId": "demo-placeholder-narrow",
+        "classes": "d1-placeholder d1-placeholder--size--md",
+        "rect": {
+          "width": 246,
+          "height": 664,
+          "scrollWidth": 246,
+          "clientWidth": 246,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "ui-10045",
+          "labelledbyResolves": true,
+          "labelledbyId": "ui-10045",
+          "describedby": "ui-10046",
+          "describedbyResolves": true,
+          "describedbyId": "ui-10046"
+        },
+        "labelText": "SuperLongUnbrokenPlaceholderHeadingWithoutSpaces1234567890",
+        "descText": "Long multi-sentence placeholder description verifying text wrapping and action alignment inside a narrow 280px container.",
+        "image": {
+          "rect": {
+            "width": 160,
+            "height": 160
+          },
+          "display": "block",
+          "ariaHidden": null,
+          "role": null,
+          "alt": null
+        },
+        "actions": {
+          "classes": "d1-actions d1-actions--align--center d1-actions--paddingByIndent d1-placeholder__actions",
+          "role": "group",
+          "secondaryDisplay": null,
+          "spacerDisplay": "none",
+          "buttonCount": 1,
+          "buttons": [
+            {
+              "tag": "button",
+              "text": "Acknowledge",
+              "classes": "d1-a--static d1-button d1-button--primary d1-button--size--md d1-button--hasLabelMinWidth d1-actions__item d1-actions__list",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 136.5,
+              "height": 48,
+              "truncated": false,
+              "meetsTarget24": true,
+              "inSecondary": false
+            }
+          ]
+        }
+      },
+      {
+        "index": 11,
+        "testId": "idx-11",
+        "classes": "d1-placeholder d1-placeholder--size--md",
+        "rect": {
+          "width": 1246,
+          "height": 440,
+          "scrollWidth": 1246,
+          "clientWidth": 1246,
+          "overflowX": false
+        },
+        "style": {
+          "flexDirection": "column",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "textAlign": "center",
+          "gap": "8px"
+        },
+        "aria": {
+          "labelledby": "ui-10051",
+          "labelledbyResolves": true,
+          "labelledbyId": "ui-10051",
+          "describedby": "ui-10052",
+          "describedbyResolves": true,
+          "describedbyId": "ui-10052"
+        },
+        "labelText": "Lifecycle Ready",
+        "descText": "Mounted and unmounted cleanly via v-if.",
+        "image": {
+          "rect": {
+            "width": 160,
+            "height": 160
+          },
+          "display": "block",
+          "ariaHidden": null,
+          "role": null,
+          "alt": null
+        },
+        "actions": null
+      }
+    ],
+    "demoCards": [
+      {
+        "testId": "demo-placeholder-basic",
+        "width": 628,
+        "scrollWidth": 626,
+        "clientWidth": 626,
+        "overflowX": false
+      },
+      {
+        "testId": "demo-placeholder-image",
+        "width": 628,
+        "scrollWidth": 626,
+        "clientWidth": 626,
+        "overflowX": false
+      },
+      {
+        "testId": "demo-placeholder-size-sm",
+        "width": 410.67,
+        "scrollWidth": 409,
+        "clientWidth": 409,
+        "overflowX": false
+      },
+      {
+        "testId": "demo-placeholder-size-md",
+        "width": 410.66,
+        "scrollWidth": 409,
+        "clientWidth": 409,
+        "overflowX": false
+      },
+      {
+        "testId": "demo-placeholder-size-lg",
+        "width": 410.67,
+        "scrollWidth": 409,
+        "clientWidth": 409,
+        "overflowX": false
+      },
+      {
+        "testId": "demo-placeholder-empty",
+        "width": 410.67,
+        "scrollWidth": 409,
+        "clientWidth": 409,
+        "overflowX": false
+      },
+      {
+        "testId": "demo-placeholder-zero",
+        "width": 410.66,
+        "scrollWidth": 409,
+        "clientWidth": 409,
+        "overflowX": false
+      },
+      {
+        "testId": "demo-placeholder-unicode",
+        "width": 410.67,
+        "scrollWidth": 409,
+        "clientWidth": 409,
+        "overflowX": false
+      }
+    ],
+    "xssScripts": 0
+  },
+  "retrySettingsGap": {
+    "first": {
+      "text": "Retry",
+      "right": 380.59,
+      "left": 300.59
+    },
+    "second": {
+      "text": "Settings",
+      "right": 487.39,
+      "left": 388.59
+    },
+    "horizontalGap": 8,
+    "actionsGap": "normal"
+  },
+  "eventsHtml": "<div data-testid=\"demo-placeholder-events\" aria-labelledby=\"demo-placeholder-session-label\" aria-describedby=\"demo-placeholder-session-desc\" class=\"d1-placeholder d1-placeholder--size--md\" style=\"\"><div class=\"d1-placeholder__image\"><span class=\"d1-image--type--image d1-image--background notranslate d1-image d1-placeholder__image\" translate=\"no\" role=\"img\" aria-hidden=\"true\" style=\"background-image:url(&quot;data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2224%22%20fill%3D%22%23e0e7ff%22%2F%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2232%22%20fill%3D%22%234f46e5%22%2F%3E%3C%2Fsvg%3E&quot;);background-position-x:center;background-position-y:center;\"></span></div><span id=\"demo-placeholder-session-label\" class=\"d1-placeholder__label\">Session Expired</span><div id=\"demo-placeholder-session-desc\" class=\"d1-placeholder__description\">Sign in again to continue working on this document.</div><div role=\"group\" aria-label=\"Actions\" class=\"d1-actions d1-actions--align--right d1-actions--paddingByIndent demo-placeholder-actions-extra d1-placeholder__actions\" style=\"\"><button type=\"button\" data-value=\"help\" class=\"d1-a--static d1-button d1-button--inverse d1-button--text d1-button--size--md d1-button--hasLabelMinWidth d1-actions__item d1-actions__secondary\" style=\"\"><span id=\"ui-10032\" class=\"d1-button__label\">Help Center</span><span class=\"d1-ripple d1-button__ripple\" style=\"\" aria-hidden=\"true\"></span></button><div class=\"d1-actions__spacer\"></div><button type=\"button\" data-value=\"sign-in\" class=\"d1-a--static d1-button d1-button--primary d1-button--size--md d1-button--hasLabelMinWidth d1-actions__item d1-actions__list\" style=\"\"><span id=\"ui-10033\" class=\"d1-button__label\">Sign In</span><span class=\"d1-ripple d1-button__ripple\" style=\"\" aria-hidden=\"true\"></span></button></div></div>",
+  "readoutsInitial": {
+    "hasSignIn": true,
+    "hasHelpCenterText": true,
+    "eventsSectionText": "Actions, Secondary List, Dynamic Hide & Events\nHide Actions\nactionsHide: false\neventName: load\neventPayload: image loaded\nSession Expired\nSign in again to continue working on this document.\nHelp Center\nSign In"
+  },
+  "sizeResults": [
+    {
+      "clicked": "sm",
+      "readout": "sm"
+    },
+    {
+      "clicked": "lg",
+      "readout": "lg"
+    },
+    {
+      "clicked": "md",
+      "readout": "md"
+    }
+  ],
+  "afterHelpCenter": "Actions, Secondary List, Dynamic Hide & Events\nHide Actions\nactionsHide: false\neventName: actionsLite\neventPayload: {\"eventType\":\"click\",\"value\":\"help\",\"type\":\"click\"}\nSession Expired\nSign in again to continue working on this document.\nHelp Center\nSign In",
+  "afterSignIn": "Actions, Secondary List, Dynamic Hide & Events\nHide Actions\nactionsHide: false\neventName: actionsLite\neventPayload: {\"eventType\":\"click\",\"value\":\"sign-in\",\"type\":\"click\"}\nSession Expired\nSign in again to continue working on this document.\nHelp Center\nSign In",
+  "afterHide": {
+    "buttonCount": 0,
+    "showBtnVisible": true,
+    "actionsContainerExists": false
+  },
+  "afterShow": {
+    "helpCenterVisible": true,
+    "signInVisible": true
+  },
+  "afterUnmount": {
+    "lifecycleExists": false,
+    "mountedText": "false"
+  },
+  "afterMount": {
+    "lifecycleExists": false,
+    "mountedText": "true"
+  },
+  "tabFocus": {
+    "tag": "BODY",
+    "text": "Theme: LightDirection: LTRBackarrow_backPlaceholderComponent for displaying warnings, empty states, or informative placeholdersBasic Empty & Error Stateswifi_offNo Internet ConnectionPlease check your network settings and try again.RetrySettingsNo Files UploadedDrag documents here or browse your device to get started.Upload FileSizes (sm, md, lg)smmdlgsize: mdSize: smIllustrative container scaling across size tokens.Size: mdIllustrative container scaling across size tokens.Size: lgIllustrative container scaling across size tokens.Actions, Secondary List, Dynamic Hide & EventsHide ActionsactionsHide: falseeventName: actionsLiteeventPayload: {\"eventType\":\"click\",\"value\":\"sign-in\",\"type\":\"click\"}Session ExpiredSign in again to continue working on this document.Help CenterSign InSlots (#default, #description, #context)inboxCustom Default Slot LabelCustom description provided via the #description slot.Additional #context slot blockCreate ItemBoundary, Accessibility & Edge Cases00Tiếng Việt • Кириллица 🚀<script>alert('xss')</script> — <img src=x onerror=alert(1)>warningSuperLongUnbrokenPlaceholderHeadingWithoutSpaces1234567890Long multi-sentence placeholder description verifying text wrapping and action alignment inside a narrow 280px container.AcknowledgeSSR & LifecycleUnmount PlaceholderMounted: truecheck_circleLifecycle ReadyMounted and unmounted cleanly via v-if.",
+    "matchesFocusVisible": false,
+    "outlineStyle": "none",
+    "outlineWidth": "3px",
+    "outlineColor": "rgba(2, 6, 23, 0.8)",
+    "outlineOffset": "0px",
+    "boxShadow": "none"
+  },
+  "optionTabFocus": {
+    "tag": "BUTTON",
+    "text": "Settings",
+    "matchesFocusVisible": true,
+    "outlineWidth": "4px"
+  },
+  "helpToSignInTab": "Sign In",
+  "signInBackToHelpTab": "Help Center",
+  "afterHelpEnter": "{\"eventType\":\"click\",\"value\":\"help\",\"type\":\"click\"}",
+  "afterHelpSpace": "{\"eventType\":\"click\",\"value\":\"help\",\"type\":\"click\"}",
+  "focusStyleDirect": {
+    "matchesFocusVisible": true,
+    "outlineStyle": "solid",
+    "outlineWidth": "4px",
+    "outlineColor": "rgba(30, 64, 175, 0.72)"
+  },
+  "afterSpace": "{\"eventType\":\"click\",\"value\":\"sign-in\",\"type\":\"click\"}",
+  "axeLight": {
+    "label": "webkit-light",
+    "pageViolations": [
+      {
+        "id": "document-title",
+        "impact": "serious",
+        "help": "Documents must have <title> element to aid in navigation",
+        "nodes": [
+          {
+            "target": [
+              "html"
+            ],
+            "failureSummary": "Fix any of the following:\n  Document does not have a non-empty <title> element"
+          }
+        ]
+      }
+    ],
+    "placeholderViolations": [],
+    "placeholderIncomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "impact": "serious",
+        "help": "Elements must only use permitted ARIA attributes",
+        "count": 11
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "count": 7
+      }
+    ]
+  },
+  "darkModeOk": true,
+  "darkColors": null,
+  "axeDark": {
+    "label": "webkit-dark",
+    "pageViolations": [
+      {
+        "id": "document-title",
+        "impact": "serious",
+        "help": "Documents must have <title> element to aid in navigation",
+        "nodes": [
+          {
+            "target": [
+              "html"
+            ],
+            "failureSummary": "Fix any of the following:\n  Document does not have a non-empty <title> element"
+          }
+        ]
+      }
+    ],
+    "placeholderViolations": [],
+    "placeholderIncomplete": [
+      {
+        "id": "aria-prohibited-attr",
+        "impact": "serious",
+        "help": "Elements must only use permitted ARIA attributes",
+        "count": 11
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "count": 7
+      }
+    ]
+  },
+  "rtlResult": {
+    "docOverflowX": false,
+    "basicDir": "rtl",
+    "basicTextAlign": "center",
+    "slotsDir": "rtl",
+    "slotsTextAlign": "center",
+    "eventsButtonsRtl": [
+      {
+        "text": "Help Center",
+        "x": 716.95
+      },
+      {
+        "text": "Sign In",
+        "x": 612.38
+      }
+    ]
+  },
+  "responsive": [
+    {
+      "viewport": "1920x1080",
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "docOverflowX": false,
+      "placeholderOverflows": 0,
+      "clippedButtons": 0
+    },
+    {
+      "viewport": "1440x900",
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "docOverflowX": false,
+      "placeholderOverflows": 0,
+      "clippedButtons": 0
+    },
+    {
+      "viewport": "1024x768",
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "docOverflowX": false,
+      "placeholderOverflows": 0,
+      "clippedButtons": 0
+    },
+    {
+      "viewport": "768x1024",
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "docOverflowX": false,
+      "placeholderOverflows": 0,
+      "clippedButtons": 0
+    },
+    {
+      "viewport": "375x812",
+      "innerWidth": 375,
+      "scrollWidth": 375,
+      "docOverflowX": false,
+      "placeholderOverflows": 0,
+      "clippedButtons": 0
+    },
+    {
+      "viewport": "320x568",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "docOverflowX": false,
+      "placeholderOverflows": 0,
+      "clippedButtons": 0
+    }
+  ],
+  "wcagTextSpacing": {
+    "docOverflowX": false,
+    "narrowCardOverflowX": false
+  },
+  "forcedColors": null,
+  "reducedMotion": null,
+  "zoom200": null,
+  "offlineHideOk": true
+}

@@ -23,6 +23,6 @@
   }
 
   &__space {
-    @include ui.flexDynamic
+    @include ui.flexDynamic;
   }
 }

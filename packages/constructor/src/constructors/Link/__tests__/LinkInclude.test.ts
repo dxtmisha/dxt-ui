@@ -35,6 +35,12 @@ describe('LinkInclude (isolated class)', () => {
       props.linkAttrs = { iconTrailing: 'arrow_forward' }
       expect(include.is).toBe(true)
 
+      props.linkAttrs = { label: '' }
+      expect(include.is).toBe(false)
+
+      props.linkAttrs = { icon: '', iconTrailing: '' }
+      expect(include.is).toBe(false)
+
       props.linkAttrs = {}
       expect(include.is).toBe(false)
     })

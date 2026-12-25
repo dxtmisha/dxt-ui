@@ -255,6 +255,12 @@ export const CheckboxTestSelected: Story = {
       await expect(inputs[3].checked).toBe(true)
       await expect(card).toHaveTextContent('Selected: beta | ModelSelected: second')
     })
+
+    await userEvent.click(inputs[1])
+    await waitFor(async () => {
+      await expect(inputs[1].checked).toBe(false)
+      await expect(card).toHaveTextContent('Selected: none | ModelSelected: second')
+    })
   }
 }
 export const CheckboxTestLayoutAndBoundaries: Story = {
@@ -358,8 +364,8 @@ export const CheckboxTestCombinationsAndAttributes: Story = {
 
     const adaptiveInput = items[2].querySelector<HTMLInputElement>('input[type="checkbox"]')
     await expect(items[2]).toHaveClass('d1-checkbox--adaptive--rightAlways')
-    await expect(items[2]).toHaveAttribute('aria-labelledby', 'story-cb-label')
-    await expect(items[2]).toHaveAttribute('aria-describedby', 'story-cb-desc')
+    await expect(adaptiveInput).toHaveAttribute('aria-labelledby', 'story-cb-label')
+    await expect(adaptiveInput).toHaveAttribute('aria-describedby', 'story-cb-desc')
     await expect(adaptiveInput).toHaveAttribute('tabindex', '1')
     await expect(adaptiveInput).toHaveAttribute('data-custom', 'checkbox-input')
 
@@ -369,6 +375,8 @@ export const CheckboxTestCombinationsAndAttributes: Story = {
 
     const indeterminateInput = items[4].querySelector<HTMLInputElement>('input[type="checkbox"]')
     await expect(indeterminateInput?.checked).toBe(true)
+    await expect(indeterminateInput?.indeterminate).toBe(true)
+    await expect(indeterminateInput).toHaveAttribute('aria-checked', 'mixed')
   }
 }
 // :story-items [!] System label / Системная метка

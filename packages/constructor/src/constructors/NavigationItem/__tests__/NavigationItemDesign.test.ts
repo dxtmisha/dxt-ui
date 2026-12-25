@@ -179,6 +179,9 @@ describe('NavigationItemDesign', () => {
     cleanups.push(() => app.unmount())
 
     await nextTick()
+    const controlBox = host.querySelector('.d1-navigationItem__control')
+    expect(controlBox?.getAttribute('aria-hidden')).toBe('true')
+    expect(controlBox?.hasAttribute('inert')).toBe(true)
     expect(host.querySelector('.d1-navigationItem__control .mock-checkbox')?.getAttribute('data-checked')).toBe('true')
 
     props.selectionStyle = 'radio'

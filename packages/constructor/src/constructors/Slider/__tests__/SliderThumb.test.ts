@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 import { ModelValueInclude } from '../../../classes/ModelValueInclude'
+import { TextInclude } from '../../../classes/TextInclude'
 import type { SliderValueType } from '../basicTypes'
 import { SliderFocus } from '../SliderFocus'
 import { SliderMarks } from '../SliderMarks'
@@ -14,6 +15,10 @@ import type { SliderProps } from '../props'
 class ConcreteSliderThumb extends SliderThumb {
   get mark(): number {
     return 50
+  }
+
+  get rangeName(): string | undefined {
+    return undefined
   }
 
   get value(): number {
@@ -38,7 +43,7 @@ function createConcreteSliderThumb(propsOverrides: Partial<SliderProps> = {}) {
   const model = new ModelValueInclude<SliderValueType>('modelValue', undefined, undefined, ref(50))
   const value = new SliderValue(props, () => focus, () => marks, () => marksData, () => model)
 
-  const thumb = new ConcreteSliderThumb(props, () => marks, () => marksData, () => value)
+  const thumb = new ConcreteSliderThumb(props, () => marks, () => marksData, () => value, () => new TextInclude(props))
 
   return { thumb }
 }
@@ -88,6 +93,10 @@ describe('SliderThumb', () => {
       'aria-readonly': 'true',
       'aria-valuetext': 'Halfway'
     })
+
+    const namedThumb = createConcreteSliderThumb({ ariaLabel: 'Volume' }).thumb
+    expect(namedThumb.accessibleName).toBe('Volume')
+    expect(namedThumb.aria['aria-label']).toBe('Volume')
   })
 
   it('should return undefined element and rectangle initially, then reflect assigned DOM element', () => {
@@ -120,5 +129,17 @@ describe('SliderThumb', () => {
     thumb.focus()
 
     expect(focusSpy).toHaveBeenCalledOnce()
+  })
+
+  it('should pass focus options to the element', () => {
+    const { thumb } = createConcreteSliderThumb()
+
+    const buttonElement = document.createElement('button')
+    const focusSpy = vi.spyOn(buttonElement, 'focus')
+
+    thumb.element.value = buttonElement
+    thumb.focus({ focusVisible: false })
+
+    expect(focusSpy).toHaveBeenCalledWith({ focusVisible: false })
   })
 })

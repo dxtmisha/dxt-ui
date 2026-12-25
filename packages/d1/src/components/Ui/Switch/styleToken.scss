@@ -18,7 +18,7 @@
     --d1-switch-comp-item-width: var(--d1-ref-spacing-10);
     --d1-switch-comp-item-height: var(--d1-ref-spacing-10);
     --d1-switch-comp-required-color: var(--d1-sys-palette-error);
-    --d1-switch-comp-required-colorOpacity: var(--d1-sys-opacity-surface-high);
+    --d1-switch-comp-required-colorOpacity: var(--d1-sys-opacity-primary-high);
     
     &__body {
       gap: var(--d1-sys-spacing-md);
@@ -260,11 +260,7 @@
       }
     }
     
-    &__input:focus ~ * {
-      --d1-switch-linkfocus: var(--d1-switch-focus);
-    }
-    
-    &__input:checked ~ * {
+    &__input:checked ~ *, &__input[type="checkbox"]:indeterminate ~ * {
       --d1-switch-comp-backgroundColor: var(--d1-switch-comp-checked-backgroundColor);
       
       & .d1-switch__icon {
@@ -287,6 +283,21 @@
       & .d1-switch__icon {
         @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
         @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-disabled)});
+      }
+    }
+    
+    &:has(input:focus-visible), &--focus {
+      & .d1-switch__item {
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.backgroundColor('init');
+      }
+      
+      & .d1-switch__track {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+        outline-offset: var(--d1-ref-spacing-2px);
       }
     }
   }

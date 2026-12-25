@@ -23,7 +23,9 @@ export class EnabledInclude {
     protected readonly props: EnabledProps & {
       /** Dynamic interactive state / Динамическое интерактивное состояние */
       dynamic?: boolean
+      /** Route location for navigation / Маршрут для навигации */
       to?: unknown
+      /** External link URL / URL внешней ссылки */
       href?: string
     },
     protected readonly progress?: () => ProgressInclude | undefined

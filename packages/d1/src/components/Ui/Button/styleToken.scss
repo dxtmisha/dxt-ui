@@ -409,7 +409,7 @@
     }
     
     &--secondary {
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
@@ -420,14 +420,14 @@
       }
       
       &.d1-button--selected {
-        @include ui.color(#{var(--d1-sys-palette-primaryVariant)});
+        @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
         
         @include ui.paletteBackground(#{var(--d1-sys-palette-primaryVariant)});
       }
     }
     
     &--outline {
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       
       &::after {
@@ -463,7 +463,7 @@
       }
       
       &.d1-button--selected {
-        @include ui.color(#{var(--d1-sys-palette-primaryVariant)});
+        @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
         
         @include ui.paletteBorder(#{var(--d1-sys-palette-primaryVariant)});
       }
@@ -472,7 +472,7 @@
     &--text {
       --d1-button-compressed: .64;
       
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       
       &::after {
@@ -503,7 +503,7 @@
       }
       
       &.d1-button--selected {
-        @include ui.color(#{var(--d1-sys-palette-primaryVariant)});
+        @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
       }
       
       @media screen and (max-width: calc(768px - 1px)) {

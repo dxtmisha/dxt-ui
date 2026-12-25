@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { FieldValidationItem } from '@dxtmisha/constructor'
+import type { FormElementsValues, FormExpose } from '@dxtmisha/constructor/Form'
 import type { InputSearchExpose } from '@dxtmisha/constructor/InputSearch'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
@@ -23,8 +24,38 @@ const getSearchPlaceholder = (): string => 'Callback placeholder...'
 const formValue = ref<string>('')
 const formStatus = ref<string>('Not submitted')
 
+const d1FormRef = ref<FormExpose>()
+const d1FormValues = ref<FormElementsValues>({
+  d1Search: ''
+})
+const d1FormStatus = ref<string>('Not submitted')
+
+const handleD1FormSubmit = (): void => {
+  if (!d1FormRef.value?.checkValidity()) {
+    d1FormStatus.value = 'D1Form invalid (blocked)'
+    return
+  }
+
+  d1FormStatus.value = `D1Form valid: ${JSON.stringify(d1FormRef.value.getValues())}`
+}
+
+const handleD1FormReset = (): void => {
+  d1FormRef.value?.reset()
+  d1FormStatus.value = 'D1Form reset'
+}
+
 const searchRef = ref<InputSearchExpose>()
 const exposeOutput = ref<string>('No expose action executed yet')
+
+const handleFocusExposed = (): void => {
+  searchRef.value?.toFocus()
+  const activeElement = typeof document !== 'undefined' ? document.activeElement : null
+  exposeOutput.value = JSON.stringify({
+    action: 'toFocus',
+    focusedInput: activeElement?.tagName === 'INPUT',
+    activeType: activeElement?.getAttribute('type') ?? null
+  })
+}
 
 const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
@@ -62,6 +93,24 @@ const handleReadExposed = (): void => {
   <DemoLinkBlack/>
   <D1Page label="InputSearch">
     <D1Section class="demo-input-search-page" description="Search input field component with debouncing, minimum query length, and clear button support">
+      <D1Group label="Appearances, Palettes & Layout">
+        <DemoFlex>
+          <DemoBox><D1InputSearch label="Classic (default)" value="Classic search"/></DemoBox>
+          <DemoBox><D1InputSearch label="Filled" filled value="Filled search"/></DemoBox>
+          <DemoBox><D1InputSearch label="Outlined" outlined value="Outlined search"/></DemoBox>
+          <DemoBox><D1InputSearch label="Tonal" tonal value="Tonal search"/></DemoBox>
+          <DemoBox><D1InputSearch label="Boxed" boxed value="Boxed search"/></DemoBox>
+          <DemoBox><D1InputSearch label="Basic" basic value="Basic search"/></DemoBox>
+          <DemoBox><D1InputSearch label="Palette Blue" outlined palette="blue" value="Blue"/></DemoBox>
+          <DemoBox><D1InputSearch label="Palette Emerald" tonal palette="emerald" value="Emerald"/></DemoBox>
+          <DemoBox><D1InputSearch label="Palette Red" outlined palette="red" value="Red"/></DemoBox>
+          <DemoBox><D1InputSearch label="Custom Width (260px)" width="260px" value="260px width"/></DemoBox>
+        </DemoFlex>
+        <DemoBox>
+          <D1InputSearch label="Block Width" block value="Full width block search"/>
+        </DemoBox>
+      </D1Group>
+
       <D1Group label="Basic (Interactive v-model)">
         <DemoFlex>
           <D1Button label="Set Query" @click="valueBasic = 'Typography tokens'"/>
@@ -87,6 +136,10 @@ const handleReadExposed = (): void => {
               text-search="Type 3+ characters or press Enter..."
               helper-message="Shows loading spinner while waiting; Enter triggers immediately"
             />
+            <DemoFlex>
+              <D1Button label="Set External" outline @click="valueDebounced = 'External query'"/>
+              <D1Button label="Clear External" outline @click="valueDebounced = ''"/>
+            </DemoFlex>
             <DemoValue :value="valueDebounced" label="Debounced model"/>
           </DemoBox>
           <DemoBox>
@@ -155,6 +208,24 @@ const handleReadExposed = (): void => {
               force-show-message
             />
           </DemoBox>
+          <DemoBox>
+            <D1InputSearch
+              label="Warning Message"
+              warning
+              warning-message="Broad query may return many results"
+              value="all"
+            />
+          </DemoBox>
+          <DemoBox>
+            <D1InputSearch
+              label="Counter & Maxlength"
+              counter-show
+              :maxlength="32"
+              :delay="0"
+              value="hello"
+              helper-message="Displays counter and maxlength limit"
+            />
+          </DemoBox>
         </DemoFlex>
 
         <D1Skeleton :active="isDynamicSkeleton">
@@ -217,12 +288,33 @@ const handleReadExposed = (): void => {
           </DemoFlex>
         </form>
         <DemoValue :value="formStatus" label="Form status"/>
+
+        <D1Form
+          ref="d1FormRef"
+          v-model="d1FormValues"
+          @submit.prevent="handleD1FormSubmit"
+        >
+          <D1InputSearch
+            name="d1Search"
+            label="D1Form Search (required, min 3)"
+            required
+            :minlength="3"
+            :delay="0"
+          />
+          <DemoFlex>
+            <D1Button type="submit" label="Submit D1Form"/>
+            <D1Button type="button" label="Reset D1Form" outline @click="handleD1FormReset"/>
+          </DemoFlex>
+        </D1Form>
+        <DemoValue :value="d1FormStatus" label="D1Form Status"/>
+        <DemoValue :value="d1FormValues" label="D1Form Values"/>
       </D1Group>
 
       <D1Group label="Programmatic Control (Expose)">
         <DemoFlex>
           <D1Button label="setValue('Programmatic')" @click="searchRef?.setValue('Programmatic'); handleReadExposed()"/>
           <D1Button label="clear()" outline @click="searchRef?.clear(); handleReadExposed()"/>
+          <D1Button label="toFocus()" outline @click="handleFocusExposed"/>
           <D1Button label="Read Expose" outline @click="handleReadExposed"/>
         </DemoFlex>
         <D1InputSearch

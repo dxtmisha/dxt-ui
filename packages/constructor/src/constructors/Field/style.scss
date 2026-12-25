@@ -280,6 +280,8 @@
       }
 
       &__input {
+        flex-shrink: 0;
+        max-width: 100%;
         visibility: hidden;
         opacity: 0;
         @include ui.truncate;
@@ -385,7 +387,7 @@
     @extend #{$this}--isValue;
   }
 
-  &:has(input:focus-visible) {
+  &:has(input:focus-visible, textarea:focus-visible, select:focus-visible) {
     @include ui.subclass('body') {
       outline-width: ui.v('??focusWithin.outlineWidth');
       @include ui.outlineColor(ui.v('??focusWithin.outlineColor'), ui.v('??focusWithin.outlineOpacity'));
@@ -409,6 +411,10 @@
   &--show {
     transition-timing-function: linear;
     transition-duration: ui.v('d.sys.transitionDuration.standard');
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+    }
 
     @include ui.subclass('body') {
       &__title {

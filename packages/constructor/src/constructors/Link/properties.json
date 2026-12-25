@@ -3,7 +3,7 @@
     "_type": "var"
   },
   "border-radius": "0",
-  "transition-property": "grid-template-columns, background-color, background-image, border, box-shadow",
+  "transition-property": "color, text-decoration-color",
   "transition-duration": "{d.sys.transitionDuration.fade.enter}",
   "transition-function": "{d.sys.transitionFunction.standard}",
   "#label": {},

@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { type ConstrEmit, DesignName } from '@dxtmisha/functional'
 import { EnabledInclude } from '../../../classes/EnabledInclude'
 import { ModelValueInclude } from '../../../classes/ModelValueInclude'
+import { TextInclude } from '../../../classes/TextInclude'
 import { SliderFocusType, type SliderValueType } from '../basicTypes'
 import { SliderDragEvent } from '../SliderDragEvent'
 import { SliderElement } from '../SliderElement'
@@ -15,6 +16,7 @@ import { SliderMarks } from '../SliderMarks'
 import { SliderMarksData } from '../SliderMarksData'
 import { SliderThumbMax } from '../SliderThumbMax'
 import { SliderThumbMin } from '../SliderThumbMin'
+import { SliderTouch } from '../SliderTouch'
 import { SliderValue } from '../SliderValue'
 import type { SliderProps } from '../props'
 import type { SliderEmits } from '../types'
@@ -30,8 +32,8 @@ function createSliderEvent(initialValue: SliderValueType = 50, props: Partial<Sl
   const model = new ModelValueInclude<SliderValueType>('value', undefined, undefined, ref(initialValue))
   const value = new SliderValue(fullProps, () => focus, () => marks, () => marksData, () => model)
 
-  const minElement = new SliderThumbMin(fullProps, () => marks, () => marksData, () => value)
-  const maxElement = new SliderThumbMax(fullProps, () => marks, () => marksData, () => value)
+  const minElement = new SliderThumbMin(fullProps, () => marks, () => marksData, () => value, () => new TextInclude(fullProps))
+  const maxElement = new SliderThumbMax(fullProps, () => marks, () => marksData, () => value, () => new TextInclude(fullProps))
 
   const elementRef = ref<HTMLElement | undefined>(undefined)
   const sliderElement = new SliderElement(fullProps, elementRef, () => maxElement, () => minElement)
@@ -54,9 +56,11 @@ function createSliderEvent(initialValue: SliderValueType = 50, props: Partial<Sl
     () => sliderElement,
     () => value
   )
-  const dragEvent = new SliderDragEvent(fullProps, () => emitsItem, () => go)
+  const dragEvent = new SliderDragEvent(fullProps, () => emitsItem, () => go, () => value)
+  const touch = new SliderTouch(fullProps, () => dragEvent)
 
   const sliderEvent = new SliderEvent(
+    fullProps,
     () => dragEvent,
     () => emitsItem,
     () => enabled,
@@ -66,11 +70,13 @@ function createSliderEvent(initialValue: SliderValueType = 50, props: Partial<Sl
     () => maxElement,
     () => minElement,
     () => sliderElement,
+    () => touch,
     () => value
   )
 
   return {
     sliderEvent,
+    touch,
     focus,
     model,
     minElement,
@@ -100,6 +106,16 @@ describe('SliderEvent', () => {
     focus.set(SliderFocusType.min)
     sliderEvent.focusElement()
     expect(minFocusSpy).toHaveBeenCalledOnce()
+  })
+
+  it('should not ask for a focus ring when a pointer moves focus to a thumb', () => {
+    const { sliderEvent, focus, maxElement } = createSliderEvent(50)
+    const maxFocusSpy = vi.spyOn(maxElement, 'focus').mockImplementation(() => {})
+
+    focus.set(SliderFocusType.max)
+    sliderEvent.focusElement()
+
+    expect(maxFocusSpy).toHaveBeenCalledWith({ focusVisible: false })
   })
 
   it('should handle all arrow keys to increase or decrease value', () => {
@@ -264,5 +280,56 @@ describe('SliderEvent', () => {
 
     sliderEvent.onMousedownMax(maxEvent)
     expect(focus.get()).toBe(SliderFocusType.max)
+  })
+
+  it('should leave arrow keys with Alt, Control or Meta to the browser', () => {
+    const { sliderEvent, model } = createSliderEvent(50)
+
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+      const preventDefault = vi.fn()
+
+      sliderEvent.onKeydown({ key: 'ArrowLeft', [modifier]: true, preventDefault } as unknown as KeyboardEvent)
+
+      expect(preventDefault).not.toHaveBeenCalled()
+      expect(model.get()).toBe(50)
+    }
+  })
+
+  it('should wait for the direction of a touch before changing the value', () => {
+    const { sliderEvent, model, touch, dragEvent } = createSliderEvent(50)
+    const waitSpy = vi.spyOn(touch, 'wait').mockImplementation(() => {})
+    const startSpy = vi.spyOn(dragEvent, 'start').mockImplementation(() => {})
+    const touchEvent = {
+      touches: [{ clientX: 10, clientY: 10 }],
+      cancelable: true,
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn()
+    } as unknown as TouchEvent
+
+    sliderEvent.onMousedown(touchEvent)
+
+    expect(waitSpy).toHaveBeenCalledOnce()
+    expect(touchEvent.preventDefault).not.toHaveBeenCalled()
+    expect(startSpy).not.toHaveBeenCalled()
+    expect(model.get()).toBe(50)
+  })
+
+  it('should not emit events when a key leaves the value unchanged', () => {
+    const { sliderEvent, mockEmit } = createSliderEvent(100)
+
+    sliderEvent.onKeydown({ key: 'End', preventDefault: vi.fn() } as unknown as KeyboardEvent)
+    sliderEvent.onKeydown({ key: 'ArrowRight', preventDefault: vi.fn() } as unknown as KeyboardEvent)
+
+    expect(mockEmit).not.toHaveBeenCalled()
+  })
+
+  it('should move by a page on PageUp when marks do not snap', () => {
+    const { sliderEvent, model } = createSliderEvent(50, { marks: [0, 25, 50, 75, 100] })
+
+    sliderEvent.onKeydown({ key: 'PageUp', preventDefault: vi.fn() } as unknown as KeyboardEvent)
+    expect(model.get()).toBe(60)
+
+    sliderEvent.onKeydown({ key: 'PageDown', preventDefault: vi.fn() } as unknown as KeyboardEvent)
+    expect(model.get()).toBe(50)
   })
 })

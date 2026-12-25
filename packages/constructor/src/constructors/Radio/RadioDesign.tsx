@@ -19,6 +19,10 @@ import {
  * Design constructor class for the Radio component.
  *
  * Класс конструктора дизайна для компонента Radio.
+ * @template COMP Connected components map / Карта подключённых компонентов
+ * @template EXPOSE Exposed API properties and methods / Экспортируемые свойства и методы API
+ * @template CLASSES Generated CSS classes map / Карта сгенерированных CSS-классов
+ * @template P Input properties interface / Интерфейс входных свойств
  */
 export class RadioDesign<
   COMP extends RadioComponents,
@@ -52,5 +56,17 @@ export class RadioDesign<
       options,
       ItemConstructor
     )
+  }
+
+  /**
+   * Omits the hidden fallback input for radio controls so sibling radio buttons sharing a `name`
+   * do not corrupt native HTML `FormData` submissions with duplicate fallback values.
+   *
+   * Исключает скрытый fallback input для радиокнопок, чтобы соседние радиокнопки с общим `name`
+   * не искажали отправку нативного HTML `FormData` дублирующимися значениями по умолчанию.
+   * @returns undefined / undefined
+   */
+  override readonly renderInputHidden = (): undefined => {
+    return undefined
   }
 }

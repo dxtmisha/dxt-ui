@@ -204,7 +204,7 @@ describe('Slider (Full Component Integration)', () => {
     expect(emitsSpy).toHaveBeenCalledWith('inputLite', 50)
 
     // Move to 75% (clientX = 150 -> value = 75) coalesced via requestAnimationFrame
-    window.dispatchEvent(new MouseEvent('mousemove', { clientX: 150 }))
+    window.dispatchEvent(new MouseEvent('mousemove', { clientX: 150, buttons: 1 }))
     vi.advanceTimersByTime(16)
     await nextTick()
     expect(exposed.getValue()).toBe(75)

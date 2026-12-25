@@ -147,7 +147,7 @@ describe('Radio (SSR)', () => {
     expect(html).toContain('<label')
     expect(html).toContain('aria-labelledby="ssr-radio-lbl"')
     expect(html).toContain('aria-describedby="ssr-radio-desc"')
-    expect(html).toContain('type="hidden"')
+    expect(html).not.toContain('type="hidden"')
     expect(html).toContain('name="plan"')
     expect(html).toContain('type="radio"')
     expect(html).toContain('checked')

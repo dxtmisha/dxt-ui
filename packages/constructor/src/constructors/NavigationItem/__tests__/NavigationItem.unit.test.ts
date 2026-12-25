@@ -272,9 +272,8 @@ describe('NavigationItem (Logic Orchestrator)', () => {
         props.role = 'menuitem'
         props.loading = false
         expect(item.aria).toEqual({
-          'tabindex': 0,
-          'role': 'menuitem',
-          'aria-selected': 'true'
+          tabindex: 0,
+          role: 'menuitem'
         })
 
         props.role = 'button'
@@ -282,6 +281,26 @@ describe('NavigationItem (Logic Orchestrator)', () => {
           tabindex: 0,
           role: 'button'
         })
+
+        props.role = undefined
+        props.href = '/settings'
+        props.disabled = true
+        expect(item.aria).toEqual({
+          'tabindex': 0,
+          'role': 'link',
+          'aria-disabled': 'true'
+        })
+        expect(item.binds.href).toBeUndefined()
+
+        props.disabled = false
+        props.readonly = true
+        expect(item.aria['aria-disabled']).toBe('true')
+        expect(item.binds.href).toBeUndefined()
+
+        props.readonly = false
+        props.loading = { visible: false }
+        expect(item.binds.href).toBe('/settings')
+        expect(item.aria['aria-disabled']).toBeUndefined()
       })
 
       scope.stop()

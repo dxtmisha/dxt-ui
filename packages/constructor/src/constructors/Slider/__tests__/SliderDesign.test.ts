@@ -191,6 +191,20 @@ describe('SliderDesign (Design Layer Unit)', () => {
     expect(markItems[1]?.textContent).toBe('M:High')
   })
 
+  it('should mark the items on min and max as edge ones and keep their slot content', async () => {
+    const { container } = mountDesign(
+      { min: 0, max: 100, value: 40, marks: [0, 20, 80, 100] },
+      { slots: { mark: ({ item }) => `M:${item.label}` } }
+    )
+    await nextTick()
+
+    const markItems = [...container.querySelectorAll('.d1-slider__mark')]
+
+    expect(markItems.map(item => item.classList.contains('d1-slider__mark--edge')))
+      .toEqual([true, false, false, true])
+    expect(markItems.map(item => item.textContent)).toEqual(['M:0', 'M:20', 'M:80', 'M:100'])
+  })
+
   it('should omit thumb label and ripple when showThumbLabel is false or isSkeleton is true', async () => {
     const { container, props, logicInstance } = mountDesign(
       {
@@ -213,5 +227,30 @@ describe('SliderDesign (Design Layer Unit)', () => {
     await nextTick()
     expect(container.querySelector('.ripple-stub')).not.toBeNull()
     expect(logicInstance.hasInstance('ripple')).toBe(true)
+  })
+
+  it('should not submit the value of a disabled slider', () => {
+    const { container } = mountDesign({ min: 0, max: 100, value: 40, name: 'volume', disabled: true })
+
+    expect(container.querySelector('input')?.disabled).toBe(true)
+  })
+
+  it('should name a single thumb with ariaLabel', () => {
+    const { container } = mountDesign({ min: 0, max: 100, value: 40, ariaLabel: 'Volume' })
+
+    expect(container.querySelector('[role="slider"]')?.getAttribute('aria-label')).toBe('Volume')
+  })
+
+  it('should give range thumbs distinct names with and without ariaLabel', async () => {
+    const { container, props } = mountDesign({ min: 0, max: 100, value: [20, 80], multiple: true })
+    const names = () => Array.from(container.querySelectorAll('[role="slider"]'))
+      .map(thumb => thumb.getAttribute('aria-label'))
+
+    expect(names()).toEqual(['Minimum', 'Maximum'])
+
+    props.ariaLabel = 'Price'
+    await nextTick()
+
+    expect(names()).toEqual(['Price, Minimum', 'Price, Maximum'])
   })
 })

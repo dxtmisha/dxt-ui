@@ -160,7 +160,7 @@ function mountRadioDesign(
 }
 
 describe('RadioDesign', () => {
-  it('should render root label, hidden input, native radio input, icon, and ripple without info wrapper when no label or description', () => {
+  it('should render root label, native radio input without hidden fallback, icon, and ripple without info wrapper when no label or description', () => {
     const { container } = mountRadioDesign({
       name: 'plan'
     }, {}, {
@@ -169,7 +169,7 @@ describe('RadioDesign', () => {
     })
 
     const root = container.querySelector('label') as HTMLLabelElement
-    const hidden = container.querySelector('input[type="hidden"]') as HTMLInputElement
+    const hidden = container.querySelector('input[type="hidden"]')
     const input = container.querySelector('input[type="radio"]') as HTMLInputElement
 
     expect(root).not.toBeNull()
@@ -179,31 +179,36 @@ describe('RadioDesign', () => {
     expect(root.hasAttribute('aria-labelledby')).toBe(false)
     expect(root.hasAttribute('aria-describedby')).toBe(false)
 
-    expect(hidden.name).toBe('plan')
-    expect(hidden.value).toBe('0')
+    expect(hidden).toBeNull()
 
     expect(input).not.toBeNull()
     expect(input.type).toBe('radio')
+    expect(input.name).toBe('plan')
     expect(input.classList.contains('d1-radio__input')).toBe(true)
     expect(container.querySelector('.d1-radio__info')).toBeNull()
     expect(container.querySelector('.mock-ripple')).not.toBeNull()
     expect(container.querySelector('.d1-skeleton__background')).not.toBeNull()
   })
 
-  it('should bind aria-labelledby, aria-describedby, and render label, description, and validation message', () => {
+  it('should bind id, aria-labelledby, aria-describedby to input and render label, description, and validation message', () => {
     const { container } = mountRadioDesign({
+      id: 'radio-input-id',
       label: 'Space Exploration',
       labelId: 'radio-lbl',
       description: 'Journey to the edge',
       descriptionId: 'radio-desc',
-      validationMessage: 'Must select option'
+      validationMessage: 'Must select option',
+      validationId: 'radio-val'
     })
 
     const root = container.querySelector('label') as HTMLLabelElement
     const input = container.querySelector('input[type="radio"]') as HTMLInputElement
 
-    expect(root.getAttribute('aria-labelledby')).toBe('radio-lbl')
-    expect(root.getAttribute('aria-describedby')).toBe('radio-desc')
+    expect(root.hasAttribute('aria-labelledby')).toBe(false)
+    expect(root.hasAttribute('aria-describedby')).toBe(false)
+    expect(input.getAttribute('id')).toBe('radio-input-id')
+    expect(input.getAttribute('aria-labelledby')).toBe('radio-lbl')
+    expect(input.getAttribute('aria-describedby')).toBe('radio-desc radio-val')
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(container.querySelector('#radio-lbl')?.textContent).toContain('Space Exploration')
     expect(container.querySelector('#radio-desc')?.textContent).toContain('Journey to the edge')
@@ -242,7 +247,7 @@ describe('RadioDesign', () => {
 
     props.indeterminate = true
     await nextTick()
-    expect(container.querySelector('.mock-image')?.getAttribute('data-value')).toBe('remove')
+    expect(container.querySelector('.mock-image')?.getAttribute('data-value')).toBe('radio_button_unchecked')
 
     props.loading = true
     await nextTick()
@@ -278,7 +283,7 @@ describe('RadioDesign', () => {
     expect(exposed.getValue()).toBeUndefined()
   })
 
-  it('should apply valueVariant and valueVariantHide in exposed getValue and hidden input', () => {
+  it('should apply valueVariant in exposed getValue and radio input without emitting hidden fallback input', () => {
     const { container, exposed } = mountRadioDesign({
       name: 'choice',
       valueVariant: 'space',
@@ -286,10 +291,10 @@ describe('RadioDesign', () => {
       modelValue: true
     })
 
-    const hidden = container.querySelector('input[type="hidden"]') as HTMLInputElement
+    const hidden = container.querySelector('input[type="hidden"]')
     const input = container.querySelector('input[type="radio"]') as HTMLInputElement
 
-    expect(hidden.value).toBe('none')
+    expect(hidden).toBeNull()
     expect(input.value).toBe('space')
     expect(exposed.getValue()).toBe('space')
   })
@@ -313,5 +318,17 @@ describe('RadioDesign', () => {
 
     expect(spy).toHaveBeenCalledTimes(1)
     expect(clickEvent.defaultPrevented).toBe(true)
+  })
+
+  it('should not set aria-checked="mixed" on radio inputs even when indeterminate is true and should omit hidden input without name', () => {
+    const { container } = mountRadioDesign({
+      label: 'Radio Mix',
+      indeterminate: true,
+      modelValue: true
+    })
+
+    const input = container.querySelector('input[type="radio"]') as HTMLInputElement
+    expect(input.hasAttribute('aria-checked')).toBe(false)
+    expect(container.querySelector('input[type="hidden"]')).toBeNull()
   })
 })

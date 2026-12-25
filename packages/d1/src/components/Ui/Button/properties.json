@@ -52,11 +52,11 @@
   },
   "~secondary": {
     "palette-color": "{sys.palette.primary}",
-    "color-opacity": "{sys.opacity.surface.high}",
+    "color-opacity": "{sys.opacity.primary.high}",
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.overlay}",
     "selected": {
-      "color": "{sys.palette.primaryVariant}",
+      "palette-color": "{sys.palette.primaryVariant}",
       "palette-background": "{sys.palette.primaryVariant}"
     },
     "disabled": {
@@ -66,7 +66,7 @@
   },
   "~outline": {
     "palette-color": "{sys.palette.primary}",
-    "color-opacity": "{sys.opacity.surface.high}",
+    "color-opacity": "{sys.opacity.primary.high}",
     "after": {
       "position": "absolute",
       "inset": "0",
@@ -86,7 +86,7 @@
       }
     },
     "selected": {
-      "color": "{sys.palette.primaryVariant}",
+      "palette-color": "{sys.palette.primaryVariant}",
       "palette-border": "{sys.palette.primaryVariant}"
     },
     "disabled": {
@@ -99,7 +99,7 @@
   "~text": {
     "compressed": ".64",
     "palette-color": "{sys.palette.primary}",
-    "color-opacity": "{sys.opacity.surface.high}",
+    "color-opacity": "{sys.opacity.primary.high}",
     "after": {
       "position": "absolute",
       "inset": "0",
@@ -120,7 +120,7 @@
       }
     },
     "selected": {
-      "color": "{sys.palette.primaryVariant}"
+      "palette-color": "{sys.palette.primaryVariant}"
     },
     "media-max|md": {
       "compressed": ".40"

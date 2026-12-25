@@ -117,6 +117,7 @@ describe('Link SSR (Server-Side Rendering)', () => {
 
     const disabledHtml = await renderToString(createSSRApp(DisabledLink))
     expect(disabledHtml).not.toContain('href="/disabled"')
+    expect(disabledHtml).toContain('role="link"')
     expect(disabledHtml).toContain('aria-disabled="true"')
     expect(disabledHtml).toContain('tabindex="-1"')
 
@@ -134,6 +135,7 @@ describe('Link SSR (Server-Side Rendering)', () => {
 
     const readonlyHtml = await renderToString(createSSRApp(ReadonlyLink))
     expect(readonlyHtml).not.toContain('href="/readonly"')
+    expect(readonlyHtml).toContain('role="link"')
     expect(readonlyHtml).toContain('aria-disabled="true"')
     expect(readonlyHtml).toContain('tabindex="0"')
   })

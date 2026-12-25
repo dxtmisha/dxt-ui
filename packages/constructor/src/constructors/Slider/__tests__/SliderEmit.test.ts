@@ -3,6 +3,7 @@ import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { type ConstrEmit, DesignName } from '@dxtmisha/functional'
 
 import { ModelValueInclude } from '../../../classes/ModelValueInclude'
+import { TextInclude } from '../../../classes/TextInclude'
 
 import { SliderEmit } from '../SliderEmit'
 import { SliderFocus } from '../SliderFocus'
@@ -29,8 +30,8 @@ function createSliderEmit(
   model.value.value = initialValue
 
   const sliderValue = new SliderValue(props, () => focus, () => marks, () => marksData, () => model)
-  const minimumThumb = new SliderThumbMin(props, () => marks, () => marksData, () => sliderValue)
-  const maximumThumb = new SliderThumbMax(props, () => marks, () => marksData, () => sliderValue)
+  const minimumThumb = new SliderThumbMin(props, () => marks, () => marksData, () => sliderValue, () => new TextInclude(props))
+  const maximumThumb = new SliderThumbMax(props, () => marks, () => marksData, () => sliderValue, () => new TextInclude(props))
 
   const sliderEmit = new SliderEmit(
     props,

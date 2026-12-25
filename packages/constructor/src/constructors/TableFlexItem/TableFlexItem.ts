@@ -38,6 +38,7 @@ export class TableFlexItem extends TableItem {
       'data-rowspan': this.props.rowspan,
       'data-index': this.props.index,
       'data-value': this.props.value,
+      'data-sticky-top': this.props.stickyTop ? 'active' : undefined,
       'key': this.props.keyItem,
       ...this.aria
     })

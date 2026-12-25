@@ -101,6 +101,36 @@ describe('Placeholder (isolated class)', () => {
       props.actionsHide = true
       expect(instance.callInstanceArray('actions', item => item.render())).toEqual([])
     })
+
+    it('switches actions align between center and right based on secondary actions and respects explicit actionsAttrs.align', () => {
+      const props = reactive<PlaceholderProps>({
+        actionsList: [{ label: 'Sign In' }]
+      })
+      const instance = createPlaceholder(props)
+      const actions = instance.i('actions')
+
+      expect(actions.binds.value.align).toBe('center')
+
+      props.actionsSecondary = [{ label: 'Help Center' }]
+      expect(actions.binds.value.align).toBe('right')
+
+      props.actionsSecondary = []
+      expect(actions.binds.value.align).toBe('center')
+
+      props.actionsList = undefined
+      props.actionsSecondary = undefined
+      props.actionsAttrs = { listSecondary: [{ label: 'Support' }] }
+      expect(actions.is).toBe(true)
+      expect(actions.binds.value.align).toBe('right')
+
+      props.actionsSecondary = []
+      expect(actions.is).toBe(false)
+      expect(actions.binds.value.align).toBe('center')
+
+      props.actionsSecondary = undefined
+      props.actionsAttrs = { listSecondary: [{ label: 'Support' }], align: 'left' }
+      expect(actions.binds.value.align).toBe('left')
+    })
   })
 
   describe('Boundary values, ARIA, and DI overrides', () => {

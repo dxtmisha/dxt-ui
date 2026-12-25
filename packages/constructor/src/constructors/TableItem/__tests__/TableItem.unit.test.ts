@@ -251,4 +251,19 @@ describe('TableItem (Logic Orchestrator)', () => {
       scope.stop()
     })
   })
+
+  it('should mark a stickyTop cell for the table that holds its row', () => {
+    const scope = effectScope()
+    const props = reactive<TableItemProps>({})
+
+    scope.run(() => {
+      const item = new TableItem(props, ref<HTMLElement>(), new DesignName('dxt.cell'))
+      expect('data-sticky-top' in item.binds).toBe(false)
+
+      props.stickyTop = true
+      expect(item.binds['data-sticky-top']).toBe('active')
+    })
+
+    scope.stop()
+  })
 })

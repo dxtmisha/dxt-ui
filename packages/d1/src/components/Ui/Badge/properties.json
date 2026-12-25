@@ -26,18 +26,18 @@
   },
   "~secondary": {
     "palette-color": "{sys.palette.primary}",
-    "color-opacity": "{sys.opacity.surface.high}",
+    "color-opacity": "{sys.opacity.primary.high}",
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.overlay}",
     "selected": {
-      "color": "{sys.palette.primaryVariant}",
+      "palette-color": "{sys.palette.primaryVariant}",
       "palette-background": "{sys.palette.primaryVariant}"
     },
     "_category": "style"
   },
   "~outline": {
     "palette-color": "{sys.palette.primary}",
-    "color-opacity": "{sys.opacity.surface.high}",
+    "color-opacity": "{sys.opacity.primary.high}",
     "background-color": "{sys.palette.surface}",
     "background-opacity": "{sys.opacity.primary.high}",
     "after": {
@@ -50,7 +50,7 @@
       "border-radius": "inherit"
     },
     "selected": {
-      "color": "{sys.palette.primaryVariant}",
+      "palette-color": "{sys.palette.primaryVariant}",
       "palette-border": "{sys.palette.primaryVariant}"
     },
     "_category": "style"

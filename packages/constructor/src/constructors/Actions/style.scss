@@ -11,5 +11,6 @@
 
   &__spacer {
     @include ui.flexDynamic;
+    flex-basis: 0;
   }
 }

@@ -30,13 +30,14 @@ const MockImage = defineComponent({
 
 const MockActions = defineComponent({
   name: 'MockActions',
-  props: { list: Array, align: String },
+  props: { list: Array, listSecondary: Array, align: String },
   emits: ['click'],
   setup(props, { attrs, emit }) {
     return () => h('div', {
       ...attrs,
       'class': ['mock-actions', attrs.class],
       'data-align': props.align,
+      'data-secondary': JSON.stringify(props.listSecondary ?? []),
       'onClick': (event: MouseEvent) => emit('click', event, { value: 'retry', type: 'click' })
     }, JSON.stringify(props.list ?? []))
   }
@@ -137,8 +138,11 @@ describe('PlaceholderDesign (isolated class)', () => {
     expect(emitsSpy).toHaveBeenCalledWith('actionsLite', { value: 'retry', type: 'click' })
 
     state.image = undefined
+    state.actionsSecondary = [{ label: 'Help Center' }]
     await nextTick()
     expect(root.querySelector('.d1-placeholder__image')).toBeNull()
+    expect(root.querySelector('.mock-actions')?.getAttribute('data-align')).toBe('right')
+    expect(root.querySelector('.mock-actions')?.getAttribute('data-secondary')).toBe(JSON.stringify([{ label: 'Help Center' }]))
   })
 
   it('supports default and description slots without allocating image wrapper when image is absent', () => {

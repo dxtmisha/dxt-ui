@@ -44,3 +44,24 @@ export type TableHeaders<
 export type TableList<
   TableItem extends TableItemPropsBasic = TableItemPropsBasic
 > = (Partial<Record<string, TableRecordValue<TableItem>>> | Record<string, any> | any)[]
+
+/**
+ * How a sticky row of a table is held: by CSS sticky of the browser, by a scroll-driven CSS animation or by the script.
+ *
+ * Чем удерживается липкая строка таблицы: CSS sticky браузера, CSS-анимацией, привязанной к прокрутке, или скриптом.
+ */
+export type TableStickyRowsMode = 'native' | 'timeline' | 'script'
+
+/**
+ * Sticky row of a table held by TableStickyRows.
+ *
+ * Липкая строка таблицы, удерживаемая классом TableStickyRows.
+ */
+export type TableStickyRowItem = {
+  /** Row element / Элемент строки */
+  element: HTMLElement
+  /** Scroll distance after which the row starts to stick / Прокрутка, после которой строка начинает прилипать */
+  start: number
+  /** How far the row can be moved down / Насколько далеко строку можно сдвинуть вниз */
+  distance: number
+}

@@ -2,7 +2,8 @@
 
 @mixin mixinTextareaAutosize {
   display: block;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 
   max-width: 100%;
 
@@ -24,6 +25,7 @@
   }
 
   &--autosize {
+    overflow: hidden;
     field-sizing: content;
 
     @supports not (field-sizing: content) {

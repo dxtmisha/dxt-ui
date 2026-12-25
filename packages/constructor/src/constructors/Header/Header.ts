@@ -3,7 +3,8 @@ import {
   type ConstrItems,
   type DesignComp,
   DesignLogicAbstract,
-  type DesignName
+  type DesignName,
+  isFilled
 } from '@dxtmisha/functional'
 import type { Ref } from 'vue'
 
@@ -124,6 +125,10 @@ export class Header extends DesignLogicAbstract<
    * @returns heading tag name / название тега заголовка
    */
   get tag(): string {
-    return this.props.tag ?? 'h3'
+    if (isFilled(this.props.tag)) {
+      return this.props.tag.trim()
+    }
+
+    return 'h3'
   }
 }

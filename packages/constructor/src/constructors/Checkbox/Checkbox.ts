@@ -5,7 +5,8 @@ import {
   type ConstrItems,
   type DesignComp,
   DesignLogicAbstract,
-  type DesignName
+  type DesignName,
+  isFilledOrNumber
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -96,7 +97,7 @@ export class Checkbox extends DesignLogicAbstract<
     attributes: {
       item: FieldAttributesInclude,
       parameters: () => [
-        this.props,
+        () => this.getAttributesProps(),
         undefined,
         undefined,
         undefined,
@@ -118,7 +119,8 @@ export class Checkbox extends DesignLogicAbstract<
         this.props,
         this.naming,
         this.slots,
-        () => this.callInstance('skeleton', item => item)
+        () => this.callInstance('skeleton', item => item),
+        'span'
       ]
     },
     elementItem: {
@@ -161,7 +163,8 @@ export class Checkbox extends DesignLogicAbstract<
       item: CheckboxIcon,
       parameters: () => [
         this.props,
-        () => this.i('value')
+        () => this.i('value'),
+        this.type
       ]
     },
     label: {
@@ -215,7 +218,9 @@ export class Checkbox extends DesignLogicAbstract<
     },
     ripple: {
       item: RippleInclude,
-      canCreate: () => RippleInclude.is(this.props),
+      canCreate: () => !this.props.disabled
+        && !this.props.readonly
+        && !ProgressInclude.is(this.props),
       parameters: () => [
         this.naming,
         () => this.i('enabled'),
@@ -299,20 +304,26 @@ export class Checkbox extends DesignLogicAbstract<
     this.i('event')
     this.i('validation')
 
-    this.callInstance('form', () => undefined)
-    this.callInstance('selected', () => undefined)
+    this.callInstance('form', item => item)
+    this.callInstance('selected', item => item)
   }
 
   /**
-   * Computed bindings for the root label element.
+   * Computed bindings for the native input element.
    *
-   * Вычисляемые привязки для корневого элемента label.
-   * @returns root element bindings / привязки корневого элемента
+   * Вычисляемые привязки для нативного элемента ввода.
+   * @returns input element bindings / привязки элемента ввода
    */
   get binds(): ConstrBind {
+    const describedBy = [
+      this.callInstance('description', item => item.id),
+      this.callInstance('message', item => item.id)
+    ].filter(Boolean).join(' ')
+
     return {
+      ...(isFilledOrNumber(this.props.id) ? { id: String(this.props.id) } : {}),
       ...AriaStaticInclude.labelledby(this.callInstance('label', item => item.id)),
-      ...AriaStaticInclude.describedby(this.callInstance('description', item => item.id))
+      ...AriaStaticInclude.describedby(describedBy || undefined)
     }
   }
 
@@ -346,6 +357,17 @@ export class Checkbox extends DesignLogicAbstract<
       return
     }
 
-    this.i('event').onChecked(event)
+    this.i('event')
+      .onChecked(event)
+  }
+
+  /**
+   * Returns effective properties for `FieldAttributesInclude`.
+   *
+   * Возвращает эффективные свойства для `FieldAttributesInclude`.
+   * @returns effective field properties / эффективные свойства поля
+   */
+  protected getAttributesProps(): Readonly<CheckboxProps> {
+    return this.props
   }
 }

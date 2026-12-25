@@ -145,11 +145,8 @@ describe('Checkbox (SSR)', () => {
     })
 
     expect(html).toContain('<label')
-    expect(html).toContain('aria-labelledby="ssr-lbl"')
-    expect(html).toContain('aria-describedby="ssr-desc"')
-    expect(html).toContain('type="hidden"')
-    expect(html).toContain('name="terms"')
-    expect(html).toContain('type="checkbox"')
+    expect(html).toContain('<input name="terms" type="hidden" value="0">')
+    expect(html).toMatch(/<input[^>]*aria-labelledby="ssr-lbl"[^>]*aria-describedby="ssr-desc"[^>]*type="checkbox"/)
     expect(html).toContain('checked')
     expect(html).toContain('data-icon="check"')
     expect(html).toContain('Accept Terms')
@@ -176,12 +173,20 @@ describe('Checkbox (SSR)', () => {
 
   it('should render indeterminate, loading, skeleton, and validation states cleanly on server', async () => {
     const html = await renderCheckboxSsr({
+      id: 'ssr-sync',
       label: 'Sync',
       indeterminate: true,
+      modelValue: true,
       validationMessage: 'Required field',
+      validationId: 'ssr-val',
       isSkeleton: true
     })
 
+    expect(html).toContain('id="ssr-sync"')
+    expect(html).toContain('aria-checked="mixed"')
+    expect(html).toContain('aria-describedby="ssr-val"')
+    expect(html).not.toContain('indeterminate=""')
+    expect(html).not.toContain('type="hidden"')
     expect(html).toContain('aria-invalid="true"')
     expect(html).toContain('Required field')
     expect(html).toContain('d1-skeleton__text')

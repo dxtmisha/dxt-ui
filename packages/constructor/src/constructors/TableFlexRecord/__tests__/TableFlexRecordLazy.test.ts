@@ -106,6 +106,18 @@ describe('TableFlexRecordLazy', () => {
       expect(TableFlexRecordLazy.is({ lazy: false, isHeader: true })).toBe(false)
     })
 
+    it('should never treat a row with a stickyTop cell as lazy', () => {
+      const columns = ['id', 'name']
+
+      expect(TableFlexRecordLazy.is({ lazy: true, stickyTop: true })).toBe(false)
+      expect(TableFlexRecordLazy.is({ lazy: true, stickyTop: false })).toBe(true)
+      expect(TableFlexRecordLazy.is({ lazy: true, columns, item: { id: { label: '1', stickyTop: true } } })).toBe(false)
+      expect(TableFlexRecordLazy.is({ lazy: true, columns, item: { id: { label: '1' }, name: 'A' } })).toBe(true)
+      expect(TableFlexRecordLazy.is({ lazy: true, columns, item: { hidden: { stickyTop: true } } })).toBe(true)
+      expect(TableFlexRecordLazy.isStickyTop({ item: { id: { stickyTop: true } } })).toBe(false)
+      expect(TableFlexRecordLazy.isStickyTop()).toBe(false)
+    })
+
     it('should keep constructor side-effect-free without registering observers before onMounted', () => {
       observerMock = installIntersectionObserverMock()
       const scope = effectScope()
@@ -242,6 +254,41 @@ describe('TableFlexRecordLazy', () => {
       expect(lazy.isLazy()).toBe(false)
       expect(lazy.is()).toBe(true)
       expect(lazy.styles).toEqual({})
+
+      lazy.onUnmounted()
+      scope.stop()
+    })
+
+    it('should stop observing and stay rendered when the row data gets a stickyTop cell', async () => {
+      observerMock = installIntersectionObserverMock()
+      const scope = effectScope()
+      const element = ref<HTMLElement | undefined>(document.createElement('div'))
+      const isMounted = ref(true)
+      const props = reactive<TableFlexRecordProps>({
+        lazy: true,
+        columns: ['id'],
+        item: { id: { label: '1' } }
+      })
+
+      let lazy!: TableFlexRecordLazy
+
+      scope.run(() => {
+        lazy = new TableFlexRecordLazy(props, element, naming, isMounted)
+        lazy.onMounted()
+      })
+
+      expect(lazy.is()).toBe(false)
+
+      props.item = { id: { label: '1', stickyTop: true } }
+      await nextTick()
+
+      expect(observerMock.unobserve).toHaveBeenCalledTimes(1)
+      expect(lazy.is()).toBe(true)
+
+      props.item = { id: { label: '1' } }
+      await nextTick()
+
+      expect(observerMock.observe).toHaveBeenCalledTimes(2)
 
       lazy.onUnmounted()
       scope.stop()

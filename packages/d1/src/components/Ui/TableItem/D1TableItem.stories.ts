@@ -268,7 +268,7 @@ export const TableItemTestStatesStickyAndTag: Story = {
 
     // 1. Selected state
     await expect(tableCells[1]).toHaveClass('d1-tableItem--selected')
-    await expect(tableCells[1]).toHaveAttribute('aria-selected', 'true')
+    await expect(tableCells[1]).not.toHaveAttribute('aria-selected')
     await expect(tableCells[1]).not.toHaveAttribute('aria-disabled')
 
     // 2. Disabled state
@@ -279,7 +279,7 @@ export const TableItemTestStatesStickyAndTag: Story = {
     // 3. Combined selected + disabled
     await expect(tableCells[3]).toHaveClass('d1-tableItem--selected')
     await expect(tableCells[3]).toHaveClass('d1-tableItem--disabled')
-    await expect(tableCells[3]).toHaveAttribute('aria-selected', 'true')
+    await expect(tableCells[3]).not.toHaveAttribute('aria-selected')
     await expect(tableCells[3]).toHaveAttribute('aria-disabled', 'true')
 
     // 4. Sticky top

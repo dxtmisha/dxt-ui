@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, expectTypeOf, beforeEach, afterEach, vi } from 'vitest'
-import { effectScope, nextTick, reactive, ref, type Ref } from 'vue'
+import { createApp, effectScope, h, nextTick, reactive, ref, type Ref } from 'vue'
 import * as functional from '@dxtmisha/functional'
 import { DesignLifecycleAbstract, DesignName } from '@dxtmisha/functional'
 import { StickyInclude } from '../StickyInclude'
@@ -379,6 +379,100 @@ describe('StickyInclude', () => {
       sticky.onScroll()
       expect(stickyElement.dataset.stickyScroll).toBeUndefined()
       expect(vi.getTimerCount()).toBe(0)
+    })
+  })
+
+  describe('Native CSS sticky and script offset', () => {
+    /** Puts a sticky element inside a horizontal wrapper / Помещает липкий элемент в горизонтальную обёртку */
+    const mountInWrapper = (overflowY: string, position: string = 'sticky') => {
+      parentElement.style.overflowY = overflowY
+      stickyElement.style.position = position
+
+      vi.spyOn(parentElement, 'getBoundingClientRect').mockReturnValue(createRect(-100, 500))
+      vi.spyOn(stickyElement, 'offsetHeight', 'get').mockReturnValue(50)
+
+      return mountSticky(reactive({ stickyScrollBottom: true }))
+    }
+
+    it('should leave the element to the browser when the wrapper only clips vertically', () => {
+      const addWindowListenerSpy = vi.spyOn(window, 'addEventListener')
+      const { sticky, wrapper } = mountInWrapper('clip')
+
+      sticky.updatePosition()
+
+      expect(stickyElement.dataset.stickyNative).toBe('active')
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('')
+      expect(stickyElement.dataset.sticky).toBeUndefined()
+      expect(addWindowListenerSpy.mock.calls.filter(([type]) => type === 'scroll')).toHaveLength(0)
+
+      wrapper.unmount()
+      expect(stickyElement.dataset.stickyNative).toBeUndefined()
+    })
+
+    it('should move the element by script when the wrapper captures vertical stickiness', () => {
+      mountInWrapper('hidden')
+
+      expect(stickyElement.dataset.stickyNative).toBeUndefined()
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('100px')
+      expect(stickyElement.dataset.sticky).toBe('active')
+    })
+
+    it('should move an element without CSS sticky by script', () => {
+      mountInWrapper('clip', 'relative')
+
+      expect(stickyElement.dataset.stickyNative).toBeUndefined()
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('100px')
+    })
+
+    it('should leave the element to the browser when the capturing box is the scrolled container', () => {
+      const scroller = document.createElement('div')
+      scroller.style.overflowY = 'auto'
+      document.body.appendChild(scroller)
+      scroller.appendChild(parentElement)
+
+      mountInWrapper('visible')
+
+      expect(stickyElement.dataset.stickyNative).toBe('active')
+      expect(stickyElement.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('')
+
+      scroller.remove()
+    })
+
+    it('should read CSS sticky after the DOM update that enables it', async () => {
+      const enabled = ref(false)
+      const element = ref<HTMLElement>()
+      const parent = ref<HTMLElement>()
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+
+      let sticky!: StickyInclude
+      const app = createApp({
+        setup() {
+          sticky = new StickyInclude(
+            () => ({ stickyScrollBottom: true, stickyEnable: enabled }),
+            new DesignName('dxt.sticky'),
+            element,
+            parent
+          )
+
+          return () => h('div', { ref: parent }, [
+            h('div', { ref: element, style: { position: enabled.value ? 'sticky' : 'static' } })
+          ])
+        }
+      })
+
+      app.mount(host)
+      sticky.onMounted()
+
+      enabled.value = true
+      await nextTick()
+
+      expect(element.value?.dataset.stickyNative).toBe('active')
+      expect(element.value?.style.getPropertyValue('--dxt-sticky-sys-sticky-fix')).toBe('')
+
+      sticky.onUnmounted()
+      app.unmount()
+      host.remove()
     })
   })
 

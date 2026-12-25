@@ -88,8 +88,9 @@ export class SliderDesign<
           {
             name: this.props.name,
             type: 'hidden',
-            value: this.item.i('value').get() ?? '',
-            required: this.props.required
+            value: this.item.i('value').getBounded() ?? '',
+            required: this.props.required,
+            disabled: this.props.disabled
           },
           (this.props.inputAttrs ?? {}) as ConstrBind
         )
@@ -113,7 +114,10 @@ export class SliderDesign<
       'span',
       {
         'key': index !== undefined ? `${markItem.mark}-${index}` : markItem.mark,
-        'class': this.classes?.value.mark,
+        'class': [
+          this.classes?.value.mark,
+          { [`${this.classes?.value.mark}--edge`]: this.item.i('marksData').isEdge(markItem.mark) }
+        ],
         'data-label': markItem.label,
         'data-value': markItem.value,
         'style': markItem.style
@@ -240,7 +244,7 @@ export class SliderDesign<
             ],
             tabindex: this.item.tabindex,
             ...thumbMin.aria,
-            ...this.item.i('enabled').aria,
+            ...this.item.aria,
             ...this.item.i('event').eventsMin
           },
           this.renderThumbContent(minLabelContent)
@@ -278,7 +282,7 @@ export class SliderDesign<
           ],
           tabindex: this.item.tabindex,
           ...thumbMax.aria,
-          ...this.item.i('enabled').aria,
+          ...this.item.aria,
           ...this.item.i('event').eventsMax
         },
         this.renderThumbContent(maxLabelContent)
@@ -302,6 +306,21 @@ export class SliderDesign<
   }
 
   /**
+   * Resolves a skeleton utility class without eagerly instantiating SkeletonInclude.
+   *
+   * Возвращает служебный класс скелетона без преждевременной инициализации SkeletonInclude.
+   * @param key skeleton class key / ключ класса скелетона
+   * @returns resolved CSS class name / вычисленное имя CSS-класса
+   */
+  protected getSkeletonClass(key: keyof SkeletonClassesList): string {
+    return this.item.callInstance(
+      'skeleton',
+      item => item.classesSkeleton[key],
+      () => Skeleton.getClassesListByDesign(this.naming.getDesign())[key]
+    )
+  }
+
+  /**
    * Initialization of exposed properties.
    *
    * Инициализация экспонируемых свойств.
@@ -310,7 +329,9 @@ export class SliderDesign<
   protected initExpose(): EXPOSE {
     return {
       getValue: () => this.item.i('model').get(),
-      setValue: (value: SliderValueType) => this.item.i('value').set(value),
+      setValue: (value: SliderValueType) => {
+        this.item.i('value').set(value)
+      },
       increase: () => this.item.i('go').increase(),
       decrease: () => this.item.i('go').decrease()
     } as EXPOSE
@@ -379,21 +400,6 @@ export class SliderDesign<
         }
       ),
       children
-    )
-  }
-
-  /**
-   * Resolves a skeleton utility class without eagerly instantiating SkeletonInclude.
-   *
-   * Возвращает служебный класс скелетона без преждевременной инициализации SkeletonInclude.
-   * @param key skeleton class key / ключ класса скелетона
-   * @returns resolved CSS class name / вычисленное имя CSS-класса
-   */
-  protected getSkeletonClass(key: keyof SkeletonClassesList): string {
-    return this.item.callInstance(
-      'skeleton',
-      item => item.classesSkeleton[key],
-      () => Skeleton.getClassesListByDesign(this.naming.getDesign())[key]
     )
   }
 }

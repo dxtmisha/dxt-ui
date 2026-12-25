@@ -1,6 +1,7 @@
 export * from './Table'
 export * from './TableColumns'
 export * from './TableSort'
+export * from './TableStickyRows'
 export * from './TableDesign'
 export * from './basicTypes'
 export * from './props'

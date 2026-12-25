@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 import { ModelValueInclude } from '../../../classes/ModelValueInclude'
+import { TextInclude } from '../../../classes/TextInclude'
 import type { SliderValueType } from '../basicTypes'
 import { SliderFocus } from '../SliderFocus'
 import { SliderMarks } from '../SliderMarks'
@@ -21,7 +22,7 @@ describe('SliderThumbMax', () => {
     const model = new ModelValueInclude<SliderValueType>('modelValue', undefined, undefined, ref(75))
     const value = new SliderValue(props, () => focus, () => marks, () => marksData, () => model)
 
-    const thumbMax = new SliderThumbMax(props, () => marks, () => marksData, () => value)
+    const thumbMax = new SliderThumbMax(props, () => marks, () => marksData, () => value, () => new TextInclude(props))
 
     expect(thumbMax.mark).toBe(75)
     expect(thumbMax.value).toBe(75)
@@ -44,13 +45,14 @@ describe('SliderThumbMax', () => {
     const model = new ModelValueInclude<SliderValueType>('modelValue', undefined, undefined, ref([25, 85]))
     const value = new SliderValue(props, () => focus, () => marks, () => marksData, () => model)
 
-    const thumbMax = new SliderThumbMax(props, () => marks, () => marksData, () => value)
+    const thumbMax = new SliderThumbMax(props, () => marks, () => marksData, () => value, () => new TextInclude(props))
 
     expect(thumbMax.mark).toBe(85)
     expect(thumbMax.value).toBe(85)
     expect(thumbMax.label).toBe('85')
     expect(thumbMax.aria).toEqual({
       'role': 'slider',
+      'aria-label': 'Maximum',
       'aria-valuenow': 85,
       'aria-valuemin': 25,
       'aria-valuemax': 100,

@@ -350,4 +350,85 @@ describe('Modal (Component Integration)', () => {
     expect(host.querySelector('[data-bars-mock] h2')?.textContent).toBe('0')
     expect(host.querySelector('.actions-primary-btn')?.textContent).toBe('0')
   })
+
+  it('should emit update:open and update:modelOpen exactly once per open/close with controlled v-model feedback', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const props = reactive<ModalProps>({
+      barsBackHide: true,
+      open: false,
+      modelOpen: false
+    })
+    const emitted: Array<{ type: string, args: unknown[] }> = []
+    let exposed!: ModalExpose
+
+    const ModalComponent = defineComponent({
+      inheritAttrs: false,
+      setup() {
+        const design = new ModalDesign<
+          ModalComponents,
+          ModalExpose,
+          ModalClasses,
+          ModalProps
+        >('d1.modal', props, {
+          components: { window: WindowMock, bars: BarsMock, actions: ActionsMock },
+          emits: (type: string, ...args: unknown[]) => {
+            emitted.push({ type, args })
+            if (type === 'update:open') {
+              props.open = Boolean(args[0])
+            }
+            if (type === 'update:modelOpen') {
+              props.modelOpen = Boolean(args[0])
+            }
+          }
+        })
+        exposed = design.expose()
+        return design.render()
+      }
+    })
+
+    const app = createApp(ModalComponent)
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    await exposed.toOpen()
+    await nextTick()
+    expect(emitted.filter(item => item.type === 'update:open')).toEqual([{ type: 'update:open', args: [true] }])
+    expect(emitted.filter(item => item.type === 'update:modelOpen')).toEqual([{ type: 'update:modelOpen', args: [true] }])
+
+    await exposed.toClose()
+    await nextTick()
+    expect(emitted.filter(item => item.type === 'update:open')).toEqual([
+      { type: 'update:open', args: [true] },
+      { type: 'update:open', args: [false] }
+    ])
+    expect(emitted.filter(item => item.type === 'update:modelOpen')).toEqual([
+      { type: 'update:modelOpen', args: [true] },
+      { type: 'update:modelOpen', args: [false] }
+    ])
+  })
+
+  it('should link #title slot wrapper id to aria-labelledby and omit dangling aria-describedby when Bars is absent', async () => {
+    const { host } = mountModalComponent({
+      initialProps: {
+        open: true,
+        barsBackHide: true
+      },
+      slots: {
+        title: () => h('h3', 'Slot Only Heading'),
+        default: () => h('p', 'Slot Only Body')
+      }
+    })
+
+    await nextTick()
+
+    const windowRoot = host.querySelector('[data-window-mock]') as HTMLElement
+    const labelledBy = windowRoot.getAttribute('aria-labelledby')
+    expect(labelledBy).toBeTruthy()
+    expect(host.querySelector(`#${labelledBy}`)?.textContent).toBe('Slot Only Heading')
+    expect(windowRoot.getAttribute('aria-describedby')).toBeNull()
+  })
 })

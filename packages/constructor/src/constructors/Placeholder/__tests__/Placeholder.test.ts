@@ -39,7 +39,7 @@ const RealImageComponent = defineComponent({
 
 const MockButton = defineComponent({
   name: 'MockButton',
-  props: { label: [String, Number] },
+  props: { label: [String, Number], value: [String, Number] },
   emits: ['click'],
   setup(props, { attrs, emit }) {
     return () => h(
@@ -47,7 +47,7 @@ const MockButton = defineComponent({
       {
         ...attrs,
         type: 'button',
-        onClick: (event: MouseEvent) => emit('click', event, { value: props.label, type: 'click' })
+        onClick: (event: MouseEvent) => emit('click', event, { value: props.value ?? props.label, type: 'click' })
       },
       String(props.label ?? '')
     )
@@ -63,7 +63,16 @@ const RealActionsComponent = defineComponent({
   },
   emits: ['click', 'clickLite'],
   setup(props, { emit }) {
-    const classes = computed<ConstrClasses>(() => ({ main: { 'd1-actions': true } }))
+    const classes = computed<ConstrClasses>(() => ({
+      main: {
+        'd1-actions': true,
+        [`d1-actions--align--${props.align}`]: Boolean(props.align)
+      },
+      item: 'd1-actions__item',
+      list: 'd1-actions__list',
+      secondary: 'd1-actions__secondary',
+      spacer: 'd1-actions__spacer'
+    }))
     const design = new ActionsDesign<ActionsComponents, ActionsExpose, ActionsClasses, ActionsPropsBasic>(
       'd1.actions',
       props as Readonly<ActionsProps>,
@@ -148,5 +157,73 @@ describe('Placeholder (integrated component)', () => {
     expect(root.querySelector('.d1-placeholder__label')?.textContent).toBe('0')
     expect(root.querySelector('.d1-placeholder__description')?.textContent).toBe('<script>alert(1)</script>')
     expect(root.querySelector('script')).toBeNull()
+  })
+
+  it('uses align="right" when actionsSecondary is present with or without actionsList and fires secondary click events', async () => {
+    const state = reactive<PlaceholderProps>({
+      label: 'Session Expired',
+      actionsList: [{ label: 'Sign In', value: 'sign-in' }],
+      actionsSecondary: [{ label: 'Help Center', value: 'help' }]
+    })
+    const onActions = vi.fn()
+    const onActionsLite = vi.fn()
+
+    const InnerPlaceholder = defineComponent({
+      setup() {
+        const classes = computed<ConstrClasses>(() => ({ main: { 'd1-placeholder': true } }))
+        const design = new PlaceholderDesign<
+          PlaceholderComponents,
+          PlaceholderExpose,
+          PlaceholderClasses,
+          PlaceholderPropsBasic
+        >(
+          'd1.placeholder',
+          state,
+          {
+            emits: ((event: string, ...args: unknown[]) => {
+              if (event === 'actions') {
+                onActions(...args)
+              } else if (event === 'actionsLite') {
+                onActionsLite(...args)
+              }
+            }) as never,
+            classes,
+            components: {
+              image: RealImageComponent,
+              actions: RealActionsComponent
+            }
+          }
+        )
+        return design.render()
+      }
+    })
+
+    const container = document.createElement('div')
+    const app = createApp(InnerPlaceholder)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+
+    const root = container.querySelector('.d1-placeholder')!
+    const actionsEl = root.querySelector('.d1-actions')!
+    expect(actionsEl.classList.contains('d1-actions--align--right')).toBe(true)
+    expect(actionsEl.classList.contains('d1-actions--align--center')).toBe(false)
+
+    const secondaryButton = root.querySelector('.d1-actions__secondary') as HTMLButtonElement
+    expect(secondaryButton).not.toBeNull()
+    expect(secondaryButton.textContent).toBe('Help Center')
+    secondaryButton.click()
+
+    expect(onActions).toHaveBeenCalledTimes(1)
+    expect(onActionsLite).toHaveBeenLastCalledWith({ value: 'help', type: 'click' })
+
+    state.actionsList = undefined
+    await nextTick()
+    expect(actionsEl.classList.contains('d1-actions--align--right')).toBe(true)
+    expect(root.querySelector('.d1-actions__secondary')?.textContent).toBe('Help Center')
+
+    state.actionsSecondary = []
+    state.actionsList = [{ label: 'Retry', value: 'retry' }]
+    await nextTick()
+    expect(actionsEl.classList.contains('d1-actions--align--center')).toBe(true)
   })
 })

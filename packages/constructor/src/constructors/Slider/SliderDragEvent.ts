@@ -9,7 +9,9 @@ import {
 
 import type { SliderEmit } from './SliderEmit'
 import type { SliderGo } from './SliderGo'
+import type { SliderValue } from './SliderValue'
 
+import type { SliderValueType } from './basicTypes'
 import type { SliderProps } from './props'
 
 /**
@@ -24,6 +26,9 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
   /** Previous pointer position for drag optimization / Предыдущая позиция указателя для оптимизации перетаскивания */
   protected previousPointerPosition: number | undefined = undefined
 
+  /** Value the current drag started from / Значение, с которого началось текущее перетаскивание */
+  protected startValue: SliderValueType | undefined = undefined
+
   /**
    * Constructor.
    *
@@ -31,11 +36,13 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
    * @param props input data / входные данные
    * @param emitsItem getter returning event emission manager / функция, возвращающая менеджер эмита событий
    * @param go getter returning navigation step manager / функция, возвращающая менеджер навигации и шагов
+   * @param value getter returning slider value bounds manager / функция, возвращающая менеджер значений слайдера
    */
   constructor(
     protected readonly props: Readonly<SliderProps>,
     protected readonly emitsItem: () => SliderEmit,
-    protected readonly go: () => SliderGo
+    protected readonly go: () => SliderGo,
+    protected readonly value: () => SliderValue
   ) {
     super()
   }
@@ -63,14 +70,24 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
   }
 
   /**
-   * Global pointer end/up/cancel/blur event listener.
+   * Global pointer end/up/cancel/blur event listener. Emits change when the drag changed the value.
    *
-   * Глобальный слушатель события завершения или отмены перемещения указателя.
+   * Глобальный слушатель завершения или отмены перемещения указателя. Отправляет change, если значение изменилось.
+   * @param event event that ended the drag / событие, завершившее перетаскивание
    */
-  readonly onPointerEnd = (): void => {
+  readonly onPointerEnd = (event?: Event): void => {
+    // Keeps the browser from emulating mouse events after a touch drag
+    // Не даёт браузеру эмулировать события мыши после перетаскивания пальцем
+    if (event && 'changedTouches' in event && event.cancelable) {
+      event.preventDefault()
+    }
+
     this.flushPendingMove()
     this.stop()
-    this.emitsItem().emit('change')
+
+    if (!this.value().isEqual(this.startValue)) {
+      this.emitsItem().emit('change')
+    }
   }
 
   /**
@@ -80,6 +97,15 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
    * @param event MouseEvent or TouchEvent / событие мыши или касания
    */
   readonly onPointerMove = (event: MouseEvent | TouchEvent): void => {
+    if (this.isNoButtons(event)) {
+      this.onPointerEnd()
+      return
+    }
+
+    if ('touches' in event && event.cancelable) {
+      event.preventDefault()
+    }
+
     const coordinate = this.getCoordinates(event)
 
     if (coordinate !== this.previousPointerPosition) {
@@ -91,9 +117,11 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
    * Starts drag global event listeners.
    *
    * Запускает глобальные слушатели событий перетаскивания.
+   * @param startValue value before the drag / значение до перетаскивания
    */
-  start(): void {
+  start(startValue?: SliderValueType): void {
     this.stop()
+    this.startValue = startValue
 
     if (isDomRuntime()) {
       window.addEventListener('mousemove', this.onPointerMove)
@@ -124,6 +152,19 @@ export class SliderDragEvent extends DesignLifecycleAbstract {
       window.removeEventListener('pointercancel', this.onPointerEnd)
       window.removeEventListener('blur', this.onPointerEnd)
     }
+  }
+
+  /**
+   * Checks whether a mouse moves with no button pressed, which means its release was lost.
+   *
+   * Проверяет, движется ли мышь без нажатых кнопок, то есть её отпускание потеряно.
+   * @param event MouseEvent or TouchEvent / событие мыши или касания
+   * @returns true if no mouse button is pressed / true, если кнопки мыши не нажаты
+   */
+  protected isNoButtons(event: MouseEvent | TouchEvent): boolean {
+    return typeof MouseEvent === 'function'
+      && event instanceof MouseEvent
+      && event.buttons === 0
   }
 
   /**

@@ -55,18 +55,42 @@ describe('CarouselItemData', () => {
 
       props.href = '/slides/2'
       expect(data.role).toBe('listitem')
+      expect(data.aria['aria-roledescription']).toBe('slide')
+
+      props.slide = 2
+      props.total = 5
+      expect(data.aria['aria-label']).toBe('2 / 5')
 
       props.role = undefined
       expect(data.role).toBeUndefined()
       expect(data.aria).toEqual({})
 
+      props.ariaLabel = 'Go to slide 2'
+      expect(data.aria).toEqual({
+        'aria-label': 'Go to slide 2'
+      })
+
+      props.role = 'link'
+      props.ariaLabel = undefined
+      expect(data.aria).toEqual({
+        role: 'link'
+      })
+
+      props.role = undefined
       props.href = undefined
       props.tag = 'a'
+      props.ariaLabel = 'Ignored placeholder label'
       expect(data.role).toBeUndefined()
       expect(data.aria).toEqual({})
 
       props.tag = 'article'
+      props.ariaLabel = undefined
       expect(data.role).toBe('group')
+      expect(data.aria).toEqual({
+        'role': 'group',
+        'aria-roledescription': 'slide',
+        'aria-label': '2 / 5'
+      })
     })
 
     it('should compute accessible label in priority order: ariaLabel -> slide / total -> slide -> undefined', () => {

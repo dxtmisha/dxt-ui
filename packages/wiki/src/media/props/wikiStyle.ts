@@ -551,6 +551,18 @@ export const wikiStyle: StorybookArgsToList = {
       adaptive: 'block'
     }
   },
+  underline: {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.style,
+      description: {
+        en: 'Displays a permanent underline under the text',
+        ru: 'Отображает постоянное подчёркивание текста'
+      }
+    },
+    isDemo: true,
+    hide: true
+  },
   variant: {
     type: StorybookControl.select,
     options: {

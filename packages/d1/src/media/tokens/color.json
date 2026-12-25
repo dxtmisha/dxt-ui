@@ -4,62 +4,63 @@
       "value": "{sys.palette.primary}",
       "_type": "property"
     },
-    "color-opacity": "{sys.opacity.surface.high}"
+    "color-opacity": "{sys.opacity.primary.high}"
   },
   "~primaryMedium": {
     "color": {
       "value": "{sys.palette.primary}",
       "_type": "property"
     },
-    "color-opacity": "{sys.opacity.surface.medium}"
+    "color-opacity": "{sys.opacity.primary.medium}"
   },
   "~primaryVariant": {
     "color": {
       "value": "{sys.palette.primaryVariant}",
       "_type": "property"
-    }
+    },
+    "color-opacity": "{sys.opacity.primary.high}"
   },
   "~warning": {
     "color": {
       "value": "{sys.palette.warning}",
       "_type": "property"
     },
-    "color-opacity": "{sys.opacity.surface.high}"
+    "color-opacity": "{sys.opacity.primary.high}"
   },
   "~warningMedium": {
     "color": {
       "value": "{sys.palette.warning}",
       "_type": "property"
     },
-    "color-opacity": "{sys.opacity.surface.medium}"
+    "color-opacity": "{sys.opacity.primary.medium}"
   },
   "~success": {
     "color": {
       "value": "{sys.palette.success}",
       "_type": "property"
     },
-    "color-opacity": "{sys.opacity.surface.high}"
+    "color-opacity": "{sys.opacity.primary.high}"
   },
   "~successMedium": {
     "color": {
       "value": "{sys.palette.success}",
       "_type": "property"
     },
-    "color-opacity": "{sys.opacity.surface.medium}"
+    "color-opacity": "{sys.opacity.primary.medium}"
   },
   "~error": {
     "color": {
       "value": "{sys.palette.error}",
       "_type": "property"
     },
-    "color-opacity": "{sys.opacity.surface.high}"
+    "color-opacity": "{sys.opacity.primary.high}"
   },
   "~errorMedium": {
     "color": {
       "value": "{sys.palette.error}",
       "_type": "property"
     },
-    "color-opacity": "{sys.opacity.surface.medium}"
+    "color-opacity": "{sys.opacity.primary.medium}"
   },
   "~onPrimary": {
     "color": {

@@ -1,7 +1,8 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { DesignLifecycleDelayAbstract } from '@dxtmisha/functional'
 
 import type { FieldEventInclude } from '../../classes/Field/FieldEventInclude'
+import type { FieldValueInclude } from '../../classes/Field/FieldValueInclude'
 
 import type { InputSearchProps } from './props'
 
@@ -33,10 +34,12 @@ export class InputSearchQuery extends DesignLifecycleDelayAbstract {
    * Конструктор.
    * @param props input data / входные данные
    * @param event object getter for working with field events / геттер объекта для работы с событиями поля
+   * @param value optional object getter for watching external value updates / опциональный геттер значения для отслеживания внешних обновлений
    */
   constructor(
     protected readonly props: Readonly<InputSearchProps>,
-    protected readonly event: () => FieldEventInclude
+    protected readonly event: () => FieldEventInclude,
+    protected readonly value?: () => FieldValueInclude<string>
   ) {
     super()
   }
@@ -101,6 +104,8 @@ export class InputSearchQuery extends DesignLifecycleDelayAbstract {
       } else {
         this.event().onInput(event, data)
       }
+    } else {
+      this.draft.value = value
     }
   }
 
@@ -120,6 +125,23 @@ export class InputSearchQuery extends DesignLifecycleDelayAbstract {
       && this.hasTimeout()
     ) {
       this.emitInput()
+    }
+  }
+
+  /**
+   * Registers watcher to cancel pending debounce and clear stale draft on external value updates.
+   *
+   * Регистрирует наблюдатель для отмены отложенного debounce и сброса черновика при внешних обновлениях значения.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+
+    if (this.value) {
+      this.registerWatch(
+        watch(() => this.value?.()?.item.value, () => {
+          this.stopTimer()
+        })
+      )
     }
   }
 

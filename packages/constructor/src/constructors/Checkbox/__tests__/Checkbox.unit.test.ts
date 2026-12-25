@@ -132,6 +132,28 @@ describe('Checkbox (unit)', () => {
       })
       expect(instance.hasInstance('label')).toBe(true)
       expect(instance.hasInstance('description')).toBe(true)
+      expect(instance.i('description').render()[0]?.type).toBe('span')
+    })
+
+    it('should include explicit id and FieldMessage ids in binds', () => {
+      const { instance, stop } = createCheckbox({
+        id: 'custom-cb',
+        label: 'News',
+        labelId: 'lbl-news',
+        description: 'Weekly',
+        descriptionId: 'desc-news',
+        helperMessage: 'Optional',
+        helperId: 'helper-news',
+        validationMessage: 'Required',
+        validationId: 'val-news'
+      })
+      cleanups.push(stop)
+
+      expect(instance.binds).toEqual({
+        'id': 'custom-cb',
+        'aria-labelledby': 'lbl-news',
+        'aria-describedby': 'desc-news helper-news val-news'
+      })
     })
 
     it('should instantiate form and selected eagerly during setup only when props enable them', () => {
@@ -271,6 +293,21 @@ describe('Checkbox (unit)', () => {
       const resumedClick = new MouseEvent('click', { cancelable: true })
       instance.onClick(resumedClick)
       expect(resumedClick.defaultPrevented).toBe(false)
+    })
+
+    it('should allow ripple creation when loading has visible: false', () => {
+      const { instance, stop } = createCheckbox(
+        { loading: { visible: false } },
+        undefined,
+        {
+          is: (name: string) => name === 'ripple',
+          render: () => []
+        } as unknown as DesignComponents<CheckboxComponents, CheckboxProps>
+      )
+      cleanups.push(stop)
+
+      expect(instance.i('ripple')).toBeDefined()
+      expect(instance.hasInstance('ripple')).toBe(true)
     })
 
     it('should allow overriding subordinate constructors via DI', () => {

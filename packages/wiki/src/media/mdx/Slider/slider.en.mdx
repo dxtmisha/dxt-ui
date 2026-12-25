@@ -15,6 +15,15 @@ Slider provides a customizable user interface for adjusting numbers or setting b
 - Disabled and readonly interactive states
 - Full keyboard navigation and touch/drag gesture support
 - Ripple visual effect and customizable slot rendering
+- Accessible thumb names (`ariaLabel`, `textMin`, `textMax`)
+
+**Gestures and events:**
+
+On a touch screen the slider takes only a gesture along the track and a tap: a swipe across it scrolls the page. Like a native range input, `input` and `change` are sent only when the value changes. A value outside `min`…`max` or a reversed range is shown within the bounds, while the model is left as it is. The value is aligned to the `step` grid counted from `min` in the same way: with `0…100` and `step = 30` the largest value is `90`. With `magnet` and marks the thumb stops on the marks and also on `min` and `max`, even when there is no mark there. A mark is reachable even when it does not lie on the `step` grid. In a range, a thumb blocked by the other one stops on the nearest of these positions that keeps `minimumDistance`. Mark dots on `min` and `max` are not drawn, while the content of the `mark` slot there is still shown. A `readonly` slider stays in the Tab order and shows its value, but does not change it.
+
+**Accessible name:**
+
+Pass `aria-label` to name the thumb for screen readers. In range mode the thumbs are named by `textMin` and `textMax` ("Minimum" and "Maximum" by default), added after `aria-label` when it is set.
 
 **Common use cases:**
 

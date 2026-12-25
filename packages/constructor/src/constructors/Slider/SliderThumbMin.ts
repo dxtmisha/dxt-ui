@@ -32,6 +32,16 @@ export class SliderThumbMin extends SliderThumb {
   }
 
   /**
+   * Returns the minimum text that names this thumb of a range.
+   *
+   * Возвращает текст минимума, называющий этот ползунок диапазона.
+   * @returns minimum text / текст минимума
+   */
+  get rangeName(): string | undefined {
+    return this.text().min
+  }
+
+  /**
    * Returns current numeric value for minimum thumb.
    *
    * Возвращает текущее числовое значение для минимального ползунка.

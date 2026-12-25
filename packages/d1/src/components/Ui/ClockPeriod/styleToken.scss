@@ -70,6 +70,7 @@
     }
     
     &--selected {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
       
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-selected)}); @include ui.backgroundColor('init');

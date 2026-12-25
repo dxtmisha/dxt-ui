@@ -13,6 +13,23 @@ describe('Slider (Orchestrator Unit)', () => {
     vi.restoreAllMocks()
   })
 
+  it('should follow the readonly prop with the readonly status class', () => {
+    const scope = effectScope()
+    const props = reactive<SliderProps>({ readonly: true })
+    const element = ref<HTMLDivElement | undefined>(undefined)
+
+    scope.run(() => {
+      const slider = new Slider(props, element, new DesignName('d1.slider'))
+
+      expect(slider.classes['d1-slider--readonly']).toBe(true)
+
+      props.readonly = false
+      expect(slider.classes['d1-slider--readonly']).toBe(false)
+    })
+
+    scope.stop()
+  })
+
   it('should keep optional and interaction helpers lazy until explicitly needed', () => {
     const scope = effectScope()
     const props = reactive<SliderProps>({ min: 0, max: 100, value: 40 })
@@ -22,7 +39,10 @@ describe('Slider (Orchestrator Unit)', () => {
     scope.run(() => {
       const slider = new Slider(props, element, naming)
 
-      expect(slider.classes).toEqual({ 'd1-slider--mark': false })
+      expect(slider.classes).toEqual({
+        'd1-slider--mark': false,
+        'd1-slider--readonly': false
+      })
       expect(slider.styles).toEqual({
         '--d1-slider-sys-thumb-min-x': '0%',
         '--d1-slider-sys-thumb-max-x': '40%'

@@ -38,6 +38,7 @@
     
     &--selected {
       @include ui.color(#{var(--d1-sys-palette-primaryVariant)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
       
       &.d1-collageBar--position {
         &--top {

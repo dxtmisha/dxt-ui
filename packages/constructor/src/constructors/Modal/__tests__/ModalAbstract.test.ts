@@ -184,7 +184,11 @@ describe('ModalAbstract (Unit)', () => {
       PropsExtra extends WindowProps = WindowProps
     > extends WindowInclude<Props, PropsExtra> {}
 
-    const props = reactive<ModalProps>({ open: true })
+    const props = reactive<ModalProps>({
+      open: true,
+      barsLabel: 'Modal Title',
+      barsDescription: 'Modal Description'
+    })
     const instance = scope.run(() => new TestModalAbstract(
       props,
       undefined,
@@ -209,6 +213,37 @@ describe('ModalAbstract (Unit)', () => {
     expect(instance.i('actions')).toBeInstanceOf(CustomActions)
     expect(instance.i('bars')).toBeInstanceOf(CustomBars)
     expect(instance.i('model')).toBeInstanceOf(CustomModel)
+
+    // Omitting barsLabel/barsDescription removes dangling ARIA references
+    props.barsLabel = undefined
+    props.barsDescription = undefined
+    expect(windowInstance.binds.value.ariaLabelledby).toBeUndefined()
+    expect(windowInstance.binds.value.ariaDescribedby).toBeUndefined()
+
+    scope.stop()
+  })
+
+  it('should respect barsHide even when extraBars is provided and keep getTitleId unique', () => {
+    const scope = effectScope()
+    const props = reactive<ModalProps>({
+      barsHide: true,
+      barsLabel: 'Hidden'
+    })
+    const instance = scope.run(() => new TestModalAbstract(
+      props,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      () => ({ label: 'Extra Bar' })
+    ))!
+
+    expect(instance.callInstance('bars', item => item)).toBeUndefined()
+    expect(instance.instantiatedItems.bars).toBeUndefined()
+    expect(instance.getTitleId()).toBe(instance.labelId)
+
+    props.barsHide = false
+    expect(instance.getTitleId()).toBeUndefined()
 
     scope.stop()
   })
