@@ -12843,6 +12843,11 @@
         name: 'd1-motionAxis',
         type: 'component',
       ),
+      'motionFade':(
+        index: 'motionFade',
+        name: 'd1-motionFade',
+        type: 'component',
+      ),
       'motionFlip':(
         index: 'motionFlip',
         name: 'd1-motionFlip',
@@ -13739,6 +13744,11 @@
       'motionAxis':(
         index: 'motionAxis',
         name: 'd-motionAxis',
+        type: 'component',
+      ),
+      'motionFade':(
+        index: 'motionFade',
+        name: 'd-motionFade',
         type: 'component',
       ),
       'motionFlip':(

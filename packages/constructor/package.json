@@ -602,6 +602,10 @@
     "./Link": {
       "types": "./dist/constructors/Link/index.d.ts",
       "default": "./dist/link.js"
+    },
+    "./MotionFade": {
+      "types": "./dist/constructors/MotionFade/index.d.ts",
+      "default": "./dist/motionFade.js"
     }
   },
   "buildOptions": {

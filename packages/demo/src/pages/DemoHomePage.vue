@@ -93,6 +93,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="MenuCountry" name="component-menu-country"/>
         <DemoLink label="MenuLanguage" name="component-menu-language"/>
         <DemoLink label="Motion Axis" name="component-motion-axis"/>
+        <DemoLink label="Motion Fade" name="component-motion-fade"/>
         <DemoLink label="MotionFlip" name="component-motion-flip"/>
         <DemoLink label="MotionSticky" name="component-motion-sticky"/>
         <DemoLink label="Motion Transform" name="component-motion-transform"/>

@@ -30,8 +30,10 @@ export interface CmsPasswordResetFormInstance {
   checkValidity?: () => boolean
 }
 
-/** Minimal focusable field ref contract / Минимальный контракт ссылки на фокусируемое поле */
+/** Minimal focusable and validatable field ref contract / Минимальный контракт ссылки на фокусируемое и валидируемое поле */
 export interface CmsPasswordResetFormFieldInstance {
+  /** Validates the underlying field control / Проверяет валидность элемента управления поля */
+  checkValidity?: () => boolean
   /** Focuses the underlying field control / Устанавливает фокус на элемент управления поля */
   toFocus?: () => void
 }

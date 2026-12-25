@@ -9,7 +9,8 @@ const propsNames: StorybookProps = [
   { name: 'formatting', type: 'boolean' },
   { name: 'language', type: 'string' },
   { name: 'unit', type: 'string' },
-  { name: 'value', type: 'NumberOrString' }
+  { name: 'value', type: 'NumberOrString' },
+  { name: 'valueInvalid', type: 'string' }
   // :propsList [!] System label / Системная метка
 ]
 

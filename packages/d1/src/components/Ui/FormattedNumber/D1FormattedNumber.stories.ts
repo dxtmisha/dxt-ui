@@ -78,6 +78,7 @@ export const FormattedNumberTestBoundariesAndLocales: Story = {
             <D1FormattedNumber :value="Number.NaN" currency="USD" language="en-US" data-testid="nan-value"/>
             <D1FormattedNumber :value="Number.POSITIVE_INFINITY" language="en-US" data-testid="infinity-value"/>
             <D1FormattedNumber :value="undefined" data-testid="undefined-value"/>
+            <D1FormattedNumber value="N/A" value-invalid="no data" data-testid="custom-invalid"/>
           </div>
           <div class="wiki-storybook-flex">
             <D1FormattedNumber
@@ -100,9 +101,10 @@ export const FormattedNumberTestBoundariesAndLocales: Story = {
     await expect(canvas.getByTestId('zero-unit')).toHaveTextContent('0 kg')
     await expect(canvas.getByTestId('zero-raw')).toHaveTextContent('0')
     await expect(canvas.getByTestId('currency-priority')).toHaveTextContent('$42.00')
-    await expect(canvas.getByTestId('nan-value')).toHaveTextContent('NaN')
-    await expect(canvas.getByTestId('infinity-value')).toHaveTextContent('Infinity')
-    await expect(canvas.getByTestId('undefined-value')).toHaveTextContent('')
+    await expect(canvas.getByTestId('nan-value')).toHaveTextContent('--')
+    await expect(canvas.getByTestId('infinity-value')).toHaveTextContent('--')
+    await expect(canvas.getByTestId('undefined-value')).toHaveTextContent('--')
+    await expect(canvas.getByTestId('custom-invalid')).toHaveTextContent('no data')
 
     await step('Switch locale and toggle formatting off', async () => {
       await expect(canvas.getByTestId('reactive-number')).toHaveTextContent('$0.00')

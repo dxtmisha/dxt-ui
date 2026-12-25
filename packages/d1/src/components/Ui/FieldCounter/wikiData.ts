@@ -12,7 +12,8 @@ const propsNames: StorybookProps = [
   { name: 'maxlengthOnce', type: 'string | number' },
   { name: 'template', type: 'string' },
   { name: 'textCharacterLimit', type: 'TextValue' },
-  { name: 'textCharacterRemaining', type: 'TextValue' }
+  { name: 'textCharacterRemaining', type: 'TextValue' },
+  { name: 'textCharacterWords', type: 'TextValue' }
   // :propsList [!] System label / Системная метка
 ]
 

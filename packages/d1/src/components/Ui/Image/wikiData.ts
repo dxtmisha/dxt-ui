@@ -23,6 +23,7 @@ const propsNames: StorybookProps = [
   { name: 'srcset', type: 'string | Record<string, string>' },
   { name: 'static', type: 'boolean' },
   { name: 'tagImg', type: 'boolean' },
+  { name: 'textPdf', type: 'TextValue' },
   { name: 'turn', type: 'boolean' },
   { name: 'url', type: 'string' },
   { name: 'value', type: 'string | File | ImageUint8ArrayType | null' },

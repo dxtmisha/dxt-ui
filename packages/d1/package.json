@@ -609,6 +609,10 @@
     "./D1Link": {
       "types": "./dist/library/D1Link.d.ts",
       "default": "./dist/library/D1Link.js"
+    },
+    "./D1MotionFade": {
+      "types": "./dist/library/D1MotionFade.d.ts",
+      "default": "./dist/library/D1MotionFade.js"
     }
   },
   "buildOptions": {

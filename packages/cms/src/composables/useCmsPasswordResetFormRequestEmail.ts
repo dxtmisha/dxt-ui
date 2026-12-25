@@ -12,6 +12,8 @@ export interface UseCmsPasswordResetFormRequestEmailReturn {
   passwordResetFormEmail: Ref<string>
   /** Updates the email input value / Обновляет значение поля email */
   updatePasswordResetFormEmail(value: unknown): void
+  /** Validates the email input directly via its component / Проверяет валидность поля email напрямую через компонент */
+  checkPasswordResetFormEmailValidity(): boolean
   /** Focuses the email input / Устанавливает фокус на поле email */
   focusPasswordResetFormEmail(): void
 }
@@ -34,6 +36,16 @@ const useCmsPasswordResetFormRequestEmailItem = /* #__PURE__ */ executeUseProvid
   }
 
   /**
+   * Validates the email input directly through its component instance.
+   *
+   * Проверяет валидность поля email напрямую через экземпляр компонента.
+   * @returns Whether the email input passes validation / Проходит ли поле email валидацию
+   */
+  const checkValidity = (): boolean => {
+    return element.value?.getElement()?.checkValidity?.() !== false
+  }
+
+  /**
    * Focuses the email input.
    *
    * Устанавливает фокус на поле email.
@@ -46,6 +58,7 @@ const useCmsPasswordResetFormRequestEmailItem = /* #__PURE__ */ executeUseProvid
     passwordResetFormEmailElement: element,
     passwordResetFormEmail: email,
     updatePasswordResetFormEmail: update,
+    checkPasswordResetFormEmailValidity: checkValidity,
     focusPasswordResetFormEmail: focus
   }
 })

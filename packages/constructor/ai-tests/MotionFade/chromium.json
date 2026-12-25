@@ -1,0 +1,922 @@
+{
+  "TC-VIS-001": [
+    {
+      "id": "basic",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    },
+    {
+      "id": "size",
+      "move": false,
+      "shown": [
+        "small"
+      ]
+    },
+    {
+      "id": "expose",
+      "move": false,
+      "shown": [
+        "small"
+      ]
+    },
+    {
+      "id": "model",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    },
+    {
+      "id": "model-selected",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    },
+    {
+      "id": "in-dom",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    },
+    {
+      "id": "in-dom-slide",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    },
+    {
+      "id": "events",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    },
+    {
+      "id": "rapid",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    },
+    {
+      "id": "dynamic",
+      "move": false,
+      "shown": [
+        "alpha"
+      ]
+    },
+    {
+      "id": "boundary",
+      "move": false,
+      "shown": [
+        "long"
+      ]
+    },
+    {
+      "id": "no-slots",
+      "move": false,
+      "shown": []
+    },
+    {
+      "id": "nested",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    },
+    {
+      "id": "nested-inner",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    },
+    {
+      "id": "rtl",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "move": false,
+      "shown": [
+        "slide1"
+      ]
+    }
+  ],
+  "TC-VIS-003": {
+    "jumps": [],
+    "overlapFrames": 0,
+    "transforms": [
+      "none"
+    ],
+    "frames": [
+      "8 h=24 slide1:A:1",
+      "25 h=24 slide1:A:1",
+      "41 h=24 slide1:A:1",
+      "58 h=24 slide1:P:1 slide2:A:0",
+      "75 h=24 slide1:P:0.94 slide2:A:0",
+      "91 h=24 slide1:P:0.8 slide2:A:0",
+      "108 h=24 slide1:P:0.61 slide2:A:0",
+      "125 h=24 slide1:P:0.38 slide2:A:0",
+      "141 h=24 slide1:P:0.12 slide2:A:0",
+      "158 h=24 slide1:P:0 slide2:A:0.17",
+      "175 h=24 slide1:P:0 slide2:A:0.36",
+      "191 h=24 slide1:P:0 slide2:A:0.51",
+      "208 h=24 slide1:P:0 slide2:A:0.63",
+      "225 h=24 slide1:P:0 slide2:A:0.72",
+      "241 h=24 slide1:P:0 slide2:A:0.8",
+      "258 h=24 slide1:P:0 slide2:A:0.86",
+      "275 h=24 slide1:P:0 slide2:A:0.9",
+      "291 h=24 slide1:P:0 slide2:A:0.94",
+      "308 h=24 slide1:P:0 slide2:A:0.97",
+      "325 h=24 slide1:P:0 slide2:A:0.99",
+      "341 h=24 slide1:P:0 slide2:A:1",
+      "358 h=24 slide1:P:0 slide2:A:1",
+      "375 h=24 slide2:A:1",
+      "391 h=24 slide2:A:1",
+      "408 h=24 slide2:A:1",
+      "425 h=24 slide2:A:1",
+      "441 h=24 slide2:A:1",
+      "458 h=24 slide2:A:1",
+      "475 h=24 slide2:A:1",
+      "491 h=24 slide2:A:1",
+      "508 h=24 slide2:A:1",
+      "525 h=24 slide2:A:1",
+      "541 h=24 slide2:A:1",
+      "558 h=24 slide2:A:1"
+    ]
+  },
+  "TC-INT-001": {
+    "move": false,
+    "height": 24,
+    "slides": [
+      {
+        "key": "slide3",
+        "role": "active",
+        "inert": false,
+        "hidden": null,
+        "text": "Slide 3: the third view."
+      }
+    ]
+  },
+  "TC-VIS-004": {
+    "growing": [
+      96,
+      96.7,
+      99.1,
+      104.2,
+      112.8,
+      125.5,
+      139.9,
+      152.7,
+      162.8,
+      170.4,
+      176.4,
+      180.9,
+      184.4,
+      187,
+      189,
+      190.4,
+      191.3,
+      191.8,
+      192
+    ],
+    "shrinking": [
+      192,
+      191.3,
+      188.8,
+      183.8,
+      175.2,
+      162.5,
+      148,
+      135.3,
+      125.2,
+      117.6,
+      111.6,
+      107.1,
+      103.6,
+      101,
+      99,
+      97.6,
+      96.7,
+      96.2,
+      96
+    ],
+    "disabled": [
+      96,
+      192
+    ]
+  },
+  "TC-VIS-005": {
+    "move": false,
+    "height": 192,
+    "slides": [
+      {
+        "key": "large",
+        "role": "active",
+        "inert": false,
+        "hidden": null,
+        "text": "Large content with much more text.Second line.Third line.Fou"
+      }
+    ]
+  },
+  "TC-INT-002": [
+    {
+      "label": "next()",
+      "heights": 19,
+      "state": {
+        "move": false,
+        "height": 96,
+        "slides": [
+          {
+            "key": "large",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": "Large content.Second line.Third line.Fourth line."
+          }
+        ]
+      }
+    },
+    {
+      "label": "next()",
+      "heights": 19,
+      "state": {
+        "move": false,
+        "height": 24,
+        "slides": [
+          {
+            "key": "small",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": "Small content."
+          }
+        ]
+      }
+    },
+    {
+      "label": "back()",
+      "heights": 19,
+      "state": {
+        "move": false,
+        "height": 96,
+        "slides": [
+          {
+            "key": "large",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": "Large content.Second line.Third line.Fourth line."
+          }
+        ]
+      }
+    },
+    {
+      "label": "to('large')",
+      "heights": 1,
+      "state": {
+        "move": false,
+        "height": 96,
+        "slides": [
+          {
+            "key": "large",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": "Large content.Second line.Third line.Fourth line."
+          }
+        ]
+      }
+    },
+    {
+      "label": "to('small')",
+      "heights": 19,
+      "state": {
+        "move": false,
+        "height": 24,
+        "slides": [
+          {
+            "key": "small",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": "Small content."
+          }
+        ]
+      }
+    }
+  ],
+  "TC-INT-003": [
+    {
+      "label": "Set slide2",
+      "selected": [
+        "slide2"
+      ],
+      "modelSelected": [
+        "slide1"
+      ]
+    },
+    {
+      "label": "Set undefined",
+      "selected": [
+        "slide2"
+      ],
+      "modelSelected": [
+        "slide1"
+      ]
+    },
+    {
+      "label": "Set slide1",
+      "selected": [
+        "slide1"
+      ],
+      "modelSelected": [
+        "slide1"
+      ]
+    },
+    {
+      "label": "Set model slide3",
+      "selected": [
+        "slide1"
+      ],
+      "modelSelected": [
+        "slide3"
+      ]
+    },
+    {
+      "label": "Set model slide1",
+      "selected": [
+        "slide1"
+      ],
+      "modelSelected": [
+        "slide1"
+      ]
+    }
+  ],
+  "TC-INT-004": "History: update:selected:slide2 | update:modelSelected:slide2 | start:slide2 | end:slide2",
+  "TC-INT-005": {
+    "inDom": {
+      "move": false,
+      "height": 24,
+      "slides": [
+        {
+          "key": "slide1",
+          "role": "kept",
+          "inert": false,
+          "hidden": null,
+          "text": "inDom: slide 1"
+        },
+        {
+          "key": "slide2",
+          "role": "active",
+          "inert": false,
+          "hidden": null,
+          "text": "inDom: slide 2"
+        },
+        {
+          "key": "slide3",
+          "role": "kept",
+          "inert": false,
+          "hidden": null,
+          "text": "inDom: slide 3"
+        }
+      ]
+    },
+    "inDomSlide": {
+      "move": false,
+      "height": 24,
+      "slides": [
+        {
+          "key": "slide2",
+          "role": "active",
+          "inert": false,
+          "hidden": null,
+          "text": "inDomSlide: slide 2"
+        },
+        {
+          "key": "slide3",
+          "role": "kept",
+          "inert": false,
+          "hidden": null,
+          "text": "inDomSlide: slide 3 (always in DOM)"
+        }
+      ]
+    },
+    "value": "kept text"
+  },
+  "TC-INT-006": {
+    "jumps": [],
+    "overlapFrames": 0,
+    "final": {
+      "move": false,
+      "height": 24,
+      "slides": [
+        {
+          "key": "slide3",
+          "role": "active",
+          "inert": false,
+          "hidden": null,
+          "text": "Rapid slide 3"
+        }
+      ]
+    },
+    "frames": [
+      "0 h=24 slide1:A:1",
+      "7 h=24 slide1:A:1",
+      "24 h=24 slide1:A:1",
+      "40 h=24 slide1:A:1",
+      "57 h=24 slide1:P:1 slide2:A:0",
+      "74 h=24.2 slide1:P:0.94 slide2:A:0",
+      "91 h=24.2 slide1:P:0.8 slide3:A:0",
+      "107 h=24.2 slide1:P:0.61 slide3:A:0",
+      "124 h=24.2 slide1:P:0.38 slide3:A:0",
+      "141 h=24.2 slide1:P:0.12 slide3:A:0",
+      "158 h=24.1 slide1:P:0 slide3:A:0",
+      "175 h=24.1 slide1:P:0 slide3:A:0",
+      "191 h=24.1 slide1:P:0 slide3:A:0.17",
+      "208 h=24.1 slide1:P:0 slide3:A:0.36",
+      "224 h=24 slide1:P:0 slide3:A:0.51",
+      "241 h=24 slide1:P:0 slide3:A:0.63",
+      "258 h=24 slide1:P:0 slide3:A:0.72",
+      "274 h=24 slide1:P:0 slide3:A:0.8",
+      "291 h=24 slide1:P:0 slide3:A:0.86",
+      "307 h=24 slide1:P:0 slide3:A:0.9",
+      "324 h=24 slide1:P:0 slide3:A:0.94",
+      "341 h=24 slide1:P:0 slide3:A:0.97",
+      "359 h=24 slide1:P:0 slide3:A:0.99",
+      "375 h=24 slide1:P:0 slide3:A:1",
+      "393 h=24 slide3:A:1",
+      "408 h=24 slide3:A:1",
+      "424 h=24 slide3:A:1",
+      "446 h=24 slide3:A:1",
+      "457 h=24 slide3:A:1",
+      "474 h=24 slide3:A:1",
+      "491 h=24 slide3:A:1",
+      "507 h=24 slide3:A:1",
+      "524 h=24 slide3:A:1",
+      "541 h=24 slide3:A:1",
+      "557 h=24 slide3:A:1",
+      "574 h=24 slide3:A:1",
+      "591 h=24 slide3:A:1",
+      "607 h=24 slide3:A:1",
+      "624 h=24 slide3:A:1",
+      "641 h=24 slide3:A:1",
+      "657 h=24 slide3:A:1",
+      "674 h=24 slide3:A:1",
+      "691 h=24 slide3:A:1",
+      "707 h=24 slide3:A:1",
+      "724 h=24 slide3:A:1",
+      "741 h=24 slide3:A:1",
+      "758 h=24 slide3:A:1",
+      "774 h=24 slide3:A:1",
+      "791 h=24 slide3:A:1",
+      "807 h=24 slide3:A:1"
+    ]
+  },
+  "TC-INT-007": {
+    "jumps": [],
+    "overlapFrames": 0,
+    "final": {
+      "move": false,
+      "height": 24,
+      "slides": [
+        {
+          "key": "slide3",
+          "role": "active",
+          "inert": false,
+          "hidden": null,
+          "text": "Rapid slide 3"
+        }
+      ]
+    },
+    "frames": [
+      "0 h=24 slide1:A:1",
+      "6 h=24 slide1:A:1",
+      "23 h=24 slide1:A:1",
+      "40 h=24 slide1:A:1",
+      "57 h=24 slide1:P:1 slide2:A:0",
+      "73 h=24.2 slide1:P:0.94 slide2:A:0",
+      "90 h=24.8 slide1:P:0.8 slide2:A:0",
+      "107 h=26 slide1:P:0.61 slide2:A:0",
+      "123 h=28.2 slide1:P:0.38 slide2:A:0",
+      "140 h=31.4 slide1:P:0.12 slide2:A:0",
+      "158 h=35 slide1:P:0 slide2:A:0.17",
+      "174 h=38.2 slide1:P:0 slide2:A:0.36",
+      "191 h=40.7 slide1:P:0 slide2:A:0.51",
+      "207 h=42.6 slide1:P:0 slide2:A:0.63",
+      "224 h=44.1 slide1:P:0 slide2:A:0.72",
+      "241 h=44.1 slide2:P:1 slide3:A:0",
+      "257 h=43.9 slide2:P:0.94 slide3:A:0",
+      "274 h=43.4 slide2:P:0.81 slide3:A:0",
+      "290 h=42.4 slide2:P:0.61 slide3:A:0",
+      "307 h=40.5 slide2:P:0.38 slide3:A:0",
+      "324 h=37.9 slide2:P:0.12 slide3:A:0",
+      "341 h=34.9 slide2:P:0 slide3:A:0.17",
+      "357 h=32.2 slide2:P:0 slide3:A:0.36",
+      "374 h=30.1 slide2:P:0 slide3:A:0.51",
+      "390 h=28.5 slide2:P:0 slide3:A:0.63",
+      "407 h=27.3 slide2:P:0 slide3:A:0.72",
+      "424 h=26.3 slide2:P:0 slide3:A:0.8",
+      "441 h=25.6 slide2:P:0 slide3:A:0.86",
+      "457 h=25 slide2:P:0 slide3:A:0.9",
+      "474 h=24.6 slide2:P:0 slide3:A:0.94",
+      "490 h=24.3 slide2:P:0 slide3:A:0.97",
+      "507 h=24.1 slide2:P:0 slide3:A:0.99",
+      "523 h=24 slide2:P:0 slide3:A:1",
+      "540 h=24 slide2:P:0 slide3:A:1",
+      "558 h=24 slide3:A:1",
+      "574 h=24 slide3:A:1",
+      "590 h=24 slide3:A:1",
+      "607 h=24 slide3:A:1",
+      "624 h=24 slide3:A:1",
+      "640 h=24 slide3:A:1",
+      "657 h=24 slide3:A:1",
+      "674 h=24 slide3:A:1",
+      "690 h=24 slide3:A:1",
+      "708 h=24 slide3:A:1",
+      "724 h=24 slide3:A:1",
+      "740 h=24 slide3:A:1",
+      "757 h=24 slide3:A:1",
+      "774 h=24 slide3:A:1",
+      "790 h=24 slide3:A:1",
+      "807 h=24 slide3:A:1"
+    ]
+  },
+  "TC-INT-008": {
+    "final": {
+      "move": false,
+      "height": 24,
+      "slides": [
+        {
+          "key": "slide1",
+          "role": "active",
+          "inert": false,
+          "hidden": null,
+          "text": "Slide 1: the first view."
+        }
+      ]
+    },
+    "frames": [
+      "5 h=24 slide1:A:1",
+      "21 h=24 slide1:A:1",
+      "40 h=24 slide1:P:1 slide2:A:0",
+      "54 h=24 slide1:P:0.94 slide2:A:0",
+      "73 h=24 slide1:A:1",
+      "87 h=24 slide1:A:1",
+      "104 h=24 slide1:A:1",
+      "121 h=24 slide1:A:1",
+      "137 h=24 slide1:A:1",
+      "154 h=24 slide1:A:1",
+      "172 h=24 slide1:A:1",
+      "188 h=24 slide1:A:1",
+      "204 h=24 slide1:A:1",
+      "221 h=24 slide1:A:1",
+      "238 h=24 slide1:A:1",
+      "254 h=24 slide1:A:1",
+      "271 h=24 slide1:A:1",
+      "287 h=24 slide1:A:1",
+      "305 h=24 slide1:A:1",
+      "321 h=24 slide1:A:1",
+      "338 h=24 slide1:A:1",
+      "354 h=24 slide1:A:1",
+      "371 h=24 slide1:A:1",
+      "388 h=24 slide1:A:1",
+      "404 h=24 slide1:A:1",
+      "421 h=24 slide1:A:1",
+      "438 h=24 slide1:A:1",
+      "454 h=24 slide1:A:1",
+      "471 h=24 slide1:A:1",
+      "488 h=24 slide1:A:1",
+      "504 h=24 slide1:A:1"
+    ]
+  },
+  "TC-INT-009": [
+    {
+      "label": "Add slide",
+      "state": {
+        "move": false,
+        "height": 24,
+        "slides": [
+          {
+            "key": "step-3",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": "Dynamic slide Step 3"
+          }
+        ]
+      }
+    },
+    {
+      "label": "Add slide",
+      "state": {
+        "move": false,
+        "height": 24,
+        "slides": [
+          {
+            "key": "step-4",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": "Dynamic slide Step 4"
+          }
+        ]
+      }
+    },
+    {
+      "label": "Alpha",
+      "state": {
+        "move": false,
+        "height": 24,
+        "slides": [
+          {
+            "key": "alpha",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": "Dynamic slide Alpha"
+          }
+        ]
+      }
+    },
+    {
+      "label": "Reset slides",
+      "state": {
+        "move": false,
+        "height": 24,
+        "slides": [
+          {
+            "key": "alpha",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": "Dynamic slide Alpha"
+          }
+        ]
+      }
+    }
+  ],
+  "TC-INT-010": {
+    "outerMoved": false,
+    "inner": {
+      "move": false,
+      "height": 24,
+      "slides": [
+        {
+          "key": "slide2",
+          "role": "active",
+          "inert": false,
+          "hidden": null,
+          "text": "Inner slide 2 inside outer 1"
+        }
+      ]
+    }
+  },
+  "TC-INT-011": {
+    "unmounted": null,
+    "mounted": {
+      "move": false,
+      "height": 24,
+      "slides": [
+        {
+          "key": "slide2",
+          "role": "active",
+          "inert": false,
+          "hidden": null,
+          "text": "Focusable content: Action of slide 2"
+        }
+      ]
+    }
+  },
+  "TC-BND-001": [
+    {
+      "label": "Missing key",
+      "state": {
+        "move": false,
+        "height": 0,
+        "slides": []
+      }
+    },
+    {
+      "label": "Empty string",
+      "state": {
+        "move": false,
+        "height": 0,
+        "slides": []
+      }
+    },
+    {
+      "label": "Long text",
+      "state": {
+        "move": false,
+        "height": 48,
+        "slides": [
+          {
+            "key": "long",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": "Very long multi-sentence slide content that wraps inside the"
+          }
+        ]
+      }
+    },
+    {
+      "label": "Empty slide",
+      "state": {
+        "move": false,
+        "height": 0,
+        "slides": [
+          {
+            "key": "empty",
+            "role": "active",
+            "inert": false,
+            "hidden": null,
+            "text": ""
+          }
+        ]
+      }
+    }
+  ],
+  "TC-BND-002": {
+    "Long text": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "scripts": 0,
+      "text": "Very long multi-sentence slide content that wraps inside the container without breaking th"
+    },
+    "Unicode": {
+      "scrollWidth": 1280,
+      "clientWidth": 1280,
+      "scripts": 0,
+      "text": "Café • Tiếng Việt • Кириллица 🚀 <script>alert('xss')</script>"
+    }
+  },
+  "TC-BND-003": {
+    "className": "d1-motionFade",
+    "children": 0
+  },
+  "TC-BND-004": {
+    "move": false,
+    "height": 24,
+    "slides": [
+      {
+        "key": "slide1",
+        "role": "active",
+        "inert": false,
+        "hidden": null,
+        "text": "Slide 1: the first view."
+      }
+    ]
+  },
+  "TC-A11Y-001": {
+    "move": true,
+    "height": 24,
+    "slides": [
+      {
+        "key": "slide2",
+        "role": "active",
+        "inert": false,
+        "hidden": null,
+        "text": "Slide 2: the second view."
+      },
+      {
+        "key": "slide3",
+        "role": "previous",
+        "inert": true,
+        "hidden": "true",
+        "text": "Slide 3: the third view."
+      }
+    ]
+  },
+  "TC-A11Y-002": {
+    "Enter": [
+      "slide1"
+    ],
+    "Space": [
+      "slide3"
+    ]
+  },
+  "TC-A11Y-005": {
+    "focused": "BODY",
+    "text": "Theme: LightDirection: LTRBackarrow_back"
+  },
+  "TC-A11Y-004": {
+    "passes": [
+      "aria-allowed-attr",
+      "aria-allowed-role",
+      "aria-conditional-attr",
+      "aria-deprecated-role",
+      "aria-prohibited-attr",
+      "aria-required-attr",
+      "aria-roles",
+      "aria-valid-attr-value",
+      "aria-valid-attr",
+      "avoid-inline-spacing",
+      "button-name",
+      "color-contrast",
+      "form-field-multiple-labels",
+      "label-title-only",
+      "label",
+      "landmark-unique",
+      "nested-interactive"
+    ],
+    "violations": []
+  },
+  "TC-RSP-001": {
+    "320": {
+      "pageOverflow": 0,
+      "overflowing": []
+    },
+    "375": {
+      "pageOverflow": 0,
+      "overflowing": []
+    },
+    "768": {
+      "pageOverflow": 0,
+      "overflowing": []
+    },
+    "1280": {
+      "pageOverflow": 0,
+      "overflowing": []
+    }
+  },
+  "TC-VIS-002": {
+    "direction": "rtl",
+    "jumps": [],
+    "final": {
+      "move": false,
+      "height": 24,
+      "slides": [
+        {
+          "key": "slide2",
+          "role": "active",
+          "inert": false,
+          "hidden": null,
+          "text": "RTL slide 2 with a longer text to change the height of the c"
+        }
+      ]
+    }
+  },
+  "TC-A11Y-003": {
+    "matches": true,
+    "heights": [
+      96,
+      192
+    ],
+    "opacities": [
+      1,
+      0
+    ],
+    "final": {
+      "move": false,
+      "height": 192,
+      "slides": [
+        {
+          "key": "large",
+          "role": "active",
+          "inert": false,
+          "hidden": null,
+          "text": "Large content with much more text.Second line.Third line.Fou"
+        }
+      ]
+    },
+    "frames": [
+      "0 h=96 small:A:1",
+      "12 h=96 small:A:1",
+      "29 h=96 small:A:1",
+      "46 h=96 small:A:1",
+      "61 h=96 small:P:1 large:A:0",
+      "80 h=192 large:A:1",
+      "95 h=192 large:A:1",
+      "112 h=192 large:A:1"
+    ]
+  },
+  "TC-A11Y-006": {
+    "matches": true,
+    "state": {
+      "move": false,
+      "height": 24,
+      "slides": [
+        {
+          "key": "slide2",
+          "role": "active",
+          "inert": false,
+          "hidden": null,
+          "text": "Slide 2: the second view."
+        }
+      ]
+    }
+  },
+  "TC-LOG-001": [],
+  "version": "Chrome/159.0.8154.113"
+}

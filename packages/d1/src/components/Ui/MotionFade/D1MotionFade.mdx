@@ -1,0 +1,55 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as MotionFade from './D1MotionFade.stories'
+import {MotionFadeWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={MotionFade}/>
+<StorybookMain
+    name={MotionFadeWikiStorybook.getName()}
+    description={MotionFadeWikiStorybook.getDescription()}
+    story={MotionFade.MotionFade}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'MotionFade'} type={'motionFade'}/>
+
+<StorybookDescriptions componentName={'MotionFade'} type={'animationSize'}/>
+<Canvas of={MotionFade.MotionFadeAnimationSize}/>
+
+<StorybookDescriptions componentName={'MotionFade'} type={'v-model'}/>
+<Canvas of={MotionFade.MotionFadeVModel}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'MotionFade'} type={'event.start'}/>
+<StorybookDescriptions componentName={'MotionFade'} type={'event.end'}/>
+<Canvas of={MotionFade.MotionFadeEvents}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'MotionFade'} type={'expose'}/>
+<Canvas of={MotionFade.MotionFadeExpose}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'MotionFade'} type={'slots'}/>
+<Canvas of={MotionFade.MotionFadeSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

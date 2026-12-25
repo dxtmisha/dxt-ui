@@ -86,6 +86,7 @@ import DemoMenuChipPage from './pages/components/DemoMenuChipPage.vue'
 import DemoMenuCountryPage from './pages/components/DemoMenuCountryPage.vue'
 import DemoMenuLanguagePage from './pages/components/DemoMenuLanguagePage.vue'
 import DemoMotionAxisPage from './pages/components/DemoMotionAxisPage.vue'
+import DemoMotionFadePage from './pages/components/DemoMotionFadePage.vue'
 import DemoMotionFlipPage from './pages/components/DemoMotionFlipPage.vue'
 import DemoMotionStickyPage from './pages/components/DemoMotionStickyPage.vue'
 import DemoMotionTransformPage from './pages/components/DemoMotionTransformPage.vue'
@@ -545,6 +546,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-motion-axis',
     name: 'component-motion-axis',
     component: DemoMotionAxisPage
+  },
+  {
+    path: '/component-motion-fade',
+    name: 'component-motion-fade',
+    component: DemoMotionFadePage
   },
   {
     path: '/component-motion-flip',

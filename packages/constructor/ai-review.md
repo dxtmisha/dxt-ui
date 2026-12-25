@@ -590,3 +590,9 @@ src/constructors/Pagination/PaginationEvent.ts
 src/constructors/Pagination/PaginationMenuRows.ts
 src/constructors/Pagination/PaginationPage.ts
 src/constructors/Pagination
+src/constructors/MotionFade/MotionFadeSize.ts
+src/constructors/MotionFade/MotionFadeSlides.ts
+src/constructors/MotionFade/MotionFadeStatus.ts
+src/constructors/MotionFade/MotionFade.ts
+src/constructors/MotionFade/MotionFadeDesign.tsx
+src/constructors/MotionFade

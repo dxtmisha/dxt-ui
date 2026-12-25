@@ -79,6 +79,7 @@ import { wikiDescriptionsMenuCountry } from './wikiDescriptionsMenuCountry'
 import { wikiDescriptionsMenuLanguage } from './wikiDescriptionsMenuLanguage'
 import { wikiDescriptionsModal } from './wikiDescriptionsModal'
 import { wikiDescriptionsMotionAxis } from './wikiDescriptionsMotionAxis'
+import { wikiDescriptionsMotionFade } from './wikiDescriptionsMotionFade'
 import { wikiDescriptionsMotionFlip } from './wikiDescriptionsMotionFlip'
 import { wikiDescriptionsMotionSticky } from './wikiDescriptionsMotionSticky'
 import { wikiDescriptionsMotionTransform } from './wikiDescriptionsMotionTransform'
@@ -208,6 +209,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsMenuLanguage,
   wikiDescriptionsModal,
   wikiDescriptionsMotionAxis,
+  wikiDescriptionsMotionFade,
   wikiDescriptionsMotionFlip,
   wikiDescriptionsMotionSticky,
   wikiDescriptionsMotionTransform,

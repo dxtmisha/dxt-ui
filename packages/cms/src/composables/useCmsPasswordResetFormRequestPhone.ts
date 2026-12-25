@@ -18,6 +18,8 @@ export interface UseCmsPasswordResetFormRequestPhoneReturn {
   updatePasswordResetFormPhone(value: unknown): void
   /** Updates the normalized E.164 phone value / Обновляет нормализованное E.164 значение телефона */
   updatePasswordResetFormPhoneE164(value: unknown): void
+  /** Validates the phone input directly via its component / Проверяет валидность поля телефона напрямую через компонент */
+  checkPasswordResetFormPhoneValidity(): boolean
   /** Focuses the phone input / Устанавливает фокус на поле телефона */
   focusPasswordResetFormPhone(): void
 }
@@ -62,6 +64,16 @@ const useCmsPasswordResetFormRequestPhoneItem = /* #__PURE__ */ executeUseProvid
   }
 
   /**
+   * Validates the phone input directly through its component instance.
+   *
+   * Проверяет валидность поля телефона напрямую через экземпляр компонента.
+   * @returns Whether the phone input passes validation / Проходит ли поле телефона валидацию
+   */
+  const checkValidity = (): boolean => {
+    return element.value?.getElement()?.checkValidity?.() !== false
+  }
+
+  /**
    * Focuses the phone input.
    *
    * Устанавливает фокус на поле телефона.
@@ -77,6 +89,7 @@ const useCmsPasswordResetFormRequestPhoneItem = /* #__PURE__ */ executeUseProvid
     resolvePhoneIdentifier: resolveIdentifier,
     updatePasswordResetFormPhone: update,
     updatePasswordResetFormPhoneE164: updateE164,
+    checkPasswordResetFormPhoneValidity: checkValidity,
     focusPasswordResetFormPhone: focus
   }
 })

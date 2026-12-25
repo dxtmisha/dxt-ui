@@ -1,0 +1,47 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `MotionFade` component switches content views (slides) with the Material Design "fade through" animation: the outgoing slide fades out, and then the new one fades in. Nothing slides or scales.
+
+It is a simpler alternative to `MotionAxis` for content that has no spatial order. The transition is driven by CSS, slides are mounted lazily, and the size of the component can change smoothly together with the neighboring elements.
+
+**Key features:**
+
+- **Fade Through:** The outgoing slide fades out before the incoming one appears, without movement or scaling
+- **Smooth Size:** Optional animation of height and width between slides of different sizes (`animationSize`)
+- **DOM Lifecycle Management:** Lazy slide mounting by default with full (`inDom`) or selective (`inDomSlide`) DOM retention
+- **Navigation:** `v-model:selected` binding and the `to`, `next`, `back` methods
+- **Focus:** If the focus was inside the outgoing slide, after the transition it moves to the first available element of the new one
+- **Reduced Motion:** The animation is practically instant when the system asks to reduce motion
+
+**Common use cases:**
+
+- Sections switched by a bottom navigation bar
+- Replacing a list with its empty, loading or result state
+- Content that changes without a direction, such as a refreshed card
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const selected = ref('slide1')
+</script>
+
+<template>
+  <button @click="selected = 'slide1'">Slide 1</button>
+  <button @click="selected = 'slide2'">Slide 2</button>
+
+  <MotionFade :selected="selected" animation-size>
+    <template #slide1>
+      <div>Slide 1 content</div>
+    </template>
+    <template #slide2>
+      <div>Slide 2 content</div>
+    </template>
+  </MotionFade>
+</template>
+  `}
+    language="html"
+/>
+
+> MotionFade replaces one view with another calmly, keeping the surrounding layout stable and readable.

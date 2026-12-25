@@ -72,6 +72,7 @@ import { wikiMenuLanguage } from './wikiMenuLanguage'
 import { wikiMenuButton } from './wikiMenuButton'
 import { wikiMenuChip } from './wikiMenuChip'
 import { wikiMotionAxis } from './wikiMotionAxis'
+import { wikiMotionFade } from './wikiMotionFade'
 import { wikiMotionFlip } from './wikiMotionFlip'
 import { wikiMotionSticky } from './wikiMotionSticky'
 import { wikiMotionTransform } from './wikiMotionTransform'
@@ -176,6 +177,7 @@ export const wiki: StorybookArgsToList = {
   ...wikiMenuButton,
   ...wikiMenuChip,
   ...wikiMotionAxis,
+  ...wikiMotionFade,
   ...wikiMotionFlip,
   ...wikiMotionSticky,
   ...wikiMotionTransform,

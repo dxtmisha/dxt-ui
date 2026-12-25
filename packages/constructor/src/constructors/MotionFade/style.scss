@@ -1,0 +1,92 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinMotionFade {
+  $this: &;
+
+  @include ui.initByCustom('duration-exit', 90ms);
+  @include ui.initByCustom('duration-enter', 210ms);
+
+  position: relative;
+
+  &__slide {
+    display: none;
+    position: relative;
+    @include ui.fluid;
+    @include ui.wrapAnywhere;
+
+    &--previous,
+    &--active {
+      display: block;
+    }
+
+    &--previous {
+      position: absolute;
+      top: 0;
+      @include ui.left(0);
+
+      width: 100%;
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    &--active {
+      z-index: 1;
+    }
+  }
+
+  &--move {
+    > #{$this}__slide--previous {
+      animation: #{ui.n('??exit')} ui.v('??duration-exit') ui.v('d.ref.transitionFunction.e40i0') both;
+    }
+
+    > #{$this}__slide--active {
+      animation: #{ui.n('??enter')} ui.v('??duration-enter') ui.v('d.ref.transitionFunction.e0i80') ui.v('??duration-exit') both;
+    }
+  }
+
+  // Carries the timing of the size animation, which is run from the script
+  // Задаёт параметры анимации размера, которая запускается из скрипта
+  &--size {
+    box-sizing: border-box;
+
+    transition-property: none;
+    transition-duration: calc(#{ui.v('??duration-exit')} + #{ui.v('??duration-enter')});
+    transition-timing-function: ui.v('d.ref.transitionFunction.e40i80');
+  }
+
+  @include ui.mediaPrefersReducedMotion {
+    &--size {
+      transition-duration: 0.1ms !important;
+    }
+
+    > #{$this}__slide--previous,
+    > #{$this}__slide--active {
+      animation-delay: 0.1ms !important;
+      animation-duration: 0.1ms !important;
+    }
+  }
+
+  @keyframes #{ui.n('??exit')} {
+    from {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  @keyframes #{ui.n('??enter')} {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+}

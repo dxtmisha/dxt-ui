@@ -42,10 +42,7 @@ export interface UseCmsPasswordResetFormRequestReturn {
 /** Internal provide/inject singleton for the `request` step / Внутренний provide/inject-синглтон шага `request` */
 const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormRequestReturn => {
   const { requestPasswordReset } = useCmsPasswordReset()
-  const {
-    passwordResetFormElement,
-    passwordResetFormLoading
-  } = useCmsPasswordResetForm()
+  const { passwordResetFormLoading } = useCmsPasswordResetForm()
   const {
     nextPasswordResetFormStep,
     setPasswordResetFormStep
@@ -53,10 +50,12 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
   const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
   const {
     passwordResetFormEmail,
+    checkPasswordResetFormEmailValidity,
     focusPasswordResetFormEmail
   } = useCmsPasswordResetFormRequestEmail()
   const {
     resolvePhoneIdentifier,
+    checkPasswordResetFormPhoneValidity,
     focusPasswordResetFormPhone
   } = useCmsPasswordResetFormRequestPhone()
 
@@ -86,6 +85,18 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
     }
 
     focusPasswordResetFormPhone()
+  }
+
+  /**
+   * Validates the active email or phone input directly through its component.
+   *
+   * Проверяет валидность активного поля email или телефона напрямую через компонент.
+   * @returns Whether the active field passes validation / Проходит ли активное поле валидацию
+   */
+  const checkFieldValidity = (): boolean => {
+    return passwordResetFormChannel.value === CmsPasswordResetChannel.email
+      ? checkPasswordResetFormEmailValidity()
+      : checkPasswordResetFormPhoneValidity()
   }
 
   /**
@@ -183,7 +194,6 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
    * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
    */
   const submitStep = async (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
-    const isFormValid = passwordResetFormElement.value?.getElement()?.checkValidity?.() !== false
     const identifier = resolveIdentifier()
 
     if (!identifier) {
@@ -191,7 +201,7 @@ const useCmsPasswordResetFormRequestItem = /* #__PURE__ */ executeUseProvide(():
       return undefined
     }
 
-    if (!isFormValid || timer.isActive.value) {
+    if (!checkFieldValidity() || timer.isActive.value) {
       return undefined
     }
 

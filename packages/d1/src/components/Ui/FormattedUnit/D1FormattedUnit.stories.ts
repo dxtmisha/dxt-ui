@@ -143,6 +143,8 @@ export const FormattedUnitTestBoundariesAndReactive: Story = {
             <D1FormattedUnit :value="undefined" unit="celsius" language="en-US" data-testid="undefined-value"/>
             <D1FormattedUnit :value="100" unit="unknown-unit" language="en-US" data-testid="unknown-unit"/>
             <D1FormattedUnit :value="100" language="en-US" data-testid="missing-unit"/>
+            <D1FormattedUnit :value="Number.NaN" unit="meter" data-testid="nan-value"/>
+            <D1FormattedUnit value="N/A" value-invalid="no data" unit="meter" data-testid="custom-invalid"/>
           </div>
           <div class="wiki-storybook-flex">
             <D1FormattedUnit
@@ -167,10 +169,12 @@ export const FormattedUnitTestBoundariesAndReactive: Story = {
     await expect(canvas.getByTestId('zero-number')).toHaveTextContent('32°F')
     await expect(canvas.getByTestId('zero-string')).toHaveTextContent('0 °C')
     await expect(canvas.getByTestId('zero-raw')).toHaveTextContent('0')
-    await expect(canvas.getByTestId('empty-string')).toHaveTextContent('')
-    await expect(canvas.getByTestId('undefined-value')).toHaveTextContent('')
+    await expect(canvas.getByTestId('empty-string')).toHaveTextContent('--')
+    await expect(canvas.getByTestId('undefined-value')).toHaveTextContent('--')
     await expect(canvas.getByTestId('unknown-unit')).toHaveTextContent('100')
     await expect(canvas.getByTestId('missing-unit')).toHaveTextContent('100')
+    await expect(canvas.getByTestId('nan-value')).toHaveTextContent('--')
+    await expect(canvas.getByTestId('custom-invalid')).toHaveTextContent('no data')
 
     await expect(canvas.getByTestId('reactive-unit')).toHaveTextContent('212°F')
 

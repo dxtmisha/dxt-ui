@@ -80,6 +80,7 @@ import D1MenuCountry from '../../src/components/Ui/MenuCountry/D1MenuCountryAiWi
 import D1MenuLanguage from '../../src/components/Ui/MenuLanguage/D1MenuLanguageAiWiki.vue'
 import D1Modal from '../../src/components/Ui/Modal/D1ModalAiWiki.vue'
 import D1MotionAxis from '../../src/components/Ui/MotionAxis/D1MotionAxisAiWiki.vue'
+import D1MotionFade from '../../src/components/Ui/MotionFade/D1MotionFadeAiWiki.vue'
 import D1MotionFlip from '../../src/components/Ui/MotionFlip/D1MotionFlipAiWiki.vue'
 import D1MotionSticky from '../../src/components/Ui/MotionSticky/D1MotionStickyAiWiki.vue'
 import D1MotionTransform from '../../src/components/Ui/MotionTransform/D1MotionTransformAiWiki.vue'
@@ -209,6 +210,7 @@ export const aiList: any[] = [
   D1MenuLanguage,
   D1Modal,
   D1MotionAxis,
+  D1MotionFade,
   D1MotionFlip,
   D1MotionSticky,
   D1MotionTransform,

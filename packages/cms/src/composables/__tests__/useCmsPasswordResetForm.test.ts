@@ -27,7 +27,8 @@ import { useCmsPasswordResetFormRequestEmail } from '../useCmsPasswordResetFormR
 import { useCmsPasswordResetFormRequestPhone } from '../useCmsPasswordResetFormRequestPhone'
 import { useCmsPasswordResetFormStep } from '../useCmsPasswordResetFormStep'
 import { useCmsPasswordResetFormVerify } from '../useCmsPasswordResetFormVerify'
-import { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep, type CmsPasswordResetFormFieldInstance } from '../../types/cmsPasswordResetFormTypes'
+import type { CmsComponentOutletExpose } from '../../types/cmsComponentOutletTypes'
 
 const cleanups: Array<() => void> = []
 
@@ -206,5 +207,33 @@ describe('useCmsPasswordResetForm', () => {
     expect(request.passwordResetFormRequestError.value).toBe(false)
 
     vi.useRealTimers()
+  })
+
+  it('validates email and phone components directly instead of checking the form', async () => {
+    const { channel, request, email, phone } = createFormScope()
+    const checkEmailValidity = vi.fn(() => false)
+    const checkPhoneValidity = vi.fn(() => false)
+
+    email.passwordResetFormEmailElement.value = {
+      getElement: (() => ({ checkValidity: checkEmailValidity })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
+    }
+    phone.passwordResetFormPhoneElement.value = {
+      getElement: (() => ({ checkValidity: checkPhoneValidity })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
+    }
+
+    email.updatePasswordResetFormEmail('invalid-email')
+    expect(email.checkPasswordResetFormEmailValidity()).toBe(false)
+    await request.submitPasswordResetRequestStep()
+
+    expect(checkEmailValidity).toHaveBeenCalledTimes(2)
+    expect(mockRequestPasswordReset).not.toHaveBeenCalled()
+
+    channel.updatePasswordResetFormChannel('sms')
+    phone.updatePasswordResetFormPhone('123')
+    expect(phone.checkPasswordResetFormPhoneValidity()).toBe(false)
+    await request.submitPasswordResetRequestStep()
+
+    expect(checkPhoneValidity).toHaveBeenCalledTimes(2)
+    expect(mockRequestPasswordReset).not.toHaveBeenCalled()
   })
 })
