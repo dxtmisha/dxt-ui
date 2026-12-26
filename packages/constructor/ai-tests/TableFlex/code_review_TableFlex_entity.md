@@ -55,3 +55,12 @@
    - `TableFlex.ts`: унаследованный `tagCol = 'col'` не используется, так как `tagColgroup` возвращает `undefined` и `renderColgroup()` завершается досрочно.
    - `style.scss`: `caption-side: bottom` и `border-spacing: 0` из `table.mixinTable` безопасно игнорируются браузерами на `display: flex; flex-direction: column`, а `&--captionBottom` задаёт `order: 1` для `&__caption`.
    - `props.ts`: `defaultsTableFlex.lazy = true` намеренно сохранён (в отличие от `defaultsTable`), так как `TableFlexRecord` реализует ленивую виртуализацию строк через `TableFlexRecordLazy`.
+
+---
+
+## Полный регрессионный прогон 2026-12-26
+
+- **Изменения:** `columnsWidth` (`--sys-columns`), многострочное объединение шапки/подвала (`colspan` 2..24 + `rowspan` 2..12, `--sys-columnsCount`, `initial` reset), `virtual*` пропсы, WCAG 2.1.1 фикс в `ScrollStickyDesign.tsx` (`tabindex: 0`), мобильный `overflow-x: auto` + исключение вложенного скролла `&__scroll` в `DemoTableFlexPage.vue`.
+- **Проверки:** ESLint `0`, Vitest **`47/47` файлов, `389/389` тестов ✅**, сборки `exit 0`.
+- **Кроссбраузерный Playwright (Chrome `159`, Firefox `162`, WebKit `27.2`):** `0` ошибок консоли/`pageerror`/сети, `overflow: false` (`light1440`, `dark1440`, `rtl1440`, `mobile390`, `reflow320`), `axe-core` **`0` нарушений** на всех 4 режимах (`light1440`, `dark1440`, `mobile390`, `reflow320`).
+- **Итоговая оценка сущности:** **`A — 100 / 100`**.

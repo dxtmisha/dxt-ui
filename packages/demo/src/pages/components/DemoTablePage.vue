@@ -533,6 +533,7 @@ const activeBoundaryList = computed(() => (
         <D1Table
           :columns="slotsColumns"
           :sticky-scroll-bottom="false"
+          tabindex="0"
         >
           <template #header="{ columns }">
             <tr>

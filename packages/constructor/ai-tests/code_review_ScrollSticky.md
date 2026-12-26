@@ -42,3 +42,13 @@ No automated fixes required (code is originally clean).
 ## 3. Детальные находки (`P0`–`P3`)
 
 Нарушений и багов не обнаружено.
+
+---
+
+## Полный регрессионный прогон 2026-12-26
+
+- **Исправления:**
+  - `ScrollStickyScroll.ts` (`P2`): `static is(...)` перенесён выше полей и конструктора.
+  - `ScrollStickyDesign.tsx` + `basicTypes.ts` (`P1`, WCAG 2.1.1): добавлен `tabindex: 0` в `getContextBinds()` (без дублирования tab-stop на `__scroll`).
+- **Проверки:** `5/5` тестовых файлов `ScrollSticky` (`29/29` тестов, общий прогон таблиц `47/47`, `389/389`), ESLint `0`, сборка `exit 0`, Chrome `159` / Firefox `162` / WebKit `27.2` — `0` ошибок, `overflow: false` на всех разрешениях, `axe-core` `0` нарушений (`1440×900` Light/Dark, `390×844` Mobile, `320×568` Reflow).
+- **Итоговая оценка:** **`A — 100 / 100`**.

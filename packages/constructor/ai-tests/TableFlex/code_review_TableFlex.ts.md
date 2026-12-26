@@ -79,3 +79,11 @@
 
 1. ✅ **`P1` (`TableFlex.ts:1-118`, Accessibility / ARIA)** — Устранено отсутствие доступного имени у `<div role="table">` при наличии подписи (`caption` / `#caption`): добавлена SSR-безопасная связь `aria-labelledby` ↔ `id` + `role="caption"` с исключением для `captionDecorative: true` и поддержкой числового `0`.
 2. **`P3` (Shared / `shared_fixes_needed` — `packages/constructor/src/types/roleTypes.ts`)** — Литерал `'caption'` (ARIA 1.2) отсутствует в объединении `RoleType` (работает за счёт `string` в типе); рекомендуется добавить `'caption'` в список литералов `RoleType`.
+
+---
+
+## Регрессия 2026-12-26
+
+- Подключены `columnsWidth` → `--<design>-tableFlex-sys-columns` (CSS Grid `grid-template-columns`, fallback `minmax(0, 1fr)`) и `rowspan` → `--<design>-tableFlex-sys-columnsCount` (через `TableColumns.hasRowspan()`).
+- В `TableFlex/style.scss` добавлен сброс `--??sys.columns: initial; --??sys.columnsCount: initial;` для вложенных таблиц и `display: grid` + `display: contents` для `[role="row"]` при наличии `data-rowspan >= 2`.
+- **Проверки:** ESLint `0`, Vitest `TableFlex.unit.test.ts` **`10/10` ✅**. Оценка: **`A — 100 / 100`**.

@@ -105,6 +105,7 @@ describe('ScrollStickyDesign (isolated class)', () => {
     expect(root.style.getPropertyValue('--ss-z')).toBe('64')
     expect(root.style.maxWidth).toBe('500px')
     expect(contextElement).not.toBeNull()
+    expect(contextElement.getAttribute('tabindex')).toBe('0')
     expect(scrollElement).not.toBeNull()
     expect(getExposed().elementHtml?.value).toBe(contextElement)
 
@@ -165,10 +166,12 @@ describe('ScrollStickyDesign (isolated class)', () => {
     const customScroll = container.querySelector('aside[data-custom-scroll="yes"]')
 
     expect(customContext?.classList.contains('d1-scrollSticky__context')).toBe(true)
+    expect(customContext?.getAttribute('tabindex')).toBe('0')
     expect(customScroll?.classList.contains('d1-scrollSticky__scroll')).toBe(true)
     expect(getExposed().elementHtml?.value).toBe(customContext)
 
     expect(contextPayload?.class).toBe('d1-scrollSticky__context')
+    expect(contextPayload?.tabindex).toBe(0)
     expect(contextPayload?.binds).toEqual(contextPayload?.bindsContext)
     expect(contextPayload?.bindsScroll.class).toBe('d1-scrollSticky__scroll')
 

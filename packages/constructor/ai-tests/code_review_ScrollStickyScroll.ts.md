@@ -38,3 +38,10 @@ No automated fixes required (code is originally clean).
 ## 3. Детальные находки (`P0`–`P3`)
 
 Нарушений и багов не обнаружено.
+
+---
+
+## Регрессия 2026-12-26
+
+- **`P2` (строгий порядок членов класса):** метод `static is(props?: Readonly<ScrollStickyProps>): boolean` перенесён выше полей экземпляра и `constructor` в соответствии со стандартом `@dxtmisha/functional-basic`. Оценка: **`98 → 100 / 100` (`A`)**.
+- **Проверки:** ESLint `0` ошибок, Vitest `ScrollStickyScroll.test.ts` пройден.

@@ -36,3 +36,12 @@
 ## 3. Detailed Findings & Bugs (`P0`–`P3`)
 
 1. **`P3` (Наблюдение Firefox `TableFlex` resize `1440 → 390`):** При резком ресайзе `1440×900 → 390×844` в Firefox строка `#2657` остаётся смонтированной (`anchorStillMounted: true`), но попадает на `-139px` выше шапки (в кадре видна соседняя строка `#2659`). В Chrome и WebKit `anchorInViewport: true`. Критичных скачков, потери контента или нарушения прилипания шапки/строк (`headerTop: 0`, `stickyRowDelta: 0`) нет.
+
+---
+
+## Регрессия 2026-12-26
+
+- Добавлены конфигурируемые пропсы `virtualInitialCount`, `virtualThreshold`, `virtualMinCount`, `virtualOverscan`, `virtualChunkSize` с безопасной валидацией, SSR-поддержкой и реактивными наблюдателями.
+- Добавлены `static getThreshold`, `getChunkSize`, `getInitialCount`, `getMinMountedCount`, `getOverscanPixels` и инвалидация высот при смене `columns`/`columnsWidth`.
+- **`P2` (упорядочивание и мёртвый код):** статические методы упорядочены `static is` → `static getThreshold` → `static parsePixelHeight`; удалён неиспользуемый `protected getThreshold()`; методы `protected get...` отсортированы по алфавиту.
+- **Проверки:** ESLint `0`, Vitest `TableVirtual.test.ts` **`26/26` ✅**. Оценка: **`A — 100 / 100`**.

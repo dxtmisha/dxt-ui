@@ -70,3 +70,10 @@
 ## 3. Detailed Findings & Bugs
 
 1. ✅ **`P1` (`TableFlexDesign.tsx:56-85`, Accessibility / Key Stability)** — `renderTable()` передаёт стабильный `key: 'caption'` и `this.item.captionBinds` в `CaptionInclude.render(...)`, обеспечивая связку `aria-labelledby` ↔ `id` и in-place обновление подписи при переключении `captionDecorative`.
+
+---
+
+## Регрессия 2026-12-26
+
+- Проброс `columnsWidth` / `columnsCount` CSS-переменных согласован с `TableFlex.ts` и `TableFlex/style.scss` (`initial` reset для вложенных таблиц).
+- **Проверки:** ESLint `0`, Vitest `TableFlexDesign.test.ts` **`4/4` ✅**, `TableFlex.test.ts` **`9/9` ✅**, `TableFlex.ssr.test.ts` **`4/4` ✅**. Оценка: **`A — 100 / 100`**.

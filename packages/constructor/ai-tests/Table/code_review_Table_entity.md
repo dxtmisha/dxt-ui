@@ -57,3 +57,12 @@
    - `style.scss:18, 86`: фиксированные внутренние `z-index: 24` и `z-index: 20` допустимы согласно `ai-memory.md` #28.
    - `style.scss:82`: `scroll-margin-top` у `[data-sticky-row]` читает только `?sys.sticky.top`, тогда как шапка на строке `13` учитывает также `?sys.global.sticky.top`; при необходимости можно унифицировать в рамках дизайн-системы.
    - `style.scss:20`: `calc(ui.v('??sys-sticky-fix') + ui.v('??_sys.sticky.top'))` намеренно оставлен без fallback `0px` для `??sys-sticky-fix`, чтобы при неактивном `StickyInclude` свойство не добавляло лишний отступ к нативному `position: sticky`.
+
+---
+
+## Полный регрессионный прогон 2026-12-26
+
+- **Изменения:** пропсы `virtual*` (`props.ts` + `TableVirtual.ts`), `gridTemplateColumns`/`hasRowspan` (`TableColumns.ts`), `P2`-упорядочивание в `TableColumns.ts` и `TableVirtual.ts`, WCAG 2.1.1 фикс в `ScrollStickyDesign.tsx` (`tabindex: 0`), `tabindex="0"` на кастомно-слотовой демо-таблице в `DemoTablePage.vue`.
+- **Проверки:** ESLint `0`, Vitest **`47/47` файлов, `389/389` тестов ✅**, сборки `@dxtmisha/constructor`, `@dxtmisha/d1` (`vite build`), `@dxtmisha/demo` `exit 0`.
+- **Кроссбраузерный Playwright (Chrome `159`, Firefox `162`, WebKit `27.2`):** `0` ошибок консоли/`pageerror`/сети, `overflow: false` (`light1440`, `dark1440`, `rtl1440`, `mobile390`, `reflow320`), `axe-core` **`0` нарушений** на всех 4 режимах (`light1440`, `dark1440`, `mobile390`, `reflow320`).
+- **Итоговая оценка сущности:** **`A — 100 / 100`**.

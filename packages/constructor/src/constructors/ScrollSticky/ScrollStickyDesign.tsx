@@ -132,7 +132,8 @@ export class ScrollStickyDesign<
   protected getContextBinds(): ScrollStickyBind {
     return {
       ref: this.element,
-      class: this.classes?.value.context
+      class: this.classes?.value.context,
+      tabindex: 0
     }
   }
 

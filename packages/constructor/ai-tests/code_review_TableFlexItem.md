@@ -105,3 +105,11 @@
 
 - `colspan`: границы колонок расходятся на 8,5px, потому что отступы ячейки не умножаются на `colspan`. Содержимое и управление не страдают.
 - `rowspan` выводится только атрибутом `data-rowspan`: во flex-строке объединение по вертикали не поддерживается.
+
+---
+
+## Регрессия 2026-12-26
+
+- В `TableFlexItem.ts` добавлены WAI-ARIA атрибуты `aria-colspan` и `aria-rowspan` (при значении `>= 2`), в `TableFlexItem/style.scss` расширены циклы `data-colspan` (`2..24`) и добавлены `data-rowspan` (`2..12`).
+- Вертикальное объединение `rowspan` теперь поддерживается в шапке и подвале `TableFlex` через CSS Grid (`display: grid` + `display: contents` на `[role="row"]`).
+- **Проверки:** ESLint `0`, Vitest (`TableFlexItem.unit.test.ts` `10/10`, `TableFlexItem.ssr.test.ts` `3/3`, общий прогон `47/47`, `389/389`), 3-браузерный прогон Playwright (`0` ошибок). Оценка: **`A — 96 / 100`**.

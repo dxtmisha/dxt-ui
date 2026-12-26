@@ -77,3 +77,18 @@
 - **Результат:** `0` ошибок консоли/`pageerror`/`requestfailed`, `overflow: false` на всех разрешениях (`1920×1080`..`320×568`), Light/Dark/RTL. Двунаправленная синхронизация `context ↔ scroll` подтверждена (`syncWorks: true`), `position: sticky` на полосе прокрутки (`@include ui.left(0)` для RTL), на touch-устройствах (`hasTouch: true`) полоса скрывается (`display: none`), **`axe-core`: `0` нарушений внутри `.d1-scrollSticky` (Light & Dark)**.
 - **Примечание по iOS Simulator:** `xcrun simctl` недоступен в окружении; проверка на нативном iOS Simulator не выполнялась.
 - **Скриншоты:** `REG-ScrollSticky-chrome-light-1440x900.png`, `REG-ScrollSticky-chrome-dark-1440x900.png`, `REG-ScrollSticky-chrome-rtl-1440x900.png`, `REG-ScrollSticky-chrome-forced-colors.png`.
+
+---
+
+## Финальная проверка доступности и клавиатурной прокрутки (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4173/component-scroll-sticky` (Nitro `packages/demo/.output/server/index.mjs`).
+- **Окружения:** Google Chrome `159.0.8154.113`, Mozilla Firefox `162.0.1`, WebKit `27.2`.
+- **Изменение:** добавлен `tabindex: 0` в `ScrollStickyDesign.getContextBinds()` (`WCAG 2.1.1`).
+- **Результаты:**
+  - `scrollStickyContexts`: `7/7` имеют `tabindex="0"` (`missingTabindex: 0`) во всех 3 движках.
+  - Клавиатурная прокрутка `ArrowRight`: Chrome `0 → 83px` (`true`), Firefox `0 → 90.63px` (`true`); WebKit headless `0 → 0` (требуется проверка нативного Safari/iOS).
+  - `overflow`: `false` на `light1440`, `dark1440`, `rtl1440`, `mobile390` (`hasTouch: true`), `reflow320` во всех 3 движках.
+  - `axe-core` (Chrome, без предсуществующих `document-title` / `heading-order` оболочки демо): **`0` нарушений** на `light1440`, `dark1440`, `mobile390` и `reflow320`.
+  - Консоль / `pageerror` / сеть: `0` ошибок во всех 3 движках.
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в текущем окружении; проверка на нативном iOS Simulator не выполнялась.

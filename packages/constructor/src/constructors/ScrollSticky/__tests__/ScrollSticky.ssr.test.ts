@@ -67,6 +67,7 @@ describe('ScrollSticky (SSR)', () => {
       expect(html).toContain('data-testid="ssr-scroll-sticky"')
       expect(html).toContain('--ss-ssr:1;')
       expect(html).toContain('class="d1-scrollSticky__context"')
+      expect(html).toContain('tabindex="0"')
       expect(html).toContain('class="d1-scrollSticky__scroll"')
       expect(html).toContain('Wide SSR Content')
       expect(warnSpy).not.toHaveBeenCalled()

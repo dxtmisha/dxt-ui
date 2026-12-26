@@ -38,3 +38,14 @@ No automated fixes required (code is originally clean).
 ## 3. Детальные находки (`P0`–`P3`)
 
 Нарушений и багов не обнаружено.
+
+---
+
+## Регрессия 2026-12-26
+
+- **`P1` (не-поведенческий A11y-фикс, WCAG 2.1.1 `scrollable-region-focusable`):**
+  - В `basicTypes.ts` (`ScrollStickyBind`) добавлено необязательное поле `tabindex?: number`.
+  - В `ScrollStickyDesign.getContextBinds()` добавлен `tabindex: 0`, чтобы каждая горизонтально прокручиваемая таблица (`D1ScrollSticky`, `D1Table`, `D1TableFlex`) без фокусируемых элементов оставалась доступной с клавиатуры (без дублирования tab-stop на полосе `.d1-scrollSticky__scroll`).
+  - Обновлены `ScrollStickyDesign.test.ts` и `ScrollSticky.ssr.test.ts` (проверки `tabindex="0"`).
+  - **Оценка:** **`90 → 100 / 100` (`A`)**.
+  - **Проверки:** ESLint `0`, Vitest `47/47` файлов (`389/389` тестов), `@dxtmisha/constructor` / `@dxtmisha/d1` / `@dxtmisha/demo` `exit 0`, Chrome `159` `axe-core` `0` нарушений на `1440×900` Light/Dark, `390×844` Mobile и `320×568` Reflow; `ArrowRight` прокручивает область (`0 → 83px` Chrome, `0 → 90.63px` Firefox).

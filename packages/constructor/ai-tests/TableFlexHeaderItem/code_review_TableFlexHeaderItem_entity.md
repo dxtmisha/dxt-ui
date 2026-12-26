@@ -47,3 +47,10 @@
    - Добавить ключи `textSort` / `textTooltip` в общие `packages/constructor/src/types/textTypes.ts`, `packages/constructor/src/classes/TextIncludeInstance.ts` и `packages/constructor/src/classes/TextInclude.ts` для полной локализации `aria-label` кнопок сортировки и подсказки, наследуемых от `TableHeaderItem`.
    - `style.scss` содержит `@use "@dxtmisha/styles/properties" as ui;` без прямых вызовов `ui.*` (требование шаблона конструктора; оставлено без изменений).
    - `style.scss` подключает `tableFlexItem.mixinTableFlexItemBase`, где `[role="row"]:has(> &--stickyTop)` корректно разворачивается Sass в `[role="row"]:has(> .d1-tableFlexHeaderItem--stickyTop)`; внутренние `z-index` в `TableItem/style.scss` и `TableFlexItem/style.scss` допустимы по `ai-memory.md` #28.
+
+---
+
+## Регрессия 2026-12-26
+
+- В `TableFlexHeaderItem.ts` добавлены WAI-ARIA атрибуты `aria-colspan` и `aria-rowspan` (при значении `>= 2`), согласованные с `TableFlexItem` и обновлением `TableFlexHeaderItem.ssr.test.ts`.
+- **Проверки:** ESLint `0`, Vitest (`TableFlexHeaderItem.unit.test.ts` `8/8`, общий прогон `47/47`, `389/389`), 3-браузерный прогон Playwright (`0` ошибок, `footAriaSort: 0`). Оценка: **`A — 99 / 100`**.

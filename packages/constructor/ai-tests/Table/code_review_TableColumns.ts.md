@@ -45,3 +45,11 @@
 ## 3. Detailed Findings & Bugs
 
 1. ✅ **`P2` (`TableColumns.ts:114-121`)** — Пробельные строки в `columnsWidth` отфильтрованы и нормализованы через `trim()`, покрыто тестом `padded`/`whitespace`.
+
+---
+
+## Регрессия 2026-12-26
+
+- Добавлены `getColWidth`, `gridTemplateColumns` (нормализация одиночных `fr` в `minmax(0, <value>)`, fallback `minmax(0, 1fr)`, защита `REGEXP_UNSAFE_CSS`) и `static hasRowspan(section)`.
+- **`P2` (строгий порядок методов):** `static is` размещён перед `static hasRowspan`.
+- **Проверки:** ESLint `0`, Vitest `TableColumns.test.ts` **`14/14` ✅**. Оценка: **`A — 100 / 100`**.

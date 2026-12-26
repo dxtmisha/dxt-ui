@@ -186,3 +186,18 @@
   - `![TC-VIS-MERGED Firefox Light](./screenshots/TC-VIS-MERGED-firefox-light-1440x900.png)`
   - `![TC-VIS-MERGED WebKit Light](./screenshots/TC-VIS-MERGED-webkit-light-1440x900.png)`
 - **Итог:** **`TC-VIS-008` ✅ во всех 3 движках** (`0` дефектов).
+
+---
+
+## 8. Финальная полная регрессия всех табличных компонентов (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4173/component-table-flex` (Nitro `packages/demo/.output/server/index.mjs`).
+- **Окружения:** Google Chrome `159.0.8154.113`, Mozilla Firefox `162.0.1`, WebKit `27.2`.
+- **Исправления:** `ScrollStickyDesign.getContextBinds()` (`tabindex: 0`, WCAG 2.1.1), мобильный `overflow-x: auto` с исключением `&__narrow` и `&__scroll` (устранение вложенного скроллера) и `tabindex="0" role="region" aria-label="Lazy table scrollable container"` в `DemoTableFlexPage.vue`.
+- **Результаты:**
+  - `scrollStickyContexts`: `2/2` имеют `tabindex="0"` (`missingTabindex: 0`) во всех 3 движках.
+  - `overflow`: `false` на `light1440`, `dark1440`, `rtl1440`, `mobile390` (`hasTouch: true`), `reflow320` во всех 3 движках.
+  - `axe-core` (Chrome, без предсуществующих `document-title` / `heading-order` оболочки демо): **`0` нарушений** на `light1440`, `dark1440`, `mobile390` и `reflow320`.
+  - Консоль / `pageerror` / сеть: `0` ошибок во всех 3 движках.
+  - Свежие скриншоты прогона: `REG-FULL-TableFlex-chrome-1440x900.png`, `REG-FULL-TableFlex-chrome-dark-1440x900.png`, `REG-FULL-TableFlex-firefox-1440x900.png`, `REG-FULL-TableFlex-webkit-1440x900.png`.
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в текущем окружении; проверка на нативном iOS Simulator не выполнялась.

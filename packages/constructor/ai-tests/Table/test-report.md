@@ -130,3 +130,17 @@
 
 - **Скриншоты:** `REG-Table-chrome-light-1440x900.png`, `REG-Table-chrome-dark-1440x900.png`, `REG-Table-chrome-forced-colors.png`, `REG-Table-webkit-10k-mid.png`.
 - **Итог регрессии `Table`:** **`0 ❌`** (сохраняется `1 ⚠️` от предсуществующего пустого `<title>` в `packages/demo/index.html`).
+
+---
+
+## 6. Финальная полная регрессия всех табличных компонентов (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4173/component-table` (Nitro `packages/demo/.output/server/index.mjs`).
+- **Окружения:** Google Chrome `159.0.8154.113`, Mozilla Firefox `162.0.1`, WebKit `27.2`.
+- **Исправления:** `ScrollStickyDesign.getContextBinds()` (`tabindex: 0`, WCAG 2.1.1) и `tabindex="0"` на третьей таблице блока `All Slots` (`#header/#items/#foot`) в `DemoTablePage.vue`.
+- **Результаты:**
+  - `overflow`: `false` на `light1440`, `dark1440`, `rtl1440`, `mobile390` (`hasTouch: true`), `reflow320` во всех 3 движках.
+  - `axe-core` (Chrome, без предсуществующих `document-title` / `heading-order` оболочки демо): **`0` нарушений** на `light1440`, `dark1440`, `mobile390` и `reflow320`.
+  - Консоль / `pageerror` / сеть: `0` ошибок во всех 3 движках.
+  - Свежие скриншоты прогона: `REG-FULL-Table-chrome-1440x900.png`.
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в текущем окружении; проверка на нативном iOS Simulator не выполнялась.

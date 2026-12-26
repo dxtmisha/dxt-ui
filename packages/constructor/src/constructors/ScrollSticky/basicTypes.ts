@@ -9,6 +9,8 @@ export type ScrollStickyBind = {
   ref: Ref<HTMLElement | undefined>
   /** Class name / Название класса */
   class: string | undefined
+  /** Tab index for keyboard horizontal scrolling / Индекс табуляции для горизонтальной прокрутки с клавиатуры */
+  tabindex?: number
 }
 
 /**

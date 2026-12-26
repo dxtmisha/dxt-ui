@@ -70,3 +70,10 @@
 - Выбранная `td` не имеет ARIA-состояния: в обычной таблице выбор сообщает строка.
 - Тип корневого элемента `HTMLDivElement`: см. [TableItemDesign](./code_review_TableItemDesign.md).
 
+---
+
+## Регрессия 2026-12-26
+
+- Добавлен общий метод `protected getSpanValue()` в `TableItem.ts` для унификации обработки `colspan`/`rowspan` (используется наследниками `TableFlexItem`/`TableFlexHeaderItem` для `aria-colspan`/`aria-rowspan`).
+- **Проверки:** ESLint `0`, Vitest (`TableItem.unit.test.ts` `9/9`, `TableItemInclude.test.ts` `10/10`, `TableItem.ssr.test.ts` `3/3`, общий прогон таблиц `47/47`, `389/389`), 3-браузерный прогон Playwright (`0` ошибок). Оценка: **`A — 96 / 100`**.
+

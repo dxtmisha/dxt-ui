@@ -382,7 +382,12 @@ const applyRowsPerPage = (rows: number): void => {
           <DemoValue label="Default Height" :value="lazyDefaultHeight"/>
           <DemoValue label="Total Records" :value="count"/>
         </DemoFlex>
-        <div class="demo-table-flex-page__scroll">
+        <div
+          class="demo-table-flex-page__scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Lazy table scrollable container"
+        >
           <D1TableFlex
             :columns="dataTableColumns"
             :columns-width="dataTableFlexColumnsWidth"
@@ -612,6 +617,16 @@ const applyRowsPerPage = (rows: number): void => {
   /* The table is wider than the screen, so it scrolls horizontally / Таблица шире экрана, поэтому прокручивается по горизонтали */
   &__wide {
     --d1-tableFlex-fixWidth: 1200px;
+  }
+
+  .d1-tableFlex:not(.d1-scrollSticky) {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  &__narrow .d1-tableFlex:not(.d1-scrollSticky),
+  &__scroll .d1-tableFlex:not(.d1-scrollSticky) {
+    overflow-x: visible;
   }
 }
 </style>
