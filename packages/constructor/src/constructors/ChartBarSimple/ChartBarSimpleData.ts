@@ -1,4 +1,3 @@
-import { computed } from 'vue'
 import { computedByLanguage } from '@dxtmisha/functional'
 import { GeoIntl, toNumber, toPercentBy100 } from '@dxtmisha/functional-basic'
 
@@ -24,35 +23,14 @@ export class ChartBarSimpleData {
     protected readonly size: () => ChartBarSimpleSize
   ) {}
 
-  /** Maximum number of bars that fit within current container width / Максимальное число столбцов, помещающихся в текущую ширину */
-  readonly allowedCount = computed<number>(() => {
-    const quantity = this.props.data.length
-    const containerWidth = this.size().width.value
-    const minWidth = this.props.minWidth ?? 34
-    const gapWidth = this.props.gapWidth ?? 8
-
-    if (quantity === 0 || containerWidth <= 0 || minWidth <= 0) {
-      return quantity
-    }
-
-    const totalGap = gapWidth * (quantity - 1)
-    const availableWidth = containerWidth - totalGap
-
-    if (availableWidth / quantity < minWidth) {
-      return Math.max(1, Math.floor(availableWidth / minWidth))
-    }
-
-    return quantity
-  })
-
   /** Processed list of formatted bar items with optional overflow summary / Обработанный список столбцов с необязательным остатком */
   readonly items = computedByLanguage<ChartBarSimpleFormattedItem[], ChartBarSimpleFormattedItem[]>(
     () => {
       const intl = new GeoIntl()
-      const maxQuantity = this.props.maxQuantity ?? 999
-      const allowed = Math.min(maxQuantity, this.allowedCount.value)
+      const maxItems = this.props.maxItems ?? 999
+      const allowed = Math.min(maxItems, this.allowedCount)
       const source = this.props.data
-      const shouldCollapse = source.length - allowed > 1 || (source.length > maxQuantity && source.length > 1)
+      const shouldCollapse = source.length - allowed > 1 || (source.length > maxItems && source.length > 1)
       const visibleLimit = shouldCollapse ? Math.max(1, allowed - 1) : allowed
 
       const visible: ChartBarSimpleItem[] = []
@@ -87,24 +65,50 @@ export class ChartBarSimpleData {
 
       return visible.map((entry, index) => {
         const numericValue = toNumber(entry.value)
-        const isOther = overflowCount > 0 && index === visible.length - 1
-        const labelValueFormatted = this.props.isLabelValuePercent && sumValue > 0
+        const isOverflow = overflowCount > 0 && index === visible.length - 1
+        const formattedValue = this.props.showPercent && sumValue > 0
           ? intl.percentBy100(
               toPercentBy100(sumValue, numericValue),
               { minimumFractionDigits: 2 }
             )
-          : (entry.labelValue ?? intl.number(numericValue))
+          : (entry.valueLabel ?? intl.number(numericValue))
         const percentValue = maxValue > 0 ? toPercentBy100(maxValue, numericValue) : 0
 
         return {
           ...entry,
-          key: isOther ? 'overflow-other' : `bar-${index}-${entry.label ?? numericValue}`,
-          labelValueFormatted,
+          key: isOverflow ? 'overflow' : `bar-${index}-${entry.label ?? numericValue}`,
+          formattedValue,
           percent: `${Math.max(0, percentValue)}%`,
-          isOther
+          isOverflow
         }
       })
     },
     []
   )
+
+  /**
+   * Maximum number of bars that fit within current container width.
+   *
+   * Максимальное число столбцов, помещающихся в текущую ширину.
+   * @returns maximum visible bar count / максимальное количество видимых столбцов
+   */
+  get allowedCount(): number {
+    const totalCount = this.props.data.length
+    const containerWidth = this.size().width
+    const minBarWidth = this.props.minBarWidth ?? 34
+    const barGap = this.props.barGap ?? 8
+
+    if (totalCount === 0 || containerWidth <= 0 || minBarWidth <= 0) {
+      return totalCount
+    }
+
+    const totalGap = barGap * (totalCount - 1)
+    const availableWidth = containerWidth - totalGap
+
+    if (availableWidth / totalCount < minBarWidth) {
+      return Math.max(1, Math.floor(availableWidth / minBarWidth))
+    }
+
+    return totalCount
+  }
 }

@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `reachStart`
+
+Emitted once each time the track scrolls back to its start edge.
+
+**Parameters:**
+
+- none
+
+<Source
+    code={`
+<Carousel
+  :list="slides"
+  @reach-start="onReachStart"
+/>
+  `}
+    language="html"
+/>

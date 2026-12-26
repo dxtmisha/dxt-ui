@@ -8,6 +8,14 @@ import { PaginationInclude } from '../../../classes/PaginationInclude'
 import { TableRecordInclude } from '../../TableRecord'
 import { TableColumns } from '../TableColumns'
 import { TableVirtual } from '../TableVirtual'
+import { TableVirtualBlocks } from '../TableVirtualBlocks'
+import { TableVirtualGroups } from '../TableVirtualGroups'
+import { TableVirtualColumns } from '../TableVirtualColumns'
+import { TableVirtualHeights } from '../TableVirtualHeights'
+import { TableVirtualScrollAnchor } from '../TableVirtualScrollAnchor'
+import { TableVirtualSticky } from '../TableVirtualSticky'
+import { TableVirtualViewport } from '../TableVirtualViewport'
+import { TableVirtualWindow } from '../TableVirtualWindow'
 import type { TableProps } from '../props'
 import type { TableVirtualRowBlock, TableVirtualSpacerBlock } from '../basicTypes'
 
@@ -90,23 +98,75 @@ describe('TableVirtual', () => {
     let pagination!: PaginationInclude<RowFixture>
     let tableRecord!: TableRecordInclude
     let virtual!: TableVirtual
+    let virtualBlocks!: TableVirtualBlocks
+    let virtualColumns!: TableVirtualColumns
+    let virtualGroups!: TableVirtualGroups
+    let virtualHeights!: TableVirtualHeights
+    let virtualScrollAnchor!: TableVirtualScrollAnchor
+    let virtualSticky!: TableVirtualSticky
+    let virtualViewport!: TableVirtualViewport
+    let virtualWindow!: TableVirtualWindow
 
     scope.run(() => {
       columns = new TableColumns(props)
       pagination = new PaginationInclude<RowFixture>(props)
       tableRecord = new TableRecordInclude(props, naming)
+      virtualColumns = new TableVirtualColumns(props, elementRef, itemsRef)
+      virtualGroups = new TableVirtualGroups(
+        () => columns,
+        () => pagination as unknown as PaginationInclude
+      )
+      virtualHeights = new TableVirtualHeights(props, itemsRef)
+      virtualSticky = new TableVirtualSticky(
+        props,
+        () => columns,
+        () => pagination as unknown as PaginationInclude,
+        () => tableRecord
+      )
+      virtualViewport = new TableVirtualViewport(
+        elementRef,
+        () => virtual
+      )
+      virtualScrollAnchor = new TableVirtualScrollAnchor(
+        props,
+        () => virtualSticky,
+        () => virtualViewport,
+        itemsRef
+      )
+      virtualWindow = new TableVirtualWindow(
+        props,
+        () => pagination as unknown as PaginationInclude,
+        () => virtualGroups,
+        () => virtualHeights,
+        () => virtualScrollAnchor,
+        () => virtualViewport,
+        itemsRef
+      )
+      virtualBlocks = new TableVirtualBlocks(
+        () => virtualGroups,
+        () => virtualHeights,
+        () => virtualSticky,
+        () => virtualViewport,
+        () => virtualWindow
+      )
       virtual = new TableVirtual(
         props,
         elementRef,
-        () => columns,
         () => pagination as unknown as PaginationInclude,
-        () => tableRecord,
+        () => virtualBlocks,
+        () => virtualColumns,
+        () => virtualHeights,
+        () => virtualScrollAnchor,
+        () => virtualViewport,
+        () => virtualWindow,
         itemsRef
       )
     })
 
     const cleanup = (): void => {
       virtual.onUnmounted()
+      virtualViewport.onUnmounted()
+      virtualColumns.onUnmounted()
       scope.stop()
       wrapper.remove()
     }
@@ -123,6 +183,13 @@ describe('TableVirtual', () => {
       columns,
       pagination,
       virtual,
+      virtualBlocks,
+      virtualColumns,
+      virtualHeights,
+      virtualScrollAnchor,
+      virtualSticky,
+      virtualViewport,
+      virtualWindow,
       cleanup
     }
   }
@@ -154,7 +221,7 @@ describe('TableVirtual', () => {
       { input: '0px', expected: undefined },
       { input: '-12px', expected: undefined }
     ])('should parse defaultHeight=$input as $expected', ({ input, expected }) => {
-      expect(TableVirtual.parsePixelHeight(input)).toBe(expected)
+      expect(TableVirtualHeights.parsePixelHeight(input)).toBe(expected)
     })
 
     it('should stay side-effect-free before onMounted', () => {
@@ -192,13 +259,13 @@ describe('TableVirtual', () => {
 
       const initialRows = initialBlocks.filter((block): block is TableVirtualRowBlock => block.type === 'row')
       const initialSpacers = initialBlocks.filter((block): block is TableVirtualSpacerBlock => block.type === 'spacer')
-      expect(initialRows).toHaveLength(TableVirtual.INITIAL_COUNT)
+      expect(initialRows).toHaveLength(TableVirtualWindow.INITIAL_COUNT)
       expect(initialSpacers).toHaveLength(1)
       expect(initialSpacers[0]).toEqual({
         type: 'spacer',
         key: 'spacer-bottom',
         position: 'bottom',
-        height: (10000 - TableVirtual.INITIAL_COUNT) * 50
+        height: (10000 - TableVirtualWindow.INITIAL_COUNT) * 50
       })
 
       // Mount and scroll midway to offset 250,000px (row ~5,000)
@@ -294,7 +361,7 @@ describe('TableVirtual', () => {
 
     it('should calibrate default height from DOM rows, update variable row heights, stabilize <col> widths, and clean up on unmount', async () => {
       const rows = generateRows(200)
-      const { virtual, wrapper, itemsContainer, colId, colName, pagination, columns, cleanup } = setupVirtual({
+      const { virtual, virtualColumns, wrapper, itemsContainer, colId, colName, pagination, columns, cleanup } = setupVirtual({
         columns: ['id', 'name'],
         columnsWidth: { id: 80 },
         list: rows
@@ -338,7 +405,7 @@ describe('TableVirtual', () => {
       expect(colId.style.width).toBe('80px')
       expect(colName.dataset.virtualWidth).toBe('auto')
       expect(colName.style.width).toBe('260px')
-      expect(virtual.getColumnWidth('name')).toBe('260px')
+      expect(virtualColumns.getWidth('name')).toBe('260px')
 
       // Responsive container resize clears stabilized width so layout can reflow
       Object.defineProperty(wrapper, 'clientWidth', { configurable: true, get: () => 360 })
@@ -441,7 +508,7 @@ describe('TableVirtual', () => {
       blocks = virtual.getBlocks(pagination.list, columns.list)!
       renderedCount = blocks.filter(block => block.type === 'row').length
       bottomSpacer = blocks.find((block): block is TableVirtualSpacerBlock => block.type === 'spacer')!
-      expect(renderedCount).toBe(TableVirtual.MIN_MOUNTED_COUNT)
+      expect(renderedCount).toBe(TableVirtualWindow.MIN_MOUNTED_COUNT)
       expect(bottomSpacer.height).toBe((500 - renderedCount) * 125)
     })
 
@@ -593,8 +660,8 @@ describe('TableVirtual', () => {
       let blocks = virtual.getBlocks(pagination.list, columns.list)!
       let renderedRows = blocks.filter(block => block.type === 'row')
       let bottomSpacer = blocks.find((block): block is TableVirtualSpacerBlock => block.type === 'spacer')!
-      expect(renderedRows).toHaveLength(TableVirtual.MIN_MOUNTED_COUNT)
-      expect(bottomSpacer.height).toBe((500 - TableVirtual.MIN_MOUNTED_COUNT) * 110)
+      expect(renderedRows).toHaveLength(TableVirtualWindow.MIN_MOUNTED_COUNT)
+      expect(bottomSpacer.height).toBe((500 - TableVirtualWindow.MIN_MOUNTED_COUNT) * 110)
 
       // Replace list (simulating sort/filter) — must NOT collapse back to 48px or expand to INITIAL_COUNT (40)
       props.list = [...initialRows].reverse()
@@ -603,8 +670,8 @@ describe('TableVirtual', () => {
       blocks = virtual.getBlocks(pagination.list, columns.list)!
       renderedRows = blocks.filter(block => block.type === 'row')
       bottomSpacer = blocks.find((block): block is TableVirtualSpacerBlock => block.type === 'spacer')!
-      expect(renderedRows).toHaveLength(TableVirtual.MIN_MOUNTED_COUNT)
-      expect(bottomSpacer.height).toBe((500 - TableVirtual.MIN_MOUNTED_COUNT) * 110)
+      expect(renderedRows).toHaveLength(TableVirtualWindow.MIN_MOUNTED_COUNT)
+      expect(bottomSpacer.height).toBe((500 - TableVirtualWindow.MIN_MOUNTED_COUNT) * 110)
 
       // If density changes after list swap, next rAF still recalibrates defaultRowHeight
       currentRowHeight = 80
@@ -623,7 +690,7 @@ describe('TableVirtual', () => {
       blocks = virtual.getBlocks(pagination.list, columns.list)!
       renderedRows = blocks.filter(block => block.type === 'row')
       bottomSpacer = blocks.find((block): block is TableVirtualSpacerBlock => block.type === 'spacer')!
-      expect(renderedRows.length).toBeGreaterThanOrEqual(TableVirtual.INITIAL_COUNT)
+      expect(renderedRows.length).toBeGreaterThanOrEqual(TableVirtualWindow.INITIAL_COUNT)
       expect(bottomSpacer.height).toBe((500 - renderedRows.length) * 64)
     })
 
@@ -703,7 +770,7 @@ describe('TableVirtual', () => {
       props.virtualInitialCount = 0
       await nextTick()
       blocks = virtual.getBlocks(pagination.list, columns.list)!
-      expect(blocks.filter(block => block.type === 'row')).toHaveLength(TableVirtual.INITIAL_COUNT)
+      expect(blocks.filter(block => block.type === 'row')).toHaveLength(TableVirtualWindow.INITIAL_COUNT)
 
       // Mount with sample measured row: virtualMinCount (20) and virtualChunkSize (10) apply
       const sampleRow = document.createElement('tr')
@@ -738,7 +805,7 @@ describe('TableVirtual', () => {
       vi.advanceTimersByTime(32)
       await nextTick()
       blocks = virtual.getBlocks(pagination.list, columns.list)!
-      expect(blocks.filter(block => block.type === 'row').length).toBeGreaterThanOrEqual(TableVirtual.MIN_MOUNTED_COUNT)
+      expect(blocks.filter(block => block.type === 'row').length).toBeGreaterThanOrEqual(TableVirtualWindow.MIN_MOUNTED_COUNT)
 
       // Raising virtualThreshold above list length disables virtualization cleanly
       props.virtualThreshold = 250

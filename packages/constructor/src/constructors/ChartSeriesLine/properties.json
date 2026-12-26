@@ -1,29 +1,11 @@
 {
-  "color": {
+  "gradientStartOpacity": {
     "_type": "var"
   },
-  "strokeColor": {
-    "_type": "var"
-  },
-  "pointFill": {
-    "_type": "var"
-  },
-  "labelBackground": {
-    "_type": "var"
-  },
-  "labelColor": {
-    "_type": "var"
-  },
-  "labelHighlightColor": {
-    "_type": "var"
-  },
-  "labelPaddingX": {
+  "gradientEndOpacity": {
     "_type": "var"
   },
   "labelOffset": {
-    "_type": "var"
-  },
-  "labelRadius": {
     "_type": "var"
   },
   "#svg": {},
@@ -55,7 +37,12 @@
     "~xl": {},
     "_default": "md"
   },
-  "~dashed": {},
+  "~lineStyle": {
+    "~solid": {},
+    "~dashed": {},
+    "~dotted": {},
+    "_default": "solid"
+  },
   "~mutedStroke": {},
   "~curve": {
     "~smooth": {},

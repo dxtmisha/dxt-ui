@@ -25,25 +25,6 @@ export class ChartSeriesLinePoints {
     protected readonly path: () => ChartSeriesLinePath
   ) {}
 
-  /** Base circle radius scaled by resolution multiplier / Базовый радиус точки с учётом множителя разрешения */
-  readonly radius = computed<number>(() => 4 / this.context().getResolution())
-
-  /** Highlighted/focused circle radius scaled by resolution multiplier / Увеличенный радиус выделенной точки */
-  readonly focusRadius = computed<number>(() => 6 / this.context().getResolution())
-
-  /** Stroke width scaled by line size and resolution multiplier / Толщина обводки точки */
-  readonly strokeWidth = computed<number>(() => {
-    const resolution = this.context().getResolution()
-
-    switch (this.props.lineSize) {
-      case 'lg':
-      case 'xl':
-        return 2.5 / resolution
-      default:
-        return 1.5 / resolution
-    }
-  })
-
   /** Computed list of SVG point items / Вычисляемый список точек SVG */
   readonly items = computed<ChartSeriesLinePointItem[]>(() => {
     const visibilityMode = this.path().getPointVisibility()
@@ -66,6 +47,44 @@ export class ChartSeriesLinePoints {
       isVisible: this.isIndexVisible(index, list.length, visibilityMode)
     }))
   })
+
+  /**
+   * Base circle radius scaled by resolution multiplier.
+   *
+   * Базовый радиус точки с учётом множителя разрешения.
+   * @returns circle radius / радиус окружности
+   */
+  get radius(): number {
+    return 4 / this.context().getResolution()
+  }
+
+  /**
+   * Highlighted/focused circle radius scaled by resolution multiplier.
+   *
+   * Увеличенный радиус выделенной точки.
+   * @returns focused circle radius / радиус выделенной окружности
+   */
+  get focusRadius(): number {
+    return 6 / this.context().getResolution()
+  }
+
+  /**
+   * Stroke width scaled by line size and resolution multiplier.
+   *
+   * Толщина обводки точки.
+   * @returns stroke width / толщина обводки
+   */
+  get strokeWidth(): number {
+    const resolution = this.context().getResolution()
+
+    switch (this.props.lineSize) {
+      case 'lg':
+      case 'xl':
+        return 2.5 / resolution
+      default:
+        return 1.5 / resolution
+    }
+  }
 
   /**
    * Checks whether a point index is visible for the given visibility mode.

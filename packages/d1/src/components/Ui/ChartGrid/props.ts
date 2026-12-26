@@ -2,12 +2,13 @@ import { type ChartGridPropsBasic, defaultsChartGrid } from '@dxtmisha/construct
 
 export const propsValues = {
   // :values [!] System label / Системная метка
+  lineStyle: ['solid', 'dashed', 'dotted']
   // :values [!] System label / Системная метка
 }
 
 type PropsToken = {
   // :type [!] System label / Системная метка
-  dashed?: boolean
+  lineStyle?: 'solid' | 'dashed' | 'dotted'
   showBaseline?: boolean
   // :type [!] System label / Системная метка
 }

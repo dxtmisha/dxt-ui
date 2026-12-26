@@ -1,0 +1,22 @@
+{
+  "#header": {},
+  "#controls": {},
+  "#months": {},
+  "#month": {},
+  "#monthTitle": {},
+  "#weekdays": {},
+  "#scroll": {},
+  "#body": {},
+  "~disabled": {},
+  "~readonly": {},
+  "~range": {
+    "_default": true
+  },
+  "~layout": {
+    "_class": false,
+    "auto": {},
+    "desktop": {},
+    "mobile": {},
+    "_default": "auto"
+  }
+}

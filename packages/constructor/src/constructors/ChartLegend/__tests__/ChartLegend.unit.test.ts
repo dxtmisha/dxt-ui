@@ -29,7 +29,7 @@ describe('ChartLegend (Unit)', () => {
 
       expect(logic.aria['role']).toBe('list')
       expect(logic.aria['aria-label']).toBe('Series legend')
-      expect(logic.items.value).toEqual([entry])
+      expect(logic.items).toEqual([entry])
       logic.onSelect(entry)
       expect(emits).toHaveBeenCalledWith('select', entry)
     })

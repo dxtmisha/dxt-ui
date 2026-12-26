@@ -38,9 +38,9 @@ describe('ChartScale', () => {
         getRawHeight: () => 200
       })
 
-      expect(scale.width.value).toBe(200)
-      expect(scale.height.value).toBe(100)
-      expect(scale.viewBox.value).toBe('0 0 200 100')
+      expect(scale.width).toBe(200)
+      expect(scale.height).toBe(100)
+      expect(scale.viewBox).toBe('0 0 200 100')
 
       const origin = scale.toCoordinateItem({ x: 0, y: 0 })
       const topRight = scale.toCoordinateItem({ x: 100, y: 100 })
@@ -108,6 +108,38 @@ describe('ChartScale', () => {
 
       expect(point.percentNumberX).toBe(50)
       expect(point.percentNumberY).toBe(50)
+    })
+
+    scope.stop()
+  })
+
+  it('converts empty and multi-point coordinate batches consistently', () => {
+    const scope = effectScope()
+    const props = reactive<ChartScalePropsInclude>({
+      minX: 0,
+      maxX: 100,
+      minY: 0,
+      maxY: 100
+    })
+
+    scope.run(() => {
+      const scale = new ChartScale(() => props, {
+        getRawWidth: () => 200,
+        getRawHeight: () => 100
+      })
+
+      expect(scale.toCoordinates([])).toEqual([])
+
+      const coordinates = scale.toCoordinates([
+        { x: 0, y: 0 },
+        { x: 50, y: 50 },
+        { x: 100, y: 100 }
+      ])
+
+      expect(coordinates).toHaveLength(3)
+      expect(coordinates[0].percentX).toBe('0%')
+      expect(coordinates[1].percentX).toBe('50%')
+      expect(coordinates[2].percentY).toBe('0%')
     })
 
     scope.stop()

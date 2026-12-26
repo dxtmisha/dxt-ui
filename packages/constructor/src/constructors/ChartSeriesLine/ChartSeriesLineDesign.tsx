@@ -77,7 +77,7 @@ export class ChartSeriesLineDesign<
    */
   readonly renderDefs = (): VNode[] => {
     const gradient = this.item.i('gradient')
-    const hasPoints = this.item.i('path').hasPoints.value
+    const hasPoints = this.item.i('path').hasPoints()
     const isDirectionX = this.item.i('context').getDirection() === 'x'
     const paletteGradient = this.props.paletteGradient
 
@@ -97,7 +97,7 @@ export class ChartSeriesLineDesign<
             [this.classes?.value.gradient ?? '']: true,
             [this.naming.getSubClass('gradient', 'empty')]: !hasPoints
           },
-          gradientTransform: gradient.gradientTransform.value
+          gradientTransform: gradient.gradientTransform
         },
         [
           h('stop', { class: stopStartClass, offset: '0%' }),
@@ -106,7 +106,7 @@ export class ChartSeriesLineDesign<
       )
     ]
 
-    if (hasPoints && gradient.hasPaletteGradient.value && paletteGradient) {
+    if (hasPoints && gradient.hasPaletteGradient() && paletteGradient) {
       definitions.push(
         h(
           'linearGradient',
@@ -116,7 +116,7 @@ export class ChartSeriesLineDesign<
               [this.classes?.value.gradient ?? '']: true,
               [this.naming.getSubClass('gradient', 'palette')]: true
             },
-            gradientTransform: gradient.gradientTransform.value
+            gradientTransform: gradient.gradientTransform
           },
           [
             h('stop', {
@@ -144,7 +144,7 @@ export class ChartSeriesLineDesign<
   readonly renderDataSvg = (): VNode[] => {
     const pathController = this.item.i('path')
     const gradient = this.item.i('gradient')
-    const hasPoints = pathController.hasPoints.value
+    const hasPoints = pathController.hasPoints()
     const content: VNode[] = [...this.renderDefs()]
 
     if (hasPoints) {
@@ -167,10 +167,10 @@ export class ChartSeriesLineDesign<
           'class': this.classes?.value.path,
           'd': pathController.linePath.value,
           'fill': 'none',
-          'stroke': gradient.hasPaletteGradient.value
+          'stroke': gradient.hasPaletteGradient()
             ? `url(#${gradient.lineGradientId})`
             : undefined,
-          'stroke-width': pathController.strokeWidth.value
+          'stroke-width': pathController.strokeWidth
         })
       )
     } else {
@@ -190,7 +190,7 @@ export class ChartSeriesLineDesign<
         'svg',
         {
           class: this.classes?.value.svg,
-          viewBox: pathController.viewBox.value,
+          viewBox: pathController.viewBox,
           preserveAspectRatio: 'none'
         },
         content
@@ -215,16 +215,16 @@ export class ChartSeriesLineDesign<
     const pointClass = this.classes?.value.point
     const styleX = this.item.stylePointX
     const styleY = this.item.stylePointY
-    const strokeWidth = pointsController.strokeWidth.value
-    const baseRadius = pointsController.radius.value
-    const focusRadius = pointsController.focusRadius.value
+    const strokeWidth = pointsController.strokeWidth
+    const baseRadius = pointsController.radius
+    const focusRadius = pointsController.focusRadius
 
     return [
       h(
         'svg',
         {
           class: this.classes?.value.pointsSvg,
-          viewBox: this.item.i('path').viewBox.value,
+          viewBox: this.item.i('path').viewBox,
           preserveAspectRatio: 'none'
         },
         [

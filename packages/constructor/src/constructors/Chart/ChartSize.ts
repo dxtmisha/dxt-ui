@@ -1,4 +1,4 @@
-import { computed, ref, watch, type Ref } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 import { DesignLifecycleAbstract, isDomRuntime } from '@dxtmisha/functional'
 
 import {
@@ -44,28 +44,43 @@ export class ChartSize extends DesignLifecycleAbstract implements ResizeObserver
     super()
   }
 
-  /** Effective canvas width in CSS pixels preferring explicit prop / Итоговая ширина области графика в пикселях */
-  readonly rawWidth = computed<number>(() => {
+  /**
+   * Effective canvas width in CSS pixels preferring explicit prop.
+   *
+   * Итоговая ширина области графика в пикселях.
+   * @returns canvas width in pixels / ширина области графика в пикселях
+   */
+  get rawWidth(): number {
     if (typeof this.props.width === 'number' && Number.isFinite(this.props.width)) {
       return Math.max(0, this.props.width)
     }
 
     return this.measuredWidth.value
-  })
+  }
 
-  /** Effective canvas height in CSS pixels preferring explicit prop / Итоговая высота области графика в пикселях */
-  readonly rawHeight = computed<number>(() => {
+  /**
+   * Effective canvas height in CSS pixels preferring explicit prop.
+   *
+   * Итоговая высота области графика в пикселях.
+   * @returns canvas height in pixels / высота области графика в пикселях
+   */
+  get rawHeight(): number {
     if (typeof this.props.height === 'number' && Number.isFinite(this.props.height)) {
       return Math.max(0, this.props.height)
     }
 
     return this.measuredHeight.value
-  })
+  }
 
-  /** Whether canvas has non-zero dimensions ready for rendering / Готовы ли ненулевые размеры для рендеринга */
-  readonly isReady = computed<boolean>(() => {
-    return this.rawWidth.value > 0 || this.rawHeight.value > 0
-  })
+  /**
+   * Checks whether canvas has non-zero dimensions ready for rendering.
+   *
+   * Проверяет, готовы ли ненулевые размеры для рендеринга.
+   * @returns true if width or height is positive / true, если ширина или высота больше нуля
+   */
+  isReady(): boolean {
+    return this.rawWidth > 0 || this.rawHeight > 0
+  }
 
   /**
    * Starts observing canvas element and reads initial size on mount.

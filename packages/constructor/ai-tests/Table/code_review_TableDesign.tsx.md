@@ -1,53 +1,34 @@
 # Code Review: `TableDesign.tsx`
 
 - **Файл:** [TableDesign.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableDesign.tsx)
-- **Сущность:** `Table` (`DesignConstructorAbstract` адаптер рендеринга)
+- **Пакет:** `@dxtmisha/constructor`
+- **Дата:** 2026-12-27 (ревизия `537387d99` + незакоммиченные изменения)
+- **Статус:** **PASS** (есть рекомендация `P3` по ARIA)
 
 ## 1. Executive Summary & Quality Score
 
-- **Итоговая оценка:** **A (`93 → 100 / 100`)**.
-- **Сводка проверок:** Vitest (`TableDesign.test.ts`): **`6/6` тестов пройдено, `0` предупреждений/ошибок** ✅; `Table.test.ts`: **`9/9` тестов** ✅; ESLint: **`0` ошибок, `0` предупреждений** ✅.
+- **Итоговая оценка:** **A — `100 / 100`**
+- Проверены `renderColgroup` (включая смену `columnsWidth` при виртуализации в браузере: `auto → 420px → auto`), `renderList`, слоты, распорки, `scrollSticky`.
+- Проверки после всех правок прогона: Vitest `src/constructors/Table/` — `17` файлов, `148/148` ✅ (вместе с наследниками по маске `src/constructors/Table` — `50` файлов, `369/369` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.
 
 | Категория | Оценка | Комментарий |
 |---|---|---|
-| Architecture & Modularity | A (100) | Чистое разделение `renderBody`/`renderColgroup`/`renderFoot`/`renderHeader`/`renderItems`/`renderList`/`renderMain`/`renderRecords`/`renderScrollSticky`/`renderTable`. |
-| Dependencies & Usages | A (100) | Все вызовы подкомпонентов через `this.item.callInstance*` и `this.components.renderOne`. |
-| Modernity vs Legacy | A (100) | Везде используется `mergeProps` вместо устаревших `toBind`/`toBinds`. |
-| Component / Class / Hook Design | A (100) | Защищённые методы приведены к строгому алфавитному порядку `initClasses` → `initExpose` → `initRender` → `initStyles`. |
-| Security | A (100) | Нет `innerHTML`/`v-html` и небезопасных атрибутов. |
-| Accessibility & ARIA | A (100) | `ref: this.element` привязан к `table`, `ref: this.item.headerElement` — к `thead`, `caption` и `colgroup` рендерятся первыми; футер помечен `isFoot: true` и `stickyTop: false`. |
-| SSR & Isomorphism | A (100) | Полный SSR-рендеринг проверен в `Table.ssr.test.ts` (`2/2`) без DOM-глобалей. |
-| Memory Safety | A (100) | Нет побочных эффектов, слушателей или таймеров. |
-| Bugs & Edge Cases | A (100) | Исправлен рендер пустых `<thead><tr>` / `<tfoot><tr>` при передаче пустых объектов `header: {}` или `foot: {}`. |
-| Unit Tests | A (100) | `TableDesign.test.ts` (`6/6`) и `Table.test.ts` (`9/9`) проверяют рефы, слоты, `scrollSticky`, `isFoot` и пустые объекты. |
-| Project Rules | A (100) | Системный блок `// :classes [!]` сохранён без изменений; ноль `any` и сокращений; двуязычный TSDoc. |
+| Architecture & Modularity | A | Только рендер; логика делегируется экземпляру `Table`. |
+| Dependencies & Usages | A | `h`/`mergeProps`, `DesignConstructorAbstract`. |
+| Modernity vs Legacy | A | Vue 3 / TS 5, без легаси-веток. |
+| Component / Class / Hook Design | A | Порядок членов и методов соблюдён, двуязычный TSDoc. |
+| Security | A | Нет `v-html`/`innerHTML`, динамических регулярных выражений и записи по внешним ключам. |
+| Accessibility & ARIA | B | Семантическая `<table>`, распорки `aria-hidden`; при виртуализации нет `aria-rowcount`/`aria-rowindex`. |
+| SSR & Isomorphism | A | Начальное окно виртуализации детерминировано, DOM на сервере не читается. |
+| Memory Safety | A | Подписок и ссылок, требующих отдельной очистки, нет. |
+| Bugs & Edge Cases | A | Собственных дефектов нет; `P1` по `rowspan` лежит в классах виртуализации. |
+| Unit Tests | A | `TableDesign.test.ts` 6 и интеграционные тесты `Table`. |
+| Project Rules | A | Без `any` и сокращений. |
 
-## 2. Applied Immediate Fixes
+## 2. Applied Immediate Fixes (`P2` & Non-Behavioral `P1`)
 
-1. **`TableDesign.tsx:6, 288` — `P2` (Bugs & Edge Cases):** В `renderRecords()` проверка `if (data)` заменена на `if (isFilled(data))` (импортирована `isFilled` из `@dxtmisha/functional`). Ранее `toArray({})` возвращал `[{}]`, из-за чего пустой `header: {}` или `foot: {}` приводил к рендеру пустых `<thead><tr>` / `<tfoot><tr>`.
-   ```diff
-   -import {
-   -  type ConstrOptions,
-   -  type ConstrStyles,
-   -  DesignConstructorAbstract,
-   -  toArray
-   -} from '@dxtmisha/functional'
-   +import {
-   +  type ConstrOptions,
-   +  type ConstrStyles,
-   +  DesignConstructorAbstract,
-   +  isFilled,
-   +  toArray
-   +} from '@dxtmisha/functional'
-   @@
-   -    if (data) {
-   +    if (isFilled(data)) {
-   ```
-   - **Тест:** `TableDesign.test.ts` (`should skip empty header and foot objects without rendering empty thead/tfoot` — `6/6` ✅).
-2. **`TableDesign.tsx:359-421` — `P2` (Project Rules / Ordering):** Защищённые методы упорядочены строго по алфавиту внутри группы `init*`: `initClasses` → `initExpose` → `initRender` → `initStyles` (было `initExpose` → `initClasses` → `initStyles` → `initRender`).
-   - **Тест:** `TableDesign.test.ts` (`6/6` ✅), `Table.test.ts` (`9/9` ✅).
+No automated fixes required (code is originally clean) — автоматические исправления не потребовались.
 
-## 3. Detailed Findings & Bugs
+## 3. Detailed Findings & Bugs (`P0`–`P3`)
 
-1. ✅ **`P2` (`TableDesign.tsx:288`)** — Пустые объекты `header: {}` / `foot: {}` больше не создают пустые `<thead>`/`<tfoot>`.
-2. ✅ **`P2` (`TableDesign.tsx:359-421`)** — Порядок `protected`-методов приведён к стандарту проекта (`initClasses → initExpose → initRender → initStyles`).
+1. **`P3` (A11Y, `renderList`/`renderTable`):** в виртуализированной таблице в DOM только часть строк, а `aria-rowcount`/`aria-rowindex` отсутствуют (в браузере — `null`), поэтому программа чтения с экрана считает смонтированные строки всей таблицей. Не применено: нужна сквозная нумерация строк шапки, тела и подвала в `TableDesign`, `TableRecord` и `TableFlex`, то есть новое ARIA-поведение нескольких сущностей.

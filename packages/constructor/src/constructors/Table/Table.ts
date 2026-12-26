@@ -6,8 +6,7 @@ import {
   type DesignComp,
   DesignLogicAbstract,
   type DesignName,
-  isFilled,
-  type SearchItem
+  isFilled
 } from '@dxtmisha/functional'
 
 import { CaptionInclude } from '../../classes/CaptionInclude'
@@ -19,14 +18,21 @@ import { TableRecordInclude } from '../TableRecord'
 import { TableColumns } from './TableColumns'
 import { TableSort } from './TableSort'
 import { TableStickyRows } from './TableStickyRows'
+import { TableStickyRowsHolder } from './TableStickyRowsHolder'
+import { TableStickyRowsLayout } from './TableStickyRowsLayout'
 import { TableVirtual } from './TableVirtual'
+import { TableVirtualBlocks } from './TableVirtualBlocks'
+import { TableVirtualColumns } from './TableVirtualColumns'
+import { TableVirtualGroups } from './TableVirtualGroups'
+import { TableVirtualHeights } from './TableVirtualHeights'
+import { TableVirtualScrollAnchor } from './TableVirtualScrollAnchor'
+import { TableVirtualSticky } from './TableVirtualSticky'
+import { TableVirtualViewport } from './TableVirtualViewport'
+import { TableVirtualWindow } from './TableVirtualWindow'
 
-import type { TableItemPropsBasic } from '../TableItem'
+import type { TableRowItem } from './basicTypes'
 import type { TableProps } from './props'
 import type { TableComponents, TableEmits, TableSlots } from './types'
-
-/** Internal table row item type combining cell props and arbitrary column keys / Внутренний тип строки таблицы, объединяющий свойства ячейки и произвольные ключи колонок */
-type TableRowItem = TableItemPropsBasic & SearchItem
 
 /** Table dependency constructors type / Тип конструкторов зависимостей Table */
 export type TableConstructors = {
@@ -44,10 +50,30 @@ export type TableConstructors = {
   sticky: typeof StickyInclude
   /** Sticky rows constructor / Конструктор липких строк */
   stickyRows: typeof TableStickyRows
+  /** Sticky rows DOM holder constructor / Конструктор состояния DOM липких строк */
+  stickyRowsHolder: typeof TableStickyRowsHolder
+  /** Sticky rows layout detector constructor / Конструктор детектора геометрии липких строк */
+  stickyRowsLayout: typeof TableStickyRowsLayout
   /** Table record include constructor / Конструктор включения записи таблицы */
   tableRecord: typeof TableRecordInclude
   /** Table viewport row virtualizer constructor / Конструктор оконной виртуализации строк таблицы */
   virtual: typeof TableVirtual
+  /** Virtual render blocks builder constructor / Конструктор сборщика блоков виртуального рендеринга */
+  virtualBlocks: typeof TableVirtualBlocks
+  /** Virtual column width stabilizer constructor / Конструктор стабилизатора ширин колонок при виртуализации */
+  virtualColumns: typeof TableVirtualColumns
+  /** Virtual rowspan row groups constructor / Конструктор групп строк rowspan при виртуализации */
+  virtualGroups: typeof TableVirtualGroups
+  /** Virtual row height Fenwick tree constructor / Конструктор дерева Фенвика высот строк при виртуализации */
+  virtualHeights: typeof TableVirtualHeights
+  /** Virtual scroll anchor compensator constructor / Конструктор компенсатора якоря виртуальной прокрутки */
+  virtualScrollAnchor: typeof TableVirtualScrollAnchor
+  /** Virtual sticky row tracker constructor / Конструктор отслеживания липких строк при виртуализации */
+  virtualSticky: typeof TableVirtualSticky
+  /** Virtual viewport listener manager constructor / Конструктор менеджера слушателей виртуального вьюпорта */
+  virtualViewport: typeof TableVirtualViewport
+  /** Virtual row window bounds manager constructor / Конструктор менеджера границ окна виртуальных строк */
+  virtualWindow: typeof TableVirtualWindow
 }
 
 /**
@@ -142,7 +168,25 @@ export class Table extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.element,
+        () => this.callInstance('stickyRowsHolder', item => item),
+        () => this.callInstance('stickyRowsLayout', item => item),
+        this.headerElement
+      ]
+    },
+    stickyRowsHolder: {
+      item: TableStickyRowsHolder,
+      canCreate: () => TableStickyRows.is(this.props),
+      parameters: () => [
         this.naming,
+        () => this.callInstance('stickyRowsLayout', item => item),
+        this.headerElement
+      ]
+    },
+    stickyRowsLayout: {
+      item: TableStickyRowsLayout,
+      canCreate: () => TableStickyRows.is(this.props),
+      parameters: () => [
+        this.props,
         this.headerElement
       ]
     },
@@ -166,9 +210,114 @@ export class Table extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.element,
+        () => this.callInstance('pagination', item => item),
+        () => this.callInstance('virtualBlocks', item => item),
+        () => this.callInstance('virtualColumns', item => item),
+        () => this.callInstance('virtualHeights', item => item),
+        () => this.callInstance('virtualScrollAnchor', item => item),
+        () => this.callInstance('virtualViewport', item => item),
+        () => this.callInstance('virtualWindow', item => item),
+        this.itemsElement
+      ]
+    },
+    virtualBlocks: {
+      item: TableVirtualBlocks,
+      canCreate: () => TableVirtual.is(
+        this.props,
+        () => this.callInstanceArray('pagination', item => item.list).length
+      ),
+      parameters: () => [
+        () => this.callInstance('virtualGroups', item => item),
+        () => this.callInstance('virtualHeights', item => item),
+        () => this.callInstance('virtualSticky', item => item),
+        () => this.callInstance('virtualViewport', item => item),
+        () => this.callInstance('virtualWindow', item => item)
+      ]
+    },
+    virtualColumns: {
+      item: TableVirtualColumns,
+      canCreate: () => Boolean(this.tagColgroup) && TableVirtual.is(
+        this.props,
+        () => this.callInstanceArray('pagination', item => item.list).length
+      ),
+      parameters: () => [
+        this.props,
+        this.element,
+        this.itemsElement
+      ]
+    },
+    virtualGroups: {
+      item: TableVirtualGroups,
+      canCreate: () => TableVirtual.is(
+        this.props,
+        () => this.callInstanceArray('pagination', item => item.list).length
+      ),
+      parameters: () => [
+        () => this.callInstance('columns', item => item),
+        () => this.callInstance('pagination', item => item)
+      ]
+    },
+    virtualHeights: {
+      item: TableVirtualHeights,
+      canCreate: () => TableVirtual.is(
+        this.props,
+        () => this.callInstanceArray('pagination', item => item.list).length
+      ),
+      parameters: () => [
+        this.props,
+        this.itemsElement
+      ]
+    },
+    virtualScrollAnchor: {
+      item: TableVirtualScrollAnchor,
+      canCreate: () => TableVirtual.is(
+        this.props,
+        () => this.callInstanceArray('pagination', item => item.list).length
+      ),
+      parameters: () => [
+        this.props,
+        () => this.callInstance('virtualSticky', item => item),
+        () => this.callInstance('virtualViewport', item => item),
+        this.itemsElement
+      ]
+    },
+    virtualSticky: {
+      item: TableVirtualSticky,
+      canCreate: () => TableVirtual.is(
+        this.props,
+        () => this.callInstanceArray('pagination', item => item.list).length
+      ),
+      parameters: () => [
+        this.props,
         () => this.callInstance('columns', item => item),
         () => this.callInstance('pagination', item => item),
-        () => this.callInstance('tableRecord', item => item),
+        () => this.callInstance('tableRecord', item => item)
+      ]
+    },
+    virtualViewport: {
+      item: TableVirtualViewport,
+      canCreate: () => TableVirtual.is(
+        this.props,
+        () => this.callInstanceArray('pagination', item => item.list).length
+      ),
+      parameters: () => [
+        this.element,
+        () => this.callInstance('virtual', item => item)
+      ]
+    },
+    virtualWindow: {
+      item: TableVirtualWindow,
+      canCreate: () => TableVirtual.is(
+        this.props,
+        () => this.callInstanceArray('pagination', item => item.list).length
+      ),
+      parameters: () => [
+        this.props,
+        () => this.callInstance('pagination', item => item),
+        () => this.callInstance('virtualGroups', item => item),
+        () => this.callInstance('virtualHeights', item => item),
+        () => this.callInstance('virtualScrollAnchor', item => item),
+        () => this.callInstance('virtualViewport', item => item),
         this.itemsElement
       ]
     }

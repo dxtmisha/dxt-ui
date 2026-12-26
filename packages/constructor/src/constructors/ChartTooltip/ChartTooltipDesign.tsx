@@ -76,7 +76,7 @@ export class ChartTooltipDesign<
    * @returns body VNode array / массив VNode тела подсказки
    */
   readonly renderBody = (): VNode[] => {
-    const items = this.item.items.value
+    const items = this.item.items
     const content: VNode[] = []
 
     if (this.slots?.default) {

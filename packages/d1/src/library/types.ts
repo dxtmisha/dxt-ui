@@ -20,7 +20,9 @@ import _D1Bullet from '../components/Ui/Bullet/D1Bullet.vue'
 import _D1BulletItem from '../components/Ui/BulletItem/D1BulletItem.vue'
 import _D1Button from '../components/Ui/Button/D1Button.vue'
 import _D1ButtonGroup from '../components/Ui/ButtonGroup/D1ButtonGroup.vue'
+import _D1Carousel from '../components/Ui/Carousel/D1Carousel.vue'
 import _D1CarouselItem from '../components/Ui/CarouselItem/D1CarouselItem.vue'
+import _D1CarouselMultiple from '../components/Ui/CarouselMultiple/D1CarouselMultiple.vue'
 import _D1CarouselPagination from '../components/Ui/CarouselPagination/D1CarouselPagination.vue'
 import _D1CarouselPaginationItem from '../components/Ui/CarouselPaginationItem/D1CarouselPaginationItem.vue'
 import _D1Cell from '../components/Ui/Cell/D1Cell.vue'
@@ -91,6 +93,7 @@ import _D1Modal from '../components/Ui/Modal/D1Modal.vue'
 import _D1MotionAxis from '../components/Ui/MotionAxis/D1MotionAxis.vue'
 import _D1MotionFade from '../components/Ui/MotionFade/D1MotionFade.vue'
 import _D1MotionFlip from '../components/Ui/MotionFlip/D1MotionFlip.vue'
+import _D1MotionScroll from '../components/Ui/MotionScroll/D1MotionScroll.vue'
 import _D1MotionSticky from '../components/Ui/MotionSticky/D1MotionSticky.vue'
 import _D1MotionTransform from '../components/Ui/MotionTransform/D1MotionTransform.vue'
 import _D1NavigationItem from '../components/Ui/NavigationItem/D1NavigationItem.vue'
@@ -163,7 +166,9 @@ declare module '@vue/runtime-core' {
     D1BulletItem: typeof _D1BulletItem
     D1Button: typeof _D1Button
     D1ButtonGroup: typeof _D1ButtonGroup
+    D1Carousel: typeof _D1Carousel
     D1CarouselItem: typeof _D1CarouselItem
+    D1CarouselMultiple: typeof _D1CarouselMultiple
     D1CarouselPagination: typeof _D1CarouselPagination
     D1CarouselPaginationItem: typeof _D1CarouselPaginationItem
     D1Cell: typeof _D1Cell
@@ -234,6 +239,7 @@ declare module '@vue/runtime-core' {
     D1MotionAxis: typeof _D1MotionAxis
     D1MotionFade: typeof _D1MotionFade
     D1MotionFlip: typeof _D1MotionFlip
+    D1MotionScroll: typeof _D1MotionScroll
     D1MotionSticky: typeof _D1MotionSticky
     D1MotionTransform: typeof _D1MotionTransform
     D1NavigationItem: typeof _D1NavigationItem

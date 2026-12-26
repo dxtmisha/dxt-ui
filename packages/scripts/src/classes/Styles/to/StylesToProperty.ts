@@ -123,6 +123,18 @@ export class StylesToProperty extends StylesToAbstract {
             return ` @include ui.borderColor('init');`
           }
           break
+
+        case 'fill-opacity':
+          if (!('fill' in properties) && !('paletteFill' in properties)) {
+            return ` @include ui.fill('init');`
+          }
+          break
+
+        case 'stroke-opacity':
+          if (!('stroke' in properties) && !('paletteStroke' in properties)) {
+            return ` @include ui.stroke('init');`
+          }
+          break
       }
     }
 

@@ -408,6 +408,29 @@ Follow these rules for predicates and guarded access:
   - `tag`: `initRender()` renders the literal element directly (e.g., `h('div', ...)` or `h('span', ...)`).
 
 #### 6. Lifecycle, Reactivity, Client-Only & Localization Rules
+- **No `computed()` for Simple Calculations**: Never wrap trivial prop fallbacks, proxy reads, boolean checks, string interpolation, or O(1) arithmetic in Vue `computed()` (each `computed()` allocates a `ComputedRefImpl` and dependency links with zero memoization benefit).
+  - Use a plain **`get` getter** for simple derived values, proxies, and O(1) arithmetic (`get viewBox(): string`, `get strokeWidth(): number`).
+  - Use a **standard method** (`is*(): boolean`, `has*(): boolean`) for simple boolean state/condition checks (`isReady(): boolean`, `hasPoints(): boolean`).
+  - Reserve `computed()` / `computedByLanguage()` strictly for expensive reactive computations (iterating, filtering, or mapping arrays, coordinate or SVG path generation, min/max scans, locale formatting, or shared array/object allocations).
+  ```typescript
+  // Correct
+  get viewBox(): string {
+    return this.context().getViewBox()
+  }
+
+  get strokeWidth(): number {
+    return 1 / this.context().getResolution()
+  }
+
+  hasPoints(): boolean {
+    return this.points.value.length > 0
+  }
+
+  // Incorrect — unnecessary ComputedRefImpl overhead for O(1) reads and checks
+  readonly viewBox = computed<string>(() => this.context().getViewBox())
+  readonly strokeWidth = computed<number>(() => 1 / this.context().getResolution())
+  readonly hasPoints = computed<boolean>(() => this.points.value.length > 0)
+  ```
 - **Subordinate Lifecycle (`DesignLifecycleAbstract`)**:
   - Subordinate classes binding DOM listeners, `IntersectionObserver` / `ResizeObserver`, timers, or watchers must extend `DesignLifecycleAbstract` (or `DesignLifecycleDelayAbstract` for managed `startTimeout` / `stopTimeout` timers) and **never** import or call Vue's `onMounted` / `onUnmounted` directly.
   - **All `watch(...)` calls must be placed strictly inside `onMounted`** (registered via `this.registerWatch(...)` after `this.stopWatch()` when re-initializing), keeping the class constructor completely side-effect-free (`super()` and property assignments only):

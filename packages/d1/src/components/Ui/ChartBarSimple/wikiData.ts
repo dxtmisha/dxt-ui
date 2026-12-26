@@ -6,12 +6,12 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'ariaLabel', type: 'string' },
+  { name: 'barGap', type: 'number' },
   { name: 'data', type: 'ChartBarSimpleList' },
-  { name: 'gapWidth', type: 'number' },
-  { name: 'isLabelValuePercent', type: 'boolean' },
-  { name: 'maxQuantity', type: 'number' },
-  { name: 'minWidth', type: 'number' },
+  { name: 'maxItems', type: 'number' },
+  { name: 'minBarWidth', type: 'number' },
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
+  { name: 'showPercent', type: 'boolean' },
   { name: 'width', type: 'number' }
   // :propsList [!] System label / Системная метка
 ]

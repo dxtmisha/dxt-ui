@@ -1,16 +1,76 @@
 {
   "main": "{d.chartSeriesLine}",
-  "color": "{sys.palette.primary}",
-  "palette-var": "{sys.palette.primary}",
-  "pointFill": "{sys.palette.surface}",
-  "labelBackground": "{sys.palette.surface}",
-  "labelColor": "{sys.palette.onSurface}",
-  "labelHighlightColor": "{sys.palette.onPrimary}",
-  "labelPaddingX": "{sys.spacing.x}",
+  "gradientStartOpacity": "{ref.opacity.36}",
+  "gradientEndOpacity": "{ref.opacity.4}",
   "labelOffset": "{sys.spacing.x}",
-  "labelRadius": "{sys.rounded.sm}",
+  "#gradientStopStart": {
+    "palette-color": "{sys.palette.primary}"
+  },
+  "#gradientStopEnd": {
+    "palette-color": "{sys.palette.primary}"
+  },
+  "#gradient": {
+    "&--palette": {
+      "gradientStartOpacity": "{ref.opacity.100}",
+      "gradientEndOpacity": "{ref.opacity.100}"
+    },
+    "&--empty": {
+      "gradientStartOpacity": "{ref.opacity.16}",
+      "gradientEndOpacity": "{ref.opacity.0}"
+    }
+  },
+  "#path": {
+    "palette-stroke": "{sys.palette.primary}"
+  },
+  "#empty": {
+    "palette-fill": "{sys.palette.primary}"
+  },
+  "#emptyBase": {
+    "opacity": "{ref.opacity.32}"
+  },
+  "#point": {
+    "palette-stroke": "{sys.palette.primary}",
+    "fill": "{sys.palette.surface}",
+    "&--focus": {
+      "stroke": "{sys.palette.surface}",
+      "palette-fill": "{sys.palette.primary}"
+    }
+  },
   "#label": {
-    "link|font": "{font.labelSmall}"
+    "link|font": "{font.labelSmall}",
+    "padding-x": "{sys.spacing.x}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "background-color": "{sys.palette.surface}",
+    "border-radius": "{sys.rounded.sm}",
+    "&:first-child, &:last-child": {
+      "color": "{sys.palette.onPrimary}",
+      "color-opacity": "{sys.opacity.primary.high}",
+      "palette-background": "{sys.palette.primary}"
+    }
+  },
+  "~mutedStroke": {
+    "#path": {
+      "stroke-opacity": "{ref.opacity.24}"
+    }
+  },
+  "~variant": {
+    "~muted": {
+      "gradientStartOpacity": "{ref.opacity.20}",
+      "gradientEndOpacity": "{ref.opacity.0}"
+    },
+    "~solid": {
+      "gradientStartOpacity": "{ref.opacity.44}",
+      "gradientEndOpacity": "{ref.opacity.44}"
+    },
+    "~subtle": {
+      "gradientStartOpacity": "{ref.opacity.16}",
+      "gradientEndOpacity": "{ref.opacity.16}"
+    },
+    "~ghost": {
+      "gradientStartOpacity": "{ref.opacity.8}",
+      "gradientEndOpacity": "{ref.opacity.8}"
+    }
   },
   "@@palette": "{palette}"
 }

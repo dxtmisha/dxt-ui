@@ -4,6 +4,7 @@ import { createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { ServerStorage } from '@dxtmisha/functional'
 
+import './testWarnings'
 import { PanelDesign } from '../PanelDesign'
 import type { PanelPropsBasic } from '../props'
 import type { PanelClasses, PanelComponents, PanelExpose } from '../types'
@@ -20,10 +21,16 @@ afterEach(() => {
 
 const TestPanelSsr = defineComponent({
   name: 'TestPanelSsr',
-  setup() {
+  props: {
+    tag: {
+      type: String,
+      default: undefined
+    }
+  },
+  setup(props) {
     const design = new PanelDesign<PanelComponents, PanelExpose, PanelClasses, PanelPropsBasic>(
       'd1.panel',
-      {}
+      props
     )
 
     return design.render()
@@ -31,17 +38,21 @@ const TestPanelSsr = defineComponent({
 })
 
 describe('Panel (SSR)', () => {
-  it('should render slot content without browser globals', async () => {
+  it.each([
+    ['omitted', undefined, 'div'],
+    ['blank', '   ', 'div'],
+    ['custom', 'header', 'header']
+  ])('should render slot content without browser globals when tag is %s', async (_name, tag, expected) => {
     expect(typeof window).toBe('undefined')
     expect(typeof document).toBe('undefined')
 
     const html = await renderToString(createSSRApp(defineComponent({
-      setup: () => () => h(TestPanelSsr, { class: 'ssr-panel' }, {
+      setup: () => () => h(TestPanelSsr, { tag, class: 'ssr-panel' }, {
         default: () => h('span', 'content')
       })
     })))
 
-    expect(html).toContain('<div class="ssr-panel"')
+    expect(html).toContain(`<${expected} class="ssr-panel"`)
     expect(html).toContain('<span>content</span>')
   })
 })

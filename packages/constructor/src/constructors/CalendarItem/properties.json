@@ -1,0 +1,29 @@
+{
+  "daySize": {
+    "_type": "var"
+  },
+  "dayRadius": {
+    "_type": "var"
+  },
+  "borderWidth": {
+    "_type": "var"
+  },
+  "#day": {},
+  "#dayLabel": {},
+  "#extra": {},
+  "~selected": {},
+  "~today": {},
+  "~rangeStart": {},
+  "~rangeEnd": {},
+  "~inRange": {},
+  "~inHoverRange": {},
+  "~hoverStart": {},
+  "~hoverEnd": {},
+  "~outside": {},
+  "~hidden": {},
+  "~edgeStart": {},
+  "~edgeEnd": {},
+  "~focused": {},
+  "~disabled": {},
+  "~readonly": {}
+}

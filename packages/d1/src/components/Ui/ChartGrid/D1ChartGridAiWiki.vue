@@ -18,6 +18,11 @@ defineOptions({
     :component="D1ChartGrid"
   >
     <!-- :component-render [!] System label / Системная метка -->
+    <template #render="{ args, classDemo }">
+    <div :class="classDemo.item" style="position: relative; width: 240px; height: 140px;">
+  <D1ChartGrid v-bind="args" :tick-count-x="4" :tick-count-y="4"/>
+</div>
+    </template>
     <!-- :component-render [!] System label / Системная метка -->
   </DxtTestWiki>
 </template>

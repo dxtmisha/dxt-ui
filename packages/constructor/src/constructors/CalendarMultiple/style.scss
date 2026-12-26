@@ -1,0 +1,58 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinCalendarMultiple {
+  @include ui.flexStretchY;
+  @include ui.fluid;
+
+  &__header {
+    @include ui.flexBetween;
+    @include ui.fluid;
+  }
+
+  &__controls {
+    @include ui.flexX;
+  }
+
+  &__body {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+
+    position: relative;
+  }
+
+  &__months {
+    @include ui.fluid;
+
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  &__month {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+  }
+
+  &__monthTitle {
+    @include ui.flexCenter;
+    @include ui.fluid;
+  }
+
+  &__weekdays {
+    position: sticky;
+    @include ui.top(0);
+    @include ui.fluid;
+  }
+
+  &__scroll {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
+  }
+}

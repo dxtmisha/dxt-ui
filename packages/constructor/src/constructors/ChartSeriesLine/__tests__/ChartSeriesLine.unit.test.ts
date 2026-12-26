@@ -66,7 +66,7 @@ describe('ChartSeriesLine (Unit)', () => {
 
       expect(logic.classes['d1-chartSeriesLine--empty']).toBe(true)
       expect(logic.classes['d1-palette--teal']).toBe(true)
-      expect(logic.i('path').hasPoints.value).toBe(false)
+      expect(logic.i('path').hasPoints()).toBe(false)
     })
 
     scope.stop()

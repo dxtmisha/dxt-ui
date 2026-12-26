@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, h } from 'vue'
 import type { ConstrClasses } from '@dxtmisha/functional'
 
+import './testWarnings'
 import { PanelDesign } from '../PanelDesign'
 import type { PanelPropsBasic } from '../props'
 import type { PanelClasses, PanelComponents, PanelExpose } from '../types'
@@ -11,12 +12,10 @@ const cleanups: Array<() => void> = []
 
 afterEach(() => {
   cleanups.splice(0).reverse().forEach(cleanup => cleanup())
-  vi.restoreAllMocks()
 })
 
 describe('PanelDesign (isolated class)', () => {
   it('should render the root element, merge attributes and classes, and expose elementHtml', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const onClick = vi.fn()
     let exposed: { elementHtml?: { value?: HTMLDivElement } } = {}
 
@@ -49,6 +48,5 @@ describe('PanelDesign (isolated class)', () => {
 
     root.click()
     expect(onClick).toHaveBeenCalledTimes(1)
-    expect(warnSpy).not.toHaveBeenCalled()
   })
 })

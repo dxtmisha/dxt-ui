@@ -1,31 +1,24 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinChartSeriesBar {
-  $this: &;
-
-  @include ui.initByCustom('palette', ui.v('??sys.color', ui.v('sys-palette-var', ui.v('??color'))));
   @include ui.initByCustom('_resolution', ui.v('??sys.resolution', 1));
   @include ui.initByCustom('_padding', ui.v('??sys.padding', 0%));
   @include ui.initByCustom('_slotCount', ui.v('??sys.slotCount', 1));
   @include ui.initByCustom('_seriesCount', ui.v('??sys.seriesCount', 1));
   @include ui.initByCustom('_seriesPosition', ui.v('??sys.seriesPosition', 0));
-  @include ui.initByCustom('_gap', calc(#{ui.v('??gap', 16px)} / #{ui.v('??_resolution')} * var(--chart-compact-compress, 1)));
+  @include ui.initByCustom('_gap', calc(#{ui.v('??gap')} / #{ui.v('??_resolution')} * var(--sys-chart-compact-compress, 1)));
   @include ui.initByCustom('_gapWidth', calc(#{ui.v('??_gap')} * (#{ui.v('??_slotCount')} - 1)));
   @include ui.initByCustom('_maxWidth', calc((100% - #{ui.v('??_padding')} - #{ui.v('??_gapWidth')}) / #{ui.v('??_slotCount')}));
-  @include ui.initByCustom('_itemGap', calc(#{ui.v('??itemGap', 2px)} / #{ui.v('??_resolution')}));
+  @include ui.initByCustom('_itemGap', calc(#{ui.v('??itemGap')} / #{ui.v('??_resolution')}));
   @include ui.initByCustom('_itemGapWidth', calc(#{ui.v('??_itemGap')} * (#{ui.v('??_seriesCount')} - 1)));
-  @include ui.initByCustom('_itemWidth', min(calc((#{ui.v('??_maxWidth')} - #{ui.v('??_itemGapWidth')}) / #{ui.v('??_seriesCount')}), #{ui.v('??sys.maxSize', 32px)}));
+  @include ui.initByCustom('_itemWidth', min(calc((#{ui.v('??_maxWidth')} - #{ui.v('??_itemGapWidth')}) / #{ui.v('??_seriesCount')}), #{ui.v('??sys.maxSize', ui.v('??maxSize'))}));
   @include ui.initByCustom('_itemTotalWidth', calc(#{ui.v('??_itemWidth')} * #{ui.v('??_seriesCount')} + #{ui.v('??_itemGapWidth')}));
   @include ui.initByCustom('_itemPositionGap', calc(#{ui.v('??_itemGap')} * #{ui.v('??_seriesPosition')}));
   @include ui.initByCustom('_itemPosition', calc(#{ui.v('??_itemWidth')} * #{ui.v('??_seriesPosition')} + #{ui.v('??_itemPositionGap')}));
   @include ui.initByCustom('_itemShift', calc(#{ui.v('??_itemTotalWidth')} / -2 + #{ui.v('??_itemPosition')}));
 
   @include ui.absolute(0);
-
-  width: 100%;
-  height: 100%;
   pointer-events: none;
-  @include ui.color(ui.v('??palette'));
 
   &__svg {
     @include ui.absolute(0);
@@ -38,43 +31,36 @@
   }
 
   &__item {
-    @include ui.fill(ui.v('??palette'));
-    opacity: 0.85;
-    transition: opacity ui.v('d.sys.transitionDuration.sm') ease;
+    transition: fill ui.v('d.sys.transitionDuration.sm') ui.v('d.sys.transitionFunction.standard');
 
     @include ui.mediaPrefersReducedMotion {
       transition: none;
     }
 
     @include ui.mediaForcedColors {
-      fill: Highlight;
-    }
-
-    &--focus {
-      opacity: 1;
+      fill: Highlight !important;
     }
   }
 
   &__connector {
-    --chart-series-bar-connector-shift: calc(#{ui.v('??_itemWidth')} / 2);
-    --chart-series-bar-connector-end: calc(1px / #{ui.v('??_resolution')});
+    @include ui.initByCustom('sys.connectorShift', calc(#{ui.v('??_itemWidth')} / 2));
+    @include ui.initByCustom('sys.connectorEnd', calc(1px / #{ui.v('??_resolution')}));
 
     stroke: none;
-    @include ui.fill(ui.v('??palette'));
-    opacity: 0.48;
     clip-path: ui.v('??sys.connectorClip');
 
+    @include ui.mediaForcedColors {
+      fill: CanvasText !important;
+    }
+
     &--end {
-      --chart-series-bar-connector-end: 0%;
+      @include ui.initByCustom('sys.connectorEnd', 0%);
     }
   }
 
   &__labels {
     @include ui.absolute(0);
     z-index: 8;
-
-    width: 100%;
-    height: 100%;
   }
 
   &__label {
@@ -83,38 +69,28 @@
     top: ui.v('??sys.labelY', 0%);
 
     display: block;
-    @include ui.paddingX(ui.v('??labelPaddingX', 0));
     @include ui.truncate;
-    @include ui.color(ui.v('??labelColor', ui.v('??palette')));
-    @include ui.backgroundColor(ui.v('??labelBackground', transparent));
-    border-radius: ui.v('??labelRadius', 0);
 
-    @include ui.translateX(var(--chart-compact-translate-x, -50%));
-    @include ui.translateY(calc(-100% - #{ui.v('??labelOffset', 4px)}));
+    @include ui.translateX(calc(var(--sys-chart-compact-translate-x, -50%) * #{ui.isDir()}));
+    @include ui.translateY(calc(-100% - #{ui.v('??labelOffset')}));
 
     &--negative {
-      @include ui.translateY(ui.v('??labelOffset', 4px));
+      @include ui.translateY(ui.v('??labelOffset'));
     }
 
     &:not(:first-child):not(:last-child) {
-      visibility: var(--chart-compact-visibility, visible);
-    }
-  }
-
-  &--coloredLabel {
-    @include ui.subclass('label') {
-      @include ui.color(ui.v('??palette'));
+      visibility: var(--sys-chart-compact-visibility, visible);
     }
   }
 
   &--direction {
     &--x {
-      #{$this}__item {
+      @include ui.subclass('item') {
         x: ui.v('??sys.x', 0%);
         y: ui.v('??sys.y', 0%);
         width: ui.v('??_itemWidth');
         height: calc(#{ui.v('??sys.size', 0%)} - (1px / #{ui.v('??_resolution')}));
-        clip-path: inset(ui.v('??sys.clip', 0px) 0 0 0 round ui.v('??borderRadius', 4px) ui.v('??borderRadius', 4px) 0 0);
+        clip-path: inset(ui.v('??sys.clip', 0px) 0 0 0 round ui.v('??borderRadius') ui.v('??borderRadius') 0 0);
         @include ui.translateX(ui.v('??_itemShift'));
 
         &--end {
@@ -122,61 +98,49 @@
         }
 
         &--minMax {
-          clip-path: inset(0 0 0 0 round ui.v('??borderRadius', 4px));
+          clip-path: inset(0 0 0 0 round ui.v('??borderRadius'));
         }
 
         &--negative {
-          clip-path: inset(0 0 0 0 round 0 0 ui.v('??borderRadius', 4px) ui.v('??borderRadius', 4px));
+          clip-path: inset(0 0 0 0 round 0 0 ui.v('??borderRadius') ui.v('??borderRadius'));
         }
       }
     }
 
     &--y {
-      #{$this}__item {
+      @include ui.subclass('item') {
         x: ui.v('??sys.x', 0%);
         y: ui.v('??sys.y', 0%);
         width: ui.v('??sys.size', 0%);
         height: ui.v('??_itemWidth');
-        clip-path: inset(0 ui.v('??sys.clip', 0px) 0 0 round 0 ui.v('??borderRadius', 4px) ui.v('??borderRadius', 4px) 0);
+        clip-path: inset(0 ui.v('??sys.clip', 0px) 0 0 round 0 ui.v('??borderRadius') ui.v('??borderRadius') 0);
         @include ui.translateY(ui.v('??_itemShift'));
 
         &--minMax {
-          clip-path: inset(0 0 0 0 round ui.v('??borderRadius', 4px));
+          clip-path: inset(0 0 0 0 round ui.v('??borderRadius'));
         }
 
         &--negative {
-          clip-path: inset(0 0 0 0 round ui.v('??borderRadius', 4px) 0 0 ui.v('??borderRadius', 4px));
+          clip-path: inset(0 0 0 0 round ui.v('??borderRadius') 0 0 ui.v('??borderRadius'));
         }
       }
 
-      #{$this}__label {
-        @include ui.translateX(ui.v('??labelOffset', 4px));
+      @include ui.subclass('label') {
+        @include ui.translateX(calc(#{ui.v('??labelOffset')} * #{ui.isDir()}));
         @include ui.translateY(-50%);
       }
     }
   }
 
   &--floating {
-    #{$this}__item {
-      clip-path: inset(ui.v('??sys.clip', 0px) 0 ui.v('??floatingInset', 2px) 0 round ui.v('??borderRadius', 4px));
+    @include ui.subclass('item') {
+      clip-path: inset(ui.v('??sys.clip', 0px) 0 ui.v('??floatingInset') 0 round ui.v('??borderRadius'));
     }
   }
 
   &--showConnectors {
-    #{$this}__item {
+    @include ui.subclass('item') {
       clip-path: none;
-    }
-  }
-
-  &--variant {
-    &--subtle {
-      #{$this}__item {
-        opacity: 0.24;
-
-        &--focus {
-          opacity: 0.64;
-        }
-      }
     }
   }
 }

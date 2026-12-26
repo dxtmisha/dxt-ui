@@ -2,6 +2,7 @@ import type { ConstrItem } from '@dxtmisha/functional'
 
 import type {
   ChartDataList,
+  ChartLineStyle,
   ChartScalePropsInclude,
   ChartSeriesList,
   ChartSeriesType,
@@ -51,8 +52,8 @@ export type ChartPropsBasic<
     gridVisibility?: ChartVisibilityAxis
     /** Show bottom baseline border / Показывать нижнюю базовую линию */
     showBaseline?: boolean
-    /** Render dashed grid lines / Рисовать пунктирные линии сетки */
-    dashed?: boolean
+    /** Grid line stroke style / Стиль линий сетки */
+    gridLineStyle?: ChartLineStyle
     /** Display legend below the chart / Отображать легенду под графиком */
     showLegend?: boolean
     /** Default point visibility mode for child series / Режим отображения точек по умолчанию */
@@ -88,6 +89,7 @@ export type ChartProps = ChartPropsBasic & ChartPropsToken
 export const defaultsChart = {
   direction: 'x',
   gridVisibility: 'all',
+  gridLineStyle: 'solid',
   showBaseline: true,
   resolution: 2,
   denseThreshold: 12,

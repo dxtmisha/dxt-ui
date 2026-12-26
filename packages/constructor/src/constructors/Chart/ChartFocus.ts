@@ -55,11 +55,6 @@ export class ChartFocus {
     protected readonly emits?: ConstrEmit<ChartEmits>
   ) {}
 
-  /** Whether element-based focus hit-testing is active / Активен ли поиск фокуса по DOM-элементам */
-  readonly isFocusByElement = computed<boolean>(() => {
-    return this.elementModeRequested.value && !this.props.groupTooltip
-  })
-
   /** Active focused point item / Активная сфокусированная точка данных */
   readonly focus = computed<ChartFocusItem | undefined>(() => {
     if (this.props.disabled) {
@@ -76,7 +71,7 @@ export class ChartFocus {
       return undefined
     }
 
-    if (this.isFocusByElement.value && this.focusedElement.value) {
+    if (this.isFocusByElement() && this.focusedElement.value) {
       return this.resolveFocusFromElement(this.focusedElement.value)
     }
 
@@ -124,7 +119,7 @@ export class ChartFocus {
 
     const scale = this.scale()
 
-    if (this.isFocusByElement.value && this.focusedElement.value && isDomRuntime()) {
+    if (this.isFocusByElement() && this.focusedElement.value && isDomRuntime()) {
       const targetRectangle = this.focusedElement.value.getBoundingClientRect()
       const canvasRectangle = this.canvasElement.value?.getBoundingClientRect()
 
@@ -137,21 +132,21 @@ export class ChartFocus {
     }
 
     const list = this.series().list.value
-    const resolution = scale.resolution.value
+    const resolution = scale.resolution
     let positionX = active.x
     let positionY = active.y
 
     if (this.props.groupTooltip) {
-      const isAxisX = scale.direction.value === 'x'
+      const isAxisX = scale.direction === 'x'
 
-      if (scale.isStacked.value) {
+      if (scale.isStacked()) {
         let sumX = 0
         let sumY = 0
 
         for (const entry of list) {
           for (const point of entry.coordinates) {
             if (point.valueX === positionX) {
-              sumY += scale.height.value - point.valueY
+              sumY += scale.height - point.valueY
             }
 
             if (point.valueY === positionY) {
@@ -161,7 +156,7 @@ export class ChartFocus {
         }
 
         if (isAxisX) {
-          positionY = scale.height.value - sumY
+          positionY = scale.height - sumY
         } else {
           positionX = sumX
         }
@@ -221,6 +216,16 @@ export class ChartFocus {
   })
 
   /**
+   * Checks whether element-based focus hit-testing is active.
+   *
+   * Проверяет, активен ли поиск фокуса по DOM-элементам.
+   * @returns true if element focus mode is active / true, если активен режим фокуса по элементам
+   */
+  isFocusByElement(): boolean {
+    return this.elementModeRequested.value && !this.props.groupTooltip
+  }
+
+  /**
    * Returns focused point index for a named series.
    *
    * Возвращает индекс точки фокуса для серии с указанным именем.
@@ -248,7 +253,7 @@ export class ChartFocus {
       return undefined
     }
 
-    const isAxisX = this.scale().direction.value === 'x'
+    const isAxisX = this.scale().direction === 'x'
     const matchedIndex = entry.coordinates.findIndex(
       point => (isAxisX ? point.valueX === active.x : point.valueY === active.y)
     )
@@ -307,7 +312,7 @@ export class ChartFocus {
       return
     }
 
-    const resolution = this.scale().resolution.value
+    const resolution = this.scale().resolution
 
     this.keyboardFocus.value = undefined
     this.pointerX.value = (clientX - rectangle.left) / resolution
@@ -438,7 +443,7 @@ export class ChartFocus {
     clientX: number,
     clientY: number
   ): void {
-    if (!this.isFocusByElement.value || !isDomRuntime() || typeof document.elementsFromPoint !== 'function') {
+    if (!this.isFocusByElement() || !isDomRuntime() || typeof document.elementsFromPoint !== 'function') {
       return
     }
 

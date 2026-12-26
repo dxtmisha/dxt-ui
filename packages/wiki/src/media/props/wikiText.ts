@@ -58,6 +58,18 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textCarousel: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for the carousel region',
+        ru: 'Доступная метка области карусели'
+      }
+    },
+    hide: true
+  },
   textChange: {
     type: StorybookControl.text,
     options: {
@@ -370,6 +382,18 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textNavigation: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for the navigation landmark',
+        ru: 'Доступная метка области навигации'
+      }
+    },
+    hide: true
+  },
   textNext: {
     type: StorybookControl.text,
     options: {
@@ -438,6 +462,30 @@ export const wikiText: StorybookArgsToList = {
       description: {
         en: 'Pagination text',
         ru: 'Текст пагинации'
+      }
+    },
+    hide: true
+  },
+  textPause: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for pausing autoplay',
+        ru: 'Доступная метка для паузы автовоспроизведения'
+      }
+    },
+    hide: true
+  },
+  textPlay: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for starting autoplay',
+        ru: 'Доступная метка для запуска автовоспроизведения'
       }
     },
     hide: true

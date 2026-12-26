@@ -2,6 +2,107 @@
 
 ## 1. Executive Summary
 
+- **Цель:** `D1Table` ← [Table](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table), стенд [DemoTablePage.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/demo/src/pages/components/DemoTablePage.vue)
+- **URL:** `http://localhost:5199/component-table`; финальные перепроверки — `http://localhost:5299/component-table` (свой временный сервер: общий перестал отвечать после пересборки конструктора).
+- **Ревизия:** `537387d99` + незакоммиченные изменения.
+- **Дата:** `2026-12-27`, окончание около `00:35 +07:00`.
+- **Браузеры и ОС:** встроенный Chromium (macOS) `1440×900`, `768×900`, `375×812`, `320×568`; iOS Simulator iPhone 17, Safari.
+- **Итог:** `26` кейсов — **`18 ✅ / 0 ❌ / 5 ⚠️ / 3 ⏭️`**.
+- **Главное:** `TC-BND-004` (`P1`, `rowspan` при виртуализации) исправлен и перепроверен `2026-12-27` около `01:05 +07:00`; вместе с ним повторены `TC-INT-008` и проверка `10 000` строк без `rowspan`.
+- **Не покрыто:** Firefox и desktop WebKit (Playwright не установлен), `forced-colors`, `prefers-reduced-motion`, WCAG text spacing, увеличение текста до 200%, CDP IME, ручные замеры контраста, покадровая проверка анимаций (появление шапки, `timeline` липких строк), `rowspan` на iOS.
+- **Выполнено:** `23` кейса из `26`, `3` пропущены. Данные — статические фикстуры демо, без бэкенда и авторизации.
+
+---
+
+## 2. Матрица
+
+### VIS — Визуальный рендеринг
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-VIS-001` | Light theme | ✅ | Chromium `1440×900` и iOS Safari: таблицы отрендерены, переполнения страницы нет. | [TC-VIS-001-chrome-light-1440x900.jpg](./screenshots/TC-VIS-001-chrome-light-1440x900.jpg) [TC-VIS-001-ios-safari.png](./screenshots/TC-VIS-001-ios-safari.png) |
+| `TC-VIS-002` | Dark theme | ✅ | `.d1-dark`, `1440×900`: текст, разделители и выбранная строка читаемы, переполнения нет. | [TC-VIS-002-chrome-dark-1440x900.jpg](./screenshots/TC-VIS-002-chrome-dark-1440x900.jpg) |
+| `TC-VIS-003` | RTL | ✅ | `1440×900` и `768×900` (вместе с dark): порядок колонок и выравнивание отзеркалены. | [TC-VIS-003-chrome-rtl-1440x900.jpg](./screenshots/TC-VIS-003-chrome-rtl-1440x900.jpg) [TC-VIS-003-chrome-dark-rtl-768x900.jpg](./screenshots/TC-VIS-003-chrome-dark-rtl-768x900.jpg) |
+| `TC-VIS-004` | Ширины колонок, разделители, `selected` | ✅ | `<col>`: `64px/28%/22%/88px/120px`, измерено `107/256/201/148/201`; `selected` 1, разделителей 35. | — |
+| `TC-VIS-005` | Многострочная шапка, подвал, слоты | ✅ | 2 строки шапки, `colspan` 3, `rowspan` 1, 9 ячеек подвала; слоты `#body`, `#header`, `#items`, `#foot` видны. | [TC-VIS-006-chrome-skeleton-off.jpg](./screenshots/TC-VIS-006-chrome-skeleton-off.jpg) |
+| `TC-VIS-006` | Skeleton | ✅ | `Skeleton Active` `true → false`, после выключения таблица читаема. | [TC-VIS-006-chrome-skeleton-off.jpg](./screenshots/TC-VIS-006-chrome-skeleton-off.jpg) |
+
+### INT — Интеракции
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-INT-001` | Сортировка | ✅ | Пресеты, функция по длине, сброс, клик по заголовку `asc → desc → none`. | — |
+| `TC-INT-002` | Поиск | ✅ | `Developer` 2 строки и 2 `<mark>`; очистка 5; `Alice` 1; `NoMatch` 0; Return All 5; `USA` 1; Name-Only 0. До правки демо кнопка `Clear Search` роняла страницу. | — |
+| `TC-INT-003` | IME-композиция | ⏭️ | Не запускалась: в этом прогоне не было CDP IME. | — |
+| `TC-INT-004` | Пагинация | ✅ | Next / Prev / номера страниц, зажим на последней странице `16–20`, `Rows: 4/10`. | — |
+| `TC-INT-005` | Липкие шапка, строка, колонки | ⚠️ | Шапка и строка держатся (Chromium, iOS). Колонки `id` и `name` встают в один `inset 0` и накладываются. | [TC-INT-005-chrome-sticky-left-768x900.jpg](./screenshots/TC-INT-005-chrome-sticky-left-768x900.jpg) [TC-INT-005-ios-safari-sticky-left.png](./screenshots/TC-INT-005-ios-safari-sticky-left.png) |
+| `TC-INT-006` | Выделение и `disabled` | ✅ | Single / multiple / toggle / clear совпадают с ключами; `row-3` disabled. | — |
+| `TC-INT-007` | Переключатели | ✅ | `captionBottom`, `aria-hidden` у декоративной подписи, `dividerX/Y` `35 → 0`, `labelClamp` `0 → 24`. | — |
+| `TC-INT-008` | Порог виртуализации | ✅ | `10`: распорок нет; `100`: виртуализация, видны индексы `0, 48…99`. iOS: `10 000` строк со sticky-шапкой и строкой, горизонтальный свайп не разъезжается. | [TC-INT-008-ios-safari-virtual-sticky.png](./screenshots/TC-INT-008-ios-safari-virtual-sticky.png) |
+| `TC-INT-009` | `columnsWidth` при виртуализации | ✅ | После правки: `87px → 420px → 88px → 420px → 88px`, ошибок нет. | — |
+
+### BND — Граничные значения
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-BND-001` | `0`, `""`, `false`, Unicode, `colspan` | ⚠️ | `0`, Unicode, длинная строка, `colspan: 2` + `*none` корректны, переполнения нет. Ячейка `false` пустая (так работает `LabelInclude`). | — |
+| `TC-BND-002` | Пустой список и XSS | ✅ | Строка `<img … onerror>` выведена буквально (`img = 0`); пустой список — 0 строк, подпись на месте. | — |
+| `TC-BND-003` | Unmount / remount | ✅ | `13 → 12 → 13` таблиц, ошибок нет. | — |
+| `TC-BND-004` | `rowspan` при виртуализации | ✅ | После правки: неполных групп `0`, смещённых колонок `0`, объединённая ячейка `316–336px`. | [TC-BND-004-chrome-rowspan-virtual-fixed.jpg](./screenshots/TC-BND-004-chrome-rowspan-virtual-fixed.jpg) |
+
+### RSP — Адаптивность
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-RSP-001` | Матрица разрешений | ⚠️ | Без переполнения на `1440×900`, `768×900`, `375×812`; `1920×1080` и `1024×768` не проверялись. | [TC-RSP-001-chrome-375x812.jpg](./screenshots/TC-RSP-001-chrome-375x812.jpg) |
+| `TC-RSP-002` | Рефлоу `320×568` | ✅ | `scrollWidth 320 = clientWidth 320`, виртуализированная таблица работает. | [TC-RSP-002-chrome-320x568.jpg](./screenshots/TC-RSP-002-chrome-320x568.jpg) |
+
+### A11Y — Доступность
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-A11Y-001` | `axe-core` Light / Dark | ⚠️ | `0` нарушений внутри `.d1-table`; остались `document-title` и `heading-order` оболочки демо. | — |
+| `TC-A11Y-002` | Контраст | ⏭️ | Ручные замеры не делались; `axe-core` нарушений контраста не нашёл. | — |
+| `TC-A11Y-003` | Семантика, клавиатура, цели | ⚠️ | Чип сортировки `24×24`, `:focus-visible`, `Enter`/`Space` работают. Нет `aria-rowcount`/`aria-rowindex` при виртуализации. | — |
+| `TC-A11Y-004` | Reduced motion, forced colors, text spacing | ⏭️ | Не запускались в этом прогоне. | — |
+
+### LOG — Рантайм
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-LOG-001` | Консоль и ошибки | ✅ | После правки демо ошибок консоли нет. Сетевые запросы отдельно не собирались. | — |
+
+---
+
+## 3. Engineering & UX Audit
+
+1. Виртуализация: переход через порог, липкая строка, смена `columnsWidth` и прокрутка на тысячи строк работают; высота тела стабильна (`689999 → 690059px` после замеров).
+2. Две колонки `stickyLeft` требуют смещений через `--d1-tableItem-sys-sticky-left`; без них накладываются. Это стоит либо вычислять в `Table`, либо описать в скиле.
+3. Фон липких строк и шапки полупрозрачный: прокручиваемый текст слабо просвечивает (общее свойство `TableItem`).
+4. Объединённая ячейка липкой строки закрывает свою колонку у строк под ней — так же, как без виртуализации.
+5. Один раз после нескольких переключений числа строк внизу таблицы оставались смонтированы строки `0–11`; в трёх повторах не воспроизвелось.
+6. При узкой панели строки демо становятся очень высокими (до `216px`) из-за длинных описаний; виртуализация это отрабатывает.
+
+---
+
+## 4. Active Failure & Regression Log
+
+Активных отказов нет.
+
+### Закрыто в этом прогоне
+
+- **`TC-BND-004` (`P1`):** `rowspan` разрывался виртуализацией — окно и липкие строки выровнены по группам (`TableVirtualGroups`). Было: [скриншот](./screenshots/TC-BND-004-chrome-rowspan-virtual.jpg); стало: [скриншот](./screenshots/TC-BND-004-chrome-rowspan-virtual-fixed.jpg).
+- **Демо, `TC-INT-002`:** `Clear Search` роняла рендер всей страницы — исправлено в `DemoTablePage.vue`.
+- **`TC-INT-009`:** явная `columnsWidth` стиралась при `reset()` (воспроизведено unit-тестом) — исправлено в `TableVirtualColumns.ts`.
+
+---
+
+# Архив прогонов 2026-12-26
+
+> Скриншоты, на которые ссылается архив, в репозитории отсутствуют.
+
+### 1. Executive Summary
+
 - **Целевой компонент:** `D1Table` ([D1Table.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Table/D1Table.vue)) ← `Table` ([Table.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/Table.ts), [TableColumns.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableColumns.ts), [TableSort.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableSort.ts), [TableStickyRows.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableStickyRows.ts), [TableDesign.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableDesign.tsx), [style.scss](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/style.scss))
 - **URL стенда:** `http://127.0.0.1:4175/component-table` ([DemoTablePage.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/demo/src/pages/components/DemoTablePage.vue))
 - **Дата и время прогона:** `2026-12-26T05:01:13+07:00` (`macOS`, Stage 4 полный кроссбраузерный регрессионный прогон после пересборки)
@@ -19,9 +120,9 @@
 
 ---
 
-## 2. Baseline Matrix
+### 2. Baseline Matrix
 
-### VIS — Визуальный рендеринг
+#### VIS — Визуальный рендеринг
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 |---|---|---|---|---|
@@ -32,7 +133,7 @@
 | `TC-VIS-005` | Многострочный заголовок, подвал и все слоты (Chrome) | ✅ | `headerRows: 2`, `colspanCells: 3`, `rowspanCells: 1`, `footCells: 9`; подтверждены все слоты: `#caption`, `#header-name`, `#header-default`, `#age`, `#default`, `#foot-salary`, `#body`, `#header`, `#items`, `#foot`. | `![TC-VIS-005 MultiHeader](./screenshots/TC-VIS-005-chrome-multiheader-closeup.png)` `![TC-VIS-005 Slots](./screenshots/TC-VIS-005-chrome-slots-closeup.png)` |
 | `TC-VIS-006` | Состояние `Skeleton` (`isSkeleton`, Chrome / Firefox / WebKit) | ✅ | При включённом `isSkeleton` активны плейсхолдеры (`skelActiveBefore: 1`); после нажатия `Toggle Skeleton` состояние снимается (`skelActiveAfter: 0`). | `![TC-VIS-006 Skeleton](./screenshots/TC-VIS-006-chrome-skeleton-closeup.png)` |
 
-### INT — Функциональное поведение и интеракции
+#### INT — Функциональное поведение и интеракции
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 |---|---|---|---|---|
@@ -44,7 +145,7 @@
 | `TC-INT-006` | Выделение строк и `disabled`-строки (Chrome / Firefox / WebKit) | ✅ | Начально `selected: 2`, `disabled: 1`. `Select Single` → `1`; `Toggle row-4` → `2`; `Clear Selection` → `0`. | — |
 | `TC-INT-007` | Переключатели `captionBottom`, `captionDecorative`, `dividerX`, `dividerY`, `labelClamp` (Chrome) | ✅ | `d1-table--captionBottom` (`caption-side: bottom`), `aria-hidden="true"` на `caption`, `dividerXAfterOff: 0`, `dividerYAfterOff: 0`, `headerDividerXAfterOff: 0`, `headerDividerYAfterOff: 0`, `labelClampCountWhenOn: 20`. | — |
 
-### BND — Граничные значения и безопасность
+#### BND — Граничные значения и безопасность
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 |---|---|---|---|---|
@@ -52,14 +153,14 @@
 | `TC-BND-002` | Пустой список и XSS-экранирование (Chrome / Firefox / WebKit) | ✅ | `<img src=x onerror=alert(1)>` сохранён буквально (`hasXssLiteral: true`, `injectedImg: 0`); `Toggle Empty List` → `emptyRows: 0`. | — |
 | `TC-BND-003` | Жизненный цикл `v-if` (unmount / remount, Chrome) | ✅ | `beforeTables: 12` → `unmountedTables: 11` → `remountedTables: 12`, `0` ошибок консоли. | — |
 
-### RSP — Адаптивность
+#### RSP — Адаптивность
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 |---|---|---|---|---|
 | `TC-RSP-001` | Матрица `1920×1080`..`375×812` (Chrome / Firefox / WebKit) | ✅ | `overflow: false` на всех разрешениях во всех 3 движках (`1920×1080`, `1440×900`, `1024×768`, `768×1024`, `375×812`). | `![TC-RSP-001 Chrome 375](./screenshots/TC-RSP-001-chrome-375x812.png)` |
 | `TC-RSP-002` | Мобильный рефлоу `320×568` (WCAG 1.4.10, Chrome) | ✅ | `scrollWidth: 320 === clientWidth: 320`, `overflow: false`. | `![TC-RSP-002 Chrome 320](./screenshots/TC-RSP-002-chrome-320x568.png)` |
 
-### A11Y — Доступность (WCAG 2.2 AA)
+#### A11Y — Доступность (WCAG 2.2 AA)
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 |---|---|---|---|---|
@@ -68,7 +169,7 @@
 | `TC-A11Y-003` | Семантика HTML, ARIA, клавиатура и размеры целей (Chrome) | ✅ | `12` `<table>`, `4` `<caption>`, `12` `<colgroup>`, `11` `<thead>`, `12` `<tbody>`, `3` `<tfoot>`, `78/96` `th[scope]` (без `scope` только `14` `tfoot` `th` и `4` прочих). Сортировочный чип `24×24px` (`role="button"`): `Tab`/`Shift+Tab` → `:focus-visible: true` (`outline: 4px solid rgba(30, 64, 175, 0.72)`), `Enter` → `ascending`, `Space` → `descending`. | — |
 | `TC-A11Y-004` | `prefers-reduced-motion`, `forced-colors` и WCAG 1.4.12 (Chrome) | ✅ | `prefers-reduced-motion: reduce` → `transitionDuration: "0s"`, `transitionProperty: "none"`; `forced-colors: active` контрастен (чёткие чёрные рамки и выделение строки); WCAG 1.4.12 text spacing: `overflow: false`. | `![TC-A11Y-004 Forced Colors](./screenshots/TC-A11Y-004-chrome-forced-colors.png)` |
 
-### LOG — Здоровье рантайма
+#### LOG — Здоровье рантайма
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 |---|---|---|---|---|
@@ -76,7 +177,7 @@
 
 ---
 
-## 3. Engineering & UX Audit
+### 3. Engineering & UX Audit
 
 1. **Кроссбраузерная устойчивость `stickyHeader` (`Table/style.scss`):** замена `position: relative` на `position: sticky; top: auto;` для `&[data-sticky-header]` полностью устранила дефект stacking context в WebKit `27.2`. Во всех 3 движках (Chrome `159`, Firefox `162`, WebKit `27.2`) шапка `<thead>` удерживается на `0px` (`z-index: 24`) и гарантированно перекрывает прокручиваемые ячейки `tbody`, включая `stickyLeft`.
 2. **Общие архитектурные наблюдения (`shared_fixes_needed`):**
@@ -87,11 +188,11 @@
 
 ---
 
-## 4. Active Failure & Regression Log
+### 4. Active Failure & Regression Log
 
 Активных сбоев (`❌`) нет — **`0` открытых дефектов P0–P3** внутри `Table` и `D1Table`.
 
-### История закрытых сбоев
+#### История закрытых сбоев
 - **`[FAIL-1]` `TC-INT-005` (`P1`, WebKit `27.2`) — ✅ Закрыт `2026-12-26T05:01:52+07:00`:**
   - **Было:** `thead[data-sticky-header]` вычислялся как `position: static`, игнорируя `z-index: 24`; ячейки `stickyLeft` перекрывали заголовок в WebKit `27.2`.
   - **Фикс:** [style.scss:L48-L52](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/style.scss#L48-L52) (`position: sticky; top: auto;`) + пересборка + регресс-тест в [Table.unit.test.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/__tests__/Table.unit.test.ts).
@@ -105,7 +206,7 @@
 
 ---
 
-## 5. Регрессионный кроссплатформенный прогон (2026-12-26 — 10 000 / 25 000 записей разной высоты)
+### 5. Регрессионный кроссплатформенный прогон (2026-12-26 — 10 000 / 25 000 записей разной высоты)
 
 - **Стенд:** `http://127.0.0.1:4186/component-table` (отдельный блок `Large Dataset Virtualization (10,000 Records)` с разной длиной и высотой записей по умолчанию).
 - **Окружения:** Chrome `159` (Blink + CDP IME + `axe-core` + `forced-colors` + `prefers-reduced-motion`), Firefox `162` (Gecko), WebKit `27.2` (Playwright), вьюпорты `1920×1080`, `1440×900`, `1024×768`, `768×1024`, `390×844` (`hasTouch: true`), `375×812`, `320×568` (WCAG 1.4.10).
@@ -133,7 +234,7 @@
 
 ---
 
-## 6. Финальная полная регрессия всех табличных компонентов (2026-12-26)
+### 6. Финальная полная регрессия всех табличных компонентов (2026-12-26)
 
 - **Стенд:** `http://127.0.0.1:4173/component-table` (Nitro `packages/demo/.output/server/index.mjs`).
 - **Окружения:** Google Chrome `159.0.8154.113`, Mozilla Firefox `162.0.1`, WebKit `27.2`.
@@ -144,3 +245,4 @@
   - Консоль / `pageerror` / сеть: `0` ошибок во всех 3 движках.
   - Свежие скриншоты прогона: `REG-FULL-Table-chrome-1440x900.png`.
 - **Примечание по iOS Simulator:** `xcrun simctl` недоступен в текущем окружении; проверка на нативном iOS Simulator не выполнялась.
+

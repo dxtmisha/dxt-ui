@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, defineComponent, h, nextTick, ref } from 'vue'
 
+import './testWarnings'
 import { PanelDesign } from '../PanelDesign'
 import type { PanelPropsBasic } from '../props'
 import type { PanelClasses, PanelComponents, PanelExpose } from '../types'
@@ -10,7 +11,6 @@ const cleanups: Array<() => void> = []
 
 afterEach(() => {
   cleanups.splice(0).reverse().forEach(cleanup => cleanup())
-  vi.restoreAllMocks()
 })
 
 const TestPanel = defineComponent({
@@ -33,7 +33,6 @@ const TestPanel = defineComponent({
 
 describe('Panel (integration)', () => {
   it('should project slot content directly into the root and react to updates', async () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const label = ref('first')
     const host = document.createElement('div')
     const app = createApp(defineComponent({
@@ -52,6 +51,5 @@ describe('Panel (integration)', () => {
     await nextTick()
 
     expect(root.querySelector('button')?.textContent).toBe('second')
-    expect(warnSpy).not.toHaveBeenCalled()
   })
 })

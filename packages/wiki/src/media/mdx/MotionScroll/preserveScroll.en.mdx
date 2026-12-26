@@ -1,0 +1,3 @@
+### Scroll-offset preservation
+
+When `preserveScroll` is enabled (the default), shifting upward captures `scrollHeight` and `scrollTop` before the page update and adjusts `scrollTop` by the height delta on the next animation frame after DOM update. Set `:preserve-scroll="false"` when you manage scroll restoration externally.

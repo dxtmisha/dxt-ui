@@ -14,6 +14,7 @@ import {
   type ChartFocusItem,
   type ChartGridLineList,
   type ChartLegendItem,
+  type ChartLineStyle,
   type ChartPeerPoint,
   type ChartPoint2D,
   type ChartScalePropsInclude,
@@ -33,8 +34,10 @@ export type ChartContextProps = ChartScalePropsInclude & {
   gridVisibility?: ChartVisibilityAxis
   /** Lower baseline border visibility override / Переопределение видимости нижней линии */
   showBaseline?: boolean
-  /** Dashed grid line override / Переопределение пунктирных линий сетки */
-  dashed?: boolean
+  /** Grid line style override / Переопределение стиля линий сетки */
+  gridLineStyle?: ChartLineStyle
+  /** Line stroke style override / Переопределение стиля начертания линии */
+  lineStyle?: ChartLineStyle
   /** Disabled state override / Переопределение отключённого состояния */
   disabled?: boolean
   /** Show tooltip override / Переопределение показа подсказки */
@@ -93,6 +96,9 @@ export class ChartContextInclude {
   /** Registered series name for automatic disposal / Имя зарегистрированной серии для автоматической отписки */
   protected registeredSeriesName?: string
 
+  /** Whether onScopeDispose cleanup has already been registered for the current scope / Зарегистрирована ли очистка onScopeDispose для текущей области видимости */
+  private hasScopeDispose: boolean = false
+
   /** Lazily instantiated local fallback scale / Лениво создаваемый локальный резервный масштаб */
   private localScaleInstance?: ChartScale
 
@@ -117,26 +123,6 @@ export class ChartContextInclude {
   }
 
   /**
-   * Checks whether an ancestor Chart context is available.
-   *
-   * Проверяет, доступен ли родительский контекст Chart.
-   * @returns true if inside Chart provider / true, если компонент находится внутри Chart
-   */
-  hasContext(): boolean {
-    return this.injected !== undefined
-  }
-
-  /**
-   * Checks whether grid lines should use dashed strokes.
-   *
-   * Проверяет, должны ли линии сетки быть пунктирными.
-   * @returns true if dashed / true, если пунктирные
-   */
-  isDashed(): boolean {
-    return this.props().dashed ?? this.injected?.isDashed() ?? false
-  }
-
-  /**
    * Checks whether the lower baseline border should be displayed.
    *
    * Проверяет, должна ли отображаться нижняя базовая линия.
@@ -147,6 +133,16 @@ export class ChartContextInclude {
   }
 
   /**
+   * Checks whether compact mode is enabled.
+   *
+   * Проверяет, включён ли компактный режим.
+   * @returns true if compact / true, если компактный
+   */
+  isCompact(): boolean {
+    return this.props().compact ?? this.injected?.isCompact() ?? false
+  }
+
+  /**
    * Checks whether chart interactions are disabled.
    *
    * Проверяет, отключены ли взаимодействия с графиком.
@@ -154,6 +150,16 @@ export class ChartContextInclude {
    */
   isDisabled(): boolean {
     return this.props().disabled ?? this.injected?.isDisabled() ?? false
+  }
+
+  /**
+   * Checks whether tooltips are enabled.
+   *
+   * Проверяет, включены ли всплывающие подсказки.
+   * @returns true if tooltips enabled / true, если подсказки включены
+   */
+  isShowTooltip(): boolean {
+    return this.props().showTooltip ?? this.injected?.isShowTooltip() ?? true
   }
 
   /**
@@ -178,23 +184,13 @@ export class ChartContextInclude {
   }
 
   /**
-   * Checks whether compact mode is enabled.
+   * Checks whether an ancestor Chart context is available.
    *
-   * Проверяет, включён ли компактный режим.
-   * @returns true if compact / true, если компактный
+   * Проверяет, доступен ли родительский контекст Chart.
+   * @returns true if inside Chart provider / true, если компонент находится внутри Chart
    */
-  isCompact(): boolean {
-    return this.props().compact ?? this.injected?.isCompact() ?? false
-  }
-
-  /**
-   * Checks whether tooltips are enabled.
-   *
-   * Проверяет, включены ли всплывающие подсказки.
-   * @returns true if tooltips enabled / true, если подсказки включены
-   */
-  isShowTooltip(): boolean {
-    return this.props().showTooltip ?? this.injected?.isShowTooltip() ?? true
+  hasContext(): boolean {
+    return this.injected !== undefined
   }
 
   /**
@@ -205,6 +201,16 @@ export class ChartContextInclude {
    */
   getDirection(): ChartAxisDirection {
     return this.props().direction ?? this.injected?.getDirection() ?? 'x'
+  }
+
+  /**
+   * Returns resolved grid line stroke style.
+   *
+   * Возвращает определённый стиль линий сетки.
+   * @returns grid line style / стиль линий сетки
+   */
+  getGridLineStyle(): ChartLineStyle {
+    return this.props().lineStyle ?? this.props().gridLineStyle ?? this.injected?.getGridLineStyle() ?? 'solid'
   }
 
   /**
@@ -672,8 +678,6 @@ export class ChartContextInclude {
       return
     }
 
-    const isFirstRegistration = this.registeredSeriesName === undefined
-
     if (
       this.registeredSeriesName !== undefined
       && this.registeredSeriesName !== registration.name
@@ -684,7 +688,8 @@ export class ChartContextInclude {
     this.registeredSeriesName = registration.name
     this.injected.registerSeries(registration)
 
-    if (isFirstRegistration && getCurrentScope()) {
+    if (!this.hasScopeDispose && getCurrentScope()) {
+      this.hasScopeDispose = true
       onScopeDispose(() => {
         this.unregisterSeries()
       })

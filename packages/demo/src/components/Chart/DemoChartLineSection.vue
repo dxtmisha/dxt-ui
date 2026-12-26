@@ -156,7 +156,7 @@ const legendSeries: ChartSeriesList = [
         <D1Chart
           data-testid="demo-chart-line-dashed"
           aria-label="Dashed line chart"
-          :data="[{ ...chartSeriesPrimary, palette: 'violet', attrs: { dashed: true } }]"
+          :data="[{ ...chartSeriesPrimary, palette: 'violet', attrs: { lineStyle: 'dashed' } }]"
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">

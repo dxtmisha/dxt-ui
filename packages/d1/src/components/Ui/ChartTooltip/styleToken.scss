@@ -11,32 +11,35 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-chartTooltip-backgroundColor: var(--d1-sys-palette-surface);
-    --d1-chartTooltip-borderRadius: var(--d1-sys-rounded-lg);
-    --d1-chartTooltip-boxShadow: var(--d1-sys-shadow-md);
-    --d1-chartTooltip-paddingX: var(--d1-sys-spacing-sm);
-    --d1-chartTooltip-paddingY: var(--d1-sys-spacing-xs);
     --d1-chartTooltip-offset: var(--d1-sys-spacing-sm);
-    --d1-chartTooltip-gap: var(--d1-sys-spacing-xs);
-    --d1-chartTooltip-pointSize: var(--d1-sys-spacing-xs);
-    
-    @include ui.paletteVar(#{var(--d1-sys-palette-primary)});
     
     &__body {
+      @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-xs)});
+      
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
       
-      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
       
+      border-radius: var(--d1-sys-rounded-lg);
       border-width: var(--d1-sys-spacing-outline);
       border-style: solid;
       @include ui.borderColor(#{var(--d1-sys-palette-outline)});
       @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
       
+      box-shadow: var(--d1-sys-shadow-md);
       backdrop-filter: var(--d1-sys-blur-md);
     }
     
+    &__item {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
     &__point {
+      @include ui.circle(#{var(--d1-sys-spacing-xs)});
+      
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
     }
     

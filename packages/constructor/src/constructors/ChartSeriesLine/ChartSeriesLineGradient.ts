@@ -1,4 +1,4 @@
-import { computed, getCurrentInstance, useId } from 'vue'
+import { getCurrentInstance, useId } from 'vue'
 import { getElementId } from '@dxtmisha/functional-basic'
 
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
@@ -33,15 +33,25 @@ export class ChartSeriesLineGradient {
     this.lineGradientId = `${baseId}-line`
   }
 
-  /** SVG gradientTransform rotation matching axis direction / Поворот SVG gradientTransform согласно направлению оси */
-  readonly gradientTransform = computed<string>(() => {
+  /**
+   * SVG gradientTransform rotation matching axis direction.
+   *
+   * Поворот SVG gradientTransform согласно направлению оси.
+   * @returns SVG rotate transform string / строка поворота SVG
+   */
+  get gradientTransform(): string {
     const angle = this.context().getDirection() === 'x' ? '90' : '0'
 
     return `rotate(${angle})`
-  })
+  }
 
-  /** Whether a multi-palette gradient stroke is configured / Задан ли градиент линии из нескольких палитр */
-  readonly hasPaletteGradient = computed<boolean>(() => {
+  /**
+   * Checks whether a multi-palette gradient stroke is configured.
+   *
+   * Проверяет, задан ли градиент линии из нескольких палитр.
+   * @returns true if two palette stops are configured / true, если заданы две палитры
+   */
+  hasPaletteGradient(): boolean {
     return Boolean(this.props.paletteGradient && this.props.paletteGradient.length === 2)
-  })
+  }
 }

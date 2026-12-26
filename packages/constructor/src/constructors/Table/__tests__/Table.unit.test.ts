@@ -20,7 +20,16 @@ import { Table, type TableConstructors } from '../Table'
 import { TableColumns } from '../TableColumns'
 import { TableSort } from '../TableSort'
 import { TableStickyRows } from '../TableStickyRows'
+import { TableStickyRowsHolder } from '../TableStickyRowsHolder'
+import { TableStickyRowsLayout } from '../TableStickyRowsLayout'
 import { TableVirtual } from '../TableVirtual'
+import { TableVirtualBlocks } from '../TableVirtualBlocks'
+import { TableVirtualColumns } from '../TableVirtualColumns'
+import { TableVirtualHeights } from '../TableVirtualHeights'
+import { TableVirtualScrollAnchor } from '../TableVirtualScrollAnchor'
+import { TableVirtualSticky } from '../TableVirtualSticky'
+import { TableVirtualViewport } from '../TableVirtualViewport'
+import { TableVirtualWindow } from '../TableVirtualWindow'
 import { defaultsTable, type TableProps } from '../props'
 import type { TableComponents, TableEmits, TableSlots } from '../types'
 
@@ -70,12 +79,21 @@ describe('Table (Unit)', () => {
       expect(table.hasInstance('sort')).toBe(true)
       expect(table.hasInstance('sticky')).toBe(false)
       expect(table.hasInstance('stickyRows')).toBe(false)
+      expect(table.hasInstance('stickyRowsHolder')).toBe(false)
+      expect(table.hasInstance('stickyRowsLayout')).toBe(false)
       expect(table.hasInstance('caption')).toBe(false)
       expect(table.hasInstance('columns')).toBe(false)
       expect(table.hasInstance('pagination')).toBe(false)
       expect(table.hasInstance('search')).toBe(false)
       expect(table.hasInstance('tableRecord')).toBe(false)
       expect(table.hasInstance('virtual')).toBe(false)
+      expect(table.hasInstance('virtualBlocks')).toBe(false)
+      expect(table.hasInstance('virtualColumns')).toBe(false)
+      expect(table.hasInstance('virtualHeights')).toBe(false)
+      expect(table.hasInstance('virtualScrollAnchor')).toBe(false)
+      expect(table.hasInstance('virtualSticky')).toBe(false)
+      expect(table.hasInstance('virtualViewport')).toBe(false)
+      expect(table.hasInstance('virtualWindow')).toBe(false)
 
       // canCreate guards block instantiation when corresponding props/slots/components are absent
       expect(table.callInstanceArray('caption', item => item.render())).toEqual([])
@@ -211,7 +229,7 @@ describe('Table (Unit)', () => {
     scope.stop()
   })
 
-  it('should support DI overrides for all 9 TableConstructors entries', () => {
+  it('should support DI overrides for all 18 TableConstructors entries', () => {
     const scope = effectScope()
     const element = ref<HTMLElement>()
     const emits = vi.fn() as unknown as ConstrEmit<TableEmits>
@@ -231,8 +249,17 @@ describe('Table (Unit)', () => {
     class CustomSort<T> extends TableSort<T> {}
     class CustomSticky extends StickyInclude {}
     class CustomStickyRows extends TableStickyRows {}
+    class CustomStickyRowsHolder extends TableStickyRowsHolder {}
+    class CustomStickyRowsLayout extends TableStickyRowsLayout {}
     class CustomTableRecord extends TableRecordInclude {}
     class CustomVirtual extends TableVirtual {}
+    class CustomVirtualBlocks extends TableVirtualBlocks {}
+    class CustomVirtualColumns extends TableVirtualColumns {}
+    class CustomVirtualHeights extends TableVirtualHeights {}
+    class CustomVirtualScrollAnchor extends TableVirtualScrollAnchor {}
+    class CustomVirtualSticky extends TableVirtualSticky {}
+    class CustomVirtualViewport extends TableVirtualViewport {}
+    class CustomVirtualWindow extends TableVirtualWindow {}
 
     const overrides: Partial<TableConstructors> = {
       caption: CustomCaption,
@@ -242,8 +269,17 @@ describe('Table (Unit)', () => {
       sort: CustomSort,
       sticky: CustomSticky,
       stickyRows: CustomStickyRows,
+      stickyRowsHolder: CustomStickyRowsHolder,
+      stickyRowsLayout: CustomStickyRowsLayout,
       tableRecord: CustomTableRecord,
-      virtual: CustomVirtual
+      virtual: CustomVirtual,
+      virtualBlocks: CustomVirtualBlocks,
+      virtualColumns: CustomVirtualColumns,
+      virtualHeights: CustomVirtualHeights,
+      virtualScrollAnchor: CustomVirtualScrollAnchor,
+      virtualSticky: CustomVirtualSticky,
+      virtualViewport: CustomVirtualViewport,
+      virtualWindow: CustomVirtualWindow
     }
 
     scope.run(() => {
@@ -256,8 +292,17 @@ describe('Table (Unit)', () => {
       expect(table.i('sort')).toBeInstanceOf(CustomSort)
       expect(table.i('sticky')).toBeInstanceOf(CustomSticky)
       expect(table.i('stickyRows')).toBeInstanceOf(CustomStickyRows)
+      expect(table.i('stickyRowsHolder')).toBeInstanceOf(CustomStickyRowsHolder)
+      expect(table.i('stickyRowsLayout')).toBeInstanceOf(CustomStickyRowsLayout)
       expect(table.i('tableRecord')).toBeInstanceOf(CustomTableRecord)
       expect(table.i('virtual')).toBeInstanceOf(CustomVirtual)
+      expect(table.i('virtualBlocks')).toBeInstanceOf(CustomVirtualBlocks)
+      expect(table.i('virtualColumns')).toBeInstanceOf(CustomVirtualColumns)
+      expect(table.i('virtualHeights')).toBeInstanceOf(CustomVirtualHeights)
+      expect(table.i('virtualScrollAnchor')).toBeInstanceOf(CustomVirtualScrollAnchor)
+      expect(table.i('virtualSticky')).toBeInstanceOf(CustomVirtualSticky)
+      expect(table.i('virtualViewport')).toBeInstanceOf(CustomVirtualViewport)
+      expect(table.i('virtualWindow')).toBeInstanceOf(CustomVirtualWindow)
     })
 
     scope.stop()

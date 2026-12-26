@@ -1,0 +1,34 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as CarouselMultiple;
+
+@include ui.initDesignBasic('d1.carouselMultiple') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include CarouselMultiple.mixinCarouselMultiple;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-carouselMultiple-gap: var(--d1-sys-spacing-md);
+    --d1-carouselMultiple-controlsInset: var(--d1-sys-spacing-sm);
+    --d1-carouselMultiple-controlsGap: var(--d1-sys-spacing-xs);
+    --d1-carouselMultiple-paddingInline: var(--d1-layout-marginX);
+    --d1-carouselMultiple-peek: var(--d1-ref-spacing-10);
+    
+    &__track {
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-1);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

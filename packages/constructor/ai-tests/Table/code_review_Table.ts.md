@@ -1,33 +1,44 @@
 # Code Review: `Table.ts`
 
 - **Файл:** [Table.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/Table.ts)
-- **Сущность:** `Table` (`DesignLogicAbstract` оркестратор)
+- **Пакет:** `@dxtmisha/constructor`
+- **Дата:** 2026-12-27 (ревизия `537387d99` + незакоммиченные изменения)
+- **Статус:** **PASS**
 
 ## 1. Executive Summary & Quality Score
 
-- **Итоговая оценка:** **A (`98 / 100`)** (без изменений исходного файла — критических и `P2`-дефектов в `Table.ts` не обнаружено).
-- **Сводка проверок:** Vitest (`src/constructors/Table/`): **`7` файлов, `67` тестов пройдено, `0` предупреждений/ошибок** ✅; `TableFlex`: **`4` файла, `18` тестов пройдено** ✅.
+- **Итоговая оценка:** **A — `98 → 100 / 100`**
+- Проверены все записи `constructorItems`, условия `canCreate`/`conditions`, переход через порог виртуализации `10 → 100` строк в браузере и полиморфные `tag*`-геттеры.
+- Проверки после всех правок прогона: Vitest `src/constructors/Table/` — `17` файлов, `148/148` ✅ (вместе с наследниками по маске `src/constructors/Table` — `50` файлов, `369/369` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.
 
 | Категория | Оценка | Комментарий |
 |---|---|---|
-| Architecture & Modularity | A (100) | Чистый `DesignLogicAbstract`-оркестратор с ленивой инстанциацией, `canCreate` и полиморфными `tag*`/`binds*` для `TableFlex`. |
-| Dependencies & Usages | A (98) | Ключи `TableConstructors` и `constructorItems` отсортированы строго по алфавиту, без суффикса `Constructor`; `<Name>Constructors` объявлен в `Table.ts`. |
-| Modernity vs Legacy | A (100) | `shallowRef`, `ConstrItems`, `/*` чистые фабрики-геттеры `() => this.i(...)` / `() => this.callInstanceArray(...)`. |
-| Component / Class / Hook Design | A (100) | Порядок членов и геттеров (`headerElement` → `constructorItems` → `constructor` → алфавитные `binds*`/`tag*`) строго соблюдён. |
-| Security | A (100) | Нет небезопасных DOM-операций, `v-html`, ReDoS и прототипных записей. |
-| Accessibility & ARIA | A (100) | Семантические теги по умолчанию (`table`, `caption`, `colgroup`, `col`, `thead`, `tbody`, `tfoot`). |
-| SSR & Isomorphism | A (100) | Без прямых обращений к `window`/`document`; `sticky` и `stickyRows` запускаются через `conditions` только при монтировании. |
-| Memory Safety | A (100) | Подконтрольный жизненный цикл всех подклассов через `DesignLogicAbstract`. |
-| Bugs & Edge Cases | A (95) | Немедленная инициализация `this.i('sort')` необходима для `provide()` внутри `setup()`. Внешняя проблема с `lazy`/`defaultHeight` передана в `shared_fixes_needed` (см. секцию 3). |
-| Unit Tests | A (100) | В `Table.unit.test.ts` расширен тест DI-переопределений до всех `8` записей `TableConstructors` (добавлен `stickyRows`) и проверен `defaultsTable`. |
-| Project Rules | A (98) | Ноль `any`, ноль сокращений, двуязычный TSDoc, чистые геттер-фабрики без прокси-геттеров. |
+| Architecture & Modularity | A | DI-оркестратор: `constructorItems` с ленивым созданием, `TableConstructors` объявлен в файле оркестратора (ai-memory #26). |
+| Dependencies & Usages | A | Соседи подключаются ленивыми геттерами; циклов в рантайме не обнаружено. |
+| Modernity vs Legacy | A | Vue 3 / TS 5, без легаси-веток. |
+| Component / Class / Hook Design | A | Порядок членов и методов соблюдён, двуязычный TSDoc. |
+| Security | A | Нет `v-html`/`innerHTML`, динамических регулярных выражений и записи по внешним ключам. |
+| Accessibility & ARIA | N/A | Разметку формирует `TableDesign.tsx`. |
+| SSR & Isomorphism | A | `sort` создаётся в конструкторе ради `provide()` внутри `setup()`; SSR-тесты проходят. |
+| Memory Safety | A | Жизненный цикл зависимостей ведёт `DesignLogicAbstract`. |
+| Bugs & Edge Cases | A | Проверенные сценарии отрабатывают корректно. |
+| Unit Tests | A | `Table.test.ts` 11, `Table.unit.test.ts` 8, `Table.ssr.test.ts` 4. |
+| Project Rules | A | После переноса `TableRowItem` замечаний нет. |
 
-## 2. Applied Immediate Fixes
+## 2. Applied Immediate Fixes (`P2` & Non-Behavioral `P1`)
 
-No automated fixes required (code is originally clean). В тестах [Table.unit.test.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/__tests__/Table.unit.test.ts) расширена проверка DI-переопределений с `7` до всех `8` ключей `TableConstructors` (включая `stickyRows`) и добавлена проверка отсутствия `lazy` в `defaultsTable`.
+1. **`Table.ts:32`, `basicTypes.ts:1-12` — `P2` (Project Rules, ai-memory #26):** вспомогательный тип `TableRowItem` объявлялся в файле реализации и не экспортировался, хотя фигурирует в экспортируемом `TableConstructors`. Перенесён в `basicTypes.ts`.
 
-## 3. Detailed Findings & Bugs
+```diff
+--- Table.ts
+-type TableRowItem = TableItemPropsBasic & SearchItem
++import type { TableRowItem } from './basicTypes'
+--- basicTypes.ts
++export type TableRowItem = TableItemPropsBasic & SearchItem
+```
 
-1. **`P3` (Cross-package / Deferred в `shared_fixes_needed` — `Table.ts:132-141`):** `TableRecordInclude` безусловно прокидывает `lazy` и `defaultHeight` в `tableRecord`, хотя обычный `TableRecord` их не объявляет. Внутри `Table.ts` вырезание этих пропсов сломало бы наследника `TableFlex`, поэтому корень проблемы вынесен в `shared_fixes_needed` (`TableRecordInclude` / `TableFlexRecordInclude`); дефолт `lazy: true` удалён в [props.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/props.ts).
-2. **`P3` (Minor / Duplication — `Table.ts:107-121`):** Объект `{ stickyScrollBottom: this.props.stickyScrollBottom, stickyEnable: Boolean(this.props.headerTop) }` собирается дважды (в `conditions` и `parameters`). Оставлен без лишней абстракции для компактности.
-3. **`P3` (Extension points — `Table.ts:185-204`):** Пустые геттеры `get binds()` и `get bindsSection()` сохранены намеренно как полиморфные точки расширения для `TableFlex`, вызывающего `super.binds` / `super.bindsSection`.
+Тест: типы и Vitest без ошибок.
+
+## 3. Detailed Findings & Bugs (`P0`–`P3`)
+
+1. **`P3`, вне файла:** `TableRecordInclude` (строка ~167) передаёт `lazy` в запись, и при явном `:lazy` в обычном `<Table>` значение попадает в DOM-атрибут `<tr lazy="false">`. Наблюдение из прошлого прогона; правка лежит в `TableRecord`.

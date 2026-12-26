@@ -1,7 +1,7 @@
 # Тестовая спецификация: `Table` (`D1Table`)
 
 - **Целевой компонент:** `D1Table` (`packages/d1/src/components/Ui/Table/D1Table.vue`) ← `Table` (`packages/constructor/src/constructors/Table/`)
-- **Стенд:** `http://127.0.0.1:4175/component-table` (`packages/demo/src/pages/components/DemoTablePage.vue`)
+- **Стенд:** `http://localhost:5199/component-table` (dev-сервер `demo` из `.claude/launch.json`; страница `packages/demo/src/pages/components/DemoTablePage.vue`)
 - **Движки:** Google Chrome (Blink, полный прогон + `axe-core` + CDP IME + rAF + `forced-colors` + `prefers-reduced-motion`), Mozilla Firefox (Gecko), WebKit.
 
 ---
@@ -97,6 +97,18 @@
 - **Шаги:** Последовательно нажать `Toggle Caption Bottom`, `Toggle Caption Decorative`, `Toggle Divider X`, `Toggle Divider Y`, `Toggle Label Clamp` и проверить соответствующие классы и computed-стили.
 - **Ожидаемый результат:** `d1-table--captionBottom` (`caption-side: bottom`), декоративный `caption`, отключение/включение `dividerX`/`dividerY` и `labelClamp` работают корректно.
 
+### [TC-INT-008] Порог виртуализации (`10 ↔ 100` записей)
+- **Приоритет:** P1
+- **Окружение:** Chrome, iOS Safari.
+- **Шаги:** В блоке `Large Dataset Virtualization` нажать `Virtual: 10 Records`, затем `Virtual: 100 Records`, прокрутить таблицу.
+- **Ожидаемый результат:** При `10` строках распорок нет; при `100` строки виртуализируются, липкая строка остаётся в DOM, последняя строка достижима, ошибок консоли нет.
+
+### [TC-INT-009] Смена `columnsWidth` в виртуализированной таблице
+- **Приоритет:** P1
+- **Окружение:** Chrome.
+- **Шаги:** Дважды нажать `Virtual: Toggle Name Width`, повторить цикл.
+- **Ожидаемый результат:** Ширина колонки `name` переключается между авто и `420px` и не теряется после кадра измерения.
+
 ---
 
 ## BND — Граничные значения и безопасность
@@ -118,6 +130,13 @@
 - **Окружение:** Chrome.
 - **Шаги:** Нажать `Toggle Mount` (размонтирование), затем снова `Toggle Mount` (повторное монтирование).
 - **Ожидаемый результат:** Количество таблиц уменьшается на 1 и восстанавливается обратно без ошибок консоли и утечек.
+
+### [TC-BND-004] `rowspan` в строках виртуализированной таблицы
+- **Приоритет:** P1
+- **Окружение:** Chrome; `1440×900`.
+- **Шаги:** Нажать `Virtual: Toggle Body Rowspan` (группы по `4` строки в `Status`), прокрутить большую таблицу примерно до 440-й строки.
+- **Ожидаемый результат:** Все значения под своими заголовками, группы смонтированы целиком, подписи групп видны (кроме области под объединённой ячейкой липкой строки — так же, как без виртуализации).
+- **Артефакты:** `TC-BND-004-chrome-rowspan-virtual-fixed.jpg`.
 
 ---
 

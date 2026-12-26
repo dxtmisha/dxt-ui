@@ -6,7 +6,6 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'curve', type: 'string', option: ['smooth', 'linear'] },
-  { name: 'dashed', type: 'boolean' },
   { name: 'data', type: 'ChartDataList' },
   { name: 'direction', type: 'string', option: ['x', 'y'] },
   { name: 'emptyHeight', type: 'number' },
@@ -17,6 +16,7 @@ const propsNames: StorybookProps = [
   { name: 'label', type: 'string' },
   { name: 'labelVisibility', type: 'string', option: ['all', 'edge', 'start', 'end', 'none'] },
   { name: 'lineSize', type: 'string', option: ['sm', 'md', 'lg', 'xl'] },
+  { name: 'lineStyle', type: 'string', option: ['solid', 'dashed', 'dotted'] },
   { name: 'maxX', type: 'number' },
   { name: 'maxY', type: 'number' },
   { name: 'minX', type: 'number' },

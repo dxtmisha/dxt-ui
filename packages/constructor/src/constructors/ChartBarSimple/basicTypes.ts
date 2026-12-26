@@ -7,7 +7,7 @@ export type ChartBarSimpleItem = {
   /** Display category label / Подпись категории */
   label?: string
   /** Optional custom formatted value label / Необязательная пользовательская подпись значения */
-  labelValue?: string
+  valueLabel?: string
   /** Numeric bar value / Числовое значение столбца */
   value: number
   /** Optional design-system palette name / Необязательное имя палитры дизайн-системы */
@@ -19,11 +19,11 @@ export type ChartBarSimpleFormattedItem = ChartBarSimpleItem & {
   /** Stable VNode key / Стабильный ключ VNode */
   key: string
   /** Formatted display value string / Отформатированная строка значения */
-  labelValueFormatted: string
+  formattedValue: string
   /** Relative bar height percentage string / Относительная высота столбца в процентах */
   percent: `${number}%`
   /** Whether item represents collapsed overflow items (+N) / Представляет ли элемент объединённый остаток (+N) */
-  isOther: boolean
+  isOverflow: boolean
 }
 
 /** Array of raw ChartBarSimple items / Массив исходных элементов ChartBarSimple */

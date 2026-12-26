@@ -23,7 +23,7 @@ afterEach(() => {
 })
 
 const RealChartGrid = defineComponent({
-  props: ['width', 'height', 'resolution', 'tickCountX', 'tickCountY', 'dashed', 'gridVisibility', 'showBaseline', 'gridLines'],
+  props: ['width', 'height', 'resolution', 'tickCountX', 'tickCountY', 'lineStyle', 'gridVisibility', 'showBaseline', 'gridLines'],
   setup(props) {
     const design = new ChartGridDesign<ChartGridComponents, ChartGridExpose, ChartGridClasses, ChartGridProps>(
       'd1.chartGrid',
@@ -47,7 +47,7 @@ const RealChartAxis = defineComponent({
 })
 
 const RealChartSeriesLine = defineComponent({
-  props: ['name', 'label', 'data', 'palette', 'paletteGradient', 'direction', 'labelVisibility', 'pointVisibility', 'variant', 'curve', 'dashed', 'lineSize', 'mutedStroke', 'showArea'],
+  props: ['name', 'label', 'data', 'palette', 'paletteGradient', 'direction', 'labelVisibility', 'pointVisibility', 'variant', 'curve', 'lineStyle', 'lineSize', 'mutedStroke', 'showArea'],
   setup(props) {
     const design = new ChartSeriesLineDesign<ChartSeriesLineComponents, ChartSeriesLineExpose, ChartSeriesLineClasses, ChartSeriesLineProps>(
       'd1.chartSeriesLine',

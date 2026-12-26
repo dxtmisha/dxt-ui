@@ -79,7 +79,7 @@ export class ChartBarSimpleDesign<
     const entries = this.item.i('data').items.value
     const styleHeight = this.item.styleHeight
     const itemClass = this.classes?.value.item
-    const labelValueClass = this.classes?.value.labelValue
+    const valueLabelClass = this.classes?.value.valueLabel
     const barClass = this.classes?.value.bar
     const labelClass = this.classes?.value.label
 
@@ -96,7 +96,7 @@ export class ChartBarSimpleDesign<
         }
       },
       [
-        h('div', { class: labelValueClass }, [h('span', {}, entry.labelValueFormatted)]),
+        h('div', { class: valueLabelClass }, [h('span', {}, entry.formattedValue)]),
         h('div', { 'class': barClass, 'aria-hidden': 'true' }),
         h('div', { class: labelClass }, [h('span', {}, entry.label ?? '')])
       ]
@@ -125,7 +125,7 @@ export class ChartBarSimpleDesign<
       ...{
         // :classes [!] System label / Системная метка
         item: this.naming.getSubClass('item'),
-        labelValue: this.naming.getSubClass('labelValue'),
+        valueLabel: this.naming.getSubClass('valueLabel'),
         bar: this.naming.getSubClass('bar'),
         label: this.naming.getSubClass('label')
         // :classes [!] System label / Системная метка

@@ -1,4 +1,4 @@
-import { computed, type Ref } from 'vue'
+import type { Ref } from 'vue'
 import {
   type ConstrBind,
   type ConstrClassObject,
@@ -87,10 +87,15 @@ export class ChartLegend extends DesignLogicAbstract<
     this.i('context')
   }
 
-  /** Effective legend entries from explicit props or injected Chart context / Итоговые элементы легенды из props или контекста */
-  readonly items = computed<readonly ChartLegendItem[]>(() => {
+  /**
+   * Effective legend entries from explicit props or injected Chart context.
+   *
+   * Итоговые элементы легенды из props или контекста.
+   * @returns legend item list / список элементов легенды
+   */
+  get items(): readonly ChartLegendItem[] {
     return this.props.items ?? this.i('context').getLegendItems()
-  })
+  }
 
   /**
    * Accessible list ARIA attributes for the legend container.

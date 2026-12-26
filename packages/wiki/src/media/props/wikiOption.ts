@@ -321,6 +321,19 @@ export const wikiOption: StorybookArgsToList = {
     },
     hide: true
   },
+  headingLevel: {
+    type: StorybookControl.select,
+    options: {
+      category: StorybookCategory.aria,
+      type: 'string',
+      options: ['1', '2', '3', '4', '5', '6'],
+      description: {
+        en: 'Heading level of the element for assistive technologies',
+        ru: 'Уровень заголовка элемента для вспомогательных технологий'
+      }
+    },
+    hide: true
+  },
   grid: {
     type: StorybookControl.boolean,
     options: {

@@ -1,0 +1,12 @@
+{
+  "#weekdays": {},
+  "#body": {},
+  "#week": {},
+  "#item": {},
+  "~disabled": {},
+  "~readonly": {},
+  "~range": {},
+  "~showOutsideDays": {
+    "_default": true
+  }
+}

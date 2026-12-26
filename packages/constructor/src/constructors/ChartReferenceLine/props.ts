@@ -3,6 +3,7 @@ import type { ChartDataList, ChartScalePropsInclude } from '../../types/chartTyp
 /** ChartReferenceLine design token properties / Свойства дизайн-токенов ChartReferenceLine */
 type ChartReferenceLinePropsToken = {
   // :type [!] System label / Системная метка
+  lineStyle?: 'solid' | 'dashed' | 'dotted'
   // :type [!] System label / Системная метка
 }
 
@@ -38,6 +39,7 @@ export const defaultsChartReferenceLine = {
   showLabel: true,
   ...{
     // :default [!] System label / Системная метка
+    lineStyle: 'dashed'
     // :default [!] System label / Системная метка
   }
 }

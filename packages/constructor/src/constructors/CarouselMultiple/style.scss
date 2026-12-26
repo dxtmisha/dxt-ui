@@ -1,0 +1,57 @@
+@use "@dxtmisha/styles/properties" as ui;
+@use "../Carousel/style" as carousel;
+
+@mixin mixinCarouselMultiple {
+  @include carousel.mixinCarousel;
+
+  $root: &;
+
+  @include ui.subclass('track') {
+    grid-auto-columns: calc(
+      (100% - (#{ui.v('??sys-columns', 3)} - 1) * #{ui.v('??sys-gap', ui.v('??gap', 0px))})
+      / #{ui.v('??sys-columns', 3)}
+    );
+  }
+
+  // Conditional peek shrinks visible items equally only when total slides exceed visible count /
+  // Условное сужение слайдов, чтобы был виден следующий элемент только при переполнении
+  &--peek {
+    @include ui.subclass('track') {
+      grid-auto-columns: calc(
+        (100% - #{ui.v('??sys-peek', ui.v('??peek', 0px))} - #{ui.v('??sys-columns', 3)} * #{ui.v('??sys-gap', ui.v('??gap', 0px))})
+        / #{ui.v('??sys-columns', 3)}
+      );
+    }
+  }
+
+  &--itemAuto {
+    @include ui.subclass('track') {
+      grid-auto-columns: max-content;
+    }
+  }
+
+  &--vertical {
+    @include ui.subclass('track') {
+      grid-auto-columns: auto;
+      grid-auto-rows: calc(
+        (100% - (#{ui.v('??sys-columns', 3)} - 1) * #{ui.v('??sys-gap', ui.v('??gap', 0px))})
+        / #{ui.v('??sys-columns', 3)}
+      );
+    }
+
+    &#{$root}--peek {
+      @include ui.subclass('track') {
+        grid-auto-rows: calc(
+          (100% - #{ui.v('??sys-peek', ui.v('??peek', 0px))} - #{ui.v('??sys-columns', 3)} * #{ui.v('??sys-gap', ui.v('??gap', 0px))})
+          / #{ui.v('??sys-columns', 3)}
+        );
+      }
+    }
+
+    &#{$root}--itemAuto {
+      @include ui.subclass('track') {
+        grid-auto-rows: max-content;
+      }
+    }
+  }
+}

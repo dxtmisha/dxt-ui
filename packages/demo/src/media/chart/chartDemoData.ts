@@ -222,7 +222,7 @@ export const chartUnicodeSeries: ChartSeriesList = [
 ]
 
 export const chartBarSimpleItems: ChartBarSimpleList = [
-  { label: 'Vietnam', labelValue: '4.2k', value: 420, palette: 'teal' },
+  { label: 'Vietnam', valueLabel: '4.2k', value: 420, palette: 'teal' },
   { label: 'Japan', value: 310, palette: 'rose' },
   { label: 'Germany', value: 265, palette: 'sky' },
   { label: 'France', value: 195, palette: 'violet' },

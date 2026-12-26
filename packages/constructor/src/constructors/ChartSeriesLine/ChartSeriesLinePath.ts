@@ -38,28 +38,6 @@ export class ChartSeriesLinePath {
     []
   )
 
-  /** Whether the series contains at least one point / Содержит ли серия хотя бы одну точку */
-  readonly hasPoints = computed<boolean>(() => this.points.value.length > 0)
-
-  /** SVG viewBox attribute string / Строка атрибута SVG viewBox */
-  readonly viewBox = computed<string>(() => this.context().getViewBox())
-
-  /** Effective SVG stroke width scaled by resolution multiplier / Эффективная толщина обводки SVG с учётом множителя разрешения */
-  readonly strokeWidth = computed<number>(() => {
-    const resolution = this.context().getResolution()
-
-    switch (this.props.lineSize) {
-      case 'sm':
-        return 1 / resolution
-      case 'lg':
-        return 2.5 / resolution
-      case 'xl':
-        return 4 / resolution
-      default:
-        return 1.5 / resolution
-    }
-  })
-
   /** SVG path `d` attribute for the main line (smooth Bezier or linear) / Атрибут `d` SVG-пути основной линии (Безье или ломаная) */
   readonly linePath = computed<string>(() => {
     const list = this.points.value
@@ -128,6 +106,47 @@ export class ChartSeriesLinePath {
 
     return `${line} H0 V${emptyInset} Z`
   })
+
+  /**
+   * SVG viewBox attribute string.
+   *
+   * Строка атрибута SVG viewBox.
+   * @returns SVG viewBox string / строка SVG viewBox
+   */
+  get viewBox(): string {
+    return this.context().getViewBox()
+  }
+
+  /**
+   * Effective SVG stroke width scaled by resolution multiplier.
+   *
+   * Эффективная толщина обводки SVG с учётом множителя разрешения.
+   * @returns stroke width / толщина обводки
+   */
+  get strokeWidth(): number {
+    const resolution = this.context().getResolution()
+
+    switch (this.props.lineSize) {
+      case 'sm':
+        return 1 / resolution
+      case 'lg':
+        return 2.5 / resolution
+      case 'xl':
+        return 4 / resolution
+      default:
+        return 1.5 / resolution
+    }
+  }
+
+  /**
+   * Checks whether the series contains at least one point.
+   *
+   * Проверяет, содержит ли серия хотя бы одну точку.
+   * @returns true if at least one point exists / true, если есть хотя бы одна точка
+   */
+  hasPoints(): boolean {
+    return this.points.value.length > 0
+  }
 
   /**
    * Resolves effective point visibility mode.

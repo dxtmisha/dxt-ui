@@ -1,0 +1,12 @@
+### Exposed methods
+
+MotionScroll exposes imperative methods and boundary checks on its template ref:
+
+- `getPage(): number` — returns the active page index
+- `setPage(page: number): void` — updates the active page index clamped within `minPage`/`maxPage`
+- `scrollToPage(page: number): void` — scrolls the element matching `[data-motion-scroll-page="<page>"]` into view
+- `scrollToTop(): void` — scrolls the container to `scrollTop = 0`
+- `scrollToBottom(): void` — scrolls the container to `scrollTop = scrollHeight`
+- `isAtMin(): boolean` — checks whether the active page is at or below `minPage`
+- `isAtMax(): boolean` — checks whether the active page is at or above `maxPage`
+- `elementHtml` — reactive reference to the root scroll container DOM element

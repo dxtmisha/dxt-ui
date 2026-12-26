@@ -1,13 +1,17 @@
 {
   "main": "{d.chartReferenceLine}",
-  "color": "{sys.palette.primary}",
-  "palette-var": "{sys.palette.primary}",
-  "labelColor": "{sys.palette.onPrimary}",
   "angleSize": "{sys.spacing.xs}",
-  "paddingStart": "{sys.spacing.x}",
-  "borderRadius": "{sys.rounded.xs}",
+  "#item": {
+    "border-bottom-width": "{sys.spacing.outline}",
+    "palette-border": "{sys.palette.primary}"
+  },
   "#label": {
-    "link|font": "{font.labelSmall}"
+    "link|font": "{font.labelSmall}",
+    "padding-left": "{sys.spacing.x}",
+    "color": "{sys.palette.onPrimary}",
+    "color-opacity": "{sys.opacity.primary.high}",
+    "palette-background": "{sys.palette.primary}",
+    "border-radius": "{sys.rounded.xs}"
   },
   "@@palette": "{palette}"
 }

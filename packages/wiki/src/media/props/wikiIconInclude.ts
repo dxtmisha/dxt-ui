@@ -288,6 +288,30 @@ export const wikiIconInclude: StorybookArgsToList = {
     },
     hide: true
   },
+  iconPause: {
+    type: StorybookControl.string,
+    options: {
+      category: StorybookCategory.icon,
+      type: ['string', 'File'],
+      description: {
+        en: 'Sets icon for the pause control',
+        ru: 'Задает иконку для кнопки паузы'
+      }
+    },
+    hide: true
+  },
+  iconPlay: {
+    type: StorybookControl.string,
+    options: {
+      category: StorybookCategory.icon,
+      type: ['string', 'File'],
+      description: {
+        en: 'Sets icon for the play control',
+        ru: 'Задает иконку для кнопки воспроизведения'
+      }
+    },
+    hide: true
+  },
   iconPlus: {
     type: StorybookControl.string,
     options: {

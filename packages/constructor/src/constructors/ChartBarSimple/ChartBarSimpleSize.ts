@@ -1,4 +1,4 @@
-import { computed, ref, watch, type Ref } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 import { DesignLifecycleAbstract, isDomRuntime } from '@dxtmisha/functional'
 
 import { ResizeObserverInstance, type ResizeObserverBatchItem } from '../../classes/ResizeObserverInstance'
@@ -33,14 +33,19 @@ export class ChartBarSimpleSize extends DesignLifecycleAbstract implements Resiz
     super()
   }
 
-  /** Effective container width preferring explicit prop / Итоговая ширина контейнера */
-  readonly width = computed<number>(() => {
+  /**
+   * Effective container width preferring explicit prop.
+   *
+   * Итоговая ширина контейнера.
+   * @returns container width in pixels / ширина контейнера в пикселях
+   */
+  get width(): number {
     if (typeof this.props.width === 'number' && Number.isFinite(this.props.width)) {
       return Math.max(0, this.props.width)
     }
 
     return this.measuredWidth.value
-  })
+  }
 
   /**
    * Registers resize observer and watches target element changes on mount.

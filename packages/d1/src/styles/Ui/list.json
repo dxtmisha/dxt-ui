@@ -8352,6 +8352,32 @@
           }
         }
       },
+      "carousel": {
+        "name": "d1-carousel",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-carousel-gap",
+            "type": "var",
+            "value": "0px"
+          },
+          "controlsInset": {
+            "name": "--d1-carousel-controlsInset",
+            "type": "var",
+            "value": "{sys.spacing.sm}"
+          },
+          "controlsGap": {
+            "name": "--d1-carousel-controlsGap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "paddingInline": {
+            "name": "--d1-carousel-paddingInline",
+            "type": "var",
+            "value": "{?layout.marginX}"
+          }
+        }
+      },
       "carouselItem": {
         "name": "d1-carouselItem",
         "type": "component",
@@ -8360,6 +8386,37 @@
             "name": "--d1-carouselItem-transitionFunction",
             "type": "var",
             "value": "{d.sys.transitionFunction.standard}"
+          }
+        }
+      },
+      "carouselMultiple": {
+        "name": "d1-carouselMultiple",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-carouselMultiple-gap",
+            "type": "var",
+            "value": "{sys.spacing.md}"
+          },
+          "controlsInset": {
+            "name": "--d1-carouselMultiple-controlsInset",
+            "type": "var",
+            "value": "{sys.spacing.sm}"
+          },
+          "controlsGap": {
+            "name": "--d1-carouselMultiple-controlsGap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "paddingInline": {
+            "name": "--d1-carouselMultiple-paddingInline",
+            "type": "var",
+            "value": "{?layout.marginX}"
+          },
+          "peek": {
+            "name": "--d1-carouselMultiple-peek",
+            "type": "var",
+            "value": "{ref.spacing.10}"
           }
         }
       },
@@ -8384,183 +8441,14 @@
           }
         }
       },
-      "chart": {
-        "name": "d1-chart",
-        "type": "component",
-        "value": {
-          "height": {
-            "name": "--d1-chart-height",
-            "type": "var",
-            "value": "{ref.spacing.64}"
-          },
-          "topHeight": {
-            "name": "--d1-chart-topHeight",
-            "type": "var",
-            "value": "{sys.spacing.md}"
-          },
-          "columnGap": {
-            "name": "--d1-chart-columnGap",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
-          },
-          "rowGap": {
-            "name": "--d1-chart-rowGap",
-            "type": "var",
-            "value": "{sys.spacing.x}"
-          },
-          "borderColor": {
-            "name": "--d1-chart-borderColor",
-            "type": "var",
-            "value": "{sys.palette.primary}"
-          },
-          "borderWidth": {
-            "name": "--d1-chart-borderWidth",
-            "type": "var",
-            "value": "{sys.spacing.outline}"
-          }
-        }
-      },
       "chartAxis": {
         "name": "d1-chartAxis",
         "type": "component",
         "value": {
-          "color": {
-            "name": "--d1-chartAxis-color",
-            "type": "var",
-            "value": "{sys.palette.onSurface}"
-          },
-          "backgroundColor": {
-            "name": "--d1-chartAxis-backgroundColor",
-            "type": "var",
-            "value": "{sys.palette.surface}"
-          },
           "paddingX": {
             "name": "--d1-chartAxis-paddingX",
             "type": "var",
             "value": "{sys.spacing.x}"
-          },
-          "borderRadius": {
-            "name": "--d1-chartAxis-borderRadius",
-            "type": "var",
-            "value": "{sys.rounded.xs}"
-          }
-        }
-      },
-      "chartBarSimple": {
-        "name": "d1-chartBarSimple",
-        "type": "component",
-        "value": {
-          "height": {
-            "name": "--d1-chartBarSimple-height",
-            "type": "var",
-            "value": "{ref.spacing.64}"
-          },
-          "gap": {
-            "name": "--d1-chartBarSimple-gap",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
-          },
-          "itemGap": {
-            "name": "--d1-chartBarSimple-itemGap",
-            "type": "var",
-            "value": "{sys.spacing.x}"
-          },
-          "minHeight": {
-            "name": "--d1-chartBarSimple-minHeight",
-            "type": "var",
-            "value": "{sys.spacing.size.xs}"
-          },
-          "barRadius": {
-            "name": "--d1-chartBarSimple-barRadius",
-            "type": "var",
-            "value": "{sys.rounded.lg}"
-          },
-          "barBackground": {
-            "name": "--d1-chartBarSimple-barBackground",
-            "type": "var",
-            "value": "{sys.palette.primary}"
-          },
-          "labelBackground": {
-            "name": "--d1-chartBarSimple-labelBackground",
-            "type": "var",
-            "value": "{sys.palette.surface}"
-          },
-          "labelPaddingX": {
-            "name": "--d1-chartBarSimple-labelPaddingX",
-            "type": "var",
-            "value": "{sys.spacing.x}"
-          },
-          "labelRadius": {
-            "name": "--d1-chartBarSimple-labelRadius",
-            "type": "var",
-            "value": "{sys.rounded.full}"
-          }
-        }
-      },
-      "chartGrid": {
-        "name": "d1-chartGrid",
-        "type": "component",
-        "value": {
-          "strokeColor": {
-            "name": "--d1-chartGrid-strokeColor",
-            "type": "var",
-            "value": "{sys.palette.onSurface}"
-          },
-          "strokeOpacity": {
-            "name": "--d1-chartGrid-strokeOpacity",
-            "type": "var",
-            "value": "{sys.opacity.border}"
-          },
-          "borderColor": {
-            "name": "--d1-chartGrid-borderColor",
-            "type": "var",
-            "value": "{sys.palette.outline}"
-          },
-          "borderWidth": {
-            "name": "--d1-chartGrid-borderWidth",
-            "type": "var",
-            "value": "{sys.spacing.outline}"
-          }
-        }
-      },
-      "chartLegend": {
-        "name": "d1-chartLegend",
-        "type": "component",
-        "value": {
-          "gap": {
-            "name": "--d1-chartLegend-gap",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
-          },
-          "paddingY": {
-            "name": "--d1-chartLegend-paddingY",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
-          },
-          "itemGap": {
-            "name": "--d1-chartLegend-itemGap",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
-          },
-          "itemPaddingStart": {
-            "name": "--d1-chartLegend-itemPaddingStart",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
-          },
-          "itemPaddingEnd": {
-            "name": "--d1-chartLegend-itemPaddingEnd",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
-          },
-          "itemPaddingY": {
-            "name": "--d1-chartLegend-itemPaddingY",
-            "type": "var",
-            "value": "{sys.spacing.x}"
-          },
-          "colorSize": {
-            "name": "--d1-chartLegend-colorSize",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
           }
         }
       },
@@ -8568,30 +8456,10 @@
         "name": "d1-chartReferenceLine",
         "type": "component",
         "value": {
-          "color": {
-            "name": "--d1-chartReferenceLine-color",
-            "type": "var",
-            "value": "{sys.palette.primary}"
-          },
-          "labelColor": {
-            "name": "--d1-chartReferenceLine-labelColor",
-            "type": "var",
-            "value": "{sys.palette.onPrimary}"
-          },
           "angleSize": {
             "name": "--d1-chartReferenceLine-angleSize",
             "type": "var",
             "value": "{sys.spacing.xs}"
-          },
-          "paddingStart": {
-            "name": "--d1-chartReferenceLine-paddingStart",
-            "type": "var",
-            "value": "{sys.spacing.x}"
-          },
-          "borderRadius": {
-            "name": "--d1-chartReferenceLine-borderRadius",
-            "type": "var",
-            "value": "{sys.rounded.xs}"
           }
         }
       },
@@ -8599,11 +8467,6 @@
         "name": "d1-chartSeriesBar",
         "type": "component",
         "value": {
-          "color": {
-            "name": "--d1-chartSeriesBar-color",
-            "type": "var",
-            "value": "{sys.palette.primary}"
-          },
           "gap": {
             "name": "--d1-chartSeriesBar-gap",
             "type": "var",
@@ -8613,6 +8476,11 @@
             "name": "--d1-chartSeriesBar-itemGap",
             "type": "var",
             "value": "{ref.spacing.2px}"
+          },
+          "maxSize": {
+            "name": "--d1-chartSeriesBar-maxSize",
+            "type": "var",
+            "value": "{ref.spacing.8}"
           },
           "borderRadius": {
             "name": "--d1-chartSeriesBar-borderRadius",
@@ -8624,30 +8492,10 @@
             "type": "var",
             "value": "{ref.spacing.2px}"
           },
-          "labelBackground": {
-            "name": "--d1-chartSeriesBar-labelBackground",
-            "type": "var",
-            "value": "{sys.palette.surface}"
-          },
-          "labelColor": {
-            "name": "--d1-chartSeriesBar-labelColor",
-            "type": "var",
-            "value": "{sys.palette.onSurface}"
-          },
-          "labelPaddingX": {
-            "name": "--d1-chartSeriesBar-labelPaddingX",
-            "type": "var",
-            "value": "{sys.spacing.x}"
-          },
           "labelOffset": {
             "name": "--d1-chartSeriesBar-labelOffset",
             "type": "var",
             "value": "{sys.spacing.x}"
-          },
-          "labelRadius": {
-            "name": "--d1-chartSeriesBar-labelRadius",
-            "type": "var",
-            "value": "{sys.rounded.sm}"
           }
         }
       },
@@ -8655,45 +8503,128 @@
         "name": "d1-chartSeriesLine",
         "type": "component",
         "value": {
-          "color": {
-            "name": "--d1-chartSeriesLine-color",
+          "gradientStartOpacity": {
+            "name": "--d1-chartSeriesLine-gradientStartOpacity",
             "type": "var",
-            "value": "{sys.palette.primary}"
+            "value": "{ref.opacity.36}"
           },
-          "pointFill": {
-            "name": "--d1-chartSeriesLine-pointFill",
+          "gradientEndOpacity": {
+            "name": "--d1-chartSeriesLine-gradientEndOpacity",
             "type": "var",
-            "value": "{sys.palette.surface}"
-          },
-          "labelBackground": {
-            "name": "--d1-chartSeriesLine-labelBackground",
-            "type": "var",
-            "value": "{sys.palette.surface}"
-          },
-          "labelColor": {
-            "name": "--d1-chartSeriesLine-labelColor",
-            "type": "var",
-            "value": "{sys.palette.onSurface}"
-          },
-          "labelHighlightColor": {
-            "name": "--d1-chartSeriesLine-labelHighlightColor",
-            "type": "var",
-            "value": "{sys.palette.onPrimary}"
-          },
-          "labelPaddingX": {
-            "name": "--d1-chartSeriesLine-labelPaddingX",
-            "type": "var",
-            "value": "{sys.spacing.x}"
+            "value": "{ref.opacity.4}"
           },
           "labelOffset": {
             "name": "--d1-chartSeriesLine-labelOffset",
             "type": "var",
             "value": "{sys.spacing.x}"
           },
-          "labelRadius": {
-            "name": "--d1-chartSeriesLine-labelRadius",
-            "type": "var",
-            "value": "{sys.rounded.sm}"
+          "gradient": {
+            "name": "&__gradient",
+            "type": "subclass",
+            "value": {
+              "&--palette": {
+                "name": "&--palette",
+                "type": "scss",
+                "value": {
+                  "gradientStartOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientStartOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.100}"
+                  },
+                  "gradientEndOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientEndOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.100}"
+                  }
+                }
+              },
+              "&--empty": {
+                "name": "&--empty",
+                "type": "scss",
+                "value": {
+                  "gradientStartOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientStartOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.16}"
+                  },
+                  "gradientEndOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientEndOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.0}"
+                  }
+                }
+              }
+            }
+          },
+          "variant": {
+            "name": "&--variant",
+            "type": "state",
+            "value": {
+              "muted": {
+                "name": "&--muted",
+                "type": "state",
+                "value": {
+                  "gradientStartOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientStartOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.20}"
+                  },
+                  "gradientEndOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientEndOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.0}"
+                  }
+                }
+              },
+              "ghost": {
+                "name": "&--ghost",
+                "type": "state",
+                "value": {
+                  "gradientStartOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientStartOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.8}"
+                  },
+                  "gradientEndOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientEndOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.8}"
+                  }
+                }
+              },
+              "subtle": {
+                "name": "&--subtle",
+                "type": "state",
+                "value": {
+                  "gradientStartOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientStartOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.16}"
+                  },
+                  "gradientEndOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientEndOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.16}"
+                  }
+                }
+              },
+              "solid": {
+                "name": "&--solid",
+                "type": "state",
+                "value": {
+                  "gradientStartOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientStartOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.44}"
+                  },
+                  "gradientEndOpacity": {
+                    "name": "--d1-chartSeriesLine-gradientEndOpacity",
+                    "type": "var",
+                    "value": "{ref.opacity.44}"
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -8701,45 +8632,10 @@
         "name": "d1-chartTooltip",
         "type": "component",
         "value": {
-          "backgroundColor": {
-            "name": "--d1-chartTooltip-backgroundColor",
-            "type": "var",
-            "value": "{sys.palette.surface}"
-          },
-          "borderRadius": {
-            "name": "--d1-chartTooltip-borderRadius",
-            "type": "var",
-            "value": "{sys.rounded.lg}"
-          },
-          "boxShadow": {
-            "name": "--d1-chartTooltip-boxShadow",
-            "type": "var",
-            "value": "{sys.shadow.md}"
-          },
-          "paddingX": {
-            "name": "--d1-chartTooltip-paddingX",
-            "type": "var",
-            "value": "{sys.spacing.sm}"
-          },
-          "paddingY": {
-            "name": "--d1-chartTooltip-paddingY",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
-          },
           "offset": {
             "name": "--d1-chartTooltip-offset",
             "type": "var",
             "value": "{sys.spacing.sm}"
-          },
-          "gap": {
-            "name": "--d1-chartTooltip-gap",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
-          },
-          "pointSize": {
-            "name": "--d1-chartTooltip-pointSize",
-            "type": "var",
-            "value": "{sys.spacing.xs}"
           }
         }
       },

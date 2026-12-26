@@ -26,5 +26,16 @@ export const wikiBullet: StorybookArgsToList = {
       ]
     },
     hide: true
+  },
+  'bullet.sanitizeHtml': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.technical,
+      description: {
+        en: 'Enables XSS sanitization for raw html markup',
+        ru: 'Включает XSS-санитизацию для сырой HTML-разметки'
+      }
+    },
+    hide: true
   }
 }

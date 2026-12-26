@@ -32,6 +32,17 @@ export const wikiAttributes: StorybookArgsToList = {
     },
     hide: true
   },
+  buttonAutoplayAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the autoplay toggle button',
+        ru: 'Дополнительные атрибуты для кнопки переключения автовоспроизведения'
+      }
+    },
+    hide: true
+  },
   buttonMenuAttrs: {
     type: StorybookControl.object,
     options: {
@@ -65,6 +76,28 @@ export const wikiAttributes: StorybookArgsToList = {
     },
     hide: true
   },
+  buttonNextAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the next navigation button',
+        ru: 'Дополнительные атрибуты для кнопки навигации «Вперёд»'
+      }
+    },
+    hide: true
+  },
+  buttonPreviousAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the previous navigation button',
+        ru: 'Дополнительные атрибуты для кнопки навигации «Назад»'
+      }
+    },
+    hide: true
+  },
   buttonSecondaryAttrs: {
     type: StorybookControl.object,
     options: {
@@ -76,6 +109,28 @@ export const wikiAttributes: StorybookArgsToList = {
     },
     hide: true
   },
+  carouselItemAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for CarouselItem elements',
+        ru: 'Дополнительные атрибуты для элементов CarouselItem'
+      }
+    },
+    hide: true
+  },
+  carouselPaginationAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the CarouselPagination component',
+        ru: 'Дополнительные атрибуты для компонента CarouselPagination'
+      }
+    },
+    hide: true
+  },
   cellAttrs: {
     type: StorybookControl.object,
     options: {
@@ -83,6 +138,83 @@ export const wikiAttributes: StorybookArgsToList = {
       description: {
         en: 'Additional attributes for the Cell component',
         ru: 'Дополнительные атрибуты для компонента Cell'
+      }
+    },
+    hide: true
+  },
+  chartAxisAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the ChartAxis component',
+        ru: 'Дополнительные атрибуты для компонента ChartAxis'
+      }
+    },
+    hide: true
+  },
+  chartGridAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the ChartGrid component',
+        ru: 'Дополнительные атрибуты для компонента ChartGrid'
+      }
+    },
+    hide: true
+  },
+  chartLegendAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the ChartLegend component',
+        ru: 'Дополнительные атрибуты для компонента ChartLegend'
+      }
+    },
+    hide: true
+  },
+  chartReferenceLineAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for ChartReferenceLine components',
+        ru: 'Дополнительные атрибуты для компонентов ChartReferenceLine'
+      }
+    },
+    hide: true
+  },
+  chartSeriesBarAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for ChartSeriesBar components',
+        ru: 'Дополнительные атрибуты для компонентов ChartSeriesBar'
+      }
+    },
+    hide: true
+  },
+  chartSeriesLineAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for ChartSeriesLine components',
+        ru: 'Дополнительные атрибуты для компонентов ChartSeriesLine'
+      }
+    },
+    hide: true
+  },
+  chartTooltipAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the ChartTooltip component',
+        ru: 'Дополнительные атрибуты для компонента ChartTooltip'
       }
     },
     hide: true
@@ -318,6 +450,17 @@ export const wikiAttributes: StorybookArgsToList = {
     },
     hide: true
   },
+  motionFadeAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the MotionFade component',
+        ru: 'Дополнительные атрибуты для компонента MotionFade'
+      }
+    },
+    hide: true
+  },
   motionTransformAttrs: {
     type: StorybookControl.object,
     options: {
@@ -325,6 +468,28 @@ export const wikiAttributes: StorybookArgsToList = {
       description: {
         en: 'Additional attributes for the MotionTransform component',
         ru: 'Дополнительные атрибуты для компонента MotionTransform'
+      }
+    },
+    hide: true
+  },
+  navigationListAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the NavigationList component',
+        ru: 'Дополнительные атрибуты для компонента NavigationList'
+      }
+    },
+    hide: true
+  },
+  navigationRailAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the NavigationRail component',
+        ru: 'Дополнительные атрибуты для компонента NavigationRail'
       }
     },
     hide: true
@@ -347,6 +512,17 @@ export const wikiAttributes: StorybookArgsToList = {
       description: {
         en: 'Sets attributes for the internal scrollbar',
         ru: 'Задает атрибуты встроенного скроллбара'
+      }
+    },
+    hide: true
+  },
+  seriesAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes forwarded to all data-driven chart series components',
+        ru: 'Дополнительные атрибуты, передаваемые всем сериям графика'
       }
     },
     hide: true

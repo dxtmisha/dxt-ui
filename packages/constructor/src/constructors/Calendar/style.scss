@@ -1,0 +1,23 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinCalendar {
+  box-sizing: border-box;
+  @include ui.fluid;
+
+  &__body {
+    @include ui.flexStretchY;
+  }
+
+  &__week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  @include ui.readonly {
+    cursor: default;
+  }
+
+  @include ui.disabled {
+    pointer-events: none;
+  }
+}

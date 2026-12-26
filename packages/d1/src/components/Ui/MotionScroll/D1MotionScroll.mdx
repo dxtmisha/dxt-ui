@@ -1,0 +1,59 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as MotionScroll from './D1MotionScroll.stories'
+import {MotionScrollWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={MotionScroll}/>
+<StorybookMain
+    name={MotionScrollWikiStorybook.getName()}
+    description={MotionScrollWikiStorybook.getDescription()}
+    story={MotionScroll.MotionScroll}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'MotionScroll'} type={'motionScroll'}/>
+
+<StorybookDescriptions componentName={'MotionScroll'} type={'bounds'}/>
+<Canvas of={MotionScroll.MotionScrollBounds}/>
+
+<StorybookDescriptions componentName={'MotionScroll'} type={'preserveScroll'}/>
+<Canvas of={MotionScroll.MotionScrollPreserveScroll}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'MotionScroll'} type={'event.pageChange'}/>
+<Canvas of={MotionScroll.MotionScrollEventPageChange}/>
+
+<StorybookDescriptions componentName={'MotionScroll'} type={'event.reachTop'}/>
+<Canvas of={MotionScroll.MotionScrollEventReachTop}/>
+
+<StorybookDescriptions componentName={'MotionScroll'} type={'event.reachBottom'}/>
+<Canvas of={MotionScroll.MotionScrollEventReachBottom}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'MotionScroll'} type={'expose'}/>
+<Canvas of={MotionScroll.MotionScrollExposedMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

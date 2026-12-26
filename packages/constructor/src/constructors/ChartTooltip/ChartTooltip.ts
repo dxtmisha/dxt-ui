@@ -1,4 +1,4 @@
-import { computed, type Ref } from 'vue'
+import type { Ref } from 'vue'
 import {
   type ConstrBind,
   type ConstrClassObject,
@@ -88,47 +88,45 @@ export class ChartTooltip extends DesignLogicAbstract<
     this.i('context')
   }
 
-  /** Effective tooltip entries from props or injected context / Итоговые элементы подсказки из props или контекста */
-  readonly items = computed<readonly ChartTooltipItem[]>(() => {
+  /**
+   * Effective tooltip entries from props or injected context.
+   *
+   * Итоговые элементы подсказки из props или контекста.
+   * @returns tooltip item list / список элементов подсказки
+   */
+  get items(): readonly ChartTooltipItem[] {
     return this.props.items ?? this.i('context').getTooltipItems()
-  })
+  }
 
-  /** Effective horizontal position in pixels / Итоговая горизонтальная позиция в пикселях */
-  readonly positionX = computed<number | undefined>(() => {
+  /**
+   * Effective horizontal position in pixels.
+   *
+   * Итоговая горизонтальная позиция в пикселях.
+   * @returns X coordinate or undefined / координата X или undefined
+   */
+  get positionX(): number | undefined {
     return this.props.x ?? this.i('context').getTooltipPosition()?.x
-  })
+  }
 
-  /** Effective vertical position in pixels / Итоговая вертикальная позиция в пикселях */
-  readonly positionY = computed<number | undefined>(() => {
+  /**
+   * Effective vertical position in pixels.
+   *
+   * Итоговая вертикальная позиция в пикселях.
+   * @returns Y coordinate or undefined / координата Y или undefined
+   */
+  get positionY(): number | undefined {
     return this.props.y ?? this.i('context').getTooltipPosition()?.y
-  })
+  }
 
-  /** Effective axis direction / Итоговое направление оси */
-  readonly direction = computed<ChartAxisDirection>(() => {
+  /**
+   * Effective axis direction.
+   *
+   * Итоговое направление оси.
+   * @returns axis direction / направление оси
+   */
+  get direction(): ChartAxisDirection {
     return this.props.direction ?? this.i('context').getDirection()
-  })
-
-  /** Whether tooltip popup is currently visible / Видимо ли окно подсказки */
-  readonly isOpen = computed<boolean>(() => {
-    const context = this.i('context')
-    const disabled = this.props.disabled ?? context.isDisabled()
-
-    if (disabled) {
-      return false
-    }
-
-    if (this.props.open !== undefined) {
-      return Boolean(this.props.open)
-    }
-
-    if (!context.isShowTooltip()) {
-      return false
-    }
-
-    return this.positionX.value !== undefined
-      && this.positionY.value !== undefined
-      && (this.items.value.length > 0 || Boolean(this.slots?.default))
-  })
+  }
 
   /**
    * Live-region ARIA attributes announcing focused chart values.
@@ -164,8 +162,8 @@ export class ChartTooltip extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('open')]: this.isOpen.value,
-      [this.naming.getStatusClass('direction', this.direction.value)]: true
+      [this.naming.getStatusClass('open')]: this.isOpen(),
+      [this.naming.getStatusClass('direction', this.direction)]: true
     }
   }
 
@@ -177,9 +175,36 @@ export class ChartTooltip extends DesignLogicAbstract<
    */
   get styles(): ConstrStyles {
     return {
-      [this.naming.getStyle('x')]: `${this.positionX.value ?? 0}px`,
-      [this.naming.getStyle('y')]: `${this.positionY.value ?? 0}px`
+      [this.naming.getStyle('x')]: `${this.positionX ?? 0}px`,
+      [this.naming.getStyle('y')]: `${this.positionY ?? 0}px`
     }
+  }
+
+  /**
+   * Checks whether tooltip popup is currently visible.
+   *
+   * Проверяет, видимо ли окно подсказки.
+   * @returns true if tooltip is visible / true, если подсказка видима
+   */
+  isOpen(): boolean {
+    const context = this.i('context')
+    const disabled = this.props.disabled ?? context.isDisabled()
+
+    if (disabled) {
+      return false
+    }
+
+    if (this.props.open !== undefined) {
+      return Boolean(this.props.open)
+    }
+
+    if (!context.isShowTooltip()) {
+      return false
+    }
+
+    return this.positionX !== undefined
+      && this.positionY !== undefined
+      && (this.items.length > 0 || Boolean(this.slots?.default))
   }
 
   /**

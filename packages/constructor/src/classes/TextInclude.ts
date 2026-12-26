@@ -78,9 +78,19 @@ export class TextInclude {
     return this.get('textBreadcrumb')
   }
 
+  /** Calendar text / Текст календаря */
+  get calendar(): string | undefined {
+    return this.get('textCalendar')
+  }
+
   /** Cancel text / Текст отмены */
   get cancel(): string | undefined {
     return this.get('textCancel')
+  }
+
+  /** Carousel text / Текст карусели */
+  get carousel(): string | undefined {
+    return this.get('textCarousel')
   }
 
   /** Change text / Текст изменения */
@@ -141,6 +151,16 @@ export class TextInclude {
   /** Edit text / Текст редактирования */
   get edit(): string | undefined {
     return this.get('textEdit')
+  }
+
+  /** End date text / Текст конечной даты */
+  get endDate(): string | undefined {
+    return this.get('textEndDate')
+  }
+
+  /** Enter date text / Текст ввода даты */
+  get enterDate(): string | undefined {
+    return this.get('textEnterDate')
   }
 
   /** Entries match text / Текст о несовпадении записей */
@@ -223,6 +243,11 @@ export class TextInclude {
     return this.get('textNext')
   }
 
+  /** Next month text / Текст следующего месяца */
+  get nextMonth(): string | undefined {
+    return this.get('textNextMonth')
+  }
+
   /** Nothing found text / Текст о том, что ничего не найдено */
   get notFound(): string | undefined {
     return this.get('textNotFound')
@@ -248,9 +273,19 @@ export class TextInclude {
     return this.get('textPagination')
   }
 
+  /** Pause text / Текст паузы */
+  get pause(): string | undefined {
+    return this.get('textPause')
+  }
+
   /** PDF document text / Текст PDF-документа */
   get pdf(): string | undefined {
     return this.get('textPdf')
+  }
+
+  /** Play text / Текст воспроизведения */
+  get play(): string | undefined {
+    return this.get('textPlay')
   }
 
   /** PM text / Текст PM */
@@ -263,6 +298,11 @@ export class TextInclude {
     return this.get('textPrevious')
   }
 
+  /** Previous month text / Текст предыдущего месяца */
+  get previousMonth(): string | undefined {
+    return this.get('textPreviousMonth')
+  }
+
   /** Retry text / Текст повтора */
   get retry(): string | undefined {
     return this.get('textRetry')
@@ -273,9 +313,34 @@ export class TextInclude {
     return this.get('textRowsPerPage')
   }
 
+  /** Save text / Текст сохранения */
+  get save(): string | undefined {
+    return this.get('textSave')
+  }
+
   /** Search text / Текст поиска */
   get search(): string | undefined {
     return this.get('textSearch')
+  }
+
+  /** Select date text / Текст выбора даты */
+  get selectDate(): string | undefined {
+    return this.get('textSelectDate')
+  }
+
+  /** Select month text / Текст выбора месяца */
+  get selectMonth(): string | undefined {
+    return this.get('textSelectMonth')
+  }
+
+  /** Select range text / Текст выбора диапазона дат */
+  get selectRange(): string | undefined {
+    return this.get('textSelectRange')
+  }
+
+  /** Select year text / Текст выбора года */
+  get selectYear(): string | undefined {
+    return this.get('textSelectYear')
   }
 
   /** Show text / Текст показа */
@@ -286,6 +351,11 @@ export class TextInclude {
   /** Slide text / Текст слайда */
   get slide(): string | undefined {
     return this.get('textSlide')
+  }
+
+  /** Start date text / Текст начальной даты */
+  get startDate(): string | undefined {
+    return this.get('textStartDate')
   }
 
   /** Symbol text / Текст символа */

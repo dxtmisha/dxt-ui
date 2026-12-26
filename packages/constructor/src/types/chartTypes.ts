@@ -13,6 +13,9 @@ export type ChartVisibilityMode = 'all' | 'edge' | 'start' | 'end' | 'none'
 /** Curve interpolation mode for line chart series / Режим интерполяции кривой линейной серии графика */
 export type ChartLineCurve = 'smooth' | 'linear'
 
+/** Line stroke pattern for chart grids, line series, and reference lines / Стиль начертания линий для сетки, линейных серий и опорных линий */
+export type ChartLineStyle = 'solid' | 'dashed' | 'dotted'
+
 /** Supported chart series types / Поддерживаемые типы серий графика */
 export type ChartSeriesType = 'bar' | 'line' | 'reference'
 
@@ -327,8 +330,8 @@ export type ChartContext = {
   getGridVisibility(): ChartVisibilityAxis
   /** Whether the lower baseline border is visible / Видима ли нижняя базовая линия */
   isBaseline(): boolean
-  /** Whether grid lines use dashed stroke / Используется ли пунктирная обводка для линий сетки */
-  isDashed(): boolean
+  /** Grid line stroke style / Стиль линий сетки */
+  getGridLineStyle(): ChartLineStyle
   /** Whether chart interactions are disabled / Отключены ли взаимодействия с графиком */
   isDisabled(): boolean
   /** Whether cumulative stacking mode is active / Активен ли накопительный режим */

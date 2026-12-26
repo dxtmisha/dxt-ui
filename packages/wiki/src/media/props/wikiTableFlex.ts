@@ -20,5 +20,10 @@ export const wikiTableFlex: StorybookArgsToList = {
   'tableFlex.headerTop': wikiTable['table.headerTop'] as StorybookArgsToItem,
   'tableFlex.list': wikiTable['table.list'] as StorybookArgsToItem,
   'tableFlex.rows': wikiTable['table.rows'] as StorybookArgsToItem,
-  'tableFlex.selected': wikiTable['table.selected'] as StorybookArgsToItem
+  'tableFlex.selected': wikiTable['table.selected'] as StorybookArgsToItem,
+  'tableFlex.virtualChunkSize': wikiTable['table.virtualChunkSize'] as StorybookArgsToItem,
+  'tableFlex.virtualInitialCount': wikiTable['table.virtualInitialCount'] as StorybookArgsToItem,
+  'tableFlex.virtualMinCount': wikiTable['table.virtualMinCount'] as StorybookArgsToItem,
+  'tableFlex.virtualOverscan': wikiTable['table.virtualOverscan'] as StorybookArgsToItem,
+  'tableFlex.virtualThreshold': wikiTable['table.virtualThreshold'] as StorybookArgsToItem
 }

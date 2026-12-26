@@ -1,0 +1,49 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinCalendarSelect {
+  @include ui.flexStretchY;
+  @include ui.fluid;
+
+  &__header {
+    @include ui.flexBetween;
+    @include ui.fluid;
+  }
+
+  &__title {
+    @include ui.flexDynamicText;
+  }
+
+  &__controls {
+    @include ui.flexX;
+  }
+
+  &__body {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+
+    position: relative;
+  }
+
+  &__period {
+    @include ui.fluid;
+  }
+
+  &__periodGrid {
+    @include ui.fluid;
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  &__periodItem {
+    @include ui.flexCenter;
+    @include ui.fluid;
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
+  }
+}

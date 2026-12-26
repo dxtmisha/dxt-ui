@@ -1,0 +1,21 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinInputDate {
+  @include ui.fluid;
+
+  &__input {
+    cursor: pointer;
+
+    @include ui.disabled {
+      cursor: not-allowed;
+    }
+
+    @include ui.readonly {
+      cursor: default;
+    }
+  }
+
+  &__picker {
+    @include ui.fluid;
+  }
+}

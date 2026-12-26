@@ -11,5 +11,6 @@ import { wikiTableHeaderItem } from './wikiTableHeaderItem'
  * Объект wikiTableFlexHeaderItem содержит описание всех свойств для компонента TableFlexHeaderItem
  */
 export const wikiTableFlexHeaderItem: StorybookArgsToList = {
+  'tableFlexHeaderItem.isFoot': wikiTableHeaderItem['tableHeaderItem.isFoot'] as StorybookArgsToItem,
   'tableFlexHeaderItem.scope': wikiTableHeaderItem['tableHeaderItem.scope'] as StorybookArgsToItem
 }

@@ -67,7 +67,7 @@ const mixedSeries: ChartSeriesList = [
           data-testid="demo-chart-grid-dashed"
           aria-label="Chart with dashed grid lines"
           :data="subtleLineSeries"
-          dashed
+          grid-line-style="dashed"
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">

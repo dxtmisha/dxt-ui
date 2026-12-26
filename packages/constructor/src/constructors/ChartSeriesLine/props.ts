@@ -9,7 +9,7 @@ type ChartSeriesLinePropsToken = {
   // :type [!] System label / Системная метка
   variant?: 'default' | 'muted' | 'ghost' | 'subtle' | 'solid'
   lineSize?: 'sm' | 'md' | 'lg' | 'xl'
-  dashed?: boolean
+  lineStyle?: 'solid' | 'dashed' | 'dotted'
   mutedStroke?: boolean
   curve?: 'smooth' | 'linear'
   // :type [!] System label / Системная метка
@@ -63,6 +63,7 @@ export const defaultsChartSeriesLine = {
     // :default [!] System label / Системная метка
     variant: 'default',
     lineSize: 'md',
+    lineStyle: 'solid',
     curve: 'smooth'
     // :default [!] System label / Системная метка
   }

@@ -6,15 +6,15 @@
 
 | Показатель | Значение |
 | --- | --- |
-| Всего конструкторов | **130** |
+| Всего конструкторов | **131** |
 | Без зависимостей от других конструкторов | **38** |
 | Максимальный уровень runtime-зависимостей | **7** |
 | Runtime-циклы | **0** |
 | Type-only циклы | **1** (`Collage ↔ CollageItem`) |
-| Код-ревью пройдено (`Grade A`) | **129** / 130 |
+| Код-ревью пройдено (`Grade A`) | **130** / 131 |
 | Код-ревью заблокировано / `Frozen` | **0** |
-| Визуальное тестирование пройдено (`0 ❌`) | **129** / 130 |
-| Успешно пройдены **оба** (код-ревью + виз. тест) | **129** / 130 |
+| Визуальное тестирование пройдено (`0 ❌`) | **130** / 131 |
+| Успешно пройдены **оба** (код-ревью + виз. тест) | **130** / 131 |
 
 > Порядок сортировки: уровень runtime-зависимостей (`Уровень`), количество прямых runtime-зависимостей, общее количество прямых зависимостей (включая `type-only`), количество транзитивных зависимостей, далее по алфавиту.
 >
@@ -95,7 +95,8 @@
 | 69 | [SegmentControl](../src/constructors/SegmentControl) | [✅ A — 100/100](./code_review_SegmentControl.md) | [✅ 25 / ⚠️ 1 / ❌ 0](./SegmentControl/test-report.md) | ✅ | 2 | 1 (+2 type) | 11 | 0 | `TabsNavigation`, `HorizontalScroll` *(type)*, `SegmentControlItem` *(type)* |
 | 70 | [SelectValue](../src/constructors/SelectValue) | [✅ A — 98/100](./SelectValue/code_review_SelectValue_entity.md) | [✅ 22 / ⚠️ 2 / ❌ 0](./SelectValue/test-report.md) | ✅ | 2 | 1 (+3 type) | 10 | 0 | `Window`, `Chip` *(type)*, `ChipGroup` *(type)*, `Icon` *(type)* |
 | 71 | [List](../src/constructors/List) | [✅ A — 99/100](./List/code_review_List_entity.md) | [✅ 41 / ⚠️ 2 / ❌ 0 / ⏭️ 1](./List/test-report.md) | ✅ | 2 | 1 (+5 type) | 21 | 0 | `Window`, `Icon` *(type)*, `Input` *(type)*, `ListGroup` *(type)*, `ListItem` *(type)*, `ListMenu` *(type)* |
-| 72 | [BreadcrumbItem](../src/constructors/BreadcrumbItem) | [✅ A — 100/100](./code_review_BreadcrumbItem.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./BreadcrumbItem/test-report.md) | ✅ | 2 | 2 | 3 | 0 | `Icon`, `Skeleton` |
+| 72 | [Carousel](../src/constructors/Carousel) | [✅ A — 100/100](./Carousel/code_review_Carousel_entity.md) | [✅ 21 / ⚠️ 3 / ❌ 0](./Carousel/test-report.md) | ✅ | 2 | 2 (+2 type) | 9 | 0 | `CarouselItem`, `CarouselPagination`, `Button` *(type)*, `Icon` *(type)* |
+| 73 | [BreadcrumbItem](../src/constructors/BreadcrumbItem) | [✅ A — 100/100](./code_review_BreadcrumbItem.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./BreadcrumbItem/test-report.md) | ✅ | 2 | 2 | 3 | 0 | `Icon`, `Skeleton` |
 | 73 | [Dropzone](../src/constructors/Dropzone) | [✅ A — 100/100](./Dropzone/code_review_Dropzone_entity.md) | [✅ 22 / ⚠️ 1 / ❌ 0](./Dropzone/test-report.md) | ✅ | 2 | 2 | 3 | 0 | `Icon`, `Skeleton` |
 | 74 | [ListMenu](../src/constructors/ListMenu) | [✅ A — 100/100](./ListMenu/code_review_ListMenu_entity.md) | [✅ 26 / ⚠️ 1 / ❌ 0](./ListMenu/test-report.md) | ✅ | 2 | 2 | 10 | 0 | `ListGroup`, `Window` |
 | 75 | [Tabs](../src/constructors/Tabs) | [✅ A — 97/100](./Tabs/code_review_Tabs_entity.md) | [✅ 21 / ⚠️ 2 / ❌ 0](./Tabs/test-report.md) | ✅ | 2 | 2 (+1 type) | 11 | 0 | `MotionAxis`, `TabsNavigation`, `TabItem` *(type)* |

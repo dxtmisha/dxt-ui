@@ -12,9 +12,9 @@ describe('ChartBarSimple (Unit)', () => {
     const scope = effectScope()
     const props = reactive<ChartBarSimpleProps>({
       width: 120,
-      minWidth: 34,
-      gapWidth: 8,
-      isLabelValuePercent: false,
+      minBarWidth: 34,
+      barGap: 8,
+      showPercent: false,
       data: [
         { label: 'VN', value: 40, palette: 'teal' },
         { label: 'US', value: 30, palette: 'indigo' },
@@ -27,16 +27,16 @@ describe('ChartBarSimple (Unit)', () => {
       const logic = new ChartBarSimple(props, ref<HTMLDivElement>(), new DesignName('d1.chartBarSimple'))
       const items = logic.i('data').items.value
 
-      expect(items.some(item => item.isOther)).toBe(true)
-      const other = items.find(item => item.isOther)
-      expect(other?.label?.startsWith('+')).toBe(true)
-      expect(other?.value).toBeGreaterThan(0)
+      expect(items.some(item => item.isOverflow)).toBe(true)
+      const overflow = items.find(item => item.isOverflow)
+      expect(overflow?.label?.startsWith('+')).toBe(true)
+      expect(overflow?.value).toBeGreaterThan(0)
 
       props.width = 400
       expect(logic.i('data').items.value).toHaveLength(4)
 
-      props.isLabelValuePercent = true
-      expect(logic.i('data').items.value[0].labelValueFormatted).toContain('%')
+      props.showPercent = true
+      expect(logic.i('data').items.value[0].formattedValue).toContain('%')
     })
 
     scope.stop()

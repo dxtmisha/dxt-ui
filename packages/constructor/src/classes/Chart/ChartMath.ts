@@ -21,21 +21,6 @@ import type {
  */
 export class ChartMath {
   /**
-   * Checks whether a custom grid line should be rendered.
-   *
-   * Проверяет, должна ли отображаться пользовательская линия сетки.
-   * @param item grid line item / элемент линии сетки
-   * @param forceShow force display regardless of item.line / принудительно показывать независимо от item.line
-   * @returns true if line should be shown / true, если линию нужно показать
-   */
-  static isShowGridLine(
-    item: ChartGridLineItem,
-    forceShow: boolean = false
-  ): boolean {
-    return forceShow || (item.line ?? true)
-  }
-
-  /**
    * Checks whether raw input data is a list of series objects rather than raw data points.
    *
    * Проверяет, является ли входной массив списком объектов серий, а не сырыми точками данных.
@@ -52,6 +37,21 @@ export class ChartMath {
       && data[0] !== null
       && 'data' in data[0]
     )
+  }
+
+  /**
+   * Checks whether a custom grid line should be rendered.
+   *
+   * Проверяет, должна ли отображаться пользовательская линия сетки.
+   * @param item grid line item / элемент линии сетки
+   * @param forceShow force display regardless of item.line / принудительно показывать независимо от item.line
+   * @returns true if line should be shown / true, если линию нужно показать
+   */
+  static isShowGridLine(
+    item: ChartGridLineItem,
+    forceShow: boolean = false
+  ): boolean {
+    return forceShow || (item.line ?? true)
   }
 
   /**
@@ -151,7 +151,15 @@ export class ChartMath {
       return undefined
     }
 
-    return Math.max(...numbers)
+    let maximum = numbers[0]
+
+    for (let index = 1; index < numbers.length; index++) {
+      if (numbers[index] > maximum) {
+        maximum = numbers[index]
+      }
+    }
+
+    return maximum
   }
 
   /**
@@ -166,21 +174,17 @@ export class ChartMath {
     axis: ChartAxisDirection,
     seriesList: ChartSeriesList
   ): number | undefined {
-    const values: number[] = []
+    let maximum: number | undefined
 
     forEach(seriesList, (series) => {
-      const maximum = ChartMath.getMaxValueByList(axis, series.data)
+      const seriesMaximum = ChartMath.getMaxValueByList(axis, series.data)
 
-      if (maximum !== undefined) {
-        values.push(maximum)
+      if (seriesMaximum !== undefined && (maximum === undefined || seriesMaximum > maximum)) {
+        maximum = seriesMaximum
       }
     })
 
-    if (values.length === 0) {
-      return undefined
-    }
-
-    return Math.max(...values)
+    return maximum
   }
 
   /**
@@ -235,7 +239,15 @@ export class ChartMath {
       return undefined
     }
 
-    return Math.min(...numbers)
+    let minimum = numbers[0]
+
+    for (let index = 1; index < numbers.length; index++) {
+      if (numbers[index] < minimum) {
+        minimum = numbers[index]
+      }
+    }
+
+    return minimum
   }
 
   /**
@@ -250,21 +262,17 @@ export class ChartMath {
     axis: ChartAxisDirection,
     seriesList: ChartSeriesList
   ): number | undefined {
-    const values: number[] = []
+    let minimum: number | undefined
 
     forEach(seriesList, (series) => {
-      const minimum = ChartMath.getMinValueByList(axis, series.data)
+      const seriesMinimum = ChartMath.getMinValueByList(axis, series.data)
 
-      if (minimum !== undefined) {
-        values.push(minimum)
+      if (seriesMinimum !== undefined && (minimum === undefined || seriesMinimum < minimum)) {
+        minimum = seriesMinimum
       }
     })
 
-    if (values.length === 0) {
-      return undefined
-    }
-
-    return Math.min(...values)
+    return minimum
   }
 
   /**
@@ -346,25 +354,26 @@ export class ChartMath {
     valueAxis: ChartAxisDirection,
     seriesList: ChartSeriesList
   ): number | undefined {
-    const totals: Record<string, number> = {}
+    const totals = new Map<number, number>()
 
     forEach(seriesList, (series) => {
       series.data.forEach((point: ChartDataPoint) => {
         const keyValue = ChartMath.getMinMax(point[keyAxis]).max
         const dataValue = ChartMath.getMinMax(point[valueAxis]).max
-        const key = String(keyValue)
 
-        totals[key] = (totals[key] ?? 0) + dataValue
+        totals.set(keyValue, (totals.get(keyValue) ?? 0) + dataValue)
       })
     })
 
-    const values = Object.values(totals)
+    let maximum: number | undefined
 
-    if (values.length === 0) {
-      return undefined
+    for (const total of totals.values()) {
+      if (maximum === undefined || total > maximum) {
+        maximum = total
+      }
     }
 
-    return Math.max(...values)
+    return maximum
   }
 
   /**

@@ -20,7 +20,9 @@ import D1Bullet from '../../src/components/Ui/Bullet/D1BulletAiWiki.vue'
 import D1BulletItem from '../../src/components/Ui/BulletItem/D1BulletItemAiWiki.vue'
 import D1Button from '../../src/components/Ui/Button/D1ButtonAiWiki.vue'
 import D1ButtonGroup from '../../src/components/Ui/ButtonGroup/D1ButtonGroupAiWiki.vue'
+import D1Carousel from '../../src/components/Ui/Carousel/D1CarouselAiWiki.vue'
 import D1CarouselItem from '../../src/components/Ui/CarouselItem/D1CarouselItemAiWiki.vue'
+import D1CarouselMultiple from '../../src/components/Ui/CarouselMultiple/D1CarouselMultipleAiWiki.vue'
 import D1CarouselPagination from '../../src/components/Ui/CarouselPagination/D1CarouselPaginationAiWiki.vue'
 import D1CarouselPaginationItem from '../../src/components/Ui/CarouselPaginationItem/D1CarouselPaginationItemAiWiki.vue'
 import D1Cell from '../../src/components/Ui/Cell/D1CellAiWiki.vue'
@@ -91,6 +93,7 @@ import D1Modal from '../../src/components/Ui/Modal/D1ModalAiWiki.vue'
 import D1MotionAxis from '../../src/components/Ui/MotionAxis/D1MotionAxisAiWiki.vue'
 import D1MotionFade from '../../src/components/Ui/MotionFade/D1MotionFadeAiWiki.vue'
 import D1MotionFlip from '../../src/components/Ui/MotionFlip/D1MotionFlipAiWiki.vue'
+import D1MotionScroll from '../../src/components/Ui/MotionScroll/D1MotionScrollAiWiki.vue'
 import D1MotionSticky from '../../src/components/Ui/MotionSticky/D1MotionStickyAiWiki.vue'
 import D1MotionTransform from '../../src/components/Ui/MotionTransform/D1MotionTransformAiWiki.vue'
 import D1NavigationItem from '../../src/components/Ui/NavigationItem/D1NavigationItemAiWiki.vue'
@@ -162,7 +165,9 @@ export const aiList: any[] = [
   D1BulletItem,
   D1Button,
   D1ButtonGroup,
+  D1Carousel,
   D1CarouselItem,
+  D1CarouselMultiple,
   D1CarouselPagination,
   D1CarouselPaginationItem,
   D1Cell,
@@ -233,6 +238,7 @@ export const aiList: any[] = [
   D1MotionAxis,
   D1MotionFade,
   D1MotionFlip,
+  D1MotionScroll,
   D1MotionSticky,
   D1MotionTransform,
   D1NavigationItem,

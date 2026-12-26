@@ -25,10 +25,12 @@ import { wikiMdxBullet } from './Bullet/wikiMdxBullet'
 import { wikiMdxBulletItem } from './BulletItem/wikiMdxBulletItem'
 import { wikiMdxButton } from './Button/wikiMdxButton'
 import { wikiMdxButtonGroup } from './ButtonGroup/wikiMdxButtonGroup'
+import { wikiMdxCarousel } from './Carousel/wikiMdxCarousel'
 import { wikiMdxCarouselItem } from './CarouselItem/wikiMdxCarouselItem'
 import { wikiMdxCarouselPagination } from './CarouselPagination/wikiMdxCarouselPagination'
 import { wikiMdxCarouselPaginationItem } from './CarouselPaginationItem/wikiMdxCarouselPaginationItem'
 import { wikiMdxCell } from './Cell/wikiMdxCell'
+import { wikiMdxChartGrid } from './ChartGrid/wikiMdxChartGrid'
 import { wikiMdxCheckbox } from './Checkbox/wikiMdxCheckbox'
 import { wikiMdxChip } from './Chip/wikiMdxChip'
 import { wikiMdxChipGroup } from './ChipGroup/wikiMdxChipGroup'
@@ -87,6 +89,7 @@ import { wikiMdxModal } from './Modal/wikiMdxModal'
 import { wikiMdxMotionAxis } from './MotionAxis/wikiMdxMotionAxis'
 import { wikiMdxMotionFade } from './MotionFade/wikiMdxMotionFade'
 import { wikiMdxMotionFlip } from './MotionFlip/wikiMdxMotionFlip'
+import { wikiMdxMotionScroll } from './MotionScroll/wikiMdxMotionScroll'
 import { wikiMdxMotionSticky } from './MotionSticky/wikiMdxMotionSticky'
 import { wikiMdxMotionTransform } from './MotionTransform/wikiMdxMotionTransform'
 import { wikiMdxNavigationItem } from './NavigationItem/wikiMdxNavigationItem'
@@ -163,10 +166,12 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxBulletItem,
   wikiMdxButton,
   wikiMdxButtonGroup,
+  wikiMdxCarousel,
   wikiMdxCarouselItem,
   wikiMdxCarouselPagination,
   wikiMdxCarouselPaginationItem,
   wikiMdxCell,
+  wikiMdxChartGrid,
   wikiMdxCheckbox,
   wikiMdxChip,
   wikiMdxChipGroup,
@@ -225,6 +230,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxMotionAxis,
   wikiMdxMotionFade,
   wikiMdxMotionFlip,
+  wikiMdxMotionScroll,
   wikiMdxMotionSticky,
   wikiMdxMotionTransform,
   wikiMdxNavigationItem,

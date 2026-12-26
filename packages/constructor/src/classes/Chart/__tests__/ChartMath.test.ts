@@ -92,4 +92,21 @@ describe('ChartMath', () => {
     expect(ChartMath.sanitizeResolution(3, 1)).toBe(3)
     expect(ChartMath.getPaddingFactor(10)).toBeCloseTo(0.8)
   })
+
+  it('handles large data arrays without call stack overflow and aggregates Map keys safely', () => {
+    const largeData = Array.from({ length: 120000 }, (_, index) => ({
+      x: index,
+      y: index % 2 === 0 ? index : -index
+    }))
+
+    expect(ChartMath.getMaxValueByList('y', largeData)).toBe(119998)
+    expect(ChartMath.getMinValueByList('y', largeData)).toBe(-119999)
+
+    const seriesList: ChartSeriesList = [
+      { name: 'first', data: [{ x: 0, y: 15 }, { x: 1, y: 20 }] },
+      { name: 'second', data: [{ x: 0, y: 25 }, { x: 1, y: 5 }] }
+    ]
+
+    expect(ChartMath.getSumMaxValueBySeries('x', 'y', seriesList)).toBe(40)
+  })
 })

@@ -21,16 +21,6 @@ export class ChartGridLines {
     protected readonly context: () => ChartContextInclude
   ) {}
 
-  /** Effective SVG viewBox attribute / Эффективный атрибут SVG viewBox */
-  readonly viewBox = computed<string>(() => {
-    return this.context().getViewBox()
-  })
-
-  /** Effective SVG stroke width scaled by resolution multiplier / Эффективная толщина линии SVG с учётом множителя разрешения */
-  readonly strokeWidth = computed<number>(() => {
-    return 1 / this.context().getResolution()
-  })
-
   /** Computed list of vertical (X) SVG grid lines / Вычисляемый список вертикальных (X) линий сетки */
   readonly linesX = computed<ChartGridLine[]>(() => {
     if (!this.isShowX()) {
@@ -38,16 +28,19 @@ export class ChartGridLines {
     }
 
     const context = this.context()
-    const startY: `${number}%` = `${context.getPaddingTop() * 2}%`
+    const basePaddingY = context.getPaddingY() - context.getPaddingTop()
+    const startY: `${number}%` = `${basePaddingY + context.getPaddingTop() * 2}%`
+    const endY: `${number}%` = `${100 - basePaddingY}%`
     const result: ChartGridLine[] = []
+    const usedKeys = new Set<string>()
 
     for (const tick of context.getTickListX()) {
       result.push({
-        key: `tick-x-${tick.value}`,
+        key: this.getUniqueKey(`tick-x-${tick.value}`, usedKeys),
         x1: tick.value,
         x2: tick.value,
         y1: startY,
-        y2: '100%'
+        y2: endY
       })
     }
 
@@ -57,11 +50,11 @@ export class ChartGridLines {
       const coordinate = context.toCoordinateItem({ x: line.x, y: 0 })
 
       result.push({
-        key: `custom-x-${line.name}`,
+        key: this.getUniqueKey(`custom-x-${line.name}`, usedKeys),
         x1: coordinate.percentX,
         x2: coordinate.percentX,
         y1: startY,
-        y2: '100%'
+        y2: endY
       })
     }
 
@@ -75,11 +68,17 @@ export class ChartGridLines {
     }
 
     const context = this.context()
+    const hideBottomEdge = context.isBaseline()
     const result: ChartGridLine[] = []
+    const usedKeys = new Set<string>()
 
     for (const tick of context.getTickListY()) {
+      if (hideBottomEdge && this.isBottomEdge(tick.position)) {
+        continue
+      }
+
       result.push({
-        key: `tick-y-${tick.value}`,
+        key: this.getUniqueKey(`tick-y-${tick.value}`, usedKeys),
         x1: '0%',
         x2: '100%',
         y1: tick.value,
@@ -92,8 +91,12 @@ export class ChartGridLines {
     for (const line of customLines) {
       const coordinate = context.toCoordinateItem({ x: 0, y: line.y })
 
+      if (hideBottomEdge && this.isBottomEdge(coordinate.percentNumberY)) {
+        continue
+      }
+
       result.push({
-        key: `custom-y-${line.name}`,
+        key: this.getUniqueKey(`custom-y-${line.name}`, usedKeys),
         x1: '0%',
         x2: '100%',
         y1: coordinate.percentY,
@@ -111,6 +114,26 @@ export class ChartGridLines {
       ...this.linesY.value
     ]
   })
+
+  /**
+   * Effective SVG viewBox attribute.
+   *
+   * Эффективный атрибут SVG viewBox.
+   * @returns SVG viewBox string / строка SVG viewBox
+   */
+  get viewBox(): string {
+    return this.context().getViewBox()
+  }
+
+  /**
+   * Effective SVG stroke width scaled by resolution multiplier.
+   *
+   * Эффективная толщина линии SVG с учётом множителя разрешения.
+   * @returns stroke width / толщина линии
+   */
+  get strokeWidth(): number {
+    return 1 / this.context().getResolution()
+  }
 
   /**
    * Checks whether vertical (X) grid lines should be rendered.
@@ -134,5 +157,58 @@ export class ChartGridLines {
     const mode = this.context().getGridVisibility()
 
     return mode === 'all' || mode === 'y'
+  }
+
+  /**
+   * Checks whether the resolved SVG viewport has positive dimensions suitable for a viewBox attribute.
+   *
+   * Проверяет, имеет ли вычисленная область SVG положительные размеры для атрибута viewBox.
+   * @returns true when width and height are greater than zero / true, если ширина и высота больше нуля
+   */
+  hasViewBox(): boolean {
+    const context = this.context()
+
+    return context.getWidth() > 0 && context.getHeight() > 0
+  }
+
+  /**
+   * Checks whether a vertical percentage coordinate lies on the bottom SVG edge (100%)
+   * where the baseline border is rendered.
+   *
+   * Проверяет, находится ли вертикальная процентная координата на нижней границе SVG (100%),
+   * где отображается базовая линия.
+   * @param position vertical coordinate percentage / вертикальная координата в процентах
+   * @returns true when position is effectively 100% / true, если координата равна 100%
+   */
+  private isBottomEdge(position: number): boolean {
+    return Math.abs(position - 100) < 1e-6
+  }
+
+  /**
+   * Returns a unique VNode key by appending a numeric suffix when a collision occurs.
+   *
+   * Возвращает уникальный ключ VNode, добавляя числовой суффикс при совпадении ключей.
+   * @param baseKey preferred key string / предпочтительный базовый ключ
+   * @param usedKeys set of keys already emitted in the current axis / набор уже использованных ключей оси
+   * @returns unique key string / уникальная строка ключа
+   */
+  private getUniqueKey(baseKey: string, usedKeys: Set<string>): string {
+    if (!usedKeys.has(baseKey)) {
+      usedKeys.add(baseKey)
+
+      return baseKey
+    }
+
+    let duplicateIndex = 1
+    let candidate = `${baseKey}-${duplicateIndex}`
+
+    while (usedKeys.has(candidate)) {
+      duplicateIndex++
+      candidate = `${baseKey}-${duplicateIndex}`
+    }
+
+    usedKeys.add(candidate)
+
+    return candidate
   }
 }

@@ -1,0 +1,20 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `autoplayChange`
+
+Вызывается при каждом переходе состояния автовоспроизведения между запуском и паузой.
+
+**Параметры:**
+
+- `playing: boolean` — `true`, когда автовоспроизведение активно, `false` при паузе или остановке
+
+<Source
+    code={`
+<Carousel
+  :list="slides"
+  autoplay
+  @autoplay-change="(playing) => console.log(playing)"
+/>
+  `}
+    language="html"
+/>

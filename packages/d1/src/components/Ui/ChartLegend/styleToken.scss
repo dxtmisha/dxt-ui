@@ -11,17 +11,16 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-chartLegend-gap: var(--d1-sys-spacing-xs);
-    --d1-chartLegend-paddingY: var(--d1-sys-spacing-xs);
-    --d1-chartLegend-itemGap: var(--d1-sys-spacing-xs);
-    --d1-chartLegend-itemPaddingStart: var(--d1-sys-spacing-xs);
-    --d1-chartLegend-itemPaddingEnd: var(--d1-sys-spacing-xs);
-    --d1-chartLegend-itemPaddingY: var(--d1-sys-spacing-x);
-    --d1-chartLegend-colorSize: var(--d1-sys-spacing-xs);
+    gap: var(--d1-sys-spacing-xs);
     
-    @include ui.paletteVar(#{var(--d1-sys-palette-primary)});
+    @include ui.paddingY(#{var(--d1-sys-spacing-xs)});
     
     &__item {
+      gap: var(--d1-sys-spacing-xs);
+      
+      @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
       
@@ -33,9 +32,15 @@
       @include ui.hover('.d1-chartLegend') {
         @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
       }
+      
+      @include ui.active('.d1-chartLegend') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
+      }
     }
     
     &__color {
+      @include ui.circle(#{var(--d1-sys-spacing-xs)});
+      
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
     }
     

@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `reachTop`
+
+Event emitted when the top sentinel triggers a shift to the previous page (`direction: 'previous'`).
+
+**Parameters:**
+- `event: MotionScrollEvent` — transition payload containing `{ page: number, previousPage: number, direction: 'previous' }`
+
+<Source
+    code={`
+<script setup>
+const handleReachTop = (event) => {
+  console.log('Reached top boundary, new page:', event.page)
+}
+</script>
+
+<template>
+  <MotionScroll @reach-top="handleReachTop">
+    <div>Scrollable content</div>
+  </MotionScroll>
+</template>
+  `}
+    language="html"
+/>

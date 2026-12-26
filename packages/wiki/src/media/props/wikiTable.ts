@@ -142,5 +142,65 @@ export const wikiTable: StorybookArgsToList = {
     ...(wikiList['list.selected'] as StorybookArgsToItem),
     isDemo: false,
     hide: true
+  },
+  'table.virtualChunkSize': {
+    type: StorybookControl.number,
+    options: {
+      category: StorybookCategory.technical,
+      type: 'number',
+      description: {
+        en: 'Row step quantization for virtual scroll window updates',
+        ru: 'Шаг квантования строк при обновлении окна виртуализации'
+      }
+    },
+    hide: true
+  },
+  'table.virtualInitialCount': {
+    type: StorybookControl.number,
+    options: {
+      category: StorybookCategory.technical,
+      type: 'number',
+      description: {
+        en: 'Number of rows rendered initially during SSR and before first DOM measurement',
+        ru: 'Количество строк, рендерящихся изначально в SSR и до первого замера DOM'
+      }
+    },
+    hide: true
+  },
+  'table.virtualMinCount': {
+    type: StorybookControl.number,
+    options: {
+      category: StorybookCategory.technical,
+      type: 'number',
+      description: {
+        en: 'Minimum mounted rows after real heights are measured in the browser',
+        ru: 'Минимальное число смонтированных строк после измерения реальных высот в браузере'
+      }
+    },
+    hide: true
+  },
+  'table.virtualOverscan': {
+    type: StorybookControl.number,
+    options: {
+      category: StorybookCategory.technical,
+      type: 'number',
+      description: {
+        en: 'Vertical overscan buffer in pixels above and below the viewport',
+        ru: 'Вертикальный буфер предзагрузки в пикселях сверху и снизу вьюпорта'
+      }
+    },
+    hide: true
+  },
+  'table.virtualThreshold': {
+    type: StorybookControl.number,
+    options: {
+      category: StorybookCategory.technical,
+      type: 'number',
+      description: {
+        en: 'Row count above which viewport virtualization activates',
+        ru: 'Порог количества строк, выше которого включается оконная виртуализация'
+      }
+    },
+    hide: true
   }
 }

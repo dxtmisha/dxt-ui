@@ -127,7 +127,7 @@ export class ChartGrid extends DesignLogicAbstract<
     const context = this.i('context')
 
     return {
-      [this.naming.getStatusClass('dashed')]: context.isDashed(),
+      [this.naming.getStatusClass('lineStyle', context.getGridLineStyle())]: true,
       [this.naming.getStatusClass('showBaseline')]: context.isBaseline()
     }
   }

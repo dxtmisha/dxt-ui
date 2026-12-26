@@ -11,25 +11,60 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-chartSeriesBar-color: var(--d1-sys-palette-primary);
     --d1-chartSeriesBar-gap: var(--d1-sys-spacing-md);
     --d1-chartSeriesBar-itemGap: var(--d1-ref-spacing-2px);
+    --d1-chartSeriesBar-maxSize: var(--d1-ref-spacing-8);
     --d1-chartSeriesBar-borderRadius: var(--d1-sys-rounded-sm);
     --d1-chartSeriesBar-floatingInset: var(--d1-ref-spacing-2px);
-    --d1-chartSeriesBar-labelBackground: var(--d1-sys-palette-surface);
-    --d1-chartSeriesBar-labelColor: var(--d1-sys-palette-onSurface);
-    --d1-chartSeriesBar-labelPaddingX: var(--d1-sys-spacing-x);
     --d1-chartSeriesBar-labelOffset: var(--d1-sys-spacing-x);
-    --d1-chartSeriesBar-labelRadius: var(--d1-sys-rounded-sm);
     
-    @include ui.paletteVar(#{var(--d1-sys-palette-primary)});
+    &__item {
+      @include ui.fillOpacity(#{var(--d1-ref-opacity-88)});
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+      
+      &--focus {
+        @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.fill('init');
+      }
+    }
+    
+    &__connector {
+      @include ui.fillOpacity(#{var(--d1-ref-opacity-48)});
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+    }
     
     &__label {
+      @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+      
       font-family: var(--d1-sys-font-family-basic), sans-serif;
       @include ui.fontSize(#{var(--d1-sys-font-size-x)});
       font-weight: var(--d1-sys-font-weight-medium);
       @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
       letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      
+      border-radius: var(--d1-sys-rounded-sm);
+    }
+    
+    &--variant {
+      &--subtle {
+        & .d1-chartSeriesBar__item {
+          @include ui.fillOpacity(#{var(--d1-ref-opacity-24)}); @include ui.fill('init');
+          
+          &--focus {
+            @include ui.fillOpacity(#{var(--d1-ref-opacity-64)}); @include ui.fill('init');
+          }
+        }
+      }
+    }
+    
+    &.d1-chartSeriesBar--coloredLabel {
+      & .d1-chartSeriesBar__label {
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
     }
   }
   // :style [!] System label / Системная метка

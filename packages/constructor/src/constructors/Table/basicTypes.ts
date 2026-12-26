@@ -1,8 +1,15 @@
-import type { ConstrStyles } from '@dxtmisha/functional'
+import type { ConstrStyles, SearchItem } from '@dxtmisha/functional'
 
 import type { TableHeaderItemPropsBasic } from '../TableHeaderItem'
 import type { TableItemPropsBasic } from '../TableItem'
 import type { TableRecordValue } from '../TableRecord'
+
+/**
+ * Type describing a table row item: cell props combined with arbitrary column keys.
+ *
+ * Тип, описывающий элемент строки таблицы: свойства ячейки и произвольные ключи колонок.
+ */
+export type TableRowItem = TableItemPropsBasic & SearchItem
 
 /**
  * Type describing col element attributes for colgroup.
@@ -101,6 +108,18 @@ export type TableVirtualRowBlock = {
   index: number
   /** Row data record / Объект данных строки */
   item: unknown
+}
+
+/**
+ * Row range joined by `rowspan` cells that virtualization mounts as a whole.
+ *
+ * Диапазон строк, связанных ячейками `rowspan`, который виртуализация монтирует целиком.
+ */
+export type TableVirtualGroup = {
+  /** Index of the first row of the group / Индекс первой строки группы */
+  start: number
+  /** Index of the last row of the group / Индекс последней строки группы */
+  end: number
 }
 
 /**

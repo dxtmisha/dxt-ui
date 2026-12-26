@@ -174,8 +174,8 @@ export const TextareaAutosizeEventsAndExpose: Story = {
 
     await step('Update reactive value prop and verify DOM and getValue()', async () => {
       await userEvent.click(canvas.getByRole('button', { name: 'Set reactive value' }))
-      await waitFor(async () => {
-        await expect(textarea?.value).toBe('Programmatic text')
+      await waitFor(() => {
+        expect(textarea?.value).toBe('Programmatic text')
       })
       await userEvent.click(canvas.getByRole('button', { name: 'Read getValue' }))
       await expect(canvas.getByTestId('autosize-expose-output')).toHaveTextContent('Programmatic text')
@@ -223,8 +223,8 @@ export const TextareaAutosizeTestAttributesAndStates: Story = {
 
     const clones = canvasElement.querySelectorAll<HTMLElement>('.d1-textareaAutosize__clone')
     await expect(clones.length).toBe(3)
-    clones.forEach(async (clone) => {
-      await expect(clone).toHaveAttribute('aria-hidden', 'true')
+    clones.forEach((clone) => {
+      expect(clone).toHaveAttribute('aria-hidden', 'true')
     })
 
     // 1. rows, cols, maxlength, placeholder, custom data attr

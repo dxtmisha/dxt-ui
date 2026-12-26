@@ -4,7 +4,8 @@ import type {
   ChartAxisDirection,
   ChartExpose,
   ChartFocusItem,
-  ChartLegendItem
+  ChartLegendItem,
+  ChartLineStyle
 } from '@dxtmisha/constructor/Chart'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import {
@@ -31,7 +32,8 @@ const showSeriesB = ref<boolean>(true)
 const direction = ref<ChartAxisDirection>('x')
 const isCompact = ref<boolean>(false)
 const isDisabled = ref<boolean>(false)
-const isDashed = ref<boolean>(false)
+const gridLineStyle = ref<ChartLineStyle>('solid')
+const gridLineStyles: readonly ChartLineStyle[] = ['solid', 'dashed', 'dotted']
 const isGroupTooltip = ref<boolean>(true)
 const useUpdatedData = ref<boolean>(false)
 
@@ -57,7 +59,7 @@ const onResetPlayground = (): void => {
   direction.value = 'x'
   isCompact.value = false
   isDisabled.value = false
-  isDashed.value = false
+  gridLineStyle.value = 'solid'
   isGroupTooltip.value = true
   useUpdatedData.value = false
   chartRef.value?.clearFocus()
@@ -116,11 +118,11 @@ const onClearFocus = (): void => {
         @click="isDisabled = !isDisabled"
       />
       <D1Button
-        data-testid="demo-chart-toggle-dashed"
+        data-testid="demo-chart-toggle-grid-line-style"
         size="sm"
         outline
-        :label="`Dashed: ${isDashed ? 'ON' : 'OFF'}`"
-        @click="isDashed = !isDashed"
+        :label="`Grid Line: ${gridLineStyle}`"
+        @click="gridLineStyle = gridLineStyles[(gridLineStyles.indexOf(gridLineStyle) + 1) % gridLineStyles.length]"
       />
       <D1Button
         data-testid="demo-chart-toggle-group-tooltip"
@@ -181,7 +183,7 @@ const onClearFocus = (): void => {
       :direction="direction"
       :compact="isCompact"
       :disabled="isDisabled"
-      :dashed="isDashed"
+      :grid-line-style="gridLineStyle"
       :group-tooltip="isGroupTooltip"
       :grid-lines="chartGridLinesFull"
       :tick-count-x="0"
@@ -190,7 +192,7 @@ const onClearFocus = (): void => {
       @legend-select="onLegendSelect"
     >
       <template #grid>
-        <D1ChartGrid :dashed="isDashed"/>
+        <D1ChartGrid :line-style="gridLineStyle"/>
       </template>
       <D1ChartSeriesBar
         v-if="showSeriesB"
@@ -235,11 +237,11 @@ const onClearFocus = (): void => {
       data-testid="demo-chart-prop-override"
       aria-label="Chart with child grid overriding solid grid context to dashed without bottom border"
       :data="[{ name: 'override', label: 'Revenue', palette: 'blue', data: chartCompactData }]"
-      :dashed="false"
+      grid-line-style="solid"
       show-baseline
     >
       <template #grid>
-        <D1ChartGrid dashed :show-baseline="false"/>
+        <D1ChartGrid line-style="dashed" :show-baseline="false"/>
       </template>
     </D1Chart>
   </D1Group>
@@ -254,7 +256,7 @@ const onClearFocus = (): void => {
             :height="200"
             :tick-count-x="4"
             :tick-count-y="4"
-            dashed
+            line-style="dashed"
           />
           <D1ChartSeriesLine
             data-testid="demo-chart-standalone-line"

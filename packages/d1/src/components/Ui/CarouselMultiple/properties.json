@@ -1,0 +1,14 @@
+{
+  "main": "{d.carouselMultiple}",
+  "gap": "{sys.spacing.md}",
+  "peek": "{ref.spacing.10}",
+  "controlsInset": "{sys.spacing.sm}",
+  "controlsGap": "{sys.spacing.xs}",
+  "paddingInline": "{?layout.marginX}",
+  "#track": {
+    "focus-visible": {
+      "outline": "{outline.md}"
+    }
+  },
+  "@@palette": "{palette}"
+}

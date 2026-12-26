@@ -11,13 +11,16 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-chartGrid-strokeColor: var(--d1-sys-palette-onSurface);
-    --d1-chartGrid-strokeOpacity: var(--d1-sys-opacity-border);
-    --d1-chartGrid-borderColor: var(--d1-sys-palette-outline);
-    --d1-chartGrid-borderWidth: var(--d1-sys-spacing-outline);
+    &__line {
+      @include ui.stroke(#{var(--d1-sys-palette-onSurface)});
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-border)});
+    }
     
     &--showBaseline {
-      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)}); @include ui.borderColor('init');
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-bottom-width: var(--d1-sys-spacing-outline);
+      border-bottom-style: solid;
     }
   }
   // :style [!] System label / Системная метка

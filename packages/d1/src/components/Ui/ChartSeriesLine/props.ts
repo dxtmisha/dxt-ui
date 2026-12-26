@@ -4,6 +4,7 @@ export const propsValues = {
   // :values [!] System label / Системная метка
   variant: ['default', 'muted', 'ghost', 'subtle', 'solid'],
   lineSize: ['sm', 'md', 'lg', 'xl'],
+  lineStyle: ['solid', 'dashed', 'dotted'],
   curve: ['smooth', 'linear'],
   palette: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black']
   // :values [!] System label / Системная метка
@@ -13,7 +14,7 @@ type PropsToken = {
   // :type [!] System label / Системная метка
   variant?: 'default' | 'muted' | 'ghost' | 'subtle' | 'solid'
   lineSize?: 'sm' | 'md' | 'lg' | 'xl'
-  dashed?: boolean
+  lineStyle?: 'solid' | 'dashed' | 'dotted'
   mutedStroke?: boolean
   curve?: 'smooth' | 'linear'
   palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black'
@@ -34,6 +35,7 @@ export const defaults: Record<never, never> = {
     // :default [!] System label / Системная метка
     variant: 'default',
     lineSize: 'md',
+    lineStyle: 'solid',
     curve: 'smooth'
     // :default [!] System label / Системная метка
   }

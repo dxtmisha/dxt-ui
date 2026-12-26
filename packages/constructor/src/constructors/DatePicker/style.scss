@@ -1,0 +1,72 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinDatePicker {
+  @include ui.flexStretchY;
+  @include ui.fluid;
+
+  &__bars {
+    @include ui.fluid;
+  }
+
+  &__header {
+    @include ui.flexBetween;
+    @include ui.fluid;
+  }
+
+  &__headerInfo {
+    @include ui.flexStretchY;
+    @include ui.flexDynamicText;
+  }
+
+  &__headerTitle {
+    @include ui.fluid;
+  }
+
+  &__headerValue {
+    @include ui.flexX;
+    @include ui.fluid;
+  }
+
+  &__headerPlaceholder,
+  &__headerSeparator {
+    @include ui.textSelectNone;
+  }
+
+  &__headerAction {
+    flex-shrink: 0;
+  }
+
+  &__body {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+
+    position: relative;
+  }
+
+  &__calendar {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+  }
+
+  &__inputs {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+  }
+
+  &__input {
+    @include ui.fluid;
+  }
+
+  &__actions {
+    @include ui.flexX;
+    @include ui.justifyContent(flex-end);
+    @include ui.fluid;
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
+  }
+}

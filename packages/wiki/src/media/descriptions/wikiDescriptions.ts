@@ -19,10 +19,12 @@ import { wikiDescriptionsBullet } from './wikiDescriptionsBullet'
 import { wikiDescriptionsBulletItem } from './wikiDescriptionsBulletItem'
 import { wikiDescriptionsButton } from './wikiDescriptionsButton'
 import { wikiDescriptionsButtonGroup } from './wikiDescriptionsButtonGroup'
+import { wikiDescriptionsCarousel } from './wikiDescriptionsCarousel'
 import { wikiDescriptionsCarouselItem } from './wikiDescriptionsCarouselItem'
 import { wikiDescriptionsCarouselPagination } from './wikiDescriptionsCarouselPagination'
 import { wikiDescriptionsCarouselPaginationItem } from './wikiDescriptionsCarouselPaginationItem'
 import { wikiDescriptionsCell } from './wikiDescriptionsCell'
+import { wikiDescriptionsChartGrid } from './wikiDescriptionsChartGrid'
 import { wikiDescriptionsCheckbox } from './wikiDescriptionsCheckbox'
 import { wikiDescriptionsChip } from './wikiDescriptionsChip'
 import { wikiDescriptionsChipGroup } from './wikiDescriptionsChipGroup'
@@ -81,6 +83,7 @@ import { wikiDescriptionsModal } from './wikiDescriptionsModal'
 import { wikiDescriptionsMotionAxis } from './wikiDescriptionsMotionAxis'
 import { wikiDescriptionsMotionFade } from './wikiDescriptionsMotionFade'
 import { wikiDescriptionsMotionFlip } from './wikiDescriptionsMotionFlip'
+import { wikiDescriptionsMotionScroll } from './wikiDescriptionsMotionScroll'
 import { wikiDescriptionsMotionSticky } from './wikiDescriptionsMotionSticky'
 import { wikiDescriptionsMotionTransform } from './wikiDescriptionsMotionTransform'
 import { wikiDescriptionsNavigationItem } from './wikiDescriptionsNavigationItem'
@@ -151,10 +154,12 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsBulletItem,
   wikiDescriptionsButton,
   wikiDescriptionsButtonGroup,
+  wikiDescriptionsCarousel,
   wikiDescriptionsCarouselItem,
   wikiDescriptionsCarouselPagination,
   wikiDescriptionsCarouselPaginationItem,
   wikiDescriptionsCell,
+  wikiDescriptionsChartGrid,
   wikiDescriptionsCheckbox,
   wikiDescriptionsChip,
   wikiDescriptionsChipGroup,
@@ -213,6 +218,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsMotionAxis,
   wikiDescriptionsMotionFade,
   wikiDescriptionsMotionFlip,
+  wikiDescriptionsMotionScroll,
   wikiDescriptionsMotionSticky,
   wikiDescriptionsMotionTransform,
   wikiDescriptionsNavigationItem,

@@ -13,9 +13,9 @@ import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const isPercent = ref<boolean>(false)
-const maxQuantity = ref<number>(10)
-const minWidth = ref<number>(34)
-const gapWidth = ref<number>(8)
+const maxItems = ref<number>(10)
+const minBarWidth = ref<number>(34)
+const barGap = ref<number>(8)
 const isMounted = ref<boolean>(true)
 </script>
 
@@ -37,7 +37,7 @@ const isMounted = ref<boolean>(true)
               data-testid="demo-chart-bar-simple-percent"
               aria-label="Percentage mode simple bar chart"
               :data="chartBarSimpleItems"
-              is-label-value-percent
+              show-percent
             />
           </D1GridItem>
         </D1Grid>
@@ -55,89 +55,89 @@ const isMounted = ref<boolean>(true)
           <D1Button
             data-testid="demo-bar-simple-max-3"
             size="sm"
-            :primary="maxQuantity === 3"
-            :outline="maxQuantity !== 3"
-            label="maxQuantity: 3"
-            @click="maxQuantity = 3"
+            :primary="maxItems === 3"
+            :outline="maxItems !== 3"
+            label="maxItems: 3"
+            @click="maxItems = 3"
           />
           <D1Button
             data-testid="demo-bar-simple-max-5"
             size="sm"
-            :primary="maxQuantity === 5"
-            :outline="maxQuantity !== 5"
-            label="maxQuantity: 5"
-            @click="maxQuantity = 5"
+            :primary="maxItems === 5"
+            :outline="maxItems !== 5"
+            label="maxItems: 5"
+            @click="maxItems = 5"
           />
           <D1Button
             data-testid="demo-bar-simple-max-10"
             size="sm"
-            :primary="maxQuantity === 10"
-            :outline="maxQuantity !== 10"
-            label="maxQuantity: 10"
-            @click="maxQuantity = 10"
+            :primary="maxItems === 10"
+            :outline="maxItems !== 10"
+            label="maxItems: 10"
+            @click="maxItems = 10"
           />
           <D1Button
-            data-testid="demo-bar-simple-min-width-34"
+            data-testid="demo-bar-simple-min-bar-width-34"
             size="sm"
-            :primary="minWidth === 34"
-            :outline="minWidth !== 34"
-            label="minWidth: 34"
-            @click="minWidth = 34"
+            :primary="minBarWidth === 34"
+            :outline="minBarWidth !== 34"
+            label="minBarWidth: 34"
+            @click="minBarWidth = 34"
           />
           <D1Button
-            data-testid="demo-bar-simple-min-width-80"
+            data-testid="demo-bar-simple-min-bar-width-80"
             size="sm"
-            :primary="minWidth === 80"
-            :outline="minWidth !== 80"
-            label="minWidth: 80"
-            @click="minWidth = 80"
+            :primary="minBarWidth === 80"
+            :outline="minBarWidth !== 80"
+            label="minBarWidth: 80"
+            @click="minBarWidth = 80"
           />
           <D1Button
-            data-testid="demo-bar-simple-min-width-140"
+            data-testid="demo-bar-simple-min-bar-width-140"
             size="sm"
-            :primary="minWidth === 140"
-            :outline="minWidth !== 140"
-            label="minWidth: 140"
-            @click="minWidth = 140"
+            :primary="minBarWidth === 140"
+            :outline="minBarWidth !== 140"
+            label="minBarWidth: 140"
+            @click="minBarWidth = 140"
           />
           <D1Button
             data-testid="demo-bar-simple-gap-4"
             size="sm"
-            :primary="gapWidth === 4"
-            :outline="gapWidth !== 4"
-            label="gapWidth: 4"
-            @click="gapWidth = 4"
+            :primary="barGap === 4"
+            :outline="barGap !== 4"
+            label="barGap: 4"
+            @click="barGap = 4"
           />
           <D1Button
             data-testid="demo-bar-simple-gap-8"
             size="sm"
-            :primary="gapWidth === 8"
-            :outline="gapWidth !== 8"
-            label="gapWidth: 8"
-            @click="gapWidth = 8"
+            :primary="barGap === 8"
+            :outline="barGap !== 8"
+            label="barGap: 8"
+            @click="barGap = 8"
           />
           <D1Button
             data-testid="demo-bar-simple-gap-16"
             size="sm"
-            :primary="gapWidth === 16"
-            :outline="gapWidth !== 16"
-            label="gapWidth: 16"
-            @click="gapWidth = 16"
+            :primary="barGap === 16"
+            :outline="barGap !== 16"
+            label="barGap: 16"
+            @click="barGap = 16"
           />
         </DemoFlex>
         <D1ChartBarSimple
           data-testid="demo-chart-bar-simple-interactive"
           aria-label="Interactive simple bar chart"
           :data="chartBarSimpleOverflowItems"
-          :is-label-value-percent="isPercent"
-          :max-quantity="maxQuantity"
-          :min-width="minWidth"
-          :gap-width="gapWidth"
+          :show-percent="isPercent"
+          :max-items="maxItems"
+          :min-bar-width="minBarWidth"
+          :bar-gap="barGap"
         />
         <DemoValue
           data-testid="demo-chart-bar-simple-state"
           label="State"
-          :value="{ isPercent, maxQuantity, minWidth, gapWidth }"
+          :value="{ isPercent, maxItems, minBarWidth, barGap }"
         />
       </D1Group>
 

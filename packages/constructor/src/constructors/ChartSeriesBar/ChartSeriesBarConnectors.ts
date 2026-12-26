@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import type { DesignName } from '@dxtmisha/functional'
 
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
 import type { ChartSeriesBarConnectorItem, ChartSeriesBarItem } from './basicTypes'
@@ -16,11 +17,13 @@ export class ChartSeriesBarConnectors {
    *
    * Конструктор для ChartSeriesBarConnectors.
    * @param props component properties / свойства компонента
+   * @param naming component naming helper / помощник именования компонента
    * @param context lazy getter for ChartContextInclude / ленивый геттер для ChartContextInclude
    * @param barItems lazy getter for ChartSeriesBarItems / ленивый геттер для ChartSeriesBarItems
    */
   constructor(
     protected readonly props: Readonly<ChartSeriesBarProps>,
+    protected readonly naming: DesignName,
     protected readonly context: () => ChartContextInclude,
     protected readonly barItems: () => ChartSeriesBarItems
   ) {}
@@ -47,8 +50,8 @@ export class ChartSeriesBarConnectors {
     const bars = this.barItems().items.value
     const width = context.getWidth()
     const height = context.getHeight()
-    const shiftVar = 'var(--chart-series-bar-connector-shift, 0px)'
-    const endVar = 'var(--chart-series-bar-connector-end, 0px)'
+    const shiftVar = `var(${this.naming.getStyle('connectorShift')}, 0px)`
+    const endVar = `var(${this.naming.getStyle('connectorEnd')}, 0px)`
     const polygons = `0,0 ${width},0 ${width},${height} 0,${height}`
     const result: ChartSeriesBarConnectorItem[] = []
     let previousBar: ChartSeriesBarItem | undefined

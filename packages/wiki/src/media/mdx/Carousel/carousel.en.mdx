@@ -1,0 +1,47 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Carousel` component is a single-slide media and content carousel powered by native CSS Scroll Snap instead of legacy JavaScript transforms.
+
+It coordinates a scrollable track, keyboard navigation (arrow keys, Home, End with RTL and vertical awareness), pointer drag-to-scroll for desktop mice, mouse wheel conversion, resumable autoplay, navigation arrows, pagination indicators, and WAI-ARIA carousel semantics.
+
+**Key features:**
+
+- **Native CSS Scroll Snap:** Smooth, hardware-accelerated snapping controlled by `snap`, `snapAlign`, and `snapStop`
+- **Dual Content Modes:** Render slides declaratively from `list` or compose custom slide markup inside the `default` slot
+- **Navigation & Pagination:** Configurable `arrowsPosition`, `paginationPosition`, `hideDisabledArrows`, `hideArrowsIfFit`, and `showPagination`
+- **Resumable Autoplay:** Supports boolean/millisecond `autoplay`, `autoplayDelay`, `autoplayDirection`, `loop`, and pause rules for hover, focus, interaction, hidden tabs, and `prefers-reduced-motion`
+- **Desktop Drag & Wheel:** Optional mouse drag-to-scroll (`drag`) and vertical-to-horizontal wheel scrolling (`wheel`)
+- **Accessibility:** `role="region"`, `aria-roledescription="carousel"`, dynamic `aria-live`, `aria-controls`, IME-safe keyboard navigation, and optional `hideUnselected`
+
+**Common use cases:**
+
+- Hero banners and featured media showcases
+- Product galleries with one slide per viewport
+- Onboarding walkthroughs and promotional slide decks
+- Vertical story feeds and keyboard-accessible content viewers
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const selected = ref(1)
+const slides = [
+  { image: '/slide-1.jpg', imageAttrs: { alt: 'First slide' } },
+  { image: '/slide-2.jpg', imageAttrs: { alt: 'Second slide' } },
+  { image: '/slide-3.jpg', imageAttrs: { alt: 'Third slide' } }
+]
+</script>
+
+<template>
+  <Carousel
+    v-model:selected="selected"
+    :list="slides"
+    loop
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> Carousel combines modern native CSS Scroll Snap performance with full keyboard, screen-reader, autoplay, and imperative navigation support.

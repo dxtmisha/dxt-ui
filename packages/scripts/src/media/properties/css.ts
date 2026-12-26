@@ -528,14 +528,20 @@ export const cssScrolls: string[] = [
 
 export const cssSVG: string[] = [
   'fill', // атрибут представления, который определяет цвет, используемые для рисования элемента
+  'fill-opacity', // mixin
+  'palette-fill', // mixin
   'paint-order', // позволяет вам контролировать порядок, в котором отрисовываются заливка и обводка
 
   'stroke',
   'stroke-width',
   'stroke-opacity',
+  'palette-stroke', // mixin
   'stroke-dasharray',
   'stroke-dashoffset',
   'stroke-linecap',
+
+  'stop-color',
+  'stop-opacity',
 
   'flood-color', // указывает, какой цвет использовать для заливки текущей подобласти примитива фильтра
   'flood-opacity', // указывает значение непрозрачности, которое будет использоваться в текущей подобласти примитива фильтра

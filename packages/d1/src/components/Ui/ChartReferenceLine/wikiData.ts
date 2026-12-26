@@ -10,6 +10,7 @@ const propsNames: StorybookProps = [
   { name: 'gridLines', type: 'ChartGridLineList' },
   { name: 'height', type: 'number' },
   { name: 'label', type: 'string' },
+  { name: 'lineStyle', type: 'string', option: ['solid', 'dashed', 'dotted'] },
   { name: 'maxX', type: 'number' },
   { name: 'maxY', type: 'number' },
   { name: 'minX', type: 'number' },

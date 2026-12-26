@@ -3,7 +3,7 @@ import type { ChartScalePropsInclude, ChartVisibilityAxis } from '../../types/ch
 /** ChartGrid design token properties / Свойства дизайн-токенов ChartGrid */
 type ChartGridPropsToken = {
   // :type [!] System label / Системная метка
-  dashed?: boolean
+  lineStyle?: 'solid' | 'dashed' | 'dotted'
   showBaseline?: boolean
   // :type [!] System label / Системная метка
 }
@@ -27,7 +27,6 @@ export type ChartGridProps = ChartGridPropsBasic & ChartGridPropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsChartGrid = {
-  dashed: undefined,
   showBaseline: undefined,
   stackedX: undefined,
   stackedY: undefined,

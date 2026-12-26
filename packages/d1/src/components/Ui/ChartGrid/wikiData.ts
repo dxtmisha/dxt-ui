@@ -5,10 +5,10 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
-  { name: 'dashed', type: 'boolean' },
   { name: 'gridLines', type: 'ChartGridLineList' },
   { name: 'gridVisibility', type: 'string', option: ['all', 'x', 'y', 'none'] },
   { name: 'height', type: 'number' },
+  { name: 'lineStyle', type: 'string', option: ['solid', 'dashed', 'dotted'] },
   { name: 'maxX', type: 'number' },
   { name: 'maxY', type: 'number' },
   { name: 'minX', type: 'number' },

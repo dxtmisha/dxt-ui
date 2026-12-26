@@ -17,7 +17,14 @@
 @forward "../constructors/BulletItem/style";
 @forward "../constructors/Button/style";
 @forward "../constructors/ButtonGroup/style";
+@forward "../constructors/Calendar/style";
+@forward "../constructors/CalendarItem/style";
+@forward "../constructors/CalendarMultiple/style";
+@forward "../constructors/CalendarSelect/style";
+@forward "../constructors/CalendarWeekdays/style";
+@forward "../constructors/Carousel/style";
 @forward "../constructors/CarouselItem/style";
+@forward "../constructors/CarouselMultiple/style";
 @forward "../constructors/CarouselPagination/style";
 @forward "../constructors/CarouselPaginationItem/style";
 @forward "../constructors/Cell/style";
@@ -42,6 +49,7 @@
 @forward "../constructors/ComponentOutlet/style";
 @forward "../constructors/Container/style";
 @forward "../constructors/CropArea/style";
+@forward "../constructors/DatePicker/style";
 @forward "../constructors/Dialog/style";
 @forward "../constructors/Divider/style";
 @forward "../constructors/DraggableWrapper/style";
@@ -66,6 +74,7 @@
 @forward "../constructors/Input/style";
 @forward "../constructors/InputCode/style";
 @forward "../constructors/InputCodeItem/style";
+@forward "../constructors/InputDate/style";
 @forward "../constructors/InputFile/style";
 @forward "../constructors/InputFileDropzone/style";
 @forward "../constructors/InputFileItem/style";
@@ -89,6 +98,7 @@
 @forward "../constructors/MotionAxis/style";
 @forward "../constructors/MotionFade/style";
 @forward "../constructors/MotionFlip/style";
+@forward "../constructors/MotionScroll/style";
 @forward "../constructors/MotionSticky/style";
 @forward "../constructors/MotionTransform/style";
 @forward "../constructors/NavigationItem/style";

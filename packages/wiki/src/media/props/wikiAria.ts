@@ -34,6 +34,17 @@ export const wikiAria: StorybookArgsToList = {
     },
     hide: true
   },
+  ariaInvalid: {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.aria,
+      description: {
+        en: 'Marks the control value as invalid for assistive technologies',
+        ru: 'Отмечает значение элемента управления как некорректное для вспомогательных технологий'
+      }
+    },
+    hide: true
+  },
   ariaLabel: {
     type: StorybookControl.text,
     options: {
@@ -102,6 +113,30 @@ export const wikiAria: StorybookArgsToList = {
       description: {
         en: 'Defines the role of the element for accessibility',
         ru: 'Определяет роль элемента для доступности'
+      }
+    },
+    hide: true
+  },
+  roleBody: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.aria,
+      type: 'string',
+      description: {
+        en: 'Defines the ARIA role of the body element',
+        ru: 'Определяет ARIA-роль элемента тела'
+      }
+    },
+    hide: true
+  },
+  roleHead: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.aria,
+      type: 'string',
+      description: {
+        en: 'Defines the ARIA role of the header element',
+        ru: 'Определяет ARIA-роль элемента заголовка'
       }
     },
     hide: true

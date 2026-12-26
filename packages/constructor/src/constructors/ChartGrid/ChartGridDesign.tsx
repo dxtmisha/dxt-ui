@@ -78,7 +78,7 @@ export class ChartGridDesign<
   readonly renderSvg = (): VNode[] => {
     const linesController = this.item.i('lines')
     const lineItems = linesController.items.value
-    const strokeWidth = linesController.strokeWidth.value
+    const strokeWidth = linesController.strokeWidth
     const lineClass = this.classes?.value.line
 
     return [
@@ -86,13 +86,12 @@ export class ChartGridDesign<
         'svg',
         {
           class: this.classes?.value.svg,
-          viewBox: linesController.viewBox.value,
+          viewBox: linesController.hasViewBox() ? linesController.viewBox : undefined,
           preserveAspectRatio: 'none'
         },
         lineItems.map(line => h('line', {
           'key': line.key,
           'class': lineClass,
-          'stroke-linecap': 'round',
           'stroke-width': strokeWidth,
           'x1': line.x1,
           'x2': line.x2,

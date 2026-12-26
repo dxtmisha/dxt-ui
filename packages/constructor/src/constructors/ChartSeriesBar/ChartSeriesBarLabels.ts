@@ -34,7 +34,7 @@ export class ChartSeriesBarLabels {
       return []
     }
 
-    const seriesCount = this.barItems().seriesCount.value
+    const seriesCount = this.barItems().seriesCount
 
     if (seriesCount > 1 && !this.props.overlaid) {
       return []

@@ -93,6 +93,17 @@ export type ModelEmitsOpen<Value = boolean> = {
 }
 
 /**
+ * Event signatures for model page updates/
+ * Сигнатуры событий для обновления страницы модели
+ */
+export type ModelEmitsPage<Value = number> = {
+  /** Update page event/ Событие обновления страницы */
+  'update:page': [value: Value]
+  /** Update model page event/ Событие обновления страницы модели */
+  'update:modelPage': [value: Value]
+}
+
+/**
  * Event signatures for model selected updates/
  * Сигнатуры событий для обновления выбранного значения модели
  */
@@ -213,6 +224,21 @@ export type ModelPropsOpen<Value = boolean, EmitsValue = Value> = {
   'onUpdate:open'?: ModelUpdateHandler<EmitsValue>
   /** Update model value handler/ Обработчик обновления значения модели */
   'onUpdate:modelOpen'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
+ * Props for model page used with v-model:page/
+ * Свойства для страницы модели, используемой с v-model:page
+ */
+export type ModelPropsPage<Value = number, EmitsValue = Value> = {
+  /** Page prop/ Свойство страницы */
+  'page'?: Value
+  /** Model page prop/ Свойство страницы модели */
+  'modelPage'?: Value
+  /** Update page handler/ Обработчик обновления страницы */
+  'onUpdate:page'?: ModelUpdateHandler<EmitsValue>
+  /** Update model page handler/ Обработчик обновления страницы модели */
+  'onUpdate:modelPage'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**

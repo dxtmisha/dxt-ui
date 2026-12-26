@@ -1,0 +1,63 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Carousel from './D1Carousel.stories'
+import {CarouselWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Carousel}/>
+<StorybookMain
+    name={CarouselWikiStorybook.getName()}
+    description={CarouselWikiStorybook.getDescription()}
+    story={Carousel.Carousel}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Carousel'} type={'carousel'}/>
+
+<StorybookDescriptions componentName={'Carousel'} type={'basic'}/>
+<Canvas of={Carousel.CarouselBasic}/>
+
+<StorybookDescriptions componentName={'Value'} type={'v-model:selected'}/>
+<Canvas of={Carousel.CarouselVModel}/>
+
+<StorybookDescriptions componentName={'Carousel'} type={'layout'}/>
+<Canvas of={Carousel.CarouselLayout}/>
+
+<StorybookDescriptions componentName={'Carousel'} type={'autoplay'}/>
+<Canvas of={Carousel.CarouselAutoplay}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Carousel'} type={'event.change'}/>
+<StorybookDescriptions componentName={'Carousel'} type={'event.reachStart'}/>
+<StorybookDescriptions componentName={'Carousel'} type={'event.reachEnd'}/>
+<StorybookDescriptions componentName={'Carousel'} type={'event.scroll'}/>
+<StorybookDescriptions componentName={'Carousel'} type={'event.autoplayChange'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'Carousel'} type={'expose'}/>
+<Canvas of={Carousel.CarouselExposeApi}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Carousel'} type={'slots'}/>
+<Canvas of={Carousel.CarouselSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

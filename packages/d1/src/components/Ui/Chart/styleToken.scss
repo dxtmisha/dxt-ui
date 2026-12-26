@@ -11,12 +11,32 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-chart-height: var(--d1-ref-spacing-64);
-    --d1-chart-topHeight: var(--d1-sys-spacing-md);
-    --d1-chart-columnGap: var(--d1-sys-spacing-xs);
-    --d1-chart-rowGap: var(--d1-sys-spacing-x);
-    --d1-chart-borderColor: var(--d1-sys-palette-primary);
-    --d1-chart-borderWidth: var(--d1-sys-spacing-outline);
+    @include ui.height(#{var(--d1-ref-spacing-64)});
+    
+    &__body {
+      row-gap: var(--d1-sys-spacing-x);
+      
+      column-gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &__top {
+      @include ui.height(#{var(--d1-sys-spacing-md)});
+    }
+    
+    &__canvas {
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-1);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+        outline-offset: var(--d1-ref-spacing-2px);
+      }
+    }
+    
+    &--disabled {
+      opacity: var(--d1-sys-opacity-surface-disabled);
+    }
   }
   // :style [!] System label / Системная метка
 

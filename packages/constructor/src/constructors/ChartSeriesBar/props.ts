@@ -50,7 +50,6 @@ export const defaultsChartSeriesBar = {
   stackedX: undefined,
   stackedY: undefined,
   coloredLabel: true,
-  maxSize: '32px',
   ...{
     // :default [!] System label / Системная метка
     variant: 'solid'

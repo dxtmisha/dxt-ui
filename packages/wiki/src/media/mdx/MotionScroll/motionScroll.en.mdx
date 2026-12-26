@@ -1,0 +1,47 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+A bidirectional infinite scroll container that tracks top and bottom edge sentinels, manages an active page index, and preserves visual scroll offset when prepending content above the viewport.
+
+MotionScroll renders a scrollable root element wrapping a content container between two hidden sentinel elements (`aria-hidden="true"`). It uses `IntersectionObserver` with a configurable `rootMargin` (`threshold`) and automatically falls back to a passive `scroll` listener when `IntersectionObserver` is unavailable.
+
+**Key features:**
+
+- **Bidirectional edge detection:** Triggers `reachTop` and `reachBottom` shifts when top or bottom sentinels intersect the container viewport
+- **Scroll-anchor compensation:** Preserves visual `scrollTop` automatically when new content is prepended at the top (`preserveScroll`)
+- **Bounded page navigation:** Supports `minPage`, `maxPage`, and `step` with two-way `v-model:page` and `v-model:modelPage` binding
+- **Scoped slot and exposed API:** Provides reactive `page`, `isAtMin`, `isAtMax`, and `scrollToPage` helpers plus imperative methods
+- **Graceful fallback and cleanup:** Uses passive `scroll` fallback without `IntersectionObserver` and disconnects observers on unmount or `disabled`
+
+**Common use cases:**
+
+- Bidirectional infinite calendars and date timelines
+- Chat histories and activity feeds loading older and newer messages
+- Paginated logs and virtualized chronological lists
+
+<Source
+    code={`
+<template>
+  <MotionScroll
+    v-model:page="page"
+    :min-page="-5"
+    :max-page="5"
+    threshold="128px 0px"
+    style="height: 320px;"
+    @page-change="onPageChange"
+  >
+    <template #default="{ page: activePage, isAtMin, isAtMax }">
+      <div
+        v-for="index in pages"
+        :key="index"
+        :data-motion-scroll-page="index"
+      >
+        Page {{ index }} (active: {{ activePage }}, min: {{ isAtMin }}, max: {{ isAtMax }})
+      </div>
+    </template>
+  </MotionScroll>
+</template>
+  `}
+    language="html"
+/>
+
+> MotionScroll combines sentinel-based bidirectional pagination with scroll-offset preservation and clean lifecycle teardown.

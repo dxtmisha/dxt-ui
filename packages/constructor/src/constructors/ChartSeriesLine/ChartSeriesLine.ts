@@ -196,7 +196,7 @@ export class ChartSeriesLine extends DesignLogicAbstract<
     const denseThreshold = context.getDenseThreshold()
 
     return {
-      [this.naming.getStatusClass('empty')]: !path.hasPoints.value,
+      [this.naming.getStatusClass('empty')]: !path.hasPoints(),
       [this.naming.getStatusClass('direction', context.getDirection())]: true,
       [this.naming.getStatusClass('dense')]: denseThreshold > 0 && path.points.value.length >= denseThreshold,
       ...ChartContextInclude.getPaletteClasses(this.naming.getDesign(), this.props.palette)

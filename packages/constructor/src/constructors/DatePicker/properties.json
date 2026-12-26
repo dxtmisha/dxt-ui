@@ -1,0 +1,21 @@
+{
+  "#bars": {},
+  "#header": {},
+  "#headerInfo": {},
+  "#headerTitle": {},
+  "#headerValue": {},
+  "#headerPlaceholder": {},
+  "#headerSeparator": {},
+  "#headerAction": {},
+  "#body": {},
+  "#calendar": {},
+  "#inputs": {},
+  "#input": {},
+  "#actions": {},
+  "~disabled": {},
+  "~readonly": {},
+  "~range": {},
+  "~inputMode": {
+    "_class": false
+  }
+}

@@ -9,7 +9,7 @@ function createMockContext(overrides: Partial<ChartContext> = {}): ChartContext 
     getDirection: () => 'x',
     getGridVisibility: () => 'all',
     isBaseline: () => true,
-    isDashed: () => false,
+    getGridLineStyle: () => 'solid',
     isDisabled: () => false,
     isStacked: () => false,
     isShowTooltip: () => true,
@@ -91,19 +91,19 @@ describe('ChartContextInclude', () => {
     const scope = effectScope()
     const props = reactive<{
       direction?: 'x' | 'y'
-      dashed?: boolean
+      lineStyle?: 'solid' | 'dashed' | 'dotted'
       maxY?: number
       width?: number
     }>({
       direction: undefined,
-      dashed: undefined,
+      lineStyle: undefined,
       maxY: undefined,
       width: undefined
     })
 
     const injected = createMockContext({
       getDirection: () => 'y',
-      isDashed: () => true,
+      getGridLineStyle: () => 'dashed',
       getMaxY: () => 500,
       getWidth: () => 300
     })
@@ -113,17 +113,17 @@ describe('ChartContextInclude', () => {
 
       expect(resolver.hasContext()).toBe(true)
       expect(resolver.getDirection()).toBe('y')
-      expect(resolver.isDashed()).toBe(true)
+      expect(resolver.getGridLineStyle()).toBe('dashed')
       expect(resolver.getMaxY()).toBe(500)
       expect(resolver.getWidth()).toBe(300)
 
       props.direction = 'x'
-      props.dashed = false
+      props.lineStyle = 'dotted'
       props.maxY = 200
       props.width = 400
 
       expect(resolver.getDirection()).toBe('x')
-      expect(resolver.isDashed()).toBe(false)
+      expect(resolver.getGridLineStyle()).toBe('dotted')
       expect(resolver.getMaxY()).toBe(200)
       expect(resolver.getWidth()).toBe(200)
     })
@@ -160,5 +160,27 @@ describe('ChartContextInclude', () => {
       'd1-palette': true,
       'd1-palette--teal': true
     })
+  })
+
+  it('unregisters only once on scope disposal after repeated register/unregister cycles', () => {
+    const registerSeries = vi.fn()
+    const unregisterSeries = vi.fn()
+    const injected = createMockContext({ registerSeries, unregisterSeries })
+    const scope = effectScope()
+
+    scope.run(() => {
+      const resolver = new ChartContextInclude(() => ({}), { contextOverride: injected })
+
+      resolver.registerSeries({ name: 'alpha', data: [{ x: 1, y: 1 }], type: 'line' })
+      resolver.unregisterSeries()
+      resolver.registerSeries({ name: 'beta', data: [{ x: 1, y: 2 }], type: 'line' })
+
+      expect(unregisterSeries).toHaveBeenCalledTimes(1)
+      expect(unregisterSeries).toHaveBeenCalledWith('alpha')
+    })
+
+    scope.stop()
+    expect(unregisterSeries).toHaveBeenCalledTimes(2)
+    expect(unregisterSeries).toHaveBeenLastCalledWith('beta')
   })
 })

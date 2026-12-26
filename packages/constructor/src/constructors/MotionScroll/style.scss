@@ -1,0 +1,23 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinMotionScroll {
+  @include ui.flexStretchY;
+  @include ui.fluid;
+
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+
+  &__content {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+  }
+
+  &__sentinelTop,
+  &__sentinelBottom {
+    height: 1px;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+}

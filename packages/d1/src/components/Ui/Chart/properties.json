@@ -1,9 +1,20 @@
 {
   "main": "{d.chart}",
   "height": "{ref.spacing.64}",
-  "topHeight": "{sys.spacing.md}",
-  "columnGap": "{sys.spacing.xs}",
-  "rowGap": "{sys.spacing.x}",
-  "borderColor": "{sys.palette.primary}",
-  "borderWidth": "{sys.spacing.outline}"
+  "#body": {
+    "column-gap": "{sys.spacing.xs}",
+    "row-gap": "{sys.spacing.x}"
+  },
+  "#top": {
+    "height": "{sys.spacing.md}"
+  },
+  "#canvas": {
+    "focus-visible": {
+      "outline": "{outline.md}",
+      "outline-offset": "{ref.spacing.2px}"
+    }
+  },
+  "~disabled": {
+    "opacity": "{sys.opacity.surface.disabled}"
+  }
 }

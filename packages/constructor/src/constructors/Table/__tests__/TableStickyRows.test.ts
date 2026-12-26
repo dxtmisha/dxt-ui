@@ -5,6 +5,8 @@ import { effectScope, nextTick, reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
 import { TableStickyRows } from '../TableStickyRows'
+import { TableStickyRowsHolder } from '../TableStickyRowsHolder'
+import { TableStickyRowsLayout } from '../TableStickyRowsLayout'
 
 import type { TableProps } from '../props'
 
@@ -48,14 +50,20 @@ describe('TableStickyRows', () => {
     const element = ref<HTMLElement | undefined>(table)
     const headerElement = ref<HTMLElement | undefined>(header)
     let rows!: TableStickyRows
+    let holder!: TableStickyRowsHolder
+    let layout!: TableStickyRowsLayout
 
     scope.run(() => {
-      rows = new TableStickyRows(reactiveProps, element, new DesignName('dxt.table'), headerElement)
+      const naming = new DesignName('dxt.table')
+      layout = new TableStickyRowsLayout(reactiveProps, headerElement)
+      holder = new TableStickyRowsHolder(naming, () => layout, headerElement)
+      rows = new TableStickyRows(reactiveProps, element, () => holder, () => layout, headerElement)
       rows.onMounted()
     })
 
     const unmount = (): void => {
       rows.onUnmounted()
+      holder.onUnmounted()
       scope.stop()
     }
 

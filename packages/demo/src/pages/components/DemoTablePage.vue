@@ -146,9 +146,9 @@ interface HighlightSegment {
   isMatch: boolean
 }
 
-const splitSearchText = (value: unknown, query: string): HighlightSegment[] => {
+const splitSearchText = (value: unknown, query?: string | null): HighlightSegment[] => {
   const source = String(value ?? '')
-  const trimmed = query.trim()
+  const trimmed = query?.trim()
 
   if (!trimmed) {
     return [{ key: 'full', text: source, isMatch: false }]
@@ -238,6 +238,23 @@ const virtualThreshold = ref<number>(64)
 const virtualMinCount = ref<number>(12)
 const virtualOverscan = ref<number>(640)
 const virtualChunkSize = ref<number>(6)
+const isVirtualNameWide = ref<boolean>(false)
+const isVirtualRowspan = ref<boolean>(false)
+const virtualColumnsWidth = computed<Record<string, string | number> | undefined>(() => (
+  isVirtualNameWide.value ? { name: 420 } : undefined
+))
+const virtualList = computed(() => {
+  if (!isVirtualRowspan.value) {
+    return largeRecords.value
+  }
+
+  return largeRecords.value.map((record, index) => ({
+    ...record,
+    status: index % 4 === 0
+      ? { label: `Group ${index / 4 + 1}`, rowspan: 4 }
+      : '*none'
+  }))
+})
 
 // 10. Boundary, Empty List & Lifecycle
 const isMountedDemo = ref<boolean>(true)
@@ -612,9 +629,13 @@ const activeBoundaryList = computed(() => (
 
       <D1Group label="Large Dataset Virtualization (10,000 Records)">
         <DemoFlex align="center">
+          <D1Button label="Virtual: 10 Records" @click="setLargeCount(10)"/>
+          <D1Button label="Virtual: 100 Records" @click="setLargeCount(100)"/>
           <D1Button label="10,000 Records" @click="setLargeCount(10000)"/>
           <D1Button label="25,000 Records" @click="setLargeCount(25000)"/>
           <D1Button label="Toggle Variable Heights" @click="toggleLargeVariableHeight"/>
+          <D1Button label="Virtual: Toggle Name Width" @click="isVirtualNameWide = !isVirtualNameWide"/>
+          <D1Button label="Virtual: Toggle Body Rowspan" @click="isVirtualRowspan = !isVirtualRowspan"/>
         </DemoFlex>
         <DemoFlex align="center">
           <D1Button label="Initial: 40" @click="virtualInitialCount = 40"/>
@@ -637,12 +658,15 @@ const activeBoundaryList = computed(() => (
           <DemoValue label="Min Count" :value="virtualMinCount"/>
           <DemoValue label="Overscan" :value="virtualOverscan"/>
           <DemoValue label="Chunk Size" :value="virtualChunkSize"/>
+          <DemoValue label="Name Width" :value="virtualColumnsWidth?.name ?? 'auto'"/>
+          <DemoValue label="Body Rowspan" :value="isVirtualRowspan"/>
         </DemoFlex>
         <D1Table
           key-value="id"
           :columns="dataTableColumns"
+          :columns-width="virtualColumnsWidth"
           :header="dataTableHeaderMulti"
-          :list="largeRecords"
+          :list="virtualList"
           :sticky-top="['1']"
           :sticky-left="['id', 'name']"
           :default-height="48"

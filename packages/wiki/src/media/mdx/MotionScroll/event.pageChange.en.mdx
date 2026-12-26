@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `pageChange`
+
+Event emitted whenever the active page index changes via an edge shift or `setPage()`.
+
+**Parameters:**
+- `event: MotionScrollEvent` — transition payload containing `{ page: number, previousPage: number, direction: 'previous' | 'next' }`
+
+<Source
+    code={`
+<script setup>
+const handlePageChange = (event) => {
+  console.log('Page changed:', event.previousPage, '->', event.page, event.direction)
+}
+</script>
+
+<template>
+  <MotionScroll @page-change="handlePageChange">
+    <div>Scrollable content</div>
+  </MotionScroll>
+</template>
+  `}
+    language="html"
+/>

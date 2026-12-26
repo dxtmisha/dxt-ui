@@ -11,23 +11,102 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-chartSeriesLine-color: var(--d1-sys-palette-primary);
-    --d1-chartSeriesLine-pointFill: var(--d1-sys-palette-surface);
-    --d1-chartSeriesLine-labelBackground: var(--d1-sys-palette-surface);
-    --d1-chartSeriesLine-labelColor: var(--d1-sys-palette-onSurface);
-    --d1-chartSeriesLine-labelHighlightColor: var(--d1-sys-palette-onPrimary);
-    --d1-chartSeriesLine-labelPaddingX: var(--d1-sys-spacing-x);
+    --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-36);
+    --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-4);
     --d1-chartSeriesLine-labelOffset: var(--d1-sys-spacing-x);
-    --d1-chartSeriesLine-labelRadius: var(--d1-sys-rounded-sm);
     
-    @include ui.paletteVar(#{var(--d1-sys-palette-primary)});
+    &__gradient {
+      &--palette {
+        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-100);
+        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-100);
+      }
+      
+      &--empty {
+        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-16);
+        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-0);
+      }
+    }
+    
+    &__gradientStopStart {
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__gradientStopEnd {
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__path {
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__empty {
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__emptyBase {
+      opacity: var(--d1-ref-opacity-32);
+    }
+    
+    &__point {
+      @include ui.fill(#{var(--d1-sys-palette-surface)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+      
+      &--focus {
+        @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+        @include ui.stroke(#{var(--d1-sys-palette-surface)});
+      }
+    }
     
     &__label {
+      @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+      
       font-family: var(--d1-sys-font-family-basic), sans-serif;
       @include ui.fontSize(#{var(--d1-sys-font-size-x)});
       font-weight: var(--d1-sys-font-weight-medium);
       @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
       letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      
+      border-radius: var(--d1-sys-rounded-sm);
+      
+      &:first-child, &:last-child {
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+        
+        @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      }
+    }
+    
+    &--variant {
+      &--muted {
+        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-20);
+        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-0);
+      }
+      
+      &--ghost {
+        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-8);
+        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-8);
+      }
+      
+      &--subtle {
+        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-16);
+        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-16);
+      }
+      
+      &--solid {
+        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-44);
+        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-44);
+      }
+    }
+    
+    &--mutedStroke {
+      & .d1-chartSeriesLine__path {
+        @include ui.strokeOpacity(#{var(--d1-ref-opacity-24)}); @include ui.stroke('init');
+      }
     }
   }
   // :style [!] System label / Системная метка

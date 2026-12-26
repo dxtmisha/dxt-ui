@@ -22,7 +22,7 @@ describe('ChartTooltip (Unit)', () => {
 
       expect(logic.aria['role']).toBe('status')
       expect(logic.aria['aria-live']).toBe('polite')
-      expect(logic.isOpen.value).toBe(true)
+      expect(logic.isOpen()).toBe(true)
       expect(logic.classes['d1-chartTooltip--open']).toBe(true)
       expect(logic.classes['d1-chartTooltip--direction--y']).toBe(true)
       const styles = logic.styles as Record<string, string>
@@ -30,7 +30,7 @@ describe('ChartTooltip (Unit)', () => {
       expect(styles['--d1-chartTooltip-sys-y']).toBe('45px')
 
       props.disabled = true
-      expect(logic.isOpen.value).toBe(false)
+      expect(logic.isOpen()).toBe(false)
     })
 
     scope.stop()

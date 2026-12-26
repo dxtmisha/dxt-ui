@@ -1,0 +1,54 @@
+{
+  "gap": { "_type": "var" },
+  "controlsInset": { "_type": "var" },
+  "controlsGap": { "_type": "var" },
+  "paddingInline": { "_type": "var" },
+  "#viewport": {},
+  "#track": {},
+  "#item": {},
+  "#controls": {},
+  "#previous": {},
+  "#next": {},
+  "#autoplay": {},
+  "#pagination": {},
+  "~vertical": {},
+  "~bleed": {},
+  "~snap": {
+    "~mandatory": {},
+    "~proximity": {},
+    "~none": {},
+    "_default": "mandatory"
+  },
+  "~snapAlign": {
+    "~start": {},
+    "~center": {},
+    "~end": {},
+    "~none": {},
+    "_default": "start"
+  },
+  "~snapStop": {
+    "~normal": {},
+    "~always": {},
+    "_default": "normal"
+  },
+  "~arrowsPosition": {
+    "~inside": {},
+    "~outside": {},
+    "~bottom": {},
+    "~top": {},
+    "_default": "inside"
+  },
+  "~paginationPosition": {
+    "~inside": {},
+    "~outside": {},
+    "~top": {},
+    "_default": "outside"
+  },
+  "~align": {
+    "~stretch": {},
+    "~start": {},
+    "~center": {},
+    "~end": {},
+    "_default": "stretch"
+  }
+}

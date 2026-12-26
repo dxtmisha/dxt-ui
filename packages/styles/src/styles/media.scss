@@ -100,19 +100,19 @@
 }
 
 @mixin containerMinWidth($width) {
-  @container (min-width: media($width)) {
+  @container (min-width: #{media($width)}) {
     @content;
   }
 }
 
 @mixin containerMaxWidth($width) {
-  @container (max-width: media($width) - 1) {
+  @container (max-width: #{media($width) - 1}) {
     @content;
   }
 }
 
 @mixin containerMinMaxWidth($min, $max) {
-  @container (min-width: media($min)) and (max-width: media($max) - 1) {
+  @container (min-width: #{media($min)}) and (max-width: #{media($max) - 1}) {
     @content;
   }
 }

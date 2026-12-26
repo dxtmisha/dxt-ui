@@ -1,10 +1,7 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinChartAxis {
-  $this: &;
-
   position: relative;
-  @include ui.color(ui.v('??color'));
 
   &__measure {
     opacity: 0;
@@ -13,18 +10,18 @@
   }
 
   &__labelShort {
-    display: var(--chart-compact-secondary, none);
+    display: var(--sys-chart-compact-secondary, none);
     @include ui.truncate;
   }
 
   &__label,
   &__secondary {
-    display: var(--chart-compact-main, block);
+    display: var(--sys-chart-compact-main, block);
   }
 
   &__item {
     &:not(:first-child):not(:last-child) {
-      visibility: var(--chart-compact-visibility, visible);
+      visibility: var(--sys-chart-compact-visibility, visible);
     }
   }
 
@@ -34,7 +31,21 @@
 
       @include ui.subclass('item') {
         &:not(:last-child):nth-child(2n) {
-          visibility: var(--chart-dense-visibility, visible);
+          visibility: var(--sys-chart-dense-visibility, visible);
+        }
+
+        &:first-child {
+          @include ui.subclass('value') {
+            text-align: var(--sys-chart-compact-first-align, center);
+            @include ui.translateX(calc(var(--sys-chart-compact-first-translate-x, -50%) * #{ui.isDir()}));
+          }
+        }
+
+        &:last-child {
+          @include ui.subclass('value') {
+            text-align: var(--sys-chart-compact-last-align, center);
+            @include ui.translateX(calc(var(--sys-chart-compact-last-translate-x, -50%) * #{ui.isDir()}));
+          }
         }
       }
 
@@ -48,23 +59,7 @@
         @include ui.left(ui.v('??sys.position', 0%));
 
         @include ui.textAlign('center');
-        @include ui.translateX(var(--chart-compact-translate-x, -50%));
-      }
-
-      @include ui.subclass('item') {
-        &:first-child {
-          #{$this}__value {
-            @include ui.textAlign(var(--chart-compact-first-align, center));
-            @include ui.translateX(var(--chart-compact-first-translate-x, -50%));
-          }
-        }
-
-        &:last-child {
-          #{$this}__value {
-            @include ui.textAlign(var(--chart-compact-last-align, center));
-            @include ui.translateX(var(--chart-compact-last-translate-x, -50%));
-          }
-        }
+        @include ui.translateX(calc(var(--sys-chart-compact-translate-x, -50%) * #{ui.isDir()}));
       }
     }
 
@@ -74,7 +69,7 @@
       @include ui.subclass('measure') {
         height: 0;
         width: max-content;
-        @include ui.paddingX(ui.v('??paddingX', 0));
+        @include ui.paddingX(ui.v('??paddingX'));
       }
 
       @include ui.subclass('value') {
@@ -82,13 +77,11 @@
         z-index: 16;
 
         width: max-content;
-        @include ui.paddingX(ui.v('??paddingX', 0));
+        @include ui.paddingX(ui.v('??paddingX'));
 
         @include ui.textAlign('right');
-        @include ui.backgroundColor(ui.v('??backgroundColor', transparent));
-        border-radius: ui.v('??borderRadius', 0);
 
-        @include ui.translateY(var(--chart-compact-translate-y, -50%));
+        @include ui.translateY(var(--sys-chart-compact-translate-y, -50%));
       }
     }
   }

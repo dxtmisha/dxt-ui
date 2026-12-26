@@ -52,24 +52,6 @@
   '--d1-sys-palette-shadow': ('--d1-palette-basic950', '--d1-palette-dark700'),
   '--d1-accordion-borderColor': ('--d1-palette-basic800'),
   '--d1-cell-borderColor': ('--d1-palette-basic800'),
-  '--d1-chart-borderColor': ('--d1-palette-basic800'),
-  '--d1-chartAxis-color': ('--d1-palette-basic950'),
-  '--d1-chartAxis-backgroundColor': ('--d1-palette-basic50'),
-  '--d1-chartBarSimple-barBackground': ('--d1-palette-basic800'),
-  '--d1-chartBarSimple-labelBackground': ('--d1-palette-basic50'),
-  '--d1-chartGrid-strokeColor': ('--d1-palette-basic950'),
-  '--d1-chartGrid-borderColor': ('--d1-palette-basic800'),
-  '--d1-chartReferenceLine-color': ('--d1-palette-basic800'),
-  '--d1-chartReferenceLine-labelColor': ('--d1-palette-basic50'),
-  '--d1-chartSeriesBar-color': ('--d1-palette-basic800'),
-  '--d1-chartSeriesBar-labelBackground': ('--d1-palette-basic50'),
-  '--d1-chartSeriesBar-labelColor': ('--d1-palette-basic950'),
-  '--d1-chartSeriesLine-color': ('--d1-palette-basic800'),
-  '--d1-chartSeriesLine-pointFill': ('--d1-palette-basic50'),
-  '--d1-chartSeriesLine-labelBackground': ('--d1-palette-basic50'),
-  '--d1-chartSeriesLine-labelColor': ('--d1-palette-basic950'),
-  '--d1-chartSeriesLine-labelHighlightColor': ('--d1-palette-basic50'),
-  '--d1-chartTooltip-backgroundColor': ('--d1-palette-basic50'),
   '--d1-checkbox-comp-required-color': ('--d1-palette-basic800'),
   '--d1-field-borderColor': ('--d1-palette-basic800', '--d1-palette-basic900'),
   '--d1-field-focusWithin-color': ('--d1-palette-basic800'),
@@ -12559,9 +12541,19 @@
         name: 'd1-buttonGroup',
         type: 'component',
       ),
+      'carousel':(
+        index: 'carousel',
+        name: 'd1-carousel',
+        type: 'component',
+      ),
       'carouselItem':(
         index: 'carouselItem',
         name: 'd1-carouselItem',
+        type: 'component',
+      ),
+      'carouselMultiple':(
+        index: 'carouselMultiple',
+        name: 'd1-carouselMultiple',
         type: 'component',
       ),
       'carouselPagination':(
@@ -12912,6 +12904,11 @@
       'motionFlip':(
         index: 'motionFlip',
         name: 'd1-motionFlip',
+        type: 'component',
+      ),
+      'motionScroll':(
+        index: 'motionScroll',
+        name: 'd1-motionScroll',
         type: 'component',
       ),
       'motionSticky':(
@@ -13522,9 +13519,19 @@
         name: 'd-buttonGroup',
         type: 'component',
       ),
+      'carousel':(
+        index: 'carousel',
+        name: 'd-carousel',
+        type: 'component',
+      ),
       'carouselItem':(
         index: 'carouselItem',
         name: 'd-carouselItem',
+        type: 'component',
+      ),
+      'carouselMultiple':(
+        index: 'carouselMultiple',
+        name: 'd-carouselMultiple',
         type: 'component',
       ),
       'carouselPagination':(
@@ -13875,6 +13882,11 @@
       'motionFlip':(
         index: 'motionFlip',
         name: 'd-motionFlip',
+        type: 'component',
+      ),
+      'motionScroll':(
+        index: 'motionScroll',
+        name: 'd-motionScroll',
         type: 'component',
       ),
       'motionSticky':(

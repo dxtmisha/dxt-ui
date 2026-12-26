@@ -1,6 +1,16 @@
 import type { ConstrBind } from '@dxtmisha/functional'
 
-import type { CarouselItemPropsBasic } from './props'
+import type { CarouselItemProps, CarouselItemPropsBasic } from './props'
+
+/**
+ * Type describing a slide item entry for Carousel lists.
+ *
+ * Тип, описывающий элемент слайда для списков Carousel.
+ */
+export type CarouselItemListItem = ConstrBind<CarouselItemProps> & {
+  /** Optional stable VNode key / Необязательный стабильный ключ VNode */
+  key?: string | number
+}
 
 /**
  * Type describing properties passed to the default slot.

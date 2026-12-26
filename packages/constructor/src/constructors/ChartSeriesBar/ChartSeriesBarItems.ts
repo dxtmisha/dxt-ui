@@ -44,39 +44,6 @@ export class ChartSeriesBarItems {
     []
   )
 
-  /** Active focus index resolved from prop override or injected context / Индекс активного фокуса */
-  readonly focusIndex = computed<number | undefined>(() => {
-    return this.props.focusIndex ?? this.context().getFocusIndex(this.props.name ?? 'bar')
-  })
-
-  /** Total count of bar series sharing the chart / Общее количество столбчатых серий */
-  readonly seriesCount = computed<number>(() => {
-    const count = this.context().getSeriesByType('bar').length
-
-    return count > 0 ? count : 1
-  })
-
-  /** Position index of this series among bar series / Позиция этой серии среди столбчатых серий */
-  readonly seriesPosition = computed<number>(() => {
-    const position = this.context().getSeriesPositionByType('bar', this.props.name ?? 'bar')
-
-    return position >= 0 ? position : 0
-  })
-
-  /** Approximate slot count along category axis / Количество слотов вдоль оси категорий */
-  readonly slotCount = computed<number>(() => {
-    const context = this.context()
-    const count = context.getDirection() === 'x'
-      ? Math.max(1, context.getMaxX() - context.getMinX() + 1)
-      : Math.max(1, context.getMaxY() - context.getMinY() + 1)
-
-    if (this.points.value.length > 0 && this.points.value.length < count) {
-      return count
-    }
-
-    return Math.max(count, this.points.value.length, 1)
-  })
-
   /** Computed list of bar geometry objects / Вычисляемый список геометрии столбцов */
   readonly items = computed<ChartSeriesBarList>(() => {
     const list = this.points.value
@@ -90,7 +57,7 @@ export class ChartSeriesBarItems {
     const peerSeriesCount = context.getSeriesByType('bar').length
     const isOverlaid = Boolean(this.props.overlaid) && peerSeriesCount > 1
     const isStacked = context.isStacked()
-    const activeFocusIndex = this.focusIndex.value
+    const activeFocusIndex = this.focusIndex
 
     return list.map((point, index) => {
       const bar = this.createBasicBar(
@@ -113,6 +80,59 @@ export class ChartSeriesBarItems {
       return bar
     })
   })
+
+  /**
+   * Active focus index resolved from prop override or injected context.
+   *
+   * Индекс активного фокуса.
+   * @returns focus index or undefined / индекс фокуса или undefined
+   */
+  get focusIndex(): number | undefined {
+    return this.props.focusIndex ?? this.context().getFocusIndex(this.props.name ?? 'bar')
+  }
+
+  /**
+   * Total count of bar series sharing the chart.
+   *
+   * Общее количество столбчатых серий.
+   * @returns bar series count / количество столбчатых серий
+   */
+  get seriesCount(): number {
+    const count = this.context().getSeriesByType('bar').length
+
+    return count > 0 ? count : 1
+  }
+
+  /**
+   * Position index of this series among bar series.
+   *
+   * Позиция этой серии среди столбчатых серий.
+   * @returns series position index / индекс позиции серии
+   */
+  get seriesPosition(): number {
+    const position = this.context().getSeriesPositionByType('bar', this.props.name ?? 'bar')
+
+    return position >= 0 ? position : 0
+  }
+
+  /**
+   * Approximate slot count along category axis.
+   *
+   * Количество слотов вдоль оси категорий.
+   * @returns slot count / количество слотов
+   */
+  get slotCount(): number {
+    const context = this.context()
+    const count = context.getDirection() === 'x'
+      ? Math.max(1, context.getMaxX() - context.getMinX() + 1)
+      : Math.max(1, context.getMaxY() - context.getMinY() + 1)
+
+    if (this.points.value.length > 0 && this.points.value.length < count) {
+      return count
+    }
+
+    return Math.max(count, this.points.value.length, 1)
+  }
 
   /**
    * Computes basic bar geometry before grouping or cumulative adjustments.

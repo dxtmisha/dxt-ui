@@ -1,22 +1,13 @@
 {
-  "color": {
-    "_type": "var"
-  },
-  "labelColor": {
-    "_type": "var"
-  },
-  "labelBackground": {
-    "_type": "var"
-  },
   "angleSize": {
     "_type": "var"
   },
-  "paddingStart": {
-    "_type": "var"
-  },
-  "borderRadius": {
-    "_type": "var"
-  },
   "#item": {},
-  "#label": {}
+  "#label": {},
+  "~lineStyle": {
+    "~solid": {},
+    "~dashed": {},
+    "~dotted": {},
+    "_default": "dashed"
+  }
 }

@@ -71,6 +71,7 @@ export * from './functions/setFormRecordValue'
 // Types
 export * from './types/areaTypes'
 export * from './types/ariaTypes'
+export * from './types/calendarTypes'
 export * from './types/captionTypes'
 export * from './types/chartTypes'
 export * from './types/clientOnlyTypes'

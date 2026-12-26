@@ -654,6 +654,46 @@
     "./Panel": {
       "types": "./dist/constructors/Panel/index.d.ts",
       "default": "./dist/panel.js"
+    },
+    "./Carousel": {
+      "types": "./dist/constructors/Carousel/index.d.ts",
+      "default": "./dist/carousel.js"
+    },
+    "./CarouselMultiple": {
+      "types": "./dist/constructors/CarouselMultiple/index.d.ts",
+      "default": "./dist/carouselMultiple.js"
+    },
+    "./Calendar": {
+      "types": "./dist/constructors/Calendar/index.d.ts",
+      "default": "./dist/calendar.js"
+    },
+    "./CalendarItem": {
+      "types": "./dist/constructors/CalendarItem/index.d.ts",
+      "default": "./dist/calendarItem.js"
+    },
+    "./CalendarWeekdays": {
+      "types": "./dist/constructors/CalendarWeekdays/index.d.ts",
+      "default": "./dist/calendarWeekdays.js"
+    },
+    "./MotionScroll": {
+      "types": "./dist/constructors/MotionScroll/index.d.ts",
+      "default": "./dist/motionScroll.js"
+    },
+    "./CalendarSelect": {
+      "types": "./dist/constructors/CalendarSelect/index.d.ts",
+      "default": "./dist/calendarSelect.js"
+    },
+    "./CalendarMultiple": {
+      "types": "./dist/constructors/CalendarMultiple/index.d.ts",
+      "default": "./dist/calendarMultiple.js"
+    },
+    "./DatePicker": {
+      "types": "./dist/constructors/DatePicker/index.d.ts",
+      "default": "./dist/datePicker.js"
+    },
+    "./InputDate": {
+      "types": "./dist/constructors/InputDate/index.d.ts",
+      "default": "./dist/inputDate.js"
     }
   },
   "buildOptions": {

@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `reachBottom`
+
+Событие генерируется, когда нижний сенсор запускает переход к следующей странице (`direction: 'next'`).
+
+**Параметры:**
+- `event: MotionScrollEvent` — объект перехода `{ page: number, previousPage: number, direction: 'next' }`
+
+<Source
+    code={`
+<script setup>
+const handleReachBottom = (event) => {
+  console.log('Достигнута нижняя граница, новая страница:', event.page)
+}
+</script>
+
+<template>
+  <MotionScroll @reach-bottom="handleReachBottom">
+    <div>Прокручиваемое содержимое</div>
+  </MotionScroll>
+</template>
+  `}
+    language="html"
+/>

@@ -1,0 +1,313 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinCarousel {
+  position: relative;
+  @include ui.flexStretchY;
+  width: 100%;
+  @include ui.fluid;
+  gap: ui.v('??controlsGap', 0px);
+
+  &__viewport {
+    position: relative;
+    @include ui.flexX;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    @include ui.fluid;
+    gap: ui.v('??controlsGap', 0px);
+  }
+
+  &__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    align-items: stretch;
+    gap: ui.v('??sys-gap', ui.v('??gap', 0px));
+    width: 100%;
+    height: 100%;
+    @include ui.fluid;
+    outline: none;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    @include ui.scrollbarHide;
+    scroll-behavior: smooth;
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
+
+    > * {
+      @include ui.fluid;
+      scroll-snap-align: start;
+      scroll-snap-stop: normal;
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      scroll-behavior: auto;
+    }
+  }
+
+  &__controls {
+    @include ui.flexX;
+    @include ui.justifyContent(flex-end);
+    gap: ui.v('??controlsGap', 0px);
+  }
+
+  &__previous,
+  &__next,
+  &__autoplay {
+    flex-shrink: 0;
+    z-index: 2;
+  }
+
+  &__pagination {
+    align-self: center;
+  }
+
+  // Arrows placement
+  &--arrowsPosition {
+    &--inside {
+      @include ui.subclass('previous') {
+        position: absolute;
+        top: 50%;
+        @include ui.left(ui.v('??controlsInset', 0px));
+        @include ui.initTransform;
+        @include ui.translateY(-50%);
+      }
+
+      @include ui.subclass('next') {
+        position: absolute;
+        top: 50%;
+        @include ui.right(ui.v('??controlsInset', 0px));
+        @include ui.initTransform;
+        @include ui.translateY(-50%);
+      }
+
+      @include ui.subclass('autoplay') {
+        position: absolute;
+        top: ui.v('??controlsInset', 0px);
+        @include ui.right(ui.v('??controlsInset', 0px));
+      }
+    }
+
+    &--outside {
+      @include ui.subclass('autoplay') {
+        position: absolute;
+        top: ui.v('??controlsInset', 0px);
+        @include ui.right(ui.v('??controlsInset', 0px));
+      }
+    }
+  }
+
+  // Pagination placement
+  &--paginationPosition {
+    &--inside {
+      @include ui.subclass('pagination') {
+        position: absolute;
+        bottom: ui.v('??controlsInset', 0px);
+        @include ui.left(50%);
+        @include ui.initTransform;
+        @include ui.translateX(calc(-50% * #{ui.isDir()}));
+        z-index: 2;
+      }
+    }
+  }
+
+  // Cross-axis alignment
+  &--align {
+    &--stretch {
+      @include ui.subclass('track') {
+        align-items: stretch;
+      }
+    }
+
+    &--start {
+      @include ui.subclass('track') {
+        align-items: start;
+      }
+    }
+
+    &--center {
+      @include ui.subclass('track') {
+        align-items: center;
+      }
+    }
+
+    &--end {
+      @include ui.subclass('track') {
+        align-items: end;
+      }
+    }
+  }
+
+  // Snap type
+  &--snap {
+    &--mandatory {
+      @include ui.subclass('track') {
+        scroll-snap-type: x mandatory;
+      }
+    }
+
+    &--proximity {
+      @include ui.subclass('track') {
+        scroll-snap-type: x proximity;
+      }
+    }
+
+    &--none {
+      @include ui.subclass('track') {
+        scroll-snap-type: none;
+      }
+    }
+  }
+
+  // Snap alignment
+  &--snapAlign {
+    &--start {
+      @include ui.subclass('track') {
+        > * {
+          scroll-snap-align: start;
+        }
+      }
+    }
+
+    &--center {
+      @include ui.subclass('track') {
+        > * {
+          scroll-snap-align: center;
+        }
+      }
+    }
+
+    &--end {
+      @include ui.subclass('track') {
+        > * {
+          scroll-snap-align: end;
+        }
+      }
+    }
+
+    &--none {
+      @include ui.subclass('track') {
+        > * {
+          scroll-snap-align: none;
+        }
+      }
+    }
+  }
+
+  // Snap stop
+  &--snapStop {
+    &--normal {
+      @include ui.subclass('track') {
+        > * {
+          scroll-snap-stop: normal;
+        }
+      }
+    }
+
+    &--always {
+      @include ui.subclass('track') {
+        > * {
+          scroll-snap-stop: always;
+        }
+      }
+    }
+  }
+
+  // Edge bleed
+  &--bleed {
+    @include ui.subclass('track') {
+      flex: 1 1 auto;
+      scroll-padding-inline-start: ui.v('??paddingInline', 0px);
+      scroll-padding-inline-end: ui.v('??paddingInline', 0px);
+      @include ui.marginX(calc(#{ui.v('??paddingInline', 0px)} * -1));
+      @include ui.paddingX(ui.v('??paddingInline', 0px));
+      width: auto;
+    }
+  }
+
+  // Vertical layout
+  $root: &;
+
+  &--vertical {
+    height: 100%;
+
+    @include ui.subclass('viewport') {
+      @include ui.flexY;
+      height: 100%;
+    }
+
+    @include ui.subclass('track') {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      grid-auto-rows: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-x: auto;
+      overscroll-behavior-y: contain;
+      scroll-snap-type: y mandatory;
+    }
+
+    &#{$root}--snap--proximity {
+      @include ui.subclass('track') {
+        scroll-snap-type: y proximity;
+      }
+    }
+
+    &#{$root}--snap--none {
+      @include ui.subclass('track') {
+        scroll-snap-type: none;
+      }
+    }
+
+    &#{$root}--arrowsPosition--inside {
+      @include ui.subclass('previous') {
+        top: ui.v('??controlsInset', 0px);
+        @include ui.left(50%);
+        @include ui.initTransform;
+        @include ui.translateX(calc(-50% * #{ui.isDir()}));
+      }
+
+      @include ui.subclass('next') {
+        top: auto;
+        bottom: ui.v('??controlsInset', 0px);
+        @include ui.left(50%);
+        @include ui.right(auto);
+        @include ui.initTransform;
+        @include ui.translateX(calc(-50% * #{ui.isDir()}));
+      }
+    }
+
+    &#{$root}--paginationPosition--inside {
+      @include ui.subclass('pagination') {
+        top: 50%;
+        bottom: auto;
+        @include ui.left(auto);
+        @include ui.right(ui.v('??controlsInset', 0px));
+        @include ui.initTransform;
+        @include ui.translateY(-50%);
+      }
+    }
+  }
+
+  // Drag states
+  &--drag {
+    @include ui.subclass('track') {
+      cursor: grab;
+    }
+  }
+
+  &--dragging {
+    @include ui.subclass('track') {
+      scroll-snap-type: none;
+      scroll-behavior: auto;
+      @include ui.textSelectNone;
+      cursor: grabbing;
+    }
+  }
+}

@@ -661,6 +661,18 @@
     "./D1Panel": {
       "types": "./dist/library/D1Panel.d.ts",
       "default": "./dist/library/D1Panel.js"
+    },
+    "./D1Carousel": {
+      "types": "./dist/library/D1Carousel.d.ts",
+      "default": "./dist/library/D1Carousel.js"
+    },
+    "./D1CarouselMultiple": {
+      "types": "./dist/library/D1CarouselMultiple.d.ts",
+      "default": "./dist/library/D1CarouselMultiple.js"
+    },
+    "./D1MotionScroll": {
+      "types": "./dist/library/D1MotionScroll.d.ts",
+      "default": "./dist/library/D1MotionScroll.js"
     }
   },
   "buildOptions": {

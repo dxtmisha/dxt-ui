@@ -11,20 +11,28 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-chartReferenceLine-color: var(--d1-sys-palette-primary);
-    --d1-chartReferenceLine-labelColor: var(--d1-sys-palette-onPrimary);
     --d1-chartReferenceLine-angleSize: var(--d1-sys-spacing-xs);
-    --d1-chartReferenceLine-paddingStart: var(--d1-sys-spacing-x);
-    --d1-chartReferenceLine-borderRadius: var(--d1-sys-rounded-xs);
     
-    @include ui.paletteVar(#{var(--d1-sys-palette-primary)});
+    &__item {
+      @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+      border-bottom-width: var(--d1-sys-spacing-outline);
+    }
     
     &__label {
+      @include ui.paddingLeft(#{var(--d1-sys-spacing-x)});
+      
       font-family: var(--d1-sys-font-family-basic), sans-serif;
       @include ui.fontSize(#{var(--d1-sys-font-size-x)});
       font-weight: var(--d1-sys-font-weight-medium);
       @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
       letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      border-radius: var(--d1-sys-rounded-xs);
     }
   }
   // :style [!] System label / Системная метка

@@ -10,6 +10,17 @@ import {
  * Объект wikiMask содержит описание всех свойств для компонента маски (Mask)
  */
 export const wikiMaskInclude: StorybookArgsToList = {
+  fullOnly: {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.mask,
+      description: {
+        en: 'Treat input as valid only when the mask is fully completed',
+        ru: 'Считать ввод валидным только при полном заполнении маски'
+      }
+    },
+    hide: true
+  },
   mask: {
     type: StorybookControl.string,
     options: {

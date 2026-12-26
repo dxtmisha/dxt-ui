@@ -28,7 +28,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-chartSeriesLine': true,
     [`d1-chartSeriesLine--variant--${props.variant}`]: inArray(propsValues.variant, props.variant),
     [`d1-chartSeriesLine--lineSize--${props.lineSize}`]: inArray(propsValues.lineSize, props.lineSize),
-    'd1-chartSeriesLine--dashed': props.dashed,
+    [`d1-chartSeriesLine--lineStyle--${props.lineStyle}`]: inArray(propsValues.lineStyle, props.lineStyle),
     'd1-chartSeriesLine--mutedStroke': props.mutedStroke,
     [`d1-chartSeriesLine--curve--${props.curve}`]: inArray(propsValues.curve, props.curve),
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)

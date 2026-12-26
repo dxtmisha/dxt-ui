@@ -76,7 +76,7 @@ export class ChartLegendDesign<
    * @returns array of legend item VNodes / массив VNode элементов легенды
    */
   readonly renderItems = (): VNode[] => {
-    const entries = this.item.items.value
+    const entries = this.item.items
     const itemClass = this.classes?.value.item
     const colorClass = this.classes?.value.color
     const labelClass = this.classes?.value.label

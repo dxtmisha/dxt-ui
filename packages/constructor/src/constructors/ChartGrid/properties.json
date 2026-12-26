@@ -1,20 +1,11 @@
 {
-  "strokeColor": {
-    "_type": "var"
-  },
-  "strokeOpacity": {
-    "_type": "var"
-  },
-  "borderColor": {
-    "_type": "var"
-  },
-  "borderWidth": {
-    "_type": "var"
-  },
   "#svg": {},
   "#line": {},
-  "~dashed": {
-    "_class": false
+  "~lineStyle": {
+    "_class": false,
+    "~solid": {},
+    "~dashed": {},
+    "~dotted": {}
   },
   "~showBaseline": {
     "_class": false

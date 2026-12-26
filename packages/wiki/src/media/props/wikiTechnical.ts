@@ -197,6 +197,17 @@ export const wikiTechnical: StorybookArgsToList = {
     },
     hide: true
   },
+  modelCompact: {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.technical,
+      description: {
+        en: 'Two-way binding for the compact state (v-model:compact)',
+        ru: 'Двусторонняя привязка компактного состояния (v-model:compact)'
+      }
+    },
+    hide: true
+  },
   modelCountry: {
     type: StorybookControl.string,
     options: {
@@ -226,6 +237,17 @@ export const wikiTechnical: StorybookArgsToList = {
       description: {
         en: 'Two-way binding for the E.164 formatted phone number (v-model:e164)',
         ru: 'Двусторонняя привязка номера телефона в формате E.164 (v-model:e164)'
+      }
+    },
+    hide: true
+  },
+  modelMenu: {
+    type: StorybookControl.string,
+    options: {
+      category: StorybookCategory.technical,
+      description: {
+        en: 'Two-way binding for the open additional menu name (v-model:menu)',
+        ru: 'Двусторонняя привязка названия открытого дополнительного меню (v-model:menu)'
       }
     },
     hide: true

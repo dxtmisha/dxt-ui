@@ -309,10 +309,10 @@ export const SwitchTestStates: Story = {
     const items = canvasElement.querySelectorAll('.d1-switch')
     await expect(items.length).toBe(7)
 
-    items.forEach(async (item) => {
+    items.forEach((item) => {
       const input = item.querySelector<HTMLInputElement>('input[type="checkbox"]')
-      await expect(input).toHaveAttribute('role', 'switch')
-      await expect(item.querySelector('.d1-switch__track')).toBeInTheDocument()
+      expect(input).toHaveAttribute('role', 'switch')
+      expect(item.querySelector('.d1-switch__track')).toBeInTheDocument()
     })
 
     const disabledInput = items[0].querySelector<HTMLInputElement>('input[type="checkbox"]')

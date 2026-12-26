@@ -1,0 +1,14 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinCalendarWeekdays {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  @include ui.fluid;
+
+  &__item {
+    box-sizing: border-box;
+    @include ui.flexCenter;
+    @include ui.textSelectNone;
+  }
+}

@@ -26,12 +26,14 @@ import DemoBulletPage from './pages/components/DemoBulletPage.vue'
 import DemoBulletItemPage from './pages/components/DemoBulletItemPage.vue'
 import DemoButtonPage from './pages/components/DemoButtonPage.vue'
 import DemoButtonGroupPage from './pages/components/DemoButtonGroupPage.vue'
+import DemoCarouselPage from './pages/components/DemoCarouselPage.vue'
 import DemoCarouselItemPage from './pages/components/DemoCarouselItemPage.vue'
 import DemoCarouselPaginationPage from './pages/components/DemoCarouselPaginationPage.vue'
 import DemoCarouselPaginationItemPage from './pages/components/DemoCarouselPaginationItemPage.vue'
 import DemoCellPage from './pages/components/DemoCellPage.vue'
 import DemoChartPage from './pages/components/DemoChartPage.vue'
 import DemoChartBarSimplePage from './pages/components/DemoChartBarSimplePage.vue'
+import DemoChartGridPage from './pages/components/DemoChartGridPage.vue'
 import DemoCheckboxPage from './pages/components/DemoCheckboxPage.vue'
 import DemoChipPage from './pages/components/DemoChipPage.vue'
 import DemoChipGroupPage from './pages/components/DemoChipGroupPage.vue'
@@ -91,6 +93,7 @@ import DemoMenuLanguagePage from './pages/components/DemoMenuLanguagePage.vue'
 import DemoMotionAxisPage from './pages/components/DemoMotionAxisPage.vue'
 import DemoMotionFadePage from './pages/components/DemoMotionFadePage.vue'
 import DemoMotionFlipPage from './pages/components/DemoMotionFlipPage.vue'
+import DemoMotionScrollPage from './pages/components/DemoMotionScrollPage.vue'
 import DemoMotionStickyPage from './pages/components/DemoMotionStickyPage.vue'
 import DemoMotionTransformPage from './pages/components/DemoMotionTransformPage.vue'
 import DemoNavigationItemPage from './pages/components/DemoNavigationItemPage.vue'
@@ -254,6 +257,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoButtonGroupPage
   },
   {
+    path: '/component-carousel',
+    name: 'component-carousel',
+    component: DemoCarouselPage
+  },
+  {
     path: '/component-carousel-item',
     name: 'component-carousel-item',
     component: DemoCarouselItemPage
@@ -282,6 +290,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-chart-bar-simple',
     name: 'component-chart-bar-simple',
     component: DemoChartBarSimplePage
+  },
+  {
+    path: '/component-chart-grid',
+    name: 'component-chart-grid',
+    component: DemoChartGridPage
   },
   {
     path: '/component-checkbox',
@@ -577,6 +590,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-motion-flip',
     name: 'component-motion-flip',
     component: DemoMotionFlipPage
+  },
+  {
+    path: '/component-motion-scroll',
+    name: 'component-motion-scroll',
+    component: DemoMotionScrollPage
   },
   {
     path: '/component-motion-sticky',

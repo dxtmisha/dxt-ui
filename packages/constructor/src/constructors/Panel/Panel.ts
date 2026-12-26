@@ -3,7 +3,7 @@ import {
   DesignLogicAbstract
 } from '@dxtmisha/functional'
 
-import type { PanelProps } from './props'
+import type { PanelPropsBasic } from './props'
 import type {
   PanelComponents,
   PanelEmits,
@@ -27,7 +27,7 @@ export class Panel extends DesignLogicAbstract<
   PanelComponents,
   PanelEmits,
   PanelSlots,
-  PanelProps,
+  PanelPropsBasic,
   PanelConstructors
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */

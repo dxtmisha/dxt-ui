@@ -33,12 +33,14 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="BulletItem" name="component-bullet-item"/>
         <DemoLink label="Button" name="component-button"/>
         <DemoLink label="ButtonGroup" name="component-button-group"/>
+        <DemoLink label="Carousel" name="component-carousel"/>
         <DemoLink label="CarouselItem" name="component-carousel-item"/>
         <DemoLink label="CarouselPagination" name="component-carousel-pagination"/>
         <DemoLink label="CarouselPaginationItem" name="component-carousel-pagination-item"/>
         <DemoLink label="Cell" name="component-cell"/>
         <DemoLink label="Chart" name="component-chart"/>
         <DemoLink label="ChartBarSimple" name="component-chart-bar-simple"/>
+        <DemoLink label="ChartGrid" name="component-chart-grid"/>
         <DemoLink label="Checkbox" name="component-checkbox"/>
         <DemoLink label="Chip" name="component-chip"/>
         <DemoLink label="ChipGroup" name="component-chip-group"/>
@@ -98,6 +100,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Motion Axis" name="component-motion-axis"/>
         <DemoLink label="Motion Fade" name="component-motion-fade"/>
         <DemoLink label="MotionFlip" name="component-motion-flip"/>
+        <DemoLink label="MotionScroll" name="component-motion-scroll"/>
         <DemoLink label="MotionSticky" name="component-motion-sticky"/>
         <DemoLink label="Motion Transform" name="component-motion-transform"/>
         <DemoLink label="NavigationItem" name="component-navigation-item"/>

@@ -38,7 +38,7 @@ export type ChartBarSimpleClasses = {
   main: ConstrClass
   // :classes [!] System label / Системная метка
   item: string
-  labelValue: string
+  valueLabel: string
   bar: string
   label: string
   // :classes [!] System label / Системная метка

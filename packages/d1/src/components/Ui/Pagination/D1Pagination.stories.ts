@@ -38,10 +38,10 @@ export const Pagination: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(async () => {
+    await waitFor(() => {
       const component = canvasElement.querySelector('.d1-pagination')
       if (component) {
-        await expect(component).toHaveAttribute('role', 'navigation')
+        expect(component).toHaveAttribute('role', 'navigation')
       }
     })
   }
@@ -74,11 +74,11 @@ export const PaginationShowMore: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await waitFor(async () => {
+    await waitFor(() => {
       const components = canvasElement.querySelectorAll('.d1-pagination')
-      await expect(components.length).toBe(2)
-      await expect(components[0].querySelector('.d1-pagination__morePrev')).toBeInTheDocument()
-      await expect(components[1].querySelector('.d1-pagination__more')).toBeInTheDocument()
+      expect(components.length).toBe(2)
+      expect(components[0].querySelector('.d1-pagination__morePrev')).toBeInTheDocument()
+      expect(components[1].querySelector('.d1-pagination__more')).toBeInTheDocument()
     })
   }
 }
@@ -119,17 +119,17 @@ export const PaginationVModel: Story = {
 
     await step('Update page to 5 via external button', async () => {
       await userEvent.click(canvas.getByTestId('story-go-page-5'))
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('story-page')).toHaveTextContent('5')
+      await waitFor(() => {
+        expect(canvas.getByTestId('story-page')).toHaveTextContent('5')
         const currentButton = canvasElement.querySelector('[aria-current="page"]')
-        await expect(currentButton?.textContent?.trim()).toBe('5')
+        expect(currentButton?.textContent?.trim()).toBe('5')
       })
     })
 
     await step('Update rows to 20 via external button', async () => {
       await userEvent.click(canvas.getByTestId('story-set-rows-20'))
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('story-rows')).toHaveTextContent('20')
+      await waitFor(() => {
+        expect(canvas.getByTestId('story-rows')).toHaveTextContent('20')
       })
     })
   }
@@ -205,23 +205,23 @@ export const PaginationTestOptionsAndSlots: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
 
-    await waitFor(async () => {
+    await waitFor(() => {
       const endsComponent = canvas.getByTestId('test-ends')
-      await expect(endsComponent).toHaveAttribute('aria-label', 'Custom navigation')
-      await expect(endsComponent).toHaveClass('d1-pagination--adaptive--lineAlways')
-      await expect(endsComponent.querySelector('.d1-pagination__ellipsis')).toHaveTextContent('•••')
-      await expect(endsComponent.querySelector('.d1-pagination__info')).toHaveTextContent('41-50 / 200')
-      await expect(canvas.getByTestId('slot-leading')).toHaveTextContent('Start')
-      await expect(canvas.getByTestId('slot-trailing')).toHaveTextContent('End')
+      expect(endsComponent).toHaveAttribute('aria-label', 'Custom navigation')
+      expect(endsComponent).toHaveClass('d1-pagination--adaptive--lineAlways')
+      expect(endsComponent.querySelector('.d1-pagination__ellipsis')).toHaveTextContent('•••')
+      expect(endsComponent.querySelector('.d1-pagination__info')).toHaveTextContent('41-50 / 200')
+      expect(canvas.getByTestId('slot-leading')).toHaveTextContent('Start')
+      expect(canvas.getByTestId('slot-trailing')).toHaveTextContent('End')
 
       const minimalComponent = canvas.getByTestId('test-minimal')
-      await expect(canvas.getByTestId('slot-info')).toHaveTextContent('Custom info slot')
+      expect(canvas.getByTestId('slot-info')).toHaveTextContent('Custom info slot')
       expect(minimalComponent.querySelector('.d1-pagination__menuRowsLabel')).not.toBeInTheDocument()
 
       expect(canvas.queryByTestId('test-hidden-single')).not.toBeInTheDocument()
 
       const zeroComponent = canvas.getByTestId('test-visible-zero')
-      await expect(zeroComponent.querySelector('.d1-pagination__info')).toHaveTextContent('0-0')
+      expect(zeroComponent.querySelector('.d1-pagination__info')).toHaveTextContent('0-0')
     })
   }
 }
@@ -269,19 +269,19 @@ export const PaginationTestEventsAndKeyboard: Story = {
 
     await step('Click Show More button emits moreLite with next page', async () => {
       const moreButton = canvasElement.querySelector('.d1-pagination__more') as HTMLElement
-      await expect(moreButton).toBeInTheDocument()
+      expect(moreButton).toBeInTheDocument()
       await userEvent.click(moreButton)
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('test-event-output')).toHaveTextContent('moreLite:4')
+      await waitFor(() => {
+        expect(canvas.getByTestId('test-event-output')).toHaveTextContent('moreLite:4')
       })
     })
 
     await step('Click Show Previous button emits morePrevLite with previous page', async () => {
       const morePrevButton = canvasElement.querySelector('.d1-pagination__morePrev') as HTMLElement
-      await expect(morePrevButton).toBeInTheDocument()
+      expect(morePrevButton).toBeInTheDocument()
       await userEvent.click(morePrevButton)
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('test-event-output')).toHaveTextContent('morePrevLite:2')
+      await waitFor(() => {
+        expect(canvas.getByTestId('test-event-output')).toHaveTextContent('morePrevLite:2')
       })
     })
 
@@ -292,18 +292,18 @@ export const PaginationTestEventsAndKeyboard: Story = {
       panel.focus()
       await userEvent.keyboard('{ArrowRight}')
       await userEvent.keyboard('{Enter}')
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('test-event-output')).toHaveTextContent('page:3')
+      await waitFor(() => {
+        expect(canvas.getByTestId('test-event-output')).toHaveTextContent('page:3')
       })
     })
 
     await step('Click page 4 button updates active page and emits clickLite', async () => {
       const pageFourButton = canvasElement.querySelector('[data-event-type="page"][data-value="4"]') as HTMLElement
-      await expect(pageFourButton).toBeInTheDocument()
+      expect(pageFourButton).toBeInTheDocument()
       await userEvent.click(pageFourButton)
-      await waitFor(async () => {
-        await expect(canvas.getByTestId('test-event-output')).toHaveTextContent('page:4')
-        await expect(pageFourButton).toHaveAttribute('aria-current', 'page')
+      await waitFor(() => {
+        expect(canvas.getByTestId('test-event-output')).toHaveTextContent('page:4')
+        expect(pageFourButton).toHaveAttribute('aria-current', 'page')
       })
     })
   }

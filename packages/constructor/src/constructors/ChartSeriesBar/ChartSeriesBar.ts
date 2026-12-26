@@ -54,6 +54,7 @@ export class ChartSeriesBar extends DesignLogicAbstract<
       canCreate: () => ChartSeriesBarConnectors.is(this.props),
       parameters: () => [
         this.props,
+        this.naming,
         () => this.i('context'),
         () => this.i('items')
       ]
@@ -205,16 +206,21 @@ export class ChartSeriesBar extends DesignLogicAbstract<
     const isAxisX = context.getDirection() === 'x'
     const maxSize = typeof this.props.maxSize === 'number'
       ? `${this.props.maxSize}px`
-      : (this.props.maxSize ?? '32px')
+      : this.props.maxSize
 
-    return {
+    const styles: ConstrStyles = {
       [this.naming.getStyle('resolution')]: String(context.getResolution()),
       [this.naming.getStyle('padding')]: isAxisX ? context.getPaddingSizeX() : context.getPaddingSizeY(),
-      [this.naming.getStyle('maxSize')]: maxSize,
-      [this.naming.getStyle('slotCount')]: String(items.slotCount.value),
-      [this.naming.getStyle('seriesCount')]: String(this.props.overlaid ? 1 : items.seriesCount.value),
-      [this.naming.getStyle('seriesPosition')]: String(this.props.overlaid ? 0 : items.seriesPosition.value)
+      [this.naming.getStyle('slotCount')]: String(items.slotCount),
+      [this.naming.getStyle('seriesCount')]: String(this.props.overlaid ? 1 : items.seriesCount),
+      [this.naming.getStyle('seriesPosition')]: String(this.props.overlaid ? 0 : items.seriesPosition)
     }
+
+    if (maxSize !== undefined) {
+      styles[this.naming.getStyle('maxSize')] = maxSize
+    }
+
+    return styles
   }
 
   /**

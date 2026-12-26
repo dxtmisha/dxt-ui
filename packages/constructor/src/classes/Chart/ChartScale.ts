@@ -60,89 +60,6 @@ export class ChartScale {
     protected readonly options: ChartScaleOptions = {}
   ) {}
 
-  /** Active primary axis direction / Активное основное направление оси */
-  readonly direction = computed<ChartAxisDirection>(() => {
-    return this.props().direction ?? this.options.defaultDirection ?? 'x'
-  })
-
-  /** Whether cumulative stacking mode is active for the primary axis / Активен ли накопительный режим для основной оси */
-  readonly isStacked = computed<boolean>(() => {
-    const properties = this.props()
-
-    return Boolean(this.direction.value === 'x' ? properties.stackedX : properties.stackedY)
-  })
-
-  /** Effective positive scaling resolution / Эффективный положительный множитель разрешения */
-  readonly resolution = computed<number>(() => {
-    return ChartMath.sanitizeResolution(this.props().resolution, this.options.defaultResolution ?? 1)
-  })
-
-  /** Canvas width in SVG viewBox units / Ширина области графика в единицах SVG viewBox */
-  readonly width = computed<number>(() => {
-    const rawWidth = this.options.getRawWidth?.() ?? this.props().width ?? 0
-
-    return Number.isFinite(rawWidth) && rawWidth > 0
-      ? rawWidth / this.resolution.value
-      : 0
-  })
-
-  /** Canvas height in SVG viewBox units / Высота области графика в единицах SVG viewBox */
-  readonly height = computed<number>(() => {
-    const rawHeight = this.options.getRawHeight?.() ?? this.props().height ?? 0
-
-    return Number.isFinite(rawHeight) && rawHeight > 0
-      ? rawHeight / this.resolution.value
-      : 0
-  })
-
-  /** SVG viewBox attribute string / Строка атрибута SVG viewBox */
-  readonly viewBox = computed<string>(() => {
-    return `0 0 ${this.width.value} ${this.height.value}`
-  })
-
-  /** Horizontal padding percentage per side / Горизонтальный отступ в процентах на каждую сторону */
-  readonly paddingX = computed<number>(() => {
-    return this.props().paddingX ?? this.options.defaultPaddingX ?? 0
-  })
-
-  /** Extra top padding percentage / Дополнительный верхний отступ в процентах */
-  readonly paddingTop = computed<number>(() => {
-    return this.props().paddingTop ?? this.options.defaultPaddingTop ?? 0
-  })
-
-  /** Total vertical padding percentage including top padding / Общий вертикальный отступ в процентах с учётом верхнего */
-  readonly paddingY = computed<number>(() => {
-    return (this.props().paddingY ?? this.options.defaultPaddingY ?? 0) + this.paddingTop.value
-  })
-
-  /** Combined horizontal padding percentage string / Строка суммарного горизонтального отступа */
-  readonly paddingSizeX = computed<`${number}%`>(() => `${this.paddingX.value * 2}%`)
-
-  /** Combined vertical padding percentage string / Строка суммарного вертикального отступа */
-  readonly paddingSizeY = computed<`${number}%`>(() => {
-    const basePaddingY = this.props().paddingY ?? this.options.defaultPaddingY ?? 0
-
-    return `${this.paddingY.value + basePaddingY}%`
-  })
-
-  /** Number of tick intervals along X axis / Количество интервалов делений по оси X */
-  readonly tickCountX = computed<number>(() => {
-    const count = this.props().tickCountX ?? this.options.defaultTickCountX ?? 0
-
-    return typeof count === 'number' && Number.isFinite(count) && count > 1
-      ? Math.floor(count) - 1
-      : 0
-  })
-
-  /** Number of tick intervals along Y axis / Количество интервалов делений по оси Y */
-  readonly tickCountY = computed<number>(() => {
-    const count = this.props().tickCountY ?? this.options.defaultTickCountY ?? 0
-
-    return typeof count === 'number' && Number.isFinite(count) && count > 1
-      ? Math.floor(count) - 1
-      : 0
-  })
-
   /** Minimum X-axis scale bound / Минимальная граница шкалы по оси X */
   readonly minX = computed<number>(() => {
     return this.resolveMinBound('x', this.props().minX)
@@ -154,7 +71,7 @@ export class ChartScale {
       'x',
       this.props().maxX,
       this.minX.value,
-      this.tickCountX.value,
+      this.tickCountX,
       Boolean(this.props().stackedY),
       'y'
     )
@@ -171,43 +88,21 @@ export class ChartScale {
       'y',
       this.props().maxY,
       this.minY.value,
-      this.tickCountY.value,
+      this.tickCountY,
       Boolean(this.props().stackedX),
       'x'
     )
-  })
-
-  /** Minimum bound along the primary value axis / Минимальная граница по основной оси значений */
-  readonly minByAxis = computed<number>(() => {
-    return this.direction.value === 'x' ? this.minY.value : this.minX.value
-  })
-
-  /** Maximum bound along the primary value axis / Максимальная граница по основной оси значений */
-  readonly maxByAxis = computed<number>(() => {
-    return this.direction.value === 'x' ? this.maxY.value : this.maxX.value
-  })
-
-  /** Percentage step per unit along X axis / Процентный шаг на единицу по оси X */
-  readonly stepX = computed<number>(() => {
-    return ChartMath.getPaddingFactor(this.paddingX.value)
-      * getStepPercent(this.minX.value, this.maxX.value)
-  })
-
-  /** Percentage step per unit along Y axis / Процентный шаг на единицу по оси Y */
-  readonly stepY = computed<number>(() => {
-    return ChartMath.getPaddingFactor(this.paddingY.value)
-      * getStepPercent(this.minY.value, this.maxY.value)
   })
 
   /** Locale-aware auto-generated ticks along X axis / Автоматические локализованные деления по оси X */
   readonly tickListX = computedByLanguage<ChartTickItem[], ChartTickItem[]>(
     () => this.buildTickList(
       'x',
-      this.tickCountX.value,
+      this.tickCountX,
       this.minX.value,
       this.maxX.value,
-      this.paddingX.value,
-      this.paddingTop.value
+      this.paddingX,
+      this.paddingTop
     ),
     []
   )
@@ -216,14 +111,206 @@ export class ChartScale {
   readonly tickListY = computedByLanguage<ChartTickItem[], ChartTickItem[]>(
     () => this.buildTickList(
       'y',
-      this.tickCountY.value,
+      this.tickCountY,
       this.minY.value,
       this.maxY.value,
-      this.paddingY.value,
-      this.paddingTop.value
+      this.paddingY,
+      this.paddingTop
     ),
     []
   )
+
+  /**
+   * Active primary axis direction.
+   *
+   * Активное основное направление оси.
+   * @returns axis direction / направление оси
+   */
+  get direction(): ChartAxisDirection {
+    return this.props().direction ?? this.options.defaultDirection ?? 'x'
+  }
+
+  /**
+   * Effective positive scaling resolution.
+   *
+   * Эффективный положительный множитель разрешения.
+   * @returns positive finite resolution / положительный конечный множитель разрешения
+   */
+  get resolution(): number {
+    return ChartMath.sanitizeResolution(this.props().resolution, this.options.defaultResolution ?? 1)
+  }
+
+  /**
+   * Canvas width in SVG viewBox units.
+   *
+   * Ширина области графика в единицах SVG viewBox.
+   * @returns viewBox width / ширина viewBox
+   */
+  get width(): number {
+    const rawWidth = this.options.getRawWidth?.() ?? this.props().width ?? 0
+
+    return Number.isFinite(rawWidth) && rawWidth > 0
+      ? rawWidth / this.resolution
+      : 0
+  }
+
+  /**
+   * Canvas height in SVG viewBox units.
+   *
+   * Высота области графика в единицах SVG viewBox.
+   * @returns viewBox height / высота viewBox
+   */
+  get height(): number {
+    const rawHeight = this.options.getRawHeight?.() ?? this.props().height ?? 0
+
+    return Number.isFinite(rawHeight) && rawHeight > 0
+      ? rawHeight / this.resolution
+      : 0
+  }
+
+  /**
+   * SVG viewBox attribute string.
+   *
+   * Строка атрибута SVG viewBox.
+   * @returns SVG viewBox string / строка SVG viewBox
+   */
+  get viewBox(): string {
+    return `0 0 ${this.width} ${this.height}`
+  }
+
+  /**
+   * Horizontal padding percentage per side.
+   *
+   * Горизонтальный отступ в процентах на каждую сторону.
+   * @returns horizontal padding percentage / горизонтальный отступ в процентах
+   */
+  get paddingX(): number {
+    return this.props().paddingX ?? this.options.defaultPaddingX ?? 0
+  }
+
+  /**
+   * Extra top padding percentage.
+   *
+   * Дополнительный верхний отступ в процентах.
+   * @returns top padding percentage / верхний отступ в процентах
+   */
+  get paddingTop(): number {
+    return this.props().paddingTop ?? this.options.defaultPaddingTop ?? 0
+  }
+
+  /**
+   * Total vertical padding percentage including top padding.
+   *
+   * Общий вертикальный отступ в процентах с учётом верхнего.
+   * @returns vertical padding percentage / вертикальный отступ в процентах
+   */
+  get paddingY(): number {
+    return (this.props().paddingY ?? this.options.defaultPaddingY ?? 0) + this.paddingTop
+  }
+
+  /**
+   * Combined horizontal padding percentage string.
+   *
+   * Строка суммарного горизонтального отступа.
+   * @returns horizontal padding percentage string / строка горизонтального отступа
+   */
+  get paddingSizeX(): `${number}%` {
+    return `${this.paddingX * 2}%`
+  }
+
+  /**
+   * Combined vertical padding percentage string.
+   *
+   * Строка суммарного вертикального отступа.
+   * @returns vertical padding percentage string / строка вертикального отступа
+   */
+  get paddingSizeY(): `${number}%` {
+    const basePaddingY = this.props().paddingY ?? this.options.defaultPaddingY ?? 0
+
+    return `${this.paddingY + basePaddingY}%`
+  }
+
+  /**
+   * Number of tick intervals along X axis.
+   *
+   * Количество интервалов делений по оси X.
+   * @returns X tick interval count / количество интервалов по оси X
+   */
+  get tickCountX(): number {
+    const count = this.props().tickCountX ?? this.options.defaultTickCountX ?? 0
+
+    return typeof count === 'number' && Number.isFinite(count) && count > 1
+      ? Math.floor(count) - 1
+      : 0
+  }
+
+  /**
+   * Number of tick intervals along Y axis.
+   *
+   * Количество интервалов делений по оси Y.
+   * @returns Y tick interval count / количество интервалов по оси Y
+   */
+  get tickCountY(): number {
+    const count = this.props().tickCountY ?? this.options.defaultTickCountY ?? 0
+
+    return typeof count === 'number' && Number.isFinite(count) && count > 1
+      ? Math.floor(count) - 1
+      : 0
+  }
+
+  /**
+   * Minimum bound along the primary value axis.
+   *
+   * Минимальная граница по основной оси значений.
+   * @returns minimum value-axis bound / минимальная граница по основной оси
+   */
+  get minByAxis(): number {
+    return this.direction === 'x' ? this.minY.value : this.minX.value
+  }
+
+  /**
+   * Maximum bound along the primary value axis.
+   *
+   * Максимальная граница по основной оси значений.
+   * @returns maximum value-axis bound / максимальная граница по основной оси
+   */
+  get maxByAxis(): number {
+    return this.direction === 'x' ? this.maxY.value : this.maxX.value
+  }
+
+  /**
+   * Percentage step per unit along X axis.
+   *
+   * Процентный шаг на единицу по оси X.
+   * @returns X percentage step / процентный шаг по оси X
+   */
+  get stepX(): number {
+    return ChartMath.getPaddingFactor(this.paddingX)
+      * getStepPercent(this.minX.value, this.maxX.value)
+  }
+
+  /**
+   * Percentage step per unit along Y axis.
+   *
+   * Процентный шаг на единицу по оси Y.
+   * @returns Y percentage step / процентный шаг по оси Y
+   */
+  get stepY(): number {
+    return ChartMath.getPaddingFactor(this.paddingY)
+      * getStepPercent(this.minY.value, this.maxY.value)
+  }
+
+  /**
+   * Checks whether cumulative stacking mode is active for the primary axis.
+   *
+   * Проверяет, активен ли накопительный режим для основной оси.
+   * @returns true if cumulative stacking mode is active / true, если накопительный режим активен
+   */
+  isStacked(): boolean {
+    const properties = this.props()
+
+    return Boolean(this.direction === 'x' ? properties.stackedX : properties.stackedY)
+  }
 
   /**
    * Computes percentage position along the X axis for a raw numeric value.
@@ -237,7 +324,7 @@ export class ChartScale {
       return 50
     }
 
-    return this.paddingX.value + this.stepX.value * (value - this.minX.value)
+    return this.paddingX + this.stepX * (value - this.minX.value)
   }
 
   /**
@@ -252,7 +339,7 @@ export class ChartScale {
       return 50
     }
 
-    return 100 - ((this.paddingY.value - this.paddingTop.value) + this.stepY.value * (value - this.minY.value))
+    return 100 - ((this.paddingY - this.paddingTop) + this.stepY * (value - this.minY.value))
   }
 
   /**
@@ -263,7 +350,7 @@ export class ChartScale {
    * @returns SVG X coordinate / координата X в SVG
    */
   getValueX(percentX: number): number {
-    return (percentX / 100) * this.width.value
+    return (percentX / 100) * this.width
   }
 
   /**
@@ -274,7 +361,7 @@ export class ChartScale {
    * @returns SVG Y coordinate / координата Y в SVG
    */
   getValueY(percentY: number): number {
-    return (percentY / 100) * this.height.value
+    return (percentY / 100) * this.height
   }
 
   /**
@@ -285,7 +372,39 @@ export class ChartScale {
    * @returns transformed coordinate item / преобразованная точка координат
    */
   toCoordinateItem<T extends ChartCoordinateInput>(item: T): ChartCoordinateItem<T> {
-    const isAxisX = this.direction.value === 'x'
+    return this.convertCoordinateItem(item, new GeoIntl())
+  }
+
+  /**
+   * Transforms a list of raw points into coordinate metadata items.
+   *
+   * Преобразует список исходных точек в массив метаданных координат.
+   * @param list raw input point list / исходный список точек
+   * @returns transformed coordinate list / массив преобразованных точек координат
+   */
+  toCoordinates<T extends ChartCoordinateInput>(list: readonly T[]): ChartCoordinateList<T> {
+    if (list.length === 0) {
+      return []
+    }
+
+    const intl = new GeoIntl()
+
+    return forEach(list as T[], item => this.convertCoordinateItem(item, intl))
+  }
+
+  /**
+   * Converts a single raw point using a shared GeoIntl formatter instance.
+   *
+   * Преобразует одну исходную точку с использованием общего экземпляра форматтера GeoIntl.
+   * @param item raw input point / исходная точка данных
+   * @param intl shared GeoIntl formatter instance / общий экземпляр форматтера GeoIntl
+   * @returns transformed coordinate item / преобразованная точка координат
+   */
+  protected convertCoordinateItem<T extends ChartCoordinateInput>(
+    item: T,
+    intl: GeoIntl
+  ): ChartCoordinateItem<T> {
+    const isAxisX = this.direction === 'x'
     const dataX = ChartMath.getMinMax(item.x)
     const dataY = ChartMath.getMinMax(item.y)
 
@@ -299,7 +418,6 @@ export class ChartScale {
     const valueMinX = this.getValueX(percentNumberMinX)
     const valueMinY = this.getValueY(percentNumberMinY)
 
-    const intl = new GeoIntl()
     const labelX = this.formatRangeLabel(intl, dataX)
     const labelY = this.formatRangeLabel(intl, dataY)
 
@@ -336,17 +454,6 @@ export class ChartScale {
         ? String(item.label)
         : (isAxisX ? labelY : labelX)
     }
-  }
-
-  /**
-   * Transforms a list of raw points into coordinate metadata items.
-   *
-   * Преобразует список исходных точек в массив метаданных координат.
-   * @param list raw input point list / исходный список точек
-   * @returns transformed coordinate list / массив преобразованных точек координат
-   */
-  toCoordinates<T extends ChartCoordinateInput>(list: readonly T[]): ChartCoordinateList<T> {
-    return forEach(list as T[], item => this.toCoordinateItem(item))
   }
 
   /**

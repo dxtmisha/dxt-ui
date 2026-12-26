@@ -110,15 +110,16 @@ export class TableDesign<
       return []
     }
 
-    const hasVirtual = this.item.hasInstance('virtual')
+    const isVirtualColumnsActive = this.item.hasInstance('virtualColumns')
+      && this.item.callInstanceBoolean('virtual', virtual => virtual.isActive())
 
     return [
       h(
         tag,
         this.getKeyClass('colgroup'),
         cols.map((columnAttributes) => {
-          const virtualWidth = hasVirtual && !columnAttributes.style
-            ? this.item.callInstance('virtual', virtual => virtual.getColumnWidth(columnAttributes['data-col']))
+          const virtualWidth = isVirtualColumnsActive && !columnAttributes.style
+            ? this.item.callInstance('virtualColumns', virtualColumns => virtualColumns.getWidth(columnAttributes['data-col']))
             : undefined
 
           return h(

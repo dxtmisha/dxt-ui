@@ -5,7 +5,9 @@ export type TextValue = string | (() => string) | undefined
 export type TextIndex = 'actions'
   | 'am'
   | 'breadcrumb'
+  | 'calendar'
   | 'cancel'
+  | 'carousel'
   | 'change'
   | 'characterLimit'
   | 'characterRemaining'
@@ -18,6 +20,8 @@ export type TextIndex = 'actions'
   | 'deleteConfirm'
   | 'dropzone'
   | 'edit'
+  | 'endDate'
+  | 'enterDate'
   | 'entriesMatch'
   | 'error'
   | 'first'
@@ -34,19 +38,29 @@ export type TextIndex = 'actions'
   | 'morePrev'
   | 'navigation'
   | 'next'
+  | 'nextMonth'
   | 'notFound'
   | 'notifications'
   | 'ok'
   | 'page'
   | 'pagination'
+  | 'pause'
   | 'pdf'
+  | 'play'
   | 'pm'
   | 'previous'
+  | 'previousMonth'
   | 'retry'
   | 'rowsPerPage'
+  | 'save'
   | 'search'
+  | 'selectDate'
+  | 'selectMonth'
+  | 'selectRange'
+  | 'selectYear'
   | 'show'
   | 'slide'
+  | 'startDate'
   | 'symbol'
   | 'uploadSuccess'
   | string
@@ -72,10 +86,22 @@ export type TextBreadcrumbPropsInclude = {
   textBreadcrumb?: TextValue
 }
 
+/** Interface for including calendar text/ Интерфейс для включения текста календаря */
+export type TextCalendarPropsInclude = {
+  /** Calendar text/ Текст календаря */
+  textCalendar?: TextValue
+}
+
 /** Interface for including cancel text/ Интерфейс для включения текста отмены */
 export type TextCancelPropsInclude = {
   /** Cancel text/ Текст отмены */
   textCancel?: TextValue
+}
+
+/** Interface for including carousel text/ Интерфейс для включения текста карусели */
+export type TextCarouselPropsInclude = {
+  /** Carousel text/ Текст карусели */
+  textCarousel?: TextValue
 }
 
 /** Interface for including change text/ Интерфейс для включения текста изменения */
@@ -151,6 +177,18 @@ export type TextDropzonePropsInclude = {
 export type TextEditPropsInclude = {
   /** Edit text/ Текст редактирования */
   textEdit?: TextValue
+}
+
+/** Interface for including end date text / Интерфейс для включения текста конечной даты */
+export type TextEndDatePropsInclude = {
+  /** End date text / Текст конечной даты */
+  textEndDate?: TextValue
+}
+
+/** Interface for including enter date text / Интерфейс для включения текста ввода даты */
+export type TextEnterDatePropsInclude = {
+  /** Enter date text / Текст ввода даты */
+  textEnterDate?: TextValue
 }
 
 /** Interface for including entries match text/ Интерфейс для включения текста совпадения записей */
@@ -249,6 +287,12 @@ export type TextNextPropsInclude = {
   textNext?: TextValue
 }
 
+/** Interface for including next month text / Интерфейс для включения текста следующего месяца */
+export type TextNextMonthPropsInclude = {
+  /** Next month text / Текст следующего месяца */
+  textNextMonth?: TextValue
+}
+
 /** Interface for including not found text/ Интерфейс для включения текста «ничего не найдено» */
 export type TextNotFoundPropsInclude = {
   /** Nothing found text/ Текст о том, что ничего не найдено */
@@ -279,10 +323,22 @@ export type TextPaginationPropsInclude = {
   textPagination?: TextValue
 }
 
+/** Interface for including pause text/ Интерфейс для включения текста паузы */
+export type TextPausePropsInclude = {
+  /** Pause text/ Текст паузы */
+  textPause?: TextValue
+}
+
 /** Interface for including PDF document text/ Интерфейс для включения текста PDF-документа */
 export type TextPdfPropsInclude = {
   /** PDF document text/ Текст PDF-документа */
   textPdf?: TextValue
+}
+
+/** Interface for including play text/ Интерфейс для включения текста воспроизведения */
+export type TextPlayPropsInclude = {
+  /** Play text/ Текст воспроизведения */
+  textPlay?: TextValue
 }
 
 /** Interface for including PM text/ Интерфейс для включения текста PM */
@@ -297,6 +353,12 @@ export type TextPreviousPropsInclude = {
   textPrevious?: TextValue
 }
 
+/** Interface for including previous month text / Интерфейс для включения текста предыдущего месяца */
+export type TextPreviousMonthPropsInclude = {
+  /** Previous month text / Текст предыдущего месяца */
+  textPreviousMonth?: TextValue
+}
+
 /** Interface for including retry text/ Интерфейс для включения текста повтора */
 export type TextRetryPropsInclude = {
   /** Retry text/ Текст повтора */
@@ -309,10 +371,40 @@ export type TextRowsPerPagePropsInclude = {
   textRowsPerPage?: TextValue
 }
 
+/** Interface for including save text / Интерфейс для включения текста сохранения */
+export type TextSavePropsInclude = {
+  /** Save text / Текст сохранения */
+  textSave?: TextValue
+}
+
 /** Interface for including search text/ Интерфейс для включения текста поиска */
 export type TextSearchPropsInclude = {
   /** Search text/ Текст поиска */
   textSearch?: TextValue
+}
+
+/** Interface for including select date text / Интерфейс для включения текста выбора даты */
+export type TextSelectDatePropsInclude = {
+  /** Select date text / Текст выбора даты */
+  textSelectDate?: TextValue
+}
+
+/** Interface for including select month text / Интерфейс для включения текста выбора месяца */
+export type TextSelectMonthPropsInclude = {
+  /** Select month text / Текст выбора месяца */
+  textSelectMonth?: TextValue
+}
+
+/** Interface for including select range text / Интерфейс для включения текста выбора диапазона дат */
+export type TextSelectRangePropsInclude = {
+  /** Select range text / Текст выбора диапазона дат */
+  textSelectRange?: TextValue
+}
+
+/** Interface for including select year text / Интерфейс для включения текста выбора года */
+export type TextSelectYearPropsInclude = {
+  /** Select year text / Текст выбора года */
+  textSelectYear?: TextValue
 }
 
 /** Interface for including show text/ Интерфейс для включения текста показа */
@@ -325,6 +417,12 @@ export type TextShowPropsInclude = {
 export type TextSlidePropsInclude = {
   /** Slide text/ Текст слайда */
   textSlide?: TextValue
+}
+
+/** Interface for including start date text / Интерфейс для включения текста начальной даты */
+export type TextStartDatePropsInclude = {
+  /** Start date text / Текст начальной даты */
+  textStartDate?: TextValue
 }
 
 /** Interface for including symbol text/ Интерфейс для включения текста символа */
@@ -343,7 +441,9 @@ export type TextUploadSuccessPropsInclude = {
 export type TextAllPropsInclude = TextActionsPropsInclude
   & TextAmPropsInclude
   & TextBreadcrumbPropsInclude
+  & TextCalendarPropsInclude
   & TextCancelPropsInclude
+  & TextCarouselPropsInclude
   & TextChangePropsInclude
   & TextCharacterLimitPropsInclude
   & TextCharacterRemainingPropsInclude
@@ -356,6 +456,8 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextDeleteConfirmPropsInclude
   & TextDropzonePropsInclude
   & TextEditPropsInclude
+  & TextEndDatePropsInclude
+  & TextEnterDatePropsInclude
   & TextEntriesMatchPropsInclude
   & TextErrorPropsInclude
   & TextFirstPropsInclude
@@ -372,18 +474,28 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextMorePrevPropsInclude
   & TextNavigationPropsInclude
   & TextNextPropsInclude
+  & TextNextMonthPropsInclude
   & TextNotFoundPropsInclude
   & TextNotificationsPropsInclude
   & TextOkPropsInclude
   & TextPagePropsInclude
   & TextPaginationPropsInclude
+  & TextPausePropsInclude
   & TextPdfPropsInclude
+  & TextPlayPropsInclude
   & TextPmPropsInclude
   & TextPreviousPropsInclude
+  & TextPreviousMonthPropsInclude
   & TextRetryPropsInclude
   & TextRowsPerPagePropsInclude
+  & TextSavePropsInclude
   & TextSearchPropsInclude
+  & TextSelectDatePropsInclude
+  & TextSelectMonthPropsInclude
+  & TextSelectRangePropsInclude
+  & TextSelectYearPropsInclude
   & TextShowPropsInclude
   & TextSlidePropsInclude
+  & TextStartDatePropsInclude
   & TextSymbolPropsInclude
   & TextUploadSuccessPropsInclude

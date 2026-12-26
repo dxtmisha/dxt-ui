@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `scroll`
+
+Emitted on scrollable track updates with current scroll offsets, edge flags, and normalized progress.
+
+**Parameters:**
+
+- `detail: CarouselScrollDetail` — `{ scrollLeft, scrollTop, isStart, isEnd, progress }`
+
+<Source
+    code={`
+<Carousel
+  :list="slides"
+  @scroll="(detail) => console.log(detail.progress)"
+/>
+  `}
+    language="html"
+/>

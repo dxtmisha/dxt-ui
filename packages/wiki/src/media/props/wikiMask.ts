@@ -70,6 +70,17 @@ export const wikiMask: StorybookArgsToList = {
     },
     hide: true
   },
+  'mask.outlineNone': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.style,
+      description: {
+        en: 'Removes the focus outline on the mask element',
+        ru: 'Убирает обводку фокуса у элемента маски'
+      }
+    },
+    hide: true
+  },
   'mask.pattern': {
     type: StorybookControl.string,
     options: {

@@ -11,17 +11,17 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-chartBarSimple-height: var(--d1-ref-spacing-64);
-    --d1-chartBarSimple-gap: var(--d1-sys-spacing-xs);
-    --d1-chartBarSimple-itemGap: var(--d1-sys-spacing-x);
-    --d1-chartBarSimple-minHeight: var(--d1-sys-spacing-size-xs);
-    --d1-chartBarSimple-barRadius: var(--d1-sys-rounded-lg);
-    --d1-chartBarSimple-barBackground: var(--d1-sys-palette-primary);
-    --d1-chartBarSimple-labelBackground: var(--d1-sys-palette-surface);
-    --d1-chartBarSimple-labelPaddingX: var(--d1-sys-spacing-x);
-    --d1-chartBarSimple-labelRadius: var(--d1-sys-rounded-full);
+    gap: var(--d1-sys-spacing-xs);
     
-    &__labelValue {
+    @include ui.height(#{var(--d1-ref-spacing-64)});
+    
+    &__item {
+      gap: var(--d1-sys-spacing-x);
+      
+      min-height: var(--d1-sys-spacing-size-xs);
+    }
+    
+    &__valueLabel {
       font-family: var(--d1-sys-font-family-basic), sans-serif;
       @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
       font-weight: var(--d1-sys-font-weight-medium);
@@ -30,10 +30,20 @@
       
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      & > span {
+        @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+        
+        @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+        
+        border-radius: var(--d1-sys-rounded-full);
+      }
     }
     
     &__bar {
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      border-radius: var(--d1-sys-rounded-lg);
     }
     
     &__label {
@@ -45,6 +55,14 @@
       
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      & > span {
+        @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+        
+        @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+        
+        border-radius: var(--d1-sys-rounded-full);
+      }
     }
   }
   // :style [!] System label / Системная метка

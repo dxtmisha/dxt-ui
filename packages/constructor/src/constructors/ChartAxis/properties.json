@@ -1,14 +1,5 @@
 {
-  "color": {
-    "_type": "var"
-  },
-  "backgroundColor": {
-    "_type": "var"
-  },
   "paddingX": {
-    "_type": "var"
-  },
-  "borderRadius": {
     "_type": "var"
   },
   "#item": {},

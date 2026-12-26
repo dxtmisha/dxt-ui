@@ -1,0 +1,12 @@
+### Экспортируемые методы
+
+MotionScroll предоставляет императивные методы и проверки границ через `ref` компонента:
+
+- `getPage(): number` — возвращает индекс активной страницы
+- `setPage(page: number): void` — устанавливает индекс активной страницы с учётом границ `minPage`/`maxPage`
+- `scrollToPage(page: number): void` — прокручивает элемент с атрибутом `[data-motion-scroll-page="<page>"]` в область видимости
+- `scrollToTop(): void` — прокручивает контейнер к верхнему краю (`scrollTop = 0`)
+- `scrollToBottom(): void` — прокручивает контейнер к нижнему краю (`scrollTop = scrollHeight`)
+- `isAtMin(): boolean` — проверяет, достигнута ли минимальная граница `minPage`
+- `isAtMax(): boolean` — проверяет, достигнута ли максимальная граница `maxPage`
+- `elementHtml` — реактивная ссылка на корневой DOM-элемент контейнера прокрутки

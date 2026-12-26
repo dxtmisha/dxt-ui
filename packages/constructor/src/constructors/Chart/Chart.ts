@@ -125,7 +125,8 @@ export class Chart extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.naming,
-        this.components
+        this.components,
+        () => ({ lineStyle: this.props.gridLineStyle })
       ]
     },
     chartLegend: {
@@ -211,8 +212,8 @@ export class Chart extends DesignLogicAbstract<
       parameters: () => [
         () => this.props,
         {
-          getRawWidth: () => this.i('size').rawWidth.value,
-          getRawHeight: () => this.i('size').rawHeight.value,
+          getRawWidth: () => this.i('size').rawWidth,
+          getRawHeight: () => this.i('size').rawHeight,
           getSeriesList: () => this.i('data').list.value,
           defaultDirection: 'x',
           defaultResolution: 2,
@@ -345,7 +346,7 @@ export class Chart extends DesignLogicAbstract<
 
     return {
       [this.naming.getStatusClass('dense')]: denseThreshold > 0 && gridCount >= denseThreshold,
-      [this.naming.getStatusClass('ready')]: this.i('size').isReady.value
+      [this.naming.getStatusClass('ready')]: this.i('size').isReady()
     }
   }
 
@@ -396,29 +397,29 @@ export class Chart extends DesignLogicAbstract<
    */
   protected createContext(): ChartContext {
     return {
-      getDirection: () => this.i('scale').direction.value,
+      getDirection: () => this.i('scale').direction,
       getGridVisibility: () => this.props.gridVisibility ?? 'all',
       isBaseline: () => this.props.showBaseline ?? true,
-      isDashed: () => Boolean(this.props.dashed),
+      getGridLineStyle: () => this.props.gridLineStyle ?? 'solid',
       isDisabled: () => Boolean(this.props.disabled),
-      isStacked: () => this.i('scale').isStacked.value,
+      isStacked: () => this.i('scale').isStacked(),
       isShowTooltip: () => this.props.showTooltip !== false,
       isCompact: () => Boolean(this.props.compact),
-      getResolution: () => this.i('scale').resolution.value,
-      getWidth: () => this.i('scale').width.value,
-      getHeight: () => this.i('scale').height.value,
-      getViewBox: () => this.i('scale').viewBox.value,
-      getPaddingX: () => this.i('scale').paddingX.value,
-      getPaddingY: () => this.i('scale').paddingY.value,
-      getPaddingTop: () => this.i('scale').paddingTop.value,
-      getPaddingSizeX: () => this.i('scale').paddingSizeX.value,
-      getPaddingSizeY: () => this.i('scale').paddingSizeY.value,
+      getResolution: () => this.i('scale').resolution,
+      getWidth: () => this.i('scale').width,
+      getHeight: () => this.i('scale').height,
+      getViewBox: () => this.i('scale').viewBox,
+      getPaddingX: () => this.i('scale').paddingX,
+      getPaddingY: () => this.i('scale').paddingY,
+      getPaddingTop: () => this.i('scale').paddingTop,
+      getPaddingSizeX: () => this.i('scale').paddingSizeX,
+      getPaddingSizeY: () => this.i('scale').paddingSizeY,
       getMinX: () => this.i('scale').minX.value,
       getMaxX: () => this.i('scale').maxX.value,
       getMinY: () => this.i('scale').minY.value,
       getMaxY: () => this.i('scale').maxY.value,
-      getMinByAxis: () => this.i('scale').minByAxis.value,
-      getMaxByAxis: () => this.i('scale').maxByAxis.value,
+      getMinByAxis: () => this.i('scale').minByAxis,
+      getMaxByAxis: () => this.i('scale').maxByAxis,
       getGridLines: () => this.props.gridLines,
       getTickListX: () => this.i('scale').tickListX.value,
       getTickListY: () => this.i('scale').tickListY.value,

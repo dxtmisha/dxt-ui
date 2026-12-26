@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `reachBottom`
+
+Event emitted when the bottom sentinel triggers a shift to the next page (`direction: 'next'`).
+
+**Parameters:**
+- `event: MotionScrollEvent` — transition payload containing `{ page: number, previousPage: number, direction: 'next' }`
+
+<Source
+    code={`
+<script setup>
+const handleReachBottom = (event) => {
+  console.log('Reached bottom boundary, new page:', event.page)
+}
+</script>
+
+<template>
+  <MotionScroll @reach-bottom="handleReachBottom">
+    <div>Scrollable content</div>
+  </MotionScroll>
+</template>
+  `}
+    language="html"
+/>

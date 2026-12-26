@@ -335,6 +335,17 @@ export const wikiStyle: StorybookArgsToList = {
     },
     isDemo: true
   },
+  inverseContrast: {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.style,
+      description: {
+        en: 'Inverts foreground and background contrast colors',
+        ru: 'Инвертирует контрастные цвета текста и фона'
+      }
+    },
+    hide: true
+  },
   isSkeleton: {
     type: StorybookControl.boolean,
     options: {
@@ -353,6 +364,19 @@ export const wikiStyle: StorybookArgsToList = {
       description: {
         en: 'Indicates whether a minimum width should be applied to the label',
         ru: 'Определяет, нужно ли устанавливать минимальную ширину для метки'
+      }
+    },
+    hide: true
+  },
+  labelDir: {
+    type: StorybookControl.select,
+    options: {
+      category: StorybookCategory.style,
+      type: 'string',
+      options: ['ltr', 'rtl'],
+      description: {
+        en: 'Sets text direction for the label content',
+        ru: 'Задает направление текста для содержимого метки'
       }
     },
     hide: true
@@ -533,6 +557,18 @@ export const wikiStyle: StorybookArgsToList = {
     isDemo: true,
     hide: true,
     demo: 'start'
+  },
+  spaceValue: {
+    type: StorybookControl.string,
+    options: {
+      category: StorybookCategory.technical,
+      type: 'string',
+      description: {
+        en: 'Display text used to size the field scoreboard spacer when no length input exists',
+        ru: 'Отображаемый текст для расчёта ширины распорки поля при отсутствии поля с data-length'
+      }
+    },
+    hide: true
   },
   textAlign: {
     type: StorybookControl.select,

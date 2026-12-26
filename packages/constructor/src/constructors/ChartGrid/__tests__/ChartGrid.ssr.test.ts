@@ -29,7 +29,7 @@ describe('ChartGrid (SSR)', () => {
       height: 150,
       tickCountX: 3,
       tickCountY: 2,
-      dashed: true
+      lineStyle: 'dashed'
     })
 
     const html = await renderToString(createSSRApp(defineComponent({
@@ -48,7 +48,37 @@ describe('ChartGrid (SSR)', () => {
     })))
 
     expect(html).toContain('aria-hidden="true"')
-    expect(html).toContain('d1-chartGrid--dashed')
+    expect(html).toContain('d1-chartGrid--lineStyle--dashed')
+    expect(html).toContain('viewBox="0 0 300 150"')
+    expect(html).toContain('<line')
+  })
+
+  it('omits viewBox in SSR when width and height are omitted', async () => {
+    const props = reactive<ChartGridProps>({
+      tickCountX: 2,
+      tickCountY: 2,
+      lineStyle: 'dotted',
+      showBaseline: true
+    })
+
+    const html = await renderToString(createSSRApp(defineComponent({
+      setup() {
+        const design = new ChartGridDesign<
+          ChartGridComponents,
+          ChartGridExpose,
+          ChartGridClasses,
+          ChartGridProps
+        >('d1.chartGrid', props, {
+          classes: computed<ConstrClasses>(() => ({ main: { 'd1-chartGrid': true } }))
+        })
+
+        return design.render()
+      }
+    })))
+
+    expect(html).toContain('d1-chartGrid--lineStyle--dotted')
+    expect(html).toContain('d1-chartGrid--showBaseline')
+    expect(html).not.toContain('viewBox=')
     expect(html).toContain('<line')
   })
 })

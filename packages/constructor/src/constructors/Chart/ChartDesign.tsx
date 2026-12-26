@@ -176,7 +176,7 @@ export class ChartDesign<
       return content
     }
 
-    if (!this.item.i('size').isReady.value) {
+    if (!this.item.i('size').isReady()) {
       return content
     }
 
@@ -238,7 +238,7 @@ export class ChartDesign<
    * @returns canvas VNode array / массив VNode области графика
    */
   readonly renderCanvas = (): VNode[] => {
-    const isReady = this.item.i('size').isReady.value
+    const isReady = this.item.i('size').isReady()
     const hasSlotContent = Boolean(this.slots?.default)
 
     return [

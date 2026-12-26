@@ -10,6 +10,17 @@ import {
  * Объект wikiHook содержит общие hook-свойства для всех компонентов
  */
 export const wikiHook: StorybookArgsToList = {
+  'onUpdate:compact': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:compact with the new boolean state',
+        ru: 'Обработчик события update:compact, вызывается с новым булевым состоянием'
+      }
+    },
+    hide: true
+  },
   'onUpdate:country': {
     type: StorybookControl.object,
     options: {
@@ -54,6 +65,28 @@ export const wikiHook: StorybookArgsToList = {
     },
     hide: true
   },
+  'onUpdate:menu': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:menu with the active menu name',
+        ru: 'Обработчик события update:menu, вызывается с названием активного меню'
+      }
+    },
+    hide: true
+  },
+  'onUpdate:modelCompact': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:modelCompact with the new boolean state',
+        ru: 'Обработчик события update:modelCompact, вызывается с новым булевым состоянием'
+      }
+    },
+    hide: true
+  },
   'onUpdate:modelCountry': {
     type: StorybookControl.object,
     options: {
@@ -94,6 +127,17 @@ export const wikiHook: StorybookArgsToList = {
       description: {
         en: 'Event handler called on update:modelFiles with the new files array or FileList',
         ru: 'Обработчик события update:modelFiles, вызывается с новым массивом файлов или FileList'
+      }
+    },
+    hide: true
+  },
+  'onUpdate:modelMenu': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:modelMenu with the active menu name',
+        ru: 'Обработчик события update:modelMenu, вызывается с названием активного меню'
       }
     },
     hide: true

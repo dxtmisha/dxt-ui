@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `reachStart`
+
+Вызывается один раз при каждом достижении начального края дорожки.
+
+**Параметры:**
+
+- отсутствуют
+
+<Source
+    code={`
+<Carousel
+  :list="slides"
+  @reach-start="onReachStart"
+/>
+  `}
+    language="html"
+/>

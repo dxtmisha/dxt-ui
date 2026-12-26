@@ -1,17 +1,17 @@
 @use "@dxtmisha/styles/properties" as ui;
 
-@mixin chartCompact($this) {
-  #{$this}__body {
-    --chart-compact-main: none;
-    --chart-compact-secondary: block;
-    --chart-compact-visibility: hidden;
-    --chart-compact-translate-y: -100%;
-    --chart-compact-first-align: left;
-    --chart-compact-first-translate-x: 0;
-    --chart-compact-last-align: right;
-    --chart-compact-last-translate-x: -100%;
-    --chart-compact-compress: 0.5;
-    --chart-dense-visibility: hidden;
+@mixin chartCompact {
+  @include ui.subclass('body') {
+    --sys-chart-compact-main: none;
+    --sys-chart-compact-secondary: block;
+    --sys-chart-compact-visibility: hidden;
+    --sys-chart-compact-translate-y: -100%;
+    --sys-chart-compact-first-align: #{ui.dirLeft()};
+    --sys-chart-compact-first-translate-x: 0%;
+    --sys-chart-compact-last-align: #{ui.dirRight()};
+    --sys-chart-compact-last-translate-x: -100%;
+    --sys-chart-compact-compress: 0.5;
+    --sys-chart-dense-visibility: hidden;
 
     grid-template-columns: 0 1fr;
     column-gap: 0;
@@ -19,26 +19,22 @@
 }
 
 @mixin mixinChart {
-  $this: &;
+  --sys-chart-compact-main: block;
+  --sys-chart-compact-secondary: none;
+  --sys-chart-compact-visibility: visible;
+  --sys-chart-compact-translate-x: -50%;
+  --sys-chart-compact-translate-y: -50%;
+  --sys-chart-compact-first-align: center;
+  --sys-chart-compact-first-translate-x: -50%;
+  --sys-chart-compact-last-align: center;
+  --sys-chart-compact-last-translate-x: -50%;
+  --sys-chart-compact-compress: 1;
+  --sys-chart-dense-visibility: visible;
 
-  --chart-compact-main: block;
-  --chart-compact-secondary: none;
-  --chart-compact-visibility: visible;
-  --chart-compact-translate-x: -50%;
-  --chart-compact-translate-y: -50%;
-  --chart-compact-first-align: center;
-  --chart-compact-first-translate-x: -50%;
-  --chart-compact-last-align: center;
-  --chart-compact-last-translate-x: -50%;
-  --chart-compact-compress: 1;
-  --chart-dense-visibility: visible;
-
-  container-name: chart-container;
   container-type: inline-size;
 
   position: relative;
   width: 100%;
-  height: ui.v('??height', 100%);
   pointer-events: none;
 
   &__body {
@@ -52,14 +48,10 @@
       "axisY canvas"
       "empty axisX"
       "legend legend";
-
-    column-gap: ui.v('??columnGap', 8px);
-    row-gap: ui.v('??rowGap', 4px);
   }
 
   &__top {
     grid-area: top;
-    height: ui.v('??topHeight', 16px);
   }
 
   &__axisX {
@@ -76,10 +68,6 @@
     pointer-events: auto;
 
     &:focus-visible {
-      outline-style: solid;
-      outline-width: 2px;
-      outline-offset: 2px;
-      @include ui.outlineColor(ui.v('??borderColor'));
       @include ui.forcedColorsFocus;
     }
   }
@@ -100,7 +88,7 @@
   &--axisVisibility {
     &--x,
     &--none {
-      #{$this}__body {
+      @include ui.subclass('body') {
         grid-template-columns: 1fr;
         grid-template-areas:
           "top"
@@ -113,23 +101,24 @@
 
   &--disabled {
     filter: grayscale(1);
-    opacity: 0.5;
     pointer-events: none;
 
     @include ui.forcedColorsDisabled;
   }
 
   &--compact {
-    @include chartCompact($this);
+    @include chartCompact;
   }
 
-  @container chart-container (width < 480px) {
-    @include chartCompact($this);
+  @include ui.containerMaxWidth('sm') {
+    @include chartCompact;
   }
 
-  @container chart-container (width < 640px) and (width >= 480px) {
-    &#{$this}--dense {
-      --chart-dense-visibility: hidden;
+  @include ui.containerMinMaxWidth('sm', 'md') {
+    @include ui.state('dense') {
+      @include ui.subclass('body') {
+        --sys-chart-dense-visibility: hidden;
+      }
     }
   }
 }

@@ -1,0 +1,37 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartGrid` component renders background vertical and horizontal SVG grid lines for charts.
+
+It works both standalone with explicit scale props and inside a `Chart` container, resolving dimensions, bounds, ticks, padding, line style, and baseline visibility from props or injected chart context. The component is purely decorative and hidden from assistive technologies with `aria-hidden="true"`.
+
+**Key features:**
+
+- **Axis visibility control:** Toggle all grid lines, vertical (`x`), horizontal (`y`), or none via `gridVisibility`
+- **Line stroke styles:** Choose between `solid`, `dashed`, and `dotted` grid lines with `lineStyle`
+- **Optional baseline:** Show or hide the bottom baseline border with `showBaseline`
+- **Automatic and custom lines:** Combine auto-generated ticks (`tickCountX`, `tickCountY`) with explicit `gridLines` entries, including numeric `0` coordinates and hidden lines (`line: false`)
+- **Responsive SVG scaling:** Supports explicit `width`, `height`, and `resolution` multiplier, omitting `viewBox` when dimensions are zero so the SVG fills its positioned container
+
+**Common use cases:**
+
+- Background grid layer inside a composed `Chart`
+- Standalone grid overlay aligned with custom series or reference lines
+- Minimal baseline-only horizontal guide under sparklines or trend charts
+
+<Source
+    code={`
+<template>
+  <div style="position: relative; width: 320px; height: 180px;">
+    <ChartGrid
+      :tick-count-x="4"
+      :tick-count-y="4"
+      line-style="dashed"
+      show-baseline
+    />
+  </div>
+</template>
+  `}
+    language="html"
+/>
+
+> ChartGrid provides a lightweight, SSR-safe SVG grid layer with flexible axis visibility, line patterns, and scale configuration.

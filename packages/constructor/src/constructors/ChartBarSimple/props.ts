@@ -11,13 +11,13 @@ export type ChartBarSimplePropsBasic = {
   /** Bar items to display / Элементы столбцов для отображения */
   data: ChartBarSimpleList
   /** Display value labels as percentages of the total sum / Отображать значения как проценты от общей суммы */
-  isLabelValuePercent?: boolean
+  showPercent?: boolean
   /** Minimum pixel width per bar before collapsing overflow / Минимальная ширина столбца в пикселях до сворачивания */
-  minWidth?: number
+  minBarWidth?: number
   /** Maximum number of visible bars before collapsing overflow / Максимальное количество видимых столбцов */
-  maxQuantity?: number
+  maxItems?: number
   /** Horizontal gap in pixels between bars used in width calculation / Горизонтальный отступ между столбцами в пикселях */
-  gapWidth?: number
+  barGap?: number
   /** Explicit container width override for SSR or tests / Явное переопределение ширины контейнера */
   width?: number
   /** Accessible label describing the bar chart / Доступная подпись диаграммы */
@@ -37,9 +37,9 @@ export type ChartBarSimpleProps = ChartBarSimplePropsBasic & ChartBarSimpleProps
  * Значение по умолчанию для свойства.
  */
 export const defaultsChartBarSimple = {
-  minWidth: 34,
-  maxQuantity: 999,
-  gapWidth: 8,
+  minBarWidth: 34,
+  maxItems: 999,
+  barGap: 8,
   ...{
     // :default [!] System label / Системная метка
     // :default [!] System label / Системная метка

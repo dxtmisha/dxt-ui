@@ -8,7 +8,22 @@ import { CaptionInclude } from '../../../classes/CaptionInclude'
 import { PaginationInclude } from '../../../classes/PaginationInclude'
 import { SearchInclude } from '../../../classes/SearchInclude'
 import { StickyInclude } from '../../../classes/StickyInclude'
-import { Table, TableColumns, TableSort, TableStickyRows, TableVirtual } from '../../Table'
+import {
+  Table,
+  TableColumns,
+  TableSort,
+  TableStickyRows,
+  TableStickyRowsHolder,
+  TableStickyRowsLayout,
+  TableVirtual,
+  TableVirtualBlocks,
+  TableVirtualColumns,
+  TableVirtualHeights,
+  TableVirtualScrollAnchor,
+  TableVirtualSticky,
+  TableVirtualViewport,
+  TableVirtualWindow
+} from '../../Table'
 import { TableRecordInclude } from '../../TableRecord'
 import { TableFlex } from '../TableFlex'
 import { defaultsTableFlex, type TableFlexProps } from '../props'
@@ -167,12 +182,21 @@ describe('TableFlex (Logic Orchestrator)', () => {
         expect(table.hasInstance('sort')).toBe(true)
         expect(table.hasInstance('sticky')).toBe(false)
         expect(table.hasInstance('stickyRows')).toBe(false)
+        expect(table.hasInstance('stickyRowsHolder')).toBe(false)
+        expect(table.hasInstance('stickyRowsLayout')).toBe(false)
         expect(table.hasInstance('caption')).toBe(false)
         expect(table.hasInstance('columns')).toBe(false)
         expect(table.hasInstance('pagination')).toBe(false)
         expect(table.hasInstance('search')).toBe(false)
         expect(table.hasInstance('tableRecord')).toBe(false)
         expect(table.hasInstance('virtual')).toBe(false)
+        expect(table.hasInstance('virtualBlocks')).toBe(false)
+        expect(table.hasInstance('virtualColumns')).toBe(false)
+        expect(table.hasInstance('virtualHeights')).toBe(false)
+        expect(table.hasInstance('virtualScrollAnchor')).toBe(false)
+        expect(table.hasInstance('virtualSticky')).toBe(false)
+        expect(table.hasInstance('virtualViewport')).toBe(false)
+        expect(table.hasInstance('virtualWindow')).toBe(false)
 
         // Guarded calls with empty props/components must not allocate disabled helpers
         expect(table.callInstanceArray('caption', item => item.render())).toEqual([])
@@ -186,6 +210,13 @@ describe('TableFlex (Logic Orchestrator)', () => {
         expect(table.hasInstance('search')).toBe(false)
         expect(table.hasInstance('tableRecord')).toBe(false)
         expect(table.hasInstance('virtual')).toBe(false)
+        expect(table.hasInstance('virtualBlocks')).toBe(false)
+        expect(table.hasInstance('virtualColumns')).toBe(false)
+        expect(table.hasInstance('virtualHeights')).toBe(false)
+        expect(table.hasInstance('virtualScrollAnchor')).toBe(false)
+        expect(table.hasInstance('virtualSticky')).toBe(false)
+        expect(table.hasInstance('virtualViewport')).toBe(false)
+        expect(table.hasInstance('virtualWindow')).toBe(false)
       })
 
       scope.stop()
@@ -213,7 +244,27 @@ describe('TableFlex (Logic Orchestrator)', () => {
       scope.stop()
     })
 
-    it('should support DI constructor overrides for all 9 inherited Table dependencies', () => {
+    it('should keep virtualColumns uninstantiated on TableFlex even when list exceeds virtualization threshold', () => {
+      const scope = effectScope()
+      const element = ref<HTMLElement>()
+      const rows = Array.from({ length: 120 }, (_, index) => ({ id: index, name: `Item ${index}` }))
+      const props = reactive<TableFlexProps>({
+        columns: ['id', 'name'],
+        list: rows
+      })
+
+      scope.run(() => {
+        const table = new TableFlex(props, element, naming)
+
+        expect(table.callInstance('virtual', item => item.isActive())).toBe(true)
+        expect(table.callInstance('virtualColumns', item => item.getWidth('name'))).toBeUndefined()
+        expect(table.hasInstance('virtualColumns')).toBe(false)
+      })
+
+      scope.stop()
+    })
+
+    it('should support DI constructor overrides for all 18 inherited Table dependencies', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableFlexProps>({
@@ -229,8 +280,17 @@ describe('TableFlex (Logic Orchestrator)', () => {
       class CustomTableSort<T> extends TableSort<T> {}
       class CustomStickyInclude extends StickyInclude {}
       class CustomTableStickyRows extends TableStickyRows {}
+      class CustomTableStickyRowsHolder extends TableStickyRowsHolder {}
+      class CustomTableStickyRowsLayout extends TableStickyRowsLayout {}
       class CustomTableRecordInclude extends TableRecordInclude {}
       class CustomTableVirtual extends TableVirtual {}
+      class CustomTableVirtualBlocks extends TableVirtualBlocks {}
+      class CustomTableVirtualColumns extends TableVirtualColumns {}
+      class CustomTableVirtualHeights extends TableVirtualHeights {}
+      class CustomTableVirtualScrollAnchor extends TableVirtualScrollAnchor {}
+      class CustomTableVirtualSticky extends TableVirtualSticky {}
+      class CustomTableVirtualViewport extends TableVirtualViewport {}
+      class CustomTableVirtualWindow extends TableVirtualWindow {}
 
       scope.run(() => {
         const table = new TableFlex(
@@ -248,8 +308,17 @@ describe('TableFlex (Logic Orchestrator)', () => {
             sort: CustomTableSort,
             sticky: CustomStickyInclude,
             stickyRows: CustomTableStickyRows,
+            stickyRowsHolder: CustomTableStickyRowsHolder,
+            stickyRowsLayout: CustomTableStickyRowsLayout,
             tableRecord: CustomTableRecordInclude,
-            virtual: CustomTableVirtual
+            virtual: CustomTableVirtual,
+            virtualBlocks: CustomTableVirtualBlocks,
+            virtualColumns: CustomTableVirtualColumns,
+            virtualHeights: CustomTableVirtualHeights,
+            virtualScrollAnchor: CustomTableVirtualScrollAnchor,
+            virtualSticky: CustomTableVirtualSticky,
+            virtualViewport: CustomTableVirtualViewport,
+            virtualWindow: CustomTableVirtualWindow
           }
         )
 
@@ -260,8 +329,17 @@ describe('TableFlex (Logic Orchestrator)', () => {
         expect(table.i('sort')).toBeInstanceOf(CustomTableSort)
         expect(table.i('sticky')).toBeInstanceOf(CustomStickyInclude)
         expect(table.i('stickyRows')).toBeInstanceOf(CustomTableStickyRows)
+        expect(table.i('stickyRowsHolder')).toBeInstanceOf(CustomTableStickyRowsHolder)
+        expect(table.i('stickyRowsLayout')).toBeInstanceOf(CustomTableStickyRowsLayout)
         expect(table.i('tableRecord')).toBeInstanceOf(CustomTableRecordInclude)
         expect(table.i('virtual')).toBeInstanceOf(CustomTableVirtual)
+        expect(table.i('virtualBlocks')).toBeInstanceOf(CustomTableVirtualBlocks)
+        expect(table.i('virtualColumns')).toBeInstanceOf(CustomTableVirtualColumns)
+        expect(table.i('virtualHeights')).toBeInstanceOf(CustomTableVirtualHeights)
+        expect(table.i('virtualScrollAnchor')).toBeInstanceOf(CustomTableVirtualScrollAnchor)
+        expect(table.i('virtualSticky')).toBeInstanceOf(CustomTableVirtualSticky)
+        expect(table.i('virtualViewport')).toBeInstanceOf(CustomTableVirtualViewport)
+        expect(table.i('virtualWindow')).toBeInstanceOf(CustomTableVirtualWindow)
       })
 
       scope.stop()

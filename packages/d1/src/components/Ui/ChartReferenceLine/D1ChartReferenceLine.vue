@@ -26,6 +26,7 @@ const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
     'd1-chartReferenceLine': true,
+    [`d1-chartReferenceLine--lineStyle--${props.lineStyle}`]: inArray(propsValues.lineStyle, props.lineStyle),
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }

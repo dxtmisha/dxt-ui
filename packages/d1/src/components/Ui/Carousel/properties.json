@@ -1,0 +1,38 @@
+{
+  "main": "{d.carousel}",
+  "gap": "0px",
+  "controlsInset": "{sys.spacing.sm}",
+  "controlsGap": "{sys.spacing.xs}",
+  "paddingInline": "{?layout.marginX}",
+  "#track": {
+    "focus-visible": {
+      "outline": "{outline.md}"
+    }
+  },
+  "~arrowsPosition": {
+    "~inside": {
+      "#previous": {
+        "background-color": "{sys.palette.surface}",
+        "background-opacity": "{sys.opacity.surface.high}",
+        "color": "{sys.palette.onSurface}",
+        "color-opacity": "{sys.opacity.surface.high}",
+        "box-shadow": "{sys.shadow.md}"
+      },
+      "#next": {
+        "background-color": "{sys.palette.surface}",
+        "background-opacity": "{sys.opacity.surface.high}",
+        "color": "{sys.palette.onSurface}",
+        "color-opacity": "{sys.opacity.surface.high}",
+        "box-shadow": "{sys.shadow.md}"
+      },
+      "#autoplay": {
+        "background-color": "{sys.palette.surface}",
+        "background-opacity": "{sys.opacity.surface.high}",
+        "color": "{sys.palette.onSurface}",
+        "color-opacity": "{sys.opacity.surface.high}",
+        "box-shadow": "{sys.shadow.md}"
+      }
+    }
+  },
+  "@@palette": "{palette}"
+}
