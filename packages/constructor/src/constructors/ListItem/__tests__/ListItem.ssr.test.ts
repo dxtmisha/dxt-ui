@@ -37,6 +37,7 @@ describe('ListItem (SSR)', () => {
       expect(item.isRender()).toBe(true)
       expect(item.classes).toEqual({
         'd1-listItem--selected': true,
+        'd1-listItem--loading': false,
         'd1-listItem--selectionStyle': false,
         'd1-listItem--selectionStyle--none': true,
         'd1-listItem--description': true,

@@ -1,0 +1,164 @@
+import { describe, expect, it, vi } from 'vitest'
+import { effectScope, reactive } from 'vue'
+
+import { ChartContextInclude } from '../ChartContextInclude'
+import type { ChartContext } from '../../../types/chartTypes'
+
+function createMockContext(overrides: Partial<ChartContext> = {}): ChartContext {
+  return {
+    getDirection: () => 'x',
+    getDirectionLine: () => 'all',
+    isDirectionLineLower: () => true,
+    isDasharray: () => false,
+    isDisabled: () => false,
+    isSum: () => false,
+    isShowTooltip: () => true,
+    isCompact: () => false,
+    getFactor: () => 2,
+    getWidth: () => 200,
+    getHeight: () => 100,
+    getViewBox: () => '0 0 200 100',
+    getPaddingX: () => 4,
+    getPaddingY: () => 4,
+    getPaddingTop: () => 4,
+    getPaddingSizeX: () => '8%',
+    getPaddingSizeY: () => '4%',
+    getMinValueX: () => 0,
+    getMaxValueX: () => 10,
+    getMinValueY: () => 0,
+    getMaxValueY: () => 100,
+    getMinValueByAxis: () => 0,
+    getMaxValueByAxis: () => 100,
+    getGridLine: () => undefined,
+    getTickListX: () => [],
+    getTickListY: () => [],
+    getShowItemPoint: () => 'all',
+    getShowItemLabel: () => 'all',
+    getOvercrowded: () => 12,
+    getSeriesList: () => [],
+    getLegendItems: () => [],
+    getSeriesByName: () => [],
+    getSeriesByType: () => [],
+    getPeerPointsAtAxis: () => [],
+    getSeriesPosition: () => 0,
+    getSeriesPositionByType: () => 0,
+    getFocus: () => undefined,
+    getFocusIndex: () => undefined,
+    getTooltipPosition: () => undefined,
+    getTooltipItems: () => [],
+    toCoordinates: () => [],
+    toCoordinateItem: item => ({
+      ...item,
+      isMinMax: false,
+      isNegative: false,
+      indexByAxis: 0,
+      pointX: 0,
+      pointY: 0,
+      pointByAxis: 0,
+      pointMinX: 0,
+      pointMinY: 0,
+      pointMinByAxis: 0,
+      valueX: 0,
+      valueY: 0,
+      valueByAxis: 0,
+      valueMinX: 0,
+      valueMinY: 0,
+      valueMinByAxis: 0,
+      percentX: '0%',
+      percentY: '0%',
+      percentMinX: '0%',
+      percentMinY: '0%',
+      percentNumberX: 0,
+      percentNumberY: 0,
+      percentNumberMinX: 0,
+      percentNumberMinY: 0,
+      percentNumberByAxis: 0,
+      percentNumberMinByAxis: 0,
+      labelX: '0',
+      labelY: '0',
+      labelByAxis: '0'
+    }),
+    registerSeries: vi.fn(),
+    unregisterSeries: vi.fn(),
+    activateFocusByElement: vi.fn(),
+    requestOverlapUpdate: vi.fn(),
+    ...overrides
+  }
+}
+
+describe('ChartContextInclude', () => {
+  it('enforces explicit prop > injected context > default fallback precedence', () => {
+    const scope = effectScope()
+    const props = reactive<{
+      direction?: 'x' | 'y'
+      dasharray?: boolean
+      maxValueY?: number
+      width?: number
+    }>({
+      direction: undefined,
+      dasharray: undefined,
+      maxValueY: undefined,
+      width: undefined
+    })
+
+    const injected = createMockContext({
+      getDirection: () => 'y',
+      isDasharray: () => true,
+      getMaxValueY: () => 500,
+      getWidth: () => 300
+    })
+
+    scope.run(() => {
+      const resolver = new ChartContextInclude(() => props, { contextOverride: injected })
+
+      expect(resolver.hasContext()).toBe(true)
+      expect(resolver.getDirection()).toBe('y')
+      expect(resolver.isDasharray()).toBe(true)
+      expect(resolver.getMaxValueY()).toBe(500)
+      expect(resolver.getWidth()).toBe(300)
+
+      props.direction = 'x'
+      props.dasharray = false
+      props.maxValueY = 200
+      props.width = 400
+
+      expect(resolver.getDirection()).toBe('x')
+      expect(resolver.isDasharray()).toBe(false)
+      expect(resolver.getMaxValueY()).toBe(200)
+      expect(resolver.getWidth()).toBe(200)
+    })
+
+    scope.stop()
+  })
+
+  it('registers series and automatically unregisters on scope disposal', () => {
+    const registerSeries = vi.fn()
+    const unregisterSeries = vi.fn()
+    const injected = createMockContext({ registerSeries, unregisterSeries })
+    const scope = effectScope()
+
+    scope.run(() => {
+      const resolver = new ChartContextInclude(() => ({}), { contextOverride: injected })
+
+      resolver.registerSeries({
+        name: 'sales',
+        data: [{ x: 1, y: 10 }],
+        type: 'line'
+      })
+
+      expect(registerSeries).toHaveBeenCalledTimes(1)
+      expect(unregisterSeries).not.toHaveBeenCalled()
+    })
+
+    scope.stop()
+    expect(unregisterSeries).toHaveBeenCalledWith('sales')
+  })
+
+  it('creates design-agnostic palette class maps', () => {
+    expect(ChartContextInclude.getPaletteClasses('d1', undefined)).toEqual({})
+    expect(ChartContextInclude.getPaletteClasses('d1', 'teal')).toEqual({
+      'd1-palette': true,
+      'd1-palette--teal': true
+    })
+  })
+})

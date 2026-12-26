@@ -21,7 +21,7 @@
   &__scroll {
     position: sticky;
     bottom: 0;
-    left: 0;
+    @include ui.left(0);
     z-index: 64;
 
     overflow-x: auto;

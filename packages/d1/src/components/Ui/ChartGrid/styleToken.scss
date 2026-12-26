@@ -1,0 +1,27 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartGrid;
+
+@include ui.initDesignBasic('d1.chartGrid') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartGrid.mixinChartGrid;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartGrid-strokeColor: var(--d1-sys-palette-onSurface);
+    --d1-chartGrid-strokeOpacity: var(--d1-sys-opacity-border);
+    --d1-chartGrid-borderColor: var(--d1-sys-palette-outline);
+    --d1-chartGrid-borderWidth: var(--d1-sys-spacing-outline);
+    
+    &--directionLineLower {
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)}); @include ui.borderColor('init');
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

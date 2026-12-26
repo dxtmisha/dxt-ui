@@ -108,15 +108,17 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
    * Reset focus to the previously focused element.
    *
    * Сбрасывает фокус на ранее сфокусированный элемент.
+   * @param returnFocus whether to return focus to the previously focused element / возвращать ли фокус на ранее сфокусированный элемент
    * @returns this instance / текущий экземпляр
    */
-  reset(): this {
+  reset(returnFocus: boolean = true): this {
     this.cancelFrameReset()
     this.restoreTemporaryTabIndex()
     this.stopEvent()
 
     if (
-      this.active()
+      returnFocus
+      && this.active()
       && this.activeClose()
       && isDomRuntime()
     ) {
@@ -134,7 +136,7 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
             || Boolean(this.getElement()?.contains(document.activeElement))
           )
         ) {
-          (this.oldElement as HTMLElement).focus()
+          (this.oldElement as HTMLElement).focus({ preventScroll: true })
         }
 
         this.oldElement = undefined
@@ -443,7 +445,7 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
 
     if (firstElement) {
       this.restoreTemporaryTabIndex()
-      firstElement.focus()
+      firstElement.focus({ preventScroll: true })
       return this
     }
 
@@ -463,7 +465,7 @@ export class TabIndexInclude<E extends HTMLElement = HTMLElement> extends Design
       }
 
       element.setAttribute('tabindex', '-1')
-      element.focus()
+      element.focus({ preventScroll: true })
 
       this.cancelFrameFocus()
 

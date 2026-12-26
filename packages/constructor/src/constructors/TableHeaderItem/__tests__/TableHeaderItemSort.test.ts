@@ -19,11 +19,12 @@ afterEach(() => {
 
 describe('TableHeaderItemSort', () => {
   describe('Static predicate guard', () => {
-    it('should return true only when showSort is truthy', () => {
+    it('should return true only when showSort is truthy and isFoot is not true', () => {
       expect(TableHeaderItemSort.is()).toBe(false)
       expect(TableHeaderItemSort.is({})).toBe(false)
       expect(TableHeaderItemSort.is({ showSort: false })).toBe(false)
       expect(TableHeaderItemSort.is({ showSort: true })).toBe(true)
+      expect(TableHeaderItemSort.is({ showSort: true, isFoot: true })).toBe(false)
     })
 
     it('should preserve exact public method and getter types', () => {

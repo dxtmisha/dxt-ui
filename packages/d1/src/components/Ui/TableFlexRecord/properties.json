@@ -1,5 +1,5 @@
 {
   "main": "{d.tableFlexRecord}",
   "link|tableRecord": "{?tableRecord}",
-  "minHeight": "29px"
+  "minHeight": "{ref.spacing.8}"
 }

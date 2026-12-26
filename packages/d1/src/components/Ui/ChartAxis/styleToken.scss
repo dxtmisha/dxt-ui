@@ -1,0 +1,43 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartAxis;
+
+@include ui.initDesignBasic('d1.chartAxis') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartAxis.mixinChartAxis;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartAxis-color: var(--d1-sys-palette-onSurface);
+    --d1-chartAxis-backgroundColor: var(--d1-sys-palette-surface);
+    --d1-chartAxis-paddingX: var(--d1-sys-spacing-x);
+    --d1-chartAxis-borderRadius: var(--d1-sys-rounded-xs);
+    
+    &__value {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__secondary {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

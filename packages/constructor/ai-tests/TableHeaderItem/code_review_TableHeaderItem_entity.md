@@ -17,6 +17,7 @@
   - D1-обёртка (`D1TableHeaderItem.vue`, `properties.json`, `props.ts`, `styleToken.scss`): контракты, дефолты и дизайн-токены полностью согласованы с конструктором, правок в `packages/d1` не потребовалось.
   - Вспомогательные файлы (`props.ts`, `types.ts`, `basicTypes.ts`, `properties.json`, `index.ts`): чистые, все системные блоки `// :* [!]` сохранены без изменений.
   - Открытых P0–P3 замечаний внутри `TableHeaderItem` / `D1TableHeaderItem`: **0**.
+  - **Дополнение 2026-12-26 (`props.ts`, `TableHeaderItem.ts`, `TableHeaderItemSort.ts`):** добавлен `isFoot?: boolean`; для ячеек подвала `ariaSort` возвращает `undefined`, а `TableHeaderItemSort.is()` возвращает `false` (покрыто тестами и проверено в браузерах: `footAriaSort = 0`).
 
 | Категория | Оценка | Комментарий |
 |---|---|---|

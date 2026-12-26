@@ -99,3 +99,90 @@
   - **Повторная проверка после исправления:** Перезапустить `TC-VIS-005` и `TC-A11Y-001` в Chrome / Firefox / WebKit (плюс кейс с одновременными `foot` и активным `sort`).
 - **`[SHARED-2]` (`P3`, Shared — `packages/constructor/src/types/roleTypes.ts`):**
   - **Рекомендация:** Добавить ARIA 1.2 литерал `'caption'` в union `RoleType` (сейчас тип допускает строку через `string`).
+
+
+---
+
+## 5. Регрессионный кроссплатформенный прогон (2026-12-26 — 10 000 / 25 000 записей разной высоты)
+
+- **Стенд:** `http://127.0.0.1:4186/component-table-flex` (отдельный блок `Large Dataset Virtualization (10,000 Records)` с разной длиной и высотой записей по умолчанию).
+- **Окружения:** Chrome `159` (Blink + CDP IME + `axe-core` + `forced-colors` + `prefers-reduced-motion`), Firefox `162` (Gecko), WebKit `27.2` (Playwright), вьюпорты `1920×1080`, `1440×900`, `1024×768`, `768×1024`, `390×844` (`hasTouch: true`), `375×812`, `320×568` (WCAG 1.4.10).
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в текущем окружении, поэтому проверка на нативном iOS Simulator не выполнялась.
+
+| Проверка | Chrome `159` | Firefox `162` | WebKit `27.2` |
+| --- | --- | --- | --- |
+| Гидратация 10 000 строк (`renderedRows` / `uniqueHeights`) | ✅ `12` / `[48..349]` | ✅ `12` / `[48..349]` | ✅ `12` / `[48..349]` |
+| Лишние `TableFlexRecord--lazy` внутри виртуализации | ✅ `0` | ✅ `0` | ✅ `0` |
+| Выравнивание `colspan` в многострочном заголовке (`Profile` / `Metrics`) | ✅ `0px` / `0px` | ✅ `0px` / `0px` | ✅ `0px` / `0px` |
+| Скролл вверх (10 шагов, `maxStepDriftPx`) | ✅ `0px` | ✅ `0px` | ✅ `0px` |
+| Достижимость `#10000` и отсутствие нижней распорки | ✅ `true` / `true` | ✅ `true` / `true` | ✅ `true` / `true` |
+| Липкая шапка / строка / hit-test / нижний скроллбар | ✅ `0` / `0` / `DIV` / `true` | ✅ `0` / `0` / `DIV` / `true` | ✅ `0` / `0` / `DIV` / `true` |
+| Ресайз `1440×900 → 390×844` (`anchorStillMounted` / `anchorInViewport`) | ✅ `true` / `true` | ✅ `true` / `true` | ✅ `true` / `true` |
+| Переключение `10 000 → 25 000` записей | ✅ `235ms` (`12` строк) | ✅ `234ms` (`12` строк) | ✅ `130ms` (`12` строк) |
+| LTR (`390px`) / RTL (`1440px`) `stickyLeftDelta` | ✅ `0` / `0` | ✅ `0` / `0` | ✅ `0` / `0` |
+| `aria-sort` в подвале (`.d1-tableFlex__foot`) | ✅ `0` | ✅ `0` | ✅ `0` |
+| Touch mobile (`overflow` / `scrollBar display`) | ✅ `false` / `none` | ✅ `false` / `none` | ✅ `false` / `none` |
+| `axe-core` внутри `D1TableFlex` (Light & Dark) | ✅ `0` / `0` нарушений | N/A | N/A |
+| `prefers-reduced-motion` | ✅ `0s` | N/A | N/A |
+| Ошибки консоли / `pageerror` / failed requests | ✅ `0` | ✅ `0` | ✅ `0` |
+
+- **Скриншоты:** `REG-TableFlex-chrome-light-1440x900.png`, `REG-TableFlex-chrome-dark-1440x900.png`, `REG-TableFlex-firefox-10k-mobile-390.png`.
+- **Итог регрессии `TableFlex`:** **`0 ❌`** (повторный прогон после исправлений подтвердил `resizeAnchor: true/true`, `footAriaSort: 0`, `stickyLeftLtrDelta390: 0`, `stickyLeftRtlDelta: 0` во всех 3 движках).
+
+---
+
+## 6. Проверка разной ширины колонок (`columnsWidth` → CSS Grid, 2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4173/component-table-flex` (встроенный Nitro-сервер `packages/demo/.output/server/index.mjs`).
+- **Окружения:** Google Chrome `159.0.8154.113`, Mozilla Firefox `162.0.1`, WebKit `27.2` (`1440×900`).
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в текущем окружении, поэтому проверка на нативном iOS Simulator не выполнялась.
+
+| Проверка (`TC-VIS-007`) | Chrome `159` | Firefox `162` | WebKit `27.2` |
+| --- | --- | --- | --- |
+| `--d1-tableFlex-sys-columns` (10k таблица) | ✅ `72px minmax(0, 1.35fr) 124px minmax(0, 2.4fr) minmax(0, 1.7fr) 72px 112px minmax(0, 1.35fr) 108px` | ✅ то же | ✅ то же |
+| Фактические ширины (`ID` / `Role` / `Email` / `Age` / `Salary`) | ✅ `72` / `279.52` / `198` / `72` / `108` (`Role/ID = 3.88×`) | ✅ `72` / `279.53` / `198` / `72` / `108` (`3.88×`) | ✅ `72` / `279.52` / `198` / `72` / `108` (`3.88×`) |
+| Выравнивание шапки и строк (начало / после скролла `100 000px`) | ✅ `0px` / `0px` | ✅ `0px` / `0px` | ✅ `0px` / `0px` |
+| `stickyTop` удержан / макс. сдвиг при скролле вверх (8 шагов) | ✅ `true` / `0px` | ✅ `true` / `0px` | ✅ `true` / `0px` |
+| Многострочная шапка `colspan` + футер (`idTopVsSub` / `idSubVsData` / `idDataVsFoot` / `Profile` / `Metrics`) | ✅ `0` / `0` / `0` / `0` / `0px` | ✅ `0` / `0` / `0` / `0` / `0px` | ✅ `0` / `0` / `0` / `0` / `0px` |
+| Переключение `Proportional` → `Partial` → `Equal` → `Proportional` | ✅ мгновенно, точное восстановление | ✅ то же | ✅ то же |
+| Изоляция таблиц без `columnsWidth` (`Caption & Bleed`) | ✅ `none` (`spread: 0.01px`) | ✅ `none` (`spread: 0px`) | ✅ `none` (`spread: 0.01px`) |
+| RTL (`dir="rtl"`): зеркалирование / выравнивание | ✅ `true` / `0px` | ✅ `true` / `0px` | ✅ `true` / `0px` |
+| Ошибки консоли / `pageerror` / failed requests | ✅ `0` / `0` / `0` | ✅ `0` / `0` / `0` | ✅ `0` / `0` / `0` |
+
+- **Скриншоты:**
+  - `![TC-VIS-COLWIDTH Chrome 10k](./screenshots/TC-VIS-COLWIDTH-chrome-10k-1440x900.png)`
+  - `![TC-VIS-COLWIDTH Firefox 10k](./screenshots/TC-VIS-COLWIDTH-firefox-10k-1440x900.png)`
+  - `![TC-VIS-COLWIDTH WebKit 10k](./screenshots/TC-VIS-COLWIDTH-webkit-10k-1440x900.png)`
+  - `![TC-VIS-COLWIDTH Multi-Row](./screenshots/TC-VIS-COLWIDTH-chrome-multirow-1440x900.png)`
+  - `![TC-VIS-COLWIDTH Basic](./screenshots/TC-VIS-COLWIDTH-chrome-basic-1440x900.png)`
+  - `![TC-VIS-COLWIDTH RTL](./screenshots/TC-VIS-COLWIDTH-chrome-rtl-1440x900.png)`
+- **Итог:** **`TC-VIS-007` ✅ во всех 3 движках** (открытых дефектов по `columnsWidth` нет).
+
+---
+
+## 7. Проверка `rowspan` + `colspan` в шапке `TableFlex` и пропсов `virtual*` (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4173/component-table-flex` и `http://127.0.0.1:4173/component-table` (Nitro-сервер `packages/demo/.output/server/index.mjs`).
+- **Окружения:** Google Chrome `159.0.8154.113`, Mozilla Firefox `162.0.1`, WebKit `27.2` (`1440×900`).
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в текущем окружении, поэтому проверка на нативном iOS Simulator не выполнялась.
+
+| Проверка (`TC-VIS-008`) | Chrome `159` | Firefox `162` | WebKit `27.2` |
+| --- | --- | --- | --- |
+| 6-колоночная шапка (`ID` `rowspan: 2`, `Profile` `colspan: 2`, `Metrics` `colspan: 3`) | ✅ `0px` по всем граням | ✅ `0px` | ✅ `0px` |
+| 9-колоночная шапка (`dataTableHeaderMulti`), пропорциональные ширины | ✅ `0px` по всем граням | ✅ `0px` | ✅ `0px` |
+| 9-колоночная шапка, равные ширины (`--d1-tableFlex-sys-columnsCount: 9`) | ✅ `0px` по всем граням | ✅ `0.01px` | ✅ `0px` |
+| RTL (`dir="rtl"`): зеркалирование `ID` (`rowspan: 2`) и граней | ✅ `true` / `0px` | ✅ `true` / `0px` | ✅ `true` / `0px` |
+| 10 000 записей + `Merged Header` + `stickyTop` (`clearance`) | ✅ `0px` (`62 / 62`) | ✅ `0px` (`62 / 62`) | ✅ `0px` (`62 / 62`) |
+| `virtualMinCount: 24` (`D1TableFlex` / `D1Table`) | ✅ `24` / `24` строк | ✅ `24` строк | ✅ `24` строк |
+| `axe-core` внутри `.d1-tableFlex` (`display: contents` в `[role="row"]`) | ✅ `0` нарушений | N/A | N/A |
+| Атрибуты `aria-rowspan="2"` / `aria-colspan="2"` / `"3"` | ✅ | ✅ | ✅ |
+| Ошибки консоли / `pageerror` / failed requests | ✅ `0` / `0` / `0` | ✅ `0` / `0` / `0` | ✅ `0` / `0` / `0` |
+
+- **Скриншоты:**
+  - `![TC-VIS-MERGED Chrome Light](./screenshots/TC-VIS-MERGED-chrome-light-1440x900.png)`
+  - `![TC-VIS-MERGED Chrome Equal](./screenshots/TC-VIS-MERGED-chrome-equal-1440x900.png)`
+  - `![TC-VIS-MERGED Chrome Dark](./screenshots/TC-VIS-MERGED-chrome-dark-1440x900.png)`
+  - `![TC-VIS-MERGED Chrome RTL](./screenshots/TC-VIS-MERGED-chrome-rtl-1440x900.png)`
+  - `![TC-VIS-MERGED Firefox Light](./screenshots/TC-VIS-MERGED-firefox-light-1440x900.png)`
+  - `![TC-VIS-MERGED WebKit Light](./screenshots/TC-VIS-MERGED-webkit-light-1440x900.png)`
+- **Итог:** **`TC-VIS-008` ✅ во всех 3 движках** (`0` дефектов).

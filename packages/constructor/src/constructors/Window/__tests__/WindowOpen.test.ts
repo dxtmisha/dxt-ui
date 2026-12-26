@@ -102,6 +102,7 @@ describe('WindowOpen', () => {
     }
     mockFlash = {
       isClose: vi.fn().mockReturnValue(true),
+      isControl: vi.fn().mockReturnValue(false),
       isOpen: vi.fn().mockReturnValue(false)
     }
     mockCoordinates = {
@@ -714,5 +715,27 @@ describe('WindowOpen', () => {
 
     expect(mockStatus.toClose).toHaveBeenCalled()
     expect(windowOpen.item.value).toBe(false)
+  })
+
+  it('should skip returning focus when closing due to switching to another window control', async () => {
+    await windowOpen.setOpen(true)
+    mockFlash.isControl.mockReturnValue(true)
+    mockFlash.isOpen.mockReturnValue(true)
+
+    await windowOpen.set(false)
+    await vi.advanceTimersByTimeAsync(100)
+
+    expect(mockTabIndex.reset).toHaveBeenCalledWith(false)
+  })
+
+  it('should return focus on normal close when not switching to another window control', async () => {
+    await windowOpen.setOpen(true)
+    mockFlash.isControl.mockReturnValue(false)
+    mockFlash.isOpen.mockReturnValue(true)
+
+    await windowOpen.set(false)
+    await vi.advanceTimersByTimeAsync(100)
+
+    expect(mockTabIndex.reset).toHaveBeenCalledWith(true)
   })
 })

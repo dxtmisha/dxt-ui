@@ -5,7 +5,8 @@ import type { ProgressProps } from '../Progress'
 export const propsValues = {
   // :values [!] System label / Системная метка
   dividerLabel: ['always', 'none', 'adaptiveSm', 'adaptiveMd', 'adaptiveLg', 'adaptiveXl', 'adaptive2xl', 'containerSm', 'containerMd', 'containerLg', 'containerXl', 'container2xl'],
-  padding: ['sm', 'md', 'lg', 'ySm', 'yMd', 'yLg', 'none']
+  padding: ['sm', 'md', 'lg', 'ySm', 'yMd', 'yLg', 'none'],
+  palette: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black']
   // :values [!] System label / Системная метка
 }
 
@@ -22,6 +23,7 @@ type PropsToken = {
   iconTop?: boolean
   paddingByIndent?: boolean
   padding?: 'sm' | 'md' | 'lg' | 'ySm' | 'yMd' | 'yLg' | 'none'
+  palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black'
   // :type [!] System label / Системная метка
 }
 

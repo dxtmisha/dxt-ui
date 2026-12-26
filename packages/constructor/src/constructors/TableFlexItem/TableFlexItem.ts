@@ -20,9 +20,14 @@ export class TableFlexItem extends TableItem {
    * @returns ARIA attributes object / объект ARIA-атрибутов
    */
   override get aria(): AriaList {
+    const colspan = this.getSpanValue(this.props.colspan)
+    const rowspan = this.getSpanValue(this.props.rowspan)
+
     return {
       ...super.aria,
-      ...AriaStaticInclude.role('cell')
+      ...AriaStaticInclude.role('cell'),
+      ...(colspan !== undefined ? { 'aria-colspan': colspan } : {}),
+      ...(rowspan !== undefined ? { 'aria-rowspan': rowspan } : {})
     }
   }
 

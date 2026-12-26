@@ -8,8 +8,14 @@ import {
   isObjectNotArray
 } from '@dxtmisha/functional'
 
-import type { TableColumnCol } from './basicTypes'
+import type { TableColumnCol, TableHeader, TableHeaders } from './basicTypes'
 import type { TableProps } from './props'
+
+/** Matches bare CSS Grid `fr` tracks such as `1fr`, `2.5fr`, `.5fr` / Совпадает с одиночными дорожками CSS Grid `fr`, например `1fr`, `2.5fr`, `.5fr` */
+const REGEXP_FR_UNIT = /^(?:\d+(?:\.\d+)?|\.\d+)fr$/i
+
+/** Matches characters that could break out of a CSS declaration value / Совпадает с символами, способными нарушить значение CSS-объявления */
+const REGEXP_UNSAFE_CSS = /[;{}]/
 
 /**
  * Class representing table columns logic.
@@ -34,6 +40,37 @@ export class TableColumns {
   }
 
   /**
+   * Checks whether any header or footer row contains a cell spanning at least two rows (`rowspan >= 2`).
+   *
+   * Проверяет, содержит ли хотя бы одна строка шапки или подвала ячейку, объединяющую от двух строк (`rowspan >= 2`).
+   * @param section header or footer rows configuration / конфигурация строк шапки или подвала
+   * @returns true if multi-row cell merging is present / true, если присутствует объединение строк
+   */
+  static hasRowspan(section?: TableHeader | TableHeaders): boolean {
+    if (!isFilled(section)) {
+      return false
+    }
+
+    const rows = isArray(section) ? section : [section]
+
+    return rows.some((row) => {
+      if (!isObjectNotArray(row)) {
+        return false
+      }
+
+      return Object.values(row).some((cell) => {
+        if (!isObjectNotArray(cell) || !Object.hasOwn(cell, 'rowspan')) {
+          return false
+        }
+
+        const rowspan = Number(cell.rowspan)
+
+        return Number.isFinite(rowspan) && rowspan >= 2
+      })
+    })
+  }
+
+  /**
    * Constructor for TableColumns.
    *
    * Конструктор для TableColumns.
@@ -49,6 +86,42 @@ export class TableColumns {
    */
   get cols(): TableColumnCol[] {
     return this.list.map(column => this.getCol(column))
+  }
+
+  /**
+   * Returns a CSS Grid `grid-template-columns` track list derived from `columnsWidth`.
+   * Normalizes bare `fr` values to `minmax(0, <value>)` so independent rows do not shift tracks on min-content.
+   * Returns `undefined` when `columnsWidth` is unset, no columns exist, or no valid column width matches.
+   *
+   * Возвращает список дорожек CSS Grid `grid-template-columns` на основе `columnsWidth`.
+   * Нормализует одиночные значения `fr` в `minmax(0, <value>)`, чтобы независимые строки не сдвигали границы колонок по min-content.
+   * Возвращает `undefined`, если `columnsWidth` не задано, колонок нет или ни одна валидная ширина не совпала.
+   * @returns CSS Grid template columns value or undefined / значение CSS Grid template columns или undefined
+   */
+  get gridTemplateColumns(): string | undefined {
+    if (!this.props.columnsWidth) {
+      return undefined
+    }
+
+    const columns = this.list
+
+    if (columns.length === 0) {
+      return undefined
+    }
+
+    let hasExplicitWidth = false
+    const tracks = columns.map((column) => {
+      const width = this.getColWidth(column)
+
+      if (width !== undefined) {
+        hasExplicitWidth = true
+        return this.getGridTrack(width)
+      }
+
+      return 'minmax(0, 1fr)'
+    })
+
+    return hasExplicitWidth ? tracks.join(' ') : undefined
   }
 
   /**
@@ -100,28 +173,66 @@ export class TableColumns {
    * @returns inline style object or undefined / объект встроенных стилей или undefined
    */
   getColStyle(column: string): ConstrStyles | undefined {
+    const width = this.getColWidth(column)
+
+    if (width !== undefined) {
+      return { width }
+    }
+
+    return undefined
+  }
+
+  /**
+   * Returns a validated CSS width string for a column, or `undefined` when missing or invalid.
+   * Accepts finite non-negative numbers (converted to `px`) and safe non-negative CSS length/track strings.
+   *
+   * Возвращает проверенную CSS-строку ширины колонки или `undefined`, если значение отсутствует или некорректно.
+   * Принимает конечные неотрицательные числа (преобразуются в `px`) и безопасные неотрицательные CSS-строки.
+   * @param column column name / имя колонки
+   * @returns normalized CSS width string or undefined / нормализованная CSS-строка ширины или undefined
+   */
+  getColWidth(column: string): string | undefined {
     const columnsWidth = this.props.columnsWidth
 
     if (columnsWidth && Object.hasOwn(columnsWidth, column)) {
       const width = columnsWidth[column]
 
-      if (typeof width === 'number' && Number.isFinite(width)) {
-        return {
-          width: `${width}px`
-        }
+      if (typeof width === 'number') {
+        return Number.isFinite(width) && width >= 0
+          ? `${width}px`
+          : undefined
       }
 
       if (typeof width === 'string') {
         const trimmedWidth = width.trim()
 
-        if (trimmedWidth !== '') {
-          return {
-            width: trimmedWidth
-          }
+        if (
+          trimmedWidth !== ''
+          && !trimmedWidth.startsWith('-')
+          && !REGEXP_UNSAFE_CSS.test(trimmedWidth)
+        ) {
+          return trimmedWidth
         }
       }
     }
 
     return undefined
+  }
+
+  /**
+   * Converts a validated column width into a CSS Grid track size.
+   * Wraps bare `fr` units in `minmax(0, ...)` so independent grid rows stay aligned.
+   *
+   * Преобразует проверенную ширину колонки в размер дорожки CSS Grid.
+   * Оборачивает одиночные значения `fr` в `minmax(0, ...)`, чтобы независимые строки сетки оставались выровненными.
+   * @param width normalized CSS width string / нормализованная CSS-строка ширины
+   * @returns CSS Grid track expression / выражение дорожки CSS Grid
+   */
+  protected getGridTrack(width: string): string {
+    if (REGEXP_FR_UNIT.test(width)) {
+      return `minmax(0, ${width})`
+    }
+
+    return width
   }
 }

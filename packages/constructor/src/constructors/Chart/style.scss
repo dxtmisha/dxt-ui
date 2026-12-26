@@ -1,0 +1,135 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin chartCompact($this) {
+  #{$this}__body {
+    --chart-compact-main: none;
+    --chart-compact-secondary: block;
+    --chart-compact-visibility: hidden;
+    --chart-compact-translate-y: -100%;
+    --chart-compact-first-align: left;
+    --chart-compact-first-translate-x: 0;
+    --chart-compact-last-align: right;
+    --chart-compact-last-translate-x: -100%;
+    --chart-compact-compress: 0.5;
+    --chart-overcrowded-visibility: hidden;
+
+    grid-template-columns: 0 1fr;
+    column-gap: 0;
+  }
+}
+
+@mixin mixinChart {
+  $this: &;
+
+  --chart-compact-main: block;
+  --chart-compact-secondary: none;
+  --chart-compact-visibility: visible;
+  --chart-compact-translate-x: -50%;
+  --chart-compact-translate-y: -50%;
+  --chart-compact-first-align: center;
+  --chart-compact-first-translate-x: -50%;
+  --chart-compact-last-align: center;
+  --chart-compact-last-translate-x: -50%;
+  --chart-compact-compress: 1;
+  --chart-overcrowded-visibility: visible;
+
+  container-name: chart-container;
+  container-type: inline-size;
+
+  position: relative;
+  width: 100%;
+  height: ui.v('??height', 100%);
+  pointer-events: none;
+
+  &__body {
+    @include ui.absolute(0);
+
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas:
+      "top top"
+      "axisY canvas"
+      "empty axisX"
+      "legend legend";
+
+    column-gap: ui.v('??columnGap', 8px);
+    row-gap: ui.v('??rowGap', 4px);
+  }
+
+  &__top {
+    grid-area: top;
+    height: ui.v('??topHeight', 16px);
+  }
+
+  &__axisX {
+    grid-area: axisX;
+  }
+
+  &__axisY {
+    grid-area: axisY;
+  }
+
+  &__canvas {
+    grid-area: canvas;
+    position: relative;
+    pointer-events: auto;
+
+    &:focus-visible {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: 2px;
+      @include ui.outlineColor(ui.v('??borderColor'));
+      @include ui.forcedColorsFocus;
+    }
+  }
+
+  &__legend {
+    grid-area: legend;
+    pointer-events: auto;
+  }
+
+  &__label {
+    &--hide {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  &--directionLabel {
+    &--x,
+    &--none {
+      #{$this}__body {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "top"
+          "canvas"
+          "axisX"
+          "legend";
+      }
+    }
+  }
+
+  &--disabled {
+    filter: grayscale(1);
+    opacity: 0.5;
+    pointer-events: none;
+
+    @include ui.forcedColorsDisabled;
+  }
+
+  &--compact {
+    @include chartCompact($this);
+  }
+
+  @container chart-container (width < 480px) {
+    @include chartCompact($this);
+  }
+
+  @container chart-container (width < 640px) and (width >= 480px) {
+    &#{$this}--overcrowded {
+      --chart-overcrowded-visibility: hidden;
+    }
+  }
+}

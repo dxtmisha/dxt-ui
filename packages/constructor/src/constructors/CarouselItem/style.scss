@@ -46,9 +46,7 @@
   // Keep focus outline last so focused slides preserve visible focus feedback /
   // Фокус объявляется после выбранного состояния, чтобы контур оставался видимым
   &:focus-visible {
-    outline-style: solid;
-    outline-width: 2px;
-    outline-offset: -2px;
+    @include ui.forcedColorsFocus;
   }
 
   // Outweigh design-token transitions applied after mixinCarouselItem /

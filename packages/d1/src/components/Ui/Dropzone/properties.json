@@ -6,10 +6,9 @@
   "color-opacity": "{sys.opacity.surface.medium}",
   "background-color": "{sys.palette.surface}",
   "background-opacity": "{sys.opacity.primary.high}",
-  "gradient": "{sys.palette.primary}",
+  "palette-gradient": "{sys.palette.primary}",
   "gradient-opacity": "0",
-  "backdrop-filter": "{sys.blur.md}",
-  "border-width": "{sys.spacing.2px}",
+  "border-width": "{ref.spacing.2px}",
   "border-color": "{sys.palette.outline}",
   "border-opacity": "{sys.opacity.border}",
   "border-radius": "{sys.rounded.lg}",
@@ -27,5 +26,19 @@
     "palette-border": "{sys.palette.primary}",
     "border-opacity": "{sys.opacity.primary.high}",
     "gradient-opacity": "{sys.opacity.dragged}"
-  }
+  },
+  "focus": {
+    "gradient-opacity": "{sys.opacity.focus}",
+    "_prop": false
+  },
+  "&:has(> .??__input:focus-visible)": {
+    "outline-opacity": "{sys.opacity.outline}",
+    "outline-width": "{ref.spacing.1}",
+    "outline-style": "solid",
+    "outline-color": "{sys.palette.primary}"
+  },
+  "~blur": {
+    "backdrop-filter": "{sys.blur.md}"
+  },
+  "@@palette": "{palette}"
 }

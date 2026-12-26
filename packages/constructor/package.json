@@ -610,6 +610,46 @@
     "./NavigationPanel": {
       "types": "./dist/constructors/NavigationPanel/index.d.ts",
       "default": "./dist/navigationPanel.js"
+    },
+    "./ChartGrid": {
+      "types": "./dist/constructors/ChartGrid/index.d.ts",
+      "default": "./dist/chartGrid.js"
+    },
+    "./ChartAxis": {
+      "types": "./dist/constructors/ChartAxis/index.d.ts",
+      "default": "./dist/chartAxis.js"
+    },
+    "./ChartTooltip": {
+      "types": "./dist/constructors/ChartTooltip/index.d.ts",
+      "default": "./dist/chartTooltip.js"
+    },
+    "./ChartLegend": {
+      "types": "./dist/constructors/ChartLegend/index.d.ts",
+      "default": "./dist/chartLegend.js"
+    },
+    "./Chart": {
+      "types": "./dist/constructors/Chart/index.d.ts",
+      "default": "./dist/chart.js"
+    },
+    "./ChartSeriesLine": {
+      "types": "./dist/constructors/ChartSeriesLine/index.d.ts",
+      "default": "./dist/chartSeriesLine.js"
+    },
+    "./ChartSeriesBar": {
+      "types": "./dist/constructors/ChartSeriesBar/index.d.ts",
+      "default": "./dist/chartSeriesBar.js"
+    },
+    "./ChartReferenceLine": {
+      "types": "./dist/constructors/ChartReferenceLine/index.d.ts",
+      "default": "./dist/chartReferenceLine.js"
+    },
+    "./ChartBarSimple": {
+      "types": "./dist/constructors/ChartBarSimple/index.d.ts",
+      "default": "./dist/chartBarSimple.js"
+    },
+    "./Sidebar": {
+      "types": "./dist/constructors/Sidebar/index.d.ts",
+      "default": "./dist/sidebar.js"
     }
   },
   "buildOptions": {

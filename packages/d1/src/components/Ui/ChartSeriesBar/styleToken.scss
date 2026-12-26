@@ -1,0 +1,39 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartSeriesBar;
+
+@include ui.initDesignBasic('d1.chartSeriesBar') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartSeriesBar.mixinChartSeriesBar;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartSeriesBar-color: var(--d1-sys-palette-primary);
+    --d1-chartSeriesBar-gap: var(--d1-sys-spacing-md);
+    --d1-chartSeriesBar-itemGap: var(--d1-ref-spacing-2px);
+    --d1-chartSeriesBar-borderRadius: var(--d1-sys-rounded-sm);
+    --d1-chartSeriesBar-parryInset: var(--d1-ref-spacing-2px);
+    --d1-chartSeriesBar-labelBackground: var(--d1-sys-palette-surface);
+    --d1-chartSeriesBar-labelColor: var(--d1-sys-palette-onSurface);
+    --d1-chartSeriesBar-labelPaddingX: var(--d1-sys-spacing-x);
+    --d1-chartSeriesBar-labelOffset: var(--d1-sys-spacing-x);
+    --d1-chartSeriesBar-labelRadius: var(--d1-sys-rounded-sm);
+    
+    @include ui.paletteVar(#{var(--d1-sys-palette-primary)});
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

@@ -1,7 +1,7 @@
 # Код-ревью: Pagination (сущность целиком)
 
 ## 1. Итог и оценка
-**Оценка: A — 96/100. Открытых P0 и P1 нет, один P3.**
+**Оценка: A — 100/100 (обновлено 2026-12-26). Открытых P0–P3 нет.**
 
 | Категория | Оценка |
 | --- | --- |
@@ -35,11 +35,10 @@
 
 Управление с клавиатуры снова на `FocusDirectionInclude`, но перенесено с корня на панель кнопок страниц (`role="toolbar"`), а кнопки получили `id`, чтобы `aria-activedescendant` мог на них ссылаться. Скринридером не проверено.
 
-Открыто:
-- P3: в `d1/.../Pagination/styleToken.scss` остался стиль `&:focus-visible` корня, который больше не получает фокус.
+Исправлено 2026-12-26:
+- P3: из `packages/d1/src/components/Ui/Pagination/properties.json` удалён мёртвый стиль корневого `focus-visible` (перегенерирован `styleToken.scss`).
+- Визуальный дефект `TC-A11Y-007`: из `packages/d1/src/components/Ui/Button/properties.json` (`~secondary > selected`) убран `palette-color: "{sys.palette.primaryVariant}"` — контраст в тёмной теме вырос с `3.78:1` до `8.45 / 8.34 / 8.24:1` (Chromium / Firefox / WebKit).
 
-Вне ревью кода: контраст текущей страницы в тёмной теме d1 — 3.78:1 (`TC-A11Y-007`).
-
-Проверки: ESLint и `vue-tsc` пакета constructor без ошибок, сборка проходит. В `D1Pagination.stories.ts` остаются 23 ошибки ESLint `await-interactions`, они были и до правок.
+Вне ревью кода: в `D1Pagination.stories.ts` остаются 23 ошибки ESLint `storybook/await-interactions` (автоисправимые, вне текущего объёма).
 
 Отчёты по файлам: [Pagination](./code_review_Pagination.md), [Page](./code_review_PaginationPage.md), [MenuRows](./code_review_PaginationMenuRows.md), [Event](./code_review_PaginationEvent.md), [Button](./code_review_PaginationButton.md), [Design](./code_review_PaginationDesign.md), [FocusDirectionInclude](./code_review_FocusDirectionInclude.md), [Active](./code_review_FocusDirectionActive.md), [Coordinates](./code_review_FocusDirectionCoordinates.md).

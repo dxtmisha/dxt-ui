@@ -65,3 +65,61 @@ export type TableStickyRowItem = {
   /** How far the row can be moved down / Насколько далеко строку можно сдвинуть вниз */
   distance: number
 }
+
+/**
+ * Position role of a virtual scroll spacer element inside the table items container.
+ *
+ * Позиционная роль элемента-распорки виртуальной прокрутки внутри контейнера строк таблицы.
+ */
+export type TableVirtualSpacerPosition = 'top' | 'middle' | 'bottom'
+
+/**
+ * Virtual spacer block representing collapsed offscreen rows with an exact pixel height.
+ *
+ * Блок виртуальной распорки, представляющий свёрнутые строки вне экрана с точной высотой в пикселях.
+ */
+export type TableVirtualSpacerBlock = {
+  /** Discriminator type / Тип-дискриминатор */
+  type: 'spacer'
+  /** Stable VNode key / Стабильный ключ VNode */
+  key: string
+  /** Spacer position segment / Сегмент позиции распорки */
+  position: TableVirtualSpacerPosition
+  /** Calculated spacer height in pixels / Вычисленная высота распорки в пикселях */
+  height: number
+}
+
+/**
+ * Virtual row block representing an active or sticky row rendered in the DOM.
+ *
+ * Блок виртуальной строки, представляющий активную или закреплённую строку в DOM.
+ */
+export type TableVirtualRowBlock = {
+  /** Discriminator type / Тип-дискриминатор */
+  type: 'row'
+  /** Source index inside the paginated list / Исходный индекс внутри пагинированного списка */
+  index: number
+  /** Row data record / Объект данных строки */
+  item: unknown
+}
+
+/**
+ * Render block produced by TableVirtual for windowed row rendering.
+ *
+ * Блок рендеринга, формируемый TableVirtual для оконной виртуализации строк.
+ */
+export type TableVirtualBlock = TableVirtualSpacerBlock | TableVirtualRowBlock
+
+/**
+ * Snapshot of a visible row's viewport position used for scroll anchoring across variable-height updates.
+ *
+ * Снимок позиции видимой строки во вьюпорте для удержания якоря прокрутки при обновлении строк разной высоты.
+ */
+export type TableVirtualAnchor = {
+  /** Top viewport boundary below sticky header and sticky rows when captured / Верхняя граница видимой области под липким заголовком и строками в момент снимка */
+  occludedTop?: number
+  /** Zero-based row index / Индекс строки с нуля */
+  rowIndex: number
+  /** Client viewport top coordinate in pixels before DOM update / Координата top во вьюпорте до обновления DOM */
+  top: number
+}

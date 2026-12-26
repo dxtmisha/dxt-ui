@@ -27,6 +27,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     // :classes-values [!] System label / Системная метка
     'd1-progressBar': true,
     'd1-progressBar--overlay': props.overlay,
+    'd1-progressBar--blur': props.blur,
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }

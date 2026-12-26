@@ -12,6 +12,7 @@
   // :style [!] System label / Системная метка
   & {
     --d1-sliderField-sliderMargin: var(--d1-sys-spacing-sm);
+    --d1-sliderField-markMargin: var(--d1-sys-spacing-lg);
     
     &__body {
       gap: var(--d1-sys-spacing-xs);
@@ -34,8 +35,8 @@
       border-radius: var(--d1-sys-rounded-md);
       border-width: var(--d1-sys-spacing-outline);
       border-style: solid;
-      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)}); @include ui.borderColor('init');
-      @include ui.paletteBorder(#{var(--d1-sys-palette-outline)});
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
       
       @include ui.focus('.d1-sliderField') {
         @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
@@ -63,14 +64,14 @@
       @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
       letter-spacing: var(--d1-sys-letterSpacing-xl);
       
-      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
-      @include ui.paletteBackground(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
       
       border-radius: var(--d1-sys-rounded-md);
       border-width: var(--d1-sys-spacing-outline);
       border-style: solid;
-      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)}); @include ui.borderColor('init');
-      @include ui.paletteBorder(#{var(--d1-sys-palette-outline)});
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
     }
     
     &--disabled {

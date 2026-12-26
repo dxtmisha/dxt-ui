@@ -5,6 +5,9 @@
   "sliderMargin": {
     "_type": "var"
   },
+  "markMargin": {
+    "_type": "var"
+  },
   "#body": {},
   "#hidden": {},
   "#labelSlider": {},

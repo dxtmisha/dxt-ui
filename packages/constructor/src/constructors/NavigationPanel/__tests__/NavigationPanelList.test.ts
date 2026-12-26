@@ -16,11 +16,12 @@ describe('NavigationPanelList', () => {
         { value: 2, label: 'Dashboard' },
         { value: 3, label: '  quản   trị ' },
         { value: 4, label: '🚀 Launch' },
-        { value: 5, label: 'Long name', labelShort: 'Short' }
+        { value: 5, label: 'Long name', labelShort: 'Short' },
+        { value: 6, label: '🇻🇳 Vietnam' }
       ]
     })
 
-    expect(labels(list.topShort.value)).toEqual(['MP', 'D', 'QT', '🚀L', 'Short'])
+    expect(labels(list.topShort.value)).toEqual(['MP', 'D', 'QT', '🚀L', 'Short', '🇻🇳V'])
   })
 
   it('shows only the icon of an item without labelShort', () => {
@@ -124,10 +125,10 @@ describe('NavigationPanelList', () => {
     })
 
     expect(list.topShort.value).toMatchObject([
-      { 'aria-label': 'Incoming messages, 5', 'title': 'Incoming messages' },
-      { 'aria-label': 'Archive, 0' },
-      { 'aria-label': 'Explore, 9' },
-      { 'aria-label': 'Updates' }
+      { 'aria-label': 'IM 5, Incoming messages', 'title': 'Incoming messages' },
+      { 'aria-label': 'A 0, Archive' },
+      { 'aria-label': 'E 9, Explore' },
+      { 'aria-label': 'U, Updates' }
     ])
   })
 
@@ -135,13 +136,27 @@ describe('NavigationPanelList', () => {
     const list = make({
       listTop: [
         { value: 1, label: 'Incoming messages', labelShort: 'Inbox', badge: '5' },
-        { value: 2, label: 'Home page', labelShort: 'home' }
+        { value: 2, label: 'Incoming messages', labelShort: 'Inbox', icon: 'inbox', badge: '5' },
+        { value: 3, label: 'Home page', labelShort: 'home' }
       ] as never
     })
 
     expect(list.topShort.value).toMatchObject([
-      { 'label': 'Inbox', 'aria-label': 'Inbox, Incoming messages, 5', 'title': 'Incoming messages' },
+      { 'label': 'Inbox', 'aria-label': 'Inbox 5, Incoming messages', 'title': 'Incoming messages' },
+      { 'label': 'Inbox', 'aria-label': '5 Inbox, Incoming messages', 'title': 'Incoming messages' },
       { 'aria-label': 'Home page' }
+    ])
+  })
+
+  it('keeps generated initials in the accessible name when they are not a substring of the label', () => {
+    const list = make({
+      listTop: [
+        { value: 1, label: 'Without icon' }
+      ]
+    })
+
+    expect(list.topShort.value).toMatchObject([
+      { 'label': 'WI', 'aria-label': 'WI, Without icon', 'title': 'Without icon' }
     ])
   })
 })

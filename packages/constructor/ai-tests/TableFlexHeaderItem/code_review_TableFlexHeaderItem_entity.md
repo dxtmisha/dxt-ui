@@ -36,6 +36,7 @@
 4. **`__tests__/TableFlexHeaderItem.test.ts` — Tests:** В моки `MockChip` и `MockIcon` добавлены `disabled`, `ariaLabel`, `dynamic`; добавлены интеграционные проверки `data-sticky-top="active"`, `data-value`, блокировки `sort` при `props.disabled = true` и `data-dynamic="true"` на иконке подсказки.
 5. **`__tests__/TableFlexHeaderItemDesign.test.ts` — Tests:** Добавлена проверка ключей `initClasses()` и отдельный тест для `scope: 'row'` (`role="rowheader"`, отсутствие нативного `scope`, наличие `data-sticky-top="active"`).
 6. **`__tests__/TableFlexHeaderItem.ssr.test.ts` — Tests:** Добавлены проверки `role="rowheader"`, `data-sticky-top="active"` и `data-value` в SSR HTML.
+7. **`TableFlexHeaderItem.ts` — `P2` (WAI-ARIA, 2026-12-26):** Для ячеек подвала (`isFoot: true`) `get aria()` задаёт `role="cell"` вместо `columnheader`/`rowheader`, а `isAriaSelected()` возвращает `false`. Покрыто unit- и SSR-тестами (`footAriaSort = 0`).
 
 ## 3. Detailed Findings & Bugs
 

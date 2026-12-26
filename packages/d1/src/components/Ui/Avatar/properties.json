@@ -33,23 +33,23 @@
   "~size": {
     "xs": {
       "width": "{ref.spacing.8}",
-      "font": "{font.labelMedium}"
+      "link|font": "{font.labelMedium}"
     },
     "sm": {
       "width": "{ref.spacing.10}",
-      "font": "{font.labelLarge}"
+      "link|font": "{font.labelLarge}"
     },
     "md": {
       "width": "{ref.spacing.12}",
-      "font": "{font.titleMedium}"
+      "link|font": "{font.titleMedium}"
     },
     "lg": {
       "width": "{ref.spacing.14}",
-      "font": "{font.titleLarge}"
+      "link|font": "{font.titleLarge}"
     },
     "xl": {
       "width": "{ref.spacing.16}",
-      "font": "{font.titleLarge}"
+      "link|font": "{font.titleLarge}"
     },
     "_default": "md"
   },

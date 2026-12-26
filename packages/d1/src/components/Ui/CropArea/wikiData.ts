@@ -15,6 +15,7 @@ const propsNames: StorybookProps = [
   { name: 'modelValue', type: 'CropAreaCoordinator' },
   { name: 'onUpdate:modelValue', type: 'ModelUpdateHandler<CropAreaCoordinator>' },
   { name: 'onUpdate:value', type: 'ModelUpdateHandler<CropAreaCoordinator>' },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'readonly', type: 'boolean' },
   { name: 'step', type: 'NumberOrString' },
   { name: 'tabindex', type: 'string | number' },

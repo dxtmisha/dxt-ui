@@ -37,6 +37,7 @@ describe('NavigationItem (SSR)', () => {
       expect(item.isRender()).toBe(true)
       expect(item.classes).toEqual({
         'd1-navigationItem--selected': true,
+        'd1-navigationItem--loading': false,
         'd1-navigationItem--selectionStyle': false,
         'd1-navigationItem--selectionStyle--none': true,
         'd1-navigationItem--description': true,

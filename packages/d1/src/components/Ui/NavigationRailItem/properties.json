@@ -10,7 +10,6 @@
   "border-color": "{sys.palette.outline}",
   "border-opacity": "{sys.opacity.border}",
   "border-radius": "{sys.rounded.lg}",
-  "outline": "none",
   "focus-visible": {
     "outline": "{outline.md}"
   },
@@ -46,13 +45,13 @@
     "color-opacity": "{sys.opacity.surface.disabled}",
     "background-color": "transparent"
   },
-  "&:has(.??__loading) > *:not(.??__loading)": {
+  "&--loading > *:not(.??__loading)": {
     "opacity": "{sys.opacity.surface.medium}"
   },
   "~divider": {
     "margin": "0",
     "paddingX": "{sys.spacing.sm}",
-    "border-radius": "0"
+    "border-radius": "{sys.rounded.none}"
   },
   "@@palette": "{palette}"
 }

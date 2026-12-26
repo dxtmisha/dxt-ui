@@ -198,10 +198,12 @@ describe('TableFlexItem (Logic Orchestrator)', () => {
           'data-colspan': 0,
           'data-rowspan': '2',
           'data-index': 0,
+          'aria-rowspan': 2,
           'role': 'cell'
         })
         expect('colspan' in item.binds).toBe(false)
         expect('rowspan' in item.binds).toBe(false)
+        expect('aria-colspan' in item.binds).toBe(false)
 
         props.colspan = '3'
         props.rowspan = 4
@@ -212,6 +214,8 @@ describe('TableFlexItem (Logic Orchestrator)', () => {
           'data-rowspan': 4,
           'data-index': 'price',
           'aria-disabled': 'true',
+          'aria-colspan': 3,
+          'aria-rowspan': 4,
           'role': 'cell'
         })
       })

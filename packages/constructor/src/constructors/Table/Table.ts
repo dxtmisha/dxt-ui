@@ -19,6 +19,7 @@ import { TableRecordInclude } from '../TableRecord'
 import { TableColumns } from './TableColumns'
 import { TableSort } from './TableSort'
 import { TableStickyRows } from './TableStickyRows'
+import { TableVirtual } from './TableVirtual'
 
 import type { TableItemPropsBasic } from '../TableItem'
 import type { TableProps } from './props'
@@ -45,6 +46,8 @@ export type TableConstructors = {
   stickyRows: typeof TableStickyRows
   /** Table record include constructor / Конструктор включения записи таблицы */
   tableRecord: typeof TableRecordInclude
+  /** Table viewport row virtualizer constructor / Конструктор оконной виртуализации строк таблицы */
+  virtual: typeof TableVirtual
 }
 
 /**
@@ -64,6 +67,9 @@ export class Table extends DesignLogicAbstract<
 > {
   /** Table header element reference / Ссылка на элемент шапки таблицы */
   readonly headerElement = shallowRef<HTMLElement>()
+
+  /** Table items container element reference / Ссылка на контейнер элементов строк таблицы */
+  readonly itemsElement = shallowRef<HTMLElement>()
 
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<TableConstructors> = {
@@ -104,7 +110,13 @@ export class Table extends DesignLogicAbstract<
       item: TableSort,
       parameters: () => [
         this.props,
-        () => this.i('search').list,
+        () => {
+          const search = this.i('search')
+
+          return search.isSearch()
+            ? search.list
+            : (this.props.list ?? [])
+        },
         this.emits
       ]
     },
@@ -143,6 +155,21 @@ export class Table extends DesignLogicAbstract<
         this.components,
         () => ({ onSort: this.i('sort').onSort }),
         this.slots
+      ]
+    },
+    virtual: {
+      item: TableVirtual,
+      canCreate: () => TableVirtual.is(
+        this.props,
+        () => this.callInstanceArray('pagination', item => item.list).length
+      ),
+      parameters: () => [
+        this.props,
+        this.element,
+        () => this.callInstance('columns', item => item),
+        () => this.callInstance('pagination', item => item),
+        () => this.callInstance('tableRecord', item => item),
+        this.itemsElement
       ]
     }
   }
@@ -278,5 +305,25 @@ export class Table extends DesignLogicAbstract<
    */
   get tagItems(): string {
     return 'tbody'
+  }
+
+  /**
+   * Returns the HTML tag for a virtual scroll spacer row.
+   *
+   * Возвращает HTML-тег для строки-распорки виртуальной прокрутки.
+   * @returns HTML tag name / имя HTML-тега
+   */
+  get tagSpacer(): string {
+    return 'tr'
+  }
+
+  /**
+   * Returns the inner cell HTML tag for a virtual scroll spacer row, or undefined when none is required.
+   *
+   * Возвращает HTML-тег внутренней ячейки строки-распорки виртуальной прокрутки или undefined, если она не нужна.
+   * @returns HTML tag name or undefined / имя HTML-тега или undefined
+   */
+  get tagSpacerCell(): string | undefined {
+    return 'td'
   }
 }

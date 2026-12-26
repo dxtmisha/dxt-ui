@@ -1,0 +1,55 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartTooltip;
+
+@include ui.initDesignBasic('d1.chartTooltip') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartTooltip.mixinChartTooltip;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartTooltip-backgroundColor: var(--d1-sys-palette-surface);
+    --d1-chartTooltip-borderRadius: var(--d1-sys-rounded-lg);
+    --d1-chartTooltip-boxShadow: var(--d1-sys-shadow-md);
+    --d1-chartTooltip-paddingX: var(--d1-sys-spacing-sm);
+    --d1-chartTooltip-paddingY: var(--d1-sys-spacing-xs);
+    --d1-chartTooltip-offset: var(--d1-sys-spacing-sm);
+    --d1-chartTooltip-gap: var(--d1-sys-spacing-xs);
+    --d1-chartTooltip-pointSize: var(--d1-sys-spacing-xs);
+    
+    @include ui.paletteVar(#{var(--d1-sys-palette-primary)});
+    
+    &__body {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &__point {
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

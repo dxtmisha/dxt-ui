@@ -18,18 +18,15 @@
     &__separator {
       @include ui.marginRight(#{var(--d1-sys-spacing-x)});
     }
+    
+    @at-root button:disabled & {
+      & .d1-menuButton__label {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+      }
+    }
   }
   // :style [!] System label / Системная метка
 
   // Here are the user styles
   // Здесь пользовательские стили
-  &__label {
-    @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
-    @include ui.color('init');
-  }
-
-  button:disabled &__label {
-    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
-    @include ui.color('init');
-  }
 }

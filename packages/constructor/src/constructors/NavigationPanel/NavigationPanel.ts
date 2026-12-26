@@ -330,6 +330,8 @@ export class NavigationPanel extends DesignLogicAbstract<
     return {
       list,
       class: this.naming.getSubClass(position),
+      role: 'group',
+      roleItem: 'button',
       selected: this.props.selected,
       disabled: this.props.disabled,
       keyLabel: this.props.keyLabel,

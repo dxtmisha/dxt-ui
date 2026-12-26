@@ -44,6 +44,7 @@ describe('NavigationItem (Logic Orchestrator)', () => {
         expect(item.isRender()).toBe(true)
         expect(item.classes).toEqual({
           'd1-navigationItem--selected': false,
+          'd1-navigationItem--loading': false,
           'd1-navigationItem--selectionStyle': false,
           'd1-navigationItem--description': false,
           'd1-a--static': true
@@ -207,6 +208,7 @@ describe('NavigationItem (Logic Orchestrator)', () => {
         const item = new NavigationItem(props, element, naming)
         expect(item.classes).toEqual({
           'd1-navigationItem--selected': true,
+          'd1-navigationItem--loading': false,
           'd1-navigationItem--selectionStyle': false,
           'd1-navigationItem--description': true,
           'd1-a--static': true
@@ -216,6 +218,7 @@ describe('NavigationItem (Logic Orchestrator)', () => {
         props.selectionStyle = 'checkbox'
         expect(item.classes).toEqual({
           'd1-navigationItem--selected': false,
+          'd1-navigationItem--loading': false,
           'd1-navigationItem--selectionStyle': true,
           'd1-navigationItem--selectionStyle--checkbox': true,
           'd1-navigationItem--description': true,

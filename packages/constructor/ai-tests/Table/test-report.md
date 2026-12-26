@@ -101,3 +101,32 @@
   - **Было:** `axe-core` `scrollable-region-focusable` на `.demo-box > .d1-table`.
   - **Фикс:** [DemoTablePage.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/demo/src/pages/components/DemoTablePage.vue) (`role="region" tabindex="0" aria-label="Boundary table scrollable container"`).
   - **Подтверждение:** повторный `axe-core` в Light и Dark → `0` нарушений внутри `D1Table`.
+
+
+---
+
+## 5. Регрессионный кроссплатформенный прогон (2026-12-26 — 10 000 / 25 000 записей разной высоты)
+
+- **Стенд:** `http://127.0.0.1:4186/component-table` (отдельный блок `Large Dataset Virtualization (10,000 Records)` с разной длиной и высотой записей по умолчанию).
+- **Окружения:** Chrome `159` (Blink + CDP IME + `axe-core` + `forced-colors` + `prefers-reduced-motion`), Firefox `162` (Gecko), WebKit `27.2` (Playwright), вьюпорты `1920×1080`, `1440×900`, `1024×768`, `768×1024`, `390×844` (`hasTouch: true`), `375×812`, `320×568` (WCAG 1.4.10).
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в текущем окружении, поэтому проверка на нативном iOS Simulator не выполнялась.
+
+| Проверка | Chrome `159` | Firefox `162` | WebKit `27.2` |
+| --- | --- | --- | --- |
+| Гидратация 10 000 строк (`renderedRows` / `uniqueHeights`) | ✅ `12` / `[29, 48, 49, 69, 89, 109]` | ✅ `12` / `[29, 48, 49, 69, 89, 109]` | ✅ `12` / `[49, 68, 69, 89, 109]` |
+| Fallthrough `lazy`/`default-height` на `<tr>` | ✅ `0` | ✅ `0` | ✅ `0` |
+| Скролл вверх (10 шагов по неизмеренным строкам, `maxStepDriftPx`) | ✅ `0px` | ✅ `0px` | ✅ `0px` |
+| Достижимость `#10000` и отсутствие нижней распорки | ✅ `true` / `true` | ✅ `true` / `true` | ✅ `true` / `true` |
+| Липкая шапка / строка / hit-test / нижний скроллбар | ✅ `0` / `0` / `TH` / `true` | ✅ `0` / `0` / `TH` / `true` | ✅ `0` / `0` / `TH` / `true` |
+| Ресайз `1440×900 → 390×844` (`anchorStillMounted` / `anchorInViewport`) | ✅ `true` / `true` | ✅ `true` / `true` | ✅ `true` / `true` |
+| Переключение `10 000 → 25 000` записей | ✅ `235ms` (`12` строк) | ✅ `242ms` (`12` строк) | ✅ `141ms` (`12` строк) |
+| LTR (`390px`) / RTL (`1440px`) `stickyLeftDelta` | ✅ `0` / `0` | ✅ `0` / `0` | ✅ `0` / `0` |
+| `aria-sort` в подвале (`tfoot`) | ✅ `0` | ✅ `0` | ✅ `0` |
+| Touch mobile (`overflow` / `scrollBar display`) | ✅ `false` / `none` | ✅ `false` / `none` | ✅ `false` / `none` |
+| Сортировка / реальный ввод поиска / CDP IME | ✅ `asc→desc`, `"Alice"`, `"Nguyễn"` | ✅ `asc→desc`, `"Alice"` | ✅ `asc→desc`, `"Alice"` |
+| `axe-core` внутри `D1Table` (Light & Dark) | ✅ `0` / `0` нарушений | N/A | N/A |
+| `prefers-reduced-motion` / `forced-colors` | ✅ `0s` / контрастно | N/A | N/A |
+| Ошибки консоли / `pageerror` / failed requests | ✅ `0` | ✅ `0` | ✅ `0` |
+
+- **Скриншоты:** `REG-Table-chrome-light-1440x900.png`, `REG-Table-chrome-dark-1440x900.png`, `REG-Table-chrome-forced-colors.png`, `REG-Table-webkit-10k-mid.png`.
+- **Итог регрессии `Table`:** **`0 ❌`** (сохраняется `1 ⚠️` от предсуществующего пустого `<title>` в `packages/demo/index.html`).

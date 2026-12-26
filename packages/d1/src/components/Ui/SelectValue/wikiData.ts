@@ -13,7 +13,8 @@ const propsNames: StorybookProps = [
   { name: 'multiple', type: 'boolean' },
   { name: 'placeholder', type: 'string' },
   { name: 'readonly', type: 'boolean' },
-  { name: 'value', type: 'ListList' }
+  { name: 'textCancel', type: 'TextValue' },
+  { name: 'value', type: 'ListList | ChipGroupList<ChipProps>' }
   // :propsList [!] System label / Системная метка
 ]
 

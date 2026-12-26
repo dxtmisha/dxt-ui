@@ -31,6 +31,7 @@
       opacity: 0;
       pointer-events: none;
 
+      // Intentional exception: radial mask used for the badge hide animation (not a theme color)
       mask-image: radial-gradient(circle at center, transparent 10%, white 20%);
       mask-size: 1000%;
 

@@ -4,9 +4,6 @@
   "#menuRows": {
     "gap": "{sys.spacing.x}"
   },
-  "focus-visible": {
-    "outline": "{outline.md}"
-  },
   "#navigation": {
     "focus-visible": {
       "outline": "{outline.md}"

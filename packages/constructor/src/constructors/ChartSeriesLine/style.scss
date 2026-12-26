@@ -1,0 +1,200 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartSeriesLine {
+  $this: &;
+
+  @include ui.initByCustom('palette', ui.v('??sys.color', ui.v('sys-palette-var', ui.v('??color'))));
+  @include ui.initByCustom('lineShow', unset);
+  @include ui.initByCustom('pointShow', unset);
+  @include ui.initByCustom('gradientStopStart', 0.36);
+  @include ui.initByCustom('gradientStopEnd', 0.04);
+
+  @include ui.absolute(0);
+
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  @include ui.color(ui.v('??palette'));
+
+  &__svg {
+    @include ui.absolute(0);
+    z-index: 4;
+
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  &__pointsSvg {
+    @include ui.absolute(0);
+    z-index: 12;
+
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  &__labels {
+    @include ui.absolute(0);
+    z-index: 8;
+
+    width: 100%;
+    height: 100%;
+  }
+
+  &__gradientStopStart {
+    @include ui.color(ui.v('??strokeColor', ui.v('??palette')), null, false, 'stop-color');
+    stop-opacity: ui.v('??gradientStopStart');
+  }
+
+  &__gradientStopEnd {
+    @include ui.color(ui.v('??strokeColor', ui.v('??palette')), null, false, 'stop-color');
+    stop-opacity: ui.v('??gradientStopEnd');
+  }
+
+  &__gradient {
+    &--palette {
+      #{$this}__gradientStopStart,
+      #{$this}__gradientStopEnd {
+        @include ui.color(var(--sys-palette, #{ui.v('??palette')}), null, false, 'stop-color');
+        stop-opacity: 1;
+      }
+    }
+
+    &--none {
+      #{$this}__gradientStopStart {
+        stop-opacity: 0.18;
+      }
+
+      #{$this}__gradientStopEnd {
+        stop-opacity: 0;
+      }
+    }
+  }
+
+  &__path {
+    display: ui.v('??lineShow');
+    @include ui.stroke(ui.v('??strokeColor', ui.v('??palette')));
+    transition: opacity ui.v('d.sys.transitionDuration.standard') linear;
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    @include ui.mediaForcedColors {
+      stroke: CanvasText;
+    }
+  }
+
+  &__empty {
+    @include ui.fill(ui.v('??palette'));
+
+    &Base {
+      x: 8%;
+      y: 92%;
+      width: 84%;
+      height: 8%;
+      opacity: 0.32;
+    }
+
+    &Fade {
+      x: 8%;
+      y: 68%;
+      width: 84%;
+      height: 32%;
+    }
+  }
+
+  &__point {
+    display: ui.v('??pointShow');
+    @include ui.stroke(ui.v('??strokeColor', ui.v('??palette')));
+    @include ui.fill(ui.v('??pointFill'));
+    transition: r ui.v('d.sys.transitionDuration.sm') ease;
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    @include ui.mediaForcedColors {
+      stroke: CanvasText;
+      fill: Canvas;
+    }
+
+    &--focus {
+      @include ui.stroke(ui.v('??pointFill'));
+      @include ui.fill(ui.v('??strokeColor', ui.v('??palette')));
+
+      @include ui.mediaForcedColors {
+        stroke: Canvas;
+        fill: Highlight;
+      }
+    }
+  }
+
+  &__label {
+    position: absolute;
+    @include ui.left(ui.v('??sys.pointX', 0%));
+    top: ui.v('??sys.pointY', 0%);
+
+    display: block;
+    @include ui.paddingX(ui.v('??labelPaddingX', 0));
+    @include ui.truncate;
+    @include ui.color(ui.v('??labelColor', ui.v('??palette')));
+    @include ui.backgroundColor(ui.v('??labelBackground', transparent));
+    border-radius: ui.v('??labelRadius', 0);
+
+    @include ui.translateX(var(--chart-compact-translate-x, -50%));
+    @include ui.translateY(calc(-100% - #{ui.v('??labelOffset', 4px)}));
+
+    &:not(:first-child):not(:last-child) {
+      visibility: var(--chart-compact-visibility, visible);
+    }
+
+    &:not(:last-child):nth-child(2n) {
+      visibility: var(--chart-overcrowded-visibility, visible);
+    }
+
+    &:first-child,
+    &:last-child {
+      @include ui.color(ui.v('??labelHighlightColor', ui.v('??labelBackground')));
+      @include ui.backgroundColor(ui.v('??palette'));
+    }
+  }
+
+  &--dasharray {
+    @include ui.subclass('path') {
+      stroke-dasharray: 0.5 5;
+    }
+  }
+
+  &--lineGhost {
+    @include ui.subclass('path') {
+      opacity: 0.24;
+    }
+  }
+
+  &--variant {
+    &--mute {
+      @include ui.initByCustom('gradientStopStart', 0.2);
+      @include ui.initByCustom('gradientStopEnd', 0);
+    }
+
+    &--solid {
+      @include ui.initByCustom('lineShow', none);
+      @include ui.initByCustom('gradientStopStart', 0.45);
+      @include ui.initByCustom('gradientStopEnd', 0.45);
+    }
+
+    &--onsubtle {
+      @include ui.initByCustom('lineShow', none);
+      @include ui.initByCustom('pointShow', none);
+      @include ui.initByCustom('gradientStopStart', 0.16);
+      @include ui.initByCustom('gradientStopEnd', 0.16);
+    }
+
+    &--ghost {
+      @include ui.initByCustom('gradientStopStart', 0.08);
+      @include ui.initByCustom('gradientStopEnd', 0.08);
+    }
+  }
+}

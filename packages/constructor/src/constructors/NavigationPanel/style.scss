@@ -38,8 +38,12 @@
   }
 
   &__menu--open,
-  &__menuBody {
+  &__menu &__menuBody {
     width: ui.v('??menuWidth', 256px);
+  }
+
+  &__view &__menuBody {
+    width: 100%;
   }
 
   &__body,

@@ -1,6 +1,6 @@
 // ai-none
 
-import { mergeProps, type VNode } from 'vue'
+import { computed, type ComputedRef, mergeProps, type VNode } from 'vue'
 import {
   type ConstrComponent,
   type ConstrItem,
@@ -52,6 +52,9 @@ export class TableRecordInclude extends ComponentIncludeAbstract<
 
   /** Lazy row selection index / Ленивый индекс выбранных строк */
   private selectionInstance?: ListSelectedRef
+
+  /** Lazy reactive set of stickyTop row identifiers / Ленивый реактивный набор идентификаторов закреплённых сверху строк */
+  private stickyTopInstance?: ComputedRef<Set<string> | undefined>
 
   /**
    * Constructor for TableRecordInclude.
@@ -172,7 +175,7 @@ export class TableRecordInclude extends ComponentIncludeAbstract<
             item,
             columns,
             isHeader,
-            stickyTop: isArray(props.stickyTop) ? props.stickyTop.includes(index) : undefined,
+            stickyTop: isArray(props.stickyTop) ? Boolean(this.stickyTop?.has(index)) : undefined,
             stickyLeft: props.stickyLeft,
             index
           }),
@@ -194,6 +197,24 @@ export class TableRecordInclude extends ComponentIncludeAbstract<
    */
   protected get selection(): ListSelectedRef {
     return this.selectionInstance ??= new ListSelectedRef(() => this.getProps().selected)
+  }
+
+  /**
+   * Creates the shared `stickyTop` lookup set on first access for `O(1)` membership checks.
+   *
+   * Создаёт общий набор ключей `stickyTop` при первом обращении для проверок за `O(1)`.
+   * @returns set of stickyTop keys or undefined / набор ключей stickyTop или undefined
+   */
+  protected get stickyTop(): Set<string> | undefined {
+    this.stickyTopInstance ??= computed(() => {
+      const stickyList = this.getProps().stickyTop
+
+      return isArray(stickyList) && stickyList.length > 0
+        ? new Set(stickyList)
+        : undefined
+    })
+
+    return this.stickyTopInstance.value
   }
 
   /**

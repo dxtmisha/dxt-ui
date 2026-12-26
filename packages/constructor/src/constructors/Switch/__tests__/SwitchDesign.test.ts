@@ -422,7 +422,9 @@ describe('SwitchDesign', () => {
     })
 
     expect(initializedClasses).toEqual({
-      main: {},
+      main: {
+        'd1-switch--readonly': false
+      },
       input: 'd1-switch__input',
       body: 'd1-switch__body',
       item: 'd1-switch__item',

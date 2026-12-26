@@ -18,6 +18,26 @@ import type { ScrollStickyProps } from './props'
  * обновлениями размеров и реактивными наблюдателями элементов в течение жизненного цикла компонента.
  */
 export class ScrollStickyScroll extends DesignLifecycleAbstract {
+  /**
+   * Checks whether sticky scroll synchronization should be active.
+   *
+   * Проверяет, должна ли быть активна синхронизация липкой прокрутки.
+   * @param props component properties / свойства компонента
+   * @returns true when sticky scrollbar is visible / true, когда липкая полоса прокрутки видима
+   */
+  static is(props?: Readonly<ScrollStickyProps>): boolean {
+    return props?.visible !== false
+  }
+
+  /** Last scroll element that received inline size CSS variables / Последний элемент прокрутки, получивший CSS-переменные размеров */
+  protected lastScrollElement?: HTMLDivElement
+
+  /** Last applied scrollbar height in pixels / Последняя применённая высота полосы прокрутки в пикселях */
+  protected lastScrollHeight?: number
+
+  /** Last applied scrollWidth in pixels / Последняя применённая ширина прокрутки в пикселях */
+  protected lastScrollWidth?: number
+
   /** Last scrollLeft programmatically applied to the main element / Последнее значение scrollLeft, программно применённое к основному элементу */
   protected syncedMainLeft?: number
 
@@ -42,17 +62,6 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
     protected readonly scrollElement: Ref<HTMLDivElement | undefined>
   ) {
     super()
-  }
-
-  /**
-   * Checks whether sticky scroll synchronization should be active.
-   *
-   * Проверяет, должна ли быть активна синхронизация липкой прокрутки.
-   * @param props component properties / свойства компонента
-   * @returns true when sticky scrollbar is visible / true, когда липкая полоса прокрутки видима
-   */
-  static is(props?: Readonly<ScrollStickyProps>): boolean {
-    return props?.visible !== false
   }
 
   /**
@@ -118,14 +127,27 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
    */
   readonly onResize = (): void => {
     this.checkScroll((element, scrollElement) => {
-      scrollElement.style.setProperty(
-        this.naming.getStyle('width'),
-        `${element.scrollWidth ?? 0}px`
-      )
-      scrollElement.style.setProperty(
-        this.naming.getStyle('scrollHeight'),
-        `${this.width().width.value ?? 0}px`
-      )
+      const elementChanged = this.lastScrollElement !== scrollElement
+      const nextWidth = element.scrollWidth ?? 0
+      const nextScrollHeight = this.width().width.value ?? 0
+
+      if (elementChanged || nextWidth !== this.lastScrollWidth) {
+        scrollElement.style.setProperty(
+          this.naming.getStyle('width'),
+          `${nextWidth}px`
+        )
+        this.lastScrollWidth = nextWidth
+      }
+
+      if (elementChanged || nextScrollHeight !== this.lastScrollHeight) {
+        scrollElement.style.setProperty(
+          this.naming.getStyle('scrollHeight'),
+          `${nextScrollHeight}px`
+        )
+        this.lastScrollHeight = nextScrollHeight
+      }
+
+      this.lastScrollElement = scrollElement
     })
   }
 
@@ -159,6 +181,9 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
    * Очищает слушатели прокрутки и реактивные наблюдатели при размонтировании.
    */
   override readonly onUnmounted = (): void => {
+    this.lastScrollElement = undefined
+    this.lastScrollHeight = undefined
+    this.lastScrollWidth = undefined
     this.syncedMainLeft = undefined
     this.syncedScrollLeft = undefined
     this.stopAll()
@@ -261,6 +286,9 @@ export class ScrollStickyScroll extends DesignLifecycleAbstract {
    * Останавливает прослушивание событий прокрутки на обоих элементах.
    */
   protected stop(): void {
+    this.lastScrollElement = undefined
+    this.lastScrollHeight = undefined
+    this.lastScrollWidth = undefined
     this.syncedMainLeft = undefined
     this.syncedScrollLeft = undefined
     this.stopEventItem()

@@ -17,6 +17,9 @@
     
     gap: var(--d1-sys-spacing-md);
     
+    @include ui.gradient(#{var(--sys-color)});
+    @include ui.gradientOpacity(#{0});
+    
     @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
     
     transition-duration: var(--d-sys-transitionDuration-fade-enter);
@@ -47,8 +50,7 @@
     }
     
     &--focus {
-      @include ui.gradient(#{var(--sys-color)});
-      @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)});
+      @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
     }
     
     &--selected {
@@ -61,7 +63,7 @@
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
       
       & .d1-cell__caption {
-        @include ui.colorOpacity(#{0}); @include ui.color('init');
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
       }
       
       & .d1-cell__description {
@@ -71,18 +73,15 @@
     
     &--dynamic {
       @include ui.focus('.d1-cell') {
-        @include ui.gradient(#{var(--sys-color)});
-        @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)});
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
       }
       
       @include ui.hover('.d1-cell') {
-        @include ui.gradient(#{var(--sys-color)});
-        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)});
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
       }
       
       @include ui.active('.d1-cell') {
-        @include ui.gradient(#{var(--sys-color)});
-        @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)});
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
       }
       
       &:focus-visible {
@@ -96,8 +95,7 @@
     
     &--dynamicHover {
       @include ui.hover('.d1-cell') {
-        @include ui.gradient(#{var(--sys-color)});
-        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)});
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
       }
     }
     

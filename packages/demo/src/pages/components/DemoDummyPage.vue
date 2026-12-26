@@ -98,7 +98,7 @@ const inspectElement = (): void => {
   <D1Page label="Dummy" class="demo-dummy-page">
     <D1Section description="A placeholder component used for structural presentation or testing">
       <D1Group label="Basic & Default Slot">
-        <DemoFlex>
+        <DemoFlex align="start">
           <D1Dummy/>
           <D1Dummy>Slot content</D1Dummy>
           <D1Dummy size="lg">
@@ -108,7 +108,7 @@ const inspectElement = (): void => {
       </D1Group>
 
       <D1Group label="Sizes (All 10)">
-        <DemoFlex>
+        <DemoFlex align="start">
           <D1Dummy
             v-for="sizeName in sizeList"
             :key="sizeName"

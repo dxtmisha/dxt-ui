@@ -2,13 +2,13 @@
   "main": "{d.breadcrumbItem}",
   "min-height": "{sys.spacing.size.sm}",
   "gap": "{sys.spacing.x}",
-  "font": "{font.labelLarge}",
+  "link|font": "{font.labelLarge}",
   "#iconArrow": {
     "=?icon-factor": "1.2",
     "color-opacity": "{sys.opacity.surface.medium}"
   },
   "hover": {
-    "color": "{sys.palette.primary}"
+    "palette-color": "{sys.palette.primary}"
   },
   "disabled": {
     "color-opacity": "{sys.opacity.surface.disabled}",

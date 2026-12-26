@@ -1,5 +1,5 @@
 import { h, mergeProps, type VNode } from 'vue'
-import { type ConstrOptions } from '@dxtmisha/functional'
+import { type ConstrOptions, type ConstrStyles } from '@dxtmisha/functional'
 
 import { TableDesign } from '../Table'
 import { TableFlex } from './TableFlex'
@@ -105,5 +105,15 @@ export class TableFlexDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected override initStyles(): ConstrStyles {
+    return this.item.styles
   }
 }

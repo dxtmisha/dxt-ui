@@ -7,7 +7,6 @@
   "border-opacity": "{sys.opacity.border}",
   "border-radius": "{sys.rounded.md}",
   "background-color": "{sys.palette.surface}",
-  "overflow": "hidden",
   "focus-visible": {
     "outline": "{outline.md}"
   },
@@ -60,7 +59,7 @@
         "background-opacity": "0"
       },
       "&.??--selected": {
-        "palette-background": "{sys.palette.onSurface}",
+        "background-color": "{sys.palette.onSurface}",
         "background-opacity": "{sys.opacity.disabled}"
       }
     }

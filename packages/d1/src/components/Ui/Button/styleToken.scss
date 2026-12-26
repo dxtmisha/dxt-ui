@@ -420,8 +420,6 @@
       }
       
       &.d1-button--selected {
-        @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
-        
         @include ui.paletteBackground(#{var(--d1-sys-palette-primaryVariant)});
       }
     }
@@ -449,7 +447,7 @@
       @include ui.active('.d1-button') {
         &::after {
           content: ' ';
-          border-width: var(--d1-sys-spacing-2px);
+          border-width: var(--d1-ref-spacing-2px);
           
           transition-duration: var(--d-sys-transitionDuration-xs);
         }
@@ -483,7 +481,7 @@
         opacity: 0;
         
         border-radius: inherit;
-        border-width: var(--d1-sys-spacing-2px);
+        border-width: var(--d1-ref-spacing-2px);
         border-style: solid;
         @include ui.borderColor(#{as-color});
         @include ui.borderOpacity(#{var(--d1-sys-opacity-scrim)});

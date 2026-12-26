@@ -1,0 +1,10 @@
+{
+  "main": "{d.chartGrid}",
+  "strokeColor": "{sys.palette.onSurface}",
+  "strokeOpacity": "{sys.opacity.border}",
+  "borderColor": "{sys.palette.outline}",
+  "borderWidth": "{sys.spacing.outline}",
+  "~directionLineLower": {
+    "border-opacity": "{sys.opacity.border}"
+  }
+}

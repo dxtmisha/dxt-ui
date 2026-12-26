@@ -19,13 +19,8 @@
     "color-opacity": "{sys.opacity.surface.medium}"
   },
   "#actions": {
-    "gap": "{sys.spacing.x}",
-    "align-items": "center",
-    "flex-shrink": "0"
+    "gap": "{sys.spacing.x}"
   },
-  "#buttonCrop": {},
-  "#buttonDelete": {},
-  "#buttonRetry": {},
   "hover": {
     "gradient-opacity": "{sys.opacity.hover}"
   },
@@ -35,7 +30,7 @@
   "selected": {
     "palette-background": "{sys.palette.primaryVariant}",
     "background-opacity": "{sys.opacity.overlay}",
-    "border-color": "{sys.palette.primary}",
+    "palette-border": "{sys.palette.primary}",
     "border-opacity": "{sys.opacity.primary.high}"
   },
   "disabled": {
@@ -82,7 +77,7 @@
   },
   "~status": {
     "~uploading": {
-      "border-color": "{sys.palette.primary}",
+      "palette-border": "{sys.palette.primary}",
       "border-opacity": "{sys.opacity.surface.medium}"
     },
     "~uploaded": {

@@ -7,5 +7,8 @@
   "paddingY": "{sys.spacing.x}",
   "focus-visible": {
     "outline": "{outline.md}"
+  },
+  "& > [role=\"tablist\"]:focus-visible": {
+    "outline": "{outline.md}"
   }
 }

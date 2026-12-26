@@ -7,7 +7,7 @@
     "margin-bottom": "{sys.spacing.lg}"
   },
   "#label": {
-    "font": "{font.titleLarge}"
+    "link|font": "{font.titleLarge}"
   },
   "~size": {
     "sm": {

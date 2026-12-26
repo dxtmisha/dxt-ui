@@ -110,3 +110,13 @@
 | `2026-12-26` | `TC-A11Y-001` / `TC-A11Y-002` | Demo fix (closed) | На первом прогоне зафиксированы `aria-required-children` (на добавленной демо-заглушке `empty-columns`) и `scrollable-region-focusable` (на `.demo-table-flex-record-page__scroll`). Исправлено в `DemoTableFlexRecordPage.vue`, перепроверено через Vite HMR + Playwright: `0` нарушений внутри `D1TableFlexRecord`. |
 | `2026-12-26` | `TC-INT-007` | Demo fix (closed) | На первом прогоне `--wide` имел `min-width: 720px` (< `1280px` контейнера), поэтому горизонтального скролла не возникало. Исправлено на `min-width: 1600px` + `:sticky-left="['id']"`, перепроверено в Chrome/Firefox/WebKit (`scrollWidth: 1600`, `scrollLeft: 240`, `leftDelta: 0`). |
 | `2026-12-26` | `TC-A11Y-001` / `TC-A11Y-002` | Demo wrapper (known ⚠️) | Предуществующие `document-title` и `heading-order` (`D1Page` `h1` → `D1Group` `h4`) вне зоны ответственности `TableFlexRecord`. |
+
+
+---
+
+## Регрессионный кроссплатформенный прогон (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4186/component-table-flex-record` (`Chrome 159`, `Firefox 162`, `WebKit 27.2`).
+- **Результат:** `0` ошибок консоли/`pageerror`, `overflow: false` на `1920×1080`..`320×568`, Light/Dark/RTL, `axe-core` **`0` нарушений внутри `D1TableFlexRecord`** (Light & Dark). `count: 42`, `role="row": 42`, `lazy: 19`, `lazyVisible: 11`, `stickyTopNotLazy: 0`, `selected: 1`, `disabled: 1`.
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в окружении; проверка на нативном iOS Simulator не выполнялась.
+- **Скриншоты:** `REG-TableFlexRecord-chrome-light-1440x900.png`, `REG-TableFlexRecord-chrome-dark-1440x900.png`, `REG-TableFlexRecord-chrome-rtl-1440x900.png`, `REG-TableFlexRecord-chrome-forced-colors.png`.

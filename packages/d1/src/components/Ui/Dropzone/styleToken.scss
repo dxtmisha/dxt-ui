@@ -20,15 +20,13 @@
     
     @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
     @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
-    @include ui.gradient(#{var(--d1-sys-palette-primary)});
-    @include ui.gradientOpacity(#{0});
+    @include ui.gradientOpacity(#{0}); @include ui.gradient('init');
+    @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
     
     border-radius: var(--d1-sys-rounded-lg);
-    border-width: var(--d1-sys-spacing-2px);
+    border-width: var(--d1-ref-spacing-2px);
     @include ui.borderColor(#{var(--d1-sys-palette-outline)});
     @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
-    
-    backdrop-filter: var(--d1-sys-blur-md);
     
     &__label {
       font-family: var(--d1-sys-font-family-basic), sans-serif;
@@ -46,6 +44,10 @@
       letter-spacing: var(--d1-sys-letterSpacing-lg);
     }
     
+    @include ui.focus {
+      @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
+    }
+    
     @include ui.disabled {
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
       
@@ -57,6 +59,18 @@
       
       @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
       @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &--blur {
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &:has(> .d1-dropzone__input:focus-visible) {
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      outline-width: var(--d1-ref-spacing-1);
+      outline-style: solid;
+      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
     }
   }
   // :style [!] System label / Системная метка

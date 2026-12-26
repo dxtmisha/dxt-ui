@@ -160,7 +160,13 @@ onBeforeUnmount(() => {
           class="demo-scroll-sticky-page__container"
         >
           <template #context="{ bindsContext }">
-            <div v-bind="bindsContext" data-testid="demo-ss-custom-context">
+            <div
+              v-bind="bindsContext"
+              data-testid="demo-ss-custom-context"
+              tabindex="0"
+              role="region"
+              aria-label="Custom slot scrollable content"
+            >
               <div class="demo-scroll-sticky-page__wide-content">
                 <div class="demo-scroll-sticky-page__row demo-scroll-sticky-page__row--header">
                   <div
@@ -201,9 +207,18 @@ onBeforeUnmount(() => {
         <DemoFlex>
           <DemoBox class="demo-scroll-sticky-page__narrow">
             <D1ScrollSticky data-testid="demo-scroll-sticky-narrow">
-              <div class="demo-scroll-sticky-page__wide-content">
-                Wide content inside a 260px narrow container (0 | Tiếng Việt / Кириллица 🚀 | &lt;img src=x onerror=alert(1)&gt; | AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA)
-              </div>
+              <template #context="{ binds }">
+                <div
+                  v-bind="binds"
+                  tabindex="0"
+                  role="region"
+                  aria-label="Narrow boundary scrollable content"
+                >
+                  <div class="demo-scroll-sticky-page__wide-content">
+                    Wide content inside a 260px narrow container (0 | Tiếng Việt / Кириллица 🚀 | &lt;img src=x onerror=alert(1)&gt; | AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA)
+                  </div>
+                </div>
+              </template>
             </D1ScrollSticky>
           </DemoBox>
           <DemoBox class="demo-scroll-sticky-page__narrow">
@@ -229,9 +244,18 @@ onBeforeUnmount(() => {
         </DemoFlex>
         <DemoBox v-if="lifecycleMounted" class="demo-scroll-sticky-page__narrow">
           <D1ScrollSticky>
-            <div class="demo-scroll-sticky-page__wide-content">
-              Mounted and unmounted cleanly via v-if.
-            </div>
+            <template #context="{ binds }">
+              <div
+                v-bind="binds"
+                tabindex="0"
+                role="region"
+                aria-label="Lifecycle scrollable content"
+              >
+                <div class="demo-scroll-sticky-page__wide-content">
+                  Mounted and unmounted cleanly via v-if.
+                </div>
+              </div>
+            </template>
           </D1ScrollSticky>
         </DemoBox>
       </D1Group>

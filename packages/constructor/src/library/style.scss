@@ -21,6 +21,15 @@
 @forward "../constructors/CarouselPagination/style";
 @forward "../constructors/CarouselPaginationItem/style";
 @forward "../constructors/Cell/style";
+@forward "../constructors/Chart/style";
+@forward "../constructors/ChartAxis/style";
+@forward "../constructors/ChartBarSimple/style";
+@forward "../constructors/ChartGrid/style";
+@forward "../constructors/ChartLegend/style";
+@forward "../constructors/ChartReferenceLine/style";
+@forward "../constructors/ChartSeriesBar/style";
+@forward "../constructors/ChartSeriesLine/style";
+@forward "../constructors/ChartTooltip/style";
 @forward "../constructors/Checkbox/style";
 @forward "../constructors/Chip/style";
 @forward "../constructors/ChipGroup/style";
@@ -103,6 +112,7 @@
 @forward "../constructors/Select/style";
 @forward "../constructors/SelectValue/style";
 @forward "../constructors/SelectableArea/style";
+@forward "../constructors/Sidebar/style";
 @forward "../constructors/Skeleton/style";
 @forward "../constructors/SkeletonItem/style";
 @forward "../constructors/Slider/style";

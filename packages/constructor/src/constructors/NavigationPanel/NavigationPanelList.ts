@@ -57,8 +57,10 @@ export class NavigationPanelList {
 
   /**
    * Builds the initials from the first letters of the first two words.
+   * Uses `Intl.Segmenter` when available so emojis, flags, and combining marks stay intact.
    *
-   * Составляет инициалы из первых букв двух первых слов.
+   * Составляет инициалы из первых графем двух первых слов.
+   * Использует `Intl.Segmenter` при наличии, чтобы эмодзи, флаги и комбинируемые знаки не разрывались.
    * @param label full label / полный текст
    * @returns initials in upper case / инициалы в верхнем регистре
    */
@@ -67,10 +69,20 @@ export class NavigationPanelList {
       return ''
     }
 
+    const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl
+      ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+      : undefined
+
     return String(label)
       .trim()
       .split(/\s+/, 2)
-      .map(word => Array.from(word)[0]?.toUpperCase() ?? '')
+      .map((word) => {
+        const first = segmenter
+          ? segmenter.segment(word)[Symbol.iterator]().next().value?.segment
+          : Array.from(word)[0]
+
+        return (first ?? '').toUpperCase()
+      })
       .join('')
   }
 
@@ -107,25 +119,42 @@ export class NavigationPanelList {
 
   /**
    * Returns the accessible name of an item of the compact view. It has to contain the visible text (WCAG 2.5.3),
-   * so an own short label which the full one does not contain goes first.
+   * so a visible short label or initials not present in the full text goes first.
+   * When an item has an icon, `NavigationRailItem` renders the badge before the label in DOM order.
    *
    * Возвращает доступное имя пункта компактного вида. Оно должно содержать видимый текст (WCAG 2.5.3),
-   * поэтому свой укороченный текст, которого нет в полном, идёт первым.
-   * @param item list item / пункт списка
+   * поэтому видимый короткий текст или инициалы, которых нет в полном тексте, идут первыми.
+   * Когда у пункта есть иконка, `NavigationRailItem` рендерит бейдж в DOM раньше подписи.
    * @param label full label / полный текст
+   * @param labelShort visible compact label / видимый короткий текст
+   * @param badgeText optional badge text / необязательный текст бейджа
+   * @param hasIcon whether the item has an icon / есть ли у пункта иконка
    * @returns accessible name / доступное имя
    */
-  protected getName(item: NavigationPanelItem, label: unknown): string {
+  protected getName(
+    label: unknown,
+    labelShort: string,
+    badgeText: unknown,
+    hasIcon: boolean
+  ): string {
     const name = String(label)
+    const hasBadge = isFilledOrNumber(badgeText)
+    const normalizedShort = String(labelShort).trim().toLowerCase()
+    const words = name.toLowerCase().split(/\s+/)
+    const isMatched = !normalizedShort
+      || words.includes(normalizedShort)
+      || (normalizedShort.includes(' ') && name.toLowerCase().includes(normalizedShort))
+    const visible = !isMatched ? labelShort : undefined
 
-    if (
-      !item.labelShort
-      || name.toLowerCase().includes(String(item.labelShort).toLowerCase())
-    ) {
-      return name
+    if (visible) {
+      if (!hasBadge) {
+        return `${visible}, ${name}`
+      }
+
+      return hasIcon ? `${badgeText} ${visible}, ${name}` : `${visible} ${badgeText}, ${name}`
     }
 
-    return `${item.labelShort}, ${name}`
+    return hasBadge ? `${name}, ${badgeText}` : name
   }
 
   /**
@@ -179,9 +208,8 @@ export class NavigationPanelList {
     const badge = (data as Record<string, unknown>).badge
     // The badge is its text or the properties of Badge, which keep the text in `label`
     const badgeText = isObject(badge) ? (badge as Record<string, unknown>).label : badge
-    const text = this.getName(item, label)
-    // `aria-label` replaces the content for screen readers, so the text of the badge has to be a part of it
-    const name = isFilledOrNumber(badgeText) ? `${text}, ${badgeText}` : text
+    // `aria-label` replaces the content for screen readers, so the visible text and badge go into it
+    const name = this.getName(label, labelShort, badgeText, IconInclude.is(item))
 
     return {
       ...(isFilledOrNumber(label) ? { 'aria-label': name, 'title': String(label) } : {}),

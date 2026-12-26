@@ -1,0 +1,75 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartTooltip {
+  $this: &;
+
+  @include ui.absolute(0);
+  z-index: 24;
+
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  &__body {
+    position: absolute;
+    @include ui.left(ui.v('??sys.x', 0px));
+    top: ui.v('??sys.y', 0px);
+
+    opacity: 0;
+    pointer-events: none;
+
+    @include ui.paddingX(ui.v('??paddingX', 12px));
+    @include ui.paddingY(ui.v('??paddingY', 8px));
+    @include ui.backgroundColor(ui.v('??backgroundColor'));
+    border-radius: ui.v('??borderRadius', 8px);
+    box-shadow: ui.v('??boxShadow', none);
+    transition: opacity ui.v('d.sys.transitionDuration.sm') ease;
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    @include ui.mediaForcedColors {
+      @include ui.forcedColorsSurface;
+    }
+  }
+
+  &__item {
+    @include ui.flexX;
+    gap: ui.v('??gap', 8px);
+    @include ui.truncate;
+  }
+
+  &__point {
+    display: block;
+    flex-shrink: 0;
+    @include ui.circle(ui.v('??pointSize', 8px));
+    @include ui.paletteBackground(ui.v('sys-palette-var'));
+
+    @include ui.mediaForcedColors {
+      background-color: Highlight;
+    }
+  }
+
+  &--open {
+    #{$this}__body {
+      opacity: 1;
+    }
+  }
+
+  &--direction {
+    &--x {
+      #{$this}__body {
+        @include ui.translateX(-50%);
+        @include ui.translateY(calc(-100% - #{ui.v('??offset', 12px)}));
+      }
+    }
+
+    &--y {
+      #{$this}__body {
+        @include ui.translateX(ui.v('??offset', 12px));
+        @include ui.translateY(-50%);
+      }
+    }
+  }
+}

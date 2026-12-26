@@ -109,6 +109,7 @@ const RealTableHeaderItemComponent = defineComponent({
     description: [String, Number],
     tag: String,
     scope: String,
+    isFoot: Boolean,
     colspan: [String, Number],
     rowspan: [String, Number],
     index: [String, Number],
@@ -570,6 +571,8 @@ describe('Table (Integration)', () => {
     const { host } = await mountTable(
       {
         columns: ['id', 'name', 'total'],
+        sort: 'total',
+        sortDir: 'asc',
         header: {
           id: 'ID',
           name: 'Name',
@@ -594,13 +597,14 @@ describe('Table (Integration)', () => {
     expect(headerCells.every(cell => cell.getAttribute('scope') === 'col')).toBe(true)
     expect(host.querySelector('thead .custom-header-total')?.textContent).toBe('H:Total')
 
-    // Footer rows render <th> via TableHeaderItem WITHOUT scope="col" or scope="row"
+    // Footer rows render <th> via TableHeaderItem WITHOUT scope="col"/"row" or aria-sort
     const footRows = Array.from(host.querySelectorAll('tfoot tr'))
     expect(footRows).toHaveLength(3)
 
     const footCells = Array.from(host.querySelectorAll('tfoot th'))
     expect(footCells).toHaveLength(6)
     expect(footCells.every(cell => cell.getAttribute('scope') === null)).toBe(true)
+    expect(footCells.every(cell => cell.getAttribute('aria-sort') === null)).toBe(true)
 
     const customTotals = Array.from(host.querySelectorAll('tfoot .custom-foot-total')).map(node => node.textContent)
     expect(customTotals).toEqual(['F:250', 'F:125'])
@@ -757,5 +761,112 @@ describe('Table (Integration)', () => {
     const scrollRemovesAfter = removeSpy.mock.calls.filter(([type]) => type === 'scroll').length
     expect(scrollRemovesAfter).toBe(scrollAddsAfter)
     expect(thead.style.getPropertyValue(stickyFixProperty)).toBe('')
+  })
+
+  it('should window 10,000+ rows with semantic <tr data-table-spacer> while preserving stickyTop rows, stickyLeft, search, and sort', async () => {
+    const largeList = Array.from({ length: 10000 }, (_, index) => ({
+      id: index + 1,
+      name: `Employee#${index + 1}`,
+      score: 10000 - index
+    }))
+
+    const { host, props, logic } = await mountTable(
+      {
+        keyValue: 'id',
+        columns: ['id', 'name', 'score'],
+        header: {
+          id: 'ID',
+          name: { label: 'Name', showSort: true },
+          score: { label: 'Score', showSort: true }
+        },
+        list: largeList,
+        headerTop: true,
+        stickyScrollBottom: true,
+        stickyTop: ['1', '5000'],
+        stickyLeft: ['id'],
+        defaultHeight: 48
+      },
+      {},
+      {},
+      { includeScrollSticky: true }
+    )
+
+    expect(logic.hasInstance('virtual')).toBe(true)
+
+    const renderedDataRows = Array.from(host.querySelectorAll('tbody tr:not([data-table-spacer])'))
+    const renderedSpacers = Array.from(host.querySelectorAll('tbody tr[data-table-spacer]'))
+
+    // Only ~41 rows (40 window + pinned row 5000) and spacers are mounted instead of 10,000 rows
+    expect(renderedDataRows.length).toBeLessThan(80)
+    expect(renderedSpacers.length).toBeGreaterThanOrEqual(1)
+    expect(renderedSpacers[0]?.querySelector('td')?.getAttribute('colspan')).toBe('3')
+
+    // Both stickyTop row '1' and offscreen stickyTop row '5000' remain mounted with stickyLeft cells
+    expect(host.querySelector('tbody tr[data-key="1"] td[data-sticky-top="active"]')).not.toBeNull()
+    expect(host.querySelector('tbody tr[data-key="5000"] td[data-sticky-top="active"]')).not.toBeNull()
+    expect(host.querySelector('tbody tr[data-key="1"] td.d1-tableItem--stickyLeft')).not.toBeNull()
+
+    // Filtering down to 1 match exits virtual mode cleanly with zero spacers
+    props.search = 'Employee#9999'
+    await nextTick()
+    expect(host.querySelectorAll('tbody tr[data-table-spacer]')).toHaveLength(0)
+    expect(host.querySelectorAll('tbody tr')).toHaveLength(1)
+    expect(host.querySelector('tbody tr')?.getAttribute('data-key')).toBe('9999')
+
+    // Clearing search restores 10,000-row virtual window without mounting all 10,000 DOM rows
+    props.search = ''
+    await nextTick()
+    expect(host.querySelectorAll('tbody tr:not([data-table-spacer])').length).toBeLessThan(80)
+    expect(host.querySelectorAll('tbody tr[data-table-spacer]').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('should pass lazy: false to virtualized rows even when props.lazy is omitted (undefined)', async () => {
+    const receivedLazyFlags: Array<boolean | undefined> = []
+    const SpyRecord = defineComponent({
+      name: 'SpyTableRecord',
+      props: {
+        lazy: {
+          type: Boolean,
+          default: true
+        },
+        index: String
+      },
+      setup(props) {
+        receivedLazyFlags.push(props.lazy)
+        return () => h('tr', { 'data-key': props.index, 'data-lazy': String(props.lazy) })
+      }
+    })
+
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    mountedCleanups.push(() => host.remove())
+
+    const props = reactive<TableProps>({
+      keyValue: 'id',
+      columns: ['id', 'name'],
+      list: Array.from({ length: 120 }, (_, index) => ({ id: index + 1, name: `Row ${index + 1}` }))
+    })
+
+    const app = createApp({
+      setup() {
+        const design = new TableDesign(
+          'd1.table',
+          props,
+          {
+            components: {
+              tableRecord: SpyRecord
+            }
+          } as unknown as ConstructorParameters<typeof TableDesign>[2]
+        )
+        return design.render()
+      }
+    })
+    app.mount(host)
+    mountedCleanups.push(() => app.unmount())
+    await nextTick()
+
+    expect(receivedLazyFlags.length).toBeGreaterThan(0)
+    expect(receivedLazyFlags.every(flag => flag === false)).toBe(true)
+    expect(host.querySelectorAll('tbody tr[data-lazy="true"]')).toHaveLength(0)
   })
 })

@@ -67,3 +67,13 @@
 ## 4. Журнал активных ошибок и регрессий
 
 Активных ошибок не выявлено (лаг счётчика `stickyScrollLeft` в демо-странице исправлен через capture-слушатель и `requestAnimationFrame` и повторно проверен).
+
+
+---
+
+## Регрессионный кроссплатформенный прогон (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4186/component-scroll-sticky` (`Chrome 159`, `Firefox 162`, `WebKit 27.2`).
+- **Результат:** `0` ошибок консоли/`pageerror`/`requestfailed`, `overflow: false` на всех разрешениях (`1920×1080`..`320×568`), Light/Dark/RTL. Двунаправленная синхронизация `context ↔ scroll` подтверждена (`syncWorks: true`), `position: sticky` на полосе прокрутки (`@include ui.left(0)` для RTL), на touch-устройствах (`hasTouch: true`) полоса скрывается (`display: none`), **`axe-core`: `0` нарушений внутри `.d1-scrollSticky` (Light & Dark)**.
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в окружении; проверка на нативном iOS Simulator не выполнялась.
+- **Скриншоты:** `REG-ScrollSticky-chrome-light-1440x900.png`, `REG-ScrollSticky-chrome-dark-1440x900.png`, `REG-ScrollSticky-chrome-rtl-1440x900.png`, `REG-ScrollSticky-chrome-forced-colors.png`.

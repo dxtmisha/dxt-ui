@@ -136,6 +136,25 @@ export abstract class TableItemAbstract<
   protected isAriaSelected(): boolean {
     return this.tag === 'th'
   }
+
+  /**
+   * Parses a positive span value (>= 2) for WAI-ARIA `aria-colspan` / `aria-rowspan`.
+   *
+   * Разбирает положительное значение объединения (>= 2) для WAI-ARIA `aria-colspan` / `aria-rowspan`.
+   * @param value raw colspan or rowspan prop / исходное значение colspan или rowspan
+   * @returns integer span >= 2 or undefined / целое значение >= 2 или undefined
+   */
+  protected getSpanValue(value?: string | number): number | undefined {
+    if (value === undefined || value === '') {
+      return undefined
+    }
+
+    const parsed = Number(value)
+
+    return Number.isFinite(parsed) && parsed >= 2
+      ? Math.floor(parsed)
+      : undefined
+  }
 }
 
 /**

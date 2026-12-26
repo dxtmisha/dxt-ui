@@ -3,7 +3,8 @@ import type { TableFlexItemPropsBasic } from '../TableFlexItem'
 import type { TableRecordPropsBasic } from '../TableRecord'
 
 /**
- * Type describing token properties for TableFlexRecord component. /
+ * Type describing token properties for TableFlexRecord component.
+ *
  * Тип, описывающий токен-свойства для компонента TableFlexRecord.
  */
 type TableFlexRecordPropsToken = {
@@ -14,19 +15,14 @@ type TableFlexRecordPropsToken = {
 }
 
 /**
- * Basic type describing flex table record properties. /
+ * Basic type describing flex table record properties.
+ *
  * Базовый тип, описывающий свойства записи флекс-таблицы.
  */
 export type TableFlexRecordPropsBasic<
   TableItem extends TableFlexItemPropsBasic = TableFlexItemPropsBasic,
   TableHeaderItem extends TableFlexHeaderItemPropsBasic = TableFlexHeaderItemPropsBasic
-> = TableRecordPropsBasic<TableItem, TableHeaderItem> & {
-  /** Lazy loading of row elements / Ленивая загрузка элементов строки */
-  lazy?: boolean
-
-  /** Default height of the row element / Высота элемента строки по умолчанию */
-  defaultHeight?: string | number
-}
+> = TableRecordPropsBasic<TableItem, TableHeaderItem>
 
 /**
  * Type describing incoming properties.

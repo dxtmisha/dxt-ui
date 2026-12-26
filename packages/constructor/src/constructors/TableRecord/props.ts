@@ -38,6 +38,12 @@ export type TableRecordPropsBasic<
 
     /** Unique rendering key / Уникальный ключ рендеринга */
     index?: string
+
+    /** Lazy loading of row elements / Ленивая загрузка элементов строки */
+    lazy?: boolean
+
+    /** Default height of the row element / Высота элемента строки по умолчанию */
+    defaultHeight?: string | number
   }
 
 /**

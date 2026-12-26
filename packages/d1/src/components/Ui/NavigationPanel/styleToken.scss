@@ -113,12 +113,6 @@
     @media screen and (max-width: calc(768px - 1px)) {
       --d1-navigationPanel-width: 88dvw;
       --d1-navigationPanel-menuWidth: calc(88dvw - var(--d1-navigationPanel-compactWidth));
-      
-      & .d1-navigationPanel__view {
-        & .d1-navigationPanel__menuBody {
-          @include ui.width(#{100%});
-        }
-      }
     }
   }
   // :style [!] System label / Системная метка

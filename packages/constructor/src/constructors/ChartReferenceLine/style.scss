@@ -1,0 +1,51 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartReferenceLine {
+  @include ui.initByCustom('palette', ui.v('??sys.color', ui.v('sys-palette-var', ui.v('??color'))));
+  @include ui.initByCustom('_angleSize', ui.v('??angleSize', 8px));
+
+  @include ui.absolute(0);
+
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  &__item {
+    @include ui.absoluteTop(ui.v('??sys.y', 0%));
+    z-index: 8;
+
+    border-bottom-style: dashed;
+    border-bottom-width: 1px;
+    @include ui.borderColor(ui.v('??palette'));
+
+    @include ui.mediaForcedColors {
+      border-bottom-color: CanvasText;
+    }
+  }
+
+  &__label {
+    position: absolute;
+    top: calc(-1 * #{ui.v('??_angleSize')});
+    @include ui.left(0);
+
+    @include ui.paddingLeft(ui.v('??paddingLeft', 4px));
+    @include ui.paddingRight(ui.v('??_angleSize'));
+
+    @include ui.color(ui.v('??labelColor'));
+    @include ui.backgroundColor(ui.v('??labelBackground', ui.v('??palette')));
+    border-radius: ui.v('??borderRadius', 2px);
+
+    clip-path: polygon(
+      0% 0%,
+      calc(100% - #{ui.v('??_angleSize')}) 0%,
+      100% 50%,
+      calc(100% - #{ui.v('??_angleSize')}) 100%,
+      0% 100%
+    );
+
+    @include ui.mediaForcedColors {
+      color: CanvasText;
+      background-color: Canvas;
+    }
+  }
+}

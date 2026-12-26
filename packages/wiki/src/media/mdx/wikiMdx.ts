@@ -109,6 +109,7 @@ import { wikiMdxSegmentControlItem } from './SegmentControlItem/wikiMdxSegmentCo
 import { wikiMdxSelect } from './Select/wikiMdxSelect'
 import { wikiMdxSelectValue } from './SelectValue/wikiMdxSelectValue'
 import { wikiMdxSelectableArea } from './SelectableArea/wikiMdxSelectableArea'
+import { wikiMdxSidebar } from './Sidebar/wikiMdxSidebar'
 import { wikiMdxSkeleton } from './Skeleton/wikiMdxSkeleton'
 import { wikiMdxSkeletonItem } from './SkeletonItem/wikiMdxSkeletonItem'
 import { wikiMdxSlider } from './Slider/wikiMdxSlider'
@@ -245,6 +246,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxSelect,
   wikiMdxSelectValue,
   wikiMdxSelectableArea,
+  wikiMdxSidebar,
   wikiMdxSkeleton,
   wikiMdxSkeletonItem,
   wikiMdxSlider,

@@ -1,0 +1,61 @@
+{
+  "color": {
+    "_type": "var"
+  },
+  "strokeColor": {
+    "_type": "var"
+  },
+  "pointFill": {
+    "_type": "var"
+  },
+  "labelBackground": {
+    "_type": "var"
+  },
+  "labelColor": {
+    "_type": "var"
+  },
+  "labelHighlightColor": {
+    "_type": "var"
+  },
+  "labelPaddingX": {
+    "_type": "var"
+  },
+  "labelOffset": {
+    "_type": "var"
+  },
+  "labelRadius": {
+    "_type": "var"
+  },
+  "#svg": {},
+  "#gradient": {},
+  "#gradientStopStart": {},
+  "#gradientStopEnd": {},
+  "#area": {},
+  "#path": {},
+  "#empty": {},
+  "#emptyBase": {},
+  "#emptyFade": {},
+  "#pointsSvg": {},
+  "#points": {},
+  "#point": {},
+  "#labels": {},
+  "#label": {},
+  "~variant": {
+    "~explicit": {},
+    "~mute": {},
+    "~ghost": {},
+    "~onsubtle": {},
+    "~solid": {},
+    "_default": "explicit"
+  },
+  "~lineSize": {
+    "~sm": {},
+    "~md": {},
+    "~lg": {},
+    "~xl": {},
+    "_default": "md"
+  },
+  "~dasharray": {},
+  "~lineGhost": {},
+  "~direct": {}
+}

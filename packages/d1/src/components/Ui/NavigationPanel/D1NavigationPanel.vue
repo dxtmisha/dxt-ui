@@ -31,7 +31,6 @@ const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
     'd1-navigationPanel': true,
-    'd1-navigationPanel--compact': props.compact,
     [`d1-navigationPanel--adaptive--${props.adaptive}`]: inArray(propsValues.adaptive, props.adaptive)
     // :classes-values [!] System label / Системная метка
   }

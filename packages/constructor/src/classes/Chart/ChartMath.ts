@@ -1,0 +1,450 @@
+import { forEach, isArray, isNumber } from '@dxtmisha/functional-basic'
+
+import type {
+  ChartAxisDirection,
+  ChartDataList,
+  ChartDataPoint,
+  ChartGridLineItem,
+  ChartGridLineList,
+  ChartMinMax,
+  ChartPoint2D,
+  ChartSeriesItem,
+  ChartSeriesList,
+  ChartSeriesType,
+  ChartValue
+} from '../../types/chartTypes'
+
+/**
+ * Pure static mathematical and normalization helpers for chart calculations.
+ *
+ * Чистые статические математические и нормализующие вспомогательные функции для расчётов графиков.
+ */
+export class ChartMath {
+  /**
+   * Checks whether a custom grid line should be rendered.
+   *
+   * Проверяет, должна ли отображаться пользовательская линия сетки.
+   * @param item grid line item / элемент линии сетки
+   * @param forceShow force display regardless of item.line / принудительно показывать независимо от item.line
+   * @returns true if line should be shown / true, если линию нужно показать
+   */
+  static isShowGridLine(
+    item: ChartGridLineItem,
+    forceShow: boolean = false
+  ): boolean {
+    return forceShow || (item.line ?? true)
+  }
+
+  /**
+   * Checks whether raw input data is a list of series objects rather than raw data points.
+   *
+   * Проверяет, является ли входной массив списком объектов серий, а не сырыми точками данных.
+   * @param data chart data points or series list / точки данных или список серий графика
+   * @returns true if data represents ChartSeriesList / true, если данные являются списком серий ChartSeriesList
+   */
+  static isSeriesList(
+    data?: ChartDataList | ChartSeriesList
+  ): data is ChartSeriesList {
+    return Boolean(
+      isArray(data)
+      && data.length > 0
+      && typeof data[0] === 'object'
+      && data[0] !== null
+      && 'data' in data[0]
+    )
+  }
+
+  /**
+   * Calculates cubic Bezier control points between a previous and current point.
+   *
+   * Вычисляет контрольные точки кубической кривой Безье между предыдущей и текущей точкой.
+   * @param point current point / текущая точка
+   * @param pointPrevious previous point / предыдущая точка
+   * @returns first and second control points / первая и вторая контрольные точки
+   */
+  static getControlPoints(
+    point: ChartPoint2D,
+    pointPrevious: ChartPoint2D
+  ): {
+    /** Control point near previous point / Контрольная точка рядом с предыдущей точкой */
+    pointFirst: ChartPoint2D
+    /** Control point near current point / Контрольная точка рядом с текущей точкой */
+    pointSecond: ChartPoint2D
+  } {
+    const middleX = pointPrevious.x + (point.x - pointPrevious.x) / 2
+
+    return {
+      pointFirst: {
+        x: middleX,
+        y: pointPrevious.y
+      },
+      pointSecond: {
+        x: middleX,
+        y: point.y
+      }
+    }
+  }
+
+  /**
+   * Filters custom grid lines that contain a valid finite X coordinate.
+   *
+   * Фильтрует пользовательские линии сетки, содержащие корректную конечную координату X.
+   * @param list custom grid line list / список пользовательских линий сетки
+   * @param forceShow force inclusion even when item.line is false / принудительно включать даже при item.line = false
+   * @returns filtered X grid lines / отфильтрованные линии сетки по оси X
+   */
+  static getGridLinesX(
+    list?: ChartGridLineList,
+    forceShow: boolean = false
+  ): ChartGridLineItem[] {
+    if (!list) {
+      return []
+    }
+
+    return list.filter(
+      item =>
+        typeof item.x === 'number'
+        && Number.isFinite(item.x)
+        && ChartMath.isShowGridLine(item, forceShow)
+    )
+  }
+
+  /**
+   * Filters custom grid lines that contain a valid finite Y coordinate.
+   *
+   * Фильтрует пользовательские линии сетки, содержащие корректную конечную координату Y.
+   * @param list custom grid line list / список пользовательских линий сетки
+   * @param forceShow force inclusion even when item.line is false / принудительно включать даже при item.line = false
+   * @returns filtered Y grid lines / отфильтрованные линии сетки по оси Y
+   */
+  static getGridLinesY(
+    list?: ChartGridLineList,
+    forceShow: boolean = false
+  ): ChartGridLineItem[] {
+    if (!list) {
+      return []
+    }
+
+    return list.filter(
+      item =>
+        typeof item.y === 'number'
+        && Number.isFinite(item.y)
+        && ChartMath.isShowGridLine(item, forceShow)
+    )
+  }
+
+  /**
+   * Returns the maximum finite numeric value along the given axis in a data point list.
+   *
+   * Возвращает максимальное конечное числовое значение по указанной оси в списке точек данных.
+   * @param axis target axis / целевая ось
+   * @param data data point list / список точек данных
+   * @returns maximum numeric value or undefined if no finite values exist / максимальное число или undefined, если конечных значений нет
+   */
+  static getMaxValueByList(
+    axis: ChartAxisDirection,
+    data: ChartDataList
+  ): number | undefined {
+    const numbers = ChartMath.extractFiniteValues(axis, data)
+
+    if (numbers.length === 0) {
+      return undefined
+    }
+
+    return Math.max(...numbers)
+  }
+
+  /**
+   * Returns the maximum finite numeric value along the given axis across all series.
+   *
+   * Возвращает максимальное конечное числовое значение по указанной оси среди всех серий.
+   * @param axis target axis / целевая ось
+   * @param seriesList list of chart series / список серий графика
+   * @returns maximum numeric value or undefined if empty / максимальное число или undefined, если данных нет
+   */
+  static getMaxValueBySeries(
+    axis: ChartAxisDirection,
+    seriesList: ChartSeriesList
+  ): number | undefined {
+    const values: number[] = []
+
+    forEach(seriesList, (series) => {
+      const maximum = ChartMath.getMaxValueByList(axis, series.data)
+
+      if (maximum !== undefined) {
+        values.push(maximum)
+      }
+    })
+
+    if (values.length === 0) {
+      return undefined
+    }
+
+    return Math.max(...values)
+  }
+
+  /**
+   * Normalizes a scalar value or [min, max] range tuple into a ChartMinMax object.
+   *
+   * Нормализует скалярное значение или диапазон [min, max] в объект ChartMinMax.
+   * @param value scalar number or range tuple / скалярное число или кортеж диапазона
+   * @returns normalized min/max structure / нормализованная структура min/max
+   */
+  static getMinMax(value?: ChartValue): ChartMinMax {
+    if (isArray(value)) {
+      const first = typeof value[0] === 'number' && Number.isFinite(value[0]) ? value[0] : 0
+      const second = typeof value[1] === 'number' && Number.isFinite(value[1]) ? value[1] : first
+
+      return {
+        isMinMax: first !== second,
+        min: first,
+        max: second
+      }
+    }
+
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return {
+        isMinMax: false,
+        min: value,
+        max: value
+      }
+    }
+
+    return {
+      isMinMax: false,
+      min: 0,
+      max: 0
+    }
+  }
+
+  /**
+   * Returns the minimum finite numeric value along the given axis in a data point list.
+   *
+   * Возвращает минимальное конечное числовое значение по указанной оси в списке точек данных.
+   * @param axis target axis / целевая ось
+   * @param data data point list / список точек данных
+   * @returns minimum numeric value or undefined if no finite values exist / минимальное число или undefined, если конечных значений нет
+   */
+  static getMinValueByList(
+    axis: ChartAxisDirection,
+    data: ChartDataList
+  ): number | undefined {
+    const numbers = ChartMath.extractFiniteValues(axis, data)
+
+    if (numbers.length === 0) {
+      return undefined
+    }
+
+    return Math.min(...numbers)
+  }
+
+  /**
+   * Returns the minimum finite numeric value along the given axis across all series.
+   *
+   * Возвращает минимальное конечное числовое значение по указанной оси среди всех серий.
+   * @param axis target axis / целевая ось
+   * @param seriesList list of chart series / список серий графика
+   * @returns minimum numeric value or undefined if empty / минимальное число или undefined, если данных нет
+   */
+  static getMinValueBySeries(
+    axis: ChartAxisDirection,
+    seriesList: ChartSeriesList
+  ): number | undefined {
+    const values: number[] = []
+
+    forEach(seriesList, (series) => {
+      const minimum = ChartMath.getMinValueByList(axis, series.data)
+
+      if (minimum !== undefined) {
+        values.push(minimum)
+      }
+    })
+
+    if (values.length === 0) {
+      return undefined
+    }
+
+    return Math.min(...values)
+  }
+
+  /**
+   * Computes the inner percentage scaling factor accounting for symmetric side paddings.
+   *
+   * Вычисляет коэффициент внутреннего масштабирования с учётом симметричных боковых отступов.
+   * @param padding padding percentage per side / отступ в процентах на сторону
+   * @returns inner scaling factor in [0..1] / коэффициент масштабирования
+   */
+  static getPaddingFactor(padding: number): number {
+    if (!Number.isFinite(padding)) {
+      return 1
+    }
+
+    return Math.max(0, (100 - padding * 2) / 100)
+  }
+
+  /**
+   * Rounds a numeric value to a clean step boundary, handling zero, negative, fractional, and non-finite inputs safely.
+   *
+   * Округляет числовое значение до удобного шага, безопасно обрабатывая ноль, отрицательные, дробные и неконечные значения.
+   * @param value numeric value to round / числовое значение для округления
+   * @param roundDown whether to round downward (floor) instead of upward (ceil) / округлять ли вниз (floor) вместо вверх (ceil)
+   * @returns rounded finite number / округлённое конечное число
+   */
+  static getRoundStep(
+    value: number,
+    roundDown: boolean = false
+  ): number {
+    if (!Number.isFinite(value) || value === 0) {
+      return 0
+    }
+
+    const absolute = Math.abs(value)
+    const magnitude = 10 ** (Math.floor(Math.log10(absolute)) - 1)
+
+    if (!Number.isFinite(magnitude) || magnitude === 0) {
+      return value
+    }
+
+    const scaled = roundDown
+      ? Math.floor(value / magnitude)
+      : Math.ceil(value / magnitude)
+    const rounded = Number((scaled * magnitude).toPrecision(12))
+
+    return rounded === 0 ? 0 : rounded
+  }
+
+  /**
+   * Returns a rounded step size for dividing a numeric range into equal segments.
+   *
+   * Возвращает округлённый размер одного шага для разбиения диапазона на равные сегменты.
+   * @param range total numeric range / полный числовой диапазон
+   * @param segments number of segments / количество сегментов
+   * @returns rounded step size / округлённый размер шага
+   */
+  static getRoundValue(
+    range: number,
+    segments: number
+  ): number {
+    if (!Number.isFinite(range) || !Number.isFinite(segments) || segments <= 0) {
+      return 0
+    }
+
+    return ChartMath.getRoundStep(range / segments)
+  }
+
+  /**
+   * Calculates the maximum cumulative sum along the value axis grouped by category axis coordinates.
+   *
+   * Вычисляет максимальную накопительную сумму по оси значений, сгруппированную по координатам оси категорий.
+   * @param keyAxis category axis used for grouping / ось категорий для группировки
+   * @param valueAxis value axis being summed / суммируемая ось значений
+   * @param seriesList list of chart series / список серий графика
+   * @returns maximum cumulative sum or undefined if no points exist / максимальная сумма или undefined, если точек нет
+   */
+  static getSumMaxValueBySeries(
+    keyAxis: ChartAxisDirection,
+    valueAxis: ChartAxisDirection,
+    seriesList: ChartSeriesList
+  ): number | undefined {
+    const totals: Record<string, number> = {}
+
+    forEach(seriesList, (series) => {
+      series.data.forEach((point: ChartDataPoint) => {
+        const keyValue = ChartMath.getMinMax(point[keyAxis]).max
+        const dataValue = ChartMath.getMinMax(point[valueAxis]).max
+        const key = String(keyValue)
+
+        totals[key] = (totals[key] ?? 0) + dataValue
+      })
+    })
+
+    const values = Object.values(totals)
+
+    if (values.length === 0) {
+      return undefined
+    }
+
+    return Math.max(...values)
+  }
+
+  /**
+   * Normalizes raw point list or series list input into a canonical ChartSeriesItem array.
+   *
+   * Нормализует сырой список точек или список серий в канонический массив ChartSeriesItem.
+   * @param data raw data points or series list / сырые точки данных или список серий
+   * @param fallbackType default series type when wrapping raw points / тип серии по умолчанию для обёртки сырых точек
+   * @returns normalized series list / нормализованный список серий
+   */
+  static normalizeSeriesList(
+    data?: ChartDataList | ChartSeriesList,
+    fallbackType: ChartSeriesType = 'line'
+  ): ChartSeriesItem[] {
+    if (!data || data.length === 0) {
+      return []
+    }
+
+    if (ChartMath.isSeriesList(data)) {
+      return data.map(series => ({ ...series }))
+    }
+
+    return [
+      {
+        name: 'main',
+        type: fallbackType,
+        data
+      }
+    ]
+  }
+
+  /**
+   * Sanitizes a chart resolution factor to ensure it is a strictly positive finite number.
+   *
+   * Нормализует множитель разрешения графика, гарантируя строго положительное конечное число.
+   * @param factor raw factor input / исходный множитель
+   * @param fallback default factor value / значение по умолчанию
+   * @returns positive finite factor / положительный конечный множитель
+   */
+  static sanitizeFactor(
+    factor?: number,
+    fallback: number = 1
+  ): number {
+    if (isNumber(factor) && Number.isFinite(factor) && factor > 0) {
+      return factor
+    }
+
+    return fallback > 0 && Number.isFinite(fallback) ? fallback : 1
+  }
+
+  /**
+   * Extracts all finite numeric values for an axis from a list of data points, expanding [min, max] tuples.
+   *
+   * Извлекает все конечные числовые значения по оси из списка точек, разворачивая диапазоны [min, max].
+   * @param axis target axis / целевая ось
+   * @param data list of data points / список точек данных
+   * @returns array of finite numbers / массив конечных чисел
+   */
+  protected static extractFiniteValues(
+    axis: ChartAxisDirection,
+    data: ChartDataList
+  ): number[] {
+    const result: number[] = []
+
+    data.forEach((point) => {
+      const value = point[axis]
+
+      if (isArray(value)) {
+        if (typeof value[0] === 'number' && Number.isFinite(value[0])) {
+          result.push(value[0])
+        }
+
+        if (typeof value[1] === 'number' && Number.isFinite(value[1])) {
+          result.push(value[1])
+        }
+      } else if (typeof value === 'number' && Number.isFinite(value)) {
+        result.push(value)
+      }
+    })
+
+    return result
+  }
+}

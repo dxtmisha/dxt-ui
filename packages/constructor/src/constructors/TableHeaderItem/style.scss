@@ -9,9 +9,6 @@
   }
 
   &__tooltip {
-    min-width: 24px;
-    min-height: 24px;
-
     &:focus-visible {
       @include ui.forcedColorsFocus;
     }

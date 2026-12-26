@@ -1,0 +1,47 @@
+import { type ChartPropsBasic, defaultsChart } from '@dxtmisha/constructor/Chart'
+import type { ChartAxisProps } from '../ChartAxis'
+import type { ChartGridProps } from '../ChartGrid'
+import type { ChartLegendProps } from '../ChartLegend'
+import type { ChartReferenceLineProps } from '../ChartReferenceLine'
+import type { ChartSeriesBarProps } from '../ChartSeriesBar'
+import type { ChartSeriesLineProps } from '../ChartSeriesLine'
+import type { ChartTooltipProps } from '../ChartTooltip'
+
+export const propsValues = {
+  // :values [!] System label / Системная метка
+  directionLabel: ['all', 'x', 'y', 'none']
+  // :values [!] System label / Системная метка
+}
+
+type PropsToken = {
+  // :type [!] System label / Системная метка
+  compact?: boolean
+  disabled?: boolean
+  directionLabel?: 'all' | 'x' | 'y' | 'none'
+  // :type [!] System label / Системная метка
+}
+
+/**
+ * Type describing incoming properties/ Тип, описывающий входящие свойства
+ */
+export type ChartProps = ChartPropsBasic<
+  ChartAxisProps,
+  ChartGridProps,
+  ChartLegendProps,
+  ChartReferenceLineProps,
+  ChartSeriesBarProps,
+  ChartSeriesLineProps,
+  ChartTooltipProps
+> & PropsToken
+
+/**
+ * Default value for property/ Значение по умолчанию для свойства
+ */
+export const defaults: Record<never, never> = {
+  ...defaultsChart,
+  ...{
+    // :default [!] System label / Системная метка
+    directionLabel: 'all'
+    // :default [!] System label / Системная метка
+  }
+}

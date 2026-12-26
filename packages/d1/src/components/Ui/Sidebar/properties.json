@@ -1,0 +1,39 @@
+{
+  "main": "{d.sidebar}",
+  "index": "{sys.index.md}",
+  "#backdrop": {
+    "background-color": "{sys.palette.scrim}",
+    "background-opacity": "{sys.opacity.scrim}"
+  },
+  "#panel": {
+    "background": "{sys.background.4}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "box-shadow": "{sys.shadow.xl}"
+  },
+  "~adaptive": {
+    "~staticAlways": {
+      "& .??__panel": {
+        "box-shadow": "none"
+      }
+    }
+  },
+  "~side": {
+    "~left": {
+      "& .??__panel": {
+        "border-inline-end-style": "solid",
+        "border-inline-end-width": "{sys.spacing.outline}",
+        "border-color": "{sys.palette.outline}",
+        "border-opacity": "{sys.opacity.border}"
+      }
+    },
+    "~right": {
+      "& .??__panel": {
+        "border-inline-start-style": "solid",
+        "border-inline-start-width": "{sys.spacing.outline}",
+        "border-color": "{sys.palette.outline}",
+        "border-opacity": "{sys.opacity.border}"
+      }
+    }
+  }
+}

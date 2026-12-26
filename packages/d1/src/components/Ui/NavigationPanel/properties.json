@@ -5,12 +5,7 @@
   "menuWidth": "{ref.spacing.64}",
   "media-max|md": {
     "width": "88dvw",
-    "menuWidth": "calc(88dvw - {??compactWidth})",
-    "#view": {
-      "& .??__menuBody": {
-        "width": "100%"
-      }
-    }
+    "menuWidth": "calc(88dvw - {??compactWidth})"
   },
   "background-color": "{sys.palette.surface}",
   "color": "{sys.palette.onSurface}",

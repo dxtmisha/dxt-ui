@@ -189,11 +189,24 @@ export class NavigationRailDesign<
     props: WindowControlItem,
     inMenu: boolean = false
   ): VNode | undefined => {
+    const itemProps = this.item.getItemManagementFormMenu(item, Boolean(props.open.value), inMenu)
+    const resolvedRole = itemProps.role ?? 'option'
+    const isExpandedDisallowed = resolvedRole === 'option'
+      || resolvedRole === 'presentation'
+      || resolvedRole === 'none'
+    const menuBinds = isExpandedDisallowed
+      ? {
+          ...props.binds,
+          'aria-expanded': undefined,
+          'aria-haspopup': undefined
+        }
+      : props.binds
+
     return this.components?.renderOne(
       inMenu ? 'navigationItem' : 'navigationRailItem',
       mergeProps(
-        this.item.getItemManagementFormMenu(item, Boolean(props.open.value), inMenu),
-        props.binds
+        itemProps,
+        menuBinds
       )
     )
   }

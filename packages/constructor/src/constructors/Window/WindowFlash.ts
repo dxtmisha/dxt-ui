@@ -70,6 +70,16 @@ export class WindowFlash {
   }
 
   /**
+   * Checks whether the latest global click targeted another window's control element.
+   *
+   * Проверяет, пришёлся ли последний глобальный клик на элемент управления другого окна.
+   * @returns true if another window's control was clicked / true, если клик пришёлся на контрол другого окна
+   */
+  isControl(): boolean {
+    return this.control
+  }
+
+  /**
    * Checks whether the animation needs to be disabled when closing.
    *
    * Проверяет, надо ли отключить анимацию при закрытии.

@@ -62,7 +62,7 @@
     }
     
     &--disabled {
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-disabled)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
     }
     
     &--adaptive {

@@ -52,6 +52,24 @@
   '--d1-sys-palette-shadow': ('--d1-palette-basic950', '--d1-palette-dark700'),
   '--d1-accordion-borderColor': ('--d1-palette-basic800'),
   '--d1-cell-borderColor': ('--d1-palette-basic800'),
+  '--d1-chart-borderColor': ('--d1-palette-basic800'),
+  '--d1-chartAxis-color': ('--d1-palette-basic950'),
+  '--d1-chartAxis-backgroundColor': ('--d1-palette-basic50'),
+  '--d1-chartBarSimple-barBackground': ('--d1-palette-basic800'),
+  '--d1-chartBarSimple-labelBackground': ('--d1-palette-basic50'),
+  '--d1-chartGrid-strokeColor': ('--d1-palette-basic950'),
+  '--d1-chartGrid-borderColor': ('--d1-palette-basic800'),
+  '--d1-chartReferenceLine-color': ('--d1-palette-basic800'),
+  '--d1-chartReferenceLine-labelColor': ('--d1-palette-basic50'),
+  '--d1-chartSeriesBar-color': ('--d1-palette-basic800'),
+  '--d1-chartSeriesBar-labelBackground': ('--d1-palette-basic50'),
+  '--d1-chartSeriesBar-labelColor': ('--d1-palette-basic950'),
+  '--d1-chartSeriesLine-color': ('--d1-palette-basic800'),
+  '--d1-chartSeriesLine-pointFill': ('--d1-palette-basic50'),
+  '--d1-chartSeriesLine-labelBackground': ('--d1-palette-basic50'),
+  '--d1-chartSeriesLine-labelColor': ('--d1-palette-basic950'),
+  '--d1-chartSeriesLine-labelHighlightColor': ('--d1-palette-basic50'),
+  '--d1-chartTooltip-backgroundColor': ('--d1-palette-basic50'),
   '--d1-checkbox-comp-required-color': ('--d1-palette-basic800'),
   '--d1-field-borderColor': ('--d1-palette-basic800', '--d1-palette-basic900'),
   '--d1-field-focusWithin-color': ('--d1-palette-basic800'),
@@ -12561,6 +12579,51 @@
         name: 'd1-cell',
         type: 'component',
       ),
+      'chart':(
+        index: 'chart',
+        name: 'd1-chart',
+        type: 'component',
+      ),
+      'chartAxis':(
+        index: 'chartAxis',
+        name: 'd1-chartAxis',
+        type: 'component',
+      ),
+      'chartBarSimple':(
+        index: 'chartBarSimple',
+        name: 'd1-chartBarSimple',
+        type: 'component',
+      ),
+      'chartGrid':(
+        index: 'chartGrid',
+        name: 'd1-chartGrid',
+        type: 'component',
+      ),
+      'chartLegend':(
+        index: 'chartLegend',
+        name: 'd1-chartLegend',
+        type: 'component',
+      ),
+      'chartReferenceLine':(
+        index: 'chartReferenceLine',
+        name: 'd1-chartReferenceLine',
+        type: 'component',
+      ),
+      'chartSeriesBar':(
+        index: 'chartSeriesBar',
+        name: 'd1-chartSeriesBar',
+        type: 'component',
+      ),
+      'chartSeriesLine':(
+        index: 'chartSeriesLine',
+        name: 'd1-chartSeriesLine',
+        type: 'component',
+      ),
+      'chartTooltip':(
+        index: 'chartTooltip',
+        name: 'd1-chartTooltip',
+        type: 'component',
+      ),
       'checkbox':(
         index: 'checkbox',
         name: 'd1-checkbox',
@@ -12964,6 +13027,11 @@
       'selectableArea':(
         index: 'selectableArea',
         name: 'd1-selectableArea',
+        type: 'component',
+      ),
+      'sidebar':(
+        index: 'sidebar',
+        name: 'd1-sidebar',
         type: 'component',
       ),
       'skeleton':(
@@ -13469,6 +13537,51 @@
         name: 'd-cell',
         type: 'component',
       ),
+      'chart':(
+        index: 'chart',
+        name: 'd-chart',
+        type: 'component',
+      ),
+      'chartAxis':(
+        index: 'chartAxis',
+        name: 'd-chartAxis',
+        type: 'component',
+      ),
+      'chartBarSimple':(
+        index: 'chartBarSimple',
+        name: 'd-chartBarSimple',
+        type: 'component',
+      ),
+      'chartGrid':(
+        index: 'chartGrid',
+        name: 'd-chartGrid',
+        type: 'component',
+      ),
+      'chartLegend':(
+        index: 'chartLegend',
+        name: 'd-chartLegend',
+        type: 'component',
+      ),
+      'chartReferenceLine':(
+        index: 'chartReferenceLine',
+        name: 'd-chartReferenceLine',
+        type: 'component',
+      ),
+      'chartSeriesBar':(
+        index: 'chartSeriesBar',
+        name: 'd-chartSeriesBar',
+        type: 'component',
+      ),
+      'chartSeriesLine':(
+        index: 'chartSeriesLine',
+        name: 'd-chartSeriesLine',
+        type: 'component',
+      ),
+      'chartTooltip':(
+        index: 'chartTooltip',
+        name: 'd-chartTooltip',
+        type: 'component',
+      ),
       'checkbox':(
         index: 'checkbox',
         name: 'd-checkbox',
@@ -13872,6 +13985,11 @@
       'selectableArea':(
         index: 'selectableArea',
         name: 'd-selectableArea',
+        type: 'component',
+      ),
+      'sidebar':(
+        index: 'sidebar',
+        name: 'd-sidebar',
         type: 'component',
       ),
       'skeleton':(

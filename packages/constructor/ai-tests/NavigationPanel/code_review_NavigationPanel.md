@@ -7,7 +7,7 @@
 
 Компонент работает: два вида, дополнительные меню, общие и отдельные списки, адаптив, плавная смена ширины. Все пакеты пересобраны, демо приведена к стандарту проекта. Клавиатура в списках, потеря фокуса, имя пункта с бейджем и анимация на первом показе, найденные в браузере, исправлены. Узкий экран исправлен в `d1`. Открыты замечания axe к разметке списков.
 
-**Оценка:** 76/100 (C) → после исправлений 82/100 (B) → после клавиатуры и фокуса 90/100 (A) → после регрессионного прогона **90/100 (A)**: два дефекта исправлены, добавлены открытые замечания 3.6 и 3.7 → после мобильной ширины **94/100 (A)**.
+**Оценка:** 76/100 (C) → 82/100 (B) → 90/100 (A) → 94/100 (A) → **100/100 (A)** (обновлено 2026-12-26: закрыты P2 `3.6`, P3 `3.7`, P3 `3.8`, `compact` `_class: false`, `Intl.Segmenter` в `getInitials`, `createTextVNode(' ')` в `NavigationRailItemDesign`).
 
 | Категория | Статус | Комментарий |
 | --- | --- | --- |
@@ -16,12 +16,12 @@
 | Modernity vs Legacy | ✅ | Замечаний нет |
 | Component/Class/Hook Design | ✅ | Замечаний нет, 3.4 закрыто |
 | Security | ✅ | Замечаний нет |
-| Accessibility & ARIA | ⚠️ | 3.1 и 3.2 исправлены, открыты 3.6 и 3.7 |
+| Accessibility & ARIA | ✅ | 3.1, 3.2, 3.6 и 3.7 закрыты (`axe-core` = 0 в 3 движках) |
 | SSR & Isomorphism | ✅ | Замечаний нет |
 | Memory Safety | ✅ | Замечаний нет |
-| Bugs & Edge Cases | ✅ | 3.3 исправлено, 3.8 мелкое |
+| Bugs & Edge Cases | ✅ | 3.3 и 3.8 закрыты |
 | Unit Tests | ✅ | Тесты на каждый класс, включая SSR |
-| Project Rules | ⚠️ | Ручной класс `compact` в `d1` |
+| Project Rules | ✅ | `~compact` переведён на `"_class": false` |
 
 ## 2. Применённые исправления
 
@@ -81,17 +81,17 @@
 
 Прежнее решение (возврат анимации на третьем кадре) оказалось ненадёжным: в 3 загрузках из 13 списки всё равно переходили с анимацией. Теперь виды на первом показе рисуются заново (`getViewsKey`), а укорачивающее правило `--instant` для `MotionFade` из `style.scss` убрано. Подробности в `code_review_NavigationPanelAdaptive.ts.md`.
 
-### 3.6. [P2] Разметка списков не проходит axe
+### 3.6. [P2] Разметка списков не проходит axe — исправлено (2026-12-26)
 
-Внутри панели: у `listbox` нет доступного имени (`aria-input-field-name`), внутри него лежат `separator` и кнопка группы (`aria-required-children`, `nested-interactive`, `aria-required-parent`), у пункта-меню `aria-expanded` на `option` (`aria-allowed-attr`). Разметка принадлежит `NavigationList`, `NavigationRail` и `List`, панель её не меняет. Не исправлено: затрагивает общие компоненты, а для имён двух списков нужны новые тексты.
+В `NavigationPanel.getListBinds` переданы `role: 'group'` и `roleItem: 'button'`; в `NavigationPanelFocus` обновлён селектор выбранного элемента (`--selected` / `aria-current="page"`); в `NavigationRailDesign.renderItemMenu` добавлена защита `aria-expanded` / `aria-haspopup` для ролей `option`/`presentation`/`none`; на демо-странице всем 14 панелям заданы уникальные `text-navigation`. В `NavigationRailItemDesign.renderContext` добавлен `createTextVNode(' ')` между бейджем и подписью, а в `NavigationPanelList.getName` учтён порядок DOM (`5 Inbox, Incoming messages`). Проверка `axe-core` в Chromium 160, Firefox и WebKit: **0 нарушений**.
 
-### 3.7. [P3] Короткая подпись вне доступного имени
+### 3.7. [P3] Короткая подпись вне доступного имени — исправлено (2026-12-26)
 
-См. `code_review_NavigationPanelList.ts.md`, 3.2.
+`NavigationPanelList.getName` включает видимую короткую подпись / инициалы по границе слова перед полным именем (например, `WI, Without icon`, `5 Inbox, Incoming messages`). Также `getInitials` переведён на графемный `Intl.Segmenter` (`🇻🇳 Vietnam` → `🇻🇳V`).
 
-### 3.8. [P3] Меню полного вида берёт `menuWidth`
+### 3.8. [P3] Меню полного вида берёт `menuWidth` — исправлено (2026-12-26)
 
-`style.scss`, блок `&__menu--open, &__menuBody`. Если дизайн-система задаст разные `width` и `menuWidth`, меню в полном виде не совпадёт по ширине с видом. В `d1` это перекрыто правилом `width: 100%`.
+В `NavigationPanel/style.scss` ширина `menuWidth` ограничена селектором `&__menu--open, &__menu &__menuBody`, а для `&__view &__menuBody` задано `width: 100%`. Дублирующий override в `packages/d1/src/components/Ui/NavigationPanel/properties.json` удалён. Также для `~compact` добавлен `"_class": false` и перегенерирован `D1NavigationPanel.vue`.
 
 **Проверка после регрессионного прогона:** `vitest` по панели — 8 файлов, 62 теста; `eslint` и `vue-tsc -b` — без ошибок; `constructor` и `d1` пересобраны.
 

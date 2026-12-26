@@ -183,6 +183,14 @@ describe('TableHeaderItem (Logic Orchestrator)', () => {
         // Missing index when sortColumn is set omits aria-sort
         props.index = undefined
         expect(item.ariaSort).toBeUndefined()
+
+        // Footer cells never expose aria-sort even when sortColumn/sortDir match index
+        props.index = 'title'
+        props.sortColumn = 'title'
+        props.sortDir = 'asc'
+        props.isFoot = true
+        expect(item.ariaSort).toBeUndefined()
+        expect(item.aria).toEqual({})
       })
 
       scope.stop()

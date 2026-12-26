@@ -1,0 +1,260 @@
+import { h, mergeProps, type VNode } from 'vue'
+import {
+  type ConstrOptions,
+  type ConstrStyles,
+  DesignConstructorAbstract
+} from '@dxtmisha/functional'
+
+import { ChartSeriesBar } from './ChartSeriesBar'
+
+import type { ChartSeriesBarPropsBasic } from './props'
+import type {
+  ChartSeriesBarClasses,
+  ChartSeriesBarComponents,
+  ChartSeriesBarEmits,
+  ChartSeriesBarExpose,
+  ChartSeriesBarSlots
+} from './types'
+
+/**
+ * ChartSeriesBarDesign rendering and composition class.
+ *
+ * Класс рендеринга и композиции ChartSeriesBarDesign.
+ */
+export class ChartSeriesBarDesign<
+  COMP extends ChartSeriesBarComponents,
+  EXPOSE extends ChartSeriesBarExpose,
+  CLASSES extends ChartSeriesBarClasses,
+  P extends ChartSeriesBarPropsBasic
+> extends DesignConstructorAbstract<
+    HTMLDivElement,
+    COMP,
+    ChartSeriesBarEmits,
+    EXPOSE,
+    ChartSeriesBarSlots,
+    CLASSES,
+    P
+  > {
+  /** ChartSeriesBar logic orchestrator / Логический оркестратор ChartSeriesBar */
+  protected readonly item: ChartSeriesBar
+
+  /**
+   * Constructor for creating a ChartSeriesBarDesign instance.
+   *
+   * Конструктор для создания экземпляра ChartSeriesBarDesign.
+   * @param name class name / название класса
+   * @param props properties / свойства
+   * @param options list of additional parameters / список дополнительных параметров
+   * @param ItemConstructor logic constructor class / класс конструктора логики
+   */
+  constructor(
+    name: string,
+    props: Readonly<P>,
+    options?: ConstrOptions<COMP, ChartSeriesBarEmits, P>,
+    ItemConstructor: typeof ChartSeriesBar = ChartSeriesBar
+  ) {
+    super(
+      name,
+      props,
+      options
+    )
+
+    this.item = new ItemConstructor(
+      this.props,
+      this.element,
+      this.naming,
+      this.components,
+      this.slots,
+      this.emits
+    )
+  }
+
+  /**
+   * Renders SVG bars and optional stacked connector ribbons.
+   *
+   * Рендерит SVG-столбцы и необязательные соединительные ленты.
+   * @returns SVG VNode array / массив SVG VNode
+   */
+  readonly renderSvg = (): VNode[] => {
+    const context = this.item.i('context')
+    const bars = this.item.i('items').bars.value
+    const itemClass = this.classes?.value.item
+    const styleX = this.naming.getStyle('x')
+    const styleY = this.naming.getStyle('y')
+    const styleSize = this.naming.getStyle('size')
+    const styleClip = this.naming.getStyle('clip')
+
+    const children: VNode[] = bars.map(bar => h('rect', {
+      'key': bar.id,
+      'class': itemClass
+        ? {
+            [itemClass]: true,
+            [`${itemClass}--start`]: bar.isStart,
+            [`${itemClass}--end`]: bar.isEnd,
+            [`${itemClass}--minMax`]: bar.isMinMax,
+            [`${itemClass}--negative`]: bar.isNegative,
+            [`${itemClass}--focus`]: bar.isFocus
+          }
+        : undefined,
+      'data-chart-focus': bar.name,
+      'data-chart-value': String(bar.item.valueByAxis),
+      'style': {
+        [styleX]: bar.x,
+        [styleY]: bar.y,
+        [styleSize]: bar.size,
+        [styleClip]: `-${bar.clip}px`
+      }
+    }))
+
+    const stackedItems = this.item.callInstanceArray('stacked', item => item.list.value)
+
+    if (stackedItems.length > 0) {
+      const stackedItemClass = this.classes?.value.stackedItem
+      const styleStackedClip = this.naming.getStyle('stackedClip')
+
+      children.push(
+        h(
+          'g',
+          { class: this.classes?.value.stacked },
+          stackedItems.map(stacked => h('polygon', {
+            key: stacked.key,
+            class: stackedItemClass
+              ? {
+                  [stackedItemClass]: true,
+                  [`${stackedItemClass}--start`]: stacked.isStart,
+                  [`${stackedItemClass}--end`]: stacked.isEnd
+                }
+              : undefined,
+            points: stacked.points,
+            style: {
+              [styleStackedClip]: stacked.clip
+            }
+          }))
+        )
+      )
+    }
+
+    return [
+      h(
+        'svg',
+        {
+          class: this.classes?.value.svg,
+          viewBox: context.getViewBox(),
+          preserveAspectRatio: 'none'
+        },
+        children
+      )
+    ]
+  }
+
+  /**
+   * Renders HTML value labels positioned next to visible bars.
+   *
+   * Рендерит HTML-подписи значений рядом с видимыми столбцами.
+   * @returns labels VNode array / массив VNode подписей
+   */
+  readonly renderLabels = (): VNode[] => {
+    const items = this.item.i('labels').list.value.filter(label => label.isVisible)
+
+    if (items.length === 0) {
+      return []
+    }
+
+    const labelClass = this.classes?.value.label
+    const styleX = this.naming.getStyle('labelX')
+    const styleY = this.naming.getStyle('labelY')
+
+    return [
+      h(
+        'div',
+        { class: this.classes?.value.labels },
+        items.map(label => h(
+          'span',
+          {
+            'key': label.key,
+            'class': labelClass
+              ? {
+                  [labelClass]: true,
+                  [`${labelClass}--negative`]: label.isNegative
+                }
+              : undefined,
+            'data-chart-label': 'true',
+            'data-chart-label-priority': label.priority ? 'true' : undefined,
+            'style': {
+              [styleX]: label.percentX,
+              [styleY]: label.percentY
+            }
+          },
+          label.label
+        ))
+      )
+    ]
+  }
+
+  /**
+   * Initializes exposed properties.
+   *
+   * Инициализирует экспортируемые свойства.
+   * @returns exposed object / экспортируемый объект
+   */
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
+  }
+
+  /**
+   * Initializes class names for ChartSeriesBar.
+   *
+   * Инициализирует имена классов для ChartSeriesBar.
+   * @returns classes map / карта классов
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: this.item.classes,
+      ...{
+        // :classes [!] System label / Системная метка
+        svg: this.naming.getSubClass('svg'),
+        item: this.naming.getSubClass('item'),
+        stacked: this.naming.getSubClass('stacked'),
+        stackedItem: this.naming.getSubClass('stackedItem'),
+        labels: this.naming.getSubClass('labels'),
+        label: this.naming.getSubClass('label')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Initializes styles for ChartSeriesBar.
+   *
+   * Инициализирует стили для ChartSeriesBar.
+   * @returns styles map / карта стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return this.item.styles
+  }
+
+  /**
+   * Renders the root ChartSeriesBar element.
+   *
+   * Рендерит корневой элемент ChartSeriesBar.
+   * @returns root VNode / корневой VNode
+   */
+  protected initRender(): VNode {
+    return h(
+      'div',
+      mergeProps(
+        this.getAttrs(),
+        this.item.binds,
+        {
+          ref: this.element,
+          class: this.classes?.value.main,
+          style: this.styles?.value
+        }
+      ),
+      [
+        ...this.renderSvg(),
+        ...this.renderLabels()
+      ]
+    )
+  }
+}

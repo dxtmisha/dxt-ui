@@ -20,6 +20,7 @@ import { Table, type TableConstructors } from '../Table'
 import { TableColumns } from '../TableColumns'
 import { TableSort } from '../TableSort'
 import { TableStickyRows } from '../TableStickyRows'
+import { TableVirtual } from '../TableVirtual'
 import { defaultsTable, type TableProps } from '../props'
 import type { TableComponents, TableEmits, TableSlots } from '../types'
 
@@ -45,7 +46,10 @@ describe('Table (Unit)', () => {
       expect(table.tagFoot).toBe('tfoot')
       expect(table.tagHeader).toBe('thead')
       expect(table.tagItems).toBe('tbody')
+      expect(table.tagSpacer).toBe('tr')
+      expect(table.tagSpacerCell).toBe('td')
       expect(table.headerElement.value).toBeUndefined()
+      expect(table.itemsElement.value).toBeUndefined()
       expect(defaultsTable).toEqual({
         page: 1,
         stickyScrollBottom: true
@@ -71,6 +75,7 @@ describe('Table (Unit)', () => {
       expect(table.hasInstance('pagination')).toBe(false)
       expect(table.hasInstance('search')).toBe(false)
       expect(table.hasInstance('tableRecord')).toBe(false)
+      expect(table.hasInstance('virtual')).toBe(false)
 
       // canCreate guards block instantiation when corresponding props/slots/components are absent
       expect(table.callInstanceArray('caption', item => item.render())).toEqual([])
@@ -123,6 +128,30 @@ describe('Table (Unit)', () => {
 
       expect(table.callInstance('tableRecord', item => item.getKey('fallback', { index: 'row-1' }))).toBe('row-1')
       expect(table.hasInstance('tableRecord')).toBe(true)
+      expect(table.hasInstance('virtual')).toBe(false)
+    })
+
+    scope.stop()
+  })
+
+  it('should bypass SearchInclude list formatting when search is inactive and instantiate virtual only above 64 rows', () => {
+    const scope = effectScope()
+    const element = ref<HTMLElement>()
+    const rows = Array.from({ length: 120 }, (_, index) => ({ id: index, name: `User ${index}` }))
+    const props = reactive<TableProps>({
+      columns: ['id', 'name'],
+      list: rows
+    })
+
+    scope.run(() => {
+      const table = new Table(props, element, naming)
+      const searchListGetterSpy = vi.spyOn(table.i('search'), 'list', 'get')
+
+      expect(table.callInstanceArray('pagination', item => item.list)).toHaveLength(120)
+      expect(searchListGetterSpy).not.toHaveBeenCalled()
+
+      expect(table.callInstance('virtual', item => item.isActive())).toBe(true)
+      expect(table.hasInstance('virtual')).toBe(true)
     })
 
     scope.stop()
@@ -182,7 +211,7 @@ describe('Table (Unit)', () => {
     scope.stop()
   })
 
-  it('should support DI overrides for all 8 TableConstructors entries', () => {
+  it('should support DI overrides for all 9 TableConstructors entries', () => {
     const scope = effectScope()
     const element = ref<HTMLElement>()
     const emits = vi.fn() as unknown as ConstrEmit<TableEmits>
@@ -203,6 +232,7 @@ describe('Table (Unit)', () => {
     class CustomSticky extends StickyInclude {}
     class CustomStickyRows extends TableStickyRows {}
     class CustomTableRecord extends TableRecordInclude {}
+    class CustomVirtual extends TableVirtual {}
 
     const overrides: Partial<TableConstructors> = {
       caption: CustomCaption,
@@ -212,7 +242,8 @@ describe('Table (Unit)', () => {
       sort: CustomSort,
       sticky: CustomSticky,
       stickyRows: CustomStickyRows,
-      tableRecord: CustomTableRecord
+      tableRecord: CustomTableRecord,
+      virtual: CustomVirtual
     }
 
     scope.run(() => {
@@ -226,6 +257,7 @@ describe('Table (Unit)', () => {
       expect(table.i('sticky')).toBeInstanceOf(CustomSticky)
       expect(table.i('stickyRows')).toBeInstanceOf(CustomStickyRows)
       expect(table.i('tableRecord')).toBeInstanceOf(CustomTableRecord)
+      expect(table.i('virtual')).toBeInstanceOf(CustomVirtual)
     })
 
     scope.stop()

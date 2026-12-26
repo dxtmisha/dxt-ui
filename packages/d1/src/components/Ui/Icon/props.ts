@@ -5,7 +5,8 @@ export const propsValues = {
   // :values [!] System label / Системная метка
   animationType: ['type1', 'type2'],
   size: ['auto', 'x', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl', '8xl', '9xl'],
-  rounded: ['auto', 'sm', 'md', 'lg', 'xl', 'full']
+  rounded: ['auto', 'sm', 'md', 'lg', 'xl', 'full'],
+  palette: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black']
   // :values [!] System label / Системная метка
 }
 
@@ -32,6 +33,7 @@ type PropsToken = {
   success?: boolean
   error?: boolean
   rounded?: 'auto' | 'sm' | 'md' | 'lg' | 'xl' | 'full'
+  palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black'
   // :type [!] System label / Системная метка
 }
 

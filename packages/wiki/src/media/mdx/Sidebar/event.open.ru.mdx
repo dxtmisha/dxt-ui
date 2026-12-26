@@ -1,0 +1,14 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `update:open`
+
+Срабатывает, когда панель просит открыть или закрыть её: по клику на подложку, клавише Escape, методам слота или открытым методам. То же значение отправляется событием `update:modelOpen`.
+
+**Параметры:**
+
+- `value: boolean` — запрошенное открытое состояние
+
+<Source
+    code={`<Sidebar :open="open" @update:open="value => open = value"/>`}
+    language="html"
+/>

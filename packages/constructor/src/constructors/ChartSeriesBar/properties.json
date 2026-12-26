@@ -1,0 +1,46 @@
+{
+  "color": {
+    "_type": "var"
+  },
+  "gap": {
+    "_type": "var"
+  },
+  "itemGap": {
+    "_type": "var"
+  },
+  "borderRadius": {
+    "_type": "var"
+  },
+  "parryInset": {
+    "_type": "var"
+  },
+  "labelBackground": {
+    "_type": "var"
+  },
+  "labelColor": {
+    "_type": "var"
+  },
+  "labelPaddingX": {
+    "_type": "var"
+  },
+  "labelOffset": {
+    "_type": "var"
+  },
+  "labelRadius": {
+    "_type": "var"
+  },
+  "#svg": {},
+  "#item": {},
+  "#stacked": {},
+  "#stackedItem": {},
+  "#labels": {},
+  "#label": {},
+  "~variant": {
+    "~solid": {},
+    "~onsubtle": {},
+    "_default": "solid"
+  },
+  "~isStacked": {},
+  "~groupBar": {},
+  "~parry": {}
+}

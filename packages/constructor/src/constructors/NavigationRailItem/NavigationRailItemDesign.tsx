@@ -1,4 +1,4 @@
-import { h, mergeProps, type VNode } from 'vue'
+import { createTextVNode, h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
@@ -156,19 +156,22 @@ export class NavigationRailItemDesign<
       this.components?.is('badge')
       && this.item.callInstance('badge', item => item.is, false)
     ) {
+      const labelNodes = this.item.callInstance('label', item => item.render(), [])
+
       if (this.item.callInstance('icon', item => item.isIcon(), false)) {
         return [
           h('div', this.getKeyClass('context'), [
             ...this.item.callInstance('icon', item => item.renderIcon(), []),
             ...this.item.callInstance('badge', item => item.render(), [])
           ]),
-          ...this.item.callInstance('label', item => item.render(), [])
+          ...(labelNodes.length ? [createTextVNode(' '), ...labelNodes] : [])
         ]
       }
 
       return [
         h('div', this.getKeyClass('contextLine'), [
-          ...this.item.callInstance('label', item => item.render(), []),
+          ...labelNodes,
+          ...(labelNodes.length ? [createTextVNode(' ')] : []),
           ...this.item.callInstance('badge', item => item.render(), [])
         ])
       ]

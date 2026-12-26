@@ -1,0 +1,33 @@
+{
+  "height": {
+    "_type": "var"
+  },
+  "gap": {
+    "_type": "var"
+  },
+  "itemGap": {
+    "_type": "var"
+  },
+  "minHeight": {
+    "_type": "var"
+  },
+  "barRadius": {
+    "_type": "var"
+  },
+  "barBackground": {
+    "_type": "var"
+  },
+  "labelBackground": {
+    "_type": "var"
+  },
+  "labelPaddingX": {
+    "_type": "var"
+  },
+  "labelRadius": {
+    "_type": "var"
+  },
+  "#item": {},
+  "#labelValue": {},
+  "#bar": {},
+  "#label": {}
+}

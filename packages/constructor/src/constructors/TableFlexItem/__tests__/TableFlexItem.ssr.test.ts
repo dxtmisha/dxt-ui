@@ -37,11 +37,15 @@ describe('TableFlexItem (SSR)', () => {
       const item = new TableFlexItem(props, element, naming)
 
       expect(item.tag).toBe('div')
-      expect(item.aria).toEqual({ role: 'cell' })
+      expect(item.aria).toEqual({
+        'aria-colspan': 2,
+        'role': 'cell'
+      })
       expect(item.binds).toEqual({
         'data-colspan': 2,
         'data-rowspan': 1,
         'data-index': 0,
+        'aria-colspan': 2,
         'role': 'cell'
       })
       expect('colspan' in item.binds).toBe(false)

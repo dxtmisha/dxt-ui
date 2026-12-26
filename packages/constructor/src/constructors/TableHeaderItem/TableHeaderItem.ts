@@ -148,6 +148,10 @@ export class TableHeaderItem extends TableItemAbstract<
    * @returns sorting direction for ARIA or undefined / направление сортировки для ARIA или undefined
    */
   get ariaSort(): AriaList['aria-sort'] | undefined {
+    if (this.props.isFoot) {
+      return undefined
+    }
+
     const sortColumn = this.sortColumn?.value ?? this.props.sortColumn
 
     if (sortColumn !== undefined) {

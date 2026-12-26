@@ -60,7 +60,8 @@ const design = new NavigationRailItemDesign(
     },
     compMod: {
       badge: {
-        size: 'sm'
+        size: 'sm',
+        inverseContrast: true
       }
     }
   }

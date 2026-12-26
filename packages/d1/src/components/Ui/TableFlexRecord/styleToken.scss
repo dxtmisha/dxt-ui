@@ -11,7 +11,7 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-tableFlexRecord-minHeight: 29px;
+    --d1-tableFlexRecord-minHeight: var(--d1-ref-spacing-8);
   }
   // :style [!] System label / Системная метка
 

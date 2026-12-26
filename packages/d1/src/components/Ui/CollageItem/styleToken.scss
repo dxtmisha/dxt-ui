@@ -28,7 +28,7 @@
     }
     
     &__icon {
-      @include ui.color(#{var(--d1-ref-palette-white-50)});
+      @include ui.color(#{var(--d1-sys-palette-onPrimary)});
     }
     
     &--focus {
@@ -45,7 +45,7 @@
       & .d1-collageItem__body {
         &::after {
           content: ' ';
-          @include ui.backgroundColor(#{var(--d1-ref-palette-slate-950)});
+          @include ui.backgroundColor(#{var(--d1-sys-palette-scrim)});
           @include ui.backgroundOpacity(#{var(--d1-sys-opacity-scrim)});
         }
       }

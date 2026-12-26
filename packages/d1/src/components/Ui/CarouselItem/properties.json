@@ -1,5 +1,9 @@
 {
   "main": "{d.carouselItem}",
   "background-color": "{sys.palette.onSurface}",
-  "background-opacity": "{sys.opacity.overlay}"
+  "background-opacity": "{sys.opacity.overlay}",
+  "focus-visible": {
+    "outline": "{outline.sm}",
+    "outline-offset": "calc(0px - {ref.spacing.2px})"
+  }
 }

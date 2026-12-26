@@ -28,7 +28,7 @@
     }
     
     @include ui.hover {
-      @include ui.color(#{var(--d1-sys-palette-primary)});
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
     }
     
     &--disabled {

@@ -24,6 +24,15 @@ import _D1CarouselItem from '../components/Ui/CarouselItem/D1CarouselItem.vue'
 import _D1CarouselPagination from '../components/Ui/CarouselPagination/D1CarouselPagination.vue'
 import _D1CarouselPaginationItem from '../components/Ui/CarouselPaginationItem/D1CarouselPaginationItem.vue'
 import _D1Cell from '../components/Ui/Cell/D1Cell.vue'
+import _D1Chart from '../components/Ui/Chart/D1Chart.vue'
+import _D1ChartAxis from '../components/Ui/ChartAxis/D1ChartAxis.vue'
+import _D1ChartBarSimple from '../components/Ui/ChartBarSimple/D1ChartBarSimple.vue'
+import _D1ChartGrid from '../components/Ui/ChartGrid/D1ChartGrid.vue'
+import _D1ChartLegend from '../components/Ui/ChartLegend/D1ChartLegend.vue'
+import _D1ChartReferenceLine from '../components/Ui/ChartReferenceLine/D1ChartReferenceLine.vue'
+import _D1ChartSeriesBar from '../components/Ui/ChartSeriesBar/D1ChartSeriesBar.vue'
+import _D1ChartSeriesLine from '../components/Ui/ChartSeriesLine/D1ChartSeriesLine.vue'
+import _D1ChartTooltip from '../components/Ui/ChartTooltip/D1ChartTooltip.vue'
 import _D1Checkbox from '../components/Ui/Checkbox/D1Checkbox.vue'
 import _D1Chip from '../components/Ui/Chip/D1Chip.vue'
 import _D1ChipGroup from '../components/Ui/ChipGroup/D1ChipGroup.vue'
@@ -105,6 +114,7 @@ import _D1SegmentControlItem from '../components/Ui/SegmentControlItem/D1Segment
 import _D1Select from '../components/Ui/Select/D1Select.vue'
 import _D1SelectValue from '../components/Ui/SelectValue/D1SelectValue.vue'
 import _D1SelectableArea from '../components/Ui/SelectableArea/D1SelectableArea.vue'
+import _D1Sidebar from '../components/Ui/Sidebar/D1Sidebar.vue'
 import _D1Skeleton from '../components/Ui/Skeleton/D1Skeleton.vue'
 import _D1SkeletonItem from '../components/Ui/SkeletonItem/D1SkeletonItem.vue'
 import _D1Slider from '../components/Ui/Slider/D1Slider.vue'
@@ -156,6 +166,15 @@ declare module '@vue/runtime-core' {
     D1CarouselPagination: typeof _D1CarouselPagination
     D1CarouselPaginationItem: typeof _D1CarouselPaginationItem
     D1Cell: typeof _D1Cell
+    D1Chart: typeof _D1Chart
+    D1ChartAxis: typeof _D1ChartAxis
+    D1ChartBarSimple: typeof _D1ChartBarSimple
+    D1ChartGrid: typeof _D1ChartGrid
+    D1ChartLegend: typeof _D1ChartLegend
+    D1ChartReferenceLine: typeof _D1ChartReferenceLine
+    D1ChartSeriesBar: typeof _D1ChartSeriesBar
+    D1ChartSeriesLine: typeof _D1ChartSeriesLine
+    D1ChartTooltip: typeof _D1ChartTooltip
     D1Checkbox: typeof _D1Checkbox
     D1Chip: typeof _D1Chip
     D1ChipGroup: typeof _D1ChipGroup
@@ -237,6 +256,7 @@ declare module '@vue/runtime-core' {
     D1Select: typeof _D1Select
     D1SelectValue: typeof _D1SelectValue
     D1SelectableArea: typeof _D1SelectableArea
+    D1Sidebar: typeof _D1Sidebar
     D1Skeleton: typeof _D1Skeleton
     D1SkeletonItem: typeof _D1SkeletonItem
     D1Slider: typeof _D1Slider

@@ -25,9 +25,7 @@
   "#track": {
     "palette-background": "{??comp.backgroundColor}",
     "background-opacity": "{sys.opacity.scrim}",
-    "border-radius": "{sys.rounded.full}",
-    "hover": {
-    }
+    "border-radius": "{sys.rounded.full}"
   },
   "#item": {
     "palette-color": "{??comp.backgroundColor}",
@@ -62,8 +60,7 @@
       "background-opacity": "{sys.opacity.focus}"
     },
     "#track": {
-      "outline": "{outline.sm}",
-      "outline-offset": "{ref.spacing.2px}"
+      "outline": "{outline.sm}"
     }
   },
   "checked": {

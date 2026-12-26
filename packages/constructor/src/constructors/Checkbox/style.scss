@@ -65,7 +65,6 @@
     @include ui.subclass('label') {
       &:after {
         content: "*";
-        @include ui.marginLeft(#{0.25em});
         @include ui.color(ui.v('??comp.required.color'), ui.v('??comp.required.colorOpacity'));
       }
     }
@@ -80,6 +79,10 @@
         padding-bottom: 0 !important;
       }
     }
+  }
+
+  @include ui.readonly {
+    cursor: default;
   }
 
   &--disabled {
@@ -127,10 +130,5 @@
     @include ui.initByCustom('iconClip', #{inset(0 0 0 0)});
     @include ui.initByCustom('iconScale', ui.v('??iconScaleChecked'));
     transition-property: background-color, border-color, clip-path, scale, transform;
-  }
-
-  &:has(input[readonly]) {
-    cursor: default;
-    pointer-events: none;
   }
 }

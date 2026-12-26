@@ -13,6 +13,10 @@
   & {
     gap: var(--d1-sys-spacing-xs);
     
+    &__trailing {
+      --d1-icon-width: var(--d1-ref-spacing-6);
+    }
+    
     &--placeholder {
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
     }
@@ -21,7 +25,4 @@
 
   // Here are the user styles
   // Здесь пользовательские стили
-  &__trailing {
-    --d1-icon-width: var(--d1-ref-spacing-6);
-  }
 }

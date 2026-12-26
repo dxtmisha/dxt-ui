@@ -11,7 +11,7 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline-style: solid;
+    @include ui.forcedColorsFocus;
   }
 
   @include ui.mediaPrefersReducedMotion {

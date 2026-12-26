@@ -1,0 +1,105 @@
+import { mergeProps, type VNode } from 'vue'
+import {
+  type ConstrComponent,
+  type ConstrItem,
+  type DesignComponents,
+  type DesignName
+} from '@dxtmisha/functional'
+
+import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
+import type { ChartSeriesCoordinates } from '../../types/chartTypes'
+import type { ComponentIncludeExtra, ComponentIncludeProps } from '../../types/componentInclude'
+
+import type { ChartSeriesBarPropsInclude } from './basicTypes'
+import type { ChartSeriesBarPropsBasic } from './props'
+import type { ChartSeriesBarExpose, ChartSeriesBarSlots } from './types'
+
+/**
+ * Inclusion adapter for embedding ChartSeriesBar inside parent constructors.
+ *
+ * Адаптер включения для встраивания ChartSeriesBar внутрь родительских конструкторов.
+ */
+export class ChartSeriesBarInclude extends ComponentIncludeAbstract<
+  ChartSeriesBarPropsInclude,
+  ChartSeriesBarPropsBasic,
+  ChartSeriesBarExpose,
+  ChartSeriesBarSlots
+> {
+  /** Whether to initialize element ref / Инициализировать ли ссылку на элемент */
+  protected override readonly hasInitElement: boolean = false
+
+  /** Sub-component registry name / Имя подкомпонента в реестре */
+  protected readonly name: string = 'chartSeriesBar'
+
+  /** Props key carrying extra attributes / Ключ свойств с дополнительными атрибутами */
+  protected readonly propsAttrsName = 'chartSeriesBarAttrs'
+
+  /**
+   * Constructor for ChartSeriesBarInclude.
+   *
+   * Конструктор для ChartSeriesBarInclude.
+   * @param props input properties / входные свойства
+   * @param naming component naming helper / помощник именования компонента
+   * @param components design components registry / реестр дизайн-компонентов
+   * @param extra extra attributes or factory / дополнительные атрибуты или фабрика
+   * @param index unique key suffix / уникальный суффикс ключа
+   */
+  constructor(
+    props: ComponentIncludeProps<ChartSeriesBarPropsInclude>,
+    naming: DesignName,
+    components?: DesignComponents<ConstrComponent, ChartSeriesBarPropsInclude>,
+    extra?: ComponentIncludeExtra<ChartSeriesBarPropsBasic>,
+    index?: string
+  ) {
+    super(props, naming, components, extra, index)
+  }
+
+  /**
+   * Checks whether ChartSeriesBar component is registered and can be rendered.
+   *
+   * Проверяет, зарегистрирован ли компонент ChartSeriesBar и готов ли к рендерингу.
+   * @returns true if registered / true, если зарегистрирован
+   */
+  override get is(): boolean {
+    return Boolean(this.components?.is(this.name))
+  }
+
+  /**
+   * Renders a single bar series item from normalized series coordinates.
+   *
+   * Рендерит одну столбчатую серию из нормализованных данных серии.
+   * @param entry enriched series descriptor / описание серии с координатами
+   * @param baseAttrs shared item attributes / общие атрибуты элементов
+   * @param defaults default visibility options / настройки отображения по умолчанию
+   * @returns rendered VNode or undefined / отрендеренный VNode или undefined
+   */
+  renderItem(
+    entry: ChartSeriesCoordinates,
+    baseAttrs?: ConstrItem,
+    defaults?: Partial<ChartSeriesBarPropsBasic>
+  ): VNode | undefined {
+    if (!this.components || !this.is) {
+      return undefined
+    }
+
+    const props = this.getProps()
+
+    return this.components.renderOne(
+      this.name,
+      mergeProps(
+        baseAttrs ?? {},
+        props.chartSeriesBarAttrs ?? {},
+        entry.attrs ?? {},
+        {
+          name: entry.name,
+          label: entry.label,
+          palette: entry.palette,
+          direction: entry.direction,
+          showLabel: entry.attrs?.showLabel ?? defaults?.showLabel
+        }
+      ),
+      undefined,
+      entry.name
+    )
+  }
+}

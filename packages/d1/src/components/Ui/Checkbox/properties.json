@@ -44,12 +44,10 @@
     "border-radius": "var(--sys-width) * {sys.rounded.adaptive.md}"
   },
   "#loading": {
-    "padding": "{ref.spacing.2}"
+    "padding": "{sys.spacing.xs}"
   },
   "#info": {
-    "padding-top": "{ref.spacing.2}"
-  },
-  "#label": {
+    "padding-top": "{sys.spacing.xs}"
   },
   "#description": {
     "link|font": "{font.bodyMedium}",
@@ -65,8 +63,7 @@
       "background-opacity": "{sys.opacity.focus}"
     },
     "#icon": {
-      "outline": "{outline.sm}",
-      "outline-offset": "{ref.spacing.2px}"
+      "outline": "{outline.sm}"
     }
   },
   "checked": {

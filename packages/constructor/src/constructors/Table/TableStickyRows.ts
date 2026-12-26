@@ -296,6 +296,53 @@ export class TableStickyRows extends FrameAbstract {
   }
 
   /**
+   * Checks whether a DOM mutation affects stickyTop cells or held sticky rows.
+   * Ignores virtual scroll row and spacer replacements that carry no stickyTop markers.
+   *
+   * Проверяет, затрагивает ли мутация DOM ячейки stickyTop или удерживаемые липкие строки.
+   * Игнорирует замену обычных строк и распорок при виртуальном скролле без маркеров stickyTop.
+   * @param mutation observed DOM mutation record / запись наблюдаемой мутации DOM
+   * @returns true when sticky row state must be re-evaluated / true, если нужно пересчитать липкие строки
+   */
+  protected isStickyMutation(mutation: MutationRecord): boolean {
+    if (mutation.type === 'attributes') {
+      return true
+    }
+
+    for (let index = 0; index < mutation.addedNodes.length; index++) {
+      if (this.isStickyNode(mutation.addedNodes[index])) {
+        return true
+      }
+    }
+
+    for (let index = 0; index < mutation.removedNodes.length; index++) {
+      if (this.isStickyNode(mutation.removedNodes[index])) {
+        return true
+      }
+    }
+
+    return false
+  }
+
+  /**
+   * Checks whether a DOM node is or contains a `stickyTop` cell or held sticky row/header.
+   *
+   * Проверяет, является ли узел DOM (или содержит ли он) ячейкой `stickyTop` либо удерживаемой строкой/шапкой.
+   * @param node added or removed DOM node / добавленный или удалённый узел DOM
+   * @returns true if sticky markers are present / true, если присутствуют маркеры липкости
+   */
+  protected isStickyNode(node?: Node): boolean {
+    if (!(node instanceof Element)) {
+      return false
+    }
+
+    return node.hasAttribute('data-sticky-top')
+      || node.hasAttribute('data-sticky-row')
+      || node.hasAttribute('data-sticky-header')
+      || node.querySelector('[data-sticky-top]') !== null
+  }
+
+  /**
    * Returns the name of a custom CSS property of a sticky row.
    *
    * Возвращает имя пользовательского CSS-свойства липкой строки.
@@ -568,6 +615,13 @@ export class TableStickyRows extends FrameAbstract {
     }
   }
 
+  /** Filters DOM mutations before scheduling a layout measurement / Фильтрует мутации DOM перед планированием измерения раскладки */
+  protected readonly onMutation = (mutations: MutationRecord[]): void => {
+    if (mutations.some(mutation => this.isStickyMutation(mutation))) {
+      this.schedule()
+    }
+  }
+
   /** Measures the table on the next animation frame / Измеряет таблицу на следующем кадре анимации */
   protected readonly schedule = (): void => {
     this.startFrame(this.update)
@@ -589,7 +643,7 @@ export class TableStickyRows extends FrameAbstract {
       return
     }
 
-    this.observer = new MutationObserver(this.schedule)
+    this.observer = new MutationObserver(this.onMutation)
     this.observer.observe(element, {
       childList: true,
       subtree: true,

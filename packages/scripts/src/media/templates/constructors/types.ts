@@ -33,7 +33,7 @@ export interface ConstructorsExpose {
  * Тип, описывающий доступные слоты.
  */
 export interface ConstructorsSlots {
-  // default?(props: Record<string, never>): VNode[]
+  // default?(props: Record<string, never>): any
 }
 
 /**

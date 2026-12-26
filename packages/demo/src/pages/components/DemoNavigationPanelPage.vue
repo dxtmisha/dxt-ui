@@ -127,10 +127,10 @@ const isLifecycleMounted = ref<boolean>(true)
       <D1Group label="Default, compact, custom keys, structure and disabled">
         <DemoFlex>
           <DemoBox class="demo-navigation-panel-page__box" data-testid="default">
-            <D1NavigationPanel :list-top="listTop" :list-bottom="listBottom"/>
+            <D1NavigationPanel :list-top="listTop" :list-bottom="listBottom" text-navigation="Default navigation"/>
           </DemoBox>
           <DemoBox class="demo-navigation-panel-page__box" data-testid="compact">
-            <D1NavigationPanel compact :list-top="listTop" :list-bottom="listBottom" selected="inbox"/>
+            <D1NavigationPanel compact :list-top="listTop" :list-bottom="listBottom" selected="inbox" text-navigation="Compact navigation"/>
           </DemoBox>
           <DemoBox class="demo-navigation-panel-page__box" data-testid="record">
             <D1NavigationPanel
@@ -149,13 +149,14 @@ const isLifecycleMounted = ref<boolean>(true)
               :navigation-rail-attrs="{ 'data-demo-rail': 'true' }"
               :motion-axis-attrs="{ 'data-demo-axis': 'true' }"
               :motion-fade-attrs="{ 'data-demo-fade': 'true' }"
+              text-navigation="Structured navigation"
             />
           </DemoBox>
           <DemoBox class="demo-navigation-panel-page__box" data-testid="structured-compact">
-            <D1NavigationPanel compact :list-top="structuredList"/>
+            <D1NavigationPanel compact :list-top="structuredList" text-navigation="Structured compact navigation"/>
           </DemoBox>
           <DemoBox class="demo-navigation-panel-page__box" data-testid="disabled">
-            <D1NavigationPanel disabled :list-bottom="listBottom" @click-lite="onBlockedClick"/>
+            <D1NavigationPanel disabled :list-bottom="listBottom" text-navigation="Disabled navigation" @click-lite="onBlockedClick"/>
           </DemoBox>
         </DemoFlex>
         <DemoValue label="Blocked click count" :value="blockedCount"/>
@@ -182,6 +183,7 @@ const isLifecycleMounted = ref<boolean>(true)
             :selected="selected"
             :list-top="listTop"
             :list-bottom="listBottom"
+            text-navigation="Interactive navigation"
             @click="onClick"
             @click-lite="onSelect"
             @update:compact="trackEvent('update:compact', $event)"
@@ -242,6 +244,7 @@ const isLifecycleMounted = ref<boolean>(true)
             :list-bottom="listBottom"
             :list-top-compact="listTopCompact"
             :list-bottom-compact="listBottomCompact"
+            text-navigation="Adaptive navigation"
           >
             <template #header="{ compact: isCompact, toggle }">
               <DemoFlex :justify="isCompact ? 'center' : 'start'">
@@ -270,6 +273,7 @@ const isLifecycleMounted = ref<boolean>(true)
               v-model:compact="exposeCompact"
               v-model:menu="exposeMenu"
               :list-top="listTop"
+              text-navigation="Exposed navigation"
             >
               <template #settings>
                 <span class="d1-font--bodyMedium">Settings menu</span>
@@ -281,6 +285,7 @@ const isLifecycleMounted = ref<boolean>(true)
               v-model:model-compact="modelCompact"
               v-model:model-menu="modelMenu"
               :list-top="listTop"
+              text-navigation="Model navigation"
             >
               <template #header="{ toggle }">
                 <D1Button icon="menu" text aria-label="Toggle view" data-testid="model-toggle" @click="toggle"/>
@@ -300,20 +305,20 @@ const isLifecycleMounted = ref<boolean>(true)
         </DemoFlex>
         <DemoFlex>
           <DemoBox class="demo-navigation-panel-page__box" data-testid="boundary">
-            <D1NavigationPanel v-model:compact="boundaryCompact" :list-top="boundaryList"/>
+            <D1NavigationPanel v-model:compact="boundaryCompact" :list-top="boundaryList" text-navigation="Boundary navigation"/>
           </DemoBox>
           <DemoBox class="demo-navigation-panel-page__box" data-testid="empty">
-            <D1NavigationPanel :list-top="[]" :list-bottom="undefined"/>
+            <D1NavigationPanel :list-top="[]" :list-bottom="undefined" text-navigation="Empty navigation"/>
           </DemoBox>
           <DemoBox class="demo-navigation-panel-page__box" dir="rtl" data-testid="rtl">
-            <D1NavigationPanel compact menu="settings" :list-top="listTop">
+            <D1NavigationPanel compact menu="settings" :list-top="listTop" text-navigation="RTL navigation">
               <template #settings>
                 <span class="d1-font--bodyMedium">Settings menu</span>
               </template>
             </D1NavigationPanel>
           </DemoBox>
           <DemoBox class="demo-navigation-panel-page__box" data-testid="lifecycle">
-            <D1NavigationPanel v-if="isLifecycleMounted" adaptive="fullLg" :list-top="listTop"/>
+            <D1NavigationPanel v-if="isLifecycleMounted" adaptive="fullLg" :list-top="listTop" text-navigation="Lifecycle navigation"/>
           </DemoBox>
         </DemoFlex>
         <DemoValue label="Mounted" :value="isLifecycleMounted"/>

@@ -1,4 +1,4 @@
-import { type VNode } from 'vue'
+import { computed, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrItems,
@@ -77,6 +77,9 @@ export abstract class TableRecordAbstract<
       ]
     }
   } satisfies ConstrItems<TableRecordConstructors>
+
+  /** Cached last visible column key before trailing `*none` cells / Кэшированный ключ последней видимой колонки перед завершающими ячейками `*none` */
+  protected readonly lastVisibleColumn = computed<string | undefined>(() => this.getLastVisibleColumn())
 
   /**
    * Computed ARIA attributes for the table record row.
@@ -172,9 +175,15 @@ export abstract class TableRecordAbstract<
   renderColumn(index: string): VNode | undefined {
     const rowKey = this.key
     const cellKey = rowKey !== undefined ? `${rowKey}__${index}` : index
+    const cell = this.getCell(index)
+    const hideTrailingDivider = index === this.lastVisibleColumn.value
+      && !(
+        isObjectNotArray(cell)
+        && Object.hasOwn(cell, 'dividerX')
+        && cell.dividerX !== undefined
+      )
 
     if (this.isHeaderColumn(index)) {
-      const cell = this.getCell(index)
       const hasExplicitScope = isObjectNotArray(cell)
         && Object.hasOwn(cell, 'scope')
         && cell.scope !== undefined
@@ -183,6 +192,14 @@ export abstract class TableRecordAbstract<
         : this.props.isHeader
           ? 'col'
           : (!this.props.isFoot ? 'row' : undefined)
+      const isFoot = this.props.isFoot ? true : undefined
+      const extraAttrs = scope || isFoot || hideTrailingDivider
+        ? {
+            ...(scope ? { scope } : {}),
+            ...(isFoot ? { isFoot } : {}),
+            ...(hideTrailingDivider ? { dividerX: false } : {})
+          }
+        : undefined
 
       return this.callInstance(
         'tableHeaderItem',
@@ -190,15 +207,37 @@ export abstract class TableRecordAbstract<
           cellKey,
           index,
           this.props.item,
-          scope ? { scope } : undefined
+          extraAttrs
         )
       )
     }
 
     return this.callInstance(
       'tableItem',
-      item => item.renderItem(cellKey, index, this.props.item)
+      item => item.renderItem(
+        cellKey,
+        index,
+        this.props.item,
+        hideTrailingDivider ? { dividerX: false } : undefined
+      )
     )
+  }
+
+  /**
+   * Checks whether the column should be rendered as a header cell.
+   *
+   * Проверяет, должна ли колонка рендериться как ячейка-заголовок.
+   * @param index column index / индекс колонки
+   * @returns true if header column / true, если колонка является заголовком
+   */
+  protected isHeaderColumn(index: string): boolean {
+    if (this.props.isHeader || this.props.isFoot) {
+      return true
+    }
+
+    const cell = this.getCell(index)
+
+    return isObjectNotArray(cell) && Boolean(cell.isHeader)
   }
 
   /**
@@ -222,20 +261,35 @@ export abstract class TableRecordAbstract<
   }
 
   /**
-   * Checks whether the column should be rendered as a header cell.
+   * Resolves the last non-`*none` column key ONLY when the row ends with one or more `*none` cells.
+   * Returns `undefined` in `O(1)` for ordinary rows where `:not(:last-child)` already handles dividers.
    *
-   * Проверяет, должна ли колонка рендериться как ячейка-заголовок.
-   * @param index column index / индекс колонки
-   * @returns true if header column / true, если колонка является заголовком
+   * Определяет ключ последней не-`*none` колонки ТОЛЬКО если строка заканчивается одной или несколькими `*none`-ячейками.
+   * Возвращает `undefined` за `O(1)` для обычных строк, где разделители уже обрабатываются `:not(:last-child)`.
+   * @returns last visible column key before trailing `*none` cells, or undefined / ключ последней видимой колонки или undefined
    */
-  protected isHeaderColumn(index: string): boolean {
-    if (this.props.isHeader || this.props.isFoot) {
-      return true
+  protected getLastVisibleColumn(): string | undefined {
+    const columns = this.props.columns
+
+    if (!columns || columns.length < 2) {
+      return undefined
     }
 
-    const cell = this.getCell(index)
+    const lastColumn = columns[columns.length - 1]
 
-    return isObjectNotArray(cell) && Boolean(cell.isHeader)
+    if (lastColumn === undefined || this.getCell(lastColumn) !== '*none') {
+      return undefined
+    }
+
+    for (let columnIndex = columns.length - 2; columnIndex >= 0; columnIndex--) {
+      const candidate = columns[columnIndex]
+
+      if (candidate !== undefined && this.getCell(candidate) !== '*none') {
+        return candidate
+      }
+    }
+
+    return undefined
   }
 
   /**

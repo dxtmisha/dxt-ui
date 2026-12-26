@@ -20,6 +20,9 @@
     @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
     letter-spacing: var(--d1-sys-letterSpacing-xs);
     
+    @include ui.gradient(#{var(--sys-color)});
+    @include ui.gradientOpacity(#{0});
+    
     border-radius: calc(var(--sys-height) * var(--d1-sys-rounded-adaptive-sm));
     
     transition-duration: var(--d-sys-transitionDuration-fade-enter);
@@ -30,20 +33,17 @@
     }
     
     @include ui.focus {
-      @include ui.gradient(#{var(--sys-color)});
-      @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)});
+      @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
     }
     
     @include ui.hover {
-      @include ui.gradient(#{var(--sys-color)});
-      @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)});
+      @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
       
       transition-duration: var(--d-sys-transitionDuration-sm);
     }
     
     @include ui.active {
-      @include ui.gradient(#{var(--sys-color)});
-      @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)});
+      @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
       
       transition-duration: var(--d-sys-transitionDuration-sm);
     }
@@ -398,7 +398,7 @@
       @include ui.active('.d1-chip') {
         &::after {
           content: ' ';
-          border-width: var(--d1-sys-spacing-2px);
+          border-width: var(--d1-ref-spacing-2px);
           
           transition-duration: var(--d-sys-transitionDuration-xs);
         }

@@ -23,7 +23,6 @@
     
     @include ui.gradientOpacity(#{0}); @include ui.gradient('init');
     @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
-    outline: none;
     
     border-radius: var(--d1-sys-rounded-lg);
     @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
@@ -86,10 +85,10 @@
       
       margin: 0;
       
-      border-radius: 0;
+      border-radius: var(--d1-sys-rounded-none);
     }
     
-    &:has(.d1-navigationRailItem__loading) > *:not(.d1-navigationRailItem__loading) {
+    &--loading > *:not(.d1-navigationRailItem__loading) {
       opacity: var(--d1-sys-opacity-surface-medium);
     }
   }

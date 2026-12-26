@@ -8,7 +8,7 @@ import { CaptionInclude } from '../../../classes/CaptionInclude'
 import { PaginationInclude } from '../../../classes/PaginationInclude'
 import { SearchInclude } from '../../../classes/SearchInclude'
 import { StickyInclude } from '../../../classes/StickyInclude'
-import { Table, TableColumns, TableSort, TableStickyRows } from '../../Table'
+import { Table, TableColumns, TableSort, TableStickyRows, TableVirtual } from '../../Table'
 import { TableRecordInclude } from '../../TableRecord'
 import { TableFlex } from '../TableFlex'
 import { defaultsTableFlex, type TableFlexProps } from '../props'
@@ -58,6 +58,8 @@ describe('TableFlex (Logic Orchestrator)', () => {
         expect(table.tagFoot).toBe('div')
         expect(table.tagHeader).toBe('div')
         expect(table.tagItems).toBe('div')
+        expect(table.tagSpacer).toBe('div')
+        expect(table.tagSpacerCell).toBeUndefined()
 
         // Default props contract for flex tables (lazy virtualization enabled by default)
         expect(defaultsTableFlex).toMatchObject({
@@ -170,6 +172,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
         expect(table.hasInstance('pagination')).toBe(false)
         expect(table.hasInstance('search')).toBe(false)
         expect(table.hasInstance('tableRecord')).toBe(false)
+        expect(table.hasInstance('virtual')).toBe(false)
 
         // Guarded calls with empty props/components must not allocate disabled helpers
         expect(table.callInstanceArray('caption', item => item.render())).toEqual([])
@@ -182,6 +185,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
         expect(table.hasInstance('pagination')).toBe(false)
         expect(table.hasInstance('search')).toBe(false)
         expect(table.hasInstance('tableRecord')).toBe(false)
+        expect(table.hasInstance('virtual')).toBe(false)
       })
 
       scope.stop()
@@ -209,7 +213,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
       scope.stop()
     })
 
-    it('should support DI constructor overrides for all 8 inherited Table dependencies', () => {
+    it('should support DI constructor overrides for all 9 inherited Table dependencies', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableFlexProps>({
@@ -226,6 +230,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
       class CustomStickyInclude extends StickyInclude {}
       class CustomTableStickyRows extends TableStickyRows {}
       class CustomTableRecordInclude extends TableRecordInclude {}
+      class CustomTableVirtual extends TableVirtual {}
 
       scope.run(() => {
         const table = new TableFlex(
@@ -243,7 +248,8 @@ describe('TableFlex (Logic Orchestrator)', () => {
             sort: CustomTableSort,
             sticky: CustomStickyInclude,
             stickyRows: CustomTableStickyRows,
-            tableRecord: CustomTableRecordInclude
+            tableRecord: CustomTableRecordInclude,
+            virtual: CustomTableVirtual
           }
         )
 
@@ -255,6 +261,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
         expect(table.i('sticky')).toBeInstanceOf(CustomStickyInclude)
         expect(table.i('stickyRows')).toBeInstanceOf(CustomTableStickyRows)
         expect(table.i('tableRecord')).toBeInstanceOf(CustomTableRecordInclude)
+        expect(table.i('virtual')).toBeInstanceOf(CustomTableVirtual)
       })
 
       scope.stop()
@@ -340,6 +347,88 @@ describe('TableFlex (Logic Orchestrator)', () => {
         expect(first.i('sort').getList().map(item => (item as { name: string }).name)).toEqual(['A', 'B'])
         expect(second.i('sort').getList().map(item => (item as { name: string }).name)).toEqual(['B', 'A'])
         expect(first.headerElement).not.toBe(second.headerElement)
+      })
+
+      scope.stop()
+    })
+  })
+
+  describe('Column widths CSS Grid styles', () => {
+    it('should return empty styles and keep columns lazy when columnsWidth is omitted or no columns exist', () => {
+      const scope = effectScope()
+      const props = reactive<TableFlexProps>({})
+
+      scope.run(() => {
+        const table = new TableFlex(props, ref<HTMLElement>(), naming)
+
+        expect(table.styles).toEqual({})
+        expect(table.hasInstance('columns')).toBe(false)
+
+        props.columnsWidth = { id: 64 }
+        expect(table.styles).toEqual({})
+        expect(table.hasInstance('columns')).toBe(false)
+      })
+
+      scope.stop()
+    })
+
+    it('should map partial, fr, and px columnsWidth into --d1-tableFlex-sys-columns reactively and ignore invalid-only maps', () => {
+      const scope = effectScope()
+      const props = reactive<TableFlexProps>({
+        columns: ['id', 'name', 'role'],
+        columnsWidth: {
+          id: 64,
+          role: '2fr'
+        }
+      })
+
+      scope.run(() => {
+        const table = new TableFlex(props, ref<HTMLElement>(), naming)
+
+        expect(table.styles).toEqual({
+          '--d1-tableFlex-sys-columns': '64px minmax(0, 1fr) minmax(0, 2fr)'
+        })
+
+        // Invalid-only widths emit empty styles
+        props.columnsWidth = { id: -20, name: '   ' }
+        expect(table.styles).toEqual({})
+
+        // Updating columns re-evaluates track list
+        props.columnsWidth = { id: 72, email: '1.5fr' }
+        props.columns = ['id', 'email']
+        expect(table.styles).toEqual({
+          '--d1-tableFlex-sys-columns': '72px minmax(0, 1.5fr)'
+        })
+
+        // Removing columnsWidth clears styles
+        props.columnsWidth = undefined
+        expect(table.styles).toEqual({})
+      })
+
+      scope.stop()
+    })
+
+    it('should emit --d1-tableFlex-sys-columnsCount for rowspan headers without columnsWidth and prefer columnsWidth when set', () => {
+      const scope = effectScope()
+      const props = reactive<TableFlexProps>({
+        header: [
+          { id: { label: 'ID', rowspan: 2 }, name: { label: 'Profile', colspan: 2 }, role: '*none' },
+          { id: '*none', name: 'Name', role: 'Role' }
+        ]
+      })
+
+      scope.run(() => {
+        const table = new TableFlex(props, ref<HTMLElement>(), naming)
+
+        expect(table.styles).toEqual({
+          '--d1-tableFlex-sys-columnsCount': '3'
+        })
+
+        // Explicit columnsWidth takes precedence
+        props.columnsWidth = { id: 64, role: '2fr' }
+        expect(table.styles).toEqual({
+          '--d1-tableFlex-sys-columns': '64px minmax(0, 1fr) minmax(0, 2fr)'
+        })
       })
 
       scope.stop()

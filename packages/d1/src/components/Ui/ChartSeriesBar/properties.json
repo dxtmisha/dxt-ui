@@ -1,0 +1,18 @@
+{
+  "main": "{d.chartSeriesBar}",
+  "color": "{sys.palette.primary}",
+  "palette-var": "{sys.palette.primary}",
+  "gap": "{sys.spacing.md}",
+  "itemGap": "{ref.spacing.2px}",
+  "borderRadius": "{sys.rounded.sm}",
+  "parryInset": "{ref.spacing.2px}",
+  "labelBackground": "{sys.palette.surface}",
+  "labelColor": "{sys.palette.onSurface}",
+  "labelPaddingX": "{sys.spacing.x}",
+  "labelOffset": "{sys.spacing.x}",
+  "labelRadius": "{sys.rounded.sm}",
+  "#label": {
+    "link|font": "{font.labelSmall}"
+  },
+  "@@palette": "{palette}"
+}

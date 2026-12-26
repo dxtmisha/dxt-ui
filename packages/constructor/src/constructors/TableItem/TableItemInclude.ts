@@ -1,6 +1,6 @@
 // ai-none
 
-import { mergeProps, type VNode } from 'vue'
+import { computed, type ComputedRef, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrComponent,
@@ -47,6 +47,12 @@ export class TableItemInclude extends ComponentIncludeAbstract<
 
   /** Property name for attributes / Имя свойства для атрибутов */
   protected readonly propsAttrsName = 'tableItemAttrs'
+
+  /** Cached slot class names map / Кэшированная карта имён классов для слота */
+  private itemClassesCache?: Record<string, string>
+
+  /** Lazy reactive set of stickyLeft column keys / Ленивый реактивный набор ключей закреплённых слева колонок */
+  private stickyLeftInstance?: ComputedRef<Set<string> | undefined>
 
   /**
    * Constructor for TableItemInclude.
@@ -178,6 +184,24 @@ export class TableItemInclude extends ComponentIncludeAbstract<
   }
 
   /**
+   * Creates the shared `stickyLeft` lookup set on first access for `O(1)` membership checks.
+   *
+   * Создаёт общий набор ключей `stickyLeft` при первом обращении для проверок за `O(1)`.
+   * @returns set of stickyLeft column keys or undefined / набор ключей колонок stickyLeft или undefined
+   */
+  protected get stickyLeft(): Set<string> | undefined {
+    this.stickyLeftInstance ??= computed(() => {
+      const stickyList = this.getProps().stickyLeft
+
+      return isArray(stickyList) && stickyList.length > 0
+        ? new Set(stickyList)
+        : undefined
+    })
+
+    return this.stickyLeftInstance.value
+  }
+
+  /**
    * Returns binding properties for the table item.
    *
    * Возвращает свойства привязки для ячейки таблицы.
@@ -197,7 +221,7 @@ export class TableItemInclude extends ComponentIncludeAbstract<
         selected: props.selected,
         disabled: props.disabled,
         stickyTop: props.stickyTop,
-        stickyLeft: isArray(props.stickyLeft) ? props.stickyLeft.includes(index) : undefined,
+        stickyLeft: isArray(props.stickyLeft) ? Boolean(this.stickyLeft?.has(index)) : undefined,
         isSkeleton: props.isSkeleton,
         index
       })
@@ -228,12 +252,16 @@ export class TableItemInclude extends ComponentIncludeAbstract<
    * @returns object with class names / объект с именами классов
    */
   protected getItemClasses(): Record<string, string> {
-    const className = this.getItemClassName()
+    if (!this.itemClassesCache) {
+      const className = this.getItemClassName()
 
-    return {
-      label: `${className}__label`,
-      description: `${className}__description`
+      this.itemClassesCache = {
+        label: `${className}__label`,
+        description: `${className}__description`
+      }
     }
+
+    return this.itemClassesCache
   }
 
   /**

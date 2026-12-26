@@ -10,6 +10,7 @@ const propsNames: StorybookProps = [
   { name: 'modelSelected', type: 'string | string[]' },
   { name: 'onUpdate:modelSelected', type: 'ModelUpdateHandler<string | string[]>' },
   { name: 'onUpdate:selected', type: 'ModelUpdateHandler<string | string[]>' },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'selected', type: 'string | string[]' },
   { name: 'tag', type: 'string' }
   // :propsList [!] System label / Системная метка

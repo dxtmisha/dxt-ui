@@ -105,6 +105,7 @@ describe('TableFlexHeaderItem (SSR)', () => {
       expect(item.tag).toBe('div')
       expect(item.ariaSort).toBe('ascending')
       expect(item.aria).toEqual({
+        'aria-colspan': 2,
         'aria-selected': 'true',
         'aria-sort': 'ascending',
         'role': 'columnheader'
@@ -113,6 +114,7 @@ describe('TableFlexHeaderItem (SSR)', () => {
         'data-colspan': 2,
         'data-rowspan': 1,
         'data-index': 0,
+        'aria-colspan': 2,
         'aria-selected': 'true',
         'aria-sort': 'ascending',
         'role': 'columnheader'

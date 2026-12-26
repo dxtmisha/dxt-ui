@@ -164,7 +164,6 @@ src/constructors/ListItem/ListItemLazyHeight.ts
 src/constructors/ListItem/ListItemLazy.ts
 
 src/constructors/NavigationRailItem/NavigationRailItem.ts
-src/constructors/NavigationRailItem/NavigationRailItemDesign.tsx
 src/functions/getAreaValue.ts
 src/constructors/PageArea/PageArea.ts
 src/constructors/PageArea/PageAreaDesign.tsx
@@ -504,7 +503,6 @@ src/constructors/Pagination/PaginationDesign.tsx
 src/constructors/Pagination/PaginationEvent.ts
 src/constructors/Pagination/PaginationMenuRows.ts
 src/constructors/Pagination/PaginationPage.ts
-src/constructors/Pagination
 src/constructors/MotionFade/MotionFadeSize.ts
 src/constructors/MotionFade/MotionFadeSlides.ts
 src/constructors/MotionFade/MotionFadeStatus.ts
@@ -562,16 +560,12 @@ src/constructors/Tooltip/TooltipOpen.ts
 src/constructors/Tooltip/TooltipEvent.ts
 src/constructors/Tooltip/Tooltip.ts
 src/constructors/Tooltip/TooltipDesign.tsx
-src/constructors/NavigationPanel/NavigationPanel.ts
 src/constructors/NavigationPanel/NavigationPanelDesign.tsx
 src/constructors/NavigationPanel/NavigationPanelAdaptive.ts
-src/constructors/NavigationPanel/NavigationPanelList.ts
 src/constructors/NavigationPanel/NavigationPanelState.ts
 src/constructors/NavigationList/NavigationListInclude.ts
 src/constructors/NavigationRail/NavigationRailInclude.ts
-src/constructors/NavigationPanel/NavigationPanelFocus.ts
 src/constructors/MotionFade/MotionFadeInclude.ts
-src/constructors/NavigationPanel
 src/constructors/Slider/SliderMarks.ts
 src/constructors/Slider/SliderThumb.ts
 src/constructors/Slider/SliderThumbMin.ts
@@ -653,7 +647,6 @@ src/constructors/Section/SectionDesign.tsx
 src/constructors/Section
 src/constructors/Switch
 src/constructors/Dialog
-src/constructors/NavigationRailItem
 src/constructors/InputFileDropzone
 src/constructors/SliderField
 src/constructors/ListItem
@@ -674,8 +667,6 @@ src/constructors/TabItem/TabItem.ts
 src/constructors/TabItem/TabItemDesign.tsx
 src/constructors/TabItem
 src/constructors/NavigationRail/NavigationRail.ts
-src/constructors/NavigationRail/NavigationRailDesign.tsx
-src/constructors/NavigationRail
 src/constructors/List
 src/constructors/MenuChip/MenuChip.ts
 src/constructors/MenuChip/MenuChipDesign.tsx
@@ -711,4 +702,22 @@ src/constructors/TableFlexRecord
 src/constructors/TableFlex
 src/constructors/TableHeaderItem
 src/constructors/Table/TableStickyRows.ts
+src/constructors/Table/TableVirtual.ts
 src/constructors/Table
+
+src/constructors/NavigationPanel/NavigationPanel.ts
+src/constructors/NavigationPanel/NavigationPanelFocus.ts
+src/constructors/NavigationPanel/NavigationPanelList.ts
+src/constructors/NavigationPanel
+src/constructors/NavigationRail/NavigationRailDesign.tsx
+src/constructors/NavigationRail
+src/constructors/NavigationRailItem/NavigationRailItemDesign.tsx
+src/constructors/NavigationRailItem
+src/constructors/Dummy
+src/constructors/Pagination
+src/constructors/Sidebar/Sidebar.ts
+src/constructors/Sidebar/SidebarAdaptive.ts
+src/constructors/Sidebar/SidebarEvents.ts
+src/constructors/Sidebar/SidebarState.ts
+src/constructors/Sidebar/SidebarDesign.tsx
+src/constructors/Sidebar

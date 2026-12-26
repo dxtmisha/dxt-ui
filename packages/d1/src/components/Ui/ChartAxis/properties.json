@@ -1,0 +1,15 @@
+{
+  "main": "{d.chartAxis}",
+  "color": "{sys.palette.onSurface}",
+  "backgroundColor": "{sys.palette.surface}",
+  "paddingX": "{sys.spacing.x}",
+  "borderRadius": "{sys.rounded.xs}",
+  "#value": {
+    "link|font": "{font.labelSmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#secondary": {
+    "link|font": "{font.labelSmall}",
+    "color-opacity": "{sys.opacity.surface.disabled}"
+  }
+}

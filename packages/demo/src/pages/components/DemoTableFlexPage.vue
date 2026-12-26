@@ -12,6 +12,8 @@ import DemoValue from '../../components/DemoValue.vue'
 
 import {
   dataTableColumns,
+  dataTableFlexColumnsWidth,
+  dataTableHeaderMulti,
   dataTableHeaderSimple,
   dataTableItemColumnAttrs
 } from '../../media/data/dataTable'
@@ -21,15 +23,33 @@ const { eventName, onEvent } = useDemoEvent()
 const {
   count,
   records,
+  variableHeight,
   setCount,
+  toggleVariableHeight,
   generateRecords
 } = useDemoTableRecords(32)
+
+const {
+  count: largeCount,
+  records: largeRecords,
+  variableHeight: largeVariableHeight,
+  setCount: setLargeCount,
+  toggleVariableHeight: toggleLargeVariableHeight
+} = useDemoTableRecords(10000, true)
 
 const basicList = generateRecords(6)
 const shortList = basicList.slice(0, 3)
 const twoRowList = basicList.slice(0, 2)
 const skeletonList = basicList.slice(0, 4)
 const compactColumns = ['id', 'name', 'role', 'age', 'status', 'salary']
+const compactColumnsWidth: Record<string, string | number> = {
+  id: 68,
+  name: '1.5fr',
+  role: '2fr',
+  age: 72,
+  status: 120,
+  salary: 112
+}
 const compactHeader = [
   { id: 'ID', name: 'Name', role: 'Role', age: 'Age', status: 'Status', salary: 'Salary' }
 ]
@@ -39,13 +59,40 @@ const compactColumnAttrs = {
   salary: { align: 'right' as const }
 }
 
+type ColumnWidthsMode = 'proportional' | 'partial' | 'equal'
+
+const columnWidthsMode = ref<ColumnWidthsMode>('proportional')
+const activeColumnsWidth = computed<Record<string, string | number> | undefined>(() => {
+  if (columnWidthsMode.value === 'proportional') {
+    return dataTableFlexColumnsWidth
+  }
+
+  if (columnWidthsMode.value === 'partial') {
+    return {
+      id: 72,
+      age: 72,
+      role: '2.4fr'
+    }
+  }
+
+  return undefined
+})
+
 const isCaptionBottom = ref<boolean>(false)
 const isCaptionDecorative = ref<boolean>(false)
 const isBleed = ref<boolean>(false)
+const isMergedEqualWidths = ref<boolean>(false)
+const isLargeMergedHeader = ref<boolean>(false)
+
+const virtualInitialCount = ref<number>(40)
+const virtualThreshold = ref<number>(64)
+const virtualMinCount = ref<number>(12)
+const virtualOverscan = ref<number>(640)
+const virtualChunkSize = ref<number>(6)
 
 const multiRowHeader = [
   {
-    id: { label: 'ID', align: 'right' as const, tooltipLabel: 'Identifier', tooltipDescription: 'Unique row index.' },
+    id: { label: 'ID', rowspan: 2, align: 'right' as const, tooltipLabel: 'Identifier', tooltipDescription: 'Unique row index.' },
     name: { label: 'Profile', colspan: 2, align: 'center' as const, tooltipLabel: 'Member Profile' },
     role: '*none',
     age: { label: 'Metrics & Compensation', colspan: 3, align: 'center' as const, tooltipLabel: 'Age, Status & Salary' },
@@ -53,7 +100,7 @@ const multiRowHeader = [
     salary: '*none'
   },
   {
-    id: { label: '#', align: 'right' as const },
+    id: '*none',
     name: 'Name',
     role: 'Role',
     age: { label: 'Age', align: 'right' as const },
@@ -171,8 +218,15 @@ const applyRowsPerPage = (rows: number): void => {
   <D1Page label="TableFlex">
     <D1Section class="demo-table-flex-page" description="Flexbox-based table component orchestrating div[role=&quot;table&quot;] layout, column indexes, lazy rows, sorting, searching, and pagination">
       <D1Group label="Basic Usage (role='table', columns, header, list, column slot)">
+        <DemoFlex align="center">
+          <D1Button label="Proportional Widths" @click="columnWidthsMode = 'proportional'"/>
+          <D1Button label="Partial Widths" @click="columnWidthsMode = 'partial'"/>
+          <D1Button label="Equal Widths" @click="columnWidthsMode = 'equal'"/>
+        </DemoFlex>
+        <DemoValue label="Column Widths Mode" :value="columnWidthsMode"/>
         <D1TableFlex
           :columns="dataTableColumns"
+          :columns-width="activeColumnsWidth"
           :header="dataTableHeaderSimple"
           :list="basicList"
           :sticky-scroll-bottom="false"
@@ -220,9 +274,10 @@ const applyRowsPerPage = (rows: number): void => {
         </D1TableFlex>
       </D1Group>
 
-      <D1Group label="Multi-Row Header (colspan, *none) & Footer (foot, #foot-<col>, #foot-default)">
+      <D1Group label="Multi-Row Header (colspan, rowspan, *none) & Footer (foot, #foot-<col>, #foot-default)">
         <D1TableFlex
           :columns="compactColumns"
+          :columns-width="compactColumnsWidth"
           :header="multiRowHeader"
           :list="basicList"
           :foot="footerRow"
@@ -236,6 +291,19 @@ const applyRowsPerPage = (rows: number): void => {
             <span>{{ value }}</span>
           </template>
         </D1TableFlex>
+
+        <DemoFlex align="center">
+          <D1Button label="Toggle Equal Widths" @click="isMergedEqualWidths = !isMergedEqualWidths"/>
+          <DemoValue label="Equal Widths" :value="isMergedEqualWidths"/>
+        </DemoFlex>
+        <D1TableFlex
+          :columns="dataTableColumns"
+          :columns-width="isMergedEqualWidths ? undefined : dataTableFlexColumnsWidth"
+          :header="dataTableHeaderMulti"
+          :list="shortList"
+          :sticky-scroll-bottom="false"
+          :table-item-column-attrs="dataTableItemColumnAttrs"
+        />
       </D1Group>
 
       <D1Group label="Sorting (sort, sortDir, aria-sort Sync, 3-Click Reset & @sort)">
@@ -305,6 +373,9 @@ const applyRowsPerPage = (rows: number): void => {
           <D1Button label="Height: 4rem" @click="lazyDefaultHeight = '4rem'"/>
           <D1Button label="16 Records" @click="setCount(16)"/>
           <D1Button label="48 Records" @click="setCount(48)"/>
+          <D1Button label="1,000 Records" @click="setCount(1000)"/>
+          <D1Button label="10,000 Records" @click="setCount(10000)"/>
+          <D1Button label="25,000 Records" @click="setCount(25000)"/>
         </DemoFlex>
         <DemoFlex>
           <DemoValue label="Lazy" :value="isLazy"/>
@@ -314,6 +385,7 @@ const applyRowsPerPage = (rows: number): void => {
         <div class="demo-table-flex-page__scroll">
           <D1TableFlex
             :columns="dataTableColumns"
+            :columns-width="dataTableFlexColumnsWidth"
             :header="dataTableHeaderSimple"
             :list="records"
             :lazy="isLazy"
@@ -328,10 +400,16 @@ const applyRowsPerPage = (rows: number): void => {
 
       <D1Group label="Sticky Header, Sticky Columns, Sticky Rows & Sticky Scroll Bottom">
         <DemoFlex align="center">
+          <D1Button label="32 Records" @click="setCount(32)"/>
+          <D1Button label="10,000 Records" @click="setCount(10000)"/>
+          <D1Button label="25,000 Records" @click="setCount(25000)"/>
+          <D1Button label="Toggle Variable Heights" @click="toggleVariableHeight"/>
           <D1Button label="Toggle headerTop" @click="isHeaderTop = !isHeaderTop"/>
           <D1Button label="Toggle stickyScrollBottom" @click="isStickyScrollBottom = !isStickyScrollBottom"/>
         </DemoFlex>
         <DemoFlex>
+          <DemoValue label="Records" :value="count"/>
+          <DemoValue label="Variable Heights" :value="variableHeight"/>
           <DemoValue label="headerTop" :value="isHeaderTop"/>
           <DemoValue label="stickyScrollBottom" :value="isStickyScrollBottom"/>
         </DemoFlex>
@@ -339,9 +417,9 @@ const applyRowsPerPage = (rows: number): void => {
           class="demo-table-flex-page__wide"
           key-value="id"
           :columns="dataTableColumns"
+          :columns-width="dataTableFlexColumnsWidth"
           :header="dataTableHeaderSimple"
-          :list="paginatedList"
-          :lazy="false"
+          :list="records"
           :header-top="isHeaderTop"
           :sticky-top="['1']"
           :sticky-left="['id']"
@@ -459,6 +537,61 @@ const applyRowsPerPage = (rows: number): void => {
           :header="[{ id: 'ID', name: 'Name' }]"
           :list="[]"
           :sticky-scroll-bottom="false"
+        />
+      </D1Group>
+
+      <D1Group label="Large Dataset Virtualization (10,000 Records)">
+        <DemoFlex align="center">
+          <D1Button label="10,000 Records" @click="setLargeCount(10000)"/>
+          <D1Button label="25,000 Records" @click="setLargeCount(25000)"/>
+          <D1Button label="Toggle Variable Heights" @click="toggleLargeVariableHeight"/>
+          <D1Button label="Toggle Merged Header" @click="isLargeMergedHeader = !isLargeMergedHeader"/>
+          <D1Button label="Proportional Widths" @click="columnWidthsMode = 'proportional'"/>
+          <D1Button label="Partial Widths" @click="columnWidthsMode = 'partial'"/>
+          <D1Button label="Equal Widths" @click="columnWidthsMode = 'equal'"/>
+        </DemoFlex>
+        <DemoFlex align="center">
+          <D1Button label="Initial: 40" @click="virtualInitialCount = 40"/>
+          <D1Button label="Initial: 80" @click="virtualInitialCount = 80"/>
+          <D1Button label="Initial: 120" @click="virtualInitialCount = 120"/>
+          <D1Button label="Threshold: 64" @click="virtualThreshold = 64"/>
+          <D1Button label="Threshold: 200" @click="virtualThreshold = 200"/>
+          <D1Button label="Min: 12" @click="virtualMinCount = 12"/>
+          <D1Button label="Min: 24" @click="virtualMinCount = 24"/>
+          <D1Button label="Overscan: 640" @click="virtualOverscan = 640"/>
+          <D1Button label="Overscan: 1200" @click="virtualOverscan = 1200"/>
+          <D1Button label="Chunk: 6" @click="virtualChunkSize = 6"/>
+          <D1Button label="Chunk: 12" @click="virtualChunkSize = 12"/>
+        </DemoFlex>
+        <DemoFlex>
+          <DemoValue label="Records" :value="largeCount"/>
+          <DemoValue label="Variable Heights" :value="largeVariableHeight"/>
+          <DemoValue label="Merged Header" :value="isLargeMergedHeader"/>
+          <DemoValue label="Column Widths Mode" :value="columnWidthsMode"/>
+          <DemoValue label="Initial Count" :value="virtualInitialCount"/>
+          <DemoValue label="Threshold" :value="virtualThreshold"/>
+          <DemoValue label="Min Count" :value="virtualMinCount"/>
+          <DemoValue label="Overscan" :value="virtualOverscan"/>
+          <DemoValue label="Chunk Size" :value="virtualChunkSize"/>
+        </DemoFlex>
+        <D1TableFlex
+          class="demo-table-flex-page__wide"
+          key-value="id"
+          :columns="dataTableColumns"
+          :columns-width="activeColumnsWidth"
+          :header="isLargeMergedHeader ? dataTableHeaderMulti : dataTableHeaderSimple"
+          :list="largeRecords"
+          :sticky-top="['1']"
+          :sticky-left="['id']"
+          :table-item-column-attrs="dataTableItemColumnAttrs"
+          :virtual-initial-count="virtualInitialCount"
+          :virtual-threshold="virtualThreshold"
+          :virtual-min-count="virtualMinCount"
+          :virtual-overscan="virtualOverscan"
+          :virtual-chunk-size="virtualChunkSize"
+          header-top
+          lazy
+          sticky-scroll-bottom
         />
       </D1Group>
     </D1Section>

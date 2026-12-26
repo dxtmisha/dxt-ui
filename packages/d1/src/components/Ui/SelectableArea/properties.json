@@ -14,5 +14,6 @@
         "background-opacity": "{sys.opacity.pressed}"
       }
     }
-  }
+  },
+  "@@palette": "{palette}"
 }

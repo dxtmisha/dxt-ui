@@ -40,6 +40,9 @@ export type TableHeaderItemPropsBasic<
     /** Header scope / Область видимости заголовка */
     scope?: 'row' | 'col' | 'rowgroup' | 'colgroup'
 
+    /** Whether the cell belongs to a table footer row / Принадлежит ли ячейка строке подвала таблицы */
+    isFoot?: boolean
+
     /** Whether to show sorting / Показывать ли сортировку */
     showSort?: boolean
 

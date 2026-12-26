@@ -1,0 +1,26 @@
+{
+  "main": "{d.chartBarSimple}",
+  "height": "{ref.spacing.64}",
+  "gap": "{sys.spacing.xs}",
+  "itemGap": "{sys.spacing.x}",
+  "minHeight": "{sys.spacing.size.xs}",
+  "barRadius": "{sys.rounded.lg}",
+  "barBackground": "{sys.palette.primary}",
+  "labelBackground": "{sys.palette.surface}",
+  "labelPaddingX": "{sys.spacing.x}",
+  "labelRadius": "{sys.rounded.full}",
+  "#bar": {
+    "palette-background": "{sys.palette.primary}"
+  },
+  "#labelValue": {
+    "link|font": "{font.labelMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#label": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "@@palette": "{palette}"
+}

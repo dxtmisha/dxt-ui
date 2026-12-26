@@ -13,11 +13,7 @@
     "&:not(.??--disabled)": {
       "color": "{sys.palette.onPrimary}",
       "color-opacity": "{sys.opacity.primary.high}",
-      "palette-gradient": "{sys.palette.onPrimary}",
-      "&.d1-palette--white": {
-        "color": "{ref.palette.slate.950}",
-        "palette-gradient": "{ref.palette.slate.950}"
-      }
+      "gradient": "var(--sys-color)"
     },
     "&.??--disabled": {
       "before": {

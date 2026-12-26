@@ -8,13 +8,13 @@
   },
   "~size": {
     "~sm": {
-      "font": "{font.bodySmall}"
+      "link|font": "{font.bodySmall}"
     },
     "~md": {
-      "font": "{font.bodyMedium}"
+      "link|font": "{font.bodyMedium}"
     },
     "~lg": {
-      "font": "{font.bodyLarge}"
+      "link|font": "{font.bodyLarge}"
     },
     "_default": "md"
   },

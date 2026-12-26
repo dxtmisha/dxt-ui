@@ -182,4 +182,82 @@ export const TextareaAutosizeEventsAndExpose: Story = {
     })
   }
 }
+export const TextareaAutosizeTestAttributesAndStates: Story = {
+  name: 'Тест: Нативные атрибуты, inputAttrs, состояния disabled и readonly',
+  render: () => ({
+    components: { D1TextareaAutosize },
+    template: `
+        
+        <div class="wiki-storybook-group">
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">rows + cols + maxlength + placeholder</div>
+            <D1TextareaAutosize
+              :autosize="true"
+              value=""
+              :input-attrs="{ rows: 4, cols: 30, maxlength: 10, placeholder: 'Max 10 chars', 'aria-label': 'Limited note', 'data-custom-textarea': 'limited', style: 'width: 240px; border: 1px solid #90A1B9FF; padding: 6px;' }"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">disabled + autosize</div>
+            <D1TextareaAutosize
+              :autosize="true"
+              value="Locked text"
+              :input-attrs="{ disabled: true, 'aria-label': 'Disabled note', style: 'width: 240px; border: 1px solid #90A1B9FF; padding: 6px;' }"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--auto wiki-storybook-item--padding">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">readonly + autosize: false</div>
+            <D1TextareaAutosize
+              :autosize="false"
+              value="Read only content"
+              :input-attrs="{ readonly: true, rows: 2, 'aria-label': 'Readonly note', style: 'width: 240px; border: 1px solid #90A1B9FF; padding: 6px;' }"
+            />
+          </div>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement, step }) => {
+    const textareas = canvasElement.querySelectorAll<HTMLTextAreaElement>('textarea.d1-textareaAutosize')
+    await expect(textareas.length).toBe(3)
+
+    const clones = canvasElement.querySelectorAll<HTMLElement>('.d1-textareaAutosize__clone')
+    await expect(clones.length).toBe(3)
+    clones.forEach(async (clone) => {
+      await expect(clone).toHaveAttribute('aria-hidden', 'true')
+    })
+
+    // 1. rows, cols, maxlength, placeholder, custom data attr
+    await expect(textareas[0]).toHaveClass('d1-textareaAutosize--autosize')
+    await expect(textareas[0]).toHaveAttribute('rows', '4')
+    await expect(textareas[0]).toHaveAttribute('cols', '30')
+    await expect(textareas[0]).toHaveAttribute('maxlength', '10')
+    await expect(textareas[0]).toHaveAttribute('placeholder', 'Max 10 chars')
+    await expect(textareas[0]).toHaveAttribute('aria-label', 'Limited note')
+    await expect(textareas[0]).toHaveAttribute('data-custom-textarea', 'limited')
+
+    await step('Enforce maxlength constraint on input', async () => {
+      await userEvent.click(textareas[0])
+      await userEvent.type(textareas[0], '123456789012345')
+      await expect(textareas[0].value).toBe('1234567890')
+    })
+
+    // 2. disabled textarea
+    await expect(textareas[1]).toBeDisabled()
+    await expect(textareas[1]).toHaveClass('d1-textareaAutosize--autosize')
+    await expect(textareas[1].value).toBe('Locked text')
+
+    // 3. readonly textarea with autosize disabled
+    await expect(textareas[2]).toHaveAttribute('readonly')
+    await expect(textareas[2]).not.toHaveClass('d1-textareaAutosize--autosize')
+    await expect(textareas[2]).toHaveAttribute('rows', '2')
+    await expect(textareas[2].value).toBe('Read only content')
+
+    await step('Verify readonly textarea rejects user typing', async () => {
+      await userEvent.click(textareas[2])
+      await userEvent.type(textareas[2], 'extra')
+      await expect(textareas[2].value).toBe('Read only content')
+    })
+  }
+}
 // :story-items [!] System label / Системная метка

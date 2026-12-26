@@ -191,7 +191,7 @@ describe('NavigationPanel', () => {
     expect(host.querySelectorAll('.d1-navigationRail')).toHaveLength(2)
     expect(host.querySelector('.d1-navigationList')).toBeNull()
     expect(text(host)).toEqual(['UL', 'Info'])
-    expect(host.querySelector('.mock-item')?.getAttribute('aria-label')).toBe('User list')
+    expect(host.querySelector('.mock-item')?.getAttribute('aria-label')).toBe('UL, User list')
   })
 
   it('shows the additional menu through MotionAxis in the full view', async () => {

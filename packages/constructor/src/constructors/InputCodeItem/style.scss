@@ -17,6 +17,7 @@
   transition-duration: ui.v('d.sys.transitionDuration.standard');
 
   &::after {
+    @include ui.absolute;
     transition-property: border;
     transition-timing-function: inherit;
     transition-duration: inherit;

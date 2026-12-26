@@ -6,7 +6,7 @@
   "valueSection": "{ref.spacing.2}",
   "background-color": "{sys.palette.onSurface}",
   "background-opacity": "{sys.opacity.overlay}",
-  "border-radius": "50%",
+  "border-radius": "{sys.rounded.full}",
   "focus-visible": {
     "outline": "{outline.md}"
   },
@@ -28,7 +28,7 @@
       "width": "{ref.spacing.4px}",
       "background-color": "{sys.palette.onPrimary}",
       "background-opacity": "{sys.opacity.primary.high}",
-      "border-radius": "50%"
+      "border-radius": "{sys.rounded.full}"
     }
   },
   "#arrow": {
@@ -55,7 +55,7 @@
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.primary.high}",
     "after": {
-      "border-radius": "50%"
+      "border-radius": "{sys.rounded.full}"
     }
   },
   "#point": {
@@ -63,7 +63,7 @@
     "height": "{ref.spacing.12px}",
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "1",
-    "border-radius": "50%"
+    "border-radius": "{sys.rounded.full}"
   },
   "#dial": {
     "link|font": "{font.bodyMedium}",

@@ -4,6 +4,7 @@
   box-sizing: border-box;
   display: inline-flex;
   position: relative;
+  overflow: hidden;
   border-width: ui.v('??borderWidth', 1px);
   border-style: solid;
 

@@ -46,6 +46,12 @@ export class ScrollSticky extends DesignLogicAbstract<
   ScrollStickyProps,
   ScrollStickyConstructors
 > {
+  /** Scroll element reference / Ссылка на элемент прокрутки */
+  readonly scrollElement = shallowRef<HTMLDivElement>()
+
+  /** Flag coalescing multiple component updates within the same tick / Флаг объединения нескольких обновлений компонента в одном тике */
+  protected resizePending: boolean = false
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<ScrollStickyConstructors> = {
     scroll: {
@@ -98,7 +104,13 @@ export class ScrollSticky extends DesignLogicAbstract<
 
     if (getCurrentInstance()) {
       onUpdated(async () => {
+        if (this.resizePending) {
+          return
+        }
+
+        this.resizePending = true
         await nextTick()
+        this.resizePending = false
 
         if (
           this.isMounted.value
@@ -109,9 +121,6 @@ export class ScrollSticky extends DesignLogicAbstract<
       })
     }
   }
-
-  /** Scroll element reference / Ссылка на элемент прокрутки */
-  readonly scrollElement = shallowRef<HTMLDivElement>()
 
   /**
    * Recalculates the scroll width via the active scroll coordinator.

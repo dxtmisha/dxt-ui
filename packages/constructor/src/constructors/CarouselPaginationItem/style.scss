@@ -3,6 +3,7 @@
 @mixin mixinCarouselPaginationItem {
   @include ui.flexInlineCenter;
   box-sizing: border-box;
+  position: relative;
   flex-shrink: 0;
   margin: 0;
   padding: 0;
@@ -15,6 +16,12 @@
   transition-property: width, height, background-color, opacity, transform;
   transition-duration: ui.v('d.sys.transitionDuration.sm');
   transition-timing-function: ui.v('d.sys.transitionFunction.emphasized');
+
+  &::after {
+    content: ' ';
+    position: absolute;
+    inset: min(0px, calc(50% - #{ui.v('?ref.spacing.12px', 12px)}));
+  }
 
   &--scale {
     &--none {

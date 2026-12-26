@@ -91,6 +91,23 @@ export const dataTableHeaderSimple: Array<Record<string, any>> = [
 ]
 
 /**
+ * Proportional CSS Grid column widths for flex demo tables.
+ *
+ * Пропорциональная ширина колонок CSS Grid для демонстрационных флекс-таблиц.
+ */
+export const dataTableFlexColumnsWidth: Record<string, string | number> = {
+  id: 72,
+  name: '1.35fr',
+  status: 124,
+  role: '2.4fr',
+  email: '1.7fr',
+  age: 72,
+  country: 112,
+  city: '1.35fr',
+  salary: 108
+}
+
+/**
  * Column item attributes (such as alignment) for demo table.
  *
  * Атрибуты элементов колонок (такие как выравнивание) для демонстрационной таблицы.

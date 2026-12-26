@@ -28,6 +28,10 @@
     @include ui.flexX;
   }
 
+  &__actions {
+    flex-shrink: 0;
+  }
+
   &--appearance {
     &--list {
       @include ui.subclass('thumbnail') {

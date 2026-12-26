@@ -11,12 +11,13 @@
     "background-opacity": "{sys.opacity.scrim}"
   },
   "focus-visible": {
-    "outline": "{outline.md}",
-    "outline-offset": "calc(0px - {ref.spacing.1})"
+    "outline": "{outline.sm}",
+    "outline-offset": "calc(0px - {ref.spacing.2px})"
   },
   "disabled": {
     "#crop": {
       "border-width": "0"
     }
-  }
+  },
+  "@@palette": "{palette}"
 }

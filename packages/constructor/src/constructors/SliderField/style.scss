@@ -94,9 +94,9 @@
     margin-block-start: ui.v('??sliderMargin');
   }
 
-  &:not(&--vertical):has([class*='__mark']:not(:empty)) {
+  &:not(&--vertical):has(.#{ui.n('?slider__mark')}:not(:empty)) {
     @include ui.subclass('body') {
-      margin-block-end: 1.75rem;
+      margin-block-end: ui.v('??markMargin');
     }
   }
 }

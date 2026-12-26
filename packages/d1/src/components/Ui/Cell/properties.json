@@ -3,6 +3,8 @@
   "border-width": "{sys.spacing.outline}",
   "border-color": "{sys.palette.outline}",
   "border-opacity": "{sys.opacity.border}",
+  "gradient": "var(--sys-color)",
+  "gradient-opacity": "0",
   "gap": "{sys.spacing.md}",
   "#context": {
     "column-gap": "{sys.spacing.x}"
@@ -19,26 +21,21 @@
       "outline": "{outline.md}"
     },
     "focus": {
-      "gradient": "var(--sys-color)",
       "gradient-opacity": "{sys.opacity.focus}"
     },
     "hover": {
-      "gradient": "var(--sys-color)",
       "gradient-opacity": "{sys.opacity.hover}"
     },
     "active": {
-      "gradient": "var(--sys-color)",
       "gradient-opacity": "{sys.opacity.pressed}"
     }
   },
   "~dynamicHover": {
     "hover": {
-      "gradient": "var(--sys-color)",
       "gradient-opacity": "{sys.opacity.hover}"
     }
   },
   "focus": {
-    "gradient": "var(--sys-color)",
     "gradient-opacity": "{sys.opacity.focus}"
   },
   "selected": {
@@ -49,7 +46,7 @@
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.disabled}",
     "#caption": {
-      "color-opacity": "0"
+      "color-opacity": "{sys.opacity.surface.disabled}"
     },
     "#description": {
       "color-opacity": "{sys.opacity.surface.disabled}"
@@ -83,5 +80,6 @@
       "paddingY": "{sys.spacing.md}"
     },
     "none": {}
-  }
+  },
+  "@@palette": "{palette}"
 }

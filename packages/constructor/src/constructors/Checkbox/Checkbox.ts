@@ -1,6 +1,7 @@
 import type { Ref } from 'vue'
 import {
   type ConstrBind,
+  type ConstrClassObject,
   type ConstrEmit,
   type ConstrItems,
   type DesignComp,
@@ -324,6 +325,18 @@ export class Checkbox extends DesignLogicAbstract<
       ...(isFilledOrNumber(this.props.id) ? { id: String(this.props.id) } : {}),
       ...AriaStaticInclude.labelledby(this.callInstance('label', item => item.id)),
       ...AriaStaticInclude.describedby(describedBy || undefined)
+    }
+  }
+
+  /**
+   * Values for the class.
+   *
+   * Значения для класса.
+   * @returns classes values / значения классов
+   */
+  get classes(): ConstrClassObject {
+    return {
+      [this.naming.getStatusClass('readonly')]: Boolean(this.props.readonly)
     }
   }
 

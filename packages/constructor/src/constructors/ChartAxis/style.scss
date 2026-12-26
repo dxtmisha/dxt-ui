@@ -1,0 +1,95 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartAxis {
+  $this: &;
+
+  position: relative;
+  @include ui.color(ui.v('??color'));
+
+  &__measure {
+    opacity: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  &__labelShort {
+    display: var(--chart-compact-secondary, none);
+    @include ui.truncate;
+  }
+
+  &__label,
+  &__secondary {
+    display: var(--chart-compact-main, block);
+  }
+
+  &__item {
+    &:not(:first-child):not(:last-child) {
+      visibility: var(--chart-compact-visibility, visible);
+    }
+  }
+
+  &--axis {
+    &--x {
+      @include ui.flexX;
+
+      @include ui.subclass('item') {
+        &:not(:last-child):nth-child(2n) {
+          visibility: var(--chart-overcrowded-visibility, visible);
+        }
+      }
+
+      @include ui.subclass('measure') {
+        width: 0;
+      }
+
+      @include ui.subclass('value') {
+        position: absolute;
+        top: 0;
+        @include ui.left(ui.v('??sys.position', 0%));
+
+        @include ui.textAlign('center');
+        @include ui.translateX(var(--chart-compact-translate-x, -50%));
+      }
+
+      @include ui.subclass('item') {
+        &:first-child {
+          #{$this}__value {
+            @include ui.textAlign(var(--chart-compact-first-align, center));
+            @include ui.translateX(var(--chart-compact-first-translate-x, -50%));
+          }
+        }
+
+        &:last-child {
+          #{$this}__value {
+            @include ui.textAlign(var(--chart-compact-last-align, center));
+            @include ui.translateX(var(--chart-compact-last-translate-x, -50%));
+          }
+        }
+      }
+    }
+
+    &--y {
+      @include ui.flexY;
+
+      @include ui.subclass('measure') {
+        height: 0;
+        width: max-content;
+        @include ui.paddingX(ui.v('??paddingX', 0));
+      }
+
+      @include ui.subclass('value') {
+        @include ui.absoluteTop(ui.v('??sys.position', 0%));
+        z-index: 16;
+
+        width: max-content;
+        @include ui.paddingX(ui.v('??paddingX', 0));
+
+        @include ui.textAlign('right');
+        @include ui.backgroundColor(ui.v('??backgroundColor', transparent));
+        border-radius: ui.v('??borderRadius', 0);
+
+        @include ui.translateY(var(--chart-compact-translate-y, -50%));
+      }
+    }
+  }
+}

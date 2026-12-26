@@ -1,0 +1,57 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import {
+  inArray,
+  type ConstrClasses,
+  type ConstrStyles
+} from '@dxtmisha/functional'
+import {
+  ChartSeriesBarDesign,
+  type ChartSeriesBarEmits,
+  type ChartSeriesBarSlots
+} from '@dxtmisha/constructor/ChartSeriesBar'
+
+import { defaults, type ChartSeriesBarProps, propsValues } from './props'
+import './styleToken.scss'
+
+defineOptions({
+  name: 'D1ChartSeriesBar',
+  inheritAttrs: false
+})
+
+const emits = defineEmits<ChartSeriesBarEmits>()
+const props = withDefaults(defineProps<ChartSeriesBarProps>(), defaults)
+
+const classesToken = computed<ConstrClasses>(() => ({
+  main: {
+    // :classes-values [!] System label / Системная метка
+    'd1-chartSeriesBar': true,
+    [`d1-chartSeriesBar--variant--${props.variant}`]: inArray(propsValues.variant, props.variant),
+    'd1-chartSeriesBar--isStacked': props.isStacked,
+    'd1-chartSeriesBar--groupBar': props.groupBar,
+    'd1-chartSeriesBar--parry': props.parry,
+    [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
+    // :classes-values [!] System label / Системная метка
+  }
+}))
+const stylesToken = computed<ConstrStyles>(() => ({
+  // :styles-values [!] System label / Системная метка
+  // :styles-values [!] System label / Системная метка
+}))
+
+const design = new ChartSeriesBarDesign(
+  'd1.chartSeriesBar',
+  props,
+  {
+    emits,
+    classes: classesToken,
+    styles: stylesToken
+  }
+)
+
+const render = design.render()
+
+defineRender(render)
+defineSlots<ChartSeriesBarSlots>()
+defineExpose(design.expose())
+</script>

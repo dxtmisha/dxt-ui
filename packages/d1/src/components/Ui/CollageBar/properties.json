@@ -18,9 +18,9 @@
     "~top": {
       "paddingX": "{sys.spacing.xs}",
       "paddingY": "{sys.spacing.x}",
-      "color": "{ref.palette.slate.50}",
+      "color": "{sys.palette.onPrimary}",
       "color-opacity": "{sys.opacity.primary.high}",
-      "background-color": "{ref.palette.slate.950}",
+      "background-color": "{sys.palette.scrim}",
       "background-opacity": "{sys.opacity.scrim}",
       "backdrop-filter": "{sys.blur.md}",
       "#description": {
@@ -30,9 +30,9 @@
     "~bottom": {
       "paddingX": "{sys.spacing.xs}",
       "paddingY": "{sys.spacing.x}",
-      "color": "{ref.palette.slate.50}",
+      "color": "{sys.palette.onPrimary}",
       "color-opacity": "{sys.opacity.primary.high}",
-      "background-color": "{ref.palette.slate.950}",
+      "background-color": "{sys.palette.scrim}",
       "background-opacity": "{sys.opacity.scrim}",
       "backdrop-filter": "{sys.blur.md}",
       "#description": {
@@ -41,7 +41,7 @@
     }
   },
   "~selected": {
-    "color": "{sys.palette.primaryVariant}",
+    "palette-color": "{sys.palette.primaryVariant}",
     "color-opacity": "{sys.opacity.primary.high}",
     "~position": {
       "~top": {

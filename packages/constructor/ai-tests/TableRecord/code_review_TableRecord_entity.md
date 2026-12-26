@@ -37,6 +37,7 @@
 4. **`TableRecordDesign.tsx:58, 98-154` — `P2` (Project Rules & Ordering):** Параметр `args` переименован в `parameters`; методы упорядочены `initClasses → initExpose → initRender → initStyles`.
 5. **`TableRecordInclude.ts:44-45, 95-115` — `P2` (Performance & Typing):** Добавлено `protected override readonly hasInitElement: boolean = false` (исключён лишний общий `ref` на каждой строке таблицы); удалено избыточное приведение `as Record<string, unknown>`.
 6. **`__tests__/TableRecord.unit.test.ts`, `__tests__/TableRecord.test.ts`, `__tests__/TableRecordInclude.test.ts` — Tests:** Обновлена проверка отсутствия ключа `data-key` в `binds` и добавлены регрессионные тесты для внешнего `data-key`, явного `scope="colgroup"` / `scope="rowgroup"`, `null`-прототипов и `ref === null` в `renderRecord` (`33/33` ✅).
+7. **`TableRecord.ts` — `P2` (WAI-ARIA & Performance, 2026-12-26):** Добавлено кэширование `lastVisibleColumn = computed(...)` вместо повторного вызова `getLastVisibleColumn()` на каждую колонку, а также проброс `isFoot: true` в `tableHeaderItem` при `props.isFoot`.
 
 ## 3. Detailed Findings & Bugs
 

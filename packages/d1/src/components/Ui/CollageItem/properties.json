@@ -10,7 +10,7 @@
     }
   },
   "#icon": {
-    "color": "{ref.palette.white.50}"
+    "color": "{sys.palette.onPrimary}"
   },
   "~focus": {
     "#body": {
@@ -23,7 +23,7 @@
   "~selected": {
     "#body": {
       "after": {
-        "background-color": "{ref.palette.slate.950}",
+        "background-color": "{sys.palette.scrim}",
         "background-opacity": "{sys.opacity.scrim}"
       }
     }

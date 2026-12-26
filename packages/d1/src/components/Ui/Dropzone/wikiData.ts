@@ -6,6 +6,7 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'accept', type: 'string' },
+  { name: 'blur', type: 'boolean' },
   { name: 'description', type: 'string | number' },
   { name: 'descriptionId', type: 'string' },
   { name: 'disabled', type: 'boolean' },
@@ -24,6 +25,7 @@ const propsNames: StorybookProps = [
   { name: 'multiple', type: 'boolean' },
   { name: 'onUpdate:files', type: 'ModelUpdateHandler<FileList > | undefined' },
   { name: 'onUpdate:modelFiles', type: 'ModelUpdateHandler<FileList > | undefined' },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'readonly', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
   { name: 'textDropzone', type: 'TextValue' }

@@ -1,0 +1,38 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartLegend {
+  @include ui.flexX;
+  flex-wrap: wrap;
+  gap: ui.v('??gap', 8px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  @include ui.paddingY(ui.v('??paddingY', 8px));
+
+  &__item {
+    @include ui.flexX;
+    gap: ui.v('??itemGap', 8px);
+    @include ui.paddingLeft(ui.v('??itemPaddingStart', 8px));
+    @include ui.paddingRight(ui.v('??itemPaddingEnd', 8px));
+    @include ui.paddingY(ui.v('??itemPaddingY', 4px));
+    cursor: pointer;
+
+    @include ui.mediaForcedColors {
+      color: CanvasText;
+    }
+  }
+
+  &__color {
+    flex-shrink: 0;
+    @include ui.circle(ui.v('??colorSize', 8px));
+    @include ui.paletteBackground(ui.v('sys-palette-var'));
+
+    @include ui.mediaForcedColors {
+      background-color: Highlight;
+    }
+  }
+
+  &__label {
+    @include ui.truncate;
+  }
+}

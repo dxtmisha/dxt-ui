@@ -1,0 +1,54 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartBarSimple;
+
+@include ui.initDesignBasic('d1.chartBarSimple') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartBarSimple.mixinChartBarSimple;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartBarSimple-height: var(--d1-ref-spacing-64);
+    --d1-chartBarSimple-gap: var(--d1-sys-spacing-xs);
+    --d1-chartBarSimple-itemGap: var(--d1-sys-spacing-x);
+    --d1-chartBarSimple-minHeight: var(--d1-sys-spacing-size-xs);
+    --d1-chartBarSimple-barRadius: var(--d1-sys-rounded-lg);
+    --d1-chartBarSimple-barBackground: var(--d1-sys-palette-primary);
+    --d1-chartBarSimple-labelBackground: var(--d1-sys-palette-surface);
+    --d1-chartBarSimple-labelPaddingX: var(--d1-sys-spacing-x);
+    --d1-chartBarSimple-labelRadius: var(--d1-sys-rounded-full);
+    
+    &__labelValue {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__bar {
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

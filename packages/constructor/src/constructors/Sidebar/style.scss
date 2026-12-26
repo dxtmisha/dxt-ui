@@ -1,0 +1,108 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+// The variables `--sys-sidebar-*` are set by the adaptive classes of the theme, the defaults describe the hidden panel.
+// The color of the backdrop belongs to the theme
+@mixin mixinSidebar {
+  box-sizing: border-box;
+  display: flex;
+
+  position: var(--sys-sidebar-position, fixed);
+  inset: 0;
+  z-index: var(--sys-sidebar-index, #{ui.v('??index', 1000)});
+
+  flex: 0 0 auto;
+  visibility: var(--sys-sidebar-visibility, hidden);
+
+  // The closing panel stays visible until it leaves the screen.
+  // Transitions are switched on by opening and closing, so a change of the screen is instant
+  transition: visibility 0s linear ui.v('d.sys.transitionDuration.md.close');
+  transition-property: none;
+
+  &__backdrop {
+    display: var(--sys-sidebar-backdrop, block);
+    position: absolute;
+    inset: 0;
+
+    opacity: 0;
+    transition: opacity #{ui.v('d.sys.transitionDuration.md.close')} #{ui.v('d.sys.transitionFunction.linear')};
+    transition-property: none;
+  }
+
+  &__panel {
+    box-sizing: border-box;
+    position: relative;
+
+    // The width comes from the content of the panel, it does not exceed the screen
+    max-width: 100%;
+    height: 100%;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+
+    // The side and the direction of the page give the sign of the shift beyond the screen
+    translate: calc(var(--sys-sidebar-shift, 100%) * var(--sys-sidebar-side, -1) * var(--d-dir, 1)) 0;
+
+    transition-property: none;
+    // The closing panel accelerates away and takes less time than the opening one
+    transition-duration: ui.v('d.sys.transitionDuration.md.close');
+    transition-timing-function: ui.v('d.sys.transitionFunction.acceleration');
+  }
+
+  // The root holds the focus of the panel without focusable content
+  &:focus {
+    outline: none;
+  }
+
+  &--animated {
+    transition-property: visibility;
+  }
+
+  &--animated &__backdrop {
+    transition-property: opacity;
+  }
+
+  &--animated &__panel {
+    transition-property: translate;
+  }
+
+  // The page does not scroll behind the panel which covers it
+  $sidebar: &;
+
+  @at-root {
+    html:has(#{$sidebar}[aria-modal='true']),
+    body[data-scroll='scroll']:has(#{$sidebar}[aria-modal='true']) {
+      overflow-y: hidden;
+      @include ui.paddingRight(var(--sys-scrollbar-offset, 0px));
+    }
+  }
+
+  &--side--right {
+    --sys-sidebar-side: 1;
+
+    justify-content: flex-end;
+  }
+
+  &--open {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  &--open &__backdrop {
+    opacity: 1;
+    transition-duration: ui.v('d.sys.transitionDuration.md.open');
+  }
+
+  &--open &__panel {
+    translate: 0 0;
+    transition-duration: ui.v('d.sys.transitionDuration.md.open');
+    transition-timing-function: ui.v('d.sys.transitionFunction.deceleration');
+  }
+
+  @include ui.mediaPrefersReducedMotion {
+    transition-delay: 0s;
+
+    &__backdrop,
+    &__panel {
+      transition-duration: 0.1ms !important;
+    }
+  }
+}

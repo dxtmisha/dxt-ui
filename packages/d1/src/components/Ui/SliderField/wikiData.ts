@@ -5,7 +5,10 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
+  { name: 'ariaDescribedby', type: 'string' },
+  { name: 'ariaInvalid', type: 'boolean' },
   { name: 'ariaLabel', type: 'string' },
+  { name: 'ariaLabelledby', type: 'string' },
   { name: 'counter', type: 'string | number' },
   { name: 'counterId', type: 'string' },
   { name: 'counterShow', type: 'boolean' },
@@ -49,6 +52,7 @@ const propsNames: StorybookProps = [
   { name: 'name', type: 'string' },
   { name: 'onUpdate:modelValue', type: 'ModelUpdateHandler<SliderValueType>' },
   { name: 'onUpdate:value', type: 'ModelUpdateHandler<SliderValueType>' },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'placeholder', type: 'string' },
   { name: 'readonly', type: 'boolean' },
   { name: 'required', type: 'boolean' },

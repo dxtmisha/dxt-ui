@@ -13,11 +13,11 @@
   & {
     &--height {
       &--xs {
-        --d1-textareaAutosize-minHeight: var(--d1-ot-spacing-16);
+        --d1-textareaAutosize-minHeight: var(--d1-ref-spacing-16);
       }
       
       &--sm {
-        --d1-textareaAutosize-minHeight: var(--d1-ot-spacing-24);
+        --d1-textareaAutosize-minHeight: var(--d1-ref-spacing-24);
       }
       
       &--md {

@@ -20,7 +20,14 @@ import {
 } from '../../media/data/dataTable'
 
 const { eventName, onEvent } = useDemoEvent()
-const { count, records, setCount, generateRecords } = useDemoTableRecords(24)
+const { count, records, variableHeight, setCount, toggleVariableHeight, generateRecords } = useDemoTableRecords(24)
+const {
+  count: largeCount,
+  records: largeRecords,
+  variableHeight: largeVariableHeight,
+  setCount: setLargeCount,
+  toggleVariableHeight: toggleLargeVariableHeight
+} = useDemoTableRecords(10000, true)
 
 const basicList = generateRecords(6)
 const paginationList = generateRecords(20)
@@ -225,6 +232,13 @@ const slotsList = [
 // 9. Skeleton
 const isSkeletonActive = ref<boolean>(true)
 
+// 10. Virtualization Controls
+const virtualInitialCount = ref<number>(40)
+const virtualThreshold = ref<number>(64)
+const virtualMinCount = ref<number>(12)
+const virtualOverscan = ref<number>(640)
+const virtualChunkSize = ref<number>(6)
+
 // 10. Boundary, Empty List & Lifecycle
 const isMountedDemo = ref<boolean>(true)
 const isShowEmptyList = ref<boolean>(false)
@@ -422,6 +436,10 @@ const activeBoundaryList = computed(() => (
           <D1Button label="8 Records" @click="setCount(8)"/>
           <D1Button label="24 Records" @click="setCount(24)"/>
           <D1Button label="48 Records" @click="setCount(48)"/>
+          <D1Button label="1,000 Records" @click="setCount(1000)"/>
+          <D1Button label="10,000 Records" @click="setCount(10000)"/>
+          <D1Button label="25,000 Records" @click="setCount(25000)"/>
+          <D1Button label="Toggle Variable Heights" @click="toggleVariableHeight"/>
           <D1Button label="Toggle Header Top" @click="isHeaderTop = !isHeaderTop"/>
           <D1Button label="Toggle Sticky Scrollbar" @click="isStickyScrollBottom = !isStickyScrollBottom"/>
           <D1Button label="Toggle Sticky Top Row" @click="isStickyTopRow = !isStickyTopRow"/>
@@ -429,6 +447,7 @@ const activeBoundaryList = computed(() => (
         </DemoFlex>
         <DemoFlex>
           <DemoValue label="Records" :value="count"/>
+          <DemoValue label="Variable Heights" :value="variableHeight"/>
           <DemoValue label="headerTop" :value="isHeaderTop"/>
           <DemoValue label="stickyScrollBottom" :value="isStickyScrollBottom"/>
           <DemoValue label="stickyTop" :value="stickyTopKeys ?? 'none'"/>
@@ -588,6 +607,54 @@ const activeBoundaryList = computed(() => (
             :table-item-attrs="boundaryItemAttrs"
           />
         </DemoBox>
+      </D1Group>
+
+      <D1Group label="Large Dataset Virtualization (10,000 Records)">
+        <DemoFlex align="center">
+          <D1Button label="10,000 Records" @click="setLargeCount(10000)"/>
+          <D1Button label="25,000 Records" @click="setLargeCount(25000)"/>
+          <D1Button label="Toggle Variable Heights" @click="toggleLargeVariableHeight"/>
+        </DemoFlex>
+        <DemoFlex align="center">
+          <D1Button label="Initial: 40" @click="virtualInitialCount = 40"/>
+          <D1Button label="Initial: 80" @click="virtualInitialCount = 80"/>
+          <D1Button label="Initial: 120" @click="virtualInitialCount = 120"/>
+          <D1Button label="Threshold: 64" @click="virtualThreshold = 64"/>
+          <D1Button label="Threshold: 200" @click="virtualThreshold = 200"/>
+          <D1Button label="Min: 12" @click="virtualMinCount = 12"/>
+          <D1Button label="Min: 24" @click="virtualMinCount = 24"/>
+          <D1Button label="Overscan: 640" @click="virtualOverscan = 640"/>
+          <D1Button label="Overscan: 1200" @click="virtualOverscan = 1200"/>
+          <D1Button label="Chunk: 6" @click="virtualChunkSize = 6"/>
+          <D1Button label="Chunk: 12" @click="virtualChunkSize = 12"/>
+        </DemoFlex>
+        <DemoFlex>
+          <DemoValue label="Records" :value="largeCount"/>
+          <DemoValue label="Variable Heights" :value="largeVariableHeight"/>
+          <DemoValue label="Initial Count" :value="virtualInitialCount"/>
+          <DemoValue label="Threshold" :value="virtualThreshold"/>
+          <DemoValue label="Min Count" :value="virtualMinCount"/>
+          <DemoValue label="Overscan" :value="virtualOverscan"/>
+          <DemoValue label="Chunk Size" :value="virtualChunkSize"/>
+        </DemoFlex>
+        <D1Table
+          key-value="id"
+          :columns="dataTableColumns"
+          :header="dataTableHeaderMulti"
+          :list="largeRecords"
+          :sticky-top="['1']"
+          :sticky-left="['id', 'name']"
+          :default-height="48"
+          :table-item-column-attrs="dataTableItemColumnAttrs"
+          :virtual-initial-count="virtualInitialCount"
+          :virtual-threshold="virtualThreshold"
+          :virtual-min-count="virtualMinCount"
+          :virtual-overscan="virtualOverscan"
+          :virtual-chunk-size="virtualChunkSize"
+          header-top
+          lazy
+          sticky-scroll-bottom
+        />
       </D1Group>
     </D1Section>
   </D1Page>

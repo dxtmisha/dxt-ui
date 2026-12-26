@@ -9,7 +9,7 @@ import type { NavigationPanelState } from './NavigationPanelState'
 const NAVIGATION_PANEL_ITEM_SELECTOR = '[data-value]'
 
 /** Selector of the selected menu item / Селектор выбранного пункта меню */
-const NAVIGATION_PANEL_SELECTED_SELECTOR = '[data-value][aria-selected="true"]'
+const NAVIGATION_PANEL_SELECTED_SELECTOR = '[data-value][aria-selected="true"], [data-value][aria-current="page"], [data-value][class*="--selected"]'
 
 /** Positions of the menu lists in the panel / Положения списков меню в панели */
 const NAVIGATION_PANEL_POSITIONS = ['top', 'bottom']

@@ -1,0 +1,102 @@
+import { computed } from 'vue'
+
+import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
+import type { ChartSeriesLinePointItem } from './basicTypes'
+import type { ChartSeriesLinePath } from './ChartSeriesLinePath'
+import type { ChartSeriesLineProps } from './props'
+
+/**
+ * Computes rendered SVG circle point items and focus states for ChartSeriesLine.
+ *
+ * Вычисляет элементы точек SVG-окружностей и состояние фокуса для ChartSeriesLine.
+ */
+export class ChartSeriesLinePoints {
+  /**
+   * Constructor for ChartSeriesLinePoints.
+   *
+   * Конструктор для ChartSeriesLinePoints.
+   * @param props component properties / свойства компонента
+   * @param context lazy getter for ChartContextInclude / ленивый геттер для ChartContextInclude
+   * @param path lazy getter for ChartSeriesLinePath / ленивый геттер для ChartSeriesLinePath
+   */
+  constructor(
+    protected readonly props: Readonly<ChartSeriesLineProps>,
+    protected readonly context: () => ChartContextInclude,
+    protected readonly path: () => ChartSeriesLinePath
+  ) {}
+
+  /** Base circle radius scaled by resolution factor / Базовый радиус точки с учётом множителя */
+  readonly radius = computed<number>(() => 4 / this.context().getFactor())
+
+  /** Highlighted/focused circle radius scaled by resolution factor / Увеличенный радиус выделенной точки */
+  readonly focusRadius = computed<number>(() => 6 / this.context().getFactor())
+
+  /** Stroke width scaled by line size and resolution factor / Толщина обводки точки */
+  readonly strokeWidth = computed<number>(() => {
+    const factor = this.context().getFactor()
+
+    switch (this.props.lineSize) {
+      case 'lg':
+      case 'xl':
+        return 2.5 / factor
+      default:
+        return 1.5 / factor
+    }
+  })
+
+  /** Computed list of SVG point items / Вычисляемый список точек SVG */
+  readonly items = computed<ChartSeriesLinePointItem[]>(() => {
+    const showMode = this.path().getShowPoint()
+
+    if (showMode === 'none') {
+      return []
+    }
+
+    const list = this.path().points.value
+    const seriesName = this.props.name ?? 'line'
+    const activeFocus = this.props.focusIndex ?? this.context().getFocusIndex(seriesName)
+
+    return list.map((point, index) => ({
+      key: `${seriesName}-point-${index}`,
+      cx: point.valueX,
+      cy: point.valueY,
+      percentX: point.percentX,
+      percentY: point.percentY,
+      isFocus: activeFocus === index,
+      isVisible: this.isIndexVisible(index, list.length, showMode)
+    }))
+  })
+
+  /**
+   * Checks whether a point index is visible for the given show mode.
+   *
+   * Проверяет, видима ли точка с указанным индексом в текущем режиме отображения.
+   * @param index point index / индекс точки
+   * @param length total number of points / общее число точек
+   * @param showMode visibility mode / режим отображения
+   * @returns true if visible / true, если точка видима
+   */
+  protected isIndexVisible(
+    index: number,
+    length: number,
+    showMode: string
+  ): boolean {
+    if (showMode === 'all') {
+      return true
+    }
+
+    if (showMode === 'edge') {
+      return index === 0 || index === length - 1
+    }
+
+    if (showMode === 'start') {
+      return index === 0
+    }
+
+    if (showMode === 'end') {
+      return index === length - 1
+    }
+
+    return false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "index": {
+    "_type": "var"
+  },
+  "#backdrop": {},
+  "#panel": {},
+  "~side": {
+    "~left": {},
+    "~right": {},
+    "_default": "left"
+  },
+  "~adaptive": {
+    "~staticAlways": {
+      "=sys-sidebar-static": "1",
+      "=sys-sidebar-position": "static",
+      "=sys-sidebar-visibility": "visible",
+      "=sys-sidebar-shift": "0px",
+      "=sys-sidebar-backdrop": "none",
+      "=sys-sidebar-index": "auto"
+    },
+    "group|static": {
+      "link|static": "{??adaptive.staticAlways}",
+      "_type": "media-group"
+    }
+  },
+  "container": {
+    "group|static": {
+      "link|static": "{??adaptive.staticAlways}",
+      "_type": "container-group"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "backgroundColor": {
+    "_type": "var"
+  },
+  "borderRadius": {
+    "_type": "var"
+  },
+  "boxShadow": {
+    "_type": "var"
+  },
+  "paddingX": {
+    "_type": "var"
+  },
+  "paddingY": {
+    "_type": "var"
+  },
+  "offset": {
+    "_type": "var"
+  },
+  "gap": {
+    "_type": "var"
+  },
+  "pointSize": {
+    "_type": "var"
+  },
+  "#body": {},
+  "#item": {},
+  "#point": {},
+  "#label": {}
+}

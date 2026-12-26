@@ -1,0 +1,22 @@
+{
+  "color": {
+    "_type": "var"
+  },
+  "labelColor": {
+    "_type": "var"
+  },
+  "labelBackground": {
+    "_type": "var"
+  },
+  "angleSize": {
+    "_type": "var"
+  },
+  "paddingLeft": {
+    "_type": "var"
+  },
+  "borderRadius": {
+    "_type": "var"
+  },
+  "#item": {},
+  "#label": {}
+}

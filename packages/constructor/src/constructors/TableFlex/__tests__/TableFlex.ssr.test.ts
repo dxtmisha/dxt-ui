@@ -60,6 +60,7 @@ const SsrTableFlexHeaderItemComponent = defineComponent({
     description: [String, Number],
     tag: String,
     scope: String,
+    isFoot: Boolean,
     colspan: [String, Number],
     rowspan: [String, Number],
     index: [String, Number],
@@ -223,6 +224,7 @@ describe('TableFlex (SSR)', () => {
     expect(emptyHtml).toContain('d1-tableFlex__table')
     expect(emptyHtml).not.toContain('<table')
     expect(emptyHtml).not.toContain('<colgroup')
+    expect(emptyHtml).not.toContain('--d1-tableFlex-sys-columns')
 
     const fullProps: TableFlexProps = {
       caption: 'SSR Flex Table',
@@ -273,6 +275,7 @@ describe('TableFlex (SSR)', () => {
     expect(firstRender).toContain('SSR Flex Table')
     expect(firstRender).toContain('d1-tableFlexRecord--lazy--visible')
     expect(firstRender).not.toContain('d1-tableFlexRecord--lazy--hidden')
+    expect(firstRender).toContain('--d1-tableFlex-sys-columns:80px 200px 120px')
     expect(firstRender).toContain('--d1-tableFlexRecord-sys-minHeight:48px')
     expect(firstRender).toContain('data-key="1"')
     expect(firstRender).toContain('aria-selected="true"')
@@ -284,6 +287,14 @@ describe('TableFlex (SSR)', () => {
     expect(firstRender).toContain('ssr-foot-total')
     expect(firstRender).toContain('SUM:500')
     expect(firstRender.indexOf('Nguyễn')).toBeLessThan(firstRender.indexOf('Привет'))
+
+    // Footer cells must not carry aria-sort or role="columnheader" even when table is sorted
+    const footStart = firstRender.indexOf('d1-tableFlex__foot')
+    expect(footStart).toBeGreaterThan(-1)
+    const footSlice = firstRender.slice(footStart)
+    expect(footSlice).not.toContain('aria-sort')
+    expect(footSlice).not.toContain('role="columnheader"')
+    expect(footSlice).toContain('role="cell"')
   })
 
   it('should render filtered, paginated, and slotted TableFlex cleanly in SSR with request isolation', async () => {
@@ -365,5 +376,46 @@ describe('TableFlex (SSR)', () => {
     } finally {
       resetGetElementId()
     }
+  })
+
+  it('should window 10,000 flex rows deterministically in Node SSR with div[data-table-spacer]', async () => {
+    const largeList = Array.from({ length: 10000 }, (_, index) => ({
+      id: index + 1,
+      name: `Flex SSR ${index + 1}`
+    }))
+
+    const html = await renderTableFlexToString({
+      keyValue: 'id',
+      columns: ['id', 'name'],
+      header: { id: 'ID', name: 'Name' },
+      list: largeList,
+      lazy: true,
+      defaultHeight: 50,
+      stickyScrollBottom: true
+    })
+
+    expect(html).toContain('Flex SSR 1')
+    expect(html).toContain('Flex SSR 40')
+    expect(html).not.toContain('Flex SSR 41')
+    expect(html).toContain('data-table-spacer="bottom"')
+    expect(html).toContain(`height:${(10000 - 40) * 50}px`)
+  })
+
+  it('should render merged multi-row header spans and --d1-tableFlex-sys-columnsCount in Node SSR', async () => {
+    const html = await renderTableFlexToString({
+      header: [
+        { id: { label: 'ID', rowspan: 2 }, name: { label: 'Profile', colspan: 2 }, role: '*none' },
+        { id: '*none', name: 'Name', role: 'Role' }
+      ],
+      list: [{ id: 1, name: 'Alice', role: 'Engineer' }],
+      lazy: false,
+      stickyScrollBottom: false
+    })
+
+    expect(html).toContain('--d1-tableFlex-sys-columnsCount:3')
+    expect(html).toContain('data-rowspan="2"')
+    expect(html).toContain('aria-rowspan="2"')
+    expect(html).toContain('data-colspan="2"')
+    expect(html).toContain('aria-colspan="2"')
   })
 })

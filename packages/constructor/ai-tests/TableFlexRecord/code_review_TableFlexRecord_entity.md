@@ -38,6 +38,7 @@
 5. **`TableFlexRecordLazy.ts:242-260` — `P2` (Bugs & Edge Cases):** В `getMinHeight()` добавлены `isString(defaultHeight)` и `Number.isFinite(numericHeight)` (исключает `'Infinitypx'`, `'[object Object]'`, `'true'`).
 6. **`style.scss:17` — `P3` (Formatting):** Добавлен завершающий перевод строки в конце файла.
 7. **`__tests__/*.test.ts` — Tests:** Расширены тесты во всех четырёх тестовых файлах (`40 → 45` тестов), включая `toStrictEqual({ role: 'row' })` для контроля отсутствия `'data-key': undefined`, `isHeader`/`isFoot`/`stickyTop`, динамическое переключение `stickyTop` в интеграционном и unit-тестах, мутацию `cell.stickyTop` на месте, смену `columns`, прототипные/null-proto кейсы, spy на однократный вызов `isStickyTop()`, переполнение `defaultHeight` и SSR-рендер `stickyTop`-строки (`45/45` ✅).
+8. **`props.ts` — `P2` (Deduplication, регрессия 2026-12-26):** Удалены дублирующие объявления `lazy?: boolean` и `defaultHeight?: string | number` из `TableFlexRecordPropsBasic` — оба поля уже наследуются от `TableRecordPropsBasic` (`defaultsTableFlexRecord.lazy = true` сохранён).
 
 ## 3. Detailed Findings & Bugs
 

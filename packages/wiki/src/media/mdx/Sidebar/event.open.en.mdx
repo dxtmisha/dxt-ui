@@ -1,0 +1,14 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `update:open`
+
+Triggered when the panel asks to be opened or closed: by the backdrop, the Escape key, the slot methods or the exposed methods. The same value is also sent as `update:modelOpen`.
+
+**Parameters:**
+
+- `value: boolean` — requested open state
+
+<Source
+    code={`<Sidebar :open="open" @update:open="value => open = value"/>`}
+    language="html"
+/>

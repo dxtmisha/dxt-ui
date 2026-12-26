@@ -40,6 +40,9 @@
     }
     
     &__tooltip {
+      min-width: var(--d1-sys-spacing-size-sm);
+      min-height: var(--d1-sys-spacing-size-sm);
+      
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
     }
     

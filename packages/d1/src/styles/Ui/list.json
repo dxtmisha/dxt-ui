@@ -8384,6 +8384,365 @@
           }
         }
       },
+      "chart": {
+        "name": "d1-chart",
+        "type": "component",
+        "value": {
+          "height": {
+            "name": "--d1-chart-height",
+            "type": "var",
+            "value": "{ref.spacing.64}"
+          },
+          "topHeight": {
+            "name": "--d1-chart-topHeight",
+            "type": "var",
+            "value": "{sys.spacing.md}"
+          },
+          "columnGap": {
+            "name": "--d1-chart-columnGap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "rowGap": {
+            "name": "--d1-chart-rowGap",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "borderColor": {
+            "name": "--d1-chart-borderColor",
+            "type": "var",
+            "value": "{sys.palette.primary}"
+          },
+          "borderWidth": {
+            "name": "--d1-chart-borderWidth",
+            "type": "var",
+            "value": "{sys.spacing.outline}"
+          }
+        }
+      },
+      "chartAxis": {
+        "name": "d1-chartAxis",
+        "type": "component",
+        "value": {
+          "color": {
+            "name": "--d1-chartAxis-color",
+            "type": "var",
+            "value": "{sys.palette.onSurface}"
+          },
+          "backgroundColor": {
+            "name": "--d1-chartAxis-backgroundColor",
+            "type": "var",
+            "value": "{sys.palette.surface}"
+          },
+          "paddingX": {
+            "name": "--d1-chartAxis-paddingX",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "borderRadius": {
+            "name": "--d1-chartAxis-borderRadius",
+            "type": "var",
+            "value": "{sys.rounded.xs}"
+          }
+        }
+      },
+      "chartBarSimple": {
+        "name": "d1-chartBarSimple",
+        "type": "component",
+        "value": {
+          "height": {
+            "name": "--d1-chartBarSimple-height",
+            "type": "var",
+            "value": "{ref.spacing.64}"
+          },
+          "gap": {
+            "name": "--d1-chartBarSimple-gap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "itemGap": {
+            "name": "--d1-chartBarSimple-itemGap",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "minHeight": {
+            "name": "--d1-chartBarSimple-minHeight",
+            "type": "var",
+            "value": "{sys.spacing.size.xs}"
+          },
+          "barRadius": {
+            "name": "--d1-chartBarSimple-barRadius",
+            "type": "var",
+            "value": "{sys.rounded.lg}"
+          },
+          "barBackground": {
+            "name": "--d1-chartBarSimple-barBackground",
+            "type": "var",
+            "value": "{sys.palette.primary}"
+          },
+          "labelBackground": {
+            "name": "--d1-chartBarSimple-labelBackground",
+            "type": "var",
+            "value": "{sys.palette.surface}"
+          },
+          "labelPaddingX": {
+            "name": "--d1-chartBarSimple-labelPaddingX",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "labelRadius": {
+            "name": "--d1-chartBarSimple-labelRadius",
+            "type": "var",
+            "value": "{sys.rounded.full}"
+          }
+        }
+      },
+      "chartGrid": {
+        "name": "d1-chartGrid",
+        "type": "component",
+        "value": {
+          "strokeColor": {
+            "name": "--d1-chartGrid-strokeColor",
+            "type": "var",
+            "value": "{sys.palette.onSurface}"
+          },
+          "strokeOpacity": {
+            "name": "--d1-chartGrid-strokeOpacity",
+            "type": "var",
+            "value": "{sys.opacity.border}"
+          },
+          "borderColor": {
+            "name": "--d1-chartGrid-borderColor",
+            "type": "var",
+            "value": "{sys.palette.outline}"
+          },
+          "borderWidth": {
+            "name": "--d1-chartGrid-borderWidth",
+            "type": "var",
+            "value": "{sys.spacing.outline}"
+          }
+        }
+      },
+      "chartLegend": {
+        "name": "d1-chartLegend",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-chartLegend-gap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "paddingY": {
+            "name": "--d1-chartLegend-paddingY",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "itemGap": {
+            "name": "--d1-chartLegend-itemGap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "itemPaddingStart": {
+            "name": "--d1-chartLegend-itemPaddingStart",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "itemPaddingEnd": {
+            "name": "--d1-chartLegend-itemPaddingEnd",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "itemPaddingY": {
+            "name": "--d1-chartLegend-itemPaddingY",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "colorSize": {
+            "name": "--d1-chartLegend-colorSize",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          }
+        }
+      },
+      "chartReferenceLine": {
+        "name": "d1-chartReferenceLine",
+        "type": "component",
+        "value": {
+          "color": {
+            "name": "--d1-chartReferenceLine-color",
+            "type": "var",
+            "value": "{sys.palette.primary}"
+          },
+          "labelColor": {
+            "name": "--d1-chartReferenceLine-labelColor",
+            "type": "var",
+            "value": "{sys.palette.onPrimary}"
+          },
+          "angleSize": {
+            "name": "--d1-chartReferenceLine-angleSize",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "paddingLeft": {
+            "name": "--d1-chartReferenceLine-paddingLeft",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "borderRadius": {
+            "name": "--d1-chartReferenceLine-borderRadius",
+            "type": "var",
+            "value": "{sys.rounded.xs}"
+          }
+        }
+      },
+      "chartSeriesBar": {
+        "name": "d1-chartSeriesBar",
+        "type": "component",
+        "value": {
+          "color": {
+            "name": "--d1-chartSeriesBar-color",
+            "type": "var",
+            "value": "{sys.palette.primary}"
+          },
+          "gap": {
+            "name": "--d1-chartSeriesBar-gap",
+            "type": "var",
+            "value": "{sys.spacing.md}"
+          },
+          "itemGap": {
+            "name": "--d1-chartSeriesBar-itemGap",
+            "type": "var",
+            "value": "{ref.spacing.2px}"
+          },
+          "borderRadius": {
+            "name": "--d1-chartSeriesBar-borderRadius",
+            "type": "var",
+            "value": "{sys.rounded.sm}"
+          },
+          "parryInset": {
+            "name": "--d1-chartSeriesBar-parryInset",
+            "type": "var",
+            "value": "{ref.spacing.2px}"
+          },
+          "labelBackground": {
+            "name": "--d1-chartSeriesBar-labelBackground",
+            "type": "var",
+            "value": "{sys.palette.surface}"
+          },
+          "labelColor": {
+            "name": "--d1-chartSeriesBar-labelColor",
+            "type": "var",
+            "value": "{sys.palette.onSurface}"
+          },
+          "labelPaddingX": {
+            "name": "--d1-chartSeriesBar-labelPaddingX",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "labelOffset": {
+            "name": "--d1-chartSeriesBar-labelOffset",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "labelRadius": {
+            "name": "--d1-chartSeriesBar-labelRadius",
+            "type": "var",
+            "value": "{sys.rounded.sm}"
+          }
+        }
+      },
+      "chartSeriesLine": {
+        "name": "d1-chartSeriesLine",
+        "type": "component",
+        "value": {
+          "color": {
+            "name": "--d1-chartSeriesLine-color",
+            "type": "var",
+            "value": "{sys.palette.primary}"
+          },
+          "pointFill": {
+            "name": "--d1-chartSeriesLine-pointFill",
+            "type": "var",
+            "value": "{sys.palette.surface}"
+          },
+          "labelBackground": {
+            "name": "--d1-chartSeriesLine-labelBackground",
+            "type": "var",
+            "value": "{sys.palette.surface}"
+          },
+          "labelColor": {
+            "name": "--d1-chartSeriesLine-labelColor",
+            "type": "var",
+            "value": "{sys.palette.onSurface}"
+          },
+          "labelHighlightColor": {
+            "name": "--d1-chartSeriesLine-labelHighlightColor",
+            "type": "var",
+            "value": "{sys.palette.onPrimary}"
+          },
+          "labelPaddingX": {
+            "name": "--d1-chartSeriesLine-labelPaddingX",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "labelOffset": {
+            "name": "--d1-chartSeriesLine-labelOffset",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "labelRadius": {
+            "name": "--d1-chartSeriesLine-labelRadius",
+            "type": "var",
+            "value": "{sys.rounded.sm}"
+          }
+        }
+      },
+      "chartTooltip": {
+        "name": "d1-chartTooltip",
+        "type": "component",
+        "value": {
+          "backgroundColor": {
+            "name": "--d1-chartTooltip-backgroundColor",
+            "type": "var",
+            "value": "{sys.palette.surface}"
+          },
+          "borderRadius": {
+            "name": "--d1-chartTooltip-borderRadius",
+            "type": "var",
+            "value": "{sys.rounded.lg}"
+          },
+          "boxShadow": {
+            "name": "--d1-chartTooltip-boxShadow",
+            "type": "var",
+            "value": "{sys.shadow.md}"
+          },
+          "paddingX": {
+            "name": "--d1-chartTooltip-paddingX",
+            "type": "var",
+            "value": "{sys.spacing.sm}"
+          },
+          "paddingY": {
+            "name": "--d1-chartTooltip-paddingY",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "offset": {
+            "name": "--d1-chartTooltip-offset",
+            "type": "var",
+            "value": "{sys.spacing.sm}"
+          },
+          "gap": {
+            "name": "--d1-chartTooltip-gap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "pointSize": {
+            "name": "--d1-chartTooltip-pointSize",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          }
+        }
+      },
       "checkbox": {
         "name": "d1-checkbox",
         "type": "component",
@@ -11263,6 +11622,502 @@
           }
         }
       },
+      "selectValue": {
+        "name": "d1-selectValue",
+        "type": "component",
+        "value": {
+          "trailing": {
+            "name": "&__trailing",
+            "type": "subclass",
+            "value": {
+              "iconWidth": {
+                "name": "--d1-icon-width",
+                "type": "var",
+                "value": "{ref.spacing.6}"
+              }
+            }
+          }
+        }
+      },
+      "sidebar": {
+        "name": "d1-sidebar",
+        "type": "component",
+        "value": {
+          "index": {
+            "name": "--d1-sidebar-index",
+            "type": "var",
+            "value": "{sys.index.md}"
+          },
+          "adaptive": {
+            "name": "&--adaptive",
+            "type": "state",
+            "value": {
+              "staticAlways": {
+                "name": "&--staticAlways",
+                "type": "state",
+                "value": {
+                  "sysSidebarStatic": {
+                    "name": "--sys-sidebar-static",
+                    "type": "var",
+                    "value": "1"
+                  },
+                  "sysSidebarPosition": {
+                    "name": "--sys-sidebar-position",
+                    "type": "var",
+                    "value": "static"
+                  },
+                  "sysSidebarVisibility": {
+                    "name": "--sys-sidebar-visibility",
+                    "type": "var",
+                    "value": "visible"
+                  },
+                  "sysSidebarShift": {
+                    "name": "--sys-sidebar-shift",
+                    "type": "var",
+                    "value": "0px"
+                  },
+                  "sysSidebarBackdrop": {
+                    "name": "--sys-sidebar-backdrop",
+                    "type": "var",
+                    "value": "none"
+                  },
+                  "sysSidebarIndex": {
+                    "name": "--sys-sidebar-index",
+                    "type": "var",
+                    "value": "auto"
+                  }
+                }
+              },
+              "staticSm": {
+                "name": "&--staticSm",
+                "type": "state",
+                "value": {
+                  "mediaSm": {
+                    "name": "(min-width: 640px)",
+                    "type": "media",
+                    "value": {
+                      "sysSidebarStatic": {
+                        "name": "--sys-sidebar-static",
+                        "type": "var",
+                        "value": "1"
+                      },
+                      "sysSidebarPosition": {
+                        "name": "--sys-sidebar-position",
+                        "type": "var",
+                        "value": "static"
+                      },
+                      "sysSidebarVisibility": {
+                        "name": "--sys-sidebar-visibility",
+                        "type": "var",
+                        "value": "visible"
+                      },
+                      "sysSidebarShift": {
+                        "name": "--sys-sidebar-shift",
+                        "type": "var",
+                        "value": "0px"
+                      },
+                      "sysSidebarBackdrop": {
+                        "name": "--sys-sidebar-backdrop",
+                        "type": "var",
+                        "value": "none"
+                      },
+                      "sysSidebarIndex": {
+                        "name": "--sys-sidebar-index",
+                        "type": "var",
+                        "value": "auto"
+                      }
+                    }
+                  }
+                }
+              },
+              "staticMd": {
+                "name": "&--staticMd",
+                "type": "state",
+                "value": {
+                  "mediaMd": {
+                    "name": "(min-width: 768px)",
+                    "type": "media",
+                    "value": {
+                      "sysSidebarStatic": {
+                        "name": "--sys-sidebar-static",
+                        "type": "var",
+                        "value": "1"
+                      },
+                      "sysSidebarPosition": {
+                        "name": "--sys-sidebar-position",
+                        "type": "var",
+                        "value": "static"
+                      },
+                      "sysSidebarVisibility": {
+                        "name": "--sys-sidebar-visibility",
+                        "type": "var",
+                        "value": "visible"
+                      },
+                      "sysSidebarShift": {
+                        "name": "--sys-sidebar-shift",
+                        "type": "var",
+                        "value": "0px"
+                      },
+                      "sysSidebarBackdrop": {
+                        "name": "--sys-sidebar-backdrop",
+                        "type": "var",
+                        "value": "none"
+                      },
+                      "sysSidebarIndex": {
+                        "name": "--sys-sidebar-index",
+                        "type": "var",
+                        "value": "auto"
+                      }
+                    }
+                  }
+                }
+              },
+              "staticLg": {
+                "name": "&--staticLg",
+                "type": "state",
+                "value": {
+                  "mediaLg": {
+                    "name": "(min-width: 1024px)",
+                    "type": "media",
+                    "value": {
+                      "sysSidebarStatic": {
+                        "name": "--sys-sidebar-static",
+                        "type": "var",
+                        "value": "1"
+                      },
+                      "sysSidebarPosition": {
+                        "name": "--sys-sidebar-position",
+                        "type": "var",
+                        "value": "static"
+                      },
+                      "sysSidebarVisibility": {
+                        "name": "--sys-sidebar-visibility",
+                        "type": "var",
+                        "value": "visible"
+                      },
+                      "sysSidebarShift": {
+                        "name": "--sys-sidebar-shift",
+                        "type": "var",
+                        "value": "0px"
+                      },
+                      "sysSidebarBackdrop": {
+                        "name": "--sys-sidebar-backdrop",
+                        "type": "var",
+                        "value": "none"
+                      },
+                      "sysSidebarIndex": {
+                        "name": "--sys-sidebar-index",
+                        "type": "var",
+                        "value": "auto"
+                      }
+                    }
+                  }
+                }
+              },
+              "staticXl": {
+                "name": "&--staticXl",
+                "type": "state",
+                "value": {
+                  "mediaXl": {
+                    "name": "(min-width: 1280px)",
+                    "type": "media",
+                    "value": {
+                      "sysSidebarStatic": {
+                        "name": "--sys-sidebar-static",
+                        "type": "var",
+                        "value": "1"
+                      },
+                      "sysSidebarPosition": {
+                        "name": "--sys-sidebar-position",
+                        "type": "var",
+                        "value": "static"
+                      },
+                      "sysSidebarVisibility": {
+                        "name": "--sys-sidebar-visibility",
+                        "type": "var",
+                        "value": "visible"
+                      },
+                      "sysSidebarShift": {
+                        "name": "--sys-sidebar-shift",
+                        "type": "var",
+                        "value": "0px"
+                      },
+                      "sysSidebarBackdrop": {
+                        "name": "--sys-sidebar-backdrop",
+                        "type": "var",
+                        "value": "none"
+                      },
+                      "sysSidebarIndex": {
+                        "name": "--sys-sidebar-index",
+                        "type": "var",
+                        "value": "auto"
+                      }
+                    }
+                  }
+                }
+              },
+              "static2xl": {
+                "name": "&--static2xl",
+                "type": "state",
+                "value": {
+                  "media2xl": {
+                    "name": "(min-width: 1536px)",
+                    "type": "media",
+                    "value": {
+                      "sysSidebarStatic": {
+                        "name": "--sys-sidebar-static",
+                        "type": "var",
+                        "value": "1"
+                      },
+                      "sysSidebarPosition": {
+                        "name": "--sys-sidebar-position",
+                        "type": "var",
+                        "value": "static"
+                      },
+                      "sysSidebarVisibility": {
+                        "name": "--sys-sidebar-visibility",
+                        "type": "var",
+                        "value": "visible"
+                      },
+                      "sysSidebarShift": {
+                        "name": "--sys-sidebar-shift",
+                        "type": "var",
+                        "value": "0px"
+                      },
+                      "sysSidebarBackdrop": {
+                        "name": "--sys-sidebar-backdrop",
+                        "type": "var",
+                        "value": "none"
+                      },
+                      "sysSidebarIndex": {
+                        "name": "--sys-sidebar-index",
+                        "type": "var",
+                        "value": "auto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "container": {
+            "name": "&--container",
+            "type": "state",
+            "value": {
+              "staticSm": {
+                "name": "&--staticSm",
+                "type": "state",
+                "value": {
+                  "containerSm": {
+                    "name": "(min-width: 640px)",
+                    "type": "container",
+                    "value": {
+                      "sysSidebarStatic": {
+                        "name": "--sys-sidebar-static",
+                        "type": "var",
+                        "value": "1"
+                      },
+                      "sysSidebarPosition": {
+                        "name": "--sys-sidebar-position",
+                        "type": "var",
+                        "value": "static"
+                      },
+                      "sysSidebarVisibility": {
+                        "name": "--sys-sidebar-visibility",
+                        "type": "var",
+                        "value": "visible"
+                      },
+                      "sysSidebarShift": {
+                        "name": "--sys-sidebar-shift",
+                        "type": "var",
+                        "value": "0px"
+                      },
+                      "sysSidebarBackdrop": {
+                        "name": "--sys-sidebar-backdrop",
+                        "type": "var",
+                        "value": "none"
+                      },
+                      "sysSidebarIndex": {
+                        "name": "--sys-sidebar-index",
+                        "type": "var",
+                        "value": "auto"
+                      }
+                    }
+                  }
+                }
+              },
+              "staticMd": {
+                "name": "&--staticMd",
+                "type": "state",
+                "value": {
+                  "containerMd": {
+                    "name": "(min-width: 768px)",
+                    "type": "container",
+                    "value": {
+                      "sysSidebarStatic": {
+                        "name": "--sys-sidebar-static",
+                        "type": "var",
+                        "value": "1"
+                      },
+                      "sysSidebarPosition": {
+                        "name": "--sys-sidebar-position",
+                        "type": "var",
+                        "value": "static"
+                      },
+                      "sysSidebarVisibility": {
+                        "name": "--sys-sidebar-visibility",
+                        "type": "var",
+                        "value": "visible"
+                      },
+                      "sysSidebarShift": {
+                        "name": "--sys-sidebar-shift",
+                        "type": "var",
+                        "value": "0px"
+                      },
+                      "sysSidebarBackdrop": {
+                        "name": "--sys-sidebar-backdrop",
+                        "type": "var",
+                        "value": "none"
+                      },
+                      "sysSidebarIndex": {
+                        "name": "--sys-sidebar-index",
+                        "type": "var",
+                        "value": "auto"
+                      }
+                    }
+                  }
+                }
+              },
+              "staticLg": {
+                "name": "&--staticLg",
+                "type": "state",
+                "value": {
+                  "containerLg": {
+                    "name": "(min-width: 1024px)",
+                    "type": "container",
+                    "value": {
+                      "sysSidebarStatic": {
+                        "name": "--sys-sidebar-static",
+                        "type": "var",
+                        "value": "1"
+                      },
+                      "sysSidebarPosition": {
+                        "name": "--sys-sidebar-position",
+                        "type": "var",
+                        "value": "static"
+                      },
+                      "sysSidebarVisibility": {
+                        "name": "--sys-sidebar-visibility",
+                        "type": "var",
+                        "value": "visible"
+                      },
+                      "sysSidebarShift": {
+                        "name": "--sys-sidebar-shift",
+                        "type": "var",
+                        "value": "0px"
+                      },
+                      "sysSidebarBackdrop": {
+                        "name": "--sys-sidebar-backdrop",
+                        "type": "var",
+                        "value": "none"
+                      },
+                      "sysSidebarIndex": {
+                        "name": "--sys-sidebar-index",
+                        "type": "var",
+                        "value": "auto"
+                      }
+                    }
+                  }
+                }
+              },
+              "staticXl": {
+                "name": "&--staticXl",
+                "type": "state",
+                "value": {
+                  "containerXl": {
+                    "name": "(min-width: 1280px)",
+                    "type": "container",
+                    "value": {
+                      "sysSidebarStatic": {
+                        "name": "--sys-sidebar-static",
+                        "type": "var",
+                        "value": "1"
+                      },
+                      "sysSidebarPosition": {
+                        "name": "--sys-sidebar-position",
+                        "type": "var",
+                        "value": "static"
+                      },
+                      "sysSidebarVisibility": {
+                        "name": "--sys-sidebar-visibility",
+                        "type": "var",
+                        "value": "visible"
+                      },
+                      "sysSidebarShift": {
+                        "name": "--sys-sidebar-shift",
+                        "type": "var",
+                        "value": "0px"
+                      },
+                      "sysSidebarBackdrop": {
+                        "name": "--sys-sidebar-backdrop",
+                        "type": "var",
+                        "value": "none"
+                      },
+                      "sysSidebarIndex": {
+                        "name": "--sys-sidebar-index",
+                        "type": "var",
+                        "value": "auto"
+                      }
+                    }
+                  }
+                }
+              },
+              "static2xl": {
+                "name": "&--static2xl",
+                "type": "state",
+                "value": {
+                  "container2xl": {
+                    "name": "(min-width: 1536px)",
+                    "type": "container",
+                    "value": {
+                      "sysSidebarStatic": {
+                        "name": "--sys-sidebar-static",
+                        "type": "var",
+                        "value": "1"
+                      },
+                      "sysSidebarPosition": {
+                        "name": "--sys-sidebar-position",
+                        "type": "var",
+                        "value": "static"
+                      },
+                      "sysSidebarVisibility": {
+                        "name": "--sys-sidebar-visibility",
+                        "type": "var",
+                        "value": "visible"
+                      },
+                      "sysSidebarShift": {
+                        "name": "--sys-sidebar-shift",
+                        "type": "var",
+                        "value": "0px"
+                      },
+                      "sysSidebarBackdrop": {
+                        "name": "--sys-sidebar-backdrop",
+                        "type": "var",
+                        "value": "none"
+                      },
+                      "sysSidebarIndex": {
+                        "name": "--sys-sidebar-index",
+                        "type": "var",
+                        "value": "auto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "skeleton": {
         "name": "d1-skeleton",
         "type": "component",
@@ -11348,6 +12203,11 @@
             "name": "--d1-sliderField-sliderMargin",
             "type": "var",
             "value": "{sys.spacing.sm}"
+          },
+          "markMargin": {
+            "name": "--d1-sliderField-markMargin",
+            "type": "var",
+            "value": "{sys.spacing.lg}"
           }
         }
       },
@@ -11771,7 +12631,7 @@
           "minHeight": {
             "name": "--d1-tableFlexRecord-minHeight",
             "type": "var",
-            "value": "29px"
+            "value": "{ref.spacing.8}"
           }
         }
       },
@@ -11874,7 +12734,7 @@
                   "minHeight": {
                     "name": "--d1-textareaAutosize-minHeight",
                     "type": "var",
-                    "value": "{ot.spacing.16}"
+                    "value": "{ref.spacing.16}"
                   }
                 }
               },
@@ -11885,7 +12745,7 @@
                   "minHeight": {
                     "name": "--d1-textareaAutosize-minHeight",
                     "type": "var",
-                    "value": "{ot.spacing.24}"
+                    "value": "{ref.spacing.24}"
                   }
                 }
               },
@@ -13253,6 +14113,54 @@
             "name": "--d-segmentControlItem-transitionFunction",
             "type": "var",
             "value": "{d.sys.transitionFunction.standard}"
+          }
+        }
+      },
+      "sidebar": {
+        "name": "d-sidebar",
+        "type": "component",
+        "value": {
+          "adaptive": {
+            "name": "&--adaptive",
+            "type": "state",
+            "value": {
+              "staticAlways": {
+                "name": "&--staticAlways",
+                "type": "state",
+                "value": {
+                  "sysSidebarStatic": {
+                    "name": "--sys-sidebar-static",
+                    "type": "var",
+                    "value": "1"
+                  },
+                  "sysSidebarPosition": {
+                    "name": "--sys-sidebar-position",
+                    "type": "var",
+                    "value": "static"
+                  },
+                  "sysSidebarVisibility": {
+                    "name": "--sys-sidebar-visibility",
+                    "type": "var",
+                    "value": "visible"
+                  },
+                  "sysSidebarShift": {
+                    "name": "--sys-sidebar-shift",
+                    "type": "var",
+                    "value": "0px"
+                  },
+                  "sysSidebarBackdrop": {
+                    "name": "--sys-sidebar-backdrop",
+                    "type": "var",
+                    "value": "none"
+                  },
+                  "sysSidebarIndex": {
+                    "name": "--sys-sidebar-index",
+                    "type": "var",
+                    "value": "auto"
+                  }
+                }
+              }
+            }
           }
         }
       },

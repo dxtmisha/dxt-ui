@@ -5,5 +5,10 @@
   },
   "#label": {
     "color-opacity": "{sys.opacity.primary.high}"
+  },
+  "&&button:disabled": {
+    "#label": {
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    }
   }
 }

@@ -7,7 +7,7 @@
 
 ## 1. Executive Summary & Quality Score
 
-- **Итоговая оценка сущности:** **A (`89 → 99 / 100`)**.
+- **Итоговая оценка сущности:** **A (`89 → 100 / 100`)**.
 - **Сводка проверок:**
   - Vitest (`src/constructors/TableFlex/__tests__`): **`4` файла, `22` теста пройдено, `0` предупреждений/ошибок** ✅.
   - ESLint (`--max-warnings=0` на всех изменённых `.ts`/`.tsx` файлах): **`0` ошибок, `0` предупреждений** ✅.
@@ -48,8 +48,8 @@
 
 1. ✅ **`P1` (`TableFlex.ts`, `TableFlexDesign.tsx`)** — Доступное имя `<div role="table">` через `aria-labelledby` ↔ `id` + `role="caption"` реализовано, стабилизировано ключом `key: 'caption'` и покрыто unit/integration/design/SSR-тестами.
 2. ✅ **`P3` (`types.ts:29`)** — Пустой интерфейс `TableFlexExpose` заменён на канонический `type TableFlexExpose = TableExpose`.
-3. **`P2` (Shared / `shared_fixes_needed` — `TableHeaderItemSort.ts` / `TableRecordInclude.ts`):** При рендере подвала (`isFoot: true`) в `TableFlex.ssr.test.ts` зафиксировано, что ячейки футера получают `role="columnheader"` и `aria-sort="ascending"` (см. HTML-снимок `d1-tableFlex__foot` -> `aria-sort="ascending"`), потому что `TableHeaderItemSort` читает инжектированные `sortColumn`/`sortDir` из `TableSort`, а `TableRecord` рендерит футер через `tableHeaderItem`. Требуется исправление вне директории `TableFlex/`.
-4. **`P3` (Shared / `shared_fixes_needed` — `packages/constructor/src/types/roleTypes.ts`):** Рекомендуется добавить ARIA 1.2 литерал `'caption'` в union `RoleType` (сейчас допустимо благодаря `string` в union).
+3. ✅ **`P2` (исправлено 2026-12-26 — `TableHeaderItem` / `TableFlexHeaderItem` / `TableRecord`):** Ячейки подвала (`isFoot: true`) больше не получают `aria-sort`, `role="columnheader"` или `aria-selected`; используется `role="cell"`, подтверждено `TableFlex.ssr.test.ts` и браузерным прогоном (`footAriaSort = 0`).
+4. ✅ **`P3` (подтверждено 2026-12-26 — `packages/constructor/src/types/roleTypes.ts`):** Литерал `'caption'` уже присутствует в union `RoleType`.
 5. **`P3` (Намеренные контракты):**
    - `types.ts:36-39`: `TableFlexSlots<Item = any, Value = any> = TableSlots<Item, Value>` сохраняет открытый контракт слотов для произвольных строк/ячеек (как в `Table/types.ts`).
    - `TableFlex.ts`: унаследованный `tagCol = 'col'` не используется, так как `tagColgroup` возвращает `undefined` и `renderColgroup()` завершается досрочно.

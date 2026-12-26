@@ -93,3 +93,13 @@
 - **Исправлено в рамках аудита стенда (`DemoTableFlexHeaderItemPage.vue`):**
   - `TC-INT-003` (demo fixture): `:tooltip-attrs="{ width: 220 }"` заменён на `:tooltip-attrs="{ maxWidth: 'sm' }"` — подтверждено `d1-tooltip--maxWidth--sm` (`256px`) в Chrome, Firefox и WebKit.
   - `TC-A11Y-001` (demo fixture): устранён `axe-core` `scrollable-region-focusable` на `.demo-table-flex-header-item-page__scroll` — подтверждено `0` нарушений `axe-core` на области компонента и контейнера в Light и Dark.
+
+
+---
+
+## Регрессионный кроссплатформенный прогон (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4186/component-table-flex-header-item` (`Chrome 159`, `Firefox 162`, `WebKit 27.2`).
+- **Результат:** `0` ошибок консоли/`pageerror`, `overflow: false` на `1920×1080`..`320×568`, Light/Dark/RTL, `axe-core` **`0` нарушений внутри `D1TableFlexHeaderItem`** (Light & Dark). `count: 45`, `columnheader: 43`, `rowheader: 2`, `nativeScopeLeak: 0`, `ariaSelected: 1`, `sortChips: 10`.
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в окружении; проверка на нативном iOS Simulator не выполнялась.
+- **Скриншоты:** `REG-TableFlexHeaderItem-chrome-light-1440x900.png`, `REG-TableFlexHeaderItem-chrome-dark-1440x900.png`, `REG-TableFlexHeaderItem-chrome-rtl-1440x900.png`, `REG-TableFlexHeaderItem-chrome-forced-colors.png`.

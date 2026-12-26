@@ -130,20 +130,20 @@
     }
   },
   "~dynamic": {
+    "gradient": "{sys.palette.scrim}",
+    "gradient-opacity": "0",
     "hover": {
-      "gradient": "{sys.palette.scrim}",
       "gradient-opacity": "{sys.opacity.hover}"
     },
     "focus-visible": {
       "outline": "{outline.sm}"
     },
     "focus": {
-      "gradient": "{sys.palette.scrim}",
       "gradient-opacity": "{sys.opacity.focus}"
     },
     "active": {
-      "gradient": "{sys.palette.scrim}",
       "gradient-opacity": "{sys.opacity.pressed}"
     }
-  }
+  },
+  "@@palette": "{palette}"
 }

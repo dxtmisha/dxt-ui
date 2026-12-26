@@ -1,13 +1,12 @@
 # Отчёт визуального тестирования: Pagination
 
 ## 1. Сводка
-- Дата: 2026-12-25 (UTC+7), macOS, ревизия `81764b227` и незакоммиченные правки. Полный повторный прогон.
+- Дата: 2026-12-26 (UTC+7), macOS. Повторный прогон после исправления контраста `D1Button` (`~secondary > selected`) и удаления мёртвого корневого `focus-visible` в `D1Pagination`.
 - Цель: `/component-pagination`, исходники `packages/constructor/src/constructors/Pagination`, UI `D1Pagination`.
-- Среды: Chrome 159 и Firefox 162 (headless, Puppeteer), iOS-симулятор iPhone 17 (Mobile Safari).
-- Выполнено кейсов: 38. Итог: ✅ 35 / ⚠️ 2 / ❌ 1.
-- Unit и SSR: `packages/constructor` и `packages/d1` — 7473/7473.
-- Скриншоты `TC-VIS-001`, `TC-VIS-002`, `TC-INT-008` и `TC-RSP-002` — из первого прогона.
-- Не проверялось: настоящий скринридер, macOS Safari, Android, Windows forced colors, масштаб браузера, Storybook play-тесты.
+- Среды: Chromium 160, Firefox (`firefox-1589`), WebKit (`webkit-2413`) через Playwright + `axe-core` (iOS Simulator недоступен: `xcrun simctl` отсутствует).
+- Выполнено кейсов: 38. Итог: ✅ 36 / ⚠️ 2 / ❌ 0.
+- Unit и SSR: `packages/constructor` (выборка `Pagination`, `Dummy`, `Navigation*`) — 34/34 файла, 248/248 тестов пройдены.
+- Не проверялось: настоящий скринридер, iOS Simulator (недоступен), Windows forced colors, масштаб браузера, Storybook play-тесты.
 
 ## 2. Матрица
 
@@ -66,7 +65,7 @@
 | `TC-A11Y-004` | Меню строк с клавиатуры | ✅ | Выбрано 20, фокус на кнопке меню. Пока меню открыто, activeElement = body (поведение Menu) | - |
 | `TC-A11Y-005` | Роли и имена | ✅ | Соответствует; настоящим скринридером не проверено | - |
 | `TC-A11Y-006` | Видимость фокуса | ✅ | Вся панель страниц в рамке 4px цвета primary (токены d1), активная кнопка отмечена серой заливкой; Chrome и Firefox | - |
-| `TC-A11Y-007` | Контраст текста | ❌ | Светлая 5.4–11.7. Тёмная: текущая страница 3.78 (14px, weight 500), остальное 9.46 | ![TC-VIS-004-](./screenshots/TC-VIS-004-chromium-dark.png) |
+| `TC-A11Y-007` | Контраст текста | ✅ | Светлая тема: **6.37:1**. Тёмная тема: **8.45:1** (Chromium), **8.34:1** (Firefox), **8.24:1** (WebKit) — норма WCAG 2.2 AA ≥ 4.5:1 выполнена. | [chromium](screenshots/TC-VIS-004-chromium-dark-retest.png) · [firefox](screenshots/TC-VIS-004-firefox-dark-retest.png) · [webkit](screenshots/TC-VIS-004-webkit-dark-retest.png) |
 | `TC-A11Y-008` | Размер целей | ✅ | От 32×40 | - |
 | `TC-A11Y-009` | Интервалы текста | ✅ | overflow 0, обрезанных кнопок нет | - |
 | `TC-A11Y-010` | Reduced motion | ✅ | Анимаций нет; остаётся переход 0.15s у кнопок (не движение) | - |
@@ -80,15 +79,17 @@
 | `TC-LOG-002` | SSR и гидрация | ✅ | 16 блоков navigation в серверном HTML, предупреждений нет | - |
 
 ## 3. Аудит
-Навигация, меню строк, клавиатура, тач и внешнее управление работают. Вёрстка держится от 320 до 1920px. Единственный провал — контраст темы d1.
+Навигация, меню строк, клавиатура (`aria-activedescendant` → `ui-10015-page-3` во всех 3 движках), `overflow320 = 0`, `axe-core = 0` нарушений и `0` ошибок консоли. Контраст текущей страницы в светлой и тёмной темах соответствует WCAG 2.2 AA.
 
 ## 4. Активные сбои
-### TC-A11Y-007 (P2): контраст текущей страницы в тёмной теме
-- Шаги: демо → «Theme» → посмотреть номер текущей страницы.
-- Ожидалось: ≥ 4.5:1. Получено: 3.78:1 (`rgba(96, 165, 250, 0.8)`, 14px).
-- Источник: токены выделенной кнопки дизайна `d1`, не логика Pagination. Затрагивает выделенные кнопки и вне Pagination (гипотеза, отдельно не проверено).
-- Исправление: поднять непрозрачность или осветлить цвет текста выделенной кнопки в тёмной теме; повторить TC-A11Y-007.
+Активных сбоев `❌` нет.
+
+### TC-A11Y-007 (исправлено 2026-12-26)
+- Причина: в `packages/d1/src/components/Ui/Button/properties.json` в блоке `~secondary > selected` было переопределение `"palette-color": "{sys.palette.primaryVariant}"` (`blue-400` в тёмной теме, контраст 3.78:1).
+- Исправление: удалён ключ `palette-color` из `~secondary > selected` (сохранён `palette-background`), текст сохраняет `{sys.palette.primary}` (`blue-200` в тёмной теме). Перегенерированы `button` и `pagination`.
+- Повторная проверка: **6.37:1** (light), **8.45 / 8.34 / 8.24:1** (dark в Chromium / Firefox / WebKit).
 
 ## История
+- 2026-12-26: закрыт `TC-A11Y-007` (контраст тёмной темы) и удалён мёртвый корневой `focus-visible` из `packages/d1/src/components/Ui/Pagination/properties.json`. Проверено в Chromium 160, Firefox и WebKit (`0 ❌`, `0` ошибок консоли, `axe-core = 0`).
 - После возврата на FocusDirectionInclude повторены только клавиатурные кейсы (Chrome, Firefox); остальные результаты — из полного прогона.
 - Первый прогон: TC по выходу за диапазон, меню строк и объявлению фокуса не проходили; исправлено в тот же день.

@@ -1,0 +1,26 @@
+{
+  "gap": {
+    "_type": "var"
+  },
+  "paddingY": {
+    "_type": "var"
+  },
+  "itemGap": {
+    "_type": "var"
+  },
+  "itemPaddingStart": {
+    "_type": "var"
+  },
+  "itemPaddingEnd": {
+    "_type": "var"
+  },
+  "itemPaddingY": {
+    "_type": "var"
+  },
+  "colorSize": {
+    "_type": "var"
+  },
+  "#item": {},
+  "#color": {},
+  "#label": {}
+}

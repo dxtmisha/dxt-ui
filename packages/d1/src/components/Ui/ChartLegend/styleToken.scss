@@ -1,0 +1,54 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartLegend;
+
+@include ui.initDesignBasic('d1.chartLegend') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartLegend.mixinChartLegend;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartLegend-gap: var(--d1-sys-spacing-xs);
+    --d1-chartLegend-paddingY: var(--d1-sys-spacing-xs);
+    --d1-chartLegend-itemGap: var(--d1-sys-spacing-xs);
+    --d1-chartLegend-itemPaddingStart: var(--d1-sys-spacing-xs);
+    --d1-chartLegend-itemPaddingEnd: var(--d1-sys-spacing-xs);
+    --d1-chartLegend-itemPaddingY: var(--d1-sys-spacing-x);
+    --d1-chartLegend-colorSize: var(--d1-sys-spacing-xs);
+    
+    @include ui.paletteVar(#{var(--d1-sys-palette-primary)});
+    
+    &__item {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.gradient(#{var(--sys-color)});
+      @include ui.gradientOpacity(#{0});
+      
+      border-radius: var(--d1-sys-rounded-sm);
+      
+      @include ui.hover('.d1-chartLegend') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+      }
+    }
+    
+    &__color {
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

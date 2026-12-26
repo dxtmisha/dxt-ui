@@ -1,0 +1,9 @@
+{
+  "main": "{d.chart}",
+  "height": "{ref.spacing.64}",
+  "topHeight": "{sys.spacing.md}",
+  "columnGap": "{sys.spacing.xs}",
+  "rowGap": "{sys.spacing.x}",
+  "borderColor": "{sys.palette.primary}",
+  "borderWidth": "{sys.spacing.outline}"
+}

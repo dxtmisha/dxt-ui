@@ -71,6 +71,15 @@
     }
     
     &__mark {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
       @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
       
@@ -119,20 +128,20 @@
     
     &--disabled {
       & .d1-slider__rail {
-        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)}); @include ui.backgroundColor('init');
-        @include ui.paletteBackground(#{var(--d1-sys-palette-onSurface)});
+        @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)});
       }
       
       & .d1-slider__track {
-        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.backgroundColor('init');
-        @include ui.paletteBackground(#{var(--d1-sys-palette-onSurface)});
+        @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-disabled)});
       }
       
       & .d1-slider__thumb {
         &::after {
           content: ' ';
-          @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-disabled)}); @include ui.backgroundColor('init');
-          @include ui.paletteBackground(#{var(--d1-sys-palette-onSurface)});
+          @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+          @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-disabled)});
           
           backdrop-filter: var(--d1-sys-blur-lg);
         }

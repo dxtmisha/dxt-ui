@@ -7,8 +7,6 @@
   "palette-gradient": "{sys.palette.primary}",
   "gradient-opacity": "0",
   "after": {
-    "position": "absolute",
-    "inset": "0",
     "border-width": "{sys.spacing.outline}",
     "border-color": "{sys.palette.outline}",
     "border-opacity": "{sys.opacity.border}",

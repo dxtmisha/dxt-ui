@@ -30,7 +30,7 @@ export class TableHeaderItemSort {
    * @returns true if sorting controls should be enabled / true, если элементы управления сортировкой должны быть включены
    */
   static is(props?: Readonly<TableHeaderItemProps>): boolean {
-    return Boolean(props?.showSort)
+    return Boolean(props?.showSort) && !props?.isFoot
   }
 
   /** Reactive reference to currently selected sort column key / Реактивная ссылка на ключевой индекс текущей колонки сортировки */

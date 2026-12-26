@@ -23,43 +23,43 @@
     
     &--size {
       &--x {
-        @include ui.height(#{var(--d1-ref-spacing-4)});
+        min-height: var(--d1-ref-spacing-4);
       }
       
       &--xs {
-        @include ui.height(#{var(--d1-ref-spacing-8)});
+        min-height: var(--d1-ref-spacing-8);
       }
       
       &--sm {
-        @include ui.height(#{var(--d1-ref-spacing-12)});
+        min-height: var(--d1-ref-spacing-12);
       }
       
       &--md {
-        @include ui.height(#{var(--d1-ref-spacing-24)});
+        min-height: var(--d1-ref-spacing-24);
       }
       
       &--lg {
-        @include ui.height(#{var(--d1-ref-spacing-36)});
+        min-height: var(--d1-ref-spacing-36);
       }
       
       &--xl {
-        @include ui.height(#{var(--d1-ref-spacing-48)});
+        min-height: var(--d1-ref-spacing-48);
       }
       
       &--2xl {
-        @include ui.height(#{var(--d1-ref-spacing-60)});
+        min-height: var(--d1-ref-spacing-60);
       }
       
       &--3xl {
-        @include ui.height(#{var(--d1-ref-spacing-72)});
+        min-height: var(--d1-ref-spacing-72);
       }
       
       &--4xl {
-        @include ui.height(#{var(--d1-ref-spacing-84)});
+        min-height: var(--d1-ref-spacing-84);
       }
       
       &--5xl {
-        @include ui.height(#{var(--d1-ref-spacing-96)});
+        min-height: var(--d1-ref-spacing-96);
       }
     }
   }

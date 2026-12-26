@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Sidebar` component is a side menu facade. It has no content of its own: it shows the default slot, hides it and opens it over the page, or keeps it always visible.
+
+The panel over the page works as a dialog: the focus moves inside, the backdrop and the Escape key close it, and the focus returns to the trigger afterwards. The open state is controlled by the parent through `v-model:open`.
+
+While the panel covers the page, the page behind does not scroll and is inert. The dialog is named by `aria-label`, otherwise by the `textNavigation` text. An open panel which stops being static because the screen became narrow asks to be closed.
+
+**Key features:**
+
+- **Any content:** the panel renders whatever the default slot contains and takes its width
+- **Two sides:** the panel comes from the left or the right and mirrors in right-to-left layouts
+- **Adaptive view:** on the screens set by `adaptive` the panel stays in the page flow and is always visible
+- **Accessibility:** focus trap, focus return, Escape and dialog semantics while the panel covers the page
+
+**Common use cases:**
+
+- Main menu of an application on phones and desktops
+- Filter panel of a catalogue
+- Secondary panel on the right side of a page
+
+<Source
+    code={`
+<template>
+  <Sidebar v-model:open="open" adaptive="staticAlways">
+    <nav>Menu</nav>
+  </Sidebar>
+</template>
+  `}
+    language="html"
+/>
+
+> Sidebar only decides where and when the menu is visible, the menu itself stays yours.

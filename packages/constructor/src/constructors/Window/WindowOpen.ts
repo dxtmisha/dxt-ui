@@ -371,11 +371,13 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
       } else {
         this.client().reset()
 
+        const isSwitchControl = this.flash().isControl()
+
         if (
           this.flash().isOpen()
           || !this.status().isOpen()
         ) {
-          this.toClose()
+          this.toClose(!isSwitchControl)
         } else {
           void this.runCloseSequence(sequence)
         }
@@ -542,8 +544,9 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    * Transition to the closing state.
    *
    * Переход в состояние закрытия.
+   * @param returnFocus whether to restore focus to the previously focused element / возвращать ли фокус на ранее сфокусированный элемент
    */
-  protected toClose(): void {
+  protected toClose(returnFocus: boolean = true): void {
     const sequence = this.frameSequence
     this.closing = true
     this.stopTimeout(TIMEOUT_HIDE_NAME)
@@ -565,7 +568,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
       }
 
       this.resetClicks()
-      this.tabIndex().reset()
+      this.tabIndex().reset(returnFocus)
       this.openEnd.value = false
       this.isMenu.value = false
       this.emit().on(this.item.value)

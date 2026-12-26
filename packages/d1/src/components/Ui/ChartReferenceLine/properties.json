@@ -1,0 +1,13 @@
+{
+  "main": "{d.chartReferenceLine}",
+  "color": "{sys.palette.primary}",
+  "palette-var": "{sys.palette.primary}",
+  "labelColor": "{sys.palette.onPrimary}",
+  "angleSize": "{sys.spacing.xs}",
+  "paddingLeft": "{sys.spacing.x}",
+  "borderRadius": "{sys.rounded.xs}",
+  "#label": {
+    "link|font": "{font.labelSmall}"
+  },
+  "@@palette": "{palette}"
+}

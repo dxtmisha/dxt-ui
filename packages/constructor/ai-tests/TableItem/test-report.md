@@ -73,3 +73,13 @@
 Активных дефектов нет.
 
 Регрессия: `TC-INT-004…006` и `TC-A11Y-001` провалились и исправлены 2026-12-25.
+
+
+---
+
+## Регрессионный кроссплатформенный прогон (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4186/component-table-item` (`Chrome 159`, `Firefox 162`, `WebKit 27.2`).
+- **Результат:** `0` ошибок консоли/`pageerror`, `overflow: false` на `1920×1080`..`320×568`, Light/Dark/RTL, `axe-core` **`0` нарушений внутри `D1TableItem`** (Light & Dark). `count: 220`, `selected: 11`, `disabled: 2`, `stickyTop: 9`, `stickyLeft: 21`, `dividerX: 218`, `dividerY: 218`, `labelClamp: 2`, `tdWithAriaSelected: 0`.
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в окружении; проверка на нативном iOS Simulator не выполнялась.
+- **Скриншоты:** `REG-TableItem-chrome-light-1440x900.png`, `REG-TableItem-chrome-dark-1440x900.png`, `REG-TableItem-chrome-rtl-1440x900.png`, `REG-TableItem-chrome-forced-colors.png`.

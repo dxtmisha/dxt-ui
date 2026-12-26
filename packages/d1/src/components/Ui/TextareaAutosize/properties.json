@@ -2,10 +2,10 @@
   "main": "{d.textareaAutosize}",
   "~height": {
     "xs": {
-      "min-height": "{ot.spacing.16}"
+      "min-height": "{ref.spacing.16}"
     },
     "sm": {
-      "min-height": "{ot.spacing.24}"
+      "min-height": "{ref.spacing.24}"
     },
     "md": {
       "min-height": "{ref.spacing.32}"

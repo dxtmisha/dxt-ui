@@ -1,0 +1,56 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Sidebar from './D1Sidebar.stories'
+import {SidebarWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Sidebar}/>
+<StorybookMain
+    name={SidebarWikiStorybook.getName()}
+    description={SidebarWikiStorybook.getDescription()}
+    story={Sidebar.Sidebar}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<Story of={Sidebar.Sidebar}/>
+<Controls />
+
+<StorybookDescriptions componentName={'Sidebar'} type={'sidebar'}/>
+
+<StorybookDescriptions componentName={'Sidebar'} type={'side'}/>
+<Canvas of={Sidebar.SidebarSide}/>
+
+<StorybookDescriptions componentName={'Sidebar'} type={'static'}/>
+<Canvas of={Sidebar.SidebarStatic}/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Sidebar'} type={'event.open'}/>
+<Canvas of={Sidebar.SidebarEventOpen}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'Sidebar'} type={'expose'}/>
+<Canvas of={Sidebar.SidebarExpose}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

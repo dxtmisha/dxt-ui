@@ -150,10 +150,37 @@ describe('TabIndexInclude', () => {
 
       expect(document.activeElement).toBe(buttonFirst)
 
+      const focusSpy = vi.spyOn(previousButton, 'focus')
       tabIndexInclude.reset()
       vi.runAllTimers()
 
       expect(document.activeElement).toBe(previousButton)
+      expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true })
+
+      previousButton.remove()
+    })
+
+    it('should skip focusing oldElement and clear saved reference on reset(false)', () => {
+      const previousButton = document.createElement('button')
+      document.body.appendChild(previousButton)
+      previousButton.focus()
+
+      const tabIndexInclude = createInstance(ref(parentElement))
+      tabIndexInclude.updateOldElement()
+      tabIndexInclude.goTo()
+
+      const focusSpy = vi.spyOn(previousButton, 'focus')
+      tabIndexInclude.reset(false)
+      vi.runAllTimers()
+
+      expect(focusSpy).not.toHaveBeenCalled()
+      expect((tabIndexInclude as unknown as { oldElement?: Element }).oldElement).toBeUndefined()
+
+      buttonSecond.focus()
+      const tabEvent = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })
+      const preventSpy = vi.spyOn(tabEvent, 'preventDefault')
+      document.body.dispatchEvent(tabEvent)
+      expect(preventSpy).not.toHaveBeenCalled()
 
       previousButton.remove()
     })

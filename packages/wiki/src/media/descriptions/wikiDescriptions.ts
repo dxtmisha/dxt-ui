@@ -101,6 +101,7 @@ import { wikiDescriptionsSection } from './wikiDescriptionsSection'
 import { wikiDescriptionsSelect } from './wikiDescriptionsSelect'
 import { wikiDescriptionsSelectValue } from './wikiDescriptionsSelectValue'
 import { wikiDescriptionsSelectableArea } from './wikiDescriptionsSelectableArea'
+import { wikiDescriptionsSidebar } from './wikiDescriptionsSidebar'
 import { wikiDescriptionsSkeleton } from './wikiDescriptionsSkeleton'
 import { wikiDescriptionsSkeletonItem } from './wikiDescriptionsSkeletonItem'
 import { wikiDescriptionsSlider } from './wikiDescriptionsSlider'
@@ -231,6 +232,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsSelect,
   wikiDescriptionsSelectValue,
   wikiDescriptionsSelectableArea,
+  wikiDescriptionsSidebar,
   wikiDescriptionsSkeleton,
   wikiDescriptionsSkeletonItem,
   wikiDescriptionsSlider,

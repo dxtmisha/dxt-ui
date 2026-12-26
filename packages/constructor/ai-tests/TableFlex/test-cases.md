@@ -40,6 +40,24 @@
 - **Шаги:** Проверить группу `Selection, Disabled Rows`, `Custom Slots` (`#header-name`, `#status`, `#default`, `#header`, `#items`, `#foot`) и `Skeleton State` (вкл./выкл.).
 - **Ожидаемый результат:** Выбранная строка `1` визуально выделена; строка с `disabled: true` отмечена состоянием disabled; кастомные слоты рендерят чипы и заголовки без поломок; `D1Skeleton :active` переводит таблицу в скелетон-режим (`aria-busy="true"`) и чисто восстанавливает её при выключении.
 
+### [TC-VIS-007] Разная ширина колонок (`columnsWidth`) в `TableFlex` (Chrome / Firefox / WebKit)
+- **Приоритет:** P1
+- **Шаги:**
+  1. Открыть `Large Dataset Virtualization (10,000 Records)` с `dataTableFlexColumnsWidth` (`id: 72`, `name: '1.35fr'`, `status: 124`, `role: '2.4fr'`, `email: '1.7fr'`, `age: 72`, `country: 112`, `city: '1.35fr'`, `salary: 108`).
+  2. Измерить `getComputedStyle(row).gridTemplateColumns` и совпадение границ заголовка и строк данных (начало списка, после скролла на `100 000px`, а также при `dir="rtl"`).
+  3. Проверить выравнивание `colspan` (`Profile`, `Metrics & Compensation`) и футера в `Multi-Row Header` с `compactColumnsWidth`.
+  4. Переключить режимы `Partial Widths` → `Equal Widths` → `Proportional Widths` в `Basic Usage` и убедиться, что соседние таблицы без `columnsWidth` сохраняют равные колонки (`--d1-tableFlex-sys-columns: none`).
+- **Ожидаемый результат:** Колонки пропорционально распределены (`Role` > `2.5×` `ID`), границы шапки, строк данных, `colspan`-групп и футера совпадают с погрешностью `≤ 0.5px`, `maxUpwardDrift === 0px`, RTL зеркалится чисто, вложенные/соседние таблицы без `columnsWidth` остаются с равными дорожками.
+
+### [TC-VIS-008] Объединение ячеек шапки `rowspan` + `colspan` и пропсы виртуализации `virtual*` (Chrome / Firefox / WebKit)
+- **Приоритет:** P1
+- **Шаги:**
+  1. Открыть `Multi-Row Header (colspan, rowspan, *none) & Footer` (6-колоночную и 9-колоночную таблицы `dataTableHeaderMulti`) в пропорциональном и равном (`Toggle Equal Widths`) режимах, в Light, Dark и RTL.
+  2. Проверить геометрию `rowspan: 2` (`ID`) и `colspan` (`Profile`, `Metrics & Compensation`, `Main info`, `Work`, `Address & Compensation`), атрибуты `aria-rowspan` / `aria-colspan`, а также `axe-core` внутри `.d1-tableFlex`.
+  3. Включить `Toggle Merged Header` на таблице `10 000` записей, прокрутить на `60 000px` и проверить зазор между липкой двухстрочной шапкой и `stickyTop`-строкой.
+  4. Переключить контролы `virtualInitialCount`, `virtualThreshold`, `virtualMinCount` (`Min: 24`), `virtualOverscan`, `virtualChunkSize` на `/component-table-flex` и `/component-table`.
+- **Ожидаемый результат:** `rowspan` и `colspan` совпадают с сеткой с погрешностью `≤ 0.5px`, `0` нарушений `axe-core`, `clearance >= 0px`, `Min: 24` монтирует `24` строки.
+
 ---
 
 ## INT — Функциональное поведение и интеракции

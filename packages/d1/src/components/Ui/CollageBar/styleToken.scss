@@ -37,8 +37,8 @@
     }
     
     &--selected {
-      @include ui.color(#{var(--d1-sys-palette-primaryVariant)});
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
       
       &.d1-collageBar--position {
         &--top {
@@ -62,10 +62,10 @@
         @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
         @include ui.paddingY(#{var(--d1-sys-spacing-x)});
         
-        @include ui.color(#{var(--d1-ref-palette-slate-50)});
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
         
-        @include ui.backgroundColor(#{var(--d1-ref-palette-slate-950)});
+        @include ui.backgroundColor(#{var(--d1-sys-palette-scrim)});
         @include ui.backgroundOpacity(#{var(--d1-sys-opacity-scrim)});
         
         backdrop-filter: var(--d1-sys-blur-md);
@@ -79,10 +79,10 @@
         @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
         @include ui.paddingY(#{var(--d1-sys-spacing-x)});
         
-        @include ui.color(#{var(--d1-ref-palette-slate-50)});
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
         
-        @include ui.backgroundColor(#{var(--d1-ref-palette-slate-950)});
+        @include ui.backgroundColor(#{var(--d1-sys-palette-scrim)});
         @include ui.backgroundOpacity(#{var(--d1-sys-opacity-scrim)});
         
         backdrop-filter: var(--d1-sys-blur-md);

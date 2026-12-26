@@ -33,8 +33,6 @@
       &__progress {
         @include ui.backgroundOpacity(#{var(--d1-sys-opacity-scrim)}); @include ui.backgroundColor('init');
         @include ui.paletteBackground(#{var(--d1-sys-palette-onSurface)});
-        
-        backdrop-filter: var(--d1-sys-blur-sm);
       }
       
       &--focus {
@@ -54,6 +52,14 @@
       &--space {
         & .d1-progressBar__item__progress {
           @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)}); @include ui.backgroundColor('init');
+        }
+      }
+    }
+    
+    &--blur {
+      & .d1-progressBar__item {
+        &__progress {
+          backdrop-filter: var(--d1-sys-blur-sm);
         }
       }
     }

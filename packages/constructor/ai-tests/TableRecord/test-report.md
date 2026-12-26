@@ -97,3 +97,13 @@
   1. **`TC-RSP-001` / `TC-RSP-002` (Demo):** отсутствовал класс `demo-table-record-page` на `<D1Page>`, из-за чего правило `.demo-table-record-page .d1-group { overflow-x: auto; }` не срабатывало и давало `docScrollWidth=397` на `375×812` и `320×568` в Chrome, Firefox и WebKit. Исправлено — теперь `docOverflow: false` на всех разрешениях.
   2. **`TC-A11Y-001` (Demo):** после включения скролла `axe-core` зафиксировал `scrollable-region-focusable` на `.demo-table-record-page__scroll` и `.demo-box`. Добавлены `role="region"`, `tabindex="0"` и `aria-label` — нарушение полностью устранено.
   3. **`TC-VIS-007` (Demo):** расширен набор строк и задана ширина контейнера `560px` / таблицы `960px` с `:sticky-left="['id']"` для реальной проверки вертикальной и горизонтальной липкой прокрутки без перекрытия в автономном режиме.
+
+
+---
+
+## Регрессионный кроссплатформенный прогон (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4186/component-table-record` (`Chrome 159`, `Firefox 162`, `WebKit 27.2`).
+- **Результат:** `0` ошибок консоли/`pageerror`, `overflow: false` на `1920×1080`..`320×568`, Light/Dark/RTL, `axe-core` **`0` нарушений внутри `D1TableRecord`** (Light & Dark). `count: 28`, `withDataKey: 28`, `selected: 1`, `disabled: 1`, `fallthroughLazy: 0`.
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в окружении; проверка на нативном iOS Simulator не выполнялась.
+- **Скриншоты:** `REG-TableRecord-chrome-light-1440x900.png`, `REG-TableRecord-chrome-dark-1440x900.png`, `REG-TableRecord-chrome-rtl-1440x900.png`, `REG-TableRecord-chrome-forced-colors.png`.

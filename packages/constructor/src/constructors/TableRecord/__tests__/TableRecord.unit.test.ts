@@ -275,6 +275,7 @@ describe('TableRecord (Logic Orchestrator)', () => {
         props.isFoot = true
         const footVNode = record.renderColumn('count')
         expect(footVNode?.props?.scope).toBeUndefined()
+        expect(footVNode?.props?.isFoot).toBe(true)
         expect(footVNode?.props?.label).toBe(0)
       })
 
@@ -354,6 +355,47 @@ describe('TableRecord (Logic Orchestrator)', () => {
 
         props.item = 'primitive' as unknown as TableRecordProps['item']
         expect(record.renderColumn('plain')?.props?.label).toBeUndefined()
+      })
+
+      scope.stop()
+    })
+
+    it('should suppress trailing dividerX on the last visible cell before trailing *none cells while respecting explicit dividerX', () => {
+      const scope = effectScope()
+      const element = ref<HTMLElement>()
+      const props = reactive<TableRecordProps>({
+        index: 'multi-head',
+        isHeader: true,
+        columns: ['id', 'age', 'status', 'salary'],
+        item: {
+          id: 'ID',
+          age: { label: 'Metrics', colspan: 3 },
+          status: '*none',
+          salary: '*none'
+        }
+      })
+
+      scope.run(() => {
+        const record = new InspectableTableRecord(props, element, naming, createComponents())
+
+        // Non-last visible cell keeps default dividerX untouched
+        expect(record.renderColumn('id')?.props?.dividerX).toBeUndefined()
+        // Last visible cell before trailing '*none' cells receives dividerX: false
+        expect(record.renderColumn('age')?.props?.dividerX).toBe(false)
+
+        // Explicit cell-level dividerX: true is respected
+        props.item = {
+          id: 'ID',
+          age: { label: 'Metrics', colspan: 3, dividerX: true },
+          status: '*none',
+          salary: '*none'
+        }
+        expect(record.renderColumn('age')?.props?.dividerX).toBe(true)
+
+        // Normal row without trailing '*none' allocates zero dividerX override
+        props.isHeader = false
+        props.item = { id: 1, age: 30, status: 'Active', salary: '$5,000' }
+        expect(record.renderColumn('salary')?.props?.dividerX).toBeUndefined()
       })
 
       scope.stop()

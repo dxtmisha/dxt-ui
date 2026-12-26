@@ -1,0 +1,35 @@
+{
+  "height": {
+    "_type": "var"
+  },
+  "topHeight": {
+    "_type": "var"
+  },
+  "columnGap": {
+    "_type": "var"
+  },
+  "rowGap": {
+    "_type": "var"
+  },
+  "borderColor": {
+    "_type": "var"
+  },
+  "borderWidth": {
+    "_type": "var"
+  },
+  "#body": {},
+  "#top": {},
+  "#axisX": {},
+  "#axisY": {},
+  "#canvas": {},
+  "#legend": {},
+  "~compact": {},
+  "~disabled": {},
+  "~directionLabel": {
+    "~all": {},
+    "~x": {},
+    "~y": {},
+    "~none": {},
+    "_default": "all"
+  }
+}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
+  inArray,
   type ConstrClasses,
   type ConstrStyles
 } from '@dxtmisha/functional'
@@ -15,7 +16,7 @@ import { D1FieldLabel } from '../FieldLabel'
 import { D1FieldMessage } from '../FieldMessage'
 import { D1Slider } from '../Slider'
 
-import { defaults, type SliderFieldProps } from './props'
+import { defaults, type SliderFieldProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
@@ -31,7 +32,8 @@ const classesToken = computed<ConstrClasses>(() => ({
     // :classes-values [!] System label / Системная метка
     'd1-sliderField': true,
     'd1-sliderField--disabled': props.disabled,
-    'd1-sliderField--vertical': props.vertical
+    'd1-sliderField--vertical': props.vertical,
+    [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }
 }))

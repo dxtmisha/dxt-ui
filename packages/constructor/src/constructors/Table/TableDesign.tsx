@@ -1,5 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
+  type ConstrBind,
   type ConstrOptions,
   type ConstrStyles,
   DesignConstructorAbstract,
@@ -8,7 +9,12 @@ import {
 } from '@dxtmisha/functional'
 
 import { Table } from './Table'
-import type { TableHeader, TableHeaders } from './basicTypes'
+import type { TableRecordPropsBasic } from '../TableRecord'
+import type {
+  TableHeader,
+  TableHeaders,
+  TableVirtualSpacerPosition
+} from './basicTypes'
 import type { TableProps } from './props'
 import type {
   TableClasses,
@@ -104,17 +110,26 @@ export class TableDesign<
       return []
     }
 
+    const hasVirtual = this.item.hasInstance('virtual')
+
     return [
       h(
         tag,
         this.getKeyClass('colgroup'),
-        cols.map(columnAttributes => h(
-          this.item.tagCol,
-          {
-            ...columnAttributes,
-            class: this.classes?.value.col
-          }
-        ))
+        cols.map((columnAttributes) => {
+          const virtualWidth = hasVirtual && !columnAttributes.style
+            ? this.item.callInstance('virtual', virtual => virtual.getColumnWidth(columnAttributes['data-col']))
+            : undefined
+
+          return h(
+            this.item.tagCol,
+            {
+              ...columnAttributes,
+              ...(virtualWidth ? { style: { width: virtualWidth } } : {}),
+              class: this.classes?.value.col
+            }
+          )
+        })
       )
     ]
   }
@@ -206,7 +221,10 @@ export class TableDesign<
           this.item.tagItems,
           mergeProps(
             this.item.bindsSection,
-            this.getKeyClass('items')
+            {
+              ...this.getKeyClass('items'),
+              ref: this.item.itemsElement
+            }
           ),
           children
         )
@@ -228,6 +246,45 @@ export class TableDesign<
 
     if (list.length > 0) {
       const columns = this.item.callInstanceArray('columns', item => item.list)
+      const blocks = this.item.callInstance(
+        'virtual',
+        virtual => virtual.getBlocks(list, columns)
+      )
+
+      if (blocks) {
+        for (const block of blocks) {
+          if (block.type === 'spacer') {
+            children.push(
+              this.renderSpacer(
+                block.key,
+                block.position,
+                block.height,
+                columns.length
+              )
+            )
+          } else {
+            const record = this.item.callInstance(
+              'tableRecord',
+              tableRecord => tableRecord.renderRecord(
+                `item-${block.index}`,
+                columns,
+                block.item,
+                undefined,
+                {
+                  'lazy': false,
+                  'data-virtual-index': String(block.index)
+                } as ConstrBind<TableRecordPropsBasic>
+              )
+            )
+
+            if (record) {
+              children.push(record)
+            }
+          }
+        }
+
+        return children
+      }
 
       list.forEach((item, key) => {
         const record = this.item.callInstance(
@@ -337,6 +394,44 @@ export class TableDesign<
     }
 
     return undefined
+  }
+
+  /**
+   * Renders a virtual scroll spacer element preserving offscreen row height.
+   *
+   * Рендерит элемент-распорку виртуальной прокрутки, сохраняющий высоту скрытых вне экрана строк.
+   * @param key unique VNode key / уникальный ключ VNode
+   * @param position spacer segment position / позиционный сегмент распорки
+   * @param height spacer height in pixels / высота распорки в пикселях
+   * @param columnCount number of table columns / количество колонок таблицы
+   * @returns spacer virtual node / виртуальный узел распорки
+   */
+  readonly renderSpacer = (
+    key: string,
+    position: TableVirtualSpacerPosition,
+    height: number,
+    columnCount: number
+  ): VNode => {
+    const cellTag = this.item.tagSpacerCell
+    const heightStyle = { height: `${height}px` }
+
+    return h(
+      this.item.tagSpacer,
+      {
+        'key': key,
+        'aria-hidden': 'true',
+        'data-table-spacer': position,
+        'style': heightStyle
+      },
+      cellTag
+        ? [
+            h(cellTag, {
+              colspan: Math.max(1, columnCount),
+              style: heightStyle
+            })
+          ]
+        : undefined
+    )
   }
 
   /**

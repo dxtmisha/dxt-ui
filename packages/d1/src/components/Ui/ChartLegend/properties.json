@@ -1,0 +1,28 @@
+{
+  "main": "{d.chartLegend}",
+  "palette-var": "{sys.palette.primary}",
+  "gap": "{sys.spacing.xs}",
+  "paddingY": "{sys.spacing.xs}",
+  "itemGap": "{sys.spacing.xs}",
+  "itemPaddingStart": "{sys.spacing.xs}",
+  "itemPaddingEnd": "{sys.spacing.xs}",
+  "itemPaddingY": "{sys.spacing.x}",
+  "colorSize": "{sys.spacing.xs}",
+  "#item": {
+    "border-radius": "{sys.rounded.sm}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "gradient": "var(--sys-color)",
+    "gradient-opacity": "0",
+    "hover": {
+      "gradient-opacity": "{sys.opacity.hover}"
+    }
+  },
+  "#color": {
+    "palette-background": "{sys.palette.primary}"
+  },
+  "#label": {
+    "link|font": "{font.labelMedium}"
+  },
+  "@@palette": "{palette}"
+}

@@ -59,11 +59,11 @@
     }
     
     &__loading {
-      padding: var(--d1-ref-spacing-2);
+      padding: var(--d1-sys-spacing-xs);
     }
     
     &__info {
-      padding-top: var(--d1-ref-spacing-2);
+      padding-top: var(--d1-sys-spacing-xs);
     }
     
     &__description {
@@ -305,7 +305,6 @@
         outline-width: var(--d1-ref-spacing-2px);
         outline-style: solid;
         @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
-        outline-offset: var(--d1-ref-spacing-2px);
       }
     }
   }

@@ -22,13 +22,19 @@ export class TableFlexHeaderItem extends TableHeaderItem {
    * @returns ARIA attributes object / объект ARIA-атрибутов
    */
   override get aria(): AriaList {
-    const role = this.props.scope === 'row' || this.props.scope === 'rowgroup'
-      ? 'rowheader'
-      : 'columnheader'
+    const role = this.props.isFoot
+      ? 'cell'
+      : (this.props.scope === 'row' || this.props.scope === 'rowgroup'
+          ? 'rowheader'
+          : 'columnheader')
+    const colspan = this.getSpanValue(this.props.colspan)
+    const rowspan = this.getSpanValue(this.props.rowspan)
 
     return {
       ...super.aria,
-      ...AriaStaticInclude.role(role)
+      ...AriaStaticInclude.role(role),
+      ...(colspan !== undefined ? { 'aria-colspan': colspan } : {}),
+      ...(rowspan !== undefined ? { 'aria-rowspan': rowspan } : {})
     }
   }
 
@@ -69,6 +75,6 @@ export class TableFlexHeaderItem extends TableHeaderItem {
    * @returns always true / всегда true
    */
   protected override isAriaSelected(): boolean {
-    return true
+    return !this.props.isFoot
   }
 }

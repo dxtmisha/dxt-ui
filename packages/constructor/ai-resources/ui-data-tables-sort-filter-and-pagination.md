@@ -87,7 +87,7 @@ function onSort(item: SortColumnItem) {
 | Component | DOM Semantics | Contract & Features |
 |---|---|---|
 | `Table` | HTML `<table>`, `<caption>`, `<colgroup>`, `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>` | Full props, events, and slots; best for semantic data tables and `colspan` / `rowspan` |
-| `TableFlex` | Flex `<div>`-based grid (`TableFlexRecord`, `TableFlexHeaderItem`, `TableFlexItem`) | Shares `TablePropsBasic`, `TableEmits`, `TableExpose`, and `TableSlots` |
+| `TableFlex` | Flex `<div>`-based grid (`TableFlexRecord`, `TableFlexHeaderItem`, `TableFlexItem`) | Shares `TablePropsBasic`, `TableEmits`, `TableExpose`, and `TableSlots`; supports `colspan` (up to 24) and `rowspan` (up to 12) in multi-row headers/footers with `aria-colspan` / `aria-rowspan` |
 
 ---
 
@@ -96,7 +96,7 @@ function onSort(item: SortColumnItem) {
 ### Columns & Cell Value Rules
 
 - **Column resolution (`TableColumns`)**: specify `columns: string[]` explicitly, or omit it to infer keys automatically from `header` (specifically from the last header row object when `header` is an array of `TableHeaders`).
-- **`columns-width`**: accepts `Record<string, string | number>`. Numbers convert to `px` (e.g. `240` -> `'240px'`); strings are applied as-is (`'20%'`, `'12rem'`).
+- **`columns-width`**: accepts `Record<string, string | number>`. Numbers convert to `px` (e.g. `240` -> `'240px'`); strings are applied as-is (`'20%'`, `'12rem'`, `'minmax(160px, 2fr)'`). In `Table`, widths apply via `<colgroup><col>`; in `TableFlex`, widths map to CSS Grid `grid-template-columns` tracks via `--<design>-tableFlex-sys-columns` (bare `fr` units normalize to `minmax(0, <value>)`, and unspecified columns in partial maps default to `minmax(0, 1fr)`).
 - **Cell values**: each cell in `header`, `foot`, or `list` can be a plain `string | number` (rendered as `label`) or a `ConstrBind<TableItem>` / `ConstrBind<TableHeaderItem>` object (`label`, `description`, `align`, `alignVertical`, `colspan`, `rowspan`, `dividerX`, `dividerY`, `labelClamp`, `isHeader`).
 - **Hiding a cell**: passing `'*none'` as a cell value adds the `--none` status class on that cell.
 - **Row selection & keys**: `TableRecord` resolves `data-key` from `props.index`, then `item.index`, then `item.value`; `selected` accepts `string | string[]` matched against `keyValue` / row keys.
@@ -111,7 +111,7 @@ function onSort(item: SortColumnItem) {
    - `sticky-left`: array of column keys (e.g. `['name']`) to stick horizontally on the left.
    - `sticky-top`: array of row keys/values to stick vertically.
    - `sticky-scroll-bottom` (default `true`): wraps the table in `ScrollSticky` + `StickyInclude` so a horizontal scrollbar stays pinned to the bottom of the viewport while scrolling tall tables.
-5. **Lazy row rendering**: `lazy` defaults to `true` (`default-height` can be set for estimated row heights before measurement).
+5. **Lazy row rendering & virtualization**: `lazy` defaults to `true` (`default-height` sets estimated row height before measurement). Large lists automatically enable `TableVirtual` windowing, configurable via `virtual-initial-count` (default `40`, SSR & initial render), `virtual-threshold` (default `64`), `virtual-min-count` (default `12`), `virtual-overscan` (default `640` px), and `virtual-chunk-size` (default `6`).
 
 ---
 

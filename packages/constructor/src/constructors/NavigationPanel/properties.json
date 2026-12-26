@@ -23,7 +23,9 @@
   "#bottom": {},
   "#menu": {},
   "#menuBody": {},
-  "~compact": {},
+  "~compact": {
+    "_class": false
+  },
   "~adaptive": {
     "~compactAlways": {
       "=sys-navigation-panel-compact": "1"

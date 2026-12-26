@@ -1,8 +1,8 @@
-import { type ConstrBind, getElementId } from '@dxtmisha/functional'
+import { type ConstrBind, type ConstrStyles, getElementId } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { CaptionInclude } from '../../classes/CaptionInclude'
-import { Table } from '../Table'
+import { Table, TableColumns } from '../Table'
 
 import type { AriaList } from '../../types/ariaTypes'
 
@@ -107,6 +107,44 @@ export class TableFlex extends Table {
   }
 
   /**
+   * Computed inline styles for the flex table wrapper.
+   * Maps `columnsWidth` into `--<design>-tableFlex-sys-columns` and, when multi-row `rowspan` merging
+   * is present without explicit widths, publishes `--<design>-tableFlex-sys-columnsCount`.
+   *
+   * Вычисляемые встроенные стили для обёртки флекс-таблицы.
+   * Преобразует `columnsWidth` в `--<design>-tableFlex-sys-columns`, а при объединении строк (`rowspan`)
+   * без явных ширин передаёт `--<design>-tableFlex-sys-columnsCount`.
+   * @returns styles object / объект стилей
+   */
+  get styles(): ConstrStyles {
+    if (this.props.columnsWidth) {
+      const template = this.callInstance('columns', item => item.gridTemplateColumns)
+
+      if (template) {
+        return {
+          [this.naming.getStyle('columns')]: template
+        }
+      }
+    }
+
+    if (
+      TableColumns.hasRowspan(this.props.header)
+      || TableColumns.hasRowspan(this.props.foot)
+      || Boolean(this.slots?.header || this.slots?.foot)
+    ) {
+      const columnsCount = this.callInstance('columns', item => item.list.length, 0)
+
+      if (columnsCount > 0) {
+        return {
+          [this.naming.getStyle('columnsCount')]: String(columnsCount)
+        }
+      }
+    }
+
+    return {}
+  }
+
+  /**
    * Returns the HTML tag for the table.
    *
    * Возвращает HTML-тег для таблицы.
@@ -164,5 +202,25 @@ export class TableFlex extends Table {
    */
   override get tagItems(): string {
     return 'div'
+  }
+
+  /**
+   * Returns the HTML tag for a virtual scroll spacer element in flex tables.
+   *
+   * Возвращает HTML-тег для элемента-распорки виртуальной прокрутки во флекс-таблице.
+   * @returns HTML tag name / имя HTML-тега
+   */
+  override get tagSpacer(): string {
+    return 'div'
+  }
+
+  /**
+   * Omits inner cell tag for div-based virtual scroll spacers in flex tables.
+   *
+   * Исключает внутренний тег ячейки для div-распорок виртуальной прокрутки во флекс-таблице.
+   * @returns undefined / undefined
+   */
+  override get tagSpacerCell(): string | undefined {
+    return undefined
   }
 }

@@ -293,6 +293,7 @@ export class ListItem extends DesignLogicAbstract<
     const lazyClasses = this.callInstance('lazy', item => item.classes)
     const classes: ConstrClassObject = {
       [this.naming.getStatusClass('selected')]: Boolean(this.props.selected && selectionStyle === 'none'),
+      [this.naming.getStatusClass('loading')]: this.callInstance('progress', item => item.is, false),
       [this.naming.getStatusClass('selectionStyle')]: selectionStyle !== 'none',
       [this.naming.getStatusClass('description')]: DescriptionInclude.is(this.props, this.slots),
       [getClassTagAStatic(this.naming.getDesign())]: true

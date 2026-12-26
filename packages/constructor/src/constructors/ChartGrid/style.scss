@@ -1,0 +1,41 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartGrid {
+  @include ui.absolute(0);
+
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  &__svg {
+    @include ui.absolute(0);
+
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  &__line {
+    @include ui.stroke(ui.v('??strokeColor'), ui.v('??strokeOpacity', 0.16));
+
+    @include ui.mediaForcedColors {
+      stroke: CanvasText;
+    }
+  }
+
+  &--dasharray {
+    @include ui.subclass('line') {
+      stroke-dasharray: 2 4;
+    }
+  }
+
+  &--directionLineLower {
+    border-bottom-style: solid;
+    border-bottom-width: ui.v('??borderWidth', 1px);
+    @include ui.borderColor(ui.v('??borderColor'));
+
+    @include ui.mediaForcedColors {
+      border-bottom-color: CanvasText;
+    }
+  }
+}

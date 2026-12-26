@@ -8,7 +8,7 @@
   "paddingY": "{sys.spacing.x}",
   "link|font": "{font.bodyMedium}",
   "#description": {
-    "link|caption": "{??bodySmall}",
+    "link|font": "{font.bodySmall}",
     "color-opacity": "{sys.opacity.surface.medium}"
   },
   "~selected": {

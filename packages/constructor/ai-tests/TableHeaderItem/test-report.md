@@ -117,3 +117,13 @@
 - `constructor-architecture-and-scaffolding.md`
 - `code-review-js-ts-architecture-security-and-quality.md`
 - `test-vitest-unit-component-and-ssr-testing.md`
+
+
+---
+
+## Регрессионный кроссплатформенный прогон (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4186/component-table-header-item` (`Chrome 159`, `Firefox 162`, `WebKit 27.2`).
+- **Результат:** `0` ошибок консоли/`pageerror`, `overflow: false` на `1920×1080`..`320×568`, Light/Dark/RTL, `axe-core` **`0` нарушений внутри `D1TableHeaderItem`** (Light & Dark). `count: 42`, `tooltipsWithAriaLabel: 4/4`, цикл сортировки подтверждён (`initial: null` with `:focus-visible: true` → `click1: ascending` → `click2: descending`) во всех 3 движках.
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в окружении; проверка на нативном iOS Simulator не выполнялась.
+- **Скриншоты:** `REG-TableHeaderItem-chrome-light-1440x900.png`, `REG-TableHeaderItem-chrome-dark-1440x900.png`, `REG-TableHeaderItem-chrome-rtl-1440x900.png`, `REG-TableHeaderItem-chrome-forced-colors.png`.

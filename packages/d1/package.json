@@ -617,6 +617,46 @@
     "./D1NavigationPanel": {
       "types": "./dist/library/D1NavigationPanel.d.ts",
       "default": "./dist/library/D1NavigationPanel.js"
+    },
+    "./D1ChartGrid": {
+      "types": "./dist/library/D1ChartGrid.d.ts",
+      "default": "./dist/library/D1ChartGrid.js"
+    },
+    "./D1ChartAxis": {
+      "types": "./dist/library/D1ChartAxis.d.ts",
+      "default": "./dist/library/D1ChartAxis.js"
+    },
+    "./D1ChartTooltip": {
+      "types": "./dist/library/D1ChartTooltip.d.ts",
+      "default": "./dist/library/D1ChartTooltip.js"
+    },
+    "./D1ChartLegend": {
+      "types": "./dist/library/D1ChartLegend.d.ts",
+      "default": "./dist/library/D1ChartLegend.js"
+    },
+    "./D1Chart": {
+      "types": "./dist/library/D1Chart.d.ts",
+      "default": "./dist/library/D1Chart.js"
+    },
+    "./D1ChartSeriesLine": {
+      "types": "./dist/library/D1ChartSeriesLine.d.ts",
+      "default": "./dist/library/D1ChartSeriesLine.js"
+    },
+    "./D1ChartSeriesBar": {
+      "types": "./dist/library/D1ChartSeriesBar.d.ts",
+      "default": "./dist/library/D1ChartSeriesBar.js"
+    },
+    "./D1ChartReferenceLine": {
+      "types": "./dist/library/D1ChartReferenceLine.d.ts",
+      "default": "./dist/library/D1ChartReferenceLine.js"
+    },
+    "./D1ChartBarSimple": {
+      "types": "./dist/library/D1ChartBarSimple.d.ts",
+      "default": "./dist/library/D1ChartBarSimple.js"
+    },
+    "./D1Sidebar": {
+      "types": "./dist/library/D1Sidebar.d.ts",
+      "default": "./dist/library/D1Sidebar.js"
     }
   },
   "buildOptions": {

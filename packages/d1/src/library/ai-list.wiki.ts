@@ -24,6 +24,15 @@ import D1CarouselItem from '../../src/components/Ui/CarouselItem/D1CarouselItemA
 import D1CarouselPagination from '../../src/components/Ui/CarouselPagination/D1CarouselPaginationAiWiki.vue'
 import D1CarouselPaginationItem from '../../src/components/Ui/CarouselPaginationItem/D1CarouselPaginationItemAiWiki.vue'
 import D1Cell from '../../src/components/Ui/Cell/D1CellAiWiki.vue'
+import D1Chart from '../../src/components/Ui/Chart/D1ChartAiWiki.vue'
+import D1ChartAxis from '../../src/components/Ui/ChartAxis/D1ChartAxisAiWiki.vue'
+import D1ChartBarSimple from '../../src/components/Ui/ChartBarSimple/D1ChartBarSimpleAiWiki.vue'
+import D1ChartGrid from '../../src/components/Ui/ChartGrid/D1ChartGridAiWiki.vue'
+import D1ChartLegend from '../../src/components/Ui/ChartLegend/D1ChartLegendAiWiki.vue'
+import D1ChartReferenceLine from '../../src/components/Ui/ChartReferenceLine/D1ChartReferenceLineAiWiki.vue'
+import D1ChartSeriesBar from '../../src/components/Ui/ChartSeriesBar/D1ChartSeriesBarAiWiki.vue'
+import D1ChartSeriesLine from '../../src/components/Ui/ChartSeriesLine/D1ChartSeriesLineAiWiki.vue'
+import D1ChartTooltip from '../../src/components/Ui/ChartTooltip/D1ChartTooltipAiWiki.vue'
 import D1Checkbox from '../../src/components/Ui/Checkbox/D1CheckboxAiWiki.vue'
 import D1Chip from '../../src/components/Ui/Chip/D1ChipAiWiki.vue'
 import D1ChipGroup from '../../src/components/Ui/ChipGroup/D1ChipGroupAiWiki.vue'
@@ -105,6 +114,7 @@ import D1SegmentControlItem from '../../src/components/Ui/SegmentControlItem/D1S
 import D1Select from '../../src/components/Ui/Select/D1SelectAiWiki.vue'
 import D1SelectValue from '../../src/components/Ui/SelectValue/D1SelectValueAiWiki.vue'
 import D1SelectableArea from '../../src/components/Ui/SelectableArea/D1SelectableAreaAiWiki.vue'
+import D1Sidebar from '../../src/components/Ui/Sidebar/D1SidebarAiWiki.vue'
 import D1Skeleton from '../../src/components/Ui/Skeleton/D1SkeletonAiWiki.vue'
 import D1SkeletonItem from '../../src/components/Ui/SkeletonItem/D1SkeletonItemAiWiki.vue'
 import D1Slider from '../../src/components/Ui/Slider/D1SliderAiWiki.vue'
@@ -155,6 +165,15 @@ export const aiList: any[] = [
   D1CarouselPagination,
   D1CarouselPaginationItem,
   D1Cell,
+  D1Chart,
+  D1ChartAxis,
+  D1ChartBarSimple,
+  D1ChartGrid,
+  D1ChartLegend,
+  D1ChartReferenceLine,
+  D1ChartSeriesBar,
+  D1ChartSeriesLine,
+  D1ChartTooltip,
   D1Checkbox,
   D1Chip,
   D1ChipGroup,
@@ -236,6 +255,7 @@ export const aiList: any[] = [
   D1Select,
   D1SelectValue,
   D1SelectableArea,
+  D1Sidebar,
   D1Skeleton,
   D1SkeletonItem,
   D1Slider,

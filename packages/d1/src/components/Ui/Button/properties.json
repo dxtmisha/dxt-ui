@@ -56,7 +56,6 @@
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.overlay}",
     "selected": {
-      "palette-color": "{sys.palette.primaryVariant}",
       "palette-background": "{sys.palette.primaryVariant}"
     },
     "disabled": {
@@ -81,7 +80,7 @@
     },
     "active": {
       "after": {
-        "border-width": "{sys.spacing.2px}",
+        "border-width": "{ref.spacing.2px}",
         "transition-duration": "{d.sys.transitionDuration.xs}"
       }
     },
@@ -105,7 +104,7 @@
       "inset": "0",
       "opacity": "0",
       "border-style": "solid",
-      "border-width": "{sys.spacing.2px}",
+      "border-width": "{ref.spacing.2px}",
       "border-color": "as-color",
       "border-opacity": "{sys.opacity.scrim}",
       "border-radius": "inherit",

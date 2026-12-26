@@ -32,7 +32,11 @@
     &--dot {
       @include ui.paddingX(#{0});
       
-      box-shadow: 0px 0px 0px 2px rgba(var(--d1-sys-palette-onPrimary), var(--d1-sys-opacity-primary-medium));
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-primary-medium)});
+      
+      outline-width: var(--d1-ref-spacing-2px);
+      outline-style: solid;
+      @include ui.outlineColor(#{var(--d1-sys-palette-onPrimary)});
     }
     
     &--primary {
@@ -67,8 +71,6 @@
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
       &.d1-badge--selected {
-        @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
-        
         @include ui.paletteBackground(#{var(--d1-sys-palette-primaryVariant)});
       }
     }

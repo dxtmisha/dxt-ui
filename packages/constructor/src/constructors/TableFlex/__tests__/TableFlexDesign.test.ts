@@ -141,6 +141,7 @@ describe('TableFlexDesign', () => {
     expect(rootWrapper.classList.contains('d1-tableFlex--bleed')).toBe(true)
     expect(rootWrapper.classList.contains('extra-flex-table')).toBe(true)
     expect(rootWrapper.style.maxWidth).toBe('640px')
+    expect(rootWrapper.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('100px 200px')
 
     const tableElement = rootWrapper.querySelector('.d1-tableFlex__table') as HTMLDivElement
     expect(tableElement).not.toBeNull()
@@ -186,8 +187,9 @@ describe('TableFlexDesign', () => {
 
     const props = reactive<TableFlexProps>({
       stickyScrollBottom: true,
-      columns: ['title'],
-      list: [{ title: 'Row' }]
+      columns: ['title', 'amount'],
+      columnsWidth: { title: '2fr', amount: 120 },
+      list: [{ title: 'Row', amount: 42 }]
     })
 
     const TestComponent = defineComponent({
@@ -224,8 +226,14 @@ describe('TableFlexDesign', () => {
 
     await nextTick()
 
-    expect(host.querySelector('[data-scroll-sticky="true"][data-wrapper="flex"]')).not.toBeNull()
+    const scrollStickyWrapper = host.querySelector('[data-scroll-sticky="true"][data-wrapper="flex"]') as HTMLDivElement
+    expect(scrollStickyWrapper).not.toBeNull()
+    expect(scrollStickyWrapper.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('minmax(0, 2fr) 120px')
     expect(host.querySelector('[role="table"]')).not.toBeNull()
+
+    props.columnsWidth = undefined
+    await nextTick()
+    expect(scrollStickyWrapper.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('')
 
     props.stickyScrollBottom = false
     await nextTick()

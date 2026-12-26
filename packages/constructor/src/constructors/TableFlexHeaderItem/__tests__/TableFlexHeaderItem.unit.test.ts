@@ -223,6 +223,13 @@ describe('TableFlexHeaderItem (Logic Orchestrator)', () => {
 
         props.scope = 'col'
         expect(item.aria).toEqual({ role: 'columnheader' })
+
+        // Footer cells expose role="cell" without aria-selected or aria-sort
+        props.isFoot = true
+        props.selected = true
+        props.sortColumn = 'price'
+        props.sortDir = 'asc'
+        expect(item.aria).toEqual({ role: 'cell' })
       })
 
       scope.stop()
@@ -305,12 +312,14 @@ describe('TableFlexHeaderItem (Logic Orchestrator)', () => {
           'key': 'col-0',
           'aria-selected': 'true',
           'aria-sort': 'ascending',
+          'aria-rowspan': 2,
           'role': 'columnheader'
         })
         expect('data-sticky-top' in item.binds).toBe(false)
         expect('colspan' in item.binds).toBe(false)
         expect('rowspan' in item.binds).toBe(false)
         expect('scope' in item.binds).toBe(false)
+        expect('aria-colspan' in item.binds).toBe(false)
 
         props.colspan = '3'
         props.rowspan = 4
@@ -330,6 +339,8 @@ describe('TableFlexHeaderItem (Logic Orchestrator)', () => {
           'aria-selected': 'true',
           'aria-disabled': 'true',
           'aria-sort': 'descending',
+          'aria-colspan': 3,
+          'aria-rowspan': 4,
           'role': 'columnheader'
         })
         expect('key' in item.binds).toBe(false)

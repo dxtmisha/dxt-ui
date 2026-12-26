@@ -37,6 +37,8 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="CarouselPagination" name="component-carousel-pagination"/>
         <DemoLink label="CarouselPaginationItem" name="component-carousel-pagination-item"/>
         <DemoLink label="Cell" name="component-cell"/>
+        <DemoLink label="Chart" name="component-chart"/>
+        <DemoLink label="ChartBarSimple" name="component-chart-bar-simple"/>
         <DemoLink label="Checkbox" name="component-checkbox"/>
         <DemoLink label="Chip" name="component-chip"/>
         <DemoLink label="ChipGroup" name="component-chip-group"/>
@@ -119,6 +121,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="SelectableArea" name="component-selectable-area"/>
         <DemoLink label="Select" name="component-select"/>
         <DemoLink label="SelectValue" name="component-select-value"/>
+        <DemoLink label="Sidebar" name="component-sidebar"/>
         <DemoLink label="Skeleton" name="component-skeleton"/>
         <DemoLink label="SkeletonItem" name="component-skeleton-item"/>
         <DemoLink label="Slider" name="component-slider"/>

@@ -1,6 +1,9 @@
 {
   "main": "{d.selectValue}",
   "gap": "{sys.spacing.xs}",
+  "#trailing": {
+    "=?icon-width": "{ref.spacing.6}"
+  },
   "~placeholder": {
     "color-opacity": "{sys.opacity.surface.medium}"
   }

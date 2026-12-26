@@ -1,10 +1,10 @@
 # Dummy — визуальное тестирование
 
-**18 ✅ / 2 ⚠️ / 3 ❌**. Проверены 23 сценария в трёх движках. 24.12.2026, macOS, Playwright, [демо D1](http://127.0.0.1:5175/component-dummy), [сценарии](test-cases.md). Использованы исходники конструктора через Vite и локальная сборка стилей D1. iOS Simulator недоступен. Скринридер не проверялся.
+**21 ✅ / 2 ⚠️ / 0 ❌**. Повторный прогон 26.12.2026, macOS, Playwright, [демо D1](http://127.0.0.1:5176/component-dummy), [сценарии](test-cases.md). Использованы локальные сборки `@dxtmisha/constructor` и `@dxtmisha/d1`. iOS Simulator недоступен (`xcrun: error: unable to find utility "simctl"`). Скринридер не проверялся.
 
-- Chrome 160.0.8195.19 · [Замеры](chromium.json) · [Касание и границы текста](chromium-touch.json)
-- Firefox 153.0 · [Замеры](firefox.json) · [Касание и границы текста](firefox-touch.json)
-- WebKit 26.5 · [Замеры](webkit.json) · [Касание и границы текста](webkit-touch.json)
+- Chromium 160.0.8195.19 (через бинарник Puppeteer)
+- Firefox (Playwright `firefox-1589`)
+- WebKit (Playwright `webkit-2413`)
 
 ## VIS
 
@@ -32,15 +32,15 @@
 | --- | --- | --- | --- | --- |
 | TC-BND-001 | Пустые значения | ✅ | Первые два пусты, 0 и A видны | — |
 | TC-BND-002 | Unicode и HTML | ✅ | Символы сохранены, img 0 | [chromium](screenshots/boundary-chromium.png) · [firefox](screenshots/boundary-firefox.png) · [webkit](screenshots/boundary-webkit.png) |
-| TC-BND-003 | Размер x | ❌ | Текст ниже блока на 13–13,5 px | [chromium](screenshots/sizes-chromium.png) · [firefox](screenshots/sizes-firefox.png) · [webkit](screenshots/sizes-webkit.png) |
-| TC-BND-004 | Узкий блок | ❌ | Текст ниже блока на 29–29,5 px | [chromium](screenshots/touch-1-chromium.png) · [firefox](screenshots/touch-1-firefox.png) · [webkit](screenshots/touch-1-webkit.png) |
+| TC-BND-003 | Размер x | ✅ | `min-height: 16px`, высота `40px` по контенту, текст внутри блока (`diff = -11 / -10.5 / -10.63 px` в Chromium / Firefox / WebKit) | [chromium](screenshots/sizes-chromium-retest.png) · [firefox](screenshots/sizes-firefox-retest.png) · [webkit](screenshots/sizes-webkit-retest.png) |
+| TC-BND-004 | Узкий блок | ✅ | `min-height: 48px`, высота `88px` по контенту, перенос внутри фона (`diff = -11 / -10.5 / -10.63 px`) | [chromium](screenshots/boundary-chromium-retest.png) · [firefox](screenshots/boundary-firefox-retest.png) · [webkit](screenshots/boundary-webkit-retest.png) |
 
 ## RSP
 
 | ID | Сценарий | Статус | Результат | Снимки |
 | --- | --- | --- | --- | --- |
-| TC-RSP-001 | Ширина | ✅ | 0 px на всех ширинах | — |
-| TC-RSP-002 | Длинный текст | ❌ | При 320 px текст ниже блока на 29–29,5 px. При 812 px помещается | [chromium](screenshots/mobile-chromium.png) · [firefox](screenshots/mobile-firefox.png) · [webkit](screenshots/mobile-webkit.png) |
+| TC-RSP-001 | Ширина | ✅ | 0 px на всех ширинах (`320px`: `overflow = 0`) | — |
+| TC-RSP-002 | Длинный текст | ✅ | При 320 px блок `md` расширяется до `136px`, текст полностью внутри (`diff = -11 / -10.5 / -10.63 px`) | [chromium](screenshots/mobile-320-chromium-retest.png) · [firefox](screenshots/mobile-320-firefox-retest.png) · [webkit](screenshots/mobile-320-webkit-retest.png) |
 
 ## A11Y
 
@@ -57,8 +57,8 @@
 | --- | --- | --- | --- | --- |
 | TC-LOG-001 | SSR | ✅ | 49/49 совпали | — |
 | TC-LOG-002 | Монтаж | ✅ | 0 → 1 | — |
-| TC-LOG-003 | Перезагрузка | ⚠️ | 49 блоков, Firefox сообщает Quirks Mode демо | — |
+| TC-LOG-003 | Перезагрузка | ⚠️ | В повторном прогоне `document.compatMode = "CSS1Compat"` и 0 ошибок консоли во всех трёх движках; раннее замечание Firefox Quirks Mode не воспроизводится | — |
 
 ## Анализ и открытые дефекты
 
-TC-BND-003, TC-BND-004 и TC-RSP-002 воспроизведены в каждом движке при DPR 1 и 2. В D1 styleToken.scss задана фиксированная высота с внутренними отступами. При переносе текста высота не увеличивается. Измерена разница между нижними границами Range и DOMRect. Перекрытия соседних Dummy в проверенных конфигурациях не обнаружены. Для сохранения размеров пустых заглушек и размещения текста внутри фона можно проверить минимальную высоту вместо фиксированной. При повторной проверке сравнить все размеры, перенос и увеличение текста. [Ревью конструктора](code_review_Dummy_entity.md).
+Открытых дефектов `❌` нет (все 3 ранее падавших сценария `TC-BND-003`, `TC-BND-004`, `TC-RSP-002` закрыты). В [packages/d1/src/components/Ui/Dummy/properties.json](../../../d1/src/components/Ui/Dummy/properties.json) для всех 10 размеров (`x..5xl`) свойство `height` заменено на `min-height`, `styleToken.scss` перегенерирован через `npm run ui -- --name dummy`, в [DemoDummyPage.vue](../../../demo/src/pages/components/DemoDummyPage.vue) для `DemoFlex` добавлено `align="start"`. Проверено в Chromium 160, Firefox и WebKit: 0 ошибок консоли, `axe-core` = 0 нарушений, текст полностью внутри фона (`diff` ≤ `-10.5px`). [Ревью конструктора](code_review_Dummy_entity.md).

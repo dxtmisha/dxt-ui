@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
+  inArray,
   type ConstrClasses,
   type ConstrStyles
 } from '@dxtmisha/functional'
@@ -12,7 +13,7 @@ import {
 
 import D1Icon from '../Icon/D1Icon.vue'
 
-import { defaults, type DropzoneProps } from './props'
+import { defaults, type DropzoneProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
@@ -28,7 +29,9 @@ const classesToken = computed<ConstrClasses>(() => ({
     // :classes-values [!] System label / Системная метка
     'd1-dropzone': true,
     'd1-dropzone--disabled': props.disabled,
-    'd1-dropzone--readonly': props.readonly
+    'd1-dropzone--readonly': props.readonly,
+    'd1-dropzone--blur': props.blur,
+    [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }
 }))

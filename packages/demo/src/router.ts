@@ -30,6 +30,8 @@ import DemoCarouselItemPage from './pages/components/DemoCarouselItemPage.vue'
 import DemoCarouselPaginationPage from './pages/components/DemoCarouselPaginationPage.vue'
 import DemoCarouselPaginationItemPage from './pages/components/DemoCarouselPaginationItemPage.vue'
 import DemoCellPage from './pages/components/DemoCellPage.vue'
+import DemoChartPage from './pages/components/DemoChartPage.vue'
+import DemoChartBarSimplePage from './pages/components/DemoChartBarSimplePage.vue'
 import DemoCheckboxPage from './pages/components/DemoCheckboxPage.vue'
 import DemoChipPage from './pages/components/DemoChipPage.vue'
 import DemoChipGroupPage from './pages/components/DemoChipGroupPage.vue'
@@ -112,6 +114,7 @@ import DemoSegmentControlItemPage from './pages/components/DemoSegmentControlIte
 import DemoSelectableAreaPage from './pages/components/DemoSelectableAreaPage.vue'
 import DemoSelectPage from './pages/components/DemoSelectPage.vue'
 import DemoSelectValuePage from './pages/components/DemoSelectValuePage.vue'
+import DemoSidebarPage from './pages/components/DemoSidebarPage.vue'
 import DemoSkeletonPage from './pages/components/DemoSkeletonPage.vue'
 import DemoSkeletonItemPage from './pages/components/DemoSkeletonItemPage.vue'
 import DemoSliderPage from './pages/components/DemoSliderPage.vue'
@@ -268,6 +271,16 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-cell',
     name: 'component-cell',
     component: DemoCellPage
+  },
+  {
+    path: '/component-chart',
+    name: 'component-chart',
+    component: DemoChartPage
+  },
+  {
+    path: '/component-chart-bar-simple',
+    name: 'component-chart-bar-simple',
+    component: DemoChartBarSimplePage
   },
   {
     path: '/component-checkbox',
@@ -678,6 +691,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-select-value',
     name: 'component-select-value',
     component: DemoSelectValuePage
+  },
+  {
+    path: '/component-sidebar',
+    name: 'component-sidebar',
+    component: DemoSidebarPage
   },
   {
     path: '/component-skeleton',

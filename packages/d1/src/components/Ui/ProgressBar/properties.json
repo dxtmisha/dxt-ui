@@ -2,7 +2,7 @@
   "main": "{d.progressBar}",
   "gap": "{sys.spacing.x}",
   "height": "{ref.spacing.3}",
-  "font": "{font.bodySmall}",
+  "link|font": "{font.bodySmall}",
   "color": "{sys.palette.onSurface}",
   "color-opacity": "{sys.opacity.surface.medium}",
   "border-radius": "{sys.rounded.full}",
@@ -12,8 +12,7 @@
     },
     "#progress": {
       "palette-background": "{sys.palette.onSurface}",
-      "background-opacity": "{sys.opacity.scrim}",
-      "backdrop-filter": "{sys.blur.sm}"
+      "background-opacity": "{sys.opacity.scrim}"
     },
     "~focus": {
       "#progress": {
@@ -30,6 +29,13 @@
     "~space": {
       "#progress": {
         "background-opacity": "{sys.opacity.disabled}"
+      }
+    }
+  },
+  "~blur": {
+    "#item": {
+      "#progress": {
+        "backdrop-filter": "{sys.blur.sm}"
       }
     }
   },

@@ -1,0 +1,25 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Chart;
+
+@include ui.initDesignBasic('d1.chart') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Chart.mixinChart;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chart-height: var(--d1-ref-spacing-64);
+    --d1-chart-topHeight: var(--d1-sys-spacing-md);
+    --d1-chart-columnGap: var(--d1-sys-spacing-xs);
+    --d1-chart-rowGap: var(--d1-sys-spacing-x);
+    --d1-chart-borderColor: var(--d1-sys-palette-primary);
+    --d1-chart-borderWidth: var(--d1-sys-spacing-outline);
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

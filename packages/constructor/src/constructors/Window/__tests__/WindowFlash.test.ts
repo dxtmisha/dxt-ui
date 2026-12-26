@@ -37,6 +37,7 @@ describe('WindowFlash', () => {
 
   it('should return isOpen() true only for flash prop or another window control, and false for own control', () => {
     const windowFlash = new WindowFlash(mockProps as WindowProps, () => mockClasses)
+    expect(windowFlash.isControl()).toBe(false)
     expect(windowFlash.isOpen()).toBe(false)
 
     // Own control (class contains this window id) -> animate close (false)
@@ -45,6 +46,7 @@ describe('WindowFlash', () => {
     document.body.appendChild(ownControl)
 
     windowFlash.setControl(ownControl)
+    expect(windowFlash.isControl()).toBe(false)
     expect(windowFlash.isOpen()).toBe(false)
 
     // Own control via dataset.window -> also animate close (false)
@@ -54,6 +56,7 @@ describe('WindowFlash', () => {
     document.body.appendChild(ownDatasetControl)
 
     windowFlash.setControl(ownDatasetControl)
+    expect(windowFlash.isControl()).toBe(false)
     expect(windowFlash.isOpen()).toBe(false)
 
     // Another window's control -> instant close (true)
@@ -62,10 +65,12 @@ describe('WindowFlash', () => {
     document.body.appendChild(otherControl)
 
     windowFlash.setControl(otherControl)
+    expect(windowFlash.isControl()).toBe(true)
     expect(windowFlash.isOpen()).toBe(true)
 
     // Reset clears control flag so subsequent Escape/toClose animates normally
     windowFlash.setControl()
+    expect(windowFlash.isControl()).toBe(false)
     expect(windowFlash.isOpen()).toBe(false)
   })
 

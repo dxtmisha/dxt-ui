@@ -3,10 +3,10 @@
 
 import type { PluginComponentImports } from '@dxtmisha/constructor/plugin'
 
-// count: 129
+// count: 139
 export const designName: string = 'd1'
 export const packageName: string = '@dxtmisha/d1'
-export const componentsReg: RegExp = /((d1|dd)-?(accordion|action-?sheet|actions|alert|alert-?link|anchor|area|arrow|avatar|badge|bars|bleed|block|breadcrumb-?item|breadcrumbs|bullet|bullet-?item|button|button-?group|carousel-?item|carousel-?pagination|carousel-?pagination-?item|cell|checkbox|chip|chip-?group|client-?only|clock-?dial|clock-?period|collage|collage-?bar|collage-?item|component-?outlet|container|crop-?area|dialog|divider|draggable-?wrapper|dropzone|dummy|field|field-?counter|field-?label|field-?message|form|formatted-?number|formatted-?unit|grid|grid-?item|group|header|headroom|horizontal-?scroll|icon|image|image-?crop|input|input-?code|input-?code-?item|input-?file-?dropzone|input-?file-?item|input-?image|input-?phone|input-?phone-?dial-?code|input-?search|input-?social|link|list|list-?group|list-?item|list-?menu|mask|menu|menu-?button|menu-?chip|menu-?country|menu-?language|modal|motion-?axis|motion-?fade|motion-?flip|motion-?sticky|motion-?transform|navigation-?item|navigation-?list|navigation-?panel|navigation-?rail|navigation-?rail-?item|page|page-?area|pagination|placeholder|progress|progress-?bar|radio|ripple|scroll-?sticky|scrollbar|section|segment-?control|segment-?control-?item|select|select-?value|selectable-?area|skeleton|skeleton-?item|slider|slider-?field|snackbar|snackbar-?item|surface|switch|tab-?item|table|table-?flex|table-?flex-?header-?item|table-?flex-?item|table-?flex-?record|table-?header-?item|table-?item|table-?record|tabs|tabs-?navigation|text-?description|text-?label|textarea|textarea-?autosize|tooltip|window))(?![\w-])/ig
+export const componentsReg: RegExp = /((d1|dd)-?(accordion|action-?sheet|actions|alert|alert-?link|anchor|area|arrow|avatar|badge|bars|bleed|block|breadcrumb-?item|breadcrumbs|bullet|bullet-?item|button|button-?group|carousel-?item|carousel-?pagination|carousel-?pagination-?item|cell|chart|chart-?axis|chart-?bar-?simple|chart-?grid|chart-?legend|chart-?reference-?line|chart-?series-?bar|chart-?series-?line|chart-?tooltip|checkbox|chip|chip-?group|client-?only|clock-?dial|clock-?period|collage|collage-?bar|collage-?item|component-?outlet|container|crop-?area|dialog|divider|draggable-?wrapper|dropzone|dummy|field|field-?counter|field-?label|field-?message|form|formatted-?number|formatted-?unit|grid|grid-?item|group|header|headroom|horizontal-?scroll|icon|image|image-?crop|input|input-?code|input-?code-?item|input-?file-?dropzone|input-?file-?item|input-?image|input-?phone|input-?phone-?dial-?code|input-?search|input-?social|link|list|list-?group|list-?item|list-?menu|mask|menu|menu-?button|menu-?chip|menu-?country|menu-?language|modal|motion-?axis|motion-?fade|motion-?flip|motion-?sticky|motion-?transform|navigation-?item|navigation-?list|navigation-?panel|navigation-?rail|navigation-?rail-?item|page|page-?area|pagination|placeholder|progress|progress-?bar|radio|ripple|scroll-?sticky|scrollbar|section|segment-?control|segment-?control-?item|select|select-?value|selectable-?area|sidebar|skeleton|skeleton-?item|slider|slider-?field|snackbar|snackbar-?item|surface|switch|tab-?item|table|table-?flex|table-?flex-?header-?item|table-?flex-?item|table-?flex-?record|table-?header-?item|table-?item|table-?record|tabs|tabs-?navigation|text-?description|text-?label|textarea|textarea-?autosize|tooltip|window))(?![\w-])/ig
 export const styleVarsReg: RegExp = /(?<=var\(--)(ref-blur|ref-font-family|ref-font-size|ref-font-weight|ref-index|ref-letterSpacing|ref-lineHeight|ref-opacity|ref-palette-red|ref-palette-orange|ref-palette-amber|ref-palette-yellow|ref-palette-lime|ref-palette-green|ref-palette-emerald|ref-palette-teal|ref-palette-cyan|ref-palette-sky|ref-palette-blue|ref-palette-indigo|ref-palette-violet|ref-palette-purple|ref-palette-fuchsia|ref-palette-pink|ref-palette-rose|ref-palette-slate|ref-palette-gray|ref-palette-zinc|ref-palette-neutral|ref-palette-stone|ref-palette-black|ref-palette-white|ref-screen|ref-shade|ref-shadow|ref-shadow-dark|ref-spacing|sys-background|sys-blur|sys-color-primary|sys-color-primaryVariant|sys-color-warning|sys-color-success|sys-color-error|sys-color-surface|sys-color-onPrimary|sys-color-onSurface|sys-color|sys-font-family|sys-font-size|sys-font-weight|sys-index|sys-letterSpacing|sys-lineHeight|sys-opacity|sys-opacity-primary|sys-opacity-surface|sys-palette|sys-rounded|sys-rounded-adaptive|sys-shade|sys-shade-dark|sys-shadow|sys-spacing|sys-spacing-grid-paddingX|sys-spacing-grid|sys-spacing-grid-gapX|sys-spacing-grid-gapY|sys-spacing-block|sys-spacing-size|sys-spacing-adaptive)/ig
 
 export const componentsList: PluginComponentImports = [
@@ -101,6 +101,42 @@ export const componentsList: PluginComponentImports = [
   {
     name: 'D1Cell',
     reg: /^((d1|dd)-?(cell))$/ig
+  },
+  {
+    name: 'D1Chart',
+    reg: /^((d1|dd)-?(chart))$/ig
+  },
+  {
+    name: 'D1ChartAxis',
+    reg: /^((d1|dd)-?(chart-?axis))$/ig
+  },
+  {
+    name: 'D1ChartBarSimple',
+    reg: /^((d1|dd)-?(chart-?bar-?simple))$/ig
+  },
+  {
+    name: 'D1ChartGrid',
+    reg: /^((d1|dd)-?(chart-?grid))$/ig
+  },
+  {
+    name: 'D1ChartLegend',
+    reg: /^((d1|dd)-?(chart-?legend))$/ig
+  },
+  {
+    name: 'D1ChartReferenceLine',
+    reg: /^((d1|dd)-?(chart-?reference-?line))$/ig
+  },
+  {
+    name: 'D1ChartSeriesBar',
+    reg: /^((d1|dd)-?(chart-?series-?bar))$/ig
+  },
+  {
+    name: 'D1ChartSeriesLine',
+    reg: /^((d1|dd)-?(chart-?series-?line))$/ig
+  },
+  {
+    name: 'D1ChartTooltip',
+    reg: /^((d1|dd)-?(chart-?tooltip))$/ig
   },
   {
     name: 'D1Checkbox',
@@ -425,6 +461,10 @@ export const componentsList: PluginComponentImports = [
   {
     name: 'D1SelectableArea',
     reg: /^((d1|dd)-?(selectable-?area))$/ig
+  },
+  {
+    name: 'D1Sidebar',
+    reg: /^((d1|dd)-?(sidebar))$/ig
   },
   {
     name: 'D1Skeleton',

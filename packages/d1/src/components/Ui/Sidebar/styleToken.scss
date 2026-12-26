@@ -1,0 +1,221 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Sidebar;
+
+@include ui.initDesignBasic('d1.sidebar') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Sidebar.mixinSidebar;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-sidebar-index: var(--d1-sys-index-md);
+    
+    &__backdrop {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-scrim)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-scrim)});
+    }
+    
+    &__panel {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      background: var(--d1-sys-background-4);
+      
+      box-shadow: var(--d1-sys-shadow-xl);
+    }
+    
+    &--side {
+      &--left {
+        & .d1-sidebar__panel {
+          @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+          @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+          border-inline-end-width: var(--d1-sys-spacing-outline);
+          border-inline-end-style: solid;
+        }
+      }
+      
+      &--right {
+        & .d1-sidebar__panel {
+          @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+          @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+          border-inline-start-width: var(--d1-sys-spacing-outline);
+          border-inline-start-style: solid;
+        }
+      }
+    }
+    
+    &--adaptive {
+      &--staticAlways {
+        --sys-sidebar-static: 1;
+        --sys-sidebar-position: static;
+        --sys-sidebar-visibility: visible;
+        --sys-sidebar-shift: 0px;
+        --sys-sidebar-backdrop: none;
+        --sys-sidebar-index: auto;
+        
+        & .d1-sidebar__panel {
+          box-shadow: none;
+        }
+      }
+      
+      &--staticSm {
+        @media screen and (min-width: 640px) {
+          --sys-sidebar-static: 1;
+          --sys-sidebar-position: static;
+          --sys-sidebar-visibility: visible;
+          --sys-sidebar-shift: 0px;
+          --sys-sidebar-backdrop: none;
+          --sys-sidebar-index: auto;
+          
+          & .d1-sidebar__panel {
+            box-shadow: none;
+          }
+        }
+      }
+      
+      &--staticMd {
+        @media screen and (min-width: 768px) {
+          --sys-sidebar-static: 1;
+          --sys-sidebar-position: static;
+          --sys-sidebar-visibility: visible;
+          --sys-sidebar-shift: 0px;
+          --sys-sidebar-backdrop: none;
+          --sys-sidebar-index: auto;
+          
+          & .d1-sidebar__panel {
+            box-shadow: none;
+          }
+        }
+      }
+      
+      &--staticLg {
+        @media screen and (min-width: 1024px) {
+          --sys-sidebar-static: 1;
+          --sys-sidebar-position: static;
+          --sys-sidebar-visibility: visible;
+          --sys-sidebar-shift: 0px;
+          --sys-sidebar-backdrop: none;
+          --sys-sidebar-index: auto;
+          
+          & .d1-sidebar__panel {
+            box-shadow: none;
+          }
+        }
+      }
+      
+      &--staticXl {
+        @media screen and (min-width: 1280px) {
+          --sys-sidebar-static: 1;
+          --sys-sidebar-position: static;
+          --sys-sidebar-visibility: visible;
+          --sys-sidebar-shift: 0px;
+          --sys-sidebar-backdrop: none;
+          --sys-sidebar-index: auto;
+          
+          & .d1-sidebar__panel {
+            box-shadow: none;
+          }
+        }
+      }
+      
+      &--static2xl {
+        @media screen and (min-width: 1536px) {
+          --sys-sidebar-static: 1;
+          --sys-sidebar-position: static;
+          --sys-sidebar-visibility: visible;
+          --sys-sidebar-shift: 0px;
+          --sys-sidebar-backdrop: none;
+          --sys-sidebar-index: auto;
+          
+          & .d1-sidebar__panel {
+            box-shadow: none;
+          }
+        }
+      }
+    }
+    
+    &--container {
+      &--staticSm {
+        @container (min-width: 640px) {
+          --sys-sidebar-static: 1;
+          --sys-sidebar-position: static;
+          --sys-sidebar-visibility: visible;
+          --sys-sidebar-shift: 0px;
+          --sys-sidebar-backdrop: none;
+          --sys-sidebar-index: auto;
+          
+          & .d1-sidebar__panel {
+            box-shadow: none;
+          }
+        }
+      }
+      
+      &--staticMd {
+        @container (min-width: 768px) {
+          --sys-sidebar-static: 1;
+          --sys-sidebar-position: static;
+          --sys-sidebar-visibility: visible;
+          --sys-sidebar-shift: 0px;
+          --sys-sidebar-backdrop: none;
+          --sys-sidebar-index: auto;
+          
+          & .d1-sidebar__panel {
+            box-shadow: none;
+          }
+        }
+      }
+      
+      &--staticLg {
+        @container (min-width: 1024px) {
+          --sys-sidebar-static: 1;
+          --sys-sidebar-position: static;
+          --sys-sidebar-visibility: visible;
+          --sys-sidebar-shift: 0px;
+          --sys-sidebar-backdrop: none;
+          --sys-sidebar-index: auto;
+          
+          & .d1-sidebar__panel {
+            box-shadow: none;
+          }
+        }
+      }
+      
+      &--staticXl {
+        @container (min-width: 1280px) {
+          --sys-sidebar-static: 1;
+          --sys-sidebar-position: static;
+          --sys-sidebar-visibility: visible;
+          --sys-sidebar-shift: 0px;
+          --sys-sidebar-backdrop: none;
+          --sys-sidebar-index: auto;
+          
+          & .d1-sidebar__panel {
+            box-shadow: none;
+          }
+        }
+      }
+      
+      &--static2xl {
+        @container (min-width: 1536px) {
+          --sys-sidebar-static: 1;
+          --sys-sidebar-position: static;
+          --sys-sidebar-visibility: visible;
+          --sys-sidebar-shift: 0px;
+          --sys-sidebar-backdrop: none;
+          --sys-sidebar-index: auto;
+          
+          & .d1-sidebar__panel {
+            box-shadow: none;
+          }
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

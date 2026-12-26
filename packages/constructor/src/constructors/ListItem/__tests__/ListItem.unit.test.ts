@@ -47,6 +47,7 @@ describe('ListItem (Logic Orchestrator)', () => {
         expect(item.isRender()).toBe(true)
         expect(item.classes).toEqual({
           'd1-listItem--selected': false,
+          'd1-listItem--loading': false,
           'd1-listItem--selectionStyle': false,
           'd1-listItem--description': false,
           'd1-a--static': true
@@ -183,6 +184,7 @@ describe('ListItem (Logic Orchestrator)', () => {
         const item = new ListItem(props, element, naming)
         expect(item.classes).toEqual({
           'd1-listItem--selected': true,
+          'd1-listItem--loading': false,
           'd1-listItem--selectionStyle': false,
           'd1-listItem--description': true,
           'd1-a--static': true
@@ -191,11 +193,16 @@ describe('ListItem (Logic Orchestrator)', () => {
         props.selectionStyle = 'checkbox'
         expect(item.classes).toEqual({
           'd1-listItem--selected': false,
+          'd1-listItem--loading': false,
           'd1-listItem--selectionStyle': true,
           'd1-listItem--selectionStyle--checkbox': true,
           'd1-listItem--description': true,
           'd1-a--static': true
         })
+
+        props.loading = true
+        expect(item.classes['d1-listItem--loading']).toBe(true)
+        props.loading = false
 
         props.selectionStyle = 'none'
         expect(item.classes['d1-listItem--selected']).toBe(true)

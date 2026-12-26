@@ -34,6 +34,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-alert--itemCenter': props.itemCenter,
     'd1-alert--primary': props.primary,
     'd1-alert--secondary': props.secondary && !props.primary,
+    'd1-alert--blur': props.blur,
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }

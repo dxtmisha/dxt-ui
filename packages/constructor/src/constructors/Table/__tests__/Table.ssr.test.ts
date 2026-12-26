@@ -312,4 +312,113 @@ describe('Table (SSR)', () => {
       }
     }
   })
+
+  it('should window 10,000 rows deterministically during Node SSR without emitting 10,000 <tr> tags', async () => {
+    const largeList = Array.from({ length: 10000 }, (_, index) => ({
+      id: index + 1,
+      name: `SSR Row ${index + 1}`
+    }))
+
+    const TestLargeSsrTable = defineComponent({
+      setup() {
+        const design = new TableDesign(
+          'd1.table',
+          {
+            keyValue: 'id',
+            columns: ['id', 'name'],
+            header: { id: 'ID', name: 'Name' },
+            list: largeList,
+            defaultHeight: 48
+          },
+          {
+            components: {
+              tableRecord: SsrTableRecordComponent
+            }
+          } as unknown as ConstructorParameters<typeof TableDesign>[2]
+        )
+        return design.render()
+      }
+    })
+
+    const storage: Record<string, unknown> = {}
+    ServerStorage.init(() => storage)
+
+    const html = await renderToString(createSSRApp(TestLargeSsrTable))
+    expect(html).toContain('SSR Row 1')
+    expect(html).toContain('SSR Row 40')
+    expect(html).not.toContain('SSR Row 41')
+    expect(html).toContain('data-table-spacer="bottom"')
+    expect(html).toContain(`height:${(10000 - 40) * 48}px`)
+  })
+
+  it('should respect virtualInitialCount and virtualThreshold during Node SSR', async () => {
+    const rows200 = Array.from({ length: 200 }, (_, index) => ({
+      id: index + 1,
+      name: `SSR Initial ${index + 1}`
+    }))
+
+    const TestCustomInitial = defineComponent({
+      setup() {
+        const design = new TableDesign(
+          'd1.table',
+          {
+            keyValue: 'id',
+            columns: ['id', 'name'],
+            header: { id: 'ID', name: 'Name' },
+            list: rows200,
+            defaultHeight: 48,
+            virtualInitialCount: 75
+          },
+          {
+            components: {
+              tableRecord: SsrTableRecordComponent
+            }
+          } as unknown as ConstructorParameters<typeof TableDesign>[2]
+        )
+        return design.render()
+      }
+    })
+
+    const storageFirst: Record<string, unknown> = {}
+    ServerStorage.init(() => storageFirst)
+    const customInitialHtml = await renderToString(createSSRApp(TestCustomInitial))
+    expect(customInitialHtml).toContain('SSR Initial 1')
+    expect(customInitialHtml).toContain('SSR Initial 75')
+    expect(customInitialHtml).not.toContain('SSR Initial 76')
+    expect(customInitialHtml).toContain('data-table-spacer="bottom"')
+    expect(customInitialHtml).toContain(`height:${(200 - 75) * 48}px`)
+
+    const rows100 = Array.from({ length: 100 }, (_, index) => ({
+      id: index + 1,
+      name: `SSR All ${index + 1}`
+    }))
+
+    const TestCustomThreshold = defineComponent({
+      setup() {
+        const design = new TableDesign(
+          'd1.table',
+          {
+            keyValue: 'id',
+            columns: ['id', 'name'],
+            header: { id: 'ID', name: 'Name' },
+            list: rows100,
+            virtualThreshold: 120
+          },
+          {
+            components: {
+              tableRecord: SsrTableRecordComponent
+            }
+          } as unknown as ConstructorParameters<typeof TableDesign>[2]
+        )
+        return design.render()
+      }
+    })
+
+    const storageSecond: Record<string, unknown> = {}
+    ServerStorage.init(() => storageSecond)
+    const customThresholdHtml = await renderToString(createSSRApp(TestCustomThreshold))
+    expect(customThresholdHtml).toContain('SSR All 1')
+    expect(customThresholdHtml).toContain('SSR All 100')
+    expect(customThresholdHtml).not.toContain('data-table-spacer')
+  })
 })

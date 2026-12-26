@@ -1,0 +1,182 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartSeriesBar {
+  $this: &;
+
+  @include ui.initByCustom('palette', ui.v('??sys.color', ui.v('sys-palette-var', ui.v('??color'))));
+  @include ui.initByCustom('_factor', ui.v('??sys.factor', 1));
+  @include ui.initByCustom('_padding', ui.v('??sys.padding', 0%));
+  @include ui.initByCustom('_quantity', ui.v('??sys.quantity', 1));
+  @include ui.initByCustom('_seriesQuantity', ui.v('??sys.seriesQuantity', 1));
+  @include ui.initByCustom('_seriesPosition', ui.v('??sys.seriesPosition', 0));
+  @include ui.initByCustom('_gap', calc(#{ui.v('??gap', 16px)} / #{ui.v('??_factor')} * var(--chart-compact-compress, 1)));
+  @include ui.initByCustom('_gapWidth', calc(#{ui.v('??_gap')} * (#{ui.v('??_quantity')} - 1)));
+  @include ui.initByCustom('_maxWidth', calc((100% - #{ui.v('??_padding')} - #{ui.v('??_gapWidth')}) / #{ui.v('??_quantity')}));
+  @include ui.initByCustom('_itemGap', calc(#{ui.v('??itemGap', 2px)} / #{ui.v('??_factor')}));
+  @include ui.initByCustom('_itemGapWidth', calc(#{ui.v('??_itemGap')} * (#{ui.v('??_seriesQuantity')} - 1)));
+  @include ui.initByCustom('_itemWidth', min(calc((#{ui.v('??_maxWidth')} - #{ui.v('??_itemGapWidth')}) / #{ui.v('??_seriesQuantity')}), #{ui.v('??sys.maxSize', 32px)}));
+  @include ui.initByCustom('_itemTotalWidth', calc(#{ui.v('??_itemWidth')} * #{ui.v('??_seriesQuantity')} + #{ui.v('??_itemGapWidth')}));
+  @include ui.initByCustom('_itemPositionGap', calc(#{ui.v('??_itemGap')} * #{ui.v('??_seriesPosition')}));
+  @include ui.initByCustom('_itemPosition', calc(#{ui.v('??_itemWidth')} * #{ui.v('??_seriesPosition')} + #{ui.v('??_itemPositionGap')}));
+  @include ui.initByCustom('_itemShift', calc(#{ui.v('??_itemTotalWidth')} / -2 + #{ui.v('??_itemPosition')}));
+
+  @include ui.absolute(0);
+
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  @include ui.color(ui.v('??palette'));
+
+  &__svg {
+    @include ui.absolute(0);
+    z-index: 4;
+
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: auto;
+  }
+
+  &__item {
+    @include ui.fill(ui.v('??palette'));
+    opacity: 0.85;
+    transition: opacity ui.v('d.sys.transitionDuration.sm') ease;
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    @include ui.mediaForcedColors {
+      fill: Highlight;
+    }
+
+    &--focus {
+      opacity: 1;
+    }
+  }
+
+  &__stackedItem {
+    --chart-series-bar-stacked-shift: calc(#{ui.v('??_itemWidth')} / 2);
+    --chart-series-bar-stacked-end: calc(1px / #{ui.v('??_factor')});
+
+    stroke: none;
+    @include ui.fill(ui.v('??palette'));
+    opacity: 0.48;
+    clip-path: ui.v('??sys.stackedClip');
+
+    &--end {
+      --chart-series-bar-stacked-end: 0%;
+    }
+  }
+
+  &__labels {
+    @include ui.absolute(0);
+    z-index: 8;
+
+    width: 100%;
+    height: 100%;
+  }
+
+  &__label {
+    position: absolute;
+    @include ui.left(ui.v('??sys.labelX', 0%));
+    top: ui.v('??sys.labelY', 0%);
+
+    display: block;
+    @include ui.paddingX(ui.v('??labelPaddingX', 0));
+    @include ui.truncate;
+    @include ui.color(ui.v('??labelColor', ui.v('??palette')));
+    @include ui.backgroundColor(ui.v('??labelBackground', transparent));
+    border-radius: ui.v('??labelRadius', 0);
+
+    @include ui.translateX(var(--chart-compact-translate-x, -50%));
+    @include ui.translateY(calc(-100% - #{ui.v('??labelOffset', 4px)}));
+
+    &--negative {
+      @include ui.translateY(ui.v('??labelOffset', 4px));
+    }
+
+    &:not(:first-child):not(:last-child) {
+      visibility: var(--chart-compact-visibility, visible);
+    }
+  }
+
+  &--colorLabel {
+    @include ui.subclass('label') {
+      @include ui.color(ui.v('??palette'));
+    }
+  }
+
+  &--direction {
+    &--x {
+      #{$this}__item {
+        x: ui.v('??sys.x', 0%);
+        y: ui.v('??sys.y', 0%);
+        width: ui.v('??_itemWidth');
+        height: calc(#{ui.v('??sys.size', 0%)} - (1px / #{ui.v('??_factor')}));
+        clip-path: inset(ui.v('??sys.clip', 0px) 0 0 0 round ui.v('??borderRadius', 4px) ui.v('??borderRadius', 4px) 0 0);
+        @include ui.translateX(ui.v('??_itemShift'));
+
+        &--end {
+          height: ui.v('??sys.size', 0%);
+        }
+
+        &--minMax {
+          clip-path: inset(0 0 0 0 round ui.v('??borderRadius', 4px));
+        }
+
+        &--negative {
+          clip-path: inset(0 0 0 0 round 0 0 ui.v('??borderRadius', 4px) ui.v('??borderRadius', 4px));
+        }
+      }
+    }
+
+    &--y {
+      #{$this}__item {
+        x: ui.v('??sys.x', 0%);
+        y: ui.v('??sys.y', 0%);
+        width: ui.v('??sys.size', 0%);
+        height: ui.v('??_itemWidth');
+        clip-path: inset(0 ui.v('??sys.clip', 0px) 0 0 round 0 ui.v('??borderRadius', 4px) ui.v('??borderRadius', 4px) 0);
+        @include ui.translateY(ui.v('??_itemShift'));
+
+        &--minMax {
+          clip-path: inset(0 0 0 0 round ui.v('??borderRadius', 4px));
+        }
+
+        &--negative {
+          clip-path: inset(0 0 0 0 round ui.v('??borderRadius', 4px) 0 0 ui.v('??borderRadius', 4px));
+        }
+      }
+
+      #{$this}__label {
+        @include ui.translateX(ui.v('??labelOffset', 4px));
+        @include ui.translateY(-50%);
+      }
+    }
+  }
+
+  &--parry {
+    #{$this}__item {
+      clip-path: inset(ui.v('??sys.clip', 0px) 0 ui.v('??parryInset', 2px) 0 round ui.v('??borderRadius', 4px));
+    }
+  }
+
+  &--isStacked {
+    #{$this}__item {
+      clip-path: none;
+    }
+  }
+
+  &--variant {
+    &--onsubtle {
+      #{$this}__item {
+        opacity: 0.24;
+
+        &--focus {
+          opacity: 0.64;
+        }
+      }
+    }
+  }
+}

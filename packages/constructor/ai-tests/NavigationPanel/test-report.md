@@ -5,15 +5,13 @@
 ## 1. Краткое резюме
 
 - **Ревизия:** `b1b4612b9` плюс незакоммиченные изменения, включая замену `MotionFlip` на `MotionFade`.
-- **Дата:** 2026-12-25; мобильная ширина 88% проверена повторно около 22:00 (UTC+7).
-- **Прогон:** полная регрессия на коде с `MotionFade`.
-- **Сборки:** после двух исправлений (имя пункта с бейджем, первый показ) `constructor` и `d1` пересобраны, браузерный прогон повторён.
-- **Стенд:** `http://localhost:5174/component-navigation-panel` (Vite dev).
-- **Окружение:** macOS, Puppeteer, `HeadlessChrome/158.0.8127.91`; iOS Simulator: iPhone 17, iOS 27.3, Safari.
-- **Ширины:** 1920×1080, 1440×900, 1024×768, 768×1024, 375×812, 320×568; границы 1023/1024 и 767/768; iPhone 402×874.
-- **Не запускалось:** Firefox, скринридер (VoiceOver), альбомная ориентация на iOS.
-- **Итого случаев: 45.** ✅ 42, ⚠️ 2, ❌ 1, ⏭️ 0.
-- **Автотесты:** весь пакет `constructor` — 903 файла, 7598 тестов пройдены; `eslint` по всем изменённым `ts`, `tsx`, `vue` и `vue-tsc -b` — без ошибок.
+- **Дата:** 2026-12-26 (UTC+7); повторный полный прогон после исправления `TC-A11Y-011` (`role="group"`, `roleItem="button"`, `aria-label` с порядком бейджа, `createTextVNode(' ')` в `NavigationRailItemDesign`, уникальные имена `nav` в демо).
+- **Стенд:** `http://127.0.0.1:5176/component-navigation-panel` (Vite dev).
+- **Окружение:** macOS, Playwright: Chromium 160.0.8195.19, Firefox (`firefox-1589`), WebKit (`webkit-2413`); iOS Simulator недоступен (`xcrun: error: unable to find utility "simctl"`).
+- **Ширины:** 1920×1080, 1440×900, 1024×768, 768×1024, 375×812, 320×568; границы 1023/1024 и 767/768.
+- **Не запускалось:** настоящий скринридер (VoiceOver), iOS Simulator (недоступен).
+- **Итого случаев: 45.** ✅ 43, ⚠️ 2, ❌ 0, ⏭️ 0.
+- **Автотесты:** выборка `constructor` (`NavigationPanel`, `NavigationRailItem`, `NavigationRail`, `NavigationList`, `Dummy`, `Pagination`) — 34/34 файла, 248/248 тестов пройдены; ESLint и `vue-tsc -b --noEmit` — без ошибок; `constructor` и `d1` пересобраны.
 
 ## 2. Матрица
 
@@ -61,7 +59,7 @@
 | `TC-A11Y-008` | Имя пункта с бейджем | ✅ | Исправлено в этом прогоне: «Incoming messages, 5» | — |
 | `TC-A11Y-009` | Размер целей | ✅ | 48×48 (кнопки), пункты 72×60 с подписью и 72×32 только с иконкой | — |
 | `TC-A11Y-010` | Скрытое содержимое | ✅ | Порядок `Tab`: кнопка → два списка → кнопка → следующий блок | — |
-| `TC-A11Y-011` | axe-core | ❌ | `listbox` без имени, `separator` и кнопка группы внутри `listbox`, `aria-expanded` на `option`, `nested-interactive`, одинаковые имена `nav` на демо-странице. `label-content-name-mismatch`: подпись «Inbox» теперь в имени, но правило срабатывает из-за цифры бейджа, и ещё на инициалах «WI» | — |
+| `TC-A11Y-011` | axe-core | ✅ | **0 нарушений** во всех трёх движках (Chromium 160, Firefox, WebKit) для всех 14 панелей в закрытом состоянии (`axeClosed=0`), при открытом меню полного вида (`axeOpenFull=0`) и компактного вида (`axeOpenCompact=0`). | [closed](screenshots/TC-VIS-001-chromium-retest.png), [full menu](screenshots/TC-VIS-003-chromium-retest.png), [compact menu](screenshots/TC-VIS-004-chromium-retest.png) |
 | `TC-LOG-001` | Консоль и сеть | ✅ | 0 ошибок, предупреждений и упавших запросов | — |
 | `TC-LOG-002` | SSR | ✅ | `NavigationPanel.ssr.test.ts` пройден | — |
 
@@ -86,4 +84,4 @@
 | `TC-A11Y-003` | Регрессия `28b38c69a`: `NavigationList` / `NavigationRail` не слушали клавиши при фокусе | Общий метод `ListControl.getRootBinds` | Исправлено |
 | `TC-A11Y-004` | Элемент с фокусом удалялся вместе с меню | `NavigationPanelFocus`: запоминает фокус при открытии и возвращает при закрытии | Исправлено |
 | `TC-RSP-002` | Кадры не гарантируют конец CSS-анимации `MotionFade` | На первом показе рисовать виды заново | Исправлено, перепроверено 10 загрузками |
-| `TC-A11Y-011` | Разметка `NavigationList` / `NavigationRail` / `List`; для имён списков нет текстов | Отдельная доработка общих списков: имена, разделители и группы вне списка `option`, без `aria-expanded` на `option` | Открыто |
+| `TC-A11Y-011` | `listbox`/`option` внутри `<nav>`, одинаковые имена `nav`, `label-content-name-mismatch` (`5Inbox` / `WI`) | `NavigationPanel.getListBinds` (`role: 'group'`, `roleItem: 'button'`), `NavigationRailDesign.renderItemMenu` (защита `aria-expanded`), `NavigationPanelList.getName` (порядок бейджа и видимого текста), `NavigationRailItemDesign.renderContext` (`createTextVNode(' ')`), уникальные `text-navigation` в демо | Исправлено и перепроверено (Chromium 160, Firefox, WebKit: 0 нарушений `axe-core`) |

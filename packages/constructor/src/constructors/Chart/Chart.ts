@@ -1,0 +1,447 @@
+import { getCurrentInstance, shallowRef, type Ref } from 'vue'
+import {
+  type ConstrBind,
+  type ConstrClassObject,
+  type ConstrEmit,
+  type ConstrItems,
+  type DesignComponents,
+  DesignLogicAbstract,
+  type DesignName
+} from '@dxtmisha/functional'
+
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { ChartMath } from '../../classes/Chart/ChartMath'
+import { ChartProvideInclude } from '../../classes/Chart/ChartProvideInclude'
+import { ChartScale } from '../../classes/Chart/ChartScale'
+
+import { ChartAxisInclude } from '../ChartAxis'
+import { ChartGridInclude } from '../ChartGrid'
+import { ChartLegendInclude } from '../ChartLegend'
+import { ChartReferenceLineInclude } from '../ChartReferenceLine'
+import { ChartSeriesBarInclude } from '../ChartSeriesBar'
+import { ChartSeriesLineInclude } from '../ChartSeriesLine'
+import { ChartTooltipInclude } from '../ChartTooltip'
+
+import { ChartData } from './ChartData'
+import { ChartFocus } from './ChartFocus'
+import { ChartOverlap } from './ChartOverlap'
+import { ChartSeries } from './ChartSeries'
+import { ChartSize } from './ChartSize'
+
+import type { AriaList } from '../../types/ariaTypes'
+import type {
+  ChartContext,
+  ChartLegendItem
+} from '../../types/chartTypes'
+import type { ChartProps } from './props'
+import type {
+  ChartComponents,
+  ChartEmits,
+  ChartExpose,
+  ChartSlots
+} from './types'
+
+/** Chart dependency constructors type / Тип конструкторов зависимостей Chart */
+export type ChartConstructors = {
+  /** X-axis include adapter constructor / Конструктор адаптера оси X */
+  chartAxisX: typeof ChartAxisInclude
+  /** Y-axis include adapter constructor / Конструктор адаптера оси Y */
+  chartAxisY: typeof ChartAxisInclude
+  /** Grid include adapter constructor / Конструктор адаптера сетки */
+  chartGrid: typeof ChartGridInclude
+  /** Legend include adapter constructor / Конструктор адаптера легенды */
+  chartLegend: typeof ChartLegendInclude
+  /** Reference line include adapter constructor / Конструктор адаптера опорной линии */
+  chartReferenceLine: typeof ChartReferenceLineInclude
+  /** Bar series include adapter constructor / Конструктор адаптера столбчатой серии */
+  chartSeriesBar: typeof ChartSeriesBarInclude
+  /** Line series include adapter constructor / Конструктор адаптера линейной серии */
+  chartSeriesLine: typeof ChartSeriesLineInclude
+  /** Tooltip include adapter constructor / Конструктор адаптера подсказки */
+  chartTooltip: typeof ChartTooltipInclude
+  /** Unified chart data manager constructor / Конструктор менеджера данных графика */
+  data: typeof ChartData
+  /** Focus and keyboard navigation manager constructor / Конструктор менеджера фокуса и клавиатурной навигации */
+  focus: typeof ChartFocus
+  /** Label collision detection manager constructor / Конструктор менеджера пересечений подписей */
+  overlap: typeof ChartOverlap
+  /** Vue context provider constructor / Конструктор провайдера контекста Vue */
+  provide: typeof ChartProvideInclude
+  /** Reactive scale and coordinate engine constructor / Конструктор движка масштабирования и координат */
+  scale: typeof ChartScale
+  /** Enriched series coordinates manager constructor / Конструктор менеджера координат серий */
+  series: typeof ChartSeries
+  /** Canvas resize observer manager constructor / Конструктор наблюдателя размеров области графика */
+  size: typeof ChartSize
+}
+
+/**
+ * Master orchestrator class for the Chart constructor.
+ * Coordinates sizing, scaling, series registration, focus/tooltip interactions, label overlap detection,
+ * synchronous `provide/inject` context, and child sub-component rendering.
+ *
+ * Главный класс-оркестратор конструктора Chart.
+ * Координирует размеры, масштабирование, регистрацию серий, фокус/подсказки, устранение пересечений подписей,
+ * синхронный контекст `provide/inject` и рендеринг дочерних подкомпонентов.
+ */
+export class Chart extends DesignLogicAbstract<
+  HTMLDivElement,
+  ChartComponents,
+  ChartEmits,
+  ChartSlots,
+  ChartProps,
+  ChartConstructors
+> {
+  /** Reference to the inner canvas container element observed for sizing / Ссылка на контейнер области графика для отслеживания размеров */
+  readonly canvasElement = shallowRef<HTMLDivElement | undefined>()
+
+  /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
+  protected override readonly constructorItems: ConstrItems<ChartConstructors> = {
+    chartAxisX: {
+      item: ChartAxisInclude,
+      canCreate: () => this.isShowAxisX(),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components,
+        () => ({ axis: 'x' }),
+        'x'
+      ]
+    },
+    chartAxisY: {
+      item: ChartAxisInclude,
+      canCreate: () => this.isShowAxisY(),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components,
+        () => ({ axis: 'y' }),
+        'y'
+      ]
+    },
+    chartGrid: {
+      item: ChartGridInclude,
+      canCreate: () => Boolean(this.components?.is('chartGrid')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
+    chartLegend: {
+      item: ChartLegendInclude,
+      canCreate: () => Boolean(this.props.legend) && Boolean(this.components?.is('chartLegend')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components,
+        () => ({
+          onSelect: (entry: ChartLegendItem) => this.emits?.('legendSelect', entry)
+        })
+      ]
+    },
+    chartReferenceLine: {
+      item: ChartReferenceLineInclude,
+      canCreate: () => Boolean(this.components?.is('chartReferenceLine')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
+    chartSeriesBar: {
+      item: ChartSeriesBarInclude,
+      canCreate: () => Boolean(this.components?.is('chartSeriesBar')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
+    chartSeriesLine: {
+      item: ChartSeriesLineInclude,
+      canCreate: () => Boolean(this.components?.is('chartSeriesLine')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
+    chartTooltip: {
+      item: ChartTooltipInclude,
+      canCreate: () => Boolean(this.props.showTooltip !== false) && Boolean(this.components?.is('chartTooltip')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
+    data: {
+      item: ChartData,
+      parameters: () => [
+        this.props
+      ]
+    },
+    focus: {
+      item: ChartFocus,
+      parameters: () => [
+        this.props,
+        this.canvasElement,
+        () => this.i('scale'),
+        () => this.i('series'),
+        this.emits
+      ]
+    },
+    overlap: {
+      item: ChartOverlap,
+      parameters: () => [
+        this.props,
+        this.element,
+        this.naming
+      ]
+    },
+    provide: {
+      item: ChartProvideInclude,
+      parameters: () => [
+        this.createContext()
+      ]
+    },
+    scale: {
+      item: ChartScale,
+      parameters: () => [
+        () => this.props,
+        {
+          getRawWidth: () => this.i('size').rawWidth.value,
+          getRawHeight: () => this.i('size').rawHeight.value,
+          getSeriesList: () => this.i('data').list.value,
+          defaultDirection: 'x',
+          defaultFactor: 2,
+          defaultPaddingX: 4,
+          defaultPaddingY: 0,
+          defaultPaddingTop: 4,
+          defaultLineX: 4,
+          defaultLineY: 4
+        }
+      ]
+    },
+    series: {
+      item: ChartSeries,
+      parameters: () => [
+        this.props,
+        () => this.i('data'),
+        () => this.i('scale')
+      ]
+    },
+    size: {
+      item: ChartSize,
+      parameters: () => [
+        this.props,
+        this.canvasElement,
+        () => this.i('overlap').schedule()
+      ]
+    }
+  }
+
+  /**
+   * Constructor for Chart.
+   * Eagerly instantiates `provide` during setup so descendant components receive ChartContext via `inject`.
+   * Starts `size` and `overlap` lifecycle observers so canvas sizing and label collision checks run on mount.
+   *
+   * Конструктор для Chart.
+   * Синхронно инициализирует `provide` во время setup, чтобы дочерние компоненты получали ChartContext через `inject`.
+   * Запускает наблюдатели жизненного цикла `size` и `overlap`.
+   * @param props input properties / входные свойства
+   * @param element root element reference / ссылка на корневой элемент
+   * @param naming component naming helper / помощник именования компонента
+   * @param components connected component registry / реестр подключённых компонентов
+   * @param slots named slot registry / реестр именованных слотов
+   * @param emits component event emitter / функция событий компонента
+   * @param constructors dependency constructor overrides / переопределения конструкторов зависимостей
+   * @param hasLifecycle whether to register component lifecycle hooks / регистрировать ли хуки жизненного цикла компонента
+   */
+  constructor(
+    props: Readonly<ChartProps>,
+    element: Ref<HTMLDivElement | undefined>,
+    naming: DesignName,
+    components?: DesignComponents<ChartComponents, ChartProps>,
+    slots?: ChartSlots,
+    emits?: ConstrEmit<ChartEmits>,
+    constructors?: Partial<ChartConstructors>,
+    hasLifecycle: boolean = true
+  ) {
+    super(
+      props,
+      element,
+      naming,
+      components,
+      slots,
+      emits,
+      constructors,
+      hasLifecycle
+    )
+
+    if (getCurrentInstance()) {
+      this.i('provide')
+    }
+
+    this.i('size')
+    this.i('overlap')
+  }
+
+  /**
+   * Semantic ARIA attributes for the chart figure.
+   *
+   * Семантические ARIA-атрибуты для фигуры графика.
+   * @returns ARIA attributes map / карта ARIA-атрибутов
+   */
+  get aria(): AriaList {
+    return {
+      ...AriaStaticInclude.role('figure'),
+      ...AriaStaticInclude.label(this.props.ariaLabel),
+      ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
+    }
+  }
+
+  /**
+   * Root element bindings.
+   *
+   * Привязки корневого элемента.
+   * @returns bindings object / объект привязок
+   */
+  get binds(): ConstrBind {
+    return {
+      ...this.aria
+    }
+  }
+
+  /**
+   * Interactive event and keyboard bindings for the chart canvas element.
+   *
+   * Интерактивные обработчики событий и клавиатуры для области графика.
+   * @returns canvas bindings object / объект привязок области графика
+   */
+  get canvasBinds(): ConstrBind {
+    const focus = this.i('focus')
+
+    return {
+      tabindex: this.props.disabled ? -1 : 0,
+      onMousemove: focus.onPointerMove,
+      onMouseleave: focus.clearFocus,
+      onTouchmovePassive: focus.onPointerMove,
+      onTouchend: focus.clearFocus,
+      onKeydown: focus.onKeydown
+    }
+  }
+
+  /**
+   * Dynamic modifier classes for overcrowded threshold and ready state.
+   *
+   * Динамические классы для состояния переполнения и готовности размеров.
+   * @returns class map / карта классов
+   */
+  get classes(): ConstrClassObject {
+    const overcrowded = this.props.overcrowded ?? 12
+    const gridCount = ChartMath.getGridLinesX(this.props.gridLine).length
+
+    return {
+      [this.naming.getStatusClass('overcrowded')]: overcrowded > 0 && gridCount >= overcrowded,
+      [this.naming.getStatusClass('ready')]: this.i('size').isReady.value
+    }
+  }
+
+  /**
+   * Exposed imperative API methods.
+   *
+   * Экспортируемые императивные методы API.
+   * @returns exposed API object / объект экспортируемого API
+   */
+  get expose(): ChartExpose {
+    return {
+      updateSize: () => this.i('size').updateSize(),
+      resetOverlap: () => this.i('overlap').schedule(),
+      getFocus: () => this.i('focus').focus.value,
+      clearFocus: () => this.i('focus').clearFocus()
+    }
+  }
+
+  /**
+   * Checks whether X-axis labels should be displayed.
+   *
+   * Проверяет, должны ли отображаться подписи по оси X.
+   * @returns true if X-axis should render / true, если ось X должна отображаться
+   */
+  isShowAxisX(): boolean {
+    const directionLabel = this.props.directionLabel ?? 'all'
+
+    return directionLabel !== 'y' && directionLabel !== 'none'
+  }
+
+  /**
+   * Checks whether Y-axis labels should be displayed.
+   *
+   * Проверяет, должны ли отображаться подписи по оси Y.
+   * @returns true if Y-axis should render / true, если ось Y должна отображаться
+   */
+  isShowAxisY(): boolean {
+    const directionLabel = this.props.directionLabel ?? 'all'
+
+    return directionLabel !== 'x' && directionLabel !== 'none'
+  }
+
+  /**
+   * Creates the lazy ChartContext adapter passed to descendant components via Vue `provide`.
+   *
+   * Создаёт ленивый адаптер ChartContext, передаваемый дочерним компонентам через Vue `provide`.
+   * @returns ChartContext implementation / реализация ChartContext
+   */
+  protected createContext(): ChartContext {
+    return {
+      getDirection: () => this.i('scale').direction.value,
+      getDirectionLine: () => this.props.directionLine ?? 'all',
+      isDirectionLineLower: () => this.props.directionLineLower ?? true,
+      isDasharray: () => Boolean(this.props.dasharray),
+      isDisabled: () => Boolean(this.props.disabled),
+      isSum: () => this.i('scale').isSum.value,
+      isShowTooltip: () => this.props.showTooltip !== false,
+      isCompact: () => Boolean(this.props.compact),
+      getFactor: () => this.i('scale').factor.value,
+      getWidth: () => this.i('scale').width.value,
+      getHeight: () => this.i('scale').height.value,
+      getViewBox: () => this.i('scale').viewBox.value,
+      getPaddingX: () => this.i('scale').paddingX.value,
+      getPaddingY: () => this.i('scale').paddingY.value,
+      getPaddingTop: () => this.i('scale').paddingTop.value,
+      getPaddingSizeX: () => this.i('scale').paddingSizeX.value,
+      getPaddingSizeY: () => this.i('scale').paddingSizeY.value,
+      getMinValueX: () => this.i('scale').minValueX.value,
+      getMaxValueX: () => this.i('scale').maxValueX.value,
+      getMinValueY: () => this.i('scale').minValueY.value,
+      getMaxValueY: () => this.i('scale').maxValueY.value,
+      getMinValueByAxis: () => this.i('scale').minValueByAxis.value,
+      getMaxValueByAxis: () => this.i('scale').maxValueByAxis.value,
+      getGridLine: () => this.props.gridLine,
+      getTickListX: () => this.i('scale').tickListX.value,
+      getTickListY: () => this.i('scale').tickListY.value,
+      getShowItemPoint: () => this.props.showItemPoint,
+      getShowItemLabel: () => this.props.showItemLabel,
+      getOvercrowded: () => this.props.overcrowded ?? 12,
+      getSeriesList: () => this.i('series').list.value,
+      getLegendItems: () => this.i('series').legendItems.value,
+      getSeriesByName: name => this.i('series').getSeriesByName(name),
+      getSeriesByType: type => this.i('series').getSeriesByType(type),
+      getPeerPointsAtAxis: (point, type) => this.i('series').getPeerPointsAtAxis(point, type),
+      getSeriesPosition: name => this.i('series').getSeriesPosition(name),
+      getSeriesPositionByType: (type, name) => this.i('series').getSeriesPositionByType(type, name),
+      getFocus: () => this.i('focus').focus.value,
+      getFocusIndex: name => this.i('focus').getFocusIndex(name),
+      getTooltipPosition: () => this.i('focus').tooltipPosition.value,
+      getTooltipItems: () => this.i('focus').tooltipItems.value,
+      toCoordinates: list => this.i('scale').toCoordinates(list),
+      toCoordinateItem: item => this.i('scale').toCoordinateItem(item),
+      registerSeries: registration => this.i('data').registerSeries(registration),
+      unregisterSeries: name => this.i('data').unregisterSeries(name),
+      activateFocusByElement: () => this.i('focus').activateFocusByElement(),
+      requestOverlapUpdate: () => this.i('overlap').schedule()
+    }
+  }
+}

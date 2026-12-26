@@ -2,20 +2,19 @@
   "main": "{d.chip}",
   "padding": "var(--sys-height) * .32",
   "link|font": "{font.labelLarge}",
+  "gradient": "var(--sys-color)",
+  "gradient-opacity": "0",
   "border-radius": "var(--sys-height) * {sys.rounded.adaptive.sm}",
   "focus-visible": {
     "outline": "{outline.md}"
   },
   "focus": {
-    "gradient": "var(--sys-color)",
     "gradient-opacity": "{sys.opacity.focus}"
   },
   "hover": {
-    "gradient": "var(--sys-color)",
     "gradient-opacity": "{sys.opacity.hover}"
   },
   "active": {
-    "gradient": "var(--sys-color)",
     "gradient-opacity": "{sys.opacity.pressed}"
   },
   "#trailing": {
@@ -36,7 +35,7 @@
     },
     "active": {
       "after": {
-        "border-width": "{sys.spacing.2px}",
+        "border-width": "{ref.spacing.2px}",
         "transition-duration": "{d.sys.transitionDuration.xs}"
       }
     },

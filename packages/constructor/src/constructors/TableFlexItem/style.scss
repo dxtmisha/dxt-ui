@@ -3,9 +3,8 @@
 
 @mixin mixinTableFlexItemBase {
   position: relative;
-  flex-basis: 1px;
-  flex-grow: 1;
-  flex-shrink: 1;
+  box-sizing: border-box;
+  min-width: 0;
   @include ui.wrapAnywhere;
 
   // A flex cell is a block, so `vertical-align` does not apply to it
@@ -24,9 +23,15 @@
     }
   }
 
-  @for $i from 2 through 12 {
+  @for $i from 2 through 24 {
     &[data-colspan="#{$i}"] {
-      flex-grow: #{$i};
+      grid-column: span #{$i};
+    }
+  }
+
+  @for $i from 2 through 12 {
+    &[data-rowspan="#{$i}"] {
+      grid-row: span #{$i};
     }
   }
 

@@ -52,6 +52,9 @@
     }
   },
   "#mark": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
     "background-color": "{sys.palette.surface}",
     "background-opacity": "{sys.opacity.primary.high}",
     "border-radius": "{sys.rounded.full}"
@@ -72,16 +75,16 @@
   },
   "disabled": {
     "#rail": {
-      "palette-background": "{sys.palette.onSurface}",
+      "background-color": "{sys.palette.onSurface}",
       "background-opacity": "{sys.opacity.disabled}"
     },
     "#track": {
-      "palette-background": "{sys.palette.onSurface}",
+      "background-color": "{sys.palette.onSurface}",
       "background-opacity": "{sys.opacity.surface.disabled}"
     },
     "#thumb": {
       "after": {
-        "palette-background": "{sys.palette.onSurface}",
+        "background-color": "{sys.palette.onSurface}",
         "background-opacity": "{sys.opacity.primary.disabled}",
         "backdrop-filter": "{sys.blur.lg}"
       }

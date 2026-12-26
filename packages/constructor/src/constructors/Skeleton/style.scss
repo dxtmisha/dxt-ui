@@ -14,7 +14,7 @@ $skeletonSubclasses: (
 
 @mixin mixinSkeletonText {
   text-decoration-line: line-through !important;
-  text-decoration-thickness: .64em !important;
+  text-decoration-thickness: ui.v('??textThickness', .64em) !important;
   text-decoration-skip: #{spaces} !important;
   -webkit-text-decoration-skip: spaces !important;
 
@@ -81,6 +81,7 @@ $skeletonSubclasses: (
 
 @mixin mixinSkeleton {
   @include ui.initByCustom('opacity', .32);
+  @include ui.initByCustom('textThickness', .64em);
   @include ui.initByCustom('animation', #{ui.n('??animationType1') ui.v('d.ref.transitionFunction.linear') 2.4s infinite});
 
   @include ui.state('invisible') {

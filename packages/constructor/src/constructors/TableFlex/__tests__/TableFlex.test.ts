@@ -346,7 +346,7 @@ async function mountTableFlex(
 
 describe('TableFlex (Integration)', () => {
   it('should render div-based role="table" hierarchy with zero native table/colgroup tags and keep optional helpers lazy', async () => {
-    const { host, logic } = await mountTableFlex(
+    const { host, logic, props } = await mountTableFlex(
       {
         columns: ['id', 'name'],
         columnsWidth: { id: 80, name: '240px' },
@@ -369,6 +369,20 @@ describe('TableFlex (Integration)', () => {
     expect(root.tagName).toBe('DIV')
     expect(root.classList.contains('custom-flex-table')).toBe(true)
     expect(root.style.padding).toBe('8px')
+    expect(root.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('80px 240px')
+
+    // Reactive column width updates (partial + fr -> cleared)
+    props.columnsWidth = { id: 64 }
+    await nextTick()
+    expect(root.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('64px minmax(0, 1fr)')
+
+    props.columnsWidth = { id: 72, name: '2fr' }
+    await nextTick()
+    expect(root.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('72px minmax(0, 2fr)')
+
+    props.columnsWidth = undefined
+    await nextTick()
+    expect(root.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('')
 
     const tableElement = root.querySelector('.d1-tableFlex__table') as HTMLDivElement
     expect(tableElement).not.toBeNull()
@@ -730,5 +744,71 @@ describe('TableFlex (Integration)', () => {
     await nextTick()
     expect(onSort).toHaveBeenLastCalledWith(expect.objectContaining({ column: undefined, dir: undefined }))
     expect(getRenderedNames()).toEqual(['Charlie', 'Alice', 'Bob'])
+  })
+
+  it('should window 10,000+ flex rows with div[data-table-spacer] while keeping stickyTop rows, stickyLeft, and ScrollSticky intact', async () => {
+    const observer = installIntersectionObserverMock()
+    const largeList = Array.from({ length: 10000 }, (_, index) => ({
+      id: index + 1,
+      name: `Flex Member ${index + 1}`
+    }))
+
+    const { host, props, logic } = await mountTableFlex({
+      columns: ['id', 'name'],
+      header: { id: 'ID', name: 'Name' },
+      list: largeList,
+      keyValue: 'id',
+      lazy: true,
+      defaultHeight: 50,
+      headerTop: true,
+      stickyScrollBottom: true,
+      stickyTop: ['1', '7500'],
+      stickyLeft: ['id']
+    })
+
+    expect(logic.hasInstance('virtual')).toBe(true)
+    // Windowed rows disable per-row IntersectionObserver to avoid 10k observers & blank scroll flicker
+    expect(observer.observe).not.toHaveBeenCalled()
+
+    const renderedRows = Array.from(host.querySelectorAll('.d1-tableFlex__items [role="row"]'))
+    const spacers = Array.from(host.querySelectorAll('.d1-tableFlex__items div[data-table-spacer]'))
+
+    expect(renderedRows.length).toBeLessThan(80)
+    expect(spacers.length).toBeGreaterThanOrEqual(1)
+    expect(host.querySelector('.d1-tableFlex__items [role="row"][data-key="1"] [data-sticky-top="active"]')).not.toBeNull()
+    expect(host.querySelector('.d1-tableFlex__items [role="row"][data-key="7500"] [data-sticky-top="active"]')).not.toBeNull()
+    expect(host.querySelector('.d1-tableFlex__items [role="row"][data-key="1"] .d1-tableFlexItem--stickyLeft')).not.toBeNull()
+
+    // Search narrowing below threshold renders directly without spacers
+    props.search = 'Flex Member 8888'
+    await nextTick()
+    expect(host.querySelectorAll('.d1-tableFlex__items div[data-table-spacer]')).toHaveLength(0)
+    expect(host.querySelectorAll('.d1-tableFlex__items [role="row"]')).toHaveLength(1)
+  })
+
+  it('should render merged multi-row header with data-rowspan, aria-rowspan, data-colspan, aria-colspan, and --d1-tableFlex-sys-columnsCount', async () => {
+    const { host } = await mountTableFlex({
+      header: [
+        { id: { label: 'ID', rowspan: 2 }, name: { label: 'Profile', colspan: 2 }, role: '*none' },
+        { id: '*none', name: 'Name', role: 'Role' }
+      ],
+      list: [
+        { id: 1, name: 'Alice', role: 'Engineer' }
+      ],
+      lazy: false,
+      stickyScrollBottom: false
+    })
+
+    const root = host.querySelector('.d1-tableFlex') as HTMLDivElement
+    expect(root.style.getPropertyValue('--d1-tableFlex-sys-columnsCount')).toBe('3')
+
+    const headerCells = Array.from(host.querySelectorAll('.d1-tableFlex__header [role="columnheader"]'))
+    const idCell = headerCells.find(cell => cell.textContent === 'ID') as HTMLDivElement
+    const profileCell = headerCells.find(cell => cell.textContent === 'Profile') as HTMLDivElement
+
+    expect(idCell.getAttribute('data-rowspan')).toBe('2')
+    expect(idCell.getAttribute('aria-rowspan')).toBe('2')
+    expect(profileCell.getAttribute('data-colspan')).toBe('2')
+    expect(profileCell.getAttribute('aria-colspan')).toBe('2')
   })
 })

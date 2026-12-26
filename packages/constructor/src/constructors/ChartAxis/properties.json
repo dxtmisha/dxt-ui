@@ -1,0 +1,26 @@
+{
+  "color": {
+    "_type": "var"
+  },
+  "backgroundColor": {
+    "_type": "var"
+  },
+  "paddingX": {
+    "_type": "var"
+  },
+  "borderRadius": {
+    "_type": "var"
+  },
+  "#item": {},
+  "#measure": {},
+  "#value": {},
+  "#label": {},
+  "#labelShort": {},
+  "#secondary": {},
+  "~axis": {
+    "_class": false,
+    "~x": {},
+    "~y": {},
+    "_default": "x"
+  }
+}

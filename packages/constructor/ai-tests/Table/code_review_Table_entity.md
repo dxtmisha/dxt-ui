@@ -7,6 +7,7 @@
   - [code_review_TableDesign.tsx.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Table/code_review_TableDesign.tsx.md) — **A (`93 → 100 / 100`)**
   - [code_review_TableSort.ts.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Table/code_review_TableSort.ts.md) — **A (`96 → 100 / 100`)**
   - [code_review_TableStickyRows.ts.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Table/code_review_TableStickyRows.ts.md) — **A (`90 → 100 / 100`)**
+  - [code_review_TableVirtual.ts.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Table/code_review_TableVirtual.ts.md) — **A (`90 → 100 / 100`)**
 
 ## 1. Executive Summary & Quality Score
 
@@ -39,7 +40,13 @@
 4. **`TableStickyRows.ts:87-95, 119-125, 132-167, 466-496` — `P2` (SSR / Bug / Performance):** Добавлен `isDomRuntime()` в `update()`, защита от зависания старого `headerElement`, кэширование `subjectOffsetTop`, разделение read/write фаз (устранение layout thrashing) и очистка устаревших `top`/`shift` при смене режимов без перезапуска `timeline`-анимации.
 5. **`style.scss:27-29, 42-52` — `P2` / `P1` (Accessibility & WebKit Sticky Header):** Добавлен `@include ui.mediaPrefersReducedMotion { transition: none; }` для `opacity`/`visibility` transition в `&--headerTop &__header`, и заменено `position: relative;` на `position: sticky;` при `top: auto;` для `&[data-sticky-header]`, чтобы WebKit `27.2` сохранял stacking context (`z-index: 24`) на `<thead>` и не позволял ячейкам `stickyLeft` перекрывать удерживаемый заголовок.
 6. **`TableSort.ts:18` — `P2` (Typing):** Параметр по умолчанию `T = any` сужен до `T = unknown`.
-7. **Тесты (`__tests__/TableColumns.test.ts`, `TableDesign.test.ts`, `Table.unit.test.ts`, `Table.test.ts`, `TableStickyRows.test.ts`, `Table.ssr.test.ts`):** Добавлены регрессионные тесты для всех правок (включая проверку `position: sticky` в `style.scss`), контролируемый feedback loop `@sort`, проверка всех `8` DI-конструкторов и проверка `stickyRows.update()` в Node SSR (`40` файлов, `280` тестов в `src/constructors/Table*` ✅).
+7. **Тесты (`__tests__/TableColumns.test.ts`, `TableDesign.test.ts`, `Table.unit.test.ts`, `Table.test.ts`, `TableStickyRows.test.ts`, `TableVirtual.test.ts`, `Table.ssr.test.ts`):** Добавлены регрессионные тесты для всех правок (включая `TableVirtual` 10k/25k, `lazy: false` на виртуализированных строках при опущенном `props.lazy`, `ResizeObserver` родительского контейнера и сохранение калибровки при сортировке/фильтрации).
+8. **Регрессия 2026-12-26 (`TableDesign.tsx`, `TableVirtual.ts`):**
+   - `TableDesign.tsx` (`renderList`): безусловная передача `lazy: false` виртуализированным строкам (`ConstrBind<TableRecordPropsBasic>`), устраняющая лишние `IntersectionObserver` у `TableFlexRecord` при `props.lazy === undefined`.
+   - `TableVirtual.ts`: добавлен `eventResizeContainer`, `stickyIndexSet`, раздельные `watch` для `list` и `defaultHeight`, замена `typeof === 'function'` на `executeFunction`.
+   - Vitest по всему стеку таблиц (`StickyInclude` + 9 конструкторов): **`47` файлов, `376/376` тестов ✅** (включая `TableVirtual.test.ts` `24/24`).
+   - Кроссбраузерный Playwright (Chrome `159`, Firefox `162`, WebKit `27.2`): **`drift = 0px`**, `hitInsideHeader = true`, `headerTop = 0`, `stickyRowDelta = 0`, `stickyLeftLtrDelta390 = 0`, `stickyLeftRtlDelta = 0`, `footAriaSort = 0`, `fallthroughLazyOnNativeTr = 0`, `redundantLazyInVirtual = 0`, `axe-core` **`0` нарушений внутри компонента**.
+   - `style.scss`: `scroll-margin-top` у `[data-sticky-row]` унифицирован с шапкой: `ui.v('?sys.global.sticky.top', ui.v('?sys.sticky.top', 0px))`.
 
 ## 3. Detailed Findings & Bugs
 

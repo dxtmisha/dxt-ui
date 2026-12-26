@@ -33,19 +33,19 @@
     }
     
     &--dynamic {
+      @include ui.gradient(#{var(--d1-sys-palette-scrim)});
+      @include ui.gradientOpacity(#{0});
+      
       @include ui.focus('.d1-icon') {
-        @include ui.gradient(#{var(--d1-sys-palette-scrim)});
-        @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)});
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
       }
       
       @include ui.hover('.d1-icon') {
-        @include ui.gradient(#{var(--d1-sys-palette-scrim)});
-        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)});
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
       }
       
       @include ui.active('.d1-icon') {
-        @include ui.gradient(#{var(--d1-sys-palette-scrim)});
-        @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)});
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
       }
       
       &:focus-visible {

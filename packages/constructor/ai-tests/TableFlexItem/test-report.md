@@ -112,3 +112,13 @@
 - Несколько колонок `stickyLeft`: смещение каждой следующей задаётся переменной `--d1-tableFlexItem-sys-sticky-left`, автоматически оно не считается.
 - `colspan`: внутренние отступы считаются один раз на ячейку, поэтому границы колонок расходятся на 8,5px.
 - `rowspan` выводится только как `data-rowspan`, во flex-строке ячейка выше не становится.
+
+
+---
+
+## Регрессионный кроссплатформенный прогон (2026-12-26)
+
+- **Стенд:** `http://127.0.0.1:4186/component-table-flex-item` (`Chrome 159`, `Firefox 162`, `WebKit 27.2`).
+- **Результат:** `0` ошибок консоли/`pageerror`, `overflow: false` на `1920×1080`..`320×568`, Light/Dark/RTL, `axe-core` **`0` нарушений внутри `D1TableFlexItem`** (Light & Dark). `count: 112`, `role="cell": 112`, `data-colspan: 2`, `alignContentCenter: "center"`, `stickyTop: 6`, `stickyLeft: 11`.
+- **Примечание по iOS Simulator:** `xcrun simctl` недоступен в окружении; проверка на нативном iOS Simulator не выполнялась.
+- **Скриншоты:** `REG-TableFlexItem-chrome-light-1440x900.png`, `REG-TableFlexItem-chrome-dark-1440x900.png`, `REG-TableFlexItem-chrome-rtl-1440x900.png`, `REG-TableFlexItem-chrome-forced-colors.png`.

@@ -10,6 +10,7 @@ const propsNames: StorybookProps = [
   { name: 'actionsList', type: 'ConstrBind<ButtonProps>[]' },
   { name: 'actionsSecondary', type: 'ConstrBind<ButtonProps>[]' },
   { name: 'ariaLive', type: 'string', option: ['off', 'polite', 'assertive'] },
+  { name: 'blur', type: 'boolean' },
   { name: 'button', type: 'string | number | ConstrBind<ButtonProps>' },
   { name: 'closeButton', type: 'boolean' },
   { name: 'description', type: 'string | number' },

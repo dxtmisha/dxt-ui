@@ -96,6 +96,15 @@ export class StickyInclude extends DesignLifecycleAbstract {
   /** Currently tracked sticky element / Текущий отслеживаемый липкий элемент */
   protected activeElement?: HTMLElement
 
+  /** Last applied clamped top offset in pixels / Последний применённый верхний отступ в пикселях */
+  protected lastClampedTop?: number
+
+  /** Last applied sticky element height in pixels / Последняя применённая высота липкого элемента в пикселях */
+  protected lastElementHeight?: number
+
+  /** Last element that received inline sticky styles / Последний элемент, получивший inline-стили липкости */
+  protected lastStyledElement?: HTMLElement
+
   /** Whether the browser keeps the element in place by itself / Удерживает ли браузер элемент на месте самостоятельно */
   protected native: boolean = false
 
@@ -146,13 +155,29 @@ export class StickyInclude extends DesignLifecycleAbstract {
       && element
       && clampedTop !== undefined
     ) {
-      element.style.setProperty(this.getCustomProperty(), `${clampedTop}px`)
-      element.style.setProperty(this.getCustomPropertyHeight(), `${element.offsetHeight}px`)
+      const elementChanged = this.lastStyledElement !== element
+      const elementHeight = element.offsetHeight
+
+      if (elementChanged || clampedTop !== this.lastClampedTop) {
+        element.style.setProperty(this.getCustomProperty(), `${clampedTop}px`)
+        this.lastClampedTop = clampedTop
+      }
+
+      if (elementChanged || elementHeight !== this.lastElementHeight) {
+        element.style.setProperty(this.getCustomPropertyHeight(), `${elementHeight}px`)
+        this.lastElementHeight = elementHeight
+      }
+
+      this.lastStyledElement = element
+
+      const datasetKey = this.getDatasetProperty()
 
       if (clampedTop > 0) {
-        element.dataset[this.getDatasetProperty()] = 'active'
-      } else {
-        delete element.dataset[this.getDatasetProperty()]
+        if (element.dataset[datasetKey] !== 'active') {
+          element.dataset[datasetKey] = 'active'
+        }
+      } else if (datasetKey in element.dataset) {
+        delete element.dataset[datasetKey]
       }
     }
   }
@@ -602,6 +627,9 @@ export class StickyInclude extends DesignLifecycleAbstract {
     }
 
     this.activeElement = undefined
+    this.lastClampedTop = undefined
+    this.lastElementHeight = undefined
+    this.lastStyledElement = undefined
     this.native = false
   }
 }

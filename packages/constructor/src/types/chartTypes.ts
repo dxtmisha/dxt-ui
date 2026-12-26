@@ -1,0 +1,400 @@
+import type { InjectionKey } from 'vue'
+import type { ConstrItem } from '@dxtmisha/functional'
+
+/** Axis direction for chart series orientation / Направление оси для ориентации серии графика */
+export type ChartAxisDirection = 'x' | 'y'
+
+/** Visibility selector for chart grid lines or axis labels / Селектор видимости линий сетки или подписей осей графика */
+export type ChartVisibilityAxis = 'all' | 'x' | 'y' | 'none'
+
+/** Visibility mode for chart points and value labels / Режим отображения точек и подписей значений графика */
+export type ChartShowMode = 'all' | 'edge' | 'start' | 'end' | 'none'
+
+/** Supported chart series types / Поддерживаемые типы серий графика */
+export type ChartSeriesType = 'bar' | 'line' | 'reference'
+
+/** Visual variants for line chart series / Визуальные варианты линейной серии графика */
+export type ChartLineVariant = 'explicit' | 'mute' | 'ghost' | 'onsubtle' | 'solid'
+
+/** Stroke width presets for line chart series / Пресеты толщины линии для линейной серии графика */
+export type ChartLineSize = 'sm' | 'md' | 'lg' | 'xl'
+
+/** Visual variants for bar chart series / Визуальные варианты столбчатой серии графика */
+export type ChartBarVariant = 'solid' | 'onsubtle'
+
+/** Single numeric value or [minimum, maximum] range tuple / Одиночное числовое значение или диапазон [минимум, максимум] */
+export type ChartValue = number | readonly [number, number]
+
+/** Raw data point for a chart series / Исходная точка данных серии графика */
+export type ChartDataPoint = {
+  /** Custom display label for the data point / Пользовательская подпись для точки данных */
+  label?: string | number | null
+  /** X-axis value or range tuple / Значение или диапазон по оси X */
+  x: ChartValue
+  /** Y-axis value or range tuple / Значение или диапазон по оси Y */
+  y: ChartValue
+  /** Explicit visibility flag for the point label / Явный флаг видимости подписи точки */
+  showLabel?: boolean
+}
+
+/** Array of raw chart data points / Массив исходных точек данных графика */
+export type ChartDataList = readonly ChartDataPoint[]
+
+/** Custom grid line and axis tick definition / Определение пользовательской линии сетки и метки оси */
+export type ChartGridLineItem = {
+  /** Unique identifier of the grid line item / Уникальный идентификатор элемента сетки */
+  name: string
+  /** Primary display label / Основная подпись */
+  label?: string | number | null
+  /** Secondary display label / Вторичная подпись */
+  labelSecondary?: string
+  /** Compact label for narrow viewports / Сокращённая подпись для узких экранов */
+  labelShort?: string
+  /** X-axis coordinate value / Значение координаты по оси X */
+  x?: number
+  /** Y-axis coordinate value / Значение координаты по оси Y */
+  y?: number
+  /** Whether to draw the grid line / Рисовать ли линию сетки */
+  line?: boolean
+  /** Whether to display the axis label / Отображать ли подпись на оси */
+  showLabel?: boolean
+}
+
+/** Array of custom grid line definitions / Массив пользовательских линий сетки */
+export type ChartGridLineList = readonly ChartGridLineItem[]
+
+/** Series item definition combining data, visual type, and options / Определение элемента серии с данными, типом и параметрами */
+export type ChartSeriesItem = {
+  /** Unique series identifier / Уникальный идентификатор серии */
+  name: string
+  /** Human-readable series label / Отображаемая подпись серии */
+  label?: string
+  /** Series data points / Точки данных серии */
+  data: ChartDataList
+  /** Series visualization type / Тип визуализации серии */
+  type?: ChartSeriesType
+  /** Primary axis direction override / Переопределение направления основной оси */
+  direction?: ChartAxisDirection
+  /** Design-system palette name / Название палитры дизайн-системы */
+  palette?: string
+  /** Gradient start and end palette names / Названия начальной и конечной палитр градиента */
+  paletteGradient?: readonly [string, string]
+  /** Additional series-specific component properties / Дополнительные свойства конкретного типа серии */
+  attrs?: ConstrItem
+}
+
+/** Array of chart series items / Массив элементов серий графика */
+export type ChartSeriesList = readonly ChartSeriesItem[]
+
+/** Two-dimensional numeric coordinate / Двумерная числовая координата */
+export type ChartPoint2D = {
+  /** Horizontal coordinate / Горизонтальная координата */
+  x: number
+  /** Vertical coordinate / Вертикальная координата */
+  y: number
+}
+
+/** Normalized minimum and maximum bounds of a single value / Нормализованные границы минимума и максимума одного значения */
+export type ChartMinMax = {
+  /** Whether the value represents a non-zero range / Является ли значение диапазоном с разными границами */
+  isMinMax: boolean
+  /** Lower bound / Нижняя граница */
+  min: number
+  /** Upper bound / Верхняя граница */
+  max: number
+}
+
+/** Partial data input accepted by coordinate conversion / Частичные входные данные для преобразования в координаты */
+export type ChartCoordinateInput = Partial<ChartDataPoint>
+
+/** Transformed chart coordinate item containing raw values, SVG units, percentages, and labels / Преобразованная точка координат с исходными значениями, единицами SVG, процентами и подписями */
+export type ChartCoordinateItem<T extends ChartCoordinateInput = ChartCoordinateInput> = T & {
+  /** Whether the primary axis value is a range / Является ли значение по основной оси диапазоном */
+  isMinMax: boolean
+  /** Whether the primary axis maximum value is negative / Является ли максимальное значение по основной оси отрицательным */
+  isNegative: boolean
+  /** Pixel/viewBox position along the category axis / Позиция в координатах viewBox по оси категорий */
+  indexByAxis: number
+  /** Maximum numeric point value on X axis / Максимальное числовое значение по оси X */
+  pointX: number
+  /** Maximum numeric point value on Y axis / Максимальное числовое значение по оси Y */
+  pointY: number
+  /** Maximum numeric point value on primary value axis / Максимальное числовое значение по основной оси значений */
+  pointByAxis: number
+  /** Minimum numeric point value on X axis / Минимальное числовое значение по оси X */
+  pointMinX: number
+  /** Minimum numeric point value on Y axis / Минимальное числовое значение по оси Y */
+  pointMinY: number
+  /** Minimum numeric point value on primary value axis / Минимальное числовое значение по основной оси значений */
+  pointMinByAxis: number
+  /** SVG viewBox X coordinate for maximum value / Координата X в viewBox для максимального значения */
+  valueX: number
+  /** SVG viewBox Y coordinate for maximum value / Координата Y в viewBox для максимального значения */
+  valueY: number
+  /** SVG viewBox coordinate along primary value axis / Координата в viewBox по основной оси значений */
+  valueByAxis: number
+  /** SVG viewBox X coordinate for minimum value / Координата X в viewBox для минимального значения */
+  valueMinX: number
+  /** SVG viewBox Y coordinate for minimum value / Координата Y в viewBox для минимального значения */
+  valueMinY: number
+  /** SVG viewBox minimum coordinate along primary value axis / Минимальная координата в viewBox по основной оси значений */
+  valueMinByAxis: number
+  /** CSS percentage X coordinate for maximum value / Процентная координата X для максимального значения */
+  percentX: `${number}%`
+  /** CSS percentage Y coordinate for maximum value / Процентная координата Y для максимального значения */
+  percentY: `${number}%`
+  /** CSS percentage X coordinate for minimum value / Процентная координата X для минимального значения */
+  percentMinX: `${number}%`
+  /** CSS percentage Y coordinate for minimum value / Процентная координата Y для минимального значения */
+  percentMinY: `${number}%`
+  /** Numeric percentage X coordinate for maximum value / Числовой процент X для максимального значения */
+  percentNumberX: number
+  /** Numeric percentage Y coordinate for maximum value / Числовой процент Y для максимального значения */
+  percentNumberY: number
+  /** Numeric percentage X coordinate for minimum value / Числовой процент X для минимального значения */
+  percentNumberMinX: number
+  /** Numeric percentage Y coordinate for minimum value / Числовой процент Y для минимального значения */
+  percentNumberMinY: number
+  /** Numeric percentage along primary value axis / Числовой процент по основной оси значений */
+  percentNumberByAxis: number
+  /** Numeric minimum percentage along primary value axis / Минимальный числовой процент по основной оси значений */
+  percentNumberMinByAxis: number
+  /** Formatted label for X value / Отформатированная подпись для значения X */
+  labelX: string
+  /** Formatted label for Y value / Отформатированная подпись для значения Y */
+  labelY: string
+  /** Effective display label along primary value axis / Итоговая подпись по основной оси значений */
+  labelByAxis: string
+}
+
+/** Array of transformed coordinate items / Массив преобразованных точек координат */
+export type ChartCoordinateList<T extends ChartCoordinateInput = ChartCoordinateInput> = ChartCoordinateItem<T>[]
+
+/** Series enriched with transformed coordinate points / Серия с вычисленными координатами точек */
+export type ChartSeriesCoordinates<T extends ChartCoordinateInput = ChartCoordinateInput> = ChartSeriesItem & {
+  /** Resolved series type / Определённый тип серии */
+  resolvedType: ChartSeriesType
+  /** Variant string extracted from series attrs / Вариант отображения из attrs серии */
+  variant?: string
+  /** Transformed coordinate points / Преобразованные точки координат */
+  coordinates: ChartCoordinateList<T>
+}
+
+/** Matching point across sibling series sharing the same category coordinate / Совпадающая точка соседней серии с той же координатой по оси категорий */
+export type ChartPeerPoint = {
+  /** Series identifier / Идентификатор серии */
+  name: string
+  /** Numeric value along primary value axis / Числовое значение по основной оси значений */
+  value: number
+  /** Transformed coordinate point / Преобразованная точка координат */
+  item: ChartCoordinateItem
+}
+
+/** Automatically generated axis tick item / Автоматически сгенерированный элемент деления оси */
+export type ChartTickItem = {
+  /** Formatted numeric label / Отформатированная числовая подпись */
+  label: string
+  /** CSS percentage position along the axis / Процентная позиция вдоль оси */
+  value: `${number}%`
+  /** Numeric percentage position along the axis / Числовая процентная позиция вдоль оси */
+  position: number
+}
+
+/** Active focused data point metadata / Метаданные активной сфокусированной точки данных */
+export type ChartFocusItem = {
+  /** Name of the focused series / Имя сфокусированной серии */
+  name: string
+  /** SVG viewBox X coordinate of the focused point / Координата X в viewBox сфокусированной точки */
+  x: number
+  /** SVG viewBox Y coordinate of the focused point / Координата Y в viewBox сфокусированной точки */
+  y: number
+  /** Index of the focused point inside its series / Индекс сфокусированной точки внутри серии */
+  index: number
+}
+
+/** Single entry rendered inside ChartTooltip / Один элемент, отображаемый внутри ChartTooltip */
+export type ChartTooltipItem = {
+  /** Series identifier / Идентификатор серии */
+  name: string
+  /** Formatted value label / Отформатированная подпись значения */
+  label: string
+  /** Optional series title / Необязательное название серии */
+  seriesLabel?: string
+  /** Design-system palette name / Название палитры дизайн-системы */
+  palette?: string
+  /** Series visual variant name / Название визуального варианта серии */
+  variant?: string
+}
+
+/** Single entry rendered inside ChartLegend / Один элемент, отображаемый внутри ChartLegend */
+export type ChartLegendItem = {
+  /** Unique series identifier / Уникальный идентификатор серии */
+  name: string
+  /** Display label / Отображаемая подпись */
+  label: string
+  /** Design-system palette name / Название палитры дизайн-системы */
+  palette?: string
+  /** Series visual variant name / Название визуального варианта серии */
+  variant?: string
+  /** Resolved series type / Определённый тип серии */
+  type?: ChartSeriesType
+}
+
+/** Registration payload sent by slot-composed series to parent Chart / Данные регистрации, передаваемые вложенной серией в родительский Chart */
+export type ChartSeriesRegistration = {
+  /** Unique series identifier / Уникальный идентификатор серии */
+  name: string
+  /** Series display label / Отображаемая подпись серии */
+  label?: string
+  /** Series data points / Точки данных серии */
+  data: ChartDataList
+  /** Visualization type / Тип визуализации */
+  type: ChartSeriesType
+  /** Primary axis direction override / Переопределение направления основной оси */
+  direction?: ChartAxisDirection
+  /** Design-system palette name / Название палитры дизайн-системы */
+  palette?: string
+  /** Gradient start and end palette names / Названия начальной и конечной палитр градиента */
+  paletteGradient?: readonly [string, string]
+  /** Additional series attributes / Дополнительные атрибуты серии */
+  attrs?: ConstrItem
+}
+
+/** Shared size and resolution properties accepted by chart constructors / Общие свойства размера и разрешения, принимаемые конструкторами графиков */
+export type ChartSizePropsInclude = {
+  /** Explicit canvas width in pixels / Явная ширина области графика в пикселях */
+  width?: number
+  /** Explicit canvas height in pixels / Явная высота области графика в пикселях */
+  height?: number
+  /** Scaling factor controlling SVG coordinate resolution / Множитель масштабирования координат SVG */
+  factor?: number
+}
+
+/** Shared scale, padding, and tick properties accepted by chart constructors / Общие свойства шкалы, отступов и делений, принимаемые конструкторами графиков */
+export type ChartScalePropsInclude = ChartSizePropsInclude & {
+  /** Primary chart axis direction / Основное направление оси графика */
+  direction?: ChartAxisDirection
+  /** Minimum value along the X axis / Минимальное значение по оси X */
+  minValueX?: number
+  /** Maximum value along the X axis / Максимальное значение по оси X */
+  maxValueX?: number
+  /** Minimum value along the Y axis / Минимальное значение по оси Y */
+  minValueY?: number
+  /** Maximum value along the Y axis / Максимальное значение по оси Y */
+  maxValueY?: number
+  /** Number of auto-generated lines along the X axis / Количество автоматических линий по оси X */
+  lineX?: number
+  /** Number of auto-generated lines along the Y axis / Количество автоматических линий по оси Y */
+  lineY?: number
+  /** Cumulative stacking mode along the X axis / Накопительный режим суммирования по оси X */
+  isSumX?: boolean
+  /** Cumulative stacking mode along the Y axis / Накопительный режим суммирования по оси Y */
+  isSumY?: boolean
+  /** Custom grid lines and axis labels / Пользовательские линии сетки и подписи осей */
+  gridLine?: ChartGridLineList
+  /** Horizontal padding percentage on each side / Горизонтальный отступ в процентах с каждой стороны */
+  paddingX?: number
+  /** Bottom/vertical padding percentage / Вертикальный отступ в процентах */
+  paddingY?: number
+  /** Extra top padding percentage / Дополнительный верхний отступ в процентах */
+  paddingTop?: number
+}
+
+/** Reactive context provided by master Chart to descendant sub-constructors via Vue provide/inject / Реактивный контекст, предоставляемый главным Chart дочерним под-конструкторам через Vue provide/inject */
+export type ChartContext = {
+  /** Primary chart axis direction getter / Геттер направления основной оси графика */
+  getDirection(): ChartAxisDirection
+  /** Grid line visibility getter / Геттер видимости линий сетки */
+  getDirectionLine(): ChartVisibilityAxis
+  /** Whether the lower baseline border is visible / Видима ли нижняя базовая линия */
+  isDirectionLineLower(): boolean
+  /** Whether grid lines use dashed stroke / Используется ли пунктирная обводка для линий сетки */
+  isDasharray(): boolean
+  /** Whether chart interactions are disabled / Отключены ли взаимодействия с графиком */
+  isDisabled(): boolean
+  /** Whether cumulative stacking mode is active / Активен ли накопительный режим */
+  isSum(): boolean
+  /** Whether tooltips are enabled / Включены ли всплывающие подсказки */
+  isShowTooltip(): boolean
+  /** Whether chart uses compact mode / Используется ли компактный режим */
+  isCompact(): boolean
+  /** Scaling factor getter / Геттер множителя масштабирования */
+  getFactor(): number
+  /** Canvas width in viewBox units / Ширина области в единицах viewBox */
+  getWidth(): number
+  /** Canvas height in viewBox units / Высота области в единицах viewBox */
+  getHeight(): number
+  /** SVG viewBox string / Строка SVG viewBox */
+  getViewBox(): string
+  /** Horizontal padding percentage / Горизонтальный отступ в процентах */
+  getPaddingX(): number
+  /** Total vertical padding percentage including top padding / Общий вертикальный отступ в процентах с учётом верхнего */
+  getPaddingY(): number
+  /** Extra top padding percentage / Дополнительный верхний отступ в процентах */
+  getPaddingTop(): number
+  /** Total horizontal padding percentage string / Строка общего горизонтального отступа в процентах */
+  getPaddingSizeX(): `${number}%`
+  /** Total vertical padding percentage string / Строка общего вертикального отступа в процентах */
+  getPaddingSizeY(): `${number}%`
+  /** Minimum X-axis bound / Минимальная граница по оси X */
+  getMinValueX(): number
+  /** Maximum X-axis bound / Максимальная граница по оси X */
+  getMaxValueX(): number
+  /** Minimum Y-axis bound / Минимальная граница по оси Y */
+  getMinValueY(): number
+  /** Maximum Y-axis bound / Максимальная граница по оси Y */
+  getMaxValueY(): number
+  /** Minimum bound along primary value axis / Минимальная граница по основной оси значений */
+  getMinValueByAxis(): number
+  /** Maximum bound along primary value axis / Максимальная граница по основной оси значений */
+  getMaxValueByAxis(): number
+  /** Custom grid lines definition / Пользовательское определение линий сетки */
+  getGridLine(): ChartGridLineList | undefined
+  /** Auto-generated X-axis ticks / Автоматически сгенерированные деления оси X */
+  getTickListX(): ChartTickItem[]
+  /** Auto-generated Y-axis ticks / Автоматически сгенерированные деления оси Y */
+  getTickListY(): ChartTickItem[]
+  /** Default point visibility mode / Режим отображения точек по умолчанию */
+  getShowItemPoint(): ChartShowMode | undefined
+  /** Default label visibility mode / Режим отображения подписей по умолчанию */
+  getShowItemLabel(): ChartShowMode | undefined
+  /** Overcrowded point threshold / Порог переполнения количества точек */
+  getOvercrowded(): number
+  /** All series enriched with coordinates / Все серии с преобразованными координатами */
+  getSeriesList(): ChartSeriesCoordinates[]
+  /** Legend entries derived from all series / Элементы легенды, полученные из всех серий */
+  getLegendItems(): ChartLegendItem[]
+  /** Returns transformed coordinates for a series by name / Возвращает координаты серии по имени */
+  getSeriesByName(name: string): ChartCoordinateList
+  /** Returns all series matching a given type / Возвращает все серии указанного типа */
+  getSeriesByType(type: ChartSeriesType): ChartSeriesCoordinates[]
+  /** Returns peer points sharing the same category coordinate / Возвращает соседние точки с той же координатой категории */
+  getPeerPointsAtAxis(point: ChartCoordinateItem, type?: ChartSeriesType): ChartPeerPoint[]
+  /** Returns series index within all series / Возвращает индекс серии среди всех серий */
+  getSeriesPosition(name: string): number
+  /** Returns series index within same-type series / Возвращает индекс серии среди серий того же типа */
+  getSeriesPositionByType(type: ChartSeriesType, name: string): number
+  /** Active focus item metadata / Метаданные активной сфокусированной точки */
+  getFocus(): ChartFocusItem | undefined
+  /** Active focus point index for a named series / Индекс сфокусированной точки для указанной серии */
+  getFocusIndex(name: string): number | undefined
+  /** Resolved tooltip coordinates in pixels / Вычисленные координаты подсказки в пикселях */
+  getTooltipPosition(): ChartPoint2D | undefined
+  /** Tooltip entries for the active focus / Элементы подсказки для текущего фокуса */
+  getTooltipItems(): ChartTooltipItem[]
+  /** Converts raw data list to transformed coordinate items / Преобразует список исходных точек в координаты */
+  toCoordinates<T extends ChartCoordinateInput>(list: readonly T[]): ChartCoordinateList<T>
+  /** Converts single raw data point to transformed coordinate item / Преобразует одну исходную точку в координаты */
+  toCoordinateItem<T extends ChartCoordinateInput>(item: T): ChartCoordinateItem<T>
+  /** Registers a slot-composed series with the master chart / Регистрирует вложенную серию в главном графике */
+  registerSeries(registration: ChartSeriesRegistration): void
+  /** Unregisters a previously registered series by name / Удаляет регистрацию серии по имени */
+  unregisterSeries(name: string): void
+  /** Enables DOM element hit-testing for focus (used by ChartSeriesBar) / Включает поиск фокуса по DOM-элементам (используется ChartSeriesBar) */
+  activateFocusByElement(): void
+  /** Schedules a batched label overlap recalculation / Планирует пакетный пересчёт пересечений подписей */
+  requestOverlapUpdate(): void
+}
+
+/** Vue injection key for shared ChartContext / Ключ инъекции Vue для общего контекста ChartContext */
+export const CHART_CONTEXT_KEY: InjectionKey<ChartContext> = /* #__PURE__ */ Symbol.for('__ui:chart-context__')

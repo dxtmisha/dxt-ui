@@ -48,7 +48,8 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-icon--inverse': props.inverse,
     'd1-icon--success': props.success,
     'd1-icon--error': props.error,
-    [`d1-icon--rounded--${props.rounded}`]: inArray(propsValues.rounded, props.rounded)
+    [`d1-icon--rounded--${props.rounded}`]: inArray(propsValues.rounded, props.rounded),
+    [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }
 }))

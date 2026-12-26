@@ -9,6 +9,8 @@
     "link|caption": "{font.labelMedium}"
   },
   "#tooltip": {
+    "min-width": "{sys.spacing.size.sm}",
+    "min-height": "{sys.spacing.size.sm}",
     "color-opacity": "{sys.opacity.surface.medium}"
   }
 }

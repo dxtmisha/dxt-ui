@@ -1,0 +1,48 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartBarSimple {
+  position: relative;
+  width: 100%;
+  height: ui.v('??height', 100%);
+  @include ui.flexX;
+  align-items: flex-end;
+  gap: ui.v('??gap', 8px);
+
+  &__item {
+    @include ui.flexY;
+    @include ui.flexDynamic;
+    gap: ui.v('??itemGap', 4px);
+
+    width: min-content;
+    height: ui.v('??sys.height', 0%);
+    min-height: ui.v('??minHeight', 14px);
+  }
+
+  &__label,
+  &__labelValue {
+    width: 0;
+    @include ui.textAlign('center');
+
+    > span {
+      display: block;
+      width: max-content;
+      @include ui.paddingX(ui.v('??labelPaddingX', 4px));
+      @include ui.textAlign('center');
+      @include ui.backgroundColor(ui.v('??labelBackground', transparent));
+      border-radius: ui.v('??labelRadius', 999px);
+      @include ui.truncate;
+      @include ui.translateX(-50%);
+    }
+  }
+
+  &__bar {
+    @include ui.flexDynamic;
+    @include ui.paletteBackground(ui.v('??barBackground'));
+    border-radius: ui.v('??barRadius', 8px);
+    width: 100%;
+
+    @include ui.mediaForcedColors {
+      background-color: Highlight;
+    }
+  }
+}
