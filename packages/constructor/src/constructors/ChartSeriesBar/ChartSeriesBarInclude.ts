@@ -95,7 +95,7 @@ export class ChartSeriesBarInclude extends ComponentIncludeAbstract<
           label: entry.label,
           palette: entry.palette,
           direction: entry.direction,
-          showLabel: entry.attrs?.showLabel ?? defaults?.showLabel
+          labelVisibility: entry.attrs?.labelVisibility ?? defaults?.labelVisibility
         }
       ),
       undefined,

@@ -1,5 +1,5 @@
-// md5:f9e5ac0139033888cfc19d23ce520cb8 true
-/** Configuration for components required by ListMenu. @keywords list menu component include */
+// md5:0487187075e4e50e5c0beef2d8adfaa9 true
 export type ListMenuComponentInclude = {
+    /** List menu component configuration. @keywords list menu component include config */
     listMenu?: object;
 };

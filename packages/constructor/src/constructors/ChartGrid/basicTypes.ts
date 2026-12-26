@@ -3,7 +3,7 @@ import type { ConstrBind } from '@dxtmisha/functional'
 import type { ChartGridPropsBasic } from './props'
 
 /** Single rendered SVG grid line definition / Определение одной отображаемой линии SVG-сетки */
-export type ChartGridRenderedLine = {
+export type ChartGridLine = {
   /** Stable VNode key / Стабильный ключ VNode */
   key: string
   /** Starting X coordinate / Начальная координата X */

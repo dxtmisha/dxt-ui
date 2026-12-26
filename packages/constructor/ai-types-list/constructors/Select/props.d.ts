@@ -1,20 +1,19 @@
-// md5:5f63531646549f4eb1e44bc993e2d929 true
+// md5:8496f6e6b949e73c54644681127487f2 true
 type SelectPropsToken = {};
-/** Props for select component including field, menu, search and filter options. @keywords select props options field menu */
 export type SelectPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Field extends FieldPropsBasic = FieldPropsBasic, FieldLabel extends FieldLabelPropsBasic = FieldLabelPropsBasic, FieldMessage extends FieldMessagePropsBasic = FieldMessagePropsBasic, FieldCounter extends FieldCounterPropsBasic = FieldCounterPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic, Menu extends MenuPropsBasic = MenuPropsBasic> = FieldPropsInclude<Icon, Field, FieldLabel, FieldMessage, FieldCounter, Progress> & FieldSelectProps & MenuPropsInclude<Menu> & {
-    /** Whether the value can be edited. @keywords select edit editable value */
+    /** Whether the value is editable. @keywords edit value editable input */
     editValue?: boolean;
-    /** Whether to hide the dropdown list. @keywords select hide list dropdown */
+    /** Whether to hide the list. @keywords hide list dropdown menu */
     hideList?: boolean;
-    /** Whether to show the search input. @keywords select search input field */
+    /** Whether to show the search input. @keywords show search input field */
     showSearch?: boolean;
-    /** Whether to enable filter mode. @keywords select filter mode search */
+    /** Whether to enable filtering mode. @keywords filter mode filtering search */
     filterMode?: boolean;
-    /** Icon for the down arrow. @keywords select arrow down icon */
+    /** Icon for the down arrow. @keywords icon arrow down dropdown */
     iconArrowDown?: IconValue<Icon>;
 };
-/** Type describing incoming select properties. @keywords select props */
+/** Type describing incoming properties. @keywords select props properties */
 export type SelectProps = SelectPropsBasic & SelectPropsToken;
-/** Default values for select properties. @keywords select defaults */
+/** Default value for property. @keywords select defaults default */
 export declare const defaultsSelect: {};
 export {};

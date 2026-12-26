@@ -98,7 +98,7 @@ export class ChartOverlap extends DesignLifecycleAbstract {
     }
 
     const hideClass = this.naming.getSubClass('label', 'hide')
-    const shift = this.props.hideShift ?? 2
+    const gap = this.props.labelCollisionGap ?? 2
     const rectangles = labels.map(label => label.getBoundingClientRect())
 
     labels.forEach((label) => {
@@ -133,10 +133,10 @@ export class ChartOverlap extends DesignLifecycleAbstract {
         }
 
         const otherRect = rectangles[otherIndex]
-        const separated = candidateRect.right + shift <= otherRect.left
-          || candidateRect.left - shift >= otherRect.right
-          || candidateRect.bottom + shift <= otherRect.top
-          || candidateRect.top - shift >= otherRect.bottom
+        const separated = candidateRect.right + gap <= otherRect.left
+          || candidateRect.left - gap >= otherRect.right
+          || candidateRect.bottom + gap <= otherRect.top
+          || candidateRect.top - gap >= otherRect.bottom
 
         if (!separated) {
           candidate.classList.add(hideClass)

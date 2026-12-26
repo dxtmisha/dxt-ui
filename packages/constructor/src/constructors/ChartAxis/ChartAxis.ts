@@ -136,7 +136,7 @@ export class ChartAxis extends DesignLogicAbstract<
    * Возвращает имя пользовательского CSS-свойства для позиционирования деления.
    * @returns CSS custom property name / имя пользовательского CSS-свойства
    */
-  get positionStyleName(): string {
+  get stylePosition(): string {
     return this.naming.getStyle('position')
   }
 }

@@ -1,13 +1,4 @@
-// md5:d0c36153c21b6fd65d35a9f7e73598f1
-import type { IconPropsBasic, IconPropsInclude } from '../Icon';
-import type { SkeletonPropsInclude } from '../Skeleton';
-import type { LabelNumberProps } from '../../types/labelTypes';
-import type { AriaLabelPropsInclude } from '../../types/ariaTypes';
-/**
- * Type describing token properties for Badge.
- *
- * Тип, описывающий свойства токенов для Badge.
- */
+// md5:d0c36153c21b6fd65d35a9f7e73598f1 true
 type BadgePropsToken = {
     selected?: boolean;
     hide?: boolean;
@@ -18,29 +9,15 @@ type BadgePropsToken = {
     vertical?: 'top' | 'center' | 'bottom';
     horizontal?: 'right' | 'center' | 'left';
 };
-/**
- * Type describing basic properties for the Badge component.
- *
- * Тип, описывающий базовые свойства компонента Badge.
- */
+/** Basic Badge component properties with optional icon support. @keywords badge props basic icon */
 export type BadgePropsBasic<Icon extends IconPropsBasic = IconPropsBasic> = IconPropsInclude<Icon> & LabelNumberProps & AriaLabelPropsInclude & SkeletonPropsInclude & {
-    /** Whether to show as a dot/ Отображать как точку */
+    /** Show as dot. @keywords badge dot display */
     dot?: boolean;
 };
-/**
- * Type describing incoming properties.
- *
- * Тип, описывающий входящие свойства.
- */
 export type BadgeProps = BadgePropsBasic & BadgePropsToken;
-/**
- * Default value for property.
- *
- * Значение по умолчанию для свойства.
- */
+/** Default values for Badge token properties. @keywords badge defaults token */
 export declare const defaultsBadge: {
     overlap: string;
     vertical: string;
     horizontal: string;
 };
-export {};

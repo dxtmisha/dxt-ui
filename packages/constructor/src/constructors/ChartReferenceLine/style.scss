@@ -28,7 +28,7 @@
     top: calc(-1 * #{ui.v('??_angleSize')});
     @include ui.left(0);
 
-    @include ui.paddingLeft(ui.v('??paddingLeft', 4px));
+    @include ui.paddingLeft(ui.v('??paddingStart', 4px));
     @include ui.paddingRight(ui.v('??_angleSize'));
 
     @include ui.color(ui.v('??labelColor'));

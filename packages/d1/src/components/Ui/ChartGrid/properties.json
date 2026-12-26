@@ -4,7 +4,7 @@
   "strokeOpacity": "{sys.opacity.border}",
   "borderColor": "{sys.palette.outline}",
   "borderWidth": "{sys.spacing.outline}",
-  "~directionLineLower": {
+  "~showBaseline": {
     "border-opacity": "{sys.opacity.border}"
   }
 }

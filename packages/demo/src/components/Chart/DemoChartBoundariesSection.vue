@@ -19,26 +19,26 @@ const isLifecycleMounted = ref<boolean>(true)
 </script>
 
 <template>
-  <D1Group label="Compact, Container Query (< 480px) & Overcrowded Modes">
+  <D1Group label="Compact, Container Query (< 480px) & Dense Modes">
     <D1Grid>
       <D1GridItem base="12" md="6">
         <D1Chart
           data-testid="demo-chart-compact"
           aria-label="Compact mode chart"
           :data="[chartSeriesPrimary]"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
           compact
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
         <D1Chart
-          data-testid="demo-chart-overcrowded"
-          aria-label="Overcrowded threshold chart"
+          data-testid="demo-chart-dense"
+          aria-label="Dense threshold chart"
           :data="[chartSeriesPrimary]"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
-          :overcrowded="6"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
+          :dense-threshold="6"
         />
       </D1GridItem>
     </D1Grid>
@@ -47,8 +47,8 @@ const isLifecycleMounted = ref<boolean>(true)
         data-testid="demo-chart-container-narrow"
         aria-label="Narrow container triggering automatic compact layout"
         :data="[chartSeriesPrimary]"
-        :grid-line="chartGridLinesFull"
-        :line-x="0"
+        :grid-lines="chartGridLinesFull"
+        :tick-count-x="0"
       />
     </DemoBox>
   </D1Group>
@@ -59,9 +59,9 @@ const isLifecycleMounted = ref<boolean>(true)
         data-testid="demo-chart-dark"
         aria-label="Multi-series chart in dark mode"
         :data="chartMultiSeries"
-        :grid-line="chartGridLinesFull"
-        :line-x="0"
-        legend
+        :grid-lines="chartGridLinesFull"
+        :tick-count-x="0"
+        show-legend
       />
     </div>
   </D1Group>
@@ -102,9 +102,9 @@ const isLifecycleMounted = ref<boolean>(true)
           data-testid="demo-chart-boundary-unicode-xss"
           aria-label="Chart with Unicode, Cyrillic, Vietnamese, emoji, and escaped HTML"
           :data="chartUnicodeSeries"
-          :grid-line="chartGridLinesUnicode"
-          :line-x="0"
-          legend
+          :grid-lines="chartGridLinesUnicode"
+          :tick-count-x="0"
+          show-legend
         />
       </D1GridItem>
     </D1Grid>
@@ -126,9 +126,9 @@ const isLifecycleMounted = ref<boolean>(true)
       data-testid="demo-chart-lifecycle"
       aria-label="Conditionally mounted lifecycle chart"
       :data="chartMultiSeries"
-      :grid-line="chartGridLinesFull"
-      :line-x="0"
-      legend
+      :grid-lines="chartGridLinesFull"
+      :tick-count-x="0"
+      show-legend
     />
   </D1Group>
 </template>

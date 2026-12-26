@@ -96,8 +96,8 @@ export class ChartSeriesLineInclude extends ComponentIncludeAbstract<
           palette: entry.palette,
           direction: entry.direction,
           ...(entry.paletteGradient ? { paletteGradient: entry.paletteGradient } : {}),
-          showLabel: entry.attrs?.showLabel ?? defaults?.showLabel,
-          showPoint: entry.attrs?.showPoint ?? defaults?.showPoint
+          labelVisibility: entry.attrs?.labelVisibility ?? defaults?.labelVisibility,
+          pointVisibility: entry.attrs?.pointVisibility ?? defaults?.pointVisibility
         }
       ),
       undefined,

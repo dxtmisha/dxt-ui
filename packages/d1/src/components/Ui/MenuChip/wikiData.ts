@@ -35,7 +35,7 @@ const propsNames: StorybookProps = [
   { name: 'name', type: 'string' },
   { name: 'onUpdate:modelValue', type: 'ModelUpdateHandler<any>' },
   { name: 'onUpdate:value', type: 'ModelUpdateHandler<any>' },
-  { name: 'option', type: 'ListRecord' },
+  { name: 'option', type: 'ListRecord | (() => ListRecord)' },
   { name: 'readonly', type: 'boolean' },
   { name: 'required', type: 'boolean' },
   { name: 'selectionStyle', type: 'string', option: ['checkbox', 'none', 'radio', 'checkmark', 'auto'] },

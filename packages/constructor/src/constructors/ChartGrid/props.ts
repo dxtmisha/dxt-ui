@@ -3,15 +3,15 @@ import type { ChartScalePropsInclude, ChartVisibilityAxis } from '../../types/ch
 /** ChartGrid design token properties / Свойства дизайн-токенов ChartGrid */
 type ChartGridPropsToken = {
   // :type [!] System label / Системная метка
-  dasharray?: boolean
-  directionLineLower?: boolean
+  dashed?: boolean
+  showBaseline?: boolean
   // :type [!] System label / Системная метка
 }
 
 /** Basic properties of the ChartGrid component / Базовые свойства компонента ChartGrid */
 export type ChartGridPropsBasic = Omit<ChartScalePropsInclude, 'direction'> & {
   /** Visibility selector for X and Y grid lines / Селектор видимости линий сетки по осям X и Y */
-  directionLine?: ChartVisibilityAxis
+  gridVisibility?: ChartVisibilityAxis
 }
 
 /**
@@ -27,10 +27,10 @@ export type ChartGridProps = ChartGridPropsBasic & ChartGridPropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsChartGrid = {
-  dasharray: undefined,
-  directionLineLower: undefined,
-  isSumX: undefined,
-  isSumY: undefined,
+  dashed: undefined,
+  showBaseline: undefined,
+  stackedX: undefined,
+  stackedY: undefined,
   ...{
     // :default [!] System label / Системная метка
     // :default [!] System label / Системная метка

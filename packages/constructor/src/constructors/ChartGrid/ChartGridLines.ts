@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
 import { ChartMath } from '../../classes/Chart/ChartMath'
 
-import type { ChartGridRenderedLine } from './basicTypes'
+import type { ChartGridLine } from './basicTypes'
 
 /**
  * Calculates SVG grid lines for both automatic ticks and custom grid line definitions.
@@ -26,20 +26,20 @@ export class ChartGridLines {
     return this.context().getViewBox()
   })
 
-  /** Effective SVG stroke width scaled by resolution factor / Эффективная толщина линии SVG с учётом множителя */
+  /** Effective SVG stroke width scaled by resolution multiplier / Эффективная толщина линии SVG с учётом множителя разрешения */
   readonly strokeWidth = computed<number>(() => {
-    return 1 / this.context().getFactor()
+    return 1 / this.context().getResolution()
   })
 
   /** Computed list of vertical (X) SVG grid lines / Вычисляемый список вертикальных (X) линий сетки */
-  readonly linesX = computed<ChartGridRenderedLine[]>(() => {
+  readonly linesX = computed<ChartGridLine[]>(() => {
     if (!this.isShowX()) {
       return []
     }
 
     const context = this.context()
     const startY: `${number}%` = `${context.getPaddingTop() * 2}%`
-    const result: ChartGridRenderedLine[] = []
+    const result: ChartGridLine[] = []
 
     for (const tick of context.getTickListX()) {
       result.push({
@@ -51,7 +51,7 @@ export class ChartGridLines {
       })
     }
 
-    const customLines = ChartMath.getGridLinesX(context.getGridLine())
+    const customLines = ChartMath.getGridLinesX(context.getGridLines())
 
     for (const line of customLines) {
       const coordinate = context.toCoordinateItem({ x: line.x, y: 0 })
@@ -69,13 +69,13 @@ export class ChartGridLines {
   })
 
   /** Computed list of horizontal (Y) SVG grid lines / Вычисляемый список горизонтальных (Y) линий сетки */
-  readonly linesY = computed<ChartGridRenderedLine[]>(() => {
+  readonly linesY = computed<ChartGridLine[]>(() => {
     if (!this.isShowY()) {
       return []
     }
 
     const context = this.context()
-    const result: ChartGridRenderedLine[] = []
+    const result: ChartGridLine[] = []
 
     for (const tick of context.getTickListY()) {
       result.push({
@@ -87,7 +87,7 @@ export class ChartGridLines {
       })
     }
 
-    const customLines = ChartMath.getGridLinesY(context.getGridLine())
+    const customLines = ChartMath.getGridLinesY(context.getGridLines())
 
     for (const line of customLines) {
       const coordinate = context.toCoordinateItem({ x: 0, y: line.y })
@@ -105,7 +105,7 @@ export class ChartGridLines {
   })
 
   /** Combined list of all visible X and Y grid lines / Объединённый список всех видимых линий сетки */
-  readonly allLines = computed<ChartGridRenderedLine[]>(() => {
+  readonly items = computed<ChartGridLine[]>(() => {
     return [
       ...this.linesX.value,
       ...this.linesY.value
@@ -119,7 +119,7 @@ export class ChartGridLines {
    * @returns true if X grid lines are enabled / true, если линии по X включены
    */
   isShowX(): boolean {
-    const mode = this.context().getDirectionLine()
+    const mode = this.context().getGridVisibility()
 
     return mode === 'all' || mode === 'x'
   }
@@ -131,7 +131,7 @@ export class ChartGridLines {
    * @returns true if Y grid lines are enabled / true, если линии по Y включены
    */
   isShowY(): boolean {
-    const mode = this.context().getDirectionLine()
+    const mode = this.context().getGridVisibility()
 
     return mode === 'all' || mode === 'y'
   }

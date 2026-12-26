@@ -15,11 +15,11 @@ describe('ChartSeriesBar (Unit)', () => {
       direction: 'x',
       width: 200,
       height: 100,
-      factor: 1,
-      minValueX: 0,
-      maxValueX: 4,
-      minValueY: -50,
-      maxValueY: 50,
+      resolution: 1,
+      minX: 0,
+      maxX: 4,
+      minY: -50,
+      maxY: 50,
       data: [
         { x: 1, y: 25 },
         { x: 2, y: -25 },
@@ -29,7 +29,7 @@ describe('ChartSeriesBar (Unit)', () => {
 
     scope.run(() => {
       const logic = new ChartSeriesBar(props, ref<HTMLDivElement>(), new DesignName('d1.chartSeriesBar'))
-      const bars = logic.i('items').bars.value
+      const bars = logic.i('items').items.value
 
       expect(bars).toHaveLength(3)
       // Zero line is at 50%
@@ -52,11 +52,11 @@ describe('ChartSeriesBar (Unit)', () => {
       direction: 'y',
       width: 200,
       height: 100,
-      factor: 1,
-      minValueX: -50,
-      maxValueX: 50,
-      minValueY: 0,
-      maxValueY: 4,
+      resolution: 1,
+      minX: -50,
+      maxX: 50,
+      minY: 0,
+      maxY: 4,
       data: [
         { x: 25, y: 1 },
         { x: -25, y: 2 },
@@ -66,7 +66,7 @@ describe('ChartSeriesBar (Unit)', () => {
 
     scope.run(() => {
       const logic = new ChartSeriesBar(props, ref<HTMLDivElement>(), new DesignName('d1.chartSeriesBar'))
-      const bars = logic.i('items').bars.value
+      const bars = logic.i('items').items.value
 
       // Zero line X is at 50%
       expect(bars[0].x).toBe('50%')
@@ -80,14 +80,14 @@ describe('ChartSeriesBar (Unit)', () => {
     scope.stop()
   })
 
-  it('keeps stacked ribbons lazy when isStacked is false and computes them when true', () => {
+  it('keeps connector ribbons lazy when showConnectors is false and computes them when true', () => {
     const scope = effectScope()
     const props = reactive<ChartSeriesBarProps>({
-      name: 'stacked',
+      name: 'connectors',
       direction: 'x',
       width: 200,
       height: 100,
-      isStacked: false,
+      showConnectors: false,
       data: [
         { x: 1, y: 20 },
         { x: 2, y: 80 }
@@ -97,12 +97,12 @@ describe('ChartSeriesBar (Unit)', () => {
     scope.run(() => {
       const logic = new ChartSeriesBar(props, ref<HTMLDivElement>(), new DesignName('d1.chartSeriesBar'))
 
-      expect(logic.callInstanceArray('stacked', item => item.list.value)).toEqual([])
-      expect(logic.hasInstance('stacked')).toBe(false)
+      expect(logic.callInstanceArray('connectors', item => item.items.value)).toEqual([])
+      expect(logic.hasInstance('connectors')).toBe(false)
 
-      props.isStacked = true
-      const ribbons = logic.callInstanceArray('stacked', item => item.list.value)
-      expect(logic.hasInstance('stacked')).toBe(true)
+      props.showConnectors = true
+      const ribbons = logic.callInstanceArray('connectors', item => item.items.value)
+      expect(logic.hasInstance('connectors')).toBe(true)
       expect(ribbons).toHaveLength(1)
     })
 

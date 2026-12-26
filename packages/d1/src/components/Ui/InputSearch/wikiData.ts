@@ -62,6 +62,7 @@ const propsNames: StorybookProps = [
   { name: 'readonly', type: 'boolean' },
   { name: 'required', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
+  { name: 'spaceValue', type: 'string' },
   { name: 'spellcheck', type: 'string', option: ['true', 'false'] },
   { name: 'suffix', type: 'string | number' },
   { name: 'suffixId', type: 'string' },

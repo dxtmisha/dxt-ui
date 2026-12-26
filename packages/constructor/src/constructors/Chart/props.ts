@@ -5,8 +5,8 @@ import type {
   ChartScalePropsInclude,
   ChartSeriesList,
   ChartSeriesType,
-  ChartShowMode,
-  ChartVisibilityAxis
+  ChartVisibilityAxis,
+  ChartVisibilityMode
 } from '../../types/chartTypes'
 import type { ChartAxisPropsBasic, ChartAxisPropsInclude } from '../ChartAxis'
 import type { ChartGridPropsBasic, ChartGridPropsInclude } from '../ChartGrid'
@@ -21,7 +21,7 @@ type ChartPropsToken = {
   // :type [!] System label / Системная метка
   compact?: boolean
   disabled?: boolean
-  directionLabel?: 'all' | 'x' | 'y' | 'none'
+  axisVisibility?: 'all' | 'x' | 'y' | 'none'
   // :type [!] System label / Системная метка
 }
 
@@ -35,7 +35,7 @@ export type ChartPropsBasic<
   ChartSeriesLine extends ChartSeriesLinePropsBasic = ChartSeriesLinePropsBasic,
   ChartTooltip extends ChartTooltipPropsBasic = ChartTooltipPropsBasic
 > = ChartScalePropsInclude
-  & Omit<ChartAxisPropsInclude<ChartAxis>, 'axis'>
+  & ChartAxisPropsInclude<ChartAxis>
   & ChartGridPropsInclude<ChartGrid>
   & ChartLegendPropsInclude<ChartLegend>
   & ChartReferenceLinePropsInclude<ChartReferenceLine>
@@ -48,29 +48,29 @@ export type ChartPropsBasic<
     /** Raw point list or multi-series list / Сырой список точек или список серий */
     data?: ChartDataList | ChartSeriesList
     /** Grid line visibility across X and Y axes / Видимость линий сетки по осям X и Y */
-    directionLine?: ChartVisibilityAxis
+    gridVisibility?: ChartVisibilityAxis
     /** Show bottom baseline border / Показывать нижнюю базовую линию */
-    directionLineLower?: boolean
+    showBaseline?: boolean
     /** Render dashed grid lines / Рисовать пунктирные линии сетки */
-    dasharray?: boolean
+    dashed?: boolean
     /** Display legend below the chart / Отображать легенду под графиком */
-    legend?: boolean
+    showLegend?: boolean
     /** Default point visibility mode for child series / Режим отображения точек по умолчанию */
-    showItemPoint?: ChartShowMode
+    pointVisibility?: ChartVisibilityMode
     /** Default label visibility mode for child series / Режим отображения подписей по умолчанию */
-    showItemLabel?: ChartShowMode
+    labelVisibility?: ChartVisibilityMode
     /** Enable interactive hover/focus tooltip / Включить интерактивную подсказку */
     showTooltip?: boolean
     /** Aggregate sibling series points in a single tooltip / Группировать соседние серии в одной подсказке */
     groupTooltip?: boolean
-    /** Point count threshold triggering overcrowded label hiding / Порог количества точек для режима переполнения */
-    overcrowded?: number
+    /** Point count threshold triggering dense label hiding / Порог количества точек для плотного режима */
+    denseThreshold?: number
     /** Minimum spacing in pixels before overlapping labels hide / Минимальный зазор в пикселях при скрытии пересекающихся подписей */
-    hideShift?: number
+    labelCollisionGap?: number
     /** Accessible figure label / Доступная подпись графика */
     ariaLabel?: string
     /** Extra attributes forwarded to all data-driven series components / Дополнительные атрибуты для всех серий */
-    itemAttrs?: ConstrItem
+    seriesAttrs?: ConstrItem
   }
 
 /**
@@ -87,13 +87,13 @@ export type ChartProps = ChartPropsBasic & ChartPropsToken
  */
 export const defaultsChart = {
   direction: 'x',
-  directionLine: 'all',
-  directionLineLower: true,
-  factor: 2,
-  overcrowded: 12,
-  hideShift: 2,
-  lineX: 4,
-  lineY: 4,
+  gridVisibility: 'all',
+  showBaseline: true,
+  resolution: 2,
+  denseThreshold: 12,
+  labelCollisionGap: 2,
+  tickCountX: 4,
+  tickCountY: 4,
   paddingX: 4,
   paddingY: 0,
   paddingTop: 4,
@@ -102,7 +102,7 @@ export const defaultsChart = {
   type: 'line',
   ...{
     // :default [!] System label / Системная метка
-    directionLabel: 'all'
+    axisVisibility: 'all'
     // :default [!] System label / Системная метка
   }
 }

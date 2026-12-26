@@ -1,0 +1,14 @@
+{
+  "main": "{d.panel}",
+  "borderWidth": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "border-opacity": "{sys.opacity.border}",
+  "~padding": {
+    "link|padding": "{?cell.padding}",
+    "_default": "md"
+  },
+  "~paddingByIndent": {
+    "paddingX": "{layout.paddingX}",
+    "paddingY": "{layout.paddingY}"
+  }
+}

@@ -16,20 +16,20 @@ afterEach(() => {
 })
 
 describe('ChartScale', () => {
-  it('aligns ticks and coordinates across X and Y with padding and factor', () => {
+  it('aligns ticks and coordinates across X and Y with padding and resolution', () => {
     const scope = effectScope()
     const props = reactive<ChartScalePropsInclude>({
       direction: 'x',
-      minValueX: 0,
-      maxValueX: 100,
-      minValueY: 0,
-      maxValueY: 100,
+      minX: 0,
+      maxX: 100,
+      minY: 0,
+      maxY: 100,
       paddingX: 10,
       paddingY: 0,
       paddingTop: 5,
-      lineX: 5,
-      lineY: 5,
-      factor: 2
+      tickCountX: 5,
+      tickCountY: 5,
+      resolution: 2
     })
 
     scope.run(() => {
@@ -66,7 +66,7 @@ describe('ChartScale', () => {
     const scope = effectScope()
     const seriesList = reactive<ChartSeriesList>([])
     const props = reactive<ChartScalePropsInclude>({
-      gridLine: [
+      gridLines: [
         { name: 'zero', y: 0 },
         { name: 'top', y: 100 }
       ]
@@ -77,14 +77,14 @@ describe('ChartScale', () => {
         getSeriesList: () => seriesList
       })
 
-      expect(scale.minValueY.value).toBe(0)
-      expect(scale.maxValueY.value).toBe(100)
+      expect(scale.minY.value).toBe(0)
+      expect(scale.maxY.value).toBe(100)
 
-      props.gridLine = undefined
-      expect(scale.minValueX.value).toBe(0)
-      expect(scale.maxValueX.value).toBe(100)
-      expect(scale.minValueY.value).toBe(0)
-      expect(scale.maxValueY.value).toBe(100)
+      props.gridLines = undefined
+      expect(scale.minX.value).toBe(0)
+      expect(scale.maxX.value).toBe(100)
+      expect(scale.minY.value).toBe(0)
+      expect(scale.maxY.value).toBe(100)
     })
 
     scope.stop()

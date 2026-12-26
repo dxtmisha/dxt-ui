@@ -1,14 +1,23 @@
-// md5:1110d3ce8306ef3f9ba6aa0ce5868f8a true
+// md5:c24fdc467ebd5d2bdf5000b711bcb26e true
+/** Token properties for ListGroup. @keywords list group token */
 type ListGroupPropsToken = {
-    open?: boolean;
-    divider?: boolean;
+  open?: boolean;
+  divider?: boolean;
 };
+/** Basic properties for ListGroup. @keywords list group props basic */
 export type ListGroupPropsBasic = {
-    /** Whether the group is disabled. @keywords disabled, list group state */
-    disabled?: boolean;
-    /** Whether to show a divider. @keywords divider, list group separator */
-    divider?: boolean;
+  /** Whether the group is disabled. */
+  disabled?: boolean;
+  /** Whether to show a divider. */
+  divider?: boolean;
+  /** ARIA role for the group head element. */
+  roleHead?: RoleType;
+  /** ARIA role for the group body element. */
+  roleBody?: RoleType;
+  /** HTML tag for the group body element. */
+  tagBody?: string;
 };
+/** Incoming properties for ListGroup. @keywords list group props */
 export type ListGroupProps = ListGroupPropsBasic & ListGroupPropsToken;
-/** Default values for ListGroup properties. @keywords defaults, list group, default props */
+/** Default values for ListGroup properties. @keywords list group defaults */
 export declare const defaultsListGroup: {};

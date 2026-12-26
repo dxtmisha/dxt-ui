@@ -34,7 +34,7 @@
 
       @include ui.subclass('item') {
         &:not(:last-child):nth-child(2n) {
-          visibility: var(--chart-overcrowded-visibility, visible);
+          visibility: var(--chart-dense-visibility, visible);
         }
       }
 

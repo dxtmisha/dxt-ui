@@ -1,0 +1,57 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Panel;
+
+@include ui.initDesignBasic('d1.panel') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Panel.mixinPanel;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-panel-borderWidth: var(--d1-sys-spacing-outline);
+    
+    @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    
+    &--padding {
+      &--sm {
+        --d1-panel-paddingX: var(--d1-sys-spacing-sm);
+        --d1-panel-paddingY: var(--d1-sys-spacing-xs);
+      }
+      
+      &--md {
+        --d1-panel-paddingX: var(--d1-sys-spacing-md);
+        --d1-panel-paddingY: var(--d1-sys-spacing-sm);
+      }
+      
+      &--lg {
+        --d1-panel-paddingX: var(--d1-sys-spacing-lg);
+        --d1-panel-paddingY: var(--d1-sys-spacing-md);
+      }
+      
+      &--ySm {
+        --d1-panel-paddingY: var(--d1-sys-spacing-xs);
+      }
+      
+      &--yMd {
+        --d1-panel-paddingY: var(--d1-sys-spacing-sm);
+      }
+      
+      &--yLg {
+        --d1-panel-paddingY: var(--d1-sys-spacing-md);
+      }
+    }
+    
+    &--paddingByIndent {
+      --d1-panel-paddingX: var(--d1-layout-paddingX);
+      --d1-panel-paddingY: var(--d1-layout-paddingY);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

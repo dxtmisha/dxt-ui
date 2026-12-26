@@ -397,19 +397,19 @@ export class ChartMath {
   }
 
   /**
-   * Sanitizes a chart resolution factor to ensure it is a strictly positive finite number.
+   * Sanitizes a chart resolution multiplier to ensure it is a strictly positive finite number.
    *
    * Нормализует множитель разрешения графика, гарантируя строго положительное конечное число.
-   * @param factor raw factor input / исходный множитель
-   * @param fallback default factor value / значение по умолчанию
-   * @returns positive finite factor / положительный конечный множитель
+   * @param resolution raw resolution input / исходный множитель разрешения
+   * @param fallback default resolution value / значение по умолчанию
+   * @returns positive finite resolution / положительный конечный множитель разрешения
    */
-  static sanitizeFactor(
-    factor?: number,
+  static sanitizeResolution(
+    resolution?: number,
     fallback: number = 1
   ): number {
-    if (isNumber(factor) && Number.isFinite(factor) && factor > 0) {
-      return factor
+    if (isNumber(resolution) && Number.isFinite(resolution) && resolution > 0) {
+      return resolution
     }
 
     return fallback > 0 && Number.isFinite(fallback) ? fallback : 1

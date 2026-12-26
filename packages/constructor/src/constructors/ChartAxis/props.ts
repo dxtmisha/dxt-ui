@@ -1,5 +1,4 @@
-import type { ChartScalePropsInclude } from '../../types/chartTypes'
-import type { ChartAxisInputItem } from './basicTypes'
+import type { ChartAxisInputItem, ChartScalePropsInclude } from '../../types/chartTypes'
 
 /** ChartAxis design token properties / Свойства дизайн-токенов ChartAxis */
 type ChartAxisPropsToken = {
@@ -27,8 +26,8 @@ export type ChartAxisProps = ChartAxisPropsBasic & ChartAxisPropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsChartAxis = {
-  isSumX: undefined,
-  isSumY: undefined,
+  stackedX: undefined,
+  stackedY: undefined,
   ...{
     // :default [!] System label / Системная метка
     axis: 'x'

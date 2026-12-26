@@ -90,6 +90,7 @@ import { wikiDescriptionsNavigationRailItem } from './wikiDescriptionsNavigation
 import { wikiDescriptionsPage } from './wikiDescriptionsPage'
 import { wikiDescriptionsPageArea } from './wikiDescriptionsPageArea'
 import { wikiDescriptionsPagination } from './wikiDescriptionsPagination'
+import { wikiDescriptionsPanel } from './wikiDescriptionsPanel'
 import { wikiDescriptionsPlaceholder } from './wikiDescriptionsPlaceholder'
 import { wikiDescriptionsProgress } from './wikiDescriptionsProgress'
 import { wikiDescriptionsProgressBar } from './wikiDescriptionsProgressBar'
@@ -221,6 +222,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsPage,
   wikiDescriptionsPageArea,
   wikiDescriptionsPagination,
+  wikiDescriptionsPanel,
   wikiDescriptionsPlaceholder,
   wikiDescriptionsProgress,
   wikiDescriptionsProgressBar,

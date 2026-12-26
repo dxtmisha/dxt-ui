@@ -23,7 +23,7 @@ afterEach(() => {
 })
 
 const RealChartGrid = defineComponent({
-  props: ['width', 'height', 'factor', 'lineX', 'lineY', 'dasharray', 'directionLine', 'directionLineLower', 'gridLine'],
+  props: ['width', 'height', 'resolution', 'tickCountX', 'tickCountY', 'dashed', 'gridVisibility', 'showBaseline', 'gridLines'],
   setup(props) {
     const design = new ChartGridDesign<ChartGridComponents, ChartGridExpose, ChartGridClasses, ChartGridProps>(
       'd1.chartGrid',
@@ -35,7 +35,7 @@ const RealChartGrid = defineComponent({
 })
 
 const RealChartAxis = defineComponent({
-  props: ['axis', 'items', 'gridLine'],
+  props: ['axis', 'items', 'gridLines'],
   setup(props) {
     const design = new ChartAxisDesign<ChartAxisComponents, ChartAxisExpose, ChartAxisClasses, ChartAxisProps>(
       'd1.chartAxis',
@@ -47,7 +47,7 @@ const RealChartAxis = defineComponent({
 })
 
 const RealChartSeriesLine = defineComponent({
-  props: ['name', 'label', 'data', 'palette', 'paletteGradient', 'direction', 'showLabel', 'showPoint', 'variant', 'direct', 'dasharray', 'lineSize', 'lineGhost', 'showBackground'],
+  props: ['name', 'label', 'data', 'palette', 'paletteGradient', 'direction', 'labelVisibility', 'pointVisibility', 'variant', 'curve', 'dashed', 'lineSize', 'mutedStroke', 'showArea'],
   setup(props) {
     const design = new ChartSeriesLineDesign<ChartSeriesLineComponents, ChartSeriesLineExpose, ChartSeriesLineClasses, ChartSeriesLineProps>(
       'd1.chartSeriesLine',
@@ -59,7 +59,7 @@ const RealChartSeriesLine = defineComponent({
 })
 
 const RealChartSeriesBar = defineComponent({
-  props: ['name', 'label', 'data', 'palette', 'direction', 'showLabel', 'variant', 'isStacked', 'groupBar', 'parry'],
+  props: ['name', 'label', 'data', 'palette', 'direction', 'labelVisibility', 'variant', 'showConnectors', 'overlaid', 'floating'],
   setup(props) {
     const design = new ChartSeriesBarDesign<ChartSeriesBarComponents, ChartSeriesBarExpose, ChartSeriesBarClasses, ChartSeriesBarProps>(
       'd1.chartSeriesBar',
@@ -129,10 +129,10 @@ describe('Chart (Integration)', () => {
     const props = reactive<ChartProps>({
       width: 400,
       height: 200,
-      factor: 1,
-      legend: true,
-      lineX: 4,
-      lineY: 4,
+      resolution: 1,
+      showLegend: true,
+      tickCountX: 4,
+      tickCountY: 4,
       ariaLabel: 'Sales overview',
       data: [
         {
@@ -208,8 +208,8 @@ describe('Chart (Integration)', () => {
     const props = reactive<ChartProps>({
       width: 400,
       height: 200,
-      factor: 1,
-      legend: true
+      resolution: 1,
+      showLegend: true
     })
 
     const Host = defineComponent({

@@ -1,30 +1,22 @@
-// md5:4bb832400da3570e56565f6325efb6d6
+// md5:4bb832400da3570e56565f6325efb6d6 true
 import type { NumberOrString } from '@dxtmisha/functional';
 type FormattedUnitPropsToken = {};
-/** Basic properties for FormattedUnit / Базовые свойства для FormattedUnit */
+/** Basic properties for FormattedUnit component @keywords formatted unit props basic */
 export type FormattedUnitPropsBasic = {
-    /** Value to format / Значение для форматирования */
+    /** Value to format */
     value?: NumberOrString;
-    /** Unit of measurement / Единица измерения */
+    /** Unit of measurement */
     unit?: string;
-    /** Whether to format the value / Требуется ли форматировать значение */
+    /** Whether to format the value */
     formatting?: boolean;
-    /** Text shown instead of a value that is not a number / Текст вместо значения, не являющегося числом */
+    /** Text shown instead of a value that is not a number */
     valueInvalid?: string;
-    /** Language for formatting / Язык для форматирования */
+    /** Language for formatting */
     language?: string;
 };
-/**
- * Type describing incoming properties.
- *
- * Тип, описывающий входящие свойства.
- */
+/** Incoming properties for FormattedUnit @keywords formatted unit props */
 export type FormattedUnitProps = FormattedUnitPropsBasic & FormattedUnitPropsToken;
-/**
- * Default value for property.
- *
- * Значение по умолчанию для свойства.
- */
+/** Default values for FormattedUnit properties @keywords formatted unit defaults */
 export declare const defaultsFormattedUnit: {
     formatting: boolean;
     valueInvalid: string;

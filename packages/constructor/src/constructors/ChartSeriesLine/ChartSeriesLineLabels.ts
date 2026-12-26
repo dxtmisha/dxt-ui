@@ -24,9 +24,9 @@ export class ChartSeriesLineLabels {
 
   /** Computed list of value label items / Вычисляемый список подписей значений */
   readonly items = computed<ChartSeriesLineLabelItem[]>(() => {
-    const showMode = this.path().getShowLabel()
+    const visibilityMode = this.path().getLabelVisibility()
 
-    if (showMode === 'none' || this.props.variant === 'onsubtle') {
+    if (visibilityMode === 'none' || this.props.variant === 'subtle') {
       return []
     }
 
@@ -48,7 +48,7 @@ export class ChartSeriesLineLabels {
         percentX: point.percentX,
         percentY: point.percentY,
         priority: index === 0 || index === list.length - 1,
-        isVisible: this.isIndexVisible(index, list.length, showMode)
+        isVisible: this.isIndexVisible(index, list.length, visibilityMode)
       })
     })
 
@@ -56,32 +56,32 @@ export class ChartSeriesLineLabels {
   })
 
   /**
-   * Checks whether a label index is visible for the given show mode.
+   * Checks whether a label index is visible for the given visibility mode.
    *
    * Проверяет, видима ли подпись с указанным индексом в текущем режиме отображения.
    * @param index point index / индекс точки
    * @param length total number of points / общее число точек
-   * @param showMode visibility mode / режим отображения
+   * @param visibilityMode visibility mode / режим отображения
    * @returns true if visible / true, если подпись видима
    */
   protected isIndexVisible(
     index: number,
     length: number,
-    showMode: string
+    visibilityMode: string
   ): boolean {
-    if (showMode === 'all') {
+    if (visibilityMode === 'all') {
       return true
     }
 
-    if (showMode === 'edge') {
+    if (visibilityMode === 'edge') {
       return index === 0 || index === length - 1
     }
 
-    if (showMode === 'start') {
+    if (visibilityMode === 'start') {
       return index === 0
     }
 
-    if (showMode === 'end') {
+    if (visibilityMode === 'end') {
       return index === length - 1
     }
 

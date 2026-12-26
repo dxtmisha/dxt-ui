@@ -108,6 +108,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Page" name="component-page"/>
         <DemoLink label="Page Area" name="component-page-area"/>
         <DemoLink label="Pagination" name="component-pagination"/>
+        <DemoLink label="Panel" name="component-panel"/>
         <DemoLink label="Placeholder" name="component-placeholder"/>
         <DemoLink label="Progress" name="component-progress"/>
         <DemoLink label="ProgressBar" name="component-progress-bar"/>

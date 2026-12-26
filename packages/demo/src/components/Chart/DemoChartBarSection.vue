@@ -28,7 +28,7 @@ const barMultiSeries: ChartSeriesList = chartMultiSeries.map(series => ({
 </script>
 
 <template>
-  <D1Group label="Bar Chart: Basic, Horizontal, Negative, Range, Parry & Variants">
+  <D1Group label="Bar Chart: Basic, Horizontal, Negative, Range, Floating & Variants">
     <D1Grid>
       <D1GridItem base="12" md="8">
         <D1Chart
@@ -36,8 +36,8 @@ const barMultiSeries: ChartSeriesList = chartMultiSeries.map(series => ({
           type="bar"
           aria-label="Basic monthly bar chart"
           :data="barPrimarySeries"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
@@ -47,8 +47,8 @@ const barMultiSeries: ChartSeriesList = chartMultiSeries.map(series => ({
           direction="y"
           aria-label="Horizontal bar chart along Y axis"
           :data="[{ name: 'barY', type: 'bar', palette: 'sky', data: chartHorizontalData }]"
-          :max-value-y="6"
-          :min-value-y="0"
+          :max-y="6"
+          :min-y="0"
           :padding-y="2"
         />
       </D1GridItem>
@@ -58,12 +58,12 @@ const barMultiSeries: ChartSeriesList = chartMultiSeries.map(series => ({
           type="bar"
           aria-label="Bar chart with negative values"
           :data="[{ name: 'barNegative', type: 'bar', palette: 'rose', data: chartNegativeData }]"
-          :grid-line="chartGridLinesZero"
+          :grid-lines="chartGridLinesZero"
           :padding-x="12"
-          :line-y="0"
-          :line-x="0"
+          :tick-count-y="0"
+          :tick-count-x="0"
           :group-tooltip="false"
-          :direction-line-lower="false"
+          :show-baseline="false"
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">
@@ -72,33 +72,33 @@ const barMultiSeries: ChartSeriesList = chartMultiSeries.map(series => ({
           type="bar"
           aria-label="Bar chart with min and max ranges"
           :data="[{ name: 'barRange', type: 'bar', palette: 'violet', data: chartRangeData }]"
-          :grid-line="chartGridLinesZero"
+          :grid-lines="chartGridLinesZero"
           :padding-x="12"
-          :line-y="0"
-          :line-x="0"
+          :tick-count-y="0"
+          :tick-count-x="0"
           :group-tooltip="false"
-          :direction-line-lower="false"
+          :show-baseline="false"
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">
         <D1Chart
-          data-testid="demo-chart-bar-parry"
+          data-testid="demo-chart-bar-floating"
           type="bar"
-          aria-label="Parry inset bar chart"
+          aria-label="Floating inset bar chart"
           :data="[{
-            name: 'barParry',
+            name: 'barFloating',
             type: 'bar',
             palette: 'teal',
             data: chartMonthlyDataA,
-            attrs: { parry: true }
+            attrs: { floating: true }
           }]"
           :group-tooltip="false"
-          :direction-line-lower="false"
+          :show-baseline="false"
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">
         <D1Chart
-          data-testid="demo-chart-bar-onsubtle"
+          data-testid="demo-chart-bar-subtle"
           type="bar"
           aria-label="Subtle variant bar chart"
           :data="[{
@@ -106,14 +106,14 @@ const barMultiSeries: ChartSeriesList = chartMultiSeries.map(series => ({
             type: 'bar',
             palette: 'indigo',
             data: chartMonthlyDataA,
-            attrs: { variant: 'onsubtle' }
+            attrs: { variant: 'subtle' }
           }]"
         />
       </D1GridItem>
     </D1Grid>
   </D1Group>
 
-  <D1Group label="Bar Chart: Multi-Series, Grouped, Sum, Stacked Ribbons & Disabled">
+  <D1Group label="Bar Chart: Multi-Series, Overlaid, Stacked, Connectors & Disabled">
     <D1Grid>
       <D1GridItem base="12" md="8">
         <D1Chart
@@ -121,9 +121,9 @@ const barMultiSeries: ChartSeriesList = chartMultiSeries.map(series => ({
           type="bar"
           aria-label="Side-by-side multi-series bar chart"
           :data="barMultiSeries"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
-          legend
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
+          show-legend
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
@@ -132,34 +132,34 @@ const barMultiSeries: ChartSeriesList = chartMultiSeries.map(series => ({
           type="bar"
           aria-label="Disabled bar chart"
           :data="barMultiSeries"
-          :grid-line="chartGridLinesShort"
+          :grid-lines="chartGridLinesShort"
           :padding-x="12"
-          :line-x="0"
+          :tick-count-x="0"
           :group-tooltip="false"
           disabled
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
         <D1Chart
-          data-testid="demo-chart-bar-grouped"
+          data-testid="demo-chart-bar-overlaid"
           type="bar"
-          aria-label="Overlaid grouped bar chart"
+          aria-label="Overlaid bar chart"
           :data="barMultiSeries"
-          :item-attrs="{ groupBar: true }"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
+          :series-attrs="{ overlaid: true }"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
         <D1Chart
-          data-testid="demo-chart-bar-sum"
+          data-testid="demo-chart-bar-stacked"
           type="bar"
-          aria-label="Cumulative summed bar chart"
+          aria-label="Cumulative stacked bar chart"
           :data="barMultiSeries"
-          is-sum-x
-          :item-attrs="{ groupBar: true }"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
+          stacked-x
+          :series-attrs="{ overlaid: true }"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
@@ -168,23 +168,23 @@ const barMultiSeries: ChartSeriesList = chartMultiSeries.map(series => ({
           type="bar"
           aria-label="Ungrouped SVG bar tooltip hit-testing"
           :data="barMultiSeries"
-          :grid-line="chartGridLinesShort"
+          :grid-lines="chartGridLinesShort"
           :padding-x="12"
-          :line-x="0"
+          :tick-count-x="0"
           :group-tooltip="false"
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
         <D1Chart
-          data-testid="demo-chart-bar-stacked"
+          data-testid="demo-chart-bar-connectors"
           type="bar"
           aria-label="Stacked bar chart with connector ribbons"
           :data="barMultiSeries"
-          is-sum-x
-          :item-attrs="{ groupBar: true, isStacked: true }"
-          show-item-label="none"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
+          stacked-x
+          :series-attrs="{ overlaid: true, showConnectors: true }"
+          label-visibility="none"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
         />
       </D1GridItem>
     </D1Grid>

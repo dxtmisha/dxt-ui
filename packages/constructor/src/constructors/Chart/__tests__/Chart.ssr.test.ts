@@ -64,8 +64,8 @@ describe('Chart (SSR)', () => {
     const props = reactive<ChartProps>({
       width: 400,
       height: 200,
-      factor: 1,
-      legend: true,
+      resolution: 1,
+      showLegend: true,
       ariaLabel: 'SSR Chart'
     })
 

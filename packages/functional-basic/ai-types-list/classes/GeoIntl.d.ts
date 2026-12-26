@@ -1,75 +1,79 @@
-// md5:09a9cbd7fd7aa6b7532e9761c4e3ebd9 true
+// md5:2e7cacb4f9b7f60d70924a3675b331df true
 /**
- * Internationalization API providing locale-sensitive formatting for numbers, dates, currencies, and names.
- * @remarks
- * `GeoIntl` caches a single instance per standard location. `new GeoIntl(code)` and `GeoIntl.getInstance(code)` return the cached instance.
- * `errorCenter` applies only during initial instance creation. In SSR, `errorCenter` defaults to undefined.
- * @keywords intl, i18n, localization, format, locale
+ * ECMAScript Internationalization API wrapper for locale-sensitive formatting, display names, sorting, dates, numbers, currencies, units, and relative time.
+ * @remarks Creates and caches a single instance per standard location; constructor `errorCenter` applies only on first creation, and `setErrorCenter()` mutates the shared instance globally. In SSR `errorCenter` defaults to `undefined` and formatting errors are ignored; attach only a process-wide error center, never a request-scoped one.
+ * @keywords Intl i18n locale formatting currency date number relative plural sorting
  */
 export declare class GeoIntl {
-    /** Creates or retrieves a cached GeoIntl instance for the specified location code. @keywords constructor, init, locale */
+    /** Creates or returns the cached GeoIntl instance for a locale; `errorCenter` applies only on first creation. @keywords constructor GeoIntl locale errorCenter */
     constructor(code?: string, errorCenter?: ErrorCenterInstance);
-    /** Checks if a cached instance exists for the specified country or locale code. @keywords exists, cached, check */
+    /** Checks whether a cached GeoIntl instance exists for the locale code. @keywords instance exists cache locale */
     static isItem(code?: string): boolean;
-    /** Returns the cached GeoIntl instance according to the specified country code. @keywords singleton, get instance, locale */
+    /** Returns the cached or newly created GeoIntl instance for the locale code. @keywords instance get cache locale */
     static getInstance(code?: string): GeoIntl;
-    /** Resolves and returns the normalized standard location code. @keywords locale code, normalize, location */
+    /** Returns the standardized location code for the locale code. @keywords location code locale normalize */
     static getLocation(code?: string): string;
-    /** Returns the first day of the week for the locale. @keywords first day, week, calendar */
+    /** Returns the locale first day of the week. @keywords first day week locale */
     getFirstDay(): string;
-    /** Returns the standard location code of this instance. @keywords location, locale, country code */
+    /** Returns the instance's standardized location code. @keywords location code locale */
     getLocation(): string;
-    /** Sets the error center instance for handling formatting errors. @warning In SSR, do not pass a request-scoped center. @keywords error center, error handler */
+    /** Sets the error center for formatting errors and returns this. @warning In SSR, do not pass a request-scoped center such as `ErrorCenter.getItem()`; cached locales share it across requests. @keywords errorCenter set SSR errors */
     setErrorCenter(errorCenter?: ErrorCenterInstance): this;
-    /** Sets the maximum number of cached location and instance entries before clearing. @keywords cache limit, max items */
+    /** Sets the maximum cached location/instance entries; exceeding the limit clears the cache. @keywords cache limit maxItems */
     static setMaxItems(max?: number): void;
-    /** Translates language, region, and script display names. @keywords display name, region, script, translation */
+    /** Returns the translated display name for language, region, script, or currency. @keywords display name language region script currency */
     display(value?: string, typeOptions?: Intl.DisplayNamesOptions['type'] | Intl.DisplayNamesOptions): string;
-    /** Returns the localized display name for a language code. @keywords language name, locale, display */
+    /** Returns the localized language display name. @keywords language name display locale */
     languageName(value?: string, style?: Intl.RelativeTimeFormatStyle): string;
-    /** Returns the localized display name for a region code. @keywords country name, region, display */
+    /** Returns the localized region/country display name. @keywords country region name display locale */
     countryName(value?: string, style?: Intl.RelativeTimeFormatStyle): string;
-    /** Formats a full personal name according to locale rules. @keywords full name, person, formatting */
+    /** Formats a full name from last, first, optional surname, with optional shortening. @keywords full name format shorten */
     fullName(last: string, first: string, surname?: string, short?: boolean): string;
-    /** Formats a numeric value into a locale-sensitive number string. @keywords number format, decimal, digits */
+    /** Formats a number, bigint, or string using locale-sensitive number formatting. @keywords number format locale */
     number(value: NumberOrString, options?: Intl.NumberFormatOptions): string;
-    /** Returns the decimal point symbol for the current locale. @keywords decimal separator, point, delimiter */
+    /** Returns localized number formatting parts. @keywords number parts format locale */
+    numberToParts(value: NumberOrString, options?: Intl.NumberFormatOptions): Intl.NumberFormatPart[];
+    /** Returns the locale decimal separator symbol. @keywords decimal separator symbol locale */
     decimal(): string;
-    /** Formats a numeric value as a currency string. @keywords currency, money, price, format */
+    /** Formats a value as currency; optionally omits the currency symbol. @keywords currency format money symbol */
     currency(value: NumberOrString, currencyOptions?: string | Intl.NumberFormatOptions, numberOnly?: boolean): string;
-    /** Returns the currency symbol or ISO code for the specified currency. @keywords currency symbol, sign, ISO */
+    /** Returns the currency symbol if available, otherwise the currency code. @keywords currency symbol code */
     currencySymbol(currency: string, currencyDisplay?: keyof Intl.NumberFormatOptionsCurrencyDisplayRegistry): string;
-    /** Formats a numeric value with a measurement unit. @keywords unit, measurement, dimension */
+    /** Returns ISO 4217 maximum fraction digits for the currency, defaulting to 2. @keywords currency fraction digits ISO 4217 */
+    currencyFractionDigits(currency: string): number;
+    /** Formats a value with locale-sensitive unit formatting. @keywords unit format locale */
     unit(value: NumberOrString, unitOptions?: string | Intl.NumberFormatOptions): string;
-    /** Formats a file size with binary digital units. @keywords file size, bytes, storage */
+    /** Formats a file size using byte through petabyte units or Intl number options. @keywords file size bytes unit format */
     sizeFile(value: NumberOrString, unitOptions?: 'byte' | 'kilobyte' | 'megabyte' | 'gigabyte' | 'terabyte' | 'petabyte' | Intl.NumberFormatOptions): string;
-    /** Formats a decimal fraction as a percentage. @keywords percent, percentage, ratio */
+    /** Formats a value as a percentage. @keywords percent percentage format */
     percent(value: NumberOrString, options?: Intl.NumberFormatOptions): string;
-    /** Formats a 0-100 number as a percentage. @keywords percent, percentage, by 100 */
+    /** Formats a value as a percentage unit. @keywords percent percentage unit format */
     percentBy100(value: NumberOrString, options?: Intl.NumberFormatOptions): string;
-    /** Applies plural-sensitive formatting rules based on a pipe-delimited word list. @keywords plural, pluralization, rules */
+    /** Formats a value with plural-sensitive word selection; words use pipe-separated forms. @keywords plural word forms format */
     plural(value: NumberOrString, words: string, options?: Intl.PluralRulesOptions, optionsNumber?: Intl.NumberFormatOptions): string;
-    /** Formats a date or time according to locale rules. @keywords date format, time format, datetime */
+    /** Formats a date/time for the locale using type, style, and hour-cycle options. @keywords date time format locale */
     date(value: NumberOrStringOrDate, type?: GeoDate, styleOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions, hour24?: boolean): string;
-    /** Formats relative time from a given reference date. @keywords relative time, time ago, from now */
+    /** Returns localized date/time formatting parts. @keywords date time parts format locale */
+    dateToParts(value: NumberOrStringOrDate, type?: GeoDate, styleOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions, hour24?: boolean): Intl.DateTimeFormatPart[];
+    /** Formats relative time for the locale. @keywords relative time format locale */
     relative(value: NumberOrStringOrDate, styleOptions?: Intl.RelativeTimeFormatStyle | Intl.RelativeTimeFormatOptions, todayValue?: Date): string;
-    /** Formats relative time with a fallback to standard date format if exceeding day limit. @keywords relative limit, threshold, fallback */
+    /** Formats relative time, falling back to standard date format when the value exceeds the limit in days. @keywords relative time limit date fallback */
     relativeLimit(value: NumberOrStringOrDate, limit: number, todayValue?: Date, relativeOptions?: Intl.RelativeTimeFormatStyle | Intl.RelativeTimeFormatOptions, dateOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions, type?: GeoDate, hour24?: boolean): string;
-    /** Formats an elapsed value with a specified relative time unit. @keywords relative value, unit, elapsed */
+    /** Formats elapsed/relative time from a value and unit. @keywords relative elapsed time unit */
     relativeByValue(value: NumberOrString, unit: Intl.RelativeTimeFormatUnit, styleOptions?: Intl.RelativeTimeFormatStyle | Intl.RelativeTimeFormatOptions): string;
-    /** Returns the localized month name for a date. @keywords month name, month, calendar */
+    /** Returns the localized month name for a date value. @keywords month name date locale */
     month(value?: NumberOrStringOrDate, style?: Intl.DateTimeFormatOptions['month']): string;
-    /** Returns a list of all 12 localized months. @keywords months list, month items, calendar */
+    /** Returns a list of 12 localized month names (1-12). @keywords months list names locale */
     months(style?: Intl.DateTimeFormatOptions['month']): ItemValue<number | undefined>[];
-    /** Returns the localized weekday name for a date. @keywords weekday, day name, calendar */
+    /** Returns the localized weekday name for a date value. @keywords weekday day name locale */
     weekday(value?: NumberOrStringOrDate, style?: Intl.DateTimeFormatOptions['weekday']): string;
-    /** Returns a list of all 7 localized weekdays. @keywords weekdays list, day items, calendar */
+    /** Returns a list of 7 localized weekday names (0-6). @keywords weekdays list names locale */
     weekdays(style?: Intl.DateTimeFormatOptions['weekday']): ItemValue<number | undefined>[];
-    /** Formats the time portion of a date. @keywords time, clock, hours, minutes */
+    /** Formats the time portion for the locale. @keywords time format locale */
     time(value: NumberOrStringOrDate): string;
-    /** Returns the hour cycle format ('12' or '24') for the locale. @keywords hour format, 12 hour, 24 hour */
+    /** Returns the locale hour-cycle type ('12' or '24'). @keywords hours hour cycle format locale */
     hoursType(): GeoHours;
-    /** Sorts an array of items using locale-sensitive string collation. @keywords sort, collation, alphabetical */
+    /** Sorts an array using locale-aware string comparison from the compare function. @keywords sort locale compare array */
     sort<T>(data: T[], compareFn?: (itemA: T, itemB: T) => [
         string,
         string

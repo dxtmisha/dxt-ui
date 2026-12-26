@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/vue-composable-naming-and-structure.md",
+  "md5": "4e607f59c470f21f02ea8fa32c9f6e24",
+  "name": "Vue Composable Naming and Structure (`use<Entity>`)",
+  "description": "Naming, decomposition, and return-contract standards for Vue 3 composables (use<Entity>, entity-prefixed return keys, short internal names, zero-arg executeUseProvide). Use when creating, splitting, or reviewing any composable. For scoping and SSR lifetimes use @dxtmisha/functional:vue-composable-singletons-and-ssr-scope-management.md."
+}

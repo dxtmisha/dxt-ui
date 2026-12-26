@@ -657,6 +657,10 @@
     "./D1Sidebar": {
       "types": "./dist/library/D1Sidebar.d.ts",
       "default": "./dist/library/D1Sidebar.js"
+    },
+    "./D1Panel": {
+      "types": "./dist/library/D1Panel.d.ts",
+      "default": "./dist/library/D1Panel.js"
     }
   },
   "buildOptions": {

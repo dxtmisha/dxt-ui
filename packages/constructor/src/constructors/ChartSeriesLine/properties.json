@@ -41,12 +41,12 @@
   "#labels": {},
   "#label": {},
   "~variant": {
-    "~explicit": {},
-    "~mute": {},
+    "~default": {},
+    "~muted": {},
     "~ghost": {},
-    "~onsubtle": {},
+    "~subtle": {},
     "~solid": {},
-    "_default": "explicit"
+    "_default": "default"
   },
   "~lineSize": {
     "~sm": {},
@@ -55,7 +55,11 @@
     "~xl": {},
     "_default": "md"
   },
-  "~dasharray": {},
-  "~lineGhost": {},
-  "~direct": {}
+  "~dashed": {},
+  "~mutedStroke": {},
+  "~curve": {
+    "~smooth": {},
+    "~linear": {},
+    "_default": "smooth"
+  }
 }

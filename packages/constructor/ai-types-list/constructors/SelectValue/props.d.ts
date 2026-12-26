@@ -1,22 +1,22 @@
-// md5:ea581812b102acb98cc16f774d0912bc true
+// md5:11371e9439ddec79771ecd7ff9e372c8 true
 import type { ConstrBind, ListList } from '@dxtmisha/functional';
 type SelectValuePropsToken = {};
-/** Base select value properties. @keywords select value props */
-export type SelectValuePropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Chip extends ChipPropsBasic = ChipPropsBasic> = EnabledProps & ChipPropsInclude<Chip> & {
-    /** Placeholder text. @keywords placeholder text */
+/** Basic properties for the SelectValue component. @keywords select value basic props */
+export type SelectValuePropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Chip extends ChipPropsBasic = ChipPropsBasic> = EnabledProps & ChipPropsInclude<Chip> & TextCancelPropsInclude & {
+    /** Placeholder text. @keywords placeholder text input */
     placeholder?: string;
-    /** Selected value(s). @keywords value selected */
-    value?: ListList;
-    /** Enables multiple selection. @keywords multiple selection */
+    /** Current selected value. @keywords value selected chip list */
+    value?: ListList | ChipGroupList<Chip>;
+    /** Whether multiple selection is enabled. @keywords multiple selection multi select */
     multiple?: boolean;
-    /** Shows the icon. @keywords icon show */
+    /** Whether to show the icon. @keywords icon show display */
     iconShow?: boolean;
-    /** Additional icon attributes. @keywords icon attrs */
+    /** Additional attributes for the icon. @keywords icon attributes props */
     iconAttrs?: ConstrBind<Icon>;
-    /** Cancel icon. @keywords cancel icon */
+    /** Icon for the cancel action. @keywords icon cancel clear */
     iconCancel?: IconValue<Icon>;
 };
-/** Incoming properties. @keywords props select value */
 export type SelectValueProps = SelectValuePropsBasic & SelectValuePropsToken;
-/** Default property values. @keywords defaults */
+/** Default values for SelectValue properties. @keywords select value defaults */
 export declare const defaultsSelectValue: {};
+export {};

@@ -1,16 +1,16 @@
 import type {
   ChartDataList,
   ChartScalePropsInclude,
-  ChartShowMode
+  ChartVisibilityMode
 } from '../../types/chartTypes'
 
 /** ChartSeriesBar design token properties / Свойства дизайн-токенов ChartSeriesBar */
 type ChartSeriesBarPropsToken = {
   // :type [!] System label / Системная метка
-  variant?: 'solid' | 'onsubtle'
-  isStacked?: boolean
-  groupBar?: boolean
-  parry?: boolean
+  variant?: 'solid' | 'subtle'
+  showConnectors?: boolean
+  overlaid?: boolean
+  floating?: boolean
   // :type [!] System label / Системная метка
 }
 
@@ -27,9 +27,9 @@ export type ChartSeriesBarPropsBasic = ChartScalePropsInclude & {
   /** Maximum bar thickness (CSS length or number in pixels) / Максимальная толщина столбца */
   maxSize?: string | number
   /** Value label visibility mode / Режим отображения подписей значений */
-  showLabel?: ChartShowMode
+  labelVisibility?: ChartVisibilityMode
   /** Whether bar labels inherit series color / Окрашивать ли подписи в цвет серии */
-  colorLabel?: boolean
+  coloredLabel?: boolean
   /** Focused point index override / Переопределение индекса сфокусированной точки */
   focusIndex?: number
 }
@@ -47,9 +47,9 @@ export type ChartSeriesBarProps = ChartSeriesBarPropsBasic & ChartSeriesBarProps
  * Значение по умолчанию для свойства.
  */
 export const defaultsChartSeriesBar = {
-  isSumX: undefined,
-  isSumY: undefined,
-  colorLabel: true,
+  stackedX: undefined,
+  stackedY: undefined,
+  coloredLabel: true,
   maxSize: '32px',
   ...{
     // :default [!] System label / Системная метка

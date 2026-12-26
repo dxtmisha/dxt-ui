@@ -39,6 +39,7 @@ const slotsNames: StorybookSlots = [
 
 const eventsNames: StorybookSlots = [
   // :eventsList [!] System label / Системная метка
+  { name: 'error', description: `Event emitted when the rendered image element fails to load / Событие, вызываемое при ошибке загрузки элемента изображения`, properties: [{ name: 'event', type: 'Event' }] },
   { name: 'load', description: `Event for the loaded source, including browser-selected responsive candidates / Событие загрузки источника, включая выбранные браузером адаптивные варианты`, properties: [{ name: 'image', type: 'ImageEventData' }] }
   // :eventsList [!] System label / Системная метка
 ]

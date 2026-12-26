@@ -9,10 +9,10 @@ import {
 } from '../../media/chart/chartDemoData'
 
 const lineVariants: readonly ChartLineVariant[] = [
-  'explicit',
-  'mute',
+  'default',
+  'muted',
   'solid',
-  'onsubtle',
+  'subtle',
   'ghost'
 ]
 
@@ -27,14 +27,14 @@ const overlaySeries: ChartSeriesList = [
   {
     ...chartMultiSeries[0],
     attrs: {
-      variant: 'onsubtle',
-      showLabel: 'none'
+      variant: 'subtle',
+      labelVisibility: 'none'
     }
   },
   {
     ...chartMultiSeries[1],
     attrs: {
-      variant: 'mute'
+      variant: 'muted'
     }
   },
   chartMultiSeries[2]
@@ -45,15 +45,15 @@ const legendSeries: ChartSeriesList = [
     ...chartMultiSeries[0],
     label: 'Refunds',
     attrs: {
-      variant: 'onsubtle',
-      showLabel: 'none'
+      variant: 'subtle',
+      labelVisibility: 'none'
     }
   },
   {
     ...chartMultiSeries[1],
     label: 'Orders',
     attrs: {
-      variant: 'mute'
+      variant: 'muted'
     }
   },
   {
@@ -69,8 +69,8 @@ const legendSeries: ChartSeriesList = [
       data-testid="demo-chart-baseline"
       aria-label="Baseline monthly revenue line chart"
       :data="[chartSeriesPrimary]"
-      :grid-line="chartGridLinesFull"
-      :line-x="0"
+      :grid-lines="chartGridLinesFull"
+      :tick-count-x="0"
     />
     <D1Grid>
       <D1GridItem base="12" md="6">
@@ -78,8 +78,8 @@ const legendSeries: ChartSeriesList = [
           data-testid="demo-chart-line-overlay-grouped"
           aria-label="Multi-series line chart with grouped tooltip"
           :data="overlaySeries"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
@@ -87,8 +87,8 @@ const legendSeries: ChartSeriesList = [
           data-testid="demo-chart-line-overlay-ungrouped"
           aria-label="Multi-series line chart with ungrouped tooltip"
           :data="overlaySeries"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
           :group-tooltip="false"
         />
       </D1GridItem>
@@ -97,13 +97,13 @@ const legendSeries: ChartSeriesList = [
       data-testid="demo-chart-line-legend"
       aria-label="Multi-series line chart with legend"
       :data="legendSeries"
-      :grid-line="chartGridLinesFull"
-      :line-x="0"
-      legend
+      :grid-lines="chartGridLinesFull"
+      :tick-count-x="0"
+      show-legend
     />
   </D1Group>
 
-  <D1Group label="Line Chart: Variants (explicit, mute, solid, onsubtle, ghost)">
+  <D1Group label="Line Chart: Variants (default, muted, solid, subtle, ghost)">
     <D1Grid>
       <D1GridItem
         v-for="variantName in lineVariants"
@@ -124,16 +124,16 @@ const legendSeries: ChartSeriesList = [
     <D1Grid>
       <D1GridItem base="12" md="4">
         <D1Chart
-          data-testid="demo-chart-line-no-background"
-          aria-label="Line chart without gradient background"
-          :data="[{ ...chartSeriesPrimary, attrs: { showBackground: false } }]"
+          data-testid="demo-chart-line-no-area"
+          aria-label="Line chart without gradient area"
+          :data="[{ ...chartSeriesPrimary, attrs: { showArea: false } }]"
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
         <D1Chart
-          data-testid="demo-chart-line-direct"
-          aria-label="Direct straight-segment line chart"
-          :data="[{ ...chartSeriesPrimary, attrs: { direct: true } }]"
+          data-testid="demo-chart-line-linear"
+          aria-label="Linear straight-segment line chart"
+          :data="[{ ...chartSeriesPrimary, attrs: { curve: 'linear' } }]"
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
@@ -146,24 +146,24 @@ const legendSeries: ChartSeriesList = [
             attrs: {
               lineSize: 'xl',
               paletteGradient: ['sky', 'rose'],
-              showBackground: false,
-              showPoint: 'none'
+              showArea: false,
+              pointVisibility: 'none'
             }
           }]"
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
         <D1Chart
-          data-testid="demo-chart-line-dasharray"
+          data-testid="demo-chart-line-dashed"
           aria-label="Dashed line chart"
-          :data="[{ ...chartSeriesPrimary, palette: 'violet', attrs: { dasharray: true } }]"
+          :data="[{ ...chartSeriesPrimary, palette: 'violet', attrs: { dashed: true } }]"
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
         <D1Chart
-          data-testid="demo-chart-line-ghost-stroke"
-          aria-label="Ghost opacity line chart"
-          :data="[{ ...chartSeriesPrimary, palette: 'teal', attrs: { lineGhost: true } }]"
+          data-testid="demo-chart-line-muted-stroke"
+          aria-label="Muted opacity line chart"
+          :data="[{ ...chartSeriesPrimary, palette: 'teal', attrs: { mutedStroke: true } }]"
         />
       </D1GridItem>
     </D1Grid>
@@ -190,7 +190,7 @@ const legendSeries: ChartSeriesList = [
           data-testid="demo-chart-line-point-start"
           aria-label="Line chart with point only at start"
           :data="[{ ...chartSeriesPrimary, palette: 'teal' }]"
-          show-item-point="start"
+          point-visibility="start"
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
@@ -198,7 +198,7 @@ const legendSeries: ChartSeriesList = [
           data-testid="demo-chart-line-point-end"
           aria-label="Line chart with point only at end"
           :data="[{ ...chartSeriesPrimary, palette: 'teal' }]"
-          show-item-point="end"
+          point-visibility="end"
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
@@ -206,7 +206,7 @@ const legendSeries: ChartSeriesList = [
           data-testid="demo-chart-line-point-none"
           aria-label="Line chart with points hidden"
           :data="[{ ...chartSeriesPrimary, palette: 'teal' }]"
-          show-item-point="none"
+          point-visibility="none"
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
@@ -214,7 +214,7 @@ const legendSeries: ChartSeriesList = [
           data-testid="demo-chart-line-label-start"
           aria-label="Line chart with label only at start"
           :data="[{ ...chartSeriesPrimary, palette: 'emerald' }]"
-          show-item-label="start"
+          label-visibility="start"
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
@@ -222,7 +222,7 @@ const legendSeries: ChartSeriesList = [
           data-testid="demo-chart-line-label-end"
           aria-label="Line chart with label only at end"
           :data="[{ ...chartSeriesPrimary, palette: 'emerald' }]"
-          show-item-label="end"
+          label-visibility="end"
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
@@ -230,7 +230,7 @@ const legendSeries: ChartSeriesList = [
           data-testid="demo-chart-line-label-none"
           aria-label="Line chart with labels hidden"
           :data="[{ ...chartSeriesPrimary, palette: 'emerald' }]"
-          show-item-label="none"
+          label-visibility="none"
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
@@ -246,7 +246,7 @@ const legendSeries: ChartSeriesList = [
           aria-label="Scaled horizontal line chart along Y axis"
           :data="[{ name: 'axisY', palette: 'teal', data: chartAxisScaleData }]"
           direction="y"
-          direction-label="y"
+          axis-visibility="y"
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
@@ -254,7 +254,7 @@ const legendSeries: ChartSeriesList = [
           data-testid="demo-chart-line-disabled"
           aria-label="Disabled line chart"
           :data="[{ ...chartSeriesPrimary, palette: 'sky', data: chartMonthlyDataA }]"
-          show-item-label="start"
+          label-visibility="start"
           disabled
         />
       </D1GridItem>
@@ -263,8 +263,8 @@ const legendSeries: ChartSeriesList = [
           data-testid="demo-chart-line-empty-x"
           aria-label="Empty line chart X axis"
           :data="[{ name: 'emptyX', palette: 'sky', data: [] }]"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
         />
       </D1GridItem>
       <D1GridItem base="12" md="4">
@@ -273,8 +273,8 @@ const legendSeries: ChartSeriesList = [
           aria-label="Empty line chart Y axis"
           :data="[{ name: 'emptyY', palette: 'sky', data: [] }]"
           direction="y"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
         />
       </D1GridItem>
     </D1Grid>

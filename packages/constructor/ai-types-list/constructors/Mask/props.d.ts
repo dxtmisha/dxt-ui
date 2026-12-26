@@ -1,68 +1,55 @@
-// md5:73b19318dea575c166dcb3cc75f707e6
+// md5:73b19318dea575c166dcb3cc75f707e6 true
 import type { ConstrBind } from '@dxtmisha/functional';
-import type { FieldPatternItemOrFunction } from '../../types/fieldTypes';
-import type { MaskFractionItem, MaskList, MaskMatchItem, MaskSpecialProp, MaskTypeItem } from './basicTypes';
-/** Token properties for Mask / Токен-свойства для Mask */
 type MaskPropsToken = {
     visible?: boolean;
     visiblePartly?: boolean;
     align?: 'center' | 'left' | 'right';
     dir?: 'ltr' | 'rtl';
 };
-/** Basic properties for Mask / Базовые свойства для Mask */
+/** Basic mask properties and state. @keywords mask props basic */
 export type MaskPropsBasic = {
-    /** Value/ Значения */
-    /** Field name/ Имя поля */
+    /** Field name. @keywords name field */
     name?: string;
-    /** Current value/ Текущее значение */
+    /** Current value. @keywords value current */
     value?: string | number;
-    /** Default value/ Значение по умолчанию */
+    /** Default value. @keywords default value */
     valueDefault?: string | number;
-    /** Currency code/ Код валюты */
+    /** Currency code. @keywords currency code */
     currency?: string;
-    /** Whether to hide the currency symbol/ Скрыт ли символ валюты */
+    /** Whether to hide the currency symbol. @keywords currency hide */
     currencyHide?: boolean;
-    /** Whether only full values are allowed/ Разрешены ли только полные значения */
+    /** Whether only full values are allowed. @keywords full only */
     fullOnly?: boolean;
-    /** Mask string or list of masks/ Строка маски или список масок */
+    /** Mask string or list of masks. @keywords mask list */
     mask?: MaskList;
-    /** Special mask properties/ Специальные свойства маски */
+    /** Special mask properties. @keywords special mask */
     special?: MaskSpecialProp;
-    /** Matching rules/ Правила соответствия */
+    /** Matching rules. @keywords match rules */
     match?: MaskMatchItem;
-    /** Whether to save the group/ Сохранять ли группу */
+    /** Whether to save the group. @keywords group save */
     groupSave?: boolean;
-    /** Pattern for validation/ Шаблон для валидации */
+    /** Pattern for validation. @keywords pattern validation */
     pattern?: FieldPatternItemOrFunction;
-    /** Function for additional checking/ Функция для дополнительной проверки */
+    /** Function for additional checking. @keywords check validation */
     check?: FieldPatternItemOrFunction;
-    /** Fraction part settings/ Настройки дробной части */
+    /** Fraction part settings. @keywords fraction */
     fraction?: MaskFractionItem;
-    /** Style/ Стили */
-    /** Mask type/ Тип маски */
+    /** Mask type. @keywords type mask */
     type?: MaskTypeItem;
-    /** Representation view/ Вид представления */
+    /** Representation view. @keywords view representation */
     view?: string;
-    /** Whether to disable the focus outline on the input element/ Отключать ли контур фокуса у элемента ввода */
+    /** Whether to disable the focus outline on the input element. @keywords outline none focus */
     outlineNone?: boolean;
-    /** Additional attributes for the input element/ Дополнительные атрибуты для элемента ввода */
+    /** Additional attributes for the input element. @keywords input attrs attributes */
     inputAttrs?: ConstrBind<Partial<Omit<HTMLInputElement, 'form'> & {
         form?: string;
     }>>;
-    /** Representation language/ Язык представления */
+    /** Representation language. @keywords language */
     language?: string;
 };
-/**
- * Type describing incoming properties.
- *
- * Тип, описывающий входящие свойства.
- */
+/** Type describing incoming mask properties. @keywords mask props incoming */
 export type MaskProps = MaskPropsBasic & MaskPropsToken;
-/**
- * Default value for property.
- *
- * Значение по умолчанию для свойства.
- */
+/** Default values for mask properties. @keywords defaults mask */
 export declare const defaultsMask: {
     visible: boolean;
     special: string;
@@ -72,4 +59,3 @@ export declare const defaultsMask: {
     view: string;
     outlineNone: boolean;
 };
-export {};

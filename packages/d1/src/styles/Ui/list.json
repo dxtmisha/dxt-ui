@@ -8583,8 +8583,8 @@
             "type": "var",
             "value": "{sys.spacing.xs}"
           },
-          "paddingLeft": {
-            "name": "--d1-chartReferenceLine-paddingLeft",
+          "paddingStart": {
+            "name": "--d1-chartReferenceLine-paddingStart",
             "type": "var",
             "value": "{sys.spacing.x}"
           },
@@ -8619,8 +8619,8 @@
             "type": "var",
             "value": "{sys.rounded.sm}"
           },
-          "parryInset": {
-            "name": "--d1-chartSeriesBar-parryInset",
+          "floatingInset": {
+            "name": "--d1-chartSeriesBar-floatingInset",
             "type": "var",
             "value": "{ref.spacing.2px}"
           },
@@ -11231,6 +11231,120 @@
             "name": "--d1-pageArea-main",
             "type": "var",
             "value": "{d.pageArea}"
+          }
+        }
+      },
+      "panel": {
+        "name": "d1-panel",
+        "type": "component",
+        "value": {
+          "borderWidth": {
+            "name": "--d1-panel-borderWidth",
+            "type": "var",
+            "value": "{sys.spacing.outline}"
+          },
+          "padding": {
+            "name": "&--padding",
+            "type": "state",
+            "value": {
+              "sm": {
+                "name": "&--sm",
+                "type": "state",
+                "value": {
+                  "paddingX": {
+                    "name": "--d1-panel-paddingX",
+                    "type": "var",
+                    "value": "{sys.spacing.sm}"
+                  },
+                  "paddingY": {
+                    "name": "--d1-panel-paddingY",
+                    "type": "var",
+                    "value": "{sys.spacing.xs}"
+                  }
+                }
+              },
+              "md": {
+                "name": "&--md",
+                "type": "state",
+                "value": {
+                  "paddingX": {
+                    "name": "--d1-panel-paddingX",
+                    "type": "var",
+                    "value": "{sys.spacing.md}"
+                  },
+                  "paddingY": {
+                    "name": "--d1-panel-paddingY",
+                    "type": "var",
+                    "value": "{sys.spacing.sm}"
+                  }
+                }
+              },
+              "lg": {
+                "name": "&--lg",
+                "type": "state",
+                "value": {
+                  "paddingX": {
+                    "name": "--d1-panel-paddingX",
+                    "type": "var",
+                    "value": "{sys.spacing.lg}"
+                  },
+                  "paddingY": {
+                    "name": "--d1-panel-paddingY",
+                    "type": "var",
+                    "value": "{sys.spacing.md}"
+                  }
+                }
+              },
+              "ySm": {
+                "name": "&--ySm",
+                "type": "state",
+                "value": {
+                  "paddingY": {
+                    "name": "--d1-panel-paddingY",
+                    "type": "var",
+                    "value": "{sys.spacing.xs}"
+                  }
+                }
+              },
+              "yMd": {
+                "name": "&--yMd",
+                "type": "state",
+                "value": {
+                  "paddingY": {
+                    "name": "--d1-panel-paddingY",
+                    "type": "var",
+                    "value": "{sys.spacing.sm}"
+                  }
+                }
+              },
+              "yLg": {
+                "name": "&--yLg",
+                "type": "state",
+                "value": {
+                  "paddingY": {
+                    "name": "--d1-panel-paddingY",
+                    "type": "var",
+                    "value": "{sys.spacing.md}"
+                  }
+                }
+              }
+            }
+          },
+          "paddingByIndent": {
+            "name": "&--paddingByIndent",
+            "type": "state",
+            "value": {
+              "paddingX": {
+                "name": "--d1-panel-paddingX",
+                "type": "var",
+                "value": "{layout.paddingX}"
+              },
+              "paddingY": {
+                "name": "--d1-panel-paddingY",
+                "type": "var",
+                "value": "{layout.paddingY}"
+              }
+            }
           }
         }
       },

@@ -14,7 +14,7 @@
     --d1-chartReferenceLine-color: var(--d1-sys-palette-primary);
     --d1-chartReferenceLine-labelColor: var(--d1-sys-palette-onPrimary);
     --d1-chartReferenceLine-angleSize: var(--d1-sys-spacing-xs);
-    --d1-chartReferenceLine-paddingLeft: var(--d1-sys-spacing-x);
+    --d1-chartReferenceLine-paddingStart: var(--d1-sys-spacing-x);
     --d1-chartReferenceLine-borderRadius: var(--d1-sys-rounded-xs);
     
     @include ui.paletteVar(#{var(--d1-sys-palette-primary)});

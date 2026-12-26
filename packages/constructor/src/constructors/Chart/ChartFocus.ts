@@ -137,14 +137,14 @@ export class ChartFocus {
     }
 
     const list = this.series().list.value
-    const factor = scale.factor.value
+    const resolution = scale.resolution.value
     let positionX = active.x
     let positionY = active.y
 
     if (this.props.groupTooltip) {
       const isAxisX = scale.direction.value === 'x'
 
-      if (scale.isSum.value) {
+      if (scale.isStacked.value) {
         let sumX = 0
         let sumY = 0
 
@@ -179,8 +179,8 @@ export class ChartFocus {
     }
 
     return {
-      x: positionX * factor,
-      y: positionY * factor
+      x: positionX * resolution,
+      y: positionY * resolution
     }
   })
 
@@ -307,11 +307,11 @@ export class ChartFocus {
       return
     }
 
-    const factor = this.scale().factor.value
+    const resolution = this.scale().resolution.value
 
     this.keyboardFocus.value = undefined
-    this.pointerX.value = (clientX - rectangle.left) / factor
-    this.pointerY.value = (clientY - rectangle.top) / factor
+    this.pointerX.value = (clientX - rectangle.left) / resolution
+    this.pointerY.value = (clientY - rectangle.top) / resolution
 
     this.updateElementAtPoint(clientX, clientY)
     this.emitIfChanged()
@@ -455,9 +455,9 @@ export class ChartFocus {
   }
 
   /**
-   * Emits the focus event only when the active focus item changes.
+   * Emits the focusChange event only when the active focus item changes.
    *
-   * Вызывает событие focus только при изменении активного элемента фокуса.
+   * Вызывает событие focusChange только при изменении активного элемента фокуса.
    */
   protected emitIfChanged(): void {
     const active = this.focus.value
@@ -465,7 +465,7 @@ export class ChartFocus {
 
     if (signature !== this.lastEmittedKey) {
       this.lastEmittedKey = signature
-      this.emits?.('focus', active)
+      this.emits?.('focusChange', active)
     }
   }
 }

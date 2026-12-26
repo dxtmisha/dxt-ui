@@ -8,19 +8,22 @@ export type ChartAxisDirection = 'x' | 'y'
 export type ChartVisibilityAxis = 'all' | 'x' | 'y' | 'none'
 
 /** Visibility mode for chart points and value labels / Режим отображения точек и подписей значений графика */
-export type ChartShowMode = 'all' | 'edge' | 'start' | 'end' | 'none'
+export type ChartVisibilityMode = 'all' | 'edge' | 'start' | 'end' | 'none'
+
+/** Curve interpolation mode for line chart series / Режим интерполяции кривой линейной серии графика */
+export type ChartLineCurve = 'smooth' | 'linear'
 
 /** Supported chart series types / Поддерживаемые типы серий графика */
 export type ChartSeriesType = 'bar' | 'line' | 'reference'
 
 /** Visual variants for line chart series / Визуальные варианты линейной серии графика */
-export type ChartLineVariant = 'explicit' | 'mute' | 'ghost' | 'onsubtle' | 'solid'
+export type ChartLineVariant = 'default' | 'muted' | 'ghost' | 'subtle' | 'solid'
 
 /** Stroke width presets for line chart series / Пресеты толщины линии для линейной серии графика */
 export type ChartLineSize = 'sm' | 'md' | 'lg' | 'xl'
 
 /** Visual variants for bar chart series / Визуальные варианты столбчатой серии графика */
-export type ChartBarVariant = 'solid' | 'onsubtle'
+export type ChartBarVariant = 'solid' | 'subtle'
 
 /** Single numeric value or [minimum, maximum] range tuple / Одиночное числовое значение или диапазон [минимум, максимум] */
 export type ChartValue = number | readonly [number, number]
@@ -62,6 +65,22 @@ export type ChartGridLineItem = {
 
 /** Array of custom grid line definitions / Массив пользовательских линий сетки */
 export type ChartGridLineList = readonly ChartGridLineItem[]
+
+/** Explicit axis item override supplied directly via props / Явный элемент оси, передаваемый напрямую через props */
+export type ChartAxisInputItem = {
+  /** Unique identifier / Уникальный идентификатор */
+  key?: string
+  /** Display label (null hides item) / Отображаемая подпись (null скрывает элемент) */
+  label?: string | number | null
+  /** Compact label for narrow viewports / Сокращённая подпись для узких экранов */
+  labelShort?: string
+  /** Secondary label / Вторичная подпись */
+  labelSecondary?: string
+  /** CSS percentage position along axis / Процентная позиция вдоль оси */
+  position: `${number}%`
+  /** Whether to keep item visible during overlap checks / Сохранять ли элемент видимым при проверке пересечений */
+  priority?: boolean
+}
 
 /** Series item definition combining data, visual type, and options / Определение элемента серии с данными, типом и параметрами */
 export type ChartSeriesItem = {
@@ -266,8 +285,8 @@ export type ChartSizePropsInclude = {
   width?: number
   /** Explicit canvas height in pixels / Явная высота области графика в пикселях */
   height?: number
-  /** Scaling factor controlling SVG coordinate resolution / Множитель масштабирования координат SVG */
-  factor?: number
+  /** Scaling resolution controlling SVG coordinate density / Множитель разрешения, управляющий плотностью координат SVG */
+  resolution?: number
 }
 
 /** Shared scale, padding, and tick properties accepted by chart constructors / Общие свойства шкалы, отступов и делений, принимаемые конструкторами графиков */
@@ -275,23 +294,23 @@ export type ChartScalePropsInclude = ChartSizePropsInclude & {
   /** Primary chart axis direction / Основное направление оси графика */
   direction?: ChartAxisDirection
   /** Minimum value along the X axis / Минимальное значение по оси X */
-  minValueX?: number
+  minX?: number
   /** Maximum value along the X axis / Максимальное значение по оси X */
-  maxValueX?: number
+  maxX?: number
   /** Minimum value along the Y axis / Минимальное значение по оси Y */
-  minValueY?: number
+  minY?: number
   /** Maximum value along the Y axis / Максимальное значение по оси Y */
-  maxValueY?: number
-  /** Number of auto-generated lines along the X axis / Количество автоматических линий по оси X */
-  lineX?: number
-  /** Number of auto-generated lines along the Y axis / Количество автоматических линий по оси Y */
-  lineY?: number
+  maxY?: number
+  /** Number of auto-generated ticks along the X axis / Количество автоматических делений по оси X */
+  tickCountX?: number
+  /** Number of auto-generated ticks along the Y axis / Количество автоматических делений по оси Y */
+  tickCountY?: number
   /** Cumulative stacking mode along the X axis / Накопительный режим суммирования по оси X */
-  isSumX?: boolean
+  stackedX?: boolean
   /** Cumulative stacking mode along the Y axis / Накопительный режим суммирования по оси Y */
-  isSumY?: boolean
+  stackedY?: boolean
   /** Custom grid lines and axis labels / Пользовательские линии сетки и подписи осей */
-  gridLine?: ChartGridLineList
+  gridLines?: ChartGridLineList
   /** Horizontal padding percentage on each side / Горизонтальный отступ в процентах с каждой стороны */
   paddingX?: number
   /** Bottom/vertical padding percentage / Вертикальный отступ в процентах */
@@ -305,21 +324,21 @@ export type ChartContext = {
   /** Primary chart axis direction getter / Геттер направления основной оси графика */
   getDirection(): ChartAxisDirection
   /** Grid line visibility getter / Геттер видимости линий сетки */
-  getDirectionLine(): ChartVisibilityAxis
+  getGridVisibility(): ChartVisibilityAxis
   /** Whether the lower baseline border is visible / Видима ли нижняя базовая линия */
-  isDirectionLineLower(): boolean
+  isBaseline(): boolean
   /** Whether grid lines use dashed stroke / Используется ли пунктирная обводка для линий сетки */
-  isDasharray(): boolean
+  isDashed(): boolean
   /** Whether chart interactions are disabled / Отключены ли взаимодействия с графиком */
   isDisabled(): boolean
   /** Whether cumulative stacking mode is active / Активен ли накопительный режим */
-  isSum(): boolean
+  isStacked(): boolean
   /** Whether tooltips are enabled / Включены ли всплывающие подсказки */
   isShowTooltip(): boolean
   /** Whether chart uses compact mode / Используется ли компактный режим */
   isCompact(): boolean
-  /** Scaling factor getter / Геттер множителя масштабирования */
-  getFactor(): number
+  /** Resolution multiplier getter / Геттер множителя разрешения */
+  getResolution(): number
   /** Canvas width in viewBox units / Ширина области в единицах viewBox */
   getWidth(): number
   /** Canvas height in viewBox units / Высота области в единицах viewBox */
@@ -337,29 +356,29 @@ export type ChartContext = {
   /** Total vertical padding percentage string / Строка общего вертикального отступа в процентах */
   getPaddingSizeY(): `${number}%`
   /** Minimum X-axis bound / Минимальная граница по оси X */
-  getMinValueX(): number
+  getMinX(): number
   /** Maximum X-axis bound / Максимальная граница по оси X */
-  getMaxValueX(): number
+  getMaxX(): number
   /** Minimum Y-axis bound / Минимальная граница по оси Y */
-  getMinValueY(): number
+  getMinY(): number
   /** Maximum Y-axis bound / Максимальная граница по оси Y */
-  getMaxValueY(): number
+  getMaxY(): number
   /** Minimum bound along primary value axis / Минимальная граница по основной оси значений */
-  getMinValueByAxis(): number
+  getMinByAxis(): number
   /** Maximum bound along primary value axis / Максимальная граница по основной оси значений */
-  getMaxValueByAxis(): number
+  getMaxByAxis(): number
   /** Custom grid lines definition / Пользовательское определение линий сетки */
-  getGridLine(): ChartGridLineList | undefined
+  getGridLines(): ChartGridLineList | undefined
   /** Auto-generated X-axis ticks / Автоматически сгенерированные деления оси X */
   getTickListX(): ChartTickItem[]
   /** Auto-generated Y-axis ticks / Автоматически сгенерированные деления оси Y */
   getTickListY(): ChartTickItem[]
   /** Default point visibility mode / Режим отображения точек по умолчанию */
-  getShowItemPoint(): ChartShowMode | undefined
+  getPointVisibility(): ChartVisibilityMode | undefined
   /** Default label visibility mode / Режим отображения подписей по умолчанию */
-  getShowItemLabel(): ChartShowMode | undefined
-  /** Overcrowded point threshold / Порог переполнения количества точек */
-  getOvercrowded(): number
+  getLabelVisibility(): ChartVisibilityMode | undefined
+  /** Dense point threshold / Порог плотности количества точек */
+  getDenseThreshold(): number
   /** All series enriched with coordinates / Все серии с преобразованными координатами */
   getSeriesList(): ChartSeriesCoordinates[]
   /** Legend entries derived from all series / Элементы легенды, полученные из всех серий */

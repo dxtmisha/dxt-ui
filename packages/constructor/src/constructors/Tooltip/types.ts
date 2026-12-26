@@ -57,6 +57,5 @@ export type TooltipClasses = {
   // :classes [!] System label / Системная метка
   label: string
   description: string
-  body: string
   // :classes [!] System label / Системная метка
 }

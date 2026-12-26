@@ -14,11 +14,11 @@ describe('Chart (Unit)', () => {
     const props = reactive<ChartProps>({
       width: 400,
       height: 200,
-      factor: 1,
-      minValueX: 0,
-      maxValueX: 2,
-      minValueY: 0,
-      maxValueY: 100,
+      resolution: 1,
+      minX: 0,
+      maxX: 2,
+      minY: 0,
+      maxY: 100,
       paddingX: 0,
       paddingY: 0,
       paddingTop: 0,
@@ -85,8 +85,8 @@ describe('Chart (Unit)', () => {
   it('keeps optional child includes lazy until rendered', () => {
     const scope = effectScope()
     const props = reactive<ChartProps>({
-      directionLabel: 'none',
-      legend: false
+      axisVisibility: 'none',
+      showLegend: false
     })
 
     scope.run(() => {

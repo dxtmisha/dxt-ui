@@ -1,14 +1,15 @@
-// md5:a860e90878012cecd065c14da0b930ee true
+// md5:754cd4f32cee44cd91137e19d01e0797 true
 import { type ProgressBarPropsBasic } from '@dxtmisha/constructor/ProgressBar';
 export declare const propsValues: {
     palette: string[];
 };
 type PropsToken = {
     overlay?: boolean;
+    blur?: boolean;
     palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Incoming ProgressBar properties combining base props with local tokens. @keywords ProgressBar props properties overlay palette token */
+/** Progress bar properties with palette, overlay, and blur tokens. @keywords progress bar props palette overlay blur */
 export type ProgressBarProps = ProgressBarPropsBasic & PropsToken;
-/** Default values for ProgressBar properties. @keywords ProgressBar defaults values */
+/** Default property values. @keywords progress bar defaults */
 export declare const defaults: Record<never, never>;
 export {};

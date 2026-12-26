@@ -1,6 +1,9 @@
-// md5:a5e597dc74a2d01e792c2471b25a0e3a true
-/** Component configuration map required for NavigationRail. @keywords navigation rail components include */
+// md5:a5405d61b0463e5aff1acd7a54afdbe4 true
+import type { ConstrBind } from '@dxtmisha/functional';
 export type NavigationRailComponentInclude = {
-    /** NavigationRail component configuration. */
     navigationRail?: object;
+};
+/** Props interface for components including NavigationRail. @keywords navigation rail props include */
+export type NavigationRailPropsInclude<NavigationRail extends NavigationRailPropsBasic = NavigationRailPropsBasic> = {
+    navigationRailAttrs?: ConstrBind<NavigationRail>;
 };

@@ -101,6 +101,7 @@ import _D1NavigationRailItem from '../components/Ui/NavigationRailItem/D1Navigat
 import _D1Page from '../components/Ui/Page/D1Page.vue'
 import _D1PageArea from '../components/Ui/PageArea/D1PageArea.vue'
 import _D1Pagination from '../components/Ui/Pagination/D1Pagination.vue'
+import _D1Panel from '../components/Ui/Panel/D1Panel.vue'
 import _D1Placeholder from '../components/Ui/Placeholder/D1Placeholder.vue'
 import _D1Progress from '../components/Ui/Progress/D1Progress.vue'
 import _D1ProgressBar from '../components/Ui/ProgressBar/D1ProgressBar.vue'
@@ -243,6 +244,7 @@ declare module '@vue/runtime-core' {
     D1Page: typeof _D1Page
     D1PageArea: typeof _D1PageArea
     D1Pagination: typeof _D1Pagination
+    D1Panel: typeof _D1Panel
     D1Placeholder: typeof _D1Placeholder
     D1Progress: typeof _D1Progress
     D1ProgressBar: typeof _D1ProgressBar

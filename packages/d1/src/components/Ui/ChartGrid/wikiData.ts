@@ -5,23 +5,23 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
-  { name: 'dasharray', type: 'boolean' },
-  { name: 'directionLine', type: 'string', option: ['all', 'x', 'y', 'none'] },
-  { name: 'directionLineLower', type: 'boolean' },
-  { name: 'factor', type: 'number' },
-  { name: 'gridLine', type: 'ChartGridLineList' },
+  { name: 'dashed', type: 'boolean' },
+  { name: 'gridLines', type: 'ChartGridLineList' },
+  { name: 'gridVisibility', type: 'string', option: ['all', 'x', 'y', 'none'] },
   { name: 'height', type: 'number' },
-  { name: 'isSumX', type: 'boolean' },
-  { name: 'isSumY', type: 'boolean' },
-  { name: 'lineX', type: 'number' },
-  { name: 'lineY', type: 'number' },
-  { name: 'maxValueX', type: 'number' },
-  { name: 'maxValueY', type: 'number' },
-  { name: 'minValueX', type: 'number' },
-  { name: 'minValueY', type: 'number' },
+  { name: 'maxX', type: 'number' },
+  { name: 'maxY', type: 'number' },
+  { name: 'minX', type: 'number' },
+  { name: 'minY', type: 'number' },
   { name: 'paddingTop', type: 'number' },
   { name: 'paddingX', type: 'number' },
   { name: 'paddingY', type: 'number' },
+  { name: 'resolution', type: 'number' },
+  { name: 'showBaseline', type: 'boolean' },
+  { name: 'stackedX', type: 'boolean' },
+  { name: 'stackedY', type: 'boolean' },
+  { name: 'tickCountX', type: 'number' },
+  { name: 'tickCountY', type: 'number' },
   { name: 'width', type: 'number' }
   // :propsList [!] System label / Системная метка
 ]

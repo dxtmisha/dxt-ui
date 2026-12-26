@@ -13,10 +13,10 @@
   },
   "#svg": {},
   "#line": {},
-  "~dasharray": {
+  "~dashed": {
     "_class": false
   },
-  "~directionLineLower": {
+  "~showBaseline": {
     "_class": false
   }
 }

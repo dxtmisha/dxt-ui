@@ -7,14 +7,14 @@ import type { ChartContext } from '../../../types/chartTypes'
 function createMockContext(overrides: Partial<ChartContext> = {}): ChartContext {
   return {
     getDirection: () => 'x',
-    getDirectionLine: () => 'all',
-    isDirectionLineLower: () => true,
-    isDasharray: () => false,
+    getGridVisibility: () => 'all',
+    isBaseline: () => true,
+    isDashed: () => false,
     isDisabled: () => false,
-    isSum: () => false,
+    isStacked: () => false,
     isShowTooltip: () => true,
     isCompact: () => false,
-    getFactor: () => 2,
+    getResolution: () => 2,
     getWidth: () => 200,
     getHeight: () => 100,
     getViewBox: () => '0 0 200 100',
@@ -23,18 +23,18 @@ function createMockContext(overrides: Partial<ChartContext> = {}): ChartContext 
     getPaddingTop: () => 4,
     getPaddingSizeX: () => '8%',
     getPaddingSizeY: () => '4%',
-    getMinValueX: () => 0,
-    getMaxValueX: () => 10,
-    getMinValueY: () => 0,
-    getMaxValueY: () => 100,
-    getMinValueByAxis: () => 0,
-    getMaxValueByAxis: () => 100,
-    getGridLine: () => undefined,
+    getMinX: () => 0,
+    getMaxX: () => 10,
+    getMinY: () => 0,
+    getMaxY: () => 100,
+    getMinByAxis: () => 0,
+    getMaxByAxis: () => 100,
+    getGridLines: () => undefined,
     getTickListX: () => [],
     getTickListY: () => [],
-    getShowItemPoint: () => 'all',
-    getShowItemLabel: () => 'all',
-    getOvercrowded: () => 12,
+    getPointVisibility: () => 'all',
+    getLabelVisibility: () => 'all',
+    getDenseThreshold: () => 12,
     getSeriesList: () => [],
     getLegendItems: () => [],
     getSeriesByName: () => [],
@@ -91,20 +91,20 @@ describe('ChartContextInclude', () => {
     const scope = effectScope()
     const props = reactive<{
       direction?: 'x' | 'y'
-      dasharray?: boolean
-      maxValueY?: number
+      dashed?: boolean
+      maxY?: number
       width?: number
     }>({
       direction: undefined,
-      dasharray: undefined,
-      maxValueY: undefined,
+      dashed: undefined,
+      maxY: undefined,
       width: undefined
     })
 
     const injected = createMockContext({
       getDirection: () => 'y',
-      isDasharray: () => true,
-      getMaxValueY: () => 500,
+      isDashed: () => true,
+      getMaxY: () => 500,
       getWidth: () => 300
     })
 
@@ -113,18 +113,18 @@ describe('ChartContextInclude', () => {
 
       expect(resolver.hasContext()).toBe(true)
       expect(resolver.getDirection()).toBe('y')
-      expect(resolver.isDasharray()).toBe(true)
-      expect(resolver.getMaxValueY()).toBe(500)
+      expect(resolver.isDashed()).toBe(true)
+      expect(resolver.getMaxY()).toBe(500)
       expect(resolver.getWidth()).toBe(300)
 
       props.direction = 'x'
-      props.dasharray = false
-      props.maxValueY = 200
+      props.dashed = false
+      props.maxY = 200
       props.width = 400
 
       expect(resolver.getDirection()).toBe('x')
-      expect(resolver.isDasharray()).toBe(false)
-      expect(resolver.getMaxValueY()).toBe(200)
+      expect(resolver.isDashed()).toBe(false)
+      expect(resolver.getMaxY()).toBe(200)
       expect(resolver.getWidth()).toBe(200)
     })
 

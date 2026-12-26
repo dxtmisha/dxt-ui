@@ -39,8 +39,8 @@ export type ChartSeriesBarClasses = {
   // :classes [!] System label / Системная метка
   svg: string
   item: string
-  stacked: string
-  stackedItem: string
+  connectors: string
+  connector: string
   labels: string
   label: string
   // :classes [!] System label / Системная метка

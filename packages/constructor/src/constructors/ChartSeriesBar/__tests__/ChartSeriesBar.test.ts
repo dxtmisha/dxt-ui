@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 describe('ChartSeriesBar (Integration)', () => {
-  it('renders bars, focus modifier, stacked polygons, and value labels', async () => {
+  it('renders bars, focus modifier, connector polygons, and value labels', async () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
     cleanups.push(() => host.remove())
@@ -24,12 +24,12 @@ describe('ChartSeriesBar (Integration)', () => {
       name: 'sales-bar',
       width: 300,
       height: 150,
-      factor: 1,
-      minValueX: 0,
-      maxValueX: 4,
-      minValueY: 0,
-      maxValueY: 100,
-      isStacked: true,
+      resolution: 1,
+      minX: 0,
+      maxX: 4,
+      minY: 0,
+      maxY: 100,
+      showConnectors: true,
       focusIndex: 0,
       data: [
         { x: 1, y: 20 },
@@ -49,7 +49,7 @@ describe('ChartSeriesBar (Integration)', () => {
           classes: computed<ConstrClasses>(() => ({
             main: {
               'd1-chartSeriesBar': true,
-              'd1-chartSeriesBar--isStacked': Boolean(props.isStacked)
+              'd1-chartSeriesBar--showConnectors': Boolean(props.showConnectors)
             }
           }))
         })
@@ -64,7 +64,7 @@ describe('ChartSeriesBar (Integration)', () => {
 
     expect(host.querySelectorAll('rect.d1-chartSeriesBar__item')).toHaveLength(3)
     expect(host.querySelectorAll('.d1-chartSeriesBar__item--focus')).toHaveLength(1)
-    expect(host.querySelectorAll('polygon.d1-chartSeriesBar__stackedItem')).toHaveLength(2)
+    expect(host.querySelectorAll('polygon.d1-chartSeriesBar__connector')).toHaveLength(2)
     expect(host.querySelectorAll('[data-chart-label="true"]')).toHaveLength(3)
   })
 })

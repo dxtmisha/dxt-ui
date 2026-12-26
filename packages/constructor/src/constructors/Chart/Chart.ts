@@ -130,7 +130,7 @@ export class Chart extends DesignLogicAbstract<
     },
     chartLegend: {
       item: ChartLegendInclude,
-      canCreate: () => Boolean(this.props.legend) && Boolean(this.components?.is('chartLegend')),
+      canCreate: () => Boolean(this.props.showLegend) && Boolean(this.components?.is('chartLegend')),
       parameters: () => [
         this.props,
         this.naming,
@@ -215,12 +215,12 @@ export class Chart extends DesignLogicAbstract<
           getRawHeight: () => this.i('size').rawHeight.value,
           getSeriesList: () => this.i('data').list.value,
           defaultDirection: 'x',
-          defaultFactor: 2,
+          defaultResolution: 2,
           defaultPaddingX: 4,
           defaultPaddingY: 0,
           defaultPaddingTop: 4,
-          defaultLineX: 4,
-          defaultLineY: 4
+          defaultTickCountX: 4,
+          defaultTickCountY: 4
         }
       ]
     },
@@ -334,17 +334,17 @@ export class Chart extends DesignLogicAbstract<
   }
 
   /**
-   * Dynamic modifier classes for overcrowded threshold and ready state.
+   * Dynamic modifier classes for dense threshold and ready state.
    *
-   * Динамические классы для состояния переполнения и готовности размеров.
+   * Динамические классы для плотного состояния и готовности размеров.
    * @returns class map / карта классов
    */
   get classes(): ConstrClassObject {
-    const overcrowded = this.props.overcrowded ?? 12
-    const gridCount = ChartMath.getGridLinesX(this.props.gridLine).length
+    const denseThreshold = this.props.denseThreshold ?? 12
+    const gridCount = ChartMath.getGridLinesX(this.props.gridLines).length
 
     return {
-      [this.naming.getStatusClass('overcrowded')]: overcrowded > 0 && gridCount >= overcrowded,
+      [this.naming.getStatusClass('dense')]: denseThreshold > 0 && gridCount >= denseThreshold,
       [this.naming.getStatusClass('ready')]: this.i('size').isReady.value
     }
   }
@@ -358,7 +358,7 @@ export class Chart extends DesignLogicAbstract<
   get expose(): ChartExpose {
     return {
       updateSize: () => this.i('size').updateSize(),
-      resetOverlap: () => this.i('overlap').schedule(),
+      updateOverlap: () => this.i('overlap').schedule(),
       getFocus: () => this.i('focus').focus.value,
       clearFocus: () => this.i('focus').clearFocus()
     }
@@ -371,9 +371,9 @@ export class Chart extends DesignLogicAbstract<
    * @returns true if X-axis should render / true, если ось X должна отображаться
    */
   isShowAxisX(): boolean {
-    const directionLabel = this.props.directionLabel ?? 'all'
+    const axisVisibility = this.props.axisVisibility ?? 'all'
 
-    return directionLabel !== 'y' && directionLabel !== 'none'
+    return axisVisibility !== 'y' && axisVisibility !== 'none'
   }
 
   /**
@@ -383,9 +383,9 @@ export class Chart extends DesignLogicAbstract<
    * @returns true if Y-axis should render / true, если ось Y должна отображаться
    */
   isShowAxisY(): boolean {
-    const directionLabel = this.props.directionLabel ?? 'all'
+    const axisVisibility = this.props.axisVisibility ?? 'all'
 
-    return directionLabel !== 'x' && directionLabel !== 'none'
+    return axisVisibility !== 'x' && axisVisibility !== 'none'
   }
 
   /**
@@ -397,14 +397,14 @@ export class Chart extends DesignLogicAbstract<
   protected createContext(): ChartContext {
     return {
       getDirection: () => this.i('scale').direction.value,
-      getDirectionLine: () => this.props.directionLine ?? 'all',
-      isDirectionLineLower: () => this.props.directionLineLower ?? true,
-      isDasharray: () => Boolean(this.props.dasharray),
+      getGridVisibility: () => this.props.gridVisibility ?? 'all',
+      isBaseline: () => this.props.showBaseline ?? true,
+      isDashed: () => Boolean(this.props.dashed),
       isDisabled: () => Boolean(this.props.disabled),
-      isSum: () => this.i('scale').isSum.value,
+      isStacked: () => this.i('scale').isStacked.value,
       isShowTooltip: () => this.props.showTooltip !== false,
       isCompact: () => Boolean(this.props.compact),
-      getFactor: () => this.i('scale').factor.value,
+      getResolution: () => this.i('scale').resolution.value,
       getWidth: () => this.i('scale').width.value,
       getHeight: () => this.i('scale').height.value,
       getViewBox: () => this.i('scale').viewBox.value,
@@ -413,18 +413,18 @@ export class Chart extends DesignLogicAbstract<
       getPaddingTop: () => this.i('scale').paddingTop.value,
       getPaddingSizeX: () => this.i('scale').paddingSizeX.value,
       getPaddingSizeY: () => this.i('scale').paddingSizeY.value,
-      getMinValueX: () => this.i('scale').minValueX.value,
-      getMaxValueX: () => this.i('scale').maxValueX.value,
-      getMinValueY: () => this.i('scale').minValueY.value,
-      getMaxValueY: () => this.i('scale').maxValueY.value,
-      getMinValueByAxis: () => this.i('scale').minValueByAxis.value,
-      getMaxValueByAxis: () => this.i('scale').maxValueByAxis.value,
-      getGridLine: () => this.props.gridLine,
+      getMinX: () => this.i('scale').minX.value,
+      getMaxX: () => this.i('scale').maxX.value,
+      getMinY: () => this.i('scale').minY.value,
+      getMaxY: () => this.i('scale').maxY.value,
+      getMinByAxis: () => this.i('scale').minByAxis.value,
+      getMaxByAxis: () => this.i('scale').maxByAxis.value,
+      getGridLines: () => this.props.gridLines,
       getTickListX: () => this.i('scale').tickListX.value,
       getTickListY: () => this.i('scale').tickListY.value,
-      getShowItemPoint: () => this.props.showItemPoint,
-      getShowItemLabel: () => this.props.showItemLabel,
-      getOvercrowded: () => this.props.overcrowded ?? 12,
+      getPointVisibility: () => this.props.pointVisibility,
+      getLabelVisibility: () => this.props.labelVisibility,
+      getDenseThreshold: () => this.props.denseThreshold ?? 12,
       getSeriesList: () => this.i('series').list.value,
       getLegendItems: () => this.i('series').legendItems.value,
       getSeriesByName: name => this.i('series').getSeriesByName(name),

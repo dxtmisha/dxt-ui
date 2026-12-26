@@ -17,30 +17,30 @@ export class ChartSeriesBarLabels {
    * Конструктор для ChartSeriesBarLabels.
    * @param props component properties / свойства компонента
    * @param context lazy getter for ChartContextInclude / ленивый геттер для ChartContextInclude
-   * @param items lazy getter for ChartSeriesBarItems / ленивый геттер для ChartSeriesBarItems
+   * @param barItems lazy getter for ChartSeriesBarItems / ленивый геттер для ChartSeriesBarItems
    */
   constructor(
     protected readonly props: Readonly<ChartSeriesBarProps>,
     protected readonly context: () => ChartContextInclude,
-    protected readonly items: () => ChartSeriesBarItems
+    protected readonly barItems: () => ChartSeriesBarItems
   ) {}
 
   /** Computed list of bar value labels / Вычисляемый список подписей значений столбцов */
-  readonly list = computed<ChartSeriesBarLabelItem[]>(() => {
+  readonly items = computed<ChartSeriesBarLabelItem[]>(() => {
     const context = this.context()
-    const showMode = this.props.showLabel ?? context.getShowItemLabel() ?? 'all'
+    const visibilityMode = this.props.labelVisibility ?? context.getLabelVisibility() ?? 'all'
 
-    if (showMode === 'none' || context.isSum()) {
+    if (visibilityMode === 'none' || context.isStacked()) {
       return []
     }
 
-    const quantity = this.items().quantitySeries.value
+    const seriesCount = this.barItems().seriesCount.value
 
-    if (quantity > 1 && !this.props.groupBar) {
+    if (seriesCount > 1 && !this.props.overlaid) {
       return []
     }
 
-    const points = this.items().points.value
+    const points = this.barItems().points.value
     const result: ChartSeriesBarLabelItem[] = []
 
     points.forEach((point, index) => {
@@ -55,7 +55,7 @@ export class ChartSeriesBarLabels {
         percentY: point.percentY,
         isNegative: point.isNegative,
         priority: index === 0 || index === points.length - 1,
-        isVisible: this.isIndexVisible(index, points.length, showMode)
+        isVisible: this.isIndexVisible(index, points.length, visibilityMode)
       })
     })
 
@@ -63,32 +63,32 @@ export class ChartSeriesBarLabels {
   })
 
   /**
-   * Checks whether a label index is visible for the given show mode.
+   * Checks whether a label index is visible for the given visibility mode.
    *
    * Проверяет, видима ли подпись с указанным индексом в текущем режиме отображения.
    * @param index point index / индекс точки
    * @param length total number of points / общее число точек
-   * @param showMode visibility mode / режим отображения
+   * @param visibilityMode visibility mode / режим отображения
    * @returns true if visible / true, если подпись видима
    */
   protected isIndexVisible(
     index: number,
     length: number,
-    showMode: string
+    visibilityMode: string
   ): boolean {
-    if (showMode === 'all') {
+    if (visibilityMode === 'all') {
       return true
     }
 
-    if (showMode === 'edge') {
+    if (visibilityMode === 'edge') {
       return index === 0 || index === length - 1
     }
 
-    if (showMode === 'start') {
+    if (visibilityMode === 'start') {
       return index === 0
     }
 
-    if (showMode === 'end') {
+    if (visibilityMode === 'end') {
       return index === length - 1
     }
 

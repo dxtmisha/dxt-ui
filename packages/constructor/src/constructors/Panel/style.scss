@@ -1,0 +1,18 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinPanel {
+  @include ui.initByCustom('paddingX', 0);
+  @include ui.initByCustom('paddingY', 0);
+
+  box-sizing: border-box;
+  min-width: 0;
+  @include ui.wrapAnywhere;
+
+  @include ui.paddingX(ui.v('??paddingX'));
+  @include ui.paddingY(ui.v('??paddingY'));
+
+  &--divider {
+    border-bottom-style: solid;
+    border-bottom-width: ui.v('??borderWidth');
+  }
+}

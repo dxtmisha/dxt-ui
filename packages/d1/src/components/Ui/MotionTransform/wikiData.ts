@@ -22,6 +22,8 @@ const propsNames: StorybookProps = [
   { name: 'onUpdate:modelOpen', type: 'ModelUpdateHandler<boolean>' },
   { name: 'onUpdate:open', type: 'ModelUpdateHandler<boolean>' },
   { name: 'open', type: 'boolean' },
+  { name: 'roleBody', type: 'string' },
+  { name: 'roleHead', type: 'string' },
   { name: 'section', type: 'boolean' },
   { name: 'tagBody', type: 'string' },
   { name: 'textClose', type: 'TextValue' }

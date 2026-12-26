@@ -96,6 +96,7 @@ import { wikiMdxNavigationRailItem } from './NavigationRailItem/wikiMdxNavigatio
 import { wikiMdxPage } from './Page/wikiMdxPage'
 import { wikiMdxPageArea } from './PageArea/wikiMdxPageArea'
 import { wikiMdxPagination } from './Pagination/wikiMdxPagination'
+import { wikiMdxPanel } from './Panel/wikiMdxPanel'
 import { wikiMdxPlaceholder } from './Placeholder/wikiMdxPlaceholder'
 import { wikiMdxProgress } from './Progress/wikiMdxProgress'
 import { wikiMdxProgressBar } from './ProgressBar/wikiMdxProgressBar'
@@ -233,6 +234,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxPage,
   wikiMdxPageArea,
   wikiMdxPagination,
+  wikiMdxPanel,
   wikiMdxPlaceholder,
   wikiMdxProgress,
   wikiMdxProgressBar,

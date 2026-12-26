@@ -29,7 +29,7 @@ export type ChartComponents = ChartAxisComponentInclude
  */
 export type ChartEmits = {
   /** Fired when active focus point changes / Вызывается при изменении активной точки фокуса */
-  focus: [item: ChartFocusItem | undefined]
+  focusChange: [item: ChartFocusItem | undefined]
   /** Fired when a legend item is selected / Вызывается при выборе элемента легенды */
   legendSelect: [item: ChartLegendItem]
 }
@@ -43,7 +43,7 @@ export interface ChartExpose {
   /** Forces immediate canvas size recalculation / Принудительно пересчитывает размер области графика */
   updateSize(): void
   /** Schedules label overlap collision recalculation / Планирует пересчёт пересечений подписей */
-  resetOverlap(): void
+  updateOverlap(): void
   /** Returns currently focused point metadata / Возвращает данные текущей точки фокуса */
   getFocus(): ChartFocusItem | undefined
   /** Clears active point focus / Сбрасывает активный фокус */

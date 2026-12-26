@@ -650,6 +650,10 @@
     "./Sidebar": {
       "types": "./dist/constructors/Sidebar/index.d.ts",
       "default": "./dist/sidebar.js"
+    },
+    "./Panel": {
+      "types": "./dist/constructors/Panel/index.d.ts",
+      "default": "./dist/panel.js"
     }
   },
   "buildOptions": {

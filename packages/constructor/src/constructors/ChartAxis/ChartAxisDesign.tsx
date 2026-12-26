@@ -7,7 +7,7 @@ import {
 
 import { ChartAxis } from './ChartAxis'
 
-import type { ChartAxisDisplayItem } from './basicTypes'
+import type { ChartAxisItem } from './basicTypes'
 import type { ChartAxisPropsBasic } from './props'
 import type {
   ChartAxisClasses,
@@ -77,7 +77,7 @@ export class ChartAxisDesign<
    * @param entry formatted axis display item / отформатированный элемент оси
    * @returns array of text VNodes / массив текстовых VNode
    */
-  readonly renderItemContent = (entry: ChartAxisDisplayItem): VNode[] => {
+  readonly renderItemContent = (entry: ChartAxisItem): VNode[] => {
     const nodes: VNode[] = [
       h('div', { class: this.classes?.value.label }, entry.label),
       h('div', { class: this.classes?.value.labelShort }, entry.labelShort)
@@ -100,7 +100,7 @@ export class ChartAxisDesign<
    */
   readonly renderItems = (): VNode[] => {
     const entries = this.item.i('items').items.value
-    const positionStyleName = this.item.positionStyleName
+    const stylePosition = this.item.stylePosition
 
     return entries.map(entry => h(
       'div',
@@ -108,7 +108,7 @@ export class ChartAxisDesign<
         key: entry.key,
         class: this.classes?.value.item,
         style: {
-          [positionStyleName]: entry.position
+          [stylePosition]: entry.position
         }
       },
       [

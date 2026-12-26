@@ -1,36 +1,41 @@
-// md5:fbe62f0855a207955ca977c708c3ee72 true
+// md5:fd51595a4ee79a031c79cc644155719e true
 type MotionTransformPropsToken = {
     section?: boolean;
     animationHeadPosition?: 'top' | 'toBottom';
     adaptive?: 'planeAlways';
 };
-/** Basic properties of the MotionTransform component. @keywords MotionTransform props basic */
+
+/** Basic properties of the MotionTransform component. @keywords motion transform props */
 export type MotionTransformPropsBasic = AriaByPropsInclude & ModelPropsOpen & TextClosePropsInclude & {
-    /** Current transformation state (v-model:open). @keywords open state v-model */
+    /** Current transformation state (v-model:open). */
     open?: boolean;
-    /** If true, renders body content in DOM regardless of open state. @keywords inDom DOM render */
+    /** Ensures body content is rendered in DOM regardless of open state. */
     inDom?: boolean;
-    /** Element or identifier excluded from auto-close logic. @keywords ignore autoClose exclude */
+    /** Element or identifier excluded from auto-close logic. */
     ignore?: HTMLElement | string;
-    /** CSS selector for elements ignored by auto-close triggers. @keywords ignoreSelector autoClose CSS */
+    /** CSS selector for elements ignored by auto-close triggers. */
     ignoreSelector?: string;
-    /** Enables toggling state by clicking the head element. @keywords clickOpen toggle head */
+    /** Toggles transformation state by clicking the head element. */
     clickOpen?: boolean;
-    /** Resets state on outside click; not applied in fullscreen. @keywords autoClose outside click fullscreen */
+    /** Resets state when clicking outside; disabled while fullscreen open. */
     autoClose?: boolean;
-    /** Enables transition animations for state changes. @keywords animationShow transition animation */
+    /** Enables transition animations for state changes. */
     animationShow?: boolean;
-    /** Shows close button in fullscreen. @keywords closeButton fullscreen */
+    /** Shows a close button while fullscreen open. */
     closeButton?: boolean;
-    /** Icon for the close button. @keywords iconClose close icon */
+    /** Icon for the close button. */
     iconClose?: string;
-    /** HTML tag for the body element. @keywords tagBody HTML tag body */
+    /** HTML tag for the body element. */
     tagBody?: string;
-    /** Heading level for head element for assistive technologies. @keywords headingLevel accessibility heading */
+    /** ARIA role for the head element. */
+    roleHead?: RoleType;
+    /** ARIA role for the body element. */
+    roleBody?: RoleType;
+    /** Exposes the head element as a heading of this level for assistive tech. */
     headingLevel?: MotionTransformHeadingLevel;
 };
 export type MotionTransformProps = MotionTransformPropsBasic & MotionTransformPropsToken;
-/** Default values for MotionTransform properties. @keywords defaults MotionTransform */
+/** Default values for MotionTransform properties. @keywords motion transform defaults */
 export declare const defaultsMotionTransform: {
     animationHeadPosition: string;
     clickOpen: boolean;

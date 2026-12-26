@@ -1,0 +1,6 @@
+{
+  "path": "ai-resources/constructor-component-styling-separation-and-consistency.md",
+  "md5": "a20591237fc3dcc5fad3a713a8f82cef",
+  "name": "Component Styling Separation & Consistency Guide",
+  "description": "Layer separation and styling consistency across constructor style.scss and design-system properties.json / styleToken.scss (hooks, focus-visible, palettes, states, audit). Use when authoring, refactoring, or auditing component styles. For JSON syntax use @dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md."
+}

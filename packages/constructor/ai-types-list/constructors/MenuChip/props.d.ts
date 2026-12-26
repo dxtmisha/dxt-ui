@@ -1,11 +1,11 @@
-// md5:dbeda9eecfa41832bef0598db09a118b true
-type MenuChipPropsToken = {};
+// md5:d1bcd9868a1026a1b444a84c83f4d2bd true
+/** Incoming properties for MenuChip component. @keywords menu chip props basic */
 export type MenuChipPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Chip extends ChipPropsBasic = ChipPropsBasic, Menu extends MenuPropsBasic = MenuPropsBasic> = LabelProps & ChipPropsInclude<Chip> & FieldSelectLiteProps & MenuPropsInclude<Menu> & MenuButtonPropsTool<Icon>;
-/** Menu chip component properties. @keywords menu, chip, props */
-export type MenuChipProps = MenuChipPropsBasic & MenuChipPropsToken;
-/** Default properties for the menu chip component. @keywords defaults, menu, chip */
+/** Incoming properties for MenuChip component. @keywords menu chip props */
+export type MenuChipProps = MenuChipPropsBasic;
+/** Default values for MenuChip properties. @keywords menu chip defaults */
 export declare const defaultsMenuChip: {
-    labelSeparator: string;
-    hideLabelValue: boolean;
-    hideValueIcon: boolean;
+  labelSeparator: string;
+  hideLabelValue: boolean;
+  hideValueIcon: boolean;
 };

@@ -1,4 +1,6 @@
-// md5:d2667a58a382e59b47666d21f8d808b0 true
+// md5:23200f44b7b22f49554c2d520102587e true
+import { type ChipPropsBasic } from '@dxtmisha/constructor/Chip';
+/** Available token values for Chip props. @keywords chip props values tokens options */
 export declare const propsValues: {
     adaptive: string[];
     container: string[];
@@ -7,6 +9,7 @@ export declare const propsValues: {
     size: string[];
     palette: string[];
 };
+/** Token-based Chip property flags and values. @keywords chip props token flags values */
 type PropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -15,6 +18,7 @@ type PropsToken = {
     adaptive?: 'iconAlways' | 'block' | 'auto' | 'iconSm' | 'iconMd' | 'iconLg' | 'iconXl' | 'icon2xl' | 'fullSm' | 'fullMd' | 'fullLg' | 'fullXl' | 'full2xl';
     container?: 'iconSm' | 'iconMd' | 'iconLg' | 'iconXl' | 'icon2xl' | 'fullSm' | 'fullMd' | 'fullLg' | 'fullXl' | 'full2xl';
     inverse?: boolean;
+    inverseContrast?: boolean;
     grid?: boolean;
     textAlign?: 'left' | 'center' | 'right';
     labelDir?: 'ltr' | 'rtl';
@@ -25,7 +29,8 @@ type PropsToken = {
     blur?: boolean;
     palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Chip component properties combining base props and token modifiers. @keywords chip props properties component */
+/** Combined Chip properties: base props plus token-based options. @keywords chip props options token */
 export type ChipProps = ChipPropsBasic<IconProps, ProgressProps> & PropsToken;
-/** Default values for Chip properties. @keywords chip defaults properties */
+/** Default Chip property values. @keywords chip defaults initial values */
 export declare const defaults: Record<never, never>;
+export {};

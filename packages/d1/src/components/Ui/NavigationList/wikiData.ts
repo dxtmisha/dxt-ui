@@ -38,7 +38,8 @@ const propsNames: StorybookProps = [
   { name: 'showSearch', type: 'boolean' },
   { name: 'tabindex', type: 'string | number' },
   { name: 'tag', type: 'string', option: ['div', 'button', 'a', 'span'] },
-  { name: 'textNotFound', type: 'TextValue' }
+  { name: 'textNotFound', type: 'TextValue' },
+  { name: 'textSearch', type: 'TextValue' }
   // :propsList [!] System label / Системная метка
 ]
 

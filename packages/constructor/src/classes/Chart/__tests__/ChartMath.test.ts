@@ -79,7 +79,7 @@ describe('ChartMath', () => {
     expect(ChartMath.normalizeSeriesList([])).toEqual([])
   })
 
-  it('computes smooth horizontal Bezier control points and sanitizes factor', () => {
+  it('computes smooth horizontal Bezier control points and sanitizes resolution', () => {
     const result = ChartMath.getControlPoints({ x: 100, y: 20 }, { x: 20, y: 80 })
 
     expect(result).toEqual({
@@ -87,9 +87,9 @@ describe('ChartMath', () => {
       pointSecond: { x: 60, y: 20 }
     })
 
-    expect(ChartMath.sanitizeFactor(0, 2)).toBe(2)
-    expect(ChartMath.sanitizeFactor(-3, 2)).toBe(2)
-    expect(ChartMath.sanitizeFactor(3, 1)).toBe(3)
+    expect(ChartMath.sanitizeResolution(0, 2)).toBe(2)
+    expect(ChartMath.sanitizeResolution(-3, 2)).toBe(2)
+    expect(ChartMath.sanitizeResolution(3, 1)).toBe(3)
     expect(ChartMath.getPaddingFactor(10)).toBeCloseTo(0.8)
   })
 })

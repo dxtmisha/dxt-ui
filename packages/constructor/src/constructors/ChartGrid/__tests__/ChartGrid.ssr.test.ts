@@ -27,9 +27,9 @@ describe('ChartGrid (SSR)', () => {
     const props = reactive<ChartGridProps>({
       width: 300,
       height: 150,
-      lineX: 3,
-      lineY: 2,
-      dasharray: true
+      tickCountX: 3,
+      tickCountY: 2,
+      dashed: true
     })
 
     const html = await renderToString(createSSRApp(defineComponent({
@@ -48,7 +48,7 @@ describe('ChartGrid (SSR)', () => {
     })))
 
     expect(html).toContain('aria-hidden="true"')
-    expect(html).toContain('d1-chartGrid--dasharray')
+    expect(html).toContain('d1-chartGrid--dashed')
     expect(html).toContain('<line')
   })
 })

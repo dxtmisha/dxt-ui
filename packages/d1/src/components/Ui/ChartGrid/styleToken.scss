@@ -16,7 +16,7 @@
     --d1-chartGrid-borderColor: var(--d1-sys-palette-outline);
     --d1-chartGrid-borderWidth: var(--d1-sys-spacing-outline);
     
-    &--directionLineLower {
+    &--showBaseline {
       @include ui.borderOpacity(#{var(--d1-sys-opacity-border)}); @include ui.borderColor('init');
     }
   }

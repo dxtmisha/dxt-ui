@@ -1,6 +1,6 @@
-// md5:e860d17b674561f766305b13b67e2ee5 true
+// md5:c639f8781489f419bd0d8edb7f76e00d true
 import { type ButtonPropsBasic } from '@dxtmisha/constructor/Button';
-/** Available value lists for button token props. @keywords button props values list adaptive container textAlign labelDir size palette */
+/** Available option values for button token properties. @keywords button props values options */
 export declare const propsValues: {
     adaptive: string[];
     container: string[];
@@ -9,6 +9,7 @@ export declare const propsValues: {
     size: string[];
     palette: string[];
 };
+/** Tokenized visual and state properties for button styling and behavior. @keywords button token props state visual adaptive container palette */
 type PropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -17,6 +18,7 @@ type PropsToken = {
     adaptive?: 'iconAlways' | 'block' | 'auto' | 'iconSm' | 'iconMd' | 'iconLg' | 'iconXl' | 'icon2xl' | 'fullSm' | 'fullMd' | 'fullLg' | 'fullXl' | 'full2xl';
     container?: 'iconSm' | 'iconMd' | 'iconLg' | 'iconXl' | 'icon2xl' | 'fullSm' | 'fullMd' | 'fullLg' | 'fullXl' | 'full2xl';
     inverse?: boolean;
+    inverseContrast?: boolean;
     grid?: boolean;
     textAlign?: 'left' | 'center' | 'right';
     labelDir?: 'ltr' | 'rtl';
@@ -30,8 +32,7 @@ type PropsToken = {
     hasLabelMinWidth?: boolean;
     palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Button component properties: base button props plus token-based appearance, size, layout and palette options. @keywords button props type icon progress token appearance palette size adaptive */
+/** Combined button properties including inherited button props and tokenized visual/state options. @keywords button props token visual state palette size adaptive */
 export type ButtonProps = ButtonPropsBasic<IconProps, ProgressProps> & PropsToken;
-/** Default values for button properties (none defined). @keywords button defaults values */
+/** Default values for button properties. @keywords button defaults */
 export declare const defaults: Record<never, never>;
-export {};

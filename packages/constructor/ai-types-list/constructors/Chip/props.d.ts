@@ -1,12 +1,5 @@
-// md5:513d79eb527adbad6ab3b80bdc7aa6ef
-import type { ButtonPropsBasic } from '../Button';
-import type { IconPropsBasic } from '../Icon';
-import type { ProgressPropsBasic } from '../Progress';
-/**
- * Type describing token properties for Chip.
- *
- * Тип, описывающий свойства токенов для Chip.
- */
+// md5:513d79eb527adbad6ab3b80bdc7aa6ef true
+/** Token properties for Chip: focus, disabled, selected, readonly, adaptive, container, inverse, grid, textAlign, labelDir. @keywords chip tokens props */
 type ChipPropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -20,24 +13,11 @@ type ChipPropsToken = {
     textAlign?: 'left' | 'center' | 'right';
     labelDir?: 'ltr' | 'rtl';
 };
-/**
- * Type describing basic properties for the Chip component.
- *
- * Тип, описывающий базовые свойства компонента Chip.
- */
+/** Basic properties for the Chip component, extending button properties (icon and progress generics). @keywords chip props basic button icon progress */
 export type ChipPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = ButtonPropsBasic<Icon, Progress>;
-/**
- * Type describing incoming properties.
- *
- * Тип, описывающий входящие свойства.
- */
+/** Incoming properties for the Chip component, combining basic props with token props. @keywords chip props incoming */
 export type ChipProps = ChipPropsBasic & ChipPropsToken;
-/**
- * Default value for property.
- *
- * Значение по умолчанию для свойства.
- */
+/** Default values for Chip properties, including the default HTML tag. @keywords chip defaults values tag */
 export declare const defaultsChip: {
     tag: string;
 };
-export {};

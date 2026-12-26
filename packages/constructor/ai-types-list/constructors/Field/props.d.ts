@@ -1,4 +1,4 @@
-// md5:646c02e3c06dd8d52bcc0e8515f7c0a0 true
+// md5:d8b43ff057dffd518c0b95ad68ecc4c0 true
 type FieldPropsToken = {
     focus?: boolean;
     disabled?: boolean;
@@ -19,33 +19,35 @@ type FieldPropsToken = {
     align?: 'center' | 'right' | 'left';
     width?: string | 'custom';
 };
-/** Token style-flag props of the Field component (focus, disabled, appearance variants, arrow and cancel modes). @keywords field token style flags */
+/** Basic properties for the Field component. @keywords field props */
 export type FieldPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, FieldLabel extends FieldLabelPropsBasic = FieldLabelPropsBasic, FieldMessage extends FieldMessagePropsBasic = FieldMessagePropsBasic, FieldCounter extends FieldCounterPropsBasic = FieldCounterPropsBasic, Progress extends ProgressPropsBasic = ProgressPropsBasic> = IconTrailingPropsInclude<Icon> & PrefixProps & SuffixProps & CaptionProps & FieldLabelPropsInclude<FieldLabel, FieldCounter> & FieldMessagePropsInclude<FieldMessage, FieldCounter> & ProgressPropsInclude<Progress> & EnabledProps & EventClickProps & SkeletonPropsInclude & TextCancelPropsInclude & {
-    /** Whether the previous button is disabled. @keywords disabled previous arrow */
+    /** Disables the previous button. */
     disabledPrevious?: boolean;
-    /** Whether the next button is disabled. @keywords disabled next arrow */
+    /** Disables the next button. */
     disabledNext?: boolean;
-    /** Unique identifier of the field. @keywords id field */
+    /** Unique field identifier. */
     id?: string | number;
-    /** Whether the counter is positioned at the top (works only in the classic style). @keywords counter top classic */
+    /** Display text used to size the scoreboard spacer when no `[data-length]` input exists. */
+    spaceValue?: string;
+    /** Positions the counter at the top (classic style only). */
     counterTop?: boolean;
-    /** Whether the cancel button is shown. @keywords cancel show button */
+    /** Shows the cancel button. */
     cancelShow?: boolean;
-    /** Icon for the left arrow. @keywords arrow left icon */
+    /** Icon for the left arrow. */
     iconArrowLeft?: IconValue<Icon>;
-    /** Icon for the right arrow. @keywords arrow right icon */
+    /** Icon for the right arrow. */
     iconArrowRight?: IconValue<Icon>;
-    /** Icon for the plus action. @keywords plus icon */
+    /** Icon for the plus action. */
     iconPlus?: IconValue<Icon>;
-    /** Icon for the minus action. @keywords minus icon */
+    /** Icon for the minus action. */
     iconMinus?: IconValue<Icon>;
-    /** Icon for the close action. @keywords close icon */
+    /** Icon for the close action. */
     iconClose?: IconValue<Icon>;
 };
-/** Incoming props of the Field component: basic props combined with token style flags. @keywords field props */
+/** Incoming properties for the Field component. @keywords field props */
 export type FieldProps = FieldPropsBasic & FieldPropsToken;
-/** Default values of Field props: arrow alignment and cancel mode. @keywords field defaults arrowAlign cancel */
+/** Default values for Field component properties. @keywords field defaults */
 export declare const defaultsField: {
-    arrowAlign: 'center' | 'right' | 'left';
-    cancel: 'auto' | 'always' | 'none';
+    arrowAlign: string;
+    cancel: string;
 };

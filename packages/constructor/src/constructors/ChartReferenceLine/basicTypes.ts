@@ -2,8 +2,8 @@ import type { ConstrBind } from '@dxtmisha/functional'
 
 import type { ChartReferenceLinePropsBasic } from './props'
 
-/** Rendered guideline item metadata / Метаданные отображаемой линии-направляющей */
-export type ChartReferenceLineRenderedItem = {
+/** Rendered reference line item metadata / Метаданные отображаемой опорной линии */
+export type ChartReferenceLineItem = {
   /** Stable VNode key / Стабильный ключ VNode */
   key: string
   /** CSS percentage position along the Y axis / Процентная позиция по оси Y */

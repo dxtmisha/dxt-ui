@@ -4,8 +4,8 @@ import { GeoIntl, isString } from '@dxtmisha/functional-basic'
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
 import { ChartMath } from '../../classes/Chart/ChartMath'
 
-import type { ChartAxisDirection } from '../../types/chartTypes'
-import type { ChartAxisDisplayItem, ChartAxisInputItem } from './basicTypes'
+import type { ChartAxisDirection, ChartAxisInputItem } from '../../types/chartTypes'
+import type { ChartAxisItem } from './basicTypes'
 import type { ChartAxisProps } from './props'
 
 /**
@@ -27,7 +27,7 @@ export class ChartAxisItems {
   ) {}
 
   /** Formatted display items for the active axis / Отформатированные элементы отображения для активной оси */
-  readonly items = computedByLanguage<ChartAxisDisplayItem[], ChartAxisDisplayItem[]>(
+  readonly items = computedByLanguage<ChartAxisItem[], ChartAxisItem[]>(
     () => {
       const axis = this.getAxis()
 
@@ -37,7 +37,7 @@ export class ChartAxisItems {
 
       const context = this.context()
       const intl = new GeoIntl()
-      const result: ChartAxisDisplayItem[] = []
+      const result: ChartAxisItem[] = []
       const autoTicks = axis === 'x' ? context.getTickListX() : context.getTickListY()
 
       for (const tick of autoTicks) {
@@ -51,8 +51,8 @@ export class ChartAxisItems {
       }
 
       const customLines = axis === 'x'
-        ? ChartMath.getGridLinesX(context.getGridLine(), true)
-        : ChartMath.getGridLinesY(context.getGridLine(), true)
+        ? ChartMath.getGridLinesX(context.getGridLines(), true)
+        : ChartMath.getGridLinesY(context.getGridLines(), true)
 
       customLines.forEach((line, index) => {
         if (line.showLabel === false) {
@@ -104,9 +104,9 @@ export class ChartAxisItems {
    * @param list explicit input items / явный список входных элементов
    * @returns formatted display items / отформатированный список элементов
    */
-  protected formatExplicitItems(list: readonly ChartAxisInputItem[]): ChartAxisDisplayItem[] {
+  protected formatExplicitItems(list: readonly ChartAxisInputItem[]): ChartAxisItem[] {
     const intl = new GeoIntl()
-    const result: ChartAxisDisplayItem[] = []
+    const result: ChartAxisItem[] = []
 
     list.forEach((item, index) => {
       const formattedLabel = this.formatLabel(intl, item.label)

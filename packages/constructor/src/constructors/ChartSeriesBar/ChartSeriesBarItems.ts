@@ -50,10 +50,10 @@ export class ChartSeriesBarItems {
   })
 
   /** Total count of bar series sharing the chart / Общее количество столбчатых серий */
-  readonly quantitySeries = computed<number>(() => {
-    const seriesCount = this.context().getSeriesByType('bar').length
+  readonly seriesCount = computed<number>(() => {
+    const count = this.context().getSeriesByType('bar').length
 
-    return seriesCount > 0 ? seriesCount : 1
+    return count > 0 ? count : 1
   })
 
   /** Position index of this series among bar series / Позиция этой серии среди столбчатых серий */
@@ -64,11 +64,11 @@ export class ChartSeriesBarItems {
   })
 
   /** Approximate slot count along category axis / Количество слотов вдоль оси категорий */
-  readonly quantitySlots = computed<number>(() => {
+  readonly slotCount = computed<number>(() => {
     const context = this.context()
     const count = context.getDirection() === 'x'
-      ? Math.max(1, context.getMaxValueX() - context.getMinValueX() + 1)
-      : Math.max(1, context.getMaxValueY() - context.getMinValueY() + 1)
+      ? Math.max(1, context.getMaxX() - context.getMinX() + 1)
+      : Math.max(1, context.getMaxY() - context.getMinY() + 1)
 
     if (this.points.value.length > 0 && this.points.value.length < count) {
       return count
@@ -78,7 +78,7 @@ export class ChartSeriesBarItems {
   })
 
   /** Computed list of bar geometry objects / Вычисляемый список геометрии столбцов */
-  readonly bars = computed<ChartSeriesBarList>(() => {
+  readonly items = computed<ChartSeriesBarList>(() => {
     const list = this.points.value
 
     if (list.length === 0) {
@@ -88,8 +88,8 @@ export class ChartSeriesBarItems {
     const context = this.context()
     const zeroCoordinate = context.toCoordinateItem({ x: 0, y: 0 })
     const peerSeriesCount = context.getSeriesByType('bar').length
-    const isGrouped = Boolean(this.props.groupBar) && peerSeriesCount > 1
-    const isCumulative = context.isSum()
+    const isOverlaid = Boolean(this.props.overlaid) && peerSeriesCount > 1
+    const isStacked = context.isStacked()
     const activeFocusIndex = this.focusIndex.value
 
     return list.map((point, index) => {
@@ -100,10 +100,10 @@ export class ChartSeriesBarItems {
         activeFocusIndex === index
       )
 
-      if (isGrouped) {
+      if (isOverlaid) {
         const peerPoints = context.getPeerPointsAtAxis(point, 'bar')
 
-        if (isCumulative) {
+        if (isStacked) {
           this.applyCumulativeStack(peerPoints, bar)
         } else {
           this.applyOverlayGroup(peerPoints, bar)
@@ -132,14 +132,14 @@ export class ChartSeriesBarItems {
   ): ChartSeriesBarItem {
     const context = this.context()
     const isAxisX = context.getDirection() === 'x'
-    const minValueByAxis = context.getMinValueByAxis()
+    const minByAxis = context.getMinByAxis()
 
     let positionX: number = item.percentNumberX
     let positionY: number = item.percentNumberY
     let size: number
 
     if (isAxisX) {
-      const baselineY = minValueByAxis < 0 ? zeroCoordinate.percentNumberY : 100
+      const baselineY = minByAxis < 0 ? zeroCoordinate.percentNumberY : 100
 
       if (item.isMinMax) {
         positionY = Math.min(item.percentNumberY, item.percentNumberMinY)
@@ -152,7 +152,7 @@ export class ChartSeriesBarItems {
         size = Math.abs(baselineY - item.percentNumberY)
       }
     } else {
-      const baselineX = minValueByAxis < 0 ? zeroCoordinate.percentNumberX : 0
+      const baselineX = minByAxis < 0 ? zeroCoordinate.percentNumberX : 0
 
       if (item.isMinMax) {
         positionX = Math.min(item.percentNumberX, item.percentNumberMinX)

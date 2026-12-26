@@ -77,7 +77,7 @@ export class ChartGridDesign<
    */
   readonly renderSvg = (): VNode[] => {
     const linesController = this.item.i('lines')
-    const lineItems = linesController.allLines.value
+    const lineItems = linesController.items.value
     const strokeWidth = linesController.strokeWidth.value
     const lineClass = this.classes?.value.line
 

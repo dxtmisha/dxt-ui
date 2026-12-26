@@ -1,10 +1,11 @@
-// md5:09713d230bd7a2fa4da3debd839c9795 true
-import { type CellPropsBasic } from '@dxtmira/constructor/Cell';
+// md5:d0ce7cbd27771633805969c9b404469d true
+/** Option values for cell divider label, padding, and palette properties. @keywords cell, props, values, dividerLabel, padding, palette */
 export declare const propsValues: {
     dividerLabel: string[];
     padding: string[];
+    palette: string[];
 };
-/** Token flags supported by Cell props. @keywords cell props token */
+/** Token-based state flags and style variants for the cell. @keywords cell, tokens, props, variants, state */
 type PropsToken = {
     focus?: boolean;
     selected?: boolean;
@@ -17,8 +18,9 @@ type PropsToken = {
     iconTop?: boolean;
     paddingByIndent?: boolean;
     padding?: 'sm' | 'md' | 'lg' | 'ySm' | 'yMd' | 'yLg' | 'none';
+    palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black';
 };
-/** Incoming Cell component props combining base props and token flags. @keywords cell props properties */
+/** Incoming cell properties combined with icon and progress options. @keywords cell, props, properties, icon, progress */
 export type CellProps = CellPropsBasic<IconProps, ProgressProps> & PropsToken;
-/** Empty default values for Cell props. @keywords cell defaults */
+/** Default values for cell properties. @keywords cell, defaults, default values */
 export declare const defaults: Record<never, never>;

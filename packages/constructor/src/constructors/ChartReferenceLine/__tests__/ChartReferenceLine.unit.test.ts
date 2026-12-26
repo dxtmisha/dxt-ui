@@ -12,8 +12,8 @@ describe('ChartReferenceLine (Unit)', () => {
     const scope = effectScope()
     const props = reactive<ChartReferenceLineProps>({
       name: 'threshold',
-      minValueY: 0,
-      maxValueY: 100,
+      minY: 0,
+      maxY: 100,
       showLabel: true,
       palette: 'warning',
       data: [{ x: 0, y: 75, label: 'Limit' }]

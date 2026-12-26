@@ -22,7 +22,7 @@ const propsNames: StorybookProps = [
   { name: 'detail', type: 'Record<string, any>' },
   { name: 'disabled', type: 'boolean' },
   { name: 'dropzoneAttrs', type: 'ConstrBind<DropzoneProps>' },
-  { name: 'dropzoneDescription', type: 'string | number' },
+  { name: 'dropzoneDescription', type: 'NumberOrString' },
   { name: 'dropzoneIcon', type: 'IconValue<IconProps>' },
   { name: 'dropzoneLabel', type: 'NumberOrString' },
   { name: 'enterKeyHint', type: 'string', option: ['enter', 'done', 'go', 'next', 'previous', 'search', 'send'] },

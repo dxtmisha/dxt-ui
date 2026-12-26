@@ -95,7 +95,7 @@ export class ChartSeriesLineDesign<
           id: gradient.areaGradientId,
           class: {
             [this.classes?.value.gradient ?? '']: true,
-            [this.naming.getSubClass('gradient', 'none')]: !hasPoints
+            [this.naming.getSubClass('gradient', 'empty')]: !hasPoints
           },
           gradientTransform: gradient.gradientTransform.value
         },

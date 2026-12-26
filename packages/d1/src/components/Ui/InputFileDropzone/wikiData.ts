@@ -12,7 +12,7 @@ const propsNames: StorybookProps = [
   { name: 'counterTemplate', type: 'string' },
   { name: 'disabled', type: 'boolean' },
   { name: 'dropzoneAttrs', type: 'ConstrBind<DropzoneProps>' },
-  { name: 'dropzoneDescription', type: 'string | number' },
+  { name: 'dropzoneDescription', type: 'NumberOrString' },
   { name: 'dropzoneIcon', type: 'IconValue<IconProps>' },
   { name: 'dropzoneLabel', type: 'NumberOrString' },
   { name: 'fieldCounterAttrs', type: 'ConstrBind<FieldCounterProps>' },

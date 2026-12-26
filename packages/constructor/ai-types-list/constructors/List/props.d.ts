@@ -1,17 +1,20 @@
-// md5:e99b14c39d6d5a53e7af6798efd57f19 true
+// md5:690d89541fbdd24cdb432e4939d33e03 true
 import type { ConstrBind, ListRecord, ListSelectedItem, ListSelectedList } from '@dxtmisha/functional';
-type ListPropsToken = { axis?: 'x' | 'y'; divider?: boolean };
-/** Basic list props with generic icon, item, and input types. @keywords list props basic items */
-export type ListPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, ListItem extends ListItemPropsBasic = ListItemPropsBasic, Input extends InputPropsBasic = InputPropsBasic> = AriaRolePropsInclude & AriaMultiselectablePropsInclude & TextNotFoundPropsInclude & ListItemLazyPropsInclude & {
+type ListPropsToken = {
+    axis?: 'x' | 'y';
+    divider?: boolean;
+};
+/** Basic list component properties. @keywords list props configuration */
+export type ListPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, ListItem extends ListItemPropsBasic = ListItemPropsBasic, Input extends InputPropsBasic = InputPropsBasic> = AriaRolePropsInclude & AriaMultiselectablePropsInclude & TextNotFoundPropsInclude & TextSearchPropsInclude & ListItemLazyPropsInclude & {
     /** Currently focused item. */
     focus?: ListSelectedItem;
-    /** List of selected items. */
+    /** Selected item list. */
     selected?: ListSelectedList;
     /** Whether the list is disabled. */
     disabled?: boolean;
-    /** Use the simplified list mode. */
+    /** Whether simplified list mode is enabled. */
     lite?: boolean;
-    /** Data list of items. */
+    /** Data list. */
     list?: ListRecord<ListItem>;
     /** Threshold for enabling lite mode. */
     liteThreshold?: number;
@@ -23,27 +26,27 @@ export type ListPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, ListIte
     showSearch?: boolean;
     /** Whether filtering mode is enabled. */
     filterMode?: boolean;
-    /** Key for the label in data objects. */
+    /** Data object key for labels. */
     keyLabel?: string;
-    /** Key for the value in data objects. */
+    /** Data object key for values. */
     keyValue?: string;
     /** Maximum number of items. */
     max?: string | number;
     /** HTML tag for the list. */
-    tag?: 'div' | 'button' | 'a' | 'span' | string;
+    tag?: string;
     /** Layout axis. */
     axis?: 'x' | 'y';
     /** Whether to show dividers between items. */
     divider?: boolean;
-    /** Selection style. */
+    /** Selection style for items. */
     selectionStyle?: ListItem['selectionStyle'];
     /** Additional attributes for list items. */
     itemAttrs?: ConstrBind<ListItem>;
-    /** Attributes for the item management component. */
+    /** Additional attributes for item management component. */
     itemManagementAttrs?: ConstrBind<ListItem>;
-    /** Attributes for the item group component. */
+    /** Additional attributes for item group component. */
     itemGroupAttrs?: ConstrBind<ListItem>;
-    /** Attributes for the item menu component. */
+    /** Additional attributes for item menu component. */
     itemMenuAttrs?: ConstrBind<ListItem>;
     /** Additional attributes for the search input. */
     inputSearchAttrs?: ConstrBind<Input>;
@@ -51,18 +54,18 @@ export type ListPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, ListIte
     iconArrowDown?: IconValue<Icon>;
     /** Icon for the right arrow. */
     iconArrowRight?: IconValue<Icon>;
-    /** Icon for the search. */
+    /** Icon for search. */
     iconSearch?: IconValue<Icon>;
     /** ARIA role for items. */
     roleItem?: RoleType;
     /** Tab index for keyboard navigation. */
     tabindex?: string | number;
-    /** Whether to enable external control. */
+    /** Whether external control is enabled. */
     control?: boolean;
 };
-/** Incoming list properties. @keywords list props incoming */
+/** Incoming list properties. @keywords list props configuration */
 export type ListProps = ListPropsBasic & ListPropsToken;
-/** Default values for list properties. @keywords defaults list */
+/** Default list property values. @keywords list defaults */
 export declare const defaultsList: {
     axis: string;
     focus: undefined;

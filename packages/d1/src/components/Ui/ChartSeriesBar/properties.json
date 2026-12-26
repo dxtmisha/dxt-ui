@@ -5,7 +5,7 @@
   "gap": "{sys.spacing.md}",
   "itemGap": "{ref.spacing.2px}",
   "borderRadius": "{sys.rounded.sm}",
-  "parryInset": "{ref.spacing.2px}",
+  "floatingInset": "{ref.spacing.2px}",
   "labelBackground": "{sys.palette.surface}",
   "labelColor": "{sys.palette.onSurface}",
   "labelPaddingX": "{sys.spacing.x}",

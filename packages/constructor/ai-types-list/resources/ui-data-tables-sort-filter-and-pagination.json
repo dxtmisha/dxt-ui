@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/ui-data-tables-sort-filter-and-pagination.md",
-  "md5": "bc18561fc7dcd9df6dee91f05625d9de",
+  "md5": "4f7f454461d06631e6da348aef9038a6",
   "name": "Data Tables (`Table` & `TableFlex`)",
   "description": "Data tables `Table` and `TableFlex` with sorting, search filtering, pagination, sticky headers/columns, lazy rows, and custom cell slots (`TableRecord`, `TableHeaderItem`) in UI libraries on @dxtmisha/constructor. Use when rendering tabular data, sortable columns, or wide tables."
 }

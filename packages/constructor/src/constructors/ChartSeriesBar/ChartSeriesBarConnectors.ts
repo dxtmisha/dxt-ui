@@ -1,56 +1,56 @@
 import { computed } from 'vue'
 
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
-import type { ChartSeriesBarItem, ChartSeriesBarStackedItem } from './basicTypes'
+import type { ChartSeriesBarConnectorItem, ChartSeriesBarItem } from './basicTypes'
 import type { ChartSeriesBarItems } from './ChartSeriesBarItems'
 import type { ChartSeriesBarProps } from './props'
 
 /**
- * Generates connecting trapezoid polygons between adjacent stacked bars.
+ * Generates connecting trapezoid polygons between adjacent bars when `showConnectors` is enabled.
  *
- * Формирует соединительные трапеции между соседними столбцами в режиме isStacked.
+ * Формирует соединительные трапеции между соседними столбцами в режиме `showConnectors`.
  */
-export class ChartSeriesBarStacked {
+export class ChartSeriesBarConnectors {
   /**
-   * Constructor for ChartSeriesBarStacked.
+   * Constructor for ChartSeriesBarConnectors.
    *
-   * Конструктор для ChartSeriesBarStacked.
+   * Конструктор для ChartSeriesBarConnectors.
    * @param props component properties / свойства компонента
    * @param context lazy getter for ChartContextInclude / ленивый геттер для ChartContextInclude
-   * @param items lazy getter for ChartSeriesBarItems / ленивый геттер для ChartSeriesBarItems
+   * @param barItems lazy getter for ChartSeriesBarItems / ленивый геттер для ChartSeriesBarItems
    */
   constructor(
     protected readonly props: Readonly<ChartSeriesBarProps>,
     protected readonly context: () => ChartContextInclude,
-    protected readonly items: () => ChartSeriesBarItems
+    protected readonly barItems: () => ChartSeriesBarItems
   ) {}
 
   /**
-   * Checks whether stacked connector ribbons should be computed.
+   * Checks whether connector ribbons should be computed.
    *
    * Проверяет, нужно ли вычислять соединительные ленты.
    * @param props component properties / свойства компонента
-   * @returns true if isStacked is enabled / true, если включён режим isStacked
+   * @returns true if showConnectors is enabled / true, если включён режим showConnectors
    */
   static is(props?: Readonly<ChartSeriesBarProps>): boolean {
-    return Boolean(props?.isStacked)
+    return Boolean(props?.showConnectors)
   }
 
   /** Computed list of connector trapezoid descriptors / Вычисляемый список соединительных трапеций */
-  readonly list = computed<ChartSeriesBarStackedItem[]>(() => {
+  readonly items = computed<ChartSeriesBarConnectorItem[]>(() => {
     const context = this.context()
 
-    if (!this.props.isStacked || context.getDirection() !== 'x') {
+    if (!this.props.showConnectors || context.getDirection() !== 'x') {
       return []
     }
 
-    const bars = this.items().bars.value
+    const bars = this.barItems().items.value
     const width = context.getWidth()
     const height = context.getHeight()
-    const shiftVar = 'var(--chart-series-bar-stacked-shift, 0px)'
-    const endVar = 'var(--chart-series-bar-stacked-end, 0px)'
+    const shiftVar = 'var(--chart-series-bar-connector-shift, 0px)'
+    const endVar = 'var(--chart-series-bar-connector-end, 0px)'
     const polygons = `0,0 ${width},0 ${width},${height} 0,${height}`
-    const result: ChartSeriesBarStackedItem[] = []
+    const result: ChartSeriesBarConnectorItem[] = []
     let previousBar: ChartSeriesBarItem | undefined
 
     for (const bar of bars) {

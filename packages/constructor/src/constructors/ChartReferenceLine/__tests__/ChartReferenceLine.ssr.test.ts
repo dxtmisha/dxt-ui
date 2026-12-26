@@ -25,8 +25,8 @@ describe('ChartReferenceLine (SSR)', () => {
 
     const props = reactive<ChartReferenceLineProps>({
       name: 'ssr-guide',
-      minValueY: 0,
-      maxValueY: 100,
+      minY: 0,
+      maxY: 100,
       data: [{ x: 0, y: 60, label: 'Target' }]
     })
 

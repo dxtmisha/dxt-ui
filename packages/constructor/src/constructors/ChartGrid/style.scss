@@ -23,13 +23,13 @@
     }
   }
 
-  &--dasharray {
+  &--dashed {
     @include ui.subclass('line') {
       stroke-dasharray: 2 4;
     }
   }
 
-  &--directionLineLower {
+  &--showBaseline {
     border-bottom-style: solid;
     border-bottom-width: ui.v('??borderWidth', 1px);
     @include ui.borderColor(ui.v('??borderColor'));

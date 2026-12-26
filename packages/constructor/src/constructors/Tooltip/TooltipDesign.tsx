@@ -178,8 +178,7 @@ export class TooltipDesign<
       ...{
         // :classes [!] System label / Системная метка
         label: this.naming.getSubClass('label'),
-        description: this.naming.getSubClass('description'),
-        body: this.naming.getSubClass('body')
+        description: this.naming.getSubClass('description')
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>

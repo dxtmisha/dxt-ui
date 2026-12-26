@@ -1,154 +1,152 @@
-// md5:4b4ab9f76cf65fd0f9bb80b46c02348c true
-/**
- * Class for working with dates, time, and internationalized calendar calculations.
- * @remarks Creating a `Datetime` instance without a specific date (using the current time) for rendering in SSR may lead to hydration mismatches because the time or time zone on the server may differ from the time on the client.
- * @keywords datetime, date, calendar, time, timezone, intl
- */
+// md5:16cde8001763244a1bc47b24d621d3c9 true
+/** Date helper class. @remarks Creating without a specific date (current time) in SSR may cause hydration mismatches due to server/client time or timezone differences. @keywords datetime, date, formatting, timezone, locale */
 export declare class Datetime {
-    /** Initializes a Datetime instance with date, format type, and locale. @keywords init, constructor */
+    /** Creates a Datetime instance from an optional date, output format type, and locale code. @keywords datetime, constructor, date, format, locale */
     constructor(date?: NumberOrStringOrDate, type?: GeoDate, code?: string);
-    /** Returns the GeoIntl internationalization helper instance. @keywords intl, localization, format */
+    /** Returns the GeoIntl formatting helper. @keywords datetime, intl, formatting */
     getIntl(): GeoIntl;
-    /** Returns the underlying native Date instance. @keywords date, native */
+    /** Returns the underlying Date object. @keywords datetime, date */
     getDate(): Date;
-    /** Returns the date output format type. @keywords type, format */
+    /** Returns the output date format type. @keywords datetime, date, type */
     getType(): GeoDate;
-    /** Returns the hour display format type. @keywords hours, format */
+    /** Returns the hour format type. @keywords datetime, hours, format */
     getHoursType(): GeoHours;
-    /** Checks whether the 24-hour time format is enabled. @keywords 24-hour, time format */
+    /** Returns whether 24-hour time format is enabled. @keywords datetime, hours, 24-hour */
     getHour24(): boolean;
-    /** Returns the country and language locale code. @keywords locale, language, country, code */
+    /** Returns the country and language code. @keywords datetime, locale, code */
     getCode(): string;
-    /** Returns the time zone offset in minutes relative to UTC. @keywords timezone, offset, utc */
+    /** Returns the local timezone offset in minutes from UTC. @keywords datetime, timezone, offset, utc */
     getTimeZoneOffset(): number;
-    /** Returns the formatted time zone string. @keywords timezone, tz */
+    /** Returns the timezone string for the given style. @keywords datetime, timezone, string */
     getTimeZone(style?: GeoTimeZoneStyle): string;
-    /** Returns the first day of the week code for the current locale. @keywords first day, week, weekday */
+    /** Returns the first day of week code. @keywords datetime, week, first-day */
     getFirstDayCode(): GeoFirstDay;
-    /** Returns the full year according to local time. @keywords year, local time */
+    /** Returns the local year. @keywords datetime, year */
     getYear(): number;
-    /** Returns the 1-based month (1-12) according to local time. @keywords month */
+    /** Returns the local month as a one-based value (1-12). @keywords datetime, month */
     getMonth(): number;
-    /** Returns the day of the month (1-31) according to local time. @keywords day, day of month */
+    /** Returns the local day of month (1-31). @keywords datetime, day, month */
     getDay(): number;
-    /** Returns the day of the week (0-6) according to local time. @keywords weekday, day of week */
+    /** Returns the local day of week (0-6). @keywords datetime, weekday, week */
     getWeekday(): number;
-    /** Returns the hour (0-23) according to local time. @keywords hour, time */
+    /** Returns the local hour (0-23). @keywords datetime, hour */
     getHour(): number;
-    /** Returns the minutes (0-59) according to local time. @keywords minute, time */
+    /** Returns the local minute (0-59). @keywords datetime, minute */
     getMinute(): number;
-    /** Returns the seconds (0-59) according to local time. @keywords second, time */
+    /** Returns the local second (0-59). @keywords datetime, second */
     getSecond(): number;
-    /** Returns the total number of days in the current month (28-31). @keywords max day, days in month */
+    /** Returns the number of days in the current month (28-31). @keywords datetime, month, max-day */
     getMaxDay(): number;
-    /** Sets the date value completely. @keywords set date */
+    /** Sets the date and returns this instance. @keywords datetime, set-date */
     setDate(value?: NumberOrStringOrDate): this;
-    /** Sets the date format output type. @keywords set type, format */
+    /** Sets the output date format type. @keywords datetime, set-type, format */
     setType(value: GeoDate): this;
-    /** Configures whether to use the 24-hour time format. @keywords 24-hour, format */
+    /** Enables or disables 24-hour time format. @keywords datetime, set-hours, 24-hour */
     setHour24(value: boolean): this;
-    /** Updates the locale code and triggers watcher notification. @keywords set locale, code */
+    /** Sets the country and language code and notifies the watcher. @keywords datetime, set-locale, code, watcher */
     setCode(code?: string): this;
-    /** Registers a callback invoked whenever date values update. @keywords watch, listener, callback */
+    /** Registers a callback invoked on date updates. @keywords datetime, watch, callback, update */
     setWatch(watch?: (date: Date, type: GeoDate, hour24: boolean) => void): this;
-    /** Sets the full year in local time, clamping day to avoid month overflow. @keywords set year */
+    /** Sets the year, clamping the day to the target month length to prevent overflow. @keywords datetime, set-year */
     setYear(value: number): this;
-    /** Sets the 1-based month (1-12) in local time, clamping day to avoid overflow. @keywords set month */
+    /** Sets the month (1-12), clamping the day to the target month length to prevent overflow. @keywords datetime, set-month */
     setMonth(value: number): this;
-    /** Sets the day of the month in local time. @keywords set day */
+    /** Sets the day of month. @keywords datetime, set-day */
     setDay(value: number): this;
-    /** Sets the hour in local time. @keywords set hour */
+    /** Sets the hours. @keywords datetime, set-hour */
     setHour(value: number): this;
-    /** Sets the minutes in local time. @keywords set minute */
+    /** Sets the minutes. @keywords datetime, set-minute */
     setMinute(value: number): this;
-    /** Sets the seconds in local time. @keywords set second */
+    /** Sets the seconds. @keywords datetime, set-second */
     setSecond(value: number): this;
-    /** Formats date and time according to locale and format options. @keywords locale, format, intl */
+    /** Formats date and time using Intl with type and style options. @keywords datetime, locale, format, intl */
     locale(type?: GeoDate, styleOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions): string;
-    /** Formats the year according to locale options. @keywords format year, locale */
+    /** Returns localized date and time formatting parts. @keywords datetime, locale, format, parts, intl */
+    localeToParts(type?: GeoDate, styleOptions?: Intl.DateTimeFormatOptions['month'] | Intl.DateTimeFormatOptions): Intl.DateTimeFormatPart[];
+    /** Returns the formatted year. @keywords datetime, locale, year */
     localeYear(style?: Intl.DateTimeFormatOptions['year']): string;
-    /** Formats the month according to locale options. @keywords format month, locale */
+    /** Returns the formatted month. @keywords datetime, locale, month */
     localeMonth(style?: Intl.DateTimeFormatOptions['month']): string;
-    /** Formats the day according to locale options. @keywords format day, locale */
+    /** Returns the formatted day. @keywords datetime, locale, day */
     localeDay(style?: Intl.DateTimeFormatOptions['day']): string;
-    /** Formats the hour according to locale options. @keywords format hour, locale */
+    /** Returns the formatted hour. @keywords datetime, locale, hour */
     localeHour(style?: Intl.DateTimeFormatOptions['hour']): string;
-    /** Formats the minute according to locale options. @keywords format minute, locale */
+    /** Returns the formatted minute. @keywords datetime, locale, minute */
     localeMinute(style?: Intl.DateTimeFormatOptions['minute']): string;
-    /** Formats the second according to locale options. @keywords format second, locale */
+    /** Returns the formatted second. @keywords datetime, locale, second */
     localeSecond(style?: Intl.DateTimeFormatOptions['second']): string;
-    /** Outputs date in standard format with optional timezone offset. @keywords standard, iso, format */
+    /** Returns the standard date string, optionally including the timezone. @keywords datetime, standard, format, timezone */
     standard(timeZone?: boolean): string;
-    /** Shifts the date by a given number of years. @keywords move year, shift, offset */
+    /** Shifts the date by the given number of years. @keywords datetime, move, year */
     moveByYear(value: number): this;
-    /** Shifts the date by a given number of months. @keywords move month, shift, offset */
+    /** Shifts the date by the given number of months. @keywords datetime, move, month */
     moveByMonth(value: number): this;
-    /** Shifts the date by a given number of days. @keywords move day, shift, offset */
+    /** Shifts the date by the given number of days. @keywords datetime, move, day */
     moveByDay(value: number): this;
-    /** Shifts the date by a given number of hours. @keywords move hour, shift, offset */
+    /** Shifts the date by the given number of hours. @keywords datetime, move, hour */
     moveByHour(value: number): this;
-    /** Shifts the date by a given number of minutes. @keywords move minute, shift, offset */
+    /** Shifts the date by the given number of minutes. @keywords datetime, move, minute */
     moveByMinute(value: number): this;
-    /** Shifts the date by a given number of seconds. @keywords move second, shift, offset */
+    /** Shifts the date by the given number of seconds. @keywords datetime, move, second */
     moveBySecond(value: number): this;
-    /** Sets the month to January. @keywords january, first month */
+    /** Sets the month to January. @keywords datetime, month, first */
     moveMonthFirst(): this;
-    /** Sets the month to December. @keywords december, last month */
+    /** Sets the month to December. @keywords datetime, month, last */
     moveMonthLast(): this;
-    /** Moves date to the first day of the next month. @keywords next month */
+    /** Moves to the first day of the next month. @keywords datetime, month, next */
     moveMonthNext(): this;
-    /** Moves date to the first day of the previous month. @keywords previous month */
+    /** Moves to the first day of the previous month. @keywords datetime, month, previous */
     moveMonthPrevious(): this;
-    /** Moves date to the first day of the current week. @keywords first day, week */
+    /** Moves to the first day of the week. @keywords datetime, weekday, first, week */
     moveWeekdayFirst(): this;
-    /** Moves date to the last day of the current week. @keywords last day, week */
+    /** Moves to the last day of the week. @keywords datetime, weekday, last, week */
     moveWeekdayLast(): this;
-    /** Moves date to the first day of the first week of the month. @keywords first week, calendar grid */
+    /** Moves to the first day of the first week of the month. @keywords datetime, weekday, first, month, week */
     moveWeekdayFirstByMonth(): this;
-    /** Moves date to the last day of the last week of the month. @keywords last week, calendar grid */
+    /** Moves to the last day of the last week of the month. @keywords datetime, weekday, last, month, week */
     moveWeekdayLastByMonth(): this;
-    /** Shifts date to the next week. @keywords next week */
+    /** Moves to the next week. @keywords datetime, weekday, next, week */
     moveWeekdayNext(): this;
-    /** Shifts date to the previous week. @keywords previous week */
+    /** Moves to the previous week. @keywords datetime, weekday, previous, week */
     moveWeekdayPrevious(): this;
-    /** Moves date to the first day of the month. @keywords start of month, day first */
+    /** Moves to the first day of the month. @keywords datetime, day, first, month */
     moveDayFirst(): this;
-    /** Moves date to the last day of the month. @keywords end of month, day last */
+    /** Moves to the last day of the month. @keywords datetime, day, last, month */
     moveDayLast(): this;
-    /** Shifts date forward by one day. @keywords next day, tomorrow */
+    /** Moves to the next day. @keywords datetime, day, next */
     moveDayNext(): this;
-    /** Shifts date backward by one day. @keywords previous day, yesterday */
+    /** Moves to the previous day. @keywords datetime, day, previous */
     moveDayPrevious(): this;
-    /** Clones date as a native Date instance. @keywords clone date */
+    /** Returns a cloned Date object. @keywords datetime, clone, date */
     clone(): Date;
-    /** Clones the Datetime instance. @keywords clone datetime */
+    /** Returns a cloned Datetime instance. @keywords datetime, clone */
     cloneClass(): Datetime;
-    /** Clones Datetime instance and sets month to January. @keywords clone, january */
+    /** Returns a cloned Datetime set to January. @keywords datetime, clone, month, first */
     cloneMonthFirst(): Datetime;
-    /** Clones Datetime instance and sets month to December. @keywords clone, december */
+    /** Returns a cloned Datetime set to December. @keywords datetime, clone, month, last */
     cloneMonthLast(): Datetime;
-    /** Clones Datetime instance and shifts one month ahead. @keywords clone, next month */
+    /** Returns a cloned Datetime moved one month ahead. @keywords datetime, clone, month, next */
     cloneMonthNext(): Datetime;
-    /** Clones Datetime instance and shifts one month back. @keywords clone, previous month */
+    /** Returns a cloned Datetime moved one month back. @keywords datetime, clone, month, previous */
     cloneMonthPrevious(): Datetime;
-    /** Clones Datetime instance set to the first day of the week. @keywords clone, start of week */
+    /** Returns a cloned Datetime at the first day of the week. @keywords datetime, clone, weekday, first, week */
     cloneWeekdayFirst(): Datetime;
-    /** Clones Datetime instance set to the last day of the week. @keywords clone, end of week */
+    /** Returns a cloned Datetime at the last day of the week. @keywords datetime, clone, weekday, last, week */
     cloneWeekdayLast(): Datetime;
-    /** Clones Datetime instance set to the first day of the first week of the month. @keywords clone, calendar start */
+    /** Returns a cloned Datetime at the first day of the first week in the month. @keywords datetime, clone, weekday, first, month, week */
     cloneWeekdayFirstByMonth(): Datetime;
-    /** Clones Datetime instance set to the last day of the last week of the month. @keywords clone, calendar end */
+    /** Returns a cloned Datetime at the last day of the last week in the month. @keywords datetime, clone, weekday, last, month, week */
     cloneWeekdayLastByMonth(): Datetime;
-    /** Clones Datetime instance shifted one week ahead. @keywords clone, next week */
+    /** Returns a cloned Datetime at the next week. @keywords datetime, clone, weekday, next, week */
     cloneWeekdayNext(): Datetime;
-    /** Clones Datetime instance shifted one week back. @keywords clone, previous week */
+    /** Returns a cloned Datetime at the previous week. @keywords datetime, clone, weekday, previous, week */
     cloneWeekdayPrevious(): Datetime;
-    /** Clones Datetime instance set to the first day of the month. @keywords clone, start of month */
+    /** Returns a cloned Datetime at the first day of the month. @keywords datetime, clone, day, first, month */
     cloneDayFirst(): Datetime;
-    /** Clones Datetime instance set to the last day of the month. @keywords clone, end of month */
+    /** Returns a cloned Datetime at the last day of the month. @keywords datetime, clone, day, last, month */
     cloneDayLast(): Datetime;
-    /** Clones Datetime instance shifted one day ahead. @keywords clone, next day */
+    /** Returns a cloned Datetime moved one day ahead. @keywords datetime, clone, day, next */
     cloneDayNext(): Datetime;
-    /** Clones Datetime instance shifted one day back. @keywords clone, previous day */
+    /** Returns a cloned Datetime moved one day back. @keywords datetime, clone, day, previous */
     cloneDayPrevious(): Datetime;
 }

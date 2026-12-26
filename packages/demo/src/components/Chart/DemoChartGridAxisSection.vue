@@ -14,7 +14,7 @@ const subtleLineSeries: ChartSeriesList = [
     palette: 'violet',
     data: chartMonthlyDataA,
     attrs: {
-      variant: 'onsubtle'
+      variant: 'subtle'
     }
   }
 ]
@@ -50,8 +50,8 @@ const mixedSeries: ChartSeriesList = [
       data-testid="demo-chart-grid-custom"
       aria-label="Chart with custom monthly grid lines and secondary years"
       :data="subtleLineSeries"
-      :grid-line="chartGridLinesFull"
-      :line-x="0"
+      :grid-lines="chartGridLinesFull"
+      :tick-count-x="0"
     />
     <D1Grid>
       <D1GridItem base="12" md="6">
@@ -59,15 +59,15 @@ const mixedSeries: ChartSeriesList = [
           data-testid="demo-chart-grid-count"
           aria-label="Chart with 12 auto-generated X grid lines"
           :data="subtleLineSeries"
-          :line-x="12"
+          :tick-count-x="12"
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
         <D1Chart
-          data-testid="demo-chart-grid-dasharray"
+          data-testid="demo-chart-grid-dashed"
           aria-label="Chart with dashed grid lines"
           :data="subtleLineSeries"
-          dasharray
+          dashed
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">
@@ -75,7 +75,7 @@ const mixedSeries: ChartSeriesList = [
           data-testid="demo-chart-grid-x"
           aria-label="Grid lines on X axis only"
           :data="subtleLineSeries"
-          direction-line="x"
+          grid-visibility="x"
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">
@@ -83,7 +83,7 @@ const mixedSeries: ChartSeriesList = [
           data-testid="demo-chart-grid-y"
           aria-label="Grid lines on Y axis only"
           :data="subtleLineSeries"
-          direction-line="y"
+          grid-visibility="y"
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">
@@ -91,16 +91,16 @@ const mixedSeries: ChartSeriesList = [
           data-testid="demo-chart-grid-none"
           aria-label="Grid lines hidden with bottom baseline"
           :data="subtleLineSeries"
-          direction-line="none"
+          grid-visibility="none"
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">
         <D1Chart
-          data-testid="demo-chart-grid-no-lower"
+          data-testid="demo-chart-grid-no-baseline"
           aria-label="Grid lines and bottom baseline hidden"
           :data="subtleLineSeries"
-          direction-line="none"
-          :direction-line-lower="false"
+          grid-visibility="none"
+          :show-baseline="false"
         />
       </D1GridItem>
     </D1Grid>
@@ -113,7 +113,7 @@ const mixedSeries: ChartSeriesList = [
           data-testid="demo-chart-label-x"
           aria-label="Axis labels on X axis only"
           :data="subtleLineSeries"
-          direction-label="x"
+          axis-visibility="x"
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">
@@ -121,7 +121,7 @@ const mixedSeries: ChartSeriesList = [
           data-testid="demo-chart-label-y"
           aria-label="Axis labels on Y axis only"
           :data="subtleLineSeries"
-          direction-label="y"
+          axis-visibility="y"
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">
@@ -129,7 +129,7 @@ const mixedSeries: ChartSeriesList = [
           data-testid="demo-chart-label-none"
           aria-label="All axis labels hidden"
           :data="subtleLineSeries"
-          direction-label="none"
+          axis-visibility="none"
         />
       </D1GridItem>
       <D1GridItem base="12" md="3">
@@ -147,9 +147,9 @@ const mixedSeries: ChartSeriesList = [
           data-testid="demo-chart-mixed-reference-lines"
           aria-label="Mixed bar, line, and labeled reference line chart"
           :data="mixedSeries"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
-          legend
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
+          show-legend
         />
       </D1GridItem>
       <D1GridItem base="12" md="6">
@@ -160,8 +160,8 @@ const mixedSeries: ChartSeriesList = [
             mixedSeries[1],
             { ...mixedSeries[2], attrs: { showLabel: false } }
           ]"
-          :grid-line="chartGridLinesFull"
-          :line-x="0"
+          :grid-lines="chartGridLinesFull"
+          :tick-count-x="0"
         />
       </D1GridItem>
     </D1Grid>

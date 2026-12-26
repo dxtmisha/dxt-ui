@@ -11,7 +11,7 @@
     --chart-compact-last-align: right;
     --chart-compact-last-translate-x: -100%;
     --chart-compact-compress: 0.5;
-    --chart-overcrowded-visibility: hidden;
+    --chart-dense-visibility: hidden;
 
     grid-template-columns: 0 1fr;
     column-gap: 0;
@@ -31,7 +31,7 @@
   --chart-compact-last-align: center;
   --chart-compact-last-translate-x: -50%;
   --chart-compact-compress: 1;
-  --chart-overcrowded-visibility: visible;
+  --chart-dense-visibility: visible;
 
   container-name: chart-container;
   container-type: inline-size;
@@ -97,7 +97,7 @@
     }
   }
 
-  &--directionLabel {
+  &--axisVisibility {
     &--x,
     &--none {
       #{$this}__body {
@@ -128,8 +128,8 @@
   }
 
   @container chart-container (width < 640px) and (width >= 480px) {
-    &#{$this}--overcrowded {
-      --chart-overcrowded-visibility: hidden;
+    &#{$this}--dense {
+      --chart-dense-visibility: hidden;
     }
   }
 }

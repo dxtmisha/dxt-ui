@@ -1,74 +1,73 @@
-// md5:866b5f8cb0664639e9ebcd93a21f7970 true
+// md5:29eef0b0c9e4f00d29475594b671ed10 true
 import type { ConstrBind } from '@dxtmisha/functional';
 type PaginationPropsToken = {
     adaptive?: 'lineAlways';
     adaptiveMore?: 'lineAlways';
     adaptiveMorePrev?: 'lineAlways';
 };
-/** Pagination component properties with generic icon, button, and menu types. @keywords pagination props page rows navigation */
+/** Basic pagination properties. @keywords pagination props basic */
 export type PaginationPropsBasic<Icon extends IconPropsBasic = IconPropsBasic, Button extends ButtonPropsBasic = ButtonPropsBasic, Menu extends MenuPropsBasic = MenuPropsBasic> = TextFirstPropsInclude & TextInfoPropsInclude & TextLastPropsInclude & TextMorePrevPropsInclude & TextMorePropsInclude & TextNextPropsInclude & TextPagePropsInclude & TextPaginationPropsInclude & TextPreviousPropsInclude & TextRowsPerPagePropsInclude & AreaPropsInclude & ModelProps<number | string, number> & {
-    /** Current page. */
+    /** Current page. @keywords value page current */
     'value'?: number | string;
-    /** Total item count. */
+    /** Total item count. @keywords count total items */
     'count'?: number | string;
-    /** Rows per page. */
+    /** Rows per page, 10 by default. @keywords rows per page */
     'rows'?: number | string;
-    /** Options for rows-per-page selector. */
+    /** Row count options. @keywords menuRows options rows */
     'menuRows'?: number[];
-    /** Number of visible page links. */
+    /** Number of visible page links. @keywords visible page links */
     'visible'?: number;
-    /** Number of first/last page buttons. */
+    /** Number of first/last page buttons. @keywords ends first last pages */
     'ends'?: number;
-    /** Ellipsis separator text. */
+    /** Ellipsis separator text. @keywords ellipsis separator */
     'ellipsis'?: string;
-    /** Hide pagination when only one page exists. */
+    /** Hide pagination when only one page exists. @keywords hideIfOne single page */
     'hideIfOne'?: boolean;
-    /** Show page navigation buttons. */
+    /** Show page navigation buttons. @keywords showPagination navigation */
     'showPagination'?: boolean;
-    /** Show previous/next arrow buttons. */
+    /** Show next and back buttons. @keywords showArrows next back */
     'showArrows'?: boolean;
-    /** Show first/last page buttons. */
+    /** Show first and last page buttons. @keywords showFirstLast first last */
     'showFirstLast'?: boolean;
-    /** Show first/last page numbers with ellipsis. */
+    /** Show first/last pages as numbers with ellipsis. @keywords showEnds numbers ellipsis */
     'showEnds'?: boolean;
-    /** Show "Show more" button. */
+    /** Show "Show more" button. @keywords showMore more */
     'showMore'?: boolean;
-    /** Show "Show previous" button. */
+    /** Show "Show previous" button. @keywords showMorePrev previous */
     'showMorePrev'?: boolean;
-    /** Show page range information. */
+    /** Show page range information. @keywords showInfo range info */
     'showInfo'?: boolean;
-    /** Show rows-per-page label. */
+    /** Show rows-per-page label. @keywords showRowsPerPageLabel rows label */
     'showRowsPerPageLabel'?: boolean;
-    /** Icon for down arrow. */
+    /** Down arrow icon. @keywords iconArrowDown arrow down */
     'iconArrowDown'?: IconValue<Icon>;
-    /** Icon for first page. */
+    /** First arrow icon. @keywords iconArrowFirst first arrow */
     'iconArrowFirst'?: IconValue<Icon>;
-    /** Icon for last page. */
+    /** Last arrow icon. @keywords iconArrowLast last arrow */
     'iconArrowLast'?: IconValue<Icon>;
-    /** Icon for left arrow. */
+    /** Left arrow icon. @keywords iconArrowLeft left arrow */
     'iconArrowLeft'?: IconValue<Icon>;
-    /** Icon for right arrow. */
+    /** Right arrow icon. @keywords iconArrowRight right arrow */
     'iconArrowRight'?: IconValue<Icon>;
-    /** Custom button attributes. */
+    /** Button component attributes. @keywords buttonAttrs button */
     'buttonAttrs'?: ConstrBind<Button>;
-    /** Custom show-more button attributes. */
+    /** More button component attributes. @keywords buttonMoreAttrs more button */
     'buttonMoreAttrs'?: ConstrBind<Button>;
-    /** Custom show-previous button attributes. */
+    /** More previous button component attributes. @keywords buttonMorePrevAttrs more previous */
     'buttonMorePrevAttrs'?: ConstrBind<Button>;
-    /** Custom menu button attributes. */
+    /** Menu button component attributes. @keywords buttonMenuAttrs menu button */
     'buttonMenuAttrs'?: ConstrBind<Button>;
-    /** Custom menu attributes. */
+    /** Menu component attributes. @keywords menuAttrs menu */
     'menuAttrs'?: ConstrBind<Menu>;
-    /** Model rows value. */
+    /** Model rows prop. @keywords modelRows rows model */
     'modelRows'?: number | string;
-    /** Rows update handler. */
+    /** Update rows handler. @keywords onUpdate:rows rows update */
     'onUpdate:rows'?: ModelUpdateHandler<number>;
-    /** Model rows update handler. */
+    /** Update model rows handler. @keywords onUpdate:modelRows modelRows update */
     'onUpdate:modelRows'?: ModelUpdateHandler<number>;
 };
-/** Incoming pagination properties. */
 export type PaginationProps = PaginationPropsBasic & PaginationPropsToken;
-/** Default pagination property values. */
+/** Default pagination values. @keywords pagination defaults */
 export declare const defaultsPagination: {
     value: number;
     visible: number;

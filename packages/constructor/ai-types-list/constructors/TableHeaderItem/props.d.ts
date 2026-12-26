@@ -1,6 +1,7 @@
-// md5:6863367011307bf75185a1a19272085b true
+// md5:87659e8b58eb621e98a79109fd44e018 true
 import type { ConstrBind, SortDir } from '@dxtmisha/functional';
 
+/** Token properties for TableHeaderItem. @keywords table header item token props */
 type TableHeaderItemPropsToken = {
     disabled?: boolean;
     selected?: boolean;
@@ -13,29 +14,32 @@ type TableHeaderItemPropsToken = {
     stickyLeft?: boolean;
 };
 
-/** Basic properties for the table header item component. @keywords table, header, cell, item, props */
+/** Base properties for a table header item. @keywords table header item props basic */
 export type TableHeaderItemPropsBasic<Chip extends ChipPropsBasic = ChipPropsBasic, Icon extends IconPropsBasic = IconPropsBasic, Tooltip extends TooltipProps = TooltipProps> = TableItemPropsBasic & ChipPropsInclude<Chip> & TooltipPropsInclude<Tooltip> & {
-    /** Header cell scope. */
+    /** Header scope. */
     scope?: 'row' | 'col' | 'rowgroup' | 'colgroup';
-    /** Whether to display sorting controls. */
+    /** Whether the cell belongs to a table footer row. */
+    isFoot?: boolean;
+    /** Whether to show sorting. */
     showSort?: boolean;
-    /** Current sorted column key or index. */
+    /** Current sorted column index name. */
     sortColumn?: string | number;
     /** Sorting direction. */
     sortDir?: SortDir;
-    /** Tooltip trigger icon. */
+    /** Tooltip control icon. */
     iconTooltip?: string | ConstrBind<Icon>;
-    /** Default sorting icon. */
+    /** Sorting icon. */
     iconSort?: string | ConstrBind<Icon>;
-    /** Ascending sort direction icon. */
+    /** Ascending sort arrow icon. */
     iconArrowUp?: string | ConstrBind<Icon>;
-    /** Descending sort direction icon. */
+    /** Descending sort arrow icon. */
     iconArrowDown?: string | ConstrBind<Icon>;
 };
 
+/** Incoming properties for TableHeaderItem. @keywords table header item props */
 export type TableHeaderItemProps = TableHeaderItemPropsBasic & TableHeaderItemPropsToken;
 
-/** Default property values for table header item. @keywords defaults, table, header */
+/** Default values for TableHeaderItem properties. @keywords table header item defaults */
 export declare const defaultsTableHeaderItem: {
     align: string;
     alignVertical: string;

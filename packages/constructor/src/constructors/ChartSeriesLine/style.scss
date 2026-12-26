@@ -61,7 +61,7 @@
       }
     }
 
-    &--none {
+    &--empty {
       #{$this}__gradientStopStart {
         stop-opacity: 0.18;
       }
@@ -151,7 +151,7 @@
     }
 
     &:not(:last-child):nth-child(2n) {
-      visibility: var(--chart-overcrowded-visibility, visible);
+      visibility: var(--chart-dense-visibility, visible);
     }
 
     &:first-child,
@@ -161,20 +161,20 @@
     }
   }
 
-  &--dasharray {
+  &--dashed {
     @include ui.subclass('path') {
       stroke-dasharray: 0.5 5;
     }
   }
 
-  &--lineGhost {
+  &--mutedStroke {
     @include ui.subclass('path') {
       opacity: 0.24;
     }
   }
 
   &--variant {
-    &--mute {
+    &--muted {
       @include ui.initByCustom('gradientStopStart', 0.2);
       @include ui.initByCustom('gradientStopEnd', 0);
     }
@@ -185,7 +185,7 @@
       @include ui.initByCustom('gradientStopEnd', 0.45);
     }
 
-    &--onsubtle {
+    &--subtle {
       @include ui.initByCustom('lineShow', none);
       @include ui.initByCustom('pointShow', none);
       @include ui.initByCustom('gradientStopStart', 0.16);

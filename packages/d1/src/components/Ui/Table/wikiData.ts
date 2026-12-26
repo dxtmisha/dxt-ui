@@ -34,7 +34,12 @@ const propsNames: StorybookProps = [
   { name: 'tableItemAttrs', type: 'ConstrBind<TableItemProps>' },
   { name: 'tableItemColumnAttrs', type: 'Record<string, ConstrBind<TableItemProps>>' },
   { name: 'tableRecordAttrs', type: 'ConstrBind<TableRecordProps>' },
-  { name: 'tableRowAttrs', type: 'Record<string, ConstrBind<TableRecordProps>>' }
+  { name: 'tableRowAttrs', type: 'Record<string, ConstrBind<TableRecordProps>>' },
+  { name: 'virtualChunkSize', type: 'number' },
+  { name: 'virtualInitialCount', type: 'number' },
+  { name: 'virtualMinCount', type: 'number' },
+  { name: 'virtualOverscan', type: 'number' },
+  { name: 'virtualThreshold', type: 'number' }
   // :propsList [!] System label / Системная метка
 ]
 

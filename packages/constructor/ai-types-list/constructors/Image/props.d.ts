@@ -1,7 +1,5 @@
-// md5:ae9b09f859fda8a6d8db4c19a6964e47
-import type { TextPdfPropsInclude } from '../../types/textTypes';
-import type { ImageAttrs, ImageCoordinatorItem, ImagePicture, ImageUint8ArrayType } from './basicTypes';
-/** Image design token properties / Свойства дизайн-токенов изображения */
+// md5:ae9b09f859fda8a6d8db4c19a6964e47 true
+/** Image design token props: toggles for turn, disabled, hide, adaptivity, static mode, and fit size. @keywords image token turn disabled hide adaptive static size */
 type ImagePropsToken = {
     turn?: boolean;
     disabled?: boolean;
@@ -10,76 +8,47 @@ type ImagePropsToken = {
     static?: boolean;
     size?: 'auto' | 'contain' | 'cover';
 };
-/** Image source, layout and loading properties / Свойства источника, размещения и загрузки изображения */
+/** Image source, layout, and loading props. @keywords image props value url srcset picture alt lazy preload */
 export type ImagePropsBasic = {
-    /**
-     * Icon name, image or PDF URL, File, binary buffer, or null to clear; image:photo.png marks an explicit image path /
-     * Название иконки, URL изображения или PDF, File, бинарный буфер либо null для очистки; image:photo.png явно задаёт путь изображения
-     */
+    /** Icon name, image or PDF URL, File, binary buffer, or null to clear; "image:photo.png" forces an explicit image path. @keywords value source icon url file buffer clear */
     value?: string | File | ImageUint8ArrayType | null;
-    /** Image URL / URL изображения */
+    /** Image URL. @keywords url image link */
     url?: string;
-    /**
-     * Adaptive group (e.g. for different resolutions) /
-     * Группа адаптивности (например, для разных разрешений)
-     */
+    /** Adaptive group key used to pick resolution-specific assets. @keywords adaptive group resolution */
     adaptiveGroup?: string;
-    /** Always use adaptivity / Всегда использовать адаптивность */
+    /** Always apply adaptivity. @keywords adaptive always */
     adaptiveAlways?: boolean;
-    /** Image object width / Ширина объекта изображения */
+    /** Rendered image object width. @keywords object width size */
     objectWidth?: string | number;
-    /** Image object height / Высота объекта изображения */
+    /** Rendered image object height. @keywords object height size */
     objectHeight?: string | number;
-    /**
-     * Image coordinates (e.g. for cropping or positioning) /
-     * Координаты изображения (например, для обрезки или позиционирования)
-     */
+    /** Image coordinates used for cropping or positioning. @keywords coordinator coordinates crop position */
     coordinator?: ImageCoordinatorItem;
-    /** X position / Позиция по оси X */
+    /** Horizontal position. @keywords x position offset */
     x?: string | number;
-    /** Y position / Позиция по оси Y */
+    /** Vertical position. @keywords y position offset */
     y?: string | number;
-    /**
-     * Use <img> tag instead of background image /
-     * Использовать тег <img> вместо фонового изображения
-     */
+    /** Render an `<img>` tag instead of a background image. @keywords tagImg img background */
     tagImg?: boolean;
-    /**
-     * Image source set for different resolutions /
-     * Набор источников изображения для разных разрешений
-     */
+    /** Responsive source set: srcset string or map of resolution to source. @keywords srcset responsive resolution */
     srcset?: string | Record<string, string>;
-    /**
-     * Picture sources for different resolutions using <picture> tag.
-     * Warning: when passing an object, keys must be either only numbers or only strings with units /
-     * Источники для разных разрешений с использованием тега <picture>.
-     * Внимание: при передаче объекта ключи должны быть либо только числами, либо только строками с единицами измерения
-     */
+    /** `<picture>` sources per resolution. @warning Object keys must be all numbers or all unit strings. @keywords picture sources responsive media */
     picture?: ImagePicture;
-    /** Alt text / Текст alt */
+    /** Alternative text. @keywords alt text accessibility */
     alt?: string;
-    /** Lazy loading / Ленивая загрузка */
+    /** Enable lazy loading. @keywords lazy loading defer */
     lazy?: boolean;
-    /** Preload offset / Смещение для предзагрузки */
+    /** Preload distance before the image enters the viewport. @keywords preload offset distance */
     preloadOffset?: string;
-    /** Image fetch priority (low, high, auto) / Приоритет загрузки изображения (low, high, auto) */
+    /** Fetch priority hint: low, high, or auto. @keywords fetchPriority priority loading */
     fetchPriority?: ImageAttrs['fetchPriority'];
-    /** Image decoding hint (sync, async, auto) / Подсказка декодирования изображения (sync, async, auto) */
+    /** Decoding hint: sync, async, or auto. @keywords decoding async sync */
     decoding?: ImageAttrs['decoding'];
 } & TextPdfPropsInclude;
-/**
- * Type describing incoming properties.
- *
- * Тип, описывающий входящие свойства.
- */
+/** Incoming image properties. @keywords image props incoming */
 export type ImageProps = ImagePropsBasic & ImagePropsToken;
-/**
- * Default value for property.
- *
- * Значение по умолчанию для свойства.
- */
+/** Default values for image properties. @keywords defaults image adaptiveGroup preloadOffset */
 export declare const defaultsImage: {
     adaptiveGroup: string;
     preloadOffset: string;
 };
-export {};

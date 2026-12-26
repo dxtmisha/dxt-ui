@@ -47,12 +47,12 @@ export class ChartReferenceLine extends DesignLogicAbstract<
       parameters: () => [
         () => ({
           ...this.props,
-          showLabel: undefined
+          labelVisibility: undefined
         }),
         {
           getSeriesList: () => this.props.data
             ? [{
-                name: this.props.name ?? 'guideline',
+                name: this.props.name ?? 'reference',
                 label: this.props.label,
                 data: this.props.data,
                 type: 'reference',
@@ -181,7 +181,7 @@ export class ChartReferenceLine extends DesignLogicAbstract<
     }
 
     this.i('context').registerSeries({
-      name: this.props.name ?? 'guideline',
+      name: this.props.name ?? 'reference',
       label: this.props.label,
       data: this.props.data,
       type: 'reference',

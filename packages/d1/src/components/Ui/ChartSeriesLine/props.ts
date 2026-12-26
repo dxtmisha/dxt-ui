@@ -2,19 +2,20 @@ import { type ChartSeriesLinePropsBasic, defaultsChartSeriesLine } from '@dxtmis
 
 export const propsValues = {
   // :values [!] System label / Системная метка
-  variant: ['explicit', 'mute', 'ghost', 'onsubtle', 'solid'],
+  variant: ['default', 'muted', 'ghost', 'subtle', 'solid'],
   lineSize: ['sm', 'md', 'lg', 'xl'],
+  curve: ['smooth', 'linear'],
   palette: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black']
   // :values [!] System label / Системная метка
 }
 
 type PropsToken = {
   // :type [!] System label / Системная метка
-  variant?: 'explicit' | 'mute' | 'ghost' | 'onsubtle' | 'solid'
+  variant?: 'default' | 'muted' | 'ghost' | 'subtle' | 'solid'
   lineSize?: 'sm' | 'md' | 'lg' | 'xl'
-  dasharray?: boolean
-  lineGhost?: boolean
-  direct?: boolean
+  dashed?: boolean
+  mutedStroke?: boolean
+  curve?: 'smooth' | 'linear'
   palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black'
   // :type [!] System label / Системная метка
 }
@@ -31,8 +32,9 @@ export const defaults: Record<never, never> = {
   ...defaultsChartSeriesLine,
   ...{
     // :default [!] System label / Системная метка
-    variant: 'explicit',
-    lineSize: 'md'
+    variant: 'default',
+    lineSize: 'md',
+    curve: 'smooth'
     // :default [!] System label / Системная метка
   }
 }

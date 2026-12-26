@@ -1,13 +1,13 @@
 import { computedByLanguage } from '@dxtmisha/functional'
 
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
-import type { ChartReferenceLineRenderedItem } from './basicTypes'
+import type { ChartReferenceLineItem } from './basicTypes'
 import type { ChartReferenceLineProps } from './props'
 
 /**
- * Computes positioned horizontal guideline thresholds and badge labels.
+ * Computes positioned horizontal reference threshold lines and badge labels.
  *
- * Вычисляет позиционированные горизонтальные линии-направляющие и их подписи.
+ * Вычисляет позиционированные горизонтальные опорные линии и их подписи.
  */
 export class ChartReferenceLineItems {
   /**
@@ -22,16 +22,16 @@ export class ChartReferenceLineItems {
     protected readonly context: () => ChartContextInclude
   ) {}
 
-  /** Computed list of guideline render items / Вычисляемый список линий-направляющих */
-  readonly items = computedByLanguage<ChartReferenceLineRenderedItem[], ChartReferenceLineRenderedItem[]>(
+  /** Computed list of reference line render items / Вычисляемый список опорных линий */
+  readonly items = computedByLanguage<ChartReferenceLineItem[], ChartReferenceLineItem[]>(
     () => {
       const context = this.context()
       const points = this.props.data !== undefined
         ? context.toCoordinates(this.props.data)
-        : context.getSeriesByName(this.props.name ?? 'guideline')
+        : context.getSeriesByName(this.props.name ?? 'reference')
 
       return points.map((point, index) => ({
-        key: `${this.props.name ?? 'guideline'}-guideline-${index}`,
+        key: `${this.props.name ?? 'reference'}-reference-${index}`,
         percentY: point.percentY,
         label: this.props.showLabel !== false && point.label !== undefined && point.label !== null
           ? String(point.label)

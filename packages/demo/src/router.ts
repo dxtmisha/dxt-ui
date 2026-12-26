@@ -101,6 +101,7 @@ import DemoNavigationRailItemPage from './pages/components/DemoNavigationRailIte
 import DemoPagePage from './pages/components/DemoPagePage.vue'
 import DemoPageAreaPage from './pages/components/DemoPageAreaPage.vue'
 import DemoPaginationPage from './pages/components/DemoPaginationPage.vue'
+import DemoPanelPage from './pages/components/DemoPanelPage.vue'
 import DemoPlaceholderPage from './pages/components/DemoPlaceholderPage.vue'
 import DemoProgressPage from './pages/components/DemoProgressPage.vue'
 import DemoProgressBarPage from './pages/components/DemoProgressBarPage.vue'
@@ -626,6 +627,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-pagination',
     name: 'component-pagination',
     component: DemoPaginationPage
+  },
+  {
+    path: '/component-panel',
+    name: 'component-panel',
+    component: DemoPanelPage
   },
   {
     path: '/component-placeholder',

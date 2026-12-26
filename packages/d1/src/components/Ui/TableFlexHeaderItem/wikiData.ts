@@ -19,6 +19,7 @@ const propsNames: StorybookProps = [
   { name: 'iconSort', type: 'string | ConstrBind<IconProps>' },
   { name: 'iconTooltip', type: 'string | ConstrBind<IconProps>' },
   { name: 'index', type: 'string | number' },
+  { name: 'isFoot', type: 'boolean' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'keyItem', type: 'string' },
   { name: 'label', type: 'NumberOrString' },

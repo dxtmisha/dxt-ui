@@ -12,9 +12,9 @@ import {
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
+import { ChartSeriesBarConnectors } from './ChartSeriesBarConnectors'
 import { ChartSeriesBarItems } from './ChartSeriesBarItems'
 import { ChartSeriesBarLabels } from './ChartSeriesBarLabels'
-import { ChartSeriesBarStacked } from './ChartSeriesBarStacked'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { ChartSeriesBarProps } from './props'
@@ -22,14 +22,14 @@ import type { ChartSeriesBarComponents, ChartSeriesBarEmits, ChartSeriesBarSlots
 
 /** ChartSeriesBar dependency constructors type / Тип конструкторов зависимостей ChartSeriesBar */
 export type ChartSeriesBarConstructors = {
+  /** Connector trapezoid calculator constructor / Конструктор калькулятора соединительных трапеций */
+  connectors: typeof ChartSeriesBarConnectors
   /** Shared chart context resolver constructor / Конструктор резолвера общего контекста графика */
   context: typeof ChartContextInclude
   /** Bar geometry calculator constructor / Конструктор калькулятора геометрии столбцов */
   items: typeof ChartSeriesBarItems
   /** Bar labels calculator constructor / Конструктор калькулятора подписей столбцов */
   labels: typeof ChartSeriesBarLabels
-  /** Stacked ribbon calculator constructor / Конструктор калькулятора соединительных трапеций */
-  stacked: typeof ChartSeriesBarStacked
 }
 
 /**
@@ -49,6 +49,15 @@ export class ChartSeriesBar extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<ChartSeriesBarConstructors> = {
+    connectors: {
+      item: ChartSeriesBarConnectors,
+      canCreate: () => ChartSeriesBarConnectors.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('context'),
+        () => this.i('items')
+      ]
+    },
     context: {
       item: ChartContextInclude,
       parameters: () => [
@@ -76,15 +85,6 @@ export class ChartSeriesBar extends DesignLogicAbstract<
     },
     labels: {
       item: ChartSeriesBarLabels,
-      parameters: () => [
-        this.props,
-        () => this.i('context'),
-        () => this.i('items')
-      ]
-    },
-    stacked: {
-      item: ChartSeriesBarStacked,
-      canCreate: () => ChartSeriesBarStacked.is(this.props),
       parameters: () => [
         this.props,
         () => this.i('context'),
@@ -188,7 +188,7 @@ export class ChartSeriesBar extends DesignLogicAbstract<
 
     return {
       [this.naming.getStatusClass('direction', context.getDirection())]: true,
-      [this.naming.getStatusClass('colorLabel')]: this.props.colorLabel !== false,
+      [this.naming.getStatusClass('coloredLabel')]: this.props.coloredLabel !== false,
       ...ChartContextInclude.getPaletteClasses(this.naming.getDesign(), this.props.palette)
     }
   }
@@ -208,12 +208,12 @@ export class ChartSeriesBar extends DesignLogicAbstract<
       : (this.props.maxSize ?? '32px')
 
     return {
-      [this.naming.getStyle('factor')]: String(context.getFactor()),
+      [this.naming.getStyle('resolution')]: String(context.getResolution()),
       [this.naming.getStyle('padding')]: isAxisX ? context.getPaddingSizeX() : context.getPaddingSizeY(),
       [this.naming.getStyle('maxSize')]: maxSize,
-      [this.naming.getStyle('quantity')]: String(items.quantitySlots.value),
-      [this.naming.getStyle('seriesQuantity')]: String(this.props.groupBar ? 1 : items.quantitySeries.value),
-      [this.naming.getStyle('seriesPosition')]: String(this.props.groupBar ? 0 : items.seriesPosition.value)
+      [this.naming.getStyle('slotCount')]: String(items.slotCount.value),
+      [this.naming.getStyle('seriesCount')]: String(this.props.overlaid ? 1 : items.seriesCount.value),
+      [this.naming.getStyle('seriesPosition')]: String(this.props.overlaid ? 0 : items.seriesPosition.value)
     }
   }
 

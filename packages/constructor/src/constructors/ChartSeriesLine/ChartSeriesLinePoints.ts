@@ -25,30 +25,30 @@ export class ChartSeriesLinePoints {
     protected readonly path: () => ChartSeriesLinePath
   ) {}
 
-  /** Base circle radius scaled by resolution factor / Базовый радиус точки с учётом множителя */
-  readonly radius = computed<number>(() => 4 / this.context().getFactor())
+  /** Base circle radius scaled by resolution multiplier / Базовый радиус точки с учётом множителя разрешения */
+  readonly radius = computed<number>(() => 4 / this.context().getResolution())
 
-  /** Highlighted/focused circle radius scaled by resolution factor / Увеличенный радиус выделенной точки */
-  readonly focusRadius = computed<number>(() => 6 / this.context().getFactor())
+  /** Highlighted/focused circle radius scaled by resolution multiplier / Увеличенный радиус выделенной точки */
+  readonly focusRadius = computed<number>(() => 6 / this.context().getResolution())
 
-  /** Stroke width scaled by line size and resolution factor / Толщина обводки точки */
+  /** Stroke width scaled by line size and resolution multiplier / Толщина обводки точки */
   readonly strokeWidth = computed<number>(() => {
-    const factor = this.context().getFactor()
+    const resolution = this.context().getResolution()
 
     switch (this.props.lineSize) {
       case 'lg':
       case 'xl':
-        return 2.5 / factor
+        return 2.5 / resolution
       default:
-        return 1.5 / factor
+        return 1.5 / resolution
     }
   })
 
   /** Computed list of SVG point items / Вычисляемый список точек SVG */
   readonly items = computed<ChartSeriesLinePointItem[]>(() => {
-    const showMode = this.path().getShowPoint()
+    const visibilityMode = this.path().getPointVisibility()
 
-    if (showMode === 'none') {
+    if (visibilityMode === 'none') {
       return []
     }
 
@@ -63,37 +63,37 @@ export class ChartSeriesLinePoints {
       percentX: point.percentX,
       percentY: point.percentY,
       isFocus: activeFocus === index,
-      isVisible: this.isIndexVisible(index, list.length, showMode)
+      isVisible: this.isIndexVisible(index, list.length, visibilityMode)
     }))
   })
 
   /**
-   * Checks whether a point index is visible for the given show mode.
+   * Checks whether a point index is visible for the given visibility mode.
    *
    * Проверяет, видима ли точка с указанным индексом в текущем режиме отображения.
    * @param index point index / индекс точки
    * @param length total number of points / общее число точек
-   * @param showMode visibility mode / режим отображения
+   * @param visibilityMode visibility mode / режим отображения
    * @returns true if visible / true, если точка видима
    */
   protected isIndexVisible(
     index: number,
     length: number,
-    showMode: string
+    visibilityMode: string
   ): boolean {
-    if (showMode === 'all') {
+    if (visibilityMode === 'all') {
       return true
     }
 
-    if (showMode === 'edge') {
+    if (visibilityMode === 'edge') {
       return index === 0 || index === length - 1
     }
 
-    if (showMode === 'start') {
+    if (visibilityMode === 'start') {
       return index === 0
     }
 
-    if (showMode === 'end') {
+    if (visibilityMode === 'end') {
       return index === length - 1
     }
 

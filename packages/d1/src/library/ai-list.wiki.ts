@@ -101,6 +101,7 @@ import D1NavigationRailItem from '../../src/components/Ui/NavigationRailItem/D1N
 import D1Page from '../../src/components/Ui/Page/D1PageAiWiki.vue'
 import D1PageArea from '../../src/components/Ui/PageArea/D1PageAreaAiWiki.vue'
 import D1Pagination from '../../src/components/Ui/Pagination/D1PaginationAiWiki.vue'
+import D1Panel from '../../src/components/Ui/Panel/D1PanelAiWiki.vue'
 import D1Placeholder from '../../src/components/Ui/Placeholder/D1PlaceholderAiWiki.vue'
 import D1Progress from '../../src/components/Ui/Progress/D1ProgressAiWiki.vue'
 import D1ProgressBar from '../../src/components/Ui/ProgressBar/D1ProgressBarAiWiki.vue'
@@ -242,6 +243,7 @@ export const aiList: any[] = [
   D1Page,
   D1PageArea,
   D1Pagination,
+  D1Panel,
   D1Placeholder,
   D1Progress,
   D1ProgressBar,

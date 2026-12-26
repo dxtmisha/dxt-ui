@@ -21,7 +21,7 @@ export type ChartSeriesBarItem = {
   size: `${number}%`
   /** Numeric bar length percentage / Числовая процентная длина столбца */
   sizeNumber: number
-  /** Clipping inset in pixels for grouped overlapping bars / Величина обрезки в пикселях для сгруппированных столбцов */
+  /** Clipping inset in pixels for overlaid bars / Величина обрезки в пикселях для накладывающихся столбцов */
   clip: number
   /** Whether bar starts the group stack / Является ли столбец началом группы */
   isStart: boolean
@@ -38,8 +38,8 @@ export type ChartSeriesBarItem = {
 /** Array of computed bar items / Массив вычисленных столбцов */
 export type ChartSeriesBarList = ChartSeriesBarItem[]
 
-/** Trapezoid connector polygon metadata for stacked bar ribbons / Метаданные соединительной трапеции для накладывающихся столбцов */
-export type ChartSeriesBarStackedItem = {
+/** Trapezoid connector polygon metadata between adjacent bars / Метаданные соединительной трапеции между соседними столбцами */
+export type ChartSeriesBarConnectorItem = {
   /** Stable VNode key / Стабильный ключ VNode */
   key: string
   /** Full canvas polygon points / Точки полигона всей области */
@@ -66,7 +66,7 @@ export type ChartSeriesBarLabelItem = {
   isNegative: boolean
   /** Whether label is an edge priority label / Является ли подпись приоритетной краевой */
   priority: boolean
-  /** Whether label is visible under showLabel mode / Видима ли подпись согласно режиму showLabel */
+  /** Whether label is visible under labelVisibility mode / Видима ли подпись согласно режиму labelVisibility */
   isVisible: boolean
 }
 

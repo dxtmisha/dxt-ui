@@ -1,17 +1,17 @@
 import type {
   ChartDataList,
   ChartScalePropsInclude,
-  ChartShowMode
+  ChartVisibilityMode
 } from '../../types/chartTypes'
 
 /** ChartSeriesLine design token properties / Свойства дизайн-токенов ChartSeriesLine */
 type ChartSeriesLinePropsToken = {
   // :type [!] System label / Системная метка
-  variant?: 'explicit' | 'mute' | 'ghost' | 'onsubtle' | 'solid'
+  variant?: 'default' | 'muted' | 'ghost' | 'subtle' | 'solid'
   lineSize?: 'sm' | 'md' | 'lg' | 'xl'
-  dasharray?: boolean
-  lineGhost?: boolean
-  direct?: boolean
+  dashed?: boolean
+  mutedStroke?: boolean
+  curve?: 'smooth' | 'linear'
   // :type [!] System label / Системная метка
 }
 
@@ -28,17 +28,17 @@ export type ChartSeriesLinePropsBasic = ChartScalePropsInclude & {
   /** Start and end palette names for gradient stroke / Названия начальной и конечной палитр градиента линии */
   paletteGradient?: readonly [string, string]
   /** Render gradient area fill under the line / Отображать ли градиентную заливку под линией */
-  showBackground?: boolean
+  showArea?: boolean
   /** Point visibility mode / Режим отображения точек */
-  showPoint?: ChartShowMode
+  pointVisibility?: ChartVisibilityMode
   /** Value label visibility mode / Режим отображения подписей значений */
-  showLabel?: ChartShowMode
+  labelVisibility?: ChartVisibilityMode
   /** Focused point index override / Переопределение индекса сфокусированной точки */
   focusIndex?: number
   /** Baseline vertical/horizontal offset for empty line state / Смещение базовой линии для пустого состояния */
-  noneHeight?: number
+  emptyHeight?: number
   /** Side inset for empty line state / Боковой отступ для пустого состояния */
-  noneShift?: number
+  emptyInset?: number
 }
 
 /**
@@ -54,15 +54,16 @@ export type ChartSeriesLineProps = ChartSeriesLinePropsBasic & ChartSeriesLinePr
  * Значение по умолчанию для свойства.
  */
 export const defaultsChartSeriesLine = {
-  isSumX: undefined,
-  isSumY: undefined,
-  showBackground: true,
-  noneHeight: 28,
-  noneShift: 12,
+  stackedX: undefined,
+  stackedY: undefined,
+  showArea: true,
+  emptyHeight: 28,
+  emptyInset: 12,
   ...{
     // :default [!] System label / Системная метка
-    variant: 'explicit',
-    lineSize: 'md'
+    variant: 'default',
+    lineSize: 'md',
+    curve: 'smooth'
     // :default [!] System label / Системная метка
   }
 }

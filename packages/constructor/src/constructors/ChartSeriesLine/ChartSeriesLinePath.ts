@@ -3,7 +3,7 @@ import { computedByLanguage } from '@dxtmisha/functional'
 
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
 import { ChartMath } from '../../classes/Chart/ChartMath'
-import type { ChartCoordinateList, ChartShowMode } from '../../types/chartTypes'
+import type { ChartCoordinateList, ChartVisibilityMode } from '../../types/chartTypes'
 import type { ChartSeriesLineProps } from './props'
 
 /**
@@ -44,23 +44,23 @@ export class ChartSeriesLinePath {
   /** SVG viewBox attribute string / Строка атрибута SVG viewBox */
   readonly viewBox = computed<string>(() => this.context().getViewBox())
 
-  /** Effective SVG stroke width scaled by resolution factor / Эффективная толщина обводки SVG с учётом множителя */
+  /** Effective SVG stroke width scaled by resolution multiplier / Эффективная толщина обводки SVG с учётом множителя разрешения */
   readonly strokeWidth = computed<number>(() => {
-    const factor = this.context().getFactor()
+    const resolution = this.context().getResolution()
 
     switch (this.props.lineSize) {
       case 'sm':
-        return 1 / factor
+        return 1 / resolution
       case 'lg':
-        return 2.5 / factor
+        return 2.5 / resolution
       case 'xl':
-        return 4 / factor
+        return 4 / resolution
       default:
-        return 1.5 / factor
+        return 1.5 / resolution
     }
   })
 
-  /** SVG path `d` attribute for the main line (Bezier or straight) / Атрибут `d` SVG-пути основной линии (Безье или прямая) */
+  /** SVG path `d` attribute for the main line (smooth Bezier or linear) / Атрибут `d` SVG-пути основной линии (Безье или ломаная) */
   readonly linePath = computed<string>(() => {
     const list = this.points.value
     const context = this.context()
@@ -71,7 +71,7 @@ export class ChartSeriesLinePath {
       list.forEach((item, index) => {
         if (index === 0) {
           segments.push(`M${item.valueX},${item.valueY}`)
-        } else if (this.props.direct) {
+        } else if (this.props.curve === 'linear') {
           segments.push(`L${item.valueX},${item.valueY}`)
         } else {
           const previous = list[index - 1]
@@ -89,30 +89,30 @@ export class ChartSeriesLinePath {
       return segments.join(' ')
     }
 
-    const noneHeight = this.props.noneHeight ?? 28
-    const noneShift = this.props.noneShift ?? 12
+    const emptyHeight = this.props.emptyHeight ?? 28
+    const emptyInset = this.props.emptyInset ?? 12
     const width = context.getWidth()
     const height = context.getHeight()
 
     if (context.getDirection() === 'x') {
-      const positionY = height - noneHeight
+      const positionY = height - emptyHeight
 
-      return `M${noneShift},${positionY} L${width - noneShift},${positionY}`
+      return `M${emptyInset},${positionY} L${width - emptyInset},${positionY}`
     }
 
-    return `M${noneHeight},${noneShift} L${noneHeight},${height - noneShift}`
+    return `M${emptyHeight},${emptyInset} L${emptyHeight},${height - emptyInset}`
   })
 
   /** SVG path `d` attribute for the filled area beneath the line / Атрибут `d` SVG-пути для залитой области под линией */
   readonly areaPath = computed<string | undefined>(() => {
-    if (this.props.showBackground === false) {
+    if (this.props.showArea === false) {
       return undefined
     }
 
     const list = this.points.value
     const context = this.context()
     const line = this.linePath.value
-    const noneShift = this.props.noneShift ?? 12
+    const emptyInset = this.props.emptyInset ?? 12
 
     if (list.length > 0) {
       if (context.getDirection() === 'x') {
@@ -123,10 +123,10 @@ export class ChartSeriesLinePath {
     }
 
     if (context.getDirection() === 'x') {
-      return `${line} V${context.getHeight()} H${noneShift} Z`
+      return `${line} V${context.getHeight()} H${emptyInset} Z`
     }
 
-    return `${line} H0 V${noneShift} Z`
+    return `${line} H0 V${emptyInset} Z`
   })
 
   /**
@@ -135,8 +135,8 @@ export class ChartSeriesLinePath {
    * Определяет итоговый режим отображения точек.
    * @returns visibility mode / режим отображения
    */
-  getShowPoint(): ChartShowMode {
-    return this.props.showPoint ?? this.context().getShowItemPoint() ?? 'all'
+  getPointVisibility(): ChartVisibilityMode {
+    return this.props.pointVisibility ?? this.context().getPointVisibility() ?? 'all'
   }
 
   /**
@@ -145,7 +145,7 @@ export class ChartSeriesLinePath {
    * Определяет итоговый режим отображения подписей.
    * @returns visibility mode / режим отображения
    */
-  getShowLabel(): ChartShowMode {
-    return this.props.showLabel ?? this.context().getShowItemLabel() ?? 'all'
+  getLabelVisibility(): ChartVisibilityMode {
+    return this.props.labelVisibility ?? this.context().getLabelVisibility() ?? 'all'
   }
 }

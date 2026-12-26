@@ -7,7 +7,10 @@ const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'disabled', type: 'boolean' },
   { name: 'divider', type: 'boolean' },
-  { name: 'open', type: 'boolean' }
+  { name: 'open', type: 'boolean' },
+  { name: 'roleBody', type: 'string' },
+  { name: 'roleHead', type: 'string' },
+  { name: 'tagBody', type: 'string' }
   // :propsList [!] System label / Системная метка
 ]
 

@@ -186,21 +186,21 @@ export class ChartDesign<
       if (entry.resolvedType === 'bar') {
         rendered = this.item.callInstance(
           'chartSeriesBar',
-          include => include.renderItem(entry, this.props.itemAttrs, {
-            showLabel: this.props.showItemLabel
+          include => include.renderItem(entry, this.props.seriesAttrs, {
+            labelVisibility: this.props.labelVisibility
           })
         )
       } else if (entry.resolvedType === 'reference') {
         rendered = this.item.callInstance(
           'chartReferenceLine',
-          include => include.renderItem(entry, this.props.itemAttrs)
+          include => include.renderItem(entry, this.props.seriesAttrs)
         )
       } else {
         rendered = this.item.callInstance(
           'chartSeriesLine',
-          include => include.renderItem(entry, this.props.itemAttrs, {
-            showLabel: this.props.showItemLabel,
-            showPoint: this.props.showItemPoint
+          include => include.renderItem(entry, this.props.seriesAttrs, {
+            labelVisibility: this.props.labelVisibility,
+            pointVisibility: this.props.pointVisibility
           })
         )
       }
@@ -271,7 +271,7 @@ export class ChartDesign<
 
     if (this.slots?.legend) {
       this.initSlot('legend', content, {})
-    } else if (this.props.legend) {
+    } else if (this.props.showLegend) {
       content.push(...this.item.callInstanceArray('chartLegend', item => item.render()))
     }
 

@@ -7,8 +7,8 @@ export const propsValues = {
 
 type PropsToken = {
   // :type [!] System label / Системная метка
-  dasharray?: boolean
-  directionLineLower?: boolean
+  dashed?: boolean
+  showBaseline?: boolean
   // :type [!] System label / Системная метка
 }
 

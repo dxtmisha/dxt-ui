@@ -1,39 +1,47 @@
-// md5:c14ba2ccb0095f468df59b9572ca4d2d true
-import type { ConstrBind, ListRecord, NumberOrString } from '@dxtmisha/functional';
+// md5:6cbde97be1c3599b327e9c407d0c540a true
 type SliderPropsToken = {
     selected?: boolean;
     disabled?: boolean;
     vertical?: boolean;
 };
-/** Slider component properties. @keywords slider, props, range, marks */
-export type SliderPropsBasic = ModelProps<SliderValueProp, SliderValueType> & FieldStepProps & EnabledProps & SkeletonPropsInclude & {
-    /** Input field name */
+/** Basic properties for Slider component. @keywords slider props values range marks vertical */
+export type SliderPropsBasic = ModelProps<SliderValueProp, SliderValueType> & FieldStepProps & EnabledProps & SkeletonPropsInclude & TextMaxPropsInclude & TextMinPropsInclude & {
+    /** Accessible name of the thumb / Доступное имя ползунка в режиме диапазона. */
+    ariaLabel?: string;
+    /** ID of the element labelling the thumb. */
+    ariaLabelledby?: string;
+    /** ID of the element describing the thumb. */
+    ariaDescribedby?: string;
+    /** Marks the thumb value as invalid. */
+    ariaInvalid?: boolean;
+    /** Name of the input field. */
     name?: string;
-    /** Current value or range */
+    /** Current value or range. */
     value?: SliderValueProp;
-    /** List of marks or tick values */
+    /** List of marks or tick values. */
     marks?: ListRecord<SliderMarkItem> | number[];
-    /** Snap thumb to nearest mark */
+    /** Magnetize thumb position to nearest mark, min or max. */
     magnet?: boolean;
-    /** Property key for label text */
+    /** Property key for text label. */
     keyLabel?: string;
-    /** Property key for mark value */
+    /** Property key for value. */
     keyValue?: string;
-    /** Required input state */
+    /** Required state. */
     required?: boolean;
-    /** Range selection mode with two thumbs */
+    /** Range selection mode with two thumbs. */
     multiple?: boolean;
-    /** Minimum distance between thumbs in range mode */
+    /** Minimum required distance between thumbs in range mode. */
     minimumDistance?: NumberOrString;
-    /** Vertical orientation */
+    /** Vertical layout orientation. */
     vertical?: boolean;
-    /** Show value label on thumb */
+    /** Show thumb value label element. */
     showThumbLabel?: boolean;
-    /** Additional attributes for input element */
+    /** Additional attributes for the input element. */
     inputAttrs?: ConstrBind<Partial<HTMLInputElement>>;
 };
+/** Incoming Slider properties. @keywords slider props incoming */
 export type SliderProps = SliderPropsBasic & SliderPropsToken;
-/** Default property values for Slider. @keywords slider, defaults */
+/** Default Slider property values. @keywords slider defaults */
 export declare const defaultsSlider: {
     keyLabel: string;
     keyValue: string;
@@ -43,3 +51,4 @@ export declare const defaultsSlider: {
     minimumDistance: number;
     showThumbLabel: boolean;
 };
+export {};

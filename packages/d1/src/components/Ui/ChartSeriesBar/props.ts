@@ -2,17 +2,17 @@ import { type ChartSeriesBarPropsBasic, defaultsChartSeriesBar } from '@dxtmisha
 
 export const propsValues = {
   // :values [!] System label / Системная метка
-  variant: ['solid', 'onsubtle'],
+  variant: ['solid', 'subtle'],
   palette: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black']
   // :values [!] System label / Системная метка
 }
 
 type PropsToken = {
   // :type [!] System label / Системная метка
-  variant?: 'solid' | 'onsubtle'
-  isStacked?: boolean
-  groupBar?: boolean
-  parry?: boolean
+  variant?: 'solid' | 'subtle'
+  showConnectors?: boolean
+  overlaid?: boolean
+  floating?: boolean
   palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black'
   // :type [!] System label / Системная метка
 }

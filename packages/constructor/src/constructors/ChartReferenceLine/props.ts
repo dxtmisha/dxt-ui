@@ -33,8 +33,8 @@ export type ChartReferenceLineProps = ChartReferenceLinePropsBasic & ChartRefere
  * Значение по умолчанию для свойства.
  */
 export const defaultsChartReferenceLine = {
-  isSumX: undefined,
-  isSumY: undefined,
+  stackedX: undefined,
+  stackedY: undefined,
   showLabel: true,
   ...{
     // :default [!] System label / Системная метка

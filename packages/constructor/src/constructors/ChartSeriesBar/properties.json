@@ -11,7 +11,7 @@
   "borderRadius": {
     "_type": "var"
   },
-  "parryInset": {
+  "floatingInset": {
     "_type": "var"
   },
   "labelBackground": {
@@ -31,16 +31,16 @@
   },
   "#svg": {},
   "#item": {},
-  "#stacked": {},
-  "#stackedItem": {},
+  "#connectors": {},
+  "#connector": {},
   "#labels": {},
   "#label": {},
   "~variant": {
     "~solid": {},
-    "~onsubtle": {},
+    "~subtle": {},
     "_default": "solid"
   },
-  "~isStacked": {},
-  "~groupBar": {},
-  "~parry": {}
+  "~showConnectors": {},
+  "~overlaid": {},
+  "~floating": {}
 }

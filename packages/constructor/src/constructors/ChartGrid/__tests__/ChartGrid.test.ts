@@ -23,11 +23,11 @@ describe('ChartGrid (Integration)', () => {
     const props = reactive<ChartGridProps>({
       width: 200,
       height: 100,
-      factor: 1,
-      lineX: 3,
-      lineY: 2,
-      dasharray: false,
-      directionLineLower: true
+      resolution: 1,
+      tickCountX: 3,
+      tickCountY: 2,
+      dashed: false,
+      showBaseline: true
     })
 
     const app = createApp(defineComponent({
@@ -52,15 +52,15 @@ describe('ChartGrid (Integration)', () => {
     const root = host.querySelector('.d1-chartGrid') as HTMLDivElement
     expect(root).not.toBeNull()
     expect(root.getAttribute('aria-hidden')).toBe('true')
-    expect(root.classList.contains('d1-chartGrid--directionLineLower')).toBe(true)
-    expect(root.classList.contains('d1-chartGrid--dasharray')).toBe(false)
+    expect(root.classList.contains('d1-chartGrid--showBaseline')).toBe(true)
+    expect(root.classList.contains('d1-chartGrid--dashed')).toBe(false)
     expect(host.querySelectorAll('line')).toHaveLength(5)
 
-    props.dasharray = true
-    props.directionLine = 'y'
+    props.dashed = true
+    props.gridVisibility = 'y'
     await nextTick()
 
-    expect(root.classList.contains('d1-chartGrid--dasharray')).toBe(true)
+    expect(root.classList.contains('d1-chartGrid--dashed')).toBe(true)
     expect(host.querySelectorAll('line')).toHaveLength(2)
   })
 })

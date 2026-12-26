@@ -1,0 +1,30 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Panel` component is a plain padded container for any content.
+
+It renders a single root element and projects the default slot straight into it, without wrappers. Paddings come from design tokens, and the arrangement of the content stays with the caller.
+
+**Key features:**
+
+- **Free content:** Anything can be placed into the default slot
+- **Token paddings:** Horizontal and vertical paddings are set by CSS variables
+- **Semantic root:** The `tag` prop changes the root element
+
+**Common use cases:**
+
+- Toolbar and tab rows
+- Header or footer of a side pane
+- A padded area around a search field or filters
+
+<Source
+    code={`
+<template>
+  <Panel divider>
+    <input type="search" aria-label="Filter"/>
+  </Panel>
+</template>
+  `}
+    language="html"
+/>
+
+> Panel gives content a consistent padding without dictating what the content is.

@@ -31,7 +31,7 @@ const showSeriesB = ref<boolean>(true)
 const direction = ref<ChartAxisDirection>('x')
 const isCompact = ref<boolean>(false)
 const isDisabled = ref<boolean>(false)
-const isDasharray = ref<boolean>(false)
+const isDashed = ref<boolean>(false)
 const isGroupTooltip = ref<boolean>(true)
 const useUpdatedData = ref<boolean>(false)
 
@@ -45,7 +45,7 @@ const recordEvent = (name: string, payload: unknown): void => {
 }
 
 const onFocusEvent = (focusItem: ChartFocusItem | undefined): void => {
-  recordEvent('focus', focusItem ?? null)
+  recordEvent('focusChange', focusItem ?? null)
 }
 
 const onLegendSelect = (legendItem: ChartLegendItem): void => {
@@ -57,7 +57,7 @@ const onResetPlayground = (): void => {
   direction.value = 'x'
   isCompact.value = false
   isDisabled.value = false
-  isDasharray.value = false
+  isDashed.value = false
   isGroupTooltip.value = true
   useUpdatedData.value = false
   chartRef.value?.clearFocus()
@@ -69,9 +69,9 @@ const onUpdateSize = (): void => {
   exposeOutput.value = 'updateSize() called'
 }
 
-const onResetOverlap = (): void => {
-  chartRef.value?.resetOverlap()
-  exposeOutput.value = 'resetOverlap() called'
+const onUpdateOverlap = (): void => {
+  chartRef.value?.updateOverlap()
+  exposeOutput.value = 'updateOverlap() called'
 }
 
 const onReadFocus = (): void => {
@@ -116,11 +116,11 @@ const onClearFocus = (): void => {
         @click="isDisabled = !isDisabled"
       />
       <D1Button
-        data-testid="demo-chart-toggle-dasharray"
+        data-testid="demo-chart-toggle-dashed"
         size="sm"
         outline
-        :label="`Dasharray: ${isDasharray ? 'ON' : 'OFF'}`"
-        @click="isDasharray = !isDasharray"
+        :label="`Dashed: ${isDashed ? 'ON' : 'OFF'}`"
+        @click="isDashed = !isDashed"
       />
       <D1Button
         data-testid="demo-chart-toggle-group-tooltip"
@@ -153,11 +153,11 @@ const onClearFocus = (): void => {
         @click="onUpdateSize"
       />
       <D1Button
-        data-testid="demo-chart-expose-reset-overlap"
+        data-testid="demo-chart-expose-update-overlap"
         size="sm"
         outline
-        label="resetOverlap()"
-        @click="onResetOverlap"
+        label="updateOverlap()"
+        @click="onUpdateOverlap"
       />
       <D1Button
         data-testid="demo-chart-expose-get-focus"
@@ -181,16 +181,16 @@ const onClearFocus = (): void => {
       :direction="direction"
       :compact="isCompact"
       :disabled="isDisabled"
-      :dasharray="isDasharray"
+      :dashed="isDashed"
       :group-tooltip="isGroupTooltip"
-      :grid-line="chartGridLinesFull"
-      :line-x="0"
-      legend
-      @focus="onFocusEvent"
+      :grid-lines="chartGridLinesFull"
+      :tick-count-x="0"
+      show-legend
+      @focus-change="onFocusEvent"
       @legend-select="onLegendSelect"
     >
       <template #grid>
-        <D1ChartGrid :dasharray="isDasharray"/>
+        <D1ChartGrid :dashed="isDashed"/>
       </template>
       <D1ChartSeriesBar
         v-if="showSeriesB"
@@ -235,11 +235,11 @@ const onClearFocus = (): void => {
       data-testid="demo-chart-prop-override"
       aria-label="Chart with child grid overriding solid grid context to dashed without bottom border"
       :data="[{ name: 'override', label: 'Revenue', palette: 'blue', data: chartCompactData }]"
-      :dasharray="false"
-      direction-line-lower
+      :dashed="false"
+      show-baseline
     >
       <template #grid>
-        <D1ChartGrid dasharray :direction-line-lower="false"/>
+        <D1ChartGrid dashed :show-baseline="false"/>
       </template>
     </D1Chart>
   </D1Group>
@@ -252,9 +252,9 @@ const onClearFocus = (): void => {
             data-testid="demo-chart-standalone-grid"
             :width="320"
             :height="200"
-            :line-x="4"
-            :line-y="4"
-            dasharray
+            :tick-count-x="4"
+            :tick-count-y="4"
+            dashed
           />
           <D1ChartSeriesLine
             data-testid="demo-chart-standalone-line"
@@ -271,8 +271,8 @@ const onClearFocus = (): void => {
           <D1ChartGrid
             :width="320"
             :height="200"
-            :line-x="4"
-            :line-y="4"
+            :tick-count-x="4"
+            :tick-count-y="4"
           />
           <D1ChartSeriesBar
             data-testid="demo-chart-standalone-bar"

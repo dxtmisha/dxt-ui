@@ -70,14 +70,14 @@ export class ChartSeriesBarDesign<
   }
 
   /**
-   * Renders SVG bars and optional stacked connector ribbons.
+   * Renders SVG bars and optional connector ribbons.
    *
    * Рендерит SVG-столбцы и необязательные соединительные ленты.
    * @returns SVG VNode array / массив SVG VNode
    */
   readonly renderSvg = (): VNode[] => {
     const context = this.item.i('context')
-    const bars = this.item.i('items').bars.value
+    const bars = this.item.i('items').items.value
     const itemClass = this.classes?.value.item
     const styleX = this.naming.getStyle('x')
     const styleY = this.naming.getStyle('y')
@@ -106,28 +106,28 @@ export class ChartSeriesBarDesign<
       }
     }))
 
-    const stackedItems = this.item.callInstanceArray('stacked', item => item.list.value)
+    const connectors = this.item.callInstanceArray('connectors', item => item.items.value)
 
-    if (stackedItems.length > 0) {
-      const stackedItemClass = this.classes?.value.stackedItem
-      const styleStackedClip = this.naming.getStyle('stackedClip')
+    if (connectors.length > 0) {
+      const connectorClass = this.classes?.value.connector
+      const styleConnectorClip = this.naming.getStyle('connectorClip')
 
       children.push(
         h(
           'g',
-          { class: this.classes?.value.stacked },
-          stackedItems.map(stacked => h('polygon', {
-            key: stacked.key,
-            class: stackedItemClass
+          { class: this.classes?.value.connectors },
+          connectors.map(connector => h('polygon', {
+            key: connector.key,
+            class: connectorClass
               ? {
-                  [stackedItemClass]: true,
-                  [`${stackedItemClass}--start`]: stacked.isStart,
-                  [`${stackedItemClass}--end`]: stacked.isEnd
+                  [connectorClass]: true,
+                  [`${connectorClass}--start`]: connector.isStart,
+                  [`${connectorClass}--end`]: connector.isEnd
                 }
               : undefined,
-            points: stacked.points,
+            points: connector.points,
             style: {
-              [styleStackedClip]: stacked.clip
+              [styleConnectorClip]: connector.clip
             }
           }))
         )
@@ -154,7 +154,7 @@ export class ChartSeriesBarDesign<
    * @returns labels VNode array / массив VNode подписей
    */
   readonly renderLabels = (): VNode[] => {
-    const items = this.item.i('labels').list.value.filter(label => label.isVisible)
+    const items = this.item.i('labels').items.value.filter(label => label.isVisible)
 
     if (items.length === 0) {
       return []
@@ -214,8 +214,8 @@ export class ChartSeriesBarDesign<
         // :classes [!] System label / Системная метка
         svg: this.naming.getSubClass('svg'),
         item: this.naming.getSubClass('item'),
-        stacked: this.naming.getSubClass('stacked'),
-        stackedItem: this.naming.getSubClass('stackedItem'),
+        connectors: this.naming.getSubClass('connectors'),
+        connector: this.naming.getSubClass('connector'),
         labels: this.naming.getSubClass('labels'),
         label: this.naming.getSubClass('label')
         // :classes [!] System label / Системная метка

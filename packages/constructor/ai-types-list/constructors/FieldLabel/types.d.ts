@@ -1,8 +1,7 @@
-// md5:31f07730c3d8d2daaae33449f6aaec7d true
-import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional';
+// md5:9d75f1752338544b4f307e60564b1b66 true
 export type FieldLabelComponents = FieldCounterComponentInclude & ProgressComponentInclude;
 export type FieldLabelEmits = {};
-export interface FieldLabelExpose extends ConstrExpose<HTMLLabelElement, object> {}
+export interface FieldLabelExpose extends ConstrExpose<HTMLDivElement, object> {}
 export interface FieldLabelSlots extends LabelAlternativeSlots {}
 export type FieldLabelClasses = {
     main: ConstrClass;

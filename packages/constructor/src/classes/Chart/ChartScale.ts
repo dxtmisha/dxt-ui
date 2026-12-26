@@ -26,8 +26,8 @@ export type ChartScaleOptions = {
   getSeriesList?: () => ChartSeriesList
   /** Default axis direction when props.direction is omitted / Направление оси по умолчанию */
   defaultDirection?: ChartAxisDirection
-  /** Default scaling factor when props.factor is omitted / Множитель масштабирования по умолчанию */
-  defaultFactor?: number
+  /** Default scaling resolution when props.resolution is omitted / Множитель разрешения по умолчанию */
+  defaultResolution?: number
   /** Default horizontal padding percentage / Горизонтальный отступ по умолчанию */
   defaultPaddingX?: number
   /** Default vertical padding percentage / Вертикальный отступ по умолчанию */
@@ -35,9 +35,9 @@ export type ChartScaleOptions = {
   /** Default top padding percentage / Верхний отступ по умолчанию */
   defaultPaddingTop?: number
   /** Default number of X ticks / Количество делений по оси X по умолчанию */
-  defaultLineX?: number
+  defaultTickCountX?: number
   /** Default number of Y ticks / Количество делений по оси Y по умолчанию */
-  defaultLineY?: number
+  defaultTickCountY?: number
 }
 
 /**
@@ -65,16 +65,16 @@ export class ChartScale {
     return this.props().direction ?? this.options.defaultDirection ?? 'x'
   })
 
-  /** Whether cumulative sum mode is active for the primary axis / Активен ли накопительный режим для основной оси */
-  readonly isSum = computed<boolean>(() => {
+  /** Whether cumulative stacking mode is active for the primary axis / Активен ли накопительный режим для основной оси */
+  readonly isStacked = computed<boolean>(() => {
     const properties = this.props()
 
-    return Boolean(this.direction.value === 'x' ? properties.isSumX : properties.isSumY)
+    return Boolean(this.direction.value === 'x' ? properties.stackedX : properties.stackedY)
   })
 
-  /** Effective positive scaling factor / Эффективный положительный множитель масштабирования */
-  readonly factor = computed<number>(() => {
-    return ChartMath.sanitizeFactor(this.props().factor, this.options.defaultFactor ?? 1)
+  /** Effective positive scaling resolution / Эффективный положительный множитель разрешения */
+  readonly resolution = computed<number>(() => {
+    return ChartMath.sanitizeResolution(this.props().resolution, this.options.defaultResolution ?? 1)
   })
 
   /** Canvas width in SVG viewBox units / Ширина области графика в единицах SVG viewBox */
@@ -82,7 +82,7 @@ export class ChartScale {
     const rawWidth = this.options.getRawWidth?.() ?? this.props().width ?? 0
 
     return Number.isFinite(rawWidth) && rawWidth > 0
-      ? rawWidth / this.factor.value
+      ? rawWidth / this.resolution.value
       : 0
   })
 
@@ -91,7 +91,7 @@ export class ChartScale {
     const rawHeight = this.options.getRawHeight?.() ?? this.props().height ?? 0
 
     return Number.isFinite(rawHeight) && rawHeight > 0
-      ? rawHeight / this.factor.value
+      ? rawHeight / this.resolution.value
       : 0
   })
 
@@ -126,8 +126,8 @@ export class ChartScale {
   })
 
   /** Number of tick intervals along X axis / Количество интервалов делений по оси X */
-  readonly lineX = computed<number>(() => {
-    const count = this.props().lineX ?? this.options.defaultLineX ?? 0
+  readonly tickCountX = computed<number>(() => {
+    const count = this.props().tickCountX ?? this.options.defaultTickCountX ?? 0
 
     return typeof count === 'number' && Number.isFinite(count) && count > 1
       ? Math.floor(count) - 1
@@ -135,8 +135,8 @@ export class ChartScale {
   })
 
   /** Number of tick intervals along Y axis / Количество интервалов делений по оси Y */
-  readonly lineY = computed<number>(() => {
-    const count = this.props().lineY ?? this.options.defaultLineY ?? 0
+  readonly tickCountY = computed<number>(() => {
+    const count = this.props().tickCountY ?? this.options.defaultTickCountY ?? 0
 
     return typeof count === 'number' && Number.isFinite(count) && count > 1
       ? Math.floor(count) - 1
@@ -144,68 +144,68 @@ export class ChartScale {
   })
 
   /** Minimum X-axis scale bound / Минимальная граница шкалы по оси X */
-  readonly minValueX = computed<number>(() => {
-    return this.resolveMinBound('x', this.props().minValueX)
+  readonly minX = computed<number>(() => {
+    return this.resolveMinBound('x', this.props().minX)
   })
 
   /** Maximum X-axis scale bound / Максимальная граница шкалы по оси X */
-  readonly maxValueX = computed<number>(() => {
+  readonly maxX = computed<number>(() => {
     return this.resolveMaxBound(
       'x',
-      this.props().maxValueX,
-      this.minValueX.value,
-      this.lineX.value,
-      Boolean(this.props().isSumY),
+      this.props().maxX,
+      this.minX.value,
+      this.tickCountX.value,
+      Boolean(this.props().stackedY),
       'y'
     )
   })
 
   /** Minimum Y-axis scale bound / Минимальная граница шкалы по оси Y */
-  readonly minValueY = computed<number>(() => {
-    return this.resolveMinBound('y', this.props().minValueY)
+  readonly minY = computed<number>(() => {
+    return this.resolveMinBound('y', this.props().minY)
   })
 
   /** Maximum Y-axis scale bound / Максимальная граница шкалы по оси Y */
-  readonly maxValueY = computed<number>(() => {
+  readonly maxY = computed<number>(() => {
     return this.resolveMaxBound(
       'y',
-      this.props().maxValueY,
-      this.minValueY.value,
-      this.lineY.value,
-      Boolean(this.props().isSumX),
+      this.props().maxY,
+      this.minY.value,
+      this.tickCountY.value,
+      Boolean(this.props().stackedX),
       'x'
     )
   })
 
   /** Minimum bound along the primary value axis / Минимальная граница по основной оси значений */
-  readonly minValueByAxis = computed<number>(() => {
-    return this.direction.value === 'x' ? this.minValueY.value : this.minValueX.value
+  readonly minByAxis = computed<number>(() => {
+    return this.direction.value === 'x' ? this.minY.value : this.minX.value
   })
 
   /** Maximum bound along the primary value axis / Максимальная граница по основной оси значений */
-  readonly maxValueByAxis = computed<number>(() => {
-    return this.direction.value === 'x' ? this.maxValueY.value : this.maxValueX.value
+  readonly maxByAxis = computed<number>(() => {
+    return this.direction.value === 'x' ? this.maxY.value : this.maxX.value
   })
 
   /** Percentage step per unit along X axis / Процентный шаг на единицу по оси X */
   readonly stepX = computed<number>(() => {
     return ChartMath.getPaddingFactor(this.paddingX.value)
-      * getStepPercent(this.minValueX.value, this.maxValueX.value)
+      * getStepPercent(this.minX.value, this.maxX.value)
   })
 
   /** Percentage step per unit along Y axis / Процентный шаг на единицу по оси Y */
   readonly stepY = computed<number>(() => {
     return ChartMath.getPaddingFactor(this.paddingY.value)
-      * getStepPercent(this.minValueY.value, this.maxValueY.value)
+      * getStepPercent(this.minY.value, this.maxY.value)
   })
 
   /** Locale-aware auto-generated ticks along X axis / Автоматические локализованные деления по оси X */
   readonly tickListX = computedByLanguage<ChartTickItem[], ChartTickItem[]>(
     () => this.buildTickList(
       'x',
-      this.lineX.value,
-      this.minValueX.value,
-      this.maxValueX.value,
+      this.tickCountX.value,
+      this.minX.value,
+      this.maxX.value,
       this.paddingX.value,
       this.paddingTop.value
     ),
@@ -216,9 +216,9 @@ export class ChartScale {
   readonly tickListY = computedByLanguage<ChartTickItem[], ChartTickItem[]>(
     () => this.buildTickList(
       'y',
-      this.lineY.value,
-      this.minValueY.value,
-      this.maxValueY.value,
+      this.tickCountY.value,
+      this.minY.value,
+      this.maxY.value,
       this.paddingY.value,
       this.paddingTop.value
     ),
@@ -233,11 +233,11 @@ export class ChartScale {
    * @returns percentage along X axis / процент по оси X
    */
   getPercentX(value: number): number {
-    if (this.minValueX.value === this.maxValueX.value) {
+    if (this.minX.value === this.maxX.value) {
       return 50
     }
 
-    return this.paddingX.value + this.stepX.value * (value - this.minValueX.value)
+    return this.paddingX.value + this.stepX.value * (value - this.minX.value)
   }
 
   /**
@@ -248,11 +248,11 @@ export class ChartScale {
    * @returns percentage along Y axis / процент по оси Y
    */
   getPercentY(value: number): number {
-    if (this.minValueY.value === this.maxValueY.value) {
+    if (this.minY.value === this.maxY.value) {
       return 50
     }
 
-    return 100 - ((this.paddingY.value - this.paddingTop.value) + this.stepY.value * (value - this.minValueY.value))
+    return 100 - ((this.paddingY.value - this.paddingTop.value) + this.stepY.value * (value - this.minY.value))
   }
 
   /**
@@ -429,7 +429,7 @@ export class ChartScale {
       return explicitValue
     }
 
-    const gridBound = this.findGridBound(axis, 'min', this.props().gridLine)
+    const gridBound = this.findGridBound(axis, 'min', this.props().gridLines)
 
     if (gridBound !== undefined) {
       return ChartMath.getRoundStep(gridBound, true)
@@ -469,7 +469,7 @@ export class ChartScale {
       return explicitValue
     }
 
-    const gridBound = this.findGridBound(axis, 'max', this.props().gridLine)
+    const gridBound = this.findGridBound(axis, 'max', this.props().gridLines)
 
     if (gridBound !== undefined) {
       return ChartMath.getRoundStep(gridBound)
@@ -497,21 +497,21 @@ export class ChartScale {
    * Находит минимальную или максимальную числовую границу среди пользовательских линий сетки, корректно обрабатывая ноль.
    * @param axis target axis / целевая ось
    * @param mode minimum or maximum selection / выбор минимума или максимума
-   * @param gridLine custom grid line list / список пользовательских линий сетки
+   * @param gridLines custom grid line list / список пользовательских линий сетки
    * @returns found bound or undefined / найденная граница или undefined
    */
   protected findGridBound(
     axis: ChartAxisDirection,
     mode: 'min' | 'max',
-    gridLine?: ChartGridLineList
+    gridLines?: ChartGridLineList
   ): number | undefined {
-    if (!gridLine || gridLine.length === 0) {
+    if (!gridLines || gridLines.length === 0) {
       return undefined
     }
 
     let bound: number | undefined
 
-    for (const line of gridLine) {
+    for (const line of gridLines) {
       const value = axis === 'x' ? line.x : line.y
 
       if (typeof value === 'number' && Number.isFinite(value)) {

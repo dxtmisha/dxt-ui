@@ -9,7 +9,7 @@ import type { ChartTooltipProps } from '../ChartTooltip'
 
 export const propsValues = {
   // :values [!] System label / Системная метка
-  directionLabel: ['all', 'x', 'y', 'none']
+  axisVisibility: ['all', 'x', 'y', 'none']
   // :values [!] System label / Системная метка
 }
 
@@ -17,7 +17,7 @@ type PropsToken = {
   // :type [!] System label / Системная метка
   compact?: boolean
   disabled?: boolean
-  directionLabel?: 'all' | 'x' | 'y' | 'none'
+  axisVisibility?: 'all' | 'x' | 'y' | 'none'
   // :type [!] System label / Системная метка
 }
 
@@ -41,7 +41,7 @@ export const defaults: Record<never, never> = {
   ...defaultsChart,
   ...{
     // :default [!] System label / Системная метка
-    directionLabel: 'all'
+    axisVisibility: 'all'
     // :default [!] System label / Системная метка
   }
 }

@@ -22,8 +22,8 @@ describe('ChartReferenceLine (Integration)', () => {
 
     const props = reactive<ChartReferenceLineProps>({
       name: 'goal',
-      minValueY: 0,
-      maxValueY: 100,
+      minY: 0,
+      maxY: 100,
       data: [{ x: 0, y: 50, label: 'Goal' }]
     })
 

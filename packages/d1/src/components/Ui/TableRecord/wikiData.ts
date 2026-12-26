@@ -6,12 +6,14 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'columns', type: 'readonly string[]' },
+  { name: 'defaultHeight', type: 'string | number' },
   { name: 'disabled', type: 'boolean' },
   { name: 'index', type: 'string' },
   { name: 'isFoot', type: 'boolean' },
   { name: 'isHeader', type: 'boolean' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'item', type: 'Record<string, any>' },
+  { name: 'lazy', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
   { name: 'stickyLeft', type: 'string[]' },
   { name: 'stickyTop', type: 'boolean' },

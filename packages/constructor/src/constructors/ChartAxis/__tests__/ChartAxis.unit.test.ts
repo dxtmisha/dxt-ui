@@ -40,10 +40,10 @@ describe('ChartAxis (Unit)', () => {
     const scope = effectScope()
     const props = reactive<ChartAxisProps>({
       axis: 'y',
-      minValueY: 0,
-      maxValueY: 100,
-      lineY: 3,
-      gridLine: [{ name: 'target', y: 50, label: 'Target' }]
+      minY: 0,
+      maxY: 100,
+      tickCountY: 3,
+      gridLines: [{ name: 'target', y: 50, label: 'Target' }]
     })
 
     scope.run(() => {

@@ -185,33 +185,22 @@ export class ChartSeriesLine extends DesignLogicAbstract<
   }
 
   /**
-   * Dynamic classes for empty state, direction, palette, and overcrowded threshold.
+   * Dynamic classes for empty state, direction, palette, and dense threshold.
    *
-   * Динамические классы для пустого состояния, направления, палитры и порога переполнения.
+   * Динамические классы для пустого состояния, направления, палитры и порога плотности.
    * @returns class map / карта классов
    */
   get classes(): ConstrClassObject {
     const context = this.i('context')
     const path = this.i('path')
-    const overcrowded = context.getOvercrowded()
+    const denseThreshold = context.getDenseThreshold()
 
     return {
-      [this.naming.getStatusClass('none')]: !path.hasPoints.value,
+      [this.naming.getStatusClass('empty')]: !path.hasPoints.value,
       [this.naming.getStatusClass('direction', context.getDirection())]: true,
-      [this.naming.getStatusClass('overcrowded')]: overcrowded > 0 && path.points.value.length >= overcrowded,
+      [this.naming.getStatusClass('dense')]: denseThreshold > 0 && path.points.value.length >= denseThreshold,
       ...ChartContextInclude.getPaletteClasses(this.naming.getDesign(), this.props.palette)
     }
-  }
-
-  /**
-   * Returns palette CSS classes for a gradient stop element.
-   *
-   * Возвращает CSS-классы палитры для точки остановки градиента.
-   * @param palette palette name / название палитры
-   * @returns palette class map / карта классов палитры
-   */
-  getPaletteClasses(palette?: string): ConstrClassObject {
-    return ChartContextInclude.getPaletteClasses(this.naming.getDesign(), palette)
   }
 
   /**
@@ -232,6 +221,17 @@ export class ChartSeriesLine extends DesignLogicAbstract<
    */
   get stylePointY(): string {
     return this.naming.getStyle('pointY')
+  }
+
+  /**
+   * Returns palette CSS classes for a gradient stop element.
+   *
+   * Возвращает CSS-классы палитры для точки остановки градиента.
+   * @param palette palette name / название палитры
+   * @returns palette class map / карта классов палитры
+   */
+  getPaletteClasses(palette?: string): ConstrClassObject {
+    return ChartContextInclude.getPaletteClasses(this.naming.getDesign(), palette)
   }
 
   /**

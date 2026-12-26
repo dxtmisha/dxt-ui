@@ -13,16 +13,16 @@ describe('ChartGrid (Unit)', () => {
     const props = reactive<ChartGridProps>({
       width: 400,
       height: 200,
-      factor: 2,
-      lineX: 3,
-      lineY: 3,
-      minValueX: 0,
-      maxValueX: 10,
-      minValueY: 0,
-      maxValueY: 100,
-      dasharray: true,
-      directionLineLower: false,
-      gridLine: [
+      resolution: 2,
+      tickCountX: 3,
+      tickCountY: 3,
+      minX: 0,
+      maxX: 10,
+      minY: 0,
+      maxY: 100,
+      dashed: true,
+      showBaseline: false,
+      gridLines: [
         { name: 'zero', x: 0, y: 0 },
         { name: 'hidden', x: 5, line: false }
       ]
@@ -45,20 +45,20 @@ describe('ChartGrid (Unit)', () => {
         'tick-y-0%',
         'custom-y-zero'
       ])
-      expect(logic.classes['d1-chartGrid--dasharray']).toBe(true)
-      expect(logic.classes['d1-chartGrid--directionLineLower']).toBe(false)
+      expect(logic.classes['d1-chartGrid--dashed']).toBe(true)
+      expect(logic.classes['d1-chartGrid--showBaseline']).toBe(false)
       expect(logic.aria['aria-hidden']).toBe('true')
     })
 
     scope.stop()
   })
 
-  it('filters lines by directionLine prop', () => {
+  it('filters lines by gridVisibility prop', () => {
     const scope = effectScope()
     const props = reactive<ChartGridProps>({
-      lineX: 3,
-      lineY: 3,
-      directionLine: 'x'
+      tickCountX: 3,
+      tickCountY: 3,
+      gridVisibility: 'x'
     })
 
     scope.run(() => {
@@ -69,8 +69,8 @@ describe('ChartGrid (Unit)', () => {
       expect(lines.isShowY()).toBe(false)
       expect(lines.linesY.value).toEqual([])
 
-      props.directionLine = 'none'
-      expect(lines.allLines.value).toEqual([])
+      props.gridVisibility = 'none'
+      expect(lines.items.value).toEqual([])
     })
 
     scope.stop()

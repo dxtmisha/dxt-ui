@@ -21,32 +21,32 @@ import {
   type ChartSeriesList,
   type ChartSeriesRegistration,
   type ChartSeriesType,
-  type ChartShowMode,
   type ChartTickItem,
   type ChartTooltipItem,
-  type ChartVisibilityAxis
+  type ChartVisibilityAxis,
+  type ChartVisibilityMode
 } from '../../types/chartTypes'
 
 /** Additional optional chart display overrides accepted by ChartContextInclude / Дополнительные необязательные переопределения отображения для ChartContextInclude */
 export type ChartContextProps = ChartScalePropsInclude & {
   /** Grid line visibility override / Переопределение видимости линий сетки */
-  directionLine?: ChartVisibilityAxis
+  gridVisibility?: ChartVisibilityAxis
   /** Lower baseline border visibility override / Переопределение видимости нижней линии */
-  directionLineLower?: boolean
+  showBaseline?: boolean
   /** Dashed grid line override / Переопределение пунктирных линий сетки */
-  dasharray?: boolean
+  dashed?: boolean
   /** Disabled state override / Переопределение отключённого состояния */
   disabled?: boolean
   /** Show tooltip override / Переопределение показа подсказки */
   showTooltip?: boolean
   /** Compact mode override / Переопределение компактного режима */
   compact?: boolean
-  /** Overcrowded point threshold override / Переопределение порога переполнения точек */
-  overcrowded?: number
+  /** Dense point threshold override / Переопределение порога плотности точек */
+  denseThreshold?: number
   /** Point visibility override / Переопределение видимости точек */
-  showPoint?: ChartShowMode
+  pointVisibility?: ChartVisibilityMode
   /** Label visibility override / Переопределение видимости подписей */
-  showLabel?: ChartShowMode
+  labelVisibility?: ChartVisibilityMode
 }
 
 /** Options controlling fallback series data and registration behavior / Параметры резервных данных и регистрации серий */
@@ -132,8 +132,8 @@ export class ChartContextInclude {
    * Проверяет, должны ли линии сетки быть пунктирными.
    * @returns true if dashed / true, если пунктирные
    */
-  isDasharray(): boolean {
-    return this.props().dasharray ?? this.injected?.isDasharray() ?? false
+  isDashed(): boolean {
+    return this.props().dashed ?? this.injected?.isDashed() ?? false
   }
 
   /**
@@ -142,8 +142,8 @@ export class ChartContextInclude {
    * Проверяет, должна ли отображаться нижняя базовая линия.
    * @returns true if visible / true, если видима
    */
-  isDirectionLineLower(): boolean {
-    return this.props().directionLineLower ?? this.injected?.isDirectionLineLower() ?? true
+  isBaseline(): boolean {
+    return this.props().showBaseline ?? this.injected?.isBaseline() ?? true
   }
 
   /**
@@ -160,21 +160,21 @@ export class ChartContextInclude {
    * Checks whether cumulative stacking mode is active.
    *
    * Проверяет, активен ли накопительный режим суммирования.
-   * @returns true if cumulative mode is active / true, если накопительный режим активен
+   * @returns true if cumulative stacking mode is active / true, если накопительный режим активен
    */
-  isSum(): boolean {
+  isStacked(): boolean {
     const properties = this.props()
     const direction = this.getDirection()
 
-    if (direction === 'x' && properties.isSumX !== undefined) {
-      return Boolean(properties.isSumX)
+    if (direction === 'x' && properties.stackedX !== undefined) {
+      return Boolean(properties.stackedX)
     }
 
-    if (direction === 'y' && properties.isSumY !== undefined) {
-      return Boolean(properties.isSumY)
+    if (direction === 'y' && properties.stackedY !== undefined) {
+      return Boolean(properties.stackedY)
     }
 
-    return this.injected?.isSum() ?? false
+    return this.injected?.isStacked() ?? false
   }
 
   /**
@@ -213,24 +213,24 @@ export class ChartContextInclude {
    * Возвращает режим видимости линий сетки.
    * @returns visibility mode / режим видимости
    */
-  getDirectionLine(): ChartVisibilityAxis {
-    return this.props().directionLine ?? this.injected?.getDirectionLine() ?? 'all'
+  getGridVisibility(): ChartVisibilityAxis {
+    return this.props().gridVisibility ?? this.injected?.getGridVisibility() ?? 'all'
   }
 
   /**
-   * Returns resolved SVG scaling factor.
+   * Returns resolved SVG scaling resolution.
    *
-   * Возвращает множитель масштабирования SVG.
-   * @returns positive finite factor / положительный конечный множитель
+   * Возвращает множитель разрешения SVG.
+   * @returns positive finite resolution / положительный конечный множитель разрешения
    */
-  getFactor(): number {
-    const explicitFactor = this.props().factor
+  getResolution(): number {
+    const explicitResolution = this.props().resolution
 
-    if (explicitFactor !== undefined) {
-      return ChartMath.sanitizeFactor(explicitFactor, 1)
+    if (explicitResolution !== undefined) {
+      return ChartMath.sanitizeResolution(explicitResolution, 1)
     }
 
-    return ChartMath.sanitizeFactor(this.injected?.getFactor(), 1)
+    return ChartMath.sanitizeResolution(this.injected?.getResolution(), 1)
   }
 
   /**
@@ -244,7 +244,7 @@ export class ChartContextInclude {
 
     if (explicitWidth !== undefined) {
       return Number.isFinite(explicitWidth) && explicitWidth > 0
-        ? explicitWidth / this.getFactor()
+        ? explicitWidth / this.getResolution()
         : 0
     }
 
@@ -262,7 +262,7 @@ export class ChartContextInclude {
 
     if (explicitHeight !== undefined) {
       return Number.isFinite(explicitHeight) && explicitHeight > 0
-        ? explicitHeight / this.getFactor()
+        ? explicitHeight / this.getResolution()
         : 0
     }
 
@@ -351,16 +351,16 @@ export class ChartContextInclude {
    * Возвращает минимальную границу по оси X.
    * @returns minimum X bound / минимальная граница X
    */
-  getMinValueX(): number {
-    const explicitMinimum = this.props().minValueX
+  getMinX(): number {
+    const explicitMinimum = this.props().minX
 
     if (explicitMinimum !== undefined) {
       return explicitMinimum
     }
 
     return this.injected && !this.hasScaleOverride()
-      ? this.injected.getMinValueX()
-      : this.localScale.minValueX.value
+      ? this.injected.getMinX()
+      : this.localScale.minX.value
   }
 
   /**
@@ -369,16 +369,16 @@ export class ChartContextInclude {
    * Возвращает максимальную границу по оси X.
    * @returns maximum X bound / максимальная граница X
    */
-  getMaxValueX(): number {
-    const explicitMaximum = this.props().maxValueX
+  getMaxX(): number {
+    const explicitMaximum = this.props().maxX
 
     if (explicitMaximum !== undefined) {
       return explicitMaximum
     }
 
     return this.injected && !this.hasScaleOverride()
-      ? this.injected.getMaxValueX()
-      : this.localScale.maxValueX.value
+      ? this.injected.getMaxX()
+      : this.localScale.maxX.value
   }
 
   /**
@@ -387,16 +387,16 @@ export class ChartContextInclude {
    * Возвращает минимальную границу по оси Y.
    * @returns minimum Y bound / минимальная граница Y
    */
-  getMinValueY(): number {
-    const explicitMinimum = this.props().minValueY
+  getMinY(): number {
+    const explicitMinimum = this.props().minY
 
     if (explicitMinimum !== undefined) {
       return explicitMinimum
     }
 
     return this.injected && !this.hasScaleOverride()
-      ? this.injected.getMinValueY()
-      : this.localScale.minValueY.value
+      ? this.injected.getMinY()
+      : this.localScale.minY.value
   }
 
   /**
@@ -405,16 +405,16 @@ export class ChartContextInclude {
    * Возвращает максимальную границу по оси Y.
    * @returns maximum Y bound / максимальная граница Y
    */
-  getMaxValueY(): number {
-    const explicitMaximum = this.props().maxValueY
+  getMaxY(): number {
+    const explicitMaximum = this.props().maxY
 
     if (explicitMaximum !== undefined) {
       return explicitMaximum
     }
 
     return this.injected && !this.hasScaleOverride()
-      ? this.injected.getMaxValueY()
-      : this.localScale.maxValueY.value
+      ? this.injected.getMaxY()
+      : this.localScale.maxY.value
   }
 
   /**
@@ -423,8 +423,8 @@ export class ChartContextInclude {
    * Возвращает минимальную границу по основной оси значений.
    * @returns minimum value bound / минимальная граница значений
    */
-  getMinValueByAxis(): number {
-    return this.getDirection() === 'x' ? this.getMinValueY() : this.getMinValueX()
+  getMinByAxis(): number {
+    return this.getDirection() === 'x' ? this.getMinY() : this.getMinX()
   }
 
   /**
@@ -433,8 +433,8 @@ export class ChartContextInclude {
    * Возвращает максимальную границу по основной оси значений.
    * @returns maximum value bound / максимальная граница значений
    */
-  getMaxValueByAxis(): number {
-    return this.getDirection() === 'x' ? this.getMaxValueY() : this.getMaxValueX()
+  getMaxByAxis(): number {
+    return this.getDirection() === 'x' ? this.getMaxY() : this.getMaxX()
   }
 
   /**
@@ -443,8 +443,8 @@ export class ChartContextInclude {
    * Возвращает пользовательские линии сетки.
    * @returns grid line list or undefined / список линий сетки или undefined
    */
-  getGridLine(): ChartGridLineList | undefined {
-    return this.props().gridLine ?? this.injected?.getGridLine()
+  getGridLines(): ChartGridLineList | undefined {
+    return this.props().gridLines ?? this.injected?.getGridLines()
   }
 
   /**
@@ -479,30 +479,30 @@ export class ChartContextInclude {
    * Returns resolved default point visibility mode.
    *
    * Возвращает режим отображения точек по умолчанию.
-   * @returns show mode or undefined / режим отображения или undefined
+   * @returns visibility mode or undefined / режим отображения или undefined
    */
-  getShowItemPoint(): ChartShowMode | undefined {
-    return this.props().showPoint ?? this.injected?.getShowItemPoint()
+  getPointVisibility(): ChartVisibilityMode | undefined {
+    return this.props().pointVisibility ?? this.injected?.getPointVisibility()
   }
 
   /**
    * Returns resolved default label visibility mode.
    *
    * Возвращает режим отображения подписей по умолчанию.
-   * @returns show mode or undefined / режим отображения или undefined
+   * @returns visibility mode or undefined / режим отображения или undefined
    */
-  getShowItemLabel(): ChartShowMode | undefined {
-    return this.props().showLabel ?? this.injected?.getShowItemLabel()
+  getLabelVisibility(): ChartVisibilityMode | undefined {
+    return this.props().labelVisibility ?? this.injected?.getLabelVisibility()
   }
 
   /**
-   * Returns resolved overcrowded point threshold.
+   * Returns resolved dense point threshold.
    *
-   * Возвращает порог переполнения количества точек.
+   * Возвращает порог плотности количества точек.
    * @returns threshold count / пороговое количество
    */
-  getOvercrowded(): number {
-    return this.props().overcrowded ?? this.injected?.getOvercrowded() ?? 12
+  getDenseThreshold(): number {
+    return this.props().denseThreshold ?? this.injected?.getDenseThreshold() ?? 12
   }
 
   /**
@@ -736,21 +736,21 @@ export class ChartContextInclude {
 
           return {
             direction: properties.direction ?? injected?.getDirection(),
-            minValueX: properties.minValueX ?? injected?.getMinValueX(),
-            maxValueX: properties.maxValueX ?? injected?.getMaxValueX(),
-            minValueY: properties.minValueY ?? injected?.getMinValueY(),
-            maxValueY: properties.maxValueY ?? injected?.getMaxValueY(),
-            lineX: properties.lineX,
-            lineY: properties.lineY,
-            isSumX: properties.isSumX ?? (injected?.getDirection() === 'x' ? injected.isSum() : undefined),
-            isSumY: properties.isSumY ?? (injected?.getDirection() === 'y' ? injected.isSum() : undefined),
-            gridLine: properties.gridLine ?? injected?.getGridLine(),
+            minX: properties.minX ?? injected?.getMinX(),
+            maxX: properties.maxX ?? injected?.getMaxX(),
+            minY: properties.minY ?? injected?.getMinY(),
+            maxY: properties.maxY ?? injected?.getMaxY(),
+            tickCountX: properties.tickCountX,
+            tickCountY: properties.tickCountY,
+            stackedX: properties.stackedX ?? (injected?.getDirection() === 'x' ? injected.isStacked() : undefined),
+            stackedY: properties.stackedY ?? (injected?.getDirection() === 'y' ? injected.isStacked() : undefined),
+            gridLines: properties.gridLines ?? injected?.getGridLines(),
             paddingX: properties.paddingX ?? injected?.getPaddingX(),
             paddingY: properties.paddingY ?? (
               injected ? injected.getPaddingY() - injected.getPaddingTop() : undefined
             ),
             paddingTop: properties.paddingTop ?? injected?.getPaddingTop(),
-            factor: properties.factor ?? injected?.getFactor()
+            resolution: properties.resolution ?? injected?.getResolution()
           }
         },
         {
@@ -762,7 +762,7 @@ export class ChartContextInclude {
             }
 
             return this.injected
-              ? this.injected.getWidth() * this.injected.getFactor()
+              ? this.injected.getWidth() * this.injected.getResolution()
               : 0
           },
           getRawHeight: () => {
@@ -773,7 +773,7 @@ export class ChartContextInclude {
             }
 
             return this.injected
-              ? this.injected.getHeight() * this.injected.getFactor()
+              ? this.injected.getHeight() * this.injected.getResolution()
               : 0
           },
           getSeriesList: () => this.options.getSeriesList?.() ?? this.injected?.getSeriesList() ?? []
@@ -794,22 +794,22 @@ export class ChartContextInclude {
     const properties = this.props()
 
     return properties.direction !== undefined
-      || properties.minValueX !== undefined
-      || properties.maxValueX !== undefined
-      || properties.minValueY !== undefined
-      || properties.maxValueY !== undefined
-      || properties.lineX !== undefined
-      || properties.lineY !== undefined
-      || properties.isSumX !== undefined
-      || properties.isSumY !== undefined
-      || properties.gridLine !== undefined
+      || properties.minX !== undefined
+      || properties.maxX !== undefined
+      || properties.minY !== undefined
+      || properties.maxY !== undefined
+      || properties.tickCountX !== undefined
+      || properties.tickCountY !== undefined
+      || properties.stackedX !== undefined
+      || properties.stackedY !== undefined
+      || properties.gridLines !== undefined
       || properties.paddingX !== undefined
       || properties.paddingY !== undefined
       || properties.paddingTop !== undefined
   }
 
   /**
-   * Checks whether explicit props override any size or factor parameter.
+   * Checks whether explicit props override any size or resolution parameter.
    *
    * Проверяет, переопределяют ли явные свойства размер или множитель разрешения.
    * @returns true if a size override is set / true, если задано переопределение размера
@@ -819,6 +819,6 @@ export class ChartContextInclude {
 
     return properties.width !== undefined
       || properties.height !== undefined
-      || properties.factor !== undefined
+      || properties.resolution !== undefined
   }
 }

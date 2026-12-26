@@ -1,36 +1,22 @@
-// md5:b93abda29a3ba9e5517a0b660b7df3d6
-import type { TextCharacterLimitPropsInclude, TextCharacterRemainingPropsInclude, TextCharacterWordsPropsInclude } from '../../types/textTypes';
-/** Generated counter token properties / Сгенерированные свойства токенов счётчика */
+// md5:b93abda29a3ba9e5517a0b660b7df3d6 true
+/** Generated counter token properties */
 type FieldCounterPropsToken = {
     dir?: boolean;
 };
-/** Base counter properties / Базовые свойства счётчика */
+/** Base counter properties for a field counter component @keywords field counter base props */
 export type FieldCounterPropsBasic = TextCharacterLimitPropsInclude & TextCharacterRemainingPropsInclude & TextCharacterWordsPropsInclude & {
-    /** Current counter value / Текущее значение счетчика */
+    /** Current counter value @keywords counter value current */
     counter?: string | number;
-    /** Maximum allowed length / Максимально допустимая длина */
+    /** Maximum allowed length @keywords maxlength maximum length limit */
     maxlength?: string | number;
-    /**
-     * The number of characters remaining at which the screen reader starts announcing /
-     * Количество оставшихся символов, при котором скринридер начинает произносить
-     */
+    /** Number of remaining characters at which the screen reader starts announcing @keywords maxlengthOnce screen reader announce remaining */
     maxlengthOnce?: string | number;
-    /** Counter template with [c] and [m] placeholders and trusted HTML / Шаблон счётчика с плейсхолдерами [c] и [m] и доверенным HTML */
+    /** Counter template supporting [c] and [m] placeholders with trusted HTML @keywords template placeholder html counter */
     template?: string;
-    /** Technical / Технические свойства */
-    /** Unique identifier for the element / Уникальный идентификатор для элемента */
+    /** Unique element identifier @keywords id identifier unique */
     id?: string;
 };
-/**
- * Type describing incoming properties.
- *
- * Тип, описывающий входящие свойства.
- */
+/** Incoming properties of the field counter component @keywords field counter props incoming */
 export type FieldCounterProps = FieldCounterPropsBasic & FieldCounterPropsToken;
-/**
- * Default value for property.
- *
- * Значение по умолчанию для свойства.
- */
+/** Default values for field counter properties @keywords defaults field counter */
 export declare const defaultsFieldCounter: {};
-export {};
