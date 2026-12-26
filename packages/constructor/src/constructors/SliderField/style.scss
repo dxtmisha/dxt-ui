@@ -20,21 +20,30 @@
     order: 4;
 
     font: inherit;
+    color: inherit;
     text-align: center;
     background-color: transparent;
+    appearance: textfield;
 
     &::-webkit-outer-spin-button,
     &::-webkit-inner-spin-button {
       -webkit-appearance: none;
+      margin: 0;
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
     }
 
     &:focus,
     &:focus-visible {
-      outline: none;
-
       &::placeholder {
         opacity: 0;
       }
+    }
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
     }
   }
 
@@ -82,6 +91,12 @@
   &--vertical &__input+&__slider,
   &--vertical &__value+&__slider {
     margin-inline-start: unset;
-    margin-top: ui.v('??sliderMargin');
+    margin-block-start: ui.v('??sliderMargin');
+  }
+
+  &:not(&--vertical):has([class*='__mark']:not(:empty)) {
+    @include ui.subclass('body') {
+      margin-block-end: 1.75rem;
+    }
   }
 }

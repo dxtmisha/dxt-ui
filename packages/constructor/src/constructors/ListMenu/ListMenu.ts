@@ -4,16 +4,16 @@ import {
   DesignLogicAbstract
 } from '@dxtmisha/functional'
 
-import { ListGroupOpen } from '../ListGroup'
 import { type WindowEmitOptions, WindowInclude, type WindowProps } from '../Window'
+import { ListMenuOpen } from './ListMenuOpen'
 
 import type { ListMenuProps } from './props'
 import type { ListMenuComponents, ListMenuEmits, ListMenuSlots } from './types'
 
 /** ListMenu dependency constructors type / Тип конструкторов зависимостей ListMenu */
 export type ListMenuConstructors = {
-  /** Group open state constructor / Конструктор состояния открытия группы */
-  open: typeof ListGroupOpen<ListMenuProps>
+  /** Menu open state constructor / Конструктор состояния открытия меню */
+  open: typeof ListMenuOpen<ListMenuProps>
   /** Window constructor / Конструктор окна */
   window: typeof WindowInclude
 }
@@ -36,7 +36,7 @@ export class ListMenu extends DesignLogicAbstract<
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<ListMenuConstructors> = {
     open: {
-      item: ListGroupOpen<ListMenuProps>,
+      item: ListMenuOpen<ListMenuProps>,
       parameters: () => [this.props]
     },
     window: {
@@ -50,11 +50,8 @@ export class ListMenu extends DesignLogicAbstract<
           axis: this.props.axis,
           role: 'menu',
           ariaHaspopup: 'menu',
-          onWindow: (options: WindowEmitOptions) => this.i('open').onOpen({
-            type: 'body',
-            open: options.open
-          })
-        } as WindowProps),
+          onWindow: (options: WindowEmitOptions) => this.i('open').set(options)
+        }),
         undefined,
         this.emits
       ]
@@ -72,7 +69,7 @@ export class ListMenu extends DesignLogicAbstract<
       open: this.i('open').is(),
       inert: false,
       autoTabIndex: false,
-      closeOnEsc: false
+      closeOnEsc: true
     }
   }
 }

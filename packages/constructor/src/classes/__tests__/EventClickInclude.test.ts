@@ -426,7 +426,7 @@ describe('EventClickInclude', () => {
       expect(emits).not.toHaveBeenCalled()
     })
 
-    it('should do nothing on Enter when component is disabled', () => {
+    it('should prevent navigation on disabled anchor and do nothing on button Enter when disabled', () => {
       const emits = vi.fn()
       const enabled = new EnabledInclude({ disabled: true })
       const include = new EventClickInclude({ href: '/profile', value: 'card' }, () => enabled, emits)
@@ -437,7 +437,7 @@ describe('EventClickInclude', () => {
       Object.defineProperty(anchorEvent, 'target', { value: anchor })
 
       include.onKeydown(anchorEvent)
-      expect(anchorEvent.defaultPrevented).toBe(false)
+      expect(anchorEvent.defaultPrevented).toBe(true)
       expect(emits).not.toHaveBeenCalled()
 
       const button = document.createElement('button')

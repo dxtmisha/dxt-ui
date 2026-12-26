@@ -43,6 +43,14 @@
       @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
     }
     
+    &:focus-visible {
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      outline-width: var(--d1-ref-spacing-1);
+      outline-style: solid;
+      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+    }
+    
     &--focus {
       @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
     }
@@ -69,6 +77,8 @@
     &--disabled {
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
+      
+      @include ui.backgroundColor(#{transparent});
     }
     
     &--divider {

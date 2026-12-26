@@ -8,8 +8,14 @@
     @include ui.flexY;
     @include ui.paddingX(ui.v('??paddingX'));
     @include ui.paddingY(ui.v('??paddingY'));
+    @include ui.wrapAnywhere;
 
     text-align: center;
+  }
+
+  &__label,
+  &__description {
+    @include ui.wrapAnywhere;
   }
 
   &__footer {

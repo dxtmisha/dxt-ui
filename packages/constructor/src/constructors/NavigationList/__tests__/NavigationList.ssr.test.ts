@@ -106,17 +106,18 @@ describe('NavigationList (SSR)', () => {
           ],
           selected: 'home'
         },
-        expected: ['role="listbox"', 'role="separator"', 'Navigation', 'data-value="home"', 'SSR Nav Slot', 'data-value="about"']
+        expected: ['role="listbox"', 'role="presentation"', 'Navigation', 'data-value="home"', 'SSR Nav Slot', 'data-value="about"']
       },
       {
         props: {
           ...defaultsNavigationList,
+          axis: 'x',
           disabled: true,
           ariaMultiselectable: true,
           control: true,
           list: [{ value: 'locked', label: 'Locked' }]
         },
-        expected: ['aria-multiselectable="true"', 'aria-disabled="true"', 'data-disabled="true"', 'data-value="locked"']
+        expected: ['aria-orientation="horizontal"', 'aria-disabled="true"', 'data-disabled="true"', 'data-value="locked"']
       }
     ]
 

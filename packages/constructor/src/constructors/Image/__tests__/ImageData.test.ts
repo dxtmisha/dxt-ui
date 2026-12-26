@@ -281,7 +281,8 @@ describe('ImageData', () => {
       await flushUpdates()
 
       expect(fixture.item.data.image.value).toBeUndefined()
-      expect(emits).not.toHaveBeenCalled()
+      expect(fixture.item.data.isError()).toBe(true)
+      expect(emits).toHaveBeenCalledExactlyOnceWith('error', expect.any(Event))
     })
 
     it('should clear image.value to undefined when props.value is reset after decoding', async () => {

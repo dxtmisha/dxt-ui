@@ -39,6 +39,7 @@ const paletteList: NonNullable<NavigationRailItemProps['palette']>[] = [
 
 const { eventName, onEvent } = useDemoEvent()
 const eventPayload = ref<string>('No events triggered yet')
+const clickToCount = ref<number>(0)
 
 const isDynamicFocus = ref<boolean>(false)
 const isDynamicOpen = ref<boolean>(false)
@@ -82,6 +83,12 @@ const handleClickLiteEvent = (clickValue: EventClickValue): void => {
   eventPayload.value = JSON.stringify(clickValue)
 }
 
+const handleClickToEvent = (clickValue: EventClickValue): void => {
+  clickToCount.value += 1
+  onEvent('clickTo', clickValue)
+  eventPayload.value = JSON.stringify(clickValue)
+}
+
 const handleBlockedTrigger = (): void => {
   blockedTriggerCount.value += 1
 }
@@ -118,7 +125,7 @@ const switchExposePayload = async (): Promise<void> => {
     <D1Section class="demo-navigation-rail-item-page" description="Compact navigation rail item component designed for vertical navigation rails and sidebars">
       <D1Group label="Basic & Data Formats">
         <DemoBox>
-          <DemoFlex align="center">
+          <DemoFlex align="center" role="listbox" aria-label="Basic navigation rail items">
             <D1NavigationRailItem label="Home" icon="home"/>
             <D1NavigationRailItem icon="star">Default Slot</D1NavigationRailItem>
             <D1NavigationRailItem label="Text Only"/>
@@ -146,7 +153,7 @@ const switchExposePayload = async (): Promise<void> => {
 
       <D1Group label="Icons & Badges">
         <DemoBox>
-          <DemoFlex align="center">
+          <DemoFlex align="center" role="listbox" aria-label="Icon and badge variants">
             <D1NavigationRailItem label="Icon String" icon="inbox"/>
             <D1NavigationRailItem label="Icon Object" :icon="{ icon: 'person', size: 'sm' }" :icon-attrs="{ active: true }"/>
             <D1NavigationRailItem label="Icon Null" :icon="null"/>
@@ -167,7 +174,7 @@ const switchExposePayload = async (): Promise<void> => {
 
       <D1Group label="States & Blocked Guards">
         <DemoBox>
-          <DemoFlex align="center">
+          <DemoFlex align="center" role="listbox" aria-label="State and blocked guard variants">
             <D1NavigationRailItem label="Default" icon="circle"/>
             <D1NavigationRailItem label="Focus" icon="center_focus_strong" focus/>
             <D1NavigationRailItem label="Open" icon="folder_open" open/>
@@ -212,7 +219,7 @@ const switchExposePayload = async (): Promise<void> => {
 
       <D1Group label="Interactive State Toggles">
         <DemoBox>
-          <DemoFlex align="center">
+          <DemoFlex align="center" role="listbox" aria-label="Interactive state target">
             <D1NavigationRailItem
               label="Dynamic Target"
               icon="tune"
@@ -297,7 +304,7 @@ const switchExposePayload = async (): Promise<void> => {
         <DemoValue label="isSkeletonActive" :value="isSkeletonActive"/>
         <DemoBox>
           <D1Skeleton :active="isSkeletonActive">
-            <DemoFlex align="center">
+            <DemoFlex align="center" role="listbox" aria-label="Skeleton items">
               <D1NavigationRailItem is-skeleton icon="home" label="Home"/>
               <D1NavigationRailItem is-skeleton icon="explore" label="Explore Projects"/>
               <D1NavigationRailItem is-skeleton label="Text Only Skeleton"/>
@@ -307,7 +314,7 @@ const switchExposePayload = async (): Promise<void> => {
       </D1Group>
 
       <D1Group label="Dividers & Selection Styles">
-        <DemoBox>
+        <DemoBox role="listbox" aria-label="Dividers and selection styles">
           <D1NavigationRailItem label="Item 1 (No Divider)" icon="looks_one"/>
           <D1NavigationRailItem label="Item 2 (Divider)" icon="looks_two" divider/>
           <D1NavigationRailItem label="Item 3 (Divider)" icon="looks_3" divider selected/>
@@ -320,7 +327,7 @@ const switchExposePayload = async (): Promise<void> => {
 
       <D1Group label="Palettes (All 24)">
         <DemoBox>
-          <DemoFlex align="center">
+          <DemoFlex align="center" role="listbox" aria-label="Selected palette variants">
             <D1NavigationRailItem
               v-for="paletteName in paletteList"
               :key="paletteName"
@@ -332,7 +339,7 @@ const switchExposePayload = async (): Promise<void> => {
           </DemoFlex>
         </DemoBox>
         <DemoBox>
-          <DemoFlex align="center">
+          <DemoFlex align="center" role="listbox" aria-label="State palette combinations">
             <D1NavigationRailItem label="Blue Open" palette="blue" icon="folder_open" open/>
             <D1NavigationRailItem label="Green Focus" palette="green" icon="check_circle" focus/>
             <D1NavigationRailItem label="Rose Selected Child" palette="rose" icon="layers" selected-child/>
@@ -343,20 +350,46 @@ const switchExposePayload = async (): Promise<void> => {
       <D1Group label="Tags & Links">
         <DemoBox>
           <DemoFlex align="center">
-            <D1NavigationRailItem label="Tag Div (default)" tag="div" icon="crop_square"/>
-            <D1NavigationRailItem label="Tag Button" tag="button" type="button" icon="smart_button"/>
-            <D1NavigationRailItem label="Tag Span" tag="span" icon="text_fields"/>
-            <D1NavigationRailItem label="Tag Li" tag="li" icon="format_list_bulleted"/>
-            <D1NavigationRailItem label="Anchor Link (href)" href="#demo-rail-anchor" icon="link"/>
-            <D1NavigationRailItem label="Router Link (to string)" to="/component-navigation-rail-item" icon="route"/>
-            <D1NavigationRailItem label="Router Link (to object)" :to="{ name: 'home' }" icon="home"/>
+            <D1NavigationRailItem label="Tag Div (default)" tag="div" role="button" tabindex="0" icon="crop_square"/>
+            <D1NavigationRailItem label="Tag Button" tag="button" type="button" role="button" tabindex="0" icon="smart_button"/>
+            <D1NavigationRailItem label="Tag Span" tag="span" role="button" tabindex="0" icon="text_fields"/>
+            <ul class="demo-navigation-rail-item-page__list">
+              <D1NavigationRailItem label="Tag Li" tag="li" role="listitem" icon="format_list_bulleted"/>
+            </ul>
+            <D1NavigationRailItem label="Anchor Link (href)" href="#demo-rail-anchor" role="link" tabindex="0" icon="link"/>
+            <D1NavigationRailItem label="Router Link (to string)" to="/component-navigation-rail-item" role="link" tabindex="0" icon="route"/>
+            <D1NavigationRailItem label="Router Link (to object)" :to="{ name: 'home' }" role="link" tabindex="0" icon="home"/>
+            <D1NavigationRailItem
+              label="Disabled Link"
+              href="#demo-disabled-link"
+              role="link"
+              disabled
+              icon="link_off"
+              @click="handleBlockedTrigger"
+            />
+            <D1NavigationRailItem
+              label="Readonly Link"
+              href="#demo-readonly-link"
+              role="link"
+              readonly
+              icon="visibility"
+              @click="handleBlockedTrigger"
+            />
+            <D1NavigationRailItem
+              label="Loading Link"
+              href="#demo-loading-link"
+              role="link"
+              loading
+              icon="sync"
+              @click="handleBlockedTrigger"
+            />
           </DemoFlex>
         </DemoBox>
       </D1Group>
 
       <D1Group label="Slots">
         <DemoBox>
-          <DemoFlex align="center">
+          <DemoFlex align="center" role="listbox" aria-label="Slot variants">
             <D1NavigationRailItem icon="auto_awesome">
               <template #default="slotProperties">
                 <span>Default Slot {{ slotProperties }}</span>
@@ -364,23 +397,29 @@ const switchExposePayload = async (): Promise<void> => {
             </D1NavigationRailItem>
             <D1NavigationRailItem label="Leading Slot">
               <template #leading>
-                <D1Avatar label="NR" size="sm"/>
+                <span aria-hidden="true" inert>
+                  <D1Avatar label="NR" size="sm" tabindex="-1"/>
+                </span>
               </template>
             </D1NavigationRailItem>
             <D1NavigationRailItem label="Body Slot" icon="dashboard">
               <template #body>
-                <D1Chip label="Beta" size="sm"/>
+                <span aria-hidden="true" inert>
+                  <D1Chip label="Beta" size="sm" tabindex="-1"/>
+                </span>
               </template>
             </D1NavigationRailItem>
             <D1NavigationRailItem>
               <template #leading>
-                <D1Avatar label="ALL" size="sm"/>
+                <span aria-hidden="true" inert>
+                  <D1Avatar label="ALL" size="sm" tabindex="-1"/>
+                </span>
               </template>
               <template #default>
                 <strong>Combined Slots</strong>
               </template>
               <template #body>
-                <D1Badge label="3" size="sm"/>
+                <D1Badge label="3" size="sm" overlap="static"/>
               </template>
             </D1NavigationRailItem>
             <D1NavigationRailItem label="Prop + ">
@@ -394,7 +433,7 @@ const switchExposePayload = async (): Promise<void> => {
 
       <D1Group label="Events & Expose">
         <DemoBox>
-          <DemoFlex align="center">
+          <DemoFlex align="center" role="listbox" aria-label="Event and expose items">
             <D1NavigationRailItem
               ref="navigationRailItemReference"
               label="Inspectable Rail Item"
@@ -408,6 +447,7 @@ const switchExposePayload = async (): Promise<void> => {
               tabindex="0"
               @click="handleClickEvent"
               @click-lite="handleClickLiteEvent"
+              @click-to="handleClickToEvent"
             />
             <D1NavigationRailItem
               ref="indexOnlyReference"
@@ -417,6 +457,15 @@ const switchExposePayload = async (): Promise<void> => {
               tabindex="0"
               @click="handleClickEvent"
               @click-lite="handleClickLiteEvent"
+              @click-to="handleClickToEvent"
+            />
+            <D1NavigationRailItem
+              label="Router clickTo Item"
+              icon="route"
+              to="/component-navigation-rail-item"
+              role="option"
+              tabindex="0"
+              @click-to="handleClickToEvent"
             />
           </DemoFlex>
         </DemoBox>
@@ -426,43 +475,65 @@ const switchExposePayload = async (): Promise<void> => {
         </DemoFlex>
         <DemoValue label="expose" :value="exposeOutput"/>
         <DemoValue label="event" :value="eventName || 'None'"/>
+        <DemoValue label="clickToCount" :value="clickToCount"/>
         <DemoValue label="payload" :value="eventPayload"/>
       </D1Group>
 
       <D1Group label="Accessibility (A11y)">
         <DemoBox>
           <DemoFlex align="center">
-            <D1NavigationRailItem label="Role Option (selected)" icon="check" role="option" selected/>
-            <D1NavigationRailItem label="Role Menuitem" icon="menu" role="menuitem"/>
-            <D1NavigationRailItem label="Role Tab" icon="tab" role="tab" selected/>
+            <DemoFlex align="center" role="listbox" aria-label="Option items">
+              <D1NavigationRailItem label="Role Option (selected)" icon="check" role="option" selected/>
+              <D1NavigationRailItem
+                label="Keyboard Focusable"
+                icon="keyboard"
+                tabindex="0"
+                role="option"
+                aria-label="Keyboard Focusable navigation rail item"
+                @keydown="handleKeyboardActivation"
+              />
+            </DemoFlex>
+            <DemoFlex align="center" role="menu" aria-label="Menu role items">
+              <D1NavigationRailItem label="Role Menuitem" icon="menu" role="menuitem"/>
+              <D1NavigationRailItem label="Menuitem Radio (selected)" icon="radio_button_checked" role="menuitemradio" selected/>
+              <D1NavigationRailItem label="Menuitem Radio" icon="radio_button_unchecked" role="menuitemradio"/>
+              <D1NavigationRailItem label="Menuitem Checkbox (selected)" icon="check_box" role="menuitemcheckbox" selected/>
+              <D1NavigationRailItem label="Menuitem Checkbox" icon="check_box_outline_blank" role="menuitemcheckbox"/>
+            </DemoFlex>
+            <DemoFlex align="center" role="tablist" aria-label="Tab role items">
+              <D1NavigationRailItem label="Role Tab" icon="tab" role="tab" selected/>
+            </DemoFlex>
             <D1NavigationRailItem label="Role Button" icon="smart_button" role="button"/>
             <D1NavigationRailItem
               label="Custom Label ID"
               icon="label"
+              role="button"
               label-id="demo-navigation-rail-item-label-id"
-              aria-label="Custom accessible navigation rail item"
+              aria-label="Custom Label ID accessible navigation rail item"
               aria-current="page"
-            />
-            <D1NavigationRailItem
-              label="Keyboard Focusable"
-              icon="keyboard"
-              tabindex="0"
-              role="option"
-              aria-label="Keyboard focusable navigation rail item"
-              @keydown="handleKeyboardActivation"
             />
           </DemoFlex>
         </DemoBox>
         <DemoValue label="keyboardActivationCount" :value="keyboardActivationCount"/>
       </D1Group>
 
+      <D1Group label="RTL Preview">
+        <DemoBox dir="rtl">
+          <DemoFlex align="center" role="listbox" aria-label="RTL navigation rail items">
+            <D1NavigationRailItem label="التالي" icon="arrow_forward" icon-dir badge="new"/>
+            <D1NavigationRailItem label="إشعارات" icon="notifications" :badge="12" selected/>
+            <D1NavigationRailItem label="شارة مضمنة" badge="5"/>
+          </DemoFlex>
+        </DemoBox>
+      </D1Group>
+
       <D1Group label="Boundary & Edge Cases">
         <DemoBox>
-          <DemoFlex align="center">
-            <D1NavigationRailItem/>
-            <D1NavigationRailItem label=""/>
-            <D1NavigationRailItem label="   "/>
-            <D1NavigationRailItem :label="undefined"/>
+          <DemoFlex align="center" role="listbox" aria-label="Boundary and edge case items">
+            <D1NavigationRailItem aria-label="Empty default item"/>
+            <D1NavigationRailItem label="" aria-label="Empty string label item"/>
+            <D1NavigationRailItem label="   " aria-label="Whitespace label item"/>
+            <D1NavigationRailItem :label="undefined" aria-label="Undefined label item"/>
             <D1NavigationRailItem :label="0" :badge="0"/>
             <D1NavigationRailItem label="A" icon="looks_one"/>
             <D1NavigationRailItem label="Tiếng Việt / Кириллица / 日本語 🚀✨" icon="translate"/>
@@ -471,7 +542,7 @@ const switchExposePayload = async (): Promise<void> => {
             <D1NavigationRailItem :label="unbrokenText" icon="wrap_text"/>
           </DemoFlex>
         </DemoBox>
-        <DemoBox class="demo-navigation-rail-item-page__narrow" size="sm">
+        <DemoBox class="demo-navigation-rail-item-page__narrow" size="sm" role="listbox" aria-label="Narrow container items">
           <D1NavigationRailItem
             :label="longSentence"
             icon="view_sidebar"
@@ -495,7 +566,7 @@ const switchExposePayload = async (): Promise<void> => {
           />
           <DemoValue label="mounted" :value="isLifecycleMounted"/>
         </DemoFlex>
-        <DemoBox>
+        <DemoBox role="listbox" aria-label="Lifecycle managed item">
           <D1NavigationRailItem
             v-if="isLifecycleMounted"
             label="Lifecycle Managed Item"
@@ -511,6 +582,12 @@ const switchExposePayload = async (): Promise<void> => {
 
 <style lang="scss">
 .demo-navigation-rail-item-page {
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
   &__narrow {
     max-width: 96px;
   }

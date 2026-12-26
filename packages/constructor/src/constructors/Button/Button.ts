@@ -2,7 +2,8 @@ import {
   type ConstrBind,
   type ConstrClassObject,
   type ConstrItems,
-  DesignLogicAbstract
+  DesignLogicAbstract,
+  isObjectNotArray
 } from '@dxtmisha/functional'
 import { getClassTagAStatic } from '../../functions/getClassTagAStatic'
 
@@ -142,6 +143,15 @@ export class Button extends DesignLogicAbstract<
     }
 
     if (this.isTagNotButton()) {
+      if (
+        this.i('enabled').isReadonly
+        && !this.i('enabled').isDisabled
+        && isObjectNotArray(this.props.iconTrailing)
+        && this.props.iconTrailing.dynamic
+      ) {
+        return aria
+      }
+
       return {
         tabindex: '0',
         ...aria,

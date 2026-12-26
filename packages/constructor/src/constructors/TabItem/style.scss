@@ -15,18 +15,23 @@
 
   border: none;
   color: inherit;
+  text-decoration: none;
   background-color: transparent;
   cursor: pointer;
+
+  @include ui.hover {
+    text-decoration: none;
+  }
 
   &::before {
     position: absolute;
     top: ui.v('??indicator.top', auto);
     bottom: 0;
-    left: calc(#{ui.v('??paddingX', 0px)} + #{ui.v('?item.sys.left')});
+    left: calc(#{ui.v('??paddingX', 0px)} + #{ui.v('?item.sys.left', 0px)});
     pointer-events: none;
     opacity: 0;
 
-    width: calc(#{ui.v('?item.sys.width')} - (2 * #{ui.v('??paddingX', 0px)}));
+    width: calc(#{ui.v('?item.sys.width', 100%)} - (2 * #{ui.v('??paddingX', 0px)}));
     height: ui.v('??indicator.height', auto);
 
     content: " ";

@@ -10,7 +10,6 @@ import {
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { CaptionInclude } from '../../classes/CaptionInclude'
-import { EnabledInclude } from '../../classes/EnabledInclude'
 import { LabelInclude } from '../../classes/LabelInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
@@ -57,8 +56,6 @@ export type InputFileItemConstructors = {
   crop: typeof InputFileItemCrop
   /** Delete confirmation manager constructor / Конструктор менеджера подтверждения удаления */
   delete: typeof InputFileItemDelete
-  /** Enabled state controller constructor / Конструктор контроллера состояния активности */
-  enabled: typeof EnabledInclude
   /** Event interaction manager constructor / Конструктор менеджера событий взаимодействия */
   event: typeof InputFileItemEvent
   /** File data helper constructor / Конструктор помощника данных файла */
@@ -106,8 +103,8 @@ export class InputFileItem extends DesignLogicAbstract<
       item: InputFileItemButton,
       parameters: () => [
         this.props,
-        this.i('event'),
-        this.i('text')
+        () => this.i('event'),
+        () => this.i('text')
       ]
     },
     buttonCrop: {
@@ -154,7 +151,7 @@ export class InputFileItem extends DesignLogicAbstract<
       item: InputFileItemCrop,
       parameters: () => [
         this.props,
-        this.i('text'),
+        () => this.i('text'),
         () => this.i('event').onCrop()
       ]
     },
@@ -162,19 +159,15 @@ export class InputFileItem extends DesignLogicAbstract<
       item: InputFileItemDelete,
       parameters: () => [
         this.props,
-        this.i('event'),
-        this.i('text')
+        () => this.i('event'),
+        () => this.i('text')
       ]
-    },
-    enabled: {
-      item: EnabledInclude,
-      parameters: () => [this.props]
     },
     event: {
       item: InputFileItemEvent,
       parameters: () => [
         this.props,
-        this.i('file'),
+        () => this.i('file'),
         this.emits
       ]
     },
@@ -182,7 +175,7 @@ export class InputFileItem extends DesignLogicAbstract<
       item: InputFileItemFile,
       parameters: () => [
         this.props,
-        this.i('crop')
+        () => this.i('crop')
       ]
     },
     iconStatus: {
@@ -206,15 +199,15 @@ export class InputFileItem extends DesignLogicAbstract<
       item: ImageInclude,
       parameters: () => [
         () => ({
-          ...this.props,
           image: this.i('file').image,
-          coordinator: this.i('crop').coordinator
+          imageAttrs: this.props.imageAttrs
         }),
         this.naming,
         this.components,
         undefined,
         () => ({
-          alt: this.i('file').name
+          alt: this.i('file').name,
+          coordinator: this.i('crop').coordinator
         })
       ]
     },
@@ -226,8 +219,10 @@ export class InputFileItem extends DesignLogicAbstract<
         this.naming,
         this.components,
         () => ({
-          coordinator: this.i('crop').coordinator,
+          value: this.i('crop').coordinator,
           image: this.i('file').imageOriginal,
+          alt: this.i('file').name,
+          disabled: this.props.disabled,
           onResize: this.i('crop').onResize
         })
       ]
@@ -244,8 +239,7 @@ export class InputFileItem extends DesignLogicAbstract<
       canCreate: () => this.i('status').isUploading(),
       parameters: () => [
         () => ({
-          ...this.props,
-          loading: this.props.loading ?? this.i('status').isUploading()
+          loading: this.props.loading || this.i('status').isUploading()
         }),
         this.naming,
         this.components,
@@ -256,9 +250,9 @@ export class InputFileItem extends DesignLogicAbstract<
       item: InputFileItemProgress,
       parameters: () => [
         this.props,
-        this.i('file'),
-        this.i('appearance'),
-        this.i('status')
+        () => this.i('appearance'),
+        () => this.i('file'),
+        () => this.i('status')
       ]
     },
     skeleton: {
@@ -274,8 +268,8 @@ export class InputFileItem extends DesignLogicAbstract<
       item: InputFileItemStatus,
       parameters: () => [
         this.props,
-        this.i('file'),
-        this.i('text')
+        () => this.i('file'),
+        () => this.i('text')
       ]
     },
     text: {

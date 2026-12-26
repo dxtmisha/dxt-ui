@@ -20,6 +20,10 @@ import type {
  * TableRecordDesign handles component integration, styles, classes, and markup rendering for the TableRecord constructor.
  *
  * TableRecordDesign управляет интеграцией компонентов, стилями, классами и рендерингом разметки для конструктора TableRecord.
+ * @template COMP sub-components map type / тип карты субкомпонентов
+ * @template EXPOSE exposed API type / тип экспортируемого API
+ * @template CLASSES component classes map type / тип карты классов компонента
+ * @template P component properties type / тип свойств компонента
  */
 export class TableRecordDesign<
   COMP extends TableRecordComponents,
@@ -51,7 +55,7 @@ export class TableRecordDesign<
     name: string,
     props: Readonly<P>,
     options?: ConstrOptions<COMP, TableRecordEmits, P>,
-    ItemConstructor: new (...args: ConstructorParameters<typeof TableRecord>) => TableRecordAbstract = TableRecord
+    ItemConstructor: new (...parameters: ConstructorParameters<typeof TableRecord>) => TableRecordAbstract = TableRecord
   ) {
     super(
       name,
@@ -92,16 +96,6 @@ export class TableRecordDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -118,13 +112,13 @@ export class TableRecordDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed object / экспортируемый объект
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
   }
 
   /**
@@ -147,5 +141,15 @@ export class TableRecordDesign<
       ),
       this.item.isRender() ? this.renderChildren() : []
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

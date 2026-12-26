@@ -81,6 +81,11 @@ describe('CropAreaPosition', () => {
         value: ['10.25', null, 'invalid', ' 20 '] as unknown as CropAreaCoordinator
       })
       expect(stringElements.get()).toEqual([10.3, 0, 0, 20])
+
+      const { position: clamped } = createInstances({
+        value: [-10, 120, 100.4, 50]
+      })
+      expect(clamped.get()).toEqual([0, 100, 100, 50])
     })
 
     it('should return a shallow copy from get() so caller mutation does not corrupt internal state', () => {

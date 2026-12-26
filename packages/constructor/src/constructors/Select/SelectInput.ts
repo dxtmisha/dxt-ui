@@ -58,7 +58,7 @@ export class SelectInput {
         'name': this.props.name,
         'type': 'text',
         'required': this.props.required,
-        'readonly': !this.isEdit(),
+        'readonly': Boolean(this.props.readonly) || !this.isEdit(),
         'placeholder': this.props.placeholder,
         'data-menu-control': '1',
         'onFocus': event.onFocus,

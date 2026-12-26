@@ -1,12 +1,11 @@
-import type { Ref, VNode } from 'vue'
+import { mergeProps, type Ref, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrEmit,
   type DesignComp,
   type DesignName,
-  getBind,
-  isFilledOrNumber,
-  isFunction
+  isFunction,
+  isString
 } from '@dxtmisha/functional'
 
 import { DescriptionInclude } from '../../classes/DescriptionInclude'
@@ -14,7 +13,6 @@ import { LabelInclude } from '../../classes/LabelInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
 import type { ActionsProps } from '../Actions'
-import { BarsInclude } from '../Bars'
 import type { ButtonPropsBasic } from '../Button'
 import { IconInclude, type IconPropsBasic, type IconValue } from '../Icon'
 import { ModalAbstract, type ModalConstructors } from '../Modal'
@@ -121,9 +119,7 @@ export class Dialog extends ModalAbstract {
         ...(this.props.image !== undefined ? { image: this.props.image } : {}),
         ...(this.props.imageAttrs !== undefined ? { imageAttrs: this.props.imageAttrs } : {}),
         ...(this.props.imagePosition !== undefined ? { imagePosition: this.props.imagePosition } : {}),
-        ...(this.props.closeButton !== undefined ? { closeButton: this.props.closeButton } : {}),
-        ...(this.props.labelId ? { ariaLabelledby: this.props.labelId } : {}),
-        ...(this.props.descriptionId ? { ariaDescribedby: this.props.descriptionId } : {})
+        ...(this.props.closeButton !== undefined ? { closeButton: this.props.closeButton } : {})
       }),
       undefined,
       () => this.extraActions
@@ -255,32 +251,28 @@ export class Dialog extends ModalAbstract {
 
     if (this.props.buttonClose !== null) {
       list.push(
-        getBind(
+        this.getButtonBind(
           this.props.buttonClose,
           {
             label: this.getText().close,
             value: 'close',
             class: this.getWindowClasses().get().close,
             onClick: () => this.emits?.('close')
-          },
-          'label',
-          true
+          }
         )
       )
     }
 
     if (this.props.buttonOk !== null) {
       list.push(
-        getBind(
+        this.getButtonBind(
           this.props.buttonOk,
           {
             label: this.getText().ok,
             value: 'ok',
             ...(this.props.clickOkAndClose ? { class: this.getWindowClasses().get().close } : {}),
             onClick: () => this.emits?.('ok')
-          },
-          'label',
-          true
+          }
         )
       )
     }
@@ -352,6 +344,45 @@ export class Dialog extends ModalAbstract {
   }
 
   /**
+   * Merges dialog button defaults with user-provided string or props while composing event handlers and classes.
+   *
+   * Объединяет значения по умолчанию кнопки диалога с пользовательской строкой или свойствами, сохраняя обработчики событий и классы.
+   * @param button user button configuration / пользовательская конфигурация кнопки
+   * @param base default button bindings / привязки кнопки по умолчанию
+   * @returns merged button bindings / объединённые привязки кнопки
+   */
+  protected getButtonBind(
+    button: string | ConstrBind<ButtonPropsBasic> | undefined,
+    base: ConstrBind<ButtonPropsBasic>
+  ): ConstrBind<ButtonPropsBasic> {
+    if (isString(button)) {
+      return {
+        ...base,
+        label: button
+      }
+    }
+
+    if (!button) {
+      return base
+    }
+
+    const overrides: ConstrBind<ButtonPropsBasic> = { ...button }
+
+    if (overrides.label === undefined) {
+      delete overrides.label
+    }
+
+    if (overrides.value === undefined) {
+      delete overrides.value
+    }
+
+    return mergeProps(
+      base,
+      overrides
+    ) as ConstrBind<ButtonPropsBasic>
+  }
+
+  /**
    * Resolves the description element identifier for ARIA linkage without duplicating Bars IDs.
    *
    * Разрешает идентификатор элемента описания для связи ARIA без дублирования ID из Bars.
@@ -362,10 +393,7 @@ export class Dialog extends ModalAbstract {
       return this.props.descriptionId
     }
 
-    if (
-      BarsInclude.is(this.props)
-      && isFilledOrNumber(this.props.barsDescription)
-    ) {
+    if (this.hasBarsDescription()) {
       return undefined
     }
 
@@ -395,10 +423,7 @@ export class Dialog extends ModalAbstract {
       return this.props.labelId
     }
 
-    if (
-      BarsInclude.is(this.props)
-      && isFilledOrNumber(this.props.barsLabel)
-    ) {
+    if (this.hasBarsLabel()) {
       return undefined
     }
 

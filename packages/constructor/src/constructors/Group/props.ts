@@ -39,4 +39,4 @@ export const defaultsGroup = {
     // :default [!] System label / Системная метка
     // :default [!] System label / Системная метка
   }
-}
+} satisfies GroupProps

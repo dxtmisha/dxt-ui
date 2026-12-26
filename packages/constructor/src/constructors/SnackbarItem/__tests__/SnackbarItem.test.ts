@@ -442,5 +442,106 @@ describe('SnackbarItem (Component Integration)', () => {
       await nextTick()
       expect(host.querySelector('.d1-snackbarItem__close')).toBeNull()
     })
+
+    it('should skip empty body wrappers for whitespace html and undefined body slot and hide close button on empty iconClose', async () => {
+      const { host, props } = mountSnackbarItemComponent({
+        initialProps: {
+          html: '   ',
+          closeButton: true,
+          iconClose: 'close'
+        },
+        slots: {
+          body: undefined
+        }
+      })
+
+      await nextTick()
+
+      expect(host.querySelector('.d1-snackbarItem__body')).toBeNull()
+      expect(host.querySelector('.d1-snackbarItem__close')).not.toBeNull()
+
+      props.iconClose = ''
+      await nextTick()
+      expect(host.querySelector('.d1-snackbarItem__close')).toBeNull()
+
+      props.iconClose = 'close'
+      await nextTick()
+      expect(host.querySelector('.d1-snackbarItem__close')).not.toBeNull()
+    })
+
+    it('should forward clickTo and actionsTo events from child components', async () => {
+      const emitted: Array<{ type: string, args: unknown[] }> = []
+      const payload = { type: 'click', value: 'route-item', detail: undefined }
+
+      const ButtonWithRouteMock = defineComponent({
+        inheritAttrs: false,
+        props: {
+          label: [String, Number],
+          class: [String, Array, Object],
+          onClickTo: Function as PropType<(value: typeof payload) => void>
+        },
+        setup(props) {
+          return () => h('button', {
+            class: props.class,
+            onClick: () => props.onClickTo?.(payload)
+          }, String(props.label ?? ''))
+        }
+      })
+
+      const ActionsWithRouteMock = defineComponent({
+        inheritAttrs: false,
+        props: {
+          class: [String, Array, Object],
+          onClickTo: Function as PropType<(value: typeof payload) => void>
+        },
+        setup(props) {
+          return () => h('button', {
+            class: props.class,
+            onClick: () => props.onClickTo?.(payload)
+          }, 'Route Action')
+        }
+      })
+
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      cleanups.push(() => host.remove())
+
+      const props = reactive<SnackbarItemProps>({
+        button: 'Go Home',
+        actionsList: [{ label: 'Docs', to: '/docs' }],
+        closeButton: false
+      })
+      const app = createApp({
+        setup() {
+          const design = new SnackbarItemDesign(
+            'd1.snackbarItem',
+            props,
+            {
+              components: {
+                actions: ActionsWithRouteMock,
+                button: ButtonWithRouteMock,
+                icon: IconMock
+              },
+              emits: (type: string, ...args: unknown[]) => {
+                emitted.push({ type, args })
+              }
+            }
+          )
+          return design.render()
+        }
+      })
+
+      app.mount(host)
+      cleanups.push(() => app.unmount())
+      await nextTick()
+
+      ;(host.querySelector('.d1-snackbarItem__button') as HTMLButtonElement).click()
+      ;(host.querySelector('.d1-snackbarItem__actions') as HTMLButtonElement).click()
+
+      expect(emitted).toEqual([
+        { type: 'clickTo', args: [payload] },
+        { type: 'actionsTo', args: [payload] }
+      ])
+    })
   })
 })

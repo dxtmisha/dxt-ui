@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
-import { DesignName } from '@dxtmisha/functional'
+import { createApp, defineComponent, effectScope, h, nextTick, reactive, ref } from 'vue'
+import { type ConstrEmit, DesignName } from '@dxtmisha/functional'
 
 import { ActionsInclude } from '../../Actions'
 import { ButtonInclude } from '../../Button'
@@ -14,7 +14,7 @@ import { LabelInclude } from '../../../classes/LabelInclude'
 import { TextInclude } from '../../../classes/TextInclude'
 import { SnackbarItem, type SnackbarItemConstructors } from '../SnackbarItem'
 import type { SnackbarItemProps } from '../props'
-import type { SnackbarItemSlots } from '../types'
+import type { SnackbarItemEmits, SnackbarItemSlots } from '../types'
 
 /** Active DOM and app cleanup callbacks / Колбэки очистки DOM и приложений */
 const cleanups: Array<() => void> = []
@@ -44,7 +44,7 @@ class InspectableSnackbarItem extends SnackbarItem {
 function createMountedSnackbarItem(
   initialProps: SnackbarItemProps = {},
   slots?: SnackbarItemSlots,
-  emits?: (...args: any[]) => void,
+  emits?: ConstrEmit<SnackbarItemEmits>,
   constructors?: Partial<SnackbarItemConstructors>
 ): { item: InspectableSnackbarItem, props: SnackbarItemProps } {
   const naming = new DesignName('d1.snackbarItem')
@@ -158,6 +158,75 @@ describe('SnackbarItem (Unit)', () => {
       expect(item.callInstance('label', instance => instance.is, false)).toBe(true)
       expect(item.callInstance('description', instance => instance.is, false)).toBe(true)
     })
+
+    it('should keep button and buttonClose lazy for falsy/empty boundary inputs', () => {
+      const { item, props } = createMountedSnackbarItem({
+        button: Number.NaN,
+        closeButton: true,
+        iconClose: '   '
+      })
+
+      expect(item.callInstance('button', instance => instance.is, false)).toBe(false)
+      expect(item.hasInstance('button')).toBe(false)
+      expect(item.callInstance('buttonClose', instance => instance.is, false)).toBe(false)
+      expect(item.hasInstance('buttonClose')).toBe(false)
+
+      props.button = {}
+      props.iconClose = {} as SnackbarItemProps['iconClose']
+      expect(item.callInstance('button', instance => instance.is, false)).toBe(false)
+      expect(item.hasInstance('button')).toBe(false)
+      expect(item.callInstance('buttonClose', instance => instance.is, false)).toBe(false)
+      expect(item.hasInstance('buttonClose')).toBe(false)
+
+      props.button = '   '
+      props.iconClose = ''
+      expect(item.callInstance('button', instance => instance.is, false)).toBe(false)
+      expect(item.hasInstance('button')).toBe(false)
+      expect(item.callInstance('buttonClose', instance => instance.is, false)).toBe(false)
+      expect(item.hasInstance('buttonClose')).toBe(false)
+    })
+
+    it('should operate cleanly inside a standalone effectScope with DI area stub and stop cleanly', async () => {
+      class StubArea {
+        destroyed = false
+        destroy(): void {
+          this.destroyed = true
+        }
+      }
+
+      const scope = effectScope()
+      let item!: InspectableSnackbarItem
+      const props = reactive<SnackbarItemProps>({
+        error: true,
+        label: 'Scoped toast'
+      })
+
+      scope.run(() => {
+        item = new InspectableSnackbarItem(
+          props,
+          ref<HTMLDivElement>(),
+          new DesignName('d1.snackbarItem'),
+          undefined,
+          undefined,
+          undefined,
+          { area: StubArea as unknown as typeof AreaInclude }
+        )
+      })
+
+      await nextTick()
+      expect(item.hasInstance('area')).toBe(true)
+      expect(item.hasInstance('label')).toBe(false)
+      expect(item.aria).toEqual({
+        'aria-atomic': 'true',
+        'role': 'alert',
+        'aria-live': 'assertive'
+      })
+
+      scope.stop()
+      props.label = 'After stop'
+      await nextTick()
+      expect(item.hasInstance('label')).toBe(false)
+    })
   })
 
   describe('ARIA live region computation', () => {
@@ -199,6 +268,48 @@ describe('SnackbarItem (Unit)', () => {
         'aria-atomic': 'true',
         'role': 'status',
         'aria-live': 'off'
+      })
+    })
+
+    it('should not inject contradictory aria-live when only explicit role is passed on error or success', () => {
+      const { item: errorWithStatus } = createMountedSnackbarItem({
+        error: true,
+        role: 'status'
+      })
+      expect(errorWithStatus.aria).toEqual({
+        'aria-atomic': 'true',
+        'role': 'status'
+      })
+
+      const { item: successWithAlert } = createMountedSnackbarItem({
+        success: true,
+        role: 'alert'
+      })
+      expect(successWithAlert.aria).toEqual({
+        'aria-atomic': 'true',
+        'role': 'alert'
+      })
+    })
+
+    it('should keep default role when only ariaLive is explicitly overridden', () => {
+      const { item: errorPolite } = createMountedSnackbarItem({
+        error: true,
+        ariaLive: 'polite'
+      })
+      expect(errorPolite.aria).toEqual({
+        'aria-atomic': 'true',
+        'role': 'alert',
+        'aria-live': 'polite'
+      })
+
+      const { item: successAssertive } = createMountedSnackbarItem({
+        success: true,
+        ariaLive: 'assertive'
+      })
+      expect(successAssertive.aria).toEqual({
+        'aria-atomic': 'true',
+        'role': 'status',
+        'aria-live': 'assertive'
       })
     })
   })
@@ -267,6 +378,32 @@ describe('SnackbarItem (Unit)', () => {
       props.closeButton = false
       await nextTick()
       expect(closeInclude.is).toBe(false)
+    })
+
+    it('should hide buttonClose reactively when iconClose becomes empty string, whitespace, or empty object', async () => {
+      const { item, props } = createMountedSnackbarItem({
+        closeButton: true,
+        iconClose: 'close'
+      })
+
+      const closeInclude = item.i('buttonClose')
+      expect(closeInclude.is).toBe(true)
+
+      props.iconClose = ''
+      await nextTick()
+      expect(closeInclude.is).toBe(false)
+
+      props.iconClose = '   '
+      await nextTick()
+      expect(closeInclude.is).toBe(false)
+
+      props.iconClose = {} as SnackbarItemProps['iconClose']
+      await nextTick()
+      expect(closeInclude.is).toBe(false)
+
+      props.iconClose = 'close'
+      await nextTick()
+      expect(closeInclude.is).toBe(true)
     })
 
     it('should emit close with undefined when props.value is omitted', () => {

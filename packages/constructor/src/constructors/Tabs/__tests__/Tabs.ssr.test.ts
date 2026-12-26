@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import './testWarnings'
+import { afterEach, describe, expect, it } from 'vitest'
 import {
   computed,
   createSSRApp,
@@ -148,16 +149,8 @@ const RealMotionAxis = defineComponent({
 })
 
 describe('Tabs (SSR)', () => {
-  let warnSpy: ReturnType<typeof vi.spyOn>
-
-  beforeEach(() => {
-    warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-  })
-
   afterEach(() => {
-    expect(warnSpy).not.toHaveBeenCalled()
     ServerStorage.reset()
-    vi.restoreAllMocks()
   })
 
   it('should evaluate Tabs orchestrator in Node without DOM globals or eager helper allocation', () => {

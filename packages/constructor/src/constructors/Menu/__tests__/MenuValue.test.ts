@@ -87,6 +87,13 @@ describe('MenuValue', () => {
       menuValue.setValue(['a', 'b'], true)
       expect(menuValue.selected.value).toBe('')
       expect(emits).not.toHaveBeenCalled()
+
+      emits.mockClear()
+      menuValue.setValue(Number.NaN, true)
+      expect(emits).toHaveBeenCalledTimes(3)
+      emits.mockClear()
+      menuValue.setValue(Number.NaN, true)
+      expect(emits).not.toHaveBeenCalled()
     })
 
     it('should synchronize props.selected changes after mount and stop watching on unmount', async () => {

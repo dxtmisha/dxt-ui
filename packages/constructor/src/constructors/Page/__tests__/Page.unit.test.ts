@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
+import { createApp, defineComponent, effectScope, h, nextTick, reactive, ref } from 'vue'
 import { DesignComponents, DesignName } from '@dxtmisha/functional'
 
 import { AreaInclude } from '../../../classes/AreaInclude'
@@ -65,13 +66,16 @@ describe('Page (isolated class)', () => {
       expect(instance.tag).toBe('main')
     })
 
-    it('should resolve tag reactively and fall back to div when props.tag is omitted or empty', () => {
+    it('should resolve tag reactively and fall back to div when props.tag is omitted, empty, or whitespace', () => {
       const props = reactive<PageProps>({})
       const instance = createPage(props)
 
       expect(instance.tag).toBe('div')
 
       props.tag = ''
+      expect(instance.tag).toBe('div')
+
+      props.tag = '   \t  '
       expect(instance.tag).toBe('div')
 
       props.tag = 'main'
@@ -109,6 +113,17 @@ describe('Page (isolated class)', () => {
       expect(instance.aria['aria-labelledby']).toBeUndefined()
     })
 
+    it('should expose aria-labelledby when label is supplied solely via headerAttrs', () => {
+      const instance = createPage({
+        headerAttrs: {
+          label: 'Header Attrs Label',
+          labelId: 'header-attrs-label-id'
+        }
+      })
+
+      expect(instance.aria['aria-labelledby']).toBe('header-attrs-label-id')
+    })
+
     it('should propagate reactive area context via AreaInclude immediately during setup', async () => {
       const state = reactive<PageProps>({ ...defaultsPage })
       const seenArea = ref<string | undefined>()
@@ -143,6 +158,52 @@ describe('Page (isolated class)', () => {
       state.area = 'page-narrow'
       await nextTick()
       expect(seenArea.value).toBe('page-narrow')
+    })
+
+    it('should evaluate Page inside effectScope using DI area override and clean up scope without warnings', async () => {
+      const state = reactive<PageProps>({ ...defaultsPage })
+      const initSpy = vi.fn()
+      const destroySpy = vi.fn()
+
+      class ScopeArea {
+        constructor(props: Readonly<PageProps>) {
+          initSpy(props.area)
+        }
+
+        destroy(): void {
+          destroySpy()
+        }
+      }
+
+      const scope = effectScope()
+      let instance!: Page
+
+      scope.run(() => {
+        const element = ref<HTMLDivElement | undefined>(undefined)
+        const naming = new DesignName('d1.page')
+        const components = new DesignComponents<PageComponents, PageProps>({ header: MockHeader })
+        instance = new Page(
+          state,
+          element,
+          naming,
+          components,
+          undefined,
+          undefined,
+          { area: ScopeArea as unknown as typeof AreaInclude }
+        )
+      })
+
+      expect(instance.hasInstance('area')).toBe(true)
+      expect(instance.hasInstance('header')).toBe(false)
+      expect(instance.hasInstance('description')).toBe(false)
+      expect(initSpy).toHaveBeenCalledWith('page')
+
+      state.tag = 'article'
+      await nextTick()
+      expect(instance.tag).toBe('article')
+
+      scope.stop()
+      expect(destroySpy).not.toHaveBeenCalled()
     })
   })
 

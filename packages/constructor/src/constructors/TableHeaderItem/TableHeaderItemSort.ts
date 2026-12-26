@@ -1,11 +1,12 @@
 // ai-none
 
 import { getCurrentInstance, inject, type Ref } from 'vue'
-import type {
-  ConstrBind,
-  ConstrEmit,
-  SortColumnItem,
-  SortDir
+import {
+  type ConstrBind,
+  type ConstrEmit,
+  isObjectNotArray,
+  type SortColumnItem,
+  type SortDir
 } from '@dxtmisha/functional'
 
 import type { SortColumn } from '../../types/sortTypes'
@@ -116,41 +117,79 @@ export class TableHeaderItemSort {
 
   /**
    * Returns extra properties for chip component inclusion.
+   * Forwards accessible label and disabled state alongside sorting icon and click handler.
    *
    * Возвращает дополнительные свойства для включения компонента чипа.
+   * Передаёт доступную метку и состояние отключения вместе с иконкой сортировки и обработчиком клика.
    * @returns extra chip properties object / объект дополнительных свойств чипа
    */
   chipExtra(): Partial<ConstrBind<ChipPropsBasic>> {
+    const ariaLabel = this.getAriaLabel()
+    const extra: Partial<ConstrBind<ChipPropsBasic>> = {
+      ...(ariaLabel ? { ariaLabel } : {}),
+      ...(this.props.disabled ? { disabled: true } : {}),
+      onClick: this.onSort
+    }
+
     if (this.isSorted()) {
+      const hasObjectArrow = isObjectNotArray(this.props.iconArrowUp)
+        || isObjectNotArray(this.props.iconArrowDown)
+
       return {
-        icon: {
-          icon: this.props.iconArrowUp,
-          iconActive: this.props.iconArrowDown,
-          active: this.dir === 'desc'
-        },
-        selected: true,
-        onClick: this.onSort
+        ...extra,
+        icon: hasObjectArrow
+          ? (this.dir === 'desc' ? this.props.iconArrowDown : this.props.iconArrowUp)
+          : {
+              icon: this.props.iconArrowUp,
+              iconActive: this.props.iconArrowDown,
+              active: this.dir === 'desc'
+            },
+        selected: true
       }
     }
 
     return {
-      icon: this.props.iconSort,
-      onClick: this.onSort
+      ...extra,
+      icon: this.props.iconSort
     }
   }
 
   /**
    * Triggers sorting action: emits sort event with next direction in 3-state cycle.
+   * Ignored when the header cell is disabled or lacks a column index.
    *
    * Запускает действие сортировки: вызывает событие sort со следующим направлением в цикле из 3 состояний.
+   * Игнорируется, когда ячейка заголовка отключена или не имеет индекса колонки.
    */
   readonly onSort = (): void => {
+    if (this.props.disabled || !this.column) {
+      return
+    }
+
     const dir = this.getNextDir()
 
     this.emits?.('sort', {
       column: dir ? this.column : undefined,
       dir
     })
+  }
+
+  /**
+   * Resolves an accessible label for the sort control from the header label or column key.
+   *
+   * Определяет доступную метку для элемента управления сортировкой из метки заголовка или ключа колонки.
+   * @returns accessible label or undefined / доступная метка или undefined
+   */
+  protected getAriaLabel(): string | undefined {
+    if (this.props.label !== undefined) {
+      const label = String(this.props.label).trim()
+
+      if (label) {
+        return label
+      }
+    }
+
+    return this.column || undefined
   }
 
   /**

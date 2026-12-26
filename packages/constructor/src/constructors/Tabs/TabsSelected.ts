@@ -5,6 +5,7 @@ import {
   DesignLifecycleAbstract,
   getFirst,
   hasKey,
+  isFilled,
   isNull,
   isObjectNotArray,
   isSelected,
@@ -15,7 +16,14 @@ import {
 
 import type { ModelInclude } from '../../classes/ModelInclude'
 import type { MotionAxisSelectedValue } from '../MotionAxis'
-import type { TabsProps } from './props'
+import type { TabsPropsBasic } from './props'
+
+/** Forbidden object prototype keys for dynamic value key lookup / Запрещённые ключи прототипа объекта для динамического поиска ключа значения */
+const FORBIDDEN_KEYS: ReadonlySet<string> = /* #__PURE__ */ new Set([
+  '__proto__',
+  'constructor',
+  'prototype'
+])
 
 /**
  * Class for managing and synchronizing the selected tab element.
@@ -25,6 +33,9 @@ import type { TabsProps } from './props'
  * Обрабатывает определение начального выбора, реактивное отслеживание свойств в жизненном цикле компонента и ленивую отправку событий модели.
  */
 export class TabsSelected extends DesignLifecycleAbstract {
+  /** Reactive ref holding the currently selected tab value / Реактивная ссылка, содержащая текущее выбранное значение вкладки */
+  readonly item = ref<ListSelectedList>()
+
   /**
    * Constructor for initializing selected tab state management.
    *
@@ -33,16 +44,13 @@ export class TabsSelected extends DesignLifecycleAbstract {
    * @param model lazy getter returning model synchronization helper / ленивый геттер, возвращающий помощник синхронизации модели
    */
   constructor(
-    protected readonly props: Readonly<TabsProps>,
+    protected readonly props: Readonly<TabsPropsBasic>,
     protected readonly model: () => ModelInclude<ListSelectedList | undefined>
   ) {
     super()
 
     this.item.value = this.initSelected()
   }
-
-  /** Reactive ref holding the currently selected tab value / Реактивная ссылка, содержащая текущее выбранное значение вкладки */
-  readonly item = ref<ListSelectedList>()
 
   /**
    * Checks whether the specified value matches the currently selected tab.
@@ -103,30 +111,40 @@ export class TabsSelected extends DesignLifecycleAbstract {
   }
 
   /**
-   * Extracts the value of the first tab item from props.tabs or props.tabsNavigationAttrs respecting keyValue.
+   * Extracts the value of the first tab item from props.tabsNavigationAttrs or props.tabs respecting keyValue.
+   * `tabsNavigationAttrs` takes precedence over `tabs` to match ComponentIncludeAbstract.toBinds() merge order.
    *
-   * Извлекает значение первого элемента вкладки из props.tabs или props.tabsNavigationAttrs с учётом keyValue.
+   * Извлекает значение первого элемента вкладки из props.tabsNavigationAttrs или props.tabs с учётом keyValue.
+   * `tabsNavigationAttrs` имеет приоритет над `tabs`, чтобы соответствовать порядку слияния в ComponentIncludeAbstract.toBinds().
    * @returns first tab value or undefined / значение первой вкладки или undefined
    */
   protected getFirstValue(): ListSelectedList | undefined {
     const tabs = this.props.tabs
+    const navigationAttrs = this.props.tabsNavigationAttrs
     const tabsConfig = isObjectNotArray(tabs) && hasKey(tabs, 'list')
       ? tabs
       : undefined
-    const list = tabsConfig
-      ? tabsConfig.list
-      : (tabs ?? this.props.tabsNavigationAttrs?.list)
+    const list = navigationAttrs?.list
+      ?? (tabsConfig ? tabsConfig.list : tabs)
     const first = getFirst(list)
 
     if (isObjectNotArray(first)) {
-      const configKeyValue = tabsConfig && isString(tabsConfig.keyValue)
+      const navigationKeyValue = isString(navigationAttrs?.keyValue) && isFilled(navigationAttrs.keyValue)
+        ? navigationAttrs.keyValue
+        : undefined
+      const configKeyValue = tabsConfig && isString(tabsConfig.keyValue) && isFilled(tabsConfig.keyValue)
         ? tabsConfig.keyValue
         : undefined
-      const valueKey = configKeyValue
-        ?? this.props.tabsNavigationAttrs?.keyValue
+      const valueKey = navigationKeyValue
+        ?? configKeyValue
         ?? 'value'
 
-      return (first as Record<string, unknown>)[valueKey] as ListSelectedList | undefined
+      if (
+        !FORBIDDEN_KEYS.has(valueKey)
+        && hasKey(first, valueKey)
+      ) {
+        return (first as Record<string, unknown>)[valueKey] as ListSelectedList | undefined
+      }
     }
 
     return undefined

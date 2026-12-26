@@ -181,4 +181,47 @@ describe('DialogDesign (unit)', () => {
 
     expect(container.querySelector('.d1-dialog__information')).toBeNull()
   })
+
+  it('should expose Window proxy API and register all Dialog subclasses via initClasses', () => {
+    const windowStub = defineComponent({
+      name: 'WindowStub',
+      inheritAttrs: false,
+      setup(_props, { attrs, expose }) {
+        expose({
+          getId: () => 'stub-id',
+          getOpen: () => false,
+          getControl: () => ({ open: false }),
+          setOpen: async () => undefined,
+          toOpen: async () => undefined,
+          toClose: async () => undefined,
+          toggle: async () => undefined
+        })
+        return () => h('div', { ...attrs, 'data-window-stub': 'true' })
+      }
+    })
+
+    const { design } = mountDesignHost({}, {
+      components: { window: windowStub }
+    })
+
+    const exposed = design.expose() as unknown as Record<string, unknown>
+    expect(typeof exposed.getId).toBe('function')
+    expect(typeof exposed.getOpen).toBe('function')
+    expect(typeof exposed.getControl).toBe('function')
+    expect(typeof exposed.setOpen).toBe('function')
+    expect(typeof exposed.toOpen).toBe('function')
+    expect(typeof exposed.toClose).toBe('function')
+    expect(typeof exposed.toggle).toBe('function')
+    expect(typeof exposed.getWindowElement).toBe('function')
+
+    const classes = design['initClasses']()
+    expect(classes.title).toBe('d1-dialog__title')
+    expect(classes.header).toBe('d1-dialog__header')
+    expect(classes.information).toBe('d1-dialog__information')
+    expect(classes.icon).toBe('d1-dialog__icon')
+    expect(classes.label).toBe('d1-dialog__label')
+    expect(classes.description).toBe('d1-dialog__description')
+    expect(classes.body).toBe('d1-dialog__body')
+    expect(classes.footer).toBe('d1-dialog__footer')
+  })
 })

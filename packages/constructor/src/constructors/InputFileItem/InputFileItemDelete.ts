@@ -17,13 +17,13 @@ export class InputFileItemDelete {
    *
    * Конструктор.
    * @param props input data / входные данные
-   * @param event event interaction manager / менеджер событий взаимодействия
-   * @param text text translations manager / менеджер переводов текста
+   * @param event event interaction manager getter / геттер менеджера событий взаимодействия
+   * @param text text translations manager getter / геттер менеджера переводов текста
    */
   constructor(
-    protected readonly props: InputFileItemPropsBasic,
-    protected readonly event: InputFileItemEvent,
-    protected readonly text: TextInclude
+    protected readonly props: Readonly<InputFileItemPropsBasic>,
+    protected readonly event: () => InputFileItemEvent,
+    protected readonly text: () => TextInclude
   ) {
   }
 
@@ -31,14 +31,15 @@ export class InputFileItemDelete {
    * Resolves properties and settings for the confirmation dialog.
    *
    * Определяет свойства и настройки для диалога подтверждения.
-   * @returns dialog configuration object or undefined / объект конфигурации диалога или undefined
+   * @returns dialog configuration object / объект конфигурации диалога
    */
-  get dialog(): ConstrBind<DialogProps> | undefined {
+  get dialog(): ConstrBind<DialogProps> {
     return {
       icon: this.props.iconWarning,
-      description: this.text.deleteConfirm,
+      label: this.text().delete,
+      description: this.text().deleteConfirm,
       clickOkAndClose: true,
-      onOk: this.event.onDelete
+      onOk: this.event().onDelete
     }
   }
 

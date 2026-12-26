@@ -148,6 +148,15 @@ describe('ListGroup (Logic Orchestrator)', () => {
         props.disabled = false
         expect(group.aria).toEqual({ role: 'group' })
         expect(group.transformBinds.clickOpen).toBe(true)
+
+        props.roleHead = 'option'
+        props.roleBody = 'none'
+        props.tagBody = 'div'
+        expect(group.transformBinds).toMatchObject({
+          roleHead: 'option',
+          roleBody: 'none',
+          tagBody: 'div'
+        })
       })
 
       scope.stop()

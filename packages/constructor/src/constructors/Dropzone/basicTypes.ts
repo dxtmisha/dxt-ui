@@ -25,7 +25,7 @@ export type DropzonePropsInclude<
   dropzoneLabel?: NumberOrString
 
   /** Dropzone description / Описание области загрузки */
-  dropzoneDescription?: string | number
+  dropzoneDescription?: NumberOrString
 
   /** Dropzone icon / Иконка области загрузки */
   dropzoneIcon?: IconValue<Icon>

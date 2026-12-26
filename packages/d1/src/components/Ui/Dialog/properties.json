@@ -18,7 +18,12 @@
     "lg": {
       "=?window-width": "{ref.spacing.160}"
     },
-    "auto": {},
+    "auto": {
+      "=?window-width": "auto",
+      "&:not(.?window--fullscreen) .?window__body": {
+        "width": "auto"
+      }
+    },
     "_default": "sm"
   },
   "~success": {

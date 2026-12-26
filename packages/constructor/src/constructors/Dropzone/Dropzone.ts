@@ -4,6 +4,7 @@ import {
   type ConstrItems,
   DesignLogicAbstract,
   isFilledOrNumber,
+  isFunction,
   type NumberOrString
 } from '@dxtmisha/functional'
 
@@ -70,7 +71,8 @@ export class Dropzone extends DesignLogicAbstract<
         this.props,
         this.naming,
         this.slots,
-        () => this.callInstance('skeleton', item => item)
+        () => this.callInstance('skeleton', item => item),
+        'span'
       ]
     },
     events: {
@@ -108,7 +110,8 @@ export class Dropzone extends DesignLogicAbstract<
         this.props,
         () => this.i('events'),
         () => this.i('files'),
-        this.emits
+        this.emits,
+        () => this.callInstance('description', item => item.is ? item.id : undefined)
       ]
     },
     label: {
@@ -159,8 +162,7 @@ export class Dropzone extends DesignLogicAbstract<
    */
   get aria(): AriaList {
     const aria: AriaList = {
-      ...AriaStaticInclude.disabled(Boolean(this.props.disabled)),
-      ...AriaStaticInclude.readonly(Boolean(this.props.readonly))
+      ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
     }
 
     const label = this.i('label')
@@ -239,7 +241,7 @@ export class Dropzone extends DesignLogicAbstract<
       return this.props.label
     }
 
-    if (this.slots?.default) {
+    if (isFunction(this.slots?.default)) {
       return undefined
     }
 

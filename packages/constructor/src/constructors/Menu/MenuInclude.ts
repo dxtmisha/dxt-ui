@@ -1,7 +1,7 @@
 // ai-none
 
 import { mergeProps, type Ref } from 'vue'
-import type { ConstrBind } from '@dxtmisha/functional'
+import { type ConstrBind, getObjectNoUndefined } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 import { MENU_EXPOSE_ITEMS, type MenuExposeInclude, type MenuPropsInclude } from './basicTypes'
@@ -25,8 +25,7 @@ export class MenuInclude<
     Props,
     PropsExtra,
     MenuExposeInclude,
-    MenuSlots,
-    Partial<ConstrBind<MenuProps>>
+    MenuSlots
   > {
   /** List of methods to expose from the sub-component / Список методов для экспорта из субкомпонента */
   protected override readonly exposeItems = MENU_EXPOSE_ITEMS
@@ -45,14 +44,26 @@ export class MenuInclude<
    */
   protected override toBinds(): Partial<ConstrBind<PropsExtra>> {
     const props = this.getProps()
+    const mappedProps: Partial<ConstrBind<MenuProps>> = {
+      ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
+      ...(props.disableFocusReturn !== undefined ? { disableFocusReturn: props.disableFocusReturn } : {})
+    }
 
-    return mergeProps(
-      super.toBinds(),
-      {
-        ...(props.disabled !== undefined ? { disabled: props.disabled } : {}),
-        ...(props.disableFocusReturn !== undefined ? { disableFocusReturn: props.disableFocusReturn } : {})
-      }
+    const binds = mergeProps(
+      getObjectNoUndefined(this.getPropsAttrs() ?? {}),
+      mappedProps,
+      getObjectNoUndefined(this.getExtra() ?? {}),
+      { class: this.getClassName() }
     ) as Partial<ConstrBind<PropsExtra>>
+
+    if (this.hasInitElement) {
+      return {
+        ref: this.element,
+        ...binds
+      }
+    }
+
+    return binds
   }
 
   /**

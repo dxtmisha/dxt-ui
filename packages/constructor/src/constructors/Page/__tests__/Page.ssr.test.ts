@@ -1,13 +1,16 @@
 // @vitest-environment node
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { computed, createSSRApp, defineComponent, h } from 'vue'
+import { computed, createSSRApp, defineComponent, effectScope, h, ref } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { type ConstrClasses, ServerStorage } from '@dxtmisha/functional'
+import { type ConstrClasses, DesignComponents, DesignName, ServerStorage } from '@dxtmisha/functional'
 
+import { AreaInclude } from '../../../classes/AreaInclude'
 import { getAreaValue } from '../../../functions/getAreaValue'
 import { HeaderDesign } from '../../Header/HeaderDesign'
 import { defaultsHeader, type HeaderProps, type HeaderPropsBasic } from '../../Header/props'
 import type { HeaderClasses, HeaderComponents, HeaderExpose } from '../../Header/types'
+import { Page } from '../Page'
 import { PageDesign } from '../PageDesign'
 import { defaultsPage, type PageProps, type PagePropsBasic } from '../props'
 import type { PageClasses, PageComponents, PageExpose, PageSlots } from '../types'
@@ -78,6 +81,54 @@ function createSsrPageApp(props: PageProps, slots?: PageSlots) {
 }
 
 describe('Page (SSR)', () => {
+  it('should evaluate Page orchestrator inside effectScope without DOM globals', () => {
+    expect(typeof window).toBe('undefined')
+    expect(typeof document).toBe('undefined')
+
+    class ScopeArea {
+      constructor(props: Readonly<PageProps>) {
+        void props.area
+      }
+    }
+
+    const scope = effectScope()
+    let instance!: Page
+
+    scope.run(() => {
+      const element = ref<HTMLDivElement | undefined>(undefined)
+      const naming = new DesignName('d1.page')
+      const components = new DesignComponents<PageComponents, PageProps>({ header: SsrHeaderComponent })
+      instance = new Page(
+        {
+          ...defaultsPage,
+          label: 'SSR Scope Page',
+          labelId: 'ssr-scope-label',
+          description: 'SSR Scope Description',
+          descriptionId: 'ssr-scope-desc'
+        },
+        element,
+        naming,
+        components,
+        undefined,
+        undefined,
+        { area: ScopeArea as unknown as typeof AreaInclude }
+      )
+    })
+
+    expect(instance.tag).toBe('main')
+    expect(instance.hasInstance('area')).toBe(true)
+    expect(instance.hasInstance('header')).toBe(false)
+    expect(instance.hasInstance('description')).toBe(false)
+    expect(instance.aria).toEqual({
+      'aria-labelledby': 'ssr-scope-label',
+      'aria-describedby': 'ssr-scope-desc'
+    })
+    expect(instance.binds).toEqual(instance.aria)
+    expect(instance.hasInstance('description')).toBe(true)
+
+    scope.stop()
+  })
+
   it('should render semantic main container, headline, h1 header, description, ARIA links, and page area context in Node SSR', async () => {
     expect(typeof window).toBe('undefined')
     expect(typeof document).toBe('undefined')

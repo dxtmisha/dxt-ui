@@ -7,6 +7,7 @@
 
   &__thumbnail {
     @include ui.flexCenter;
+    flex-shrink: 0;
     position: relative;
   }
 
@@ -15,6 +16,11 @@
     flex-direction: column;
     flex-grow: 1;
     min-width: 0;
+  }
+
+  &__label,
+  &__caption {
+    @include ui.wrapAnywhere;
   }
 
   &__caption,

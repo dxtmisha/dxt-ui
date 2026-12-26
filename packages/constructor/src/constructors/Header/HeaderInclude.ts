@@ -159,8 +159,10 @@ export class HeaderInclude<
       getObjectNoUndefined({
         tag: props.tagHeader,
 
-        label: props.label,
-        labelId: props.labelId ?? (superBinds.labelId as string | undefined) ?? this.labelId,
+        label: isFilledOrNumber(props.label) ? props.label : undefined,
+        labelId: (typeof props.labelId === 'string' ? props.labelId.trim() : '')
+          || (typeof superBinds.labelId === 'string' ? superBinds.labelId.trim() : '')
+          || this.labelId,
 
         caption: props.caption,
         captionDecorative: props.captionDecorative,

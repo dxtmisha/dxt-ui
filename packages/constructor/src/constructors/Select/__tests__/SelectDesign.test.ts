@@ -39,8 +39,11 @@ const MockField = defineComponent({
           classHidden: 'd1-field__body__hidden',
           classForFocus: 'd1-field__body__focus',
           binds: {
-            id: 'select-field-1',
-            class: 'd1-field__body__input'
+            'id': 'select-field-1',
+            'class': 'd1-field__body__input',
+            'data-input': 'select-field-1',
+            'aria-invalid': componentProps.validationMessage ? 'true' : undefined,
+            'aria-describedby': 'select-field-1-msg'
           }
         })
       ]
@@ -56,7 +59,7 @@ const MockMenu = defineComponent({
     list: [Array, Object],
     onClick: Function
   },
-  setup(componentProps, { slots, expose }) {
+  setup(componentProps, { attrs, slots, expose }) {
     const open = ref(false)
     const selectedList = computed(() => {
       if (componentProps.selected === undefined || componentProps.selected === '') {
@@ -101,13 +104,22 @@ const MockMenu = defineComponent({
       }
     }
 
-    return () => h('div', { 'class': 'mock-menu', 'data-selected': String(componentProps.selected ?? '') }, [
-      slots.control?.(controlItem),
-      slots.title ? h('div', { class: 'mock-menu-title' }, slots.title(controlItem)) : null,
-      slots.contextTop ? h('div', { class: 'mock-menu-context-top' }, slots.contextTop(controlItem)) : null,
-      slots.contextBottom ? h('div', { class: 'mock-menu-context-bottom' }, slots.contextBottom(controlItem)) : null,
-      slots.footer ? h('div', { class: 'mock-menu-footer' }, slots.footer(controlItem)) : null
-    ])
+    return () => h(
+      'div',
+      {
+        'class': 'mock-menu',
+        'data-selected': String(componentProps.selected ?? ''),
+        'data-aria-label': attrs['aria-label'] !== undefined ? String(attrs['aria-label']) : undefined,
+        'data-aria-labelledby': attrs['aria-labelledby'] !== undefined ? String(attrs['aria-labelledby']) : undefined
+      },
+      [
+        slots.control?.(controlItem),
+        slots.title ? h('div', { class: 'mock-menu-title' }, slots.title(controlItem)) : null,
+        slots.contextTop ? h('div', { class: 'mock-menu-context-top' }, slots.contextTop(controlItem)) : null,
+        slots.contextBottom ? h('div', { class: 'mock-menu-context-bottom' }, slots.contextBottom(controlItem)) : null,
+        slots.footer ? h('div', { class: 'mock-menu-footer' }, slots.footer(controlItem)) : null
+      ]
+    )
   }
 })
 
@@ -117,6 +129,7 @@ const MockSelectValue = defineComponent({
   props: {
     value: Array,
     disabled: Boolean,
+    readonly: Boolean,
     multiple: Boolean,
     placeholder: String
   },
@@ -127,6 +140,7 @@ const MockSelectValue = defineComponent({
         ...attrs,
         'class': ['mock-select-value', attrs.class],
         'data-disabled': String(Boolean(componentProps.disabled)),
+        'data-readonly': String(Boolean(componentProps.readonly)),
         'data-multiple': String(Boolean(componentProps.multiple)),
         'data-placeholder': componentProps.placeholder ?? ''
       },
@@ -211,12 +225,17 @@ afterEach(() => {
 
 describe('SelectDesign', () => {
   describe('Static Mode and Combobox ARIA Rendering', () => {
-    it('should render both SelectValue and focusable readonly combobox input in default mode', () => {
+    it('should render SelectValue cleanly and focusable readonly combobox input with ARIA bindings in default mode', () => {
       const { container, unmount } = mountSelectDesign(
         {
           value: 'alpha',
           placeholder: 'Pick an option',
-          name: 'choice'
+          name: 'choice',
+          readonly: true,
+          validationMessage: 'Invalid choice',
+          inputAttrs: {
+            'aria-describedby': 'custom-hint'
+          }
         },
         {},
         { 'data-testid': 'select-root' }
@@ -228,12 +247,44 @@ describe('SelectDesign', () => {
 
       expect(field?.getAttribute('data-testid')).toBe('select-root')
       expect(field?.classList.contains('d1-select')).toBe(true)
-      expect(selectValue?.getAttribute('role')).toBe('combobox')
+      expect(selectValue?.getAttribute('role')).toBeNull()
+      expect(selectValue?.getAttribute('aria-haspopup')).toBeNull()
+      expect(selectValue?.getAttribute('data-readonly')).toBe('true')
       expect(selectValue?.textContent).toBe('Label alpha')
       expect(input.getAttribute('role')).toBe('combobox')
+      expect(input.getAttribute('aria-haspopup')).toBe('listbox')
+      expect(input.getAttribute('aria-invalid')).toBe('true')
+      expect(input.getAttribute('aria-describedby')).toBe('custom-hint select-field-1-msg')
+      expect(input.getAttribute('data-input')).toBe('select-field-1')
       expect(input.getAttribute('autocomplete')).toBe('off')
       expect(input.readOnly).toBe(true)
-      expect(input.className).toContain('d1-field__body__focus')
+      expect(input.className).toBe('d1-field__body__focus')
+
+      unmount()
+    })
+
+    it('should preserve explicit autocomplete prop instead of overwriting with off', () => {
+      const { container, unmount } = mountSelectDesign({
+        autocomplete: 'country',
+        value: 'vn'
+      })
+
+      const input = container.querySelector('input') as HTMLInputElement
+      expect(input.getAttribute('autocomplete')).toBe('country')
+
+      unmount()
+    })
+
+    it('should forward host aria-label and aria-labelledby attributes to Menu', () => {
+      const { container, unmount } = mountSelectDesign(
+        { value: 'alpha' },
+        { label: () => 'Slot Label' },
+        { 'aria-label': 'Custom Select Label', 'aria-labelledby': 'external-label-id' }
+      )
+
+      const menu = container.querySelector('.mock-menu')
+      expect(menu?.getAttribute('data-aria-label')).toBe('Custom Select Label')
+      expect(menu?.getAttribute('data-aria-labelledby')).toBe('external-label-id')
 
       unmount()
     })

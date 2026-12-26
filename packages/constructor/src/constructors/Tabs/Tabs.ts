@@ -13,7 +13,7 @@ import { TabsNavigationInclude } from '../TabsNavigation'
 import { TabsSelected } from './TabsSelected'
 
 import type { EventClickValue } from '../../types/eventClickTypes'
-import type { TabsProps } from './props'
+import type { TabsPropsBasic } from './props'
 import type {
   TabsComponents,
   TabsEmits,
@@ -47,7 +47,7 @@ export class Tabs extends DesignLogicAbstract<
   TabsComponents,
   TabsEmits,
   TabsSlots,
-  TabsProps,
+  TabsPropsBasic,
   TabsConstructors
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
@@ -117,16 +117,6 @@ export class Tabs extends DesignLogicAbstract<
   }
 
   /**
-   * Re-emits route navigation of a tab.
-   *
-   * Пробрасывает переход по маршруту из вкладки.
-   * @param options click payload / данные события клика
-   */
-  protected readonly onClickTo = (options: EventClickValue): void => {
-    this.i('event').onClickTo(options)
-  }
-
-  /**
    * Forwards tab navigation click events through EventClickInclude lazily.
    *
    * Лениво перенаправляет события клика навигации вкладок через EventClickInclude.
@@ -138,6 +128,16 @@ export class Tabs extends DesignLogicAbstract<
     options?: EventClickValue
   ): void => {
     this.i('event').onClick(event, options)
+  }
+
+  /**
+   * Re-emits route navigation of a tab.
+   *
+   * Пробрасывает переход по маршруту из вкладки.
+   * @param options click payload / данные события клика
+   */
+  protected readonly onClickTo = (options: EventClickValue): void => {
+    this.i('event').onClickTo(options)
   }
 
   /**

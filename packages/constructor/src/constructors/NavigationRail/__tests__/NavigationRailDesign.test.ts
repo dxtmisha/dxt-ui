@@ -150,7 +150,7 @@ describe('NavigationRailDesign', () => {
     const root = host.firstElementChild as HTMLElement
     expect(design.rootElement.value).toBe(root)
     expect(root.getAttribute('role')).toBe('navigation')
-    expect(root.getAttribute('aria-multiselectable')).toBe('true')
+    expect(root.getAttribute('aria-multiselectable')).toBeNull()
     expect(root.getAttribute('tabindex')).toBe('0')
     expect(root.classList.contains('external-rail-class')).toBe(true)
     expect(root.getAttribute('data-custom')).toBe('rail-1')
@@ -255,13 +255,20 @@ describe('NavigationRailDesign', () => {
     expect(design.logicInstance).toBeInstanceOf(NavigationRail)
   })
 
-  it('renders a subtitle as a separator with its text and not as an item', () => {
+  it('renders a subtitle as presentation inside listbox and separator inside navigation/menu', () => {
     ServerStorage.init(() => ({}))
-    const Host = defineComponent({
+    const ListboxHost = defineComponent({
       setup() {
         const design = new InspectableNavigationRailDesign(
           'd1.navigationRail',
-          { ...defaultsNavigationRail, list: [{ type: 'subtitle', value: 'team', label: 'Workspace' }] },
+          {
+            ...defaultsNavigationRail,
+            list: [
+              { type: 'space', value: 'sp' },
+              { type: 'line', value: 'ln' },
+              { type: 'subtitle', value: 'team', label: 'Workspace' }
+            ]
+          },
           { components: { navigationRailItem: MockRailItem } }
         )
         return design.render()
@@ -270,15 +277,113 @@ describe('NavigationRailDesign', () => {
 
     const host = document.createElement('div')
     document.body.appendChild(host)
-    const application = createApp(Host)
+    const application = createApp(ListboxHost)
     applications.push(application)
     application.mount(host)
 
+    const space = host.querySelector('.d1-navigationRail__space')
+    const line = host.querySelector('.d1-navigationRail__line')
     const subtitle = host.querySelector('.d1-navigationRail__subtitle')
 
+    expect(space?.getAttribute('role')).toBe('presentation')
+    expect(space?.getAttribute('aria-hidden')).toBe('true')
+    expect(line?.getAttribute('role')).toBe('presentation')
+    expect(line?.getAttribute('aria-hidden')).toBe('true')
     expect(subtitle?.textContent).toBe('Workspace')
-    expect(subtitle?.getAttribute('role')).toBe('separator')
+    expect(subtitle?.getAttribute('role')).toBe('presentation')
     expect(subtitle?.getAttribute('title')).toBe('Workspace')
     expect(host.querySelector('.mock-rail-item')).toBeNull()
+
+    const MenuHost = defineComponent({
+      setup() {
+        const design = new InspectableNavigationRailDesign(
+          'd1.navigationRail',
+          {
+            ...defaultsNavigationRail,
+            role: 'menu',
+            list: [
+              { type: 'line', value: 'ln-menu' },
+              { type: 'subtitle', value: 'team-menu', label: 'Workspace' }
+            ]
+          },
+          { components: { navigationRailItem: MockRailItem } }
+        )
+        return design.render()
+      }
+    })
+    const menuHost = document.createElement('div')
+    document.body.appendChild(menuHost)
+    const menuApplication = createApp(MenuHost)
+    applications.push(menuApplication)
+    menuApplication.mount(menuHost)
+
+    expect(menuHost.querySelector('.d1-navigationRail__line')?.getAttribute('role')).toBe('separator')
+    expect(menuHost.querySelector('.d1-navigationRail__subtitle')?.getAttribute('role')).toBe('separator')
+  })
+
+  it('uses index keys, omits empty subtitle title, preserves numeric 0 title, guards prototype slots, and emits no trailing empty div', () => {
+    ServerStorage.init(() => ({}))
+    let design!: InspectableNavigationRailDesign
+
+    const Host = defineComponent({
+      setup() {
+        design = new InspectableNavigationRailDesign(
+          'd1.navigationRail',
+          {
+            ...defaultsNavigationRail,
+            list: [
+              { type: 'space', index: 'sp-idx', value: 'sp-val' },
+              { type: 'line', index: 'ln-idx', value: 'ln-val' },
+              { type: 'subtitle', index: 'sub-empty', value: 'empty', label: '' },
+              { type: 'subtitle', index: 'sub-zero', value: 'zero', label: '0' },
+              { type: 'html', index: 'proto-idx', value: 'toString', label: '<span class="proto-safe">Safe</span>' },
+              {
+                type: 'menu',
+                index: 'menu-idx',
+                label: 'Menu',
+                value: [{ index: 'leaf-idx', value: 'leaf', label: 'Leaf' }]
+              }
+            ]
+          },
+          {
+            components: {
+              navigationRailItem: MockRailItem,
+              navigationItem: MockNavItem,
+              listMenu: MockListMenu
+            }
+          }
+        )
+        return design.render()
+      }
+    })
+
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const application = createApp({
+      render: () => h(Host, null, { regular: () => h('span', 'Regular') })
+    })
+    applications.push(application)
+    application.mount(host)
+
+    const root = host.firstElementChild as HTMLElement
+    const subtitles = root.querySelectorAll('.d1-navigationRail__subtitle')
+
+    expect(subtitles[0]?.getAttribute('title')).toBeNull()
+    expect(subtitles[1]?.getAttribute('title')).toBe('0')
+    expect(root.querySelector('.proto-safe')?.textContent).toBe('Safe')
+    expect(root.lastElementChild?.classList.contains('mock-list-menu')).toBe(true)
+
+    const spaceNode = design.renderSpace({ index: 's-idx', type: 'space', value: 's-val' })
+    const lineNode = design.renderLine({ index: 'l-idx', type: 'line', value: 'l-val' })
+    const subtitleNode = design.renderSubtitle({ index: 'st-idx', type: 'subtitle', value: 'st-val', label: 'Section' })
+    const htmlObjNode = design.renderHtml({ index: 'h-idx', type: 'html', value: { nested: true } as never, label: '' })
+    const menuNode = design.renderMenu({ index: 'm-idx', type: 'menu', value: [], label: 'Menu' })
+
+    expect(spaceNode.key).toBe('s-idx')
+    expect(lineNode.key).toBe('l-idx')
+    expect(subtitleNode.key).toBe('st-idx')
+    expect(htmlObjNode.key).toBe('h-idx')
+    expect(menuNode?.key).toBe('m-idx')
+    expect(design.renderDataByItem('item', [])).toEqual([])
   })
 })

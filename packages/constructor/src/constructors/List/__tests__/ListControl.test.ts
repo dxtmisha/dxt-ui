@@ -284,6 +284,45 @@ describe('ListControl', () => {
       control.onUnmounted()
     })
 
+    it('stops Escape propagation in both empty and populated lists and ignores keypress without event.key', () => {
+      let length = 0
+      const dataMock = { getLength: () => length } as unknown as ListDataRef
+      const goMock = {
+        reset: vi.fn(),
+        stop: vi.fn(),
+        close: vi.fn()
+      } as unknown as ListGo
+      const searchMock = { set: vi.fn(), add: vi.fn() } as unknown as ListSearch
+
+      const control = new ListControl(
+        { control: true },
+        ref(undefined),
+        () => dataMock,
+        () => goMock,
+        () => searchMock
+      )
+      control.onMounted()
+
+      const emptyEscape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      const emptyStopSpy = vi.spyOn(emptyEscape, 'stopPropagation')
+      document.body.dispatchEvent(emptyEscape)
+      expect(emptyStopSpy).toHaveBeenCalledTimes(1)
+      expect(goMock.close).toHaveBeenCalledTimes(1)
+
+      length = 2
+      const populatedEscape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      const populatedStopSpy = vi.spyOn(populatedEscape, 'stopPropagation')
+      document.body.dispatchEvent(populatedEscape)
+      expect(populatedStopSpy).toHaveBeenCalledTimes(1)
+      expect(goMock.close).toHaveBeenCalledTimes(2)
+
+      const missingKeyEvent = new Event('keypress', { bubbles: true })
+      expect(() => document.body.dispatchEvent(missingKeyEvent)).not.toThrow()
+      expect(searchMock.add).not.toHaveBeenCalled()
+
+      control.onUnmounted()
+    })
+
     it('handles ArrowLeft, ArrowRight, and Backspace outside an active input', () => {
       const searchMock = { set: vi.fn(), add: vi.fn() } as unknown as ListSearch
       const dataMock = { getLength: () => 2 } as unknown as ListDataRef

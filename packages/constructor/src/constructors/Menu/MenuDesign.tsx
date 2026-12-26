@@ -3,6 +3,8 @@ import {
   type ConstrOptions,
   type ConstrStyles,
   DesignConstructorAbstract,
+  isFilled,
+  isString,
   type RawSlots
 } from '@dxtmisha/functional'
 
@@ -10,15 +12,13 @@ import { Menu } from './Menu'
 
 import type { WindowControlItem } from '../Window'
 import type { MenuControlItem } from './basicTypes'
-import {
-  type MenuPropsBasic
-} from './props'
-import {
-  type MenuClasses,
-  type MenuComponents,
-  type MenuEmits,
-  type MenuExpose,
-  type MenuSlots
+import type { MenuPropsBasic } from './props'
+import type {
+  MenuClasses,
+  MenuComponents,
+  MenuEmits,
+  MenuExpose,
+  MenuSlots
 } from './types'
 
 /**
@@ -142,8 +142,8 @@ export class MenuDesign<
       {
         class: this.classes?.value.main,
         style: this.styles?.value,
-        closeOnEsc: false,
-        ariaHaspopup: 'listbox',
+        closeOnEsc: Boolean(this.props.hideList),
+        ariaHaspopup: this.props.roleList === 'menu' || this.props.roleList === 'menubar' ? 'menu' : 'listbox',
         embedded: this.props.embedded
       }
     )
@@ -198,6 +198,28 @@ export class MenuDesign<
 
       this.initSlot('contextTop', children, this.getBinds(props))
 
+      const {
+        'aria-label': attrAriaLabel,
+        'aria-labelledby': attrAriaLabelledby,
+        ...rootAttrs
+      } = this.getAttrs()
+      const listAriaLabel = isFilled(this.props.barsLabel)
+        ? String(this.props.barsLabel)
+        : (
+            isFilled(this.props.windowAttrs?.ariaLabel)
+              ? String(this.props.windowAttrs?.ariaLabel)
+              : (isString(attrAriaLabel) && isFilled(attrAriaLabel) ? attrAriaLabel : undefined)
+          )
+      const controlId = !this.props.embedded
+        && Boolean(this.slots?.control)
+        && isString(props.binds?.id)
+        && isFilled(props.binds.id)
+        ? props.binds.id
+        : undefined
+      const listAriaLabelledby = isString(attrAriaLabelledby) && isFilled(attrAriaLabelledby)
+        ? attrAriaLabelledby
+        : (!listAriaLabel ? controlId : undefined)
+
       if (!this.props.hideList) {
         children.push(
           ...(this.components?.render(
@@ -213,7 +235,9 @@ export class MenuDesign<
                 list,
                 lite: this.item.i('menuWindow').lite.value,
                 role: this.props.roleList,
-                roleItem: this.props.roleItem
+                roleItem: this.props.roleItem,
+                ...(listAriaLabel ? { 'aria-label': listAriaLabel } : {}),
+                ...(listAriaLabelledby ? { 'aria-labelledby': listAriaLabelledby } : {})
               },
               this.props.listAttrs ?? {}
             ),
@@ -227,7 +251,7 @@ export class MenuDesign<
       return h(
         'div',
         mergeProps(
-          this.getAttrs(),
+          this.props.hideList ? this.getAttrs() : rootAttrs,
           {
             ref: this.element,
             onClick: this.item.onClickSlot

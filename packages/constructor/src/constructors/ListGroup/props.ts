@@ -1,3 +1,5 @@
+import type { RoleType } from '../../types/roleTypes'
+
 /** Token properties for ListGroup / Токен-свойства для ListGroup */
 type ListGroupPropsToken = {
   // :type [!] System label / Системная метка
@@ -12,6 +14,12 @@ export type ListGroupPropsBasic = {
   disabled?: boolean
   /** Whether to show a divider/ Показывать ли разделитель */
   divider?: boolean
+  /** ARIA role for the group head element / ARIA-роль для элемента заголовка группы */
+  roleHead?: RoleType
+  /** ARIA role for the group body element / ARIA-роль для элемента тела группы */
+  roleBody?: RoleType
+  /** HTML tag for the group body element / HTML-тег для элемента тела группы */
+  tagBody?: string
 }
 
 /**

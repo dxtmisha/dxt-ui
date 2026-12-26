@@ -11,6 +11,9 @@
   "border-opacity": "{sys.opacity.border}",
   "border-radius": "{sys.rounded.lg}",
   "outline": "none",
+  "focus-visible": {
+    "outline": "{outline.md}"
+  },
   "#contextLine": {
     "gap": "{sys.spacing.x}"
   },
@@ -40,7 +43,8 @@
   },
   "disabled": {
     "color": "{sys.palette.onSurface}",
-    "color-opacity": "{sys.opacity.surface.disabled}"
+    "color-opacity": "{sys.opacity.surface.disabled}",
+    "background-color": "transparent"
   },
   "&:has(.??__loading) > *:not(.??__loading)": {
     "opacity": "{sys.opacity.surface.medium}"

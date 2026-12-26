@@ -1,6 +1,6 @@
 // ai-none
 
-import { type ConstrBind, isNull } from '@dxtmisha/functional'
+import { type ConstrBind, isFilledOrNumber } from '@dxtmisha/functional'
 
 import type { FieldLabelPropsInclude } from '../FieldLabel'
 import type { SliderFieldProps } from './props'
@@ -68,7 +68,7 @@ export class SliderFieldLabel {
    */
   get labelProps(): ConstrBind<FieldLabelPropsInclude> {
     const separator = this.props.labelSeparator ?? ': '
-    const hasLabel = !isNull(this.props.label) && this.props.label !== ''
+    const hasLabel = isFilledOrNumber(this.props.label)
 
     return {
       ...this.props,

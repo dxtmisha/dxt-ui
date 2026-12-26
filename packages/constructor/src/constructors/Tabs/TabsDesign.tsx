@@ -4,22 +4,28 @@ import {
   type ConstrStyles,
   DesignConstructorAbstract,
   forOwn,
+  hasKey,
   isFunction
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { Tabs } from './Tabs'
 
-import {
-  type TabsPropsBasic
-} from './props'
-import {
-  type TabsClasses,
-  type TabsComponents,
-  type TabsEmits,
-  type TabsExpose,
-  type TabsSlots
+import type { TabsPropsBasic } from './props'
+import type {
+  TabsClasses,
+  TabsComponents,
+  TabsEmits,
+  TabsExpose,
+  TabsSlots
 } from './types'
+
+/** Forbidden object prototype keys for slot mapping / Запрещённые ключи прототипа объекта для сопоставления слотов */
+const FORBIDDEN_KEYS: ReadonlySet<string> = /* #__PURE__ */ new Set([
+  '__proto__',
+  'constructor',
+  'prototype'
+])
 
 /**
  * TabsDesign handles the visual layout, VNode rendering, and ARIA tabpanel slot integration of Tabs.
@@ -82,13 +88,46 @@ export class TabsDesign<
   }
 
   /**
-   * Initializes exposed API properties and methods.
+   * Wraps component slots into accessible ARIA tabpanel VNode render functions for MotionAxis.
    *
-   * Инициализирует экспортируемые свойства и методы API.
-   * @returns object containing exposed API methods / объект, содержащий экспортируемые методы API
+   * Оборачивает слоты компонента в функции рендеринга доступных ARIA tabpanel VNode для MotionAxis.
+   * @returns map of slot render functions or undefined / карта функций рендеринга слотов или undefined
    */
-  protected initExpose(): EXPOSE {
-    return this.item.expose as EXPOSE
+  readonly renderSlides = (): Record<string, () => VNode> | undefined => {
+    if (this.slots) {
+      const slots: Record<string, () => VNode> = {}
+
+      forOwn(this.slots, (slot, key) => {
+        if (
+          isFunction(slot)
+          && !FORBIDDEN_KEYS.has(key)
+        ) {
+          slots[key] = () => {
+            const tabId = this.item.callInstance('tabsNavigation', (item) => {
+              const ids = item.ids
+
+              return ids && hasKey(ids, key)
+                ? ids[key]
+                : undefined
+            })
+
+            return h(
+              'div',
+              {
+                class: this.classes?.value.slide,
+                ...AriaStaticInclude.role('tabpanel'),
+                ...AriaStaticInclude.labelledby(tabId)
+              },
+              this.initSlot(key)
+            )
+          }
+        }
+      })
+
+      return slots
+    }
+
+    return undefined
   }
 
   /**
@@ -109,13 +148,13 @@ export class TabsDesign<
   }
 
   /**
-   * Generates and returns custom inline CSS styles map.
+   * Initializes exposed API properties and methods.
    *
-   * Генерирует и возвращает карту пользовательских встроенных стилей CSS.
-   * @returns object containing inline CSS rules / объект, содержащий встроенные правила CSS
+   * Инициализирует экспортируемые свойства и методы API.
+   * @returns object containing exposed API methods / объект, содержащий экспортируемые методы API
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return this.item.expose as EXPOSE
   }
 
   /**
@@ -132,36 +171,12 @@ export class TabsDesign<
   }
 
   /**
-   * Wraps component slots into accessible ARIA tabpanel VNode render functions for MotionAxis.
+   * Generates and returns custom inline CSS styles map.
    *
-   * Оборачивает слоты компонента в функции рендеринга доступных ARIA tabpanel VNode для MotionAxis.
-   * @returns map of slot render functions or undefined / карта функций рендеринга слотов или undefined
+   * Генерирует и возвращает карту пользовательских встроенных стилей CSS.
+   * @returns object containing inline CSS rules / объект, содержащий встроенные правила CSS
    */
-  readonly renderSlides = (): Record<string, () => VNode> | undefined => {
-    if (this.slots) {
-      const slots: Record<string, () => VNode> = {}
-
-      forOwn(this.slots, (slot, key) => {
-        if (isFunction(slot)) {
-          slots[key] = () => {
-            const tabId = this.item.callInstance('tabsNavigation', item => item.ids?.[key])
-
-            return h(
-              'div',
-              {
-                class: this.classes?.value.slide,
-                ...AriaStaticInclude.role('tabpanel'),
-                ...AriaStaticInclude.labelledby(tabId)
-              },
-              this.initSlot(key)
-            )
-          }
-        }
-      })
-
-      return slots
-    }
-
-    return undefined
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

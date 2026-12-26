@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, h, reactive } from 'vue'
 import type { ConstrClasses, ConstrEmit } from '@dxtmisha/functional'

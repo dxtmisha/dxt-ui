@@ -6,10 +6,10 @@ import {
   type ConstrStyles,
   DesignLifecycleAbstract,
   type DesignName,
-  isFilled,
   isObject
 } from '@dxtmisha/functional'
 
+import { ImageInclude } from '../Image'
 import type { ImageEventData } from '../Image'
 import type { ImageCropEmits } from './types'
 import type { ImageCropProps } from './props'
@@ -20,11 +20,14 @@ import type { ImageCropProps } from './props'
  * Класс для управления состоянием загрузки изображения, вычислением соотношения сторон и стилями для ImageCrop.
  */
 export class ImageCropImage extends DesignLifecycleAbstract {
-  /** Loading state: true while a source is set and not loaded yet / Состояние загрузки: true, пока источник задан и ещё не загружен */
-  protected readonly loading = ref<boolean>(false)
-
   /** Aspect ratio of the loaded image / Соотношение сторон загруженного изображения */
   protected readonly aspectRatio = ref<string | undefined>()
+
+  /** Last tracked image source reference / Последняя отслеженная ссылка на источник изображения */
+  protected lastImage: ImageCropProps['image']
+
+  /** Loading state: true while a source is set and not loaded yet / Состояние загрузки: true, пока источник задан и ещё не загружен */
+  protected readonly loading = ref<boolean>(false)
 
   /** Property names map / Карта имен свойств */
   protected readonly property: {
@@ -34,51 +37,6 @@ export class ImageCropImage extends DesignLifecycleAbstract {
     width: string
     /** CSS property for body height / Свойство CSS для высоты body */
     height: string
-  }
-
-  /**
-   * Reset aspect ratio and loading state when source image changes.
-   *
-   * Сбрасывает соотношение сторон и состояние загрузки при смене исходного изображения.
-   */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(
-        () => this.props.image,
-        (image) => {
-          this.aspectRatio.value = undefined
-          this.loading.value = isFilled(image)
-        }
-      )
-    )
-  }
-
-  /**
-   * Handles image load event, updates aspect ratio and loading state.
-   *
-   * Обрабатывает событие загрузки изображения, обновляет соотношение сторон и состояние загрузки.
-   * @param event image event payload data / данные события изображения
-   */
-  readonly onLoad = (event: ImageEventData): void => {
-    this.loading.value = false
-
-    const image = event.image
-    if (isObject(image) && 'width' in image && 'height' in image) {
-      const width = Number(image.width)
-      const height = Number(image.height)
-
-      if (
-        Number.isFinite(width)
-        && Number.isFinite(height)
-        && width > 0
-        && height > 0
-      ) {
-        this.aspectRatio.value = `${width} / ${height}`
-      }
-    }
-
-    this.emits?.('load', event)
   }
 
   /**
@@ -96,7 +54,8 @@ export class ImageCropImage extends DesignLifecycleAbstract {
   ) {
     super()
 
-    this.loading.value = isFilled(props.image)
+    this.lastImage = props.image
+    this.loading.value = ImageInclude.is(props)
     this.property = {
       aspectRatio: naming.getStyle('aspect-ratio'),
       width: naming.getStyle('width'),
@@ -130,5 +89,92 @@ export class ImageCropImage extends DesignLifecycleAbstract {
    */
   isLoading(): boolean {
     return this.loading.value
+  }
+
+  /**
+   * Handles image error event, clears loading state and resets aspect ratio.
+   *
+   * Обрабатывает событие ошибки загрузки изображения, снимает состояние загрузки и сбрасывает соотношение сторон.
+   */
+  readonly onError = (): void => {
+    this.loading.value = false
+    this.aspectRatio.value = undefined
+  }
+
+  /**
+   * Handles image load event, updates aspect ratio and loading state.
+   *
+   * Обрабатывает событие загрузки изображения, обновляет соотношение сторон и состояние загрузки.
+   * @param event image event payload data / данные события изображения
+   */
+  readonly onLoad = (event: ImageEventData): void => {
+    this.loading.value = false
+    this.aspectRatio.value = this.toAspectRatio(event)
+    this.emits?.('load', event)
+  }
+
+  /**
+   * Synchronizes loading state if image changed before mount and watches subsequent changes.
+   *
+   * Синхронизирует состояние загрузки при смене изображения до монтирования и отслеживает дальнейшие изменения.
+   */
+  override readonly onMounted = (): void => {
+    if (this.props.image !== this.lastImage) {
+      this.resetState(this.props.image)
+    }
+
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.props.image,
+        (image) => {
+          this.resetState(image)
+        }
+      )
+    )
+  }
+
+  /**
+   * Resets aspect ratio and updates loading state for a new image source.
+   *
+   * Сбрасывает соотношение сторон и обновляет состояние загрузки для нового источника изображения.
+   * @param image incoming image source / входящий источник изображения
+   */
+  protected resetState(image: ImageCropProps['image']): void {
+    this.lastImage = image
+    this.aspectRatio.value = undefined
+    this.loading.value = ImageInclude.is({ image })
+  }
+
+  /**
+   * Extracts a validated CSS aspect-ratio string from an image load event.
+   *
+   * Извлекает проверенную строку CSS aspect-ratio из события загрузки изображения.
+   * @param event image event payload data / данные события изображения
+   * @returns aspect ratio string or undefined / строка соотношения сторон или undefined
+   */
+  protected toAspectRatio(event: ImageEventData): string | undefined {
+    const image = event.image
+
+    if (
+      ImageInclude.is(this.props)
+      && isObject(image)
+      && 'width' in image
+      && 'height' in image
+    ) {
+      const width = Number(image.width)
+      const height = Number(image.height)
+
+      if (
+        Number.isFinite(width)
+        && Number.isFinite(height)
+        && width > 0
+        && height > 0
+      ) {
+        return `${width} / ${height}`
+      }
+    }
+
+    return undefined
   }
 }

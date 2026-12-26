@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, h, nextTick, reactive, type Ref } from 'vue'
 
 import { WindowDesign } from '../WindowDesign'
-import { defaultsWindow, type WindowPropsBasic } from '../props'
+import { defaultsWindow, type WindowProps, type WindowPropsBasic } from '../props'
 import type {
   WindowClasses,
   WindowComponents,
@@ -41,7 +41,7 @@ afterEach(() => {
  * @param initialProps initial component properties / начальные свойства компонента
  * @returns props, emits spy, and expose API / свойства, шпион событий и expose API
  */
-function mountWindow(initialProps: WindowPropsBasic = {}) {
+function mountWindow(initialProps: WindowProps = {}) {
   const container = document.createElement('div')
   document.body.appendChild(container)
 
@@ -364,6 +364,26 @@ describe('Window (integration)', () => {
 
       expect(main.classList.contains('d1-window--persistent')).toBe(false)
       expect(exposed.getOpen()).toBe(true)
+    })
+
+    it('should keep persistent menu open on outside document clicks and close via trigger click', async () => {
+      const { exposed } = mountWindow({ persistent: true, adaptive: 'menu' })
+      await flush()
+
+      getControl().click()
+      await flush()
+      expect(exposed.getOpen()).toBe(true)
+
+      document.body.click()
+      await nextTick()
+      await flush()
+
+      expect(exposed.getOpen()).toBe(true)
+
+      getControl().click()
+      await finishClosing()
+
+      expect(exposed.getOpen()).toBe(false)
     })
 
     it('should return focus to the external trigger button when opened via props.open and closed via Escape', async () => {

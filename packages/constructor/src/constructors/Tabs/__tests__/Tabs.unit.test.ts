@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import './testWarnings'
+import { describe, expect, it, vi } from 'vitest'
 import { effectScope, reactive, ref } from 'vue'
 import { DesignName, type ListSelectedList } from '@dxtmisha/functional'
 
@@ -10,10 +11,6 @@ import { Tabs, type TabsConstructors } from '../Tabs'
 import { TabsSelected } from '../TabsSelected'
 
 describe('Tabs (unit)', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   const createOrchestrator = (
     initialProps: TabsProps = {
       tabs: [
@@ -139,6 +136,11 @@ describe('Tabs (unit)', () => {
     expect(instance.hasInstance('event')).toBe(true)
     expect(emits).toHaveBeenCalledWith('click', mouseEvent, { type: 'click', value: 'tab-2' })
     expect(emits).toHaveBeenCalledWith('clickLite', { type: 'click', value: 'tab-2' })
+
+    // Triggering onClickTo forwards route navigation event
+    const routeOptions = { type: 'click', value: 'tab-2' }
+    ;(binds.onClickTo as (options: { type: string, value: string }) => void)(routeOptions)
+    expect(emits).toHaveBeenCalledWith('clickTo', routeOptions)
 
     scope.stop()
   })

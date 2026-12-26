@@ -1,5 +1,5 @@
 import type { LabelProps } from '../../types/labelTypes'
-import type { IconPropsBasic, IconPropsInclude } from '../Icon'
+import type { IconPropsBasic, IconTrailingPropsInclude } from '../Icon'
 import type { BadgePropsBasic, BadgePropsInclude } from '../Badge'
 import type { ProgressPropsBasic, ProgressPropsInclude } from '../Progress'
 import type { SkeletonPropsInclude } from '../Skeleton'
@@ -30,7 +30,7 @@ export type TabItemPropsBasic<
   Badge extends BadgePropsBasic = BadgePropsBasic,
   Progress extends ProgressPropsBasic = ProgressPropsBasic
 > = LabelProps
-  & IconPropsInclude<Icon>
+  & IconTrailingPropsInclude<Icon>
   & BadgePropsInclude<Badge>
   & ProgressPropsInclude<Progress>
   & SkeletonPropsInclude

@@ -263,6 +263,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :selected="selectedSingle"
               :focus="focusedItem"
               :list="basicItems"
+              aria-label="Single selection actions"
               @click-lite="onSelectSingle"
             />
           </DemoBox>
@@ -272,6 +273,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="basicItems"
               :max="2"
               :aria-multiselectable="true"
+              aria-label="Multiple selection actions"
               selection-style="checkbox"
               @click-lite="onSelectMultiple"
             />
@@ -296,6 +298,7 @@ const isLifecycleMounted = ref<boolean>(true)
             <D1List
               :list="recordItems"
               selected="second"
+              aria-label="Record object list"
             />
           </DemoBox>
           <DemoBox>
@@ -304,6 +307,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="customKeyItems"
               key-label="title"
               key-value="code"
+              aria-label="Custom key list"
               @click-lite="onSelectCustomKey"
             />
           </DemoBox>
@@ -311,6 +315,7 @@ const isLifecycleMounted = ref<boolean>(true)
             <D1List
               :list="stringItems as unknown as ListProps['list']"
               selected="Plain Option B"
+              aria-label="String array list"
             />
           </DemoBox>
         </DemoFlex>
@@ -324,6 +329,7 @@ const isLifecycleMounted = ref<boolean>(true)
             icon-arrow-down="keyboard_arrow_down"
             icon-arrow-right="keyboard_arrow_right"
             selected="overview"
+            aria-label="Structured items list"
           >
             <template #customSlot>
               <span>Custom HTML Slot Content</span>
@@ -343,6 +349,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :selection-style="styleMode"
               :divider="styleMode === 'checkmark'"
               :tag="styleMode === 'checkmark' ? 'button' : 'div'"
+              :aria-label="`Selection style ${styleMode}`"
               selected="edit"
             />
           </DemoBox>
@@ -351,6 +358,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="linkItems"
               tag="a"
               selected="docs"
+              aria-label="Link items list"
             />
           </DemoBox>
           <DemoBox>
@@ -358,6 +366,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="axisItems.slice(0, 3)"
               tag="span"
               selected="alpha"
+              aria-label="Span tag items list"
             />
           </DemoBox>
         </DemoFlex>
@@ -370,6 +379,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="axisItems"
               axis="y"
               selected="alpha"
+              aria-label="Vertical axis list"
             />
           </DemoBox>
           <DemoBox>
@@ -377,6 +387,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="axisItems"
               axis="x"
               selected="beta"
+              aria-label="Horizontal axis list"
             />
           </DemoBox>
         </DemoFlex>
@@ -393,6 +404,7 @@ const isLifecycleMounted = ref<boolean>(true)
               text-not-found="No matching items"
               :input-search-attrs="{ placeholder: 'Search items...' }"
               selected="projects"
+              aria-label="Searchable filtered list"
             />
           </DemoBox>
           <DemoBox>
@@ -401,6 +413,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :highlight="dynamicHighlight"
               :highlight-length-start="3"
               selected="experiments"
+              aria-label="Dynamic highlight list"
             />
             <DemoFlex>
               <D1Button label="Highlight 'exam'" size="sm" outline @click="dynamicHighlight = 'exam'"/>
@@ -420,6 +433,7 @@ const isLifecycleMounted = ref<boolean>(true)
               text-not-found="No matching structured items"
               :input-search-attrs="{ placeholder: 'Filter groups and menus...' }"
               selected="overview"
+              aria-label="Searchable structured list"
             />
           </DemoBox>
         </DemoFlex>
@@ -433,6 +447,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :lite="isLiteActive"
               :lite-threshold="3"
               selected="alpha"
+              aria-label="Lite mode list"
             />
             <DemoFlex>
               <D1Button
@@ -449,6 +464,7 @@ const isLifecycleMounted = ref<boolean>(true)
               <D1List
                 :list="basicItems"
                 :item-attrs="{ isSkeleton: true }"
+                aria-label="Skeleton loading list"
               />
             </D1Skeleton>
           </DemoBox>
@@ -459,6 +475,7 @@ const isLifecycleMounted = ref<boolean>(true)
               show-search
               :input-search-attrs="{ placeholder: 'Disabled search...' }"
               selected="delete"
+              aria-label="Disabled list with search"
               @click="handleBlockedTrigger"
               @click-lite="handleBlockedTrigger"
             />
@@ -471,6 +488,7 @@ const isLifecycleMounted = ref<boolean>(true)
               icon-arrow-down="keyboard_arrow_down"
               icon-arrow-right="keyboard_arrow_right"
               selected="overview"
+              aria-label="Disabled structured list"
               @click="handleBlockedTrigger"
               @click-lite="handleBlockedTrigger"
             />
@@ -487,6 +505,7 @@ const isLifecycleMounted = ref<boolean>(true)
               lazy-margin="64px 0px"
               lazy-cache-height
               selected="lazy-1"
+              aria-label="Lazy rendered list"
             />
           </DemoBox>
           <DemoBox>
@@ -494,6 +513,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="structuredItems"
               role="menu"
               role-item="menuitem"
+              aria-label="Custom menu role list"
               :item-attrs="{ 'data-demo-item': 'true' }"
               :item-group-attrs="{ 'data-demo-group': 'true' }"
               :item-menu-attrs="{ 'data-demo-menu': 'true' }"
@@ -518,6 +538,7 @@ const isLifecycleMounted = ref<boolean>(true)
             ref="listExposeRef"
             :list="basicItems"
             :selected="exposeSelected"
+            aria-label="Expose and events list"
             @click="handleExposeListClick"
             @click-lite="handleExposeListClickLite"
             @close="handleExposeCloseEvent"
@@ -574,21 +595,23 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="[]"
               filter-mode
               text-not-found="Empty list fallback"
+              aria-label="Empty list fallback"
             />
           </DemoBox>
           <DemoBox>
-            <D1List :list="undefined"/>
+            <D1List :list="undefined" aria-label="Undefined list fallback"/>
           </DemoBox>
           <DemoBox>
             <D1List
               :list="boundaryItems"
               :selected="0"
               selection-style="checkmark"
+              aria-label="Boundary values list"
             />
           </DemoBox>
         </DemoFlex>
         <DemoBox class="demo-list-page__narrow" size="sm">
-          <D1List :list="narrowItems" selected="long-text"/>
+          <D1List :list="narrowItems" selected="long-text" aria-label="Narrow container list"/>
         </DemoBox>
       </D1Group>
 
@@ -602,7 +625,7 @@ const isLifecycleMounted = ref<boolean>(true)
           />
         </DemoFlex>
         <DemoBox v-if="isLifecycleMounted">
-          <D1List :list="basicItems" selected="play"/>
+          <D1List :list="basicItems" selected="play" aria-label="Lifecycle mounted list"/>
         </DemoBox>
         <DemoValue label="Mounted" :value="isLifecycleMounted"/>
       </D1Group>

@@ -3,6 +3,7 @@ import {
   type ConstrOptions,
   type ConstrStyles,
   DesignConstructorAbstract,
+  isFilled,
   toArray
 } from '@dxtmisha/functional'
 
@@ -285,7 +286,7 @@ export class TableDesign<
   ): VNode[] => {
     const children: VNode[] = []
 
-    if (data) {
+    if (isFilled(data)) {
       const columns = this.item.callInstanceArray('columns', item => item.list)
 
       toArray(data).forEach((item, key) => {
@@ -366,16 +367,6 @@ export class TableDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -399,13 +390,13 @@ export class TableDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed object / экспортируемый объект
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
   }
 
   /**
@@ -416,5 +407,15 @@ export class TableDesign<
    */
   protected initRender(): VNode {
     return this.renderScrollSticky() || this.renderMain()
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

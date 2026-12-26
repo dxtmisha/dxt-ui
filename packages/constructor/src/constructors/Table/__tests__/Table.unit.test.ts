@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, reactive, ref } from 'vue'
 import {
@@ -17,7 +19,8 @@ import { TableRecordInclude } from '../../TableRecord'
 import { Table, type TableConstructors } from '../Table'
 import { TableColumns } from '../TableColumns'
 import { TableSort } from '../TableSort'
-import type { TableProps } from '../props'
+import { TableStickyRows } from '../TableStickyRows'
+import { defaultsTable, type TableProps } from '../props'
 import type { TableComponents, TableEmits, TableSlots } from '../types'
 
 afterEach(() => {
@@ -43,6 +46,11 @@ describe('Table (Unit)', () => {
       expect(table.tagHeader).toBe('thead')
       expect(table.tagItems).toBe('tbody')
       expect(table.headerElement.value).toBeUndefined()
+      expect(defaultsTable).toEqual({
+        page: 1,
+        stickyScrollBottom: true
+      })
+      expect('lazy' in defaultsTable).toBe(false)
     })
 
     scope.stop()
@@ -174,7 +182,7 @@ describe('Table (Unit)', () => {
     scope.stop()
   })
 
-  it('should support DI overrides for all 7 TableConstructors entries', () => {
+  it('should support DI overrides for all 8 TableConstructors entries', () => {
     const scope = effectScope()
     const element = ref<HTMLElement>()
     const emits = vi.fn() as unknown as ConstrEmit<TableEmits>
@@ -191,8 +199,9 @@ describe('Table (Unit)', () => {
     class CustomColumns extends TableColumns {}
     class CustomPagination<T> extends PaginationInclude<T> {}
     class CustomSearch extends SearchInclude {}
-    class CustomSort extends TableSort {}
+    class CustomSort<T> extends TableSort<T> {}
     class CustomSticky extends StickyInclude {}
+    class CustomStickyRows extends TableStickyRows {}
     class CustomTableRecord extends TableRecordInclude {}
 
     const overrides: Partial<TableConstructors> = {
@@ -202,6 +211,7 @@ describe('Table (Unit)', () => {
       search: CustomSearch,
       sort: CustomSort,
       sticky: CustomSticky,
+      stickyRows: CustomStickyRows,
       tableRecord: CustomTableRecord
     }
 
@@ -214,6 +224,7 @@ describe('Table (Unit)', () => {
       expect(table.i('search')).toBeInstanceOf(CustomSearch)
       expect(table.i('sort')).toBeInstanceOf(CustomSort)
       expect(table.i('sticky')).toBeInstanceOf(CustomSticky)
+      expect(table.i('stickyRows')).toBeInstanceOf(CustomStickyRows)
       expect(table.i('tableRecord')).toBeInstanceOf(CustomTableRecord)
     })
 
@@ -274,5 +285,15 @@ describe('Table (Unit)', () => {
     })
 
     scope.stop()
+  })
+
+  it('should keep position: sticky and top: auto on [data-sticky-header] for WebKit thead stacking', () => {
+    const styleSource = readFileSync(resolve(__dirname, '../style.scss'), 'utf8')
+    const match = styleSource.match(/&\[data-sticky-header\]\s*\{([^}]*)\}/)
+
+    expect(match).not.toBeNull()
+    expect(match?.[1]).toMatch(/position:\s*sticky\s*;/)
+    expect(match?.[1]).toMatch(/top:\s*auto\s*;/)
+    expect(match?.[1]).not.toMatch(/position:\s*relative\s*;/)
   })
 })

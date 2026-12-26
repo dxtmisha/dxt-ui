@@ -32,7 +32,7 @@ describe('ListMenu (SSR)', () => {
         open: true,
         inert: false,
         autoTabIndex: false,
-        closeOnEsc: false
+        closeOnEsc: true
       })
       expect(menu.i('window').binds.value).toMatchObject({
         adaptive: 'menu',
@@ -93,7 +93,8 @@ describe('ListMenu (SSR)', () => {
 
     const variants: ListMenuProps[] = [
       { open: false, axis: 'x' },
-      { open: true, axis: 'y' }
+      { open: true, axis: 'y' },
+      { open: true, axis: 'y', disabled: true, divider: true }
     ]
 
     for (const props of variants) {

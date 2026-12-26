@@ -219,4 +219,45 @@ describe('MenuCountryList', () => {
     codesSpy.mockRestore()
     scope.stop()
   })
+
+  it('should look up dial codes by flag.countryCode rather than flag.value', () => {
+    const scope = effectScope()
+    const props = reactive<MenuCountryProps>({
+      showPhoneCode: true
+    })
+
+    class LanguageValueMenuCountryList extends MenuCountryList {
+      protected override initFlagList() {
+        return computed<GeoFlagNational[]>(() => [
+          {
+            language: 'Vietnamese',
+            languageCode: 'vi',
+            country: 'Vietnam',
+            countryCode: 'VN',
+            standard: 'vi-VN',
+            label: 'Tiếng Việt',
+            value: 'vi',
+            phoneCode: '84',
+            description: 'Vietnamese',
+            nationalLanguage: 'Tiếng Việt',
+            nationalCountry: 'Việt Nam'
+          }
+        ])
+      }
+    }
+
+    const codesSpy = vi.spyOn(GeoPhone, 'getCodes')
+
+    scope.run(() => {
+      const flag = new GeoFlagRef(toRef(props, 'language'))
+      const countryList = new LanguageValueMenuCountryList(props, () => flag)
+
+      expect(countryList.items.value).toHaveLength(1)
+      expect(codesSpy).toHaveBeenCalledWith('VN')
+      expect(codesSpy).not.toHaveBeenCalledWith('vi')
+    })
+
+    codesSpy.mockRestore()
+    scope.stop()
+  })
 })

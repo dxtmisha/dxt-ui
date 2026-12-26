@@ -12,8 +12,21 @@ const mountedContainers: HTMLElement[] = []
 const InteractiveChip = defineComponent({
   name: 'InteractiveChip',
   props: { disabled: Boolean },
-  setup(componentProps, { attrs, slots }) {
-    return () => h('button', { ...attrs, type: 'button', disabled: componentProps.disabled }, slots.default?.())
+  setup(componentProps, { attrs, slots, expose }) {
+    const elementHtml = ref<HTMLButtonElement | undefined>()
+
+    expose({ elementHtml })
+
+    return () => h(
+      'button',
+      {
+        ...attrs,
+        ref: elementHtml,
+        type: 'button',
+        disabled: componentProps.disabled
+      },
+      slots.default?.()
+    )
   }
 })
 
@@ -191,6 +204,110 @@ describe('MenuChip (Integration)', () => {
 
     expect(getExposed().getValue()).toBeUndefined()
     unmount()
+  })
+
+  it('should sync controlled modelValue via parent feedback loop and support clear/re-select/focus', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    mountedContainers.push(container)
+
+    const selected = ref<string | number | undefined>('frontend')
+    const props = reactive<MenuChipProps>({
+      ...(defaultsMenuChip as MenuChipProps),
+      label: 'Tag',
+      hideLabelValue: false,
+      modelValue: selected.value,
+      option: [
+        { label: 'Frontend', value: 'frontend' },
+        { label: 'Бэкенд', value: 'backend' },
+        { label: 'Thiết kế 🎨', value: 'design' }
+      ]
+    })
+
+    let exposedApi: MenuChipExpose | undefined
+
+    const app = createApp(defineComponent({
+      setup() {
+        const design = new MenuChipDesign<
+          MenuChipComponents,
+          MenuChipExpose,
+          MenuChipClasses,
+          MenuChipProps
+        >(
+          'd1.menuChip',
+          props,
+          {
+            emits: ((name: string, ...payload: unknown[]) => {
+              if (name === 'update:modelValue') {
+                selected.value = payload[0] as string | number | undefined
+                props.modelValue = selected.value
+              }
+            }) as never,
+            components: {
+              chip: InteractiveChip,
+              menu: InteractiveMenu
+            }
+          }
+        )
+
+        exposedApi = design.expose()
+        return design.render()
+      }
+    }))
+
+    app.mount(container)
+
+    const chip = container.querySelector('button') as HTMLButtonElement
+    expect(chip.textContent).toContain('Frontend')
+
+    ;(container.querySelector('[data-value="backend"]') as HTMLElement).click()
+    await nextTick()
+    expect(selected.value).toBe('backend')
+    expect(chip.textContent).toContain('Бэкенд')
+
+    exposedApi?.clear()
+    await nextTick()
+    expect(exposedApi?.getValue()).toBeUndefined()
+    expect(chip.textContent).toBe('Tag')
+
+    ;(container.querySelector('[data-value="design"]') as HTMLElement).click()
+    await nextTick()
+    expect(selected.value).toBe('design')
+    expect(chip.textContent).toContain('Thiết kế 🎨')
+
+    exposedApi?.toFocus()
+    expect(document.activeElement).toBe(chip)
+
+    app.unmount()
+  })
+
+  it('should block selection and focus/blur events when disabled and block selection when readonly', async () => {
+    const disabledHarness = mountInteractiveMenuChip({
+      disabled: true,
+      modelValue: 'frontend'
+    })
+
+    const disabledChip = disabledHarness.container.querySelector('button') as HTMLButtonElement
+    disabledChip.dispatchEvent(new FocusEvent('focus'))
+    disabledChip.dispatchEvent(new FocusEvent('blur'))
+    ;(disabledHarness.container.querySelector('[data-value="backend"]') as HTMLElement).click()
+    await nextTick()
+
+    expect(disabledHarness.getExposed().getValue()).toBe('frontend')
+    expect(disabledHarness.events).toEqual([])
+    disabledHarness.unmount()
+
+    const readonlyHarness = mountInteractiveMenuChip({
+      readonly: true,
+      modelValue: 'frontend'
+    })
+
+    ;(readonlyHarness.container.querySelector('[data-value="backend"]') as HTMLElement).click()
+    await nextTick()
+
+    expect(readonlyHarness.getExposed().getValue()).toBe('frontend')
+    expect(readonlyHarness.events.some(entry => entry.name === 'input')).toBe(false)
+    readonlyHarness.unmount()
   })
 
   it('should clean up lifecycle watchers on unmount', async () => {

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import './testWarnings'
+import { describe, expect, it, vi } from 'vitest'
 import { nextTick, reactive } from 'vue'
 import type { ListSelectedList } from '@dxtmisha/functional'
 
@@ -8,10 +9,6 @@ import type { TabsProps } from '../props'
 import { TabsSelected } from '../TabsSelected'
 
 describe('TabsSelected', () => {
-  afterEach(() => {
-    vi.restoreAllMocks()
-  })
-
   const createModelMock = () => {
     const emit = vi.fn()
     const model = { emit } as unknown as ModelInclude<ListSelectedList | undefined>
@@ -111,6 +108,71 @@ describe('TabsSelected', () => {
         getModel
       )
       expect(fromNavigationAttrs.item.value).toBe('nav-1')
+    })
+
+    it('should give tabsNavigationAttrs precedence over tabs config and fall back on empty keyValue or undefined list', () => {
+      const { getModel } = createModelMock()
+
+      const overridden = new TabsSelected(
+        reactive<TabsProps>({
+          tabs: {
+            keyValue: 'id',
+            list: [
+              { id: 'from-tabs', label: 'From Tabs' }
+            ] as unknown as NonNullable<TabsProps['tabsNavigationAttrs']>['list']
+          },
+          tabsNavigationAttrs: {
+            keyValue: 'code',
+            list: [
+              { code: 'from-attrs', label: 'From Attrs' }
+            ] as unknown as NonNullable<TabsProps['tabsNavigationAttrs']>['list']
+          }
+        }),
+        getModel
+      )
+      expect(overridden.item.value).toBe('from-attrs')
+
+      const undefinedConfigList = new TabsSelected(
+        reactive<TabsProps>({
+          tabs: {
+            divider: true,
+            list: undefined
+          },
+          tabsNavigationAttrs: {
+            list: [{ value: 'fallback-tab', label: 'Fallback' }]
+          }
+        }),
+        getModel
+      )
+      expect(undefinedConfigList.item.value).toBe('fallback-tab')
+
+      const emptyKeyValue = new TabsSelected(
+        reactive<TabsProps>({
+          tabs: {
+            keyValue: '',
+            list: [{ value: 'default-key-tab', label: 'Default Key' }]
+          }
+        }),
+        getModel
+      )
+      expect(emptyKeyValue.item.value).toBe('default-key-tab')
+    })
+
+    it('should block prototype property lookup for forbidden or inherited keyValue entries', () => {
+      const { getModel } = createModelMock()
+
+      for (const forbiddenKey of ['__proto__', 'constructor', 'prototype', 'toString']) {
+        const instance = new TabsSelected(
+          reactive<TabsProps>({
+            tabsNavigationAttrs: {
+              keyValue: forbiddenKey,
+              list: [{ value: 'safe', label: 'Safe' }]
+            }
+          }),
+          getModel
+        )
+        expect(instance.item.value).toBeUndefined()
+      }
     })
 
     it('should handle empty or undefined tabs gracefully and return undefined from getString()', () => {

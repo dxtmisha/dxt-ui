@@ -9315,6 +9315,17 @@
                     "value": "{ref.spacing.160}"
                   }
                 }
+              },
+              "auto": {
+                "name": "&--auto",
+                "type": "state",
+                "value": {
+                  "windowWidth": {
+                    "name": "--d1-window-width",
+                    "type": "var",
+                    "value": "auto"
+                  }
+                }
               }
             }
           }

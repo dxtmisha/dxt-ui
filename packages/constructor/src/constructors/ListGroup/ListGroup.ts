@@ -81,7 +81,10 @@ export class ListGroup extends DesignLogicAbstract<
       adaptive: 'planeAlways',
       clickOpen: !this.props.disabled,
       open: this.i('open').is(),
-      onTransformLite: this.i('open').onOpen
+      onTransformLite: this.i('open').onOpen,
+      ...(this.props.roleHead ? { roleHead: this.props.roleHead } : {}),
+      ...(this.props.roleBody ? { roleBody: this.props.roleBody } : {}),
+      ...(this.props.tagBody ? { tagBody: this.props.tagBody } : {})
     }
   }
 }

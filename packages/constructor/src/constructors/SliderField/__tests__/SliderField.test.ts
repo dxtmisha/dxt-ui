@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, h, nextTick, provide, reactive } from 'vue'
 import type { ConstrClasses, ConstrEmit } from '@dxtmisha/functional'
@@ -46,6 +47,9 @@ const RealSliderComponent = defineComponent({
     showThumbLabel: { type: Boolean, default: true },
     vertical: { type: Boolean, default: undefined },
     isSkeleton: { type: Boolean, default: undefined },
+    ariaLabel: { type: String, default: undefined },
+    textMin: { type: [String, Function], default: undefined },
+    textMax: { type: [String, Function], default: undefined },
     inputAttrs: { type: Object, default: undefined },
     value: { type: [Number, String, Array], default: undefined }
   },
@@ -198,6 +202,7 @@ describe('SliderField (Full Component Integration)', () => {
     // Keyboard ArrowRight on embedded Slider thumb moves 0 -> 10 and emits through SliderField
     const thumbMax = container.querySelector('.d1-slider__thumbMax') as HTMLButtonElement
     expect(thumbMax).not.toBeNull()
+    expect(thumbMax.getAttribute('aria-label')).toBe('Volume')
     thumbMax.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     await nextTick()
 
@@ -290,6 +295,7 @@ describe('SliderField (Full Component Integration)', () => {
 
     const inputMax = container.querySelector('.d1-sliderField__inputMax') as HTMLInputElement
     expect(inputMax.disabled).toBe(true)
+    expect(inputMax.getAttribute('aria-invalid')).toBe('true')
 
     inputMax.value = '99'
     inputMax.dispatchEvent(new Event('input'))
@@ -363,5 +369,23 @@ describe('SliderField (Full Component Integration)', () => {
     expect(exposed.getValue()).toEqual([75, 100])
     expect(props.modelValue).toEqual([75, 100])
     expect(emitsSpy).toHaveBeenCalledWith('update:modelValue', [75, 100])
+  })
+
+  it('forwards custom textMin/textMax and label as accessible names to embedded range slider thumbs', async () => {
+    const { container } = mountSliderField({
+      label: 'Price Range',
+      textMin: 'From',
+      textMax: 'To',
+      multiple: true,
+      min: 0,
+      max: 100,
+      value: [20, 80]
+    })
+    await nextTick()
+
+    const thumbMin = container.querySelector('.d1-slider__thumbMin') as HTMLButtonElement
+    const thumbMax = container.querySelector('.d1-slider__thumbMax') as HTMLButtonElement
+    expect(thumbMin.getAttribute('aria-label')).toBe('Price Range, From')
+    expect(thumbMax.getAttribute('aria-label')).toBe('Price Range, To')
   })
 })

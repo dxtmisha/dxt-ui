@@ -1,7 +1,8 @@
 import './testWarnings'
 import { describe, expect, it, vi } from 'vitest'
 import { effectScope, reactive, ref } from 'vue'
-import { type ConstrItems, DesignName, type ListSelectedList } from '@dxtmisha/functional'
+import { type ConstrEmit, type ConstrItems, DesignName, type ListSelectedList } from '@dxtmisha/functional'
+import type { FieldBasicEmits } from '../../../types/fieldTypes'
 
 import { FieldAttributesInclude } from '../../../classes/Field/FieldAttributesInclude'
 import { FieldChangeInclude } from '../../../classes/Field/FieldChangeInclude'
@@ -98,14 +99,16 @@ class ConcreteSelectAbstract extends SelectAbstract {
 
   constructor(
     props: Readonly<SelectAbstractProps>,
-    slots?: MenuSlotInclude
+    slots?: MenuSlotInclude,
+    emits?: ConstrEmit<FieldBasicEmits>
   ) {
     super(
       props,
       ref<HTMLElement | undefined>(),
       new DesignName('d1.select'),
       undefined,
-      slots
+      slots,
+      emits
     )
 
     this.i('event')
@@ -274,7 +277,7 @@ describe('SelectAbstract', () => {
         const instance = new ConcreteSelectAbstract(props)
         const extra = instance.readMenuExtra()
 
-        expect(optionResolver).toHaveBeenCalled()
+        expect(optionResolver).toHaveBeenCalledTimes(1)
         expect(extra.tag).toBe('span')
         expect(extra.barsLabel).toBe('Country')
         expect(extra.barsDescription).toBe('Select your country')
@@ -285,22 +288,29 @@ describe('SelectAbstract', () => {
         expect(extra.filterMode).toBe(true)
         expect(extra.selectionStyle).toBe('checkbox')
         expect(extra.isSelectedByValue).toBe(true)
-        expect(extra.ariaMultiselectable).toBe(true)
+        expect(extra.listAttrs?.ariaMultiselectable).toBe(true)
+        expect('ariaMultiselectable' in extra).toBe(false)
         expect(extra.windowAttrs).toEqual({ hide: false, widthMatch: true })
         expect(typeof extra.onUpdateValue).toBe('function')
       })
       scope.stop()
     })
 
-    it('should hide popup window when option is empty and no context slots exist', () => {
+    it('should hide popup window when option is empty array or function returning empty array', () => {
       const scope = effectScope()
       scope.run(() => {
+        const emptyResolver = vi.fn(() => [])
         const emptyInstance = new ConcreteSelectAbstract(reactive<SelectAbstractProps>({ option: [] }))
+        const emptyFunctionInstance = new ConcreteSelectAbstract(reactive<SelectAbstractProps>({
+          option: emptyResolver as unknown as SelectAbstractProps['option']
+        }))
         const slotInstance = new ConcreteSelectAbstract(reactive<SelectAbstractProps>({ option: [] }), {
           contextBottom: () => []
         })
 
         expect(emptyInstance.readMenuExtra().windowAttrs?.hide).toBe(true)
+        expect(emptyFunctionInstance.readMenuExtra().windowAttrs?.hide).toBe(true)
+        expect(emptyResolver).toHaveBeenCalledTimes(1)
         expect(slotInstance.readMenuExtra().windowAttrs?.hide).toBe(false)
       })
       scope.stop()
@@ -321,19 +331,37 @@ describe('SelectAbstract', () => {
       scope.stop()
     })
 
-    it('should update value on slot click for non-empty values and ignore empty/undefined', () => {
+    it('should update value on slot click for non-empty values, emit field events, and respect disabled/readonly guards', () => {
       const scope = effectScope()
       scope.run(() => {
-        const instance = new ConcreteSelectAbstract(reactive<SelectAbstractProps>({ value: 'initial' }))
+        const emits = vi.fn()
+        const props = reactive<SelectAbstractProps>({ value: 'initial' })
+        const instance = new ConcreteSelectAbstract(props, undefined, emits as unknown as ConstrEmit<FieldBasicEmits>)
 
         instance.triggerSlotClick(undefined)
         expect(instance.i('value').get()).toBe('initial')
 
         instance.triggerSlotClick('')
         expect(instance.i('value').get()).toBe('initial')
+        expect(emits).not.toHaveBeenCalled()
 
+        props.disabled = true
+        instance.triggerSlotClick('blocked')
+        expect(instance.i('value').get()).toBe('initial')
+        expect(emits).not.toHaveBeenCalled()
+
+        props.disabled = false
+        props.readonly = true
+        instance.triggerSlotClick('blocked')
+        expect(instance.i('value').get()).toBe('initial')
+        expect(emits).not.toHaveBeenCalled()
+
+        props.readonly = false
         instance.triggerSlotClick('updated')
         expect(instance.i('value').get()).toBe('updated')
+        expect(emits).toHaveBeenCalledWith('input', undefined, expect.objectContaining({ value: 'updated' }))
+        expect(emits).toHaveBeenCalledWith('change', undefined, expect.objectContaining({ value: 'updated' }))
+        expect(emits).toHaveBeenCalledWith('update:modelValue', 'updated')
       })
       scope.stop()
     })

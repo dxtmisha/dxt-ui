@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   computed,
@@ -168,7 +169,6 @@ describe('Tabs (integration)', () => {
   const mountedApps: Array<{ app: App, container: HTMLElement }> = []
   let frameQueue: Map<number, FrameRequestCallback>
   let nextFrameId: number
-  let warnSpy: ReturnType<typeof vi.spyOn>
 
   beforeEach(() => {
     vi.useFakeTimers()
@@ -184,8 +184,6 @@ describe('Tabs (integration)', () => {
     vi.stubGlobal('cancelAnimationFrame', vi.fn((frameId: number) => {
       frameQueue.delete(frameId)
     }))
-
-    warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
   })
 
   afterEach(() => {
@@ -194,10 +192,8 @@ describe('Tabs (integration)', () => {
       entry?.app.unmount()
       entry?.container.remove()
     }
-    expect(warnSpy).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
     vi.useRealTimers()
-    vi.restoreAllMocks()
   })
 
   const flushFrames = async () => {
@@ -402,6 +398,93 @@ describe('Tabs (integration)', () => {
     const panel = container.querySelector('[role="tabpanel"]')
     expect(panel?.textContent).toBe('Zero panel content')
     expect(panel?.getAttribute('aria-labelledby')).toBe(tabs[0]?.getAttribute('id'))
+  })
+
+  it('should support controlled parent feedback loop across chained tab clicks including numeric 0', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const controlledSelected = reactive<{ value: string | number | undefined }>({ value: 0 })
+    const props = reactive<TabsProps>({
+      ...defaultsTabs,
+      modelSelected: controlledSelected.value,
+      tabs: [
+        { value: 0, label: 'Zero' },
+        { value: 'details', label: 'Details' },
+        { value: 'history', label: 'History' }
+      ],
+      motionAxisAttrs: { inDom: true }
+    })
+    const updates: Array<unknown> = []
+
+    const Host = defineComponent({
+      inheritAttrs: false,
+      setup() {
+        const design = new TabsDesign<
+          TabsComponents,
+          TabsExpose,
+          TabsClasses,
+          TabsProps
+        >(
+          'd1.tabs',
+          props,
+          {
+            classes: computed<ConstrClasses>(() => ({
+              main: { 'd1-tabs': true }
+            })),
+            components: {
+              tabsNavigation: RealTabsNavigation,
+              motionAxis: RealMotionAxis
+            },
+            emits: ((event: keyof TabsEmits, ...args: unknown[]) => {
+              if (event === 'update:modelSelected') {
+                updates.push(args[0])
+                controlledSelected.value = args[0] as string | number | undefined
+                props.modelSelected = controlledSelected.value
+              }
+            }) as never
+          }
+        )
+
+        return design.render()
+      }
+    })
+
+    const app = createApp({
+      render: () => h(
+        Host,
+        {},
+        {
+          0: () => [h('span', 'Zero content')],
+          details: () => [h('span', 'Details content')],
+          history: () => [h('span', 'History content')]
+        }
+      )
+    })
+    app.mount(container)
+    mountedApps.push({ app, container })
+    await flushFrames()
+
+    const tabs = container.querySelectorAll<HTMLElement>('[role="tab"]')
+    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true')
+
+    tabs[1]?.click()
+    await flushFrames()
+    await flushFrames()
+    expect(controlledSelected.value).toBe('details')
+    expect(tabs[1]?.getAttribute('aria-selected')).toBe('true')
+
+    tabs[2]?.click()
+    await flushFrames()
+    await flushFrames()
+    expect(controlledSelected.value).toBe('history')
+    expect(tabs[2]?.getAttribute('aria-selected')).toBe('true')
+
+    tabs[0]?.click()
+    await flushFrames()
+    await flushFrames()
+    expect(controlledSelected.value).toBe(0)
+    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true')
+    expect(updates).toEqual(['details', 'history', 0])
   })
 
   it('should clean up watchers on unmount without throwing or leaking updates', async () => {

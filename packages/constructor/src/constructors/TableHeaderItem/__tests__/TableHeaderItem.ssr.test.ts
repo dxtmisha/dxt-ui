@@ -30,11 +30,17 @@ const SsrMockChip = defineComponent({
 const SsrMockIcon = defineComponent({
   name: 'SsrMockIcon',
   props: {
+    ariaLabel: String,
+    dynamic: Boolean,
     icon: [String, Object]
   },
   setup(props, { attrs }) {
     return () => h('span', {
       ...attrs,
+      'role': props.dynamic ? 'button' : undefined,
+      'tabindex': props.dynamic ? '0' : undefined,
+      'aria-label': props.dynamic ? props.ariaLabel : undefined,
+      'data-dynamic': String(Boolean(props.dynamic)),
       'class': ['ssr-icon', attrs.class],
       'data-icon': String(props.icon ?? '')
     })
@@ -230,6 +236,9 @@ describe('TableHeaderItem (SSR)', () => {
         expect(html).toContain('ssr-tooltip')
         expect(html).toContain('d1-tableHeaderItem__tooltip')
         expect(html).toContain('data-event-type="tooltip"')
+        expect(html).toContain('data-dynamic="true"')
+        expect(html).toContain('role="button"')
+        expect(html).toContain('tabindex="0"')
       }
 
       if (variant.props.isSkeleton) {

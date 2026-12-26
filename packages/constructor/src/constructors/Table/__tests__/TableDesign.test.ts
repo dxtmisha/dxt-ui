@@ -76,6 +76,32 @@ describe('TableDesign (Unit)', () => {
     expect(design.renderColgroup()).toHaveLength(1)
   })
 
+  it('should skip empty header and foot objects without rendering empty thead/tfoot', () => {
+    const SpyTableRecord = defineComponent({
+      name: 'SpyTableRecord',
+      props: { index: String },
+      setup(props) {
+        return () => h('tr', { 'data-spy-index': props.index })
+      }
+    })
+
+    const design = createDesignInSetup(
+      {
+        columns: ['id'],
+        header: {},
+        foot: {}
+      },
+      {
+        components: {
+          tableRecord: SpyTableRecord
+        }
+      } as unknown as ConstructorParameters<typeof TableDesign>[2]
+    )
+
+    expect(design.renderHeader()).toEqual([])
+    expect(design.renderFoot()).toEqual([])
+  })
+
   it('should pass isHeader=true for renderHeader and isHeader=false, isFoot=true for renderFoot', () => {
     const renderedCalls: Array<{
       index?: string

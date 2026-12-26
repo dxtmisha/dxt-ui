@@ -1,3 +1,4 @@
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import { GeoIntl, ServerStorage } from '@dxtmisha/functional'
@@ -33,14 +34,14 @@ describe('InputFileItemFile', () => {
     props: Partial<InputFileItemPropsBasic> = {},
     crop: InputFileItemCrop = createMockCrop()
   ): InputFileItemFile => {
-    return new InputFileItemFile(props as InputFileItemPropsBasic, crop)
+    return new InputFileItemFile(props as InputFileItemPropsBasic, () => crop)
   }
 
   const createTestHelper = (
     props: Partial<InputFileItemPropsBasic> = {},
     crop: InputFileItemCrop = createMockCrop()
   ): TestInputFileItemFile => {
-    return new TestInputFileItemFile(props as InputFileItemPropsBasic, crop)
+    return new TestInputFileItemFile(props as InputFileItemPropsBasic, () => crop)
   }
 
   describe('Type contracts', () => {
@@ -106,6 +107,13 @@ describe('InputFileItemFile', () => {
       expect(helper.image).toBe(helper.getIcon())
     })
 
+    it('falls back to file icon when image name has no src, file, or thumbnail', () => {
+      const helper = createHelper({ value: { name: 'broken.png', size: 340000 } })
+      expect(helper.isImage()).toBe(true)
+      expect(helper.image).toBeDefined()
+      expect(helper.image).toBe(helper.getIcon())
+    })
+
     it('returns undefined when neither image, thumbnail, nor icon is available', () => {
       const helper = createHelper({})
       expect(helper.image).toBeUndefined()
@@ -162,6 +170,29 @@ describe('InputFileItemFile', () => {
       })
 
       expect(helper.imageOriginal).toBe(mockFile)
+    })
+
+    it('prefers full-resolution source over thumbnail in imageOriginal while keeping thumbnail in image', () => {
+      const mockFile = new File([''], 'high-res.png', { type: 'image/png' })
+      const helper = createHelper({
+        file: mockFile,
+        value: { thumbnail: 'https://example.com/small-thumb.png' }
+      })
+
+      expect(helper.image).toBe('https://example.com/small-thumb.png')
+      expect(helper.imageOriginal).toBe(mockFile)
+    })
+
+    it('keeps PDF classified as non-image even when a PNG thumbnail is attached', () => {
+      const pdfFile = new File([''], 'doc.pdf', { type: 'application/pdf' })
+      const helper = createHelper({
+        file: pdfFile,
+        value: { thumbnail: 'https://example.com/pdf-preview.png' }
+      })
+
+      expect(helper.isImage()).toBe(false)
+      expect(helper.image).toBe('https://example.com/pdf-preview.png')
+      expect(helper.imageOriginal).toBe('https://example.com/pdf-preview.png')
     })
 
     it('returns undefined when file is not an image and no image or thumbnail is set', () => {
@@ -550,13 +581,22 @@ describe('InputFileItemFile', () => {
   })
 
   describe('getSource', () => {
-    it('returns thumbnail in priority when provided', () => {
+    it('prioritizes file over thumbnail when both are provided', () => {
       const mockFile = new File([''], 'photo.jpg')
       const helper = createTestHelper({
         file: mockFile,
         value: {
           value: 'https://example.com/file.jpg',
           name: 'photo.jpg',
+          thumbnail: 'https://example.com/thumb.png'
+        }
+      })
+      expect(helper.getSource()).toBe(mockFile)
+    })
+
+    it('falls back to thumbnail when file, src, and name are absent', () => {
+      const helper = createTestHelper({
+        value: {
           thumbnail: 'https://example.com/thumb.png'
         }
       })

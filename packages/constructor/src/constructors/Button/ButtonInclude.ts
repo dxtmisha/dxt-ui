@@ -1,5 +1,7 @@
 // ai-none
 
+import { isFilled, isFilledOrNumber } from '@dxtmisha/functional'
+
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 
 import type { ButtonPropsInclude } from './basicTypes'
@@ -37,9 +39,9 @@ export class ButtonInclude extends ComponentIncludeAbstract<
    */
   override get is(): boolean {
     return (
-      'label' in this.binds.value
-      || 'icon' in this.binds.value
-      || 'iconTrailing' in this.binds.value
+      isFilledOrNumber(this.binds.value.label)
+      || isFilled(this.binds.value.icon)
+      || isFilled(this.binds.value.iconTrailing)
     )
   }
 }

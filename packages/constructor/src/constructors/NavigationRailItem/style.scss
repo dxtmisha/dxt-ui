@@ -9,9 +9,34 @@
 
   padding: 0;
 
+  color: inherit;
+  text-decoration: none;
   border: none;
   background-color: transparent;
   cursor: pointer;
+
+  @include ui.hover {
+    text-decoration: none;
+  }
+
+  &:where(button) {
+    width: -webkit-fill-available;
+    width: -moz-available;
+    width: stretch;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    appearance: none;
+  }
+
+  // Outweigh design-token transitions applied after mixinNavigationRailItem /
+  // Переопределяет transition из токенов дизайна, подключаемых после mixinNavigationRailItem
+  &#{&} {
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
+  }
 
   @include ui.paddingX(ui.v('??paddingX', 0));
   @include ui.paddingY(ui.v('??paddingY', 0));
@@ -25,6 +50,11 @@
     @include ui.flexY;
     @include ui.fluid;
     z-index: 4;
+  }
+
+  // Prevent mixinButton's max-width: 100% on Badge from clamping icon-anchored badges to the 24px icon box
+  &__context > &__badge {
+    max-width: none;
   }
 
   &__contextLine {
@@ -45,7 +75,8 @@
 
   &--readonly,
   &--disabled,
-  &--loading {
+  &--loading,
+  &[aria-disabled="true"] {
     cursor: default;
   }
 
@@ -64,11 +95,13 @@
     @include ui.forcedColorsSelected;
   }
 
-  &--focus {
-    @include ui.forcedColorsFocus;
-  }
-
   &--disabled {
     @include ui.forcedColorsDisabled;
+  }
+
+  // Focus goes last: the keyboard can stop on a disabled or selected item and must stay visible
+  &--focus,
+  &:focus-visible {
+    @include ui.forcedColorsFocus;
   }
 }

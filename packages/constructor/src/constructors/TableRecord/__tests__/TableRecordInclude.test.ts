@@ -257,6 +257,24 @@ describe('TableRecordInclude', () => {
       const primitiveVNode = include.renderRecord('constructor', ['a'], 'raw-string')
       expect(primitiveVNode?.props?.index).toBe('constructor')
       expect(primitiveVNode?.props?.disabled).toBeUndefined()
+
+      const nullProtoItem = Object.create(null) as Record<string, unknown>
+      nullProtoItem.index = 'null-proto-id'
+      nullProtoItem.disabled = true
+      const nullProtoVNode = include.renderRecord('fallback', ['a'], nullProtoItem)
+      expect(nullProtoVNode?.props?.index).toBe('null-proto-id')
+      expect(nullProtoVNode?.props?.disabled).toBe(true)
+    })
+
+    it('should not attach a shared element ref across rendered row VNodes', () => {
+      const components = createComponents()
+      const include = new TableRecordInclude({}, naming, components)
+
+      const firstVNode = include.renderRecord('r1', ['name'], { name: 'Alice' })
+      const secondVNode = include.renderRecord('r2', ['name'], { name: 'Bob' })
+
+      expect(firstVNode?.ref).toBeNull()
+      expect(secondVNode?.ref).toBeNull()
     })
   })
 })

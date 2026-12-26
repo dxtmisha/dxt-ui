@@ -34,12 +34,8 @@ describe('TableHeaderItem (Logic Orchestrator)', () => {
         expect(item.tag).toBe('th')
         expect(item.aria).toEqual({})
         expect(item.ariaSort).toBeUndefined()
-        expect(item.binds).toEqual({
-          'colspan': undefined,
-          'rowspan': undefined,
-          'data-index': undefined,
-          'scope': undefined
-        })
+        expect(item.binds).toEqual({})
+        expect('scope' in item.binds).toBe(false)
 
         expect(item.callInstanceArray('chip', helper => helper.render())).toEqual([])
         expect(item.callInstanceArray('description', helper => helper.render())).toEqual([])
@@ -227,32 +223,51 @@ describe('TableHeaderItem (Logic Orchestrator)', () => {
       scope.stop()
     })
 
-    it('should resolve tag with fallback to th and tooltipControlBind with fallback to help-circle', () => {
+    it('should resolve tag with fallback to th, omit scope on non-th tags, and build accessible tooltipControlBind', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
-      const props = reactive<TableHeaderItemProps>({})
+      const props = reactive<TableHeaderItemProps>({
+        scope: 'col'
+      })
 
       scope.run(() => {
         const item = new TableHeaderItem(props, element, naming)
         expect(item.tag).toBe('th')
+        expect(item.binds.scope).toBe('col')
         expect(item.tooltipControlBind).toEqual({
           'class': 'd1-tableHeaderItem__tooltip',
           'icon': 'help-circle',
+          'dynamic': true,
           'data-event-type': 'tooltip'
         })
+        expect('ariaLabel' in item.tooltipControlBind).toBe(false)
 
         props.tag = ''
         expect(item.tag).toBe('th')
+        expect(item.binds.scope).toBe('col')
 
         props.tag = 'div'
         expect(item.tag).toBe('div')
+        expect('scope' in item.binds).toBe(false)
 
         props.iconTooltip = 'help_outline'
+        props.label = 0
         expect(item.tooltipControlBind).toEqual({
           'class': 'd1-tableHeaderItem__tooltip',
           'icon': 'help_outline',
+          'dynamic': true,
+          'ariaLabel': '0',
           'data-event-type': 'tooltip'
         })
+
+        props.tooltipDescription = 'Column description'
+        expect(item.tooltipControlBind.ariaLabel).toBe('Column description')
+
+        props.tooltipLabel = '  '
+        expect(item.tooltipControlBind.ariaLabel).toBe('Column description')
+
+        props.tooltipLabel = 'Tooltip Title'
+        expect(item.tooltipControlBind.ariaLabel).toBe('Tooltip Title')
       })
 
       scope.stop()

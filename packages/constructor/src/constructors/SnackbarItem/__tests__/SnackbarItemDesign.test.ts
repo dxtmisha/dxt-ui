@@ -176,5 +176,44 @@ describe('SnackbarItemDesign', () => {
     expect(designInstance.renderMain()).toHaveLength(1)
     expect(designInstance.renderContext()).toHaveLength(1)
     expect(designInstance.renderBody()).toHaveLength(2)
+    expect((designInstance as any).initExpose()).toEqual({})
+  })
+
+  it('should not render body slot VNode when slots.body is undefined or html is whitespace', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    cleanups.push(() => container.remove())
+
+    let designInstance!: SnackbarItemDesign<
+      SnackbarItemComponents,
+      SnackbarItemExpose,
+      SnackbarItemClasses,
+      SnackbarItemProps
+    >
+
+    const SnackbarHost = defineComponent({
+      setup() {
+        const props: SnackbarItemProps = reactive({
+          html: '   '
+        })
+        designInstance = new SnackbarItemDesign('d1.snackbarItem', props)
+        return designInstance.render()
+      }
+    })
+
+    const Wrapper = defineComponent({
+      setup() {
+        return () => h(SnackbarHost, null, {
+          body: undefined
+        })
+      }
+    })
+
+    const app = createApp(Wrapper)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    expect(designInstance.renderBody()).toHaveLength(0)
   })
 })

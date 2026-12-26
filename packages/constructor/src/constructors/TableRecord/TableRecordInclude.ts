@@ -41,6 +41,9 @@ export class TableRecordInclude extends ComponentIncludeAbstract<
   TableRecordExpose,
   TableRecordSlots
 > {
+  /** Determines whether to initialize the element reference during binding / Определяет, нужно ли инициализировать ссылку на элемент при привязке */
+  protected override readonly hasInitElement: boolean = false
+
   /** Component sub-name / Дополнительное имя компонента */
   protected readonly name: string = 'tableRecord'
 
@@ -89,29 +92,27 @@ export class TableRecordInclude extends ComponentIncludeAbstract<
     const props = this.getProps()
 
     if (isObjectNotArray(item)) {
-      const record = item as Record<string, unknown>
-
       if (
         props.keyValue
-        && Object.hasOwn(record, props.keyValue)
+        && Object.hasOwn(item, props.keyValue)
       ) {
-        const customKey = this.resolveKeyValue(record[props.keyValue])
+        const customKey = this.resolveKeyValue(item[props.keyValue])
 
         if (customKey !== undefined) {
           return customKey
         }
       }
 
-      if (Object.hasOwn(record, 'index')) {
-        const indexKey = this.resolveKeyValue(record.index)
+      if (Object.hasOwn(item, 'index')) {
+        const indexKey = this.resolveKeyValue(item.index)
 
         if (indexKey !== undefined) {
           return indexKey
         }
       }
 
-      if (Object.hasOwn(record, 'value')) {
-        const valueKey = this.resolveKeyValue(record.value)
+      if (Object.hasOwn(item, 'value')) {
+        const valueKey = this.resolveKeyValue(item.value)
 
         if (valueKey !== undefined) {
           return valueKey

@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, type App } from 'vue'
+import { computed, createApp, defineComponent, h, nextTick, ref, type App } from 'vue'
 
 import { ImageCropDesign } from '../ImageCropDesign'
+import type { CropAreaCoordinator } from '../../CropArea'
 import type { ImageCropProps } from '../props'
 import type { ImageCropClasses, ImageCropComponents, ImageCropExpose } from '../types'
 
@@ -31,13 +33,15 @@ const MockCropArea = defineComponent({
   name: 'MockCropArea',
   props: {
     value: { type: Array, default: undefined },
+    modelValue: { type: Array, default: undefined },
     disabled: { type: Boolean, default: false },
     readonly: { type: Boolean, default: false }
   },
   emits: ['resize'],
-  setup(_props, { emit }) {
+  setup(props, { emit }) {
     return () => h('div', {
       'data-testid': 'mock-crop-area',
+      'data-coords': JSON.stringify(props.modelValue ?? props.value ?? []),
       'onClick': () => emit('resize', {
         direction: 'top',
         value: 10,
@@ -165,6 +169,7 @@ describe('ImageCrop (Integration)', () => {
     })
 
     expect(rootElement.getAttribute('aria-disabled')).toBe('true')
+    expect(rootElement.getAttribute('aria-busy')).toBe('true')
     expect(rootElement.querySelector('[data-testid="mock-image"]')).not.toBeNull()
     expect(rootElement.querySelector('[data-testid="mock-crop-area"]')).toBeNull()
   })
@@ -175,11 +180,13 @@ describe('ImageCrop (Integration)', () => {
       value: [0, 0, 0, 0]
     })
 
+    expect(rootElement.getAttribute('aria-busy')).toBe('true')
     expect(rootElement.querySelector('[data-testid="mock-progress"]')?.getAttribute('visible')).toBe('true')
 
     ;(rootElement.querySelector('[data-testid="mock-image"]') as HTMLElement).click()
     await nextTick()
     expect(emitted.load).toBeTruthy()
+    expect(rootElement.getAttribute('aria-busy')).toBeNull()
     expect(rootElement.style.getPropertyValue('--d1-imageCrop-sys-aspect-ratio')).toBe('1200 / 600')
     expect(rootElement.querySelector('[data-testid="mock-progress"]')?.getAttribute('visible')).toBe('false')
 
@@ -188,5 +195,89 @@ describe('ImageCrop (Integration)', () => {
     expect(emitted['update:value']?.[0]).toEqual([[10, 20, 30, 40]])
     expect(emitted['update:modelValue']?.[0]).toEqual([[10, 20, 30, 40]])
     expect(emitted.resize).toBeTruthy()
+  })
+
+  it('should propagate updates through parent v-model feedback loop and compose imageAttrs/cropAreaAttrs handlers', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+
+    const coordinator = ref<CropAreaCoordinator>([5, 5, 5, 5])
+    const image = ref<string>('first.jpg')
+    const readonly = ref(false)
+    const userOnLoad = vi.fn()
+    const userOnResize = vi.fn()
+
+    const Component = defineComponent({
+      inheritAttrs: false,
+      props: {
+        image: { type: [String, Object], default: undefined },
+        modelValue: { type: Array, default: undefined },
+        readonly: { type: Boolean, default: false },
+        imageAttrs: { type: Object, default: undefined },
+        cropAreaAttrs: { type: Object, default: undefined }
+      },
+      emits: ['load', 'resize', 'update:value', 'update:modelValue'],
+      setup(componentProps, { emit }) {
+        const design = new ImageCropDesign<
+          ImageCropComponents,
+          ImageCropExpose,
+          ImageCropClasses,
+          ImageCropProps
+        >(
+          'd1.imageCrop',
+          componentProps as Readonly<ImageCropProps>,
+          {
+            emits: emit as never,
+            classes: computed(() => ({ main: { 'd1-imageCrop': true } })),
+            components: {
+              image: MockImage,
+              cropArea: MockCropArea,
+              progress: MockProgress
+            }
+          }
+        )
+
+        return design.render()
+      }
+    })
+
+    const app = createApp({
+      render: () => h(Component, {
+        'image': image.value,
+        'modelValue': coordinator.value,
+        'readonly': readonly.value,
+        'imageAttrs': { onLoad: userOnLoad },
+        'cropAreaAttrs': { onResize: userOnResize },
+        'onUpdate:modelValue': (next: CropAreaCoordinator) => {
+          coordinator.value = next
+        }
+      })
+    })
+
+    app.mount(container)
+    mountedApps.push({ app, container })
+
+    const rootElement = container.firstElementChild as HTMLElement
+    expect(rootElement.querySelector('[data-testid="mock-crop-area"]')?.getAttribute('data-coords')).toBe('[5,5,5,5]')
+
+    ;(rootElement.querySelector('[data-testid="mock-crop-area"]') as HTMLElement).click()
+    await nextTick()
+    expect(coordinator.value).toEqual([10, 20, 30, 40])
+    expect(rootElement.querySelector('[data-testid="mock-crop-area"]')?.getAttribute('data-coords')).toBe('[10,20,30,40]')
+    expect(userOnResize).toHaveBeenCalledTimes(1)
+
+    ;(rootElement.querySelector('[data-testid="mock-image"]') as HTMLElement).click()
+    await nextTick()
+    expect(userOnLoad).toHaveBeenCalledTimes(1)
+    expect(rootElement.style.getPropertyValue('--d1-imageCrop-sys-aspect-ratio')).toBe('1200 / 600')
+
+    image.value = 'second.jpg'
+    await nextTick()
+    expect(rootElement.style.getPropertyValue('--d1-imageCrop-sys-aspect-ratio')).toBe('')
+    expect(rootElement.getAttribute('aria-busy')).toBe('true')
+
+    readonly.value = true
+    await nextTick()
+    expect(rootElement.querySelector('[data-testid="mock-crop-area"]')).toBeNull()
   })
 })

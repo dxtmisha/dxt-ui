@@ -21,6 +21,7 @@
     "gap": "{sys.spacing.xs}"
   },
   "#highlight": {
+    "color-opacity": "{sys.opacity.primary.high}",
     "background-color": "{sys.palette.warning}",
     "background-opacity": "{sys.opacity.scrim}"
   },
@@ -51,7 +52,19 @@
     "color-opacity": "{sys.opacity.primary.high}",
     "palette-background": "{sys.palette.primaryVariant}",
     "background-opacity": "{sys.opacity.primary.high}",
-    "gradient": "var(--sys-color)"
+    "gradient": "var(--sys-color)",
+    "#prefix": {
+      "color-opacity": "{sys.opacity.primary.high}"
+    },
+    "#suffix": {
+      "color-opacity": "{sys.opacity.primary.high}"
+    },
+    "#caption": {
+      "color-opacity": "{sys.opacity.primary.high}"
+    },
+    "#description": {
+      "color-opacity": "{sys.opacity.primary.high}"
+    }
   },
   "selectedChild": {
     "palette-background": "{sys.palette.primaryVariant}",

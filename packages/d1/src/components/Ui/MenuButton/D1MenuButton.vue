@@ -36,6 +36,13 @@ const stylesToken = computed<ConstrStyles>(() => ({
   // :styles-values [!] System label / Системная метка
 }))
 
+const isSecondaryDefault = computed<boolean>(() => !(
+  props.buttonAttrs?.primary
+  || props.buttonAttrs?.secondary === false
+  || props.buttonAttrs?.outline
+  || props.buttonAttrs?.text
+))
+
 const design = new MenuButtonDesign(
   'd1.menuButton',
   props,
@@ -49,7 +56,7 @@ const design = new MenuButtonDesign(
     },
     compMod: {
       button: {
-        secondary: true,
+        secondary: isSecondaryDefault,
         size: 'sm'
       }
     }

@@ -285,14 +285,13 @@ describe('AreaInclude', () => {
   })
 
   describe('Lifecycle, outside-setup resilience, and SSR isomorphism', () => {
-    it('should not throw when instantiated outside setup() while emitting Vue context warning', () => {
+    it('should not throw or emit Vue context warnings when instantiated outside setup()', () => {
       const props = reactive<AreaPropsInclude>({ area: 'outside' })
       let instance: AreaInclude | undefined
       expect(() => {
         instance = new AreaInclude(props)
       }).not.toThrow()
-      expect(warnings.length).toBeGreaterThan(0)
-      warnings = []
+      expect(warnings).toEqual([])
       instance?.destroy()
     })
 

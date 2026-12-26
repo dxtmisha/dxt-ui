@@ -8,6 +8,15 @@
     @include ui.flexX;
   }
 
+  &__tooltip {
+    min-width: 24px;
+    min-height: 24px;
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
+  }
+
   &--align {
     &--left {
       @include ui.subclass('body') {
@@ -28,7 +37,7 @@
 
   &--dividerY {
     border-top: none;
-    border-bottom-style: ui.v('??borderStyle', solid);
+    border-bottom-style: ui.v('??borderStyleY', solid);
     border-bottom-width: ui.v('??borderWidth');
     @include ui.borderColor(ui.v('??borderColor'), ui.v('??borderOpacity'));
   }

@@ -294,4 +294,51 @@ describe('Menu (Integration)', () => {
     await nextTick()
     expect(expose.getSelectedValues()).toEqual(['c'])
   })
+
+  it('should handle controlled parent v-model:selected feedback loop across chained actions', async () => {
+    const { host, props, emittedEvents, expose } = await mountMenu(
+      {
+        embedded: true,
+        isSelectedByValue: true,
+        selected: 'a',
+        list: [
+          { label: 'Alpha', value: 'a' },
+          { label: 'Beta', value: 'b' },
+          { label: 'Gamma', value: 'c' }
+        ]
+      }
+    )
+
+    const syncFromEmits = () => {
+      for (const [name, args] of emittedEvents.splice(0)) {
+        if (name === 'update:selected') {
+          props.selected = args[0] as string | undefined
+        }
+      }
+    }
+
+    const items = host.querySelectorAll<HTMLElement>('.mock-list-item')
+    items[1]?.click()
+    syncFromEmits()
+    await nextTick()
+    expect(props.selected).toBe('b')
+    expect(expose.getSelectedValues()).toEqual(['b'])
+
+    expect(expose.next()).toBe('c')
+    syncFromEmits()
+    await nextTick()
+    expect(props.selected).toBe('c')
+    expect(expose.getSelectedValues()).toEqual(['c'])
+
+    // Clicking the already-selected item should not trigger duplicate updates
+    items[2]?.click()
+    await nextTick()
+    expect(emittedEvents.some(([name]) => name === 'update:selected')).toBe(false)
+
+    // Parent resetting selection to undefined clears selected state
+    props.selected = undefined
+    await nextTick()
+    expect(expose.isSelected()).toBe(false)
+    expect(expose.getSelectedValues()).toEqual([])
+  })
 })

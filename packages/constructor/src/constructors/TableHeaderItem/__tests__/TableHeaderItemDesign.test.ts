@@ -189,6 +189,7 @@ describe('TableHeaderItemDesign', () => {
     expect(controlVNode).toBeDefined()
     expect(controlVNode?.props).toMatchObject({
       'icon': 'help-outline',
+      'dynamic': true,
       'data-event-type': 'tooltip'
     })
     expect(String(controlVNode?.props?.class)).toContain('d1-tableHeaderItem__tooltip')
@@ -198,6 +199,7 @@ describe('TableHeaderItemDesign', () => {
     await nextTick()
     expect(capturedDesign.renderBody()).toHaveLength(1)
     expect(rootElement.querySelector('.d1-tableHeaderItem__body')?.textContent).toBe('Dynamic Header')
+    expect(rootElement.getAttribute('scope')).toBeNull()
   })
 
   it('should return undefined from renderTooltipControl when icon component is not registered', async () => {

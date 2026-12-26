@@ -262,6 +262,38 @@ describe('ListItem (Logic Orchestrator)', () => {
           role: 'button'
         })
 
+        for (const presentationalRole of ['presentation', 'none'] as const) {
+          props.role = presentationalRole
+          props.tabindex = -1
+          props.disabled = true
+          props.loading = true
+          props.selected = true
+          expect(item.aria).toEqual({
+            role: presentationalRole
+          })
+        }
+
+        props.tabindex = 0
+        props.disabled = false
+        props.loading = false
+
+        for (const checkedRole of ['checkbox', 'radio', 'switch', 'menuitemradio', 'menuitemcheckbox'] as const) {
+          props.role = checkedRole
+          props.selected = false
+          expect(item.aria).toEqual({
+            'tabindex': 0,
+            'role': checkedRole,
+            'aria-checked': 'false'
+          })
+
+          props.selected = true
+          expect(item.aria).toEqual({
+            'tabindex': 0,
+            'role': checkedRole,
+            'aria-checked': 'true'
+          })
+        }
+
         props.role = undefined
         props.href = '/unavailable'
         props.disabled = true
@@ -320,7 +352,7 @@ describe('ListItem (Logic Orchestrator)', () => {
       scope.stop()
     })
 
-    it('should handle filterMode without label when highlight is short vs active', () => {
+    it('should handle filterMode without label when highlight is short, whitespace-only, or active', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<ListItemProps>({
@@ -334,8 +366,28 @@ describe('ListItem (Logic Orchestrator)', () => {
         expect(item.isRender()).toBe(true)
         expect(item.hasInstance('label')).toBe(false)
 
+        props.highlight = '   '
+        expect(item.isRender()).toBe(true)
+        expect(item.binds['data-highlight']).toBeUndefined()
+
         props.highlight = 'ab'
         expect(item.isRender()).toBe(false)
+      })
+
+      scope.stop()
+    })
+
+    it('should omit data-highlight when highlight is whitespace-only even with label present', () => {
+      const scope = effectScope()
+      const element = ref<HTMLElement>()
+      const props = reactive<ListItemProps>({
+        label: 'Apple Juice',
+        highlight: '   '
+      })
+
+      scope.run(() => {
+        const item = new ListItem(props, element, naming)
+        expect(item.binds['data-highlight']).toBeUndefined()
       })
 
       scope.stop()

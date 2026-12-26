@@ -70,21 +70,6 @@ export class MenuChipDesign<
   }
 
   /**
-   * Initializes exposed properties, linking internal methods and state to the component instance.
-   *
-   * Инициализирует экспонируемые свойства, связывая внутренние методы и состояние с экземпляром компонента.
-   * @returns exposed API object / объект экспонируемого API
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('menu').expose,
-      ...this.item.i('value').expose(),
-      ...this.item.i('validation').expose(),
-      toFocus: () => this.item.focus()
-    } as EXPOSE
-  }
-
-  /**
    * Initializes and extends component CSS class names.
    *
    * Инициализирует и дополняет имена CSS-классов компонента.
@@ -101,5 +86,20 @@ export class MenuChipDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
+  }
+
+  /**
+   * Initializes exposed properties, linking internal methods and state to the component instance.
+   *
+   * Инициализирует экспонируемые свойства, связывая внутренние методы и состояние с экземпляром компонента.
+   * @returns exposed API object / объект экспонируемого API
+   */
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('value').expose(),
+      ...this.item.i('validation').expose(),
+      ...this.item.i('menu').expose,
+      toFocus: () => this.item.focus()
+    } as EXPOSE
   }
 }

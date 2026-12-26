@@ -116,6 +116,59 @@ describe('TableFlexRecordLazy', () => {
       expect(TableFlexRecordLazy.is({ lazy: true, columns, item: { hidden: { stickyTop: true } } })).toBe(true)
       expect(TableFlexRecordLazy.isStickyTop({ item: { id: { stickyTop: true } } })).toBe(false)
       expect(TableFlexRecordLazy.isStickyTop()).toBe(false)
+
+      // Own-property protection: ignore prototype-inherited cells and stickyTop flags
+      const inheritedRecord = Object.create({ id: { stickyTop: true } }) as Record<string, unknown>
+      expect(TableFlexRecordLazy.isStickyTop({ columns: ['id'], item: inheritedRecord })).toBe(false)
+
+      const inheritedCell = Object.create({ stickyTop: true }) as Record<string, unknown>
+      expect(TableFlexRecordLazy.isStickyTop({ columns: ['id'], item: { id: inheritedCell } })).toBe(false)
+
+      // Support null-prototype record and cell objects safely
+      const nullProtoCell = Object.create(null) as Record<string, unknown>
+      nullProtoCell.stickyTop = true
+      const nullProtoRecord = Object.create(null) as Record<string, unknown>
+      nullProtoRecord.id = nullProtoCell
+      expect(TableFlexRecordLazy.isStickyTop({ columns: ['id'], item: nullProtoRecord })).toBe(true)
+
+      // Non-array columns at runtime must not throw
+      expect(TableFlexRecordLazy.isStickyTop({
+        columns: 'id' as unknown as readonly string[],
+        item: { id: { stickyTop: true } }
+      })).toBe(false)
+    })
+
+    it('should evaluate isStickyTop only once when reading classes', () => {
+      const scope = effectScope()
+      const element = ref<HTMLElement | undefined>()
+      const isMounted = ref(true)
+      const props = reactive<TableFlexRecordProps>({
+        lazy: true,
+        columns: ['id'],
+        item: { id: { label: '1' } }
+      })
+      const spy = vi.spyOn(TableFlexRecordLazy, 'isStickyTop')
+
+      scope.run(() => {
+        const lazy = new TableFlexRecordLazy(props, element, naming, isMounted)
+        expect(lazy.classes).toEqual({
+          'd1-tableFlexRecord--lazy': true,
+          'd1-tableFlexRecord--lazy--visible': false,
+          'd1-tableFlexRecord--lazy--hidden': true
+        })
+        expect(spy).toHaveBeenCalledTimes(1)
+
+        spy.mockClear()
+        props.stickyTop = true
+        expect(lazy.classes).toEqual({
+          'd1-tableFlexRecord--lazy': false,
+          'd1-tableFlexRecord--lazy--visible': false,
+          'd1-tableFlexRecord--lazy--hidden': false
+        })
+        expect(spy).toHaveBeenCalledTimes(1)
+      })
+
+      scope.stop()
     })
 
     it('should keep constructor side-effect-free without registering observers before onMounted', () => {
@@ -290,6 +343,23 @@ describe('TableFlexRecordLazy', () => {
 
       expect(observerMock.observe).toHaveBeenCalledTimes(2)
 
+      // In-place mutation of cell.stickyTop must also disable lazy observation
+      const mutableCell = (props.item as Record<string, { label: string, stickyTop?: boolean }>).id
+      mutableCell.stickyTop = true
+      await nextTick()
+      expect(observerMock.unobserve).toHaveBeenCalledTimes(2)
+      expect(lazy.is()).toBe(true)
+
+      // Changing columns dynamically to exclude the stickyTop cell must re-enable lazy observation
+      props.columns = ['other']
+      await nextTick()
+      expect(observerMock.observe).toHaveBeenCalledTimes(3)
+
+      props.columns = ['id']
+      await nextTick()
+      expect(observerMock.unobserve).toHaveBeenCalledTimes(3)
+      expect(lazy.is()).toBe(true)
+
       lazy.onUnmounted()
       scope.stop()
     })
@@ -411,7 +481,10 @@ describe('TableFlexRecordLazy', () => {
       { defaultHeight: '-10', expected: {} },
       { defaultHeight: Number.NaN, expected: {} },
       { defaultHeight: Number.POSITIVE_INFINITY, expected: {} },
-      { defaultHeight: Number.NEGATIVE_INFINITY, expected: {} }
+      { defaultHeight: Number.NEGATIVE_INFINITY, expected: {} },
+      { defaultHeight: '9'.repeat(400), expected: {} },
+      { defaultHeight: {} as unknown as string, expected: {} },
+      { defaultHeight: true as unknown as string, expected: {} }
     ])('should normalize defaultHeight=$defaultHeight to $expected when lazy is active', ({ defaultHeight, expected }) => {
       const scope = effectScope()
       const element = ref<HTMLElement | undefined>()

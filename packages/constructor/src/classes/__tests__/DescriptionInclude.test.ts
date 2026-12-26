@@ -27,7 +27,7 @@ describe('DescriptionInclude', () => {
 
       expect(DescriptionInclude.is({}, {})).toBe(false)
       expect(DescriptionInclude.is({}, { description: () => 'slot content' })).toBe(true)
-      expect(DescriptionInclude.is({}, { description: undefined })).toBe(true)
+      expect(DescriptionInclude.is({}, { description: undefined })).toBe(false)
     })
 
     it('should resolve instance is getter across plain objects, refs, getter functions, and slots', () => {
@@ -153,7 +153,7 @@ describe('DescriptionInclude', () => {
       const slots: DescriptionSlots = { description: undefined }
       const include = new DescriptionInclude({}, new DesignName('my.class'), slots)
 
-      expect(include.is).toBe(true)
+      expect(include.is).toBe(false)
       expect(include.render()).toEqual([])
     })
 

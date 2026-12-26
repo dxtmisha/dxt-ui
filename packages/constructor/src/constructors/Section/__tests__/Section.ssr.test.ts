@@ -1,13 +1,16 @@
 // @vitest-environment node
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { computed, createSSRApp, defineComponent, h } from 'vue'
+import { computed, createSSRApp, defineComponent, effectScope, h, ref } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { type ConstrClasses, ServerStorage } from '@dxtmisha/functional'
+import { type ConstrClasses, DesignName, ServerStorage } from '@dxtmisha/functional'
 
+import { AreaInclude } from '../../../classes/AreaInclude'
 import { getAreaValue } from '../../../functions/getAreaValue'
 import { HeaderDesign } from '../../Header/HeaderDesign'
 import { defaultsHeader, type HeaderProps, type HeaderPropsBasic } from '../../Header/props'
 import type { HeaderClasses, HeaderComponents, HeaderExpose } from '../../Header/types'
+import { Section } from '../Section'
 import { SectionDesign } from '../SectionDesign'
 import { defaultsSection, type SectionProps, type SectionPropsBasic } from '../props'
 import type { SectionClasses, SectionComponents, SectionExpose, SectionSlots } from '../types'
@@ -117,5 +120,45 @@ describe('Section (SSR)', () => {
     expect(html).toContain('<p>Plain SSR Section</p>')
     expect(html).not.toContain('d1-section__body')
     expect(html).not.toContain('aria-labelledby')
+    expect(html).not.toContain('aria-describedby')
+  })
+
+  it('should instantiate Section orchestrator inside effectScope in Node without browser globals', () => {
+    class IsolatedArea {
+      destroy(): void {}
+    }
+
+    const scope = effectScope()
+    scope.run(() => {
+      const element = ref<HTMLDivElement | undefined>(undefined)
+      const naming = new DesignName('d1.section')
+      const instance = new Section(
+        { ...defaultsSection, headline: 0 },
+        element,
+        naming,
+        undefined,
+        undefined,
+        undefined,
+        { area: IsolatedArea as unknown as typeof AreaInclude }
+      )
+      expect(instance.tag).toBe('section')
+      expect(instance.isHeadline()).toBe(true)
+    })
+    scope.stop()
+  })
+
+  it('should escape HTML payloads and render numeric 0 safely in SSR', async () => {
+    const html = await renderToString(createSsrSectionApp({
+      headline: '<img src=x onerror=alert(1)>',
+      label: 0,
+      labelId: 'ssr-zero-lbl',
+      description: 0,
+      descriptionId: 'ssr-zero-desc'
+    }))
+
+    expect(html).not.toContain('<img src=x')
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;')
+    expect(html).toContain('<h2 id="ssr-zero-lbl" class="d1-header__label">0</h2>')
+    expect(html).toContain('id="ssr-zero-desc"')
   })
 })

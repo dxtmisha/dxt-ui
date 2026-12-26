@@ -1,4 +1,4 @@
-import { toRef, type ComputedRef, type Ref } from 'vue'
+import { computed, type ComputedRef, type Ref } from 'vue'
 import {
   type ConstrEmit,
   type DesignComp,
@@ -24,7 +24,13 @@ export class MenuLanguageList extends MenuCountryList {
    * @returns reactive list of national flag language items / реактивный список элементов флагов языков
    */
   protected override initFlagList(): ComputedRef<GeoFlagNational[]> {
-    return this.flag().getNationalLanguage(toRef(this.props, 'list'))
+    return this.flag().getNationalLanguage(
+      computed(() => (
+        this.props.list && this.props.list.length > 0
+          ? this.props.list
+          : undefined
+      ))
+    )
   }
 }
 
@@ -67,8 +73,8 @@ export class MenuLanguage extends MenuCountry {
       slots,
       emits,
       {
-        list: MenuLanguageList,
-        ...constructors
+        ...constructors,
+        list: constructors?.list ?? MenuLanguageList
       }
     )
   }

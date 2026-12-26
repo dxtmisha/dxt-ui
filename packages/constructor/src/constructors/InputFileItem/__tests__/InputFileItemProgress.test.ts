@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect } from 'vitest'
 
 import { TextInclude } from '../../../classes/TextInclude'
@@ -14,10 +15,10 @@ describe('InputFileItemProgress', () => {
     const fullProps = { ...props } as InputFileItemProps
     const text = new TextInclude(fullProps)
     const mockCrop = { coordinator: undefined } as unknown as InputFileItemCrop
-    const file = new InputFileItemFile(fullProps, mockCrop)
+    const file = new InputFileItemFile(fullProps, () => mockCrop)
     const appearance = new InputFileItemAppearance(fullProps)
-    const status = new InputFileItemStatus(fullProps, file, text)
-    const progress = new InputFileItemProgress(fullProps, file, appearance, status)
+    const status = new InputFileItemStatus(fullProps, () => file, () => text)
+    const progress = new InputFileItemProgress(fullProps, () => appearance, () => file, () => status)
 
     return { appearance, file, progress, status }
   }
@@ -56,11 +57,19 @@ describe('InputFileItemProgress', () => {
       expect(progress.isDeterminate()).toBe(false)
     })
 
-    it('returns true when loading has value', () => {
+    it('returns true when loading has defined value including 0', () => {
+      expect(createHelper({ loading: { value: 50 } }).progress.isDeterminate()).toBe(true)
+      expect(createHelper({ loading: { value: 0 } }).progress.isDeterminate()).toBe(true)
+    })
+
+    it('returns false when loading has explicit value: undefined', () => {
       const { progress } = createHelper({
-        loading: { value: 50 }
+        loading: { visible: true, value: undefined },
+        value: { size: 100 }
       })
-      expect(progress.isDeterminate()).toBe(true)
+      expect(progress.isDeterminate()).toBe(false)
+      expect(progress.progressProps.value).toBeUndefined()
+      expect(progress.progressProps.max).toBeUndefined()
     })
   })
 

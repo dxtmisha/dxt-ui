@@ -151,6 +151,34 @@ describe('MenuLanguage (Logic Orchestrator)', () => {
 
       scope.stop()
     })
+
+    it('should preserve MenuLanguageList when constructors override passes list as undefined', () => {
+      const scope = effectScope()
+      const element = ref<HTMLDivElement>()
+      const props = reactive<MenuLanguageProps>({
+        language: 'en',
+        list: ['en', 'vi']
+      })
+
+      scope.run(() => {
+        const menuLanguage = new MenuLanguage(
+          props,
+          element,
+          naming,
+          undefined,
+          undefined,
+          undefined,
+          { list: undefined }
+        )
+
+        expect(menuLanguage.i('list')).toBeInstanceOf(MenuLanguageList)
+        expect(menuLanguage.i('list').items.value.map(item => item.value)).toEqual(
+          expect.arrayContaining(['en', 'vi'])
+        )
+      })
+
+      scope.stop()
+    })
   })
 
   describe('Binds delegation and event orchestration', () => {

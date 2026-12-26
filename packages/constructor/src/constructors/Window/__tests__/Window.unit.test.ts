@@ -188,6 +188,9 @@ describe('Window (orchestrator unit)', () => {
       props.role = 'dialog'
       expect(windowItem.isMenu()).toBe(false)
 
+      ;(props as Record<string, unknown>).adaptive = 'menu'
+      expect(windowItem.isMenu()).toBe(true)
+
       scope.stop()
     })
 
@@ -213,6 +216,13 @@ describe('Window (orchestrator unit)', () => {
 
       props.staticMode = true
       expect(windowItem.binds['aria-label']).toBeUndefined()
+
+      props.staticMode = false
+      props.role = 'presentation'
+      expect(windowItem.binds.role).toBe('presentation')
+      expect(windowItem.binds['aria-modal']).toBeUndefined()
+      expect(windowItem.binds['aria-label']).toBeUndefined()
+      expect(windowItem.binds['aria-labelledby']).toBeUndefined()
 
       scope.stop()
     })

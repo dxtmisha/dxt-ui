@@ -24,12 +24,12 @@ export class InputFileItemCrop extends DesignLifecycleAbstract {
    *
    * Конструктор.
    * @param props input data / входные данные
-   * @param text text manager instance / экземпляр менеджера текста
+   * @param text text manager instance getter / геттер экземпляра менеджера текста
    * @param onCrop callback triggered when crop is saved / коллбэк, вызываемый при сохранении кадрирования
    */
   constructor(
-    protected readonly props: InputFileItemPropsBasic,
-    protected readonly text: TextInclude,
+    protected readonly props: Readonly<InputFileItemPropsBasic>,
+    protected readonly text: () => TextInclude,
     protected readonly onCrop?: () => void
   ) {
     super()
@@ -50,11 +50,11 @@ export class InputFileItemCrop extends DesignLifecycleAbstract {
    * Resolves properties and settings for the crop dialog.
    *
    * Определяет свойства и настройки для диалога кадрирования.
-   * @returns dialog configuration object or undefined / объект конфигурации диалога или undefined
+   * @returns dialog configuration object / объект конфигурации диалога
    */
-  get dialog(): ConstrBind<DialogProps> | undefined {
+  get dialog(): ConstrBind<DialogProps> {
     return {
-      label: this.text.crop,
+      label: this.text().crop,
       closeButton: true,
       clickOkAndClose: true,
       beforeOpening: this.reset,
@@ -70,42 +70,6 @@ export class InputFileItemCrop extends DesignLifecycleAbstract {
    */
   is(): boolean {
     return Boolean(this.props.crop)
-  }
-
-  /**
-   * Handles crop area resize event from ImageCrop.
-   *
-   * Обрабатывает событие изменения области кадрирования от ImageCrop.
-   * @param event crop area event parameters / параметры события области кадрирования
-   */
-  readonly onResize = (event: CropAreaEventParameters): void => {
-    this.current.value = event.coordinator
-  }
-
-  /**
-   * Updates crop coordinates for both saved and current state.
-   *
-   * Обновляет координаты кадрирования для сохраненного и текущего состояния.
-   * @param crop crop coordinates / координаты кадрирования
-   * @returns this instance / текущий экземпляр
-   */
-  protected updateCoordinator(crop: CropAreaCoordinator | undefined = this.props.value?.crop): this {
-    this.value.value = crop
-    this.current.value = crop
-
-    return this
-  }
-
-  /**
-   * Resets current working crop to the last saved value.
-   *
-   * Сбрасывает текущее рабочее кадрирование к последнему сохраненному значению.
-   * @returns true to confirm dialog opening / true для подтверждения открытия диалога
-   */
-  protected readonly reset = (): boolean => {
-    this.current.value = this.value.value
-
-    return true
   }
 
   /**
@@ -126,12 +90,49 @@ export class InputFileItemCrop extends DesignLifecycleAbstract {
   }
 
   /**
+   * Handles crop area resize event from ImageCrop.
+   *
+   * Обрабатывает событие изменения области кадрирования от ImageCrop.
+   * @param event crop area event parameters / параметры события области кадрирования
+   */
+  readonly onResize = (event: CropAreaEventParameters): void => {
+    this.current.value = event.coordinator ? [...event.coordinator] : undefined
+  }
+
+  /**
+   * Updates crop coordinates for both saved and current state.
+   *
+   * Обновляет координаты кадрирования для сохраненного и текущего состояния.
+   * @param crop crop coordinates / координаты кадрирования
+   * @returns this instance / текущий экземпляр
+   */
+  protected updateCoordinator(crop: CropAreaCoordinator | undefined = this.props.value?.crop): this {
+    const nextCrop: CropAreaCoordinator | undefined = crop ? [...crop] : undefined
+    this.value.value = nextCrop
+    this.current.value = nextCrop ? [...nextCrop] : undefined
+
+    return this
+  }
+
+  /**
+   * Resets current working crop to the last saved value.
+   *
+   * Сбрасывает текущее рабочее кадрирование к последнему сохраненному значению.
+   * @returns true to confirm dialog opening / true для подтверждения открытия диалога
+   */
+  protected readonly reset = (): boolean => {
+    this.current.value = this.value.value ? [...this.value.value] : undefined
+
+    return true
+  }
+
+  /**
    * Saves current working crop coordinates.
    *
    * Сохраняет текущие рабочие координаты кадрирования.
    */
   protected readonly onSave = (): void => {
-    this.value.value = this.current.value
+    this.value.value = this.current.value ? [...this.current.value] : undefined
     this.onCrop?.()
   }
 }

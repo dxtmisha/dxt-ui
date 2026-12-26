@@ -108,6 +108,13 @@ describe('SelectInput', () => {
       expect(bindings.onInput).toBe(event.onInput)
     })
 
+    it('should preserve readonly as true when both editValue and readonly are enabled', () => {
+      const { selectInput } = createSelectInput({ editValue: true, readonly: true })
+      const bindings = selectInput.binds
+
+      expect(bindings.readonly).toBe(true)
+    })
+
     it('should merge custom inputAttrs from FieldAttributesInclude without losing defaults', () => {
       const { selectInput } = createSelectInput({
         inputAttrs: {

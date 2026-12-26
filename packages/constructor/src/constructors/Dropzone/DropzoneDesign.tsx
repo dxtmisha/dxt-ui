@@ -7,15 +7,13 @@ import {
 
 import { Dropzone } from './Dropzone'
 
-import {
-  type DropzonePropsBasic
-} from './props'
-import {
-  type DropzoneClasses,
-  type DropzoneComponents,
-  type DropzoneEmits,
-  type DropzoneExpose,
-  type DropzoneSlots
+import type { DropzonePropsBasic } from './props'
+import type {
+  DropzoneClasses,
+  DropzoneComponents,
+  DropzoneEmits,
+  DropzoneExpose,
+  DropzoneSlots
 } from './types'
 
 /**
@@ -24,6 +22,10 @@ import {
  *
  * Класс-конструктор DropzoneDesign, отвечающий за сборку и рендеринг компонента Dropzone.
  * Координирует привязки корневого элемента, рендеринг файлового инпута, опциональные визуальные включения и экспортируемые методы управления.
+ * @template COMP sub-components contract / контракт подключаемых субкомпонентов
+ * @template EXPOSE exposed API contract / контракт экспортируемого API
+ * @template CLASSES BEM classes contract / контракт BEM-классов
+ * @template P component props contract / контракт свойств компонента
  */
 export class DropzoneDesign<
   COMP extends DropzoneComponents,

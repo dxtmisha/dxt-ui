@@ -260,4 +260,59 @@ describe('NavigationList (Integration)', () => {
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     expect(onClose).toHaveBeenCalledTimes(1)
   })
+
+  it('toggles aria-orientation="horizontal" reactively with axis and role', async () => {
+    ServerStorage.init(() => ({}))
+    const props = shallowReactive<NavigationListProps>({
+      ...defaultsNavigationList,
+      axis: 'x',
+      role: 'listbox',
+      list: [
+        { value: 'overview', label: 'Overview' },
+        { value: 'billing', label: 'Billing' }
+      ]
+    })
+
+    const app = createApp(defineComponent({
+      setup() {
+        const design = new NavigationListDesign<
+          NavigationListComponents,
+          NavigationListExpose,
+          NavigationListClasses,
+          NavigationListProps
+        >(
+          'd1.navigationList',
+          shallowReadonly(props),
+          {
+            components: {
+              listItem: MockInteractiveItem
+            } as unknown as NavigationListComponents
+          }
+        )
+
+        return design.render()
+      }
+    }))
+
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    applications.push(app)
+    app.mount(host)
+
+    const root = host.firstElementChild as HTMLElement
+    expect(root.getAttribute('aria-orientation')).toBe('horizontal')
+
+    props.axis = 'y'
+    await nextTick()
+    expect(root.getAttribute('aria-orientation')).toBeNull()
+
+    props.axis = 'x'
+    props.role = 'navigation'
+    await nextTick()
+    expect(root.getAttribute('aria-orientation')).toBeNull()
+
+    props.role = 'menubar'
+    await nextTick()
+    expect(root.getAttribute('aria-orientation')).toBe('horizontal')
+  })
 })

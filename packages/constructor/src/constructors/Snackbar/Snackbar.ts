@@ -141,5 +141,11 @@ export class Snackbar extends DesignLogicAbstract<
    * Обрабатывает закрытие элемента уведомления снекбара по его идентификатору.
    * @param value element identification / идентификатор элемента
    */
-  readonly onClose = (value: string): void => this.i('data').remove(value)
+  readonly onClose = (value?: string): void => {
+    if (!value) {
+      return
+    }
+
+    this.i('data').remove(value)
+  }
 }

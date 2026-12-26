@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { describe, expect, it, vi } from 'vitest'
-import { effectScope, reactive, ref } from 'vue'
+import { effectScope, nextTick, reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
-import { ListGroupOpen } from '../../ListGroup'
 import { WindowInclude, type WindowEmitOptions, type WindowProps, type WindowPropsInclude } from '../../Window'
 import { ListMenu, type ListMenuConstructors } from '../ListMenu'
+import { ListMenuOpen } from '../ListMenuOpen'
 import type { ListMenuProps } from '../props'
 
 class InspectableListMenu extends ListMenu {
@@ -32,6 +32,7 @@ describe('ListMenu (Logic Orchestrator)', () => {
         expect(menu.instantiatedItems.open).toBeUndefined()
         expect(menu.instantiatedItems.window).toBeUndefined()
 
+        expect(menu.i('open')).toBeInstanceOf(ListMenuOpen)
         expect(menu.i('open').is()).toBe(false)
         expect(menu.hasInstance('open')).toBe(true)
         expect(menu.hasInstance('window')).toBe(false)
@@ -66,12 +67,12 @@ describe('ListMenu (Logic Orchestrator)', () => {
       scope.stop()
     })
 
-    it('should support overriding ListGroupOpen and WindowInclude via constructors DI', () => {
+    it('should support overriding ListMenuOpen and WindowInclude via constructors DI', () => {
       const scope = effectScope()
       const element = ref<HTMLDivElement>()
       const props = reactive<ListMenuProps>({})
 
-      class CustomListGroupOpen extends ListGroupOpen<ListMenuProps> {
+      class CustomListMenuOpen extends ListMenuOpen<ListMenuProps> {
         override readonly is = (): boolean => true
       }
 
@@ -89,12 +90,12 @@ describe('ListMenu (Logic Orchestrator)', () => {
           undefined,
           undefined,
           {
-            open: CustomListGroupOpen,
+            open: CustomListMenuOpen,
             window: CustomWindowInclude
           }
         )
 
-        expect(menu.i('open')).toBeInstanceOf(CustomListGroupOpen)
+        expect(menu.i('open')).toBeInstanceOf(CustomListMenuOpen)
         expect(menu.i('window')).toBeInstanceOf(CustomWindowInclude)
         expect(menu.i('open').is()).toBe(true)
         expect(menu.binds.open).toBe(true)
@@ -105,7 +106,7 @@ describe('ListMenu (Logic Orchestrator)', () => {
   })
 
   describe('Bindings, window configuration, and state transitions', () => {
-    it('should compute default binds and reflect reactive props.open and props.axis', () => {
+    it('should compute default binds and reflect reactive props.open, props.axis, and window flags after mount', async () => {
       const scope = effectScope()
       const element = ref<HTMLDivElement>()
       const props = reactive<ListMenuProps>({
@@ -116,15 +117,18 @@ describe('ListMenu (Logic Orchestrator)', () => {
         disableFocusReturn: false
       })
 
-      scope.run(() => {
+      await scope.run(async () => {
         const menu = new ListMenu(props, element, naming)
+        const openState = menu.i('open')
+        openState.setScope(scope)
+        openState.onMounted()
 
-        expect(menu.i('open').is()).toBe(false)
+        expect(openState.is()).toBe(false)
         expect(menu.binds).toEqual({
           open: false,
           inert: false,
           autoTabIndex: false,
-          closeOnEsc: false
+          closeOnEsc: true
         })
 
         expect(menu.i('window').binds.value).toMatchObject({
@@ -142,8 +146,9 @@ describe('ListMenu (Logic Orchestrator)', () => {
         props.disabled = true
         props.autoClose = false
         props.disableFocusReturn = true
+        await nextTick()
 
-        expect(menu.i('open').is()).toBe(true)
+        expect(openState.is()).toBe(true)
         expect(menu.binds.open).toBe(true)
         expect(menu.i('window').binds.value).toMatchObject({
           axis: 'y',
@@ -153,20 +158,23 @@ describe('ListMenu (Logic Orchestrator)', () => {
         })
 
         props.open = false
-        expect(menu.i('open').is()).toBe(false)
+        await nextTick()
+        expect(openState.is()).toBe(false)
         expect(menu.binds.open).toBe(false)
+
+        openState.stopAll()
       })
 
       scope.stop()
     })
 
-    it('should update open state and forward window emit when window triggers onWindow', () => {
+    it('should update open state and forward window emit when window triggers onWindow, including closing after props.open: true', async () => {
       const scope = effectScope()
       const element = ref<HTMLDivElement>()
-      const props = reactive<ListMenuProps>({})
+      const props = reactive<ListMenuProps>({ open: false })
       const emits = vi.fn()
 
-      scope.run(() => {
+      await scope.run(async () => {
         const menu = new ListMenu(
           props,
           element,
@@ -175,6 +183,10 @@ describe('ListMenu (Logic Orchestrator)', () => {
           undefined,
           emits
         )
+
+        const openState = menu.i('open')
+        openState.setScope(scope)
+        openState.onMounted()
 
         const windowBinds = menu.i('window').binds.value
         const onWindow = windowBinds.onWindow as ((options: WindowEmitOptions) => void) | Array<(options: WindowEmitOptions) => void>
@@ -193,17 +205,58 @@ describe('ListMenu (Logic Orchestrator)', () => {
           }
         }
 
-        expect(menu.i('open').is()).toBe(false)
+        expect(openState.is()).toBe(false)
 
         triggerWindow(true)
-        expect(menu.i('open').is()).toBe(true)
+        expect(openState.is()).toBe(true)
         expect(menu.binds.open).toBe(true)
         expect(emits).toHaveBeenCalledWith('window', expect.objectContaining({ id: 'menu-1', open: true }))
 
+        // Regression: parent setting props.open true -> false after user opened must close menu
+        props.open = true
+        await nextTick()
+        expect(menu.binds.open).toBe(true)
+
+        props.open = false
+        await nextTick()
+        expect(openState.is()).toBe(false)
+        expect(menu.binds.open).toBe(false)
+
+        // Closing via window event while props.open is true must also reflect false
+        props.open = true
+        await nextTick()
+        expect(menu.binds.open).toBe(true)
+
         triggerWindow(false)
-        expect(menu.i('open').is()).toBe(false)
+        expect(openState.is()).toBe(false)
         expect(menu.binds.open).toBe(false)
         expect(emits).toHaveBeenCalledWith('window', expect.objectContaining({ id: 'menu-1', open: false }))
+
+        openState.stopAll()
+      })
+
+      scope.stop()
+    })
+
+    it('should omit undefined axis from window extra binds so windowAttrs.axis applies cleanly', () => {
+      const scope = effectScope()
+      const element = ref<HTMLDivElement>()
+      const props = reactive<ListMenuProps>({
+        windowAttrs: {
+          axis: 'x',
+          open: true
+        }
+      })
+
+      scope.run(() => {
+        const menu = new ListMenu(props, element, naming)
+        const windowBinds = menu.i('window').binds.value
+
+        expect(windowBinds.axis).toBe('x')
+        expect(windowBinds.open).toBe(true)
+        expect(windowBinds.adaptive).toBe('menu')
+        expect(windowBinds.role).toBe('menu')
+        expect(windowBinds.ariaHaspopup).toBe('menu')
       })
 
       scope.stop()

@@ -149,7 +149,7 @@ const ActionsMock = defineComponent({
         label?: string | number
         value?: string | number
         class?: unknown
-        onClick?: () => void
+        onClick?: (() => void) | Array<() => void>
       }> | undefined) ?? []).map((item, index) =>
         h('button', {
           'key': index,
@@ -157,7 +157,11 @@ const ActionsMock = defineComponent({
           'data-action-value': String(item.value ?? ''),
           'class': item.class,
           'onClick': (event: MouseEvent) => {
-            item.onClick?.()
+            if (Array.isArray(item.onClick)) {
+              item.onClick.forEach(handler => handler())
+            } else {
+              item.onClick?.()
+            }
             emit('click', event, { type: 'click', value: item.value })
           }
         }, String(item.label ?? '')))
@@ -386,5 +390,42 @@ describe('Dialog (integration)', () => {
     props.icon = 'help'
     await nextTick()
     expect(container.querySelector('[data-icon-mock="true"]')?.getAttribute('data-icon')).toBe('help')
+  })
+
+  it('should compose custom button onClick handlers with Dialog ok/close emits and bind #title slot ID when label is absent', () => {
+    const customOk = vi.fn()
+    const customClose = vi.fn()
+
+    const { container, emitted } = mountDialog(
+      {
+        open: true,
+        buttonOk: { class: 'custom-ok', onClick: customOk },
+        buttonClose: { class: 'custom-close', onClick: customClose }
+      },
+      {
+        title: () => h('span', 'Title Only Heading')
+      }
+    )
+
+    const windowElement = container.querySelector<HTMLElement>('[data-window-mock="true"]')
+    const labelledBy = windowElement?.getAttribute('aria-labelledby')
+    expect(labelledBy).toBeTruthy()
+    expect(container.querySelector('.d1-dialog__title')?.getAttribute('id')).toBe(labelledBy)
+    expect(container.querySelector('.d1-dialog__information')).toBeNull()
+
+    const okButton = container.querySelector<HTMLButtonElement>('[data-action-value="ok"]')
+    const closeButton = container.querySelector<HTMLButtonElement>('[data-action-value="close"]')
+    expect(okButton?.className).toContain('d1-window--close')
+    expect(okButton?.className).toContain('custom-ok')
+    expect(closeButton?.className).toContain('d1-window--close')
+    expect(closeButton?.className).toContain('custom-close')
+
+    okButton?.click()
+    closeButton?.click()
+
+    expect(customOk).toHaveBeenCalledTimes(1)
+    expect(customClose).toHaveBeenCalledTimes(1)
+    expect(emitted.some(entry => entry.name === 'ok')).toBe(true)
+    expect(emitted.some(entry => entry.name === 'close')).toBe(true)
   })
 })

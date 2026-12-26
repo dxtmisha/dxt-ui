@@ -1,5 +1,7 @@
 // ai-none
 
+import type { ConstrBind } from '@dxtmisha/functional'
+
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 
 import type { SelectValuePropsInclude } from './basicTypes'
@@ -28,8 +30,10 @@ export class SelectValueInclude extends ComponentIncludeAbstract<
   protected override readonly propsAttrsName = 'selectValueAttrs'
 
   /**
-   * Checks whether selectValue should be displayed /
-   * Проверяет, нужно ли отображать selectValue
+   * Checks whether selectValue should be displayed.
+   *
+   * Проверяет, нужно ли отображать selectValue.
+   * @returns true if component should be rendered / true, если компонент нужно отображать
    */
   override get is(): boolean {
     const props = this.getProps()
@@ -42,10 +46,16 @@ export class SelectValueInclude extends ComponentIncludeAbstract<
    * Создает и разрешает все HTML-атрибуты и классы для привязки.
    * @returns resolved bindings / разрешенные привязки
    */
-  protected override toBinds() {
-    return {
-      ...super.toBinds(),
-      disabled: this.getProps().disabled
+  protected override toBinds(): Partial<ConstrBind<SelectValueProps>> {
+    const disabled = this.getProps().disabled
+
+    if (disabled !== undefined) {
+      return {
+        ...super.toBinds(),
+        disabled
+      }
     }
+
+    return super.toBinds()
   }
 }

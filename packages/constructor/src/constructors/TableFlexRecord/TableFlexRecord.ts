@@ -38,7 +38,6 @@ export class TableFlexRecord extends TableRecordAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<TableFlexRecordConstructors> = {
-    ...this.sharedItems,
     lazy: {
       item: TableFlexRecordLazy,
       canCreate: () => TableFlexRecordLazy.is(this.props),
@@ -49,7 +48,8 @@ export class TableFlexRecord extends TableRecordAbstract<
         this.naming,
         this.isMounted
       ]
-    }
+    },
+    ...this.sharedItems
   }
 
   /**

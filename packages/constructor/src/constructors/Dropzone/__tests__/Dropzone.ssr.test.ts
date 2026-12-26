@@ -1,5 +1,6 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import './testWarnings'
+import { afterEach, describe, expect, it } from 'vitest'
 import { computed, createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { type ConstrClasses, ServerStorage } from '@dxtmisha/functional'
@@ -14,16 +15,8 @@ import type {
 } from '../types'
 
 describe('Dropzone (SSR)', () => {
-  let warnSpy: ReturnType<typeof vi.spyOn>
-
-  beforeEach(() => {
-    warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  })
-
   afterEach(() => {
     ServerStorage.reset()
-    expect(warnSpy).not.toHaveBeenCalled()
-    vi.restoreAllMocks()
   })
 
   const MockIcon = defineComponent({
@@ -111,6 +104,7 @@ describe('Dropzone (SSR)', () => {
     expect(html).toContain('d1-dropzone')
     expect(html).toContain('aria-labelledby="ssr-label"')
     expect(html).toContain('aria-describedby="ssr-desc"')
+    expect(html).toContain('<span id="ssr-desc"')
     expect(html).toContain('<input')
     expect(html).toContain('type="file"')
     expect(html).toContain('accept="image/*"')
@@ -131,7 +125,7 @@ describe('Dropzone (SSR)', () => {
 
     const disabledHtml = await renderSsrDropzone({ disabled: true, readonly: true, isSkeleton: true })
     expect(disabledHtml).toContain('aria-disabled="true"')
-    expect(disabledHtml).toContain('aria-readonly="true"')
+    expect(disabledHtml).not.toContain('aria-readonly=')
     expect(disabledHtml).toContain('disabled')
     expect(disabledHtml).toContain('d1-skeleton__background')
   })

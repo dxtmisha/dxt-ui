@@ -145,10 +145,12 @@ describe('TableFlexHeaderItem (SSR)', () => {
           tag: 'section',
           label: 'Nguyễn — Привет',
           description: 'Описание колонки',
-          scope: 'col',
+          scope: 'row',
           colspan: 2,
           rowspan: 3,
           index: 'user',
+          value: 'user-value',
+          stickyTop: true,
           showSort: true,
           iconSort: 'swap_vert',
           iconArrowUp: 'arrow_upward',
@@ -224,13 +226,27 @@ describe('TableFlexHeaderItem (SSR)', () => {
       const html = await renderToString(createSSRApp(Wrapper))
       const expectedTag = variant.props.tag || 'div'
 
+      const expectedRole = variant.props.scope === 'row' || variant.props.scope === 'rowgroup'
+        ? 'rowheader'
+        : 'columnheader'
+
       expect(html).toContain(`<${expectedTag}`)
       expect(html).toContain(`</${expectedTag}>`)
-      expect(html).toContain('role="columnheader"')
+      expect(html).toContain(`role="${expectedRole}"`)
       expect(html).not.toMatch(/\scolspan="/)
       expect(html).not.toMatch(/\srowspan="/)
       expect(html).not.toMatch(/\sscope="/)
       expect(html).not.toContain('<script>')
+
+      if (variant.props.stickyTop) {
+        expect(html).toContain('data-sticky-top="active"')
+      } else {
+        expect(html).not.toContain('data-sticky-top')
+      }
+
+      if (variant.props.value !== undefined) {
+        expect(html).toContain(`data-value="${String(variant.props.value)}"`)
+      }
 
       if (variant.props.label === 0) {
         expect(html).toContain('d1-tableFlexHeaderItem__body')

@@ -23,6 +23,11 @@ import type {
  *
  * ListMenuDesign — конструктор дизайна для компонента ListMenu.
  * Он связывает логику ListMenu, настраивает слоты, классы, стили и определяет функцию рендеринга.
+ *
+ * @template COMP component map type / тип карты подключаемых компонентов
+ * @template EXPOSE exposed API type / тип экспонируемого API
+ * @template CLASSES class map type / тип карты CSS-классов
+ * @template P basic props type / тип базовых свойств
  */
 export class ListMenuDesign<
   COMP extends ListMenuComponents,
@@ -73,15 +78,24 @@ export class ListMenuDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for exposure.
+   * Render head control slot.
    *
-   * Инициализация всех необходимых свойств для экспозиции.
-   * @returns exposed properties / экспонируемые свойства
+   * Рендер слота заголовка управления.
+   * @param props window control item properties / свойства элемента управления окном
+   * @returns head virtual node or undefined / виртуальный узел заголовка или undefined
    */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('window').expose
-    } as EXPOSE
+  readonly renderHead = (props: WindowControlItem): VNode | undefined => {
+    return this.initSlot('head', undefined, props)
+  }
+
+  /**
+   * Render menu list slot.
+   *
+   * Рендер слота списка меню.
+   * @returns list virtual node or undefined / виртуальный узел списка или undefined
+   */
+  readonly renderList = (): VNode | undefined => {
+    return this.initSlot('list')
   }
 
   /**
@@ -103,13 +117,15 @@ export class ListMenuDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for exposure.
    *
-   * Доработка полученного списка стилей.
-   * @returns initialized styles / инициализированные стили
+   * Инициализация всех необходимых свойств для экспозиции.
+   * @returns exposed properties / экспонируемые свойства
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('window').expose
+    } as EXPOSE
   }
 
   /**
@@ -136,23 +152,12 @@ export class ListMenuDesign<
   }
 
   /**
-   * Render head control slot.
+   * Refinement of the received list of styles.
    *
-   * Рендер слота заголовка управления.
-   * @param props window control item properties / свойства элемента управления окном
-   * @returns head virtual node or undefined / виртуальный узел заголовка или undefined
+   * Доработка полученного списка стилей.
+   * @returns initialized styles / инициализированные стили
    */
-  readonly renderHead = (props: WindowControlItem): VNode | undefined => {
-    return this.initSlot('head', undefined, props)
-  }
-
-  /**
-   * Render menu list slot.
-   *
-   * Рендер слота списка меню.
-   * @returns list virtual node or undefined / виртуальный узел списка или undefined
-   */
-  readonly renderList = (): VNode | undefined => {
-    return this.initSlot('list')
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

@@ -115,7 +115,7 @@ export class Image extends DesignLogicAbstract<
 
         return ImageEvent.is(type)
           && !ImageResponsive.is(this.props, type)
-          && this.i('data').isImage()
+          && (this.i('data').isImage() || this.i('data').isError())
       },
       parameters: () => [
         () => this.i('data'),

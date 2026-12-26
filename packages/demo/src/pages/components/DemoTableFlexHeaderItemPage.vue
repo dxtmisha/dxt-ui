@@ -46,6 +46,8 @@ const applySortPreset = (column?: string, direction?: SortDir): void => {
               description="Header subtitle"
               label-id="demo-header-label-1"
               description-id="demo-header-description-1"
+              value="col-meta"
+              key-item="meta-key"
               scope="colgroup"
               index="colgroup"
             />
@@ -94,6 +96,13 @@ const applySortPreset = (column?: string, direction?: SortDir): void => {
               @sort="onHeaderSort"
             />
             <D1TableFlexHeaderItem
+              label="No Index (Guard)"
+              show-sort
+              :sort-column="activeSortColumn"
+              :sort-dir="activeSortDir"
+              @sort="onHeaderSort"
+            />
+            <D1TableFlexHeaderItem
               label="Notes (Not Sortable)"
               index="notes"
             />
@@ -121,8 +130,10 @@ const applySortPreset = (column?: string, direction?: SortDir): void => {
               icon-tooltip="info"
               tooltip-label="Conversion Rate"
               tooltip-description="Percentage of visits completing checkout."
-              :tooltip-attrs="{ width: 220 }"
+              :tooltip-attrs="{ maxWidth: 'sm' }"
               show-sort
+              :sort-column="activeSortColumn"
+              :sort-dir="activeSortDir"
               index="conversion"
               @sort="onHeaderSort"
             />
@@ -205,7 +216,12 @@ const applySortPreset = (column?: string, direction?: SortDir): void => {
           <DemoValue label="Disabled" :value="isDisabled"/>
         </DemoFlex>
 
-        <div class="demo-table-flex-header-item-page__scroll">
+        <div
+          class="demo-table-flex-header-item-page__scroll"
+          role="region"
+          aria-label="Scrollable sticky table"
+          tabindex="0"
+        >
           <div role="table" aria-label="Sticky flex header items" class="demo-table-flex-header-item-page__table demo-table-flex-header-item-page__table--wide">
             <div role="row" class="demo-table-flex-header-item-page__row">
               <D1TableFlexHeaderItem label="Sticky Corner" sticky-top sticky-left index="corner"/>
@@ -220,6 +236,18 @@ const applySortPreset = (column?: string, direction?: SortDir): void => {
               <D1TableFlexItem label="Cell 3" index="h3"/>
               <D1TableFlexItem label="Cell 4" index="h4"/>
               <D1TableFlexItem label="Cell 5" index="h5"/>
+            </div>
+            <div
+              v-for="rowIndex in 5"
+              :key="rowIndex"
+              role="row"
+              class="demo-table-flex-header-item-page__row"
+            >
+              <D1TableFlexItem :label="`Row ${rowIndex + 1}`" sticky-left index="corner"/>
+              <D1TableFlexItem :label="`Cell ${rowIndex + 1}.2`" index="h2"/>
+              <D1TableFlexItem :label="`Cell ${rowIndex + 1}.3`" index="h3"/>
+              <D1TableFlexItem :label="`Cell ${rowIndex + 1}.4`" index="h4"/>
+              <D1TableFlexItem :label="`Cell ${rowIndex + 1}.5`" index="h5"/>
             </div>
           </div>
         </div>
@@ -281,6 +309,9 @@ const applySortPreset = (column?: string, direction?: SortDir): void => {
               <D1TableFlexHeaderItem label="Привет · Học tiếng Việt · 🚀" index="unicode"/>
               <D1TableFlexHeaderItem label="<img src=x onerror=alert(1)>" index="xss"/>
             </div>
+            <div role="row" class="demo-table-flex-header-item-page__row">
+              <D1TableFlexHeaderItem label="Superlongunbrokenheaderlabelwithoutanyspacesforwrapping" index="long"/>
+            </div>
           </div>
         </DemoBox>
       </D1Group>
@@ -310,7 +341,8 @@ const applySortPreset = (column?: string, direction?: SortDir): void => {
   }
 
   &__scroll {
-    max-width: 100%;
+    width: 100%;
+    max-width: 520px;
     max-height: 160px;
     overflow: auto;
   }

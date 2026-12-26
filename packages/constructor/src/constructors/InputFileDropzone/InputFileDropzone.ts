@@ -1,11 +1,14 @@
 import type { Ref } from 'vue'
 import {
+  type ConstrBind,
   type ConstrEmit,
   type ConstrItems,
   type DesignComponents,
   DesignLogicAbstract,
   type DesignName,
-  isFilled
+  getElementId,
+  isFilled,
+  isString
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -56,6 +59,9 @@ export class InputFileDropzone extends DesignLogicAbstract<
   InputFileDropzoneProps,
   InputFileDropzoneConstructors
 > {
+  /** Unique identifier for linking FieldLabel with the underlying file input / Уникальный идентификатор для связи FieldLabel с внутренним полем выбора файла */
+  protected readonly inputId: string = getElementId()
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<InputFileDropzoneConstructors> = {
     dropzone: {
@@ -64,15 +70,7 @@ export class InputFileDropzone extends DesignLogicAbstract<
         this.props,
         this.naming,
         this.components,
-        () => ({
-          accept: this.props.accept,
-          multiple: this.props.multiple,
-          disabled: this.props.disabled,
-          readonly: this.props.readonly,
-          isSkeleton: this.props.isSkeleton,
-          textDropzone: this.i('text').dropzone,
-          onInput: this.i('eventItem').onDropzoneInput
-        })
+        () => this.getDropzoneExtra()
       ]
     },
     eventItem: {
@@ -91,24 +89,20 @@ export class InputFileDropzone extends DesignLogicAbstract<
     },
     label: {
       item: FieldLabelInclude,
-      canCreate: () => FieldLabelInclude.is(this.props) || Boolean(this.slots?.label),
+      canCreate: () => FieldLabelInclude.is(this.props, undefined, this.slots),
       parameters: () => [
         this.props,
         this.naming,
         this.components,
         () => ({
-          isSkeleton: this.props.isSkeleton
+          isSkeleton: this.props.isSkeleton,
+          for: this.getInputId()
         })
       ]
     },
     message: {
       item: FieldMessageInclude,
-      canCreate: () => (
-        isFilled(this.props.helperMessage)
-        || isFilled(this.props.warningMessage)
-        || isFilled(this.props.validationMessage)
-        || Boolean(this.props.fieldMessageAttrs)
-      ),
+      canCreate: () => FieldMessageInclude.is(this.props),
       parameters: () => [
         this.props,
         this.naming,
@@ -160,9 +154,18 @@ export class InputFileDropzone extends DesignLogicAbstract<
    * @returns object containing ARIA attributes / объект, содержащий ARIA-атрибуты
    */
   get aria(): AriaList {
+    const hasLabel = FieldLabelInclude.is(this.props, undefined, this.slots)
+
     return {
-      ...AriaStaticInclude.labelledby(this.callInstance('label', item => item.id)),
-      ...AriaStaticInclude.describedby(this.callInstance('message', item => item.id))
+      ...AriaStaticInclude.role('group'),
+      ...AriaStaticInclude.labelledby(
+        hasLabel
+          ? this.callInstance('label', item => item.labelId)
+          : undefined
+      ),
+      ...AriaStaticInclude.describedby(
+        this.callInstance('message', item => item.id)
+      )
     }
   }
 
@@ -176,5 +179,81 @@ export class InputFileDropzone extends DesignLogicAbstract<
     return {
       open: () => this.i('eventItem').open()
     }
+  }
+
+  /**
+   * Builds reactive extra bindings passed to DropzoneInclude.
+   *
+   * Формирует реактивные дополнительные привязки, передаваемые в DropzoneInclude.
+   * @returns dropzone extra bindings / дополнительные привязки области сброса
+   */
+  protected getDropzoneExtra(): ConstrBind {
+    const inputAttrs = this.getDropzoneInputAttrs()
+
+    return {
+      accept: this.props.accept,
+      multiple: this.props.multiple,
+      disabled: this.props.disabled,
+      readonly: this.props.readonly,
+      isSkeleton: this.props.isSkeleton,
+      textDropzone: this.i('text').dropzone,
+      ...(inputAttrs ? { inputAttrs } : {}),
+      onInput: this.i('eventItem').onDropzoneInput
+    }
+  }
+
+  /**
+   * Builds accessibility and label-linking attributes for the internal file input
+   * when external `dropzoneAttrs.inputAttrs` are not provided.
+   *
+   * Формирует атрибуты доступности и связи с меткой для внутреннего файлового поля,
+   * когда внешние `dropzoneAttrs.inputAttrs` не переданы.
+   * @returns input attributes object or undefined / объект атрибутов поля ввода или undefined
+   */
+  protected getDropzoneInputAttrs(): ConstrBind | undefined {
+    if (this.props.dropzoneAttrs?.inputAttrs) {
+      return undefined
+    }
+
+    const inputAttrs: ConstrBind = {}
+
+    if (FieldLabelInclude.is(this.props, undefined, this.slots)) {
+      inputAttrs.id = this.inputId
+    }
+
+    const messageId = this.callInstance('message', item => item.id)
+
+    if (messageId) {
+      inputAttrs['aria-describedby'] = messageId
+
+      const validationMessage = this.callInstance(
+        'message',
+        item => item.binds.value.validationMessage
+      )
+
+      if (isFilled(validationMessage, true)) {
+        inputAttrs['aria-invalid'] = 'true'
+      }
+    }
+
+    return Object.keys(inputAttrs).length > 0 ? inputAttrs : undefined
+  }
+
+  /**
+   * Resolves the input ID used by FieldLabel's `for` attribute without emitting dangling references.
+   *
+   * Возвращает идентификатор поля ввода для атрибута `for` в FieldLabel без создания висячих ссылок.
+   * @returns resolved input ID or undefined / разрешённый ID поля ввода или undefined
+   */
+  protected getInputId(): string | undefined {
+    const inputAttrs = this.props.dropzoneAttrs?.inputAttrs
+
+    if (inputAttrs) {
+      return isString(inputAttrs.id) && isFilled(inputAttrs.id)
+        ? inputAttrs.id
+        : undefined
+    }
+
+    return this.inputId
   }
 }

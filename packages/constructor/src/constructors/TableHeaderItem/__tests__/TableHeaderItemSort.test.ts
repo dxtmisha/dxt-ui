@@ -209,6 +209,8 @@ describe('TableHeaderItemSort', () => {
       expect(colAge.isSorted()).toBe(false)
       expect(colName.chipExtra().selected).toBe(true)
       expect(colAge.chipExtra().selected).toBeUndefined()
+      expect(colName.chipExtra().ariaLabel).toBe('name')
+      expect(colAge.chipExtra().ariaLabel).toBe('age')
 
       sharedColumn.value = 'age'
       sharedDir.value = 'desc'
@@ -224,7 +226,7 @@ describe('TableHeaderItemSort', () => {
   })
 
   describe('chipExtra and 3-state onSort emission cycle', () => {
-    it('should return unsorted and sorted (asc/desc) chipExtra bindings', () => {
+    it('should return unsorted and sorted (asc/desc) chipExtra bindings with ariaLabel and disabled state', () => {
       const props = reactive<TableHeaderItemProps>({
         index: 'title',
         sortColumn: 'author',
@@ -235,13 +237,16 @@ describe('TableHeaderItemSort', () => {
       const sort = new TableHeaderItemSort(props)
 
       expect(sort.chipExtra()).toEqual({
+        ariaLabel: 'title',
         icon: 'sort-default',
         onClick: sort.onSort
       })
 
+      props.label = 'Title Header'
       props.sortColumn = 'title'
       props.sortDir = 'asc'
       expect(sort.chipExtra()).toEqual({
+        ariaLabel: 'Title Header',
         icon: {
           icon: 'custom-up',
           iconActive: 'custom-down',
@@ -251,8 +256,12 @@ describe('TableHeaderItemSort', () => {
         onClick: sort.onSort
       })
 
+      props.label = 0
+      props.disabled = true
       props.sortDir = 'desc'
       expect(sort.chipExtra()).toEqual({
+        ariaLabel: '0',
+        disabled: true,
         icon: {
           icon: 'custom-up',
           iconActive: 'custom-down',
@@ -261,6 +270,43 @@ describe('TableHeaderItemSort', () => {
         selected: true,
         onClick: sort.onSort
       })
+    })
+
+    it('should ignore onSort when disabled or when column index is empty', () => {
+      const emitted: SortColumnItem[] = []
+      const emit = (event: 'sort', item: SortColumnItem) => {
+        if (event === 'sort') {
+          emitted.push(item)
+        }
+      }
+
+      const disabledSort = new TableHeaderItemSort(
+        {
+          index: 'price',
+          showSort: true,
+          disabled: true
+        },
+        emit
+      )
+      disabledSort.onSort()
+      expect(emitted).toEqual([])
+
+      const emptyColumnSort = new TableHeaderItemSort(
+        {
+          showSort: true
+        },
+        emit
+      )
+      emptyColumnSort.onSort()
+      expect(emitted).toEqual([])
+      expect('ariaLabel' in emptyColumnSort.chipExtra()).toBe(false)
+
+      const whitespaceLabelSort = new TableHeaderItemSort({
+        index: 'price',
+        label: '   ',
+        showSort: true
+      })
+      expect(whitespaceLabelSort.chipExtra().ariaLabel).toBe('price')
     })
 
     it('should emit sort events in full 3-state cycle (undefined -> asc -> desc -> undefined) including numeric 0 column', () => {
@@ -306,6 +352,7 @@ describe('TableHeaderItemSort', () => {
       })
 
       expect(minimalSort.chipExtra()).toEqual({
+        ariaLabel: 'price',
         icon: undefined,
         onClick: minimalSort.onSort
       })
@@ -329,11 +376,18 @@ describe('TableHeaderItemSort', () => {
       )
 
       const extra = sort.chipExtra()
-      expect(extra.icon).toEqual({
-        icon: { icon: 'up', turn: true },
-        iconActive: { icon: 'down', overlay: true },
-        active: false
-      })
+      expect(extra.icon).toEqual({ icon: 'up', turn: true })
+
+      const descSort = new TableHeaderItemSort(
+        {
+          index: 'price',
+          sortColumn: 'price',
+          sortDir: 'desc',
+          iconArrowUp: { icon: 'up', turn: true },
+          iconArrowDown: { icon: 'down', overlay: true }
+        }
+      )
+      expect(descSort.chipExtra().icon).toEqual({ icon: 'down', overlay: true })
 
       // Detached onClick callback must retain instance context
       const detachedClick = extra.onClick as (() => void) | undefined

@@ -32,12 +32,16 @@ afterEach(() => {
 const MockIcon = defineComponent({
   name: 'MockIcon',
   props: {
-    icon: [String, Object]
+    icon: [String, Object],
+    disabled: Boolean
   },
   setup(componentProps, { attrs }) {
     return () => h(
       'span',
-      mergeProps({ class: 'mock-icon' }, attrs),
+      mergeProps({
+        'class': 'mock-icon',
+        'data-disabled': String(Boolean(componentProps.disabled))
+      }, attrs),
       String(componentProps.icon ?? '')
     )
   }
@@ -409,6 +413,85 @@ describe('TabItem (integration)', () => {
       root.click()
       expect(externalClick).toHaveBeenCalledTimes(1)
       expect(emitted.map(item => item.event)).toEqual(['click', 'clickLite'])
+    })
+
+    it('should omit aria-selected on non-selectable role such as menuitem', async () => {
+      const { container } = await mountTabItem({
+        label: 'Menu Action',
+        tag: 'span',
+        role: 'menuitem',
+        selected: true
+      })
+
+      const root = container.querySelector('span.d1-tabItem')
+      expect(root?.getAttribute('role')).toBe('menuitem')
+      expect(root?.hasAttribute('aria-selected')).toBe(false)
+    })
+
+    it('should strip href attribute in DOM for disabled link tabs while keeping aria-disabled', async () => {
+      const { container, props } = await mountTabItem({
+        label: 'External Docs',
+        href: 'https://example.com/docs',
+        disabled: true
+      })
+
+      const anchor = container.querySelector('a.d1-tabItem')
+      expect(anchor).not.toBeNull()
+      expect(anchor?.hasAttribute('href')).toBe(false)
+      expect(anchor?.getAttribute('aria-disabled')).toBe('true')
+      expect(anchor?.getAttribute('tabindex')).toBe('-1')
+
+      props.disabled = false
+      await nextTick()
+      expect(anchor?.getAttribute('href')).toBe('https://example.com/docs')
+      expect(anchor?.hasAttribute('aria-disabled')).toBe(false)
+    })
+
+    it('should exclude badge id from aria-labelledby when badgeAttrs clears the badge label', async () => {
+      const { container } = await mountTabItem({
+        label: 'Updates',
+        labelId: 'tab-updates-label',
+        badge: '4',
+        badgeAttrs: { label: '' }
+      })
+
+      const root = container.querySelector('button.d1-tabItem')
+      expect(root?.getAttribute('aria-labelledby')).toBe('tab-updates-label')
+    })
+
+    it('should accept iconTrailing props and render trailing icon without leaking DOM attribute', async () => {
+      const { container } = await mountTabItem({
+        label: 'Settings',
+        icon: 'settings',
+        iconTrailing: 'chevron_right'
+      })
+
+      const root = container.querySelector('button.d1-tabItem')
+      expect(root?.hasAttribute('icon-trailing')).toBe(false)
+      const icons = container.querySelectorAll('.mock-icon')
+      expect(icons).toHaveLength(2)
+      expect(icons[0]?.textContent).toBe('settings')
+      expect(icons[1]?.textContent).toBe('chevron_right')
+    })
+
+    it('should propagate disabled state to both leading and trailing icons reactively', async () => {
+      const { container, props } = await mountTabItem({
+        label: 'Selected Disabled',
+        icon: 'check',
+        iconTrailing: 'chevron_right',
+        selected: true,
+        disabled: true
+      })
+
+      const icons = container.querySelectorAll('.mock-icon')
+      expect(icons).toHaveLength(2)
+      expect(icons[0]?.getAttribute('data-disabled')).toBe('true')
+      expect(icons[1]?.getAttribute('data-disabled')).toBe('true')
+
+      props.disabled = false
+      await nextTick()
+      expect(icons[0]?.getAttribute('data-disabled')).toBe('false')
+      expect(icons[1]?.getAttribute('data-disabled')).toBe('false')
     })
   })
 })

@@ -72,6 +72,7 @@
       "_type": "var"
     },
     "#icon": {
+      "color": "{sys.palette.onPrimary}",
       "palette-background": "{??comp.backgroundColor}"
     },
     "#loading": {
@@ -90,6 +91,7 @@
       "background-opacity": "{sys.opacity.disabled}"
     },
     "#icon": {
+      "color": "{sys.palette.onSurface}",
       "background-color": "{sys.palette.onSurface}",
       "background-opacity": "{sys.opacity.primary.disabled}"
     }

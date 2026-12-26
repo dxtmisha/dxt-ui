@@ -180,6 +180,8 @@ describe('Menu (Logic Orchestrator)', () => {
         })
         expect(typeof menu.binds.onClick).toBe('function')
         expect(typeof menu.binds.onClose).toBe('function')
+        expect(menu.binds.onClose).toBe(menu.binds.onClose)
+        expect(menu.onClose()).toBeUndefined()
 
         const slotData = menu.slotData
         expect(slotData.loading.value).toBe(false)
@@ -240,6 +242,21 @@ describe('Menu (Logic Orchestrator)', () => {
         const textNode = document.createTextNode('plain text')
         menu.onClickSlot({ target: textNode } as unknown as Event)
         expect(emits).not.toHaveBeenCalled()
+
+        const outerContainer = document.createElement('div')
+        outerContainer.dataset.value = 'outer-value'
+        outerContainer.appendChild(wrapper)
+        const emptyArea = document.createElement('div')
+        wrapper.appendChild(emptyArea)
+        menu.onClickSlot({ target: emptyArea, currentTarget: wrapper } as unknown as Event)
+        expect(emits).not.toHaveBeenCalled()
+
+        const emptyValueSlot = document.createElement('button')
+        emptyValueSlot.dataset.value = ''
+        wrapper.appendChild(emptyValueSlot)
+        menu.onClickSlot({ target: emptyValueSlot, currentTarget: wrapper } as unknown as Event)
+        expect(emits).toHaveBeenCalledWith('clickSlot', '')
+        outerContainer.remove()
       })
 
       scope.stop()

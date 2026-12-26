@@ -2,6 +2,7 @@
 
 @mixin mixinSnackbarItem {
   @include ui.flexStretchY;
+  @include ui.forcedColorsSurface;
   position: relative;
 
   max-width: 100%;

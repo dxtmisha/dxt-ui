@@ -1,5 +1,6 @@
 @use "@dxtmisha/styles/properties" as ui;
+@use "../MenuCountry/style" as menuCountry;
 
 @mixin mixinMenuLanguage {
-
+  @include menuCountry.mixinMenuCountry;
 }

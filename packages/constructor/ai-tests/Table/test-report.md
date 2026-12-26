@@ -1,0 +1,103 @@
+# Отчёт о визуальном и функциональном тестировании: `Table` (`D1Table`)
+
+## 1. Executive Summary
+
+- **Целевой компонент:** `D1Table` ([D1Table.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Table/D1Table.vue)) ← `Table` ([Table.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/Table.ts), [TableColumns.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableColumns.ts), [TableSort.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableSort.ts), [TableStickyRows.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableStickyRows.ts), [TableDesign.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableDesign.tsx), [style.scss](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/style.scss))
+- **URL стенда:** `http://127.0.0.1:4175/component-table` ([DemoTablePage.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/demo/src/pages/components/DemoTablePage.vue))
+- **Дата и время прогона:** `2026-12-26T05:01:13+07:00` (`macOS`, Stage 4 полный кроссбраузерный регрессионный прогон после пересборки)
+- **Окружения и браузеры:**
+  - Google Chrome `159.0.8154.113` (Blink, Playwright `{ channel: 'chrome' }`, + CDP IME + `axe-core` + rAF + `forced-colors` + `prefers-reduced-motion`)
+  - Mozilla Firefox `162.0.1` (Gecko, Playwright)
+  - WebKit `27.2` (Playwright)
+  - *Примечание по iOS Simulator:* `xcrun simctl` / iOS Simulator недоступны в текущем окружении, поэтому проверка в iOS Simulator не выполнялась.
+- **Покрытие и итог:** **23 кейса выполнены** (**`22 ✅ / 1 ⚠️ / 0 ❌ / 0 ⏭️`**).
+  - **`[FAIL-1]` (`P1`, `TC-INT-005`, WebKit `27.2`) — ✅ Закрыт:** после пересборки с патчем `position: sticky; top: auto;` на `&[data-sticky-header]` ([style.scss:L48-L52](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/style.scss#L48-L52)) во всех 3 движках (Chrome `159`, Firefox `162`, WebKit `27.2`) подтверждено `theadPos: "sticky"`, `theadZ: "24"`, `hitSection: "THEAD"`, `framesStable: true`.
+  - **`[FAIL-2]` (`P2`, `TC-A11Y-001`, Demo) — ✅ Закрыт:** повторная проверка `axe-core` в Light и Dark темах подтвердила **`0` нарушений внутри `D1Table`**.
+  - **Предупреждение (`1 ⚠️`, `TC-A11Y-001`):** относится исключительно к предсуществующей оболочке демо-страницы (`document-title`: пустой `<title>` в `packages/demo/index.html`; `heading-order`: `D1Group` `h4` внутри `D1Page` `h1`).
+  - **Code Review Re-Check (Step 1B):** актуализированы [code_review_TableSort.ts.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Table/code_review_TableSort.ts.md) (`A, 96 → 100 / 100`, `TableSort<T = unknown>`) и [code_review_Table_entity.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Table/code_review_Table_entity.md) (`A, 92 → 100 / 100`, `0` открытых `P0–P3`).
+  - **Vitest (`packages/constructor`):** `npx vitest run src/constructors/Table` → **`40` файлов, `280` тестов пройдено (`0` ошибок, `0` предупреждений)**. Предсуществующая незакоммиченная правка в `packages/constructor/src/constructors/Table/__tests__/TableStickyRows.test.ts` полностью сохранена.
+
+---
+
+## 2. Baseline Matrix
+
+### VIS — Визуальный рендеринг
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-VIS-001` | Light Theme (`1440×900`, Chrome / Firefox / WebKit) | ✅ | Все 12 таблиц отрендерены без переполнения (`1440/1440`, `overflow: false`), шрифты загружены (`10` в Chrome/WebKit, `6` в Firefox), `document.compatMode: "CSS1Compat"`. | `![TC-VIS-001 Chrome](./screenshots/TC-VIS-001-chrome-light-1440x900.png)` |
+| `TC-VIS-002` | Dark Theme (`.d1-dark`, `1440×900`, Chrome / Firefox / WebKit) | ✅ | `.d1-dark` активен, поверхности, границы, заголовки, `selected`-строка и текст читаемы во всех 3 движках (`overflow: false`). | `![TC-VIS-002 Dark](./screenshots/TC-VIS-002-chrome-dark-1440x900.png)` |
+| `TC-VIS-003` | RTL (`dir="rtl"`, `1440×900`, Chrome / Firefox / WebKit) | ✅ | `dir="rtl"`, `overflow: false` во всех 3 движках; колонки, выравнивание, разделители и тултипы корректно отзеркалены. | `![TC-VIS-003 RTL](./screenshots/TC-VIS-003-chrome-rtl-1440x900.png)` |
+| `TC-VIS-004` | Базовая таблица: `caption`, `columnsWidth`, `dividerX`/`dividerY`, `selected` (Chrome / Firefox / WebKit) | ✅ | 5 `<col>` с точными стилями `64px`/`28%`/`22%`/`88px`/`120px` (в Chrome/Firefox: `151`/`358`/`282`/`207`/`282px`; в WebKit `getBoundingClientRect().width === 0` по спецификации движка), `captionSide: "top"`, `dividerXCells: 30`, `dividerYCells: 30`, `selectedRows: 1`. | `![TC-VIS-004 Basic](./screenshots/TC-VIS-004-chrome-basic-closeup.png)` |
+| `TC-VIS-005` | Многострочный заголовок, подвал и все слоты (Chrome) | ✅ | `headerRows: 2`, `colspanCells: 3`, `rowspanCells: 1`, `footCells: 9`; подтверждены все слоты: `#caption`, `#header-name`, `#header-default`, `#age`, `#default`, `#foot-salary`, `#body`, `#header`, `#items`, `#foot`. | `![TC-VIS-005 MultiHeader](./screenshots/TC-VIS-005-chrome-multiheader-closeup.png)` `![TC-VIS-005 Slots](./screenshots/TC-VIS-005-chrome-slots-closeup.png)` |
+| `TC-VIS-006` | Состояние `Skeleton` (`isSkeleton`, Chrome / Firefox / WebKit) | ✅ | При включённом `isSkeleton` активны плейсхолдеры (`skelActiveBefore: 1`); после нажатия `Toggle Skeleton` состояние снимается (`skelActiveAfter: 0`). | `![TC-VIS-006 Skeleton](./screenshots/TC-VIS-006-chrome-skeleton-closeup.png)` |
+
+### INT — Функциональное поведение и интеракции
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-INT-001` | Сортировка (`sort`, `sortDir`, `sortFunction`, `aria-sort`, `@sort`, Chrome / Firefox / WebKit) | ✅ | Начальное `age`: `aria-sort="descending"`. Клик по кнопке сортировки `Name` выполняет цикл: `ascending` (`Bob Brown`, `{"column":"name","dir":"asc"}`) → `descending` → снятие (`null`). `Multi-Sort [role, age]` и `Object Sort { role: asc, age: desc }` устанавливают `aria-sort="ascending"` на первичной колонке `Role` и сортируют строки (`Analyst`, `Architect`, `Designer`). `Custom Length Sort` и `Clear Sort` работают во всех 3 движках. | — |
+| `TC-INT-002` | Поиск и фильтрация (реальный ввод `D1Input`, `searchColumns`, `returnEverything`, highlight, Chrome / Firefox / WebKit) | ✅ | Начально: `2` строки и `2` `<mark>`. Очистка → `5` строк; ввод `"Alice"` → `1` строка; `"NoMatch"` → `0` строк; `returnEverything` → `5` строк; `"USA"` во всех колонках → `1` строка, `Name-Only` → `0` строк. | — |
+| `TC-INT-003` | Нативная CDP IME-композиция в поле поиска (Chrome) | ✅ | После `Input.imeSetComposition` и `Input.insertText`: `<input>` = `"Nguyễn"`, `Search Query: Nguyễn`, затем `"Nguyễn 日本語"`. | — |
+| `TC-INT-004` | Пагинация (`page` и `rows`, Chrome / Firefox / WebKit) | ✅ | Страница `1 / 4` (ID `1..5`, `Prev` disabled) → `Next Page` (первая строка `6 George Jac`) → `Rows: 4` (`4` строки) → `Rows: 10` (`10` строк) во всех 3 движках. | — |
+| `TC-INT-005` | Липкий заголовок, липкие колонки/строки, `bleed`, `stickyScrollBottom` и rAF (Chrome / Firefox / WebKit) | ✅ | Все 3 движка прошли проверку! **Chrome (`native`):** `theadTop: 0`, `theadBottom: 62`, `theadPos: "sticky"`, `theadZ: "24"`, `rowTop: 62`, `hitSection: "THEAD"`, `framesStable: true`. **Firefox (`timeline`):** `theadTop: 0`, `theadPos: "sticky"`, `theadZ: "24"`, `rowTop: 62`, `hitSection: "THEAD"`, `framesStable: true`. **WebKit `27.2` (`timeline`):** `theadTop: 0`, `theadPos: "sticky"`, `theadZ: "24"`, `rowTop: 62`, `hitSection: "THEAD"`, `hitText: "Main info"`, `framesStable: true`. Все переключатели (`bleed`, `headerTop`, `stickyScrollBottom`, `stickyTop`, `48 Records`) работают. | `![TC-INT-005 Chrome](./screenshots/TC-INT-005-chrome-sticky-scroll.png)` `![TC-INT-005 Firefox](./screenshots/TC-INT-005-firefox-sticky-scroll.png)` `![TC-INT-005 WebKit](./screenshots/TC-INT-005-webkit-sticky-scroll.png)` |
+| `TC-INT-006` | Выделение строк и `disabled`-строки (Chrome / Firefox / WebKit) | ✅ | Начально `selected: 2`, `disabled: 1`. `Select Single` → `1`; `Toggle row-4` → `2`; `Clear Selection` → `0`. | — |
+| `TC-INT-007` | Переключатели `captionBottom`, `captionDecorative`, `dividerX`, `dividerY`, `labelClamp` (Chrome) | ✅ | `d1-table--captionBottom` (`caption-side: bottom`), `aria-hidden="true"` на `caption`, `dividerXAfterOff: 0`, `dividerYAfterOff: 0`, `headerDividerXAfterOff: 0`, `headerDividerYAfterOff: 0`, `labelClampCountWhenOn: 20`. | — |
+
+### BND — Граничные значения и безопасность
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-BND-001` | Граничные значения (`0`, `''`, `false`, Unicode, длинная строка, `colspan`+`*none`) и `320px` (Chrome / Firefox / WebKit) | ✅ | `hasZero: true`, `hasUnicode: true`, `hasFalseValue: true`, `hasLongToken: true`, `hasColspan: true`, `hasNoneClass: true`, `narrowBoxWidth: 320`, `pageOverflow: false` во всех 3 движках. | — |
+| `TC-BND-002` | Пустой список и XSS-экранирование (Chrome / Firefox / WebKit) | ✅ | `<img src=x onerror=alert(1)>` сохранён буквально (`hasXssLiteral: true`, `injectedImg: 0`); `Toggle Empty List` → `emptyRows: 0`. | — |
+| `TC-BND-003` | Жизненный цикл `v-if` (unmount / remount, Chrome) | ✅ | `beforeTables: 12` → `unmountedTables: 11` → `remountedTables: 12`, `0` ошибок консоли. | — |
+
+### RSP — Адаптивность
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-RSP-001` | Матрица `1920×1080`..`375×812` (Chrome / Firefox / WebKit) | ✅ | `overflow: false` на всех разрешениях во всех 3 движках (`1920×1080`, `1440×900`, `1024×768`, `768×1024`, `375×812`). | `![TC-RSP-001 Chrome 375](./screenshots/TC-RSP-001-chrome-375x812.png)` |
+| `TC-RSP-002` | Мобильный рефлоу `320×568` (WCAG 1.4.10, Chrome) | ✅ | `scrollWidth: 320 === clientWidth: 320`, `overflow: false`. | `![TC-RSP-002 Chrome 320](./screenshots/TC-RSP-002-chrome-320x568.png)` |
+
+### A11Y — Доступность (WCAG 2.2 AA)
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-A11Y-001` | `axe-core` Light & Dark (Chrome) | ⚠️ | **`0` нарушений внутри `D1Table`** в Light и Dark (`insideTable: false` для всех узлов). Остаются только предсуществующие замечания оболочки демо-страницы: `document-title` (`html`, пустой `<title>`) и `heading-order` (`#ui-10007`: `D1Group` `h4` внутри `D1Page` `h1`). | — |
+| `TC-A11Y-002` | Контрастность WCAG 1.4.3 (Light & Dark, Chrome) | ✅ | Light: `caption` `6.29:1`, `th` `11.68:1`, `td` `11.68:1`, `selected td` `10.67:1`, `header-description` `6.29:1` (`disabled` информ.: `2.45:1`). Dark: `caption` `6.61:1`, `th` `9.46:1`, `td` `9.46:1`, `selected td` `8.42:1`, `header-description` `6.61:1` (`disabled` информ.: `3.11:1`). Все активные тексты ≥ `4.5:1`. | — |
+| `TC-A11Y-003` | Семантика HTML, ARIA, клавиатура и размеры целей (Chrome) | ✅ | `12` `<table>`, `4` `<caption>`, `12` `<colgroup>`, `11` `<thead>`, `12` `<tbody>`, `3` `<tfoot>`, `78/96` `th[scope]` (без `scope` только `14` `tfoot` `th` и `4` прочих). Сортировочный чип `24×24px` (`role="button"`): `Tab`/`Shift+Tab` → `:focus-visible: true` (`outline: 4px solid rgba(30, 64, 175, 0.72)`), `Enter` → `ascending`, `Space` → `descending`. | — |
+| `TC-A11Y-004` | `prefers-reduced-motion`, `forced-colors` и WCAG 1.4.12 (Chrome) | ✅ | `prefers-reduced-motion: reduce` → `transitionDuration: "0s"`, `transitionProperty: "none"`; `forced-colors: active` контрастен (чёткие чёрные рамки и выделение строки); WCAG 1.4.12 text spacing: `overflow: false`. | `![TC-A11Y-004 Forced Colors](./screenshots/TC-A11Y-004-chrome-forced-colors.png)` |
+
+### LOG — Здоровье рантайма
+
+| ID | Сценарий | Статус | Фактический результат | Скриншот |
+|---|---|---|---|---|
+| `TC-LOG-001` | Консоль, `pageerror` и сетевые запросы (Chrome / Firefox / WebKit) | ✅ | `0` console errors, `0` console warnings, `0` page errors, `0` failed requests, `0` quirks notices во всех 3 движках. | — |
+
+---
+
+## 3. Engineering & UX Audit
+
+1. **Кроссбраузерная устойчивость `stickyHeader` (`Table/style.scss`):** замена `position: relative` на `position: sticky; top: auto;` для `&[data-sticky-header]` полностью устранила дефект stacking context в WebKit `27.2`. Во всех 3 движках (Chrome `159`, Firefox `162`, WebKit `27.2`) шапка `<thead>` удерживается на `0px` (`z-index: 24`) и гарантированно перекрывает прокручиваемые ячейки `tbody`, включая `stickyLeft`.
+2. **Общие архитектурные наблюдения (`shared_fixes_needed`):**
+   - `TableItem` / `D1TableItem` и `TableHeaderItem` / `D1TableHeaderItem`: у закреплённых элементов (`stickyTop` строка и `thead`) полупрозрачный фон (`rgba(...)`), из-за чего при прокрутке текст обрезанной строки снизу слабо просвечивает сквозь строку `1 Bob Brown` во всех 3 движках (видно на `TC-INT-005-*-sticky-scroll.png`). Рекомендуется сделать фон липких строк/шапки непрозрачным (или добавить чёткую нижнюю границу).
+   - `TableRecordInclude.ts:164-165` прокидывает `lazy`/`defaultHeight` как fallthrough DOM-атрибуты на `<tr>` в обычном `<Table>` (полное решение требует переноса проброса в `TableFlexRecordInclude`).
+   - `TableDesign.tsx` / `TableRecord` рендерит `tfoot` с `TableHeaderItem` (`<th>`) без `scope` (`14` ячеек `<tfoot> th` без `scope`).
+3. **Замер `scroll`-механики:** во всех 3 движках при прокрутке на `280px` шапка удерживается ровно на `0px`, липкая строка — ровно на `62px` (`6/6` кадров `rAF`, `opacity: "1"`, `visibility: "visible"`, `framesStable: true`).
+
+---
+
+## 4. Active Failure & Regression Log
+
+Активных сбоев (`❌`) нет — **`0` открытых дефектов P0–P3** внутри `Table` и `D1Table`.
+
+### История закрытых сбоев
+- **`[FAIL-1]` `TC-INT-005` (`P1`, WebKit `27.2`) — ✅ Закрыт `2026-12-26T05:01:52+07:00`:**
+  - **Было:** `thead[data-sticky-header]` вычислялся как `position: static`, игнорируя `z-index: 24`; ячейки `stickyLeft` перекрывали заголовок в WebKit `27.2`.
+  - **Фикс:** [style.scss:L48-L52](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/style.scss#L48-L52) (`position: sticky; top: auto;`) + пересборка + регресс-тест в [Table.unit.test.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/__tests__/Table.unit.test.ts).
+  - **Подтверждение:** Chrome `159`, Firefox `162`, WebKit `27.2` — все `hitSection: "THEAD"`, `theadPos: "sticky"`, `theadZ: "24"`, `framesStable: true`; обновлены скриншоты `TC-INT-005-{chrome,firefox,webkit}-sticky-scroll.png`.
+
+- **`[FAIL-2]` `TC-A11Y-001` (`P2`, Demo `DemoTablePage.vue`) — ✅ Закрыт `2026-12-26T04:56:55+07:00`:**
+  - **Было:** `axe-core` `scrollable-region-focusable` на `.demo-box > .d1-table`.
+  - **Фикс:** [DemoTablePage.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/demo/src/pages/components/DemoTablePage.vue) (`role="region" tabindex="0" aria-label="Boundary table scrollable container"`).
+  - **Подтверждение:** повторный `axe-core` в Light и Dark → `0` нарушений внутри `D1Table`.

@@ -6,7 +6,7 @@ import { getLength } from '@dxtmisha/functional'
 import type { MenuRequest } from './MenuRequest'
 
 import type { WindowProps } from '../Window'
-import type { MenuProps } from './props'
+import type { MenuPropsBasic } from './props'
 
 /**
  * Window manager for Menu component.
@@ -25,7 +25,7 @@ export class MenuWindow {
    * @param request getter returning menu request handler / функция, возвращающая обработчик запросов меню
    */
   constructor(
-    protected readonly props: Readonly<MenuProps>,
+    protected readonly props: Readonly<MenuPropsBasic>,
     protected readonly request: () => MenuRequest
   ) {
   }
@@ -42,7 +42,7 @@ export class MenuWindow {
       preparation: this.preparation,
       opening: this.opening,
       closing: this.closing,
-      role: 'menu',
+      role: 'presentation',
       openOnArrowDown: true
     }
   }
@@ -58,13 +58,17 @@ export class MenuWindow {
     await request.preparation()
 
     const list = request.item.value
+    const threshold = Number(this.props.liteThreshold)
 
     if (
       list
-      && this.props.liteThreshold
-      && Number(this.props.liteThreshold) <= getLength(list)
+      && Number.isFinite(threshold)
+      && threshold > 0
+      && threshold <= getLength(list)
     ) {
       this.lite.value = true
+    } else if (this.lite.value) {
+      this.lite.value = false
     }
   }
 

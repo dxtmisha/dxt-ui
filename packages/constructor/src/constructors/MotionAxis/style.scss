@@ -72,6 +72,8 @@
 
   &--axis {
     &--x {
+      overflow-x: clip;
+
       > {
         @include ui.subclass('slide') {
           @include ui.translateX(ui.v('??transform'));

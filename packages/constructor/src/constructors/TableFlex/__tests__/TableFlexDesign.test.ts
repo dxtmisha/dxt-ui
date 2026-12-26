@@ -162,11 +162,17 @@ describe('TableFlexDesign', () => {
 
     expect(caption?.tagName).toBe('DIV')
     expect(caption?.textContent).toBe('Flex Summary')
+    expect(caption?.getAttribute('role')).toBe('caption')
+    expect(caption?.getAttribute('id')).toBeTruthy()
+    expect(tableElement.getAttribute('aria-labelledby')).toBe(caption?.getAttribute('id'))
     expect(header?.tagName).toBe('DIV')
+    expect(header?.getAttribute('role')).toBe('rowgroup')
     expect(header?.querySelector('[data-is-header="true"]')).not.toBeNull()
     expect(items?.tagName).toBe('DIV')
+    expect(items?.getAttribute('role')).toBe('rowgroup')
     expect(items?.querySelectorAll('[role="row"]')).toHaveLength(1)
     expect(foot?.tagName).toBe('DIV')
+    expect(foot?.getAttribute('role')).toBe('rowgroup')
     expect(foot?.querySelector('[data-is-foot="true"]')).not.toBeNull()
 
     rootWrapper.click()
@@ -280,8 +286,12 @@ describe('TableFlexDesign', () => {
     await nextTick()
 
     const tableElement = host.querySelector('[role="table"]') as HTMLDivElement
+    const caption = tableElement.querySelector('.d1-tableFlex__caption') as HTMLDivElement
     expect(tableElement.getAttribute('data-custom-flex')).toBe('yes')
-    expect(tableElement.querySelector('.d1-tableFlex__caption .slot-caption')?.textContent).toBe('Slot Caption')
+    expect(caption.getAttribute('role')).toBe('caption')
+    expect(caption.getAttribute('id')).toBeTruthy()
+    expect(tableElement.getAttribute('aria-labelledby')).toBe(caption.getAttribute('id'))
+    expect(caption.querySelector('.slot-caption')?.textContent).toBe('Slot Caption')
     expect(tableElement.querySelector('.slot-body')?.textContent).toBe('Body Banner')
     expect(tableElement.querySelector('.d1-tableFlex__header .slot-header')?.textContent).toBe('alpha,beta')
     expect(tableElement.querySelector('.d1-tableFlex__items .slot-items')?.textContent).toBe('cols:2')
@@ -318,6 +328,7 @@ describe('TableFlexDesign', () => {
     const tableElement = host.querySelector('[role="table"]') as HTMLDivElement
     expect(tableElement).not.toBeNull()
     expect(tableElement.tagName).toBe('DIV')
+    expect(tableElement.hasAttribute('aria-labelledby')).toBe(false)
     expect(tableElement.querySelector('.d1-tableFlex__caption')).toBeNull()
     expect(tableElement.querySelector('.d1-tableFlex__header')).toBeNull()
     expect(tableElement.querySelector('.d1-tableFlex__items')).toBeNull()

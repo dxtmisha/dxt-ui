@@ -59,6 +59,25 @@ export class ImageEvent extends DesignLifecycleAbstract {
         { immediate: true }
       )
     )
+    this.registerWatch(
+      watch(
+        () => this.responsive()?.is() ? false : this.data().isError(),
+        this.onError,
+        { immediate: true }
+      )
+    )
+  }
+
+  /**
+   * Emits error event when image preloading fails.
+   *
+   * Вызывает событие error при ошибке предзагрузки изображения.
+   * @param isError whether preload failed / признак ошибки предзагрузки
+   */
+  readonly onError = (isError: boolean): void => {
+    if (isError && !this.responsive()?.is()) {
+      this.emits?.('error', new Event('error'))
+    }
   }
 
   /**

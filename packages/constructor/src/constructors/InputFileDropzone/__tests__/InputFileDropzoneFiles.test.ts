@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect, vi } from 'vitest'
 
 import { InputFileDropzoneFiles } from '../InputFileDropzoneFiles'
@@ -91,6 +92,34 @@ describe('InputFileDropzoneFiles', () => {
     expect(result).toEqual([emptyFile])
     expect(emits).toHaveBeenCalledWith('add', [emptyFile])
     expect(emits).toHaveBeenCalledWith('reject', [nonEmptyFile])
+  })
+
+  it.each([
+    { label: 'NaN', maxFileSize: Number.NaN },
+    { label: 'negative', maxFileSize: -1 },
+    { label: 'Infinity', maxFileSize: Number.POSITIVE_INFINITY }
+  ])('should accept all files when maxFileSize is $label', ({ maxFileSize }) => {
+    const emits = vi.fn()
+    const filesManager = new InputFileDropzoneFiles({ maxFileSize }, emits)
+    const file = createMockFile('doc.pdf', 1024)
+
+    const result = filesManager.setFiles([file])
+
+    expect(result).toEqual([file])
+    expect(emits).toHaveBeenCalledTimes(1)
+    expect(emits).toHaveBeenCalledWith('add', [file])
+  })
+
+  it('should skip missing entries in sparse or mock FileList inputs', () => {
+    const emits = vi.fn()
+    const filesManager = new InputFileDropzoneFiles({ maxFileSize: 500 }, emits)
+    const file = createMockFile('valid.txt', 100)
+    const sparseFiles = [undefined, file] as unknown as File[]
+
+    const result = filesManager.setFiles(sparseFiles)
+
+    expect(result).toEqual([file])
+    expect(emits).toHaveBeenCalledWith('add', [file])
   })
 
   it('should not throw when emits callback is not provided', () => {

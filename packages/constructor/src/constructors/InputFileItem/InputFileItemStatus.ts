@@ -1,3 +1,4 @@
+import { ProgressInclude } from '../Progress'
 import type { TextInclude } from '../../classes/TextInclude'
 import type { InputFileItemFile } from './InputFileItemFile'
 
@@ -15,13 +16,13 @@ export class InputFileItemStatus {
    *
    * Конструктор.
    * @param props input data / входные данные
-   * @param file file manager instance / экземпляр менеджера файла
-   * @param text text translations manager / менеджер переводов текста
+   * @param file file manager instance getter / геттер экземпляра менеджера файла
+   * @param text text translations manager getter / геттер менеджера переводов текста
    */
   constructor(
-    protected readonly props: InputFileItemProps,
-    protected readonly file: InputFileItemFile,
-    protected readonly text: TextInclude
+    protected readonly props: Readonly<InputFileItemProps>,
+    protected readonly file: () => InputFileItemFile,
+    protected readonly text: () => TextInclude
   ) {
   }
 
@@ -33,18 +34,18 @@ export class InputFileItemStatus {
    */
   get message(): string | undefined {
     if (this.isUploading()) {
-      return this.text.loadingFile
+      return this.text().loadingFile
     }
 
     if (this.isUploaded()) {
-      return this.text.uploadSuccess
+      return this.text().uploadSuccess
     }
 
     if (this.isError()) {
-      return this.text.error
+      return this.text().error
     }
 
-    return this.file.sizeFormatted
+    return this.file().sizeFormatted
   }
 
   /**
@@ -54,7 +55,7 @@ export class InputFileItemStatus {
    * @returns file status type / тип статуса файла
    */
   get status(): InputFileItemStatusType {
-    if (this.props.loading) {
+    if (ProgressInclude.is(this.props)) {
       return 'uploading'
     }
 

@@ -158,13 +158,23 @@ describe('NavigationRail (Unit)', () => {
       props.role = 'navigation'
       props.ariaMultiselectable = true
       expect(rail.aria).toEqual({
-        'role': 'navigation',
+        role: 'navigation'
+      })
+
+      props.role = 'menu'
+      expect(rail.aria).toEqual({
+        role: 'menu'
+      })
+
+      props.role = 'listbox'
+      expect(rail.aria).toEqual({
+        'role': 'listbox',
         'aria-multiselectable': 'true'
       })
 
       props.ariaMultiselectable = false
       expect(rail.aria).toEqual({
-        'role': 'navigation',
+        'role': 'listbox',
         'aria-multiselectable': 'false'
       })
 
@@ -290,6 +300,155 @@ describe('NavigationRail (Unit)', () => {
       expect(emits).not.toHaveBeenCalled()
 
       unmount()
+    })
+
+    it('keeps enabled lazy on non-disabled clicks and instantiates it when disabled', () => {
+      ServerStorage.init(() => ({}))
+      const emits = vi.fn()
+      const props = reactive<NavigationRailProps>({
+        list: [{ value: 'home', label: 'Home' }]
+      })
+      const { rail, unmount } = createNavigationRailInScope(props, undefined, emits)
+
+      const itemBinds = rail.getItem(rail.list[0]!)
+      const clickHandler = itemBinds.onClick as (event: MouseEvent, options?: Record<string, unknown>) => void
+      clickHandler(new MouseEvent('click'), { value: 'home', type: 'click' })
+
+      expect(rail.hasInstance('enabled')).toBe(false)
+      expect(emits).toHaveBeenCalledTimes(2)
+
+      props.disabled = true
+      clickHandler(new MouseEvent('click'), { value: 'home', type: 'click' })
+
+      expect(rail.hasInstance('enabled')).toBe(true)
+      expect(emits).toHaveBeenCalledTimes(2)
+
+      unmount()
+    })
+
+    it('applies roleItem as fallback without overriding explicit item or extra role and uses index as key', () => {
+      ServerStorage.init(() => ({}))
+      const { rail, unmount } = createNavigationRailInScope({
+        roleItem: 'option',
+        itemMenuAttrs: { role: 'menuitem' },
+        itemManagementAttrs: { role: 'menuitemcheckbox' },
+        list: [
+          {
+            index: 'mnu-key',
+            type: 'menu',
+            label: 'Menu',
+            value: [{ value: 'sub', label: 'Sub' }]
+          }
+        ]
+      })
+
+      const [menuItem] = rail.list
+      const defaultItem = rail.getItem({ index: 'home-idx', type: 'item', value: 'home', label: 'Home' })
+      const explicitItem = rail.getItem({ index: 'link-idx', type: 'item', value: 'docs', label: 'Docs', role: 'link' })
+      const menuWithExtraRole = rail.getItemMenu(menuItem!)
+      const menuWithItemRole = rail.getItemMenu({ index: 'm2', type: 'menu', value: 'm2', label: 'M2', role: 'treeitem' })
+      const managementWithExtraRole = rail.getItemManagementFormMenu(menuItem!, false, false)
+
+      expect(defaultItem.key).toBe('home-idx')
+      expect(defaultItem.role).toBe('option')
+      expect(explicitItem.role).toBe('link')
+      expect(menuWithExtraRole.key).toBe('mnu-key')
+      expect(menuWithExtraRole['data-item']).toBe(true)
+      expect(menuWithExtraRole.role).toBe('menuitem')
+      expect(menuWithItemRole.role).toBe('treeitem')
+      expect(managementWithExtraRole.role).toBe('menuitemcheckbox')
+
+      unmount()
+    })
+
+    it('defaults popup menu items and menu triggers to valid ARIA roles across listbox, menu, and navigation rails', () => {
+      ServerStorage.init(() => ({}))
+      const listboxRail = createNavigationRailInScope({
+        role: 'listbox',
+        roleItem: 'option',
+        list: [
+          {
+            index: 'mnu-lb',
+            type: 'menu',
+            label: 'Menu',
+            value: [{ value: 'sub', label: 'Sub' }]
+          }
+        ]
+      })
+      expect(listboxRail.rail.getItemMenu({ index: 'sub', type: 'item', value: 'sub', label: 'Sub' }).role).toBe('menuitem')
+      expect(listboxRail.rail.getItemManagementFormMenu(listboxRail.rail.list[0]!, false, true).role).toBe('menuitem')
+      listboxRail.unmount()
+
+      const menuRail = createNavigationRailInScope({
+        role: 'menu',
+        list: [
+          { value: 'home', label: 'Home' },
+          {
+            index: 'mnu-root',
+            type: 'menu',
+            label: 'Tools',
+            value: [{ value: 'sub', label: 'Sub' }]
+          }
+        ]
+      })
+      expect(menuRail.rail.getItem(menuRail.rail.list[0]!).role).toBe('menuitem')
+      expect(menuRail.rail.getItemManagementFormMenu(menuRail.rail.list[1]!, false, false).role).toBe('menuitem')
+      menuRail.unmount()
+
+      const navRail = createNavigationRailInScope({
+        role: 'navigation',
+        list: [
+          {
+            index: 'mnu-nav',
+            type: 'menu',
+            label: 'More',
+            value: [{ value: 'sub', label: 'Sub' }]
+          }
+        ]
+      })
+      expect(navRail.rail.getItemManagementFormMenu(navRail.rail.list[0]!, false, false).role).toBe('button')
+      expect(navRail.rail.getItemManagementFormMenu(navRail.rail.list[0]!, true, true).role).toBe('menuitem')
+      navRail.unmount()
+    })
+
+    it('does not treat management items with undefined index as focused when focus is undefined', () => {
+      ServerStorage.init(() => ({}))
+      const { rail, unmount } = createNavigationRailInScope({
+        list: [{ index: '0', value: '0', label: 'Zero' }]
+      })
+
+      const withoutIndex = rail.getItemManagementFormMenu({ value: 'menu', label: 'Menu' } as never, false, false)
+      expect(withoutIndex.focus).toBe(false)
+
+      rail.i('focus').set({ index: '0', type: 'item', value: '0', label: 'Zero' })
+      const matched = rail.getItemManagementFormMenu({ index: '0', type: 'menu', value: '0', label: 'Zero' }, false, false)
+      expect(matched.focus).toBe(true)
+
+      unmount()
+    })
+
+    it('cancels deferred preparationBySelected if disabled or unmounted before nextTick resolves', async () => {
+      ServerStorage.init(() => ({}))
+      const preparationSpy = vi.spyOn(ListGo.prototype, 'preparationBySelected')
+      const disabledProps = reactive<NavigationRailProps>({
+        control: true,
+        selected: 'one',
+        list: [{ value: 'one', label: 'One' }]
+      })
+      const activeRail = createNavigationRailInScope(disabledProps)
+      disabledProps.disabled = true
+      await nextTick()
+      expect(preparationSpy).not.toHaveBeenCalled()
+      activeRail.unmount()
+
+      const unmountedRail = createNavigationRailInScope({
+        control: true,
+        selected: 'one',
+        list: [{ value: 'one', label: 'One' }]
+      })
+      unmountedRail.unmount()
+      await nextTick()
+      expect(preparationSpy).not.toHaveBeenCalled()
     })
 
     it('preserves numeric 0 values across label, value, index, selected, and tabindex', () => {

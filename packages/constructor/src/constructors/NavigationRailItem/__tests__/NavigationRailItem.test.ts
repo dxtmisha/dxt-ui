@@ -372,6 +372,7 @@ describe('NavigationRailItem (integration)', () => {
       await nextTick()
       expect(container.querySelector('.mock-progress')?.getAttribute('data-visible')).toBe('true')
       expect(container.querySelector('.mock-ripple')).toBeNull()
+      expect(root.classList.contains('d1-navigationRailItem--loading')).toBe(true)
       expect(root.getAttribute('aria-disabled')).toBe('true')
 
       root.click()
@@ -381,20 +382,23 @@ describe('NavigationRailItem (integration)', () => {
       await nextTick()
       expect(container.querySelector('.mock-progress')?.getAttribute('data-visible')).toBe('false')
       expect(container.querySelector('.mock-ripple')).not.toBeNull()
+      expect(root.classList.contains('d1-navigationRailItem--loading')).toBe(false)
       expect(root.getAttribute('aria-disabled')).toBeNull()
 
       root.click()
       expect(emitted).toHaveLength(2)
     })
 
-    it('should block clicks and hide ripple when disabled or readonly', async () => {
+    it('should block clicks, omit href, set aria-disabled, and hide ripple when disabled or readonly', async () => {
       const { container, props, emitted } = await mountNavigationRailItem({
         label: 'Blocked',
+        href: 'https://example.com/blocked',
         disabled: true
       })
 
       const root = container.querySelector('.d1-navigationRailItem') as HTMLElement
       expect(root.getAttribute('aria-disabled')).toBe('true')
+      expect(root.getAttribute('href')).toBeNull()
       expect(container.querySelector('.mock-ripple')).toBeNull()
 
       root.click()
@@ -403,11 +407,17 @@ describe('NavigationRailItem (integration)', () => {
       props.disabled = false
       props.readonly = true
       await nextTick()
-      expect(root.getAttribute('aria-disabled')).toBeNull()
+      expect(root.getAttribute('aria-disabled')).toBe('true')
+      expect(root.getAttribute('href')).toBeNull()
       expect(container.querySelector('.mock-ripple')).toBeNull()
 
       root.click()
       expect(emitted).toHaveLength(0)
+
+      props.readonly = false
+      await nextTick()
+      expect(root.getAttribute('aria-disabled')).toBeNull()
+      expect(root.getAttribute('href')).toBe('https://example.com/blocked')
     })
 
     it('should apply skeleton class to label and isSkeleton prop to icon', async () => {

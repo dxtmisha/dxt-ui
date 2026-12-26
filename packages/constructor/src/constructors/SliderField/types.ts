@@ -30,7 +30,7 @@ export type SliderFieldEmits = FieldBasicEmits<SliderValueType>
  *
  * Тип, описывающий доступные свойства.
  */
-export interface SliderFieldExpose extends FieldBasicExpose<SliderValueType>, ConstrExpose<HTMLDivElement, object> {
+export interface SliderFieldExpose extends FieldBasicExpose<SliderValueType | undefined>, ConstrExpose<HTMLDivElement, object> {
 }
 
 /**

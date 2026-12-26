@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import type { FieldValueInclude } from '../../../classes/Field/FieldValueInclude'
@@ -78,9 +79,14 @@ describe('SliderFieldLabel', () => {
         { label: '', showValueInLabel: true },
         30
       )
+      const { labelItem: whitespace } = createLabel(
+        { label: '   ', showValueInLabel: true },
+        30
+      )
 
       expect(omitted.labelProps.label).toBe('30')
       expect(empty.labelProps.label).toBe('30')
+      expect(whitespace.labelProps.label).toBe('30')
     })
 
     it('should preserve falsy numeric 0 for both value and label', () => {

@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { effectScope, reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
 import { ImageCrop } from '../ImageCrop'
+import type { ImageEventData } from '../../Image'
 import type { ImageCropProps } from '../props'
 
 describe('ImageCrop (Unit)', () => {
@@ -11,7 +13,7 @@ describe('ImageCrop (Unit)', () => {
     vi.restoreAllMocks()
   })
 
-  it('should instantiate dependencies lazily and respect canCreate guards', () => {
+  it('should instantiate dependencies lazily and respect canCreate guards without allocating cropImage', () => {
     const elementRef = ref<HTMLDivElement | undefined>(document.createElement('div'))
     const props = reactive<ImageCropProps>({
       value: [5, 10, 15, 20],
@@ -36,23 +38,72 @@ describe('ImageCrop (Unit)', () => {
     expect(instance.hasInstance('model')).toBe(false)
     expect(instance.hasInstance('progress')).toBe(false)
 
-    // Guarded callInstance skips disabled/absent features
+    // Guarded callInstance skips disabled/absent features including cropImage
     expect(instance.callInstance('cropArea', () => true, false)).toBe(false)
     expect(instance.callInstance('image', () => true, false)).toBe(false)
     expect(instance.callInstance('progress', () => true, false)).toBe(false)
 
     expect(instance.hasInstance('cropArea')).toBe(false)
+    expect(instance.hasInstance('cropImage')).toBe(false)
     expect(instance.hasInstance('image')).toBe(false)
     expect(instance.hasInstance('progress')).toBe(false)
 
     expect(instance.aria).toEqual({})
+    expect(instance.hasInstance('cropImage')).toBe(false)
     expect(instance.styles).toEqual({})
     expect(instance.hasInstance('cropImage')).toBe(true)
 
     scope.stop()
   })
 
-  it('should compute aria-disabled when disabled and handle load and resize events', () => {
+  it('should keep cropImage lazy when reading image binds until onLoad fires', () => {
+    const elementRef = ref<HTMLDivElement | undefined>(document.createElement('div'))
+    const props = reactive<ImageCropProps>({
+      image: 'photo.jpg',
+      alt: 'Avatar'
+    })
+    const emits = vi.fn()
+    const scope = effectScope()
+    let instance!: ImageCrop
+
+    scope.run(() => {
+      instance = new ImageCrop(
+        props,
+        elementRef,
+        new DesignName('d1.imageCrop'),
+        undefined,
+        undefined,
+        emits
+      )
+    })
+
+    const imageBinds = instance.i('image').binds.value
+    expect(instance.hasInstance('cropImage')).toBe(false)
+    expect(imageBinds).toMatchObject({
+      alt: 'Avatar',
+      size: 'contain',
+      static: true,
+      tagImg: true
+    })
+
+    const payload: ImageEventData = {
+      type: undefined,
+      image: { width: 400, height: 200, image: {} as HTMLImageElement, src: 'photo.jpg' }
+    }
+    ;(imageBinds.onLoad as (event: ImageEventData) => void)(payload)
+
+    expect(instance.hasInstance('cropImage')).toBe(true)
+    expect(instance.styles).toEqual({
+      '--d1-imageCrop-sys-aspect-ratio': '400 / 200',
+      '--d1-imageCrop-sys-width': 'auto',
+      '--d1-imageCrop-sys-height': 'auto'
+    })
+    expect(emits).toHaveBeenCalledWith('load', payload)
+
+    scope.stop()
+  })
+
+  it('should compute aria-busy and aria-disabled while loading and handle load and resize events', () => {
     const elementRef = ref<HTMLDivElement | undefined>(document.createElement('div'))
     const props = reactive<ImageCropProps>({
       image: 'photo.jpg',
@@ -74,7 +125,10 @@ describe('ImageCrop (Unit)', () => {
       )
     })
 
-    expect(instance.aria).toEqual({ 'aria-disabled': 'true' })
+    expect(instance.aria).toEqual({
+      'aria-disabled': 'true',
+      'aria-busy': 'true'
+    })
 
     instance.i('cropImage').onLoad({
       type: undefined,
@@ -86,6 +140,7 @@ describe('ImageCrop (Unit)', () => {
       }
     })
 
+    expect(instance.aria).toEqual({ 'aria-disabled': 'true' })
     expect(instance.styles).toEqual({
       '--d1-imageCrop-sys-aspect-ratio': '1920 / 1080',
       '--d1-imageCrop-sys-width': 'auto',
@@ -108,13 +163,15 @@ describe('ImageCrop (Unit)', () => {
     scope.stop()
   })
 
-  it('should create progress while image is loading and support DI constructor overrides', () => {
+  it('should create progress while image or File is loading and skip cropArea when cropAreaAttrs.readonly is true', () => {
+    const file = new File(['data'], 'photo.png', { type: 'image/png' })
     const elementRef = ref<HTMLDivElement | undefined>(document.createElement('div'))
     const props = reactive<ImageCropProps>({
-      image: 'photo.jpg',
+      image: file as unknown as string,
       alt: 'Avatar',
       disabled: false,
-      readonly: false
+      readonly: false,
+      cropAreaAttrs: { readonly: true }
     })
     const scope = effectScope()
     let instance!: ImageCrop
@@ -129,12 +186,10 @@ describe('ImageCrop (Unit)', () => {
 
     expect(instance.callInstance('progress', () => true, false)).toBe(true)
     expect(instance.callInstance('image', () => true, false)).toBe(true)
-    expect(instance.callInstance('cropArea', () => true, false)).toBe(true)
-    expect(instance.i('image').binds.value).toMatchObject({
-      alt: 'Avatar',
-      size: 'contain',
-      static: true,
-      tagImg: true
+    expect(instance.callInstance('cropArea', () => true, false)).toBe(false)
+    expect(instance.aria).toEqual({
+      'aria-disabled': 'true',
+      'aria-busy': 'true'
     })
 
     instance.i('cropImage').onLoad({
@@ -143,11 +198,12 @@ describe('ImageCrop (Unit)', () => {
         width: 100,
         height: 100,
         image: {} as HTMLImageElement,
-        src: 'photo.jpg'
+        src: 'blob:photo'
       }
     })
 
     expect(instance.i('cropImage').isLoading()).toBe(false)
+    expect(instance.aria).toEqual({})
     scope.stop()
   })
 

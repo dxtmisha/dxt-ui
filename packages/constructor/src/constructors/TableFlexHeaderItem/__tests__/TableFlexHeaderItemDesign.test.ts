@@ -224,6 +224,8 @@ describe('TableFlexHeaderItemDesign', () => {
     document.body.appendChild(host)
     cleanups.push(() => host.remove())
 
+    let exposedClasses: Record<string, unknown> = {}
+
     const TestComponent = defineComponent({
       setup() {
         const design = new TableFlexHeaderItemDesign<
@@ -235,6 +237,9 @@ describe('TableFlexHeaderItemDesign', () => {
           'd1.tableFlexHeaderItem',
           reactive({})
         )
+        exposedClasses = (design as unknown as {
+          initClasses: () => Record<string, unknown>
+        }).initClasses()
         return design.render()
       }
     })
@@ -252,5 +257,51 @@ describe('TableFlexHeaderItemDesign', () => {
     expect(rootElement.tagName).toBe('DIV')
     expect(rootElement.querySelector('.d1-tableFlexHeaderItem__body')).toBeNull()
     expect(rootElement.children).toHaveLength(0)
+    expect(Object.keys(exposedClasses)).toEqual([
+      'main',
+      'label',
+      'description',
+      'body',
+      'sort',
+      'tooltip'
+    ])
+  })
+
+  it('should render role="rowheader" and omit native scope attribute when scope is row', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const TestComponent = defineComponent({
+      setup() {
+        const design = new TableFlexHeaderItemDesign<
+          TableFlexHeaderItemComponents,
+          TableFlexHeaderItemExpose,
+          TableFlexHeaderItemClasses,
+          TableFlexHeaderItemProps
+        >(
+          'd1.tableFlexHeaderItem',
+          reactive({
+            scope: 'row',
+            stickyTop: true,
+            label: 'Row title'
+          })
+        )
+        return design.render()
+      }
+    })
+
+    const app = createApp({
+      render: () => h('div', { role: 'row' }, [h(TestComponent)])
+    })
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+
+    await nextTick()
+
+    const rootElement = host.querySelector('[role="rowheader"]') as HTMLDivElement
+    expect(rootElement).not.toBeNull()
+    expect(rootElement.getAttribute('scope')).toBeNull()
+    expect(rootElement.getAttribute('data-sticky-top')).toBe('active')
   })
 })

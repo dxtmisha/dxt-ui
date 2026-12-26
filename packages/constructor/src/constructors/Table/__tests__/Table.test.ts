@@ -510,6 +510,62 @@ describe('Table (Integration)', () => {
     expect(getRowNames()).toEqual(['Alice', 'Bob', 'Charlie'])
   })
 
+  it('should support controlled parent feedback loop for @sort across asc -> desc -> reset without stale overrides', async () => {
+    const emitted: SortColumnItem[] = []
+    const state: { props?: TableProps } = {}
+
+    const mounted = await mountTable(
+      {
+        keyValue: 'id',
+        columns: ['id', 'name'],
+        header: {
+          id: 'ID',
+          name: { label: 'Name', showSort: true }
+        },
+        sort: undefined,
+        sortDir: undefined,
+        list: [
+          { id: '1', name: 'Charlie' },
+          { id: '2', name: 'Alice' },
+          { id: '3', name: 'Bob' }
+        ]
+      },
+      {},
+      {},
+      {
+        onSort: (item) => {
+          emitted.push(item)
+          if (state.props) {
+            state.props.sort = item.column
+            state.props.sortDir = item.dir
+          }
+        }
+      }
+    )
+    state.props = mounted.props
+
+    const getRowNames = () => Array.from(mounted.host.querySelectorAll('tbody tr'))
+      .map(row => row.querySelectorAll('td')[1]?.textContent)
+    const nameChip = mounted.host.querySelector('thead th:nth-child(2) .mock-sort-chip') as HTMLButtonElement
+
+    nameChip.click()
+    await nextTick()
+    expect(getRowNames()).toEqual(['Alice', 'Bob', 'Charlie'])
+
+    nameChip.click()
+    await nextTick()
+    expect(getRowNames()).toEqual(['Charlie', 'Bob', 'Alice'])
+
+    nameChip.click()
+    await nextTick()
+    expect(getRowNames()).toEqual(['Charlie', 'Alice', 'Bob'])
+    expect(emitted).toEqual([
+      { column: 'name', dir: 'asc' },
+      { column: 'name', dir: 'desc' },
+      { column: undefined, dir: undefined }
+    ])
+  })
+
   it('should render foot rows with isFoot (without scope="col"/"row") and resolve #foot-<col>, #foot-default, and #foot slots', async () => {
     const { host } = await mountTable(
       {

@@ -15,6 +15,10 @@ import type {
  * TableFlexRecordDesign handles component integration, styles, classes, and markup rendering for the TableFlexRecord constructor.
  *
  * TableFlexRecordDesign управляет интеграцией компонентов, стилями, классами и рендерингом разметки для конструктора TableFlexRecord.
+ * @template COMP sub-components map type / тип карты субкомпонентов
+ * @template EXPOSE exposed API type / тип экспортируемого API
+ * @template CLASSES component classes map type / тип карты классов компонента
+ * @template P component properties type / тип свойств компонента
  */
 export class TableFlexRecordDesign<
   COMP extends TableFlexRecordComponents,

@@ -41,6 +41,8 @@ class InspectableTableHeaderItem extends TableHeaderItem {
 const MockChip = defineComponent({
   name: 'MockChip',
   props: {
+    ariaLabel: String,
+    disabled: Boolean,
     icon: [String, Object],
     selected: Boolean,
     label: [String, Number]
@@ -51,8 +53,12 @@ const MockChip = defineComponent({
       'button',
       {
         'type': 'button',
+        'disabled': props.disabled || undefined,
+        'aria-label': props.ariaLabel,
+        'aria-disabled': props.disabled ? 'true' : undefined,
         'class': ['mock-chip', attrs.class],
         'data-selected': String(Boolean(props.selected)),
+        'data-disabled': String(Boolean(props.disabled)),
         'data-icon': typeof props.icon === 'string'
           ? props.icon
           : JSON.stringify(props.icon ?? ''),
@@ -66,11 +72,18 @@ const MockChip = defineComponent({
 const MockIcon = defineComponent({
   name: 'MockIcon',
   props: {
+    ariaLabel: String,
+    dynamic: Boolean,
     icon: [String, Object]
   },
   setup(props, { attrs }) {
     return () => h('span', {
       ...attrs,
+      'role': props.dynamic ? 'button' : undefined,
+      'tabindex': props.dynamic ? '0' : undefined,
+      'aria-label': props.dynamic ? props.ariaLabel : undefined,
+      'aria-hidden': props.dynamic ? undefined : 'true',
+      'data-dynamic': String(Boolean(props.dynamic)),
       'class': ['mock-icon', attrs.class],
       'data-icon': typeof props.icon === 'string' ? props.icon : JSON.stringify(props.icon ?? '')
     })
@@ -321,7 +334,9 @@ describe('TableHeaderItem (Integration)', () => {
     const root = host.querySelector('.d1-tableHeaderItem') as HTMLTableCellElement
     const chipButton = root.querySelector('.mock-chip') as HTMLButtonElement
     expect(chipButton).not.toBeNull()
+    expect(chipButton.getAttribute('aria-label')).toBe('Price')
     expect(chipButton.dataset.selected).toBe('false')
+    expect(chipButton.dataset.disabled).toBe('false')
     expect(chipButton.dataset.icon).toBe('swap_vert')
     expect(root.getAttribute('aria-sort')).toBeNull()
     expect(logic.hasInstance('chip')).toBe(true)
@@ -369,7 +384,17 @@ describe('TableHeaderItem (Integration)', () => {
     expect(root.getAttribute('aria-sort')).toBeNull()
     expect(chipButton.dataset.selected).toBe('false')
 
+    // Disabling header disables sort chip and suppresses sort emit
+    props.disabled = true
+    await nextTick()
+    expect(chipButton.dataset.disabled).toBe('true')
+    expect(chipButton.getAttribute('aria-disabled')).toBe('true')
+    chipButton.click()
+    await nextTick()
+    expect(emittedSort).toHaveLength(3)
+
     // Disabling showSort hides sort chip cleanly after creation
+    props.disabled = false
     props.showSort = false
     await nextTick()
     expect(root.querySelector('.mock-chip')).toBeNull()
@@ -404,27 +429,62 @@ describe('TableHeaderItem (Integration)', () => {
     const controlIcon = tooltipElement.querySelector('.mock-icon') as HTMLElement
     expect(controlIcon).not.toBeNull()
     expect(controlIcon.dataset.icon).toBe('info')
+    expect(controlIcon.dataset.dynamic).toBe('true')
+    expect(controlIcon.getAttribute('role')).toBe('button')
+    expect(controlIcon.getAttribute('tabindex')).toBe('0')
+    expect(controlIcon.getAttribute('aria-label')).toBe('Status info')
+    expect(controlIcon.getAttribute('aria-hidden')).toBeNull()
     expect(controlIcon.dataset.eventType).toBe('tooltip')
     expect(controlIcon.classList.contains('d1-tableHeaderItem__tooltip')).toBe(true)
     expect(controlIcon.classList.contains('mock-tooltip-trigger')).toBe(true)
   })
 
-  it('should render tooltip slot content and compose external click handlers via mergeProps', async () => {
+  it('should render tooltip slot content, preserve external attrs.scope, and compose external click handlers via mergeProps', async () => {
     const onClick = vi.fn()
     const { host, logic } = await mountTableHeaderItem({
       props: { label: 'Help' },
       slots: {
         tooltip: () => h('span', { class: 'slot-tooltip-content' }, 'Custom Help Body')
       },
-      attrs: { onClick }
+      attrs: { scope: 'colgroup', onClick }
     })
 
     const root = host.querySelector('.d1-tableHeaderItem') as HTMLTableCellElement
     expect(logic.hasInstance('tooltip')).toBe(true)
+    expect(root.getAttribute('scope')).toBe('colgroup')
     expect(root.querySelector('.slot-tooltip-content')?.textContent).toBe('Custom Help Body')
-    expect(root.querySelector('.mock-icon')?.getAttribute('data-icon')).toBe('help-circle')
+    const iconElement = root.querySelector('.mock-icon') as HTMLElement
+    expect(iconElement.getAttribute('data-icon')).toBe('help-circle')
+    expect(iconElement.getAttribute('aria-label')).toBe('Help')
 
     root.click()
     expect(onClick).toHaveBeenCalledTimes(1)
+  })
+
+  it('should link tooltip control via aria-labelledby when label comes from #default slot, and fall back to index otherwise', async () => {
+    const slotted = await mountTableHeaderItem({
+      props: { index: 'all-slots' },
+      slots: {
+        default: () => h('span', 'Slotted Header Label'),
+        tooltip: () => h('span', 'Slotted Tooltip Body')
+      }
+    })
+
+    const labelElement = slotted.host.querySelector('.d1-tableHeaderItem__label') as HTMLElement
+    const slottedTooltipIcon = slotted.host.querySelector('.mock-icon') as HTMLElement
+    expect(labelElement.id).toBeTruthy()
+    expect(slottedTooltipIcon.getAttribute('aria-labelledby')).toBe(labelElement.id)
+    expect(slottedTooltipIcon.getAttribute('aria-label')).toBeNull()
+
+    const indexOnly = await mountTableHeaderItem({
+      props: { index: 'meta-column' },
+      slots: {
+        tooltip: () => h('span', 'Index Fallback Tooltip')
+      }
+    })
+
+    const indexTooltipIcon = indexOnly.host.querySelector('.mock-icon') as HTMLElement
+    expect(indexTooltipIcon.getAttribute('aria-label')).toBe('meta-column')
+    expect(indexTooltipIcon.getAttribute('aria-labelledby')).toBeNull()
   })
 })

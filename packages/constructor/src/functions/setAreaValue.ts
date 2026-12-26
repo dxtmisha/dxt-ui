@@ -1,4 +1,4 @@
-import { provide } from 'vue'
+import { getCurrentInstance, provide } from 'vue'
 import type { RefOrNormal } from '@dxtmisha/functional'
 import { AREA_PROP_NAME } from '../types/areaTypes'
 
@@ -9,5 +9,7 @@ import { AREA_PROP_NAME } from '../types/areaTypes'
  * @param value value or reactive element / значение или реактивный элемент
  */
 export function setAreaValue(value: RefOrNormal<string | undefined>): void {
-  provide(AREA_PROP_NAME, value)
+  if (getCurrentInstance()) {
+    provide(AREA_PROP_NAME, value)
+  }
 }

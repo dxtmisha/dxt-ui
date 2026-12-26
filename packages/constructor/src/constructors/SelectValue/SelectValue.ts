@@ -1,4 +1,4 @@
-import { type Ref } from 'vue'
+import { mergeProps, type Ref } from 'vue'
 import {
   type ConstrBind,
   type ConstrClassObject,
@@ -7,12 +7,14 @@ import {
   type DesignComp,
   DesignLogicAbstract,
   type DesignName,
+  getBind,
   isFilled
 } from '@dxtmisha/functional'
 
 import { EnabledInclude } from '../../classes/EnabledInclude'
 import { EventClickInclude } from '../../classes/EventClickInclude'
-import { type IconProps } from '../Icon'
+import { TextInclude } from '../../classes/TextInclude'
+import type { IconPropsBasic } from '../Icon'
 import { WindowClassesInclude } from '../Window'
 
 import type { EventClickValue } from '../../types/eventClickTypes'
@@ -25,6 +27,8 @@ export type SelectValueConstructors = {
   enabled: typeof EnabledInclude
   /** Event click controller constructor / Конструктор контроллера клика по событию */
   event: typeof EventClickInclude
+  /** Text localization helper constructor / Конструктор помощника локализации текстов */
+  text: typeof TextInclude
   /** Window classes manager constructor / Конструктор менеджера классов окна */
   window: typeof WindowClassesInclude
 }
@@ -57,6 +61,10 @@ export class SelectValue extends DesignLogicAbstract<
         () => this.i('enabled'),
         this.emits
       ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
     },
     window: {
       item: WindowClassesInclude,
@@ -94,28 +102,48 @@ export class SelectValue extends DesignLogicAbstract<
     )
   }
 
-  /** Icon for canceling selection / Иконка для отмены выбора */
-  get iconTrailing(): ConstrBind<IconProps> | undefined {
-    if (this.i('enabled').isEnabled) {
-      return {
-        icon: this.props.iconCancel,
-        dynamic: true,
-        class: [
-          this.naming.getSubClass('trailing'),
-          this.i('window').get().controlStatic
-        ]
-      }
-    }
-
-    return undefined
-  }
-
-  /** Returns data for the main style class / Возвращает данные для главного класса стиля */
+  /**
+   * Returns data for the main style class.
+   *
+   * Возвращает данные для главного класса стиля.
+   * @returns classes object / объект классов
+   */
   get classes(): ConstrClassObject {
     return {
       [this.naming.getStatusClass('placeholder')]: this.isPlaceholder(),
       [this.naming.getStatusClass('multiple')]: Boolean(this.props.multiple)
     }
+  }
+
+  /**
+   * Icon bindings for canceling selection.
+   *
+   * Привязки иконки для отмены выбора.
+   * @returns trailing icon bindings or undefined / привязки завершающей иконки или undefined
+   */
+  get iconTrailing(): ConstrBind<IconPropsBasic> | undefined {
+    if (
+      isFilled(this.props.iconCancel)
+      && this.i('enabled').isEnabled
+    ) {
+      const ariaLabel = this.i('text').cancel
+      const baseBinds: ConstrBind<IconPropsBasic> = {
+        dynamic: true,
+        ...(ariaLabel ? { ariaLabel } : {}),
+        class: [
+          this.naming.getSubClass('trailing'),
+          this.i('window').get().controlStatic
+        ]
+      }
+
+      return getBind(
+        this.props.iconCancel,
+        this.props.iconAttrs ? mergeProps(baseBinds, this.props.iconAttrs) : baseBinds,
+        'icon'
+      )
+    }
+
+    return undefined
   }
 
   /**

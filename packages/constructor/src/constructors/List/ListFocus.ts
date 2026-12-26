@@ -60,12 +60,6 @@ export class ListFocus extends DesignLifecycleDelayAbstract {
   /** Returns the value of the selected element / Возвращает значение выбранного элемента */
   readonly focus = computed<ListSelectedItem | undefined>(() => this.item.value?.index ?? this.props.focus)
 
-  /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
-  override readonly onUnmounted = (): void => {
-    this.stopTimeout()
-    this.clearScroll()
-  }
-
   /**
    * Checks if the element exists.
    *
@@ -88,16 +82,6 @@ export class ListFocus extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Checks if the element is an item.
-   *
-   * Проверяет, является ли элемент элементом.
-   * @returns true if the element is an item, false otherwise / true, если элемент является элементом, иначе false
-   */
-  isItem(): boolean {
-    return this.item.value?.type === 'item'
-  }
-
-  /**
    * Checks if the element is a group.
    *
    * Проверяет, является ли элемент группой.
@@ -105,6 +89,16 @@ export class ListFocus extends DesignLifecycleDelayAbstract {
    */
   isGroup(): boolean {
     return this.item.value?.type === 'group'
+  }
+
+  /**
+   * Checks if the element is an item.
+   *
+   * Проверяет, является ли элемент элементом.
+   * @returns true if the element is an item, false otherwise / true, если элемент является элементом, иначе false
+   */
+  isItem(): boolean {
+    return this.item.value?.type === 'item'
   }
 
   /**
@@ -147,20 +141,6 @@ export class ListFocus extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Returns the selector for the desired element by its index.
-   *
-   * Возвращает селектор нужного элемента по его индексу.
-   * @param index element index / индекс элемента
-   * @returns selector string / строка селектора
-   */
-  getSelector(index?: string): string {
-    const targetIndex = String(index ?? this.item.value?.index ?? '')
-    const escapedIndex = targetIndex.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
-
-    return `[data-list-id="${this.listId}"][data-value="${escapedIndex}"]`
-  }
-
-  /**
    * Returns the HTML element of the selected item.
    *
    * Возвращает HTML элемент выбранного элемента.
@@ -173,6 +153,25 @@ export class ListFocus extends DesignLifecycleDelayAbstract {
     }
 
     return undefined
+  }
+
+  /**
+   * Returns the selector for the desired element by its index.
+   *
+   * Возвращает селектор нужного элемента по его индексу.
+   * @param index element index / индекс элемента
+   * @returns selector string / строка селектора
+   */
+  getSelector(index?: string): string {
+    const targetIndex = String(index ?? this.item.value?.index ?? '')
+    const escapedIndex = targetIndex
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, '\\a ')
+      .replace(/\r/g, '\\d ')
+      .replace(/\f/g, '\\c ')
+
+    return `[data-list-id="${this.listId}"][data-value="${escapedIndex}"]`
   }
 
   /**
@@ -215,6 +214,12 @@ export class ListFocus extends DesignLifecycleDelayAbstract {
    */
   click(): void {
     this.getElement()?.click()
+  }
+
+  /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
+  override readonly onUnmounted = (): void => {
+    this.stopTimeout()
+    this.clearScroll()
   }
 
   /**
@@ -394,6 +399,7 @@ export class ListFocus extends DesignLifecycleDelayAbstract {
       && isDomRuntime()
       && this.element.value
       && this.props.control
+      && !this.props.disabled
       && !isInput(document.activeElement)
     ) {
       const element = this.getElement()

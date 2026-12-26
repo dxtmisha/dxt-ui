@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, h, nextTick, reactive } from 'vue'
 import type { ConstrClasses, ConstrStyles } from '@dxtmisha/functional'
@@ -206,5 +207,44 @@ describe('GroupDesign (isolated class)', () => {
     const root = container.querySelector('[data-testid="di-group"]')
     expect(root?.tagName).toBe('ARTICLE')
     expect(customTagSpy).toHaveBeenCalled()
+  })
+
+  it('should initialize all subclass keys in initClasses and return empty object from initExpose', () => {
+    class InspectableGroupDesign extends GroupDesign<
+      GroupComponents,
+      GroupExpose,
+      GroupClasses,
+      GroupPropsBasic
+    > {
+      readInitClasses(): Partial<GroupClasses> {
+        return this.initClasses()
+      }
+
+      readInitExpose(): GroupExpose {
+        return this.initExpose()
+      }
+    }
+
+    let inspectable!: InspectableGroupDesign
+    const Host = defineComponent({
+      setup() {
+        inspectable = new InspectableGroupDesign('d1.group', { ...defaultsGroup })
+        return inspectable.render()
+      }
+    })
+
+    const container = document.createElement('div')
+    const app = createApp(Host)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+
+    expect(inspectable.readInitClasses()).toEqual({
+      main: {},
+      headline: 'd1-group__headline',
+      header: 'd1-group__header',
+      description: 'd1-group__description',
+      body: 'd1-group__body'
+    })
+    expect(inspectable.readInitExpose()).toEqual({})
   })
 })

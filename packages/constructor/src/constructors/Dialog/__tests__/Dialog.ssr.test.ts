@@ -176,6 +176,13 @@ describe('Dialog SSR (Server-Side Rendering)', () => {
     expect(html).toContain('SSR Body')
     expect(html).toContain('SSR Footer')
     expect(html).not.toContain('data-ssr-bars="true"')
+
+    const labelledByMatch = html.match(/aria-labelledby="([^"]+)"/)
+    const describedByMatch = html.match(/aria-describedby="([^"]+)"/)
+    expect(labelledByMatch?.[1]).toBeTruthy()
+    expect(describedByMatch?.[1]).toBeTruthy()
+    expect(html).toContain(`id="${labelledByMatch?.[1]}"`)
+    expect(html).toContain(`id="${describedByMatch?.[1]}"`)
   })
 
   it('should omit empty information wrapper, Bars, and Actions cleanly during SSR when disabled/empty', async () => {

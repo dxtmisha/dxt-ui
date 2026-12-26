@@ -334,7 +334,7 @@ export class WindowOpen extends DesignLifecycleDelayAbstract {
    * @param toOpen target open state / целевое состояние открытия
    */
   protected async runToggle(toOpen: boolean): Promise<void> {
-    if (this.clicks > 1 || this.unmounted) {
+    if (this.clicks > 1 || this.unmounted || (toOpen && this.props.hide)) {
       return
     }
 

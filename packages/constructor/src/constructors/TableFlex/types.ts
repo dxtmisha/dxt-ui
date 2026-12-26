@@ -26,8 +26,7 @@ export type TableFlexEmits = TableEmits
  *
  * Тип, описывающий доступные свойства.
  */
-export interface TableFlexExpose extends TableExpose {
-}
+export type TableFlexExpose = TableExpose
 
 /**
  * Type describing available slots.

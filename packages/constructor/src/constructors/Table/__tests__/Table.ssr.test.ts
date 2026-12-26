@@ -171,6 +171,7 @@ describe('Table (SSR)', () => {
 
       expect(table.i('columns').list).toEqual(['id', 'name'])
       expect(table.i('pagination').list.map(item => (item as { name: string }).name)).toEqual(['Alice', 'Bob'])
+      expect(() => table.i('stickyRows').update()).not.toThrow()
     })
 
     scope.stop()

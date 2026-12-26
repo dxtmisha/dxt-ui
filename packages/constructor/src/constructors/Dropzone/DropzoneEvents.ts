@@ -41,12 +41,35 @@ export class DropzoneEvents {
   }
 
   /**
+   * Checks whether the drag event carries files or lacks type metadata (e.g., synthetic test events).
+   *
+   * Проверяет, содержит ли событие перетаскивания файлы или не имеет метаданных типов (например, синтетические тестовые события).
+   * @param event drag event / событие перетаскивания
+   * @returns true if dragged items may be files / true, если перетаскиваемые элементы могут быть файлами
+   */
+  protected hasDraggedFiles(event?: DragEvent): boolean {
+    const types = event?.dataTransfer?.types
+
+    if (!types || types.length === 0) {
+      return true
+    }
+
+    return Array.from(types).includes('Files')
+  }
+
+  /**
    * Dragenter event handler.
    *
    * Обработчик события dragenter.
+   * @param event dragenter event / событие входа перетаскивания
    */
-  protected readonly onDragenter = (): void => {
-    if (!this.props.disabled && !this.props.readonly) {
+  protected readonly onDragenter = (event?: DragEvent): void => {
+    if (
+      !this.props.disabled
+      && !this.props.readonly
+      && this.hasDraggedFiles(event)
+    ) {
+      event?.preventDefault()
       this.enter.value = true
     }
   }
@@ -67,7 +90,11 @@ export class DropzoneEvents {
    * @param event dragover event / событие перетаскивания
    */
   protected readonly onDragover = (event?: DragEvent): void => {
-    if (!this.props.disabled && !this.props.readonly) {
+    if (
+      !this.props.disabled
+      && !this.props.readonly
+      && this.hasDraggedFiles(event)
+    ) {
       event?.preventDefault()
       this.enter.value = true
     }

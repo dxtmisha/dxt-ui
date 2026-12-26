@@ -2,7 +2,7 @@
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 import type { ImageCropPropsInclude } from './basicTypes'
-import type { ImageCropPropsBasic } from './props'
+import type { ImageCropProps } from './props'
 import type { ImageCropExpose, ImageCropSlots } from './types'
 
 /**
@@ -12,14 +12,14 @@ import type { ImageCropExpose, ImageCropSlots } from './types'
  */
 export class ImageCropInclude extends ComponentIncludeAbstract<
   ImageCropPropsInclude,
-  ImageCropPropsBasic,
+  ImageCropProps,
   ImageCropExpose,
   ImageCropSlots
 > {
+  /** Determines whether to initialize the element reference during binding / Определяет, нужно ли инициализировать ссылку на элемент при привязке */
+  protected override readonly hasInitElement: boolean = false
   /** Component sub-name / Дополнительное имя компонента */
   protected override readonly name = 'imageCrop'
   /** Property name containing raw attributes / Имя свойства, содержащего сырые атрибуты */
   protected override readonly propsAttrsName = 'imageCropAttrs'
-  /** Determines whether to initialize the element reference during binding / Определяет, нужно ли инициализировать ссылку на элемент при привязке */
-  protected override readonly hasInitElement: boolean = false
 }

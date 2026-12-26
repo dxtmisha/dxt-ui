@@ -297,6 +297,40 @@ describe('ListItemLazy', () => {
     lazy.onUnmounted()
   })
 
+  it('preserves cached height when lazyMargin changes while item is hidden', async () => {
+    const ioMock = installIntersectionObserverMock()
+    const props = reactive<ListItemProps>({
+      lazy: true,
+      lazyMargin: '384px 0px',
+      label: 'Cached Margin Change Row'
+    })
+    const element = ref<HTMLElement | undefined>(document.createElement('div'))
+    const lazyHeight: ListItemLazyHeight = new ListItemLazyHeight(props)
+    const lazy: ListItemLazy = new ListItemLazy(props, element, naming, () => lazyHeight)
+
+    lazy.onMounted()
+    await nextTick()
+
+    ioMock.trigger(element.value!, true, 88)
+    await nextTick()
+    ioMock.trigger(element.value!, false, 88)
+    await nextTick()
+    expect(lazy.is()).toBe(false)
+    expect(lazyHeight.styles).toEqual({
+      containIntrinsicHeight: '88px'
+    })
+
+    props.lazyMargin = '448px 0px'
+    await nextTick()
+    expect(lazy.is()).toBe(false)
+    expect(lazyHeight.styles).toEqual({
+      containIntrinsicHeight: '88px'
+    })
+
+    lazy.onUnmounted()
+    expect(lazyHeight.styles).toEqual({})
+  })
+
   it('prevents duplicate watchers on repeated onMounted and stops reacting after onUnmounted', async () => {
     const ioMock = installIntersectionObserverMock()
     const props = reactive<ListItemProps>({

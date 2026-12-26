@@ -197,5 +197,31 @@ describe('ListGo', () => {
       go.onUnmounted()
       expect(cancelSpy).toHaveBeenCalledWith(42)
     })
+
+    it('resets index on stop() and ignores [data-highlight] elements without data-value', () => {
+      const container = document.createElement('div')
+      const highlightWithoutValue = document.createElement('div')
+      highlightWithoutValue.setAttribute('data-highlight', '1')
+      container.appendChild(highlightWithoutValue)
+
+      const mockFocus = {
+        item: ref(undefined),
+        toElementSelected: vi.fn(),
+        set: vi.fn(),
+        reset: vi.fn()
+      } as unknown as ListFocus
+      const mockData = {
+        map: ref([{ index: '', type: 'item' }]),
+        getLengthByMap: () => 1
+      } as unknown as ListDataRef
+
+      const go = new ListGo({}, ref(container), () => mockData, () => mockFocus)
+      go.toHighlight()
+      expect(mockFocus.toElementSelected).not.toHaveBeenCalled()
+
+      go.set(0)
+      go.stop()
+      expect(go.set(0)).toBe(true)
+    })
   })
 })

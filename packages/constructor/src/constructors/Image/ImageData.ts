@@ -1,6 +1,6 @@
 // ai-none
 
-import { computed, type ComputedRef, type Ref } from 'vue'
+import { computed, type ComputedRef, ref, type Ref } from 'vue'
 import {
   computedAsync,
   ErrorCenter,
@@ -102,6 +102,9 @@ export class ImageData {
   /** Image data / Данные изображения */
   readonly image: ComputedRef<ImageEventItem>
 
+  /** Whether the latest preload attempt failed / Флаг ошибки последней попытки предзагрузки */
+  protected readonly error = ref<boolean>(false)
+
   /**
    * Checks if there are values.
    *
@@ -110,6 +113,16 @@ export class ImageData {
    */
   is(): this is { readonly image: ComputedRef<NonNullable<ImageEventItem>> } {
     return this.image.value !== undefined
+  }
+
+  /**
+   * Checks if the latest preload attempt failed.
+   *
+   * Проверяет, завершилась ли последняя попытка предзагрузки ошибкой.
+   * @returns true if image preload failed / true, если предзагрузка изображения завершилась ошибкой
+   */
+  isError(): boolean {
+    return this.error.value
   }
 
   /**
@@ -153,6 +166,7 @@ export class ImageData {
    */
   protected async init(): Promise<ImageEventItem> {
     const image = this.props.value
+    this.error.value = false
 
     if (image) {
       switch (this.type().get()) {
@@ -163,8 +177,15 @@ export class ImageData {
           }
 
           break
-        case ImageTypeValue.array:
-          return await this.uint8Array().createImage()
+        case ImageTypeValue.array: {
+          const result = await this.uint8Array().createImage()
+
+          if (!result) {
+            this.error.value = true
+          }
+
+          return result
+        }
         case ImageTypeValue.image:
         case ImageTypeValue.file:
           try {
@@ -184,11 +205,18 @@ export class ImageData {
             }
 
             if (isString(image) || image instanceof File) {
-              return await ImageFile.createImage(
+              const result = await ImageFile.createImage(
                 ImageSource.getName(image) ?? image
               )
+
+              if (!result) {
+                this.error.value = true
+              }
+
+              return result
             }
           } catch {
+            this.error.value = true
             ErrorCenter.on({
               group: CONSTRUCTOR_ERROR_GROUP,
               code: 'image-data'

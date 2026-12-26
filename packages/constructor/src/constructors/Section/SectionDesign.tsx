@@ -1,24 +1,24 @@
-import {
-  type ConstrOptions
-} from '@dxtmisha/functional'
+import type { ConstrOptions } from '@dxtmisha/functional'
 
 import { BlockDesign } from '../Block'
 import { Section } from './Section'
 
-import {
-  type SectionPropsBasic
-} from './props'
-import {
-  type SectionClasses,
-  type SectionComponents,
-  type SectionEmits,
-  type SectionExpose
+import type { SectionPropsBasic } from './props'
+import type {
+  SectionClasses,
+  SectionComponents,
+  SectionEmits,
+  SectionExpose
 } from './types'
 
 /**
  * SectionDesign component class for rendering semantic section containers and delegating layout to BlockDesign.
  *
  * Класс компонента SectionDesign для рендеринга семантических контейнеров секций и делегирования разметки BlockDesign.
+ * @template COMP component dependencies type / тип зависимостей компонентов
+ * @template EXPOSE exposed API type / тип экспортируемого API
+ * @template CLASSES component classes type / тип классов компонента
+ * @template P component props type / тип свойств компонента
  */
 export class SectionDesign<
   COMP extends SectionComponents,

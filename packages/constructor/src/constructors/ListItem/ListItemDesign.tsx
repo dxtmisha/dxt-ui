@@ -3,20 +3,22 @@ import {
   type ConstrOptions,
   type ConstrStyles,
   DesignConstructorAbstract,
-  getBind
+  getBind,
+  isFilled,
+  isFunction
 } from '@dxtmisha/functional'
 
 import { ListItem } from './ListItem'
 
-import {
-  type ListItemPropsBasic
+import type {
+  ListItemPropsBasic
 } from './props'
-import {
-  type ListItemClasses,
-  type ListItemComponents,
-  type ListItemEmits,
-  type ListItemExpose,
-  type ListItemSlots
+import type {
+  ListItemClasses,
+  ListItemComponents,
+  ListItemEmits,
+  ListItemExpose,
+  ListItemSlots
 } from './types'
 
 /**
@@ -132,6 +134,9 @@ export class ListItemDesign<
           children,
           'checkbox',
           mergeProps(
+            {
+              disabled: this.props.disabled || undefined
+            },
             this.props.checkboxAttrs ?? {},
             {
               value: this.props.selected
@@ -144,6 +149,9 @@ export class ListItemDesign<
           children,
           'radio',
           mergeProps(
+            {
+              disabled: this.props.disabled || undefined
+            },
             this.props.radioAttrs ?? {},
             {
               value: this.props.selected
@@ -152,7 +160,7 @@ export class ListItemDesign<
         )
         break
       case 'checkmark':
-        if (this.props.selected) {
+        if (this.props.selected && isFilled(this.props.iconCheckbox)) {
           this.components?.renderAdd(
             children,
             'icon',
@@ -188,10 +196,7 @@ export class ListItemDesign<
    * @returns array of virtual nodes / массив виртуальных узлов
    */
   readonly renderTrailing = (): VNode[] => {
-    if (
-      this.slots
-      && 'trailing' in this.slots
-    ) {
+    if (isFunction(this.slots?.trailing)) {
       return [
         h(
           'div',

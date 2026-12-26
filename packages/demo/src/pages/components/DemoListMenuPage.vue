@@ -27,6 +27,10 @@ const onWindowEvent = (options: WindowEmitOptions): void => {
   onEvent('window', options)
 }
 
+const onControlledWindow = (options: WindowEmitOptions): void => {
+  isOpenControlled.value = options.open
+}
+
 const onBlockedClick = (): void => {
   blockedTriggerCount.value += 1
 }
@@ -53,13 +57,16 @@ const checkExposeState = (): void => {
                 icon="folder"
                 icon-trailing="keyboard_arrow_right"
                 :icon-turn="open.value"
+                role=""
+                tabindex="0"
                 tag="button"
+                type="button"
               />
             </template>
             <template #list>
-              <D1ListItem label="New File" icon="note_add"/>
-              <D1ListItem label="Duplicate" icon="content_copy"/>
-              <D1ListItem label="Archive" icon="archive"/>
+              <D1ListItem label="New File" icon="note_add" role="menuitem" tabindex="0"/>
+              <D1ListItem label="Duplicate" icon="content_copy" role="menuitem" tabindex="0"/>
+              <D1ListItem label="Archive" icon="archive" role="menuitem" tabindex="0"/>
             </template>
           </D1ListMenu>
         </DemoBox>
@@ -75,7 +82,7 @@ const checkExposeState = (): void => {
         </DemoFlex>
 
         <DemoBox>
-          <D1ListMenu :open="isOpenControlled">
+          <D1ListMenu :open="isOpenControlled" @window="onControlledWindow">
             <template #head="{ open, binds }">
               <D1ListItem
                 v-bind="binds"
@@ -84,12 +91,15 @@ const checkExposeState = (): void => {
                 icon="tune"
                 icon-trailing="keyboard_arrow_right"
                 :icon-turn="open.value"
+                role=""
+                tabindex="0"
                 tag="button"
+                type="button"
               />
             </template>
             <template #list>
-              <D1ListItem label="Action One" icon="check"/>
-              <D1ListItem label="Action Two" icon="check"/>
+              <D1ListItem label="Action One" icon="check" role="menuitem" tabindex="0"/>
+              <D1ListItem label="Action Two" icon="check" role="menuitem" tabindex="0"/>
             </template>
           </D1ListMenu>
         </DemoBox>
@@ -107,12 +117,15 @@ const checkExposeState = (): void => {
                 icon="lock_open"
                 icon-trailing="keyboard_arrow_right"
                 :icon-turn="open.value"
+                role=""
+                tabindex="0"
                 tag="button"
+                type="button"
               />
             </template>
             <template #list>
-              <D1ListItem label="Visible Item 1" icon="visibility"/>
-              <D1ListItem label="Visible Item 2" icon="layers"/>
+              <D1ListItem label="Visible Item 1" icon="visibility" role="menuitem" tabindex="0"/>
+              <D1ListItem label="Visible Item 2" icon="layers" role="menuitem" tabindex="0"/>
             </template>
           </D1ListMenu>
         </DemoBox>
@@ -129,12 +142,15 @@ const checkExposeState = (): void => {
                   icon="swap_vert"
                   icon-trailing="keyboard_arrow_down"
                   :icon-turn="open.value"
+                  role=""
+                  tabindex="0"
                   tag="button"
+                  type="button"
                 />
               </template>
               <template #list>
-                <D1ListItem label="Top Option"/>
-                <D1ListItem label="Bottom Option"/>
+                <D1ListItem label="Top Option" role="menuitem" tabindex="0"/>
+                <D1ListItem label="Bottom Option" role="menuitem" tabindex="0"/>
               </template>
             </D1ListMenu>
           </DemoBox>
@@ -148,12 +164,15 @@ const checkExposeState = (): void => {
                   icon="swap_horiz"
                   icon-trailing="keyboard_arrow_right"
                   :icon-turn="open.value"
+                  role=""
+                  tabindex="0"
                   tag="button"
+                  type="button"
                 />
               </template>
               <template #list>
-                <D1ListItem label="Side Option A"/>
-                <D1ListItem label="Side Option B"/>
+                <D1ListItem label="Side Option A" role="menuitem" tabindex="0"/>
+                <D1ListItem label="Side Option B" role="menuitem" tabindex="0"/>
               </template>
             </D1ListMenu>
           </DemoBox>
@@ -170,12 +189,15 @@ const checkExposeState = (): void => {
                 icon="horizontal_rule"
                 icon-trailing="keyboard_arrow_right"
                 :icon-turn="open.value"
+                role=""
+                tabindex="0"
                 tag="button"
+                type="button"
               />
             </template>
             <template #list>
-              <D1ListItem label="Divider Item 1"/>
-              <D1ListItem label="Divider Item 2"/>
+              <D1ListItem label="Divider Item 1" role="menuitem" tabindex="0"/>
+              <D1ListItem label="Divider Item 2" role="menuitem" tabindex="0"/>
             </template>
           </D1ListMenu>
 
@@ -187,11 +209,13 @@ const checkExposeState = (): void => {
                 icon="block"
                 icon-trailing="keyboard_arrow_right"
                 disabled
+                role=""
                 tag="button"
+                type="button"
               />
             </template>
             <template #list>
-              <D1ListItem label="Unreachable Item"/>
+              <D1ListItem label="Unreachable Item" role="menuitem" tabindex="-1"/>
             </template>
           </D1ListMenu>
         </DemoBox>
@@ -210,12 +234,15 @@ const checkExposeState = (): void => {
                   icon="push_pin"
                   icon-trailing="keyboard_arrow_right"
                   :icon-turn="open.value"
+                  role=""
+                  tabindex="0"
                   tag="button"
+                  type="button"
                 />
               </template>
               <template #list>
-                <D1ListItem label="Keeps open on item click"/>
-                <D1ListItem label="Kept in DOM after first open"/>
+                <D1ListItem label="Keeps open on item click" role="menuitem" tabindex="0"/>
+                <D1ListItem label="Kept in DOM after first open" role="menuitem" tabindex="0"/>
               </template>
             </D1ListMenu>
           </DemoBox>
@@ -230,12 +257,15 @@ const checkExposeState = (): void => {
                   icon="center_focus_weak"
                   icon-trailing="keyboard_arrow_right"
                   :icon-turn="open.value"
+                  role=""
+                  tabindex="0"
                   tag="button"
+                  type="button"
                 />
               </template>
               <template #list>
-                <D1ListItem label="Focus Return Disabled 1"/>
-                <D1ListItem label="Focus Return Disabled 2"/>
+                <D1ListItem label="Focus Return Disabled 1" role="menuitem" tabindex="0"/>
+                <D1ListItem label="Focus Return Disabled 2" role="menuitem" tabindex="0"/>
               </template>
             </D1ListMenu>
           </DemoBox>
@@ -250,12 +280,15 @@ const checkExposeState = (): void => {
                   icon="lock"
                   icon-trailing="keyboard_arrow_right"
                   :icon-turn="open.value"
+                  role=""
+                  tabindex="0"
                   tag="button"
+                  type="button"
                 />
               </template>
               <template #list>
-                <D1ListItem label="Click outside keeps menu open"/>
-                <D1ListItem label="Use trigger to close"/>
+                <D1ListItem label="Click outside keeps menu open" role="menuitem" tabindex="0"/>
+                <D1ListItem label="Use trigger to close" role="menuitem" tabindex="0"/>
               </template>
             </D1ListMenu>
           </DemoBox>
@@ -272,11 +305,14 @@ const checkExposeState = (): void => {
                 icon="account_tree"
                 icon-trailing="keyboard_arrow_right"
                 :icon-turn="open.value"
+                role=""
+                tabindex="0"
                 tag="button"
+                type="button"
               />
             </template>
             <template #list>
-              <D1ListItem label="Root Action" icon="bolt"/>
+              <D1ListItem label="Root Action" icon="bolt" role="menuitem" tabindex="0"/>
               <D1ListMenu axis="x">
                 <template #head="{ open: subOpen, binds: subBinds }">
                   <D1ListItem
@@ -285,12 +321,15 @@ const checkExposeState = (): void => {
                     icon="subdirectory_arrow_right"
                     icon-trailing="keyboard_arrow_right"
                     :icon-turn="subOpen.value"
+                    role="menuitem"
+                    tabindex="0"
                     tag="button"
+                    type="button"
                   />
                 </template>
                 <template #list>
-                  <D1ListItem label="Submenu Item A" icon="label"/>
-                  <D1ListItem label="Submenu Item B" icon="label"/>
+                  <D1ListItem label="Submenu Item A" icon="label" role="menuitem" tabindex="0"/>
+                  <D1ListItem label="Submenu Item B" icon="label" role="menuitem" tabindex="0"/>
                 </template>
               </D1ListMenu>
             </template>
@@ -306,12 +345,13 @@ const checkExposeState = (): void => {
                 v-bind="binds"
                 label="Accessible Menu Trigger"
                 :caption="open.value ? 'Expanded' : 'Collapsed'"
-                aria-label="Accessible file options menu"
                 icon="accessibility_new"
                 icon-trailing="keyboard_arrow_right"
                 :icon-turn="open.value"
+                role=""
                 tag="button"
                 tabindex="0"
+                type="button"
               />
             </template>
             <template #list>
@@ -337,12 +377,15 @@ const checkExposeState = (): void => {
                 icon="notifications"
                 icon-trailing="keyboard_arrow_right"
                 :icon-turn="open.value"
+                role=""
+                tabindex="0"
                 tag="button"
+                type="button"
               />
             </template>
             <template #list>
-              <D1ListItem label="Event Option 1"/>
-              <D1ListItem label="Event Option 2"/>
+              <D1ListItem label="Event Option 1" role="menuitem" tabindex="0"/>
+              <D1ListItem label="Event Option 2" role="menuitem" tabindex="0"/>
             </template>
           </D1ListMenu>
         </DemoBox>
@@ -368,12 +411,15 @@ const checkExposeState = (): void => {
                 icon="code"
                 icon-trailing="keyboard_arrow_right"
                 :icon-turn="open.value"
+                role=""
+                tabindex="0"
                 tag="button"
+                type="button"
               />
             </template>
             <template #list>
-              <D1ListItem label="Expose Item 1"/>
-              <D1ListItem label="Expose Item 2"/>
+              <D1ListItem label="Expose Item 1" role="menuitem" tabindex="0"/>
+              <D1ListItem label="Expose Item 2" role="menuitem" tabindex="0"/>
             </template>
           </D1ListMenu>
         </DemoBox>
@@ -388,7 +434,10 @@ const checkExposeState = (): void => {
                   v-bind="binds"
                   label="Empty List Slot"
                   icon="inbox"
+                  role=""
+                  tabindex="0"
                   tag="button"
+                  type="button"
                 />
               </template>
               <template #list/>
@@ -403,13 +452,16 @@ const checkExposeState = (): void => {
                     v-bind="binds"
                     label="Narrow Container Menu (240px) with Long Wrapping Text"
                     icon="view_column"
+                    role=""
+                    tabindex="0"
                     tag="button"
+                    type="button"
                   />
                 </template>
                 <template #list>
-                  <D1ListItem label="Học tiếng Việt / Привет мир 🚀🔥✨"/>
-                  <D1ListItem :label="unbrokenText"/>
-                  <D1ListItem :label="xssPayload"/>
+                  <D1ListItem label="Học tiếng Việt / Привет мир 🚀🔥✨" role="menuitem" tabindex="0"/>
+                  <D1ListItem :label="unbrokenText" role="menuitem" tabindex="0"/>
+                  <D1ListItem :label="xssPayload" role="menuitem" tabindex="0"/>
                 </template>
               </D1ListMenu>
             </div>
@@ -434,12 +486,15 @@ const checkExposeState = (): void => {
                 label="Lifecycle Managed Menu"
                 :caption="open.value ? 'Open' : 'Closed'"
                 icon="autorenew"
+                role=""
+                tabindex="0"
                 tag="button"
+                type="button"
               />
             </template>
             <template #list>
-              <D1ListItem label="Mounted Item A"/>
-              <D1ListItem label="Mounted Item B"/>
+              <D1ListItem label="Mounted Item A" role="menuitem" tabindex="0"/>
+              <D1ListItem label="Mounted Item B" role="menuitem" tabindex="0"/>
             </template>
           </D1ListMenu>
         </DemoBox>

@@ -25,12 +25,54 @@ describe('MenuLanguageInclude', () => {
       showSearch: true
     })
 
-    props.menuLanguageAttrs = { showSearch: true }
+    props.menuLanguageAttrs = { showSearch: true, disabled: true }
     props.disabled = false
     expect(include.binds.value.disabled).toBe(false)
+    expect(include.binds.value.showSearch).toBe(true)
 
+    props.menuLanguageAttrs = { showSearch: true, disabled: false }
     props.disabled = true
     expect(include.binds.value.disabled).toBe(true)
+
+    props.menuLanguageAttrs = { showSearch: true, disabled: undefined }
+    props.disabled = false
+    expect(include.binds.value.disabled).toBe(false)
+  })
+
+  it('should enforce extra > direct props > menuLanguageAttrs priority and ignore undefined overrides', () => {
+    const props = reactive<MenuLanguagePropsInclude<MenuLanguageProps>>({
+      disabled: false,
+      menuLanguageAttrs: {
+        disabled: true,
+        showSearch: true
+      }
+    })
+    const extra = reactive<Partial<MenuLanguageProps>>({
+      disabled: undefined
+    })
+
+    const include = new MenuLanguageInclude(props, naming, undefined, () => extra)
+    expect(include.binds.value.disabled).toBe(false)
+    expect(include.binds.value.showSearch).toBe(true)
+
+    extra.disabled = true
+    expect(include.binds.value.disabled).toBe(true)
+
+    extra.disabled = false
+    props.disabled = true
+    expect(include.binds.value.disabled).toBe(false)
+  })
+
+  it('should bind element ref only when hasInitElement is enabled', () => {
+    class NoRefMenuLanguageInclude extends MenuLanguageInclude {
+      protected override readonly hasInitElement = false
+    }
+
+    const withRef = new MenuLanguageInclude({ disabled: false }, naming)
+    const withoutRef = new NoRefMenuLanguageInclude({ disabled: false }, naming)
+
+    expect('ref' in withRef.binds.value).toBe(true)
+    expect('ref' in withoutRef.binds.value).toBe(false)
   })
 
   it('should support getter props via ComponentIncludeProps and omit disabled when undefined', () => {

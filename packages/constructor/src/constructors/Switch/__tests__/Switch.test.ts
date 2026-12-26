@@ -569,4 +569,125 @@ describe('Switch (integration)', () => {
     expect(input.checked).toBe(true)
     expect(exposed.getValue()).toBe(true)
   })
+
+  it('should handle chained user toggles with a parent v-model feedback loop and loading transitions', async () => {
+    const model = ref<boolean>(false)
+    const loading = ref<boolean>(false)
+    const emittedUpdates: boolean[] = []
+    let exposed!: SwitchExpose
+
+    const propDefinitions: ComponentObjectPropsOptions = {
+      label: { type: [String, Number] },
+      modelValue: { type: Boolean },
+      value: { type: Boolean },
+      valueVariant: { type: [Number, String, Boolean] },
+      valueVariantHide: { type: [Number, String, Boolean] },
+      loading: { type: [Boolean, Object] },
+      block: { type: Boolean },
+      itemCenter: { type: Boolean }
+    }
+
+    for (const [key, defaultValue] of Object.entries(defaultsSwitch)) {
+      const existing = propDefinitions[key]
+
+      if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
+        propDefinitions[key] = {
+          ...existing,
+          default: defaultValue
+        }
+      }
+    }
+
+    const ControlledSwitch = defineComponent({
+      name: 'ControlledSwitch',
+      props: propDefinitions,
+      emits: ['update:modelValue', 'update:value', 'input', 'inputLite', 'change', 'changeLite', 'focus', 'blur', 'update:selected', 'update:modelSelected'],
+      setup(componentProps, { emit }) {
+        const design = new SwitchDesign<
+          SwitchComponents,
+          SwitchExpose,
+          SwitchClasses,
+          SwitchProps
+        >(
+          'd1.switch',
+          componentProps as SwitchProps,
+          {
+            emits: ((type: keyof SwitchEmits, ...args: unknown[]) => {
+              emit(type, ...args)
+            }) as (type: keyof SwitchEmits, ...args: unknown[]) => void,
+            classes: computed<ConstrClasses>(() => ({
+              main: { 'd1-switch': true }
+            })),
+            components: {
+              image: MockImage,
+              fieldMessage: RealFieldMessage,
+              progress: RealProgress,
+              ripple: RealRipple
+            }
+          }
+        )
+
+        exposed = design.expose()
+        return design.render()
+      }
+    })
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const app = createApp(defineComponent({
+      setup() {
+        return () => h(ControlledSwitch, {
+          'label': 'Feedback loop',
+          'modelValue': model.value,
+          'loading': loading.value,
+          'onUpdate:modelValue': (nextValue: boolean) => {
+            emittedUpdates.push(nextValue)
+            model.value = nextValue
+          }
+        })
+      }
+    }))
+    app.mount(container)
+    mountedCleanups.push(() => {
+      app.unmount()
+      container.remove()
+    })
+
+    const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
+    expect(input.getAttribute('role')).toBe('switch')
+    expect(input.checked).toBe(false)
+
+    // Toggle on
+    input.checked = true
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(model.value).toBe(true)
+    expect(input.checked).toBe(true)
+
+    // Block while loading
+    loading.value = true
+    await nextTick()
+    expect(input.getAttribute('aria-disabled')).toBe('true')
+    input.checked = false
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(model.value).toBe(true)
+    expect(input.checked).toBe(true)
+
+    // Re-enable and toggle off
+    loading.value = false
+    await nextTick()
+    expect(input.hasAttribute('aria-disabled')).toBe(false)
+    input.checked = false
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+    expect(model.value).toBe(false)
+    expect(input.checked).toBe(false)
+
+    // Programmatic set + clear
+    exposed.setValue(true)
+    await nextTick()
+    expect(model.value).toBe(true)
+    expect(emittedUpdates).toEqual([true, false, true])
+  })
 })

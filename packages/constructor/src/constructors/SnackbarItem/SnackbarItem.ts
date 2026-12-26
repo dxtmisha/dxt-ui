@@ -73,7 +73,7 @@ export class SnackbarItem extends DesignLogicAbstract<
         this.props,
         this.naming,
         this.components,
-        { align: 'left' } as ActionsProps,
+        { align: 'left' } satisfies Partial<ActionsProps>,
         undefined,
         this.emits
       ]
@@ -109,13 +109,13 @@ export class SnackbarItem extends DesignLogicAbstract<
     },
     buttonClose: {
       item: ButtonInclude,
-      canCreate: () => Boolean(this.props.closeButton && this.props.iconClose),
+      canCreate: () => Boolean(this.props.closeButton && isFilled(this.props.iconClose)),
       parameters: () => [
         undefined,
         this.naming,
         this.components,
         () => (
-          this.props.closeButton
+          this.props.closeButton && isFilled(this.props.iconClose)
             ? {
                 icon: this.props.iconClose,
                 class: this.naming.getSubClass('close'),
@@ -222,11 +222,15 @@ export class SnackbarItem extends DesignLogicAbstract<
     let live = this.props.ariaLive
 
     if (this.props.error) {
-      role ??= 'alert'
-      live ??= 'assertive'
+      if (!role) {
+        role = 'alert'
+        live ??= 'assertive'
+      }
     } else if (this.props.success) {
-      role ??= 'status'
-      live ??= 'polite'
+      if (!role) {
+        role = 'status'
+        live ??= 'polite'
+      }
     }
 
     return {

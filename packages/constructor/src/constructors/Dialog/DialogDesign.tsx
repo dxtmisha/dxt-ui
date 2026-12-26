@@ -38,72 +38,6 @@ export class DialogDesign<
     typeof Dialog
   > {
   /**
-   * Creates an instance of the dialog logic class.
-   *
-   * Создаёт экземпляр класса логики диалогового окна.
-   * @param ItemConstructor dialog logic class / класс логики диалогового окна
-   * @returns Dialog instance / экземпляр Dialog
-   */
-  protected initItem(ItemConstructor: typeof Dialog = Dialog): Dialog {
-    return new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
-  }
-
-  /**
-   * Improvement of the obtained list of classes.
-   *
-   * Доработка полученного списка классов.
-   * @returns class object / объект классов
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: {},
-      ...{
-        // :classes [!] System label / Системная метка
-        title: this.naming.getSubClass('title'),
-        header: this.naming.getSubClass('header'),
-        information: this.naming.getSubClass('information'),
-        icon: this.naming.getSubClass('icon'),
-        label: this.naming.getSubClass('label'),
-        description: this.naming.getSubClass('description'),
-        body: this.naming.getSubClass('body'),
-        footer: this.naming.getSubClass('footer')
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * A method for rendering.
-   *
-   * Метод для рендеринга.
-   * @returns array of VNodes / массив VNode
-   */
-  protected initRender(): VNode[] {
-    return this.item.i('window').render(
-      {
-        control: this.renderControl,
-        title: this.renderTitle,
-        default: this.renderContent,
-        footer: this.renderFooter
-      },
-      mergeProps(
-        this.getAttrs(),
-        {
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      )
-    )
-  }
-
-  /**
    * Render for the body layer.
    *
    * Рендер для слоя тела.
@@ -143,5 +77,71 @@ export class DialogDesign<
     }
 
     return []
+  }
+
+  /**
+   * Improvement of the obtained list of classes.
+   *
+   * Доработка полученного списка классов.
+   * @returns class object / объект классов
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: {},
+      ...{
+        // :classes [!] System label / Системная метка
+        title: this.naming.getSubClass('title'),
+        header: this.naming.getSubClass('header'),
+        information: this.naming.getSubClass('information'),
+        icon: this.naming.getSubClass('icon'),
+        label: this.naming.getSubClass('label'),
+        description: this.naming.getSubClass('description'),
+        body: this.naming.getSubClass('body'),
+        footer: this.naming.getSubClass('footer')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Creates an instance of the dialog logic class.
+   *
+   * Создаёт экземпляр класса логики диалогового окна.
+   * @param ItemConstructor dialog logic class / класс логики диалогового окна
+   * @returns Dialog instance / экземпляр Dialog
+   */
+  protected initItem(ItemConstructor: typeof Dialog = Dialog): Dialog {
+    return new ItemConstructor(
+      this.props,
+      this.element,
+      this.naming,
+      this.components,
+      this.slots,
+      this.emits
+    )
+  }
+
+  /**
+   * A method for rendering.
+   *
+   * Метод для рендеринга.
+   * @returns array of VNodes / массив VNode
+   */
+  protected initRender(): VNode[] {
+    return this.item.i('window').render(
+      {
+        control: this.renderControl,
+        title: this.renderTitle,
+        default: this.renderContent,
+        footer: this.renderFooter
+      },
+      mergeProps(
+        this.getAttrs(),
+        {
+          class: this.classes?.value.main,
+          style: this.styles?.value
+        }
+      )
+    )
   }
 }

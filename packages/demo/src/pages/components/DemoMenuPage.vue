@@ -273,6 +273,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 1"
             v-model:selected="selectedRecord"
             :list="recordItems"
             is-selected-by-value
@@ -287,6 +288,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 2"
             v-model:selected="selectedCustomKey"
             :list="customKeyItems"
             key-label="title"
@@ -317,6 +319,7 @@ const readExposeState = (): void => {
       <D1Group label="Selection Styles & Max Limit">
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 3"
             v-model:selected="selectedNone"
             :list="menuItems"
             selection-style="none"
@@ -332,6 +335,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 4"
             v-model:selected="selectedCheckmark"
             :list="menuItems"
             selection-style="checkmark"
@@ -347,6 +351,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 5"
             v-model:selected="selectedRadio"
             :list="menuItems"
             selection-style="radio"
@@ -362,6 +367,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 6"
             v-model:selected="selectedCheckbox"
             :list="menuItems"
             selection-style="checkbox"
@@ -377,6 +383,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 7"
             v-model:selected="selectedMultiMax"
             :list="menuItems"
             :max="2"
@@ -406,6 +413,7 @@ const readExposeState = (): void => {
       <D1Group label="Search, Filtering & Highlight">
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 8"
             v-model:selected="selectedSearch"
             :list="largeItems"
             show-search
@@ -422,6 +430,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 9"
             v-model:selected="selectedHighlight"
             :list="highlightItems"
             highlight="exam"
@@ -517,6 +526,7 @@ const readExposeState = (): void => {
       <D1Group label="States: Disabled, autoClose, persistent & inDom">
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 10"
             :list="menuItems"
             disabled
           >
@@ -530,6 +540,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 11"
             v-model:selected="selectedAutoClose"
             :list="menuItems"
             is-selected-by-value
@@ -545,6 +556,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 12"
             v-model:selected="selectedPersistent"
             :list="menuItems"
             is-selected-by-value
@@ -560,6 +572,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 13"
             v-model:selected="selectedInDom"
             :list="menuItems"
             is-selected-by-value
@@ -575,6 +588,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 14"
             :list="menuItems"
             disable-focus-return
           >
@@ -598,6 +612,7 @@ const readExposeState = (): void => {
       <D1Group label="Offset, Lite Threshold & Embedded">
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 15"
             v-model:selected="selectedIndent"
             :list="menuItems"
             is-selected-by-value
@@ -613,6 +628,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 16"
             v-model:selected="selectedLite"
             :list="largeItems"
             :lite-threshold="4"
@@ -630,6 +646,7 @@ const readExposeState = (): void => {
 
         <DemoBox>
           <D1Menu
+            aria-label="Demo menu 17"
             v-model:selected="selectedEmbedded"
             :list="menuItems"
             is-selected-by-value
@@ -648,6 +665,7 @@ const readExposeState = (): void => {
       <D1Group label="Large Lists (Plain, Icons & Pictures)">
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 18"
             v-model:selected="selectedLargePlain"
             :list="largePlainItems"
             is-selected-by-value
@@ -664,6 +682,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 19"
             v-model:selected="selectedLargeIcons"
             :list="largeIconItems"
             is-selected-by-value
@@ -680,6 +699,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 20"
             v-model:selected="selectedLargePictures"
             :list="largePictureItems"
             is-selected-by-value
@@ -696,6 +716,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 21"
             v-model:selected="selectedLargeMixed512"
             :list="largeMixed512Items"
             :lazy="false"
@@ -713,6 +734,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 22"
             v-model:selected="selectedLargeMixed512Lazy"
             :list="largeMixed512Items"
             is-selected-by-value
@@ -729,6 +751,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 23"
             v-model:selected="selectedLargeMixed512LazyCustom"
             :list="largeMixed512Items"
             lazy-margin="128px 0px"
@@ -747,6 +770,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 24"
             v-model:selected="selectedLargeMixed512NoLite"
             :list="largeMixed512Items"
             :lite-threshold="0"
@@ -765,6 +789,7 @@ const readExposeState = (): void => {
           </D1Menu>
 
           <D1Menu
+            aria-label="Demo menu 25"
             v-model:selected="selectedLargeMixed512NoLiteLazy"
             :list="largeMixed512Items"
             :lite-threshold="0"
@@ -797,6 +822,7 @@ const readExposeState = (): void => {
       <D1Group label="AJAX Loading & Cache">
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 26"
             v-model:selected="selectedAjax"
             :ajax="loadMenuData"
             cache
@@ -821,6 +847,7 @@ const readExposeState = (): void => {
       <D1Group label="Slots & Slot Click">
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 27"
             v-model:selected="selectedSlots"
             :list="menuItems"
             is-selected-by-value
@@ -871,6 +898,7 @@ const readExposeState = (): void => {
         </DemoFlex>
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 28"
             v-model:selected="selectedNavigation"
             :list="navigationItems"
             :step="step"
@@ -913,6 +941,7 @@ const readExposeState = (): void => {
         </DemoFlex>
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 29"
             ref="menuExposeReference"
             v-model:selected="selectedExpose"
             :list="menuItems"
@@ -945,17 +974,18 @@ const readExposeState = (): void => {
       <D1Group label="Accessibility (A11y)">
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 30"
             :list="menuItems"
             role-list="listbox"
             role-item="option"
             tag="button"
-            :menu-attrs="{ 'data-demo-a11y': 'true' }"
+            data-demo-a11y="true"
           >
             <template #control="{ binds, open }">
               <D1Button
                 v-bind="binds"
                 :label="`Accessible Listbox Menu (${open.value ? 'expanded' : 'collapsed'})`"
-                aria-label="Accessible menu trigger supporting Enter, Space, and ArrowDown"
+                :aria-label="`Accessible Listbox Menu (${open.value ? 'expanded' : 'collapsed'}) supporting Enter, Space, and ArrowDown`"
                 outline
               />
             </template>
@@ -966,7 +996,7 @@ const readExposeState = (): void => {
       <!-- Boundary & Edge Cases -->
       <D1Group label="Boundary & Edge Cases">
         <DemoFlex>
-          <D1Menu :list="[]">
+          <D1Menu :list="[]" aria-label="Demo menu 31">
             <template #control="{ binds }">
               <D1Button
                 v-bind="binds"
@@ -979,6 +1009,7 @@ const readExposeState = (): void => {
         <DemoBox>
           <div class="demo-menu-page__narrow">
             <D1Menu
+              aria-label="Demo menu 32"
               v-model:selected="selectedBoundary"
               :list="boundaryItems"
               is-selected-by-value
@@ -1002,6 +1033,7 @@ const readExposeState = (): void => {
         </DemoFlex>
         <DemoFlex>
           <D1Menu
+            aria-label="Demo menu 33"
             v-if="isLifecycleMounted"
             :list="menuItems"
           >

@@ -32,11 +32,6 @@ export class ListSearch extends DesignLifecycleDelayAbstract {
   /** Current search string / Текущая строка поиска */
   readonly highlight = computed<string | undefined>(() => this.item.value ?? this.props.highlight)
 
-  /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
-  override readonly onUnmounted = (): void => {
-    this.stopTimeout()
-  }
-
   /**
    * Checks if search is enabled.
    *
@@ -44,7 +39,7 @@ export class ListSearch extends DesignLifecycleDelayAbstract {
    * @returns true if search is enabled, false otherwise / true, если поиск включен, иначе false
    */
   is(): boolean {
-    return Boolean(this.highlight.value)
+    return Boolean(this.highlight.value?.trim())
   }
 
   /**
@@ -82,6 +77,11 @@ export class ListSearch extends DesignLifecycleDelayAbstract {
     this.stopTimeout()
     this.set()
     return this
+  }
+
+  /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
+  override readonly onUnmounted = (): void => {
+    this.stopTimeout()
   }
 
   /**

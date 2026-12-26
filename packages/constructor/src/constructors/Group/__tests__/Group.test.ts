@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, h, nextTick, reactive } from 'vue'
 import type { ConstrClasses } from '@dxtmisha/functional'
@@ -205,5 +206,61 @@ describe('Group (integrated component)', () => {
     expect(root.querySelector('.slot-default')?.textContent).toBe('Slot Content')
     expect(root.getAttribute('aria-labelledby')).toBeTruthy()
     expect(root.getAttribute('aria-describedby')).toBeTruthy()
+  })
+
+  it('should render numeric 0 across headline, label, caption, and description and escape XSS in all fields', async () => {
+    const state = reactive<GroupProps>({
+      ...defaultsGroup,
+      headline: 0,
+      label: 0,
+      caption: 0,
+      description: 0
+    })
+
+    const InnerGroup = defineComponent({
+      setup() {
+        const classes = computed<ConstrClasses>(() => ({ main: { 'd1-group': true } }))
+        const design = new GroupDesign<GroupComponents, GroupExpose, GroupClasses, GroupPropsBasic>(
+          'd1.group',
+          state,
+          {
+            classes,
+            components: {
+              header: RealHeaderComponent
+            }
+          }
+        )
+        return design.render()
+      }
+    })
+
+    const container = document.createElement('div')
+    const app = createApp(InnerGroup)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+
+    const root = container.querySelector('.d1-group')
+    expect(root).not.toBeNull()
+    expect(root?.querySelector('.d1-group__headline')?.textContent).toBe('0')
+    expect(root?.querySelector('.d1-header__label')?.textContent).toBe('0')
+    expect(root?.querySelector('.d1-header__caption')?.textContent).toBe('0')
+    expect(root?.querySelector('.d1-group__description')?.textContent).toBe('0')
+
+    state.headline = '<img src=x onerror=alert(1)>'
+    state.label = '<b>Label</b>'
+    state.description = '<script>window.__xss=1</script>'
+    state.tag = 'section'
+    state.tagHeader = 'h3'
+    await nextTick()
+
+    const updatedRoot = container.querySelector('.d1-group')
+    expect(updatedRoot?.tagName).toBe('SECTION')
+    expect(updatedRoot?.querySelector('.d1-header__label')?.tagName).toBe('H3')
+    expect(updatedRoot?.querySelector('.d1-group__headline')?.textContent).toBe('<img src=x onerror=alert(1)>')
+    expect(updatedRoot?.querySelector('.d1-header__label')?.textContent).toBe('<b>Label</b>')
+    expect(updatedRoot?.querySelector('.d1-group__description')?.textContent).toBe('<script>window.__xss=1</script>')
+    expect(updatedRoot?.querySelector('img')).toBeNull()
+    expect(updatedRoot?.querySelector('b')).toBeNull()
+    expect(updatedRoot?.querySelector('script')).toBeNull()
   })
 })

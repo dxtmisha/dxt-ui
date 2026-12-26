@@ -1,6 +1,7 @@
 // ai-none
 
-import type { ConstrBind } from '@dxtmisha/functional'
+import { mergeProps } from 'vue'
+import { type ConstrBind, isObjectNotArray } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 
@@ -39,8 +40,16 @@ export class DropzoneInclude extends ComponentIncludeAbstract<
    */
   protected override toBinds(): Partial<ConstrBind<DropzonePropsBasic>> {
     const props = this.getProps()
+    const extra = this.getExtra()
     const binds: Partial<ConstrBind<DropzonePropsBasic>> = {
       ...super.toBinds()
+    }
+
+    if (
+      isObjectNotArray(extra?.inputAttrs)
+      && isObjectNotArray(props.dropzoneAttrs?.inputAttrs)
+    ) {
+      binds.inputAttrs = mergeProps(extra.inputAttrs, props.dropzoneAttrs.inputAttrs)
     }
 
     if (props.dropzoneLabel !== undefined) {

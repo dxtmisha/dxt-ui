@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, h, nextTick, reactive, type Ref } from 'vue'
 import type { ConstrClasses } from '@dxtmisha/functional'
@@ -183,6 +185,50 @@ describe('NavigationRailItemDesign', () => {
     expect(container.querySelector('.d1-navigationRailItem__contextLine .mock-badge')?.textContent).toBe('9')
   })
 
+  it('should skip context and contextLine wrappers when badge component is not registered', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    cleanups.push(() => container.remove())
+
+    const props = reactive<NavigationRailItemProps>({
+      badge: '9',
+      icon: 'inbox',
+      label: 'Inbox'
+    })
+
+    const Component = defineComponent({
+      setup() {
+        const classesToken = computed<ConstrClasses>(() => ({
+          main: { 'd1-navigationRailItem': true }
+        }))
+
+        const design = new NavigationRailItemDesign<
+          NavigationRailItemComponents,
+          NavigationRailItemExpose,
+          NavigationRailItemClasses,
+          NavigationRailItemProps
+        >('d1.navigationRailItem', props, {
+          classes: classesToken,
+          components: {
+            icon: MockIcon
+          }
+        })
+
+        return design.render()
+      }
+    })
+
+    const app = createApp(Component)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+
+    await nextTick()
+    expect(container.querySelector('.d1-navigationRailItem__context')).toBeNull()
+    expect(container.querySelector('.d1-navigationRailItem__contextLine')).toBeNull()
+    expect(container.querySelector('.mock-icon')).not.toBeNull()
+    expect(container.querySelector('.d1-navigationRailItem__label')?.textContent).toBe('Inbox')
+  })
+
   it('should merge external class, style, and onClick handlers and support ItemConstructor DI override', async () => {
     const container = document.createElement('div')
     document.body.appendChild(container)
@@ -252,5 +298,11 @@ describe('NavigationRailItemDesign', () => {
     expect(externalClick).toHaveBeenCalledTimes(1)
     expect(emitClick).toHaveBeenCalledWith('click', expect.any(Object), expect.any(Object))
     expect(emitClick).toHaveBeenCalledWith('clickLite', expect.any(Object))
+  })
+
+  it('should uncap max-width on icon-anchored badges in style.scss', () => {
+    const styleSource = readFileSync(resolve(__dirname, '../style.scss'), 'utf8')
+
+    expect(styleSource).toMatch(/&__context\s*>\s*&__badge\s*\{[^}]*max-width:\s*none/s)
   })
 })

@@ -34,8 +34,10 @@ export class TableFlexHeaderItem extends TableHeaderItem {
 
   /**
    * Computed HTML attributes and bindings for the main element.
+   * Maps spans to `data-colspan` / `data-rowspan`, preserves `data-sticky-top`, and omits native `scope` for flex header cells.
    *
    * Вычисляемые HTML-атрибуты и привязки для главного элемента.
+   * Переносит объединения в `data-colspan` / `data-rowspan`, сохраняет `data-sticky-top` и опускает нативный `scope` для флекс-заголовков.
    * @returns HTML attributes and bindings object / объект HTML-атрибутов и привязок
    */
   override get binds(): ConstrBind {
@@ -44,6 +46,7 @@ export class TableFlexHeaderItem extends TableHeaderItem {
       'data-rowspan': this.props.rowspan,
       'data-index': this.props.index,
       'data-value': this.props.value,
+      'data-sticky-top': this.props.stickyTop ? 'active' : undefined,
       'key': this.props.keyItem,
       ...this.aria
     })

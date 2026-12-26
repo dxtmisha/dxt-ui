@@ -7,15 +7,13 @@ import {
 
 import { NavigationRailItem } from './NavigationRailItem'
 
-import {
-  type NavigationRailItemPropsBasic
-} from './props'
-import {
-  type NavigationRailItemClasses,
-  type NavigationRailItemComponents,
-  type NavigationRailItemEmits,
-  type NavigationRailItemExpose,
-  type NavigationRailItemSlots
+import type { NavigationRailItemPropsBasic } from './props'
+import type {
+  NavigationRailItemClasses,
+  NavigationRailItemComponents,
+  NavigationRailItemEmits,
+  NavigationRailItemExpose,
+  NavigationRailItemSlots
 } from './types'
 
 /**
@@ -41,7 +39,9 @@ export class NavigationRailItemDesign<
   protected readonly item: NavigationRailItem
 
   /**
-   * Constructor
+   * Constructor.
+   *
+   * Конструктор.
    * @param name class name / название класса
    * @param props properties / свойства
    * @param options list of additional parameters / список дополнительных параметров
@@ -152,7 +152,10 @@ export class NavigationRailItemDesign<
    * @returns array of virtual nodes / массив виртуальных узлов
    */
   readonly renderContext = (): VNode[] => {
-    if (this.item.callInstance('badge', item => item.is, false)) {
+    if (
+      this.components?.is('badge')
+      && this.item.callInstance('badge', item => item.is, false)
+    ) {
       if (this.item.callInstance('icon', item => item.isIcon(), false)) {
         return [
           h('div', this.getKeyClass('context'), [

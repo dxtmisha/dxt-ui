@@ -103,13 +103,14 @@ export class DropzoneFiles extends DesignLifecycleAbstract {
    * @param event DOM event / DOM-событие
    */
   set(files?: FileList, event?: Event): void {
-    const isChanged = this.item.value !== files
+    const rawFiles = files ? toRaw(files) : undefined
+    const isChanged = this.item.value !== rawFiles
 
-    this.item.value = files
+    this.item.value = rawFiles
     this.emit(event)
 
     if (isChanged) {
-      this.model?.().emit(files)
+      this.model?.().emit(rawFiles)
     }
   }
 

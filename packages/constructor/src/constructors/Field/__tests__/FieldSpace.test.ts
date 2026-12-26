@@ -70,5 +70,15 @@ describe('FieldSpace', () => {
       expect(new FieldSpace({ value: null }, createEmptyElement).value).toBe('')
       expect(new FieldSpace({ value: undefined }, createEmptyElement).value).toBe('')
     })
+
+    it('should prefer spaceValue over raw value when inputElement is absent', () => {
+      const createEmptyElement = () => ({
+        inputElement: ref(undefined)
+      }) as unknown as FieldElement
+
+      expect(new FieldSpace({ value: 'option1', spaceValue: 'First Option' }, createEmptyElement).value).toBe('First Option')
+      expect(new FieldSpace({ value: 'option1', spaceValue: '' }, createEmptyElement).value).toBe('')
+      expect(new FieldSpace({ value: 'option1', spaceValue: undefined }, createEmptyElement).value).toBe('option1')
+    })
   })
 })

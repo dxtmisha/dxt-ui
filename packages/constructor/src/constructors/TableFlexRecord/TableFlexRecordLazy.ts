@@ -11,8 +11,10 @@ import {
   type ConstrStyles,
   DesignLifecycleAbstract,
   type DesignName,
+  isArray,
   isNumber,
   isObjectNotArray,
+  isString,
   useLazyItemByMarginRef
 } from '@dxtmisha/functional'
 
@@ -54,16 +56,27 @@ export class TableFlexRecordLazy extends DesignLifecycleAbstract {
     }
 
     const record = props?.item
+    const columns = props?.columns
 
-    if (!isObjectNotArray(record)) {
+    if (!isObjectNotArray(record) || !isArray(columns)) {
       return false
     }
 
-    return Boolean(props?.columns?.some((column) => {
+    return columns.some((column) => {
+      if (
+        !(column in record)
+        || !Object.hasOwn(record, column)
+      ) {
+        return false
+      }
+
       const cell = record[column]
 
-      return isObjectNotArray(cell) && Boolean(cell.stickyTop)
-    }))
+      return isObjectNotArray(cell)
+        && ('stickyTop' in cell)
+        && Object.hasOwn(cell, 'stickyTop')
+        && Boolean(cell.stickyTop)
+    })
   }
 
   /** Lazy item tracking instance / Экземпляр отслеживания ленивого элемента */
@@ -125,12 +138,21 @@ export class TableFlexRecordLazy extends DesignLifecycleAbstract {
    */
   get classes(): ConstrClassObject {
     const isLazy = this.isLazy()
-    const isVisible = this.is()
+
+    if (!isLazy) {
+      return {
+        [this.naming.getStatusClass('lazy')]: false,
+        [this.naming.getStatusClass('lazy', 'visible')]: false,
+        [this.naming.getStatusClass('lazy', 'hidden')]: false
+      }
+    }
+
+    const isVisible = !this.isMounted.value || this.visible.value
 
     return {
-      [this.naming.getStatusClass('lazy')]: isLazy,
-      [this.naming.getStatusClass('lazy', 'visible')]: isLazy && isVisible,
-      [this.naming.getStatusClass('lazy', 'hidden')]: isLazy && !isVisible
+      [this.naming.getStatusClass('lazy')]: true,
+      [this.naming.getStatusClass('lazy', 'visible')]: isVisible,
+      [this.naming.getStatusClass('lazy', 'hidden')]: !isVisible
     }
   }
 
@@ -229,7 +251,11 @@ export class TableFlexRecordLazy extends DesignLifecycleAbstract {
         : undefined
     }
 
-    const normalizedHeight = String(defaultHeight).trim()
+    if (!isString(defaultHeight)) {
+      return undefined
+    }
+
+    const normalizedHeight = defaultHeight.trim()
 
     if (!normalizedHeight) {
       return undefined
@@ -238,7 +264,7 @@ export class TableFlexRecordLazy extends DesignLifecycleAbstract {
     if (isNumber(normalizedHeight)) {
       const numericHeight = Number(normalizedHeight)
 
-      return numericHeight >= 0
+      return Number.isFinite(numericHeight) && numericHeight >= 0
         ? `${numericHeight}px`
         : undefined
     }

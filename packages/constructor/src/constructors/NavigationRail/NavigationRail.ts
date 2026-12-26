@@ -63,7 +63,7 @@ export class NavigationRail extends DesignLogicAbstract<
   protected override readonly constructorItems: ConstrItems<NavigationRailConstructors> = {
     control: {
       item: ListControl,
-      conditions: () => Boolean(this.props.control && !this.props.disabled),
+      conditions: () => ListControl.is(this.props as ListProps),
       canCreate: () => !this.props.disabled,
       parameters: () => [
         this.props as ListProps,
@@ -87,13 +87,14 @@ export class NavigationRail extends DesignLogicAbstract<
     },
     enabled: {
       item: EnabledInclude,
+      canCreate: () => Boolean(this.props.disabled),
       parameters: () => [this.props]
     },
     event: {
       item: EventClickInclude,
       parameters: () => [
         undefined,
-        () => this.i('enabled'),
+        () => this.callInstance('enabled', item => item),
         this.emits
       ]
     },
@@ -117,6 +118,21 @@ export class NavigationRail extends DesignLogicAbstract<
     }
   }
 
+  /** Computed binding properties for list items / Вычисляемые привязочные свойства для элементов списка */
+  protected readonly itemBinds = computed<ConstrBind<ListDataItem>>(() => {
+    return mergeProps(
+      {
+        tag: this.props.tag,
+        divider: this.props.divider,
+        ...EventClickInclude.getForwardBinds(this.i('event'))
+      },
+      this.props.itemAttrs ?? {},
+      {
+        listId: this.id
+      }
+    ) as ConstrBind<ListDataItem>
+  })
+
   /**
    * Computed ARIA attributes for the navigation rail container.
    *
@@ -126,7 +142,7 @@ export class NavigationRail extends DesignLogicAbstract<
   get aria(): AriaList {
     return {
       ...AriaStaticInclude.role(this.props.role),
-      ...(this.props.ariaMultiselectable !== undefined
+      ...(this.props.ariaMultiselectable !== undefined && this.isMultiselectableAllowed()
         ? AriaStaticInclude.multiselectable(this.props.ariaMultiselectable)
         : {}),
       ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
@@ -156,37 +172,6 @@ export class NavigationRail extends DesignLogicAbstract<
     return this.i('data').fullData.value
   }
 
-  /** Computed binding properties for list items / Вычисляемые привязочные свойства для элементов списка */
-  protected readonly itemBinds = computed<ConstrBind<ListDataItem>>(() => {
-    return mergeProps(
-      {
-        tag: this.props.tag,
-        divider: this.props.divider,
-        ...EventClickInclude.getForwardBinds(this.i('event'))
-      },
-      this.props.itemAttrs ?? {},
-      {
-        listId: this.id
-      }
-    ) as ConstrBind<ListDataItem>
-  })
-
-  /** Mount lifecycle hook preparing selected item / Хук монтирования для подготовки выбранного элемента */
-  protected override readonly onMounted = async (): Promise<void> => {
-    if (this.props.control && !this.props.disabled) {
-      await nextTick()
-
-      if (!this.isDestroyed) {
-        this.i('go').preparationBySelected()
-      }
-    }
-  }
-
-  /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
-  protected override readonly onUnmounted = (): void => {
-    this.isDestroyed = true
-  }
-
   /**
    * Returns information about the opening status of a group item.
    *
@@ -214,45 +199,15 @@ export class NavigationRail extends DesignLogicAbstract<
     item: ConstrBind<ListDataItem>
   ): ConstrBind<ListDataItem> {
     const itemOverrides: Partial<ConstrBind<ListDataItem>> = {
-      'key': item.value,
+      'key': item.index ?? item.value,
+      ...this.getItemRole(item, this.props.itemAttrs),
       'data-item': true
     }
 
-    if (this.props.roleItem !== undefined) {
-      itemOverrides.role = this.props.roleItem
-    }
-
-    if (this.props.disabled) {
-      itemOverrides.disabled = true
-    }
-
     return mergeProps(
       this.itemBinds.value,
       item,
-      itemOverrides
-    ) as ConstrBind<ListDataItem>
-  }
-
-  /**
-   * Gets binding properties for a menu item in the list.
-   *
-   * Получает привязочные свойства для элемента меню в списке.
-   * @param item list item data / данные элемента списка
-   * @returns binding properties object / объект свойств привязки
-   */
-  getItemMenu(
-    item: ConstrBind<ListDataItem>
-  ): ConstrBind<ListDataItem> {
-    const menuOverrides: Partial<ConstrBind<ListDataItem>> = {
-      key: item.value,
-      class: this.naming.getSubClass('menu')
-    }
-
-    return mergeProps(
-      this.itemBinds.value,
-      this.props.itemMenuAttrs ?? {},
-      item,
-      this.withDisabled(menuOverrides)
+      this.withDisabled(itemOverrides)
     ) as ConstrBind<ListDataItem>
   }
 
@@ -273,7 +228,48 @@ export class NavigationRail extends DesignLogicAbstract<
     return this.getItemManagement(
       item,
       open,
-      inMenu ? this.props.iconArrowRight : undefined
+      inMenu ? this.props.iconArrowRight : undefined,
+      inMenu
+    )
+  }
+
+  /**
+   * Gets binding properties for a menu item in the list.
+   *
+   * Получает привязочные свойства для элемента меню в списке.
+   * @param item list item data / данные элемента списка
+   * @returns binding properties object / объект свойств привязки
+   */
+  getItemMenu(
+    item: ConstrBind<ListDataItem>
+  ): ConstrBind<ListDataItem> {
+    const menuOverrides: Partial<ConstrBind<ListDataItem>> = {
+      'key': item.index ?? item.value,
+      'class': this.naming.getSubClass('menu'),
+      ...this.getItemMenuRole(item, this.props.itemMenuAttrs),
+      'data-item': true
+    }
+
+    return mergeProps(
+      this.itemBinds.value,
+      this.props.itemMenuAttrs ?? {},
+      item,
+      this.withDisabled(menuOverrides)
+    ) as ConstrBind<ListDataItem>
+  }
+
+  /**
+   * Determines whether the current root role permits `aria-multiselectable` under WAI-ARIA 1.2.
+   *
+   * Определяет, допускает ли текущая корневая роль атрибут `aria-multiselectable` по WAI-ARIA 1.2.
+   * @returns true for listbox/grid/tree/treegrid roles / true для ролей listbox/grid/tree/treegrid
+   */
+  protected isMultiselectableAllowed(): boolean {
+    return (
+      this.props.role === 'listbox'
+      || this.props.role === 'grid'
+      || this.props.role === 'tree'
+      || this.props.role === 'treegrid'
     )
   }
 
@@ -284,18 +280,21 @@ export class NavigationRail extends DesignLogicAbstract<
    * @param item list item data / данные элемента списка
    * @param open whether the item is open / открыт ли элемент
    * @param iconTrailing optional trailing icon / необязательная завершающая иконка
+   * @param inMenu whether the menu is nested inside another menu / находится ли меню внутри другого меню
    * @returns binding properties for management item / привязочные свойства элемента управления
    */
   protected getItemManagement(
     item: ConstrBind<ListDataItem>,
     open: boolean,
-    iconTrailing?: NavigationRailProps['iconArrowRight']
+    iconTrailing?: NavigationRailProps['iconArrowRight'],
+    inMenu: boolean = false
   ): ConstrBind<ListDataItem> {
     const managementOverrides: Partial<ConstrBind<ListDataItem>> = {
       'class': this.naming.getSubClass('management'),
-      'focus': item.index === this.i('focus').focus.value,
+      'focus': item.index !== undefined && item.index === this.i('focus').focus.value,
       'selectedChild': this.isOpenGroup(item),
       open,
+      ...this.getItemManagementRole(item, inMenu),
       'data-status': open ? 'open' : 'close',
       'selectionStyle': 'none'
     }
@@ -310,6 +309,108 @@ export class NavigationRail extends DesignLogicAbstract<
       item,
       this.withDisabled(managementOverrides)
     ) as ConstrBind<ListDataItem>
+  }
+
+  /**
+   * Returns the ARIA role binding for a menu management trigger item.
+   *
+   * Возвращает привязку ARIA-роли для элемента-триггера управления меню.
+   * @param item list item data / данные элемента списка
+   * @param inMenu whether the menu is nested inside another menu / находится ли меню внутри другого меню
+   * @returns role binding object / объект привязки роли
+   */
+  protected getItemManagementRole(
+    item: ConstrBind<ListDataItem>,
+    inMenu: boolean
+  ): { role?: string } {
+    if (
+      inMenu
+      || this.props.role === 'menu'
+      || this.props.role === 'menubar'
+    ) {
+      return this.getItemMenuRole(item, this.props.itemManagementAttrs)
+    }
+
+    if (
+      this.props.role === 'navigation'
+      && item.role === undefined
+      && this.props.itemManagementAttrs?.role === undefined
+      && (this.props.roleItem === undefined || this.props.roleItem === 'option')
+    ) {
+      return { role: 'button' }
+    }
+
+    return this.getItemRole(item, this.props.itemManagementAttrs)
+  }
+
+  /**
+   * Returns the ARIA role binding for items inside a `ListMenu` (`role="menu"`) popup.
+   * Prevents leaking `NavigationItem`'s default `role="option"` into a `role="menu"` container.
+   *
+   * Возвращает привязку ARIA-роли для элементов внутри всплывающего меню `ListMenu` (`role="menu"`).
+   * Предотвращает утечку роли `option` по умолчанию из `NavigationItem` в контейнер `role="menu"`.
+   * @param item list item data / данные элемента списка
+   * @param extraAttrs additional item attributes / дополнительные атрибуты элемента
+   * @returns role binding object / объект привязки роли
+   */
+  protected getItemMenuRole(
+    item: ConstrBind<ListDataItem>,
+    extraAttrs?: { role?: unknown }
+  ): { role?: string } {
+    if (item.role !== undefined || extraAttrs?.role !== undefined) {
+      return {}
+    }
+
+    if (this.props.roleItem !== undefined && this.props.roleItem !== 'option') {
+      return { role: this.props.roleItem }
+    }
+
+    return { role: 'menuitem' }
+  }
+
+  /**
+   * Returns the fallback `roleItem` binding when neither the item nor its extra attributes define an explicit role.
+   *
+   * Возвращает резервную привязку `roleItem`, если ни элемент, ни дополнительные атрибуты не задают явную роль.
+   * @param item list item data / данные элемента списка
+   * @param extraAttrs additional item attributes / дополнительные атрибуты элемента
+   * @returns role binding object / объект привязки роли
+   */
+  protected getItemRole(
+    item: ConstrBind<ListDataItem>,
+    extraAttrs?: { role?: unknown }
+  ): { role?: string } {
+    if (item.role !== undefined || extraAttrs?.role !== undefined) {
+      return {}
+    }
+
+    if (this.props.roleItem !== undefined) {
+      return { role: this.props.roleItem }
+    }
+
+    if (this.props.role === 'menu' || this.props.role === 'menubar') {
+      return { role: 'menuitem' }
+    }
+
+    return {}
+  }
+
+  /** Mount lifecycle hook preparing selected item / Хук монтирования для подготовки выбранного элемента */
+  protected override readonly onMounted = async (): Promise<void> => {
+    this.isDestroyed = false
+
+    if (ListControl.is(this.props as ListProps)) {
+      await nextTick()
+
+      if (!this.isDestroyed && ListControl.is(this.props as ListProps)) {
+        this.i('go').preparationBySelected()
+      }
+    }
+  }
+
+  /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
+  protected override readonly onUnmounted = (): void => {
+    this.isDestroyed = true
   }
 
   /**

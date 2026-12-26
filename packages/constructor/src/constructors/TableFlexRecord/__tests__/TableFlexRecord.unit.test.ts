@@ -76,6 +76,23 @@ describe('TableFlexRecord (Logic Orchestrator)', () => {
         expect(record.styles).toEqual({})
         expect(record.isRender()).toBe(true)
         expect(record.hasInstance('lazy')).toBe(false)
+
+        // Footer rows and stickyTop rows must also never instantiate lazy
+        props.isHeader = false
+        props.isFoot = true
+        expect(record.isRender()).toBe(true)
+        expect(record.hasInstance('lazy')).toBe(false)
+
+        props.isFoot = false
+        props.stickyTop = true
+        expect(record.isRender()).toBe(true)
+        expect(record.hasInstance('lazy')).toBe(false)
+
+        props.stickyTop = false
+        props.columns = ['name']
+        props.item = { name: { label: 'Pinned', stickyTop: true } }
+        expect(record.isRender()).toBe(true)
+        expect(record.hasInstance('lazy')).toBe(false)
       })
 
       scope.stop()
@@ -103,6 +120,16 @@ describe('TableFlexRecord (Logic Orchestrator)', () => {
         expect(record.styles).toEqual({
           '--d1-tableFlexRecord-sys-minHeight': '44px'
         })
+
+        // Once instantiated, callInstance still invokes the existing instance after lazy becomes false
+        props.lazy = false
+        expect(record.classes).toEqual({
+          'd1-tableFlexRecord--lazy': false,
+          'd1-tableFlexRecord--lazy--visible': false,
+          'd1-tableFlexRecord--lazy--hidden': false
+        })
+        expect(record.styles).toEqual({})
+        expect(record.isRender()).toBe(true)
       })
 
       scope.stop()
@@ -155,9 +182,8 @@ describe('TableFlexRecord (Logic Orchestrator)', () => {
       scope.run(() => {
         const record = new TableFlexRecord(props, element, naming)
         expect(record.aria).toEqual({ role: 'row' })
-        expect(record.binds).toEqual({
-          'data-key': undefined,
-          'role': 'row'
+        expect(record.binds).toStrictEqual({
+          role: 'row'
         })
 
         props.disabled = false

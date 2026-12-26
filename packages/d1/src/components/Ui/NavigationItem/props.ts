@@ -50,6 +50,7 @@ export type NavigationItemProps = NavigationItemPropsBasic<
  */
 export const defaults: Record<never, never> = {
   ...defaultsNavigationItem,
+  iconCheckbox: 'check',
   ...{
     // :default [!] System label / Системная метка
     iconAlign: 'edge',

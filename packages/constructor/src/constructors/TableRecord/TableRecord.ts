@@ -3,6 +3,7 @@ import {
   type ConstrBind,
   type ConstrItems,
   DesignLogicAbstract,
+  getObjectNoUndefined,
   isObjectNotArray,
   isString,
   type SortColumnItem
@@ -31,6 +32,11 @@ export type TableRecordConstructors = {
  *
  * Общая логика конструктора записи таблицы (TableRecord).
  * Обеспечивает ленивую координацию рендеринга ячеек таблицы, ячеек шапки, привязок строки и ARIA-атрибутов.
+ * @template E root HTML element type / тип корневого HTML-элемента
+ * @template COMP sub-components map type / тип карты субкомпонентов
+ * @template SLOTS component slots type / тип слотов компонента
+ * @template P component properties type / тип свойств компонента
+ * @template CONSTRUCTORS dependency constructors map type / тип карты конструкторов зависимостей
  */
 export abstract class TableRecordAbstract<
   E extends HTMLElement = HTMLElement,
@@ -93,7 +99,7 @@ export abstract class TableRecordAbstract<
    */
   get binds(): ConstrBind {
     return {
-      'data-key': this.key,
+      ...getObjectNoUndefined({ 'data-key': this.key }),
       ...this.aria
     }
   }
@@ -168,9 +174,15 @@ export abstract class TableRecordAbstract<
     const cellKey = rowKey !== undefined ? `${rowKey}__${index}` : index
 
     if (this.isHeaderColumn(index)) {
-      const scope = this.props.isHeader
-        ? 'col'
-        : (!this.props.isFoot ? 'row' : undefined)
+      const cell = this.getCell(index)
+      const hasExplicitScope = isObjectNotArray(cell)
+        && Object.hasOwn(cell, 'scope')
+        && cell.scope !== undefined
+      const scope = hasExplicitScope
+        ? undefined
+        : this.props.isHeader
+          ? 'col'
+          : (!this.props.isFoot ? 'row' : undefined)
 
       return this.callInstance(
         'tableHeaderItem',
@@ -190,6 +202,26 @@ export abstract class TableRecordAbstract<
   }
 
   /**
+   * Safely reads an own cell value from the row data object.
+   *
+   * Безопасно читает собственное значение ячейки из объекта данных строки.
+   * @param index column index / индекс колонки
+   * @returns cell value or undefined / значение ячейки или undefined
+   */
+  protected getCell(index: string): unknown {
+    const record = this.props.item
+
+    if (
+      isObjectNotArray(record)
+      && Object.hasOwn(record, index)
+    ) {
+      return record[index]
+    }
+
+    return undefined
+  }
+
+  /**
    * Checks whether the column should be rendered as a header cell.
    *
    * Проверяет, должна ли колонка рендериться как ячейка-заголовок.
@@ -201,18 +233,9 @@ export abstract class TableRecordAbstract<
       return true
     }
 
-    const record = this.props.item
+    const cell = this.getCell(index)
 
-    if (
-      isObjectNotArray(record)
-      && Object.hasOwn(record, index)
-    ) {
-      const cell = record[index]
-
-      return isObjectNotArray(cell) && Boolean(cell.isHeader)
-    }
-
-    return false
+    return isObjectNotArray(cell) && Boolean(cell.isHeader)
   }
 
   /**

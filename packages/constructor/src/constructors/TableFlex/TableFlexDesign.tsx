@@ -1,3 +1,4 @@
+import { h, mergeProps, type VNode } from 'vue'
 import { type ConstrOptions } from '@dxtmisha/functional'
 
 import { TableDesign } from '../Table'
@@ -50,6 +51,36 @@ export class TableFlexDesign<
       props,
       options,
       ItemConstructor
+    )
+  }
+
+  /**
+   * Renders the flex table element with accessible caption ID and role bindings.
+   *
+   * Рендерит элемент флекс-таблицы с доступной привязкой идентификатора и роли подписи.
+   * @returns rendered table virtual node / виртуальный узел таблицы
+   */
+  override readonly renderTable = (): VNode => {
+    return h(
+      this.item.tag,
+      mergeProps(
+        this.item.binds,
+        {
+          ref: this.element,
+          class: this.classes?.value.table
+        }
+      ),
+      [
+        ...this.item.callInstanceArray(
+          'caption',
+          item => item.render(undefined, { key: 'caption', ...this.item.captionBinds })
+        ),
+        ...this.renderColgroup(),
+        ...this.renderBody(),
+        ...this.renderHeader(),
+        ...this.renderItems(),
+        ...this.renderFoot()
+      ]
     )
   }
 

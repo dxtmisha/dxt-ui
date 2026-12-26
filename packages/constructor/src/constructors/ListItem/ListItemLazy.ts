@@ -123,12 +123,16 @@ export class ListItemLazy extends DesignLifecycleAbstract {
    * Stops active observer registration and status watcher.
    *
    * Останавливает активную регистрацию наблюдателя и наблюдатель статуса.
+   * @param resetHeight whether to clear cached height / нужно ли сбрасывать кэшированную высоту
    */
-  protected reset(): void {
+  protected reset(resetHeight: boolean = true): void {
     this.stopStatusWatch?.()
     this.stopStatusWatch = undefined
 
-    this.lazyHeight?.()?.reset()
+    if (resetHeight) {
+      this.lazyHeight?.()?.reset()
+    }
+
     this.lazyItem?.removeLazyItem()
     this.lazyItem = undefined
   }
@@ -139,9 +143,10 @@ export class ListItemLazy extends DesignLifecycleAbstract {
    * Синхронизирует регистрацию наблюдателя с текущими свойствами.
    */
   protected update(): void {
-    this.reset()
+    const isLazy = ListItemLazy.is(this.props)
+    this.reset(!isLazy)
 
-    if (!ListItemLazy.is(this.props)) {
+    if (!isLazy) {
       this.visible.value = true
       return
     }

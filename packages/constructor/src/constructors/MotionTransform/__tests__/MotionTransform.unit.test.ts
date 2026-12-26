@@ -309,4 +309,75 @@ describe('MotionTransform (Unit)', () => {
 
     scope.stop()
   })
+
+  it('should support custom roleHead and roleBody while preserving defaults', () => {
+    const scope = effectScope()
+    const element = ref(document.createElement('div'))
+    const naming = new DesignName('test-motion')
+
+    const optionTransform = scope.run(() => new InspectableMotionTransform(
+      {
+        clickOpen: true,
+        roleHead: 'option',
+        roleBody: 'none',
+        ariaLabelledby: 'title-id'
+      },
+      element,
+      naming
+    ))!
+
+    expect(optionTransform.bindsHead.role).toBe('option')
+    expect(optionTransform.bindsHead['aria-expanded']).toBeUndefined()
+    expect(optionTransform.bindsBody).toEqual({
+      key: 'body',
+      id: optionTransform.i('element').idBody,
+      role: 'none'
+    })
+
+    const menuItemTransform = scope.run(() => new InspectableMotionTransform(
+      {
+        clickOpen: true,
+        roleHead: 'menuitem',
+        roleBody: 'presentation'
+      },
+      element,
+      naming
+    ))!
+
+    expect(menuItemTransform.bindsHead.role).toBe('menuitem')
+    expect(menuItemTransform.bindsHead['aria-expanded']).toBe('false')
+    expect(menuItemTransform.bindsBody.role).toBe('presentation')
+    expect(menuItemTransform.bindsBody['aria-modal']).toBeUndefined()
+
+    scope.stop()
+  })
+
+  it('should omit dangling aria-controls while collapsed without inDom and ignore Escape for planeAlways inline sections', async () => {
+    const scope = effectScope()
+    const element = ref(document.createElement('div'))
+    const naming = new DesignName('test-motion')
+
+    const transform = scope.run(() => new InspectableMotionTransform(
+      {
+        clickOpen: true,
+        adaptive: 'planeAlways',
+        open: false,
+        inDom: false
+      },
+      element,
+      naming
+    ))!
+
+    expect(transform.slotData.binds['aria-controls']).toBeUndefined()
+
+    transform.i('state').open.value = true
+    await nextTick()
+    expect(transform.slotData.binds['aria-controls']).toBe(transform.i('element').idBody)
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await nextTick()
+    expect(transform.i('state').open.value).toBe(true)
+
+    scope.stop()
+  })
 })

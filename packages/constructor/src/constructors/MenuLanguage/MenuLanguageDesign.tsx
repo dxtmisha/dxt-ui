@@ -17,6 +17,10 @@ import type {
  *
  * Класс-конструктор дизайна для компонента MenuLanguage.
  * Связывает логику MenuLanguage, настраивает слоты, классы, стили и определяет функцию рендеринга.
+ * @template COMP components map type / тип карты подключаемых компонентов
+ * @template EXPOSE exposed API type / тип экспортируемого API
+ * @template CLASSES classes map type / тип карты классов
+ * @template P component properties type / тип свойств компонента
  */
 export class MenuLanguageDesign<
   COMP extends MenuLanguageComponents,

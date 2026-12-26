@@ -38,7 +38,7 @@ import { WindowStyles } from './WindowStyles'
 import { WindowVerification } from './WindowVerification'
 
 import type { WindowControlItem } from './basicTypes'
-import type { WindowPropsBasic } from './props'
+import type { WindowProps, WindowPropsBasic } from './props'
 import type { WindowComponents, WindowEmits, WindowSlots } from './types'
 
 /** Window dependency constructors type / Тип конструкторов зависимостей Window */
@@ -356,9 +356,11 @@ export class Window extends DesignLogicAbstract<
    * @returns element binding attributes / атрибуты привязки элемента
    */
   get binds(): ConstrBind {
+    const id = this.i('classesData').getId()
     const props: ConstrBind = {
       'key': 'main',
-      'data-window': this.i('classesData').getId(),
+      'id': id,
+      'data-window': id,
       'onTransitionend': this.i('event').onTransition
     }
 
@@ -368,6 +370,16 @@ export class Window extends DesignLogicAbstract<
 
     if (isStaticMode) {
       return props
+    }
+
+    if (
+      this.props.role === 'presentation'
+      || this.props.role === 'none'
+    ) {
+      return {
+        ...props,
+        ...AriaStaticInclude.role(this.props.role)
+      }
     }
 
     const isModal = this.props.inert !== false
@@ -420,6 +432,7 @@ export class Window extends DesignLogicAbstract<
     return this.props.role === 'menu'
       || this.props.role === 'menuitemcheckbox'
       || this.props.role === 'menuitemradio'
+      || (this.props as WindowProps).adaptive === 'menu'
   }
 
   /**

@@ -1,26 +1,35 @@
-import type { ConstrBind } from '@dxtmisha/functional'
+import { type ConstrBind, getElementId } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { CaptionInclude } from '../../classes/CaptionInclude'
 import { Table } from '../Table'
 
 import type { AriaList } from '../../types/ariaTypes'
 
 /**
  * Class representing a flex table constructor (TableFlex).
- * Coordinates flex table rendering, ARIA table role, and div-based tag overrides, inheriting logic from Table.
+ * Coordinates flex table rendering, ARIA table/caption semantics, and div-based tag overrides, inheriting logic from Table.
  *
  * Класс, представляющий конструктор флекс-таблицы (TableFlex).
- * Координирует рендеринг флекс-таблицы, ARIA-роль таблицы и переопределения тегов на div, наследуя логику Table.
+ * Координирует рендеринг флекс-таблицы, ARIA-семантику таблицы/подписи и переопределения тегов на div, наследуя логику Table.
  */
 export class TableFlex extends Table {
+  /** Unique element ID for linking the caption to the flex table / Уникальный идентификатор элемента для связи подписи с флекс-таблицей */
+  protected readonly captionElementId: string = getElementId()
+
   /**
    * Computed ARIA attributes for the flex table element.
+   * Links `aria-labelledby` to the caption element when a non-decorative caption is present.
    *
    * Вычисляемые ARIA-атрибуты для элемента флекс-таблицы.
+   * Связывает `aria-labelledby` с элементом подписи при наличии недекоративной подписи.
    * @returns ARIA attributes object / объект ARIA-атрибутов
    */
   get aria(): AriaList {
-    return AriaStaticInclude.role('table')
+    return {
+      ...AriaStaticInclude.role('table'),
+      ...AriaStaticInclude.labelledby(this.captionId)
+    }
   }
 
   /**
@@ -57,6 +66,44 @@ export class TableFlex extends Table {
       ...super.bindsSection,
       ...this.ariaSection
     }
+  }
+
+  /**
+   * Computed HTML attributes and ARIA role for the flex table caption element.
+   * Returns an empty object when no caption is present or when `captionDecorative` is enabled.
+   *
+   * Вычисляемые HTML-атрибуты и ARIA-роль для элемента подписи флекс-таблицы.
+   * Возвращает пустой объект, если подпись отсутствует или включён режим `captionDecorative`.
+   * @returns caption attributes and bindings object / объект атрибутов и привязок подписи
+   */
+  get captionBinds(): ConstrBind {
+    const captionId = this.captionId
+
+    if (!captionId) {
+      return {}
+    }
+
+    return {
+      id: captionId,
+      ...AriaStaticInclude.role('caption')
+    }
+  }
+
+  /**
+   * Returns the caption element ID when a non-decorative caption is rendered.
+   *
+   * Возвращает идентификатор элемента подписи, если отображается недекоративная подпись.
+   * @returns caption element ID or undefined / идентификатор элемента подписи или undefined
+   */
+  get captionId(): string | undefined {
+    if (
+      CaptionInclude.is(this.props, this.slots)
+      && !this.props.captionDecorative
+    ) {
+      return this.captionElementId
+    }
+
+    return undefined
   }
 
   /**

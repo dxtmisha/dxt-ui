@@ -34,7 +34,7 @@ export type SelectPropsBasic<
     hideList?: boolean
     /** Whether to show the search input/ Показывать ли поле поиска */
     showSearch?: boolean
-    /** Whether to enabled filtering mode/ Включен ли режим фильтрации */
+    /** Whether to enable filtering mode/ Включен ли режим фильтрации */
     filterMode?: boolean
 
     /** Icon for the down arrow/ Иконка для стрелки вниз */

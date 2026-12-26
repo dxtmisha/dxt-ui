@@ -217,14 +217,31 @@ describe('MenuChipDesign', () => {
       expect(container.querySelector('.mock-chip')?.textContent).toBe('Tag')
       unmount()
     })
+
+    it('should omit empty separator and keep selected value when icon is an empty object', () => {
+      const { container, unmount } = mountMenuChipDesign({
+        label: 'Status',
+        labelSeparator: '',
+        hideLabelValue: false,
+        hideValueIcon: true,
+        icon: {},
+        value: 'active'
+      })
+
+      expect(container.querySelector('.d1-menuChip__label')?.textContent).toBe('Status')
+      expect(container.querySelector('.d1-menuChip__separator')).toBeNull()
+      expect(container.querySelector('.d1-menuChip__selected')?.textContent).toBe('Tag active')
+      unmount()
+    })
   })
 
-  describe('Disabled Chip Rendering, Custom Default Slot, Root Attrs, and Hidden Input', () => {
+  describe('Disabled Chip Rendering, Custom Default Slot, Root Attrs, Expose, and Hidden Input', () => {
     it('should render disabled trigger chip even without icon and preserve root attrs + hidden input', () => {
-      const { container, unmount } = mountMenuChipDesign(
+      const { container, getExposed, unmount } = mountMenuChipDesign(
         {
           label: 'Disabled Chip',
           disabled: true,
+          form: 'filterForm',
           name: 'tagFilter',
           value: 'archived'
         },
@@ -241,10 +258,62 @@ describe('MenuChipDesign', () => {
       expect(chip).not.toBeNull()
       expect(chip.disabled).toBe(true)
       expect(chip.textContent).toBe('Tag archived')
+      expect(hiddenInput.disabled).toBe(true)
+      expect(hiddenInput.getAttribute('form')).toBe('filterForm')
       expect(hiddenInput.name).toBe('tagFilter')
       expect(hiddenInput.value).toBe('archived')
+      expect(getExposed().elementHtml?.value).toBe(hiddenInput)
+      expect(typeof getExposed().getOpen).toBe('function')
+      expect(typeof getExposed().setValue).toBe('function')
+      expect(typeof getExposed().checkValidity).toBe('function')
+      expect(typeof getExposed().toFocus).toBe('function')
 
       unmount()
+    })
+
+    it('should expose initClasses subclasses for label, separator, and selected', () => {
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      mountedContainers.push(container)
+
+      class InspectMenuChipDesign extends MenuChipDesign<
+        MenuChipComponents,
+        MenuChipExpose,
+        MenuChipClasses,
+        MenuChipProps
+      > {
+        getClasses(): Partial<MenuChipClasses> {
+          return this.initClasses()
+        }
+      }
+
+      let classes: Partial<MenuChipClasses> | undefined
+      const app = createApp(defineComponent({
+        setup() {
+          const design = new InspectMenuChipDesign(
+            'd1.menuChip',
+            reactive<MenuChipProps>({ ...defaultsMenuChip }),
+            {
+              components: {
+                chip: MockChip,
+                menu: MockMenu
+              }
+            }
+          )
+
+          classes = design.getClasses()
+          return () => h('div')
+        }
+      }))
+
+      app.mount(container)
+      expect(classes).toEqual({
+        main: {},
+        label: 'd1-menuChip__label',
+        separator: 'd1-menuChip__separator',
+        selected: 'd1-menuChip__selected'
+      })
+      app.unmount()
     })
 
     it('should render custom #default slot and Menu slots when provided', () => {

@@ -28,7 +28,7 @@ const selectedMultiple = ref<ListSelectedList>(['en', 'vi'])
 const selectedModelSelected = ref<ListSelectedList>('de')
 const selectedMutation = ref<ListSelectedList>('en')
 
-const selectedCustomKeys = ref<ListSelectedList>('en-US')
+const selectedCustomKeys = ref<ListSelectedList>('en')
 const selectedSearchMode = ref<ListSelectedList>('ru')
 const selectedNoSearch = ref<ListSelectedList>('en')
 const selectedLiteThreshold = ref<ListSelectedList>('vi')
@@ -41,6 +41,8 @@ const ajaxRequestCount = ref<number>(0)
 
 const selectedEmbedded = ref<ListSelectedList>('en')
 const selectedStatic = ref<ListSelectedList>('vi')
+const selectedPhoneCode = ref<ListSelectedList>('vi')
+const selectedPhoneCodeEmbedded = ref<ListSelectedList>('ru')
 
 const selectedSlots = ref<ListSelectedList>('ja')
 const selectedAccessibility = ref<ListSelectedList>('vi')
@@ -129,6 +131,26 @@ const onMenuClickLite = (options: EventClickValue): void => {
 }
 
 /**
+ * Handles multiple selection clicks with a maximum of three languages.
+ *
+ * Обрабатывает клики множественного выбора с ограничением максимум три языка.
+ * @param options click payload options / параметры клика
+ */
+const onMultipleClickLite = (options: EventClickValue): void => {
+  const clickedValue = options.value
+  if (typeof clickedValue !== 'string') {
+    return
+  }
+
+  const currentList = Array.isArray(selectedMultiple.value) ? selectedMultiple.value : []
+  if (currentList.includes(clickedValue)) {
+    selectedMultiple.value = currentList.filter(item => item !== clickedValue)
+  } else if (currentList.length < 3) {
+    selectedMultiple.value = [...currentList, clickedValue]
+  }
+}
+
+/**
  * Handles updateValue events from D1MenuLanguage.
  *
  * Обрабатывает события updateValue от D1MenuLanguage.
@@ -169,7 +191,7 @@ const checkExposeState = (): void => {
     <D1Section description="Specialized menu for selecting languages with automatic flag, localized name, and native name loading">
       <D1Group label="Basic Usage (Default List)">
         <DemoFlex>
-          <D1MenuLanguage v-model:selected="selectedBasic">
+          <D1MenuLanguage v-model:selected="selectedBasic" aria-label="Language menu 1">
             <template #control="{ binds, selectedNames, open }">
               <D1Button
                 v-bind="binds"
@@ -205,6 +227,7 @@ const checkExposeState = (): void => {
         </DemoFlex>
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 2"
             v-model:selected="selectedCustom"
             :list="customLanguageList"
           >
@@ -231,6 +254,7 @@ const checkExposeState = (): void => {
         </DemoFlex>
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 3"
             v-model:selected="selectedLanguage"
             :list="['en', 'ru', 'vi', 'fr', 'de', 'es']"
             :language="currentLanguage"
@@ -251,6 +275,7 @@ const checkExposeState = (): void => {
       <D1Group label="Selection Modes (is-selected-by-value, v-model:model-selected & Multiple)">
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 4"
             v-model:selected="selectedByValue"
             :list="['en', 'fr', 'vi']"
             is-selected-by-value
@@ -266,6 +291,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 5"
             v-model:selected="selectedByKey"
             :list="['en', 'fr', 'vi']"
             :is-selected-by-value="false"
@@ -281,10 +307,12 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 6"
             v-model:selected="selectedMultiple"
             :list="['en', 'fr', 'vi', 'ru', 'ja']"
             :is-selected-by-value="false"
-            :menu-attrs="{ selectionStyle: 'checkbox', max: 3, roleList: 'listbox', roleItem: 'option' }"
+            :menu-attrs="{ autoClose: false, selectionStyle: 'checkbox', max: 3, roleList: 'listbox', roleItem: 'option' }"
+            @click-lite="onMultipleClickLite"
           >
             <template #control="{ binds, selectedNames }">
               <D1Button
@@ -297,6 +325,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 7"
             v-model:model-selected="selectedModelSelected"
             :list="['en', 'de', 'vi']"
             is-selected-by-value
@@ -325,6 +354,7 @@ const checkExposeState = (): void => {
         </DemoFlex>
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 8"
             v-model:selected="selectedMutation"
             :list="['en', 'vi', 'ja', 'fr']"
           >
@@ -344,14 +374,15 @@ const checkExposeState = (): void => {
       <D1Group label="Custom Keys, Search & Lite Mode (keyValue, keyLabel, search, lite, disable-focus-return)">
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 9"
             v-model:selected="selectedCustomKeys"
             :list="['en', 'vi', 'ru', 'fr']"
-            :menu-attrs="{ keyLabel: 'nationalLanguage', keyValue: 'standard' }"
+            :menu-attrs="{ keyLabel: 'description', keyValue: 'value' }"
           >
             <template #control="{ binds, selectedNames, selectedValues }">
               <D1Button
                 v-bind="binds"
-                :label="`Custom Keys (nationalLanguage/standard): ${selectedNames.value[0] || 'None'} (${selectedValues.value[0] || ''})`"
+                :label="`Custom Keys (description/value): ${selectedNames.value[0] || 'None'} (${selectedValues.value[0] || ''})`"
                 icon="label"
                 outline
               />
@@ -359,6 +390,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 10"
             v-model:selected="selectedSearchMode"
             :list="defaultEightLanguages"
             :highlight-length-start="2"
@@ -376,6 +408,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 11"
             v-model:selected="selectedNoSearch"
             :list="['en', 'fr', 'vi', 'ja']"
             :show-search="false"
@@ -391,6 +424,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 12"
             v-model:selected="selectedLiteThreshold"
             :list="defaultEightLanguages"
             :menu-attrs="{ liteThreshold: 4 }"
@@ -406,6 +440,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 13"
             v-model:selected="selectedLiteForced"
             :list="defaultEightLanguages"
             :menu-attrs="{ listAttrs: { lite: true } }"
@@ -421,6 +456,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 14"
             v-model:selected="selectedFocusReturn"
             :list="['en', 'fr', 'vi']"
             disable-focus-return
@@ -446,6 +482,7 @@ const checkExposeState = (): void => {
       <D1Group label="Disabled & Loading States">
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 15"
             v-model:selected="selectedDisabled"
             :list="['en', 'fr', 'vi']"
             disabled
@@ -460,6 +497,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 16"
             v-model:selected="selectedLoading"
             :list="['en', 'vi']"
             :menu-attrs="{ ajax: loadAsyncLanguages, cache: false }"
@@ -484,6 +522,7 @@ const checkExposeState = (): void => {
         <DemoFlex direction="column">
           <DemoBox>
             <D1MenuLanguage
+              aria-label="Language menu 17"
               v-model:selected="selectedEmbedded"
               :list="defaultEightLanguages"
               :menu-attrs="{ embedded: true, showSearch: true, filterMode: true, windowAttrs: { open: true } }"
@@ -493,6 +532,7 @@ const checkExposeState = (): void => {
 
           <DemoBox>
             <D1MenuLanguage
+              aria-label="Language menu 18"
               v-model:selected="selectedStatic"
               :list="['en', 'vi', 'ru', 'fr']"
               :menu-attrs="{ windowAttrs: { staticMode: true, adaptive: 'static' } }"
@@ -511,9 +551,44 @@ const checkExposeState = (): void => {
         </DemoFlex>
       </D1Group>
 
+      <D1Group label="Phone Code Display (show-phone-code)">
+        <DemoFlex direction="column">
+          <DemoFlex>
+            <D1MenuLanguage
+              aria-label="Language menu 19"
+              v-model:selected="selectedPhoneCode"
+              :list="['en', 'vi', 'ru', 'fr', 'de', 'ja']"
+              show-phone-code
+            >
+              <template #control="{ binds, selectedNames }">
+                <D1Button
+                  v-bind="binds"
+                  :label="`With Phone Code: ${selectedNames.value[0] || 'None'}`"
+                  icon="call"
+                  outline
+                />
+              </template>
+            </D1MenuLanguage>
+          </DemoFlex>
+          <DemoValue label="selectedPhoneCode" :value="selectedPhoneCode"/>
+
+          <DemoBox>
+            <D1MenuLanguage
+              aria-label="Language menu 20"
+              v-model:selected="selectedPhoneCodeEmbedded"
+              :list="['en', 'vi', 'ru', 'fr']"
+              :menu-attrs="{ embedded: true, showSearch: false, windowAttrs: { open: true } }"
+              show-phone-code
+            />
+          </DemoBox>
+          <DemoValue label="selectedPhoneCodeEmbedded" :value="selectedPhoneCodeEmbedded"/>
+        </DemoFlex>
+      </D1Group>
+
       <D1Group label="Slots & Scoped Bindings (control, title, contextTop, contextBottom, footer)">
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 21"
             v-model:selected="selectedSlots"
             :list="['en', 'vi', 'ja', 'fr']"
           >
@@ -571,6 +646,7 @@ const checkExposeState = (): void => {
       <D1Group label="Accessibility (WAI-ARIA & Keyboard Navigation)">
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 22"
             v-model:selected="selectedAccessibility"
             :list="['en', 'vi', 'fr', 'de', 'es']"
             :menu-attrs="{ roleList: 'listbox', roleItem: 'option', tag: 'button' }"
@@ -578,7 +654,7 @@ const checkExposeState = (): void => {
             <template #control="{ binds, selectedNames }">
               <D1Button
                 v-bind="binds"
-                aria-label="Accessible language selector supporting keyboard navigation"
+                :aria-label="`A11y Language: ${selectedNames.value[0] || 'None'} — supports keyboard navigation`"
                 :label="`A11y Language: ${selectedNames.value[0] || 'None'}`"
                 icon="accessibility_new"
                 primary
@@ -592,6 +668,7 @@ const checkExposeState = (): void => {
       <D1Group label="Boundary & Edge Cases (Empty, Nullish, Unknown Codes, Unicode, XSS, Narrow)">
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 23"
             v-model:selected="selectedBoundaryEmpty"
             :list="['en', 'vi', 'fr']"
           >
@@ -605,6 +682,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 24"
             v-model:selected="selectedBoundarySpaces"
             :list="['en', 'vi', 'fr']"
           >
@@ -618,6 +696,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 25"
             v-model:selected="selectedBoundaryNullish"
             :list="['en', 'vi', 'fr']"
           >
@@ -631,6 +710,7 @@ const checkExposeState = (): void => {
           </D1MenuLanguage>
 
           <D1MenuLanguage
+            aria-label="Language menu 26"
             v-model:selected="selectedBoundaryUnknown"
             :list="['zz', 'xx', 'en', 'vi']"
           >
@@ -643,7 +723,7 @@ const checkExposeState = (): void => {
             </template>
           </D1MenuLanguage>
 
-          <D1MenuLanguage :list="[]">
+          <D1MenuLanguage :list="[]" aria-label="Language menu 27">
             <template #control="{ binds }">
               <D1Button
                 v-bind="binds"
@@ -677,6 +757,7 @@ const checkExposeState = (): void => {
 
         <DemoBox class="demo-menu-language-page__narrow">
           <D1MenuLanguage
+            aria-label="Language menu 28"
             v-model:selected="selectedBoundaryNarrow"
             :list="['vi', 'en', 'fr', 'ru']"
             :menu-attrs="{
@@ -699,6 +780,7 @@ const checkExposeState = (): void => {
       <D1Group label="SSR & DOM Lifecycle (in-dom & Conditional Mount)">
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 29"
             v-model:selected="selectedInDom"
             :list="['en', 'vi', 'ja']"
             :menu-attrs="{ windowAttrs: { inDom: true } }"
@@ -720,6 +802,7 @@ const checkExposeState = (): void => {
           />
 
           <D1MenuLanguage
+            aria-label="Language menu 30"
             v-if="isLifecycleMounted"
             v-model:selected="selectedLifecycle"
             :list="['vi', 'en', 'fr']"
@@ -739,6 +822,7 @@ const checkExposeState = (): void => {
       <D1Group label="Events & Expose API">
         <DemoFlex>
           <D1MenuLanguage
+            aria-label="Language menu 31"
             ref="menuLanguageRef"
             :selected="selectedExpose"
             :list="['en', 'vi', 'fr', 'ru']"

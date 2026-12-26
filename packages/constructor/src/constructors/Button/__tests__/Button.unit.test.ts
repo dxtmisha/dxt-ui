@@ -160,6 +160,29 @@ describe('Button (unit)', () => {
       })
     })
 
+    it('should omit interactive button role, tabindex, and aria-disabled on readonly non-button tag with dynamic trailing icon', () => {
+      const scope = effectScope()
+      cleanups.push(() => scope.stop())
+      const element = ref<HTMLDivElement>()
+      const props: ButtonPropsBasic = reactive({
+        tag: 'span',
+        readonly: true,
+        iconTrailing: { icon: 'close', dynamic: true }
+      })
+
+      scope.run(() => {
+        const button = new Button(props, element, naming)
+
+        expect(button.aria.role).toBeUndefined()
+        expect(button.aria.tabindex).toBeUndefined()
+        expect(button.aria['aria-disabled']).toBeUndefined()
+
+        props.disabled = true
+        expect(button.aria.role).toBe('button')
+        expect(button.aria['aria-disabled']).toBe('true')
+      })
+    })
+
     it('should set aria-disabled when loading is true on non-button tag', () => {
       const scope = effectScope()
       cleanups.push(() => scope.stop())

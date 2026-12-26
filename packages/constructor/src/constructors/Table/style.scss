@@ -24,6 +24,10 @@
       transition-duration: ui.v('d.sys.transitionDuration.fade.exit');
       transition-timing-function: linear;
 
+      @include ui.mediaPrefersReducedMotion {
+        transition: none;
+      }
+
       // The browser holds the header itself, so the script offset must not be added to it.
       // Браузер сам удерживает заголовок, поэтому смещение скрипта не должно к нему прибавляться.
       &[data-sticky-native] {
@@ -36,9 +40,13 @@
       }
 
       // `TableStickyRows` holds the header together with the sticky rows: it moves as they do and stays visible.
+      // `position: sticky` with `top: auto` is kept because WebKit ignores `position: relative` and `z-index` on `<thead>`,
+      // allowing `stickyLeft` body cells to paint over the held header.
       // `TableStickyRows` удерживает заголовок вместе с липкими строками: он движется как они и остаётся видимым.
+      // `position: sticky` с `top: auto` оставлено, так как WebKit игнорирует `position: relative` и `z-index` на `<thead>`,
+      // из-за чего ячейки `stickyLeft` из `<tbody>` перекрывают удерживаемый заголовок.
       &[data-sticky-header] {
-        position: relative;
+        position: sticky;
         top: auto;
         transform: none;
       }

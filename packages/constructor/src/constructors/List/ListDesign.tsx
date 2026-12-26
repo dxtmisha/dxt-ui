@@ -139,15 +139,45 @@ export class ListDesign<
    * @returns component virtual node / виртуальный узел компонента
    */
   protected initRender(): VNode {
+    if (this.props.showSearch || this.props.filterMode) {
+      const {
+        'aria-label': ariaLabel,
+        'aria-labelledby': ariaLabelledby,
+        ...rootAttrs
+      } = this.getAttrs()
+
+      return h(
+        'div',
+        mergeProps(
+          rootAttrs,
+          {
+            ref: this.element,
+            class: this.classes?.value.main,
+            style: this.styles?.value,
+            ...ListControl.getRootBinds(this.props, callback => this.item.callInstance('control', callback))
+          }
+        ),
+        [
+          ...this.renderFilterInput(),
+          h(
+            'div',
+            {
+              ...this.item.aria,
+              ...(ariaLabel !== undefined ? { 'aria-label': ariaLabel } : {}),
+              ...(ariaLabelledby !== undefined ? { 'aria-labelledby': ariaLabelledby } : {})
+            },
+            this.renderDataByItem('item', this.item.list, true, false)
+          ),
+          ...this.renderNone()
+        ]
+      )
+    }
+
     return h(
       'div',
       mergeProps(
         this.getAttrs(),
-        AriaStaticInclude.role(this.props.role),
-        AriaStaticInclude.disabled(Boolean(this.props.disabled)),
-        this.props.ariaMultiselectable !== undefined
-          ? AriaStaticInclude.multiselectable(this.props.ariaMultiselectable)
-          : {},
+        this.item.aria,
         {
           ref: this.element,
           class: this.classes?.value.main,
@@ -220,11 +250,24 @@ export class ListDesign<
     item: ListDataItem,
     props: WindowControlItem
   ): VNode | undefined => {
+    const itemProps = this.item.getItemManagementFormMenu(item, Boolean(props.open.value))
+    const resolvedRole = itemProps.role ?? 'option'
+    const isExpandedDisallowed = resolvedRole === 'option'
+      || resolvedRole === 'presentation'
+      || resolvedRole === 'none'
+    const menuBinds = isExpandedDisallowed
+      ? {
+          ...props.binds,
+          'aria-expanded': undefined,
+          'aria-haspopup': undefined
+        }
+      : props.binds
+
     return this.components?.renderOne(
       'listItem',
       mergeProps(
-        this.item.getItemManagementFormMenu(item, Boolean(props.open.value)),
-        props.binds
+        itemProps,
+        menuBinds
       )
     )
   }
@@ -237,6 +280,9 @@ export class ListDesign<
    */
   readonly renderFilterInput = (): VNode[] => {
     if (this.props.showSearch) {
+      const control = this.item.callInstance('control', item => item)
+      const searchInputAttrs = this.props.inputSearchAttrs?.inputAttrs
+
       return [
         h(
           'div',
@@ -251,18 +297,23 @@ export class ListDesign<
             'input',
             mergeProps(
               {
-                ref: this.item.i('control').inputElement,
-                icon: this.props.iconSearch,
-                onInputLite: this.item.i('control').onInput
+                ...(control
+                  ? {
+                      ref: control.inputElement,
+                      onInputLite: control.onInput
+                    }
+                  : {}),
+                icon: this.props.iconSearch
               },
               this.props.inputSearchAttrs ?? {},
               {
                 ...(this.props.disabled ? { disabled: true } : {}),
                 inputAttrs: mergeProps(
                   {
-                    'data-menu-control': '1'
+                    'data-menu-control': '1',
+                    'aria-label': this.item.i('text').search
                   },
-                  (this.props.inputSearchAttrs?.inputAttrs as Record<string, unknown>) ?? {}
+                  isObject(searchInputAttrs) ? searchInputAttrs : {}
                 )
               }
             )
@@ -287,6 +338,7 @@ export class ListDesign<
           'div',
           {
             class: this.classes?.value.none,
+            ...AriaStaticInclude.role('status'),
             ...AriaStaticInclude.live('polite'),
             ...AriaStaticInclude.atomic(true)
           },
@@ -309,13 +361,16 @@ export class ListDesign<
    * @returns space virtual node / виртуальный узел отступа
    */
   readonly renderSpace = (item: ListDataItem): VNode => {
+    const isSeparatorAllowed = this.isSeparatorRoleAllowed()
+
     return h('div', {
-      key: item.value,
+      key: item.index ?? item.value,
       class: [
         this.classes?.value.space,
         this.item.i('windowClasses').get().static
       ],
-      ...AriaStaticInclude.role('separator')
+      ...AriaStaticInclude.role(isSeparatorAllowed ? 'separator' : 'presentation'),
+      ...(isSeparatorAllowed ? {} : AriaStaticInclude.hidden(true))
     })
   }
 
@@ -327,13 +382,16 @@ export class ListDesign<
    * @returns line virtual node / виртуальный узел разделительной линии
    */
   readonly renderLine = (item: ListDataItem): VNode => {
+    const isSeparatorAllowed = this.isSeparatorRoleAllowed()
+
     return h('div', {
-      key: item.value,
+      key: item.index ?? item.value,
       class: [
         this.classes?.value.line,
         this.item.i('windowClasses').get().static
       ],
-      ...AriaStaticInclude.role('separator')
+      ...AriaStaticInclude.role(isSeparatorAllowed ? 'separator' : 'presentation'),
+      ...(isSeparatorAllowed ? {} : AriaStaticInclude.hidden(true))
     })
   }
 
@@ -346,12 +404,12 @@ export class ListDesign<
    */
   readonly renderSubtitle = (item: ListDataItem): VNode => {
     return h('div', {
-      key: item.value,
+      key: item.index ?? item.value,
       class: [
         this.classes?.value.subtitle,
         this.item.i('windowClasses').get().static
       ],
-      ...AriaStaticInclude.role('separator')
+      ...AriaStaticInclude.role(this.isSeparatorRoleAllowed() ? 'separator' : 'presentation')
     }, item.label)
   }
 
@@ -366,7 +424,7 @@ export class ListDesign<
    */
   readonly renderHtml = (item: ListDataItem): VNode => {
     const props = {
-      key: item.label && isObject(item.value) ? item.label : item.value,
+      key: isObject(item.value) ? (item.label || item.index) : (item.index ?? item.value),
       class: [
         this.classes?.value.html,
         this.item.i('windowClasses').get().static
@@ -395,13 +453,20 @@ export class ListDesign<
    * @returns group virtual node or undefined / виртуальный узел группы или undefined
    */
   readonly renderGroup = (item: ListDataItem): VNode | undefined => {
+    const groupRoleProps = this.props.role === 'menu' || this.props.role === 'menubar'
+      ? { roleHead: 'menuitem', roleBody: 'none', tagBody: 'div' }
+      : this.props.role === 'listbox'
+        ? { roleHead: 'option', roleBody: 'none', tagBody: 'div' }
+        : {}
+
     return this.components?.renderOne(
       'listGroup',
       {
         key: item.index,
         open: this.item.isOpenGroup(item),
         divider: this.props.divider,
-        disabled: this.item.getItemDisabled(item)
+        disabled: this.item.getItemDisabled(item),
+        ...groupRoleProps
       },
       {
         head: (props: ListGroupSlotsPropsInclude) => this.renderItemGroup(item, props),
@@ -446,7 +511,8 @@ export class ListDesign<
   renderDataByItem(
     type: ListType,
     data: ListList,
-    first: boolean = false
+    first: boolean = false,
+    includeNone: boolean = true
   ): VNode[] {
     const children: VNode[] = []
 
@@ -493,12 +559,21 @@ export class ListDesign<
       }
     })
 
-    if (type === 'item') {
+    if (type === 'item' && includeNone) {
       children.push(...this.renderNone())
     }
 
-    children.push(h('div'))
     return children
+  }
+
+  /**
+   * Determines whether the current root role permits child `separator` elements under WAI-ARIA 1.2.
+   *
+   * Определяет, допускает ли текущая корневая роль дочерние элементы `separator` по WAI-ARIA 1.2.
+   * @returns true for menu/menubar roles / true для ролей menu/menubar
+   */
+  protected isSeparatorRoleAllowed(): boolean {
+    return this.props.role === 'menu' || this.props.role === 'menubar'
   }
 
   /**

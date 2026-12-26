@@ -52,6 +52,22 @@ export class MenuCountryList {
   })
 
   /**
+   * Extracts only valid list-item metadata fields from a geographic flag item to avoid leaking raw attributes to the DOM.
+   *
+   * Извлекает только валидные поля метаданных элемента списка из объекта флага, чтобы не пробрасывать лишние атрибуты в DOM.
+   * @param flag country flag item / элемент флага страны
+   * @returns base menu list item / базовый элемент списка меню
+   */
+  protected getBaseItem(flag: GeoFlagNational): MenuCountryListItem {
+    return {
+      value: flag.value,
+      label: flag.label,
+      description: flag.description,
+      icon: flag.icon
+    }
+  }
+
+  /**
    * Builds a menu item for a country with searchable metadata.
    *
    * Формирует элемент меню для страны с метаданными для поиска.
@@ -62,7 +78,7 @@ export class MenuCountryList {
     flag: GeoFlagNational
   ): MenuCountryListItem {
     return {
-      ...flag,
+      ...this.getBaseItem(flag),
       search: this.getSearch(flag)
     }
   }
@@ -97,11 +113,11 @@ export class MenuCountryList {
       return undefined
     }
 
-    const codes = GeoPhone.getCodes(flag.value)
+    const codes = GeoPhone.getCodes(flag.countryCode)
 
     if (codes.length > 1) {
       return {
-        ...flag,
+        ...this.getBaseItem(flag),
         type: 'group',
         index: flag.value,
         search: this.getSearch(flag),
@@ -110,7 +126,7 @@ export class MenuCountryList {
     }
 
     return {
-      ...flag,
+      ...this.getBaseItem(flag),
       caption: `+${flag.phoneCode}`,
       search: this.getSearch(flag, codes.length > 0 ? codes : [flag.phoneCode])
     }

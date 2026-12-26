@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import type { FieldValueInclude } from '../../../classes/Field/FieldValueInclude'
@@ -131,6 +132,33 @@ describe('SliderFieldValue', () => {
       expect(new SliderFieldValue(props, () => singleElementArray).max).toBe(35)
 
       expect(new SliderFieldValue(props, () => emptyString).max).toBe(90)
+    })
+
+    it('should fallback to props.min/max for whitespace strings, NaN, and Infinity', () => {
+      const singleProps: Readonly<SliderFieldProps> = { min: 10, max: 90, multiple: false }
+      const multipleProps: Readonly<SliderFieldProps> = { min: 10, max: 90, multiple: true }
+
+      const whitespace = createValueInclude('   ' as unknown as SliderValueType)
+      const nanValue = createValueInclude(Number.NaN)
+      const infValue = createValueInclude(Number.POSITIVE_INFINITY)
+      const negInfValue = createValueInclude(Number.NEGATIVE_INFINITY)
+      const emptyMinTuple = createValueInclude(['', 80] as unknown as SliderValueType)
+      const emptyMaxTuple = createValueInclude([20, '   '] as unknown as SliderValueType)
+      const nanTuple = createValueInclude([Number.NaN, 70] as unknown as SliderValueType)
+
+      expect(new SliderFieldValue(singleProps, () => whitespace).max).toBe(10)
+      expect(new SliderFieldValue(singleProps, () => nanValue).max).toBe(10)
+      expect(new SliderFieldValue(singleProps, () => infValue).max).toBe(10)
+      expect(new SliderFieldValue(singleProps, () => negInfValue).max).toBe(10)
+
+      expect(new SliderFieldValue(multipleProps, () => emptyMinTuple).min).toBe(10)
+      expect(new SliderFieldValue(multipleProps, () => emptyMinTuple).max).toBe(80)
+
+      expect(new SliderFieldValue(multipleProps, () => emptyMaxTuple).min).toBe(20)
+      expect(new SliderFieldValue(multipleProps, () => emptyMaxTuple).max).toBe(20)
+
+      expect(new SliderFieldValue(multipleProps, () => nanTuple).min).toBe(10)
+      expect(new SliderFieldValue(multipleProps, () => nanTuple).max).toBe(70)
     })
   })
 })

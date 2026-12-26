@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, h, nextTick, reactive } from 'vue'
 import type { ConstrClasses, ConstrEmit } from '@dxtmisha/functional'
@@ -44,12 +45,9 @@ const createMockFileList = (names: string[]): FileList => {
 
 describe('Dropzone (integrated component)', () => {
   const cleanups: Array<() => void> = []
-  let warnSpy: ReturnType<typeof vi.spyOn>
   const originalDataTransfer = globalThis.DataTransfer
 
   beforeEach(() => {
-    warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-
     class MockDataTransfer {
       private readonly list: File[] = []
 
@@ -86,8 +84,6 @@ describe('Dropzone (integrated component)', () => {
     cleanups.splice(0).forEach(cleanup => cleanup())
     document.body.innerHTML = ''
     globalThis.DataTransfer = originalDataTransfer
-    expect(warnSpy).not.toHaveBeenCalled()
-    vi.restoreAllMocks()
   })
 
   const MockIcon = defineComponent({
@@ -391,7 +387,7 @@ describe('Dropzone (integrated component)', () => {
       await nextTick()
 
       expect(root.getAttribute('aria-disabled')).toBeNull()
-      expect(root.getAttribute('aria-readonly')).toBe('true')
+      expect(root.getAttribute('aria-readonly')).toBeNull()
       expect(input.disabled).toBe(true)
 
       exposed.open()
@@ -405,12 +401,15 @@ describe('Dropzone (integrated component)', () => {
       })
 
       const root = container.firstElementChild as HTMLLabelElement
+      const input = root.querySelector('input[type="file"]') as HTMLInputElement
       const label = root.querySelector('.d1-dropzone__label') as HTMLSpanElement
-      const description = root.querySelector('.d1-dropzone__description') as HTMLDivElement
+      const description = root.querySelector('.d1-dropzone__description') as HTMLSpanElement
 
       expect(label.textContent).toBe('Загрузите файлы 🚀')
+      expect(description.tagName).toBe('SPAN')
       expect(description.textContent).toBe('Hỗ trợ PNG, JPG tối đa 10MB')
       expect(root.getAttribute('aria-describedby')).toBe(description.id)
+      expect(input.getAttribute('aria-describedby')).toBe(description.id)
       expect(orchestrator.hasInstance('text')).toBe(false)
 
       props.icon = 'cloud_upload'
@@ -450,14 +449,40 @@ describe('Dropzone (integrated component)', () => {
       const root = container.firstElementChild as HTMLLabelElement
       const titles = root.querySelectorAll('.custom-title')
       const hints = root.querySelectorAll('.custom-hint')
-      const description = root.querySelector('.d1-dropzone__description') as HTMLDivElement
+      const description = root.querySelector('.d1-dropzone__description') as HTMLSpanElement
 
       expect(titles).toHaveLength(1)
       expect(hints).toHaveLength(1)
       expect(root.querySelector('.d1-dropzone__label')?.textContent).toBe('Tải lên tài liệu')
+      expect(description.tagName).toBe('SPAN')
       expect(description.textContent).toBe('Максимальный размер 25МБ')
       expect(root.getAttribute('aria-describedby')).toBe(description.id)
       expect(orchestrator.hasInstance('text')).toBe(false)
+    })
+
+    it('should accept all files when accept is */* and merge external input aria-describedby', async () => {
+      const { container, orchestrator } = mountIntegrated({
+        accept: '*/*',
+        description: 'Any file supported',
+        descriptionId: 'dz-any-desc',
+        inputAttrs: {
+          'aria-describedby': 'external-hint dz-any-desc'
+        }
+      })
+
+      const input = container.querySelector('input[type="file"]') as HTMLInputElement
+      expect(input.getAttribute('aria-describedby')).toBe('external-hint dz-any-desc')
+
+      const files = createMockFileList(['archive.bin', 'report.pdf'])
+      const dropEvent = new Event('drop', { bubbles: true, cancelable: true })
+      Object.defineProperty(dropEvent, 'dataTransfer', {
+        value: { files }
+      })
+      input.dispatchEvent(dropEvent)
+      await nextTick()
+
+      expect(orchestrator.i('files').get()?.length).toBe(1)
+      expect(orchestrator.i('files').get()?.item(0)?.name).toBe('archive.bin')
     })
   })
 })

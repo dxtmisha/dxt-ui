@@ -114,7 +114,10 @@ const stickyHeaderItem = {
 const stickyRows = [
   { id: '1', name: 'Clara Hayes', department: 'Design', location: 'London', email: 'clara@example.com', salary: '$7,800' },
   { id: '2', name: 'Marcus Lin', department: 'Engineering', location: 'Singapore', email: 'marcus@example.com', salary: '$10,200' },
-  { id: '3', name: 'Sofia Patel', department: 'Operations', location: 'Toronto', email: 'sofia@example.com', salary: '$8,600' }
+  { id: '3', name: 'Sofia Patel', department: 'Operations', location: 'Toronto', email: 'sofia@example.com', salary: '$8,600' },
+  { id: '4', name: 'Liam Chen', department: 'Security', location: 'Berlin', email: 'liam@example.com', salary: '$9,900' },
+  { id: '5', name: 'Maya Tran', department: 'Platform', location: 'Hanoi', email: 'maya@example.com', salary: '$9,100' },
+  { id: '6', name: 'Noah Kim', department: 'Data', location: 'Seoul', email: 'noah@example.com', salary: '$10,800' }
 ]
 
 const globalCellAttrs: TableItemProps = {
@@ -131,7 +134,57 @@ const boundaryRow = {
   id: 0,
   name: 'Привет · Học tiếng Việt · 🚀',
   role: '<img src=x onerror=alert(1)>',
-  salary: ''
+  salary: 'LongUnbrokenToken_TableRecord_1234567890_End'
+}
+
+const scopeGroupHeaderRow = {
+  period: {
+    label: 'Period (colgroup)',
+    colspan: 2,
+    scope: 'colgroup' as const,
+    align: 'center' as const
+  },
+  role: '*none',
+  metrics: {
+    label: 'Metrics (colgroup)',
+    colspan: 2,
+    scope: 'colgroup' as const,
+    align: 'center' as const
+  },
+  salary: '*none'
+}
+
+const scopeRowGroupRow = {
+  period: {
+    label: 'North Region (rowgroup)',
+    isHeader: true,
+    scope: 'rowgroup' as const
+  },
+  role: 'Core',
+  metrics: 'Active',
+  salary: '$51,000'
+}
+
+const itemIndexZeroRow = {
+  index: 0,
+  id: 0,
+  name: 'Key from item.index (0)',
+  role: 'QA',
+  salary: '$6,400'
+}
+
+const externalKeyFallbackRow = {
+  id: 9,
+  name: 'Key from external data-key',
+  role: 'Support',
+  salary: '$5,200'
+}
+
+const externalKeyOverrideRow = {
+  id: 10,
+  name: 'props.index beats external data-key',
+  role: 'Lead',
+  salary: '$11,500'
 }
 
 const onSortChange = (item: SortColumnItem): void => {
@@ -154,7 +207,7 @@ const resetSort = (): void => {
 
 <template>
   <DemoLinkBlack/>
-  <D1Page label="TableRecord">
+  <D1Page class="demo-table-record-page" label="TableRecord">
     <D1Section description="Table row component coordinating column cell rendering from data">
       <D1Group label="Basic Data Row & Cell Value Formats">
         <table class="demo-table-record-page__table" aria-label="Basic table record rows">
@@ -277,14 +330,19 @@ const resetSort = (): void => {
       </D1Group>
 
       <D1Group label="Sticky Positioning (stickyTop & stickyLeft)">
-        <div class="demo-table-record-page__scroll">
+        <div
+          class="demo-table-record-page__scroll"
+          role="region"
+          tabindex="0"
+          aria-label="Scrollable sticky table records"
+        >
           <table class="demo-table-record-page__wide-table" aria-label="Sticky table records">
             <thead>
               <D1TableRecord
                 index="sticky-header"
                 is-header
                 sticky-top
-                :sticky-left="['id', 'name']"
+                :sticky-left="['id']"
                 :columns="stickyColumns"
                 :item="stickyHeaderItem"
               />
@@ -294,7 +352,7 @@ const resetSort = (): void => {
                 v-for="record in stickyRows"
                 :key="record.id"
                 :index="record.id"
-                :sticky-left="['id', 'name']"
+                :sticky-left="['id']"
                 :columns="stickyColumns"
                 :item="record"
               />
@@ -370,12 +428,57 @@ const resetSort = (): void => {
         </D1Skeleton>
       </D1Group>
 
+      <D1Group label="Explicit Scope (colgroup / rowgroup) & Key Resolution">
+        <table class="demo-table-record-page__table" aria-label="Explicit scope and key fallback rows">
+          <thead>
+            <D1TableRecord
+              index="scope-header"
+              is-header
+              :columns="['period', 'role', 'metrics', 'salary']"
+              :item="scopeGroupHeaderRow"
+            />
+          </thead>
+          <tbody>
+            <D1TableRecord
+              index="scope-rowgroup"
+              :columns="['period', 'role', 'metrics', 'salary']"
+              :item="scopeRowGroupRow"
+            />
+          </tbody>
+        </table>
+        <table class="demo-table-record-page__table" aria-label="Key resolution priority rows">
+          <tbody>
+            <D1TableRecord
+              :columns="baseColumns"
+              :item="itemIndexZeroRow"
+            />
+            <D1TableRecord
+              data-key="external-fallback-key"
+              :columns="baseColumns"
+              :item="externalKeyFallbackRow"
+            />
+            <D1TableRecord
+              index="props-index-wins"
+              data-key="ignored-external-key"
+              :columns="baseColumns"
+              :item="externalKeyOverrideRow"
+            />
+          </tbody>
+        </table>
+      </D1Group>
+
       <D1Group label="Boundary Values, Narrow Container & Lifecycle">
         <DemoFlex align="center">
           <D1Button label="Toggle Mount" @click="isMountedDemo = !isMountedDemo"/>
           <DemoValue label="Mounted" :value="isMountedDemo"/>
         </DemoFlex>
-        <DemoBox size="sm" class="demo-table-record-page__narrow">
+        <DemoBox
+          size="sm"
+          class="demo-table-record-page__narrow"
+          role="region"
+          tabindex="0"
+          aria-label="Narrow boundary table container"
+        >
           <table v-if="isMountedDemo" class="demo-table-record-page__table" aria-label="Boundary table records">
             <tbody>
               <D1TableRecord
@@ -408,13 +511,13 @@ const resetSort = (): void => {
   }
 
   &__scroll {
-    max-width: 100%;
+    max-width: 560px;
     max-height: 150px;
     overflow: auto;
   }
 
   &__wide-table {
-    min-width: 760px;
+    min-width: 960px;
     border-spacing: 0;
   }
 

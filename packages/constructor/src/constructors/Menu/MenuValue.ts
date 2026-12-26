@@ -12,7 +12,7 @@ import {
 import type { ModelInclude } from '../../classes/ModelInclude'
 
 import type { MenuEmits } from './types'
-import type { MenuProps } from './props'
+import type { MenuPropsBasic } from './props'
 
 /**
  * Value manager for Menu.
@@ -32,7 +32,7 @@ export class MenuValue extends DesignLifecycleAbstract {
    * @param emits the function is called when an event is triggered / функция вызывается, когда срабатывает событие
    */
   constructor(
-    protected readonly props: Readonly<MenuProps>,
+    protected readonly props: Readonly<MenuPropsBasic>,
     protected readonly model: () => ModelInclude<ListSelectedList | undefined>,
     protected readonly emits?: ConstrEmit<MenuEmits>
   ) {
@@ -89,6 +89,7 @@ export class MenuValue extends DesignLifecycleAbstract {
       && !isArray(value)
       && !isObject(value)
       && this.value.value !== value
+      && !(Number.isNaN(this.value.value) && Number.isNaN(value))
     ) {
       this.value.value = value
       this.model().emit(value)

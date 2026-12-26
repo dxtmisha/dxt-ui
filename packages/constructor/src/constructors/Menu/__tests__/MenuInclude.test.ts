@@ -36,6 +36,23 @@ describe('MenuInclude', () => {
     expect(include.binds.value.disableFocusReturn).toBe(true)
   })
 
+  it('should let extra.disabled override Vue omitted boolean default props.disabled=false', () => {
+    const props = reactive<MenuPropsInclude<MenuProps>>({
+      disabled: false,
+      menuAttrs: {
+        disabled: false
+      }
+    })
+    const include = new MenuInclude(
+      props,
+      naming,
+      undefined,
+      () => ({ disabled: true })
+    )
+
+    expect(include.binds.value.disabled).toBe(true)
+  })
+
   it('should expose all proxy methods and render menu component with slots', () => {
     const rendered: Array<{ name: string, props: Record<string, unknown> }> = []
     const MockMenu = {
@@ -77,6 +94,7 @@ describe('MenuInclude', () => {
     expect(typeof expose.getSelectedNames).toBe('function')
     expect(typeof expose.getSelectedValues).toBe('function')
     expect(typeof expose.loading).toBe('function')
+    expect(expose.loading()).toBe(false)
     expect(typeof expose.previous).toBe('function')
     expect(typeof expose.next).toBe('function')
     expect(expose.getMenuElement().value).toBeUndefined()

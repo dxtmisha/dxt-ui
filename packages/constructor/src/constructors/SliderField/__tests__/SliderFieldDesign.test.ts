@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { computed, createApp, defineComponent, h, nextTick, reactive } from 'vue'
 import type { ConstrClasses, ConstrEmit } from '@dxtmisha/functional'
@@ -74,6 +75,12 @@ const SliderStub = defineComponent({
     disabled: { type: Boolean, default: false },
     readonly: { type: Boolean, default: false },
     multiple: { type: Boolean, default: false },
+    ariaLabel: { type: String, default: undefined },
+    ariaLabelledby: { type: String, default: undefined },
+    ariaDescribedby: { type: String, default: undefined },
+    ariaInvalid: { type: Boolean, default: false },
+    textMin: { type: [String, Function], default: undefined },
+    textMax: { type: [String, Function], default: undefined },
     inputAttrs: { type: Object, default: undefined }
   },
   emits: ['inputLite', 'changeLite'],
@@ -85,6 +92,12 @@ const SliderStub = defineComponent({
         'data-value': JSON.stringify(props.value),
         'data-disabled': String(props.disabled),
         'data-readonly': String(props.readonly),
+        'data-aria-label': String(props.ariaLabel ?? ''),
+        'data-aria-labelledby': String(props.ariaLabelledby ?? ''),
+        'data-aria-describedby': String(props.ariaDescribedby ?? ''),
+        'data-aria-invalid': String(props.ariaInvalid),
+        'data-text-min': String(props.textMin ?? ''),
+        'data-text-max': String(props.textMax ?? ''),
         'data-custom': String(attrs['data-custom'] ?? ''),
         'data-has-input-attrs': String(Boolean(props.inputAttrs)),
         'onClick': () => {
@@ -248,8 +261,14 @@ describe('SliderFieldDesign (Design Layer Unit)', () => {
     expect(container.querySelector('.field-label-stub')?.textContent).toBe('Brightness - 60')
     expect(container.querySelector('.d1-sliderField__labelLeading')?.textContent).toBe('Low')
     expect(container.querySelector('.d1-sliderField__labelTrailing')?.textContent).toBe('High')
-    expect(container.querySelector('.custom-leading-slot')?.textContent).toBe('L')
-    expect(container.querySelector('.custom-trailing-slot')?.textContent).toBe('T')
+    const leadingSlotElement = container.querySelector('.custom-leading-slot')
+    const trailingSlotElement = container.querySelector('.custom-trailing-slot')
+    expect(leadingSlotElement?.textContent).toBe('L')
+    expect(leadingSlotElement?.parentElement?.classList.contains('d1-sliderField__labelSlider')).toBe(true)
+    expect(leadingSlotElement?.parentElement?.classList.contains('d1-sliderField__labelLeading')).toBe(true)
+    expect(trailingSlotElement?.textContent).toBe('T')
+    expect(trailingSlotElement?.parentElement?.classList.contains('d1-sliderField__labelSlider')).toBe(true)
+    expect(trailingSlotElement?.parentElement?.classList.contains('d1-sliderField__labelTrailing')).toBe(true)
     expect(container.querySelectorAll('.icon-stub')).toHaveLength(2)
     expect(container.querySelector('.field-message-stub')?.textContent).toBe('Adjust screen brightness')
   })
@@ -382,5 +401,44 @@ describe('SliderFieldDesign (Design Layer Unit)', () => {
     expect(root.getAttribute('aria-labelledby')).toBe('custom-slot-label-id')
     expect(root.getAttribute('aria-describedby')).toBe('custom-slot-helper-id')
     expect(container.querySelector('.slider-stub')?.getAttribute('data-has-input-attrs')).toBe('true')
+    expect(container.querySelector('.slider-stub')?.getAttribute('data-aria-label')).toBe('')
+    expect(container.querySelector('.slider-stub')?.getAttribute('data-aria-labelledby')).toBe('custom-slot-label-id')
+    expect(container.querySelector('.slider-stub')?.getAttribute('data-aria-describedby')).toBe('custom-slot-helper-id')
+  })
+
+  it('should forward ariaLabel (falling back to label), ariaLabelledby, ariaDescribedby, ariaInvalid, textMin, textMax to Slider and propagate aria-invalid to inputs', async () => {
+    const { container, props } = mountDesign({
+      label: 'Price',
+      textMin: 'From',
+      textMax: 'To',
+      multiple: true,
+      showInput: true,
+      min: 0,
+      max: 100,
+      value: [10, 90],
+      validationMessage: 'Invalid price',
+      validationId: 'price-err'
+    })
+    await nextTick()
+
+    const sliderStub = container.querySelector('.slider-stub') as HTMLDivElement
+    expect(sliderStub.getAttribute('data-aria-label')).toBe('Price')
+    expect(sliderStub.getAttribute('data-aria-labelledby')).toBe('')
+    expect(sliderStub.getAttribute('data-aria-describedby')).toBe('price-err')
+    expect(sliderStub.getAttribute('data-aria-invalid')).toBe('true')
+    expect(sliderStub.getAttribute('data-text-min')).toBe('From')
+    expect(sliderStub.getAttribute('data-text-max')).toBe('To')
+
+    const inputMin = container.querySelector('.d1-sliderField__inputMin') as HTMLInputElement
+    const inputMax = container.querySelector('.d1-sliderField__inputMax') as HTMLInputElement
+    expect(inputMin.getAttribute('aria-invalid')).toBe('true')
+    expect(inputMin.getAttribute('aria-describedby')).toBe('price-err')
+    expect(inputMax.getAttribute('aria-invalid')).toBe('true')
+    expect(inputMax.getAttribute('aria-describedby')).toBe('price-err')
+
+    props.ariaLabel = 'Custom Slider Name'
+    await nextTick()
+    expect(sliderStub.getAttribute('data-aria-label')).toBe('Custom Slider Name')
+    expect(sliderStub.getAttribute('data-aria-labelledby')).toBe('')
   })
 })

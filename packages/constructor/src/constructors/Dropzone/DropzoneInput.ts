@@ -30,12 +30,14 @@ export class DropzoneInput {
    * @param events getter returning drag-and-drop events manager / функция, возвращающая менеджер событий перетаскивания
    * @param files getter returning file manager / функция, возвращающая менеджер файлов
    * @param emits event emitter function / функция испускания событий
+   * @param descriptionId optional getter returning the description element ID for `aria-describedby` / необязательная функция, возвращающая ID элемента описания для `aria-describedby`
    */
   constructor(
     protected readonly props: Readonly<DropzoneProps>,
     protected readonly events: () => DropzoneEvents,
     protected readonly files: () => DropzoneFiles,
-    protected readonly emits?: ConstrEmit<DropzoneEmits>
+    protected readonly emits?: ConstrEmit<DropzoneEmits>,
+    protected readonly descriptionId?: () => string | undefined
   ) {
   }
 
@@ -52,6 +54,7 @@ export class DropzoneInput {
     const inputAttrs = this.props.inputAttrs
       ? getObjectNoUndefined(this.props.inputAttrs)
       : {}
+    const describedBy = this.getDescribedBy(inputAttrs['aria-describedby'])
 
     return mergeProps(
       {
@@ -60,14 +63,15 @@ export class DropzoneInput {
       },
       inputAttrs,
       {
-        ref: this.element,
-        key: 'input',
-        disabled: Boolean(
+        'ref': this.element,
+        'key': 'input',
+        'aria-describedby': describedBy,
+        'disabled': Boolean(
           this.props.disabled
           || this.props.readonly
           || inputAttrs.disabled
         ) || undefined,
-        type: 'file'
+        'type': 'file'
       },
       this.events().binds,
       {
@@ -113,7 +117,12 @@ export class DropzoneInput {
   readonly clear = (): void => {
     if (this.element.value) {
       this.element.value.value = ''
-      this.element.value.files = null
+
+      try {
+        this.element.value.files = null
+      } catch {
+        // Ignore WebIDL TypeError in strict DOM runtimes where files rejects null
+      }
     }
   }
 
@@ -154,6 +163,10 @@ export class DropzoneInput {
         continue
       }
 
+      if (token === '*/*') {
+        return true
+      }
+
       if (token.startsWith('.')) {
         if (fileName.endsWith(token)) {
           return true
@@ -187,6 +200,34 @@ export class DropzoneInput {
       .split(',')
       .map(token => token.trim().toLowerCase())
       .filter(Boolean)
+  }
+
+  /**
+   * Combines external `aria-describedby` tokens with the internal description element ID without duplicates.
+   *
+   * Объединяет внешние токены `aria-describedby` с внутренним ID элемента описания без дубликатов.
+   * @param externalValue external `aria-describedby` attribute value / внешнее значение атрибута `aria-describedby`
+   * @returns combined space-separated IDs or undefined / объединённые ID через пробел или undefined
+   */
+  protected getDescribedBy(externalValue: unknown): string | undefined {
+    const ids = new Set<string>()
+
+    if (typeof externalValue === 'string') {
+      externalValue
+        .split(/\s+/)
+        .filter(Boolean)
+        .forEach(id => ids.add(id))
+    }
+
+    const internalId = this.descriptionId?.()?.trim()
+
+    if (internalId) {
+      ids.add(internalId)
+    }
+
+    return ids.size > 0
+      ? Array.from(ids).join(' ')
+      : undefined
   }
 
   /**

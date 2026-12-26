@@ -140,9 +140,8 @@ describe('TableRecord (Logic Orchestrator)', () => {
       scope.run(() => {
         const record = new TableRecord(props, element, naming)
         expect(record.aria).toEqual({})
-        expect(record.binds).toEqual({
-          'data-key': undefined
-        })
+        expect(record.binds).toEqual({})
+        expect(Object.hasOwn(record.binds, 'data-key')).toBe(false)
 
         props.disabled = false
         props.selected = false
@@ -300,6 +299,61 @@ describe('TableRecord (Logic Orchestrator)', () => {
         const protoVNode = record.renderColumn('toString')
         expect(protoVNode?.props?.label).toBeUndefined()
         expect(record.hasInstance('tableHeaderItem')).toBe(false)
+      })
+
+      scope.stop()
+    })
+
+    it('should preserve explicit per-cell scope in header and row-header cells', () => {
+      const scope = effectScope()
+      const element = ref<HTMLElement>()
+      const props = reactive<TableRecordProps>({
+        index: 'group-row',
+        isHeader: true,
+        item: {
+          period: { label: 'Period', colspan: 2, scope: 'colgroup' },
+          status: { label: 'Status' },
+          summary: { label: 'Summary', isHeader: true, scope: 'rowgroup' }
+        }
+      })
+
+      scope.run(() => {
+        const record = new InspectableTableRecord(props, element, naming, createComponents())
+
+        const groupedHeaderVNode = record.renderColumn('period')
+        expect(groupedHeaderVNode?.props?.scope).toBe('colgroup')
+
+        const defaultHeaderVNode = record.renderColumn('status')
+        expect(defaultHeaderVNode?.props?.scope).toBe('col')
+
+        props.isHeader = false
+        const rowGroupHeaderVNode = record.renderColumn('summary')
+        expect(rowGroupHeaderVNode?.props?.scope).toBe('rowgroup')
+      })
+
+      scope.stop()
+    })
+
+    it('should handle null-prototype and primitive row items safely in getCell and isHeaderColumn', () => {
+      const scope = effectScope()
+      const element = ref<HTMLElement>()
+      const nullProtoItem = Object.create(null) as Record<string, unknown>
+      nullProtoItem.head = { label: 'Head', isHeader: true }
+      nullProtoItem.plain = 'Plain'
+
+      const props = reactive<TableRecordProps>({
+        item: nullProtoItem
+      })
+
+      scope.run(() => {
+        const record = new InspectableTableRecord(props, element, naming, createComponents())
+
+        expect(record.renderColumn('head')?.props?.scope).toBe('row')
+        expect(record.renderColumn('plain')?.props?.label).toBe('Plain')
+        expect(record.renderColumn('toString')?.props?.label).toBeUndefined()
+
+        props.item = 'primitive' as unknown as TableRecordProps['item']
+        expect(record.renderColumn('plain')?.props?.label).toBeUndefined()
       })
 
       scope.stop()

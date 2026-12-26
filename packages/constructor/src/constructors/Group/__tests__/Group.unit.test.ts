@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
+import { createApp, defineComponent, effectScope, h, nextTick, reactive, ref } from 'vue'
 import { DesignComponents, DesignName } from '@dxtmisha/functional'
 
 import { AreaInclude } from '../../../classes/AreaInclude'
+import { DescriptionInclude } from '../../../classes/DescriptionInclude'
 import { getAreaValue } from '../../../functions/getAreaValue'
 import { Block } from '../../Block/Block'
+import { HeaderInclude } from '../../Header/HeaderInclude'
 import { Group } from '../Group'
 import { defaultsGroup, type GroupProps } from '../props'
 import type { GroupComponents, GroupSlots } from '../types'
@@ -79,6 +82,47 @@ describe('Group (isolated class)', () => {
 
       props.tag = 'fieldset'
       expect(instance.tag).toBe('fieldset')
+
+      props.tag = '   '
+      expect(instance.tag).toBe('div')
+
+      props.tag = undefined
+      expect(instance.tag).toBe('div')
+    })
+
+    it('should execute cleanly inside effectScope with DI area stub (no provide warning outside setup)', () => {
+      const scope = effectScope()
+      const props = reactive<GroupProps>({ ...defaultsGroup, label: 'Scoped Group', description: 'Scoped Desc' })
+      const element = ref<HTMLDivElement | undefined>(undefined)
+      const naming = new DesignName('d1.group')
+      const components = new DesignComponents<GroupComponents, GroupProps>({ header: MockHeader })
+
+      class ScopedAreaStub {
+        destroy = vi.fn()
+      }
+
+      let instance!: Group
+      scope.run(() => {
+        instance = new Group(
+          props,
+          element,
+          naming,
+          components,
+          undefined,
+          undefined,
+          { area: ScopedAreaStub as unknown as typeof AreaInclude }
+        )
+      })
+
+      expect(instance).toBeInstanceOf(Group)
+      expect(instance.hasInstance('area')).toBe(true)
+      expect(instance.tag).toBe('div')
+      expect(instance.aria['aria-labelledby']).toBe(instance.labelId)
+      expect(instance.aria['aria-describedby']).toBeTruthy()
+
+      scope.stop()
+      props.area = 'after-stop'
+      expect(instance.hasInstance('area')).toBe(true)
     })
   })
 
@@ -222,6 +266,57 @@ describe('Group (isolated class)', () => {
       expect(instance.aria['aria-labelledby']).toBe(instance.labelId)
       expect(instance.aria['aria-describedby']).toBeTruthy()
       expect(spy).toHaveBeenCalledWith('custom-group-di')
+    })
+
+    it('should handle falsy boundaries (empty string, undefined) and DI overrides for header and description', () => {
+      const headerSpy = vi.fn()
+      const descriptionSpy = vi.fn()
+
+      class CustomHeader extends HeaderInclude {
+        override get is(): boolean {
+          headerSpy()
+          return super.is
+        }
+      }
+
+      class CustomDescription extends DescriptionInclude {
+        override get id(): string {
+          descriptionSpy()
+          return 'custom-desc-id'
+        }
+      }
+
+      const props = reactive<GroupProps>({
+        ...defaultsGroup,
+        headline: '',
+        label: '',
+        description: '',
+        labelId: '',
+        descriptionId: ''
+      })
+
+      const instance = createGroup(
+        props,
+        undefined,
+        true,
+        {
+          header: CustomHeader as unknown as typeof HeaderInclude,
+          description: CustomDescription
+        }
+      )
+
+      expect(instance.isHeadline()).toBe(false)
+      expect(instance.aria).toEqual({})
+      expect(instance.hasInstance('header')).toBe(false)
+      expect(instance.hasInstance('description')).toBe(false)
+
+      props.label = 'DI Header'
+      props.description = 'DI Description'
+
+      expect(instance.callInstance('header', item => item.is, false)).toBe(true)
+      expect(instance.aria['aria-describedby']).toBe('custom-desc-id')
+      expect(headerSpy).toHaveBeenCalledTimes(1)
+      expect(descriptionSpy).toHaveBeenCalledTimes(1)
     })
   })
 })

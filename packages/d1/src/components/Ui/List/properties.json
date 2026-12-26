@@ -23,7 +23,7 @@
     "padding-y": "{?layout.paddingY}",
     "text-align": "center",
     "color": "{sys.palette.onSurface}",
-    "color-opacity": "{sys.opacity.surface.disabled}"
+    "color-opacity": "{sys.opacity.surface.medium}"
   },
   "#filterInput": {
     "paddingX": "{sys.spacing.sm}",

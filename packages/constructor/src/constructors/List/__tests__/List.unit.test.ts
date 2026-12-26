@@ -78,6 +78,51 @@ describe('List (Unit)', () => {
       unmount()
     })
 
+    it('computes root aria attributes including horizontal orientation for composite roles', () => {
+      ServerStorage.init(() => ({}))
+      const { list, unmount } = createListInScope({
+        axis: 'x',
+        role: 'menu',
+        disabled: true,
+        ariaMultiselectable: true
+      })
+
+      expect(list.aria).toEqual({
+        'role': 'menu',
+        'aria-disabled': 'true',
+        'aria-orientation': 'horizontal'
+      })
+
+      const listbox = createListInScope({
+        axis: 'y',
+        role: 'listbox',
+        ariaMultiselectable: true
+      })
+      expect(listbox.list.aria).toEqual({
+        'role': 'listbox',
+        'aria-multiselectable': 'true'
+      })
+      listbox.unmount()
+
+      unmount()
+    })
+
+    it('preserves explicit item and itemAttrs roles when roleItem fallback is set', () => {
+      ServerStorage.init(() => ({}))
+      const { list, unmount } = createListInScope({
+        roleItem: 'option',
+        itemAttrs: { role: 'menuitem' },
+        itemGroupAttrs: { role: 'group' }
+      })
+
+      expect(list.getItem({ index: '1', type: 'item', value: '1', label: 'One' }).role).toBe('menuitem')
+      expect(list.getItem({ index: '2', type: 'item', value: '2', label: 'Two', role: 'presentation' }).role).toBe('presentation')
+      expect(list.getItemGroup({ index: 'g', type: 'group', value: 'g', label: 'G' }).role).toBe('group')
+      expect(list.getItemMenu({ index: 'm', type: 'menu', value: 'm', label: 'M' }).role).toBe('menuitem')
+
+      unmount()
+    })
+
     it('supports dependency injection overrides for subordinate helpers', () => {
       ServerStorage.init(() => ({}))
       const customGet = vi.fn(() => ({ static: 'custom-static' }))
@@ -202,13 +247,55 @@ describe('List (Unit)', () => {
         },
         idControl: 'ctrl-1',
         idBody: 'body-1',
-        binds: { 'aria-haspopup': 'listbox' },
+        binds: { 'id': 'ctrl-1', 'aria-expanded': 'true', 'aria-controls': 'body-1' },
         open: true
       })
       expect(mgmtGroup.iconTrailing).toBe('arrow_down')
       expect(mgmtGroup.selectedChild).toBe(true)
-      expect(mgmtGroup['aria-haspopup']).toBe('listbox')
+      expect(mgmtGroup['aria-haspopup']).toBeUndefined()
+      expect(mgmtGroup.id).toBeUndefined()
+      expect(mgmtGroup['aria-controls']).toBeUndefined()
+      expect(mgmtGroup['aria-expanded']).toBeUndefined()
+      expect(mgmtGroup.isOpen).toBeUndefined()
+      expect(mgmtGroup.isShow).toBeUndefined()
+      expect(mgmtGroup.idControl).toBeUndefined()
+      expect(mgmtGroup.idBody).toBeUndefined()
       expect(mgmtGroup.selectionStyle).toBe('none')
+
+      const mgmtGroupMenu = createListInScope({
+        role: 'menu',
+        roleItem: 'menuitem',
+        iconArrowDown: 'arrow_down',
+        list: [
+          {
+            index: 'grp',
+            label: 'Group',
+            type: 'group',
+            value: [{ value: 'child1', label: 'Child 1' }]
+          }
+        ]
+      })
+      const mgmtMenuItem = mgmtGroupMenu.list.getItemManagementFormGroup(groupItem!, {
+        isOpen: false,
+        isShow: false,
+        classes: {
+          show: 'show',
+          open: 'open',
+          window: 'window',
+          click: 'click',
+          none: 'none',
+          noneGlobal: 'none-global',
+          close: 'close'
+        },
+        idControl: 'ctrl-2',
+        idBody: 'body-2',
+        binds: { id: 'ctrl-2' },
+        open: false
+      })
+      expect(mgmtMenuItem.role).toBe('presentation')
+      expect(mgmtMenuItem['aria-haspopup']).toBeUndefined()
+      expect(mgmtMenuItem.id).toBeUndefined()
+      mgmtGroupMenu.unmount()
 
       unmount()
     })
@@ -283,6 +370,22 @@ describe('List (Unit)', () => {
       await nextTick()
       expect(list.hasInstance('control')).toBe(true)
       expect(list.hasInstance('go')).toBe(true)
+
+      unmount()
+    })
+
+    it('does not instantiate go or control on mount when control=true and disabled=true', async () => {
+      ServerStorage.init(() => ({}))
+      const { list, unmount } = createListInScope({
+        control: true,
+        disabled: true,
+        list: [{ value: 'one', label: 'One' }],
+        selected: 'one'
+      })
+
+      await nextTick()
+      expect(list.hasInstance('control')).toBe(false)
+      expect(list.hasInstance('go')).toBe(false)
 
       unmount()
     })

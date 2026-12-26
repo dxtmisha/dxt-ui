@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import type { ConstrEmit } from '@dxtmisha/functional'
@@ -493,6 +494,45 @@ describe('DropzoneInput', () => {
       ;(input.binds.onChange as (event: Event) => void)(badChangeEvent)
       expect(setSpy).not.toHaveBeenCalled()
       expect(domInput.files).toBeNull()
+    })
+
+    it('should accept any file when accept is */* and survive WebIDL TypeError in clear()', () => {
+      const props = reactive<DropzoneProps>({
+        accept: '*/*',
+        multiple: true
+      })
+      const filesInstance = new DropzoneFiles()
+      const setSpy = vi.spyOn(filesInstance, 'set')
+      const input = new DropzoneInput(
+        props,
+        () => new DropzoneEvents(props),
+        () => filesInstance,
+        undefined,
+        () => 'internal-desc'
+      )
+
+      const unknownFile = new File(['raw'], 'data.unknown', { type: '' })
+      const pdfFile = new File(['pdf'], 'spec.pdf', { type: 'application/pdf' })
+      const selection = buildFileList([unknownFile, pdfFile])
+
+      invokeHandlers(input.binds.onChange, { target: { files: selection } })
+      expect(setSpy).toHaveBeenCalledTimes(1)
+      expect(setSpy.mock.calls[0]?.[0]?.length).toBe(2)
+
+      props.inputAttrs = { 'aria-describedby': 'ext-1  internal-desc  ext-2' }
+      expect(input.binds['aria-describedby']).toBe('ext-1 internal-desc ext-2')
+
+      const strictInput = document.createElement('input')
+      strictInput.type = 'file'
+      Object.defineProperty(strictInput, 'files', {
+        configurable: true,
+        get: () => null,
+        set: () => {
+          throw new TypeError('Failed to set files to null')
+        }
+      })
+      input.element.value = strictInput
+      expect(() => input.clear()).not.toThrow()
     })
   })
 })

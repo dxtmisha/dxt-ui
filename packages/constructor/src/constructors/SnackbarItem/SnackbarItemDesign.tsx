@@ -2,7 +2,10 @@ import { h, mergeProps, toRaw, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
-  DesignConstructorAbstract
+  DesignConstructorAbstract,
+  isFilled,
+  isFunction,
+  isString
 } from '@dxtmisha/functional'
 
 import { SnackbarItem } from './SnackbarItem'
@@ -74,13 +77,95 @@ export class SnackbarItemDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
+   * Rendering of the body content from HTML string, body slot, or custom component.
    *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties object / объект экспортируемых свойств
+   * Рендер содержимого тела из HTML-строки, слота body или пользовательского компонента.
+   * @returns list of virtual nodes / список виртуальных узлов
    */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
+  readonly renderBody = (): VNode[] => {
+    const children: VNode[] = []
+
+    if (isFilled(this.props.html)) {
+      children.push(h(
+        'div',
+        {
+          key: 'body',
+          class: this.classes?.value.body,
+          innerHTML: this.props.html
+        }
+      ))
+    }
+
+    if (
+      this.slots
+      && 'body' in this.slots
+      && isFunction(this.slots.body)
+    ) {
+      children.push(h(
+        'div',
+        {
+          key: 'body-slot',
+          class: this.classes?.value.body
+        },
+        this.initSlot('body')
+      ))
+    }
+
+    if (this.props.component) {
+      children.push(h(
+        'div',
+        {
+          key: 'body-component',
+          class: this.classes?.value.body
+        },
+        isString(this.props.component)
+          ? h(this.props.component, this.props.componentProps)
+          : h(toRaw(this.props.component), this.props.componentProps)
+      ))
+    }
+
+    return children
+  }
+
+  /**
+   * Context area rendering including label, description, and body content.
+   *
+   * Рендер зоны контекста, включая метку, описание и содержимое тела.
+   * @returns list of virtual nodes / список виртуальных узлов
+   */
+  readonly renderContext = (): VNode[] => {
+    return [
+      h(
+        'div',
+        this.getKeyClass('context'),
+        [
+          ...this.item.callInstance('label', item => item.render(), []),
+          ...this.item.callInstance('description', item => item.render(), []),
+          ...this.renderBody()
+        ]
+      )
+    ]
+  }
+
+  /**
+   * Rendering part of the content including icon, context, action button, and close button.
+   *
+   * Рендер основной части содержимого, включая иконку, контекст, кнопку действия и кнопку закрытия.
+   * @returns list of virtual nodes / список виртуальных узлов
+   */
+  readonly renderMain = (): VNode[] => {
+    return [
+      h(
+        'div',
+        this.getKeyClass('tool'),
+        [
+          ...this.item.callInstance('icon', item => item.render(), []),
+          ...this.renderContext(),
+          ...this.item.callInstance('button', item => item.render(), []),
+          ...this.item.callInstance('buttonClose', item => item.render(), [])
+        ]
+      )
+    ]
   }
 
   /**
@@ -110,13 +195,13 @@ export class SnackbarItemDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns custom styles object / объект пользовательских стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed properties object / объект экспортируемых свойств
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
   }
 
   /**
@@ -145,93 +230,12 @@ export class SnackbarItemDesign<
   }
 
   /**
-   * Rendering part of the content including icon, context, action button, and close button.
+   * Refinement of the received list of styles.
    *
-   * Рендер основной части содержимого, включая иконку, контекст, кнопку действия и кнопку закрытия.
-   * @returns list of virtual nodes / список виртуальных узлов
+   * Доработка полученного списка стилей.
+   * @returns custom styles object / объект пользовательских стилей
    */
-  readonly renderMain = (): VNode[] => {
-    return [
-      h(
-        'div',
-        this.getKeyClass('tool'),
-        [
-          ...this.item.callInstance('icon', item => item.render(), []),
-          ...this.renderContext(),
-          ...this.item.callInstance('button', item => item.render(), []),
-          ...this.item.callInstance('buttonClose', item => item.render(), [])
-        ]
-      )
-    ]
-  }
-
-  /**
-   * Context area rendering including label, description, and body content.
-   *
-   * Рендер зоны контекста, включая метку, описание и содержимое тела.
-   * @returns list of virtual nodes / список виртуальных узлов
-   */
-  readonly renderContext = (): VNode[] => {
-    return [
-      h(
-        'div',
-        this.getKeyClass('context'),
-        [
-          ...this.item.callInstance('label', item => item.render(), []),
-          ...this.item.callInstance('description', item => item.render(), []),
-          ...this.renderBody()
-        ]
-      )
-    ]
-  }
-
-  /**
-   * Rendering of the body content from HTML string, body slot, or custom component.
-   *
-   * Рендер содержимого тела из HTML-строки, слота body или пользовательского компонента.
-   * @returns list of virtual nodes / список виртуальных узлов
-   */
-  readonly renderBody = (): VNode[] => {
-    const children: VNode[] = []
-
-    if (this.props.html) {
-      children.push(h(
-        'div',
-        {
-          key: 'body',
-          class: this.classes?.value.body,
-          innerHTML: this.props.html
-        }
-      ))
-    }
-
-    if (
-      this.slots
-      && 'body' in this.slots
-    ) {
-      children.push(h(
-        'div',
-        {
-          key: 'body-slot',
-          class: this.classes?.value.body
-        },
-        this.initSlot('body')
-      ))
-    }
-
-    if (this.props.component) {
-      children.push(h(
-        'div',
-        {
-          key: 'body-component',
-          class: this.classes?.value.body
-        },
-        typeof this.props.component === 'string'
-          ? h(this.props.component, this.props.componentProps)
-          : h(toRaw(this.props.component), this.props.componentProps)
-      ))
-    }
-
-    return children
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

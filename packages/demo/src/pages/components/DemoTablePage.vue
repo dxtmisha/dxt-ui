@@ -28,6 +28,8 @@ const paginationList = generateRecords(20)
 // 1. Basic & Caption Controls
 const isCaptionBottom = ref<boolean>(false)
 const isCaptionDecorative = ref<boolean>(false)
+const isDividerX = ref<boolean>(true)
+const isDividerY = ref<boolean>(true)
 
 const compactColumns = ['id', 'name', 'role', 'age', 'salary']
 const compactColumnsWidth: Record<string, string | number> = {
@@ -44,12 +46,17 @@ const compactHeader = {
   age: 'Age',
   salary: 'Salary'
 }
-const basicItemAttrs: TableItemProps = {
-  alignVertical: 'center'
-}
-const basicRecordAttrs: TableRecordProps = {
-  tableItemAttrs: { dividerY: true }
-}
+const basicItemAttrs = computed<TableItemProps>(() => ({
+  alignVertical: 'center',
+  dividerX: isDividerX.value,
+  dividerY: isDividerY.value
+}))
+const basicRecordAttrs = computed<TableRecordProps>(() => ({
+  tableItemAttrs: {
+    dividerX: isDividerX.value,
+    dividerY: isDividerY.value
+  }
+}))
 const basicRowAttrs: Record<string, TableRecordProps> = {
   2: { selected: true }
 }
@@ -221,6 +228,7 @@ const isSkeletonActive = ref<boolean>(true)
 // 10. Boundary, Empty List & Lifecycle
 const isMountedDemo = ref<boolean>(true)
 const isShowEmptyList = ref<boolean>(false)
+const isLabelClamp = ref<boolean>(false)
 
 const boundaryColumns = ['id', 'name', 'note', 'score']
 const boundaryHeader = {
@@ -229,6 +237,9 @@ const boundaryHeader = {
   note: 'Notes',
   score: 'Score'
 }
+const boundaryItemAttrs = computed<TableItemProps>(() => ({
+  labelClamp: isLabelClamp.value
+}))
 const boundaryList = [
   { id: 0, name: 'Zero & Empty', note: '', score: 0 },
   { id: 1, name: 'Привет · Học tiếng Việt · 🚀', note: 'Unicode text', score: 100 },
@@ -238,6 +249,12 @@ const boundaryList = [
     name: { label: 'Merged Across Name & Notes', colspan: 2, align: 'center' as const },
     note: '*none',
     score: 999
+  },
+  {
+    id: 4,
+    name: 'SupercalifragilisticexpialidociousLongUnbrokenTokenWithoutSpaces1234567890',
+    note: 'Long unbroken & false',
+    score: false
   }
 ]
 const activeBoundaryList = computed(() => (
@@ -253,8 +270,12 @@ const activeBoundaryList = computed(() => (
         <DemoFlex align="center">
           <D1Button label="Toggle Caption Bottom" @click="isCaptionBottom = !isCaptionBottom"/>
           <D1Button label="Toggle Caption Decorative" @click="isCaptionDecorative = !isCaptionDecorative"/>
+          <D1Button label="Toggle Divider X" @click="isDividerX = !isDividerX"/>
+          <D1Button label="Toggle Divider Y" @click="isDividerY = !isDividerY"/>
           <DemoValue label="Caption Bottom" :value="isCaptionBottom"/>
           <DemoValue label="Decorative" :value="isCaptionDecorative"/>
+          <DemoValue label="dividerX" :value="isDividerX"/>
+          <DemoValue label="dividerY" :value="isDividerY"/>
         </DemoFlex>
         <D1Table
           caption="Team directory with explicit column widths and right-aligned numeric columns"
@@ -324,6 +345,12 @@ const activeBoundaryList = computed(() => (
 
       <D1Group label="Search, Search Columns, Search Options & Highlight">
         <DemoFlex align="center">
+          <D1Input
+            v-model="searchQuery"
+            cancel="auto"
+            label="Search query"
+            name="table-search-query"
+          />
           <D1Button label="Query: Developer" @click="searchQuery = 'Developer'"/>
           <D1Button label="Query: Alice" @click="searchQuery = 'Alice'"/>
           <D1Button label="Query: USA" @click="searchQuery = 'USA'"/>
@@ -457,6 +484,9 @@ const activeBoundaryList = computed(() => (
           <template #header-name="{ value }">
             <span>#header-name: {{ value }}</span>
           </template>
+          <template #header-default="{ value }">
+            <span>#header-default: {{ value }}</span>
+          </template>
           <template #age="{ value }">
             <D1Chip :label="`#age ${value}`" readonly size="xs"/>
           </template>
@@ -536,10 +566,18 @@ const activeBoundaryList = computed(() => (
         <DemoFlex align="center">
           <D1Button label="Toggle Empty List" @click="isShowEmptyList = !isShowEmptyList"/>
           <D1Button label="Toggle Mount" @click="isMountedDemo = !isMountedDemo"/>
+          <D1Button label="Toggle Label Clamp" @click="isLabelClamp = !isLabelClamp"/>
           <DemoValue label="Empty List" :value="isShowEmptyList"/>
           <DemoValue label="Mounted" :value="isMountedDemo"/>
+          <DemoValue label="labelClamp" :value="isLabelClamp"/>
         </DemoFlex>
-        <DemoBox size="sm" class="demo-table-page__narrow">
+        <DemoBox
+          aria-label="Boundary table scrollable container"
+          class="demo-table-page__narrow"
+          role="region"
+          size="sm"
+          tabindex="0"
+        >
           <D1Table
             v-if="isMountedDemo"
             caption="Boundary table inside narrow DemoBox"
@@ -547,6 +585,7 @@ const activeBoundaryList = computed(() => (
             :header="boundaryHeader"
             :list="activeBoundaryList"
             :sticky-scroll-bottom="false"
+            :table-item-attrs="boundaryItemAttrs"
           />
         </DemoBox>
       </D1Group>
@@ -564,6 +603,10 @@ const activeBoundaryList = computed(() => (
   .d1-table:not(.d1-scrollSticky) {
     max-width: 100%;
     overflow-x: auto;
+  }
+
+  &__narrow .d1-table:not(.d1-scrollSticky) {
+    overflow-x: visible;
   }
 }
 </style>

@@ -37,7 +37,7 @@ export class SliderFieldValue {
 
     if (
       isArray(itemValue)
-      && !isNull(itemValue[0])
+      && this.isValidNumberValue(itemValue[0])
     ) {
       return toNumber(itemValue[0])
     }
@@ -55,17 +55,14 @@ export class SliderFieldValue {
     const itemValue = this.value().item.value
 
     if (isArray(itemValue)) {
-      if (!isNull(itemValue[1])) {
+      if (this.isValidNumberValue(itemValue[1])) {
         return toNumber(itemValue[1])
       }
 
-      if (!isNull(itemValue[0])) {
+      if (this.isValidNumberValue(itemValue[0])) {
         return toNumber(itemValue[0])
       }
-    } else if (
-      !isNull(itemValue)
-      && String(itemValue) !== ''
-    ) {
+    } else if (this.isValidNumberValue(itemValue)) {
       return toNumber(itemValue)
     }
 
@@ -84,5 +81,20 @@ export class SliderFieldValue {
    */
   set(value: SliderValueType): void {
     this.value().set(value)
+  }
+
+  /**
+   * Checks whether a candidate value represents a non-empty, finite numeric input.
+   *
+   * Проверяет, представляет ли значение непустой конечный числовой ввод.
+   * @param value candidate value / проверяемое значение
+   * @returns true if value can be safely converted / true, если значение безопасно преобразуемо
+   */
+  protected isValidNumberValue(value: unknown): boolean {
+    if (typeof value === 'number') {
+      return Number.isFinite(value)
+    }
+
+    return !isNull(value) && String(value).trim() !== ''
   }
 }

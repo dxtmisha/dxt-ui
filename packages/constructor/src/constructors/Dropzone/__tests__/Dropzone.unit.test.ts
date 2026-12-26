@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, reactive, ref } from 'vue'
 import { DesignName, type ConstrEmit } from '@dxtmisha/functional'
@@ -146,7 +147,18 @@ describe('Dropzone (orchestrator unit)', () => {
       expect(instance.hasInstance('text')).toBe(false)
     })
 
-    it('should compute ARIA attributes for disabled, readonly, label, and description', () => {
+    it('should fall back to localized text if slots.default is not a function', () => {
+      const invalidSlots = {
+        default: 'not-a-function'
+      } as unknown as DropzoneSlots
+      const { instance } = createDropzone({ textDropzone: 'Fallback Drop' }, invalidSlots)
+
+      const nodes = instance.i('label').render()
+      expect(nodes[0]?.children).toEqual(['Fallback Drop'])
+      expect(instance.hasInstance('text')).toBe(true)
+    })
+
+    it('should compute ARIA attributes for disabled, label, and description without invalid aria-readonly on label', () => {
       const { props, instance } = createDropzone({
         label: 'Upload',
         labelId: 'dz-label',
@@ -158,10 +170,10 @@ describe('Dropzone (orchestrator unit)', () => {
 
       expect(instance.aria).toEqual({
         'aria-disabled': 'true',
-        'aria-readonly': 'true',
         'aria-labelledby': 'dz-label',
         'aria-describedby': 'dz-desc'
       })
+      expect('aria-readonly' in instance.aria).toBe(false)
       expect(instance.binds).toEqual(instance.aria)
 
       props.disabled = false
@@ -224,6 +236,7 @@ describe('Dropzone (orchestrator unit)', () => {
 
       const descriptionNodes = instance.i('description').render()
       expect(descriptionNodes).toHaveLength(1)
+      expect(descriptionNodes[0]?.type).toBe('span')
       expect(descriptionNodes[0]?.props?.class).toContain('d1-dropzone__description')
       expect(descriptionNodes[0]?.props?.class).toContain('d1-skeleton__background')
     })

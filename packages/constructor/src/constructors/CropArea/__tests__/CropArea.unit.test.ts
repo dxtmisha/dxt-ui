@@ -68,7 +68,7 @@ describe('CropArea (isolated orchestrator)', () => {
 
       // Reading tag and aria allocates zero subordinate instances
       expect(instance.tag).toBe('section')
-      expect(instance.aria).toEqual({})
+      expect(instance.aria).toEqual({ role: 'group' })
       expect(instance.hasInstance('events')).toBe(false)
       expect(instance.hasInstance('position')).toBe(false)
 
@@ -90,7 +90,7 @@ describe('CropArea (isolated orchestrator)', () => {
       const { instance, props } = createOrchestrator()
 
       expect(instance.tag).toBe('div')
-      expect(instance.aria).toEqual({})
+      expect(instance.aria).toEqual({ role: 'group' })
       expect(instance.binds).toHaveProperty('tabindex', 0)
       expect(instance.binds).toHaveProperty('onMousedown')
       expect(instance.binds).toHaveProperty('onTouchstart')
@@ -100,7 +100,7 @@ describe('CropArea (isolated orchestrator)', () => {
       props.disabled = true
 
       expect(instance.tag).toBe('article')
-      expect(instance.aria).toEqual({ 'aria-disabled': 'true' })
+      expect(instance.aria).toEqual({ 'role': 'group', 'aria-disabled': 'true' })
       expect(instance.binds['aria-disabled']).toBe('true')
       expect(instance.binds.tabindex).toBeUndefined()
     })

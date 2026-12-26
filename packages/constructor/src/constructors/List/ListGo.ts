@@ -48,11 +48,6 @@ export class ListGo extends DesignLifecycleAbstract {
     super()
   }
 
-  /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
-  override readonly onUnmounted = (): void => {
-    this.stopAnimationFrame()
-  }
-
   /**
    * Changing the index in focus by the number in the array.
    *
@@ -236,7 +231,7 @@ export class ListGo extends DesignLifecycleAbstract {
     if (item) {
       item.click()
 
-      const focus = item.dataset.value
+      const focus = item.dataset.value !== undefined
         ? this.data().getItemByIndex(item.dataset.value)
         : undefined
 
@@ -256,6 +251,7 @@ export class ListGo extends DesignLifecycleAbstract {
    */
   stop(): void {
     this.stopAnimationFrame()
+    this.index = -1
     this.focus().reset()
   }
 
@@ -268,8 +264,8 @@ export class ListGo extends DesignLifecycleAbstract {
   toHighlight(): this {
     const element = this.element.value?.querySelector<HTMLElement>('[data-highlight]')
 
-    if (element) {
-      this.preparation(element.dataset.value ?? '')
+    if (element && element.dataset.value !== undefined) {
+      this.preparation(element.dataset.value)
 
       if (this.index >= 0) {
         this.setByIndex(this.index)
@@ -277,6 +273,11 @@ export class ListGo extends DesignLifecycleAbstract {
     }
 
     return this
+  }
+
+  /** Cleanup lifecycle resources on unmount / Очистка ресурсов жизненного цикла при размонтировании */
+  override readonly onUnmounted = (): void => {
+    this.stopAnimationFrame()
   }
 
   /**

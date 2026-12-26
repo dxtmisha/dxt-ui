@@ -160,7 +160,7 @@ describe('ListMenuDesign', () => {
     expect(rootElement.getAttribute('data-aria-haspopup')).toBe('menu')
     expect(rootElement.getAttribute('data-inert')).toBe('false')
     expect(rootElement.getAttribute('data-auto-tab-index')).toBe('false')
-    expect(rootElement.getAttribute('data-close-on-esc')).toBe('false')
+    expect(rootElement.getAttribute('data-close-on-esc')).toBe('true')
 
     expect(host.querySelector('.head-btn')?.textContent).toBe('Head')
     expect(host.querySelector('.menu-list')?.textContent).toBe('Items')
@@ -207,5 +207,42 @@ describe('ListMenuDesign', () => {
     expect(host.innerHTML).toBe('')
     expect(exposedApi.getOpen()).toBe(false)
     expect(exposedApi.getWindowElement()).toBeUndefined()
+  })
+
+  it('should initialize head and list subclass names in initClasses', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    class InspectableListMenuDesign extends ListMenuDesign<
+      ListMenuComponents,
+      ListMenuExpose,
+      ListMenuClasses,
+      ListMenuProps
+    > {
+      getInitializedClasses(): Partial<ListMenuClasses> {
+        return this.initClasses()
+      }
+    }
+
+    let initializedClasses!: Partial<ListMenuClasses>
+
+    const TestComponent = defineComponent({
+      setup() {
+        const design = new InspectableListMenuDesign('d1.listMenu', reactive({}))
+        initializedClasses = design.getInitializedClasses()
+        return design.render()
+      }
+    })
+
+    const app = createApp(TestComponent)
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+
+    await nextTick()
+
+    expect(initializedClasses.main).toEqual({})
+    expect(initializedClasses.head).toBe('d1-listMenu__head')
+    expect(initializedClasses.list).toBe('d1-listMenu__list')
   })
 })

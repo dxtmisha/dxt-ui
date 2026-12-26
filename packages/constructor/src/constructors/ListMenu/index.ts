@@ -1,5 +1,6 @@
 export * from './ListMenu'
 export * from './ListMenuDesign'
+export * from './ListMenuOpen'
 export * from './props'
 export * from './types'
 export * from './basicTypes'

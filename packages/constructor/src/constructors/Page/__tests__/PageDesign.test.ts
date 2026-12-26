@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, reactive } from 'vue'
+import { computed, createApp, defineComponent, h, nextTick, reactive, type Ref } from 'vue'
 import type { ConstrClasses, ConstrStyles } from '@dxtmisha/functional'
 
 import { BlockDesign } from '../../Block'
@@ -41,6 +42,8 @@ const MockHeader = defineComponent({
   }
 })
 
+type TestPageDesign = PageDesign<PageComponents, PageExpose, PageClasses, PagePropsBasic>
+
 function mountPageDesign(
   initialProps: PageProps = {},
   slots?: PageSlots,
@@ -48,8 +51,8 @@ function mountPageDesign(
   ItemConstructor?: typeof Page
 ) {
   const state = reactive<PageProps>({ ...initialProps })
-  let exposed: (PageExpose & { elementHtml?: unknown }) | undefined
-  let designInstance!: PageDesign<PageComponents, PageExpose, PageClasses, PagePropsBasic>
+  let exposed: (PageExpose & { elementHtml?: Ref<HTMLDivElement | undefined> }) | undefined
+  let designInstance!: TestPageDesign
 
   const Host = defineComponent({
     setup() {
@@ -72,7 +75,7 @@ function mountPageDesign(
         },
         ItemConstructor
       )
-      exposed = designInstance.expose() as PageExpose & { elementHtml?: unknown }
+      exposed = designInstance.expose() as PageExpose & { elementHtml?: Ref<HTMLDivElement | undefined> }
       return designInstance.render()
     }
   })
@@ -93,7 +96,7 @@ function mountPageDesign(
 }
 
 describe('PageDesign (isolated class)', () => {
-  it('should extend BlockDesign, render defaultsPage main tag, bind elementHtml ref, merge external attrs, and wire ARIA attributes', async () => {
+  it('should extend BlockDesign, initialize subclasses, expose elementHtml, merge external attrs, and wire ARIA attributes', async () => {
     const onClick = vi.fn()
     const { container, state, design, getExposed } = mountPageDesign(
       {
@@ -135,17 +138,21 @@ describe('PageDesign (isolated class)', () => {
 
     expect(root?.querySelector('.d1-page__body')).not.toBeNull()
     expect(root?.querySelector('.d1-page__headline')?.textContent).toBe('SETTINGS')
+    expect(root?.querySelector('.d1-page__header')).not.toBeNull()
+    expect(root?.querySelector('.d1-page__description')?.textContent).toBe('Manage global page preferences')
     expect(root?.querySelector('.page-content')?.textContent).toBe('Main page content')
 
-    const elementRef = getExposed().elementHtml as { value?: HTMLElement } | undefined
-    expect(elementRef?.value).toBe(root)
+    const exposed = getExposed()
+    expect(exposed.elementHtml?.value).toBe(root)
 
     root?.click()
     expect(onClick).toHaveBeenCalledTimes(1)
 
     state.tag = 'section'
     await nextTick()
-    expect(container.querySelector('[data-testid="pg"]')?.tagName).toBe('SECTION')
+    const updatedRoot = container.querySelector('[data-testid="pg"]')
+    expect(updatedRoot?.tagName).toBe('SECTION')
+    expect(exposed.elementHtml?.value).toBe(updatedRoot)
   })
 
   it('should omit .d1-page__body wrapper when headline, header, and description are all absent', () => {
@@ -200,5 +207,36 @@ describe('PageDesign (isolated class)', () => {
 
     expect(customSpy).toHaveBeenCalled()
     expect(container.querySelector('.d1-page')?.tagName).toBe('ARTICLE')
+  })
+
+  it('should return all PageClasses subclasses from initClasses', () => {
+    class TestablePageDesign extends PageDesign<PageComponents, PageExpose, PageClasses, PagePropsBasic> {
+      public readClasses(): Partial<PageClasses> {
+        return this.initClasses()
+      }
+    }
+
+    let classesResult: Partial<PageClasses> | undefined
+    const Host = defineComponent({
+      setup() {
+        const classes = computed<ConstrClasses>(() => ({ main: { 'd1-page': true } }))
+        const design = new TestablePageDesign('d1.page', { ...defaultsPage }, { classes })
+        classesResult = design.readClasses()
+        return design.render()
+      }
+    })
+
+    const container = document.createElement('div')
+    const app = createApp(Host)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+
+    expect(classesResult).toEqual({
+      main: {},
+      headline: 'd1-page__headline',
+      header: 'd1-page__header',
+      description: 'd1-page__description',
+      body: 'd1-page__body'
+    })
   })
 })

@@ -332,10 +332,9 @@ describe('setAreaValue', () => {
   })
 
   describe('SSR safety, outside-setup resilience, and request isolation', () => {
-    it('should not throw when called outside setup() while emitting Vue context warning', () => {
+    it('should not throw or emit Vue context warnings when called outside setup()', () => {
       expect(() => setAreaValue('outside')).not.toThrow()
-      expect(warnings.length).toBeGreaterThan(0)
-      warnings = []
+      expect(warnings).toEqual([])
     })
 
     it('should isolate provided area values across independent SSR renders', async () => {

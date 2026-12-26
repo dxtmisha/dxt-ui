@@ -37,19 +37,27 @@ export class InputFileDropzoneFiles {
     }
 
     const maxFileSize = this.props.maxFileSize
+    const hasMaxFileSize = (
+      maxFileSize !== undefined
+      && !Number.isNaN(maxFileSize)
+      && maxFileSize >= 0
+    )
     const validFiles: File[] = []
     const rejectedFiles: File[] = []
+    const length = files.length
 
-    if (maxFileSize !== undefined) {
-      for (const file of Array.from(files)) {
-        if (file.size <= maxFileSize) {
-          validFiles.push(file)
-        } else {
-          rejectedFiles.push(file)
-        }
+    for (let index = 0; index < length; index++) {
+      const file = files[index]
+
+      if (!file) {
+        continue
       }
-    } else {
-      validFiles.push(...Array.from(files))
+
+      if (!hasMaxFileSize || file.size <= maxFileSize) {
+        validFiles.push(file)
+      } else {
+        rejectedFiles.push(file)
+      }
     }
 
     if (validFiles.length > 0) {

@@ -17,6 +17,21 @@ import type { ListSearch } from './ListSearch'
 import type { FieldValidationItem } from '../../types/fieldTypes'
 import type { ListProps } from './props'
 
+/** Control keys handled even when the search input is focused / Управляющие клавиши, обрабатываемые даже при фокусе на поле поиска */
+const LIST_CONTROL_KEYS = /* #__PURE__ */ new Set<string | number>([
+  'ArrowUp',
+  38,
+  'ArrowDown',
+  40,
+  'Enter',
+  13,
+  'Backspace',
+  8,
+  'Escape',
+  'Esc',
+  27
+])
+
 /**
  * Class for managing keyboard navigation and event handling in list components.
  * Provides keyboard shortcuts, search functionality, and navigation controls.
@@ -93,6 +108,40 @@ export class ListControl extends DesignLifecycleAbstract {
     return Boolean(this.props.control && !this.props.disabled)
   })
 
+  /**
+   * Handler for the blur event.
+   *
+   * Обработчик события потери фокуса.
+   */
+  readonly onBlur = (): void => {
+    if (!this.props.control) {
+      this.stop()
+    }
+  }
+
+  /**
+   * Handler for the focus event.
+   *
+   * Обработчик события фокуса.
+   */
+  readonly onFocus = (): void => {
+    if (!this.props.control && !this.props.disabled) {
+      this.start()
+    }
+  }
+
+  /**
+   * Handler for the input event.
+   *
+   * Обработчик события ввода.
+   * @param data field validation data / данные валидации поля
+   */
+  readonly onInput = (data: FieldValidationItem): void => {
+    if (!this.props.disabled) {
+      this.search?.().set(data.value)
+    }
+  }
+
   /** Mount lifecycle hook registering active-state watcher and starting listeners / Хук монтирования, регистрирующий наблюдатель и запускающий слушатели */
   override readonly onMounted = (): void => {
     this.stopWatch()
@@ -121,37 +170,16 @@ export class ListControl extends DesignLifecycleAbstract {
   }
 
   /**
-   * Handler for the focus event.
+   * Checks if the pressed key is a control key.
    *
-   * Обработчик события фокуса.
+   * Проверяет, является ли нажатая клавиша управляющей.
+   * @param event keyboard event / событие клавиатуры
+   * @returns true if it is a control key / true, если клавиша является управляющей
    */
-  readonly onFocus = (): void => {
-    if (!this.props.control && !this.props.disabled) {
-      this.start()
-    }
-  }
+  protected isControlKey(event: KeyboardEvent): boolean {
+    const key = getKey(event)
 
-  /**
-   * Handler for the blur event.
-   *
-   * Обработчик события потери фокуса.
-   */
-  readonly onBlur = (): void => {
-    if (!this.props.control) {
-      this.stop()
-    }
-  }
-
-  /**
-   * Handler for the input event.
-   *
-   * Обработчик события ввода.
-   * @param data field validation data / данные валидации поля
-   */
-  readonly onInput = (data: FieldValidationItem): void => {
-    if (!this.props.disabled) {
-      this.search?.().set(data.value)
-    }
+    return key !== undefined && LIST_CONTROL_KEYS.has(key)
   }
 
   /**
@@ -164,36 +192,6 @@ export class ListControl extends DesignLifecycleAbstract {
   protected isNotInput(target: HTMLElement): boolean {
     return !isInput(target)
       || !this.getActiveElement()
-  }
-
-  /**
-   * Checks if the pressed key is a control key.
-   *
-   * Проверяет, является ли нажатая клавиша управляющей.
-   * @param event keyboard event / событие клавиатуры
-   * @returns true if it is a control key / true, если клавиша является управляющей
-   */
-  protected isControlKey(event: KeyboardEvent): boolean {
-    const key = getKey(event)
-
-    return key !== undefined
-      && [
-        'ArrowUp',
-        38,
-
-        'ArrowDown',
-        40,
-
-        'Enter',
-        13,
-
-        'Backspace',
-        8,
-
-        'Escape',
-        'Esc',
-        27
-      ].indexOf(key) !== -1
   }
 
   /**
@@ -329,6 +327,7 @@ export class ListControl extends DesignLifecycleAbstract {
         || key === 27
       ) {
         event.preventDefault()
+        event.stopPropagation()
         this.go().close()
       }
 
@@ -380,6 +379,7 @@ export class ListControl extends DesignLifecycleAbstract {
         case 'Esc':
         case 27:
           event.preventDefault()
+          event.stopPropagation()
           this.go().close()
           break
         case 'Home':
@@ -410,7 +410,7 @@ export class ListControl extends DesignLifecycleAbstract {
             && !event.ctrlKey
             && !event.metaKey
             && !event.altKey
-            && event.key.length === 1
+            && event.key?.length === 1
           ) {
             this.updateSearch(event, true)
           }

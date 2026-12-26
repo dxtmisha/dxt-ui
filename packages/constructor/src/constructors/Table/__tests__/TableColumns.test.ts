@@ -73,14 +73,16 @@ describe('TableColumns', () => {
   })
 
   describe('getColStyle(), getCol(), and cols', () => {
-    it('should format numeric widths including 0, preserve non-empty strings, and ignore invalid or prototype keys', () => {
+    it('should format numeric widths including 0, preserve non-empty strings, trim whitespace, and ignore invalid or prototype keys', () => {
       const tableColumns = new TableColumns({
-        columns: ['zero', 'numeric', 'percent', 'empty', 'nanWidth', 'infinityWidth', 'toString', 'constructor', 'missing'],
+        columns: ['zero', 'numeric', 'percent', 'padded', 'empty', 'whitespace', 'nanWidth', 'infinityWidth', 'toString', 'constructor', 'missing'],
         columnsWidth: {
           zero: 0,
           numeric: 200,
           percent: '25%',
+          padded: ' 30% ',
           empty: '',
+          whitespace: '   ',
           nanWidth: Number.NaN,
           infinityWidth: Number.POSITIVE_INFINITY
         }
@@ -89,7 +91,9 @@ describe('TableColumns', () => {
       expect(tableColumns.getColStyle('zero')).toEqual({ width: '0px' })
       expect(tableColumns.getColStyle('numeric')).toEqual({ width: '200px' })
       expect(tableColumns.getColStyle('percent')).toEqual({ width: '25%' })
+      expect(tableColumns.getColStyle('padded')).toEqual({ width: '30%' })
       expect(tableColumns.getColStyle('empty')).toBeUndefined()
+      expect(tableColumns.getColStyle('whitespace')).toBeUndefined()
       expect(tableColumns.getColStyle('nanWidth')).toBeUndefined()
       expect(tableColumns.getColStyle('infinityWidth')).toBeUndefined()
       expect(tableColumns.getColStyle('toString')).toBeUndefined()

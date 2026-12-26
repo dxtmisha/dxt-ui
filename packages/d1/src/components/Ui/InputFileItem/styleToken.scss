@@ -139,6 +139,7 @@
       &--uploaded {
         & .d1-inputFileItem__caption {
           @include ui.color(#{var(--d1-sys-palette-success)});
+          @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
         }
       }
       

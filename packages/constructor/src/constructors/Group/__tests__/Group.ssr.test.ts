@@ -1,13 +1,16 @@
 // @vitest-environment node
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { computed, createSSRApp, defineComponent, h } from 'vue'
+import { computed, createSSRApp, defineComponent, effectScope, h, ref } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { type ConstrClasses, ServerStorage } from '@dxtmisha/functional'
+import { type ConstrClasses, DesignName, ServerStorage } from '@dxtmisha/functional'
 
+import type { AreaInclude } from '../../../classes/AreaInclude'
 import { getAreaValue } from '../../../functions/getAreaValue'
 import { HeaderDesign } from '../../Header/HeaderDesign'
 import { defaultsHeader, type HeaderProps, type HeaderPropsBasic } from '../../Header/props'
 import type { HeaderClasses, HeaderComponents, HeaderExpose } from '../../Header/types'
+import { Group } from '../Group'
 import { GroupDesign } from '../GroupDesign'
 import { defaultsGroup, type GroupProps, type GroupPropsBasic } from '../props'
 import type { GroupClasses, GroupComponents, GroupExpose, GroupSlots } from '../types'
@@ -159,5 +162,45 @@ describe('Group (SSR)', () => {
     expect(firstHtml).toContain('<span class="ssr-group-area">request-alpha</span>')
     expect(secondHtml).toContain('<span class="ssr-group-area">request-beta</span>')
     expect(secondHtml).not.toContain('request-alpha')
+  })
+
+  it('should evaluate Group orchestrator in effectScope and render numeric 0 and escaped XSS safely in SSR', async () => {
+    const scope = effectScope()
+    let instance!: Group
+
+    class SsrAreaStub {
+      destroy(): void {}
+    }
+
+    scope.run(() => {
+      const element = ref<HTMLDivElement | undefined>(undefined)
+      const naming = new DesignName('d1.group')
+      instance = new Group(
+        { ...defaultsGroup, description: 0, descriptionId: 'ssr-zero-desc' },
+        element,
+        naming,
+        undefined,
+        undefined,
+        undefined,
+        { area: SsrAreaStub as unknown as typeof AreaInclude }
+      )
+    })
+
+    expect(instance.tag).toBe('div')
+    expect(instance.aria['aria-describedby']).toBe('ssr-zero-desc')
+    scope.stop()
+
+    const html = await renderToString(createSsrGroupApp({
+      headline: 0,
+      label: 0,
+      description: '<script>alert(1)</script>',
+      labelId: 'ssr-zero-lbl',
+      descriptionId: 'ssr-xss-desc'
+    }))
+
+    expect(html).toContain('<div class="d1-group__headline">0</div>')
+    expect(html).toContain('<h4 id="ssr-zero-lbl" class="d1-header__label">0</h4>')
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
+    expect(html).not.toContain('<script>')
   })
 })

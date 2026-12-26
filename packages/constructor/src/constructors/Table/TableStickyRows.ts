@@ -86,7 +86,10 @@ export class TableStickyRows extends FrameAbstract {
   readonly update = (): void => {
     const element = this.element.value
 
-    if (!element?.isConnected) {
+    if (
+      !isDomRuntime()
+      || !element?.isConnected
+    ) {
       return
     }
 
@@ -116,6 +119,13 @@ export class TableStickyRows extends FrameAbstract {
     const scroller = StickyInclude.getScrollport(subject)
     const mode: TableStickyRowsMode = this.isScriptRequired(scroller) ? 'script' : 'timeline'
 
+    if (
+      this.header
+      && this.header !== this.headerElement.value
+    ) {
+      this.releaseHeader()
+    }
+
     // A held header is not let go between measurements: that would restart its animation
     // Удерживаемый заголовок не отпускается между измерениями: это перезапустило бы его анимацию
     this.restore(this.header ? [...rows, this.header] : rows, subject)
@@ -124,17 +134,33 @@ export class TableStickyRows extends FrameAbstract {
     this.scroller = scroller
     subject.dataset[this.getDatasetRowsProperty()] = 'active'
 
-    const top = this.getOffsetTop(element) - this.getOffsetTop(subject)
+    const subjectOffsetTop = this.getOffsetTop(subject)
+    const top = this.getOffsetTop(element) - subjectOffsetTop
     const bottom = top + element.offsetHeight
 
-    this.rows = rows.map((row) => {
-      row.dataset[this.getDatasetRowProperty()] = mode
-
-      const own = this.getOffsetTop(row) - this.getOffsetTop(subject)
+    // Read layout metrics before mutating DOM styles to avoid layout thrashing
+    // Читаем метрики раскладки до изменения DOM-стилей, чтобы избежать layout thrashing
+    const measurements = rows.map((row) => {
+      const own = this.getOffsetTop(row) - subjectOffsetTop
       const offset = headerOffset ?? (Number.parseFloat(window.getComputedStyle(row).scrollMarginTop) || 0)
       const start = own - offset
       const distance = Math.max(0, bottom - own - row.offsetHeight)
 
+      return { element: row, start, distance }
+    })
+
+    const datasetRowProperty = this.getDatasetRowProperty()
+
+    this.rows = measurements.map(({ element: row, start, distance }) => {
+      const previousMode = row.dataset[datasetRowProperty]
+
+      if (previousMode === 'native') {
+        row.style.removeProperty(this.getCustomProperty('top'))
+      } else if (previousMode === 'script' && mode === 'timeline') {
+        row.style.removeProperty(this.getCustomProperty('shift'))
+      }
+
+      row.dataset[datasetRowProperty] = mode
       row.style.setProperty(this.getCustomProperty('start'), this.getRange(start))
       row.style.setProperty(this.getCustomProperty('end'), this.getRange(start + distance))
       row.style.setProperty(this.getCustomProperty('distance'), `${distance}px`)
@@ -143,7 +169,7 @@ export class TableStickyRows extends FrameAbstract {
     })
 
     if (headerOffset !== undefined) {
-      this.holdHeader(mode, headerOffset, subject, bottom)
+      this.holdHeader(mode, headerOffset, subjectOffsetTop, bottom)
     } else {
       this.releaseHeader()
     }
@@ -453,24 +479,30 @@ export class TableStickyRows extends FrameAbstract {
    * Удерживает липкий заголовок так же, как строки, чтобы они двигались вместе.
    * @param mode how the rows are moved / чем сдвигаются строки
    * @param headerOffset where the header ends / где заканчивается заголовок
-   * @param subject element the animation is measured against / элемент, относительно которого измеряется анимация
+   * @param subjectOffsetTop document offset top of the measured element / смещение измеряемого элемента от верха документа
    * @param bottom end of the table inside the subject / конец таблицы внутри этого элемента
    */
   protected holdHeader(
     mode: TableStickyRowsMode,
     headerOffset: number,
-    subject: HTMLElement,
+    subjectOffsetTop: number,
     bottom: number
   ): void {
     const header = this.headerElement.value as HTMLElement
     const height = header.offsetHeight
-
-    header.dataset[this.getDatasetHeaderProperty()] = mode
-
-    const own = this.getOffsetTop(header) - this.getOffsetTop(subject)
+    const own = this.getOffsetTop(header) - subjectOffsetTop
     const start = own - (headerOffset - height)
     const distance = Math.max(0, bottom - own - height)
+    const datasetHeaderProperty = this.getDatasetHeaderProperty()
 
+    if (
+      header.dataset[datasetHeaderProperty] === 'script'
+      && mode === 'timeline'
+    ) {
+      header.style.removeProperty(this.getCustomProperty('shift'))
+    }
+
+    header.dataset[datasetHeaderProperty] = mode
     header.style.setProperty(this.getCustomProperty('start'), this.getRange(start))
     header.style.setProperty(this.getCustomProperty('end'), this.getRange(start + distance))
     header.style.setProperty(this.getCustomProperty('distance'), `${distance}px`)

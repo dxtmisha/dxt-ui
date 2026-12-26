@@ -77,7 +77,7 @@ describe('MotionTransformDesign', () => {
       const headElement = container.querySelector('.d1-motionTransform__head')
       expect(headElement).not.toBeNull()
       expect(headElement?.getAttribute('aria-expanded')).toBe('false')
-      expect(headElement?.getAttribute('aria-controls')).toContain('body')
+      expect(headElement?.getAttribute('aria-controls')).toBeNull()
       expect(headElement?.getAttribute('id')).toContain('control')
 
       // Body should NOT be rendered when closed and inDom is false

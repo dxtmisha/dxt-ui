@@ -17,6 +17,8 @@ export type ImageComponents = {}
 export type ImageEmits = {
   /** Event for the loaded source, including browser-selected responsive candidates / Событие загрузки источника, включая выбранные браузером адаптивные варианты */
   load: [image: ImageEventData]
+  /** Event emitted when the rendered image element fails to load / Событие, вызываемое при ошибке загрузки элемента изображения */
+  error: [event: Event]
 }
 
 /**

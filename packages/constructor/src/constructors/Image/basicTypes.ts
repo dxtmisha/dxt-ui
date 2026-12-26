@@ -191,7 +191,7 @@ export type ImageComponentInclude = {
 }
 
 /** Image emits inclusion type / Тип включения событий изображения */
-export type ImageEmitsInclude = ImageEmits
+export type ImageEmitsInclude = Pick<ImageEmits, 'load'>
 
 /** Image props inclusion type / Тип включения свойств изображения */
 export type ImagePropsInclude<Image extends ImagePropsBasic = ImagePropsBasic> = {

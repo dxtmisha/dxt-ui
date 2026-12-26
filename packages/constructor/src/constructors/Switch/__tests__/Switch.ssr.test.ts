@@ -206,9 +206,13 @@ describe('Switch (SSR)', () => {
       loading: true
     })
 
+    expect(loadingHtml).toContain('role="switch"')
+    expect(loadingHtml).toContain('aria-disabled="true"')
     expect(loadingHtml).toContain('ssr-mock-progress')
     expect(loadingHtml).toMatch(/data-icon(?!=)/)
     expect(loadingHtml).not.toContain('ssr-mock-ripple')
+    expect(html).toContain('role="switch"')
+    expect(html).not.toContain('aria-checked="mixed"')
   })
 
   it('should isolate ServerStorage across separate SSR requests', async () => {

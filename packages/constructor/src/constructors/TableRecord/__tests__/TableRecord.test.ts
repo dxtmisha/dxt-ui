@@ -391,4 +391,31 @@ describe('TableRecord (Integration)', () => {
     row.click()
     expect(onClick).toHaveBeenCalledTimes(1)
   })
+
+  it('should preserve external data-key when row key is absent and keep explicit cell scope="colgroup"', async () => {
+    const { host, props } = await mountTableRecord(
+      {
+        isHeader: true,
+        columns: ['period', 'status'],
+        item: {
+          period: { label: 'Period', colspan: 2, scope: 'colgroup' },
+          status: 'Status'
+        }
+      },
+      {},
+      { 'data-key': 'external-key' }
+    )
+
+    const row = host.querySelector('tr.d1-tableRecord') as HTMLTableRowElement
+    expect(row.getAttribute('data-key')).toBe('external-key')
+
+    const headerCells = Array.from(row.querySelectorAll('th'))
+    expect(headerCells[0]?.getAttribute('scope')).toBe('colgroup')
+    expect(headerCells[0]?.getAttribute('colspan')).toBe('2')
+    expect(headerCells[1]?.getAttribute('scope')).toBe('col')
+
+    props.index = 'explicit-row-key'
+    await nextTick()
+    expect(row.getAttribute('data-key')).toBe('explicit-row-key')
+  })
 })

@@ -15,6 +15,10 @@ import type {
  * TableFlexHeaderItemDesign handles component integration, styles, classes, and markup rendering for the TableFlexHeaderItem constructor.
  *
  * TableFlexHeaderItemDesign управляет интеграцией компонентов, стилями, классами и рендерингом разметки для конструктора TableFlexHeaderItem.
+ * @template COMP component map type / тип карты компонентов
+ * @template EXPOSE exposed API type / тип экспортируемого API
+ * @template CLASSES class names map type / тип карты имён классов
+ * @template P component props type / тип свойств компонента
  */
 export class TableFlexHeaderItemDesign<
   COMP extends TableFlexHeaderItemComponents,
@@ -56,7 +60,7 @@ export class TableFlexHeaderItemDesign<
    * Доработка полученного списка классов.
    * @returns object with classes / объект с классами
    */
-  protected initClasses(): Partial<CLASSES> {
+  protected override initClasses(): Partial<CLASSES> {
     return {
       main: {},
       ...{

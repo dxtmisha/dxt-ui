@@ -338,6 +338,135 @@ describe('Dialog (unit)', () => {
     scope.stop()
   })
 
+  it('should compose custom button onClick and class via mergeProps without dropping ok/close emits or overwriting defaults with undefined', () => {
+    const scope = effectScope()
+    const emitted: Array<{ name: string, payload: unknown[] }> = []
+    const userCloseClick = vi.fn()
+    const userOkClick = vi.fn()
+
+    const props = reactive<DialogProps>({
+      clickOkAndClose: true,
+      textClose: 'Default Close',
+      textOk: 'Default OK',
+      buttonClose: {
+        label: undefined,
+        value: undefined,
+        class: 'custom-close-class',
+        onClick: userCloseClick
+      },
+      buttonOk: {
+        label: 0,
+        class: 'custom-ok-class',
+        onClick: userOkClick
+      }
+    })
+    const element = ref<HTMLElement | undefined>(document.createElement('div'))
+    const naming = new DesignName('d1.dialog')
+
+    let dialog: Dialog | undefined
+    scope.run(() => {
+      dialog = new Dialog(
+        props,
+        element,
+        naming,
+        undefined,
+        undefined,
+        ((name: string, ...payload: unknown[]) => {
+          emitted.push({ name, payload })
+        }) as never
+      )
+    })
+
+    const binds = dialog!.callInstance('actions', item => item.binds.value) as {
+      list?: Array<{
+        label?: string | number
+        value?: string
+        class?: string
+        onClick?: (() => void) | Array<() => void>
+      }>
+    }
+
+    const closeButton = binds.list?.[0]
+    const okButton = binds.list?.[1]
+
+    expect(closeButton?.label).toBe('Default Close')
+    expect(closeButton?.value).toBe('close')
+    expect(closeButton?.class).toBe('d1-window--close custom-close-class')
+    expect(Array.isArray(closeButton?.onClick)).toBe(true)
+
+    expect(okButton?.label).toBe(0)
+    expect(okButton?.value).toBe('ok')
+    expect(okButton?.class).toBe('d1-window--close custom-ok-class')
+    expect(Array.isArray(okButton?.onClick)).toBe(true)
+
+    const invoke = (handler?: (() => void) | Array<() => void>): void => {
+      if (Array.isArray(handler)) {
+        handler.forEach(item => item())
+      } else {
+        handler?.()
+      }
+    }
+
+    invoke(closeButton?.onClick)
+    invoke(okButton?.onClick)
+
+    expect(userCloseClick).toHaveBeenCalledTimes(1)
+    expect(userOkClick).toHaveBeenCalledTimes(1)
+    expect(emitted).toEqual([
+      { name: 'close', payload: [] },
+      { name: 'ok', payload: [] }
+    ])
+
+    // Empty string label explicitly overrides default label
+    props.buttonClose = ''
+    const emptyStringBinds = dialog!.callInstance('actions', item => item.binds.value) as {
+      list?: Array<{ label?: string }>
+    }
+    expect(emptyStringBinds.list?.[0]?.label).toBe('')
+
+    scope.stop()
+  })
+
+  it('should align getTitleId and whitespace Bars description checks with ModalAbstract', () => {
+    const scope = effectScope()
+    const props = reactive<DialogProps>({
+      barsHide: false,
+      barsDescription: '   ',
+      description: 'Dialog Description'
+    })
+    const element = ref<HTMLElement | undefined>(document.createElement('div'))
+    const naming = new DesignName('d1.dialog')
+    const slots: DialogSlots = {
+      title: () => [h('span', 'Title Slot')]
+    }
+
+    let dialog: Dialog | undefined
+    scope.run(() => {
+      dialog = new Dialog(props, element, naming, undefined, slots)
+    })
+
+    // Whitespace-only barsDescription does not claim ModalAbstract descriptionId
+    expect(dialog!.renderDescription()[0]?.props?.id).toBe(dialog!.descriptionId)
+
+    // No label prop or label slot -> #title slot owns labelId
+    expect(dialog!.getTitleId()).toBe(dialog!.labelId)
+
+    // Adding Dialog label hands ARIA ownership away from #title slot
+    props.label = 'Dialog Label'
+    expect(dialog!.getTitleId()).toBeUndefined()
+
+    // Explicit labelId also clears #title slot ID
+    props.label = undefined
+    props.labelId = 'external-label-id'
+    expect(dialog!.getTitleId()).toBeUndefined()
+
+    // Filled barsDescription claims descriptionId so Dialog description uses a unique fallback ID
+    props.barsDescription = 'Bar Subtitle'
+    expect(dialog!.renderDescription()[0]?.props?.id).not.toBe(dialog!.descriptionId)
+
+    scope.stop()
+  })
+
   it('should link label and description IDs to ModalAbstract ARIA IDs without duplicating Bars IDs', () => {
     const scope = effectScope()
     const props = reactive<DialogProps>({

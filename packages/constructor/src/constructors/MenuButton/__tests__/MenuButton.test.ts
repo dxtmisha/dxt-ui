@@ -12,8 +12,21 @@ const mountedContainers: HTMLElement[] = []
 const InteractiveButton = defineComponent({
   name: 'InteractiveButton',
   props: { disabled: Boolean },
-  setup(componentProps, { attrs, slots }) {
-    return () => h('button', { ...attrs, type: 'button', disabled: componentProps.disabled }, slots.default?.())
+  setup(componentProps, { attrs, slots, expose }) {
+    const elementHtml = ref<HTMLButtonElement | undefined>()
+
+    expose({ elementHtml })
+
+    return () => h(
+      'button',
+      {
+        ...attrs,
+        ref: elementHtml,
+        type: 'button',
+        disabled: componentProps.disabled
+      },
+      slots.default?.()
+    )
   }
 })
 
@@ -191,6 +204,81 @@ describe('MenuButton (Integration)', () => {
 
     expect(getExposed().getValue()).toBeUndefined()
     unmount()
+  })
+
+  it('should sync controlled modelValue via parent feedback loop and support clear/re-select/focus', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    mountedContainers.push(container)
+
+    const selected = ref<string | number | undefined>('en')
+    const props = reactive<MenuButtonProps>({
+      ...(defaultsMenuButton as MenuButtonProps),
+      label: 'Language',
+      hideLabelValue: false,
+      modelValue: selected.value,
+      option: [
+        { label: 'English', value: 'en' },
+        { label: 'Русский', value: 'ru' },
+        { label: 'Tiếng Việt 🇻🇳', value: 'vi' }
+      ]
+    })
+
+    let exposedApi: MenuButtonExpose | undefined
+
+    const app = createApp(defineComponent({
+      setup() {
+        const design = new MenuButtonDesign<
+          MenuButtonComponents,
+          MenuButtonExpose,
+          MenuButtonClasses,
+          MenuButtonProps
+        >(
+          'd1.menuButton',
+          props,
+          {
+            emits: ((name: string, ...payload: unknown[]) => {
+              if (name === 'update:modelValue') {
+                selected.value = payload[0] as string | number | undefined
+                props.modelValue = selected.value
+              }
+            }) as never,
+            components: {
+              button: InteractiveButton,
+              menu: InteractiveMenu
+            }
+          }
+        )
+
+        exposedApi = design.expose()
+        return design.render()
+      }
+    }))
+
+    app.mount(container)
+
+    const button = container.querySelector('button') as HTMLButtonElement
+    expect(button.textContent).toContain('English')
+
+    ;(container.querySelector('[data-value="ru"]') as HTMLElement).click()
+    await nextTick()
+    expect(selected.value).toBe('ru')
+    expect(button.textContent).toContain('Русский')
+
+    exposedApi?.clear()
+    await nextTick()
+    expect(exposedApi?.getValue()).toBeUndefined()
+    expect(button.textContent).toBe('Language')
+
+    ;(container.querySelector('[data-value="vi"]') as HTMLElement).click()
+    await nextTick()
+    expect(selected.value).toBe('vi')
+    expect(button.textContent).toContain('Tiếng Việt 🇻🇳')
+
+    exposedApi?.toFocus()
+    expect(document.activeElement).toBe(button)
+
+    app.unmount()
   })
 
   it('should stop emitting stale updates after unmount', async () => {

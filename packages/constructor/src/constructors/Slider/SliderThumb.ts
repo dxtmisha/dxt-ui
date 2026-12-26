@@ -67,6 +67,9 @@ export abstract class SliderThumb {
     const aria: AriaList = {
       ...AriaStaticInclude.role('slider'),
       ...AriaStaticInclude.label(this.accessibleName),
+      ...AriaStaticInclude.labelledby(this.accessibleName ? undefined : this.props.ariaLabelledby),
+      ...AriaStaticInclude.describedby(this.props.ariaDescribedby),
+      ...(this.props.ariaInvalid ? AriaStaticInclude.invalid(true) : {}),
       ...AriaStaticInclude.valueMinMax(
         this.value,
         this.valuemin,

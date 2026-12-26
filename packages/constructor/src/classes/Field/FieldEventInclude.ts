@@ -258,6 +258,12 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
     return this
   }
 
+  /** Whether emitModel() just emitted a value waiting for watcher deduplication / Флаг, что emitModel() только что отправил значение */
+  protected hasLastEmitted = false
+
+  /** Last value sent by emitModel() / Последнее значение, отправленное emitModel() */
+  protected lastEmitted: unknown
+
   /**
    * Lifecycle hook executed after component mounting.
    * Starts watching the full value to synchronize model updates.
@@ -269,6 +275,14 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
     this.stopWatch()
     this.registerWatch(
       watch(this.value().itemByFull, (newValue) => {
+        if (this.hasLastEmitted && Object.is(newValue, this.lastEmitted)) {
+          this.hasLastEmitted = false
+          this.lastEmitted = undefined
+          return
+        }
+
+        this.hasLastEmitted = false
+        this.lastEmitted = undefined
         this.model.emit(newValue)
       })
     )
@@ -335,6 +349,10 @@ export class FieldEventInclude extends DesignLifecycleAbstract {
    * Испускает обновление значения модели при событиях ввода.
    */
   protected emitModel(): void {
-    this.model.emit(this.value().itemByFull.value)
+    const nextValue = this.value().itemByFull.value
+
+    this.hasLastEmitted = true
+    this.lastEmitted = nextValue
+    this.model.emit(nextValue)
   }
 }

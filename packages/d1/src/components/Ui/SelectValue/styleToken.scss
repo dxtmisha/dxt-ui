@@ -21,4 +21,7 @@
 
   // Here are the user styles
   // Здесь пользовательские стили
+  &__trailing {
+    --d1-icon-width: var(--d1-ref-spacing-6);
+  }
 }

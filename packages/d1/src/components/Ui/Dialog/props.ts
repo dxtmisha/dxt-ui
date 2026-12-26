@@ -36,13 +36,19 @@ export type DialogProps = DialogPropsBasic<
 > & PropsToken
 
 /**
+ * Default buttonClose styling preserved for string shorthand values /
+ * Стиль по умолчанию для buttonClose, сохраняемый при строковом значении
+ */
+export const defaultButtonClose = {
+  outline: true
+} as const
+
+/**
  * Default value for property/ Значение по умолчанию для свойства
  */
 export const defaults: Record<never, never> = {
   ...defaultsDialog,
-  buttonClose: {
-    outline: true
-  },
+  buttonClose: defaultButtonClose,
   iconSuccess: 'check_circle',
   iconError: 'error',
   iconAttrs: {

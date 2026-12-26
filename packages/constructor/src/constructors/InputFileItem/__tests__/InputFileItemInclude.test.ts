@@ -1,3 +1,4 @@
+import './testWarnings'
 import { describe, it, expect } from 'vitest'
 import { reactive } from 'vue'
 import { DesignName } from '@dxtmisha/functional'

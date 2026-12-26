@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, effectScope, h, nextTick, provide, reactive, ref } from 'vue'
 import { type ConstrEmit, DesignName } from '@dxtmisha/functional'
@@ -109,6 +110,45 @@ describe('SliderField (Orchestrator Unit)', () => {
       expect(slottedField.aria['aria-labelledby']).toBeTruthy()
       expect(slottedField.hasInstance('fieldLabel')).toBe(true)
       expect(slottedField.aria['aria-describedby']).toBeUndefined()
+    })
+
+    scope.stop()
+  })
+
+  it('should expose aria-invalid and aria-describedby on numeric inputs and ignore whitespace labels', () => {
+    const scope = effectScope()
+    const props = reactive<SliderFieldProps>({
+      min: 0,
+      max: 100,
+      multiple: true,
+      label: '   ',
+      validationMessage: 'Range error',
+      validationId: 'range-error-id'
+    })
+    const element = ref<HTMLDivElement | undefined>(undefined)
+
+    scope.run(() => {
+      const sliderField = new SliderField(props, element, naming)
+
+      expect(sliderField.ariaInputMin).toEqual({
+        'aria-label': 'Minimum',
+        'aria-invalid': 'true',
+        'aria-describedby': 'range-error-id'
+      })
+      expect(sliderField.ariaInputMax).toEqual({
+        'aria-label': 'Maximum',
+        'aria-invalid': 'true',
+        'aria-describedby': 'range-error-id'
+      })
+
+      props.validationMessage = undefined
+      props.label = 0
+      expect(sliderField.ariaInputMin).toEqual({
+        'aria-label': '0 (Minimum)'
+      })
+      expect(sliderField.ariaInputMax).toEqual({
+        'aria-label': '0 (Maximum)'
+      })
     })
 
     scope.stop()

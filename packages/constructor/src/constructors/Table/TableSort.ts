@@ -15,7 +15,7 @@ import type { TableEmits } from './types'
  * Класс, представляющий логику сортировки таблицы (TableSort).
  * Управляет реактивным состоянием сортировки колонок и обрабатывает события сортировки для таблицы.
  */
-export class TableSort<T = any> extends SortInclude<T> {
+export class TableSort<T = unknown> extends SortInclude<T> {
   /** Reactive reference to currently selected sort column key / Реактивная ссылка на ключевой индекс текущей колонки сортировки */
   readonly sortColumn = ref<SortColumn | undefined>()
 

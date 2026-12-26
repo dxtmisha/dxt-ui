@@ -114,7 +114,10 @@ export class CropArea extends DesignLogicAbstract<
    * @returns ARIA attributes list / список атрибутов ARIA
    */
   get aria(): AriaList {
-    return AriaStaticInclude.disabled(Boolean(this.props.disabled))
+    return {
+      ...AriaStaticInclude.role('group'),
+      ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
+    }
   }
 
   /**

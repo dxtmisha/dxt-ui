@@ -231,10 +231,11 @@ describe('Image (complete component)', () => {
       image.dispatchEvent(new Event('error'))
       expect(fixture.item.expose().getData()).toBeUndefined()
       expect(data.value).toBeUndefined()
-      expect(emits).toHaveBeenCalledTimes(2)
+      expect(emits).toHaveBeenCalledTimes(3)
+      expect(emits).toHaveBeenLastCalledWith('error', expect.any(Event))
 
       loadImage(image, 320, 240)
-      expect(emits).toHaveBeenCalledTimes(3)
+      expect(emits).toHaveBeenCalledTimes(4)
     })
 
     it.each([
@@ -417,13 +418,14 @@ describe('Image (complete component)', () => {
       await flushUpdates()
       expect(fixture.item.expose().getData()).toBeUndefined()
       expect(fixture.host.querySelector<HTMLElement>('.test-image')?.style.backgroundImage).toBe('')
-      expect(emits).not.toHaveBeenCalled()
+      expect(emits).toHaveBeenCalledExactlyOnceWith('error', expect.any(Event))
       props.value = '/valid.png'
       await flushUpdates()
       loadImage(browser.images[1]!)
       await flushUpdates()
       expect(fixture.host.querySelector<HTMLElement>('.test-image')?.style.backgroundImage).toContain(browser.images[1]!.src)
-      expect(emits).toHaveBeenCalledTimes(1)
+      expect(emits).toHaveBeenCalledTimes(2)
+      expect(emits).toHaveBeenLastCalledWith('load', expect.objectContaining({ type: ImageTypeValue.image }))
     })
 
     it('should render Unicode icon names and multilingual alt labels accurately', () => {

@@ -132,4 +132,53 @@ describe('MenuLanguageList', () => {
 
     scope.stop()
   })
+
+  it('should return full language list when props.list is empty array and reactively switch between filtered and empty lists', () => {
+    const scope = effectScope()
+    const props = reactive<MenuLanguageProps>({
+      language: 'en',
+      list: []
+    })
+
+    scope.run(() => {
+      const flag = new GeoFlagRef(toRef(props, 'language'))
+      const languageList = new MenuLanguageList(props, () => flag)
+
+      const fullCount = languageList.items.value.length
+      expect(fullCount).toBeGreaterThan(3)
+
+      props.list = ['vi']
+      expect(languageList.items.value.map(item => item.value)).toEqual(['vi'])
+
+      props.list = []
+      expect(languageList.items.value).toHaveLength(fullCount)
+    })
+
+    scope.stop()
+  })
+
+  it('should include phoneCode caption and search terms when showPhoneCode is enabled', () => {
+    const scope = effectScope()
+    const props = reactive<MenuLanguageProps>({
+      language: 'en',
+      list: ['ru', 'vi'],
+      showPhoneCode: true
+    })
+
+    scope.run(() => {
+      const flag = new GeoFlagRef(toRef(props, 'language'))
+      const languageList = new MenuLanguageList(props, () => flag)
+      const items = languageList.items.value
+
+      const ruItem = items.find(item => item.value === 'ru')
+      const viItem = items.find(item => item.value === 'vi')
+
+      expect(ruItem?.caption).toBe('+7')
+      expect(ruItem?.search).toContain('+7')
+      expect(viItem?.caption).toBe('+84')
+      expect(viItem?.search).toContain('+84')
+    })
+
+    scope.stop()
+  })
 })

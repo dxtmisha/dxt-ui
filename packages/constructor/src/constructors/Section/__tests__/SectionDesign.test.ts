@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, reactive } from 'vue'
+import { computed, createApp, defineComponent, h, nextTick, reactive, type Ref } from 'vue'
 import type { ConstrClasses, ConstrStyles } from '@dxtmisha/functional'
 
 import { SectionDesign } from '../SectionDesign'
@@ -38,13 +39,25 @@ const MockHeader = defineComponent({
   }
 })
 
+class TestableSectionDesign extends SectionDesign<
+  SectionComponents,
+  SectionExpose,
+  SectionClasses,
+  SectionPropsBasic
+> {
+  getClassesSnapshot(): SectionClasses | undefined {
+    return this.classes?.value
+  }
+}
+
 function mountSectionDesign(
   initialProps: SectionProps = { ...defaultsSection },
   slots?: SectionSlots,
   extraAttrs: Record<string, unknown> = {}
 ) {
   const state = reactive<SectionProps>({ ...defaultsSection, ...initialProps })
-  let exposed: (SectionExpose & { elementHtml?: unknown }) | undefined
+  let exposed: SectionExpose | undefined
+  let classesSnapshot: SectionClasses | undefined
 
   const Host = defineComponent({
     setup() {
@@ -55,7 +68,7 @@ function mountSectionDesign(
         '--section-gap': '12px'
       }))
 
-      const design = new SectionDesign<SectionComponents, SectionExpose, SectionClasses, SectionPropsBasic>(
+      const design = new TestableSectionDesign(
         'd1.section',
         state,
         {
@@ -66,7 +79,8 @@ function mountSectionDesign(
           }
         }
       )
-      exposed = design.expose() as SectionExpose & { elementHtml?: unknown }
+      classesSnapshot = design.getClassesSnapshot()
+      exposed = design.expose()
       return design.render()
     }
   })
@@ -81,14 +95,15 @@ function mountSectionDesign(
   return {
     container,
     state,
-    getExposed: () => exposed!
+    getExposed: () => exposed!,
+    getClasses: () => classesSnapshot
   }
 }
 
 describe('SectionDesign (isolated class)', () => {
   it('should render section root tag by default, h2 header tag, merge attrs, and bind elementHtml ref', async () => {
     const onClick = vi.fn()
-    const { container, state, getExposed } = mountSectionDesign(
+    const { container, state, getExposed, getClasses } = mountSectionDesign(
       {
         headline: 'ACCOUNT',
         label: 'Profile Preferences',
@@ -113,6 +128,12 @@ describe('SectionDesign (isolated class)', () => {
     expect(root?.style.getPropertyValue('--section-gap')).toBe('12px')
     expect(root?.style.marginTop).toBe('8px')
 
+    const classes = getClasses()
+    expect(classes?.headline).toBe('d1-section__headline')
+    expect(classes?.header).toBe('d1-section__header')
+    expect(classes?.description).toBe('d1-section__description')
+    expect(classes?.body).toBe('d1-section__body')
+
     const labelledBy = root?.getAttribute('aria-labelledby')
     const describedBy = root?.getAttribute('aria-describedby')
     expect(labelledBy).toBeTruthy()
@@ -120,7 +141,7 @@ describe('SectionDesign (isolated class)', () => {
     expect(root?.querySelector(`#${labelledBy}`)?.tagName).toBe('H2')
     expect(root?.querySelector(`#${describedBy}`)?.textContent).toBe('Configure your personal settings')
 
-    const elementRef = getExposed().elementHtml as { value?: HTMLElement } | undefined
+    const elementRef = getExposed().elementHtml as Ref<HTMLDivElement | undefined> | undefined
     expect(elementRef?.value).toBe(root)
 
     root?.click()

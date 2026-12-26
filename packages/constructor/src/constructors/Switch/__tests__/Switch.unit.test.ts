@@ -275,6 +275,82 @@ describe('Switch (unit)', () => {
       expect(clickEvent.defaultPrevented).toBe(false)
     })
 
+    it('should encapsulate role, readonly, invalid, and loading aria attributes in Switch.aria without eager progress instantiation', () => {
+      const { instance, props, stop } = createSwitch({
+        modelValue: false,
+        readonly: false,
+        loading: false
+      })
+      cleanups.push(stop)
+
+      expect(instance.aria).toEqual({
+        role: 'switch'
+      })
+      expect(instance.hasInstance('progress')).toBe(false)
+
+      props.readonly = true
+      expect(instance.aria).toEqual({
+        'role': 'switch',
+        'aria-readonly': 'true'
+      })
+
+      props.validationMessage = 'Required switch'
+      expect(instance.aria).toEqual({
+        'role': 'switch',
+        'aria-readonly': 'true',
+        'aria-invalid': 'true'
+      })
+
+      props.loading = true
+      expect(instance.aria).toEqual({
+        'role': 'switch',
+        'aria-readonly': 'true',
+        'aria-invalid': 'true',
+        'aria-disabled': 'true'
+      })
+      expect(instance.hasInstance('progress')).toBe(true)
+
+      props.readonly = false
+      props.validationMessage = ''
+      props.loading = false
+      expect(instance.aria).toEqual({
+        role: 'switch'
+      })
+    })
+
+    it('should block click and restore checked state on input when disabled or loading', () => {
+      const emits = vi.fn()
+      const { instance, props, stop } = createSwitch(
+        { modelValue: false, disabled: true },
+        undefined,
+        undefined,
+        emits
+      )
+      cleanups.push(stop)
+
+      const disabledClick = new MouseEvent('click', { bubbles: true, cancelable: true })
+      instance.onClick(disabledClick)
+      expect(disabledClick.defaultPrevented).toBe(true)
+
+      const inputElement = document.createElement('input')
+      inputElement.type = 'checkbox'
+      inputElement.checked = true
+      instance.onInput({ target: inputElement } as unknown as Event)
+      expect(inputElement.checked).toBe(false)
+      expect(emits).not.toHaveBeenCalled()
+
+      props.disabled = false
+      props.loading = true
+      const loadingClick = new MouseEvent('click', { bubbles: true, cancelable: true })
+      instance.onClick(loadingClick)
+      expect(loadingClick.defaultPrevented).toBe(true)
+
+      inputElement.checked = true
+      instance.onInput({ target: inputElement } as unknown as Event)
+      expect(inputElement.checked).toBe(false)
+      expect(emits).not.toHaveBeenCalled()
+    })
+
     it('should allow overriding subordinate constructors via DI', () => {
       const customIconSpy = vi.fn()
 

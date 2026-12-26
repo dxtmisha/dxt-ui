@@ -114,9 +114,15 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
           .reset()
           .watchPosition()
       } else if (!this.focus) {
-        await this.open().toggle()
+        if (this.isControl() || !(WindowPersistent.is(this.props) && this.persistent()?.on())) {
+          await this.open().toggle()
+        }
       } else if (!this.isFocus()) {
         if (this.isNotBlock()) {
+          if (!this.isControl() && WindowPersistent.is(this.props) && this.persistent()?.on()) {
+            return
+          }
+
           const childTarget = this.findChildTarget()
 
           if (childTarget) {
@@ -147,7 +153,9 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
         || this.isAutoClose()
         || !this.isChildren()
       ) {
-        await this.open().toggle()
+        if (this.isClose() || !(WindowPersistent.is(this.props) && this.persistent()?.on())) {
+          await this.open().toggle()
+        }
       }
     } else if (this.isEnabled()) {
       await this.open().toggle()
@@ -230,8 +238,18 @@ export class WindowVerification extends DesignLifecycleDelayAbstract {
   protected isContextmenu(): boolean {
     return Boolean(
       this.props.contextmenu
-      && this.getTarget().closest(this.classes().getSelectorControl())
+      && this.isControl()
     )
+  }
+
+  /**
+   * Checks if the click target belongs to the window's control trigger.
+   *
+   * Проверяет, принадлежит ли цель клика триггеру управления окном.
+   * @returns true if target is inside the control trigger / true, если цель внутри триггера управления
+   */
+  protected isControl(): boolean {
+    return Boolean(this.getTarget().closest(this.classes().getSelectorControl()))
   }
 
   /**

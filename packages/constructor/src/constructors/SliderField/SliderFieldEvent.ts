@@ -7,6 +7,9 @@ import type { SliderValueType } from '../Slider'
 import type { SliderFieldProps } from './props'
 import type { SliderFieldValue } from './SliderFieldValue'
 
+/** Floating-point tolerance for minimumDistance checks / Допуск с плавающей точкой для проверки minimumDistance */
+const DISTANCE_EPSILON = 1e-10
+
 /**
  * Class for handling events of SliderField.
  * Coordinates slider input/change callbacks and numeric input focus, blur, and value updates.
@@ -200,7 +203,7 @@ export class SliderFieldEvent {
       let nextMin = Math.min(maxBound, Math.max(minBound, currentMin))
       let nextMax = Math.min(maxBound, Math.max(minBound, currentMax))
 
-      if (nextMin > nextMax - minDistance) {
+      if (nextMax - nextMin + DISTANCE_EPSILON < minDistance) {
         switch (target?.dataset?.type) {
           case 'min':
             nextMin = Math.max(minBound, nextMax - minDistance)
@@ -215,7 +218,7 @@ export class SliderFieldEvent {
               nextMin = swappedMin
             }
 
-            if (nextMin > nextMax - minDistance) {
+            if (nextMax - nextMin + DISTANCE_EPSILON < minDistance) {
               nextMax = Math.min(maxBound, nextMin + minDistance)
               nextMin = Math.max(minBound, nextMax - minDistance)
             }

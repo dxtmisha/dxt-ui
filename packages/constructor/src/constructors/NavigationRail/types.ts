@@ -53,6 +53,7 @@ export type NavigationRailClasses = {
   // :classes [!] System label / Системная метка
   space: string
   line: string
+  subtitle: string
   html: string
   management: string
   menu: string

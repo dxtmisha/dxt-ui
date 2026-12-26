@@ -89,6 +89,9 @@ describe('NavigationRailItem (SSR)', () => {
 
     const variants: NavigationRailItemProps[] = [
       { label: 'Link', href: 'https://example.com' },
+      { label: 'DisabledLink', href: 'https://example.com/disabled', disabled: true, role: 'link' },
+      { label: 'ButtonItem', tag: 'button', role: 'button' },
+      { label: 'MenuItemCheck', role: 'menuitemcheckbox', selected: true },
       { label: 'Router', to: '/profile' },
       { label: 0, value: 0 },
       { label: 'WithIconBadge', icon: 'mail', badge: 2 },
@@ -118,6 +121,22 @@ describe('NavigationRailItem (SSR)', () => {
       const html = await renderToString(app)
       expect(typeof html).toBe('string')
       expect(html).toContain(String(props.label))
+
+      if (props.label === 'DisabledLink') {
+        expect(html).not.toContain('href=')
+        expect(html).not.toContain('aria-selected=')
+        expect(html).toContain('aria-disabled="true"')
+      }
+
+      if (props.label === 'ButtonItem') {
+        expect(html).toContain('type="button"')
+        expect(html).not.toContain('aria-selected=')
+      }
+
+      if (props.label === 'MenuItemCheck') {
+        expect(html).toContain('aria-checked="true"')
+        expect(html).not.toContain('aria-selected=')
+      }
     }
   })
 })

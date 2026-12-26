@@ -174,16 +174,24 @@ describe('LabelHighlightInclude', () => {
       expectTypeOf(includeZeroStart.render()).toEqualTypeOf<VNode[]>()
     })
 
-    it('should pass label through as raw HTML when highlighting is active and render plain text when inactive', () => {
+    it('should escape HTML in label text when highlighting is active and render plain text when inactive', () => {
       const naming = new DesignName('prefix')
       const props = ref<LabelHighlightProps>({
-        label: '<b>Hello</b> World',
+        label: '<b>Hello</b> <img src=x onerror=alert(1)> World',
         highlight: 'world'
       })
       const include = new LabelHighlightInclude(props, naming)
 
       expect(getFirstChild(include.render())?.props?.innerHTML).toBe(
-        '<b>Hello</b> <span class="prefix__highlight">World</span>'
+        '&lt;b&gt;Hello&lt;/b&gt; &lt;img src=x onerror=alert(1)&gt; <span class="prefix__highlight">World</span>'
+      )
+
+      props.value = {
+        label: '<script>alert(1)</script> World',
+        highlight: '<script>'
+      }
+      expect(getFirstChild(include.render())?.props?.innerHTML).toBe(
+        '<span class="prefix__highlight">&lt;script&gt;</span>alert(1)&lt;/script&gt; World'
       )
 
       props.value = {

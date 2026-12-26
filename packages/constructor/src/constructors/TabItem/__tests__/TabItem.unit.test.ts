@@ -231,6 +231,86 @@ describe('TabItem (unit)', () => {
         expect(tabItem.aria['aria-labelledby']).toBeUndefined()
       })
     })
+
+    it('should follow badgeAttrs override precedence and trim ariaLabel when building aria-labelledby', () => {
+      const scope = effectScope()
+      cleanups.push(() => scope.stop())
+      const element = ref<HTMLDivElement>()
+      const props: TabItemPropsBasic = reactive({
+        role: 'tab',
+        label: 'Inbox',
+        labelId: 'tab-inbox-label',
+        badge: '4',
+        badgeAttrs: { label: '' }
+      })
+
+      scope.run(() => {
+        const tabItem = new TabItem(props, element, naming)
+        const badgeId = tabItem.callInstance('badge', item => item.binds.value)?.id
+
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-inbox-label')
+
+        props.badge = { label: '9' }
+        props.badgeAttrs = { label: '   ' }
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-inbox-label')
+
+        props.badge = { icon: 'star', ariaLabel: 'Featured' }
+        props.badgeAttrs = { ariaLabel: '' }
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-inbox-label')
+
+        props.badgeAttrs = { ariaLabel: '   ' }
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-inbox-label')
+
+        props.badgeAttrs = undefined
+        props.badge = { icon: 'star', ariaLabel: 'false' }
+        expect(tabItem.aria['aria-labelledby']).toBe(`tab-inbox-label ${badgeId}`)
+
+        props.badge = { icon: 'star', ariaLabel: '0' }
+        expect(tabItem.aria['aria-labelledby']).toBe(`tab-inbox-label ${badgeId}`)
+
+        props.badge = { hide: true, label: '5' }
+        props.badgeAttrs = { hide: false }
+        expect(tabItem.aria['aria-labelledby']).toBe(`tab-inbox-label ${badgeId}`)
+
+        props.badge = '3'
+        props.badgeDot = true
+        props.badgeAttrs = { dot: false }
+        expect(tabItem.aria['aria-labelledby']).toBe('tab-inbox-label')
+
+        props.badgeAttrs = { dot: false, label: '7' }
+        expect(tabItem.aria['aria-labelledby']).toBe(`tab-inbox-label ${badgeId}`)
+      })
+    })
+
+    it.each([
+      ['tab', true],
+      ['option', true],
+      ['treeitem', true],
+      ['gridcell', true],
+      ['row', true],
+      ['columnheader', true],
+      ['rowheader', true],
+      ['menuitem', false],
+      ['button', false],
+      ['link', false],
+      [undefined, false]
+    ] as const)('should emit aria-selected for role=%s -> %s', (role, shouldEmit) => {
+      const scope = effectScope()
+      cleanups.push(() => scope.stop())
+      const element = ref<HTMLDivElement>()
+      const props: TabItemPropsBasic = reactive({
+        role,
+        selected: true
+      })
+
+      scope.run(() => {
+        const tabItem = new TabItem(props, element, naming)
+        expect('aria-selected' in tabItem.aria).toBe(shouldEmit)
+        if (shouldEmit) {
+          expect(tabItem.aria['aria-selected']).toBe('true')
+        }
+      })
+    })
   })
 
   describe('Lazy loading & on-demand instantiation', () => {
@@ -490,7 +570,7 @@ describe('TabItem (unit)', () => {
     })
   })
 
-  it('should use the tabindex prop and fall back to -1', () => {
+  it('should use the tabindex prop and fall back to -1 for undefined or empty string', () => {
     const scope = effectScope()
     cleanups.push(() => scope.stop())
     const element = ref<HTMLDivElement>()
@@ -501,8 +581,60 @@ describe('TabItem (unit)', () => {
 
       expect(tabItem.binds.tabindex).toBe(0)
 
+      props.tabindex = '0'
+      expect(tabItem.binds.tabindex).toBe('0')
+
+      props.tabindex = ''
+      expect(tabItem.binds.tabindex).toBe(-1)
+
       props.tabindex = undefined
       expect(tabItem.binds.tabindex).toBe(-1)
+    })
+  })
+
+  it('should omit href when a link tab is disabled, readonly, or loading', () => {
+    const scope = effectScope()
+    cleanups.push(() => scope.stop())
+    const element = ref<HTMLDivElement>()
+    const props = reactive<TabItemPropsBasic>({
+      role: 'tab',
+      href: 'https://example.com/docs'
+    })
+
+    scope.run(() => {
+      const tabItem = new TabItem(props, element, naming)
+
+      expect(tabItem.tag).toBe('a')
+      expect(tabItem.binds.href).toBe('https://example.com/docs')
+
+      props.disabled = true
+      expect(tabItem.binds.href).toBeUndefined()
+      expect(tabItem.binds['aria-disabled']).toBe('true')
+
+      props.disabled = false
+      props.readonly = true
+      expect(tabItem.binds.href).toBeUndefined()
+
+      props.readonly = false
+      props.loading = true
+      expect(tabItem.binds.href).toBeUndefined()
+
+      props.loading = false
+      expect(tabItem.binds.href).toBe('https://example.com/docs')
+    })
+  })
+
+  it('should keep enabled unallocated when accessing binds on non-link tabs', () => {
+    const scope = effectScope()
+    cleanups.push(() => scope.stop())
+    const element = ref<HTMLDivElement>()
+    const props = reactive<TabItemPropsBasic>({ role: 'tab', label: 'General' })
+
+    scope.run(() => {
+      const tabItem = new InspectableTabItem(props, element, naming)
+      expect(tabItem.binds.type).toBe('button')
+      expect(tabItem.instantiatedItems.enabled).toBeUndefined()
+      expect(tabItem.instantiatedItems.event).toBeDefined()
     })
   })
 })

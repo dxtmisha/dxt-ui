@@ -53,6 +53,8 @@ const MockChip = defineComponent({
   props: {
     icon: [String, Object],
     selected: Boolean,
+    disabled: Boolean,
+    ariaLabel: String,
     label: [String, Number]
   },
   emits: ['click'],
@@ -62,6 +64,8 @@ const MockChip = defineComponent({
       {
         'type': 'button',
         'class': ['mock-chip', attrs.class],
+        'disabled': props.disabled || undefined,
+        'aria-label': props.ariaLabel,
         'data-selected': String(Boolean(props.selected)),
         'data-icon': typeof props.icon === 'string'
           ? props.icon
@@ -76,12 +80,16 @@ const MockChip = defineComponent({
 const MockIcon = defineComponent({
   name: 'MockIcon',
   props: {
-    icon: [String, Object]
+    icon: [String, Object],
+    dynamic: Boolean,
+    ariaLabel: String
   },
   setup(props, { attrs }) {
     return () => h('span', {
       ...attrs,
       'class': ['mock-icon', attrs.class],
+      'data-dynamic': props.dynamic ? 'true' : undefined,
+      'aria-label': props.ariaLabel,
       'data-icon': typeof props.icon === 'string' ? props.icon : JSON.stringify(props.icon ?? '')
     })
   }
@@ -306,6 +314,8 @@ describe('TableFlexHeaderItem (Integration)', () => {
 
     props.colspan = 3
     props.rowspan = 2
+    props.stickyTop = true
+    props.value = 'header-value'
     props.label = 'Nguyễn — Привет 🚀'
     props.description = 'Học tiếng Việt / 日本語'
     props.isSkeleton = true
@@ -314,6 +324,8 @@ describe('TableFlexHeaderItem (Integration)', () => {
     expect(logic.hasInstance('skeleton')).toBe(true)
     expect(root.getAttribute('data-colspan')).toBe('3')
     expect(root.getAttribute('data-rowspan')).toBe('2')
+    expect(root.getAttribute('data-sticky-top')).toBe('active')
+    expect(root.getAttribute('data-value')).toBe('header-value')
     expect(root.getAttribute('colspan')).toBeNull()
     expect(root.getAttribute('rowspan')).toBeNull()
     const labelElement = root.querySelector('.d1-tableFlexHeaderItem__label') as HTMLElement
@@ -364,6 +376,8 @@ describe('TableFlexHeaderItem (Integration)', () => {
     expect(chipButton).not.toBeNull()
     expect(root.getAttribute('role')).toBe('columnheader')
     expect(chipButton.dataset.selected).toBe('false')
+    expect(chipButton.getAttribute('aria-label')).toBe('Price')
+    expect(chipButton.disabled).toBe(false)
     expect(chipButton.dataset.icon).toBe('swap_vert')
     expect(root.getAttribute('aria-sort')).toBeNull()
     expect(logic.hasInstance('chip')).toBe(true)
@@ -407,6 +421,14 @@ describe('TableFlexHeaderItem (Integration)', () => {
     expect(root.getAttribute('aria-sort')).toBeNull()
     expect(chipButton.dataset.selected).toBe('false')
 
+    props.disabled = true
+    await nextTick()
+    expect(chipButton.disabled).toBe(true)
+    chipButton.click()
+    await nextTick()
+    expect(emittedSort).toHaveLength(3)
+
+    props.disabled = false
     props.showSort = false
     await nextTick()
     expect(root.querySelector('.mock-chip')).toBeNull()
@@ -442,6 +464,7 @@ describe('TableFlexHeaderItem (Integration)', () => {
     const controlIcon = root.querySelector('.mock-icon') as HTMLElement
     expect(controlIcon).not.toBeNull()
     expect(controlIcon.dataset.icon).toBe('info')
+    expect(controlIcon.dataset.dynamic).toBe('true')
     expect(controlIcon.dataset.eventType).toBe('tooltip')
     expect(controlIcon.classList.contains('d1-tableFlexHeaderItem__tooltip')).toBe(true)
     expect(controlIcon.classList.contains('mock-tooltip-trigger')).toBe(true)

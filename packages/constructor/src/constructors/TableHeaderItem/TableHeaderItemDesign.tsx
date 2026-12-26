@@ -22,6 +22,10 @@ import type {
  * TableHeaderItemDesign handles component integration, styles, classes, and markup rendering for the TableHeaderItem constructor.
  *
  * TableHeaderItemDesign управляет интеграцией компонентов, стилями, классами и рендерингом разметки для конструктора TableHeaderItem.
+ * @template COMP component map type / тип карты компонентов
+ * @template EXPOSE exposed API type / тип экспортируемого API
+ * @template CLASSES class names map type / тип карты имён классов
+ * @template P component props type / тип свойств компонента
  */
 export class TableHeaderItemDesign<
   COMP extends TableHeaderItemComponents,
@@ -133,16 +137,6 @@ export class TableHeaderItemDesign<
   }
 
   /**
-   * Initializes exposed interface for the table header item component.
-   *
-   * Инициализирует экспортируемые свойства для компонента ячейки шапки таблицы.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Initializes classes for elements in the table header item component.
    *
    * Инициализирует классы для элементов компонента ячейки шапки таблицы.
@@ -164,13 +158,13 @@ export class TableHeaderItemDesign<
   }
 
   /**
-   * Initializes styles for the table header item component.
+   * Initializes exposed interface for the table header item component.
    *
-   * Инициализирует стили для компонента ячейки шапки таблицы.
-   * @returns styles object / объект стилей
+   * Инициализирует экспортируемые свойства для компонента ячейки шапки таблицы.
+   * @returns exposed object / экспортируемый объект
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
   }
 
   /**
@@ -200,5 +194,15 @@ export class TableHeaderItemDesign<
       ),
       children
     )
+  }
+
+  /**
+   * Initializes styles for the table header item component.
+   *
+   * Инициализирует стили для компонента ячейки шапки таблицы.
+   * @returns styles object / объект стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

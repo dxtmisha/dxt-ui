@@ -19,7 +19,9 @@ const columnAttrs: Record<string, TableFlexItemProps> = {
 }
 
 const isLazy = ref<boolean>(true)
-const defaultHeight = ref<string | number>(48)
+const defaultHeight = ref<string | number | undefined>(48)
+const isStickyTopRow = ref<boolean>(true)
+const isPerCellStickyTop = ref<boolean>(true)
 const activeSortColumn = ref<string | undefined>('name')
 const activeSortDir = ref<SortDir | undefined>('asc')
 const lastSortPayload = ref<string>('No sort event yet')
@@ -75,12 +77,20 @@ const lazyRows = Array.from({ length: 16 }, (_, index) => ({
 
 const stickyRows = lazyRows.slice(0, 6)
 
+const perCellStickyItem = computed(() => ({
+  id: { label: 'PIN', stickyTop: isPerCellStickyTop.value },
+  name: 'Per-Cell StickyTop Row',
+  role: 'Pinned',
+  status: 'Active',
+  salary: '$9,900'
+}))
+
 const boundaryItem = {
   id: 0,
-  name: 'Привет · Học tiếng Việt · 🚀',
+  name: 'Привет · Học tiếng Việt · مرحبا بالعالم · 🚀',
   role: '<img src=x onerror=alert(1)>',
   status: '*none',
-  salary: ''
+  salary: 'Supercalifragilisticexpialidocious_LongToken_1234567890'
 }
 
 const onRecordSort = (item: SortColumnItem): void => {
@@ -116,7 +126,7 @@ const resetSort = (): void => {
             :columns="columns"
             :item="row"
             :lazy="false"
-            :table-item-attrs="{ labelClamp: true }"
+            :table-item-attrs="{ labelClamp: true, dividerX: true, dividerY: true }"
             :table-item-column-attrs="columnAttrs"
           />
         </div>
@@ -128,10 +138,14 @@ const resetSort = (): void => {
           <D1Button label="Height: 48" @click="defaultHeight = 48"/>
           <D1Button label="Height: 80" @click="defaultHeight = 80"/>
           <D1Button label="Height: 4rem" @click="defaultHeight = '4rem'"/>
+          <D1Button label="Height: '56'" @click="defaultHeight = '56'"/>
+          <D1Button label="Height: 0" @click="defaultHeight = 0"/>
+          <D1Button label="Height: -10" @click="defaultHeight = -10"/>
+          <D1Button label="Height: none" @click="defaultHeight = undefined"/>
         </DemoFlex>
         <DemoFlex>
           <DemoValue label="Lazy Enabled" :value="isLazy"/>
-          <DemoValue label="Default Height" :value="defaultHeight"/>
+          <DemoValue label="Default Height" :value="defaultHeight ?? 'undefined'"/>
         </DemoFlex>
         <div role="table" aria-label="Default height formats" class="demo-table-flex-record-page__table">
           <D1TableFlexRecord
@@ -159,7 +173,7 @@ const resetSort = (): void => {
             :table-item-column-attrs="columnAttrs"
           />
         </div>
-        <div class="demo-table-flex-record-page__scroll">
+        <div class="demo-table-flex-record-page__scroll" tabindex="0" role="region" aria-label="Scrollable lazy flex records">
           <div role="table" aria-label="Lazy flex records" class="demo-table-flex-record-page__table">
             <D1TableFlexRecord
               v-for="row in lazyRows"
@@ -215,7 +229,7 @@ const resetSort = (): void => {
         </div>
       </D1Group>
 
-      <D1Group label="Per-Cell isHeader & Scoped Slots (#header-<col>, #<col>, #default)">
+      <D1Group label="Per-Cell isHeader & Scoped Slots (#header-<col>, #header-default, #<col>, #default)">
         <div role="table" aria-label="Per-cell header and slots flex record" class="demo-table-flex-record-page__table">
           <D1TableFlexRecord
             index="per-cell-header"
@@ -224,14 +238,24 @@ const resetSort = (): void => {
             :lazy="false"
             :table-item-column-attrs="columnAttrs"
           >
-            <template #header-id="{ value }">
-              <strong>{{ value.label }} (Row Header)</strong>
+            <template #header-id>
+              <strong>(Row Header Slot)</strong>
             </template>
             <template #status="{ value }">
               <D1Chip :label="value" size="xs" readonly/>
             </template>
             <template #default="{ value, classes }">
               <span :class="classes.label">{{ value }}</span>
+            </template>
+          </D1TableFlexRecord>
+          <D1TableFlexRecord
+            is-header
+            index="header-default-slot"
+            :columns="columns"
+            :item="{ id: 'Col ID', name: 'Col Name', role: 'Col Role', status: 'Col Status', salary: 'Col Salary' }"
+          >
+            <template #header-default="{ value, index }">
+              <span>[{{ index }}] {{ value }}</span>
             </template>
           </D1TableFlexRecord>
         </div>
@@ -274,12 +298,20 @@ const resetSort = (): void => {
           <DemoValue label="Disabled" :value="isDisabled"/>
         </DemoFlex>
 
-        <div class="demo-table-flex-record-page__scroll">
+        <DemoFlex align="center">
+          <D1Button label="Toggle StickyTop Row" @click="isStickyTopRow = !isStickyTopRow"/>
+          <D1Button label="Toggle Per-Cell StickyTop" @click="isPerCellStickyTop = !isPerCellStickyTop"/>
+        </DemoFlex>
+        <DemoFlex>
+          <DemoValue label="Row StickyTop" :value="isStickyTopRow"/>
+          <DemoValue label="Per-Cell StickyTop" :value="isPerCellStickyTop"/>
+        </DemoFlex>
+        <div class="demo-table-flex-record-page__scroll" tabindex="0" role="region" aria-label="Scrollable sticky flex records">
           <div role="table" aria-label="Sticky flex records" class="demo-table-flex-record-page__table demo-table-flex-record-page__table--wide">
             <D1TableFlexRecord
               is-header
               sticky-top
-              :sticky-left="['id', 'name']"
+              :sticky-left="['id']"
               index="sticky-header"
               :columns="columns"
               :item="{ id: 'ID', name: 'Name', role: 'Role', status: 'Status', salary: 'Salary' }"
@@ -292,7 +324,24 @@ const resetSort = (): void => {
               :columns="columns"
               :item="row"
               :lazy="false"
-              :sticky-left="['id', 'name']"
+              :sticky-left="['id']"
+              :table-item-column-attrs="columnAttrs"
+            />
+            <D1TableFlexRecord
+              index="sticky-dynamic-lazy"
+              :columns="columns"
+              :item="{ id: 98, name: 'Dynamic StickyTop Lazy Row', role: 'Toggle', status: 'Active', salary: '$9,800' }"
+              :lazy="true"
+              :sticky-top="isStickyTopRow"
+              :default-height="52"
+              :table-item-column-attrs="columnAttrs"
+            />
+            <D1TableFlexRecord
+              index="sticky-per-cell-lazy"
+              :columns="columns"
+              :item="perCellStickyItem"
+              :lazy="true"
+              :default-height="52"
               :table-item-column-attrs="columnAttrs"
             />
           </div>
@@ -337,6 +386,13 @@ const resetSort = (): void => {
               :item="boundaryItem"
               :lazy="false"
             />
+            <D1TableFlexRecord
+              index="empty-columns"
+              :columns="[]"
+              :item="{}"
+              :lazy="false"
+              aria-hidden="true"
+            />
           </div>
         </DemoBox>
       </D1Group>
@@ -352,7 +408,7 @@ const resetSort = (): void => {
     width: 100%;
 
     &--wide {
-      min-width: 720px;
+      min-width: 1600px;
     }
   }
 

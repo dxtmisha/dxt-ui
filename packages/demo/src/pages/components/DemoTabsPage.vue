@@ -21,6 +21,7 @@ const selectedNoDivider = ref<string>('alpha')
 const selectedAxisY = ref<string>('step1')
 const selectedAxisZ = ref<string>('layer1')
 const selectedDirection = ref<string>('slide1')
+const selectedBack = ref<string>('back1')
 const selectedInDom = ref<string>('ssr1')
 const selectedDynamic = ref<string>('dyn-1')
 const selectedEvents = ref<string>('first')
@@ -89,6 +90,12 @@ const directionTabs = [
   { value: 'slide3', label: 'Summary Slide' }
 ]
 
+const backTabs = [
+  { value: 'back1', label: 'Back 1' },
+  { value: 'back2', label: 'Back 2' },
+  { value: 'back3', label: 'Back 3' }
+]
+
 const ssrTabs = [
   { value: 'ssr1', label: 'Always In DOM 1' },
   { value: 'ssr2', label: 'Always In DOM 2' },
@@ -126,6 +133,26 @@ const boundaryTabs = [
   { value: 'unicode', label: 'Привет · Học tiếng Việt · 🚀' },
   { value: 'xss', label: '<img src=x onerror=alert(1)>' }
 ]
+
+const emptyTabs: { value: string, label: string }[] = []
+
+const priorityTabsConfig = {
+  keyValue: 'oldId',
+  keyLabel: 'oldLabel',
+  list: [
+    { oldId: 'from-tabs', oldLabel: 'From tabs prop', disabled: false }
+  ]
+}
+
+const priorityNavigationAttrs = {
+  'keyValue': 'id',
+  'keyLabel': 'title',
+  'aria-label': 'Priority override tabs',
+  'list': [
+    { id: 'override-1', title: 'Override First', disabled: false },
+    { id: 'override-2', title: 'Override Second', disabled: false }
+  ]
+}
 
 const handleAddDynamicTab = (): void => {
   const nextNumber = dynamicTabs.value.length + 1
@@ -419,6 +446,23 @@ const handleReadExpose = (): void => {
             <span>Summary slide returning to compact height.</span>
           </template>
         </D1Tabs>
+
+        <D1Tabs
+          v-model:selected="selectedBack"
+          :tabs="backTabs"
+          :motion-axis-attrs="{ axis: 'x', direction: 'back' }"
+          :tabs-navigation-attrs="{ 'aria-label': 'Backward direction tabs' }"
+        >
+          <template #back1>
+            <span>Backward X-axis transition — Back 1.</span>
+          </template>
+          <template #back2>
+            <span>Backward X-axis transition — Back 2.</span>
+          </template>
+          <template #back3>
+            <span>Backward X-axis transition — Back 3.</span>
+          </template>
+        </D1Tabs>
       </D1Group>
 
       <D1Group label="Dynamic Slide Slots">
@@ -523,12 +567,25 @@ const handleReadExpose = (): void => {
           >
             <template #0><span>Zero key panel content.</span></template>
             <template #single><span>Single-character label panel.</span></template>
-            <template #long><span>Long tab label panel inside narrow container.</span></template>
+            <template #long><span>LongUnbrokenWordWithoutAnySpacesToVerifySafeWrappingBehavior1234567890 inside narrow container.</span></template>
             <template #unicode><span>Привет · Học tiếng Việt · 🚀</span></template>
             <template #xss><span>&lt;img src=x onerror=alert(1)&gt; rendered safely as text.</span></template>
           </D1Tabs>
         </DemoBox>
         <DemoValue label="Selected Boundary" :value="selectedBoundary"/>
+
+        <D1Tabs
+          :tabs="emptyTabs"
+          :tabs-navigation-attrs="{ 'aria-label': 'Empty tabs list' }"
+        />
+
+        <D1Tabs
+          :tabs="priorityTabsConfig"
+          :tabs-navigation-attrs="priorityNavigationAttrs"
+        >
+          <template #override-1><span>tabsNavigationAttrs.list and keyValue take precedence over tabs.</span></template>
+          <template #override-2><span>Second override tabpanel content.</span></template>
+        </D1Tabs>
       </D1Group>
     </D1Section>
   </D1Page>

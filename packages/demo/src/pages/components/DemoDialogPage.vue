@@ -25,6 +25,7 @@ const openSuccess = ref<boolean>(false)
 const openError = ref<boolean>(false)
 const openCustomIcon = ref<boolean>(false)
 const openCustomStatusIcons = ref<boolean>(false)
+const openCustomErrorIcon = ref<boolean>(false)
 
 const openWidthMap = ref<Record<NonNullable<DialogProps['width']>, boolean>>({
   sm: false,
@@ -226,6 +227,20 @@ const handleWindowEvent = (options: WindowEmitOptions): void => {
           >
             <template #control="{ binds }">
               <D1Button label="Custom iconSuccess" outline v-bind="binds"/>
+            </template>
+          </D1Dialog>
+
+          <D1Dialog
+            v-model:open="openCustomErrorIcon"
+            error
+            icon-error="dangerous"
+            label="Custom Error Icon"
+            description="Uses custom iconError='dangerous' override when error is active."
+            button-ok="Acknowledge"
+            button-close="Dismiss"
+          >
+            <template #control="{ binds }">
+              <D1Button label="Custom iconError" outline v-bind="binds"/>
             </template>
           </D1Dialog>
         </DemoFlex>

@@ -367,4 +367,70 @@ describe('SwitchDesign', () => {
     expect(input.hasAttribute('aria-checked')).toBe(false)
     expect(container.querySelector('input[type="hidden"]')).toBeNull()
   })
+
+  it('should bind elementHtml ref to root label and preserve role="switch" over inputAttrs', () => {
+    const { container, exposed } = mountSwitchDesign({
+      label: 'Role precedence',
+      readonly: true,
+      loading: true,
+      validationMessage: 'Invalid state',
+      inputAttrs: {
+        role: 'checkbox'
+      }
+    })
+
+    const root = container.querySelector('label') as HTMLLabelElement
+    const input = container.querySelector('input[type="checkbox"]') as HTMLInputElement
+
+    expect(exposed.elementHtml?.value).toBe(root)
+    expect(input.getAttribute('role')).toBe('switch')
+    expect(input.getAttribute('aria-readonly')).toBe('true')
+    expect(input.getAttribute('aria-disabled')).toBe('true')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+  })
+
+  it('should initialize all switch subclasses including track in initClasses', () => {
+    class InspectableSwitchDesign extends SwitchDesign<
+      SwitchComponents,
+      SwitchExpose,
+      SwitchClasses,
+      SwitchProps
+    > {
+      getInitializedClasses(): Partial<SwitchClasses> {
+        return this.initClasses()
+      }
+    }
+
+    let initializedClasses: Partial<SwitchClasses> | undefined
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const app = createApp(defineComponent({
+      setup() {
+        const design = new InspectableSwitchDesign(
+          'd1.switch',
+          reactive<SwitchProps>({ ...(defaultsSwitch as SwitchProps) })
+        )
+        initializedClasses = design.getInitializedClasses()
+        return design.render()
+      }
+    }))
+    app.mount(container)
+    mountedCleanups.push(() => {
+      app.unmount()
+      container.remove()
+    })
+
+    expect(initializedClasses).toEqual({
+      main: {},
+      input: 'd1-switch__input',
+      body: 'd1-switch__body',
+      item: 'd1-switch__item',
+      icon: 'd1-switch__icon',
+      loading: 'd1-switch__loading',
+      info: 'd1-switch__info',
+      label: 'd1-switch__label',
+      track: 'd1-switch__track'
+    })
+  })
 })

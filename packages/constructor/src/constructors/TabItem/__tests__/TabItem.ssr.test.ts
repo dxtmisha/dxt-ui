@@ -149,7 +149,9 @@ describe('TabItem (SSR)', () => {
       { props: { label: 'Disabled', disabled: true }, expectedFragment: 'aria-disabled="true"' },
       { props: { label: 'Readonly', readonly: true }, expectedFragment: 'Readonly' },
       { props: { label: 'Skeleton', isSkeleton: true }, expectedFragment: 'd1-skeleton__textVariant' },
-      { props: { label: 'Вкладка · Thẻ tiếng Việt · タブ 🚀' }, expectedFragment: 'Thẻ tiếng Việt' }
+      { props: { label: 'Вкладка · Thẻ tiếng Việt · タブ 🚀' }, expectedFragment: 'Thẻ tiếng Việt' },
+      { props: { label: 'Menu Tab', role: 'menuitem', selected: true }, expectedFragment: 'role="menuitem"' },
+      { props: { label: 'Disabled Link', href: 'https://example.com', disabled: true }, expectedFragment: 'aria-disabled="true"' }
     ]
 
     for (const variant of variants) {
@@ -179,6 +181,14 @@ describe('TabItem (SSR)', () => {
       const html = await renderToString(app)
       expect(typeof html).toBe('string')
       expect(html).toContain(variant.expectedFragment)
+
+      if (variant.props.role === 'menuitem') {
+        expect(html).not.toContain('aria-selected')
+      }
+
+      if (variant.props.href && variant.props.disabled) {
+        expect(html).not.toContain('href=')
+      }
     }
   })
 })

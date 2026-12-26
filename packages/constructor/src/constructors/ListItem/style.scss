@@ -23,7 +23,9 @@
   }
 
   &:where(button) {
-    width: 100%;
+    width: -webkit-fill-available;
+    width: -moz-available;
+    width: stretch;
     padding: 0;
     font: inherit;
     letter-spacing: inherit;
@@ -151,15 +153,6 @@
     &--hidden {
       visibility: hidden;
       min-height: ui.v('??height', 40px);
-    }
-  }
-
-  &--controlPosition {
-    &--start {
-      @include ui.subclass('control') {
-        @include ui.marginLeft(ui.v('??paddingX', 0));
-        @include ui.marginRight(0);
-      }
     }
   }
 

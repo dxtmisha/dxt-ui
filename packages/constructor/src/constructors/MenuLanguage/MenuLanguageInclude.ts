@@ -1,7 +1,7 @@
 // ai-none
 
 import { mergeProps, type Ref } from 'vue'
-import type { ConstrBind } from '@dxtmisha/functional'
+import { type ConstrBind, getObjectNoUndefined } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 import { MENU_EXPOSE_ITEMS } from '../Menu/basicTypes'
@@ -41,13 +41,25 @@ export class MenuLanguageInclude extends ComponentIncludeAbstract<
    */
   protected override toBinds(): Partial<ConstrBind<MenuLanguageProps>> {
     const props = this.getProps()
+    const mappedProps: Partial<ConstrBind<MenuLanguageProps>> = {
+      ...(props.disabled !== undefined ? { disabled: props.disabled } : {})
+    }
 
-    return mergeProps(
-      {
-        ...(props.disabled !== undefined ? { disabled: props.disabled } : {})
-      },
-      super.toBinds()
+    const binds = mergeProps(
+      getObjectNoUndefined(this.getPropsAttrs() ?? {}),
+      mappedProps,
+      getObjectNoUndefined(this.getExtra() ?? {}),
+      { class: this.getClassName() }
     ) as Partial<ConstrBind<MenuLanguageProps>>
+
+    if (this.hasInitElement) {
+      return {
+        ref: this.element,
+        ...binds
+      }
+    }
+
+    return binds
   }
 
   /**

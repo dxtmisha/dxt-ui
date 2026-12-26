@@ -18,12 +18,12 @@ export class InputFileItemEvent {
    *
    * Конструктор.
    * @param props input data / входные данные
-   * @param file file manager instance / экземпляр менеджера файла
+   * @param file file manager instance getter / геттер экземпляра менеджера файла
    * @param emits event emitter callback / коллбэк отправки событий
    */
   constructor(
-    protected readonly props: InputFileItemPropsBasic,
-    protected readonly file: InputFileItemFile,
+    protected readonly props: Readonly<InputFileItemPropsBasic>,
+    protected readonly file: () => InputFileItemFile,
     protected readonly emits?: ConstrEmit<InputFileItemEmits>
   ) {
   }
@@ -34,7 +34,7 @@ export class InputFileItemEvent {
    * Обработчик действия изменения кадрирования.
    */
   readonly onCrop = (): void => {
-    this.emits?.('crop', this.file.get())
+    this.emits?.('crop', this.file().get())
   }
 
   /**
@@ -45,7 +45,7 @@ export class InputFileItemEvent {
    */
   readonly onDelete = (event?: Event): void => {
     event?.stopPropagation()
-    this.emits?.('delete', this.file.get())
+    this.emits?.('delete', this.file().get())
   }
 
   /**
@@ -56,6 +56,6 @@ export class InputFileItemEvent {
    */
   readonly onRetry = (event?: Event): void => {
     event?.stopPropagation()
-    this.emits?.('retry', this.file.get())
+    this.emits?.('retry', this.file().get())
   }
 }

@@ -68,7 +68,6 @@ export type TableProps = TablePropsBasic & TablePropsToken
  * Значение по умолчанию для свойства.
  */
 export const defaultsTable = {
-  lazy: true,
   page: 1,
   stickyScrollBottom: true,
   ...{

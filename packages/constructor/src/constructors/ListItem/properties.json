@@ -48,12 +48,16 @@
   "~controlPosition": {
     "~start": {
       "#control": {
-        "order": "4"
+        "order": "4",
+        "margin-left": "{??paddingX}",
+        "margin-right": "0"
       }
     },
     "~end": {
       "#control": {
-        "order": "28"
+        "order": "28",
+        "margin-left": "0",
+        "margin-right": "{??paddingX}"
       }
     },
     "group|auto": {

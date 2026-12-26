@@ -7,15 +7,13 @@ import {
 
 import { TabItem } from './TabItem'
 
-import {
-  type TabItemPropsBasic
-} from './props'
-import {
-  type TabItemClasses,
-  type TabItemComponents,
-  type TabItemEmits,
-  type TabItemExpose,
-  type TabItemSlots
+import type { TabItemPropsBasic } from './props'
+import type {
+  TabItemClasses,
+  TabItemComponents,
+  TabItemEmits,
+  TabItemExpose,
+  TabItemSlots
 } from './types'
 
 /**

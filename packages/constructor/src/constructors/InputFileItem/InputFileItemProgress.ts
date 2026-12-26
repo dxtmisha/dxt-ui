@@ -1,4 +1,4 @@
-import { isObject, toNumber } from '@dxtmisha/functional'
+import { isObjectNotArray, toNumber } from '@dxtmisha/functional'
 
 import type { ProgressProps } from '../Progress'
 import type { InputFileItemAppearance } from './InputFileItemAppearance'
@@ -17,15 +17,15 @@ export class InputFileItemProgress {
    *
    * Конструктор.
    * @param props input data / входные данные
-   * @param file file manager instance / экземпляр менеджера файла
-   * @param appearance appearance manager instance / экземпляр менеджера внешнего вида
-   * @param status status manager instance / экземпляр менеджера статуса
+   * @param appearance appearance manager instance getter / геттер экземпляра менеджера внешнего вида
+   * @param file file manager instance getter / геттер экземпляра менеджера файла
+   * @param status status manager instance getter / геттер экземпляра менеджера статуса
    */
   constructor(
-    protected readonly props: InputFileItemPropsBasic,
-    protected readonly file: InputFileItemFile,
-    protected readonly appearance: InputFileItemAppearance,
-    protected readonly status: InputFileItemStatus
+    protected readonly props: Readonly<InputFileItemPropsBasic>,
+    protected readonly appearance: () => InputFileItemAppearance,
+    protected readonly file: () => InputFileItemFile,
+    protected readonly status: () => InputFileItemStatus
   ) {
   }
 
@@ -36,7 +36,7 @@ export class InputFileItemProgress {
    * @returns maximum progress value in bytes / максимальное значение прогресса в байтах
    */
   get max(): number {
-    return this.file.size
+    return this.file().size
   }
 
   /**
@@ -47,10 +47,10 @@ export class InputFileItemProgress {
    */
   get progressProps(): ProgressProps {
     const item: ProgressProps = {
-      visible: this.status.isUploading()
+      visible: this.status().isUploading()
     }
 
-    if (!this.appearance.isTile()) {
+    if (!this.appearance().isTile()) {
       item.position = 'static'
     }
 
@@ -59,7 +59,7 @@ export class InputFileItemProgress {
       item.max = this.max
     }
 
-    if (this.appearance.isCircular()) {
+    if (this.appearance().isCircular()) {
       return {
         ...item,
         circular: true
@@ -79,10 +79,7 @@ export class InputFileItemProgress {
    * @returns current progress value / текущее значение прогресса
    */
   get value(): number {
-    if (
-      isObject(this.props.loading)
-      && 'value' in this.props.loading
-    ) {
+    if (isObjectNotArray(this.props.loading)) {
       return toNumber(this.props.loading.value ?? 0)
     }
 
@@ -96,6 +93,7 @@ export class InputFileItemProgress {
    * @returns true if determinate / true, если определено
    */
   isDeterminate(): boolean {
-    return isObject(this.props.loading) && 'value' in this.props.loading
+    return isObjectNotArray(this.props.loading)
+      && this.props.loading.value !== undefined
   }
 }

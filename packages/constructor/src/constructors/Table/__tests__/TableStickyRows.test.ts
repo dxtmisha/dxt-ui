@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { effectScope, nextTick, reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
@@ -61,7 +61,7 @@ describe('TableStickyRows', () => {
 
     unmountCallbacks.push(unmount)
 
-    return { rows, props: reactiveProps, unmount }
+    return { rows, props: reactiveProps, headerElement, unmount }
   }
 
   /** Waits for the mutation observer and the animation frame / Дожидается наблюдателя мутаций и кадра анимации */
@@ -142,10 +142,12 @@ describe('TableStickyRows', () => {
 
     it('should not use the height of the window on a page with a horizontal scrollbar', () => {
       Object.defineProperty(document.documentElement, 'scrollWidth', { configurable: true, get: () => 1200 })
+      onTestFinished(() => {
+        Reflect.deleteProperty(document.documentElement, 'scrollWidth')
+      })
       mount()
 
       expect(getVariable('start')).toBe('exit-crossing 60px')
-      Reflect.deleteProperty(document.documentElement, 'scrollWidth')
     })
 
     it('should leave the rows to CSS sticky when the context scrolls vertically itself', () => {
@@ -251,6 +253,56 @@ describe('TableStickyRows', () => {
 
       expect(row.dataset.stickyRow).toBeUndefined()
       expect(row.getAttribute('style') ?? '').toBe('')
+    })
+
+    it('should clean stale top variable when switching from native to timeline mode', () => {
+      context.style.overflowY = 'visible'
+      const { rows } = mount()
+
+      expect(row.dataset.stickyRow).toBe('native')
+      expect(getVariable('top')).toBe('40px')
+
+      context.style.overflowY = 'hidden'
+      rows.update()
+
+      expect(row.dataset.stickyRow).toBe('timeline')
+      expect(getVariable('top')).toBe('')
+    })
+
+    it('should clean stale shift variable on row and header when switching from script to timeline mode', () => {
+      vi.stubGlobal('CSS', { supports: () => false })
+      const { rows } = mount()
+
+      vi.spyOn(root, 'getBoundingClientRect').mockReturnValue({ top: -200 } as DOMRect)
+      window.dispatchEvent(new Event('scroll'))
+      expect(getVariable('shift')).toBe('180px')
+      expect(header.style.getPropertyValue(new DesignName('dxt.table').getStyle('sticky-row-shift'))).toBe('210px')
+
+      vi.stubGlobal('CSS', { supports: () => true })
+      rows.update()
+
+      expect(row.dataset.stickyRow).toBe('timeline')
+      expect(header.dataset.stickyHeader).toBe('timeline')
+      expect(getVariable('shift')).toBe('')
+      expect(header.style.getPropertyValue(new DesignName('dxt.table').getStyle('sticky-row-shift'))).toBe('')
+    })
+
+    it('should release previous header element when headerElement ref changes before direct update()', () => {
+      const { rows, headerElement } = mount()
+      expect(header.dataset.stickyHeader).toBe('timeline')
+
+      const nextHeader = createElement('rowgroup', table)
+      nextHeader.style.position = 'sticky'
+      nextHeader.style.top = '10px'
+      nextHeader.style.scrollMarginTop = '10px'
+      setLayout(nextHeader, 100, 30)
+
+      headerElement.value = nextHeader
+      rows.update()
+
+      expect(header.dataset.stickyHeader).toBeUndefined()
+      expect(header.style.getPropertyValue(new DesignName('dxt.table').getStyle('sticky-row-start'))).toBe('')
+      expect(nextHeader.dataset.stickyHeader).toBe('timeline')
     })
   })
 

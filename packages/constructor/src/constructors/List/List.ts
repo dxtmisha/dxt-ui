@@ -29,6 +29,7 @@ import { ListFocus } from './ListFocus'
 import { ListGo } from './ListGo'
 import { ListSearch } from './ListSearch'
 
+import type { AriaList } from '../../types/ariaTypes'
 import type { IconValue } from '../Icon'
 import type { ListGroupSlotsPropsInclude } from '../ListGroup'
 import type { ListProps } from './props'
@@ -179,19 +180,32 @@ export class List extends DesignLogicAbstract<
   })
 
   /**
-   * Computed list data.
+   * ARIA attributes for the root list element.
    *
-   * Вычисляемые данные списка.
-   * @returns list data / данные списка
+   * ARIA-атрибуты для корневого элемента списка.
+   * @returns ARIA attributes object / объект ARIA-атрибутов
    */
-  get list(): ListList {
-    const data = this.i('data')
+  get aria(): AriaList {
+    const isHorizontal = this.props.axis === 'x'
+      && (
+        this.props.role === 'listbox'
+        || this.props.role === 'menu'
+        || this.props.role === 'menubar'
+      )
 
-    if (this.props.lite) {
-      return data.liteData.value
+    const isMultiselectableAllowed = this.props.role === 'listbox'
+      || this.props.role === 'grid'
+      || this.props.role === 'treegrid'
+      || this.props.role === 'tree'
+
+    return {
+      ...AriaStaticInclude.role(this.props.role),
+      ...AriaStaticInclude.disabled(Boolean(this.props.disabled)),
+      ...(isMultiselectableAllowed && this.props.ariaMultiselectable !== undefined
+        ? AriaStaticInclude.multiselectable(this.props.ariaMultiselectable)
+        : {}),
+      ...(isHorizontal ? AriaStaticInclude.orientation('horizontal') : {})
     }
-
-    return data.fullData.value
   }
 
   /**
@@ -207,6 +221,22 @@ export class List extends DesignLogicAbstract<
       [this.naming.getStatusClass('highlightActive')]: isFilterMode && this.i('data').isHighlight(),
       [this.naming.getStatusClass('searchActive')]: isFilterMode && this.i('search').is()
     }
+  }
+
+  /**
+   * Computed list data.
+   *
+   * Вычисляемые данные списка.
+   * @returns list data / данные списка
+   */
+  get list(): ListList {
+    const data = this.i('data')
+
+    if (this.props.lite) {
+      return data.liteData.value
+    }
+
+    return data.fullData.value
   }
 
   /**
@@ -241,7 +271,7 @@ export class List extends DesignLogicAbstract<
       item,
       {
         'key': item.index ?? item.value,
-        ...(this.props.roleItem !== undefined ? { role: this.props.roleItem } : {}),
+        ...this.getItemRole(item, this.props.itemAttrs),
         ...(this.props.disabled ? { disabled: true } : {}),
         'data-item': true
       }
@@ -255,8 +285,8 @@ export class List extends DesignLogicAbstract<
    * @param item list item / элемент списка
    * @returns disabled state / состояние блокировки
    */
-  getItemDisabled(item: ListDataItem): ListDataItem['disabled'] {
-    return this.props.disabled || item.disabled
+  getItemDisabled(item: ListDataItem): boolean {
+    return Boolean(this.props.disabled || item.disabled)
   }
 
   /**
@@ -276,31 +306,7 @@ export class List extends DesignLogicAbstract<
       {
         'key': item.index ?? item.value,
         'class': this.naming.getSubClass('group'),
-        ...(this.props.roleItem !== undefined ? { role: this.props.roleItem } : {}),
-        ...(this.props.disabled ? { disabled: true } : {}),
-        'data-item': true
-      }
-    ) as ConstrBind<ListDataItem>
-  }
-
-  /**
-   * Gets binding properties for a menu item in the list.
-   *
-   * Получает привязочные свойства для элемента меню в списке.
-   * @param item List item data / данные элемента списка
-   * @returns binding properties / привязочные свойства
-   */
-  getItemMenu(
-    item: ConstrBind<ListDataItem>
-  ): ConstrBind<ListDataItem> {
-    return mergeProps(
-      this.itemBinds.value,
-      this.props.itemMenuAttrs ?? {},
-      item,
-      {
-        'key': item.index ?? item.value,
-        'class': this.naming.getSubClass('menu'),
-        ...(this.props.roleItem !== undefined ? { role: this.props.roleItem } : {}),
+        ...this.getItemRole(item, this.props.itemGroupAttrs),
         ...(this.props.disabled ? { disabled: true } : {}),
         'data-item': true
       }
@@ -322,10 +328,10 @@ export class List extends DesignLogicAbstract<
     return this.getItemManagement(
       mergeProps(
         item,
-        props,
         {
           filterMode: false,
-          ...AriaStaticInclude.haspopup('listbox')
+          role: 'presentation',
+          tabindex: undefined
         }
       ) as ConstrBind<ListDataItem>,
       props.open,
@@ -358,6 +364,32 @@ export class List extends DesignLogicAbstract<
   }
 
   /**
+   * Gets binding properties for a menu item in the list.
+   *
+   * Получает привязочные свойства для элемента меню в списке.
+   * @param item List item data / данные элемента списка
+   * @returns binding properties / привязочные свойства
+   */
+  getItemMenu(
+    item: ConstrBind<ListDataItem>
+  ): ConstrBind<ListDataItem> {
+    const hasExplicitRole = item.role !== undefined || this.props.itemMenuAttrs?.role !== undefined
+
+    return mergeProps(
+      this.itemBinds.value,
+      this.props.itemMenuAttrs ?? {},
+      item,
+      {
+        'key': item.index ?? item.value,
+        'class': this.naming.getSubClass('menu'),
+        ...(!hasExplicitRole ? { role: 'menuitem' } : this.getItemRole(item, this.props.itemMenuAttrs)),
+        ...(this.props.disabled ? { disabled: true } : {}),
+        'data-item': true
+      }
+    ) as ConstrBind<ListDataItem>
+  }
+
+  /**
    * Internal method to create management item binding properties.
    *
    * Внутренний метод для создания привязочных свойств элемента управления.
@@ -380,18 +412,41 @@ export class List extends DesignLogicAbstract<
           this.naming.getSubClass('management'),
           this.i('windowClasses').get().static
         ],
-        'focus': item?.index !== undefined && item.index === this.i('focus').focus.value,
+        'focus': item.index !== undefined && item.index === this.i('focus').focus.value,
         'selectedChild': this.isOpenGroup(item),
         open,
         'iconTurn': open,
         ...(icon !== undefined ? { iconTrailing: icon } : {}),
         'iconTrailingTurnOnly': true,
-        ...(this.props.roleItem !== undefined ? { role: this.props.roleItem } : {}),
+        ...this.getItemRole(item, this.props.itemManagementAttrs),
         ...(this.props.disabled ? { disabled: true } : {}),
         'data-status': open ? 'open' : 'close',
         'selectionStyle': 'none'
       }
     ) as ConstrBind<ListDataItem>
+  }
+
+  /**
+   * Returns the fallback `roleItem` binding when neither the item nor its extra attributes define an explicit role.
+   *
+   * Возвращает резервную привязку `roleItem`, если ни элемент, ни дополнительные атрибуты не задают явную роль.
+   * @param item list item data / данные элемента списка
+   * @param extraAttrs additional item attributes / дополнительные атрибуты элемента
+   * @returns role binding object / объект привязки роли
+   */
+  protected getItemRole(
+    item: ConstrBind<ListDataItem>,
+    extraAttrs?: { role?: unknown }
+  ): { role?: string } {
+    if (
+      this.props.roleItem !== undefined
+      && item.role === undefined
+      && extraAttrs?.role === undefined
+    ) {
+      return { role: this.props.roleItem }
+    }
+
+    return {}
   }
 
   /** Mount lifecycle hook registering search highlight watcher and preparing selected item / Хук монтирования для наблюдателя поиска и подготовки выбранного элемента */
@@ -401,9 +456,9 @@ export class List extends DesignLogicAbstract<
     this.stopLiteWatch?.()
 
     this.stopSearchWatch = watch(
-      () => (this.props.control ? this.i('search').item.value : undefined),
+      () => (ListControl.is(this.props) ? this.i('search').item.value : undefined),
       () => {
-        if (this.props.control && !this.isDestroyed) {
+        if (ListControl.is(this.props) && !this.isDestroyed) {
           this.i('go').toHighlight()
         }
       },
@@ -413,20 +468,20 @@ export class List extends DesignLogicAbstract<
     this.stopLiteWatch = watch(
       () => this.props.lite,
       async (lite, oldLite) => {
-        if (oldLite && !lite && this.props.control) {
+        if (oldLite && !lite && ListControl.is(this.props)) {
           await nextTick()
 
-          if (!this.isDestroyed) {
+          if (!this.isDestroyed && ListControl.is(this.props) && !this.props.lite) {
             this.i('go').preparationBySelected()
           }
         }
       }
     )
 
-    if (this.props.control) {
+    if (ListControl.is(this.props)) {
       await nextTick()
 
-      if (!this.isDestroyed) {
+      if (!this.isDestroyed && ListControl.is(this.props)) {
         this.i('go').preparationBySelected()
       }
     }

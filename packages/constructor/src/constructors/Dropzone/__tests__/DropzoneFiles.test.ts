@@ -1,3 +1,4 @@
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, reactive } from 'vue'
 import type { ConstrEmit } from '@dxtmisha/functional'
@@ -216,6 +217,11 @@ describe('DropzoneFiles', () => {
 
       files.set(fileList)
       expect(modelEmitSpy).toHaveBeenCalledTimes(1)
+
+      const proxiedFileList = reactive(fileList as unknown as Record<string, unknown>) as unknown as FileList
+      files.set(proxiedFileList)
+      expect(modelEmitSpy).toHaveBeenCalledTimes(1)
+      expect(files.get()).toBe(fileList)
     })
   })
 

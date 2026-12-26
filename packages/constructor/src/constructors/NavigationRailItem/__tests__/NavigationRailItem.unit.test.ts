@@ -82,12 +82,21 @@ describe('NavigationRailItem (unit)', () => {
         const item = new NavigationRailItem(props, element, naming)
         expect(item.classes).toEqual({
           'd1-navigationRailItem--selected': false,
+          'd1-navigationRailItem--loading': false,
           'd1-a--static': true
         })
 
         props.selected = true
         expect(item.classes).toEqual({
           'd1-navigationRailItem--selected': true,
+          'd1-navigationRailItem--loading': false,
+          'd1-a--static': true
+        })
+
+        props.loading = true
+        expect(item.classes).toEqual({
+          'd1-navigationRailItem--selected': true,
+          'd1-navigationRailItem--loading': true,
           'd1-a--static': true
         })
       })
@@ -148,6 +157,80 @@ describe('NavigationRailItem (unit)', () => {
       })
     })
 
+    it('should omit href when disabled, readonly, or loading and set type=button for button tag', () => {
+      const scope = effectScope()
+      cleanups.push(() => scope.stop())
+      const element = ref<HTMLDivElement>()
+      const props = reactive<NavigationRailItemProps>({
+        href: '/dashboard',
+        disabled: true
+      })
+
+      scope.run(() => {
+        const item = new NavigationRailItem(props, element, naming)
+        expect(item.binds.href).toBeUndefined()
+        expect(item.binds.type).toBeUndefined()
+
+        props.disabled = false
+        props.readonly = true
+        expect(item.binds.href).toBeUndefined()
+        expect(item.aria['aria-disabled']).toBe('true')
+
+        props.readonly = false
+        props.loading = true
+        expect(item.binds.href).toBeUndefined()
+        expect(item.aria['aria-disabled']).toBe('true')
+
+        props.loading = false
+        expect(item.binds.href).toBe('/dashboard')
+        expect(item.aria['aria-disabled']).toBeUndefined()
+
+        props.href = undefined
+        props.tag = 'button'
+        expect(item.binds.type).toBe('button')
+      })
+    })
+
+    it('should emit aria-selected only on selectable roles, aria-checked on menuitem checks, and fallback unavailable links to role=link', () => {
+      const scope = effectScope()
+      cleanups.push(() => scope.stop())
+      const element = ref<HTMLDivElement>()
+      const props = reactive<NavigationRailItemProps>({
+        selected: true,
+        role: 'link'
+      })
+
+      scope.run(() => {
+        const item = new NavigationRailItem(props, element, naming)
+        expect(item.aria.role).toBe('link')
+        expect(item.aria['aria-selected']).toBeUndefined()
+        expect(item.aria['aria-checked']).toBeUndefined()
+
+        props.role = 'button'
+        expect(item.aria['aria-selected']).toBeUndefined()
+
+        props.role = 'menuitemradio'
+        expect(item.aria['aria-checked']).toBe('true')
+        expect(item.aria['aria-selected']).toBeUndefined()
+
+        props.role = 'menuitemcheckbox'
+        props.selected = false
+        expect(item.aria['aria-checked']).toBe('false')
+        expect(item.aria['aria-selected']).toBeUndefined()
+
+        props.role = 'tab'
+        props.selected = true
+        expect(item.aria['aria-selected']).toBe('true')
+
+        props.role = undefined
+        props.href = '/reports'
+        props.disabled = true
+        expect(item.aria.role).toBe('link')
+        expect(item.aria['aria-disabled']).toBe('true')
+        expect(item.aria['aria-selected']).toBeUndefined()
+      })
+    })
+
     it('should resolve href in binds from both href and route object to', () => {
       const scope = effectScope()
       cleanups.push(() => scope.stop())
@@ -196,10 +279,12 @@ describe('NavigationRailItem (unit)', () => {
       scope.run(() => {
         const idleItem = new InspectableNavigationRailItem(propsWithoutLoading, element, naming)
         expect(idleItem.aria['aria-disabled']).toBeUndefined()
+        expect(idleItem.classes['d1-navigationRailItem--loading']).toBe(false)
         expect(idleItem.hasInstance('progress')).toBe(false)
 
         const loadingItem = new InspectableNavigationRailItem(propsWithLoading, element, naming)
         expect(loadingItem.aria['aria-disabled']).toBe('true')
+        expect(loadingItem.classes['d1-navigationRailItem--loading']).toBe(true)
         expect(loadingItem.hasInstance('progress')).toBe(true)
       })
     })

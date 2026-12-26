@@ -14,18 +14,8 @@ export class InputFileItemAppearance {
    * @param props input data / входные данные
    */
   constructor(
-    protected readonly props: InputFileItemProps
+    protected readonly props: Readonly<InputFileItemProps>
   ) {
-  }
-
-  /**
-   * Returns current appearance mode.
-   *
-   * Возвращает текущий режим отображения.
-   * @returns appearance mode / режим отображения
-   */
-  get(): InputFileItemAppearanceType {
-    return this.props.appearance ?? 'list'
   }
 
   /**
@@ -77,5 +67,15 @@ export class InputFileItemAppearance {
    */
   isTile(): boolean {
     return this.is('tile')
+  }
+
+  /**
+   * Returns current appearance mode.
+   *
+   * Возвращает текущий режим отображения.
+   * @returns appearance mode / режим отображения
+   */
+  get(): InputFileItemAppearanceType {
+    return this.props.appearance ?? 'list'
   }
 }

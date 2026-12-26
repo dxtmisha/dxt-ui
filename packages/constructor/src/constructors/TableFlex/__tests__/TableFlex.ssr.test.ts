@@ -8,10 +8,17 @@ import {
   effectScope,
   h,
   reactive,
-  ref
+  ref,
+  useId
 } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { type ConstrClasses, DesignName, ServerStorage } from '@dxtmisha/functional'
+import {
+  type ConstrClasses,
+  DesignName,
+  initGetElementId,
+  resetGetElementId,
+  ServerStorage
+} from '@dxtmisha/functional'
 
 import { TableFlexHeaderItemDesign } from '../../TableFlexHeaderItem'
 import { TableFlexItemDesign } from '../../TableFlexItem'
@@ -188,8 +195,12 @@ describe('TableFlex (SSR)', () => {
     scope.run(() => {
       const table = new TableFlex(props, element, naming)
 
-      expect(table.aria).toEqual({ role: 'table' })
-      expect(table.binds).toEqual({ role: 'table' })
+      expect(table.captionId).toBeTruthy()
+      expect(table.aria).toEqual({ 'role': 'table', 'aria-labelledby': table.captionId })
+      expect(table.ariaSection).toEqual({ role: 'rowgroup' })
+      expect(table.binds).toEqual({ 'role': 'table', 'aria-labelledby': table.captionId })
+      expect(table.bindsSection).toEqual({ role: 'rowgroup' })
+      expect(table.captionBinds).toEqual({ id: table.captionId, role: 'caption' })
       expect(table.tag).toBe('div')
       expect(table.tagCaption).toBe('div')
       expect(table.tagColgroup).toBeUndefined()
@@ -240,7 +251,7 @@ describe('TableFlex (SSR)', () => {
     const secondRender = await renderTableFlexToString(fullProps, fullSlots)
 
     // Deterministic markup structure for hydration safety (excluding monotonic element IDs)
-    const normalizeIds = (html: string) => html.replace(/id="id-\d+"/g, 'id="id-*"')
+    const normalizeIds = (html: string) => html.replace(/(aria-labelledby|id)="id-\d+"/g, '$1="id-*"')
     expect(normalizeIds(firstRender)).toBe(normalizeIds(secondRender))
 
     // Div-based ARIA table structure without native table/colgroup tags
@@ -253,8 +264,12 @@ describe('TableFlex (SSR)', () => {
     expect(firstRender).not.toContain('<colgroup')
     expect(firstRender).not.toContain('<col')
 
-    // Caption, lazy visible rows in SSR, minHeight style, sorted order, selection, disabled, footer slot
+    // Caption, ARIA linkage, lazy visible rows in SSR, minHeight style, sorted order, selection, disabled, footer slot
+    const labelledByMatch = firstRender.match(/aria-labelledby="(id-\d+)"/)
+    expect(labelledByMatch?.[1]).toBeTruthy()
     expect(firstRender).toContain('d1-tableFlex__caption')
+    expect(firstRender).toContain('role="caption"')
+    expect(firstRender).toContain(`id="${labelledByMatch?.[1]}"`)
     expect(firstRender).toContain('SSR Flex Table')
     expect(firstRender).toContain('d1-tableFlexRecord--lazy--visible')
     expect(firstRender).not.toContain('d1-tableFlexRecord--lazy--hidden')
@@ -314,5 +329,41 @@ describe('TableFlex (SSR)', () => {
     expect(htmlSecondRequest).toContain('Delta')
     expect(htmlSecondRequest).not.toContain('Gamma')
     expect(htmlSecondRequest).not.toContain('Request 1')
+  })
+
+  it('should link caption via deterministic useId() in SSR and omit linkage when captionDecorative=true', async () => {
+    resetGetElementId()
+    initGetElementId(() => useId())
+
+    try {
+      const htmlLinked = await renderTableFlexToString({
+        caption: 'Deterministic Caption',
+        columns: ['name'],
+        list: [{ name: 'Item' }],
+        lazy: false,
+        stickyScrollBottom: false
+      })
+      const labelledByMatch = htmlLinked.match(/aria-labelledby="([^"]+)"/)
+      const captionId = labelledByMatch?.[1]
+
+      expect(captionId).toBeTruthy()
+      expect(htmlLinked).toContain(`id="${captionId}"`)
+      expect(htmlLinked).toContain('role="caption"')
+
+      const htmlDecorative = await renderTableFlexToString({
+        caption: 'Hidden Hint',
+        captionDecorative: true,
+        columns: ['name'],
+        list: [{ name: 'Item' }],
+        lazy: false,
+        stickyScrollBottom: false
+      })
+
+      expect(htmlDecorative).not.toContain('aria-labelledby')
+      expect(htmlDecorative).not.toContain('role="caption"')
+      expect(htmlDecorative).toContain('aria-hidden="true"')
+    } finally {
+      resetGetElementId()
+    }
   })
 })

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import './testWarnings'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   computed,
   createApp,
@@ -27,11 +28,6 @@ import type {
 
 describe('TabsDesign', () => {
   const mountedApps: Array<{ app: App, container: HTMLElement }> = []
-  let warnSpy: ReturnType<typeof vi.spyOn>
-
-  beforeEach(() => {
-    warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
-  })
 
   afterEach(() => {
     while (mountedApps.length > 0) {
@@ -39,8 +35,6 @@ describe('TabsDesign', () => {
       entry?.app.unmount()
       entry?.container.remove()
     }
-    expect(warnSpy).not.toHaveBeenCalled()
-    vi.restoreAllMocks()
   })
 
   const createMockTabsNavigation = (initialIds: TabsNavigationIdsList = {
@@ -336,10 +330,38 @@ describe('TabsDesign', () => {
     expect(designInstance.renderSlides()).toEqual({})
     expect(container.querySelectorAll('[role="tabpanel"]')).toHaveLength(0)
 
-    // Verify prototype-safe slot iteration ignores non-function entries
+    // Verify prototype-safe slot iteration ignores non-function and forbidden prototype entries
     const protoResult = designInstance.renderSlides()
     expect(Object.prototype.hasOwnProperty.call(protoResult, '__proto__')).toBe(false)
     expect(Object.prototype.hasOwnProperty.call(protoResult, 'constructor')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(protoResult, 'prototype')).toBe(false)
+  })
+
+  it('should guard renderSlides against forbidden prototype slot keys and inherited ids lookups', async () => {
+    const { container, designInstance } = await mountDesign(
+      {
+        selected: 'toString',
+        tabs: [{ value: 'home', label: 'Home' }]
+      },
+      {
+        initialIds: { home: 'tab-id-home' },
+        slots: {
+          toString: () => [h('span', 'Safe toString slot')],
+          constructor: () => [h('span', 'Forbidden constructor slot')],
+          prototype: () => [h('span', 'Forbidden prototype slot')]
+        }
+      }
+    )
+
+    const slides = designInstance.renderSlides() ?? {}
+    expect(Object.prototype.hasOwnProperty.call(slides, 'constructor')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(slides, 'prototype')).toBe(false)
+    expect(Object.prototype.hasOwnProperty.call(slides, 'toString')).toBe(true)
+
+    const panel = container.querySelector('[role="tabpanel"]')
+    expect(panel).not.toBeNull()
+    expect(panel?.hasAttribute('aria-labelledby')).toBe(false)
+    expect(panel?.textContent).toBe('Safe toString slot')
   })
 
   it('should update selected reactively when props.selected or props.modelSelected changes externally', async () => {

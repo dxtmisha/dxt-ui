@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 
@@ -20,10 +21,10 @@ describe('InputFileItemEvent', () => {
   ) => {
     const fullProps = reactive(props) as InputFileItemPropsBasic
     const text = new TextInclude(fullProps)
-    const crop = new InputFileItemCrop(fullProps, text)
-    const file = new InputFileItemFile(fullProps, crop)
+    const crop = new InputFileItemCrop(fullProps, () => text)
+    const file = new InputFileItemFile(fullProps, () => crop)
     const emits = withEmits ? vi.fn() : undefined
-    const eventHandler = new InputFileItemEvent(fullProps, file, emits)
+    const eventHandler = new InputFileItemEvent(fullProps, () => file, emits)
 
     return { crop, emits, eventHandler, file, fullProps }
   }

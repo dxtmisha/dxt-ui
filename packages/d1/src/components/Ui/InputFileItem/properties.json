@@ -87,7 +87,8 @@
     },
     "~uploaded": {
       "#caption": {
-        "color": "{sys.palette.success}"
+        "color": "{sys.palette.success}",
+        "color-opacity": "{sys.opacity.primary.high}"
       }
     },
     "~error": {

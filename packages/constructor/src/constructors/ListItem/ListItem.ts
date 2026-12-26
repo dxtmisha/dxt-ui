@@ -24,6 +24,7 @@ import { RippleInclude } from '../Ripple'
 import { SkeletonInclude } from '../Skeleton'
 
 import type { AriaList } from '../../types/ariaTypes'
+import type { RoleType } from '../../types/roleTypes'
 import { ListItemLazy } from './ListItemLazy'
 import { ListItemLazyHeight } from './ListItemLazyHeight'
 import type { ListItemProps } from './props'
@@ -220,9 +221,15 @@ export class ListItem extends DesignLogicAbstract<
    * @returns list of aria properties / список свойств aria
    */
   get aria(): AriaList {
+    const role = this.getRole()
+
+    if (role === 'presentation' || role === 'none') {
+      return AriaStaticInclude.role(role)
+    }
+
     const aria: AriaList = {
       tabindex: this.props.tabindex,
-      ...AriaStaticInclude.role(this.getRole()),
+      ...AriaStaticInclude.role(role),
       ...AriaStaticInclude.disabled(!this.i('enabled').isEnabled)
     }
 
@@ -233,6 +240,9 @@ export class ListItem extends DesignLogicAbstract<
     }
 
     switch (this.props.role) {
+      case 'checkbox':
+      case 'radio':
+      case 'switch':
       case 'menuitemradio':
       case 'menuitemcheckbox':
         return {
@@ -262,7 +272,7 @@ export class ListItem extends DesignLogicAbstract<
       'data-value': this.props.index ?? this.props.value,
       'data-divider': this.props.divider ? 'active' : undefined,
       'data-parent': this.props.parent,
-      'data-highlight': this.props.highlight && this.callInstance('label', item => item.isHighlight(), false)
+      'data-highlight': this.props.highlight?.trim() && this.callInstance('label', item => item.isHighlight(), false)
         ? this.props.highlight
         : undefined,
       'data-list-id': this.props.listId,
@@ -344,7 +354,10 @@ export class ListItem extends DesignLogicAbstract<
     return this.callInstance(
       'label',
       item => item.isHighlight(),
-      () => !this.props.highlight || this.props.highlight.length < (this.props.highlightLengthStart ?? 2)
+      () => {
+        const highlight = this.props.highlight?.trim()
+        return !highlight || highlight.length < (this.props.highlightLengthStart ?? 2)
+      }
     )
   }
 
@@ -354,7 +367,7 @@ export class ListItem extends DesignLogicAbstract<
    * Вычисляет семантический атрибут роли, используя 'link' для недоступных ссылок.
    * @returns ARIA role / ARIA-роль
    */
-  protected getRole(): string | undefined {
+  protected getRole(): RoleType | undefined {
     if (this.props.role) {
       return this.props.role
     }

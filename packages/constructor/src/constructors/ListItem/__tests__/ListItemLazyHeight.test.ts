@@ -58,7 +58,7 @@ describe('ListItemLazyHeight', () => {
       expect(lazyHeight.styles).toEqual({})
     })
 
-    it('ignores undefined entries, zero, and negative heights without corrupting cached state', () => {
+    it('ignores undefined entries, zero, negative, NaN, and Infinity heights without corrupting cached state', () => {
       const props = reactive<ListItemProps>({
         lazy: true
       })
@@ -74,6 +74,12 @@ describe('ListItemLazyHeight', () => {
       expect(lazyHeight.styles).toEqual({})
 
       lazyHeight.set(createObserverEntry(-24))
+      expect(lazyHeight.styles).toEqual({})
+
+      lazyHeight.set(createObserverEntry(Number.NaN))
+      expect(lazyHeight.styles).toEqual({})
+
+      lazyHeight.set(createObserverEntry(Number.POSITIVE_INFINITY))
       expect(lazyHeight.styles).toEqual({})
 
       lazyHeight.set(createObserverEntry(64))

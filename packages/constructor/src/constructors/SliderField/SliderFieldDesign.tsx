@@ -5,6 +5,7 @@ import {
   type ConstrStyles,
   DesignConstructorAbstract,
   getObjectNoUndefined,
+  isFilledOrNumber,
   type RawSlots
 } from '@dxtmisha/functional'
 
@@ -186,7 +187,24 @@ export class SliderFieldDesign<
       )
     }
 
-    this.initSlot('leading', children)
+    const slotChildren: VNode[] = []
+    this.initSlot('leading', slotChildren)
+
+    if (slotChildren.length > 0) {
+      children.push(
+        h(
+          'span',
+          {
+            key: 'labelLeadingSlot',
+            class: [
+              this.classes?.value.labelSlider,
+              this.classes?.value.labelLeading
+            ]
+          },
+          slotChildren
+        )
+      )
+    }
 
     return children
   }
@@ -216,7 +234,24 @@ export class SliderFieldDesign<
       )
     }
 
-    this.initSlot('trailing', children)
+    const slotChildren: VNode[] = []
+    this.initSlot('trailing', slotChildren)
+
+    if (slotChildren.length > 0) {
+      children.push(
+        h(
+          'span',
+          {
+            key: 'labelTrailingSlot',
+            class: [
+              this.classes?.value.labelSlider,
+              this.classes?.value.labelTrailing
+            ]
+          },
+          slotChildren
+        )
+      )
+    }
 
     return children
   }
@@ -265,6 +300,14 @@ export class SliderFieldDesign<
           showThumbLabel: this.props.showThumbLabel,
           vertical: this.props.vertical,
           isSkeleton: this.props.isSkeleton,
+          ariaLabel: this.props.ariaLabel ?? (isFilledOrNumber(this.props.label) ? String(this.props.label) : undefined),
+          ariaLabelledby: this.props.ariaLabel || isFilledOrNumber(this.props.label)
+            ? undefined
+            : this.item.callInstance('fieldLabel', item => item.labelId),
+          ariaDescribedby: this.item.callInstance('fieldMessage', item => item.id),
+          ariaInvalid: this.item.i('validation').isError() || undefined,
+          textMin: this.props.textMin,
+          textMax: this.props.textMax,
           inputAttrs: this.props.showInput ? undefined : this.props.inputAttrs
         },
         (this.props.sliderAttrs ?? {}) as ConstrBind,
@@ -345,20 +388,6 @@ export class SliderFieldDesign<
   }
 
   /**
-   * Initialization of exposed properties.
-   *
-   * Инициализация экспонируемых свойств.
-   * @returns exposed properties object / объект экспонируемых свойств
-   */
-  protected initExpose(): EXPOSE {
-    return {
-      ...this.item.i('value').expose(),
-      ...this.item.i('validation').expose(),
-      toFocus: () => this.item.focus()
-    } as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -387,13 +416,17 @@ export class SliderFieldDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of exposed properties.
    *
-   * Доработка полученного списка стилей.
-   * @returns styles map / карта стилей
+   * Инициализация экспонируемых свойств.
+   * @returns exposed properties object / объект экспонируемых свойств
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {
+      ...this.item.i('value').expose(),
+      ...this.item.i('validation').expose(),
+      toFocus: () => this.item.focus()
+    } as EXPOSE
   }
 
   /**
@@ -421,5 +454,15 @@ export class SliderFieldDesign<
         ...this.item.callInstance('fieldMessage', item => item.render(), [])
       ]
     )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns styles map / карта стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

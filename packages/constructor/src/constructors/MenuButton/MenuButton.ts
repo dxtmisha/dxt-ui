@@ -1,4 +1,4 @@
-import type { ConstrItems } from '@dxtmisha/functional'
+import { isFilled, type ConstrItems } from '@dxtmisha/functional'
 
 import { ButtonInclude } from '../Button'
 import { MenuTriggerAbstract } from './MenuTriggerAbstract'
@@ -46,7 +46,7 @@ export class MenuButton extends MenuTriggerAbstract<
           this.naming,
           this.components,
           () => ({
-            icon: this.props.icon,
+            icon: isFilled(this.props.icon) ? this.props.icon : undefined,
             disabled: this.props.disabled,
             readonly: this.props.readonly,
             iconTrailing: this.iconTrailing

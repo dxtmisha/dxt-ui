@@ -419,7 +419,7 @@ export class CropAreaPosition extends DesignLifecycleAbstract {
   protected toCoordinate(value: unknown): number {
     const numeric = Number(value)
 
-    return Number.isFinite(numeric) ? Math.max(0, this.round(numeric)) : 0
+    return Number.isFinite(numeric) ? Math.min(100, Math.max(0, this.round(numeric))) : 0
   }
 
   /**

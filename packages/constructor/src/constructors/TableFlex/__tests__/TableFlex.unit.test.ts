@@ -8,17 +8,11 @@ import { CaptionInclude } from '../../../classes/CaptionInclude'
 import { PaginationInclude } from '../../../classes/PaginationInclude'
 import { SearchInclude } from '../../../classes/SearchInclude'
 import { StickyInclude } from '../../../classes/StickyInclude'
-import { Table, TableColumns, TableSort, type TableConstructors } from '../../Table'
+import { Table, TableColumns, TableSort, TableStickyRows } from '../../Table'
 import { TableRecordInclude } from '../../TableRecord'
 import { TableFlex } from '../TableFlex'
-import type { TableFlexProps } from '../props'
+import { defaultsTableFlex, type TableFlexProps } from '../props'
 import type { TableFlexComponents } from '../types'
-
-class InspectableTableFlex extends TableFlex {
-  get instantiatedItems(): Partial<Record<keyof TableConstructors, unknown>> {
-    return this.instances
-  }
-}
 
 const MockTableFlexRecord = defineComponent({
   name: 'MockTableFlexRecord',
@@ -42,7 +36,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
   })
 
   describe('Inheritance, tag overrides, ARIA role="table", and binds', () => {
-    it('should extend Table, override tags to div/undefined, and expose role="table" in aria and binds', () => {
+    it('should extend Table, override tags to div/undefined, and expose role="table"/rowgroup in aria and binds', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableFlexProps>({})
@@ -52,7 +46,11 @@ describe('TableFlex (Logic Orchestrator)', () => {
 
         expect(table).toBeInstanceOf(Table)
         expect(table.aria).toEqual({ role: 'table' })
+        expect(table.ariaSection).toEqual({ role: 'rowgroup' })
         expect(table.binds).toEqual({ role: 'table' })
+        expect(table.bindsSection).toEqual({ role: 'rowgroup' })
+        expect(table.captionId).toBeUndefined()
+        expect(table.captionBinds).toEqual({})
         expect(table.tag).toBe('div')
         expect(table.tagCaption).toBe('div')
         expect(table.tagCol).toBe('col')
@@ -61,14 +59,94 @@ describe('TableFlex (Logic Orchestrator)', () => {
         expect(table.tagHeader).toBe('div')
         expect(table.tagItems).toBe('div')
 
-        // Returned aria/binds must be fresh objects so external mutation cannot leak across reads
+        // Default props contract for flex tables (lazy virtualization enabled by default)
+        expect(defaultsTableFlex).toMatchObject({
+          lazy: true,
+          page: 1,
+          stickyScrollBottom: true
+        })
+
+        // Returned aria/binds objects must be fresh so external mutation cannot leak across reads
         const firstAria = table.aria
         firstAria['aria-label'] = 'mutated'
         expect(table.aria).toEqual({ role: 'table' })
 
+        const firstAriaSection = table.ariaSection
+        firstAriaSection['aria-label'] = 'mutated'
+        expect(table.ariaSection).toEqual({ role: 'rowgroup' })
+
         const firstBinds = table.binds
         firstBinds.id = 'mutated'
         expect(table.binds).toEqual({ role: 'table' })
+
+        const firstBindsSection = table.bindsSection
+        firstBindsSection.id = 'mutated'
+        expect(table.bindsSection).toEqual({ role: 'rowgroup' })
+      })
+
+      scope.stop()
+    })
+
+    it('should link captionId, aria-labelledby, and role="caption" for non-decorative captions including 0 and slot', () => {
+      const scope = effectScope()
+      const element = ref<HTMLElement>()
+      const props = reactive<TableFlexProps>({
+        caption: ''
+      })
+
+      scope.run(() => {
+        const table = new TableFlex(props, element, naming)
+
+        // Empty string caption must not emit dangling aria-labelledby or role="caption"
+        expect(table.captionId).toBeUndefined()
+        expect(table.captionBinds).toEqual({})
+        expect(table.aria).toEqual({ role: 'table' })
+
+        // Non-empty caption links without eagerly instantiating CaptionInclude
+        props.caption = 'Sales Summary'
+        const captionId = table.captionId
+        expect(captionId).toBeTruthy()
+        expect(table.hasInstance('caption')).toBe(false)
+        expect(table.aria).toEqual({ 'role': 'table', 'aria-labelledby': captionId })
+        expect(table.binds).toEqual({ 'role': 'table', 'aria-labelledby': captionId })
+        expect(table.captionBinds).toEqual({ id: captionId, role: 'caption' })
+
+        // Returned captionBinds must be fresh
+        const mutatedCaptionBinds = table.captionBinds
+        mutatedCaptionBinds.role = 'mutated'
+        expect(table.captionBinds).toEqual({ id: captionId, role: 'caption' })
+
+        // Falsy numeric 0 is a valid caption
+        props.caption = 0
+        expect(table.captionId).toBe(captionId)
+        expect(table.aria).toEqual({ 'role': 'table', 'aria-labelledby': captionId })
+        expect(table.captionBinds).toEqual({ id: captionId, role: 'caption' })
+
+        // Decorative caption must unlink aria-labelledby and omit role="caption"
+        props.captionDecorative = true
+        expect(table.captionId).toBeUndefined()
+        expect(table.captionBinds).toEqual({})
+        expect(table.aria).toEqual({ role: 'table' })
+        expect(table.binds).toEqual({ role: 'table' })
+
+        // Undefined caption stays unlinked
+        props.captionDecorative = false
+        props.caption = undefined
+        expect(table.captionId).toBeUndefined()
+        expect(table.captionBinds).toEqual({})
+
+        // Caption slot activates linkage even without caption prop
+        const slottedTable = new TableFlex(
+          reactive<TableFlexProps>({}),
+          ref<HTMLElement>(),
+          naming,
+          undefined,
+          { caption: () => 'Slot Caption' }
+        )
+        expect(slottedTable.captionId).toBeTruthy()
+        expect(slottedTable.captionId).not.toBe(captionId)
+        expect(slottedTable.aria).toEqual({ 'role': 'table', 'aria-labelledby': slottedTable.captionId })
+        expect(slottedTable.captionBinds).toEqual({ id: slottedTable.captionId, role: 'caption' })
       })
 
       scope.stop()
@@ -82,10 +160,11 @@ describe('TableFlex (Logic Orchestrator)', () => {
       const props = reactive<TableFlexProps>({})
 
       scope.run(() => {
-        const table = new InspectableTableFlex(props, element, naming)
+        const table = new TableFlex(props, element, naming)
 
         expect(table.hasInstance('sort')).toBe(true)
         expect(table.hasInstance('sticky')).toBe(false)
+        expect(table.hasInstance('stickyRows')).toBe(false)
         expect(table.hasInstance('caption')).toBe(false)
         expect(table.hasInstance('columns')).toBe(false)
         expect(table.hasInstance('pagination')).toBe(false)
@@ -116,19 +195,21 @@ describe('TableFlex (Logic Orchestrator)', () => {
       })
 
       scope.run(() => {
-        const table = new InspectableTableFlex(props, element, naming)
+        const table = new TableFlex(props, element, naming)
         expect(table.hasInstance('caption')).toBe(false)
 
-        const rendered = table.callInstanceArray('caption', item => item.render())
+        const rendered = table.callInstanceArray('caption', item => item.render(undefined, table.captionBinds))
         expect(table.hasInstance('caption')).toBe(true)
         expect(rendered).toHaveLength(1)
         expect(rendered[0]?.type).toBe('div')
+        expect(rendered[0]?.props?.id).toBe(table.captionId)
+        expect(rendered[0]?.props?.role).toBe('caption')
       })
 
       scope.stop()
     })
 
-    it('should support DI constructor overrides for all inherited Table dependencies', () => {
+    it('should support DI constructor overrides for all 8 inherited Table dependencies', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableFlexProps>({
@@ -141,8 +222,9 @@ describe('TableFlex (Logic Orchestrator)', () => {
       class CustomTableColumns extends TableColumns {}
       class CustomPaginationInclude<T> extends PaginationInclude<T> {}
       class CustomSearchInclude extends SearchInclude {}
-      class CustomTableSort extends TableSort {}
+      class CustomTableSort<T> extends TableSort<T> {}
       class CustomStickyInclude extends StickyInclude {}
+      class CustomTableStickyRows extends TableStickyRows {}
       class CustomTableRecordInclude extends TableRecordInclude {}
 
       scope.run(() => {
@@ -160,6 +242,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
             search: CustomSearchInclude,
             sort: CustomTableSort,
             sticky: CustomStickyInclude,
+            stickyRows: CustomTableStickyRows,
             tableRecord: CustomTableRecordInclude
           }
         )
@@ -170,6 +253,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
         expect(table.i('search')).toBeInstanceOf(CustomSearchInclude)
         expect(table.i('sort')).toBeInstanceOf(CustomTableSort)
         expect(table.i('sticky')).toBeInstanceOf(CustomStickyInclude)
+        expect(table.i('stickyRows')).toBeInstanceOf(CustomTableStickyRows)
         expect(table.i('tableRecord')).toBeInstanceOf(CustomTableRecordInclude)
       })
 

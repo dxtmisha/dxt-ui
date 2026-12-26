@@ -1,24 +1,21 @@
-import { h, mergeProps, type VNode } from 'vue'
 import type { ConstrOptions } from '@dxtmisha/functional'
 
 import { ListDesign } from '../List'
 import { NavigationList } from './NavigationList'
 
-import {
-  type NavigationListPropsBasic
-} from './props'
-import {
-  type NavigationListClasses,
-  type NavigationListComponents,
-  type NavigationListEmits,
-  type NavigationListExpose
+import type { NavigationListPropsBasic } from './props'
+import type {
+  NavigationListClasses,
+  NavigationListComponents,
+  NavigationListEmits,
+  NavigationListExpose
 } from './types'
 
 /**
- * Design constructor class for NavigationList component, rendering navigation list containers and applying visual layout styles.
+ * Design constructor class for NavigationList component, rendering navigation list containers and binding orchestrator attributes.
  * Inherits all list container rendering functionality from ListDesign.
  *
- * Дизайн-класс конструктора для компонента NavigationList, выполняющий рендеринг контейнеров списка навигации и применение визуальных стилей макета.
+ * Дизайн-класс конструктора для компонента NavigationList, выполняющий рендеринг контейнеров списка навигации и привязку атрибутов оркестратора.
  * Наследует всю функциональность рендеринга контейнера списка от ListDesign.
  */
 export class NavigationListDesign<
@@ -55,31 +52,6 @@ export class NavigationListDesign<
       props,
       options,
       ItemConstructor
-    )
-  }
-
-  /**
-   * Renders the navigation list root container with centralized bindings and ARIA attributes.
-   *
-   * Выполняет рендеринг корневого контейнера навигационного списка с централизованными привязками и ARIA-атрибутами.
-   * @returns component virtual node / виртуальный узел компонента
-   */
-  protected override initRender(): VNode {
-    return h(
-      'div',
-      mergeProps(
-        this.getAttrs(),
-        this.item.binds,
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      ),
-      [
-        ...this.renderFilterInput(),
-        ...this.renderData()
-      ]
     )
   }
 }

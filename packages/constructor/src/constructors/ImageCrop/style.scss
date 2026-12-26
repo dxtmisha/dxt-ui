@@ -2,6 +2,7 @@
 
 @mixin mixinImageCrop {
   @include ui.flexCenter;
+  overflow-x: clip;
 
   &__body {
     position: relative;

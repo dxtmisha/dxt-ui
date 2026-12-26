@@ -298,6 +298,46 @@ describe('ListMenu (Integration)', () => {
     expect(emittedEvents).toHaveLength(2)
   })
 
+  it('should handle controlled close after user open and closing an initially-open menu', async () => {
+    const { host, props, logic, expose } = await mountListMenu(
+      { open: false, axis: 'x' },
+      {
+        head: slotProps => h('span', { class: 'head-state' }, String(slotProps.open.value)),
+        list: () => h('div', 'Submenu')
+      }
+    )
+
+    const root = host.querySelector('.d1-listMenu') as HTMLElement
+    const control = host.querySelector('.mock-window-control') as HTMLElement
+
+    // User opens menu while props.open is false
+    control.click()
+    await nextTick()
+    expect(logic.i('open').is()).toBe(true)
+    expect(root.getAttribute('data-open')).toBe('true')
+
+    // Controlled parent syncs open=true then closes with open=false
+    props.open = true
+    await nextTick()
+    expect(logic.i('open').is()).toBe(true)
+    expect(root.getAttribute('data-open')).toBe('true')
+
+    props.open = false
+    await nextTick()
+    expect(logic.i('open').is()).toBe(false)
+    expect(root.getAttribute('data-open')).toBe('false')
+
+    // Initial props.open=true closed via expose.toClose() updates binds.open
+    props.open = true
+    await nextTick()
+    expect(logic.i('open').is()).toBe(true)
+
+    expose.toClose()
+    await nextTick()
+    expect(logic.i('open').is()).toBe(false)
+    expect(root.getAttribute('data-open')).toBe('false')
+  })
+
   it('should forward windowAttrs and support expose controls', async () => {
     const { host, expose, logic } = await mountListMenu(
       {

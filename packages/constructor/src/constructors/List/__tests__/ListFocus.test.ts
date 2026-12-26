@@ -80,7 +80,7 @@ describe('ListFocus', () => {
   })
 
   describe('Boundary values and selector escaping', () => {
-    it('escapes quotes and backslashes in data-value selectors without SyntaxError', () => {
+    it('escapes quotes, backslashes, and control whitespace in data-value selectors without SyntaxError', () => {
       const container = document.createElement('div')
       const itemNode = document.createElement('div')
       itemNode.setAttribute('data-list-id', '5')
@@ -91,6 +91,7 @@ describe('ListFocus', () => {
       const focus = new ListFocus({}, ref(container), 5)
 
       expect(focus.getSelector('a"b\\c')).toBe('[data-list-id="5"][data-value="a\\"b\\\\c"]')
+      expect(focus.getSelector('line1\nline2\r\f')).toBe('[data-list-id="5"][data-value="line1\\a line2\\d \\c "]')
       expect(focus.getElement('a"b\\c')).toBe(itemNode)
       expect(focus.isElement('a"b\\c')).toBe(true)
     })
@@ -161,6 +162,26 @@ describe('ListFocus', () => {
       vi.advanceTimersByTime(5000)
       expect(blurSpy).not.toHaveBeenCalled()
       expect(emptyFocusSpy).not.toHaveBeenCalled()
+    })
+
+    it('skips focus and blur when disabled becomes true before a retry timeout runs', () => {
+      vi.useFakeTimers()
+      const container = document.createElement('div')
+      const externalButton = document.createElement('button')
+      document.body.appendChild(container)
+      document.body.appendChild(externalButton)
+      externalButton.focus()
+
+      const props = reactive<ListProps>({ control: true, disabled: false })
+      const focus = new ListFocus(props, ref(container), 21)
+      focus.set({ index: 'later', type: 'item' })
+
+      const blurSpy = vi.spyOn(externalButton, 'blur')
+      props.disabled = true
+      vi.advanceTimersByTime(128)
+      expect(blurSpy).not.toHaveBeenCalled()
+
+      focus.onUnmounted()
     })
 
     it('re-scrolls across animation frames when lazy item expansion pushes target outside container', () => {

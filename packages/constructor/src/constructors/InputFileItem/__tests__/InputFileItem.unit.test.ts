@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { createApp, defineComponent, effectScope, h, nextTick, reactive, ref, type App } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
 import { InputFileItem } from '../InputFileItem'
+import { InputFileItemAppearance } from '../InputFileItemAppearance'
+import type { CropAreaEventParameters } from '../../CropArea'
 import type { InputFileItemProps } from '../props'
 
 describe('InputFileItem (Unit)', () => {
@@ -49,6 +52,76 @@ describe('InputFileItem (Unit)', () => {
     expect(instance.hasInstance('progress')).toBe(false)
     expect(instance.hasInstance('skeleton')).toBe(false)
 
+    scope.stop()
+  })
+
+  it('should pass value (not coordinator) to imageCrop, coordinator to image extra, and honor status uploading with loading=false', () => {
+    const file = new File(['data'], 'photo.png', { type: 'image/png' })
+    const savedCrop: [number, number, number, number] = [10, 20, 15, 25]
+    const props = reactive<InputFileItemProps>({
+      file,
+      crop: true,
+      disabled: true,
+      status: 'uploading',
+      loading: false,
+      value: {
+        name: 'photo.png',
+        size: 100,
+        crop: savedCrop
+      }
+    })
+
+    const scope = effectScope()
+    let instance!: InputFileItem
+
+    scope.run(() => {
+      instance = new InputFileItem(
+        props,
+        ref<HTMLDivElement | undefined>(),
+        new DesignName('d1.inputFileItem')
+      )
+    })
+
+    const imageCropBinds = instance.i('imageCrop').binds.value
+    expect(imageCropBinds.value).toEqual(savedCrop)
+    expect('coordinator' in imageCropBinds).toBe(false)
+    expect(imageCropBinds.alt).toBe('photo.png')
+    expect(imageCropBinds.disabled).toBe(true)
+
+    const imageBinds = instance.i('image').binds.value
+    expect(imageBinds.coordinator).toEqual(savedCrop)
+    expect(imageBinds.alt).toBe('photo.png')
+
+    const progressInclude = instance.i('progress')
+    expect(progressInclude.is).toBe(true)
+    expect(progressInclude.binds.value.visible).toBe(true)
+
+    scope.stop()
+  })
+
+  it('should support DI constructor overrides', () => {
+    class CustomAppearance extends InputFileItemAppearance {
+      override get(): 'tile' {
+        return 'tile'
+      }
+    }
+
+    const scope = effectScope()
+    let instance!: InputFileItem
+
+    scope.run(() => {
+      instance = new InputFileItem(
+        { appearance: 'list' },
+        ref<HTMLDivElement | undefined>(),
+        new DesignName('d1.inputFileItem'),
+        undefined,
+        undefined,
+        undefined,
+        { appearance: CustomAppearance }
+      )
+    })
+
+    expect(instance.i('appearance').isTile()).toBe(true)
     scope.stop()
   })
 
@@ -100,8 +173,8 @@ describe('InputFileItem (Unit)', () => {
     expect(emitSpy).toHaveBeenLastCalledWith('retry', expect.objectContaining({ file, name: 'photo.png' }))
 
     const cropItem = instance.i('crop')
-    cropItem.onResize({ coordinator: [5, 5, 5, 5] } as never)
-    cropItem.dialog?.onOk?.()
+    cropItem.onResize({ direction: 'center', value: 5, coordinator: [5, 5, 5, 5] } satisfies CropAreaEventParameters)
+    cropItem.dialog.onOk?.()
     expect(emitSpy).toHaveBeenLastCalledWith('crop', expect.objectContaining({ crop: [5, 5, 5, 5] }))
 
     scope.stop()

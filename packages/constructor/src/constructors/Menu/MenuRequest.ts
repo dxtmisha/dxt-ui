@@ -1,21 +1,33 @@
 // ai-none
 
 import { computed, ref } from 'vue'
-import { Api, executePromise, isFunction, type ListRecord } from '@dxtmisha/functional'
+import {
+  Api,
+  DesignLifecycleAbstract,
+  executePromise,
+  isFunction,
+  type ListRecord
+} from '@dxtmisha/functional'
 
-import type { MenuProps } from './props'
+import type { MenuPropsBasic } from './props'
 
 /**
  * Class for working with list data requests.
  *
  * Класс для работы с запросами данных списка.
  */
-export class MenuRequest {
+export class MenuRequest extends DesignLifecycleAbstract {
   /** Loading state flag for active requests / Флаг состояния загрузки для активных запросов */
   readonly progress = ref<boolean>(false)
 
   /** Cached response buffer / Буфер кэшированного ответа */
   protected readonly buffer = ref<ListRecord>()
+
+  /** Whether the instance has been unmounted / Был ли экземпляр размонтирован */
+  private isDestroyed = false
+
+  /** Monotonic identifier of the latest in-flight request / Монотонный идентификатор последнего активного запроса */
+  private requestId = 0
 
   /**
    * Constructor
@@ -24,8 +36,9 @@ export class MenuRequest {
    * @param props input data / входные данные
    */
   constructor(
-    protected readonly props: Readonly<MenuProps>
+    protected readonly props: Readonly<MenuPropsBasic>
   ) {
+    super()
   }
 
   /**
@@ -33,7 +46,7 @@ export class MenuRequest {
    *
    * Возвращает текущие данные списка.
    */
-  readonly item = computed(() => this.buffer.value ?? this.props.list ?? [])
+  readonly item = computed<ListRecord>(() => this.buffer.value ?? this.props.list ?? [])
 
   /**
    * Checks whether a request is needed.
@@ -46,6 +59,26 @@ export class MenuRequest {
       this.props.ajax
       || this.props.request
     )
+  }
+
+  /**
+   * Mount lifecycle hook resetting destroyed flag.
+   *
+   * Хук монтирования, сбрасывающий флаг размонтирования.
+   */
+  override readonly onMounted = (): void => {
+    this.isDestroyed = false
+  }
+
+  /**
+   * Unmount lifecycle hook invalidating pending requests and resetting loading state.
+   *
+   * Хук размонтирования, аннулирующий ожидающие запросы и сбрасывающий состояние загрузки.
+   */
+  override readonly onUnmounted = (): void => {
+    this.isDestroyed = true
+    this.requestId++
+    this.progress.value = false
   }
 
   /**
@@ -80,9 +113,12 @@ export class MenuRequest {
       return executePromise(this.props.ajax)
     }
 
+    const requestConfig = this.props.request
+    const path = requestConfig?.path ?? this.props.ajax
+
     return await Api.request<ListRecord>({
-      path: this.props.ajax,
-      ...this.props.request
+      ...requestConfig,
+      ...(path !== undefined ? { path } : {})
     })
   }
 
@@ -102,12 +138,19 @@ export class MenuRequest {
         return
       }
 
+      const currentRequestId = ++this.requestId
       this.progress.value = true
 
       try {
-        callback(await this.getAjax())
+        const data = await this.getAjax()
+
+        if (!this.isDestroyed && currentRequestId === this.requestId) {
+          callback(data)
+        }
       } finally {
-        this.progress.value = false
+        if (currentRequestId === this.requestId) {
+          this.progress.value = false
+        }
       }
     }
   }

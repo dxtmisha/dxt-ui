@@ -3,6 +3,7 @@ import {
   type ConstrOptions,
   type ConstrStyles,
   DesignConstructorAbstract,
+  getObjectNoUndefined,
   isFilled
 } from '@dxtmisha/functional'
 
@@ -72,13 +73,130 @@ export class SelectValueDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
+   * Rendering data.
    *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed API object / объект экспортируемого API
+   * Рендеринг данных.
+   * @returns array of VNodes or strings / массив VNode или строк
    */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
+  readonly renderData = (): (VNode | string)[] => {
+    if (this.item.isPlaceholder()) {
+      return [String(this.props.placeholder)]
+    }
+
+    if (this.props.value) {
+      if (this.props.multiple) {
+        return this.renderList()
+      }
+
+      const label = this.getItemLabel(this.props.value[0])
+
+      if (label !== undefined) {
+        return [label]
+      }
+    }
+
+    return []
+  }
+
+  /**
+   * Element rendering.
+   *
+   * Рендеринг элемента.
+   * @param item selected element / выбранный элемент
+   * @param listIndex fallback index key / запасной индекс для ключа
+   * @returns chip VNode or undefined / VNode чипа или undefined
+   */
+  readonly renderItem = (
+    item: ChipGroupItem,
+    listIndex?: number
+  ): VNode | undefined => {
+    const dataValue = item.index ?? item.value
+    const iconAttrs = this.props.iconAttrs
+      ? (
+          this.props.chipAttrs?.iconAttrs
+            ? mergeProps(this.props.chipAttrs.iconAttrs, this.props.iconAttrs)
+            : this.props.iconAttrs
+        )
+      : undefined
+    const chipBinds = getObjectNoUndefined({
+      'class': this.classes?.value.item,
+      'icon': this.props.iconShow && item.icon ? item.icon : undefined,
+      'iconAttrs': iconAttrs,
+      'iconTrailing': this.item.iconTrailing,
+      'label': this.getItemLabel(item),
+      'data-value': dataValue,
+      'readonly': true,
+      'disabled': this.props.disabled,
+      'value': item.value,
+      'detail': item.detail,
+      'onClick': this.item.onClick
+    })
+
+    return this.components?.renderOne(
+      'chip',
+      mergeProps(
+        this.props.chipAttrs ?? {},
+        chipBinds
+      ),
+      undefined,
+      String(dataValue ?? listIndex ?? '')
+    )
+  }
+
+  /**
+   * List rendering.
+   *
+   * Рендеринг списка.
+   * @returns array of VNodes or strings / массив VNode или строк
+   */
+  readonly renderList = (): (VNode | string)[] => {
+    const children: (VNode | string)[] = []
+
+    this.props.value?.forEach((item, listIndex) => {
+      const chip = this.renderItem(item, listIndex)
+
+      if (chip) {
+        children.push(chip)
+      } else {
+        const label = this.getItemLabel(item)
+
+        if (label !== undefined) {
+          children.push(label)
+        }
+      }
+    })
+
+    return children
+  }
+
+  /**
+   * Resolves a displayable text label for an item, falling back to `item.value` when `item.label` is missing or empty, and preserving `0` and `'false'`.
+   *
+   * Возвращает отображаемый текст элемента с откатом к `item.value`, если `item.label` отсутствует или пуст, сохраняя `0` и `'false'`.
+   * @param item selected element / выбранный элемент
+   * @returns formatted label string or undefined / отформатированная строка метки или undefined
+   */
+  protected getItemLabel(item?: ChipGroupItem): string | undefined {
+    return this.formatLabelValue(item?.label) ?? this.formatLabelValue(item?.value)
+  }
+
+  /**
+   * Formats a single label or value candidate into a non-empty string, rejecting `NaN` and empty strings.
+   *
+   * Форматирует отдельный кандидат метки или значения в непустую строку, отсеивая `NaN` и пустые строки.
+   * @param value label or value candidate / кандидат метки или значения
+   * @returns formatted string or undefined / отформатированная строка или undefined
+   */
+  protected formatLabelValue(value: unknown): string | undefined {
+    if (typeof value === 'number') {
+      return Number.isNaN(value) ? undefined : String(value)
+    }
+
+    if (typeof value === 'string') {
+      return value.length > 0 ? value : undefined
+    }
+
+    return isFilled(value, true) ? String(value) : undefined
   }
 
   /**
@@ -100,13 +218,13 @@ export class SelectValueDesign<
   }
 
   /**
-   * Refinement of the received list of styles.
+   * Initialization of all the necessary properties for work.
    *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
+   * Инициализация всех необходимых свойств для работы.
+   * @returns exposed API object / объект экспортируемого API
    */
-  protected initStyles(): ConstrStyles {
-    return {}
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
   }
 
   /**
@@ -131,81 +249,12 @@ export class SelectValueDesign<
   }
 
   /**
-   * Rendering data.
+   * Refinement of the received list of styles.
    *
-   * Рендеринг данных.
-   * @returns array of VNodes or strings / массив VNode или строк
+   * Доработка полученного списка стилей.
+   * @returns styles object / объект стилей
    */
-  readonly renderData = (): (VNode | string)[] => {
-    if (this.item.isPlaceholder()) {
-      return [String(this.props.placeholder)]
-    }
-
-    if (this.props.value) {
-      if (this.props.multiple) {
-        return this.renderList()
-      }
-
-      const label = this.props.value[0]?.label
-        ?? this.props.value[0]?.value
-
-      if (label === 0 || isFilled(label, true)) {
-        return [String(label)]
-      }
-    }
-
-    return []
-  }
-
-  /**
-   * List rendering.
-   *
-   * Рендеринг списка.
-   * @returns array of VNodes or strings / массив VNode или строк
-   */
-  readonly renderList = (): (VNode | string)[] => {
-    const children: (VNode | string)[] = []
-
-    this.props.value?.forEach((item) => {
-      const chip = this.renderItem(item)
-
-      if (chip) {
-        children.push(chip)
-      } else if (item.label === 0 || isFilled(item.label, true)) {
-        children.push(String(item.label))
-      }
-    })
-
-    return children
-  }
-
-  /**
-   * Element rendering.
-   *
-   * Рендеринг элемента.
-   * @param item selected element / выбранный элемент
-   * @returns chip VNode or undefined / VNode чипа или undefined
-   */
-  readonly renderItem = (item: ChipGroupItem): VNode | undefined => {
-    return this.components?.renderOne(
-      'chip',
-      mergeProps(
-        this.props.chipAttrs ?? {},
-        {
-          'class': this.classes?.value.item,
-          'icon': this.props.iconShow && item.icon ? item.icon : undefined,
-          'iconTrailing': this.item.iconTrailing,
-          'label': item.label,
-          'data-value': item.index,
-          'readonly': true,
-          'disabled': this.props.disabled,
-          'value': item.value,
-          'detail': item.detail,
-          'onClick': this.item.onClick
-        }
-      ),
-      undefined,
-      String(item.index)
-    )
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

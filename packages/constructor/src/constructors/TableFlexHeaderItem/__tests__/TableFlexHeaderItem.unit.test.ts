@@ -279,15 +279,18 @@ describe('TableFlexHeaderItem (Logic Orchestrator)', () => {
       })
     })
 
-    it('should compute binds with data-colspan, data-rowspan, numeric 0 index, and aria without leaking raw table attrs', () => {
+    it('should compute binds with data-colspan, data-rowspan, data-sticky-top, data-value, key, numeric 0 index, and aria without leaking raw table attrs', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableFlexHeaderItemProps>({
         colspan: 0,
         rowspan: '2',
         index: 0,
+        value: '0',
+        keyItem: 'col-0',
         scope: 'col',
         selected: true,
+        stickyTop: false,
         sortColumn: 0,
         sortDir: 'asc'
       })
@@ -298,10 +301,13 @@ describe('TableFlexHeaderItem (Logic Orchestrator)', () => {
           'data-colspan': 0,
           'data-rowspan': '2',
           'data-index': 0,
+          'data-value': '0',
+          'key': 'col-0',
           'aria-selected': 'true',
           'aria-sort': 'ascending',
           'role': 'columnheader'
         })
+        expect('data-sticky-top' in item.binds).toBe(false)
         expect('colspan' in item.binds).toBe(false)
         expect('rowspan' in item.binds).toBe(false)
         expect('scope' in item.binds).toBe(false)
@@ -309,6 +315,9 @@ describe('TableFlexHeaderItem (Logic Orchestrator)', () => {
         props.colspan = '3'
         props.rowspan = 4
         props.index = 'revenue'
+        props.value = 'Revenue'
+        props.keyItem = undefined
+        props.stickyTop = true
         props.disabled = true
         props.sortColumn = 'revenue'
         props.sortDir = 'desc'
@@ -316,17 +325,20 @@ describe('TableFlexHeaderItem (Logic Orchestrator)', () => {
           'data-colspan': '3',
           'data-rowspan': 4,
           'data-index': 'revenue',
+          'data-value': 'Revenue',
+          'data-sticky-top': 'active',
           'aria-selected': 'true',
           'aria-disabled': 'true',
           'aria-sort': 'descending',
           'role': 'columnheader'
         })
+        expect('key' in item.binds).toBe(false)
       })
 
       scope.stop()
     })
 
-    it('should resolve tag with fallback to div when undefined or empty string and compute tooltipControlBind', () => {
+    it('should resolve tag with fallback to div when undefined or empty string and compute tooltipControlBind with dynamic and ariaLabel fallback', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()
       const props = reactive<TableFlexHeaderItemProps>({})
@@ -337,18 +349,28 @@ describe('TableFlexHeaderItem (Logic Orchestrator)', () => {
         expect(item.tooltipControlBind).toEqual({
           'class': 'd1-tableFlexHeaderItem__tooltip',
           'icon': 'help-circle',
+          'dynamic': true,
           'data-event-type': 'tooltip'
         })
+        expect('ariaLabel' in item.tooltipControlBind).toBe(false)
 
         props.tag = ''
+        props.label = 0
         expect(item.tag).toBe('div')
+        expect(item.tooltipControlBind.ariaLabel).toBe('0')
+
+        props.tooltipDescription = '  Description hint  '
+        expect(item.tooltipControlBind.ariaLabel).toBe('Description hint')
 
         props.tag = 'section'
         props.iconTooltip = 'info'
+        props.tooltipLabel = '  Column tooltip  '
         expect(item.tag).toBe('section')
         expect(item.tooltipControlBind).toEqual({
           'class': 'd1-tableFlexHeaderItem__tooltip',
           'icon': 'info',
+          'dynamic': true,
+          'ariaLabel': 'Column tooltip',
           'data-event-type': 'tooltip'
         })
       })

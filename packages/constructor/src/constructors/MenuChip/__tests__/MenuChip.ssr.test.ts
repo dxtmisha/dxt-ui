@@ -128,14 +128,23 @@ describe('MenuChip (SSR)', () => {
     expect(html).toContain('value="vue"')
   })
 
-  it('should render disabled MenuChip without icon and isolate ServerStorage requests', async () => {
+  it('should render disabled MenuChip without icon, forward form/disabled/empty separator, and isolate ServerStorage requests', async () => {
     const disabledHtml = await renderMenuChipSsr({
       label: 'Locked Chip',
+      labelSeparator: '',
+      form: 'searchForm',
+      name: 'lockedChip',
+      value: 0,
+      hideLabelValue: false,
       disabled: true
     })
 
     expect(disabledHtml).toContain('ssr-chip')
     expect(disabledHtml).toContain('Locked Chip')
+    expect(disabledHtml).toContain('disabled')
+    expect(disabledHtml).toContain('form="searchForm"')
+    expect(disabledHtml).toContain('value="0"')
+    expect(disabledHtml).not.toContain('d1-menuChip__separator')
 
     ServerStorage.reset()
     const requestFirst: Record<string, unknown> = {}

@@ -21,7 +21,7 @@ import { MenuWindow } from './MenuWindow'
 
 import type { EventClickValue } from '../../types/eventClickTypes'
 import type { MenuControlBasic } from './basicTypes'
-import type { MenuProps } from './props'
+import type { MenuPropsBasic } from './props'
 import type { MenuComponents, MenuEmits, MenuSlots } from './types'
 
 /** Menu dependency constructors type / Тип конструкторов зависимостей Menu */
@@ -58,7 +58,7 @@ export class Menu extends DesignLogicAbstract<
   MenuComponents,
   MenuEmits,
   MenuSlots,
-  MenuProps,
+  MenuPropsBasic,
   MenuConstructors
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
@@ -167,7 +167,7 @@ export class Menu extends DesignLogicAbstract<
       lazyCacheHeight: this.props.lazyCacheHeight,
       onClick: this.onClick,
       onClickTo: this.i('event').onClickTo,
-      onClose: () => this.i('window').expose.toClose(),
+      onClose: this.onClose,
 
       itemAttrs: this.props.itemAttrs,
 
@@ -226,14 +226,26 @@ export class Menu extends DesignLogicAbstract<
    * @param event event object / объект события
    */
   readonly onClickSlot = (event: Event): void => {
-    const element = event.target as HTMLElement | null
-    const item = element?.closest?.<HTMLElement>('*[data-value]')
+    const element = event.target as Element | null
+    const currentTarget = event.currentTarget as Node | null
+    const item = element?.closest?.<HTMLElement>('[data-value]')
 
     if (
       item
+      && (!currentTarget || currentTarget.contains(item))
       && !element?.closest?.(`.${this.naming.getSubClass('list')}`)
     ) {
-      this.emits?.('clickSlot', item.dataset.value)
+      this.emits?.('clickSlot', item.dataset?.value ?? item.getAttribute('data-value') ?? undefined)
     }
+  }
+
+  /**
+   * Close window handler.
+   *
+   * Обработчик закрытия окна.
+   * @returns promise resolving when window finishes closing / промис, разрешающийся после закрытия окна
+   */
+  readonly onClose = (): Promise<void> | undefined => {
+    return this.i('window').getElement()?.toClose()
   }
 }

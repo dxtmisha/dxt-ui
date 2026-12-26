@@ -1,4 +1,5 @@
 // @vitest-environment node
+import './testWarnings'
 import { describe, expect, it } from 'vitest'
 import { computed, createSSRApp, defineComponent, effectScope, h, reactive, ref } from 'vue'
 import { renderToString } from '@vue/server-renderer'
@@ -34,6 +35,9 @@ const SsrSliderComponent = defineComponent({
     showThumbLabel: { type: Boolean, default: true },
     vertical: { type: Boolean, default: undefined },
     isSkeleton: { type: Boolean, default: undefined },
+    ariaLabel: { type: String, default: undefined },
+    textMin: { type: [String, Function], default: undefined },
+    textMax: { type: [String, Function], default: undefined },
     inputAttrs: { type: Object, default: undefined },
     value: { type: [Number, String, Array], default: undefined }
   },
@@ -239,6 +243,7 @@ describe('SliderField (SSR)', () => {
 
       if (props.value === 0) {
         expect(html).toContain('Offset: 0')
+        expect(html).toContain('aria-label="Offset"')
         expect(html).toContain('aria-valuenow="0"')
       }
 

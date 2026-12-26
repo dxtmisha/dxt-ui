@@ -47,6 +47,7 @@ const MockWindow = defineComponent({
       onKeydown: async () => {},
       onContextmenu: async () => {},
       binds: {
+        id: 'menu-win-1-control',
         class: 'd1-window__control',
         onClick: async () => { openState.value = !openState.value },
         onKeydown: async () => {},
@@ -120,7 +121,7 @@ describe('MenuDesign', () => {
     const rootExternalClick = vi.fn()
     const listAttrsClick = vi.fn()
     const emits = vi.fn()
-    let exposedApi!: MenuExpose
+    let exposedApi!: MenuExpose & { elementHtml?: { value?: HTMLDivElement } }
     const props = reactive<MenuProps>({
       list: [
         { label: 'Item A', value: 'a' },
@@ -202,6 +203,7 @@ describe('MenuDesign', () => {
 
     const wrapperEl = host.querySelector('[data-testid="menu-list-wrapper"]') as HTMLElement
     expect(wrapperEl).not.toBeNull()
+    expect(exposedApi.elementHtml?.value).toBe(wrapperEl)
 
     const listEl = host.querySelector('.mock-list') as HTMLElement
     expect(listEl.classList.contains('d1-menu__list')).toBe(true)
@@ -228,6 +230,19 @@ describe('MenuDesign', () => {
     props.hideList = true
     await nextTick()
     expect(host.querySelector('.mock-list')).toBeNull()
+    expect(windowEl.getAttribute('data-close-on-esc')).toBe('true')
+
+    props.roleList = 'menu'
+    await nextTick()
+    expect(windowEl.getAttribute('data-aria-haspopup')).toBe('menu')
+
+    props.roleList = 'menubar'
+    await nextTick()
+    expect(windowEl.getAttribute('data-aria-haspopup')).toBe('menu')
+
+    props.roleList = 'listbox'
+    await nextTick()
+    expect(windowEl.getAttribute('data-aria-haspopup')).toBe('listbox')
   })
 
   it('should omit Bars when barsHide is true and handle missing components safely', async () => {
@@ -261,5 +276,107 @@ describe('MenuDesign', () => {
 
     expect(host.querySelector('.mock-bars')).toBeNull()
     expect(host.querySelector('.mock-list')).not.toBeNull()
+  })
+
+  it('should forward accessible name (barsLabel / windowAttrs.ariaLabel / attr aria-label & aria-labelledby) to List', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const AttrWrapper = defineComponent({
+      inheritAttrs: false,
+      setup() {
+        const fromAttr = new MenuDesign<MenuComponents, MenuExpose, MenuClasses, MenuProps>(
+          'd1.menu',
+          reactive({}),
+          { components: { window: MockWindow, bars: MockBars, list: MockList } } as unknown as ConstructorParameters<typeof MenuDesign>[2]
+        )
+        return fromAttr.render()
+      }
+    })
+
+    const TestComponent = defineComponent({
+      setup() {
+        const fromBars = new MenuDesign<MenuComponents, MenuExpose, MenuClasses, MenuProps>(
+          'd1.menu',
+          reactive({ barsLabel: 'Actions Menu' }),
+          { components: { window: MockWindow, bars: MockBars, list: MockList } } as unknown as ConstructorParameters<typeof MenuDesign>[2]
+        )
+        const fromListAttrs = new MenuDesign<MenuComponents, MenuExpose, MenuClasses, MenuProps>(
+          'd1.menu',
+          reactive({ barsLabel: 'Fallback', listAttrs: { 'aria-label': 'Explicit List Label' } }),
+          { components: { window: MockWindow, bars: MockBars, list: MockList } } as unknown as ConstructorParameters<typeof MenuDesign>[2]
+        )
+
+        return () => h('div', [
+          fromBars.render()(),
+          h(AttrWrapper, { 'aria-label': 'Attr Menu', 'aria-labelledby': 'lbl-1' }),
+          fromListAttrs.render()()
+        ])
+      }
+    })
+
+    const app = createApp(TestComponent)
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    const lists = host.querySelectorAll('.mock-list')
+    expect(lists).toHaveLength(3)
+    expect(lists[0]?.getAttribute('aria-label')).toBe('Actions Menu')
+    expect(lists[1]?.getAttribute('aria-label')).toBe('Attr Menu')
+    expect(lists[1]?.getAttribute('aria-labelledby')).toBe('lbl-1')
+    expect(lists[2]?.getAttribute('aria-label')).toBe('Explicit List Label')
+  })
+
+  it('should handle empty windowAttrs.ariaLabel fallback, control aria-labelledby fallback, embedded mode, and hideList attr preservation', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const createMenu = (propsObj: MenuProps, hasControl: boolean) => defineComponent({
+      inheritAttrs: false,
+      setup(_, { slots }) {
+        const design = new MenuDesign<MenuComponents, MenuExpose, MenuClasses, MenuProps>(
+          'd1.menu',
+          reactive(propsObj),
+          {
+            slots: hasControl ? slots : {},
+            components: { window: MockWindow, bars: MockBars, list: MockList }
+          } as unknown as ConstructorParameters<typeof MenuDesign>[2]
+        )
+        return design.render()
+      }
+    })
+
+    const EmptyWindowLabel = createMenu({ windowAttrs: { ariaLabel: '' } }, false)
+    const FallbackControl = createMenu({ list: [{ label: 'One', value: '1' }] }, true)
+    const EmbeddedNoLabel = createMenu({ embedded: true, list: [{ label: 'One', value: '1' }] }, true)
+    const HiddenListAttrs = createMenu({ hideList: true, list: [{ label: 'One', value: '1' }] }, false)
+
+    const app = createApp({
+      render: () => h('div', [
+        h(EmptyWindowLabel, { 'aria-label': 'Attr Fallback', 'data-case': 'empty-window-label' }),
+        h(FallbackControl, { 'data-case': 'fallback-control' }, { control: () => h('button', 'Trigger') }),
+        h(EmbeddedNoLabel, { 'data-case': 'embedded-no-label' }, { control: () => h('button', 'Trigger') }),
+        h(HiddenListAttrs, { 'aria-label': 'Hidden List Label', 'data-case': 'hidden-list' })
+      ])
+    })
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    const emptyWindowLabelList = host.querySelector('[data-case="empty-window-label"] .mock-list')
+    expect(emptyWindowLabelList?.getAttribute('aria-label')).toBe('Attr Fallback')
+
+    const fallbackControlList = host.querySelector('[data-case="fallback-control"] .mock-list')
+    expect(fallbackControlList?.getAttribute('aria-label')).toBeNull()
+    expect(fallbackControlList?.getAttribute('aria-labelledby')).toBe('menu-win-1-control')
+
+    const embeddedList = host.querySelector('[data-case="embedded-no-label"] .mock-list')
+    expect(embeddedList?.getAttribute('aria-labelledby')).toBeNull()
+
+    const hiddenListWrapper = host.querySelector('[data-case="hidden-list"]')
+    expect(hiddenListWrapper?.getAttribute('aria-label')).toBe('Hidden List Label')
   })
 })

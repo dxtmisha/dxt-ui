@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect } from 'vitest'
 
 import { TextInclude } from '../../../classes/TextInclude'
@@ -32,7 +33,7 @@ describe('InputFileItemCrop', () => {
   const createHelper = (props: Partial<InputFileItemPropsBasic> = {}) => {
     const fullProps = props as InputFileItemPropsBasic
     const text = new TextInclude(fullProps)
-    const cropHelper = new TestInputFileItemCrop(fullProps, text)
+    const cropHelper = new TestInputFileItemCrop(fullProps, () => text)
 
     return { cropHelper, text }
   }
@@ -167,7 +168,7 @@ describe('InputFileItemCrop', () => {
     it('invokes optional onCrop callback after saving coordinates', () => {
       let called = 0
       const text = new TextInclude({} as InputFileItemPropsBasic)
-      const cropHelper = new TestInputFileItemCrop({ crop: true }, text, () => {
+      const cropHelper = new TestInputFileItemCrop({ crop: true }, () => text, () => {
         called += 1
       })
 
@@ -175,6 +176,23 @@ describe('InputFileItemCrop', () => {
       cropHelper.callOnSave()
 
       expect(called).toBe(1)
+    })
+
+    it('clones crop coordinate tuples to prevent external mutation of saved state', () => {
+      const externalCrop: CropAreaCoordinator = [1, 2, 3, 4]
+      const { cropHelper } = createHelper({
+        crop: true,
+        value: { name: 'photo.png', crop: externalCrop }
+      })
+
+      externalCrop[0] = 99
+      expect(cropHelper.coordinator).toEqual([1, 2, 3, 4])
+
+      const resizedCrop: CropAreaCoordinator = [10, 20, 30, 40]
+      cropHelper.onResize({ direction: 'center', value: 10, coordinator: resizedCrop })
+      cropHelper.callOnSave()
+      resizedCrop[0] = 77
+      expect(cropHelper.coordinator).toEqual([10, 20, 30, 40])
     })
   })
 

@@ -7,15 +7,13 @@ import {
 
 import { ImageCrop } from './ImageCrop'
 
-import {
-  type ImageCropPropsBasic
-} from './props'
-import {
-  type ImageCropClasses,
-  type ImageCropComponents,
-  type ImageCropEmits,
-  type ImageCropExpose,
-  type ImageCropSlots
+import type { ImageCropPropsBasic } from './props'
+import type {
+  ImageCropClasses,
+  ImageCropComponents,
+  ImageCropEmits,
+  ImageCropExpose,
+  ImageCropSlots
 } from './types'
 
 /**

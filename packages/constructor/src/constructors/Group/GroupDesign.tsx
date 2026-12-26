@@ -1,18 +1,14 @@
-import {
-  type ConstrOptions
-} from '@dxtmisha/functional'
+import type { ConstrOptions } from '@dxtmisha/functional'
 
 import { BlockDesign } from '../Block'
 import { Group } from './Group'
 
-import {
-  type GroupPropsBasic
-} from './props'
-import {
-  type GroupClasses,
-  type GroupComponents,
-  type GroupEmits,
-  type GroupExpose
+import type { GroupPropsBasic } from './props'
+import type {
+  GroupClasses,
+  GroupComponents,
+  GroupEmits,
+  GroupExpose
 } from './types'
 
 /**
@@ -21,6 +17,10 @@ import {
  *
  * Класс дизайн-конструктора для компонента Group.
  * Связывает логический оркестратор `Group` с рендерингом, слотами и экспортируемыми ссылками `BlockDesign`.
+ * @template COMP component map type / тип карты компонентов
+ * @template EXPOSE exposed API type / тип экспортируемого API
+ * @template CLASSES class map type / тип карты классов
+ * @template P basic props type / тип базовых свойств
  */
 export class GroupDesign<
   COMP extends GroupComponents,

@@ -36,7 +36,7 @@ export class DescriptionInclude {
   ): boolean {
     return Boolean(
       isFilledOrNumber(props?.description)
-      || (slots && 'description' in slots)
+      || Boolean(slots?.description)
     )
   }
 

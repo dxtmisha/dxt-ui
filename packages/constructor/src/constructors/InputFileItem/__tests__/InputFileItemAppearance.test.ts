@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect } from 'vitest'
 
 import { InputFileItemAppearance } from '../InputFileItemAppearance'

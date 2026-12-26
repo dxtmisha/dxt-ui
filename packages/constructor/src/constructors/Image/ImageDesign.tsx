@@ -129,7 +129,12 @@ export class ImageDesign<
   readonly renderImgItem = (): VNode => {
     return h('img', mergeProps(
       { ...this.item.i('img').binds.value },
-      this.item.responsiveBinds ?? {}
+      this.item.responsiveBinds ?? {},
+      {
+        onError: (event: Event) => {
+          this.emits?.('error', event)
+        }
+      }
     ))
   }
 

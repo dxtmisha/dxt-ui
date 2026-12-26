@@ -43,7 +43,6 @@ export abstract class MenuTriggerDesignAbstract<
   /** Shared lazy dependencies / Общие ленивые зависимости */
   protected abstract readonly item: {
     readonly triggerElement: Ref<FieldElementInput>
-    focus(): void
     i<K extends keyof SelectAbstractConstructors & string>(name: K): ConstrInstance<SelectAbstractConstructors, K>
   }
 
@@ -92,7 +91,7 @@ export abstract class MenuTriggerDesignAbstract<
     const hasValue = Boolean(
       selectedNames
       && selectedNames.length > 0
-      && !(this.props.hideValueIcon && this.props.icon)
+      && !(this.props.hideValueIcon && isFilled(this.props.icon))
     )
 
     if (
@@ -104,9 +103,14 @@ export abstract class MenuTriggerDesignAbstract<
     ) {
       if (hasValue) {
         children.push(
-          h('span', this.getKeyClass('label'), this.props.label),
-          h('span', this.getKeyClass('separator'), this.props.labelSeparator)
+          h('span', this.getKeyClass('label'), this.props.label)
         )
+
+        if (this.props.labelSeparator !== undefined && this.props.labelSeparator !== '') {
+          children.push(
+            h('span', this.getKeyClass('separator'), this.props.labelSeparator)
+          )
+        }
       } else {
         children.push(
           this.props.label
@@ -138,6 +142,8 @@ export abstract class MenuTriggerDesignAbstract<
       'input',
       {
         ref: this.element,
+        disabled: this.props.disabled || undefined,
+        form: this.props.form,
         name: this.props.name,
         value: this.item.i('value').get(),
         type: 'hidden'
@@ -190,16 +196,6 @@ export abstract class MenuTriggerDesignAbstract<
   }
 
   /**
-   * Initializes dynamic styles for the component.
-   *
-   * Инициализирует динамические стили для компонента.
-   * @returns style mapping object / объект маппинга стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
    * Core rendering method outputting the Menu wrapper with trigger and hidden input.
    *
    * Основной метод рендеринга, выводящий обертку Menu с элементом управления и скрытым полем ввода.
@@ -226,5 +222,15 @@ export abstract class MenuTriggerDesignAbstract<
         }
       )
     )
+  }
+
+  /**
+   * Initializes dynamic styles for the component.
+   *
+   * Инициализирует динамические стили для компонента.
+   * @returns style mapping object / объект маппинга стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

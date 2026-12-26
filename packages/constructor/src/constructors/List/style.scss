@@ -14,7 +14,14 @@
     display: none;
   }
 
-  & > button {
+  @include ui.subclass('line') {
+    @include ui.mediaForcedColors {
+      border-block-start: 1px solid CanvasText;
+    }
+  }
+
+  & > button,
+  & > div > button {
     width: 100%;
   }
 

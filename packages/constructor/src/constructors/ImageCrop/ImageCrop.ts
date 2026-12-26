@@ -18,6 +18,7 @@ import { ProgressInclude } from '../Progress'
 import { ImageCropImage } from './ImageCropImage'
 
 import type { CropAreaCoordinator, CropAreaEventParameters } from '../CropArea'
+import type { ImageEventData } from '../Image'
 import type { AriaList } from '../../types/ariaTypes'
 import type { ImageCropComponents, ImageCropEmits, ImageCropSlots } from './types'
 import type { ImageCropProps } from './props'
@@ -92,7 +93,8 @@ export class ImageCrop extends DesignLogicAbstract<
           size: 'contain',
           static: true,
           tagImg: true,
-          onLoad: this.i('cropImage').onLoad
+          onError: () => this.i('cropImage').onError(),
+          onLoad: (event: ImageEventData) => this.i('cropImage').onLoad(event)
         })
       ]
     },
@@ -105,7 +107,9 @@ export class ImageCrop extends DesignLogicAbstract<
     },
     progress: {
       item: ProgressInclude,
-      canCreate: () => this.i('cropImage').isLoading(),
+      canCreate: () => this.hasInstance('cropImage')
+        ? this.i('cropImage').isLoading()
+        : ImageInclude.is(this.props),
       parameters: () => [
         () => ({
           loading: this.i('cropImage').isLoading()
@@ -158,8 +162,12 @@ export class ImageCrop extends DesignLogicAbstract<
    * @returns ARIA attributes list / список атрибутов ARIA
    */
   get aria(): AriaList {
+    const progressAria = this.callInstance('progress', item => item.aria.value)
+    const isLoading = Boolean(progressAria?.['aria-disabled'])
+
     return {
-      ...this.callInstance('progress', item => item.aria.value),
+      ...progressAria,
+      ...(isLoading ? AriaStaticInclude.busy(true) : {}),
       ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
     }
   }

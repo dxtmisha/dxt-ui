@@ -19,6 +19,8 @@ const customSortDir = ref<SortDir | undefined>('asc')
 
 const isSelectedHeader = ref<boolean>(true)
 const isDisabledHeader = ref<boolean>(false)
+const controlledSortCount = ref<number>(0)
+const controlledSortLast = ref<string>('none')
 const isLabelClamped = ref<boolean>(true)
 const isSkeletonActive = ref<boolean>(true)
 const isMountedDemo = ref<boolean>(true)
@@ -36,6 +38,11 @@ const onSortChange = (item: SortColumnItem): void => {
 const onCustomSortChange = (item: SortColumnItem): void => {
   customSortColumn.value = item.column
   customSortDir.value = item.dir
+}
+
+const onControlledSort = (item: SortColumnItem): void => {
+  controlledSortCount.value += 1
+  controlledSortLast.value = JSON.stringify(item)
 }
 
 const setSortPreset = (column?: string, direction?: SortDir): void => {
@@ -244,7 +251,7 @@ const setSortPreset = (column?: string, direction?: SortDir): void => {
             <tr>
               <D1TableHeaderItem label="Identifier" :rowspan="2" index="id"/>
               <D1TableHeaderItem label="Contact Details" :colspan="2" align="center" scope="colgroup" index="contact"/>
-              <D1TableHeaderItem label="Custom Tag (td)" tag="td" :rowspan="2" index="custom-tag"/>
+              <D1TableHeaderItem label="Custom Tag (td)" tag="td" scope="col" :rowspan="2" index="custom-tag"/>
             </tr>
             <tr>
               <D1TableHeaderItem label="Email" index="email"/>
@@ -269,6 +276,7 @@ const setSortPreset = (column?: string, direction?: SortDir): void => {
                 :disabled="isDisabledHeader"
                 show-sort
                 index="controlled"
+                @sort="onControlledSort"
               />
               <D1TableHeaderItem label="Selected Header" selected index="selected-static"/>
               <D1TableHeaderItem label="Disabled Header" disabled index="disabled-static"/>
@@ -278,6 +286,8 @@ const setSortPreset = (column?: string, direction?: SortDir): void => {
         <DemoFlex>
           <DemoValue label="Selected" :value="isSelectedHeader"/>
           <DemoValue label="Disabled" :value="isDisabledHeader"/>
+          <DemoValue label="Controlled Sort Count" :value="controlledSortCount"/>
+          <DemoValue label="Controlled Sort Last" :value="controlledSortLast"/>
         </DemoFlex>
       </D1Group>
 
@@ -366,6 +376,7 @@ const setSortPreset = (column?: string, direction?: SortDir): void => {
                 <D1TableHeaderItem label="" description="Empty" index="empty"/>
                 <D1TableHeaderItem label="Привет · Học tiếng Việt · 🚀" index="unicode"/>
                 <D1TableHeaderItem label="<img src=x onerror=alert(1)>" index="xss"/>
+                <D1TableHeaderItem label="No Index Sort" show-sort @sort="onControlledSort"/>
                 <D1TableHeaderItem :label="boundaryUnbroken" label-clamp index="unbroken"/>
               </tr>
             </thead>

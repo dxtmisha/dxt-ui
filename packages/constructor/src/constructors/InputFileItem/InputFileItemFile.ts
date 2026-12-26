@@ -17,11 +17,11 @@ export class InputFileItemFile {
    *
    * Конструктор.
    * @param props input data / входные данные
-   * @param crop crop manager instance / экземпляр менеджера кадрирования
+   * @param crop crop manager instance getter / геттер экземпляра менеджера кадрирования
    */
   constructor(
-    protected readonly props: InputFileItemPropsBasic,
-    protected readonly crop: InputFileItemCrop
+    protected readonly props: Readonly<InputFileItemPropsBasic>,
+    protected readonly crop: () => InputFileItemCrop
   ) {
   }
 
@@ -36,9 +36,7 @@ export class InputFileItemFile {
     if (source) {
       return new MediaFile(
         source,
-        source === this.thumbnail
-          ? undefined
-          : (this.getFile()?.type || this.props.value?.type)
+        this.getFile()?.type || this.props.value?.type
       )
     }
 
@@ -52,16 +50,6 @@ export class InputFileItemFile {
    * @returns image source, File instance, icon string, or undefined / источник изображения, экземпляр File, строка иконки или undefined
    */
   get image(): InputFileItemPropsBasic['image'] | File | undefined {
-    return this.imageOriginal ?? this.getIcon()
-  }
-
-  /**
-   * Resolves and returns the original image source.
-   *
-   * Определяет и возвращает исходный источник изображения.
-   * @returns image source, File instance, or undefined / источник изображения, экземпляр File или undefined
-   */
-  get imageOriginal(): InputFileItemPropsBasic['image'] | File | undefined {
     if (this.props.image) {
       return this.props.image
     }
@@ -71,10 +59,32 @@ export class InputFileItemFile {
     }
 
     if (this.isImage()) {
-      return this.src || this.getFile()
+      const source = this.src || this.getFile()
+
+      if (source) {
+        return source
+      }
     }
 
-    return undefined
+    return this.getIcon()
+  }
+
+  /**
+   * Resolves and returns the original image source, preferring full-resolution source over thumbnail for images.
+   *
+   * Определяет и возвращает исходный источник изображения, отдавая приоритет полноразмерному источнику перед миниатюрой для изображений.
+   * @returns image source, File instance, or undefined / источник изображения, экземпляр File или undefined
+   */
+  get imageOriginal(): InputFileItemPropsBasic['image'] | File | undefined {
+    if (this.props.image) {
+      return this.props.image
+    }
+
+    if (this.isImage()) {
+      return this.src || this.getFile() || this.thumbnail
+    }
+
+    return this.thumbnail
   }
 
   /**
@@ -110,7 +120,7 @@ export class InputFileItemFile {
    * @returns formatted size string / отформатированная строка размера
    */
   get sizeFormatted(): string {
-    return new GeoIntl().sizeFile(this.size)
+    return GeoIntl.getInstance().sizeFile(this.size)
   }
 
   /**
@@ -156,7 +166,7 @@ export class InputFileItemFile {
    */
   get(): FieldFileValue | undefined {
     const file = this.getFile()
-    const crop = this.crop.coordinator
+    const crop = this.crop().coordinator
 
     if (file) {
       return {
@@ -207,10 +217,10 @@ export class InputFileItemFile {
    * @returns file source object, string, or undefined / объект источника файла, строка или undefined
    */
   protected getSource(): File | string | undefined {
-    return this.thumbnail
-      || this.getFile()
+    return this.getFile()
       || this.src
       || this.name
+      || this.thumbnail
       || undefined
   }
 }

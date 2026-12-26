@@ -58,7 +58,8 @@ describe('ImageEvent', () => {
       const imageItem = { src: 'test.png', width: 100, height: 100 }
       const imageRef = ref<unknown>(imageItem)
       const dataMock = {
-        image: imageRef
+        image: imageRef,
+        isError: () => false
       } as unknown as ImageData
 
       const eventHelper = new ImageEvent(() => dataMock, () => undefined, () => typeMock, emits)
@@ -87,7 +88,8 @@ describe('ImageEvent', () => {
 
       const imageRef = ref<unknown>(undefined)
       const dataMock = {
-        image: imageRef
+        image: imageRef,
+        isError: () => false
       } as unknown as ImageData
 
       const helper = new ImageEvent(() => dataMock, () => undefined, () => typeMock, emits)
@@ -133,7 +135,8 @@ describe('ImageEvent', () => {
 
       const imageRef = ref<unknown>(nonObjectValue)
       const dataMock = {
-        image: imageRef
+        image: imageRef,
+        isError: () => false
       } as unknown as ImageData
 
       const eventHelper = new ImageEvent(() => dataMock, () => undefined, typeGetter, emits)
@@ -182,7 +185,8 @@ describe('ImageEvent', () => {
       const imageItem = { src: 'test.png', width: 100, height: 100 }
       const imageRef = ref<unknown>(imageItem)
       const dataMock = {
-        image: imageRef
+        image: imageRef,
+        isError: () => false
       } as unknown as ImageData
 
       const eventHelper = new ImageEvent(() => dataMock, () => undefined, () => typeMock)

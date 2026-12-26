@@ -59,10 +59,11 @@ const onSelectCustomKey = (clickValue: EventClickValue): void => {
   }
 }
 
-// 3. Hierarchical Menus, Dividers, Spaces & HTML Slot
+// 3. Hierarchical Menus, Subtitles, Dividers, Spaces & HTML Slot
 const structuredItems = ref([
   { label: 'Home', value: 'home', icon: 'home' },
   { type: 'line', value: 'rail-line-1' },
+  { type: 'subtitle', value: 'rail-sub-1', label: 'Workspace Tools' },
   {
     type: 'menu',
     index: 'rail-menu-tools',
@@ -70,7 +71,17 @@ const structuredItems = ref([
     icon: 'build',
     value: [
       { label: 'Console', value: 'console', icon: 'terminal' },
-      { label: 'Metrics', value: 'metrics', icon: 'monitoring' }
+      { label: 'Metrics', value: 'metrics', icon: 'monitoring' },
+      {
+        type: 'menu',
+        index: 'rail-menu-nested',
+        label: 'Advanced',
+        icon: 'tune',
+        value: [
+          { label: 'Profiler', value: 'profiler', icon: 'speed' },
+          { label: 'Logs', value: 'logs', icon: 'description' }
+        ]
+      }
     ]
   },
   {
@@ -88,10 +99,30 @@ const structuredItems = ref([
   { type: 'html', value: 'railInlineHtml', label: '<strong>Rail Footer</strong>' }
 ])
 
+const listboxStructuredItems = ref([
+  { label: 'Overview', value: 'overview', icon: 'dashboard' },
+  { type: 'line', value: 'lb-line-1' },
+  { type: 'subtitle', value: 'lb-sub-1', label: 'Reports' },
+  { label: 'Daily', value: 'daily', icon: 'today' },
+  { type: 'space', value: 'lb-space-1' },
+  { label: 'Archive', value: 'archive', icon: 'archive' }
+])
+
+// 3b. Item States & Palettes
+const statePaletteItems = ref([
+  { label: 'Loading', value: 'loading', icon: 'sync', loading: true },
+  { label: 'Skeleton', value: 'skeleton', icon: 'hourglass_empty', isSkeleton: true },
+  { label: 'Readonly', value: 'readonly', icon: 'visibility', readonly: true },
+  { label: 'Emerald', value: 'emerald', icon: 'eco', palette: 'emerald' as const },
+  { label: 'Blue', value: 'blue', icon: 'water_drop', palette: 'blue' as const, badge: '2' },
+  { label: 'Rose', value: 'rose', icon: 'favorite', palette: 'rose' as const, badgeDot: true }
+])
+
 // 4. Tags, Attributes & Disabled Guard
 const linkItems = ref([
   { label: 'Docs', value: 'docs', href: '#rail-docs', icon: 'menu_book' },
-  { label: 'Guide', value: 'guide', href: '#rail-guide', icon: 'school' }
+  { label: 'Guide', value: 'guide', href: '#rail-guide', icon: 'school' },
+  { label: 'Locked', value: 'locked', href: '#rail-locked', icon: 'lock', disabled: true }
 ])
 
 const blockedTriggerCount = ref<number>(0)
@@ -146,7 +177,7 @@ const handleCloseEvent = (): void => {
 // 6. Boundary & Lifecycle State
 const boundaryItems = ref([
   { label: 0, value: 0, icon: 'exposure_zero' },
-  { label: '', value: 'empty-label', icon: 'help_outline' },
+  { 'label': '', 'value': 'empty-label', 'icon': 'help_outline', 'aria-label': 'Empty label item' },
   { label: 'Tiếng Việt / Кириллица', value: 'unicode', icon: 'translate' },
   { label: '<img src=x onerror=alert(1)>', value: 'xss', icon: 'security' }
 ])
@@ -178,6 +209,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :selected="selectedSingle"
               :focus="focusedItem"
               :list="basicItems"
+              aria-label="Single selection navigation rail"
               @click-lite="onSelectSingle"
             />
           </DemoBox>
@@ -187,6 +219,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="basicItems"
               :aria-multiselectable="true"
               divider
+              aria-label="Multiple selection navigation rail"
               @click-lite="onSelectMultiple"
             />
           </DemoBox>
@@ -206,7 +239,11 @@ const isLifecycleMounted = ref<boolean>(true)
       <D1Group label="Record List & Custom Key Mapping">
         <DemoFlex>
           <DemoBox>
-            <D1NavigationRail :list="recordItems" selected="saved"/>
+            <D1NavigationRail
+              :list="recordItems"
+              selected="saved"
+              aria-label="Record dataset navigation rail"
+            />
           </DemoBox>
           <DemoBox>
             <D1NavigationRail
@@ -214,6 +251,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="customKeyItems"
               key-label="captionText"
               key-value="codeKey"
+              aria-label="Custom key mapping navigation rail"
               @click-lite="onSelectCustomKey"
             />
           </DemoBox>
@@ -221,28 +259,63 @@ const isLifecycleMounted = ref<boolean>(true)
         <DemoValue label="selectedCustomKey" :value="selectedCustomKey"/>
       </D1Group>
 
-      <D1Group label="Sub-Menus, Dividers, Spaces & HTML Slot">
-        <DemoBox>
-          <D1NavigationRail
-            :list="structuredItems"
-            icon-arrow-right="keyboard_arrow_right"
-            divider
-            selected="home"
-          >
-            <template #railCustomSlot>
-              <span class="demo-navigation-rail-page__slot">Rail Slot</span>
-            </template>
-          </D1NavigationRail>
-        </DemoBox>
+      <D1Group label="Sub-Menus, Subtitles, Dividers, Spaces & HTML Slot">
+        <DemoFlex>
+          <DemoBox>
+            <D1NavigationRail
+              :list="structuredItems"
+              role="menu"
+              role-item="menuitem"
+              icon-arrow-right="keyboard_arrow_right"
+              divider
+              selected="home"
+              aria-label="Structured navigation rail menu"
+            >
+              <template #railCustomSlot>
+                <span class="demo-navigation-rail-page__slot">Rail Slot</span>
+              </template>
+            </D1NavigationRail>
+          </DemoBox>
+          <DemoBox>
+            <D1NavigationRail
+              :list="listboxStructuredItems"
+              divider
+              selected="overview"
+              aria-label="Listbox navigation rail with subtitle and dividers"
+            />
+          </DemoBox>
+        </DemoFlex>
+      </D1Group>
+
+      <D1Group label="Item States & Palettes">
+        <DemoFlex>
+          <DemoBox>
+            <D1NavigationRail
+              :list="statePaletteItems"
+              selected="emerald"
+              aria-label="States and palettes navigation rail"
+            />
+          </DemoBox>
+        </DemoFlex>
       </D1Group>
 
       <D1Group label="Tags, Custom Roles & Item Attributes">
         <DemoFlex>
           <DemoBox>
-            <D1NavigationRail :list="linkItems" tag="nav" selected="docs"/>
+            <D1NavigationRail
+              :list="linkItems"
+              tag="a"
+              selected="docs"
+              aria-label="Link navigation rail"
+            />
           </DemoBox>
           <DemoBox>
-            <D1NavigationRail :list="basicItems.slice(0, 3)" tag="section" selected="inbox"/>
+            <D1NavigationRail
+              :list="basicItems.slice(0, 3)"
+              tag="button"
+              selected="inbox"
+              aria-label="Button navigation rail"
+            />
           </DemoBox>
           <DemoBox>
             <D1NavigationRail
@@ -253,6 +326,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :item-menu-attrs="{ 'data-rail-menu': 'true' }"
               :item-management-attrs="{ 'data-rail-mgmt': 'true' }"
               selected="home"
+              aria-label="Custom role and attributes navigation rail"
             />
           </DemoBox>
         </DemoFlex>
@@ -279,6 +353,7 @@ const isLifecycleMounted = ref<boolean>(true)
               ref="navigationRailRef"
               :list="basicItems"
               :selected="exposeSelected"
+              aria-label="Expose state navigation rail"
               @click="handleExposeClick"
               @click-lite="handleExposeClickLite"
             />
@@ -306,23 +381,32 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="basicItems"
               disabled
               selected="settings"
+              aria-label="Disabled navigation rail"
               @click="handleBlockedTrigger"
               @click-lite="handleBlockedTrigger"
             />
             <DemoValue label="Blocked Click Count" :value="blockedTriggerCount"/>
           </DemoBox>
           <DemoBox>
-            <D1NavigationRail :list="[]"/>
+            <D1NavigationRail :list="[]" aria-label="Empty list navigation rail"/>
           </DemoBox>
           <DemoBox>
-            <D1NavigationRail :list="undefined"/>
+            <D1NavigationRail :list="undefined" aria-label="Undefined list navigation rail"/>
           </DemoBox>
           <DemoBox>
-            <D1NavigationRail :list="boundaryItems" :selected="0"/>
+            <D1NavigationRail
+              :list="boundaryItems"
+              :selected="0"
+              aria-label="Boundary values navigation rail"
+            />
           </DemoBox>
         </DemoFlex>
         <DemoBox class="demo-navigation-rail-page__narrow" size="sm">
-          <D1NavigationRail :list="narrowItems" selected="long-rail"/>
+          <D1NavigationRail
+            :list="narrowItems"
+            selected="long-rail"
+            aria-label="Narrow container navigation rail"
+          />
         </DemoBox>
       </D1Group>
 
@@ -330,9 +414,15 @@ const isLifecycleMounted = ref<boolean>(true)
         <DemoFlex>
           <D1Button label="Toggle Mount" size="sm" outline @click="isLifecycleMounted = !isLifecycleMounted"/>
         </DemoFlex>
-        <DemoBox v-if="isLifecycleMounted">
-          <D1NavigationRail :list="basicItems" selected="home"/>
-        </DemoBox>
+        <DemoFlex>
+          <DemoBox v-if="isLifecycleMounted">
+            <D1NavigationRail
+              :list="basicItems"
+              selected="home"
+              aria-label="Lifecycle navigation rail"
+            />
+          </DemoBox>
+        </DemoFlex>
         <DemoValue label="Mounted" :value="isLifecycleMounted"/>
       </D1Group>
     </D1Section>

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect, vi } from 'vitest'
 
 import { TextInclude } from '../../../classes/TextInclude'
@@ -12,11 +13,11 @@ describe('InputFileItemDelete', () => {
   const createHelper = (props: Partial<InputFileItemPropsBasic> = {}) => {
     const fullProps = props as InputFileItemPropsBasic
     const mockCrop = { coordinator: undefined } as unknown as InputFileItemCrop
-    const file = new InputFileItemFile(fullProps, mockCrop)
+    const file = new InputFileItemFile(fullProps, () => mockCrop)
     const emits = vi.fn()
-    const eventHandler = new InputFileItemEvent(fullProps, file, emits)
+    const eventHandler = new InputFileItemEvent(fullProps, () => file, emits)
     const text = new TextInclude(fullProps)
-    const deleteHelper = new InputFileItemDelete(fullProps, eventHandler, text)
+    const deleteHelper = new InputFileItemDelete(fullProps, () => eventHandler, () => text)
 
     return { deleteHelper, emits, eventHandler, file, text }
   }
@@ -29,6 +30,7 @@ describe('InputFileItemDelete', () => {
 
       expect(deleteHelper.dialog).toEqual({
         icon: 'warning-icon',
+        label: text.delete,
         description: text.deleteConfirm,
         clickOkAndClose: true,
         onOk: eventHandler.onDelete

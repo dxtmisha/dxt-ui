@@ -95,11 +95,23 @@ describe('NavigationRail (SSR)', () => {
           ...defaultsNavigationRail,
           list: [
             { value: 'home', label: 'Home' },
+            { type: 'space', index: 'sp-ssr', value: 'sp' },
+            { type: 'subtitle', index: 'sub-ssr', value: 'sub', label: 'Section' },
             { type: 'line', value: 'ln' },
-            { type: 'html', value: 'slotBanner', label: 'Fallback' }
+            { type: 'html', value: 'slotBanner', label: 'Fallback' },
+            { type: 'html', value: 'toString', label: '<span class="ssr-safe">ProtoSafe</span>' }
           ]
         },
-        expected: ['role="listbox"', 'role="separator"', 'data-value="home"', 'SSR Banner']
+        expected: [
+          'role="listbox"',
+          'role="presentation"',
+          'aria-hidden="true"',
+          'd1-navigationRail__subtitle',
+          'title="Section"',
+          'data-value="home"',
+          'SSR Banner',
+          'ProtoSafe'
+        ]
       },
       {
         props: {
@@ -107,9 +119,9 @@ describe('NavigationRail (SSR)', () => {
           control: true,
           ariaMultiselectable: true,
           disabled: true,
-          list: [{ value: 'profile', label: 'Profile' }]
+          list: [{ index: 0, value: 0, label: '0' }]
         },
-        expected: ['aria-multiselectable="true"', 'aria-disabled="true"', 'data-disabled="true"', 'data-value="profile"']
+        expected: ['aria-multiselectable="true"', 'aria-disabled="true"', 'data-disabled="true"', 'data-value="0"']
       }
     ]
 

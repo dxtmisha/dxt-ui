@@ -23,15 +23,6 @@ export class InputFileDropzoneEvent {
   ) { }
 
   /**
-   * Triggers the file selection dialog.
-   *
-   * Открывает диалог выбора файла.
-   */
-  readonly open = (): void => {
-    this.dropzone().expose.open?.()
-  }
-
-  /**
    * Handles Dropzone input event.
    *
    * Обрабатывает событие ввода Dropzone.
@@ -43,5 +34,14 @@ export class InputFileDropzoneEvent {
     validationData: FieldValidationItem<FileList | undefined>
   ): void => {
     this.files().setFiles(validationData.value)
+  }
+
+  /**
+   * Triggers the file selection dialog.
+   *
+   * Открывает диалог выбора файла.
+   */
+  readonly open = (): void => {
+    this.dropzone().getElement()?.open?.()
   }
 }

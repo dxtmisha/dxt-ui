@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SliderFieldEvent } from '../SliderFieldEvent'
 import type { FieldEventInclude } from '../../../classes/Field/FieldEventInclude'
@@ -371,6 +372,41 @@ describe('SliderFieldEvent', () => {
       range = [90, 20]
       sliderEvent.onChange(new Event('change'))
       expect(rangeValueItem.set).not.toHaveBeenCalled()
+    })
+
+    it('should not drift decimal ranges equal to minimumDistance due to floating-point precision', () => {
+      propsMock.min = 0
+      propsMock.max = 1
+      propsMock.step = 0.1
+      propsMock.multiple = true
+      propsMock.minimumDistance = 0.1
+
+      let range: [number, number] = [0.2, 0.3]
+      const decimalValueItem = {
+        get min() { return range[0] },
+        get max() { return range[1] },
+        set: vi.fn((next: [number, number]) => {
+          range = next
+        })
+      } as unknown as SliderFieldValue
+
+      const sliderEvent = new SliderFieldEvent(propsMock, () => eventMock, () => decimalValueItem)
+      const minInput = document.createElement('input')
+      minInput.dataset.type = 'min'
+      minInput.value = '0.2'
+
+      const blurEvent = new FocusEvent('blur')
+      Object.defineProperty(blurEvent, 'target', { value: minInput })
+      sliderEvent.onBlur(blurEvent)
+
+      expect(decimalValueItem.set).not.toHaveBeenCalled()
+      expect(eventMock.onInput).not.toHaveBeenCalled()
+      expect(range).toEqual([0.2, 0.3])
+
+      // Default branch without target also preserves [0.2, 0.3]
+      sliderEvent.onChange(new Event('change'))
+      expect(decimalValueItem.set).not.toHaveBeenCalled()
+      expect(range).toEqual([0.2, 0.3])
     })
   })
 })

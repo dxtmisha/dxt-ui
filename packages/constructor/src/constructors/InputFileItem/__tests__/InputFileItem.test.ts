@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect, afterEach } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, ref, type App } from 'vue'
+import { computed, createApp, defineComponent, h, nextTick, reactive, ref, type App } from 'vue'
 
 import { InputFileItemDesign } from '../InputFileItemDesign'
 import type { InputFileItemProps } from '../props'
@@ -14,7 +15,7 @@ const ButtonStub = defineComponent({
   props: {
     label: { type: String, default: undefined },
     title: { type: String, default: undefined },
-    icon: { type: String, default: undefined },
+    icon: { type: [String, Object], default: undefined },
     disabled: { type: Boolean, default: false },
     readonly: { type: Boolean, default: false },
     onClick: { type: Function, default: undefined }
@@ -38,7 +39,11 @@ const DialogStub = defineComponent({
     onOk: { type: Function, default: undefined }
   },
   setup(props, { slots }) {
-    return () => h('div', { 'class': 'd1-dialog', 'data-dialog': props.label || 'confirm' }, [
+    return () => h('div', {
+      'class': 'd1-dialog',
+      'data-dialog': props.label || 'confirm',
+      'data-description': props.description
+    }, [
       slots.control?.({ binds: { onClick: () => props.beforeOpening?.() } }),
       slots.default?.(),
       h('button', {
@@ -52,32 +57,43 @@ const DialogStub = defineComponent({
 
 const IconStub = defineComponent({
   props: {
-    selected: { type: Boolean, default: false },
-    icon: { type: Object, default: undefined }
+    active: { type: Boolean, default: false },
+    icon: { type: [String, Object], default: undefined }
   },
   setup(props) {
-    return () => h('span', { 'class': 'd1-icon', 'data-selected': String(Boolean(props.selected)) })
+    return () => h('span', { 'class': 'd1-icon', 'data-active': String(Boolean(props.active)) })
   }
 })
 
 const ImageStub = defineComponent({
   props: {
     image: { type: [String, Object], default: undefined },
-    alt: { type: String, default: undefined }
+    alt: { type: String, default: undefined },
+    coordinator: { type: Array, default: undefined }
   },
   setup(props) {
-    return () => h('img', { class: 'd1-image', alt: props.alt })
+    return () => h('img', {
+      'class': 'd1-image',
+      'alt': props.alt,
+      'data-coordinator': props.coordinator ? JSON.stringify(props.coordinator) : undefined
+    })
   }
 })
 
 const ImageCropStub = defineComponent({
   props: {
+    value: { type: Array, default: undefined },
+    alt: { type: String, default: undefined },
+    disabled: { type: Boolean, default: false },
     onResize: { type: Function, default: undefined }
   },
   setup(props) {
     return () => h('div', {
-      class: 'd1-imageCrop',
-      onClick: () => props.onResize?.({ coordinator: [12, 12, 12, 12] })
+      'class': 'd1-imageCrop',
+      'data-value': props.value ? JSON.stringify(props.value) : undefined,
+      'data-alt': props.alt,
+      'data-disabled': String(Boolean(props.disabled)),
+      'onClick': () => props.onResize?.({ coordinator: [12, 12, 12, 12] })
     })
   }
 })
@@ -187,8 +203,9 @@ describe('InputFileItem (Integration)', () => {
       }
     })
 
+    const reactiveProps = reactive({ ...props })
     const app = createApp({
-      render: () => h(Component as never, { ...props, ...attrs, ref: exposedRef })
+      render: () => h(Component as never, { ...reactiveProps, ...attrs, ref: exposedRef })
     })
 
     app.mount(container)
@@ -197,7 +214,8 @@ describe('InputFileItem (Integration)', () => {
     return {
       rootElement: container.firstElementChild as HTMLElement,
       exposed: exposedRef,
-      emitted
+      emitted,
+      reactiveProps
     }
   }
 
@@ -207,7 +225,12 @@ describe('InputFileItem (Integration)', () => {
         status: 'error',
         confirmDelete: false,
         crop: true,
-        value: { name: 'contract.pdf', size: 2048 }
+        value: {
+          name: 'contract.pdf',
+          size: 2048,
+          thumbnail: 'https://example.com/contract-preview.png',
+          crop: [10, 20, 30, 40]
+        }
       },
       { class: 'extra-file-item' }
     )
@@ -218,7 +241,10 @@ describe('InputFileItem (Integration)', () => {
     expect(rootElement.classList.contains('extra-file-item')).toBe(true)
     expect(rootElement.getAttribute('aria-disabled')).toBeNull()
     expect(rootElement.getAttribute('aria-busy')).toBe('false')
-    expect(rootElement.querySelector('.d1-icon')?.getAttribute('data-selected')).toBe('false')
+    expect(rootElement.querySelector('.d1-icon')?.getAttribute('data-active')).toBe('false')
+
+    const thumbnailImage = rootElement.querySelector('.d1-image') as HTMLElement
+    expect(thumbnailImage.getAttribute('data-coordinator')).toBe('[10,20,30,40]')
 
     const retryButton = rootElement.querySelector('.d1-inputFileItem__buttonRetry') as HTMLButtonElement
     retryButton.click()
@@ -229,11 +255,42 @@ describe('InputFileItem (Integration)', () => {
     expect(emitted.delete).toHaveLength(1)
 
     const imageCrop = rootElement.querySelector('.d1-imageCrop') as HTMLElement
+    expect(imageCrop.getAttribute('data-value')).toBe('[10,20,30,40]')
+    expect(imageCrop.getAttribute('data-alt')).toBe('contract.pdf')
     imageCrop.click()
     const cropOkButton = rootElement.querySelector('.d1-dialog .d1-dialog__ok') as HTMLButtonElement
     cropOkButton.click()
     expect(emitted.crop).toHaveLength(1)
     expect(exposed.value?.getCrop()).toEqual([12, 12, 12, 12])
+  })
+
+  it('should render linear progress when status="uploading" with default loading=false and transition across statuses', async () => {
+    const { rootElement, reactiveProps } = mountItem({
+      status: 'uploading',
+      confirmDelete: true,
+      value: { name: 'video.mp4', size: 1000 }
+    })
+
+    await nextTick()
+
+    expect(rootElement.getAttribute('aria-busy')).toBe('true')
+    expect(rootElement.querySelector('.d1-progress')?.getAttribute('data-linear')).toBe('true')
+    expect(rootElement.querySelector('[data-dialog="Delete"]')).not.toBeNull()
+
+    reactiveProps.status = 'uploaded'
+    await nextTick()
+    expect(rootElement.getAttribute('aria-busy')).toBe('false')
+    expect(rootElement.querySelector('.d1-progress')).toBeNull()
+    expect(rootElement.querySelector('.d1-icon')?.getAttribute('data-active')).toBe('true')
+
+    reactiveProps.status = 'error'
+    await nextTick()
+    expect(rootElement.querySelector('.d1-inputFileItem__buttonRetry')).not.toBeNull()
+
+    reactiveProps.status = 'idle'
+    await nextTick()
+    expect(rootElement.querySelector('.d1-inputFileItem__buttonRetry')).toBeNull()
+    expect(rootElement.querySelector('.d1-icon')).toBeNull()
   })
 
   it('should render uploading circular progress in tile mode and hide actions when readonly', async () => {
@@ -253,5 +310,35 @@ describe('InputFileItem (Integration)', () => {
     expect(rootElement.querySelector('.d1-progress')?.getAttribute('data-circular')).toBe('true')
     expect(rootElement.querySelector('.d1-progress')?.getAttribute('data-value')).toBe('500')
     expect(rootElement.querySelector('.d1-inputFileItem__actions')).toBeNull()
+  })
+
+  it('should render compact mode with label, status icon, and actions', async () => {
+    const { rootElement } = mountItem({
+      appearance: 'compact',
+      status: 'uploaded',
+      value: { name: 'notes.txt', size: 42 }
+    })
+
+    await nextTick()
+
+    expect(rootElement.querySelector('.d1-inputFileItem__label')?.textContent).toBe('notes.txt')
+    expect(rootElement.querySelector('.d1-icon')?.getAttribute('data-active')).toBe('true')
+    expect(rootElement.querySelector('.d1-inputFileItem__actions')).not.toBeNull()
+    expect(rootElement.querySelector('.d1-inputFileItem__thumbnail')).toBeNull()
+  })
+
+  it('should render circular progress in compact mode when status="uploading"', async () => {
+    const { rootElement } = mountItem({
+      appearance: 'compact',
+      status: 'uploading',
+      loading: { visible: true, value: 450 },
+      value: { name: 'archive.zip', size: 1000 }
+    })
+
+    await nextTick()
+
+    expect(rootElement.getAttribute('aria-busy')).toBe('true')
+    expect(rootElement.querySelector('.d1-progress')?.getAttribute('data-circular')).toBe('true')
+    expect(rootElement.querySelector('.d1-progress')?.getAttribute('data-value')).toBe('450')
   })
 })

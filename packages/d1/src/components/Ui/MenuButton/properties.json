@@ -4,6 +4,6 @@
     "margin-right": "{sys.spacing.x}"
   },
   "#label": {
-    "color-opacity": "{sys.opacity.primary.medium}"
+    "color-opacity": "{sys.opacity.primary.high}"
   }
 }

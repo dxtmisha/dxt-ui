@@ -458,6 +458,7 @@ describe('List (Integration)', () => {
         const design = new ListDesign<ListComponents, ListExpose, ListClasses, ListPropsBasic>(
           'd1.list',
           {
+            role: 'listbox',
             disabled: true,
             control: true,
             showSearch: true,
@@ -493,7 +494,8 @@ describe('List (Integration)', () => {
     await nextTick()
 
     const root = host.firstElementChild as HTMLElement
-    expect(root.getAttribute('aria-disabled')).toBe('true')
+    const listbox = root.querySelector('[role="listbox"]') as HTMLElement
+    expect(listbox.getAttribute('aria-disabled')).toBe('true')
     expect(root.getAttribute('tabindex')).toBeNull()
 
     const playButton = host.querySelector('.mock-disabled-item[data-value="play"]') as HTMLButtonElement
@@ -585,7 +587,7 @@ describe('List (Integration)', () => {
 
     const renderedRoles = Array.from(host.querySelectorAll('.mock-role-item'))
       .map(element => element.getAttribute('data-role'))
-    expect(renderedRoles.every(role => role === 'menuitem')).toBe(true)
+    expect(renderedRoles).toEqual(['presentation', 'menuitem', 'menuitem', 'menuitem'])
 
     props.list = []
     await nextTick()

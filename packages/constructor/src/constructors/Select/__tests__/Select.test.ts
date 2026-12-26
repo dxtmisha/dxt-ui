@@ -247,6 +247,40 @@ describe('Select (Integration)', () => {
     unmount()
   })
 
+  it('should support controlled parent v-model feedback loop through chained select, clear, and re-select', async () => {
+    const { container, props, events, getExposed, unmount } = mountInteractiveSelect({
+      modelValue: undefined
+    })
+
+    // Wire parent feedback loop: emitted update:modelValue writes back into props.modelValue
+    const handleModelSync = (): void => {
+      const lastModelEvent = [...events].reverse().find(entry => entry.name === 'update:modelValue')
+      if (lastModelEvent) {
+        props.modelValue = lastModelEvent.payload[0] as SelectProps['modelValue']
+      }
+    }
+
+    ;(container.querySelector('[data-value="en"]') as HTMLElement).click()
+    handleModelSync()
+    await nextTick()
+    expect(props.modelValue).toBe('en')
+    expect(getExposed().getValue()).toBe('en')
+    expect(container.querySelector('.interactive-select-value')?.textContent).toBe('English')
+
+    getExposed().clear()
+    await nextTick()
+    expect(getExposed().getValue()).toBeUndefined()
+
+    ;(container.querySelector('[data-value="vi"]') as HTMLElement).click()
+    handleModelSync()
+    await nextTick()
+    expect(props.modelValue).toBe('vi')
+    expect(getExposed().getValue()).toBe('vi')
+    expect(container.querySelector('.interactive-select-value')?.textContent).toBe('Tiếng Việt 🇻🇳')
+
+    unmount()
+  })
+
   it('should clean up lifecycle watchers cleanly on unmount without emitting stale updates', async () => {
     const { props, events, unmount } = mountInteractiveSelect({ modelValue: 'en' })
     const initialCount = events.length

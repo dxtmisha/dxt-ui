@@ -150,12 +150,33 @@
     height: ui.v('??markSize');
 
     @include ui.forcedColorsFill;
+
+    &:not(:empty) {
+      top: calc(50% + #{ui.v('??thumbSize', 12px)} / 2 + #{ui.v('??markSize', 4px)});
+      width: max-content;
+      height: auto;
+      white-space: nowrap;
+      background-color: transparent !important;
+      transform: translateX(calc(-50% * #{ui.isDir()}));
+    }
   }
 
   // A dot on an end of the rail sticks out past it, so only its content stays
   // Точка на краю рельса выступает за него, поэтому остаётся только её содержимое
   &__mark--edge {
     background-color: transparent !important;
+
+    &:not(:empty)[data-value="0"],
+    &:not(:empty):first-child {
+      @include ui.left(0);
+      transform: none;
+    }
+
+    &:not(:empty):last-child {
+      @include ui.left(auto);
+      @include ui.right(0);
+      transform: none;
+    }
   }
 
   // The value cannot be changed, so the pointer does not offer it

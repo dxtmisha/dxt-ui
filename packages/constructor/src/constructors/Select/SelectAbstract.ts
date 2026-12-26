@@ -151,6 +151,93 @@ export abstract class SelectAbstract<
   }
 
   /**
+   * Computes the trailing icon value for the trigger control.
+   *
+   * Вычисляет значение замыкающей иконки для элемента управления.
+   * @returns trailing icon value or undefined / значение замыкающей иконки или undefined
+   */
+  protected get iconTrailing(): IconValue | undefined {
+    if (!this.props.disabled && !this.isArrow()) {
+      return this.props.iconTrailing ?? this.props.iconArrowDown
+    }
+
+    return undefined
+  }
+
+  /**
+   * Computes the visual selection style for menu list items.
+   *
+   * Вычисляет визуальный стиль выбора для элементов списка меню.
+   * @returns resolved selection style / вычисленный стиль выбора
+   */
+  protected get selectionStyle(): ListItemPropsBasic['selectionStyle'] {
+    if (this.props.selectionStyle === 'auto') {
+      return this.props.multiple ? 'checkbox' : 'radio'
+    }
+
+    return this.props.selectionStyle
+  }
+
+  /**
+   * Checks whether arrow navigation mode is active.
+   *
+   * Проверяет, активен ли режим навигации стрелками.
+   * @returns true if arrow mode is enabled / true, если режим стрелок активен
+   */
+  protected isArrow(): boolean {
+    return Boolean(this.props.arrow) && this.props.arrow !== 'none'
+  }
+
+  /**
+   * Checks whether custom context slots (top or bottom) are provided.
+   *
+   * Проверяет, заданы ли пользовательские контекстные слоты (верхний или нижний).
+   * @returns true if at least one context slot exists / true, если задан хотя бы один контекстный слот
+   */
+  protected isSlot(): boolean {
+    return Boolean(
+      this.slots?.contextTop
+      || this.slots?.contextBottom
+    )
+  }
+
+  /**
+   * Builds shared extra properties passed to the Menu sub-component.
+   *
+   * Формирует общие дополнительные свойства, передаваемые в субкомпонент Menu.
+   * @returns extra menu properties / дополнительные свойства меню
+   */
+  protected getMenuExtra(): Partial<ConstrBind<MenuProps>> {
+    const option = executeFunction(this.props.option)
+
+    return {
+      windowAttrs: {
+        hide: !isFilled(option) && !this.isSlot(),
+        widthMatch: true
+      },
+      tag: 'span',
+      barsLabel: this.props.label,
+      barsDescription: this.props.helperMessage,
+      disabled: Boolean(this.props.disabled || this.props.readonly),
+      autoClose: !this.props.multiple,
+      list: option,
+      max: this.props.max,
+      showSearch: this.props.showSearch,
+      filterMode: this.props.filterMode,
+      hideList: this.props.hideList,
+      selectionStyle: this.selectionStyle,
+      isSelectedByValue: true,
+      listAttrs: {
+        ...this.props.menuAttrs?.listAttrs,
+        ariaMultiselectable: this.props.multiple
+      },
+      onClick: this.i('event').onSelect,
+      onClickSlot: this.onClick,
+      onUpdateValue: this.isArrow() ? this.i('event').onValue : undefined
+    }
+  }
+
+  /**
    * Builds the field and menu dependencies.
    *
    * Собирает зависимости поля и меню.
@@ -251,96 +338,14 @@ export abstract class SelectAbstract<
   }
 
   /**
-   * Computes the trailing icon value for the trigger control.
-   *
-   * Вычисляет значение замыкающей иконки для элемента управления.
-   * @returns trailing icon value or undefined / значение замыкающей иконки или undefined
-   */
-  protected get iconTrailing(): IconValue | undefined {
-    if (!this.props.disabled && !this.isArrow()) {
-      return this.props.iconTrailing ?? this.props.iconArrowDown
-    }
-
-    return undefined
-  }
-
-  /**
-   * Computes the visual selection style for menu list items.
-   *
-   * Вычисляет визуальный стиль выбора для элементов списка меню.
-   * @returns resolved selection style / вычисленный стиль выбора
-   */
-  protected get selectionStyle(): ListItemPropsBasic['selectionStyle'] {
-    if (this.props.selectionStyle === 'auto') {
-      return this.props.multiple ? 'checkbox' : 'radio'
-    }
-
-    return this.props.selectionStyle
-  }
-
-  /**
-   * Checks whether arrow navigation mode is active.
-   *
-   * Проверяет, активен ли режим навигации стрелками.
-   * @returns true if arrow mode is enabled / true, если режим стрелок активен
-   */
-  protected isArrow(): boolean {
-    return Boolean(this.props.arrow) && this.props.arrow !== 'none'
-  }
-
-  /**
-   * Checks whether custom context slots (top or bottom) are provided.
-   *
-   * Проверяет, заданы ли пользовательские контекстные слоты (верхний или нижний).
-   * @returns true if at least one context slot exists / true, если задан хотя бы один контекстный слот
-   */
-  protected isSlot(): boolean {
-    return Boolean(
-      this.slots?.contextTop
-      || this.slots?.contextBottom
-    )
-  }
-
-  /**
-   * Builds shared extra properties passed to the Menu sub-component.
-   *
-   * Формирует общие дополнительные свойства, передаваемые в субкомпонент Menu.
-   * @returns extra menu properties / дополнительные свойства меню
-   */
-  protected getMenuExtra(): Partial<ConstrBind<MenuProps>> {
-    return {
-      windowAttrs: {
-        hide: !isFilled(this.props.option) && !this.isSlot(),
-        widthMatch: true
-      },
-      tag: 'span',
-      barsLabel: this.props.label,
-      barsDescription: this.props.helperMessage,
-      disabled: this.props.disabled || this.props.readonly,
-      autoClose: !this.props.multiple,
-      list: executeFunction(this.props.option),
-      max: this.props.max,
-      showSearch: this.props.showSearch,
-      filterMode: this.props.filterMode,
-      hideList: this.props.hideList,
-      selectionStyle: this.selectionStyle,
-      isSelectedByValue: true,
-      onClick: this.i('event').onSelect,
-      onClickSlot: this.onClick,
-      onUpdateValue: this.isArrow() ? this.i('event').onValue : undefined,
-      ariaMultiselectable: this.props.multiple
-    }
-  }
-
-  /**
    * Handles option selection clicks emitted from custom menu context slots.
    *
    * Обрабатывает клики выбора опции, переданные из пользовательских контекстных слотов меню.
    * @param value selected value from slot / выбранное значение из слота
    */
   protected readonly onClick = (value?: string): void => {
-    if (value) {
-      this.i('value').set(value)
+    if (value && this.i('event').isEnabled()) {
+      this.i('event').onValue(value)
     }
   }
 }

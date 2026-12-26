@@ -1,5 +1,6 @@
 import type { AriaByPropsInclude } from '../../types/ariaTypes'
 import type { ModelPropsOpen } from '../../types/modelTypes'
+import type { RoleType } from '../../types/roleTypes'
 import type { TextClosePropsInclude } from '../../types/textTypes'
 import type { MotionTransformHeadingLevel } from './basicTypes'
 
@@ -53,6 +54,10 @@ export type MotionTransformPropsBasic
 
       /** The HTML tag for the body element / HTML-тег для элемента тела */
       tagBody?: string
+      /** ARIA role for the head element / ARIA-роль для элемента заголовка */
+      roleHead?: RoleType
+      /** ARIA role for the body element / ARIA-роль для элемента тела */
+      roleBody?: RoleType
       /** Exposes the head element as a heading of this level for assistive technologies / Представляет элемент шапки заголовком этого уровня для вспомогательных технологий */
       headingLevel?: MotionTransformHeadingLevel
     }

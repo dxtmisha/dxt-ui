@@ -22,6 +22,13 @@ const makeSampleSvg = (width: number, height: number, colorStart: string, colorE
   )
 }
 
+const makeSampleSvgMarkup = (width: number, height: number, colorStart: string, colorEnd: string): string => {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">`
+    + `<rect width="${width}" height="${height}" fill="${colorStart}"/>`
+    + `<circle cx="${Math.round(width / 2)}" cy="${Math.round(height / 2)}" r="${Math.round(Math.min(width, height) * 0.3)}" fill="${colorEnd}"/>`
+    + '</svg>'
+}
+
 const demoImageStandard = makeSampleSvg(600, 400, '#2563eb', '#9333ea')
 const demoImageLandscape = makeSampleSvg(800, 400, '#0f766e', '#0284c7')
 const demoImagePortrait = makeSampleSvg(400, 600, '#be185d', '#f97316')
@@ -32,8 +39,23 @@ const pictureImage = {
   picture: [{ media: '(min-width: 640px)', srcset: demoImageLandscape }]
 }
 const srcsetImage = { value: demoImageSquare, srcset: demoImagePortrait + ' 1x' }
+const brokenImageData = 'data:image/png;base64,invalid'
 const responsiveSource = shallowRef<ImageCropProps['image']>(pictureImage)
 const loadedSize = ref<string>()
+
+const setFileSource = (): void => {
+  if (typeof File === 'undefined') {
+    return
+  }
+
+  const file = new File(
+    [makeSampleSvgMarkup(500, 300, '#059669', '#f59e0b')],
+    'sample-crop.svg',
+    { type: 'image/svg+xml' }
+  )
+
+  responsiveSource.value = { value: file }
+}
 
 /**
  * Displays the dimensions reported by the selected image.
@@ -49,11 +71,34 @@ const showLoadedSize = (event: ImageEventData): void => {
 
 const coordinator = ref<CropAreaCoordinator>([15, 20, 15, 20])
 const valueCoord = ref<CropAreaCoordinator>([10, 10, 10, 10])
+const keyboardCoord = ref<CropAreaCoordinator>([20, 20, 20, 20])
+const edgesCoord = ref<CropAreaCoordinator>([15, 15, 15, 15])
+const boundaryCoord = ref<CropAreaCoordinator>([10, 10, 10, 10])
 const toggleDisabled = ref<boolean>(false)
 const toggleReadonly = ref<boolean>(false)
+const disabledTop = ref<boolean>(false)
+const disabledRight = ref<boolean>(false)
+const disabledBottom = ref<boolean>(false)
+const disabledLeft = ref<boolean>(false)
 const isMounted = ref<boolean>(true)
+const slotBoundaryText = 'Tiếng Việt · العربية · 🖼️ · SuperLongUnbrokenCropOverlayLabelToken1234567890 · <img src=x onerror=alert(1)>'
 
 const { eventName, onEvent } = useDemoEvent()
+const eventCount = ref<number>(0)
+const eventPayload = ref<string>('No events triggered yet')
+
+const handleTrackEvent = (name: string, payload: unknown): void => {
+  onEvent(name, payload)
+  eventCount.value += 1
+  if (name === 'load' && isObjectNotArray(payload) && 'type' in payload) {
+    const imageInfo = isObjectNotArray((payload as ImageEventData).image)
+      ? `${((payload as ImageEventData).image as { width: number, height: number }).width}x${((payload as ImageEventData).image as { width: number, height: number }).height}`
+      : String((payload as ImageEventData).image ?? '')
+    eventPayload.value = JSON.stringify({ type: (payload as ImageEventData).type, image: imageInfo })
+    return
+  }
+  eventPayload.value = JSON.stringify(payload)
+}
 </script>
 
 <template>
@@ -118,6 +163,44 @@ const { eventName, onEvent } = useDemoEvent()
         </div>
       </D1Group>
 
+      <D1Group label="Crop Area Controls & Keyboard">
+        <DemoFlex>
+          <D1Button label="Reset Keyboard Crop" data-testid="ic-keyboard-reset" @click="keyboardCoord = [20, 20, 20, 20]" />
+        </DemoFlex>
+        <div class="demo-image-crop-page__item">
+          <D1ImageCrop
+            data-testid="ic-keyboard"
+            :image="demoImageStandard"
+            alt="Keyboard crop sample"
+            v-model="keyboardCoord"
+            :crop-area-attrs="{ min: 20, max: 80, step: 5, role: 'group', 'aria-label': 'Keyboard crop area' }"
+          />
+        </div>
+        <DemoValue :value="keyboardCoord" label="Keyboard coordinates (min=20, max=80, step=5)" />
+
+        <DemoFlex>
+          <D1Button :label="disabledTop ? 'Enable Top' : 'Disable Top'" :outline="!disabledTop" data-testid="ic-edge-top" @click="disabledTop = !disabledTop" />
+          <D1Button :label="disabledRight ? 'Enable Right' : 'Disable Right'" :outline="!disabledRight" data-testid="ic-edge-right" @click="disabledRight = !disabledRight" />
+          <D1Button :label="disabledBottom ? 'Enable Bottom' : 'Disable Bottom'" :outline="!disabledBottom" data-testid="ic-edge-bottom" @click="disabledBottom = !disabledBottom" />
+          <D1Button :label="disabledLeft ? 'Enable Left' : 'Disable Left'" :outline="!disabledLeft" data-testid="ic-edge-left" @click="disabledLeft = !disabledLeft" />
+        </DemoFlex>
+        <div class="demo-image-crop-page__item">
+          <D1ImageCrop
+            data-testid="ic-edges"
+            :image="demoImageSquare"
+            alt="Edge lock crop sample"
+            v-model="edgesCoord"
+            :crop-area-attrs="{
+              disabledTop,
+              disabledRight,
+              disabledBottom,
+              disabledLeft
+            }"
+          />
+        </div>
+        <DemoValue :value="edgesCoord" label="Edge-locked coordinates" />
+      </D1Group>
+
       <D1Group label="Different Aspect Ratios (Landscape & Portrait)">
         <D1Grid>
           <D1GridItem :base="'2'">
@@ -165,13 +248,15 @@ const { eventName, onEvent } = useDemoEvent()
             :image="demoImageStandard"
             alt="Events crop sample"
             :value="[10, 10, 10, 10]"
-            @load="onEvent('load', $event)"
-            @resize="onEvent('resize', $event)"
-            @update:model-value="onEvent('update:modelValue', $event)"
-            @update:value="onEvent('update:value', $event)"
+            @load="handleTrackEvent('load', $event)"
+            @resize="handleTrackEvent('resize', $event)"
+            @update:model-value="handleTrackEvent('update:modelValue', $event)"
+            @update:value="handleTrackEvent('update:value', $event)"
           />
         </div>
         <DemoValue :value="eventName" label="Last Event" />
+        <DemoValue :value="eventCount" label="Event Count" />
+        <DemoValue :value="eventPayload" label="Event Payload" />
       </D1Group>
 
       <D1Group label="Boundary & Narrow Container">
@@ -185,6 +270,41 @@ const { eventName, onEvent } = useDemoEvent()
             />
           </div>
         </DemoBox>
+
+        <div class="demo-image-crop-page__empty">
+          <D1ImageCrop
+            data-testid="ic-empty"
+            :image="undefined"
+            alt="Empty image sample"
+            :value="[10, 10, 10, 10]"
+          />
+        </div>
+
+        <DemoFlex>
+          <D1Button label="Zero [0,0,0,0]" data-testid="ic-boundary-zero" @click="boundaryCoord = [0, 0, 0, 0]" />
+          <D1Button label="Over [100,0,0,0]" data-testid="ic-boundary-over" @click="boundaryCoord = [100, 0, 0, 0]" />
+          <D1Button label="Negative [-10,120,0,0]" data-testid="ic-boundary-neg" @click="boundaryCoord = [-10, 120, 0, 0]" />
+        </DemoFlex>
+        <div class="demo-image-crop-page__item">
+          <D1ImageCrop
+            data-testid="ic-boundary-coords"
+            :image="demoImageStandard"
+            alt="Boundary coordinates sample"
+            v-model="boundaryCoord"
+          />
+        </div>
+        <DemoValue :value="boundaryCoord" label="Boundary coordinates" />
+
+        <div class="demo-image-crop-page__item">
+          <D1ImageCrop
+            data-testid="ic-unicode-xss"
+            :image="demoImageStandard"
+            :alt="slotBoundaryText"
+            :value="[12, 12, 12, 12]"
+          >
+            <div class="demo-image-crop-page__badge demo-image-crop-page__badge--wrap">{{ slotBoundaryText }}</div>
+          </D1ImageCrop>
+        </div>
       </D1Group>
 
       <D1Group label="Lifecycle (v-if Mount / Unmount)">
@@ -209,6 +329,8 @@ const { eventName, onEvent } = useDemoEvent()
         <DemoFlex>
           <D1Button label="Picture" data-testid="ic-picture" @click="responsiveSource = pictureImage"/>
           <D1Button label="Srcset" data-testid="ic-srcset" @click="responsiveSource = srcsetImage"/>
+          <D1Button label="File (SVG)" data-testid="ic-file" @click="setFileSource"/>
+          <D1Button label="Broken image" data-testid="ic-broken" @click="responsiveSource = brokenImageData"/>
           <D1Button label="Clear image" data-testid="ic-clear" @click="responsiveSource = undefined"/>
         </DemoFlex>
         <div class="demo-image-crop-page__item">
@@ -239,16 +361,31 @@ const { eventName, onEvent } = useDemoEvent()
     width: 100%;
   }
 
+  &__empty {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    min-height: 96px;
+    border: 1px dashed rgba(100, 116, 139, 0.45);
+    border-radius: 8px;
+  }
+
   &__badge {
     position: absolute;
     inset-block-start: 8px;
     inset-inline-start: 8px;
+    max-width: calc(100% - 16px);
     padding: 4px 8px;
     border-radius: 6px;
     background: rgba(15, 23, 42, 0.75);
     color: #fff;
     font-size: 12px;
     pointer-events: none;
+
+    &--wrap {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
   }
 
   &__narrow {

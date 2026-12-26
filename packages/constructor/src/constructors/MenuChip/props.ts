@@ -12,6 +12,11 @@ type MenuChipPropsToken = {
   // :type [!] System label / Системная метка
 }
 
+/**
+ * Basic incoming properties for the MenuChip component.
+ *
+ * Базовые входящие свойства для компонента MenuChip.
+ */
 export type MenuChipPropsBasic<
   Icon extends IconPropsBasic = IconPropsBasic,
   Chip extends ChipPropsBasic = ChipPropsBasic,

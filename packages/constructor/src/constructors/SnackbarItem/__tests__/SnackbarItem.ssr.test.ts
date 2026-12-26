@@ -9,6 +9,7 @@ import {
   ServerStorage
 } from '@dxtmisha/functional'
 
+import { TextInclude } from '../../../classes/TextInclude'
 import { AREA_PROP_NAME } from '../../../types/areaTypes'
 import { SnackbarItemDesign } from '../SnackbarItemDesign'
 import type { SnackbarItemProps } from '../props'
@@ -50,6 +51,11 @@ const ActionsMock = defineComponent({
 })
 
 describe('SnackbarItem SSR (Server-Side Rendering)', () => {
+  it('should execute in a pure Node runtime without browser globals', () => {
+    expect(typeof window).toBe('undefined')
+    expect(typeof document).toBe('undefined')
+  })
+
   it('should render full snackbar item markup with ARIA, icons, label, description, html, component, button, closeButton, and actions in SSR', async () => {
     const CustomInner = defineComponent({
       props: { info: String },
@@ -171,5 +177,41 @@ describe('SnackbarItem SSR (Server-Side Rendering)', () => {
     expect(html).not.toContain('<script>alert("xss")</script>')
     expect(html).toContain('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;')
     expect(html).toContain('Học tiếng Việt • Уведомление • 0 🚀')
+  })
+
+  it('should isolate TextInclude defaults across separate SSR ServerStorage contexts', async () => {
+    const renderWithStorage = async (closeLabel: string): Promise<string> => {
+      ServerStorage.reset()
+      const requestStorage: Record<string, unknown> = {}
+      ServerStorage.init(() => requestStorage)
+      TextInclude.initText({ close: closeLabel })
+
+      const TestComponent = defineComponent({
+        setup() {
+          const props = reactive<SnackbarItemProps>({
+            closeButton: true,
+            iconClose: 'close'
+          })
+          const design = new SnackbarItemDesign('d1.snackbarItem', props, {
+            components: {
+              actions: ActionsMock,
+              button: ButtonMock,
+              icon: IconMock
+            }
+          })
+          return design.render()
+        }
+      })
+
+      return renderToString(createSSRApp(TestComponent))
+    }
+
+    const htmlFirst = await renderWithStorage('Close Request A')
+    const htmlSecond = await renderWithStorage('Close Request B')
+
+    expect(htmlFirst).toContain('aria-label="Close Request A"')
+    expect(htmlFirst).not.toContain('Close Request B')
+    expect(htmlSecond).toContain('aria-label="Close Request B"')
+    expect(htmlSecond).not.toContain('Close Request A')
   })
 })

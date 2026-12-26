@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { computed, createApp, defineComponent, h, nextTick, ref, type App } from 'vue'
+import { computed, createApp, defineComponent, h, nextTick, ref, type App, type PropType } from 'vue'
 
 import { InputFileDropzoneDesign } from '../InputFileDropzoneDesign'
 import type { InputFileDropzoneProps } from '../props'
@@ -20,6 +21,7 @@ const DropzoneStub = defineComponent({
     readonly: { type: Boolean, default: false },
     isSkeleton: { type: Boolean, default: false },
     textDropzone: { type: String, default: undefined },
+    inputAttrs: { type: Object as PropType<Record<string, unknown>>, default: undefined },
     onInput: { type: Function, default: undefined }
   },
   setup(props, { slots, expose }) {
@@ -35,6 +37,10 @@ const DropzoneStub = defineComponent({
         'data-readonly': String(Boolean(props.readonly))
       },
       [
+        h('input', {
+          type: 'file',
+          ...props.inputAttrs
+        }),
         h('span', { class: 'd1-dropzone__text' }, props.textDropzone),
         slots.default?.(),
         h('button', {
@@ -53,13 +59,19 @@ const DropzoneStub = defineComponent({
 
 const FieldLabelStub = defineComponent({
   props: {
-    label: { type: String, default: undefined },
+    label: { type: [String, Number], default: undefined },
+    labelId: { type: String, default: undefined },
+    for: { type: String, default: undefined },
     isSkeleton: { type: Boolean, default: false }
   },
   setup(props, { slots }) {
     return () => h(
       'label',
-      { class: 'd1-fieldLabel' },
+      {
+        class: 'd1-fieldLabel',
+        id: props.labelId,
+        for: props.for
+      },
       slots.label ? slots.label() : props.label
     )
   }
@@ -68,19 +80,33 @@ const FieldLabelStub = defineComponent({
 const FieldMessageStub = defineComponent({
   props: {
     helperMessage: { type: String, default: undefined },
+    warningMessage: { type: String, default: undefined },
     validationMessage: { type: String, default: undefined },
     helperId: { type: String, default: undefined },
-    validationId: { type: String, default: undefined }
+    warningId: { type: String, default: undefined },
+    validationId: { type: String, default: undefined },
+    disabled: { type: Boolean, default: false },
+    forceShow: { type: Boolean, default: false }
   },
   setup(props) {
-    return () => h(
-      'div',
-      {
-        class: 'd1-fieldMessage',
-        id: props.validationId || props.helperId
-      },
-      props.validationMessage || props.helperMessage
-    )
+    return () => {
+      if (props.disabled && !props.forceShow) {
+        return null
+      }
+
+      return h(
+        'div',
+        {
+          class: 'd1-fieldMessage',
+          id: props.validationMessage
+            ? props.validationId
+            : props.warningMessage
+              ? props.warningId
+              : props.helperId
+        },
+        props.validationMessage || props.warningMessage || props.helperMessage
+      )
+    }
   }
 })
 
@@ -120,14 +146,16 @@ describe('InputFileDropzone (Integration)', () => {
         maxFileSize: { type: Number, default: undefined },
         disabled: { type: Boolean, default: false },
         readonly: { type: Boolean, default: false },
+        forceShowMessage: { type: Boolean, default: false },
         isSkeleton: { type: Boolean, default: false },
-        label: { type: String, default: undefined },
+        label: { type: [String, Number], default: undefined },
         helperMessage: { type: String, default: undefined },
+        warningMessage: { type: String, default: undefined },
         validationMessage: { type: String, default: undefined },
         textDropzone: { type: String, default: undefined }
       },
       emits: ['add', 'reject'],
-      setup(componentProps, { expose, slots }) {
+      setup(componentProps, { expose }) {
         const design = new InputFileDropzoneDesign<
           InputFileDropzoneComponents,
           InputFileDropzoneExpose,
@@ -151,7 +179,6 @@ describe('InputFileDropzone (Integration)', () => {
           }
         )
 
-        void slots
         expose(design.expose())
         return design.render()
       }
@@ -171,7 +198,7 @@ describe('InputFileDropzone (Integration)', () => {
     }
   }
 
-  it('should render dropzone with label, message, ARIA bindings, and emit add on dropzone input', async () => {
+  it('should render dropzone with label, message, linked ARIA attributes, and emit add/reject on dropzone input', async () => {
     const { rootElement, exposed, emitted } = mountDropzone(
       {
         accept: 'image/*',
@@ -190,11 +217,20 @@ describe('InputFileDropzone (Integration)', () => {
 
     await nextTick()
 
+    const labelElement = rootElement.querySelector('.d1-fieldLabel') as HTMLLabelElement
+    const messageElement = rootElement.querySelector('.d1-fieldMessage') as HTMLElement
+    const inputElement = rootElement.querySelector('input[type="file"]') as HTMLInputElement
+
     expect(rootElement.classList.contains('d1-inputFileDropzone')).toBe(true)
     expect(rootElement.classList.contains('custom-dz')).toBe(true)
-    expect(rootElement.getAttribute('aria-describedby')).toBeTruthy()
-    expect(rootElement.querySelector('.d1-fieldLabel')?.textContent).toBe('Upload images')
-    expect(rootElement.querySelector('.d1-fieldMessage')?.textContent).toBe('Max 5MB')
+    expect(rootElement.getAttribute('role')).toBe('group')
+    expect(rootElement.getAttribute('aria-labelledby')).toBe(labelElement.id)
+    expect(rootElement.getAttribute('aria-describedby')).toBe(messageElement.id)
+    expect(labelElement.getAttribute('for')).toBe(inputElement.id)
+    expect(inputElement.getAttribute('aria-describedby')).toBe(messageElement.id)
+    expect(inputElement.getAttribute('aria-invalid')).toBeNull()
+    expect(labelElement.textContent).toBe('Upload images')
+    expect(messageElement.textContent).toBe('Max 5MB')
     expect(rootElement.querySelector('.custom-slot-body')?.textContent).toBe('Drop custom content')
 
     const trigger = rootElement.querySelector('[data-testid="trigger-drop"]') as HTMLButtonElement
@@ -207,5 +243,28 @@ describe('InputFileDropzone (Integration)', () => {
 
     exposed.value?.open()
     expect(openSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('should expose aria-invalid on file input for validationMessage and hide it when disabled without forceShowMessage', async () => {
+    const active = mountDropzone({
+      validationMessage: 'File is required'
+    })
+    await nextTick()
+
+    const activeInput = active.rootElement.querySelector('input[type="file"]') as HTMLInputElement
+    const activeMessage = active.rootElement.querySelector('.d1-fieldMessage') as HTMLElement
+    expect(activeInput.getAttribute('aria-invalid')).toBe('true')
+    expect(activeInput.getAttribute('aria-describedby')).toBe(activeMessage.id)
+
+    const disabled = mountDropzone({
+      validationMessage: 'File is required',
+      disabled: true
+    })
+    await nextTick()
+
+    const disabledInput = disabled.rootElement.querySelector('input[type="file"]') as HTMLInputElement
+    expect(disabled.rootElement.querySelector('.d1-fieldMessage')).toBeNull()
+    expect(disabledInput.getAttribute('aria-invalid')).toBeNull()
+    expect(disabledInput.getAttribute('aria-describedby')).toBeNull()
   })
 })

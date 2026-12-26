@@ -233,5 +233,6 @@ describe('NavigationRail (Integration)', () => {
     expect(host.querySelector('button[data-value="first"]')?.getAttribute('data-focus')).toBe('false')
     expect(onClick).not.toHaveBeenCalled()
     expect(onClose).not.toHaveBeenCalled()
+    expect(root.children).toHaveLength(2)
   })
 })

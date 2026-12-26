@@ -22,6 +22,10 @@ import type {
  *
  * Класс конструктора дизайна, представляющий визуальную сборку компонента InputFileDropzone.
  * Управляет списками классов, стилей, экспортом свойств и рендерингом виртуальных узлов.
+ * @template COMP sub-components contract / контракт подключаемых субкомпонентов
+ * @template EXPOSE exposed API contract / контракт экспортируемого API
+ * @template CLASSES BEM classes contract / контракт BEM-классов
+ * @template P component props contract / контракт свойств компонента
  */
 export class InputFileDropzoneDesign<
   COMP extends InputFileDropzoneComponents,
@@ -72,70 +76,6 @@ export class InputFileDropzoneDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns object of exported properties / объект экспортируемых свойств
-   */
-  protected initExpose(): EXPOSE {
-    return this.item.expose as EXPOSE
-  }
-
-  /**
-   * Improvement of the obtained list of classes.
-   *
-   * Доработка полученного списка классов.
-   * @returns list of classes / список классов
-   */
-  protected initClasses(): Partial<CLASSES> {
-    return {
-      main: {},
-      ...{
-        // :classes [!] System label / Системная метка
-        body: this.naming.getSubClass('body'),
-        dropzone: this.naming.getSubClass('dropzone')
-        // :classes [!] System label / Системная метка
-      }
-    } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
-   * A method for rendering.
-   *
-   * Метод для рендеринга.
-   * @returns rendered virtual node / отрендеренная виртуальная нода
-   */
-  protected initRender(): VNode {
-    return h(
-      'div',
-      mergeProps(
-        this.getAttrs(),
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value,
-          ...this.item.aria
-        }
-      ),
-      [
-        ...this.item.callInstance('label', item => item.render(this.slots), []),
-        ...this.renderBody(),
-        ...this.item.callInstance('message', item => item.render(), [])
-      ]
-    )
-  }
-
-  /**
    * Rendering method for the main body content.
    *
    * Метод рендеринга для основного содержимого.
@@ -164,5 +104,73 @@ export class InputFileDropzoneDesign<
         class: this.classes?.value.dropzone
       }
     )
+  }
+
+  /**
+   * Improvement of the obtained list of classes.
+   *
+   * Доработка полученного списка классов.
+   * @returns list of classes / список классов
+   */
+  protected initClasses(): Partial<CLASSES> {
+    return {
+      main: {},
+      ...{
+        // :classes [!] System label / Системная метка
+        body: this.naming.getSubClass('body'),
+        dropzone: this.naming.getSubClass('dropzone')
+        // :classes [!] System label / Системная метка
+      }
+    } as Partial<CLASSES>
+  }
+
+  /**
+   * Initialization of all the necessary properties for work.
+   *
+   * Инициализация всех необходимых свойств для работы.
+   * @returns object of exported properties / объект экспортируемых свойств
+   */
+  protected initExpose(): EXPOSE {
+    return this.item.expose as EXPOSE
+  }
+
+  /**
+   * A method for rendering.
+   *
+   * Метод для рендеринга.
+   * @returns rendered virtual node / отрендеренная виртуальная нода
+   */
+  protected initRender(): VNode {
+    return h(
+      'div',
+      mergeProps(
+        this.item.aria,
+        this.getAttrs(),
+        {
+          ref: this.element,
+          class: this.classes?.value.main,
+          style: this.styles?.value
+        }
+      ),
+      [
+        ...this.item.callInstance(
+          'label',
+          item => item.render(this.slots?.label ? { label: this.slots.label } : undefined),
+          []
+        ),
+        ...this.renderBody(),
+        ...this.item.callInstance('message', item => item.render(), [])
+      ]
+    )
+  }
+
+  /**
+   * Refinement of the received list of styles.
+   *
+   * Доработка полученного списка стилей.
+   * @returns list of styles / список стилей
+   */
+  protected initStyles(): ConstrStyles {
+    return {}
   }
 }

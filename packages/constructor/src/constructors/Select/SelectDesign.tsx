@@ -82,6 +82,10 @@ export class SelectDesign<
    * @returns array of rendered menu VNodes / массив отрендеренных VNode меню
    */
   readonly renderMenu = (input: FieldControl): VNode[] => {
+    const attrs = this.getAttrs()
+    const ariaLabel = attrs['aria-label']
+    const ariaLabelledby = attrs['aria-labelledby']
+
     return this.item.i('menu').render(
       {
         control: (props: MenuControlItem) => this.renderMenuControl(input, props),
@@ -91,7 +95,9 @@ export class SelectDesign<
         contextBottom: this.renderContextBottom
       },
       {
-        selected: this.item.i('value').item.value
+        selected: this.item.i('value').item.value,
+        ...(ariaLabel !== undefined ? { 'aria-label': ariaLabel } : {}),
+        ...(ariaLabelledby !== undefined ? { 'aria-labelledby': ariaLabelledby } : {})
       }
     )
   }
@@ -138,19 +144,28 @@ export class SelectDesign<
     props: MenuControlItem
   ): VNode => {
     const inputItem = this.item.i('input')
+    const inputItemBinds = inputItem.binds
+    const inputControlBinds = input.binds
     const className = inputItem.isEdit() ? input.className : input.classForFocus
+    const describedby = [
+      inputItemBinds['aria-describedby'],
+      inputControlBinds?.['aria-describedby']
+    ].filter(Boolean).join(' ')
 
     return h(
       'input',
       mergeProps(
-        inputItem.binds,
+        { autocomplete: 'off' },
+        inputItemBinds,
         props.binds,
         {
           ref: this.element,
           id: input.id,
           value: this.item.i('value').get(),
           class: className,
-          autocomplete: 'off',
+          ...(inputControlBinds?.['data-input'] !== undefined ? { 'data-input': inputControlBinds['data-input'] } : {}),
+          ...(inputControlBinds?.['aria-invalid'] !== undefined ? { 'aria-invalid': inputControlBinds['aria-invalid'] } : {}),
+          ...(describedby ? { 'aria-describedby': describedby } : {}),
           onInput: this.item.onInputValue
         }
       )
@@ -171,18 +186,15 @@ export class SelectDesign<
   ): VNode | undefined => {
     return this.components?.renderOne(
       'selectValue',
-      mergeProps(
-        props.binds,
-        this.item.i('input').aria,
-        {
-          class: input.className,
-          disabled: this.props.disabled,
-          value: props.selectedList.value,
-          multiple: this.props.multiple,
-          placeholder: this.props.placeholder,
-          onClick: this.item.i('event').onSelect
-        }
-      )
+      {
+        class: input.className,
+        disabled: this.props.disabled,
+        readonly: this.props.readonly,
+        value: props.selectedList.value,
+        multiple: this.props.multiple,
+        placeholder: this.props.placeholder,
+        onClick: this.item.i('event').onSelect
+      }
     )
   }
 
@@ -278,7 +290,7 @@ export class SelectDesign<
    * @returns array of root VNodes / массив корневых VNode
    */
   protected initRender(): VNode[] {
-    const open = this.item.i('menu').expose.getOpen()
+    const open = Boolean(this.item.i('menu').getElement()?.getOpen())
 
     return this.item.i('field').render(
       {

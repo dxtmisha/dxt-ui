@@ -221,6 +221,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :selected="selectedSingle"
               :focus="focusedItem"
               :list="basicItems"
+              aria-label="Single selection navigation"
               @click-lite="onSelectSingle"
             />
           </DemoBox>
@@ -231,6 +232,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :max="2"
               :aria-multiselectable="true"
               selection-style="checkbox"
+              aria-label="Multiple selection navigation"
               @click-lite="onSelectMultiple"
             />
           </DemoBox>
@@ -250,7 +252,7 @@ const isLifecycleMounted = ref<boolean>(true)
       <D1Group label="Record List & Custom Keys">
         <DemoFlex>
           <DemoBox>
-            <D1NavigationList :list="recordItems" selected="reports"/>
+            <D1NavigationList :list="recordItems" selected="reports" aria-label="Record list navigation"/>
           </DemoBox>
           <DemoBox>
             <D1NavigationList
@@ -258,6 +260,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="customKeyItems"
               key-label="title"
               key-value="slug"
+              aria-label="Custom key mapped navigation"
               @click-lite="onSelectCustomKey"
             />
           </DemoBox>
@@ -273,6 +276,7 @@ const isLifecycleMounted = ref<boolean>(true)
             icon-arrow-right="keyboard_arrow_right"
             divider
             selected="home"
+            aria-label="Structured navigation hierarchy"
           >
             <template #customNavSlot>
               <span>Custom Navigation Slot</span>
@@ -284,10 +288,10 @@ const isLifecycleMounted = ref<boolean>(true)
       <D1Group label="Axis, Selection Styles & Tags">
         <DemoFlex>
           <DemoBox>
-            <D1NavigationList :list="axisItems" axis="y" selected="overview"/>
+            <D1NavigationList :list="axisItems" axis="y" selected="overview" aria-label="Vertical navigation axis"/>
           </DemoBox>
           <DemoBox>
-            <D1NavigationList :list="axisItems" axis="x" selected="projects"/>
+            <D1NavigationList :list="axisItems" axis="x" selected="projects" aria-label="Horizontal navigation axis"/>
           </DemoBox>
         </DemoFlex>
         <DemoFlex>
@@ -297,14 +301,15 @@ const isLifecycleMounted = ref<boolean>(true)
               :selection-style="styleMode"
               :divider="styleMode === 'checkmark'"
               :tag="styleMode === 'checkmark' ? 'button' : 'div'"
+              :aria-label="`Navigation selection style ${styleMode}`"
               selected="analytics"
             />
           </DemoBox>
           <DemoBox>
-            <D1NavigationList :list="linkItems" tag="a" selected="docs"/>
+            <D1NavigationList :list="linkItems" tag="a" selected="docs" aria-label="Anchor link navigation"/>
           </DemoBox>
           <DemoBox>
-            <D1NavigationList :list="axisItems.slice(0, 3)" tag="span" selected="overview"/>
+            <D1NavigationList :list="axisItems.slice(0, 3)" tag="span" selected="overview" aria-label="Span tag navigation"/>
           </DemoBox>
         </DemoFlex>
       </D1Group>
@@ -320,6 +325,7 @@ const isLifecycleMounted = ref<boolean>(true)
               text-not-found="No navigation match"
               :input-search-attrs="{ placeholder: 'Filter navigation...' }"
               selected="users"
+              aria-label="Filterable navigation list"
             />
           </DemoBox>
           <DemoBox>
@@ -328,6 +334,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :highlight="dynamicHighlight"
               :highlight-length-start="3"
               selected="roles"
+              aria-label="Highlighted navigation list"
             />
             <DemoFlex>
               <D1Button label="Highlight 'manag'" size="sm" outline @click="dynamicHighlight = 'manag'"/>
@@ -347,6 +354,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :lite="isLiteActive"
               :lite-threshold="3"
               selected="alpha"
+              aria-label="Lite mode navigation"
             />
             <DemoFlex>
               <D1Button
@@ -360,7 +368,7 @@ const isLifecycleMounted = ref<boolean>(true)
           </DemoBox>
           <DemoBox>
             <D1Skeleton :active="true">
-              <D1NavigationList :list="basicItems" :item-attrs="{ isSkeleton: true }"/>
+              <D1NavigationList :list="basicItems" :item-attrs="{ isSkeleton: true }" aria-label="Skeleton navigation"/>
             </D1Skeleton>
           </DemoBox>
           <DemoBox>
@@ -370,6 +378,7 @@ const isLifecycleMounted = ref<boolean>(true)
               lazy-margin="64px 0px"
               lazy-cache-height
               selected="nav-1"
+              aria-label="Lazy rendered navigation"
             />
           </DemoBox>
           <DemoBox>
@@ -382,6 +391,7 @@ const isLifecycleMounted = ref<boolean>(true)
               :item-menu-attrs="{ 'data-nav-menu': 'true' }"
               :item-management-attrs="{ 'data-nav-mgmt': 'true' }"
               selected="home"
+              aria-label="Menu role navigation"
             />
           </DemoBox>
         </DemoFlex>
@@ -408,6 +418,7 @@ const isLifecycleMounted = ref<boolean>(true)
               ref="navigationListRef"
               :list="basicItems"
               :selected="exposeSelected"
+              aria-label="Exposed API navigation"
               @click="handleExposeClick"
               @click-lite="handleExposeClickLite"
             />
@@ -435,23 +446,24 @@ const isLifecycleMounted = ref<boolean>(true)
               :list="basicItems"
               disabled
               selected="settings"
+              aria-label="Disabled navigation"
               @click="handleBlockedTrigger"
               @click-lite="handleBlockedTrigger"
             />
             <DemoValue label="Blocked Click Count" :value="blockedTriggerCount"/>
           </DemoBox>
           <DemoBox>
-            <D1NavigationList :list="[]" filter-mode text-not-found="Empty navigation fallback"/>
+            <D1NavigationList :list="[]" filter-mode text-not-found="Empty navigation fallback" aria-label="Empty navigation"/>
           </DemoBox>
           <DemoBox>
-            <D1NavigationList :list="undefined"/>
+            <D1NavigationList :list="undefined" aria-label="Undefined list navigation"/>
           </DemoBox>
           <DemoBox>
-            <D1NavigationList :list="boundaryItems" :selected="0" selection-style="checkmark"/>
+            <D1NavigationList :list="boundaryItems" :selected="0" selection-style="checkmark" aria-label="Boundary values navigation"/>
           </DemoBox>
         </DemoFlex>
         <DemoBox class="demo-navigation-list-page__narrow" size="sm">
-          <D1NavigationList :list="narrowItems" selected="long-text"/>
+          <D1NavigationList :list="narrowItems" selected="long-text" aria-label="Narrow container navigation"/>
         </DemoBox>
       </D1Group>
 
@@ -460,7 +472,7 @@ const isLifecycleMounted = ref<boolean>(true)
           <D1Button label="Toggle Mount" size="sm" outline @click="isLifecycleMounted = !isLifecycleMounted"/>
         </DemoFlex>
         <DemoBox v-if="isLifecycleMounted">
-          <D1NavigationList :list="basicItems" selected="dashboard"/>
+          <D1NavigationList :list="basicItems" selected="dashboard" aria-label="Lifecycle mounted navigation"/>
         </DemoBox>
         <DemoValue label="Mounted" :value="isLifecycleMounted"/>
       </D1Group>

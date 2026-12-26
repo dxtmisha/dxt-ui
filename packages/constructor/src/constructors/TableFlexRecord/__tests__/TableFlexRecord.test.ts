@@ -471,4 +471,40 @@ describe('TableFlexRecord (Integration)', () => {
     row.click()
     expect(onClick).toHaveBeenCalledTimes(1)
   })
+
+  it('should update defaultHeight reactively and keep stickyTop rows rendered without lazy observer', async () => {
+    const observer = installIntersectionObserverMock()
+    const { host, props, logic } = await mountTableFlexRecord({
+      index: 'sticky-flex-row',
+      lazy: true,
+      stickyTop: true,
+      defaultHeight: 40,
+      columns: ['name'],
+      item: { name: 'Pinned Row' }
+    })
+
+    const row = host.querySelector('.d1-tableFlexRecord') as HTMLDivElement
+    expect(logic.hasInstance('lazy')).toBe(false)
+    expect(observer.observe).not.toHaveBeenCalled()
+    expect(row.querySelector('[role="cell"]')?.textContent).toBe('Pinned Row')
+
+    // Transition stickyTop off -> lazy initializes via conditions and observes element
+    props.stickyTop = false
+    await nextTick()
+    expect(logic.hasInstance('lazy')).toBe(true)
+    expect(observer.observe).toHaveBeenCalledTimes(1)
+    expect(row.style.getPropertyValue('--d1-tableFlexRecord-sys-minHeight')).toBe('40px')
+    expect(row.querySelectorAll('[role="cell"]')).toHaveLength(0)
+
+    // Updating defaultHeight refreshes CSS custom property
+    props.defaultHeight = '3.5rem'
+    await nextTick()
+    expect(row.style.getPropertyValue('--d1-tableFlexRecord-sys-minHeight')).toBe('3.5rem')
+
+    // Restoring stickyTop unregisters observer and renders cells again
+    props.stickyTop = true
+    await nextTick()
+    expect(observer.unobserve).toHaveBeenCalledTimes(1)
+    expect(row.querySelector('[role="cell"]')?.textContent).toBe('Pinned Row')
+  })
 })

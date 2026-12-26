@@ -33,7 +33,6 @@ export type DialogPropsBasic<
   & DescriptionProps
   & TextClosePropsInclude
   & TextOkPropsInclude & {
-    /** Style / Стили */
     /** Icon for the dialog / Иконка для диалогового окна */
     icon?: IconValue<Icon>
 

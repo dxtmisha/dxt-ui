@@ -269,6 +269,12 @@ describe('MenuLanguage (Integrated Component)', () => {
     trigger.click()
     await nextTick()
     expect(emitted.window.mock.calls.length).toBe(windowCallsBefore)
+
+    // Empty list array restores the full language list (parity with MenuCountry)
+    listState.value = []
+    await nextTick()
+    const fullList = Array.from(host.querySelectorAll('.mock-language-item'))
+    expect(fullList.length).toBeGreaterThan(3)
   })
 
   it('should populate searchable language metadata on list items', () => {

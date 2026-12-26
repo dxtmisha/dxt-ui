@@ -89,7 +89,10 @@ export class MotionTransform extends DesignLogicAbstract<
       parameters: () => [
         // Without click toggling only a fullscreen window is closed by Escape, as it covers every other control
         computed(() => this.i('state').open.value
-          && (Boolean(this.props.clickOpen) || this.i('state').teleport.value)),
+          && (
+            this.i('state').teleport.value
+            || (Boolean(this.props.clickOpen) && this.props.adaptive !== 'planeAlways')
+          )),
         () => this.i('go').close()
       ]
     },
@@ -205,14 +208,25 @@ export class MotionTransform extends DesignLogicAbstract<
     }
 
     if (this.props.clickOpen) {
+      const roleHead = this.props.roleHead ?? 'button'
+      const allowExpanded = roleHead !== 'option'
+        && roleHead !== 'presentation'
+        && roleHead !== 'none'
+      const slotBinds = allowExpanded
+        ? this.slotData.binds
+        : {
+            ...this.slotData.binds,
+            'aria-expanded': undefined
+          }
+
       return {
         ...props,
         tabindex: 0,
-        ...AriaStaticInclude.role('button'),
+        ...AriaStaticInclude.role(roleHead),
         ...AriaStaticInclude.labelledby(this.props.ariaLabelledby),
         ...AriaStaticInclude.describedby(this.props.ariaDescribedby),
         onKeydown: this.i('event').onKeydown,
-        ...this.slotData.binds
+        ...slotBinds
       }
     }
 
@@ -262,10 +276,20 @@ export class MotionTransform extends DesignLogicAbstract<
    * @returns element binding attributes / атрибуты привязки элемента
    */
   get bindsBody(): ConstrBind {
+    const roleBody = this.props.roleBody ?? 'region'
+
+    if (roleBody === 'none' || roleBody === 'presentation') {
+      return {
+        key: 'body',
+        id: this.i('element').idBody,
+        ...AriaStaticInclude.role(roleBody)
+      }
+    }
+
     return {
       key: 'body',
       id: this.i('element').idBody,
-      ...AriaStaticInclude.role('region'),
+      ...AriaStaticInclude.role(roleBody),
       ...AriaStaticInclude.modal(
         false,
         this.props.ariaLabelledby,
@@ -284,6 +308,9 @@ export class MotionTransform extends DesignLogicAbstract<
     const state = this.i('state')
     const element = this.i('element')
     const isOpen = state.isOpen()
+    const bodyId = Boolean(this.props.inDom) || state.isShow()
+      ? element.idBody
+      : undefined
 
     return {
       isOpen,
@@ -293,7 +320,7 @@ export class MotionTransform extends DesignLogicAbstract<
       idBody: element.idBody,
       binds: AriaStaticInclude.control(
         element.idControl,
-        element.idBody,
+        bodyId,
         undefined,
         isOpen
       )

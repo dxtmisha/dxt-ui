@@ -111,9 +111,13 @@ export class TableColumns {
         }
       }
 
-      if (typeof width === 'string' && width !== '') {
-        return {
-          width
+      if (typeof width === 'string') {
+        const trimmedWidth = width.trim()
+
+        if (trimmedWidth !== '') {
+          return {
+            width: trimmedWidth
+          }
         }
       }
     }

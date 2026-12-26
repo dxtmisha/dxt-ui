@@ -182,6 +182,7 @@ export class InputFileItemDesign<
   readonly renderCompact = (): VNode[] => {
     return [
       ...this.item.i('label').render(),
+      ...this.renderProgress(),
       ...this.renderStatus(),
       ...this.renderActions()
     ]
@@ -252,7 +253,7 @@ export class InputFileItemDesign<
    * @param props control properties from dialog / свойства управления из диалога
    * @returns array of virtual nodes / массив виртуальных нод
    */
-  readonly renderButtonCrop = (props?: WindowControlItem): VNode[] => {
+  readonly renderButtonCrop = (props?: Partial<WindowControlItem>): VNode[] => {
     return this.item.callInstance(
       'buttonCrop',
       item => item.render(
@@ -273,7 +274,7 @@ export class InputFileItemDesign<
    * @param props control properties from dialog / свойства управления из диалога
    * @returns array of virtual nodes / массив виртуальных нод
    */
-  readonly renderButtonDelete = (props?: WindowControlItem): VNode[] => {
+  readonly renderButtonDelete = (props?: { binds?: Partial<WindowControlItem['binds']> }): VNode[] => {
     return this.item.callInstance(
       'buttonDelete',
       item => item.render(
@@ -339,17 +340,24 @@ export class InputFileItemDesign<
   readonly renderDialog = (): VNode[] => {
     const deleteItem = this.item.i('delete')
 
-    if (
-      deleteItem.is()
-      && this.components?.is('dialog')
-    ) {
-      return this.components.render(
-        'dialog',
-        deleteItem.dialog,
-        {
-          control: this.renderButtonDelete
+    if (deleteItem.is()) {
+      if (this.components?.is('dialog')) {
+        return this.components.render(
+          'dialog',
+          deleteItem.dialog,
+          {
+            control: this.renderButtonDelete
+          }
+        )
+      }
+
+      return this.renderButtonDelete({
+        binds: {
+          onClick: async (event?: Event) => {
+            this.item.i('event').onDelete(event)
+          }
         }
-      )
+      })
     }
 
     return this.renderButtonDelete()

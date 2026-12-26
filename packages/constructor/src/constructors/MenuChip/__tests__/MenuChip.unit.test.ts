@@ -112,5 +112,90 @@ describe('MenuChip (Unit)', () => {
       })
       scope.stop()
     })
+
+    it('should handle falsy value boundaries (false, empty string, undefined) cleanly', () => {
+      const scope = effectScope()
+      scope.run(() => {
+        const falseMenuChip = new MenuChip(
+          reactive<MenuChipProps>({ value: false }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+        const emptyMenuChip = new MenuChip(
+          reactive<MenuChipProps>({ value: '' }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+        const undefinedMenuChip = new MenuChip(
+          reactive<MenuChipProps>({ value: undefined }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+
+        expect(falseMenuChip.i('value').get()).toBe(false)
+        expect(falseMenuChip.i('value').boolean).toBe(false)
+        expect(emptyMenuChip.i('value').get()).toBeUndefined()
+        expect(emptyMenuChip.i('value').boolean).toBe(false)
+        expect(undefinedMenuChip.i('value').get()).toBeUndefined()
+        expect(undefinedMenuChip.i('value').boolean).toBe(false)
+      })
+      scope.stop()
+    })
+
+    it('should configure menu autoClose, disabled/readonly, and selectionStyle reactively', () => {
+      const scope = effectScope()
+      scope.run(() => {
+        const props = reactive<MenuChipProps>({
+          label: 'Filter',
+          option: [{ label: 'One', value: 'one' }],
+          multiple: false,
+          selectionStyle: 'auto'
+        })
+
+        const menuChip = new MenuChip(
+          props,
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+
+        expect(menuChip.i('menu').binds.value.autoClose).toBe(true)
+        expect(menuChip.i('menu').binds.value.selectionStyle).toBe('radio')
+        expect(menuChip.i('menu').binds.value.disabled).toBe(false)
+
+        props.multiple = true
+        props.readonly = true
+
+        expect(menuChip.i('menu').binds.value.autoClose).toBe(false)
+        expect(menuChip.i('menu').binds.value.selectionStyle).toBe('checkbox')
+        expect(menuChip.i('menu').binds.value.disabled).toBe(true)
+
+        props.readonly = false
+        props.disabled = true
+
+        expect(menuChip.i('menu').binds.value.disabled).toBe(true)
+      })
+      scope.stop()
+    })
+
+    it('should move focus to triggerElement when focus() is called', () => {
+      const scope = effectScope()
+      scope.run(() => {
+        const button = document.createElement('button')
+        document.body.appendChild(button)
+
+        const menuChip = new MenuChip(
+          reactive<MenuChipProps>({ label: 'Focus me' }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+
+        menuChip.triggerElement.value = button
+        menuChip.focus()
+        expect(document.activeElement).toBe(button)
+
+        button.remove()
+      })
+      scope.stop()
+    })
   })
 })

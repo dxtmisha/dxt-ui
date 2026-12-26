@@ -19,7 +19,7 @@ import { RippleInclude } from '../Ripple'
 import { SkeletonInclude } from '../Skeleton'
 
 import type { AriaList } from '../../types/ariaTypes'
-import type { NavigationRailItemProps } from './props'
+import type { NavigationRailItemPropsBasic } from './props'
 import type {
   NavigationRailItemComponents,
   NavigationRailItemEmits,
@@ -56,7 +56,7 @@ export class NavigationRailItem extends DesignLogicAbstract<
   NavigationRailItemComponents,
   NavigationRailItemEmits,
   NavigationRailItemSlots,
-  NavigationRailItemProps,
+  NavigationRailItemPropsBasic,
   NavigationRailItemConstructors
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
@@ -153,15 +153,34 @@ export class NavigationRailItem extends DesignLogicAbstract<
   get aria(): AriaList {
     const aria: AriaList = {
       tabindex: this.props.tabindex,
-      ...AriaStaticInclude.role(this.props.role),
-      ...AriaStaticInclude.selected(Boolean(this.props.selected)),
-      ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
+      ...AriaStaticInclude.role(this.getRole()),
+      ...AriaStaticInclude.disabled(!this.i('enabled').isEnabled)
     }
 
     const progressAria = this.callInstance('progress', item => item.aria.value)
 
     if (progressAria) {
       Object.assign(aria, progressAria)
+    }
+
+    switch (this.props.role) {
+      case 'menuitemradio':
+      case 'menuitemcheckbox':
+        return {
+          ...aria,
+          ...AriaStaticInclude.checked(Boolean(this.props.selected))
+        }
+      case 'option':
+      case 'tab':
+      case 'treeitem':
+      case 'gridcell':
+      case 'row':
+      case 'columnheader':
+      case 'rowheader':
+        return {
+          ...aria,
+          ...AriaStaticInclude.selected(Boolean(this.props.selected))
+        }
     }
 
     return aria
@@ -174,12 +193,16 @@ export class NavigationRailItem extends DesignLogicAbstract<
    * @returns element binding attributes / атрибуты привязки элемента
    */
   get binds(): ConstrBind {
+    const event = this.i('event').binds
+
     return {
+      'type': this.tag === 'button' ? 'button' : undefined,
       'data-value': this.props.index ?? this.props.value,
       'data-divider': this.props.divider ? 'active' : undefined,
       'data-parent': this.props.parent,
       'data-list-id': this.props.listId,
-      ...this.i('event').binds,
+      // Omit href when the item is unavailable so secondary clicks cannot navigate
+      ...(this.i('enabled').isEnabled ? event : { onClick: event.onClick, onKeydown: event.onKeydown }),
       ...this.aria
     }
   }
@@ -193,6 +216,7 @@ export class NavigationRailItem extends DesignLogicAbstract<
   get classes(): ConstrClassObject {
     return {
       [this.naming.getStatusClass('selected')]: Boolean(this.props.selected),
+      [this.naming.getStatusClass('loading')]: this.callInstance('progress', item => item.is, false),
       [getClassTagAStatic(this.naming.getDesign())]: true
     }
   }
@@ -216,5 +240,27 @@ export class NavigationRailItem extends DesignLogicAbstract<
     }
 
     return 'div'
+  }
+
+  /**
+   * Computes the semantic role attribute, falling back to 'link' for unavailable links.
+   *
+   * Вычисляет семантический атрибут роли, используя 'link' для недоступных ссылок.
+   * @returns ARIA role / ARIA-роль
+   */
+  protected getRole(): string | undefined {
+    if (this.props.role) {
+      return this.props.role
+    }
+
+    if (
+      this.tag === 'a'
+      && (this.props.to || this.props.href)
+      && !this.i('enabled').isEnabled
+    ) {
+      return 'link'
+    }
+
+    return undefined
   }
 }

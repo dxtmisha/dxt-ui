@@ -463,7 +463,7 @@ export type FieldTextareaProps<Value = any>
 export type FieldSelectProps<Value = any>
   = Omit<FieldBasicProps<Value>, 'type'> & Omit<FieldStepProps, 'min' | 'step'> & FieldArrowProps & FieldUxProps & {
     /** Selected item option/ Выбранный вариант элемента списка */
-    option?: ListRecord
+    option?: ListRecord | (() => ListRecord)
 
     /** Multiple selection mode/ Режим множественного выбора */
     multiple?: boolean

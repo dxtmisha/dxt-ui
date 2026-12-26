@@ -479,6 +479,10 @@ describe('TableFlex (Integration)', () => {
 
     expect(host.querySelector('.d1-tableFlex__caption')?.tagName).toBe('DIV')
     expect(host.querySelector('.d1-tableFlex__caption')?.textContent).toBe('Financial Report')
+    expect(host.querySelector('.d1-tableFlex__caption')?.getAttribute('role')).toBe('caption')
+    expect(host.querySelector('.d1-tableFlex__table')?.getAttribute('aria-labelledby')).toBe(
+      host.querySelector('.d1-tableFlex__caption')?.getAttribute('id')
+    )
 
     // Header slot
     expect(host.querySelector('.d1-tableFlex__header .custom-header-amount')?.textContent).toBe('H:Amount')
@@ -624,5 +628,107 @@ describe('TableFlex (Integration)', () => {
     props.search = ''
     await nextTick()
     expect(getRenderedTitles()).toEqual(['C++ Core', 'TypeScript $10'])
+  })
+
+  it('should handle reactive caption linkage, numeric 0 caption, and decorative caption accessibility', async () => {
+    const { host, props } = await mountTableFlex({
+      columns: ['id'],
+      list: [{ id: 1 }],
+      lazy: false,
+      stickyScrollBottom: false
+    })
+
+    const tableElement = host.querySelector('.d1-tableFlex__table') as HTMLDivElement
+    expect(tableElement.hasAttribute('aria-labelledby')).toBe(false)
+    expect(tableElement.querySelector('.d1-tableFlex__caption')).toBeNull()
+
+    // Numeric 0 caption links table aria-labelledby to caption id + role="caption"
+    props.caption = 0
+    await nextTick()
+    let caption = tableElement.querySelector('.d1-tableFlex__caption') as HTMLDivElement
+    expect(caption).not.toBeNull()
+    expect(caption.textContent).toBe('0')
+    expect(caption.getAttribute('role')).toBe('caption')
+    expect(tableElement.getAttribute('aria-labelledby')).toBe(caption.getAttribute('id'))
+
+    // Decorative caption hides element from AT and removes table aria-labelledby + role="caption"
+    props.caption = 'Decorative Hint'
+    props.captionDecorative = true
+    await nextTick()
+    caption = tableElement.querySelector('.d1-tableFlex__caption') as HTMLDivElement
+    expect(caption.getAttribute('aria-hidden')).toBe('true')
+    expect(caption.hasAttribute('role')).toBe(false)
+    expect(tableElement.hasAttribute('aria-labelledby')).toBe(false)
+
+    // Restoring non-decorative caption re-establishes linkage
+    props.captionDecorative = false
+    await nextTick()
+    expect(caption.getAttribute('aria-hidden')).toBeNull()
+    expect(caption.getAttribute('role')).toBe('caption')
+    expect(tableElement.getAttribute('aria-labelledby')).toBe(caption.getAttribute('id'))
+
+    // Empty string removes caption and aria-labelledby
+    props.caption = ''
+    await nextTick()
+    expect(tableElement.querySelector('.d1-tableFlex__caption')).toBeNull()
+    expect(tableElement.hasAttribute('aria-labelledby')).toBe(false)
+  })
+
+  it('should handle controlled parent @sort feedback loop cleanly', async () => {
+    const parentSort = reactive<{ sort?: string, sortDir?: SortColumnItem['dir'] }>({
+      sort: 'name',
+      sortDir: 'asc'
+    })
+    const onSort = vi.fn((item: SortColumnItem) => {
+      parentSort.sort = item.column
+      parentSort.sortDir = item.dir
+    })
+
+    const { host, props } = await mountTableFlex(
+      {
+        columns: ['name', 'score'],
+        header: {
+          name: { label: 'Name', showSort: true },
+          score: { label: 'Score', showSort: true }
+        },
+        list: [
+          { id: 1, name: 'Charlie', score: 30 },
+          { id: 2, name: 'Alice', score: 10 },
+          { id: 3, name: 'Bob', score: 20 }
+        ],
+        keyValue: 'id',
+        sort: parentSort.sort,
+        sortDir: parentSort.sortDir,
+        lazy: false,
+        stickyScrollBottom: false
+      },
+      {},
+      {},
+      (item: SortColumnItem) => {
+        onSort(item)
+        props.sort = parentSort.sort
+        props.sortDir = parentSort.sortDir
+      }
+    )
+
+    const getRenderedNames = () => Array.from(
+      host.querySelectorAll('.d1-tableFlex__items [role="row"]')
+    ).map(row => row.querySelector('[role="cell"]')?.textContent)
+
+    expect(getRenderedNames()).toEqual(['Alice', 'Bob', 'Charlie'])
+
+    const sortButtons = Array.from(host.querySelectorAll('.mock-sort-chip')) as HTMLButtonElement[]
+
+    // Toggle name sort asc -> desc via parent feedback loop
+    sortButtons[0]!.click()
+    await nextTick()
+    expect(onSort).toHaveBeenLastCalledWith(expect.objectContaining({ column: 'name', dir: 'desc' }))
+    expect(getRenderedNames()).toEqual(['Charlie', 'Bob', 'Alice'])
+
+    // Toggle name sort desc -> cleared via parent feedback loop
+    sortButtons[0]!.click()
+    await nextTick()
+    expect(onSort).toHaveBeenLastCalledWith(expect.objectContaining({ column: undefined, dir: undefined }))
+    expect(getRenderedNames()).toEqual(['Charlie', 'Alice', 'Bob'])
   })
 })

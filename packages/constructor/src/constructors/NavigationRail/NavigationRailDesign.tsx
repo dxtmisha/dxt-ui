@@ -4,7 +4,9 @@ import {
   type ConstrOptions,
   type ConstrStyles,
   DesignConstructorAbstract,
+  hasKey,
   isObject,
+  isString,
   type ListDataItem,
   type ListList,
   type ListType
@@ -102,6 +104,7 @@ export class NavigationRailDesign<
         // :classes [!] System label / Системная метка
         space: this.naming.getSubClass('space'),
         line: this.naming.getSubClass('line'),
+        subtitle: this.naming.getSubClass('subtitle'),
         html: this.naming.getSubClass('html'),
         management: this.naming.getSubClass('management'),
         menu: this.naming.getSubClass('menu')
@@ -203,15 +206,16 @@ export class NavigationRailDesign<
    * @returns rendered space VNode / сгенерированный узел разрыва VNode
    */
   readonly renderSpace = (item: ListDataItem): VNode => {
+    const isSeparatorAllowed = this.isSeparatorRoleAllowed()
+
     return h(
       'div',
-      mergeProps(
-        AriaStaticInclude.role('separator'),
-        {
-          key: item.value,
-          class: this.classes?.value.space
-        }
-      )
+      {
+        key: item.index ?? item.value,
+        class: this.classes?.value.space,
+        ...AriaStaticInclude.role(isSeparatorAllowed ? 'separator' : 'presentation'),
+        ...(isSeparatorAllowed ? {} : AriaStaticInclude.hidden(true))
+      }
     )
   }
 
@@ -223,15 +227,16 @@ export class NavigationRailDesign<
    * @returns rendered line VNode / сгенерированный узел линии VNode
    */
   readonly renderLine = (item: ListDataItem): VNode => {
+    const isSeparatorAllowed = this.isSeparatorRoleAllowed()
+
     return h(
       'div',
-      mergeProps(
-        AriaStaticInclude.role('separator'),
-        {
-          key: item.value,
-          class: this.classes?.value.line
-        }
-      )
+      {
+        key: item.index ?? item.value,
+        class: this.classes?.value.line,
+        ...AriaStaticInclude.role(isSeparatorAllowed ? 'separator' : 'presentation'),
+        ...(isSeparatorAllowed ? {} : AriaStaticInclude.hidden(true))
+      }
     )
   }
 
@@ -243,17 +248,19 @@ export class NavigationRailDesign<
    * @returns subtitle virtual node / виртуальный узел подзаголовка
    */
   readonly renderSubtitle = (item: ListDataItem): VNode => {
+    const label = item.label !== undefined && item.label !== null && String(item.label) !== ''
+      ? String(item.label)
+      : undefined
+
     return h(
       'div',
-      mergeProps(
-        AriaStaticInclude.role('separator'),
-        {
-          key: item.value,
-          class: this.naming.getSubClass('subtitle'),
-          // The narrow rail cuts a long text off
-          title: String(item.label ?? '')
-        }
-      ),
+      {
+        key: item.index ?? item.value,
+        class: this.naming.getSubClass('subtitle'),
+        // The narrow rail cuts a long text off
+        title: label,
+        ...AriaStaticInclude.role(this.isSeparatorRoleAllowed() ? 'separator' : 'presentation')
+      },
       item.label
     )
   }
@@ -264,21 +271,27 @@ export class NavigationRailDesign<
    * Генерирует HTML-код по названию слота или значению поля `label`.
    * @param item selected element / выбранный элемент
    * @returns rendered html VNode / сгенерированный узел HTML VNode
+   * @warning When no matching named slot exists, `item.label` is rendered via raw `innerHTML` without automatic sanitization. Ensure untrusted input is sanitized beforehand. /
+   * При отсутствии подходящего именованного слота значение `item.label` рендерится напрямую через `innerHTML` без автоматической санитизации. Предварительно проверяйте и очищайте недоверенные данные.
    */
   readonly renderHtml = (item: ListDataItem): VNode => {
     const props = {
-      key: item.label && isObject(item.value) ? item.label : item.value,
+      key: isObject(item.value) ? (item.label || item.index) : (item.index ?? item.value),
       class: this.classes?.value.html
     }
 
     if (
       this.slots
-      && item.value in this.slots
+      && isString(item.value)
+      && hasKey(this.slots, item.value)
     ) {
       return h('div', props, this.initSlot(item.value))
     }
 
-    return h('div', mergeProps(props, { innerHTML: item.label }))
+    return h('div', {
+      ...props,
+      innerHTML: item.label
+    })
   }
 
   /**
@@ -296,6 +309,7 @@ export class NavigationRailDesign<
     return this.components?.renderOne(
       'listMenu',
       {
+        key: item.index ?? item.value,
         divider: this.props.divider,
         disabled: Boolean(this.props.disabled || item.disabled)
       },
@@ -315,7 +329,7 @@ export class NavigationRailDesign<
    * @param inMenu is list inside menu / находится ли список в меню
    * @returns array of rendered VNodes / массив сгенерированных узлов VNode
    */
-  protected renderDataByItem(
+  renderDataByItem(
     type: ListType,
     data: ListList,
     inMenu: boolean = false
@@ -355,8 +369,21 @@ export class NavigationRailDesign<
       }
     })
 
-    children.push(h('div'))
     return children
+  }
+
+  /**
+   * Determines whether the current root role permits child `separator` elements under WAI-ARIA 1.2.
+   *
+   * Определяет, допускает ли текущая корневая роль дочерние элементы `separator` по WAI-ARIA 1.2.
+   * @returns true for menu/menubar/navigation roles / true для ролей menu/menubar/navigation
+   */
+  protected isSeparatorRoleAllowed(): boolean {
+    return (
+      this.props.role === 'menu'
+      || this.props.role === 'menubar'
+      || this.props.role === 'navigation'
+    )
   }
 
   /**

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import './testWarnings'
 import { describe, expect, it } from 'vitest'
-import { createApp, defineComponent, effectScope, h, reactive, ref } from 'vue'
+import { createApp, defineComponent, effectScope, h, isShallow, reactive, ref } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
 import { ButtonInclude } from '../../Button'
@@ -98,17 +98,78 @@ describe('MenuButton (Unit)', () => {
       scope.stop()
     })
 
-    it('should treat numeric 0 value as filled via isZeroTrue', () => {
+    it('should normalize empty icon objects to undefined when binding ButtonInclude', () => {
       const scope = effectScope()
       scope.run(() => {
         const menuButton = new MenuButton(
-          reactive<MenuButtonProps>({ value: 0 }),
+          reactive<MenuButtonProps>({
+            label: 'Empty Icon',
+            icon: {}
+          }),
           ref<HTMLElement | undefined>(),
           naming
         )
 
-        expect(menuButton.i('value').get()).toBe(0)
-        expect(menuButton.i('value').boolean).toBe(true)
+        expect(menuButton.i('button').binds.value.icon).toBeUndefined()
+      })
+      scope.stop()
+    })
+
+    it('should treat numeric 0 value as filled via isZeroTrue and handle falsy boundaries', () => {
+      const scope = effectScope()
+      scope.run(() => {
+        const zeroButton = new MenuButton(
+          reactive<MenuButtonProps>({ value: 0 }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+        const emptyButton = new MenuButton(
+          reactive<MenuButtonProps>({ value: '' }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+        const falseButton = new MenuButton(
+          reactive<MenuButtonProps>({ value: false }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+        const undefinedButton = new MenuButton(
+          reactive<MenuButtonProps>({ value: undefined }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+
+        expect(zeroButton.i('value').get()).toBe(0)
+        expect(zeroButton.i('value').boolean).toBe(true)
+        expect(emptyButton.i('value').get()).toBeUndefined()
+        expect(emptyButton.i('value').boolean).toBe(false)
+        expect(falseButton.i('value').get()).toBe(false)
+        expect(falseButton.i('value').boolean).toBe(false)
+        expect(undefinedButton.i('value').get()).toBeUndefined()
+        expect(undefinedButton.i('value').boolean).toBe(false)
+      })
+      scope.stop()
+    })
+
+    it('should store triggerElement in a shallowRef and safely focus element or no-op when unset', () => {
+      const scope = effectScope()
+      scope.run(() => {
+        const menuButton = new MenuButton(
+          reactive<MenuButtonProps>({ label: 'Actions' }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+
+        expect(isShallow(menuButton.triggerElement)).toBe(true)
+        expect(() => menuButton.focus()).not.toThrow()
+
+        const trigger = document.createElement('button')
+        document.body.appendChild(trigger)
+        menuButton.triggerElement.value = { elementHtml: ref(trigger) }
+        menuButton.focus()
+
+        expect(document.activeElement).toBe(trigger)
+        trigger.remove()
       })
       scope.stop()
     })

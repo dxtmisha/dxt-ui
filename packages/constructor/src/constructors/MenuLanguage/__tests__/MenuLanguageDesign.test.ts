@@ -23,7 +23,10 @@ const MockMenu = defineComponent({
     list: Array,
     selected: [String, Number, Boolean, Array],
     isSelectedByValue: Boolean,
-    disabled: Boolean
+    disabled: Boolean,
+    highlightLengthStart: Number,
+    showSearch: Boolean,
+    filterMode: Boolean
   },
   setup(props, { attrs, slots, expose }) {
     const controlRef = ref<HTMLElement>()
@@ -82,7 +85,10 @@ const MockMenu = defineComponent({
         ...attrs,
         'data-count': String(props.list?.length ?? 0),
         'data-selected': String(props.selected ?? ''),
-        'data-disabled': String(Boolean(props.disabled))
+        'data-disabled': String(Boolean(props.disabled)),
+        'data-highlight-length-start': props.highlightLengthStart === undefined ? '' : String(props.highlightLengthStart),
+        'data-show-search': props.showSearch === undefined ? '' : String(props.showSearch),
+        'data-filter-mode': props.filterMode === undefined ? '' : String(props.filterMode)
       },
       [
         h('div', { ref: controlRef, class: 'mock-menu-control' }, slots.control?.(controlProps.value)),
@@ -241,5 +247,50 @@ describe('MenuLanguageDesign', () => {
 
     expect(customSpy).toHaveBeenCalled()
     expect(exposedApi.getId()).toBe('ml-id')
+  })
+
+  it('should forward empty list as full catalog and preserve falsy search options', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const TestComponent = defineComponent({
+      inheritAttrs: false,
+      setup() {
+        const design = new MenuLanguageDesign<
+          MenuLanguageComponents,
+          MenuLanguageExpose,
+          MenuLanguageClasses,
+          MenuLanguageProps
+        >(
+          'd1.menuLanguage',
+          reactive<MenuLanguageProps>({
+            list: [],
+            highlightLengthStart: 0,
+            showSearch: false,
+            filterMode: false
+          }),
+          {
+            components: { menu: MockMenu }
+          }
+        )
+
+        return design.render()
+      }
+    })
+
+    const app = createApp({
+      render: () => h(TestComponent, { 'data-testid': 'menu-language-falsy' })
+    })
+
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    const root = host.querySelector('[data-testid="menu-language-falsy"]') as HTMLElement
+    expect(Number(root.getAttribute('data-count'))).toBeGreaterThan(3)
+    expect(root.getAttribute('data-highlight-length-start')).toBe('0')
+    expect(root.getAttribute('data-show-search')).toBe('false')
+    expect(root.getAttribute('data-filter-mode')).toBe('false')
   })
 })

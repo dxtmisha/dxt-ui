@@ -233,10 +233,20 @@ export class EventClickInclude {
     event: KeyboardEvent,
     options?: EventClickValue
   ): void => {
+    if (event.isComposing) {
+      return
+    }
+
+    if (this.isDisabled()) {
+      if (isEnter(event) && this.isTargetHref(event)) {
+        event.preventDefault()
+      }
+
+      return
+    }
+
     if (
-      event.isComposing
-      || this.isDisabled()
-      || this.isTargetControl(event)
+      this.isTargetControl(event)
       || (this.isEnabled() && this.isTargetHref(event))
       || this.isNativeNavigation(event)
     ) {

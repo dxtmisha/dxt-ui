@@ -47,7 +47,7 @@ export const MENU_EXPOSE_ITEMS: readonly ComponentIncludeExposeItem[] = [
   { name: 'getSelectedNames' },
   { name: 'getSelectedValues' },
 
-  { name: 'loading' },
+  { name: 'loading', type: 'boolean' },
   { name: 'previous' },
   { name: 'next' }
 ]

@@ -128,14 +128,24 @@ describe('MenuButton (SSR)', () => {
     expect(html).toContain('value="newest"')
   })
 
-  it('should render disabled MenuButton without icon and isolate ServerStorage requests', async () => {
+  it('should render disabled MenuButton with disabled hidden input, form attribute, and omit empty separator', async () => {
     const disabledHtml = await renderMenuButtonSsr({
       label: 'Locked',
+      name: 'lockedField',
+      form: 'external-form',
+      value: 0,
+      labelSeparator: '',
+      hideLabelValue: false,
       disabled: true
     })
 
     expect(disabledHtml).toContain('ssr-button')
     expect(disabledHtml).toContain('Locked')
+    expect(disabledHtml).toContain('name="lockedField"')
+    expect(disabledHtml).toContain('form="external-form"')
+    expect(disabledHtml).toContain('value="0"')
+    expect(disabledHtml).toContain('disabled')
+    expect(disabledHtml).not.toContain('menuButton__separator')
 
     ServerStorage.reset()
     const requestFirst: Record<string, unknown> = {}

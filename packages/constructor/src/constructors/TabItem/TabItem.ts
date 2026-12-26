@@ -45,6 +45,17 @@ export type TabItemConstructors = {
   skeleton: typeof SkeletonInclude
 }
 
+/** Roles that support the `aria-selected` attribute per WAI-ARIA 1.2 / Роли, поддерживающие атрибут `aria-selected` согласно WAI-ARIA 1.2 */
+const ARIA_SELECTED_ROLES: ReadonlySet<string> = /* #__PURE__ */ new Set([
+  'columnheader',
+  'gridcell',
+  'option',
+  'row',
+  'rowheader',
+  'tab',
+  'treeitem'
+])
+
 /**
  * Class representing the business logic and structure of the TabItem component (orchestrator).
  * It orchestrates label, icon, badge, progress loading, skeleton loading, click events, accessibility, and ripple states.
@@ -60,8 +71,8 @@ export class TabItem extends DesignLogicAbstract<
   TabItemPropsBasic,
   TabItemConstructors
 > {
-  /** Default badge element identifier / Идентификатор элемента бейджа по умолчанию */
-  protected readonly badgeIdDefault = getElementId()
+  /** Default badge element identifier (lazily initialized on demand) / Идентификатор элемента бейджа по умолчанию (лениво инициализируется по требованию) */
+  protected badgeIdDefault?: string
 
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<TabItemConstructors> = {
@@ -99,7 +110,8 @@ export class TabItem extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.naming,
-        this.components
+        this.components,
+        () => ({ disabled: this.props.disabled })
       ]
     },
     label: {
@@ -159,12 +171,13 @@ export class TabItem extends DesignLogicAbstract<
     const labelledby = labelId && this.hasVisibleBadgeLabel()
       ? `${labelId} ${this.getBadgeId()}`
       : labelId
+    const supportsSelected = ARIA_SELECTED_ROLES.has(this.props.role ?? '')
 
     const aria: AriaList = {
-      tabindex: this.props.tabindex ?? -1,
+      tabindex: this.props.tabindex === '' ? -1 : (this.props.tabindex ?? -1),
       ...AriaStaticInclude.role(this.props.role),
       ...AriaStaticInclude.labelledby(labelledby),
-      ...AriaStaticInclude.selected(Boolean(this.props.selected)),
+      ...(supportsSelected ? AriaStaticInclude.selected(Boolean(this.props.selected)) : {}),
       ...AriaStaticInclude.disabled(Boolean(this.props.disabled))
     }
 
@@ -184,10 +197,17 @@ export class TabItem extends DesignLogicAbstract<
    * @returns element binding attributes / атрибуты привязки элемента
    */
   get binds(): ConstrBind {
+    const eventBinds = this.i('event').binds
+    const isLinkDisabled = Boolean(
+      (this.props.href || this.props.to)
+      && !this.i('enabled').isEnabled
+    )
+
     return {
       'type': this.tag === 'button' ? 'button' : undefined,
       'data-value': this.props.index ?? this.props.value,
-      ...this.i('event').binds,
+      ...eventBinds,
+      ...(isLinkDisabled ? { href: undefined } : {}),
       ...this.aria
     }
   }
@@ -200,7 +220,7 @@ export class TabItem extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('loading')]: this.callInstance('progress', item => item.is, false)
+      [this.naming.getStatusClass('loading')]: this.callInstanceBoolean('progress', item => item.is)
     }
   }
 
@@ -234,52 +254,54 @@ export class TabItem extends DesignLogicAbstract<
    * @returns true if visible badge label exists / true, если задан видимый текст или ariaLabel бейджа
    */
   protected hasVisibleBadgeLabel(): boolean {
-    if (
-      !BadgeInclude.is(this.props)
-      || this.props.badgeDot
-    ) {
+    if (!BadgeInclude.is(this.props)) {
       return false
     }
 
     const badge = this.props.badge
     const badgeAttrs = this.props.badgeAttrs
+    const isBadgeObject = isObjectNotArray(badge)
 
-    if (
-      badgeAttrs?.hide
-      || badgeAttrs?.dot
-    ) {
+    const isHidden = badgeAttrs?.hide !== undefined
+      ? Boolean(badgeAttrs.hide)
+      : isBadgeObject && Boolean(badge.hide)
+
+    const isDot = badgeAttrs?.dot !== undefined
+      ? Boolean(badgeAttrs.dot)
+      : Boolean(this.props.badgeDot) || (isBadgeObject && Boolean(badge.dot))
+
+    if (isHidden || isDot) {
       return false
     }
 
-    if (isObjectNotArray(badge)) {
-      if (
-        (badge.hide && badgeAttrs?.hide !== false)
-        || (badge.dot && badgeAttrs?.dot !== false)
-      ) {
-        return false
-      }
+    const effectiveLabel = badgeAttrs?.label !== undefined
+      ? badgeAttrs.label
+      : this.props.badgeDot
+        ? undefined
+        : isBadgeObject
+          ? badge.label
+          : badge
 
-      return Boolean(
-        isFilledOrNumber(badge.label)
-        || isFilledOrNumber(badgeAttrs?.label)
-        || isFilled(badge.ariaLabel)
-        || isFilled(badgeAttrs?.ariaLabel)
-      )
-    }
+    const effectiveAriaLabel = badgeAttrs?.ariaLabel !== undefined
+      ? badgeAttrs.ariaLabel
+      : this.props.badgeDot
+        ? undefined
+        : isBadgeObject
+          ? badge.ariaLabel
+          : undefined
 
     return Boolean(
-      isFilledOrNumber(badge)
-      || isFilledOrNumber(badgeAttrs?.label)
-      || isFilled(badgeAttrs?.ariaLabel)
+      isFilledOrNumber(effectiveLabel)
+      || (isString(effectiveAriaLabel) && effectiveAriaLabel.trim())
     )
   }
 
   /**
    * Resolves badge element identifier, honoring explicit overrides (`badgeAttrs.id`, `badge.id`)
-   * before falling back to the generated SSR-safe identifier.
+   * before falling back to the lazily generated SSR-safe identifier.
    *
    * Разрешает идентификатор элемента бейджа, учитывая явные переопределения (`badgeAttrs.id`, `badge.id`)
-   * и иначе возвращая сгенерированный SSR-безопасный идентификатор.
+   * и иначе возвращая лениво сгенерированный SSR-безопасный идентификатор.
    * @returns badge element ID / идентификатор элемента бейджа
    */
   protected getBadgeId(): string {
@@ -303,6 +325,7 @@ export class TabItem extends DesignLogicAbstract<
       }
     }
 
+    this.badgeIdDefault ??= getElementId()
     return this.badgeIdDefault
   }
 }

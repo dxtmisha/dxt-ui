@@ -128,6 +128,10 @@ describe('MenuLanguage (SSR)', () => {
         showSearch: false,
         filterMode: true,
         language: 'vi'
+      },
+      {
+        list: [],
+        language: 'en'
       }
     ]
 

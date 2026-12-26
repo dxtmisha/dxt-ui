@@ -185,14 +185,27 @@ const handleCloseEvent = (itemValue: string | undefined): void => {
             icon-trailing-turn-only
           />
           <D1SnackbarItem
-            label="Direction & Palette Flags"
-            description="RTL-aware icon direction and palette inheritance"
+            label="Direction Flags (iconDir & iconTrailingDirOnly)"
+            description="RTL-aware icon direction and trailing arrow"
             icon="arrow_forward"
             icon-trailing="arrow_back"
             icon-dir
             icon-trailing-dir-only
+          />
+          <D1SnackbarItem
+            label="Leading Icon Direction (iconDir)"
+            description="Leading icon mirrors automatically in RTL without iconTrailing"
+            icon="arrow_forward"
+            icon-dir
+          />
+          <D1SnackbarItem
+            label="Palette Icons (asPalette + inverse)"
+            description="iconPalette & iconTrailingPalette using iconAttrs.inverse for contrast"
+            icon="arrow_forward"
+            icon-trailing="arrow_back"
             icon-palette
             icon-trailing-palette
+            :icon-attrs="{ inverse: true, rounded: 'full' }"
           />
           <D1SnackbarItem
             label="Icon Attrs"
@@ -228,8 +241,8 @@ const handleCloseEvent = (itemValue: string | undefined): void => {
           />
           <D1SnackbarItem
             label="Object Action Button"
-            description="Configured button object with icon and props"
-            :button="{ label: 'Retry', icon: 'refresh', secondary: true }"
+            description="Configured secondary inverse button with icon and props"
+            :button="{ label: 'Retry', icon: 'refresh', secondary: true, inverse: true }"
           />
           <D1SnackbarItem
             label="No Close Button"
@@ -264,7 +277,7 @@ const handleCloseEvent = (itemValue: string | undefined): void => {
             icon="system_update"
             :actions-list="[
               { label: 'Install Now', value: 'install' },
-              { label: 'Release Notes', value: 'notes', outline: true }
+              { label: 'Release Notes', value: 'notes', secondary: true, inverse: true }
             ]"
           />
           <D1SnackbarItem

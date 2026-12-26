@@ -48,11 +48,14 @@ export class FieldSpace {
    * @returns active string value / активное строковое значение
    */
   get value(): string {
-    if (
-      !this.fieldElement().inputElement.value
-      && isString(this.props.value)
-    ) {
-      return this.props.value
+    if (!this.fieldElement().inputElement.value) {
+      if (isString(this.props.spaceValue)) {
+        return this.props.spaceValue
+      }
+
+      if (isString(this.props.value)) {
+        return this.props.value
+      }
     }
 
     return ''

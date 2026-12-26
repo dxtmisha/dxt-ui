@@ -7,7 +7,7 @@ import type { FieldAllProps, FieldBasicExpose, FieldElementInput } from '../../t
 const DEFAULT_FOCUS_SELECTOR = 'input:not([type="hidden"]), textarea, select, button, [role="slider"], [tabindex]:not([tabindex="-1"])'
 
 /** CSS selector matching directly focusable interactive controls / CSS-селектор непосредственно фокусируемых интерактивных элементов */
-const DIRECT_FOCUS_SELECTOR = 'input:not([type="hidden"]), textarea, select, button, [role="slider"]'
+const DIRECT_FOCUS_SELECTOR = 'input:not([type="hidden"]), textarea, select, button, [role="slider"], [role="button"], [tabindex]:not([tabindex="-1"])'
 
 /**
  * Class for resolving and interacting with the underlying input DOM element of a field component.

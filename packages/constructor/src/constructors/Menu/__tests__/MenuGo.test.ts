@@ -52,6 +52,26 @@ describe('MenuGo', () => {
 
     goFallback.next()
     expect(getSelectedByStep).toHaveBeenCalledWith(1)
+
+    for (const invalidStep of [Infinity, -Infinity, -2, 0.5, NaN]) {
+      getSelectedByStep.mockClear()
+      const goInvalid = new MenuGo(
+        { step: invalidStep },
+        () => ({ getSelectedByStep }) as unknown as ListDataRef,
+        () => ({ setValue }) as unknown as MenuValue
+      )
+      goInvalid.next()
+      expect(getSelectedByStep).toHaveBeenCalledWith(1)
+    }
+
+    getSelectedByStep.mockClear()
+    const goFloat = new MenuGo(
+      { step: 2.9 },
+      () => ({ getSelectedByStep }) as unknown as ListDataRef,
+      () => ({ setValue }) as unknown as MenuValue
+    )
+    goFloat.next()
+    expect(getSelectedByStep).toHaveBeenCalledWith(2)
   })
 
   it('should accept falsy values (0, false) and skip setValue only when undefined', () => {

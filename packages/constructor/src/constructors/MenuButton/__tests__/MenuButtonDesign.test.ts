@@ -205,23 +205,77 @@ describe('MenuButtonDesign', () => {
       visibleLabel.unmount()
     })
 
-    it('should hide selected value when hideValueIcon is true and icon is provided', () => {
-      const { container, unmount } = mountMenuButtonDesign({
+    it('should hide selected value only when hideValueIcon is true and icon is filled', () => {
+      const filledIcon = mountMenuButtonDesign({
         label: 'Filter',
         icon: 'filter_alt',
         value: 'active',
         hideValueIcon: true
       })
 
-      expect(container.querySelector('.d1-menuButton__selected')).toBeNull()
-      expect(container.querySelector('.mock-button')?.textContent).toBe('Filter')
-      unmount()
+      expect(filledIcon.container.querySelector('.d1-menuButton__selected')).toBeNull()
+      expect(filledIcon.container.querySelector('.mock-button')?.textContent).toBe('Filter')
+      filledIcon.unmount()
+
+      const emptyObjectIcon = mountMenuButtonDesign({
+        label: 'Filter',
+        icon: {},
+        value: 'active',
+        hideValueIcon: true
+      })
+
+      expect(emptyObjectIcon.container.querySelector('.d1-menuButton__selected')?.textContent).toBe('Name active')
+      emptyObjectIcon.unmount()
+
+      const undefinedNestedIcon = mountMenuButtonDesign({
+        label: 'Filter',
+        icon: { icon: undefined },
+        value: 'active',
+        hideValueIcon: true
+      })
+
+      expect(undefinedNestedIcon.container.querySelector('.d1-menuButton__selected')?.textContent).toBe('Name active')
+      undefinedNestedIcon.unmount()
+    })
+
+    it('should omit empty separator span for empty or undefined labelSeparator while preserving whitespace separator', () => {
+      const emptySeparator = mountMenuButtonDesign({
+        label: 'Role',
+        labelSeparator: '',
+        value: 'admin',
+        hideLabelValue: false
+      })
+
+      expect(emptySeparator.container.querySelector('.d1-menuButton__label')?.textContent).toBe('Role')
+      expect(emptySeparator.container.querySelector('.d1-menuButton__separator')).toBeNull()
+      expect(emptySeparator.container.querySelector('.d1-menuButton__selected')?.textContent).toBe('Name admin')
+      emptySeparator.unmount()
+
+      const undefinedSeparator = mountMenuButtonDesign({
+        label: 'Role',
+        labelSeparator: undefined,
+        value: 'admin',
+        hideLabelValue: false
+      })
+
+      expect(undefinedSeparator.container.querySelector('.d1-menuButton__separator')).toBeNull()
+      undefinedSeparator.unmount()
+
+      const spaceSeparator = mountMenuButtonDesign({
+        label: 'Role',
+        labelSeparator: ' ',
+        value: 'admin',
+        hideLabelValue: false
+      })
+
+      expect(spaceSeparator.container.querySelector('.d1-menuButton__separator')?.textContent).toBe(' ')
+      spaceSeparator.unmount()
     })
   })
 
   describe('Disabled Button Rendering, Custom Default Slot, Root Attrs, and Hidden Input', () => {
     it('should still render disabled trigger button even when icon is absent and iconTrailing becomes undefined', () => {
-      const { container, unmount } = mountMenuButtonDesign(
+      const { container, getExposed, unmount } = mountMenuButtonDesign(
         {
           label: 'Disabled Menu',
           disabled: true,
@@ -243,6 +297,32 @@ describe('MenuButtonDesign', () => {
       expect(button.textContent).toBe('Name locked')
       expect(hiddenInput.name).toBe('statusField')
       expect(hiddenInput.value).toBe('locked')
+      expect(hiddenInput.disabled).toBe(true)
+      expect(getExposed().elementHtml?.value).toBe(hiddenInput)
+
+      unmount()
+    })
+
+    it('should forward form attribute to hidden input and omit disabled when enabled', () => {
+      const { container, getExposed, unmount } = mountMenuButtonDesign({
+        label: 'Country',
+        name: 'country',
+        form: 'checkout-form',
+        value: 'vn'
+      })
+
+      const hiddenInput = container.querySelector('input[type="hidden"]') as HTMLInputElement
+
+      expect(hiddenInput.getAttribute('form')).toBe('checkout-form')
+      expect(hiddenInput.hasAttribute('disabled')).toBe(false)
+      expect(typeof getExposed().getValue).toBe('function')
+      expect(typeof getExposed().setValue).toBe('function')
+      expect(typeof getExposed().clear).toBe('function')
+      expect(typeof getExposed().checkValidity).toBe('function')
+      expect(typeof getExposed().getValidationMessage).toBe('function')
+      expect(typeof getExposed().isChanged).toBe('function')
+      expect(typeof getExposed().toFocus).toBe('function')
+      expect(typeof getExposed().toggle).toBe('function')
 
       unmount()
     })

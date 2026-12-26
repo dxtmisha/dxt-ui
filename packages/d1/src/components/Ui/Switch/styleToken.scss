@@ -264,6 +264,8 @@
       --d1-switch-comp-backgroundColor: var(--d1-switch-comp-checked-backgroundColor);
       
       & .d1-switch__icon {
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+        
         @include ui.paletteBackground(#{var(--d1-switch-comp-backgroundColor)});
       }
       
@@ -281,6 +283,8 @@
       }
       
       & .d1-switch__icon {
+        @include ui.color(#{var(--d1-sys-palette-onSurface)});
+        
         @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
         @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-disabled)});
       }

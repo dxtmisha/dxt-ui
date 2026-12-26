@@ -12,6 +12,11 @@ type MenuButtonPropsToken = {
   // :type [!] System label / Системная метка
 }
 
+/**
+ * Basic incoming properties for the MenuButton component.
+ *
+ * Базовые входящие свойства для компонента MenuButton.
+ */
 export type MenuButtonPropsBasic<
   Icon extends IconPropsBasic = IconPropsBasic,
   Button extends ButtonPropsBasic = ButtonPropsBasic,

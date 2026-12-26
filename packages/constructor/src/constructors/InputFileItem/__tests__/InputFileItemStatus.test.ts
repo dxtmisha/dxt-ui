@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import './testWarnings'
 import { describe, it, expect } from 'vitest'
 
 import { TextInclude } from '../../../classes/TextInclude'
@@ -12,8 +13,8 @@ describe('InputFileItemStatus', () => {
     const fullProps = { ...props } as InputFileItemProps
     const text = new TextInclude(fullProps)
     const mockCrop = { coordinator: undefined } as unknown as InputFileItemCrop
-    const fileItem = new InputFileItemFile(fullProps, mockCrop)
-    const statusItem = new InputFileItemStatus(fullProps, fileItem, text)
+    const fileItem = new InputFileItemFile(fullProps, () => mockCrop)
+    const statusItem = new InputFileItemStatus(fullProps, () => fileItem, () => text)
 
     return { fileItem, statusItem, text }
   }
@@ -27,6 +28,16 @@ describe('InputFileItemStatus', () => {
       expect(statusItem.isUploaded()).toBe(false)
       expect(statusItem.isError()).toBe(false)
       expect(statusItem.isIdle()).toBe(false)
+    })
+
+    it('does not treat loading object with visible=false as uploading', () => {
+      const { statusItem } = createHelper({
+        loading: { visible: false, value: 50 },
+        status: 'uploaded'
+      })
+      expect(statusItem.status).toBe('uploaded')
+      expect(statusItem.isUploading()).toBe(false)
+      expect(statusItem.isUploaded()).toBe(true)
     })
 
     it('detects uploading state via status prop', () => {

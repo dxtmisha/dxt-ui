@@ -16,9 +16,13 @@ describe('MenuWindow', () => {
     const extra = menuWindow.getExtra()
     expect(extra).toMatchObject({
       adaptive: 'menu',
-      role: 'menu',
+      role: 'presentation',
       openOnArrowDown: true
     })
+    const hiddenListWindow = new MenuWindow({ hideList: true }, () => {
+      throw new Error('should not call')
+    })
+    expect(hiddenListWindow.getExtra().role).toBe('presentation')
     expect(typeof extra.preparation).toBe('function')
     expect(typeof extra.opening).toBe('function')
     expect(typeof extra.closing).toBe('function')
@@ -63,5 +67,30 @@ describe('MenuWindow', () => {
     const noThreshold = new MenuWindow({}, () => requestMock)
     await noThreshold.getExtra().preparation?.()
     expect(noThreshold.lite.value).toBeUndefined()
+
+    const invalidThresholds = [0, -1, Number.NaN, Infinity]
+    for (const liteThreshold of invalidThresholds) {
+      const instance = new MenuWindow({ liteThreshold }, () => requestMock)
+      await instance.getExtra().preparation?.()
+      expect(instance.lite.value).toBeUndefined()
+    }
+  })
+
+  it('should reset lite flag to false when list shrinks below threshold on repeated preparation', async () => {
+    const items = ref([{ value: 1 }, { value: 2 }, { value: 3 }])
+    const requestMock = {
+      preparation: vi.fn().mockResolvedValue(true),
+      item: items
+    } as unknown as MenuRequest
+
+    const menuWindow = new MenuWindow({ liteThreshold: 2 }, () => requestMock)
+    const extra = menuWindow.getExtra()
+
+    await extra.preparation?.()
+    expect(menuWindow.lite.value).toBe(true)
+
+    items.value = [{ value: 1 }]
+    await extra.preparation?.()
+    expect(menuWindow.lite.value).toBe(false)
   })
 })

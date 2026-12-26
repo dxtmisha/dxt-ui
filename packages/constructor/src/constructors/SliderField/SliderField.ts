@@ -5,7 +5,7 @@ import {
   type DesignComponents,
   DesignLogicAbstract,
   type DesignName,
-  isNull
+  isFilledOrNumber
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -257,23 +257,23 @@ export class SliderField extends DesignLogicAbstract<
   }
 
   /**
-   * Returns ARIA attributes for the maximum (or single) numeric input field.
-   *
-   * Возвращает ARIA-атрибуты для числового поля максимального (или одиночного) значения.
-   * @returns ARIA attributes map / карта ARIA-атрибутов
-   */
-  get ariaInputMax(): AriaList {
-    return AriaStaticInclude.label(this.getInputAriaLabel('max'))
-  }
-
-  /**
    * Returns ARIA attributes for the minimum numeric input field.
    *
    * Возвращает ARIA-атрибуты для числового поля минимального значения.
    * @returns ARIA attributes map / карта ARIA-атрибутов
    */
   get ariaInputMin(): AriaList {
-    return AriaStaticInclude.label(this.getInputAriaLabel('min'))
+    return this.getInputAria('min')
+  }
+
+  /**
+   * Returns ARIA attributes for the maximum (or single) numeric input field.
+   *
+   * Возвращает ARIA-атрибуты для числового поля максимального (или одиночного) значения.
+   * @returns ARIA attributes map / карта ARIA-атрибутов
+   */
+  get ariaInputMax(): AriaList {
+    return this.getInputAria('max')
   }
 
   /**
@@ -320,6 +320,23 @@ export class SliderField extends DesignLogicAbstract<
   }
 
   /**
+   * Builds ARIA attributes (label, invalid, describedby) for numeric min/max input fields.
+   *
+   * Формирует ARIA-атрибуты (label, invalid, describedby) для числовых полей минимума и максимума.
+   * @param bound target bound type / тип границы значения
+   * @returns ARIA attributes map / карта ARIA-атрибутов
+   */
+  protected getInputAria(bound: 'min' | 'max'): AriaList {
+    return {
+      ...AriaStaticInclude.label(this.getInputAriaLabel(bound)),
+      ...AriaStaticInclude.invalid(Boolean(this.i('validation').message)),
+      ...AriaStaticInclude.describedby(
+        this.callInstance('fieldMessage', item => item.id)
+      )
+    }
+  }
+
+  /**
    * Builds a localized accessible label for numeric min/max input fields.
    *
    * Формирует локализованную подпись доступности для числовых полей минимума и максимума.
@@ -327,8 +344,9 @@ export class SliderField extends DesignLogicAbstract<
    * @returns accessible label string or undefined / строка подписи доступности или undefined
    */
   protected getInputAriaLabel(bound: 'min' | 'max'): string | undefined {
-    const hasLabel = !isNull(this.props.label) && String(this.props.label) !== ''
-    const baseLabel = hasLabel ? String(this.props.label) : undefined
+    const baseLabel = isFilledOrNumber(this.props.label)
+      ? String(this.props.label)
+      : undefined
 
     if (
       bound === 'max'

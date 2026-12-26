@@ -67,6 +67,8 @@ export type FieldPropsBasic<
     /** Style / Стили */
     /** Unique identifier for the field / Уникальный идентификатор для поля */
     id?: string | number
+    /** Display text used to size the scoreboard spacer when no `[data-length]` input exists / Отображаемый текст для расчёта ширины распорки scoreboard при отсутствии поля `[data-length]` */
+    spaceValue?: string
 
     /** Whether the counter is positioned at the top (works only in the classic style) / Находится ли счетчик сверху (работает только в стиле classic) */
     counterTop?: boolean

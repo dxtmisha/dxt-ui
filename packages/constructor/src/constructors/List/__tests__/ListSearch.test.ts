@@ -29,6 +29,9 @@ describe('ListSearch', () => {
 
       props.highlight = undefined
       expect(search.is()).toBe(false)
+
+      props.highlight = '   \t\n  '
+      expect(search.is()).toBe(false)
     })
 
     it('buffers consecutive characters within timeout and starts a new buffer after expiration', () => {

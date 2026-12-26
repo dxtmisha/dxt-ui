@@ -154,6 +154,16 @@ describe('TableFlexRecord (SSR)', () => {
         slots: {
           amount: ({ value }) => h('strong', { class: 'ssr-amount' }, `$${String(value)}`)
         }
+      },
+      {
+        props: {
+          index: 'sticky-ssr',
+          lazy: true,
+          stickyTop: true,
+          defaultHeight: '9'.repeat(400),
+          columns: ['name'],
+          item: { name: 'Pinned SSR' }
+        }
       }
     ]
 
@@ -203,7 +213,7 @@ describe('TableFlexRecord (SSR)', () => {
         expect(html).not.toContain('aria-disabled')
       }
 
-      if (variant.props.lazy && !variant.props.isHeader) {
+      if (variant.props.lazy && !variant.props.isHeader && !variant.props.stickyTop) {
         expect(html).toContain('d1-tableFlexRecord--lazy')
         expect(html).toContain('d1-tableFlexRecord--lazy--visible')
         expect(html).not.toContain('d1-tableFlexRecord--lazy--hidden')
@@ -229,6 +239,11 @@ describe('TableFlexRecord (SSR)', () => {
         expect(html).toContain('role="rowheader"')
         expect(html).toContain('ssr-amount')
         expect(html).toContain('$500')
+      }
+
+      if (variant.props.index === 'sticky-ssr') {
+        expect(html).not.toContain('Infinitypx')
+        expect(html).toContain('Pinned SSR')
       }
     }
   })

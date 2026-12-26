@@ -17,17 +17,27 @@ afterEach(() => {
 
 const MockCheckbox = defineComponent({
   name: 'MockCheckbox',
-  props: { value: Boolean, label: String },
+  props: { value: Boolean, label: String, disabled: Boolean },
   setup(props) {
-    return () => h('input', { 'type': 'checkbox', 'class': 'mock-checkbox', 'data-checked': String(Boolean(props.value)) })
+    return () => h('input', {
+      'type': 'checkbox',
+      'class': 'mock-checkbox',
+      'data-checked': String(Boolean(props.value)),
+      'disabled': props.disabled || undefined
+    })
   }
 })
 
 const MockRadio = defineComponent({
   name: 'MockRadio',
-  props: { value: Boolean, name: String },
+  props: { value: Boolean, name: String, disabled: Boolean },
   setup(props) {
-    return () => h('input', { 'type': 'radio', 'class': 'mock-radio', 'data-checked': String(Boolean(props.value)) })
+    return () => h('input', {
+      'type': 'radio',
+      'class': 'mock-radio',
+      'data-checked': String(Boolean(props.value)),
+      'disabled': props.disabled || undefined
+    })
   }
 })
 
@@ -164,10 +174,69 @@ describe('ListItemDesign', () => {
     await nextTick()
     expect(host.querySelector('.d1-listItem__control')).toBeNull()
 
+    props.selectionStyle = 'checkbox'
+    props.disabled = true
+    await nextTick()
+    expect(host.querySelector('.d1-listItem__control .mock-checkbox')?.hasAttribute('disabled')).toBe(true)
+
+    props.checkboxAttrs = { disabled: false }
+    await nextTick()
+    expect(host.querySelector('.d1-listItem__control .mock-checkbox')?.hasAttribute('disabled')).toBe(false)
+
+    props.selectionStyle = 'radio'
+    await nextTick()
+    expect(host.querySelector('.d1-listItem__control .mock-radio')?.hasAttribute('disabled')).toBe(true)
+
+    props.radioAttrs = { disabled: false }
+    await nextTick()
+    expect(host.querySelector('.d1-listItem__control .mock-radio')?.hasAttribute('disabled')).toBe(false)
+
+    props.disabled = false
+    props.selectionStyle = 'checkmark'
+    props.selected = true
+    props.iconCheckbox = undefined
+    await nextTick()
+    expect(host.querySelector('.d1-listItem__control')).toBeNull()
+
+    props.iconCheckbox = 'check'
+    await nextTick()
+    expect(host.querySelector('.d1-listItem__control .mock-icon')?.getAttribute('data-icon')).toBe('check')
+
     props.filterMode = true
     props.highlight = 'nomatch'
     await nextTick()
     expect(host.querySelector('.d1-listItem')).toBeNull()
+  })
+
+  it('should not render an empty trailing container when trailing slot is undefined', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const TestComponent = defineComponent({
+      setup() {
+        const design = new ListItemDesign<ListItemComponents, ListItemExpose, ListItemClasses, ListItemProps>(
+          'd1.listItem',
+          reactive<ListItemProps>({ label: 'No trailing' }),
+          {
+            classes: computed(() => ({
+              main: { 'd1-listItem': true }
+            }))
+          } as unknown as ConstructorParameters<typeof ListItemDesign>[2]
+        )
+
+        return design.render()
+      }
+    })
+
+    const app = createApp({
+      render: () => h(TestComponent, null, { trailing: undefined })
+    })
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+
+    await nextTick()
+    expect(host.querySelector('.d1-listItem__trailing')).toBeNull()
   })
 
   it('should support ItemConstructor DI override', async () => {

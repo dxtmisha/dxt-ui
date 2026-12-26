@@ -127,6 +127,36 @@ describe('Select (Unit)', () => {
       })
       scope.stop()
     })
+
+    it('should forward the first selected option name as Field spaceValue only in single-select mode', () => {
+      const scope = effectScope()
+      scope.run(() => {
+        const singleSelect = new Select(
+          reactive<SelectProps>({ multiple: false, value: 'option1' }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+        vi.spyOn(singleSelect.i('menu'), 'getElement').mockReturnValue({
+          getSelectedNames: () => ['First Option']
+        } as never)
+
+        expect(singleSelect.i('field').binds.value.spaceValue).toBe('First Option')
+
+        const multipleSelect = new Select(
+          reactive<SelectProps>({ multiple: true, value: ['option1'] }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+        const multiSpy = vi.fn(() => ['First Option'])
+        vi.spyOn(multipleSelect.i('menu'), 'getElement').mockReturnValue({
+          getSelectedNames: multiSpy
+        } as never)
+
+        expect(multipleSelect.i('field').binds.value.spaceValue).toBeUndefined()
+        expect(multiSpy).not.toHaveBeenCalled()
+      })
+      scope.stop()
+    })
   })
 
   describe('Input Open Handler (onInputValue)', () => {
@@ -149,6 +179,68 @@ describe('Select (Unit)', () => {
 
         select.onInputValue()
         expect(toOpenSpy).toHaveBeenCalledTimes(1)
+      })
+      scope.stop()
+    })
+
+    it('should not invoke toOpen when disabled or readonly is true', () => {
+      const scope = effectScope()
+      scope.run(() => {
+        const toOpenSpy = vi.fn()
+        const props = reactive<SelectProps>({ editValue: true, disabled: true })
+        const select = new Select(
+          props,
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+
+        vi.spyOn(select.i('menu'), 'getElement').mockReturnValue({
+          toOpen: toOpenSpy
+        } as never)
+
+        select.onInputValue()
+        expect(toOpenSpy).not.toHaveBeenCalled()
+
+        props.disabled = false
+        props.readonly = true
+        select.onInputValue()
+        expect(toOpenSpy).not.toHaveBeenCalled()
+
+        props.readonly = false
+        select.onInputValue()
+        expect(toOpenSpy).toHaveBeenCalledTimes(1)
+      })
+      scope.stop()
+    })
+
+    it('should update menu highlight query on input in editValue + filterMode and reset it on option select', () => {
+      const scope = effectScope()
+      scope.run(() => {
+        const select = new Select(
+          reactive<SelectProps>({
+            editValue: true,
+            filterMode: true,
+            option: [
+              { label: 'JavaScript', value: 'js' },
+              { label: 'Python', value: 'py' }
+            ]
+          }),
+          ref<HTMLElement | undefined>(),
+          naming
+        )
+
+        expect(select.i('menu').binds.value.highlight).toBeUndefined()
+
+        select.onInputValue({
+          target: { value: 'py' }
+        } as unknown as Event)
+
+        expect(select.i('menu').binds.value.highlight).toBe('py')
+
+        const onClick = select.i('menu').binds.value.onClick as (event: MouseEvent, options?: { value?: string }) => void
+        onClick(new MouseEvent('click'), { value: 'py' })
+
+        expect(select.i('menu').binds.value.highlight).toBeUndefined()
       })
       scope.stop()
     })

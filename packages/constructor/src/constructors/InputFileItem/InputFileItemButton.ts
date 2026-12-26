@@ -20,13 +20,13 @@ export class InputFileItemButton {
    *
    * Конструктор.
    * @param props input data / входные данные
-   * @param event event interaction manager / менеджер событий взаимодействия
-   * @param text text translations manager / менеджер переводов текста
+   * @param event event interaction manager getter / геттер менеджера событий взаимодействия
+   * @param text text translations manager getter / геттер менеджера переводов текста
    */
   constructor(
-    protected readonly props: InputFileItemPropsBasic,
-    protected readonly event: InputFileItemEvent,
-    protected readonly text: TextInclude
+    protected readonly props: Readonly<InputFileItemPropsBasic>,
+    protected readonly event: () => InputFileItemEvent,
+    protected readonly text: () => TextInclude
   ) {
   }
 
@@ -37,7 +37,7 @@ export class InputFileItemButton {
    * @returns button configuration object / объект конфигурации кнопки
    */
   get crop(): ConstrBind<ButtonProps> {
-    return this.getButton(this.text.crop, this.props.iconCrop)
+    return this.getButton(this.text().crop, this.props.iconCrop)
   }
 
   /**
@@ -48,9 +48,9 @@ export class InputFileItemButton {
    */
   get delete(): ConstrBind<ButtonProps> {
     return this.getButton(
-      this.text.delete,
+      this.text().delete,
       this.props.iconDelete,
-      this.props.confirmDelete === false ? this.event.onDelete : undefined
+      this.props.confirmDelete === false ? this.event().onDelete : undefined
     )
   }
 
@@ -62,9 +62,9 @@ export class InputFileItemButton {
    */
   get retry(): ConstrBind<ButtonProps> {
     return this.getButton(
-      this.text.retry,
+      this.text().retry,
       this.props.iconRetry,
-      this.event.onRetry
+      this.event().onRetry
     )
   }
 
@@ -80,7 +80,7 @@ export class InputFileItemButton {
   protected getButton(
     label?: string,
     icon?: ButtonProps['icon'],
-    onClick?: (event?: MouseEvent) => void
+    onClick?: (event?: Event) => void
   ): ConstrBind<ButtonProps> {
     const item: ConstrBind<ButtonProps> = {
       title: label,

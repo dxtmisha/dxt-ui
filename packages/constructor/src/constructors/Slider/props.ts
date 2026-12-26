@@ -32,6 +32,12 @@ export type SliderPropsBasic = ModelProps<SliderValueProp, SliderValueType>
   & {
     /** Accessible name of the thumb; in range mode it is followed by the minimum or maximum text / Доступное имя ползунка; в режиме диапазона после него идёт текст минимума или максимума */
     ariaLabel?: string
+    /** ID of the element labelling the thumb / ID элемента, подписывающего ползунок */
+    ariaLabelledby?: string
+    /** ID of the element describing the thumb / ID элемента, описывающего ползунок */
+    ariaDescribedby?: string
+    /** Marks the thumb value as invalid / Отмечает значение ползунка как некорректное */
+    ariaInvalid?: boolean
 
     /** Name of input field / Название поля ввода */
     name?: string

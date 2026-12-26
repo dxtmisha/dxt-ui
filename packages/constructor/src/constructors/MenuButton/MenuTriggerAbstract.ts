@@ -1,4 +1,4 @@
-import { ref, type Ref } from 'vue'
+import { shallowRef, type Ref } from 'vue'
 import type { ConstrEmit, ConstrItems, DesignComp, DesignName } from '@dxtmisha/functional'
 
 import { FieldElementInclude } from '../../classes/Field/FieldElementInclude'
@@ -19,7 +19,7 @@ export abstract class MenuTriggerAbstract<
   CONSTRUCTORS extends SelectAbstractConstructors & Record<string, new (...parameters: never[]) => unknown>
 > extends SelectAbstract<HTMLElement, COMP, FieldBasicEmits, SLOTS, P, CONSTRUCTORS> {
   /** Trigger element reference used for keyboard focus / Ссылка на элемент-триггер для фокусировки с клавиатуры */
-  readonly triggerElement: Ref<FieldElementInput> = ref(undefined)
+  readonly triggerElement: Ref<FieldElementInput> = shallowRef(undefined)
 
   /** Complete dependency map / Полная карта зависимостей */
   protected override readonly constructorItems: ConstrItems<CONSTRUCTORS>

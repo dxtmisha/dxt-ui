@@ -5,6 +5,7 @@ import {
   type ConstrItems,
   type DesignComp,
   type DesignName,
+  getObjectNoUndefined,
   type SortDir
 } from '@dxtmisha/functional'
 
@@ -169,15 +170,19 @@ export class TableHeaderItem extends TableItemAbstract<
 
   /**
    * Computed HTML attributes and bindings for the main element.
+   * Omits undefined keys so mergeProps cannot overwrite external attributes,
+   * and attaches `scope` only for native `<th>` elements.
    *
    * Вычисляемые HTML-атрибуты и привязки для главного элемента.
+   * Исключает undefined-ключи, чтобы mergeProps не перезаписывал внешние атрибуты,
+   * и добавляет `scope` только для нативных элементов `<th>`.
    * @returns HTML attributes and bindings object / объект HTML-атрибутов и привязок
    */
   override get binds(): ConstrBind {
-    return {
+    return getObjectNoUndefined({
       ...super.binds,
-      scope: this.props.scope
-    }
+      scope: this.tag === 'th' ? this.props.scope : undefined
+    })
   }
 
   /**
@@ -191,16 +196,31 @@ export class TableHeaderItem extends TableItemAbstract<
   }
 
   /**
-   * Returns data for the tooltip control button.
+   * Returns data for the interactive tooltip control button.
+   * Enables keyboard focusability, button role, and accessible name fallback
+   * via explicit tooltip/label props, rendered label slot (`aria-labelledby`), or column index.
    *
-   * Возвращает данные для кнопки управления подсказкой.
+   * Возвращает данные для интерактивной кнопки управления подсказкой.
+   * Включает доступность с клавиатуры, роль кнопки и резервное доступное имя
+   * через явные пропсы подсказки/метки, отрендеренный слот метки (`aria-labelledby`) или индекс колонки.
    * @returns tooltip control button binding object / объект привязки кнопки управления подсказкой
    */
   get tooltipControlBind(): ConstrBind<IconPropsBasic> {
-    return {
+    const label = this.props.tooltipLabel?.trim()
+      || this.props.tooltipDescription?.trim()
+      || (this.props.label !== undefined ? String(this.props.label).trim() : '')
+    const hasSlotLabel = !label && this.callInstanceBoolean('label', item => item.is)
+    const fallbackIndex = !label && !hasSlotLabel && this.props.index !== undefined
+      ? String(this.props.index).trim()
+      : ''
+
+    return getObjectNoUndefined({
       'class': this.naming.getSubClass('tooltip'),
       'icon': this.props.iconTooltip || 'help-circle',
+      'dynamic': true,
+      'ariaLabel': (label || fallbackIndex) || undefined,
+      'aria-labelledby': hasSlotLabel ? this.i('label').id : undefined,
       'data-event-type': 'tooltip'
-    }
+    })
   }
 }

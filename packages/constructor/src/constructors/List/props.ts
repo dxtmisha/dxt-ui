@@ -7,7 +7,7 @@ import type {
 
 import type { RoleType } from '../../types/roleTypes'
 import type { AriaMultiselectablePropsInclude, AriaRolePropsInclude } from '../../types/ariaTypes'
-import type { TextNotFoundPropsInclude } from '../../types/textTypes'
+import type { TextNotFoundPropsInclude, TextSearchPropsInclude } from '../../types/textTypes'
 
 import type { IconPropsBasic, IconValue } from '../Icon'
 import type { ListItemLazyPropsInclude, ListItemPropsBasic } from '../ListItem'
@@ -27,6 +27,7 @@ export type ListPropsBasic<
 > = AriaRolePropsInclude
   & AriaMultiselectablePropsInclude
   & TextNotFoundPropsInclude
+  & TextSearchPropsInclude
   & ListItemLazyPropsInclude
   & {
     /** Status/ Статус */

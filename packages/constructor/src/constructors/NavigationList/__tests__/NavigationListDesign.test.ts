@@ -90,6 +90,11 @@ class InspectableNavigationListDesign extends NavigationListDesign<
   get logicInstance() {
     return this.item
   }
+
+  /** Exposes initialized classes / Возвращает инициализированные классы */
+  get initializedClasses() {
+    return this.initClasses()
+  }
 }
 
 class CustomNavigationList extends NavigationList {}
@@ -174,19 +179,36 @@ describe('NavigationListDesign', () => {
     expect(design).toBeInstanceOf(NavigationListDesign)
     expect(design).toBeInstanceOf(ListDesign)
     expect(design.logicInstance).toBeInstanceOf(NavigationList)
+    expect(design.initializedClasses).toMatchObject({
+      space: 'd1-navigationList__space',
+      line: 'd1-navigationList__line',
+      subtitle: 'd1-navigationList__subtitle',
+      html: 'd1-navigationList__html',
+      management: 'd1-navigationList__management',
+      group: 'd1-navigationList__group',
+      menu: 'd1-navigationList__menu',
+      filterInput: 'd1-navigationList__filterInput',
+      none: 'd1-navigationList__none'
+    })
 
     expect(root.classList.contains('external-nav-list')).toBe(true)
-    expect(root.getAttribute('aria-multiselectable')).toBe('true')
+    const listbox = root.querySelector('[role="listbox"]') as HTMLElement
+    expect(root.getAttribute('aria-multiselectable')).toBeNull()
+    expect(root.getAttribute('aria-orientation')).toBeNull()
+    expect(listbox.getAttribute('aria-multiselectable')).toBe('true')
+    expect(listbox.getAttribute('aria-orientation')).toBe('horizontal')
     expect(root.getAttribute('tabindex')).toBe('0')
+    expect(exposed.elementHtml?.value).toBe(root)
     root.dispatchEvent(new FocusEvent('focus'))
     expect(onExternalFocus).toHaveBeenCalledTimes(1)
 
     expect(host.querySelector('.mock-nav-search')).not.toBeNull()
+    expect(listbox.contains(host.querySelector('.mock-nav-search'))).toBe(false)
     expect(host.querySelectorAll('.mock-nav-item')).toHaveLength(5)
     expect(host.querySelector('.mock-nav-group')).not.toBeNull()
     expect(host.querySelector('.mock-nav-menu')?.getAttribute('data-menu-axis')).toBe('y')
-    expect(host.querySelector('.d1-navigationList__space')?.getAttribute('role')).toBe('separator')
-    expect(host.querySelector('.d1-navigationList__line')?.getAttribute('role')).toBe('separator')
+    expect(host.querySelector('.d1-navigationList__space')?.getAttribute('role')).toBe('presentation')
+    expect(host.querySelector('.d1-navigationList__line')?.getAttribute('role')).toBe('presentation')
     expect(host.querySelector('.d1-navigationList__subtitle')?.textContent).toBe('Section')
     expect(host.querySelector('.d1-navigationList__html .slot-content')?.textContent).toBe('Custom Navigation Slot')
     expect(host.querySelector('.d1-navigationList__html strong.raw-html')).not.toBeNull()

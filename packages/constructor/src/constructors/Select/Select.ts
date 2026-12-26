@@ -1,11 +1,13 @@
-import type { Ref } from 'vue'
-import type { ConstrEmit, ConstrItems, DesignComp, DesignName } from '@dxtmisha/functional'
+import { ref, type Ref } from 'vue'
+import { type ConstrBind, type ConstrEmit, type ConstrItems, type DesignComp, type DesignName, isFunction } from '@dxtmisha/functional'
 
 import { FieldInclude } from '../Field'
+import type { MenuProps } from '../Menu'
 
 import { SelectAbstract, type SelectAbstractConstructors } from './SelectAbstract'
 import { SelectInput } from './SelectInput'
 
+import type { EventClickValue } from '../../types/eventClickTypes'
 import type { SelectProps } from './props'
 import type { SelectComponents, SelectEmits, SelectSlots } from './types'
 
@@ -36,6 +38,9 @@ export class Select extends SelectAbstract<
   SelectProps,
   SelectConstructors
 > {
+  /** Active filter query typed in editValue mode / Активный поисковый запрос, введённый в режиме editValue */
+  protected readonly searchQuery = ref<string | undefined>(undefined)
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<SelectConstructors> = {
     ...this.getSharedItems(this.emits),
@@ -48,7 +53,8 @@ export class Select extends SelectAbstract<
         () => ({
           iconTrailing: this.iconTrailing,
           maxlength: this.props.max,
-          cancel: this.props.cancel ?? (this.props.multiple ? 'auto' : 'none')
+          cancel: this.props.cancel ?? (this.props.multiple ? 'auto' : 'none'),
+          spaceValue: this.getSpaceValue()
         }),
         undefined,
         () => this.i('value'),
@@ -105,11 +111,59 @@ export class Select extends SelectAbstract<
   }
 
   /**
-   * Handles user input on the combobox input to open the dropdown menu.
+   * Handles user input on the combobox input to filter options in editValue mode and open the dropdown menu.
    *
-   * Обрабатывает пользовательский ввод в поле combobox для открытия выпадающего меню.
+   * Обрабатывает пользовательский ввод в поле combobox для фильтрации опций в режиме editValue и открытия выпадающего меню.
+   * @param event input event / событие ввода
    */
-  readonly onInputValue = (): void => {
-    this.i('menu').getElement()?.toOpen()
+  readonly onInputValue = (event?: Event): void => {
+    if (this.i('event').isEnabled()) {
+      if (this.i('input').isEdit() && this.props.filterMode) {
+        this.searchQuery.value = (event?.target as HTMLInputElement | null)?.value
+      }
+
+      this.i('menu').getElement()?.toOpen()
+    }
+  }
+
+  /**
+   * Extends shared menu properties with live combobox filter highlighting and query reset after option selection.
+   *
+   * Дополняет общие свойства меню подсветкой/фильтрацией ввода combobox и сбросом запроса после выбора опции.
+   * @returns extra menu properties / дополнительные свойства меню
+   */
+  protected override getMenuExtra(): Partial<ConstrBind<MenuProps>> {
+    const extra = super.getMenuExtra()
+    const isEditFilter = this.i('input').isEdit() && Boolean(this.props.filterMode)
+
+    return {
+      ...extra,
+      ...(isEditFilter && this.searchQuery.value !== undefined
+        ? { highlight: this.searchQuery.value }
+        : {}),
+      onClick: (event: MouseEvent, options?: EventClickValue) => {
+        this.searchQuery.value = undefined
+        this.i('event').onSelect(event, options)
+      }
+    }
+  }
+
+  /**
+   * Resolves the selected option display label for the Field scoreboard spacer when single-select mode is active.
+   *
+   * Возвращает отображаемую метку выбранной опции для распорки scoreboard поля в режиме одиночного выбора.
+   * @returns display label string or undefined / строка отображаемой метки или undefined
+   */
+  protected getSpaceValue(): string | undefined {
+    if (this.props.multiple) {
+      return undefined
+    }
+
+    const menuElement = this.i('menu').getElement()
+    const selectedName = menuElement && isFunction(menuElement.getSelectedNames)
+      ? menuElement.getSelectedNames()?.[0]
+      : undefined
+
+    return selectedName !== undefined ? String(selectedName) : undefined
   }
 }

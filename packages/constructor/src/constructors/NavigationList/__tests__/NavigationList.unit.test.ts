@@ -127,7 +127,6 @@ describe('NavigationList (Unit / Logic Orchestrator)', () => {
 
       expect(item.aria).toEqual({
         'role': 'menu',
-        'aria-multiselectable': 'true',
         'aria-disabled': 'true'
       })
       expect(item.binds.tabindex).toBeUndefined()
@@ -148,11 +147,81 @@ describe('NavigationList (Unit / Logic Orchestrator)', () => {
       props.disabled = false
       props.ariaMultiselectable = false
       expect(item.aria).toEqual({
-        'role': 'menu',
-        'aria-multiselectable': 'false'
+        role: 'menu'
       })
       expect(item.binds.tabindex).toBe(0)
       expect(item.getItem(item.list[0]!).disabled).toBe(false)
+      expect(item.getItemDisabled(item.list[0]!)).toBe(false)
+    })
+
+    scope.stop()
+  })
+
+  it('sets aria-orientation="horizontal" when axis="x" for listbox, menu, and menubar roles', () => {
+    ServerStorage.init(() => ({}))
+    const scope = effectScope()
+    const element = ref<HTMLElement>()
+    const props = reactive<NavigationListProps>({
+      ...defaultsNavigationList,
+      axis: 'x',
+      role: 'listbox',
+      list: [{ value: 'home', label: 'Home' }]
+    })
+
+    scope.run(() => {
+      const item = new InspectableNavigationList(props, element, naming)
+
+      expect(item.aria).toEqual({
+        'role': 'listbox',
+        'aria-orientation': 'horizontal'
+      })
+      expect(item.binds['aria-orientation']).toBe('horizontal')
+
+      props.role = 'menu'
+      expect(item.aria['aria-orientation']).toBe('horizontal')
+
+      props.role = 'menubar'
+      expect(item.aria['aria-orientation']).toBe('horizontal')
+
+      props.role = 'navigation'
+      expect(item.aria['aria-orientation']).toBeUndefined()
+
+      props.role = 'listbox'
+      props.axis = 'y'
+      expect(item.aria['aria-orientation']).toBeUndefined()
+    })
+
+    scope.stop()
+  })
+
+  it('handles falsy boundaries for tabindex, selected, and item disabled state', () => {
+    ServerStorage.init(() => ({}))
+    const scope = effectScope()
+    const element = ref<HTMLElement>()
+    const props = reactive<NavigationListProps>({
+      ...defaultsNavigationList,
+      tabindex: 0,
+      selected: '',
+      list: [
+        { index: 'empty', value: '', label: 'Empty' },
+        { index: 'zero', value: 0, label: 'Zero' },
+        { index: 'false', value: false, label: 'False' }
+      ]
+    })
+
+    scope.run(() => {
+      const item = new InspectableNavigationList(props, element, naming)
+
+      expect(item.binds.tabindex).toBe(0)
+      expect(item.getItemDisabled({ index: 'plain', label: 'Plain', type: 'item', value: 'plain' })).toBe(false)
+      expect(item.getItemDisabled({ disabled: true, index: 'locked', label: 'Locked', type: 'item', value: 'locked' })).toBe(true)
+
+      props.tabindex = -1
+      expect(item.binds.tabindex).toBe(-1)
+
+      props.disabled = true
+      expect(item.binds.tabindex).toBeUndefined()
+      expect(item.getItemDisabled({ index: 'plain', label: 'Plain', type: 'item', value: 'plain' })).toBe(true)
     })
 
     scope.stop()

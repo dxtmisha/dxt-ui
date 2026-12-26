@@ -1,5 +1,6 @@
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 
+import type { ComponentIncludeExposeItem } from '../../types/componentInclude'
 import type { NavigationListPropsInclude } from './basicTypes'
 import type { NavigationListProps } from './props'
 import type { NavigationListExpose, NavigationListSlots } from './types'
@@ -20,8 +21,16 @@ export class NavigationListInclude<
     NavigationListExpose,
     NavigationListSlots
   > {
+  /** List of methods to expose from the sub-component / Список методов для экспорта из субкомпонента */
+  protected override readonly exposeItems: readonly ComponentIncludeExposeItem[] = [
+    { name: 'isSelected', type: 'boolean' },
+    { name: 'getSelectedList' },
+    { name: 'getSelectedNames' },
+    { name: 'getSelectedValues' }
+  ]
+
   /** Component sub-name / Дополнительное имя компонента */
-  protected readonly name = 'navigationList'
+  protected override readonly name = 'navigationList'
   /** Property name containing raw attributes / Имя свойства, содержащего сырые атрибуты */
-  protected readonly propsAttrsName = 'navigationListAttrs'
+  protected override readonly propsAttrsName = 'navigationListAttrs'
 }

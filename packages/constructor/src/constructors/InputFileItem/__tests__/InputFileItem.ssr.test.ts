@@ -1,8 +1,11 @@
 /** @vitest-environment node */
-import { describe, it, expect } from 'vitest'
-import { computed, createSSRApp, defineComponent, h } from 'vue'
+import './testWarnings'
+import { describe, it, expect, beforeEach } from 'vitest'
+import { computed, createSSRApp, defineComponent, effectScope, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
+import { DesignName, ServerStorage } from '@dxtmisha/functional'
 
+import { InputFileItem } from '../InputFileItem'
 import { InputFileItemDesign } from '../InputFileItemDesign'
 import type { InputFileItemProps } from '../props'
 import type {
@@ -14,7 +17,7 @@ import type {
 const SsrButton = defineComponent({
   props: { title: { type: String, default: undefined } },
   setup(props) {
-    return () => h('button', { type: 'button' }, props.title)
+    return () => h('button', { 'type': 'button', 'aria-label': props.title }, props.title)
   }
 })
 
@@ -26,7 +29,7 @@ const SsrDialog = defineComponent({
 
 const SsrIcon = defineComponent({
   setup() {
-    return () => h('span', { class: 'd1-icon' })
+    return () => h('span', { 'class': 'd1-icon', 'aria-hidden': 'true' })
   }
 })
 
@@ -50,16 +53,74 @@ const SsrProgress = defineComponent({
 })
 
 describe('InputFileItem (SSR)', () => {
-  it('should render valid SSR HTML across list appearance, skeleton, and uploading status', async () => {
-    const SsrComponent = defineComponent({
+  beforeEach(() => {
+    const storage: Record<string, unknown> = {}
+    ServerStorage.init(() => storage)
+  })
+
+  it('executes in Node runtime without browser globals', () => {
+    expect(typeof window).toBe('undefined')
+    expect(typeof document).toBe('undefined')
+
+    const scope = effectScope()
+    let instance!: InputFileItem
+
+    scope.run(() => {
+      instance = new InputFileItem(
+        {
+          appearance: 'list',
+          status: 'idle',
+          value: { name: 'ssr.pdf', size: 2048 }
+        },
+        { value: undefined } as never,
+        new DesignName('d1.inputFileItem')
+      )
+    })
+
+    expect(instance.expose.getStatus()).toBe('idle')
+    expect(instance.aria).toEqual({ 'aria-busy': 'false' })
+    scope.stop()
+  })
+
+  it.each([
+    {
+      name: 'list uploading with skeleton',
       props: {
-        appearance: { type: String, default: 'list' },
-        status: { type: String, default: 'uploading' },
-        isSkeleton: { type: Boolean, default: true },
-        disabled: { type: Boolean, default: false },
-        value: { type: Object, default: () => ({ name: 'archive.zip', size: 1048576 }) }
+        appearance: 'list',
+        status: 'uploading',
+        loading: false,
+        isSkeleton: true,
+        value: { name: 'archive.zip', size: 1048576 }
       },
-      setup(props, { expose }) {
+      expected: ['d1-inputFileItem', 'd1-skeleton__background', 'aria-busy="true"', 'archive.zip', 'd1-progress'],
+      unexpected: ['aria-disabled="true"']
+    },
+    {
+      name: 'compact uploaded',
+      props: {
+        appearance: 'compact',
+        status: 'uploaded',
+        iconSuccess: 'check_circle',
+        value: { name: 'photo.png', size: 512000 }
+      },
+      expected: ['d1-inputFileItem', 'photo.png', 'd1-icon', 'aria-busy="false"'],
+      unexpected: ['d1-progress']
+    },
+    {
+      name: 'tile error readonly disabled',
+      props: {
+        appearance: 'tile',
+        status: 'error',
+        readonly: true,
+        disabled: true,
+        value: { name: 'failed.jpg', size: 4096, thumbnail: 'https://example.com/failed.jpg' }
+      },
+      expected: ['d1-inputFileItem', 'aria-disabled="true"', 'd1-image'],
+      unexpected: ['d1-inputFileItem__actions']
+    }
+  ])('renders valid SSR HTML for $name', async ({ props, expected, unexpected }) => {
+    const SsrComponent = defineComponent({
+      setup(_componentProps, { expose }) {
         const design = new InputFileItemDesign<
           InputFileItemComponents,
           InputFileItemExpose,
@@ -99,11 +160,12 @@ describe('InputFileItem (SSR)', () => {
 
     const html = await renderToString(createSSRApp({ render: () => h(SsrComponent) }))
 
-    expect(html).toContain('d1-inputFileItem')
-    expect(html).toContain('d1-skeleton__background')
-    expect(html).toContain('aria-busy="true"')
-    expect(html).not.toContain('aria-disabled="true"')
-    expect(html).toContain('archive.zip')
-    expect(html).toContain('d1-progress')
+    for (const token of expected) {
+      expect(html).toContain(token)
+    }
+
+    for (const token of unexpected) {
+      expect(html).not.toContain(token)
+    }
   })
 })
