@@ -12,7 +12,8 @@
   // :style [!] System label / Системная метка
   & {
     &__picker {
-      margin: 0 auto;
+      @include ui.width(#{var(--d1-ref-spacing-80)});
+      max-width: 100%;
     }
   }
   // :style [!] System label / Системная метка

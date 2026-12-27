@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, reactive, ref } from 'vue'
 
 import { ModelValueInclude } from '../../../classes/ModelValueInclude'
+import type { ClockInputInclude } from '../../ClockInput/ClockInputInclude'
 import { ClockPeriodType } from '../../ClockPeriod/basicTypes'
 import { TimePickerLimits } from '../TimePickerLimits'
 import { TimePickerState } from '../TimePickerState'
@@ -17,19 +18,21 @@ describe('TimePickerState', () => {
   const create = (initial: TimePickerProps = {}) => {
     const props = reactive<TimePickerProps>({ ...initial })
     const emits = vi.fn()
+    const reset = vi.fn()
+    const clockInput = { expose: { reset } } as unknown as ClockInputInclude
     scope = effectScope()
 
     const { state, model } = scope.run(() => {
       const model = new ModelValueInclude<string>('value', emits, undefined, ref(props.value))
       const limits = new TimePickerLimits(props)
-      const state = new TimePickerState(props, () => limits, () => model, emits)
+      const state = new TimePickerState(props, () => clockInput, () => limits, () => model, emits)
 
       return { state, model }
     })!
 
     const getEvents = (name: string) => emits.mock.calls.filter(call => call[0] === name)
 
-    return { props, state, model, emits, getEvents }
+    return { props, state, model, emits, reset, getEvents }
   }
 
   it('should start empty without a value, so nothing can be confirmed', () => {
@@ -84,35 +87,42 @@ describe('TimePickerState', () => {
   it('should not clamp typed values but mark them invalid', () => {
     const { state } = create({ value: '12:00', min: '09:30' })
 
-    state.setText('hour', '08', true)
+    state.applyInput({ hour: 8, minute: 0 })
 
     expect(state.value).toBe('08:00')
     expect(state.isValid()).toBe(false)
   })
 
-  it('should keep an incorrect typed text and block confirmation', () => {
+  it('should block confirmation while the typed text is incorrect', () => {
     const { state } = create({ value: '12:00' })
 
-    expect(state.setText('hour', '99', true)).toBe(false)
-    expect(state.inputText.value.hour).toBe('99')
-    expect(state.isTextIncorrect('hour')).toBe(true)
+    state.setTextCorrect(false)
     expect(state.isValid()).toBe(false)
 
-    state.completeText('hour')
-    expect(state.inputText.value.hour).toBe('99')
+    state.setTextCorrect(true)
+    expect(state.isValid()).toBe(true)
   })
 
-  it('should allow a single digit to be extended and normalize it on completion', () => {
-    const { state } = create({ value: '12:00' })
+  it('should take the typed units and emit input only when the value changes', () => {
+    const { state, getEvents } = create()
 
-    state.setText('minute', '5', true)
+    state.applyInput({ minute: 30, value: undefined })
+    expect(state.value).toBeUndefined()
+    expect(getEvents('input')).toHaveLength(0)
 
-    expect(state.value).toBe('12:05')
-    expect(state.inputText.value.minute).toBe('5')
+    state.applyInput({ hour: 8, minute: 30, value: '08:30' })
+    expect(state.value).toBe('08:30')
+    expect(getEvents('input').map(call => call[2])).toEqual(['08:30'])
+  })
+
+  it('should drop the typed text on cancel', () => {
+    const { state, reset } = create({ value: '12:00' })
+
+    state.setTextCorrect(false)
+    state.cancel()
+
+    expect(reset).toHaveBeenCalledTimes(1)
     expect(state.isValid()).toBe(true)
-
-    state.completeText('minute')
-    expect(state.inputText.value.minute).toBeUndefined()
   })
 
   it('should commit on confirm and restore the committed value on cancel', () => {
@@ -134,7 +144,7 @@ describe('TimePickerState', () => {
     const { state, getEvents } = create({ value: '10:00', [flag]: true })
 
     state.setDialValue(11, true)
-    state.setText('hour', '11', true)
+    state.applyInput({ hour: 11, minute: 0 })
     state.setPeriod(ClockPeriodType.pm)
     state.confirm()
 

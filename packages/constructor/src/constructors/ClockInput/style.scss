@@ -1,0 +1,66 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinClockInput {
+  // Hours stay on the left in right-to-left languages
+  display: flex;
+  align-items: flex-start;
+  direction: ltr;
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__segment {
+    box-sizing: border-box;
+    border-width: 0;
+    text-align: center;
+    background-color: transparent;
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    @include ui.disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  &__separator {
+    @include ui.flexCenter;
+    @include ui.textSelectNone;
+    align-self: stretch;
+  }
+
+  &__caption {
+    @include ui.textSelectNone;
+  }
+
+  @include ui.readonly {
+    @include ui.subclass('segment') {
+      cursor: default;
+    }
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaForcedColors {
+      @include ui.subclass('segment') {
+        border-width: 1px;
+        border-style: solid;
+        border-color: ButtonText;
+
+        &[aria-pressed="true"],
+        &:focus {
+          border-color: Highlight;
+          outline-style: solid;
+          outline-width: 2px;
+          outline-color: Highlight;
+        }
+      }
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
+  }
+}

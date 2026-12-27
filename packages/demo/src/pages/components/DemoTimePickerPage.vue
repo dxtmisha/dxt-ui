@@ -127,3 +127,9 @@ const record = (name: string, payload?: unknown): void => {
     </D1Section>
   </D1Page>
 </template>
+
+<style lang="scss" scoped>
+:deep(.d1-timePicker--orientation--vertical) {
+  max-width: 360px;
+}
+</style>

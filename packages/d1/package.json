@@ -725,6 +725,34 @@
     "./D1Gallery": {
       "types": "./dist/library/D1Gallery.d.ts",
       "default": "./dist/library/D1Gallery.js"
+    },
+    "./D1ClockInput": {
+      "types": "./dist/library/D1ClockInput.d.ts",
+      "default": "./dist/library/D1ClockInput.js"
+    },
+    "./D1CalendarEvent": {
+      "types": "./dist/library/D1CalendarEvent.d.ts",
+      "default": "./dist/library/D1CalendarEvent.js"
+    },
+    "./D1CalendarBoardMonth": {
+      "types": "./dist/library/D1CalendarBoardMonth.d.ts",
+      "default": "./dist/library/D1CalendarBoardMonth.js"
+    },
+    "./D1CalendarBoardTimeline": {
+      "types": "./dist/library/D1CalendarBoardTimeline.d.ts",
+      "default": "./dist/library/D1CalendarBoardTimeline.js"
+    },
+    "./D1CalendarBoardYear": {
+      "types": "./dist/library/D1CalendarBoardYear.d.ts",
+      "default": "./dist/library/D1CalendarBoardYear.js"
+    },
+    "./D1CalendarBoard": {
+      "types": "./dist/library/D1CalendarBoard.d.ts",
+      "default": "./dist/library/D1CalendarBoard.js"
+    },
+    "./D1CalendarBoardViews": {
+      "types": "./dist/library/D1CalendarBoardViews.d.ts",
+      "default": "./dist/library/D1CalendarBoardViews.js"
     }
   },
   "buildOptions": {

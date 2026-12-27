@@ -3,6 +3,7 @@ export type TextValue = string | (() => string) | undefined
 
 /** List of available text indexes / Список доступных индексов текста */
 export type TextIndex = 'actions'
+  | 'allDay'
   | 'am'
   | 'breadcrumb'
   | 'calendar'
@@ -18,6 +19,7 @@ export type TextIndex = 'actions'
   | 'copiedClipboard'
   | 'copy'
   | 'crop'
+  | 'day'
   | 'decrement'
   | 'delete'
   | 'deleteConfirm'
@@ -42,11 +44,14 @@ export type TextIndex = 'actions'
   | 'max'
   | 'min'
   | 'minute'
+  | 'month'
   | 'more'
+  | 'moreEvents'
   | 'morePrev'
   | 'navigation'
   | 'next'
   | 'nextMonth'
+  | 'noEvents'
   | 'notFound'
   | 'notifications'
   | 'ok'
@@ -75,6 +80,8 @@ export type TextIndex = 'actions'
   | 'thumbnails'
   | 'today'
   | 'uploadSuccess'
+  | 'week'
+  | 'year'
   | 'zoomArea'
   | 'zoomIn'
   | 'zoomOut'
@@ -88,6 +95,12 @@ export type TextList = Record<TextIndex, TextValue>
 export type TextActionsPropsInclude = {
   /** Actions text/ Текст действий */
   textActions?: TextValue
+}
+
+/** Interface for including all-day text/ Интерфейс для включения текста "весь день" */
+export type TextAllDayPropsInclude = {
+  /** All day text/ Текст "весь день" */
+  textAllDay?: TextValue
 }
 
 /** Interface for including AM text/ Интерфейс для включения текста AM */
@@ -181,6 +194,12 @@ export type TextCopyPropsInclude = {
 export type TextCropPropsInclude = {
   /** Crop text/ Текст кадрирования */
   textCrop?: TextValue
+}
+
+/** Interface for including day text/ Интерфейс для включения текста "день" */
+export type TextDayPropsInclude = {
+  /** Day text/ Текст "день" */
+  textDay?: TextValue
 }
 
 /** Interface for including decrement text/ Интерфейс для включения текста уменьшения */
@@ -327,10 +346,22 @@ export type TextMinutePropsInclude = {
   textMinute?: TextValue
 }
 
+/** Interface for including month text/ Интерфейс для включения текста "месяц" */
+export type TextMonthPropsInclude = {
+  /** Month text/ Текст "месяц" */
+  textMonth?: TextValue
+}
+
 /** Interface for including more text/ Интерфейс для включения текста "показать еще" */
 export type TextMorePropsInclude = {
   /** More text/ Текст "показать еще" */
   textMore?: TextValue
+}
+
+/** Interface for including more events overflow text/ Интерфейс для включения текста переполнения событий */
+export type TextMoreEventsPropsInclude = {
+  /** More events text template with [count] placeholder/ Шаблон текста переполнения событий с подстановкой [count] */
+  textMoreEvents?: TextValue
 }
 
 /** Interface for including more previous text/ Интерфейс для включения текста "показать предыдущие" */
@@ -355,6 +386,12 @@ export type TextNextPropsInclude = {
 export type TextNextMonthPropsInclude = {
   /** Next month text / Текст следующего месяца */
   textNextMonth?: TextValue
+}
+
+/** Interface for including no events text / Интерфейс для включения текста "нет событий" */
+export type TextNoEventsPropsInclude = {
+  /** No events text / Текст "нет событий" */
+  textNoEvents?: TextValue
 }
 
 /** Interface for including not found text/ Интерфейс для включения текста «ничего не найдено» */
@@ -525,6 +562,18 @@ export type TextUploadSuccessPropsInclude = {
   textUploadSuccess?: TextValue
 }
 
+/** Interface for including week text/ Интерфейс для включения текста "неделя" */
+export type TextWeekPropsInclude = {
+  /** Week text/ Текст "неделя" */
+  textWeek?: TextValue
+}
+
+/** Interface for including year text/ Интерфейс для включения текста "год" */
+export type TextYearPropsInclude = {
+  /** Year text/ Текст "год" */
+  textYear?: TextValue
+}
+
 /** Interface for including zoomable area text/ Интерфейс для включения текста масштабируемой области */
 export type TextZoomAreaPropsInclude = {
   /** Zoomable area text/ Текст масштабируемой области */
@@ -551,6 +600,7 @@ export type TextZoomResetPropsInclude = {
 
 /** Type for including all text properties/ Тип для включения всех текстовых свойств */
 export type TextAllPropsInclude = TextActionsPropsInclude
+  & TextAllDayPropsInclude
   & TextAmPropsInclude
   & TextBreadcrumbPropsInclude
   & TextCalendarPropsInclude
@@ -566,6 +616,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextCopiedClipboardPropsInclude
   & TextCopyPropsInclude
   & TextCropPropsInclude
+  & TextDayPropsInclude
   & TextDecrementPropsInclude
   & TextDeletePropsInclude
   & TextDeleteConfirmPropsInclude
@@ -590,11 +641,14 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextMaxPropsInclude
   & TextMinPropsInclude
   & TextMinutePropsInclude
+  & TextMonthPropsInclude
   & TextMorePropsInclude
+  & TextMoreEventsPropsInclude
   & TextMorePrevPropsInclude
   & TextNavigationPropsInclude
   & TextNextPropsInclude
   & TextNextMonthPropsInclude
+  & TextNoEventsPropsInclude
   & TextNotFoundPropsInclude
   & TextNotificationsPropsInclude
   & TextOkPropsInclude
@@ -623,6 +677,8 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextThumbnailsPropsInclude
   & TextTodayPropsInclude
   & TextUploadSuccessPropsInclude
+  & TextWeekPropsInclude
+  & TextYearPropsInclude
   & TextZoomAreaPropsInclude
   & TextZoomInPropsInclude
   & TextZoomOutPropsInclude

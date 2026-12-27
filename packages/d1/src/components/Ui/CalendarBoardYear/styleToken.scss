@@ -1,0 +1,66 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as CalendarBoardYear;
+
+@include ui.initDesignBasic('d1.calendarBoardYear') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include CalendarBoardYear.mixinCalendarBoardYear;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    padding: var(--d1-sys-spacing-md);
+    
+    &__grid {
+      gap: var(--d1-sys-spacing-md);
+    }
+    
+    &__month {
+      gap: var(--d1-sys-spacing-xs);
+      
+      padding: var(--d1-sys-spacing-md);
+      
+      border-radius: var(--d1-sys-rounded-xl);
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &__monthTitle {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.hover('.d1-calendarBoardYear') {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+    }
+    
+    &__dots {
+      gap: var(--d1-ref-spacing-2px);
+      
+      padding-bottom: var(--d1-sys-spacing-x);
+    }
+    
+    &__dot {
+      @include ui.width(#{var(--d1-ref-spacing-1)});
+      @include ui.height(#{var(--d1-ref-spacing-1)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `validity`
+
+Срабатывает, когда набранный текст становится некорректным, например `99` часов, и когда снова становится корректным.
+
+**Параметры:**
+- `isValid: boolean`
+
+<Source
+    code={`
+<template>
+  <ClockInput @validity="isValid => canSubmit = isValid" />
+</template>
+  `}
+    language="html"
+/>

@@ -7,6 +7,7 @@ import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordRese
 import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormStep } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStep'
 import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
+import { initCmsGlobal } from '../../../functions/initCms/initCmsGlobal'
 import { cmsComponentList } from '../../../media/components/cmsComponentList'
 import translateEn from '../../../media/translate/translate-en'
 
@@ -18,7 +19,12 @@ import CmsPasswordResetFormStepVerifyCode from './../subcomponents/CmsPasswordRe
 import CmsPasswordResetFormStepVerifySent from './../subcomponents/CmsPasswordResetFormStepVerifySent.vue'
 import CmsPasswordResetFormSubmitButton from './../subcomponents/CmsPasswordResetFormSubmitButton.vue'
 
+import { CmsGlobalKey } from '../../../types/cmsInitTypes'
 import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
+
+initCmsGlobal({
+  [CmsGlobalKey.passwordResetSms]: true
+})
 
 ComponentStorage.addList(cmsComponentList)
 Translate.addSyncByLocation({

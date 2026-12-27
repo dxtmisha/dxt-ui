@@ -1,0 +1,69 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/functional-basic/Classes/GlobalServer - Process-Wide Global Data'/>
+
+# GlobalServer Class
+
+A static utility class extending `Global` for storing and retrieving process-wide global data shared across all SSR requests. Unlike `Global`, it uses a single shared storage for the entire runtime process rather than per-request `ServerStorage` isolation.
+
+## Key Features
+
+- **Single shared storage on SSR** — Stores one process-wide configuration shared across all incoming SSR requests (independent of `ServerStorage`).
+- **One-time initialization** — Inherits `Global.add()`, storing the first non-empty set of own safe properties and ignoring subsequent writes.
+- **No public reset** — Storage is held in a private static field (`#item`) with no `reset()` method, preventing accidental runtime wipes.
+- **Static Access** — All methods are static, eliminating the need for instantiation (`new GlobalServer()`).
+
+## Basic Usage
+
+Since the class is static, its methods can be called directly.
+
+```typescript
+import { GlobalServer } from '@dxtmisha/functional-basic'
+
+// Set once on server startup
+GlobalServer.add({
+  appVersion: '1.0.0',
+  apiBaseUrl: 'https://api.myapp.com'
+})
+
+// Shared across all SSR requests
+console.log(GlobalServer.get<string>('appVersion')) // '1.0.0'
+```
+
+## Methods
+
+- `get<R = unknown>(name: string): R | undefined` — Returns the own value for the given key from the shared storage, or `undefined` if the key is missing.
+- `add(data: Record<string, unknown>): void` — Stores the first non-empty set of own enumerable properties, skipping `__proto__`, `constructor`, and `prototype`.
+
+## Shared SSR Scope
+
+`GlobalServer` intentionally bypasses `ServerStorage` so that server-level static configuration initialized once at startup is available to every request without re-initializing it per request.
+
+> **Security note:** Because the storage is shared across all SSR requests and users, store only public, user-independent configuration (such as app version, public endpoints, or build metadata). Never store per-user data, session tokens, cookies, or PII in `GlobalServer` — use `Global` or `ServerStorage` for request-isolated data.
+
+## Examples
+
+### Server Startup Initialization
+```typescript
+import { GlobalServer } from '@dxtmisha/functional-basic'
+
+// server.ts (executed once at process startup)
+GlobalServer.add({
+  environment: 'production',
+  publicApiUrl: 'https://api.example.com'
+})
+
+// Inside any SSR request handler
+const publicApiUrl = GlobalServer.get<string>('publicApiUrl')
+```
+
+### Using Alongside `Global`
+```typescript
+import { Global, GlobalServer } from '@dxtmisha/functional-basic'
+
+// Process-wide (shared across all requests)
+GlobalServer.add({ buildId: '2026.12.27' })
+
+// Request-scoped (isolated per SSR request via ServerStorage)
+Global.add({ tenantId: 'tenant-a' })
+```

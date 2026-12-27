@@ -18,6 +18,12 @@
 @forward "../constructors/Button/style";
 @forward "../constructors/ButtonGroup/style";
 @forward "../constructors/Calendar/style";
+@forward "../constructors/CalendarBoard/style";
+@forward "../constructors/CalendarBoardMonth/style";
+@forward "../constructors/CalendarBoardTimeline/style";
+@forward "../constructors/CalendarBoardViews/style";
+@forward "../constructors/CalendarBoardYear/style";
+@forward "../constructors/CalendarEvent/style";
 @forward "../constructors/CalendarItem/style";
 @forward "../constructors/CalendarMultiple/style";
 @forward "../constructors/CalendarSelect/style";
@@ -42,6 +48,7 @@
 @forward "../constructors/ChipGroup/style";
 @forward "../constructors/ClientOnly/style";
 @forward "../constructors/ClockDial/style";
+@forward "../constructors/ClockInput/style";
 @forward "../constructors/ClockPeriod/style";
 @forward "../constructors/Collage/style";
 @forward "../constructors/CollageBar/style";

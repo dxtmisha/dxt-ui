@@ -5,6 +5,7 @@ import { createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { ServerStorage } from '@dxtmisha/functional'
 
+import { ClockInput } from '../../ClockInput/__tests__/ClockInputComponent'
 import { TimePickerDesign } from '../TimePickerDesign'
 
 describe('TimePicker SSR', () => {
@@ -19,7 +20,9 @@ describe('TimePicker SSR', () => {
   const render = async (props: Record<string, unknown>) => {
     const TimePicker = defineComponent({
       setup() {
-        return new TimePickerDesign('d.timePicker', props as never).render()
+        return new TimePickerDesign('d.timePicker', props as never, {
+          components: { clockInput: ClockInput }
+        }).render()
       }
     })
 

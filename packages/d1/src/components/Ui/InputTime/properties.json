@@ -1,7 +1,8 @@
 {
   "main": "{d.inputTime}",
   "#picker": {
-    "margin": "0 auto"
+    "width": "{ref.spacing.80}",
+    "max-width": "100%"
   },
   "@@palette": "{palette}"
 }

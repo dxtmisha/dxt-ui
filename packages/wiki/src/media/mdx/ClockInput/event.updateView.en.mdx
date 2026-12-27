@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `update:view`
+
+Fires when another unit starts being edited: a field gets focus or a button is pressed.
+
+**Parameters:**
+- `view: 'hour' | 'minute' | 'second'`
+
+<Source
+    code={`
+<template>
+  <ClockInput v-model:view="view" mode="button" />
+</template>
+  `}
+    language="html"
+/>

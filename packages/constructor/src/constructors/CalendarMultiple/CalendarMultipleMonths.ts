@@ -349,12 +349,7 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
    * @returns shifted YYYY-MM-01 string / смещённая строка даты
    */
   protected shiftMonth(date: CalendarDateString, offset: number): CalendarDateString {
-    const [year, month] = CalendarDate.parseYearMonthDay(date)
-    const zeroBased = year * 12 + (month - 1) + offset
-    const targetYear = Math.floor(zeroBased / 12)
-    const targetMonth = zeroBased - targetYear * 12 + 1
-
-    return CalendarDate.formatIsoDate(targetYear, targetMonth, 1)
+    return CalendarDate.addMonths(date, offset)
   }
 
   /**
@@ -365,9 +360,7 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
    * @returns YYYY-MM-01 date string / строка даты YYYY-MM-01
    */
   protected toMonthStart(date: CalendarDateString): CalendarDateString {
-    const [year, month] = CalendarDate.parseYearMonthDay(date)
-
-    return CalendarDate.formatIsoDate(year, month, 1)
+    return CalendarDate.getMonthStart(date)
   }
 
   /**

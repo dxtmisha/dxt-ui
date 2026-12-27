@@ -78,7 +78,8 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 - **`D1InputImage`**: Image upload, resize, and crop input combining `D1Dropzone` and `D1ImageCrop`.
 - **`D1ClockDial`**: Interactive circular clock dial for picking hours, minutes, and seconds.
 - **`D1ClockPeriod`**: AM/PM period selector for 12-hour time pickers.
-- **`D1TimePicker`**: Time selection panel with hour/minute/second boxes, AM/PM switch, `D1ClockDial`, keyboard input mode, and confirm/cancel flow. Value is a `HH:mm` or `HH:mm:ss` string.
+- **`D1ClockInput`**: Time row with hours, minutes and optional seconds as numeric fields or unit buttons. Sizes `sm`, `md`, `lg` (default, as high as the AM/PM switch). Value is a `HH:mm` or `HH:mm:ss` string.
+- **`D1TimePicker`**: Time selection panel with a `D1ClockInput` time row, AM/PM switch, `D1ClockDial`, keyboard input mode, and confirm/cancel flow. Value is a `HH:mm` or `HH:mm:ss` string.
 - **`D1InputTime`**: Form time field with localized display, popup `D1Window` with `D1TimePicker`, native `required`/`min`/`max` validation, and a hidden canonical value.
 
 ---

@@ -13,10 +13,6 @@ describe('Global', () => {
     vi.restoreAllMocks()
   })
 
-  it('should keep the storage private at runtime', () => {
-    expect(Reflect.get(Global, 'getItem')).toBeUndefined()
-  })
-
   describe('add and get', () => {
     it('should store and retrieve values of various types including falsy and nested values', () => {
       Global.add({

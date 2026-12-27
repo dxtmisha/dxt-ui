@@ -19,18 +19,17 @@ describe('TimePickerDisplay', () => {
     return { item, display: item.i('display'), scope }
   }
 
-  it('should show placeholders while nothing is chosen', () => {
+  it('should use the dial title while nothing is chosen', () => {
     const { display, scope } = create({ locale: 'ru-RU' })
 
-    expect(display.getSegments().map(segment => segment.text)).toEqual(['--', '--'])
     expect(display.title).toBe('Select time')
+    expect(display.formattedValue.value).toBeUndefined()
     scope.stop()
   })
 
-  it('should show 12-hour values and seconds', () => {
+  it('should show the 12-hour dial value', () => {
     const { display, scope } = create({ value: '15:05:09', hourFormat: '12', showSeconds: true })
 
-    expect(display.getSegments().map(segment => segment.text)).toEqual(['03', '05', '09'])
     expect(display.dialType).toBe('12')
     expect(display.dialValue).toBe(3)
     scope.stop()

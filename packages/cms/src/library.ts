@@ -33,6 +33,11 @@ export * from './composables/useCmsPasswordResetForm/useCmsPasswordResetFormValu
 export * from './composables/useCmsUser'
 
 // Functions
+export * from './functions/initCms/initCms'
+export * from './functions/initCms/initCmsApiPath'
+export * from './functions/initCms/initCmsComponents'
+export * from './functions/initCms/initCmsGlobal'
+export * from './functions/initCms/initCmsTranslate'
 
 // Types
 export * from './types/cmsApiPathTypes'
@@ -40,6 +45,7 @@ export * from './types/cmsAuthTypes'
 export * from './types/cmsCodeItemTypes'
 export * from './types/cmsComponentOutletTypes'
 export * from './types/cmsCreatedOriginTypes'
+export * from './types/cmsInitTypes'
 export * from './types/cmsPasswordResetFormTypes'
 export * from './types/cmsPasswordResetTypes'
 export * from './types/cmsPermissionTypes'

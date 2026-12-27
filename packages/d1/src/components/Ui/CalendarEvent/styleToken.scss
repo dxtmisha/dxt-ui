@@ -1,0 +1,158 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as CalendarEvent;
+
+@include ui.initDesignBasic('d1.calendarEvent') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include CalendarEvent.mixinCalendarEvent;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    gap: var(--d1-sys-spacing-x);
+    
+    padding-block: var(--d1-ref-spacing-2px);
+    padding-inline: var(--d1-sys-spacing-x);
+    
+    font-family: var(--d1-sys-font-family-basic), sans-serif;
+    @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+    font-weight: var(--d1-sys-font-weight-medium);
+    @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+    letter-spacing: var(--d1-sys-letterSpacing-xl);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    
+    @include ui.gradient(#{var(--sys-color)});
+    @include ui.gradientOpacity(#{0});
+    
+    border-radius: var(--d1-sys-rounded-md);
+    
+    transition-duration: var(--d-sys-transitionDuration-xs);
+    transition-property: background-color, color, border-color, background-image;
+    
+    &__icon {
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__dot {
+      @include ui.width(#{var(--d1-ref-spacing-2)});
+      @include ui.height(#{var(--d1-ref-spacing-2)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__time {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    @include ui.hover {
+      @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+    }
+    
+    @include ui.active {
+      @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
+    }
+    
+    &:focus-visible {
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      outline-width: var(--d1-ref-spacing-1);
+      outline-style: solid;
+      @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &--allDay {
+      font-weight: var(--d1-sys-font-weight-medium);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      & .d1-calendarEvent__time {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+    }
+    
+    &--card {
+      gap: var(--d1-ref-spacing-2px);
+      
+      padding-block: var(--d1-sys-spacing-x);
+      padding-inline: var(--d1-sys-spacing-xs);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
+      @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+      border-inline-start-width: var(--d1-ref-spacing-1);
+      border-inline-start-style: solid;
+      
+      & .d1-calendarEvent__label {
+        font-weight: var(--d1-sys-font-weight-medium);
+      }
+      
+      & .d1-calendarEvent__time {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+    }
+    
+    &--compact {
+      padding-block: 0;
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+    }
+    
+    &--selected {
+      @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      & .d1-calendarEvent__dot {
+        @include ui.backgroundColor(#{var(--d1-sys-palette-onPrimary)});
+      }
+      
+      & .d1-calendarEvent__icon {
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+      }
+      
+      & .d1-calendarEvent__time {
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)});
+      }
+    }
+    
+    &--disabled {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

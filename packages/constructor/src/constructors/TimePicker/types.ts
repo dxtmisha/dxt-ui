@@ -5,6 +5,7 @@ import type { ActionsComponentInclude, ActionsEmitsInclude } from '../Actions'
 import type { BarsComponentInclude, BarsEmitsInclude } from '../Bars'
 import type { ButtonComponentInclude } from '../Button'
 import type { ClockDialComponentInclude } from '../ClockDial'
+import type { ClockInputComponentInclude } from '../ClockInput/basicTypes'
 import type { ClockPeriodComponentInclude } from '../ClockPeriod'
 import type { TimePickerEmitsInclude, TimePickerMode, TimePickerView } from './basicTypes'
 
@@ -17,6 +18,7 @@ export type TimePickerComponents = ActionsComponentInclude
   & BarsComponentInclude
   & ButtonComponentInclude
   & ClockDialComponentInclude
+  & ClockInputComponentInclude
   & ClockPeriodComponentInclude
 
 /**
@@ -85,11 +87,7 @@ export type TimePickerClasses = {
   headerAction: string
   content: string
   selector: string
-  time: string
-  field: string
-  segment: string
-  caption: string
-  separator: string
+  clockInput: string
   period: string
   dial: string
   actions: string

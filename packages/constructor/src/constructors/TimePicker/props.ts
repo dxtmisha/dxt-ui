@@ -18,6 +18,7 @@ import type { ActionsPropsInclude } from '../Actions'
 import type { BarsPropsInclude } from '../Bars'
 import type { ButtonPropsBasic } from '../Button'
 import type { ClockDialPropsInclude } from '../ClockDial'
+import type { ClockInputPropsInclude } from '../ClockInput/basicTypes'
 import type { ClockPeriodPropsInclude } from '../ClockPeriod'
 import type { IconValue } from '../Icon'
 import type { TimePickerHourFormat } from './basicTypes'
@@ -42,6 +43,7 @@ export type TimePickerPropsBasic = ModelProps<string>
   & ActionsPropsInclude
   & BarsPropsInclude
   & ClockDialPropsInclude
+  & ClockInputPropsInclude
   & ClockPeriodPropsInclude
   & TextAmPropsInclude
   & TextCancelPropsInclude

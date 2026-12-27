@@ -2,6 +2,8 @@ import { ref, watch } from 'vue'
 import { type ConstrEmit, DesignLifecycleAbstract } from '@dxtmisha/functional'
 
 import type { ModelValueInclude } from '../../classes/ModelValueInclude'
+import type { ClockInputEventData } from '../ClockInput/basicTypes'
+import type { ClockInputInclude } from '../ClockInput/ClockInputInclude'
 import { ClockPeriodType } from '../ClockPeriod/basicTypes'
 import type { TimePickerEvent, TimePickerMode, TimePickerParts, TimePickerView } from './basicTypes'
 import type { TimePickerLimits } from './TimePickerLimits'
@@ -18,11 +20,8 @@ export class TimePickerState extends DesignLifecycleAbstract {
   /** Draft time, units are filled as they are chosen / Черновое время, части заполняются по мере выбора */
   readonly draft = ref<Partial<TimePickerParts>>({})
 
-  /** Text typed in input mode and not yet normalized / Набранный в режиме ввода и ещё не нормализованный текст */
-  readonly inputText = ref<Partial<Record<TimePickerView, string>>>({})
-
-  /** Units whose typed text is not a value of the unit / Единицы, набранный текст которых не является их значением */
-  protected readonly incorrect = ref<Partial<Record<TimePickerView, boolean>>>({})
+  /** Whether the text typed in ClockInput is correct / Корректен ли набранный в ClockInput текст */
+  protected readonly textCorrect = ref(true)
 
   /** Internal mode / Внутренний режим */
   protected readonly internalMode = ref<TimePickerMode>('dial')
@@ -38,12 +37,14 @@ export class TimePickerState extends DesignLifecycleAbstract {
    *
    * Конструктор.
    * @param props component properties / свойства компонента
+   * @param clockInput ClockInput include getter / геттер включения ClockInput
    * @param limits limits helper getter / геттер помощника ограничений
    * @param model model value synchronizer getter / геттер синхронизации модели
    * @param emits component event emitter / функция отправки событий
    */
   constructor(
     protected readonly props: Readonly<TimePickerProps>,
+    protected readonly clockInput: () => ClockInputInclude,
     protected readonly limits: () => TimePickerLimits,
     protected readonly model: () => ModelValueInclude<string>,
     protected readonly emits?: ConstrEmit<TimePickerEmits>
@@ -104,19 +105,8 @@ export class TimePickerState extends DesignLifecycleAbstract {
     const parts = this.parts
 
     return parts !== undefined
-      && !Object.values(this.incorrect.value).some(Boolean)
+      && this.textCorrect.value
       && !this.limits().isDisabled(parts)
-  }
-
-  /**
-   * Checks whether the typed text of a unit is incorrect.
-   *
-   * Проверяет, некорректен ли набранный текст единицы.
-   * @param view time unit / единица времени
-   * @returns true if incorrect / true, если некорректен
-   */
-  isTextIncorrect(view: TimePickerView): boolean {
-    return Boolean(this.incorrect.value[view])
   }
 
   /**
@@ -168,7 +158,7 @@ export class TimePickerState extends DesignLifecycleAbstract {
     }
 
     this.internalMode.value = mode
-    this.resetText()
+    this.resetInput()
     this.emits?.('modeChange', mode)
   }
 
@@ -253,55 +243,29 @@ export class TimePickerState extends DesignLifecycleAbstract {
   }
 
   /**
-   * Handles typed text of a unit in input mode.
+   * Applies the units typed in ClockInput.
    *
-   * Обрабатывает набранный текст единицы в режиме ввода.
-   * @param view time unit / единица времени
-   * @param text digits / цифры
-   * @param is24 whether the hour uses the 24-hour scale / 24-часовая ли шкала
-   * @returns true if the text is a correct value of the unit / true, если значение корректно
+   * Применяет единицы, набранные в ClockInput.
+   * @param data typed units / набранные единицы
    */
-  setText(view: TimePickerView, text: string, is24: boolean): boolean {
+  applyInput(data: ClockInputEventData): void {
     if (this.isLocked()) {
-      return false
+      return
     }
 
-    const number = Number(text)
-    const isHour12 = view === 'hour' && !is24
-    const max = view === 'hour' ? (is24 ? 23 : 12) : 59
-    const isCorrect = text !== '' && number >= (isHour12 ? 1 : 0) && number <= max
+    const { value: _value, ...draft } = data
 
-    this.inputText.value = { ...this.inputText.value, [view]: text }
-    this.incorrect.value = { ...this.incorrect.value, [view]: !isCorrect }
-
-    if (!isCorrect) {
-      return false
-    }
-
-    this.update({
-      ...this.draft.value,
-      [view]: isHour12 ? TimePickerValue.toHour24(number, this.period) : number
-    })
-
-    if (text.length > 1) {
-      this.completeText(view)
-    }
-
-    return true
+    this.update(draft)
   }
 
   /**
-   * Drops the typed text of a correct unit so that the draft value is shown normalized.
+   * Remembers whether the text typed in ClockInput is correct.
    *
-   * Убирает набранный текст корректной единицы, чтобы значение черновика отображалось нормализованно.
-   * @param view time unit / единица времени
+   * Запоминает, корректен ли набранный в ClockInput текст.
+   * @param isCorrect correctness of the text / корректность текста
    */
-  completeText(view: TimePickerView): void {
-    if (!this.isTextIncorrect(view)) {
-      const { [view]: _, ...rest } = this.inputText.value
-
-      this.inputText.value = rest
-    }
+  setTextCorrect(isCorrect: boolean): void {
+    this.textCorrect.value = isCorrect
   }
 
   /**
@@ -380,18 +344,18 @@ export class TimePickerState extends DesignLifecycleAbstract {
    */
   protected reset(value?: string): void {
     this.draft.value = this.toDraft(value)
-    this.resetText()
+    this.resetInput()
     this.emptyPeriod.value = undefined
   }
 
   /**
-   * Drops all typed texts.
+   * Drops the text typed in ClockInput.
    *
-   * Сбрасывает весь набранный текст.
+   * Сбрасывает набранный в ClockInput текст.
    */
-  protected resetText(): void {
-    this.inputText.value = {}
-    this.incorrect.value = {}
+  protected resetInput(): void {
+    this.textCorrect.value = true
+    this.clockInput().expose.reset()
   }
 
   /**

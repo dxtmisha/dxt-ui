@@ -1,0 +1,179 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinCalendarBoardTimeline {
+  @include ui.flexStretchY;
+  @include ui.fluid;
+
+  box-sizing: border-box;
+  min-height: 0;
+
+  &__header {
+    display: flex;
+    flex-shrink: 0;
+
+    &Gutter {
+      width: ui.v('??gutterWidth', 56px);
+      flex-shrink: 0;
+    }
+
+    &Days {
+      display: grid;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    &Day {
+      @include ui.flexCenter;
+      flex-direction: column;
+      border: none;
+      background-color: transparent;
+      color: inherit;
+      cursor: pointer;
+      min-width: 0;
+
+      &:where(button) {
+        font: inherit;
+        appearance: none;
+      }
+
+      &:focus-visible {
+        @include ui.forcedColorsFocus;
+      }
+    }
+
+    &Weekday {
+      @include ui.textSelectNone;
+    }
+
+    &Number {
+      @include ui.flexCenter;
+      @include ui.textSelectNone;
+      font-variant-numeric: tabular-nums;
+      min-width: ui.v('??todaySize', 28px);
+      height: ui.v('??todaySize', 28px);
+      border-radius: 9999px;
+    }
+  }
+
+  &__allDay {
+    display: flex;
+    flex-shrink: 0;
+
+    &Gutter {
+      @include ui.flexCenter;
+      @include ui.textSelectNone;
+      width: ui.v('??gutterWidth', 56px);
+      flex-shrink: 0;
+    }
+
+    &Lanes {
+      display: grid;
+      flex: 1 1 auto;
+      min-width: 0;
+      grid-auto-rows: ui.v('??laneHeight', 22px);
+      row-gap: ui.v('??laneGap', 2px);
+    }
+
+    &Item {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  &__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  &__body {
+    display: flex;
+    position: relative;
+  }
+
+  &__gutter {
+    width: ui.v('??gutterWidth', 56px);
+    flex-shrink: 0;
+
+    &Hour {
+      @include ui.textSelectNone;
+      height: ui.v('??hourHeight', 56px);
+      box-sizing: border-box;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__columns {
+    display: grid;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__column {
+    position: relative;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  &__slot {
+    height: ui.v('??hourHeight', 56px);
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+
+  &__eventsLayer {
+    position: absolute;
+    @include ui.inset(0);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  &__eventItem {
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: auto;
+    min-height: 20px;
+  }
+
+  &__nowLine {
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  &__nowDot {
+    position: absolute;
+    inset-inline-start: -4px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  @include ui.readonly {
+    @include ui.subclass('slot') {
+      cursor: default;
+    }
+
+    @include ui.subclass('headerDay') {
+      cursor: default;
+    }
+  }
+
+  @include ui.disabled {
+    @include ui.subclass('slot') {
+      cursor: default;
+    }
+
+    @include ui.subclass('headerDay') {
+      cursor: default;
+    }
+  }
+}

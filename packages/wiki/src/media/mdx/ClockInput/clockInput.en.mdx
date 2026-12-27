@@ -1,0 +1,35 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ClockInput` component is the time row of a time picker: hours, minutes and optional seconds shown as numeric fields with captions, or as buttons that select the edited unit.
+
+The value is a string in the HTML time standard (`HH:mm` or `HH:mm:ss`). Separate units can be passed instead while the time is incomplete. The model is updated as soon as the hour is chosen; a confirmation step, the AM/PM switch and the clock dial belong to the parent component.
+
+**Key features:**
+
+- **Two looks:** `mode="input"` for typing and `mode="button"` for selecting a unit
+- **Keyboard:** digits only, automatic move to the next field, arrows step the value, `Enter` is reported to the parent
+- **Restrictions:** `min`, `max` (including ranges passing midnight) and `minuteStep` mark a wrong time as invalid
+- **Locale aware:** the 12 or 24 hour format follows the locale unless `hourFormat` sets it
+
+**Common use cases:**
+
+- A compact time field inside a form
+- The time row of a custom picker
+
+<Source
+    code={`
+<template>
+  <ClockInput
+    v-model="time"
+    hour-format="24"
+    min="09:00"
+    max="18:00"
+    minute-step="5"
+    @enter="onEnter"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ClockInput edits the units of a time and leaves confirmation to the parent.

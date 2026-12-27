@@ -1,4 +1,4 @@
-import type { ConstrBind, GeoHours } from '@dxtmisha/functional'
+import type { ConstrBind, GeoHours, NumberOrString } from '@dxtmisha/functional'
 
 import type { TimePickerProps } from './props'
 import type { TimePickerExpose } from './types'
@@ -28,22 +28,16 @@ export type TimePickerEvent = Partial<TimePickerParts> & {
   value?: string
 }
 
-/** One time unit box of the selector / Одна ячейка единицы времени */
-export type TimePickerSegment = {
-  /** Time unit / Единица времени */
-  view: TimePickerView
-  /** Accessible unit name / Доступное название единицы */
-  label: string
-  /** Visible text / Отображаемый текст */
-  text: string
-  /** Numeric value in the visible scale / Числовое значение в отображаемой шкале */
-  value?: number
-  /** Minimum value of the unit / Минимальное значение единицы */
-  min: number
-  /** Maximum value of the unit / Максимальное значение единицы */
-  max: number
-  /** Whether the unit is being edited / Редактируется ли единица */
-  isSelected: boolean
+/** Properties that restrict the selectable time / Свойства, ограничивающие выбор времени */
+export type TimePickerLimitsProps = {
+  /** Earliest allowed time / Самое раннее допустимое время */
+  min?: string
+  /** Latest allowed time / Самое позднее допустимое время */
+  max?: string
+  /** Step of allowed minutes / Шаг допустимых минут */
+  minuteStep?: NumberOrString
+  /** Whether seconds are used / Используются ли секунды */
+  showSeconds?: boolean
 }
 
 /** Component map for including TimePicker / Карта компонентов для подключения TimePicker */

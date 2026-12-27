@@ -1,0 +1,115 @@
+{
+  "main": "{d.calendarBoardTimeline}",
+  "hourHeight": "{ref.spacing.14}",
+  "gutterWidth": "{ref.spacing.16}",
+  "borderWidth": "0",
+  "todaySize": "{ref.spacing.8}",
+  "laneHeight": "{ref.spacing.6}",
+  "laneGap": "{ref.spacing.2px}",
+  "~bordered": {
+    "borderWidth": "{sys.spacing.outline}",
+    "_default": true
+  },
+  "#header": {
+    "border-bottom-style": "solid",
+    "border-bottom-width": "{??borderWidth}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "#headerDay": {
+    "padding-block": "{sys.spacing.xs}",
+    "padding-inline": "{sys.spacing.x}",
+    "gap": "{ref.spacing.2px}",
+    "border-inline-start-style": "solid",
+    "border-inline-start-width": "{??borderWidth}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}",
+    "gradient": "{sys.palette.onSurface}",
+    "gradient-opacity": "0",
+    "transition-property": "background-image",
+    "transition-duration": "{d.sys.transitionDuration.xs}",
+    "hover": {
+      "gradient-opacity": "{sys.opacity.hover}"
+    }
+  },
+  "#headerWeekday": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#headerNumber": {
+    "link|font": "{font.bodyMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#headerNumberToday": {
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "palette-border": "{sys.palette.primary}",
+    "border-opacity": "{sys.opacity.primary.high}",
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.overlay}",
+    "palette-color": "{sys.palette.primary}",
+    "color-opacity": "{sys.opacity.primary.high}",
+    "font-weight": "{sys.font.weight.medium}"
+  },
+  "#allDay": {
+    "padding-block": "{sys.spacing.x}",
+    "border-bottom-style": "solid",
+    "border-bottom-width": "{??borderWidth}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "#allDayGutter": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "padding-inline": "{sys.spacing.x}"
+  },
+  "#allDayItem": {
+    "padding-inline": "{ref.spacing.2px}"
+  },
+  "#gutterHour": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "padding-inline-end": "{sys.spacing.xs}",
+    "padding-top": "{ref.spacing.2px}"
+  },
+  "#column": {
+    "border-inline-start-style": "solid",
+    "border-inline-start-width": "{??borderWidth}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "#columnWeekend": {
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.hover}"
+  },
+  "#slot": {
+    "border-bottom-style": "solid",
+    "border-bottom-width": "{??borderWidth}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}",
+    "gradient": "{sys.palette.onSurface}",
+    "gradient-opacity": "0",
+    "&:last-child": {
+      "border-bottom-width": "0"
+    },
+    "hover": {
+      "gradient-opacity": "{sys.opacity.hover}"
+    }
+  },
+  "#eventItem": {
+    "padding": "{ref.spacing.2px}"
+  },
+  "#nowLine": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}"
+  },
+  "#nowDot": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}"
+  },
+  "@@palette": "{palette}"
+}

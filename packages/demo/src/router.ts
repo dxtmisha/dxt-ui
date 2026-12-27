@@ -27,6 +27,7 @@ import DemoBulletItemPage from './pages/components/DemoBulletItemPage.vue'
 import DemoButtonPage from './pages/components/DemoButtonPage.vue'
 import DemoButtonGroupPage from './pages/components/DemoButtonGroupPage.vue'
 import DemoCalendarPage from './pages/components/DemoCalendarPage.vue'
+import DemoCalendarBoardPage from './pages/components/DemoCalendarBoardPage.vue'
 import DemoCalendarItemPage from './pages/components/DemoCalendarItemPage.vue'
 import DemoCalendarMultiplePage from './pages/components/DemoCalendarMultiplePage.vue'
 import DemoCalendarSelectPage from './pages/components/DemoCalendarSelectPage.vue'
@@ -54,6 +55,7 @@ import DemoChipPage from './pages/components/DemoChipPage.vue'
 import DemoChipGroupPage from './pages/components/DemoChipGroupPage.vue'
 import DemoClientOnlyPage from './pages/components/DemoClientOnlyPage.vue'
 import DemoClockDialPage from './pages/components/DemoClockDialPage.vue'
+import DemoClockInputPage from './pages/components/DemoClockInputPage.vue'
 import DemoClockPeriodPage from './pages/components/DemoClockPeriodPage.vue'
 import DemoCollagePage from './pages/components/DemoCollagePage.vue'
 import DemoCollageBarPage from './pages/components/DemoCollageBarPage.vue'
@@ -282,6 +284,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoCalendarPage
   },
   {
+    path: '/component-calendar-board',
+    name: 'component-calendar-board',
+    component: DemoCalendarBoardPage
+  },
+  {
     path: '/component-calendar-item',
     name: 'component-calendar-item',
     component: DemoCalendarItemPage
@@ -415,6 +422,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-clock-dial',
     name: 'component-clock-dial',
     component: DemoClockDialPage
+  },
+  {
+    path: '/component-clock-input',
+    name: 'component-clock-input',
+    component: DemoClockInputPage
   },
   {
     path: '/component-clock-period',

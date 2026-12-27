@@ -1,5 +1,6 @@
 export * from './SegmentControl'
 export * from './SegmentControlDesign'
+export * from './SegmentControlInclude'
 export * from './props'
 export * from './types'
 export * from './basicTypes'

@@ -2,7 +2,12 @@
   "main": "{d.inputDate}",
   "#picker": {
     "width": "{ref.spacing.80}",
-    "max-width": "100%"
+    "max-width": "100%",
+    "&.?datePicker--range": {
+      "media|sm": {
+        "width": "{ref.spacing.80} * 2"
+      }
+    }
   },
   "@@palette": "{palette}"
 }

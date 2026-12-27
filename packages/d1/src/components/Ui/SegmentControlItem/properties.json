@@ -20,5 +20,21 @@
         "opacity": "0"
       }
     }
+  },
+  "~size": {
+    "sm": {
+      "height": "{ref.spacing.8}",
+      "paddingX": "{sys.spacing.sm}",
+      "#label": {
+        "link|font": "{font.labelMedium}"
+      }
+    },
+    "md": {
+      "height": "{ref.spacing.10}"
+    },
+    "lg": {
+      "height": "{ref.spacing.12}"
+    },
+    "_default": "md"
   }
 }

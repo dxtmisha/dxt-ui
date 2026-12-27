@@ -1,14 +1,13 @@
 import { uiCreateApp } from '@dxtmisha/nitro-basic/client'
-import { ComponentStorage, Geo, Icons } from '@dxtmisha/functional'
-import { ServerStorage, Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
+import { Geo, Icons } from '@dxtmisha/functional'
+import { ServerStorage } from '@dxtmisha/functional-basic'
 import { d1MakeIcons } from '@dxtmisha/d1/media'
 import { registerFileIcons } from '@dxtmisha/media/files'
 import { UsSvg, VnSvg } from '@dxtmisha/media/flags'
 import { registerSocialIcons } from '@dxtmisha/media/socials'
 
-import { cmsComponentList } from '../../cms/src/media/components/cmsComponentList'
-import translateEn from '../../cms/src/media/translate/translate-en'
-import '../../cms/src/media/translate/translate'
+import { initCms } from '../../cms/src/functions/initCms/initCms'
+import { CmsGlobalKey } from '../../cms/src/types/cmsInitTypes'
 
 import App from './App.vue'
 import { registerEmulators } from './media/emulators/emulators'
@@ -22,9 +21,10 @@ registerFileIcons()
 registerSocialIcons()
 Icons.add('flag-us', UsSvg)
 Icons.add('flag-vn', VnSvg)
-ComponentStorage.addList(cmsComponentList)
-Translate.addSyncByLocation({
-  [TRANSLATE_GLOBAL_PREFIX]: translateEn
+initCms({
+  global: {
+    [CmsGlobalKey.passwordResetSms]: true
+  }
 })
 // Emulators are registered at import time, before any request context exists / Эмуляторы регистрируются при импорте, когда контекста запроса ещё нет
 ServerStorage.setErrorStatus(true)

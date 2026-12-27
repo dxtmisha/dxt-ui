@@ -1,0 +1,98 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinCalendarEvent {
+  @include ui.flexX;
+  @include ui.textSelectNone;
+  @include ui.fluid;
+
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+
+  border: none;
+  background-color: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:where(button) {
+    font: inherit;
+    letter-spacing: inherit;
+    appearance: none;
+  }
+
+  &:focus-visible {
+    @include ui.forcedColorsFocus;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+  }
+
+  &__dot {
+    flex-shrink: 0;
+    border-radius: 50%;
+  }
+
+  &__time {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__label {
+    @include ui.flexDynamicText;
+    @include ui.truncate;
+  }
+
+  &--card {
+    @include ui.flexStretchY;
+    align-items: flex-start;
+    justify-content: flex-start;
+    height: 100%;
+
+    @include ui.subclass('label') {
+      flex: 0 1 auto;
+      width: 100%;
+      white-space: normal;
+      @include ui.clamp(2);
+    }
+
+    @include ui.subclass('time') {
+      @include ui.truncate;
+      max-width: 100%;
+    }
+  }
+
+  &--continuedStart {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  &--continuedEnd {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  &--selected {
+    @include ui.forcedColorsSelected;
+  }
+
+  @include ui.readonly {
+    cursor: default;
+  }
+
+  @include ui.disabled {
+    cursor: default;
+    @include ui.forcedColorsDisabled;
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
+  }
+}

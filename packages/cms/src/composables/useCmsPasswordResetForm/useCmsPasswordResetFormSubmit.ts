@@ -1,5 +1,6 @@
 import { executeUseProvide } from '@dxtmisha/functional'
 
+import { useCmsPasswordResetFormChannel } from './useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormStep } from './useCmsPasswordResetFormStep'
 import { useCmsPasswordResetFormStepConfirm } from './useCmsPasswordResetFormStepConfirm'
 import { useCmsPasswordResetFormStepRequest } from './useCmsPasswordResetFormStepRequest'
@@ -15,6 +16,7 @@ export interface UseCmsPasswordResetFormSubmitReturn {
 
 /** Internal provide/inject singleton for submitting the active step / Внутренний provide/inject-синглтон отправки активного шага */
 const useCmsPasswordResetFormSubmitItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormSubmitReturn => {
+  const { isPasswordResetFormChannelAvailable } = useCmsPasswordResetFormChannel()
   const { passwordResetFormStep } = useCmsPasswordResetFormStep()
   const { submitPasswordResetFormStepRequest } = useCmsPasswordResetFormStepRequest()
   const { submitPasswordResetFormStepVerify } = useCmsPasswordResetFormStepVerify()
@@ -26,6 +28,10 @@ const useCmsPasswordResetFormSubmitItem = /* #__PURE__ */ executeUseProvide((): 
    * Отправляет текущий активный шаг; на шаге `success` отправлять нечего.
    */
   const submit = async (): Promise<void> => {
+    if (!isPasswordResetFormChannelAvailable) {
+      return
+    }
+
     switch (passwordResetFormStep.value) {
       case CmsPasswordResetFormStep.request:
         await submitPasswordResetFormStepRequest()

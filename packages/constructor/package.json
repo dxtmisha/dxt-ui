@@ -718,6 +718,34 @@
     "./Gallery": {
       "types": "./dist/constructors/Gallery/index.d.ts",
       "default": "./dist/gallery.js"
+    },
+    "./CalendarEvent": {
+      "types": "./dist/constructors/CalendarEvent/index.d.ts",
+      "default": "./dist/calendarEvent.js"
+    },
+    "./CalendarBoardMonth": {
+      "types": "./dist/constructors/CalendarBoardMonth/index.d.ts",
+      "default": "./dist/calendarBoardMonth.js"
+    },
+    "./CalendarBoardTimeline": {
+      "types": "./dist/constructors/CalendarBoardTimeline/index.d.ts",
+      "default": "./dist/calendarBoardTimeline.js"
+    },
+    "./CalendarBoardYear": {
+      "types": "./dist/constructors/CalendarBoardYear/index.d.ts",
+      "default": "./dist/calendarBoardYear.js"
+    },
+    "./CalendarBoard": {
+      "types": "./dist/constructors/CalendarBoard/index.d.ts",
+      "default": "./dist/calendarBoard.js"
+    },
+    "./ClockInput": {
+      "types": "./dist/constructors/ClockInput/index.d.ts",
+      "default": "./dist/clockInput.js"
+    },
+    "./CalendarBoardViews": {
+      "types": "./dist/constructors/CalendarBoardViews/index.d.ts",
+      "default": "./dist/calendarBoardViews.js"
     }
   },
   "buildOptions": {

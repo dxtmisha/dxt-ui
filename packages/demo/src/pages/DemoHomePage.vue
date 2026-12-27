@@ -34,6 +34,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Button" name="component-button"/>
         <DemoLink label="ButtonGroup" name="component-button-group"/>
         <DemoLink label="Calendar" name="component-calendar"/>
+        <DemoLink label="CalendarBoard" name="component-calendar-board"/>
         <DemoLink label="CalendarItem" name="component-calendar-item"/>
         <DemoLink label="CalendarMultiple" name="component-calendar-multiple"/>
         <DemoLink label="CalendarSelect" name="component-calendar-select"/>
@@ -58,6 +59,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="ChipGroup" name="component-chip-group"/>
         <DemoLink label="ClientOnly" name="component-client-only"/>
         <DemoLink label="ClockDial" name="component-clock-dial"/>
+        <DemoLink label="ClockInput" name="component-clock-input"/>
         <DemoLink label="ClockPeriod" name="component-clock-period"/>
         <DemoLink label="Collage" name="component-collage"/>
         <DemoLink label="CollageBar" name="component-collage-bar"/>

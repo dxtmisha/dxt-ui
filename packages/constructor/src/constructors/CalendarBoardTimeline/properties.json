@@ -1,0 +1,51 @@
+{
+  "hourHeight": {
+    "_type": "var"
+  },
+  "gutterWidth": {
+    "_type": "var"
+  },
+  "borderWidth": {
+    "_type": "var"
+  },
+  "todaySize": {
+    "_type": "var"
+  },
+  "laneHeight": {
+    "_type": "var"
+  },
+  "laneGap": {
+    "_type": "var"
+  },
+  "#header": {},
+  "#headerGutter": {},
+  "#headerDays": {},
+  "#headerDay": {},
+  "#headerDayToday": {},
+  "#headerDayWeekend": {},
+  "#headerWeekday": {},
+  "#headerNumber": {},
+  "#headerNumberToday": {},
+  "#allDay": {},
+  "#allDayGutter": {},
+  "#allDayLanes": {},
+  "#allDayItem": {},
+  "#scroll": {},
+  "#body": {},
+  "#gutter": {},
+  "#gutterHour": {},
+  "#columns": {},
+  "#column": {},
+  "#columnToday": {},
+  "#columnWeekend": {},
+  "#slot": {},
+  "#eventsLayer": {},
+  "#eventItem": {},
+  "#nowLine": {},
+  "#nowDot": {},
+  "~bordered": {
+    "_default": true
+  },
+  "~disabled": {},
+  "~readonly": {}
+}

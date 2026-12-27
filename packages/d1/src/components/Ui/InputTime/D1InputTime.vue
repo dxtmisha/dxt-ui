@@ -50,11 +50,6 @@ const design = new InputTimeDesign(
       field: D1Field,
       timePicker: D1TimePicker,
       window: D1Window
-    },
-    compMod: {
-      window: {
-        width: 'sm'
-      }
     }
   }
 )

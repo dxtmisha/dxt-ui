@@ -7,6 +7,7 @@ import {
   type DesignName
 } from '@dxtmisha/functional'
 
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { FieldAttributesInclude } from '../../classes/Field/FieldAttributesInclude'
 import { FieldChangeInclude } from '../../classes/Field/FieldChangeInclude'
 import { FieldCodeInclude } from '../../classes/Field/FieldCodeInclude'
@@ -22,6 +23,7 @@ import { WindowInclude } from '../Window'
 import { InputTimeDisplay } from './InputTimeDisplay'
 import { InputTimeValueInclude } from './InputTimeValueInclude'
 
+import type { AriaList } from '../../types/ariaTypes'
 import type { InputTimeProps } from './props'
 import type {
   InputTimeComponents,
@@ -188,8 +190,10 @@ export class InputTime extends DesignLogicAbstract<
         this.naming,
         this.components,
         () => ({
+          adaptive: 'menuWindow',
           disabled: Boolean(this.props.disabled || this.props.readonly),
-          autoClose: false
+          autoClose: false,
+          width: 'auto'
         }),
         undefined,
         this.emits
@@ -231,6 +235,16 @@ export class InputTime extends DesignLogicAbstract<
     this.i('event')
     this.i('validation')
     this.callInstance('form', item => item)
+  }
+
+  /**
+   * ARIA attributes of the visible input, which opens the picker window.
+   *
+   * ARIA-атрибуты видимого поля, открывающего окно выбора.
+   * @returns ARIA attributes object / объект ARIA-атрибутов
+   */
+  get ariaInput(): AriaList {
+    return AriaStaticInclude.haspopup('dialog')
   }
 
   /**

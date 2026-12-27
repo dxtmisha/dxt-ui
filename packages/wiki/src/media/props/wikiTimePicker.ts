@@ -41,6 +41,17 @@ export const wikiTimePicker: StorybookArgsToList = {
       }
     }
   },
+  'timePicker.clockInputAttrs': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      type: 'ConstrBind<ClockInputProps>',
+      description: {
+        en: 'Attributes forwarded to the time row (ClockInput)',
+        ru: 'Атрибуты, передаваемые в строку времени (ClockInput)'
+      }
+    }
+  },
   'timePicker.hourFormat': {
     type: StorybookControl.select,
     options: {

@@ -1,5 +1,150 @@
+import type { NumberOrString, NumberOrStringOrDate } from '@dxtmisha/functional'
+
+import type { IconValue } from '../constructors/Icon'
+
 /** Canonical ISO date string in YYYY-MM-DD format / Каноническая строка даты ISO в формате YYYY-MM-DD */
 export type CalendarDateString = string
+
+/** Parsed date and optional time-of-day parts / Разобранные части даты и необязательного времени суток */
+export type CalendarDateTimeParts = {
+  /** Canonical ISO date string (YYYY-MM-DD) / Каноническая строка даты ISO */
+  date: CalendarDateString
+  /** Minutes elapsed since local midnight (0..1439) / Минуты от полуночи (0..1439) */
+  minutes?: number
+  /** Whether the input carried an explicit time component / Содержал ли вход явную часть времени */
+  hasTime: boolean
+}
+
+/** Supported view modes for CalendarBoard / Поддерживаемые режимы отображения CalendarBoard */
+export type CalendarBoardView = 'day' | 'week' | 'month' | 'year'
+
+/** Public event item input accepted by CalendarBoard views / Публичный входной объект события для CalendarBoard */
+export type CalendarBoardEventInput = {
+  /** Unique stable event identifier / Уникальный стабильный идентификатор события */
+  id: NumberOrString
+  /** Visible event title / Отображаемый заголовок события */
+  title: string
+  /** Event start date or datetime (YYYY-MM-DD, YYYY-MM-DDTHH:mm, or Date) / Начало события */
+  start: NumberOrStringOrDate
+  /** Optional inclusive end date or datetime / Необязательное окончание события */
+  end?: NumberOrStringOrDate
+  /** Forces all-day banner presentation even when times are present / Принудительный режим события на весь день */
+  allDay?: boolean
+  /** Optional leading icon value / Необязательная иконка события */
+  icon?: IconValue
+  /** Optional design-system palette name (e.g., 'red', 'purple', 'emerald') / Необязательная палитра дизайн-системы */
+  palette?: string
+  /** Disables interaction on this event / Отключает взаимодействие с событием */
+  disabled?: boolean
+  /** Arbitrary consumer metadata attached to the event / Произвольные пользовательские данные события */
+  data?: unknown
+}
+
+/** Normalized canonical event descriptor used by all CalendarBoard layouts / Нормализованное описание события для всех раскладок CalendarBoard */
+export type CalendarBoardEventNormalized = {
+  /** Unique stable event identifier / Уникальный стабильный идентификатор события */
+  id: NumberOrString
+  /** Visible event title / Отображаемый заголовок события */
+  title: string
+  /** Canonical inclusive start date (YYYY-MM-DD) / Каноническая дата начала */
+  startDate: CalendarDateString
+  /** Canonical inclusive end date (YYYY-MM-DD) / Каноническая дата окончания */
+  endDate: CalendarDateString
+  /** Start time in minutes since midnight for timed events / Время начала в минутах от полуночи */
+  startMinutes: number
+  /** End time in minutes since midnight for timed events / Время окончания в минутах от полуночи */
+  endMinutes: number
+  /** Whether the event spans whole day(s) rather than a time slot / Событие на весь день или многодневное */
+  allDay: boolean
+  /** Whether the event spans across more than one calendar day / Длится ли событие более одного дня */
+  multiDay: boolean
+  /** Optional leading icon value / Необязательная иконка события */
+  icon?: IconValue
+  /** Optional palette name / Необязательное имя палитры */
+  palette?: string
+  /** Whether interaction is disabled / Отключено ли взаимодействие */
+  disabled: boolean
+  /** Original consumer event object / Исходный объект события пользователя */
+  original: CalendarBoardEventInput
+}
+
+/** Positioned horizontal segment of an event inside a multi-day row (month week or timeline all-day strip) / Горизонтальный сегмент события в строке недели или полосе all-day */
+export type CalendarBoardLaneSegment = {
+  /** Normalized event descriptor / Нормализованное событие */
+  event: CalendarBoardEventNormalized
+  /** Zero-based starting column index within the row / Начальный индекс колонки (с нуля) */
+  startColumn: number
+  /** Number of consecutive columns spanned / Число занимаемых колонок */
+  columnSpan: number
+  /** Zero-based vertical stacking track index / Индекс дорожки по вертикали */
+  lane: number
+  /** True when the event starts before this row / True, если событие началось раньше этой строки */
+  continuedStart: boolean
+  /** True when the event continues beyond this row / True, если событие продолжается после этой строки */
+  continuedEnd: boolean
+}
+
+/** Positioned vertical block of a timed event inside a single day column / Вертикальный блок события по времени внутри колонки дня */
+export type CalendarBoardTimedSegment = {
+  /** Normalized event descriptor / Нормализованное событие */
+  event: CalendarBoardEventNormalized
+  /** Clamped start minute within the day (0..1440) / Ограниченная минута начала в пределах дня */
+  startMinutes: number
+  /** Clamped end minute within the day (0..1440) / Ограниченная минута окончания в пределах дня */
+  endMinutes: number
+  /** Zero-based horizontal sub-column inside an overlapping cluster / Подколонка внутри группы пересекающихся событий */
+  columnIndex: number
+  /** Total concurrent sub-columns in the overlapping cluster / Общее число подколонок в группе пересечений */
+  columnCount: number
+  /** True when the event started on an earlier day / True, если событие началось ранее этого дня */
+  continuedStart: boolean
+  /** True when the event continues into a later day / True, если событие продолжается на следующий день */
+  continuedEnd: boolean
+}
+
+/** Event payload emitted when a user activates an event item / Полезная нагрузка клика по событию */
+export type CalendarBoardEventClickPayload = {
+  /** Original event input object / Исходный объект события */
+  event: CalendarBoardEventInput
+  /** Normalized event descriptor / Нормализованное описание события */
+  normalized: CalendarBoardEventNormalized
+  /** Triggering DOM mouse event / Исходное DOM-событие клика */
+  nativeEvent: MouseEvent
+}
+
+/** Event payload emitted when a user clicks a calendar day cell / Полезная нагрузка клика по дню календаря */
+export type CalendarBoardDayClickPayload = {
+  /** Canonical ISO date string / Каноническая строка даты ISO */
+  date: CalendarDateString
+  /** Events occurring on that day / События, приходящиеся на этот день */
+  events: readonly CalendarBoardEventNormalized[]
+  /** Triggering DOM mouse event / Исходное DOM-событие клика */
+  nativeEvent: MouseEvent
+}
+
+/** Event payload emitted when a user clicks an hour slot in Day or Week timeline / Полезная нагрузка клика по часовому слоту */
+export type CalendarBoardSlotClickPayload = {
+  /** Canonical ISO date string / Каноническая строка даты ISO */
+  date: CalendarDateString
+  /** Hour index (0..23) / Индекс часа (0..23) */
+  hour: number
+  /** Minutes since midnight / Минуты от полуночи */
+  minutes: number
+  /** Canonical HH:mm time string / Каноническая строка времени HH:mm */
+  time: string
+  /** Triggering DOM mouse event / Исходное DOM-событие клика */
+  nativeEvent: MouseEvent
+}
+
+/** Event payload emitted when a user clicks the "+N more" overflow button / Полезная нагрузка клика по кнопке «+N ещё» */
+export type CalendarBoardMoreClickPayload = {
+  /** Canonical ISO date string / Каноническая строка даты ISO */
+  date: CalendarDateString
+  /** All events occurring on that day / Все события этого дня */
+  events: readonly CalendarBoardEventNormalized[]
+  /** Triggering DOM mouse event / Исходное DOM-событие клика */
+  nativeEvent: MouseEvent
+}
 
 /** Weekday header cell metadata / Метаданные ячейки заголовка дня недели */
 export type CalendarWeekdayItem = {

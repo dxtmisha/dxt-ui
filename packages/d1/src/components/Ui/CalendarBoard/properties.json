@@ -1,0 +1,52 @@
+{
+  "main": "{d.calendarBoard}",
+  "background-color": "{sys.palette.surface}",
+  "background-opacity": "{sys.opacity.primary.high}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "#toolbar": {
+    "gap": "{sys.spacing.sm}",
+    "padding-inline": "{sys.spacing.md}",
+    "padding-block": "{sys.spacing.sm}",
+    "border-bottom-style": "solid",
+    "border-bottom-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "#toolbarStart": {
+    "gap": "{sys.spacing.sm}"
+  },
+  "#toolbarCenter": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#toolbarEnd": {
+    "gap": "{sys.spacing.sm}"
+  },
+  "#title": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#titleMonth": {
+    "link|font": "{font.titleLarge}",
+    "font-weight": "{sys.font.weight.medium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#titleYear": {
+    "link|font": "{font.titleLarge}",
+    "font-weight": "{sys.font.weight.regular}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#navigation": {
+    "gap": "{sys.spacing.x}"
+  },
+  "~bordered": {
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}",
+    "border-radius": "{sys.rounded.xl}",
+    "_default": true
+  },
+  "@@palette": "{palette}"
+}

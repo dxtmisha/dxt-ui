@@ -15,6 +15,7 @@ import { D1Actions } from '../Actions'
 import { D1Bars } from '../Bars'
 import { D1Button } from '../Button'
 import { D1ClockDial } from '../ClockDial'
+import { D1ClockInput } from '../ClockInput'
 import { D1ClockPeriod } from '../ClockPeriod'
 
 import { defaults, type TimePickerProps, propsValues } from './props'
@@ -56,6 +57,7 @@ const design = new TimePickerDesign(
       bars: D1Bars,
       button: D1Button,
       clockDial: D1ClockDial,
+      clockInput: D1ClockInput,
       clockPeriod: D1ClockPeriod
     },
     compMod: {

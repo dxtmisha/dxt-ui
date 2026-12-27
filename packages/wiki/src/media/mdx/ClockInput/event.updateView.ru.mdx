@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `update:view`
+
+Срабатывает, когда начинает редактироваться другая единица: поле получает фокус или нажата кнопка.
+
+**Параметры:**
+- `view: 'hour' | 'minute' | 'second'`
+
+<Source
+    code={`
+<template>
+  <ClockInput v-model:view="view" mode="button" />
+</template>
+  `}
+    language="html"
+/>

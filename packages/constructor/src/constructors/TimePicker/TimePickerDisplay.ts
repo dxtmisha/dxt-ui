@@ -2,14 +2,11 @@ import { computed } from 'vue'
 import { GeoRef } from '@dxtmisha/functional'
 
 import type { TextInclude } from '../../classes/TextInclude'
-import type { TimePickerSegment, TimePickerView } from './basicTypes'
+import type { TimePickerView } from './basicTypes'
 import type { TimePickerLimits } from './TimePickerLimits'
 import type { TimePickerState } from './TimePickerState'
 import { TimePickerValue } from './TimePickerValue'
 import type { TimePickerProps } from './props'
-
-/** Text of a unit that is not chosen yet / Текст ещё не выбранной единицы */
-const EMPTY_TEXT = '--'
 
 /**
  * Prepares the data shown by the TimePicker: title, unit boxes and dial settings.
@@ -105,20 +102,6 @@ export class TimePickerDisplay {
   }
 
   /**
-   * Returns the unit boxes of the selector.
-   *
-   * Возвращает ячейки единиц времени.
-   * @returns list of boxes / список ячеек
-   */
-  getSegments(): TimePickerSegment[] {
-    const views: TimePickerView[] = this.props.showSeconds
-      ? ['hour', 'minute', 'second']
-      : ['hour', 'minute']
-
-    return views.map(view => this.getSegment(view))
-  }
-
-  /**
    * Checks whether a dial mark cannot be selected.
    *
    * Проверяет, недоступна ли метка циферблата.
@@ -139,34 +122,6 @@ export class TimePickerDisplay {
     }
 
     return parts ? limits.isDisabledSecond({ ...parts, second: value }) : false
-  }
-
-  /**
-   * Returns the data of one unit box.
-   *
-   * Возвращает данные одной ячейки.
-   * @param view time unit / единица времени
-   * @returns box data / данные ячейки
-   */
-  protected getSegment(view: TimePickerView): TimePickerSegment {
-    const state = this.state()
-    const isHour12 = view === 'hour' && !this.is24()
-    const value = this.getUnitValue(view)
-    const isInput = state.mode === 'input'
-    const typed = isInput ? state.inputText.value[view] : undefined
-    const formatted = value === undefined
-      ? (isInput ? '' : EMPTY_TEXT)
-      : TimePickerValue.pad(value)
-
-    return {
-      view,
-      label: this.getLabel(view),
-      text: typed ?? formatted,
-      value,
-      min: isHour12 ? 1 : 0,
-      max: view === 'hour' ? (isHour12 ? 12 : 23) : 59,
-      isSelected: state.view === view
-    }
   }
 
   /**

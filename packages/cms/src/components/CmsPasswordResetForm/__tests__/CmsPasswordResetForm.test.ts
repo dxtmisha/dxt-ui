@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createApp, defineComponent, h, nextTick, ref } from 'vue'
 import { ComponentStorage } from '@dxtmisha/functional'
-import { Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
+import { GlobalServer, Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mockRequestPasswordReset = vi.fn()
@@ -27,6 +27,7 @@ import translateEn from '../../../media/translate/translate-en'
 
 import CmsPasswordResetForm from '../CmsPasswordResetForm.vue'
 
+import { CmsGlobalKey } from '../../../types/cmsInitTypes'
 import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
 
 function clearComponentStorage(): void {
@@ -325,6 +326,13 @@ describe('CmsPasswordResetForm', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockPasswordResetLoading.value = false
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+      if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
+        return true
+      }
+
+      return undefined
+    })
     clearComponentStorage()
     Translate.addSyncByLocation({
       [TRANSLATE_GLOBAL_PREFIX]: translateEn
@@ -337,6 +345,7 @@ describe('CmsPasswordResetForm', () => {
       cleanups.pop()?.()
     }
     clearComponentStorage()
+    vi.restoreAllMocks()
   })
 
   it('completes the full email password reset flow without passing appearance props from template', async () => {
@@ -655,5 +664,52 @@ describe('CmsPasswordResetForm', () => {
     expect(cmsComponentList.find(item => item.name === 'alert-success')?.props).toEqual({ palette: 'green' })
     expect(cmsComponentList.find(item => item.name === 'button-outline')?.props).toEqual({ outline: true })
     expect(cmsComponentList.find(item => item.name === 'button-text')?.props).toEqual({ text: true })
+  })
+
+  it('hides channel switcher when only email is enabled by default', () => {
+    vi.spyOn(GlobalServer, 'get').mockReturnValue(undefined)
+
+    const { host } = mountForm()
+
+    expect(host.querySelector('form')).not.toBeNull()
+    expect(host.querySelector('button[data-channel="email"]')).toBeNull()
+    expect(host.querySelector('button[data-channel="sms"]')).toBeNull()
+    expect(host.querySelector('input[name="email"]')).not.toBeNull()
+    expect(host.querySelector('input[name="phone"]')).toBeNull()
+  })
+
+  it('starts on phone input without switcher when only sms is enabled', () => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+      if (name === CmsGlobalKey.passwordResetEmail) {
+        return false
+      }
+      if (name === CmsGlobalKey.passwordResetSms) {
+        return true
+      }
+
+      return undefined
+    })
+
+    const { host } = mountForm()
+
+    expect(host.querySelector('form')).not.toBeNull()
+    expect(host.querySelector('button[data-channel="email"]')).toBeNull()
+    expect(host.querySelector('button[data-channel="sms"]')).toBeNull()
+    expect(host.querySelector('input[name="phone"]')).not.toBeNull()
+    expect(host.querySelector('input[name="email"]')).toBeNull()
+  })
+
+  it('does not render the form when both channels are disabled', () => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+      if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
+        return false
+      }
+
+      return undefined
+    })
+
+    const { host } = mountForm()
+
+    expect(host.querySelector('form')).toBeNull()
   })
 })

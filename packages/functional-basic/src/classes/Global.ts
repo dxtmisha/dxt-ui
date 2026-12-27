@@ -17,7 +17,7 @@ export class Global {
    * @returns property value or undefined / значение свойства или undefined
    */
   static get<R = unknown>(name: string): R | undefined {
-    const item = Global.#getItem()
+    const item = this.getItem()
 
     return Object.hasOwn(item, name) ? item[name] as R : undefined
   }
@@ -30,7 +30,7 @@ export class Global {
    * @returns void / ничего не возвращает
    */
   static add(data: Record<string, unknown>): void {
-    const dataStorage = Global.#getItem()
+    const dataStorage = this.getItem()
 
     if (Object.keys(dataStorage).length > 0) {
       return
@@ -42,9 +42,11 @@ export class Global {
       initialData[name] = value
     })
 
-    // A getter may initialize storage while the data is copied. / Геттер может инициализировать хранилище во время копирования данных.
-    if (Object.keys(dataStorage).length === 0) {
-      Object.assign(dataStorage, initialData)
+    // A getter may initialize or reset storage while the data is copied. / Геттер может инициализировать или сбросить хранилище во время копирования данных.
+    const currentStorage = this.getItem()
+
+    if (Object.keys(currentStorage).length === 0) {
+      Object.assign(currentStorage, initialData)
     }
   }
 
@@ -54,7 +56,7 @@ export class Global {
    * Возвращает хранилище глобальных данных текущего контекста.
    * @returns global data storage / хранилище глобальных данных
    */
-  static #getItem(): Record<string, unknown> {
+  protected static getItem(): Record<string, unknown> {
     return ServerStorage.get('__ui:global-instance__', getObjectNull)
   }
 }

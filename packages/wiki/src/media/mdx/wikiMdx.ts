@@ -48,6 +48,7 @@ import { wikiMdxChip } from './Chip/wikiMdxChip'
 import { wikiMdxChipGroup } from './ChipGroup/wikiMdxChipGroup'
 import { wikiMdxClientOnly } from './ClientOnly/wikiMdxClientOnly'
 import { wikiMdxClockDial } from './ClockDial/wikiMdxClockDial'
+import { wikiMdxClockInput } from './ClockInput/wikiMdxClockInput'
 import { wikiMdxClockPeriod } from './ClockPeriod/wikiMdxClockPeriod'
 import { wikiMdxCollage } from './Collage/wikiMdxCollage'
 import { wikiMdxCollageBar } from './CollageBar/wikiMdxCollageBar'
@@ -209,6 +210,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxChipGroup,
   wikiMdxClientOnly,
   wikiMdxClockDial,
+  wikiMdxClockInput,
   wikiMdxClockPeriod,
   wikiMdxCollage,
   wikiMdxCollageBar,

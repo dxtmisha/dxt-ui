@@ -1,7 +1,6 @@
 import { toNumber } from '@dxtmisha/functional'
 
-import type { TimePickerParts } from './basicTypes'
-import type { TimePickerProps } from './props'
+import type { TimePickerLimitsProps, TimePickerParts } from './basicTypes'
 import { TimePickerValue } from './TimePickerValue'
 
 /** Last second of a day / Последняя секунда суток */
@@ -19,7 +18,7 @@ export class TimePickerLimits {
    * Конструктор.
    * @param props component properties / свойства компонента
    */
-  constructor(protected readonly props: Readonly<TimePickerProps>) {}
+  constructor(protected readonly props: Readonly<TimePickerLimitsProps>) {}
 
   /** Step of selectable minutes / Шаг доступных минут */
   get step(): number {
@@ -99,6 +98,7 @@ export class TimePickerLimits {
     }
 
     const target = TimePickerValue.toSeconds(parts)
+    const intervals = this.getIntervals()
     let result = parts
     let difference = Infinity
 
@@ -106,7 +106,7 @@ export class TimePickerLimits {
       for (let minute = 0; minute < 60; minute += this.step) {
         const start = TimePickerValue.toSeconds({ hour, minute, second: 0 })
 
-        for (const [from, to] of this.getIntervals()) {
+        for (const [from, to] of intervals) {
           const first = Math.max(start, from)
           const last = Math.min(start + 59, to)
 

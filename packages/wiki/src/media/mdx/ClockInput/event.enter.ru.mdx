@@ -1,0 +1,14 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `enter`
+
+Срабатывает при нажатии `Enter` в поле, чтобы родитель мог подтвердить время.
+
+<Source
+    code={`
+<template>
+  <ClockInput @enter="onConfirm" />
+</template>
+  `}
+    language="html"
+/>

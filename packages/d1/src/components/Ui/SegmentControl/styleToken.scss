@@ -25,6 +25,20 @@
     @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
     
     border-radius: calc(var(--sys-height) * var(--d1-sys-rounded-adaptive-md));
+    
+    &--size {
+      &--sm {
+        @include ui.height(#{var(--d1-ref-spacing-10)});
+      }
+      
+      &--md {
+        @include ui.height(#{var(--d1-ref-spacing-12)});
+      }
+      
+      &--lg {
+        @include ui.height(#{var(--d1-ref-spacing-14)});
+      }
+    }
   }
   // :style [!] System label / Системная метка
 

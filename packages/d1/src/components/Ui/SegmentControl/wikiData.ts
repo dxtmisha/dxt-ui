@@ -17,6 +17,7 @@ const propsNames: StorybookProps = [
   { name: 'onUpdate:modelSelected', type: 'ModelUpdateHandler<ListSelectedList>' },
   { name: 'onUpdate:selected', type: 'ModelUpdateHandler<ListSelectedList>' },
   { name: 'selected', type: 'ListSelectedList' },
+  { name: 'size', type: 'string', option: ['sm', 'md', 'lg'] },
   { name: 'tag', type: 'string' }
   // :propsList [!] System label / Системная метка
 ]

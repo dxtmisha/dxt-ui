@@ -34,6 +34,7 @@ const propsNames: StorybookProps = [
   { name: 'readonly', type: 'boolean' },
   { name: 'role', type: 'string' },
   { name: 'selected', type: 'boolean' },
+  { name: 'size', type: 'string', option: ['sm', 'md', 'lg'] },
   { name: 'tabindex', type: 'string | number' },
   { name: 'tag', type: 'string', option: ['button', 'a', 'span', 'li', 'div'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },

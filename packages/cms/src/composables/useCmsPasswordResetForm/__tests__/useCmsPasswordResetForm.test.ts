@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { createApp, ref } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { GlobalServer } from '@dxtmisha/functional-basic'
 
 const mockRequestPasswordReset = vi.fn()
 const mockVerifyPasswordReset = vi.fn()
@@ -34,6 +35,7 @@ import { useCmsPasswordResetFormStepVerify } from '../useCmsPasswordResetFormSte
 import { useCmsPasswordResetFormValues } from '../useCmsPasswordResetFormValues'
 
 import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
+import { CmsGlobalKey } from '../../../types/cmsInitTypes'
 import {
   CmsPasswordResetFormField,
   CmsPasswordResetFormStep,
@@ -90,12 +92,20 @@ describe('useCmsPasswordResetForm', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockPasswordResetLoading.value = false
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+      if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
+        return true
+      }
+
+      return undefined
+    })
   })
 
   afterEach(() => {
     while (cleanups.length > 0) {
       cleanups.pop()?.()
     }
+    vi.restoreAllMocks()
   })
 
   it('switches channels safely, preserves contact inputs, and ignores invalid values', () => {
@@ -413,5 +423,49 @@ describe('useCmsPasswordResetForm', () => {
 
     step.prevPasswordResetFormStep()
     expect(step.passwordResetFormStep.value).toBe(CmsPasswordResetFormStep.request)
+  })
+
+  it('respects GlobalServer channel settings (email-only default, sms-only, and disabled)', () => {
+    vi.spyOn(GlobalServer, 'get').mockReturnValue(undefined)
+
+    const defaultScope = createFormScope()
+    expect(defaultScope.channel.passwordResetFormChannel.value).toBe('email')
+    expect(defaultScope.channel.passwordResetFormChannelList).toEqual(['email'])
+    expect(defaultScope.channel.isPasswordResetFormChannelAvailable).toBe(true)
+    expect(defaultScope.channel.isPasswordResetFormChannelMultiple).toBe(false)
+    defaultScope.channel.updatePasswordResetFormChannel('sms')
+    expect(defaultScope.channel.passwordResetFormChannel.value).toBe('email')
+
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+      if (name === CmsGlobalKey.passwordResetEmail) {
+        return false
+      }
+      if (name === CmsGlobalKey.passwordResetSms) {
+        return true
+      }
+
+      return undefined
+    })
+
+    const smsOnlyScope = createFormScope()
+    expect(smsOnlyScope.channel.passwordResetFormChannel.value).toBe('sms')
+    expect(smsOnlyScope.channel.passwordResetFormChannelList).toEqual(['sms'])
+    expect(smsOnlyScope.channel.isPasswordResetFormChannelAvailable).toBe(true)
+    expect(smsOnlyScope.channel.isPasswordResetFormChannelMultiple).toBe(false)
+    smsOnlyScope.channel.updatePasswordResetFormChannel('email')
+    expect(smsOnlyScope.channel.passwordResetFormChannel.value).toBe('sms')
+
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+      if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
+        return false
+      }
+
+      return undefined
+    })
+
+    const disabledScope = createFormScope()
+    expect(disabledScope.channel.passwordResetFormChannelList).toEqual([])
+    expect(disabledScope.channel.isPasswordResetFormChannelAvailable).toBe(false)
+    expect(disabledScope.channel.isPasswordResetFormChannelMultiple).toBe(false)
   })
 })

@@ -1,0 +1,45 @@
+{
+  "borderWidth": {
+    "_type": "var"
+  },
+  "cellMinHeight": {
+    "_type": "var"
+  },
+  "headerHeight": {
+    "_type": "var"
+  },
+  "todaySize": {
+    "_type": "var"
+  },
+  "laneHeight": {
+    "_type": "var"
+  },
+  "laneGap": {
+    "_type": "var"
+  },
+  "#weekdays": {},
+  "#grid": {},
+  "#week": {},
+  "#cells": {},
+  "#cell": {},
+  "#cellOutside": {},
+  "#cellWeekend": {},
+  "#cellHeader": {},
+  "#cellNumber": {},
+  "#cellNumberToday": {},
+  "#cellExtra": {},
+  "#lanes": {},
+  "#laneItem": {},
+  "#moreRow": {},
+  "#moreCell": {},
+  "#moreButton": {},
+  "#popover": {},
+  "#popoverHeader": {},
+  "#popoverList": {},
+  "#popoverEmpty": {},
+  "~bordered": {
+    "_default": true
+  },
+  "~disabled": {},
+  "~readonly": {}
+}

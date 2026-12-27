@@ -8362,6 +8362,90 @@
           }
         }
       },
+      "calendarBoardMonth": {
+        "name": "d1-calendarBoardMonth",
+        "type": "component",
+        "value": {
+          "cellMinHeight": {
+            "name": "--d1-calendarBoardMonth-cellMinHeight",
+            "type": "var",
+            "value": "{ref.spacing.28}"
+          },
+          "headerHeight": {
+            "name": "--d1-calendarBoardMonth-headerHeight",
+            "type": "var",
+            "value": "{ref.spacing.10}"
+          },
+          "todaySize": {
+            "name": "--d1-calendarBoardMonth-todaySize",
+            "type": "var",
+            "value": "{ref.spacing.8}"
+          },
+          "laneHeight": {
+            "name": "--d1-calendarBoardMonth-laneHeight",
+            "type": "var",
+            "value": "{ref.spacing.6}"
+          },
+          "laneGap": {
+            "name": "--d1-calendarBoardMonth-laneGap",
+            "type": "var",
+            "value": "{ref.spacing.2px}"
+          },
+          "bordered": {
+            "name": "&--bordered",
+            "type": "state",
+            "value": {
+              "borderWidth": {
+                "name": "--d1-calendarBoardMonth-borderWidth",
+                "type": "var",
+                "value": "{sys.spacing.outline}"
+              }
+            }
+          }
+        }
+      },
+      "calendarBoardTimeline": {
+        "name": "d1-calendarBoardTimeline",
+        "type": "component",
+        "value": {
+          "hourHeight": {
+            "name": "--d1-calendarBoardTimeline-hourHeight",
+            "type": "var",
+            "value": "{ref.spacing.14}"
+          },
+          "gutterWidth": {
+            "name": "--d1-calendarBoardTimeline-gutterWidth",
+            "type": "var",
+            "value": "{ref.spacing.16}"
+          },
+          "todaySize": {
+            "name": "--d1-calendarBoardTimeline-todaySize",
+            "type": "var",
+            "value": "{ref.spacing.8}"
+          },
+          "laneHeight": {
+            "name": "--d1-calendarBoardTimeline-laneHeight",
+            "type": "var",
+            "value": "{ref.spacing.6}"
+          },
+          "laneGap": {
+            "name": "--d1-calendarBoardTimeline-laneGap",
+            "type": "var",
+            "value": "{ref.spacing.2px}"
+          },
+          "bordered": {
+            "name": "&--bordered",
+            "type": "state",
+            "value": {
+              "borderWidth": {
+                "name": "--d1-calendarBoardTimeline-borderWidth",
+                "type": "var",
+                "value": "{sys.spacing.outline}"
+              }
+            }
+          }
+        }
+      },
       "calendarItem": {
         "name": "d1-calendarItem",
         "type": "component",
@@ -11920,6 +12004,23 @@
             "name": "--d1-segmentControlItem-transitionFunction",
             "type": "var",
             "value": "{d.sys.transitionFunction.standard}"
+          },
+          "size": {
+            "name": "&--size",
+            "type": "state",
+            "value": {
+              "sm": {
+                "name": "&--sm",
+                "type": "state",
+                "value": {
+                  "paddingX": {
+                    "name": "--d1-segmentControlItem-paddingX",
+                    "type": "var",
+                    "value": "{sys.spacing.sm}"
+                  }
+                }
+              }
+            }
           }
         }
       },

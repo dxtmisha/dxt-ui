@@ -21,6 +21,12 @@ import D1BulletItem from '../../src/components/Ui/BulletItem/D1BulletItemAiWiki.
 import D1Button from '../../src/components/Ui/Button/D1ButtonAiWiki.vue'
 import D1ButtonGroup from '../../src/components/Ui/ButtonGroup/D1ButtonGroupAiWiki.vue'
 import D1Calendar from '../../src/components/Ui/Calendar/D1CalendarAiWiki.vue'
+import D1CalendarBoard from '../../src/components/Ui/CalendarBoard/D1CalendarBoardAiWiki.vue'
+import D1CalendarBoardMonth from '../../src/components/Ui/CalendarBoardMonth/D1CalendarBoardMonthAiWiki.vue'
+import D1CalendarBoardTimeline from '../../src/components/Ui/CalendarBoardTimeline/D1CalendarBoardTimelineAiWiki.vue'
+import D1CalendarBoardViews from '../../src/components/Ui/CalendarBoardViews/D1CalendarBoardViewsAiWiki.vue'
+import D1CalendarBoardYear from '../../src/components/Ui/CalendarBoardYear/D1CalendarBoardYearAiWiki.vue'
+import D1CalendarEvent from '../../src/components/Ui/CalendarEvent/D1CalendarEventAiWiki.vue'
 import D1CalendarItem from '../../src/components/Ui/CalendarItem/D1CalendarItemAiWiki.vue'
 import D1CalendarMultiple from '../../src/components/Ui/CalendarMultiple/D1CalendarMultipleAiWiki.vue'
 import D1CalendarSelect from '../../src/components/Ui/CalendarSelect/D1CalendarSelectAiWiki.vue'
@@ -45,6 +51,7 @@ import D1Chip from '../../src/components/Ui/Chip/D1ChipAiWiki.vue'
 import D1ChipGroup from '../../src/components/Ui/ChipGroup/D1ChipGroupAiWiki.vue'
 import D1ClientOnly from '../../src/components/Ui/ClientOnly/D1ClientOnlyAiWiki.vue'
 import D1ClockDial from '../../src/components/Ui/ClockDial/D1ClockDialAiWiki.vue'
+import D1ClockInput from '../../src/components/Ui/ClockInput/D1ClockInputAiWiki.vue'
 import D1ClockPeriod from '../../src/components/Ui/ClockPeriod/D1ClockPeriodAiWiki.vue'
 import D1Collage from '../../src/components/Ui/Collage/D1CollageAiWiki.vue'
 import D1CollageBar from '../../src/components/Ui/CollageBar/D1CollageBarAiWiki.vue'
@@ -179,6 +186,12 @@ export const aiList: any[] = [
   D1Button,
   D1ButtonGroup,
   D1Calendar,
+  D1CalendarBoard,
+  D1CalendarBoardMonth,
+  D1CalendarBoardTimeline,
+  D1CalendarBoardViews,
+  D1CalendarBoardYear,
+  D1CalendarEvent,
   D1CalendarItem,
   D1CalendarMultiple,
   D1CalendarSelect,
@@ -203,6 +216,7 @@ export const aiList: any[] = [
   D1ChipGroup,
   D1ClientOnly,
   D1ClockDial,
+  D1ClockInput,
   D1ClockPeriod,
   D1Collage,
   D1CollageBar,

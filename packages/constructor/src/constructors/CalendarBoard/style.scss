@@ -1,0 +1,43 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinCalendarBoard {
+  @include ui.flexStretchY;
+  @include ui.fluid;
+
+  box-sizing: border-box;
+  overflow: hidden;
+
+  &__toolbar {
+    @include ui.flexBetween;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+
+    &Start,
+    &Center,
+    &End {
+      @include ui.flexX;
+      min-width: 0;
+    }
+  }
+
+  &__title {
+    @include ui.flexX;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  &__views {
+    @include ui.flexX;
+  }
+
+  &__navigation {
+    @include ui.flexX;
+  }
+
+  &__body {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}

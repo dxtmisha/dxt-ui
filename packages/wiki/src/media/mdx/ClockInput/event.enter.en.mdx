@@ -1,0 +1,14 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `enter`
+
+Fires when `Enter` is pressed in a field, so that the parent can confirm the time.
+
+<Source
+    code={`
+<template>
+  <ClockInput @enter="onConfirm" />
+</template>
+  `}
+    language="html"
+/>

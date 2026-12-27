@@ -1,0 +1,17 @@
+{
+  "#toolbar": {},
+  "#toolbarStart": {},
+  "#toolbarCenter": {},
+  "#toolbarEnd": {},
+  "#title": {},
+  "#titleMonth": {},
+  "#titleYear": {},
+  "#views": {},
+  "#navigation": {},
+  "#body": {},
+  "~bordered": {
+    "_default": true
+  },
+  "~disabled": {},
+  "~readonly": {}
+}

@@ -1,0 +1,69 @@
+import {Meta} from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/functional-basic/Classes/GlobalServer - Dữ liệu Toàn cục Chung của Tiến trình'/>
+
+# Lớp GlobalServer
+
+Lớp tiện ích tĩnh kế thừa từ `Global` để lưu trữ và truy xuất dữ liệu toàn cục cấp tiến trình, dùng chung cho tất cả các yêu cầu SSR. Khác với `Global`, lớp này sử dụng một kho lưu trữ chung duy nhất cho toàn bộ tiến trình thay vì cô lập theo từng yêu cầu qua `ServerStorage`.
+
+## Tính năng chính
+
+- **Kho lưu trữ chung duy nhất trên SSR** — Lưu một cấu hình cấp tiến trình duy nhất được chia sẻ giữa tất cả các yêu cầu SSR (độc lập với `ServerStorage`).
+- **Khởi tạo một lần** — Kế thừa `Global.add()`, lưu tập thuộc tính riêng an toàn không rỗng đầu tiên và bỏ qua các lần ghi sau.
+- **Không có phương thức reset công khai** — Kho lưu trữ nằm trong trường tĩnh riêng tư (`#item`) và không có `reset()`, tránh việc xóa nhầm dữ liệu trong runtime.
+- **Truy cập tĩnh** — Tất cả các phương thức đều là tĩnh, không cần khởi tạo đối tượng (`new GlobalServer()`).
+
+## Cách sử dụng cơ bản
+
+Vì lớp này là tĩnh, các phương thức của nó có thể được gọi trực tiếp.
+
+```typescript
+import { GlobalServer } from '@dxtmisha/functional-basic'
+
+// Thiết lập một lần khi máy chủ khởi động
+GlobalServer.add({
+  appVersion: '1.0.0',
+  apiBaseUrl: 'https://api.myapp.com'
+})
+
+// Dùng chung trên tất cả các yêu cầu SSR
+console.log(GlobalServer.get<string>('appVersion')) // '1.0.0'
+```
+
+## Phương thức
+
+- `get<R = unknown>(name: string): R | undefined` — Trả về giá trị thuộc tính riêng theo khóa từ kho lưu trữ chung hoặc `undefined` nếu không tìm thấy khóa.
+- `add(data: Record<string, unknown>): void` — Lưu tập thuộc tính riêng có thể liệt kê không rỗng đầu tiên, bỏ qua `__proto__`, `constructor` và `prototype`.
+
+## Phạm vi SSR dùng chung
+
+`GlobalServer` cố ý không sử dụng `ServerStorage` để cấu hình tĩnh cấp máy chủ được khởi tạo một lần khi khởi động luôn sẵn sàng cho mọi yêu cầu mà không cần khởi tạo lại theo từng yêu cầu.
+
+> **Lưu ý bảo mật:** Vì kho lưu trữ được dùng chung cho tất cả các yêu cầu SSR và người dùng, chỉ lưu cấu hình công khai không phụ thuộc vào người dùng (phiên bản ứng dụng, URL công khai, metadata bản dựng). Không bao giờ lưu dữ liệu người dùng, token phiên, cookie hoặc PII trong `GlobalServer` — hãy dùng `Global` hoặc `ServerStorage` cho dữ liệu cô lập theo yêu cầu.
+
+## Ví dụ
+
+### Khởi tạo khi máy chủ khởi động
+```typescript
+import { GlobalServer } from '@dxtmisha/functional-basic'
+
+// server.ts (chạy một lần khi khởi động tiến trình)
+GlobalServer.add({
+  environment: 'production',
+  publicApiUrl: 'https://api.example.com'
+})
+
+// Trong bất kỳ trình xử lý yêu cầu SSR nào
+const publicApiUrl = GlobalServer.get<string>('publicApiUrl')
+```
+
+### Kết hợp với `Global`
+```typescript
+import { Global, GlobalServer } from '@dxtmisha/functional-basic'
+
+// Cấp tiến trình (dùng chung cho mọi yêu cầu)
+GlobalServer.add({ buildId: '2026.12.27' })
+
+// Cấp yêu cầu (cô lập theo từng yêu cầu SSR qua ServerStorage)
+Global.add({ tenantId: 'tenant-a' })
+```

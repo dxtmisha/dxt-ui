@@ -18,6 +18,7 @@ import CmsPasswordResetFormSubmitButton from '../../../../cms/src/components/Cms
 import { useCmsPasswordReset } from '../../../../cms/src/composables/useCmsPasswordReset'
 import { useCmsUser } from '../../../../cms/src/composables/useCmsUser'
 import { translateList } from '../../../../cms/src/media/translate/translate'
+import { CmsPasswordResetFormStep } from '../../../../cms/src/types/cmsPasswordResetFormTypes'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoCmsPasswordResetStepScope from '../../components/DemoCmsPasswordResetStepScope.vue'
@@ -58,6 +59,14 @@ const AVAILABLE_LANGUAGES = [
 
 type DemoLanguage = (typeof AVAILABLE_LANGUAGES)[number]
 
+const AVAILABLE_STEPS = [
+  CmsPasswordResetFormStep.request,
+  CmsPasswordResetFormStep.verifySent,
+  CmsPasswordResetFormStep.verifyCode,
+  CmsPasswordResetFormStep.confirm,
+  CmsPasswordResetFormStep.success
+] as const
+
 const {
   user,
   isUserAuthenticated,
@@ -75,7 +84,10 @@ const {
 const isClientMounted = useMountedRef()
 const remountKey = ref<number>(0)
 const isMounted = ref<boolean>(true)
+const forcedStep = ref<CmsPasswordResetFormStep | undefined>(undefined)
 const activeLanguage = ref<DemoLanguage>('en')
+const successCount = ref<number>(0)
+const backCount = ref<number>(0)
 const lastActionResult = ref<string>('none')
 const lastSubcomponentEvent = ref<string>('none')
 const emulatorVersion = ref<number>(0)
@@ -112,8 +124,24 @@ const resetAllEmulators = (): void => {
 }
 
 const handleRemount = (): void => {
+  forcedStep.value = undefined
   remountKey.value += 1
   lastActionResult.value = `Remounted form (#${remountKey.value})`
+}
+
+const setForcedStep = (step?: CmsPasswordResetFormStep): void => {
+  forcedStep.value = step
+  lastActionResult.value = `Forced step -> ${step ?? 'auto'}`
+}
+
+const handleSuccessEvent = (): void => {
+  successCount.value += 1
+  lastActionResult.value = `Event: success (#${successCount.value})`
+}
+
+const handleBackEvent = (): void => {
+  backCount.value += 1
+  lastActionResult.value = `Event: back (#${backCount.value})`
 }
 
 const handleCheckSession = async (): Promise<void> => {
@@ -155,8 +183,9 @@ onUnmounted(() => {
         <DemoBox data-testid="cms-password-reset-demo-default">
           <CmsPasswordResetForm
             :key="remountKey"
-            @success="lastActionResult = 'Event: success'"
-            @back="lastActionResult = 'Event: back'"
+            :step="forcedStep"
+            @success="handleSuccessEvent"
+            @back="handleBackEvent"
           />
         </DemoBox>
         <DemoFlex>
@@ -173,6 +202,28 @@ onUnmounted(() => {
             @click="handleCheckSession"
           />
         </DemoFlex>
+        <D1Block label="Controlled step prop">
+          <DemoFlex>
+            <D1Button
+              label="auto"
+              :primary="forcedStep === undefined"
+              :outline="forcedStep !== undefined"
+              size="sm"
+              @click="setForcedStep(undefined)"
+            />
+            <D1Button
+              v-for="step in AVAILABLE_STEPS"
+              :key="step"
+              :label="step"
+              :primary="forcedStep === step"
+              :outline="forcedStep !== step"
+              size="sm"
+              @click="setForcedStep(step)"
+            />
+          </DemoFlex>
+        </D1Block>
+        <DemoValue label="Forced Step Prop" :value="forcedStep ?? 'auto'"/>
+        <DemoValue label="Events (success / back)" :value="`${successCount} / ${backCount}`"/>
         <DemoValue label="Authenticated" :value="displayedAuthenticated"/>
         <DemoValue label="User" :value="displayedUser"/>
         <DemoValue label="Loading (request / verify / confirm / user)" :value="displayedLoading"/>

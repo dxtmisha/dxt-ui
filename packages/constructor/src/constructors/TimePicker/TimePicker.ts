@@ -8,16 +8,21 @@ import {
   type DesignName
 } from '@dxtmisha/functional'
 
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ModelValueInclude } from '../../classes/ModelValueInclude'
 import { TextInclude } from '../../classes/TextInclude'
 import { ActionsInclude } from '../Actions'
 import { BarsInclude } from '../Bars'
 import { ClockDialInclude } from '../ClockDial'
+import { ClockInputInclude } from '../ClockInput/ClockInputInclude'
 import { ClockPeriodInclude } from '../ClockPeriod'
 import { TimePickerDisplay } from './TimePickerDisplay'
 import { TimePickerLimits } from './TimePickerLimits'
 import { TimePickerState } from './TimePickerState'
 
+import type { AriaList } from '../../types/ariaTypes'
+import type { ClockInputEventData } from '../ClockInput/basicTypes'
+import type { TimePickerView } from './basicTypes'
 import type { TimePickerProps } from './props'
 import type {
   TimePickerComponents,
@@ -33,6 +38,8 @@ export type TimePickerConstructors = {
   bars: typeof BarsInclude
   /** ClockDial include constructor / Конструктор включения ClockDial */
   clockDial: typeof ClockDialInclude
+  /** ClockInput include constructor / Конструктор включения ClockInput */
+  clockInput: typeof ClockInputInclude
   /** ClockPeriod include constructor / Конструктор включения ClockPeriod */
   clockPeriod: typeof ClockPeriodInclude
   /** Display data constructor / Конструктор данных отображения */
@@ -113,6 +120,38 @@ export class TimePicker extends DesignLogicAbstract<
         this.components
       ]
     },
+    clockInput: {
+      item: ClockInputInclude,
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components,
+        () => ({
+          'value': this.i('state').draft.value,
+          'label': this.i('display').title,
+          'mode': this.i('state').mode === 'input' ? 'input' : 'button',
+          'view': this.i('state').view,
+          'period': this.i('state').period,
+          'min': this.props.min,
+          'max': this.props.max,
+          'locale': this.props.locale,
+          'hourFormat': this.props.hourFormat,
+          'showSeconds': this.props.showSeconds,
+          'minuteStep': this.props.minuteStep,
+          'disabled': this.props.disabled,
+          'readonly': this.props.readonly,
+          'textEnterTime': this.props.textEnterTime,
+          'textHour': this.props.textHour,
+          'textMinute': this.props.textMinute,
+          'textSecond': this.props.textSecond,
+          'textSelectTime': this.props.textSelectTime,
+          'onInput': this.onClockInput,
+          'onValidity': this.onClockInputValidity,
+          'onEnter': this.onClockInputEnter,
+          'onUpdate:view': this.onClockInputView
+        })
+      ]
+    },
     clockPeriod: {
       item: ClockPeriodInclude,
       canCreate: () => !this.i('display').is24(),
@@ -149,6 +188,7 @@ export class TimePicker extends DesignLogicAbstract<
       item: TimePickerState,
       parameters: () => [
         this.props,
+        () => this.i('clockInput'),
         () => this.i('limits'),
         () => this.i('model'),
         this.emits
@@ -193,6 +233,29 @@ export class TimePicker extends DesignLogicAbstract<
   }
 
   /**
+   * ARIA attributes of the clock dial: the name of the edited unit.
+   *
+   * ARIA-атрибуты циферблата: название редактируемой единицы.
+   * @returns ARIA attributes object / объект ARIA-атрибутов
+   */
+  get ariaDial(): AriaList {
+    return AriaStaticInclude.label(this.i('display').getLabel(this.i('state').view))
+  }
+
+  /**
+   * ARIA attributes of the button switching between the dial and keyboard input.
+   *
+   * ARIA-атрибуты кнопки переключения между циферблатом и вводом с клавиатуры.
+   * @returns ARIA attributes object / объект ARIA-атрибутов
+   */
+  get ariaToggle(): AriaList {
+    const text = this.i('text')
+
+    // The label names the action and changes with the mode, so aria-pressed would contradict it
+    return AriaStaticInclude.label(this.i('state').mode === 'input' ? text.clock : text.enterTime)
+  }
+
+  /**
    * Dynamic modifier classes including inputMode (`_class: false` in properties.json).
    *
    * Динамические классы-модификаторы, включая inputMode (`_class: false` в properties.json).
@@ -225,5 +288,44 @@ export class TimePicker extends DesignLogicAbstract<
     if (!state.nextView() && this.props.autoConfirm) {
       state.confirm()
     }
+  }
+
+  /**
+   * Applies the units typed in ClockInput.
+   *
+   * Применяет единицы, набранные в ClockInput.
+   * @param data typed units / набранные единицы
+   */
+  protected readonly onClockInput = (data: ClockInputEventData): void => {
+    this.i('state').applyInput(data)
+  }
+
+  /**
+   * Confirms the time after Enter in a ClockInput field.
+   *
+   * Подтверждает время после Enter в поле ClockInput.
+   */
+  protected readonly onClockInputEnter = (): void => {
+    this.i('state').confirm()
+  }
+
+  /**
+   * Tracks whether the text typed in ClockInput is correct.
+   *
+   * Отслеживает, корректен ли набранный в ClockInput текст.
+   * @param isCorrect correctness of the text / корректность текста
+   */
+  protected readonly onClockInputValidity = (isCorrect: boolean): void => {
+    this.i('state').setTextCorrect(isCorrect)
+  }
+
+  /**
+   * Follows the unit edited in ClockInput.
+   *
+   * Следует за редактируемой в ClockInput единицей.
+   * @param view time unit / единица времени
+   */
+  protected readonly onClockInputView = (view: TimePickerView): void => {
+    this.i('state').setView(view)
   }
 }

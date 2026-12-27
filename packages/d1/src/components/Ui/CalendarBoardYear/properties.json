@@ -1,0 +1,36 @@
+{
+  "main": "{d.calendarBoardYear}",
+  "padding": "{sys.spacing.md}",
+  "#grid": {
+    "gap": "{sys.spacing.md}"
+  },
+  "#month": {
+    "gap": "{sys.spacing.xs}",
+    "padding": "{sys.spacing.md}",
+    "border-radius": "{sys.rounded.xl}",
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "#monthTitle": {
+    "link|font": "{font.titleSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "hover": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "#dots": {
+    "gap": "{ref.spacing.2px}",
+    "padding-bottom": "{sys.spacing.x}"
+  },
+  "#dot": {
+    "width": "{ref.spacing.1}",
+    "height": "{ref.spacing.1}",
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}"
+  },
+  "@@palette": "{palette}"
+}

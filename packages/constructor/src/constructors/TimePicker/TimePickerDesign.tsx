@@ -2,12 +2,11 @@ import { h, mergeProps, nextTick, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
-  DesignConstructorAbstract,
-  getKey
+  DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
 import type { ClockPeriodType } from '../ClockPeriod/basicTypes'
-import type { TimePickerMode, TimePickerSegment, TimePickerView } from './basicTypes'
+import type { TimePickerMode, TimePickerView } from './basicTypes'
 import { TimePicker } from './TimePicker'
 
 import type { TimePickerPropsBasic } from './props'
@@ -115,13 +114,12 @@ export class TimePickerDesign<
 
       children.push(
         this.renderButton({
-          'key': 'modeToggle',
-          'class': this.classes?.value.headerAction,
-          'icon': isInput ? this.props.iconClock : this.props.iconEdit,
-          'disabled': Boolean(this.props.disabled),
-          'aria-label': isInput ? text.clock : text.enterTime,
-          'aria-pressed': isInput ? 'true' : 'false',
-          'onClick': this.onToggle
+          key: 'modeToggle',
+          class: this.classes?.value.headerAction,
+          icon: isInput ? this.props.iconClock : this.props.iconEdit,
+          disabled: Boolean(this.props.disabled),
+          ...this.item.ariaToggle,
+          onClick: this.onToggle
         }, 'modeToggle')
       )
     }
@@ -130,114 +128,18 @@ export class TimePickerDesign<
   }
 
   /**
-   * Renders the unit boxes and the period switch.
+   * Renders the time units and the period switch.
    *
-   * Рендерит ячейки времени и переключатель периода.
+   * Рендерит единицы времени и переключатель периода.
    * @returns selector VNode / VNode селектора
    */
   readonly renderSelector = (): VNode => {
-    const display = this.item.i('display')
-    const units: VNode[] = []
-
-    display.getSegments().forEach((segment, index) => {
-      if (index > 0) {
-        units.push(
-          h('span', {
-            'key': `separator-${segment.view}`,
-            'class': this.classes?.value.separator,
-            'aria-hidden': 'true'
-          }, ':')
-        )
-      }
-
-      units.push(this.renderSegment(segment))
-    })
-
     return h(
       'div',
       { class: this.classes?.value.selector },
       [
-        h(
-          'div',
-          {
-            'class': this.classes?.value.time,
-            'role': 'group',
-            'aria-label': display.title
-          },
-          units
-        ),
+        ...this.item.i('clockInput').render(),
         ...this.renderPeriod()
-      ]
-    )
-  }
-
-  /**
-   * Renders one unit box: a button in dial mode, a numeric field in input mode.
-   *
-   * Рендерит ячейку единицы: кнопку в режиме циферблата, числовое поле в режиме ввода.
-   * @param segment box data / данные ячейки
-   * @returns box VNode / VNode ячейки
-   */
-  renderSegment(segment: TimePickerSegment): VNode {
-    const state = this.item.i('state')
-    const className = [
-      this.classes?.value.segment,
-      { [this.naming.getStatusClass('selected')]: segment.isSelected }
-    ]
-
-    if (state.mode !== 'input') {
-      return h(
-        'button',
-        {
-          'key': `button-${segment.view}`,
-          'type': 'button',
-          'class': className,
-          'disabled': Boolean(this.props.disabled),
-          'aria-pressed': segment.isSelected ? 'true' : 'false',
-          'aria-label': `${segment.label}: ${segment.text}`,
-          'data-view': segment.view,
-          'onClick': () => state.setView(segment.view)
-        },
-        segment.text
-      )
-    }
-
-    const parts = state.parts
-    const isInvalid = state.isTextIncorrect(segment.view)
-      || Boolean(parts && this.item.i('limits').isDisabled(parts))
-
-    return h(
-      'label',
-      {
-        key: `field-${segment.view}`,
-        class: this.classes?.value.field
-      },
-      [
-        h('input', {
-          'class': className,
-          'type': 'text',
-          'inputmode': 'numeric',
-          'maxlength': 2,
-          'autocomplete': 'off',
-          'role': 'spinbutton',
-          'value': segment.text,
-          'disabled': Boolean(this.props.disabled),
-          'readonly': Boolean(this.props.readonly),
-          'aria-label': segment.label,
-          'aria-valuemin': segment.min,
-          'aria-valuemax': segment.max,
-          'aria-valuenow': segment.value,
-          'aria-invalid': isInvalid ? 'true' : 'false',
-          'data-view': segment.view,
-          'onFocus': (event: FocusEvent) => this.onFocus(segment.view, event),
-          'onBlur': () => state.completeText(segment.view),
-          'onInput': (event: Event) => this.onInput(segment.view, event),
-          'onKeydown': (event: KeyboardEvent) => this.onKeydown(segment, event)
-        }),
-        h('span', {
-          'class': this.classes?.value.caption,
-          'aria-hidden': 'true'
-        }, segment.label)
       ]
     )
   }
@@ -279,15 +181,15 @@ export class TimePickerDesign<
     const display = this.item.i('display')
 
     return this.item.i('clockDial').render(undefined, {
-      'class': this.classes?.value.dial,
-      'aria-label': display.getLabel(state.view),
-      'type': display.dialType,
-      'modelValue': display.dialValue,
-      'disabledValues': display.isDisabledDialValue,
-      'disabled': this.props.disabled,
-      'readonly': this.props.readonly,
-      'onInputLite': this.item.onDialInput,
-      'onPickLite': this.item.onDialPick
+      class: this.classes?.value.dial,
+      ...this.item.ariaDial,
+      type: display.dialType,
+      modelValue: display.dialValue,
+      disabledValues: display.isDisabledDialValue,
+      disabled: this.props.disabled,
+      readonly: this.props.readonly,
+      onInputLite: this.item.onDialInput,
+      onPickLite: this.item.onDialPick
     })
   }
 
@@ -414,11 +316,7 @@ export class TimePickerDesign<
         headerAction: this.naming.getSubClass('headerAction'),
         content: this.naming.getSubClass('content'),
         selector: this.naming.getSubClass('selector'),
-        time: this.naming.getSubClass('time'),
-        field: this.naming.getSubClass('field'),
-        segment: this.naming.getSubClass('segment'),
-        caption: this.naming.getSubClass('caption'),
-        separator: this.naming.getSubClass('separator'),
+        clockInput: this.naming.getSubClass('clockInput'),
         period: this.naming.getSubClass('period'),
         dial: this.naming.getSubClass('dial'),
         actions: this.naming.getSubClass('actions')
@@ -481,91 +379,7 @@ export class TimePickerDesign<
     state.toggleMode()
 
     if (state.mode === 'input') {
-      nextTick(() => this.focusField(state.view))
+      nextTick(() => this.item.i('clockInput').expose.focus(state.view))
     }
-  }
-
-  /**
-   * Selects the unit of a focused field.
-   *
-   * Выбирает единицу поля, получившего фокус.
-   * @param view time unit / единица времени
-   * @param event focus event / событие фокуса
-   */
-  protected onFocus(view: TimePickerView, event: FocusEvent): void {
-    this.item.i('state').setView(view)
-    ;(event.target as HTMLInputElement).select()
-  }
-
-  /**
-   * Keeps digits only and moves to the next field after the second digit.
-   *
-   * Оставляет только цифры и переходит к следующему полю после второй цифры.
-   * @param view time unit / единица времени
-   * @param event input event / событие ввода
-   */
-  protected onInput(view: TimePickerView, event: Event): void {
-    const input = event.target as HTMLInputElement
-    const text = input.value.replace(/\D/g, '').slice(0, 2)
-
-    input.value = text
-
-    const isCorrect = this.item.i('state').setText(view, text, this.item.i('display').is24())
-
-    if (isCorrect && text.length === 2) {
-      const segments = this.item.i('display').getSegments()
-      const next = segments[segments.findIndex(segment => segment.view === view) + 1]
-
-      if (next) {
-        this.focusField(next.view)
-      }
-    }
-  }
-
-  /**
-   * Steps a unit with the arrows and confirms with Enter.
-   *
-   * Изменяет единицу стрелками и подтверждает выбор по Enter.
-   * @param segment box data / данные ячейки
-   * @param event keyboard event / событие клавиатуры
-   */
-  protected onKeydown(segment: TimePickerSegment, event: KeyboardEvent): void {
-    const state = this.item.i('state')
-    const key = getKey(event)
-
-    if (key === 'Enter') {
-      event.preventDefault()
-      state.completeText(segment.view)
-      state.confirm()
-      return
-    }
-
-    if (key !== 'ArrowUp' && key !== 'ArrowDown') {
-      return
-    }
-
-    event.preventDefault()
-
-    const step = segment.view === 'minute' ? this.item.i('limits').step : 1
-    const size = segment.max - segment.min + 1
-    const direction = key === 'ArrowUp' ? step : -step
-    const next = segment.value === undefined
-      ? segment.min
-      : segment.min + ((segment.value - segment.min + direction) % size + size) % size
-
-    state.setText(segment.view, String(next), this.item.i('display').is24())
-    state.completeText(segment.view)
-  }
-
-  /**
-   * Moves focus to the field of a unit.
-   *
-   * Переводит фокус на поле единицы.
-   * @param view time unit / единица времени
-   */
-  protected focusField(view: TimePickerView): void {
-    this.element.value
-      ?.querySelector<HTMLInputElement>(`input[data-view="${view}"]`)
-      ?.focus()
   }
 }

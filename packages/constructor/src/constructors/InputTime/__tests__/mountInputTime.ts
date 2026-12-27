@@ -1,5 +1,6 @@
 import { createApp, defineComponent, h, reactive, ref } from 'vue'
 
+import { ClockInput } from '../../ClockInput/__tests__/ClockInputComponent'
 import { ClockDial } from '../../TimePicker/__tests__/mountTimePicker'
 import { TimePickerDesign } from '../../TimePicker/TimePickerDesign'
 import { InputTimeDesign } from '../InputTimeDesign'
@@ -42,7 +43,7 @@ const TimePicker = defineComponent({
   emits: EMITS,
   setup(props, { emit }) {
     const design = new TimePickerDesign('d.timePicker', props as never, {
-      components: { clockDial: ClockDial },
+      components: { clockDial: ClockDial, clockInput: ClockInput },
       emits: emit as never
     })
 

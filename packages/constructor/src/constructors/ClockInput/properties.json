@@ -1,0 +1,13 @@
+{
+  "#field": {},
+  "#segment": {},
+  "#caption": {},
+  "#separator": {},
+  "~disabled": {},
+  "~readonly": {},
+  "~mode": {
+    "~input": {},
+    "~button": {},
+    "_default": "input"
+  }
+}

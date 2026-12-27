@@ -68,6 +68,11 @@ export class TextInclude {
     return this.get('textActions')
   }
 
+  /** All day text / Текст "весь день" */
+  get allDay(): string | undefined {
+    return this.get('textAllDay')
+  }
+
   /** AM text / Текст AM */
   get am(): string | undefined {
     return this.get('textAm')
@@ -141,6 +146,11 @@ export class TextInclude {
   /** Crop text / Текст кадрирования */
   get crop(): string | undefined {
     return this.get('textCrop')
+  }
+
+  /** Day text / Текст "день" */
+  get day(): string | undefined {
+    return this.get('textDay')
   }
 
   /** Text for decreasing value / Текст для уменьшения значения */
@@ -263,9 +273,19 @@ export class TextInclude {
     return this.get('textMinute')
   }
 
+  /** Month text / Текст "месяц" */
+  get month(): string | undefined {
+    return this.get('textMonth')
+  }
+
   /** More text / Текст "показать еще" */
   get more(): string | undefined {
     return this.get('textMore')
+  }
+
+  /** More events overflow text / Текст переполнения событий */
+  get moreEvents(): string | undefined {
+    return this.get('textMoreEvents')
   }
 
   /** More previous text / Текст "показать предыдущие" */
@@ -286,6 +306,11 @@ export class TextInclude {
   /** Next month text / Текст следующего месяца */
   get nextMonth(): string | undefined {
     return this.get('textNextMonth')
+  }
+
+  /** No events text / Текст "нет событий" */
+  get noEvents(): string | undefined {
+    return this.get('textNoEvents')
   }
 
   /** Nothing found text / Текст о том, что ничего не найдено */
@@ -426,6 +451,16 @@ export class TextInclude {
   /** Upload success text / Текст успешной загрузки */
   get uploadSuccess(): string | undefined {
     return this.get('textUploadSuccess')
+  }
+
+  /** Week text / Текст "неделя" */
+  get week(): string | undefined {
+    return this.get('textWeek')
+  }
+
+  /** Year text / Текст "год" */
+  get year(): string | undefined {
+    return this.get('textYear')
   }
 
   /** Zoomable area text / Текст масштабируемой области */

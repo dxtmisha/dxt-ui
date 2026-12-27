@@ -17,6 +17,8 @@ const { passwordResetLoading } = useCmsPasswordReset()
 
 const {
   passwordResetFormChannel,
+  passwordResetFormChannelList,
+  isPasswordResetFormChannelMultiple,
   updatePasswordResetFormChannel
 } = useCmsPasswordResetFormChannel()
 
@@ -28,22 +30,18 @@ const translate = useTranslateRef([
 ] as const)
 
 /** Localized channel switcher items / Локализованные элементы переключателя каналов */
-const channelList = computed(() => [
-  {
-    label: translate.value['cms-password_reset-channel_email'],
-    value: CmsPasswordResetChannel.email,
-    disabled: passwordResetLoading.value
-  },
-  {
-    label: translate.value['cms-password_reset-channel_sms'],
-    value: CmsPasswordResetChannel.sms,
-    disabled: passwordResetLoading.value
-  }
-])
+const channelList = computed(() => passwordResetFormChannelList.map(channel => ({
+  label: channel === CmsPasswordResetChannel.email
+    ? translate.value['cms-password_reset-channel_email']
+    : translate.value['cms-password_reset-channel_sms'],
+  value: channel,
+  disabled: passwordResetLoading.value
+})))
 </script>
 
 <template>
   <CmsComponentOutlet
+    v-if="isPasswordResetFormChannelMultiple"
     name="segment-control"
     class="cms-password-reset-form__channel"
     :aria-label="translate['cms-password_reset-channel_aria']"

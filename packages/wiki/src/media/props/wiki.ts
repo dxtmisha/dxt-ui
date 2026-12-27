@@ -57,6 +57,7 @@ import { wikiCheckbox } from './wikiCheckbox'
 import { wikiChip } from './wikiChip'
 import { wikiChipGroup } from './wikiChipGroup'
 import { wikiClockDial } from './wikiClockDial'
+import { wikiClockInput } from './wikiClockInput'
 import { wikiCollage } from './wikiCollage'
 import { wikiCollageItem } from './wikiCollageItem'
 import { wikiComponentOutlet } from './wikiComponentOutlet'
@@ -187,6 +188,7 @@ export const wiki: StorybookArgsToList = {
   ...wikiChip,
   ...wikiChipGroup,
   ...wikiClockDial,
+  ...wikiClockInput,
   ...wikiCollage,
   ...wikiCollageItem,
   ...wikiComponentOutlet,

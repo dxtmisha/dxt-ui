@@ -19,6 +19,7 @@ const propsNames: StorybookProps = [
   { name: 'barsList', type: 'ConstrBind<ButtonPropsBasic>[]' },
   { name: 'buttonAttrs', type: 'ConstrBind<ButtonPropsBasic>' },
   { name: 'clockDialAttrs', type: 'ConstrBind<ClockDialProps>' },
+  { name: 'clockInputAttrs', type: 'ConstrBind<ClockInputProps>' },
   { name: 'clockPeriodAttrs', type: 'ConstrBind<ClockPeriodPropsBasic>' },
   { name: 'disabled', type: 'boolean' },
   { name: 'hourFormat', type: 'string', option: ['auto', '12', '24'] },

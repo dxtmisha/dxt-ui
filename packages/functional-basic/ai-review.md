@@ -80,7 +80,6 @@ toCamelCase
 Formatters
 GeoUnit
 forOwn
-Global
 UrlInstanceAbstract
 HashInstance
 Hash
@@ -228,3 +227,5 @@ replaceCurrencySymbol
 GeoIntl
 RegistryInstance
 Registry
+Global
+GlobalServer

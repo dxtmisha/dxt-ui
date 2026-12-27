@@ -1,6 +1,7 @@
 import { createApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
 
 import { ClockDialDesign } from '../../ClockDial/ClockDialDesign'
+import { ClockInput } from '../../ClockInput/__tests__/ClockInputComponent'
 import { ClockPeriodDesign } from '../../ClockPeriod/ClockPeriodDesign'
 import { TimePickerDesign } from '../TimePickerDesign'
 import type { TimePickerProps } from '../props'
@@ -86,7 +87,7 @@ export const mountTimePicker = (initial: TimePickerProps = {}) => {
     emits: EMITS,
     setup(attrs, { emit, expose: toExpose }) {
       const design = new TimePickerDesign('d.timePicker', attrs as never, {
-        components: { clockDial: ClockDial, clockPeriod: ClockPeriod },
+        components: { clockDial: ClockDial, clockInput: ClockInput, clockPeriod: ClockPeriod },
         emits: emit as never
       })
       toExpose(design.expose())

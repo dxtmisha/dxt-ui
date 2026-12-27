@@ -1,0 +1,64 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ClockInput from './D1ClockInput.stories'
+import {ClockInputWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ClockInput}/>
+<StorybookMain
+    name={ClockInputWikiStorybook.getName()}
+    description={ClockInputWikiStorybook.getDescription()}
+    story={ClockInput.ClockInput}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ClockInput'} type={'clockInput'}/>
+
+<StorybookDescriptions componentName={'Value'} type={'v-model'}/>
+<Canvas of={ClockInput.ClockInputVModel}/>
+
+<StorybookDescriptions componentName={'ClockInput'} type={'hourFormat'}/>
+<Canvas of={ClockInput.ClockInputHourFormat}/>
+
+<StorybookDescriptions componentName={'ClockInput'} type={'showSeconds'}/>
+<Canvas of={ClockInput.ClockInputShowSeconds}/>
+
+<StorybookDescriptions componentName={'ClockInput'} type={'mode'}/>
+<Canvas of={ClockInput.ClockInputMode}/>
+
+<StorybookDescriptions componentName={'ClockInput'} type={'limits'}/>
+<Canvas of={ClockInput.ClockInputLimits}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Event'} type={'input'}/>
+
+<StorybookDescriptions componentName={'ClockInput'} type={'event.updateView'}/>
+
+<StorybookDescriptions componentName={'ClockInput'} type={'event.validity'}/>
+
+<StorybookDescriptions componentName={'ClockInput'} type={'event.enter'}/>
+<Canvas of={ClockInput.ClockInputEvents}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'ClockInput'} type={'expose'}/>
+<Canvas of={ClockInput.ClockInputExposedMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

@@ -122,6 +122,23 @@ describe('TimePicker integration', () => {
     expect((button('OK') as HTMLButtonElement).disabled).toBe(false)
   })
 
+  it('should drop the typed text of the fields on cancel', async () => {
+    const { button, segments, type } = mount({ modelValue: '10:00' })
+
+    button('Enter time').click()
+    await nextTick()
+    const [hour, minute] = segments() as HTMLInputElement[]
+
+    await type(minute!, '30')
+    await type(hour!, '99')
+    button('Cancel').click()
+    await nextTick()
+
+    expect([hour!.value, minute!.value]).toEqual(['10', '00'])
+    expect(hour!.getAttribute('aria-invalid')).toBe('false')
+    expect((button('OK') as HTMLButtonElement).disabled).toBe(false)
+  })
+
   it('should follow an external v-model change', async () => {
     const { props } = mount({ modelValue: '10:00' })
 

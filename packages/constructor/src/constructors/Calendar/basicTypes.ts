@@ -2,6 +2,7 @@ import type { ConstrBind, GeoFirstDay, NumberOrStringOrDate } from '@dxtmisha/fu
 
 import type {
   CalendarDateString,
+  CalendarDateTimeParts,
   CalendarDayItem,
   CalendarDaySlot,
   CalendarDayState,
@@ -73,6 +74,7 @@ export type CalendarPropsInclude<Calendar extends CalendarProps = CalendarProps>
 
 export type {
   CalendarDateString,
+  CalendarDateTimeParts,
   CalendarDayItem,
   CalendarDaySlot,
   CalendarDayState,

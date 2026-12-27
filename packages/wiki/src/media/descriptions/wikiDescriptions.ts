@@ -42,6 +42,7 @@ import { wikiDescriptionsChip } from './wikiDescriptionsChip'
 import { wikiDescriptionsChipGroup } from './wikiDescriptionsChipGroup'
 import { wikiDescriptionsClientOnly } from './wikiDescriptionsClientOnly'
 import { wikiDescriptionsClockDial } from './wikiDescriptionsClockDial'
+import { wikiDescriptionsClockInput } from './wikiDescriptionsClockInput'
 import { wikiDescriptionsClockPeriod } from './wikiDescriptionsClockPeriod'
 import { wikiDescriptionsCollage } from './wikiDescriptionsCollage'
 import { wikiDescriptionsCollageBar } from './wikiDescriptionsCollageBar'
@@ -197,6 +198,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsChipGroup,
   wikiDescriptionsClientOnly,
   wikiDescriptionsClockDial,
+  wikiDescriptionsClockInput,
   wikiDescriptionsClockPeriod,
   wikiDescriptionsCollage,
   wikiDescriptionsCollageBar,

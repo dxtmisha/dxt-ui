@@ -4,12 +4,14 @@ import type { SegmentControlItemProps } from '../SegmentControlItem'
 
 export const propsValues = {
   // :values [!] System label / Системная метка
+  size: ['sm', 'md', 'lg']
   // :values [!] System label / Системная метка
 }
 
 type PropsToken = {
   // :type [!] System label / Системная метка
   divider?: boolean
+  size?: 'sm' | 'md' | 'lg'
   // :type [!] System label / Системная метка
 }
 
@@ -28,6 +30,7 @@ export const defaults: Record<never, never> = {
   ...defaultsSegmentControl,
   ...{
     // :default [!] System label / Системная метка
+    size: 'md'
     // :default [!] System label / Системная метка
   }
 }

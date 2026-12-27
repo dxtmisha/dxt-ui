@@ -111,14 +111,14 @@ export class InputTimeDesign<
           input.binds ?? {},
           controlProps.binds,
           {
-            'ref': this.element,
-            'id': input.id,
-            'type': 'text',
-            'readonly': true,
-            'value': display.formattedValue.value,
-            'placeholder': this.props.placeholder,
-            'class': [input.className, this.classes?.value.input],
-            'aria-haspopup': 'dialog'
+            ref: this.element,
+            id: input.id,
+            type: 'text',
+            readonly: true,
+            value: display.formattedValue.value,
+            placeholder: this.props.placeholder,
+            class: [input.className, this.classes?.value.input],
+            ...this.item.ariaInput
           }
         )
       )

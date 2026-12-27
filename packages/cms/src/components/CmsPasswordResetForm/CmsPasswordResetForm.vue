@@ -54,7 +54,10 @@ const {
   prevPasswordResetFormStep,
   setPasswordResetFormStep
 } = useCmsPasswordResetFormStep()
-const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
+const {
+  passwordResetFormChannel,
+  isPasswordResetFormChannelAvailable
+} = useCmsPasswordResetFormChannel()
 const {
   passwordResetFormSuccess,
   passwordResetFormBack,
@@ -136,6 +139,7 @@ const sectionDescription = computed(() => {
 
 <template>
   <CmsComponentOutlet
+    v-if="isPasswordResetFormChannelAvailable"
     name="form"
     class="cms-password-reset-form"
     @submit="onSubmit"

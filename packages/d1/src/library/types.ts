@@ -21,6 +21,12 @@ import _D1BulletItem from '../components/Ui/BulletItem/D1BulletItem.vue'
 import _D1Button from '../components/Ui/Button/D1Button.vue'
 import _D1ButtonGroup from '../components/Ui/ButtonGroup/D1ButtonGroup.vue'
 import _D1Calendar from '../components/Ui/Calendar/D1Calendar.vue'
+import _D1CalendarBoard from '../components/Ui/CalendarBoard/D1CalendarBoard.vue'
+import _D1CalendarBoardMonth from '../components/Ui/CalendarBoardMonth/D1CalendarBoardMonth.vue'
+import _D1CalendarBoardTimeline from '../components/Ui/CalendarBoardTimeline/D1CalendarBoardTimeline.vue'
+import _D1CalendarBoardViews from '../components/Ui/CalendarBoardViews/D1CalendarBoardViews.vue'
+import _D1CalendarBoardYear from '../components/Ui/CalendarBoardYear/D1CalendarBoardYear.vue'
+import _D1CalendarEvent from '../components/Ui/CalendarEvent/D1CalendarEvent.vue'
 import _D1CalendarItem from '../components/Ui/CalendarItem/D1CalendarItem.vue'
 import _D1CalendarMultiple from '../components/Ui/CalendarMultiple/D1CalendarMultiple.vue'
 import _D1CalendarSelect from '../components/Ui/CalendarSelect/D1CalendarSelect.vue'
@@ -45,6 +51,7 @@ import _D1Chip from '../components/Ui/Chip/D1Chip.vue'
 import _D1ChipGroup from '../components/Ui/ChipGroup/D1ChipGroup.vue'
 import _D1ClientOnly from '../components/Ui/ClientOnly/D1ClientOnly.vue'
 import _D1ClockDial from '../components/Ui/ClockDial/D1ClockDial.vue'
+import _D1ClockInput from '../components/Ui/ClockInput/D1ClockInput.vue'
 import _D1ClockPeriod from '../components/Ui/ClockPeriod/D1ClockPeriod.vue'
 import _D1Collage from '../components/Ui/Collage/D1Collage.vue'
 import _D1CollageBar from '../components/Ui/CollageBar/D1CollageBar.vue'
@@ -180,6 +187,12 @@ declare module '@vue/runtime-core' {
     D1Button: typeof _D1Button
     D1ButtonGroup: typeof _D1ButtonGroup
     D1Calendar: typeof _D1Calendar
+    D1CalendarBoard: typeof _D1CalendarBoard
+    D1CalendarBoardMonth: typeof _D1CalendarBoardMonth
+    D1CalendarBoardTimeline: typeof _D1CalendarBoardTimeline
+    D1CalendarBoardViews: typeof _D1CalendarBoardViews
+    D1CalendarBoardYear: typeof _D1CalendarBoardYear
+    D1CalendarEvent: typeof _D1CalendarEvent
     D1CalendarItem: typeof _D1CalendarItem
     D1CalendarMultiple: typeof _D1CalendarMultiple
     D1CalendarSelect: typeof _D1CalendarSelect
@@ -204,6 +217,7 @@ declare module '@vue/runtime-core' {
     D1ChipGroup: typeof _D1ChipGroup
     D1ClientOnly: typeof _D1ClientOnly
     D1ClockDial: typeof _D1ClockDial
+    D1ClockInput: typeof _D1ClockInput
     D1ClockPeriod: typeof _D1ClockPeriod
     D1Collage: typeof _D1Collage
     D1CollageBar: typeof _D1CollageBar

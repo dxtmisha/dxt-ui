@@ -1,0 +1,61 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinCalendarBoardYear {
+  @include ui.fluid;
+  box-sizing: border-box;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    @include ui.fluid;
+  }
+
+  &__month {
+    @include ui.flexStretchY;
+    min-width: 0;
+  }
+
+  &__monthHeader {
+    @include ui.flexX;
+  }
+
+  &__monthTitle {
+    border: none;
+    background-color: transparent;
+    color: inherit;
+    padding: 0;
+    cursor: pointer;
+    text-align: start;
+
+    &:where(button) {
+      font: inherit;
+      appearance: none;
+    }
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
+  }
+
+  &__dots {
+    @include ui.flexCenter;
+    pointer-events: none;
+  }
+
+  &__dot {
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  @include ui.readonly {
+    @include ui.subclass('monthTitle') {
+      cursor: default;
+    }
+  }
+
+  @include ui.disabled {
+    @include ui.subclass('monthTitle') {
+      cursor: default;
+    }
+  }
+}
