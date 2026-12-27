@@ -108,6 +108,7 @@ import { wikiSelectableArea } from './wikiSelectableArea'
 import { wikiSelectValue } from './wikiSelectValue'
 import { wikiSnackbar } from './wikiSnackbar'
 import { wikiSnackbarItem } from './wikiSnackbarItem'
+import { wikiSnippet } from './wikiSnippet'
 import { wikiSidebar } from './wikiSidebar'
 import { wikiSkeletonItem } from './wikiSkeletonItem'
 import { wikiSlider } from './wikiSlider'
@@ -235,6 +236,7 @@ export const wiki: StorybookArgsToList = {
   ...wikiSelectValue,
   ...wikiSnackbar,
   ...wikiSnackbarItem,
+  ...wikiSnippet,
   ...wikiSidebar,
   ...wikiSkeletonItem,
   ...wikiSlider,

@@ -1,6 +1,7 @@
 {
   "family": {
-    "roboto": "Roboto"
+    "roboto": "Roboto",
+    "robotoMono": "'Roboto Mono', monospace"
   },
   "size": {
     "10": "{ref.spacing.px}*10",

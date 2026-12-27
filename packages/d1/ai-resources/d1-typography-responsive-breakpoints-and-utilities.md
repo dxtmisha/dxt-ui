@@ -67,7 +67,7 @@ Prefer `.d1-font--*` classes during layout instead of writing custom `font-size`
 
 ## 3. D1 System Typography & Breakpoint Tokens
 
-- **Font family**: `--d1-sys-font-family-basic` (`Roboto`).
+- **Font family**: `--d1-sys-font-family-basic` (`Roboto`); `--d1-sys-font-family-code` (`Roboto Mono`) for code text.
 - **Font weights (`--d1-sys-font-weight-*`)**: `regular` (`400`), `medium` (`500`), `bold` (`600`).
 - **Font sizes (`--d1-sys-font-size-*`)**: `x` (`11px`), `xs` (`12px`), `sm` (`14px`), `md` (`16px`), `lg` (`22px`), `xl` (`24px`), `headlineSmall` (`24px`), `headlineMedium` (`28px`), `headlineLarge` (`32px`), `displaySmall` (`36px`), `displayMedium` (`45px`), `displayLarge` (`57px`).
 - **Line heights (`--d1-sys-lineHeight-*`)**: `xs` (`16px`), `sm` (`20px`), `md` (`24px`), `lg` (`28px`), `headlineSmall` (`32px`), `headlineMedium` (`36px`), `headlineLarge` (`40px`), `displaySmall` (`44px`), `displayMedium` (`52px`), `displayLarge` (`64px`).

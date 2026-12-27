@@ -132,6 +132,7 @@ import D1Slider from '../../src/components/Ui/Slider/D1SliderAiWiki.vue'
 import D1SliderField from '../../src/components/Ui/SliderField/D1SliderFieldAiWiki.vue'
 import D1Snackbar from '../../src/components/Ui/Snackbar/D1SnackbarAiWiki.vue'
 import D1SnackbarItem from '../../src/components/Ui/SnackbarItem/D1SnackbarItemAiWiki.vue'
+import D1Snippet from '../../src/components/Ui/Snippet/D1SnippetAiWiki.vue'
 import D1Surface from '../../src/components/Ui/Surface/D1SurfaceAiWiki.vue'
 import D1Switch from '../../src/components/Ui/Switch/D1SwitchAiWiki.vue'
 import D1TabItem from '../../src/components/Ui/TabItem/D1TabItemAiWiki.vue'
@@ -284,6 +285,7 @@ export const aiList: any[] = [
   D1SliderField,
   D1Snackbar,
   D1SnackbarItem,
+  D1Snippet,
   D1Surface,
   D1Switch,
   D1TabItem,

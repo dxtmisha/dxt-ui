@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `copy`
+
+Fires after the value has been written to the clipboard. It does not fire if writing fails.
+
+**Parameters:**
+
+- `value: string` — the copied text
+
+<Source
+    code={`
+<Snippet value="TOKEN-42" @copy="(value) => console.log(value)"/>
+  `}
+    language="html"
+/>

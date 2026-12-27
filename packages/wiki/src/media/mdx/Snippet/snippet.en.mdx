@@ -1,0 +1,29 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Snippet` component shows a piece of text together with a button that copies it to the clipboard.
+
+The value is displayed either as ordinary text or, with the `code` prop, as a preformatted code block. The button reports the result with an icon change and announces it to screen readers.
+
+**Key features:**
+
+- **Two views:** ordinary text that wraps, or preformatted `<pre><code>` that keeps spaces and line breaks
+- **One-click copying:** the `value` prop is copied exactly as passed, even when the default slot changes the markup
+- **Feedback:** the copy icon temporarily turns into a check mark and a live region announces the result
+- **Accessibility:** the button has an accessible name and the code block can be focused and scrolled from the keyboard
+
+**Common use cases:**
+
+- Installation commands and code samples in documentation
+- Links, keys, identifiers and addresses that users need to copy
+
+<Source
+    code={`
+<template>
+  <Snippet value="npm install @dxtmisha/constructor" code/>
+  <Snippet value="https://example.com/invite/5f2c" @copy="onCopy"/>
+</template>
+  `}
+    language="html"
+/>
+
+> Snippet combines a readable value and a reliable copy action in one element.

@@ -1,0 +1,5 @@
+### Copy feedback
+
+After copying, the button icon changes from `iconCopy` to `iconCopied` and returns after `delayHide` milliseconds. The `textCopy` prop sets the accessible name of the button and `textCopiedClipboard` sets the announced message.
+
+The feedback belongs to the copied value: it disappears as soon as `value` changes. Every repeated copy is announced again. If writing to the clipboard fails, no feedback is shown.

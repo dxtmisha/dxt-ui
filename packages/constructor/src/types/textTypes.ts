@@ -13,7 +13,9 @@ export type TextIndex = 'actions'
   | 'characterRemaining'
   | 'characterWords'
   | 'close'
+  | 'codeSample'
   | 'copiedClipboard'
+  | 'copy'
   | 'crop'
   | 'decrement'
   | 'delete'
@@ -137,10 +139,22 @@ export type TextClosePropsInclude = {
   textClose?: TextValue
 }
 
+/** Interface for including code sample text/ Интерфейс для включения текста блока кода */
+export type TextCodeSamplePropsInclude = {
+  /** Accessible name of a code block/ Доступное имя блока кода */
+  textCodeSample?: TextValue
+}
+
 /** Interface for including copied to clipboard text/ Интерфейс для включения текста копирования в буфер */
 export type TextCopiedClipboardPropsInclude = {
   /** Copied to the clipboard text/ Текст о копировании в буфер обмена */
   textCopiedClipboard?: TextValue
+}
+
+/** Interface for including copy text/ Интерфейс для включения текста копирования */
+export type TextCopyPropsInclude = {
+  /** Copy text/ Текст копирования */
+  textCopy?: TextValue
 }
 
 /** Interface for including crop text/ Интерфейс для включения текста кадрирования */
@@ -449,7 +463,9 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextCharacterRemainingPropsInclude
   & TextCharacterWordsPropsInclude
   & TextClosePropsInclude
+  & TextCodeSamplePropsInclude
   & TextCopiedClipboardPropsInclude
+  & TextCopyPropsInclude
   & TextCropPropsInclude
   & TextDecrementPropsInclude
   & TextDeletePropsInclude

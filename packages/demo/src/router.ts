@@ -139,6 +139,7 @@ import DemoSliderPage from './pages/components/DemoSliderPage.vue'
 import DemoSliderFieldPage from './pages/components/DemoSliderFieldPage.vue'
 import DemoSnackbarPage from './pages/components/DemoSnackbarPage.vue'
 import DemoSnackbarItemPage from './pages/components/DemoSnackbarItemPage.vue'
+import DemoSnippetPage from './pages/components/DemoSnippetPage.vue'
 import DemoSurfacePage from './pages/components/DemoSurfacePage.vue'
 import DemoSwitchPage from './pages/components/DemoSwitchPage.vue'
 import DemoTabItemPage from './pages/components/DemoTabItemPage.vue'
@@ -834,6 +835,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-snackbar-item',
     name: 'component-snackbar-item',
     component: DemoSnackbarItemPage
+  },
+  {
+    path: '/component-snippet',
+    name: 'component-snippet',
+    component: DemoSnippetPage
   },
   {
     path: '/component-surface',

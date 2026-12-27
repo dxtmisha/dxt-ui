@@ -146,6 +146,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="SliderField" name="component-slider-field"/>
         <DemoLink label="Snackbar" name="component-snackbar"/>
         <DemoLink label="SnackbarItem" name="component-snackbar-item"/>
+        <DemoLink label="Snippet" name="component-snippet"/>
         <DemoLink label="Surface" name="component-surface"/>
         <DemoLink label="Switch" name="component-switch"/>
         <DemoLink label="TabItem" name="component-tab-item"/>

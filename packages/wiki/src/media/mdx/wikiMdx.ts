@@ -134,6 +134,7 @@ import { wikiMdxSlider } from './Slider/wikiMdxSlider'
 import { wikiMdxSliderField } from './SliderField/wikiMdxSliderField'
 import { wikiMdxSnackbar } from './Snackbar/wikiMdxSnackbar'
 import { wikiMdxSnackbarItem } from './SnackbarItem/wikiMdxSnackbarItem'
+import { wikiMdxSnippet } from './Snippet/wikiMdxSnippet'
 import { wikiMdxSurface } from './Surface/wikiMdxSurface'
 import { wikiMdxSwitch } from './Switch/wikiMdxSwitch'
 import { wikiMdxTabItem } from './TabItem/wikiMdxTabItem'
@@ -289,6 +290,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxSliderField,
   wikiMdxSnackbar,
   wikiMdxSnackbarItem,
+  wikiMdxSnippet,
   wikiMdxSurface,
   wikiMdxSwitch,
   wikiMdxTabItem,

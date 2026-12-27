@@ -1,6 +1,6 @@
 ---
 name: ui-actions-feedback-content-and-media
-description: Usage of action, feedback, content, and media components (Button, Chip, Alert, Progress, Avatar, Cell, Icon, Image, ImageCrop, ClockDial) in UI libraries on @dxtmisha/constructor. Use when wiring buttons, chip selectors, alerts, progress indicators, avatars, images, or image croppers.
+description: Usage of action, feedback, content, and media components (Button, Chip, Alert, Progress, Avatar, Cell, Snippet, Icon, Image, ImageCrop, ClockDial) in UI libraries on @dxtmisha/constructor. Use when wiring buttons, chip selectors, alerts, progress indicators, avatars, copyable snippets, images, or image croppers.
 ---
 
 # Actions, Feedback, Content & Media Primitives
@@ -138,7 +138,8 @@ const showNotice = ref(true)
 | `Avatar` | `label`, `image` (`ImagePropsInclude`), `badge` (`BadgePropsInclude`, auto `overlap: 'circular'`), `badge-dot`, `reduction` (`true` — derives initials), `tabindex` (`'0'`), `disabled`, `readonly` | Emits `click`, `click-lite`, `load`; slot `#default`; `EventClickExpose` |
 | `Cell` | `label`, `description`, `caption`, `icon`, `icon-trailing`, `divider` (`true`), `dynamic`, `dynamic-hover`, `icon-top`, `loading`, `tag` | Emits `click`, `click-lite`; slots `#default`, `#description`, `#caption`, `#body`, `#trailing`; `EventClickExpose` |
 | `Header` | `tag` (`'h3'` default; `'h1'`..`'h6'`), `label`, `caption`, `icon`, `area` (`'header'`) | Slots `#default`, `#caption`, `#trailing` |
-| `Anchor` | `name`, `label`, `is-copy`, `shift` (`64`), `delay-hide` (`2048`), `behavior`, `block`, `inline`, `hide`, `tooltip-label`, `tooltip-description`, `tooltip-attrs` | Scrolls to `#name` or copies URL with tooltip feedback; slots `#default`, `#tooltip`; `AnchorExpose.go()` |
+| `Anchor` | `name`, `label`, `is-copy`, `shift` (`64`), `delay-hide` (`2048`), `behavior`, `block`, `inline`, `hide`, `tooltip-label`, `tooltip-description`, `tooltip-attrs` | Scrolls to `#name` or copies URL with tooltip feedback (none when the copy fails); slots `#default`, `#tooltip`; `AnchorExpose.go()` |
+| `Snippet` | `value` (`string \| number`), `code` (preformatted `<pre><code>`), `icon-copy` (`'content_copy'`), `icon-copied` (`'check'`), `delay-hide` (`2048`), `text-copy`, `text-copied-clipboard`, `text-code-sample`, `button-attrs` | Emits `copy(value)`; `#default` changes the presentation only, `value` is what gets copied; no success state when the clipboard write fails; `SnippetExpose.copy()` |
 | `Progress` | `linear` (`true`), `circular`, `point` (linear only), `indeterminate` (`'type1' \| 'type2' \| 'type3'`), `position` (`'top'` default \| `'bottom'` \| `'static'`), `value`, `max` (`100`), `delay` (`360`), `delay-hide` (`200`), `client-only` (`true`), `visible` | Delayed client-only indicator used standalone or inside buttons/fields |
 | `ProgressBar` | `value` (`number \| string \| ProgressBarItem \| ProgressBarList`), `max` (defaults to sum of segments when omitted), `color`, `palette`, `show-label`, `overlay`, `focus` | Multi-segment bar with ARIA `progressbar` attributes |
 | `Bullet` & `BulletItem` | `Bullet`: `list` (`readonly NumberOrString[]`), `item-attrs`, `html` (sanitized `<li>...</li>`); `BulletItem`: `description` | Renders semantic `<ul>` / `<li>` bullet lists (`#default` slot when `html` is omitted) |

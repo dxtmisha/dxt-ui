@@ -77,4 +77,4 @@ app.mount('#app')
 
 ## 3. Fonts & Icons (`src/styles/Ui/icon.css`)
 
-`@dxtmisha/d1` typography and icon components expect `Roboto` (`400`, `500`, `600`) and Material icon fonts (`Material Icons`, `Material Icons Two Tone`, `Material Symbols Outlined`), declared in `src/styles/Ui/icon.css`. Ensure these fonts are loaded in your app HTML or CSS if not already included globally.
+`@dxtmisha/d1` typography and icon components expect `Roboto` (`400`, `500`, `600`), `Roboto Mono` (`400`, `500`, `600`, code text such as `D1Snippet code`) and Material icon fonts (`Material Icons`, `Material Icons Two Tone`, `Material Symbols Outlined`), declared in `src/styles/Ui/icon.css`. Ensure these fonts are loaded in your app HTML or CSS if not already included globally.

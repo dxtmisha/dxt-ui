@@ -11,7 +11,7 @@ vi.mock('@dxtmisha/functional', async () => {
   return {
     ...actual,
     goScrollSmooth: vi.fn(),
-    writeClipboardData: vi.fn().mockResolvedValue(undefined)
+    writeClipboardData: vi.fn().mockResolvedValue(true)
   }
 })
 
@@ -127,7 +127,7 @@ describe('Anchor (integration)', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.clearAllMocks()
-    vi.mocked(writeClipboardData).mockResolvedValue(undefined)
+    vi.mocked(writeClipboardData).mockResolvedValue(true)
   })
 
   afterEach(() => {

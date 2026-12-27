@@ -118,9 +118,19 @@ export class TextInclude {
     return this.get('textClose')
   }
 
+  /** Code sample text / Текст блока кода */
+  get codeSample(): string | undefined {
+    return this.get('textCodeSample')
+  }
+
   /** Copied to the clipboard text / Текст о копировании в буфер обмена */
   get copiedClipboard(): string | undefined {
     return this.get('textCopiedClipboard')
+  }
+
+  /** Copy text / Текст копирования */
+  get copy(): string | undefined {
+    return this.get('textCopy')
   }
 
   /** Crop text / Текст кадрирования */

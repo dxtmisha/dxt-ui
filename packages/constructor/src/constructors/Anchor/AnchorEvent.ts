@@ -53,9 +53,9 @@ export class AnchorEvent extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * On click handler.
+   * On click handler. In copy mode, the feedback appears only after a successful copy.
    *
-   * Обработчик нажатия.
+   * Обработчик нажатия. В режиме копирования обратная связь появляется только после успешного копирования.
    * @param event click or activation event / событие клика или активации
    */
   readonly onClick = (event: Event): void => {
@@ -70,8 +70,8 @@ export class AnchorEvent extends DesignLifecycleDelayAbstract {
 
       if (link) {
         writeClipboardData(link)
-          .then(() => {
-            if (!this.unmounted) {
+          .then((isCopied) => {
+            if (isCopied && !this.unmounted) {
               this.toCopy()
             }
           })

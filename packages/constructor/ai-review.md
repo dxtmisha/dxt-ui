@@ -844,3 +844,9 @@ src/constructors/Table/TableVirtualSticky.ts
 src/constructors/Table/TableVirtualViewport.ts
 src/constructors/Table/TableVirtualWindow.ts
 src/constructors/Table
+src/constructors/Snippet/SnippetContent.ts
+src/constructors/Snippet/SnippetEvent.ts
+src/constructors/Snippet/SnippetStatus.ts
+src/constructors/Snippet/Snippet.ts
+src/constructors/Snippet/SnippetDesign.tsx
+src/constructors/Snippet

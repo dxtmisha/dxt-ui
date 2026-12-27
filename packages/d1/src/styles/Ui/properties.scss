@@ -210,6 +210,12 @@
                     type: 'var',
                     value: 'Roboto',
                   ),
+                  'robotoMono':(
+                    index: 'robotoMono',
+                    name: '--d1-ref-font-family-robotoMono',
+                    type: 'var',
+                    value: ''Roboto Mono', monospace',
+                  ),
                 ),
               ),
               'size':(
@@ -3571,6 +3577,12 @@
                     name: '--d1-sys-font-family-basic',
                     type: 'var',
                     value: 'var(--d1-ref-font-family-roboto)',
+                  ),
+                  'code':(
+                    index: 'code',
+                    name: '--d1-sys-font-family-code',
+                    type: 'var',
+                    value: 'var(--d1-ref-font-family-robotoMono)',
                   ),
                 ),
               ),
@@ -13101,6 +13113,11 @@
         name: 'd1-snackbarItem',
         type: 'component',
       ),
+      'snippet':(
+        index: 'snippet',
+        name: 'd1-snippet',
+        type: 'component',
+      ),
       'surface':(
         index: 'surface',
         name: 'd1-surface',
@@ -14112,6 +14129,11 @@
       'snackbarItem':(
         index: 'snackbarItem',
         name: 'd-snackbarItem',
+        type: 'component',
+      ),
+      'snippet':(
+        index: 'snippet',
+        name: 'd-snippet',
         type: 'component',
       ),
       'surface':(

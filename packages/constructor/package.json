@@ -694,6 +694,10 @@
     "./InputDate": {
       "types": "./dist/constructors/InputDate/index.d.ts",
       "default": "./dist/inputDate.js"
+    },
+    "./Snippet": {
+      "types": "./dist/constructors/Snippet/index.d.ts",
+      "default": "./dist/snippet.js"
     }
   },
   "buildOptions": {

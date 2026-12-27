@@ -701,6 +701,10 @@
     "./D1InputDate": {
       "types": "./dist/library/D1InputDate.d.ts",
       "default": "./dist/library/D1InputDate.js"
+    },
+    "./D1Snippet": {
+      "types": "./dist/library/D1Snippet.d.ts",
+      "default": "./dist/library/D1Snippet.js"
     }
   },
   "buildOptions": {

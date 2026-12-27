@@ -1,6 +1,6 @@
 ---
 name: d1-vue-ui-component-catalog-and-usage
-description: Catalog of all 126 @dxtmisha/d1 Vue 3 components (D1Page, D1Grid, D1Block, D1Cell, D1Button, D1Input, D1Table, D1Modal, etc.) with links to usage, props, validation and A11y guides. Use when choosing an existing design-system component or looking up component usage.
+description: Catalog of all 127 @dxtmisha/d1 Vue 3 components (D1Page, D1Grid, D1Block, D1Cell, D1Button, D1Input, D1Table, D1Modal, etc.) with links to usage, props, validation and A11y guides. Use when choosing an existing design-system component or looking up component usage.
 ---
 
 # Components Catalog (`@dxtmisha/d1`)
@@ -41,6 +41,7 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 - **`D1Chip`**: Compact interactive element for selections, filters, attributes, or quick actions.
 - **`D1ChipGroup`**: Data-driven wrapper for managing collections of `D1Chip` items.
 - **`D1Anchor`**: Navigation `<a>` wrapper for internal page anchors, scroll targets, and copyable permalinks.
+- **`D1Snippet`**: Text or code with a copy button (`code` view, `copy` event).
 - **`D1Ripple`**: Material-style pointer feedback wave overlay.
 - **`D1DraggableWrapper`**: Drag-and-drop sorting and reordering wrapper for lists or grids.
 - **`D1SelectableArea`**: Multi-item selection wrapper supporting lasso drag, shift-click, and ctrl/cmd-click.
