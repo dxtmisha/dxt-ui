@@ -48,3 +48,9 @@
    - `types.ts:27` и `TableRecordDesign.tsx:30` сохраняют `HTMLDivElement` для обратной совместимости с `TableFlexRecordExpose` и `TableFlexRecordDesign`.
    - `TableRecord.ts:81-86`: `aria-selected` и `aria-disabled` на `<tr>` сохранены для совместимости с `TableFlexRecord` и действующими тестами; для строгого соответствия WAI-ARIA 1.2 в обычном `<table>` стоит рассмотреть их ограничение режимом `grid`/`treegrid`.
    - `style.scss`: строго структурный (`--#{ui.n('?item.borderNone')}: 0` на `&:first-child` и `&--none { display: none; }`), соответствует `TableItem/style.scss:50` и `TableItemInclude.ts:218`; правки не требуются.
+
+## Регресс 2026-12-27
+
+- Chrome `159` и Firefox `162` (headless): все `8` демо-страниц таблиц на `1440×900`, `320×568` и `375×812` в тёмной теме с RTL — переполнения страницы нет, ошибок в консоли `0`.
+- Vitest `51` файл `383/383`; Storybook-проверки таблиц `49/49`; ESLint, `vue-tsc`, `vite build` — без ошибок.
+- Код сущности перепроверен вместе с `Table` / `TableFlex`; новых дефектов нет.

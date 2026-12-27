@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Генерируется при каждом изменении активного индекса слайда (начиная с 1).
+
+**Параметры:**
+- `selected: number` — новый активный индекс слайда (с 1)
+- `detail: CarouselChangeDetail` — объект с полями `selected`, `previous`, `total` и `visible`
+
+<Source code={`<CarouselMultiple :list="slides" :columns="3" @change="onChange" />`} language="html" />

@@ -80,7 +80,7 @@ export class CalendarSelection {
   })
 
   /** Start date waiting for the second endpoint in range mode / Начальная дата в ожидании второй границы диапазона */
-  readonly pendingRangeStart = computed<CalendarDateString | undefined>(() => {
+  get pendingRangeStart(): CalendarDateString | undefined {
     const dates = this.normalizedDates.value
 
     if (this.props.range && dates.length === 1) {
@@ -88,7 +88,7 @@ export class CalendarSelection {
     }
 
     return undefined
-  })
+  }
 
   /**
    * Checks whether the given date is directly selected.
@@ -168,7 +168,7 @@ export class CalendarSelection {
       return date
     }
 
-    const pendingStart = this.pendingRangeStart.value
+    const pendingStart = this.pendingRangeStart
 
     if (!pendingStart) {
       return [date]

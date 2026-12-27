@@ -2,14 +2,15 @@
 
 - **Файл:** [TableVirtual.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableVirtual.ts)
 - **Пакет:** `@dxtmisha/constructor`
-- **Дата:** 2026-12-27 (ревизия `537387d99` + незакоммиченные изменения)
+- **Дата:** 2026-12-27, повторное ревью (ревизия `a449c7d51` + незакоммиченные изменения)
 - **Статус:** `P1` по `rowspan` исправлен; файл занесён в `ai-review.md`
+- **Повторное ревью:** файл перечитан целиком; новых замечаний нет.
 
 ## 1. Executive Summary & Quality Score
 
 - **Итоговая оценка:** **A — `100 / 100`** (до правки: C — `79`)
 - Проверены пороги, наблюдатели, `onFlush`, переключение активности `10 ↔ 100` строк.
-- Проверки после правки `rowspan`: Vitest `src/constructors/Table/` — `18` файлов, `156/156` ✅ (вместе с наследниками — `51` файл, `377/377` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.
+- Проверки повторного прогона: Vitest `src/constructors/Table/` — `18` файлов, `156/156` ✅ (вместе с наследниками по маске `src/constructors/Table` — `51` файл, `377/377` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.
 
 | Категория | Оценка | Комментарий |
 |---|---|---|
@@ -34,3 +35,11 @@
 ## 3. Detailed Findings & Bugs (`P0`–`P3`)
 
 Открытых находок нет.
+
+## Доработка по запросу разработчика
+
+- Новый метод `updateColumns()` (вызывается из `update()` и `onFlush()`): если колонка расширилась и нет ожидающего якоря, видимая строка возвращается на место. Для `TableFlex` метод ничего не делает.
+- Тест `should keep the visible row in place when a wider column reflows the rows` падает без восстановления якоря.
+- В браузере: пока начало таблицы ниже верха экрана, страница при загрузке и смене данных сама не прокручивается (Chrome, Firefox).
+
+Проверки после доработки: Vitest `src/constructors/Table/` — `18` файлов, `160/160` ✅ (по маске `src/constructors/Table` — `51` файл, `382/382` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.

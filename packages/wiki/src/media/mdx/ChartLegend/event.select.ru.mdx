@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Вызывается при нажатии или активации кнопки элемента легенды с клавиатуры (`Enter` или `Space`).
+
+**Параметры:**
+
+- `item: ChartLegendItem` — выбранный элемент легенды
+
+<Source
+    code={`
+<ChartLegend :items="items" @select="onSelect" />
+  `}
+    language="html"
+/>

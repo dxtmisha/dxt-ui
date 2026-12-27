@@ -2,14 +2,15 @@
 
 - **Файл:** [Table.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/Table.ts)
 - **Пакет:** `@dxtmisha/constructor`
-- **Дата:** 2026-12-27 (ревизия `537387d99` + незакоммиченные изменения)
+- **Дата:** 2026-12-27, повторное ревью (ревизия `a449c7d51` + незакоммиченные изменения)
 - **Статус:** **PASS**
+- **Повторное ревью:** файл перечитан целиком; новых замечаний нет.
 
 ## 1. Executive Summary & Quality Score
 
 - **Итоговая оценка:** **A — `98 → 100 / 100`**
 - Проверены все записи `constructorItems`, условия `canCreate`/`conditions`, переход через порог виртуализации `10 → 100` строк в браузере и полиморфные `tag*`-геттеры.
-- Проверки после всех правок прогона: Vitest `src/constructors/Table/` — `17` файлов, `148/148` ✅ (вместе с наследниками по маске `src/constructors/Table` — `50` файлов, `369/369` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.
+- Проверки повторного прогона: Vitest `src/constructors/Table/` — `18` файлов, `156/156` ✅ (вместе с наследниками по маске `src/constructors/Table` — `51` файл, `377/377` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.
 
 | Категория | Оценка | Комментарий |
 |---|---|---|
@@ -42,3 +43,11 @@
 ## 3. Detailed Findings & Bugs (`P0`–`P3`)
 
 1. **`P3`, вне файла:** `TableRecordInclude` (строка ~167) передаёт `lazy` в запись, и при явном `:lazy` в обычном `<Table>` значение попадает в DOM-атрибут `<tr lazy="false">`. Наблюдение из прошлого прогона; правка лежит в `TableRecord`.
+
+## Доработка по запросу разработчика
+
+- Новый метод `getAriaRows()`: число строк шапки, данных и подвала для виртуализированной таблицы; `binds` добавляет `aria-rowcount`. Тип `TableAriaRows` — в `basicTypes.ts`.
+- Атрибуты не выставляются без виртуализации и при слотах `#body`, `#header`, `#items`, `#foot`: число их строк неизвестно.
+- `TableFlex` наследует поведение (`role="table"` и `role="row"`).
+
+Проверки после доработки: Vitest `src/constructors/Table/` — `18` файлов, `160/160` ✅ (по маске `src/constructors/Table` — `51` файл, `382/382` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.

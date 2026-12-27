@@ -32,7 +32,7 @@
       @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
       letter-spacing: var(--d1-sys-letterSpacing-xl);
       
-      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
     }
     
     &--axis {

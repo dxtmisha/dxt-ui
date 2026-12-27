@@ -89,46 +89,6 @@ export class ChartTooltip extends DesignLogicAbstract<
   }
 
   /**
-   * Effective tooltip entries from props or injected context.
-   *
-   * Итоговые элементы подсказки из props или контекста.
-   * @returns tooltip item list / список элементов подсказки
-   */
-  get items(): readonly ChartTooltipItem[] {
-    return this.props.items ?? this.i('context').getTooltipItems()
-  }
-
-  /**
-   * Effective horizontal position in pixels.
-   *
-   * Итоговая горизонтальная позиция в пикселях.
-   * @returns X coordinate or undefined / координата X или undefined
-   */
-  get positionX(): number | undefined {
-    return this.props.x ?? this.i('context').getTooltipPosition()?.x
-  }
-
-  /**
-   * Effective vertical position in pixels.
-   *
-   * Итоговая вертикальная позиция в пикселях.
-   * @returns Y coordinate or undefined / координата Y или undefined
-   */
-  get positionY(): number | undefined {
-    return this.props.y ?? this.i('context').getTooltipPosition()?.y
-  }
-
-  /**
-   * Effective axis direction.
-   *
-   * Итоговое направление оси.
-   * @returns axis direction / направление оси
-   */
-  get direction(): ChartAxisDirection {
-    return this.props.direction ?? this.i('context').getDirection()
-  }
-
-  /**
    * Live-region ARIA attributes announcing focused chart values.
    *
    * ARIA-атрибуты живой области для озвучивания активного значения графика.
@@ -165,6 +125,50 @@ export class ChartTooltip extends DesignLogicAbstract<
       [this.naming.getStatusClass('open')]: this.isOpen(),
       [this.naming.getStatusClass('direction', this.direction)]: true
     }
+  }
+
+  /**
+   * Effective axis direction.
+   *
+   * Итоговое направление оси.
+   * @returns axis direction / направление оси
+   */
+  get direction(): ChartAxisDirection {
+    return this.props.direction ?? this.i('context').getDirection()
+  }
+
+  /**
+   * Effective tooltip entries from props or injected context.
+   *
+   * Итоговые элементы подсказки из props или контекста.
+   * @returns tooltip item list / список элементов подсказки
+   */
+  get items(): readonly ChartTooltipItem[] {
+    return this.props.items ?? this.i('context').getTooltipItems()
+  }
+
+  /**
+   * Effective horizontal position in pixels.
+   *
+   * Итоговая горизонтальная позиция в пикселях.
+   * @returns X coordinate or undefined / координата X или undefined
+   */
+  get positionX(): number | undefined {
+    const value = this.props.x ?? this.i('context').getTooltipPosition()?.x
+
+    return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+  }
+
+  /**
+   * Effective vertical position in pixels.
+   *
+   * Итоговая вертикальная позиция в пикселях.
+   * @returns Y coordinate or undefined / координата Y или undefined
+   */
+  get positionY(): number | undefined {
+    const value = this.props.y ?? this.i('context').getTooltipPosition()?.y
+
+    return typeof value === 'number' && Number.isFinite(value) ? value : undefined
   }
 
   /**

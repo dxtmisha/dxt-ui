@@ -39,12 +39,10 @@
       @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
     }
     
-    &__empty {
-      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
-    }
-    
     &__emptyBase {
       opacity: var(--d1-ref-opacity-32);
+      
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
     }
     
     &__point {

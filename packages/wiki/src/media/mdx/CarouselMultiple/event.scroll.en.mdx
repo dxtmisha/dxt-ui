@@ -1,0 +1,10 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `scroll`
+
+Emitted when the track scroll offset or edge metrics update.
+
+**Parameters:**
+- `detail: CarouselScrollDetail` — object containing `scrollLeft`, `scrollTop`, `isStart`, `isEnd`, and `progress`
+
+<Source code={`<CarouselMultiple :list="slides" :columns="3" @scroll="onScroll" />`} language="html" />

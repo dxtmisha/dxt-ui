@@ -109,4 +109,24 @@ describe('ChartMath', () => {
 
     expect(ChartMath.getSumMaxValueBySeries('x', 'y', seriesList)).toBe(40)
   })
+
+  it('evaluates visibility modes with isIndexVisible and deduplicates keys with getUniqueKey', () => {
+    expect(ChartMath.isIndexVisible(0, 0, 'all')).toBe(false)
+    expect(ChartMath.isIndexVisible(-1, 3, 'all')).toBe(false)
+    expect(ChartMath.isIndexVisible(3, 3, 'all')).toBe(false)
+    expect(ChartMath.isIndexVisible(1, 3, 'all')).toBe(true)
+    expect(ChartMath.isIndexVisible(0, 3, 'edge')).toBe(true)
+    expect(ChartMath.isIndexVisible(1, 3, 'edge')).toBe(false)
+    expect(ChartMath.isIndexVisible(2, 3, 'edge')).toBe(true)
+    expect(ChartMath.isIndexVisible(0, 3, 'start')).toBe(true)
+    expect(ChartMath.isIndexVisible(2, 3, 'start')).toBe(false)
+    expect(ChartMath.isIndexVisible(2, 3, 'end')).toBe(true)
+    expect(ChartMath.isIndexVisible(0, 3, 'end')).toBe(false)
+    expect(ChartMath.isIndexVisible(0, 3, 'none')).toBe(false)
+
+    const usedKeys = new Set<string>()
+    expect(ChartMath.getUniqueKey('tick-50%', usedKeys)).toBe('tick-50%')
+    expect(ChartMath.getUniqueKey('tick-50%', usedKeys)).toBe('tick-50%-1')
+    expect(ChartMath.getUniqueKey('tick-50%', usedKeys)).toBe('tick-50%-2')
+  })
 })

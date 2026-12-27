@@ -1,0 +1,50 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as CalendarSelect from './D1CalendarSelect.stories'
+import {CalendarSelectWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={CalendarSelect}/>
+<StorybookMain
+    name={CalendarSelectWikiStorybook.getName()}
+    description={CalendarSelectWikiStorybook.getDescription()}
+    story={CalendarSelect.CalendarSelect}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'CalendarSelect'} type={'calendarSelect'}/>
+
+<StorybookDescriptions componentName={'CalendarSelect'} type={'viewModes'}/>
+<Canvas of={CalendarSelect.CalendarSelectViewModes}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'CalendarSelect'} type={'event.viewChange'}/>
+<Canvas of={CalendarSelect.CalendarSelectEventViewChange}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'CalendarSelect'} type={'expose'}/>
+<Canvas of={CalendarSelect.CalendarSelectExposedMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

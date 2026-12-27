@@ -121,7 +121,7 @@ export const TableFlexRecordIsFoot: Story = {
     await expect(row).toHaveAttribute('role', 'row')
     await expect(row).not.toHaveClass('d1-tableFlexRecord--lazy')
 
-    const footCells = row?.querySelectorAll<HTMLElement>('[role="columnheader"]')
+    const footCells = row?.querySelectorAll<HTMLElement>('[role="cell"]')
     await expect(footCells?.length).toBe(4)
     footCells?.forEach((footCell) => {
       expect(footCell).not.toHaveAttribute('scope')

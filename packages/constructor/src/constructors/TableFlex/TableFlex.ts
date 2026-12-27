@@ -223,4 +223,16 @@ export class TableFlex extends Table {
   override get tagSpacerCell(): string | undefined {
     return undefined
   }
+
+  /**
+   * Returns the CSS custom property that holds the least width of a flexible column of the flex table.
+   * Every row is a separate grid, so the minimum must be a length common to all rows, not the content width.
+   *
+   * Возвращает CSS-переменную с наименьшей шириной гибкой колонки флекс-таблицы.
+   * Каждая строка — отдельная сетка, поэтому минимум должен быть общей для всех строк длиной, а не шириной содержимого.
+   * @returns custom property name / имя переменной
+   */
+  protected override getColumnMinimumWidthProperty(): string {
+    return this.naming.getStyle('columnMinWidth')
+  }
 }

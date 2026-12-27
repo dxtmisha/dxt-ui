@@ -1,6 +1,7 @@
 // ai-none
 
 import type { Ref } from 'vue'
+import type { ConstrBind } from '@dxtmisha/functional'
 
 import { ControlAbstract } from '../../classes/ControlAbstract'
 import type { CarouselPaginationSelected } from './CarouselPaginationSelected'
@@ -39,6 +40,22 @@ export class CarouselPaginationFocus extends ControlAbstract {
     protected readonly selected: () => CarouselPaginationSelected
   ) {
     super(props, element)
+  }
+
+  /**
+   * Returns binding attributes with orientation-aware keyboard filtering.
+   *
+   * Возвращает атрибуты привязки с фильтрацией клавиш по ориентации пагинации.
+   * @returns binding attributes object / объект атрибутов привязки
+   */
+  override get binds(): ConstrBind {
+    if (this.isFocusable()) {
+      return {
+        onKeydown: this.onAxisKeydown
+      }
+    }
+
+    return {}
   }
 
   /**
@@ -100,5 +117,24 @@ export class CarouselPaginationFocus extends ControlAbstract {
    */
   protected override setIndex(index: number): void {
     this.selected().set(index)
+  }
+
+  /**
+   * Filters arrow keys by pagination orientation so vertical keys do not hijack page scrolling on horizontal pagination.
+   *
+   * Фильтрует клавиши стрелок по ориентации, чтобы стрелки вверх/вниз не перехватывали скролл страницы у горизонтальной пагинации.
+   * @param event native keyboard event / нативное событие клавиатуры
+   */
+  protected readonly onAxisKeydown = (event: KeyboardEvent): void => {
+    const isVertical = Boolean(this.props.vertical)
+
+    if (
+      (!isVertical && (event.key === 'ArrowUp' || event.key === 'ArrowDown'))
+      || (isVertical && (event.key === 'ArrowLeft' || event.key === 'ArrowRight'))
+    ) {
+      return
+    }
+
+    this.onKeydown(event)
   }
 }

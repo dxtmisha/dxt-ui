@@ -54,3 +54,9 @@
 
 - В `TableFlexHeaderItem.ts` добавлены WAI-ARIA атрибуты `aria-colspan` и `aria-rowspan` (при значении `>= 2`), согласованные с `TableFlexItem` и обновлением `TableFlexHeaderItem.ssr.test.ts`.
 - **Проверки:** ESLint `0`, Vitest (`TableFlexHeaderItem.unit.test.ts` `8/8`, общий прогон `47/47`, `389/389`), 3-браузерный прогон Playwright (`0` ошибок, `footAriaSort: 0`). Оценка: **`A — 99 / 100`**.
+
+## Регресс 2026-12-27
+
+- Chrome `159` и Firefox `162` (headless): все `8` демо-страниц таблиц на `1440×900`, `320×568` и `375×812` в тёмной теме с RTL — переполнения страницы нет, ошибок в консоли `0`.
+- Vitest `51` файл `383/383`; Storybook-проверки таблиц `49/49`; ESLint, `vue-tsc`, `vite build` — без ошибок.
+- Код сущности перепроверен вместе с `Table` / `TableFlex`; новых дефектов нет.

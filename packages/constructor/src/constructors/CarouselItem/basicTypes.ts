@@ -10,6 +10,8 @@ import type { CarouselItemProps, CarouselItemPropsBasic } from './props'
 export type CarouselItemListItem = ConstrBind<CarouselItemProps> & {
   /** Optional stable VNode key / Необязательный стабильный ключ VNode */
   key?: string | number
+  /** Optional named slot identifier for custom slide content / Необязательное имя слота для пользовательского содержимого слайда */
+  index?: string
 }
 
 /**

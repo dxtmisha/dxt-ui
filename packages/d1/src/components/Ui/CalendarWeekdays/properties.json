@@ -1,0 +1,9 @@
+{
+  "main": "{d.calendarWeekdays}",
+  "#item": {
+    "height": "{ref.spacing.8}",
+    "link|font": "{font.labelMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  }
+}

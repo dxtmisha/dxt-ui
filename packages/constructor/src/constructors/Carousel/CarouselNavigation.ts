@@ -9,7 +9,6 @@ import type { ButtonPropsBasic } from '../Button'
 
 import { CarouselAutoplay } from './CarouselAutoplay'
 import type { CarouselSelected } from './CarouselSelected'
-import type { CarouselTrack } from './CarouselTrack'
 import type { CarouselProps } from './props'
 
 /**
@@ -30,7 +29,6 @@ export class CarouselNavigation {
    * @param autoplay lazy getter for autoplay controller / ленивый геттер контроллера автовоспроизведения
    * @param selected lazy getter for slide selection controller / ленивый геттер контроллера выбора слайдов
    * @param text lazy getter for localized text helper / ленивый геттер помощника локализации текстов
-   * @param track lazy getter for track controller / ленивый геттер контроллера дорожки
    */
   constructor(
     protected readonly props: Readonly<CarouselProps>,
@@ -38,8 +36,7 @@ export class CarouselNavigation {
     protected readonly getMaxIndex: () => number,
     protected readonly autoplay: () => CarouselAutoplay | undefined,
     protected readonly selected: () => CarouselSelected,
-    protected readonly text: () => TextInclude,
-    protected readonly track: () => CarouselTrack
+    protected readonly text: () => TextInclude
   ) {}
 
   /**

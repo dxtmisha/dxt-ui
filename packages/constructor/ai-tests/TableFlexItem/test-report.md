@@ -122,3 +122,9 @@
 - **Результат:** `0` ошибок консоли/`pageerror`, `overflow: false` на `1920×1080`..`320×568`, Light/Dark/RTL, `axe-core` **`0` нарушений внутри `D1TableFlexItem`** (Light & Dark). `count: 112`, `role="cell": 112`, `data-colspan: 2`, `alignContentCenter: "center"`, `stickyTop: 6`, `stickyLeft: 11`.
 - **Примечание по iOS Simulator:** `xcrun simctl` недоступен в окружении; проверка на нативном iOS Simulator не выполнялась.
 - **Скриншоты:** `REG-TableFlexItem-chrome-light-1440x900.png`, `REG-TableFlexItem-chrome-dark-1440x900.png`, `REG-TableFlexItem-chrome-rtl-1440x900.png`, `REG-TableFlexItem-chrome-forced-colors.png`.
+
+## Регресс 2026-12-27
+
+- Chrome `159` и Firefox `162` (headless): все `8` демо-страниц таблиц на `1440×900`, `320×568` и `375×812` в тёмной теме с RTL — переполнения страницы нет, ошибок в консоли `0`.
+- Vitest `51` файл `383/383`; Storybook-проверки таблиц `49/49`; ESLint, `vue-tsc`, `vite build` — без ошибок.
+- Код сущности перепроверен вместе с `Table` / `TableFlex`; новых дефектов нет.

@@ -8,9 +8,10 @@ import { CarouselMultipleInclude } from '../CarouselMultipleInclude'
 import type { CarouselMultiplePropsInclude } from '../basicTypes'
 
 describe('CarouselMultipleInclude', () => {
-  it('checks static and instance is() truthiness', () => {
+  it('checks static and instance is() truthiness and binds', () => {
+    expect(CarouselMultipleInclude.is()).toBe(false)
     expect(CarouselMultipleInclude.is({})).toBe(false)
-    expect(CarouselMultipleInclude.is({ carouselMultipleAttrs: { columns: 4 } })).toBe(true)
+    expect(CarouselMultipleInclude.is({ carouselMultipleAttrs: { columns: 3 } })).toBe(true)
     expect(CarouselMultipleInclude.is({}, { columns: 2 })).toBe(true)
 
     const empty = new CarouselMultipleInclude(
@@ -25,5 +26,6 @@ describe('CarouselMultipleInclude', () => {
     )
     expect(active.is).toBe(true)
     expect(active.binds.value.columns).toBe(4)
+    expect(active.binds.value.peek).toBe(true)
   })
 })

@@ -234,8 +234,8 @@ export class CarouselPaginationDesign<
     return h(
       this.item.tag,
       mergeProps(
-        this.getAttrs(),
         this.item.binds,
+        this.getAttrs(),
         {
           ref: this.element,
           class: this.classes?.value.main,

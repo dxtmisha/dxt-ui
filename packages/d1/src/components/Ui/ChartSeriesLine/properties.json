@@ -22,10 +22,8 @@
   "#path": {
     "palette-stroke": "{sys.palette.primary}"
   },
-  "#empty": {
-    "palette-fill": "{sys.palette.primary}"
-  },
   "#emptyBase": {
+    "palette-fill": "{sys.palette.primary}",
     "opacity": "{ref.opacity.32}"
   },
   "#point": {

@@ -105,7 +105,7 @@ export class Calendar extends DesignLogicAbstract<
         this.naming,
         this.components,
         () => ({
-          locale: this.i('date').locale.value,
+          locale: this.i('date').locale,
           firstDayOfWeek: this.i('date').firstDayOfWeek.value,
           weekdayFormat: this.props.weekdayFormat,
           isSkeleton: this.props.isSkeleton
@@ -397,22 +397,10 @@ export class Calendar extends DesignLogicAbstract<
    * @returns focused ISO date string or undefined / сфокусированная строка даты ISO или undefined
    */
   protected getValidFocusedDate(): CalendarDateString | undefined {
-    if (this.i('enabled').isDisabled) {
-      return undefined
-    }
-
-    const candidate = this.focusedDateState.value
-
-    if (!candidate) {
-      return undefined
-    }
-
-    const day = this.i('grid').getDay(candidate)
-
-    if (!day || day.disabled) {
-      return undefined
-    }
-
-    return candidate
+    return CalendarControl.resolveFocusedDate(
+      this.i('enabled').isDisabled,
+      this.focusedDateState.value,
+      this.i('grid')
+    )
   }
 }

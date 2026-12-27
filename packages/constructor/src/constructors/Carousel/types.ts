@@ -1,11 +1,7 @@
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ButtonComponentInclude } from '../Button'
-import type {
-  CarouselItemComponentInclude,
-  CarouselItemListItem,
-  CarouselItemSlotDefault
-} from '../CarouselItem'
+import type { CarouselItemComponentInclude } from '../CarouselItem'
 import type { CarouselPaginationComponentInclude } from '../CarouselPagination'
 
 import type { EventClickEmits } from '../../types/eventClickTypes'
@@ -17,6 +13,7 @@ import type {
   CarouselSlotAutoplay,
   CarouselSlotControl,
   CarouselSlotDefault,
+  CarouselSlotItem,
   CarouselSlotPagination
 } from './basicTypes'
 
@@ -96,7 +93,7 @@ export interface CarouselSlots {
   /** Default slot for slide content / Слот по умолчанию для содержимого слайдов */
   default?(props: CarouselSlotDefault): any
   /** Slot for customizing each slide rendered from list / Слот для кастомизации каждого слайда из list */
-  item?(props: CarouselItemSlotDefault & { item: CarouselItemListItem, index: number }): any
+  item?(props: CarouselSlotItem): any
   /** Slot for custom previous control button / Слот для пользовательской кнопки «Назад» */
   previous?(props: CarouselSlotControl): any
   /** Slot for custom next control button / Слот для пользовательской кнопки «Вперёд» */
@@ -105,6 +102,8 @@ export interface CarouselSlots {
   autoplay?(props: CarouselSlotAutoplay): any
   /** Slot for custom pagination component / Слот для пользовательской пагинации */
   pagination?(props: CarouselSlotPagination): any
+  /** Dynamic named slots matched by slide item.index / Динамические именованные слоты по полю item.index */
+  [key: string]: ((props: any) => any) | undefined
 }
 
 /**

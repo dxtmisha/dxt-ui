@@ -5,7 +5,7 @@
   @include tableRecord.mixinTableRecord;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-columns: minmax(ui.v('?tableFlex.sys.columnMinWidth', 0px), 1fr);
   grid-template-columns: ui.v('?tableFlex.sys.columns', none);
 
   &--lazy {

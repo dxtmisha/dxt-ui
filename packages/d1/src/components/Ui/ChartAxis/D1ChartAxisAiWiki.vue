@@ -18,6 +18,11 @@ defineOptions({
     :component="D1ChartAxis"
   >
     <!-- :component-render [!] System label / Системная метка -->
+    <template #render="{ args, classDemo }">
+    <div :class="classDemo.item" style="position: relative; width: 240px; padding: 16px;">
+  <D1ChartAxis v-bind="args" axis="x" :min-x="0" :max-x="100" :tick-count-x="4" style="width: 100%;"/>
+</div>
+    </template>
     <!-- :component-render [!] System label / Системная метка -->
   </DxtTestWiki>
 </template>

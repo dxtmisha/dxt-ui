@@ -7,7 +7,6 @@ import { TextInclude } from '../../../classes/TextInclude'
 import type { CarouselAutoplay } from '../CarouselAutoplay'
 import { CarouselNavigation } from '../CarouselNavigation'
 import type { CarouselSelected } from '../CarouselSelected'
-import type { CarouselTrack } from '../CarouselTrack'
 import type { CarouselProps } from '../props'
 
 describe('CarouselNavigation', () => {
@@ -40,8 +39,7 @@ describe('CarouselNavigation', () => {
       () => maxIndex.value,
       () => ({ isPlaying, toggle, onInteraction } as unknown as CarouselAutoplay),
       () => ({ get: () => selectedIndex.value, next, previous } as unknown as CarouselSelected),
-      () => text,
-      () => ({} as CarouselTrack)
+      () => text
     )
 
     return { navigation, props, maxIndex, selectedIndex, isPlaying, next, previous, toggle, onInteraction }

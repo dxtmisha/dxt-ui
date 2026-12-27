@@ -12541,6 +12541,31 @@
         name: 'd1-buttonGroup',
         type: 'component',
       ),
+      'calendar':(
+        index: 'calendar',
+        name: 'd1-calendar',
+        type: 'component',
+      ),
+      'calendarItem':(
+        index: 'calendarItem',
+        name: 'd1-calendarItem',
+        type: 'component',
+      ),
+      'calendarMultiple':(
+        index: 'calendarMultiple',
+        name: 'd1-calendarMultiple',
+        type: 'component',
+      ),
+      'calendarSelect':(
+        index: 'calendarSelect',
+        name: 'd1-calendarSelect',
+        type: 'component',
+      ),
+      'calendarWeekdays':(
+        index: 'calendarWeekdays',
+        name: 'd1-calendarWeekdays',
+        type: 'component',
+      ),
       'carousel':(
         index: 'carousel',
         name: 'd1-carousel',
@@ -12676,6 +12701,11 @@
         name: 'd1-cropArea',
         type: 'component',
       ),
+      'datePicker':(
+        index: 'datePicker',
+        name: 'd1-datePicker',
+        type: 'component',
+      ),
       'dialog':(
         index: 'dialog',
         name: 'd1-dialog',
@@ -12794,6 +12824,11 @@
       'inputCodeItem':(
         index: 'inputCodeItem',
         name: 'd1-inputCodeItem',
+        type: 'component',
+      ),
+      'inputDate':(
+        index: 'inputDate',
+        name: 'd1-inputDate',
         type: 'component',
       ),
       'inputFileDropzone':(
@@ -13519,6 +13554,31 @@
         name: 'd-buttonGroup',
         type: 'component',
       ),
+      'calendar':(
+        index: 'calendar',
+        name: 'd-calendar',
+        type: 'component',
+      ),
+      'calendarItem':(
+        index: 'calendarItem',
+        name: 'd-calendarItem',
+        type: 'component',
+      ),
+      'calendarMultiple':(
+        index: 'calendarMultiple',
+        name: 'd-calendarMultiple',
+        type: 'component',
+      ),
+      'calendarSelect':(
+        index: 'calendarSelect',
+        name: 'd-calendarSelect',
+        type: 'component',
+      ),
+      'calendarWeekdays':(
+        index: 'calendarWeekdays',
+        name: 'd-calendarWeekdays',
+        type: 'component',
+      ),
       'carousel':(
         index: 'carousel',
         name: 'd-carousel',
@@ -13654,6 +13714,11 @@
         name: 'd-cropArea',
         type: 'component',
       ),
+      'datePicker':(
+        index: 'datePicker',
+        name: 'd-datePicker',
+        type: 'component',
+      ),
       'dialog':(
         index: 'dialog',
         name: 'd-dialog',
@@ -13772,6 +13837,11 @@
       'inputCodeItem':(
         index: 'inputCodeItem',
         name: 'd-inputCodeItem',
+        type: 'component',
+      ),
+      'inputDate':(
+        index: 'inputDate',
+        name: 'd-inputDate',
         type: 'component',
       ),
       'inputFileDropzone':(

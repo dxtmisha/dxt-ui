@@ -63,9 +63,94 @@ const clearLog = (): void => {
 // 1. Basic & v-model:selected
 const selectedBasic = ref<number>(1)
 
+// 1b. Real-world Banner Scenarios (named #[item.index] slots + default fallback + scoped #item)
+const selectedHeroBanner = ref<number>(1)
+const selectedPromoBanner = ref<number>(1)
+const bannerLastAction = ref<string>('Click any CTA button inside the banners')
+const copiedPromoCode = ref<string>('')
+
+const triggerBannerAction = (action: string): void => {
+  bannerLastAction.value = action
+  appendLog('bannerAction', { action })
+}
+
+const copyPromoCode = (code: string): void => {
+  copiedPromoCode.value = code
+  triggerBannerAction(`Copied promo code: ${code}`)
+}
+
+const heroBannerSlides: CarouselItemListItem[] = [
+  { key: 'hero-overlay', value: 'hero-overlay', index: 'hero-overlay' },
+  { key: 'split-product', value: 'split-product', index: 'split-product' },
+  { key: 'glass-card', value: 'glass-card', index: 'glass-card' },
+  { key: 'centered-campaign', value: 'centered-campaign', index: 'centered-campaign' },
+  { key: 'feature-grid', value: 'feature-grid', index: 'feature-grid' },
+  {
+    key: 'plain-photo',
+    value: 'plain-photo',
+    image: 'https://picsum.photos/1200/700?random=306',
+    imageAttrs: { alt: 'Default image slide fallback' }
+  }
+]
+
+const promoBannerItems = [
+  {
+    key: 'promo-1',
+    value: 'summer-deal',
+    badge: 'FLASH SALE',
+    title: 'Up to 40% off Outdoor Gear',
+    subtitle: 'Free express shipping on orders over $99. Valid through Sunday.',
+    code: 'TRAIL40',
+    cta: 'Shop Outdoor',
+    theme: 'blue',
+    image: 'https://picsum.photos/1200/700?random=311'
+  },
+  {
+    key: 'promo-2',
+    value: 'new-arrival',
+    badge: 'NEW DROP',
+    title: 'Minimalist Workspace Essentials',
+    subtitle: 'Precision-crafted desk accessories in anodized aluminum & walnut.',
+    code: 'DESK20',
+    cta: 'View Collection',
+    theme: 'slate',
+    image: 'https://picsum.photos/1200/700?random=312'
+  },
+  {
+    key: 'promo-3',
+    value: 'member-perk',
+    badge: 'MEMBERS ONLY',
+    title: 'Double Rewards Weekend',
+    subtitle: 'Earn 2× points on every purchase plus early access to limited releases.',
+    code: 'VIP2X',
+    cta: 'Join Free',
+    theme: 'teal',
+    image: 'https://picsum.photos/1200/700?random=313'
+  },
+  {
+    key: 'promo-4',
+    value: 'bundle-offer',
+    badge: 'BUNDLE & SAVE',
+    title: 'Creator Studio Kit — Save $150',
+    subtitle: 'Combine camera rig, LED key light, and condenser mic in one bundle.',
+    code: 'STUDIO150',
+    cta: 'Configure Kit',
+    theme: 'violet',
+    image: 'https://picsum.photos/1200/700?random=314'
+  }
+]
+
 // 2. Custom #item & default slot
 const selectedSlotDefault = ref<number>(2)
 const selectedSlotItem = ref<number>(1)
+
+// 2b. Controls visibility toggles
+const controlsShowArrows = ref<boolean>(false)
+const controlsHideDisabledArrows = ref<boolean>(false)
+const controlsShowPagination = ref<boolean>(true)
+const controlsShowAutoplayControl = ref<boolean>(false)
+const controlsAutoplayEnabled = ref<boolean>(true)
+const selectedControlsVisibility = ref<number>(1)
 
 // 3. Autoplay & loop
 const autoplayEnabled = ref<boolean>(false)
@@ -167,6 +252,246 @@ const alignHeights = [96, 170, 124]
         </DemoFlex>
       </D1Group>
 
+      <!-- 1b. Real-world Banner Scenarios (named #[item.index] slots + rich buttons & overlays) -->
+      <D1Group label="Banner Scenarios (Named #[item.index] Slots, Overlays, Split, Glass, CTAs & Default Fallback)">
+        <div class="demo-carousel-page__hero-wrap" data-testid="demo-carousel-hero-banners">
+          <D1Carousel
+            v-model:selected="selectedHeroBanner"
+            :list="heroBannerSlides"
+            loop
+            drag
+            pagination-position="inside"
+          >
+            <!-- Slide 1: Full-bleed Photo + Gradient Overlay + Dual CTAs -->
+            <template #hero-overlay>
+              <div class="demo-carousel-page__hero-slide">
+                <img
+                  class="demo-carousel-page__hero-bg"
+                  src="https://picsum.photos/1200/700?random=301"
+                  alt="Alpine collection backdrop"
+                >
+                <div class="demo-carousel-page__hero-scrim demo-carousel-page__hero-scrim--left"/>
+                <div class="demo-carousel-page__hero-content">
+                  <span class="demo-carousel-page__pill">NEW COLLECTION 2027</span>
+                  <h2 class="demo-carousel-page__hero-title">Built for Every Horizon</h2>
+                  <p class="demo-carousel-page__hero-desc">
+                    Ultralight technical outerwear engineered with breathable 3-layer membranes and sealed seams.
+                  </p>
+                  <DemoFlex class="demo-carousel-page__hero-actions">
+                    <D1Button
+                      label="Shop Collection"
+                      primary
+                      icon-trailing="arrow_forward"
+                      @click.stop="triggerBannerAction('Hero Overlay → Shop Collection')"
+                    />
+                    <D1Button
+                      label="Watch Lookbook"
+                      palette="white"
+                      outline
+                      icon="play_arrow"
+                      @click.stop="triggerBannerAction('Hero Overlay → Watch Lookbook')"
+                    />
+                  </DemoFlex>
+                </div>
+              </div>
+            </template>
+
+            <!-- Slide 2: 50/50 Split E-Commerce Product Banner -->
+            <template #split-product>
+              <div class="demo-carousel-page__split-slide">
+                <div class="demo-carousel-page__split-body">
+                  <span class="demo-carousel-page__pill demo-carousel-page__pill--accent">-35% LIMITED OFFER</span>
+                  <h2 class="demo-carousel-page__split-title">Studio ANC Headphones Pro</h2>
+                  <p class="demo-carousel-page__split-desc">
+                    60-hour battery life, spatial head tracking, and lossless USB-C audio in brushed titanium.
+                  </p>
+                  <div class="demo-carousel-page__price-row">
+                    <span class="demo-carousel-page__price-now">$189</span>
+                    <span class="demo-carousel-page__price-was">$290</span>
+                  </div>
+                  <DemoFlex class="demo-carousel-page__hero-actions">
+                    <D1Button
+                      label="Buy Now"
+                      primary
+                      icon="shopping_cart"
+                      @click.stop="triggerBannerAction('Split Product → Buy Now ($189)')"
+                    />
+                    <D1Button
+                      label="Save"
+                      outline
+                      icon="favorite_border"
+                      @click.stop="triggerBannerAction('Split Product → Saved to Wishlist')"
+                    />
+                  </DemoFlex>
+                </div>
+                <div class="demo-carousel-page__split-media">
+                  <img
+                    class="demo-carousel-page__hero-bg"
+                    src="https://picsum.photos/1200/700?random=302"
+                    alt="Headphones showcase"
+                  >
+                </div>
+              </div>
+            </template>
+
+            <!-- Slide 3: Floating Glassmorphism Card over Full Photo -->
+            <template #glass-card>
+              <div class="demo-carousel-page__hero-slide">
+                <img
+                  class="demo-carousel-page__hero-bg"
+                  src="https://picsum.photos/1200/700?random=303"
+                  alt="Coastal destination"
+                >
+                <div class="demo-carousel-page__glass-box">
+                  <span class="demo-carousel-page__pill">EDITOR'S PICK · 4.9 ★</span>
+                  <h2 class="demo-carousel-page__glass-title">Amalfi Coast Escape</h2>
+                  <p class="demo-carousel-page__glass-desc">
+                    5 nights boutique cliffside stay with private boat excursion and breakfast included.
+                  </p>
+                  <DemoFlex class="demo-carousel-page__hero-actions">
+                    <D1Button
+                      label="Explore Dates"
+                      primary
+                      size="sm"
+                      @click.stop="triggerBannerAction('Glass Card → Explore Dates')"
+                    />
+                    <D1Button
+                      label="View Itinerary"
+                      palette="white"
+                      outline
+                      size="sm"
+                      @click.stop="triggerBannerAction('Glass Card → View Itinerary')"
+                    />
+                  </DemoFlex>
+                </div>
+              </div>
+            </template>
+
+            <!-- Slide 4: Centered Campaign Announcement -->
+            <template #centered-campaign>
+              <div class="demo-carousel-page__hero-slide demo-carousel-page__hero-slide--center">
+                <img
+                  class="demo-carousel-page__hero-bg"
+                  src="https://picsum.photos/1200/700?random=304"
+                  alt="Campaign backdrop"
+                >
+                <div class="demo-carousel-page__hero-scrim demo-carousel-page__hero-scrim--full"/>
+                <div class="demo-carousel-page__hero-center">
+                  <span class="demo-carousel-page__pill">SPRING EVENT · 48 HOURS LEFT</span>
+                  <h2 class="demo-carousel-page__hero-title">Design Systems Summit 2027</h2>
+                  <p class="demo-carousel-page__hero-desc">
+                    Live workshops on CSS Scroll Snap, design tokens, accessibility, and multi-brand architecture.
+                  </p>
+                  <DemoFlex class="demo-carousel-page__hero-actions demo-carousel-page__hero-actions--center">
+                    <D1Button
+                      label="Reserve Free Seat"
+                      primary
+                      @click.stop="triggerBannerAction('Centered Campaign → Reserve Free Seat')"
+                    />
+                    <D1Button
+                      label="See Schedule"
+                      palette="white"
+                      outline
+                      @click.stop="triggerBannerAction('Centered Campaign → See Schedule')"
+                    />
+                  </DemoFlex>
+                </div>
+              </div>
+            </template>
+
+            <!-- Slide 5: Product Features / Multi-Card Dark Banner -->
+            <template #feature-grid>
+              <div class="demo-carousel-page__feature-slide">
+                <div class="demo-carousel-page__feature-head">
+                  <span class="demo-carousel-page__pill">PLATFORM V3</span>
+                  <h2 class="demo-carousel-page__hero-title">Ship Faster Across Every Device</h2>
+                  <p class="demo-carousel-page__hero-desc">
+                    One component contract powering Web, SSR, Dark Mode, and RTL with zero runtime layout hacks.
+                  </p>
+                  <DemoFlex class="demo-carousel-page__hero-actions">
+                    <D1Button
+                      label="Get Started Free"
+                      primary
+                      @click.stop="triggerBannerAction('Feature Banner → Get Started Free')"
+                    />
+                    <D1Button
+                      label="Book Live Demo"
+                      palette="white"
+                      outline
+                      @click.stop="triggerBannerAction('Feature Banner → Book Live Demo')"
+                    />
+                  </DemoFlex>
+                </div>
+                <div class="demo-carousel-page__feature-cards">
+                  <div class="demo-carousel-page__mini-card">
+                    <strong>CSS Scroll Snap</strong>
+                    <span>Native 60fps physics</span>
+                  </div>
+                  <div class="demo-carousel-page__mini-card">
+                    <strong>WCAG 2.2 AA</strong>
+                    <span>Keyboard &amp; ARIA ready</span>
+                  </div>
+                  <div class="demo-carousel-page__mini-card">
+                    <strong>SSR Isomorphic</strong>
+                    <span>Zero hydration mismatch</span>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </D1Carousel>
+        </div>
+
+        <DemoFlex>
+          <D1Button label="1. Hero Overlay" size="sm" :primary="selectedHeroBanner === 1" :secondary="selectedHeroBanner !== 1" @click="selectedHeroBanner = 1"/>
+          <D1Button label="2. Split Product" size="sm" :primary="selectedHeroBanner === 2" :secondary="selectedHeroBanner !== 2" @click="selectedHeroBanner = 2"/>
+          <D1Button label="3. Glass Card" size="sm" :primary="selectedHeroBanner === 3" :secondary="selectedHeroBanner !== 3" @click="selectedHeroBanner = 3"/>
+          <D1Button label="4. Centered Event" size="sm" :primary="selectedHeroBanner === 4" :secondary="selectedHeroBanner !== 4" @click="selectedHeroBanner = 4"/>
+          <D1Button label="5. Feature Grid" size="sm" :primary="selectedHeroBanner === 5" :secondary="selectedHeroBanner !== 5" @click="selectedHeroBanner = 5"/>
+          <D1Button label="6. Plain Photo Fallback" size="sm" :primary="selectedHeroBanner === 6" :secondary="selectedHeroBanner !== 6" @click="selectedHeroBanner = 6"/>
+          <DemoValue label="Last CTA" :value="bannerLastAction"/>
+        </DemoFlex>
+
+        <!-- Compact Promo Banners using scoped #item slot -->
+        <div class="demo-carousel-page__promo-wrap" data-testid="demo-carousel-promo-banners">
+          <D1Carousel
+            v-model:selected="selectedPromoBanner"
+            :list="promoBannerItems"
+            arrows-position="outside"
+            loop
+            drag
+          >
+            <template #item="{ item }">
+              <div :class="['demo-carousel-page__promo-card', `demo-carousel-page__promo-card--${item.theme}`]">
+                <div class="demo-carousel-page__promo-info">
+                  <span class="demo-carousel-page__pill">{{ item.badge }}</span>
+                  <h3 class="demo-carousel-page__promo-title">{{ item.title }}</h3>
+                  <p class="demo-carousel-page__promo-desc">{{ item.subtitle }}</p>
+                  <DemoFlex class="demo-carousel-page__hero-actions">
+                    <D1Button
+                      :label="String(item.cta)"
+                      primary
+                      size="sm"
+                      @click.stop="triggerBannerAction(`Promo Banner → ${String(item.cta)}`)"
+                    />
+                    <D1Button
+                      :label="copiedPromoCode === item.code ? `Copied: ${String(item.code)}` : `Code: ${String(item.code)}`"
+                      palette="white"
+                      outline
+                      size="sm"
+                      icon="content_copy"
+                      @click.stop="copyPromoCode(String(item.code))"
+                    />
+                  </DemoFlex>
+                </div>
+                <div class="demo-carousel-page__promo-thumb">
+                  <img :src="String(item.image)" :alt="String(item.title)">
+                </div>
+              </div>
+            </template>
+          </D1Carousel>
+        </div>
+      </D1Group>
+
       <!-- 2. Default slot & scoped #item slot -->
       <D1Group label="Slots: #default and scoped #item">
         <DemoFlex>
@@ -261,6 +586,80 @@ const alignHeights = [96, 170, 124]
             <D1Carousel
               :list="singleSlide"
               hide-arrows-if-fit
+              class="demo-carousel-page__compact"
+            />
+          </DemoBox>
+        </div>
+      </D1Group>
+
+      <!-- 3b. Controls visibility (hide buttons) -->
+      <D1Group label="Controls Visibility (Hide Arrows / Pagination / Autoplay Button)">
+        <div class="demo-carousel-page__banner" data-testid="demo-carousel-controls-toggle">
+          <D1Carousel
+            v-model:selected="selectedControlsVisibility"
+            :list="basicSlides"
+            :show-arrows="controlsShowArrows"
+            :hide-disabled-arrows="controlsHideDisabledArrows"
+            :show-pagination="controlsShowPagination"
+            :show-autoplay-control="controlsShowAutoplayControl"
+            :autoplay="controlsAutoplayEnabled ? 3000 : false"
+            drag
+            loop
+          />
+        </div>
+        <DemoFlex>
+          <D1Button
+            :label="`showArrows: ${controlsShowArrows}`"
+            size="sm"
+            :secondary="!controlsShowArrows"
+            data-testid="demo-controls-toggle-arrows"
+            @click="controlsShowArrows = !controlsShowArrows"
+          />
+          <D1Button
+            :label="`hideDisabledArrows: ${controlsHideDisabledArrows}`"
+            size="sm"
+            :secondary="!controlsHideDisabledArrows"
+            data-testid="demo-controls-toggle-hide-disabled"
+            @click="controlsHideDisabledArrows = !controlsHideDisabledArrows"
+          />
+          <D1Button
+            :label="`showPagination: ${controlsShowPagination}`"
+            size="sm"
+            :secondary="!controlsShowPagination"
+            data-testid="demo-controls-toggle-pagination"
+            @click="controlsShowPagination = !controlsShowPagination"
+          />
+          <D1Button
+            :label="`showAutoplayControl: ${controlsShowAutoplayControl}`"
+            size="sm"
+            :secondary="!controlsShowAutoplayControl"
+            data-testid="demo-controls-toggle-autoplay-btn"
+            @click="controlsShowAutoplayControl = !controlsShowAutoplayControl"
+          />
+          <D1Button
+            :label="`autoplay: ${controlsAutoplayEnabled}`"
+            size="sm"
+            outline
+            data-testid="demo-controls-toggle-autoplay"
+            @click="controlsAutoplayEnabled = !controlsAutoplayEnabled"
+          />
+          <DemoValue label="Selected" :value="selectedControlsVisibility"/>
+        </DemoFlex>
+        <div class="demo-carousel-page__grid-2">
+          <DemoBox label="showArrows=false (pagination + drag only)" data-testid="demo-carousel-no-arrows">
+            <D1Carousel
+              :list="threeSlides"
+              :show-arrows="false"
+              drag
+              class="demo-carousel-page__compact"
+            />
+          </DemoBox>
+          <DemoBox label="showAutoplayControl=false (autoplay without pause button)" data-testid="demo-carousel-no-autoplay-btn">
+            <D1Carousel
+              :list="threeSlides"
+              :autoplay="3500"
+              :show-autoplay-control="false"
+              loop
               class="demo-carousel-page__compact"
             />
           </DemoBox>
@@ -628,6 +1027,332 @@ const alignHeights = [96, 170, 124]
     .d1-carousel__track {
       height: 220px;
       border-radius: 10px;
+    }
+  }
+
+  &__hero-wrap {
+    width: 100%;
+    max-width: 1080px;
+
+    .d1-carousel__track {
+      height: 440px;
+      border-radius: 16px;
+    }
+  }
+
+  &__hero-slide {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: #ffffff;
+
+    &--center {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+
+  &__hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__hero-scrim {
+    position: absolute;
+    inset: 0;
+
+    &--left {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.56) 52%, rgba(15, 23, 42, 0.12) 100%);
+    }
+
+    &--full {
+      background: rgba(15, 23, 42, 0.68);
+    }
+  }
+
+  &__hero-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 560px;
+    padding: 36px 68px 56px;
+  }
+
+  &__hero-center {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: 640px;
+    padding: 32px 64px 52px;
+  }
+
+  &__hero-title {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  &__hero-desc {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: rgba(248, 250, 252, 0.92);
+  }
+
+  &__hero-actions {
+    margin-top: 6px;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    &--center {
+      justify-content: center;
+    }
+  }
+
+  &__pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+
+    &--accent {
+      background: #1e40af;
+      color: #ffffff;
+    }
+  }
+
+  &__split-slide {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: 100%;
+    height: 100%;
+    background: #f8fafc;
+    color: #0f172a;
+
+    @media (max-width: 720px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__split-body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 32px 48px 52px 68px;
+  }
+
+  &__split-title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  &__split-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #334155;
+  }
+
+  &__split-media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 180px;
+  }
+
+  &__price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  &__price-now {
+    font-size: 28px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  &__price-was {
+    font-size: 16px;
+    text-decoration: line-through;
+    color: #64748b;
+  }
+
+  &__glass-box {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 440px;
+    margin: 28px 68px 56px;
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+  }
+
+  &__glass-title {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  &__glass-desc {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(248, 250, 252, 0.9);
+  }
+
+  &__feature-slide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    height: 100%;
+    padding: 36px 68px 56px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1e3a8a 100%);
+    color: #ffffff;
+    box-sizing: border-box;
+
+    @media (max-width: 780px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__feature-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__feature-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__mini-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 13px;
+
+    strong {
+      font-size: 14px;
+      color: #ffffff;
+    }
+
+    span {
+      color: rgba(226, 232, 240, 0.9);
+    }
+  }
+
+  &__promo-wrap {
+    width: 100%;
+    max-width: 1080px;
+    margin-top: 16px;
+
+    .d1-carousel__track {
+      height: 220px;
+      border-radius: 14px;
+    }
+  }
+
+  &__promo-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(180px, 1fr);
+    width: 100%;
+    height: 100%;
+    color: #ffffff;
+    overflow: hidden;
+
+    &--blue {
+      background: linear-gradient(120deg, #1d4ed8 0%, #1e3a8a 100%);
+    }
+
+    &--slate {
+      background: linear-gradient(120deg, #1e293b 0%, #0f172a 100%);
+    }
+
+    &--teal {
+      background: linear-gradient(120deg, #0f766e 0%, #115e59 100%);
+    }
+
+    &--violet {
+      background: linear-gradient(120deg, #6d28d9 0%, #4c1d95 100%);
+    }
+  }
+
+  &__promo-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 20px 28px;
+  }
+
+  &__promo-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  &__promo-desc {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(248, 250, 252, 0.9);
+  }
+
+  &__promo-thumb {
+    position: relative;
+    width: 100%;
+    height: 100%;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
   }
 

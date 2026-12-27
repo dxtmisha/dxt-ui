@@ -148,4 +148,24 @@ describe('CarouselDrag', () => {
 
     drag.onUnmounted()
   })
+
+  it('prevents native browser dragstart and image pointerdown default when dragging over img elements', () => {
+    const track = document.createElement('div')
+    const image = document.createElement('img')
+    track.appendChild(image)
+    document.body.appendChild(track)
+
+    const drag = new CarouselDrag({ drag: true } as CarouselProps, ref(track))
+    drag.onMounted()
+
+    const dragStartEvent = new Event('dragstart', { bubbles: true, cancelable: true })
+    image.dispatchEvent(dragStartEvent)
+    expect(dragStartEvent.defaultPrevented).toBe(true)
+
+    const pointerDownEvent = createPointerEvent('pointerdown', { clientX: 200 })
+    image.dispatchEvent(pointerDownEvent)
+    expect(pointerDownEvent.defaultPrevented).toBe(true)
+
+    drag.onUnmounted()
+  })
 })

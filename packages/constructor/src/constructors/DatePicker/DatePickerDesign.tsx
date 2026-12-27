@@ -91,7 +91,7 @@ export class DatePickerDesign<
 
     const state = this.item.i('state')
     const text = this.item.i('text')
-    const isInput = state.mode.value === 'input'
+    const isInput = state.mode === 'input'
 
     const valueNodes: VNode[] = displayView.single
       ? [this.renderSegment(displayView.single)]
@@ -115,13 +115,14 @@ export class DatePickerDesign<
     if (this.props.allowInput !== false) {
       headerChildren.push(
         this.renderButton({
+          'key': 'modeToggle',
           'class': this.classes?.value.headerAction,
           'icon': isInput ? this.props.iconCalendar : this.props.iconEdit,
           'disabled': Boolean(this.props.disabled),
           'aria-label': isInput ? text.calendar : text.enterDate,
           'aria-pressed': isInput ? 'true' : 'false',
           'onClick': () => state.toggleMode()
-        })
+        }, 'modeToggle')
       )
     }
 
@@ -168,7 +169,9 @@ export class DatePickerDesign<
       'disabled': this.props.disabled,
       'readonly': this.props.readonly,
       'isSkeleton': this.props.isSkeleton,
-      'onUpdate:modelValue': (value: CalendarValue) => state.onCalendarSelect({ value }, value),
+      'onUpdate:modelValue': (value: CalendarValue) => {
+        state.draftValue.value = value
+      },
       'onSelect': (event: CalendarDayEvent, value: CalendarValue) => state.onCalendarSelect(event, value)
     }
 
@@ -255,7 +258,7 @@ export class DatePickerDesign<
     const actionNodes = this.item.callInstance('actions', item => item.render(), [])
 
     if (actionNodes.length > 0) {
-      return [h('div', { class: this.classes?.value.actions }, actionNodes)]
+      return actionNodes
     }
 
     const text = this.item.i('text')
@@ -265,15 +268,17 @@ export class DatePickerDesign<
         { class: this.classes?.value.actions },
         [
           this.renderButton({
+            key: 'cancel',
             label: text.cancel,
             disabled: Boolean(this.props.disabled),
             onClick: () => state.cancel()
-          }),
+          }, 'cancel'),
           this.renderButton({
+            key: 'confirm',
             label: this.props.range ? text.save : text.ok,
             disabled: Boolean(this.props.disabled || this.props.readonly || !state.isValid.value),
             onClick: () => state.confirm()
-          })
+          }, 'confirm')
         ]
       )
     ]
@@ -346,14 +351,18 @@ export class DatePickerDesign<
    *
    * Рендерит подключённый субкомпонент Button или нативную кнопку.
    * @param attrs button attributes / атрибуты кнопки
+   * @param index optional compMod group key / необязательный ключ группы compMod
    * @returns button VNode / VNode кнопки
    */
-  renderButton(attrs: Record<string, unknown>): VNode {
+  renderButton(
+    attrs: Record<string, unknown>,
+    index?: string
+  ): VNode {
     const merged = mergeProps(
       (this.props.buttonAttrs ?? {}) as Record<string, unknown>,
       attrs
     )
-    const rendered = this.components?.renderOne('button', merged)
+    const rendered = this.components?.renderOne('button', merged, undefined, index)
 
     if (rendered) {
       return rendered

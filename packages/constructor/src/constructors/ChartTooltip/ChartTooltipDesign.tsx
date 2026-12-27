@@ -103,7 +103,7 @@ export class ChartTooltipDesign<
               key: `${entry.name}-${index}`,
               class: [
                 itemClass,
-                entry.variant ? `${itemClass}--variant--${entry.variant}` : undefined,
+                entry.variant && itemClass ? `${itemClass}--variant--${entry.variant}` : undefined,
                 this.item.getPaletteClasses(entry.palette)
               ]
             },
@@ -123,7 +123,10 @@ export class ChartTooltipDesign<
     return [
       h(
         'div',
-        { class: this.classes?.value.body },
+        {
+          'class': this.classes?.value.body,
+          'aria-hidden': this.item.isOpen() ? undefined : 'true'
+        },
         content
       )
     ]

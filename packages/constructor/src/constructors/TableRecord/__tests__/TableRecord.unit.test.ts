@@ -305,6 +305,41 @@ describe('TableRecord (Logic Orchestrator)', () => {
       scope.stop()
     })
 
+    it('should make the first filled footer cell the row header and keep explicit tag or scope', () => {
+      const scope = effectScope()
+      const element = ref<HTMLElement>()
+      const props = reactive<TableRecordProps>({
+        isFoot: true,
+        columns: ['empty', 'hidden', 'total', 'count', 'custom', 'group', 'label'],
+        item: {
+          empty: '',
+          hidden: '*none',
+          total: 0,
+          count: 5,
+          custom: { label: 'Own', tag: 'th' },
+          group: { label: 'Group', scope: 'rowgroup' },
+          label: { label: 'Label', isHeader: true }
+        }
+      })
+
+      scope.run(() => {
+        const record = new InspectableTableRecord(props, element, naming, createComponents())
+        const getCell = (column: string) => record.renderColumn(column)?.props
+
+        expect(getCell('empty')?.tag).toBe('td')
+        expect(getCell('hidden')?.tag).toBe('td')
+        expect(getCell('total')?.scope).toBe('row')
+        expect(getCell('total')?.tag).toBeUndefined()
+        expect(getCell('count')?.tag).toBe('td')
+        expect(getCell('custom')?.tag).toBe('th')
+        expect(getCell('custom')?.scope).toBeUndefined()
+        expect(getCell('group')?.scope).toBe('rowgroup')
+        expect(getCell('label')?.scope).toBe('row')
+      })
+
+      scope.stop()
+    })
+
     it('should preserve explicit per-cell scope in header and row-header cells', () => {
       const scope = effectScope()
       const element = ref<HTMLElement>()

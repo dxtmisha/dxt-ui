@@ -1,0 +1,59 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Calendar from './D1Calendar.stories'
+import {CalendarWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Calendar}/>
+<StorybookMain
+    name={CalendarWikiStorybook.getName()}
+    description={CalendarWikiStorybook.getDescription()}
+    story={Calendar.Calendar}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Calendar'} type={'calendar'}/>
+
+<StorybookDescriptions componentName={'Calendar'} type={'range'}/>
+<Canvas of={Calendar.CalendarRange}/>
+
+<StorybookDescriptions componentName={'Calendar'} type={'constraints'}/>
+<Canvas of={Calendar.CalendarConstraints}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Calendar'} type={'event.select'}/>
+<Canvas of={Calendar.CalendarEventSelect}/>
+
+<StorybookDescriptions componentName={'Calendar'} type={'event.hover'}/>
+<Canvas of={Calendar.CalendarEventHover}/>
+
+<StorybookDescriptions componentName={'Calendar'} type={'event.navigate'}/>
+<Canvas of={Calendar.CalendarEventNavigate}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'Calendar'} type={'expose'}/>
+<Canvas of={Calendar.CalendarExposedMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

@@ -1,0 +1,48 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as CalendarWeekdays from './D1CalendarWeekdays.stories'
+import {CalendarWeekdaysWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={CalendarWeekdays}/>
+<StorybookMain
+    name={CalendarWeekdaysWikiStorybook.getName()}
+    description={CalendarWeekdaysWikiStorybook.getDescription()}
+    story={CalendarWeekdays.CalendarWeekdays}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'CalendarWeekdays'} type={'calendarWeekdays'}/>
+
+<StorybookDescriptions componentName={'CalendarWeekdays'} type={'formats'}/>
+<Canvas of={CalendarWeekdays.CalendarWeekdaysFormats}/>
+
+<StorybookDescriptions componentName={'CalendarWeekdays'} type={'firstDayOfWeek'}/>
+<Canvas of={CalendarWeekdays.CalendarWeekdaysFirstDay}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'CalendarWeekdays'} type={'expose'}/>
+<Canvas of={CalendarWeekdays.CalendarWeekdaysExposedMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

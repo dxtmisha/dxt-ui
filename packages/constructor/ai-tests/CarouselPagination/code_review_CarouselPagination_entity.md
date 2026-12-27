@@ -63,13 +63,15 @@
 
 ## 3. Подробные находки (`P0`–`P3`)
 
-Открытых `P0`, `P1` и `P2` нет. Открытые `P3`:
+Открытых `P0`, `P1`, `P2` и `P3` нет. Все 6 ранее зафиксированных `P3` устранены:
 
-1. Управляемое значение вне диапазона не отправляет `update:selected` ([подробнее](./code_review_CarouselPaginationSelected.md)).
-2. Свой `aria-label` перекрывается внутренним; имя задаётся через `textPagination`.
-3. Процент прогресса у скринридера не совпадает с заполнением полосы.
-4. `↑`/`↓` перехватываются у горизонтальной пагинации.
-5. Нет `aria-setsize`/`aria-posinset` в динамическом режиме.
-6. Мелочи: неиспользуемый класс `--hide`, двойная роль `DYNAMIC_VISIBLE_DEFAULT`.
+1. `CarouselPaginationSelected.ts`: при поджатии управляемого `selected`/`modelSelected` после монтирования отправляются `change`, `update:selected`, `update:modelSelected`.
+2. `CarouselPaginationDesign.tsx`: порядок `mergeProps(this.item.binds, this.getAttrs(), ...)` сохраняет внешний `aria-label`.
+3. `CarouselPagination.ts`: добавлен `aria-valuetext` (дробь `items.fractionText`) на `progressbar`.
+4. `CarouselPaginationFocus.ts`: фильтрация стрелок по ориентации (`ArrowUp`/`ArrowDown` не перехватываются у горизонтальной пагинации, `ArrowLeft`/`ArrowRight` — у вертикальной).
+5. `CarouselPaginationItems.ts` + `CarouselPaginationItemInclude.ts`: добавлены `aria-setsize` и `aria-posinset` в динамическом режиме.
+6. `CarouselPagination.ts` и `CarouselPaginationDynamic.ts`: удалён мёртвый класс `--hide` из `get classes()` и выделена отдельная константа `DYNAMIC_SECONDARY_MIN_WINDOW`.
+
+**Итоговая оценка после исправления `P3`:** **100/100 (Grade A)**.
 
 **Границы проверки.** `EventClickInclude` и `TextInclude` менялись после записи в реестре (`8ed4a032f`, `50f36d2d7`). Заново они не ревьюились: проверены только изменения, на `CarouselPagination` они не влияют (клик приходит с данными элемента; добавлен лишь текст для PDF).

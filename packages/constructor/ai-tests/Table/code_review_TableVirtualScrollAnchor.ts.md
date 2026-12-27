@@ -2,14 +2,15 @@
 
 - **Файл:** [TableVirtualScrollAnchor.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableVirtualScrollAnchor.ts)
 - **Пакет:** `@dxtmisha/constructor`
-- **Дата:** 2026-12-27 (ревизия `537387d99` + незакоммиченные изменения)
+- **Дата:** 2026-12-27, повторное ревью (ревизия `a449c7d51` + незакоммиченные изменения)
 - **Статус:** **PASS**
+- **Повторное ревью:** файл перечитан целиком; найден и исправлен один дефект `P2` (анимация компенсации прокрутки).
 
 ## 1. Executive Summary & Quality Score
 
-- **Итоговая оценка:** **A — `100 / 100`**
+- **Итоговая оценка:** **A — `96 → 100 / 100`**
 - Проверены захват и восстановление якоря, учёт липкой шапки и строк.
-- Проверки после всех правок прогона: Vitest `src/constructors/Table/` — `17` файлов, `148/148` ✅ (вместе с наследниками по маске `src/constructors/Table` — `50` файлов, `369/369` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.
+- Проверки повторного прогона: Vitest `src/constructors/Table/` — `18` файлов, `156/156` ✅ (вместе с наследниками по маске `src/constructors/Table` — `51` файл, `377/377` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.
 
 | Категория | Оценка | Комментарий |
 |---|---|---|
@@ -27,8 +28,19 @@
 
 ## 2. Applied Immediate Fixes (`P2` & Non-Behavioral `P1`)
 
-No automated fixes required (code is originally clean) — автоматические исправления не потребовались.
+1. **`restore`, строки ~225-231 — `P2` (Bug, Modernity):** `window.scrollBy(0, drift)` и `scrollTop += drift` следуют CSS `scroll-behavior`. При `scroll-behavior: smooth` компенсация анимировалась: строки съезжали и плавно возвращались (воспроизведено в Chrome, позиция строки `705 → 741 → 720 → 688px` примерно за `200 мс`). Теперь компенсация мгновенная в любом контейнере.
+
+```diff
+-      if (isWindow(scroller)) {
+-        window.scrollBy(0, drift)
+-      } else {
+-        scroller.scrollTop += drift
+-      }
++      scroller.scrollBy({ top: drift, behavior: 'instant' })
+```
+
+Ожидания в `TableVirtualScrollAnchor.test.ts` и `TableVirtual.test.ts` обновлены (в jsdom нет `Element.scrollBy`, в тесте он заглушен). Проверено после пересборки: Chrome и Firefox — режим `smooth` неотличим от `auto`; iOS Safari с отключённым `overflow-anchor` — `6` компенсаций до `222px`, смещение строк `0px`.
 
 ## 3. Detailed Findings & Bugs (`P0`–`P3`)
 
-1. **`P3` (`restore`, строки ~228-232):** `window.scrollBy(0, drift)` и `scrollTop += drift` следуют CSS `scroll-behavior`. На странице с `scroll-behavior: smooth` компенсация стала бы анимированной. Не воспроизводилось; возможная правка — `behavior: 'instant'` с обновлением ожиданий в тестах.
+Открытых находок нет. Наблюдение: Safari на iOS 27 поддерживает `overflow-anchor`, поэтому компенсация там нужна только при его отключении или в более старых версиях.

@@ -1,0 +1,36 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartSeriesBar` component renders SVG bar columns or horizontal bars with optional connector ribbons, overlaid stacking, floating insets, and positioned value labels.
+
+It runs standalone with explicit `data` and scale props or inside a `Chart` container where it automatically registers and synchronizes its series via provide/inject.
+
+**Key features:**
+
+- **Vertical & Horizontal Bars:** Supports `direction="x"` (columns) and `direction="y"` (bars) including negative and `[min, max]` range tuples
+- **Visual Modes:** Provides `variant` (`solid`, `subtle`), `floating`, `overlaid`, and `showConnectors` ribbons
+- **Value Labels:** Configurable `labelVisibility` modes (`all`, `edge`, `start`, `end`, `none`) and `coloredLabel`
+
+**Common use cases:**
+
+- Comparing discrete categories or monthly metrics with column or bar charts
+- Showing stacked or overlaid comparisons and waterfall/range intervals
+
+<Source
+    code={`
+<template>
+  <ChartSeriesBar
+    name="sales"
+    :width="320"
+    :height="180"
+    :min-x="0"
+    :max-x="4"
+    :min-y="0"
+    :max-y="100"
+    :data="[{ x: 1, y: 30 }, { x: 2, y: 75 }, { x: 3, y: 55 }]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSeriesBar adapts cleanly from standalone SVG bars to multi-series composed charts.

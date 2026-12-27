@@ -121,7 +121,7 @@ describe('TableVirtualScrollAnchor', () => {
     rowTop = 240
     expect(scrollAnchor.restorePending()).toBe(true)
     expect(scrollAnchor.hasPending()).toBe(false)
-    expect(scrollBySpy).toHaveBeenCalledWith(0, 140)
+    expect(scrollBySpy).toHaveBeenCalledWith({ top: 140, behavior: 'instant' })
 
     // Sub-pixel drift is ignored
     scrollBySpy.mockClear()
@@ -131,7 +131,9 @@ describe('TableVirtualScrollAnchor', () => {
 
     // Custom scroller element adjustment
     const customScroller = document.createElement('div')
-    customScroller.scrollTop = 300
+    // jsdom does not implement Element.scrollBy
+    const customScrollBySpy = vi.fn()
+    customScroller.scrollBy = customScrollBySpy
     const customSetup = setupAnchor({ scroller: customScroller })
     const customRow = document.createElement('tr')
     customRow.dataset.virtualIndex = '5'
@@ -139,7 +141,7 @@ describe('TableVirtualScrollAnchor', () => {
     customSetup.itemsContainer.appendChild(customRow)
 
     customSetup.scrollAnchor.restore({ occludedTop: 0, rowIndex: 5, top: 100 })
-    expect(customScroller.scrollTop).toBe(375)
+    expect(customScrollBySpy).toHaveBeenCalledWith({ top: 75, behavior: 'instant' })
   })
 
   it('should manage getPendingOrLast, updateLastVisible, resetPending, and reset', () => {

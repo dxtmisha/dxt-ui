@@ -1,0 +1,53 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as CalendarMultiple from './D1CalendarMultiple.stories'
+import {CalendarMultipleWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={CalendarMultiple}/>
+<StorybookMain
+    name={CalendarMultipleWikiStorybook.getName()}
+    description={CalendarMultipleWikiStorybook.getDescription()}
+    story={CalendarMultiple.CalendarMultiple}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'CalendarMultiple'} type={'calendarMultiple'}/>
+
+<StorybookDescriptions componentName={'CalendarMultiple'} type={'columns'}/>
+<Canvas of={CalendarMultiple.CalendarMultipleColumns}/>
+
+<StorybookDescriptions componentName={'CalendarMultiple'} type={'mobileLayout'}/>
+<Canvas of={CalendarMultiple.CalendarMultipleMobileLayout}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'CalendarMultiple'} type={'event.layoutChange'}/>
+<Canvas of={CalendarMultiple.CalendarMultipleEventLayoutChange}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'CalendarMultiple'} type={'expose'}/>
+<Canvas of={CalendarMultiple.CalendarMultipleExposedMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

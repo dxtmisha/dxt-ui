@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `InputDate` component is a complete form control combining `Field` (with validation and `Form` registration), a popup `Window`, and `DatePicker`.
+
+It displays the committed date or range using localized formatting inside a readonly trigger input, serializes canonical ISO values into a hidden `<input type="hidden">` when `name` is set, and keeps draft edits isolated until confirmation.
+
+**Key features:**
+
+- **Form & Validation Ready:** Integrates with `Form`, required/custom validation rules, `v-model`, and native `FormData` serialization.
+- **Single & Range Selection:** Supports both single ISO dates and date ranges via `range`.
+- **Popup Control:** Closes automatically on confirmation (`closeOnConfirm`) or cancellation, with `autoConfirm` and full `Window` expose methods.
+
+<Source
+    code={`
+<template>
+  <InputDate
+    v-model="selectedDate"
+    name="bookingDate"
+    label="Check-in date"
+    today="2026-05-14"
+    locale="en-GB"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> InputDate provides a complete, accessible, form-ready date and range input field.

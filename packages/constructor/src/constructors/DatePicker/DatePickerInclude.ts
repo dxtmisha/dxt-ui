@@ -1,3 +1,4 @@
+import { mergeProps } from 'vue'
 import type { ConstrBind, ConstrEmit, DesignComponents, DesignName } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
@@ -149,15 +150,14 @@ export class DatePickerInclude<
       return binds
     }
 
-    return {
-      ...binds,
+    return mergeProps(binds, {
       onSelect: this.onSelect,
       onInput: this.onInput,
       onChange: this.onChange,
       onConfirm: this.onConfirm,
       onCancel: this.onCancel,
       onModeChange: this.onModeChange
-    }
+    }) as Partial<ConstrBind<PropsExtra>>
   }
 
   /**

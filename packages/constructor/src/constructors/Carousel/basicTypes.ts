@@ -1,5 +1,9 @@
 import type { ConstrBind } from '@dxtmisha/functional'
 
+import type {
+  CarouselItemListItem,
+  CarouselItemSlotDefault
+} from '../CarouselItem'
 import type { CarouselPropsBasic } from './props'
 
 /**
@@ -109,6 +113,18 @@ export type CarouselSlotDefault = {
   next: () => void
   /** Moves to the previous slide or step / Переходит к предыдущему слайду или шагу */
   previous: () => void
+}
+
+/**
+ * Scoped slot properties for list item and named index slots.
+ *
+ * Свойства scoped-слота для элементов list и именованных слотов по index.
+ */
+export type CarouselSlotItem = CarouselItemSlotDefault & {
+  /** Source slide item from list / Исходный элемент слайда из list */
+  item: CarouselItemListItem
+  /** Zero-based slide index in list / Индекс слайда в list (начиная с 0) */
+  index: number
 }
 
 /**

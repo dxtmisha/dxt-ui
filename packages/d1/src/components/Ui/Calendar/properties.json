@@ -1,0 +1,11 @@
+{
+  "main": "{d.calendar}",
+  "gap": "{sys.spacing.x}",
+  "#weekdays": {
+    "padding-bottom": "{sys.spacing.x}"
+  },
+  "#body": {
+    "gap": "{ref.spacing.2px}"
+  },
+  "@@palette": "{palette}"
+}

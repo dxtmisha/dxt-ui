@@ -16,7 +16,7 @@ export type ChartSeriesLinePointItem = {
   percentY: `${number}%`
   /** Whether point is currently focused / Находится ли точка в фокусе */
   isFocus: boolean
-  /** Whether point should be visible under showPoint mode / Видима ли точка согласно режиму showPoint */
+  /** Whether point should be visible under pointVisibility mode / Видима ли точка согласно режиму pointVisibility */
   isVisible: boolean
 }
 
@@ -32,7 +32,7 @@ export type ChartSeriesLineLabelItem = {
   percentY: `${number}%`
   /** Whether label is an edge priority label / Является ли подпись приоритетной краевой */
   priority: boolean
-  /** Whether label should be visible under showLabel mode / Видима ли подпись согласно режиму showLabel */
+  /** Whether label should be visible under labelVisibility mode / Видима ли подпись согласно режиму labelVisibility */
   isVisible: boolean
 }
 

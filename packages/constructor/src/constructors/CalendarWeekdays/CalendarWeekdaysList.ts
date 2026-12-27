@@ -26,18 +26,18 @@ export class CalendarWeekdaysList {
   ) { }
 
   /** Active BCP 47 locale identifier / Активный идентификатор локали BCP 47 */
-  readonly locale = computed<string>(() => {
+  get locale(): string {
     return this.props.locale || GeoRef.getLocation().value
-  })
+  }
 
   /** Resolved first day of week code (0 = Sunday, 1 = Monday, 5 = Friday, 6 = Saturday) / Определённый код первого дня недели */
-  readonly firstDayOfWeek = computed<GeoFirstDay>(() => {
+  get firstDayOfWeek(): GeoFirstDay {
     if (this.props.firstDayOfWeek !== undefined) {
       return this.props.firstDayOfWeek
     }
 
-    return new Datetime('2026-01-01', 'date', this.locale.value).getFirstDayCode()
-  })
+    return new Datetime('2026-01-01', 'date', this.locale).getFirstDayCode()
+  }
 
   /** Ordered weekday items list / Упорядоченный список элементов дней недели */
   readonly items = computed<readonly CalendarWeekdayItem[]>(() => {
@@ -45,12 +45,12 @@ export class CalendarWeekdaysList {
       return this.props.weekdays
     }
 
-    const intl = GeoIntl.getInstance(this.locale.value)
+    const intl = GeoIntl.getInstance(this.locale)
     const format = this.props.weekdayFormat ?? 'narrow'
-    const firstDayOfWeek = this.firstDayOfWeek.value
+    const firstDayOfWeek = this.firstDayOfWeek
 
-    const shortItems = intl.weekdays(format).filter(item => item.value !== undefined)
-    const longItems = intl.weekdays('long').filter(item => item.value !== undefined)
+    const shortItems = intl.weekdays(format)
+    const longItems = intl.weekdays('long')
     const longByWeekday = new Map<number, string>()
 
     for (const item of longItems) {

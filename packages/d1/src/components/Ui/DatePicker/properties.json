@@ -1,0 +1,43 @@
+{
+  "main": "{d.datePicker}",
+  "background-color": "{sys.palette.surface}",
+  "background-opacity": "{sys.opacity.primary.high}",
+  "border-radius": "{sys.rounded.xl}",
+  "padding": "{sys.spacing.md}",
+  "gap": "{sys.spacing.sm}",
+  "#header": {
+    "gap": "{sys.spacing.sm}",
+    "padding-bottom": "{sys.spacing.sm}",
+    "border-bottom-style": "solid",
+    "border-bottom-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "#headerTitle": {
+    "link|font": "{font.labelMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#headerValue": {
+    "link|font": "{font.titleLarge}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "gap": "{sys.spacing.x}"
+  },
+  "#headerPlaceholder": {
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#inputs": {
+    "gap": "{sys.spacing.sm}",
+    "padding-block": "{sys.spacing.xs}"
+  },
+  "#actions": {
+    "gap": "{sys.spacing.xs}",
+    "padding-top": "{sys.spacing.sm}",
+    "border-top-style": "solid",
+    "border-top-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "@@palette": "{palette}"
+}

@@ -5,6 +5,7 @@ import {
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
+import { ChartMath } from '../../classes/Chart/ChartMath'
 import { ChartLegend } from './ChartLegend'
 
 import type { ChartLegendPropsBasic } from './props'
@@ -80,6 +81,7 @@ export class ChartLegendDesign<
     const itemClass = this.classes?.value.item
     const colorClass = this.classes?.value.color
     const labelClass = this.classes?.value.label
+    const usedKeys = new Set<string>()
 
     return entries.map((entry, index) => {
       const content: VNode[] = []
@@ -96,16 +98,24 @@ export class ChartLegendDesign<
       return h(
         'li',
         {
-          key: entry.name || `${entry.label}-${index}`,
-          class: [
-            itemClass,
-            entry.variant && itemClass ? `${itemClass}--variant--${entry.variant}` : undefined,
-            this.item.getPaletteClasses(entry.palette)
-          ],
-          role: 'listitem',
-          onClick: () => this.item.onSelect(entry)
+          key: ChartMath.getUniqueKey(entry.name || `${entry.label}-${index}`, usedKeys),
+          class: this.item.getPaletteClasses(entry.palette),
+          role: 'listitem'
         },
-        content
+        [
+          h(
+            'button',
+            {
+              type: 'button',
+              class: [
+                itemClass,
+                entry.variant && itemClass ? `${itemClass}--variant--${entry.variant}` : undefined
+              ],
+              onClick: () => this.item.onSelect(entry)
+            },
+            content
+          )
+        ]
       )
     })
   }

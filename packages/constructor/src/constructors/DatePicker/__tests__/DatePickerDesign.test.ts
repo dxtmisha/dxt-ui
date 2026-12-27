@@ -52,4 +52,44 @@ describe('DatePickerDesign', () => {
     componentRef.value?.cancel()
     expect(componentRef.value?.getDraftValue()).toBe('2026-06-20')
   })
+
+  it('should apply separate compMod groups to modeToggle, cancel, and confirm buttons', () => {
+    const MockButton = defineComponent({
+      props: {
+        label: [String, Number],
+        group: String
+      },
+      setup(props) {
+        return () => h('button', { 'type': 'button', 'data-group': props.group }, props.label)
+      }
+    })
+
+    const PickerComponent = defineComponent({
+      props: {
+        locale: { type: String, default: 'en-US' },
+        today: { type: String, default: '2026-06-15' }
+      },
+      setup(props) {
+        const design = new DatePickerDesign('d.datePicker', props as Record<string, unknown>, {
+          components: { button: MockButton },
+          compMod: {
+            modeToggle: { group: 'mode-toggle-group' },
+            cancel: { group: 'cancel-group' },
+            confirm: { group: 'confirm-group' }
+          }
+        })
+
+        return design.render()
+      }
+    })
+
+    root = document.createElement('div')
+    document.body.appendChild(root)
+    app = createApp(PickerComponent)
+    app.mount(root)
+
+    expect(root.querySelectorAll('button[data-group="mode-toggle-group"]')).toHaveLength(1)
+    expect(root.querySelectorAll('button[data-group="cancel-group"]')).toHaveLength(1)
+    expect(root.querySelectorAll('button[data-group="confirm-group"]')).toHaveLength(1)
+  })
 })

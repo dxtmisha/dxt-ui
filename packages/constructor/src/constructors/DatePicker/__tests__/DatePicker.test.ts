@@ -125,6 +125,9 @@ describe('DatePicker integration', () => {
     expect(exposeRef.value?.getDraftValue()).toBe('2026-06-22')
     expect(confirmed.value).toBeUndefined()
 
+    expect(root.querySelectorAll('.d-datePicker__actions')).toHaveLength(1)
+    expect(root.querySelectorAll('.d-datePicker__actions .d-datePicker__actions')).toHaveLength(0)
+
     const confirmButton = root.querySelector<HTMLButtonElement>('.mock-action-confirm')
     expect(confirmButton).not.toBeNull()
     confirmButton!.click()
@@ -139,5 +142,84 @@ describe('DatePicker integration', () => {
     await nextTick()
 
     expect(root.querySelector('.d-datePicker__inputs')).not.toBeNull()
+  })
+
+  it('should emit select and confirm once when child calendar emits update:modelValue and select with autoConfirm', async () => {
+    let selectCount = 0
+    let confirmCount = 0
+
+    const DualEmitCalendar = defineComponent({
+      emits: ['update:modelValue', 'select'],
+      setup(_props, { emit }) {
+        return () => h('button', {
+          type: 'button',
+          class: 'mock-dual-pick',
+          onClick: () => {
+            emit('update:modelValue', '2026-06-25')
+            emit('select', { date: '2026-06-25' }, '2026-06-25')
+          }
+        }, '25')
+      }
+    })
+
+    const PickerComponent = defineComponent({
+      props: {
+        modelValue: String,
+        autoConfirm: { type: Boolean, default: true },
+        locale: { type: String, default: 'en-US' },
+        today: { type: String, default: '2026-06-15' }
+      },
+      emits: [
+        'update:modelValue',
+        'update:value',
+        'actions',
+        'actionsLite',
+        'actionsTo',
+        'bars',
+        'barsLite',
+        'barsTo',
+        'barsBack',
+        'select',
+        'input',
+        'change',
+        'confirm',
+        'cancel',
+        'modeChange'
+      ],
+      setup(props, { emit }) {
+        const design = new DatePickerDesign('d.datePicker', props as Record<string, unknown>, {
+          components: {
+            actions: MockActions,
+            calendarSelect: DualEmitCalendar,
+            motionAxis: MockMotionAxis
+          },
+          emits: emit
+        })
+        return design.render()
+      }
+    })
+
+    root = document.createElement('div')
+    document.body.appendChild(root)
+
+    app = createApp(defineComponent({
+      setup() {
+        return () => h(PickerComponent, {
+          modelValue: '2026-06-15',
+          onSelect: () => { selectCount += 1 },
+          onConfirm: () => { confirmCount += 1 }
+        })
+      }
+    }))
+    app.mount(root)
+    await nextTick()
+
+    const pickButton = root.querySelector<HTMLButtonElement>('.mock-dual-pick')
+    expect(pickButton).not.toBeNull()
+    pickButton!.click()
+    await nextTick()
+
+    expect(selectCount).toBe(1)
+    expect(confirmCount).toBe(1)
   })
 })

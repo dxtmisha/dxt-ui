@@ -20,6 +20,11 @@ import D1Bullet from '../../src/components/Ui/Bullet/D1BulletAiWiki.vue'
 import D1BulletItem from '../../src/components/Ui/BulletItem/D1BulletItemAiWiki.vue'
 import D1Button from '../../src/components/Ui/Button/D1ButtonAiWiki.vue'
 import D1ButtonGroup from '../../src/components/Ui/ButtonGroup/D1ButtonGroupAiWiki.vue'
+import D1Calendar from '../../src/components/Ui/Calendar/D1CalendarAiWiki.vue'
+import D1CalendarItem from '../../src/components/Ui/CalendarItem/D1CalendarItemAiWiki.vue'
+import D1CalendarMultiple from '../../src/components/Ui/CalendarMultiple/D1CalendarMultipleAiWiki.vue'
+import D1CalendarSelect from '../../src/components/Ui/CalendarSelect/D1CalendarSelectAiWiki.vue'
+import D1CalendarWeekdays from '../../src/components/Ui/CalendarWeekdays/D1CalendarWeekdaysAiWiki.vue'
 import D1Carousel from '../../src/components/Ui/Carousel/D1CarouselAiWiki.vue'
 import D1CarouselItem from '../../src/components/Ui/CarouselItem/D1CarouselItemAiWiki.vue'
 import D1CarouselMultiple from '../../src/components/Ui/CarouselMultiple/D1CarouselMultipleAiWiki.vue'
@@ -47,6 +52,7 @@ import D1CollageItem from '../../src/components/Ui/CollageItem/D1CollageItemAiWi
 import D1ComponentOutlet from '../../src/components/Ui/ComponentOutlet/D1ComponentOutletAiWiki.vue'
 import D1Container from '../../src/components/Ui/Container/D1ContainerAiWiki.vue'
 import D1CropArea from '../../src/components/Ui/CropArea/D1CropAreaAiWiki.vue'
+import D1DatePicker from '../../src/components/Ui/DatePicker/D1DatePickerAiWiki.vue'
 import D1Dialog from '../../src/components/Ui/Dialog/D1DialogAiWiki.vue'
 import D1Divider from '../../src/components/Ui/Divider/D1DividerAiWiki.vue'
 import D1DraggableWrapper from '../../src/components/Ui/DraggableWrapper/D1DraggableWrapperAiWiki.vue'
@@ -71,6 +77,7 @@ import D1ImageCrop from '../../src/components/Ui/ImageCrop/D1ImageCropAiWiki.vue
 import D1Input from '../../src/components/Ui/Input/D1InputAiWiki.vue'
 import D1InputCode from '../../src/components/Ui/InputCode/D1InputCodeAiWiki.vue'
 import D1InputCodeItem from '../../src/components/Ui/InputCodeItem/D1InputCodeItemAiWiki.vue'
+import D1InputDate from '../../src/components/Ui/InputDate/D1InputDateAiWiki.vue'
 import D1InputFileDropzone from '../../src/components/Ui/InputFileDropzone/D1InputFileDropzoneAiWiki.vue'
 import D1InputFileItem from '../../src/components/Ui/InputFileItem/D1InputFileItemAiWiki.vue'
 import D1InputImage from '../../src/components/Ui/InputImage/D1InputImageAiWiki.vue'
@@ -165,6 +172,11 @@ export const aiList: any[] = [
   D1BulletItem,
   D1Button,
   D1ButtonGroup,
+  D1Calendar,
+  D1CalendarItem,
+  D1CalendarMultiple,
+  D1CalendarSelect,
+  D1CalendarWeekdays,
   D1Carousel,
   D1CarouselItem,
   D1CarouselMultiple,
@@ -192,6 +204,7 @@ export const aiList: any[] = [
   D1ComponentOutlet,
   D1Container,
   D1CropArea,
+  D1DatePicker,
   D1Dialog,
   D1Divider,
   D1DraggableWrapper,
@@ -216,6 +229,7 @@ export const aiList: any[] = [
   D1Input,
   D1InputCode,
   D1InputCodeItem,
+  D1InputDate,
   D1InputFileDropzone,
   D1InputFileItem,
   D1InputImage,

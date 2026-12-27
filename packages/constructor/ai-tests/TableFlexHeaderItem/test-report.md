@@ -103,3 +103,10 @@
 - **Результат:** `0` ошибок консоли/`pageerror`, `overflow: false` на `1920×1080`..`320×568`, Light/Dark/RTL, `axe-core` **`0` нарушений внутри `D1TableFlexHeaderItem`** (Light & Dark). `count: 45`, `columnheader: 43`, `rowheader: 2`, `nativeScopeLeak: 0`, `ariaSelected: 1`, `sortChips: 10`.
 - **Примечание по iOS Simulator:** `xcrun simctl` недоступен в окружении; проверка на нативном iOS Simulator не выполнялась.
 - **Скриншоты:** `REG-TableFlexHeaderItem-chrome-light-1440x900.png`, `REG-TableFlexHeaderItem-chrome-dark-1440x900.png`, `REG-TableFlexHeaderItem-chrome-rtl-1440x900.png`, `REG-TableFlexHeaderItem-chrome-forced-colors.png`.
+
+## Регресс 2026-12-27
+
+- Chrome `159` и Firefox `162` (headless): все `8` демо-страниц таблиц на `1440×900`, `320×568` и `375×812` в тёмной теме с RTL — переполнения страницы нет, ошибок в консоли `0`.
+- Vitest `51` файл `383/383`; Storybook-проверки таблиц `49/49`; ESLint, `vue-tsc`, `vite build` — без ошибок.
+- Код сущности перепроверен вместе с `Table` / `TableFlex`; новых дефектов нет.
+- На демо-странице колонки «голых» ячеек вне `TableFlex` не выровнены (самодельная flex-обёртка без общих ширин) — это не дефект компонента.

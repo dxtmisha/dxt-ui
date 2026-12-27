@@ -195,6 +195,20 @@ describe('TableColumns', () => {
       expect(partialColumns.gridTemplateColumns).toBe('64px minmax(0, 1fr) minmax(0, 2fr)')
     })
 
+    it('should use the given custom property as the minimum of every flexible track', () => {
+      const tableColumns = new TableColumns({
+        columns: ['id', 'name', 'role', 'extra'],
+        columnsWidth: {
+          id: 64,
+          role: '2fr',
+          extra: 'minmax(160px, 1fr)'
+        }
+      }, '--column-minimum')
+
+      expect(tableColumns.gridTemplateColumns)
+        .toBe('64px minmax(var(--column-minimum, 0px), 1fr) minmax(var(--column-minimum, 0px), 2fr) minmax(160px, 1fr)')
+    })
+
     it('should infer columns from multi-row header when building gridTemplateColumns', () => {
       const tableColumns = new TableColumns({
         header: [

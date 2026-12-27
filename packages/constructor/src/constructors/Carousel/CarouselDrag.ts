@@ -88,6 +88,11 @@ export class CarouselDrag extends DesignLifecycleAbstract {
       () => new EventItem(track, 'click', this.onClickCapture, { capture: true }),
       true
     )
+    this.registerEventItem(
+      'dragstart',
+      () => new EventItem(track, 'dragstart', this.onDragStart),
+      true
+    )
   }
 
   /**
@@ -116,6 +121,10 @@ export class CarouselDrag extends DesignLifecycleAbstract {
       || this.isInteractiveTarget(event.target, track)
     ) {
       return
+    }
+
+    if (event.target instanceof HTMLImageElement) {
+      event.preventDefault()
     }
 
     this.pointerId = event.pointerId
@@ -198,6 +207,18 @@ export class CarouselDrag extends DesignLifecycleAbstract {
 
     if (wasDragging) {
       this.onDragEnd?.()
+    }
+  }
+
+  /**
+   * Prevents native browser HTML5 image and link dragging while drag-to-scroll is active.
+   *
+   * Отменяет нативное перетаскивание картинок и ссылок браузером при активном drag-to-scroll.
+   * @param event native drag event / нативное событие перетаскивания
+   */
+  protected readonly onDragStart = (event: DragEvent): void => {
+    if (CarouselDrag.is(this.props)) {
+      event.preventDefault()
     }
   }
 

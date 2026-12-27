@@ -172,11 +172,12 @@ describe('CarouselPagination (orchestrator unit)', () => {
         'aria-valuenow': 2,
         'aria-valuemin': 1,
         'aria-valuemax': 5,
+        'aria-valuetext': '2 / 5',
         'aria-label': 'Pagination'
       })
     })
 
-    it('should compute dynamic hide class, percent CSS variable style, and container tag', () => {
+    it('should compute hide state, empty root classes, percent CSS variable style, and container tag', () => {
       const { instance, props } = createInstance({
         count: 4,
         selected: 2,
@@ -184,9 +185,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
       })
 
       expect(instance.i('items').isHide()).toBe(false)
-      expect(instance.classes).toEqual({
-        'test-pagination--hide': false
-      })
+      expect(instance.classes).toEqual({})
       expect(instance.styles).toEqual({
         '--test-pagination-sys-percent': '50%'
       })
@@ -194,9 +193,7 @@ describe('CarouselPagination (orchestrator unit)', () => {
 
       props.count = 1
       expect(instance.i('items').isHide()).toBe(true)
-      expect(instance.classes).toEqual({
-        'test-pagination--hide': true
-      })
+      expect(instance.classes).toEqual({})
 
       props.tag = 'nav'
       expect(instance.tag).toBe('nav')

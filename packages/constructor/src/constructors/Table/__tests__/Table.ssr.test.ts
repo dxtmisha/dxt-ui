@@ -294,11 +294,13 @@ describe('Table (SSR)', () => {
         expect(html).toContain('<tfoot')
         expect(html).toContain('ssr-foot-age')
         expect(html).toContain('Sum:95')
-        // Verify footer <th> cells do NOT emit scope="col"
+        // Verify the footer has one row header and no column headers
         const tfootMatch = html.match(/<tfoot[\s\S]*?<\/tfoot>/)
         expect(tfootMatch?.[0]).toBeDefined()
         expect(tfootMatch?.[0]).not.toContain('scope="col"')
-        expect(tfootMatch?.[0]).not.toContain('scope="row"')
+        expect(tfootMatch?.[0]?.match(/<th /g)).toHaveLength(1)
+        expect(tfootMatch?.[0]?.match(/scope="row"/g)).toHaveLength(1)
+        expect(tfootMatch?.[0]).toContain('<td ')
       }
 
       if (variant.name === 'search-and-slots') {

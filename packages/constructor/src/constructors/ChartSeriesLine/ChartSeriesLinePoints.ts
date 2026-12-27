@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
+import { ChartMath } from '../../classes/Chart/ChartMath'
 import type { ChartSeriesLinePointItem } from './basicTypes'
 import type { ChartSeriesLinePath } from './ChartSeriesLinePath'
 import type { ChartSeriesLineProps } from './props'
@@ -44,78 +45,43 @@ export class ChartSeriesLinePoints {
       percentX: point.percentX,
       percentY: point.percentY,
       isFocus: activeFocus === index,
-      isVisible: this.isIndexVisible(index, list.length, visibilityMode)
+      isVisible: ChartMath.isIndexVisible(index, list.length, visibilityMode)
     }))
   })
 
   /**
-   * Base circle radius scaled by resolution multiplier.
+   * Base circle radius in CSS pixels (pointsSvg renders without viewBox).
    *
-   * Базовый радиус точки с учётом множителя разрешения.
+   * Базовый радиус точки в CSS-пикселях (pointsSvg рендерится без viewBox).
    * @returns circle radius / радиус окружности
    */
   get radius(): number {
-    return 4 / this.context().getResolution()
+    return 4
   }
 
   /**
-   * Highlighted/focused circle radius scaled by resolution multiplier.
+   * Highlighted/focused circle radius in CSS pixels.
    *
-   * Увеличенный радиус выделенной точки.
+   * Увеличенный радиус выделенной точки в CSS-пикселях.
    * @returns focused circle radius / радиус выделенной окружности
    */
   get focusRadius(): number {
-    return 6 / this.context().getResolution()
+    return 6
   }
 
   /**
-   * Stroke width scaled by line size and resolution multiplier.
+   * Stroke width in CSS pixels matching line size.
    *
-   * Толщина обводки точки.
+   * Толщина обводки точки в CSS-пикселях согласно толщине линии.
    * @returns stroke width / толщина обводки
    */
   get strokeWidth(): number {
-    const resolution = this.context().getResolution()
-
     switch (this.props.lineSize) {
       case 'lg':
       case 'xl':
-        return 2.5 / resolution
+        return 2.5
       default:
-        return 1.5 / resolution
+        return 1.5
     }
-  }
-
-  /**
-   * Checks whether a point index is visible for the given visibility mode.
-   *
-   * Проверяет, видима ли точка с указанным индексом в текущем режиме отображения.
-   * @param index point index / индекс точки
-   * @param length total number of points / общее число точек
-   * @param visibilityMode visibility mode / режим отображения
-   * @returns true if visible / true, если точка видима
-   */
-  protected isIndexVisible(
-    index: number,
-    length: number,
-    visibilityMode: string
-  ): boolean {
-    if (visibilityMode === 'all') {
-      return true
-    }
-
-    if (visibilityMode === 'edge') {
-      return index === 0 || index === length - 1
-    }
-
-    if (visibilityMode === 'start') {
-      return index === 0
-    }
-
-    if (visibilityMode === 'end') {
-      return index === length - 1
-    }
-
-    return false
   }
 }

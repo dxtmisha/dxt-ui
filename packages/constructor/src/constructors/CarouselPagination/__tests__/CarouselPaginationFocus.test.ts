@@ -79,42 +79,48 @@ describe('CarouselPaginationFocus', () => {
   })
 
   describe('Keyboard navigation and boundary clamping', () => {
-    it('should navigate next on ArrowRight and ArrowDown keydown', () => {
-      const { instance, selected } = createInstance({ control: true, selected: 1, count: 5 })
+    it('should navigate next/previous by active axis and ignore perpendicular arrow keys', () => {
+      const { instance, props, selected } = createInstance({ control: true, selected: 2, count: 5, vertical: false })
       const onKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
 
       const eventRight = new KeyboardEvent('keydown', { key: 'ArrowRight' })
       const preventDefaultRight = vi.spyOn(eventRight, 'preventDefault')
       onKeydown(eventRight)
-
       expect(preventDefaultRight).toHaveBeenCalledTimes(1)
-      expect(selected.get()).toBe(2)
-
-      const eventDown = new KeyboardEvent('keydown', { key: 'ArrowDown' })
-      const preventDefaultDown = vi.spyOn(eventDown, 'preventDefault')
-      onKeydown(eventDown)
-
-      expect(preventDefaultDown).toHaveBeenCalledTimes(1)
       expect(selected.get()).toBe(3)
-    })
-
-    it('should navigate previous on ArrowLeft and ArrowUp keydown', () => {
-      const { instance, selected } = createInstance({ control: true, selected: 3, count: 5 })
-      const onKeydown = instance.binds.onKeydown as (event: KeyboardEvent) => void
 
       const eventLeft = new KeyboardEvent('keydown', { key: 'ArrowLeft' })
       const preventDefaultLeft = vi.spyOn(eventLeft, 'preventDefault')
       onKeydown(eventLeft)
-
       expect(preventDefaultLeft).toHaveBeenCalledTimes(1)
       expect(selected.get()).toBe(2)
 
-      const eventUp = new KeyboardEvent('keydown', { key: 'ArrowUp' })
-      const preventDefaultUp = vi.spyOn(eventUp, 'preventDefault')
-      onKeydown(eventUp)
+      // Horizontal pagination must NOT hijack ArrowUp/ArrowDown
+      const eventDown = new KeyboardEvent('keydown', { key: 'ArrowDown' })
+      const preventDefaultDown = vi.spyOn(eventDown, 'preventDefault')
+      onKeydown(eventDown)
+      expect(preventDefaultDown).not.toHaveBeenCalled()
+      expect(selected.get()).toBe(2)
 
-      expect(preventDefaultUp).toHaveBeenCalledTimes(1)
-      expect(selected.get()).toBe(1)
+      // Vertical pagination handles ArrowDown/ArrowUp and ignores ArrowLeft/ArrowRight
+      props.vertical = true
+      const verticalDown = new KeyboardEvent('keydown', { key: 'ArrowDown' })
+      const preventVerticalDown = vi.spyOn(verticalDown, 'preventDefault')
+      onKeydown(verticalDown)
+      expect(preventVerticalDown).toHaveBeenCalledTimes(1)
+      expect(selected.get()).toBe(3)
+
+      const verticalUp = new KeyboardEvent('keydown', { key: 'ArrowUp' })
+      const preventVerticalUp = vi.spyOn(verticalUp, 'preventDefault')
+      onKeydown(verticalUp)
+      expect(preventVerticalUp).toHaveBeenCalledTimes(1)
+      expect(selected.get()).toBe(2)
+
+      const verticalRight = new KeyboardEvent('keydown', { key: 'ArrowRight' })
+      const preventVerticalRight = vi.spyOn(verticalRight, 'preventDefault')
+      onKeydown(verticalRight)
+      expect(preventVerticalRight).not.toHaveBeenCalled()
+      expect(selected.get()).toBe(2)
     })
 
     it('should not exceed min/max boundaries on repeated navigation', () => {

@@ -1,0 +1,31 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarWeekdays` component renders a localized 7-column weekday header row with WAI-ARIA `row` and `columnheader` semantics.
+
+It automatically computes localized weekday labels via `GeoIntl`, rotates the week to match `firstDayOfWeek`, attaches full weekday names as `aria-label` values, and supports `Skeleton` loading states and custom cell rendering through the `default` slot.
+
+**Key features:**
+
+- **Locale-Aware Formatting:** Supports `narrow`, `short`, and `long` formats using any BCP 47 `locale`.
+- **Flexible Week Start:** Respects locale defaults or explicit `firstDayOfWeek` overrides (`0` Sunday, `1` Monday, `5` Friday, `6` Saturday).
+- **Accessible Semantics:** Renders `role="row"` on the root and `role="columnheader"` with full localized `aria-label` on each cell.
+
+**Common use cases:**
+
+- Weekday header rows above `Calendar` month grids
+- Sticky weekday headers inside scrollable `CalendarMultiple` lists
+
+<Source
+    code={`
+<template>
+  <CalendarWeekdays
+    locale="en-GB"
+    weekday-format="short"
+    :first-day-of-week="1"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarWeekdays keeps localized weekday headers consistent across calendar grids and planners.

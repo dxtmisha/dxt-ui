@@ -88,15 +88,18 @@ export class ChartSeriesLineDesign<
       ? this.classes?.value.gradientStopEnd
       : this.classes?.value.gradientStopStart
 
+    const gradientClass = this.classes?.value.gradient
     const definitions: VNode[] = [
       h(
         'linearGradient',
         {
           id: gradient.areaGradientId,
-          class: {
-            [this.classes?.value.gradient ?? '']: true,
-            [this.naming.getSubClass('gradient', 'empty')]: !hasPoints
-          },
+          class: gradientClass
+            ? {
+                [gradientClass]: true,
+                [`${gradientClass}--empty`]: !hasPoints
+              }
+            : undefined,
           gradientTransform: gradient.gradientTransform
         },
         [
@@ -112,10 +115,12 @@ export class ChartSeriesLineDesign<
           'linearGradient',
           {
             id: gradient.lineGradientId,
-            class: {
-              [this.classes?.value.gradient ?? '']: true,
-              [this.naming.getSubClass('gradient', 'palette')]: true
-            },
+            class: gradientClass
+              ? {
+                  [gradientClass]: true,
+                  [`${gradientClass}--palette`]: true
+                }
+              : undefined,
             gradientTransform: gradient.gradientTransform
           },
           [
@@ -170,6 +175,9 @@ export class ChartSeriesLineDesign<
           'stroke': gradient.hasPaletteGradient()
             ? `url(#${gradient.lineGradientId})`
             : undefined,
+          'style': gradient.hasPaletteGradient()
+            ? { stroke: `url(#${gradient.lineGradientId})` }
+            : undefined,
           'stroke-width': pathController.strokeWidth
         })
       )
@@ -190,7 +198,7 @@ export class ChartSeriesLineDesign<
         'svg',
         {
           class: this.classes?.value.svg,
-          viewBox: pathController.viewBox,
+          viewBox: pathController.hasViewBox() ? pathController.viewBox : undefined,
           preserveAspectRatio: 'none'
         },
         content
@@ -223,9 +231,7 @@ export class ChartSeriesLineDesign<
       h(
         'svg',
         {
-          class: this.classes?.value.pointsSvg,
-          viewBox: this.item.i('path').viewBox,
-          preserveAspectRatio: 'none'
+          class: this.classes?.value.pointsSvg
         },
         [
           h(
@@ -239,8 +245,8 @@ export class ChartSeriesLineDesign<
                     [`${pointClass}--focus`]: point.isFocus
                   }
                 : undefined,
-              'cx': point.cx,
-              'cy': point.cy,
+              'cx': point.percentX,
+              'cy': point.percentY,
               'r': point.isFocus ? focusRadius : baseRadius,
               'stroke-width': strokeWidth,
               'style': {

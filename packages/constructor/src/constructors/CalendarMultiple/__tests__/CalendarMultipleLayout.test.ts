@@ -47,14 +47,14 @@ describe('CalendarMultipleLayout', () => {
     const layout = scope.run(() => new CalendarMultipleLayout(props, element, emits))!
     layout.onMounted()
 
-    expect(layout.resolvedLayout.value).toBe('desktop')
+    expect(layout.resolvedLayout).toBe('desktop')
 
     resizeCallback?.([{ contentRect: { width: 420 } } as ResizeObserverEntry])
-    expect(layout.resolvedLayout.value).toBe('mobile')
+    expect(layout.resolvedLayout).toBe('mobile')
     expect(emits).toHaveBeenCalledWith('layoutChange', 'mobile')
 
     props.layout = 'desktop'
-    expect(layout.resolvedLayout.value).toBe('desktop')
+    expect(layout.resolvedLayout).toBe('desktop')
 
     layout.onUnmounted()
     expect(disconnectSpy).toHaveBeenCalled()

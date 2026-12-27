@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Calendar` component renders a complete WAI-ARIA month grid composed from `CalendarWeekdays` and `CalendarItem`.
+
+It handles ISO date normalization, month grid generation, single and range selection, live hover previews, `min`/`max` and predicate `disabledDates` constraints, deterministic SSR `today` overrides, and full roving-tabindex keyboard navigation.
+
+**Key features:**
+
+- **Single & Range Selection:** Supports both single ISO date selection and sorted inclusive date ranges (`range`) with hover preview.
+- **Full Keyboard Navigation:** Implements Arrow keys (RTL-aware), `Home`/`End`, `PageUp`/`PageDown` (`Shift` for year jumps), and `Escape` hover clearing.
+- **Constraints & SSR Safety:** Enforces `min`, `max`, `disabledDates` (list or predicate), `fixedWeeks`, and explicit `today` overrides.
+
+**Common use cases:**
+
+- Single-date or range month grids inside `CalendarSelect` and `CalendarMultiple`
+- Embedded dashboard calendars and booking schedules
+
+<Source
+    code={`
+<template>
+  <Calendar
+    v-model="selectedDate"
+    view-date="2026-05-01"
+    today="2026-05-14"
+    locale="en-GB"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> Calendar combines modular day cells and localized weekday headers into an accessible, high-performance month grid.

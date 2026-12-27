@@ -1,0 +1,77 @@
+{
+  "main": "{d.calendarItem}",
+  "daySize": "{ref.spacing.9}",
+  "dayRadius": "{sys.rounded.full}",
+  "borderWidth": "{sys.spacing.outline}",
+  "#day": {
+    "link|font": "{font.bodyMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "gradient": "var(--sys-color)",
+    "gradient-opacity": "0",
+    "transition-property": "background-color, color, border-color, background-image",
+    "transition-duration": "{d.sys.transitionDuration.xs}",
+    "hover": {
+      "gradient-opacity": "{sys.opacity.hover}"
+    },
+    "active": {
+      "gradient-opacity": "{sys.opacity.pressed}"
+    },
+    "focus-visible": {
+      "outline": "{outline.md}"
+    }
+  },
+  "~today": {
+    "#day": {
+      "border-style": "solid",
+      "border-width": "{sys.spacing.outline}",
+      "palette-border": "{sys.palette.primary}",
+      "border-opacity": "{sys.opacity.primary.high}",
+      "palette-color": "{sys.palette.primary}"
+    },
+    "&.??--selected": {
+      "#day": {
+        "color": "{sys.palette.onPrimary}",
+        "color-opacity": "{sys.opacity.primary.high}"
+      }
+    }
+  },
+  "~selected": {
+    "#day": {
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.primary.high}",
+      "color": "{sys.palette.onPrimary}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "~inRange": {
+    "after": {
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.selected}"
+    }
+  },
+  "~inHoverRange": {
+    "after": {
+      "palette-border": "{sys.palette.primary}",
+      "border-opacity": "{sys.opacity.border}",
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.hover}"
+    }
+  },
+  "~outside": {
+    "#day": {
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    }
+  },
+  "~disabled": {
+    "#day": {
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    }
+  },
+  "~focused": {
+    "#day": {
+      "outline": "{outline.md}"
+    }
+  },
+  "@@palette": "{palette}"
+}

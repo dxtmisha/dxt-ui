@@ -1,0 +1,27 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `DatePicker` component delivers a complete date and date-range selection panel combining a VNode-safe summary header, animated `calendar` ↔ `input` mode switching, `CalendarSelect`/`CalendarMultiple`, manual date inputs, draft validation, optional `Bars`, and `Actions`.
+
+Changes are staged in `draftValue` until confirmed (or auto-confirmed via `autoConfirm`), preventing invalid or partial edits from committing to the model.
+
+**Key features:**
+
+- **Draft, Confirm & Cancel Flow:** Isolates edits until explicit confirmation, with `confirm()`/`cancel()`/`autoConfirm` and live validation of `min`, `max`, `disabledDates`, and range ordering.
+- **Calendar & Manual Input Modes:** Toggle cleanly between interactive calendars and native `type="date"` inputs.
+- **Single & Range Modes:** Automatically switches between `CalendarSelect` (single) and `CalendarMultiple` (range).
+
+<Source
+    code={`
+<template>
+  <DatePicker
+    v-model="selectedDate"
+    today="2026-05-14"
+    locale="en-GB"
+    @confirm="onConfirm"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> DatePicker powers modal, inline, and popup date selection flows with full accessibility and validation.

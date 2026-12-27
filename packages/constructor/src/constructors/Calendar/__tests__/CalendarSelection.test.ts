@@ -30,7 +30,7 @@ describe('CalendarSelection', () => {
       expect(selection.isSelected('2026-06-10')).toBe(true)
       expect(selection.isSelected('2026-06-11')).toBe(false)
       expect(selection.selectedRange.value).toBeUndefined()
-      expect(selection.pendingRangeStart.value).toBeUndefined()
+      expect(selection.pendingRangeStart).toBeUndefined()
 
       expect(selection.select('2026-06-18')).toBe('2026-06-18')
       expect(selection.isSelected('2026-06-18')).toBe(true)
@@ -72,7 +72,7 @@ describe('CalendarSelection', () => {
       // Selecting on a completed range starts a brand-new range
       const restarted = selection.select('2026-06-14')
       expect(restarted).toEqual(['2026-06-14'])
-      expect(selection.pendingRangeStart.value).toBe('2026-06-14')
+      expect(selection.pendingRangeStart).toBe('2026-06-14')
       expect(selection.selectedRange.value).toBeUndefined()
 
       // Selecting an earlier second date sorts ascending

@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartAxis` component renders positioned tick labels along the horizontal (`x`) or vertical (`y`) axis of a chart using either explicit items or an inherited `Chart` context.
+
+Each tick renders a dual container structure with an invisible measurement copy and a positioned visible label supporting compact variants, secondary annotations, and collision-priority hints.
+
+**Key features:**
+
+- **Horizontal & Vertical Modes:** Supports both `x` and `y` axis orientation via `axis`
+- **Explicit or Context-Driven:** Accepts precomputed `items` or derives ticks and custom `gridLines` from chart scale bounds
+- **Responsive Labels:** Renders primary, compact (`labelShort`), and optional secondary (`labelSecondary`) text with priority attributes
+
+**Common use cases:**
+
+- Displaying category or time labels along the bottom axis of line and bar charts
+- Rendering localized numeric scales along the vertical axis
+
+<Source
+    code={`
+<template>
+  <ChartAxis
+    axis="x"
+    :min-x="0"
+    :max-x="100"
+    :tick-count-x="5"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartAxis provides localized, collision-aware tick labels for both standalone and composed charts.

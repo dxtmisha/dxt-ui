@@ -149,6 +149,18 @@ export class ChartSeriesLinePath {
   }
 
   /**
+   * Checks whether the resolved SVG viewport has positive dimensions suitable for a viewBox attribute.
+   *
+   * Проверяет, имеет ли вычисленная область SVG положительные размеры для атрибута viewBox.
+   * @returns true when width and height are greater than zero / true, если ширина и высота больше нуля
+   */
+  hasViewBox(): boolean {
+    const context = this.context()
+
+    return context.getWidth() > 0 && context.getHeight() > 0
+  }
+
+  /**
    * Resolves effective point visibility mode.
    *
    * Определяет итоговый режим отображения точек.

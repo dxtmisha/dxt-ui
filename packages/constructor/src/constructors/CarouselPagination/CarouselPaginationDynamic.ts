@@ -13,6 +13,9 @@ const DYNAMIC_VISIBLE_MIN = 3
 /** Default number of visible bullets in dynamic mode / Количество видимых буллетов по умолчанию в динамическом режиме */
 const DYNAMIC_VISIBLE_DEFAULT = 5
 
+/** Minimum visible window size required to apply secondary (sm) edge bullet scaling / Минимальный размер окна для применения предкрайнего масштаба (sm) */
+const DYNAMIC_SECONDARY_MIN_WINDOW = 5
+
 /** Scale variant for outer edge bullets in dynamic mode / Вариант масштаба для крайних буллетов в динамическом режиме */
 const DYNAMIC_EDGE_SCALE: CarouselPaginationItemScale = 'xs'
 
@@ -99,7 +102,7 @@ export class CarouselPaginationDynamic {
       return DYNAMIC_EDGE_SCALE
     }
 
-    if (windowEnd - windowStart + 1 >= DYNAMIC_VISIBLE_DEFAULT) {
+    if (windowEnd - windowStart + 1 >= DYNAMIC_SECONDARY_MIN_WINDOW) {
       if (current === windowStart + 1 && windowStart > 1) {
         return DYNAMIC_SECONDARY_SCALE
       }

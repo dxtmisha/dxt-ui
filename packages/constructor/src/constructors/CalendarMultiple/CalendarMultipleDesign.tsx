@@ -83,18 +83,22 @@ export class CalendarMultipleDesign<
     const disabled = Boolean(this.props.disabled)
 
     const previousButton = this.renderButton({
+      'key': 'previous',
       'icon': this.props.iconPrevious,
-      'disabled': disabled || !months.canGoPrevious.value,
+      'iconDir': true,
+      'disabled': disabled || !months.canGoPrevious,
       'aria-label': text.previousMonth,
       'onClick': () => months.previousMonth()
-    })
+    }, 'navigation')
 
     const nextButton = this.renderButton({
+      'key': 'next',
       'icon': this.props.iconNext,
-      'disabled': disabled || !months.canGoNext.value,
+      'iconDir': true,
+      'disabled': disabled || !months.canGoNext,
       'aria-label': text.nextMonth,
       'onClick': () => months.nextMonth()
-    })
+    }, 'navigation')
 
     return h(
       'div',
@@ -247,14 +251,18 @@ export class CalendarMultipleDesign<
    *
    * Рендерит подключённый субкомпонент Button или нативную кнопку по умолчанию.
    * @param attrs button attributes / атрибуты кнопки
+   * @param index optional compMod group key / необязательный ключ группы compMod
    * @returns button VNode / VNode кнопки
    */
-  renderButton(attrs: Record<string, unknown>): VNode {
+  renderButton(
+    attrs: Record<string, unknown>,
+    index?: string
+  ): VNode {
     const merged = mergeProps(
       (this.props.buttonAttrs ?? {}) as Record<string, unknown>,
       attrs
     )
-    const rendered = this.components?.renderOne('button', merged)
+    const rendered = this.components?.renderOne('button', merged, undefined, index)
 
     if (rendered) {
       return rendered
@@ -282,7 +290,7 @@ export class CalendarMultipleDesign<
       setViewDate: (date: CalendarDateString) => this.item.i('months').setViewDate(date),
       previousMonth: () => this.item.i('months').previousMonth(),
       nextMonth: () => this.item.i('months').nextMonth(),
-      getResolvedLayout: () => this.item.i('layout').resolvedLayout.value
+      getResolvedLayout: () => this.item.i('layout').resolvedLayout
     } as EXPOSE
   }
 
@@ -327,7 +335,7 @@ export class CalendarMultipleDesign<
    * @returns root VNode / корневой VNode
    */
   protected initRender(): VNode {
-    const isMobile = this.item.i('layout').resolvedLayout.value === 'mobile'
+    const isMobile = this.item.i('layout').resolvedLayout === 'mobile'
 
     return h(
       'div',

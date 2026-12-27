@@ -53,50 +53,6 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
     super()
   }
 
-  /**
-   * Watches external viewDate changes to sync back from internal navigation overrides.
-   *
-   * Отслеживает внешние изменения viewDate для синхронизации.
-   */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(
-        () => this.props.viewDate,
-        () => {
-          this.internalViewDate.value = undefined
-        }
-      )
-    )
-  }
-
-  /** Active BCP 47 locale / Активная локаль BCP 47 */
-  readonly locale = computed<string>(() => {
-    return this.props.locale || GeoRef.getLocation().value
-  })
-
-  /** Normalized minimum date / Нормализованная минимальная дата */
-  readonly minDate = computed<CalendarDateString | undefined>(() => {
-    return CalendarDate.normalize(this.props.min)
-  })
-
-  /** Normalized maximum date / Нормализованная максимальная дата */
-  readonly maxDate = computed<CalendarDateString | undefined>(() => {
-    return CalendarDate.normalize(this.props.max)
-  })
-
-  /** Safe desktop column count (>= 1) / Безопасное число колонок на десктопе (>= 1) */
-  readonly columnCount = computed<number>(() => {
-    const raw = this.props.columns ?? 2
-    return Number.isFinite(raw) && raw >= 1 ? Math.trunc(raw) : 2
-  })
-
-  /** Safe mobile sliding window size (>= 3) / Безопасный размер мобильного окна (>= 3) */
-  readonly windowSize = computed<number>(() => {
-    const raw = this.props.mobileWindowSize ?? 7
-    return Number.isFinite(raw) && raw >= 3 ? Math.trunc(raw) : 7
-  })
-
   /** Canonical base anchor date aligned to the first day of its month / Каноническая базовая дата на первое число месяца */
   readonly baseViewDate = computed<CalendarDateString>(() => {
     if (this.internalViewDate.value) {
@@ -125,30 +81,12 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
       return SSR_FALLBACK_DATE
     }
 
-    return this.toMonthStart(new Datetime(undefined, 'date', this.locale.value).standard())
-  })
-
-  /** Minimum allowed relative month offset for mobile MotionScroll / Минимальное смещение страницы для мобильного MotionScroll */
-  readonly minPage = computed<number | undefined>(() => {
-    if (!this.minDate.value) {
-      return undefined
-    }
-
-    return this.diffMonths(this.baseViewDate.value, this.toMonthStart(this.minDate.value))
-  })
-
-  /** Maximum allowed relative month offset for mobile MotionScroll / Максимальное смещение страницы для мобильного MotionScroll */
-  readonly maxPage = computed<number | undefined>(() => {
-    if (!this.maxDate.value) {
-      return undefined
-    }
-
-    return this.diffMonths(this.baseViewDate.value, this.toMonthStart(this.maxDate.value))
+    return this.toMonthStart(new Datetime(undefined, 'date', this.locale).standard())
   })
 
   /** Consecutive month descriptors rendered in desktop mode / Последовательные месяцы для десктопного режима */
   readonly desktopMonths = computed<readonly CalendarMultipleMonthItem[]>(() => {
-    const count = this.columnCount.value
+    const count = this.columnCount
     const items: CalendarMultipleMonthItem[] = []
 
     for (let index = 0; index < count; index++) {
@@ -160,20 +98,22 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
 
   /** Sliding window month descriptors rendered in mobile infinite scroll mode / Скользящее окно месяцев для мобильного скролла */
   readonly mobileMonths = computed<readonly CalendarMultipleMonthItem[]>(() => {
-    const size = this.windowSize.value
+    const size = this.windowSize
     const half = Math.floor(size / 2)
+    const minPage = this.minPage
+    const maxPage = this.maxPage
     let startOffset = this.scrollPage.value - half
     let endOffset = startOffset + size - 1
 
-    if (this.minPage.value !== undefined && startOffset < this.minPage.value) {
-      startOffset = this.minPage.value
+    if (minPage !== undefined && startOffset < minPage) {
+      startOffset = minPage
       endOffset = startOffset + size - 1
     }
 
-    if (this.maxPage.value !== undefined && endOffset > this.maxPage.value) {
-      endOffset = this.maxPage.value
-      if (this.minPage.value !== undefined) {
-        startOffset = Math.max(this.minPage.value, endOffset - size + 1)
+    if (maxPage !== undefined && endOffset > maxPage) {
+      endOffset = maxPage
+      if (minPage !== undefined) {
+        startOffset = Math.max(minPage, endOffset - size + 1)
       } else {
         startOffset = endOffset - size + 1
       }
@@ -188,9 +128,75 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
     return items
   })
 
+  /**
+   * Watches external viewDate changes to sync back from internal navigation overrides.
+   *
+   * Отслеживает внешние изменения viewDate для синхронизации.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.props.viewDate,
+        () => {
+          this.internalViewDate.value = undefined
+        }
+      )
+    )
+  }
+
+  /** Active BCP 47 locale / Активная локаль BCP 47 */
+  get locale(): string {
+    return this.props.locale || GeoRef.getLocation().value
+  }
+
+  /** Normalized minimum date / Нормализованная минимальная дата */
+  get minDate(): CalendarDateString | undefined {
+    return CalendarDate.normalize(this.props.min)
+  }
+
+  /** Normalized maximum date / Нормализованная максимальная дата */
+  get maxDate(): CalendarDateString | undefined {
+    return CalendarDate.normalize(this.props.max)
+  }
+
+  /** Safe desktop column count (>= 1) / Безопасное число колонок на десктопе (>= 1) */
+  get columnCount(): number {
+    const raw = this.props.columns ?? 2
+    return Number.isFinite(raw) && raw >= 1 ? Math.trunc(raw) : 2
+  }
+
+  /** Safe mobile sliding window size (>= 3) / Безопасный размер мобильного окна (>= 3) */
+  get windowSize(): number {
+    const raw = this.props.mobileWindowSize ?? 7
+    return Number.isFinite(raw) && raw >= 3 ? Math.trunc(raw) : 7
+  }
+
+  /** Minimum allowed relative month offset for mobile MotionScroll / Минимальное смещение страницы для мобильного MotionScroll */
+  get minPage(): number | undefined {
+    const minDate = this.minDate
+
+    if (!minDate) {
+      return undefined
+    }
+
+    return this.diffMonths(this.baseViewDate.value, this.toMonthStart(minDate))
+  }
+
+  /** Maximum allowed relative month offset for mobile MotionScroll / Максимальное смещение страницы для мобильного MotionScroll */
+  get maxPage(): number | undefined {
+    const maxDate = this.maxDate
+
+    if (!maxDate) {
+      return undefined
+    }
+
+    return this.diffMonths(this.baseViewDate.value, this.toMonthStart(maxDate))
+  }
+
   /** Whether navigating backward by one month is permitted / Разрешён ли переход на месяц назад */
-  readonly canGoPrevious = computed<boolean>(() => {
-    const minDate = this.minDate.value
+  get canGoPrevious(): boolean {
+    const minDate = this.minDate
 
     if (!minDate) {
       return true
@@ -198,19 +204,19 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
 
     const previousMonth = this.shiftMonth(this.baseViewDate.value, -1)
     return previousMonth.slice(0, 7) >= minDate.slice(0, 7)
-  })
+  }
 
   /** Whether navigating forward by one month is permitted / Разрешён ли переход на месяц вперёд */
-  readonly canGoNext = computed<boolean>(() => {
-    const maxDate = this.maxDate.value
+  get canGoNext(): boolean {
+    const maxDate = this.maxDate
 
     if (!maxDate) {
       return true
     }
 
-    const lastVisible = this.shiftMonth(this.baseViewDate.value, this.columnCount.value)
+    const lastVisible = this.shiftMonth(this.baseViewDate.value, this.columnCount)
     return lastVisible.slice(0, 7) <= maxDate.slice(0, 7)
-  })
+  }
 
   /**
    * Sets the base displayed month date and resets mobile scroll offset.
@@ -243,7 +249,7 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
    * Смещает отображение на один месяц назад.
    */
   previousMonth(): void {
-    if (!this.canGoPrevious.value) {
+    if (!this.canGoPrevious) {
       return
     }
 
@@ -257,7 +263,7 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
    * Смещает отображение на один месяц вперёд.
    */
   nextMonth(): void {
-    if (!this.canGoNext.value) {
+    if (!this.canGoNext) {
       return
     }
 
@@ -274,7 +280,7 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
   readonly onCalendarNavigate = (event: CalendarNavigateEvent): void => {
     const targetMonth = `${event.month}-01`
     const firstVisible = this.baseViewDate.value
-    const lastVisible = this.shiftMonth(firstVisible, this.columnCount.value - 1)
+    const lastVisible = this.shiftMonth(firstVisible, this.columnCount - 1)
 
     if (targetMonth < firstVisible) {
       this.setViewDate(targetMonth)
@@ -282,7 +288,7 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
     }
 
     if (targetMonth > lastVisible) {
-      this.setViewDate(this.shiftMonth(targetMonth, -(this.columnCount.value - 1)))
+      this.setViewDate(this.shiftMonth(targetMonth, -(this.columnCount - 1)))
     }
   }
 
@@ -306,7 +312,7 @@ export class CalendarMultipleMonths extends DesignLifecycleAbstract {
   protected createMonthItem(offset: number): CalendarMultipleMonthItem {
     const viewDate = this.shiftMonth(this.baseViewDate.value, offset)
     const [year, month] = CalendarDate.parseYearMonthDay(viewDate)
-    const label = new Datetime(viewDate, 'year-month', this.locale.value)
+    const label = new Datetime(viewDate, 'year-month', this.locale)
       .locale('year-month', 'long')
 
     return {

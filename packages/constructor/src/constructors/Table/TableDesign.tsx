@@ -253,6 +253,8 @@ export class TableDesign<
       )
 
       if (blocks) {
+        const ariaRows = this.item.getAriaRows()
+
         for (const block of blocks) {
           if (block.type === 'spacer') {
             children.push(
@@ -273,7 +275,8 @@ export class TableDesign<
                 undefined,
                 {
                   'lazy': false,
-                  'data-virtual-index': String(block.index)
+                  'data-virtual-index': String(block.index),
+                  ...(ariaRows ? { 'aria-rowindex': ariaRows.header + block.index + 1 } : {})
                 } as ConstrBind<TableRecordPropsBasic>
               )
             )
@@ -346,6 +349,8 @@ export class TableDesign<
 
     if (isFilled(data)) {
       const columns = this.item.callInstanceArray('columns', item => item.list)
+      const ariaRows = this.item.getAriaRows()
+      const ariaOffset = ariaRows && isFoot ? ariaRows.header + ariaRows.items : 0
 
       toArray(data).forEach((item, key) => {
         const record = this.item.callInstance(
@@ -355,9 +360,11 @@ export class TableDesign<
             columns,
             item,
             isHeader,
-            isFoot
-              ? { stickyTop: false, isFoot: true }
-              : { stickyTop: false }
+            {
+              stickyTop: false,
+              ...(isFoot ? { isFoot: true } : {}),
+              ...(ariaRows ? { 'aria-rowindex': ariaOffset + key + 1 } : {})
+            } as ConstrBind<TableRecordPropsBasic>
           )
         )
 

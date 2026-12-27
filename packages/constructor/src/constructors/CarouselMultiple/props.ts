@@ -43,7 +43,7 @@ export type CarouselMultiplePropsBasic<
   /** Shrinks visible slides slightly to peek the next slide when total slides exceed visible count / Слегка сужает видимые слайды для показа следующего, если элементов больше, чем помещается */
   peek?: boolean | number | string
 
-  /** Step mode or count per navigation click (`number` auto-capped to visible, `'page'`, or `'overlap'`) / Режим или размер шага навигации */
+  /** Step mode or count per navigation click (number auto-capped to visible, 'page', or 'overlap') / Режим или размер шага навигации */
   step?: CarouselMultipleStep
 
   /** Allows slides to size naturally by their content width/height / Позволяет слайдам принимать естественный размер по содержимому */

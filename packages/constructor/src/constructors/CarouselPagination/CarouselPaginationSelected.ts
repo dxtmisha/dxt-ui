@@ -109,7 +109,9 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
           this.props.selected,
           this.props.count
         ],
-        this.update
+        () => {
+          this.update(true)
+        }
       )
     )
   }
@@ -128,11 +130,26 @@ export class CarouselPaginationSelected extends DesignLifecycleAbstract {
 
   /**
    * Updates the internal selected item from props and clamps to total.
+   * Emits model/change synchronization when an explicit controlled value was clamped to the valid range.
    *
    * Обновляет внутренний выбранный элемент из свойств с ограничением по total.
+   * Отправляет синхронизацию модели/change при поджатии управляемого значения вне диапазона.
+   * @param emitOnClamp whether to emit update when controlled prop was clamped / отправлять ли обновление при поджатии управляемого пропа
    */
-  protected readonly update = (): void => {
-    setRef(this.item, this.getSelected())
+  protected readonly update = (emitOnClamp: boolean = false): void => {
+    const normalized = this.getSelected()
+    setRef(this.item, normalized)
+
+    if (emitOnClamp && this.total.value > 0) {
+      const controlled = this.props.modelSelected ?? this.props.selected
+      if (controlled !== undefined) {
+        const numeric = toNumber(controlled)
+        if (!Number.isFinite(numeric) || Math.floor(numeric) !== normalized) {
+          this.emits?.('change', normalized)
+          this.model?.().emit(normalized)
+        }
+      }
+    }
   }
 
   /**

@@ -35,21 +35,26 @@ export type CarouselMultipleConstructors = CarouselConstructors & {
  *
  * Класс-оркестратор для CarouselMultiple, наследующий CarouselAbstract.
  * Добавляет расчёт нескольких колонок, условное сужение (peek) при переполнении
- * и режимы шага (`number` / `'page'` / `'overlap'`) с полным переиспользованием логики CarouselAbstract.
+ * и режимы шага (number / 'page' / 'overlap') с полным переиспользованием логики CarouselAbstract.
  */
 export class CarouselMultiple extends CarouselAbstract<
   CarouselMultipleProps,
   CarouselMultipleConstructors
 > {
+  /** Guard preventing re-entrant layout change updates / Флаг защиты от рекурсивного обновления макета */
+  protected isUpdatingLayout: boolean = false
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<CarouselMultipleConstructors> = {
     ...this.getSharedItems(this.emits),
     layout: {
       item: CarouselMultipleLayout,
+      conditions: () => true,
       parameters: () => [
         this.props,
         this.naming,
-        () => this.i('track')
+        () => this.i('track'),
+        () => this.onLayoutChange()
       ]
     }
   }
@@ -185,5 +190,24 @@ export class CarouselMultiple extends CarouselAbstract<
    */
   protected override onTrackMetricsChange(): void {
     this.i('layout').update()
+  }
+
+  /**
+   * Handles reactive layout property changes by clamping selection and refreshing track metrics.
+   *
+   * Обрабатывает реактивные изменения свойств макета: ограничивает выбранный индекс и обновляет метрики дорожки.
+   */
+  protected onLayoutChange(): void {
+    if (this.isUpdatingLayout) {
+      return
+    }
+
+    this.isUpdatingLayout = true
+    try {
+      this.callInstance('selected', item => item.clamp())
+      this.callInstance('track', item => item.updateMetrics())
+    } finally {
+      this.isUpdatingLayout = false
+    }
   }
 }

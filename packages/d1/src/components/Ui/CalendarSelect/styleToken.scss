@@ -1,0 +1,40 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as CalendarSelect;
+
+@include ui.initDesignBasic('d1.calendarSelect') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include CalendarSelect.mixinCalendarSelect;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    gap: var(--d1-sys-spacing-xs);
+    
+    &__header {
+      gap: var(--d1-sys-spacing-xs);
+      
+      padding-inline: var(--d1-sys-spacing-x);
+    }
+    
+    &__controls {
+      gap: var(--d1-sys-spacing-x);
+    }
+    
+    &__period {
+      max-height: var(--d1-ref-spacing-64);
+    }
+    
+    &__periodGrid {
+      gap: var(--d1-sys-spacing-xs);
+      
+      padding: var(--d1-sys-spacing-x);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

@@ -32,27 +32,27 @@ describe('CalendarSelectView', () => {
     const view = new CalendarSelectView(props, emits, isMounted)
 
     expect(view.activeViewDate.value).toBe('2026-06-01')
-    expect(view.canGoPrevious.value).toBe(true)
-    expect(view.canGoNext.value).toBe(true)
+    expect(view.canGoPrevious).toBe(true)
+    expect(view.canGoNext).toBe(true)
 
     view.previousMonth()
     expect(view.activeViewDate.value).toBe('2026-05-01')
-    expect(view.canGoPrevious.value).toBe(false)
+    expect(view.canGoPrevious).toBe(false)
     expect(view.transitionDirection.value).toBe('back')
 
     view.previousMonth()
     expect(view.activeViewDate.value).toBe('2026-05-01')
 
     view.toggleViewMode()
-    expect(view.activeViewMode.value).toBe('years')
+    expect(view.activeViewMode).toBe('years')
 
     view.selectYear(2027)
-    expect(view.viewYear.value).toBe(2027)
-    expect(view.activeViewMode.value).toBe('months')
+    expect(view.viewYear).toBe(2027)
+    expect(view.activeViewMode).toBe('months')
 
     view.selectMonth(8)
     expect(view.activeViewDate.value).toBe('2027-08-01')
-    expect(view.activeViewMode.value).toBe('days')
+    expect(view.activeViewMode).toBe('days')
 
     view.onCalendarNavigate({ date: '2027-09-01', month: '2027-09' })
     expect(view.activeViewDate.value).toBe('2027-09-01')

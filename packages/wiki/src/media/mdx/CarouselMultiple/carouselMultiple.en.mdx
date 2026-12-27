@@ -1,0 +1,51 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CarouselMultiple` component extends the native CSS Scroll Snap architecture of `Carousel` to display multiple slides simultaneously inside a responsive grid track.
+
+It reuses all shared navigation, keyboard, drag, wheel, autoplay, pagination, and WAI-ARIA controllers while adding dynamic column calculation, conditional peek shrinking when items overflow, and configurable step modes (`number`, `'page'`, and `'overlap'`).
+
+**Key features:**
+
+- **Multi-Slide Grid Layout:** Control visible slides with `columns`, responsive `itemWidth` (`px` / `rem` / number), or natural content sizing via `itemAuto`, plus custom `gap`
+- **Conditional Peek:** Enable `peek` to slightly shrink visible slides and reveal the edge of the next slide only when total items exceed the visible count
+- **Flexible Step Navigation:** Advance by a numeric `step` (automatically capped to visible slides), a full batch with `step="page"`, or with continuity via `step="overlap"` where the last visible slide becomes the first
+- **Full Carousel Capabilities:** Inherits `snap`, `snapAlign`, `snapStop`, `vertical`, `bleed`, `loop`, resumable `autoplay`, desktop `drag`, horizontal `wheel`, and WAI-ARIA semantics
+- **Reachable Pagination Stops:** Automatically computes pagination indicators from actual step stops and clamps selection when layout props change
+
+**Common use cases:**
+
+- Product and catalog card carousels with 3–5 visible items
+- Media strips and photo galleries with next-slide peek hints
+- Variable-width tag, category, or story shelves (`itemAuto`)
+- Responsive dashboards where `itemWidth` adapts column counts automatically
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const selected = ref(1)
+const slides = [
+  { image: '/card-1.jpg', imageAttrs: { alt: 'Card 1' } },
+  { image: '/card-2.jpg', imageAttrs: { alt: 'Card 2' } },
+  { image: '/card-3.jpg', imageAttrs: { alt: 'Card 3' } },
+  { image: '/card-4.jpg', imageAttrs: { alt: 'Card 4' } },
+  { image: '/card-5.jpg', imageAttrs: { alt: 'Card 5' } },
+  { image: '/card-6.jpg', imageAttrs: { alt: 'Card 6' } }
+]
+</script>
+
+<template>
+  <CarouselMultiple
+    v-model:selected="selected"
+    :list="slides"
+    :columns="3"
+    peek
+    step="page"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CarouselMultiple combines modern CSS Grid and Scroll Snap multi-slide layouts with conditional peek, smart step modes, and full keyboard and screen-reader accessibility.

@@ -28,7 +28,7 @@
 3. **`ChartGridLines.ts:30-56` (`P3`, Alignment / Edge Cases)** — вертикальные линии (`linesX`) теперь вычисляют точные вертикальные границы области графика по формулам `ChartScale.buildTickList('y', ...)`: `basePaddingY = context.getPaddingY() - context.getPaddingTop()`, `startY = basePaddingY + context.getPaddingTop() * 2%`, `endY = 100 - basePaddingY%`. При `paddingY: 8, paddingTop: 6` линии строго совпадают с крайними делениями Y (`20%`..`92%`).
 4. **`ChartGridLines.ts:65-108, 174-185` (`P2`, Rendering Bug / Baseline Overlap)** — добавлен приватный метод `isBottomEdge(position: number): boolean` (`Math.abs(position - 100) < 1e-6`). Когда `context.isBaseline()` равно `true`, горизонтальные деления и пользовательские линии Y на координате `100%` пропускаются, чтобы не перекрывать `border-bottom` у `--showBaseline` (исключено удвоение толщины/яркости нижней линии на `solid` и наложение штрихов/точек на `dashed`/`dotted`). При `paddingY > 0` (`position < 100%`) и при `showBaseline: false` все горизонтальные линии рендерятся полностью.
 
-Тесты: `ChartGridLines.test.ts` — пройдено (`5/5`), ESLint — 0 ошибок.
+Тесты: `ChartGridLines.test.ts` — пройдено (`5/5`), ESLint — 0 ошибок. Регрессия на коммите `a449c7d51` (27.12.2026): полный прогон `packages/constructor` — `1037/1037` файлов (`8325/8325` тестов), `vue-tsc --noEmit` — 0 ошибок.
 
 ## 3. Детальные находки (`P0`–`P3`)
 

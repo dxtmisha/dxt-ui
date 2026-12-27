@@ -43,10 +43,13 @@ export class TableVirtualColumns extends DesignLifecycleAbstract {
 
   /**
    * Measures a reference row and stabilizes auto-sized `<colgroup><col>` inline widths monotonically.
+   * A new inline width reflows the rows, so the caller has to know whether one was applied.
    *
    * Измеряет эталонную строку и монотонно стабилизирует inline-ширины автоматически настраиваемых элементов `<colgroup><col>`.
+   * Новая inline-ширина переносит строки заново, поэтому вызывающему нужно знать, применялась ли она.
+   * @returns true when a column got a wider inline width / true, если колонке задана большая inline-ширина
    */
-  update(): void {
+  update(): boolean {
     const tableElement = this.element.value
 
     if (
@@ -54,13 +57,13 @@ export class TableVirtualColumns extends DesignLifecycleAbstract {
       || !tableElement?.isConnected
       || tableElement.tagName !== 'TABLE'
     ) {
-      return
+      return false
     }
 
     const colgroup = tableElement.querySelector<HTMLElement>(':scope > colgroup')
 
     if (!colgroup) {
-      return
+      return false
     }
 
     const colElements = Array.from(colgroup.children).filter(
@@ -68,7 +71,7 @@ export class TableVirtualColumns extends DesignLifecycleAbstract {
     )
 
     if (colElements.length === 0) {
-      return
+      return false
     }
 
     let referenceRow: Element | undefined
@@ -92,12 +95,14 @@ export class TableVirtualColumns extends DesignLifecycleAbstract {
     }
 
     if (!referenceRow) {
-      return
+      return false
     }
 
     const measuredWidths = Array.from(referenceRow.children).map(
       cell => Math.ceil(cell.getBoundingClientRect().width)
     )
+
+    let isWidened = false
 
     for (let columnIndex = 0; columnIndex < colElements.length; columnIndex++) {
       const colElement = colElements[columnIndex]
@@ -108,6 +113,7 @@ export class TableVirtualColumns extends DesignLifecycleAbstract {
       }
 
       const columnName = colElement.dataset.col
+
       if (this.hasExplicitWidth(columnName)) {
         continue
       }
@@ -126,8 +132,11 @@ export class TableVirtualColumns extends DesignLifecycleAbstract {
 
         colElement.dataset.virtualWidth = 'auto'
         colElement.style.width = nextWidth
+        isWidened = true
       }
     }
+
+    return isWidened
   }
 
   /**

@@ -18,6 +18,11 @@ defineOptions({
     :component="D1CarouselMultiple"
   >
     <!-- :component-render [!] System label / Системная метка -->
+    <template #render="{ args, classDemo }">
+    <div :class="classDemo.item">
+  <D1CarouselMultiple v-bind="args" :columns="3" :list="[{ value: 1 }, { value: 2 }, { value: 3 }, { value: 4 }, { value: 5 }]"/>
+</div>
+    </template>
     <!-- :component-render [!] System label / Системная метка -->
   </DxtTestWiki>
 </template>

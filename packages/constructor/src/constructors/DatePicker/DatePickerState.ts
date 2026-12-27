@@ -3,7 +3,8 @@ import {
   type ConstrEmit,
   DesignLifecycleAbstract,
   isArray,
-  isFunction
+  isFunction,
+  isString
 } from '@dxtmisha/functional'
 
 import type { ModelValueInclude } from '../../classes/ModelValueInclude'
@@ -52,18 +53,13 @@ export class DatePickerState extends DesignLifecycleAbstract {
     this.syncInputsFromDraft()
   }
 
-  /** Effective active interaction mode / Итоговый активный режим взаимодействия */
-  readonly mode = computed<DatePickerMode>(() => {
-    return this.internalMode.value
-  })
-
   /** Whether the current draft value satisfies bounds, disabled dates, and range ordering / Валидно ли текущее черновое значение */
   readonly isValid = computed<boolean>(() => {
     const minDate = CalendarDate.normalize(this.props.min)
     const maxDate = CalendarDate.normalize(this.props.max)
     const value = this.draftValue.value
 
-    if (this.mode.value === 'input') {
+    if (this.mode === 'input') {
       if (this.props.range) {
         if (this.startInputText.value && !CalendarDate.normalize(this.startInputText.value)) {
           return false
@@ -124,6 +120,11 @@ export class DatePickerState extends DesignLifecycleAbstract {
         }
       )
     )
+  }
+
+  /** Effective active interaction mode / Итоговый активный режим взаимодействия */
+  get mode(): DatePickerMode {
+    return this.internalMode.value
   }
 
   /**
@@ -303,7 +304,7 @@ export class DatePickerState extends DesignLifecycleAbstract {
       return isArray(value) && value.length === 2
     }
 
-    return typeof value === 'string' && value.length > 0
+    return isString(value) && value.length > 0
   }
 
   /**

@@ -118,21 +118,6 @@ export class CalendarDate {
     protected readonly isMounted?: Readonly<Ref<boolean>>
   ) { }
 
-  /** Active BCP 47 locale identifier / Активный идентификатор локали BCP 47 */
-  readonly locale = computed<string>(() => {
-    return this.props.locale || GeoRef.getLocation().value
-  })
-
-  /** Normalized minimum selectable date / Нормализованная минимальная доступная дата */
-  readonly minDate = computed<CalendarDateString | undefined>(() => {
-    return CalendarDate.normalize(this.props.min)
-  })
-
-  /** Normalized maximum selectable date / Нормализованная максимальная доступная дата */
-  readonly maxDate = computed<CalendarDateString | undefined>(() => {
-    return CalendarDate.normalize(this.props.max)
-  })
-
   /** Fast lookup set of explicitly disabled dates / Быстрое множество явно отключённых дат */
   readonly disabledSet = computed<ReadonlySet<CalendarDateString> | undefined>(() => {
     const disabledDates = this.props.disabledDates
@@ -168,7 +153,7 @@ export class CalendarDate {
       return undefined
     }
 
-    return new Datetime(undefined, 'date', this.locale.value).standard()
+    return new Datetime(undefined, 'date', this.locale).standard()
   })
 
   /** Canonical anchor date determining the visible month / Каноническая опорная дата, определяющая отображаемый месяц */
@@ -191,24 +176,14 @@ export class CalendarDate {
       return todayOverride
     }
 
-    return new Datetime(undefined, 'date', this.locale.value).standard()
-  })
-
-  /** Currently displayed full year / Отображаемый полный год */
-  readonly viewYear = computed<number>(() => {
-    return CalendarDate.parseYearMonthDay(this.anchorDate.value)[0]
-  })
-
-  /** Currently displayed 1-based month (1-12) / Отображаемый месяц с единицы (1-12) */
-  readonly viewMonth = computed<number>(() => {
-    return CalendarDate.parseYearMonthDay(this.anchorDate.value)[1]
+    return new Datetime(undefined, 'date', this.locale).standard()
   })
 
   /** Localized label for the currently displayed month and year / Локализованная подпись отображаемого месяца и года */
   readonly monthLabel = computed<string>(() => {
-    const firstOfMonth = CalendarDate.formatIsoDate(this.viewYear.value, this.viewMonth.value, 1)
+    const firstOfMonth = CalendarDate.formatIsoDate(this.viewYear, this.viewMonth, 1)
 
-    return new Datetime(firstOfMonth, 'year-month', this.locale.value)
+    return new Datetime(firstOfMonth, 'year-month', this.locale)
       .locale('year-month', 'long')
   })
 
@@ -218,10 +193,35 @@ export class CalendarDate {
       return this.props.firstDayOfWeek
     }
 
-    const firstOfMonth = CalendarDate.formatIsoDate(this.viewYear.value, this.viewMonth.value, 1)
+    const firstOfMonth = CalendarDate.formatIsoDate(this.viewYear, this.viewMonth, 1)
 
-    return new Datetime(firstOfMonth, 'date', this.locale.value).getFirstDayCode()
+    return new Datetime(firstOfMonth, 'date', this.locale).getFirstDayCode()
   })
+
+  /** Active BCP 47 locale identifier / Активный идентификатор локали BCP 47 */
+  get locale(): string {
+    return this.props.locale || GeoRef.getLocation().value
+  }
+
+  /** Normalized minimum selectable date / Нормализованная минимальная доступная дата */
+  get minDate(): CalendarDateString | undefined {
+    return CalendarDate.normalize(this.props.min)
+  }
+
+  /** Normalized maximum selectable date / Нормализованная максимальная доступная дата */
+  get maxDate(): CalendarDateString | undefined {
+    return CalendarDate.normalize(this.props.max)
+  }
+
+  /** Currently displayed full year / Отображаемый полный год */
+  get viewYear(): number {
+    return CalendarDate.parseYearMonthDay(this.anchorDate.value)[0]
+  }
+
+  /** Currently displayed 1-based month (1-12) / Отображаемый месяц с единицы (1-12) */
+  get viewMonth(): number {
+    return CalendarDate.parseYearMonthDay(this.anchorDate.value)[1]
+  }
 
   /**
    * Checks whether a canonical ISO date is disabled by min/max bounds or disabledDates.
@@ -231,13 +231,13 @@ export class CalendarDate {
    * @returns true if date is disabled / true, если дата отключена
    */
   isDateDisabled(date: CalendarDateString): boolean {
-    const minDate = this.minDate.value
+    const minDate = this.minDate
 
     if (minDate && date < minDate) {
       return true
     }
 
-    const maxDate = this.maxDate.value
+    const maxDate = this.maxDate
 
     if (maxDate && date > maxDate) {
       return true
@@ -277,7 +277,7 @@ export class CalendarDate {
    * @returns Datetime instance / экземпляр Datetime
    */
   getDatetime(date: CalendarDateString): Datetime {
-    return new Datetime(date, 'date', this.locale.value)
+    return new Datetime(date, 'date', this.locale)
   }
 
   /**

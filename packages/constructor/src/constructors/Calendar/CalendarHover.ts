@@ -30,23 +30,14 @@ export class CalendarHover {
     protected readonly selection: () => CalendarSelection
   ) { }
 
-  /** Active hovered date preferring controlled hoveredDate prop / Активная дата наведения с приоритетом управляемого свойства hoveredDate */
-  readonly activeDate = computed<CalendarDateString | undefined>(() => {
-    if (this.props.hoveredDate !== undefined) {
-      return CalendarDate.normalize(this.props.hoveredDate)
-    }
-
-    return this.internalDate.value
-  })
-
   /** Sorted inclusive hover preview range when a range start is pending / Отсортированный диапазон предпросмотра при ожидании второй границы */
   readonly hoverRange = computed<CalendarNormalizedRange | undefined>(() => {
     if (!this.props.range) {
       return undefined
     }
 
-    const pendingStart = this.selection().pendingRangeStart.value
-    const hovered = this.activeDate.value
+    const pendingStart = this.selection().pendingRangeStart
+    const hovered = this.activeDate
 
     if (!pendingStart || !hovered) {
       return undefined
@@ -56,6 +47,15 @@ export class CalendarHover {
       ? [pendingStart, hovered]
       : [hovered, pendingStart]
   })
+
+  /** Active hovered date preferring controlled hoveredDate prop / Активная дата наведения с приоритетом управляемого свойства hoveredDate */
+  get activeDate(): CalendarDateString | undefined {
+    if (this.props.hoveredDate !== undefined) {
+      return CalendarDate.normalize(this.props.hoveredDate)
+    }
+
+    return this.internalDate.value
+  }
 
   /**
    * Checks whether the given date falls inside the active hover preview range.
@@ -99,7 +99,7 @@ export class CalendarHover {
    * @returns hovered ISO date string or undefined / строка даты ISO под курсором или undefined
    */
   get(): CalendarDateString | undefined {
-    return this.activeDate.value
+    return this.activeDate
   }
 
   /**

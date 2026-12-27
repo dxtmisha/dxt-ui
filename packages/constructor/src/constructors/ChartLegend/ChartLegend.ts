@@ -88,16 +88,6 @@ export class ChartLegend extends DesignLogicAbstract<
   }
 
   /**
-   * Effective legend entries from explicit props or injected Chart context.
-   *
-   * Итоговые элементы легенды из props или контекста.
-   * @returns legend item list / список элементов легенды
-   */
-  get items(): readonly ChartLegendItem[] {
-    return this.props.items ?? this.i('context').getLegendItems()
-  }
-
-  /**
    * Accessible list ARIA attributes for the legend container.
    *
    * Доступные ARIA-атрибуты списка для контейнера легенды.
@@ -120,6 +110,16 @@ export class ChartLegend extends DesignLogicAbstract<
     return {
       ...this.aria
     }
+  }
+
+  /**
+   * Effective legend entries from explicit props or injected Chart context.
+   *
+   * Итоговые элементы легенды из props или контекста.
+   * @returns legend item list / список элементов легенды
+   */
+  get items(): readonly ChartLegendItem[] {
+    return this.props.items ?? this.i('context').getLegendItems()
   }
 
   /**

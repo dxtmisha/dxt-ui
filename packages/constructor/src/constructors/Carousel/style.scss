@@ -299,6 +299,12 @@
   &--drag {
     @include ui.subclass('track') {
       cursor: grab;
+
+      img,
+      a {
+        -webkit-user-drag: none;
+        user-drag: none;
+      }
     }
   }
 

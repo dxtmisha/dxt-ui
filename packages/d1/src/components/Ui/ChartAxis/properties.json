@@ -8,7 +8,7 @@
   },
   "#secondary": {
     "link|font": "{font.labelSmall}",
-    "color-opacity": "{sys.opacity.surface.disabled}"
+    "color-opacity": "{sys.opacity.surface.medium}"
   },
   "~axis": {
     "~y": {

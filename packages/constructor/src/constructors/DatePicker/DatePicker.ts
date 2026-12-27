@@ -151,7 +151,7 @@ export class DatePicker extends DesignLogicAbstract<
         }),
         undefined,
         undefined,
-        () => this.i('state').mode.value
+        () => this.i('state').mode
       ]
     },
     state: {
@@ -208,7 +208,7 @@ export class DatePicker extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('inputMode')]: this.i('state').mode.value === 'input'
+      [this.naming.getStatusClass('inputMode')]: this.i('state').mode === 'input'
     }
   }
 }

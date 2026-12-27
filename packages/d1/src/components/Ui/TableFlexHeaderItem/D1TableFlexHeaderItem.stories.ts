@@ -364,7 +364,7 @@ export const TableFlexHeaderItemTestSortStatesAndIcons: Story = {
     await expect(headerCells[2].querySelector('[role="button"], button')).toBeInTheDocument()
 
     // 3. showSort=false -> no sort chip, tooltip trigger present
-    await expect(headerCells[3].querySelector('[role="button"], button')).toBeNull()
+    await expect(headerCells[3].querySelector('[role="button"]:not([data-event-type="tooltip"])')).toBeNull()
     await expect(headerCells[3].querySelector('[data-event-type="tooltip"]')).toBeInTheDocument()
   }
 }

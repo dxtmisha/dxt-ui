@@ -23,11 +23,6 @@ export class InputDateDisplay {
     protected readonly value: () => FieldValueInclude<CalendarValue>
   ) { }
 
-  /** Active BCP 47 locale / Активная локаль BCP 47 */
-  readonly locale = computed<string>(() => {
-    return this.props.locale || GeoRef.getLocation().value
-  })
-
   /** Localized human-readable text rendered inside the field input / Локализованный текст для отображения в поле */
   readonly formattedValue = computed<string>(() => {
     const current = this.value().item.value
@@ -80,6 +75,11 @@ export class InputDateDisplay {
     return CalendarDate.normalize(current) ?? ''
   })
 
+  /** Active BCP 47 locale / Активная локаль BCP 47 */
+  get locale(): string {
+    return this.props.locale || GeoRef.getLocation().value
+  }
+
   /**
    * Formats a canonical ISO date string according to the active locale.
    *
@@ -88,7 +88,7 @@ export class InputDateDisplay {
    * @returns localized date string / локализованная строка даты
    */
   protected formatDate(date: string): string {
-    return new Datetime(date, 'date', this.locale.value)
+    return new Datetime(date, 'date', this.locale)
       .locale('date', 'short')
   }
 }

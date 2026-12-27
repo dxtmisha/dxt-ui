@@ -9,8 +9,22 @@
 
   &__item {
     @include ui.flexX;
+    min-height: 24px;
+    border: 0;
+    appearance: none;
+    background-color: transparent;
+    font: inherit;
+    color: inherit;
     cursor: pointer;
     transition: background-image ui.v('d.sys.transitionDuration.sm') ui.v('d.sys.transitionFunction.standard');
+
+    &:focus-visible {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: 2px;
+      @include ui.outlineColor(ui.v('?sys.palette.primary'), ui.v('?sys.opacity.focus'));
+      @include ui.forcedColorsFocus;
+    }
 
     @include ui.mediaPrefersReducedMotion {
       transition: none;

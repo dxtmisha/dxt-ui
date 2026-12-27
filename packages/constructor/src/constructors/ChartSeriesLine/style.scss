@@ -14,6 +14,7 @@
     width: 100%;
     height: 100%;
     overflow: visible;
+    @include ui.scale(#{ui.isDir()} 1);
   }
 
   &__pointsSvg {
@@ -23,6 +24,7 @@
     width: 100%;
     height: 100%;
     overflow: visible;
+    @include ui.scale(#{ui.isDir()} 1);
   }
 
   &__labels {
