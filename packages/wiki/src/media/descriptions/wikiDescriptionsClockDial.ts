@@ -175,6 +175,57 @@ await expect(items[1].querySelector('.design-component__dial')).toHaveTextConten
     // TIER 2: TEST STORIES (Automated QA — Constructor Props Only)
     // =========================================================================
     {
+      id: 'ClockDialDisabledValues',
+      name: {
+        en: 'Unavailable values',
+        ru: 'Недоступные значения'
+      },
+      propsName: ['type', 'value', 'disabledValues'],
+      template: `
+        <div class="wiki-storybook-group">
+          <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--padding wiki-storybook-item--center">
+            <DesignComponent type="24" :value="10" :disabled-values="[0, 1, 2, 3, 4, 5]"/>
+          </div>
+        </div>
+      `,
+      play: `
+const disabled = canvasElement.querySelectorAll('[aria-disabled="true"], [class*="--disabled"]')
+await expect(disabled.length).toBeGreaterThan(0)
+      `
+    },
+    {
+      id: 'ClockDialEventPick',
+      name: {
+        en: 'pick event',
+        ru: 'Событие pick'
+      },
+      propsName: ['type', 'value'],
+      setup: `
+      const selected = ref(10)
+      const status = ref('ready')
+
+      const onPick = (_event: ClockDialEventItem, value: number): void => {
+        status.value = 'pick:' + value
+      }
+
+      return { selected, status, onPick }
+      `,
+      template: `
+        <div class="wiki-storybook-flex-column" style="max-width: 320px;">
+          <DesignComponent v-model="selected" type="24" @pick="onPick"/>
+          <div class="wiki-storybook-card">{{ status }}</div>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+canvas.getByRole('slider').focus()
+await userEvent.keyboard('{ArrowRight}')
+await expect(canvasElement.querySelector('.wiki-storybook-card')).toHaveTextContent('ready')
+await userEvent.keyboard('{Enter}')
+await expect(canvasElement.querySelector('.wiki-storybook-card')).toHaveTextContent('pick:11')
+      `
+    },
+    {
       id: 'ClockDialTestStates',
       name: {
         en: 'Test: Disabled, readonly, and range constraints',
@@ -272,9 +323,15 @@ await expect(canvas.getByTestId('clock-dial-test-event')).toHaveTextContent('cha
 
 <StorybookDescriptions componentName={'ClockDial'} type={'hands'}/>
 <Canvas of={Component.ClockDialClock}/>
+
+<StorybookDescriptions componentName={'ClockDial'} type={'disabledValues'}/>
+<Canvas of={Component.ClockDialDisabledValues}/>
     `,
     events: `
 <StorybookDescriptions componentName={'ClockDial'} type={'events'}/>
+
+<StorybookDescriptions componentName={'ClockDial'} type={'event.pick'}/>
+<Canvas of={Component.ClockDialEventPick}/>
     `,
     expose: `
 <StorybookDescriptions componentName={'ClockDial'} type={'expose'}/>

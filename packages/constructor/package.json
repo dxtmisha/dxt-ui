@@ -698,6 +698,14 @@
     "./Snippet": {
       "types": "./dist/constructors/Snippet/index.d.ts",
       "default": "./dist/snippet.js"
+    },
+    "./TimePicker": {
+      "types": "./dist/constructors/TimePicker/index.d.ts",
+      "default": "./dist/timePicker.js"
+    },
+    "./InputTime": {
+      "types": "./dist/constructors/InputTime/index.d.ts",
+      "default": "./dist/inputTime.js"
     }
   },
   "buildOptions": {

@@ -12,6 +12,7 @@ export type TextIndex = 'actions'
   | 'characterLimit'
   | 'characterRemaining'
   | 'characterWords'
+  | 'clock'
   | 'close'
   | 'codeSample'
   | 'copiedClipboard'
@@ -24,10 +25,12 @@ export type TextIndex = 'actions'
   | 'edit'
   | 'endDate'
   | 'enterDate'
+  | 'enterTime'
   | 'entriesMatch'
   | 'error'
   | 'first'
   | 'hide'
+  | 'hour'
   | 'increment'
   | 'info'
   | 'invalidPhone'
@@ -36,6 +39,7 @@ export type TextIndex = 'actions'
   | 'loadingFile'
   | 'max'
   | 'min'
+  | 'minute'
   | 'more'
   | 'morePrev'
   | 'navigation'
@@ -56,9 +60,11 @@ export type TextIndex = 'actions'
   | 'rowsPerPage'
   | 'save'
   | 'search'
+  | 'second'
   | 'selectDate'
   | 'selectMonth'
   | 'selectRange'
+  | 'selectTime'
   | 'selectYear'
   | 'show'
   | 'slide'
@@ -133,6 +139,12 @@ export type TextCharacterWordsPropsInclude = {
   textCharacterWords?: TextValue
 }
 
+/** Interface for including clock text/ Интерфейс для включения текста часов */
+export type TextClockPropsInclude = {
+  /** Clock text/ Текст часов */
+  textClock?: TextValue
+}
+
 /** Interface for including close text/ Интерфейс для включения текста закрытия */
 export type TextClosePropsInclude = {
   /** Close text/ Текст закрытия */
@@ -205,6 +217,12 @@ export type TextEnterDatePropsInclude = {
   textEnterDate?: TextValue
 }
 
+/** Interface for including enter time text/ Интерфейс для включения текста ввода времени */
+export type TextEnterTimePropsInclude = {
+  /** Enter time text/ Текст ввода времени */
+  textEnterTime?: TextValue
+}
+
 /** Interface for including entries match text/ Интерфейс для включения текста совпадения записей */
 export type TextEntriesMatchPropsInclude = {
   /** Text entries match/ Текст о несовпадении записей */
@@ -227,6 +245,12 @@ export type TextFirstPropsInclude = {
 export type TextHidePropsInclude = {
   /** Hide text/ Текст скрытия */
   textHide?: TextValue
+}
+
+/** Interface for including hour text/ Интерфейс для включения текста часа */
+export type TextHourPropsInclude = {
+  /** Hour text/ Текст часа */
+  textHour?: TextValue
 }
 
 /** Interface for including increment text/ Интерфейс для включения текста увеличения */
@@ -275,6 +299,12 @@ export type TextMaxPropsInclude = {
 export type TextMinPropsInclude = {
   /** Minimum text / Текст минимума */
   textMin?: TextValue
+}
+
+/** Interface for including minute text/ Интерфейс для включения текста минут */
+export type TextMinutePropsInclude = {
+  /** Minute text/ Текст минут */
+  textMinute?: TextValue
 }
 
 /** Interface for including more text/ Интерфейс для включения текста "показать еще" */
@@ -397,6 +427,12 @@ export type TextSearchPropsInclude = {
   textSearch?: TextValue
 }
 
+/** Interface for including second text/ Интерфейс для включения текста секунд */
+export type TextSecondPropsInclude = {
+  /** Second text/ Текст секунд */
+  textSecond?: TextValue
+}
+
 /** Interface for including select date text / Интерфейс для включения текста выбора даты */
 export type TextSelectDatePropsInclude = {
   /** Select date text / Текст выбора даты */
@@ -413,6 +449,12 @@ export type TextSelectMonthPropsInclude = {
 export type TextSelectRangePropsInclude = {
   /** Select range text / Текст выбора диапазона дат */
   textSelectRange?: TextValue
+}
+
+/** Interface for including select time text/ Интерфейс для включения текста выбора времени */
+export type TextSelectTimePropsInclude = {
+  /** Select time text/ Текст выбора времени */
+  textSelectTime?: TextValue
 }
 
 /** Interface for including select year text / Интерфейс для включения текста выбора года */
@@ -462,6 +504,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextCharacterLimitPropsInclude
   & TextCharacterRemainingPropsInclude
   & TextCharacterWordsPropsInclude
+  & TextClockPropsInclude
   & TextClosePropsInclude
   & TextCodeSamplePropsInclude
   & TextCopiedClipboardPropsInclude
@@ -474,10 +517,12 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextEditPropsInclude
   & TextEndDatePropsInclude
   & TextEnterDatePropsInclude
+  & TextEnterTimePropsInclude
   & TextEntriesMatchPropsInclude
   & TextErrorPropsInclude
   & TextFirstPropsInclude
   & TextHidePropsInclude
+  & TextHourPropsInclude
   & TextIncrementPropsInclude
   & TextInfoPropsInclude
   & TextInvalidPhonePropsInclude
@@ -486,6 +531,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextLoadingFilePropsInclude
   & TextMaxPropsInclude
   & TextMinPropsInclude
+  & TextMinutePropsInclude
   & TextMorePropsInclude
   & TextMorePrevPropsInclude
   & TextNavigationPropsInclude
@@ -506,9 +552,11 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextRowsPerPagePropsInclude
   & TextSavePropsInclude
   & TextSearchPropsInclude
+  & TextSecondPropsInclude
   & TextSelectDatePropsInclude
   & TextSelectMonthPropsInclude
   & TextSelectRangePropsInclude
+  & TextSelectTimePropsInclude
   & TextSelectYearPropsInclude
   & TextShowPropsInclude
   & TextSlidePropsInclude

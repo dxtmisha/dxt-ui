@@ -92,6 +92,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="InputCode" name="component-input-code"/>
         <DemoLink label="InputCodeItem" name="component-input-code-item"/>
         <DemoLink label="InputDate" name="component-input-date"/>
+        <DemoLink label="InputTime" name="component-input-time"/>
         <DemoLink label="InputFileDropzone" name="component-input-file-dropzone"/>
         <DemoLink label="InputFileItem" name="component-input-file-item"/>
         <DemoLink label="InputImage" name="component-input-image"/>
@@ -164,6 +165,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="TextareaAutosize" name="component-textarea-autosize"/>
         <DemoLink label="TextDescription" name="component-text-description"/>
         <DemoLink label="TextLabel" name="component-text-label"/>
+        <DemoLink label="TimePicker" name="component-time-picker"/>
         <DemoLink label="Tooltip" name="component-tooltip"/>
         <DemoLink label="Window" name="component-window"/>
       </D1Group>

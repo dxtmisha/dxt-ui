@@ -85,6 +85,7 @@ import D1InputPhone from '../../src/components/Ui/InputPhone/D1InputPhoneAiWiki.
 import D1InputPhoneDialCode from '../../src/components/Ui/InputPhoneDialCode/D1InputPhoneDialCodeAiWiki.vue'
 import D1InputSearch from '../../src/components/Ui/InputSearch/D1InputSearchAiWiki.vue'
 import D1InputSocial from '../../src/components/Ui/InputSocial/D1InputSocialAiWiki.vue'
+import D1InputTime from '../../src/components/Ui/InputTime/D1InputTimeAiWiki.vue'
 import D1Link from '../../src/components/Ui/Link/D1LinkAiWiki.vue'
 import D1List from '../../src/components/Ui/List/D1ListAiWiki.vue'
 import D1ListGroup from '../../src/components/Ui/ListGroup/D1ListGroupAiWiki.vue'
@@ -150,6 +151,7 @@ import D1TextDescription from '../../src/components/Ui/TextDescription/D1TextDes
 import D1TextLabel from '../../src/components/Ui/TextLabel/D1TextLabelAiWiki.vue'
 import D1Textarea from '../../src/components/Ui/Textarea/D1TextareaAiWiki.vue'
 import D1TextareaAutosize from '../../src/components/Ui/TextareaAutosize/D1TextareaAutosizeAiWiki.vue'
+import D1TimePicker from '../../src/components/Ui/TimePicker/D1TimePickerAiWiki.vue'
 import D1Tooltip from '../../src/components/Ui/Tooltip/D1TooltipAiWiki.vue'
 import D1Window from '../../src/components/Ui/Window/D1WindowAiWiki.vue'
 
@@ -238,6 +240,7 @@ export const aiList: any[] = [
   D1InputPhoneDialCode,
   D1InputSearch,
   D1InputSocial,
+  D1InputTime,
   D1Link,
   D1List,
   D1ListGroup,
@@ -303,6 +306,7 @@ export const aiList: any[] = [
   D1TextLabel,
   D1Textarea,
   D1TextareaAutosize,
+  D1TimePicker,
   D1Tooltip,
   D1Window
 ]

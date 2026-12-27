@@ -1,5 +1,8 @@
-import type { ConstrStyles } from '@dxtmisha/functional'
+import type { ConstrBind, ConstrStyles } from '@dxtmisha/functional'
 import type { ClockDialProps } from './props'
+
+/** Values excluded from selection: a list or a predicate / Значения, недоступные для выбора: список или предикат */
+export type ClockDialDisabledValues = readonly number[] | ((value: number) => boolean)
 
 /** Clock dial tick mark item data / Данные элемента деления/метки циферблата часов */
 export type ClockDialMarkItem = {
@@ -37,4 +40,15 @@ export type ClockDialEventItem = {
 export type ClockDialComponentInclude = {
   /** ClockDial component configuration / Конфигурация компонента ClockDial */
   clockDial?: object
+}
+
+/**
+ * Props for embedding ClockDial attributes inside another component.
+ *
+ * Свойства для встраивания атрибутов ClockDial в другой компонент.
+ * @template ClockDial ClockDial props contract / контракт свойств ClockDial
+ */
+export type ClockDialPropsInclude<ClockDial extends ClockDialProps = ClockDialProps> = {
+  /** Bound attributes passed directly to the ClockDial component / Атрибуты, передаваемые напрямую в компонент ClockDial */
+  clockDialAttrs?: ConstrBind<ClockDial>
 }

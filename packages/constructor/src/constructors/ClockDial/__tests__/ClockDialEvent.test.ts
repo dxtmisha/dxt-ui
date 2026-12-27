@@ -524,4 +524,47 @@ describe('ClockDialEvent', () => {
       expect(clockSelectSpy).not.toHaveBeenCalled()
     })
   })
+
+  describe('Pick (completed selection)', () => {
+    const createMark = () => {
+      const mark = document.createElement('span')
+      mark.dataset.value = '7'
+
+      return mark
+    }
+
+    it('should emit pick for a click without a pointer (detail 0)', () => {
+      const { eventManager, emitsSpy } = createClockDialEvent()
+
+      eventManager.onClick({ target: createMark(), detail: 0 } as unknown as MouseEvent)
+
+      expect(emitsSpy).toHaveBeenCalledWith('pickLite', 7)
+    })
+
+    it('should not pick twice for a pointer click, which already picks on release', () => {
+      const { eventManager, emitsSpy } = createClockDialEvent()
+
+      eventManager.onStart(new MouseEvent('mousedown'))
+      window.dispatchEvent(new MouseEvent('mouseup'))
+      eventManager.onClick({ target: createMark(), detail: 1 } as unknown as MouseEvent)
+
+      expect(emitsSpy.mock.calls.filter(call => call[0] === 'pickLite')).toHaveLength(1)
+    })
+
+    it.each(['Enter', ' '])('should emit pick with the current value on "%s"', (key) => {
+      const { eventManager, emitsSpy } = createClockDialEvent()
+
+      eventManager.onKeydown(new KeyboardEvent('keydown', { key }))
+
+      expect(emitsSpy).toHaveBeenCalledWith('pickLite', 2)
+    })
+
+    it('should not emit pick while arrows change the value', () => {
+      const { eventManager, emitsSpy } = createClockDialEvent()
+
+      eventManager.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+
+      expect(emitsSpy.mock.calls.some(call => call[0] === 'pickLite')).toBe(false)
+    })
+  })
 })

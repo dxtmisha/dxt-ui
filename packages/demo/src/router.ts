@@ -85,6 +85,7 @@ import DemoInputPage from './pages/components/DemoInputPage.vue'
 import DemoInputCodePage from './pages/components/DemoInputCodePage.vue'
 import DemoInputCodeItemPage from './pages/components/DemoInputCodeItemPage.vue'
 import DemoInputDatePage from './pages/components/DemoInputDatePage.vue'
+import DemoInputTimePage from './pages/components/DemoInputTimePage.vue'
 import DemoInputFileDropzonePage from './pages/components/DemoInputFileDropzonePage.vue'
 import DemoInputFileItemPage from './pages/components/DemoInputFileItemPage.vue'
 import DemoInputImagePage from './pages/components/DemoInputImagePage.vue'
@@ -157,6 +158,7 @@ import DemoTextareaPage from './pages/components/DemoTextareaPage.vue'
 import DemoTextareaAutosizePage from './pages/components/DemoTextareaAutosizePage.vue'
 import DemoTextDescriptionPage from './pages/components/DemoTextDescriptionPage.vue'
 import DemoTextLabelPage from './pages/components/DemoTextLabelPage.vue'
+import DemoTimePickerPage from './pages/components/DemoTimePickerPage.vue'
 import DemoTooltipPage from './pages/components/DemoTooltipPage.vue'
 import DemoWindowPage from './pages/components/DemoWindowPage.vue'
 
@@ -567,6 +569,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoInputDatePage
   },
   {
+    path: '/component-input-time',
+    name: 'component-input-time',
+    component: DemoInputTimePage
+  },
+  {
     path: '/component-input-file-dropzone',
     name: 'component-input-file-dropzone',
     component: DemoInputFileDropzonePage
@@ -925,6 +932,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-text-label',
     name: 'component-text-label',
     component: DemoTextLabelPage
+  },
+  {
+    path: '/component-time-picker',
+    name: 'component-time-picker',
+    component: DemoTimePickerPage
   },
   {
     path: '/component-tooltip',

@@ -204,6 +204,7 @@ export class CarouselMultiple extends CarouselAbstract<
 
     this.isUpdatingLayout = true
     try {
+      this.i('layout').update()
       this.callInstance('selected', item => item.clamp())
       this.callInstance('track', item => item.updateMetrics())
     } finally {

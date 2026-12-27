@@ -57,13 +57,6 @@ function formatCssLength(value?: number | string): string | undefined {
  * размеры шага (number / 'page' / 'overlap') и достижимые остановки пагинации.
  */
 export class CarouselMultipleLayout extends DesignLifecycleAbstract {
-  /** Measured viewport size along the primary scroll axis / Измеренный размер области просмотра вдоль основной оси */
-  readonly viewportSize = ref<number>(0)
-  /** Measured gap between slides along the primary axis / Измеренный зазор между слайдами вдоль основной оси */
-  readonly measuredGap = ref<number>(0)
-  /** Measured number of slides currently fitting inside the viewport for itemAuto / Измеренное число слайдов в области просмотра для itemAuto */
-  readonly measuredVisible = ref<number>(0)
-
   /**
    * Constructor for CarouselMultipleLayout.
    *
@@ -81,6 +74,13 @@ export class CarouselMultipleLayout extends DesignLifecycleAbstract {
   ) {
     super()
   }
+
+  /** Measured viewport size along the primary scroll axis / Измеренный размер области просмотра вдоль основной оси */
+  readonly viewportSize = ref<number>(0)
+  /** Measured gap between slides along the primary axis / Измеренный зазор между слайдами вдоль основной оси */
+  readonly measuredGap = ref<number>(0)
+  /** Measured number of slides currently fitting inside the viewport for itemAuto / Измеренное число слайдов в области просмотра для itemAuto */
+  readonly measuredVisible = ref<number>(0)
 
   /**
    * Returns CSS custom property styles controlling columns, gap, and peek size.
@@ -100,15 +100,10 @@ export class CarouselMultipleLayout extends DesignLifecycleAbstract {
       styles[this.naming.getStyle('gap')] = gap
     }
 
-    if (this.isPeekEnabled()) {
-      const peek = this.props.peek
-      if (typeof peek === 'number') {
-        styles[this.naming.getStyle('peek')] = `${peek}px`
-      } else if (isString(peek)) {
-        const formatted = formatCssLength(peek)
-        if (formatted !== undefined) {
-          styles[this.naming.getStyle('peek')] = formatted
-        }
+    if (this.isPeekEnabled() && this.props.peek !== true) {
+      const formatted = formatCssLength(this.props.peek as number | string)
+      if (formatted !== undefined) {
+        styles[this.naming.getStyle('peek')] = formatted
       }
     }
 
@@ -376,7 +371,8 @@ export class CarouselMultipleLayout extends DesignLifecycleAbstract {
           this.props.itemAuto,
           this.props.gap,
           this.props.peek,
-          this.props.snapAlign
+          this.props.snapAlign,
+          this.props.vertical
         ],
         () => {
           this.onLayoutChange?.()

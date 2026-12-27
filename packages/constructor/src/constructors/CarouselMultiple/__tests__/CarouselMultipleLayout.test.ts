@@ -227,9 +227,13 @@ describe('CarouselMultipleLayout', () => {
     await nextTick()
     expect(onLayoutChange).toHaveBeenCalledTimes(1)
 
+    props.vertical = true
+    await nextTick()
+    expect(onLayoutChange).toHaveBeenCalledTimes(2)
+
     layout.stopAll()
     props.gap = 24
     await nextTick()
-    expect(onLayoutChange).toHaveBeenCalledTimes(1)
+    expect(onLayoutChange).toHaveBeenCalledTimes(2)
   })
 })

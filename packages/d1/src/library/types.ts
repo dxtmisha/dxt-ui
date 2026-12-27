@@ -85,6 +85,7 @@ import _D1InputPhone from '../components/Ui/InputPhone/D1InputPhone.vue'
 import _D1InputPhoneDialCode from '../components/Ui/InputPhoneDialCode/D1InputPhoneDialCode.vue'
 import _D1InputSearch from '../components/Ui/InputSearch/D1InputSearch.vue'
 import _D1InputSocial from '../components/Ui/InputSocial/D1InputSocial.vue'
+import _D1InputTime from '../components/Ui/InputTime/D1InputTime.vue'
 import _D1Link from '../components/Ui/Link/D1Link.vue'
 import _D1List from '../components/Ui/List/D1List.vue'
 import _D1ListGroup from '../components/Ui/ListGroup/D1ListGroup.vue'
@@ -150,6 +151,7 @@ import _D1TextDescription from '../components/Ui/TextDescription/D1TextDescripti
 import _D1TextLabel from '../components/Ui/TextLabel/D1TextLabel.vue'
 import _D1Textarea from '../components/Ui/Textarea/D1Textarea.vue'
 import _D1TextareaAutosize from '../components/Ui/TextareaAutosize/D1TextareaAutosize.vue'
+import _D1TimePicker from '../components/Ui/TimePicker/D1TimePicker.vue'
 import _D1Tooltip from '../components/Ui/Tooltip/D1Tooltip.vue'
 import _D1Window from '../components/Ui/Window/D1Window.vue'
 
@@ -239,6 +241,7 @@ declare module '@vue/runtime-core' {
     D1InputPhoneDialCode: typeof _D1InputPhoneDialCode
     D1InputSearch: typeof _D1InputSearch
     D1InputSocial: typeof _D1InputSocial
+    D1InputTime: typeof _D1InputTime
     D1Link: typeof _D1Link
     D1List: typeof _D1List
     D1ListGroup: typeof _D1ListGroup
@@ -304,6 +307,7 @@ declare module '@vue/runtime-core' {
     D1TextLabel: typeof _D1TextLabel
     D1Textarea: typeof _D1Textarea
     D1TextareaAutosize: typeof _D1TextareaAutosize
+    D1TimePicker: typeof _D1TimePicker
     D1Tooltip: typeof _D1Tooltip
     D1Window: typeof _D1Window
   }

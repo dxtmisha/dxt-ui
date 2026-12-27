@@ -88,6 +88,7 @@ import { wikiMdxInputPhone } from './InputPhone/wikiMdxInputPhone'
 import { wikiMdxInputPhoneDialCode } from './InputPhoneDialCode/wikiMdxInputPhoneDialCode'
 import { wikiMdxInputSearch } from './InputSearch/wikiMdxInputSearch'
 import { wikiMdxInputSocial } from './InputSocial/wikiMdxInputSocial'
+import { wikiMdxInputTime } from './InputTime/wikiMdxInputTime'
 import { wikiMdxLink } from './Link/wikiMdxLink'
 import { wikiMdxList } from './List/wikiMdxList'
 import { wikiMdxListGroup } from './ListGroup/wikiMdxListGroup'
@@ -152,6 +153,7 @@ import { wikiMdxTextarea } from './Textarea/wikiMdxTextarea'
 import { wikiMdxTextareaAutosize } from './TextareaAutosize/wikiMdxTextareaAutosize'
 import { wikiMdxTextDescription } from './TextDescription/wikiMdxTextDescription'
 import { wikiMdxTextLabel } from './TextLabel/wikiMdxTextLabel'
+import { wikiMdxTimePicker } from './TimePicker/wikiMdxTimePicker'
 import { wikiMdxTooltip } from './Tooltip/wikiMdxTooltip'
 import { wikiMdxWindow } from './Window/wikiMdxWindow'
 
@@ -244,6 +246,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxInputPhoneDialCode,
   wikiMdxInputSearch,
   wikiMdxInputSocial,
+  wikiMdxInputTime,
   wikiMdxLink,
   wikiMdxList,
   wikiMdxListGroup,
@@ -308,6 +311,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxTextareaAutosize,
   wikiMdxTextDescription,
   wikiMdxTextLabel,
+  wikiMdxTimePicker,
   wikiMdxTooltip,
   wikiMdxWindow
 ]

@@ -33,12 +33,12 @@ export class ClockDialEmit {
   ) {}
 
   /**
-   * Emits input or change event with complete clock payload and numeric value.
+   * Emits input, change or pick event with complete clock payload and numeric value.
    *
-   * Испускает событие input или change с полной полезной нагрузкой часов и числовым значением.
-   * @param eventType type of event to emit ('input' or 'change') / тип испускаемого события ('input' или 'change')
+   * Испускает событие input, change или pick с полной полезной нагрузкой часов и числовым значением.
+   * @param eventType type of event to emit ('input', 'change' or 'pick') / тип испускаемого события ('input', 'change' или 'pick')
    */
-  emit(eventType: 'input' | 'change' = 'input'): void {
+  emit(eventType: 'input' | 'change' | 'pick' = 'input'): void {
     if (!this.emits) {
       return
     }
@@ -58,6 +58,9 @@ export class ClockDialEmit {
     } else if (eventType === 'change') {
       this.emits('change', eventItem, currentValue)
       this.emits('changeLite', currentValue)
+    } else if (eventType === 'pick') {
+      this.emits('pick', eventItem, currentValue)
+      this.emits('pickLite', currentValue)
     }
   }
 }

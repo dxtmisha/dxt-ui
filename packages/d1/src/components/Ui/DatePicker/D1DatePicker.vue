@@ -68,14 +68,6 @@ const design = new DatePickerDesign(
         inverse: true,
         roundedFull: true,
         size: 'sm'
-      },
-      cancel: {
-        text: true,
-        size: 'sm'
-      },
-      confirm: {
-        primary: true,
-        size: 'sm'
       }
     }
   }

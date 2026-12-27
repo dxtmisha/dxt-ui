@@ -239,12 +239,12 @@ export const CarouselMultipleItemSizing: Story = {
         { image: 'https://picsum.photos/1200/700?random=148', imageAttrs: { alt: 'Sizing 8' } }
       ]
       const variableSlides = [
-        { value: 'Compact', width: '160px' },
-        { value: 'Wide Banner Card', width: '320px' },
-        { value: 'Medium', width: '220px' },
-        { value: 'Extra Wide Feature', width: '360px' },
-        { value: 'Square', width: '190px' },
-        { value: 'Long Showcase', width: '300px' }
+        { value: 'Compact', detail: { width: '160px' } },
+        { value: 'Wide Banner Card', detail: { width: '320px' } },
+        { value: 'Medium', detail: { width: '220px' } },
+        { value: 'Extra Wide Feature', detail: { width: '360px' } },
+        { value: 'Square', detail: { width: '190px' } },
+        { value: 'Long Showcase', detail: { width: '300px' } }
       ]
       return { slides, variableSlides }
     },
@@ -259,8 +259,8 @@ export const CarouselMultipleItemSizing: Story = {
             <div class="wiki-storybook-item__label wiki-storybook-item__label--static">itemAuto (natural content width)</div>
             <D1CarouselMultiple data-testid="carousel-multiple-item-auto" :list="variableSlides" item-auto style="width: 100%; height: 140px;">
               <template #item="{ item }">
-                <div class="wiki-storybook-card" :style="{ width: item.width, height: '100%', boxSizing: 'border-box', padding: '16px' }">
-                  {{ item.value }} ({{ item.width }})
+                <div class="wiki-storybook-card" :style="{ width: String(item.detail?.width ?? '200px'), height: '100%', boxSizing: 'border-box', padding: '16px' }">
+                  {{ item.value }} ({{ item.detail?.width }})
                 </div>
               </template>
             </D1CarouselMultiple>
@@ -330,11 +330,11 @@ export const CarouselMultipleSlots: Story = {
     components: { D1CarouselMultiple },
     setup() {
       const slides = [
-        { value: 'alpha' },
-        { value: 'beta' },
-        { value: 'gamma' },
-        { value: 'delta' },
-        { value: 'epsilon' }
+        { value: 'promo', index: 'promo' },
+        { value: 'beta', image: 'https://picsum.photos/1200/700?random=158', imageAttrs: { alt: 'Fallback photo 1' } },
+        { value: 'gamma', image: 'https://picsum.photos/1200/700?random=159', imageAttrs: { alt: 'Fallback photo 2' } },
+        { value: 'cta', index: 'cta' },
+        { value: 'epsilon', image: 'https://picsum.photos/1200/700?random=160', imageAttrs: { alt: 'Fallback photo 3' } }
       ]
       return { slides }
     },
@@ -345,11 +345,17 @@ export const CarouselMultipleSlots: Story = {
           :list="slides"
           :columns="3"
           arrows-position="bottom"
-          style="width: 100%;"
+          :autoplay="5000"
+          style="width: 100%; height: 260px;"
         >
-          <template #item="{ item, index, selected }">
-            <div class="wiki-storybook-card" style="box-sizing: border-box; width: 100%; padding: 24px;">
-              Card {{ index + 1 }}: {{ item.value }} ({{ selected ? 'active' : 'idle' }})
+          <template #promo="{ index, selected }">
+            <div class="wiki-storybook-card" style="box-sizing: border-box; width: 100%; height: 100%; padding: 24px;">
+              Named #promo (index {{ index }}, {{ selected ? 'active' : 'idle' }})
+            </div>
+          </template>
+          <template #cta="{ index }">
+            <div class="wiki-storybook-card" style="box-sizing: border-box; width: 100%; height: 100%; padding: 24px;">
+              Named #cta (index {{ index }})
             </div>
           </template>
           <template #previous="{ disabled, onClick }">
@@ -357,6 +363,9 @@ export const CarouselMultipleSlots: Story = {
           </template>
           <template #next="{ disabled, onClick }">
             <button data-testid="carousel-multiple-slot-next" class="wiki-storybook-button" :disabled="disabled" @click="onClick">Next</button>
+          </template>
+          <template #autoplay="{ playing, onClick }">
+            <button data-testid="carousel-multiple-slot-autoplay" class="wiki-storybook-button" @click="onClick">{{ playing ? 'Pause' : 'Play' }}</button>
           </template>
           <template #pagination="{ selected, count, set }">
             <div data-testid="carousel-multiple-slot-pagination" class="wiki-storybook-flex-align-center">
@@ -369,6 +378,12 @@ export const CarouselMultipleSlots: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
+    const slotsRoot = canvasElement.querySelector('[data-testid="carousel-multiple-slots"]')
+    const slideElements = slotsRoot?.querySelectorAll('.d1-carouselMultiple__item') ?? []
+    await expect(slideElements.length).toBe(5)
+    await expect(slideElements[0]).toHaveTextContent('Named #promo')
+    await expect(slideElements[3]).toHaveTextContent('Named #cta')
+    await expect(canvasElement.querySelector('[data-testid="carousel-multiple-slot-autoplay"]')).toBeInTheDocument()
     const nextButton = canvasElement.querySelector('[data-testid="carousel-multiple-slot-next"]')
     await expect(canvasElement.querySelector('[data-testid="carousel-multiple-slot-pagination"]')).toHaveTextContent('1 / 3')
     if (nextButton) {
@@ -714,6 +729,52 @@ export const CarouselMultipleTestEventsAndDefaultSlot: Story = {
       await userEvent.click(nextButton)
     }
     await expect(canvasElement.querySelector('[data-testid="cm-change-output"]')).toHaveTextContent('2:1:4:2')
+  }
+}
+export const CarouselMultipleTestNamedSlotsAndDrag: Story = {
+  name: 'Тест: Именованные слоты item.index, защита прототипа, без дубля картинки и защита dragstart',
+  render: () => ({
+    components: { D1CarouselMultiple },
+    setup() {
+      const slides = [
+        { value: 'promo', index: 'promo', image: 'https://picsum.photos/600/400?random=171' },
+        { value: 'fallback', image: 'https://picsum.photos/600/400?random=172' },
+        { value: 'blocked', index: '__proto__', image: 'https://picsum.photos/600/400?random=173' }
+      ]
+      return { slides }
+    },
+    template: `
+        
+        <D1CarouselMultiple data-testid="cm-test-named-drag" :list="slides" :columns="3" drag style="width: 100%; height: 220px;">
+          <template #promo="{ item }">
+            <div data-testid="cm-test-promo-slot" class="wiki-storybook-card" style="width: 100%; height: 100%; padding: 12px;">
+              <img data-testid="cm-test-drag-img" :src="String(item.image)" alt="Promo media" style="width: 48px; height: 32px; object-fit: cover;">
+              <span>Promo: {{ item.value }}</span>
+            </div>
+          </template>
+          <template #item="{ item }">
+            <div data-testid="cm-test-item-fallback" class="wiki-storybook-card" style="width: 100%; height: 100%; padding: 12px;">
+              Item: {{ item.value }}
+            </div>
+          </template>
+        </D1CarouselMultiple>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const rootElement = canvasElement.querySelector('[data-testid="cm-test-named-drag"]')
+    const slideItems = rootElement?.querySelectorAll('.d1-carouselMultiple__item') ?? []
+    await expect(slideItems.length).toBe(3)
+    await expect(slideItems[0]).toHaveTextContent('Promo: promo')
+    await expect(slideItems[0]?.hasAttribute('index')).toBe(false)
+    await expect(slideItems[1]).toHaveTextContent('Item: fallback')
+    await expect(slideItems[2]).toHaveTextContent('Item: blocked')
+    const imageElement = canvasElement.querySelector('[data-testid="cm-test-drag-img"]')
+    if (imageElement) {
+      const dragStartEvent = new Event('dragstart', { bubbles: true, cancelable: true })
+      imageElement.dispatchEvent(dragStartEvent)
+      await expect(dragStartEvent.defaultPrevented).toBe(true)
+    }
   }
 }
 // :story-items [!] System label / Системная метка

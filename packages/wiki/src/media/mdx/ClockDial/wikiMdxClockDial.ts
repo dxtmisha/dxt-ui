@@ -2,8 +2,12 @@ import type { StorybookComponentsMdxItem } from '../../../types/storybookTypes'
 
 import clockDialEn from './clockDial.en.mdx'
 import clockDialRu from './clockDial.ru.mdx'
+import disabledValuesEn from './disabledValues.en.mdx'
+import disabledValuesRu from './disabledValues.ru.mdx'
 import eventEn from './event.en.mdx'
 import eventRu from './event.ru.mdx'
+import eventPickEn from './event.pick.en.mdx'
+import eventPickRu from './event.pick.ru.mdx'
 import exposeEn from './expose.en.mdx'
 import exposeRu from './expose.ru.mdx'
 import handsEn from './hands.en.mdx'
@@ -16,27 +20,35 @@ import typeRu from './type.ru.mdx'
 export const wikiMdxClockDial: StorybookComponentsMdxItem = {
   name: 'ClockDial',
   descriptions: {
-    clockDial: {
+    'clockDial': {
       en: clockDialEn,
       ru: clockDialRu
     },
-    events: {
+    'disabledValues': {
+      en: disabledValuesEn,
+      ru: disabledValuesRu
+    },
+    'event.pick': {
+      en: eventPickEn,
+      ru: eventPickRu
+    },
+    'events': {
       en: eventEn,
       ru: eventRu
     },
-    expose: {
+    'expose': {
       en: exposeEn,
       ru: exposeRu
     },
-    hands: {
+    'hands': {
       en: handsEn,
       ru: handsRu
     },
-    slots: {
+    'slots': {
       en: slotsEn,
       ru: slotsRu
     },
-    type: {
+    'type': {
       en: typeEn,
       ru: typeRu
     }

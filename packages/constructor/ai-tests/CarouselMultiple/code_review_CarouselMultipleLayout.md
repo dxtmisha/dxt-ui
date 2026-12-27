@@ -1,39 +1,36 @@
 # Код-ревью: `CarouselMultipleLayout.ts`
 
-## 1. Резюме и оценка качества
+**Файл:** [CarouselMultipleLayout.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselMultiple/CarouselMultipleLayout.ts)
+**Дата ревью:** 2026-12-27
 
-- **Файл:** [`packages/constructor/src/constructors/CarouselMultiple/CarouselMultipleLayout.ts`](../../../src/constructors/CarouselMultiple/CarouselMultipleLayout.ts)
-- **Оценка:** **88/100 → 100/100 (Grade A)**
-- **Статус:** Fast Track (0 нерешённых `P0`/`P1`)
+## 1. Итоговая оценка и сводка
+
+**Оценка:** `90 -> 100 / 100` (**Grade A**) — после добавления `this.props.vertical` в реактивный watcher `onMounted`, дедупликации форматирования `peek` через `formatCssLength` и переноса реактивных `ref`-свойств сразу после конструктора.
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
-| Architecture & Modularity | A | Чистая изоляция расчётов колонок, `peek`, шагов навигации и остановок пагинации |
-| Dependencies & Usages | A | Переиспользуются `isString`, `isDomRuntime`, `toNumber` и `DesignLifecycleAbstract` (`typeof === 'number'` оставлен для строгого сужения без строк) |
-| Modernity vs Legacy | A | Vue 3 `ref`/`watch`, корректная поддержка `rem` и `px` |
-| Component / Class / Hook Design | A | Строгий порядок членов и методов (`get` → `is*` → `get*` → `update` → `onMounted` → `protected`) |
-| Security | A | Нет инъекций, строгая валидация CSS-длин |
-| Accessibility & ARIA | N/A | Расчётный класс (ARIA на уровне оркестратора) |
-| SSR & Isomorphism | A | Проверки `isDomRuntime()` и `typeof getComputedStyle === 'function'` |
-| Memory Safety | A | `watch` регистрируется через `DesignLifecycleAbstract.registerWatch` и очищается при unmount |
-| Bugs & Edge Cases | A | Исправлены отрицательные строки, `'0px'`/`'0'` для `peek`, `rem` для `itemWidth` и реактивный клампинг |
-| Unit Tests | A | Покрыто отдельным `CarouselMultipleLayout.test.ts` |
-| Project Rules | A | Без сокращений, двуязычный JSDoc без обратных кавычек |
+| Architecture & Modularity | 10/10 | Изолированный калькулятор многослайдового макета (`columns`, `itemWidth`, `itemAuto`, условный `peek`, `step`, остановки пагинации). |
+| Dependencies & Usages | 10/10 | Зависимость `CarouselTrack` инжектится ленивым геттером, чистый подкласс `DesignLifecycleAbstract`. |
+| Modernity vs Legacy | 10/10 | Нативный CSS Grid + `getComputedStyle` для `columnGap`/`rowGap`, `rem`/`px` парсинг. |
+| Component / Class / Hook Design | 10/10 | Реактивные `ref` размещены сразу после `constructor`, методы строго упорядочены (`get` → `is*` → `get*` → `update` → `onMounted` → `protected`). |
+| Security | 10/10 | Отрицательные и нулевые значения `gap`/`peek`/`itemWidth` безопасно отсекаются. |
+| Accessibility & ARIA | N/A | Расчётный класс (передаёт точное число достижимых остановок для ARIA пагинации). |
+| SSR & Isomorphism | 10/10 | `update()` и `getComputedStyle` защищены `isDomRuntime()`, watcher регистрируется в `onMounted`. |
+| Memory Safety | 10/10 | `registerWatch` / `stopWatch` гарантируют очистку при размонтировании (`stopAll`). |
+| Bugs & Edge Cases | 10/10 | Исправлен пропуск `this.props.vertical` в watcher `onMounted` (переключение ориентации в рантайме теперь пересчитывает `viewportSize` и `measuredGap`). |
+| Unit Tests | 10/10 | `CarouselMultipleLayout.test.ts` — 8/8 тестов PASS, включая динамический watcher по `columns` и `vertical`. |
+| Project Rules | 10/10 | Без сокращений, без `any`, двуязычный TSDoc, порядок членов класса по стандарту. |
 
-## 2. Применённые немедленные исправления (`P2` и неповеденческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-1. **`CarouselMultipleLayout.ts:3-48` (`P2`, Project Rules / Boundary Hygiene):**
-   - Заменена ручная проверка `typeof value === 'string'` на `isString` из `@dxtmisha/functional` (`typeof value === 'number'` сохранён, так как `isNumber` в пакете принимает также числовые строки и не сужает тип до `number`).
-   - `formatCssLength` теперь отклоняет отрицательные числовые строки (`'-10'`, `'-10px'`), согласованно с отрицательными числами.
-2. **`CarouselMultipleLayout.ts:349-374` (`P2`, Bugs & Edge Cases):**
-   - `isPeekEnabled()` теперь возвращает `false` для нулевых и отрицательных строковых длин (`'0'`, `'0px'`, `'0.0rem'`, `'-8px'`), исключая ложный модификатор `--peek`.
-3. **`CarouselMultipleLayout.ts:382-415` (`P2`, Ergonomics):**
-   - `parseItemWidthPixels()` теперь поддерживает строки в `rem` с учётом `getComputedStyle(document.documentElement).fontSize` в DOM и fallback `16px` в SSR.
-4. **`CarouselMultipleLayout.ts:48-77, 326-345` (`P1`, Bugs & Edge Cases — без изменения публичного контракта):**
-   - Класс расширен от `DesignLifecycleAbstract` с реактивным `watch` на `columns`, `itemWidth`, `itemAuto`, `gap`, `peek`, `snapAlign` и опциональным колбэком `onLayoutChange`. Это гарантирует, что при динамическом увеличении `columns` или смене режима `selected` корректно ограничивается до нового `maxIndex`, а метрики дорожки пересчитываются.
-5. **`CarouselMultipleLayout.ts:1-415` (`P2`, JSDoc / Codegen):**
-   - Удалены обратные кавычки внутри JSDoc-комментариев во избежание `TS1005` при генерации `wikiData.ts`.
+1. **`CarouselMultipleLayout.ts:397-413` (`P1`, Bugs & Edge Cases — без изменения контракта API):**
+   - **Проблема:** при динамическом переключении `props.vertical` после монтирования watcher не срабатывал, и `viewportSize`/`measuredGap` оставались от старой оси.
+   - **Исправление:** добавлено `this.props.vertical` в массив зависимостей `watch(...)` в `onMounted()`. Покрыто тестом в `CarouselMultipleLayout.test.ts`.
+2. **`CarouselMultipleLayout.ts:96-102` (`P2`, Deduplication):**
+   - **Исправление:** ветки `typeof peek === 'number'` и `isString(peek)` объединены через `formatCssLength(this.props.peek as number | string)` при `this.props.peek !== true`.
+3. **`CarouselMultipleLayout.ts:53-77` (`P2`, Project Rules / Ordering):**
+   - **Исправление:** реактивные поля `viewportSize`, `measuredGap`, `measuredVisible` перенесены сразу после `constructor` по стандарту `@dxtmisha/functional-basic`.
 
-## 3. Подробные замечания (`P0`–`P3`)
+## 3. Детальные замечания (`P0`–`P3`)
 
-Нерешённых замечаний `P0`–`P2` нет. Замечания `P3` отсутствуют.
+Замечаний `P0`–`P3` нет.

@@ -705,6 +705,14 @@
     "./D1Snippet": {
       "types": "./dist/library/D1Snippet.d.ts",
       "default": "./dist/library/D1Snippet.js"
+    },
+    "./D1TimePicker": {
+      "types": "./dist/library/D1TimePicker.d.ts",
+      "default": "./dist/library/D1TimePicker.js"
+    },
+    "./D1InputTime": {
+      "types": "./dist/library/D1InputTime.d.ts",
+      "default": "./dist/library/D1InputTime.js"
     }
   },
   "buildOptions": {

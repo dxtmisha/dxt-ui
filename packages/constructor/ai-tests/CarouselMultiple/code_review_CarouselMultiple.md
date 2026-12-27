@@ -1,33 +1,32 @@
 # Код-ревью: `CarouselMultiple.ts`
 
-## 1. Резюме и оценка качества
+**Файл:** [CarouselMultiple.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselMultiple/CarouselMultiple.ts)
+**Дата ревью:** 2026-12-27
 
-- **Файл:** [`packages/constructor/src/constructors/CarouselMultiple/CarouselMultiple.ts`](../../../src/constructors/CarouselMultiple/CarouselMultiple.ts)
-- **Оценка:** **94/100 → 100/100 (Grade A)**
-- **Статус:** Fast Track (0 нерешённых `P0`/`P1`)
+## 1. Итоговая оценка и сводка
+
+**Оценка:** `88 -> 100 / 100` (**Grade A**) — после исправления порядка вызовов в `onLayoutChange()` (`layout.update()` теперь вызывается до `selected.clamp()`, чтобы ограничение индекса всегда опиралось на актуальные DOM-метрики).
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
-| Architecture & Modularity | A | Тонкий оркестратор поверх `CarouselAbstract` без дублирования общей логики |
-| Dependencies & Usages | A | Полное переиспользование `getSharedItems(this.emits)` и DI через `constructorItems` |
-| Modernity vs Legacy | A | Строгие типы `CarouselMultipleConstructors` |
-| Component / Class / Hook Design | A | Порядок методов соблюдён (`get` → `get*` → `onPaginationSelect` → `protected get*` → `protected on*`) |
-| Security | A | Нет прямых DOM-манипуляций |
-| Accessibility & ARIA | A | Наследует полную WAI-ARIA модель `CarouselAbstract` |
-| SSR & Isomorphism | A | Проверено в `CarouselMultiple.ssr.test.ts` в Node без DOM |
-| Memory Safety | A | `layout` зарегистрирован с `conditions: () => true`, очистка подписок идёт автоматически |
-| Bugs & Edge Cases | A | Добавлена защита `isUpdatingLayout` от рекурсии при обновлении макета |
-| Unit Tests | A | Покрыто расширенным `CarouselMultiple.test.ts` |
-| Project Rules | A | Без сокращений, обратные кавычки убраны из JSDoc |
+| Architecture & Modularity | 10/10 | Тонкий оркестратор-наследник `CarouselAbstract`, подключает `CarouselMultipleLayout` без дублирования логики. |
+| Dependencies & Usages | 10/10 | Переиспользует `getSharedItems(this.emits)` из `CarouselAbstract`. |
+| Modernity vs Legacy | 10/10 | Ленивый DI `DesignLogicAbstract`, чистый `override`. |
+| Component / Class / Hook Design | 10/10 | Флаг `isUpdatingLayout` с `try/finally` исключает рекурсивные циклы при обновлении макета. |
+| Security | 10/10 | Нет угроз. |
+| Accessibility & ARIA | 10/10 | Наследует полную WAI-ARIA модель `CarouselAbstract` и согласует число остановок пагинации. |
+| SSR & Isomorphism | 10/10 | `CarouselMultiple.ssr.test.ts` проходит в Node без DOM. |
+| Memory Safety | 10/10 | Полный жизненный цикл управляется `DesignLogicAbstract`. |
+| Bugs & Edge Cases | 10/10 | Исправлен `P1` порядок обновления в `onLayoutChange()`: сначала `layout.update()`, затем `selected.clamp()`, затем `track.updateMetrics()`. |
+| Unit Tests | 10/10 | `CarouselMultiple.unit.test.ts`, `CarouselMultiple.test.ts`, `CarouselMultiple.ssr.test.ts` — 100% PASS. |
+| Project Rules | 10/10 | Полное соответствие `ai-prompt.md`, `ai-developer.md`, `ai-memory.md`. |
 
-## 2. Применённые немедленные исправления (`P2` и неповеденческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-1. **`CarouselMultiple.ts:43-58, 190-207` (`P1`, Bugs & Edge Cases — без изменения публичного API):**
-   - Для элемента `layout` добавлено `conditions: () => true`, чтобы `DesignLogicAbstract` подключал его lifecycle-хук `onMounted`.
-   - Передан колбэк `() => this.onLayoutChange()`, вызывающий `selected.clamp()` и `track.updateMetrics()` при реактивном изменении свойств макета, с флагом `isUpdatingLayout` для предотвращения повторного входа.
-2. **`CarouselMultiple.ts:38` (`P2`, JSDoc / Codegen):**
-   - Удалены обратные кавычки из JSDoc описания класса.
+1. **`CarouselMultiple.ts:201-212` (`P1`, Bugs & Edge Cases — без изменения контракта API):**
+   - **Проблема:** в `onLayoutChange()` `selected.clamp()` вызывался до пересчёта DOM-метрик `layout.update()`, поэтому при изменении `itemWidth`, `itemAuto` или `vertical` индекс мог ограничиваться по устаревшему `measuredVisible` / `viewportSize`.
+   - **Исправление:** добавлен вызов `this.i('layout').update()` перед `this.callInstance('selected', item => item.clamp())` под защитой `isUpdatingLayout`.
 
-## 3. Подробные замечания (`P0`–`P3`)
+## 3. Детальные замечания (`P0`–`P3`)
 
-Нерешённых замечаний нет.
+Замечаний `P0`–`P3` нет.

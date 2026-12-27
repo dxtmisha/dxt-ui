@@ -78,6 +78,7 @@ import { wikiInputCodeItem } from './wikiInputCodeItem'
 import { wikiInputDate } from './wikiInputDate'
 import { wikiInputFileItem } from './wikiInputFileItem'
 import { wikiInputSocial } from './wikiInputSocial'
+import { wikiInputTime } from './wikiInputTime'
 import { wikiList } from './wikiList'
 import { wikiListItem } from './wikiListItem'
 import { wikiNavigationItem } from './wikiNavigationItem'
@@ -124,6 +125,7 @@ import { wikiTableRecord } from './wikiTableRecord'
 import { wikiTableFlexRecord } from './wikiTableFlexRecord'
 import { wikiTableHeaderItem } from './wikiTableHeaderItem'
 import { wikiTableFlexHeaderItem } from './wikiTableFlexHeaderItem'
+import { wikiTimePicker } from './wikiTimePicker'
 import { wikiTooltip } from './wikiTooltip'
 import { wikiWindow } from './wikiWindow'
 
@@ -206,6 +208,7 @@ export const wiki: StorybookArgsToList = {
   ...wikiInputDate,
   ...wikiInputFileItem,
   ...wikiInputSocial,
+  ...wikiInputTime,
   ...wikiList,
   ...wikiListItem,
   ...wikiNavigationItem,
@@ -252,6 +255,7 @@ export const wiki: StorybookArgsToList = {
   ...wikiTableFlexRecord,
   ...wikiTableHeaderItem,
   ...wikiTableFlexHeaderItem,
+  ...wikiTimePicker,
   ...wikiTooltip,
   ...wikiWindow
 }

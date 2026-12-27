@@ -82,6 +82,7 @@ import { wikiDescriptionsInputPhone } from './wikiDescriptionsInputPhone'
 import { wikiDescriptionsInputPhoneDialCode } from './wikiDescriptionsInputPhoneDialCode'
 import { wikiDescriptionsInputSearch } from './wikiDescriptionsInputSearch'
 import { wikiDescriptionsInputSocial } from './wikiDescriptionsInputSocial'
+import { wikiDescriptionsInputTime } from './wikiDescriptionsInputTime'
 import { wikiDescriptionsLink } from './wikiDescriptionsLink'
 import { wikiDescriptionsList } from './wikiDescriptionsList'
 import { wikiDescriptionsListGroup } from './wikiDescriptionsListGroup'
@@ -146,6 +147,7 @@ import { wikiDescriptionsTextarea } from './wikiDescriptionsTextarea'
 import { wikiDescriptionsTextareaAutosize } from './wikiDescriptionsTextareaAutosize'
 import { wikiDescriptionsTextDescription } from './wikiDescriptionsTextDescription'
 import { wikiDescriptionsTextLabel } from './wikiDescriptionsTextLabel'
+import { wikiDescriptionsTimePicker } from './wikiDescriptionsTimePicker'
 import { wikiDescriptionsTooltip } from './wikiDescriptionsTooltip'
 import { wikiDescriptionsWindow } from './wikiDescriptionsWindow'
 
@@ -232,6 +234,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsInputPhoneDialCode,
   wikiDescriptionsInputSearch,
   wikiDescriptionsInputSocial,
+  wikiDescriptionsInputTime,
   wikiDescriptionsLink,
   wikiDescriptionsList,
   wikiDescriptionsListGroup,
@@ -296,6 +299,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsTextareaAutosize,
   wikiDescriptionsTextDescription,
   wikiDescriptionsTextLabel,
+  wikiDescriptionsTimePicker,
   wikiDescriptionsTooltip,
   wikiDescriptionsWindow
 ]

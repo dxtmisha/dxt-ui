@@ -113,6 +113,11 @@ export class TextInclude {
     return this.get('textCharacterWords')
   }
 
+  /** Clock text / Текст часов */
+  get clock(): string | undefined {
+    return this.get('textClock')
+  }
+
   /** Close text / Текст закрытия */
   get close(): string | undefined {
     return this.get('textClose')
@@ -173,6 +178,11 @@ export class TextInclude {
     return this.get('textEnterDate')
   }
 
+  /** Enter time text / Текст ввода времени */
+  get enterTime(): string | undefined {
+    return this.get('textEnterTime')
+  }
+
   /** Entries match text / Текст о несовпадении записей */
   get entriesMatch(): string | undefined {
     return this.get('textEntriesMatch')
@@ -191,6 +201,11 @@ export class TextInclude {
   /** Hide text / Текст скрытия */
   get hide(): string | undefined {
     return this.get('textHide')
+  }
+
+  /** Hour text / Текст часа */
+  get hour(): string | undefined {
+    return this.get('textHour')
   }
 
   /** Text for increasing value / Текст для увеличения значения */
@@ -231,6 +246,11 @@ export class TextInclude {
   /** Minimum text / Текст минимума */
   get min(): string | undefined {
     return this.get('textMin')
+  }
+
+  /** Minute text / Текст минут */
+  get minute(): string | undefined {
+    return this.get('textMinute')
   }
 
   /** More text / Текст "показать еще" */
@@ -333,6 +353,11 @@ export class TextInclude {
     return this.get('textSearch')
   }
 
+  /** Second text / Текст секунд */
+  get second(): string | undefined {
+    return this.get('textSecond')
+  }
+
   /** Select date text / Текст выбора даты */
   get selectDate(): string | undefined {
     return this.get('textSelectDate')
@@ -346,6 +371,11 @@ export class TextInclude {
   /** Select range text / Текст выбора диапазона дат */
   get selectRange(): string | undefined {
     return this.get('textSelectRange')
+  }
+
+  /** Select time text / Текст выбора времени */
+  get selectTime(): string | undefined {
+    return this.get('textSelectTime')
   }
 
   /** Select year text / Текст выбора года */

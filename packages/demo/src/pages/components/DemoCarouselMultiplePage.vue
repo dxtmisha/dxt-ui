@@ -17,6 +17,15 @@ import DemoFlex from '../../components/DemoFlex.vue'
 import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
+interface ProductCardDetail {
+  badge: string
+  category: string
+  title: string
+  rating: string
+  price: string
+  oldPrice?: string
+}
+
 const createSlides = (count: number, prefix: string = 'Card', seedOffset: number = 0): CarouselItemListItem[] => {
   return Array.from({ length: count }, (_item, index) => {
     const number = index + 1
@@ -45,6 +54,142 @@ const twelveSlides = createSlides(12, 'Stress', 260)
 const twoSlides = createSlides(2, 'Fit', 280)
 const emptySlides: CarouselItemListItem[] = []
 
+// 1b. Real-world E-Commerce Product Cards & Mixed Named-Slot Campaign Feed
+const productCards: (CarouselItemListItem & { detail: ProductCardDetail })[] = [
+  {
+    key: 'prod-1',
+    value: 'alpine-shell',
+    image: 'https://picsum.photos/800/600?random=401',
+    detail: {
+      badge: 'BESTSELLER',
+      category: 'Outerwear',
+      title: 'Alpine 3L Shell Jacket',
+      rating: '4.9 ★ (214)',
+      price: '$249',
+      oldPrice: '$320'
+    }
+  },
+  {
+    key: 'prod-2',
+    value: 'studio-anc',
+    image: 'https://picsum.photos/800/600?random=402',
+    detail: {
+      badge: '-30% OFF',
+      category: 'Audio',
+      title: 'Studio ANC Headphones',
+      rating: '4.8 ★ (168)',
+      price: '$189',
+      oldPrice: '$270'
+    }
+  },
+  {
+    key: 'prod-3',
+    value: 'carbon-tripod',
+    image: 'https://picsum.photos/800/600?random=403',
+    detail: {
+      badge: 'NEW DROP',
+      category: 'Photography',
+      title: 'Travel Carbon Tripod',
+      rating: '4.9 ★ (92)',
+      price: '$159'
+    }
+  },
+  {
+    key: 'prod-4',
+    value: 'desk-dock',
+    image: 'https://picsum.photos/800/600?random=404',
+    detail: {
+      badge: 'LIMITED',
+      category: 'Workspace',
+      title: 'Thunderbolt 4 Pro Dock',
+      rating: '4.7 ★ (131)',
+      price: '$219',
+      oldPrice: '$269'
+    }
+  },
+  {
+    key: 'prod-5',
+    value: 'trail-pack',
+    image: 'https://picsum.photos/800/600?random=405',
+    detail: {
+      badge: 'ECO LINE',
+      category: 'Bags',
+      title: 'Ultralight 28L Daypack',
+      rating: '4.8 ★ (84)',
+      price: '$129'
+    }
+  },
+  {
+    key: 'prod-6',
+    value: 'ceramic-mug',
+    image: 'https://picsum.photos/800/600?random=406',
+    detail: {
+      badge: 'TOP RATED',
+      category: 'Lifestyle',
+      title: 'Insulated Camp Tumbler',
+      rating: '5.0 ★ (305)',
+      price: '$38'
+    }
+  }
+]
+
+const mixedFeedSlides: CarouselItemListItem[] = [
+  { key: 'mix-flash', value: 'flash-deal', index: 'flash-deal' },
+  {
+    key: 'mix-photo-1',
+    value: 'lookbook-1',
+    image: 'https://picsum.photos/800/600?random=411',
+    imageAttrs: { alt: 'Editorial photo 1' }
+  },
+  {
+    key: 'mix-photo-2',
+    value: 'lookbook-2',
+    image: 'https://picsum.photos/800/600?random=412',
+    imageAttrs: { alt: 'Editorial photo 2' }
+  },
+  { key: 'mix-vip', value: 'vip-pass', index: 'vip-pass' },
+  {
+    key: 'mix-photo-3',
+    value: 'lookbook-3',
+    image: 'https://picsum.photos/800/600?random=413',
+    imageAttrs: { alt: 'Editorial photo 3' }
+  },
+  {
+    key: 'mix-photo-4',
+    value: 'lookbook-4',
+    image: 'https://picsum.photos/800/600?random=414',
+    imageAttrs: { alt: 'Editorial photo 4' }
+  }
+]
+
+const cartItems = ref<string[]>([])
+const savedItems = ref<string[]>([])
+const commerceAction = ref<string>('Click Add to Cart, Save, or Promo Copy')
+const copiedCode = ref<string>('')
+
+const addToCart = (title: string): void => {
+  cartItems.value = [...cartItems.value, title]
+  commerceAction.value = `Added to cart: ${title} (${cartItems.value.length})`
+  appendLog('cartAdd', { title, total: cartItems.value.length })
+}
+
+const toggleSaved = (key: string, title: string): void => {
+  if (savedItems.value.includes(key)) {
+    savedItems.value = savedItems.value.filter(entry => entry !== key)
+    commerceAction.value = `Removed from wishlist: ${title}`
+  } else {
+    savedItems.value = [...savedItems.value, key]
+    commerceAction.value = `Saved to wishlist: ${title}`
+  }
+  appendLog('wishlistToggle', { key, saved: savedItems.value.includes(key) })
+}
+
+const copyDealCode = (code: string): void => {
+  copiedCode.value = code
+  commerceAction.value = `Copied code: ${code}`
+  appendLog('promoCopy', { code })
+}
+
 const variableSlides: CarouselItemListItem[] = [
   { key: 'var-1', value: 'Compact', detail: { width: '180px', background: '#0f766e' } },
   { key: 'var-2', value: 'Wide Showcase Card', detail: { width: '340px', background: '#1e40af' } },
@@ -57,6 +202,7 @@ const variableSlides: CarouselItemListItem[] = [
 
 const arrowsPositions: NonNullable<CarouselMultipleProps['arrowsPosition']>[] = ['inside', 'outside', 'top', 'bottom']
 const paginationPositions: NonNullable<CarouselMultipleProps['paginationPosition']>[] = ['outside', 'inside', 'top']
+const paginationTypes = ['bullet', 'dot', 'line', 'fraction', 'progressbar'] as const
 const snapModes: NonNullable<CarouselMultipleProps['snap']>[] = ['mandatory', 'proximity', 'none']
 const snapAlignModes: NonNullable<CarouselMultipleProps['snapAlign']>[] = ['start', 'center', 'end', 'none']
 const alignModes: NonNullable<CarouselMultipleProps['align']>[] = ['stretch', 'start', 'center', 'end']
@@ -64,18 +210,15 @@ const paletteList: NonNullable<CarouselMultipleProps['palette']>[] = ['blue', 'e
 
 const { eventName, onEvent } = useDemoEvent()
 const eventLog = ref<string[]>([])
-const lastEventPayload = ref<string>('No events yet')
 
 const appendLog = (name: string, payload: unknown): void => {
   const serialized = JSON.stringify(payload)
   onEvent(name, payload)
-  lastEventPayload.value = serialized
-  eventLog.value = [`${name}: ${serialized}`, ...eventLog.value].slice(0, 14)
+  eventLog.value = [`${name}: ${serialized}`, ...eventLog.value].slice(0, 16)
 }
 
 const clearLog = (): void => {
   eventLog.value = []
-  lastEventPayload.value = 'No events yet'
 }
 
 // 1. Basic & reactive columns + v-model:selected
@@ -100,6 +243,42 @@ const handleStepChange = (selected: number): void => {
 const itemWidthValue = ref<string>('240px')
 const customGapValue = ref<number>(16)
 
+// 4b. Dynamic collection mutations (add / remove / shuffle / clear / reset)
+let dynamicSlideCounter = 8
+const dynamicSlides = ref<CarouselItemListItem[]>(createSlides(8, 'Dyn', 340))
+const selectedDynamic = ref<number>(1)
+
+const addDynamicSlide = (): void => {
+  dynamicSlideCounter += 1
+  dynamicSlides.value = [
+    ...dynamicSlides.value,
+    {
+      key: `dyn-${dynamicSlideCounter}`,
+      value: `dyn-${dynamicSlideCounter}`,
+      image: `https://picsum.photos/1200/700?random=${340 + dynamicSlideCounter}`,
+      imageAttrs: { alt: `Dynamic ${dynamicSlideCounter}` }
+    }
+  ]
+}
+
+const removeDynamicSlide = (): void => {
+  dynamicSlides.value = dynamicSlides.value.slice(0, -1)
+}
+
+const reverseDynamicSlides = (): void => {
+  dynamicSlides.value = [...dynamicSlides.value].reverse()
+}
+
+const clearDynamicSlides = (): void => {
+  dynamicSlides.value = []
+}
+
+const resetDynamicSlides = (): void => {
+  dynamicSlideCounter = 8
+  dynamicSlides.value = createSlides(8, 'Dyn', 340)
+  selectedDynamic.value = 1
+}
+
 // 5. Controls visibility & placement
 const arrowsPosition = ref<NonNullable<CarouselMultipleProps['arrowsPosition']>>('inside')
 const paginationPosition = ref<NonNullable<CarouselMultipleProps['paginationPosition']>>('outside')
@@ -111,6 +290,10 @@ const showAutoplayControl = ref<boolean>(true)
 const controlsLoop = ref<boolean>(false)
 const controlsAutoplay = ref<boolean>(false)
 
+// 5b. Pagination types (carouselPaginationAttrs)
+const selectedPaginationType = ref<typeof paginationTypes[number]>('bullet')
+const paginationDynamicMode = ref<boolean>(false)
+
 // 6. Snap, align, bleed & smooth
 const selectedSnap = ref<NonNullable<CarouselMultipleProps['snap']>>('mandatory')
 const selectedSnapAlign = ref<NonNullable<CarouselMultipleProps['snapAlign']>>('start')
@@ -118,6 +301,7 @@ const selectedSnapStop = ref<'normal' | 'always'>('normal')
 const selectedAlign = ref<NonNullable<CarouselMultipleProps['align']>>('stretch')
 const isBleed = ref<boolean>(false)
 const isSmooth = ref<boolean>(true)
+const alignHeights = [104, 184, 132, 160, 112, 176]
 
 // 7. Autoplay & loop
 const autoplayEnabled = ref<boolean>(false)
@@ -127,10 +311,17 @@ const pauseOnFocus = ref<boolean>(true)
 const pauseOnInteraction = ref<boolean>(false)
 const autoplayPlaying = ref<boolean>(false)
 
-// 8. Expose API & Event log
+// 10. Default slot state
+const selectedDefaultSlot = ref<number>(1)
+
+// 11. Expose API & Event log
 const exposeReference = ref<CarouselMultipleExpose | null>(null)
 const selectedExpose = ref<number>(1)
 const exposeStatus = ref<string>('Click any control to inspect exposed API')
+const clickableExposeSlides: CarouselItemListItem[] = createSlides(10, 'Click', 200).map(item => ({
+  ...item,
+  click: true
+}))
 
 const readExposeStatus = async (): Promise<void> => {
   await nextTick()
@@ -153,16 +344,16 @@ const callExpose = async (action: () => void): Promise<void> => {
   await readExposeStatus()
 }
 
-// 9. Accessibility
+// 12. Accessibility
 const a11yHideUnselected = ref<boolean>(true)
 const a11yControl = ref<boolean>(true)
 
-// 10. Palette, Dark Mode & RTL
+// 13. Palette, Dark Mode & RTL
 const selectedPalette = ref<NonNullable<CarouselMultipleProps['palette']>>('blue')
 const isDark = ref<boolean>(false)
 const isRtl = ref<boolean>(false)
 
-// 11. Boundaries & lifecycle
+// 14. Boundaries & lifecycle
 const isLifecycleMounted = ref<boolean>(true)
 const securitySlides: CarouselItemListItem[] = [
   { key: 'sec-1', detail: { title: '<img src=x onerror="alert(1)"> & ' + '<' + 'script>window.__xss=1<' + '/script>', background: '#0f766e' } },
@@ -196,13 +387,29 @@ const handleAutoplayChange = (playing: boolean): void => {
 const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
   appendLog('click', value ?? {})
 }
+
+const handleItemClickLite = (value: EventClickValue): void => {
+  appendLog('clickLite', value)
+}
 </script>
 
 <template>
   <D1Page label="CarouselMultiple">
     <DemoLinkBlack/>
 
-    <D1Section label="1. Basic Multi-Slide & v-model:selected">
+    <!-- 0. Minimal Uncontrolled Baseline -->
+    <D1Section label="0. Minimal Uncontrolled Default">
+      <DemoBox label="Default props (:list only, uncontrolled internal selection, default 3 columns)">
+        <D1CarouselMultiple
+          data-testid="cm-uncontrolled"
+          :list="eightSlides"
+          class="demo-carousel-multiple-page__frame--sm"
+        />
+      </DemoBox>
+    </D1Section>
+
+    <!-- 1. Basic Multi-Slide & Controlled v-model:selected -->
+    <D1Section label="1. Basic Multi-Slide & Controlled v-model:selected">
       <DemoBox label="Columns switcher & two-way binding (10 slides)">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
           <D1Button
@@ -241,6 +448,104 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
+    <!-- 1b. Real-World Commerce & Mixed Named-Slot Feed -->
+    <D1Section label="1b. Real-World Scenarios: Product Cards (#item) & Mixed Named Slots (#[item.index])">
+      <DemoBox label="E-Commerce Product Carousel (responsive itemWidth='280px', peek, drag, wheel, CTAs inside #item)">
+        <div class="demo-carousel-multiple-page__readout" data-testid="cm-commerce-readout">
+          <DemoValue label="Cart" :value="cartItems.length"/>
+          <DemoValue label="Saved" :value="savedItems.length"/>
+          <DemoValue label="Last Action" :value="commerceAction"/>
+        </div>
+        <D1CarouselMultiple
+          data-testid="cm-commerce-products"
+          :list="productCards"
+          item-width="280px"
+          peek
+          drag
+          wheel
+          arrows-position="outside"
+          class="demo-carousel-multiple-page__frame--auto"
+        >
+          <template #item="{ item }">
+            <article class="demo-carousel-multiple-page__product">
+              <div class="demo-carousel-multiple-page__product-media">
+                <img :src="String(item.image)" :alt="String(item.detail?.title ?? '')">
+                <span class="demo-carousel-multiple-page__product-badge">{{ item.detail?.badge }}</span>
+              </div>
+              <div class="demo-carousel-multiple-page__product-body">
+                <span class="demo-carousel-multiple-page__product-cat">{{ item.detail?.category }}</span>
+                <h3 class="demo-carousel-multiple-page__product-title">{{ item.detail?.title }}</h3>
+                <span class="demo-carousel-multiple-page__product-rating">{{ item.detail?.rating }}</span>
+                <div class="demo-carousel-multiple-page__product-price-row">
+                  <strong>{{ item.detail?.price }}</strong>
+                  <span v-if="item.detail?.oldPrice" class="demo-carousel-multiple-page__product-old">{{ item.detail?.oldPrice }}</span>
+                </div>
+                <DemoFlex class="demo-carousel-multiple-page__product-actions">
+                  <D1Button
+                    label="Add to Cart"
+                    primary
+                    size="xs"
+                    icon="shopping_cart"
+                    @click.stop="addToCart(String(item.detail?.title ?? ''))"
+                  />
+                  <D1Button
+                    :label="savedItems.includes(String(item.key)) ? 'Saved' : 'Save'"
+                    outline
+                    size="xs"
+                    :icon="savedItems.includes(String(item.key)) ? 'favorite' : 'favorite_border'"
+                    @click.stop="toggleSaved(String(item.key), String(item.detail?.title ?? ''))"
+                  />
+                </DemoFlex>
+              </div>
+            </article>
+          </template>
+        </D1CarouselMultiple>
+      </DemoBox>
+
+      <DemoBox label="Mixed Feed: Named Slots (#flash-deal, #vip-pass) + Plain Photo Fallback (itemWidth='280px', drag + peek)">
+        <D1CarouselMultiple
+          data-testid="cm-commerce-feed"
+          :list="mixedFeedSlides"
+          item-width="280px"
+          peek
+          drag
+          class="demo-carousel-multiple-page__frame--md"
+        >
+          <template #flash-deal>
+            <div class="demo-carousel-multiple-page__promo-tile demo-carousel-multiple-page__promo-tile--blue">
+              <span class="demo-carousel-multiple-page__promo-pill">FLASH DEAL</span>
+              <h3>Save 25% on Bundles</h3>
+              <p>Use code at checkout before midnight.</p>
+              <D1Button
+                :label="copiedCode === 'MULTI25' ? 'Copied: MULTI25' : 'Code: MULTI25'"
+                palette="white"
+                outline
+                size="xs"
+                icon="content_copy"
+                @click.stop="copyDealCode('MULTI25')"
+              />
+            </div>
+          </template>
+          <template #vip-pass>
+            <div class="demo-carousel-multiple-page__promo-tile demo-carousel-multiple-page__promo-tile--violet">
+              <span class="demo-carousel-multiple-page__promo-pill">MEMBERS CLUB</span>
+              <h3>Free Express Shipping</h3>
+              <p>Join free for early drops &amp; 2× rewards.</p>
+              <D1Button
+                label="Join Club"
+                palette="white"
+                outline
+                size="xs"
+                icon-trailing="arrow_forward"
+                @click.stop="commerceAction = 'Joined Members Club'"
+              />
+            </div>
+          </template>
+        </D1CarouselMultiple>
+      </DemoBox>
+    </D1Section>
+
+    <!-- 2. Conditional Peek -->
     <D1Section label="2. Conditional Peek">
       <DemoBox label="Overflow (8 slides / columns=3) vs Fitting (dynamic threshold)">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
@@ -278,6 +583,7 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
+    <!-- 3. Step Modes -->
     <D1Section label="3. Step Modes (number, 'page', 'overlap')">
       <DemoBox label="columns=4, 10 slides (compare 1→5 page vs 1→4 overlap vs numeric auto-cap)">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
@@ -311,6 +617,7 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
+    <!-- 4. Responsive itemWidth, Gap & Natural itemAuto -->
     <D1Section label="4. Responsive itemWidth, Gap & Natural itemAuto">
       <DemoBox label="itemWidth auto-columns + gap override">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
@@ -364,7 +671,33 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
-    <D1Section label="5. Controls Visibility & Placement">
+    <!-- 4b. Dynamic Collection Mutations -->
+    <D1Section label="4b. Dynamic Collection Mutations (Add / Remove / Reverse / Clear)">
+      <DemoBox label="Live list mutations testing --peek threshold, selected clamping, and hideArrowsIfFit">
+        <DemoFlex class="demo-carousel-multiple-page__toolbar">
+          <D1Button size="sm" label="+ Add Slide" data-testid="cm-dyn-add" @click="addDynamicSlide"/>
+          <D1Button size="sm" secondary label="- Remove Last" data-testid="cm-dyn-remove" @click="removeDynamicSlide"/>
+          <D1Button size="sm" outline label="Reverse" data-testid="cm-dyn-reverse" @click="reverseDynamicSlides"/>
+          <D1Button size="sm" outline label="Clear (0)" data-testid="cm-dyn-clear" @click="clearDynamicSlides"/>
+          <D1Button size="sm" outline label="Reset (8)" data-testid="cm-dyn-reset" @click="resetDynamicSlides"/>
+        </DemoFlex>
+        <div class="demo-carousel-multiple-page__readout" data-testid="cm-dyn-readout">
+          <DemoValue label="items" :value="dynamicSlides.length"/>
+          <DemoValue label="selected" :value="selectedDynamic"/>
+        </div>
+        <D1CarouselMultiple
+          data-testid="cm-dynamic-list"
+          v-model:selected="selectedDynamic"
+          :list="dynamicSlides"
+          :columns="3"
+          peek
+          class="demo-carousel-multiple-page__frame--sm"
+        />
+      </DemoBox>
+    </D1Section>
+
+    <!-- 5. Controls Visibility, Placement, Pagination Types & Custom Config -->
+    <D1Section label="5. Controls Visibility, Placement, Pagination Types & Custom Config">
       <DemoBox label="Interactive positions & visibility toggles">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
           <D1Button
@@ -412,10 +745,62 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
           class="demo-carousel-multiple-page__frame--md"
         />
       </DemoBox>
+
+      <DemoBox label="Pagination Types (carouselPaginationAttrs: bullet, dot, line, fraction, progressbar, dynamic)">
+        <DemoFlex class="demo-carousel-multiple-page__toolbar">
+          <D1Button
+            v-for="type in paginationTypes"
+            :key="type"
+            :data-testid="`cm-pag-type-${type}`"
+            size="sm"
+            :primary="selectedPaginationType === type"
+            :secondary="selectedPaginationType !== type"
+            :label="type"
+            @click="selectedPaginationType = type"
+          />
+          <D1Switch v-model="paginationDynamicMode" label="dynamic (visible=5)" data-testid="cm-pag-dynamic"/>
+        </DemoFlex>
+        <D1CarouselMultiple
+          data-testid="cm-pagination-types"
+          :list="twelveSlides"
+          :columns="3"
+          :carousel-pagination-attrs="{ type: selectedPaginationType, dynamic: paginationDynamicMode, visible: 5 }"
+          class="demo-carousel-multiple-page__frame--sm"
+        />
+      </DemoBox>
+
+      <DemoBox label="Custom Icons, Forwarded Attrs, Localized Texts & Semantic tag='section'">
+        <D1CarouselMultiple
+          data-testid="cm-custom-config"
+          :list="eightSlides"
+          :columns="3"
+          tag="section"
+          aria-label="Featured showcase gallery"
+          text-carousel="Featured gallery"
+          text-previous="Backward"
+          text-next="Forward"
+          text-play="Resume"
+          text-pause="Hold"
+          text-pagination="Gallery pages"
+          text-slide="Gallery item [index]"
+          icon-arrow-left="arrow_back"
+          icon-arrow-right="arrow_forward"
+          icon-play="play_circle"
+          icon-pause="pause_circle"
+          :autoplay="6000"
+          loop
+          :button-previous-attrs="{ 'data-custom': 'prev-btn' }"
+          :button-next-attrs="{ 'data-custom': 'next-btn' }"
+          :button-autoplay-attrs="{ 'data-custom': 'autoplay-btn' }"
+          :carousel-item-attrs="{ 'data-custom-item': 'yes' }"
+          class="demo-carousel-multiple-page__frame--sm"
+        />
+      </DemoBox>
     </D1Section>
 
+    <!-- 6. Snap, Align, Bleed & Smooth -->
     <D1Section label="6. Snap, Align, Bleed & Smooth">
-      <DemoBox label="CSS Scroll Snap controls">
+      <DemoBox label="CSS Scroll Snap controls & variable-height alignment">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
           <D1Button v-for="mode in snapModes" :key="mode" size="sm" :primary="selectedSnap === mode" :secondary="selectedSnap !== mode" :label="`snap: ${mode}`" @click="selectedSnap = mode"/>
           <D1Button v-for="mode in snapAlignModes" :key="`sa-${mode}`" size="sm" outline :label="`snapAlign: ${mode}`" @click="selectedSnapAlign = mode"/>
@@ -426,7 +811,6 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
         </DemoFlex>
         <D1CarouselMultiple
           data-testid="cm-snap"
-          :list="eightSlides"
           :columns="3"
           :snap="selectedSnap"
           :snap-align="selectedSnapAlign"
@@ -434,11 +818,22 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
           :align="selectedAlign"
           :bleed="isBleed"
           :smooth="isSmooth"
-          class="demo-carousel-multiple-page__frame--md"
-        />
+          class="demo-carousel-multiple-page__frame--auto"
+        >
+          <D1CarouselItem v-for="(heightValue, index) in alignHeights" :key="index" :slide="index + 1" :total="alignHeights.length">
+            <div
+              class="demo-carousel-multiple-page__card demo-carousel-multiple-page__card--padded"
+              :style="{ minHeight: `${heightValue}px`, backgroundColor: index % 2 === 0 ? '#1e40af' : '#0f766e' }"
+            >
+              <strong>Slide {{ index + 1 }}</strong>
+              <span>{{ heightValue }}px</span>
+            </div>
+          </D1CarouselItem>
+        </D1CarouselMultiple>
       </DemoBox>
     </D1Section>
 
+    <!-- 7. Vertical Multi-Slide -->
     <D1Section label="7. Vertical Multi-Slide">
       <DemoBox label="vertical + columns=2 + peek">
         <D1CarouselMultiple
@@ -453,6 +848,7 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
+    <!-- 8. Autoplay & Loop -->
     <D1Section label="8. Autoplay & Loop">
       <DemoBox label="Autoplay with pauseOnHover / pauseOnFocus / pauseOnInteraction">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
@@ -480,6 +876,7 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
+    <!-- 9. Desktop Drag & Horizontal Wheel -->
     <D1Section label="9. Desktop Drag & Horizontal Wheel">
       <DemoBox label="drag + wheel enabled">
         <D1CarouselMultiple
@@ -494,13 +891,42 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
-    <D1Section label="10. Custom Slots">
-      <DemoBox label="#item, #previous, #next, #pagination">
+    <!-- 10. Custom Slots -->
+    <D1Section label="10. Custom Slots (#default, #item, #[item.index], #previous, #next, #autoplay, #pagination)">
+      <DemoBox label="#default scoped slot exposing selected / total / visible / isStart / isEnd / set / next / previous">
+        <D1CarouselMultiple
+          data-testid="cm-default-slot"
+          v-model:selected="selectedDefaultSlot"
+          :columns="3"
+          arrows-position="outside"
+          class="demo-carousel-multiple-page__frame--auto"
+        >
+          <template #default="{ selected, total, visible, isStart, isEnd }">
+            <D1CarouselItem
+              v-for="slideNumber in 6"
+              :key="slideNumber"
+              :slide="slideNumber"
+              :total="total"
+              :selected="selected === slideNumber"
+            >
+              <div class="demo-carousel-multiple-page__card" style="width: 100%; background-color: #334155;">
+                <strong>#default Slide {{ slideNumber }}</strong>
+                <span>sel={{ selected }} / {{ total }} (vis={{ visible }})</span>
+                <span>start={{ isStart }} end={{ isEnd }}</span>
+              </div>
+            </D1CarouselItem>
+          </template>
+        </D1CarouselMultiple>
+      </DemoBox>
+
+      <DemoBox label="#item, #previous, #next, #autoplay, #pagination">
         <D1CarouselMultiple
           data-testid="cm-slots"
           :list="sixSlides"
           :columns="3"
           arrows-position="bottom"
+          :autoplay="6000"
+          loop
         >
           <template #item="{ index, selected }">
             <div class="demo-carousel-multiple-page__card" style="width: 100%; background-color: #1e40af;">
@@ -510,6 +936,9 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
           </template>
           <template #previous="{ disabled, onClick }">
             <D1Button size="sm" outline :disabled="disabled" label="Prev batch" data-testid="cm-slot-prev" @click="onClick"/>
+          </template>
+          <template #autoplay="{ playing, onClick }">
+            <D1Button size="sm" secondary :label="playing ? 'Stop Auto' : 'Start Auto'" data-testid="cm-slot-autoplay" @click="onClick"/>
           </template>
           <template #next="{ disabled, onClick }">
             <D1Button size="sm" outline :disabled="disabled" label="Next batch" data-testid="cm-slot-next" @click="onClick"/>
@@ -530,6 +959,7 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
           </template>
         </D1CarouselMultiple>
       </DemoBox>
+
       <DemoBox label="Named slide slots by list item.index (#promo, #cta) with default photo fallback">
         <D1CarouselMultiple
           data-testid="cm-named-slots"
@@ -554,14 +984,19 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
+    <!-- 11. Imperative Expose API & Live Event Log -->
     <D1Section label="11. Imperative Expose API & Event Log">
-      <DemoBox label="Expose controls & live event log">
+      <DemoBox label="All expose methods (previous/next/first/last/set/play/pause/toggleAutoplay/update) & live events">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
           <D1Button size="sm" label="previous()" data-testid="cm-expose-prev" @click="callExpose(() => exposeReference?.previous())"/>
           <D1Button size="sm" label="next()" data-testid="cm-expose-next" @click="callExpose(() => exposeReference?.next())"/>
           <D1Button size="sm" label="first()" data-testid="cm-expose-first" @click="callExpose(() => exposeReference?.first())"/>
           <D1Button size="sm" label="last()" data-testid="cm-expose-last" @click="callExpose(() => exposeReference?.last())"/>
           <D1Button size="sm" label="set(4)" data-testid="cm-expose-set4" @click="callExpose(() => exposeReference?.set(4))"/>
+          <D1Button size="sm" secondary label="set(4, 'instant')" data-testid="cm-expose-set4-instant" @click="callExpose(() => exposeReference?.set(4, 'instant'))"/>
+          <D1Button size="sm" outline label="play()" data-testid="cm-expose-play" @click="callExpose(() => exposeReference?.play())"/>
+          <D1Button size="sm" outline label="pause()" data-testid="cm-expose-pause" @click="callExpose(() => exposeReference?.pause())"/>
+          <D1Button size="sm" outline label="toggleAutoplay()" data-testid="cm-expose-toggle" @click="callExpose(() => exposeReference?.toggleAutoplay())"/>
           <D1Button size="sm" outline label="update()" @click="callExpose(() => exposeReference?.update())"/>
           <D1Button size="sm" outline label="Clear log" @click="clearLog"/>
         </DemoFlex>
@@ -573,14 +1008,18 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
           ref="exposeReference"
           data-testid="cm-expose"
           v-model:selected="selectedExpose"
-          :list="tenSlides"
+          :list="clickableExposeSlides"
           :columns="3"
           step="page"
+          :autoplay="5000"
           class="demo-carousel-multiple-page__frame--md"
           @change="handleChange"
           @scroll="handleScroll"
           @reach-start="handleReachStart"
           @reach-end="handleReachEnd"
+          @autoplay-change="handleAutoplayChange"
+          @click="handleItemClick"
+          @click-lite="handleItemClickLite"
         />
         <div class="demo-carousel-multiple-page__log" tabindex="0" aria-label="CarouselMultiple event log" data-testid="cm-event-log">
           <div v-if="eventLog.length === 0" class="demo-carousel-multiple-page__log-empty">
@@ -593,6 +1032,7 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
+    <!-- 12. Accessibility -->
     <D1Section label="12. Accessibility (hideUnselected & control=false)">
       <DemoBox label="Keyboard & ARIA controls">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
@@ -624,6 +1064,7 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
+    <!-- 13. D1 Palettes, Dark Mode & RTL -->
     <D1Section label="13. D1 Palettes, Dark Mode & RTL">
       <DemoBox label="Theme & direction switching">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
@@ -656,6 +1097,7 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
       </DemoBox>
     </D1Section>
 
+    <!-- 14. Boundaries, XSS/Unicode & Lifecycle -->
     <D1Section label="14. Boundaries, XSS/Unicode & Lifecycle">
       <DemoBox label="Empty (0), fitting (2 / 3 cols), 12 slides, XSS/Unicode, mount toggle">
         <div class="demo-carousel-multiple-page__grid">
@@ -761,6 +1203,141 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
     &--padded {
       padding: 16px 52px;
     }
+  }
+
+  &__product {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    background: #ffffff;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  &__product-media {
+    position: relative;
+    width: 100%;
+    height: 170px;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  &__product-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.84);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  &__product-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    flex: 1;
+  }
+
+  &__product-cat {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #475569;
+  }
+
+  &__product-title {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  &__product-rating {
+    font-size: 12px;
+    color: #334155;
+  }
+
+  &__product-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 18px;
+    color: #0f172a;
+  }
+
+  &__product-old {
+    font-size: 13px;
+    text-decoration: line-through;
+    color: #64748b;
+  }
+
+  &__product-actions {
+    margin-top: auto;
+    padding-top: 6px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__promo-tile {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 20px 52px;
+    border-radius: 12px;
+    color: #ffffff;
+
+    h3 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: rgba(248, 250, 252, 0.92);
+    }
+
+    &--blue {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+    }
+
+    &--violet {
+      background: linear-gradient(135deg, #6d28d9 0%, #4c1d95 100%);
+    }
+  }
+
+  &__promo-pill {
+    display: inline-flex;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
   }
 
   &__wrap {

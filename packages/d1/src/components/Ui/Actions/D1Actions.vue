@@ -50,6 +50,16 @@ const design = new ActionsDesign(
     styles: stylesToken,
     components: {
       button: D1Button
+    },
+    compMod: {
+      cancel: {
+        text: true,
+        size: 'sm'
+      },
+      confirm: {
+        primary: true,
+        size: 'sm'
+      }
     }
   }
 )
