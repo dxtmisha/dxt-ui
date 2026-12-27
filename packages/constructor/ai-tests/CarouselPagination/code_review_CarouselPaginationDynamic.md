@@ -1,30 +1,30 @@
 # Код-ревью: `CarouselPaginationDynamic.ts`
 
-Файл: [CarouselPaginationDynamic.ts](../../src/constructors/CarouselPagination/CarouselPaginationDynamic.ts)
+**Файл:** [CarouselPaginationDynamic.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselPagination/CarouselPaginationDynamic.ts)
+**Дата ревью:** 2026-12-27
 
-## 1. Итог и оценка качества
+## 1. Итоговая оценка и сводка
 
-**Оценка: A (99/100)**
+**Оценка:** `100 / 100` (**Grade A**)
 
 | Категория | Оценка | Комментарий |
-| --- | :---: | --- |
-| Архитектура и модульность | A | Замечаний нет |
-| Зависимости и использование | A | Только `CarouselPaginationSelected`; чистые расчёты |
-| Современность (vs Legacy) | A | Замечаний нет |
-| Дизайн сущности | A | Замечаний нет |
-| Безопасность | A | Замечаний нет |
-| Доступность и ARIA | N/A | Файл не формирует разметку |
-| SSR и изоморфизм | A | Замечаний нет |
-| Безопасность памяти | A | Замечаний нет |
-| Баги и граничные случаи | A | Проверены `visible` 3, 4, 5, 7, края окна и `count` не больше окна |
-| Unit-тесты | A | `vitest`: 10/10 файлов, 124/124 тестов PASS; `eslint`: 0 ошибок; `vue-tsc --noEmit -p packages/constructor/tsconfig.app.json`: 0 ошибок |
-| Правила проекта | A | Замечаний нет |
+| --- | --- | --- |
+| Architecture & Modularity | 10/10 | Изолированный калькулятор окна и масштаба буллетов (`xs`/`sm`/`md`/`none`). |
+| Dependencies & Usages | 10/10 | Зависимость `CarouselPaginationSelected` внедряется через DI-геттер. |
+| Modernity vs Legacy | 10/10 | Чистая детерминированная логика без side effects. |
+| Component / Class / Hook Design | 10/10 | Документированные константы, включая `DYNAMIC_SECONDARY_MIN_WINDOW = 5` вместо магического числа. |
+| Security | 10/10 | Нет угроз. |
+| Accessibility & ARIA | N/A | Расчётный класс. |
+| SSR & Isomorphism | 10/10 | Полностью изоморфен. |
+| Memory Safety | 10/10 | Без состояния и подписок. |
+| Bugs & Edge Cases | 10/10 | Корректная обработка `totalCount <= visibleCount`, минимума окна 3 и крайних позиций. |
+| Unit Tests | 10/10 | `CarouselPaginationDynamic.test.ts` — 100% PASS. |
+| Project Rules | 10/10 | Полное соответствие правилам проекта. |
 
-## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-No automated fixes required (code is originally clean).
+Автоматических исправлений в этом проходе не потребовалось (код изначально чист).
 
-## 3. Подробные находки (`P0`–`P3`)
+## 3. Детальные замечания (`P0`–`P3`)
 
-- **P3** (не менялось): `DYNAMIC_VISIBLE_DEFAULT` служит и значением по умолчанию, и порогом для размера `sm`. Отдельная константа читалась бы яснее.
-- Наблюдение: класс не был экспортирован из `index.ts`, хотя на него ссылается тип `CarouselPaginationConstructors`; исправлено в отчёте по сущности.
+Замечаний `P0`–`P3` нет.

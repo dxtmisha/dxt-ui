@@ -8,7 +8,6 @@ import {
   useCmsPasswordResetForm
 } from '../../../composables/useCmsPasswordResetForm'
 import { useCmsPasswordResetFormElements } from '../../../composables/useCmsPasswordResetFormElements'
-import { useCmsPasswordResetFormErrors } from '../../../composables/useCmsPasswordResetFormErrors'
 import { useCmsPasswordResetFormStepConfirm } from '../../../composables/useCmsPasswordResetFormStepConfirm'
 import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetFormValues'
 
@@ -16,11 +15,7 @@ import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
 import CmsPasswordResetFormSubmitButton from './CmsPasswordResetFormSubmitButton.vue'
 
-import {
-  CmsPasswordResetFormErrorKey,
-  CmsPasswordResetFormField,
-  CmsPasswordResetFormStep
-} from '../../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormField } from '../../../types/cmsPasswordResetFormTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormStepConfirm'
@@ -32,38 +27,23 @@ const emit = defineEmits<{
 }>()
 
 const { passwordResetFormLoading } = useCmsPasswordResetForm()
-const { setPasswordResetFormElement } = useCmsPasswordResetFormElements()
+const { bindPasswordResetFormElement } = useCmsPasswordResetFormElements()
 const {
   passwordResetFormPassword,
   passwordResetFormPasswordConfirm,
   updatePasswordResetFormPassword,
   updatePasswordResetFormPasswordConfirm
 } = useCmsPasswordResetFormValues()
-const { passwordResetFormError } = useCmsPasswordResetFormErrors()
 const { submitPasswordResetFormStepConfirm } = useCmsPasswordResetFormStepConfirm()
 
-/** Reactive translations for confirm step labels, validation, and errors / Реактивные переводы подписей, валидации и ошибок шага подтверждения */
+/** Reactive translations for confirm step labels and validation / Реактивные переводы подписей и валидации шага подтверждения */
 const translate = useTranslateRef([
   'cms-password_reset-new_password',
   'cms-password_reset-confirm_password',
   'cms-password_reset-submit_confirm',
   'cms-password_reset-error_password_length',
-  'cms-password_reset-error_password_mismatch',
-  'cms-password_reset-error_confirm'
+  'cms-password_reset-error_password_mismatch'
 ] as const)
-
-/** Localized error message for the confirm step / Локализованный текст ошибки шага подтверждения */
-const errorLabel = computed(() => {
-  if (passwordResetFormError.value === CmsPasswordResetFormErrorKey.passwordMismatch) {
-    return translate.value['cms-password_reset-error_password_mismatch']
-  }
-
-  if (passwordResetFormError.value === CmsPasswordResetFormErrorKey.confirm) {
-    return translate.value['cms-password_reset-error_confirm']
-  }
-
-  return ''
-})
 
 /** Validation messages for the new password input / Сообщения валидации для поля нового пароля */
 const passwordValidationCode = computed(() => ({
@@ -79,33 +59,11 @@ const passwordMatchConfig = computed(() => ({
   validationMessage: translate.value['cms-password_reset-error_password_mismatch']
 }))
 
-/**
- * Registers or clears the mounted new password input outlet.
- *
- * Регистрирует или очищает ссылку на смонтированное поле нового пароля.
- * @param target Mounted outlet instance or null / Экземпляр outlet или null
- */
-const setPasswordElement = (target: unknown): void => {
-  setPasswordResetFormElement(
-    CmsPasswordResetFormStep.confirm,
-    CmsPasswordResetFormField.password,
-    target
-  )
-}
+/** Ref callback for the mounted new password input outlet / Ref-колбэк для смонтированного поля нового пароля */
+const setPasswordElement = bindPasswordResetFormElement(CmsPasswordResetFormField.password)
 
-/**
- * Registers or clears the mounted confirm password input outlet.
- *
- * Регистрирует или очищает ссылку на смонтированное поле подтверждения пароля.
- * @param target Mounted outlet instance or null / Экземпляр outlet или null
- */
-const setPasswordConfirmElement = (target: unknown): void => {
-  setPasswordResetFormElement(
-    CmsPasswordResetFormStep.confirm,
-    CmsPasswordResetFormField.passwordConfirm,
-    target
-  )
-}
+/** Ref callback for the mounted confirm password input outlet / Ref-колбэк для смонтированного поля подтверждения пароля */
+const setPasswordConfirmElement = bindPasswordResetFormElement(CmsPasswordResetFormField.passwordConfirm)
 
 /**
  * Submits the new password and notifies the parent form on success.
@@ -159,7 +117,7 @@ const onSubmit = async (): Promise<void> => {
       @update:model-value="updatePasswordResetFormPasswordConfirm"
     />
 
-    <CmsPasswordResetFormError :label="errorLabel" />
+    <CmsPasswordResetFormError />
 
     <CmsComponentOutlet
       name="actions-block"

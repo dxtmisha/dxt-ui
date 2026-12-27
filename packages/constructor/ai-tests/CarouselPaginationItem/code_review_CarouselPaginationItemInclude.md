@@ -1,29 +1,30 @@
 # Код-ревью: `CarouselPaginationItemInclude.ts`
 
-Файл: [CarouselPaginationItemInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselPaginationItem/CarouselPaginationItemInclude.ts) (118 строк)
+**Файл:** [CarouselPaginationItemInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselPaginationItem/CarouselPaginationItemInclude.ts)
+**Дата ревью:** 2026-12-27
 
-## 1. Итог и оценка качества
+## 1. Итоговая оценка и сводка
 
-**Оценка: A (100/100)**
+**Оценка:** `100 / 100` (**Grade A**)
 
 | Категория | Оценка | Комментарий |
-| --- | :---: | --- |
-| Архитектура и модульность | A | Наследует `ComponentIncludeAbstract`, инкапсулирует рендер одного элемента и списка |
-| Зависимости и использование | A | Использует `mergeProps`, `getObjectNoUndefined`, `this.naming.getSubClass('item')` |
-| Современность (vs Legacy) | A | Arrow-свойства `renderItem` / `renderList`, `readonly CarouselPaginationItemData[]` |
-| Дизайн класса | A | `hasInitElement = false` исключает перезапись общего `ref` элементами списка; ключ `carouselPaginationItem-${item.value}` уникален и не зависит от индекса |
-| Безопасность | A | Нет небезопасных преобразований или мутаций входного массива |
-| Доступность и ARIA | A | Корректный порядок `mergeProps`: `this.binds.value` → `attrs` (без `undefined`) → `{ value, selected, scale }` |
-| SSR и изоморфизм | A | Полностью безопасно при отсутствии `components` и в Node SSR |
-| Безопасность памяти | A | Нет подписок, таймеров или кэшей |
-| Баги и граничные случаи | A | Пустой список и отсутствие `components` возвращают `[]`; `value: 0` и `attrs` с `undefined` обрабатываются без потерь |
-| Unit-тесты | A | `CarouselPaginationItemInclude.test.ts` (3 теста) — все PASS |
-| Правила проекта | A | Двуязычный JSDoc/TSDoc, без `any`, без сокращений |
+| --- | --- | --- |
+| Architecture & Modularity | 10/10 | Подкласс `ComponentIncludeAbstract`, инкапсулирует рендер `CarouselPaginationItem`. |
+| Dependencies & Usages | 10/10 | Используется в `CarouselPaginationDesign`. |
+| Modernity vs Legacy | 10/10 | `mergeProps` + `getObjectNoUndefined`. |
+| Component / Class / Hook Design | 10/10 | `hasInitElement = false`, стабильные ключи `carouselPaginationItem-${item.value}`. |
+| Security | 10/10 | Нет опасных конструкций. |
+| Accessibility & ARIA | 10/10 | Пробрасывает `aria-setsize` и `aria-posinset` (через `getObjectNoUndefined`, поэтому атрибуты присутствуют только в динамическом окне). |
+| SSR & Isomorphism | 10/10 | Полностью изоморфен. |
+| Memory Safety | 10/10 | Без побочных ресурсов. |
+| Bugs & Edge Cases | 10/10 | Безопасно обрабатывает пустой список и отсутствие `components`. |
+| Unit Tests | 10/10 | Покрыто `CarouselPaginationItemInclude.test.ts` и `CarouselPagination.test.ts`. |
+| Project Rules | 10/10 | Полное соответствие правилам проекта. |
 
-## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-No automated fixes required (code is originally clean).
+Автоматических исправлений не потребовалось (код изначально чист).
 
-## 3. Подробные находки (`P0`–`P3`)
+## 3. Детальные замечания (`P0`–`P3`)
 
-Замечаний не обнаружено.
+Замечаний `P0`–`P3` нет.

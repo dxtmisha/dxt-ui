@@ -48,11 +48,13 @@ describe('ChartLegend (Integration)', () => {
     cleanups.push(() => app.unmount())
     await nextTick()
 
-    const items = host.querySelectorAll('li[role="listitem"]')
-    expect(items).toHaveLength(2)
-    expect(items[0].classList.contains('d1-palette--indigo')).toBe(true)
+    const listItems = host.querySelectorAll('li[role="listitem"]')
+    const buttons = host.querySelectorAll('button.d1-chartLegend__item[type="button"]')
+    expect(listItems).toHaveLength(2)
+    expect(buttons).toHaveLength(2)
+    expect(listItems[0].classList.contains('d1-palette--indigo')).toBe(true)
 
-    ;(items[1] as HTMLElement).click()
+    ;(buttons[1] as HTMLButtonElement).click()
     expect(emits).toHaveBeenCalledWith('select', props.items?.[1])
   })
 })

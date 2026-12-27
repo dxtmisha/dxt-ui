@@ -177,6 +177,7 @@ export class CarouselPagination extends DesignLogicAbstract<
         total > 0 ? 1 : 0,
         total
       ),
+      ...(total > 0 ? { 'aria-valuetext': this.i('items').fractionText } : {}),
       ...AriaStaticInclude.label(this.i('text').pagination)
     }
   }
@@ -201,9 +202,7 @@ export class CarouselPagination extends DesignLogicAbstract<
    * @returns class dictionary / словарь классов
    */
   get classes(): ConstrClassObject {
-    return {
-      [this.naming.getStatusClass('hide')]: this.i('items').isHide()
-    }
+    return {}
   }
 
   /**

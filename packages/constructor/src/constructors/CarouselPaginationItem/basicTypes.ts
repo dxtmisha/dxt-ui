@@ -26,6 +26,10 @@ export type CarouselPaginationItemData = {
   selected: boolean
   /** Scale variant for dynamic bullets / Вариант масштаба для динамических буллетов */
   scale: CarouselPaginationItemScale
+  /** Total count of items in the full set for dynamic window ARIA semantics / Общее число элементов в полном наборе для ARIA в динамическом режиме */
+  setsize?: number
+  /** 1-based position in the full set for dynamic window ARIA semantics / Позиция элемента в полном наборе (с 1) для ARIA в динамическом режиме */
+  posinset?: number
 }
 
 /**

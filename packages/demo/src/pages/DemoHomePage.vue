@@ -33,14 +33,26 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="BulletItem" name="component-bullet-item"/>
         <DemoLink label="Button" name="component-button"/>
         <DemoLink label="ButtonGroup" name="component-button-group"/>
+        <DemoLink label="Calendar" name="component-calendar"/>
+        <DemoLink label="CalendarItem" name="component-calendar-item"/>
+        <DemoLink label="CalendarMultiple" name="component-calendar-multiple"/>
+        <DemoLink label="CalendarSelect" name="component-calendar-select"/>
+        <DemoLink label="CalendarWeekdays" name="component-calendar-weekdays"/>
         <DemoLink label="Carousel" name="component-carousel"/>
         <DemoLink label="CarouselItem" name="component-carousel-item"/>
+        <DemoLink label="CarouselMultiple" name="component-carousel-multiple"/>
         <DemoLink label="CarouselPagination" name="component-carousel-pagination"/>
         <DemoLink label="CarouselPaginationItem" name="component-carousel-pagination-item"/>
         <DemoLink label="Cell" name="component-cell"/>
         <DemoLink label="Chart" name="component-chart"/>
+        <DemoLink label="ChartAxis" name="component-chart-axis"/>
         <DemoLink label="ChartBarSimple" name="component-chart-bar-simple"/>
         <DemoLink label="ChartGrid" name="component-chart-grid"/>
+        <DemoLink label="ChartLegend" name="component-chart-legend"/>
+        <DemoLink label="ChartReferenceLine" name="component-chart-reference-line"/>
+        <DemoLink label="ChartSeriesBar" name="component-chart-series-bar"/>
+        <DemoLink label="ChartSeriesLine" name="component-chart-series-line"/>
+        <DemoLink label="ChartTooltip" name="component-chart-tooltip"/>
         <DemoLink label="Checkbox" name="component-checkbox"/>
         <DemoLink label="Chip" name="component-chip"/>
         <DemoLink label="ChipGroup" name="component-chip-group"/>
@@ -53,6 +65,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="ComponentOutlet" name="component-component-outlet"/>
         <DemoLink label="Container" name="component-container"/>
         <DemoLink label="CropArea" name="component-crop-area"/>
+        <DemoLink label="DatePicker" name="component-date-picker"/>
         <DemoLink label="Dialog" name="component-dialog"/>
         <DemoLink label="Divider" name="component-divider"/>
         <DemoLink label="DraggableWrapper" name="component-draggable-wrapper"/>
@@ -81,6 +94,8 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Input" name="component-input"/>
         <DemoLink label="InputCode" name="component-input-code"/>
         <DemoLink label="InputCodeItem" name="component-input-code-item"/>
+        <DemoLink label="InputDate" name="component-input-date"/>
+        <DemoLink label="InputTime" name="component-input-time"/>
         <DemoLink label="InputFileDropzone" name="component-input-file-dropzone"/>
         <DemoLink label="InputFileItem" name="component-input-file-item"/>
         <DemoLink label="InputImage" name="component-input-image"/>
@@ -135,6 +150,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="SliderField" name="component-slider-field"/>
         <DemoLink label="Snackbar" name="component-snackbar"/>
         <DemoLink label="SnackbarItem" name="component-snackbar-item"/>
+        <DemoLink label="Snippet" name="component-snippet"/>
         <DemoLink label="Surface" name="component-surface"/>
         <DemoLink label="Switch" name="component-switch"/>
         <DemoLink label="TabItem" name="component-tab-item"/>
@@ -152,6 +168,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="TextareaAutosize" name="component-textarea-autosize"/>
         <DemoLink label="TextDescription" name="component-text-description"/>
         <DemoLink label="TextLabel" name="component-text-label"/>
+        <DemoLink label="TimePicker" name="component-time-picker"/>
         <DemoLink label="Tooltip" name="component-tooltip"/>
         <DemoLink label="Window" name="component-window"/>
       </D1Group>

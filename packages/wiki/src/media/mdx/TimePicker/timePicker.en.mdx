@@ -1,0 +1,34 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `TimePicker` component is a time selection panel: hour, minute and optional second boxes, an AM/PM switch, a clock dial and a keyboard input mode.
+
+The value is a string in the HTML time standard (`HH:mm` or `HH:mm:ss`). Changes are staged as a draft until they are confirmed, so partial edits never reach the model. Without a value the boxes stay empty instead of taking the current time, which keeps server rendering deterministic.
+
+**Key features:**
+
+- **Draft, confirm and cancel:** edits are applied only after confirmation or `autoConfirm`
+- **Clock dial and keyboard input:** pick with a pointer or keyboard, or type digits
+- **Restrictions:** `min`, `max` (including ranges passing midnight) and `minuteStep`
+- **Locale aware:** the 12 or 24 hour format follows the locale unless `hourFormat` sets it
+
+**Common use cases:**
+
+- Choosing the time of a meeting, delivery or booking
+- An embedded panel inside a popup or a form
+
+<Source
+    code={`
+<template>
+  <TimePicker
+    v-model="time"
+    min="09:00"
+    max="18:00"
+    minute-step="5"
+    @confirm="onConfirm"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> TimePicker covers time selection with a dial and with a keyboard, with a predictable string value.

@@ -5,17 +5,21 @@
   @include table.mixinTable;
   --#{ui.n('??sys.columns')}: initial;
   --#{ui.n('??sys.columnsCount')}: initial;
+  // The least width of a column without a fixed one; a table wider than its container scrolls only inside a wrapper with overflow-x
+  // Наименьшая ширина колонки без заданной фиксированной; таблица шире контейнера прокручивается только внутри обёртки с overflow-x
+  --#{ui.n('??sys.columnMinWidth')}: #{ui.v('??columnMinWidth', 80px)};
 
   &__table {
     display: flex;
     flex-direction: column;
+    width: min-content;
   }
 
   &__header,
   &__foot {
     &:has(> [role='row'] > [data-rowspan]:not([data-rowspan='']):not([data-rowspan='0']):not([data-rowspan='1'])) {
       display: grid;
-      grid-template-columns: ui.v('??sys.columns', repeat(ui.v('??sys.columnsCount', 1), minmax(0, 1fr)));
+      grid-template-columns: ui.v('??sys.columns', repeat(ui.v('??sys.columnsCount', 1), minmax(ui.v('??sys.columnMinWidth', 0px), 1fr)));
 
       > [role='row'] {
         display: contents;

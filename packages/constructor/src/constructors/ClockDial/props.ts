@@ -1,6 +1,7 @@
 import type { EnabledProps } from '../../types/enabledTypes'
 import type { FieldStepProps } from '../../types/fieldTypes'
 import type { ModelProps } from '../../types/modelTypes'
+import type { ClockDialDisabledValues } from './basicTypes'
 
 /** Clock dial design token properties interface / Интерфейс токенов дизайна свойств циферблата часов */
 type ClockDialPropsToken = {
@@ -22,6 +23,9 @@ export type ClockDialPropsBasic = ModelProps<number>
   & {
     /** Current value / Текущее значение */
     value?: number
+
+    /** Values excluded from selection, as a list or predicate / Значения, недоступные для выбора, списком или предикатом */
+    disabledValues?: ClockDialDisabledValues
 
     /** Current hour value / Текущее значение часа */
     hour?: number

@@ -1,0 +1,34 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartLegend` component renders an accessible horizontal list of chart series indicators sourced from explicit `items` or an injected `Chart` context.
+
+Each entry is rendered inside a semantic list item (`role="listitem"`) using a native `<button type="button">` control for full keyboard operability and focus visibility, emitting a `select` event when activated.
+
+**Key features:**
+
+- **Accessible Controls:** Semantic `role="list"` container with native keyboard-operable buttons
+- **Palette & Variant Support:** Applies dynamic palette classes and item variant modifiers per series
+- **Custom Item Slot:** Exposes the `item` scoped slot for custom swatch and label layouts
+
+**Common use cases:**
+
+- Displaying interactive series keys above or below composed charts
+- Toggling or highlighting series when a legend entry is clicked
+
+<Source
+    code={`
+<template>
+  <ChartLegend
+    aria-label="Revenue legend"
+    :items="[
+      { name: 'revenue', label: 'Revenue', palette: 'blue' },
+      { name: 'profit', label: 'Profit', palette: 'green' }
+    ]"
+    @select="onSelect"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartLegend combines clear series identification with native keyboard accessibility and slot customization.

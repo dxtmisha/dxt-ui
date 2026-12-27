@@ -4,11 +4,14 @@ import {
   type ConstrClassObject,
   type ConstrInstance,
   type ConstrStyles,
-  DesignConstructorAbstract
+  DesignConstructorAbstract,
+  hasKey,
+  isFunction,
+  isString
 } from '@dxtmisha/functional'
 
 import type { CarouselConstructors } from './CarouselAbstract'
-import type { CarouselSlotDefault } from './basicTypes'
+import type { CarouselSlotDefault, CarouselSlotItem } from './basicTypes'
 import type { CarouselProps } from './props'
 import type {
   CarouselClasses,
@@ -17,6 +20,19 @@ import type {
   CarouselExpose,
   CarouselSlots
 } from './types'
+
+/** Forbidden prototype and reserved carousel slot keys for dynamic item.index slots / Запрещённые ключи прототипа и системных слотов для динамических слотов item.index */
+const FORBIDDEN_SLOT_KEYS: ReadonlySet<string> = /* #__PURE__ */ new Set([
+  '__proto__',
+  'constructor',
+  'prototype',
+  'default',
+  'item',
+  'previous',
+  'next',
+  'autoplay',
+  'pagination'
+])
 
 /** Structural contract for carousel orchestrators consumed by CarouselDesignAbstract / Структурный контракт оркестратора карусели */
 export interface CarouselDesignLogic {
@@ -303,16 +319,25 @@ export abstract class CarouselDesignAbstract<
       const itemSlot = this.slots?.item
 
       list.forEach((slideItem, index) => {
+        const namedSlot = this.getItemNamedSlot(slideItem.index)
+        const activeSlot = namedSlot ?? itemSlot
+        let renderSlideItem = slideItem
+
+        if (activeSlot) {
+          const { image: _ignoredImage, imageAttrs: _ignoredImageAttrs, ...restItem } = slideItem
+          renderSlideItem = restItem
+        }
+
         const nodes = this.item.callInstance(
           'carouselItem',
           include => include.renderItem(
-            slideItem,
+            renderSlideItem,
             index,
             total,
             selected === index + 1,
-            itemSlot
+            activeSlot
               ? {
-                  default: slotProps => itemSlot({
+                  default: slotProps => activeSlot({
                     ...slotProps,
                     item: slideItem,
                     index
@@ -370,6 +395,32 @@ export abstract class CarouselDesignAbstract<
       },
       children
     )
+  }
+
+  /**
+   * Resolves an optional named slot matching slideItem.index with prototype-pollution protection.
+   *
+   * Находит необязательный именованный слот по полю slideItem.index с защитой от prototype pollution.
+   * @param slotName candidate slot name from item.index / имя слота из item.index
+   * @returns slot render function or undefined / функция рендеринга слота или undefined
+   */
+  protected getItemNamedSlot(
+    slotName?: string
+  ): ((props: CarouselSlotItem) => unknown) | undefined {
+    if (
+      !this.slots
+      || !isString(slotName)
+      || !slotName
+      || FORBIDDEN_SLOT_KEYS.has(slotName)
+      || !hasKey(this.slots, slotName)
+    ) {
+      return undefined
+    }
+
+    const candidate = this.slots[slotName]
+    return isFunction(candidate)
+      ? candidate as (props: CarouselSlotItem) => unknown
+      : undefined
   }
 
   /**

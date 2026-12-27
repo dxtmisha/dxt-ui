@@ -2,14 +2,15 @@
 
 - **Файл:** [TableStickyRows.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Table/TableStickyRows.ts)
 - **Пакет:** `@dxtmisha/constructor`
-- **Дата:** 2026-12-27 (ревизия `537387d99` + незакоммиченные изменения)
+- **Дата:** 2026-12-27, повторное ревью (ревизия `a449c7d51` + незакоммиченные изменения)
 - **Статус:** **PASS**
+- **Повторное ревью:** файл перечитан целиком; новых замечаний нет.
 
 ## 1. Executive Summary & Quality Score
 
 - **Итоговая оценка:** **A — `100 / 100`**
 - Проверены липкая шапка и строка в Chromium и iOS Safari, выбор режима и очистка при размонтировании (тесты).
-- Проверки после всех правок прогона: Vitest `src/constructors/Table/` — `17` файлов, `148/148` ✅ (вместе с наследниками по маске `src/constructors/Table` — `50` файлов, `369/369` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.
+- Проверки повторного прогона: Vitest `src/constructors/Table/` — `18` файлов, `156/156` ✅ (вместе с наследниками по маске `src/constructors/Table` — `51` файл, `377/377` ✅); ESLint — `0` замечаний; `vue-tsc --noEmit -p tsconfig.app.json` — `0` ошибок; `vite build` — успешно.
 
 | Категория | Оценка | Комментарий |
 |---|---|---|

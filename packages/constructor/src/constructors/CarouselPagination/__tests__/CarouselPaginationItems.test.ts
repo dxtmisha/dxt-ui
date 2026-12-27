@@ -202,6 +202,8 @@ describe('CarouselPaginationItems', () => {
 
       expect(items.list.value.map(item => item.value)).toEqual([1, 2, 3, 4])
       expect(items.list.value.map(item => item.scale)).toEqual(['md', 'md', 'md', 'md'])
+      expect(items.list.value.map(item => item.setsize)).toEqual([4, 4, 4, 4])
+      expect(items.list.value.map(item => item.posinset)).toEqual([1, 2, 3, 4])
     })
   })
 

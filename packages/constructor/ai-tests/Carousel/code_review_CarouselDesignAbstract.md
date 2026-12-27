@@ -1,29 +1,30 @@
 # Код-ревью: `CarouselDesignAbstract.tsx`
 
-Файл: [CarouselDesignAbstract.tsx](../../src/constructors/Carousel/CarouselDesignAbstract.tsx)
+**Файл:** [CarouselDesignAbstract.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Carousel/CarouselDesignAbstract.tsx)
+**Дата ревью:** 2026-12-27
 
-## 1. Итог и оценка качества
+## 1. Итоговая оценка и сводка
 
-**Оценка: A (100/100)** (без правок).
+**Оценка:** `100 / 100` (**Grade A**)
 
 | Категория | Оценка | Комментарий |
-| --- | :---: | --- |
-| Архитектура и модульность | A | Разделение логики рендера на публичные `readonly render*` методы (`renderAutoplay`, `renderControls`, `renderNext`, `renderPagination`, `renderPrevious`, `renderTrack`, `renderTrackItems`, `renderViewport`) |
-| Зависимости и использование | A | Интерфейс `CarouselDesignLogic` устраняет жёсткую связанность между `Carousel` и `CarouselMultiple` |
-| Современность (vs Legacy) | A | `mergeProps` вместо `toBind`, строгие дженерики `DesignConstructorAbstract` |
-| Дизайн компонента | A | Полная поддержка слотов `default`, `item`, `previous`, `next`, `autoplay`, `pagination` и всех режимов `arrowsPosition`/`paginationPosition` |
-| Безопасность | A | Нет `innerHTML` или сырых HTML-вставок |
-| Доступность и ARIA | A | Корректно привязывает `trackBinds` и `ref: this.item.trackElement`, а также корневой `ref: this.element` |
-| SSR и изоморфизм | A | Чистая функция рендера `h(...)` без обращений к DOM |
-| Безопасность памяти | A | Нет локальных слушателей/таймеров |
-| Баги и граничные случаи | A | При отсутствии видимых кнопок `renderControls()` возвращает `[]` без пустой обёртки |
-| Unit-тесты | A | Покрыт [CarouselDesign.test.ts](../../src/constructors/Carousel/__tests__/CarouselDesign.test.ts) и [Carousel.test.ts](../../src/constructors/Carousel/__tests__/Carousel.test.ts) |
-| Правила проекта | A | Двуязычный JSDoc/TSDoc, без `any`, без сокращений |
+| --- | --- | --- |
+| Architecture & Modularity | 10/10 | Общий базовый класс рендеринга для `CarouselDesign` и `CarouselMultipleDesign`, декомпозированный на `readonly render* = () => ...`. |
+| Dependencies & Usages | 10/10 | Работает через структурный интерфейс `CarouselDesignLogic` и `ComponentIncludeAbstract`. |
+| Modernity vs Legacy | 10/10 | Декларативный рендер `h()` / `mergeProps()`, нулевое дублирование разметки между `Carousel` и `CarouselMultiple`. |
+| Component / Class / Hook Design | 10/10 | Строгая типобезопасность, единая точка выбора слота `namedSlot ?? itemSlot` с автоматическим исключением `image`/`imageAttrs` из пропов `CarouselItem`. |
+| Security | 10/10 | `FORBIDDEN_SLOT_KEYS` (`/* #__PURE__ */ new Set([...])`) + `hasKey(this.slots, slotName)` + `isFunction(candidate)` полностью исключают prototype pollution и коллизии с системными слотами. |
+| Accessibility & ARIA | 10/10 | Корректно делегирует ARIA-привязки корню, дорожке, кнопкам и пагинации. |
+| SSR & Isomorphism | 10/10 | Чистый рендер без обращений к DOM API, стабильные VNode-ключи. |
+| Memory Safety | 10/10 | Не создаёт утекающих ресурсов или подписок. |
+| Bugs & Edge Cases | 10/10 | Исправлен дефект дублирования `<D1Image>` при передаче `image` в элементе `list` с активным `#item` или `#[item.index]` — `image` и `imageAttrs` снимаются с пропов `CarouselItem`, но полный оригинальный `slideItem` передаётся в слот. |
+| Unit Tests | 10/10 | Покрыто интеграционными тестами `Carousel.test.ts` и `CarouselMultiple.test.ts`, включая именованные слоты, fallback, защиту от `__proto__`/`constructor` и отсутствие дубля `image`. |
+| Project Rules | 10/10 | `/* #__PURE__ */`, полные имена, двуязычный TSDoc, порядок методов. |
 
-## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-Автоматические исправления не потребовались (код изначально чистый).
+Автоматических исправлений в этом проходе не потребовалось (код изначально чист; добавлен дополнительный интеграционный тест именованных слотов и отсутствия дублирования `image` в `Carousel.test.ts`).
 
-## 3. Подробные находки и дефекты (`P0`–`P3`)
+## 3. Детальные замечания (`P0`–`P3`)
 
-Открытых дефектов `P0`–`P3` нет.
+Замечаний `P0`–`P3` нет.

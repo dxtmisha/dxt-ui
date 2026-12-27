@@ -1,0 +1,53 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as InputTime from './D1InputTime.stories'
+import {InputTimeWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={InputTime}/>
+<StorybookMain
+    name={InputTimeWikiStorybook.getName()}
+    description={InputTimeWikiStorybook.getDescription()}
+    story={InputTime.InputTime}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'InputTime'} type={'inputTime'}/>
+
+<StorybookDescriptions componentName={'InputTime'} type={'limits'}/>
+<Canvas of={InputTime.InputTimeLimits}/>
+
+<StorybookDescriptions componentName={'InputTime'} type={'showSeconds'}/>
+<Canvas of={InputTime.InputTimeShowSeconds}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'InputTime'} type={'event.confirm'}/>
+<Canvas of={InputTime.InputTimeEventConfirm}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'InputTime'} type={'expose'}/>
+<Canvas of={InputTime.InputTimeExposedMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'label'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

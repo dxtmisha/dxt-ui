@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartReferenceLine` component draws horizontal threshold guidelines positioned by chart scale coordinates with optional angled badge labels.
+
+It works standalone with explicit scale props (`minY`, `maxY`, `data`) or inside a `Chart` container where it automatically registers and updates its reference series.
+
+**Key features:**
+
+- **Stroke Styles:** Supports `solid`, `dashed` (default), and `dotted` lines via `lineStyle`
+- **Threshold Badges:** Displays centered angled badge labels controlled by `showLabel`
+- **Palette & Forced Colors:** Applies palette classes and maintains visibility in Windows High Contrast
+
+**Common use cases:**
+
+- Highlighting SLA thresholds, revenue targets, or budget limits on charts
+- Marking baseline averages across time-series visualizations
+
+<Source
+    code={`
+<template>
+  <ChartReferenceLine
+    name="goal"
+    line-style="dashed"
+    :min-y="0"
+    :max-y="100"
+    :data="[{ x: 0, y: 75, label: 'Target 75' }]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartReferenceLine emphasizes key thresholds without blocking pointer interactions on the underlying chart.

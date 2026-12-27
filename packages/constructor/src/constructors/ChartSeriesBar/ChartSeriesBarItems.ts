@@ -116,22 +116,56 @@ export class ChartSeriesBarItems {
   }
 
   /**
-   * Approximate slot count along category axis.
+   * Approximate slot count along category axis derived from minimum positive step between unique coordinates.
    *
-   * Количество слотов вдоль оси категорий.
+   * Количество слотов вдоль оси категорий, вычисленное по минимальному положительному шагу между уникальными координатами.
    * @returns slot count / количество слотов
    */
   get slotCount(): number {
     const context = this.context()
-    const count = context.getDirection() === 'x'
-      ? Math.max(1, context.getMaxX() - context.getMinX() + 1)
-      : Math.max(1, context.getMaxY() - context.getMinY() + 1)
+    const isAxisX = context.getDirection() === 'x'
+    const minBound = isAxisX ? context.getMinX() : context.getMinY()
+    const maxBound = isAxisX ? context.getMaxX() : context.getMaxY()
+    const uniqueValues = Array.from(
+      new Set(
+        this.points.value
+          .map(point => (isAxisX ? point.pointX : point.pointY))
+          .filter(value => Number.isFinite(value))
+      )
+    ).sort((first, second) => first - second)
 
-    if (this.points.value.length > 0 && this.points.value.length < count) {
-      return count
+    if (uniqueValues.length <= 1) {
+      return 1
     }
 
-    return Math.max(count, this.points.value.length, 1)
+    let minStep = Number.POSITIVE_INFINITY
+
+    for (let index = 1; index < uniqueValues.length; index++) {
+      const step = uniqueValues[index] - uniqueValues[index - 1]
+
+      if (step > 0 && step < minStep) {
+        minStep = step
+      }
+    }
+
+    const span = Math.max(0, maxBound - minBound)
+    const slots = Number.isFinite(minStep) && minStep > 0
+      ? Math.round(span / minStep) + 1
+      : uniqueValues.length
+
+    return Math.max(slots, uniqueValues.length, 1)
+  }
+
+  /**
+   * Checks whether the resolved SVG viewport has positive dimensions suitable for a viewBox attribute.
+   *
+   * Проверяет, имеет ли вычисленная область SVG положительные размеры для атрибута viewBox.
+   * @returns true when width and height are greater than zero / true, если ширина и высота больше нуля
+   */
+  hasViewBox(): boolean {
+    const context = this.context()
+
+    return context.getWidth() > 0 && context.getHeight() > 0
   }
 
   /**

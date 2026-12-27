@@ -1,0 +1,26 @@
+{
+  "#bars": {},
+  "#header": {},
+  "#headerTitle": {},
+  "#headerAction": {},
+  "#content": {},
+  "#selector": {},
+  "#time": {},
+  "#field": {},
+  "#segment": {},
+  "#caption": {},
+  "#separator": {},
+  "#period": {},
+  "#dial": {},
+  "#actions": {},
+  "~disabled": {},
+  "~readonly": {},
+  "~inputMode": {
+    "_class": false
+  },
+  "~orientation": {
+    "~vertical": {},
+    "~horizontal": {},
+    "_default": "vertical"
+  }
+}

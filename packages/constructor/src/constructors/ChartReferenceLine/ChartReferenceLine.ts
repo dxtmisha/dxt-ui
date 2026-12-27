@@ -110,7 +110,7 @@ export class ChartReferenceLine extends DesignLogicAbstract<
 
     const context = this.i('context')
 
-    if (context.hasContext() && this.props.data !== undefined) {
+    if (context.hasContext()) {
       this.syncSeries()
 
       if (getCurrentScope()) {
@@ -176,11 +176,14 @@ export class ChartReferenceLine extends DesignLogicAbstract<
    * Регистрирует или обновляет серию направляющих в родительском контексте Chart.
    */
   protected syncSeries(): void {
+    const context = this.i('context')
+
     if (this.props.data === undefined) {
+      context.unregisterSeries()
       return
     }
 
-    this.i('context').registerSeries({
+    context.registerSeries({
       name: this.props.name ?? 'reference',
       label: this.props.label,
       data: this.props.data,

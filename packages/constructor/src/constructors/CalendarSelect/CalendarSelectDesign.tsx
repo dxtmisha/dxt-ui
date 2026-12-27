@@ -87,11 +87,12 @@ export class CalendarSelectDesign<
     }
 
     const text = this.item.i('text')
-    const viewMode = view.activeViewMode.value
+    const viewMode = view.activeViewMode
     const isDays = viewMode === 'days'
     const disabled = Boolean(this.props.disabled)
 
     const titleButton = this.renderButton({
+      'key': 'title',
       'class': this.classes?.value.title,
       'label': view.headerLabel.value,
       'iconTrailing': this.props.iconChevron,
@@ -100,21 +101,25 @@ export class CalendarSelectDesign<
       'aria-expanded': isDays ? 'false' : 'true',
       'aria-label': isDays ? text.selectYear : text.calendar,
       'onClick': () => view.toggleViewMode()
-    })
+    }, 'title')
 
     const previousButton = this.renderButton({
+      'key': 'previous',
       'icon': this.props.iconPrevious,
-      'disabled': disabled || !isDays || !view.canGoPrevious.value,
+      'iconDir': true,
+      'disabled': disabled || !isDays || !view.canGoPrevious,
       'aria-label': text.previousMonth,
       'onClick': () => view.previousMonth()
-    })
+    }, 'navigation')
 
     const nextButton = this.renderButton({
+      'key': 'next',
       'icon': this.props.iconNext,
-      'disabled': disabled || !isDays || !view.canGoNext.value,
+      'iconDir': true,
+      'disabled': disabled || !isDays || !view.canGoNext,
       'aria-label': text.nextMonth,
       'onClick': () => view.nextMonth()
-    })
+    }, 'navigation')
 
     return h(
       'div',
@@ -253,17 +258,20 @@ export class CalendarSelectDesign<
             ...AriaStaticInclude.role('grid'),
             ...AriaStaticInclude.label(label)
           },
-          items.map(entry => this.renderButton({
-            'key': entry.value,
-            'class': this.classes?.value.periodItem,
-            'label': entry.label,
-            'selected': entry.selected,
-            'disabled': disabled || entry.disabled,
-            'aria-label': entry.ariaLabel,
-            'aria-pressed': entry.selected ? 'true' : 'false',
-            'data-current': entry.current ? 'true' : undefined,
-            'onClick': () => onSelect(entry.value)
-          }))
+          items.map(entry => this.renderButton(
+            {
+              'key': entry.value,
+              'class': this.classes?.value.periodItem,
+              'label': entry.label,
+              'selected': entry.selected,
+              'disabled': disabled || entry.disabled,
+              'aria-label': entry.ariaLabel,
+              'aria-pressed': entry.selected ? 'true' : 'false',
+              'data-current': entry.current ? 'true' : undefined,
+              'onClick': () => onSelect(entry.value)
+            },
+            entry.selected ? 'periodSelected' : 'period'
+          ))
         )
       ],
       {
@@ -277,14 +285,18 @@ export class CalendarSelectDesign<
    *
    * Рендерит подключённый субкомпонент Button или нативную кнопку по умолчанию.
    * @param attrs button attributes / атрибуты кнопки
+   * @param index optional compMod group key / необязательный ключ группы compMod
    * @returns button VNode / VNode кнопки
    */
-  renderButton(attrs: Record<string, unknown>): VNode {
+  renderButton(
+    attrs: Record<string, unknown>,
+    index?: string
+  ): VNode {
     const merged = mergeProps(
       (this.props.buttonAttrs ?? {}) as Record<string, unknown>,
       attrs
     )
-    const rendered = this.components?.renderOne('button', merged)
+    const rendered = this.components?.renderOne('button', merged, undefined, index)
 
     if (rendered) {
       return rendered
@@ -310,7 +322,7 @@ export class CalendarSelectDesign<
       clear: () => this.item.clear(),
       getViewDate: () => this.item.i('view').activeViewDate.value,
       setViewDate: (date: CalendarDateString) => this.item.i('view').setViewDate(date),
-      getViewMode: () => this.item.i('view').activeViewMode.value,
+      getViewMode: () => this.item.i('view').activeViewMode,
       setViewMode: (mode: CalendarSelectViewMode) => this.item.i('view').setViewMode(mode),
       previousMonth: () => this.item.i('view').previousMonth(),
       nextMonth: () => this.item.i('view').nextMonth(),

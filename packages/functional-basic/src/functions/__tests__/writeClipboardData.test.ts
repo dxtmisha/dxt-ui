@@ -33,7 +33,7 @@ describe('writeClipboardData', () => {
       })
       document.execCommand = execCommandMock
 
-      await writeClipboardData('test text')
+      await expect(writeClipboardData('test text')).resolves.toBe(true)
 
       expect(writeTextMock).toHaveBeenCalledTimes(1)
       expect(writeTextMock).toHaveBeenCalledWith('test text')
@@ -54,7 +54,7 @@ describe('writeClipboardData', () => {
       })
       document.execCommand = execCommandMock
 
-      await writeClipboardData('fallback text')
+      await expect(writeClipboardData('fallback text')).resolves.toBe(true)
 
       expect(writeTextMock).toHaveBeenCalledTimes(1)
       expect(writeTextMock).toHaveBeenCalledWith('fallback text')
@@ -106,7 +106,7 @@ describe('writeClipboardData', () => {
       })
       document.execCommand = execCommandMock
 
-      await expect(writeClipboardData('safe fallback')).resolves.toBeUndefined()
+      await expect(writeClipboardData('safe fallback')).resolves.toBe(false)
 
       expect(document.querySelectorAll('textarea').length).toBe(0)
       expect(errorCenterSpy).toHaveBeenCalledWith({
@@ -114,6 +114,21 @@ describe('writeClipboardData', () => {
         code: 'error',
         details: clipboardError
       })
+    })
+  })
+
+  describe('Failed copying', () => {
+    it('should return false when both the Clipboard API and execCommand fail to copy', async () => {
+      const writeTextMock = vi.fn().mockRejectedValue(new Error('Denied'))
+      vi.spyOn(ErrorCenter, 'on').mockImplementation(() => undefined)
+
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: writeTextMock },
+        configurable: true
+      })
+      document.execCommand = vi.fn().mockReturnValue(false)
+
+      await expect(writeClipboardData('denied')).resolves.toBe(false)
     })
   })
 
@@ -130,7 +145,7 @@ describe('writeClipboardData', () => {
       })
       document.execCommand = execCommandMock
 
-      await writeClipboardData('ssr text')
+      await expect(writeClipboardData('ssr text')).resolves.toBe(false)
 
       expect(writeTextMock).not.toHaveBeenCalled()
       expect(execCommandMock).not.toHaveBeenCalled()

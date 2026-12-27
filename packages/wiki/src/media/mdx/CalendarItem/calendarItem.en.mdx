@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarItem` component renders a standalone interactive calendar day cell with WAI-ARIA `gridcell` semantics.
+
+It encapsulates day button rendering, roving `tabindex`, `Ripple` feedback, `Skeleton` loading states, and range connector state modifiers (`rangeStart`, `rangeEnd`, `inRange`, `inHoverRange`, `hoverStart`, `hoverEnd`, `edgeStart`, `edgeEnd`) for reuse inside calendar grids and custom date schedules.
+
+**Key features:**
+
+- **Accessible Gridcell Semantics:** Renders `role="gridcell"` on the wrapper with `aria-selected`, `aria-disabled`, `aria-hidden`, and `aria-current="date"` on the button.
+- **Complete State Matrix:** Supports `selected`, `today`, `outside`, `hidden`, `focused`, `disabled`, `readonly`, and full range/hover connector flags.
+- **Customizable Content:** Provides `default` and `extra` slots receiving structured `CalendarItemSlotProps`.
+
+**Common use cases:**
+
+- Individual day cells inside `Calendar` grids
+- Custom mini-calendars, booking strips, or event schedules
+
+<Source
+    code={`
+<template>
+  <CalendarItem
+    value="2026-05-14"
+    label="14"
+    aria-label="May 14, 2026"
+    today
+    @select="onSelect"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarItem provides a lightweight, accessible building block for any day-based grid or schedule interface.

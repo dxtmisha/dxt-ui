@@ -1,0 +1,36 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartSeriesLine` component renders smooth Bezier or linear SVG lines with optional gradient area fills, multi-palette stroke gradients, data point markers, value labels, and an empty-state placeholder.
+
+It runs standalone with explicit `data` and scale props or inside a `Chart` container where it automatically registers and synchronizes its series via provide/inject.
+
+**Key features:**
+
+- **Curves & Area Fills:** Smooth Bezier or linear segments (`curve`) with toggleable gradient fill (`showArea`)
+- **Stroke Styling:** Configurable `lineSize` (`sm`, `md`, `lg`, `xl`), `lineStyle` (`solid`, `dashed`, `dotted`), `mutedStroke`, and `variant`
+- **Markers & Labels:** Independent `pointVisibility` and `labelVisibility` modes plus `paletteGradient` two-stop strokes
+
+**Common use cases:**
+
+- Plotting revenue, traffic, or KPI trends over time
+- Comparing multiple line series with distinct palettes, weights, or dashed forecast styles
+
+<Source
+    code={`
+<template>
+  <ChartSeriesLine
+    name="revenue"
+    :width="320"
+    :height="180"
+    :min-x="0"
+    :max-x="10"
+    :min-y="0"
+    :max-y="100"
+    :data="[{ x: 0, y: 20 }, { x: 5, y: 80 }, { x: 10, y: 55 }]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSeriesLine combines crisp vector curves, deterministic SSR-safe gradient IDs, and flexible visibility controls.

@@ -1,0 +1,31 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartTooltip` component renders an accessible live-region tooltip (`role="status"`, `aria-live="polite"`, `aria-atomic="true"`) anchored by pixel coordinates (`x`, `y`) without using teleport.
+
+When closed or disabled, the tooltip body sets `aria-hidden="true"` so assistive technologies do not announce hidden values while preserving smooth opacity transitions.
+
+**Key features:**
+
+- **Coordinate Positioning:** Anchors using `x` and `y` pixel values with non-finite number guards
+- **Orientation Offsets:** Shifts cleanly above the point (`direction="x"`) or beside it (`direction="y"`)
+- **Custom Slots:** Supports both `default` (full body) and `item` (per entry) scoped slots
+
+**Common use cases:**
+
+- Displaying hovered or keyboard-focused values inside composed `Chart` containers
+- Rendering custom formatted multi-series readout cards
+
+<Source
+    code={`
+<template>
+  <ChartTooltip
+    :x="120"
+    :y="80"
+    :items="[{ name: 'revenue', seriesLabel: 'Revenue', label: '1,234', palette: 'blue' }]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartTooltip delivers smooth, SSR-safe floating value callouts with built-in screen-reader hygiene.

@@ -12,7 +12,7 @@ vi.mock('@dxtmisha/functional', async () => {
   const actual = await vi.importActual<typeof import('@dxtmisha/functional')>('@dxtmisha/functional')
   return {
     ...actual,
-    writeClipboardData: vi.fn().mockResolvedValue(undefined)
+    writeClipboardData: vi.fn().mockResolvedValue(true)
   }
 })
 
@@ -23,7 +23,7 @@ describe('Anchor (unit)', () => {
     vi.useFakeTimers()
     scope = effectScope()
     vi.clearAllMocks()
-    vi.mocked(writeClipboardData).mockResolvedValue(undefined)
+    vi.mocked(writeClipboardData).mockResolvedValue(true)
   })
 
   afterEach(() => {

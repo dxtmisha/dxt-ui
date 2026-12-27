@@ -57,13 +57,13 @@ export const GalleryVModel: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-              { image: image1, alt: 'First', caption: 'First caption' },
-              { image: image2, alt: 'Second', caption: 'Second caption' },
-              { image: phone1, alt: 'Third' }
-            ]
-            const open = ref(false)
-            const selected = ref(1)
-            return { list, open, selected }
+        { image: image1, alt: 'First', caption: 'First caption' },
+        { image: image2, alt: 'Second', caption: 'Second caption' },
+        { image: phone1, alt: 'Third' }
+      ]
+      const open = ref(false)
+      const selected = ref(1)
+      return { list, open, selected }
     },
     template: `
         
@@ -109,11 +109,11 @@ export const GalleryLoop: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-              { image: image1, alt: 'First', caption: 'First caption' },
-              { image: image2, alt: 'Second', caption: 'Second caption' },
-              { image: phone1, alt: 'Third' }
-            ]
-            return { list }
+        { image: image1, alt: 'First', caption: 'First caption' },
+        { image: image2, alt: 'Second', caption: 'Second caption' },
+        { image: phone1, alt: 'Third' }
+      ]
+      return { list }
     },
     template: `
         
@@ -158,11 +158,11 @@ export const GalleryMinimal: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-              { image: image1, alt: 'First', caption: 'First caption' },
-              { image: image2, alt: 'Second', caption: 'Second caption' },
-              { image: phone1, alt: 'Third' }
-            ]
-            return { list }
+        { image: image1, alt: 'First', caption: 'First caption' },
+        { image: image2, alt: 'Second', caption: 'Second caption' },
+        { image: phone1, alt: 'Third' }
+      ]
+      return { list }
     },
     template: `
         
@@ -203,15 +203,15 @@ export const GalleryEventChange: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-              { image: image1, alt: 'First', caption: 'First caption' },
-              { image: image2, alt: 'Second', caption: 'Second caption' },
-              { image: phone1, alt: 'Third' }
-            ]
-            const message = ref('No event')
-            const onChange = (selected: number, item?: GalleryItem) => {
-              message.value = selected + ' ' + item?.alt
-            }
-            return { list, message, onChange }
+        { image: image1, alt: 'First', caption: 'First caption' },
+        { image: image2, alt: 'Second', caption: 'Second caption' },
+        { image: phone1, alt: 'Third' }
+      ]
+      const message = ref('No event')
+      const onChange = (selected: number, item?: GalleryItem) => {
+        message.value = selected + ' ' + item?.alt
+      }
+      return { list, message, onChange }
     },
     template: `
         
@@ -255,15 +255,15 @@ export const GalleryEventWindow: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-              { image: image1, alt: 'First', caption: 'First caption' },
-              { image: image2, alt: 'Second', caption: 'Second caption' },
-              { image: phone1, alt: 'Third' }
-            ]
-            const message = ref('No event')
-            const onWindow = (options: WindowEmitOptions) => {
-              message.value = 'open: ' + options.open
-            }
-            return { list, message, onWindow }
+        { image: image1, alt: 'First', caption: 'First caption' },
+        { image: image2, alt: 'Second', caption: 'Second caption' },
+        { image: phone1, alt: 'Third' }
+      ]
+      const message = ref('No event')
+      const onWindow = (options: WindowEmitOptions) => {
+        message.value = 'open: ' + options.open
+      }
+      return { list, message, onWindow }
     },
     template: `
         
@@ -306,15 +306,15 @@ export const GalleryEventZoom: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-              { image: image1, alt: 'First', caption: 'First caption' },
-              { image: image2, alt: 'Second', caption: 'Second caption' },
-              { image: phone1, alt: 'Third' }
-            ]
-            const message = ref('No event')
-            const onZoom = (zoom: number) => {
-              message.value = 'Zoom: ' + zoom
-            }
-            return { list, message, onZoom }
+        { image: image1, alt: 'First', caption: 'First caption' },
+        { image: image2, alt: 'Second', caption: 'Second caption' },
+        { image: phone1, alt: 'Third' }
+      ]
+      const message = ref('No event')
+      const onZoom = (zoom: number) => {
+        message.value = 'Zoom: ' + zoom
+      }
+      return { list, message, onZoom }
     },
     template: `
         
@@ -357,14 +357,14 @@ export const GalleryExposeApi: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-              { image: image1, alt: 'First', caption: 'First caption' },
-              { image: image2, alt: 'Second', caption: 'Second caption' },
-              { image: phone1, alt: 'Third' }
-            ]
-            const element = ref<GalleryExpose>()
-            const state = ref('')
-            const onZoom = () => undefined
-            return { list, element, state, onZoom }
+        { image: image1, alt: 'First', caption: 'First caption' },
+        { image: image2, alt: 'Second', caption: 'Second caption' },
+        { image: phone1, alt: 'Third' }
+      ]
+      const element = ref<GalleryExpose>()
+      const state = ref('')
+      const onZoom = () => undefined
+      return { list, element, state, onZoom }
     },
     template: `
         
@@ -425,11 +425,11 @@ export const GallerySlots: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-              { image: image1, alt: 'First', caption: 'First caption' },
-              { image: image2, alt: 'Second', caption: 'Second caption' },
-              { image: phone1, alt: 'Third' }
-            ]
-            return { list }
+        { image: image1, alt: 'First', caption: 'First caption' },
+        { image: image2, alt: 'Second', caption: 'Second caption' },
+        { image: phone1, alt: 'Third' }
+      ]
+      return { list }
     },
     template: `
         
@@ -473,11 +473,11 @@ export const GalleryTestProps: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-              { image: image1, alt: 'First', caption: 'First caption' },
-              { image: image2, alt: 'Second', caption: 'Second caption' },
-              { image: phone1, alt: 'Third' }
-            ]
-            return { list }
+        { image: image1, alt: 'First', caption: 'First caption' },
+        { image: image2, alt: 'Second', caption: 'Second caption' },
+        { image: phone1, alt: 'Third' }
+      ]
+      return { list }
     },
     template: `
         

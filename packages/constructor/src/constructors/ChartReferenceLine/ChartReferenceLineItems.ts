@@ -30,13 +30,21 @@ export class ChartReferenceLineItems {
         ? context.toCoordinates(this.props.data)
         : context.getSeriesByName(this.props.name ?? 'reference')
 
-      return points.map((point, index) => ({
-        key: `${this.props.name ?? 'reference'}-reference-${index}`,
-        percentY: point.percentY,
-        label: this.props.showLabel !== false && point.label !== undefined && point.label !== null
-          ? String(point.label)
+      return points.map((point, index) => {
+        const rawLabel = point.label
+        const label = this.props.showLabel !== false
+          && rawLabel !== undefined
+          && rawLabel !== null
+          && String(rawLabel).length > 0
+          ? String(rawLabel)
           : undefined
-      }))
+
+        return {
+          key: `${this.props.name ?? 'reference'}-reference-${index}`,
+          percentY: point.percentY,
+          label
+        }
+      })
     },
     []
   )

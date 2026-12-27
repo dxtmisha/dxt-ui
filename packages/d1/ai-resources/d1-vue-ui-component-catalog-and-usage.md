@@ -1,6 +1,6 @@
 ---
 name: d1-vue-ui-component-catalog-and-usage
-description: Catalog of all 126 @dxtmisha/d1 Vue 3 components (D1Page, D1Grid, D1Block, D1Cell, D1Button, D1Input, D1Table, D1Modal, etc.) with links to usage, props, validation and A11y guides. Use when choosing an existing design-system component or looking up component usage.
+description: Catalog of all 127 @dxtmisha/d1 Vue 3 components (D1Page, D1Grid, D1Block, D1Cell, D1Button, D1Input, D1Table, D1Modal, etc.) with links to usage, props, validation and A11y guides. Use when choosing an existing design-system component or looking up component usage.
 ---
 
 # Components Catalog (`@dxtmisha/d1`)
@@ -41,6 +41,7 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 - **`D1Chip`**: Compact interactive element for selections, filters, attributes, or quick actions.
 - **`D1ChipGroup`**: Data-driven wrapper for managing collections of `D1Chip` items.
 - **`D1Anchor`**: Navigation `<a>` wrapper for internal page anchors, scroll targets, and copyable permalinks.
+- **`D1Snippet`**: Text or code with a copy button (`code` view, `copy` event).
 - **`D1Ripple`**: Material-style pointer feedback wave overlay.
 - **`D1DraggableWrapper`**: Drag-and-drop sorting and reordering wrapper for lists or grids.
 - **`D1SelectableArea`**: Multi-item selection wrapper supporting lasso drag, shift-click, and ctrl/cmd-click.
@@ -77,6 +78,8 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 - **`D1InputImage`**: Image upload, resize, and crop input combining `D1Dropzone` and `D1ImageCrop`.
 - **`D1ClockDial`**: Interactive circular clock dial for picking hours, minutes, and seconds.
 - **`D1ClockPeriod`**: AM/PM period selector for 12-hour time pickers.
+- **`D1TimePicker`**: Time selection panel with hour/minute/second boxes, AM/PM switch, `D1ClockDial`, keyboard input mode, and confirm/cancel flow. Value is a `HH:mm` or `HH:mm:ss` string.
+- **`D1InputTime`**: Form time field with localized display, popup `D1Window` with `D1TimePicker`, native `required`/`min`/`max` validation, and a hidden canonical value.
 
 ---
 

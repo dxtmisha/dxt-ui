@@ -3,6 +3,18 @@ import type { TableItemPropsBasic, TableItemPropsInclude } from '../TableItem'
 import type { TableRecordPropsBasic } from './props'
 
 /**
+ * Tag and scope of a footer cell chosen by the row.
+ *
+ * Тег и scope ячейки подвала, выбранные строкой.
+ */
+export type TableRecordFootCellAttrs = {
+  /** Cell tag / Тег ячейки */
+  tag?: 'td'
+  /** Header scope / Область видимости заголовка */
+  scope?: 'row'
+}
+
+/**
  * Type describing the cell value in a table record row.
  *
  * Тип, описывающий значение ячейки в строке записи таблицы.

@@ -77,7 +77,8 @@ export class ChartSeriesBarDesign<
    */
   readonly renderSvg = (): VNode[] => {
     const context = this.item.i('context')
-    const bars = this.item.i('items').items.value
+    const itemsController = this.item.i('items')
+    const bars = itemsController.items.value
     const itemClass = this.classes?.value.item
     const styleX = this.naming.getStyle('x')
     const styleY = this.naming.getStyle('y')
@@ -139,7 +140,7 @@ export class ChartSeriesBarDesign<
         'svg',
         {
           class: this.classes?.value.svg,
-          viewBox: context.getViewBox(),
+          viewBox: itemsController.hasViewBox() ? context.getViewBox() : undefined,
           preserveAspectRatio: 'none'
         },
         children

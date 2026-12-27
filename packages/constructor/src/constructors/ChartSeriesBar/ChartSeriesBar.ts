@@ -1,4 +1,5 @@
 import { getCurrentScope, watch, type Ref } from 'vue'
+import { isNumber } from '@dxtmisha/functional-basic'
 import {
   type ConstrBind,
   type ConstrClassObject,
@@ -134,7 +135,7 @@ export class ChartSeriesBar extends DesignLogicAbstract<
 
     context.activateFocusByElement()
 
-    if (context.hasContext() && this.props.data !== undefined) {
+    if (context.hasContext()) {
       this.syncSeries()
 
       if (getCurrentScope()) {
@@ -204,7 +205,7 @@ export class ChartSeriesBar extends DesignLogicAbstract<
     const context = this.i('context')
     const items = this.i('items')
     const isAxisX = context.getDirection() === 'x'
-    const maxSize = typeof this.props.maxSize === 'number'
+    const maxSize = isNumber(this.props.maxSize)
       ? `${this.props.maxSize}px`
       : this.props.maxSize
 
@@ -229,11 +230,14 @@ export class ChartSeriesBar extends DesignLogicAbstract<
    * Регистрирует или обновляет описание этой серии в родительском контексте Chart.
    */
   protected syncSeries(): void {
+    const context = this.i('context')
+
     if (this.props.data === undefined) {
+      context.unregisterSeries()
       return
     }
 
-    this.i('context').registerSeries({
+    context.registerSeries({
       name: this.props.name ?? 'bar',
       label: this.props.label,
       data: this.props.data,

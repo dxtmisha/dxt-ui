@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
+import { ChartMath } from '../../classes/Chart/ChartMath'
 import type { ChartSeriesBarLabelItem } from './basicTypes'
 import type { ChartSeriesBarItems } from './ChartSeriesBarItems'
 import type { ChartSeriesBarProps } from './props'
@@ -55,43 +56,10 @@ export class ChartSeriesBarLabels {
         percentY: point.percentY,
         isNegative: point.isNegative,
         priority: index === 0 || index === points.length - 1,
-        isVisible: this.isIndexVisible(index, points.length, visibilityMode)
+        isVisible: ChartMath.isIndexVisible(index, points.length, visibilityMode)
       })
     })
 
     return result
   })
-
-  /**
-   * Checks whether a label index is visible for the given visibility mode.
-   *
-   * Проверяет, видима ли подпись с указанным индексом в текущем режиме отображения.
-   * @param index point index / индекс точки
-   * @param length total number of points / общее число точек
-   * @param visibilityMode visibility mode / режим отображения
-   * @returns true if visible / true, если подпись видима
-   */
-  protected isIndexVisible(
-    index: number,
-    length: number,
-    visibilityMode: string
-  ): boolean {
-    if (visibilityMode === 'all') {
-      return true
-    }
-
-    if (visibilityMode === 'edge') {
-      return index === 0 || index === length - 1
-    }
-
-    if (visibilityMode === 'start') {
-      return index === 0
-    }
-
-    if (visibilityMode === 'end') {
-      return index === length - 1
-    }
-
-    return false
-  }
 }

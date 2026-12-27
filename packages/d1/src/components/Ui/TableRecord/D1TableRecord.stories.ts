@@ -127,9 +127,13 @@ export const TableRecordIsFoot: Story = {
     const footerRow = canvasElement.querySelector<HTMLElement>('tfoot tr.d1-tableRecord')
     await expect(footerRow).toBeInTheDocument()
 
-    const footerCells = footerRow?.querySelectorAll<HTMLElement>('th')
-    await expect(footerCells?.length).toBe(4)
-    footerCells?.forEach((footerCell) => {
+    const footerHeaderCells = footerRow?.querySelectorAll<HTMLElement>('th')
+    await expect(footerHeaderCells?.length).toBe(1)
+    await expect(footerHeaderCells?.[0]).toHaveAttribute('scope', 'row')
+
+    const footerDataCells = footerRow?.querySelectorAll<HTMLElement>('td')
+    await expect(footerDataCells?.length).toBe(3)
+    footerDataCells?.forEach((footerCell) => {
       expect(footerCell).not.toHaveAttribute('scope')
     })
 

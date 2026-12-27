@@ -29,17 +29,12 @@ export class DatePickerDisplay {
     protected readonly text: () => TextInclude
   ) { }
 
-  /** Active BCP 47 locale / Активная локаль BCP 47 */
-  readonly locale = computed<string>(() => {
-    return this.props.locale || GeoRef.getLocation().value
-  })
-
   /** Structured header title and formatted date segment(s) / Структурированный заголовок и сегменты даты */
   readonly view = computed<DatePickerDisplayView>(() => {
     const state = this.state()
     const text = this.text()
     const title = this.props.label
-      ?? (state.mode.value === 'input'
+      ?? (state.mode === 'input'
         ? text.enterDate
         : (this.props.range ? text.selectRange : text.selectDate))
       ?? ''
@@ -66,6 +61,11 @@ export class DatePickerDisplay {
     }
   })
 
+  /** Active BCP 47 locale / Активная локаль BCP 47 */
+  get locale(): string {
+    return this.props.locale || GeoRef.getLocation().value
+  }
+
   /**
    * Formats a single normalized ISO date or falls back to a placeholder segment.
    *
@@ -85,7 +85,7 @@ export class DatePickerDisplay {
       }
     }
 
-    const formatted = new Datetime(date, 'date', this.locale.value)
+    const formatted = new Datetime(date, 'date', this.locale)
       .locale('date', 'short')
 
     return {

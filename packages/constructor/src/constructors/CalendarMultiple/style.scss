@@ -9,6 +9,10 @@
     @include ui.fluid;
   }
 
+  &__header &__months {
+    @include ui.flexDynamic;
+  }
+
   &__controls {
     @include ui.flexX;
   }

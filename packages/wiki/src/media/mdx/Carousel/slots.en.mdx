@@ -1,3 +1,5 @@
 ### Custom slots
 
 Customize slides and controls through scoped slots: `default`, `item`, `previous`, `next`, `autoplay`, and `pagination`.
+
+You can also set `index: 'slotName'` on any entry in `list` and provide a matching `#slotName` template slot — that slide renders the named slot, while all other slides fall back to `#item` (if provided) or the default `CarouselItem` rendering.

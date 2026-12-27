@@ -199,10 +199,18 @@ describe('CarouselPaginationItem (orchestrator unit)', () => {
       expect(instance.slotData.value).toBe(4)
     })
 
-    it('should not put href on the button', () => {
-      const { instance } = createInstance({ href: '#slide' })
+    it('should not put href on the button and emit clickTo when to is set', () => {
+      const { instance, emits } = createInstance({ href: '#slide', to: '/slides/2', value: 2 })
 
       expect(instance.binds.href).toBeUndefined()
+
+      const onClick = instance.binds.onClick as (event: MouseEvent) => void
+      const event = new MouseEvent('click', { cancelable: true })
+      onClick(event)
+
+      expect(emits).toHaveBeenCalledWith('clickTo', expect.objectContaining({ value: 2 }))
+      expect(emits).not.toHaveBeenCalledWith('click', expect.anything(), expect.anything())
+      expect(emits).not.toHaveBeenCalledWith('clickLite', expect.anything())
     })
 
     it('should drop a selected item with scale "none" from the tab order', () => {

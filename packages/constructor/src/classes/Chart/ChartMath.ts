@@ -11,7 +11,8 @@ import type {
   ChartSeriesItem,
   ChartSeriesList,
   ChartSeriesType,
-  ChartValue
+  ChartValue,
+  ChartVisibilityMode
 } from '../../types/chartTypes'
 
 /**
@@ -20,6 +21,39 @@ import type {
  * Чистые статические математические и нормализующие вспомогательные функции для расчётов графиков.
  */
 export class ChartMath {
+  /**
+   * Checks whether an item at `index` should be visible for the given visibility mode.
+   *
+   * Проверяет, должен ли элемент с индексом `index` быть видимым в заданном режиме отображения.
+   * @param index item index / индекс элемента
+   * @param length total item count / общее число элементов
+   * @param visibilityMode visibility mode / режим отображения
+   * @returns true if item should be visible / true, если элемент должен быть видимым
+   */
+  static isIndexVisible(
+    index: number,
+    length: number,
+    visibilityMode: ChartVisibilityMode
+  ): boolean {
+    if (length <= 0 || index < 0 || index >= length) {
+      return false
+    }
+
+    switch (visibilityMode) {
+      case 'all':
+        return true
+      case 'edge':
+        return index === 0 || index === length - 1
+      case 'start':
+        return index === 0
+      case 'end':
+        return index === length - 1
+      case 'none':
+      default:
+        return false
+    }
+  }
+
   /**
    * Checks whether raw input data is a list of series objects rather than raw data points.
    *
@@ -374,6 +408,37 @@ export class ChartMath {
     }
 
     return maximum
+  }
+
+  /**
+   * Returns a unique VNode key by appending a numeric suffix when a collision occurs.
+   *
+   * Возвращает уникальный ключ VNode, добавляя числовой суффикс при совпадении ключей.
+   * @param baseKey preferred base key / предпочтительный базовый ключ
+   * @param usedKeys set of keys already emitted / набор уже использованных ключей
+   * @returns unique key string / уникальная строка ключа
+   */
+  static getUniqueKey(
+    baseKey: string,
+    usedKeys: Set<string>
+  ): string {
+    if (!usedKeys.has(baseKey)) {
+      usedKeys.add(baseKey)
+
+      return baseKey
+    }
+
+    let duplicateIndex = 1
+    let candidate = `${baseKey}-${duplicateIndex}`
+
+    while (usedKeys.has(candidate)) {
+      duplicateIndex++
+      candidate = `${baseKey}-${duplicateIndex}`
+    }
+
+    usedKeys.add(candidate)
+
+    return candidate
   }
 
   /**

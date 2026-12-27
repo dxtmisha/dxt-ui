@@ -167,6 +167,57 @@ export const ClockDialClock: Story = {
     await expect(items[1].querySelector('.d1-clockDial__dial')).toHaveTextContent('10:15:30')
   }
 }
+export const ClockDialDisabledValues: Story = {
+  name: 'Недоступные значения',
+  render: () => ({
+    components: { D1ClockDial },
+    template: `
+        
+        <div class="wiki-storybook-group">
+          <div class="wiki-storybook-item wiki-storybook-item--squared--lg wiki-storybook-item--padding wiki-storybook-item--center">
+            <D1ClockDial type="24" :value="10" :disabled-values="[0, 1, 2, 3, 4, 5]"/>
+          </div>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const disabled = canvasElement.querySelectorAll('[aria-disabled="true"], [class*="--disabled"]')
+    await expect(disabled.length).toBeGreaterThan(0)
+  }
+}
+export const ClockDialEventPick: Story = {
+  name: 'Событие pick',
+  render: () => ({
+    components: { D1ClockDial },
+    setup() {
+      const selected = ref(10)
+      const status = ref('ready')
+
+      const onPick = (_event: ClockDialEventItem, value: number): void => {
+        status.value = 'pick:' + value
+      }
+
+      return { selected, status, onPick }
+    },
+    template: `
+        
+        <div class="wiki-storybook-flex-column" style="max-width: 320px;">
+          <D1ClockDial v-model="selected" type="24" @pick="onPick"/>
+          <div class="wiki-storybook-card">{{ status }}</div>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    canvas.getByRole('slider').focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await expect(canvasElement.querySelector('.wiki-storybook-card')).toHaveTextContent('ready')
+    await userEvent.keyboard('{Enter}')
+    await expect(canvasElement.querySelector('.wiki-storybook-card')).toHaveTextContent('pick:11')
+  }
+}
 export const ClockDialTestStates: Story = {
   name: 'Тест: Отключённое, только для чтения и ограничения диапазона',
   render: () => ({

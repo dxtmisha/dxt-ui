@@ -456,7 +456,7 @@ describe('TableVirtual', () => {
       await nextTick()
 
       expect(scrollBySpy).toHaveBeenCalledTimes(1)
-      expect(scrollBySpy).toHaveBeenCalledWith(0, 420)
+      expect(scrollBySpy).toHaveBeenCalledWith({ top: 420, behavior: 'instant' })
 
       // When native CSS overflow-anchor already kept anchorRow at top (drift === 0), scrollBy must NOT double-fire
       scrollBySpy.mockClear()
@@ -466,6 +466,38 @@ describe('TableVirtual', () => {
       await nextTick()
 
       expect(scrollBySpy).not.toHaveBeenCalled()
+    })
+
+    it('should keep the visible row in place when a wider column reflows the rows', async () => {
+      const { virtual, itemsContainer, colName } = setupVirtual({
+        columns: ['id', 'name'],
+        list: generateRows(200)
+      })
+
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 600 })
+      const scrollBySpy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+      vi.spyOn(itemsContainer, 'getBoundingClientRect').mockReturnValue(createRect(-400, 9600))
+
+      const row = document.createElement('tr')
+      row.dataset.virtualIndex = '10'
+      Object.defineProperty(row, 'offsetHeight', { configurable: true, get: () => 48 })
+      // Widening the `name` column rewraps the rows above and pushes this row 40px down
+      vi.spyOn(row, 'getBoundingClientRect').mockImplementation(() => createRect(colName.style.width ? 140 : 100, 48))
+
+      const cellId = document.createElement('td')
+      vi.spyOn(cellId, 'getBoundingClientRect').mockReturnValue(createRect(0, 48, 80))
+      const cellName = document.createElement('td')
+      vi.spyOn(cellName, 'getBoundingClientRect').mockReturnValue(createRect(80, 48, 260))
+      row.append(cellId, cellName)
+      itemsContainer.appendChild(row)
+
+      virtual.onMounted()
+      vi.advanceTimersByTime(32)
+      await nextTick()
+
+      expect(colName.style.width).toBe('260px')
+      expect(scrollBySpy).toHaveBeenCalledTimes(1)
+      expect(scrollBySpy).toHaveBeenCalledWith({ top: 40, behavior: 'instant' })
     })
 
     it('should invalidate wrapped row heights and recalibrate defaultRowHeight on container width resize even when defaultHeight prop was set', async () => {
@@ -560,7 +592,7 @@ describe('TableVirtual', () => {
       vi.advanceTimersByTime(32)
       await nextTick()
 
-      expect(scrollBySpy).toHaveBeenCalledWith(0, 870)
+      expect(scrollBySpy).toHaveBeenCalledWith({ top: 870, behavior: 'instant' })
     })
 
     it('should observe parent container resize and recalibrate heights when wrapper width changes without window resize', async () => {

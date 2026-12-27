@@ -26,6 +26,40 @@
         @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
       }
     }
+    
+    &--arrowsPosition {
+      &--inside {
+        & .d1-carouselMultiple__previous {
+          @include ui.color(#{var(--d1-sys-palette-onSurface)});
+          @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+          
+          @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+          @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+          
+          box-shadow: var(--d1-sys-shadow-md);
+        }
+        
+        & .d1-carouselMultiple__next {
+          @include ui.color(#{var(--d1-sys-palette-onSurface)});
+          @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+          
+          @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+          @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+          
+          box-shadow: var(--d1-sys-shadow-md);
+        }
+        
+        & .d1-carouselMultiple__autoplay {
+          @include ui.color(#{var(--d1-sys-palette-onSurface)});
+          @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+          
+          @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+          @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+          
+          box-shadow: var(--d1-sys-shadow-md);
+        }
+      }
+    }
   }
   // :style [!] System label / Системная метка
 

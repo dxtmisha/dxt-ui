@@ -444,8 +444,7 @@ export abstract class CarouselAbstract<
           () => this.getMaxIndex(),
           () => this.callInstance('autoplay', item => item),
           () => this.i('selected'),
-          () => this.i('text'),
-          () => this.i('track')
+          () => this.i('text')
         ]
       },
       selected: {

@@ -66,8 +66,8 @@ export class CarouselItemInclude<
       return []
     }
 
-    const { key, ...itemProps } = item
-    const nodeKey = `carouselItem-${key ?? itemProps.value ?? itemProps.slide ?? index}`
+    const { key, index: slotIndex, ...itemProps } = item
+    const nodeKey = `carouselItem-${key ?? slotIndex ?? itemProps.value ?? itemProps.slide ?? index}`
 
     return this.components.render(
       this.name,

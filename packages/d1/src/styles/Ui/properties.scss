@@ -210,6 +210,12 @@
                     type: 'var',
                     value: 'Roboto',
                   ),
+                  'robotoMono':(
+                    index: 'robotoMono',
+                    name: '--d1-ref-font-family-robotoMono',
+                    type: 'var',
+                    value: ''Roboto Mono', monospace',
+                  ),
                 ),
               ),
               'size':(
@@ -3571,6 +3577,12 @@
                     name: '--d1-sys-font-family-basic',
                     type: 'var',
                     value: 'var(--d1-ref-font-family-roboto)',
+                  ),
+                  'code':(
+                    index: 'code',
+                    name: '--d1-sys-font-family-code',
+                    type: 'var',
+                    value: 'var(--d1-ref-font-family-robotoMono)',
                   ),
                 ),
               ),
@@ -12541,6 +12553,31 @@
         name: 'd1-buttonGroup',
         type: 'component',
       ),
+      'calendar':(
+        index: 'calendar',
+        name: 'd1-calendar',
+        type: 'component',
+      ),
+      'calendarItem':(
+        index: 'calendarItem',
+        name: 'd1-calendarItem',
+        type: 'component',
+      ),
+      'calendarMultiple':(
+        index: 'calendarMultiple',
+        name: 'd1-calendarMultiple',
+        type: 'component',
+      ),
+      'calendarSelect':(
+        index: 'calendarSelect',
+        name: 'd1-calendarSelect',
+        type: 'component',
+      ),
+      'calendarWeekdays':(
+        index: 'calendarWeekdays',
+        name: 'd1-calendarWeekdays',
+        type: 'component',
+      ),
       'carousel':(
         index: 'carousel',
         name: 'd1-carousel',
@@ -12674,6 +12711,11 @@
       'cropArea':(
         index: 'cropArea',
         name: 'd1-cropArea',
+        type: 'component',
+      ),
+      'datePicker':(
+        index: 'datePicker',
+        name: 'd1-datePicker',
         type: 'component',
       ),
       'dialog':(
@@ -12811,6 +12853,11 @@
         name: 'd1-inputCodeItem',
         type: 'component',
       ),
+      'inputDate':(
+        index: 'inputDate',
+        name: 'd1-inputDate',
+        type: 'component',
+      ),
       'inputFileDropzone':(
         index: 'inputFileDropzone',
         name: 'd1-inputFileDropzone',
@@ -12844,6 +12891,11 @@
       'inputSocial':(
         index: 'inputSocial',
         name: 'd1-inputSocial',
+        type: 'component',
+      ),
+      'inputTime':(
+        index: 'inputTime',
+        name: 'd1-inputTime',
         type: 'component',
       ),
       'link':(
@@ -13081,6 +13133,11 @@
         name: 'd1-snackbarItem',
         type: 'component',
       ),
+      'snippet':(
+        index: 'snippet',
+        name: 'd1-snippet',
+        type: 'component',
+      ),
       'surface':(
         index: 'surface',
         name: 'd1-surface',
@@ -13164,6 +13221,11 @@
       'textareaAutosize':(
         index: 'textareaAutosize',
         name: 'd1-textareaAutosize',
+        type: 'component',
+      ),
+      'timePicker':(
+        index: 'timePicker',
+        name: 'd1-timePicker',
         type: 'component',
       ),
       'tooltip':(
@@ -13534,6 +13596,31 @@
         name: 'd-buttonGroup',
         type: 'component',
       ),
+      'calendar':(
+        index: 'calendar',
+        name: 'd-calendar',
+        type: 'component',
+      ),
+      'calendarItem':(
+        index: 'calendarItem',
+        name: 'd-calendarItem',
+        type: 'component',
+      ),
+      'calendarMultiple':(
+        index: 'calendarMultiple',
+        name: 'd-calendarMultiple',
+        type: 'component',
+      ),
+      'calendarSelect':(
+        index: 'calendarSelect',
+        name: 'd-calendarSelect',
+        type: 'component',
+      ),
+      'calendarWeekdays':(
+        index: 'calendarWeekdays',
+        name: 'd-calendarWeekdays',
+        type: 'component',
+      ),
       'carousel':(
         index: 'carousel',
         name: 'd-carousel',
@@ -13667,6 +13754,11 @@
       'cropArea':(
         index: 'cropArea',
         name: 'd-cropArea',
+        type: 'component',
+      ),
+      'datePicker':(
+        index: 'datePicker',
+        name: 'd-datePicker',
         type: 'component',
       ),
       'dialog':(
@@ -13804,6 +13896,11 @@
         name: 'd-inputCodeItem',
         type: 'component',
       ),
+      'inputDate':(
+        index: 'inputDate',
+        name: 'd-inputDate',
+        type: 'component',
+      ),
       'inputFileDropzone':(
         index: 'inputFileDropzone',
         name: 'd-inputFileDropzone',
@@ -13837,6 +13934,11 @@
       'inputSocial':(
         index: 'inputSocial',
         name: 'd-inputSocial',
+        type: 'component',
+      ),
+      'inputTime':(
+        index: 'inputTime',
+        name: 'd-inputTime',
         type: 'component',
       ),
       'link':(
@@ -14074,6 +14176,11 @@
         name: 'd-snackbarItem',
         type: 'component',
       ),
+      'snippet':(
+        index: 'snippet',
+        name: 'd-snippet',
+        type: 'component',
+      ),
       'surface':(
         index: 'surface',
         name: 'd-surface',
@@ -14157,6 +14264,11 @@
       'textareaAutosize':(
         index: 'textareaAutosize',
         name: 'd-textareaAutosize',
+        type: 'component',
+      ),
+      'timePicker':(
+        index: 'timePicker',
+        name: 'd-timePicker',
         type: 'component',
       ),
       'tooltip':(

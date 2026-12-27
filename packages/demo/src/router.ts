@@ -26,8 +26,14 @@ import DemoBulletPage from './pages/components/DemoBulletPage.vue'
 import DemoBulletItemPage from './pages/components/DemoBulletItemPage.vue'
 import DemoButtonPage from './pages/components/DemoButtonPage.vue'
 import DemoButtonGroupPage from './pages/components/DemoButtonGroupPage.vue'
+import DemoCalendarPage from './pages/components/DemoCalendarPage.vue'
+import DemoCalendarItemPage from './pages/components/DemoCalendarItemPage.vue'
+import DemoCalendarMultiplePage from './pages/components/DemoCalendarMultiplePage.vue'
+import DemoCalendarSelectPage from './pages/components/DemoCalendarSelectPage.vue'
+import DemoCalendarWeekdaysPage from './pages/components/DemoCalendarWeekdaysPage.vue'
 import DemoCarouselPage from './pages/components/DemoCarouselPage.vue'
 import DemoCarouselItemPage from './pages/components/DemoCarouselItemPage.vue'
+import DemoCarouselMultiplePage from './pages/components/DemoCarouselMultiplePage.vue'
 import DemoCarouselPaginationPage from './pages/components/DemoCarouselPaginationPage.vue'
 import DemoCarouselPaginationItemPage from './pages/components/DemoCarouselPaginationItemPage.vue'
 import DemoImageZoomPage from './pages/components/DemoImageZoomPage.vue'
@@ -35,8 +41,14 @@ import DemoGalleryThumbnailsPage from './pages/components/DemoGalleryThumbnailsP
 import DemoGalleryPage from './pages/components/DemoGalleryPage.vue'
 import DemoCellPage from './pages/components/DemoCellPage.vue'
 import DemoChartPage from './pages/components/DemoChartPage.vue'
+import DemoChartAxisPage from './pages/components/DemoChartAxisPage.vue'
 import DemoChartBarSimplePage from './pages/components/DemoChartBarSimplePage.vue'
 import DemoChartGridPage from './pages/components/DemoChartGridPage.vue'
+import DemoChartLegendPage from './pages/components/DemoChartLegendPage.vue'
+import DemoChartReferenceLinePage from './pages/components/DemoChartReferenceLinePage.vue'
+import DemoChartSeriesBarPage from './pages/components/DemoChartSeriesBarPage.vue'
+import DemoChartSeriesLinePage from './pages/components/DemoChartSeriesLinePage.vue'
+import DemoChartTooltipPage from './pages/components/DemoChartTooltipPage.vue'
 import DemoCheckboxPage from './pages/components/DemoCheckboxPage.vue'
 import DemoChipPage from './pages/components/DemoChipPage.vue'
 import DemoChipGroupPage from './pages/components/DemoChipGroupPage.vue'
@@ -49,6 +61,7 @@ import DemoCollageItemPage from './pages/components/DemoCollageItemPage.vue'
 import DemoComponentOutletPage from './pages/components/DemoComponentOutletPage.vue'
 import DemoContainerPage from './pages/components/DemoContainerPage.vue'
 import DemoCropAreaPage from './pages/components/DemoCropAreaPage.vue'
+import DemoDatePickerPage from './pages/components/DemoDatePickerPage.vue'
 import DemoDialogPage from './pages/components/DemoDialogPage.vue'
 import DemoDividerPage from './pages/components/DemoDividerPage.vue'
 import DemoDraggableWrapperPage from './pages/components/DemoDraggableWrapperPage.vue'
@@ -74,6 +87,8 @@ import DemoImageCropPage from './pages/components/DemoImageCropPage.vue'
 import DemoInputPage from './pages/components/DemoInputPage.vue'
 import DemoInputCodePage from './pages/components/DemoInputCodePage.vue'
 import DemoInputCodeItemPage from './pages/components/DemoInputCodeItemPage.vue'
+import DemoInputDatePage from './pages/components/DemoInputDatePage.vue'
+import DemoInputTimePage from './pages/components/DemoInputTimePage.vue'
 import DemoInputFileDropzonePage from './pages/components/DemoInputFileDropzonePage.vue'
 import DemoInputFileItemPage from './pages/components/DemoInputFileItemPage.vue'
 import DemoInputImagePage from './pages/components/DemoInputImagePage.vue'
@@ -128,6 +143,7 @@ import DemoSliderPage from './pages/components/DemoSliderPage.vue'
 import DemoSliderFieldPage from './pages/components/DemoSliderFieldPage.vue'
 import DemoSnackbarPage from './pages/components/DemoSnackbarPage.vue'
 import DemoSnackbarItemPage from './pages/components/DemoSnackbarItemPage.vue'
+import DemoSnippetPage from './pages/components/DemoSnippetPage.vue'
 import DemoSurfacePage from './pages/components/DemoSurfacePage.vue'
 import DemoSwitchPage from './pages/components/DemoSwitchPage.vue'
 import DemoTabItemPage from './pages/components/DemoTabItemPage.vue'
@@ -145,6 +161,7 @@ import DemoTextareaPage from './pages/components/DemoTextareaPage.vue'
 import DemoTextareaAutosizePage from './pages/components/DemoTextareaAutosizePage.vue'
 import DemoTextDescriptionPage from './pages/components/DemoTextDescriptionPage.vue'
 import DemoTextLabelPage from './pages/components/DemoTextLabelPage.vue'
+import DemoTimePickerPage from './pages/components/DemoTimePickerPage.vue'
 import DemoTooltipPage from './pages/components/DemoTooltipPage.vue'
 import DemoWindowPage from './pages/components/DemoWindowPage.vue'
 
@@ -260,6 +277,31 @@ export const routes: RouteRecordRaw[] = [
     component: DemoButtonGroupPage
   },
   {
+    path: '/component-calendar',
+    name: 'component-calendar',
+    component: DemoCalendarPage
+  },
+  {
+    path: '/component-calendar-item',
+    name: 'component-calendar-item',
+    component: DemoCalendarItemPage
+  },
+  {
+    path: '/component-calendar-multiple',
+    name: 'component-calendar-multiple',
+    component: DemoCalendarMultiplePage
+  },
+  {
+    path: '/component-calendar-select',
+    name: 'component-calendar-select',
+    component: DemoCalendarSelectPage
+  },
+  {
+    path: '/component-calendar-weekdays',
+    name: 'component-calendar-weekdays',
+    component: DemoCalendarWeekdaysPage
+  },
+  {
     path: '/component-image-zoom',
     name: 'component-image-zoom',
     component: DemoImageZoomPage
@@ -285,6 +327,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoCarouselItemPage
   },
   {
+    path: '/component-carousel-multiple',
+    name: 'component-carousel-multiple',
+    component: DemoCarouselMultiplePage
+  },
+  {
     path: '/component-carousel-pagination',
     name: 'component-carousel-pagination',
     component: DemoCarouselPaginationPage
@@ -305,6 +352,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoChartPage
   },
   {
+    path: '/component-chart-axis',
+    name: 'component-chart-axis',
+    component: DemoChartAxisPage
+  },
+  {
     path: '/component-chart-bar-simple',
     name: 'component-chart-bar-simple',
     component: DemoChartBarSimplePage
@@ -313,6 +365,31 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-chart-grid',
     name: 'component-chart-grid',
     component: DemoChartGridPage
+  },
+  {
+    path: '/component-chart-legend',
+    name: 'component-chart-legend',
+    component: DemoChartLegendPage
+  },
+  {
+    path: '/component-chart-reference-line',
+    name: 'component-chart-reference-line',
+    component: DemoChartReferenceLinePage
+  },
+  {
+    path: '/component-chart-series-bar',
+    name: 'component-chart-series-bar',
+    component: DemoChartSeriesBarPage
+  },
+  {
+    path: '/component-chart-series-line',
+    name: 'component-chart-series-line',
+    component: DemoChartSeriesLinePage
+  },
+  {
+    path: '/component-chart-tooltip',
+    name: 'component-chart-tooltip',
+    component: DemoChartTooltipPage
   },
   {
     path: '/component-checkbox',
@@ -373,6 +450,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-crop-area',
     name: 'component-crop-area',
     component: DemoCropAreaPage
+  },
+  {
+    path: '/component-date-picker',
+    name: 'component-date-picker',
+    component: DemoDatePickerPage
   },
   {
     path: '/component-dialog',
@@ -498,6 +580,16 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-input-code-item',
     name: 'component-input-code-item',
     component: DemoInputCodeItemPage
+  },
+  {
+    path: '/component-input-date',
+    name: 'component-input-date',
+    component: DemoInputDatePage
+  },
+  {
+    path: '/component-input-time',
+    name: 'component-input-time',
+    component: DemoInputTimePage
   },
   {
     path: '/component-input-file-dropzone',
@@ -770,6 +862,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoSnackbarItemPage
   },
   {
+    path: '/component-snippet',
+    name: 'component-snippet',
+    component: DemoSnippetPage
+  },
+  {
     path: '/component-surface',
     name: 'component-surface',
     component: DemoSurfacePage
@@ -853,6 +950,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-text-label',
     name: 'component-text-label',
     component: DemoTextLabelPage
+  },
+  {
+    path: '/component-time-picker',
+    name: 'component-time-picker',
+    component: DemoTimePickerPage
   },
   {
     path: '/component-tooltip',

@@ -6,7 +6,8 @@ import {
   getKey,
   getMouseClient,
   isDomRuntime,
-  isFilled
+  isFilled,
+  isNull
 } from '@dxtmisha/functional'
 import type { ImageCoordinator } from '@dxtmisha/functional-basic'
 
@@ -113,6 +114,11 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
           this.model().set(value)
           emit.emit('input')
           emit.emit('change')
+
+          // A pointer click already picked on release
+          if (event.detail === 0) {
+            emit.emit('pick')
+          }
         }
       }
     }
@@ -120,10 +126,10 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
 
   /**
    * Keyboard keydown event listener on focused clock dial.
-   * Handles arrow keys navigation (ArrowUp, ArrowDown, ArrowLeft, ArrowRight) and Home/End.
+   * Handles arrow keys navigation (ArrowUp, ArrowDown, ArrowLeft, ArrowRight), Home/End and Enter/Space pick.
    *
    * Слушатель события нажатия клавиш клавиатуры на сфокусированном циферблате часов.
-   * Обрабатывает навигацию стрелками (ArrowUp, ArrowDown, ArrowLeft, ArrowRight) и Home/End.
+   * Обрабатывает навигацию стрелками (ArrowUp, ArrowDown, ArrowLeft, ArrowRight), Home/End и выбор Enter/Space.
    * @param event native keyboard event / нативное событие клавиатуры
    */
   readonly onKeydown = (event: KeyboardEvent): void => {
@@ -154,6 +160,11 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
       case 'End':
         event.preventDefault()
         this.control().toEdge(true)
+        break
+      case 'Enter':
+      case ' ':
+        event.preventDefault()
+        this.emitPick()
         break
     }
   }
@@ -262,7 +273,7 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
    *
    * Глобальный слушатель завершения или отмены взаимодействия указателя.
    */
-  protected readonly onPointerEnd = (): void => {
+  protected readonly onPointerEnd = (event?: Event): void => {
     if (this.isDragging) {
       this.flushPendingMove()
       this.isDragging = false
@@ -272,6 +283,26 @@ export class ClockDialEvent extends DesignLifecycleAbstract {
         this.isChanged = false
         this.emit().emit('change')
       }
+
+      if (
+        event?.type === 'mouseup'
+        || event?.type === 'touchend'
+      ) {
+        this.emitPick()
+      }
+    }
+  }
+
+  /**
+   * Emits pick when a selected value exists.
+   *
+   * Отправляет pick, когда есть выбранное значение.
+   */
+  protected emitPick(): void {
+    const value = this.model().get()
+
+    if (!isNull(value) && !Number.isNaN(value)) {
+      this.emit().emit('pick')
     }
   }
 

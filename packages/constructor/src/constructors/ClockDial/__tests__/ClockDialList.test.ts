@@ -269,4 +269,19 @@ describe('ClockDialList', () => {
       scope.stop()
     })
   })
+
+  describe('disabledValues', () => {
+    const getDisabled = (props: ClockDialProps) => new ClockDialList(props, createNaming())
+      .marks.value
+      .filter(item => item.disabled)
+      .map(item => item.value)
+
+    it('should disable the listed values only', () => {
+      expect(getDisabled({ type: '12', disabledValues: [3, 12] })).toEqual([3, 12])
+    })
+
+    it('should disable values matched by a predicate together with min', () => {
+      expect(getDisabled({ type: '12', min: 2, disabledValues: value => value > 10 })).toEqual([1, 11, 12])
+    })
+  })
 })

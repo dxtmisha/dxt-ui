@@ -30,9 +30,9 @@ export class CalendarGrid {
   /** Matrix of week rows for the currently displayed month / Матрица строк недель для отображаемого месяца */
   readonly weeks = computed<CalendarWeekRow[]>(() => {
     const dateHelper = this.date()
-    const year = dateHelper.viewYear.value
-    const month = dateHelper.viewMonth.value
-    const locale = dateHelper.locale.value
+    const year = dateHelper.viewYear
+    const month = dateHelper.viewMonth
+    const locale = dateHelper.locale
     const firstDayOfWeek = dateHelper.firstDayOfWeek.value
     const showOutsideDays = this.props.showOutsideDays !== false
     const allowOutsideSelection = Boolean(this.props.allowOutsideSelection)

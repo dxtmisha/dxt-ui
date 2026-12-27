@@ -15,8 +15,9 @@
 
   &__label {
     position: absolute;
-    top: calc(-1 * #{ui.v('??angleSize')});
+    top: 0;
     @include ui.left(0);
+    @include ui.translateY(-50%);
 
     @include ui.paddingRight(ui.v('??angleSize'));
 

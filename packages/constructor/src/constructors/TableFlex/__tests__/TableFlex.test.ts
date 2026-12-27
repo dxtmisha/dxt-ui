@@ -374,11 +374,11 @@ describe('TableFlex (Integration)', () => {
     // Reactive column width updates (partial + fr -> cleared)
     props.columnsWidth = { id: 64 }
     await nextTick()
-    expect(root.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('64px minmax(0, 1fr)')
+    expect(root.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('64px minmax(var(--d1-tableFlex-sys-columnMinWidth, 0px), 1fr)')
 
     props.columnsWidth = { id: 72, name: '2fr' }
     await nextTick()
-    expect(root.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('72px minmax(0, 2fr)')
+    expect(root.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('72px minmax(var(--d1-tableFlex-sys-columnMinWidth, 0px), 2fr)')
 
     props.columnsWidth = undefined
     await nextTick()
@@ -775,6 +775,11 @@ describe('TableFlex (Integration)', () => {
 
     expect(renderedRows.length).toBeLessThan(80)
     expect(spacers.length).toBeGreaterThanOrEqual(1)
+
+    // The windowed role="table" reports all 10,000 rows plus the header and numbers the mounted ones
+    expect(host.querySelector('[role="table"]')?.getAttribute('aria-rowcount')).toBe('10001')
+    expect(host.querySelector('.d1-tableFlex__header [role="row"]')?.getAttribute('aria-rowindex')).toBe('1')
+    expect(host.querySelector('.d1-tableFlex__items [role="row"][data-key="7500"]')?.getAttribute('aria-rowindex')).toBe('7501')
     expect(host.querySelector('.d1-tableFlex__items [role="row"][data-key="1"] [data-sticky-top="active"]')).not.toBeNull()
     expect(host.querySelector('.d1-tableFlex__items [role="row"][data-key="7500"] [data-sticky-top="active"]')).not.toBeNull()
     expect(host.querySelector('.d1-tableFlex__items [role="row"][data-key="1"] .d1-tableFlexItem--stickyLeft')).not.toBeNull()

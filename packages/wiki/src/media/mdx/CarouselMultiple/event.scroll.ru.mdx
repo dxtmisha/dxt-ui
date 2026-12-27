@@ -1,0 +1,10 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `scroll`
+
+Генерируется при обновлении позиции прокрутки или границ дорожки.
+
+**Параметры:**
+- `detail: CarouselScrollDetail` — объект с полями `scrollLeft`, `scrollTop`, `isStart`, `isEnd` и `progress`
+
+<Source code={`<CarouselMultiple :list="slides" :columns="3" @scroll="onScroll" />`} language="html" />

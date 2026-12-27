@@ -1,4 +1,4 @@
-import { computed, type Ref, unref } from 'vue'
+import { type Ref, unref } from 'vue'
 import { isDomRuntime, isMetaKey, isRtl } from '@dxtmisha/functional'
 
 import { FrameAbstract } from '../../classes/FrameAbstract'
@@ -20,6 +20,33 @@ import type { CalendarProps } from './props'
  * Управляет перемещаемым фокусом клавиатуры, навигацией стрелками/Home/End/PageUp/PageDown и сбросом наведения по Escape.
  */
 export class CalendarControl extends FrameAbstract {
+  /**
+   * Resolves the focused ISO date if the calendar is enabled and the candidate day is valid and enabled in the grid.
+   *
+   * Определяет сфокусированную дату ISO, если календарь активен и кандидат допустим и не заблокирован в сетке.
+   * @param isDisabled whether the calendar is disabled / флаг блокировки календаря
+   * @param candidate candidate ISO date string / кандидат строки даты ISO
+   * @param grid calendar grid helper instance / экземпляр помощника сетки календаря
+   * @returns valid focused ISO date string or undefined / допустимая строка даты ISO фокуса или undefined
+   */
+  static resolveFocusedDate(
+    isDisabled: boolean,
+    candidate: CalendarDateString | undefined,
+    grid: CalendarGrid
+  ): CalendarDateString | undefined {
+    if (isDisabled || !candidate) {
+      return undefined
+    }
+
+    const day = grid.getDay(candidate)
+
+    if (!day || day.disabled) {
+      return undefined
+    }
+
+    return candidate
+  }
+
   /**
    * Constructor for CalendarControl.
    *
@@ -49,25 +76,13 @@ export class CalendarControl extends FrameAbstract {
   }
 
   /** Active focused date valid within the current grid / Активная сфокусированная дата, допустимая в текущей сетке */
-  readonly focusedDate = computed<CalendarDateString | undefined>(() => {
-    if (this.enabled().isDisabled) {
-      return undefined
-    }
-
-    const candidate = this.focusedDateState.value
-
-    if (!candidate) {
-      return undefined
-    }
-
-    const day = this.grid().getDay(candidate)
-
-    if (!day || day.disabled) {
-      return undefined
-    }
-
-    return candidate
-  })
+  get focusedDate(): CalendarDateString | undefined {
+    return CalendarControl.resolveFocusedDate(
+      this.enabled().isDisabled,
+      this.focusedDateState.value,
+      this.grid()
+    )
+  }
 
   /**
    * Returns the active focused ISO date if valid in the current grid.
@@ -76,7 +91,7 @@ export class CalendarControl extends FrameAbstract {
    * @returns focused ISO date string or undefined / сфокусированная строка даты ISO или undefined
    */
   getFocusedDate(): CalendarDateString | undefined {
-    return this.focusedDate.value
+    return this.focusedDate
   }
 
   /**
@@ -198,8 +213,8 @@ export class CalendarControl extends FrameAbstract {
    * @returns canonical ISO date string / каноническая строка даты ISO
    */
   protected getBaseDate(): CalendarDateString {
-    if (this.focusedDate.value) {
-      return this.focusedDate.value
+    if (this.focusedDate) {
+      return this.focusedDate
     }
 
     const gridHelper = this.grid()
@@ -230,8 +245,8 @@ export class CalendarControl extends FrameAbstract {
     }
 
     return CalendarDate.formatIsoDate(
-      this.date().viewYear.value,
-      this.date().viewMonth.value,
+      this.date().viewYear,
+      this.date().viewMonth,
       1
     )
   }

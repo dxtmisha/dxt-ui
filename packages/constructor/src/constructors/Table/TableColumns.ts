@@ -75,8 +75,12 @@ export class TableColumns {
    *
    * Конструктор для TableColumns.
    * @param props input table properties / входные свойства таблицы
+   * @param minimumWidthProperty CSS custom property holding the least width of a flexible grid track / CSS-переменная с наименьшей шириной гибкой дорожки сетки
    */
-  constructor(protected readonly props: Readonly<TableProps>) {}
+  constructor(
+    protected readonly props: Readonly<TableProps>,
+    protected readonly minimumWidthProperty?: string
+  ) {}
 
   /**
    * Returns column attributes for col elements in colgroup.
@@ -90,11 +94,11 @@ export class TableColumns {
 
   /**
    * Returns a CSS Grid `grid-template-columns` track list derived from `columnsWidth`.
-   * Normalizes bare `fr` values to `minmax(0, <value>)` so independent rows do not shift tracks on min-content.
+   * Normalizes bare `fr` values to `minmax(<minimum>, <value>)` so independent rows do not shift tracks on min-content.
    * Returns `undefined` when `columnsWidth` is unset, no columns exist, or no valid column width matches.
    *
    * Возвращает список дорожек CSS Grid `grid-template-columns` на основе `columnsWidth`.
-   * Нормализует одиночные значения `fr` в `minmax(0, <value>)`, чтобы независимые строки не сдвигали границы колонок по min-content.
+   * Нормализует одиночные значения `fr` в `minmax(<minimum>, <value>)`, чтобы независимые строки не сдвигали границы колонок по min-content.
    * Возвращает `undefined`, если `columnsWidth` не задано, колонок нет или ни одна валидная ширина не совпала.
    * @returns CSS Grid template columns value or undefined / значение CSS Grid template columns или undefined
    */
@@ -118,7 +122,7 @@ export class TableColumns {
         return this.getGridTrack(width)
       }
 
-      return 'minmax(0, 1fr)'
+      return this.getGridTrack('1fr')
     })
 
     return hasExplicitWidth ? tracks.join(' ') : undefined
@@ -221,16 +225,20 @@ export class TableColumns {
 
   /**
    * Converts a validated column width into a CSS Grid track size.
-   * Wraps bare `fr` units in `minmax(0, ...)` so independent grid rows stay aligned.
+   * Wraps bare `fr` units in `minmax(...)` with a minimum common to all rows, so independent grid rows stay aligned.
    *
    * Преобразует проверенную ширину колонки в размер дорожки CSS Grid.
-   * Оборачивает одиночные значения `fr` в `minmax(0, ...)`, чтобы независимые строки сетки оставались выровненными.
+   * Оборачивает одиночные значения `fr` в `minmax(...)` с общим для всех строк минимумом, чтобы независимые строки сетки оставались выровненными.
    * @param width normalized CSS width string / нормализованная CSS-строка ширины
    * @returns CSS Grid track expression / выражение дорожки CSS Grid
    */
   protected getGridTrack(width: string): string {
     if (REGEXP_FR_UNIT.test(width)) {
-      return `minmax(0, ${width})`
+      const minimum = this.minimumWidthProperty
+        ? `var(${this.minimumWidthProperty}, 0px)`
+        : '0'
+
+      return `minmax(${minimum}, ${width})`
     }
 
     return width

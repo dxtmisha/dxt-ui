@@ -139,7 +139,7 @@ export class ChartSeriesLine extends DesignLogicAbstract<
 
     const context = this.i('context')
 
-    if (context.hasContext() && this.props.data !== undefined) {
+    if (context.hasContext()) {
       this.syncSeries()
 
       if (getCurrentScope()) {
@@ -240,11 +240,14 @@ export class ChartSeriesLine extends DesignLogicAbstract<
    * Регистрирует или обновляет описание этой серии в родительском контексте Chart.
    */
   protected syncSeries(): void {
+    const context = this.i('context')
+
     if (this.props.data === undefined) {
+      context.unregisterSeries()
       return
     }
 
-    this.i('context').registerSeries({
+    context.registerSeries({
       name: this.props.name ?? 'line',
       label: this.props.label,
       data: this.props.data,

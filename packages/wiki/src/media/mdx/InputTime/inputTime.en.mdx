@@ -1,0 +1,34 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `InputTime` component is a time form field: a field with a localized value, a popup window and a `TimePicker` inside it.
+
+The field shows the time in the format of the locale, while forms receive the canonical `HH:mm` or `HH:mm:ss` string through a hidden input.
+
+**Key features:**
+
+- **Form ready:** registration in a form, hidden input and native `required`, `min` and `max` validation
+- **Confirmed values only:** the model changes after confirmation in the picker
+- **Window control:** `closeOnConfirm` and `autoConfirm`
+
+**Common use cases:**
+
+- Appointment and booking forms
+- Opening hours and schedule settings
+
+<Source
+    code={`
+<template>
+  <InputTime
+    v-model="time"
+    name="meeting"
+    label="Meeting time"
+    min="09:00"
+    max="18:00"
+    required
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> InputTime brings the TimePicker to forms with validation and a canonical value.

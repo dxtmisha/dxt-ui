@@ -18,6 +18,18 @@ defineOptions({
     :component="D1ChartLegend"
   >
     <!-- :component-render [!] System label / Системная метка -->
+    <template #render="{ args, classDemo }">
+    <div :class="classDemo.item">
+  <D1ChartLegend
+    v-bind="args"
+    aria-label="Chart legend"
+    :items="[
+      { name: 'a', label: 'Series A', palette: 'blue' },
+      { name: 'b', label: 'Series B', palette: 'green' }
+    ]"
+  />
+</div>
+    </template>
     <!-- :component-render [!] System label / Системная метка -->
   </DxtTestWiki>
 </template>

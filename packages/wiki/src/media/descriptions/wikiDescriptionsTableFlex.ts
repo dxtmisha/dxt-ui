@@ -384,7 +384,7 @@ export const wikiDescriptionsTableFlex: StorybookComponentsDescriptionItem = {
         await expect(canvas.getByTestId('table-foot-default-item')).toHaveTextContent('FD:Total')
         await expect(canvas.getByTestId('table-foot-default-currency')).toHaveTextContent('FD:USD')
 
-        const footCells = footContainer?.querySelectorAll<HTMLElement>('[role="columnheader"]')
+        const footCells = footContainer?.querySelectorAll<HTMLElement>('[role="cell"]')
         await expect(footCells?.length).toBe(3)
         for (const footCell of footCells ?? []) {
           await expect(footCell).not.toHaveAttribute('scope')

@@ -201,6 +201,7 @@ describe('CarouselPaginationDesign (isolated class)', () => {
     expect(progress?.getAttribute('aria-valuenow')).toBe('2')
     expect(progress?.getAttribute('aria-valuemin')).toBe('1')
     expect(progress?.getAttribute('aria-valuemax')).toBe('4')
+    expect(progress?.getAttribute('aria-valuetext')).toBe('2 of 4')
     expect(progress?.querySelector('.d1-carouselPagination__progressBar')).not.toBeNull()
 
     state.hideIfOne = false
@@ -235,6 +236,15 @@ describe('CarouselPaginationDesign (isolated class)', () => {
   it('should render nothing when hideIfOne is true and count <= 1', () => {
     const { container } = mountDesign({ count: 1, hideIfOne: true })
     expect(container.querySelector('.d1-carouselPagination')).toBeNull()
+  })
+
+  it('should preserve external aria-label attribute without overwriting it', () => {
+    const { container } = mountDesign(
+      { count: 3, selected: 1 },
+      { attrs: { 'aria-label': 'Custom gallery dots' } }
+    )
+
+    expect(container.querySelector('.d1-carouselPagination')?.getAttribute('aria-label')).toBe('Custom gallery dots')
   })
 
   it('should render custom item, fraction, and progress scoped slots', async () => {

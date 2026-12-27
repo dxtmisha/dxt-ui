@@ -285,6 +285,20 @@ describe('CarouselPaginationSelected', () => {
       expect(emits).toHaveBeenCalledWith('change', 2)
     })
 
+    it('should emit update:selected when controlled selected exceeds shrinking count after mount', async () => {
+      const { selected, props, emits } = createInstance({ count: 10, modelSelected: 8 })
+      selected.onMounted()
+
+      props.count = 5
+      await nextTick()
+      expect(selected.get()).toBe(5)
+      expect(emits).toHaveBeenCalledWith('change', 5)
+      expect(emits).toHaveBeenCalledWith('update:selected', 5)
+      expect(emits).toHaveBeenCalledWith('update:modelSelected', 5)
+
+      selected.stopAll()
+    })
+
     it('should clamp initial selected exceeding count and isolate state between separate instances', () => {
       const clamped = createInstance({ count: 3, selected: 10 })
       expect(clamped.selected.get()).toBe(3)

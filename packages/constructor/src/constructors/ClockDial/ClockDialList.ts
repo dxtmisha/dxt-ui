@@ -1,7 +1,7 @@
 // ai-none
 
 import { computed, type ComputedRef } from 'vue'
-import { isNull, toNumber, type DesignName } from '@dxtmisha/functional'
+import { isArray, isFunction, isNull, toNumber, type DesignName } from '@dxtmisha/functional'
 
 import type { ClockDialMarkItem } from './basicTypes'
 import type { ClockDialProps } from './props'
@@ -63,6 +63,7 @@ export class ClockDialList {
         || value < minimum
         || value > maximum
         || !isStepValid
+        || this.isExcluded(value)
 
       items.push({
         name,
@@ -145,5 +146,22 @@ export class ClockDialList {
     }
 
     return this.marks.value.find(item => item.value === value)
+  }
+
+  /**
+   * Checks if a value is excluded by disabledValues.
+   *
+   * Проверяет, исключено ли значение через disabledValues.
+   * @param value numeric value to check / числовое значение для проверки
+   * @returns true if the value is excluded / true, если значение исключено
+   */
+  protected isExcluded(value: number): boolean {
+    const disabled = this.props.disabledValues
+
+    if (isFunction(disabled)) {
+      return Boolean(disabled(value))
+    }
+
+    return isArray(disabled) && disabled.includes(value)
   }
 }

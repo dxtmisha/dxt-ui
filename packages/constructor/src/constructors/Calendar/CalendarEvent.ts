@@ -102,7 +102,7 @@ export class CalendarEvent {
   readonly onDayMouseenter = (item: CalendarDayItem): void => {
     if (
       !this.enabled().isEnabled
-      || !this.selection().pendingRangeStart.value
+      || !this.selection().pendingRangeStart
     ) {
       return
     }

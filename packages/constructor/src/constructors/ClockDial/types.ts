@@ -28,6 +28,10 @@ export type ClockDialEmits = ModelEmits<number> & {
   change: [event: ClockDialEventItem, value: number]
   /** Change event lite version / Упрощенная версия события изменения */
   changeLite: [value: number]
+  /** Selection completed by pointer release, mark click, Enter or Space / Выбор завершён отпусканием указателя, кликом по метке, Enter или Space */
+  pick: [event: ClockDialEventItem, value: number]
+  /** Pick event lite version / Упрощенная версия события pick */
+  pickLite: [value: number]
 }
 
 /**

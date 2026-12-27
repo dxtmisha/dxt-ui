@@ -34,18 +34,18 @@ describe('CalendarMultipleMonths', () => {
     const months = new CalendarMultipleMonths(props, emits, ref(true))
 
     expect(months.desktopMonths.value.map(item => item.key)).toEqual(['2026-06', '2026-07'])
-    expect(months.canGoPrevious.value).toBe(true)
-    expect(months.canGoNext.value).toBe(true)
+    expect(months.canGoPrevious).toBe(true)
+    expect(months.canGoNext).toBe(true)
 
     months.nextMonth()
     expect(months.desktopMonths.value.map(item => item.key)).toEqual(['2026-07', '2026-08'])
-    expect(months.canGoNext.value).toBe(false)
+    expect(months.canGoNext).toBe(false)
 
     months.onCalendarNavigate({ date: '2026-06-01', month: '2026-06' })
     expect(months.baseViewDate.value).toBe('2026-06-01')
 
-    expect(months.minPage.value).toBe(-1)
-    expect(months.maxPage.value).toBe(2)
+    expect(months.minPage).toBe(-1)
+    expect(months.maxPage).toBe(2)
     expect(months.mobileMonths.value.map(item => item.key)).toEqual([
       '2026-05',
       '2026-06',

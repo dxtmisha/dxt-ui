@@ -6,15 +6,15 @@
 
 | Показатель | Значение |
 | --- | --- |
-| Всего конструкторов | **131** |
+| Всего конструкторов | **132** |
 | Без зависимостей от других конструкторов | **38** |
 | Максимальный уровень runtime-зависимостей | **7** |
 | Runtime-циклы | **0** |
 | Type-only циклы | **1** (`Collage ↔ CollageItem`) |
-| Код-ревью пройдено (`Grade A`) | **130** / 131 |
+| Код-ревью пройдено (`Grade A`) | **131** / 132 |
 | Код-ревью заблокировано / `Frozen` | **0** |
-| Визуальное тестирование пройдено (`0 ❌`) | **130** / 131 |
-| Успешно пройдены **оба** (код-ревью + виз. тест) | **130** / 131 |
+| Визуальное тестирование пройдено (`0 ❌`) | **131** / 132 |
+| Успешно пройдены **оба** (код-ревью + виз. тест) | **131** / 132 |
 
 > Порядок сортировки: уровень runtime-зависимостей (`Уровень`), количество прямых runtime-зависимостей, общее количество прямых зависимостей (включая `type-only`), количество транзитивных зависимостей, далее по алфавиту.
 >
@@ -28,7 +28,7 @@
 | 2 | [Area](../src/constructors/Area) | [✅ A — 100/100](./code_review_Area.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./Area/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 3 | [Arrow](../src/constructors/Arrow) | [✅ A — 100/100](./code_review_Arrow.md) | [✅ 14 / ⚠️ 0 / ❌ 0](./Arrow/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 4 | [Bleed](../src/constructors/Bleed) | [✅ A — 100/100](./code_review_Bleed.md) | [✅ 10 / ⚠️ 2 / ❌ 0](./Bleed/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
-| 5 | [CarouselPaginationItem](../src/constructors/CarouselPaginationItem) | [✅ A — 98/100](./CarouselPaginationItem/code_review_CarouselPaginationItem_entity.md) | [✅ 14 / ⚠️ 2 / ❌ 0](./CarouselPaginationItem/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
+| 5 | [CarouselPaginationItem](../src/constructors/CarouselPaginationItem) | [✅ A — 100/100](./CarouselPaginationItem/code_review_CarouselPaginationItem_entity.md) | [✅ 14 / ⚠️ 2 / ❌ 0](./CarouselPaginationItem/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 6 | [ClientOnly](../src/constructors/ClientOnly) | [✅ A — 100/100](./ClientOnly/code_review_ClientOnly_entity.md) | [✅ 7 / ⚠️ 0 / ❌ 0](./ClientOnly/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 7 | [ClockDial](../src/constructors/ClockDial) | [✅ A — 100/100](./ClockDial/code_review_ClockDial_entity.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./ClockDial/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
 | 8 | [ClockPeriod](../src/constructors/ClockPeriod) | [✅ A — 100/100](./ClockPeriod/code_review_ClockPeriod_entity.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./ClockPeriod/test-report.md) | ✅ | 0 | 0 | 0 | — | — |
@@ -71,7 +71,7 @@
 | 45 | [ButtonGroup](../src/constructors/ButtonGroup) | [✅ A — 100/100](./code_review_ButtonGroup.md) | [✅ 11 / ⚠️ 0 / ❌ 0](./ButtonGroup/test-report.md) | ✅ | 0 | 0 (+2 type) | 6 | 0 | `Button` *(type)*, `Skeleton` *(type)* |
 | 46 | [Pagination](../src/constructors/Pagination) | [✅ A — 100/100](./Pagination/code_review_Pagination_entity.md) | [✅ 36 / ⚠️ 2 / ❌ 0](./Pagination/test-report.md) | ✅ | 0 | 0 (+3 type) | 24 | 0 | `Button` *(type)*, `Icon` *(type)*, `Menu` *(type)* |
 | 47 | [BulletItem](../src/constructors/BulletItem) | [✅ A — 100/100](./code_review_BulletItem.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./BulletItem/test-report.md) | ✅ | 1 | 1 | 1 | 0 | `Skeleton` |
-| 48 | [CarouselPagination](../src/constructors/CarouselPagination) | [✅ A — 93/100](./CarouselPagination/code_review_CarouselPagination_entity.md) | [✅ 25 / ⚠️ 3 / ❌ 0](./CarouselPagination/test-report.md) | ✅ | 1 | 1 | 1 | 0 | `CarouselPaginationItem` |
+| 48 | [CarouselPagination](../src/constructors/CarouselPagination) | [✅ A — 100/100](./CarouselPagination/code_review_CarouselPagination_entity.md) | [✅ 25 / ⚠️ 3 / ❌ 0](./CarouselPagination/test-report.md) | ✅ | 1 | 1 | 1 | 0 | `CarouselPaginationItem` |
 | 49 | [InputCodeItem](../src/constructors/InputCodeItem) | [✅ A — 100/100](./code_review_InputCodeItem.md) | [✅ 14 / ⚠️ 0 / ❌ 0](./InputCodeItem/test-report.md) | ✅ | 1 | 1 | 1 | 0 | `Skeleton` |
 | 50 | [ProgressBar](../src/constructors/ProgressBar) | [✅ A — 100/100](./code_review_ProgressBar.md) | [✅ 11 / ⚠️ 0 / ❌ 0](./ProgressBar/test-report.md) | ✅ | 1 | 1 | 1 | 0 | `Skeleton` |
 | 51 | [SkeletonItem](../src/constructors/SkeletonItem) | [✅ A — 100/100](./SkeletonItem/code_review_SkeletonItem_entity.md) | [✅ 12 / ⚠️ 1 / ❌ 0](./SkeletonItem/test-report.md) | ✅ | 1 | 1 | 1 | 0 | `Skeleton` |
@@ -95,7 +95,7 @@
 | 69 | [SegmentControl](../src/constructors/SegmentControl) | [✅ A — 100/100](./code_review_SegmentControl.md) | [✅ 25 / ⚠️ 1 / ❌ 0](./SegmentControl/test-report.md) | ✅ | 2 | 1 (+2 type) | 11 | 0 | `TabsNavigation`, `HorizontalScroll` *(type)*, `SegmentControlItem` *(type)* |
 | 70 | [SelectValue](../src/constructors/SelectValue) | [✅ A — 98/100](./SelectValue/code_review_SelectValue_entity.md) | [✅ 22 / ⚠️ 2 / ❌ 0](./SelectValue/test-report.md) | ✅ | 2 | 1 (+3 type) | 10 | 0 | `Window`, `Chip` *(type)*, `ChipGroup` *(type)*, `Icon` *(type)* |
 | 71 | [List](../src/constructors/List) | [✅ A — 99/100](./List/code_review_List_entity.md) | [✅ 41 / ⚠️ 2 / ❌ 0 / ⏭️ 1](./List/test-report.md) | ✅ | 2 | 1 (+5 type) | 21 | 0 | `Window`, `Icon` *(type)*, `Input` *(type)*, `ListGroup` *(type)*, `ListItem` *(type)*, `ListMenu` *(type)* |
-| 72 | [Carousel](../src/constructors/Carousel) | [✅ A — 100/100](./Carousel/code_review_Carousel_entity.md) | [✅ 21 / ⚠️ 3 / ❌ 0](./Carousel/test-report.md) | ✅ | 2 | 2 (+2 type) | 9 | 0 | `CarouselItem`, `CarouselPagination`, `Button` *(type)*, `Icon` *(type)* |
+| 72 | [Carousel](../src/constructors/Carousel) | [✅ A — 100/100](./Carousel/code_review_Carousel_entity.md) | [✅ 26 / ⚠️ 2 / ❌ 0](./Carousel/test-report.md) | ✅ | 2 | 2 (+2 type) | 9 | 0 | `CarouselItem`, `CarouselPagination`, `Button` *(type)*, `Icon` *(type)* |
 | 73 | [BreadcrumbItem](../src/constructors/BreadcrumbItem) | [✅ A — 100/100](./code_review_BreadcrumbItem.md) | [✅ 12 / ⚠️ 0 / ❌ 0](./BreadcrumbItem/test-report.md) | ✅ | 2 | 2 | 3 | 0 | `Icon`, `Skeleton` |
 | 73 | [Dropzone](../src/constructors/Dropzone) | [✅ A — 100/100](./Dropzone/code_review_Dropzone_entity.md) | [✅ 22 / ⚠️ 1 / ❌ 0](./Dropzone/test-report.md) | ✅ | 2 | 2 | 3 | 0 | `Icon`, `Skeleton` |
 | 74 | [ListMenu](../src/constructors/ListMenu) | [✅ A — 100/100](./ListMenu/code_review_ListMenu_entity.md) | [✅ 26 / ⚠️ 1 / ❌ 0](./ListMenu/test-report.md) | ✅ | 2 | 2 | 10 | 0 | `ListGroup`, `Window` |
@@ -106,6 +106,7 @@
 | 79 | [SliderField](../src/constructors/SliderField) | [✅ A — 100/100](./SliderField/code_review_SliderField_entity.md) | [✅ 25 / ⚠️ 2 / ❌ 0](./SliderField/test-report.md) | ✅ | 2 | 4 | 9 | 0 | `FieldLabel`, `FieldMessage`, `Icon`, `Slider` |
 | 80 | [Checkbox](../src/constructors/Checkbox) | [✅ A — 100/100](./Checkbox/code_review_Checkbox_entity.md) | [✅ 23 / ⚠️ 1 / ❌ 0](./Checkbox/test-report.md) | ✅ | 2 | 4 (+3 type) | 7 | 0 | `FieldMessage`, `Progress`, `Ripple`, `Skeleton`, `FieldCounter` *(type)*, `Icon` *(type)*, `Image` *(type)* |
 | 81 | [Field](../src/constructors/Field) | [✅ A — 90/100](./code_review_Field.md) | [✅ 11 / ⚠️ 1 / ❌ 0](./Field/test-report.md) | ✅ | 2 | 5 (+1 type) | 7 | 0 | `FieldLabel`, `FieldMessage`, `Icon`, `Progress`, `Skeleton`, `FieldCounter` *(type)* |
+| 82 | [CarouselMultiple](../src/constructors/CarouselMultiple) | [✅ A — 100/100](./CarouselMultiple/code_review_CarouselMultiple_entity.md) | [✅ 24 / ⚠️ 2 / ❌ 0](./CarouselMultiple/test-report.md) | ✅ | 3 | 1 (+4 type) | 10 | 0 | `Carousel`, `Button` *(type)*, `CarouselItem` *(type)*, `CarouselPagination` *(type)*, `Icon` *(type)* |
 | 82 | [Block](../src/constructors/Block) | [✅ A — 99/100](./code_review_Block.md) | [✅ 11 / ⚠️ 2 / ❌ 0](./Block/test-report.md) | ✅ | 3 | 1 (+1 type) | 4 | 0 | `Header`, `Icon` *(type)* |
 | 83 | [Breadcrumbs](../src/constructors/Breadcrumbs) | [✅ A — 100/100](./code_review_Breadcrumbs.md) | [✅ 10 / ⚠️ 1 / ❌ 0](./Breadcrumbs/test-report.md) | ✅ | 3 | 1 (+1 type) | 4 | 0 | `BreadcrumbItem`, `Skeleton` *(type)* |
 | 84 | [CollageBar](../src/constructors/CollageBar) | [✅ A — 98/100](./code_review_CollageBar.md) | [✅ 12 / ⚠️ 1 / ❌ 0](./CollageBar/test-report.md) | ✅ | 3 | 1 (+1 type) | 6 | 0 | `Button`, `Icon` *(type)* |

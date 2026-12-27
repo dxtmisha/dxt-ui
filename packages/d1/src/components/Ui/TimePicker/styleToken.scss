@@ -1,0 +1,191 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as TimePicker;
+
+@include ui.initDesignBasic('d1.timePicker') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include TimePicker.mixinTimePicker;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    gap: var(--d1-sys-spacing-sm);
+    
+    padding: var(--d1-sys-spacing-md);
+    
+    @include ui.width(#{var(--d1-ref-spacing-80)});
+    max-width: 100%;
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+    @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+    
+    border-radius: var(--d1-sys-rounded-xl);
+    
+    &__header {
+      gap: var(--d1-sys-spacing-sm);
+      
+      padding-bottom: var(--d1-sys-spacing-sm);
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-bottom-width: var(--d1-sys-spacing-outline);
+      border-bottom-style: solid;
+    }
+    
+    &__headerTitle {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__content {
+      gap: var(--d1-sys-spacing-md);
+    }
+    
+    &__selector {
+      gap: var(--d1-sys-spacing-sm);
+    }
+    
+    &__time {
+      gap: var(--d1-sys-spacing-x);
+    }
+    
+    &__field {
+      gap: var(--d1-sys-spacing-x);
+    }
+    
+    &__segment {
+      @include ui.width(#{var(--d1-ref-spacing-16)});
+      @include ui.height(#{var(--d1-ref-spacing-14)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-displaySmall)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-displaySmall)});
+      letter-spacing: var(--d1-sys-letterSpacing-none);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
+      @include ui.gradientOpacity(#{0}); @include ui.gradient('init');
+      @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
+      
+      border-radius: var(--d1-sys-rounded-md);
+      
+      @include ui.hover('.d1-timePicker') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+      }
+      
+      @include ui.active('.d1-timePicker') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
+      }
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      }
+      
+      &.d1-timePicker--selected {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
+        
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-selected)}); @include ui.backgroundColor('init');
+        @include ui.paletteBackground(#{var(--d1-sys-palette-primaryVariant)});
+      }
+      
+      &[aria-invalid='true'] {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-error)});
+      }
+    }
+    
+    &__caption {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__separator {
+      @include ui.width(#{var(--d1-ref-spacing-3)});
+      @include ui.height(#{var(--d1-ref-spacing-14)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-displaySmall)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-displaySmall)});
+      letter-spacing: var(--d1-sys-letterSpacing-none);
+    }
+    
+    &__period {
+      min-width: var(--d1-ref-spacing-12);
+    }
+    
+    &__actions {
+      gap: var(--d1-sys-spacing-xs);
+      
+      padding-top: var(--d1-sys-spacing-sm);
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-top-width: var(--d1-sys-spacing-outline);
+      border-top-style: solid;
+    }
+    
+    &--disabled {
+      & .d1-timePicker__segment {
+        @include ui.color(#{var(--d1-sys-palette-onSurface)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
+        
+        &.d1-timePicker--selected {
+          @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+          @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)});
+        }
+      }
+      
+      & .d1-timePicker__separator {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+      }
+      
+      & .d1-timePicker__caption {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+      }
+    }
+    
+    &--orientation {
+      &--horizontal {
+        @include ui.width(#{fit-content});
+        
+        & .d1-timePicker__content {
+          gap: var(--d1-sys-spacing-xl);
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

@@ -130,6 +130,18 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textCodeSample: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible name of a code block',
+        ru: 'Доступное имя блока кода'
+      }
+    },
+    hide: true
+  },
   textCopiedClipboard: {
     type: StorybookControl.text,
     options: {
@@ -138,6 +150,18 @@ export const wikiText: StorybookArgsToList = {
       description: {
         en: 'Text displayed when content is copied to clipboard',
         ru: 'Текст, отображаемый при копировании содержимого в буфер обмена'
+      }
+    },
+    hide: true
+  },
+  textCopy: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label of the copy button',
+        ru: 'Доступное имя кнопки копирования'
       }
     },
     hide: true

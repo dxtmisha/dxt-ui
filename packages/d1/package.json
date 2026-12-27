@@ -674,6 +674,46 @@
       "types": "./dist/library/D1MotionScroll.d.ts",
       "default": "./dist/library/D1MotionScroll.js"
     },
+    "./D1CalendarItem": {
+      "types": "./dist/library/D1CalendarItem.d.ts",
+      "default": "./dist/library/D1CalendarItem.js"
+    },
+    "./D1CalendarWeekdays": {
+      "types": "./dist/library/D1CalendarWeekdays.d.ts",
+      "default": "./dist/library/D1CalendarWeekdays.js"
+    },
+    "./D1Calendar": {
+      "types": "./dist/library/D1Calendar.d.ts",
+      "default": "./dist/library/D1Calendar.js"
+    },
+    "./D1CalendarSelect": {
+      "types": "./dist/library/D1CalendarSelect.d.ts",
+      "default": "./dist/library/D1CalendarSelect.js"
+    },
+    "./D1CalendarMultiple": {
+      "types": "./dist/library/D1CalendarMultiple.d.ts",
+      "default": "./dist/library/D1CalendarMultiple.js"
+    },
+    "./D1DatePicker": {
+      "types": "./dist/library/D1DatePicker.d.ts",
+      "default": "./dist/library/D1DatePicker.js"
+    },
+    "./D1InputDate": {
+      "types": "./dist/library/D1InputDate.d.ts",
+      "default": "./dist/library/D1InputDate.js"
+    },
+    "./D1Snippet": {
+      "types": "./dist/library/D1Snippet.d.ts",
+      "default": "./dist/library/D1Snippet.js"
+    },
+    "./D1TimePicker": {
+      "types": "./dist/library/D1TimePicker.d.ts",
+      "default": "./dist/library/D1TimePicker.js"
+    },
+    "./D1InputTime": {
+      "types": "./dist/library/D1InputTime.d.ts",
+      "default": "./dist/library/D1InputTime.js"
+    },
     "./D1ImageZoom": {
       "types": "./dist/library/D1ImageZoom.d.ts",
       "default": "./dist/library/D1ImageZoom.js"

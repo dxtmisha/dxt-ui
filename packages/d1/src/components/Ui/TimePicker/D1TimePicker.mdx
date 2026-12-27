@@ -1,0 +1,61 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as TimePicker from './D1TimePicker.stories'
+import {TimePickerWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={TimePicker}/>
+<StorybookMain
+    name={TimePickerWikiStorybook.getName()}
+    description={TimePickerWikiStorybook.getDescription()}
+    story={TimePicker.TimePicker}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'TimePicker'} type={'timePicker'}/>
+
+<StorybookDescriptions componentName={'TimePicker'} type={'hourFormat'}/>
+<Canvas of={TimePicker.TimePickerHourFormat}/>
+
+<StorybookDescriptions componentName={'TimePicker'} type={'showSeconds'}/>
+<Canvas of={TimePicker.TimePickerShowSeconds}/>
+
+<StorybookDescriptions componentName={'TimePicker'} type={'limits'}/>
+<Canvas of={TimePicker.TimePickerLimits}/>
+
+<StorybookDescriptions componentName={'TimePicker'} type={'inputMode'}/>
+<Canvas of={TimePicker.TimePickerInputMode}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'TimePicker'} type={'event.confirm'}/>
+<Canvas of={TimePicker.TimePickerEventConfirm}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'TimePicker'} type={'expose'}/>
+<Canvas of={TimePicker.TimePickerExposedMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'header'}/>
+
+<StorybookDescriptions componentName={'Slot'} type={'footer'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

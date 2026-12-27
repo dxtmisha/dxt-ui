@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Emitted when the user clicks or activates a legend item button via keyboard (`Enter` or `Space`).
+
+**Parameters:**
+
+- `item: ChartLegendItem` — selected legend entry object
+
+<Source
+    code={`
+<ChartLegend :items="items" @select="onSelect" />
+  `}
+    language="html"
+/>

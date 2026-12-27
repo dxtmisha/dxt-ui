@@ -10,7 +10,7 @@ Ghi một chuỗi văn bản vào bộ nhớ tạm của người dùng trong m�
 - `text: string` — Văn bản cần ghi.
 
 **Trả về:**
-`Promise<void>` — Một promise sẽ hoàn thành sau khi ghi thành công.
+`Promise<boolean>` — `true` nếu văn bản đã được ghi vào bộ nhớ tạm (bằng một trong hai cách); `false` nếu cả hai cách đều thất bại hoặc mã chạy ngoài trình duyệt. Promise không bị reject khi bộ nhớ tạm gặp lỗi.
 
 ```typescript
 import { writeClipboardData } from '@dxtmisha/functional-basic'

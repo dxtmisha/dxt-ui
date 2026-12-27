@@ -1,0 +1,26 @@
+{
+  "main": "{d.snippet}",
+  "gap": "{sys.spacing.xs}",
+  "paddingY": "{sys.spacing.x}",
+  "paddingLeft": "{sys.spacing.sm}",
+  "paddingRight": "{sys.spacing.x}",
+  "border-radius": "{sys.rounded.lg}",
+  "background-color": "{sys.palette.onSurface}",
+  "background-opacity": "{sys.opacity.overlay}",
+  "#content": {
+    "link|font": "{font.bodyMedium}",
+    "paddingY": "{ref.spacing.6px}",
+    "focus-visible": {
+      "outline": "{outline.md}",
+      "outline-offset": "{ref.spacing.2px}"
+    }
+  },
+  "~code": {
+    "#content": {
+      "font-family": "{sys.font.family.code}",
+      "letter-spacing": "{sys.letterSpacing.none}",
+      "scrollbar-width": "thin",
+      "scrollbar-color": "{sys.color.outline} transparent"
+    }
+  }
+}

@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - `text: string` — Текст для записи.
 
 **Возвращает:**
-`Promise<void>` — Промис, который завершается после успешной записи.
+`Promise<boolean>` — `true`, если текст записан в буфер обмена (любым из способов); `false`, если оба способа не сработали или код выполняется вне браузера. При ошибке буфера обмена промис не отклоняется.
 
 ```typescript
 import { writeClipboardData } from '@dxtmisha/functional-basic'

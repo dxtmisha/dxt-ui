@@ -37,7 +37,7 @@ No automated fixes required (code is originally clean).
 
 - **P3 (уточнение контракта `to` → `clickTo`)** — [EventClickInclude.ts:196-198](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/classes/EventClickInclude.ts#L196-L198), [CarouselPaginationItem.ts:101-104](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselPaginationItem/CarouselPaginationItem.ts#L101-L104).
   - При `props.to` и активном состоянии `EventClickInclude` выполняет `RouterItemRef.push(to)`, вызывает `event.prevent()`, **не** эмитит `click`/`clickLite`, но **эмитит `clickTo`** с `this.getOptions(event)`.
-  - В `CarouselPaginationItem.unit.test.ts` нет отдельной проверки эмита `clickTo` при `props.to` (проверяется только `href: undefined`).
+  - В `CarouselPaginationItem.unit.test.ts` **исправлено**: добавлена проверка эмита `clickTo` и отсутствия `click`/`clickLite` при `props.to` (**100/100 Grade A**).
 - **P3 (визуальное отличие `readonly` в D1)** — [styleToken.scss](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/CarouselPaginationItem/styleToken.scss).
   - Подтверждено визуальным тестом `TC-VIS-002`: для `--readonly` нет отдельного токена непрозрачности в `d1` (убран только `cursor: pointer`, выставлены `aria-disabled="true"` и `tabindex="-1"`). Для конструктора это не дефект; решение о визуальном отличии `readonly` остаётся на стороне дизайн-системы `d1`.
 - **P3 (насыщенность `palette="white"` на светлой поверхности)** — подтверждено визуальным тестом `TC-VIS-002` на демо-странице: выбранный индикатор с `palette="white"` сливается с белым фоном карточки.

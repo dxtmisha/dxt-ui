@@ -1,0 +1,27 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarSelect` component wraps `Calendar` with a month/year header bar and animated drill-down selection grids (`days` ↔ `years` → `months` → `days`).
+
+It uses `MotionAxis` for smooth directional view transitions and `Scrollbar` for scrollable month and year option grids, while respecting `min`/`max`, `minYear`/`maxYear`, and deterministic SSR fallbacks.
+
+**Key features:**
+
+- **Drill-Down Navigation:** Click the month/year heading to jump directly between `days`, `years`, and `months` views.
+- **Month Stepping & Bounds:** Previous and next month buttons automatically respect `min` and `max` date constraints.
+- **Reusable Building Block:** Powers single-date selection inside `DatePicker` and works standalone.
+
+<Source
+    code={`
+<template>
+  <CalendarSelect
+    v-model="selectedDate"
+    view-date="2026-05-01"
+    today="2026-05-14"
+    locale="en-GB"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarSelect pairs an accessible month grid with intuitive year/month drill-down navigation.

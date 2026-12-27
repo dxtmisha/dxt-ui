@@ -20,6 +20,11 @@ import _D1Bullet from '../components/Ui/Bullet/D1Bullet.vue'
 import _D1BulletItem from '../components/Ui/BulletItem/D1BulletItem.vue'
 import _D1Button from '../components/Ui/Button/D1Button.vue'
 import _D1ButtonGroup from '../components/Ui/ButtonGroup/D1ButtonGroup.vue'
+import _D1Calendar from '../components/Ui/Calendar/D1Calendar.vue'
+import _D1CalendarItem from '../components/Ui/CalendarItem/D1CalendarItem.vue'
+import _D1CalendarMultiple from '../components/Ui/CalendarMultiple/D1CalendarMultiple.vue'
+import _D1CalendarSelect from '../components/Ui/CalendarSelect/D1CalendarSelect.vue'
+import _D1CalendarWeekdays from '../components/Ui/CalendarWeekdays/D1CalendarWeekdays.vue'
 import _D1Carousel from '../components/Ui/Carousel/D1Carousel.vue'
 import _D1CarouselItem from '../components/Ui/CarouselItem/D1CarouselItem.vue'
 import _D1CarouselMultiple from '../components/Ui/CarouselMultiple/D1CarouselMultiple.vue'
@@ -47,6 +52,7 @@ import _D1CollageItem from '../components/Ui/CollageItem/D1CollageItem.vue'
 import _D1ComponentOutlet from '../components/Ui/ComponentOutlet/D1ComponentOutlet.vue'
 import _D1Container from '../components/Ui/Container/D1Container.vue'
 import _D1CropArea from '../components/Ui/CropArea/D1CropArea.vue'
+import _D1DatePicker from '../components/Ui/DatePicker/D1DatePicker.vue'
 import _D1Dialog from '../components/Ui/Dialog/D1Dialog.vue'
 import _D1Divider from '../components/Ui/Divider/D1Divider.vue'
 import _D1DraggableWrapper from '../components/Ui/DraggableWrapper/D1DraggableWrapper.vue'
@@ -74,6 +80,7 @@ import _D1ImageZoom from '../components/Ui/ImageZoom/D1ImageZoom.vue'
 import _D1Input from '../components/Ui/Input/D1Input.vue'
 import _D1InputCode from '../components/Ui/InputCode/D1InputCode.vue'
 import _D1InputCodeItem from '../components/Ui/InputCodeItem/D1InputCodeItem.vue'
+import _D1InputDate from '../components/Ui/InputDate/D1InputDate.vue'
 import _D1InputFileDropzone from '../components/Ui/InputFileDropzone/D1InputFileDropzone.vue'
 import _D1InputFileItem from '../components/Ui/InputFileItem/D1InputFileItem.vue'
 import _D1InputImage from '../components/Ui/InputImage/D1InputImage.vue'
@@ -81,6 +88,7 @@ import _D1InputPhone from '../components/Ui/InputPhone/D1InputPhone.vue'
 import _D1InputPhoneDialCode from '../components/Ui/InputPhoneDialCode/D1InputPhoneDialCode.vue'
 import _D1InputSearch from '../components/Ui/InputSearch/D1InputSearch.vue'
 import _D1InputSocial from '../components/Ui/InputSocial/D1InputSocial.vue'
+import _D1InputTime from '../components/Ui/InputTime/D1InputTime.vue'
 import _D1Link from '../components/Ui/Link/D1Link.vue'
 import _D1List from '../components/Ui/List/D1List.vue'
 import _D1ListGroup from '../components/Ui/ListGroup/D1ListGroup.vue'
@@ -128,6 +136,7 @@ import _D1Slider from '../components/Ui/Slider/D1Slider.vue'
 import _D1SliderField from '../components/Ui/SliderField/D1SliderField.vue'
 import _D1Snackbar from '../components/Ui/Snackbar/D1Snackbar.vue'
 import _D1SnackbarItem from '../components/Ui/SnackbarItem/D1SnackbarItem.vue'
+import _D1Snippet from '../components/Ui/Snippet/D1Snippet.vue'
 import _D1Surface from '../components/Ui/Surface/D1Surface.vue'
 import _D1Switch from '../components/Ui/Switch/D1Switch.vue'
 import _D1TabItem from '../components/Ui/TabItem/D1TabItem.vue'
@@ -145,6 +154,7 @@ import _D1TextDescription from '../components/Ui/TextDescription/D1TextDescripti
 import _D1TextLabel from '../components/Ui/TextLabel/D1TextLabel.vue'
 import _D1Textarea from '../components/Ui/Textarea/D1Textarea.vue'
 import _D1TextareaAutosize from '../components/Ui/TextareaAutosize/D1TextareaAutosize.vue'
+import _D1TimePicker from '../components/Ui/TimePicker/D1TimePicker.vue'
 import _D1Tooltip from '../components/Ui/Tooltip/D1Tooltip.vue'
 import _D1Window from '../components/Ui/Window/D1Window.vue'
 
@@ -169,6 +179,11 @@ declare module '@vue/runtime-core' {
     D1BulletItem: typeof _D1BulletItem
     D1Button: typeof _D1Button
     D1ButtonGroup: typeof _D1ButtonGroup
+    D1Calendar: typeof _D1Calendar
+    D1CalendarItem: typeof _D1CalendarItem
+    D1CalendarMultiple: typeof _D1CalendarMultiple
+    D1CalendarSelect: typeof _D1CalendarSelect
+    D1CalendarWeekdays: typeof _D1CalendarWeekdays
     D1Carousel: typeof _D1Carousel
     D1CarouselItem: typeof _D1CarouselItem
     D1CarouselMultiple: typeof _D1CarouselMultiple
@@ -196,6 +211,7 @@ declare module '@vue/runtime-core' {
     D1ComponentOutlet: typeof _D1ComponentOutlet
     D1Container: typeof _D1Container
     D1CropArea: typeof _D1CropArea
+    D1DatePicker: typeof _D1DatePicker
     D1Dialog: typeof _D1Dialog
     D1Divider: typeof _D1Divider
     D1DraggableWrapper: typeof _D1DraggableWrapper
@@ -223,6 +239,7 @@ declare module '@vue/runtime-core' {
     D1Input: typeof _D1Input
     D1InputCode: typeof _D1InputCode
     D1InputCodeItem: typeof _D1InputCodeItem
+    D1InputDate: typeof _D1InputDate
     D1InputFileDropzone: typeof _D1InputFileDropzone
     D1InputFileItem: typeof _D1InputFileItem
     D1InputImage: typeof _D1InputImage
@@ -230,6 +247,7 @@ declare module '@vue/runtime-core' {
     D1InputPhoneDialCode: typeof _D1InputPhoneDialCode
     D1InputSearch: typeof _D1InputSearch
     D1InputSocial: typeof _D1InputSocial
+    D1InputTime: typeof _D1InputTime
     D1Link: typeof _D1Link
     D1List: typeof _D1List
     D1ListGroup: typeof _D1ListGroup
@@ -277,6 +295,7 @@ declare module '@vue/runtime-core' {
     D1SliderField: typeof _D1SliderField
     D1Snackbar: typeof _D1Snackbar
     D1SnackbarItem: typeof _D1SnackbarItem
+    D1Snippet: typeof _D1Snippet
     D1Surface: typeof _D1Surface
     D1Switch: typeof _D1Switch
     D1TabItem: typeof _D1TabItem
@@ -294,6 +313,7 @@ declare module '@vue/runtime-core' {
     D1TextLabel: typeof _D1TextLabel
     D1Textarea: typeof _D1Textarea
     D1TextareaAutosize: typeof _D1TextareaAutosize
+    D1TimePicker: typeof _D1TimePicker
     D1Tooltip: typeof _D1Tooltip
     D1Window: typeof _D1Window
   }

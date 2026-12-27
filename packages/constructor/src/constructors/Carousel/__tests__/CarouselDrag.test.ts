@@ -148,4 +148,67 @@ describe('CarouselDrag', () => {
 
     drag.onUnmounted()
   })
+
+  it('prevents native browser dragstart and image pointerdown default when dragging over img elements', () => {
+    const track = document.createElement('div')
+    const image = document.createElement('img')
+    track.appendChild(image)
+    document.body.appendChild(track)
+
+    const drag = new CarouselDrag({ drag: true } as CarouselProps, ref(track))
+    drag.onMounted()
+
+    const dragStartEvent = new Event('dragstart', { bubbles: true, cancelable: true })
+    image.dispatchEvent(dragStartEvent)
+    expect(dragStartEvent.defaultPrevented).toBe(true)
+
+    const pointerDownEvent = createPointerEvent('pointerdown', { clientX: 200 })
+    image.dispatchEvent(pointerDownEvent)
+    expect(pointerDownEvent.defaultPrevented).toBe(true)
+
+    drag.onUnmounted()
+  })
+
+  it('does not block a subsequent CTA button click when drag ends outside the track', () => {
+    vi.useFakeTimers()
+    try {
+      const track = document.createElement('div')
+      const button = document.createElement('button')
+      const onButtonClick = vi.fn()
+      button.addEventListener('click', onButtonClick)
+      track.appendChild(button)
+      document.body.appendChild(track)
+
+      const drag = new CarouselDrag({ drag: true } as CarouselProps, ref(track))
+      drag.onMounted()
+
+      // Start drag on track, drag past threshold, release on window (no click dispatched on track)
+      track.dispatchEvent(createPointerEvent('pointerdown', { clientX: 200 }))
+      window.dispatchEvent(createPointerEvent('pointermove', { clientX: 120 }))
+      expect(drag.isDragging.value).toBe(true)
+      window.dispatchEvent(createPointerEvent('pointerup'))
+
+      // Immediately clicking a nested button via pointerdown + click must not be eaten
+      button.dispatchEvent(createPointerEvent('pointerdown', { clientX: 10 }))
+      const buttonClick = new MouseEvent('click', { bubbles: true, cancelable: true })
+      button.dispatchEvent(buttonClick)
+      expect(buttonClick.defaultPrevented).toBe(false)
+      expect(onButtonClick).toHaveBeenCalledTimes(1)
+
+      // Also verify keyboard-triggered click (no pointerdown) after macrotask flush
+      track.dispatchEvent(createPointerEvent('pointerdown', { clientX: 200 }))
+      window.dispatchEvent(createPointerEvent('pointermove', { clientX: 120 }))
+      window.dispatchEvent(createPointerEvent('pointerup'))
+      vi.advanceTimersByTime(0)
+
+      const keyboardClick = new MouseEvent('click', { bubbles: true, cancelable: true })
+      button.dispatchEvent(keyboardClick)
+      expect(keyboardClick.defaultPrevented).toBe(false)
+      expect(onButtonClick).toHaveBeenCalledTimes(2)
+
+      drag.onUnmounted()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })

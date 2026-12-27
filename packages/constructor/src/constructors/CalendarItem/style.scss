@@ -7,6 +7,7 @@
   box-sizing: border-box;
 
   @include ui.absoluteAfter(0) {
+    box-sizing: border-box;
     pointer-events: none;
     opacity: 0;
     z-index: 2;
@@ -90,33 +91,31 @@
 
   &--rangeStart:not(&--rangeEnd)::after,
   &--hoverStart:not(&--hoverEnd)::after {
-    @include ui.left(50%);
+    @include ui.left(calc(50% - #{ui.v('??daySize')} / 2));
     border-start-start-radius: ui.v('??dayRadius');
     border-end-start-radius: ui.v('??dayRadius');
   }
 
   &--rangeEnd:not(&--rangeStart)::after,
   &--hoverEnd:not(&--hoverStart)::after {
-    @include ui.right(50%);
+    @include ui.right(calc(50% - #{ui.v('??daySize')} / 2));
     border-start-end-radius: ui.v('??dayRadius');
     border-end-end-radius: ui.v('??dayRadius');
+  }
+
+  &--inHoverRange:not(&--inRange)#{&}--hoverStart:not(&--hoverEnd):not(&--selected)::after {
+    border-inline-start-style: dashed;
+    border-inline-start-width: ui.v('??borderWidth', 1px);
+  }
+
+  &--inHoverRange:not(&--inRange)#{&}--hoverEnd:not(&--hoverStart):not(&--selected)::after {
+    border-inline-end-style: dashed;
+    border-inline-end-width: ui.v('??borderWidth', 1px);
   }
 
   &--rangeStart#{&}--rangeEnd::after,
   &--hoverStart#{&}--hoverEnd::after {
     opacity: 0;
-  }
-
-  &--edgeStart#{&}--inRange::after,
-  &--edgeStart#{&}--inHoverRange::after {
-    border-start-start-radius: ui.v('??dayRadius');
-    border-end-start-radius: ui.v('??dayRadius');
-  }
-
-  &--edgeEnd#{&}--inRange::after,
-  &--edgeEnd#{&}--inHoverRange::after {
-    border-start-end-radius: ui.v('??dayRadius');
-    border-end-end-radius: ui.v('??dayRadius');
   }
 
   @include ui.readonly {

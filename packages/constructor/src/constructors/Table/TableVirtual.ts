@@ -164,7 +164,7 @@ export class TableVirtual extends DesignLifecycleAbstract {
     }
 
     this.virtualHeights()?.updateMeasured()
-    this.virtualColumns()?.update()
+    this.updateColumns()
     this.updateWindow()
   }
 
@@ -209,7 +209,8 @@ export class TableVirtual extends DesignLifecycleAbstract {
       }
 
       const hasHeightsChanged = this.virtualHeights()?.updateMeasured() ?? false
-      this.virtualColumns()?.update()
+
+      this.updateColumns()
 
       const scrollAnchor = this.virtualScrollAnchor()
 
@@ -336,6 +337,30 @@ export class TableVirtual extends DesignLifecycleAbstract {
     viewport?.resetContainerWidth()
     this.virtualScrollAnchor()?.reset()
     this.virtualColumns()?.reset()
+  }
+
+  /**
+   * Stabilizes column widths and keeps the visible row in place when a wider column reflows the rows.
+   * A pending anchor already covers the shift and is restored by its own path.
+   *
+   * Стабилизирует ширины колонок и удерживает видимую строку на месте, когда расширенная колонка переносит строки.
+   * Ожидающий якорь уже учитывает этот сдвиг и восстанавливается своим путём.
+   */
+  protected updateColumns(): void {
+    const virtualColumns = this.virtualColumns()
+
+    // `TableFlex` has no columns to stabilize, so there is nothing to compensate
+    // У `TableFlex` нет колонок для стабилизации, поэтому компенсировать нечего
+    if (!virtualColumns) {
+      return
+    }
+
+    const scrollAnchor = this.virtualScrollAnchor()
+    const anchor = scrollAnchor?.hasPending() ? undefined : scrollAnchor?.capture()
+
+    if (virtualColumns.update() && anchor) {
+      scrollAnchor?.restore(anchor)
+    }
   }
 
   /**

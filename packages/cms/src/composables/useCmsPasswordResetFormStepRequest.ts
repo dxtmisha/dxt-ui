@@ -89,6 +89,21 @@ const useCmsPasswordResetFormStepRequestItem = /* #__PURE__ */ executeUseProvide
   }
 
   /**
+   * Submits the identifier of the currently selected channel.
+   *
+   * Отправляет идентификатор выбранного канала.
+   * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
+   */
+  const submitChannel = (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
+    switch (passwordResetFormChannel.value) {
+      case CmsPasswordResetChannel.email:
+        return submitPasswordResetFormInputEmail()
+      case CmsPasswordResetChannel.sms:
+        return submitPasswordResetFormInputPhone()
+    }
+  }
+
+  /**
    * Resends password reset instructions for the currently selected channel and identifier.
    *
    * Повторно отправляет инструкции сброса пароля для выбранного канала и идентификатора.
@@ -112,9 +127,7 @@ const useCmsPasswordResetFormStepRequestItem = /* #__PURE__ */ executeUseProvide
       return undefined
     }
 
-    const response = passwordResetFormChannel.value === CmsPasswordResetChannel.email
-      ? await submitPasswordResetFormInputEmail()
-      : await submitPasswordResetFormInputPhone()
+    const response = await submitChannel()
 
     if (response) {
       handleResponse(response)
@@ -137,9 +150,7 @@ const useCmsPasswordResetFormStepRequestItem = /* #__PURE__ */ executeUseProvide
       return undefined
     }
 
-    const response = passwordResetFormChannel.value === CmsPasswordResetChannel.email
-      ? await submitPasswordResetFormInputEmail()
-      : await submitPasswordResetFormInputPhone()
+    const response = await submitChannel()
 
     if (
       response

@@ -228,7 +228,7 @@ describe('TableFlexDesign', () => {
 
     const scrollStickyWrapper = host.querySelector('[data-scroll-sticky="true"][data-wrapper="flex"]') as HTMLDivElement
     expect(scrollStickyWrapper).not.toBeNull()
-    expect(scrollStickyWrapper.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('minmax(0, 2fr) 120px')
+    expect(scrollStickyWrapper.style.getPropertyValue('--d1-tableFlex-sys-columns')).toBe('minmax(var(--d1-tableFlex-sys-columnMinWidth, 0px), 2fr) 120px')
     expect(host.querySelector('[role="table"]')).not.toBeNull()
 
     props.columnsWidth = undefined

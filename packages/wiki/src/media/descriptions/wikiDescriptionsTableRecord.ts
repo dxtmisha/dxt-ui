@@ -15,7 +15,7 @@ export const wikiDescriptionsTableRecord: StorybookComponentsDescriptionItem = {
     en: [
       'automatic cell generation from `columns` and row `item` object',
       'header row mode via `isHeader` (`<th scope="col">` and `#header-*` slots)',
-      'footer row mode via `isFoot` (`<th>` without `scope="col"` and `#foot-*` slots)',
+      'footer row mode via `isFoot` (first filled cell is `<th scope="row">`, others are `<td>`, `#foot-*` slots)',
       'per-cell row header support via `isHeader: true` on an individual cell object (`<th scope="row">`)',
       'row-wide `selected` and `disabled` states with ARIA synchronization',
       'dynamic per-column and fallback slots (`#<column>`, `#default`, `#header-<column>`, `#header-default`, `#foot-<column>`, `#foot-default`)',
@@ -24,7 +24,7 @@ export const wikiDescriptionsTableRecord: StorybookComponentsDescriptionItem = {
     ru: [
       'автоматическая генерация ячеек на основе `columns` и объекта строки `item`',
       'режим строки заголовка через `isHeader` (`<th scope="col">` и слоты `#header-*`)',
-      'режим строки подвала через `isFoot` (`<th>` без `scope="col"` и слоты `#foot-*`)',
+      'режим строки подвала через `isFoot` (первая заполненная ячейка — `<th scope="row">`, остальные — `<td>`, слоты `#foot-*`)',
       'поддержка заголовков отдельных ячеек строки через `isHeader: true` в объекте ячейки (`<th scope="row">`)',
       'состояния `selected` и `disabled` на уровне всей строки с синхронизацией ARIA',
       'динамические слоты по колонкам и резервные слоты (`#<column>`, `#default`, `#header-<column>`, `#header-default`, `#foot-<column>`, `#foot-default`)',
@@ -113,9 +113,13 @@ export const wikiDescriptionsTableRecord: StorybookComponentsDescriptionItem = {
         const footerRow = canvasElement.querySelector<HTMLElement>('tfoot tr.design-component')
         await expect(footerRow).toBeInTheDocument()
 
-        const footerCells = footerRow?.querySelectorAll<HTMLElement>('th')
-        await expect(footerCells?.length).toBe(4)
-        footerCells?.forEach((footerCell) => {
+        const footerHeaderCells = footerRow?.querySelectorAll<HTMLElement>('th')
+        await expect(footerHeaderCells?.length).toBe(1)
+        await expect(footerHeaderCells?.[0]).toHaveAttribute('scope', 'row')
+
+        const footerDataCells = footerRow?.querySelectorAll<HTMLElement>('td')
+        await expect(footerDataCells?.length).toBe(3)
+        footerDataCells?.forEach((footerCell) => {
           expect(footerCell).not.toHaveAttribute('scope')
         })
 

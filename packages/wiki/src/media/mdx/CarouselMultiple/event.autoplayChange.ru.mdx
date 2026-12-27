@@ -1,0 +1,10 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `autoplayChange`
+
+Генерируется при запуске или паузе автовоспроизведения.
+
+**Параметры:**
+- `playing: boolean` — текущее состояние воспроизведения
+
+<Source code={`<CarouselMultiple :list="slides" :columns="3" :autoplay="3000" @autoplay-change="onAutoplayChange" />`} language="html" />

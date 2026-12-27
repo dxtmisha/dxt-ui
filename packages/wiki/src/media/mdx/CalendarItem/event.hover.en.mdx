@@ -1,0 +1,14 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `hover`
+
+Emitted when the pointer enters a visible day cell.
+
+**Parameters:**
+- `event: MouseEvent` — native mouseenter event
+- `value?: CalendarDateString` — canonical ISO date string (`YYYY-MM-DD`)
+
+<Source
+    code={`<CalendarItem value="2026-05-14" label="14" @hover="onHover" />`}
+    language="html"
+/>

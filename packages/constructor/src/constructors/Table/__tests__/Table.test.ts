@@ -567,7 +567,7 @@ describe('Table (Integration)', () => {
     ])
   })
 
-  it('should render foot rows with isFoot (without scope="col"/"row") and resolve #foot-<col>, #foot-default, and #foot slots', async () => {
+  it('should render foot rows with a scope="row" header cell and data cells, and resolve #foot-<col>, #foot-default, and #foot slots', async () => {
     const { host } = await mountTable(
       {
         columns: ['id', 'name', 'total'],
@@ -597,14 +597,18 @@ describe('Table (Integration)', () => {
     expect(headerCells.every(cell => cell.getAttribute('scope') === 'col')).toBe(true)
     expect(host.querySelector('thead .custom-header-total')?.textContent).toBe('H:Total')
 
-    // Footer rows render <th> via TableHeaderItem WITHOUT scope="col"/"row" or aria-sort
+    // The first cell of a footer row is its header, the others are data cells without scope or aria-sort
     const footRows = Array.from(host.querySelectorAll('tfoot tr'))
     expect(footRows).toHaveLength(3)
 
-    const footCells = Array.from(host.querySelectorAll('tfoot th'))
-    expect(footCells).toHaveLength(6)
-    expect(footCells.every(cell => cell.getAttribute('scope') === null)).toBe(true)
-    expect(footCells.every(cell => cell.getAttribute('aria-sort') === null)).toBe(true)
+    const footHeaders = Array.from(host.querySelectorAll('tfoot th'))
+    expect(footHeaders).toHaveLength(2)
+    expect(footHeaders.every(cell => cell.getAttribute('scope') === 'row')).toBe(true)
+
+    const footData = Array.from(host.querySelectorAll('tfoot td'))
+    expect(footData).toHaveLength(4)
+    expect(footData.every(cell => cell.getAttribute('scope') === null)).toBe(true)
+    expect([...footHeaders, ...footData].every(cell => cell.getAttribute('aria-sort') === null)).toBe(true)
 
     const customTotals = Array.from(host.querySelectorAll('tfoot .custom-foot-total')).map(node => node.textContent)
     expect(customTotals).toEqual(['F:250', 'F:125'])
@@ -613,6 +617,42 @@ describe('Table (Integration)', () => {
     expect(customDefaults).toEqual(['id:Sum', 'name:All items', 'id:Avg', 'name:Average'])
 
     expect(host.querySelector('tfoot tr.extra-foot-row')?.getAttribute('data-cols')).toBe('id,name,total')
+  })
+
+  it('should number rows with aria-rowcount and aria-rowindex only while virtualization is active', async () => {
+    const createList = (length: number) => Array.from({ length }, (_, index) => ({ id: index + 1 }))
+    const { host, props } = await mountTable({
+      columns: ['id'],
+      header: { id: 'ID' },
+      foot: { id: 'Sum' },
+      list: createList(100)
+    })
+
+    const table = host.querySelector('table')!
+    expect(table.getAttribute('aria-rowcount')).toBe('102')
+    expect(host.querySelector('thead tr')?.getAttribute('aria-rowindex')).toBe('1')
+    expect(host.querySelector('tbody tr[data-virtual-index="0"]')?.getAttribute('aria-rowindex')).toBe('2')
+    expect(host.querySelector('tfoot tr')?.getAttribute('aria-rowindex')).toBe('102')
+
+    props.list = createList(3)
+    await nextTick()
+
+    expect(table.getAttribute('aria-rowcount')).toBeNull()
+    expect(host.querySelectorAll('tr[aria-rowindex]')).toHaveLength(0)
+  })
+
+  it('should not count rows for assistive technologies when a structural slot renders unknown rows', async () => {
+    const { host } = await mountTable(
+      {
+        columns: ['id'],
+        header: { id: 'ID' },
+        list: Array.from({ length: 100 }, (_, index) => ({ id: index + 1 }))
+      },
+      { foot: () => h('tr') } as unknown as TableSlots
+    )
+
+    expect(host.querySelector('table')?.getAttribute('aria-rowcount')).toBeNull()
+    expect(host.querySelectorAll('tr[aria-rowindex]')).toHaveLength(0)
   })
 
   it('should render caption (string, numeric 0, slot, captionDecorative) and colgroup with validated columnsWidth', async () => {

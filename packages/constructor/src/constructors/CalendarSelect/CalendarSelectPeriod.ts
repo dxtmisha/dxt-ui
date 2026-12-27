@@ -29,34 +29,15 @@ export class CalendarSelectPeriod {
     protected readonly isMounted?: Readonly<Ref<boolean>>
   ) { }
 
-  /** Current year and month when deterministically available / Текущие год и месяц, когда они доступны детерминированно */
-  protected readonly currentYearMonth = computed<readonly [number, number] | undefined>(() => {
-    const explicitToday = CalendarDate.normalize(this.props.today)
-
-    if (explicitToday) {
-      const [year, month] = CalendarDate.parseYearMonthDay(explicitToday)
-      return [year, month]
-    }
-
-    if (this.isMounted && !this.isMounted.value) {
-      return undefined
-    }
-
-    const now = new Datetime(undefined, 'date', this.view().locale.value).standard()
-    const [year, month] = CalendarDate.parseYearMonthDay(now)
-
-    return [year, month]
-  })
-
   /** Localized list of 12 months for the active year / Локализованный список 12 месяцев для активного года */
   readonly months = computed<readonly CalendarSelectPeriodItem[]>(() => {
     const view = this.view()
-    const year = view.viewYear.value
-    const selectedMonth = view.viewMonth.value
-    const locale = view.locale.value
-    const minMonthKey = view.minDate.value?.slice(0, 7)
-    const maxMonthKey = view.maxDate.value?.slice(0, 7)
-    const current = this.currentYearMonth.value
+    const year = view.viewYear
+    const selectedMonth = view.viewMonth
+    const locale = view.locale
+    const minMonthKey = view.minDate?.slice(0, 7)
+    const maxMonthKey = view.maxDate?.slice(0, 7)
+    const current = this.getCurrentYearMonth()
     const items: CalendarSelectPeriodItem[] = []
 
     for (let month = 1; month <= 12; month++) {
@@ -84,14 +65,14 @@ export class CalendarSelectPeriod {
   /** Selectable list of years clamped to min/max and minYear/maxYear / Список доступных лет с учётом min/max и minYear/maxYear */
   readonly years = computed<readonly CalendarSelectPeriodItem[]>(() => {
     const view = this.view()
-    const activeYear = view.viewYear.value
-    const minBound = view.minDate.value ? CalendarDate.parseYearMonthDay(view.minDate.value)[0] : undefined
-    const maxBound = view.maxDate.value ? CalendarDate.parseYearMonthDay(view.maxDate.value)[0] : undefined
+    const activeYear = view.viewYear
+    const minBound = view.minDate ? CalendarDate.parseYearMonthDay(view.minDate)[0] : undefined
+    const maxBound = view.maxDate ? CalendarDate.parseYearMonthDay(view.maxDate)[0] : undefined
     const startYear = this.props.minYear ?? minBound ?? (activeYear - DEFAULT_YEAR_SPAN)
     const endYear = this.props.maxYear ?? maxBound ?? (activeYear + DEFAULT_YEAR_SPAN)
     const safeStart = Math.min(startYear, endYear)
     const safeEnd = Math.max(startYear, endYear)
-    const current = this.currentYearMonth.value
+    const current = this.getCurrentYearMonth()
     const items: CalendarSelectPeriodItem[] = []
 
     for (let year = safeStart; year <= safeEnd; year++) {
@@ -112,4 +93,28 @@ export class CalendarSelectPeriod {
 
     return items
   })
+
+  /**
+   * Returns current year and month when deterministically available.
+   *
+   * Возвращает текущие год и месяц, когда они доступны детерминированно.
+   * @returns tuple of [year, month] or undefined / кортеж [год, месяц] или undefined
+   */
+  protected getCurrentYearMonth(): readonly [number, number] | undefined {
+    const explicitToday = CalendarDate.normalize(this.props.today)
+
+    if (explicitToday) {
+      const [year, month] = CalendarDate.parseYearMonthDay(explicitToday)
+      return [year, month]
+    }
+
+    if (this.isMounted && !this.isMounted.value) {
+      return undefined
+    }
+
+    const now = new Datetime(undefined, 'date', this.view().locale).standard()
+    const [year, month] = CalendarDate.parseYearMonthDay(now)
+
+    return [year, month]
+  }
 }

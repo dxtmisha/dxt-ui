@@ -38,13 +38,13 @@ Component constructors in `@dxtmisha/constructor` **must use `TextInclude`** (`t
 
 ### Built-in `TextInclude` Keys (`TextIndex`)
 
-`TextIncludeInstance` provides English defaults for 45 standard UI keys (mapped in `TextInclude` getters and `Text*PropsInclude` props):
+`TextIncludeInstance` provides English defaults for the standard UI keys (mapped in `TextInclude` getters and `Text*PropsInclude` props):
 
-- **Actions & Dialogs**: `actions`, `cancel`, `change`, `close`, `crop`, `decrement`, `delete`, `deleteConfirm`, `edit`, `increment`, `ok`, `retry`
+- **Actions & Dialogs**: `actions`, `cancel`, `change`, `close`, `codeSample`, `copy`, `crop`, `decrement`, `delete`, `deleteConfirm`, `edit`, `increment`, `ok`, `retry`
 - **Status & Feedback**: `copiedClipboard`, `error`, `loading`, `loadingFile`, `notFound`, `notifications`, `uploadSuccess`
 - **Navigation & Pagination**: `breadcrumb`, `first`, `last`, `more`, `morePrev`, `next`, `page`, `pagination`, `previous`, `rowsPerPage`, `slide` (`'Slide [index]'`), `info` (`'[item] of [count]'`)
 - **Fields & Validation**: `characterLimit`, `characterRemaining` (`'Remaining [count]'`, also accepts `[left]`), `characterWords` (`'character|characters'`), `dropzone`, `entriesMatch`, `hide`, `invalidPhone`, `max`, `min`, `search`, `show`, `symbol` (`'Symbol [index]'`)
-- **Time**: `am`, `pm`
+- **Time**: `am`, `clock`, `enterTime`, `hour`, `minute`, `pm`, `second`, `selectTime`
 
 ### Wiring `TextInclude` into a Constructor
 

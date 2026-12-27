@@ -59,13 +59,15 @@ export class CarouselPaginationItems {
 
     const activeIndex = selectedInstance.item.value
     const { windowStart, windowEnd } = this.getWindow(totalCount)
+    const isDynamic = Boolean(this.dynamic?.()?.is())
     const items: CarouselPaginationItemData[] = []
 
     for (let current = windowStart; current <= windowEnd; current += 1) {
       items.push({
         value: current,
         selected: current === activeIndex,
-        scale: this.getScale(current, windowStart, windowEnd)
+        scale: this.getScale(current, windowStart, windowEnd),
+        ...(isDynamic ? { setsize: totalCount, posinset: current } : {})
       })
     }
 

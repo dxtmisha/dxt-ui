@@ -77,12 +77,14 @@ export class DatePicker extends DesignLogicAbstract<
             {
               label: this.i('text').cancel,
               value: 'cancel',
+              index: 'cancel',
               disabled: this.props.disabled,
               onClick: () => this.i('state').cancel()
             },
             {
               label: this.props.range ? this.i('text').save : this.i('text').ok,
               value: 'confirm',
+              index: 'confirm',
               disabled: Boolean(this.props.disabled || this.props.readonly || !this.i('state').isValid.value),
               onClick: () => this.i('state').confirm()
             }
@@ -151,7 +153,7 @@ export class DatePicker extends DesignLogicAbstract<
         }),
         undefined,
         undefined,
-        () => this.i('state').mode.value
+        () => this.i('state').mode
       ]
     },
     state: {
@@ -208,7 +210,7 @@ export class DatePicker extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('inputMode')]: this.i('state').mode.value === 'input'
+      [this.naming.getStatusClass('inputMode')]: this.i('state').mode === 'input'
     }
   }
 }

@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Emitted whenever the active 1-based slide index changes.
+
+**Parameters:**
+- `selected: number` — new active 1-based slide index
+- `detail: CarouselChangeDetail` — object containing `selected`, `previous`, `total`, and `visible`
+
+<Source code={`<CarouselMultiple :list="slides" :columns="3" @change="onChange" />`} language="html" />

@@ -1,0 +1,60 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as CalendarMultiple;
+
+@include ui.initDesignBasic('d1.calendarMultiple') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include CalendarMultiple.mixinCalendarMultiple;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    gap: var(--d1-sys-spacing-sm);
+    
+    &__header {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &__controls {
+      gap: var(--d1-sys-spacing-x);
+    }
+    
+    &__months {
+      gap: var(--d1-sys-spacing-md);
+    }
+    
+    &__month {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &__monthTitle {
+      padding-block: var(--d1-sys-spacing-x);
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__weekdays {
+      z-index: 12;
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+    }
+    
+    &__scroll {
+      max-height: var(--d1-ref-spacing-96);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

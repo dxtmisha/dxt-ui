@@ -10,7 +10,7 @@ vi.mock('@dxtmisha/functional', async () => {
   const actual = await vi.importActual<typeof import('@dxtmisha/functional')>('@dxtmisha/functional')
   return {
     ...actual,
-    writeClipboardData: vi.fn().mockResolvedValue(undefined)
+    writeClipboardData: vi.fn().mockResolvedValue(true)
   }
 })
 
@@ -32,7 +32,7 @@ describe('AnchorEvent', () => {
       go: vi.fn()
     }
     vi.clearAllMocks()
-    vi.mocked(writeClipboardData).mockResolvedValue(undefined)
+    vi.mocked(writeClipboardData).mockResolvedValue(true)
   })
 
   afterEach(() => {
@@ -154,6 +154,19 @@ describe('AnchorEvent', () => {
       expect(mockTo.go).toHaveBeenCalledTimes(1)
     })
 
+    it('should not report success when the clipboard write fails', async () => {
+      vi.mocked(writeClipboardData).mockResolvedValueOnce(false)
+      const anchorEvent = createEvent({ isCopy: true })
+
+      anchorEvent.onClick({ preventDefault: vi.fn() } as unknown as MouseEvent)
+      await Promise.resolve()
+      await Promise.resolve()
+
+      expect(writeClipboardData).toHaveBeenCalledTimes(1)
+      expect(anchorEvent.isCopy()).toBe(false)
+      expect(mockTooltip.open).not.toHaveBeenCalled()
+    })
+
     it('should handle clipboard rejection gracefully without unhandled errors', async () => {
       vi.mocked(writeClipboardData).mockRejectedValueOnce(new Error('Permission denied'))
       const anchorEvent = createEvent({ isCopy: true })
@@ -222,16 +235,16 @@ describe('AnchorEvent', () => {
     })
 
     it('should not trigger copy feedback or start timeout if unmounted while clipboard promise is pending', async () => {
-      let resolveClipboard!: () => void
+      let resolveClipboard!: (isCopied: boolean) => void
       vi.mocked(writeClipboardData).mockImplementationOnce(
-        () => new Promise<void>((resolve) => { resolveClipboard = resolve })
+        () => new Promise<boolean>((resolve) => { resolveClipboard = resolve })
       )
 
       const anchorEvent = createEvent({ isCopy: true, delayHide: 500 })
       anchorEvent.onClick({ preventDefault: vi.fn() } as unknown as MouseEvent)
 
       anchorEvent.onUnmounted()
-      resolveClipboard()
+      resolveClipboard(true)
       await Promise.resolve()
       await Promise.resolve()
 

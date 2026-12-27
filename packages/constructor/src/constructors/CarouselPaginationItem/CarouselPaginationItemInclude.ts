@@ -66,9 +66,11 @@ export class CarouselPaginationItemInclude<
         this.binds.value,
         getObjectNoUndefined((attrs ?? {}) as Record<string, unknown>),
         getObjectNoUndefined({
-          value: item.value,
-          selected: item.selected,
-          scale: item.scale
+          'value': item.value,
+          'selected': item.selected,
+          'scale': item.scale,
+          'aria-setsize': item.setsize,
+          'aria-posinset': item.posinset
         })
       ),
       slotsChildren as RawSlots,

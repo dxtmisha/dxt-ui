@@ -232,43 +232,30 @@ describe('useCmsPasswordResetForm', () => {
     vi.useRealTimers()
   })
 
-  it('validates email and phone components per step without collisions', async () => {
-    const { step, channel, values, elements, stepRequest } = createFormScope()
+  it('validates email and phone components without unmount collisions', async () => {
+    const { channel, values, elements, stepRequest } = createFormScope()
     const checkEmailValidity = vi.fn(() => false)
     const checkRequestPhoneValidity = vi.fn(() => false)
     const focusEmail = vi.fn()
     const focusRequestPhone = vi.fn()
     const focusVerifyPhone = vi.fn()
 
-    elements.setPasswordResetFormElement(
-      CmsPasswordResetFormStep.request,
-      CmsPasswordResetFormField.email,
-      {
-        getElement: (() => ({
-          checkValidity: checkEmailValidity,
-          toFocus: focusEmail
-        })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
-      }
-    )
-    elements.setPasswordResetFormElement(
-      CmsPasswordResetFormStep.request,
-      CmsPasswordResetFormField.phone,
-      {
-        getElement: (() => ({
-          checkValidity: checkRequestPhoneValidity,
-          toFocus: focusRequestPhone
-        })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
-      }
-    )
-    elements.setPasswordResetFormElement(
-      CmsPasswordResetFormStep.verifyCode,
-      CmsPasswordResetFormField.phone,
-      {
-        getElement: (() => ({
-          toFocus: focusVerifyPhone
-        })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
-      }
-    )
+    const setEmail = elements.bindPasswordResetFormElement(CmsPasswordResetFormField.email)
+    const setRequestPhone = elements.bindPasswordResetFormElement(CmsPasswordResetFormField.phone)
+    const setVerifyPhone = elements.bindPasswordResetFormElement(CmsPasswordResetFormField.phone)
+
+    setEmail({
+      getElement: (() => ({
+        checkValidity: checkEmailValidity,
+        toFocus: focusEmail
+      })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
+    })
+    setRequestPhone({
+      getElement: (() => ({
+        checkValidity: checkRequestPhoneValidity,
+        toFocus: focusRequestPhone
+      })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
+    })
 
     values.updatePasswordResetFormEmail('invalid-email')
     await stepRequest.submitPasswordResetFormStepRequest()
@@ -286,13 +273,13 @@ describe('useCmsPasswordResetForm', () => {
     expect(focusVerifyPhone).not.toHaveBeenCalled()
     expect(mockRequestPasswordReset).not.toHaveBeenCalled()
 
-    // Unmounting request phone does not affect verifyCode phone / Размонтирование телефона на request не затрагивает verifyCode
-    elements.setPasswordResetFormElement(
-      CmsPasswordResetFormStep.request,
-      CmsPasswordResetFormField.phone,
-      null
-    )
-    step.setPasswordResetFormStep(CmsPasswordResetFormStep.verifyCode)
+    // Mounting a new phone field and unmounting the old one keeps the new ref intact / Монтирование нового телефона и размонтирование старого сохраняет новую ссылку
+    setVerifyPhone({
+      getElement: (() => ({
+        toFocus: focusVerifyPhone
+      })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
+    })
+    setRequestPhone(null)
     elements.focusPasswordResetFormElement(CmsPasswordResetFormField.phone)
     expect(focusVerifyPhone).toHaveBeenCalledTimes(1)
   })
@@ -302,30 +289,21 @@ describe('useCmsPasswordResetForm', () => {
     const focusEmail = vi.fn()
     const focusPhone = vi.fn()
 
-    elements.setPasswordResetFormElement(
-      CmsPasswordResetFormStep.request,
-      CmsPasswordResetFormField.email,
-      {
-        getElement: (() => ({ toFocus: focusEmail })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
-      }
-    )
-    elements.setPasswordResetFormElement(
-      CmsPasswordResetFormStep.request,
-      CmsPasswordResetFormField.phone,
-      {
-        getElement: (() => ({ toFocus: focusPhone })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
-      }
-    )
+    const setEmail = elements.bindPasswordResetFormElement(CmsPasswordResetFormField.email)
+    const setPhone = elements.bindPasswordResetFormElement(CmsPasswordResetFormField.phone)
+
+    setEmail({
+      getElement: (() => ({ toFocus: focusEmail })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
+    })
+    setPhone({
+      getElement: (() => ({ toFocus: focusPhone })) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>['getElement']
+    })
 
     await stepRequest.submitPasswordResetFormStepRequest()
     expect(focusEmail).toHaveBeenCalledTimes(1)
     expect(errors.passwordResetFormError.value).toBeUndefined()
 
-    elements.setPasswordResetFormElement(
-      CmsPasswordResetFormStep.request,
-      CmsPasswordResetFormField.email,
-      null
-    )
+    setEmail(null)
     await stepRequest.submitPasswordResetFormStepRequest()
     expect(focusEmail).toHaveBeenCalledTimes(1)
 

@@ -1,29 +1,30 @@
 # Код-ревью: `CarouselItemInclude.ts`
 
-Файл: [CarouselItemInclude.ts](../../src/constructors/CarouselItem/CarouselItemInclude.ts)
+**Файл:** [CarouselItemInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselItem/CarouselItemInclude.ts)
+**Дата ревью:** 2026-12-27
 
-## 1. Итог и оценка качества
+## 1. Итоговая оценка и сводка
 
-**Оценка: A (100/100)** (без правок).
+**Оценка:** `100 / 100` (**Grade A**)
 
 | Категория | Оценка | Комментарий |
-| --- | :---: | --- |
-| Архитектура и модульность | A | Наследует `ComponentIncludeAbstract`, переопределяет `getClassName()`, `name`, `propsAttrsName`, `hasInitElement = false` |
-| Зависимости и использование | A | Использует только `vue`, `@dxtmisha/functional`, `ComponentIncludeAbstract` и `type`-импорты |
-| Современность (vs Legacy) | A | `mergeProps`, `readonly`-массивы, строгие дженерики `Props` / `PropsExtra` |
-| Дизайн класса | A | Чёткое разделение `renderItem` и `renderList`; ключи `carouselItem-${key ?? value ?? slide ?? index}` |
-| Безопасность | A | Нет `innerHTML`, `eval` или небезопасных URL |
-| Доступность и ARIA | A | Корректно пробрасывает `slide`, `total`, `selected` в `CarouselItem` |
-| SSR и изоморфизм | A | Нет обращений к `window`/`document` |
-| Безопасность памяти | A | Нет слушателей, наблюдателей и таймеров |
-| Баги и граничные случаи | A | Пустой список и отсутствие `this.components` возвращают `[]`; `getObjectNoUndefined` предотвращает перезапись дефолтов `undefined` |
-| Unit-тесты | A | Покрыт [CarouselItemInclude.test.ts](../../src/constructors/CarouselItem/__tests__/CarouselItemInclude.test.ts) |
-| Правила проекта | A | Двуязычный JSDoc/TSDoc, без `any`, без сокращений, `hasInitElement = false` предотвращает общий ref на списке |
+| --- | --- | --- |
+| Architecture & Modularity | 10/10 | Чистый подкласс `ComponentIncludeAbstract` для рендера одиночных и списочных `CarouselItem`. |
+| Dependencies & Usages | 10/10 | Используется в `CarouselDesignAbstract` для `Carousel` и `CarouselMultiple`. |
+| Modernity vs Legacy | 10/10 | `mergeProps`, `getObjectNoUndefined`, `readonly` стрелочные методы `renderItem`/`renderList`. |
+| Component / Class / Hook Design | 10/10 | Поля `key` и `index` (`slotIndex`) извлекаются до передачи в `CarouselItem` и не попадают в DOM-атрибуты; `nodeKey` использует надёжную цепочку `key ?? slotIndex ?? value ?? slide ?? index`. |
+| Security | 10/10 | Нет опасных конструкций. |
+| Accessibility & ARIA | 10/10 | Передаёт 1-based `slide`, `total`, `selected`. |
+| SSR & Isomorphism | 10/10 | Полностью изоморфен. |
+| Memory Safety | 10/10 | `hasInitElement = false` предотвращает утечку/перезапись общего ref на списочных элементах. |
+| Bugs & Edge Cases | 10/10 | Корректно обрабатывает пустой список и отсутствие `components`. |
+| Unit Tests | 10/10 | Покрыто `CarouselItemInclude.test.ts` + интеграционными тестами `Carousel.test.ts` и `CarouselMultiple.test.ts`. |
+| Project Rules | 10/10 | Двуязычный TSDoc, типы в `basicTypes.ts`, без сокращений. |
 
-## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-Автоматические исправления не потребовались (код изначально чистый).
+Автоматических исправлений не потребовалось (код изначально чист).
 
-## 3. Подробные находки и дефекты (`P0`–`P3`)
+## 3. Детальные замечания (`P0`–`P3`)
 
-Открытых дефектов `P0`–`P3` нет.
+Замечаний `P0`–`P3` нет.

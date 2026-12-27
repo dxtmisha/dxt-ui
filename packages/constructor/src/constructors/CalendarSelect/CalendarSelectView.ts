@@ -53,44 +53,6 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
     super()
   }
 
-  /**
-   * Watches external viewDate and viewMode changes to sync back from internal navigation overrides.
-   *
-   * Отслеживает внешние изменения viewDate и viewMode для синхронизации.
-   */
-  override readonly onMounted = (): void => {
-    this.stopWatch()
-    this.registerWatch(
-      watch(
-        () => this.props.viewDate,
-        () => {
-          this.internalViewDate.value = undefined
-        }
-      ),
-      watch(
-        () => this.props.viewMode,
-        () => {
-          this.internalViewMode.value = undefined
-        }
-      )
-    )
-  }
-
-  /** Active BCP 47 locale / Активная локаль BCP 47 */
-  readonly locale = computed<string>(() => {
-    return this.props.locale || GeoRef.getLocation().value
-  })
-
-  /** Normalized minimum selectable date / Нормализованная минимальная дата */
-  readonly minDate = computed<CalendarDateString | undefined>(() => {
-    return CalendarDate.normalize(this.props.min)
-  })
-
-  /** Normalized maximum selectable date / Нормализованная максимальная дата */
-  readonly maxDate = computed<CalendarDateString | undefined>(() => {
-    return CalendarDate.normalize(this.props.max)
-  })
-
   /** Canonical active view date aligned to the first day of its month / Каноническая дата просмотра на первое число месяца */
   readonly activeViewDate = computed<CalendarDateString>(() => {
     if (this.internalViewDate.value) {
@@ -119,33 +81,71 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
       return SSR_FALLBACK_DATE
     }
 
-    return this.toMonthStart(new Datetime(undefined, 'date', this.locale.value).standard())
-  })
-
-  /** Active view mode (days, months, or years) / Активный режим отображения */
-  readonly activeViewMode = computed<CalendarSelectViewMode>(() => {
-    return this.internalViewMode.value ?? this.props.viewMode ?? this.props.defaultViewMode ?? 'days'
-  })
-
-  /** Active full four-digit year / Активный четырёхзначный год */
-  readonly viewYear = computed<number>(() => {
-    return CalendarDate.parseYearMonthDay(this.activeViewDate.value)[0]
-  })
-
-  /** Active 1-based month (1-12) / Активный номер месяца (1-12) */
-  readonly viewMonth = computed<number>(() => {
-    return CalendarDate.parseYearMonthDay(this.activeViewDate.value)[1]
+    return this.toMonthStart(new Datetime(undefined, 'date', this.locale).standard())
   })
 
   /** Localized month and year label for the header button / Локализованная подпись месяца и года для заголовка */
   readonly headerLabel = computed<string>(() => {
-    return new Datetime(this.activeViewDate.value, 'year-month', this.locale.value)
+    return new Datetime(this.activeViewDate.value, 'year-month', this.locale)
       .locale('year-month', 'long')
   })
 
+  /**
+   * Watches external viewDate and viewMode changes to sync back from internal navigation overrides.
+   *
+   * Отслеживает внешние изменения viewDate и viewMode для синхронизации.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => this.props.viewDate,
+        () => {
+          this.internalViewDate.value = undefined
+        }
+      ),
+      watch(
+        () => this.props.viewMode,
+        () => {
+          this.internalViewMode.value = undefined
+        }
+      )
+    )
+  }
+
+  /** Active BCP 47 locale / Активная локаль BCP 47 */
+  get locale(): string {
+    return this.props.locale || GeoRef.getLocation().value
+  }
+
+  /** Normalized minimum selectable date / Нормализованная минимальная дата */
+  get minDate(): CalendarDateString | undefined {
+    return CalendarDate.normalize(this.props.min)
+  }
+
+  /** Normalized maximum selectable date / Нормализованная максимальная дата */
+  get maxDate(): CalendarDateString | undefined {
+    return CalendarDate.normalize(this.props.max)
+  }
+
+  /** Active view mode (days, months, or years) / Активный режим отображения */
+  get activeViewMode(): CalendarSelectViewMode {
+    return this.internalViewMode.value ?? this.props.viewMode ?? this.props.defaultViewMode ?? 'days'
+  }
+
+  /** Active full four-digit year / Активный четырёхзначный год */
+  get viewYear(): number {
+    return CalendarDate.parseYearMonthDay(this.activeViewDate.value)[0]
+  }
+
+  /** Active 1-based month (1-12) / Активный номер месяца (1-12) */
+  get viewMonth(): number {
+    return CalendarDate.parseYearMonthDay(this.activeViewDate.value)[1]
+  }
+
   /** Whether navigating to the previous month is allowed / Разрешён ли переход к предыдущему месяцу */
-  readonly canGoPrevious = computed<boolean>(() => {
-    const minDate = this.minDate.value
+  get canGoPrevious(): boolean {
+    const minDate = this.minDate
 
     if (!minDate) {
       return true
@@ -155,11 +155,11 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
     const previousMonthPrefix = previousMonth.slice(0, 7)
 
     return previousMonthPrefix >= minDate.slice(0, 7)
-  })
+  }
 
   /** Whether navigating to the next month is allowed / Разрешён ли переход к следующему месяцу */
-  readonly canGoNext = computed<boolean>(() => {
-    const maxDate = this.maxDate.value
+  get canGoNext(): boolean {
+    const maxDate = this.maxDate
 
     if (!maxDate) {
       return true
@@ -169,7 +169,7 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
     const nextMonthPrefix = nextMonth.slice(0, 7)
 
     return nextMonthPrefix <= maxDate.slice(0, 7)
-  })
+  }
 
   /**
    * Builds the current view event payload.
@@ -183,7 +183,7 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
 
     return {
       viewDate,
-      viewMode: this.activeViewMode.value,
+      viewMode: this.activeViewMode,
       year,
       month
     }
@@ -221,7 +221,7 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
    * @param mode target view mode / целевой режим отображения
    */
   setViewMode(mode: CalendarSelectViewMode): void {
-    const previousMode = this.activeViewMode.value
+    const previousMode = this.activeViewMode
 
     if (mode === previousMode) {
       return
@@ -245,7 +245,7 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
    * Переключает между сеткой дней и выбором года.
    */
   toggleViewMode(): void {
-    if (this.activeViewMode.value === 'days') {
+    if (this.activeViewMode === 'days') {
       this.setViewMode('years')
       return
     }
@@ -259,7 +259,7 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
    * Переходит на один месяц назад, если это разрешено ограничением min.
    */
   previousMonth(): void {
-    if (!this.canGoPrevious.value) {
+    if (!this.canGoPrevious) {
       return
     }
 
@@ -273,7 +273,7 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
    * Переходит на один месяц вперёд, если это разрешено ограничением max.
    */
   nextMonth(): void {
-    if (!this.canGoNext.value) {
+    if (!this.canGoNext) {
       return
     }
 
@@ -288,7 +288,7 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
    * @param year full four-digit year / четырёхзначный год
    */
   selectYear(year: number): void {
-    const nextDate = CalendarDate.formatIsoDate(year, this.viewMonth.value, 1)
+    const nextDate = CalendarDate.formatIsoDate(year, this.viewMonth, 1)
 
     this.setViewDate(nextDate)
     this.setViewMode('months')
@@ -301,7 +301,7 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
    * @param month one-based month number (1-12) / номер месяца с единицы (1-12)
    */
   selectMonth(month: number): void {
-    const nextDate = CalendarDate.formatIsoDate(this.viewYear.value, month, 1)
+    const nextDate = CalendarDate.formatIsoDate(this.viewYear, month, 1)
 
     this.setViewDate(nextDate)
     this.setViewMode('days')
@@ -314,7 +314,7 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
    */
   goToToday(): void {
     const today = CalendarDate.normalize(this.props.today)
-      ?? new Datetime(undefined, 'date', this.locale.value).standard()
+      ?? new Datetime(undefined, 'date', this.locale).standard()
 
     this.setViewDate(today)
     this.setViewMode('days')

@@ -1,0 +1,58 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Snippet;
+
+@include ui.initDesignBasic('d1.snippet') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Snippet.mixinSnippet;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    gap: var(--d1-sys-spacing-xs);
+    
+    @include ui.paddingRight(#{var(--d1-sys-spacing-x)});
+    @include ui.paddingLeft(#{var(--d1-sys-spacing-sm)});
+    @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+    @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
+    
+    border-radius: var(--d1-sys-rounded-lg);
+    
+    &__content {
+      @include ui.paddingY(#{var(--d1-ref-spacing-6px)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-1);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+        outline-offset: var(--d1-ref-spacing-2px);
+      }
+    }
+    
+    &--code {
+      & .d1-snippet__content {
+        font-family: var(--d1-sys-font-family-code), sans-serif;
+        letter-spacing: var(--d1-sys-letterSpacing-none);
+        
+        scrollbar-width: thin;
+        scrollbar-color: var(--d1-sys-color-outline) transparent;
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

@@ -87,7 +87,7 @@ export class CalendarSelect extends DesignLogicAbstract<
         }),
         undefined,
         undefined,
-        () => this.i('view').activeViewMode.value
+        () => this.i('view').activeViewMode
       ]
     },
     period: {

@@ -1,4 +1,4 @@
-import { computed, ref, type Ref, watch } from 'vue'
+import { ref, type Ref, watch } from 'vue'
 import {
   type ConstrEmit,
   DesignLifecycleAbstract,
@@ -45,13 +45,13 @@ export class CalendarMultipleLayout extends DesignLifecycleAbstract {
   }
 
   /** Effective resolved layout respecting explicit desktop/mobile overrides / Итоговая вычисленная раскладка */
-  readonly resolvedLayout = computed<CalendarMultipleResolvedLayout>(() => {
+  get resolvedLayout(): CalendarMultipleResolvedLayout {
     if (this.props.layout === 'desktop' || this.props.layout === 'mobile') {
       return this.props.layout
     }
 
     return this.observedLayout.value
-  })
+  }
 
   /**
    * Starts responsive container observation on mount when in auto layout mode.

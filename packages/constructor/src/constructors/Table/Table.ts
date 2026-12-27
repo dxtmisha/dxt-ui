@@ -6,7 +6,9 @@ import {
   type DesignComp,
   DesignLogicAbstract,
   type DesignName,
-  isFilled
+  getObjectNoUndefined,
+  isFilled,
+  toArray
 } from '@dxtmisha/functional'
 
 import { CaptionInclude } from '../../classes/CaptionInclude'
@@ -30,7 +32,7 @@ import { TableVirtualSticky } from './TableVirtualSticky'
 import { TableVirtualViewport } from './TableVirtualViewport'
 import { TableVirtualWindow } from './TableVirtualWindow'
 
-import type { TableRowItem } from './basicTypes'
+import type { TableAriaRows, TableRowItem } from './basicTypes'
 import type { TableProps } from './props'
 import type { TableComponents, TableEmits, TableSlots } from './types'
 
@@ -114,7 +116,8 @@ export class Table extends DesignLogicAbstract<
       item: TableColumns,
       canCreate: () => TableColumns.is(this.props),
       parameters: () => [
-        this.props
+        this.props,
+        this.getColumnMinimumWidthProperty()
       ]
     },
     pagination: {
@@ -364,14 +367,16 @@ export class Table extends DesignLogicAbstract<
 
   /**
    * Computed HTML attributes and bindings for the table element.
+   * Declares `aria-rowcount` while only a window of rows is in the DOM.
    * Serves as a polymorphic extension point for derived table constructors such as TableFlex.
    *
    * Вычисляемые HTML-атрибуты и привязки для элемента таблицы.
+   * Объявляет `aria-rowcount`, пока в DOM находится только окно строк.
    * Служит полиморфной точкой расширения для производных конструкторов таблиц, таких как TableFlex.
    * @returns HTML attributes and bindings object / объект HTML-атрибутов и привязок
    */
   get binds(): ConstrBind {
-    return {}
+    return getObjectNoUndefined({ 'aria-rowcount': this.getAriaRows()?.count })
   }
 
   /**
@@ -474,5 +479,47 @@ export class Table extends DesignLogicAbstract<
    */
   get tagSpacerCell(): string | undefined {
     return 'td'
+  }
+
+  /**
+   * Returns row totals for `aria-rowcount` and `aria-rowindex` while virtualization keeps only a window of rows
+   * in the DOM. Structural slots render rows the table cannot count, so nothing is returned for them.
+   *
+   * Возвращает количества строк для `aria-rowcount` и `aria-rowindex`, пока виртуализация держит в DOM только окно
+   * строк. Структурные слоты рендерят строки, которые таблица не может посчитать, поэтому для них ничего не возвращается.
+   * @returns row totals or undefined / количества строк или undefined
+   */
+  getAriaRows(): TableAriaRows | undefined {
+    if (
+      this.slots?.body
+      || this.slots?.header
+      || this.slots?.items
+      || this.slots?.foot
+      || !this.callInstanceBoolean('virtual', item => item.isActive())
+    ) {
+      return undefined
+    }
+
+    const header = isFilled(this.props.header) ? toArray(this.props.header).length : 0
+    const items = this.callInstanceArray('pagination', item => item.list).length
+    const foot = isFilled(this.props.foot) ? toArray(this.props.foot).length : 0
+
+    return {
+      count: header + items + foot,
+      header,
+      items
+    }
+  }
+
+  /**
+   * Returns the CSS custom property that holds the least width of a flexible column. A native table sizes its
+   * columns by content, so it has none; CSS Grid based tables override this.
+   *
+   * Возвращает CSS-переменную с наименьшей шириной гибкой колонки. Обычная таблица сама подбирает ширину колонок
+   * по содержимому, поэтому переменной нет; таблицы на CSS Grid переопределяют этот метод.
+   * @returns custom property name or undefined / имя переменной или undefined
+   */
+  protected getColumnMinimumWidthProperty(): string | undefined {
+    return undefined
   }
 }

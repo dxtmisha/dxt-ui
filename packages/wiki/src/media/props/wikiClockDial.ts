@@ -26,6 +26,17 @@ export const wikiClockDial: StorybookArgsToList = {
       second: 30
     }
   },
+  'clockDial.disabledValues': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.status,
+      type: 'ClockDialDisabledValues',
+      description: {
+        en: 'Values excluded from selection, a list or a predicate',
+        ru: 'Значения, исключённые из выбора: список или предикат'
+      }
+    }
+  },
   'clockDial.type': {
     type: StorybookControl.select,
     options: {

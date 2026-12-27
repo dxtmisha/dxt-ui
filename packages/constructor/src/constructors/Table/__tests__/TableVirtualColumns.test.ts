@@ -125,6 +125,28 @@ describe('TableVirtualColumns', () => {
     expect(colName.style.width).toBe('300px')
   })
 
+  it('should report whether a column got a wider inline width', () => {
+    const { colName, itemsContainer, virtualColumns } = setupColumns()
+    expect(virtualColumns.update()).toBe(false)
+
+    const row = document.createElement('tr')
+    row.dataset.virtualIndex = '0'
+    const cellId = document.createElement('td')
+    const cellName = document.createElement('td')
+    let measuredNameWidth = 200
+    vi.spyOn(cellId, 'getBoundingClientRect').mockReturnValue(createRect(80))
+    vi.spyOn(cellName, 'getBoundingClientRect').mockImplementation(() => createRect(measuredNameWidth))
+    row.append(cellId, cellName)
+    itemsContainer.appendChild(row)
+
+    expect(virtualColumns.update()).toBe(true)
+    expect(virtualColumns.update()).toBe(false)
+
+    measuredNameWidth = 260
+    expect(virtualColumns.update()).toBe(true)
+    expect(colName.style.width).toBe('260px')
+  })
+
   it('should keep an explicit columnsWidth applied by render when reset drops a stabilized width', () => {
     const { props, colName, itemsContainer, virtualColumns } = setupColumns()
     const row = document.createElement('tr')

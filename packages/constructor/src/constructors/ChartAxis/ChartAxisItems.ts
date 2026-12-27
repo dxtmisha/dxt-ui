@@ -1,5 +1,5 @@
 import { computedByLanguage } from '@dxtmisha/functional'
-import { GeoIntl, isString } from '@dxtmisha/functional-basic'
+import { GeoIntl, isNumber, isString } from '@dxtmisha/functional-basic'
 
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
 import { ChartMath } from '../../classes/Chart/ChartMath'
@@ -38,11 +38,12 @@ export class ChartAxisItems {
       const context = this.context()
       const intl = new GeoIntl()
       const result: ChartAxisItem[] = []
+      const usedKeys = new Set<string>()
       const autoTicks = axis === 'x' ? context.getTickListX() : context.getTickListY()
 
       for (const tick of autoTicks) {
         result.push({
-          key: `tick-${axis}-${tick.value}`,
+          key: ChartMath.getUniqueKey(`tick-${axis}-${tick.value}`, usedKeys),
           label: tick.label,
           labelShort: tick.label,
           position: tick.value,
@@ -73,7 +74,7 @@ export class ChartAxisItems {
           : context.toCoordinateItem({ x: 0, y: line.y })
 
         result.push({
-          key: `grid-${axis}-${line.name}`,
+          key: ChartMath.getUniqueKey(`grid-${axis}-${line.name}`, usedKeys),
           label: formattedLabel,
           labelShort: line.labelShort ?? formattedLabel,
           labelSecondary: line.labelSecondary,
@@ -107,6 +108,7 @@ export class ChartAxisItems {
   protected formatExplicitItems(list: readonly ChartAxisInputItem[]): ChartAxisItem[] {
     const intl = new GeoIntl()
     const result: ChartAxisItem[] = []
+    const usedKeys = new Set<string>()
 
     list.forEach((item, index) => {
       const formattedLabel = this.formatLabel(intl, item.label)
@@ -116,7 +118,7 @@ export class ChartAxisItems {
       }
 
       result.push({
-        key: item.key ?? `axis-${index}-${item.position}`,
+        key: ChartMath.getUniqueKey(item.key ?? `axis-${index}-${item.position}`, usedKeys),
         label: formattedLabel,
         labelShort: item.labelShort ?? formattedLabel,
         labelSecondary: item.labelSecondary,
@@ -150,7 +152,7 @@ export class ChartAxisItems {
       return label.length > 0 ? label : undefined
     }
 
-    if (typeof label === 'number' && Number.isFinite(label)) {
+    if (isNumber(label) && Number.isFinite(label)) {
       return intl.number(label, { maximumFractionDigits: Math.abs(label) > 100 ? 0 : 1 })
     }
 

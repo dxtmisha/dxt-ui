@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import { isDomRuntime, isWindow } from '@dxtmisha/functional'
+import { isDomRuntime } from '@dxtmisha/functional'
 
 import type { TableVirtualSticky } from './TableVirtualSticky'
 import type { TableVirtualViewport } from './TableVirtualViewport'
@@ -225,11 +225,9 @@ export class TableVirtualScrollAnchor {
     if (Number.isFinite(drift) && Math.abs(drift) >= 1 && viewport) {
       const scroller = viewport.getActiveScroller()
 
-      if (isWindow(scroller)) {
-        window.scrollBy(0, drift)
-      } else {
-        scroller.scrollTop += drift
-      }
+      // `instant` keeps the compensation invisible where `scroll-behavior: smooth` is set
+      // `instant` оставляет компенсацию незаметной там, где задан `scroll-behavior: smooth`
+      scroller.scrollBy({ top: drift, behavior: 'instant' })
     }
 
     this.lastVisibleAnchor = this.capture()

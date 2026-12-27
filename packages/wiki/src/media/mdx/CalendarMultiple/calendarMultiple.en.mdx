@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarMultiple` component renders a multi-month date-range calendar with automatic responsive layout switching.
+
+On desktop viewports it renders `columns` side-by-side months inside `MotionAxis`. On mobile viewports it renders a sticky `CalendarWeekdays` header above an infinite vertical `MotionScroll` stream of months, keeping `hoveredDate` synchronized across all visible months.
+
+**Key features:**
+
+- **Responsive Multi-Month & Mobile Stream:** Switches seamlessly between side-by-side columns (`desktop`) and infinite vertical scrolling (`mobile`) via `ResizeObserver` and deterministic `ssrLayout`.
+- **Synchronized Range Preview:** Shares `hoveredDate` across all rendered month panels.
+- **Bounded Navigation:** Respects `min` and `max` constraints across both desktop navigation buttons and mobile scroll pages.
+
+<Source
+    code={`
+<template>
+  <CalendarMultiple
+    v-model="rangeValue"
+    view-date="2026-05-01"
+    today="2026-05-14"
+    :columns="2"
+    locale="en-GB"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarMultiple delivers fluid desktop multi-month comparison and mobile infinite-scroll range picking from a single constructor.

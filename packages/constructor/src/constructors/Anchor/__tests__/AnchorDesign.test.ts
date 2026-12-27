@@ -11,7 +11,7 @@ vi.mock('@dxtmisha/functional', async () => {
   const actual = await vi.importActual<typeof import('@dxtmisha/functional')>('@dxtmisha/functional')
   return {
     ...actual,
-    writeClipboardData: vi.fn().mockResolvedValue(undefined)
+    writeClipboardData: vi.fn().mockResolvedValue(true)
   }
 })
 
@@ -84,7 +84,7 @@ describe('AnchorDesign', () => {
     cleanups.splice(0).reverse().forEach(cleanup => cleanup())
     document.body.innerHTML = ''
     vi.restoreAllMocks()
-    vi.mocked(writeClipboardData).mockResolvedValue(undefined)
+    vi.mocked(writeClipboardData).mockResolvedValue(true)
   })
 
   it('should render nothing when name is missing', () => {

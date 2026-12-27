@@ -142,3 +142,17 @@ export type TableVirtualAnchor = {
   /** Client viewport top coordinate in pixels before DOM update / Координата top во вьюпорте до обновления DOM */
   top: number
 }
+
+/**
+ * Row totals for assistive technologies while the table renders only a window of its rows.
+ *
+ * Количества строк для вспомогательных технологий, пока таблица рендерит только окно своих строк.
+ */
+export type TableAriaRows = {
+  /** Total number of rows of all sections / Общее число строк всех секций */
+  count: number
+  /** Number of header rows / Число строк шапки */
+  header: number
+  /** Number of data rows / Число строк данных */
+  items: number
+}

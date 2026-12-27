@@ -50,6 +50,11 @@ export class ChartSeriesBarConnectors {
     const bars = this.barItems().items.value
     const width = context.getWidth()
     const height = context.getHeight()
+
+    if (width <= 0 || height <= 0) {
+      return []
+    }
+
     const shiftVar = `var(${this.naming.getStyle('connectorShift')}, 0px)`
     const endVar = `var(${this.naming.getStyle('connectorEnd')}, 0px)`
     const polygons = `0,0 ${width},0 ${width},${height} 0,${height}`

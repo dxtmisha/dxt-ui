@@ -1,0 +1,7 @@
+{
+  "main": "{d.inputTime}",
+  "#picker": {
+    "margin": "0 auto"
+  },
+  "@@palette": "{palette}"
+}

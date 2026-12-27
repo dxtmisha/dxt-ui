@@ -624,7 +624,6 @@ const applyRowsPerPage = (rows: number): void => {
     overflow-x: auto;
   }
 
-  &__narrow .d1-tableFlex:not(.d1-scrollSticky),
   &__scroll .d1-tableFlex:not(.d1-scrollSticky) {
     overflow-x: visible;
   }

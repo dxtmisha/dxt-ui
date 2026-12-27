@@ -558,6 +558,7 @@ const activeBoundaryList = computed(() => (
                 v-for="columnName in columns"
                 :key="columnName"
                 :label="`#header:${columnName}`"
+                scope="col"
               />
             </tr>
           </template>
@@ -576,6 +577,7 @@ const activeBoundaryList = computed(() => (
                 :label="`#foot (${columns.length} columns)`"
                 :colspan="columns.length"
                 align="center"
+                scope="row"
               />
             </tr>
           </template>

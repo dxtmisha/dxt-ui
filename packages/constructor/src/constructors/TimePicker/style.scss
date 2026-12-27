@@ -1,0 +1,125 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinTimePicker {
+  @include ui.flexStretchY;
+
+  &__bars {
+    @include ui.fluid;
+  }
+
+  &__header {
+    @include ui.flexBetween;
+    @include ui.fluid;
+  }
+
+  &__headerTitle {
+    @include ui.flexDynamicText;
+  }
+
+  &__headerAction {
+    flex-shrink: 0;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__selector {
+    @include ui.flexCenter;
+    display: flex;
+  }
+
+  // Hours stay on the left in right-to-left languages
+  &__time {
+    display: flex;
+    align-items: flex-start;
+    direction: ltr;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__segment {
+    box-sizing: border-box;
+    border-width: 0;
+    text-align: center;
+    background-color: transparent;
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    @include ui.disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  &__separator {
+    @include ui.flexCenter;
+    @include ui.textSelectNone;
+    align-self: stretch;
+  }
+
+  &__caption {
+    @include ui.textSelectNone;
+  }
+
+  &__period {
+    flex-shrink: 0;
+  }
+
+  &__dial {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+
+  &__actions {
+    @include ui.flexX;
+    @include ui.justifyContent(flex-end);
+    @include ui.fluid;
+  }
+
+  &--orientation--horizontal {
+    @include ui.subclass('content') {
+      flex-direction: row;
+      justify-content: center;
+    }
+
+    @include ui.subclass('selector') {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+
+  @include ui.readonly {
+    @include ui.subclass('segment') {
+      cursor: default;
+    }
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaForcedColors {
+      @include ui.subclass('segment') {
+        border-width: 1px;
+        border-style: solid;
+        border-color: ButtonText;
+
+        &[aria-pressed="true"],
+        &:focus {
+          border-color: Highlight;
+          outline-style: solid;
+          outline-width: 2px;
+          outline-color: Highlight;
+        }
+      }
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
+  }
+}

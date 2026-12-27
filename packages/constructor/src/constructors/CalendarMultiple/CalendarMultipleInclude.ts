@@ -1,3 +1,4 @@
+import { mergeProps } from 'vue'
 import type { ConstrBind, ConstrEmit, DesignComponents, DesignName } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
@@ -130,13 +131,12 @@ export class CalendarMultipleInclude<
       return binds
     }
 
-    return {
-      ...binds,
+    return mergeProps(binds, {
       onSelect: this.onSelect,
       onInput: this.onInput,
       onChange: this.onChange,
       onLayoutChange: this.onLayoutChange
-    }
+    }) as Partial<ConstrBind<PropsExtra>>
   }
 
   /**

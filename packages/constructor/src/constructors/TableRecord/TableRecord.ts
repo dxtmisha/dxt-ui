@@ -4,6 +4,7 @@ import {
   type ConstrItems,
   DesignLogicAbstract,
   getObjectNoUndefined,
+  isFilledOrNumber,
   isObjectNotArray,
   isString,
   type SortColumnItem
@@ -15,6 +16,7 @@ import { TableHeaderItemInclude } from '../TableHeaderItem'
 import { TableItemInclude } from '../TableItem'
 
 import type { AriaList } from '../../types/ariaTypes'
+import type { TableRecordFootCellAttrs } from './basicTypes'
 import type { TableRecordProps } from './props'
 import type { TableRecordComponents, TableRecordEmits, TableRecordSlots } from './types'
 
@@ -193,8 +195,10 @@ export abstract class TableRecordAbstract<
           ? 'col'
           : (!this.props.isFoot ? 'row' : undefined)
       const isFoot = this.props.isFoot ? true : undefined
+      const footCellAttrs = this.props.isFoot ? this.getFootCellAttrs(index) : undefined
       const extraAttrs = scope || isFoot || hideTrailingDivider
         ? {
+            ...footCellAttrs,
             ...(scope ? { scope } : {}),
             ...(isFoot ? { isFoot } : {}),
             ...(hideTrailingDivider ? { dividerX: false } : {})
@@ -221,6 +225,19 @@ export abstract class TableRecordAbstract<
         hideTrailingDivider ? { dividerX: false } : undefined
       )
     )
+  }
+
+  /**
+   * Returns the tag and scope of a footer cell. Flex rows have no native cells and need neither,
+   * the native table row overrides this.
+   *
+   * Возвращает тег и scope ячейки подвала. У flex-строк нет нативных ячеек, и им не нужно ни то, ни другое,
+   * нативная строка таблицы переопределяет этот метод.
+   * @param _index column index / индекс колонки
+   * @returns cell attributes or undefined / атрибуты ячейки или undefined
+   */
+  protected getFootCellAttrs(_index: string): TableRecordFootCellAttrs | undefined {
+    return undefined
   }
 
   /**
@@ -322,4 +339,38 @@ export abstract class TableRecordAbstract<
 export class TableRecord extends TableRecordAbstract {
   /** Complete dependency map / Полная карта зависимостей */
   protected override readonly constructorItems: ConstrItems<TableRecordConstructors> = this.sharedItems
+
+  /** First footer column with content, its cell is the header of the row / Первая колонка подвала с содержимым, её ячейка — заголовок строки */
+  protected readonly footHeaderColumn = computed<string | undefined>(() => this.props.columns?.find((column) => {
+    const cell = this.getCell(column)
+
+    return cell !== '*none' && isFilledOrNumber(cell)
+  }))
+
+  /**
+   * Makes the first cell with content the header of the footer row and the other cells data cells.
+   * A cell that declares its own `tag` or `scope` keeps them.
+   *
+   * Делает первую ячейку с содержимым заголовком строки подвала, а остальные — ячейками данных.
+   * Ячейка со своими `tag` или `scope` сохраняет их.
+   * @param index column index / индекс колонки
+   * @returns cell attributes or undefined / атрибуты ячейки или undefined
+   */
+  protected override getFootCellAttrs(index: string): TableRecordFootCellAttrs | undefined {
+    const cell = this.getCell(index)
+
+    if (isObjectNotArray(cell)) {
+      if (cell.tag !== undefined || cell.scope !== undefined) {
+        return undefined
+      }
+
+      if (cell.isHeader) {
+        return { scope: 'row' }
+      }
+    }
+
+    return index === this.footHeaderColumn.value
+      ? { scope: 'row' }
+      : { tag: 'td' }
+  }
 }

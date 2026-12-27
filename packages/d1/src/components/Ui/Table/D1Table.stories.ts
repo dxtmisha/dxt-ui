@@ -81,7 +81,7 @@ export const TableSlots: Story = {
           </template>
           <template #header="{ columns }">
             <tr>
-              <th :colspan="columns.length">
+              <th :colspan="columns.length" scope="col">
                 Header Slot (custom header row)
               </th>
             </tr>
@@ -135,7 +135,9 @@ export const TableSlots: Story = {
 
     const footerSection = tableElement?.querySelector<HTMLElement>('tfoot.d1-table__foot')
     await expect(footerSection).toHaveTextContent('Foot Slot (custom footer row)')
-    const footerNameCell = footerSection?.querySelector<HTMLElement>('th[data-index="name"]')
+    const footerHeaderCell = footerSection?.querySelector<HTMLElement>('th[data-index="id"]')
+    await expect(footerHeaderCell).toHaveAttribute('scope', 'row')
+    const footerNameCell = footerSection?.querySelector<HTMLElement>('td[data-index="name"]')
     await expect(footerNameCell).toHaveTextContent('Foot Cell Slot: 2 users')
     await expect(footerNameCell).not.toHaveAttribute('scope')
   }
@@ -366,8 +368,9 @@ export const TableTestCaptionColgroupAndFoot: Story = {
     const footerRows = firstWrapper.querySelectorAll<HTMLElement>('tfoot.d1-table__foot tr')
     await expect(footerRows.length).toBe(2)
     const footerHeaderCells = firstWrapper.querySelectorAll<HTMLElement>('tfoot.d1-table__foot th')
+    await expect(footerHeaderCells.length).toBe(2)
     footerHeaderCells.forEach((footerHeaderCell) => {
-      expect(footerHeaderCell).not.toHaveAttribute('scope')
+      expect(footerHeaderCell).toHaveAttribute('scope', 'row')
     })
     await expect(firstWrapper.querySelectorAll('[data-testid="foot-revenue-slot"]').length).toBe(2)
     await expect(firstWrapper.querySelectorAll('[data-testid="foot-default-slot"]').length).toBe(2)

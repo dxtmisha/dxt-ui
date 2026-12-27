@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 
+import { ChartMath } from '../../classes/Chart/ChartMath'
 import type { ChartSeriesLineLabelItem } from './basicTypes'
 import type { ChartSeriesLinePath } from './ChartSeriesLinePath'
 import type { ChartSeriesLineProps } from './props'
@@ -38,6 +39,8 @@ export class ChartSeriesLineLabels {
         point.showLabel === false
         || point.percentNumberX < 0
         || point.percentNumberX > 100
+        || point.percentNumberY < 0
+        || point.percentNumberY > 100
       ) {
         return
       }
@@ -48,43 +51,10 @@ export class ChartSeriesLineLabels {
         percentX: point.percentX,
         percentY: point.percentY,
         priority: index === 0 || index === list.length - 1,
-        isVisible: this.isIndexVisible(index, list.length, visibilityMode)
+        isVisible: ChartMath.isIndexVisible(index, list.length, visibilityMode)
       })
     })
 
     return result
   })
-
-  /**
-   * Checks whether a label index is visible for the given visibility mode.
-   *
-   * Проверяет, видима ли подпись с указанным индексом в текущем режиме отображения.
-   * @param index point index / индекс точки
-   * @param length total number of points / общее число точек
-   * @param visibilityMode visibility mode / режим отображения
-   * @returns true if visible / true, если подпись видима
-   */
-  protected isIndexVisible(
-    index: number,
-    length: number,
-    visibilityMode: string
-  ): boolean {
-    if (visibilityMode === 'all') {
-      return true
-    }
-
-    if (visibilityMode === 'edge') {
-      return index === 0 || index === length - 1
-    }
-
-    if (visibilityMode === 'start') {
-      return index === 0
-    }
-
-    if (visibilityMode === 'end') {
-      return index === length - 1
-    }
-
-    return false
-  }
 }

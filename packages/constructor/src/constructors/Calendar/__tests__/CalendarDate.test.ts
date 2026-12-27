@@ -119,8 +119,8 @@ describe('CalendarDate', () => {
 
       props.viewDate = '2026-11-01'
       expect(calendarDate.anchorDate.value).toBe('2026-11-01')
-      expect(calendarDate.viewYear.value).toBe(2026)
-      expect(calendarDate.viewMonth.value).toBe(11)
+      expect(calendarDate.viewYear).toBe(2026)
+      expect(calendarDate.viewMonth).toBe(11)
       expect(calendarDate.monthLabel.value.toLowerCase()).toContain('2026')
     })
 

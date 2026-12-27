@@ -1,0 +1,22 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as InputTime;
+
+@include ui.initDesignBasic('d1.inputTime') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include InputTime.mixinInputTime;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    &__picker {
+      margin: 0 auto;
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

@@ -7,6 +7,7 @@ const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'clock', type: 'boolean' },
   { name: 'disabled', type: 'boolean' },
+  { name: 'disabledValues', type: 'ClockDialDisabledValues' },
   { name: 'hour', type: 'number' },
   { name: 'max', type: 'NumberOrString' },
   { name: 'min', type: 'NumberOrString' },
@@ -37,6 +38,8 @@ const eventsNames: StorybookSlots = [
   { name: 'changeLite', description: `Change event lite version / Упрощенная версия события изменения`, properties: [{ name: 'value', type: 'number' }] },
   { name: 'input', description: `Input event triggered on selection change / Событие ввода, вызываемое при изменении выбора`, properties: [{ name: 'event', type: 'ClockDialEventItem' }, { name: 'value', type: 'number' }] },
   { name: 'inputLite', description: `Input event lite version / Упрощенная версия события ввода`, properties: [{ name: 'value', type: 'number' }] },
+  { name: 'pick', description: `Selection completed by pointer release, mark click, Enter or Space / Выбор завершён отпусканием указателя, кликом по метке, Enter или Space`, properties: [{ name: 'event', type: 'ClockDialEventItem' }, { name: 'value', type: 'number' }] },
+  { name: 'pickLite', description: `Pick event lite version / Упрощенная версия события pick`, properties: [{ name: 'value', type: 'number' }] },
   { name: 'update:modelValue', description: `Update model value event/ Событие обновления значения модели`, properties: [{ name: 'value', type: 'number' }] },
   { name: 'update:value', description: `Update value event/ Событие обновления значения`, properties: [{ name: 'value', type: 'number' }] }
   // :eventsList [!] System label / Системная метка

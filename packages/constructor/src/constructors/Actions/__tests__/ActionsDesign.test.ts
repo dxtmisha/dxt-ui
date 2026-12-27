@@ -643,3 +643,37 @@ describe('ActionsDesign (Full Component DOM)', () => {
     expect(button?.classList.contains('d1-actions__list')).toBe(true)
   })
 })
+
+describe('ActionsDesign button names', () => {
+  it('should render a button under its index, and the others under their position', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const app = createApp(defineComponent({
+      setup() {
+        const design = new ActionsDesign('d.actions', {
+          list: [
+            { label: 'Cancel', index: 'cancel' },
+            { label: 'Other' }
+          ]
+        } as never, {
+          components: { button: ButtonMock },
+          compMod: {
+            'cancel': { value: 'by-name' },
+            'list-1': { value: 'by-position' }
+          }
+        })
+
+        return design.render()
+      }
+    }))
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+
+    await nextTick()
+
+    expect(Array.from(host.querySelectorAll('button')).map(button => button.dataset.value))
+      .toEqual(['by-name', 'by-position'])
+  })
+})

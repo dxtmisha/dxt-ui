@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `CalendarItem` рендерит самостоятельную интерактивную ячейку дня календаря с семантикой WAI-ARIA `gridcell`.
+
+Он инкапсулирует рендеринг кнопки дня, roving `tabindex`, эффект волны `Ripple`, состояние загрузки `Skeleton` и модификаторы соединителей диапазона (`rangeStart`, `rangeEnd`, `inRange`, `inHoverRange`, `hoverStart`, `hoverEnd`, `edgeStart`, `edgeEnd`) для переиспользования в сетках календарей и пользовательских расписаниях.
+
+**Основные возможности:**
+
+- **Доступная семантика `gridcell`:** Рендерит `role="gridcell"` на контейнере с `aria-selected`, `aria-disabled`, `aria-hidden` и `aria-current="date"` на кнопке.
+- **Полная матрица состояний:** Поддерживает `selected`, `today`, `outside`, `hidden`, `focused`, `disabled`, `readonly` и все флаги диапазона/наведения.
+- **Гибкая кастомизация:** Предоставляет слоты `default` и `extra` со структурированными данными `CalendarItemSlotProps`.
+
+**Типовые сценарии использования:**
+
+- Отдельные ячейки дней внутри сетки `Calendar`
+- Пользовательские мини-календари, полосы бронирования и расписания событий
+
+<Source
+    code={`
+<template>
+  <CalendarItem
+    value="2026-05-14"
+    label="14"
+    aria-label="14 мая 2026 г."
+    today
+    @select="onSelect"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarItem обеспечивает лёгкий и доступный строительный блок для любых календарных сеток и расписаний.

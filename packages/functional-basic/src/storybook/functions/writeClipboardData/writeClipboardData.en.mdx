@@ -10,7 +10,7 @@ Writes a text string to the user's clipboard in a DOM environment. It uses the m
 - `text: string` — The text to write.
 
 **Returns:**
-`Promise<void>` — A promise that resolves after a successful write.
+`Promise<boolean>` — `true` if the text was written to the clipboard (by either method); `false` if both methods failed or the code runs outside the browser. The promise does not reject on a clipboard failure.
 
 ```typescript
 import { writeClipboardData } from '@dxtmisha/functional-basic'

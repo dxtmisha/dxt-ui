@@ -99,6 +99,11 @@
                     "name": "--d1-ref-font-family-roboto",
                     "type": "var",
                     "value": "Roboto"
+                  },
+                  "robotoMono": {
+                    "name": "--d1-ref-font-family-robotoMono",
+                    "type": "var",
+                    "value": "'Roboto Mono', monospace"
                   }
                 }
               },
@@ -2889,6 +2894,11 @@
                     "name": "--d1-sys-font-family-basic",
                     "type": "var",
                     "value": "{ref.font.family.roboto}"
+                  },
+                  "code": {
+                    "name": "--d1-sys-font-family-code",
+                    "type": "var",
+                    "value": "{ref.font.family.robotoMono}"
                   }
                 }
               },
@@ -8349,6 +8359,27 @@
                 }
               }
             }
+          }
+        }
+      },
+      "calendarItem": {
+        "name": "d1-calendarItem",
+        "type": "component",
+        "value": {
+          "daySize": {
+            "name": "--d1-calendarItem-daySize",
+            "type": "var",
+            "value": "{ref.spacing.9}"
+          },
+          "dayRadius": {
+            "name": "--d1-calendarItem-dayRadius",
+            "type": "var",
+            "value": "{sys.rounded.full}"
+          },
+          "borderWidth": {
+            "name": "--d1-calendarItem-borderWidth",
+            "type": "var",
+            "value": "{sys.spacing.outline}"
           }
         }
       },

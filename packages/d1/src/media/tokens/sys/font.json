@@ -1,6 +1,7 @@
 {
   "family": {
-    "basic": "{ref.font.family.roboto}"
+    "basic": "{ref.font.family.roboto}",
+    "code": "{ref.font.family.robotoMono}"
   },
   "size": {
     "x": "{ref.font.size.11}",

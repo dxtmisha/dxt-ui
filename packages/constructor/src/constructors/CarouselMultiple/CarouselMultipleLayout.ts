@@ -1,23 +1,28 @@
 // ai-none
 
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import {
   type ConstrStyles,
+  DesignLifecycleAbstract,
   type DesignName,
   isDomRuntime,
+  isString,
   toNumber
 } from '@dxtmisha/functional'
 
 import type { CarouselTrack } from '../Carousel'
 import type { CarouselMultipleProps } from './props'
 
-/** Default column count when neither `columns`, `itemWidth`, nor `itemAuto` is provided / Количество колонок по умолчанию */
+/** Default column count when neither columns, itemWidth, nor itemAuto is provided / Количество колонок по умолчанию */
 const DEFAULT_COLUMNS = 3
 
+/** Default root font size fallback for rem conversions / Размер шрифта по умолчанию для перевода rem */
+const DEFAULT_ROOT_FONT_SIZE = 16
+
 /**
- * Formats a numeric pixel value or CSS length string into a CSS length string.
+ * Formats a numeric pixel value or non-negative CSS length string into a CSS length string.
  *
- * Форматирует числовое значение в пикселях или строку длины CSS.
+ * Форматирует числовое значение в пикселях или неотрицательную строку длины CSS.
  * @param value raw length value / исходное значение длины
  * @returns formatted CSS length or undefined / отформатированная длина CSS или undefined
  */
@@ -30,31 +35,28 @@ function formatCssLength(value?: number | string): string | undefined {
     return Number.isFinite(value) && value >= 0 ? `${value}px` : undefined
   }
 
-  const trimmed = value.trim()
-  if (!trimmed) {
+  if (!isString(value)) {
     return undefined
   }
 
-  return /^-?\d+(\.\d+)?$/.test(trimmed) ? `${trimmed}px` : trimmed
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.startsWith('-')) {
+    return undefined
+  }
+
+  return /^\d+(\.\d+)?$/.test(trimmed) ? `${trimmed}px` : trimmed
 }
 
 /**
  * Calculates multi-slide layout metrics for CarouselMultiple:
- * column count, responsive `itemWidth` fitting, conditional `peek` activation,
+ * column count, responsive itemWidth fitting, conditional peek activation,
  * clamped/batch/overlap step sizes, and reachable pagination stops.
  *
  * Вычисляет метрики макета нескольких слайдов для CarouselMultiple:
- * количество колонок, адаптивный расчёт по `itemWidth`, условную активацию `peek`,
- * размеры шага (`number` / `'page'` / `'overlap'`) и достижимые остановки пагинации.
+ * количество колонок, адаптивный расчёт по itemWidth, условную активацию peek,
+ * размеры шага (number / 'page' / 'overlap') и достижимые остановки пагинации.
  */
-export class CarouselMultipleLayout {
-  /** Measured viewport size along the primary scroll axis / Измеренный размер области просмотра вдоль основной оси */
-  readonly viewportSize = ref<number>(0)
-  /** Measured gap between slides along the primary axis / Измеренный зазор между слайдами вдоль основной оси */
-  readonly measuredGap = ref<number>(0)
-  /** Measured number of slides currently fitting inside the viewport for `itemAuto` / Измеренное число слайдов в области просмотра для `itemAuto` */
-  readonly measuredVisible = ref<number>(0)
-
+export class CarouselMultipleLayout extends DesignLifecycleAbstract {
   /**
    * Constructor for CarouselMultipleLayout.
    *
@@ -62,12 +64,23 @@ export class CarouselMultipleLayout {
    * @param props component properties / свойства компонента
    * @param naming component naming helper / помощник именования компонента
    * @param track lazy getter for track controller / ленивый геттер контроллера дорожки
+   * @param onLayoutChange optional callback invoked when layout props change after mount / необязательный колбэк при изменении свойств макета после монтирования
    */
   constructor(
     protected readonly props: Readonly<CarouselMultipleProps>,
     protected readonly naming: DesignName,
-    protected readonly track: () => CarouselTrack
-  ) {}
+    protected readonly track: () => CarouselTrack,
+    protected readonly onLayoutChange?: () => void
+  ) {
+    super()
+  }
+
+  /** Measured viewport size along the primary scroll axis / Измеренный размер области просмотра вдоль основной оси */
+  readonly viewportSize = ref<number>(0)
+  /** Measured gap between slides along the primary axis / Измеренный зазор между слайдами вдоль основной оси */
+  readonly measuredGap = ref<number>(0)
+  /** Measured number of slides currently fitting inside the viewport for itemAuto / Измеренное число слайдов в области просмотра для itemAuto */
+  readonly measuredVisible = ref<number>(0)
 
   /**
    * Returns CSS custom property styles controlling columns, gap, and peek size.
@@ -87,12 +100,10 @@ export class CarouselMultipleLayout {
       styles[this.naming.getStyle('gap')] = gap
     }
 
-    if (typeof this.props.peek === 'number' && Number.isFinite(this.props.peek) && this.props.peek > 0) {
-      styles[this.naming.getStyle('peek')] = `${this.props.peek}px`
-    } else if (typeof this.props.peek === 'string' && this.props.peek.trim()) {
-      const peek = formatCssLength(this.props.peek)
-      if (peek !== undefined) {
-        styles[this.naming.getStyle('peek')] = peek
+    if (this.isPeekEnabled() && this.props.peek !== true) {
+      const formatted = formatCssLength(this.props.peek as number | string)
+      if (formatted !== undefined) {
+        styles[this.naming.getStyle('peek')] = formatted
       }
     }
 
@@ -222,11 +233,11 @@ export class CarouselMultipleLayout {
   }
 
   /**
-   * Computes the effective navigation step size honoring `number` (capped to visible),
-   * `'page'` (full visible batch), and `'overlap'` (last visible becomes first).
+   * Computes the effective navigation step size honoring number (capped to visible),
+   * 'page' (full visible batch), and 'overlap' (last visible becomes first).
    *
-   * Вычисляет эффективный шаг навигации для режимов `number` (не больше видимых),
-   * `'page'` (следующая партия) и `'overlap'` (последний видимый становится первым).
+   * Вычисляет эффективный шаг навигации для режимов number (не больше видимых),
+   * 'page' (следующая партия) и 'overlap' (последний видимый становится первым).
    * @returns step size (>= 1) / размер шага (>= 1)
    */
   getStep(): number {
@@ -346,9 +357,34 @@ export class CarouselMultipleLayout {
   }
 
   /**
-   * Checks whether `props.peek` enables peek behavior.
+   * Watches reactive layout props after mount to re-measure metrics and clamp selection.
    *
-   * Проверяет, включён ли режим `props.peek`.
+   * Отслеживает реактивные свойства макета после монтирования для пересчёта метрик и ограничения выбранного индекса.
+   */
+  override readonly onMounted = (): void => {
+    this.stopWatch()
+    this.registerWatch(
+      watch(
+        () => [
+          this.props.columns,
+          this.props.itemWidth,
+          this.props.itemAuto,
+          this.props.gap,
+          this.props.peek,
+          this.props.snapAlign,
+          this.props.vertical
+        ],
+        () => {
+          this.onLayoutChange?.()
+        }
+      )
+    )
+  }
+
+  /**
+   * Checks whether props.peek enables peek behavior with a positive length.
+   *
+   * Проверяет, включён ли режим props.peek с положительным значением длины.
    * @returns true if peek is requested / true, если режим peek включён
    */
   protected isPeekEnabled(): boolean {
@@ -362,17 +398,26 @@ export class CarouselMultipleLayout {
       return Number.isFinite(peek) && peek > 0
     }
 
-    if (typeof peek === 'string') {
-      return peek.trim().length > 0
+    if (isString(peek)) {
+      const trimmed = peek.trim()
+      if (!trimmed || trimmed.startsWith('-')) {
+        return false
+      }
+
+      if (/^0+(\.0+)?([a-z%]+)?$/i.test(trimmed)) {
+        return false
+      }
+
+      return true
     }
 
     return false
   }
 
   /**
-   * Parses `props.itemWidth` into pixels when specified as a number or `px` string.
+   * Parses props.itemWidth into pixels when specified as a number, px string, or rem string.
    *
-   * Разбирает `props.itemWidth` в пиксели при задании числом или строкой в `px`.
+   * Разбирает props.itemWidth в пиксели при задании числом, строкой в px или rem.
    * @returns pixel value or undefined / значение в пикселях или undefined
    */
   protected parseItemWidthPixels(): number | undefined {
@@ -382,11 +427,25 @@ export class CarouselMultipleLayout {
       return Number.isFinite(itemWidth) && itemWidth > 0 ? itemWidth : undefined
     }
 
-    if (typeof itemWidth === 'string') {
+    if (isString(itemWidth)) {
       const trimmed = itemWidth.trim()
+
       if (/^\d+(\.\d+)?(px)?$/.test(trimmed)) {
         const parsed = Number.parseFloat(trimmed)
         return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined
+      }
+
+      if (/^\d+(\.\d+)?rem$/i.test(trimmed)) {
+        const parsed = Number.parseFloat(trimmed)
+        if (!Number.isFinite(parsed) || parsed <= 0) {
+          return undefined
+        }
+
+        const rootFontSize = isDomRuntime() && typeof getComputedStyle === 'function'
+          ? Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || DEFAULT_ROOT_FONT_SIZE
+          : DEFAULT_ROOT_FONT_SIZE
+
+        return parsed * rootFontSize
       }
     }
 

@@ -1,38 +1,31 @@
 # Код-ревью: `CarouselNavigation.ts`
 
-Файл: [CarouselNavigation.ts](../../src/constructors/Carousel/CarouselNavigation.ts)
+**Файл:** [CarouselNavigation.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Carousel/CarouselNavigation.ts)
+**Дата ревью:** 2026-12-27
 
-## 1. Итог и оценка качества
+## 1. Итоговая оценка и сводка
 
-**Оценка: 97 (A) → 100 (A)** после добавления `aria-controls` на кнопку автовоспроизведения по шаблону WAI-ARIA APG Carousel.
+**Оценка:** `98 -> 100 / 100` (**Grade A**)
 
 | Категория | Оценка | Комментарий |
-| --- | :---: | --- |
-| Архитектура и модульность | A | Чётко инкапсулирует видимость, отключение и привязки кнопок навигации |
-| Зависимости и использование | A | Переиспользует `AriaStaticInclude`, `TextInclude`, `mergeProps` |
-| Современность (vs Legacy) | A | `mergeProps` безопасно объединяет `buttonPreviousAttrs` / `buttonNextAttrs` / `buttonAutoplayAttrs` |
-| Дизайн класса | A | Симметричные `isShowPrevious`/`isShowNext`, `isDisabledPrevious`/`isDisabledNext`, `getPreviousBinds`/`getNextBinds`/`getAutoplayBinds` |
-| Безопасность | A | Нет инъекций |
-| Доступность и ARIA | A | `aria-label`, `title`, `aria-controls={trackId}` на всех трёх кнопках, `aria-pressed` на кнопке autoplay |
-| SSR и изоморфизм | A | Полностью SSR-безопасен |
-| Безопасность памяти | A | Не хранит слушателей или таймеров |
-| Баги и граничные случаи | A | Корректно учитывает `loop`, `hideArrowsIfFit`, `hideDisabledArrows`, `showArrows`, `showAutoplayControl` |
-| Unit-тесты | A | Добавляется отдельный файл [CarouselNavigation.test.ts](../../src/constructors/Carousel/__tests__/CarouselNavigation.test.ts) |
-| Правила проекта | A | Двуязычный JSDoc/TSDoc, без `any`, без сокращений |
+| --- | --- | --- |
+| Architecture & Modularity | 10/10 | Чистый helper видимости, состояний `disabled` и биндингов кнопок «Назад», «Вперёд» и автоплея. |
+| Dependencies & Usages | 10/10 | Лишний неиспользуемый параметр `track` удалён; все зависимости переданы через DI-геттеры. |
+| Modernity vs Legacy | 10/10 | `mergeProps`, `AriaStaticInclude`, `TextInclude`. |
+| Component / Class / Hook Design | 10/10 | Методы упорядочены строго по префиксам (`is*` → `get*`) с сохранением смысловых пар `Previous`/`Next`. |
+| Security | 10/10 | Нет динамического HTML/eval; внешние атрибуты безопасно объединяются через `mergeProps`. |
+| Accessibility & ARIA | 10/10 | Локализованные `aria-label`, `title`, `aria-controls` (`trackId`), `aria-pressed` для автоплея, `iconDir: !vertical` для RTL. |
+| SSR & Isomorphism | 10/10 | Полностью изоморфен. |
+| Memory Safety | 10/10 | Не хранит таймеров и глобальных подписок. |
+| Bugs & Edge Cases | 10/10 | Корректно обрабатывает `maxIndex <= 1`, `loop`, `showArrows`, `hideArrowsIfFit`, `hideDisabledArrows`, `showAutoplayControl`. |
+| Unit Tests | 10/10 | `CarouselNavigation.test.ts` — 100% PASS. |
+| Project Rules | 10/10 | Полное соответствие стандартам `dxt-ui`. |
 
-## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-1. **`CarouselNavigation.ts:207-211` — `P2` (WAI-ARIA APG Carousel):** добавлен `...AriaStaticInclude.controls(this.trackId)` в `getAutoplayBinds()` по аналогии с кнопками «Назад» и «Вперёд».
+1. **`CarouselNavigation.ts:42-212` (`P2`, Project Rules / Ordering):**
+   - **Исправление:** упорядочены публичные методы по префиксам и алфавиту с сохранением смысловых пар: `isDisabledPrevious`, `isDisabledNext`, `isShowArrows`, `isShowAutoplay`, `isShowPrevious`, `isShowNext`, затем `getAutoplayBinds`, `getPreviousBinds`, `getNextBinds`.
 
-```diff
---- a/packages/constructor/src/constructors/Carousel/CarouselNavigation.ts
-+++ b/packages/constructor/src/constructors/Carousel/CarouselNavigation.ts
-         ...AriaStaticInclude.label(label),
-         ...AriaStaticInclude.pressed(playing),
-+        ...AriaStaticInclude.controls(this.trackId),
-         onClick: () => {
-```
+## 3. Детальные замечания (`P0`–`P3`)
 
-## 3. Подробные находки и дефекты (`P0`–`P3`)
-
-- **`P3` (наблюдение, не блокирует):** параметр `track` в конструкторе `CarouselNavigation` сейчас не используется внутри методов класса. Сигнатура сохранена намеренно для совместимости с переопределением через `CarouselConstructors` (DI).
+Замечаний `P0`–`P3` нет (ранее зафиксированный `P3` по лишнему параметру `track` закрыт).

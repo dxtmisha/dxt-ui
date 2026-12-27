@@ -1,0 +1,31 @@
+{
+  "main": "{d.calendarMultiple}",
+  "gap": "{sys.spacing.sm}",
+  "#header": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#controls": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#months": {
+    "gap": "{sys.spacing.md}"
+  },
+  "#month": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#monthTitle": {
+    "link|font": "{font.titleSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "padding-block": "{sys.spacing.x}"
+  },
+  "#weekdays": {
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "z-index": "12"
+  },
+  "#scroll": {
+    "max-height": "{ref.spacing.96}"
+  },
+  "@@palette": "{palette}"
+}

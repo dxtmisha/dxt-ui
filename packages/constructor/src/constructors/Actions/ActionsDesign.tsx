@@ -254,7 +254,7 @@ export class ActionsDesign<
             item
           ),
           undefined,
-          `${keyPrefix}-${key}`
+          item.index?.toString() ?? `${keyPrefix}-${key}`
         )
       })
     }

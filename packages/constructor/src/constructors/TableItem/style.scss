@@ -51,6 +51,13 @@
     @include ui.borderColor(ui.v('??borderColor'), ui.v('??borderOpacity'));
   }
 
+  // A sticky row draws its own bottom line, so the rows scrolled under it do not merge with it
+  // Липкая строка сама рисует нижнюю линию, чтобы прокручиваемые под неё строки с ней не сливались
+  &--stickyTop#{&}--dividerY {
+    border-bottom-style: ui.v('??borderStyleY', solid);
+    border-bottom-width: ui.v('??borderWidth');
+  }
+
   &--labelClamp {
     @include ui.subclass('label') {
       @include ui.clamp(2);

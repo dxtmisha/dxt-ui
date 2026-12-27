@@ -28,6 +28,7 @@
     height: 100%;
     overflow: visible;
     pointer-events: auto;
+    @include ui.scale(#{ui.isDir()} 1);
   }
 
   &__item {

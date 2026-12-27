@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `copy`
+
+Срабатывает после записи значения в буфер обмена. Если записать не удалось, событие не вызывается.
+
+**Параметры:**
+
+- `value: string` — скопированный текст
+
+<Source
+    code={`
+<Snippet value="TOKEN-42" @copy="(value) => console.log(value)"/>
+  `}
+    language="html"
+/>

@@ -1,29 +1,30 @@
 # Код-ревью: `CarouselPaginationSelected.ts`
 
-Файл: [CarouselPaginationSelected.ts](../../src/constructors/CarouselPagination/CarouselPaginationSelected.ts)
+**Файл:** [CarouselPaginationSelected.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselPagination/CarouselPaginationSelected.ts)
+**Дата ревью:** 2026-12-27
 
-## 1. Итог и оценка качества
+## 1. Итоговая оценка и сводка
 
-**Оценка: A (98/100)**
+**Оценка:** `100 / 100` (**Grade A**)
 
 | Категория | Оценка | Комментарий |
-| --- | :---: | --- |
-| Архитектура и модульность | A | Замечаний нет |
-| Зависимости и использование | A | Замечаний нет |
-| Современность (vs Legacy) | A | `computed`, `setRefChanged`, типизированный `emits` |
-| Дизайн сущности | A | Замечаний нет |
-| Безопасность | A | Замечаний нет |
-| Доступность и ARIA | A | Замечаний нет |
-| SSR и изоморфизм | A | Замечаний нет |
-| Безопасность памяти | A | Наблюдатель регистрируется через `registerWatch` и останавливается при демонтировании |
-| Баги и граничные случаи | A- | `0`, отрицательные, дробные, `NaN`, `Infinity` приводятся к диапазону; см. P3 |
-| Unit-тесты | A | `vitest`: 10/10 файлов, 124/124 тестов PASS; `eslint`: 0 ошибок; `vue-tsc --noEmit -p packages/constructor/tsconfig.app.json`: 0 ошибок |
-| Правила проекта | A | Замечаний нет |
+| --- | --- | --- |
+| Architecture & Modularity | 10/10 | Чистый подкласс `DesignLifecycleAbstract`, отвечает за активный индекс, clamping и синхронизацию модели. |
+| Dependencies & Usages | 10/10 | `ModelInclude` передаётся через ленивый DI-геттер. |
+| Modernity vs Legacy | 10/10 | Vue 3 `ref`/`computed`/`watch`, утилиты `setRef`, `setRefChanged`, `toNumber`, `toNumberPositive`. |
+| Component / Class / Hook Design | 10/10 | Реактивные поля сразу после конструктора, методы упорядочены по стандарту. |
+| Security | 10/10 | Безопасная нормализация числовых/строковых индексов (`Number.isFinite`). |
+| Accessibility & ARIA | N/A | Не рендерит DOM. |
+| SSR & Isomorphism | 10/10 | Наблюдатель регистрируется только в `onMounted`. |
+| Memory Safety | 10/10 | `registerWatch` / `stopWatch` гарантируют очистку при размонтировании. |
+| Bugs & Edge Cases | 10/10 | Исправлен `P3` (controlled clamp emit): `update(true)` синхронизирует `change`/`update:selected` при поджатии управляемого значения без цикла повторных эмитов. |
+| Unit Tests | 10/10 | Покрыто `CarouselPaginationSelected.test.ts` и `CarouselPagination.test.ts`. |
+| Project Rules | 10/10 | Полное соответствие стандартам `dxt-ui`. |
 
-## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-No automated fixes required (code is originally clean).
+Автоматических исправлений в этом проходе не потребовалось (код изначально чист; ранее закрытый `P3` проверен).
 
-## 3. Подробные находки (`P0`–`P3`)
+## 3. Детальные замечания (`P0`–`P3`)
 
-- **P3** (решение за автором): управляемое значение вне диапазона поджимается только внутри компонента, событие `update:selected` не отправляется. Пример: `v-model:selected` равен 10, `count` уменьшился до 5 → компонент показывает 5, у родителя остаётся 10 до первого переключения. `Pagination` в такой ситуации отправляет обновление. Правка меняет поведение, поэтому не вносилась.
+Замечаний `P0`–`P3` нет.

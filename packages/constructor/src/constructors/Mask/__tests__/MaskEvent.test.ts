@@ -238,7 +238,7 @@ describe('MaskEvent', () => {
   })
 
   it('should cut only when a non-empty text selection exists and ignore Cmd+X / Ctrl+X with collapsed caret', async () => {
-    const writeSpy = vi.spyOn(functional, 'writeClipboardData').mockResolvedValue(undefined)
+    const writeSpy = vi.spyOn(functional, 'writeClipboardData').mockResolvedValue(true)
 
     // Collapsed caret (start === end > 0): must NOT delete or overwrite clipboard
     inputElement.selectionStart = 2
@@ -274,7 +274,7 @@ describe('MaskEvent', () => {
   })
 
   it('should handle onCut for context menu / Shift+Delete selection cut and ignore collapsed, stopped, or blocked events', () => {
-    const writeSpy = vi.spyOn(functional, 'writeClipboardData').mockResolvedValue(undefined)
+    const writeSpy = vi.spyOn(functional, 'writeClipboardData').mockResolvedValue(true)
 
     // Collapsed caret: no-op
     inputElement.selectionStart = 1
@@ -861,7 +861,7 @@ describe('MaskEvent', () => {
     inputElement[state] = true
     inputElement.selectionStart = 0
     inputElement.selectionEnd = 2
-    const writeSpy = vi.spyOn(functional, 'writeClipboardData').mockResolvedValue(undefined)
+    const writeSpy = vi.spyOn(functional, 'writeClipboardData').mockResolvedValue(true)
     const clipboardSpy = vi.spyOn(functional, 'getClipboardData').mockResolvedValue('99')
 
     const keydownChar = new KeyboardEvent('keydown', { key: '9' })

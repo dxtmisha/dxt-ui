@@ -126,8 +126,8 @@ export class CalendarMultiple extends DesignLogicAbstract<
         this.components,
         () => ({
           page: this.i('months').scrollPage.value,
-          minPage: this.i('months').minPage.value,
-          maxPage: this.i('months').maxPage.value
+          minPage: this.i('months').minPage,
+          maxPage: this.i('months').maxPage
         })
       ]
     },
@@ -184,7 +184,7 @@ export class CalendarMultiple extends DesignLogicAbstract<
    * @returns class object / объект классов
    */
   get classes(): ConstrClassObject {
-    const resolved = this.i('layout').resolvedLayout.value
+    const resolved = this.i('layout').resolvedLayout
 
     return {
       [this.naming.getStatusClass('layout', resolved)]: true

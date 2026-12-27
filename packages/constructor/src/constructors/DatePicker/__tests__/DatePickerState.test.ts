@@ -39,7 +39,7 @@ describe('DatePickerState', () => {
     expect(emits).toHaveBeenCalledWith('cancel')
 
     state.toggleMode()
-    expect(state.mode.value).toBe('input')
+    expect(state.mode).toBe('input')
     state.onStartInput('2026-06-08')
     state.onEndInput('2026-06-15')
     expect(state.isValid.value).toBe(true)

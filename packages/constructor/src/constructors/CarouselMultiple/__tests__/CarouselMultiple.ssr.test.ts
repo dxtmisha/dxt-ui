@@ -9,7 +9,7 @@ import { CarouselMultipleDesign } from '../CarouselMultipleDesign'
 import type { CarouselMultipleProps } from '../props'
 
 describe('CarouselMultiple (SSR)', () => {
-  it('renders cleanly in Node without DOM globals', async () => {
+  it('renders cleanly in Node without DOM globals across key variants', async () => {
     expect(typeof window).toBe('undefined')
     expect(typeof document).toBe('undefined')
 
@@ -17,8 +17,9 @@ describe('CarouselMultiple (SSR)', () => {
     ServerStorage.reset()
     ServerStorage.init(() => storage)
     const variants: CarouselMultipleProps[] = [
-      { columns: 4, peek: true, list: [{ value: 1 }, { value: 2 }, { value: 3 }, { value: 4 }, { value: 5 }] },
-      { columns: 3, step: 'overlap', vertical: true, list: [{ value: 1 }, { value: 2 }, { value: 3 }] }
+      { columns: 4, peek: true, gap: 16, list: [{ value: 1 }, { value: 2 }, { value: 3 }, { value: 4 }, { value: 5 }] },
+      { columns: 3, step: 'overlap', vertical: true, list: [{ value: 1 }, { value: 2 }, { value: 3 }] },
+      { itemAuto: true, peek: true, list: [{ value: 1 }, { value: 2 }, { value: 3 }] }
     ]
 
     const outputs: string[] = []
@@ -37,5 +38,8 @@ describe('CarouselMultiple (SSR)', () => {
     expect(html).toContain('role="region"')
     expect(html).toContain('test-carouselMultiple--peek')
     expect(html).toContain('--test-carouselMultiple-sys-columns:4')
+    expect(html).toContain('--test-carouselMultiple-sys-gap:16px')
+    expect(outputs[2]).not.toContain('--test-carouselMultiple-sys-columns')
+    expect(outputs[2]).not.toContain('test-carouselMultiple--peek')
   })
 })

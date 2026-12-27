@@ -464,7 +464,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
         const table = new TableFlex(props, ref<HTMLElement>(), naming)
 
         expect(table.styles).toEqual({
-          '--d1-tableFlex-sys-columns': '64px minmax(0, 1fr) minmax(0, 2fr)'
+          '--d1-tableFlex-sys-columns': '64px minmax(var(--d1-tableFlex-sys-columnMinWidth, 0px), 1fr) minmax(var(--d1-tableFlex-sys-columnMinWidth, 0px), 2fr)'
         })
 
         // Invalid-only widths emit empty styles
@@ -475,7 +475,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
         props.columnsWidth = { id: 72, email: '1.5fr' }
         props.columns = ['id', 'email']
         expect(table.styles).toEqual({
-          '--d1-tableFlex-sys-columns': '72px minmax(0, 1.5fr)'
+          '--d1-tableFlex-sys-columns': '72px minmax(var(--d1-tableFlex-sys-columnMinWidth, 0px), 1.5fr)'
         })
 
         // Removing columnsWidth clears styles
@@ -505,7 +505,7 @@ describe('TableFlex (Logic Orchestrator)', () => {
         // Explicit columnsWidth takes precedence
         props.columnsWidth = { id: 64, role: '2fr' }
         expect(table.styles).toEqual({
-          '--d1-tableFlex-sys-columns': '64px minmax(0, 1fr) minmax(0, 2fr)'
+          '--d1-tableFlex-sys-columns': '64px minmax(var(--d1-tableFlex-sys-columnMinWidth, 0px), 1fr) minmax(var(--d1-tableFlex-sys-columnMinWidth, 0px), 2fr)'
         })
       })
 

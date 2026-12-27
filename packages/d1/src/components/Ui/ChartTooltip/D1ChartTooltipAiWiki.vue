@@ -18,6 +18,11 @@ defineOptions({
     :component="D1ChartTooltip"
   >
     <!-- :component-render [!] System label / Системная метка -->
+    <template #render="{ args, classDemo }">
+    <div :class="classDemo.item" style="position: relative; width: 220px; height: 100px;">
+  <D1ChartTooltip v-bind="args" :x="110" :y="70" :items="[{ name: 's1', seriesLabel: 'Sales', label: '420', palette: 'blue' }]"/>
+</div>
+    </template>
     <!-- :component-render [!] System label / Системная метка -->
   </DxtTestWiki>
 </template>

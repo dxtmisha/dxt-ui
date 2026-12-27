@@ -1,0 +1,45 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinSnippet {
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  @include ui.fluid;
+  @include ui.forcedColorsSurface;
+
+  &__content {
+    @include ui.flexDynamicText;
+
+    margin: 0;
+    white-space: pre-wrap;
+
+    > code {
+      font: inherit;
+      letter-spacing: inherit;
+    }
+  }
+
+  &--code &__content {
+    overflow-x: auto;
+    overflow-wrap: normal;
+    white-space: pre;
+
+    text-align: start;
+  }
+
+  &__button {
+    flex-shrink: 0;
+  }
+
+  // Visible only to screen readers
+  &__status {
+    position: absolute;
+    overflow: hidden;
+
+    width: 1px;
+    height: 1px;
+
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

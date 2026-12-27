@@ -4,3 +4,16 @@ src/components/Ui/Panel/D1Panel.vue
 src/components/Ui/Panel
 src/components/Ui/ChartGrid/D1ChartGrid.vue
 src/components/Ui/ChartGrid
+
+src/components/Ui/ChartAxis/D1ChartAxis.vue
+src/components/Ui/ChartAxis
+src/components/Ui/ChartLegend/D1ChartLegend.vue
+src/components/Ui/ChartLegend
+src/components/Ui/ChartReferenceLine/D1ChartReferenceLine.vue
+src/components/Ui/ChartReferenceLine
+src/components/Ui/ChartSeriesBar/D1ChartSeriesBar.vue
+src/components/Ui/ChartSeriesBar
+src/components/Ui/ChartSeriesLine/D1ChartSeriesLine.vue
+src/components/Ui/ChartSeriesLine
+src/components/Ui/ChartTooltip/D1ChartTooltip.vue
+src/components/Ui/ChartTooltip

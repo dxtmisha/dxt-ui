@@ -31,6 +31,12 @@ describe('ChartTooltip (Unit)', () => {
 
       props.disabled = true
       expect(logic.isOpen()).toBe(false)
+
+      props.disabled = false
+      props.x = Number.NaN
+      expect(logic.positionX).toBeUndefined()
+      expect(logic.isOpen()).toBe(false)
+      expect((logic.styles as Record<string, string>)['--d1-chartTooltip-sys-x']).toBe('0px')
     })
 
     scope.stop()

@@ -1,7 +1,10 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinTableRecord {
-  &:first-child {
+  // The row after a sticky one gives up its top line, the sticky row already draws it
+  // Строка после липкой отдаёт свою верхнюю линию, её уже рисует липкая строка
+  &:first-child,
+  :has(> [data-sticky-top]) + & {
     --#{ui.n('?item.borderNone')}: 0;
   }
 
