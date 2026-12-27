@@ -1,84 +1,65 @@
 import { executeUseProvide } from '@dxtmisha/functional'
 
-import { useCmsPasswordResetFormStep } from './useCmsPasswordResetFormStep'
-
 import type { CmsComponentOutletExpose } from '../types/cmsComponentOutletTypes'
-import {
+import type {
   CmsPasswordResetFormField,
-  CmsPasswordResetFormStep,
-  type CmsPasswordResetFormFieldInstance
+  CmsPasswordResetFormFieldInstance
 } from '../types/cmsPasswordResetFormTypes'
 
-/** Per-step map of mounted field outlet refs / Карта смонтированных ссылок полей для одного шага */
-type StepElementMap = Partial<Record<CmsPasswordResetFormField, CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>>>
+/** Map of mounted field outlet refs / Карта смонтированных ссылок полей */
+type FieldElementMap = Partial<Record<CmsPasswordResetFormField, CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>>>
 
 /** Return contract for `useCmsPasswordResetFormElements` / Возвращаемый контракт `useCmsPasswordResetFormElements` */
 export interface UseCmsPasswordResetFormElementsReturn {
-  /** Registers or clears a field outlet ref for the given step / Регистрирует или очищает ссылку на поле для указанного шага */
-  setPasswordResetFormElement(
-    step: CmsPasswordResetFormStep,
-    field: CmsPasswordResetFormField,
-    target: unknown
-  ): void
-  /** Returns the underlying field instance for the given or active step / Возвращает экземпляр поля для указанного или активного шага */
-  getPasswordResetFormElement(
-    field: CmsPasswordResetFormField,
-    step?: CmsPasswordResetFormStep
-  ): CmsPasswordResetFormFieldInstance | undefined
+  /** Creates a Vue template ref callback that registers and safely clears a field outlet / Создаёт ref-колбэк Vue для регистрации и безопасной очистки поля */
+  bindPasswordResetFormElement(field: CmsPasswordResetFormField): (target: unknown) => void
+  /** Returns the underlying field instance / Возвращает экземпляр поля */
+  getPasswordResetFormElement(field: CmsPasswordResetFormField): CmsPasswordResetFormFieldInstance | undefined
   /** Validates a field directly through its component instance / Проверяет валидность поля напрямую через экземпляр компонента */
-  checkPasswordResetFormElementValidity(
-    field: CmsPasswordResetFormField,
-    step?: CmsPasswordResetFormStep
-  ): boolean
-  /** Focuses a field for the given or active step / Устанавливает фокус на поле для указанного или активного шага */
-  focusPasswordResetFormElement(
-    field: CmsPasswordResetFormField,
-    step?: CmsPasswordResetFormStep
-  ): void
+  checkPasswordResetFormElementValidity(field: CmsPasswordResetFormField): boolean
+  /** Focuses a field / Устанавливает фокус на поле */
+  focusPasswordResetFormElement(field: CmsPasswordResetFormField): void
 }
 
-/** Internal provide/inject singleton storing per-step field outlet refs / Внутренний provide/inject-синглтон ссылок элементов полей по шагам */
+/** Internal provide/inject singleton storing mounted field outlet refs / Внутренний provide/inject-синглтон ссылок смонтированных полей */
 const useCmsPasswordResetFormElementsItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormElementsReturn => {
-  const { passwordResetFormStep } = useCmsPasswordResetFormStep()
-
-  /** Field outlet refs isolated per step / Ссылки на элементы полей, изолированные по шагам */
-  const elements: Record<CmsPasswordResetFormStep, StepElementMap> = {
-    [CmsPasswordResetFormStep.request]: {},
-    [CmsPasswordResetFormStep.verifySent]: {},
-    [CmsPasswordResetFormStep.verifyCode]: {},
-    [CmsPasswordResetFormStep.confirm]: {},
-    [CmsPasswordResetFormStep.success]: {}
-  }
+  /** Mounted field outlet refs / Ссылки на смонтированные элементы полей */
+  const elements: FieldElementMap = {}
 
   /**
-   * Registers or clears a mounted field outlet ref for the specified step.
+   * Creates a ref callback for a field outlet. On unmount (`null`), clears the slot
+   * only if it still points to the same instance, preventing transitions from wiping a newly mounted field.
    *
-   * Регистрирует или очищает ссылку на смонтированное поле для указанного шага.
-   * @param step Step owning the mounted field / Шаг, которому принадлежит поле
+   * Создаёт ref-колбэк для поля. При размонтировании (`null`) очищает ячейку
+   * только если в ней всё ещё хранится этот же экземпляр, не затирая новое поле при переходах.
    * @param field Field identifier / Идентификатор поля
-   * @param target Mounted outlet instance or null / Экземпляр outlet или null
+   * @returns Vue ref callback / Ref-колбэк Vue
    */
-  const setElement = (
-    step: CmsPasswordResetFormStep,
-    field: CmsPasswordResetFormField,
-    target: unknown
-  ): void => {
-    elements[step][field] = (target ?? undefined) as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance> | undefined
+  const bindElement = (field: CmsPasswordResetFormField): (target: unknown) => void => {
+    let current: CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance> | undefined
+
+    return (target: unknown): void => {
+      if (target) {
+        current = target as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>
+        elements[field] = current
+      } else if (current && elements[field] === current) {
+        delete elements[field]
+        current = undefined
+      }
+    }
   }
 
   /**
-   * Returns the underlying field component instance for the specified or active step.
+   * Returns the underlying field component instance.
    *
-   * Возвращает экземпляр компонента поля для указанного или активного шага.
+   * Возвращает экземпляр компонента поля.
    * @param field Field identifier / Идентификатор поля
-   * @param step Target step (defaults to active step) / Целевой шаг (по умолчанию активный)
    * @returns Underlying field instance or undefined / Экземпляр поля или undefined
    */
   const getElement = (
-    field: CmsPasswordResetFormField,
-    step: CmsPasswordResetFormStep = passwordResetFormStep.value
+    field: CmsPasswordResetFormField
   ): CmsPasswordResetFormFieldInstance | undefined => {
-    return elements[step][field]?.getElement()
+    return elements[field]?.getElement()
   }
 
   /**
@@ -86,32 +67,24 @@ const useCmsPasswordResetFormElementsItem = /* #__PURE__ */ executeUseProvide(()
    *
    * Проверяет валидность поля напрямую через экземпляр компонента.
    * @param field Field identifier / Идентификатор поля
-   * @param step Target step (defaults to active step) / Целевой шаг (по умолчанию активный)
    * @returns Whether the field passes validation / Проходит ли поле валидацию
    */
-  const checkValidity = (
-    field: CmsPasswordResetFormField,
-    step?: CmsPasswordResetFormStep
-  ): boolean => {
-    return getElement(field, step)?.checkValidity?.() !== false
+  const checkValidity = (field: CmsPasswordResetFormField): boolean => {
+    return getElement(field)?.checkValidity?.() !== false
   }
 
   /**
-   * Focuses the field for the specified or active step.
+   * Focuses the field.
    *
-   * Устанавливает фокус на поле для указанного или активного шага.
+   * Устанавливает фокус на поле.
    * @param field Field identifier / Идентификатор поля
-   * @param step Target step (defaults to active step) / Целевой шаг (по умолчанию активный)
    */
-  const focus = (
-    field: CmsPasswordResetFormField,
-    step?: CmsPasswordResetFormStep
-  ): void => {
-    getElement(field, step)?.toFocus?.()
+  const focus = (field: CmsPasswordResetFormField): void => {
+    getElement(field)?.toFocus?.()
   }
 
   return {
-    setPasswordResetFormElement: setElement,
+    bindPasswordResetFormElement: bindElement,
     getPasswordResetFormElement: getElement,
     checkPasswordResetFormElementValidity: checkValidity,
     focusPasswordResetFormElement: focus
@@ -119,9 +92,9 @@ const useCmsPasswordResetFormElementsItem = /* #__PURE__ */ executeUseProvide(()
 })
 
 /**
- * Manages per-step field outlet refs, direct validation, and focus for `CmsPasswordResetForm` via `executeUseProvide`.
+ * Manages mounted field outlet refs, direct validation, and focus for `CmsPasswordResetForm` via `executeUseProvide`.
  *
- * Управляет ссылками на элементы полей по шагам, прямой валидацией и фокусом для `CmsPasswordResetForm` через `executeUseProvide`.
- * @returns Per-step element registration, validation, and focus helpers / Методы регистрации, валидации и фокуса элементов по шагам
+ * Управляет ссылками на смонтированные поля, прямой валидацией и фокусом для `CmsPasswordResetForm` через `executeUseProvide`.
+ * @returns Field element binding, validation, and focus helpers / Методы привязки, валидации и фокуса элементов полей
  */
 export const useCmsPasswordResetFormElements = (): ReturnType<typeof useCmsPasswordResetFormElementsItem> => useCmsPasswordResetFormElementsItem()

@@ -1,11 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslateRef } from '@dxtmisha/functional'
-import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
 import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
-import { useCmsPasswordResetFormErrors } from '../../../composables/useCmsPasswordResetFormErrors'
 import { useCmsPasswordResetFormStep } from '../../../composables/useCmsPasswordResetFormStep'
 import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetFormStepRequest'
 
@@ -16,10 +13,6 @@ import CmsPasswordResetFormInputEmail from './CmsPasswordResetFormInputEmail.vue
 import CmsPasswordResetFormInputPhone from './CmsPasswordResetFormInputPhone.vue'
 import CmsPasswordResetFormSubmitButton from './CmsPasswordResetFormSubmitButton.vue'
 
-import {
-  CmsPasswordResetFormErrorKey,
-  CmsPasswordResetFormStep
-} from '../../../types/cmsPasswordResetFormTypes'
 import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
 
 defineOptions({
@@ -28,35 +21,14 @@ defineOptions({
 
 const { passwordResetFormLoading } = useCmsPasswordResetForm()
 const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
-const { passwordResetFormError } = useCmsPasswordResetFormErrors()
-const {
-  passwordResetFormStepRequestResendWait,
-  submitPasswordResetFormStepRequest
-} = useCmsPasswordResetFormStepRequest()
+const { submitPasswordResetFormStepRequest } = useCmsPasswordResetFormStepRequest()
 const { openPasswordResetFormStepVerifyCode } = useCmsPasswordResetFormStep()
 
-/** Reactive translations for request step labels and errors / Реактивные переводы подписей и ошибок шага запроса */
+/** Reactive translations for request step labels / Реактивные переводы подписей шага запроса */
 const translate = useTranslateRef([
   'cms-password_reset-submit_request',
-  'cms-password_reset-action_have_code',
-  'cms-password_reset-error_request',
-  'cms-password_reset-error_resend_locked'
+  'cms-password_reset-action_have_code'
 ] as const)
-
-/** Localized error message for the request step / Локализованный текст ошибки шага запроса */
-const errorLabel = computed(() => {
-  switch (passwordResetFormError.value) {
-    case CmsPasswordResetFormErrorKey.resendLocked:
-      return applyTemplate(
-        translate.value['cms-password_reset-error_resend_locked'],
-        { time: passwordResetFormStepRequestResendWait.value }
-      )
-    case CmsPasswordResetFormErrorKey.request:
-      return translate.value['cms-password_reset-error_request']
-    default:
-      return ''
-  }
-})
 </script>
 
 <template>
@@ -66,16 +38,10 @@ const errorLabel = computed(() => {
   >
     <CmsPasswordResetFormChannel />
 
-    <CmsPasswordResetFormInputEmail
-      v-if="passwordResetFormChannel === CmsPasswordResetChannel.email"
-      :step="CmsPasswordResetFormStep.request"
-    />
-    <CmsPasswordResetFormInputPhone
-      v-else
-      :step="CmsPasswordResetFormStep.request"
-    />
+    <CmsPasswordResetFormInputEmail v-if="passwordResetFormChannel === CmsPasswordResetChannel.email" />
+    <CmsPasswordResetFormInputPhone v-else />
 
-    <CmsPasswordResetFormError :label="errorLabel" />
+    <CmsPasswordResetFormError />
 
     <CmsPasswordResetFormSubmitButton
       :label="translate['cms-password_reset-submit_request']"

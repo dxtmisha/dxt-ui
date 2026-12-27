@@ -63,7 +63,7 @@ const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
   { name: 'autoplay', description: `Slot for custom autoplay toggle button / Слот для пользовательской кнопки автовоспроизведения`, properties: [{ name: 'props', type: '(CarouselSlotAutoplay) | undefined' }] },
   { name: 'default', description: `Default slot for slide content / Слот по умолчанию для содержимого слайдов`, properties: [{ name: 'props', type: '(CarouselSlotDefault) | undefined' }] },
-  { name: 'item', description: `Slot for customizing each slide rendered from list / Слот для кастомизации каждого слайда из list`, properties: [{ name: 'props', type: '(CarouselItemSlotDefault & { item: CarouselItemListItem; index: number; }) | undefined' }] },
+  { name: 'item', description: `Slot for customizing each slide rendered from list / Слот для кастомизации каждого слайда из list`, properties: [{ name: 'props', type: '(CarouselSlotItem) | undefined' }] },
   { name: 'next', description: `Slot for custom next control button / Слот для пользовательской кнопки «Вперёд»`, properties: [{ name: 'props', type: '(CarouselSlotControl) | undefined' }] },
   { name: 'pagination', description: `Slot for custom pagination component / Слот для пользовательской пагинации`, properties: [{ name: 'props', type: '(CarouselSlotPagination) | undefined' }] },
   { name: 'previous', description: `Slot for custom previous control button / Слот для пользовательской кнопки «Назад»`, properties: [{ name: 'props', type: '(CarouselSlotControl) | undefined' }] }
