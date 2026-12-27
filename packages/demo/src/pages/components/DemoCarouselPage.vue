@@ -93,50 +93,67 @@ const heroBannerSlides: CarouselItemListItem[] = [
   }
 ]
 
-const promoBannerItems = [
+interface PromoBannerDetail {
+  badge: string
+  title: string
+  subtitle: string
+  code: string
+  cta: string
+  theme: 'blue' | 'slate' | 'teal' | 'violet'
+}
+
+const promoBannerItems: (CarouselItemListItem & { detail: PromoBannerDetail })[] = [
   {
     key: 'promo-1',
     value: 'summer-deal',
-    badge: 'FLASH SALE',
-    title: 'Up to 40% off Outdoor Gear',
-    subtitle: 'Free express shipping on orders over $99. Valid through Sunday.',
-    code: 'TRAIL40',
-    cta: 'Shop Outdoor',
-    theme: 'blue',
-    image: 'https://picsum.photos/1200/700?random=311'
+    image: 'https://picsum.photos/1200/700?random=311',
+    detail: {
+      badge: 'FLASH SALE',
+      title: 'Up to 40% off Outdoor Gear',
+      subtitle: 'Free express shipping on orders over $99. Valid through Sunday.',
+      code: 'TRAIL40',
+      cta: 'Shop Outdoor',
+      theme: 'blue'
+    }
   },
   {
     key: 'promo-2',
     value: 'new-arrival',
-    badge: 'NEW DROP',
-    title: 'Minimalist Workspace Essentials',
-    subtitle: 'Precision-crafted desk accessories in anodized aluminum & walnut.',
-    code: 'DESK20',
-    cta: 'View Collection',
-    theme: 'slate',
-    image: 'https://picsum.photos/1200/700?random=312'
+    image: 'https://picsum.photos/1200/700?random=312',
+    detail: {
+      badge: 'NEW DROP',
+      title: 'Minimalist Workspace Essentials',
+      subtitle: 'Precision-crafted desk accessories in anodized aluminum & walnut.',
+      code: 'DESK20',
+      cta: 'View Collection',
+      theme: 'slate'
+    }
   },
   {
     key: 'promo-3',
     value: 'member-perk',
-    badge: 'MEMBERS ONLY',
-    title: 'Double Rewards Weekend',
-    subtitle: 'Earn 2× points on every purchase plus early access to limited releases.',
-    code: 'VIP2X',
-    cta: 'Join Free',
-    theme: 'teal',
-    image: 'https://picsum.photos/1200/700?random=313'
+    image: 'https://picsum.photos/1200/700?random=313',
+    detail: {
+      badge: 'MEMBERS ONLY',
+      title: 'Double Rewards Weekend',
+      subtitle: 'Earn 2× points on every purchase plus early access to limited releases.',
+      code: 'VIP2X',
+      cta: 'Join Free',
+      theme: 'teal'
+    }
   },
   {
     key: 'promo-4',
     value: 'bundle-offer',
-    badge: 'BUNDLE & SAVE',
-    title: 'Creator Studio Kit — Save $150',
-    subtitle: 'Combine camera rig, LED key light, and condenser mic in one bundle.',
-    code: 'STUDIO150',
-    cta: 'Configure Kit',
-    theme: 'violet',
-    image: 'https://picsum.photos/1200/700?random=314'
+    image: 'https://picsum.photos/1200/700?random=314',
+    detail: {
+      badge: 'BUNDLE & SAVE',
+      title: 'Creator Studio Kit — Save $150',
+      subtitle: 'Combine camera rig, LED key light, and condenser mic in one bundle.',
+      code: 'STUDIO150',
+      cta: 'Configure Kit',
+      theme: 'violet'
+    }
   }
 ]
 
@@ -461,30 +478,30 @@ const alignHeights = [96, 170, 124]
             drag
           >
             <template #item="{ item }">
-              <div :class="['demo-carousel-page__promo-card', `demo-carousel-page__promo-card--${item.theme}`]">
+              <div :class="['demo-carousel-page__promo-card', `demo-carousel-page__promo-card--${String(item.detail?.theme ?? 'blue')}`]">
                 <div class="demo-carousel-page__promo-info">
-                  <span class="demo-carousel-page__pill">{{ item.badge }}</span>
-                  <h3 class="demo-carousel-page__promo-title">{{ item.title }}</h3>
-                  <p class="demo-carousel-page__promo-desc">{{ item.subtitle }}</p>
+                  <span class="demo-carousel-page__pill">{{ item.detail?.badge }}</span>
+                  <h3 class="demo-carousel-page__promo-title">{{ item.detail?.title }}</h3>
+                  <p class="demo-carousel-page__promo-desc">{{ item.detail?.subtitle }}</p>
                   <DemoFlex class="demo-carousel-page__hero-actions">
                     <D1Button
-                      :label="String(item.cta)"
+                      :label="String(item.detail?.cta ?? 'Explore')"
                       primary
                       size="sm"
-                      @click.stop="triggerBannerAction(`Promo Banner → ${String(item.cta)}`)"
+                      @click.stop="triggerBannerAction(`Promo Banner → ${String(item.detail?.cta ?? 'Explore')}`)"
                     />
                     <D1Button
-                      :label="copiedPromoCode === item.code ? `Copied: ${String(item.code)}` : `Code: ${String(item.code)}`"
+                      :label="copiedPromoCode === item.detail?.code ? `Copied: ${String(item.detail?.code)}` : `Code: ${String(item.detail?.code)}`"
                       palette="white"
                       outline
                       size="sm"
                       icon="content_copy"
-                      @click.stop="copyPromoCode(String(item.code))"
+                      @click.stop="copyPromoCode(String(item.detail?.code ?? ''))"
                     />
                   </DemoFlex>
                 </div>
                 <div class="demo-carousel-page__promo-thumb">
-                  <img :src="String(item.image)" :alt="String(item.title)">
+                  <img :src="String(item.image)" :alt="String(item.detail?.title ?? '')">
                 </div>
               </div>
             </template>
@@ -1086,6 +1103,11 @@ const alignHeights = [96, 170, 124]
     gap: 12px;
     max-width: 560px;
     padding: 36px 68px 56px;
+
+    @media (max-width: 640px) {
+      gap: 8px;
+      padding: 20px 52px 44px;
+    }
   }
 
   &__hero-center {
@@ -1097,6 +1119,11 @@ const alignHeights = [96, 170, 124]
     gap: 12px;
     max-width: 640px;
     padding: 32px 64px 52px;
+
+    @media (max-width: 640px) {
+      gap: 8px;
+      padding: 20px 52px 44px;
+    }
   }
 
   &__hero-title {
@@ -1105,6 +1132,10 @@ const alignHeights = [96, 170, 124]
     line-height: 1.15;
     font-weight: 700;
     color: #ffffff;
+
+    @media (max-width: 640px) {
+      font-size: 22px;
+    }
   }
 
   &__hero-desc {
@@ -1112,6 +1143,11 @@ const alignHeights = [96, 170, 124]
     font-size: 15px;
     line-height: 1.5;
     color: rgba(248, 250, 252, 0.92);
+
+    @media (max-width: 640px) {
+      font-size: 13px;
+      line-height: 1.4;
+    }
   }
 
   &__hero-actions {
@@ -1292,6 +1328,10 @@ const alignHeights = [96, 170, 124]
     .d1-carousel__track {
       height: 220px;
       border-radius: 14px;
+
+      @media (max-width: 640px) {
+        height: auto;
+      }
     }
   }
 
@@ -1302,6 +1342,10 @@ const alignHeights = [96, 170, 124]
     height: 100%;
     color: #ffffff;
     overflow: hidden;
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
 
     &--blue {
       background: linear-gradient(120deg, #1d4ed8 0%, #1e3a8a 100%);

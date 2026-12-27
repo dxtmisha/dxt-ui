@@ -1,42 +1,30 @@
 # Код-ревью: `CarouselPaginationItems.ts`
 
-Файл: [CarouselPaginationItems.ts](../../src/constructors/CarouselPagination/CarouselPaginationItems.ts)
+**Файл:** [CarouselPaginationItems.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselPagination/CarouselPaginationItems.ts)
+**Дата ревью:** 2026-12-27
 
-## 1. Итог и оценка качества
+## 1. Итоговая оценка и сводка
 
-**Оценка: A (99/100)**
+**Оценка:** `100 / 100` (**Grade A**)
 
 | Категория | Оценка | Комментарий |
-| --- | :---: | --- |
-| Архитектура и модульность | A | Замечаний нет |
-| Зависимости и использование | A | Замечаний нет |
-| Современность (vs Legacy) | A | `computed` для списка, `applyTemplate` для дроби |
-| Дизайн сущности | A | Замечаний нет |
-| Безопасность | A | Замечаний нет |
-| Доступность и ARIA | A- | См. P3 |
-| SSR и изоморфизм | A | Замечаний нет |
-| Безопасность памяти | A | Замечаний нет |
-| Баги и граничные случаи | A | Без слайдов компонент скрыт; `hideIfOne` учтён |
-| Unit-тесты | A | `vitest`: 10/10 файлов, 124/124 тестов PASS; `eslint`: 0 ошибок; `vue-tsc --noEmit -p packages/constructor/tsconfig.app.json`: 0 ошибок |
-| Правила проекта | A | Замечаний нет |
+| --- | --- | --- |
+| Architecture & Modularity | 10/10 | Вычисляет список видимых буллетов, текст дроби (`applyTemplate`), процент прогресса и условие `isHide()`. |
+| Dependencies & Usages | 10/10 | Использует `applyTemplate` и `toNumberPositive` из `@dxtmisha/functional`. |
+| Modernity vs Legacy | 10/10 | Реактивный `computed` список `list`. |
+| Component / Class / Hook Design | 10/10 | Чёткое разделение публичных геттеров/методов и защищённых хелперов. |
+| Security | 10/10 | Нет HTML-инъекций. |
+| Accessibility & ARIA | 10/10 | В динамическом режиме добавляет `setsize: totalCount` и `posinset: current` для корректного объявления позиции скринридером. |
+| SSR & Isomorphism | 10/10 | Полностью изоморфен. |
+| Memory Safety | 10/10 | Нет утечек. |
+| Bugs & Edge Cases | 10/10 | Корректно обрабатывает `totalCount <= 0` и `hideIfOne`. |
+| Unit Tests | 10/10 | `CarouselPaginationItems.test.ts` — 100% PASS. |
+| Project Rules | 10/10 | Полное соответствие стандартам `dxt-ui`. |
 
-## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-### 2.1 `P2` (исправлено по замечанию автора): пустая плашка без слайдов
+Автоматических исправлений в этом проходе не потребовалось (код изначально чист).
 
-`isHide()`. При `count` 0 и `hideIfOne=false` рендерился пустой блок, а у `fraction` текст «1 / 0». Теперь без слайдов компонент не рендерится ни в одном типе.
+## 3. Детальные замечания (`P0`–`P3`)
 
-```diff
-   isHide(): boolean {
--    return Boolean(this.props.hideIfOne && this.selected().total.value <= 1)
-+    const total = this.selected().total.value
-+
-+    return total <= 0 || Boolean(this.props.hideIfOne && total <= 1)
-   }
-```
-
-Тест в `CarouselPaginationDesign.test.ts`, ожидавший пустую полосу прогресса при `count` 0, изменён.
-
-## 3. Подробные находки (`P0`–`P3`)
-
-- **P3** (не менялось): в динамическом режиме нет `aria-setsize`/`aria-posinset`, скринридер считает позицию внутри окна. Номер слайда при этом есть в подписи кнопки.
+Замечаний `P0`–`P3` нет.

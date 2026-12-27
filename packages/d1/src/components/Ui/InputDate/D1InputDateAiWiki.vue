@@ -18,7 +18,7 @@ defineOptions({
     :component="D1InputDate"
   >
     <!-- :component-render [!] System label / Системная метка -->
-    <template #render="{ args, classDemo }">
+    <template #render="{ classDemo }">
     <div :class="classDemo.item">
         <D1InputDate label="Date" today="2026-05-14" locale="en-GB" />
       </div>

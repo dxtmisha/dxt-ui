@@ -1,29 +1,30 @@
 # Код-ревью: `CarouselPaginationFocus.ts`
 
-Файл: [CarouselPaginationFocus.ts](../../src/constructors/CarouselPagination/CarouselPaginationFocus.ts)
+**Файл:** [CarouselPaginationFocus.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselPagination/CarouselPaginationFocus.ts)
+**Дата ревью:** 2026-12-27
 
-## 1. Итог и оценка качества
+## 1. Итоговая оценка и сводка
 
-**Оценка: A (100/100)**
+**Оценка:** `100 / 100` (**Grade A**)
 
 | Категория | Оценка | Комментарий |
-| --- | :---: | --- |
-| Архитектура и модульность | A | Замечаний нет |
-| Зависимости и использование | A | Наследует `ControlAbstract`, выбранный слайд берёт из `CarouselPaginationSelected` |
-| Современность (vs Legacy) | A | Замечаний нет |
-| Дизайн сущности | A | Замечаний нет |
-| Безопасность | A | Замечаний нет |
-| Доступность и ARIA | A | Фокус переходит на кнопку по `data-value`, в том числе после сдвига динамического окна |
-| SSR и изоморфизм | A | Замечаний нет |
-| Безопасность памяти | A | Отложенный кадр отменяется базовым классом |
-| Баги и граничные случаи | A | Замечаний нет |
-| Unit-тесты | A | `vitest`: 10/10 файлов, 124/124 тестов PASS; `eslint`: 0 ошибок; `vue-tsc --noEmit -p packages/constructor/tsconfig.app.json`: 0 ошибок |
-| Правила проекта | A | Замечаний нет |
+| --- | --- | --- |
+| Architecture & Modularity | 10/10 | Подкласс `ControlAbstract`, делегирует выбор и переводит фокус по `[data-value]`. |
+| Dependencies & Usages | 10/10 | Зависимость `CarouselPaginationSelected` через DI-геттер. |
+| Modernity vs Legacy | 10/10 | Чистая интеграция с базовым `ControlAbstract`. |
+| Component / Class / Hook Design | 10/10 | `onAxisKeydown` фильтрует ортогональные стрелки по ориентации пагинации. |
+| Security | 10/10 | Селектор строится из числового индекса. |
+| Accessibility & ARIA | 10/10 | Горизонтальная пагинация не перехватывает `ArrowUp`/`ArrowDown` (скролл страницы не ломается), вертикальная не перехватывает `ArrowLeft`/`ArrowRight`. |
+| SSR & Isomorphism | 10/10 | Полностью изоморфен. |
+| Memory Safety | 10/10 | Не регистрирует глобальных слушателей. |
+| Bugs & Edge Cases | 10/10 | Отключается для `fraction`/`progressbar` и `control=false`. |
+| Unit Tests | 10/10 | `CarouselPaginationFocus.test.ts` — 100% PASS (включая фильтрацию по оси). |
+| Project Rules | 10/10 | Полное соответствие стандартам. |
 
-## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-No automated fixes required (code is originally clean).
+Автоматических исправлений в этом проходе не потребовалось (код изначально чист).
 
-## 3. Подробные находки (`P0`–`P3`)
+## 3. Детальные замечания (`P0`–`P3`)
 
-Находок нет. Замечания по клавиатуре относятся к базовому классу: [code_review_ControlAbstract.md](../code_review_ControlAbstract.md).
+Замечаний `P0`–`P3` нет.

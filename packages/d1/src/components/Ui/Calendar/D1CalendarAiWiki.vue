@@ -18,7 +18,7 @@ defineOptions({
     :component="D1Calendar"
   >
     <!-- :component-render [!] System label / Системная метка -->
-    <template #render="{ args, classDemo }">
+    <template #render="{ classDemo }">
     <div :class="classDemo.item">
         <D1Calendar view-date="2026-05-01" today="2026-05-14" locale="en-GB" />
       </div>

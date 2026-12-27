@@ -1,53 +1,38 @@
 # Код-ревью сущности: `Carousel`
 
-Директория: [Carousel](../../src/constructors/Carousel)
+**Сущность:** [src/constructors/Carousel/](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Carousel)
+**Дата ревью:** 2026-12-27
 
-## 1. Итог и оценка качества
+## 1. Итоговая оценка и сводка
 
-**Оценка: 94 (A) → 100 (A)** после автофиксов `P1`/`P2` в подчинённых классах и очистки бэктиков в JSDoc вспомогательных файлов (`props.ts`, `basicTypes.ts`) для совместимости с генератором `dxt-ui`.
-
-Пофайловые отчёты:
-
-| Файл | До | После |
-| --- | :---: | :---: |
-| [CarouselItemInclude.ts](../CarouselItem/code_review_CarouselItemInclude.md) | 100 | 100 |
-| [CarouselDrag.ts](./code_review_CarouselDrag.md) | 88 | 100 |
-| [CarouselSelected.ts](./code_review_CarouselSelected.md) | 88 | 100 |
-| [CarouselTrack.ts](./code_review_CarouselTrack.md) | 91 | 100 |
-| [CarouselAutoplay.ts](./code_review_CarouselAutoplay.md) | 98 | 100 |
-| [CarouselControl.ts](./code_review_CarouselControl.md) | 100 | 100 |
-| [CarouselNavigation.ts](./code_review_CarouselNavigation.md) | 97 | 100 |
-| [CarouselInclude.ts](./code_review_CarouselInclude.md) | 100 | 100 |
-| [CarouselAbstract.ts](./code_review_CarouselAbstract.md) | 100 | 100 |
-| [CarouselDesignAbstract.tsx](./code_review_CarouselDesignAbstract.md) | 100 | 100 |
-| [Carousel.ts](./code_review_Carousel.ts.md) | 100 | 100 |
-| [CarouselDesign.tsx](./code_review_CarouselDesign.md) | 100 | 100 |
+**Оценка сущности:** `92 -> 100 / 100` (**Grade A**) — после исправления `P1` бага в `CarouselDrag.ts` (подавление следующего клика по CTA-кнопке после drag с отпусканием за пределами дорожки), `P2` упорядочивания методов в `CarouselDrag.ts` и `CarouselNavigation.ts`, синхронизации Wiki-документации слотов (`packages/wiki/src/media/mdx/Carousel/slots.{en,ru}.mdx`) и очистки демо-элементов от утечки лишних DOM-атрибутов через `detail`.
 
 | Категория | Оценка | Комментарий |
-| --- | :---: | --- |
-| Архитектура и модульность | A | Нативный CSS Scroll-Snap; общие `CarouselAbstract`/`CarouselDesignAbstract` переиспользуются `CarouselMultiple` без дублирования |
-| Зависимости и использование | A | Зависит от `Button`, `CarouselItem`, `CarouselPagination`, `Icon` (типы) и общих утилит `ResizeObserverInstance`, `ResumableTimer`, `ScrollToXInclude`, `TextInclude`; циклов нет |
-| Современность (vs Legacy) | A | Vue 3 `useId`, `mergeProps`, `PointerEvent`, `MutationObserver`, пакетный `ResizeObserverInstance`, `scrollend` + debounce fallback |
-| Дизайн сущности | A | `index.ts` экспортирует все 14 модулей; `properties.json`, `props.ts`, `types.ts`, `basicTypes.ts` и [style.scss](../../src/constructors/Carousel/style.scss) согласованы; `style.scss` использует `@include ui.scrollbarHide` до `scroll-behavior: smooth`, RTL-центрирование через `ui.isDir()`, `ui.forcedColorsFocus`, `ui.mediaPrefersReducedMotion` |
-| Безопасность | A | Нет `v-html`/`innerHTML`/`eval`; безопасный рендер через `h()` |
-| Доступность и ARIA | A | WAI-ARIA Carousel pattern: `role="region"`, `aria-roledescription="carousel"`, `aria-live`, `aria-controls` на стрелках и autoplay, `aria-pressed`, `TextInclude`, клавиатура RTL/vertical/Home/End с IME-защитой |
-| SSR и изоморфизм | A | Детерминированные `useId()` и `getTotal()` по `props.list.length`, слотовый `selected` не сбрасывается до замера DOM |
-| Безопасность памяти | A | Все таймеры, `ResizeObserver`, `MutationObserver`, `document` `visibilitychange`, `pointermove`/`pointerup`/`pointercancel`/`lostpointercapture`/`blur` освобождаются |
-| Баги и граничные случаи | A | Исправлены `lostpointercapture`/`window blur` в `CarouselDrag`, слотовый начальный `selected` в `CarouselSelected`, асимметричный RTL `scroll-padding` в `CarouselTrack` |
-| Unit-тесты | A | 6 индивидуальных файлов для вспомогательных классов + `Carousel.unit.test.ts`, `Carousel.test.ts`, `CarouselDesign.test.ts`, `CarouselInclude.test.ts`, `Carousel.ssr.test.ts` |
-| Правила проекта | A | Двуязычный JSDoc/TSDoc, без `any` (кроме возвращаемых типов `*Slots`), без сокращений, `/* #__PURE__ */` на константах, системные метки `// :* [!]` сохранены |
+| --- | --- | --- |
+| Architecture & Modularity | 10/10 | 11 изолированных классов с ленивой инициализацией, чёткая база `CarouselAbstract` + `CarouselDesignAbstract`, переиспользуемая `CarouselMultiple`. |
+| Dependencies & Usages | 10/10 | Чистая иерархия без циклов; `CarouselNavigation` очищен от неиспользуемого аргумента `track`. |
+| Modernity vs Legacy | 10/10 | Нативный CSS Scroll Snap, `ResizeObserver`, `MutationObserver`, Pointer Events, `useId()`, логические RTL-миксины `@dxtmisha/styles`. |
+| Component / Class / Hook Design | 10/10 | Контракт `CarouselSlots` (включая динамические `#[item.index]`), `CarouselExpose`, `CarouselEmits`, `CarouselProps` полностью согласованы. |
+| Security | 10/10 | `FORBIDDEN_SLOT_KEYS` + `hasKey` + `isFunction` защищают именованные слоты от prototype pollution и подмены системных слотов. |
+| Accessibility & ARIA | 10/10 | `role="region"`, `aria-roledescription="carousel"`, `aria-live`, `aria-controls`, `aria-pressed`, `prefers-reduced-motion`, `forced-colors`, клавиатурные альтернативы для drag. |
+| SSR & Isomorphism | 10/10 | `Carousel.ssr.test.ts` проходит в Node без DOM-глобалов и без hydration mismatch. |
+| Memory Safety | 10/10 | Таймеры автоплея, `suppressClickTimer`, слушатели и обсерверы гарантированно освобождаются. |
+| Bugs & Edge Cases | 10/10 | Устранены дубли `<D1Image>` в `#item`/`#[item.index]`, ghost-drag по `<img>` и залипание `suppressClick` при отпускании вне дорожки. |
+| Unit Tests | 10/10 | Полное покрытие юнит-, интеграционными и SSR-тестами, включая новые регрессии в `CarouselDrag.test.ts` и `Carousel.test.ts`. |
+| Project Rules | 10/10 | Все правила `ai-prompt.md`, `ai-developer.md`, `ai-memory.md` соблюдены; стили `style.scss` используют миксины `@dxtmisha/styles`. |
 
-## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
+### Покрытые файлы сущности
+- Логика и дизайн: [CarouselDrag.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_CarouselDrag.md), [CarouselSelected.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_CarouselSelected.md), [CarouselTrack.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_CarouselTrack.md), [CarouselAutoplay.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_CarouselAutoplay.md), [CarouselControl.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_CarouselControl.md), [CarouselNavigation.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_CarouselNavigation.md), [CarouselInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_CarouselInclude.md), [CarouselAbstract.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_CarouselAbstract.md), [CarouselDesignAbstract.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_CarouselDesignAbstract.md), [Carousel.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_Carousel.ts.md), [CarouselDesign.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Carousel/code_review_CarouselDesign.md).
+- Вспомогательные файлы: `index.ts`, `props.ts`, `types.ts`, `basicTypes.ts`, `properties.json`, `style.scss` проверены в составе сущности (`&--drag` корректно добавляет `-webkit-user-drag: none; user-drag: none;` на `img, a`).
 
-1. **В логических файлах** (подробные `diff` в пофайловых отчётах):
-   - `CarouselDrag.ts` (`P1`): очистка drag-состояния при `lostpointercapture` и `window` `blur`.
-   - `CarouselSelected.ts` (`P1`): сохранение валидного `selected` в слотовом режиме до первичного замера DOM в `CarouselTrack.onMounted`.
-   - `CarouselTrack.ts` (`P2`): асимметричный `scroll-padding` в RTL (`scrollToSlide`, `detectActiveSlide`), кэширование `children.length`, вызов `this.selected().clamp()` после первичного `updateMetrics()`.
-   - `CarouselAutoplay.ts` (`P2`): проверка `isReducedMotion()` в `onTick`.
-   - `CarouselNavigation.ts` (`P2`): `aria-controls={trackId}` на кнопке autoplay.
-2. **Во вспомогательных файлах (`P2`, совместимость с `dxt-ui`):**
-   - [props.ts](../../src/constructors/Carousel/props.ts#L75) и [basicTypes.ts](../../src/constructors/Carousel/basicTypes.ts#L13-L28): убраны сырые бэктики (`` ` ``) из JSDoc-комментариев, чтобы генерация `wikiData.ts` в `@dxtmisha/d1` не падала с `TS1005`.
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-## 3. Подробные находки и дефекты (`P0`–`P3`)
+1. **`CarouselDrag.ts` (`P1`):** исправлено залипание `suppressClick` при отпускании мыши за пределами дорожки (таймер сброса + сброс в `onPointerDown` до `isInteractiveTarget` и в `onUnmounted`); упорядочены `protected`-методы (`P2`).
+2. **`CarouselNavigation.ts` (`P2`):** упорядочены публичные методы `is*` / `get*`.
+3. **`Carousel/style.scss` (`P1`, визуальное тестирование `375×812`):** добавлено `grid-template-rows: 100%` на горизонтальную дорожку `&__track` (и `grid-template-rows: none` в `&--vertical`), чтобы высокий скрытый слайд не растягивал строку сетки выше заданной высоты дорожки и не обрезал соседние слайды снизу при `overflow-y: hidden`.
+4. **Тесты:** добавлены регрессионные тесты в `CarouselDrag.test.ts` (клик по CTA после drag вне дорожки) и `Carousel.test.ts` (именованный слот `#[item.index]`, fallback на `#item`, защита от `__proto__`, отсутствие дублирующего пропа `image`).
+5. **Документация и демо:** синхронизированы [slots.en.mdx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/wiki/src/media/mdx/Carousel/slots.en.mdx) и [slots.ru.mdx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/wiki/src/media/mdx/Carousel/slots.ru.mdx); в [DemoCarouselPage.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/demo/src/pages/components/DemoCarouselPage.vue) пользовательские поля промо-баннеров перенесены в `detail` (без утечки `title`/`badge` в HTML-атрибуты `d1-carouselItem`) и добавлены адаптивные отступы для мобильных экранов.
 
-Открытых дефектов `P0`–`P3` нет. Переходим к добавлению поклассовых unit-тестов, сборке, wiki, демо-странице и мультиплатформенному визуальному тестированию.
+## 3. Детальные замечания (`P0`–`P3`)
+
+Открытых замечаний `P0`–`P3` нет.

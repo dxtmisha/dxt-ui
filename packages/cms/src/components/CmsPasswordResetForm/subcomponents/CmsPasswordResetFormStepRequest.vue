@@ -45,21 +45,17 @@ const translate = useTranslateRef([
 
 /** Localized error message for the request step / Локализованный текст ошибки шага запроса */
 const errorLabel = computed(() => {
-  if (
-    passwordResetFormError.value === CmsPasswordResetFormErrorKey.resendLocked
-    && passwordResetFormStepRequestResendWait.value
-  ) {
-    return applyTemplate(
-      translate.value['cms-password_reset-error_resend_locked'],
-      { time: passwordResetFormStepRequestResendWait.value }
-    )
+  switch (passwordResetFormError.value) {
+    case CmsPasswordResetFormErrorKey.resendLocked:
+      return applyTemplate(
+        translate.value['cms-password_reset-error_resend_locked'],
+        { time: passwordResetFormStepRequestResendWait.value }
+      )
+    case CmsPasswordResetFormErrorKey.request:
+      return translate.value['cms-password_reset-error_request']
+    default:
+      return ''
   }
-
-  if (passwordResetFormError.value === CmsPasswordResetFormErrorKey.request) {
-    return translate.value['cms-password_reset-error_request']
-  }
-
-  return ''
 })
 </script>
 

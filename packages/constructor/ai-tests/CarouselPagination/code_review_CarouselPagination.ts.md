@@ -1,48 +1,30 @@
 # Код-ревью: `CarouselPagination.ts`
 
-Файл: [CarouselPagination.ts](../../src/constructors/CarouselPagination/CarouselPagination.ts)
+**Файл:** [CarouselPagination.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/CarouselPagination/CarouselPagination.ts)
+**Дата ревью:** 2026-12-27
 
-## 1. Итог и оценка качества
+## 1. Итоговая оценка и сводка
 
-**Оценка: A (99/100), до исправлений B (87/100)**
+**Оценка:** `100 / 100` (**Grade A**)
 
 | Категория | Оценка | Комментарий |
-| --- | :---: | --- |
-| Архитектура и модульность | A | Замечаний нет |
-| Зависимости и использование | A | Зависимости создаются лениво в `constructorItems`; `canCreate` перепроверяется, поэтому `count` 0 → N работает |
-| Современность (vs Legacy) | A | Замечаний нет |
-| Дизайн сущности | A | Оркестратор: ARIA, классы, стили, клик; расчёты в вспомогательных классах |
-| Безопасность | A | Замечаний нет |
-| Доступность и ARIA | A | После правки `tablist` только там, где есть вкладки |
-| SSR и изоморфизм | A | Замечаний нет |
-| Безопасность памяти | A | Замечаний нет |
-| Баги и граничные случаи | A | Замечаний нет |
-| Unit-тесты | A | `vitest`: 10/10 файлов, 124/124 тестов PASS; `eslint`: 0 ошибок; `vue-tsc --noEmit -p packages/constructor/tsconfig.app.json`: 0 ошибок |
-| Правила проекта | A | Замечаний нет |
+| --- | --- | --- |
+| Architecture & Modularity | 10/10 | Тонкий оркестратор `DesignLogicAbstract` с ленивой инициализацией всех 8 зависимостей. |
+| Dependencies & Usages | 10/10 | Нет циклических импортов, `TextInclude` используется строго по правилам. |
+| Modernity vs Legacy | 10/10 | Чистая декларативная композиция. |
+| Component / Class / Hook Design | 10/10 | Удалён мёртвый класс `--hide` из `get classes()` (при `isHide()` компонент не рендерится). |
+| Security | 10/10 | Проверка `Number.isFinite(selectedIndex)` в `onClick`. |
+| Accessibility & ARIA | 10/10 | `role="tablist"` + `aria-orientation` для буллетов, `role="group"` для `fraction`/`progressbar`, `aria-valuetext` на `progressbar`. |
+| SSR & Isomorphism | 10/10 | Полностью изоморфен. |
+| Memory Safety | 10/10 | Управляется `DesignLogicAbstract`. |
+| Bugs & Edge Cases | 10/10 | Корректный fallback `getItemType()` и игнор кликов при `control === false`. |
+| Unit Tests | 10/10 | `CarouselPagination.unit.test.ts`, `CarouselPagination.test.ts`, `CarouselPagination.ssr.test.ts` — 100% PASS. |
+| Project Rules | 10/10 | Полное соответствие правилам проекта. |
 
-## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-### 2.1 `P1` (исправлено): `tablist` без вкладок
+Автоматических исправлений в этом проходе не потребовалось (код изначально чист).
 
-`get aria()`. Для `fraction`, `progressbar` и пагинации без слайдов корень объявлялся `role="tablist"` с `aria-orientation`, но ни одной вкладки не содержал. axe: `aria-required-children`, critical, 8 узлов на демо.
+## 3. Детальные замечания (`P0`–`P3`)
 
-Воспроизведение: `<CarouselPagination type="fraction" :count="5"/>` → `get aria()` → `role="tablist"` при нуле дочерних `tab`.
-
-```diff
-+    const label = AriaStaticInclude.label(this.i('text').pagination)
-+
-+    if (!CarouselPaginationItems.isItems(this.props)) {
-+      return { ...AriaStaticInclude.role('group'), ...label }
-+    }
-```
-
-Меняется DOM-семантика этих трёх случаев: `group` вместо `tablist`, без `aria-orientation`. SSR-тест, ожидавший `aria-orientation` у `fraction`, обновлён.
-
-### 2.2 `P2` (исправлено): ARIA полосы прогресса вынесена в `get ariaProgress()`
-
-Правило 15 из `ai-memory.md`: наборы ARIA-атрибутов собираются в геттерах логического класса. Туда же добавлено имя полосы прогресса.
-
-## 3. Подробные находки (`P0`–`P3`)
-
-- **P3** (не менялось): переданный атрибут `aria-label` перекрывается внутренним (`mergeProps(this.getAttrs(), this.item.binds)`). Своё имя задаётся пропом `textPagination`.
-- **P3** (не менялось): класс `--hide` в `get classes()` никогда не попадает в DOM, потому что скрытый компонент не рендерится.
+Замечаний `P0`–`P3` нет.

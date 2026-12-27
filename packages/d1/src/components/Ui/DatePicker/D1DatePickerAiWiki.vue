@@ -18,7 +18,7 @@ defineOptions({
     :component="D1DatePicker"
   >
     <!-- :component-render [!] System label / Системная метка -->
-    <template #render="{ args, classDemo }">
+    <template #render="{ classDemo }">
     <div :class="classDemo.item">
         <D1DatePicker today="2026-05-14" locale="en-GB" />
       </div>

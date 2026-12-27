@@ -40,24 +40,6 @@ export class CarouselNavigation {
   ) {}
 
   /**
-   * Checks whether arrow navigation controls are allowed to render.
-   *
-   * Проверяет, разрешён ли показ кнопок навигации.
-   * @returns true if arrows can be shown / true, если стрелки могут отображаться
-   */
-  isShowArrows(): boolean {
-    if (this.props.showArrows === false) {
-      return false
-    }
-
-    if (this.props.hideArrowsIfFit !== false) {
-      return this.getMaxIndex() > 1
-    }
-
-    return true
-  }
-
-  /**
    * Checks whether the previous button is disabled.
    *
    * Проверяет, отключена ли кнопка «Назад».
@@ -98,6 +80,35 @@ export class CarouselNavigation {
   }
 
   /**
+   * Checks whether arrow navigation controls are allowed to render.
+   *
+   * Проверяет, разрешён ли показ кнопок навигации.
+   * @returns true if arrows can be shown / true, если стрелки могут отображаться
+   */
+  isShowArrows(): boolean {
+    if (this.props.showArrows === false) {
+      return false
+    }
+
+    if (this.props.hideArrowsIfFit !== false) {
+      return this.getMaxIndex() > 1
+    }
+
+    return true
+  }
+
+  /**
+   * Checks whether the autoplay toggle control should be rendered.
+   *
+   * Проверяет, должна ли отображаться кнопка переключения автовоспроизведения.
+   * @returns true if visible / true, если видима
+   */
+  isShowAutoplay(): boolean {
+    return CarouselAutoplay.is(this.props)
+      && this.props.showAutoplayControl !== false
+  }
+
+  /**
    * Checks whether the previous arrow button should be rendered.
    *
    * Проверяет, должна ли отображаться кнопка «Назад».
@@ -120,14 +131,29 @@ export class CarouselNavigation {
   }
 
   /**
-   * Checks whether the autoplay toggle control should be rendered.
+   * Returns binding properties for the autoplay toggle button.
    *
-   * Проверяет, должна ли отображаться кнопка переключения автовоспроизведения.
-   * @returns true if visible / true, если видима
+   * Возвращает привязки свойств для кнопки управления автовоспроизведением.
+   * @returns button bindings / привязки кнопки
    */
-  isShowAutoplay(): boolean {
-    return CarouselAutoplay.is(this.props)
-      && this.props.showAutoplayControl !== false
+  getAutoplayBinds(): ConstrBind<ButtonPropsBasic> {
+    const playing = Boolean(this.autoplay()?.isPlaying.value)
+    const label = playing ? this.text().pause : this.text().play
+
+    return mergeProps(
+      {
+        icon: playing ? this.props.iconPause : this.props.iconPlay,
+        hasLabelMinWidth: false,
+        title: label,
+        ...AriaStaticInclude.label(label),
+        ...AriaStaticInclude.pressed(playing),
+        ...AriaStaticInclude.controls(this.trackId),
+        onClick: () => {
+          this.autoplay()?.toggle()
+        }
+      },
+      (this.props.buttonAutoplayAttrs ?? {}) as Record<string, unknown>
+    ) as ConstrBind<ButtonPropsBasic>
   }
 
   /**
@@ -183,32 +209,6 @@ export class CarouselNavigation {
         }
       },
       (this.props.buttonNextAttrs ?? {}) as Record<string, unknown>
-    ) as ConstrBind<ButtonPropsBasic>
-  }
-
-  /**
-   * Returns binding properties for the autoplay toggle button.
-   *
-   * Возвращает привязки свойств для кнопки управления автовоспроизведением.
-   * @returns button bindings / привязки кнопки
-   */
-  getAutoplayBinds(): ConstrBind<ButtonPropsBasic> {
-    const playing = Boolean(this.autoplay()?.isPlaying.value)
-    const label = playing ? this.text().pause : this.text().play
-
-    return mergeProps(
-      {
-        icon: playing ? this.props.iconPause : this.props.iconPlay,
-        hasLabelMinWidth: false,
-        title: label,
-        ...AriaStaticInclude.label(label),
-        ...AriaStaticInclude.pressed(playing),
-        ...AriaStaticInclude.controls(this.trackId),
-        onClick: () => {
-          this.autoplay()?.toggle()
-        }
-      },
-      (this.props.buttonAutoplayAttrs ?? {}) as Record<string, unknown>
     ) as ConstrBind<ButtonPropsBasic>
   }
 }

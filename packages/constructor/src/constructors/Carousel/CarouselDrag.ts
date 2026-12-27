@@ -49,6 +49,8 @@ export class CarouselDrag extends DesignLifecycleAbstract {
   protected startScrollOffset: number = 0
   /** Whether the click following drag release should be suppressed / Нужно ли подавить событие click после перетаскивания */
   protected suppressClick: boolean = false
+  /** Pending timer clearing suppressClick when pointerup occurs outside track / Таймер сброса suppressClick при отпускании вне дорожки */
+  protected suppressClickTimer?: ReturnType<typeof setTimeout>
 
   /**
    * Constructor for CarouselDrag.
@@ -102,6 +104,75 @@ export class CarouselDrag extends DesignLifecycleAbstract {
    */
   override readonly onUnmounted = (): void => {
     this.resetDrag()
+    this.clearSuppressClick()
+  }
+
+  /**
+   * Checks whether the pointer event target belongs to an interactive nested control.
+   *
+   * Проверяет, принадлежит ли цель события вложенному интерактивному элементу.
+   * @param target event target / цель события
+   * @param track track container element / элемент контейнера дорожки
+   * @returns true if drag should be ignored / true, если перетаскивание следует проигнорировать
+   */
+  protected isInteractiveTarget(target: EventTarget | null, track: HTMLElement): boolean {
+    if (!(target instanceof Element)) {
+      return false
+    }
+
+    const control = target.closest(INTERACTIVE_SELECTOR)
+    return Boolean(control && control !== track && track.contains(control))
+  }
+
+  /**
+   * Resets active drag tracking state.
+   *
+   * Сбрасывает активное состояние отслеживания перетаскивания.
+   */
+  protected resetDrag(): void {
+    this.pointerId = undefined
+    this.isDragging.value = false
+    this.removeEventItem('pointermove', 'pointerup', 'pointercancel', 'lostpointercapture', 'blur')
+  }
+
+  /**
+   * Clears pending click suppression state and timer.
+   *
+   * Сбрасывает состояние и таймер подавления синтетического клика.
+   */
+  protected clearSuppressClick(): void {
+    if (this.suppressClickTimer !== undefined) {
+      clearTimeout(this.suppressClickTimer)
+      this.suppressClickTimer = undefined
+    }
+
+    this.suppressClick = false
+  }
+
+  /**
+   * Suppresses the synthetic click emitted right after a completed mouse drag.
+   *
+   * Подавляет синтетический клик сразу после завершённого перетаскивания мышью.
+   * @param event native mouse event / нативное событие мыши
+   */
+  protected readonly onClickCapture = (event: MouseEvent): void => {
+    if (this.suppressClick) {
+      this.clearSuppressClick()
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }
+
+  /**
+   * Prevents native browser HTML5 image and link dragging while drag-to-scroll is active.
+   *
+   * Отменяет нативное перетаскивание картинок и ссылок браузером при активном drag-to-scroll.
+   * @param event native drag event / нативное событие перетаскивания
+   */
+  protected readonly onDragStart = (event: DragEvent): void => {
+    if (CarouselDrag.is(this.props)) {
+      event.preventDefault()
+    }
   }
 
   /**
@@ -111,6 +182,8 @@ export class CarouselDrag extends DesignLifecycleAbstract {
    * @param event native pointer event / нативное событие указателя
    */
   protected readonly onPointerDown = (event: PointerEvent): void => {
+    this.clearSuppressClick()
+
     const track = this.trackElement.value
 
     if (
@@ -128,7 +201,6 @@ export class CarouselDrag extends DesignLifecycleAbstract {
     }
 
     this.pointerId = event.pointerId
-    this.suppressClick = false
     this.startCoordinate = this.props.vertical ? event.clientY : event.clientX
     this.startScrollOffset = this.props.vertical ? track.scrollTop : track.scrollLeft
 
@@ -206,51 +278,9 @@ export class CarouselDrag extends DesignLifecycleAbstract {
     this.resetDrag()
 
     if (wasDragging) {
+      this.scheduleSuppressClickReset()
       this.onDragEnd?.()
     }
-  }
-
-  /**
-   * Prevents native browser HTML5 image and link dragging while drag-to-scroll is active.
-   *
-   * Отменяет нативное перетаскивание картинок и ссылок браузером при активном drag-to-scroll.
-   * @param event native drag event / нативное событие перетаскивания
-   */
-  protected readonly onDragStart = (event: DragEvent): void => {
-    if (CarouselDrag.is(this.props)) {
-      event.preventDefault()
-    }
-  }
-
-  /**
-   * Suppresses the synthetic click emitted right after a completed mouse drag.
-   *
-   * Подавляет синтетический клик сразу после завершённого перетаскивания мышью.
-   * @param event native mouse event / нативное событие мыши
-   */
-  protected readonly onClickCapture = (event: MouseEvent): void => {
-    if (this.suppressClick) {
-      this.suppressClick = false
-      event.preventDefault()
-      event.stopPropagation()
-    }
-  }
-
-  /**
-   * Checks whether the pointer event target belongs to an interactive nested control.
-   *
-   * Проверяет, принадлежит ли цель события вложенному интерактивному элементу.
-   * @param target event target / цель события
-   * @param track track container element / элемент контейнера дорожки
-   * @returns true if drag should be ignored / true, если перетаскивание следует проигнорировать
-   */
-  protected isInteractiveTarget(target: EventTarget | null, track: HTMLElement): boolean {
-    if (!(target instanceof Element)) {
-      return false
-    }
-
-    const control = target.closest(INTERACTIVE_SELECTOR)
-    return Boolean(control && control !== track && track.contains(control))
   }
 
   /**
@@ -267,18 +297,24 @@ export class CarouselDrag extends DesignLifecycleAbstract {
     this.resetDrag()
 
     if (wasDragging) {
+      this.scheduleSuppressClickReset()
       this.onDragEnd?.()
     }
   }
 
   /**
-   * Resets active drag tracking state.
+   * Schedules clearing suppressClick on the next macrotask so releasing outside the track never blocks future clicks.
    *
-   * Сбрасывает активное состояние отслеживания перетаскивания.
+   * Планирует сброс suppressClick на следующий макротаск, чтобы отпускание вне дорожки не блокировало последующие клики.
    */
-  protected resetDrag(): void {
-    this.pointerId = undefined
-    this.isDragging.value = false
-    this.removeEventItem('pointermove', 'pointerup', 'pointercancel', 'lostpointercapture', 'blur')
+  protected scheduleSuppressClickReset(): void {
+    if (this.suppressClickTimer !== undefined) {
+      clearTimeout(this.suppressClickTimer)
+    }
+
+    this.suppressClickTimer = setTimeout(() => {
+      this.suppressClick = false
+      this.suppressClickTimer = undefined
+    }, 0)
   }
 }

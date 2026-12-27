@@ -18,7 +18,7 @@ defineOptions({
     :component="D1CalendarWeekdays"
   >
     <!-- :component-render [!] System label / Системная метка -->
-    <template #render="{ args, classDemo }">
+    <template #render="{ classDemo }">
     <div :class="classDemo.item">
         <D1CalendarWeekdays locale="en-GB" weekday-format="short" />
       </div>

@@ -45,14 +45,14 @@ const twelveSlides = createSlides(12, 'Stress', 260)
 const twoSlides = createSlides(2, 'Fit', 280)
 const emptySlides: CarouselItemListItem[] = []
 
-const variableSlides = [
-  { key: 'var-1', value: 'Compact', width: '180px', background: '#0f766e' },
-  { key: 'var-2', value: 'Wide Showcase Card', width: '340px', background: '#1e40af' },
-  { key: 'var-3', value: 'Medium Tile', width: '240px', background: '#334155' },
-  { key: 'var-4', value: 'Extra Wide Highlight', width: '380px', background: '#6d28d9' },
-  { key: 'var-5', value: 'Square Box', width: '200px', background: '#9a3412' },
-  { key: 'var-6', value: 'Editorial Banner', width: '310px', background: '#0f766e' },
-  { key: 'var-7', value: 'Narrow Chip', width: '160px', background: '#1e40af' }
+const variableSlides: CarouselItemListItem[] = [
+  { key: 'var-1', value: 'Compact', detail: { width: '180px', background: '#0f766e' } },
+  { key: 'var-2', value: 'Wide Showcase Card', detail: { width: '340px', background: '#1e40af' } },
+  { key: 'var-3', value: 'Medium Tile', detail: { width: '240px', background: '#334155' } },
+  { key: 'var-4', value: 'Extra Wide Highlight', detail: { width: '380px', background: '#6d28d9' } },
+  { key: 'var-5', value: 'Square Box', detail: { width: '200px', background: '#9a3412' } },
+  { key: 'var-6', value: 'Editorial Banner', detail: { width: '310px', background: '#0f766e' } },
+  { key: 'var-7', value: 'Narrow Chip', detail: { width: '160px', background: '#1e40af' } }
 ]
 
 const arrowsPositions: NonNullable<CarouselMultipleProps['arrowsPosition']>[] = ['inside', 'outside', 'top', 'bottom']
@@ -164,12 +164,12 @@ const isRtl = ref<boolean>(false)
 
 // 11. Boundaries & lifecycle
 const isLifecycleMounted = ref<boolean>(true)
-const securitySlides = [
-  { key: 'sec-1', title: '<img src=x onerror="alert(1)"> & ' + '<' + 'script>window.__xss=1<' + '/script>', background: '#0f766e' },
-  { key: 'sec-2', title: 'Tiếng Việt: Nguyễn Ánh Dương 🇻🇳 café e\u0301', background: '#1e40af' },
-  { key: 'sec-3', title: 'SuperLongUnbrokenTokenWithoutSpacesForOverflowTesting12345678901234567890', background: '#334155' },
-  { key: 'sec-4', title: 'العربية مرحبا بالعالم RTL text sample', background: '#6d28d9' },
-  { key: 'sec-5', title: 'Plain boundary slide 5', background: '#9a3412' }
+const securitySlides: CarouselItemListItem[] = [
+  { key: 'sec-1', detail: { title: '<img src=x onerror="alert(1)"> & ' + '<' + 'script>window.__xss=1<' + '/script>', background: '#0f766e' } },
+  { key: 'sec-2', detail: { title: 'Tiếng Việt: Nguyễn Ánh Dương 🇻🇳 café e\u0301', background: '#1e40af' } },
+  { key: 'sec-3', detail: { title: 'SuperLongUnbrokenTokenWithoutSpacesForOverflowTesting12345678901234567890', background: '#334155' } },
+  { key: 'sec-4', detail: { title: 'العربية مرحبا بالعالم RTL text sample', background: '#6d28d9' } },
+  { key: 'sec-5', detail: { title: 'Plain boundary slide 5', background: '#9a3412' } }
 ]
 
 const handleChange = (selected: number, detail: CarouselChangeDetail): void => {
@@ -354,10 +354,10 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
           <template #item="{ item }">
             <div
               class="demo-carousel-multiple-page__card"
-              :style="{ width: item.width, backgroundColor: item.background }"
+              :style="{ width: String(item.detail?.width ?? '200px'), backgroundColor: String(item.detail?.background ?? '#334155') }"
             >
               <strong>{{ item.value }}</strong>
-              <span>{{ item.width }}</span>
+              <span>{{ item.detail?.width }}</span>
             </div>
           </template>
         </D1CarouselMultiple>
@@ -539,13 +539,13 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
           class="demo-carousel-multiple-page__frame--sm"
         >
           <template #promo="{ index, selected }">
-            <div class="demo-carousel-multiple-page__card" style="width: 100%; background-color: #6d28d9;">
+            <div class="demo-carousel-multiple-page__card demo-carousel-multiple-page__card--padded" style="width: 100%; background-color: #6d28d9;">
               <strong>Named slot #promo</strong>
               <span>index: {{ index }}, active: {{ selected }}</span>
             </div>
           </template>
           <template #cta="{ index }">
-            <div class="demo-carousel-multiple-page__card" style="width: 100%; background-color: #0f766e;">
+            <div class="demo-carousel-multiple-page__card demo-carousel-multiple-page__card--padded" style="width: 100%; background-color: #0f766e;">
               <strong>Named slot #cta</strong>
               <span>index: {{ index }}</span>
             </div>
@@ -673,8 +673,8 @@ const handleItemClick = (_event: MouseEvent, value?: EventClickValue): void => {
         <p class="demo-carousel-multiple-page__caption">XSS escaping, Unicode, emoji &amp; long unbroken text</p>
         <D1CarouselMultiple data-testid="cm-security" :list="securitySlides" :columns="2" arrows-position="outside" class="demo-carousel-multiple-page__frame--auto">
           <template #item="{ item }">
-            <div class="demo-carousel-multiple-page__card demo-carousel-multiple-page__card--padded" :style="{ backgroundColor: item.background }">
-              <span class="demo-carousel-multiple-page__wrap">{{ item.title }}</span>
+            <div class="demo-carousel-multiple-page__card demo-carousel-multiple-page__card--padded" :style="{ backgroundColor: String(item.detail?.background ?? '#334155') }">
+              <span class="demo-carousel-multiple-page__wrap">{{ item.detail?.title }}</span>
             </div>
           </template>
         </D1CarouselMultiple>

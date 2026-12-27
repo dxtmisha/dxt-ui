@@ -26,16 +26,19 @@ const MockButton = defineComponent({
 const MockCarouselItem = defineComponent({
   name: 'MockCarouselItem',
   inheritAttrs: false,
-  props: ['slide', 'total', 'selected', 'value', 'snap', 'hideUnselected'],
+  props: ['slide', 'total', 'selected', 'value', 'snap', 'hideUnselected', 'image', 'imageAttrs'],
   setup(props, { attrs, slots }) {
     return () => h('div', {
       ...attrs,
       'data-slide': props.slide,
-      'data-selected': String(Boolean(props.selected))
-    }, slots.default?.({
-      selected: Boolean(props.selected),
-      slide: props.slide
-    }))
+      'data-selected': String(Boolean(props.selected)),
+      'data-image': props.image ?? ''
+    }, slots.default
+      ? slots.default({
+          selected: Boolean(props.selected),
+          slide: props.slide
+        })
+      : `default-${String(props.value ?? props.slide)}`)
   }
 })
 
@@ -160,5 +163,40 @@ describe('Carousel (integration)', () => {
     exposedRef.value?.next()
     await nextTick()
     expect(exposedRef.value?.getSelected()).toBe(1)
+  })
+
+  it('supports named item.index slots and #item fallback without duplicating image prop on CarouselItem', async () => {
+    const { host: root } = mountCarousel(
+      {
+        list: [
+          { value: 'hero', index: 'hero', image: '/hero.jpg', imageAttrs: { alt: 'Hero' } },
+          { value: 'promo', image: '/promo.jpg' },
+          { value: 'forbidden', index: '__proto__', image: '/proto.jpg' }
+        ]
+      },
+      {
+        hero: ({ item, index }: { item: { value: string, image?: string }, index: number }) => h(
+          'span',
+          { 'data-named': 'hero' },
+          `hero:${item.value}:${item.image}:${String(index)}`
+        ),
+        item: ({ item, index }: { item: { value: string, image?: string }, index: number }) => h(
+          'span',
+          { 'data-fallback': 'item' },
+          `item:${item.value}:${item.image}:${String(index)}`
+        )
+      }
+    )
+    await nextTick()
+
+    const slides = root.querySelectorAll('[data-slide]')
+    expect(slides).toHaveLength(3)
+    expect(slides[0]?.textContent).toBe('hero:hero:/hero.jpg:0')
+    expect(slides[0]?.getAttribute('data-image')).toBe('')
+    expect(slides[0]?.getAttribute('index')).toBeNull()
+    expect(slides[1]?.textContent).toBe('item:promo:/promo.jpg:1')
+    expect(slides[1]?.getAttribute('data-image')).toBe('')
+    expect(slides[2]?.textContent).toBe('item:forbidden:/proto.jpg:2')
+    expect(slides[2]?.getAttribute('data-image')).toBe('')
   })
 })

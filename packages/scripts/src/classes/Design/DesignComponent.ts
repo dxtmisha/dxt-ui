@@ -197,6 +197,23 @@ export class DesignComponent extends DesignCommand {
   }
 
   /**
+   * Returns the opening tag of the AI demo slot with only the slot properties used by the example,
+   * an unused property fails the type check of the generated component.
+   *
+   * Возвращает открывающий тег слота AI-демо только с теми свойствами слота, которые использует пример,
+   * неиспользуемое свойство ломает проверку типов созданного компонента.
+   * @param render example markup / разметка примера
+   * @returns opening template tag / открывающий тег template
+   */
+  protected getAiRenderTag(render: string): string {
+    const names = ['args', 'classDemo'].filter(name => new RegExp(`\\b${name}\\b`).test(render))
+
+    return names.length > 0
+      ? `<template #render="{ ${names.join(', ')} }">`
+      : '<template #render>'
+  }
+
+  /**
    * This code generates the DesignComponentWikiAi.vue.
    *
    * Генерация файла DesignComponentWikiAi.vue.
@@ -239,7 +256,7 @@ export class DesignComponent extends DesignCommand {
 
           if (render) {
             sample.replaceMark('component-render', [
-              '<template #render="{ args, classDemo }">',
+              this.getAiRenderTag(render),
               render,
               '</template>'
             ])
