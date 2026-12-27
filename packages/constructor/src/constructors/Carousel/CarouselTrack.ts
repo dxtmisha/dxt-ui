@@ -19,6 +19,8 @@ import type { CarouselEmits } from './types'
 const SCROLL_EDGE_EPSILON = 2
 /** Fallback timeout in milliseconds for unlocking programmatic smooth scroll / Резервный таймаут в миллисекундах для снятия блокировки программной прокрутки */
 const PROGRAMMATIC_SCROLL_TIMEOUT = 600
+/** Difference of a scale from 1 treated as no scaling / Отклонение масштаба от 1, считающееся отсутствием масштабирования */
+const SCALE_TOLERANCE = 0.01
 /** Debounce delay in milliseconds for scroll synchronization / Задержка в миллисекундах для синхронизации при прокрутке */
 const SCROLL_SYNC_DELAY = 80
 
@@ -53,6 +55,8 @@ export class CarouselTrack extends DesignLifecycleDelayAbstract {
   protected previousIsEnd: boolean = true
   /** Cached scroll geometry from ResizeObserver read phase / Кэшированные размеры из фазы чтения ResizeObserver */
   protected pendingMetricsUpdate: boolean = false
+  /** Whether the track has no size, for example inside a closed dialog / Не имеет ли дорожка размера, например внутри закрытого диалога */
+  protected isHidden: boolean = false
 
   /** Batch subscriber registered with the shared ResizeObserverInstance / Подписчик для пакетного обновления ResizeObserverInstance */
   protected readonly resizeSubscriber: ResizeObserverBatchItem = {
@@ -64,6 +68,7 @@ export class CarouselTrack extends DesignLifecycleDelayAbstract {
       if (this.pendingMetricsUpdate) {
         this.pendingMetricsUpdate = false
         this.updateMetrics()
+        this.alignAfterShow()
       }
     }
   }
@@ -175,8 +180,10 @@ export class CarouselTrack extends DesignLifecycleDelayAbstract {
 
     const resolvedBehavior = this.resolveScrollBehavior(behavior)
     const vertical = this.isVertical()
-    const trackRect = track.getBoundingClientRect()
-    const slideRect = targetSlide.getBoundingClientRect()
+    const measured = track.getBoundingClientRect()
+    const scale = this.getScale(vertical ? measured.height : measured.width, vertical ? track.offsetHeight : track.offsetWidth)
+    const trackRect = this.toLayoutRect(measured, scale)
+    const slideRect = this.toLayoutRect(targetSlide.getBoundingClientRect(), scale)
     const scrollPadding = this.getScrollPadding(track)
     const snapAlign = this.props.snapAlign ?? 'start'
 
@@ -233,7 +240,7 @@ export class CarouselTrack extends DesignLifecycleDelayAbstract {
       track.scrollLeft = nextScroll
     }
 
-    if (resolvedBehavior === 'auto') {
+    if (resolvedBehavior !== 'smooth') {
       this.updateEdges()
     }
   }
@@ -260,10 +267,12 @@ export class CarouselTrack extends DesignLifecycleDelayAbstract {
     this.bindTrack()
     this.updateMetrics()
     this.selected().clamp()
+    this.isHidden = !this.hasSize()
 
     const initialIndex = this.selected().get()
     if (initialIndex > 1) {
-      this.scrollToSlide(initialIndex, 'auto')
+      // `auto` would follow the smooth CSS scroll behavior of the track
+      this.scrollToSlide(initialIndex, 'instant')
     }
 
     this.registerWatch(
@@ -292,6 +301,71 @@ export class CarouselTrack extends DesignLifecycleDelayAbstract {
   override readonly onUnmounted = (): void => {
     this.unbindTrack()
     this.programmaticTarget = undefined
+  }
+
+  /**
+   * Restores the selected slide position when a hidden track gets a size,
+   * because scrolling has no effect while the track is not displayed.
+   *
+   * Восстанавливает позицию выбранного слайда, когда скрытая дорожка получает размер,
+   * так как прокрутка не действует, пока дорожка не отображается.
+   */
+  protected alignAfterShow(): void {
+    const wasHidden = this.isHidden
+    this.isHidden = !this.hasSize()
+
+    if (wasHidden && !this.isHidden) {
+      this.scrollToSlide(this.selected().get(), 'instant')
+    }
+  }
+
+  /**
+   * Checks whether the track takes place in the layout.
+   *
+   * Проверяет, занимает ли дорожка место в макете.
+   * @returns true if the track has a size / true, если у дорожки есть размер
+   */
+  protected hasSize(): boolean {
+    const track = this.trackElement.value
+    return Boolean(track && (track.clientWidth || track.clientHeight))
+  }
+
+  /**
+   * Returns the scale applied to the track by transforms of its ancestors.
+   *
+   * Возвращает масштаб, применённый к дорожке трансформациями предков.
+   * @param visual size on the screen / размер на экране
+   * @param layout size in the layout / размер в макете
+   * @returns scale, 1 when it cannot be measured / масштаб, 1, если его нельзя измерить
+   */
+  protected getScale(visual: number, layout: number): number {
+    if (visual > 0 && layout > 0 && Math.abs(visual / layout - 1) > SCALE_TOLERANCE) {
+      return visual / layout
+    }
+
+    return 1
+  }
+
+  /**
+   * Converts screen coordinates of a rectangle to layout pixels used for scrolling.
+   *
+   * Преобразует экранные координаты прямоугольника в пиксели макета, используемые прокруткой.
+   * @param rect rectangle on the screen / прямоугольник на экране
+   * @param scale scale of the track / масштаб дорожки
+   * @returns rectangle in layout pixels / прямоугольник в пикселях макета
+   */
+  protected toLayoutRect(
+    rect: DOMRect,
+    scale: number
+  ): Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom' | 'width' | 'height'> {
+    return {
+      left: rect.left / scale,
+      right: rect.right / scale,
+      top: rect.top / scale,
+      bottom: rect.bottom / scale,
+      width: rect.width / scale,
+      height: rect.height / scale
+    }
   }
 
   /**

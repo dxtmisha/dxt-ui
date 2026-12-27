@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `window`
+
+Emitted when the viewer opens or closes.
+
+**Parameters:**
+
+- `options: WindowEmitOptions` — the `open` flag and the window elements
+
+<Source
+    code={`
+<Gallery :list="pictures" @window="(options) => console.log(options.open)"/>
+  `}
+    language="html"
+/>

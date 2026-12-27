@@ -166,4 +166,66 @@ describe('CarouselTrack', () => {
 
     track.onUnmounted()
   })
+
+  /** Track with three 300px slides, optionally drawn scaled by an ancestor transform */
+  const createMeasured = (size: { width: number }, scale: number = 1) => {
+    const element = document.createElement('div')
+    const toRect = (left: number) => () => ({
+      left: left * scale,
+      right: (left + size.width) * scale,
+      top: 0,
+      bottom: 200 * scale,
+      width: size.width * scale,
+      height: 200 * scale
+    } as DOMRect)
+
+    for (let index = 0; index < 3; index++) {
+      const slide = element.appendChild(document.createElement('div'))
+      slide.getBoundingClientRect = () => toRect(index * size.width)()
+    }
+
+    element.getBoundingClientRect = () => toRect(0)()
+    element.scrollTo = vi.fn()
+    Object.defineProperty(element, 'clientWidth', { get: () => size.width })
+    Object.defineProperty(element, 'offsetWidth', { get: () => size.width })
+    document.body.appendChild(element)
+
+    return element
+  }
+
+  it('measures slides in layout pixels when an ancestor scales the track', () => {
+    const { track, trackElement } = createTrack({ smooth: false })
+    const element = createMeasured({ width: 300 }, 0.8)
+    trackElement.value = element
+
+    track.scrollToSlide(3)
+
+    expect(element.scrollTo).toHaveBeenCalledWith({ left: 600, behavior: 'auto' })
+    track.onUnmounted()
+  })
+
+  it('restores the selected slide when a hidden track gets a size', () => {
+    const { track, trackElement, selectedIndex } = createTrack({ smooth: false })
+    const size = { width: 0 }
+    const element = createMeasured(size)
+    trackElement.value = element
+    selectedIndex.value = 3
+    track.onMounted()
+    vi.mocked(element.scrollTo).mockClear()
+
+    const resize = () => {
+      const subscriber = (track as unknown as { resizeSubscriber: { measure(): boolean, apply(): void } }).resizeSubscriber
+      subscriber.measure()
+      subscriber.apply()
+    }
+
+    size.width = 300
+    resize()
+    expect(element.scrollTo).toHaveBeenCalledExactlyOnceWith({ left: 600, behavior: 'instant' })
+
+    // A later resize of a visible track leaves the position to CSS scroll snap
+    resize()
+    expect(element.scrollTo).toHaveBeenCalledTimes(1)
+    track.onUnmounted()
+  })
 })

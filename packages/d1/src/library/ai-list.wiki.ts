@@ -59,6 +59,8 @@ import D1FieldMessage from '../../src/components/Ui/FieldMessage/D1FieldMessageA
 import D1Form from '../../src/components/Ui/Form/D1FormAiWiki.vue'
 import D1FormattedNumber from '../../src/components/Ui/FormattedNumber/D1FormattedNumberAiWiki.vue'
 import D1FormattedUnit from '../../src/components/Ui/FormattedUnit/D1FormattedUnitAiWiki.vue'
+import D1Gallery from '../../src/components/Ui/Gallery/D1GalleryAiWiki.vue'
+import D1GalleryThumbnails from '../../src/components/Ui/GalleryThumbnails/D1GalleryThumbnailsAiWiki.vue'
 import D1Grid from '../../src/components/Ui/Grid/D1GridAiWiki.vue'
 import D1GridItem from '../../src/components/Ui/GridItem/D1GridItemAiWiki.vue'
 import D1Group from '../../src/components/Ui/Group/D1GroupAiWiki.vue'
@@ -68,6 +70,7 @@ import D1HorizontalScroll from '../../src/components/Ui/HorizontalScroll/D1Horiz
 import D1Icon from '../../src/components/Ui/Icon/D1IconAiWiki.vue'
 import D1Image from '../../src/components/Ui/Image/D1ImageAiWiki.vue'
 import D1ImageCrop from '../../src/components/Ui/ImageCrop/D1ImageCropAiWiki.vue'
+import D1ImageZoom from '../../src/components/Ui/ImageZoom/D1ImageZoomAiWiki.vue'
 import D1Input from '../../src/components/Ui/Input/D1InputAiWiki.vue'
 import D1InputCode from '../../src/components/Ui/InputCode/D1InputCodeAiWiki.vue'
 import D1InputCodeItem from '../../src/components/Ui/InputCodeItem/D1InputCodeItemAiWiki.vue'
@@ -204,6 +207,8 @@ export const aiList: any[] = [
   D1Form,
   D1FormattedNumber,
   D1FormattedUnit,
+  D1Gallery,
+  D1GalleryThumbnails,
   D1Grid,
   D1GridItem,
   D1Group,
@@ -213,6 +218,7 @@ export const aiList: any[] = [
   D1Icon,
   D1Image,
   D1ImageCrop,
+  D1ImageZoom,
   D1Input,
   D1InputCode,
   D1InputCodeItem,

@@ -59,6 +59,8 @@ import _D1FieldMessage from '../components/Ui/FieldMessage/D1FieldMessage.vue'
 import _D1Form from '../components/Ui/Form/D1Form.vue'
 import _D1FormattedNumber from '../components/Ui/FormattedNumber/D1FormattedNumber.vue'
 import _D1FormattedUnit from '../components/Ui/FormattedUnit/D1FormattedUnit.vue'
+import _D1Gallery from '../components/Ui/Gallery/D1Gallery.vue'
+import _D1GalleryThumbnails from '../components/Ui/GalleryThumbnails/D1GalleryThumbnails.vue'
 import _D1Grid from '../components/Ui/Grid/D1Grid.vue'
 import _D1GridItem from '../components/Ui/GridItem/D1GridItem.vue'
 import _D1Group from '../components/Ui/Group/D1Group.vue'
@@ -68,6 +70,7 @@ import _D1HorizontalScroll from '../components/Ui/HorizontalScroll/D1HorizontalS
 import _D1Icon from '../components/Ui/Icon/D1Icon.vue'
 import _D1Image from '../components/Ui/Image/D1Image.vue'
 import _D1ImageCrop from '../components/Ui/ImageCrop/D1ImageCrop.vue'
+import _D1ImageZoom from '../components/Ui/ImageZoom/D1ImageZoom.vue'
 import _D1Input from '../components/Ui/Input/D1Input.vue'
 import _D1InputCode from '../components/Ui/InputCode/D1InputCode.vue'
 import _D1InputCodeItem from '../components/Ui/InputCodeItem/D1InputCodeItem.vue'
@@ -205,6 +208,8 @@ declare module '@vue/runtime-core' {
     D1Form: typeof _D1Form
     D1FormattedNumber: typeof _D1FormattedNumber
     D1FormattedUnit: typeof _D1FormattedUnit
+    D1Gallery: typeof _D1Gallery
+    D1GalleryThumbnails: typeof _D1GalleryThumbnails
     D1Grid: typeof _D1Grid
     D1GridItem: typeof _D1GridItem
     D1Group: typeof _D1Group
@@ -214,6 +219,7 @@ declare module '@vue/runtime-core' {
     D1Icon: typeof _D1Icon
     D1Image: typeof _D1Image
     D1ImageCrop: typeof _D1ImageCrop
+    D1ImageZoom: typeof _D1ImageZoom
     D1Input: typeof _D1Input
     D1InputCode: typeof _D1InputCode
     D1InputCodeItem: typeof _D1InputCodeItem

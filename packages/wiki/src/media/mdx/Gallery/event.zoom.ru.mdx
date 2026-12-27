@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `zoom`
+
+Вызывается, когда меняется масштаб показанного изображения.
+
+**Параметры:**
+
+- `zoom: number` — текущий масштаб
+
+<Source
+    code={`
+<Gallery :list="pictures" @zoom="(zoom) => console.log(zoom)"/>
+  `}
+    language="html"
+/>

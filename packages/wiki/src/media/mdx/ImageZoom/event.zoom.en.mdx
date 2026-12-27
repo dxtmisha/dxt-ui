@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `zoom`
+
+Emitted when a person or an exposed method changes the scale.
+
+**Parameters:**
+
+- `detail: ImageZoomDetail` — `{ zoom, minZoom, maxZoom, zoomed }`
+
+<Source
+    code={`
+<ImageZoom image="/photo.jpg" @zoom="(detail) => console.log(detail.zoom)"/>
+  `}
+    language="html"
+/>

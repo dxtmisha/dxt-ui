@@ -30,6 +30,9 @@ import DemoCarouselPage from './pages/components/DemoCarouselPage.vue'
 import DemoCarouselItemPage from './pages/components/DemoCarouselItemPage.vue'
 import DemoCarouselPaginationPage from './pages/components/DemoCarouselPaginationPage.vue'
 import DemoCarouselPaginationItemPage from './pages/components/DemoCarouselPaginationItemPage.vue'
+import DemoImageZoomPage from './pages/components/DemoImageZoomPage.vue'
+import DemoGalleryThumbnailsPage from './pages/components/DemoGalleryThumbnailsPage.vue'
+import DemoGalleryPage from './pages/components/DemoGalleryPage.vue'
 import DemoCellPage from './pages/components/DemoCellPage.vue'
 import DemoChartPage from './pages/components/DemoChartPage.vue'
 import DemoChartBarSimplePage from './pages/components/DemoChartBarSimplePage.vue'
@@ -255,6 +258,21 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-button-group',
     name: 'component-button-group',
     component: DemoButtonGroupPage
+  },
+  {
+    path: '/component-image-zoom',
+    name: 'component-image-zoom',
+    component: DemoImageZoomPage
+  },
+  {
+    path: '/component-gallery-thumbnails',
+    name: 'component-gallery-thumbnails',
+    component: DemoGalleryThumbnailsPage
+  },
+  {
+    path: '/component-gallery',
+    name: 'component-gallery',
+    component: DemoGalleryPage
   },
   {
     path: '/component-carousel',

@@ -178,6 +178,16 @@ export class TextInclude {
     return this.get('textFirst')
   }
 
+  /** Gallery text / Текст галереи */
+  get gallery(): string | undefined {
+    return this.get('textGallery')
+  }
+
+  /** Gallery counter text / Текст счётчика галереи */
+  get galleryCounter(): string | undefined {
+    return this.get('textGalleryCounter')
+  }
+
   /** Hide text / Текст скрытия */
   get hide(): string | undefined {
     return this.get('textHide')
@@ -363,9 +373,34 @@ export class TextInclude {
     return this.get('textSymbol')
   }
 
+  /** Thumbnails text / Текст миниатюр */
+  get thumbnails(): string | undefined {
+    return this.get('textThumbnails')
+  }
+
   /** Upload success text / Текст успешной загрузки */
   get uploadSuccess(): string | undefined {
     return this.get('textUploadSuccess')
+  }
+
+  /** Zoomable area text / Текст масштабируемой области */
+  get zoomArea(): string | undefined {
+    return this.get('textZoomArea')
+  }
+
+  /** Zoom in text / Текст увеличения */
+  get zoomIn(): string | undefined {
+    return this.get('textZoomIn')
+  }
+
+  /** Zoom out text / Текст уменьшения */
+  get zoomOut(): string | undefined {
+    return this.get('textZoomOut')
+  }
+
+  /** Zoom reset text / Текст сброса масштаба */
+  get zoomReset(): string | undefined {
+    return this.get('textZoomReset')
   }
 
   /**

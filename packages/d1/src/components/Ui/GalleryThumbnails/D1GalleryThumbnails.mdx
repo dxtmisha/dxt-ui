@@ -1,0 +1,57 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as GalleryThumbnails from './D1GalleryThumbnails.stories'
+import {GalleryThumbnailsWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={GalleryThumbnails}/>
+<StorybookMain
+    name={GalleryThumbnailsWikiStorybook.getName()}
+    description={GalleryThumbnailsWikiStorybook.getDescription()}
+    story={GalleryThumbnails.GalleryThumbnails}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<Story of={GalleryThumbnails.GalleryThumbnails}/>
+<Controls />
+
+<StorybookDescriptions componentName={'GalleryThumbnails'} type={'galleryThumbnails'}/>
+
+<StorybookDescriptions componentName={'GalleryThumbnails'} type={'vModelSelected'}/>
+<Canvas of={GalleryThumbnails.GalleryThumbnailsVModel}/>
+
+<StorybookDescriptions componentName={'GalleryThumbnails'} type={'keyboard'}/>
+<Canvas of={GalleryThumbnails.GalleryThumbnailsKeyboard}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'GalleryThumbnails'} type={'event.change'}/>
+<Canvas of={GalleryThumbnails.GalleryThumbnailsEventChange}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'GalleryThumbnails'} type={'expose'}/>
+<Canvas of={GalleryThumbnails.GalleryThumbnailsExposeApi}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'GalleryThumbnails'} type={'slots'}/>
+<Canvas of={GalleryThumbnails.GalleryThumbnailsSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

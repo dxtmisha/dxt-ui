@@ -66,6 +66,8 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Formatted" name="component-formatted"/>
         <DemoLink label="FormattedNumber" name="component-formatted-number"/>
         <DemoLink label="FormattedUnit" name="component-formatted-unit"/>
+        <DemoLink label="Gallery" name="component-gallery"/>
+        <DemoLink label="GalleryThumbnails" name="component-gallery-thumbnails"/>
         <DemoLink label="Grid" name="component-grid"/>
         <DemoLink label="GridItem" name="component-grid-item"/>
         <DemoLink label="Group" name="component-group"/>
@@ -75,6 +77,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Icon" name="component-icon"/>
         <DemoLink label="Image" name="component-image"/>
         <DemoLink label="ImageCrop" name="component-image-crop"/>
+        <DemoLink label="ImageZoom" name="component-image-zoom"/>
         <DemoLink label="Input" name="component-input"/>
         <DemoLink label="InputCode" name="component-input-code"/>
         <DemoLink label="InputCodeItem" name="component-input-code-item"/>

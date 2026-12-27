@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Gallery` component is a full-screen viewer of a set of images.
+
+It is assembled from separate components: `Window` for the full-screen layer, `Carousel` for swiping between images, `ImageZoom` for each image and `GalleryThumbnails` for the strip below. Each of them can also be used on its own.
+
+**Key features:**
+
+- **Navigation:** Arrows, swipe, thumbnails and keyboard
+- **Zoom:** Buttons, wheel, pinch, double click and keyboard
+- **Loading:** Only the shown image and its neighbors are loaded
+- **Closing:** Close button and `Escape`, the focus returns to the trigger
+
+**Common use cases:**
+
+- Product photos of a shop
+- Albums and attachments
+- Full-size view of images in an article
+
+<Source
+    code={`
+<template>
+  <Gallery :list="[{ image: '/lake.jpg', alt: 'Mountain lake' }]" v-model:open="open">
+    <template #control="{ binds, openAt }">
+      <button v-bind="binds" @click="openAt(1)">Open</button>
+    </template>
+  </Gallery>
+</template>
+  `}
+    language="html"
+/>
+
+> Gallery gives the familiar full-screen photo viewing in one component.

@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `window`
+
+Вызывается при открытии и закрытии просмотрщика.
+
+**Параметры:**
+
+- `options: WindowEmitOptions` — признак `open` и элементы окна
+
+<Source
+    code={`
+<Gallery :list="pictures" @window="(options) => console.log(options.open)"/>
+  `}
+    language="html"
+/>

@@ -49,6 +49,8 @@ import { wikiDescriptionsFieldMessage } from './wikiDescriptionsFieldMessage'
 import { wikiDescriptionsFormattedNumber } from './wikiDescriptionsFormattedNumber'
 import { wikiDescriptionsFormattedUnit } from './wikiDescriptionsFormattedUnit'
 import { wikiDescriptionsForm } from './wikiDescriptionsForm'
+import { wikiDescriptionsGallery } from './wikiDescriptionsGallery'
+import { wikiDescriptionsGalleryThumbnails } from './wikiDescriptionsGalleryThumbnails'
 import { wikiDescriptionsGrid } from './wikiDescriptionsGrid'
 import { wikiDescriptionsGridItem } from './wikiDescriptionsGridItem'
 import { wikiDescriptionsGroup } from './wikiDescriptionsGroup'
@@ -58,6 +60,7 @@ import { wikiDescriptionsHorizontalScroll } from './wikiDescriptionsHorizontalSc
 import { wikiDescriptionsIcon } from './wikiDescriptionsIcon'
 import { wikiDescriptionsImage } from './wikiDescriptionsImage'
 import { wikiDescriptionsImageCrop } from './wikiDescriptionsImageCrop'
+import { wikiDescriptionsImageZoom } from './wikiDescriptionsImageZoom'
 import { wikiDescriptionsInput } from './wikiDescriptionsInput'
 import { wikiDescriptionsInputCode } from './wikiDescriptionsInputCode'
 import { wikiDescriptionsInputCodeItem } from './wikiDescriptionsInputCodeItem'
@@ -184,6 +187,8 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsFormattedNumber,
   wikiDescriptionsFormattedUnit,
   wikiDescriptionsForm,
+  wikiDescriptionsGallery,
+  wikiDescriptionsGalleryThumbnails,
   wikiDescriptionsGrid,
   wikiDescriptionsGridItem,
   wikiDescriptionsGroup,
@@ -193,6 +198,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsIcon,
   wikiDescriptionsImage,
   wikiDescriptionsImageCrop,
+  wikiDescriptionsImageZoom,
   wikiDescriptionsInput,
   wikiDescriptionsInputCode,
   wikiDescriptionsInputCodeItem,

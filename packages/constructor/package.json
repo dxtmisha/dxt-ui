@@ -694,6 +694,18 @@
     "./InputDate": {
       "types": "./dist/constructors/InputDate/index.d.ts",
       "default": "./dist/inputDate.js"
+    },
+    "./ImageZoom": {
+      "types": "./dist/constructors/ImageZoom/index.d.ts",
+      "default": "./dist/imageZoom.js"
+    },
+    "./GalleryThumbnails": {
+      "types": "./dist/constructors/GalleryThumbnails/index.d.ts",
+      "default": "./dist/galleryThumbnails.js"
+    },
+    "./Gallery": {
+      "types": "./dist/constructors/Gallery/index.d.ts",
+      "default": "./dist/gallery.js"
     }
   },
   "buildOptions": {

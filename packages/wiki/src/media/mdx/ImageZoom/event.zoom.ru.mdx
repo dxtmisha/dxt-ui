@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `zoom`
+
+Вызывается, когда масштаб меняет человек или метод компонента.
+
+**Параметры:**
+
+- `detail: ImageZoomDetail` — `{ zoom, minZoom, maxZoom, zoomed }`
+
+<Source
+    code={`
+<ImageZoom image="/photo.jpg" @zoom="(detail) => console.log(detail.zoom)"/>
+  `}
+    language="html"
+/>

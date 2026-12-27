@@ -1,0 +1,18 @@
+{
+  "gap": { "_type": "var" },
+  "padding": { "_type": "var" },
+  "#window": {},
+  "#body": {},
+  "#toolbar": {},
+  "#counter": {},
+  "#actions": {},
+  "#zoomOut": {},
+  "#zoomReset": {},
+  "#zoomIn": {},
+  "#close": {},
+  "#carousel": {},
+  "#slide": {},
+  "#imageZoom": {},
+  "#caption": {},
+  "#galleryThumbnails": {}
+}

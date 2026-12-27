@@ -25,6 +25,8 @@ export type TextIndex = 'actions'
   | 'entriesMatch'
   | 'error'
   | 'first'
+  | 'gallery'
+  | 'galleryCounter'
   | 'hide'
   | 'increment'
   | 'info'
@@ -62,7 +64,12 @@ export type TextIndex = 'actions'
   | 'slide'
   | 'startDate'
   | 'symbol'
+  | 'thumbnails'
   | 'uploadSuccess'
+  | 'zoomArea'
+  | 'zoomIn'
+  | 'zoomOut'
+  | 'zoomReset'
   | string
 
 /** List of text values/ Список текстовых значений */
@@ -207,6 +214,18 @@ export type TextErrorPropsInclude = {
 export type TextFirstPropsInclude = {
   /** First text/ Текст первой страницы */
   textFirst?: TextValue
+}
+
+/** Interface for including gallery text/ Интерфейс для включения текста галереи */
+export type TextGalleryPropsInclude = {
+  /** Gallery text/ Текст галереи */
+  textGallery?: TextValue
+}
+
+/** Interface for including gallery counter text/ Интерфейс для включения текста счётчика галереи */
+export type TextGalleryCounterPropsInclude = {
+  /** Gallery counter text/ Текст счётчика галереи */
+  textGalleryCounter?: TextValue
 }
 
 /** Interface for including hide text/ Интерфейс для включения текста скрытия */
@@ -431,10 +450,40 @@ export type TextSymbolPropsInclude = {
   textSymbol?: TextValue
 }
 
+/** Interface for including thumbnails text/ Интерфейс для включения текста миниатюр */
+export type TextThumbnailsPropsInclude = {
+  /** Thumbnails text/ Текст миниатюр */
+  textThumbnails?: TextValue
+}
+
 /** Interface for including upload success text/ Интерфейс для включения текста успешной загрузки */
 export type TextUploadSuccessPropsInclude = {
   /** Upload success text/ Текст успешной загрузки */
   textUploadSuccess?: TextValue
+}
+
+/** Interface for including zoomable area text/ Интерфейс для включения текста масштабируемой области */
+export type TextZoomAreaPropsInclude = {
+  /** Zoomable area text/ Текст масштабируемой области */
+  textZoomArea?: TextValue
+}
+
+/** Interface for including zoom in text/ Интерфейс для включения текста увеличения */
+export type TextZoomInPropsInclude = {
+  /** Zoom in text/ Текст увеличения */
+  textZoomIn?: TextValue
+}
+
+/** Interface for including zoom out text/ Интерфейс для включения текста уменьшения */
+export type TextZoomOutPropsInclude = {
+  /** Zoom out text/ Текст уменьшения */
+  textZoomOut?: TextValue
+}
+
+/** Interface for including zoom reset text/ Интерфейс для включения текста сброса масштаба */
+export type TextZoomResetPropsInclude = {
+  /** Zoom reset text/ Текст сброса масштаба */
+  textZoomReset?: TextValue
 }
 
 /** Type for including all text properties/ Тип для включения всех текстовых свойств */
@@ -461,6 +510,8 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextEntriesMatchPropsInclude
   & TextErrorPropsInclude
   & TextFirstPropsInclude
+  & TextGalleryPropsInclude
+  & TextGalleryCounterPropsInclude
   & TextHidePropsInclude
   & TextIncrementPropsInclude
   & TextInfoPropsInclude
@@ -498,4 +549,9 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextSlidePropsInclude
   & TextStartDatePropsInclude
   & TextSymbolPropsInclude
+  & TextThumbnailsPropsInclude
   & TextUploadSuccessPropsInclude
+  & TextZoomAreaPropsInclude
+  & TextZoomInPropsInclude
+  & TextZoomOutPropsInclude
+  & TextZoomResetPropsInclude

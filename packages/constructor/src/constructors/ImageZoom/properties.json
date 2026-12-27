@@ -1,0 +1,12 @@
+{
+  "controlsInset": { "_type": "var" },
+  "controlsGap": { "_type": "var" },
+  "#viewport": {},
+  "#content": {},
+  "#image": {},
+  "#controls": {},
+  "#zoomOut": {},
+  "#zoomReset": {},
+  "#zoomIn": {},
+  "~disabled": {}
+}

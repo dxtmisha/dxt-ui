@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `zoom`
+
+Emitted when the scale of the shown image changes.
+
+**Parameters:**
+
+- `zoom: number` — current scale
+
+<Source
+    code={`
+<Gallery :list="pictures" @zoom="(zoom) => console.log(zoom)"/>
+  `}
+    language="html"
+/>

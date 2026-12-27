@@ -55,6 +55,8 @@ import { wikiMdxFieldMessage } from './FieldMessage/wikiMdxFieldMessage'
 import { wikiMdxFormattedNumber } from './FormattedNumber/wikiMdxFormattedNumber'
 import { wikiMdxFormattedUnit } from './FormattedUnit/wikiMdxFormattedUnit'
 import { wikiMdxForm } from './Form/wikiMdxForm'
+import { wikiMdxGallery } from './Gallery/wikiMdxGallery'
+import { wikiMdxGalleryThumbnails } from './GalleryThumbnails/wikiMdxGalleryThumbnails'
 import { wikiMdxGrid } from './Grid/wikiMdxGrid'
 import { wikiMdxGridItem } from './GridItem/wikiMdxGridItem'
 import { wikiMdxGroup } from './Group/wikiMdxGroup'
@@ -64,6 +66,7 @@ import { wikiMdxHorizontalScroll } from './HorizontalScroll/wikiMdxHorizontalScr
 import { wikiMdxIcon } from './Icon/wikiMdxIcon'
 import { wikiMdxImage } from './Image/wikiMdxImage'
 import { wikiMdxImageCrop } from './ImageCrop/wikiMdxImageCrop'
+import { wikiMdxImageZoom } from './ImageZoom/wikiMdxImageZoom'
 import { wikiMdxInput } from './Input/wikiMdxInput'
 import { wikiMdxInputCode } from './InputCode/wikiMdxInputCode'
 import { wikiMdxInputCodeItem } from './InputCodeItem/wikiMdxInputCodeItem'
@@ -196,6 +199,8 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxFormattedNumber,
   wikiMdxFormattedUnit,
   wikiMdxForm,
+  wikiMdxGallery,
+  wikiMdxGalleryThumbnails,
   wikiMdxGrid,
   wikiMdxGridItem,
   wikiMdxGroup,
@@ -205,6 +210,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxIcon,
   wikiMdxImage,
   wikiMdxImageCrop,
+  wikiMdxImageZoom,
   wikiMdxInput,
   wikiMdxInputCode,
   wikiMdxInputCodeItem,

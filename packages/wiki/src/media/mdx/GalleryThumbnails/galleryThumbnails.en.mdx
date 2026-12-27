@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `GalleryThumbnails` component is a horizontal strip of small images for choosing one image of a set.
+
+The selected thumbnail is highlighted, marked with `aria-current` and scrolled into view. The strip is one stop of the Tab order: arrows, `Home` and `End` move the selection.
+
+**Key features:**
+
+- **Selection:** `v-model:selected` with numbers starting at 1
+- **Keyboard:** Arrows, `Home` and `End`, reversed in right-to-left layouts
+- **Auto scroll:** The selected thumbnail is centered
+- **Own content:** The `item` slot replaces the image
+
+**Common use cases:**
+
+- Navigation of a full-screen gallery
+- Photo choice on a product page
+
+<Source
+    code={`
+<template>
+  <GalleryThumbnails :list="pictures" v-model:selected="selected"/>
+</template>
+  `}
+    language="html"
+/>
+
+> GalleryThumbnails shows the whole set at a glance and moves to any image in one step.

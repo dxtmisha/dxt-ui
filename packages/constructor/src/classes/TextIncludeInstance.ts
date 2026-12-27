@@ -33,6 +33,8 @@ export class TextIncludeInstance {
     entriesMatch: 'Entries do not match',
     error: 'Error',
     first: 'First',
+    gallery: 'Image gallery',
+    galleryCounter: '[index] / [count]',
     hide: 'Hide',
     increment: 'Increase',
     info: '[item] of [count]',
@@ -70,7 +72,12 @@ export class TextIncludeInstance {
     slide: 'Slide [index]',
     startDate: 'Start date',
     symbol: 'Symbol [index]',
-    uploadSuccess: 'File uploaded successfully'
+    thumbnails: 'Thumbnails',
+    uploadSuccess: 'File uploaded successfully',
+    zoomArea: 'Zoomable image',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    zoomReset: 'Reset zoom'
   })
 
   /**

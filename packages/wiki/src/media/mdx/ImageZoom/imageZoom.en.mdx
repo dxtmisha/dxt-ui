@@ -1,0 +1,29 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ImageZoom` component shows an image that can be enlarged and moved inside its own area.
+
+The image is fitted into the area without cropping. The scale changes with buttons, the mouse wheel, a trackpad or touch pinch, double click or double tap, and the keyboard. A zoomed image is dragged with the pointer and never leaves a gap between its edge and the area.
+
+**Key features:**
+
+- **Every input:** Mouse, touch, pen and keyboard (`+`, `-`, `0`, `Enter`, arrows)
+- **Limits:** `minZoom`, `maxZoom`, `zoomStep` and `doubleClickZoom`
+- **Two-way binding:** `v-model:zoom` with the `zoom` event
+- **Page friendly:** At the minimum scale scrolling down over the image still scrolls the page
+
+**Common use cases:**
+
+- Product photos in a catalog
+- Plans, maps and document scans
+- The slide of a full-screen gallery
+
+<Source
+    code={`
+<template>
+  <ImageZoom image="/photo.jpg" alt="Mountain lake" v-model:zoom="zoom"/>
+</template>
+  `}
+    language="html"
+/>
+
+> ImageZoom lets a person look at the details of one image without leaving the page.

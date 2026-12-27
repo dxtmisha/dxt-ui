@@ -1,0 +1,63 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ImageZoom from './D1ImageZoom.stories'
+import {ImageZoomWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ImageZoom}/>
+<StorybookMain
+    name={ImageZoomWikiStorybook.getName()}
+    description={ImageZoomWikiStorybook.getDescription()}
+    story={ImageZoom.ImageZoom}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<Story of={ImageZoom.ImageZoom}/>
+<Controls />
+
+<StorybookDescriptions componentName={'ImageZoom'} type={'imageZoom'}/>
+
+<StorybookDescriptions componentName={'ImageZoom'} type={'vModel'}/>
+<Canvas of={ImageZoom.ImageZoomVModel}/>
+
+<StorybookDescriptions componentName={'ImageZoom'} type={'limits'}/>
+<Canvas of={ImageZoom.ImageZoomLimits}/>
+
+<StorybookDescriptions componentName={'ImageZoom'} type={'gestures'}/>
+<Canvas of={ImageZoom.ImageZoomGestures}/>
+
+<StorybookDescriptions componentName={'ImageZoom'} type={'disabled'}/>
+<Canvas of={ImageZoom.ImageZoomDisabled}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'ImageZoom'} type={'event.zoom'}/>
+<Canvas of={ImageZoom.ImageZoomEventZoom}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'ImageZoom'} type={'expose'}/>
+<Canvas of={ImageZoom.ImageZoomExposeApi}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'ImageZoom'} type={'slots'}/>
+<Canvas of={ImageZoom.ImageZoomSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

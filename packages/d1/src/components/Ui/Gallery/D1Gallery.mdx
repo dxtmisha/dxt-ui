@@ -1,0 +1,66 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Gallery from './D1Gallery.stories'
+import {GalleryWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Gallery}/>
+<StorybookMain
+    name={GalleryWikiStorybook.getName()}
+    description={GalleryWikiStorybook.getDescription()}
+    story={Gallery.Gallery}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<Story of={Gallery.Gallery}/>
+<Controls />
+
+<StorybookDescriptions componentName={'Gallery'} type={'gallery'}/>
+
+<StorybookDescriptions componentName={'Gallery'} type={'vModelSelected'}/>
+<Canvas of={Gallery.GalleryVModel}/>
+
+<StorybookDescriptions componentName={'Gallery'} type={'loop'}/>
+<Canvas of={Gallery.GalleryLoop}/>
+
+<StorybookDescriptions componentName={'Gallery'} type={'minimal'}/>
+<Canvas of={Gallery.GalleryMinimal}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Gallery'} type={'event.change'}/>
+<Canvas of={Gallery.GalleryEventChange}/>
+
+<StorybookDescriptions componentName={'Gallery'} type={'event.window'}/>
+<Canvas of={Gallery.GalleryEventWindow}/>
+
+<StorybookDescriptions componentName={'Gallery'} type={'event.zoom'}/>
+<Canvas of={Gallery.GalleryEventZoom}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'Gallery'} type={'expose'}/>
+<Canvas of={Gallery.GalleryExposeApi}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Gallery'} type={'slots'}/>
+<Canvas of={Gallery.GallerySlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

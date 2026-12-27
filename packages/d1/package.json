@@ -673,6 +673,18 @@
     "./D1MotionScroll": {
       "types": "./dist/library/D1MotionScroll.d.ts",
       "default": "./dist/library/D1MotionScroll.js"
+    },
+    "./D1ImageZoom": {
+      "types": "./dist/library/D1ImageZoom.d.ts",
+      "default": "./dist/library/D1ImageZoom.js"
+    },
+    "./D1GalleryThumbnails": {
+      "types": "./dist/library/D1GalleryThumbnails.d.ts",
+      "default": "./dist/library/D1GalleryThumbnails.js"
+    },
+    "./D1Gallery": {
+      "types": "./dist/library/D1Gallery.d.ts",
+      "default": "./dist/library/D1Gallery.js"
     }
   },
   "buildOptions": {

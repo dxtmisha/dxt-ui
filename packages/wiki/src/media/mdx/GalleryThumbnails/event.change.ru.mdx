@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Вызывается, когда меняется выбранное изображение.
+
+**Параметры:**
+
+- `selected: number` — номер изображения, начиная с 1
+- `item: GalleryThumbnailsItem | undefined` — данные изображения
+
+<Source
+    code={`
+<GalleryThumbnails :list="pictures" @change="(selected, item) => console.log(selected, item?.alt)"/>
+  `}
+    language="html"
+/>
