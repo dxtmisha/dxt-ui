@@ -16,6 +16,8 @@ function getAbsolutePath(value: string): any {
 
 const config: StorybookConfig = {
   stories: [
+    '../../maps/src/**/*.mdx',
+    '../../maps/src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../../ai/src/**/*.mdx',
     '../../ai/src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../../config/src/**/*.mdx',

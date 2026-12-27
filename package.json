@@ -45,6 +45,8 @@
     "postinstall": "npm run prompt"
   },
   "files": [
+    "packages/maps/dist",
+    "packages/maps/package.json",
     "packages/ai/dist",
     "packages/ai/package.json",
     "packages/config/dist",
@@ -68,6 +70,10 @@
     "LICENSE"
   ],
   "exports": {
+    "./maps": {
+      "import": "./dist/maps.js",
+      "types": "./dist/maps.d.ts"
+    },
     "./ai": {
       "import": "./dist/ai.js",
       "types": "./dist/ai.d.ts"
@@ -198,6 +204,7 @@
     "@dxtmisha/figma-ref": ">=0.1.5",
     "@dxtmisha/functional": ">=2.8.0",
     "@dxtmisha/functional-basic": ">=2.6.0",
+    "@dxtmisha/maps": "workspace:*",
     "@dxtmisha/mcp": ">=0.1.6",
     "@dxtmisha/media": ">=1.2.0",
     "@dxtmisha/nitro-basic": ">=0.1.28",
@@ -228,6 +235,7 @@
     "@figma/plugin-typings": "^1.143.0",
     "@google-cloud/storage": "^9.1.0",
     "@google/genai": "^3.12.0",
+    "@googlemaps/js-api-loader": "^2.1.3",
     "@mdx-js/rollup": "^3.1.1",
     "@microsoft/api-extractor": "^7.61.1",
     "@modelcontextprotocol/sdk": "^1.32.3",
@@ -237,6 +245,7 @@
     "@storybook/addon-vitest": "^11.0.7",
     "@storybook/vue3-vite": "^11.0.7",
     "@stylistic/eslint-plugin": "^6.1.0",
+    "@types/google.maps": "^3.67.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
