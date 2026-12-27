@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { useTranslateRef } from '@dxtmisha/functional'
 
-import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
-import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
+import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
+import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 
@@ -13,7 +13,7 @@ defineOptions({
   name: 'CmsPasswordResetFormChannel'
 })
 
-const { passwordResetFormLoading } = useCmsPasswordResetForm()
+const { passwordResetLoading } = useCmsPasswordReset()
 
 const {
   passwordResetFormChannel,
@@ -32,12 +32,12 @@ const channelList = computed(() => [
   {
     label: translate.value['cms-password_reset-channel_email'],
     value: CmsPasswordResetChannel.email,
-    disabled: passwordResetFormLoading.value
+    disabled: passwordResetLoading.value
   },
   {
     label: translate.value['cms-password_reset-channel_sms'],
     value: CmsPasswordResetChannel.sms,
-    disabled: passwordResetFormLoading.value
+    disabled: passwordResetLoading.value
   }
 ])
 </script>

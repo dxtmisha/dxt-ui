@@ -28,6 +28,7 @@ export const defaults: Record<never, never> = {
   iconPrevious: 'chevron_left',
   iconNext: 'chevron_right',
   iconChevron: 'arrow_drop_down',
+  iconToday: 'today',
   ...{
     // :default [!] System label / Системная метка
     // :default [!] System label / Системная метка

@@ -45,6 +45,32 @@ export class TimePickerValue {
   }
 
   /**
+   * Formats parts into the localized text shown to the user.
+   *
+   * Форматирует части в локализованный текст для пользователя.
+   * @param parts time parts / части времени
+   * @param locale BCP 47 locale / локаль BCP 47
+   * @param is24 whether the 24-hour format is used / используется ли 24-часовой формат
+   * @param withSeconds whether to include seconds / добавлять ли секунды
+   * @returns localized time / локализованное время
+   */
+  static format(
+    parts: TimePickerParts,
+    locale: string,
+    is24: boolean,
+    withSeconds?: boolean
+  ): string {
+    const date = new Date(2000, 0, 1, parts.hour, parts.minute, parts.second)
+
+    return new GeoIntl(locale).date(date, withSeconds ? 'time' : 'hour-minute', {
+      hour: '2-digit',
+      minute: '2-digit',
+      ...(withSeconds ? { second: '2-digit' } : {}),
+      hour12: !is24
+    })
+  }
+
+  /**
    * Pads a time unit to two digits.
    *
    * Дополняет единицу времени до двух цифр.

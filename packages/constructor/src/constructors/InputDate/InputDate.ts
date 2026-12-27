@@ -7,6 +7,7 @@ import {
   type DesignName
 } from '@dxtmisha/functional'
 
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { FieldAttributesInclude } from '../../classes/Field/FieldAttributesInclude'
 import { FieldChangeInclude } from '../../classes/Field/FieldChangeInclude'
 import { FieldCodeInclude } from '../../classes/Field/FieldCodeInclude'
@@ -15,7 +16,7 @@ import { FieldEventInclude } from '../../classes/Field/FieldEventInclude'
 import { FieldFormInclude } from '../../classes/Field/FieldFormInclude'
 import { FieldValidationInclude } from '../../classes/Field/FieldValidationInclude'
 import { FieldValueInclude } from '../../classes/Field/FieldValueInclude'
-import { TextInclude } from '../../classes/TextInclude'
+import type { AriaList } from '../../types/ariaTypes'
 import type { CalendarValue } from '../Calendar'
 import { DatePickerInclude } from '../DatePicker'
 import { FieldInclude } from '../Field'
@@ -50,8 +51,6 @@ export type InputDateConstructors = {
   field: typeof FieldInclude
   /** Form registration helper constructor / Конструктор регистрации в форме */
   form: typeof FieldFormInclude
-  /** Text localization constructor / Конструктор локализации текста */
-  text: typeof TextInclude
   /** Field validation helper constructor / Конструктор валидации поля */
   validation: typeof FieldValidationInclude
   /** Field value helper constructor / Конструктор значения поля */
@@ -152,10 +151,6 @@ export class InputDate extends DesignLogicAbstract<
         () => this.focus()
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
     validation: {
       item: FieldValidationInclude,
       parameters: () => [
@@ -182,12 +177,16 @@ export class InputDate extends DesignLogicAbstract<
     window: {
       item: WindowInclude,
       parameters: () => [
-        this.props,
+        () => ({
+          ...this.props,
+          disabled: Boolean(this.props.disabled || this.props.readonly),
+          autoClose: false
+        }),
         this.naming,
         this.components,
         () => ({
-          disabled: Boolean(this.props.disabled || this.props.readonly),
-          autoClose: false
+          adaptive: 'menuWindow',
+          width: 'auto'
         }),
         undefined,
         this.emits
@@ -232,17 +231,13 @@ export class InputDate extends DesignLogicAbstract<
   }
 
   /**
-   * Resolves the trailing calendar icon unless disabled or explicitly replaced.
+   * ARIA attributes for the date input trigger.
    *
-   * Возвращает замыкающую иконку календаря, если поле активно.
-   * @returns icon value or undefined / значение иконки или undefined
+   * ARIA-атрибуты для поля-триггера выбора даты.
+   * @returns ARIA attributes map / карта ARIA-атрибутов
    */
-  protected get iconTrailing(): IconValue | undefined {
-    if (!this.props.disabled) {
-      return this.props.iconTrailing ?? this.props.iconCalendar
-    }
-
-    return undefined
+  get aria(): AriaList {
+    return AriaStaticInclude.haspopup('dialog')
   }
 
   /**
@@ -255,14 +250,13 @@ export class InputDate extends DesignLogicAbstract<
   }
 
   /**
-   * Toggles the popup Window open state.
+   * Closes the popup window and emits cancel when user dismisses the picker.
    *
-   * Переключает состояние открытия всплывающего окна.
+   * Закрывает окно и отправляет событие cancel при отмене выбора.
    */
-  toggleWindow(): void {
-    if (!this.props.disabled && !this.props.readonly) {
-      this.i('window').getElement()?.toggle()
-    }
+  readonly onCancel = (): void => {
+    this.emits?.('cancel')
+    this.i('window').getElement()?.toClose()
   }
 
   /**
@@ -281,12 +275,27 @@ export class InputDate extends DesignLogicAbstract<
   }
 
   /**
-   * Closes the popup window and emits cancel when user dismisses the picker.
+   * Toggles the popup Window open state.
    *
-   * Закрывает окно и отправляет событие cancel при отмене выбора.
+   * Переключает состояние открытия всплывающего окна.
    */
-  readonly onCancel = (): void => {
-    this.emits?.('cancel')
-    this.i('window').getElement()?.toClose()
+  toggleWindow(): void {
+    if (!this.props.disabled && !this.props.readonly) {
+      this.i('window').getElement()?.toggle()
+    }
+  }
+
+  /**
+   * Resolves the trailing calendar icon unless disabled or explicitly replaced.
+   *
+   * Возвращает замыкающую иконку календаря, если поле активно.
+   * @returns icon value or undefined / значение иконки или undefined
+   */
+  protected get iconTrailing(): IconValue | undefined {
+    if (!this.props.disabled) {
+      return this.props.iconTrailing ?? this.props.iconCalendar
+    }
+
+    return undefined
   }
 }

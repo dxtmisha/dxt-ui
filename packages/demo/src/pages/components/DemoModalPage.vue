@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -116,7 +115,6 @@ const statusValue = computed<string>(() => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Modal">
     <D1Section description="Simplified wrapper over a Window component for creating centered modal dialogs with integrated Bars and Actions.">
       <D1Group label="Basic Usage, Slots, Bars & Actions">

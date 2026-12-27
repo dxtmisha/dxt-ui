@@ -7,7 +7,6 @@ import type { CarouselItemProps } from '@dxtmisha/d1/D1CarouselItem'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const snapModes: NonNullable<CarouselItemProps['snap']>[] = ['start', 'center', 'end', 'none']
@@ -93,7 +92,6 @@ const toggleExposeSelected = async (): Promise<void> => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="CarouselItem">
     <D1Section description="An individual slide item component for carousels, sliders, and walkthrough viewports with image, snap alignment, and accessibility support.">
       <D1Group label="Basic & Selection States (Scoped Default Slot)">

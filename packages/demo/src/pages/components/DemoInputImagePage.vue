@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const demoImage1 = `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -53,7 +52,6 @@ const handleReadExposed = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="InputImage">
     <D1Section description="Composite image input component with drag-and-drop upload, automated resizing, and interactive cropping">
       <D1Group label="Basic (Interactive v-model)">

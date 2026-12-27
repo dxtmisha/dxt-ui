@@ -81,6 +81,7 @@ export class TextIncludeInstance {
     startDate: 'Start date',
     symbol: 'Symbol [index]',
     thumbnails: 'Thumbnails',
+    today: 'Today',
     uploadSuccess: 'File uploaded successfully',
     zoomArea: 'Zoomable image',
     zoomIn: 'Zoom in',

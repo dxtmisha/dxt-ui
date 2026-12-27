@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -108,7 +107,6 @@ const handleFormReset = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack />
   <D1Page label="Select">
     <D1Section class="demo-select-page" description="Complete select dropdown control combining Field, Menu, SelectValue and Input for sophisticated selection interface">
       <D1Group label="Basic Modes (Standard, Search, Filter, EditValue, Arrow, Selection Style)">

@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paragraphs = [
@@ -105,7 +104,6 @@ const scrollToBottom = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Scrollbar">
     <D1Section description="Custom scrollbar component with dynamic boundary dividers, scroll position tracking, and native engine fallback">
       <D1Group label="Basic Usage">

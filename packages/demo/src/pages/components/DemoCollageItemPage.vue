@@ -10,7 +10,6 @@ import { image1, image2 } from '@dxtmisha/wiki/media'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface SpanShowcaseItem {
@@ -143,7 +142,6 @@ const onInspectExpose = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="CollageItem">
     <D1Section class="demo-collage-item-page" description="A composite media item component for collages, galleries, and Bento grids with image cropping, checkmark indicator, and caption bar">
       <D1Group label="Bento Spans & Bar Positions">

@@ -8,7 +8,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -101,7 +100,6 @@ const readExposeIds = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="TabsNavigation">
     <D1Section description="Component for managing navigation between tabs. Supports horizontal scrolling, selection management, and focus.">
       <D1Group label="Basic, Divider, Disabled State & v-model:selected">

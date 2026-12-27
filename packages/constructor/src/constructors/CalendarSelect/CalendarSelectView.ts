@@ -171,6 +171,52 @@ export class CalendarSelectView extends DesignLifecycleAbstract {
     return nextMonthPrefix <= maxDate.slice(0, 7)
   }
 
+  /** Canonical ISO date representing today (SSR-safe) / Каноническая дата ISO для сегодняшнего дня (SSR-безопасно) */
+  get todayDate(): CalendarDateString | undefined {
+    const explicitToday = CalendarDate.normalize(this.props.today)
+
+    if (explicitToday) {
+      return explicitToday
+    }
+
+    if (this.isMounted && !this.isMounted.value) {
+      return undefined
+    }
+
+    return new Datetime(undefined, 'date', this.locale).standard()
+  }
+
+  /** Whether jumping to today's month is allowed by min/max bounds / Разрешён ли переход на текущий месяц ограничениями min/max */
+  get canGoToday(): boolean {
+    const today = this.todayDate
+
+    if (!today) {
+      return true
+    }
+
+    const todayPrefix = today.slice(0, 7)
+    const minDate = this.minDate
+
+    if (minDate && todayPrefix < minDate.slice(0, 7)) {
+      return false
+    }
+
+    const maxDate = this.maxDate
+
+    if (maxDate && todayPrefix > maxDate.slice(0, 7)) {
+      return false
+    }
+
+    return true
+  }
+
+  /** Whether the currently displayed month matches today's month / Совпадает ли отображаемый месяц с текущим месяцем */
+  get isTodayMonth(): boolean {
+    const today = this.todayDate
+
+    return Boolean(today && this.activeViewDate.value.slice(0, 7) === today.slice(0, 7))
+  }
+
   /**
    * Builds the current view event payload.
    *

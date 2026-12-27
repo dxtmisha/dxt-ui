@@ -3,7 +3,6 @@ import { ref } from 'vue'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const isSelected = ref<boolean>(false)
@@ -26,7 +25,6 @@ const stickyRows = [
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="TableFlexItem">
     <D1Section description="Flexbox-based table cell component representing a semantic div[role=&quot;cell&quot;] layout item">
       <D1Group label="Basic Usage, Labels, Descriptions & Metadata">

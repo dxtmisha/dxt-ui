@@ -5,7 +5,6 @@ import { chartCompactData } from '../../media/chart/chartDemoData'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const sampleItems: readonly ChartLegendItem[] = [
@@ -40,7 +39,6 @@ const resetSelection = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ChartLegend">
     <D1Section description="Accessible series legend list with native keyboard-operable buttons, palettes, variants, custom item slot, and select event">
       <D1Group label="Baseline & Interactive Select Event">

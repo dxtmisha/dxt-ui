@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: NonNullable<SwitchProps['palette']>[] = [
@@ -175,7 +174,6 @@ const handleFormReset = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Switch">
     <D1Section description="Interactive toggle switch component for binary on/off state selection with WAI-ARIA switch semantics.">
       <D1Group label="Basic & v-model Controls">

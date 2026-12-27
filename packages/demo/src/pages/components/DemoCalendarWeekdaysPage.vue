@@ -4,7 +4,6 @@ import type { CalendarWeekdayItem, CalendarWeekdaysExpose } from '@dxtmisha/cons
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type WeekdayFormatOption = 'narrow' | 'short' | 'long'
@@ -14,6 +13,7 @@ const selectedLocale = ref<string>('en-GB')
 const selectedFormat = ref<WeekdayFormatOption>('short')
 const selectedFirstDay = ref<0 | 1 | 2 | 3 | 4 | 5 | 6>(1)
 const isSkeleton = ref(false)
+const isCardSkeleton = ref(true)
 const isRtl = ref(false)
 const isMounted = ref(true)
 const exposedList = ref<string>('not requested')
@@ -36,8 +36,6 @@ const inspectList = (): void => {
 
 <template>
   <D1Page label="CalendarWeekdays">
-    <DemoLinkBlack/>
-
     <D1Section label="Interactive Controls">
       <div class="demo-calendar-weekdays__controls">
         <DemoFlex>
@@ -67,16 +65,18 @@ const inspectList = (): void => {
 
     <D1Section label="1. Controlled Preview & Expose">
       <DemoBox :dir="isRtl ? 'rtl' : 'ltr'">
-        <div role="grid" aria-label="Interactive weekdays preview" class="demo-calendar-weekdays__container">
-          <D1CalendarWeekdays
-            v-if="isMounted"
-            ref="weekdaysRef"
-            :locale="selectedLocale"
-            :weekday-format="selectedFormat"
-            :first-day-of-week="selectedFirstDay"
-            :is-skeleton="isSkeleton"
-          />
-        </div>
+        <D1Skeleton :active="isSkeleton">
+          <div role="grid" aria-label="Interactive weekdays preview" class="demo-calendar-weekdays__container">
+            <D1CalendarWeekdays
+              v-if="isMounted"
+              ref="weekdaysRef"
+              :locale="selectedLocale"
+              :weekday-format="selectedFormat"
+              :first-day-of-week="selectedFirstDay"
+              is-skeleton
+            />
+          </div>
+        </D1Skeleton>
       </DemoBox>
       <DemoFlex>
         <DemoValue label="Locale" :value="selectedLocale"/>
@@ -131,8 +131,13 @@ const inspectList = (): void => {
               <D1CalendarWeekdays locale="ar-SA" weekday-format="short" :first-day-of-week="6"/>
             </div>
             <div class="demo-calendar-weekdays__item">
-              <span class="demo-calendar-weekdays__label">Skeleton (isSkeleton)</span>
-              <D1CalendarWeekdays locale="en-GB" weekday-format="short" is-skeleton/>
+              <DemoFlex>
+                <span class="demo-calendar-weekdays__label">Skeleton (D1Skeleton :active)</span>
+                <D1Button :label="isCardSkeleton ? 'Disable' : 'Enable'" size="xs" outline @click="isCardSkeleton = !isCardSkeleton"/>
+              </DemoFlex>
+              <D1Skeleton :active="isCardSkeleton">
+                <D1CalendarWeekdays locale="en-GB" weekday-format="short" is-skeleton/>
+              </D1Skeleton>
             </div>
             <div class="demo-calendar-weekdays__narrow">
               <span class="demo-calendar-weekdays__label">Narrow container (220px)</span>

@@ -73,9 +73,9 @@ export class TimePickerDesign<
   }
 
   /**
-   * Renders the header with the title and the input mode toggle.
+   * Renders the header with the title, the chosen time and the input mode toggle.
    *
-   * Рендерит заголовок с названием и переключателем режима ввода.
+   * Рендерит заголовок с названием, выбранным временем и переключателем режима ввода.
    * @returns array with the header VNode or empty array / массив с VNode заголовка или пустой массив
    */
   readonly renderHeader = (): VNode[] => {
@@ -91,12 +91,26 @@ export class TimePickerDesign<
       return [h('div', { class: this.classes?.value.header }, slotContent)]
     }
 
+    const text = this.item.i('text')
+    const formattedValue = display.formattedValue.value
     const children: VNode[] = [
-      h('div', { class: this.classes?.value.headerTitle }, display.title)
+      h(
+        'div',
+        { class: this.classes?.value.headerInfo },
+        [
+          h('div', { class: this.classes?.value.headerTitle }, display.title),
+          h('div', { class: this.classes?.value.headerValue }, [
+            h(
+              'span',
+              { class: formattedValue ? undefined : this.classes?.value.headerPlaceholder },
+              formattedValue ?? text.selectTime
+            )
+          ])
+        ]
+      )
     ]
 
     if (this.props.allowInput !== false) {
-      const text = this.item.i('text')
       const isInput = state.mode === 'input'
 
       children.push(
@@ -393,7 +407,10 @@ export class TimePickerDesign<
         // :classes [!] System label / Системная метка
         bars: this.naming.getSubClass('bars'),
         header: this.naming.getSubClass('header'),
+        headerInfo: this.naming.getSubClass('headerInfo'),
         headerTitle: this.naming.getSubClass('headerTitle'),
+        headerValue: this.naming.getSubClass('headerValue'),
+        headerPlaceholder: this.naming.getSubClass('headerPlaceholder'),
         headerAction: this.naming.getSubClass('headerAction'),
         content: this.naming.getSubClass('content'),
         selector: this.naming.getSubClass('selector'),

@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import type { RippleExpose } from '@dxtmisha/constructor/Ripple'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const isDisabled = ref<boolean>(false)
@@ -68,7 +67,6 @@ const triggerHiddenProgrammatic = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Ripple">
     <D1Section description="Component for creating an animated ripple wave effect on user touch and click interactions.">
       <D1Group label="Basic Usage">

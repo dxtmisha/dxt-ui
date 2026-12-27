@@ -4,7 +4,6 @@ import type { NumberOrString } from '@dxtmisha/functional'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const reactiveValue = ref<NumberOrString>(123456.78)
@@ -57,7 +56,6 @@ const toggleCurrencyUnitMode = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="FormattedNumber" class="demo-formatted-number-page">
     <D1Section description="Inline formatted text component for displaying numbers, currencies, and units of measurement">
       <D1Group label="Basic Numbers (number & string)">

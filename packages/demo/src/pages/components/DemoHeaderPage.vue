@@ -5,7 +5,6 @@ import type { HeaderProps } from '@dxtmisha/d1/D1Header'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { setTitle } = useMeta()
@@ -23,7 +22,6 @@ const tags: Array<NonNullable<HeaderProps['tag']>> = ['h1', 'h2', 'h3', 'h4', 'h
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Header">
     <D1Section class="demo-header-page" description="Component for displaying semantic section headers with icons, captions, and trailing content">
       <D1Group label="Heading Tags (h1 - h6)">

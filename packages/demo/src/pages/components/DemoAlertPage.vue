@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -66,7 +65,6 @@ const onRestoreDismissible = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack />
   <D1Page label="Alert">
     <D1Section description="An alert component for displaying contextual messages, notifications, or status updates.">
       <D1Group label="Basic">

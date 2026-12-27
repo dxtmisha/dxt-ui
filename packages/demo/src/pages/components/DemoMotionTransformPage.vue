@@ -4,7 +4,6 @@ import type { MotionTransformEmitOptions, MotionTransformExpose } from '@dxtmish
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
@@ -53,7 +52,6 @@ const statusValue = computed<string>(() => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Motion Transform">
     <D1Section description="Low-level motion system that manages element transforms, state transitions, and interaction events for contextual UI like windows and menus">
       <D1Group label="Basic Transformation">

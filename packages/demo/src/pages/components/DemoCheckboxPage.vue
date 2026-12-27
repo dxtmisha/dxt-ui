@@ -7,7 +7,6 @@ import type { CheckboxProps } from '@dxtmisha/d1/D1Checkbox'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: NonNullable<CheckboxProps['palette']>[] = [
@@ -190,7 +189,6 @@ const resetD1Form = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Checkbox">
     <D1Section description="Interactive checkbox component for binary or indeterminate state selection">
       <D1Group label="Basic & v-model Controls">

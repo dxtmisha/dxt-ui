@@ -49,7 +49,7 @@
       @include ui.outlineOpacity(#{var(--d1-sys-opacity-border)});
       
       outline-width: var(--d1-ref-spacing-1);
-      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
       
       &::after {
         content: ' ';

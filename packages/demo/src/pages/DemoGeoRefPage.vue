@@ -2,7 +2,6 @@
 import { useMeta } from '@dxtmisha/functional'
 import { useDemoGeoRef } from '../composables/useDemoGeoRef'
 
-import DemoLinkBlack from '../components/DemoLinkBlack.vue'
 import DemoFlex from '../components/DemoFlex.vue'
 import DemoValue from '../components/DemoValue.vue'
 
@@ -33,7 +32,6 @@ setTitle('Geo')
 </script>
 
 <template>
-  <DemoLinkBlack />
   <div class="demo-geo-ref-page">
     <D1Page label="Geo Management">
       <D1Section description="Interactive demonstration of reactive locale, formatting, and calendar state with GeoRef">

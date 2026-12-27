@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -158,7 +157,6 @@ const handleWindowEvent = (options: WindowEmitOptions): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Dialog">
     <D1Section class="demo-dialog-page" description="Modal dialog component for displaying alerts, confirmations, and informational messages with icon and action buttons">
       <D1Group label="Basic Usage">

@@ -22,7 +22,6 @@ import { translateList } from '../../../../cms/src/media/translate/translate'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoCmsPasswordResetStepScope from '../../components/DemoCmsPasswordResetStepScope.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 defineOptions({
@@ -150,7 +149,6 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="CmsPasswordResetForm">
     <D1Section description="Interactive visual testing page for @dxtmisha/cms CmsPasswordResetForm with full ApiResponseEmulator scenarios and step subcomponents">
       <D1Group label="Default Password Reset Form">
@@ -311,7 +309,7 @@ onUnmounted(() => {
               <DemoBox data-testid="cms-password-reset-step-confirm-default">
                 <DemoCmsPasswordResetStepScope step="confirm">
                   <D1Form @submit.prevent="logSubcomponentEvent('confirm:submit')">
-                    <CmsPasswordResetFormStepConfirm @success="logSubcomponentEvent('confirm:success')"/>
+                    <CmsPasswordResetFormStepConfirm/>
                   </D1Form>
                 </DemoCmsPasswordResetStepScope>
               </DemoBox>
@@ -324,7 +322,7 @@ onUnmounted(() => {
             <D1GridItem base="12" md="6">
               <DemoBox data-testid="cms-password-reset-step-success-default">
                 <DemoCmsPasswordResetStepScope step="success">
-                  <CmsPasswordResetFormStepSuccess @start-over="logSubcomponentEvent('success:start-over')"/>
+                  <CmsPasswordResetFormStepSuccess/>
                 </DemoCmsPasswordResetStepScope>
               </DemoBox>
             </D1GridItem>
@@ -337,10 +335,7 @@ onUnmounted(() => {
               <DemoBox data-testid="cms-password-reset-submit-request">
                 <DemoCmsPasswordResetStepScope step="request">
                   <D1Form @submit.prevent="logSubcomponentEvent('submit-request:submit')">
-                    <CmsPasswordResetFormSubmitButton
-                      label="Send"
-                      @click="logSubcomponentEvent('submit-request:click')"
-                    />
+                    <CmsPasswordResetFormSubmitButton/>
                   </D1Form>
                 </DemoCmsPasswordResetStepScope>
               </DemoBox>
@@ -349,10 +344,7 @@ onUnmounted(() => {
               <DemoBox data-testid="cms-password-reset-submit-verify">
                 <DemoCmsPasswordResetStepScope step="verifySent">
                   <D1Form @submit.prevent="logSubcomponentEvent('submit-verify:submit')">
-                    <CmsPasswordResetFormSubmitButton
-                      label="Verify"
-                      @click="logSubcomponentEvent('submit-verify:click')"
-                    />
+                    <CmsPasswordResetFormSubmitButton/>
                   </D1Form>
                 </DemoCmsPasswordResetStepScope>
               </DemoBox>
@@ -361,10 +353,7 @@ onUnmounted(() => {
               <DemoBox data-testid="cms-password-reset-submit-confirm">
                 <DemoCmsPasswordResetStepScope step="confirm">
                   <D1Form @submit.prevent="logSubcomponentEvent('submit-confirm:submit')">
-                    <CmsPasswordResetFormSubmitButton
-                      label="Change password"
-                      @click="logSubcomponentEvent('submit-confirm:click')"
-                    />
+                    <CmsPasswordResetFormSubmitButton/>
                   </D1Form>
                 </DemoCmsPasswordResetStepScope>
               </DemoBox>

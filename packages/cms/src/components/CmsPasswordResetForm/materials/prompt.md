@@ -42,10 +42,10 @@ Everything below this line has the absolute highest priority and overrides any p
 4. **`success`**: Displays localized success alert and "Reset another password" button returning to `request`.
 
 ## State, Logic & Composable Contract
-- All reactive state, step transitions, channel switching, validation, focus management, and submission live in `src/composables/`: `useCmsPasswordResetForm.ts` (shared step, channel, and alert state) and the `Request`, `Verify`, and `Confirm` step composables.
-- Every returned member of `useCmsPasswordResetForm()` uses the `passwordResetForm` entity prefix (`isPasswordResetForm*`, `<verb>PasswordResetForm*`, `passwordResetForm*`).
+- All reactive state, step transitions, channel switching, validation, focus management, and submission live in `src/composables/useCmsPasswordResetForm/`: `useCmsPasswordResetForm.ts` (initializes all `useCmsPasswordResetForm*` providers once in the root component), the `useCmsPasswordResetForm*` composables (step, channel, values, elements, errors, and inputs) and the `Request`, `Verify`, and `Confirm` step composables; the shared loading flag is `passwordResetLoading` from `useCmsPasswordReset()`.
+- Every returned member of the `useCmsPasswordResetForm*` composables uses the `passwordResetForm` entity prefix (`isPasswordResetForm*`, `<verb>PasswordResetForm*`, `passwordResetForm*`).
 - Constants: `CMS_PASSWORD_RESET_SMS_CODE_LENGTH = 6`, `CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH = 8`.
-- Guard against duplicate submissions and mid-flight step/channel changes while `passwordResetFormLoading` is `true`.
+- Guard against duplicate submissions and mid-flight step/channel changes while `passwordResetLoading` (`useCmsPasswordReset()`) is `true`.
 - Keep entered email/phone values when switching channels or navigating Back. Clear password fields when leaving `confirm` and clear token, code, and passwords on successful reset.
 
 ## Subcomponent Decomposition (`subcomponents/`)
@@ -53,8 +53,8 @@ Everything below this line has the absolute highest priority and overrides any p
 - `subcomponents/CmsPasswordResetRequestStep.vue` — Email or phone input field with `defineExpose({ focusField })`.
 - `subcomponents/CmsPasswordResetVerifyStep.vue` — Optional anti-enumeration notice plus email token or SMS 6-digit code fields (phone field only when `phoneCodeSent` is false) with `defineExpose({ focusToken, focusPhone, focusCode })`.
 - `subcomponents/CmsPasswordResetConfirmStep.vue` — New password (min 8 chars) and confirmation password fields with `defineExpose({ focusPassword, focusPasswordConfirm })`.
-- `subcomponents/CmsPasswordResetSuccessStep.vue` — Success alert banner and "Reset another password" button emitting `start-over`.
-- `subcomponents/CmsPasswordResetSubmitButton.vue` — Submit button of the `request`, `verify`, and `confirm` steps with the label of the active step; each step renders its own links below it inside `actions-block`.
+- `subcomponents/CmsPasswordResetSuccessStep.vue` — Success alert banner and Back button that sets `passwordResetFormBack`; `CmsPasswordResetForm.vue` watches it and emits `back` without changing the step.
+- `subcomponents/CmsPasswordResetFormSubmitButton.vue` — `type="submit"` button of the `request`, `verify`, and `confirm` steps that resolves the label of the active step itself; the form `submit` event (click or Enter) is handled once in `CmsPasswordResetForm.vue` via `useCmsPasswordResetFormSubmit()`.
 - Subcomponents read shared state from the `useCmsPasswordResetForm*` composables and resolve their own strings via `useTranslateRef`; they communicate navigation via `emits`.
 
 ## Public TypeScript Contract (`types.ts` & `index.ts`)

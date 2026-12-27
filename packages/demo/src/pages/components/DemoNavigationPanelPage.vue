@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 // 1. Basic, custom keys, structure and disabled state
@@ -121,7 +120,6 @@ const isLifecycleMounted = ref<boolean>(true)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="NavigationPanel">
     <D1Section description="Left navigation panel with a full and a compact view, each with additional menus from slots">
       <D1Group label="Default, compact, custom keys, structure and disabled">

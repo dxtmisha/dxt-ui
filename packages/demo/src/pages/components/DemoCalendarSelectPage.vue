@@ -11,7 +11,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface EventLogEntry {
@@ -39,6 +38,7 @@ const allowOutsideSelection = ref(false)
 const isDisabled = ref(false)
 const isReadonly = ref(false)
 const isSkeleton = ref(false)
+const isCardSkeleton = ref(true)
 const isRtl = ref(false)
 const isMounted = ref(true)
 const lastViewEvent = ref('none')
@@ -138,8 +138,6 @@ const clearLog = (): void => {
 
 <template>
   <D1Page label="CalendarSelect">
-    <DemoLinkBlack/>
-
     <D1Section label="Interactive Controls">
       <div class="demo-calendar-select__controls">
         <DemoFlex>
@@ -207,7 +205,8 @@ const clearLog = (): void => {
 
     <D1Section label="1. Single Date with Drill-Down (Controlled)">
       <DemoBox :dir="isRtl ? 'rtl' : 'ltr'">
-        <div class="demo-calendar-select__panel">
+        <D1Skeleton :active="isSkeleton">
+          <div class="demo-calendar-select__panel">
           <D1CalendarSelect
             v-if="isMounted"
             ref="selectRef"
@@ -234,7 +233,8 @@ const clearLog = (): void => {
             @change="onChange"
             @view-change="onViewChange"
           />
-        </div>
+          </div>
+        </D1Skeleton>
       </DemoBox>
       <DemoFlex>
         <DemoValue label="Value" :value="JSON.stringify(selectedValue)"/>
@@ -365,15 +365,20 @@ const clearLog = (): void => {
         </DemoBox>
 
         <DemoBox>
-          <div class="demo-calendar-select__caption">Skeleton (isSkeleton)</div>
+          <DemoFlex>
+            <div class="demo-calendar-select__caption">Skeleton (D1Skeleton :active)</div>
+            <D1Button :label="isCardSkeleton ? 'Disable' : 'Enable'" size="xs" outline @click="isCardSkeleton = !isCardSkeleton"/>
+          </DemoFlex>
           <div class="demo-calendar-select__panel">
-            <D1CalendarSelect
-              value="2026-05-14"
-              view-date="2026-05-01"
-              today="2026-05-14"
-              is-skeleton
-              locale="en-GB"
-            />
+            <D1Skeleton :active="isCardSkeleton">
+              <D1CalendarSelect
+                value="2026-05-14"
+                view-date="2026-05-01"
+                today="2026-05-14"
+                is-skeleton
+                locale="en-GB"
+              />
+            </D1Skeleton>
           </div>
         </DemoBox>
       </div>

@@ -10,7 +10,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface DemoDynamicSlide {
@@ -235,7 +234,6 @@ const selectedEvents = ref<MotionAxisSelectedValue>('slide1')
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Motion Axis">
     <D1Section class="demo-motion-axis-page" description="A component for organizing transitions between elements (slides). Allows animating content changes along X, Y, Z axes with slide effects. Supports automatic animation direction detection, container height management, and lazy loading (DOM).">
       <D1Group label="Axis X (Horizontal Slide - Default)">

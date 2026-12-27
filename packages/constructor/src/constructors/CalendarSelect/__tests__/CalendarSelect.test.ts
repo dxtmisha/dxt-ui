@@ -128,5 +128,47 @@ describe('CalendarSelect integration', () => {
     await nextTick()
     expect(exposeRef.value?.getViewMode()).toBe('days')
     expect(exposeRef.value?.getViewDate()).toBe('2027-08-01')
+
+    // Click Today button -> returns to today's month (2026-06-01) and disables itself
+    const todayButton = root.querySelector<HTMLButtonElement>('button[aria-label="Today"]')
+    expect(todayButton).not.toBeNull()
+    expect(todayButton!.disabled).toBe(false)
+    todayButton!.click()
+    await nextTick()
+    expect(exposeRef.value?.getViewMode()).toBe('days')
+    expect(exposeRef.value?.getViewDate()).toBe('2026-06-01')
+    expect(todayButton!.disabled).toBe(true)
+  })
+
+  it('should hide the Today button when showToday is false', async () => {
+    const components = {
+      calendar: MockCalendar,
+      motionAxis: MockMotionAxis,
+      scrollbar: MockScrollbar
+    }
+
+    const SelectComponent = defineComponent({
+      props: {
+        showToday: { type: Boolean, default: false },
+        today: { type: String, default: '2026-06-15' }
+      },
+      setup(props) {
+        const design = new CalendarSelectDesign('d.calendarSelect', props, { components })
+        return design.render()
+      }
+    })
+
+    root = document.createElement('div')
+    document.body.appendChild(root)
+
+    app = createApp(defineComponent({
+      setup() {
+        return () => h(SelectComponent)
+      }
+    }))
+    app.mount(root)
+    await nextTick()
+
+    expect(root.querySelector('button[aria-label="Today"]')).toBeNull()
   })
 })

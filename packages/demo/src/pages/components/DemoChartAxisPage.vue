@@ -10,7 +10,6 @@ import { chartCompactData } from '../../media/chart/chartDemoData'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const axisOptions: readonly ChartAxisDirection[] = ['x', 'y']
@@ -82,7 +81,6 @@ watch(activeState, updateMetrics, { immediate: true, deep: true })
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ChartAxis">
     <D1Section description="Positioned horizontal and vertical axis tick labels with localized formatting, compact labels, priority flags, and Chart context inheritance">
       <D1Group label="Axis Orientation">

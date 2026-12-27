@@ -11,10 +11,12 @@ type ResizeObserverCallbackMock = (entries: ResizeObserverEntry[]) => void
 describe('CalendarMultipleLayout', () => {
   let resizeCallback: ResizeObserverCallbackMock | undefined
   let disconnectSpy: ReturnType<typeof vi.fn<() => void>>
+  let layoutToken = ''
 
   beforeEach(() => {
     resizeCallback = undefined
     disconnectSpy = vi.fn<() => void>()
+    layoutToken = ''
     vi.stubGlobal('ResizeObserver', class MockResizeObserver {
       constructor(callback: ResizeObserverCallbackMock) {
         resizeCallback = callback
@@ -26,21 +28,22 @@ describe('CalendarMultipleLayout', () => {
         disconnectSpy()
       }
     })
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((() => ({
+      getPropertyValue: (property: string) => property === '--sys-calendar-layout' ? layoutToken : ''
+    })) as unknown as typeof window.getComputedStyle)
   })
 
   afterEach(() => {
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
 
-  it('should respond to ResizeObserver width changes in auto mode and respect explicit overrides', () => {
+  it('should read --sys-calendar-layout from computed styles on resize and respect explicit adaptive overrides', () => {
     const scope = effectScope()
     const emits = vi.fn()
     const element = ref<HTMLDivElement | undefined>(document.createElement('div'))
-    Object.defineProperty(element.value!, 'clientWidth', { configurable: true, value: 800 })
 
     const props = reactive<CalendarMultipleProps>({
-      layout: 'auto',
-      desktopBreakpoint: 640,
       ssrLayout: 'desktop'
     })
 
@@ -49,12 +52,16 @@ describe('CalendarMultipleLayout', () => {
 
     expect(layout.resolvedLayout).toBe('desktop')
 
-    resizeCallback?.([{ contentRect: { width: 420 } } as ResizeObserverEntry])
+    layoutToken = `'--MOBILE--'`
+    resizeCallback?.([] as ResizeObserverEntry[])
     expect(layout.resolvedLayout).toBe('mobile')
     expect(emits).toHaveBeenCalledWith('layoutChange', 'mobile')
 
-    props.layout = 'desktop'
+    props.adaptive = 'desktop'
     expect(layout.resolvedLayout).toBe('desktop')
+
+    props.adaptive = 'mobileAlways'
+    expect(layout.resolvedLayout).toBe('mobile')
 
     layout.onUnmounted()
     expect(disconnectSpy).toHaveBeenCalled()

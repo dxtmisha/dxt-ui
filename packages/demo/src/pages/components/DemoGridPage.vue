@@ -4,7 +4,6 @@ import type { GridProps } from '@dxtmisha/d1/D1Grid'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type ColumnCount = 2 | 4 | 6 | 12
@@ -30,7 +29,6 @@ const threeColumnItems: readonly number[] = [1, 2, 3]
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Grid">
     <D1Section class="demo-grid-page" description="Layout component for creating CSS Grid structures with configurable columns and item alignment">
       <D1Group label="Basic 12-Column Grid (D1GridItem Spans)">

@@ -6,7 +6,6 @@ import type { CarouselPaginationProps } from '@dxtmisha/d1/D1CarouselPagination'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paginationTypes: NonNullable<CarouselPaginationProps['type']>[] = [
@@ -120,7 +119,6 @@ const invokeSet = async (targetIndex: number): Promise<void> => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="CarouselPagination">
     <D1Section description="Navigation indicator and progress component for carousels, sliders, and multi-step viewports.">
       <D1Group label="Types (All 5: Bullet, Dot, Line, Fraction, Progressbar)">

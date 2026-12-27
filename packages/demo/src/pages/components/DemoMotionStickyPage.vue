@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type MotionStickyTagOption = 'div' | 'header' | 'section'
@@ -124,7 +123,6 @@ const toggleEventsScroll = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="MotionSticky">
     <D1Section class="demo-motion-sticky-page" description="A component for sticky element positioning that automatically applies CSS classes and emits status events.">
       <D1Group label="Basic Sticky Header">

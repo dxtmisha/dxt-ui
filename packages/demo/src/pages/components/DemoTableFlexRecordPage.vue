@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -107,7 +106,6 @@ const resetSort = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="TableFlexRecord">
     <D1Section description="Flexbox-based table row component rendering div[role=&quot;row&quot;] with lazy viewport virtualization and header/footer slot orchestration">
       <D1Group label="Basic Rows (role='row', columns, index, tableItemAttrs & tableItemColumnAttrs)">

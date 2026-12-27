@@ -6,7 +6,6 @@ import type { ContainerProps } from '@dxtmisha/d1/D1Container'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const aligns: readonly NonNullable<ContainerProps['align']>[] = [
@@ -34,7 +33,6 @@ const inspectElement = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Container">
     <D1Section class="demo-container-page" description="A lightweight layout container for centering and constraining content width with configurable horizontal alignment and area context propagation.">
       <D1Group label="Basic Usage (Default Center Alignment)">

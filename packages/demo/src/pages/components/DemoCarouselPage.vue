@@ -11,7 +11,6 @@ import type { CarouselProps } from '@dxtmisha/d1/D1Carousel'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const createSlides = (count: number, prefix: string = 'Slide', seedOffset: number = 0): CarouselItemListItem[] => {
@@ -244,7 +243,6 @@ const alignHeights = [96, 170, 124]
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Carousel">
     <D1Section description="Single-slide carousel powered by native CSS Scroll Snap with navigation arrows, pagination, autoplay, desktop drag, keyboard controls, and WAI-ARIA semantics.">
       <!-- 1. Basic & v-model:selected -->

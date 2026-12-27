@@ -12,11 +12,22 @@
   "~range": {
     "_default": true
   },
-  "~layout": {
-    "_class": false,
-    "auto": {},
-    "desktop": {},
-    "mobile": {},
-    "_default": "auto"
+  "~adaptive": {
+    "~desktop": {
+      "=sys-calendar-layout": "'--DESKTOP--'"
+    },
+    "~mobileAlways": {
+      "=sys-calendar-layout": "'--MOBILE--'"
+    },
+    "group|mobile": {
+      "link|adaptive-mobile": "{??adaptive.mobileAlways}",
+      "_type": "media-max-group"
+    }
+  },
+  "container": {
+    "group|mobile": {
+      "link|adaptive-mobile": "{??adaptive.mobileAlways}",
+      "_type": "container-max-group"
+    }
   }
 }

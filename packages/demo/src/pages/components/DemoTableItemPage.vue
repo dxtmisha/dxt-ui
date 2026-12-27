@@ -3,7 +3,6 @@ import { ref } from 'vue'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const isSelectedState = ref<boolean>(true)
@@ -20,7 +19,6 @@ const boundaryUnbroken = 'SuperLongUnbrokenIdentifierWithoutAnySpaces_0123456789
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page class="demo-table-item-page" label="TableItem">
     <D1Section description="Baseline table cell component representing a td element">
       <D1Group label="Basic Usage & Data Formats">

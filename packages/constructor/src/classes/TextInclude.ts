@@ -418,6 +418,11 @@ export class TextInclude {
     return this.get('textThumbnails')
   }
 
+  /** Today text / Текст "сегодня" */
+  get today(): string | undefined {
+    return this.get('textToday')
+  }
+
   /** Upload success text / Текст успешной загрузки */
   get uploadSuccess(): string | undefined {
     return this.get('textUploadSuccess')

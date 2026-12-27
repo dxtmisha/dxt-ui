@@ -86,53 +86,122 @@ export class CalendarSelectDesign<
       return h('div', { class: this.classes?.value.header }, slotContent)
     }
 
-    const text = this.item.i('text')
-    const viewMode = view.activeViewMode
-    const isDays = viewMode === 'days'
-    const disabled = Boolean(this.props.disabled)
+    return h(
+      'div',
+      { class: this.classes?.value.header },
+      [
+        this.renderTitle(),
+        this.renderControls()
+      ]
+    )
+  }
 
-    const titleButton = this.renderButton({
+  /**
+   * Renders the month/year drill-down title button in the header.
+   *
+   * Рендерит кнопку заголовка с переключением режима выбора месяца и года.
+   * @returns title button VNode / VNode кнопки заголовка
+   */
+  readonly renderTitle = (): VNode => {
+    const view = this.item.i('view')
+    const text = this.item.i('text')
+    const isDays = view.activeViewMode === 'days'
+
+    return this.renderButton({
       'key': 'title',
       'class': this.classes?.value.title,
       'label': view.headerLabel.value,
       'iconTrailing': this.props.iconChevron,
       'iconTurn': !isDays,
-      disabled,
+      'disabled': Boolean(this.props.disabled),
       'aria-expanded': isDays ? 'false' : 'true',
       'aria-label': isDays ? text.selectYear : text.calendar,
       'onClick': () => view.toggleViewMode()
     }, 'title')
+  }
 
-    const previousButton = this.renderButton({
-      'key': 'previous',
-      'icon': this.props.iconPrevious,
-      'iconDir': true,
-      'disabled': disabled || !isDays || !view.canGoPrevious,
-      'aria-label': text.previousMonth,
-      'onClick': () => view.previousMonth()
-    }, 'navigation')
+  /**
+   * Renders the header navigation controls container with previous, optional today, and next buttons.
+   *
+   * Рендерит контейнер кнопок навигации заголовка (назад, сегодня, вперёд).
+   * @returns controls container VNode / VNode контейнера кнопок навигации
+   */
+  readonly renderControls = (): VNode => {
+    const controls: VNode[] = [this.renderPreviousButton()]
 
-    const nextButton = this.renderButton({
-      'key': 'next',
-      'icon': this.props.iconNext,
-      'iconDir': true,
-      'disabled': disabled || !isDays || !view.canGoNext,
-      'aria-label': text.nextMonth,
-      'onClick': () => view.nextMonth()
-    }, 'navigation')
+    if (this.props.showToday !== false) {
+      controls.push(this.renderTodayButton())
+    }
+
+    controls.push(this.renderNextButton())
 
     return h(
       'div',
-      { class: this.classes?.value.header },
-      [
-        titleButton,
-        h(
-          'div',
-          { class: this.classes?.value.controls },
-          [previousButton, nextButton]
-        )
-      ]
+      { class: this.classes?.value.controls },
+      controls
     )
+  }
+
+  /**
+   * Renders the jump-to-today button.
+   *
+   * Рендерит кнопку перехода к текущей дате.
+   * @returns today button VNode / VNode кнопки перехода на сегодня
+   */
+  readonly renderTodayButton = (): VNode => {
+    const view = this.item.i('view')
+    const text = this.item.i('text')
+    const isDays = view.activeViewMode === 'days'
+
+    return this.renderButton({
+      'key': 'today',
+      'icon': this.props.iconToday,
+      'disabled': Boolean(this.props.disabled) || !view.canGoToday || (isDays && view.isTodayMonth),
+      'aria-label': text.today,
+      'onClick': () => view.goToToday()
+    }, 'today')
+  }
+
+  /**
+   * Renders the previous month navigation button.
+   *
+   * Рендерит кнопку перехода к предыдущему месяцу.
+   * @returns previous button VNode / VNode кнопки предыдущего месяца
+   */
+  readonly renderPreviousButton = (): VNode => {
+    const view = this.item.i('view')
+    const text = this.item.i('text')
+    const isDays = view.activeViewMode === 'days'
+
+    return this.renderButton({
+      'key': 'previous',
+      'icon': this.props.iconPrevious,
+      'iconDir': true,
+      'disabled': Boolean(this.props.disabled) || !isDays || !view.canGoPrevious,
+      'aria-label': text.previousMonth,
+      'onClick': () => view.previousMonth()
+    }, 'navigation')
+  }
+
+  /**
+   * Renders the next month navigation button.
+   *
+   * Рендерит кнопку перехода к следующему месяцу.
+   * @returns next button VNode / VNode кнопки следующего месяца
+   */
+  readonly renderNextButton = (): VNode => {
+    const view = this.item.i('view')
+    const text = this.item.i('text')
+    const isDays = view.activeViewMode === 'days'
+
+    return this.renderButton({
+      'key': 'next',
+      'icon': this.props.iconNext,
+      'iconDir': true,
+      'disabled': Boolean(this.props.disabled) || !isDays || !view.canGoNext,
+      'aria-label': text.nextMonth,
+      'onClick': () => view.nextMonth()
+    }, 'navigation')
   }
 
   /**
@@ -270,7 +339,7 @@ export class CalendarSelectDesign<
               'data-current': entry.current ? 'true' : undefined,
               'onClick': () => onSelect(entry.value)
             },
-            entry.selected ? 'periodSelected' : 'period'
+            'period'
           ))
         )
       ],

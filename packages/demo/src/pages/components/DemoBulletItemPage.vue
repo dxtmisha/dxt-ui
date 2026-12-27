@@ -4,7 +4,6 @@ import type { BulletItemProps } from '@dxtmisha/d1/D1BulletItem'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const activeSize = ref<NonNullable<BulletItemProps['size']>>('md')
@@ -43,7 +42,6 @@ const allPaletteOptions: ReadonlyArray<NonNullable<BulletItemProps['palette']>> 
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="BulletItem">
     <D1Section description="Individual semantic &lt;li&gt; item within a bulleted list with logical marker alignment and skeleton support">
       <D1Group label="Size Variants (sm, md, lg) & RTL Alignment">

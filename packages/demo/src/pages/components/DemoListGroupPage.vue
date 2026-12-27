@@ -4,7 +4,6 @@ import type { ListGroupExpose, ListGroupSlotsPropsInclude } from '@dxtmisha/cons
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const isOpenControlled = ref<boolean>(false)
@@ -42,7 +41,6 @@ const formatSlotPropsSummary = (slotProps: ListGroupSlotsPropsInclude): string =
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ListGroup">
     <D1Section class="demo-list-group-page" description="Auxiliary component for the List component to group and organize list items with a collapsible structure">
       <D1Group label="Basic">

@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -48,7 +47,6 @@ const getCloseText = (): string => 'Dismiss action bar'
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Bars">
     <D1Section description="A versatile bar component for headers, toolbars, or action bars, displaying titles, descriptions, and interactive buttons.">
       <D1Group label="Basic">

@@ -11,6 +11,8 @@ export type FormPropsBasic = ModelProps<FormElementsValues> & {
   value?: FormElementsValues
   /** Works with native form elements if true, otherwise with custom / Работает с нативными элементами, если true, иначе с кастомными */
   native?: boolean
+  /** Prevents native browser form submission while still emitting the submit event / Отключает нативную отправку формы браузером, сохраняя генерацию события submit */
+  preventSubmit?: boolean
 
   /** Form submission URL / URL отправки формы */
   action?: string

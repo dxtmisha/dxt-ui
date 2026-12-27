@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: NonNullable<ListItemProps['palette']>[] = [
@@ -109,7 +108,6 @@ const checkExpose = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ListItem">
     <D1Section class="demo-list-item-page" description="Versatile list item component for displaying structured content">
       <D1Group label="Basic & Data Formats">

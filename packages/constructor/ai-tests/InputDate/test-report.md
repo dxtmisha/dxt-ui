@@ -1,80 +1,69 @@
-# Отчёт о визуальном и функциональном тестировании: InputDate
+# Отчёт регрессионного и визуального тестирования: `D1InputDate` (`InputDate`)
 
-## 1. Резюме (Executive Summary)
+## 1. Резюме
 
-- **Тестируемый компонент:** `D1InputDate` (`@dxtmisha/constructor/InputDate`)
-- **Исходные файлы:**
-  - `packages/constructor/src/constructors/InputDate/` (`InputDateDisplay.ts`, `InputDate.ts`, `InputDateDesign.tsx`, `InputDateInclude.ts`, `props.ts`, `types.ts`, `basicTypes.ts`, `properties.json`, `style.scss`)
-  - `packages/d1/src/components/Ui/InputDate/` (`D1InputDate.vue`, `props.ts`, `styleToken.scss`, `D1InputDate.stories.ts`, `D1InputDate.mdx`)
-  - `packages/wiki/src/media/` (`props/wikiInputDate.ts`, `mdx/InputDate/*`, `descriptions/wikiDescriptionsInputDate.ts`)
-- **Демо-страница:** `http://127.0.0.1:5175/component-input-date` (`packages/demo/src/pages/components/DemoInputDatePage.vue`)
-- **Дата и время запуска:** 2026-12-27T05:11:27Z (усиленное демо: `10` экземпляров — single/range, `D1Form` + `FormData` + `Reset`, `min`/`max` + `disabledDates` + `helperMessage`, кастомный `rangeSeparator`, `disabled`/`readonly`, RTL `ar-SA`, узкий контейнер `240px`; `docOverflowX: false`, `darkOverflowX: false`, `overflow375: false`, `overflow320: false`, `0` ошибок в Chromium / Firefox / Safari)
-- **ОС:** macOS (workspace `/Users/tung/Documents/GitHub/dxt-ui`)
-- **Матрица браузеров и устройств:**
-  - **Chromium (Blink):** `Chrome/159.0.8154.113` (1440×900 и мобильный 375×812).
-  - **Firefox (Gecko):** `firefox/162.0.1` (1440×900).
-  - **Safari (WebKit):** `Safari 27.2` (1440×900; DOM-проверки пройдены, захват PNG в `safaridriver` вернул пустой/чёрный кадр).
-  - **iOS Simulator:** ⏭️ Недоступен (`xcrun simctl` не установлен).
-- **Автоматизированные проверки:**
-  - Code Review: **A (99 → 100 / 100)** — [code_review_InputDate_entity.md](./code_review_InputDate_entity.md) (исправлено 1 `P2`: `mergeProps` в `InputDateInclude.ts`).
-  - Vitest (`packages/constructor`): **6/6 файлов**. В составе общего прогона семейства (8 конструкторов): **57/57 файлов, 82/82 тестов пройдено**.
-  - Storybook `play`-тесты (`packages/storybook`): **5/5 тестов пройдено**.
-  - Сборки и проверки: `packages/wiki`, `packages/constructor`, `packages/d1`, `vue-tsc --noEmit` и ESLint — exit `0`.
-- **Ошибки консоли / рантайма:** `0` (`chromium: []`, `firefox: []`, `safari: []`).
+- **Цель**: `D1InputDate` ([D1InputDate.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/InputDate/D1InputDate.vue)) / `InputDate` ([InputDate.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/InputDate/InputDate.ts))
+- **URL**: `http://127.0.0.1:5175/component-input-date`
+- **Дата прогона**: `2026-12-27 22:00 +07:00`
+- **ОС**: macOS
+- **Проверенные браузеры**:
+  - **Chrome (Blink)**: `Chrome/159.0.8154.113` (полный набор: `1440×900`, `768×900`, `767×900`, `375×812`, `320×568`, светлая и тёмная темы)
+  - **Firefox (Gecko)**: `firefox/162.0.1` (`1440×900` десктоп-меню и `375×812` мобильное окно)
+  - **WebKit / Safari**: не запускался в headless-автоматизации (нет установленного Playwright WebKit / `safaridriver` remote automation)
+  - **iOS Simulator**: проверка в iOS Simulator не выполнялась (`xcrun simctl` не установлен в окружении).
+- **Покрытие**: **9/9** кейсов пройдено (✅), **0** провалено (❌), **0** заблокировано.
+- **Обнаруженный и исправленный дефект**: `P1` — клик по `readonly` полю открывал popup из-за перезаписи `extra.disabled` значением `props.disabled: false` в `WindowInclude.toBinds()`. Исправлено передачей геттер-фабрики `props` в `WindowInclude` в `InputDate.ts`; повторный прогон `TC-BND-001` подтвердил `openCountAfterClicks: 0`.
 
 ## 2. Матрица результатов
 
-### VIS — Визуальное отображение и дизайн-токены
+### VIS — Визуальное отображение
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-VIS-001` | Поля single/range и всплывающее окно `Window` (Chromium 1440×900) | ✅ | Отрендерено `4` экземпляра, `docOverflowX: false`, чёткие поля `D1Field`, иконка календаря `calendar_today`, кнопка очистки и открытый popup-диалог без обрезаний. | `![TC-INT-001 Chromium](./screenshots/TC-INT-001-chromium-popup.png)` |
-| `TC-VIS-001` | Кроссбраузерный базовый рендер (Firefox 162.0.1, 1440×900) | ✅ | Отрендерено `4` экземпляра, `docOverflowX: false`, 0 ошибок консоли. | `![TC-VIS-001 Firefox](./screenshots/TC-VIS-001-firefox-1440x900.png)` |
-| `TC-VIS-001` | Кроссбраузерный базовый рендер (Safari 27.2, 1440×900) | ⚠️ | DOM-проверка пройдена (`count: 4`, `docOverflowX: false`, 0 ошибок консоли), но PNG-снимок WebDriver зафиксирован чёрным/пустым кадром. | `![TC-VIS-001 Safari](./screenshots/TC-VIS-001-safari-1440x900.png)` |
+| `TC-VIS-001` | Светлая тема `1440×900` (Chrome + Firefox): single/range, форма, RTL `ar-SA`, узкий `240px` | ✅ | Chrome: `10` полей, `rtlDir: true`, `docOverflowX: false`. Firefox: `docOverflowX: false`, меню открывается корректно. | `![TC-VIS-001 Chrome](./screenshots/TC-VIS-001-chromium-1440x900.png)` / `![TC-VIS-001 Firefox](./screenshots/TC-VIS-001-firefox-1440x900-menu.png)` |
+| `TC-VIS-002` | Тёмная тема `.d1-dark` и десктоп-меню `width: auto` | ✅ | `--sys-type-body: "--MENU--"`, `data-window-menu="menu"`, `290×448`, контраст и граница корректны. | `![TC-VIS-002](./screenshots/TC-VIS-002-chromium-dark-1440x900.png)` |
 
 ### INT — Функциональное поведение
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-INT-001` | Открытие popup, выбор даты, `confirm` и автозакрытие | ✅ | В Chromium подтверждено открытие окна (`popupOpen: true`); выбор, `confirm` и автозакрытие дополнительно покрыты Vitest и Storybook `play` (5/5). | `![TC-INT-001 Chromium](./screenshots/TC-INT-001-chromium-popup.png)` |
-| `TC-INT-002` | Закрытие по `Escape` и отмена `cancel` | ✅ | Покрыто Vitest и Storybook `play`-тестами (5/5 пройдено). | — |
-| `TC-INT-003` | Интеграция с `D1Form` и `FormData` | ✅ | В Chromium подтверждено скрытое поле диапазона `hiddenRange: "2026-05-10,2026-05-16"` и попадание в `FormData` (`formHasStayRange: true`). | — |
+| `TC-INT-001` | Клик -> открытие меню -> выбор `20` -> `OK` -> автозакрытие | ✅ | `openWindows: 0`, поле `20 May 2026`, readout `2026-05-20`. | `![TC-INT-001](./screenshots/TC-INT-001-chromium-desktop-menu.png)` |
+| `TC-INT-002` | `Escape` без изменения значения + очистка кнопкой `×` | ✅ | После `Escape`: `openWindows: 0`, значение `20 May 2026`; после `×`: `""`. | — |
+| `TC-INT-003` | `D1Form` `Submit Form` (`FormData`) + `Reset Form` | ✅ | `stayRange: "2026-05-20,2026-05-25"` сериализован, `Reset Form` очистил `bookingDate` (`""`). | — |
 
 ### BND — Граничные условия
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-BND-001` | Очистка (`clear()`), `disabled` и `readonly` | ✅ | Покрыто Vitest и Storybook `play`-тестами (5/5 пройдено). | — |
+| `TC-BND-001` | `disabled`, `readonly` не открывают popup; `Mounted` (`v-if`) | ✅ | После фикса `P1`: `openCountAfterClicks: 0` для обоих полей; `Mounted` `10 -> 9 -> 10` без ошибок. | — |
 
 ### RSP — Адаптивность
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-RSP-001` | Мобильный viewport 375×812 (Chromium) | ✅ | `mobileOverflowX: false`. | `![TC-RSP-001 Chromium](./screenshots/TC-RSP-001-chromium-375x812.png)` |
+| `TC-RSP-001` | Брейкпоинт `768px` (меню) / `767px` (окно), `375×812`, `320×568` (Chrome + Firefox `375×812`) | ✅ | `768px`: `"--MENU--"` / `menu`; `767px`, `375×812`, `320×568`: `"--MENU-WINDOW--"` / `modal`, `bodyFitsViewport: true`, `docOverflowX: false`. | `![TC-RSP-001](./screenshots/TC-RSP-001-chromium-375x812-modal.png)` |
 
 ### A11Y — Доступность
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-A11Y-001` | `aria-haspopup="dialog"`, `id`/`label`, фокус | ✅ | Подтверждено в Vitest, Storybook `play` (5/5) и код-ревью. | — |
+| `TC-A11Y-001` | `aria-haspopup="dialog"`, `aria-expanded`, `id`/`label`, `Escape` | ✅ | Все `10/10` полей имеют `id`, `<label for>` и `aria-haspopup="dialog"`; `aria-expanded="true"` при открытии; `Escape` закрывает popup. | — |
 
 ### LOG — Ошибки и рантайм
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
 | --- | --- | --- | --- | --- |
-| `TC-LOG-001` | Чистая консоль | ✅ | `0` `console.error` и `0` `pageerror` во всех 3 браузерах (Chromium, Firefox, Safari). | — |
+| `TC-LOG-001` | Чистая консоль в Chrome и Firefox | ✅ | `0` `console.error`, `0` `pageerror` в обоих браузерах. | — |
 
 ## 3. Инженерный и UX-аудит
 
-1. **Исправлено слияние слушателей в `InputDateInclude.ts`**: заменён ручной spread на `mergeProps` (`P2`, оценка повышена `99 → 100 / 100`).
-2. **Подключены дочерние компоненты и иконка D1**: `datePicker: D1DatePicker`, `field: D1Field`, `window: D1Window`; иконка по умолчанию `iconCalendar: 'calendar_today'` в `props.ts`.
-3. **Косметические предупреждения Storybook**: `[WikiStorybook] ... not found` для унаследованных пропсов; все 5/5 `play`-тестов проходят.
-4. **Ограничение Safari WebDriver / iOS Simulator**:
-   - В Safari 27.2 DOM-проверки пройдены без ошибок, PNG-снимок WebDriver оказался пустым/чёрным.
-   - iOS Simulator недоступен (`xcrun simctl` не установлен).
+- **Адаптивное поведение (`menuWindow`)**: переход между всплывающим меню (`>= 768px`) и модальным окном (`< 768px`) работает точно на границе `768px`/`767px` в Chrome и Firefox, с естественной шириной `width: auto` (`290×448`).
+- **Наблюдение (`P3`, зафиксировано в код-ревью)**: при переполнении длинного диапазона в узком поле нативный `<input type="text" readonly>` создаёт внутренний горизонтальный скролл (`main thread scroll repaint` в Chrome DevTools). При желании может быть переведён на паттерн `SelectDesign` (`truncate` + фокусный `<input>`).
 
-## 4. Журнал дефектов и исправлений
+## 4. Журнал активных и решённых регрессий
 
-| ID / Источник | Приоритет | Статус | Причина | Исправление | Повторная проверка |
-| --- | --- | --- | --- | --- | --- |
-| `InputDateInclude.ts` (Code Review) | P2 | ✅ Исправлено | Ручное слияние пропсов могло перезаписать слушатели событий. | Использован `mergeProps`. | Vitest 6/6, ESLint (0 ошибок), `packages/d1` build (exit 0), Chromium `FormData` ✅. |
+- **`[РЕШЕНО] TC-BND-001` (`P1`, 2026-12-27)**:
+  - **Симптом**: клик по `<D1InputDate readonly />` открывал popup (`openCount: 1`).
+  - **Причина**: `WindowInclude.toBinds()` перезаписывал `extra.disabled: true` значением `props.disabled: false` из Vue-дефолтов `D1InputDate`.
+  - **Исправление**: в [InputDate.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/InputDate/InputDate.ts) передана геттер-фабрика `props` с `disabled: Boolean(this.props.disabled || this.props.readonly)`.
+  - **Повторная проверка**: `InputDate.unit.test.ts` + `Window` (`30/30` файлов, `222/222` теста) + Chrome QA (`openCountAfterClicks: 0`).

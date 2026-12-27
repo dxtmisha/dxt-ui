@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -84,7 +83,6 @@ const handleFormSubmit = (event: Event): void => {
 </script>
 
 <template>
-  <DemoLinkBlack />
   <D1Page label="MenuChip">
     <D1Section class="demo-menu-chip-page" description="Chip-based dropdown selector combining Chip, Menu, and Select for clean, compact selection interfaces">
       <D1Group label="Basic Usage & Label Formatting">

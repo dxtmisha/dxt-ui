@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useTranslateRef } from '@dxtmisha/functional'
 
-import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
-import { useCmsPasswordResetFormElements } from '../../../composables/useCmsPasswordResetFormElements'
-import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetFormValues'
+import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
+import { useCmsPasswordResetFormElements } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormElements'
+import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 
@@ -13,7 +13,7 @@ defineOptions({
   name: 'CmsPasswordResetFormInputEmail'
 })
 
-const { passwordResetFormLoading } = useCmsPasswordResetForm()
+const { passwordResetLoading } = useCmsPasswordReset()
 const { bindPasswordResetFormElement } = useCmsPasswordResetFormElements()
 const {
   passwordResetFormEmail,
@@ -32,14 +32,14 @@ const setElement = bindPasswordResetFormElement(CmsPasswordResetFormField.email)
     :ref="setElement"
     key="email"
     name="input"
-    class="cms-password-reset-form-input-email"
+    class="cms-password-reset-form__input-email"
     :props="{
       modelValue: passwordResetFormEmail,
       name: 'email',
       type: 'email',
       label: translate['cms-password_reset-email'],
       autocomplete: 'email',
-      disabled: passwordResetFormLoading
+      disabled: passwordResetLoading
     }"
     @update:model-value="updatePasswordResetFormEmail"
   />

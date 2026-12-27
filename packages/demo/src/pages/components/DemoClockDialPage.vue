@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: readonly NonNullable<ClockDialProps['palette']>[] = [
@@ -119,7 +118,6 @@ const onUpdateModelValue = (value: number): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ClockDial">
     <D1Section description="An interactive circular clock dial component for picking and displaying hours, minutes, and seconds">
       <D1Group label="Types, v-model & Programmatic Controls">

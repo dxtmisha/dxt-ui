@@ -116,9 +116,9 @@ import { computed } from 'vue'
 import { useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
-import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
-import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
-import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetFormStepRequest'
+import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
+import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
+import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStepRequest'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import CmsPasswordResetFormChannel from './CmsPasswordResetFormChannel.vue'

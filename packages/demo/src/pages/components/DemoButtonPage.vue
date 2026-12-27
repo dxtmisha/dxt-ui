@@ -6,7 +6,6 @@ import type { ButtonProps } from '@dxtmisha/d1/D1Button'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: NonNullable<ButtonProps['palette']>[] = [
@@ -142,7 +141,6 @@ const toggleDynamicPayload = async (): Promise<void> => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Button">
     <D1Section description="Interactive button component for triggering actions, navigation, and form workflows with built-in icons, progress indicators, skeleton loading, and accessibility.">
       <D1Group label="Appearances">

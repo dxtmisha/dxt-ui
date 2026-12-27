@@ -5,7 +5,6 @@ import type { SidebarProps } from '@dxtmisha/d1/D1Sidebar'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const items = ['Home', 'Inbox', 'Explore', 'Settings']
@@ -37,7 +36,6 @@ const isMounted = ref<boolean>(true)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Sidebar">
     <D1Section description="Side menu facade: it shows any content, hides and opens it, or keeps it visible on wide screens">
       <D1Group label="Over the page from the left and the right">

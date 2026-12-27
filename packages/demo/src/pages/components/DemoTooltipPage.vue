@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const arrowPositions: NonNullable<TooltipProps['arrowPosition']>[] = [
@@ -83,7 +82,6 @@ const handleTooltipEvent = (isOpen: boolean): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Tooltip">
     <D1Section description="Component for displaying a contextual popup hint relative to a trigger element">
       <D1Group label="Basic Usage & Placement">

@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface PaletteDemoItem {
@@ -266,7 +265,6 @@ const isMounted = ref<boolean>(true)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="InputCodeItem" class="demo-input-code-item-page">
     <D1Section description="An individual input field cell representing a single character or digit within a verification code sequence">
       <D1Group label="Basic & Sizes">

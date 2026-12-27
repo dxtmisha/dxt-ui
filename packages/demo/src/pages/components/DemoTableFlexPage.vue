@@ -7,7 +7,6 @@ import { useDemoTableRecords } from '../../composables/useDemoTableRecords'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 import {
@@ -214,7 +213,6 @@ const applyRowsPerPage = (rows: number): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="TableFlex">
     <D1Section class="demo-table-flex-page" description="Flexbox-based table component orchestrating div[role=&quot;table&quot;] layout, column indexes, lazy rows, sorting, searching, and pagination">
       <D1Group label="Basic Usage (role='table', columns, header, list, column slot)">

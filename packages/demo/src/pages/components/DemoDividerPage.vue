@@ -4,7 +4,6 @@ import type { DividerProps } from '@dxtmisha/d1/D1Divider'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const sizes: readonly NonNullable<DividerProps['size']>[] = ['sm', 'md', 'lg']
@@ -21,7 +20,6 @@ const resetInteractive = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Divider">
     <D1Section class="demo-divider-page" description="A semantic separator component for visual division of content blocks">
       <D1Group label="Basic Usage (Default)">

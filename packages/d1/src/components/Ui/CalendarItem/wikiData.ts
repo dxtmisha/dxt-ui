@@ -25,6 +25,7 @@ const propsNames: StorybookProps = [
   { name: 'rangeStart', type: 'boolean' },
   { name: 'readonly', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
+  { name: 'size', type: 'string', option: ['xs', 'sm', 'md', 'lg', 'xl'] },
   { name: 'tabindex', type: 'number' },
   { name: 'today', type: 'boolean' },
   { name: 'value', type: 'string' }

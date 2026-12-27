@@ -1,9 +1,9 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import { executeUseProvide } from '@dxtmisha/functional'
 
-import { useCmsPasswordResetForm } from './useCmsPasswordResetForm'
+import { useCmsPasswordReset } from '../useCmsPasswordReset'
 
-import { CmsPasswordResetFormStep } from '../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
 
 /** Return contract for `useCmsPasswordResetFormStep` / Возвращаемый контракт `useCmsPasswordResetFormStep` */
 export interface UseCmsPasswordResetFormStepReturn {
@@ -23,7 +23,7 @@ export interface UseCmsPasswordResetFormStepReturn {
 
 /** Internal provide/inject singleton for password reset form step state / Внутренний provide/inject-синглтон состояния шагов формы сброса пароля */
 const useCmsPasswordResetFormStepItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormStepReturn => {
-  const { passwordResetFormLoading } = useCmsPasswordResetForm()
+  const { passwordResetLoading } = useCmsPasswordReset()
 
   /** Current step of the reset flow / Текущий шаг сценария сброса */
   const step = ref<CmsPasswordResetFormStep>(CmsPasswordResetFormStep.request)
@@ -80,7 +80,7 @@ const useCmsPasswordResetFormStepItem = /* #__PURE__ */ executeUseProvide((): Us
    * Переводит на шаг ручного ввода кода, если сейчас нет активного запроса.
    */
   const openVerifyCode = (): void => {
-    if (!passwordResetFormLoading.value) {
+    if (!passwordResetLoading.value) {
       set(CmsPasswordResetFormStep.verifyCode)
     }
   }

@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: NonNullable<NavigationRailItemProps['palette']>[] = [
@@ -120,7 +119,6 @@ const switchExposePayload = async (): Promise<void> => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="NavigationRailItem">
     <D1Section class="demo-navigation-rail-item-page" description="Compact navigation rail item component designed for vertical navigation rails and sidebars">
       <D1Group label="Basic & Data Formats">

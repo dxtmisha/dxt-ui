@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import type { PanelProps } from '@dxtmisha/d1/D1Panel'
 
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paddings: readonly NonNullable<PanelProps['padding']>[] = ['sm', 'md', 'lg', 'ySm', 'yMd', 'yLg', 'none']
@@ -12,7 +11,6 @@ const clickCount = ref<number>(0)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Panel">
     <D1Section description="A padded container for any content">
       <D1Group label="Basic Usage (Default)">

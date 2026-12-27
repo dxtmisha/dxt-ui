@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 // 1. Basic & Controlled Selection Items
@@ -253,7 +252,6 @@ const isLifecycleMounted = ref<boolean>(true)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="List">
     <D1Section class="demo-list-page" description="Advanced list component with keyboard navigation, search functionality, and hierarchical data support">
       <D1Group label="Basic & Selection (Single & Multiple)">

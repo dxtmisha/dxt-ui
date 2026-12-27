@@ -9,10 +9,9 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
-type LayoutOption = 'auto' | 'desktop' | 'mobile'
+type AdaptiveOption = 'desktop' | 'mobileAlways' | 'mobileSm' | 'mobileMd' | 'mobileLg'
 
 interface EventLogEntry {
   index: number
@@ -25,7 +24,7 @@ const multipleRef = ref<CalendarMultipleExpose>()
 const rangeValue = ref<CalendarValue>(['2026-05-24', '2026-06-05'])
 const mobileRange = ref<CalendarValue>(['2026-05-10', '2026-05-22'])
 const singleModeValue = ref<CalendarValue>('2026-05-14')
-const layoutMode = ref<LayoutOption>('desktop')
+const adaptiveMode = ref<AdaptiveOption>('mobileSm')
 const columns = ref<number>(2)
 const viewDate = ref<string>('2026-05-01')
 const locale = ref<string>('en-GB')
@@ -89,14 +88,14 @@ const clearLog = (): void => {
 
 <template>
   <D1Page label="CalendarMultiple">
-    <DemoLinkBlack/>
-
     <D1Section label="Interactive Controls">
       <div class="demo-calendar-multiple__controls">
         <DemoFlex>
-          <D1Button label="auto" :secondary="layoutMode !== 'auto'" @click="layoutMode = 'auto'"/>
-          <D1Button label="desktop" :secondary="layoutMode !== 'desktop'" @click="layoutMode = 'desktop'"/>
-          <D1Button label="mobile" :secondary="layoutMode !== 'mobile'" @click="layoutMode = 'mobile'"/>
+          <D1Button label="mobileSm" :secondary="adaptiveMode !== 'mobileSm'" @click="adaptiveMode = 'mobileSm'"/>
+          <D1Button label="mobileMd" :secondary="adaptiveMode !== 'mobileMd'" @click="adaptiveMode = 'mobileMd'"/>
+          <D1Button label="mobileLg" :secondary="adaptiveMode !== 'mobileLg'" @click="adaptiveMode = 'mobileLg'"/>
+          <D1Button label="desktop" :secondary="adaptiveMode !== 'desktop'" @click="adaptiveMode = 'desktop'"/>
+          <D1Button label="mobileAlways" :secondary="adaptiveMode !== 'mobileAlways'" @click="adaptiveMode = 'mobileAlways'"/>
           <D1Button label="1 col" :secondary="columns !== 1" @click="columns = 1"/>
           <D1Button label="2 cols" :secondary="columns !== 2" @click="columns = 2"/>
           <D1Button label="3 cols" :secondary="columns !== 3" @click="columns = 3"/>
@@ -141,14 +140,15 @@ const clearLog = (): void => {
 
     <D1Section label="1. Responsive Multi-Month Range (Controlled)">
       <DemoBox :dir="isRtl ? 'rtl' : 'ltr'">
-        <div class="demo-calendar-multiple__wrap" :class="{ 'demo-calendar-multiple__wrap--mobile': layoutMode === 'mobile' }">
+        <D1Skeleton :active="isSkeleton">
+          <div class="demo-calendar-multiple__wrap" :class="{ 'demo-calendar-multiple__wrap--mobile': adaptiveMode === 'mobileAlways' }">
           <D1CalendarMultiple
             v-if="isMounted"
             ref="multipleRef"
             v-model="rangeValue"
             v-model:view-date="viewDate"
             :range="isRange"
-            :layout="layoutMode"
+            :adaptive="adaptiveMode"
             :columns="columns"
             :mobile-window-size="5"
             today="2026-05-14"
@@ -164,7 +164,8 @@ const clearLog = (): void => {
             @hover="onHover"
             @layout-change="onLayoutChange"
           />
-        </div>
+          </div>
+        </D1Skeleton>
       </DemoBox>
       <DemoFlex>
         <DemoValue label="Range" :value="JSON.stringify(rangeValue)"/>
@@ -178,11 +179,11 @@ const clearLog = (): void => {
     <D1Section label="2. Mobile Sticky Weekdays & Infinite Scroll + Bounded min/max">
       <div class="demo-calendar-multiple__grid-2">
         <DemoBox>
-          <div class="demo-calendar-multiple__caption">layout="mobile" (ru-RU, min 2026-03-01 .. max 2026-09-30)</div>
+          <div class="demo-calendar-multiple__caption">adaptive="mobileAlways" (ru-RU, min 2026-03-01 .. max 2026-09-30)</div>
           <div class="demo-calendar-multiple__mobile-preview">
             <D1CalendarMultiple
               v-model="mobileRange"
-              layout="mobile"
+              adaptive="mobileAlways"
               :mobile-window-size="5"
               view-date="2026-05-01"
               today="2026-05-14"
@@ -199,7 +200,7 @@ const clearLog = (): void => {
             <D1CalendarMultiple
               v-model="singleModeValue"
               :range="false"
-              layout="desktop"
+              adaptive="desktop"
               :columns="1"
               view-date="2026-05-01"
               today="2026-05-14"
@@ -218,7 +219,7 @@ const clearLog = (): void => {
           <div class="demo-calendar-multiple__wrap">
             <D1CalendarMultiple
               :value="['2026-05-24', '2026-06-05']"
-              layout="desktop"
+              adaptive="desktop"
               :columns="2"
               view-date="2026-05-01"
               today="2026-05-14"
@@ -240,7 +241,7 @@ const clearLog = (): void => {
           <div class="demo-calendar-multiple__wrap">
             <D1CalendarMultiple
               :value="['2026-05-24', '2026-06-05']"
-              layout="desktop"
+              adaptive="desktop"
               :columns="2"
               view-date="2026-05-01"
               today="2026-05-14"

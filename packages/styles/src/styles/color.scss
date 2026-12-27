@@ -546,6 +546,15 @@ $hex-digits: (
   @include borderColor(#{var(--sys-palette-border)});
 }
 
+/// Maps a palette color and applies it to the outline
+/// Сопоставляет цвет палитры и применяет его к внешнему контуру
+/// @group Palette-Application
+/// @param {Color|String} $color - Palette reference or color / Ссылка на палитру или цвет
+@mixin paletteOutline($color) {
+  @include colorSysPalette('outline', $color);
+  @include outlineColor(#{var(--sys-palette-outline)});
+}
+
 /// Sets the text color using system variables
 /// Устанавливает цвет текста через системные переменные
 /// @group Color-Properties

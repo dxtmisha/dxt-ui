@@ -42,6 +42,11 @@
         "box-shadow": "{sys.shadow.lg}"
       }
     },
+    "~menuWindow": {
+      "media|md": {
+        "link|menu": "{??adaptive.menu}"
+      }
+    },
     "~actionSheetBottom": {
       "#body": {
         "max-height": "calc(100dvh - {ref.spacing.16})",

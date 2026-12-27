@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import type { ActionSheetExpose } from '@dxtmisha/constructor/ActionSheet'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
@@ -161,7 +160,6 @@ const exposeSummary = computed(() => {
 </script>
 
 <template>
-  <DemoLinkBlack />
   <D1Page label="ActionSheet">
     <D1Section class="demo-action-sheet-page" description="Mobile-optimized modal component for displaying contextual action sheets with touch swipe-to-close support and integrated Bars and Actions.">
       <D1Group label="Basic Usage & Slots">

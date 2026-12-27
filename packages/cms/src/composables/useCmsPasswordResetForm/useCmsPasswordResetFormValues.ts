@@ -3,7 +3,7 @@ import { executeUseProvide } from '@dxtmisha/functional'
 
 import { useCmsPasswordResetFormStep } from './useCmsPasswordResetFormStep'
 
-import { CmsPasswordResetFormStep } from '../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
 
 /** Return contract for `useCmsPasswordResetFormValues` / Возвращаемый контракт `useCmsPasswordResetFormValues` */
 export interface UseCmsPasswordResetFormValuesReturn {
@@ -19,6 +19,10 @@ export interface UseCmsPasswordResetFormValuesReturn {
   passwordResetFormPassword: Ref<string>
   /** Confirm password input value / Значение поля подтверждения нового пароля */
   passwordResetFormPasswordConfirm: Ref<string>
+  /** Whether the new password has been saved successfully / Успешно ли сохранён новый пароль */
+  passwordResetFormSuccess: Ref<boolean>
+  /** Whether the user asked to leave the form from the success step / Запросил ли пользователь выход из формы с шага успеха */
+  passwordResetFormBack: Ref<boolean>
   /** Resolves the phone identifier preferring normalized E.164 / Возвращает идентификатор телефона с приоритетом E.164 */
   resolvePasswordResetFormPhoneIdentifier(): string
   /** Updates the email input value / Обновляет значение поля email */
@@ -35,6 +39,10 @@ export interface UseCmsPasswordResetFormValuesReturn {
   updatePasswordResetFormPassword(value: unknown): void
   /** Updates the confirm password input value / Обновляет значение поля подтверждения нового пароля */
   updatePasswordResetFormPasswordConfirm(value: unknown): void
+  /** Updates the successful password save flag / Обновляет флаг успешного сохранения пароля */
+  updatePasswordResetFormSuccess(value: boolean): void
+  /** Updates the leave-from-success-step flag / Обновляет флаг выхода с шага успеха */
+  updatePasswordResetFormBack(value: boolean): void
   /** Clears token and SMS code values / Очищает поля токена и SMS-кода */
   clearPasswordResetFormVerifyValues(): void
   /** Clears new password and confirmation values / Очищает поля пароля */
@@ -61,6 +69,10 @@ const useCmsPasswordResetFormValuesItem = /* #__PURE__ */ executeUseProvide((): 
   const password = ref('')
   /** Confirm password input value / Значение подтверждения нового пароля */
   const passwordConfirm = ref('')
+  /** Whether the new password has been saved successfully / Успешно ли сохранён новый пароль */
+  const success = ref(false)
+  /** Whether the user asked to leave the form from the success step / Запросил ли пользователь выход из формы с шага успеха */
+  const back = ref(false)
 
   /**
    * Resolves the phone identifier preferring normalized E.164 output.
@@ -147,6 +159,26 @@ const useCmsPasswordResetFormValuesItem = /* #__PURE__ */ executeUseProvide((): 
   }
 
   /**
+   * Updates the successful password save flag.
+   *
+   * Обновляет флаг успешного сохранения пароля.
+   * @param value Whether the password has been saved / Сохранён ли пароль
+   */
+  const updateSuccess = (value: boolean): void => {
+    success.value = value
+  }
+
+  /**
+   * Updates the leave-from-success-step flag.
+   *
+   * Обновляет флаг выхода с шага успеха.
+   * @param value Whether the user asked to leave the form / Запросил ли пользователь выход из формы
+   */
+  const updateBack = (value: boolean): void => {
+    back.value = value
+  }
+
+  /**
    * Clears token and SMS code inputs.
    *
    * Очищает поля токена и SMS-кода.
@@ -180,6 +212,10 @@ const useCmsPasswordResetFormValuesItem = /* #__PURE__ */ executeUseProvide((): 
   }
 
   watch(passwordResetFormStep, (step) => {
+    if (step !== CmsPasswordResetFormStep.success) {
+      updateSuccess(false)
+    }
+
     switch (step) {
       case CmsPasswordResetFormStep.request:
       case CmsPasswordResetFormStep.success:
@@ -205,6 +241,8 @@ const useCmsPasswordResetFormValuesItem = /* #__PURE__ */ executeUseProvide((): 
     passwordResetFormCode: code,
     passwordResetFormPassword: password,
     passwordResetFormPasswordConfirm: passwordConfirm,
+    passwordResetFormSuccess: success,
+    passwordResetFormBack: back,
     resolvePasswordResetFormPhoneIdentifier: resolvePhoneIdentifier,
     updatePasswordResetFormEmail: updateEmail,
     updatePasswordResetFormPhone: updatePhone,
@@ -213,6 +251,8 @@ const useCmsPasswordResetFormValuesItem = /* #__PURE__ */ executeUseProvide((): 
     updatePasswordResetFormCode: updateCode,
     updatePasswordResetFormPassword: updatePassword,
     updatePasswordResetFormPasswordConfirm: updatePasswordConfirm,
+    updatePasswordResetFormSuccess: updateSuccess,
+    updatePasswordResetFormBack: updateBack,
     clearPasswordResetFormVerifyValues: clearVerify,
     clearPasswordResetFormPasswordValues: clearPasswords,
     clearPasswordResetFormValues: clearAll

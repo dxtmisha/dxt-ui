@@ -5,7 +5,6 @@ import type { TextDescriptionProps } from '@dxtmisha/d1/D1TextDescription'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type TextDescriptionExposeTarget = TextDescriptionExpose & {
@@ -84,7 +83,6 @@ const inspectElement = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="TextDescription" class="demo-text-description-page">
     <D1Section description="A lightweight component for displaying text descriptions with dynamic HTML tag support">
       <D1Group label="Basic & Sizes (xs, sm, md)">

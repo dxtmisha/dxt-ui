@@ -4,7 +4,6 @@ import type { SurfaceProps } from '@dxtmisha/d1/D1Surface'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const headLabel = ref<string>('Account Settings')
@@ -44,7 +43,6 @@ const allPaletteOptions: ReadonlyArray<NonNullable<SurfaceProps['palette']>> = [
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Surface">
     <D1Section class="demo-surface-page" description="A panel container with an optional Cell-based header for title, caption, icon, and description alongside default body content">
       <D1Group label="Basic Panel (Default Slot Only)">

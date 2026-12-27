@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -139,7 +138,6 @@ const containerFlexibleModes = [
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Actions">
     <D1Section description="A flexible layout container for action buttons with primary and secondary groupings, alignment modes, automatic spacing, and adaptive behavior.">
       <D1Group label="Basic Lists">

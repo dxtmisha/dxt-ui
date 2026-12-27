@@ -7,7 +7,7 @@ const mockVerifyPasswordReset = vi.fn()
 const mockConfirmPasswordReset = vi.fn()
 const mockPasswordResetLoading = ref(false)
 
-vi.mock('../useCmsPasswordReset', () => ({
+vi.mock('../../useCmsPasswordReset', () => ({
   useCmsPasswordReset: () => ({
     passwordResetLoading: mockPasswordResetLoading,
     passwordResetRequestLoading: mockPasswordResetLoading,
@@ -33,18 +33,17 @@ import { useCmsPasswordResetFormStepRequest } from '../useCmsPasswordResetFormSt
 import { useCmsPasswordResetFormStepVerify } from '../useCmsPasswordResetFormStepVerify'
 import { useCmsPasswordResetFormValues } from '../useCmsPasswordResetFormValues'
 
-import type { CmsComponentOutletExpose } from '../../types/cmsComponentOutletTypes'
+import type { CmsComponentOutletExpose } from '../../../types/cmsComponentOutletTypes'
 import {
   CmsPasswordResetFormField,
   CmsPasswordResetFormStep,
   type CmsPasswordResetFormFieldInstance
-} from '../../types/cmsPasswordResetFormTypes'
+} from '../../../types/cmsPasswordResetFormTypes'
 
 const cleanups: Array<() => void> = []
 
 function createFormScope() {
   let result!: {
-    form: ReturnType<typeof useCmsPasswordResetForm>
     step: ReturnType<typeof useCmsPasswordResetFormStep>
     channel: ReturnType<typeof useCmsPasswordResetFormChannel>
     values: ReturnType<typeof useCmsPasswordResetFormValues>
@@ -62,8 +61,9 @@ function createFormScope() {
   const host = document.createElement('div')
   const app = createApp({
     setup() {
+      useCmsPasswordResetForm()
+
       result = {
-        form: useCmsPasswordResetForm(),
         step: useCmsPasswordResetFormStep(),
         channel: useCmsPasswordResetFormChannel(),
         values: useCmsPasswordResetFormValues(),

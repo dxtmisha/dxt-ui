@@ -4,7 +4,6 @@ import type { EventClickValue } from '@dxtmisha/constructor'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 import { useDemoEvent } from '../../composables/useDemoEvent'
@@ -50,7 +49,6 @@ const handleClickTrackEvent = (name: string, options?: EventClickValue) => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Pagination">
     <D1Section description="Orchestrated navigation controls to divide large datasets into discrete pages, manage row limit per page and load next items.">
       <D1Group label="Basic & Two-Way Binding (v-model:value & v-model:rows)">

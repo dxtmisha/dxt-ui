@@ -1,14 +1,14 @@
 import { executeUseProvide, type ApiData } from '@dxtmisha/functional'
 
-import { useCmsPasswordReset } from './useCmsPasswordReset'
+import { useCmsPasswordReset } from '../useCmsPasswordReset'
 import { useCmsPasswordResetFormElements } from './useCmsPasswordResetFormElements'
 import { useCmsPasswordResetFormValues } from './useCmsPasswordResetFormValues'
 
-import { CmsPasswordResetFormField } from '../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormField } from '../../types/cmsPasswordResetFormTypes'
 import {
   CmsPasswordResetChannel,
   type CmsPasswordResetVerifyData
-} from '../types/cmsPasswordResetTypes'
+} from '../../types/cmsPasswordResetTypes'
 
 /** Default SMS verification code digit length / Длина цифрового SMS-кода подтверждения по умолчанию */
 export const CMS_PASSWORD_RESET_SMS_CODE_LENGTH = 6

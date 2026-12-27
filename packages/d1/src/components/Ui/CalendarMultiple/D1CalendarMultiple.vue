@@ -35,6 +35,8 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-calendarMultiple--disabled': props.disabled,
     'd1-calendarMultiple--readonly': props.readonly,
     'd1-calendarMultiple--range': props.range,
+    [`d1-calendarMultiple--adaptive--${props.adaptive}`]: inArray(propsValues.adaptive, props.adaptive),
+    [`d1-calendarMultiple--container--${props.container}`]: inArray(propsValues.container, props.container),
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }

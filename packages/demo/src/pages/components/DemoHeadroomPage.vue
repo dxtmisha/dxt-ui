@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type HeadroomEventItem = ReturnType<HeadroomExpose['getValues']>
@@ -128,7 +127,6 @@ const handleHeadroomSticky = (event: HeadroomEventItem): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Headroom">
     <D1Section class="demo-headroom-page" description="A component for sticky header position management, scroll calculations, transformation metrics, and disappears mode offset updates.">
       <D1Group label="Basic Sticky Header">

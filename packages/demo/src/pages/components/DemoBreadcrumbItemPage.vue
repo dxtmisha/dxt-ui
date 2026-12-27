@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -70,7 +69,6 @@ const resetExposedProperties = async (): Promise<void> => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="BreadcrumbItem">
     <D1Section description="Individual navigation step element in a breadcrumbs trail with automatic link/current-page semantics">
       <D1Group label="Navigation & Link Formats (href, to String, to Object, Action & Index)">

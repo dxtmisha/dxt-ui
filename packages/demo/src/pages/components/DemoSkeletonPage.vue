@@ -4,7 +4,6 @@ import { D1Button } from '@dxtmisha/d1/D1Button'
 import type { SkeletonExpose } from '@dxtmisha/constructor/Skeleton'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const basicActive = ref<boolean>(true)
@@ -104,7 +103,6 @@ const readExposeState = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Skeleton" class="demo-skeleton-page">
     <D1Section description="Structural loading container that transforms interface markup and child components into animated skeleton placeholders during data fetching.">
       <D1Group label="Basic & Active States (Interactive, Active, Inactive)">

@@ -2,7 +2,7 @@ import { ref, type Ref } from 'vue'
 import { executeUseProvide } from '@dxtmisha/functional'
 import { isArray } from '@dxtmisha/functional-basic'
 
-import { CmsPasswordResetChannel } from '../types/cmsPasswordResetTypes'
+import { CmsPasswordResetChannel } from '../../types/cmsPasswordResetTypes'
 
 /** Return contract for `useCmsPasswordResetFormChannel` / Возвращаемый контракт `useCmsPasswordResetFormChannel` */
 export interface UseCmsPasswordResetFormChannelReturn {

@@ -9,7 +9,6 @@ import type { WindowEmitOptions } from '@dxtmisha/constructor/Window'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const selectedBasic = ref<ListSelectedList>('en')
@@ -186,7 +185,6 @@ const checkExposeState = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="MenuLanguage">
     <D1Section description="Specialized menu for selecting languages with automatic flag, localized name, and native name loading">
       <D1Group label="Basic Usage (Default List)">

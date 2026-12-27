@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 // 1. Basic & Selection
@@ -199,7 +198,6 @@ const isLifecycleMounted = ref<boolean>(true)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="NavigationRail">
     <D1Section class="demo-navigation-rail-page" description="Vertical navigation rail component for sidebars and application navigation panels">
       <D1Group label="Basic & Selection (Single & Multiple)">

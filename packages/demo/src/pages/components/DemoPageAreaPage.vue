@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const interactiveTag = ref<'div' | 'section' | 'article'>('div')
@@ -15,7 +14,6 @@ const isMounted = ref(true)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page class="demo-page-area-page" label="PageArea" tag="div" tag-header="h1">
     <D1Section aria-label="PageArea examples" description="Selects Page, Section, Block, or Group from the nearest parent layout area and forwards content and attributes to that component.">
 

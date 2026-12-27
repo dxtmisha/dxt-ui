@@ -3,7 +3,6 @@ import { ref } from 'vue'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const activeTag = ref<string>('div')
@@ -21,7 +20,6 @@ const availableTags: readonly string[] = [
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Bleed">
     <D1Section description="A component that allows content to expand beyond the horizontal boundaries of its parent container">
       <D1Group label="Basic Full-Bleed Layout">

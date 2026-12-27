@@ -4,7 +4,6 @@ import { setAreaValue } from '@dxtmisha/constructor'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const activeArea = ref<string | undefined>('header')
@@ -36,7 +35,6 @@ const onToggleProviderMounted = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Area">
     <D1Section description="Component for rendering content based on the current area context">
       <D1Group label="Dynamic Area Switching & Scoped Slots">

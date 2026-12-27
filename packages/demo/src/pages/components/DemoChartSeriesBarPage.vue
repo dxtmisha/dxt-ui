@@ -9,7 +9,6 @@ import type {
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const barData: ChartDataList = [
@@ -60,7 +59,6 @@ const resetInteractive = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ChartSeriesBar">
     <D1Section description="SVG bar and column chart series with vertical/horizontal orientation, negative/range values, connectors, floating insets, and labels">
       <D1Group label="Direction & Variants">

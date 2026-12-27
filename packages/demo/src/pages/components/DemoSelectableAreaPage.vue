@@ -12,7 +12,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 import DemoSectionSelectableAreaList from '../../components/Section/SelectableArea/DemoSectionSelectableAreaList.vue'
 
@@ -111,7 +110,6 @@ const setModelValue = (values: string[]): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="SelectableArea">
     <D1Section description="A wrapper component that enables selection of its child items via click, shift-click, meta-click, or by drawing a selection rectangle (lasso)">
       <D1Group label="Basic Selection (Click, Shift+Click, Ctrl/Meta+Click, Lasso Drag)">

@@ -7,7 +7,8 @@ import type {
   TextNextMonthPropsInclude,
   TextPreviousMonthPropsInclude,
   TextSelectMonthPropsInclude,
-  TextSelectYearPropsInclude
+  TextSelectYearPropsInclude,
+  TextTodayPropsInclude
 } from '../../types/textTypes'
 import type { ButtonPropsBasic } from '../Button'
 import type {
@@ -51,6 +52,7 @@ export type CalendarSelectPropsBasic = ModelProps<CalendarValue>
   & TextPreviousMonthPropsInclude
   & TextSelectMonthPropsInclude
   & TextSelectYearPropsInclude
+  & TextTodayPropsInclude
   & {
     /** Selected date or date range value / Выбранная дата или диапазон дат */
     value?: CalendarValue
@@ -86,6 +88,8 @@ export type CalendarSelectPropsBasic = ModelProps<CalendarValue>
     iconNext?: IconValue
     /** Chevron icon for the month/year switcher button / Иконка раскрытия переключателя месяца и года */
     iconChevron?: IconValue
+    /** Icon for the jump-to-today button / Иконка кнопки перехода на сегодняшнюю дату */
+    iconToday?: IconValue
     /** Shared attributes forwarded to navigation and period buttons / Общие атрибуты для кнопок навигации и выбора периода */
     buttonAttrs?: ConstrBind<ButtonPropsBasic>
   }

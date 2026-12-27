@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const interactiveLabel = ref<string>('Profile Name')
@@ -34,7 +33,6 @@ const incrementCounter = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="FieldLabel" class="demo-field-label-page">
     <D1Section description="Component for displaying a semantic form field label with required indicator, character counter, loading progress, and skeleton state.">
       <D1Group label="Basic Usage & For Binding">

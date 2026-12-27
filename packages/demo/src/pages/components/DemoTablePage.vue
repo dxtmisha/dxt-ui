@@ -9,7 +9,6 @@ import { useDemoTableRecords } from '../../composables/useDemoTableRecords'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 import {
@@ -294,7 +293,6 @@ const activeBoundaryList = computed(() => (
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page class="demo-table-page" label="Table">
     <D1Section description="Table component orchestrating grid-like column indexes and list row records">
       <D1Group label="Basic Table, Caption & Column Widths">

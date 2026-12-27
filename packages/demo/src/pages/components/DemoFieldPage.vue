@@ -5,7 +5,6 @@ import type { FieldProps } from '@dxtmisha/d1/D1Field'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type FieldStyleVariant = 'classic' | 'outlined' | 'filled' | 'tonal' | 'boxed' | 'basic'
@@ -150,7 +149,6 @@ const handleFormReset = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Field" class="demo-field-page">
     <D1Section description="Base container for form controls that composes label, messages, counter, icons and progress">
       <D1Group label="Visual Styles (All 6)">

@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { isDomRuntime } from '@dxtmisha/functional'
 
+import DemoLinkBlack from './components/DemoLinkBlack.vue'
+
+const route = useRoute()
+const isHome = computed<boolean>(() => route.name === 'home')
 const isDark = ref<boolean>(false)
 const isRtl = ref<boolean>(false)
 
@@ -41,22 +46,25 @@ onMounted(() => {
 <template>
   <D1Container class="demo-app">
     <div class="demo-app__controls" role="region" aria-label="Demo display controls">
-      <D1Button
-        :label="isDark ? 'Theme: Dark' : 'Theme: Light'"
-        :primary="isDark"
-        :outline="!isDark"
-        :aria-pressed="String(isDark)"
-        size="sm"
-        @click="onToggleTheme"
-      />
-      <D1Button
-        :label="isRtl ? 'Direction: RTL' : 'Direction: LTR'"
-        :primary="isRtl"
-        :outline="!isRtl"
-        :aria-pressed="String(isRtl)"
-        size="sm"
-        @click="onToggleDirection"
-      />
+      <DemoLinkBlack v-if="!isHome"/>
+      <div class="demo-app__actions">
+        <D1Button
+          :label="isDark ? 'Theme: Dark' : 'Theme: Light'"
+          :primary="isDark"
+          :outline="!isDark"
+          :aria-pressed="String(isDark)"
+          size="sm"
+          @click="onToggleTheme"
+        />
+        <D1Button
+          :label="isRtl ? 'Direction: RTL' : 'Direction: LTR'"
+          :primary="isRtl"
+          :outline="!isRtl"
+          :aria-pressed="String(isRtl)"
+          size="sm"
+          @click="onToggleDirection"
+        />
+      </div>
     </div>
     <RouterView/>
   </D1Container>
@@ -78,9 +86,17 @@ html.d1-dark body {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 8px;
     padding-bottom: 12px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
   }
 }
 </style>

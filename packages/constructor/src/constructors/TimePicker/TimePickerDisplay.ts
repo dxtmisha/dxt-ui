@@ -1,3 +1,4 @@
+import { computed } from 'vue'
 import { GeoRef } from '@dxtmisha/functional'
 
 import type { TextInclude } from '../../classes/TextInclude'
@@ -31,6 +32,15 @@ export class TimePickerDisplay {
     protected readonly state: () => TimePickerState,
     protected readonly text: () => TextInclude
   ) {}
+
+  /** Localized draft time shown in the header / Локализованное черновое время для заголовка */
+  readonly formattedValue = computed<string | undefined>(() => {
+    const parts = this.state().parts
+
+    return parts
+      ? TimePickerValue.format(parts, this.locale, this.is24(), this.props.showSeconds)
+      : undefined
+  })
 
   /** Active BCP 47 locale / Активная локаль BCP 47 */
   get locale(): string {

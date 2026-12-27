@@ -15,16 +15,8 @@ const onClick = (): void => {
       icon="arrow_back"
       icon-dir
       outline
-      size="xs"
+      size="sm"
       @click="onClick"
     />
   </div>
 </template>
-
-<style lang="scss">
-@use '@dxtmisha/d1/ui-properties' as ui;
-
-.demo-link-black {
-  padding-bottom: ui.v('?sys.spacing.md');
-}
-</style>

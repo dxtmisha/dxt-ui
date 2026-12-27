@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -132,7 +131,6 @@ const handleFormReset = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="TextareaAutosize">
     <D1Section class="demo-textarea-autosize-page" description="Textarea component that automatically adjusts its height based on content">
       <D1Group label="Basic Autosize & Controlled Value">

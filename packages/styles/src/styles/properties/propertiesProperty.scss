@@ -152,6 +152,8 @@
     @include color.paletteGradient($value);
   } @else if ($name == 'palette-border') {
     @include color.paletteBorder($value);
+  } @else if ($name == 'palette-outline') {
+    @include color.paletteOutline($value);
   } @else if ($name == 'color') {
     @include color.color($value);
   } @else if ($name == 'color-opacity') {

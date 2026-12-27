@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Formatted">
     <D1Section description="Locale-aware formatting components for displaying numbers, currencies, and physical units">
       <D1Group label="Formatted Number - Basic">

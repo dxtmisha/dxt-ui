@@ -27,5 +27,8 @@
   "#scroll": {
     "max-height": "{ref.spacing.96}"
   },
+  "~adaptive": {
+    "_default": "mobileSm"
+  },
   "@@palette": "{palette}"
 }

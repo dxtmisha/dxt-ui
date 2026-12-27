@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: NonNullable<SnackbarItemProps['palette']>[] = [
@@ -120,7 +119,6 @@ const handleCloseEvent = (itemValue: string | undefined): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="SnackbarItem">
     <D1Section description="Individual notification message element used within a Snackbar or as a standalone feedback banner.">
       <D1Group label="Basic & Semantic States">

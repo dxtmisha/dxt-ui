@@ -15,7 +15,6 @@ import { translateList } from '../../../../cms/src/media/translate/translate'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 defineOptions({
@@ -141,7 +140,6 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="CmsAuthorizationForm">
     <D1Section description="Interactive visual testing page for @dxtmisha/cms CmsAuthorizationForm with full ApiResponseEmulator scenarios">
       <D1Group label="Default Authorization Form">

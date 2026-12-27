@@ -4,7 +4,6 @@ import type { GalleryExpose } from '@dxtmisha/constructor/Gallery'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import { toDemoGallery } from '../../composables/useDemoPictures'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const list = toDemoGallery(6)
@@ -22,7 +21,6 @@ const log = (event: string): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Gallery">
     <D1Section description="Full-screen image viewer: swipe or arrows between images, zoom by buttons, wheel, pinch and double click, thumbnails, captions. Keyboard: arrows, +, -, 0, Escape.">
       <D1Group label="Previews as triggers, v-model:open and v-model:selected">

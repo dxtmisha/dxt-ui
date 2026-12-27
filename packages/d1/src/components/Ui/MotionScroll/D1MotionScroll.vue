@@ -10,6 +10,7 @@ import {
   type MotionScrollSlots
 } from '@dxtmisha/constructor/MotionScroll'
 
+import { D1Scrollbar } from '../Scrollbar'
 import { defaults, type MotionScrollProps } from './props'
 import './styleToken.scss'
 
@@ -40,7 +41,10 @@ const design = new MotionScrollDesign(
   {
     emits,
     classes: classesToken,
-    styles: stylesToken
+    styles: stylesToken,
+    components: {
+      scrollbar: D1Scrollbar
+    }
   }
 )
 

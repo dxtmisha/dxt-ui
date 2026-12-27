@@ -4,7 +4,6 @@ import type { GridItemProps } from '@dxtmisha/d1/D1GridItem'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type BaseSpan = NonNullable<GridItemProps['base']>
@@ -45,7 +44,6 @@ const isGridItemMounted = ref<boolean>(true)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="GridItem">
     <D1Section class="demo-grid-item-page" description="Individual item within a Grid component">
       <D1Group label="Basic Usage (Default Span)">

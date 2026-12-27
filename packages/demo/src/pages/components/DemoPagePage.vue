@@ -4,7 +4,6 @@ import type { HeaderProps } from '@dxtmisha/d1/D1Header'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const rootTag = ref<string>('main')
@@ -22,7 +21,6 @@ const areaOptions: readonly string[] = ['page', 'block', 'compact']
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Page" class="demo-page-page">
     <D1Section description="A top-level semantic container component representing the main content of a document. It uses the &lt;main&gt; tag and &lt;h1&gt; header by default, inheriting Block capabilities.">
       <D1Group label="Default Semantic Page & Full Anatomy">

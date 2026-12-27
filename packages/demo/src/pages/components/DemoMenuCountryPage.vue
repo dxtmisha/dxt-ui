@@ -8,7 +8,6 @@ import type { WindowEmitOptions } from '@dxtmisha/constructor/Window'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const selectedBasic = ref<ListSelectedList>('VN')
@@ -101,7 +100,6 @@ const checkExposeState = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="MenuCountry">
     <D1Section description="Specialized menu for selecting countries with automatic flag and name loading">
       <D1Group label="Basic Usage (Default List)">

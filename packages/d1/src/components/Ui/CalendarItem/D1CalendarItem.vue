@@ -43,6 +43,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-calendarItem--focused': props.focused,
     'd1-calendarItem--disabled': props.disabled,
     'd1-calendarItem--readonly': props.readonly,
+    [`d1-calendarItem--size--${props.size}`]: inArray(propsValues.size, props.size),
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }

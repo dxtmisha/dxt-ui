@@ -4,7 +4,6 @@ import type { ProgressBarProps } from '@dxtmisha/d1/D1ProgressBar'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const dynamicValue = ref<number>(35)
@@ -44,7 +43,6 @@ const allPaletteOptions: ReadonlyArray<NonNullable<ProgressBarProps['palette']>>
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ProgressBar">
     <D1Section class="demo-progress-bar-page" description="Component for displaying multi-segment progress tracking bar">
       <D1Group label="Accepted Value Formats (Number, String, Object, Array)">

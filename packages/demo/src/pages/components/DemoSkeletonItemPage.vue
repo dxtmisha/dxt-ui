@@ -4,7 +4,6 @@ import { D1Button } from '@dxtmisha/d1/D1Button'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const isActive = ref<boolean>(true)
@@ -32,7 +31,6 @@ const onItemClick = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="SkeletonItem">
     <D1Section description="An individual skeleton placeholder item element">
       <D1Group label="All 6 Token Variants Inside Active Skeleton">

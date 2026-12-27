@@ -9,7 +9,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -116,7 +115,6 @@ const readExposeIds = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="SegmentControl">
     <D1Section description="Component for managing navigation between segment items. Supports horizontal scrolling, selection management, and focus.">
       <D1Group label="Basic Usage & v-model:selected">

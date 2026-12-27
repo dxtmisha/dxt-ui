@@ -100,8 +100,8 @@ export class CarouselMultipleLayout extends DesignLifecycleAbstract {
       styles[this.naming.getStyle('gap')] = gap
     }
 
-    if (this.isPeekEnabled() && this.props.peek !== true) {
-      const formatted = formatCssLength(this.props.peek as number | string)
+    if (this.isPeekEnabled() && typeof this.props.peek !== 'boolean') {
+      const formatted = formatCssLength(this.props.peek)
       if (formatted !== undefined) {
         styles[this.naming.getStyle('peek')] = formatted
       }
@@ -376,7 +376,8 @@ export class CarouselMultipleLayout extends DesignLifecycleAbstract {
         ],
         () => {
           this.onLayoutChange?.()
-        }
+        },
+        { flush: 'post' }
       )
     )
   }

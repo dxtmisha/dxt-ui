@@ -5,7 +5,6 @@ import type { NumberOrString } from '@dxtmisha/functional'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const selectedSize = ref<NonNullable<BulletItemProps['size']>>('md')
@@ -72,7 +71,6 @@ const resetBulletList = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Bullet">
     <D1Section description="Semantic &lt;ul&gt; container component for displaying structured bulleted lists from arrays, HTML, or slots">
       <D1Group label="Basic List, Dynamic Mutations & RTL Direction">

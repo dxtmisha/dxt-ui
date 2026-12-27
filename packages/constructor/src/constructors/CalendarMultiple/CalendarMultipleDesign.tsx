@@ -302,7 +302,7 @@ export class CalendarMultipleDesign<
    */
   protected initClasses(): Partial<CLASSES> {
     return {
-      main: this.item.classes,
+      main: {},
       ...{
         // :classes [!] System label / Системная метка
         header: this.naming.getSubClass('header'),

@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -93,7 +92,6 @@ const readExposeValues = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="SegmentControlItem">
     <D1Section description="A versatile component for creating segment controls, tab controls, or navigation links. Supports icons, badges, labels, and various interactive states.">
       <D1Group label="Basic & Interactive Selection">

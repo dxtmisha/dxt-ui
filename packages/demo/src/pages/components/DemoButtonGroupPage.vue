@@ -5,7 +5,6 @@ import type { ButtonProps } from '@dxtmisha/d1/D1Button'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -96,7 +95,6 @@ const handleToolSelect = (clickValue: EventClickValue): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ButtonGroup">
     <D1Section description="Accessible container component for grouping multiple buttons with shared attributes, orientation, wrapping, and click events">
       <D1Group label="Basic & ARIA Group">

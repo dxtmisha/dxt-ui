@@ -56,13 +56,13 @@ describe('CalendarMultiple integration', () => {
 
   it('should synchronize hoveredDate across desktop columns and switch to mobile infinite scroll', async () => {
     const value = ref<string[] | undefined>(['2026-06-10'])
-    const layout = ref<'desktop' | 'mobile'>('desktop')
+    const adaptive = ref<'desktop' | 'mobileAlways'>('desktop')
     const exposeRef = ref<CalendarMultipleExpose>()
 
     const MultiComponent = defineComponent({
       props: {
         modelValue: Array,
-        layout: { type: String, default: 'desktop' },
+        adaptive: { type: String, default: 'desktop' },
         locale: { type: String, default: 'en-US' },
         today: { type: String, default: '2026-06-15' },
         viewDate: { type: String, default: '2026-06-01' }
@@ -92,7 +92,7 @@ describe('CalendarMultiple integration', () => {
         return () => h(MultiComponent, {
           'ref': exposeRef,
           'modelValue': value.value,
-          'layout': layout.value,
+          'adaptive': adaptive.value,
           'onUpdate:modelValue': (next: string[] | undefined) => {
             value.value = next
           }
@@ -115,7 +115,7 @@ describe('CalendarMultiple integration', () => {
     await nextTick()
     expect(value.value).toEqual(['2026-06-10', '2026-06-20'])
 
-    layout.value = 'mobile'
+    adaptive.value = 'mobileAlways'
     await nextTick()
 
     expect(root.querySelector('.mock-weekdays')).not.toBeNull()

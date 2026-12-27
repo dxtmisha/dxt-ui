@@ -9,7 +9,6 @@ import { chartCompactData } from '../../media/chart/chartDemoData'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const lineStyleOptions: readonly ChartLineStyle[] = ['solid', 'dashed', 'dotted']
@@ -42,7 +41,6 @@ const resetInteractive = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ChartReferenceLine">
     <D1Section description="Horizontal reference threshold lines with configurable stroke styles, centered badge labels, and automatic Chart context sync">
       <D1Group label="Line Styles & Labels">

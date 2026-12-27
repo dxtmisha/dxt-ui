@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const SAMPLE_IMAGE_1 = 'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -81,7 +80,6 @@ const triggerRetry = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack />
   <D1Page label="InputFileItem">
     <D1Section description="Individual file item presentation component with thumbnail preview, upload progress, lifecycle statuses, and action controls">
       <D1Block label="Appearance: List & Statuses">

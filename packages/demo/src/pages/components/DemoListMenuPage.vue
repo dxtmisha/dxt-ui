@@ -6,7 +6,6 @@ import type { WindowEmitOptions } from '@dxtmisha/constructor/Window'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -43,7 +42,6 @@ const checkExposeState = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ListMenu">
     <D1Section class="demo-list-menu-page" description="Auxiliary component for the List component to create nested menus and organize navigation elements with expandable structure">
       <D1Group label="Basic">

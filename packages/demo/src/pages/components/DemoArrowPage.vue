@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -116,7 +115,6 @@ const onScrollNestedContainer = (left: number): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Arrow">
     <D1Section description="Component for displaying a directional pointer connecting a floating container to its target element.">
       <D1Group label="Static Positions">

@@ -19,9 +19,3 @@ export interface CmsPasswordResetFormProps {
 
 /** Default prop values for `CmsPasswordResetForm` / Значения свойств по умолчанию для `CmsPasswordResetForm` */
 export const CmsPasswordResetFormDefaults: CmsPasswordResetFormProps = {}
-
-/** Emitted events for `CmsPasswordResetFormSuccess` / События `CmsPasswordResetFormSuccess` */
-export type CmsPasswordResetFormSuccessEmits = {
-  /** Emitted when user restarts the reset flow / Событие перезапуска сценария сброса */
-  'start-over': []
-}

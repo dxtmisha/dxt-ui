@@ -9,7 +9,6 @@ import type {
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const lineData: ChartDataList = [
@@ -50,7 +49,6 @@ const resetInteractive = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ChartSeriesLine">
     <D1Section description="SVG line chart series with Bezier/linear curves, gradient area fills, line styles/sizes, five variants, markers, labels, and empty placeholder">
       <D1Group label="Curves, Styles & Variants">

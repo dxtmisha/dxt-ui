@@ -23,7 +23,7 @@ describe('CalendarMultipleDesign', () => {
       props: {
         locale: { type: String, default: 'en-US' },
         today: { type: String, default: '2026-06-15' },
-        layout: { type: String, default: 'desktop' }
+        adaptive: { type: String, default: 'desktop' }
       },
       setup(props, { expose }) {
         const design = new CalendarMultipleDesign('d.calendarMultiple', props as Record<string, unknown>)
@@ -70,7 +70,7 @@ describe('CalendarMultipleDesign', () => {
       props: {
         locale: { type: String, default: 'en-US' },
         today: { type: String, default: '2026-06-15' },
-        layout: { type: String, default: 'desktop' }
+        adaptive: { type: String, default: 'desktop' }
       },
       setup(props) {
         const design = new CalendarMultipleDesign('d.calendarMultiple', props as Record<string, unknown>, {

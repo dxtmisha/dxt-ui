@@ -4,7 +4,6 @@ import type { HeaderProps } from '@dxtmisha/d1/D1Header'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const rootTag = ref<string>('div')
@@ -24,7 +23,6 @@ const headerTags: readonly NonNullable<HeaderProps['tag']>[] = ['h1', 'h2', 'h3'
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page class="demo-group-page" label="Group">
     <D1Section description="A structural component designed to group related content with support for headers, descriptions, and flexible layout options. It uses the &lt;div&gt; tag and &lt;h4&gt; header by default.">
       <D1Group label="Full Anatomy (Default div & h4 Hierarchy)">

@@ -8,7 +8,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { setTitle } = useMeta()
@@ -114,7 +113,6 @@ const checkExpose = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="NavigationItem">
     <D1Section class="demo-navigation-item-page" description="Specialized navigation list item component for navigation bars and menus">
       <D1Group tag-header="h2" label="Basic & Data Formats">

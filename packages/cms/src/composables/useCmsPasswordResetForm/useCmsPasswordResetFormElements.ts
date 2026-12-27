@@ -1,10 +1,10 @@
 import { executeUseProvide } from '@dxtmisha/functional'
 
-import type { CmsComponentOutletExpose } from '../types/cmsComponentOutletTypes'
+import type { CmsComponentOutletExpose } from '../../types/cmsComponentOutletTypes'
 import type {
   CmsPasswordResetFormField,
   CmsPasswordResetFormFieldInstance
-} from '../types/cmsPasswordResetFormTypes'
+} from '../../types/cmsPasswordResetFormTypes'
 
 /** Map of mounted field outlet refs / Карта смонтированных ссылок полей */
 type FieldElementMap = Partial<Record<CmsPasswordResetFormField, CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>>>

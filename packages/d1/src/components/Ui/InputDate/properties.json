@@ -1,7 +1,8 @@
 {
   "main": "{d.inputDate}",
   "#picker": {
-    "min-width": "{ref.spacing.72}"
+    "width": "{ref.spacing.80}",
+    "max-width": "100%"
   },
   "@@palette": "{palette}"
 }

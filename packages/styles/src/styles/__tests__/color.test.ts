@@ -561,6 +561,18 @@ describe('color.scss - Comprehensive Design System Color Tests', () => {
         expect(css).toContain('--sys-outline: var(--sys-color);')
         expect(css).toContain('outline-color: rgba(var(--sys-outline), var(--sys-outline-opacity, var(--sys-outline-opacity-custom, 1)));')
       })
+
+      it('should map palette color and apply it to outline via paletteOutline', () => {
+        const css = compile(`
+          @use 'src/styles/color' as ui;
+          .palette-outline {
+            @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+          }
+        `)
+        expect(css).toContain('--sys-palette-outline: var(--sys-palette, var(--d1-sys-palette-primary));')
+        expect(css).toContain('--sys-outline: var(--sys-palette-outline);')
+        expect(css).toContain('outline-color: rgba(var(--sys-outline), var(--sys-outline-opacity, var(--sys-outline-opacity-custom, 1)));')
+      })
     })
 
     describe('gradient', () => {

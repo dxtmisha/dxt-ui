@@ -35,7 +35,7 @@
     "outline-opacity": "{sys.opacity.outline}",
     "outline-width": "{ref.spacing.1}",
     "outline-style": "solid",
-    "outline-color": "{sys.palette.primary}"
+    "palette-outline": "{sys.palette.primary}"
   },
   "~blur": {
     "backdrop-filter": "{sys.blur.md}"

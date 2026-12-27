@@ -13,13 +13,13 @@ export const wikiDescriptionsCalendarMultiple: StorybookComponentsDescriptionIte
   },
   possibilities: {
     en: [
-      'automatic ResizeObserver switching between desktop columns and mobile MotionScroll stream',
+      'automatic adaptive (@media) and container (@container) switching between desktop columns and mobile MotionScroll stream',
       'synchronized hover preview across all visible month panels',
       'deterministic ssrLayout override and min/max page bounds',
       'custom monthTitle, weekday, day, and dayExtra slots'
     ],
     ru: [
-      'автоматическое переключение desktop-колонок и мобильной ленты MotionScroll через ResizeObserver',
+      'автоматическое переключение desktop-колонок и мобильной ленты MotionScroll через adaptive (@media) и container (@container)',
       'синхронный предпросмотр диапазона между всеми видимыми месяцами',
       'детерминированный ssrLayout и ограничения min/max',
       'пользовательские слоты monthTitle, weekday, day и dayExtra'
@@ -36,7 +36,7 @@ export const wikiDescriptionsCalendarMultiple: StorybookComponentsDescriptionIte
         v-bind="args"
         :view-date="args.viewDate || '2026-05-01'"
         :today="args.today || '2026-05-14'"
-        layout="desktop"
+        adaptive="desktop"
         locale="en-GB"
       />
     </div>
@@ -54,7 +54,7 @@ await expect(panels.length).toBeGreaterThanOrEqual(2)
         en: 'Desktop columns',
         ru: 'Колонки на десктопе'
       },
-      propsName: ['columns', 'layout', 'range'],
+      propsName: ['columns', 'adaptive', 'range'],
       setup: `
       const rangeValue: Ref<CalendarValue> = ref(['2026-05-25', '2026-06-05'])
       return { rangeValue }
@@ -63,7 +63,7 @@ await expect(panels.length).toBeGreaterThanOrEqual(2)
         <div style="max-width: 660px;">
           <DesignComponent
             v-model="rangeValue"
-            layout="desktop"
+            adaptive="desktop"
             :columns="2"
             view-date="2026-05-01"
             today="2026-05-14"
@@ -74,7 +74,7 @@ await expect(panels.length).toBeGreaterThanOrEqual(2)
       play: `
 const root = canvasElement.querySelector('.design-component')
 const monthPanels = canvasElement.querySelectorAll('.design-component__month')
-await expect(root).toHaveClass('design-component--layout--desktop')
+await expect(root).toHaveClass('design-component--adaptive--desktop')
 await expect(monthPanels.length).toBe(2)
       `
     },
@@ -84,7 +84,7 @@ await expect(monthPanels.length).toBe(2)
         en: 'Mobile infinite scroll layout',
         ru: 'Мобильная раскладка с бесконечным скроллом'
       },
-      propsName: ['layout', 'mobileWindowSize'],
+      propsName: ['adaptive', 'mobileWindowSize'],
       setup: `
       const rangeValue: Ref<CalendarValue> = ref(['2026-05-10', '2026-05-20'])
       return { rangeValue }
@@ -93,7 +93,7 @@ await expect(monthPanels.length).toBe(2)
         <div style="max-width: 340px;">
           <DesignComponent
             v-model="rangeValue"
-            layout="mobile"
+            adaptive="mobileAlways"
             :mobile-window-size="5"
             view-date="2026-05-01"
             today="2026-05-14"
@@ -105,7 +105,7 @@ await expect(monthPanels.length).toBe(2)
 const root = canvasElement.querySelector('.design-component')
 const scroll = canvasElement.querySelector('.design-component__scroll')
 const weekdays = canvasElement.querySelector('.design-component__weekdays')
-await expect(root).toHaveClass('design-component--layout--mobile')
+await expect(root).toHaveClass('design-component--adaptive--mobileAlways')
 await expect(scroll).toBeInTheDocument()
 await expect(weekdays).toBeInTheDocument()
       `
@@ -128,9 +128,8 @@ await expect(weekdays).toBeInTheDocument()
       template: `
         <div class="wiki-storybook-flex-column" style="max-width: 660px;">
           <DesignComponent
-            layout="auto"
+            adaptive="mobileSm"
             ssr-layout="desktop"
-            :desktop-breakpoint="600"
             view-date="2026-05-01"
             today="2026-05-14"
             locale="en-GB"
@@ -174,7 +173,7 @@ await expect(root).toBeInTheDocument()
           </div>
           <DesignComponent
             ref="multipleReference"
-            layout="desktop"
+            adaptive="desktop"
             view-date="2026-05-01"
             today="2026-05-14"
             locale="en-GB"
@@ -197,11 +196,11 @@ await expect(card).toHaveTextContent('2026-05-01 (desktop)')
         en: 'Test: Disabled, readonly, min/max bounds, and single-column mode',
         ru: 'Тест: Disabled, readonly, границы min/max и одна колонка'
       },
-      propsName: ['disabled', 'readonly', 'min', 'max', 'columns', 'ssrLayout', 'desktopBreakpoint', 'showToday', 'showWeekdays', 'showOutsideDays', 'fixedWeeks', 'allowOutsideSelection'],
+      propsName: ['disabled', 'readonly', 'min', 'max', 'columns', 'ssrLayout', 'adaptive', 'container', 'showToday', 'showWeekdays', 'showOutsideDays', 'fixedWeeks', 'allowOutsideSelection'],
       template: `
         <div style="max-width: 340px;">
           <DesignComponent
-            layout="desktop"
+            adaptive="desktop"
             :columns="1"
             disabled
             readonly
@@ -248,7 +247,7 @@ await expect(root?.querySelectorAll('.design-component__month').length).toBe(1)
   ai: {
     render: `
       <div :class="classDemo.item">
-        <CalendarMultiple layout="desktop" view-date="2026-05-01" today="2026-05-14" locale="en-GB" />
+        <CalendarMultiple adaptive="desktop" view-date="2026-05-01" today="2026-05-14" locale="en-GB" />
       </div>
     `,
     description: 'Responsive multi-month range calendar with desktop side-by-side columns and mobile infinite vertical MotionScroll.',

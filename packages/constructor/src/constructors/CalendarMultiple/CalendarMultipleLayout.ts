@@ -10,17 +10,40 @@ import type { CalendarMultipleResolvedLayout } from './basicTypes'
 import type { CalendarMultipleProps } from './props'
 import type { CalendarMultipleEmits } from './types'
 
-/** Default width threshold separating mobile and desktop layouts / Порог ширины по умолчанию между mobile и desktop */
-const DEFAULT_DESKTOP_BREAKPOINT = 640
+/** CSS custom property set by adaptive/container breakpoint rules / CSS-переменная, задаваемая правилами адаптивных брейкпоинтов */
+const CALENDAR_LAYOUT_PROPERTY = '--sys-calendar-layout'
+
+/** CSS token indicating mobile vertical scroll layout / CSS-токен мобильной вертикальной раскладки */
+const CALENDAR_LAYOUT_MOBILE = '--MOBILE--'
+
+/** CSS token indicating desktop multi-column layout / CSS-токен десктопной многоколоночной раскладки */
+const CALENDAR_LAYOUT_DESKTOP = '--DESKTOP--'
 
 /**
  * Resolves whether CalendarMultiple displays in desktop multi-column or mobile vertical scroll mode
- * using ResizeObserver in auto mode with deterministic SSR fallback.
+ * by reading the CSS custom property `--sys-calendar-layout` driven by `adaptive` (@media) and `container` (@container) tokens,
+ * with deterministic SSR and non-CSS fallbacks.
  *
  * Определяет режим отображения CalendarMultiple (десктопный многоколоночный или мобильный вертикальный скролл)
- * через ResizeObserver в режиме auto с детерминированным значением для SSR.
+ * по CSS-переменной `--sys-calendar-layout`, задаваемой через `adaptive` (@media) и `container` (@container),
+ * с детерминированным откатом для SSR и окружений без CSS.
  */
 export class CalendarMultipleLayout extends DesignLifecycleAbstract {
+  /**
+   * Checks whether responsive CSS breakpoint observation is required.
+   *
+   * Проверяет, требуется ли наблюдение за CSS-брейкпоинтами.
+   * @param props component properties / свойства компонента
+   * @returns true when adaptive/container queries are active / true, если активны адаптивные или контейнерные запросы
+   */
+  static is(props?: Readonly<CalendarMultipleProps>): boolean {
+    if (props?.container) {
+      return true
+    }
+
+    return props?.adaptive !== 'desktop' && props?.adaptive !== 'mobileAlways'
+  }
+
   /** Observed responsive layout state / Наблюдаемое адаптивное состояние раскладки */
   protected readonly observedLayout = ref<CalendarMultipleResolvedLayout>('desktop')
 
@@ -41,53 +64,116 @@ export class CalendarMultipleLayout extends DesignLifecycleAbstract {
     protected readonly emits?: ConstrEmit<CalendarMultipleEmits>
   ) {
     super()
-    this.observedLayout.value = this.props.ssrLayout ?? 'desktop'
+    this.observedLayout.value = this.getFallbackLayout()
   }
 
-  /** Effective resolved layout respecting explicit desktop/mobile overrides / Итоговая вычисленная раскладка */
+  /** Effective resolved layout respecting explicit adaptive desktop/mobile overrides / Итоговая вычисленная раскладка */
   get resolvedLayout(): CalendarMultipleResolvedLayout {
-    if (this.props.layout === 'desktop' || this.props.layout === 'mobile') {
-      return this.props.layout
+    if (!this.props.container) {
+      if (this.props.adaptive === 'desktop') {
+        return 'desktop'
+      }
+
+      if (this.props.adaptive === 'mobileAlways') {
+        return 'mobile'
+      }
     }
 
     return this.observedLayout.value
   }
 
   /**
-   * Starts responsive container observation on mount when in auto layout mode.
+   * Starts responsive observation on mount when adaptive/container breakpoints are active.
    *
-   * Запускает наблюдение за шириной контейнера при монтировании в режиме auto.
+   * Запускает адаптивное наблюдение при монтировании, если активны брейкпоинты adaptive/container.
    */
   override readonly onMounted = (): void => {
     this.updateObserver()
+    this.startAnimationFrame(() => {
+      this.syncLayout()
+    })
+
     this.stopWatch()
     this.registerWatch(
       watch(
-        () => [this.props.layout, this.props.desktopBreakpoint, this.element.value] as const,
-        () => this.updateObserver()
+        () => [this.props.adaptive, this.props.container, this.element.value] as const,
+        () => {
+          this.updateObserver()
+          this.startAnimationFrame(() => {
+            this.syncLayout()
+          })
+        }
       )
     )
   }
 
   /**
-   * Tears down ResizeObserver and window resize listener on unmount.
+   * Tears down ResizeObserver, animation frames, and resize listener on unmount.
    *
-   * Отключает ResizeObserver и слушатель resize при размонтировании.
+   * Отключает ResizeObserver, кадры анимации и слушатель resize при размонтировании.
    */
   override readonly onUnmounted = (): void => {
     this.disconnectObserver()
-    this.stopEventAll()
+    this.stopAll()
   }
 
   /**
-   * Measures container width (or window width fallback) and updates observed layout.
+   * Returns deterministic layout fallback for SSR or non-CSS environments.
    *
-   * Измеряет ширину контейнера (или окна) и обновляет наблюдаемую раскладку.
-   * @param width explicit width measurement / явное измеренное значение ширины
+   * Возвращает детерминированную раскладку для SSR или окружений без CSS.
+   * @returns fallback layout / раскладка по умолчанию
    */
-  protected applyWidth(width: number): void {
-    const breakpoint = this.props.desktopBreakpoint ?? DEFAULT_DESKTOP_BREAKPOINT
-    const nextLayout: CalendarMultipleResolvedLayout = width >= breakpoint ? 'desktop' : 'mobile'
+  protected getFallbackLayout(): CalendarMultipleResolvedLayout {
+    if (this.props.adaptive === 'mobileAlways') {
+      return 'mobile'
+    }
+
+    if (this.props.adaptive === 'desktop') {
+      return 'desktop'
+    }
+
+    return this.props.ssrLayout ?? 'desktop'
+  }
+
+  /**
+   * Reads `--sys-calendar-layout` from computed styles and resolves the active layout.
+   *
+   * Считывает `--sys-calendar-layout` из вычисленных стилей и определяет активную раскладку.
+   * @returns resolved layout / вычисленная раскладка
+   */
+  protected readComputedLayout(): CalendarMultipleResolvedLayout {
+    if (!isDomRuntime()) {
+      return this.getFallbackLayout()
+    }
+
+    const container = this.element.value
+
+    if (container) {
+      const rawValue = window
+        .getComputedStyle(container)
+        .getPropertyValue(CALENDAR_LAYOUT_PROPERTY)
+        .trim()
+        .replace(/^['"]|['"]$/g, '')
+
+      if (rawValue === CALENDAR_LAYOUT_MOBILE) {
+        return 'mobile'
+      }
+
+      if (rawValue === CALENDAR_LAYOUT_DESKTOP) {
+        return 'desktop'
+      }
+    }
+
+    return this.getFallbackLayout()
+  }
+
+  /**
+   * Synchronizes observed layout with the computed CSS token and emits layoutChange on transition.
+   *
+   * Синхронизирует наблюдаемую раскладку с вычисленным CSS-токеном и отправляет layoutChange при смене.
+   */
+  protected readonly syncLayout = (): void => {
+    const nextLayout = this.readComputedLayout()
 
     if (nextLayout !== this.observedLayout.value) {
       this.observedLayout.value = nextLayout
@@ -108,46 +194,32 @@ export class CalendarMultipleLayout extends DesignLifecycleAbstract {
   }
 
   /**
-   * Configures or stops observation depending on runtime and layout mode.
+   * Configures or stops viewport/container resize observation depending on runtime and adaptive props.
    *
-   * Настраивает или останавливает наблюдение в зависимости от окружения и режима раскладки.
+   * Настраивает или останавливает наблюдение за размерами в зависимости от окружения и настроек adaptive/container.
    */
   protected updateObserver(): void {
     this.disconnectObserver()
     this.removeEventItem('resize')
 
-    if (!isDomRuntime()) {
+    if (!isDomRuntime() || !CalendarMultipleLayout.is(this.props)) {
+      this.syncLayout()
       return
     }
 
-    if (this.props.layout === 'desktop' || this.props.layout === 'mobile') {
-      return
-    }
+    this.syncLayout()
 
     const container = this.element.value
 
     if (container && 'ResizeObserver' in window) {
-      const initialWidth = container.clientWidth || window.innerWidth
-      this.applyWidth(initialWidth)
-
-      this.resizeObserver = new ResizeObserver((entries) => {
-        const entry = entries[0]
-        const width = entry ? entry.contentRect.width : (container.clientWidth || window.innerWidth)
-        this.applyWidth(width)
-      })
+      this.resizeObserver = new ResizeObserver(this.syncLayout)
       this.resizeObserver.observe(container)
-      return
     }
 
-    this.applyWidth(window.innerWidth)
     this.registerEventItem(
       'resize',
-      () => new EventItem(
-        window,
-        'resize',
-        () => this.applyWidth(window.innerWidth),
-        { passive: true }
-      )
+      () => new EventItem(window, 'resize', this.syncLayout, { passive: true }),
+      true
     )
   }
 }

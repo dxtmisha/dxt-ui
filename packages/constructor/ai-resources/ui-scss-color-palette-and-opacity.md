@@ -48,6 +48,7 @@ Use when the element must adapt to the parent container's palette:
 - `paletteBackground($color)` — Sets `background-color` via palette routing.
 - `paletteColor($color)` — Sets `color` via palette routing.
 - `paletteBorder($color)` — Sets `border-color` via palette routing.
+- `paletteOutline($color)` — Sets `outline-color` via palette routing.
 - `paletteFill($color)` / `paletteStroke($color)` — Sets SVG `fill` / `stroke` via palette routing.
 - `paletteGradient($color)` — Sets `background-image` linear-gradient via palette routing.
 - `palette($color)` / `paletteVar($color)` / `colorAsPalette()` — Sets base `--sys-palette`, `--sys-palette-var`, or binds text color to `--sys-palette-color`.
@@ -78,7 +79,7 @@ Colors are stored as RGB channel triples, while opacity is decoupled into a sepa
 - **Color mixins**: `color($color, $opacity?, $important?)`, `backgroundColor(...)`, `borderColor(...)`, `outlineColor(...)`, `gradient(...)`, `fill(...)`, `stroke(...)`, `borderByFilter($color, $width?)`.
 - **Opacity mixins**: `colorOpacity($opacity, $important?, $init?)`, `backgroundOpacity(...)`, `borderOpacity(...)`, `outlineOpacity(...)`, `gradientOpacity(...)`, `fillOpacity(...)`, `strokeOpacity(...)`.
 - **Special values**: `'init'` re-applies the property from current `--sys-*` variables (e.g. `@include ui.gradientOpacity(ui.v('?sys.opacity.hover')); @include ui.gradient('init');`), and `'as-color'` on `backgroundColor`, `borderColor`, or `outlineColor` inherits `--sys-color` and `--sys-color-opacity`.
-- **Outlines**: There is no `paletteOutline` mixin — use `outlineColor(...)` with `outlineOpacity(...)`, or use the `{outline.*}` preset in `properties.json`.
+- **Outlines**: Use `paletteOutline(...)` (or `"palette-outline"` in `properties.json`) for theme-adaptive focus rings, and `outlineColor(...)` with `outlineOpacity(...)` for fixed semantic outlines (such as `error` or `success`).
 
 ---
 
@@ -91,6 +92,7 @@ When configuring UI properties in JSON, use semantic tokens and component modifi
 - `"palette-background": "{sys.palette.primary}"`
 - `"palette-color": "{sys.palette.primary}"`
 - `"palette-border": "{sys.palette.primary}"`
+- `"palette-outline": "{sys.palette.primary}"`
 - `"palette-fill": "{sys.palette.primary}"`
 - `"palette-stroke": "{sys.palette.primary}"`
 - `"palette-gradient": "{sys.palette.primary}"`

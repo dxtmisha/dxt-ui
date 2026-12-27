@@ -40,7 +40,7 @@ export const CalendarMultiple: Story = {
         v-bind="args"
         :view-date="args.viewDate || '2026-05-01'"
         :today="args.today || '2026-05-14'"
-        layout="desktop"
+        adaptive="desktop"
         locale="en-GB"
       />
     </div>
@@ -69,7 +69,7 @@ export const CalendarMultipleColumns: Story = {
         <div style="max-width: 660px;">
           <D1CalendarMultiple
             v-model="rangeValue"
-            layout="desktop"
+            adaptive="desktop"
             :columns="2"
             view-date="2026-05-01"
             today="2026-05-14"
@@ -82,7 +82,7 @@ export const CalendarMultipleColumns: Story = {
   play: async ({ canvasElement }) => {
     const root = canvasElement.querySelector('.d1-calendarMultiple')
     const monthPanels = canvasElement.querySelectorAll('.d1-calendarMultiple__month')
-    await expect(root).toHaveClass('d1-calendarMultiple--layout--desktop')
+    await expect(root).toHaveClass('d1-calendarMultiple--adaptive--desktop')
     await expect(monthPanels.length).toBe(2)
   }
 }
@@ -99,7 +99,7 @@ export const CalendarMultipleMobileLayout: Story = {
         <div style="max-width: 340px;">
           <D1CalendarMultiple
             v-model="rangeValue"
-            layout="mobile"
+            adaptive="mobileAlways"
             :mobile-window-size="5"
             view-date="2026-05-01"
             today="2026-05-14"
@@ -113,7 +113,7 @@ export const CalendarMultipleMobileLayout: Story = {
     const root = canvasElement.querySelector('.d1-calendarMultiple')
     const scroll = canvasElement.querySelector('.d1-calendarMultiple__scroll')
     const weekdays = canvasElement.querySelector('.d1-calendarMultiple__weekdays')
-    await expect(root).toHaveClass('d1-calendarMultiple--layout--mobile')
+    await expect(root).toHaveClass('d1-calendarMultiple--adaptive--mobileAlways')
     await expect(scroll).toBeInTheDocument()
     await expect(weekdays).toBeInTheDocument()
   }
@@ -135,9 +135,8 @@ export const CalendarMultipleEventLayoutChange: Story = {
         
         <div class="wiki-storybook-flex-column" style="max-width: 660px;">
           <D1CalendarMultiple
-            layout="auto"
+            adaptive="mobileSm"
             ssr-layout="desktop"
-            :desktop-breakpoint="600"
             view-date="2026-05-01"
             today="2026-05-14"
             locale="en-GB"
@@ -182,7 +181,7 @@ export const CalendarMultipleExposedMethods: Story = {
           </div>
           <D1CalendarMultiple
             ref="multipleReference"
-            layout="desktop"
+            adaptive="desktop"
             view-date="2026-05-01"
             today="2026-05-14"
             locale="en-GB"
@@ -209,7 +208,7 @@ export const CalendarMultipleTestStatesAndBounds: Story = {
         
         <div style="max-width: 340px;">
           <D1CalendarMultiple
-            layout="desktop"
+            adaptive="desktop"
             :columns="1"
             disabled
             readonly

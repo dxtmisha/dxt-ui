@@ -26,7 +26,7 @@
       
       outline-width: var(--d1-ref-spacing-1);
       outline-style: solid;
-      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
     }
     
     @include ui.hover {
@@ -50,7 +50,7 @@
       
       outline-width: var(--d1-ref-spacing-1);
       outline-style: solid;
-      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
     }
     
     &--primary {

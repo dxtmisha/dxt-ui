@@ -692,6 +692,7 @@ When a constructor specializes an existing one (for example `Chip` extending `Bu
 - Always start with `@use "@dxtmisha/styles/properties" as ui;` and wrap structural CSS in `@mixin mixin<Name> { ... }` (auto-forwarded into `src/library/style.scss` by `npm run constructor`).
 - Keep constructor mixins structural (display, flex/grid layout, positioning, alignment). Use `ui.v('??...')` / `ui.v('?...')` CSS custom properties and `ui.n(...)` BEM helpers per `@dxtmisha/constructor:ui-scss-color-palette-and-opacity.md`.
 - Declare variant modifiers, states, and component classes in `properties.json` rather than hand-toggling token class names in JSX/TypeScript.
+- **Never override internal styles of embedded child components**: never override an embedded child component's internal alignment, colors, or states (such as a `Button`'s `justify-content` or `selected` appearance) from the parent's `style.scss`. Configure the child through its own props or `compMod`; if a reusable alignment, variant, or state prop is missing, add or fix it on the child constructor instead. Parent `style.scss` may only control the parent's own layout placement (`flex`, `grid`, sizing, spacing).
 
 ---
 

@@ -57,6 +57,7 @@ export const styleTypes: string[] = [
   'palette-fill',
   'palette-gradient',
   'palette-border',
+  'palette-outline',
   'color',
   'color-opacity',
   'stroke',

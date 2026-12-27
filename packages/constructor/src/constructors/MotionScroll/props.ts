@@ -1,4 +1,5 @@
 import type { ModelPropsPage } from '../../types/modelTypes'
+import type { ScrollbarPropsInclude } from '../Scrollbar'
 
 /** MotionScroll design token properties / Свойства дизайн-токенов MotionScroll */
 type MotionScrollPropsToken = {
@@ -12,20 +13,22 @@ type MotionScrollPropsToken = {
  *
  * Базовые свойства компонента MotionScroll.
  */
-export type MotionScrollPropsBasic = ModelPropsPage<number> & {
+export type MotionScrollPropsBasic = ModelPropsPage<number>
+  & ScrollbarPropsInclude
+  & {
   /** Minimum allowed page index / Минимальный допустимый индекс страницы */
-  minPage?: number
-  /** Maximum allowed page index / Максимальный допустимый индекс страницы */
-  maxPage?: number
-  /** Number of pages shifted per edge trigger / Количество страниц смещения за одно срабатывание границы */
-  step?: number
-  /** IntersectionObserver rootMargin around the scroll container / Значение rootMargin наблюдателя относительно контейнера прокрутки */
-  threshold?: string
-  /** Preserves visual scroll offset when prepending content at the top edge / Сохраняет визуальную позицию скролла при добавлении элементов сверху */
-  preserveScroll?: boolean
-  /** Root HTML tag name / Имя корневого HTML-тега */
-  tag?: string
-}
+    minPage?: number
+    /** Maximum allowed page index / Максимальный допустимый индекс страницы */
+    maxPage?: number
+    /** Number of pages shifted per edge trigger / Количество страниц смещения за одно срабатывание границы */
+    step?: number
+    /** IntersectionObserver rootMargin around the scroll container / Значение rootMargin наблюдателя относительно контейнера прокрутки */
+    threshold?: string
+    /** Preserves visual scroll offset when prepending content at the top edge / Сохраняет визуальную позицию скролла при добавлении элементов сверху */
+    preserveScroll?: boolean
+    /** Root HTML tag name / Имя корневого HTML-тега */
+    tag?: string
+  }
 
 /**
  * Type describing incoming properties.

@@ -12,7 +12,6 @@ import type {
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 /** Sample image URL 1 / Тестовый URL изображения 1 */
@@ -243,7 +242,6 @@ const handleImageLoad = (event: ImageEventData): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Image">
     <D1Section class="demo-image-page" description="Universal component for displaying images, icons, country flags, and PDF documents. Supports files, binary buffers, direct URLs, and Material symbols.">
       <D1Group label="Basic & Source Types (URL, image: Prefix, Empty Prefix, PDF)">

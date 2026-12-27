@@ -36,7 +36,7 @@ describe('FormProvide', () => {
     const native = new FormElementsNative(ref(undefined))
     const formValue = new FormValue({}, () => elementsValue, () => native)
     const model = new ModelInclude<FormElementsValues>('value')
-    const formEvent = new FormEvent(() => model, () => formValue)
+    const formEvent = new FormEvent({}, () => model, () => formValue)
 
     const elementsGetter = vi.fn(() => elements)
     const elementsValueGetter = vi.fn(() => elementsValue)
@@ -120,7 +120,7 @@ describe('FormProvide', () => {
     const native = new FormElementsNative(ref(undefined))
     const formValue = new FormValue({}, () => elementsValue, () => native)
     const model = new ModelInclude<FormElementsValues>('value')
-    const formEvent = new FormEvent(() => model, () => formValue)
+    const formEvent = new FormEvent({}, () => model, () => formValue)
     const onInputSpy = vi.spyOn(formEvent, 'onInput')
 
     const formProvide = new FormProvide(() => elements, () => elementsValue, () => formEvent)
@@ -160,7 +160,7 @@ describe('FormProvide', () => {
     const native = new FormElementsNative(ref(undefined))
     const formValue = new FormValue({}, () => elementsValue, () => native)
     const model = new ModelInclude<FormElementsValues>('value')
-    const formEvent = new FormEvent(() => model, () => formValue)
+    const formEvent = new FormEvent({}, () => model, () => formValue)
     let hasContext = false
 
     const Child = defineComponent({

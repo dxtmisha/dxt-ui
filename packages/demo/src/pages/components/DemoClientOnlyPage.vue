@@ -4,7 +4,6 @@ import type { ClientOnlyProps } from '@dxtmisha/d1/D1ClientOnly'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const isClientOnlyMode = ref<boolean>(true)
@@ -26,7 +25,6 @@ const scriptXssString = '<' + 'script>alert("xss")<' + '/script>'
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ClientOnly">
     <D1Section description="Component for managing rendering exclusively on the client side, essential for SSR compatibility">
       <D1Group label="Default (clientOnly=true)">

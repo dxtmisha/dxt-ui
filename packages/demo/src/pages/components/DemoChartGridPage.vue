@@ -10,7 +10,6 @@ import { chartCompactData } from '../../media/chart/chartDemoData'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const visibilityOptions: readonly ChartVisibilityAxis[] = ['all', 'x', 'y', 'none']
@@ -120,7 +119,6 @@ watch(activeInteractiveState, updateDomMetrics, { immediate: true, deep: true })
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ChartGrid">
     <D1Section description="Decorative SVG grid layer supporting standalone scale props, inherited Chart context, axis visibility, line styles, and baseline border">
       <D1Group label="Baseline & Standalone Rendering">

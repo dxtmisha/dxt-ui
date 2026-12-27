@@ -4,7 +4,6 @@ import type { GalleryThumbnailsExpose } from '@dxtmisha/constructor/GalleryThumb
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import { toDemoGallery } from '../../composables/useDemoPictures'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const list = toDemoGallery(6)
@@ -17,7 +16,6 @@ const element = ref<GalleryThumbnailsExpose>()
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="GalleryThumbnails">
     <D1Section description="Strip of image previews with a selected item, arrows, Home and End on the keyboard, and automatic scrolling to the selection.">
       <D1Group label="Basic & v-model:selected">

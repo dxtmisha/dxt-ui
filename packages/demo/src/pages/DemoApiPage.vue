@@ -2,8 +2,6 @@
 import { useMeta } from '@dxtmisha/functional'
 import { useDemoApi } from '../composables/useDemoApi'
 
-import DemoLinkBlack from '../components/DemoLinkBlack.vue'
-
 const { setTitle } = useMeta()
 const { data } = useDemoApi()
 
@@ -11,7 +9,6 @@ setTitle('Api')
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Test Api">
     <D1Section description="Server-side and client-side API request test page">
       <D1Group v-if="data">

@@ -5,6 +5,7 @@ import type { ConstrEmit } from '@dxtmisha/functional'
 import type { ModelInclude } from '../../classes/ModelInclude'
 import type { FormElementsData, FormElementsValues } from './basicTypes'
 import type { FormValue } from './FormValue'
+import type { FormProps } from './props'
 import type { FormEmits } from './types'
 
 /**
@@ -22,11 +23,13 @@ export class FormEvent {
    * Constructor for FormEvent.
    *
    * Конструктор для FormEvent.
+   * @param props component properties / свойства компонента
    * @param model lazy getter for model synchronization helper / ленивый геттер помощника синхронизации модели
    * @param value lazy getter for form values manager / ленивый геттер менеджера значений формы
    * @param emits function called when an event is triggered / функция, вызываемая при срабатывании события
    */
   constructor(
+    protected readonly props: Readonly<FormProps>,
     protected readonly model: () => ModelInclude<FormElementsValues>,
     protected readonly value: () => FormValue,
     protected readonly emits?: ConstrEmit<FormEmits>
@@ -101,11 +104,17 @@ export class FormEvent {
 
   /**
    * Handles form submit event.
+   * Prevents default browser submission when preventSubmit is enabled while still emitting the submit event.
    *
    * Обрабатывает событие отправки формы.
+   * Отменяет нативную отправку браузером при включённом preventSubmit, сохраняя генерацию события submit.
    * @param event submit event / событие отправки
    */
   readonly onSubmit = (event: SubmitEvent): void => {
+    if (this.props.preventSubmit) {
+      event.preventDefault()
+    }
+
     this.emits?.('submit', event)
   }
 

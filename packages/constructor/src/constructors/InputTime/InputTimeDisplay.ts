@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { GeoIntl, GeoRef } from '@dxtmisha/functional'
+import { GeoRef } from '@dxtmisha/functional'
 
 import type { FieldValueInclude } from '../../classes/Field/FieldValueInclude'
 import { TimePickerValue } from '../TimePicker'
@@ -38,15 +38,12 @@ export class InputTimeDisplay {
       return ''
     }
 
-    const date = new Date(2000, 0, 1, parts.hour, parts.minute, parts.second)
-    const hour12 = !TimePickerValue.isHour24(this.props.hourFormat, this.locale)
-
-    return new GeoIntl(this.locale).date(date, this.props.showSeconds ? 'time' : 'hour-minute', {
-      hour: '2-digit',
-      minute: '2-digit',
-      ...(this.props.showSeconds ? { second: '2-digit' } : {}),
-      hour12
-    })
+    return TimePickerValue.format(
+      parts,
+      this.locale,
+      TimePickerValue.isHour24(this.props.hourFormat, this.locale),
+      this.props.showSeconds
+    )
   })
 
   /** Active BCP 47 locale / Активная локаль BCP 47 */

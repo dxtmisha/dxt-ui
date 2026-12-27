@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -277,7 +276,6 @@ const onResetValidationForm = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Form" class="demo-form-page">
     <D1Section description="Form container constructor for managing input state, validation, native form controls, and form submissions">
       <D1Grid>

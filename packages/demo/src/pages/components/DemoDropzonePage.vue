@@ -6,7 +6,6 @@ import type { DropzoneExpose } from '@dxtmisha/constructor/Dropzone'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -181,7 +180,6 @@ const handleFormReset = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Dropzone" class="demo-dropzone-page">
     <D1Section description="Component for drag-and-drop file upload and selection">
       <D1Group label="Basic & Default Fallback Text">

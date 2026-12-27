@@ -4,7 +4,6 @@ import type { HorizontalScrollExpose } from '@dxtmisha/constructor/HorizontalScr
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteItems = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'stone'] as const
@@ -26,7 +25,6 @@ const scrollToSelected = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="HorizontalScroll">
     <D1Section description="Component for creating a horizontally scrollable container. Supports smooth scrolling to the selected element.">
       <D1Group label="Basic (Scrollable Dummies & Selected Slot)">

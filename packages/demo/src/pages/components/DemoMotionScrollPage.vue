@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type MotionScrollTagOption = 'div' | 'section' | 'article'
@@ -531,7 +530,6 @@ const a11yRef = ref<MotionScrollExpose | undefined>(undefined)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="MotionScroll">
     <D1Section
       class="demo-motion-scroll-page"

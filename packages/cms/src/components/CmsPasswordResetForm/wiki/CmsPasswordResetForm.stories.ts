@@ -3,10 +3,10 @@ import { Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import { expect, userEvent, waitFor, within } from 'storybook/test'
 
-import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
-import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
-import { useCmsPasswordResetFormStep } from '../../../composables/useCmsPasswordResetFormStep'
-import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetFormValues'
+import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetForm'
+import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
+import { useCmsPasswordResetFormStep } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStep'
+import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
 import { cmsComponentList } from '../../../media/components/cmsComponentList'
 import translateEn from '../../../media/translate/translate-en'
 
@@ -81,7 +81,7 @@ export const TestDefaultRender: Story = {
     await expect(emailInput?.required).toBe(false)
 
     await expect(submitButton).toBeInTheDocument()
-    await expect(submitButton.getAttribute('type')).toBe('button')
+    await expect(submitButton.getAttribute('type')).toBe('submit')
     await expect(haveCodeButton).toBeInTheDocument()
     await expect(haveCodeButton.tagName).toBe('A')
     await expect(canvas.queryByRole('alert')).not.toBeInTheDocument()
@@ -287,10 +287,9 @@ export const TestSubSubmitButton: Story = {
       useCmsPasswordResetForm()
       const step = useCmsPasswordResetFormStep()
       step.setPasswordResetFormStep(CmsPasswordResetFormStep.verifySent)
-      return { label: translateEn['cms-password_reset-submit_verify'] }
     },
     template: `<div class="wiki-storybook-item wiki-storybook-item--padding wiki-storybook-item--auto">
-      <CmsPasswordResetFormSubmitButton :label="label" />
+      <CmsPasswordResetFormSubmitButton />
     </div>`
   }),
   play: async ({ canvasElement }) => {

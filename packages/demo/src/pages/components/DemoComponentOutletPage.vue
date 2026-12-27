@@ -12,7 +12,6 @@ import { D1Switch } from '@dxtmisha/d1/D1Switch'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface DynamicPreset {
@@ -212,7 +211,6 @@ const checkLifecycleElement = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ComponentOutlet">
     <D1Section class="demo-component-outlet-page" description="Dynamic component renderer that resolves and mounts components by key from ComponentStorage with fallback slot support">
       <D1Group label="Basic Usage (Component Resolution)">

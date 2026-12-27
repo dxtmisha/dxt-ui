@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { onEvent } = useDemoEvent()
@@ -31,8 +30,6 @@ const checkValidity = (): void => {
 
 <template>
   <D1Page label="InputTime">
-    <DemoLinkBlack/>
-
     <D1Section label="Controls">
       <DemoFlex>
         <D1Button label="closeOnConfirm" :secondary="!closeOnConfirm" @click="closeOnConfirm = !closeOnConfirm"/>

@@ -8,7 +8,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: NonNullable<RadioProps['palette']>[] = [
@@ -228,7 +227,6 @@ const handleD1FormReset = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Radio">
     <D1Section description="Interactive radio button component for single choice selection from a group">
       <D1Group label="Basic & v-model Controls">

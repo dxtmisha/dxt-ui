@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -52,7 +51,6 @@ const setSortPreset = (column?: string, direction?: SortDir): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page class="demo-table-header-item-page" label="TableHeaderItem">
     <D1Section description="Table header cell component representing a th element with sorting and tooltip support">
       <D1Group label="Basic Usage & Header Scopes (scope)">

@@ -29,6 +29,17 @@ describe('InputDate unit', () => {
     expect(instance.hasCreated('form')).toBe(false)
     expect(instance.hasCreated('datePicker')).toBe(false)
     expect(instance.hasCreated('window')).toBe(false)
+    expect(instance.aria).toEqual({ 'aria-haspopup': 'dialog' })
+
+    const windowBinds = instance.i('window').binds.value
+    expect(windowBinds.adaptive).toBe('menuWindow')
+    expect(windowBinds.width).toBe('auto')
+    expect(windowBinds.autoClose).toBe(false)
+    expect(windowBinds.disabled).toBe(false)
+
+    props.disabled = false
+    props.readonly = true
+    expect(instance.i('window').binds.value.disabled).toBe(true)
 
     scope.stop()
   })

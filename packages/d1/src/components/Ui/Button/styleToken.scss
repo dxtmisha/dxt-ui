@@ -50,7 +50,7 @@
       
       outline-width: var(--d1-ref-spacing-1);
       outline-style: solid;
-      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
     }
     
     &--adaptive {
@@ -369,6 +369,12 @@
         
         @include ui.textAlign(#{right});
       }
+      
+      &--between {
+        @include ui.justifyContent(#{space-between});
+        
+        @include ui.textAlign(#{start});
+      }
     }
     
     &--primary {
@@ -502,6 +508,9 @@
       
       &.d1-button--selected {
         @include ui.paletteColor(#{var(--d1-sys-palette-primaryVariant)});
+        
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
+        @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       }
       
       @media screen and (max-width: calc(768px - 1px)) {

@@ -1,6 +1,5 @@
 import { computed, ref, type Ref } from 'vue'
 import {
-  type ConstrClassObject,
   type ConstrEmit,
   type ConstrItems,
   type DesignComp,
@@ -78,7 +77,7 @@ export class CalendarMultiple extends DesignLogicAbstract<
     },
     layout: {
       item: CalendarMultipleLayout,
-      conditions: () => this.props.layout === 'auto' || this.props.layout === undefined,
+      conditions: () => CalendarMultipleLayout.is(this.props),
       parameters: () => [
         this.props,
         this.element,
@@ -175,20 +174,6 @@ export class CalendarMultiple extends DesignLogicAbstract<
       emits,
       constructors
     )
-  }
-
-  /**
-   * Dynamic modifier classes including the resolved responsive layout (`_class: false` in properties.json).
-   *
-   * Динамические классы-модификаторы, включая вычисленную раскладку (`_class: false` в properties.json).
-   * @returns class object / объект классов
-   */
-  get classes(): ConstrClassObject {
-    const resolved = this.i('layout').resolvedLayout
-
-    return {
-      [this.naming.getStatusClass('layout', resolved)]: true
-    }
   }
 
   /**

@@ -48,10 +48,6 @@
       appearance: none;
     }
 
-    &:disabled {
-      cursor: default;
-    }
-
     &:focus-visible {
       @include ui.forcedColorsFocus;
     }
@@ -126,6 +122,10 @@
 
   @include ui.disabled {
     cursor: default;
+
+    @include ui.subclass('day') {
+      cursor: default;
+    }
   }
 
   &--today {

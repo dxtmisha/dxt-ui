@@ -73,5 +73,38 @@
       "outline": "{outline.md}"
     }
   },
+  "~size": {
+    "xs": {
+      "daySize": "{ref.spacing.7}",
+      "#day": {
+        "link|font": "{font.bodySmall}"
+      }
+    },
+    "sm": {
+      "daySize": "{ref.spacing.8}",
+      "#day": {
+        "link|font": "{font.bodySmall}"
+      }
+    },
+    "md": {
+      "daySize": "{ref.spacing.9}",
+      "#day": {
+        "link|font": "{font.bodyMedium}"
+      }
+    },
+    "lg": {
+      "daySize": "{ref.spacing.10}",
+      "#day": {
+        "link|font": "{font.bodyLarge}"
+      }
+    },
+    "xl": {
+      "daySize": "{ref.spacing.12}",
+      "#day": {
+        "link|font": "{font.titleMedium}"
+      }
+    },
+    "_default": "md"
+  },
   "@@palette": "{palette}"
 }

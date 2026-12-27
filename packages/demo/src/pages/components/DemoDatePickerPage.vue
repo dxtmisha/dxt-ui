@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface EventLogEntry {
@@ -91,8 +90,6 @@ const clearLog = (): void => {
 
 <template>
   <D1Page label="DatePicker">
-    <DemoLinkBlack/>
-
     <D1Section label="Interactive Controls">
       <div class="demo-date-picker__controls">
         <DemoFlex>
@@ -140,7 +137,8 @@ const clearLog = (): void => {
 
     <D1Section label="1. Interactive DatePicker (Draft & Confirm)">
       <DemoBox :dir="isRtl ? 'rtl' : 'ltr'">
-        <div :class="isRange ? 'demo-date-picker__range' : 'demo-date-picker__single'">
+        <D1Skeleton :active="isSkeleton">
+          <div :class="isRange ? 'demo-date-picker__range' : 'demo-date-picker__single'">
           <template v-if="isMounted">
             <D1DatePicker
               v-if="!isRange"
@@ -186,7 +184,8 @@ const clearLog = (): void => {
               @mode-change="onModeChange"
             />
           </template>
-        </div>
+          </div>
+        </D1Skeleton>
       </DemoBox>
       <DemoFlex>
         <DemoValue label="Committed (Single)" :value="JSON.stringify(committedValue)"/>

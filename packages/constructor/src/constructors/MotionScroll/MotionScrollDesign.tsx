@@ -2,7 +2,9 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
-  DesignConstructorAbstract
+  DesignConstructorAbstract,
+  isDomRuntime,
+  isObjectNotArray
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -166,27 +168,51 @@ export class MotionScrollDesign<
   }
 
   /**
-   * Renders the root scroll container with top sentinel, content slot, and bottom sentinel.
+   * Resolves the underlying scrollable HTMLDivElement from either a native element or a Scrollbar component instance.
    *
-   * Рендерит корневой контейнер прокрутки с верхним сенсором, содержимым и нижним сенсором.
+   * Извлекает базовый прокручиваемый HTMLDivElement из нативного элемента или экземпляра компонента Scrollbar.
+   * @param instance template ref target / цель ссылки ref
+   */
+  protected readonly setContainerElement = (instance: unknown): void => {
+    if (isDomRuntime() && instance instanceof HTMLElement) {
+      this.element.value = instance as HTMLDivElement
+      return
+    }
+
+    if (isObjectNotArray(instance)) {
+      const componentInstance = instance as { elementHtml?: HTMLDivElement, $el?: HTMLDivElement }
+      this.element.value = componentInstance.elementHtml ?? componentInstance.$el
+      return
+    }
+
+    this.element.value = undefined
+  }
+
+  /**
+   * Renders the root scroll container using ScrollbarInclude when connected, or a native fallback element.
+   *
+   * Рендерит корневой контейнер прокрутки через ScrollbarInclude при подключении или нативный элемент по умолчанию.
    * @returns root VNode / корневой VNode
    */
   protected initRender(): VNode {
-    return h(
-      this.item.tag,
-      mergeProps(
-        this.getAttrs(),
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      ),
-      [
-        this.renderSentinelTop(),
-        this.renderContent(),
-        this.renderSentinelBottom()
-      ]
+    const binds = mergeProps(
+      this.getAttrs(),
+      {
+        ref: this.setContainerElement,
+        class: this.classes?.value.main,
+        style: this.styles?.value
+      }
+    )
+    const renderChildren = (): VNode[] => [
+      this.renderSentinelTop(),
+      this.renderContent(),
+      this.renderSentinelBottom()
+    ]
+
+    return this.item.callInstance(
+      'scrollbar',
+      item => item.render(renderChildren, binds, this.item.tag)[0]!,
+      () => h(this.item.tag, binds, renderChildren())
     )
   }
 }

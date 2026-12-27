@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 /** Composable for tracking events / Composable для отслеживания событий */
@@ -65,7 +64,6 @@ const dynamicStateSummary = computed<string>(
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Accordion">
     <D1Section description="Expandable container component that reveals and hides content with smooth animations">
       <D1Group label="Basic & Data Formats">

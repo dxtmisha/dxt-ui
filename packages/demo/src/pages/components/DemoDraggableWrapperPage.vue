@@ -9,7 +9,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 import DemoSectionDraggableWrapperList from '../../components/Section/DraggableWrapper/DemoSectionDraggableWrapperList.vue'
 import DemoSectionDraggableWrapperDropZones from '../../components/Section/DraggableWrapper/DemoSectionDraggableWrapperDropZones.vue'
@@ -270,7 +269,6 @@ const formatSlotBindings = (slotProps: DraggableWrapperControl): Record<string, 
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="DraggableWrapper" class="demo-draggable-wrapper-page">
     <D1Section description="A component wrapper designed for drag-and-drop elements reordering and sorting">
       <D1Group label="Basic Usage (Sorting & Scoped Slot Bindings)">

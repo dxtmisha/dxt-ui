@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const telegramVal = ref<string>('dxtmisha')
@@ -36,7 +35,6 @@ const handleReadExposed = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="InputSocial">
     <D1Section class="demo-input-social-page" description="Input field component for social networks with integrated masks and prefixes">
       <D1Group label="Social Network Types (Interactive v-model)">

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { useTranslateRef } from '@dxtmisha/functional'
 
-import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
-import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
-import { useCmsPasswordResetFormStep } from '../../../composables/useCmsPasswordResetFormStep'
-import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetFormStepRequest'
+import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
+import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
+import { useCmsPasswordResetFormStep } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStep'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import CmsPasswordResetFormChannel from './CmsPasswordResetFormChannel.vue'
@@ -19,14 +18,12 @@ defineOptions({
   name: 'CmsPasswordResetFormStepRequest'
 })
 
-const { passwordResetFormLoading } = useCmsPasswordResetForm()
+const { passwordResetLoading } = useCmsPasswordReset()
 const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
-const { submitPasswordResetFormStepRequest } = useCmsPasswordResetFormStepRequest()
 const { openPasswordResetFormStepVerifyCode } = useCmsPasswordResetFormStep()
 
 /** Reactive translations for request step labels / Реактивные переводы подписей шага запроса */
 const translate = useTranslateRef([
-  'cms-password_reset-submit_request',
   'cms-password_reset-action_have_code'
 ] as const)
 </script>
@@ -34,7 +31,7 @@ const translate = useTranslateRef([
 <template>
   <CmsComponentOutlet
     name="block"
-    class="cms-password-reset-request-step"
+    class="cms-password-reset-form__step-request"
   >
     <CmsPasswordResetFormChannel />
 
@@ -43,16 +40,14 @@ const translate = useTranslateRef([
 
     <CmsPasswordResetFormError />
 
-    <CmsPasswordResetFormSubmitButton
-      :label="translate['cms-password_reset-submit_request']"
-      @click="submitPasswordResetFormStepRequest"
-    />
+    <CmsPasswordResetFormSubmitButton />
+
     <CmsComponentOutlet
       name="link"
-      class="cms-password-reset-actions__have-code"
+      class="cms-password-reset-form__have-code"
       :props="{
         label: translate['cms-password_reset-action_have_code'],
-        disabled: passwordResetFormLoading
+        disabled: passwordResetLoading
       }"
       @click="openPasswordResetFormStepVerifyCode"
     />

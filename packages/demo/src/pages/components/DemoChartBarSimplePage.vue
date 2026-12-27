@@ -9,7 +9,6 @@ import {
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const isPercent = ref<boolean>(false)
@@ -20,7 +19,6 @@ const isMounted = ref<boolean>(true)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ChartBarSimple">
     <D1Section description="Simple HTML/flex proportional bar chart with automatic overflow collapsing and D1 palette tokens">
       <D1Group label="Baseline & Value Modes">

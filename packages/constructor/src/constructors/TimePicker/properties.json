@@ -1,7 +1,10 @@
 {
   "#bars": {},
   "#header": {},
+  "#headerInfo": {},
   "#headerTitle": {},
+  "#headerValue": {},
+  "#headerPlaceholder": {},
   "#headerAction": {},
   "#content": {},
   "#selector": {},

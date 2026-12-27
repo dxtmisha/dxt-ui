@@ -8,7 +8,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { setTitle } = useMeta()
@@ -116,7 +115,6 @@ const inspectExpose = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Link">
     <D1Section class="demo-link-page" description="Lightweight anchor link component that always renders <a> with optional leading/trailing icons, activity states, and navigation.">
       <D1Group tag-header="h2" label="Basic & Data Formats">

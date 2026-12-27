@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface EventLogEntry {
@@ -84,8 +83,6 @@ const clearLog = (): void => {
 
 <template>
   <D1Page label="InputDate">
-    <DemoLinkBlack/>
-
     <D1Section label="Interactive Controls">
       <div class="demo-input-date__controls">
         <DemoFlex>

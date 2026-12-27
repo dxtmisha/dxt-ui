@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { useTranslateRef } from '@dxtmisha/functional'
-
-import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
-import { useCmsPasswordResetFormStepVerify } from '../../../composables/useCmsPasswordResetFormStepVerify'
+import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
@@ -18,18 +15,12 @@ defineOptions({
 })
 
 const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
-const { submitPasswordResetFormStepVerify } = useCmsPasswordResetFormStepVerify()
-
-/** Reactive translations for manual verify step actions / Реактивные переводы действий шага ручного ввода кода */
-const translate = useTranslateRef([
-  'cms-password_reset-submit_verify'
-] as const)
 </script>
 
 <template>
   <CmsComponentOutlet
     name="block"
-    class="cms-password-reset-verify-step"
+    class="cms-password-reset-form__step-verify-code"
   >
     <CmsPasswordResetFormInputToken v-if="passwordResetFormChannel === CmsPasswordResetChannel.email" />
 
@@ -40,10 +31,7 @@ const translate = useTranslateRef([
 
     <CmsPasswordResetFormError />
 
-    <CmsPasswordResetFormSubmitButton
-      :label="translate['cms-password_reset-submit_verify']"
-      @click="submitPasswordResetFormStepVerify"
-    />
+    <CmsPasswordResetFormSubmitButton />
   </CmsComponentOutlet>
 </template>
 

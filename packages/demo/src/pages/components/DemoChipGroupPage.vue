@@ -5,7 +5,6 @@ import type { ChipGroupProps } from '@dxtmisha/d1/D1ChipGroup'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type SelectedValue = NonNullable<ChipGroupProps['selected']>
@@ -116,7 +115,6 @@ const toggleZeroInMultiple = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ChipGroup">
     <D1Section description="Component for managing a group of interactive chips with support for selection and data binding">
       <D1Group label="Basic Single Selection (v-model:selected & Controls)">

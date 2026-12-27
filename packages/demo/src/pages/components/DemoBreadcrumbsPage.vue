@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -129,7 +128,6 @@ const handleBreadcrumbClickLite = (payload: EventClickValue): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Breadcrumbs">
     <D1Section description="Hierarchical navigation trail component rendering a semantic &lt;nav&gt; landmark of BreadcrumbItem steps">
       <D1Group label="Basic Trail & Localized Landmark Label (textBreadcrumb)">

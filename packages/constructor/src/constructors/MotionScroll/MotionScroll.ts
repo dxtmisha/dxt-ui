@@ -9,6 +9,7 @@ import {
   isString
 } from '@dxtmisha/functional'
 
+import { ScrollbarInclude } from '../Scrollbar'
 import { MotionScrollObserver } from './MotionScrollObserver'
 import { MotionScrollState } from './MotionScrollState'
 
@@ -20,6 +21,8 @@ import type { MotionScrollComponents, MotionScrollEmits, MotionScrollSlots } fro
 export type MotionScrollConstructors = {
   /** Edge intersection and scroll-anchor observer constructor / Конструктор наблюдателя границ и позиции скролла */
   observer: typeof MotionScrollObserver
+  /** Scrollbar include constructor / Конструктор включения Scrollbar */
+  scrollbar: typeof ScrollbarInclude
   /** Active page state helper constructor / Конструктор помощника состояния активной страницы */
   state: typeof MotionScrollState
 }
@@ -54,6 +57,15 @@ export class MotionScroll extends DesignLogicAbstract<
         this.sentinelTop,
         this.sentinelBottom,
         () => this.i('state')
+      ]
+    },
+    scrollbar: {
+      item: ScrollbarInclude,
+      canCreate: () => Boolean(this.components?.is('scrollbar')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
       ]
     },
     state: {

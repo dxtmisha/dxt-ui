@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const interactiveHelper = ref<string>('Use at least 8 characters with letters and numbers.')
@@ -54,7 +53,6 @@ const incrementCounter = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="FieldMessage" class="demo-field-message-page">
     <D1Section description="Component for displaying helper, warning, and validation messages, character counters, and skeleton states beneath form fields.">
       <D1Group label="Helper, Warning, Validation & Priority">

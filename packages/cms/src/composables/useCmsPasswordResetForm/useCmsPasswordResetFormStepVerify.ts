@@ -1,7 +1,7 @@
 import { watch } from 'vue'
 import { executeUseProvide, isApiSuccess, type ApiData } from '@dxtmisha/functional'
 
-import { useCmsPasswordResetForm } from './useCmsPasswordResetForm'
+import { useCmsPasswordReset } from '../useCmsPasswordReset'
 import { useCmsPasswordResetFormChannel } from './useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormErrors } from './useCmsPasswordResetFormErrors'
 import {
@@ -15,11 +15,11 @@ import { useCmsPasswordResetFormValues } from './useCmsPasswordResetFormValues'
 import {
   CmsPasswordResetFormErrorKey,
   CmsPasswordResetFormStep
-} from '../types/cmsPasswordResetFormTypes'
+} from '../../types/cmsPasswordResetFormTypes'
 import {
   CmsPasswordResetChannel,
   type CmsPasswordResetVerifyData
-} from '../types/cmsPasswordResetTypes'
+} from '../../types/cmsPasswordResetTypes'
 
 export { CMS_PASSWORD_RESET_SMS_CODE_LENGTH } from './useCmsPasswordResetFormInputCode'
 
@@ -31,7 +31,7 @@ export interface UseCmsPasswordResetFormStepVerifyReturn {
 
 /** Internal provide/inject singleton for the verification steps / Внутренний provide/inject-синглтон шагов проверки */
 const useCmsPasswordResetFormStepVerifyItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormStepVerifyReturn => {
-  const { passwordResetFormLoading } = useCmsPasswordResetForm()
+  const { passwordResetLoading } = useCmsPasswordReset()
   const {
     isPasswordResetFormStepVerify,
     setPasswordResetFormStep
@@ -93,7 +93,7 @@ const useCmsPasswordResetFormStepVerifyItem = /* #__PURE__ */ executeUseProvide(
    * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
    */
   const submitStep = async (): Promise<ApiData<CmsPasswordResetVerifyData> | undefined> => {
-    if (passwordResetFormLoading.value) {
+    if (passwordResetLoading.value) {
       return undefined
     }
 

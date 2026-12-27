@@ -3,8 +3,8 @@ import { computed } from 'vue'
 import { useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
-import { useCmsPasswordResetFormErrors } from '../../../composables/useCmsPasswordResetFormErrors'
-import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetFormStepRequest'
+import { useCmsPasswordResetFormErrors } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormErrors'
+import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStepRequest'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 

@@ -10,7 +10,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const makeTileSvg = (title: string, fill: string, width: number, height: number): string => {
@@ -141,7 +140,6 @@ const onCollageClick = (mouseEvent: MouseEvent, clickValue: EventClickValue): vo
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Collage">
     <D1Section description="A responsive media container and layout engine for collages, galleries, and Bento grids with dynamic layout variants">
       <D1Group label="Standard Variant & Media Sources">

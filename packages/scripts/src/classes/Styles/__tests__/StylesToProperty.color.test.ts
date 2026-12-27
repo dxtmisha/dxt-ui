@@ -21,7 +21,8 @@ describe('StylesToProperty color types', () => {
     ['palette-background', 'paletteBackground', '--sys-palette-background'],
     ['palette-fill', 'paletteFill', '--sys-palette-background'],
     ['palette-gradient', 'paletteGradient', '--sys-palette-gradient'],
-    ['palette-border', 'paletteBorder', '--sys-palette-border']
+    ['palette-border', 'paletteBorder', '--sys-palette-border'],
+    ['palette-outline', 'paletteOutline', '--sys-palette-outline']
   ])('preserves Color for %s in generated and mapped styles', (name, mixinName, variableName) => {
     const value = '#12345680'
     const property: PropertyItemsItem = {

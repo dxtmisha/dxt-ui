@@ -1,13 +1,7 @@
 <script setup lang="ts">
-import { useCmsPasswordResetForm } from '../../../cms/src/composables/useCmsPasswordResetForm'
-import { useCmsPasswordResetFormChannel } from '../../../cms/src/composables/useCmsPasswordResetFormChannel'
-import { useCmsPasswordResetFormElements } from '../../../cms/src/composables/useCmsPasswordResetFormElements'
-import { useCmsPasswordResetFormErrors } from '../../../cms/src/composables/useCmsPasswordResetFormErrors'
-import { useCmsPasswordResetFormStep } from '../../../cms/src/composables/useCmsPasswordResetFormStep'
-import { useCmsPasswordResetFormStepConfirm } from '../../../cms/src/composables/useCmsPasswordResetFormStepConfirm'
-import { useCmsPasswordResetFormStepRequest } from '../../../cms/src/composables/useCmsPasswordResetFormStepRequest'
-import { useCmsPasswordResetFormStepVerify } from '../../../cms/src/composables/useCmsPasswordResetFormStepVerify'
-import { useCmsPasswordResetFormValues } from '../../../cms/src/composables/useCmsPasswordResetFormValues'
+import { useCmsPasswordResetForm } from '../../../cms/src/composables/useCmsPasswordResetForm/useCmsPasswordResetForm'
+import { useCmsPasswordResetFormChannel } from '../../../cms/src/composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
+import { useCmsPasswordResetFormStep } from '../../../cms/src/composables/useCmsPasswordResetForm/useCmsPasswordResetFormStep'
 import type { CmsPasswordResetFormStep } from '../../../cms/src/types/cmsPasswordResetFormTypes'
 import type { CmsPasswordResetChannel } from '../../../cms/src/types/cmsPasswordResetTypes'
 
@@ -22,20 +16,12 @@ const props = defineProps<{
   channel?: `${CmsPasswordResetChannel}`
 }>()
 
-/** Own form state for the slot subtree / Собственное состояние формы для содержимого слота */
+/** Own form state for the slot subtree, provided the same way CmsPasswordResetForm does / Собственное состояние формы для содержимого слота, как в CmsPasswordResetForm */
 useCmsPasswordResetForm()
 
 const { setPasswordResetFormStep } = useCmsPasswordResetFormStep()
 
 const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
-
-// Provides the step state the same way CmsPasswordResetForm does / Предоставляет состояние шагов так же, как CmsPasswordResetForm
-useCmsPasswordResetFormValues()
-useCmsPasswordResetFormElements()
-useCmsPasswordResetFormErrors()
-useCmsPasswordResetFormStepRequest()
-useCmsPasswordResetFormStepVerify()
-useCmsPasswordResetFormStepConfirm()
 
 if (props.channel) {
   passwordResetFormChannel.value = props.channel as CmsPasswordResetChannel

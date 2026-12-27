@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 // 1. Basic & Controlled Selection
@@ -211,7 +210,6 @@ const isLifecycleMounted = ref<boolean>(true)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="NavigationList">
     <D1Section class="demo-navigation-list-page" description="Specialized navigation list component for sidebars, navigation drawers, and top bars">
       <D1Group label="Basic & Selection (Single & Multiple)">

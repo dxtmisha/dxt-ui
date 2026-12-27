@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -73,7 +72,6 @@ const callOpen = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack />
   <D1Page label="InputFileDropzone">
     <D1Section description="Composite file dropzone input with integrated label, message containers, and drag-and-drop upload">
       <D1Block label="General Usage & Constraints">

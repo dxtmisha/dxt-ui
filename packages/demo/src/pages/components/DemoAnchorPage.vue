@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -72,7 +71,6 @@ const onToggleMounted = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Anchor">
     <D1Section description="Component for creating anchor navigation links, hidden scroll targets, and click-to-copy permalinks">
       <D1Group label="Basic Usage & Slots">

@@ -17,7 +17,7 @@
   },
   "focusWithin": {
     "gradient-opacity": "{sys.opacity.focus}",
-    "outline-color": "{sys.palette.primary}",
+    "palette-outline": "{sys.palette.primary}",
     "outline-opacity": "{sys.opacity.border}",
     "outline-width": "{ref.spacing.1}",
     "after": {

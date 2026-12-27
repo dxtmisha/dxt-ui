@@ -8,7 +8,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -219,7 +218,6 @@ const handleReadExpose = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Tabs">
     <D1Section class="demo-tabs-page" description="Compound tabbed interface component combining TabsNavigation and MotionAxis for synchronized navigation and animated content switching.">
       <D1Group label="Basic Usage, Icons, Badges & v-model:selected">

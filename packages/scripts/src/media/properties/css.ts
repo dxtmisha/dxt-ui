@@ -396,6 +396,7 @@ export const cssBorder: string[] = [
   'outline-style',
   'outline-color', // mixin
   'outline-opacity', // mixin
+  'palette-outline',
   'outline-offset'
 ]
 

@@ -21,7 +21,7 @@ describe('FormEvent', () => {
       const modelGetter = vi.fn(() => new ModelInclude<FormElementsValues>('value'))
       const valueGetter = vi.fn(() => new FormValue({}, () => new FormElementsValue(() => new FormElements()), () => new FormElementsNative(ref(undefined))))
 
-      const formEvent = new FormEvent(modelGetter, valueGetter)
+      const formEvent = new FormEvent({}, modelGetter, valueGetter)
 
       expect(formEvent).toBeDefined()
       expect(modelGetter).not.toHaveBeenCalled()
@@ -37,7 +37,7 @@ describe('FormEvent', () => {
       const formValue = new FormValue({ native: false }, () => elementsValue, () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
-      const formEvent = new FormEvent(() => model, () => formValue, emits)
+      const formEvent = new FormEvent({}, () => model, () => formValue, emits)
 
       elements.register({
         name: 'username',
@@ -83,7 +83,7 @@ describe('FormEvent', () => {
       const formValue = new FormValue({ native: false }, () => elementsValue, () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
-      const formEvent = new FormEvent(() => model, () => formValue, emits)
+      const formEvent = new FormEvent({}, () => model, () => formValue, emits)
 
       formEvent.onInput(undefined)
       formEvent.onChange(undefined)
@@ -103,7 +103,7 @@ describe('FormEvent', () => {
       const formValue = new FormValue({ native: false }, () => elementsValue, () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
-      const formEvent = new FormEvent(() => model, () => formValue, emits)
+      const formEvent = new FormEvent({}, () => model, () => formValue, emits)
 
       elements.register({
         name: 'age',
@@ -142,7 +142,7 @@ describe('FormEvent', () => {
       const formValue = new FormValue({ native: true }, () => new FormElementsValue(() => elements), () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
-      const formEvent = new FormEvent(() => model, () => formValue, emits)
+      const formEvent = new FormEvent({}, () => model, () => formValue, emits)
 
       formEvent.onInput(new InputEvent('input'))
 
@@ -158,7 +158,7 @@ describe('FormEvent', () => {
       const resetSpy = vi.spyOn(formValue, 'reset')
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
-      const formEvent = new FormEvent(() => model, () => formValue, emits)
+      const formEvent = new FormEvent({}, () => model, () => formValue, emits)
 
       const event = new Event('reset', { cancelable: true })
       const preventDefaultSpy = vi.spyOn(event, 'preventDefault')
@@ -186,17 +186,35 @@ describe('FormEvent', () => {
       expectTypeOf(formEvent.onSubmit).toEqualTypeOf<(event: SubmitEvent) => void>()
     })
 
-    it('should emit submit event on onSubmit', () => {
+    it('should emit submit event on onSubmit without preventing default by default', () => {
       const elements = new FormElements()
       const native = new FormElementsNative(ref(undefined))
       const formValue = new FormValue({}, () => new FormElementsValue(() => elements), () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
-      const formEvent = new FormEvent(() => model, () => formValue, emits)
-      const event = new SubmitEvent('submit')
+      const formEvent = new FormEvent({}, () => model, () => formValue, emits)
+      const event = new SubmitEvent('submit', { cancelable: true })
+      const preventDefaultSpy = vi.spyOn(event, 'preventDefault')
 
       formEvent.onSubmit(event)
 
+      expect(preventDefaultSpy).not.toHaveBeenCalled()
+      expect(emits).toHaveBeenCalledExactlyOnceWith('submit', event)
+    })
+
+    it('should prevent native submission and still emit submit when preventSubmit is true', () => {
+      const elements = new FormElements()
+      const native = new FormElementsNative(ref(undefined))
+      const formValue = new FormValue({}, () => new FormElementsValue(() => elements), () => native)
+      const emits = vi.fn()
+      const model = new ModelInclude<FormElementsValues>('value', emits)
+      const formEvent = new FormEvent({ preventSubmit: true }, () => model, () => formValue, emits)
+      const event = new SubmitEvent('submit', { cancelable: true })
+      const preventDefaultSpy = vi.spyOn(event, 'preventDefault')
+
+      formEvent.onSubmit(event)
+
+      expect(preventDefaultSpy).toHaveBeenCalledTimes(1)
       expect(emits).toHaveBeenCalledExactlyOnceWith('submit', event)
     })
 
@@ -205,7 +223,7 @@ describe('FormEvent', () => {
       const native = new FormElementsNative(ref(undefined))
       const formValue = new FormValue({}, () => new FormElementsValue(() => elements), () => native)
       const model = new ModelInclude<FormElementsValues>('value')
-      const formEvent = new FormEvent(() => model, () => formValue)
+      const formEvent = new FormEvent({}, () => model, () => formValue)
 
       expect(() => {
         formEvent.onChange(new Event('change'))
@@ -222,7 +240,7 @@ describe('FormEvent', () => {
       const formValue = new FormValue({ native: false }, () => elementsValue, () => native)
       const emits = vi.fn()
       const model = new ModelInclude<FormElementsValues>('value', emits)
-      const formEvent = new FormEvent(() => model, () => formValue, emits)
+      const formEvent = new FormEvent({}, () => model, () => formValue, emits)
       const getValue = vi.fn(() => 'val')
 
       for (let index = 0; index < 100; index++) {

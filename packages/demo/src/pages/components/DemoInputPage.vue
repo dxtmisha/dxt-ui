@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -175,7 +174,6 @@ const handleFocusExposed = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Input">
     <D1Section class="demo-input-page" description="Universal input component with support for masking, currency and number formatting, validation, password visibility toggle, counters, arrows, and slots.">
       <D1Group label="Appearances & Layout">

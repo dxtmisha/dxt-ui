@@ -8,7 +8,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface DemoDynamicSlide {
@@ -115,7 +114,6 @@ onBeforeUnmount(stopRapid)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Motion Fade">
     <D1Section class="demo-motion-fade-page" description="A component for switching slides with the Material 'fade through' animation: the outgoing slide fades out, then the new one fades in, without movement or scaling.">
       <D1Group label="Focus">

@@ -4,7 +4,6 @@ import type { ChartAxisDirection, ChartTooltipItem } from '@dxtmisha/constructor
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const sampleItems: readonly ChartTooltipItem[] = [
@@ -34,7 +33,6 @@ const resetInteractive = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ChartTooltip">
     <D1Section description="Accessible live-region floating tooltip anchored by pixel coordinates without teleport, with direction offsets and custom slots">
       <D1Group label="Directions & States">

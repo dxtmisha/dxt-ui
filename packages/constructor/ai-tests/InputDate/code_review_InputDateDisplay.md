@@ -2,28 +2,27 @@
 
 ## 1. Резюме и оценка качества
 
-- **Файл**: `packages/constructor/src/constructors/InputDate/InputDateDisplay.ts`
-- **Итоговая оценка**: **A (100 / 100)**
-- **Статус**: Fast Track (0 `P0`, 0 `P1`, 0 `P2`, 0 `P3`)
+- **Оценка**: **A (100/100)**
+- **Файл**: [InputDateDisplay.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/InputDate/InputDateDisplay.ts)
 
 | Категория | Оценка | Комментарий |
-| :--- | :---: | :--- |
-| Architecture & Modularity | A | Форматирует локализованное отображение и канонический CSV ISO для скрытого поля формы. |
-| Dependencies & Usages | A | Использует `Datetime`, `GeoRef`, `CalendarDate`. |
-| Modernity vs Legacy | A | `get locale`, `computed formattedValue` и `serializedValue`. |
-| Component / Class / Hook Design | A | Безопасная обработка пустых и массивовых значений. |
-| Security | A | Нормализация дат исключает инъекцию в `<input type="hidden">`. |
-| Accessibility & ARIA | N/A | Форматирование значений. |
-| SSR & Isomorphism | A | Детерминирован. |
-| Memory Safety | A | Без утечек. |
-| Bugs & Edge Cases | A | Корректный разделитель `rangeSeparator ?? ' – '`. |
-| Unit Tests | A | `InputDateDisplay.test.ts` проходит. |
-| Project Rules | A | Двуязычный TSDoc, без `any`. |
+|---|---|---|
+| Architecture & Modularity | A | Единственная ответственность — локализованное форматирование и ISO-сериализация `CalendarValue`. |
+| Dependencies & Usages | A | Чистые зависимости (`Datetime`, `GeoRef`, `isArray`, `CalendarDate`, ленивый геттер `FieldValueInclude`). |
+| Modernity vs Legacy | A | `computed` используется обоснованно (нормализация, обход массивов, `Datetime.locale`). |
+| Component / Class / Hook Design | A | Порядок членов класса соблюдён (`constructor` -> `computed` -> `get locale` -> `protected formatDate`). |
+| Security | A | Ввод нормализуется через `CalendarDate.normalize`, `v-html` не используется. |
+| Accessibility & ARIA | N/A | Чистый форматер данных. |
+| SSR & Isomorphism | A | `GeoRef.getLocation()` и `Datetime` полностью SSR-безопасны, проверено в `InputDateDisplay.test.ts` (Node). |
+| Memory Safety | A | Подписок, таймеров и DOM-слушателей нет. |
+| Bugs & Edge Cases | A | Корректно обрабатывает `undefined`, `''`, одиночную дату и массив диапазона. |
+| Unit Tests | A | `InputDateDisplay.test.ts` (Node) — 1/1 пройден. |
+| Project Rules | A | Полное соответствие правилам (`isArray`, явные типы возврата, двуязычный JSDoc). |
 
-## 2. Применённые немедленные исправления (`P2` и неповеденческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-Автоматические исправления не потребовались.
+Автоматические исправления не потребовались (код изначально чистый).
 
-## 3. Детальные замечания (`P0`–`P3`)
+## 3. Детальные замечания и баги (`P0`–`P3`)
 
 Замечаний нет.

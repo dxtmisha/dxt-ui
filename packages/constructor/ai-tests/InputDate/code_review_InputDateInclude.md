@@ -2,28 +2,27 @@
 
 ## 1. Резюме и оценка качества
 
-- **Файл**: `packages/constructor/src/constructors/InputDate/InputDateInclude.ts`
-- **Итоговая оценка**: **A (96 → 100 / 100)**
-- **Статус**: Fast Track (0 `P0`, 0 `P1`, 1 `P2` исправлено)
+- **Оценка**: **A (100/100)**
+- **Файл**: [InputDateInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/InputDate/InputDateInclude.ts)
 
 | Категория | Оценка | Комментарий |
-| :--- | :---: | :--- |
-| Architecture & Modularity | A | Стандартный `ComponentIncludeAbstract` с проксированием Field/Window API. |
-| Dependencies & Usages | A | Использует `mergeProps`. |
-| Modernity vs Legacy | A | Явные `override`, строгая типизация. |
-| Component / Class / Hook Design | A | Сохраняет пользовательские обработчики событий из `inputDateAttrs`. |
-| Security | A | Нет рисков. |
-| Accessibility & ARIA | N/A | Адаптер подключения. |
-| SSR & Isomorphism | A | SSR-безопасен. |
-| Memory Safety | A | Нет утечек. |
-| Bugs & Edge Cases | A | Исправлен spread-перезапис `onConfirm`/`onCancel`. |
-| Unit Tests | A | `InputDateInclude.test.ts` проходит. |
-| Project Rules | A | Двуязычный TSDoc, без `any`. |
+|---|---|---|
+| Architecture & Modularity | A | Корректно наследует `ComponentIncludeAbstract`, сохраняя `ComponentIncludeProps<Props>` и `ComponentIncludeExtra<PropsExtra>`. |
+| Dependencies & Usages | A | Минимальные импорты (`mergeProps`, `ComponentIncludeAbstract`, локальные типы). |
+| Modernity vs Legacy | A | Использует `mergeProps`, без legacy-хелперов. |
+| Component / Class / Hook Design | A | Полный `exposeItems`, проброс `onConfirm`/`onCancel` только при наличии `this.emits`, `getInputDateElement`. |
+| Security | A | Прямых DOM-манипуляций нет. |
+| Accessibility & ARIA | N/A | Контракт включения. |
+| SSR & Isomorphism | A | Полностью изоморфен. |
+| Memory Safety | A | Подписок и таймеров нет. |
+| Bugs & Edge Cases | A | Быстрый возврат `binds` при отсутствии `this.emits`. |
+| Unit Tests | A | `InputDateInclude.test.ts` — 1/1 пройден. |
+| Project Rules | A | Типы включения вынесены в `basicTypes.ts`, экспорт в `index.ts`. |
 
-## 2. Применённые немедленные исправления (`P2` и неповеденческие `P1`)
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-- **`InputDateInclude.ts:110-114`** (`P2`, event listener preservation): Заменён `{ ...binds, onConfirm: ... }` на `mergeProps(binds, { ... })`.
+Автоматические исправления не потребовались (код изначально чистый).
 
-## 3. Детальные замечания (`P0`–`P3`)
+## 3. Детальные замечания и баги (`P0`–`P3`)
 
 Замечаний нет.

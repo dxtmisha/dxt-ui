@@ -39,7 +39,10 @@ export function createApp() {
       }
     },
     appRouter: {
-      routes
+      routes,
+      options: {
+        scrollBehavior: () => ({ top: 0, left: 0 })
+      }
     }
   })
 }

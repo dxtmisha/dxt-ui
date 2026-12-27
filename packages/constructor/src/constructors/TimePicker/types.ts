@@ -78,7 +78,10 @@ export type TimePickerClasses = {
   // :classes [!] System label / Системная метка
   bars: string
   header: string
+  headerInfo: string
   headerTitle: string
+  headerValue: string
+  headerPlaceholder: string
   headerAction: string
   content: string
   selector: string

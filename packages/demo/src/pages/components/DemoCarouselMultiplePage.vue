@@ -14,7 +14,6 @@ import type { CarouselMultipleProps } from '@dxtmisha/d1/D1CarouselMultiple'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface ProductCardDetail {
@@ -395,8 +394,6 @@ const handleItemClickLite = (value: EventClickValue): void => {
 
 <template>
   <D1Page label="CarouselMultiple">
-    <DemoLinkBlack/>
-
     <!-- 0. Minimal Uncontrolled Baseline -->
     <D1Section label="0. Minimal Uncontrolled Default">
       <DemoBox label="Default props (:list only, uncontrolled internal selection, default 3 columns)">
@@ -655,6 +652,7 @@ const handleItemClickLite = (value: EventClickValue): void => {
           data-testid="cm-item-auto"
           :list="variableSlides"
           item-auto
+          arrows-position="outside"
           :gap="16"
           class="demo-carousel-multiple-page__frame--auto"
         >
@@ -1201,7 +1199,7 @@ const handleItemClickLite = (value: EventClickValue): void => {
     color: #ffffff;
 
     &--padded {
-      padding: 16px 52px;
+      padding: 16px 64px;
     }
   }
 
@@ -1303,7 +1301,7 @@ const handleItemClickLite = (value: EventClickValue): void => {
     gap: 8px;
     width: 100%;
     height: 100%;
-    padding: 20px 52px;
+    padding: 20px 64px;
     border-radius: 12px;
     color: #ffffff;
 

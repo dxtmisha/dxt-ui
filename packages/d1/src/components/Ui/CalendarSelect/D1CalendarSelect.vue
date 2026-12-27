@@ -60,6 +60,7 @@ const design = new CalendarSelectDesign(
       title: {
         text: true,
         inverse: true,
+        textAlign: 'between',
         size: 'sm'
       },
       navigation: {
@@ -68,13 +69,15 @@ const design = new CalendarSelectDesign(
         roundedFull: true,
         size: 'sm'
       },
+      today: {
+        text: true,
+        inverse: true,
+        roundedFull: true,
+        size: 'sm'
+      },
       period: {
         text: true,
         inverse: true,
-        size: 'sm'
-      },
-      periodSelected: {
-        primary: true,
         size: 'sm'
       }
     }

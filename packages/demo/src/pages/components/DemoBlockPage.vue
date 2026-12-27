@@ -4,7 +4,6 @@ import type { HeaderProps } from '@dxtmisha/d1/D1Header'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const rootTag = ref<string>('section')
@@ -21,7 +20,6 @@ const headerTags: readonly NonNullable<HeaderProps['tag']>[] = ['h1', 'h2', 'h3'
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Block">
     <D1Section description="A versatile structural container with support for headlines, headers, icons, captions, descriptions, and semantic ARIA linking">
       <D1Group label="Full Anatomy (Headline, Header, Description & Content)">

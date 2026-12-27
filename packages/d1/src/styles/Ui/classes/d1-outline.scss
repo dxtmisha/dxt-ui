@@ -6,7 +6,7 @@
     
     outline-width: var(--d1-ref-spacing-2px);
     outline-style: solid;
-    @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+    @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
   }
   
   &--md {
@@ -14,7 +14,7 @@
     
     outline-width: var(--d1-ref-spacing-1);
     outline-style: solid;
-    @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+    @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
   }
   
   &--lg {
@@ -22,6 +22,6 @@
     
     outline-width: var(--d1-ref-spacing-2);
     outline-style: solid;
-    @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+    @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
   }
 }

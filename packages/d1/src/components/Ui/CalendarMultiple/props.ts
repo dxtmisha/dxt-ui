@@ -2,7 +2,8 @@ import { type CalendarMultiplePropsBasic, defaultsCalendarMultiple } from '@dxtm
 
 export const propsValues = {
   // :values [!] System label / Системная метка
-  layout: ['auto', 'desktop', 'mobile'],
+  adaptive: ['desktop', 'mobileAlways', 'mobileSm', 'mobileMd', 'mobileLg', 'mobileXl', 'mobile2xl'],
+  container: ['mobileSm', 'mobileMd', 'mobileLg', 'mobileXl', 'mobile2xl'],
   palette: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black']
   // :values [!] System label / Системная метка
 }
@@ -12,7 +13,8 @@ type PropsToken = {
   disabled?: boolean
   readonly?: boolean
   range?: boolean
-  layout?: 'auto' | 'desktop' | 'mobile'
+  adaptive?: 'desktop' | 'mobileAlways' | 'mobileSm' | 'mobileMd' | 'mobileLg' | 'mobileXl' | 'mobile2xl'
+  container?: 'mobileSm' | 'mobileMd' | 'mobileLg' | 'mobileXl' | 'mobile2xl'
   palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black'
   // :type [!] System label / Системная метка
 }
@@ -32,7 +34,7 @@ export const defaults: Record<never, never> = {
   ...{
     // :default [!] System label / Системная метка
     range: true,
-    layout: 'auto'
+    adaptive: 'mobileSm'
     // :default [!] System label / Системная метка
   }
 }

@@ -1,83 +1,70 @@
-# Отчёт о визуальном и функциональном тестировании: Calendar
+# Отчёт визуального и функционального регресс-тестирования: `D1Calendar` (`Calendar`)
 
-## 1. Резюме (Executive Summary)
+## 1. Резюме
 
-- **Тестируемый компонент:** `D1Calendar` (`@dxtmisha/constructor/Calendar`)
-- **Исходные файлы:**
-  - `packages/constructor/src/constructors/Calendar/` (`CalendarDate.ts`, `CalendarSelection.ts`, `CalendarHover.ts`, `CalendarGrid.ts`, `CalendarControl.ts`, `CalendarEmit.ts`, `CalendarEvent.ts`, `Calendar.ts`, `CalendarDesign.tsx`, `CalendarInclude.ts`, `props.ts`, `types.ts`, `basicTypes.ts`, `properties.json`, `style.scss`)
-  - `packages/d1/src/components/Ui/Calendar/` (`D1Calendar.vue`, `props.ts`, `styleToken.scss`, `D1Calendar.stories.ts`, `D1Calendar.mdx`)
-  - `packages/wiki/src/media/` (`props/wikiCalendar.ts`, `mdx/Calendar/*`, `descriptions/wikiDescriptionsCalendar.ts`)
-- **Демо-страница:** `http://127.0.0.1:5175/component-calendar` (`packages/demo/src/pages/components/DemoCalendarPage.vue`)
-- **Дата и время запуска:** 2026-12-27T05:11:27Z (усиленное демо: `9` экземпляров — controlled песочница, перенос диапазона `10–16`, `min`/`max`, `disabledDates` массивом и предикатом, палитры `emerald`/`rose`, `isSkeleton`, слоты `#weekday`/`#day`/`#dayExtra`, RTL `ar-SA`; `docOverflowX: false`, `darkOverflowX: false`, `overflow375: false`, `overflow320: false`, `0` ошибок в Chromium / Firefox / Safari)
-- **ОС:** macOS (workspace `/Users/tung/Documents/GitHub/dxt-ui`)
-- **Матрица браузеров и устройств:**
-  - **Chromium (Blink):** `Chrome/159.0.8154.113` (1440×900 и мобильный 375×812).
-  - **Firefox (Gecko):** `firefox/162.0.1` (1440×900).
-  - **Safari (WebKit):** `Safari 27.2` (1440×900; DOM-проверки пройдены, захват PNG в `safaridriver` вернул пустой/чёрный кадр).
-  - **iOS Simulator:** ⏭️ Недоступен (`xcrun simctl` не установлен).
-- **Автоматизированные проверки:**
-  - Code Review: **A (99 → 100 / 100)** — [code_review_Calendar_entity.md](./code_review_Calendar_entity.md) (0 `P0`, 0 `P1`, 0 `P2`, `P3` исправлено: `CalendarControl.resolveFocusedDate()`).
-  - Vitest (`packages/constructor`): в составе общего прогона семейства (8 конструкторов) — **57/57 файлов, 82/82 тестов пройдено**.
-  - Storybook `play`-тесты (`packages/storybook`): **8/8 тестов пройдено**.
-  - Сборки и проверки: `packages/wiki`, `packages/constructor`, `packages/d1`, `vue-tsc --noEmit` и ESLint — exit `0`.
-- **Ошибки консоли / рантайма:** `0` (`chromium: []`, `firefox: []`, `safari: []`).
+- **Цель**: `D1Calendar` (`packages/d1/src/components/Ui/Calendar/D1Calendar.vue`) на базе конструктора `packages/constructor/src/constructors/Calendar/`
+- **URL демо**: `http://127.0.0.1:5175/component-calendar` (`packages/demo/src/pages/components/DemoCalendarPage.vue`)
+- **Дата прогона**: 2026-12-27 19:06 +07:00
+- **ОС**: macOS
+- **Браузерная матрица**:
+  - **Chromium (Blink)**: `Chrome/159.0.8154.113` — `1440×900` (DPR 1, light + `.d1-dark`), `375×812` (DPR 2), `320×568` (DPR 2)
+  - **Firefox (Gecko)**: `firefox/162.0.1` — `1440×900` (DPR 1)
+  - **Native Safari (WebKit)**: `Safari 27.2` (`safaridriver`) — `1440×900`
+  - **iOS Simulator**: ⏭️ Недоступен в текущей среде (`xcrun simctl` не установлен); мобильная проверка выполнена в эмуляции viewport `375×812` и `320×568` (DPR 2).
+- **Итог покрытия**: **10/10 кейсов пройдено (✅ 10, ❌ 0, ⚠️ 0, ⏭️ 0)** во всех доступных браузерах.
+- **Автотесты и проверки качества**:
+  - `eslint src/constructors/Calendar`: `0` ошибок, `0` предупреждений.
+  - `vue-tsc --noEmit` (`packages/constructor`): `0` ошибок.
+  - `vitest run src/constructors/Calendar/`: `12/12` файлов (`29/29` тестов) и `37/37` в связанном прогоне (`57/57` тестов).
+  - Storybook `D1Calendar.stories.ts`: `8/8` `play`-тестов.
 
 ## 2. Матрица результатов
 
 ### VIS — Визуальное отображение и дизайн-токены
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
-| --- | --- | --- | --- | --- |
-| `TC-VIS-001` | Рендеринг сетки месяца с днями недели и выделенными датами (Chromium 1440×900) | ✅ | Отрендерено `3` экземпляра, `docOverflowX: false`, 7-колоночная сетка, полосы диапазонов, приглушённые заблокированные даты, фиксированные 6 недель и локаль `ru-RU` отображаются чисто. | `![TC-VIS-001 Chromium](./screenshots/TC-VIS-001-chromium-1440x900.png)` |
-| `TC-VIS-001` | Кроссбраузерный базовый рендер (Firefox 162.0.1, 1440×900) | ✅ | Отрендерено `3` экземпляра, `docOverflowX: false`, 0 ошибок консоли. | `![TC-VIS-001 Firefox](./screenshots/TC-VIS-001-firefox-1440x900.png)` |
-| `TC-VIS-001` | Кроссбраузерный базовый рендер (Safari 27.2, 1440×900) | ⚠️ | DOM-проверка пройдена (`count: 3`, `docOverflowX: false`, 0 ошибок консоли), но PNG-снимок WebDriver зафиксирован чёрным/пустым кадром. | `![TC-VIS-001 Safari](./screenshots/TC-VIS-001-safari-1440x900.png)` |
-| `TC-VIS-002` | Режим RTL | ✅ | Покрыто CSS-миксинами и тестами; визуальный прогон в Chromium выполнен на LTR-состоянии. | — |
+| :--- | :--- | :---: | :--- | :--- |
+| `TC-VIS-001` | Сетка месяца, диапазон `10–16`, ограничения, палитры, круговой скелетон, слоты (`1440×900`) | ✅ | **Chromium (`Chrome/159.0.8154.113`)**: `count: 9`, `docOverflowX: false`. Перенос диапазона `10–16`: правый край `10` = `0px / 0px`, левый край `11` = `0px / 0px` (без лишних скруглений). Палитра `rose`: фон `rgba(159, 18, 57, 0.92)`, фокусный контур `paletteOutline` = `rgba(159, 18, 57, 0.72)`. Скелетон: `skelActive: true`, `35/35` круглых кнопок дней с `d1-skeleton__background`, `skelRootHasBg: false` (7×5 отдельных кругов). Слоты: `7` заголовков `#weekday`, `4` точки `#dayExtra`. **Firefox (`firefox/162.0.1`)**: `count: 9`, `docOverflowX: false`. **Safari (`27.2`)**: `count: 9`, `docOverflowX: false`, `skelActive: true`. | ![TC-VIS-001 Chromium](./screenshots/TC-VIS-001-chromium-1440x900.png) ![TC-VIS-001 Firefox](./screenshots/TC-VIS-001-firefox-1440x900.png) |
+| `TC-VIS-002` | Режим RTL (`ar-SA`) и тёмная тема `.d1-dark` | ✅ | **Chromium**: блок `ar-SA` имеет `dir="rtl"`, первый день недели `س` (суббота), диапазон `10–16` зеркалируется корректно. В `.d1-dark`: `darkOverflowX: false`, контраст дней, палитр `emerald`/`rose`, скелетона и RTL-сетки достаточный. | ![TC-VIS-002 Dark](./screenshots/TC-VIS-002-chromium-dark-1440x900.png) |
 
 ### INT — Функциональное поведение
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
-| --- | --- | --- | --- | --- |
-| `TC-INT-001` | Одиночный выбор и очистка | ✅ | Клик в Chromium записал событие `select` (`selectLogged: true`); очистка `clear()` проверена в Vitest и Storybook `play` (8/8). | `![TC-VIS-001 Chromium](./screenshots/TC-VIS-001-chromium-1440x900.png)` |
-| `TC-INT-002` | Выбор диапазона и предпросмотр при наведении | ✅ | Покрыто Vitest и Storybook `play`-тестами (8/8 пройдено); отображение диапазона видно на скриншоте Chromium. | `![TC-VIS-001 Chromium](./screenshots/TC-VIS-001-chromium-1440x900.png)` |
-| `TC-INT-003` | Клавиатурная навигация (`ArrowRight`, `PageDown`) | ✅ | Проверено в Chromium: `afterArrowRight: "2026-05-15"`, `navigatedToJune: true`. | — |
+| :--- | :--- | :---: | :--- | :--- |
+| `TC-INT-001` | Одиночный выбор, `selectDate(20)`, `getValue()`, `clear()` | ✅ | **Chromium**: клик по `2026-05-18` → `Single Value: "2026-05-18"`; `selectDate(20)` → `"2026-05-20"`; `getValue()` → `Expose: "2026-05-20"`; `clear()` → значение очищено. Лог событий фиксирует `select`/`input`/`change`/`expose.getValue`. **Firefox**: клик по `2026-05-18` обновляет модель и лог (`#1..#3`). | — |
+| `TC-INT-002` | Выбор диапазона и предпросмотр при наведении (`hover`) | ✅ | **Chromium**: после `Toggle Range` и клика по `2026-05-05` наведение на `2026-05-09` подсвечивает `inHoverRangeCount: 5`, `Last Hover: 2026-05-09`; клик по `2026-05-09` фиксирует `Range Value: ["2026-05-05","2026-05-09"]`. | — |
+| `TC-INT-003` | Клавиатурная навигация (`ArrowRight`, `PageDown`) и `focusDate(15)` | ✅ | **Chromium**: `focusDate(15)` → `activeElement` = `2026-05-15`; `ArrowRight` → `2026-05-16`; `PageDown` → событие `navigate: 2026-06 (2026-06-16)`, заголовок месяца сменился на `2026-06`. **Firefox**: `ArrowRight` с `2026-05-18` переносит фокус на `2026-05-19`. | — |
 
 ### BND — Граничные условия
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
-| --- | --- | --- | --- | --- |
-| `TC-BND-001` | Ограничения `min`, `max`, `disabledDates` и `fixedWeeks` | ✅ | На скриншоте Chromium видны приглушённые дни вне диапазона, заблокированные даты и ровно 6 строк недель; логика проверена в Vitest и Storybook `play` (8/8). | `![TC-VIS-001 Chromium](./screenshots/TC-VIS-001-chromium-1440x900.png)` |
-| `TC-BND-002` | Переключение `showWeekdays`, `showOutsideDays`, `disabled`, `readonly`, `isSkeleton` | ✅ | Покрыто Vitest и Storybook `play`-тестами (8/8 пройдено). | — |
+| :--- | :--- | :---: | :--- | :--- |
+| `TC-BND-001` | `min`/`max`, массив и предикат `disabledDates`, `fixedWeeks` | ✅ | **Chromium**: в карточке `min=05 / max=25 / disabledDates=[12,13,21] / fixedWeeks`: `constRows: 6`, дни `04`, `12`, `26` имеют `disabled: true`. В карточке с предикатом выходных: `2026-05-02` (Сб) и `2026-05-03` (Вс) `disabled: true`, `2026-05-14` (Чт) `disabled: false`. | — |
+| `TC-BND-002` | Переключение `Skeleton`, `Disabled`, `Readonly`, `Mounted` | ✅ | **Chromium**: `Skeleton` включает `d1-skeleton--active: true`; `Disabled` добавляет `d1-calendar--disabled: true`; `Readonly` выставляет `aria-readonly="true"`; `Mounted` off/on корректно размонтирует (`count: 8`) и повторно монтирует (`count: 9`) сетку без ошибок. | — |
 
 ### RSP — Адаптивность
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
-| --- | --- | --- | --- | --- |
-| `TC-RSP-001` | Мобильный viewport 375×812 (Chromium) | ✅ | `mobileOverflowX: false`, сетка читаема. | `![TC-RSP-001 Chromium](./screenshots/TC-RSP-001-chromium-375x812.png)` |
+| :--- | :--- | :---: | :--- | :--- |
+| `TC-RSP-001` | Мобильные viewport `375×812` и `320×568` (DPR 2) | ✅ | **Chromium**: `overflow375: false`, `overflow320: false` (уточнены `minmax(min(100%, ...), 1fr)` в `DemoCalendarPage.vue`). Все карточки и сетки читаемы без горизонтального скролла. | ![TC-RSP-001 375x812](./screenshots/TC-RSP-001-chromium-375x812.png) |
 
 ### A11Y — Доступность
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
-| --- | --- | --- | --- | --- |
-| `TC-A11Y-001` | WAI-ARIA `grid` семантика | ✅ | Подтверждено в Vitest, Storybook `play` (8/8) и код-ревью (`role="grid"`, `aria-multiselectable`, `rowgroup`, `row`, `gridcell`). | — |
+| :--- | :--- | :---: | :--- | :--- |
+| `TC-A11Y-001` | WAI-ARIA `grid` семантика, roving `tabindex`, размеры целей | ✅ | **Chromium**: все 9 сеток имеют `role="grid"`, диапазон имеет `aria-multiselectable="true"`, `rowgroup: 1`, `rows: 6`, `gridcells: 35`, ровно `1` кнопка с `tabindex="0"` на активную сетку, размер кликабельной цели дня `36×36` CSS px (≥ 24×24 по WCAG 2.2 AA 2.5.8), `duplicateIds: 0`. **Safari**: `rolesOk: true`, `rangeMultiselect: "true"`. | — |
 
 ### LOG — Ошибки и рантайм
 
 | ID | Сценарий | Статус | Фактический результат | Скриншот |
-| --- | --- | --- | --- | --- |
-| `TC-LOG-001` | Чистая консоль | ✅ | `0` `console.error` и `0` `pageerror` во всех 3 браузерах (Chromium, Firefox, Safari). | — |
+| :--- | :--- | :---: | :--- | :--- |
+| `TC-LOG-001` | Чистая консоль (Chromium, Firefox, Safari) | ✅ | `0` `console.error`, `0` `pageerror`, `0` failed network requests в Chromium и Firefox; в Safari загрузка и проверки прошли без ошибок. | — |
 
 ## 3. Инженерный и UX-аудит
 
-1. **Подключены дочерние компоненты `D1Calendar.vue`**: `calendarItem: D1CalendarItem`, `calendarWeekdays: D1CalendarWeekdays`, удалён неиспользуемый импорт `isFilled`.
-2. **Исправлено `P3` из код-ревью**: дублирование валидации даты фокуса между `Calendar.getValidFocusedDate()` и `CalendarControl.focusedDate` устранено через статический метод `CalendarControl.resolveFocusedDate()` с сохранением ленивой инициализации `CalendarControl`.
-3. **Косметические предупреждения Storybook**: `[WikiStorybook] ... not found` для унаследованных пропсов; все 8/8 `play`-тестов проходят.
-4. **Ограничение Safari WebDriver / iOS Simulator**:
-   - В Safari 27.2 DOM-проверки пройдены без ошибок, PNG-снимок WebDriver оказался пустым/чёрным.
-   - iOS Simulator недоступен (`xcrun simctl` не установлен).
+- **Визуальные регрессии полностью отсутствуют**: недавние доработки `CalendarItem` (плоские стыки продолжения диапазона `10 → 11`, круговой скелетон `7×5`, динамический фокусный ореол `paletteOutline`) корректно отрабатывают внутри `D1Calendar` в светлой и тёмной темах, а также в RTL.
+- **Демо-страница**: в `DemoCalendarPage.vue` обновлены правила `grid-template-columns` на `minmax(min(100%, 300px), 1fr)` и `minmax(min(100%, 280px), 1fr)` для гарантированного отсутствия переполнения на `320px`.
 
-## 4. Журнал дефектов и исправлений
+## 4. Активный журнал дефектов и регрессий
 
-| ID / Источник | Приоритет | Статус | Причина | Исправление | Повторная проверка |
-| --- | --- | --- | --- | --- | --- |
-| `D1Calendar.vue` | P2 | ✅ Исправлено | Неиспользуемый импорт `isFilled`, требовалось явное подключение дочерних `D1CalendarItem` и `D1CalendarWeekdays`. | Подключены дочерние компоненты, удалён `isFilled`. | ESLint (0 ошибок), `packages/d1` build (exit 0), Storybook 8/8 ✅. |
-| `Calendar` (Code Review) | P3 | ✅ Исправлено | `getValidFocusedDate()` дублирует `CalendarControl.focusedDate`. | Вынесен общий статический метод `CalendarControl.resolveFocusedDate()`. | Vitest 57/57 (82/82), ESLint 0 ошибок, `constructor`/`d1` build exit 0, Storybook 8/8 ✅. |
+Активных дефектов нет (`0`).

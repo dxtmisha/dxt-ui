@@ -97,7 +97,7 @@
     grid-template-rows: 1fr;
   }
 
-  &--inverse {
+  &--inverse:not(&--selected) {
     --sys-color: unset !important;
     --sys-background: var(--sys-color) !important;
     --sys-gradient: var(--sys-color) !important;

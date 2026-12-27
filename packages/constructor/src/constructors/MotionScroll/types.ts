@@ -1,6 +1,7 @@
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ModelEmitsPage } from '../../types/modelTypes'
+import type { ScrollbarComponentInclude } from '../Scrollbar'
 import type { MotionScrollEvent, MotionScrollSlot } from './basicTypes'
 
 /**
@@ -8,7 +9,7 @@ import type { MotionScrollEvent, MotionScrollSlot } from './basicTypes'
  *
  * Интерфейс для описания, какие компоненты надо подключить для работы.
  */
-export type MotionScrollComponents = {}
+export type MotionScrollComponents = ScrollbarComponentInclude
 
 /**
  * Type describing available events.

@@ -5,11 +5,12 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
+  { name: 'adaptive', type: 'string', option: ['desktop', 'mobileAlways', 'mobileSm', 'mobileMd', 'mobileLg', 'mobileXl', 'mobile2xl'] },
   { name: 'allowOutsideSelection', type: 'boolean' },
   { name: 'buttonAttrs', type: 'ConstrBind<ButtonPropsBasic>' },
   { name: 'calendarAttrs', type: 'ConstrBind<CalendarProps>' },
   { name: 'columns', type: 'number' },
-  { name: 'desktopBreakpoint', type: 'number' },
+  { name: 'container', type: 'string', option: ['mobileSm', 'mobileMd', 'mobileLg', 'mobileXl', 'mobile2xl'] },
   { name: 'disabled', type: 'boolean' },
   { name: 'disabledDates', type: 'CalendarDisabledDates' },
   { name: 'firstDayOfWeek', type: 'string', option: ['0', '1', '6', '5'] },
@@ -18,7 +19,6 @@ const propsNames: StorybookProps = [
   { name: 'iconPrevious', type: 'IconValue' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'itemAttrs', type: 'ConstrBind<CalendarItemProps>' },
-  { name: 'layout', type: 'string', option: ['auto', 'desktop', 'mobile'] },
   { name: 'locale', type: 'string' },
   { name: 'max', type: 'NumberOrStringOrDate' },
   { name: 'min', type: 'NumberOrStringOrDate' },

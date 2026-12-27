@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -486,7 +485,6 @@ const onResetEventCounters = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Mask">
     <D1Section class="demo-mask-page" description="Input masking utility for text, numbers, currency and dates with flexible patterns, locales, and validation.">
       <D1Group label="Minimal Smoke Reference">

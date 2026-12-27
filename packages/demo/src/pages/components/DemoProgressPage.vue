@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import type { ProgressProps } from '@dxtmisha/d1/D1Progress'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: NonNullable<ProgressProps['palette']>[] = [
@@ -119,7 +118,6 @@ const isLifecycleMounted = ref<boolean>(true)
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Progress" class="demo-progress-page">
     <D1Section description="Component for displaying progress of operations or loading states">
       <D1Group label="Mode: Linear">

@@ -50,18 +50,20 @@ describe('CalendarSelectDesign', () => {
     expect(componentRef.value?.getViewDate()).toBe('2026-07-01')
   })
 
-  it('should apply separate compMod groups to title, navigation, period, and periodSelected buttons', () => {
+  it('should apply separate compMod groups to title, today, navigation, and period buttons', () => {
     const MockButton = defineComponent({
       props: {
         label: [String, Number],
         group: String,
-        iconDir: Boolean
+        iconDir: Boolean,
+        selected: Boolean
       },
       setup(props) {
         return () => h('button', {
           'type': 'button',
           'data-group': props.group,
-          'data-icon-dir': props.iconDir ? 'true' : undefined
+          'data-icon-dir': props.iconDir ? 'true' : undefined,
+          'data-selected': props.selected ? 'true' : undefined
         }, props.label)
       }
     })
@@ -92,9 +94,9 @@ describe('CalendarSelectDesign', () => {
           },
           compMod: {
             title: { group: 'title-group' },
+            today: { group: 'today-group' },
             navigation: { group: 'nav-group' },
-            period: { group: 'period-group' },
-            periodSelected: { group: 'period-selected-group' }
+            period: { group: 'period-group' }
           }
         })
 
@@ -108,9 +110,10 @@ describe('CalendarSelectDesign', () => {
     app.mount(root)
 
     expect(root.querySelectorAll('button[data-group="title-group"]')).toHaveLength(1)
+    expect(root.querySelectorAll('button[data-group="today-group"]')).toHaveLength(1)
     expect(root.querySelectorAll('button[data-group="nav-group"]')).toHaveLength(2)
     expect(root.querySelectorAll('button[data-group="nav-group"][data-icon-dir="true"]')).toHaveLength(2)
-    expect(root.querySelectorAll('button[data-group="period-selected-group"]')).toHaveLength(1)
-    expect(root.querySelectorAll('button[data-group="period-group"]')).toHaveLength(11)
+    expect(root.querySelectorAll('button[data-group="period-group"]')).toHaveLength(12)
+    expect(root.querySelectorAll('button[data-group="period-group"][data-selected="true"]')).toHaveLength(1)
   })
 })

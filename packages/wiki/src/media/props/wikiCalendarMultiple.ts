@@ -21,29 +21,6 @@ export const wikiCalendarMultiple: StorybookArgsToList = {
       }
     }
   },
-  'calendarMultiple.desktopBreakpoint': {
-    type: StorybookControl.number,
-    options: {
-      category: StorybookCategory.option,
-      type: 'number',
-      description: {
-        en: 'Container width threshold in pixels separating desktop and mobile layouts',
-        ru: 'Порог ширины контейнера в пикселях между desktop и mobile раскладками'
-      }
-    }
-  },
-  'calendarMultiple.layout': {
-    type: StorybookControl.select,
-    options: {
-      category: StorybookCategory.option,
-      type: "'auto' | 'desktop' | 'mobile'",
-      options: ['auto', 'desktop', 'mobile'],
-      description: {
-        en: 'Responsive layout mode (auto observes container width)',
-        ru: 'Режим адаптивной раскладки (auto отслеживает ширину контейнера)'
-      }
-    }
-  },
   'calendarMultiple.mobileWindowSize': {
     type: StorybookControl.number,
     options: {
@@ -59,11 +36,11 @@ export const wikiCalendarMultiple: StorybookArgsToList = {
     type: StorybookControl.select,
     options: {
       category: StorybookCategory.option,
-      type: "'desktop' | 'mobile'",
+      type: '\'desktop\' | \'mobile\'',
       options: ['desktop', 'mobile'],
       description: {
-        en: 'Deterministic layout used during SSR when layout is auto',
-        ru: 'Детерминированная раскладка для SSR при layout = auto'
+        en: 'Deterministic layout used during SSR before CSS adaptive/container evaluation',
+        ru: 'Детерминированная раскладка для SSR до вычисления CSS adaptive/container'
       }
     }
   }

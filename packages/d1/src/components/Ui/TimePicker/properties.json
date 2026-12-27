@@ -22,6 +22,15 @@
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.medium}"
   },
+  "#headerValue": {
+    "link|font": "{font.titleLarge}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "gap": "{sys.spacing.x}"
+  },
+  "#headerPlaceholder": {
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
   "#content": {
     "gap": "{sys.spacing.md}"
   },

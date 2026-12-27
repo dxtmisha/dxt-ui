@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -34,7 +33,6 @@ const applySortPreset = (column?: string, direction?: SortDir): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="TableFlexHeaderItem">
     <D1Section description="Flexbox-based table header cell component representing a semantic div[role=&quot;columnheader&quot;] item with sorting and tooltip support">
       <D1Group label="Basic Column Headers & Scope (role='columnheader')">

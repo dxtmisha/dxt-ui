@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -206,7 +205,6 @@ const resetSort = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page class="demo-table-record-page" label="TableRecord">
     <D1Section description="Table row component coordinating column cell rendering from data">
       <D1Group label="Basic Data Row & Cell Value Formats">

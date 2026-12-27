@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const createInitialChips = (): ListList => [
@@ -73,7 +72,6 @@ const handleAddChip = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="SelectValue">
     <D1Section class="demo-select-value-page" description="Display component for selected values in select controls, showing chips for multiple selection or single text value">
       <D1Group label="Basic Modes (Placeholder, Single, Zero, Fallbacks & Disabled)">

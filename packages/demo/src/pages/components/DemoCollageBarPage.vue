@@ -9,7 +9,6 @@ import { image1 } from '@dxtmisha/wiki/media'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const positions: readonly NonNullable<CollageBarProps['position']>[] = [
@@ -52,7 +51,6 @@ const inspectExpose = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="CollageBar">
     <D1Section class="demo-collage-bar-page" description="A toolbar and caption component for media elements, collages, and gallery items">
       <D1Group label="Basic & Content Formats">

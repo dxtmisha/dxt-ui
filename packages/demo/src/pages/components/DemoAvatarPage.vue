@@ -7,7 +7,6 @@ import { image1, image2 } from '@dxtmisha/wiki/media'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -122,7 +121,6 @@ const onToggleMounted = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Avatar">
     <D1Section description="Visual representation of a user or entity, supporting initials shortening, images, loading skeletons, badges, and interactive navigation">
       <D1Group label="Basic & Initials Reduction">

@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const sizes: readonly NonNullable<PlaceholderProps['size']>[] = ['sm', 'md', 'lg']
@@ -36,7 +35,6 @@ const handleImageLoad = (data: unknown): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Placeholder">
     <D1Section class="demo-placeholder-page" description="Component for displaying warnings, empty states, or informative placeholders">
       <D1Group label="Basic Empty & Error States">

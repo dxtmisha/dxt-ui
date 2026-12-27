@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface EventLogEntry {
@@ -20,6 +19,7 @@ const eventLog = ref<EventLogEntry[]>([])
 const isMounted = ref(true)
 const isRtl = ref(false)
 const isSkeleton = ref(false)
+const isStaticSkeleton = ref(true)
 const isDisabled = ref(false)
 const isReadonly = ref(false)
 const isToday = ref(true)
@@ -102,8 +102,6 @@ const continuationWeek2 = [
 
 <template>
   <D1Page label="CalendarItem">
-    <DemoLinkBlack/>
-
     <D1Section label="Interactive Controls">
       <div class="demo-calendar-item__controls">
         <DemoFlex>
@@ -133,7 +131,8 @@ const continuationWeek2 = [
 
     <D1Section label="1. Default & Interactive Cell">
       <DemoBox class="demo-calendar-item__sandbox" :dir="isRtl ? 'rtl' : 'ltr'">
-        <div class="demo-calendar-item__row">
+        <D1Skeleton :active="isSkeleton">
+          <div class="demo-calendar-item__row">
           <D1CalendarItem
             v-if="isMounted"
             ref="itemRef"
@@ -166,7 +165,8 @@ const continuationWeek2 = [
             @hover="onHover"
             @focus="onFocus"
           />
-        </div>
+          </div>
+        </D1Skeleton>
       </DemoBox>
       <DemoFlex>
         <DemoValue label="Selected" :value="interactiveSelected"/>
@@ -217,11 +217,40 @@ const continuationWeek2 = [
           </div>
           <div class="demo-calendar-item__cell">
             <span class="demo-calendar-item__caption">skeleton</span>
-            <D1CalendarItem value="2026-05-29" label="29" aria-label="May 29, 2026" is-skeleton/>
+            <D1Skeleton :active="isStaticSkeleton">
+              <D1CalendarItem value="2026-05-29" label="29" aria-label="May 29, 2026" is-skeleton/>
+            </D1Skeleton>
           </div>
           <div class="demo-calendar-item__cell">
             <span class="demo-calendar-item__caption">hidden</span>
             <D1CalendarItem value="2026-05-08" label="8" aria-label="May 8, 2026" hidden/>
+          </div>
+        </div>
+      </DemoBox>
+    </D1Section>
+
+    <D1Section label="2b. Sizes (xs / sm / md / lg / xl)">
+      <DemoBox>
+        <div class="demo-calendar-item__states">
+          <div class="demo-calendar-item__cell">
+            <span class="demo-calendar-item__caption">xs (28px)</span>
+            <D1CalendarItem size="xs" value="2026-05-14" label="14" aria-label="May 14, 2026" selected/>
+          </div>
+          <div class="demo-calendar-item__cell">
+            <span class="demo-calendar-item__caption">sm (32px)</span>
+            <D1CalendarItem size="sm" value="2026-05-14" label="14" aria-label="May 14, 2026" selected/>
+          </div>
+          <div class="demo-calendar-item__cell">
+            <span class="demo-calendar-item__caption">md (36px)</span>
+            <D1CalendarItem size="md" value="2026-05-14" label="14" aria-label="May 14, 2026" selected/>
+          </div>
+          <div class="demo-calendar-item__cell">
+            <span class="demo-calendar-item__caption">lg (40px)</span>
+            <D1CalendarItem size="lg" value="2026-05-14" label="14" aria-label="May 14, 2026" selected/>
+          </div>
+          <div class="demo-calendar-item__cell">
+            <span class="demo-calendar-item__caption">xl (48px)</span>
+            <D1CalendarItem size="xl" value="2026-05-14" label="14" aria-label="May 14, 2026" selected/>
           </div>
         </div>
       </DemoBox>

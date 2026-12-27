@@ -4,7 +4,6 @@ import type { BadgeProps } from '@dxtmisha/d1/D1Badge'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const countValue = ref<number>(0)
@@ -69,7 +68,6 @@ const toggleIconHide = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Badge">
     <D1Section description="Small visual indicator for displaying status, count, or notifications on interface elements">
       <D1Group label="Types">

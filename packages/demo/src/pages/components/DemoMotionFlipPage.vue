@@ -4,7 +4,6 @@ import type { MotionFlipExpose } from '@dxtmisha/constructor/MotionFlip'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface FlipDemoItem {
@@ -413,7 +412,6 @@ const shuffleLifecycleItems = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="MotionFlip" class="demo-motion-flip-page">
     <D1Section description="A component for performing FLIP (First, Last, Invert, Play) layout animations on child elements during DOM changes such as list item additions, removals, or reordering.">
       <D1Group label="Basic Usage (Auto FLIP)">

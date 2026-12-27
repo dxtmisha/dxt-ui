@@ -1,7 +1,7 @@
 import type { ComputedRef } from 'vue'
 import { executeUseProvide, isApiSuccess, useTimerRef, type ApiData } from '@dxtmisha/functional'
 
-import { useCmsPasswordResetForm } from './useCmsPasswordResetForm'
+import { useCmsPasswordReset } from '../useCmsPasswordReset'
 import { useCmsPasswordResetFormChannel } from './useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormErrors } from './useCmsPasswordResetFormErrors'
 import { useCmsPasswordResetFormInputEmail } from './useCmsPasswordResetFormInputEmail'
@@ -12,11 +12,11 @@ import { useCmsPasswordResetFormValues } from './useCmsPasswordResetFormValues'
 import {
   CmsPasswordResetFormErrorKey,
   CmsPasswordResetFormStep
-} from '../types/cmsPasswordResetFormTypes'
+} from '../../types/cmsPasswordResetFormTypes'
 import {
   CmsPasswordResetChannel,
   type CmsPasswordResetRequestData
-} from '../types/cmsPasswordResetTypes'
+} from '../../types/cmsPasswordResetTypes'
 
 /** Resend delay used when the server does not report one / Пауза повторной отправки, если сервер её не сообщил */
 export const CMS_PASSWORD_RESET_RESEND_COOLDOWN_MS = 30 * 60 * 1000
@@ -33,7 +33,7 @@ export interface UseCmsPasswordResetFormStepRequestReturn {
 
 /** Internal provide/inject singleton for the `request` step / Внутренний provide/inject-синглтон шага `request` */
 const useCmsPasswordResetFormStepRequestItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormStepRequestReturn => {
-  const { passwordResetFormLoading } = useCmsPasswordResetForm()
+  const { passwordResetLoading } = useCmsPasswordReset()
   const { setPasswordResetFormStep } = useCmsPasswordResetFormStep()
   const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
   const {
@@ -89,6 +89,21 @@ const useCmsPasswordResetFormStepRequestItem = /* #__PURE__ */ executeUseProvide
   }
 
   /**
+   * Checks whether the identifier of the currently selected channel is filled.
+   *
+   * Проверяет, заполнен ли идентификатор выбранного канала.
+   * @returns Whether the identifier is filled / Заполнен ли идентификатор
+   */
+  const hasIdentifier = (): boolean => {
+    switch (passwordResetFormChannel.value) {
+      case CmsPasswordResetChannel.email:
+        return Boolean(passwordResetFormEmail.value.trim())
+      case CmsPasswordResetChannel.sms:
+        return Boolean(resolvePasswordResetFormPhoneIdentifier())
+    }
+  }
+
+  /**
    * Submits the identifier of the currently selected channel.
    *
    * Отправляет идентификатор выбранного канала.
@@ -110,20 +125,15 @@ const useCmsPasswordResetFormStepRequestItem = /* #__PURE__ */ executeUseProvide
    * @returns API response payload or undefined when skipped / Ответ API или undefined, если отправка пропущена
    */
   const resend = async (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
-    if (passwordResetFormLoading.value) {
+    if (
+      passwordResetLoading.value
+      || timer.isActive.value
+    ) {
       return undefined
     }
 
-    const hasIdentifier = passwordResetFormChannel.value === CmsPasswordResetChannel.email
-      ? Boolean(passwordResetFormEmail.value.trim())
-      : Boolean(resolvePasswordResetFormPhoneIdentifier())
-
-    if (!hasIdentifier) {
+    if (!hasIdentifier()) {
       setPasswordResetFormStep(CmsPasswordResetFormStep.request)
-      return undefined
-    }
-
-    if (timer.isActive.value) {
       return undefined
     }
 
@@ -144,7 +154,7 @@ const useCmsPasswordResetFormStepRequestItem = /* #__PURE__ */ executeUseProvide
    */
   const submitStep = async (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
     if (
-      passwordResetFormLoading.value
+      passwordResetLoading.value
       || timer.isActive.value
     ) {
       return undefined

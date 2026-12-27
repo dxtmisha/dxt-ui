@@ -21,9 +21,9 @@
 - Priority: P1
 - Expected result: Месяцы сдвигаются синхронно, `View Date` и `Expose` обновляются.
 
-### [TC-INT-002] Переключение `layout` (`auto` / `desktop` / `mobile`) и количества колонок (`1` / `2` / `3`)
+### [TC-INT-002] Переключение `adaptive` (`mobileSm` / `mobileMd` / `mobileLg` / `desktop` / `mobileAlways`), автопереход по ширине viewport и количество колонок (`1` / `2` / `3`)
 - Priority: P1
-- Expected result: При `mobile` появляются `.d1-calendarMultiple__scroll` и sticky `.d1-calendarMultiple__weekdays`, событие `layoutChange` попадает в лог.
+- Expected result: При `adaptive="mobileAlways"` и при сужении viewport ниже `640px` (`mobileSm`, `--sys-calendar-layout: "--MOBILE--"`) появляются `.d1-calendarMultiple__scroll` и sticky `.d1-calendarMultiple__weekdays`, событие `layoutChange` попадает в лог.
 
 ## BND — Граничные условия
 

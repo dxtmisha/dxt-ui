@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -47,7 +46,6 @@ const onTrackClick = (name: string, ...args: unknown[]) => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="AlertLink">
     <D1Section description="A specialized inline link component optimized for alerts with optional dividers, click events, and keyboard accessibility.">
       <D1Group label="Basic & Data Formats">

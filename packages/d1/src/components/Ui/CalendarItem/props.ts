@@ -2,6 +2,7 @@ import { type CalendarItemPropsBasic, defaultsCalendarItem } from '@dxtmisha/con
 
 export const propsValues = {
   // :values [!] System label / Системная метка
+  size: ['xs', 'sm', 'md', 'lg', 'xl'],
   palette: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black']
   // :values [!] System label / Системная метка
 }
@@ -23,6 +24,7 @@ type PropsToken = {
   focused?: boolean
   disabled?: boolean
   readonly?: boolean
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black'
   // :type [!] System label / Системная метка
 }
@@ -39,6 +41,7 @@ export const defaults: Record<never, never> = {
   ...defaultsCalendarItem,
   ...{
     // :default [!] System label / Системная метка
+    size: 'md'
     // :default [!] System label / Системная метка
   }
 }

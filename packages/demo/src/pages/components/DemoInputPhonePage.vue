@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: NonNullable<NonNullable<InputPhoneProps['fieldAttrs']>['palette']>[] = [
@@ -259,7 +258,6 @@ const handleFormReset = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="InputPhone">
     <D1Section class="demo-input-phone-page" description="Phone number input component with automatic country dial code selection, dynamic phone mask formatting, multi-format output, and validation.">
       <D1Group label="Basic & v-model">

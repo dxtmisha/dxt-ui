@@ -6,7 +6,6 @@ import type { CellProps } from '@dxtmisha/d1/D1Cell'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paddingModes: NonNullable<CellProps['padding']>[] = [
@@ -106,7 +105,6 @@ const switchDynamicPayload = async (): Promise<void> => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Cell">
     <D1Section description="Versatile container component for displaying structured content rows with hierarchical text (label, caption, description), media accessories, trailing actions, and interactive states.">
       <D1Group label="Basic & Data Formats">

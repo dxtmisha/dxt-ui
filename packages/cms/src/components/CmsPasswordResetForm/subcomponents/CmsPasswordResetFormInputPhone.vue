@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useTranslateRef } from '@dxtmisha/functional'
 
-import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
-import { useCmsPasswordResetFormElements } from '../../../composables/useCmsPasswordResetFormElements'
-import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetFormValues'
+import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
+import { useCmsPasswordResetFormElements } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormElements'
+import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 
@@ -13,7 +13,7 @@ defineOptions({
   name: 'CmsPasswordResetFormInputPhone'
 })
 
-const { passwordResetFormLoading } = useCmsPasswordResetForm()
+const { passwordResetLoading } = useCmsPasswordReset()
 const { bindPasswordResetFormElement } = useCmsPasswordResetFormElements()
 const {
   passwordResetFormPhone,
@@ -33,13 +33,13 @@ const setElement = bindPasswordResetFormElement(CmsPasswordResetFormField.phone)
     :ref="setElement"
     key="phone"
     name="input-phone"
-    class="cms-password-reset-form-input-phone"
+    class="cms-password-reset-form__input-phone"
     :props="{
       modelValue: passwordResetFormPhone,
       name: 'phone',
       label: translate['cms-password_reset-phone'],
       autocomplete: 'tel',
-      disabled: passwordResetFormLoading
+      disabled: passwordResetLoading
     }"
     @update:model-value="updatePasswordResetFormPhone"
     @update:e164="updatePasswordResetFormPhoneE164"

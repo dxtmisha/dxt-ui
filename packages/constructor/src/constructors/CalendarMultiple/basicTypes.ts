@@ -4,9 +4,6 @@ import type { CalendarDateString, CalendarDayEvent, CalendarValue } from '../Cal
 import type { CalendarMultipleProps } from './props'
 import type { CalendarMultipleExpose } from './types'
 
-/** Configured layout mode for CalendarMultiple / Настроенный режим раскладки для CalendarMultiple */
-export type CalendarMultipleLayoutMode = 'auto' | 'desktop' | 'mobile'
-
 /** Resolved runtime layout mode / Вычисленный рабочий режим раскладки */
 export type CalendarMultipleResolvedLayout = 'desktop' | 'mobile'
 

@@ -7,7 +7,6 @@ import type { WindowEmitOptions } from '@dxtmisha/constructor/Window'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const selectedBasic = ref<ListSelectedList | undefined>('VN')
@@ -66,7 +65,6 @@ const handleBlockedEvent = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="InputPhoneDialCode">
     <D1Section class="demo-input-phone-dial-code-page" description="Trigger button for selecting a country phone dial code via a country menu">
       <D1Group label="Basic Usage & Two-Way Binding">

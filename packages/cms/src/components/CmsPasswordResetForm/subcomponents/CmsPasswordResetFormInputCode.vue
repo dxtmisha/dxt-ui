@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useTranslateRef } from '@dxtmisha/functional'
 
-import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
-import { useCmsPasswordResetFormElements } from '../../../composables/useCmsPasswordResetFormElements'
-import { CMS_PASSWORD_RESET_SMS_CODE_LENGTH } from '../../../composables/useCmsPasswordResetFormInputCode'
-import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetFormValues'
+import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
+import { useCmsPasswordResetFormElements } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormElements'
+import { CMS_PASSWORD_RESET_SMS_CODE_LENGTH } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormInputCode'
+import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 
@@ -14,7 +14,7 @@ defineOptions({
   name: 'CmsPasswordResetFormInputCode'
 })
 
-const { passwordResetFormLoading } = useCmsPasswordResetForm()
+const { passwordResetLoading } = useCmsPasswordReset()
 const { bindPasswordResetFormElement } = useCmsPasswordResetFormElements()
 const {
   passwordResetFormCode,
@@ -33,7 +33,7 @@ const setElement = bindPasswordResetFormElement(CmsPasswordResetFormField.code)
     :ref="setElement"
     key="code"
     name="input-code"
-    class="cms-password-reset-form-input-code"
+    class="cms-password-reset-form__input-code"
     :props="{
       modelValue: passwordResetFormCode,
       name: 'code',
@@ -41,7 +41,7 @@ const setElement = bindPasswordResetFormElement(CmsPasswordResetFormField.code)
       label: translate['cms-password_reset-code'],
       autocomplete: 'one-time-code',
       inputMode: 'numeric',
-      disabled: passwordResetFormLoading
+      disabled: passwordResetLoading
     }"
     @update:model-value="updatePasswordResetFormCode"
   />

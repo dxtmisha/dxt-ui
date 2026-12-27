@@ -52,6 +52,78 @@
     &__scroll {
       max-height: var(--d1-ref-spacing-96);
     }
+    
+    &--adaptive {
+      &--desktop {
+        --sys-calendar-layout: '--DESKTOP--';
+      }
+      
+      &--mobileAlways {
+        --sys-calendar-layout: '--MOBILE--';
+      }
+      
+      &--mobileSm {
+        @media screen and (max-width: calc(640px - 1px)) {
+          --sys-calendar-layout: '--MOBILE--';
+        }
+      }
+      
+      &--mobileMd {
+        @media screen and (max-width: calc(768px - 1px)) {
+          --sys-calendar-layout: '--MOBILE--';
+        }
+      }
+      
+      &--mobileLg {
+        @media screen and (max-width: calc(1024px - 1px)) {
+          --sys-calendar-layout: '--MOBILE--';
+        }
+      }
+      
+      &--mobileXl {
+        @media screen and (max-width: calc(1280px - 1px)) {
+          --sys-calendar-layout: '--MOBILE--';
+        }
+      }
+      
+      &--mobile2xl {
+        @media screen and (max-width: calc(1536px - 1px)) {
+          --sys-calendar-layout: '--MOBILE--';
+        }
+      }
+    }
+    
+    &--container {
+      &--mobileSm {
+        @container (max-width: calc(640px - 1px)) {
+          --sys-calendar-layout: '--MOBILE--';
+        }
+      }
+      
+      &--mobileMd {
+        @container (max-width: calc(768px - 1px)) {
+          --sys-calendar-layout: '--MOBILE--';
+        }
+      }
+      
+      &--mobileLg {
+        @container (max-width: calc(1024px - 1px)) {
+          --sys-calendar-layout: '--MOBILE--';
+        }
+      }
+      
+      &--mobileXl {
+        @container (max-width: calc(1280px - 1px)) {
+          --sys-calendar-layout: '--MOBILE--';
+        }
+      }
+      
+      &--mobile2xl {
+        @container (max-width: calc(1536px - 1px)) {
+          --sys-calendar-layout: '--MOBILE--';
+        }
+      }
+    }
   }
   // :style [!] System label / Системная метка
 

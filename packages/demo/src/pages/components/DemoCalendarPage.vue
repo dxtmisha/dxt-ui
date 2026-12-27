@@ -12,7 +12,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 interface EventLogEntry {
@@ -40,6 +39,7 @@ const showWeekdays = ref(true)
 const allowOutsideSelection = ref(false)
 const isRtl = ref(false)
 const isSkeleton = ref(false)
+const isCardSkeleton = ref(true)
 const isMounted = ref(true)
 const lastNavigate = ref('none')
 const lastHover = ref('none')
@@ -116,8 +116,6 @@ const clearLog = (): void => {
 
 <template>
   <D1Page label="Calendar">
-    <DemoLinkBlack/>
-
     <D1Section label="Interactive Controls">
       <div class="demo-calendar__controls">
         <DemoFlex>
@@ -179,7 +177,8 @@ const clearLog = (): void => {
 
     <D1Section label="1. Interactive Month Grid (Controlled)">
       <DemoBox :dir="isRtl ? 'rtl' : 'ltr'">
-        <div class="demo-calendar__grid">
+        <D1Skeleton :active="isSkeleton">
+          <div class="demo-calendar__grid">
           <div class="demo-calendar__month-heading">{{ viewDate.slice(0, 7) }}</div>
           <template v-if="isMounted">
             <D1Calendar
@@ -232,7 +231,8 @@ const clearLog = (): void => {
               @navigate="onNavigate"
             />
           </template>
-        </div>
+          </div>
+        </D1Skeleton>
       </DemoBox>
       <DemoFlex>
         <DemoValue label="Single Value" :value="JSON.stringify(singleValue)"/>
@@ -321,15 +321,20 @@ const clearLog = (): void => {
         </DemoBox>
 
         <DemoBox>
-          <div class="demo-calendar__month-heading">Skeleton (isSkeleton)</div>
+          <DemoFlex>
+            <div class="demo-calendar__month-heading">Skeleton (D1Skeleton :active)</div>
+            <D1Button :label="isCardSkeleton ? 'Disable' : 'Enable'" size="xs" outline @click="isCardSkeleton = !isCardSkeleton"/>
+          </DemoFlex>
           <div class="demo-calendar__grid">
-            <D1Calendar
-              value="2026-05-14"
-              view-date="2026-05-01"
-              today="2026-05-14"
-              is-skeleton
-              locale="en-GB"
-            />
+            <D1Skeleton :active="isCardSkeleton">
+              <D1Calendar
+                value="2026-05-14"
+                view-date="2026-05-01"
+                today="2026-05-14"
+                is-skeleton
+                locale="en-GB"
+              />
+            </D1Skeleton>
           </div>
         </DemoBox>
       </div>
@@ -401,13 +406,13 @@ const clearLog = (): void => {
 
   &__grid-2 {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
     gap: var(--d1-sys-spacing-md);
   }
 
   &__grid-3 {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: var(--d1-sys-spacing-md);
   }
 

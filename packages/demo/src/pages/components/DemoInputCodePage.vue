@@ -5,7 +5,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -61,7 +60,6 @@ const onFormReset = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack />
   <D1Page label="InputCode" class="demo-input-code-page">
     <D1Section description="A validation code input component designed for OTP (One-Time Passwords) or SMS verification codes">
       <D1Block label="General Usage & Sizes">

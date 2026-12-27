@@ -73,6 +73,7 @@ export type TextIndex = 'actions'
   | 'startDate'
   | 'symbol'
   | 'thumbnails'
+  | 'today'
   | 'uploadSuccess'
   | 'zoomArea'
   | 'zoomIn'
@@ -512,6 +513,12 @@ export type TextThumbnailsPropsInclude = {
   textThumbnails?: TextValue
 }
 
+/** Interface for including today text/ Интерфейс для включения текста "сегодня" */
+export type TextTodayPropsInclude = {
+  /** Today text/ Текст "сегодня" */
+  textToday?: TextValue
+}
+
 /** Interface for including upload success text/ Интерфейс для включения текста успешной загрузки */
 export type TextUploadSuccessPropsInclude = {
   /** Upload success text/ Текст успешной загрузки */
@@ -614,6 +621,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextStartDatePropsInclude
   & TextSymbolPropsInclude
   & TextThumbnailsPropsInclude
+  & TextTodayPropsInclude
   & TextUploadSuccessPropsInclude
   & TextZoomAreaPropsInclude
   & TextZoomInPropsInclude

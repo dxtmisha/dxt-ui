@@ -16,8 +16,8 @@
 | Accessibility & ARIA | A | Вычисляет локализованный `monthLabel` для `aria-label` сетки. |
 | SSR & Isomorphism | A | При `isMounted && !isMounted.value` и отсутствии явного `today` возвращает `undefined` (без расхождений гидратации). |
 | Memory Safety | A | Нет слушателей или кэшей. |
-| Bugs & Edge Cases | A | `isNull` из `@dxtmisha/functional` безопасно отсекает и `null`, и `undefined`. |
-| Unit Tests | A | `CalendarDate.test.ts` проходит. |
+| Bugs & Edge Cases | A | `isNull` из `@dxtmisha/functional` безопасно отсекает и `null`, и `undefined`; `Array.isArray` сохраняет сужение `readonly NumberOrStringOrDate[]`. |
+| Unit Tests | A | `CalendarDate.test.ts` проходит (100%). |
 | Project Rules | A | Двуязычный TSDoc, без `any`. |
 
 ## 2. Применённые немедленные исправления (`P2` и неповеденческие `P1`)

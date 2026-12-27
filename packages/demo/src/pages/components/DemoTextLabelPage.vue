@@ -5,7 +5,6 @@ import type { TextLabelProps } from '@dxtmisha/d1/D1TextLabel'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type TextLabelExposeTarget = TextLabelExpose & {
@@ -84,7 +83,6 @@ const inspectElement = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="TextLabel" class="demo-text-label-page">
     <D1Section description="A lightweight component for displaying text labels and headings with dynamic HTML tag support">
       <D1Group label="Basic & Sizes (xs, sm, md, lg)">

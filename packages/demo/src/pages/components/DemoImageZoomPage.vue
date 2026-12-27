@@ -4,7 +4,6 @@ import type { ImageZoomDetail, ImageZoomExpose } from '@dxtmisha/constructor/Ima
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import { toDemoPicture } from '../../composables/useDemoPictures'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const picture = toDemoPicture(1)
@@ -23,7 +22,6 @@ const handleZoom = (detail: ImageZoomDetail): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ImageZoom">
     <D1Section description="Zoomable image: buttons, mouse wheel, trackpad and touch pinch, double click, drag panning, and keyboard (+, -, 0, Enter, arrows).">
       <D1Group label="Basic & v-model:zoom">

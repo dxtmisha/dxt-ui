@@ -31,8 +31,8 @@
 ## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
 1. **`CarouselMultiple.ts` (`P1`):** вызов `this.i('layout').update()` перенесён перед `this.callInstance('selected', item => item.clamp())` в `onLayoutChange()`.
-2. **`CarouselMultipleLayout.ts` (`P1` + `P2`):** добавлено `this.props.vertical` в watcher `onMounted()`, дедуплицировано форматирование `peek` в `get styles()`, реактивные `ref`-поля размещены сразу после `constructor`.
-3. **Wiki и D1:** `wikiDescriptionsCarouselMultiple.ts` дополнен демонстрацией `#[item.index]` и `#autoplay` в `CarouselMultipleSlots`, переведён на `detail` в `CarouselMultipleItemSizing`, добавлен Tier-2 тест `CarouselMultipleTestNamedSlotsAndDrag` и обновлены `D1CarouselMultiple.stories.ts` / `D1CarouselMultiple.mdx` / `D1CarouselMultipleAiWiki.vue` через `dxt-ui --name carousel-multiple`.
+2. **`CarouselMultipleLayout.ts` (`P1` + `P2`):** добавлены `this.props.vertical` и `{ flush: 'post' }` в watcher `onMounted()` (замеры DOM выполняются после патча классов и CSS-переменных), дедуплицировано форматирование `peek` через `typeof this.props.peek !== 'boolean'` без type-cast, реактивные `ref`-поля размещены сразу после `constructor`.
+3. **Wiki, D1 и Demo:** `wikiDescriptionsCarouselMultiple.ts` дополнен демонстрацией `#[item.index]` и `#autoplay` в `CarouselMultipleSlots`, переведён на `detail` в `CarouselMultipleItemSizing`, добавлен Tier-2 тест `CarouselMultipleTestNamedSlotsAndDrag`, синхронизированы `D1CarouselMultiple.*`; в `DemoCarouselMultiplePage.vue` для `cm-item-auto` включён `arrows-position="outside"` и увеличен боковой отступ карточек с внутренними стрелками (`52px` → `64px`).
 
 ## 3. Детальные замечания (`P0`–`P3`)
 

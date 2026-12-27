@@ -9,7 +9,7 @@
 ### [TC-VIS-001] Все 3 вида (`days` / `months` / `years`), группы кнопок `compMod` и палитры
 - Priority: P1
 - Steps: Открыть страницу при `1440×900`, проверить песочницу, блок из 3 режимов рядом (`days`/`months`/`years`), палитры `emerald`/`rose`/`violet`, кастомные иконки и слоты `#header`/`#weekday`/`#day`/`#dayExtra`.
-- Expected result: Кнопки шапки (`title`, `navigation`) и сетки периодов (`period`, `periodSelected`) стилизованы по группам `compMod` (текстовые/круглые иконочные, выбранный период выделен `primary`), `docOverflowX: false`.
+- Expected result: Кнопки шапки (`title`, `today`, `navigation`) и сетки периодов (`period` с состоянием `selected`) стилизованы по группам `compMod`, `docOverflowX: false`.
 
 ### [TC-VIS-002] RTL (`ar-SA`) с зеркальными стрелками (`iconDir`) и тёмная тема `.d1-dark`
 - Priority: P1

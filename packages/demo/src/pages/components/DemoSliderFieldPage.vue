@@ -6,7 +6,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -101,7 +100,6 @@ const onFormReset = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="SliderField">
     <D1Section description="Complete form slider input control combining field labels, validation messages, embedded Slider, optional numeric input textboxes with commit clamping, and static value badges">
       <D1Group label="Basic Single Value & v-model">

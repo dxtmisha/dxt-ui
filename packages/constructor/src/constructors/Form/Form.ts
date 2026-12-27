@@ -80,6 +80,7 @@ export class Form extends DesignLogicAbstract<
     event: {
       item: FormEvent,
       parameters: () => [
+        this.props,
         () => this.i('model'),
         () => this.i('value'),
         this.emits

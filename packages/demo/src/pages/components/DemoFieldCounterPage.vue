@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const interactiveCounter = ref<number>(40)
@@ -68,7 +67,6 @@ const setA11yCounter = (count: number): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="FieldCounter" class="demo-field-counter-page">
     <D1Section description="Component for displaying entered character count and maximum limits with customizable templates and screen reader live announcements.">
       <D1Group label="Basic Display">

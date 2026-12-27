@@ -119,7 +119,9 @@
       }
     },
     "selected": {
-      "palette-color": "{sys.palette.primaryVariant}"
+      "palette-color": "{sys.palette.primaryVariant}",
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.overlay}"
     },
     "media-max|md": {
       "compressed": ".40"

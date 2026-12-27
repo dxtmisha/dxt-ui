@@ -6,7 +6,6 @@ import type { SnackbarProps } from '@dxtmisha/d1/D1Snackbar'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const verticalOptions: NonNullable<SnackbarProps['vertical']>[] = ['top', 'bottom']
@@ -240,7 +239,6 @@ const pushLifecycleNotification = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Snackbar">
     <D1Section description="An orchestration component for managing and displaying a queue of temporary notification messages (Snackbars).">
       <D1Group label="Basic Live Queue & Notification Types">

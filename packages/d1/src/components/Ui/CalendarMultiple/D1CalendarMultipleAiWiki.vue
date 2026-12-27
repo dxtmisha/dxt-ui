@@ -20,7 +20,7 @@ defineOptions({
     <!-- :component-render [!] System label / Системная метка -->
     <template #render="{ classDemo }">
     <div :class="classDemo.item">
-        <D1CalendarMultiple layout="desktop" view-date="2026-05-01" today="2026-05-14" locale="en-GB" />
+        <D1CalendarMultiple adaptive="desktop" view-date="2026-05-01" today="2026-05-14" locale="en-GB" />
       </div>
     </template>
     <!-- :component-render [!] System label / Системная метка -->

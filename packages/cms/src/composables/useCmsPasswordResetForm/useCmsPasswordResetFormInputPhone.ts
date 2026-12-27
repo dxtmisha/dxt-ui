@@ -1,14 +1,14 @@
 import { executeUseProvide, type ApiData } from '@dxtmisha/functional'
 
-import { useCmsPasswordReset } from './useCmsPasswordReset'
+import { useCmsPasswordReset } from '../useCmsPasswordReset'
 import { useCmsPasswordResetFormElements } from './useCmsPasswordResetFormElements'
 import { useCmsPasswordResetFormValues } from './useCmsPasswordResetFormValues'
 
-import { CmsPasswordResetFormField } from '../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormField } from '../../types/cmsPasswordResetFormTypes'
 import {
   CmsPasswordResetChannel,
   type CmsPasswordResetRequestData
-} from '../types/cmsPasswordResetTypes'
+} from '../../types/cmsPasswordResetTypes'
 
 /** Return contract for `useCmsPasswordResetFormInputPhone` / Возвращаемый контракт `useCmsPasswordResetFormInputPhone` */
 export interface UseCmsPasswordResetFormInputPhoneReturn {

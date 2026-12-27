@@ -134,12 +134,22 @@ export class CalendarItem extends DesignLogicAbstract<
   }
 
   /**
-   * Returns dynamic root classes such as skeleton state modifiers.
+   * Returns dynamic root classes for the gridcell element.
    *
-   * Возвращает динамические классы корневого элемента, например модификаторы скелетона.
+   * Возвращает динамические классы корневого элемента ячейки.
    * @returns classes object / объект классов
    */
   get classes(): ConstrClassObject {
+    return {}
+  }
+
+  /**
+   * Returns dynamic classes for the inner circular day button (such as skeleton background).
+   *
+   * Возвращает динамические классы внутренней круглой кнопки дня (например, фон скелетона).
+   * @returns day button classes object / объект классов кнопки дня
+   */
+  get dayClasses(): ConstrClassObject {
     return this.callInstance('skeleton', item => item.classes, {})
   }
 

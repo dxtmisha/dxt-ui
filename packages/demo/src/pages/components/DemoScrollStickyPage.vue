@@ -3,7 +3,6 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const isVisible = ref<boolean>(true)
@@ -68,7 +67,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ScrollSticky">
     <D1Section
       class="demo-scroll-sticky-page"

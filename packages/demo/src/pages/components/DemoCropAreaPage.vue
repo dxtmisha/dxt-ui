@@ -9,7 +9,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -86,7 +85,6 @@ const handleUpdateModelValue = (coordinates: CropAreaCoordinator): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="CropArea">
     <D1Section class="demo-crop-area-page" description="An interactive component for defining rectangular crop and clipping boundaries over images and media">
       <D1Group label="Basic Interactive (v-model & value)">

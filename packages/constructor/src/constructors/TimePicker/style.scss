@@ -12,8 +12,22 @@
     @include ui.fluid;
   }
 
-  &__headerTitle {
+  &__headerInfo {
+    @include ui.flexStretchY;
     @include ui.flexDynamicText;
+  }
+
+  &__headerTitle {
+    @include ui.fluid;
+  }
+
+  &__headerValue {
+    @include ui.flexX;
+    @include ui.fluid;
+  }
+
+  &__headerPlaceholder {
+    @include ui.textSelectNone;
   }
 
   &__headerAction {

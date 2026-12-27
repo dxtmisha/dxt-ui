@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const paletteList: readonly NonNullable<ClockPeriodProps['palette']>[] = [
@@ -96,7 +95,6 @@ const onUpdateModelValue = (value: ClockPeriodType): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="ClockPeriod">
     <D1Section description="Selector component for switching between AM and PM time periods in 12-hour format">
       <D1Group label="Orientations, v-model & Programmatic Controls">

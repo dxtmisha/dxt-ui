@@ -6,7 +6,6 @@ import type { ChipProps } from '@dxtmisha/d1/D1Chip'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const sizeList: NonNullable<ChipProps['size']>[] = ['xs', 'sm', 'md', 'lg']
@@ -152,7 +151,6 @@ const switchDynamicPayload = async (): Promise<void> => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Chip">
     <D1Section description="Compact element that represents an input, attribute, or action">
       <D1Group label="Basic & Icons">

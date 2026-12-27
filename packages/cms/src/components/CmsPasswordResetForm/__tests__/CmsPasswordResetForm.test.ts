@@ -424,7 +424,7 @@ describe('CmsPasswordResetForm', () => {
 
     expect(onBack).toHaveBeenCalledTimes(1)
 
-    expect(host.querySelector('input[name="email"]')).not.toBeNull()
+    expect(host.querySelector('.test-alert-success')).not.toBeNull()
   })
 
   it('reports leaving the form from the first step', async () => {
@@ -462,7 +462,7 @@ describe('CmsPasswordResetForm', () => {
     await flushPromises()
 
     const resend = (): HTMLAnchorElement => host.querySelector<HTMLAnchorElement>(
-      '.cms-password-reset-actions__resend'
+      '.cms-password-reset-form__resend'
     )!
 
     expect(resend().getAttribute('aria-disabled')).toBe('true')
@@ -571,11 +571,11 @@ describe('CmsPasswordResetForm', () => {
 
     const { host } = mountForm()
 
-    host.querySelector<HTMLAnchorElement>('.cms-password-reset-actions__have-code')!.click()
+    host.querySelector<HTMLAnchorElement>('.cms-password-reset-form__have-code')!.click()
     await nextTick()
 
     expect(host.querySelector('.test-alert-info')).toBeNull()
-    expect(host.querySelector('.cms-password-reset-actions__resend')).toBeNull()
+    expect(host.querySelector('.cms-password-reset-form__resend')).toBeNull()
 
     const tokenInput = host.querySelector<HTMLInputElement>('input[name="token"]')!
     tokenInput.value = 'bad-token'

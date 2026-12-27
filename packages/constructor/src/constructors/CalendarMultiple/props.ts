@@ -27,7 +27,8 @@ type CalendarMultiplePropsToken = {
   disabled?: boolean
   readonly?: boolean
   range?: boolean
-  layout?: 'auto' | 'desktop' | 'mobile'
+  adaptive?: 'desktop' | 'mobileAlways'
+  container?: boolean
   // :type [!] System label / Системная метка
 }
 
@@ -56,9 +57,7 @@ export type CalendarMultiplePropsBasic = ModelProps<CalendarValue>
     columns?: number
     /** Number of months rendered simultaneously in mobile vertical scroll window / Количество месяцев в окне мобильной прокрутки */
     mobileWindowSize?: number
-    /** Container width threshold in pixels separating desktop and mobile layouts / Порог ширины контейнера в пикселях между desktop и mobile */
-    desktopBreakpoint?: number
-    /** Deterministic layout used during SSR when layout is auto / Детерминированная раскладка для SSR при layout = auto */
+    /** Deterministic layout used during SSR before CSS media/container evaluation / Детерминированная раскладка для SSR до вычисления CSS media/container */
     ssrLayout?: CalendarMultipleResolvedLayout
     /** Explicitly disabled dates as a list or predicate / Явно отключённые даты списком или предикатом */
     disabledDates?: CalendarDisabledDates
@@ -97,7 +96,6 @@ export type CalendarMultipleProps = CalendarMultiplePropsBasic & CalendarMultipl
 export const defaultsCalendarMultiple: CalendarMultipleProps = {
   columns: 2,
   mobileWindowSize: 7,
-  desktopBreakpoint: 640,
   ssrLayout: 'desktop',
   weekdayFormat: 'narrow',
   showToday: true,
@@ -107,8 +105,7 @@ export const defaultsCalendarMultiple: CalendarMultipleProps = {
   allowOutsideSelection: false,
   ...{
     // :default [!] System label / Системная метка
-    range: true,
-    layout: 'auto'
+    range: true
     // :default [!] System label / Системная метка
   }
 }

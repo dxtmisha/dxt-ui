@@ -7,7 +7,6 @@ import type { CarouselPaginationItemProps } from '@dxtmisha/d1/D1CarouselPaginat
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const typeOptions: ReadonlyArray<NonNullable<CarouselPaginationItemProps['type']>> = [
@@ -172,7 +171,6 @@ const toggleExposeSelected = async (): Promise<void> => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="CarouselPaginationItem">
     <D1Section description="Individual interactive pagination indicator button with WAI-ARIA tab semantics, dynamic scale variants, and roving tabindex.">
       <D1Group label="Types & Vertical Orientation (bullet, dot, line, vertical)">

@@ -5,7 +5,6 @@ import type { DummyProps } from '@dxtmisha/d1/D1Dummy'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 type DummyExposeTarget = DummyExpose & {
@@ -94,7 +93,6 @@ const inspectElement = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Dummy" class="demo-dummy-page">
     <D1Section description="A placeholder component used for structural presentation or testing">
       <D1Group label="Basic & Default Slot">

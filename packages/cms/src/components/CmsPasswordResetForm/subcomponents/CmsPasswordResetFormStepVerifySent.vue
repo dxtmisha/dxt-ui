@@ -3,10 +3,9 @@ import { computed } from 'vue'
 import { useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
-import { useCmsPasswordResetForm } from '../../../composables/useCmsPasswordResetForm'
-import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetFormChannel'
-import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetFormStepRequest'
-import { useCmsPasswordResetFormStepVerify } from '../../../composables/useCmsPasswordResetFormStepVerify'
+import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
+import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
+import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStepRequest'
 
 import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
@@ -22,17 +21,15 @@ defineOptions({
   name: 'CmsPasswordResetFormStepVerifySent'
 })
 
-const { passwordResetFormLoading } = useCmsPasswordResetForm()
+const { passwordResetLoading } = useCmsPasswordReset()
 const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
 const {
   passwordResetFormStepRequestResendWait,
   resendPasswordResetFormStepRequest
 } = useCmsPasswordResetFormStepRequest()
-const { submitPasswordResetFormStepVerify } = useCmsPasswordResetFormStepVerify()
 
 /** Reactive translations for sent verify step actions / Реактивные переводы действий шага проверки после отправки */
 const translate = useTranslateRef([
-  'cms-password_reset-submit_verify',
   'cms-password_reset-action_resend',
   'cms-password_reset-action_resend_wait'
 ] as const)
@@ -48,7 +45,7 @@ const resendLabel = computed(() => (
 <template>
   <CmsComponentOutlet
     name="block"
-    class="cms-password-reset-verify-step"
+    class="cms-password-reset-form__step-verify-sent"
   >
     <CmsPasswordResetFormNotice :step="CmsPasswordResetFormStep.verifySent" />
 
@@ -57,17 +54,14 @@ const resendLabel = computed(() => (
 
     <CmsPasswordResetFormError />
 
-    <CmsPasswordResetFormSubmitButton
-      :label="translate['cms-password_reset-submit_verify']"
-      @click="submitPasswordResetFormStepVerify"
-    />
+    <CmsPasswordResetFormSubmitButton />
 
     <CmsComponentOutlet
       name="link"
-      class="cms-password-reset-actions__resend"
+      class="cms-password-reset-form__resend"
       :props="{
         label: resendLabel,
-        disabled: passwordResetFormLoading || Boolean(passwordResetFormStepRequestResendWait)
+        disabled: passwordResetLoading || Boolean(passwordResetFormStepRequestResendWait)
       }"
       @click="resendPasswordResetFormStepRequest"
     />

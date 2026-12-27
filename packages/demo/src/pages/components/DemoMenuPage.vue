@@ -10,7 +10,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const barsAdaptiveModes: NonNullable<MenuProps['barsAdaptive']>[] = [
@@ -249,7 +248,6 @@ const readExposeState = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Menu">
     <D1Section class="demo-menu-page" description="Composite menu that combines Window, Bars, and List for nested interactive navigation">
       <!-- Basic Usage, Record List & Custom Keys -->

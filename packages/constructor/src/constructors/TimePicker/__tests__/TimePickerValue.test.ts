@@ -28,6 +28,14 @@ describe('TimePickerValue', () => {
   })
 
   it.each([
+    ['en-US', false, false, /^07:04\sPM$/],
+    ['en-US', true, false, /^19:04$/],
+    ['ru-RU', true, true, /^19:04:09$/]
+  ])('should format the time for %s, 24-hour %s, seconds %s', (locale, is24, withSeconds, expected) => {
+    expect(TimePickerValue.format({ hour: 19, minute: 4, second: 9 }, locale, is24, withSeconds)).toMatch(expected)
+  })
+
+  it.each([
     [0, 12, ClockPeriodType.am],
     [11, 11, ClockPeriodType.am],
     [12, 12, ClockPeriodType.pm],

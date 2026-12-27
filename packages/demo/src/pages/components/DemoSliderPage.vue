@@ -10,7 +10,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -146,7 +145,6 @@ const onFormSubmit = (event: Event): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page class="demo-slider-page" label="Slider">
     <D1Section description="Component for selecting a numeric value or range using a movable thumb control">
       <D1Group label="Basic Single Value, v-model & String Data Formats">

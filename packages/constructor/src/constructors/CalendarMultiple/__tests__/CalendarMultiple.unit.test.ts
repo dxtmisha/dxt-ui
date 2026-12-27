@@ -14,7 +14,7 @@ class CalendarMultipleInspectable extends CalendarMultiple {
 }
 
 describe('CalendarMultiple unit', () => {
-  it('should compute layout modifier class and lazily instantiate model/months', () => {
+  it('should resolve default layout and lazily instantiate model/months', () => {
     const scope = effectScope()
     const props = reactive<CalendarMultiplePropsBasic>({
       locale: 'en-US',
@@ -27,7 +27,7 @@ describe('CalendarMultiple unit', () => {
 
     expect(instance.hasCreated('months')).toBe(false)
     expect(instance.hasCreated('model')).toBe(false)
-    expect(instance.classes).toEqual({ [naming.getStatusClass('layout', 'desktop')]: true })
+    expect(instance.i('layout').resolvedLayout).toBe('desktop')
 
     instance.setValue(['2026-06-10', '2026-06-20'])
     expect(instance.i('model').get()).toEqual(['2026-06-10', '2026-06-20'])

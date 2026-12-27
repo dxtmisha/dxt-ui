@@ -8,7 +8,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const makeSampleSvg = (width: number, height: number, colorStart: string, colorEnd: string): string => {
@@ -102,7 +101,6 @@ const handleTrackEvent = (name: string, payload: unknown): void => {
 </script>
 
 <template>
-  <DemoLinkBlack />
   <D1Page label="ImageCrop">
     <D1Section description="Interactive image cropping component combining an image display with an overlay crop area">
       <D1Group label="Basic (Interactive v-model)">

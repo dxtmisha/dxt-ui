@@ -86,7 +86,7 @@ export class CalendarItemDesign<
         'button',
         mergeProps(
           this.item.buttonBinds,
-          { class: this.classes?.value.day }
+          { class: [this.classes?.value.day, this.item.dayClasses] }
         ),
         [
           ...this.item.callInstance('ripple', ripple => ripple.render(), []),

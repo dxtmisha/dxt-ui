@@ -9,7 +9,6 @@ import type { ConstrBind } from '@dxtmisha/functional'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 /** Inline SVG markup for binary, File, and registered icon demonstrations / SVG-разметка для демонстрации бинарных данных, File и зарегистрированных иконок */
@@ -227,7 +226,6 @@ const handleIconLoad = (event: ImageEventData): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Icon">
     <D1Section class="demo-icon-page" description="Component for displaying vector icons with support for state management, interactive accessibility, automatic directionality adaptation, and design system styling.">
       <D1Group label="Sizes (auto, x, xs, sm, md, lg, xl, 2xl, 3xl, 4xl, 5xl, 6xl, 7xl, 8xl, 9xl)">

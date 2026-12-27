@@ -212,10 +212,13 @@ describe('CarouselMultipleLayout', () => {
     expect(layout.measuredGap.value).toBe(12)
   })
 
-  it('triggers onLayoutChange when reactive layout props update and cleans up on stopAll', async () => {
+  it('triggers onLayoutChange in post-flush when reactive layout props update and cleans up on stopAll', async () => {
     const total = reactive({ value: 8 })
     const props = reactive<CarouselMultipleProps>({ columns: 3 })
-    const onLayoutChange = vi.fn()
+    const order: string[] = []
+    const onLayoutChange = vi.fn(() => {
+      order.push('layout')
+    })
     const layout = new CarouselMultipleLayout(props, naming, () => createMockTrack(total), onLayoutChange)
 
     scope = effectScope()
@@ -224,8 +227,10 @@ describe('CarouselMultipleLayout', () => {
     })
 
     props.columns = 4
+    order.push('sync')
     await nextTick()
     expect(onLayoutChange).toHaveBeenCalledTimes(1)
+    expect(order).toEqual(['sync', 'layout'])
 
     props.vertical = true
     await nextTick()

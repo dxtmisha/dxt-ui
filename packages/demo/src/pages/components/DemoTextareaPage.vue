@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const { eventName, onEvent } = useDemoEvent()
@@ -174,7 +173,6 @@ const handleClearExposed = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="Textarea">
     <D1Section class="demo-textarea-page" description="Multi-line text input component wrapping Field and TextareaAutosize with support for auto-sizing, validation, character counter, cancel button, labels, helper messages, icons, slots, and exposed methods.">
       <D1Group label="Appearances, Palettes & Layout">

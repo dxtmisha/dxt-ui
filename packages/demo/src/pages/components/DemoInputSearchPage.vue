@@ -7,7 +7,6 @@ import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
-import DemoLinkBlack from '../../components/DemoLinkBlack.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const valueBasic = ref<string>('Design system')
@@ -90,7 +89,6 @@ const handleReadExposed = (): void => {
 </script>
 
 <template>
-  <DemoLinkBlack/>
   <D1Page label="InputSearch">
     <D1Section class="demo-input-search-page" description="Search input field component with debouncing, minimum query length, and clear button support">
       <D1Group label="Appearances, Palettes & Layout">
