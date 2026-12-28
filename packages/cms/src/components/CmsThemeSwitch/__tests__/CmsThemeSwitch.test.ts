@@ -2,11 +2,13 @@
 import { createApp, defineComponent, h, nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ComponentStorage } from '@dxtmisha/functional'
-import { Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
+import { GlobalServer, Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
 
-import { CMS_THEME_DARK_CLASS, useCmsTheme } from '../../../composables/useCmsTheme'
+import { CmsIcon } from '../../../classes/CmsIcon'
+import { CMS_THEME_DARK_CLASS, CMS_THEME_STORAGE_KEY, useCmsTheme } from '../../../composables/useCmsTheme'
 import translateEn from '../../../media/translate/translate-en'
 
+import { CmsGlobalKey } from '../../../types/cmsInitTypes'
 import { CmsTheme } from '../../../types/cmsThemeTypes'
 import CmsThemeSwitch from '../CmsThemeSwitch.vue'
 
@@ -188,5 +190,85 @@ describe('CmsThemeSwitch', () => {
 
     expect(onChange).not.toHaveBeenCalled()
     expect(document.documentElement.classList.contains(CMS_THEME_DARK_CLASS)).toBe(false)
+  })
+
+  it('persists selected theme in localStorage and hides switch when disabled in GlobalServer', async () => {
+    const { host } = mountThemeSwitch()
+
+    const darkButton = host.querySelector<HTMLButtonElement>('button[data-theme="dark"]')!
+    darkButton.click()
+    await nextTick()
+
+    expect(localStorage.getItem(`__ui-data-storage__${CMS_THEME_STORAGE_KEY}`) ?? JSON.stringify(Object.values(localStorage))).toContain('dark')
+
+    useCmsTheme().destroyExecute?.()
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
+      if (name === CmsGlobalKey.themeSwitch) {
+        return false
+      }
+
+      return defaultValue as never
+    })
+
+    const { host: hiddenHost } = mountThemeSwitch()
+    await nextTick()
+
+    expect(hiddenHost.querySelector('.cms-theme-switch')).toBeNull()
+  })
+
+  it('resolves dark class from GlobalServer design prefix and explicit themeDarkClass override', async () => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
+      if (name === CmsGlobalKey.design) {
+        return 'm3'
+      }
+
+      return defaultValue as never
+    })
+
+    const { host: designHost } = mountThemeSwitch()
+    designHost.querySelector<HTMLButtonElement>('button[data-theme="dark"]')!.click()
+    await nextTick()
+
+    expect(useCmsTheme().themeDarkClass).toBe('m3-dark')
+    expect(document.documentElement.classList.contains('m3-dark')).toBe(true)
+
+    useCmsTheme().setTheme(CmsTheme.auto)
+    useCmsTheme().destroyExecute?.()
+    document.documentElement.classList.remove('m3-dark')
+
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
+      if (name === CmsGlobalKey.design) {
+        return 'm3'
+      }
+      if (name === CmsGlobalKey.themeDarkClass) {
+        return 'app-dark-mode'
+      }
+
+      return defaultValue as never
+    })
+
+    const { host: explicitHost } = mountThemeSwitch()
+    explicitHost.querySelector<HTMLButtonElement>('button[data-theme="dark"]')!.click()
+    await nextTick()
+
+    expect(useCmsTheme().themeDarkClass).toBe('app-dark-mode')
+    expect(document.documentElement.classList.contains('app-dark-mode')).toBe(true)
+    document.documentElement.classList.remove('app-dark-mode')
+  })
+
+  it('uses custom icon overrides registered via CmsIcon', () => {
+    CmsIcon.setList({
+      'theme-auto': '@custom-auto',
+      'theme-light': '@custom-light',
+      'theme-dark': '@custom-dark'
+    })
+
+    const { host } = mountThemeSwitch()
+
+    expect(host.querySelector<HTMLButtonElement>('button[data-theme="auto"]')?.getAttribute('data-icon')).toBe('@custom-auto')
+    expect(host.querySelector<HTMLButtonElement>('button[data-theme="light"]')?.getAttribute('data-icon')).toBe('@custom-light')
+    expect(host.querySelector<HTMLButtonElement>('button[data-theme="dark"]')?.getAttribute('data-icon')).toBe('@custom-dark')
+
+    CmsIcon.reset()
   })
 })

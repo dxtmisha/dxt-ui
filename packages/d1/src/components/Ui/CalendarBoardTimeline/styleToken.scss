@@ -11,18 +11,30 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-calendarBoardTimeline-hourHeight: var(--d1-ref-spacing-14);
-    --d1-calendarBoardTimeline-gutterWidth: var(--d1-ref-spacing-16);
+    --d1-calendarBoardTimeline-hourHeight: var(--d1-sys-spacing-size-xl);
+    --d1-calendarBoardTimeline-gutterWidth: var(--d1-sys-spacing-size-2xl);
     --d1-calendarBoardTimeline-borderWidth: 0;
     --d1-calendarBoardTimeline-todaySize: var(--d1-ref-spacing-8);
-    --d1-calendarBoardTimeline-laneHeight: var(--d1-ref-spacing-6);
+    --d1-calendarBoardTimeline-laneHeight: var(--d1-sys-spacing-size-sm);
     --d1-calendarBoardTimeline-laneGap: var(--d1-ref-spacing-2px);
+    --d1-calendarBoardTimeline-columnMinWidth: var(--d1-ref-spacing-28);
+    
+    &__viewport {
+      @container (max-width: calc(640px - 1px)) {
+        --d1-calendarBoardTimeline-gutterWidth: var(--d1-sys-spacing-size-lg);
+      }
+    }
     
     &__header {
       @include ui.borderColor(#{var(--d1-sys-palette-outline)});
       @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
       border-bottom-width: var(--d1-calendarBoardTimeline-borderWidth);
       border-bottom-style: solid;
+    }
+    
+    &__headerGutter {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{1});
     }
     
     &__headerDay {
@@ -44,6 +56,14 @@
       
       @include ui.hover('.d1-calendarBoardTimeline') {
         @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+      }
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-1);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
       }
     }
     
@@ -104,10 +124,18 @@
       
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{1});
     }
     
     &__allDayItem {
       padding-inline: var(--d1-ref-spacing-2px);
+    }
+    
+    &__gutter {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{1});
     }
     
     &__gutterHour {
@@ -147,6 +175,14 @@
       
       @include ui.hover('.d1-calendarBoardTimeline') {
         @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+      }
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-1);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
       }
       
       &:last-child {

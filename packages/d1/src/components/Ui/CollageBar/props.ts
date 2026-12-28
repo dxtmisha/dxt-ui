@@ -5,6 +5,7 @@ import type { ButtonProps } from '../Button'
 
 export const propsValues = {
   // :values [!] System label / Системная метка
+  textAlign: ['left', 'center', 'right'],
   position: ['top', 'bottom', 'static']
   // :values [!] System label / Системная метка
 }
@@ -12,6 +13,7 @@ export const propsValues = {
 type PropsToken = {
   // :type [!] System label / Системная метка
   selected?: boolean
+  textAlign?: 'left' | 'center' | 'right'
   position?: 'top' | 'bottom' | 'static'
   // :type [!] System label / Системная метка
 }
@@ -28,6 +30,7 @@ export const defaults: Record<never, never> = {
   ...defaultsCollageBar,
   ...{
     // :default [!] System label / Системная метка
+    textAlign: 'left',
     position: 'static'
     // :default [!] System label / Системная метка
   }

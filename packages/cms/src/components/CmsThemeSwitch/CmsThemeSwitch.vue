@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useMountedRef, useTranslateRef } from '@dxtmisha/functional'
 
+import { CmsIcon } from '../../classes/CmsIcon'
 import { useCmsTheme } from '../../composables/useCmsTheme'
 
 import CmsComponentOutlet from '../CmsComponentOutlet.vue'
@@ -25,6 +26,7 @@ defineSlots<CmsThemeSwitchSlots>()
 const {
   theme,
   themeList,
+  isThemeAvailable,
   setTheme
 } = useCmsTheme()
 
@@ -70,11 +72,11 @@ const getThemeLabel = (mode: CmsTheme): string => {
 const getThemeIcon = (mode: CmsTheme): string => {
   switch (mode) {
     case CmsTheme.light:
-      return 'light_mode'
+      return CmsIcon.get('theme-light')
     case CmsTheme.dark:
-      return 'dark_mode'
+      return CmsIcon.get('theme-dark')
     default:
-      return 'brightness_auto'
+      return CmsIcon.get('theme-auto')
   }
 }
 
@@ -114,6 +116,7 @@ const onUpdateSelected = (value: unknown): void => {
 
 <template>
   <CmsComponentOutlet
+    v-if="isThemeAvailable"
     name="cell-compact"
     class="cms-theme-switch"
     :props="{

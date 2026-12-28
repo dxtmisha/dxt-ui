@@ -347,12 +347,12 @@ describe('CmsPasswordResetForm', () => {
     vi.clearAllMocks()
     mockPasswordResetLoading.value = false
     mockIsUserAuthenticated.value = false
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
         return true
       }
 
-      return undefined
+      return defaultValue as never
     })
     clearComponentStorage()
     Translate.addSyncByLocation({
@@ -686,7 +686,7 @@ describe('CmsPasswordResetForm', () => {
   })
 
   it('hides channel switcher when only email is enabled by default', () => {
-    vi.spyOn(GlobalServer, 'get').mockReturnValue(undefined)
+    vi.spyOn(GlobalServer, 'get').mockImplementation((_name: string, defaultValue?: unknown) => defaultValue as never)
 
     const { host } = mountForm()
 
@@ -698,7 +698,7 @@ describe('CmsPasswordResetForm', () => {
   })
 
   it('starts on phone input without switcher when only sms is enabled', () => {
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordResetEmail) {
         return false
       }
@@ -706,7 +706,7 @@ describe('CmsPasswordResetForm', () => {
         return true
       }
 
-      return undefined
+      return defaultValue as never
     })
 
     const { host } = mountForm()
@@ -719,12 +719,12 @@ describe('CmsPasswordResetForm', () => {
   })
 
   it('does not render the form when both channels are disabled', () => {
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
         return false
       }
 
-      return undefined
+      return defaultValue as never
     })
 
     const { host } = mountForm()

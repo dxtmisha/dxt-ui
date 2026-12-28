@@ -7,7 +7,7 @@ import DemoFlex from '../../components/DemoFlex.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const picture = toDemoPicture(1)
-const vertical = toDemoPicture(2, 900, 1400)
+const vertical = toDemoPicture(2)
 
 const { eventName, onEvent } = useDemoEvent()
 const zoom = ref(1)
@@ -30,7 +30,7 @@ const handleZoom = (detail: ImageZoomDetail): void => {
           v-model:zoom="zoom"
           class="demo-image-zoom-page__box"
           :image="source"
-          alt="Numbered grid"
+          alt="Landscape photo"
           data-testid="demo-zoom-basic"
           @zoom="handleZoom"
         />
@@ -50,7 +50,7 @@ const handleZoom = (detail: ImageZoomDetail): void => {
         <D1ImageZoom
           class="demo-image-zoom-page__box"
           :image="vertical"
-          alt="Vertical grid"
+          alt="Vertical photo"
           :max-zoom="8"
           :zoom-step="1"
           :double-click-zoom="4"
@@ -59,7 +59,7 @@ const handleZoom = (detail: ImageZoomDetail): void => {
       </D1Group>
 
       <D1Group label="Disabled">
-        <D1ImageZoom class="demo-image-zoom-page__box" :image="picture" alt="Disabled grid" disabled data-testid="demo-zoom-disabled"/>
+        <D1ImageZoom class="demo-image-zoom-page__box" :image="picture" alt="Disabled photo" disabled data-testid="demo-zoom-disabled"/>
       </D1Group>
 
       <D1Group label="Without buttons and wheel">

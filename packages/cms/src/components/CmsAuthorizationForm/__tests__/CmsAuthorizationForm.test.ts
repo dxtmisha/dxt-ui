@@ -419,12 +419,12 @@ describe('CmsAuthorizationForm', () => {
   })
 
   it('hides the forgot-password link when password reset is disabled in GlobalServer', () => {
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordReset) {
         return false
       }
 
-      return undefined
+      return defaultValue as never
     })
 
     const { host } = mountForm()
@@ -434,12 +434,12 @@ describe('CmsAuthorizationForm', () => {
   })
 
   it('hides the forgot-password link when both password reset channels are disabled', () => {
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
         return false
       }
 
-      return undefined
+      return defaultValue as never
     })
 
     const { host } = mountForm()

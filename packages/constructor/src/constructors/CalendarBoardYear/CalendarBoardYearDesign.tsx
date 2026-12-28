@@ -100,7 +100,10 @@ export class CalendarBoardYearDesign<
         },
         visibleEvents.map(eventItem => h('span', {
           key: String(eventItem.id),
-          class: this.classes?.value.dot
+          class: [
+            this.classes?.value.dot,
+            slotProps.item.selected ? this.classes?.value.dotSelected : undefined
+          ]
         }))
       )
     ]
@@ -167,7 +170,8 @@ export class CalendarBoardYearDesign<
         monthTitle: this.naming.getSubClass('monthTitle'),
         calendar: this.naming.getSubClass('calendar'),
         dots: this.naming.getSubClass('dots'),
-        dot: this.naming.getSubClass('dot')
+        dot: this.naming.getSubClass('dot'),
+        dotSelected: this.naming.getSubClass('dotSelected')
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
@@ -195,8 +199,8 @@ export class CalendarBoardYearDesign<
     return h(
       'div',
       mergeProps(
-        this.getAttrs(),
         this.item.aria,
+        this.getAttrs(),
         {
           ref: this.element,
           class: this.classes?.value.main,

@@ -20,6 +20,9 @@
     "hover": {
       "palette-color": "{sys.palette.primary}",
       "color-opacity": "{sys.opacity.primary.high}"
+    },
+    "focus-visible": {
+      "outline": "{outline.md}"
     }
   },
   "#dots": {
@@ -27,9 +30,13 @@
     "padding-bottom": "{sys.spacing.x}"
   },
   "#dot": {
-    "width": "{ref.spacing.1}",
-    "height": "{ref.spacing.1}",
+    "width": "{sys.spacing.x}",
+    "height": "{sys.spacing.x}",
     "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}"
+  },
+  "#dotSelected": {
+    "background-color": "{sys.palette.onPrimary}",
     "background-opacity": "{sys.opacity.primary.high}"
   },
   "@@palette": "{palette}"

@@ -12,6 +12,7 @@ const propsNames: StorybookProps = [
   { name: 'buttonZoomOutAttrs', type: 'ConstrBind<ButtonProps>' },
   { name: 'buttonZoomResetAttrs', type: 'ConstrBind<ButtonProps>' },
   { name: 'carouselAttrs', type: 'ConstrBind<CarouselProps>' },
+  { name: 'collageBarAttrs', type: 'ConstrBind<CollageBarPropsBasic>' },
   { name: 'disabled', type: 'boolean' },
   { name: 'disableFocusReturn', type: 'boolean' },
   { name: 'galleryThumbnailsAttrs', type: 'ConstrBind<GalleryThumbnailsProps>' },

@@ -11,6 +11,43 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
+    --d1-gallery-gap: var(--d1-sys-spacing-xs);
+    --d1-gallery-padding: var(--d1-sys-spacing-md);
+    
+    &__body {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+      @include ui.backgroundOpacity(#{1});
+    }
+    
+    &__counter {
+      @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
+      
+      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+      @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+      
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &__caption {
+      --d1-sys-palette-scrim: var(--d1-ref-palette-black-950);
+      --d1-sys-palette-onPrimary: var(--d1-ref-palette-white-50);
+      --d1-sys-opacity-scrim: var(--d1-ref-opacity-64);
+      
+      @include ui.paddingX(#{var(--d1-sys-spacing-md)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-xs)});
+    }
   }
   // :style [!] System label / Системная метка
 

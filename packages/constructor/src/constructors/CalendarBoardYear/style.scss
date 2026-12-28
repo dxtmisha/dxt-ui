@@ -31,10 +31,6 @@
       font: inherit;
       appearance: none;
     }
-
-    &:focus-visible {
-      @include ui.forcedColorsFocus;
-    }
   }
 
   &__dots {
@@ -45,6 +41,7 @@
   &__dot {
     border-radius: 50%;
     flex-shrink: 0;
+    @include ui.forcedColorsFill;
   }
 
   @include ui.readonly {
@@ -54,6 +51,8 @@
   }
 
   @include ui.disabled {
+    @include ui.forcedColorsDisabled;
+
     @include ui.subclass('monthTitle') {
       cursor: default;
     }

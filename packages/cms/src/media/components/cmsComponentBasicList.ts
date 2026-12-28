@@ -6,6 +6,7 @@ import { D1Button } from '@dxtmisha/d1/D1Button'
 import { D1Cell } from '@dxtmisha/d1/D1Cell'
 import { D1Form } from '@dxtmisha/d1/D1Form'
 import { D1Header } from '@dxtmisha/d1/D1Header'
+import { D1Image } from '@dxtmisha/d1/D1Image'
 import { D1Input } from '@dxtmisha/d1/D1Input'
 import { D1InputCode } from '@dxtmisha/d1/D1InputCode'
 import { D1InputPhone } from '@dxtmisha/d1/D1InputPhone'
@@ -13,6 +14,7 @@ import { D1Link } from '@dxtmisha/d1/D1Link'
 import { D1MotionAxis } from '@dxtmisha/d1/D1MotionAxis'
 import { D1Section } from '@dxtmisha/d1/D1Section'
 import { D1SegmentControl } from '@dxtmisha/d1/D1SegmentControl'
+import { D1Surface } from '@dxtmisha/d1/D1Surface'
 
 import { CmsAuthorizationForm } from '../../components/CmsAuthorizationForm'
 import { CmsPasswordResetForm } from '../../components/CmsPasswordResetForm'
@@ -57,6 +59,10 @@ export const cmsComponentBasicList: ComponentStorageList = [
     component: D1Header
   },
   {
+    name: 'image',
+    component: D1Image
+  },
+  {
     name: 'input',
     component: D1Input
   },
@@ -87,6 +93,10 @@ export const cmsComponentBasicList: ComponentStorageList = [
   {
     name: 'segment-control',
     component: D1SegmentControl
+  },
+  {
+    name: 'surface',
+    component: D1Surface
   },
   {
     name: 'theme-switch',

@@ -1,6 +1,7 @@
 import { initCmsApiPath } from './initCmsApiPath'
 import { initCmsComponents } from './initCmsComponents'
 import { initCmsGlobal } from './initCmsGlobal'
+import { initCmsIcons } from './initCmsIcons'
 import { initCmsTranslate } from './initCmsTranslate'
 
 import type { CmsInitOptions } from '../../types/cmsInitTypes'
@@ -15,6 +16,7 @@ import type { CmsInitOptions } from '../../types/cmsInitTypes'
  */
 export function initCms(options: CmsInitOptions = {}): void {
   initCmsComponents(options.components)
+  initCmsIcons(options.icons)
   initCmsTranslate(options.translateFiles, options.translateLocations)
   initCmsApiPath(options.apiBasePath, options.apiPathList)
   initCmsGlobal(options.global)

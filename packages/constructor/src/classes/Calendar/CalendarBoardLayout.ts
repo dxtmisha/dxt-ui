@@ -132,6 +132,10 @@ export class CalendarBoardLayout {
   ): Map<CalendarDateString, CalendarBoardEventNormalized[]> {
     const map = new Map<CalendarDateString, CalendarBoardEventNormalized[]>()
 
+    if (events.length === 0 || rangeEnd < rangeStart) {
+      return map
+    }
+
     for (const event of events) {
       if (event.endDate < rangeStart || event.startDate > rangeEnd) {
         continue

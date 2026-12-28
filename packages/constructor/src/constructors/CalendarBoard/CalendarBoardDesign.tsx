@@ -100,34 +100,34 @@ export class CalendarBoardDesign<
       return customNodes
     }
 
-    if (this.item.i('state').views.length <= 1) {
-      return []
-    }
-
-    return [
-      h(
-        'div',
-        { class: this.classes?.value.views },
-        this.item.i('views').render(
-          undefined,
-          {
-            'modelValue': this.item.i('state').getView(),
-            'views': this.props.views,
-            'showDay': this.props.showDay,
-            'showWeek': this.props.showWeek,
-            'showMonth': this.props.showMonth,
-            'showYear': this.props.showYear,
-            'disabled': this.props.disabled,
-            'readonly': this.props.readonly,
-            'textDay': this.props.textDay,
-            'textWeek': this.props.textWeek,
-            'textMonth': this.props.textMonth,
-            'textYear': this.props.textYear,
-            'onUpdate:modelValue': (value: CalendarBoardView) => this.item.onViewSelect(value)
-          }
+    return this.item.callInstance(
+      'views',
+      viewsInclude => [
+        h(
+          'div',
+          { class: this.classes?.value.views },
+          viewsInclude.render(
+            undefined,
+            {
+              'modelValue': this.item.i('state').getView(),
+              'views': this.props.views,
+              'showDay': this.props.showDay,
+              'showWeek': this.props.showWeek,
+              'showMonth': this.props.showMonth,
+              'showYear': this.props.showYear,
+              'disabled': this.props.disabled,
+              'readonly': this.props.readonly,
+              'textDay': this.props.textDay,
+              'textWeek': this.props.textWeek,
+              'textMonth': this.props.textMonth,
+              'textYear': this.props.textYear,
+              'onUpdate:modelValue': (value: CalendarBoardView) => this.item.onViewSelect(value)
+            }
+          )
         )
-      )
-    ]
+      ],
+      []
+    )
   }
 
   /**
@@ -359,8 +359,8 @@ export class CalendarBoardDesign<
     return h(
       'div',
       mergeProps(
-        this.getAttrs(),
         this.item.aria,
+        this.getAttrs(),
         {
           ref: this.element,
           class: this.classes?.value.main,

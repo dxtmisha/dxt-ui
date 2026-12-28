@@ -32,7 +32,7 @@ console.log(Global.get('apiUrl')) // 'https://api.myapp.com'
 
 ## Phương thức
 
-- `get<R = unknown>(name: string): R | undefined` — Trả về giá trị thuộc tính riêng theo khóa hoặc `undefined` nếu không tìm thấy khóa.
+- `get<R = unknown, D = undefined>(name: string, defaultValue?: D)` — Trả về giá trị thuộc tính riêng theo khóa, hoặc `defaultValue` (mặc định `undefined`) nếu khóa không tồn tại hoặc bằng `undefined`.
 - `add(data: Record<string, unknown>): void` — Lưu tập thuộc tính riêng có thể liệt kê không rỗng đầu tiên, bỏ qua `__proto__`, `constructor` và `prototype`.
 
 ## Ví dụ

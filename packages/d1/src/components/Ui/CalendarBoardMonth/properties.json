@@ -2,9 +2,10 @@
   "main": "{d.calendarBoardMonth}",
   "borderWidth": "0",
   "cellMinHeight": "{ref.spacing.28}",
-  "headerHeight": "{ref.spacing.10}",
+  "compactCellHeight": "{ref.spacing.14}",
+  "headerHeight": "{sys.spacing.size.md}",
   "todaySize": "{ref.spacing.8}",
-  "laneHeight": "{ref.spacing.6}",
+  "laneHeight": "{sys.spacing.size.sm}",
   "laneGap": "{ref.spacing.2px}",
   "~bordered": {
     "borderWidth": "{sys.spacing.outline}",
@@ -40,6 +41,16 @@
     },
     "hover": {
       "gradient-opacity": "{sys.opacity.hover}"
+    },
+    "container-max|sm": {
+      "padding": "{sys.spacing.x}",
+      "gap": "{ref.spacing.2px}"
+    }
+  },
+  "#cellSelected": {
+    "container-max|sm": {
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.overlay}"
     }
   },
   "#cellWeekend": {
@@ -71,6 +82,15 @@
     "color-opacity": "{sys.opacity.primary.high}",
     "font-weight": "{sys.font.weight.medium}"
   },
+  "#cellDots": {
+    "gap": "{ref.spacing.2px}"
+  },
+  "#cellDot": {
+    "width": "{sys.spacing.x}",
+    "height": "{sys.spacing.x}",
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}"
+  },
   "#laneItem": {
     "padding-inline": "{ref.spacing.2px}"
   },
@@ -80,6 +100,8 @@
     "padding-bottom": "{sys.spacing.x}"
   },
   "#popover": {
+    "min-width": "{ref.spacing.56}",
+    "max-width": "{ref.spacing.76}",
     "padding": "{sys.spacing.md}",
     "gap": "{sys.spacing.xs}",
     "border-radius": "{sys.rounded.xl}"
@@ -93,6 +115,27 @@
     "gap": "{sys.spacing.x}"
   },
   "#popoverEmpty": {
+    "link|font": "{font.bodySmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#agenda": {
+    "padding": "{sys.spacing.sm}",
+    "gap": "{sys.spacing.xs}",
+    "border-top-style": "solid",
+    "border-top-width": "{??borderWidth}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "#agendaHeader": {
+    "link|font": "{font.titleSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#agendaList": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#agendaEmpty": {
     "link|font": "{font.bodySmall}",
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.medium}"

@@ -1,3 +1,27 @@
 {
-  "main": "{d.gallery}"
+  "main": "{d.gallery}",
+  "gap": "{sys.spacing.xs}",
+  "padding": "{sys.spacing.md}",
+  "#body": {
+    "background-color": "{ref.palette.black.950}",
+    "background-opacity": "1",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#counter": {
+    "link|font": "{font.labelLarge}",
+    "paddingX": "{sys.spacing.sm}",
+    "paddingY": "{sys.spacing.x}",
+    "border-radius": "{sys.rounded.full}",
+    "background-color": "{ref.palette.black.950}",
+    "background-opacity": "{ref.opacity.52}",
+    "backdrop-filter": "{sys.blur.md}"
+  },
+  "#caption": {
+    "paddingX": "{sys.spacing.md}",
+    "paddingY": "{sys.spacing.xs}",
+    "=d1-sys-palette-scrim": "var(--d1-ref-palette-black-950)",
+    "=d1-sys-palette-onPrimary": "var(--d1-ref-palette-white-50)",
+    "=d1-sys-opacity-scrim": "var(--d1-ref-opacity-64)"
+  }
 }

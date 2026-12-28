@@ -1,14 +1,18 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { executeUseLocal, useStorageRef } from '@dxtmisha/functional'
-import { isArray, isDomRuntime } from '@dxtmisha/functional-basic'
+import { getSelectedByList, GlobalServer, isDomRuntime } from '@dxtmisha/functional-basic'
 
+import { getCmsThemeDarkClass } from '../functions/getCmsThemeDarkClass'
+import { CMS_DEFAULT_DESIGN, CMS_GLOBAL_DEFAULTS } from '../functions/initCms/initCmsGlobal'
+
+import { CmsGlobalKey } from '../types/cmsInitTypes'
 import { CmsTheme, type CmsThemeResolved } from '../types/cmsThemeTypes'
 
 /** Default `localStorage` key storing the selected CMS theme / Ключ `localStorage` по умолчанию для выбранной темы CMS */
 export const CMS_THEME_STORAGE_KEY = 'cms-theme'
 
 /** Default dark theme CSS class toggled on `document.documentElement` / CSS-класс тёмной темы по умолчанию на `document.documentElement` */
-export const CMS_THEME_DARK_CLASS = 'd1-dark'
+export const CMS_THEME_DARK_CLASS = `${CMS_DEFAULT_DESIGN}-dark`
 
 /** Ordered list of supported CMS theme modes / Упорядоченный список поддерживаемых режимов темы CMS */
 export const CMS_THEME_LIST: readonly CmsTheme[] = [
@@ -30,50 +34,29 @@ export interface UseCmsThemeReturn {
   resolvedTheme: ComputedRef<CmsThemeResolved>
   /** Whether the active resolved theme is dark / Активна ли сейчас тёмная тема */
   isDarkTheme: ComputedRef<boolean>
+  /** Whether theme switching is enabled in global settings / Отображается ли выбор темы согласно глобальным настройкам */
+  isThemeAvailable: boolean
+  /** Resolved CSS class name toggled for dark mode / Итоговое имя CSS-класса для тёмной темы */
+  themeDarkClass: string
   /** Updates the selected theme mode and applies it to the document / Обновляет режим темы и применяет его к документу */
   setTheme(value: unknown): void
 }
 
-/**
- * Validates and narrows an incoming raw selection value to a supported `CmsTheme`.
- *
- * Проверяет и сужает исходное значение выбора к поддерживаемому `CmsTheme`.
- * @param value Raw value from storage or UI control / Исходное значение из хранилища или UI-контрола
- * @returns Validated theme mode or undefined / Проверенный режим темы или undefined
- */
-function resolveThemeValue(value: unknown): CmsTheme | undefined {
-  const candidate = isArray(value) ? value[0] : value
-
-  if (CMS_THEME_LIST.includes(candidate as CmsTheme)) {
-    return candidate as CmsTheme
-  }
-
-  return undefined
-}
-
-/**
- * Applies the dark theme CSS class to `document.documentElement` in browser runtimes.
- *
- * Применяет CSS-класс тёмной темы к `document.documentElement` в браузерном окружении.
- * @param isDark Whether dark mode should be active / Должна ли быть активна тёмная тема
- */
-function applyDocumentTheme(isDark: boolean): void {
-  if (!isDomRuntime()) {
-    return
-  }
-
-  document.documentElement.classList.toggle(CMS_THEME_DARK_CLASS, isDark)
-}
-
 /** Internal request-scoped singleton managing CMS color theme state / Внутренний изолированный по области видимости синглтон управления темой CMS */
 const useCmsThemeItem = /* #__PURE__ */ executeUseLocal((): UseCmsThemeReturn => {
+  const isThemeAvailable = GlobalServer.get(CmsGlobalKey.themeSwitch, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.themeSwitch])
+  const themeDarkClass = getCmsThemeDarkClass()
+
   /** Persisted selected theme mode / Сохранённый режим темы */
   const storedTheme = useStorageRef<CmsTheme>(CMS_THEME_STORAGE_KEY, CmsTheme.auto)
 
   /** Current OS dark preference state / Текущее состояние тёмной темы ОС */
   const systemDark = ref<boolean>(false)
 
-  if (isDomRuntime() && typeof window.matchMedia === 'function') {
+  if (
+    isDomRuntime()
+    && typeof window.matchMedia === 'function'
+  ) {
     const mediaQueryList = window.matchMedia(DARK_MEDIA_QUERY)
     systemDark.value = mediaQueryList.matches
 
@@ -89,7 +72,7 @@ const useCmsThemeItem = /* #__PURE__ */ executeUseLocal((): UseCmsThemeReturn =>
 
   /** Normalized selected theme falling back to `auto` on invalid stored values / Нормализованная выбранная тема с откатом к `auto` */
   const theme = computed<CmsTheme>({
-    get: () => resolveThemeValue(storedTheme.value) ?? CmsTheme.auto,
+    get: () => getSelectedByList(storedTheme.value, CMS_THEME_LIST) ?? CmsTheme.auto,
     set: (nextTheme: CmsTheme) => {
       storedTheme.value = nextTheme
     }
@@ -118,11 +101,25 @@ const useCmsThemeItem = /* #__PURE__ */ executeUseLocal((): UseCmsThemeReturn =>
    * @param value Raw theme value / Исходное значение темы
    */
   const setTheme = (value: unknown): void => {
-    const nextTheme = resolveThemeValue(value)
+    const nextTheme = getSelectedByList(value, CMS_THEME_LIST)
 
     if (nextTheme && nextTheme !== theme.value) {
       theme.value = nextTheme
     }
+  }
+
+  /**
+   * Applies the dark theme CSS class to `document.documentElement` in browser runtimes.
+   *
+   * Применяет CSS-класс тёмной темы к `document.documentElement` в браузерном окружении.
+   * @param isDark Whether dark mode should be active / Должна ли быть активна тёмная тема
+   */
+  const applyDocumentTheme = (isDark: boolean): void => {
+    if (!isDomRuntime()) {
+      return
+    }
+
+    document.documentElement.classList.toggle(themeDarkClass, isDark)
   }
 
   watch(isDarkTheme, applyDocumentTheme, { immediate: true })
@@ -132,6 +129,8 @@ const useCmsThemeItem = /* #__PURE__ */ executeUseLocal((): UseCmsThemeReturn =>
     themeList: CMS_THEME_LIST,
     resolvedTheme,
     isDarkTheme,
+    isThemeAvailable,
+    themeDarkClass,
     setTheme
   }
 })

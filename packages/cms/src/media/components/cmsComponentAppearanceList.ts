@@ -4,7 +4,9 @@ import { D1Alert } from '@dxtmisha/d1/D1Alert'
 import { D1Button } from '@dxtmisha/d1/D1Button'
 import { D1Cell } from '@dxtmisha/d1/D1Cell'
 import { D1Header } from '@dxtmisha/d1/D1Header'
+import { D1Image } from '@dxtmisha/d1/D1Image'
 import { D1SegmentControl } from '@dxtmisha/d1/D1SegmentControl'
+import { D1Surface } from '@dxtmisha/d1/D1Surface'
 
 /**
  * List of UI components with modified appearance `props` for registration in `ComponentStorage`.
@@ -77,12 +79,26 @@ export const cmsComponentAppearanceList: ComponentStorageList = [
     }
   },
   {
+    name: 'image-cover',
+    component: D1Image,
+    props: {
+      size: 'cover'
+    }
+  },
+  {
     name: 'segment-control-icon',
     component: D1SegmentControl,
     props: {
       itemAttrs: {
         adaptive: 'iconAlways'
       }
+    }
+  },
+  {
+    name: 'surface-card',
+    component: D1Surface,
+    props: {
+      elevation: 'lg'
     }
   }
 ]

@@ -5,6 +5,9 @@
   "cellMinHeight": {
     "_type": "var"
   },
+  "compactCellHeight": {
+    "_type": "var"
+  },
   "headerHeight": {
     "_type": "var"
   },
@@ -22,12 +25,15 @@
   "#week": {},
   "#cells": {},
   "#cell": {},
+  "#cellSelected": {},
   "#cellOutside": {},
   "#cellWeekend": {},
   "#cellHeader": {},
   "#cellNumber": {},
   "#cellNumberToday": {},
   "#cellExtra": {},
+  "#cellDots": {},
+  "#cellDot": {},
   "#lanes": {},
   "#laneItem": {},
   "#moreRow": {},
@@ -37,6 +43,10 @@
   "#popoverHeader": {},
   "#popoverList": {},
   "#popoverEmpty": {},
+  "#agenda": {},
+  "#agendaHeader": {},
+  "#agendaList": {},
+  "#agendaEmpty": {},
   "~bordered": {
     "_default": true
   },

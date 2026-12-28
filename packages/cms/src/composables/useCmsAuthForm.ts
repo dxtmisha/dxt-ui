@@ -95,12 +95,9 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
   const { authLoginLoading, loginAuth } = useCmsAuth()
   const { isUserAuthenticated } = useCmsUser()
 
-  const isPasswordResetEnabled = GlobalServer.get<boolean>(CmsGlobalKey.passwordReset)
-    ?? CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordReset]
-  const isPasswordResetEmailEnabled = GlobalServer.get<boolean>(CmsGlobalKey.passwordResetEmail)
-    ?? CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetEmail]
-  const isPasswordResetSmsEnabled = GlobalServer.get<boolean>(CmsGlobalKey.passwordResetSms)
-    ?? CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetSms]
+  const isPasswordResetEnabled = GlobalServer.get(CmsGlobalKey.passwordReset, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordReset])
+  const isPasswordResetEmailEnabled = GlobalServer.get(CmsGlobalKey.passwordResetEmail, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetEmail])
+  const isPasswordResetSmsEnabled = GlobalServer.get(CmsGlobalKey.passwordResetSms, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetSms])
   const isPasswordResetAvailable = isPasswordResetEnabled
     && (isPasswordResetEmailEnabled || isPasswordResetSmsEnabled)
 

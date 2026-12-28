@@ -94,6 +94,7 @@ export class CalendarBoard extends DesignLogicAbstract<
     },
     enabled: {
       item: EnabledInclude,
+      canCreate: () => Boolean(this.props.disabled || this.props.readonly),
       parameters: () => [this.props]
     },
     month: {
@@ -118,6 +119,7 @@ export class CalendarBoard extends DesignLogicAbstract<
     },
     views: {
       item: CalendarBoardViewsInclude,
+      canCreate: () => !this.slots?.toolbarCenter && this.i('state').views.value.length > 1,
       parameters: () => [
         this.props,
         this.naming,
@@ -184,7 +186,7 @@ export class CalendarBoard extends DesignLogicAbstract<
     return {
       ...AriaStaticInclude.role('region'),
       ...AriaStaticInclude.label(this.i('text').calendar),
-      ...this.i('enabled').aria
+      ...this.callInstance('enabled', item => item.aria)
     }
   }
 
@@ -254,7 +256,7 @@ export class CalendarBoard extends DesignLogicAbstract<
    * @param value selected view value / выбранный режим
    */
   readonly onViewSelect = (value: CalendarBoardView): void => {
-    if (!this.i('enabled').isEnabled) {
+    if (!this.callInstance('enabled', item => item.isEnabled, true)) {
       return
     }
 
@@ -311,7 +313,7 @@ export class CalendarBoard extends DesignLogicAbstract<
     const state = this.i('state')
     state.setViewDate(payload.viewDate)
 
-    if (state.views.includes('month')) {
+    if (state.views.value.includes('month')) {
       state.setView('month')
     }
   }

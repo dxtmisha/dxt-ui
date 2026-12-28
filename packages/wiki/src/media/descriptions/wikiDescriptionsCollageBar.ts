@@ -15,6 +15,7 @@ export const wikiDescriptionsCollageBar: StorybookComponentsDescriptionItem = {
     en: [
       'flexible layout with title (label), descriptive text, and action button',
       'support for multiple positions: static, top overlay, and bottom overlay',
+      'text alignment: left (default), center, and right',
       'action button with customizable icon, text, href, and attributes',
       'customizable container HTML tag (defaults to figcaption)',
       'selected state modifier support',
@@ -24,6 +25,7 @@ export const wikiDescriptionsCollageBar: StorybookComponentsDescriptionItem = {
     ru: [
       'гибкая раскладка с заголовком (label), текстом описания и кнопкой действия',
       'поддержка нескольких позиций: static, наложение сверху (top) и снизу (bottom)',
+      'выравнивание текста: left (по умолчанию), center и right',
       'кнопка действия с настраиваемой иконкой, текстом, ссылкой href и атрибутами',
       'настраиваемый HTML-тег контейнера (по умолчанию figcaption)',
       'поддержка модификатора состояния выбора (selected)',

@@ -92,12 +92,12 @@ describe('useCmsPasswordResetForm', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockPasswordResetLoading.value = false
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
         return true
       }
 
-      return undefined
+      return defaultValue as never
     })
   })
 
@@ -460,7 +460,7 @@ describe('useCmsPasswordResetForm', () => {
   })
 
   it('respects GlobalServer channel settings (email-only default, sms-only, and disabled)', () => {
-    vi.spyOn(GlobalServer, 'get').mockReturnValue(undefined)
+    vi.spyOn(GlobalServer, 'get').mockImplementation((_name: string, defaultValue?: unknown) => defaultValue as never)
 
     const defaultScope = createFormScope()
     expect(defaultScope.channel.passwordResetFormChannel.value).toBe('email')
@@ -470,7 +470,7 @@ describe('useCmsPasswordResetForm', () => {
     defaultScope.channel.updatePasswordResetFormChannel('sms')
     expect(defaultScope.channel.passwordResetFormChannel.value).toBe('email')
 
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordResetEmail) {
         return false
       }
@@ -478,7 +478,7 @@ describe('useCmsPasswordResetForm', () => {
         return true
       }
 
-      return undefined
+      return defaultValue as never
     })
 
     const smsOnlyScope = createFormScope()
@@ -489,12 +489,12 @@ describe('useCmsPasswordResetForm', () => {
     smsOnlyScope.channel.updatePasswordResetFormChannel('email')
     expect(smsOnlyScope.channel.passwordResetFormChannel.value).toBe('sms')
 
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
         return false
       }
 
-      return undefined
+      return defaultValue as never
     })
 
     const disabledScope = createFormScope()

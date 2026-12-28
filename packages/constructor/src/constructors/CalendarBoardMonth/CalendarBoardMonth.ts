@@ -1,4 +1,4 @@
-import type { Ref } from 'vue'
+import { ref, type Ref } from 'vue'
 import {
   type ConstrEmit,
   type ConstrItems,
@@ -176,6 +176,9 @@ export class CalendarBoardMonth extends DesignLogicAbstract<
     )
   }
 
+  /** Selected day ISO date for compact mobile agenda view / Выбранная дата для мобильного списка событий */
+  protected readonly selectedDate = ref<CalendarDateString | undefined>(undefined)
+
   /**
    * WAI-ARIA grid attributes for the root month container.
    *
@@ -189,6 +192,16 @@ export class CalendarBoardMonth extends DesignLogicAbstract<
       ...AriaStaticInclude.readonly(this.i('enabled').isReadonly),
       ...this.i('enabled').aria
     }
+  }
+
+  /**
+   * WAI-ARIA attributes for decorative compact event indicator dots.
+   *
+   * WAI-ARIA-атрибуты для декоративных компактных точек-индикаторов событий.
+   * @returns ARIA attributes map / карта ARIA-атрибутов
+   */
+  get dotsAria(): AriaList {
+    return AriaStaticInclude.hidden()
   }
 
   /**
@@ -228,6 +241,32 @@ export class CalendarBoardMonth extends DesignLogicAbstract<
   }
 
   /**
+   * Returns the active selected day metadata for the compact mobile agenda panel.
+   *
+   * Возвращает метаданные выбранного дня для компактной мобильной панели списка событий.
+   * @returns selected CalendarDayItem or undefined / выбранный CalendarDayItem или undefined
+   */
+  getSelectedDay(): CalendarDayItem | undefined {
+    const days = this.i('grid').days.value
+
+    if (days.length === 0) {
+      return undefined
+    }
+
+    if (this.selectedDate.value) {
+      const explicit = days.find(day => day.value === this.selectedDate.value)
+
+      if (explicit) {
+        return explicit
+      }
+    }
+
+    return days.find(day => day.today && !day.outside)
+      ?? days.find(day => !day.outside)
+      ?? days[0]
+  }
+
+  /**
    * Emits dayClick when a user activates an enabled day cell.
    *
    * Отправляет dayClick при клике по активной ячейке дня.
@@ -238,6 +277,8 @@ export class CalendarBoardMonth extends DesignLogicAbstract<
     if (!this.i('enabled').isEnabled) {
       return
     }
+
+    this.selectedDate.value = date
 
     this.emits?.('dayClick', {
       date,

@@ -1,3 +1,16 @@
 {
-  "main": "{d.galleryThumbnails}"
+  "main": "{d.galleryThumbnails}",
+  "gap": "{sys.spacing.xs}",
+  "padding": "{sys.spacing.x}",
+  "size": "{sys.spacing.size.xl}",
+  "#item": {
+    "border-width": "{ref.spacing.2px}",
+    "border-radius": "{sys.rounded.lg}",
+    "&[aria-current='true']": {
+      "border-color": "{sys.palette.primary}"
+    },
+    "focus-visible": {
+      "outline": "{outline.md}"
+    }
+  }
 }

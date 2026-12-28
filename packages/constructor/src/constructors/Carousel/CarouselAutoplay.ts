@@ -28,6 +28,10 @@ export class CarouselAutoplay extends DesignLifecycleAbstract {
    * @returns true if autoplay is enabled / true, если автовоспроизведение включено
    */
   static is(props?: Readonly<CarouselProps>): boolean {
+    if (props?.autoplayOnHover) {
+      return true
+    }
+
     if (!props?.autoplay) {
       return false
     }
@@ -116,6 +120,15 @@ export class CarouselAutoplay extends DesignLifecycleAbstract {
   readonly onMouseenter = (): void => {
     this.isHovering = true
 
+    if (this.props.autoplayOnHover) {
+      if (!this.isReducedMotion()) {
+        this.isUserPaused.value = false
+        this.setPlaying(true)
+        this.syncTimer()
+      }
+      return
+    }
+
     if (this.props.pauseOnHover !== false) {
       this.timer?.pause()
     }
@@ -128,6 +141,13 @@ export class CarouselAutoplay extends DesignLifecycleAbstract {
    */
   readonly onMouseleave = (): void => {
     this.isHovering = false
+
+    if (this.props.autoplayOnHover) {
+      this.clearTimer()
+      this.setPlaying(false)
+      return
+    }
+
     this.resumeIfAllowed()
   }
 
@@ -196,7 +216,7 @@ export class CarouselAutoplay extends DesignLifecycleAbstract {
       document.addEventListener('visibilitychange', this.onVisibilityChange)
     }
 
-    if (CarouselAutoplay.is(this.props) && !this.isReducedMotion()) {
+    if (!this.props.autoplayOnHover && CarouselAutoplay.is(this.props) && !this.isReducedMotion()) {
       this.isUserPaused.value = false
       this.setPlaying(true)
       this.syncTimer()
@@ -204,9 +224,13 @@ export class CarouselAutoplay extends DesignLifecycleAbstract {
 
     this.registerWatch(
       watch(
-        () => [this.props.autoplay, this.props.autoplayDelay],
+        () => [this.props.autoplay, this.props.autoplayDelay, this.props.autoplayOnHover],
         () => {
-          if (CarouselAutoplay.is(this.props) && !this.isUserPaused.value && !this.isReducedMotion()) {
+          const shouldPlay = this.props.autoplayOnHover
+            ? this.isHovering
+            : CarouselAutoplay.is(this.props)
+
+          if (shouldPlay && !this.isUserPaused.value && !this.isReducedMotion()) {
             this.setPlaying(true)
             this.restartTimer()
           } else {
@@ -268,7 +292,7 @@ export class CarouselAutoplay extends DesignLifecycleAbstract {
    * @returns true if temporarily suspended / true, если временно приостановлено
    */
   protected isSuspended(): boolean {
-    const hoverSuspended = this.isHovering && this.props.pauseOnHover !== false
+    const hoverSuspended = !this.props.autoplayOnHover && this.isHovering && this.props.pauseOnHover !== false
     const focusSuspended = this.isFocused && this.props.pauseOnFocus !== false
     const hiddenSuspended = isDomRuntime() && typeof document !== 'undefined' && document.hidden
 

@@ -21,8 +21,8 @@
     "outline": "{outline.md}"
   },
   "#dot": {
-    "width": "{ref.spacing.2}",
-    "height": "{ref.spacing.2}",
+    "width": "{sys.spacing.xs}",
+    "height": "{sys.spacing.xs}",
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.primary.high}"
   },
@@ -43,6 +43,7 @@
   "~allDay": {
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.overlay}",
+    "backdrop-filter": "{sys.blur.x}",
     "palette-color": "{sys.palette.primary}",
     "color-opacity": "{sys.opacity.primary.high}",
     "font-weight": "{sys.font.weight.medium}",
@@ -58,10 +59,11 @@
   "~card": {
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.overlay}",
+    "backdrop-filter": "{sys.blur.x}",
     "palette-color": "{sys.palette.primary}",
     "color-opacity": "{sys.opacity.primary.high}",
     "border-inline-start-style": "solid",
-    "border-inline-start-width": "{ref.spacing.1}",
+    "border-inline-start-width": "{sys.spacing.x}",
     "palette-border": "{sys.palette.primary}",
     "border-opacity": "{sys.opacity.primary.high}",
     "padding-inline": "{sys.spacing.xs}",

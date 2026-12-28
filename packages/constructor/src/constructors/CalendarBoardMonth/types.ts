@@ -76,12 +76,15 @@ export type CalendarBoardMonthClasses = {
   week: string
   cells: string
   cell: string
+  cellSelected: string
   cellOutside: string
   cellWeekend: string
   cellHeader: string
   cellNumber: string
   cellNumberToday: string
   cellExtra: string
+  cellDots: string
+  cellDot: string
   lanes: string
   laneItem: string
   moreRow: string
@@ -91,5 +94,9 @@ export type CalendarBoardMonthClasses = {
   popoverHeader: string
   popoverList: string
   popoverEmpty: string
+  agenda: string
+  agendaHeader: string
+  agendaList: string
+  agendaEmpty: string
   // :classes [!] System label / Системная метка
 }

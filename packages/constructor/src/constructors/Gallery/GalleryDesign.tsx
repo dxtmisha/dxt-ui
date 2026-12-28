@@ -95,47 +95,54 @@ export class GalleryDesign<
           { default: () => this.item.getSlides().map(this.renderSlide) },
           { class: this.classes?.value.carousel }
         ),
-        ...this.renderCaption(),
-        ...this.item.callInstance(
-          'galleryThumbnails',
-          item => item.render(
-            undefined,
-            { class: this.classes?.value.galleryThumbnails },
-            () => this.item.isThumbnails()
-          ),
-          []
-        )
+        ...this.renderBar()
       ]
     )
   }
 
   /**
-   * Renders the caption of the selected image or the `caption` slot.
+   * Renders the bar over the bottom of the image: the caption or the `caption` slot and the thumbnails.
    *
-   * Рендерит подпись выбранного изображения или слот `caption`.
-   * @returns caption VNodes / VNode подписи
+   * Рендерит панель поверх низа изображения: подпись или слот `caption` и миниатюры.
+   * @returns bar VNodes / VNode панели
    */
-  readonly renderCaption = (): VNode[] => {
+  readonly renderBar = (): VNode[] => {
     const item = this.item.getItem()
+    const slot = item
+      ? this.initSlot('caption', undefined, {
+          item,
+          index: this.item.i('selected').get()
+        })
+      : undefined
+    const label = slot ? undefined : item?.caption
+    const thumbnails = this.renderThumbnails()
 
-    if (!item) {
+    if (!label && !slot && thumbnails.length === 0) {
       return []
     }
 
-    const slot = this.initSlot('caption', undefined, {
-      item,
-      index: this.item.i('selected').get()
-    })
-    const content = slot ?? item.caption
-
-    if (!content) {
-      return []
-    }
-
-    return [
-      h('div', { key: 'caption', class: this.classes?.value.caption }, [content])
-    ]
+    return this.item.i('collageBar').render(
+      { body: () => [slot, ...thumbnails] },
+      { label, class: this.classes?.value.caption },
+      () => true
+    )
   }
+
+  /**
+   * Renders the thumbnail strip.
+   *
+   * Рендерит ленту миниатюр.
+   * @returns strip VNodes / VNode ленты
+   */
+  readonly renderThumbnails = (): VNode[] => this.item.callInstance(
+    'galleryThumbnails',
+    item => item.render(
+      undefined,
+      { class: this.classes?.value.galleryThumbnails },
+      () => this.item.isThumbnails()
+    ),
+    []
+  )
 
   /**
    * Renders one slide with a zoomable image.

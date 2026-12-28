@@ -9,3 +9,9 @@ CmsPermissionList
 CmsRoleItem
 CmsRoleList
 CmsPasswordResetForm
+getCmsThemeDarkClass
+useCmsTheme
+CmsAuthenticatedWarning
+CmsAuthorization
+CmsThemeSwitch
+CmsIcon

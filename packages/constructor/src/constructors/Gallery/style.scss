@@ -9,23 +9,34 @@
     min-height: 0;
   }
 
+  // The image fills the whole window, every control lies over it
   &__body {
+    position: relative;
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: ui.v('??gap', 8px);
     width: 100%;
     height: 100%;
     min-width: 0;
     min-height: 0;
-    padding: ui.v('??padding', 8px);
+    overflow: hidden;
   }
 
   &__toolbar {
+    position: relative;
+    z-index: 4;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: ui.v('??gap', 8px);
+    padding: ui.v('??padding', 8px);
+    padding-top: calc(#{ui.v('??padding', 8px)} + env(safe-area-inset-top));
+    // The empty part of the toolbar does not block gestures on the image
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
   }
 
   // "3 / 6" keeps its order in right-to-left text
@@ -47,8 +58,10 @@
   }
 
   &__carousel {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
     display: flex;
-    flex: 1 1 auto;
     flex-direction: column;
     min-width: 0;
     min-height: 0;
@@ -62,15 +75,15 @@
   }
 
   &__caption {
-    flex: 0 0 auto;
-    max-height: 20%;
+    max-height: 40%;
     overflow-y: auto;
-    text-align: center;
     overflow-wrap: anywhere;
   }
 
   &__galleryThumbnails {
     flex: 0 0 auto;
     align-self: center;
+    max-width: 100%;
+    margin-bottom: env(safe-area-inset-bottom);
   }
 }

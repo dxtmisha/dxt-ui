@@ -17,7 +17,7 @@ export const wikiDescriptionsCarousel: StorybookComponentsDescriptionItem = {
       'declarative list rendering and custom default slot composition (list, item, default)',
       'configurable horizontal and vertical layouts (vertical, bleed, align)',
       'customizable arrow and pagination placements (arrowsPosition, paginationPosition, hideDisabledArrows, hideArrowsIfFit)',
-      'resumable autoplay with loop, direction, and hover/focus/interaction pause rules',
+      'resumable autoplay with loop, direction, autoplayOnHover, and hover/focus/interaction pause rules',
       'desktop mouse drag-to-scroll (drag) and horizontal wheel scrolling (wheel)',
       'keyboard navigation with RTL, vertical, Home, End, and IME guards (control)',
       'localized labels via TextInclude and full imperative expose API'
@@ -27,7 +27,7 @@ export const wikiDescriptionsCarousel: StorybookComponentsDescriptionItem = {
       'декларативный вывод из list и кастомная композиция через слот default',
       'настраиваемые горизонтальная и вертикальная ориентации (vertical, bleed, align)',
       'позиционирование стрелок и пагинации (arrowsPosition, paginationPosition, hideDisabledArrows, hideArrowsIfFit)',
-      'возобновляемое автовоспроизведение с loop, направлением и паузами при наведении/фокусе/взаимодействии',
+      'возобновляемое автовоспроизведение с loop, направлением, autoplayOnHover и паузами при наведении/фокусе/взаимодействии',
       'перетаскивание мышью на десктопе (drag) и прокрутка колесом (wheel)',
       'клавиатурная навигация с учётом RTL, вертикали, Home, End и IME (control)',
       'локализация меток через TextInclude и полное императивное API (expose)'

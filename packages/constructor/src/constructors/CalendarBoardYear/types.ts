@@ -57,5 +57,6 @@ export type CalendarBoardYearClasses = {
   calendar: string
   dots: string
   dot: string
+  dotSelected: string
   // :classes [!] System label / Системная метка
 }

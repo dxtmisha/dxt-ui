@@ -304,6 +304,7 @@ const alignHeights = [104, 184, 132, 160, 112, 176]
 
 // 7. Autoplay & loop
 const autoplayEnabled = ref<boolean>(false)
+const autoplayOnHover = ref<boolean>(false)
 const autoplayDirection = ref<'next' | 'previous'>('next')
 const pauseOnHover = ref<boolean>(true)
 const pauseOnFocus = ref<boolean>(true)
@@ -851,6 +852,7 @@ const handleItemClickLite = (value: EventClickValue): void => {
       <DemoBox label="Autoplay with pauseOnHover / pauseOnFocus / pauseOnInteraction">
         <DemoFlex class="demo-carousel-multiple-page__toolbar">
           <D1Switch v-model="autoplayEnabled" label="autoplay (2500ms)" data-testid="cm-autoplay-switch"/>
+          <D1Switch v-model="autoplayOnHover" label="autoplayOnHover" data-testid="cm-autoplay-hover-switch"/>
           <D1Switch v-model="pauseOnHover" label="pauseOnHover"/>
           <D1Switch v-model="pauseOnFocus" label="pauseOnFocus"/>
           <D1Switch v-model="pauseOnInteraction" label="pauseOnInteraction"/>
@@ -862,6 +864,8 @@ const handleItemClickLite = (value: EventClickValue): void => {
           :list="eightSlides"
           :columns="3"
           :autoplay="autoplayEnabled ? 2500 : false"
+          :autoplay-delay="1200"
+          :autoplay-on-hover="autoplayOnHover"
           :autoplay-direction="autoplayDirection"
           :pause-on-hover="pauseOnHover"
           :pause-on-focus="pauseOnFocus"

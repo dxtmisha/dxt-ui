@@ -47,10 +47,13 @@ export class CalendarBoardState extends DesignLifecycleAbstract {
     super()
   }
 
+  /** Available view list / Список доступных режимов просмотра */
+  readonly views = computed<readonly CalendarBoardView[]>(() => CalendarBoardViews.resolveViews(this.props))
+
   /** Resolved active view mode / Текущий активный режим просмотра */
   readonly activeView = computed<CalendarBoardView>(() => {
     const preferred = this.internalView.value ?? this.props.view ?? 'month'
-    const available = this.views
+    const available = this.views.value
 
     if (available.length > 0 && !available.includes(preferred)) {
       return available[0]
@@ -172,11 +175,6 @@ export class CalendarBoardState extends DesignLifecycleAbstract {
   /** Active BCP 47 locale / Активная локаль BCP 47 */
   get locale(): string {
     return this.props.locale || GeoRef.getLocation().value
-  }
-
-  /** Available view list / Список доступных режимов просмотра */
-  get views(): readonly CalendarBoardView[] {
-    return CalendarBoardViews.resolveViews(this.props)
   }
 
   /**

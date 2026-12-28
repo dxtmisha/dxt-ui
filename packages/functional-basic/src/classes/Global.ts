@@ -10,16 +10,24 @@ import { ServerStorage } from './ServerStorage'
  */
 export class Global {
   /**
-   * Returns the value by its name.
+   * Returns the value by its name, or `defaultValue` when the key is missing or `undefined`.
    *
-   * Возвращает значение по его имени.
+   * Возвращает значение по его имени или `defaultValue`, если ключ отсутствует или равен `undefined`.
    * @param name property name / название свойства
-   * @returns property value or undefined / значение свойства или undefined
+   * @param defaultValue fallback value when the property is not set / значение по умолчанию, если свойство не задано
+   * @returns property value or `defaultValue` / значение свойства или `defaultValue`
    */
-  static get<R = unknown>(name: string): R | undefined {
+  static get<R = unknown, D = undefined>(
+    name: string,
+    defaultValue?: D
+  ): [D] extends [undefined] ? R | undefined : unknown extends R ? D : R {
     const item = this.getItem()
 
-    return Object.hasOwn(item, name) ? item[name] as R : undefined
+    if (Object.hasOwn(item, name) && item[name] !== undefined) {
+      return item[name] as [D] extends [undefined] ? R | undefined : unknown extends R ? D : R
+    }
+
+    return defaultValue as [D] extends [undefined] ? R | undefined : unknown extends R ? D : R
   }
 
   /**

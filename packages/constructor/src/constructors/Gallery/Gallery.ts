@@ -12,6 +12,7 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ModelInclude } from '../../classes/ModelInclude'
 import { TextInclude } from '../../classes/TextInclude'
 import { CarouselInclude } from '../Carousel'
+import { CollageBarInclude } from '../CollageBar'
 import { GalleryThumbnailsInclude } from '../GalleryThumbnails'
 import { ImageZoomInclude } from '../ImageZoom'
 import { WindowInclude } from '../Window'
@@ -33,6 +34,8 @@ import type {
 export type GalleryConstructors = {
   /** Carousel inclusion constructor / Конструктор включения Carousel */
   carousel: typeof CarouselInclude
+  /** Bottom bar inclusion constructor / Конструктор включения нижней панели */
+  collageBar: typeof CollageBarInclude
   /** Keyboard control constructor / Конструктор клавиатурного управления */
   control: typeof GalleryControl
   /** Thumbnail strip inclusion constructor / Конструктор включения ленты миниатюр */
@@ -84,6 +87,19 @@ export class Gallery extends DesignLogicAbstract<
           'showArrows': this.props.showArrows,
           'showPagination': false,
           'onUpdate:selected': this.i('selected').set
+        })
+      ]
+    },
+    collageBar: {
+      item: CollageBarInclude,
+      parameters: () => [
+        // Only own attributes: `selected` of the gallery must not mark the bar as selected
+        () => ({ collageBarAttrs: this.props.collageBarAttrs }),
+        this.naming,
+        this.components,
+        () => ({
+          position: 'bottom',
+          tag: 'div'
         })
       ]
     },

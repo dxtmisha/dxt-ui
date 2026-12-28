@@ -6,6 +6,7 @@
   "#calendar": {},
   "#dots": {},
   "#dot": {},
+  "#dotSelected": {},
   "~disabled": {},
   "~readonly": {}
 }

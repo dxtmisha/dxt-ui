@@ -4,11 +4,19 @@
   @include ui.flexStretchY;
   @include ui.fluid;
 
+  container-type: inline-size;
   box-sizing: border-box;
   min-height: 0;
 
+  &__viewport {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
   &__header {
-    display: flex;
+    @include ui.flex;
     flex-shrink: 0;
 
     &Gutter {
@@ -23,8 +31,8 @@
     }
 
     &Day {
-      @include ui.flexCenter;
-      flex-direction: column;
+      @include ui.flexY;
+      @include ui.justifyContent(center);
       border: none;
       background-color: transparent;
       color: inherit;
@@ -34,10 +42,6 @@
       &:where(button) {
         font: inherit;
         appearance: none;
-      }
-
-      &:focus-visible {
-        @include ui.forcedColorsFocus;
       }
     }
 
@@ -56,7 +60,7 @@
   }
 
   &__allDay {
-    display: flex;
+    @include ui.flex;
     flex-shrink: 0;
 
     &Gutter {
@@ -75,9 +79,8 @@
     }
 
     &Item {
+      @include ui.flexX;
       min-width: 0;
-      display: flex;
-      align-items: center;
     }
   }
 
@@ -89,7 +92,7 @@
   }
 
   &__body {
-    display: flex;
+    @include ui.flex;
     position: relative;
   }
 
@@ -98,11 +101,11 @@
     flex-shrink: 0;
 
     &Hour {
+      @include ui.flex;
+      @include ui.justifyContent(flex-end);
       @include ui.textSelectNone;
       height: ui.v('??hourHeight', 56px);
       box-sizing: border-box;
-      display: flex;
-      justify-content: flex-end;
       align-items: flex-start;
       font-variant-numeric: tabular-nums;
     }
@@ -127,8 +130,7 @@
   }
 
   &__eventsLayer {
-    position: absolute;
-    @include ui.inset(0);
+    @include ui.absolute(0);
     pointer-events: none;
     z-index: 2;
   }
@@ -146,15 +148,17 @@
     height: 2px;
     pointer-events: none;
     z-index: 4;
+    @include ui.forcedColorsFill;
   }
 
   &__nowDot {
     position: absolute;
-    inset-inline-start: -4px;
+    @include ui.left(-4px);
     top: -3px;
     width: 8px;
     height: 8px;
     border-radius: 50%;
+    @include ui.forcedColorsFill;
   }
 
   @include ui.readonly {
@@ -168,12 +172,73 @@
   }
 
   @include ui.disabled {
+    @include ui.forcedColorsDisabled;
+
     @include ui.subclass('slot') {
       cursor: default;
     }
 
     @include ui.subclass('headerDay') {
       cursor: default;
+    }
+  }
+
+  @include ui.mediaPrefersReducedMotion {
+    @include ui.subclass('headerDay') {
+      transition: none;
+    }
+  }
+
+  @include ui.containerMaxWidth('md') {
+    @include ui.subclass('viewport') {
+      overflow-x: auto;
+    }
+
+    @include ui.subclass('header') {
+      min-width: max-content;
+    }
+
+    @include ui.subclass('allDay') {
+      min-width: max-content;
+    }
+
+    @include ui.subclass('body') {
+      min-width: max-content;
+    }
+
+    @include ui.subclass('scroll') {
+      overflow: visible;
+      min-width: max-content;
+    }
+
+    @include ui.subclass('headerDays') {
+      --sys-timeline-column-min: #{ui.v('??columnMinWidth', 112px)};
+    }
+
+    @include ui.subclass('allDayLanes') {
+      --sys-timeline-column-min: #{ui.v('??columnMinWidth', 112px)};
+    }
+
+    @include ui.subclass('columns') {
+      --sys-timeline-column-min: #{ui.v('??columnMinWidth', 112px)};
+    }
+
+    @include ui.subclass('headerGutter') {
+      position: sticky;
+      @include ui.left(0);
+      z-index: 3;
+    }
+
+    @include ui.subclass('allDayGutter') {
+      position: sticky;
+      @include ui.left(0);
+      z-index: 3;
+    }
+
+    @include ui.subclass('gutter') {
+      position: sticky;
+      @include ui.left(0);
+      z-index: 3;
     }
   }
 }

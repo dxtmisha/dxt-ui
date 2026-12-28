@@ -56,10 +56,8 @@
     height: 100%;
 
     @include ui.subclass('label') {
-      flex: 0 1 auto;
+      flex: 0 0 auto;
       width: 100%;
-      white-space: normal;
-      @include ui.clamp(2);
     }
 
     @include ui.subclass('time') {
@@ -68,10 +66,8 @@
     }
 
     @include ui.subclass('description') {
-      flex: 0 1 auto;
+      flex: 0 0 auto;
       width: 100%;
-      white-space: normal;
-      @include ui.clamp(2);
     }
   }
 

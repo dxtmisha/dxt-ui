@@ -13,6 +13,7 @@ import type {
 
 import type { ButtonPropsBasic } from '../Button'
 import type { CarouselPropsBasic, CarouselPropsInclude } from '../Carousel'
+import type { CollageBarPropsBasic } from '../CollageBar'
 import type { GalleryThumbnailsPropsBasic, GalleryThumbnailsPropsInclude } from '../GalleryThumbnails'
 import type { IconPropsBasic, IconValue } from '../Icon'
 import type { ImageZoomPropsBasic, ImageZoomPropsInclude } from '../ImageZoom'
@@ -33,7 +34,8 @@ export type GalleryPropsBasic<
   Icon extends IconPropsBasic = IconPropsBasic,
   ImageZoom extends ImageZoomPropsBasic = ImageZoomPropsBasic,
   GalleryThumbnails extends GalleryThumbnailsPropsBasic = GalleryThumbnailsPropsBasic,
-  Window extends WindowPropsBasic = WindowPropsBasic
+  Window extends WindowPropsBasic = WindowPropsBasic,
+  CollageBar extends CollageBarPropsBasic = CollageBarPropsBasic
 > = CarouselPropsInclude<Carousel>
   & GalleryThumbnailsPropsInclude<GalleryThumbnails>
   & ImageZoomPropsInclude<ImageZoom>
@@ -79,6 +81,9 @@ export type GalleryPropsBasic<
 
     /** Scale change of one zoom step / Изменение масштаба за один шаг */
     zoomStep?: number
+
+    /** Additional attributes of the bottom CollageBar / Дополнительные атрибуты нижней панели CollageBar */
+    collageBarAttrs?: ConstrBind<CollageBar>
 
     /** Icon of the close button / Иконка кнопки закрытия */
     iconClose?: IconValue<Icon>

@@ -170,6 +170,7 @@ const selectedControlsVisibility = ref<number>(1)
 
 // 3. Autoplay & loop
 const autoplayEnabled = ref<boolean>(false)
+const autoplayOnHover = ref<boolean>(false)
 const autoplayDirection = ref<'next' | 'previous'>('next')
 const pauseOnHover = ref<boolean>(true)
 const pauseOnFocus = ref<boolean>(true)
@@ -776,6 +777,8 @@ const alignHeights = [96, 170, 124]
             v-model:selected="selectedAutoplay"
             :list="basicSlides"
             :autoplay="autoplayEnabled ? 1200 : false"
+            :autoplay-delay="1200"
+            :autoplay-on-hover="autoplayOnHover"
             :autoplay-direction="autoplayDirection"
             :pause-on-hover="pauseOnHover"
             :pause-on-focus="pauseOnFocus"
@@ -791,6 +794,14 @@ const alignHeights = [96, 170, 124]
             size="sm"
             data-testid="demo-autoplay-toggle-prop"
             @click="autoplayEnabled = !autoplayEnabled"
+          />
+          <D1Button
+            :label="`autoplayOnHover: ${autoplayOnHover}`"
+            size="sm"
+            :primary="autoplayOnHover"
+            :outline="!autoplayOnHover"
+            data-testid="demo-autoplay-hover-toggle"
+            @click="autoplayOnHover = !autoplayOnHover"
           />
           <D1Button
             :label="`Direction: ${autoplayDirection}`"

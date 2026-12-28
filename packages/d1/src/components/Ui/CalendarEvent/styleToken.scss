@@ -40,8 +40,8 @@
     }
     
     &__dot {
-      @include ui.width(#{var(--d1-ref-spacing-2)});
-      @include ui.height(#{var(--d1-ref-spacing-2)});
+      @include ui.width(#{var(--d1-sys-spacing-xs)});
+      @include ui.height(#{var(--d1-sys-spacing-xs)});
       
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
@@ -94,6 +94,8 @@
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
+      backdrop-filter: var(--d1-sys-blur-x);
+      
       & .d1-calendarEvent__time {
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
         @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
@@ -119,8 +121,10 @@
       
       @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
       @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
-      border-inline-start-width: var(--d1-ref-spacing-1);
+      border-inline-start-width: var(--d1-sys-spacing-x);
       border-inline-start-style: solid;
+      
+      backdrop-filter: var(--d1-sys-blur-x);
       
       & .d1-calendarEvent__label {
         font-weight: var(--d1-sys-font-weight-medium);

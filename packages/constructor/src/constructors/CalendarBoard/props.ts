@@ -4,6 +4,7 @@ import type { CalendarBoardEventInput, CalendarBoardView } from '../../types/cal
 import type { EnabledProps } from '../../types/enabledTypes'
 import type {
   TextAllDayPropsInclude,
+  TextCalendarPropsInclude,
   TextDayPropsInclude,
   TextMonthPropsInclude,
   TextMoreEventsPropsInclude,
@@ -52,6 +53,7 @@ export type CalendarBoardPropsBasic<
   & CalendarBoardYearPropsInclude<Year>
   & SkeletonPropsInclude
   & TextAllDayPropsInclude
+  & TextCalendarPropsInclude
   & TextDayPropsInclude
   & TextMonthPropsInclude
   & TextMoreEventsPropsInclude

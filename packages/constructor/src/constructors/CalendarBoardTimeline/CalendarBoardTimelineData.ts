@@ -23,6 +23,7 @@ export class CalendarBoardTimelineData {
    * Конструктор для CalendarBoardTimelineData.
    * @param props component properties / свойства компонента
    * @param date lazy getter for CalendarDate helper / ленивый геттер CalendarDate
+   * @param defaultDays fallback column count when props.days is omitted / число колонок по умолчанию при отсутствии props.days
    */
   constructor(
     protected readonly props: Readonly<CalendarBoardTimelineProps>,

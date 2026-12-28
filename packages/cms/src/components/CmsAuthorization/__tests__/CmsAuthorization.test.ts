@@ -290,12 +290,12 @@ describe('CmsAuthorization', () => {
   })
 
   it('falls back to authorization mode when password reset is disabled in GlobalServer', () => {
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordReset) {
         return false
       }
 
-      return undefined
+      return defaultValue as never
     })
 
     const { host } = mountAuthorization({ mode: CmsAuthorizationMode.passwordReset })

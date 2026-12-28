@@ -32,7 +32,7 @@ console.log(GlobalServer.get<string>('appVersion')) // '1.0.0'
 
 ## Методы
 
-- `get<R = unknown>(name: string): R | undefined` — Возвращает собственное значение по ключу из общего хранилища или `undefined`, если ключ отсутствует.
+- `get<R = unknown, D = undefined>(name: string, defaultValue?: D)` — Возвращает собственное значение по ключу из общего хранилища или `defaultValue` (по умолчанию `undefined`), если ключ отсутствует или равен `undefined`.
 - `add(data: Record<string, unknown>): void` — Сохраняет первый непустой набор собственных перечисляемых свойств, пропуская `__proto__`, `constructor` и `prototype`.
 
 ## Общая область видимости при SSR

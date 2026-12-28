@@ -48,7 +48,7 @@ describe('CarouselAutoplay', () => {
     return { autoplay, props, selectedIndex, next, previous, emits }
   }
 
-  it('evaluates static is() across boolean, number, and invalid values', () => {
+  it('evaluates static is() across boolean, number, autoplayOnHover, and invalid values', () => {
     expect(CarouselAutoplay.is()).toBe(false)
     expect(CarouselAutoplay.is({ autoplay: false })).toBe(false)
     expect(CarouselAutoplay.is({ autoplay: 0 })).toBe(false)
@@ -57,6 +57,7 @@ describe('CarouselAutoplay', () => {
     expect(CarouselAutoplay.is({ autoplay: Number.POSITIVE_INFINITY })).toBe(false)
     expect(CarouselAutoplay.is({ autoplay: true })).toBe(true)
     expect(CarouselAutoplay.is({ autoplay: 1200 })).toBe(true)
+    expect(CarouselAutoplay.is({ autoplayOnHover: true })).toBe(true)
   })
 
   it('advances using autoplayDelay when autoplay=true and supports reverse direction', () => {
@@ -156,5 +157,58 @@ describe('CarouselAutoplay', () => {
     expect(next).toHaveBeenCalledTimes(1)
 
     autoplay.onUnmounted()
+  })
+
+  it('starts playback only while hovering when autoplayOnHover is enabled and stops on mouseleave', () => {
+    vi.useFakeTimers()
+    const { autoplay, next, emits } = createAutoplay({
+      autoplayOnHover: true,
+      autoplayDelay: 700,
+      pauseOnHover: true,
+      loop: true
+    })
+
+    autoplay.onMounted()
+    expect(autoplay.isPlaying.value).toBe(false)
+    vi.advanceTimersByTime(2000)
+    expect(next).not.toHaveBeenCalled()
+
+    autoplay.onMouseenter()
+    expect(autoplay.isPlaying.value).toBe(true)
+    expect(emits).toHaveBeenCalledWith('autoplayChange', true)
+
+    vi.advanceTimersByTime(700)
+    expect(next).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(700)
+    expect(next).toHaveBeenCalledTimes(2)
+
+    autoplay.onMouseleave()
+    expect(autoplay.isPlaying.value).toBe(false)
+    expect(emits).toHaveBeenCalledWith('autoplayChange', false)
+
+    vi.advanceTimersByTime(2000)
+    expect(next).toHaveBeenCalledTimes(2)
+
+    autoplay.onUnmounted()
+  })
+
+  it('respects prefers-reduced-motion in autoplayOnHover mode', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: true }))
+
+    const { autoplay, next } = createAutoplay({
+      autoplayOnHover: true,
+      autoplayDelay: 500,
+      loop: true
+    })
+
+    autoplay.onMounted()
+    autoplay.onMouseenter()
+    expect(autoplay.isPlaying.value).toBe(false)
+    vi.advanceTimersByTime(1500)
+    expect(next).not.toHaveBeenCalled()
+
+    autoplay.onUnmounted()
+    vi.unstubAllGlobals()
   })
 })

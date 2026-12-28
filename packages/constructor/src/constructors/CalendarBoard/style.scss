@@ -4,6 +4,7 @@
   @include ui.flexStretchY;
   @include ui.fluid;
 
+  container-type: inline-size;
   box-sizing: border-box;
   overflow: hidden;
 
@@ -18,12 +19,40 @@
       @include ui.flexX;
       min-width: 0;
     }
+
+    @include ui.containerMaxWidth('md') {
+      @include ui.subclass('toolbarStart') {
+        order: 1;
+        flex: 1 1 0;
+        min-width: 0;
+      }
+
+      @include ui.subclass('toolbarEnd') {
+        order: 2;
+        flex-shrink: 0;
+        @include ui.marginLeft(auto);
+      }
+
+      @include ui.subclass('toolbarCenter') {
+        order: 3;
+        width: 100%;
+        @include ui.justifyContent(center);
+      }
+    }
   }
 
   &__title {
     @include ui.flexX;
     align-items: baseline;
     min-width: 0;
+
+    &Month {
+      @include ui.truncate;
+    }
+
+    &Year {
+      flex-shrink: 0;
+    }
   }
 
   &__views {

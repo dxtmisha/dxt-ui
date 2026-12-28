@@ -17,7 +17,7 @@ export const wikiDescriptionsCarouselMultiple: StorybookComponentsDescriptionIte
       'conditional peek shrinking that activates only when total slides exceed visible column count',
       'flexible step modes: numeric (auto-capped to visible), page (full visible batch), and overlap (last visible becomes first)',
       'reachable pagination stops calculated from actual step offsets and automatic selection clamping',
-      'full Carousel capabilities: snap, snapAlign, snapStop, vertical, bleed, loop, autoplay, drag, wheel, keyboard, and ARIA',
+      'full Carousel capabilities: snap, snapAlign, snapStop, vertical, bleed, loop, autoplay, autoplayOnHover, drag, wheel, keyboard, and ARIA',
       'declarative list rendering and custom slots (default, item, previous, next, autoplay, pagination)',
       'localized labels via TextInclude and imperative expose API including getVisibleCount()'
     ],
@@ -26,7 +26,7 @@ export const wikiDescriptionsCarouselMultiple: StorybookComponentsDescriptionIte
       'условное сужение peek, активирующееся только когда элементов больше, чем помещается колонок',
       'гибкие режимы шага: числовой (авто-ограничение видимыми), page (полная партия) и overlap (последний видимый становится первым)',
       'достижимые остановки пагинации по реальному шагу и автоматическое ограничение selected при смене макета',
-      'полный набор возможностей Carousel: snap, snapAlign, snapStop, vertical, bleed, loop, autoplay, drag, wheel, клавиатура и ARIA',
+      'полный набор возможностей Carousel: snap, snapAlign, snapStop, vertical, bleed, loop, autoplay, autoplayOnHover, drag, wheel, клавиатура и ARIA',
       'декларативный список list и кастомные слоты (default, item, previous, next, autoplay, pagination)',
       'локализация меток через TextInclude и императивное API expose включая getVisibleCount()'
     ]

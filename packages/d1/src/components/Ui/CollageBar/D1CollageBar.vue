@@ -29,6 +29,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     // :classes-values [!] System label / Системная метка
     'd1-collageBar': true,
     'd1-collageBar--selected': props.selected,
+    [`d1-collageBar--textAlign--${props.textAlign}`]: inArray(propsValues.textAlign, props.textAlign),
     [`d1-collageBar--position--${props.position}`]: inArray(propsValues.position, props.position)
     // :classes-values [!] System label / Системная метка
   }

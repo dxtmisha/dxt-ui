@@ -6,7 +6,8 @@ import {
   type DesignComp,
   DesignLogicAbstract,
   type DesignName,
-  isEnter
+  isEnter,
+  isFilled
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -164,9 +165,11 @@ export class CalendarEvent extends DesignLogicAbstract<
    */
   get binds(): ConstrBind {
     const tag = this.tag
+    const title = this.title
 
     return {
       ...this.aria,
+      ...(title ? { title } : {}),
       ...(tag === 'button' ? { type: 'button', disabled: this.i('enabled').isDisabledOrUndefined } : {}),
       ...(tag === 'div' ? { tabindex: this.isInteractive() ? 0 : undefined, onKeydown: this.onKeydown } : {}),
       onClick: this.onClick
@@ -191,6 +194,30 @@ export class CalendarEvent extends DesignLogicAbstract<
    */
   get tag(): string {
     return this.props.tag ?? 'button'
+  }
+
+  /**
+   * Builds the native tooltip title text from label, time, and description.
+   *
+   * Формирует текст нативной подсказки title из заголовка, времени и описания.
+   * @returns tooltip string or undefined / текст подсказки или undefined
+   */
+  get title(): string | undefined {
+    const parts: string[] = []
+
+    if (isFilled(this.props.label)) {
+      parts.push(String(this.props.label))
+    }
+
+    if (isFilled(this.props.time)) {
+      parts.push(String(this.props.time))
+    }
+
+    if (isFilled(this.props.description)) {
+      parts.push(String(this.props.description))
+    }
+
+    return parts.length > 0 ? parts.join('\n') : undefined
   }
 
   /**

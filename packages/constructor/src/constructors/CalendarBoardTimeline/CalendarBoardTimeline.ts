@@ -156,7 +156,7 @@ export class CalendarBoardTimeline extends DesignLogicAbstract<
   get aria(): AriaList {
     return {
       ...AriaStaticInclude.role('region'),
-      ...AriaStaticInclude.readonly(this.i('enabled').isReadonly),
+      ...AriaStaticInclude.label(this.i('text').calendar),
       ...this.i('enabled').aria
     }
   }

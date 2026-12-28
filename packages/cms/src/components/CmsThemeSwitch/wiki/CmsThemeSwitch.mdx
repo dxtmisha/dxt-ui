@@ -61,7 +61,7 @@ ComponentStorage.addList(cmsComponentList)
 ## Registered UI Components
 
 - `cell` — Row layout displaying the localized theme label (`cms-theme-aria`) with the switcher in `#trailing`
-- `segment-control-icon` — Icon-only segmented control (`adaptive: 'iconAlways'`) registered in `cmsComponentAppearanceList.ts` using `brightness_auto`, `light_mode`, and `dark_mode` icons
+- `segment-control-icon` — Icon-only segmented control (`adaptive: 'iconAlways'`) registered in `cmsComponentAppearanceList.ts`, resolving `theme-auto` (`brightness_auto`), `theme-light` (`light_mode`), and `theme-dark` (`dark_mode`) icons via `CmsIcon` (overridable via `initCms({ icons })` or `CmsIcon.setList(...)`)
 
 ## Localization
 
@@ -69,3 +69,11 @@ ComponentStorage.addList(cmsComponentList)
 - `cms-theme-auto` — System/automatic theme option label
 - `cms-theme-light` — Light theme option label
 - `cms-theme-dark` — Dark theme option label
+
+## Global Configuration
+
+Visibility and dark-mode CSS class resolution are controlled via `initCmsGlobal` (`GlobalServer`):
+
+- `CmsGlobalKey.design` (`'cmsDesign'`, default: `'d1'`) — Active design system prefix used to build `${design}-dark`
+- `CmsGlobalKey.themeDarkClass` (`'cmsThemeDarkClass'`, optional) — Explicit dark mode CSS class overriding `${design}-dark`
+- `CmsGlobalKey.themeSwitch` (`'cmsThemeSwitch'`, default: `true`) — Controls whether the theme switcher is displayed
