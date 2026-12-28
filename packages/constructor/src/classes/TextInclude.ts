@@ -458,6 +458,21 @@ export class TextInclude {
     return this.get('textWeek')
   }
 
+  /** Instruction for moving a widget / Инструкция по перемещению виджета */
+  get widgetHint(): string | undefined {
+    return this.get('textWidgetHint')
+  }
+
+  /** Widget position message / Сообщение о положении виджета */
+  get widgetPosition(): string | undefined {
+    return this.get('textWidgetPosition')
+  }
+
+  /** Widget resize text / Текст изменения размера виджета */
+  get widgetResize(): string | undefined {
+    return this.get('textWidgetResize')
+  }
+
   /** Year text / Текст "год" */
   get year(): string | undefined {
     return this.get('textYear')

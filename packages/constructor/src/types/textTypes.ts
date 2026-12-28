@@ -81,6 +81,9 @@ export type TextIndex = 'actions'
   | 'today'
   | 'uploadSuccess'
   | 'week'
+  | 'widgetHint'
+  | 'widgetPosition'
+  | 'widgetResize'
   | 'year'
   | 'zoomArea'
   | 'zoomIn'
@@ -568,6 +571,21 @@ export type TextWeekPropsInclude = {
   textWeek?: TextValue
 }
 
+export type TextWidgetHintPropsInclude = {
+  /** Instruction for moving a widget/ Инструкция по перемещению виджета */
+  textWidgetHint?: TextValue
+}
+
+export type TextWidgetPositionPropsInclude = {
+  /** Widget position message/ Сообщение о положении виджета */
+  textWidgetPosition?: TextValue
+}
+
+export type TextWidgetResizePropsInclude = {
+  /** Widget resize text/ Текст изменения размера виджета */
+  textWidgetResize?: TextValue
+}
+
 /** Interface for including year text/ Интерфейс для включения текста "год" */
 export type TextYearPropsInclude = {
   /** Year text/ Текст "год" */
@@ -678,6 +696,9 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextTodayPropsInclude
   & TextUploadSuccessPropsInclude
   & TextWeekPropsInclude
+  & TextWidgetHintPropsInclude
+  & TextWidgetPositionPropsInclude
+  & TextWidgetResizePropsInclude
   & TextYearPropsInclude
   & TextZoomAreaPropsInclude
   & TextZoomInPropsInclude

@@ -167,6 +167,8 @@ import { wikiMdxTextDescription } from './TextDescription/wikiMdxTextDescription
 import { wikiMdxTextLabel } from './TextLabel/wikiMdxTextLabel'
 import { wikiMdxTimePicker } from './TimePicker/wikiMdxTimePicker'
 import { wikiMdxTooltip } from './Tooltip/wikiMdxTooltip'
+import { wikiMdxWidget } from './Widget/wikiMdxWidget'
+import { wikiMdxWidgetGrid } from './WidgetGrid/wikiMdxWidgetGrid'
 import { wikiMdxWindow } from './Window/wikiMdxWindow'
 
 export const wikiMdx: StorybookComponentsMdx = [
@@ -337,5 +339,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxTextLabel,
   wikiMdxTimePicker,
   wikiMdxTooltip,
+  wikiMdxWidget,
+  wikiMdxWidgetGrid,
   wikiMdxWindow
 ]

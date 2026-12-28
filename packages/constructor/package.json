@@ -754,6 +754,14 @@
     "./CalendarBoardWeek": {
       "types": "./dist/constructors/CalendarBoardWeek/index.d.ts",
       "default": "./dist/calendarBoardWeek.js"
+    },
+    "./Widget": {
+      "types": "./dist/constructors/Widget/index.d.ts",
+      "default": "./dist/widget.js"
+    },
+    "./WidgetGrid": {
+      "types": "./dist/constructors/WidgetGrid/index.d.ts",
+      "default": "./dist/widgetGrid.js"
     }
   },
   "buildOptions": {

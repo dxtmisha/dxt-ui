@@ -761,6 +761,14 @@
     "./D1CalendarBoardWeek": {
       "types": "./dist/library/D1CalendarBoardWeek.d.ts",
       "default": "./dist/library/D1CalendarBoardWeek.js"
+    },
+    "./D1Widget": {
+      "types": "./dist/library/D1Widget.d.ts",
+      "default": "./dist/library/D1Widget.js"
+    },
+    "./D1WidgetGrid": {
+      "types": "./dist/library/D1WidgetGrid.d.ts",
+      "default": "./dist/library/D1WidgetGrid.js"
     }
   },
   "buildOptions": {

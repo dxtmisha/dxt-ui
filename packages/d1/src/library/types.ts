@@ -165,6 +165,8 @@ import _D1Textarea from '../components/Ui/Textarea/D1Textarea.vue'
 import _D1TextareaAutosize from '../components/Ui/TextareaAutosize/D1TextareaAutosize.vue'
 import _D1TimePicker from '../components/Ui/TimePicker/D1TimePicker.vue'
 import _D1Tooltip from '../components/Ui/Tooltip/D1Tooltip.vue'
+import _D1Widget from '../components/Ui/Widget/D1Widget.vue'
+import _D1WidgetGrid from '../components/Ui/WidgetGrid/D1WidgetGrid.vue'
 import _D1Window from '../components/Ui/Window/D1Window.vue'
 
 declare module '@vue/runtime-core' {
@@ -333,6 +335,8 @@ declare module '@vue/runtime-core' {
     D1TextareaAutosize: typeof _D1TextareaAutosize
     D1TimePicker: typeof _D1TimePicker
     D1Tooltip: typeof _D1Tooltip
+    D1Widget: typeof _D1Widget
+    D1WidgetGrid: typeof _D1WidgetGrid
     D1Window: typeof _D1Window
   }
 }

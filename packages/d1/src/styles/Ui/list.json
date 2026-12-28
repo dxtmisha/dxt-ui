@@ -13433,6 +13433,28 @@
           }
         }
       },
+      "widget": {
+        "name": "d1-widget",
+        "type": "component",
+        "value": {
+          "handleSize": {
+            "name": "--d1-widget-handleSize",
+            "type": "var",
+            "value": "24px"
+          }
+        }
+      },
+      "widgetGrid": {
+        "name": "d1-widgetGrid",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-widgetGrid-gap",
+            "type": "var",
+            "value": "{layout.gapX}"
+          }
+        }
+      },
       "window": {
         "name": "d1-window",
         "type": "component",

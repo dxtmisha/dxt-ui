@@ -1,0 +1,10 @@
+{
+  "handleSize": {
+    "_type": "var"
+  },
+  "#body": {},
+  "#handle": {},
+  "editing": {
+    "_type": "state"
+  }
+}

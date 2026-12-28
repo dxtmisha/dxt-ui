@@ -182,6 +182,8 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="TextLabel" name="component-text-label"/>
         <DemoLink label="TimePicker" name="component-time-picker"/>
         <DemoLink label="Tooltip" name="component-tooltip"/>
+        <DemoLink label="Widget" name="component-widget"/>
+        <DemoLink label="WidgetGrid" name="component-widget-grid"/>
         <DemoLink label="Window" name="component-window"/>
       </D1Group>
     </D1Section>

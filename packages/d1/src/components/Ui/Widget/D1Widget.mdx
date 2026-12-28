@@ -1,0 +1,45 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Widget from './D1Widget.stories'
+import {WidgetWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Widget}/>
+<StorybookMain
+    name={WidgetWikiStorybook.getName()}
+    description={WidgetWikiStorybook.getDescription()}
+    story={Widget.Widget}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<Story of={Widget.Widget}/>
+<Controls />
+
+<StorybookDescriptions componentName={'Widget'} type={'widget'}/>
+
+<StorybookDescriptions componentName={'Widget'} type={'placement'}/>
+<Canvas of={Widget.WidgetPlacement}/>
+
+<StorybookDescriptions componentName={'Widget'} type={'adaptive'}/>
+<Canvas of={Widget.WidgetAdaptive}/>
+
+<StorybookDescriptions componentName={'Widget'} type={'editing'}/>
+<Canvas of={Widget.WidgetEditing}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

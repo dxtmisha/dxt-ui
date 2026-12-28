@@ -1,0 +1,121 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinWidget {
+  $root: &;
+  $breakpoints: 'sm', 'md', 'lg', 'xl', '2xl';
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+
+  // Reset of the input variables, so that a nested widget does not inherit the place of its parent
+  // Сброс входных переменных, чтобы вложенный виджет не наследовал место родителя
+  @each $property in x, y, width, height {
+    #{ui.i('??sys-#{$property}')}: initial;
+
+    @each $breakpoint in $breakpoints {
+      #{ui.i('??sys-#{$property}-#{$breakpoint}')}: initial;
+    }
+  }
+
+  // Mobile-first cascade of the values by the width of the grid
+  // Каскад значений по ширине сетки, начиная с мобильной
+  @each $property in x, y, width, height {
+    $chain: var(#{ui.i('??sys-#{$property}')});
+
+    #{ui.i('??sys-#{$property}-active')}: #{$chain};
+
+    @each $breakpoint in $breakpoints {
+      $chain: var(#{ui.i('??sys-#{$property}-#{$breakpoint}')}, #{$chain});
+
+      @include ui.containerMinWidth($breakpoint) {
+        #{ui.i('??sys-#{$property}-active')}: #{$chain};
+      }
+    }
+  }
+
+  // Without x or y the declaration is invalid and the widget is placed by the CSS auto placement
+  // Без x или y объявление недействительно, и виджет размещается автоматически средствами CSS
+  $columns: var(#{ui.i('?widgetGrid-sys-columns-active')}, 9999);
+  $width: min(var(#{ui.i('??sys-width-active')}, 1), #{$columns});
+
+  grid-column-start: min(
+    calc(var(#{ui.i('??sys-x-active')}) + 1),
+    calc(#{$columns} - #{$width} + 1)
+  );
+  grid-column-end: span #{$width};
+  grid-row-start: calc(var(#{ui.i('??sys-y-active')}) + 1);
+  grid-row-end: span var(#{ui.i('??sys-height-active')}, 1);
+
+  &__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  &__handle {
+    position: absolute;
+    bottom: 0;
+    @include ui.right(0);
+    @include ui.width(ui.v('??handleSize', 24px));
+    @include ui.height(ui.v('??handleSize', 24px));
+    z-index: 1;
+
+    margin: 0;
+    padding: 0;
+    border-style: none;
+    background-color: transparent;
+    // Buttons do not inherit the text color by themselves
+    // Кнопки сами по себе не наследуют цвет текста
+    color: inherit;
+
+    cursor: nwse-resize;
+    touch-action: none;
+
+    &:dir(rtl) {
+      cursor: nesw-resize;
+    }
+
+    // Corner mark / Уголок
+    &::after {
+      content: '';
+      position: absolute;
+      bottom: 25%;
+      @include ui.right(25%);
+      width: 40%;
+      height: 40%;
+
+      // The color of the mark is the current text color. Design systems make borders transparent by default
+      // Цвет уголка равен текущему цвету текста. Дизайн-системы по умолчанию делают границы прозрачными
+      border-bottom-style: solid;
+      border-bottom-width: 2px;
+      border-bottom-color: currentColor;
+      border-inline-end-style: solid;
+      border-inline-end-width: 2px;
+      border-inline-end-color: currentColor;
+    }
+  }
+
+  &--editing {
+    user-select: none;
+    -webkit-touch-callout: none;
+
+    cursor: grab;
+
+    outline-style: dashed;
+    outline-width: 1px;
+    outline-offset: -1px;
+
+    > #{$root}__body {
+      // Charts and frames must not swallow the pointer while the widget is moved
+      // Диаграммы и фреймы не должны перехватывать указатель во время перемещения
+      iframe,
+      canvas {
+        pointer-events: none;
+      }
+    }
+  }
+}

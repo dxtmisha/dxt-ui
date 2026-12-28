@@ -48,6 +48,8 @@ import DemoCarouselMultiplePage from './pages/components/DemoCarouselMultiplePag
 import DemoCarouselPaginationPage from './pages/components/DemoCarouselPaginationPage.vue'
 import DemoCarouselPaginationItemPage from './pages/components/DemoCarouselPaginationItemPage.vue'
 import DemoImageZoomPage from './pages/components/DemoImageZoomPage.vue'
+import DemoWidgetPage from './pages/components/DemoWidgetPage.vue'
+import DemoWidgetGridPage from './pages/components/DemoWidgetGridPage.vue'
 import DemoGalleryThumbnailsPage from './pages/components/DemoGalleryThumbnailsPage.vue'
 import DemoGalleryPage from './pages/components/DemoGalleryPage.vue'
 import DemoCellPage from './pages/components/DemoCellPage.vue'
@@ -352,6 +354,16 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-calendar-weekdays',
     name: 'component-calendar-weekdays',
     component: DemoCalendarWeekdaysPage
+  },
+  {
+    path: '/component-widget',
+    name: 'component-widget',
+    component: DemoWidgetPage
+  },
+  {
+    path: '/component-widget-grid',
+    name: 'component-widget-grid',
+    component: DemoWidgetGridPage
   },
   {
     path: '/component-image-zoom',

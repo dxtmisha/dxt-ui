@@ -1,0 +1,5 @@
+{
+  "main": "{d.widget}",
+  "border-radius": "{sys.rounded.md}",
+  "handleSize": "24px"
+}

@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Emitted after a widget has been moved or resized, together with `update:list`.
+
+**Parameters:**
+
+- `data: WidgetGridChange` — `{ type: 'move' | 'resize', value, item }`
+
+<Source
+    code={`
+<WidgetGrid v-model:list="list" editable @change="(data) => save(data.item)"/>
+  `}
+    language="html"
+/>

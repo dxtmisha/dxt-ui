@@ -1,0 +1,13 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### Arrangement modes
+
+`mode` defines how the widgets are placed:
+
+- `auto` — one after another in the order of the list;
+- `dense` — as `auto`, but later widgets fill earlier holes;
+- `free` — every widget stands where it is put;
+- `rows` — as `free`, but completely empty rows are removed;
+- `compact` — as `free`, but widgets are pulled up to the free cells.
+
+In the automatic modes moving changes the order of the list, in the manual modes it changes `x` and `y`. The stored places are rewritten only by the next change made by the user.

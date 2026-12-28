@@ -1,0 +1,69 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as WidgetGrid from './D1WidgetGrid.stories'
+import {WidgetGridWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={WidgetGrid}/>
+<StorybookMain
+    name={WidgetGridWikiStorybook.getName()}
+    description={WidgetGridWikiStorybook.getDescription()}
+    story={WidgetGrid.WidgetGrid}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<Story of={WidgetGrid.WidgetGrid}/>
+<Controls />
+
+<StorybookDescriptions componentName={'WidgetGrid'} type={'widgetGrid'}/>
+
+<StorybookDescriptions componentName={'WidgetGrid'} type={'vModel'}/>
+<Canvas of={WidgetGrid.WidgetGridVModel}/>
+
+<StorybookDescriptions componentName={'WidgetGrid'} type={'mode'}/>
+<Canvas of={WidgetGrid.WidgetGridModes}/>
+
+<StorybookDescriptions componentName={'WidgetGrid'} type={'size'}/>
+<Canvas of={WidgetGrid.WidgetGridSize}/>
+
+<StorybookDescriptions componentName={'WidgetGrid'} type={'adaptive'}/>
+<Canvas of={WidgetGrid.WidgetGridAdaptive}/>
+
+<StorybookDescriptions componentName={'WidgetGrid'} type={'editing'}/>
+<Canvas of={WidgetGrid.WidgetGridEditing}/>
+
+<StorybookDescriptions componentName={'WidgetGrid'} type={'collision'}/>
+<Canvas of={WidgetGrid.WidgetGridCollision}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'WidgetGrid'} type={'event.change'}/>
+<Canvas of={WidgetGrid.WidgetGridEventChange}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'WidgetGrid'} type={'expose'}/>
+<Canvas of={WidgetGrid.WidgetGridMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'WidgetGrid'} type={'slots'}/>
+<Canvas of={WidgetGrid.WidgetGridSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

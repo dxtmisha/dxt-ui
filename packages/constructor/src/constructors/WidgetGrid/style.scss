@@ -1,0 +1,161 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinWidgetGrid {
+  $root: &;
+  $breakpoints: 'sm', 'md', 'lg', 'xl', '2xl';
+  $properties: repeat, columnMin, columns, rows, cellHeight;
+
+  container-type: inline-size;
+  min-width: 0;
+
+  &__body {
+    position: relative;
+    display: grid;
+    align-content: start;
+
+    // Reset of the input variables, so that a nested grid does not inherit them
+    // Сброс входных переменных, чтобы вложенная сетка не наследовала их
+    @each $property in $properties {
+      #{ui.i('??sys-#{$property}')}: initial;
+
+      @each $breakpoint in $breakpoints {
+        #{ui.i('??sys-#{$property}-#{$breakpoint}')}: initial;
+      }
+    }
+
+    #{ui.i('??sys-gap')}: initial;
+    // Mark of the active breakpoint, read by the editing
+    // Метка активной точки перелома, считываемая редактированием
+    #{ui.i('??sys-adaptive')}: base;
+
+    // Mobile-first cascade of the values by the width of the grid
+    // Каскад значений по ширине сетки, начиная с мобильной
+    @each $property in $properties {
+      $chain: var(#{ui.i('??sys-#{$property}')});
+
+      #{ui.i('??sys-#{$property}-active')}: #{$chain};
+
+      @each $breakpoint in $breakpoints {
+        $chain: var(#{ui.i('??sys-#{$property}-#{$breakpoint}')}, #{$chain});
+
+        @include ui.containerMinWidth($breakpoint) {
+          #{ui.i('??sys-#{$property}-active')}: #{$chain};
+        }
+      }
+    }
+
+    @each $breakpoint in $breakpoints {
+      @include ui.containerMinWidth($breakpoint) {
+        #{ui.i('??sys-adaptive')}: #{$breakpoint};
+      }
+    }
+
+    $gap: var(#{ui.i('??sys-gap-active')});
+    $columns: var(#{ui.i('??sys-columns-active')}, 1);
+    $height: var(#{ui.i('??sys-cellHeight-active')}, #{ui.v('??cellHeight', 96px)});
+
+    #{ui.i('??sys-gap-active')}: var(#{ui.i('??sys-gap')}, #{ui.v('??gap', 0px)});
+    // Height of a square cell equals the width of a column
+    // Высота квадратной ячейки равна ширине колонки
+    #{ui.i('??sys-square')}: calc((100cqi - (#{$columns} - 1) * #{$gap}) / #{$columns});
+
+    grid-template-columns: repeat(
+      var(#{ui.i('??sys-repeat-active')}, 12),
+      minmax(var(#{ui.i('??sys-columnMin-active')}, 0px), 1fr)
+    );
+    // Without a number of rows the declaration is invalid and only the automatic rows remain
+    // Без количества строк объявление недействительно, и остаются только автоматические строки
+    grid-template-rows: repeat(var(#{ui.i('??sys-rows-active')}), #{$height});
+    grid-auto-rows: #{$height};
+    gap: #{$gap};
+  }
+
+  &--mode--dense > #{$root}__body {
+    grid-auto-flow: row dense;
+  }
+
+  &--editable {
+    > #{$root}__body {
+      $gap: var(#{ui.i('??sys-gap-active')});
+      $width: var(#{ui.i('??sys-square')});
+      $height: var(#{ui.i('??sys-cellHeight-active')}, #{ui.v('??cellHeight', 96px)});
+
+      // Guide of the cells: crossing of the stripes of columns and rows
+      // Разметка ячеек: пересечение полос колонок и строк
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        opacity: ui.v('??guideOpacity', 0.08);
+        background-color: currentColor;
+        mask-image:
+          repeating-linear-gradient(to right, currentColor 0 #{$width}, transparent #{$width} calc(#{$width} + #{$gap})),
+          repeating-linear-gradient(to bottom, currentColor 0 #{$height}, transparent #{$height} calc(#{$height} + #{$gap}));
+        mask-composite: intersect;
+      }
+    }
+
+    // Free row under the last widget, where a widget can be dropped
+    // Свободная строка под последним виджетом, куда можно положить виджет
+    &#{$root}--extend > #{$root}__body {
+      padding-bottom: calc(
+        var(#{ui.i('??sys-cellHeight-active')}, #{ui.v('??cellHeight', 96px)})
+        + var(#{ui.i('??sys-gap-active')})
+      );
+    }
+  }
+
+  &--dragging {
+    cursor: grabbing;
+
+    #{$root}__widget {
+      cursor: grabbing;
+    }
+  }
+
+  #{$root}__body > #{$root}__widget--picked {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: -2px;
+
+    @include ui.forcedColorsSelected;
+  }
+
+  // The dragged widget follows the pointer above the grid
+  // Перетаскиваемый виджет следует за указателем поверх сетки
+  #{$root}__body > #{$root}__widget--dragging {
+    position: absolute;
+    grid-column: auto;
+    grid-row: auto;
+    z-index: 2;
+    margin: 0;
+
+    pointer-events: none;
+  }
+
+  &__placeholder {
+    min-width: 0;
+    min-height: 0;
+
+    opacity: ui.v('??placeholderOpacity', 0.48);
+    outline-style: dashed;
+    outline-width: 2px;
+    outline-offset: -2px;
+  }
+
+  // Available only to screen readers
+  // Доступно только программам чтения с экрана
+  &__hint,
+  &__status {
+    position: absolute;
+    overflow: hidden;
+
+    width: 1px;
+    height: 1px;
+
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
