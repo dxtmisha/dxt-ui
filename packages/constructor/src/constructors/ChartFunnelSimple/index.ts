@@ -1,0 +1,6 @@
+export * from './ChartFunnelSimple'
+export * from './ChartFunnelSimpleData'
+export * from './ChartFunnelSimpleDesign'
+export * from './props'
+export * from './types'
+export * from './basicTypes'

@@ -1,0 +1,39 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChartSparkline from './D1ChartSparkline.stories'
+import {ChartSparklineWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChartSparkline}/>
+<StorybookMain
+    name={ChartSparklineWikiStorybook.getName()}
+    description={ChartSparklineWikiStorybook.getDescription()}
+    story={ChartSparkline.ChartSparkline}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChartSparkline'} type={'chartSparkline'}/>
+
+<StorybookDescriptions componentName={'ChartSparkline'} type={'variants'}/>
+<Canvas of={ChartSparkline.ChartSparklineVariants}/>
+
+<StorybookDescriptions componentName={'ChartSparkline'} type={'curvesAndStyles'}/>
+<Canvas of={ChartSparkline.ChartSparklineCurvesAndStyles}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

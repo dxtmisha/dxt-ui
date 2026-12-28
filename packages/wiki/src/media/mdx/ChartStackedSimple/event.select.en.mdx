@@ -1,0 +1,21 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Emitted when a user clicks or activates a stacked segment or its legend item while `interactive` is enabled.
+
+**Parameters:**
+
+- `segment: ChartStackedSimpleSegment` — selected segment data (`index`, `label`, `value`, `percent`, `formattedValue`, `percentLabel`)
+
+<Source
+    code={`
+<template>
+  <ChartStackedSimple
+    :data="items"
+    @select="onSelect"
+  />
+</template>
+  `}
+    language="html"
+/>

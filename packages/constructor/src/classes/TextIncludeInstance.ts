@@ -59,6 +59,7 @@ export class TextIncludeInstance {
     navigation: 'Navigation',
     next: 'Next',
     nextMonth: 'Next month',
+    noData: 'No data',
     noEvents: 'No events',
     notFound: 'Nothing found',
     notifications: 'Notifications',

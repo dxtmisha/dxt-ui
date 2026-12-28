@@ -22,6 +22,7 @@ describe('ImageZoomEvents', () => {
     const viewport = document.createElement('div')
     const state = {
       isZoomed: vi.fn(() => zoomed),
+      isPannable: vi.fn(() => zoomed),
       get: vi.fn(() => 2),
       set: vi.fn(),
       pan: vi.fn(),

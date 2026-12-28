@@ -1,0 +1,68 @@
+{
+  "main": "{d.chartFunnelSimple}",
+  "barHeight": "{sys.spacing.lg}",
+  "compactBarHeight": "{sys.spacing.md}",
+  "itemsGap": "{sys.spacing.sm}",
+  "compactGap": "{sys.spacing.xs}",
+  "#item": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#header": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#label": {
+    "link|font": "{font.bodySmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#meta": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#conversion": {
+    "link|font": "{font.labelSmall}",
+    "padding-x": "{sys.spacing.x}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.overlay}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "#value": {
+    "link|font": "{font.labelMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#track": {
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.hover}",
+    "border-radius": "{sys.rounded.md}"
+  },
+  "#bar": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "border-radius": "{sys.rounded.md}"
+  },
+  "#emptyBar": {
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.overlay}",
+    "border-radius": "{sys.rounded.md}"
+  },
+  "#emptyLabel": {
+    "link|font": "{font.labelMedium}",
+    "padding-x": "{sys.spacing.sm}",
+    "padding-y": "{sys.spacing.x}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "~adaptive": {
+    "_default": "compactSm"
+  },
+  "@@palette": "{palette}"
+}

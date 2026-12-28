@@ -11,6 +11,9 @@ import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
+const orientation = ref<'vertical' | 'horizontal'>('vertical')
+const adaptive = ref<'full' | 'compactAlways' | 'compactSm' | 'compactMd'>('compactSm')
+const isLoading = ref<boolean>(true)
 const isPercent = ref<boolean>(false)
 const maxItems = ref<number>(10)
 const minBarWidth = ref<number>(34)
@@ -21,19 +24,29 @@ const isMounted = ref<boolean>(true)
 <template>
   <D1Page label="ChartBarSimple">
     <D1Section description="Simple HTML/flex proportional bar chart with automatic overflow collapsing and D1 palette tokens">
-      <D1Group label="Baseline & Value Modes">
+      <D1Group label="Orientation & Value Modes">
         <D1Grid>
-          <D1GridItem base="12" md="6">
+          <D1GridItem base="12" md="4">
             <D1ChartBarSimple
               data-testid="demo-chart-bar-simple-baseline"
-              aria-label="Baseline simple bar chart"
+              aria-label="Vertical simple bar chart"
+              orientation="vertical"
               :data="chartBarSimpleItems"
             />
           </D1GridItem>
-          <D1GridItem base="12" md="6">
+          <D1GridItem base="12" md="4">
+            <D1ChartBarSimple
+              data-testid="demo-chart-bar-simple-horizontal"
+              aria-label="Horizontal simple bar chart"
+              orientation="horizontal"
+              :data="chartBarSimpleItems"
+            />
+          </D1GridItem>
+          <D1GridItem base="12" md="4">
             <D1ChartBarSimple
               data-testid="demo-chart-bar-simple-percent"
               aria-label="Percentage mode simple bar chart"
+              orientation="horizontal"
               :data="chartBarSimpleItems"
               show-percent
             />
@@ -43,6 +56,30 @@ const isMounted = ref<boolean>(true)
 
       <D1Group label="Interactive Overflow Collapsing Controls">
         <DemoFlex>
+          <D1Button
+            data-testid="demo-bar-simple-orientation-vertical"
+            size="sm"
+            :primary="orientation === 'vertical'"
+            :outline="orientation !== 'vertical'"
+            label="vertical"
+            @click="orientation = 'vertical'"
+          />
+          <D1Button
+            data-testid="demo-bar-simple-orientation-horizontal"
+            size="sm"
+            :primary="orientation === 'horizontal'"
+            :outline="orientation !== 'horizontal'"
+            label="horizontal"
+            @click="orientation = 'horizontal'"
+          />
+          <D1Button
+            data-testid="demo-bar-simple-adaptive-compact"
+            size="sm"
+            :primary="adaptive === 'compactAlways'"
+            :outline="adaptive !== 'compactAlways'"
+            :label="`adaptive: ${adaptive}`"
+            @click="adaptive = adaptive === 'compactAlways' ? 'full' : adaptive === 'full' ? 'compactSm' : 'compactAlways'"
+          />
           <D1Button
             data-testid="demo-bar-simple-toggle-percent"
             size="sm"
@@ -126,6 +163,8 @@ const isMounted = ref<boolean>(true)
         <D1ChartBarSimple
           data-testid="demo-chart-bar-simple-interactive"
           aria-label="Interactive simple bar chart"
+          :orientation="orientation"
+          :adaptive="adaptive"
           :data="chartBarSimpleOverflowItems"
           :show-percent="isPercent"
           :max-items="maxItems"
@@ -135,8 +174,97 @@ const isMounted = ref<boolean>(true)
         <DemoValue
           data-testid="demo-chart-bar-simple-state"
           label="State"
-          :value="{ isPercent, maxItems, minBarWidth, barGap }"
+          :value="{ orientation, adaptive, isPercent, maxItems, minBarWidth, barGap }"
         />
+      </D1Group>
+
+      <D1Group label="Skeleton Loading & Empty States">
+        <DemoFlex align="center">
+          <D1Button
+            data-testid="demo-bar-simple-toggle-loading"
+            size="sm"
+            :primary="isLoading"
+            :outline="!isLoading"
+            :label="`Skeleton: ${isLoading ? 'ON' : 'OFF'}`"
+            @click="isLoading = !isLoading"
+          />
+        </DemoFlex>
+        <D1Grid>
+          <D1GridItem base="12" md="6">
+            <DemoBox>
+              <D1Skeleton :active="isLoading">
+                <D1ChartBarSimple
+                  data-testid="demo-chart-bar-simple-skeleton-vertical"
+                  aria-label="Skeleton vertical simple bar chart"
+                  orientation="vertical"
+                  is-skeleton
+                  :data="chartBarSimpleItems"
+                />
+              </D1Skeleton>
+            </DemoBox>
+          </D1GridItem>
+          <D1GridItem base="12" md="6">
+            <DemoBox>
+              <D1Skeleton :active="isLoading">
+                <D1ChartBarSimple
+                  data-testid="demo-chart-bar-simple-skeleton-empty"
+                  aria-label="Skeleton empty simple bar chart"
+                  orientation="horizontal"
+                  is-skeleton
+                  :data="[]"
+                />
+              </D1Skeleton>
+            </DemoBox>
+          </D1GridItem>
+          <D1GridItem base="12" md="6">
+            <DemoBox>
+              <D1ChartBarSimple
+                data-testid="demo-chart-bar-simple-empty-vertical"
+                aria-label="Empty vertical simple bar chart"
+                orientation="vertical"
+                :data="[]"
+              />
+            </DemoBox>
+          </D1GridItem>
+          <D1GridItem base="12" md="6">
+            <DemoBox>
+              <D1ChartBarSimple
+                data-testid="demo-chart-bar-simple-empty-horizontal"
+                aria-label="Empty horizontal simple bar chart"
+                orientation="horizontal"
+                text-no-data="No metrics available"
+                :data="[]"
+              />
+            </DemoBox>
+          </D1GridItem>
+        </D1Grid>
+      </D1Group>
+
+      <D1Group label="Adaptive & Container Compact Mode">
+        <D1Grid>
+          <D1GridItem base="12" md="6">
+            <DemoBox>
+              <D1ChartBarSimple
+                data-testid="demo-chart-bar-simple-compact-vertical"
+                aria-label="Compact vertical simple bar chart"
+                orientation="vertical"
+                adaptive="compactAlways"
+                :data="chartBarSimpleItems"
+              />
+            </DemoBox>
+          </D1GridItem>
+          <D1GridItem base="12" md="6">
+            <DemoBox style="container-type: inline-size;">
+              <D1ChartBarSimple
+                data-testid="demo-chart-bar-simple-compact-container"
+                aria-label="Container-adaptive horizontal simple bar chart"
+                orientation="horizontal"
+                container="compactMd"
+                :data="chartBarSimpleItems"
+              />
+            </DemoBox>
+          </D1GridItem>
+        </D1Grid>
       </D1Group>
 
       <D1Group label="Responsive Width Comparison">

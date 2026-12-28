@@ -9,7 +9,7 @@ import DemoValue from '../../components/DemoValue.vue'
 
 const sampleItems: readonly ChartLegendItem[] = [
   { name: 'revenue', label: 'Revenue', palette: 'blue' },
-  { name: 'cost', label: 'Cost', palette: 'red', variant: 'subtle' },
+  { name: 'cost', label: 'Cost', palette: 'red' },
   { name: 'profit', label: 'Profit', palette: 'green' }
 ]
 
@@ -40,7 +40,7 @@ const resetSelection = (): void => {
 
 <template>
   <D1Page label="ChartLegend">
-    <D1Section description="Accessible series legend list with native keyboard-operable buttons, palettes, variants, custom item slot, and select event">
+    <D1Section description="Accessible series legend list with native keyboard-operable buttons, palettes, custom item slot, and select event">
       <D1Group label="Baseline & Interactive Select Event">
         <DemoBox class="demo-chart-legend-page__box">
           <D1ChartLegend

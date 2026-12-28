@@ -26,7 +26,10 @@ export interface ChartBarSimpleExpose {}
  *
  * Тип, описывающий доступные слоты.
  */
-export interface ChartBarSimpleSlots {}
+export interface ChartBarSimpleSlots {
+  /** Custom empty state slot rendered when data is empty / Пользовательский слот пустого состояния при отсутствии данных */
+  empty?(): any
+}
 
 /**
  * Type describing subclasses.
@@ -41,5 +44,9 @@ export type ChartBarSimpleClasses = {
   valueLabel: string
   bar: string
   label: string
+  empty: string
+  emptyBars: string
+  emptyBar: string
+  emptyLabel: string
   // :classes [!] System label / Системная метка
 }

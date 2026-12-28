@@ -15,6 +15,7 @@ import type { ChartLegendPropsBasic, ChartLegendPropsInclude } from '../ChartLeg
 import type { ChartReferenceLinePropsBasic, ChartReferenceLinePropsInclude } from '../ChartReferenceLine'
 import type { ChartSeriesBarPropsBasic, ChartSeriesBarPropsInclude } from '../ChartSeriesBar'
 import type { ChartSeriesLinePropsBasic, ChartSeriesLinePropsInclude } from '../ChartSeriesLine'
+import type { ChartSeriesScatterPropsBasic, ChartSeriesScatterPropsInclude } from '../ChartSeriesScatter'
 import type { ChartTooltipPropsBasic, ChartTooltipPropsInclude } from '../ChartTooltip'
 
 /** Chart design token properties / Свойства дизайн-токенов Chart */
@@ -34,7 +35,8 @@ export type ChartPropsBasic<
   ChartReferenceLine extends ChartReferenceLinePropsBasic = ChartReferenceLinePropsBasic,
   ChartSeriesBar extends ChartSeriesBarPropsBasic = ChartSeriesBarPropsBasic,
   ChartSeriesLine extends ChartSeriesLinePropsBasic = ChartSeriesLinePropsBasic,
-  ChartTooltip extends ChartTooltipPropsBasic = ChartTooltipPropsBasic
+  ChartTooltip extends ChartTooltipPropsBasic = ChartTooltipPropsBasic,
+  ChartSeriesScatter extends ChartSeriesScatterPropsBasic = ChartSeriesScatterPropsBasic
 > = ChartScalePropsInclude
   & ChartAxisPropsInclude<ChartAxis>
   & ChartGridPropsInclude<ChartGrid>
@@ -42,6 +44,7 @@ export type ChartPropsBasic<
   & ChartReferenceLinePropsInclude<ChartReferenceLine>
   & ChartSeriesBarPropsInclude<ChartSeriesBar>
   & ChartSeriesLinePropsInclude<ChartSeriesLine>
+  & ChartSeriesScatterPropsInclude<ChartSeriesScatter>
   & ChartTooltipPropsInclude<ChartTooltip>
   & {
     /** Default series type when rendering raw ChartDataList / Тип серии по умолчанию */
@@ -96,6 +99,7 @@ export const defaultsChart = {
   labelCollisionGap: 2,
   tickCountX: 4,
   tickCountY: 4,
+  tickRounding: 0.1,
   paddingX: 4,
   paddingY: 0,
   paddingTop: 4,

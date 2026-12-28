@@ -38,6 +38,9 @@ export type ChartSeriesBarClasses = {
   main: ConstrClass
   // :classes [!] System label / Системная метка
   svg: string
+  gradient: string
+  gradientStopStart: string
+  gradientStopEnd: string
   item: string
   connectors: string
   connector: string

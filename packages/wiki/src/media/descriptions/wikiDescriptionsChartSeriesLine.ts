@@ -8,21 +8,21 @@ import type { StorybookComponentsDescriptionItem } from '../../types/storybookTy
 export const wikiDescriptionsChartSeriesLine: StorybookComponentsDescriptionItem = {
   name: 'ChartSeriesLine',
   description: {
-    en: 'SVG line chart series with Bezier/linear curves, gradient area fills, point markers, value labels, and empty state',
-    ru: 'Серия линейного SVG-графика с кривыми Безье/ломаными, градиентной заливкой, точками, подписями и пустым состоянием'
+    en: 'SVG line chart series with Bezier/linear/stepped curves, orthogonal area fill styles, line visibility, point markers, value labels, and empty state',
+    ru: 'Серия линейного SVG-графика с кривыми Безье/ломаными/ступенчатыми, ортогональными стилями области, видимостью линии, точками, подписями и пустым состоянием'
   },
   possibilities: {
     en: [
-      'smooth Bezier and linear curve modes with toggleable area fill',
+      'smooth Bezier, linear, step, stepBefore, and stepAfter curve modes',
+      'orthogonal areaStyle (none, gradient, soft, tinted, filled) and showLine toggle',
       'lineSize (sm, md, lg, xl), lineStyle (solid, dashed, dotted), and mutedStroke',
-      'five visual variants (default, muted, ghost, subtle, solid)',
       'independent pointVisibility and labelVisibility modes',
       'two-stop paletteGradient stroke and deterministic SSR-safe gradient IDs'
     ],
     ru: [
-      'плавная кривая Безье и ломаная линия с отключаемой заливкой',
+      'режимы кривой smooth, linear, step, stepBefore и stepAfter',
+      'ортогональный стиль заливки areaStyle (none, gradient, soft, tinted, filled) и переключатель showLine',
       'толщина lineSize (sm, md, lg, xl), стиль lineStyle (solid, dashed, dotted) и mutedStroke',
-      'пять вариантов отображения (default, muted, ghost, subtle, solid)',
       'независимые режимы pointVisibility и labelVisibility',
       'двухцветный градиент paletteGradient и SSR-безопасные ID градиентов'
     ]
@@ -54,20 +54,19 @@ await expect(component?.querySelector('.design-component__path')).toBeInTheDocum
     {
       id: 'ChartSeriesLineCurveAndArea',
       name: {
-        en: 'Curve and area fill',
-        ru: 'Тип кривой и заливка области'
+        en: 'Curves (smooth, linear, stepped)',
+        ru: 'Типы кривой (плавная, ломаная, ступенчатая)'
       },
-      propsName: ['curve', 'showArea', 'width', 'height', 'data'],
+      propsName: ['curve', 'areaStyle', 'width', 'height', 'data'],
       template: `
         <div class="wiki-storybook-group wiki-storybook-group--gapX3">
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">smooth + area</div>
+            <div class="wiki-storybook-item__label">smooth</div>
             <DesignComponent
               data-testid="line-smooth"
               curve="smooth"
-              :show-area="true"
-              :width="280"
-              :height="180"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="10"
               :min-y="0"
@@ -76,13 +75,55 @@ await expect(component?.querySelector('.design-component__path')).toBeInTheDocum
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">linear + no area</div>
+            <div class="wiki-storybook-item__label">linear</div>
             <DesignComponent
               data-testid="line-linear"
               curve="linear"
-              :show-area="false"
-              :width="280"
-              :height="180"
+              area-style="none"
+              :width="240"
+              :height="160"
+              :min-x="0"
+              :max-x="10"
+              :min-y="0"
+              :max-y="100"
+              :data="[{ x: 0, y: 20 }, { x: 5, y: 85 }, { x: 10, y: 45 }]"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
+            <div class="wiki-storybook-item__label">step</div>
+            <DesignComponent
+              data-testid="line-stepped"
+              curve="step"
+              :width="240"
+              :height="160"
+              :min-x="0"
+              :max-x="10"
+              :min-y="0"
+              :max-y="100"
+              :data="[{ x: 0, y: 20 }, { x: 5, y: 85 }, { x: 10, y: 45 }]"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
+            <div class="wiki-storybook-item__label">stepBefore</div>
+            <DesignComponent
+              data-testid="line-stepped-before"
+              curve="stepBefore"
+              :width="240"
+              :height="160"
+              :min-x="0"
+              :max-x="10"
+              :min-y="0"
+              :max-y="100"
+              :data="[{ x: 0, y: 20 }, { x: 5, y: 85 }, { x: 10, y: 45 }]"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
+            <div class="wiki-storybook-item__label">stepAfter</div>
+            <DesignComponent
+              data-testid="line-stepped-after"
+              curve="stepAfter"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="10"
               :min-y="0"
@@ -93,12 +134,18 @@ await expect(component?.querySelector('.design-component__path')).toBeInTheDocum
         </div>
       `,
       play: `
-const smooth = canvasElement.querySelector('[data-testid="line-smooth"]')
-const linear = canvasElement.querySelector('[data-testid="line-linear"]')
-await expect(smooth?.querySelector('.design-component__path')?.getAttribute('d')).toContain('C')
-await expect(smooth?.querySelector('.design-component__area')).toBeInTheDocument()
-await expect(linear?.querySelector('.design-component__path')?.getAttribute('d')).toContain('L')
-await expect(linear?.querySelector('.design-component__area')).toBeNull()
+const smoothElement = canvasElement.querySelector('[data-testid="line-smooth"]')
+const linearElement = canvasElement.querySelector('[data-testid="line-linear"]')
+const steppedElement = canvasElement.querySelector('[data-testid="line-stepped"]')
+const steppedBeforeElement = canvasElement.querySelector('[data-testid="line-stepped-before"]')
+const steppedAfterElement = canvasElement.querySelector('[data-testid="line-stepped-after"]')
+await expect(smoothElement?.querySelector('.design-component__path')?.getAttribute('d')).toContain('C')
+await expect(smoothElement?.querySelector('.design-component__area')).toBeInTheDocument()
+await expect(linearElement?.querySelector('.design-component__path')?.getAttribute('d')).toContain('L')
+await expect(linearElement?.querySelector('.design-component__area')).toBeNull()
+await expect(steppedElement?.querySelector('.design-component__path')?.getAttribute('d')).toContain('H')
+await expect(steppedBeforeElement?.querySelector('.design-component__path')?.getAttribute('d')).toContain('V')
+await expect(steppedAfterElement?.querySelector('.design-component__path')?.getAttribute('d')).toContain('H')
       `
     },
     {
@@ -156,19 +203,19 @@ await expect(dotted).toHaveClass('design-component--mutedStroke')
     {
       id: 'ChartSeriesLineVariants',
       name: {
-        en: 'Variants',
-        ru: 'Варианты отображения'
+        en: 'Area styles and line visibility',
+        ru: 'Стили области и видимость линии'
       },
-      propsName: ['variant', 'width', 'height', 'data'],
+      propsName: ['areaStyle', 'showLine', 'width', 'height', 'data'],
       template: `
         <div class="wiki-storybook-group wiki-storybook-group--gapX3">
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">default</div>
+            <div class="wiki-storybook-item__label">gradient</div>
             <DesignComponent
-              data-testid="line-var-default"
-              variant="default"
-              :width="280"
-              :height="180"
+              data-testid="line-area-gradient"
+              area-style="gradient"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="10"
               :min-y="0"
@@ -177,12 +224,13 @@ await expect(dotted).toHaveClass('design-component--mutedStroke')
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">solid</div>
+            <div class="wiki-storybook-item__label">filled + showLine: false</div>
             <DesignComponent
-              data-testid="line-var-solid"
-              variant="solid"
-              :width="280"
-              :height="180"
+              data-testid="line-area-filled"
+              area-style="filled"
+              :show-line="false"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="10"
               :min-y="0"
@@ -191,12 +239,13 @@ await expect(dotted).toHaveClass('design-component--mutedStroke')
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">subtle</div>
+            <div class="wiki-storybook-item__label">none + showLine: false (points)</div>
             <DesignComponent
-              data-testid="line-var-subtle"
-              variant="subtle"
-              :width="280"
-              :height="180"
+              data-testid="line-area-points"
+              area-style="none"
+              :show-line="false"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="10"
               :min-y="0"
@@ -207,10 +256,18 @@ await expect(dotted).toHaveClass('design-component--mutedStroke')
         </div>
       `,
       play: `
-await expect(canvasElement.querySelector('[data-testid="line-var-default"]')).toHaveClass('design-component--variant--default')
-await expect(canvasElement.querySelector('[data-testid="line-var-solid"]')).toHaveClass('design-component--variant--solid')
-await expect(canvasElement.querySelector('[data-testid="line-var-subtle"]')).toHaveClass('design-component--variant--subtle')
-await expect(canvasElement.querySelectorAll('[data-testid="line-var-subtle"] [data-chart-label="true"]').length).toBe(0)
+const gradient = canvasElement.querySelector('[data-testid="line-area-gradient"]')
+const filled = canvasElement.querySelector('[data-testid="line-area-filled"]')
+const points = canvasElement.querySelector('[data-testid="line-area-points"]')
+await expect(gradient).toHaveClass('design-component--areaStyle--gradient')
+await expect(gradient?.querySelector('.design-component__path')).toBeInTheDocument()
+await expect(filled).toHaveClass('design-component--areaStyle--filled')
+await expect(filled?.querySelector('.design-component__path')).toBeNull()
+await expect(filled?.querySelector('.design-component__area')).toBeInTheDocument()
+await expect(points).toHaveClass('design-component--areaStyle--none')
+await expect(points?.querySelector('.design-component__path')).toBeNull()
+await expect(points?.querySelector('.design-component__area')).toBeNull()
+await expect(points?.querySelectorAll('circle').length).toBe(3)
       `
     },
     {
@@ -298,8 +355,8 @@ await expect(empty?.querySelectorAll('rect.design-component__empty').length).toB
     {
       id: 'ChartSeriesLineTestDirectionAndGradient',
       name: {
-        en: 'Test: Vertical direction, paletteGradient, muted/ghost variants, and focusIndex',
-        ru: 'Тест: Направление y, paletteGradient, варианты muted/ghost и focusIndex'
+        en: 'Test: Vertical direction, paletteGradient, soft/tinted areaStyle, and focusIndex',
+        ru: 'Тест: Направление y, paletteGradient, areaStyle soft/tinted и focusIndex'
       },
       propsName: [
         'name',
@@ -308,7 +365,7 @@ await expect(empty?.querySelectorAll('rect.design-component__empty').length).toB
         'palette',
         'paletteGradient',
         'direction',
-        'variant',
+        'areaStyle',
         'focusIndex',
         'width',
         'height',
@@ -335,7 +392,7 @@ await expect(empty?.querySelectorAll('rect.design-component__empty').length).toB
               name="trend"
               label="Trend"
               direction="y"
-              variant="muted"
+              area-style="soft"
               :palette-gradient="['blue', 'teal']"
               :focus-index="1"
               :width="280"
@@ -349,10 +406,10 @@ await expect(empty?.querySelectorAll('rect.design-component__empty').length).toB
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">ghost + sm</div>
+            <div class="wiki-storybook-item__label">tinted + sm</div>
             <DesignComponent
-              data-testid="line-test-ghost"
-              variant="ghost"
+              data-testid="line-test-tinted"
+              area-style="tinted"
               line-size="sm"
               palette="teal"
               :width="280"
@@ -368,12 +425,13 @@ await expect(empty?.querySelectorAll('rect.design-component__empty').length).toB
       `,
       play: `
 const grad = canvasElement.querySelector('[data-testid="line-test-gradient"]')
-const ghost = canvasElement.querySelector('[data-testid="line-test-ghost"]')
+const tinted = canvasElement.querySelector('[data-testid="line-test-tinted"]')
 await expect(grad).toHaveClass('design-component--direction--y')
+await expect(grad).toHaveClass('design-component--areaStyle--soft')
 await expect(grad?.querySelectorAll('linearGradient').length).toBe(2)
 await expect(grad?.querySelectorAll('.design-component__point--focus').length).toBe(1)
-await expect(ghost).toHaveClass('design-component--variant--ghost')
-await expect(ghost).toHaveClass('design-component--lineSize--sm')
+await expect(tinted).toHaveClass('design-component--areaStyle--tinted')
+await expect(tinted).toHaveClass('design-component--lineSize--sm')
       `
     },
     {
@@ -436,6 +494,6 @@ await expect(standalone?.querySelector('circle')).toHaveAttribute('cx', '0%')
   <DesignComponent v-bind="args" :width="240" :height="140" :min-x="0" :max-x="10" :min-y="0" :max-y="100" :data="[{ x: 0, y: 20 }, { x: 5, y: 80 }, { x: 10, y: 50 }]"/>
 </div>
     `,
-    description: 'Decorative SVG line series (aria-hidden="true") supporting smooth/linear curves, area fills, lineSize/lineStyle/mutedStroke, five variants, paletteGradient, points/labels visibility, and empty state.'
+    description: 'Decorative SVG line series (aria-hidden="true") supporting smooth/linear/step/stepBefore/stepAfter curves, orthogonal areaStyle (none|gradient|soft|tinted|filled) and showLine, lineSize/lineStyle/mutedStroke, paletteGradient, points/labels visibility, and empty state.'
   }
 }

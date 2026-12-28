@@ -144,4 +144,31 @@ describe('ChartScale', () => {
 
     scope.stop()
   })
+
+  it('rounds auto-generated tick labels using tickRounding with default 0.1 and 0 to disable', () => {
+    const scope = effectScope()
+    const props = reactive<ChartScalePropsInclude>({
+      minY: 0,
+      maxY: 100,
+      tickCountY: 4
+    })
+
+    scope.run(() => {
+      const scale = new ChartScale(() => props)
+
+      expect(scale.tickRounding).toBe(0.1)
+      expect(scale.tickListY.value.map(tick => tick.label)).toEqual(['0', '33.3', '66.7', '100'])
+
+      props.tickRounding = 1
+      expect(scale.tickListY.value.map(tick => tick.label)).toEqual(['0', '33', '67', '100'])
+
+      props.tickRounding = 0.01
+      expect(scale.tickListY.value.map(tick => tick.label)).toEqual(['0', '33.33', '66.67', '100'])
+
+      props.tickRounding = 0
+      expect(scale.tickListY.value.map(tick => tick.label)).toEqual(['0', '33.333', '66.667', '100'])
+    })
+
+    scope.stop()
+  })
 })

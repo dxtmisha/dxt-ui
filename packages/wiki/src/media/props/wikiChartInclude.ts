@@ -265,5 +265,17 @@ export const wikiChartInclude = {
       }
     },
     hide: true
+  } satisfies StorybookArgsToItem,
+  tickRounding: {
+    type: StorybookControl.number,
+    options: {
+      category: StorybookCategory.option,
+      type: 'number',
+      description: {
+        en: 'Rounding step for formatted axis tick values (default 0.1; 0 disables rounding)',
+        ru: 'Шаг округления отформатированных подписей делений оси (по умолчанию 0.1; 0 отключает округление)'
+      }
+    },
+    hide: true
   } satisfies StorybookArgsToItem
 }

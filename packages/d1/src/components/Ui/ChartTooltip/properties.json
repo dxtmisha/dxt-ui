@@ -21,10 +21,10 @@
   },
   "#point": {
     "circle": "{sys.spacing.xs}",
-    "palette-background": "{sys.palette.primary}"
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}"
   },
   "#label": {
     "link|font": "{font.labelMedium}"
-  },
-  "@@palette": "{palette}"
+  }
 }

@@ -36,8 +36,8 @@ await expect(canvasElement.querySelector('.design-component__viewport')).toHaveA
   `,
   import: [
     'import { ref } from \'vue\'',
-    'import { image1 } from \'@dxtmisha/wiki/media\'',
-    'import type { ImageZoomDetail, ImageZoomExpose } from \'@dxtmisha/constructor/ImageZoom\''
+    'import type { ImageZoomDetail, ImageZoomExpose } from \'@dxtmisha/constructor/ImageZoom\'',
+    'const image1 = \'https://picsum.photos/id/10/1600/1000\''
   ],
   stories: [
     {

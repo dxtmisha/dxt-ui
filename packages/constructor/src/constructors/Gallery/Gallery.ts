@@ -20,6 +20,7 @@ import { GalleryControl } from './GalleryControl'
 import { GalleryNavigation } from './GalleryNavigation'
 import { GalleryOpen } from './GalleryOpen'
 import { GallerySelected } from './GallerySelected'
+import { GallerySwipe } from './GallerySwipe'
 import { GalleryZoom } from './GalleryZoom'
 
 import type { GalleryItem, GallerySlide } from './basicTypes'
@@ -52,6 +53,8 @@ export type GalleryConstructors = {
   open: typeof GalleryOpen
   /** Selection constructor / Конструктор выбора */
   selected: typeof GallerySelected
+  /** Arrow swipe constructor / Конструктор свайпа по стрелкам */
+  swipe: typeof GallerySwipe
   /** Localized text constructor / Конструктор локализованных текстов */
   text: typeof TextInclude
   /** Window inclusion constructor / Конструктор включения окна */
@@ -86,6 +89,8 @@ export class Gallery extends DesignLogicAbstract<
           'loop': this.props.loop,
           'showArrows': this.props.showArrows,
           'showPagination': false,
+          'buttonPreviousAttrs': this.i('swipe').getBinds(),
+          'buttonNextAttrs': this.i('swipe').getBinds(),
           'onUpdate:selected': this.i('selected').set
         })
       ]
@@ -175,6 +180,12 @@ export class Gallery extends DesignLogicAbstract<
         () => this.i('modelSelected'),
         () => this.i('zoom'),
         this.emits
+      ]
+    },
+    swipe: {
+      item: GallerySwipe,
+      parameters: () => [
+        () => this.i('selected')
       ]
     },
     text: {
@@ -323,11 +334,17 @@ export class Gallery extends DesignLogicAbstract<
    * Returns the text of the position counter.
    *
    * Возвращает текст счётчика позиции.
-   * @returns counter text / текст счётчика
+   * @returns counter text, undefined for an empty list / текст счётчика, undefined для пустого списка
    */
   getCounter(): string | undefined {
+    const total = this.i('selected').getTotal()
+
+    if (total === 0) {
+      return undefined
+    }
+
     return this.i('text').galleryCounter
       ?.replace('[index]', String(this.i('selected').get()))
-      .replace('[count]', String(this.i('selected').getTotal()))
+      .replace('[count]', String(total))
   }
 }

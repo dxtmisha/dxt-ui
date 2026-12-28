@@ -51,6 +51,7 @@ export type TextIndex = 'actions'
   | 'navigation'
   | 'next'
   | 'nextMonth'
+  | 'noData'
   | 'noEvents'
   | 'notFound'
   | 'notifications'
@@ -391,6 +392,12 @@ export type TextNextMonthPropsInclude = {
   textNextMonth?: TextValue
 }
 
+/** Interface for including no data text / Интерфейс для включения текста "нет данных" */
+export type TextNoDataPropsInclude = {
+  /** No data text / Текст "нет данных" */
+  textNoData?: TextValue
+}
+
 /** Interface for including no events text / Интерфейс для включения текста "нет событий" */
 export type TextNoEventsPropsInclude = {
   /** No events text / Текст "нет событий" */
@@ -666,6 +673,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextNavigationPropsInclude
   & TextNextPropsInclude
   & TextNextMonthPropsInclude
+  & TextNoDataPropsInclude
   & TextNoEventsPropsInclude
   & TextNotFoundPropsInclude
   & TextNotificationsPropsInclude

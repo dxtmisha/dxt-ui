@@ -2,14 +2,15 @@ import { type ChartSeriesBarPropsBasic, defaultsChartSeriesBar } from '@dxtmisha
 
 export const propsValues = {
   // :values [!] System label / Системная метка
-  variant: ['solid', 'subtle'],
+  barStyle: ['filled', 'tinted', 'gradient'],
   palette: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black']
   // :values [!] System label / Системная метка
 }
 
 type PropsToken = {
   // :type [!] System label / Системная метка
-  variant?: 'solid' | 'subtle'
+  barStyle?: 'filled' | 'tinted' | 'gradient'
+  coloredLabel?: boolean
   showConnectors?: boolean
   overlaid?: boolean
   floating?: boolean
@@ -29,7 +30,8 @@ export const defaults: Record<never, never> = {
   ...defaultsChartSeriesBar,
   ...{
     // :default [!] System label / Системная метка
-    variant: 'solid'
+    barStyle: 'filled',
+    coloredLabel: true
     // :default [!] System label / Системная метка
   }
 }

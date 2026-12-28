@@ -3,35 +3,146 @@
 @mixin mixinChartBarSimple {
   position: relative;
   width: 100%;
-  @include ui.flex;
-  align-items: flex-end;
-
-  &__item {
-    @include ui.flexY;
-    @include ui.flexDynamic;
-
-    width: min-content;
-    height: ui.v('??sys.height', 0%);
-  }
-
-  &__label,
-  &__valueLabel {
-    width: 0;
-    @include ui.textAlign('center');
-
-    > span {
-      display: block;
-      width: max-content;
-      @include ui.textAlign('center');
-      @include ui.truncate;
-      @include ui.translateX(calc(-50% * #{ui.isDir()}));
-    }
-  }
+  gap: ui.v('??itemsGap');
 
   &__bar {
-    @include ui.flexDynamic;
-    width: 100%;
-
     @include ui.forcedColorsFill(Highlight);
+  }
+
+  &__empty {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    @include ui.flexCenter;
+  }
+
+  &__emptyBars {
+    width: 100%;
+    height: 100%;
+    gap: ui.v('??itemsGap');
+    pointer-events: none;
+  }
+
+  &__emptyBar {
+    @include ui.forcedColorsFill(GrayText);
+  }
+
+  &__emptyLabel {
+    position: absolute;
+    z-index: 2;
+    max-width: 100%;
+    @include ui.truncate;
+    @include ui.textSelectNone;
+    @include ui.forcedColorsSurface;
+  }
+
+  &--orientation {
+    &--vertical {
+      @include ui.flex;
+      align-items: flex-end;
+      height: ui.v('??verticalHeight');
+
+      @include ui.subclass('item') {
+        @include ui.flexY;
+        @include ui.flexDynamic;
+
+        width: min-content;
+        height: ui.v('??sys.size', 0%);
+      }
+
+      @include ui.subclass('label') {
+        width: 0;
+        @include ui.textAlign('center');
+
+        > span {
+          display: block;
+          width: max-content;
+          @include ui.textAlign('center');
+          @include ui.truncate;
+          @include ui.translateX(calc(-50% * #{ui.isDir()}));
+        }
+      }
+
+      @include ui.subclass('valueLabel') {
+        display: ui.v('??valueDisplay', block);
+        width: 0;
+        @include ui.textAlign('center');
+
+        > span {
+          display: block;
+          width: max-content;
+          @include ui.textAlign('center');
+          @include ui.truncate;
+          @include ui.translateX(calc(-50% * #{ui.isDir()}));
+        }
+      }
+
+      @include ui.subclass('bar') {
+        @include ui.flexDynamic;
+        width: 100%;
+      }
+
+      @include ui.subclass('emptyBars') {
+        @include ui.flex;
+        align-items: flex-end;
+      }
+
+      @include ui.subclass('emptyBar') {
+        @include ui.flexDynamic;
+        height: ui.v('??sys.size', 0%);
+      }
+    }
+
+    &--horizontal {
+      @include ui.flexStretchY;
+      height: auto;
+
+      @include ui.subclass('item') {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        grid-template-areas:
+          "label valueLabel"
+          "bar bar";
+        align-items: center;
+        width: 100%;
+      }
+
+      @include ui.subclass('label') {
+        grid-area: label;
+        min-width: 0;
+        @include ui.textAlign('left');
+
+        > span {
+          display: block;
+          @include ui.truncate;
+        }
+      }
+
+      @include ui.subclass('valueLabel') {
+        grid-area: valueLabel;
+        @include ui.textAlign('right');
+
+        > span {
+          display: block;
+          white-space: nowrap;
+        }
+      }
+
+      @include ui.subclass('bar') {
+        grid-area: bar;
+        width: ui.v('??sys.size', 0%);
+        height: ui.v('??barSize');
+      }
+
+      @include ui.subclass('emptyBars') {
+        @include ui.flexStretchY;
+      }
+
+      @include ui.subclass('emptyBar') {
+        width: ui.v('??sys.size', 0%);
+        height: ui.v('??barSize');
+      }
+    }
   }
 }

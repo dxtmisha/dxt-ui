@@ -1,7 +1,12 @@
-import { image1, image2, phone1, phone2, phone3 } from '@dxtmisha/wiki/media'
-
-/** Photos of the wiki with mixed proportions / Фотографии вики с разными пропорциями */
-const DEMO_PICTURES = [image2, image1, phone3, phone2, phone1]
+/** Photos of an external source with mixed proportions / Фотографии из внешнего источника с разными пропорциями */
+const DEMO_PICTURES = [
+  'https://picsum.photos/id/10/1600/1000',
+  'https://picsum.photos/id/11/1600/1000',
+  'https://picsum.photos/id/29/900/1400',
+  'https://picsum.photos/id/15/1600/1000',
+  'https://picsum.photos/id/28/1600/1000',
+  'https://picsum.photos/id/64/900/1400'
+]
 
 /**
  * Returns a photo for the gallery demo pages. The photos repeat when the number exceeds their count.

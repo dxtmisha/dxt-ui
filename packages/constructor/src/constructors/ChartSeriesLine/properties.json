@@ -8,6 +8,12 @@
   "labelOffset": {
     "_type": "var"
   },
+  "dashArray": {
+    "_type": "var"
+  },
+  "dotArray": {
+    "_type": "var"
+  },
   "#svg": {},
   "#gradient": {},
   "#gradientStopStart": {},
@@ -22,13 +28,13 @@
   "#point": {},
   "#labels": {},
   "#label": {},
-  "~variant": {
-    "~default": {},
-    "~muted": {},
-    "~ghost": {},
-    "~subtle": {},
-    "~solid": {},
-    "_default": "default"
+  "~areaStyle": {
+    "~none": {},
+    "~gradient": {},
+    "~soft": {},
+    "~tinted": {},
+    "~filled": {},
+    "_default": "gradient"
   },
   "~lineSize": {
     "~sm": {},
@@ -47,6 +53,9 @@
   "~curve": {
     "~smooth": {},
     "~linear": {},
+    "~step": {},
+    "~stepBefore": {},
+    "~stepAfter": {},
     "_default": "smooth"
   }
 }

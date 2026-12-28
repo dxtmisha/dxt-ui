@@ -103,7 +103,6 @@ export class ChartTooltipDesign<
               key: `${entry.name}-${index}`,
               class: [
                 itemClass,
-                entry.variant && itemClass ? `${itemClass}--variant--${entry.variant}` : undefined,
                 this.item.getPaletteClasses(entry.palette)
               ]
             },

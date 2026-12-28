@@ -1,9 +1,6 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinChartSeriesLine {
-  @include ui.initByCustom('lineShow', unset);
-  @include ui.initByCustom('pointShow', unset);
-
   @include ui.absolute(0);
   pointer-events: none;
 
@@ -33,17 +30,18 @@
   }
 
   &__gradientStopStart {
+    @include ui.colorOpacity(1);
     @include ui.color('init', null, false, 'stop-color');
     stop-opacity: ui.v('??gradientStartOpacity');
   }
 
   &__gradientStopEnd {
+    @include ui.colorOpacity(1);
     @include ui.color('init', null, false, 'stop-color');
     stop-opacity: ui.v('??gradientEndOpacity');
   }
 
   &__path {
-    display: ui.v('??lineShow');
     transition: stroke ui.v('d.sys.transitionDuration.standard') ui.v('d.sys.transitionFunction.linear');
 
     @include ui.mediaPrefersReducedMotion {
@@ -70,7 +68,6 @@
   }
 
   &__point {
-    display: ui.v('??pointShow');
     transition: r ui.v('d.sys.transitionDuration.sm') ui.v('d.sys.transitionFunction.standard');
 
     @include ui.mediaPrefersReducedMotion {
@@ -115,26 +112,15 @@
   &--lineStyle {
     &--dashed {
       @include ui.subclass('path') {
-        stroke-dasharray: 6 4;
+        stroke-dasharray: ui.v('??dashArray', 6 4);
       }
     }
 
     &--dotted {
       @include ui.subclass('path') {
-        stroke-dasharray: 0.5 5;
+        stroke-dasharray: ui.v('??dotArray', 0.5 5);
         stroke-linecap: round;
       }
-    }
-  }
-
-  &--variant {
-    &--solid {
-      @include ui.initByCustom('lineShow', none);
-    }
-
-    &--subtle {
-      @include ui.initByCustom('lineShow', none);
-      @include ui.initByCustom('pointShow', none);
     }
   }
 }

@@ -1,4 +1,4 @@
-import { isRtl } from '@dxtmisha/functional-basic'
+import { isInput, isRtl } from '@dxtmisha/functional-basic'
 
 import type { GallerySelected } from './GallerySelected'
 import type { GalleryZoom } from './GalleryZoom'
@@ -34,6 +34,8 @@ export class GalleryControl {
       || event.altKey
       || event.ctrlKey
       || event.metaKey
+      // Typing in a field placed into the caption slot keeps its keys
+      || isInput(event.target, true)
     ) {
       return
     }

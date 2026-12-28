@@ -1,0 +1,37 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartSeriesScatter` component renders Cartesian scatter and bubble data points inside `Chart` or standalone.
+
+Each point maps `(x, y)` coordinates onto the shared chart scale and optionally scales marker diameter proportionally from a `size` weight.
+
+**Key features:**
+
+- **Scatter & Bubble Modes:** Fixed marker diameter via `pointSize`, or automatic bubble scaling between `minPointSize` and `maxPointSize` when points provide `size`
+- **Marker Shapes & Styles:** Four geometric shapes (`circle`, `square`, `diamond`, `triangle`) and three styles (`filled`, `tinted`, `outlined`)
+- **Labels & Focus:** Configurable `labelVisibility` with optional `coloredLabel` and reactive `focusIndex` highlighting
+
+**Common use cases:**
+
+- Correlation and clustering plots across two numeric metrics
+- Multi-dimensional bubble charts comparing magnitude alongside X/Y coordinates
+
+<Source
+    code={`
+<template>
+  <ChartSeriesScatter
+    name="clusters"
+    label="Clusters"
+    shape="circle"
+    point-style="tinted"
+    :data="[
+      { x: 10, y: 20, size: 12 },
+      { x: 45, y: 70, size: 35 },
+      { x: 85, y: 55, size: 22 }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSeriesScatter integrates seamlessly with Chart axes, grid, legend, focus, and tooltip while also working standalone.

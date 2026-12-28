@@ -17,18 +17,30 @@
     --d1-chartSeriesBar-borderRadius: var(--d1-sys-rounded-sm);
     --d1-chartSeriesBar-floatingInset: var(--d1-ref-spacing-2px);
     --d1-chartSeriesBar-labelOffset: var(--d1-sys-spacing-x);
+    --d1-chartSeriesBar-gradientStartOpacity: var(--d1-sys-opacity-primary-high);
+    --d1-chartSeriesBar-gradientEndOpacity: var(--d1-sys-opacity-border);
+    
+    &__gradientStopStart {
+      @include ui.colorOpacity(#{1}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__gradientStopEnd {
+      @include ui.colorOpacity(#{1}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
     
     &__item {
-      @include ui.fillOpacity(#{var(--d1-ref-opacity-88)});
+      @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
       @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
       
       &--focus {
-        @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.fill('init');
+        @include ui.fillOpacity(#{1}); @include ui.fill('init');
       }
     }
     
     &__connector {
-      @include ui.fillOpacity(#{var(--d1-ref-opacity-48)});
+      @include ui.fillOpacity(#{var(--d1-sys-opacity-scrim)});
       @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
     }
     
@@ -45,24 +57,26 @@
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
       
       @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
       
       border-radius: var(--d1-sys-rounded-sm);
     }
     
-    &--variant {
-      &--subtle {
+    &--barStyle {
+      &--tinted {
         & .d1-chartSeriesBar__item {
-          @include ui.fillOpacity(#{var(--d1-ref-opacity-24)}); @include ui.fill('init');
+          @include ui.fillOpacity(#{var(--d1-sys-opacity-scrim)}); @include ui.fill('init');
           
           &--focus {
-            @include ui.fillOpacity(#{var(--d1-ref-opacity-64)}); @include ui.fill('init');
+            @include ui.fillOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.fill('init');
           }
         }
       }
     }
     
-    &.d1-chartSeriesBar--coloredLabel {
+    &--coloredLabel {
       & .d1-chartSeriesBar__label {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
         @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       }
     }

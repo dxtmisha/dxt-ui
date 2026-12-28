@@ -17,6 +17,7 @@ import { D1ChartLegend } from '../ChartLegend'
 import { D1ChartReferenceLine } from '../ChartReferenceLine'
 import { D1ChartSeriesBar } from '../ChartSeriesBar'
 import { D1ChartSeriesLine } from '../ChartSeriesLine'
+import { D1ChartSeriesScatter } from '../ChartSeriesScatter'
 import { D1ChartTooltip } from '../ChartTooltip'
 
 import { defaults, type ChartProps, propsValues } from './props'
@@ -59,6 +60,7 @@ const design = new ChartDesign(
       chartReferenceLine: D1ChartReferenceLine,
       chartSeriesBar: D1ChartSeriesBar,
       chartSeriesLine: D1ChartSeriesLine,
+      chartSeriesScatter: D1ChartSeriesScatter,
       chartTooltip: D1ChartTooltip
     }
   }

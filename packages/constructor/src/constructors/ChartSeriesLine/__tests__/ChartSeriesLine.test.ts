@@ -58,9 +58,18 @@ describe('ChartSeriesLine (Integration)', () => {
     await nextTick()
 
     expect(host.querySelectorAll('linearGradient')).toHaveLength(2)
+    expect(host.querySelector('.d1-chartSeriesLine__path')).not.toBeNull()
+    expect(host.querySelector('.d1-chartSeriesLine__area')).not.toBeNull()
     expect(host.querySelectorAll('circle')).toHaveLength(3)
     expect(host.querySelectorAll('.d1-chartSeriesLine__point--focus')).toHaveLength(1)
     expect(host.querySelectorAll('[data-chart-label="true"]')).toHaveLength(3)
+
+    props.showLine = false
+    props.areaStyle = 'none'
+    await nextTick()
+    expect(host.querySelector('.d1-chartSeriesLine__path')).toBeNull()
+    expect(host.querySelector('.d1-chartSeriesLine__area')).toBeNull()
+    expect(host.querySelectorAll('circle')).toHaveLength(3)
 
     props.data = []
     await nextTick()

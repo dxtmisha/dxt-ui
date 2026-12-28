@@ -1,0 +1,46 @@
+{
+  "main": "{d.chartSeriesScatter}",
+  "labelOffset": "{sys.spacing.x}",
+  "strokeWidth": "2",
+  "focusScale": "1.35",
+  "#marker": {
+    "palette-fill": "{sys.palette.primary}",
+    "fill-opacity": "{sys.opacity.primary.high}",
+    "stroke": "{sys.palette.surface}",
+    "stroke-opacity": "1"
+  },
+  "#label": {
+    "link|font": "{font.labelSmall}",
+    "padding-x": "{sys.spacing.x}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "border-radius": "{sys.rounded.sm}"
+  },
+  "~pointStyle": {
+    "~tinted": {
+      "#marker": {
+        "palette-fill": "{sys.palette.primary}",
+        "fill-opacity": "{sys.opacity.overlay}",
+        "palette-stroke": "{sys.palette.primary}",
+        "stroke-opacity": "{sys.opacity.primary.high}"
+      }
+    },
+    "~outlined": {
+      "#marker": {
+        "fill": "{sys.palette.surface}",
+        "fill-opacity": "1",
+        "palette-stroke": "{sys.palette.primary}",
+        "stroke-opacity": "{sys.opacity.primary.high}"
+      }
+    }
+  },
+  "~coloredLabel": {
+    "#label": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "@@palette": "{palette}"
+}

@@ -26,6 +26,9 @@ const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
     'd1-chartBarSimple': true,
+    [`d1-chartBarSimple--orientation--${props.orientation}`]: inArray(propsValues.orientation, props.orientation),
+    [`d1-chartBarSimple--adaptive--${props.adaptive}`]: inArray(propsValues.adaptive, props.adaptive),
+    [`d1-chartBarSimple--container--${props.container}`]: inArray(propsValues.container, props.container),
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }

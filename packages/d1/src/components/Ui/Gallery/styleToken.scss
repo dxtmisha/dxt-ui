@@ -53,4 +53,11 @@
 
   // Here are the user styles
   // Здесь пользовательские стили
+
+  // The buttons have no backing, the shadow keeps their icons visible over light images
+  & {
+    &__actions {
+      filter: drop-shadow(0 0 2px rgb(var(--d1-ref-palette-black-950))) drop-shadow(0 0 4px rgb(var(--d1-ref-palette-black-950)));
+    }
+  }
 }

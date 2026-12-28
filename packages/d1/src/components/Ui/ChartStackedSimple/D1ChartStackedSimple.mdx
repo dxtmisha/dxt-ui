@@ -1,0 +1,40 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChartStackedSimple from './D1ChartStackedSimple.stories'
+import {ChartStackedSimpleWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChartStackedSimple}/>
+<StorybookMain
+    name={ChartStackedSimpleWikiStorybook.getName()}
+    description={ChartStackedSimpleWikiStorybook.getDescription()}
+    story={ChartStackedSimple.ChartStackedSimple}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChartStackedSimple'} type={'chartStackedSimple'}/>
+
+<StorybookDescriptions componentName={'ChartStackedSimple'} type={'sizesAndOptions'}/>
+<Canvas of={ChartStackedSimple.ChartStackedSimpleSizesAndOptions}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'ChartStackedSimple'} type={'event.select'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

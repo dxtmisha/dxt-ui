@@ -39,11 +39,17 @@
 @forward "../constructors/Chart/style";
 @forward "../constructors/ChartAxis/style";
 @forward "../constructors/ChartBarSimple/style";
+@forward "../constructors/ChartBulletSimple/style";
+@forward "../constructors/ChartFunnelSimple/style";
 @forward "../constructors/ChartGrid/style";
 @forward "../constructors/ChartLegend/style";
+@forward "../constructors/ChartPie/style";
 @forward "../constructors/ChartReferenceLine/style";
 @forward "../constructors/ChartSeriesBar/style";
 @forward "../constructors/ChartSeriesLine/style";
+@forward "../constructors/ChartSeriesScatter/style";
+@forward "../constructors/ChartSparkline/style";
+@forward "../constructors/ChartStackedSimple/style";
 @forward "../constructors/ChartTooltip/style";
 @forward "../constructors/Checkbox/style";
 @forward "../constructors/Chip/style";

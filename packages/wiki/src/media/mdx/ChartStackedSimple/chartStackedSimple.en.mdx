@@ -1,0 +1,34 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartStackedSimple` component renders a lightweight HTML/flex 100% stacked proportional breakdown bar with a synchronized interactive legend.
+
+It mirrors the breakdown bar pattern used for language shares, disk storage allocation, and status distributions while integrating adaptive layout rules, empty states, and skeleton loading.
+
+**Key features:**
+
+- **100% Proportional Breakdown:** Automatically normalizes positive values into percentage widths across a single segmented bar
+- **Interactive Legend & Selection:** Hovering, focusing, or clicking a segment or legend item highlights the entry and emits `select`
+- **Adaptive, Empty & Skeleton Ready:** Size presets (`sm`, `md`, `lg`), `adaptive` / `container` compact modes, localized `textNoData`, and `isSkeleton` support
+
+**Common use cases:**
+
+- Repository language breakdown or storage usage bars
+- Ticket status and budget distribution summaries in dashboards
+
+<Source
+    code={`
+<template>
+  <ChartStackedSimple
+    aria-label="Storage breakdown"
+    :data="[
+      { label: 'Media', value: 54 },
+      { label: 'Documents', value: 28 },
+      { label: 'Backups', value: 18 }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartStackedSimple provides an accessible, zero-SVG proportional breakdown bar tailored for compact dashboards and KPI cards.

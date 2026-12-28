@@ -151,7 +151,9 @@ export class ChartSeriesLine extends DesignLogicAbstract<
             this.props.direction,
             this.props.palette,
             this.props.paletteGradient,
-            this.props.variant
+            this.props.areaStyle,
+            this.props.showLine,
+            this.props.curve
           ],
           () => {
             this.syncSeries()
@@ -256,7 +258,9 @@ export class ChartSeriesLine extends DesignLogicAbstract<
       palette: this.props.palette,
       paletteGradient: this.props.paletteGradient,
       attrs: {
-        variant: this.props.variant
+        areaStyle: this.props.areaStyle,
+        showLine: this.props.showLine,
+        curve: this.props.curve
       }
     })
   }

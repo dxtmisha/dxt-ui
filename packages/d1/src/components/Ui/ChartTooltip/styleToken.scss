@@ -40,6 +40,7 @@
     &__point {
       @include ui.circle(#{var(--d1-sys-spacing-xs)});
       
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
     }
     

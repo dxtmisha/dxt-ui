@@ -1,3 +1,5 @@
+import { isInput } from '@dxtmisha/functional-basic'
+
 import type { ImageZoomPoint } from './basicTypes'
 import type { ImageZoomProps } from './props'
 import type { ImageZoomState } from './ImageZoomState'
@@ -41,6 +43,8 @@ export class ImageZoomControl {
       || event.altKey
       || event.ctrlKey
       || event.metaKey
+      // Typing in a field placed into the default slot keeps its keys
+      || isInput(event.target, true)
     ) {
       return
     }
@@ -92,10 +96,10 @@ export class ImageZoomControl {
    *
    * Перемещает увеличенное изображение.
    * @param delta offset change in pixels / изменение смещения в пикселях
-   * @returns true if the image is zoomed / true, если изображение увеличено
+   * @returns true if the image can be moved / true, если изображение можно перемещать
    */
   protected executePan(delta: ImageZoomPoint): boolean {
-    if (!this.state().isZoomed()) {
+    if (!this.state().isPannable()) {
       return false
     }
 

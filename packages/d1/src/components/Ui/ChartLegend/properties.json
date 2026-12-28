@@ -3,6 +3,7 @@
   "gap": "{sys.spacing.xs}",
   "padding-y": "{sys.spacing.xs}",
   "#item": {
+    "min-height": "{sys.spacing.size.sm}",
     "gap": "{sys.spacing.xs}",
     "padding-x": "{sys.spacing.xs}",
     "padding-y": "{sys.spacing.x}",
@@ -11,6 +12,13 @@
     "color-opacity": "{sys.opacity.surface.high}",
     "gradient": "var(--sys-color)",
     "gradient-opacity": "0",
+    "focus-visible": {
+      "outline": "{outline.sm}",
+      "outline-offset": "{ref.spacing.2px}"
+    },
+    "focus": {
+      "gradient-opacity": "{sys.opacity.focus}"
+    },
     "hover": {
       "gradient-opacity": "{sys.opacity.hover}"
     },
@@ -20,10 +28,10 @@
   },
   "#color": {
     "circle": "{sys.spacing.xs}",
-    "palette-background": "{sys.palette.primary}"
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}"
   },
   "#label": {
     "link|font": "{font.labelMedium}"
-  },
-  "@@palette": "{palette}"
+  }
 }

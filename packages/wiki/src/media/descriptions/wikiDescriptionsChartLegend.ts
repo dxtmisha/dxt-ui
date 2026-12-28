@@ -15,14 +15,14 @@ export const wikiDescriptionsChartLegend: StorybookComponentsDescriptionItem = {
     en: [
       'semantic list markup with native button controls',
       'explicit legend items or automatic inheritance from Chart context',
-      'per-item palette classes and variant modifiers',
+      'per-item palette classes',
       'custom item scoped slot',
       'select event emitted on click or keyboard activation'
     ],
     ru: [
       'семантический список с нативными кнопками',
       'явные элементы items или наследование из контекста Chart',
-      'классы палитры и модификаторы вариантов для каждого элемента',
+      'классы палитры для каждого элемента',
       'пользовательский слот item',
       'событие select при клике или активации с клавиатуры'
     ]
@@ -61,7 +61,7 @@ await expect(buttons?.length).toBeGreaterThan(0)
       setup: `
       const legendItems: ChartLegendItem[] = [
         { name: 'revenue', label: 'Revenue', palette: 'blue' },
-        { name: 'cost', label: 'Cost', palette: 'red', variant: 'subtle' },
+        { name: 'cost', label: 'Cost', palette: 'red' },
         { name: 'profit', label: 'Profit', palette: 'green' }
       ]
       return { legendItems }

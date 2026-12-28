@@ -45,11 +45,17 @@ import { wikiMdxCarouselPagination } from './CarouselPagination/wikiMdxCarouselP
 import { wikiMdxCarouselPaginationItem } from './CarouselPaginationItem/wikiMdxCarouselPaginationItem'
 import { wikiMdxCell } from './Cell/wikiMdxCell'
 import { wikiMdxChartAxis } from './ChartAxis/wikiMdxChartAxis'
+import { wikiMdxChartBulletSimple } from './ChartBulletSimple/wikiMdxChartBulletSimple'
+import { wikiMdxChartFunnelSimple } from './ChartFunnelSimple/wikiMdxChartFunnelSimple'
 import { wikiMdxChartGrid } from './ChartGrid/wikiMdxChartGrid'
 import { wikiMdxChartLegend } from './ChartLegend/wikiMdxChartLegend'
+import { wikiMdxChartPie } from './ChartPie/wikiMdxChartPie'
 import { wikiMdxChartReferenceLine } from './ChartReferenceLine/wikiMdxChartReferenceLine'
 import { wikiMdxChartSeriesBar } from './ChartSeriesBar/wikiMdxChartSeriesBar'
 import { wikiMdxChartSeriesLine } from './ChartSeriesLine/wikiMdxChartSeriesLine'
+import { wikiMdxChartSeriesScatter } from './ChartSeriesScatter/wikiMdxChartSeriesScatter'
+import { wikiMdxChartSparkline } from './ChartSparkline/wikiMdxChartSparkline'
+import { wikiMdxChartStackedSimple } from './ChartStackedSimple/wikiMdxChartStackedSimple'
 import { wikiMdxChartTooltip } from './ChartTooltip/wikiMdxChartTooltip'
 import { wikiMdxCheckbox } from './Checkbox/wikiMdxCheckbox'
 import { wikiMdxChip } from './Chip/wikiMdxChip'
@@ -217,11 +223,17 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxCarouselPaginationItem,
   wikiMdxCell,
   wikiMdxChartAxis,
+  wikiMdxChartBulletSimple,
+  wikiMdxChartFunnelSimple,
   wikiMdxChartGrid,
   wikiMdxChartLegend,
+  wikiMdxChartPie,
   wikiMdxChartReferenceLine,
   wikiMdxChartSeriesBar,
   wikiMdxChartSeriesLine,
+  wikiMdxChartSeriesScatter,
+  wikiMdxChartSparkline,
+  wikiMdxChartStackedSimple,
   wikiMdxChartTooltip,
   wikiMdxCheckbox,
   wikiMdxChip,

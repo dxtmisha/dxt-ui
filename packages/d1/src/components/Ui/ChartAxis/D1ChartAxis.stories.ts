@@ -97,6 +97,8 @@ export const ChartAxisDirection: Story = {
     await expect(axisY).toHaveClass('d1-chartAxis--axis--y')
     await expect(axisX?.querySelectorAll('.d1-chartAxis__item').length).toBe(5)
     await expect(axisY?.querySelectorAll('.d1-chartAxis__item').length).toBe(4)
+    await expect(axisY?.textContent).toMatch(/33[.,]3/)
+    await expect(axisY?.textContent).toMatch(/66[.,]7/)
   }
 }
 export const ChartAxisCustomItems: Story = {

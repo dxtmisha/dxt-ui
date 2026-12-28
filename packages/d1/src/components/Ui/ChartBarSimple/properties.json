@@ -1,34 +1,101 @@
 {
   "main": "{d.chartBarSimple}",
-  "height": "{ref.spacing.64}",
-  "gap": "{sys.spacing.xs}",
+  "verticalHeight": "{ref.spacing.64}",
+  "compactHeight": "{ref.spacing.32}",
+  "barSize": "{sys.spacing.sm}",
+  "compactBarSize": "{sys.spacing.xs}",
+  "itemsGap": "{sys.spacing.xs}",
+  "compactGap": "{sys.spacing.x}",
   "#item": {
-    "gap": "{sys.spacing.x}",
-    "min-height": "{sys.spacing.size.xs}"
+    "gap": "{sys.spacing.x}"
   },
   "#bar": {
     "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}",
     "border-radius": "{sys.rounded.lg}"
   },
   "#valueLabel": {
     "link|font": "{font.labelMedium}",
     "color": "{sys.palette.onSurface}",
-    "color-opacity": "{sys.opacity.surface.high}",
-    "& > span": {
-      "padding-x": "{sys.spacing.x}",
-      "background-color": "{sys.palette.surface}",
-      "border-radius": "{sys.rounded.full}"
-    }
+    "color-opacity": "{sys.opacity.surface.high}"
   },
   "#label": {
     "link|font": "{font.labelSmall}",
     "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#emptyBar": {
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.overlay}",
+    "border-radius": "{sys.rounded.lg}"
+  },
+  "#emptyLabel": {
+    "link|font": "{font.labelMedium}",
+    "padding-x": "{sys.spacing.sm}",
+    "padding-y": "{sys.spacing.x}",
+    "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.medium}",
-    "& > span": {
-      "padding-x": "{sys.spacing.x}",
-      "background-color": "{sys.palette.surface}",
-      "border-radius": "{sys.rounded.full}"
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "~orientation": {
+    "~vertical": {
+      "#item": {
+        "min-height": "{sys.spacing.size.xs}"
+      },
+      "#valueLabel": {
+        "& > span": {
+          "padding-x": "{sys.spacing.x}",
+          "background-color": "{sys.palette.surface}",
+          "background-opacity": "{sys.opacity.primary.high}",
+          "border-radius": "{sys.rounded.full}"
+        }
+      },
+      "#label": {
+        "& > span": {
+          "padding-x": "{sys.spacing.x}",
+          "background-color": "{sys.palette.surface}",
+          "background-opacity": "{sys.opacity.primary.high}",
+          "border-radius": "{sys.rounded.full}"
+        }
+      },
+      "#emptyBars": {
+        "padding-bottom": "{sys.spacing.x}",
+        "border-bottom-style": "dashed",
+        "border-bottom-width": "{sys.spacing.outline}",
+        "border-color": "{sys.palette.outline}",
+        "border-opacity": "{sys.opacity.border}"
+      }
+    },
+    "~horizontal": {
+      "itemsGap": "{sys.spacing.sm}",
+      "compactGap": "{sys.spacing.xs}",
+      "#item": {
+        "column-gap": "{sys.spacing.xs}",
+        "row-gap": "{sys.spacing.x}"
+      },
+      "#bar": {
+        "border-radius": "{sys.rounded.full}"
+      },
+      "#emptyBars": {
+        "padding-left": "{sys.spacing.x}",
+        "border-inline-start-style": "dashed",
+        "border-inline-start-width": "{sys.spacing.outline}",
+        "border-color": "{sys.palette.outline}",
+        "border-opacity": "{sys.opacity.border}"
+      },
+      "#emptyBar": {
+        "border-radius": "{sys.rounded.full}"
+      }
     }
+  },
+  "~adaptive": {
+    "_default": "compactSm"
   },
   "@@palette": "{palette}"
 }

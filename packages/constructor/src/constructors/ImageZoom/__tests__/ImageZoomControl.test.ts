@@ -9,7 +9,7 @@ import type { ImageZoomProps } from '../props'
 describe('ImageZoomControl', () => {
   const createControl = (props: ImageZoomProps = {}, zoomed = false) => {
     const state = {
-      isZoomed: vi.fn(() => zoomed),
+      isPannable: vi.fn(() => zoomed),
       zoomIn: vi.fn(),
       zoomOut: vi.fn(),
       reset: vi.fn(),
@@ -81,6 +81,19 @@ describe('ImageZoomControl', () => {
     const event = press(control, '+', init)
 
     expect(state.zoomIn).not.toHaveBeenCalled()
+    expect(event.defaultPrevented).toBe(false)
+  })
+
+  it('keeps the keys of a text field', () => {
+    const { control, state } = createControl()
+    const parent = document.createElement('div')
+    const input = parent.appendChild(document.createElement('input'))
+    const event = new KeyboardEvent('keydown', { key: '0', bubbles: true, cancelable: true })
+
+    parent.addEventListener('keydown', control.onKeydown)
+    input.dispatchEvent(event)
+
+    expect(state.reset).not.toHaveBeenCalled()
     expect(event.defaultPrevented).toBe(false)
   })
 

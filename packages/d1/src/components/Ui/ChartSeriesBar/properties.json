@@ -6,16 +6,26 @@
   "borderRadius": "{sys.rounded.sm}",
   "floatingInset": "{ref.spacing.2px}",
   "labelOffset": "{sys.spacing.x}",
+  "gradientStartOpacity": "{sys.opacity.primary.high}",
+  "gradientEndOpacity": "{sys.opacity.border}",
+  "#gradientStopStart": {
+    "palette-color": "{sys.palette.primary}",
+    "color-opacity": "1"
+  },
+  "#gradientStopEnd": {
+    "palette-color": "{sys.palette.primary}",
+    "color-opacity": "1"
+  },
   "#item": {
     "palette-fill": "{sys.palette.primary}",
-    "fill-opacity": "{ref.opacity.88}",
+    "fill-opacity": "{sys.opacity.primary.high}",
     "&--focus": {
-      "fill-opacity": "{sys.opacity.primary.high}"
+      "fill-opacity": "1"
     }
   },
   "#connector": {
     "palette-fill": "{sys.palette.primary}",
-    "fill-opacity": "{ref.opacity.48}"
+    "fill-opacity": "{sys.opacity.scrim}"
   },
   "#label": {
     "link|font": "{font.labelSmall}",
@@ -23,19 +33,21 @@
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.high}",
     "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
     "border-radius": "{sys.rounded.sm}"
   },
-  "&.??--coloredLabel": {
+  "~coloredLabel": {
     "#label": {
-      "palette-color": "{sys.palette.primary}"
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}"
     }
   },
-  "~variant": {
-    "~subtle": {
+  "~barStyle": {
+    "~tinted": {
       "#item": {
-        "fill-opacity": "{ref.opacity.24}",
+        "fill-opacity": "{sys.opacity.scrim}",
         "&--focus": {
-          "fill-opacity": "{ref.opacity.64}"
+          "fill-opacity": "{sys.opacity.surface.medium}"
         }
       }
     }

@@ -1,4 +1,10 @@
 {
+  "dashArray": {
+    "_type": "var"
+  },
+  "dotArray": {
+    "_type": "var"
+  },
   "#svg": {},
   "#line": {},
   "~lineStyle": {

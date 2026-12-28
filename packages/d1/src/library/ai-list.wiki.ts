@@ -42,11 +42,17 @@ import D1Cell from '../../src/components/Ui/Cell/D1CellAiWiki.vue'
 import D1Chart from '../../src/components/Ui/Chart/D1ChartAiWiki.vue'
 import D1ChartAxis from '../../src/components/Ui/ChartAxis/D1ChartAxisAiWiki.vue'
 import D1ChartBarSimple from '../../src/components/Ui/ChartBarSimple/D1ChartBarSimpleAiWiki.vue'
+import D1ChartBulletSimple from '../../src/components/Ui/ChartBulletSimple/D1ChartBulletSimpleAiWiki.vue'
+import D1ChartFunnelSimple from '../../src/components/Ui/ChartFunnelSimple/D1ChartFunnelSimpleAiWiki.vue'
 import D1ChartGrid from '../../src/components/Ui/ChartGrid/D1ChartGridAiWiki.vue'
 import D1ChartLegend from '../../src/components/Ui/ChartLegend/D1ChartLegendAiWiki.vue'
+import D1ChartPie from '../../src/components/Ui/ChartPie/D1ChartPieAiWiki.vue'
 import D1ChartReferenceLine from '../../src/components/Ui/ChartReferenceLine/D1ChartReferenceLineAiWiki.vue'
 import D1ChartSeriesBar from '../../src/components/Ui/ChartSeriesBar/D1ChartSeriesBarAiWiki.vue'
 import D1ChartSeriesLine from '../../src/components/Ui/ChartSeriesLine/D1ChartSeriesLineAiWiki.vue'
+import D1ChartSeriesScatter from '../../src/components/Ui/ChartSeriesScatter/D1ChartSeriesScatterAiWiki.vue'
+import D1ChartSparkline from '../../src/components/Ui/ChartSparkline/D1ChartSparklineAiWiki.vue'
+import D1ChartStackedSimple from '../../src/components/Ui/ChartStackedSimple/D1ChartStackedSimpleAiWiki.vue'
 import D1ChartTooltip from '../../src/components/Ui/ChartTooltip/D1ChartTooltipAiWiki.vue'
 import D1Checkbox from '../../src/components/Ui/Checkbox/D1CheckboxAiWiki.vue'
 import D1Chip from '../../src/components/Ui/Chip/D1ChipAiWiki.vue'
@@ -211,11 +217,17 @@ export const aiList: any[] = [
   D1Chart,
   D1ChartAxis,
   D1ChartBarSimple,
+  D1ChartBulletSimple,
+  D1ChartFunnelSimple,
   D1ChartGrid,
   D1ChartLegend,
+  D1ChartPie,
   D1ChartReferenceLine,
   D1ChartSeriesBar,
   D1ChartSeriesLine,
+  D1ChartSeriesScatter,
+  D1ChartSparkline,
+  D1ChartStackedSimple,
   D1ChartTooltip,
   D1Checkbox,
   D1Chip,

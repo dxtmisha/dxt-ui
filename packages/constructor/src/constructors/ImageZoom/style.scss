@@ -69,7 +69,7 @@
     }
   }
 
-  &--zoomed {
+  &--pannable {
     @include ui.subclass('viewport') {
       touch-action: none;
       cursor: grab;

@@ -37,6 +37,44 @@ describe('ChartBarSimple (Unit)', () => {
 
       props.showPercent = true
       expect(logic.i('data').items.value[0].formattedValue).toContain('%')
+
+      props.width = 120
+      props.orientation = 'horizontal'
+      expect(logic.i('data').items.value).toHaveLength(4)
+      expect(logic.i('data').items.value.some(item => item.isOverflow)).toBe(false)
+
+      props.maxItems = 3
+      expect(logic.i('data').items.value).toHaveLength(3)
+      expect(logic.i('data').items.value[2].isOverflow).toBe(true)
+    })
+
+    scope.stop()
+  })
+
+  it('keeps SkeletonInclude lazy until isSkeleton is enabled and resolves emptyText via TextInclude', () => {
+    const scope = effectScope()
+    const props = reactive<ChartBarSimpleProps>({
+      data: []
+    })
+
+    scope.run(() => {
+      const logic = new ChartBarSimple(props, ref<HTMLDivElement>(), new DesignName('d1.chartBarSimple'))
+
+      expect(logic.isEmpty()).toBe(true)
+      expect(logic.classes['d1-chartBarSimple--empty']).toBe(true)
+      expect(logic.emptyText).toBe('No data')
+      expect(logic.hasInstance('skeleton')).toBe(false)
+      expect(logic.getSkeletonBackgroundClass()).toBe('')
+
+      props.textNoData = 'Nothing to display'
+      expect(logic.emptyText).toBe('Nothing to display')
+
+      props.isSkeleton = true
+      expect(logic.getSkeletonBackgroundClass()).toBe('d1-skeleton__background')
+      expect(logic.getSkeletonTextClass()).toBe('d1-skeleton__text')
+      expect(logic.getSkeletonTextVariantClass()).toBe('d1-skeleton__textVariant')
+      expect(logic.getSkeletonNoneClass()).toBe('d1-skeleton__none')
+      expect(logic.hasInstance('skeleton')).toBe(true)
     })
 
     scope.stop()

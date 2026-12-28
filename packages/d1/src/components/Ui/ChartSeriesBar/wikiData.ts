@@ -5,6 +5,7 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
+  { name: 'barStyle', type: 'string', option: ['filled', 'tinted', 'gradient'] },
   { name: 'coloredLabel', type: 'boolean' },
   { name: 'data', type: 'ChartDataList' },
   { name: 'direction', type: 'string', option: ['x', 'y'] },
@@ -31,7 +32,7 @@ const propsNames: StorybookProps = [
   { name: 'stackedY', type: 'boolean' },
   { name: 'tickCountX', type: 'number' },
   { name: 'tickCountY', type: 'number' },
-  { name: 'variant', type: 'string', option: ['solid', 'subtle'] },
+  { name: 'tickRounding', type: 'number' },
   { name: 'width', type: 'number' }
   // :propsList [!] System label / Системная метка
 ]

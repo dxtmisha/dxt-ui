@@ -195,6 +195,13 @@ export class ChartDesign<
           'chartReferenceLine',
           include => include.renderItem(entry, this.props.seriesAttrs)
         )
+      } else if (entry.resolvedType === 'scatter') {
+        rendered = this.item.callInstance(
+          'chartSeriesScatter',
+          include => include.renderItem(entry, this.props.seriesAttrs, {
+            labelVisibility: this.props.labelVisibility
+          })
+        )
       } else {
         rendered = this.item.callInstance(
           'chartSeriesLine',

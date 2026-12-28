@@ -58,6 +58,14 @@ describe('ImageZoom (orchestrator)', () => {
     expect(item.classes['test-imageZoom--zoomed']).toBe(true)
   })
 
+  it('applies a minimum scale other than 1', () => {
+    const item = createItem({ minZoom: 1.5 })
+
+    expect(Object.values(item.styles)).toEqual(['1.5', '0px', '0px'])
+    expect(item.classes['test-imageZoom--zoomed']).toBe(false)
+    expect(item.classes['test-imageZoom--pannable']).toBe(true)
+  })
+
   it('passes the state and actions to the slots', () => {
     const item = createItem()
 

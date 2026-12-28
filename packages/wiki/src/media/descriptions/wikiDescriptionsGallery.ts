@@ -40,9 +40,11 @@ await expect(canvas.getByRole('button', { name: 'Open' })).toBeInTheDocument()
   `,
   import: [
     'import { ref } from \'vue\'',
-    'import { image1, image2, phone1 } from \'@dxtmisha/wiki/media\'',
     'import type { GalleryExpose, GalleryItem } from \'@dxtmisha/constructor/Gallery\'',
-    'import type { WindowEmitOptions } from \'@dxtmisha/constructor/Window\''
+    'import type { WindowEmitOptions } from \'@dxtmisha/constructor/Window\'',
+    'const image1 = \'https://picsum.photos/id/10/1600/1000\'',
+    'const image2 = \'https://picsum.photos/id/11/1600/1000\'',
+    'const phone1 = \'https://picsum.photos/id/29/900/1400\''
   ],
   stories: [
     {

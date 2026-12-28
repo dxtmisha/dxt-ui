@@ -1,0 +1,36 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChartBulletSimple from './D1ChartBulletSimple.stories'
+import {ChartBulletSimpleWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChartBulletSimple}/>
+<StorybookMain
+    name={ChartBulletSimpleWikiStorybook.getName()}
+    description={ChartBulletSimpleWikiStorybook.getDescription()}
+    story={ChartBulletSimple.ChartBulletSimple}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChartBulletSimple'} type={'chartBulletSimple'}/>
+
+<StorybookDescriptions componentName={'ChartBulletSimple'} type={'sizesAndRanges'}/>
+<Canvas of={ChartBulletSimple.ChartBulletSimpleSizesAndRanges}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

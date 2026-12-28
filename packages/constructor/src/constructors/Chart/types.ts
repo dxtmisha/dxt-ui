@@ -7,6 +7,7 @@ import type { ChartLegendComponentInclude } from '../ChartLegend'
 import type { ChartReferenceLineComponentInclude } from '../ChartReferenceLine'
 import type { ChartSeriesBarComponentInclude } from '../ChartSeriesBar'
 import type { ChartSeriesLineComponentInclude } from '../ChartSeriesLine'
+import type { ChartSeriesScatterComponentInclude } from '../ChartSeriesScatter'
 import type { ChartTooltipComponentInclude } from '../ChartTooltip'
 
 /**
@@ -20,6 +21,7 @@ export type ChartComponents = ChartAxisComponentInclude
   & ChartReferenceLineComponentInclude
   & ChartSeriesBarComponentInclude
   & ChartSeriesLineComponentInclude
+  & ChartSeriesScatterComponentInclude
   & ChartTooltipComponentInclude
 
 /**

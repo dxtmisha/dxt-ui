@@ -207,8 +207,7 @@ export class ChartFocus {
         name: entry.name,
         label: point.labelByAxis,
         seriesLabel: entry.label,
-        palette: entry.palette,
-        variant: entry.variant
+        palette: entry.palette
       })
     }
 

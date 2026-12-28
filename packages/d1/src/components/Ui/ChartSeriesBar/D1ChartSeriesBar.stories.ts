@@ -102,19 +102,19 @@ export const ChartSeriesBarDirection: Story = {
   }
 }
 export const ChartSeriesBarVariants: Story = {
-  name: 'Варианты отображения',
+  name: 'Стили заливки столбцов',
   render: () => ({
     components: { D1ChartSeriesBar },
     template: `
         
         <div class="wiki-storybook-group wiki-storybook-group--gapX3">
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">solid</div>
+            <div class="wiki-storybook-item__label">filled</div>
             <D1ChartSeriesBar
-              data-testid="bar-variant-solid"
-              variant="solid"
-              :width="280"
-              :height="180"
+              data-testid="bar-style-filled"
+              bar-style="filled"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="4"
               :min-y="0"
@@ -123,12 +123,26 @@ export const ChartSeriesBarVariants: Story = {
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">subtle</div>
+            <div class="wiki-storybook-item__label">tinted</div>
             <D1ChartSeriesBar
-              data-testid="bar-variant-subtle"
-              variant="subtle"
-              :width="280"
-              :height="180"
+              data-testid="bar-style-tinted"
+              bar-style="tinted"
+              :width="240"
+              :height="160"
+              :min-x="0"
+              :max-x="4"
+              :min-y="0"
+              :max-y="100"
+              :data="[{ x: 1, y: 40 }, { x: 2, y: 75 }, { x: 3, y: 60 }]"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
+            <div class="wiki-storybook-item__label">gradient</div>
+            <D1ChartSeriesBar
+              data-testid="bar-style-gradient"
+              bar-style="gradient"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="4"
               :min-y="0"
@@ -141,8 +155,11 @@ export const ChartSeriesBarVariants: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('[data-testid="bar-variant-solid"]')).toHaveClass('d1-chartSeriesBar--variant--solid')
-    await expect(canvasElement.querySelector('[data-testid="bar-variant-subtle"]')).toHaveClass('d1-chartSeriesBar--variant--subtle')
+    await expect(canvasElement.querySelector('[data-testid="bar-style-filled"]')).toHaveClass('d1-chartSeriesBar--barStyle--filled')
+    await expect(canvasElement.querySelector('[data-testid="bar-style-tinted"]')).toHaveClass('d1-chartSeriesBar--barStyle--tinted')
+    const gradient = canvasElement.querySelector('[data-testid="bar-style-gradient"]')
+    await expect(gradient).toHaveClass('d1-chartSeriesBar--barStyle--gradient')
+    await expect(gradient?.querySelector('linearGradient')).toBeInTheDocument()
   }
 }
 export const ChartSeriesBarConnectorsAndFloating: Story = {

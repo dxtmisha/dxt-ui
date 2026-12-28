@@ -1,37 +1,46 @@
 {
   "main": "{d.chartSeriesLine}",
-  "gradientStartOpacity": "{ref.opacity.36}",
-  "gradientEndOpacity": "{ref.opacity.4}",
+  "gradientStartOpacity": "{sys.opacity.primary.disabled}",
+  "gradientEndOpacity": "{sys.opacity.hover}",
   "labelOffset": "{sys.spacing.x}",
+  "dashArray": "6 4",
+  "dotArray": "0.5 5",
   "#gradientStopStart": {
-    "palette-color": "{sys.palette.primary}"
+    "palette-color": "{sys.palette.primary}",
+    "color-opacity": "1"
   },
   "#gradientStopEnd": {
-    "palette-color": "{sys.palette.primary}"
+    "palette-color": "{sys.palette.primary}",
+    "color-opacity": "1"
   },
   "#gradient": {
     "&--palette": {
-      "gradientStartOpacity": "{ref.opacity.100}",
-      "gradientEndOpacity": "{ref.opacity.100}"
+      "gradientStartOpacity": "1",
+      "gradientEndOpacity": "1"
     },
     "&--empty": {
-      "gradientStartOpacity": "{ref.opacity.16}",
-      "gradientEndOpacity": "{ref.opacity.0}"
+      "gradientStartOpacity": "{sys.opacity.border}",
+      "gradientEndOpacity": "0"
     }
   },
   "#path": {
-    "palette-stroke": "{sys.palette.primary}"
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}"
   },
   "#emptyBase": {
     "palette-fill": "{sys.palette.primary}",
-    "opacity": "{ref.opacity.32}"
+    "fill-opacity": "{sys.opacity.scrim}"
   },
   "#point": {
     "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}",
     "fill": "{sys.palette.surface}",
+    "fill-opacity": "1",
     "&--focus": {
       "stroke": "{sys.palette.surface}",
-      "palette-fill": "{sys.palette.primary}"
+      "stroke-opacity": "1",
+      "palette-fill": "{sys.palette.primary}",
+      "fill-opacity": "{sys.opacity.primary.high}"
     }
   },
   "#label": {
@@ -40,34 +49,32 @@
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.high}",
     "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
     "border-radius": "{sys.rounded.sm}",
     "&:first-child, &:last-child": {
       "color": "{sys.palette.onPrimary}",
       "color-opacity": "{sys.opacity.primary.high}",
-      "palette-background": "{sys.palette.primary}"
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.primary.high}"
     }
   },
   "~mutedStroke": {
     "#path": {
-      "stroke-opacity": "{ref.opacity.24}"
+      "stroke-opacity": "{sys.opacity.scrim}"
     }
   },
-  "~variant": {
-    "~muted": {
-      "gradientStartOpacity": "{ref.opacity.20}",
-      "gradientEndOpacity": "{ref.opacity.0}"
+  "~areaStyle": {
+    "~soft": {
+      "gradientStartOpacity": "{sys.opacity.border}",
+      "gradientEndOpacity": "0"
     },
-    "~solid": {
-      "gradientStartOpacity": "{ref.opacity.44}",
-      "gradientEndOpacity": "{ref.opacity.44}"
+    "~tinted": {
+      "gradientStartOpacity": "{sys.opacity.overlay}",
+      "gradientEndOpacity": "{sys.opacity.overlay}"
     },
-    "~subtle": {
-      "gradientStartOpacity": "{ref.opacity.16}",
-      "gradientEndOpacity": "{ref.opacity.16}"
-    },
-    "~ghost": {
-      "gradientStartOpacity": "{ref.opacity.8}",
-      "gradientEndOpacity": "{ref.opacity.8}"
+    "~filled": {
+      "gradientStartOpacity": "{sys.opacity.primary.disabled}",
+      "gradientEndOpacity": "{sys.opacity.primary.disabled}"
     }
   },
   "@@palette": "{palette}"

@@ -58,11 +58,17 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Chart" name="component-chart"/>
         <DemoLink label="ChartAxis" name="component-chart-axis"/>
         <DemoLink label="ChartBarSimple" name="component-chart-bar-simple"/>
+        <DemoLink label="ChartBulletSimple" name="component-chart-bullet-simple"/>
+        <DemoLink label="ChartFunnelSimple" name="component-chart-funnel-simple"/>
         <DemoLink label="ChartGrid" name="component-chart-grid"/>
         <DemoLink label="ChartLegend" name="component-chart-legend"/>
+        <DemoLink label="ChartPie" name="component-chart-pie"/>
         <DemoLink label="ChartReferenceLine" name="component-chart-reference-line"/>
         <DemoLink label="ChartSeriesBar" name="component-chart-series-bar"/>
         <DemoLink label="ChartSeriesLine" name="component-chart-series-line"/>
+        <DemoLink label="ChartSeriesScatter" name="component-chart-series-scatter"/>
+        <DemoLink label="ChartSparkline" name="component-chart-sparkline"/>
+        <DemoLink label="ChartStackedSimple" name="component-chart-stacked-simple"/>
         <DemoLink label="ChartTooltip" name="component-chart-tooltip"/>
         <DemoLink label="Checkbox" name="component-checkbox"/>
         <DemoLink label="Chip" name="component-chip"/>

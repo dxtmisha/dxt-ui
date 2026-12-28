@@ -5,6 +5,7 @@ import {
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
+import { ImageInclude } from '../Image'
 import { ImageZoom } from './ImageZoom'
 
 import {
@@ -88,6 +89,11 @@ export class ImageZoomDesign<
       return [
         h('div', { key: 'controls', class: this.classes?.value.controls }, [slot])
       ]
+    }
+
+    // There is nothing to zoom without an image or own content
+    if (!this.slots?.default && !ImageInclude.is(this.props)) {
+      return []
     }
 
     const navigation = this.item.i('navigation')

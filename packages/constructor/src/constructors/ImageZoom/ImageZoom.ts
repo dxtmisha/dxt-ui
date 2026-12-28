@@ -208,6 +208,7 @@ export class ImageZoom extends DesignLogicAbstract<
   get classes(): ConstrClassObject {
     return {
       [this.naming.getStatusClass('dragging')]: this.i('events').isDragging.value,
+      [this.naming.getStatusClass('pannable')]: this.i('state').isPannable(),
       [this.naming.getStatusClass('zoomed')]: this.i('state').isZoomed()
     }
   }
@@ -221,7 +222,8 @@ export class ImageZoom extends DesignLogicAbstract<
   get styles(): ConstrStyles {
     const state = this.i('state')
 
-    if (!state.isZoomed()) {
+    // A minimum other than 1 is a scale too, although the image is not zoomed by the user there
+    if (state.get() === 1) {
       return {}
     }
 

@@ -1,0 +1,21 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Вызывается при клике или клавиатурной активации сегмента или соответствующего пункта легенды при включённом `interactive`.
+
+**Параметры:**
+
+- `segment: ChartStackedSimpleSegment` — данные выбранного сегмента (`index`, `label`, `value`, `percent`, `formattedValue`, `percentLabel`)
+
+<Source
+    code={`
+<template>
+  <ChartStackedSimple
+    :data="items"
+    @select="onSelect"
+  />
+</template>
+  `}
+    language="html"
+/>

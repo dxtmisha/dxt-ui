@@ -308,6 +308,11 @@ export class TextInclude {
     return this.get('textNextMonth')
   }
 
+  /** No data text / Текст "нет данных" */
+  get noData(): string | undefined {
+    return this.get('textNoData')
+  }
+
   /** No events text / Текст "нет событий" */
   get noEvents(): string | undefined {
     return this.get('textNoEvents')

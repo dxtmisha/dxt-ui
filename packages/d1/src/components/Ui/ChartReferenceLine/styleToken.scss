@@ -14,6 +14,7 @@
     --d1-chartReferenceLine-angleSize: var(--d1-sys-spacing-xs);
     
     &__item {
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
       @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
       border-bottom-width: var(--d1-sys-spacing-outline);
     }
@@ -30,6 +31,7 @@
       @include ui.color(#{var(--d1-sys-palette-onPrimary)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
       
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
       border-radius: var(--d1-sys-rounded-xs);

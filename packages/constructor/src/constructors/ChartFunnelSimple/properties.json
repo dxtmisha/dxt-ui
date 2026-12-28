@@ -1,0 +1,43 @@
+{
+  "barHeight": { "_type": "var" },
+  "compactBarHeight": { "_type": "var" },
+  "itemsGap": { "_type": "var" },
+  "compactGap": { "_type": "var" },
+  "conversionDisplay": { "_type": "var" },
+  "#item": {},
+  "#header": {},
+  "#label": {},
+  "#meta": {},
+  "#value": {},
+  "#conversion": {},
+  "#track": {},
+  "#bar": {},
+  "#empty": {},
+  "#emptyBars": {},
+  "#emptyBar": {},
+  "#emptyLabel": {},
+  "~align": {
+    "~start": {},
+    "~center": {},
+    "_default": "center"
+  },
+  "~adaptive": {
+    "~full": {},
+    "~compactAlways": {
+      "barHeight": "{??compactBarHeight}",
+      "itemsGap": "{??compactGap}",
+      "conversionDisplay": "none"
+    },
+    "group|compact": {
+      "link|compact": "{??adaptive.compactAlways}",
+      "_type": "media-max-group"
+    },
+    "_default": "full"
+  },
+  "~container": {
+    "group|compact": {
+      "link|compact": "{??adaptive.compactAlways}",
+      "_type": "container-max-group"
+    }
+  }
+}

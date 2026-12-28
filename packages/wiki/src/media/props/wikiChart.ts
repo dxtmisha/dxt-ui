@@ -101,5 +101,6 @@ export const wikiChart: StorybookArgsToList = {
   'chart.stackedX': wikiChartInclude.stackedX,
   'chart.stackedY': wikiChartInclude.stackedY,
   'chart.tickCountX': wikiChartInclude.tickCountX,
-  'chart.tickCountY': wikiChartInclude.tickCountY
+  'chart.tickCountY': wikiChartInclude.tickCountY,
+  'chart.tickRounding': wikiChartInclude.tickRounding
 }

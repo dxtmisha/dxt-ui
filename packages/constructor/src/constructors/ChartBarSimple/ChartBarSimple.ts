@@ -11,6 +11,8 @@ import {
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
+import { TextInclude } from '../../classes/TextInclude'
+import { SkeletonInclude } from '../Skeleton'
 import { ChartBarSimpleData } from './ChartBarSimpleData'
 import { ChartBarSimpleSize } from './ChartBarSimpleSize'
 
@@ -24,6 +26,10 @@ export type ChartBarSimpleConstructors = {
   data: typeof ChartBarSimpleData
   /** Responsive container width tracker constructor / Конструктор отслеживания ширины контейнера */
   size: typeof ChartBarSimpleSize
+  /** Skeleton include constructor / Конструктор подключения скелетона */
+  skeleton: typeof SkeletonInclude
+  /** Localized text resolver constructor / Конструктор резолвера локализованных текстов */
+  text: typeof TextInclude
 }
 
 /**
@@ -39,6 +45,9 @@ export class ChartBarSimple extends DesignLogicAbstract<
   ChartBarSimpleProps,
   ChartBarSimpleConstructors
 > {
+  /** Placeholder bar sizes rendered in empty or skeleton state / Размеры заглушек столбцов в пустом или скелетон-состоянии */
+  static readonly EMPTY_BAR_SIZES: readonly `${number}%`[] = ['38%', '68%', '52%', '86%', '44%']
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<ChartBarSimpleConstructors> = {
     data: {
@@ -54,6 +63,18 @@ export class ChartBarSimple extends DesignLogicAbstract<
         this.props,
         this.element
       ]
+    },
+    skeleton: {
+      item: SkeletonInclude,
+      canCreate: () => SkeletonInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        this.naming
+      ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
     }
   }
 
@@ -122,13 +143,45 @@ export class ChartBarSimple extends DesignLogicAbstract<
   }
 
   /**
-   * CSS custom property name for item relative height.
+   * Dynamic classes reflecting empty state.
    *
-   * Имя пользовательского CSS-свойства для относительной высоты столбца.
+   * Динамические классы для пустого состояния.
+   * @returns class map / карта классов
+   */
+  get classes(): ConstrClassObject {
+    return {
+      [this.naming.getStatusClass('empty')]: this.isEmpty()
+    }
+  }
+
+  /**
+   * Resolved localized label displayed in the empty state.
+   *
+   * Итоговый локализованный текст пустого состояния.
+   * @returns empty state text / текст пустого состояния
+   */
+  get emptyText(): string {
+    return this.i('text').noData ?? 'No data'
+  }
+
+  /**
+   * CSS custom property name for proportional bar size (height in vertical mode, width in horizontal mode).
+   *
+   * Имя пользовательского CSS-свойства для пропорционального размера столбца (высота в вертикальном режиме, ширина в горизонтальном).
    * @returns CSS custom property name / имя пользовательского CSS-свойства
    */
-  get styleHeight(): string {
-    return this.naming.getStyle('height')
+  get styleSize(): string {
+    return this.naming.getStyle('size')
+  }
+
+  /**
+   * Checks whether the chart has no data items to render.
+   *
+   * Проверяет, отсутствуют ли данные для отображения графика.
+   * @returns true if no bars are available / true, если список элементов пуст
+   */
+  isEmpty(): boolean {
+    return this.i('data').items.value.length === 0
   }
 
   /**
@@ -140,5 +193,45 @@ export class ChartBarSimple extends DesignLogicAbstract<
    */
   getPaletteClasses(palette?: string): ConstrClassObject {
     return ChartContextInclude.getPaletteClasses(this.naming.getDesign(), palette)
+  }
+
+  /**
+   * Returns the skeleton background class when `isSkeleton` is enabled.
+   *
+   * Возвращает класс фона скелетона при включённом `isSkeleton`.
+   * @returns background skeleton class name / имя класса фона скелетона
+   */
+  getSkeletonBackgroundClass(): string {
+    return this.callInstance('skeleton', item => item.classesSkeleton.classBackground, '')
+  }
+
+  /**
+   * Returns the skeleton hide class when `isSkeleton` is enabled.
+   *
+   * Возвращает класс скрытия скелетона при включённом `isSkeleton`.
+   * @returns none skeleton class name / имя класса скрытия скелетона
+   */
+  getSkeletonNoneClass(): string {
+    return this.callInstance('skeleton', item => item.classesSkeleton.classNone, '')
+  }
+
+  /**
+   * Returns the skeleton primary text class when `isSkeleton` is enabled.
+   *
+   * Возвращает класс основного текста скелетона при включённом `isSkeleton`.
+   * @returns text skeleton class name / имя класса текста скелетона
+   */
+  getSkeletonTextClass(): string {
+    return this.callInstance('skeleton', item => item.classesSkeleton.classText, '')
+  }
+
+  /**
+   * Returns the skeleton secondary text class when `isSkeleton` is enabled.
+   *
+   * Возвращает класс вторичного текста скелетона при включённом `isSkeleton`.
+   * @returns variant text skeleton class name / имя класса вторичного текста скелетона
+   */
+  getSkeletonTextVariantClass(): string {
+    return this.callInstance('skeleton', item => item.classesSkeleton.classTextVariant, '')
   }
 }

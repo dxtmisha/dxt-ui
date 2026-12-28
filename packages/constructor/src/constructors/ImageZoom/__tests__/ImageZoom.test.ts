@@ -70,6 +70,17 @@ describe('ImageZoom (integration)', () => {
     }
   }
 
+  it('hides the buttons while there is nothing to zoom', async () => {
+    const { host, props } = mount({ image: undefined })
+
+    expect(host.querySelector('.test-imageZoom__controls')).toBeNull()
+
+    props.image = { value: 'first.jpg' }
+    await nextTick()
+
+    expect(host.querySelector('.test-imageZoom__controls')).not.toBeNull()
+  })
+
   it('zooms with the buttons and keeps the zoom through the v-model loop', async () => {
     const { root, zoomIn, zoomOut, onZoom, expose } = mount()
 

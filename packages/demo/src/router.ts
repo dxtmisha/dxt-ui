@@ -56,11 +56,17 @@ import DemoCellPage from './pages/components/DemoCellPage.vue'
 import DemoChartPage from './pages/components/DemoChartPage.vue'
 import DemoChartAxisPage from './pages/components/DemoChartAxisPage.vue'
 import DemoChartBarSimplePage from './pages/components/DemoChartBarSimplePage.vue'
+import DemoChartBulletSimplePage from './pages/components/DemoChartBulletSimplePage.vue'
+import DemoChartFunnelSimplePage from './pages/components/DemoChartFunnelSimplePage.vue'
 import DemoChartGridPage from './pages/components/DemoChartGridPage.vue'
 import DemoChartLegendPage from './pages/components/DemoChartLegendPage.vue'
+import DemoChartPiePage from './pages/components/DemoChartPiePage.vue'
 import DemoChartReferenceLinePage from './pages/components/DemoChartReferenceLinePage.vue'
 import DemoChartSeriesBarPage from './pages/components/DemoChartSeriesBarPage.vue'
 import DemoChartSeriesLinePage from './pages/components/DemoChartSeriesLinePage.vue'
+import DemoChartSeriesScatterPage from './pages/components/DemoChartSeriesScatterPage.vue'
+import DemoChartSparklinePage from './pages/components/DemoChartSparklinePage.vue'
+import DemoChartStackedSimplePage from './pages/components/DemoChartStackedSimplePage.vue'
 import DemoChartTooltipPage from './pages/components/DemoChartTooltipPage.vue'
 import DemoCheckboxPage from './pages/components/DemoCheckboxPage.vue'
 import DemoChipPage from './pages/components/DemoChipPage.vue'
@@ -426,6 +432,16 @@ export const routes: RouteRecordRaw[] = [
     component: DemoChartBarSimplePage
   },
   {
+    path: '/component-chart-bullet-simple',
+    name: 'component-chart-bullet-simple',
+    component: DemoChartBulletSimplePage
+  },
+  {
+    path: '/component-chart-funnel-simple',
+    name: 'component-chart-funnel-simple',
+    component: DemoChartFunnelSimplePage
+  },
+  {
     path: '/component-chart-grid',
     name: 'component-chart-grid',
     component: DemoChartGridPage
@@ -434,6 +450,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-chart-legend',
     name: 'component-chart-legend',
     component: DemoChartLegendPage
+  },
+  {
+    path: '/component-chart-pie',
+    name: 'component-chart-pie',
+    component: DemoChartPiePage
   },
   {
     path: '/component-chart-reference-line',
@@ -449,6 +470,21 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-chart-series-line',
     name: 'component-chart-series-line',
     component: DemoChartSeriesLinePage
+  },
+  {
+    path: '/component-chart-series-scatter',
+    name: 'component-chart-series-scatter',
+    component: DemoChartSeriesScatterPage
+  },
+  {
+    path: '/component-chart-sparkline',
+    name: 'component-chart-sparkline',
+    component: DemoChartSparklinePage
+  },
+  {
+    path: '/component-chart-stacked-simple',
+    name: 'component-chart-stacked-simple',
+    component: DemoChartStackedSimplePage
   },
   {
     path: '/component-chart-tooltip',

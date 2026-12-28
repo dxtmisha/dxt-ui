@@ -1,6 +1,52 @@
 {
+  "verticalHeight": {
+    "_type": "var"
+  },
+  "compactHeight": {
+    "_type": "var"
+  },
+  "barSize": {
+    "_type": "var"
+  },
+  "compactBarSize": {
+    "_type": "var"
+  },
+  "itemsGap": {
+    "_type": "var"
+  },
+  "compactGap": {
+    "_type": "var"
+  },
   "#item": {},
   "#valueLabel": {},
   "#bar": {},
-  "#label": {}
+  "#label": {},
+  "#empty": {},
+  "#emptyBars": {},
+  "#emptyBar": {},
+  "#emptyLabel": {},
+  "~orientation": {
+    "~vertical": {},
+    "~horizontal": {},
+    "_default": "vertical"
+  },
+  "~adaptive": {
+    "~full": {},
+    "~compactAlways": {
+      "verticalHeight": "{??compactHeight}",
+      "itemsGap": "{??compactGap}",
+      "barSize": "{??compactBarSize}",
+      "valueDisplay": "none"
+    },
+    "group|compact": {
+      "link|adaptive-compact": "{??adaptive.compactAlways}",
+      "_type": "media-max-group"
+    }
+  },
+  "container": {
+    "group|compact": {
+      "link|adaptive-compact": "{??adaptive.compactAlways}",
+      "_type": "container-max-group"
+    }
+  }
 }

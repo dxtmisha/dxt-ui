@@ -1,0 +1,45 @@
+{
+  "width": { "_type": "var" },
+  "height": { "_type": "var" },
+  "strokeWidth": { "_type": "var" },
+  "barGap": { "_type": "var" },
+  "barRadius": { "_type": "var" },
+  "pointSize": { "_type": "var" },
+  "dashArray": { "_type": "var" },
+  "dotArray": { "_type": "var" },
+  "gradientStartOpacity": { "_type": "var" },
+  "gradientEndOpacity": { "_type": "var" },
+  "#svg": {},
+  "#gradient": {},
+  "#area": {},
+  "#path": {},
+  "#bars": {},
+  "#bar": {},
+  "#point": {},
+  "#empty": {},
+  "#emptyLine": {},
+  "~variant": {
+    "line": {},
+    "area": {},
+    "bar": {},
+    "_default": "line"
+  },
+  "~curve": {
+    "smooth": {},
+    "linear": {},
+    "step": {},
+    "_default": "smooth"
+  },
+  "~lineStyle": {
+    "solid": {},
+    "dashed": {},
+    "dotted": {},
+    "_default": "solid"
+  },
+  "~size": {
+    "sm": {},
+    "md": {},
+    "lg": {},
+    "_default": "md"
+  }
+}

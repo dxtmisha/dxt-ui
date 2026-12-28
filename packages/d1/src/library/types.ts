@@ -42,11 +42,17 @@ import _D1Cell from '../components/Ui/Cell/D1Cell.vue'
 import _D1Chart from '../components/Ui/Chart/D1Chart.vue'
 import _D1ChartAxis from '../components/Ui/ChartAxis/D1ChartAxis.vue'
 import _D1ChartBarSimple from '../components/Ui/ChartBarSimple/D1ChartBarSimple.vue'
+import _D1ChartBulletSimple from '../components/Ui/ChartBulletSimple/D1ChartBulletSimple.vue'
+import _D1ChartFunnelSimple from '../components/Ui/ChartFunnelSimple/D1ChartFunnelSimple.vue'
 import _D1ChartGrid from '../components/Ui/ChartGrid/D1ChartGrid.vue'
 import _D1ChartLegend from '../components/Ui/ChartLegend/D1ChartLegend.vue'
+import _D1ChartPie from '../components/Ui/ChartPie/D1ChartPie.vue'
 import _D1ChartReferenceLine from '../components/Ui/ChartReferenceLine/D1ChartReferenceLine.vue'
 import _D1ChartSeriesBar from '../components/Ui/ChartSeriesBar/D1ChartSeriesBar.vue'
 import _D1ChartSeriesLine from '../components/Ui/ChartSeriesLine/D1ChartSeriesLine.vue'
+import _D1ChartSeriesScatter from '../components/Ui/ChartSeriesScatter/D1ChartSeriesScatter.vue'
+import _D1ChartSparkline from '../components/Ui/ChartSparkline/D1ChartSparkline.vue'
+import _D1ChartStackedSimple from '../components/Ui/ChartStackedSimple/D1ChartStackedSimple.vue'
 import _D1ChartTooltip from '../components/Ui/ChartTooltip/D1ChartTooltip.vue'
 import _D1Checkbox from '../components/Ui/Checkbox/D1Checkbox.vue'
 import _D1Chip from '../components/Ui/Chip/D1Chip.vue'
@@ -212,11 +218,17 @@ declare module '@vue/runtime-core' {
     D1Chart: typeof _D1Chart
     D1ChartAxis: typeof _D1ChartAxis
     D1ChartBarSimple: typeof _D1ChartBarSimple
+    D1ChartBulletSimple: typeof _D1ChartBulletSimple
+    D1ChartFunnelSimple: typeof _D1ChartFunnelSimple
     D1ChartGrid: typeof _D1ChartGrid
     D1ChartLegend: typeof _D1ChartLegend
+    D1ChartPie: typeof _D1ChartPie
     D1ChartReferenceLine: typeof _D1ChartReferenceLine
     D1ChartSeriesBar: typeof _D1ChartSeriesBar
     D1ChartSeriesLine: typeof _D1ChartSeriesLine
+    D1ChartSeriesScatter: typeof _D1ChartSeriesScatter
+    D1ChartSparkline: typeof _D1ChartSparkline
+    D1ChartStackedSimple: typeof _D1ChartStackedSimple
     D1ChartTooltip: typeof _D1ChartTooltip
     D1Checkbox: typeof _D1Checkbox
     D1Chip: typeof _D1Chip

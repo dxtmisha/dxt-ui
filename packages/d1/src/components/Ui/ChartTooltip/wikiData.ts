@@ -9,7 +9,6 @@ const propsNames: StorybookProps = [
   { name: 'disabled', type: 'boolean' },
   { name: 'items', type: 'readonly ChartTooltipItem[]' },
   { name: 'open', type: 'boolean' },
-  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'x', type: 'number' },
   { name: 'y', type: 'number' }
   // :propsList [!] System label / Системная метка

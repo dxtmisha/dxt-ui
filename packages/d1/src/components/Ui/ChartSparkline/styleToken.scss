@@ -1,0 +1,70 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartSparkline;
+
+@include ui.initDesignBasic('d1.chartSparkline') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartSparkline.mixinChartSparkline;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartSparkline-width: var(--d1-ref-spacing-32);
+    --d1-chartSparkline-height: var(--d1-ref-spacing-9);
+    --d1-chartSparkline-strokeWidth: 2;
+    --d1-chartSparkline-barGap: var(--d1-ref-spacing-2px);
+    --d1-chartSparkline-barRadius: var(--d1-sys-rounded-xs);
+    --d1-chartSparkline-pointSize: 2.5px;
+    --d1-chartSparkline-dashArray: 4 3;
+    --d1-chartSparkline-dotArray: 1 3;
+    --d1-chartSparkline-gradientStartOpacity: var(--d1-sys-opacity-primary-disabled);
+    --d1-chartSparkline-gradientEndOpacity: 0;
+    
+    &__gradient {
+      @include ui.colorOpacity(#{1}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__path {
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__bar {
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__point {
+      @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+      @include ui.stroke(#{var(--d1-sys-palette-surface)});
+      @include ui.strokeOpacity(#{1});
+    }
+    
+    &__emptyLine {
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-bottom-width: var(--d1-sys-spacing-outline);
+      border-bottom-style: dashed;
+    }
+    
+    &--size {
+      &--sm {
+        --d1-chartSparkline-width: var(--d1-ref-spacing-20);
+        --d1-chartSparkline-height: var(--d1-ref-spacing-6);
+      }
+      
+      &--lg {
+        --d1-chartSparkline-width: var(--d1-ref-spacing-44);
+        --d1-chartSparkline-height: var(--d1-ref-spacing-12);
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

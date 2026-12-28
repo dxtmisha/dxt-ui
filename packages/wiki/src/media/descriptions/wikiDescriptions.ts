@@ -39,11 +39,17 @@ import { wikiDescriptionsCarouselPagination } from './wikiDescriptionsCarouselPa
 import { wikiDescriptionsCarouselPaginationItem } from './wikiDescriptionsCarouselPaginationItem'
 import { wikiDescriptionsCell } from './wikiDescriptionsCell'
 import { wikiDescriptionsChartAxis } from './wikiDescriptionsChartAxis'
+import { wikiDescriptionsChartBulletSimple } from './wikiDescriptionsChartBulletSimple'
+import { wikiDescriptionsChartFunnelSimple } from './wikiDescriptionsChartFunnelSimple'
 import { wikiDescriptionsChartGrid } from './wikiDescriptionsChartGrid'
 import { wikiDescriptionsChartLegend } from './wikiDescriptionsChartLegend'
+import { wikiDescriptionsChartPie } from './wikiDescriptionsChartPie'
 import { wikiDescriptionsChartReferenceLine } from './wikiDescriptionsChartReferenceLine'
 import { wikiDescriptionsChartSeriesBar } from './wikiDescriptionsChartSeriesBar'
 import { wikiDescriptionsChartSeriesLine } from './wikiDescriptionsChartSeriesLine'
+import { wikiDescriptionsChartSeriesScatter } from './wikiDescriptionsChartSeriesScatter'
+import { wikiDescriptionsChartSparkline } from './wikiDescriptionsChartSparkline'
+import { wikiDescriptionsChartStackedSimple } from './wikiDescriptionsChartStackedSimple'
 import { wikiDescriptionsChartTooltip } from './wikiDescriptionsChartTooltip'
 import { wikiDescriptionsCheckbox } from './wikiDescriptionsCheckbox'
 import { wikiDescriptionsChip } from './wikiDescriptionsChip'
@@ -205,11 +211,17 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsCarouselPaginationItem,
   wikiDescriptionsCell,
   wikiDescriptionsChartAxis,
+  wikiDescriptionsChartBulletSimple,
+  wikiDescriptionsChartFunnelSimple,
   wikiDescriptionsChartGrid,
   wikiDescriptionsChartLegend,
+  wikiDescriptionsChartPie,
   wikiDescriptionsChartReferenceLine,
   wikiDescriptionsChartSeriesBar,
   wikiDescriptionsChartSeriesLine,
+  wikiDescriptionsChartSeriesScatter,
+  wikiDescriptionsChartSparkline,
+  wikiDescriptionsChartStackedSimple,
   wikiDescriptionsChartTooltip,
   wikiDescriptionsCheckbox,
   wikiDescriptionsChip,

@@ -4,13 +4,24 @@
   "padding": "{sys.spacing.x}",
   "size": "{sys.spacing.size.xl}",
   "#item": {
-    "border-width": "{ref.spacing.2px}",
+    "border-width": "0",
     "border-radius": "{sys.rounded.lg}",
-    "&[aria-current='true']": {
+    "&::after": {
+      "content": "''",
+      "position": "absolute",
+      "inset": "0",
+      "border-radius": "inherit",
+      "border": "{ref.spacing.2px} solid transparent",
+      "pointer-events": "none"
+    },
+    "&[aria-current='true']::after": {
       "border-color": "{sys.palette.primary}"
     },
     "focus-visible": {
       "outline": "{outline.md}"
     }
+  },
+  "#image": {
+    "border-radius": "0"
   }
 }

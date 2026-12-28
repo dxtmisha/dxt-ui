@@ -87,13 +87,20 @@ export class ChartBarSimpleData {
   )
 
   /**
-   * Maximum number of bars that fit within current container width.
+   * Maximum number of bars that fit within current container width (vertical orientation).
+   * In horizontal orientation, rows stack vertically and are limited only by `maxItems`.
    *
-   * Максимальное число столбцов, помещающихся в текущую ширину.
+   * Максимальное число столбцов, помещающихся в текущую ширину (в вертикальной ориентации).
+   * В горизонтальной ориентации строки располагаются друг под другом и ограничиваются только `maxItems`.
    * @returns maximum visible bar count / максимальное количество видимых столбцов
    */
   get allowedCount(): number {
     const totalCount = this.props.data.length
+
+    if (this.props.orientation === 'horizontal') {
+      return totalCount
+    }
+
     const containerWidth = this.size().width
     const minBarWidth = this.props.minBarWidth ?? 34
     const barGap = this.props.barGap ?? 8

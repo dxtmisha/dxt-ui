@@ -3,7 +3,8 @@
   "angleSize": "{sys.spacing.xs}",
   "#item": {
     "border-bottom-width": "{sys.spacing.outline}",
-    "palette-border": "{sys.palette.primary}"
+    "palette-border": "{sys.palette.primary}",
+    "border-opacity": "{sys.opacity.primary.high}"
   },
   "#label": {
     "link|font": "{font.labelSmall}",
@@ -11,6 +12,7 @@
     "color": "{sys.palette.onPrimary}",
     "color-opacity": "{sys.opacity.primary.high}",
     "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}",
     "border-radius": "{sys.rounded.xs}"
   },
   "@@palette": "{palette}"

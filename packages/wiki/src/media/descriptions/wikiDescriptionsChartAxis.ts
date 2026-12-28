@@ -17,6 +17,7 @@ export const wikiDescriptionsChartAxis: StorybookComponentsDescriptionItem = {
       'explicit tick items overriding context ticks via items',
       'automatic ticks and custom gridLines label rendering',
       'numeric 0 preservation and null/empty label suppression',
+      'configurable tick value rounding via tickRounding (default 0.1; 0 disables rounding)',
       'unique deduplicated keys for extreme padding or duplicate names'
     ],
     ru: [
@@ -24,6 +25,7 @@ export const wikiDescriptionsChartAxis: StorybookComponentsDescriptionItem = {
       'явные элементы делений через items поверх контекста',
       'автоматические деления и подписи пользовательских gridLines',
       'сохранение числового 0 и скрытие null/пустых подписей',
+      'настраиваемое округление значений делений через tickRounding (по умолчанию 0.1; 0 отключает округление)',
       'уникальные ключи при крайних отступах или дублирующихся именах'
     ]
   },
@@ -92,6 +94,8 @@ await expect(axisX).toHaveClass('design-component--axis--x')
 await expect(axisY).toHaveClass('design-component--axis--y')
 await expect(axisX?.querySelectorAll('.design-component__item').length).toBe(5)
 await expect(axisY?.querySelectorAll('.design-component__item').length).toBe(4)
+await expect(axisY?.textContent).toMatch(/33[.,]3/)
+await expect(axisY?.textContent).toMatch(/66[.,]7/)
       `
     },
     {
@@ -158,6 +162,7 @@ await expect(items?.[2]?.querySelector('.design-component__value')).toHaveAttrib
         'paddingTop',
         'tickCountX',
         'tickCountY',
+        'tickRounding',
         'stackedX',
         'stackedY',
         'gridLines'
@@ -270,6 +275,6 @@ await expect(dup?.querySelectorAll('.design-component__item').length).toBe(2)
   <DesignComponent v-bind="args" axis="x" :min-x="0" :max-x="100" :tick-count-x="4" style="width: 100%;"/>
 </div>
     `,
-    description: 'Decorative axis tick label layer (aria-hidden="true") for charts. Supports axis (x|y), explicit items with compact/secondary/priority labels, and scale/gridLines inheritance.'
+    description: 'Decorative axis tick label layer (aria-hidden="true") for charts. Supports axis (x|y), explicit items with compact/secondary/priority labels, tickRounding (default 0.1, 0 disables rounding), and scale/gridLines inheritance.'
   }
 }

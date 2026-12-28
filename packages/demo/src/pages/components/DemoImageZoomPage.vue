@@ -14,6 +14,12 @@ const zoom = ref(1)
 const source = ref(picture)
 const eventCount = ref(0)
 const element = ref<ImageZoomExpose>()
+const read = ref('not read')
+const updateCount = ref(0)
+
+const readState = (): void => {
+  read.value = `zoom ${element.value?.getZoom()}, zoomed ${element.value?.isZoomed()}`
+}
 
 const handleZoom = (detail: ImageZoomDetail): void => {
   eventCount.value += 1
@@ -33,6 +39,7 @@ const handleZoom = (detail: ImageZoomDetail): void => {
           alt="Landscape photo"
           data-testid="demo-zoom-basic"
           @zoom="handleZoom"
+          @update:zoom="updateCount += 1"
         />
         <DemoFlex>
           <D1Button label="Zoom 3" size="sm" secondary data-testid="demo-zoom-set" @click="zoom = 3"/>
@@ -40,7 +47,11 @@ const handleZoom = (detail: ImageZoomDetail): void => {
           <D1Button label="zoomIn()" size="sm" outline @click="element?.zoomIn()"/>
           <D1Button label="zoomOut()" size="sm" outline @click="element?.zoomOut()"/>
           <D1Button label="reset()" size="sm" outline @click="element?.reset()"/>
+          <D1Button label="setZoom(2.5)" size="sm" outline data-testid="demo-zoom-method" @click="element?.setZoom(2.5)"/>
+          <D1Button label="getZoom() / isZoomed()" size="sm" outline data-testid="demo-zoom-read" @click="readState"/>
           <DemoValue label="Zoom" :value="zoom" data-testid="demo-zoom-value"/>
+          <DemoValue label="Read" :value="read"/>
+          <DemoValue label="update:zoom events" :value="updateCount"/>
           <DemoValue label="Zoom events" :value="eventCount"/>
           <DemoValue label="Last event" :value="eventName"/>
         </DemoFlex>
@@ -69,7 +80,10 @@ const handleZoom = (detail: ImageZoomDetail): void => {
       <D1Group label="Slots: default and controls">
         <D1ImageZoom class="demo-image-zoom-page__box" aria-label="Zoomable card" data-testid="demo-zoom-slots">
           <template #default="{ zoom: scale }">
-            <div class="demo-image-zoom-page__card">Custom content, scale {{ scale }}</div>
+            <div class="demo-image-zoom-page__card">
+              Custom content, scale {{ scale }}
+              <D1Input label="Keys typed here stay in the field" data-testid="demo-zoom-input"/>
+            </div>
           </template>
           <template #controls="{ zoom: scale, zoomIn, reset }">
             <DemoFlex>
@@ -79,6 +93,40 @@ const handleZoom = (detail: ImageZoomDetail): void => {
             </DemoFlex>
           </template>
         </D1ImageZoom>
+      </D1Group>
+
+      <D1Group label="minZoom 1.5 and one-way zoom 2">
+        <D1ImageZoom class="demo-image-zoom-page__box" :image="picture" alt="Minimum 1.5" :min-zoom="1.5" data-testid="demo-zoom-min"/>
+        <D1ImageZoom class="demo-image-zoom-page__box" :image="picture" alt="Starts at 2" :zoom="2" data-testid="demo-zoom-one-way"/>
+      </D1Group>
+
+      <D1Group label="Custom texts, icons and button attributes">
+        <D1ImageZoom
+          class="demo-image-zoom-page__box"
+          :image="picture"
+          alt="Custom buttons"
+          text-zoom-area="Photo of a forest"
+          text-zoom-in="Closer"
+          text-zoom-out="Farther"
+          text-zoom-reset="Fit"
+          icon-zoom-in="add"
+          icon-zoom-out="remove"
+          icon-zoom-reset="close"
+          :button-zoom-in-attrs="{ outline: true }"
+          data-testid="demo-zoom-texts"
+        />
+      </D1Group>
+
+      <D1Group label="Broken image, no image and a small box">
+        <D1ImageZoom class="demo-image-zoom-page__box" image="/demo-broken-image.jpg" alt="Broken photo" data-testid="demo-zoom-broken"/>
+        <D1ImageZoom class="demo-image-zoom-page__box" data-testid="demo-zoom-empty"/>
+        <D1ImageZoom class="demo-image-zoom-page__small" :image="vertical" alt="Small box" data-testid="demo-zoom-small"/>
+      </D1Group>
+
+      <D1Group label="Right-to-left">
+        <div dir="rtl">
+          <D1ImageZoom class="demo-image-zoom-page__box" :image="picture" alt="Right-to-left photo" data-testid="demo-zoom-rtl"/>
+        </div>
       </D1Group>
     </D1Section>
   </D1Page>
@@ -92,8 +140,15 @@ const handleZoom = (detail: ImageZoomDetail): void => {
     height: 360px;
   }
 
+  &__small {
+    width: 180px;
+    height: 140px;
+  }
+
   &__card {
     display: flex;
+    flex-direction: column;
+    gap: 8px;
     align-items: center;
     justify-content: center;
     width: 100%;

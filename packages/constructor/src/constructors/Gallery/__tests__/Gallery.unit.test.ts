@@ -53,6 +53,10 @@ describe('Gallery (orchestrator)', () => {
     expect(item.getItem()).toBe(list[2])
   })
 
+  it('hides the counter for an empty list', () => {
+    expect(createItem({ list: [] }).getCounter()).toBeUndefined()
+  })
+
   it('shows thumbnails only for several images', () => {
     expect(createItem().isThumbnails()).toBe(true)
     expect(createItem({ showThumbnails: false }).isThumbnails()).toBe(false)

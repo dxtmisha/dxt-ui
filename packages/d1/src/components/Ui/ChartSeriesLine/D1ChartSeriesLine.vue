@@ -26,7 +26,7 @@ const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
     'd1-chartSeriesLine': true,
-    [`d1-chartSeriesLine--variant--${props.variant}`]: inArray(propsValues.variant, props.variant),
+    [`d1-chartSeriesLine--areaStyle--${props.areaStyle}`]: inArray(propsValues.areaStyle, props.areaStyle),
     [`d1-chartSeriesLine--lineSize--${props.lineSize}`]: inArray(propsValues.lineSize, props.lineSize),
     [`d1-chartSeriesLine--lineStyle--${props.lineStyle}`]: inArray(propsValues.lineStyle, props.lineStyle),
     'd1-chartSeriesLine--mutedStroke': props.mutedStroke,

@@ -66,5 +66,17 @@ describe('ChartSeriesBar (Integration)', () => {
     expect(host.querySelectorAll('.d1-chartSeriesBar__item--focus')).toHaveLength(1)
     expect(host.querySelectorAll('polygon.d1-chartSeriesBar__connector')).toHaveLength(2)
     expect(host.querySelectorAll('[data-chart-label="true"]')).toHaveLength(3)
+    expect(host.querySelector('linearGradient')).toBeNull()
+
+    props.barStyle = 'gradient'
+    await nextTick()
+    const gradient = host.querySelector('linearGradient')
+    expect(gradient).not.toBeNull()
+    expect(host.querySelector('rect.d1-chartSeriesBar__item')?.getAttribute('fill')).toBe(`url(#${gradient?.id})`)
+
+    props.barStyle = 'filled'
+    await nextTick()
+    expect(host.querySelector('linearGradient')).toBeNull()
+    expect(host.querySelector('rect.d1-chartSeriesBar__item')?.getAttribute('fill')).toBeNull()
   })
 })

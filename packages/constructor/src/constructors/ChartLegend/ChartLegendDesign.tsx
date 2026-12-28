@@ -107,10 +107,7 @@ export class ChartLegendDesign<
             'button',
             {
               type: 'button',
-              class: [
-                itemClass,
-                entry.variant && itemClass ? `${itemClass}--variant--${entry.variant}` : undefined
-              ],
+              class: itemClass,
               onClick: () => this.item.onSelect(entry)
             },
             content

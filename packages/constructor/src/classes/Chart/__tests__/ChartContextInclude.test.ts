@@ -32,6 +32,7 @@ function createMockContext(overrides: Partial<ChartContext> = {}): ChartContext 
     getGridLines: () => undefined,
     getTickListX: () => [],
     getTickListY: () => [],
+    getTickRounding: () => 0.1,
     getPointVisibility: () => 'all',
     getLabelVisibility: () => 'all',
     getDenseThreshold: () => 12,
@@ -94,18 +95,21 @@ describe('ChartContextInclude', () => {
       lineStyle?: 'solid' | 'dashed' | 'dotted'
       maxY?: number
       width?: number
+      tickRounding?: number
     }>({
       direction: undefined,
       lineStyle: undefined,
       maxY: undefined,
-      width: undefined
+      width: undefined,
+      tickRounding: undefined
     })
 
     const injected = createMockContext({
       getDirection: () => 'y',
       getGridLineStyle: () => 'dashed',
       getMaxY: () => 500,
-      getWidth: () => 300
+      getWidth: () => 300,
+      getTickRounding: () => 0.5
     })
 
     scope.run(() => {
@@ -116,16 +120,25 @@ describe('ChartContextInclude', () => {
       expect(resolver.getGridLineStyle()).toBe('dashed')
       expect(resolver.getMaxY()).toBe(500)
       expect(resolver.getWidth()).toBe(300)
+      expect(resolver.getTickRounding()).toBe(0.5)
 
       props.direction = 'x'
       props.lineStyle = 'dotted'
       props.maxY = 200
       props.width = 400
+      props.tickRounding = 0
 
       expect(resolver.getDirection()).toBe('x')
       expect(resolver.getGridLineStyle()).toBe('dotted')
       expect(resolver.getMaxY()).toBe(200)
       expect(resolver.getWidth()).toBe(200)
+      expect(resolver.getTickRounding()).toBe(0)
+
+      props.tickRounding = 1
+      expect(resolver.getTickRounding()).toBe(1)
+
+      props.tickRounding = -2
+      expect(resolver.getTickRounding()).toBe(0.1)
     })
 
     scope.stop()

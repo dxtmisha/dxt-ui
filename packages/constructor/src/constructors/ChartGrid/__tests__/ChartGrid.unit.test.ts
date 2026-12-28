@@ -37,6 +37,7 @@ function createChartContextStub(overrides: Partial<ChartContext> = {}): ChartCon
     getGridLines: () => undefined,
     getTickListX: () => [{ label: '0', value: '0%', position: 0 }],
     getTickListY: () => [{ label: '50', value: '50%', position: 50 }],
+    getTickRounding: () => 0.1,
     getPointVisibility: () => undefined,
     getLabelVisibility: () => undefined,
     getDenseThreshold: () => 12,

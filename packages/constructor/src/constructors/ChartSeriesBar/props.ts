@@ -7,7 +7,8 @@ import type {
 /** ChartSeriesBar design token properties / Свойства дизайн-токенов ChartSeriesBar */
 type ChartSeriesBarPropsToken = {
   // :type [!] System label / Системная метка
-  variant?: 'solid' | 'subtle'
+  barStyle?: 'filled' | 'tinted' | 'gradient'
+  coloredLabel?: boolean
   showConnectors?: boolean
   overlaid?: boolean
   floating?: boolean
@@ -28,8 +29,6 @@ export type ChartSeriesBarPropsBasic = ChartScalePropsInclude & {
   maxSize?: string | number
   /** Value label visibility mode / Режим отображения подписей значений */
   labelVisibility?: ChartVisibilityMode
-  /** Whether bar labels inherit series color / Окрашивать ли подписи в цвет серии */
-  coloredLabel?: boolean
   /** Focused point index override / Переопределение индекса сфокусированной точки */
   focusIndex?: number
 }
@@ -49,10 +48,10 @@ export type ChartSeriesBarProps = ChartSeriesBarPropsBasic & ChartSeriesBarProps
 export const defaultsChartSeriesBar = {
   stackedX: undefined,
   stackedY: undefined,
-  coloredLabel: true,
   ...{
     // :default [!] System label / Системная метка
-    variant: 'solid'
+    barStyle: 'filled',
+    coloredLabel: true
     // :default [!] System label / Системная метка
   }
 }

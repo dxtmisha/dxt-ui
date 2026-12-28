@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { computedByLanguage } from '@dxtmisha/functional'
-import { forEach, GeoIntl, getStepPercent } from '@dxtmisha/functional-basic'
+import { forEach, GeoIntl, getStepPercent, isNumber } from '@dxtmisha/functional-basic'
 
 import { ChartMath } from './ChartMath'
 
@@ -38,6 +38,8 @@ export type ChartScaleOptions = {
   defaultTickCountX?: number
   /** Default number of Y ticks / Количество делений по оси Y по умолчанию */
   defaultTickCountY?: number
+  /** Default rounding step for formatted axis tick values / Шаг округления отформатированных подписей делений оси по умолчанию */
+  defaultTickRounding?: number
 }
 
 /**
@@ -102,7 +104,8 @@ export class ChartScale {
       this.minX.value,
       this.maxX.value,
       this.paddingX,
-      this.paddingTop
+      this.paddingTop,
+      this.tickRounding
     ),
     []
   )
@@ -115,7 +118,8 @@ export class ChartScale {
       this.minY.value,
       this.maxY.value,
       this.paddingY,
-      this.paddingTop
+      this.paddingTop,
+      this.tickRounding
     ),
     []
   )
@@ -256,6 +260,20 @@ export class ChartScale {
     return typeof count === 'number' && Number.isFinite(count) && count > 1
       ? Math.floor(count) - 1
       : 0
+  }
+
+  /**
+   * Effective rounding step for formatted axis tick values (`0` disables rounding).
+   *
+   * Эффективный шаг округления отформатированных подписей делений оси (`0` отключает округление).
+   * @returns non-negative finite rounding step / неотрицательный конечный шаг округления
+   */
+  get tickRounding(): number {
+    const value = this.props().tickRounding ?? this.options.defaultTickRounding ?? 0.1
+
+    return isNumber(value) && Number.isFinite(value) && value >= 0
+      ? value
+      : 0.1
   }
 
   /**
@@ -466,6 +484,7 @@ export class ChartScale {
    * @param maxValue maximum scale bound / максимальная граница шкалы
    * @param padding axis padding percentage / отступ по оси в процентах
    * @param paddingTop extra top padding percentage / дополнительный верхний отступ в процентах
+   * @param tickRounding rounding step for formatted tick labels (default 0.1; 0 disables rounding) / шаг округления подписей делений (по умолчанию 0.1; 0 отключает округление)
    * @returns generated tick list / список сгенерированных делений
    */
   protected buildTickList(
@@ -474,7 +493,8 @@ export class ChartScale {
     minValue: number,
     maxValue: number,
     padding: number,
-    paddingTop: number
+    paddingTop: number,
+    tickRounding: number = 0.1
   ): ChartTickItem[] {
     if (lineCount <= 0) {
       return []
@@ -484,15 +504,20 @@ export class ChartScale {
     const ticks: ChartTickItem[] = []
     const stepPercent = ChartMath.getPaddingFactor(padding) * getStepPercent(0, lineCount)
     const stepValue = (maxValue - minValue) / lineCount
+    const maximumFractionDigits = ChartMath.getFractionDigits(tickRounding)
 
     for (let index = 0; index <= lineCount; index++) {
       const numericValue = minValue + stepValue * index
+      const roundedValue = ChartMath.roundByStep(numericValue, tickRounding)
+      const label = maximumFractionDigits !== undefined
+        ? intl.number(roundedValue, { maximumFractionDigits })
+        : intl.number(roundedValue)
       const rawPercent = axis === 'x'
         ? padding + stepPercent * index
         : 100 - ((padding - paddingTop) + stepPercent * index)
 
       ticks.push({
-        label: intl.number(numericValue),
+        label,
         value: `${rawPercent}%`,
         position: rawPercent
       })
