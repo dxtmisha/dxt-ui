@@ -352,8 +352,10 @@ const switchDynamicPayload = async (): Promise<void> => {
           <D1Chip label="Assistive" assistive icon="settings"/>
           <D1Chip data-testid="demo-chip-button-tag" label="Native Button Tag" tag="button" type="button"/>
           <D1Chip data-testid="demo-chip-link" label="Anchor Link" tag="a" href="#chip-link"/>
+          <D1Chip label="External Link (target=_blank)" tag="a" href="https://example.com" target="_blank"/>
           <D1Chip label="Router Link (String)" tag="a" to="/component-chip"/>
           <D1Chip label="Router Link (Object)" tag="a" :to="{ name: 'home' }"/>
+          <D1Chip label="Router New Tab (target=_blank)" tag="a" :to="{ name: 'home' }" target="_blank"/>
         </DemoFlex>
         <form @submit.prevent="handleFormSubmit" @reset="handleFormReset">
           <DemoFlex align="center">

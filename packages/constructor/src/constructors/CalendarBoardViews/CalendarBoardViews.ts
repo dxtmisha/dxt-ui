@@ -16,7 +16,11 @@ import { TextInclude } from '../../classes/TextInclude'
 import type { AriaList } from '../../types/ariaTypes'
 import { SegmentControlInclude } from '../SegmentControl'
 
-import type { CalendarBoardView, CalendarBoardViewsOption } from './basicTypes'
+import type {
+  CalendarBoardView,
+  CalendarBoardViewsOption,
+  CalendarBoardViewsVisibilityProps
+} from './basicTypes'
 import type { CalendarBoardViewsProps } from './props'
 import type {
   CalendarBoardViewsComponents,
@@ -26,20 +30,6 @@ import type {
 
 /** Default ordered list of views / Порядок режимов по умолчанию */
 const DEFAULT_VIEWS: readonly CalendarBoardView[] = ['day', 'week', 'month', 'year']
-
-/** Visibility flags accepted by resolveViews / Флаги видимости режимов для resolveViews */
-export type CalendarBoardViewsVisibilityProps = {
-  /** Explicit ordered list of enabled views / Явный упорядоченный список доступных режимов */
-  views?: readonly CalendarBoardView[]
-  /** Whether to include the Day view / Показывать ли режим «День» */
-  showDay?: boolean
-  /** Whether to include the Week view / Показывать ли режим «Неделя» */
-  showWeek?: boolean
-  /** Whether to include the Month view / Показывать ли режим «Месяц» */
-  showMonth?: boolean
-  /** Whether to include the Year view / Показывать ли режим «Год» */
-  showYear?: boolean
-}
 
 /** CalendarBoardViews dependency constructors type / Тип конструкторов зависимостей CalendarBoardViews */
 export type CalendarBoardViewsConstructors = {
@@ -168,6 +158,7 @@ export class CalendarBoardViews extends DesignLogicAbstract<
   readonly options = computed<readonly CalendarBoardViewsOption[]>(() => {
     const text = this.i('text')
     const disabled = Boolean(this.props.disabled)
+    const readonly = Boolean(this.props.readonly)
     const labels: Record<CalendarBoardView, string> = {
       day: text.day ?? 'Day',
       week: text.week ?? 'Week',
@@ -178,7 +169,8 @@ export class CalendarBoardViews extends DesignLogicAbstract<
     return this.views.value.map(view => ({
       label: labels[view],
       value: view,
-      disabled
+      disabled,
+      readonly
     }))
   })
 
@@ -192,7 +184,6 @@ export class CalendarBoardViews extends DesignLogicAbstract<
     return {
       ...AriaStaticInclude.role('group'),
       ...AriaStaticInclude.label(this.i('text').calendar),
-      ...AriaStaticInclude.readonly(this.i('enabled').isReadonly),
       ...this.i('enabled').aria
     }
   }

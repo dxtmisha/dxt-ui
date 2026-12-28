@@ -30,6 +30,7 @@ export * from './composables/useCmsPasswordResetForm/useCmsPasswordResetFormStep
 export * from './composables/useCmsPasswordResetForm/useCmsPasswordResetFormStepVerify'
 export * from './composables/useCmsPasswordResetForm/useCmsPasswordResetFormSubmit'
 export * from './composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
+export * from './composables/useCmsTheme'
 export * from './composables/useCmsUser'
 
 // Functions
@@ -51,9 +52,13 @@ export * from './types/cmsPasswordResetTypes'
 export * from './types/cmsPermissionTypes'
 export * from './types/cmsRoleTypes'
 export * from './types/cmsSessionTypes'
+export * from './types/cmsThemeTypes'
 export * from './types/cmsUserTypes'
 
 // Components
+export * from './components/CmsAuthenticatedWarning/index'
+export * from './components/CmsAuthorization/index'
 export * from './components/CmsAuthorizationForm/index'
 export const CmsComponentOutlet = _CmsComponentOutlet
 export * from './components/CmsPasswordResetForm/index'
+export * from './components/CmsThemeSwitch/index'

@@ -280,6 +280,14 @@ const onInspectExpose = (): void => {
             collage-bar-position="bottom"
             label="Router Navigation (to)"
           />
+          <D1CollageItem
+            data-testid="demo-collage-item-target"
+            :image="image1"
+            href="https://example.com"
+            target="_blank"
+            collage-bar-position="bottom"
+            label="External New Tab (target=_blank)"
+          />
         </div>
       </D1Group>
 

@@ -39,9 +39,9 @@ export const wikiDescriptionsCalendarBoardTimeline: StorybookComponentsDescripti
         :end-hour="args.endHour ?? 16"
         :days="args.days ?? 3"
         :events="args.events || [
-          { id: '1', label: 'Offsite Retreat', start: '2026-12-27', allDay: true },
-          { id: '2', label: 'Architecture Sync', start: '2026-12-27T09:00', end: '2026-12-27T10:30' },
-          { id: '3', label: 'Design Review', start: '2026-12-27T09:30', end: '2026-12-27T11:00' }
+          { id: '1', title: 'Offsite Retreat', start: '2026-12-27', allDay: true },
+          { id: '2', title: 'Architecture Sync', start: '2026-12-27T09:00', end: '2026-12-27T10:30' },
+          { id: '3', title: 'Design Review', start: '2026-12-27T09:30', end: '2026-12-27T11:00' }
         ]"
       />
     </div>
@@ -63,13 +63,13 @@ await expect(columns.length).toBeGreaterThanOrEqual(1)
       setup: `
       const lastEventLabel: Ref<string> = ref('none')
       const sampleEvents: CalendarBoardEventInput[] = [
-        { id: 'all-1', label: 'Release Freeze', start: '2026-12-27', allDay: true },
-        { id: 'timed-1', label: 'Core Standup', start: '2026-12-27T09:00', end: '2026-12-27T10:00' },
-        { id: 'timed-2', label: 'QA Triage', start: '2026-12-27T09:30', end: '2026-12-27T10:30' }
+        { id: 'all-1', title: 'Release Freeze', start: '2026-12-27', allDay: true },
+        { id: 'timed-1', title: 'Core Standup', start: '2026-12-27T09:00', end: '2026-12-27T10:00' },
+        { id: 'timed-2', title: 'QA Triage', start: '2026-12-27T09:30', end: '2026-12-27T10:30' }
       ]
 
       const onEventClick = (payload: CalendarBoardEventClickPayload): void => {
-        lastEventLabel.value = payload.event.label
+        lastEventLabel.value = payload.event.title
       }
 
       return { lastEventLabel, sampleEvents, onEventClick }

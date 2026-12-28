@@ -36,8 +36,6 @@ export enum CmsPasswordResetFormErrorKey {
   verify = 'cms-password_reset-error_verify',
   /** Failed to save the new password / Ошибка сохранения нового пароля */
   confirm = 'cms-password_reset-error_confirm',
-  /** Password confirmation mismatch / Несовпадение подтверждения пароля */
-  passwordMismatch = 'cms-password_reset-error_password_mismatch',
   /** Resend action is temporarily locked / Повторная отправка временно заблокирована */
   resendLocked = 'cms-password_reset-error_resend_locked'
 }

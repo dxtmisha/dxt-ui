@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'Неверный email, логин или пароль',
   'cms-auth-error_blocked': 'Ваша учётная запись заблокирована или неактивна. Обратитесь к администратору',
   'cms-auth-already_authenticated': 'Вы уже авторизованы',
+  'cms-auth-forgot_password': 'Забыли пароль?',
 
   'cms-password_reset-title': 'Сброс пароля',
   'cms-password_reset-description_request': 'Выберите канал доставки для получения ссылки или кода сброса пароля',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'Не удалось отправить инструкции по сбросу пароля. Попробуйте ещё раз',
   'cms-password_reset-error_resend_locked': 'Повторная отправка будет доступна через [time]',
   'cms-password_reset-error_verify': 'Недействительный или истёкший токен или код подтверждения',
-  'cms-password_reset-error_confirm': 'Не удалось сбросить пароль. Проверьте пароль и попробуйте ещё раз'
+  'cms-password_reset-error_confirm': 'Не удалось сбросить пароль. Проверьте пароль и попробуйте ещё раз',
+
+  'cms-theme-aria': 'Тема',
+  'cms-theme-auto': 'Авто',
+  'cms-theme-light': 'Светлая',
+  'cms-theme-dark': 'Тёмная'
 }

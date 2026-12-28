@@ -357,6 +357,8 @@ const switchExposePayload = async (): Promise<void> => {
             <D1NavigationRailItem label="Anchor Link (href)" href="#demo-rail-anchor" role="link" tabindex="0" icon="link"/>
             <D1NavigationRailItem label="Router Link (to string)" to="/component-navigation-rail-item" role="link" tabindex="0" icon="route"/>
             <D1NavigationRailItem label="Router Link (to object)" :to="{ name: 'home' }" role="link" tabindex="0" icon="home"/>
+            <D1NavigationRailItem label="External Link (target=_blank)" href="https://example.com" target="_blank" role="link" tabindex="0" icon="open_in_new"/>
+            <D1NavigationRailItem label="Router New Tab (to + target=_blank)" :to="{ name: 'home' }" target="_blank" role="link" tabindex="0" icon="open_in_new"/>
             <D1NavigationRailItem
               label="Disabled Link"
               href="#demo-disabled-link"

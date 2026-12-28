@@ -1,6 +1,7 @@
 import { ref, watch, type Ref } from 'vue'
 import { executeUseProvide } from '@dxtmisha/functional'
 
+import { useCmsPasswordResetFormChannel } from './useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormStep } from './useCmsPasswordResetFormStep'
 
 import type { CmsPasswordResetFormErrorKey } from '../../types/cmsPasswordResetFormTypes'
@@ -18,6 +19,7 @@ export interface UseCmsPasswordResetFormErrorsReturn {
 /** Internal provide/inject singleton managing the active `CmsPasswordResetForm` error code / Внутренний provide/inject-синглтон активного кода ошибки `CmsPasswordResetForm` */
 const useCmsPasswordResetFormErrorsItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormErrorsReturn => {
   const { passwordResetFormStep } = useCmsPasswordResetFormStep()
+  const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
 
   /** Active error code for the form / Активный код ошибки формы */
   const error = ref<CmsPasswordResetFormErrorKey>()
@@ -41,7 +43,7 @@ const useCmsPasswordResetFormErrorsItem = /* #__PURE__ */ executeUseProvide((): 
     error.value = undefined
   }
 
-  watch(passwordResetFormStep, clear, { flush: 'sync' })
+  watch([passwordResetFormStep, passwordResetFormChannel], clear, { flush: 'sync' })
 
   return {
     passwordResetFormError: error,

@@ -3,6 +3,7 @@ import { executeUseProvide } from '@dxtmisha/functional'
 import { GlobalServer, isArray } from '@dxtmisha/functional-basic'
 
 import { CMS_GLOBAL_DEFAULTS } from '../../functions/initCms/initCmsGlobal'
+import { useCmsPasswordReset } from '../useCmsPasswordReset'
 
 import { CmsGlobalKey } from '../../types/cmsInitTypes'
 import { CmsPasswordResetChannel } from '../../types/cmsPasswordResetTypes'
@@ -28,6 +29,13 @@ export interface UseCmsPasswordResetFormChannelReturn {
  * @returns Enabled delivery channels / Список доступных каналов доставки
  */
 function resolveAvailableChannels(): CmsPasswordResetChannel[] {
+  const isPasswordResetEnabled = GlobalServer.get<boolean>(CmsGlobalKey.passwordReset)
+    ?? CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordReset]
+
+  if (!isPasswordResetEnabled) {
+    return []
+  }
+
   const isEmailEnabled = GlobalServer.get<boolean>(CmsGlobalKey.passwordResetEmail)
     ?? CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetEmail]
   const isSmsEnabled = GlobalServer.get<boolean>(CmsGlobalKey.passwordResetSms)
@@ -69,6 +77,7 @@ function resolveChannel(
 
 /** Internal provide/inject singleton for password reset channel selection / Внутренний provide/inject-синглтон выбора канала сброса пароля */
 const useCmsPasswordResetFormChannelItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormChannelReturn => {
+  const { passwordResetLoading } = useCmsPasswordReset()
   const availableChannels = resolveAvailableChannels()
 
   /** Selected delivery channel / Выбранный канал доставки */
@@ -81,6 +90,10 @@ const useCmsPasswordResetFormChannelItem = /* #__PURE__ */ executeUseProvide(():
    * @param value Raw selection value from `segment-control` / Исходное значение выбора из `segment-control`
    */
   const updateChannel = (value: unknown): void => {
+    if (passwordResetLoading.value) {
+      return
+    }
+
     const nextChannel = resolveChannel(value, availableChannels)
 
     if (nextChannel && nextChannel !== channel.value) {

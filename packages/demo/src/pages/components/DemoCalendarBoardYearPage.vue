@@ -21,15 +21,15 @@ const isRtl = ref(false)
 const lastInteraction = ref('none')
 
 const events: readonly CalendarBoardEventInput[] = [
-  { id: 'yr-1', label: 'Q1 Kickoff', start: '2026-01-12', allDay: true },
-  { id: 'yr-2', label: 'Design Offsite', start: '2026-02-17', end: '2026-02-20', allDay: true },
-  { id: 'yr-3', label: 'Spring Release', start: '2026-03-26', allDay: true },
-  { id: 'yr-4', label: 'Mid-Year Review', start: '2026-05-14', allDay: true },
-  { id: 'yr-5', label: 'Holiday 1', start: '2026-12-25', allDay: true },
-  { id: 'yr-6', label: 'Holiday 2', start: '2026-12-25T09:00' },
-  { id: 'yr-7', label: 'Holiday 3', start: '2026-12-25T15:00' },
-  { id: 'yr-8', label: 'Year-End 1', start: '2026-12-27T10:00' },
-  { id: 'yr-9', label: 'Year-End 2', start: '2026-12-27T14:00' }
+  { id: 'yr-1', title: 'Q1 Kickoff', start: '2026-01-12', allDay: true },
+  { id: 'yr-2', title: 'Design Offsite', start: '2026-02-17', end: '2026-02-20', allDay: true },
+  { id: 'yr-3', title: 'Spring Release', start: '2026-03-26', allDay: true },
+  { id: 'yr-4', title: 'Mid-Year Review', start: '2026-05-14', allDay: true },
+  { id: 'yr-5', title: 'Holiday 1', start: '2026-12-25', allDay: true },
+  { id: 'yr-6', title: 'Holiday 2', start: '2026-12-25T09:00' },
+  { id: 'yr-7', title: 'Holiday 3', start: '2026-12-25T15:00' },
+  { id: 'yr-8', title: 'Year-End 1', start: '2026-12-27T10:00' },
+  { id: 'yr-9', title: 'Year-End 2', start: '2026-12-27T14:00' }
 ]
 
 const onMonthClick = (payload: CalendarBoardYearMonthClickPayload): void => {

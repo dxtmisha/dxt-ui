@@ -493,6 +493,7 @@ const toggleExposeSelected = async (): Promise<void> => {
             <div class="demo-carousel-pagination-item-page__label">Empty, null, undefined & link props</div>
             <div class="demo-carousel-pagination-item-page__row">
               <D1CarouselPaginationItem data-testid="demo-cpi-bnd-empty" value="" href="#slide" to="/slide"/>
+              <D1CarouselPaginationItem data-testid="demo-cpi-bnd-target" :value="1" href="https://example.com" target="_blank"/>
               <D1CarouselPaginationItem data-testid="demo-cpi-bnd-null" :value="null"/>
               <D1CarouselPaginationItem data-testid="demo-cpi-bnd-undefined"/>
             </div>

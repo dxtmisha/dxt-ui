@@ -30,6 +30,7 @@ describe('initCms', () => {
     expect(addSyncByFileSpy).toHaveBeenCalledTimes(1)
     expect(addSyncByLocationSpy).toHaveBeenCalledTimes(1)
     expect(globalAddSpy).toHaveBeenCalledWith({
+      [CmsGlobalKey.passwordReset]: true,
       [CmsGlobalKey.passwordResetEmail]: true,
       [CmsGlobalKey.passwordResetSms]: false
     })
@@ -79,6 +80,7 @@ describe('initCms', () => {
     expect(CmsApiPath.getBasePath()).toBe('/custom/cms')
     expect(CmsApiPath.getUrl('auth:login')).toBe('/custom/cms/sign-in')
     expect(globalAddSpy).toHaveBeenCalledWith({
+      [CmsGlobalKey.passwordReset]: true,
       [CmsGlobalKey.passwordResetEmail]: true,
       [CmsGlobalKey.passwordResetSms]: true
     })

@@ -77,7 +77,7 @@ const useCmsPasswordResetFormStepVerifyItem = /* #__PURE__ */ executeUseProvide(
    * Отправляет код или токен проверки для выбранного канала.
    * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
    */
-  const submitChannel = (): Promise<ApiData<CmsPasswordResetVerifyData> | undefined> => {
+  const submitChannel = (): Promise<ApiData<CmsPasswordResetVerifyData> | false | undefined> => {
     switch (passwordResetFormChannel.value) {
       case CmsPasswordResetChannel.email:
         return submitPasswordResetFormInputToken()
@@ -99,10 +99,11 @@ const useCmsPasswordResetFormStepVerifyItem = /* #__PURE__ */ executeUseProvide(
 
     const response = await submitChannel()
 
-    if (
-      response
-      && handleResponse(response)
-    ) {
+    if (response === false) {
+      return undefined
+    }
+
+    if (handleResponse(response)) {
       setPasswordResetFormStep(CmsPasswordResetFormStep.confirm)
     }
 

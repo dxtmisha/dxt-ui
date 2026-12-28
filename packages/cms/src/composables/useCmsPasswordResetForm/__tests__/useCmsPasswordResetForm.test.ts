@@ -235,6 +235,11 @@ describe('useCmsPasswordResetForm', () => {
     expect(errors.passwordResetFormError.value).toBe('cms-password_reset-error_resend_locked')
     expect(stepRequest.passwordResetFormStepRequestResendWait.value).toBe('00:05')
 
+    errors.clearPasswordResetFormError()
+    await stepRequest.submitPasswordResetFormStepRequest()
+    expect(mockRequestPasswordReset).toHaveBeenCalledTimes(1)
+    expect(errors.passwordResetFormError.value).toBe('cms-password_reset-error_resend_locked')
+
     vi.advanceTimersByTime(5_000)
     expect(stepRequest.passwordResetFormStepRequestResendWait.value).toBe('')
     expect(errors.passwordResetFormError.value).toBeUndefined()
@@ -393,9 +398,38 @@ describe('useCmsPasswordResetForm', () => {
 
     values.updatePasswordResetFormEmail('again@example.com')
     values.updatePasswordResetFormPhone('0901234567')
+    values.updatePasswordResetFormToken('stale-token')
+    values.updatePasswordResetFormPassword('StalePass!1')
     step.setPasswordResetFormStep(CmsPasswordResetFormStep.request)
-    expect(values.passwordResetFormEmail.value).toBe('')
-    expect(values.passwordResetFormPhone.value).toBe('')
+    expect(values.passwordResetFormEmail.value).toBe('again@example.com')
+    expect(values.passwordResetFormPhone.value).toBe('0901234567')
+    expect(values.passwordResetFormToken.value).toBe('')
+    expect(values.passwordResetFormPassword.value).toBe('')
+  })
+
+  it('clears errors on channel switch, blocks channel switch while loading, and reports network undefined failures', async () => {
+    const { channel, values, errors, step, stepRequest, stepVerify } = createFormScope()
+
+    mockRequestPasswordReset.mockResolvedValueOnce(undefined)
+    values.updatePasswordResetFormEmail('admin@example.com')
+    await stepRequest.submitPasswordResetFormStepRequest()
+    expect(errors.passwordResetFormError.value).toBe('cms-password_reset-error_request')
+
+    mockPasswordResetLoading.value = true
+    channel.updatePasswordResetFormChannel('sms')
+    expect(channel.passwordResetFormChannel.value).toBe('email')
+
+    mockPasswordResetLoading.value = false
+    channel.updatePasswordResetFormChannel('sms')
+    expect(channel.passwordResetFormChannel.value).toBe('sms')
+    expect(errors.passwordResetFormError.value).toBeUndefined()
+
+    mockVerifyPasswordReset.mockResolvedValueOnce(undefined)
+    channel.updatePasswordResetFormChannel('email')
+    step.setPasswordResetFormStep(CmsPasswordResetFormStep.verifyCode)
+    values.updatePasswordResetFormToken('network-error-token')
+    await stepVerify.submitPasswordResetFormStepVerify()
+    expect(errors.passwordResetFormError.value).toBe('cms-password_reset-error_verify')
   })
 
   it('navigates cleanly across verifySent and verifyCode branches and returns to request on prev', () => {

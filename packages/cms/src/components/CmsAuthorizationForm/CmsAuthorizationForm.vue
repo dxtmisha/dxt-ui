@@ -3,6 +3,7 @@ import { useTranslateRef } from '@dxtmisha/functional'
 
 import { useCmsAuthForm } from '../../composables/useCmsAuthForm'
 
+import CmsAuthenticatedWarning from '../CmsAuthenticatedWarning/CmsAuthenticatedWarning.vue'
 import CmsComponentOutlet from '../CmsComponentOutlet.vue'
 
 import {
@@ -16,7 +17,7 @@ defineOptions({
 })
 
 withDefaults(defineProps<CmsAuthorizationFormProps>(), CmsAuthorizationFormDefaults)
-defineEmits<CmsAuthorizationFormEmits>()
+const emit = defineEmits<CmsAuthorizationFormEmits>()
 
 /** Reactive translations for default form labels and error messages / Реактивные переводы подписей формы и сообщений об ошибках */
 const translate = useTranslateRef([
@@ -27,7 +28,7 @@ const translate = useTranslateRef([
   'cms-auth-submit',
   'cms-auth-error',
   'cms-auth-error_blocked',
-  'cms-auth-already_authenticated'
+  'cms-auth-forgot_password'
 ] as const)
 
 const {
@@ -37,22 +38,28 @@ const {
   authFormErrorKey,
   authFormLoading,
   isAuthFormAuthenticated,
+  isAuthFormPasswordResetAvailable,
   updateAuthFormIdentifier,
   updateAuthFormPassword,
   submitAuthForm
 } = useCmsAuthForm()
+
+/**
+ * Emits the password recovery event when no sign-in request is running.
+ *
+ * Генерирует событие перехода к восстановлению пароля, если запрос входа не выполняется.
+ */
+const onPasswordReset = (): void => {
+  if (!authFormLoading.value && isAuthFormPasswordResetAvailable) {
+    emit('password-reset')
+  }
+}
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <CmsAuthenticatedWarning
     v-if="isAuthFormAuthenticated"
-    name="alert-warning"
     class="cms-authorization-form__warning"
-    role="status"
-    aria-live="polite"
-    :props="{
-      label: translate['cms-auth-already_authenticated']
-    }"
   />
   <CmsComponentOutlet
     v-else
@@ -63,6 +70,7 @@ const {
   >
     <CmsComponentOutlet
       name="section"
+      class="cms-authorization-form__section"
       :props="{
         label: translate['cms-auth-title'],
         description: translate['cms-auth-description']
@@ -82,7 +90,6 @@ const {
             type: 'text',
             label: translate['cms-auth-identifier'],
             autocomplete: 'username',
-            required: true,
             disabled: authFormLoading
           }"
           @update:model-value="updateAuthFormIdentifier"
@@ -98,34 +105,42 @@ const {
             type: 'password',
             label: translate['cms-auth-password'],
             autocomplete: 'current-password',
-            required: true,
             disabled: authFormLoading
           }"
           @update:model-value="updateAuthFormPassword"
         />
+
+        <CmsComponentOutlet
+          v-if="authFormError"
+          name="alert-error"
+          class="cms-authorization-form__error"
+          role="alert"
+          :props="{
+            label: translate[authFormErrorKey]
+          }"
+        />
+
+        <CmsComponentOutlet
+          name="button"
+          class="cms-authorization-form__submit"
+          :props="{
+            type: 'submit',
+            label: translate['cms-auth-submit'],
+            loading: authFormLoading
+          }"
+        />
+
+        <CmsComponentOutlet
+          v-if="isAuthFormPasswordResetAvailable"
+          name="link"
+          class="cms-authorization-form__password-reset"
+          :props="{
+            label: translate['cms-auth-forgot_password'],
+            disabled: authFormLoading
+          }"
+          @click="onPasswordReset"
+        />
       </CmsComponentOutlet>
-
-      <CmsComponentOutlet
-        v-if="authFormError"
-        name="alert-error"
-        class="cms-authorization-form__error"
-        role="alert"
-        aria-live="polite"
-        :props="{
-          label: translate[authFormErrorKey]
-        }"
-      />
-
-      <CmsComponentOutlet
-        name="button"
-        class="cms-authorization-form__submit"
-        :props="{
-          type: 'submit',
-          label: translate['cms-auth-submit'],
-          loading: authFormLoading,
-          disabled: authFormLoading
-        }"
-      />
     </CmsComponentOutlet>
   </CmsComponentOutlet>
 </template>

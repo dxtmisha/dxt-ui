@@ -142,6 +142,7 @@ export class CollageBarInclude<
         descriptionId: props.descriptionId,
         to: props.to,
         href: props.href,
+        target: props.target,
         value: props.value,
         index: props.index,
         detail: props.detail

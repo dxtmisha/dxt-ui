@@ -4,6 +4,7 @@ import { CmsGlobalKey, type CmsGlobalOptions } from '../../types/cmsInitTypes'
 
 /** Default global configuration values for `@dxtmisha/cms` / Значения глобальной конфигурации `@dxtmisha/cms` по умолчанию */
 export const CMS_GLOBAL_DEFAULTS: Readonly<Record<CmsGlobalKey, boolean>> = {
+  [CmsGlobalKey.passwordReset]: true,
   [CmsGlobalKey.passwordResetEmail]: true,
   [CmsGlobalKey.passwordResetSms]: false
 }

@@ -1,0 +1,71 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks'
+import { StorybookMain } from '@dxtmisha/wiki/storybook'
+
+import * as Component from './CmsThemeSwitch.stories'
+
+<Meta of={Component}/>
+<StorybookMain
+    name={'CmsThemeSwitch'}
+    description={'CMS color theme switcher (Auto / Light / Dark)'}
+    story={Component.Component}
+/>
+
+Compact CMS color theme switcher composed strictly through `CmsComponentOutlet` (`segment-control`) and backed by `useCmsTheme`, designed to fit inside user profile menus, account popovers, and settings panels.
+
+**Key Features:**
+
+- Switches between `auto` (OS `prefers-color-scheme`), `light`, and `dark` modes
+- Persists user selection across reloads and tabs via SSR-safe `useStorageRef` (`cms-theme`)
+- Automatically toggles the `d1-dark` class on `document.documentElement` in browser runtimes
+- Renders exclusively via `CmsComponentOutlet` (`cell` + `segment-control-icon`) with zero direct UI library imports
+- Localizes all labels and `aria-label` across 16 languages via `useTranslateRef`
+
+**Typical Use Cases:**
+
+- Profile dropdown menu theme customization row
+- Admin panel top-bar settings popover
+- User account appearance preferences
+
+## Basic Usage
+
+Register `cmsComponentList` in `ComponentStorage` during application startup and place `CmsThemeSwitch` inside your profile menu or settings panel.
+
+<Source
+  code={`
+<script setup lang="ts">
+import { ComponentStorage } from '@dxtmisha/functional'
+import { CmsThemeSwitch, cmsComponentList } from '@dxtmisha/cms'
+
+ComponentStorage.addList(cmsComponentList)
+</script>
+
+<template>
+  <CmsThemeSwitch />
+</template>
+`}
+  language="html"
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `disabled` | `boolean` | `false` | Disables all theme mode options |
+
+## Events
+
+| Event | Payload | Description |
+|---|---|---|
+| `change` | `[theme: CmsTheme]` | Emitted when the user selects a new theme mode (`'auto'`, `'light'`, or `'dark'`) |
+
+## Registered UI Components
+
+- `cell` — Row layout displaying the localized theme label (`cms-theme-aria`) with the switcher in `#trailing`
+- `segment-control-icon` — Icon-only segmented control (`adaptive: 'iconAlways'`) registered in `cmsComponentAppearanceList.ts` using `brightness_auto`, `light_mode`, and `dark_mode` icons
+
+## Localization
+
+- `cms-theme-aria` — Accessible label for the theme switcher (`aria-label`)
+- `cms-theme-auto` — System/automatic theme option label
+- `cms-theme-light` — Light theme option label
+- `cms-theme-dark` — Dark theme option label

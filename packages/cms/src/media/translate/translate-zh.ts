@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': '邮箱、用户名或密码无效',
   'cms-auth-error_blocked': '您的账户已被禁用或未激活，请联系管理员',
   'cms-auth-already_authenticated': '您已登录',
+  'cms-auth-forgot_password': '忘记密码？',
 
   'cms-password_reset-title': '重置密码',
   'cms-password_reset-description_request': '选择接收密码重置链接或验证码的方式',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': '发送密码重置说明失败，请重试',
   'cms-password_reset-error_resend_locked': '[time] 后可再次发送',
   'cms-password_reset-error_verify': '重置令牌或验证码无效或已过期',
-  'cms-password_reset-error_confirm': '重置密码失败，请检查密码后重试'
+  'cms-password_reset-error_confirm': '重置密码失败，请检查密码后重试',
+
+  'cms-theme-aria': '颜色主题',
+  'cms-theme-auto': '自动',
+  'cms-theme-light': '浅色',
+  'cms-theme-dark': '深色'
 }

@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'Email, tên đăng nhập hoặc mật khẩu không hợp lệ',
   'cms-auth-error_blocked': 'Tài khoản của bạn đã bị khóa hoặc chưa được kích hoạt. Vui lòng liên hệ quản trị viên',
   'cms-auth-already_authenticated': 'Bạn đã đăng nhập rồi',
+  'cms-auth-forgot_password': 'Quên mật khẩu?',
 
   'cms-password_reset-title': 'Đặt lại mật khẩu',
   'cms-password_reset-description_request': 'Chọn kênh nhận liên kết hoặc mã đặt lại mật khẩu',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'Không thể gửi hướng dẫn đặt lại mật khẩu. Vui lòng thử lại',
   'cms-password_reset-error_resend_locked': 'Bạn có thể gửi lại sau [time]',
   'cms-password_reset-error_verify': 'Mã thông báo hoặc mã xác minh không hợp lệ hoặc đã hết hạn',
-  'cms-password_reset-error_confirm': 'Không thể đặt lại mật khẩu. Vui lòng kiểm tra lại và thử lại'
+  'cms-password_reset-error_confirm': 'Không thể đặt lại mật khẩu. Vui lòng kiểm tra lại và thử lại',
+
+  'cms-theme-aria': 'Giao diện màu sắc',
+  'cms-theme-auto': 'Tự động',
+  'cms-theme-light': 'Sáng',
+  'cms-theme-dark': 'Tối'
 }

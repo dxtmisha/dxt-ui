@@ -415,6 +415,8 @@ const checkExpose = (): void => {
             <D1ListItem label="Disabled Link (omits href)" href="#disabled-link" disabled role="link" icon="link_off"/>
             <D1ListItem label="Router Navigation (to string)" to="/component-list-item" role="link" icon="route"/>
             <D1ListItem label="Router Route Object (to)" :to="{ name: 'component-list-item' }" role="link" icon="route"/>
+            <D1ListItem label="External Link (target=_blank)" href="https://example.com" target="_blank" role="link" icon="open_in_new"/>
+            <D1ListItem label="Router New Tab (to + target=_blank)" :to="{ name: 'home' }" target="_blank" role="link" icon="open_in_new"/>
           </div>
         </DemoBox>
       </D1Group>

@@ -5,6 +5,8 @@ import type { CmsApiPathList } from './cmsApiPathTypes'
 
 /** GlobalServer keys for `@dxtmisha/cms` configuration / Ключи GlobalServer для конфигурации `@dxtmisha/cms` */
 export enum CmsGlobalKey {
+  /** Whether password reset is available / Доступно ли восстановление пароля */
+  passwordReset = 'cmsPasswordReset',
   /** Whether password reset via email is available / Доступно ли восстановление пароля через email */
   passwordResetEmail = 'cmsPasswordResetEmail',
   /** Whether password reset via SMS is available / Доступно ли восстановление пароля через SMS */
@@ -13,6 +15,8 @@ export enum CmsGlobalKey {
 
 /** Global configuration values stored in `GlobalServer` / Глобальные значения конфигурации, сохраняемые в `GlobalServer` */
 export interface CmsGlobalOptions {
+  /** Whether password reset is available (default: `true`) / Доступно ли восстановление пароля (по умолчанию: `true`) */
+  [CmsGlobalKey.passwordReset]?: boolean
   /** Whether password reset via email is available (default: `true`) / Доступно ли восстановление пароля через email (по умолчанию: `true`) */
   [CmsGlobalKey.passwordResetEmail]?: boolean
   /** Whether password reset via SMS is available (default: `false`) / Доступно ли восстановление пароля через SMS (по умолчанию: `false`) */

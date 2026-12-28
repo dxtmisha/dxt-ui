@@ -3,6 +3,7 @@ import { D1Actions } from '@dxtmisha/d1/D1Actions'
 import { D1Alert } from '@dxtmisha/d1/D1Alert'
 import { D1Block } from '@dxtmisha/d1/D1Block'
 import { D1Button } from '@dxtmisha/d1/D1Button'
+import { D1Cell } from '@dxtmisha/d1/D1Cell'
 import { D1Form } from '@dxtmisha/d1/D1Form'
 import { D1Header } from '@dxtmisha/d1/D1Header'
 import { D1Input } from '@dxtmisha/d1/D1Input'
@@ -15,6 +16,7 @@ import { D1SegmentControl } from '@dxtmisha/d1/D1SegmentControl'
 
 import { CmsAuthorizationForm } from '../../components/CmsAuthorizationForm'
 import { CmsPasswordResetForm } from '../../components/CmsPasswordResetForm'
+import { CmsThemeSwitch } from '../../components/CmsThemeSwitch'
 
 /**
  * Standard list of basic UI components for registration in `ComponentStorage`.
@@ -41,6 +43,10 @@ export const cmsComponentBasicList: ComponentStorageList = [
   {
     name: 'button',
     component: D1Button
+  },
+  {
+    name: 'cell',
+    component: D1Cell
   },
   {
     name: 'form',
@@ -81,5 +87,9 @@ export const cmsComponentBasicList: ComponentStorageList = [
   {
     name: 'segment-control',
     component: D1SegmentControl
+  },
+  {
+    name: 'theme-switch',
+    component: CmsThemeSwitch
   }
 ]

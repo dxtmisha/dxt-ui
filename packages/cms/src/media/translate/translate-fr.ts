@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'E-mail, nom d’utilisateur ou mot de passe invalide',
   'cms-auth-error_blocked': 'Votre compte est bloqué ou inactif. Veuillez contacter un administrateur',
   'cms-auth-already_authenticated': 'Vous êtes déjà connecté',
+  'cms-auth-forgot_password': 'Mot de passe oublié ?',
 
   'cms-password_reset-title': 'Réinitialiser le mot de passe',
   'cms-password_reset-description_request': 'Choisissez un canal pour recevoir un lien ou un code de réinitialisation',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'Échec de l’envoi des instructions de réinitialisation. Veuillez réessayer',
   'cms-password_reset-error_resend_locked': 'Vous pourrez renvoyer dans [time]',
   'cms-password_reset-error_verify': 'Jeton de réinitialisation ou code de vérification invalide ou expiré',
-  'cms-password_reset-error_confirm': 'Échec de la réinitialisation du mot de passe. Vérifiez votre mot de passe et réessayez'
+  'cms-password_reset-error_confirm': 'Échec de la réinitialisation du mot de passe. Vérifiez votre mot de passe et réessayez',
+
+  'cms-theme-aria': 'Thème de couleur',
+  'cms-theme-auto': 'Auto',
+  'cms-theme-light': 'Clair',
+  'cms-theme-dark': 'Sombre'
 }

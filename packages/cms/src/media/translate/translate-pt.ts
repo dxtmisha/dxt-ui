@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'E-mail, nome de usuário ou senha inválidos',
   'cms-auth-error_blocked': 'Sua conta está bloqueada ou inativa. Entre em contato com um administrador',
   'cms-auth-already_authenticated': 'Você já está conectado',
+  'cms-auth-forgot_password': 'Esqueceu a senha?',
 
   'cms-password_reset-title': 'Redefinir senha',
   'cms-password_reset-description_request': 'Escolha um canal para receber um link ou código de redefinição de senha',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'Falha ao enviar as instruções de redefinição. Tente novamente',
   'cms-password_reset-error_resend_locked': 'Você poderá enviar novamente em [time]',
   'cms-password_reset-error_verify': 'Token de redefinição ou código de verificação inválido ou expirado',
-  'cms-password_reset-error_confirm': 'Falha ao redefinir a senha. Verifique sua senha e tente novamente'
+  'cms-password_reset-error_confirm': 'Falha ao redefinir a senha. Verifique sua senha e tente novamente',
+
+  'cms-theme-aria': 'Tema de cor',
+  'cms-theme-auto': 'Auto',
+  'cms-theme-light': 'Claro',
+  'cms-theme-dark': 'Escuro'
 }

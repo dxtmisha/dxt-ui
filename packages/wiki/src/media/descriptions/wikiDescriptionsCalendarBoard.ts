@@ -38,10 +38,10 @@ export const wikiDescriptionsCalendarBoard: StorybookComponentsDescriptionItem =
       :start-hour="args.startHour ?? 8"
       :end-hour="args.endHour ?? 18"
       :events="args.events || [
-        { id: 'b1', label: 'Frontend Summit', start: '2026-12-08', end: '2026-12-10', allDay: true },
-        { id: 'b2', label: 'Weekly Planning', start: '2026-12-21T09:30', end: '2026-12-21T11:00' },
-        { id: 'b3', label: 'Release Window', start: '2026-12-24T13:00', end: '2026-12-24T15:00' },
-        { id: 'b4', label: 'Year-End Review', start: '2026-12-27T10:00', end: '2026-12-27T11:30' }
+        { id: 'b1', title: 'Frontend Summit', start: '2026-12-08', end: '2026-12-10', allDay: true },
+        { id: 'b2', title: 'Weekly Planning', start: '2026-12-21T09:30', end: '2026-12-21T11:00' },
+        { id: 'b3', title: 'Release Window', start: '2026-12-24T13:00', end: '2026-12-24T15:00' },
+        { id: 'b4', title: 'Year-End Review', start: '2026-12-27T10:00', end: '2026-12-27T11:30' }
       ]"
     />
   `,
@@ -66,7 +66,7 @@ await expect(body).toBeInTheDocument()
           view-date="2026-12-27"
           today="2026-12-27"
           :events="[
-            { id: 's1', label: 'Team Sync', start: '2026-12-27T10:00', end: '2026-12-27T11:00' }
+            { id: 's1', title: 'Team Sync', start: '2026-12-27T10:00', end: '2026-12-27T11:00' }
           ]"
         >
           <template #toolbarCenter>
@@ -94,7 +94,7 @@ await expect(canvasElement.querySelector('.test-custom-end')).toBeInTheDocument(
       const currentView: Ref<CalendarBoardView> = ref('month')
       const currentDate: Ref<string> = ref('2026-12-27')
       const sampleEvents: CalendarBoardEventInput[] = [
-        { id: 'n1', label: 'Daily Standup', start: '2026-12-27T09:00', end: '2026-12-27T09:30' }
+        { id: 'n1', title: 'Daily Standup', start: '2026-12-27T09:00', end: '2026-12-27T09:30' }
       ]
 
       const goNext = (): void => {

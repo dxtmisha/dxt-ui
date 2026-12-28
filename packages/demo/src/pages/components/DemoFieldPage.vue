@@ -765,8 +765,9 @@ const handleFormReset = (): void => {
               outlined
               label="Link Href Field"
               href="#demo-field-href-anchor"
+              target="_blank"
               is-value
-              helper-message="Provides href binding via EventClickInclude"
+              helper-message="Provides href and target bindings via EventClickInclude"
             >
               <template #default="{ binds }">
                 <input v-bind="binds" value="Linked field" readonly/>

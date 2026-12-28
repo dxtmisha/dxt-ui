@@ -184,6 +184,7 @@ const resetPlayground = (): void => {
             :href="selectedTag === 'a' ? '#calendar-event-demo' : undefined"
             time="09:30 – 11:00"
             label="Architecture Sync & Review"
+            description="Conference Room 4B · Q4 Planning"
             aria-label="Architecture Sync and Review from 09:30 to 11:00"
             @click="onPlaygroundClick"
           />
@@ -212,7 +213,7 @@ const resetPlayground = (): void => {
           <D1CalendarEvent all-day icon="flight" label="Winter Offsite Retreat" palette="orange" @click="onNamedEventClick('All-Day Banner')"/>
         </DemoBox>
         <DemoBox label="Timeline Card">
-          <D1CalendarEvent card time="14:00 – 15:30" label="UI Architecture Review" palette="teal" @click="onNamedEventClick('Timeline Card')"/>
+          <D1CalendarEvent card time="14:00 – 15:30" label="UI Architecture Review" description="Room 4B · Design System" palette="teal" @click="onNamedEventClick('Timeline Card')"/>
         </DemoBox>
         <DemoBox label="Compact">
           <D1CalendarEvent compact time="16:00" label="Quick Standup" palette="violet" @click="onNamedEventClick('Compact')"/>
@@ -288,9 +289,12 @@ const resetPlayground = (): void => {
 
     <D1Section label="Custom Slot, Tags & Narrow Truncation">
       <div class="demo-calendar-event__grid">
-        <DemoBox label="Custom #default slot">
-          <D1CalendarEvent time="15:00" palette="rose" @click="onNamedEventClick('Custom slot')">
+        <DemoBox label="Custom #default & #description slots">
+          <D1CalendarEvent card time="15:00" palette="rose" @click="onNamedEventClick('Custom slot')">
             <strong>Live</strong>&nbsp;<span>Release Checklist</span>
+            <template #description>
+              <span>Room 2A · Streaming</span>
+            </template>
           </D1CalendarEvent>
         </DemoBox>
         <DemoBox label="Tag <div />">

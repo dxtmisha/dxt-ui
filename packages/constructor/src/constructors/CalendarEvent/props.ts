@@ -1,4 +1,7 @@
+import type { AriaLabelPropsInclude } from '../../types/ariaTypes'
+import type { DescriptionProps } from '../../types/descriptionTypes'
 import type { EnabledProps } from '../../types/enabledTypes'
+import type { LabelProps } from '../../types/labelTypes'
 import type { IconPropsBasic, IconPropsInclude } from '../Icon'
 import type { RipplePropsInclude } from '../Ripple'
 import type { CalendarEventTag } from './basicTypes'
@@ -24,18 +27,17 @@ type CalendarEventPropsToken = {
  */
 export type CalendarEventPropsBasic<
   Icon extends IconPropsBasic = IconPropsBasic
-> = EnabledProps
+> = AriaLabelPropsInclude
+  & DescriptionProps
+  & EnabledProps
   & IconPropsInclude<Icon>
+  & LabelProps
   & RipplePropsInclude
   & {
-    /** Visible event title text / Отображаемый заголовок события */
-    label?: string
     /** Optional formatted time label (e.g. '09:30' or '09:30 – 10:30') / Необязательная отформатированная подпись времени */
     time?: string
     /** Displays a leading color dot when no icon is provided / Отображает цветную точку-индикатор при отсутствии иконки */
     dot?: boolean
-    /** Optional accessible label overriding visible text / Необязательная доступная подпись для скринридеров */
-    ariaLabel?: string
     /** Root HTML element tag / Корневой HTML-тег */
     tag?: CalendarEventTag
   }
@@ -54,7 +56,7 @@ export type CalendarEventProps = CalendarEventPropsBasic & CalendarEventPropsTok
  */
 export const defaultsCalendarEvent = {
   dot: true,
-  tag: 'button' as CalendarEventTag,
+  tag: 'button' as const,
   ...{
     // :default [!] System label / Системная метка
     // :default [!] System label / Системная метка

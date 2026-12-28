@@ -40,9 +40,9 @@ export const CalendarBoardWeek: Story = {
         :start-hour="args.startHour ?? 8"
         :end-hour="args.endHour ?? 16"
         :events="args.events || [
-          { id: 'w1', label: 'Winter Offsite', start: '2026-12-21', end: '2026-12-22', allDay: true },
-          { id: 'w2', label: 'Weekly Planning', start: '2026-12-21T09:30', end: '2026-12-21T11:00' },
-          { id: 'w3', label: 'Release Window', start: '2026-12-24T13:00', end: '2026-12-24T15:00' }
+          { id: 'w1', title: 'Winter Offsite', start: '2026-12-21', end: '2026-12-22', allDay: true },
+          { id: 'w2', title: 'Weekly Planning', start: '2026-12-21T09:30', end: '2026-12-21T11:00' },
+          { id: 'w3', title: 'Release Window', start: '2026-12-24T13:00', end: '2026-12-24T15:00' }
         ]"
       />
     </div>
@@ -70,8 +70,8 @@ export const CalendarBoardWeekTestSevenColumns: Story = {
             :start-hour="8"
             :end-hour="14"
             :events="[
-              { id: 'span-1', label: 'Sprint Week', start: '2026-12-21', end: '2026-12-23', allDay: true },
-              { id: 'meet-1', label: 'Core Sync', start: '2026-12-23T10:00', end: '2026-12-23T11:00' }
+              { id: 'span-1', title: 'Sprint Week', start: '2026-12-21', end: '2026-12-23', allDay: true },
+              { id: 'meet-1', title: 'Core Sync', start: '2026-12-23T10:00', end: '2026-12-23T11:00' }
             ]"
           />
         </div>

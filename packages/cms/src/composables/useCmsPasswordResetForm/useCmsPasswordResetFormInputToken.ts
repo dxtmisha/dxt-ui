@@ -13,7 +13,7 @@ import {
 /** Return contract for `useCmsPasswordResetFormInputToken` / Возвращаемый контракт `useCmsPasswordResetFormInputToken` */
 export interface UseCmsPasswordResetFormInputTokenReturn {
   /** Validates and verifies the email reset token / Проверяет и отправляет токен сброса email */
-  submitPasswordResetFormInputToken(): Promise<ApiData<CmsPasswordResetVerifyData> | undefined>
+  submitPasswordResetFormInputToken(): Promise<ApiData<CmsPasswordResetVerifyData> | false | undefined>
 }
 
 /** Internal provide/inject singleton for the email token input / Внутренний provide/inject-синглтон поля токена email */
@@ -29,9 +29,9 @@ const useCmsPasswordResetFormInputTokenItem = /* #__PURE__ */ executeUseProvide(
    * Validates the token input and verifies the email reset token.
    *
    * Проверяет поле токена и отправляет запрос проверки email-токена.
-   * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
+   * @returns API response payload, `false` when validation fails, or `undefined` on network error / Ответ API, `false` при ошибке валидации или `undefined` при сетевом сбое
    */
-  const submit = async (): Promise<ApiData<CmsPasswordResetVerifyData> | undefined> => {
+  const submit = async (): Promise<ApiData<CmsPasswordResetVerifyData> | false | undefined> => {
     const normalizedToken = passwordResetFormToken.value.trim()
 
     if (
@@ -39,7 +39,7 @@ const useCmsPasswordResetFormInputTokenItem = /* #__PURE__ */ executeUseProvide(
       || !checkPasswordResetFormElementValidity(CmsPasswordResetFormField.token)
     ) {
       focusPasswordResetFormElement(CmsPasswordResetFormField.token)
-      return undefined
+      return false
     }
 
     return await verifyPasswordReset({

@@ -35,6 +35,11 @@
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.medium}"
   },
+  "#description": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
   "~allDay": {
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.overlay}",
@@ -42,6 +47,10 @@
     "color-opacity": "{sys.opacity.primary.high}",
     "font-weight": "{sys.font.weight.medium}",
     "#time": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.medium}"
+    },
+    "#description": {
       "palette-color": "{sys.palette.primary}",
       "color-opacity": "{sys.opacity.primary.medium}"
     }
@@ -64,6 +73,10 @@
     "#time": {
       "palette-color": "{sys.palette.primary}",
       "color-opacity": "{sys.opacity.primary.medium}"
+    },
+    "#description": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.medium}"
     }
   },
   "~compact": {
@@ -82,6 +95,10 @@
       "color": "{sys.palette.onPrimary}"
     },
     "#time": {
+      "color": "{sys.palette.onPrimary}",
+      "color-opacity": "{sys.opacity.primary.medium}"
+    },
+    "#description": {
       "color": "{sys.palette.onPrimary}",
       "color-opacity": "{sys.opacity.primary.medium}"
     }

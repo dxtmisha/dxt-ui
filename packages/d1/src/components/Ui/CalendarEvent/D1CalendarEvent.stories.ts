@@ -75,7 +75,7 @@ export const CalendarEventVariants: Story = {
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
             <div class="wiki-storybook-item__label">card</div>
-            <D1CalendarEvent card time="14:00 – 15:30" label="UI Architecture Review"/>
+            <D1CalendarEvent card time="14:00 – 15:30" label="UI Architecture Review" description="Room 4B · Design System"/>
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
             <div class="wiki-storybook-item__label">compact</div>
@@ -94,6 +94,7 @@ export const CalendarEventVariants: Story = {
     await expect(items[2].querySelector('.d1-calendarEvent__dot')).toBeNull()
     await expect(items[3]).toHaveClass('d1-calendarEvent--card')
     await expect(items[3].querySelector('.d1-calendarEvent__dot')).toBeNull()
+    await expect(items[3].querySelector('.d1-calendarEvent__description')).toHaveTextContent('Room 4B · Design System')
     await expect(items[4]).toHaveClass('d1-calendarEvent--compact')
   }
 }
@@ -214,6 +215,7 @@ export const CalendarEventSlotDefault: Story = {
         <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 260px;">
           <D1CalendarEvent time="15:00">
             <strong>Custom</strong>&nbsp;<em>slot content</em>
+            <template #description>Room 2A</template>
           </D1CalendarEvent>
         </div>
       
@@ -223,6 +225,7 @@ export const CalendarEventSlotDefault: Story = {
     const eventElement = canvasElement.querySelector('.d1-calendarEvent')
     await expect(eventElement?.querySelector('strong')).toHaveTextContent('Custom')
     await expect(eventElement?.querySelector('em')).toHaveTextContent('slot content')
+    await expect(eventElement?.querySelector('.d1-calendarEvent__description')).toHaveTextContent('Room 2A')
   }
 }
 export const CalendarEventTestTagsAndCombinations: Story = {

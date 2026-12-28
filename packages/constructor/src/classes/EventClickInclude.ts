@@ -1,6 +1,5 @@
 import {
   type ConstrEmit,
-  type ConstrHrefProps,
   isEnter,
   isObjectNotArray,
   isString,
@@ -12,6 +11,7 @@ import type { EnabledInclude } from './EnabledInclude'
 import type {
   EventClickEmits,
   EventClickExpose,
+  EventClickHrefProps,
   EventClickProps,
   EventClickValue
 } from '../types/eventClickTypes'
@@ -61,7 +61,7 @@ export class EventClickInclude {
    * Возвращает свойства привязки для HTML-элемента.
    * @returns object containing event and link bindings / объект, содержащий привязки событий и ссылок
    */
-  get binds(): ConstrHrefProps & {
+  get binds(): EventClickHrefProps & {
     onClick: (event: MouseEvent, options?: EventClickValue) => void
     onKeydown: (event: KeyboardEvent, options?: EventClickValue) => void
   } {
@@ -142,21 +142,32 @@ export class EventClickInclude {
    * Разрешает маршрут роутера или адрес обычной ссылки.
    * @returns computed link properties / вычисленные свойства ссылки
    */
-  get href(): ConstrHrefProps {
+  get href(): EventClickHrefProps {
     const to = this.props?.to
 
     if (
       isObjectNotArray(to)
       && 'name' in to
     ) {
-      return RouterItemRef.rawToHref(to)
+      const resolved = RouterItemRef.rawToHref(to)
+      return {
+        ...resolved,
+        ...this.getTargetBinds(Boolean(resolved.href || to))
+      }
     }
 
     if ((isString(to) && to) || (isObjectNotArray(to) && 'path' in to)) {
-      return { href: RouterItemRef.get()?.resolve(to).href ?? this.props?.href }
+      const href = RouterItemRef.get()?.resolve(to).href ?? this.props?.href
+      return {
+        href,
+        ...this.getTargetBinds(Boolean(href || to))
+      }
     }
 
-    return { href: this.props?.href }
+    return {
+      href: this.props?.href,
+      ...this.getTargetBinds(Boolean(this.props?.href))
+    }
   }
 
   /**
@@ -337,10 +348,21 @@ export class EventClickInclude {
   }
 
   /**
-   * Checks whether a modified activation of a `to` link must be left to the browser,
+   * Checks whether the configured `target` opens outside the current browsing context.
+   *
+   * Проверяет, открывается ли заданный `target` вне текущего контекста просмотра.
+   * @returns true if target is set and differs from `_self` / true, если target задан и отличается от `_self`
+   */
+  protected isExternalTarget(): boolean {
+    const target = this.props?.target
+    return isString(target) && Boolean(target) && target !== '_self'
+  }
+
+  /**
+   * Checks whether a modified or external-target activation of a `to` link must be left to the browser,
    * for example to open it in a new tab or window.
    *
-   * Проверяет, нужно ли оставить браузеру активацию ссылки с `to` с клавишей-модификатором,
+   * Проверяет, нужно ли оставить браузеру активацию ссылки с `to` с клавишей-модификатором или внешним `target`,
    * например чтобы открыть её в новой вкладке или окне.
    * @param event mouse or keyboard event object / объект события мыши или клавиатуры
    * @returns true if the browser must handle the navigation / true, если переход должен выполнить браузер
@@ -349,12 +371,38 @@ export class EventClickInclude {
     if (
       this.props?.to
       && this.isEnabled()
-      && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      && (
+        event.ctrlKey
+        || event.metaKey
+        || event.shiftKey
+        || event.altKey
+        || this.isExternalTarget()
+      )
     ) {
       return Boolean((event.target as HTMLElement | null)?.closest?.('a[href]'))
     }
 
     return false
+  }
+
+  /**
+   * Resolves link `target` and security `rel` bindings when a link destination is present.
+   *
+   * Вычисляет привязки `target` и безопасный `rel` при наличии адреса ссылки.
+   * @param hasLink whether the element has an active `href` or `to` destination / задан ли адрес `href` или `to`
+   * @returns target and optional rel bindings / привязки target и необязательный rel
+   */
+  protected getTargetBinds(hasLink: boolean): Pick<EventClickHrefProps, 'target' | 'rel'> {
+    const target = this.props?.target
+
+    if (!hasLink || !isString(target) || !target) {
+      return {}
+    }
+
+    return {
+      target,
+      ...(target === '_blank' ? { rel: 'noopener noreferrer' } : {})
+    }
   }
 
   /**

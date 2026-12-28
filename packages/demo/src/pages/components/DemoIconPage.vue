@@ -471,6 +471,7 @@ const handleIconLoad = (event: ImageEventData): void => {
             size="2xl"
             overlay
             href="https://example.com"
+            target="_blank"
             role="link"
             aria-label="External link"
           />

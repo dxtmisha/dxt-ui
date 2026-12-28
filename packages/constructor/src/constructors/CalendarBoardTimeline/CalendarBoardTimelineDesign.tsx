@@ -244,6 +244,7 @@ export class CalendarBoardTimelineDesign<
         undefined,
         {
           label: segment.event.title,
+          description: segment.event.description,
           time: data.formatTimeRange(segment.startMinutes, segment.endMinutes),
           card: true,
           icon: segment.event.icon,

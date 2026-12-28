@@ -91,6 +91,18 @@ const resetExposedProperties = async (): Promise<void> => {
               :to="{ name: 'home' }"
             />
             <D1BreadcrumbItem
+              data-testid="demo-crumb-target-blank"
+              label="External Docs (target=_blank)"
+              href="https://example.com"
+              target="_blank"
+            />
+            <D1BreadcrumbItem
+              data-testid="demo-crumb-to-blank"
+              label="Home New Tab (to + target=_blank)"
+              :to="{ name: 'home' }"
+              target="_blank"
+            />
+            <D1BreadcrumbItem
               data-testid="demo-crumb-action"
               label="Products (value)"
               icon="inventory_2"

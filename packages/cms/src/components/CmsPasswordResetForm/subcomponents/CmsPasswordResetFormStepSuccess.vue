@@ -31,7 +31,7 @@ const translate = useTranslateRef([
 
     <CmsComponentOutlet
       name="button-outline"
-      class="cms-password-reset-form__start-over"
+      class="cms-password-reset-form__back-success"
       :props="{
         type: 'button',
         label: translate['cms-password_reset-action_back'],

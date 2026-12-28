@@ -58,6 +58,17 @@
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
     }
     
+    &__description {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
     @include ui.hover {
       @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
     }
@@ -87,6 +98,11 @@
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
         @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       }
+      
+      & .d1-calendarEvent__description {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
     }
     
     &--card {
@@ -111,6 +127,11 @@
       }
       
       & .d1-calendarEvent__time {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+      
+      & .d1-calendarEvent__description {
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
         @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       }
@@ -142,6 +163,11 @@
       }
       
       & .d1-calendarEvent__time {
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)});
+      }
+      
+      & .d1-calendarEvent__description {
         @include ui.color(#{var(--d1-sys-palette-onPrimary)});
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)});
       }

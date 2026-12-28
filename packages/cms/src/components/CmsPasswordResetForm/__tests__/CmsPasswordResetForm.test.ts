@@ -8,6 +8,7 @@ const mockRequestPasswordReset = vi.fn()
 const mockVerifyPasswordReset = vi.fn()
 const mockConfirmPasswordReset = vi.fn()
 const mockPasswordResetLoading = ref(false)
+const mockIsUserAuthenticated = ref(false)
 
 vi.mock('../../../composables/useCmsPasswordReset', () => ({
   useCmsPasswordReset: () => ({
@@ -18,6 +19,12 @@ vi.mock('../../../composables/useCmsPasswordReset', () => ({
     requestPasswordReset: mockRequestPasswordReset,
     verifyPasswordReset: mockVerifyPasswordReset,
     confirmPasswordReset: mockConfirmPasswordReset
+  })
+}))
+
+vi.mock('../../../composables/useCmsUser', () => ({
+  useCmsUser: () => ({
+    isUserAuthenticated: mockIsUserAuthenticated
   })
 }))
 
@@ -312,6 +319,19 @@ function registerStubComponents(): void {
           }, alertProps.label)
         }
       })
+    },
+    {
+      name: 'alert-warning',
+      component: defineComponent({
+        props: ['label', 'palette', 'role'],
+        setup(alertProps) {
+          return () => h('div', {
+            'role': alertProps.role,
+            'data-palette': alertProps.palette,
+            'class': 'test-alert-warning'
+          }, alertProps.label)
+        }
+      })
     }
   ])
 }
@@ -326,6 +346,7 @@ describe('CmsPasswordResetForm', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockPasswordResetLoading.value = false
+    mockIsUserAuthenticated.value = false
     vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
       if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
         return true
@@ -447,14 +468,14 @@ describe('CmsPasswordResetForm', () => {
     expect(host.querySelector('input[name="email"]')).not.toBeNull()
   })
 
-  it('locks resending for 30 minutes after a send', async () => {
+  it('locks resending for 30 seconds after a send', async () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] })
     mockRequestPasswordReset.mockResolvedValue({
       status: 'success',
       accepted: true,
       channel: 'sms',
       expiresInMs: 600_000,
-      resendAfterMs: 30 * 60 * 1000
+      resendAfterMs: 30 * 1000
     })
 
     const { host } = mountForm()
@@ -480,7 +501,7 @@ describe('CmsPasswordResetForm', () => {
     await flushPromises()
     expect(mockRequestPasswordReset).toHaveBeenCalledTimes(1)
 
-    vi.advanceTimersByTime(30 * 60 * 1000)
+    vi.advanceTimersByTime(30 * 1000)
     await nextTick()
     expect(resend().getAttribute('aria-disabled')).not.toBe('true')
 
@@ -619,9 +640,7 @@ describe('CmsPasswordResetForm', () => {
     await flushPromises()
 
     expect(mockConfirmPasswordReset).not.toHaveBeenCalled()
-    expect(host.querySelector('.test-alert-error')?.textContent).toBe(
-      translateEn['cms-password_reset-error_password_mismatch']
-    )
+    expect(host.querySelector('.test-alert-error')).toBeNull()
     expect(document.activeElement).toBe(confirmInput)
   })
 
@@ -711,5 +730,21 @@ describe('CmsPasswordResetForm', () => {
     const { host } = mountForm()
 
     expect(host.querySelector('form')).toBeNull()
+  })
+
+  it('hides the form and displays warning alert when user is already authenticated', async () => {
+    mockIsUserAuthenticated.value = true
+
+    const { host } = mountForm()
+    await nextTick()
+
+    expect(host.querySelector('form')).toBeNull()
+
+    const warning = host.querySelector('.test-alert-warning')
+    expect(warning).not.toBeNull()
+    expect(warning?.getAttribute('role')).toBe('status')
+    expect(warning?.getAttribute('aria-live')).toBe('polite')
+    expect(warning?.getAttribute('data-palette')).toBeNull()
+    expect(warning?.textContent).toBe(translateEn['cms-auth-already_authenticated'])
   })
 })

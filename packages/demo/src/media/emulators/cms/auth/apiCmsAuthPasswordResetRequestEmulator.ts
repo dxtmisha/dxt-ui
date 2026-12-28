@@ -9,7 +9,7 @@ import {
   type CmsPasswordResetRequestData,
   type CmsPasswordResetRequestPayload
 } from '../../../../../../cms/src/types/cmsPasswordResetTypes'
-import { createCmsError, createCmsSuccess } from '../fixtures/cmsEmulatorFixtures'
+import { createCmsError, createCmsSuccess, createCmsSuccessData } from '../fixtures/cmsEmulatorFixtures'
 
 /** Default email reset token lifetime in milliseconds (30 minutes) / Время жизни email-токена сброса по умолчанию (30 минут) */
 const EMAIL_TOKEN_TTL_MS = 1_800_000
@@ -17,7 +17,7 @@ const EMAIL_TOKEN_TTL_MS = 1_800_000
 const SMS_CODE_TTL_MS = 600_000
 
 /** Delay before the next send / Пауза до следующей отправки */
-const RESEND_COOLDOWN_MS = 30 * 60 * 1000
+const RESEND_COOLDOWN_MS = 30 * 1000
 
 /**
  * Emulator for `POST /api/cms/auth/password-reset/request` (`apiCmsAuthPasswordResetRequest`).
@@ -55,23 +55,26 @@ export const apiCmsAuthPasswordResetRequestEmulator: ApiResponseEmulatorItem = {
       }
 
       if (identifier === 'ratelimit@example.com') {
-        return createCmsError('rateLimited', 'Too many authentication attempts. Please try again later.')
+        return {
+          ...createCmsError('rateLimited', 'Too many authentication attempts. Please try again later.'),
+          retryAfterMs: RESEND_COOLDOWN_MS
+        }
       }
 
-      return createCmsSuccess<CmsPasswordResetRequestData>({
+      return createCmsSuccessData<CmsPasswordResetRequestData>({
         accepted: true,
         channel,
         expiresInMs: channel === 'email' ? EMAIL_TOKEN_TTL_MS : SMS_CODE_TTL_MS,
         resendAfterMs: RESEND_COOLDOWN_MS
       })
     },
-    emailAccepted: createCmsSuccess<CmsPasswordResetRequestData>({
+    emailAccepted: createCmsSuccessData<CmsPasswordResetRequestData>({
       accepted: true,
       channel: CmsPasswordResetChannel.email,
       expiresInMs: EMAIL_TOKEN_TTL_MS,
       resendAfterMs: RESEND_COOLDOWN_MS
     }),
-    smsAccepted: createCmsSuccess<CmsPasswordResetRequestData>({
+    smsAccepted: createCmsSuccessData<CmsPasswordResetRequestData>({
       accepted: true,
       channel: CmsPasswordResetChannel.sms,
       expiresInMs: SMS_CODE_TTL_MS,
@@ -84,7 +87,10 @@ export const apiCmsAuthPasswordResetRequestEmulator: ApiResponseEmulatorItem = {
         identifier: ['Invalid email or phone number format']
       }
     }),
-    rateLimited: createCmsError('rateLimited', 'Too many authentication attempts. Please try again later.'),
+    rateLimited: {
+      ...createCmsError('rateLimited', 'Too many authentication attempts. Please try again later.'),
+      retryAfterMs: RESEND_COOLDOWN_MS
+    },
     cryptoUnavailable: createCmsError('cryptoUnavailable', 'Web Crypto API (crypto.subtle and crypto.getRandomValues) is unavailable.'),
     error: createCmsError('SERVER_ERROR', 'Internal server error'),
     serviceUnavailable: createCmsError('SERVICE_UNAVAILABLE', 'Password reset service is temporarily unavailable.'),

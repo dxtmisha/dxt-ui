@@ -8,3 +8,4 @@ CmsPermissionItem
 CmsPermissionList
 CmsRoleItem
 CmsRoleList
+CmsPasswordResetForm

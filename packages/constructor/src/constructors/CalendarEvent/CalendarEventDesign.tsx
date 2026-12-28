@@ -106,28 +106,6 @@ export class CalendarEventDesign<
   }
 
   /**
-   * Renders the event title label or default slot content.
-   *
-   * Рендерит заголовок события или содержимое слота default.
-   * @returns array of label VNodes / массив VNode заголовка
-   */
-  readonly renderLabel = (): VNode[] => {
-    if (this.slots?.default) {
-      const slotNodes: VNode[] = []
-      this.initSlot('default', slotNodes)
-      return slotNodes
-    }
-
-    if (!isFilled(this.props.label)) {
-      return []
-    }
-
-    return [
-      h('span', { class: this.classes?.value.label }, this.props.label)
-    ]
-  }
-
-  /**
    * Initializes exposed properties and methods.
    *
    * Инициализирует открытые свойства и методы.
@@ -151,7 +129,8 @@ export class CalendarEventDesign<
         icon: this.naming.getSubClass('icon'),
         dot: this.naming.getSubClass('dot'),
         time: this.naming.getSubClass('time'),
-        label: this.naming.getSubClass('label')
+        label: this.naming.getSubClass('label'),
+        description: this.naming.getSubClass('description')
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
@@ -177,15 +156,17 @@ export class CalendarEventDesign<
     const children: VNode[] = this.props.card
       ? [
           ...this.item.callInstance('ripple', item => item.render(), []),
-          ...this.renderLabel(),
-          ...this.renderTime()
+          ...this.item.callInstance('label', item => item.render(), []),
+          ...this.renderTime(),
+          ...this.item.callInstance('description', item => item.render(), [])
         ]
       : [
           ...this.item.callInstance('ripple', item => item.render(), []),
           ...this.item.callInstance('icon', item => item.renderIcon(), []),
           ...this.renderDot(),
           ...this.renderTime(),
-          ...this.renderLabel()
+          ...this.item.callInstance('label', item => item.render(), []),
+          ...this.item.callInstance('description', item => item.render(), [])
         ]
 
     return h(

@@ -217,11 +217,11 @@ const useCmsPasswordResetFormValuesItem = /* #__PURE__ */ executeUseProvide((): 
     }
 
     switch (step) {
-      case CmsPasswordResetFormStep.request:
       case CmsPasswordResetFormStep.success:
         clearAll()
         break
 
+      case CmsPasswordResetFormStep.request:
       case CmsPasswordResetFormStep.verifySent:
       case CmsPasswordResetFormStep.verifyCode:
         clearVerify()

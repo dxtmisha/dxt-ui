@@ -164,6 +164,18 @@ const switchDynamicPayload = async (): Promise<void> => {
           description="Navigates via Vue Router named route object"
           :to="{ name: 'home' }"
         />
+        <D1Cell
+          label="Cell External Link (target=_blank)"
+          description="Opens external link in a new tab with rel='noopener noreferrer'"
+          href="https://example.com"
+          target="_blank"
+        />
+        <D1Cell
+          label="Cell Router New Tab (to + target=_blank)"
+          description="Opens Vue Router route in a new browser tab"
+          :to="{ name: 'home' }"
+          target="_blank"
+        />
       </D1Group>
 
       <D1Group label="States & Dynamic">

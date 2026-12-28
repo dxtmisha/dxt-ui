@@ -39,10 +39,10 @@ export const CalendarBoardYear: Story = {
       :view-date="args.viewDate || '2026-12-27'"
       :today="args.today || '2026-12-27'"
       :events="args.events || [
-        { id: 'y1', label: 'Kickoff', start: '2026-01-12' },
-        { id: 'y2', label: 'Offsite', start: '2026-02-17', end: '2026-02-20' },
-        { id: 'y3', label: 'Release', start: '2026-12-25' },
-        { id: 'y4', label: 'Review', start: '2026-12-27' }
+        { id: 'y1', title: 'Kickoff', start: '2026-01-12' },
+        { id: 'y2', title: 'Offsite', start: '2026-02-17', end: '2026-02-20' },
+        { id: 'y3', title: 'Release', start: '2026-12-25' },
+        { id: 'y4', title: 'Review', start: '2026-12-27' }
       ]"
     />
     `
@@ -64,10 +64,10 @@ export const CalendarBoardYearTestMonthClickAndDots: Story = {
     setup() {
       const clickedMonth: Ref<string> = ref('none')
       const yearEvents: CalendarBoardEventInput[] = [
-        { id: 'a1', label: 'E1', start: '2026-03-10' },
-        { id: 'a2', label: 'E2', start: '2026-03-10' },
-        { id: 'a3', label: 'E3', start: '2026-03-10' },
-        { id: 'a4', label: 'E4', start: '2026-03-10' }
+        { id: 'a1', title: 'E1', start: '2026-03-10' },
+        { id: 'a2', title: 'E2', start: '2026-03-10' },
+        { id: 'a3', title: 'E3', start: '2026-03-10' },
+        { id: 'a4', title: 'E4', start: '2026-03-10' }
       ]
 
       const onMonthClick = (payload: CalendarBoardYearMonthClickPayload): void => {

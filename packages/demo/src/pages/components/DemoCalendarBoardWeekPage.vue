@@ -24,20 +24,20 @@ const isRtl = ref(false)
 const lastInteraction = ref('none')
 
 const events: readonly CalendarBoardEventInput[] = [
-  { id: 'wk-1', label: 'Winter Offsite Retreat', start: '2026-12-21', end: '2026-12-22', allDay: true, palette: 'orange', icon: 'flight' },
-  { id: 'wk-2', label: 'Lễ Giáng Sinh', start: '2026-12-25', allDay: true, palette: 'purple', icon: 'star' },
-  { id: 'wk-3', label: 'Weekly Planning', start: '2026-12-21T09:30', end: '2026-12-21T11:00', palette: 'blue' },
-  { id: 'wk-4', label: 'UI Architecture Review', start: '2026-12-22T14:00', end: '2026-12-22T15:30', palette: 'emerald' },
-  { id: 'wk-5', label: 'Core Team Sync', start: '2026-12-23T10:00', end: '2026-12-23T11:00', palette: 'blue' },
-  { id: 'wk-6', label: '1:1 Design Review', start: '2026-12-23T10:30', end: '2026-12-23T11:15', palette: 'rose' },
-  { id: 'wk-7', label: 'v2.5 Release Window', start: '2026-12-24T13:00', end: '2026-12-24T15:00', palette: 'orange' },
-  { id: 'wk-8', label: 'Family Brunch', start: '2026-12-25T11:00', end: '2026-12-25T13:00', palette: 'rose' },
-  { id: 'wk-9', label: 'Year-End Review', start: '2026-12-27T10:00', end: '2026-12-27T11:30', palette: 'blue' },
-  { id: 'wk-10', label: 'Coffee Sync', start: '2026-12-27T10:30', end: '2026-12-27T11:15', palette: 'emerald' }
+  { id: 'wk-1', title: 'Winter Offsite Retreat', start: '2026-12-21', end: '2026-12-22', allDay: true, palette: 'orange', icon: 'flight' },
+  { id: 'wk-2', title: 'Lễ Giáng Sinh', start: '2026-12-25', allDay: true, palette: 'purple', icon: 'star' },
+  { id: 'wk-3', title: 'Weekly Planning', description: 'Room 3A', start: '2026-12-21T09:30', end: '2026-12-21T11:00', palette: 'blue' },
+  { id: 'wk-4', title: 'UI Architecture Review', description: 'Design System', start: '2026-12-22T14:00', end: '2026-12-22T15:30', palette: 'emerald' },
+  { id: 'wk-5', title: 'Core Team Sync', start: '2026-12-23T10:00', end: '2026-12-23T11:00', palette: 'blue' },
+  { id: 'wk-6', title: '1:1 Design Review', start: '2026-12-23T10:30', end: '2026-12-23T11:15', palette: 'rose' },
+  { id: 'wk-7', title: 'v2.5 Release Window', description: 'Prod Deploy', start: '2026-12-24T13:00', end: '2026-12-24T15:00', palette: 'orange' },
+  { id: 'wk-8', title: 'Family Brunch', start: '2026-12-25T11:00', end: '2026-12-25T13:00', palette: 'rose' },
+  { id: 'wk-9', title: 'Year-End Review', start: '2026-12-27T10:00', end: '2026-12-27T11:30', palette: 'blue' },
+  { id: 'wk-10', title: 'Coffee Sync', start: '2026-12-27T10:30', end: '2026-12-27T11:15', palette: 'emerald' }
 ]
 
 const onEventClick = (payload: CalendarBoardEventClickPayload): void => {
-  lastInteraction.value = `eventClick: ${payload.event.label}`
+  lastInteraction.value = `eventClick: ${payload.event.title}`
   onEvent(lastInteraction.value)
 }
 

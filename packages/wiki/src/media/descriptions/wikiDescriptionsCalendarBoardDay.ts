@@ -34,8 +34,8 @@ export const wikiDescriptionsCalendarBoardDay: StorybookComponentsDescriptionIte
         :start-hour="args.startHour ?? 8"
         :end-hour="args.endHour ?? 16"
         :events="args.events || [
-          { id: '1', label: 'Year-End Review', start: '2026-12-27T10:00', end: '2026-12-27T11:30' },
-          { id: '2', label: 'Coffee Sync', start: '2026-12-27T10:30', end: '2026-12-27T11:15' }
+          { id: '1', title: 'Year-End Review', start: '2026-12-27T10:00', end: '2026-12-27T11:30' },
+          { id: '2', title: 'Coffee Sync', start: '2026-12-27T10:30', end: '2026-12-27T11:15' }
         ]"
       />
     </div>
@@ -60,8 +60,8 @@ await expect(columns.length).toBe(1)
             :start-hour="9"
             :end-hour="15"
             :events="[
-              { id: 'd1', label: 'Morning Briefing', start: '2026-12-27T09:30', end: '2026-12-27T10:30' },
-              { id: 'd2', label: 'Roadmap Draft', start: '2026-12-27T13:00', end: '2026-12-27T14:30' }
+              { id: 'd1', title: 'Morning Briefing', start: '2026-12-27T09:30', end: '2026-12-27T10:30' },
+              { id: 'd2', title: 'Roadmap Draft', start: '2026-12-27T13:00', end: '2026-12-27T14:30' }
             ]"
           />
         </div>

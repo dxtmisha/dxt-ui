@@ -72,7 +72,7 @@ await expect(eventElement?.querySelector('.design-component__label')).toBeInTheD
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
             <div class="wiki-storybook-item__label">card</div>
-            <DesignComponent card time="14:00 – 15:30" label="UI Architecture Review"/>
+            <DesignComponent card time="14:00 – 15:30" label="UI Architecture Review" description="Room 4B · Design System"/>
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 220px;">
             <div class="wiki-storybook-item__label">compact</div>
@@ -89,6 +89,7 @@ await expect(items[2]).toHaveClass('design-component--allDay')
 await expect(items[2].querySelector('.design-component__dot')).toBeNull()
 await expect(items[3]).toHaveClass('design-component--card')
 await expect(items[3].querySelector('.design-component__dot')).toBeNull()
+await expect(items[3].querySelector('.design-component__description')).toHaveTextContent('Room 4B · Design System')
 await expect(items[4]).toHaveClass('design-component--compact')
       `
     },
@@ -209,6 +210,7 @@ await expect(card).toHaveTextContent('Clicks: 1')
         <div class="wiki-storybook-item wiki-storybook-item--compact wiki-storybook-item--padding" style="width: 260px;">
           <DesignComponent time="15:00">
             <strong>Custom</strong>&nbsp;<em>slot content</em>
+            <template #description>Room 2A</template>
           </DesignComponent>
         </div>
       `,
@@ -216,6 +218,7 @@ await expect(card).toHaveTextContent('Clicks: 1')
 const eventElement = canvasElement.querySelector('.design-component')
 await expect(eventElement?.querySelector('strong')).toHaveTextContent('Custom')
 await expect(eventElement?.querySelector('em')).toHaveTextContent('slot content')
+await expect(eventElement?.querySelector('.design-component__description')).toHaveTextContent('Room 2A')
       `
     },
 

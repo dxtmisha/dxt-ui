@@ -334,6 +334,7 @@ const toggleDynamicPayload = async (): Promise<void> => {
           <D1Button label="Link (A Tag)" tag="a" href="https://example.com" target="_blank" rel="noopener noreferrer"/>
           <D1Button label="Router Link (Object)" :to="{ name: 'home' }"/>
           <D1Button label="Router Link (String)" to="/component-button"/>
+          <D1Button label="Router New Tab (target=_blank)" to="/component-button" target="_blank"/>
           <D1Button label="Span Role Button" tag="span" aria-label="Custom Span Button"/>
           <D1Button label="Span Disabled" tag="span" disabled aria-label="Disabled Span Button"/>
           <D1Button label="Link Disabled" href="https://example.com" disabled target="_blank" rel="noopener noreferrer"/>

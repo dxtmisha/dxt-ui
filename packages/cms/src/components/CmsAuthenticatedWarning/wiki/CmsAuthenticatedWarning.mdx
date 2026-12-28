@@ -1,0 +1,83 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks'
+import { StorybookMain } from '@dxtmisha/wiki/storybook'
+
+import * as Component from './CmsAuthenticatedWarning.stories'
+
+<Meta of={Component}/>
+<StorybookMain
+    name={'CmsAuthenticatedWarning'}
+    description={'CMS already-authenticated warning banner'}
+    story={Component.Component}
+/>
+
+Reusable CMS warning banner composed strictly through `CmsComponentOutlet` and `ComponentStorage`, displaying a localized notice when an already-authenticated user visits a guest-only authentication screen (such as `CmsAuthorizationForm` or `CmsPasswordResetForm`).
+
+All UI primitives are resolved dynamically by their registered names so host applications can customize or substitute design-system components without modifying the banner implementation.
+
+**Key Features:**
+
+- Renders exclusively via `CmsComponentOutlet` (`alert-warning`) with zero direct UI library imports
+- Resolves the default `cms-auth-already_authenticated` message reactively across 16 languages via `useTranslateRef`
+- Supports an optional `label` prop to override the default warning copy (falling back to the translation when omitted or empty)
+- Provides accessible live-region semantics (`role="status"`, `aria-live="polite"`)
+
+**Typical Use Cases:**
+
+- Guest-only CMS sign-in pages (`CmsAuthorizationForm`)
+- Guest-only password reset flows (`CmsPasswordResetForm`)
+- Custom onboarding or registration views that inform already-authenticated users
+
+## Basic Usage
+
+Register `cmsComponentList` in `ComponentStorage` during application startup and render `CmsAuthenticatedWarning` whenever the user is already authenticated.
+
+<Source
+  code={`
+<script setup lang="ts">
+import { ComponentStorage } from '@dxtmisha/functional'
+import { CmsAuthenticatedWarning, cmsComponentList } from '@dxtmisha/cms'
+
+ComponentStorage.addList(cmsComponentList)
+</script>
+
+<template>
+  <CmsAuthenticatedWarning />
+</template>
+`}
+  language="html"
+/>
+
+## Custom Label
+
+Pass the optional `label` prop to override the default localized warning message.
+
+<Source
+  code={`
+<template>
+  <CmsAuthenticatedWarning label="You are currently signed in. Sign out first to continue." />
+</template>
+`}
+  language="html"
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `label` | `string` | `undefined` | Optional custom warning text overriding the default `cms-auth-already_authenticated` translation |
+
+## Registered UI Component
+
+The component resolves the following entry from `ComponentStorage` through `CmsComponentOutlet`:
+
+- `alert-warning` — Warning banner configured with `palette: 'amber'` in `cmsComponentAppearanceList.ts`
+
+## Localization
+
+The default message is loaded reactively via `useTranslateRef` with an `as const` key tuple:
+
+- `cms-auth-already_authenticated` — Default notice displayed when `label` is omitted or empty
+
+## Accessibility
+
+- Renders with `role="status"` and `aria-live="polite"` so screen readers announce the status notice without interrupting ongoing speech.

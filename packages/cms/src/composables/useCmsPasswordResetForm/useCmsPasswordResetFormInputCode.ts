@@ -16,7 +16,7 @@ export const CMS_PASSWORD_RESET_SMS_CODE_LENGTH = 6
 /** Return contract for `useCmsPasswordResetFormInputCode` / Возвращаемый контракт `useCmsPasswordResetFormInputCode` */
 export interface UseCmsPasswordResetFormInputCodeReturn {
   /** Validates phone and SMS code inputs and verifies the SMS code / Проверяет поля телефона и кода и отправляет проверку SMS-кода */
-  submitPasswordResetFormInputCode(): Promise<ApiData<CmsPasswordResetVerifyData> | undefined>
+  submitPasswordResetFormInputCode(): Promise<ApiData<CmsPasswordResetVerifyData> | false | undefined>
 }
 
 /** Internal provide/inject singleton for the SMS code input / Внутренний provide/inject-синглтон поля SMS-кода */
@@ -35,9 +35,9 @@ const useCmsPasswordResetFormInputCodeItem = /* #__PURE__ */ executeUseProvide((
    * Validates phone and SMS code inputs and verifies the SMS code.
    *
    * Проверяет поля телефона и SMS-кода и отправляет запрос проверки SMS-кода.
-   * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
+   * @returns API response payload, `false` when validation fails, or `undefined` on network error / Ответ API, `false` при ошибке валидации или `undefined` при сетевом сбое
    */
-  const submit = async (): Promise<ApiData<CmsPasswordResetVerifyData> | undefined> => {
+  const submit = async (): Promise<ApiData<CmsPasswordResetVerifyData> | false | undefined> => {
     const phone = resolvePasswordResetFormPhoneIdentifier()
 
     if (
@@ -45,7 +45,7 @@ const useCmsPasswordResetFormInputCodeItem = /* #__PURE__ */ executeUseProvide((
       || !checkPasswordResetFormElementValidity(CmsPasswordResetFormField.phone)
     ) {
       focusPasswordResetFormElement(CmsPasswordResetFormField.phone)
-      return undefined
+      return false
     }
 
     const normalizedCode = passwordResetFormCode.value.trim()
@@ -56,7 +56,7 @@ const useCmsPasswordResetFormInputCodeItem = /* #__PURE__ */ executeUseProvide((
       || !checkPasswordResetFormElementValidity(CmsPasswordResetFormField.code)
     ) {
       focusPasswordResetFormElement(CmsPasswordResetFormField.code)
-      return undefined
+      return false
     }
 
     return await verifyPasswordReset({

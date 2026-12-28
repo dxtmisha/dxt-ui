@@ -25,20 +25,20 @@ const isRtl = ref(false)
 const lastInteraction = ref('none')
 
 const events: readonly CalendarBoardEventInput[] = [
-  { id: 'mo-1', label: 'Frontend Summit', start: '2026-12-08', end: '2026-12-10', allDay: true, palette: 'emerald', icon: 'event' },
-  { id: 'mo-2', label: 'Q4 Design Sprint', start: '2026-12-14', end: '2026-12-16', allDay: true, palette: 'blue' },
-  { id: 'mo-3', label: 'Winter Offsite Retreat', start: '2026-12-18', end: '2026-12-22', allDay: true, palette: 'orange', icon: 'flight' },
-  { id: 'mo-4', label: 'Weekly Planning', start: '2026-12-21T09:30', end: '2026-12-21T11:00', palette: 'blue' },
-  { id: 'mo-5', label: 'Lễ Giáng Sinh', start: '2026-12-25', allDay: true, palette: 'purple', icon: 'star' },
-  { id: 'mo-6', label: 'Holiday Check-in', start: '2026-12-25T09:00', end: '2026-12-25T09:45', palette: 'blue' },
-  { id: 'mo-7', label: 'Family Brunch', start: '2026-12-25T11:00', end: '2026-12-25T13:00', palette: 'rose' },
-  { id: 'mo-8', label: 'Gift Exchange', start: '2026-12-25T15:00', end: '2026-12-25T16:30', palette: 'emerald' },
-  { id: 'mo-9', label: 'Evening Concert', start: '2026-12-25T19:00', end: '2026-12-25T21:00', palette: 'violet' },
-  { id: 'mo-10', label: 'Year-End Review', start: '2026-12-27T10:00', end: '2026-12-27T11:30', palette: 'blue' }
+  { id: 'mo-1', title: 'Frontend Summit', start: '2026-12-08', end: '2026-12-10', allDay: true, palette: 'emerald', icon: 'event' },
+  { id: 'mo-2', title: 'Q4 Design Sprint', start: '2026-12-14', end: '2026-12-16', allDay: true, palette: 'blue' },
+  { id: 'mo-3', title: 'Winter Offsite Retreat', start: '2026-12-18', end: '2026-12-22', allDay: true, palette: 'orange', icon: 'flight' },
+  { id: 'mo-4', title: 'Weekly Planning', start: '2026-12-21T09:30', end: '2026-12-21T11:00', palette: 'blue' },
+  { id: 'mo-5', title: 'Lễ Giáng Sinh', start: '2026-12-25', allDay: true, palette: 'purple', icon: 'star' },
+  { id: 'mo-6', title: 'Holiday Check-in', start: '2026-12-25T09:00', end: '2026-12-25T09:45', palette: 'blue' },
+  { id: 'mo-7', title: 'Family Brunch', start: '2026-12-25T11:00', end: '2026-12-25T13:00', palette: 'rose' },
+  { id: 'mo-8', title: 'Gift Exchange', start: '2026-12-25T15:00', end: '2026-12-25T16:30', palette: 'emerald' },
+  { id: 'mo-9', title: 'Evening Concert', start: '2026-12-25T19:00', end: '2026-12-25T21:00', palette: 'violet' },
+  { id: 'mo-10', title: 'Year-End Review', start: '2026-12-27T10:00', end: '2026-12-27T11:30', palette: 'blue' }
 ]
 
 const onEventClick = (payload: CalendarBoardEventClickPayload): void => {
-  lastInteraction.value = `eventClick: ${payload.event.label}`
+  lastInteraction.value = `eventClick: ${payload.event.title}`
   onEvent(lastInteraction.value)
 }
 

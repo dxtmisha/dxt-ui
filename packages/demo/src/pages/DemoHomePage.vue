@@ -10,8 +10,11 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="GeoRef" name="geo-ref"/>
       </D1Group>
       <D1Group label="CMS">
+        <DemoLink label="CmsAuthenticatedWarning" name="cms-authenticated-warning"/>
+        <DemoLink label="CmsAuthorization" name="cms-authorization"/>
         <DemoLink label="CmsAuthorizationForm" name="cms-authorization-form"/>
         <DemoLink label="CmsPasswordResetForm" name="cms-password-reset-form"/>
+        <DemoLink label="CmsThemeSwitch" name="cms-theme-switch"/>
       </D1Group>
       <D1Group label="Components">
         <DemoLink label="Accordion" name="component-accordion"/>

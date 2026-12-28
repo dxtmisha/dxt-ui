@@ -230,6 +230,17 @@ const toggleExposeSelected = async (): Promise<void> => {
             <DemoBox>Router Link Object (to -> tag a)</DemoBox>
           </D1CarouselItem>
 
+          <D1CarouselItem
+            :slide="4"
+            :total="5"
+            selected
+            :to="{ name: 'home' }"
+            target="_blank"
+            click
+          >
+            <DemoBox>Router New Tab (to + target=_blank)</DemoBox>
+          </D1CarouselItem>
+
           <div role="list" class="demo-carousel-item-page__list-wrap">
             <D1CarouselItem
               tag="article"

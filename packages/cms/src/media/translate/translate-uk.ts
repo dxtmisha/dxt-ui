@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'Невірний email, логін або пароль',
   'cms-auth-error_blocked': 'Ваш обліковий запис заблоковано або неактивний. Зверніться до адміністратора',
   'cms-auth-already_authenticated': 'Ви вже авторизовані',
+  'cms-auth-forgot_password': 'Забули пароль?',
 
   'cms-password_reset-title': 'Скидання пароля',
   'cms-password_reset-description_request': 'Виберіть канал доставки для отримання посилання або коду скидання пароля',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'Не вдалося надіслати інструкції для скидання пароля. Спробуйте ще раз',
   'cms-password_reset-error_resend_locked': 'Повторне надсилання буде доступне через [time]',
   'cms-password_reset-error_verify': 'Недійсний або прострочений токен чи код підтвердження',
-  'cms-password_reset-error_confirm': 'Не вдалося скинути пароль. Перевірте пароль і спробуйте ще раз'
+  'cms-password_reset-error_confirm': 'Не вдалося скинути пароль. Перевірте пароль і спробуйте ще раз',
+
+  'cms-theme-aria': 'Кольорова тема',
+  'cms-theme-auto': 'Авто',
+  'cms-theme-light': 'Світла',
+  'cms-theme-dark': 'Темна'
 }

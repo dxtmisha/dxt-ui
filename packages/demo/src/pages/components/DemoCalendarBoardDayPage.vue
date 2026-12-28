@@ -25,15 +25,15 @@ const isRtl = ref(false)
 const lastInteraction = ref('none')
 
 const events: readonly CalendarBoardEventInput[] = [
-  { id: 'day-1', label: 'Company Holiday', start: '2026-12-27', allDay: true, palette: 'purple', icon: 'star' },
-  { id: 'day-2', label: 'Year-End Review', start: '2026-12-27T10:00', end: '2026-12-27T11:30', palette: 'blue' },
-  { id: 'day-3', label: 'Coffee with Design', start: '2026-12-27T10:30', end: '2026-12-27T11:15', palette: 'emerald' },
-  { id: 'day-4', label: 'Roadmap Draft', start: '2026-12-27T14:00', end: '2026-12-27T16:00', palette: 'violet' },
-  { id: 'day-5', label: 'Next Day Kickoff', start: '2026-12-28T09:30', end: '2026-12-28T10:30', palette: 'teal' }
+  { id: 'day-1', title: 'Company Holiday', start: '2026-12-27', allDay: true, palette: 'purple', icon: 'star' },
+  { id: 'day-2', title: 'Year-End Review', description: 'Main Hall · All Hands', start: '2026-12-27T10:00', end: '2026-12-27T11:30', palette: 'blue' },
+  { id: 'day-3', title: 'Coffee with Design', description: 'Lounge 2F', start: '2026-12-27T10:30', end: '2026-12-27T11:15', palette: 'emerald' },
+  { id: 'day-4', title: 'Roadmap Draft', description: 'Q1 Engineering Goals', start: '2026-12-27T14:00', end: '2026-12-27T16:00', palette: 'violet' },
+  { id: 'day-5', title: 'Next Day Kickoff', description: 'Zoom Link', start: '2026-12-28T09:30', end: '2026-12-28T10:30', palette: 'teal' }
 ]
 
 const onEventClick = (payload: CalendarBoardEventClickPayload): void => {
-  lastInteraction.value = `eventClick: ${payload.event.label}`
+  lastInteraction.value = `eventClick: ${payload.event.title}`
   onEvent(lastInteraction.value)
 }
 

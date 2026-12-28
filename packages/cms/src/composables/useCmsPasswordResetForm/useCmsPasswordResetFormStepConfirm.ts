@@ -60,26 +60,19 @@ const useCmsPasswordResetFormStepConfirmItem = /* #__PURE__ */ executeUseProvide
    */
   const validatePasswords = (): boolean => {
     if (
-      !passwordResetFormPassword.value
+      !checkPasswordResetFormElementValidity(CmsPasswordResetFormField.password)
+      || !passwordResetFormPassword.value
       || passwordResetFormPassword.value.length < CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH
-      || !checkPasswordResetFormElementValidity(CmsPasswordResetFormField.password)
     ) {
       focusPasswordResetFormElement(CmsPasswordResetFormField.password)
       return false
     }
 
-    if (!passwordResetFormPasswordConfirm.value) {
-      focusPasswordResetFormElement(CmsPasswordResetFormField.passwordConfirm)
-      return false
-    }
-
-    if (passwordResetFormPassword.value !== passwordResetFormPasswordConfirm.value) {
-      setPasswordResetFormError(CmsPasswordResetFormErrorKey.passwordMismatch)
-      focusPasswordResetFormElement(CmsPasswordResetFormField.passwordConfirm)
-      return false
-    }
-
-    if (!checkPasswordResetFormElementValidity(CmsPasswordResetFormField.passwordConfirm)) {
+    if (
+      !checkPasswordResetFormElementValidity(CmsPasswordResetFormField.passwordConfirm)
+      || !passwordResetFormPasswordConfirm.value
+      || passwordResetFormPassword.value !== passwordResetFormPasswordConfirm.value
+    ) {
       focusPasswordResetFormElement(CmsPasswordResetFormField.passwordConfirm)
       return false
     }

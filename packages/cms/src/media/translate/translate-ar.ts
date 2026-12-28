@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'البريد الإلكتروني أو اسم المستخدم أو كلمة المرور غير صالحة',
   'cms-auth-error_blocked': 'تم حظر حسابك أو أنه غير نشط. يرجى التواصل مع المسؤول',
   'cms-auth-already_authenticated': 'أنت مسجل الدخول بالفعل',
+  'cms-auth-forgot_password': 'هل نسيت كلمة المرور؟',
 
   'cms-password_reset-title': 'إعادة تعيين كلمة المرور',
   'cms-password_reset-description_request': 'اختر قناة التسليم لتلقي رابط أو رمز إعادة تعيين كلمة المرور',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'فشل إرسال تعليمات إعادة تعيين كلمة المرور. يرجى المحاولة مرة أخرى',
   'cms-password_reset-error_resend_locked': 'يمكنك الإرسال مرة أخرى بعد [time]',
   'cms-password_reset-error_verify': 'رمز إعادة التعيين أو رمز التحقق غير صالح أو منتهي الصلاحية',
-  'cms-password_reset-error_confirm': 'فشل إعادة تعيين كلمة المرور. تحقق من كلمة المرور وحاول مرة أخرى'
+  'cms-password_reset-error_confirm': 'فشل إعادة تعيين كلمة المرور. تحقق من كلمة المرور وحاول مرة أخرى',
+
+  'cms-theme-aria': 'سمة الألوان',
+  'cms-theme-auto': 'تلقائي',
+  'cms-theme-light': 'فاتح',
+  'cms-theme-dark': 'داكن'
 }

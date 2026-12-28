@@ -13,7 +13,7 @@ import {
 /** Return contract for `useCmsPasswordResetFormInputEmail` / Возвращаемый контракт `useCmsPasswordResetFormInputEmail` */
 export interface UseCmsPasswordResetFormInputEmailReturn {
   /** Validates and sends a password reset request via email / Проверяет и отправляет запрос сброса пароля по email */
-  submitPasswordResetFormInputEmail(): Promise<ApiData<CmsPasswordResetRequestData> | undefined>
+  submitPasswordResetFormInputEmail(): Promise<ApiData<CmsPasswordResetRequestData> | false | undefined>
 }
 
 /** Internal provide/inject singleton for the email input / Внутренний provide/inject-синглтон поля email */
@@ -29,9 +29,9 @@ const useCmsPasswordResetFormInputEmailItem = /* #__PURE__ */ executeUseProvide(
    * Validates the email input and requests a password reset via email.
    *
    * Проверяет поле email и отправляет запрос сброса пароля по email.
-   * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
+   * @returns API response payload, `false` when validation fails, or `undefined` on network error / Ответ API, `false` при ошибке валидации или `undefined` при сетевом сбое
    */
-  const submit = async (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
+  const submit = async (): Promise<ApiData<CmsPasswordResetRequestData> | false | undefined> => {
     const identifier = passwordResetFormEmail.value.trim()
 
     if (
@@ -39,7 +39,7 @@ const useCmsPasswordResetFormInputEmailItem = /* #__PURE__ */ executeUseProvide(
       || !checkPasswordResetFormElementValidity(CmsPasswordResetFormField.email)
     ) {
       focusPasswordResetFormElement(CmsPasswordResetFormField.email)
-      return undefined
+      return false
     }
 
     return await requestPasswordReset({

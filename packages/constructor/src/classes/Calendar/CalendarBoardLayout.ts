@@ -79,6 +79,7 @@ export class CalendarBoardLayout {
       normalized.push({
         id: item.id,
         title: item.title,
+        description: item.description,
         startDate,
         endDate,
         startMinutes: allDay ? 0 : startMinutes,

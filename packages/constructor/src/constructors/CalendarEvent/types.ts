@@ -1,5 +1,7 @@
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
+import type { DescriptionSlots } from '../../types/descriptionTypes'
+import type { LabelSlots } from '../../types/labelTypes'
 import type { IconComponentInclude } from '../Icon'
 import type { RippleComponentInclude } from '../Ripple'
 
@@ -33,9 +35,7 @@ export interface CalendarEventExpose extends ConstrExpose<HTMLElement, object> {
  *
  * Тип, описывающий доступные слоты.
  */
-export interface CalendarEventSlots {
-  /** Custom content inside the event item / Пользовательское содержимое внутри элемента события */
-  default?(props: Record<string, never>): any
+export interface CalendarEventSlots extends LabelSlots, DescriptionSlots {
 }
 
 /**
@@ -51,5 +51,6 @@ export type CalendarEventClasses = {
   dot: string
   time: string
   label: string
+  description: string
   // :classes [!] System label / Системная метка
 }

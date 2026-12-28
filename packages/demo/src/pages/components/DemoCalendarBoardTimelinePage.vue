@@ -26,15 +26,15 @@ const isRtl = ref(false)
 const lastInteraction = ref('none')
 
 const events: readonly CalendarBoardEventInput[] = [
-  { id: 'tl-1', label: 'Winter Offsite', start: '2026-12-27', end: '2026-12-28', allDay: true, palette: 'orange', icon: 'flight' },
-  { id: 'tl-2', label: 'Architecture Sync', start: '2026-12-27T09:00', end: '2026-12-27T10:30', palette: 'blue' },
-  { id: 'tl-3', label: 'Design Critique', start: '2026-12-27T09:30', end: '2026-12-27T11:00', palette: 'rose' },
-  { id: 'tl-4', label: 'Release Readiness', start: '2026-12-28T11:00', end: '2026-12-28T12:30', palette: 'emerald' },
-  { id: 'tl-5', label: 'Roadmap Planning', start: '2026-12-29T14:00', end: '2026-12-29T16:00', palette: 'violet' }
+  { id: 'tl-1', title: 'Winter Offsite', start: '2026-12-27', end: '2026-12-28', allDay: true, palette: 'orange', icon: 'flight' },
+  { id: 'tl-2', title: 'Architecture Sync', description: 'Room 4B · Core Team', start: '2026-12-27T09:00', end: '2026-12-27T10:30', palette: 'blue' },
+  { id: 'tl-3', title: 'Design Critique', description: 'Figma Prototype', start: '2026-12-27T09:30', end: '2026-12-27T11:00', palette: 'rose' },
+  { id: 'tl-4', title: 'Release Readiness', description: 'QA Checklist', start: '2026-12-28T11:00', end: '2026-12-28T12:30', palette: 'emerald' },
+  { id: 'tl-5', title: 'Roadmap Planning', description: 'Q1 Milestones', start: '2026-12-29T14:00', end: '2026-12-29T16:00', palette: 'violet' }
 ]
 
 const onEventClick = (payload: CalendarBoardEventClickPayload): void => {
-  lastInteraction.value = `eventClick: ${payload.event.label}`
+  lastInteraction.value = `eventClick: ${payload.event.title}`
   onEvent(lastInteraction.value)
 }
 

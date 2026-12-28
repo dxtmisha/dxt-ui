@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { describe, it, expect, expectTypeOf, vi, beforeEach, afterEach } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { type ConstrHrefProps, RouterItemRef } from '@dxtmisha/functional'
+import { RouterItemRef } from '@dxtmisha/functional'
 
 import { EventClickInclude } from '../EventClickInclude'
 import { EnabledInclude } from '../EnabledInclude'
-import type { EventClickExpose, EventClickValue } from '../../types/eventClickTypes'
+import type { EventClickExpose, EventClickHrefProps, EventClickValue } from '../../types/eventClickTypes'
 
 vi.mock('@dxtmisha/functional', async () => {
   const actual = await vi.importActual<typeof import('@dxtmisha/functional')>('@dxtmisha/functional')
@@ -86,6 +86,58 @@ describe('EventClickInclude', () => {
       expect(include.binds.href).toBe('/test')
       expect(include.binds.onClick).toBeTypeOf('function')
       expect(include.binds.onKeydown).toBeTypeOf('function')
+    })
+
+    it('should bind target and rel="noopener noreferrer" for _blank links and omit target without href/to', () => {
+      const blankHref = new EventClickInclude({ href: 'https://example.com', target: '_blank' })
+      expect(blankHref.href).toEqual({
+        href: 'https://example.com',
+        target: '_blank',
+        rel: 'noopener noreferrer'
+      })
+      expect(blankHref.binds.target).toBe('_blank')
+      expect(blankHref.binds.rel).toBe('noopener noreferrer')
+
+      const selfHref = new EventClickInclude({ href: '/docs', target: '_self' })
+      expect(selfHref.href).toEqual({
+        href: '/docs',
+        target: '_self'
+      })
+      expect(selfHref.binds.rel).toBeUndefined()
+
+      const namedRouteBlank = new EventClickInclude({ to: { name: 'profile' }, target: '_blank' })
+      expect(namedRouteBlank.href).toEqual({
+        href: '/mock-href',
+        target: '_blank',
+        rel: 'noopener noreferrer'
+      })
+
+      const nonLinkTarget = new EventClickInclude({ target: '_blank' })
+      expect(nonLinkTarget.href).toEqual({ href: undefined })
+      expect(nonLinkTarget.binds.target).toBeUndefined()
+      expect(nonLinkTarget.binds.rel).toBeUndefined()
+    })
+
+    it('should leave to navigation with external target (_blank) to the browser, while _self still uses router', () => {
+      const emits = vi.fn()
+      const anchor = document.createElement('a')
+      anchor.setAttribute('href', '/profile')
+
+      const blankInclude = new EventClickInclude({ to: '/profile', target: '_blank' }, undefined, emits)
+      const blankClick = new MouseEvent('click', { cancelable: true })
+      Object.defineProperty(blankClick, 'target', { value: anchor })
+      blankInclude.onClick(blankClick)
+      expect(blankClick.defaultPrevented).toBe(false)
+      expect(RouterItemRef.push).not.toHaveBeenCalled()
+      expect(emits).not.toHaveBeenCalled()
+
+      const selfInclude = new EventClickInclude({ to: '/profile', target: '_self' }, undefined, emits)
+      const selfClick = new MouseEvent('click', { cancelable: true })
+      Object.defineProperty(selfClick, 'target', { value: anchor })
+      selfInclude.onClick(selfClick)
+      expect(selfClick.defaultPrevented).toBe(true)
+      expect(RouterItemRef.push).toHaveBeenCalledWith('/profile')
+      expect(emits).toHaveBeenCalledExactlyOnceWith('clickTo', expect.anything())
     })
   })
 
@@ -668,10 +720,10 @@ describe('EventClickInclude', () => {
     it('should match expected TypeScript contracts for href, expose, and binds', () => {
       const include = new EventClickInclude({ href: '/docs' })
 
-      expectTypeOf(include.href).toEqualTypeOf<ConstrHrefProps>()
+      expectTypeOf(include.href).toEqualTypeOf<EventClickHrefProps>()
       expectTypeOf(include.expose).toEqualTypeOf<EventClickExpose>()
       expectTypeOf(include.binds).toMatchTypeOf<
-        ConstrHrefProps & {
+        EventClickHrefProps & {
           onClick: (event: MouseEvent, options?: EventClickValue) => void
           onKeydown: (event: KeyboardEvent, options?: EventClickValue) => void
         }

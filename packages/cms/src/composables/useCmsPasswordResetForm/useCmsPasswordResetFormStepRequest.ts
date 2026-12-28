@@ -19,7 +19,7 @@ import {
 } from '../../types/cmsPasswordResetTypes'
 
 /** Resend delay used when the server does not report one / Пауза повторной отправки, если сервер её не сообщил */
-export const CMS_PASSWORD_RESET_RESEND_COOLDOWN_MS = 30 * 60 * 1000
+export const CMS_PASSWORD_RESET_RESEND_COOLDOWN_MS = 30 * 1000
 
 /** Return contract for `useCmsPasswordResetFormStepRequest` / Возвращаемый контракт `useCmsPasswordResetFormStepRequest` */
 export interface UseCmsPasswordResetFormStepRequestReturn {
@@ -109,7 +109,7 @@ const useCmsPasswordResetFormStepRequestItem = /* #__PURE__ */ executeUseProvide
    * Отправляет идентификатор выбранного канала.
    * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
    */
-  const submitChannel = (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
+  const submitChannel = (): Promise<ApiData<CmsPasswordResetRequestData> | false | undefined> => {
     switch (passwordResetFormChannel.value) {
       case CmsPasswordResetChannel.email:
         return submitPasswordResetFormInputEmail()
@@ -139,9 +139,11 @@ const useCmsPasswordResetFormStepRequestItem = /* #__PURE__ */ executeUseProvide
 
     const response = await submitChannel()
 
-    if (response) {
-      handleResponse(response)
+    if (response === false) {
+      return undefined
     }
+
+    handleResponse(response)
 
     return response
   }
@@ -153,19 +155,22 @@ const useCmsPasswordResetFormStepRequestItem = /* #__PURE__ */ executeUseProvide
    * @returns API response payload or undefined when validation fails / Ответ API или undefined при ошибке валидации
    */
   const submitStep = async (): Promise<ApiData<CmsPasswordResetRequestData> | undefined> => {
-    if (
-      passwordResetLoading.value
-      || timer.isActive.value
-    ) {
+    if (passwordResetLoading.value) {
+      return undefined
+    }
+
+    if (timer.isActive.value) {
+      setPasswordResetFormError(CmsPasswordResetFormErrorKey.resendLocked)
       return undefined
     }
 
     const response = await submitChannel()
 
-    if (
-      response
-      && handleResponse(response)
-    ) {
+    if (response === false) {
+      return undefined
+    }
+
+    if (handleResponse(response)) {
       setPasswordResetFormStep(CmsPasswordResetFormStep.verifySent)
     }
 

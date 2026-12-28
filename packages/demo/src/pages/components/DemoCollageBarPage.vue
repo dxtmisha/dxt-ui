@@ -191,6 +191,16 @@ const inspectExpose = (): void => {
               :to="{ name: 'component-collage-bar' }"
             />
           </DemoBox>
+          <DemoBox>
+            <D1CollageBar
+              data-testid="demo-collage-bar-target"
+              label="External Target Bar"
+              description="Opens link in a new tab via target='_blank'."
+              button="Open External"
+              href="https://example.com"
+              target="_blank"
+            />
+          </DemoBox>
         </div>
       </D1Group>
 

@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'Geçersiz e-posta, kullanıcı adı veya şifre',
   'cms-auth-error_blocked': 'Hesabınız engellenmiş veya etkin değil. Bir yöneticiyle iletişime geçin',
   'cms-auth-already_authenticated': 'Zaten oturum açtınız',
+  'cms-auth-forgot_password': 'Şifrenizi mi unuttunuz?',
 
   'cms-password_reset-title': 'Şifreyi sıfırla',
   'cms-password_reset-description_request': 'Şifre sıfırlama bağlantısı veya kodu almak için bir kanal seçin',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'Şifre sıfırlama talimatları gönderilemedi. Lütfen tekrar deneyin',
   'cms-password_reset-error_resend_locked': '[time] sonra tekrar gönderebilirsiniz',
   'cms-password_reset-error_verify': 'Geçersiz veya süresi dolmuş sıfırlama belirteci ya da doğrulama kodu',
-  'cms-password_reset-error_confirm': 'Şifre sıfırlanamadı. Şifrenizi kontrol edip tekrar deneyin'
+  'cms-password_reset-error_confirm': 'Şifre sıfırlanamadı. Şifrenizi kontrol edip tekrar deneyin',
+
+  'cms-theme-aria': 'Renk teması',
+  'cms-theme-auto': 'Otomatik',
+  'cms-theme-light': 'Açık',
+  'cms-theme-dark': 'Koyu'
 }

@@ -1,3 +1,5 @@
+import type { ConstrBind } from '@dxtmisha/functional'
+
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 
 import type { CalendarBoardViewsPropsInclude } from './basicTypes'
@@ -11,7 +13,7 @@ import type { CalendarBoardViewsExpose, CalendarBoardViewsSlots } from './types'
  */
 export class CalendarBoardViewsInclude<
   Props extends CalendarBoardViewsPropsInclude = CalendarBoardViewsPropsInclude,
-  PropsExtra extends CalendarBoardViewsProps = CalendarBoardViewsProps
+  PropsExtra extends ConstrBind<CalendarBoardViewsProps> = ConstrBind<CalendarBoardViewsProps>
 > extends ComponentIncludeAbstract<
     Props,
     PropsExtra,

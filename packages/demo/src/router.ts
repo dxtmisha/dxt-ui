@@ -4,8 +4,11 @@ import DemoHomePage from './pages/DemoHomePage.vue'
 
 import DemoApiPage from './pages/DemoApiPage.vue'
 import DemoGeoRefPage from './pages/DemoGeoRefPage.vue'
+import DemoCmsAuthenticatedWarningPage from './pages/cms/DemoCmsAuthenticatedWarningPage.vue'
+import DemoCmsAuthorizationPage from './pages/cms/DemoCmsAuthorizationPage.vue'
 import DemoCmsAuthorizationFormPage from './pages/cms/DemoCmsAuthorizationFormPage.vue'
 import DemoCmsPasswordResetFormPage from './pages/cms/DemoCmsPasswordResetFormPage.vue'
+import DemoCmsThemeSwitchPage from './pages/cms/DemoCmsThemeSwitchPage.vue'
 
 import DemoAccordionPage from './pages/components/DemoAccordionPage.vue'
 import DemoActionSheetPage from './pages/components/DemoActionSheetPage.vue'
@@ -1021,6 +1024,16 @@ export const routes: RouteRecordRaw[] = [
     component: DemoWindowPage
   },
   {
+    path: '/cms-authenticated-warning',
+    name: 'cms-authenticated-warning',
+    component: DemoCmsAuthenticatedWarningPage
+  },
+  {
+    path: '/cms-authorization',
+    name: 'cms-authorization',
+    component: DemoCmsAuthorizationPage
+  },
+  {
     path: '/cms-authorization-form',
     name: 'cms-authorization-form',
     component: DemoCmsAuthorizationFormPage
@@ -1029,5 +1042,10 @@ export const routes: RouteRecordRaw[] = [
     path: '/cms-password-reset-form',
     name: 'cms-password-reset-form',
     component: DemoCmsPasswordResetFormPage
+  },
+  {
+    path: '/cms-theme-switch',
+    name: 'cms-theme-switch',
+    component: DemoCmsThemeSwitchPage
   }
 ]

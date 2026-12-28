@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': '이메일, 사용자 이름 또는 비밀번호가 올바르지 않습니다',
   'cms-auth-error_blocked': '계정이 차단되었거나 비활성 상태입니다. 관리자에게 문의하세요',
   'cms-auth-already_authenticated': '이미 로그인되어 있습니다',
+  'cms-auth-forgot_password': '비밀번호를 잊으셨나요?',
 
   'cms-password_reset-title': '비밀번호 재설정',
   'cms-password_reset-description_request': '비밀번호 재설정 링크 또는 코드를 받을 채널을 선택하세요',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': '비밀번호 재설정 안내 전송에 실패했습니다. 다시 시도하세요',
   'cms-password_reset-error_resend_locked': '[time] 후에 다시 보낼 수 있습니다',
   'cms-password_reset-error_verify': '재설정 토큰 또는 인증 코드가 올바르지 않거나 만료되었습니다',
-  'cms-password_reset-error_confirm': '비밀번호 재설정에 실패했습니다. 비밀번호를 확인하고 다시 시도하세요'
+  'cms-password_reset-error_confirm': '비밀번호 재설정에 실패했습니다. 비밀번호를 확인하고 다시 시도하세요',
+
+  'cms-theme-aria': '색상 테마',
+  'cms-theme-auto': '자동',
+  'cms-theme-light': '라이트',
+  'cms-theme-dark': '다크'
 }
