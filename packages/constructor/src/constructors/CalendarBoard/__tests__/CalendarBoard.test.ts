@@ -48,9 +48,10 @@ describe('CalendarBoard integration', () => {
           {
             components: {
               button: MockButton,
+              calendarBoardDay: MockView,
+              calendarBoardWeek: MockView,
               calendarBoardViews: MockView,
               calendarBoardMonth: MockView,
-              calendarBoardTimeline: MockView,
               calendarBoardYear: MockView
             },
             emits: (event: string, payload: unknown) => {
@@ -160,9 +161,10 @@ describe('CalendarBoard integration', () => {
           {
             components: {
               button: MockButton,
+              calendarBoardDay: MockView,
+              calendarBoardWeek: MockView,
               calendarBoardViews: MockViews,
               calendarBoardMonth: MockView,
-              calendarBoardTimeline: MockView,
               calendarBoardYear: MockYear
             },
             emits: (event: string, payload: unknown) => {
@@ -210,9 +212,10 @@ describe('CalendarBoard integration', () => {
           {
             components: {
               button: MockStub,
+              calendarBoardDay: MockStub,
+              calendarBoardWeek: MockStub,
               calendarBoardViews: MockStub,
               calendarBoardMonth: MockStub,
-              calendarBoardTimeline: MockStub,
               calendarBoardYear: MockStub
             }
           }

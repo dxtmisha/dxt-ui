@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarEvent` component is a compact, interactive event item designed for calendar grids, multi-day all-day bars, and hourly schedule timelines.
+
+It adapts its visual layout across inline dot pills, icon markers, multi-day spanning bars, and structured timeline cards while encapsulating WAI-ARIA attributes, interactive click guards, and Ripple feedback.
+
+**Key features:**
+
+- **Multiple Display Modes:** Supports inline dot pills (`dot`), icon-prefixed entries (`icon`), multi-day banners (`allDay`), timeline cards (`card`), and dense rows (`compact`)
+- **Multi-Day Continuation Connectors:** Visual continuation edges via `continuedStart` and `continuedEnd` for events spanning across week rows
+- **Accessible & Guarded Interaction:** Configurable root tag (`button`, `div`, `a`), `ariaLabel` override, `aria-pressed` when `selected`, and automatic click blocking for `disabled` and `readonly` states
+- **Custom Content Slot:** Full override of the event title area through the `default` slot
+
+**Common use cases:**
+
+- Timed event rows inside month calendar cells
+- Multi-day all-day banners spanning across calendar columns
+- Timed schedule cards positioned on hourly day and week timelines
+
+<Source
+    code={`
+<template>
+  <CalendarEvent
+    time="09:30"
+    label="Weekly Planning"
+    @click="onEventClick"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarEvent provides a unified, accessible building block for representing events across every calendar view.

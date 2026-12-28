@@ -9,7 +9,7 @@ import type {
   TextSecondPropsInclude,
   TextSelectTimePropsInclude
 } from '../../types/textTypes'
-import type { ClockPeriodType } from '../ClockPeriod/basicTypes'
+import type { ClockPeriodPropsInclude, ClockPeriodType } from '../ClockPeriod/basicTypes'
 import type { TimePickerHourFormat, TimePickerView } from '../TimePicker/basicTypes'
 import type { ClockInputValue } from './basicTypes'
 
@@ -25,6 +25,7 @@ type ClockInputPropsToken = {
 /** Basic properties of the ClockInput component / Базовые свойства компонента ClockInput */
 export type ClockInputPropsBasic = ModelProps<ClockInputValue>
   & EnabledProps
+  & ClockPeriodPropsInclude
   & TextEnterTimePropsInclude
   & TextHourPropsInclude
   & TextMinutePropsInclude
@@ -49,6 +50,8 @@ export type ClockInputPropsBasic = ModelProps<ClockInputValue>
     minuteStep?: NumberOrString
     /** AM or PM for the 12-hour format while the hour is empty / AM или PM для 12-часового формата, пока час не задан */
     period?: ClockPeriodType
+    /** Shows the AM/PM switch of the 12-hour format / Показывает переключатель AM/PM для 12-часового формата */
+    showPeriod?: boolean
     /** Edited time unit / Редактируемая единица времени */
     view?: TimePickerView
   }
@@ -68,6 +71,7 @@ export type ClockInputProps = ClockInputPropsBasic & ClockInputPropsToken
 export const defaultsClockInput: ClockInputProps = {
   hourFormat: 'auto',
   minuteStep: 1,
+  showPeriod: true,
   ...{
     // :default [!] System label / Системная метка
     mode: 'input'

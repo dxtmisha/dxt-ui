@@ -746,6 +746,14 @@
     "./CalendarBoardViews": {
       "types": "./dist/constructors/CalendarBoardViews/index.d.ts",
       "default": "./dist/calendarBoardViews.js"
+    },
+    "./CalendarBoardDay": {
+      "types": "./dist/constructors/CalendarBoardDay/index.d.ts",
+      "default": "./dist/calendarBoardDay.js"
+    },
+    "./CalendarBoardWeek": {
+      "types": "./dist/constructors/CalendarBoardWeek/index.d.ts",
+      "default": "./dist/calendarBoardWeek.js"
     }
   },
   "buildOptions": {

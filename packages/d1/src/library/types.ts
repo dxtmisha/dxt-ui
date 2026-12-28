@@ -22,9 +22,11 @@ import _D1Button from '../components/Ui/Button/D1Button.vue'
 import _D1ButtonGroup from '../components/Ui/ButtonGroup/D1ButtonGroup.vue'
 import _D1Calendar from '../components/Ui/Calendar/D1Calendar.vue'
 import _D1CalendarBoard from '../components/Ui/CalendarBoard/D1CalendarBoard.vue'
+import _D1CalendarBoardDay from '../components/Ui/CalendarBoardDay/D1CalendarBoardDay.vue'
 import _D1CalendarBoardMonth from '../components/Ui/CalendarBoardMonth/D1CalendarBoardMonth.vue'
 import _D1CalendarBoardTimeline from '../components/Ui/CalendarBoardTimeline/D1CalendarBoardTimeline.vue'
 import _D1CalendarBoardViews from '../components/Ui/CalendarBoardViews/D1CalendarBoardViews.vue'
+import _D1CalendarBoardWeek from '../components/Ui/CalendarBoardWeek/D1CalendarBoardWeek.vue'
 import _D1CalendarBoardYear from '../components/Ui/CalendarBoardYear/D1CalendarBoardYear.vue'
 import _D1CalendarEvent from '../components/Ui/CalendarEvent/D1CalendarEvent.vue'
 import _D1CalendarItem from '../components/Ui/CalendarItem/D1CalendarItem.vue'
@@ -188,9 +190,11 @@ declare module '@vue/runtime-core' {
     D1ButtonGroup: typeof _D1ButtonGroup
     D1Calendar: typeof _D1Calendar
     D1CalendarBoard: typeof _D1CalendarBoard
+    D1CalendarBoardDay: typeof _D1CalendarBoardDay
     D1CalendarBoardMonth: typeof _D1CalendarBoardMonth
     D1CalendarBoardTimeline: typeof _D1CalendarBoardTimeline
     D1CalendarBoardViews: typeof _D1CalendarBoardViews
+    D1CalendarBoardWeek: typeof _D1CalendarBoardWeek
     D1CalendarBoardYear: typeof _D1CalendarBoardYear
     D1CalendarEvent: typeof _D1CalendarEvent
     D1CalendarItem: typeof _D1CalendarItem

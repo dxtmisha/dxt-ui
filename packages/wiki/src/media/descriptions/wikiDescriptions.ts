@@ -20,6 +20,14 @@ import { wikiDescriptionsBulletItem } from './wikiDescriptionsBulletItem'
 import { wikiDescriptionsButton } from './wikiDescriptionsButton'
 import { wikiDescriptionsButtonGroup } from './wikiDescriptionsButtonGroup'
 import { wikiDescriptionsCalendar } from './wikiDescriptionsCalendar'
+import { wikiDescriptionsCalendarBoard } from './wikiDescriptionsCalendarBoard'
+import { wikiDescriptionsCalendarBoardDay } from './wikiDescriptionsCalendarBoardDay'
+import { wikiDescriptionsCalendarBoardMonth } from './wikiDescriptionsCalendarBoardMonth'
+import { wikiDescriptionsCalendarBoardTimeline } from './wikiDescriptionsCalendarBoardTimeline'
+import { wikiDescriptionsCalendarBoardViews } from './wikiDescriptionsCalendarBoardViews'
+import { wikiDescriptionsCalendarBoardWeek } from './wikiDescriptionsCalendarBoardWeek'
+import { wikiDescriptionsCalendarBoardYear } from './wikiDescriptionsCalendarBoardYear'
+import { wikiDescriptionsCalendarEvent } from './wikiDescriptionsCalendarEvent'
 import { wikiDescriptionsCalendarItem } from './wikiDescriptionsCalendarItem'
 import { wikiDescriptionsCalendarMultiple } from './wikiDescriptionsCalendarMultiple'
 import { wikiDescriptionsCalendarSelect } from './wikiDescriptionsCalendarSelect'
@@ -176,6 +184,14 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsButton,
   wikiDescriptionsButtonGroup,
   wikiDescriptionsCalendar,
+  wikiDescriptionsCalendarBoard,
+  wikiDescriptionsCalendarBoardDay,
+  wikiDescriptionsCalendarBoardMonth,
+  wikiDescriptionsCalendarBoardTimeline,
+  wikiDescriptionsCalendarBoardViews,
+  wikiDescriptionsCalendarBoardWeek,
+  wikiDescriptionsCalendarBoardYear,
+  wikiDescriptionsCalendarEvent,
   wikiDescriptionsCalendarItem,
   wikiDescriptionsCalendarMultiple,
   wikiDescriptionsCalendarSelect,

@@ -26,6 +26,14 @@ import { wikiMdxBulletItem } from './BulletItem/wikiMdxBulletItem'
 import { wikiMdxButton } from './Button/wikiMdxButton'
 import { wikiMdxButtonGroup } from './ButtonGroup/wikiMdxButtonGroup'
 import { wikiMdxCalendar } from './Calendar/wikiMdxCalendar'
+import { wikiMdxCalendarBoard } from './CalendarBoard/wikiMdxCalendarBoard'
+import { wikiMdxCalendarBoardDay } from './CalendarBoardDay/wikiMdxCalendarBoardDay'
+import { wikiMdxCalendarBoardMonth } from './CalendarBoardMonth/wikiMdxCalendarBoardMonth'
+import { wikiMdxCalendarBoardTimeline } from './CalendarBoardTimeline/wikiMdxCalendarBoardTimeline'
+import { wikiMdxCalendarBoardViews } from './CalendarBoardViews/wikiMdxCalendarBoardViews'
+import { wikiMdxCalendarBoardWeek } from './CalendarBoardWeek/wikiMdxCalendarBoardWeek'
+import { wikiMdxCalendarBoardYear } from './CalendarBoardYear/wikiMdxCalendarBoardYear'
+import { wikiMdxCalendarEvent } from './CalendarEvent/wikiMdxCalendarEvent'
 import { wikiMdxCalendarItem } from './CalendarItem/wikiMdxCalendarItem'
 import { wikiMdxCalendarMultiple } from './CalendarMultiple/wikiMdxCalendarMultiple'
 import { wikiMdxCalendarSelect } from './CalendarSelect/wikiMdxCalendarSelect'
@@ -188,6 +196,14 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxButton,
   wikiMdxButtonGroup,
   wikiMdxCalendar,
+  wikiMdxCalendarBoard,
+  wikiMdxCalendarBoardDay,
+  wikiMdxCalendarBoardMonth,
+  wikiMdxCalendarBoardTimeline,
+  wikiMdxCalendarBoardViews,
+  wikiMdxCalendarBoardWeek,
+  wikiMdxCalendarBoardYear,
+  wikiMdxCalendarEvent,
   wikiMdxCalendarItem,
   wikiMdxCalendarMultiple,
   wikiMdxCalendarSelect,

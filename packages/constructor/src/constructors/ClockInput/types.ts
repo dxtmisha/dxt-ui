@@ -1,6 +1,7 @@
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ModelEmits } from '../../types/modelTypes'
+import type { ClockPeriodComponentInclude } from '../ClockPeriod/basicTypes'
 import type { TimePickerParts, TimePickerView } from '../TimePicker/basicTypes'
 import type { ClockInputEmitsInclude } from './basicTypes'
 
@@ -9,7 +10,7 @@ import type { ClockInputEmitsInclude } from './basicTypes'
  *
  * Интерфейс для описания, какие компоненты надо подключить для работы.
  */
-export type ClockInputComponents = {}
+export type ClockInputComponents = ClockPeriodComponentInclude
 
 /**
  * Type describing available events.

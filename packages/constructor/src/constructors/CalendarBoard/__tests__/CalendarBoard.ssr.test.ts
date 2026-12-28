@@ -44,9 +44,10 @@ describe('CalendarBoard SSR', () => {
             {
               components: {
                 button: MockStub,
+                calendarBoardDay: MockStub,
+                calendarBoardWeek: MockStub,
                 calendarBoardViews: MockStub,
                 calendarBoardMonth: MockStub,
-                calendarBoardTimeline: MockStub,
                 calendarBoardYear: MockStub
               }
             }

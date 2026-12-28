@@ -18,6 +18,9 @@ defineOptions({
     :component="D1CalendarBoard"
   >
     <!-- :component-render [!] System label / Системная метка -->
+    <template #render>
+    <D1CalendarBoard view="month" view-date="2026-12-27" />
+    </template>
     <!-- :component-render [!] System label / Системная метка -->
   </DxtTestWiki>
 </template>

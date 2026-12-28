@@ -5,6 +5,7 @@ import {
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
+import type { ClockPeriodType } from '../ClockPeriod/basicTypes'
 import type { ClockInputSegment } from './basicTypes'
 import { ClockInput } from './ClockInput'
 
@@ -97,6 +98,29 @@ export class ClockInputDesign<
   }
 
   /**
+   * Renders the AM/PM switch of the 12-hour format.
+   *
+   * Рендерит переключатель AM/PM для 12-часового формата.
+   * @returns array of VNodes / массив VNode
+   */
+  readonly renderPeriod = (): VNode[] => {
+    if (!this.item.i('display').isPeriodVisible()) {
+      return []
+    }
+
+    const state = this.item.i('state')
+
+    return this.item.callInstance('clockPeriod', item => item.is
+      ? item.render(undefined, {
+          'modelValue': state.period,
+          'disabled': this.props.disabled,
+          'readonly': this.props.readonly,
+          'onUpdate:modelValue': (period?: ClockPeriodType) => state.setPeriod(period)
+        })
+      : [], [])
+  }
+
+  /**
    * Renders one unit: a numeric field, or a button in button mode.
    *
    * Рендерит одну единицу: числовое поле или кнопку в режиме button.
@@ -161,10 +185,11 @@ export class ClockInputDesign<
           ...this.item.getAriaField(segment),
           'data-view': segment.view,
           'onFocus': (focusEvent: FocusEvent) => event.onFocus(segment.view, focusEvent),
-          'onClick': (clickEvent: MouseEvent) => event.onClick(clickEvent),
+          'onMouseup': (mouseEvent: MouseEvent) => event.onMouseup(mouseEvent),
           'onBlur': () => this.item.i('state').completeText(segment.view),
           'onInput': (inputEvent: Event) => event.onInput(segment.view, inputEvent),
-          'onKeydown': (keyboardEvent: KeyboardEvent) => event.onKeydown(segment, keyboardEvent)
+          'onKeydown': (keyboardEvent: KeyboardEvent) => event.onKeydown(segment, keyboardEvent),
+          'onPaste': (pasteEvent: ClipboardEvent) => event.onPaste(pasteEvent)
         }),
         h('span', {
           class: this.classes?.value.caption,
@@ -238,7 +263,10 @@ export class ClockInputDesign<
           style: this.styles?.value
         }
       ),
-      this.renderUnits()
+      [
+        ...this.renderUnits(),
+        ...this.renderPeriod()
+      ]
     )
   }
 

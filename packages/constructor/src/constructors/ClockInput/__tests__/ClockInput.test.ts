@@ -181,8 +181,10 @@ describe('ClockInput integration', () => {
     expect([minute!.selectionStart, minute!.selectionEnd]).toEqual([0, 2])
 
     minute!.setSelectionRange(2, 2)
-    minute!.click()
+    const mouseup = new MouseEvent('mouseup', { bubbles: true, cancelable: true })
+    minute!.dispatchEvent(mouseup)
 
+    expect(mouseup.defaultPrevented).toBe(true)
     expect([minute!.selectionStart, minute!.selectionEnd]).toEqual([0, 2])
   })
 
@@ -214,5 +216,99 @@ describe('ClockInput integration', () => {
     expect(segments()[0]![flag === 'disabled' ? 'disabled' : 'readOnly']).toBe(true)
     expect(segments()[0]!.value).toBe('10')
     expect(emitted('input')).toEqual([])
+  })
+
+  const paste = async (element: HTMLInputElement, text: string) => {
+    const event = new Event('paste', { bubbles: true, cancelable: true })
+
+    Object.defineProperty(event, 'clipboardData', { value: { getData: () => text } })
+    element.dispatchEvent(event)
+    await nextTick()
+
+    return event.defaultPrevented
+  }
+
+  it('should fill every field from a pasted time', async () => {
+    const { segments, props, emitted } = mount({ modelValue: '08:00' })
+
+    expect(await paste(segments()[1]!, '12:30')).toBe(true)
+    expect(segments().map(item => item.value)).toEqual(['12', '30'])
+    expect(props.modelValue).toBe('12:30')
+    expect(emitted('update:modelValue')).toHaveLength(1)
+  })
+
+  it('should leave pasted text which is not a time to the browser', async () => {
+    const { segments, props } = mount({ modelValue: '08:00' })
+
+    expect(await paste(segments()[0]!, '45')).toBe(false)
+    expect(props.modelValue).toBe('08:00')
+  })
+
+  it.each([
+    ['1:30 PM', '08:00', '13:30'],
+    ['1:30 a.m.', '20:00', '01:30'],
+    ['2:15', '20:00', '14:15'],
+    ['18:45', '08:00', '18:45']
+  ])('should read a pasted "%s" in the 12-hour format', async (text, before, after) => {
+    const { segments, props } = mount({ modelValue: before, hourFormat: '12' })
+
+    await paste(segments()[0]!, text)
+
+    expect(props.modelValue).toBe(after)
+  })
+
+  it('should jump to the edges of a unit with Home and End', async () => {
+    const { segments, key, props } = mount({ modelValue: '10:20', minuteStep: 15 })
+    const [hour, minute] = segments()
+
+    await key(minute!, 'End')
+    expect(props.modelValue).toBe('10:45')
+
+    await key(minute!, 'Home')
+    await key(hour!, 'End')
+    expect(props.modelValue).toBe('23:00')
+  })
+
+  it('should switch AM and PM in the 12-hour format', async () => {
+    const { root, props } = mount({ modelValue: '10:15', hourFormat: '12' })
+    const periods = root.querySelectorAll<HTMLElement>('[role="radio"]')
+
+    expect(periods).toHaveLength(2)
+
+    periods[1]!.click()
+    await nextTick()
+
+    expect(props.modelValue).toBe('22:15')
+    expect(periods[1]!.getAttribute('aria-checked')).toBe('true')
+  })
+
+  it('should keep the chosen period for an hour typed later', async () => {
+    const { root, segments, type, props } = mount({ hourFormat: '12' })
+
+    root.querySelectorAll<HTMLElement>('[role="radio"]')[1]!.click()
+    await nextTick()
+    await type(segments()[0]!, '03')
+
+    expect(props.modelValue).toBe('15:00')
+  })
+
+  it.each([
+    [{ hourFormat: '24' }],
+    [{ hourFormat: '12', showPeriod: false }]
+  ] satisfies [ClockInputProps][])('should not show the AM/PM switch with %o', (initial) => {
+    const { root } = mount(initial)
+
+    expect(root.querySelector('[role="radio"]')).toBeNull()
+  })
+
+  it('should move from the hidden seconds to the minutes', async () => {
+    const { segments, props } = mount({ modelValue: '10:15:30', mode: 'button', showSeconds: true })
+
+    segments()[2]!.click()
+    await nextTick()
+    props.showSeconds = false
+    await nextTick()
+
+    expect(segments()[1]!.getAttribute('aria-pressed')).toBe('true')
   })
 })

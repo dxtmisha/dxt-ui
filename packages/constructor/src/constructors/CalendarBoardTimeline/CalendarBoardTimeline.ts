@@ -62,13 +62,17 @@ export class CalendarBoardTimeline extends DesignLogicAbstract<
   CalendarBoardTimelineProps,
   CalendarBoardTimelineConstructors
 > {
+  /** Default number of visible day columns / Число колонок дней по умолчанию */
+  protected readonly defaultDays: number = 7
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию */
   protected override readonly constructorItems: ConstrItems<CalendarBoardTimelineConstructors> = {
     data: {
       item: CalendarBoardTimelineData,
       parameters: () => [
         this.props,
-        () => this.i('date')
+        () => this.i('date'),
+        this.defaultDays
       ]
     },
     date: {

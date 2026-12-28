@@ -50,7 +50,8 @@ const design = new SnippetDesign(
       button: {
         text: true,
         roundedFull: true,
-        size: 'xs'
+        size: 'xs',
+        palette: 'neutral'
       }
     }
   }

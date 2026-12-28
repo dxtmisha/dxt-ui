@@ -26,7 +26,8 @@ export class CalendarBoardTimelineData {
    */
   constructor(
     protected readonly props: Readonly<CalendarBoardTimelineProps>,
-    protected readonly date: () => CalendarDate
+    protected readonly date: () => CalendarDate,
+    protected readonly defaultDays: number = 7
   ) { }
 
   /** Sorted normalized events / Отсортированные нормализованные события */
@@ -128,8 +129,8 @@ export class CalendarBoardTimelineData {
 
   /** Safe visible day column count (1..7) / Безопасное число колонок дней (1..7) */
   get dayCount(): number {
-    const raw = this.props.days ?? 7
-    return Number.isFinite(raw) ? Math.max(1, Math.min(7, Math.trunc(raw))) : 7
+    const raw = this.props.days ?? this.defaultDays
+    return Number.isFinite(raw) ? Math.max(1, Math.min(7, Math.trunc(raw))) : this.defaultDays
   }
 
   /** Safe starting hour (0..23) / Безопасный начальный час (0..23) */

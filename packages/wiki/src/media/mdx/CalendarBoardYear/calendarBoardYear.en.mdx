@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarBoardYear` component renders a responsive 12-month annual overview by composing 12 instances of the existing `Calendar` constructor and projecting event indicator dots through its `#dayExtra` slot.
+
+Clicking a month header emits `monthClick` (for drilling into Month view), while clicking any day inside a mini-month emits `dayClick` with all events occurring on that date.
+
+**Key features:**
+
+- **12 × `Calendar` Reuse:** Directly embeds 12 mini-month `Calendar` components with full locale, `firstDayOfWeek`, `today`, and keyboard accessibility
+- **Event Indicator Dots:** Computes an O(1) day-to-events map for the year and displays up to `maxDots` dots below day numbers
+- **Drill-Down Events:** Emits `monthClick` on month titles and `dayClick` on day cells
+
+**Common use cases:**
+
+- Year view inside `CalendarBoard`
+- Annual planner, holiday map, or activity density overview
+
+<Source
+    code={`
+<template>
+  <CalendarBoardYear
+    view-date="2026-12-27"
+    :events="events"
+    :max-dots="3"
+    @month-click="onMonthClick"
+    @day-click="onDayClick"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoardYear turns 12 reusable Calendar mini-months into a fast, accessible annual event overview.

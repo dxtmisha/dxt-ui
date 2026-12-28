@@ -1,0 +1,31 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarBoardViews` component is a standalone view-mode switcher built on top of `SegmentControl` for toggling between `day`, `week`, `month`, and `year` calendar views.
+
+It lets applications control both the order and visibility of available modes via the `views` array and individual `showDay`, `showWeek`, `showMonth`, and `showYear` flags, and automatically hides itself when `hideSingle` is enabled and one or fewer views remain.
+
+**Key features:**
+
+- **Flexible View Filtering:** Configure visible modes using `views` and/or boolean toggles (`showDay`, `showWeek`, `showMonth`, `showYear`)
+- **Automatic Single-View Hiding:** Collapses cleanly when `hideSingle` is `true` and fewer than 2 views are active
+- **Localized Labels:** Uses `TextInclude` defaults (`textDay`, `textWeek`, `textMonth`, `textYear`) with per-instance overrides
+- **Two-Way Binding & Exposed API:** Supports `v-model`, `select`/`change` events, and `getValue()`, `setValue()`, `getViews()` exposed methods
+
+**Common use cases:**
+
+- Toolbar mode switcher inside `CalendarBoard`
+- Custom calendar headers where only a subset of views (e.g., `Week` and `Month`) is needed
+
+<Source
+    code={`
+<template>
+  <CalendarBoardViews
+    v-model="activeView"
+    :show-year="false"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoardViews provides a reusable, accessible view-mode switcher for calendar interfaces.

@@ -57,3 +57,11 @@
 Открытых `P0`–`P3` нет. Токен `code`, слот `default`, событие `copy` и метод `copy()` согласованы между `props.ts`, `types.ts`, `properties.json` и логикой.
 
 Проверено на повторы: визуально скрытого миксина в `@dxtmisha/styles` нет, поэтому блок `&__status` оставлен как есть; `__tests__/testWarnings.ts` копируется в каждом конструкторе по принятому в пакете порядку.
+
+## Повторная проверка 2026-12-28
+
+Заново прочитаны все пять файлов с логикой, стили, типы, свойства и barrel-файлы. Код `packages/constructor/src/constructors/Snippet/` после `c40b5a152` не менялся, новых находок нет.
+
+- Изменился `D1Snippet.vue` (нейтральная кнопка): отдельный отчёт `code_review_D1Snippet.md`.
+- `styleToken.scss`: рамка фокуса теперь строится через `ui.paletteOutline`; в Chrome и Firefox она видна.
+- Проверки: тесты `Snippet` 36 из 36, истории `D1Snippet` 10 из 10, ESLint и `vue-tsc` пакета `constructor` без ошибок.

@@ -35,6 +35,13 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="ButtonGroup" name="component-button-group"/>
         <DemoLink label="Calendar" name="component-calendar"/>
         <DemoLink label="CalendarBoard" name="component-calendar-board"/>
+        <DemoLink label="CalendarBoardDay" name="component-calendar-board-day"/>
+        <DemoLink label="CalendarBoardMonth" name="component-calendar-board-month"/>
+        <DemoLink label="CalendarBoardTimeline" name="component-calendar-board-timeline"/>
+        <DemoLink label="CalendarBoardViews" name="component-calendar-board-views"/>
+        <DemoLink label="CalendarBoardWeek" name="component-calendar-board-week"/>
+        <DemoLink label="CalendarBoardYear" name="component-calendar-board-year"/>
+        <DemoLink label="CalendarEvent" name="component-calendar-event"/>
         <DemoLink label="CalendarItem" name="component-calendar-item"/>
         <DemoLink label="CalendarMultiple" name="component-calendar-multiple"/>
         <DemoLink label="CalendarSelect" name="component-calendar-select"/>

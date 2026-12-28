@@ -28,6 +28,13 @@ import DemoButtonPage from './pages/components/DemoButtonPage.vue'
 import DemoButtonGroupPage from './pages/components/DemoButtonGroupPage.vue'
 import DemoCalendarPage from './pages/components/DemoCalendarPage.vue'
 import DemoCalendarBoardPage from './pages/components/DemoCalendarBoardPage.vue'
+import DemoCalendarBoardDayPage from './pages/components/DemoCalendarBoardDayPage.vue'
+import DemoCalendarBoardMonthPage from './pages/components/DemoCalendarBoardMonthPage.vue'
+import DemoCalendarBoardTimelinePage from './pages/components/DemoCalendarBoardTimelinePage.vue'
+import DemoCalendarBoardViewsPage from './pages/components/DemoCalendarBoardViewsPage.vue'
+import DemoCalendarBoardWeekPage from './pages/components/DemoCalendarBoardWeekPage.vue'
+import DemoCalendarBoardYearPage from './pages/components/DemoCalendarBoardYearPage.vue'
+import DemoCalendarEventPage from './pages/components/DemoCalendarEventPage.vue'
 import DemoCalendarItemPage from './pages/components/DemoCalendarItemPage.vue'
 import DemoCalendarMultiplePage from './pages/components/DemoCalendarMultiplePage.vue'
 import DemoCalendarSelectPage from './pages/components/DemoCalendarSelectPage.vue'
@@ -287,6 +294,41 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-calendar-board',
     name: 'component-calendar-board',
     component: DemoCalendarBoardPage
+  },
+  {
+    path: '/component-calendar-board-day',
+    name: 'component-calendar-board-day',
+    component: DemoCalendarBoardDayPage
+  },
+  {
+    path: '/component-calendar-board-month',
+    name: 'component-calendar-board-month',
+    component: DemoCalendarBoardMonthPage
+  },
+  {
+    path: '/component-calendar-board-timeline',
+    name: 'component-calendar-board-timeline',
+    component: DemoCalendarBoardTimelinePage
+  },
+  {
+    path: '/component-calendar-board-views',
+    name: 'component-calendar-board-views',
+    component: DemoCalendarBoardViewsPage
+  },
+  {
+    path: '/component-calendar-board-week',
+    name: 'component-calendar-board-week',
+    component: DemoCalendarBoardWeekPage
+  },
+  {
+    path: '/component-calendar-board-year',
+    name: 'component-calendar-board-year',
+    component: DemoCalendarBoardYearPage
+  },
+  {
+    path: '/component-calendar-event',
+    name: 'component-calendar-event',
+    component: DemoCalendarEventPage
   },
   {
     path: '/component-calendar-item',

@@ -1,0 +1,5 @@
+@use "../CalendarBoardTimeline/style" as calendarBoardTimeline;
+
+@mixin mixinCalendarBoardWeek {
+  @include calendarBoardTimeline.mixinCalendarBoardTimeline;
+}

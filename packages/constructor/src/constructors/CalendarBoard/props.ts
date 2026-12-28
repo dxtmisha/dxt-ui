@@ -15,9 +15,10 @@ import type {
   TextYearPropsInclude
 } from '../../types/textTypes'
 import type { ButtonPropsBasic } from '../Button'
+import type { CalendarBoardDayPropsBasic, CalendarBoardDayPropsInclude } from '../CalendarBoardDay'
 import type { CalendarBoardMonthPropsBasic, CalendarBoardMonthPropsInclude } from '../CalendarBoardMonth'
-import type { CalendarBoardTimelinePropsBasic, CalendarBoardTimelinePropsInclude } from '../CalendarBoardTimeline'
 import type { CalendarBoardViewsPropsBasic, CalendarBoardViewsPropsInclude } from '../CalendarBoardViews'
+import type { CalendarBoardWeekPropsBasic, CalendarBoardWeekPropsInclude } from '../CalendarBoardWeek'
 import type { CalendarBoardYearPropsBasic, CalendarBoardYearPropsInclude } from '../CalendarBoardYear'
 import type { IconValue } from '../Icon'
 import type { SkeletonPropsInclude } from '../Skeleton'
@@ -39,13 +40,15 @@ type CalendarBoardPropsToken = {
 export type CalendarBoardPropsBasic<
   Button extends ButtonPropsBasic = ButtonPropsBasic,
   Views extends CalendarBoardViewsPropsBasic = CalendarBoardViewsPropsBasic,
+  Day extends CalendarBoardDayPropsBasic = CalendarBoardDayPropsBasic,
+  Week extends CalendarBoardWeekPropsBasic = CalendarBoardWeekPropsBasic,
   Month extends CalendarBoardMonthPropsBasic = CalendarBoardMonthPropsBasic,
-  Timeline extends CalendarBoardTimelinePropsBasic = CalendarBoardTimelinePropsBasic,
   Year extends CalendarBoardYearPropsBasic = CalendarBoardYearPropsBasic
 > = EnabledProps
+  & CalendarBoardDayPropsInclude<Day>
   & CalendarBoardMonthPropsInclude<Month>
-  & CalendarBoardTimelinePropsInclude<Timeline>
   & CalendarBoardViewsPropsInclude<Views>
+  & CalendarBoardWeekPropsInclude<Week>
   & CalendarBoardYearPropsInclude<Year>
   & SkeletonPropsInclude
   & TextAllDayPropsInclude

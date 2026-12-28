@@ -11,6 +11,7 @@ import {
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ModelValueInclude } from '../../classes/ModelValueInclude'
 import { TextInclude } from '../../classes/TextInclude'
+import { ClockPeriodInclude } from '../ClockPeriod'
 import { TimePickerLimits } from '../TimePicker/TimePickerLimits'
 import { TimePickerValue } from '../TimePicker/TimePickerValue'
 import { ClockInputDisplay } from './ClockInputDisplay'
@@ -28,6 +29,8 @@ import type {
 
 /** ClockInput dependency constructors type / Тип конструкторов зависимостей ClockInput */
 export type ClockInputConstructors = {
+  /** ClockPeriod include constructor / Конструктор включения ClockPeriod */
+  clockPeriod: typeof ClockPeriodInclude
   /** Display data constructor / Конструктор данных отображения */
   display: typeof ClockInputDisplay
   /** Typing and keyboard events constructor / Конструктор событий набора и клавиатуры */
@@ -57,6 +60,15 @@ export class ClockInput extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<ClockInputConstructors> = {
+    clockPeriod: {
+      item: ClockPeriodInclude,
+      canCreate: () => this.i('display').isPeriodVisible(),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
     display: {
       item: ClockInputDisplay,
       parameters: () => [

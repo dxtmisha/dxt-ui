@@ -8362,6 +8362,48 @@
           }
         }
       },
+      "calendarBoardDay": {
+        "name": "d1-calendarBoardDay",
+        "type": "component",
+        "value": {
+          "hourHeight": {
+            "name": "--d1-calendarBoardDay-hourHeight",
+            "type": "var",
+            "value": "{ref.spacing.14}"
+          },
+          "gutterWidth": {
+            "name": "--d1-calendarBoardDay-gutterWidth",
+            "type": "var",
+            "value": "{ref.spacing.16}"
+          },
+          "todaySize": {
+            "name": "--d1-calendarBoardDay-todaySize",
+            "type": "var",
+            "value": "{ref.spacing.8}"
+          },
+          "laneHeight": {
+            "name": "--d1-calendarBoardDay-laneHeight",
+            "type": "var",
+            "value": "{ref.spacing.6}"
+          },
+          "laneGap": {
+            "name": "--d1-calendarBoardDay-laneGap",
+            "type": "var",
+            "value": "{ref.spacing.2px}"
+          },
+          "bordered": {
+            "name": "&--bordered",
+            "type": "state",
+            "value": {
+              "borderWidth": {
+                "name": "--d1-calendarBoardDay-borderWidth",
+                "type": "var",
+                "value": "{sys.spacing.outline}"
+              }
+            }
+          }
+        }
+      },
       "calendarBoardMonth": {
         "name": "d1-calendarBoardMonth",
         "type": "component",
@@ -8439,6 +8481,48 @@
             "value": {
               "borderWidth": {
                 "name": "--d1-calendarBoardTimeline-borderWidth",
+                "type": "var",
+                "value": "{sys.spacing.outline}"
+              }
+            }
+          }
+        }
+      },
+      "calendarBoardWeek": {
+        "name": "d1-calendarBoardWeek",
+        "type": "component",
+        "value": {
+          "hourHeight": {
+            "name": "--d1-calendarBoardWeek-hourHeight",
+            "type": "var",
+            "value": "{ref.spacing.14}"
+          },
+          "gutterWidth": {
+            "name": "--d1-calendarBoardWeek-gutterWidth",
+            "type": "var",
+            "value": "{ref.spacing.16}"
+          },
+          "todaySize": {
+            "name": "--d1-calendarBoardWeek-todaySize",
+            "type": "var",
+            "value": "{ref.spacing.8}"
+          },
+          "laneHeight": {
+            "name": "--d1-calendarBoardWeek-laneHeight",
+            "type": "var",
+            "value": "{ref.spacing.6}"
+          },
+          "laneGap": {
+            "name": "--d1-calendarBoardWeek-laneGap",
+            "type": "var",
+            "value": "{ref.spacing.2px}"
+          },
+          "bordered": {
+            "name": "&--bordered",
+            "type": "state",
+            "value": {
+              "borderWidth": {
+                "name": "--d1-calendarBoardWeek-borderWidth",
                 "type": "var",
                 "value": "{sys.spacing.outline}"
               }

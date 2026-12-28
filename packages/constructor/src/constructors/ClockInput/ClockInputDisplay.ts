@@ -83,6 +83,16 @@ export class ClockInputDisplay {
   }
 
   /**
+   * Checks whether the AM/PM switch is shown.
+   *
+   * Проверяет, отображается ли переключатель AM/PM.
+   * @returns true for the 12-hour format, unless showPeriod is false / true для 12-часового формата, если showPeriod не равен false
+   */
+  isPeriodVisible(): boolean {
+    return this.props.showPeriod !== false && !this.is24()
+  }
+
+  /**
    * Returns the name of a unit.
    *
    * Возвращает название единицы.

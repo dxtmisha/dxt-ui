@@ -1,0 +1,179 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as CalendarBoardDay;
+
+@include ui.initDesignBasic('d1.calendarBoardDay') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include CalendarBoardDay.mixinCalendarBoardDay;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-calendarBoardDay-hourHeight: var(--d1-ref-spacing-14);
+    --d1-calendarBoardDay-gutterWidth: var(--d1-ref-spacing-16);
+    --d1-calendarBoardDay-borderWidth: 0;
+    --d1-calendarBoardDay-todaySize: var(--d1-ref-spacing-8);
+    --d1-calendarBoardDay-laneHeight: var(--d1-ref-spacing-6);
+    --d1-calendarBoardDay-laneGap: var(--d1-ref-spacing-2px);
+    
+    &__header {
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-bottom-width: var(--d1-calendarBoardDay-borderWidth);
+      border-bottom-style: solid;
+    }
+    
+    &__headerDay {
+      gap: var(--d1-ref-spacing-2px);
+      
+      padding-block: var(--d1-sys-spacing-xs);
+      padding-inline: var(--d1-sys-spacing-x);
+      
+      @include ui.gradient(#{var(--d1-sys-palette-onSurface)});
+      @include ui.gradientOpacity(#{0});
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-inline-start-width: var(--d1-calendarBoardDay-borderWidth);
+      border-inline-start-style: solid;
+      
+      transition-duration: var(--d-sys-transitionDuration-xs);
+      transition-property: background-image;
+      
+      @include ui.hover('.d1-calendarBoardDay') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+      }
+    }
+    
+    &__headerWeekday {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__headerNumber {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__headerNumberToday {
+      font-weight: var(--d1-sys-font-weight-medium);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
+      @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__allDay {
+      padding-block: var(--d1-sys-spacing-x);
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-bottom-width: var(--d1-calendarBoardDay-borderWidth);
+      border-bottom-style: solid;
+    }
+    
+    &__allDayGutter {
+      padding-inline: var(--d1-sys-spacing-x);
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__allDayItem {
+      padding-inline: var(--d1-ref-spacing-2px);
+    }
+    
+    &__gutterHour {
+      padding-top: var(--d1-ref-spacing-2px);
+      padding-inline-end: var(--d1-sys-spacing-xs);
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__column {
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-inline-start-width: var(--d1-calendarBoardDay-borderWidth);
+      border-inline-start-style: solid;
+    }
+    
+    &__columnWeekend {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-hover)});
+    }
+    
+    &__slot {
+      @include ui.gradient(#{var(--d1-sys-palette-onSurface)});
+      @include ui.gradientOpacity(#{0});
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-bottom-width: var(--d1-calendarBoardDay-borderWidth);
+      border-bottom-style: solid;
+      
+      @include ui.hover('.d1-calendarBoardDay') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+      }
+      
+      &:last-child {
+        border-bottom-width: 0;
+      }
+    }
+    
+    &__eventItem {
+      padding: var(--d1-ref-spacing-2px);
+    }
+    
+    &__nowLine {
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__nowDot {
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &--bordered {
+      --d1-calendarBoardDay-borderWidth: var(--d1-sys-spacing-outline);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

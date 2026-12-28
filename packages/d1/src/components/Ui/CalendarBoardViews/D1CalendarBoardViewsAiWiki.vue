@@ -18,6 +18,11 @@ defineOptions({
     :component="D1CalendarBoardViews"
   >
     <!-- :component-render [!] System label / Системная метка -->
+    <template #render="{ classDemo }">
+    <div :class="classDemo.item">
+        <D1CalendarBoardViews model-value="month" />
+      </div>
+    </template>
     <!-- :component-render [!] System label / Системная метка -->
   </DxtTestWiki>
 </template>

@@ -18,13 +18,35 @@ import {CalendarEventWikiStorybook} from './wiki'
 />
 
 [//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'CalendarEvent'} type={'calendarEvent'}/>
+
+<StorybookDescriptions componentName={'CalendarEvent'} type={'variants'}/>
+<Canvas of={CalendarEvent.CalendarEventVariants}/>
+
+<StorybookDescriptions componentName={'CalendarEvent'} type={'continuation'}/>
+<Canvas of={CalendarEvent.CalendarEventContinuation}/>
+
+<StorybookDescriptions componentName={'CalendarEvent'} type={'states'}/>
+<Canvas of={CalendarEvent.CalendarEventStates}/>
+    
 [//]: # (:documentation-body [!] System label / Системная метка)
 
 [//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Event'} type={'click'}/>
+<Canvas of={CalendarEvent.CalendarEventEventClick}/>
+    
 [//]: # (:documentation-events [!] System label / Системная метка)
 
 [//]: # (:documentation-expose [!] System label / Системная метка)
 [//]: # (:documentation-expose [!] System label / Системная метка)
 
 [//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<Canvas of={CalendarEvent.CalendarEventSlotDefault}/>
+    
 [//]: # (:documentation-slots [!] System label / Системная метка)

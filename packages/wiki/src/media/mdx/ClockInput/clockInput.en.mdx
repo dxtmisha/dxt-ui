@@ -2,12 +2,13 @@ import { Source } from '@storybook/addon-docs/blocks';
 
 The `ClockInput` component is the time row of a time picker: hours, minutes and optional seconds shown as numeric fields with captions, or as buttons that select the edited unit.
 
-The value is a string in the HTML time standard (`HH:mm` or `HH:mm:ss`). Separate units can be passed instead while the time is incomplete. The model is updated as soon as the hour is chosen; a confirmation step, the AM/PM switch and the clock dial belong to the parent component.
+The value is a string in the HTML time standard (`HH:mm` or `HH:mm:ss`). Separate units can be passed instead while the time is incomplete. The model is updated as soon as the hour is chosen; a confirmation step and the clock dial belong to the parent component. The 12-hour format adds an AM/PM switch, which `show-period="false"` hides when the parent has its own.
 
 **Key features:**
 
 - **Two looks:** `mode="input"` for typing and `mode="button"` for selecting a unit
-- **Keyboard:** digits only, automatic move to the next field, arrows step the value, `Enter` is reported to the parent
+- **Keyboard:** digits only, automatic move to the next field, arrows step the value, `Home` and `End` jump to its edges, `Enter` is reported to the parent
+- **Pasting:** a time such as `12:30` or `1:30 PM` fills all fields
 - **Restrictions:** `min`, `max` (including ranges passing midnight) and `minuteStep` mark a wrong time as invalid
 - **Locale aware:** the 12 or 24 hour format follows the locale unless `hourFormat` sets it
 

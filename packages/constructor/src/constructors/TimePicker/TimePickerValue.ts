@@ -46,8 +46,10 @@ export class TimePickerValue {
 
   /**
    * Formats parts into the localized text shown to the user.
+   * Digits are Latin, the same as in the fields and on the dial.
    *
    * Форматирует части в локализованный текст для пользователя.
+   * Цифры латинские, такие же, как в полях и на циферблате.
    * @param parts time parts / части времени
    * @param locale BCP 47 locale / локаль BCP 47
    * @param is24 whether the 24-hour format is used / используется ли 24-часовой формат
@@ -66,7 +68,8 @@ export class TimePickerValue {
       hour: '2-digit',
       minute: '2-digit',
       ...(withSeconds ? { second: '2-digit' } : {}),
-      hour12: !is24
+      hour12: !is24,
+      numberingSystem: 'latn'
     })
   }
 

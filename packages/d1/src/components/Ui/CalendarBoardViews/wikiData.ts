@@ -12,7 +12,7 @@ const propsNames: StorybookProps = [
   { name: 'onUpdate:value', type: 'ModelUpdateHandler<CalendarBoardView>' },
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'readonly', type: 'boolean' },
-  { name: 'segmentControlAttrs', type: 'ConstrBind<SegmentControlPropsBasic>' },
+  { name: 'segmentControlAttrs', type: 'ConstrBind<SegmentControlProps>' },
   { name: 'showDay', type: 'boolean' },
   { name: 'showMonth', type: 'boolean' },
   { name: 'showWeek', type: 'boolean' },

@@ -35,6 +35,8 @@ import { wikiBullet } from './wikiBullet'
 import { wikiButton } from './wikiButton'
 import { wikiButtonGroup } from './wikiButtonGroup'
 import { wikiCalendar } from './wikiCalendar'
+import { wikiCalendarBoard } from './wikiCalendarBoard'
+import { wikiCalendarEvent } from './wikiCalendarEvent'
 import { wikiCalendarItem } from './wikiCalendarItem'
 import { wikiCalendarMultiple } from './wikiCalendarMultiple'
 import { wikiCalendarSelect } from './wikiCalendarSelect'
@@ -166,6 +168,8 @@ export const wiki: StorybookArgsToList = {
   ...wikiButton,
   ...wikiButtonGroup,
   ...wikiCalendar,
+  ...wikiCalendarBoard,
+  ...wikiCalendarEvent,
   ...wikiCalendarItem,
   ...wikiCalendarMultiple,
   ...wikiCalendarSelect,

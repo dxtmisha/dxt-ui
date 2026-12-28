@@ -18,6 +18,11 @@ defineOptions({
     :component="D1CalendarEvent"
   >
     <!-- :component-render [!] System label / Системная метка -->
+    <template #render="{ classDemo }">
+    <div :class="classDemo.item">
+        <D1CalendarEvent time="09:30" label="Weekly Planning" />
+      </div>
+    </template>
     <!-- :component-render [!] System label / Системная метка -->
   </DxtTestWiki>
 </template>

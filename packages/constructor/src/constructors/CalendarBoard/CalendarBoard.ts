@@ -12,9 +12,10 @@ import { EnabledInclude } from '../../classes/EnabledInclude'
 import { TextInclude } from '../../classes/TextInclude'
 import type { AriaList } from '../../types/ariaTypes'
 import { ButtonInclude } from '../Button'
+import { CalendarBoardDayInclude } from '../CalendarBoardDay'
 import { CalendarBoardMonthInclude } from '../CalendarBoardMonth'
-import { CalendarBoardTimelineInclude } from '../CalendarBoardTimeline'
 import { CalendarBoardViewsInclude } from '../CalendarBoardViews'
+import { CalendarBoardWeekInclude } from '../CalendarBoardWeek'
 import {
   CalendarBoardYearInclude,
   type CalendarBoardYearMonthClickPayload
@@ -40,6 +41,8 @@ import type {
 export type CalendarBoardConstructors = {
   /** Toolbar navigation button include constructor / Конструктор кнопок навигации */
   button: typeof ButtonInclude
+  /** Embedded Day schedule view include constructor / Конструктор встроенного дневного вида */
+  day: typeof CalendarBoardDayInclude
   /** Enabled state helper constructor / Конструктор статуса активности */
   enabled: typeof EnabledInclude
   /** Embedded Month view include constructor / Конструктор встроенного вида месяца */
@@ -48,10 +51,10 @@ export type CalendarBoardConstructors = {
   state: typeof CalendarBoardState
   /** Text localization helper constructor / Конструктор локализации текста */
   text: typeof TextInclude
-  /** Embedded Day/Week timeline view include constructor / Конструктор встроенного вида расписания */
-  timeline: typeof CalendarBoardTimelineInclude
   /** View switcher CalendarBoardViews include constructor / Конструктор переключателя видов CalendarBoardViews */
   views: typeof CalendarBoardViewsInclude
+  /** Embedded Week schedule view include constructor / Конструктор встроенного недельного вида */
+  week: typeof CalendarBoardWeekInclude
   /** Embedded Year overview include constructor / Конструктор встроенного годового вида */
   year: typeof CalendarBoardYearInclude
 }
@@ -75,6 +78,14 @@ export class CalendarBoard extends DesignLogicAbstract<
   protected override readonly constructorItems: ConstrItems<CalendarBoardConstructors> = {
     button: {
       item: ButtonInclude,
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
+    day: {
+      item: CalendarBoardDayInclude,
       parameters: () => [
         this.props,
         this.naming,
@@ -105,16 +116,16 @@ export class CalendarBoard extends DesignLogicAbstract<
       item: TextInclude,
       parameters: () => [this.props]
     },
-    timeline: {
-      item: CalendarBoardTimelineInclude,
+    views: {
+      item: CalendarBoardViewsInclude,
       parameters: () => [
         this.props,
         this.naming,
         this.components
       ]
     },
-    views: {
-      item: CalendarBoardViewsInclude,
+    week: {
+      item: CalendarBoardWeekInclude,
       parameters: () => [
         this.props,
         this.naming,

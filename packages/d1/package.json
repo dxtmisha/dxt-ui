@@ -753,6 +753,14 @@
     "./D1CalendarBoardViews": {
       "types": "./dist/library/D1CalendarBoardViews.d.ts",
       "default": "./dist/library/D1CalendarBoardViews.js"
+    },
+    "./D1CalendarBoardDay": {
+      "types": "./dist/library/D1CalendarBoardDay.d.ts",
+      "default": "./dist/library/D1CalendarBoardDay.js"
+    },
+    "./D1CalendarBoardWeek": {
+      "types": "./dist/library/D1CalendarBoardWeek.d.ts",
+      "default": "./dist/library/D1CalendarBoardWeek.js"
     }
   },
   "buildOptions": {

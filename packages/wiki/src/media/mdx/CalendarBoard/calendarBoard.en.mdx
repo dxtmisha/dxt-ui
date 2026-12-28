@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarBoard` component is a full-page event and schedule calendar that orchestrates `CalendarBoardViews`, `CalendarBoardDay`, `CalendarBoardWeek`, `CalendarBoardMonth`, and `CalendarBoardYear` behind a unified toolbar.
+
+It supports controlled and uncontrolled `view` / `viewDate` state, period navigation (`previous`, `goToday`, `next`), drill-down from Year to Month, customizable toolbar slots (`toolbarStart`, `toolbarCenter`, `toolbarEnd`), and custom rendering slots (`event`, `dayHeader`, `dayExtra`, `morePopover`, `timeLabel`).
+
+**Key features:**
+
+- **Four Atomic Views:** Seamlessly switches between Day (`CalendarBoardDay`), Week (`CalendarBoardWeek`), Month (`CalendarBoardMonth`), and Year (`CalendarBoardYear`)
+- **Configurable View Switcher:** Filter available views with `views`, `showDay`, `showWeek`, `showMonth`, `showYear`, or replace the switcher via `#toolbarCenter`
+- **Unified Toolbar & Exposed Navigation:** Period title, `< [today] >` navigation buttons, `#toolbarStart` / `#toolbarEnd` slots, and programmatic `previous()`, `next()`, `goToday()`, `setView()`, `setViewDate()` exposed methods
+- **Shared Event Data Model:** Pass one `events` array rendered consistently as pills, multi-day banners, timeline cards, and year indicator dots
+
+**Common use cases:**
+
+- Full-page team, personal, or project event calendars
+- Booking, release, and resource scheduling dashboards
+
+<Source
+    code={`
+<template>
+  <CalendarBoard
+    v-model:view="activeView"
+    v-model:view-date="activeDate"
+    :events="events"
+    @event-click="onEventClick"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoard brings together all four calendar views, period navigation, and event rendering into a single extensible orchestrator.

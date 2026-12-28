@@ -132,6 +132,7 @@ export class TimePicker extends DesignLogicAbstract<
           'mode': this.i('state').mode === 'input' ? 'input' : 'button',
           'view': this.i('state').view,
           'period': this.i('state').period,
+          'showPeriod': false,
           'min': this.props.min,
           'max': this.props.max,
           'locale': this.props.locale,

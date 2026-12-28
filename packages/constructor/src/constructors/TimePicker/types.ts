@@ -43,7 +43,7 @@ export interface TimePickerExpose extends ConstrExpose<HTMLDivElement, object> {
   getDraftValue(): string | undefined
   /** Sets both draft and committed time / Устанавливает черновое и подтверждённое время */
   setValue(value?: string): void
-  /** Clears the draft / Очищает черновик */
+  /** Clears the draft only, setValue() clears the committed time / Очищает только черновик, подтверждённое время очищает setValue() */
   clear(): void
   /** Commits the draft and emits confirm / Подтверждает черновик и отправляет confirm */
   confirm(): void

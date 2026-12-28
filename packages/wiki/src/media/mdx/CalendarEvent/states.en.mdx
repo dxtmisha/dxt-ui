@@ -1,0 +1,8 @@
+### Interactive States
+
+Control visual emphasis and interaction guards with `selected`, `disabled`, `readonly`, and `dot`:
+
+- `selected` highlights the active event and sets `aria-pressed="true"`.
+- `disabled` applies the native `disabled` attribute (on `button`), sets `aria-disabled="true"`, and blocks `click` emissions.
+- `readonly` preserves visual readability while preventing `click` emissions and Ripple feedback.
+- `:dot="false"` hides the leading color dot on inline events.

@@ -1,8 +1,9 @@
 import { type CalendarBoardPropsBasic, defaultsCalendarBoard } from '@dxtmisha/constructor/CalendarBoard'
 import type { ButtonProps } from '../Button'
+import type { CalendarBoardDayProps } from '../CalendarBoardDay'
 import type { CalendarBoardMonthProps } from '../CalendarBoardMonth'
-import type { CalendarBoardTimelineProps } from '../CalendarBoardTimeline'
 import type { CalendarBoardViewsProps } from '../CalendarBoardViews'
+import type { CalendarBoardWeekProps } from '../CalendarBoardWeek'
 import type { CalendarBoardYearProps } from '../CalendarBoardYear'
 
 export const propsValues = {
@@ -26,8 +27,9 @@ type PropsToken = {
 export type CalendarBoardProps = CalendarBoardPropsBasic<
   ButtonProps,
   CalendarBoardViewsProps,
+  CalendarBoardDayProps,
+  CalendarBoardWeekProps,
   CalendarBoardMonthProps,
-  CalendarBoardTimelineProps,
   CalendarBoardYearProps
 > & PropsToken
 
