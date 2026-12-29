@@ -2,6 +2,7 @@
 
 import type { Canvas, SKRSContext2D } from '@napi-rs/canvas'
 import { FileSystem } from '@dxtmisha/config'
+import { ErrorCenterThrow } from '@dxtmisha/functional-basic'
 
 import type { DesignFlagsItem, DesignFlagsList } from '../../types/designTypes'
 
@@ -191,7 +192,7 @@ ${DESIGN_FLAGS_CLASS_NAME}--${item.name} {
    */
   protected async addImage(file: string): Promise<void> {
     const path = FileSystem.joinPath([this.dir, file])
-    const { loadImage } = await import('@napi-rs/canvas')
+    const { loadImage } = await this.importCanvas()
     const image = await loadImage(path)
 
     this.context.drawImage(
@@ -216,6 +217,26 @@ ${DESIGN_FLAGS_CLASS_NAME}--${item.name} {
       x: this.getDx(),
       y: this.getDy()
     }
+  }
+
+  /**
+   * Imports the optional `@napi-rs/canvas` package.
+   *
+   * Импортирует опциональный пакет `@napi-rs/canvas`.
+   * @returns imported module / импортированный модуль
+   * @throws {ErrorCenterError} if the package cannot be loaded / если пакет не удаётся загрузить
+   */
+  protected importCanvas(): Promise<typeof import('@napi-rs/canvas')> {
+    return import('@napi-rs/canvas')
+      .catch((error: unknown) => ErrorCenterThrow.handle(
+        {
+          group: 'scripts',
+          code: 'packageUnavailable',
+          message: 'Failed to load "@napi-rs/canvas". Make sure it is installed: npm install @napi-rs/canvas',
+          details: error
+        },
+        error
+      ))
   }
 
   /**
@@ -267,7 +288,7 @@ ${DESIGN_FLAGS_CLASS_NAME}--${item.name} {
    * Инициализирует canvas и 2D-контекст.
    */
   protected async initGraphics(): Promise<void> {
-    const { createCanvas } = await import('@napi-rs/canvas')
+    const { createCanvas } = await this.importCanvas()
 
     this.canvas = createCanvas(
       this.getCanvasWidth(),

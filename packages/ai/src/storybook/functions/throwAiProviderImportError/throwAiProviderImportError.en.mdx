@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/ai/Functions/throwAiProviderImportError - Missing Provider SDK Error'/>
+
+# `throwAiProviderImportError`
+
+Reports a failed provider SDK import through `ErrorCenter` and throws `ErrorCenterError` with an installation hint. Cloud provider wrappers call it when their optional peer dependency cannot be loaded.
+
+## How it works
+
+- Reports the cause with `group: 'ai-providers'`, `code: 'sdkUnavailable'`, and a message naming the package to install.
+- Keeps the original import error in `details` and `cause`.
+- Re-throws an incoming `ErrorCenterError` unchanged, without reporting it twice.
+
+**Parameters:**
+- `packageName: string` — Name of the SDK package that failed to load.
+- `error: unknown` — Original import error.
+
+**Returns:** `never` — The function always throws.
+
+## Examples
+
+```typescript
+import { throwAiProviderImportError } from '@dxtmisha/ai'
+
+try {
+  await import('@ai-sdk/openai')
+} catch (error) {
+  throwAiProviderImportError('@ai-sdk/openai', error)
+  // ErrorCenterError: Failed to load "@ai-sdk/openai". Make sure it is installed: npm install @ai-sdk/openai
+}
+```

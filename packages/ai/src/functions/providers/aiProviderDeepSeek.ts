@@ -1,4 +1,5 @@
 import { toAiProviderSettings } from '../toAiProviderSettings'
+import { throwAiProviderImportError } from '../throwAiProviderImportError'
 import type { AiConfigOptions, AiProviderFactory } from '../../types/aiTypes'
 
 /** Default DeepSeek API base URL / Базовый URL API DeepSeek по умолчанию */
@@ -34,11 +35,20 @@ function resolveDeepSeekApiKey(): string {
  * извлекается из `DEEPSEEK_API_KEY`) и возвращает фабрику `LanguageModel` через `.chat(modelId)`.
  * @param options client configuration options / параметры конфигурации клиента
  * @returns DeepSeek provider factory / фабрика провайдера DeepSeek
+ * @throws {ErrorCenterError} if `@ai-sdk/openai` cannot be loaded / если `@ai-sdk/openai` не удаётся загрузить
  */
 export async function aiProviderDeepSeek(
   options?: AiConfigOptions
 ): Promise<AiProviderFactory> {
-  const { createOpenAI } = await import('@ai-sdk/openai')
+  let sdkModule: typeof import('@ai-sdk/openai')
+
+  try {
+    sdkModule = await import('@ai-sdk/openai')
+  } catch (error) {
+    return throwAiProviderImportError('@ai-sdk/openai', error)
+  }
+
+  const { createOpenAI } = sdkModule
   const settings = toAiProviderSettings(options)
   const provider = createOpenAI({
     ...settings,

@@ -172,6 +172,9 @@ export abstract class CmsProviderAbstract {
    * Lazily imports an optional SDK or Node.js built-in module and routes missing-package errors through `ErrorCenterThrow` with code `'config'`.
    *
    * Лениво импортирует опциональный SDK или встроенный модуль Node.js и маршрутизирует ошибку отсутствия пакета через `ErrorCenterThrow` с кодом `'config'`.
+   * For an optional package the factory must attach `.catch()` to `import()` itself: bundlers such as esbuild only then build without the package.
+   *
+   * Для опционального пакета фабрика должна вешать `.catch()` прямо на `import()`: только тогда сборщики вроде esbuild собирают проект без этого пакета.
    * @param importer Dynamic import factory / Фабрика динамического импорта
    * @param packageName Package name for error diagnostics / Имя пакета для диагностики ошибки
    * @returns Imported module namespace / Импортированный модуль
@@ -183,15 +186,27 @@ export abstract class CmsProviderAbstract {
     try {
       return await importer()
     } catch (error) {
-      return ErrorCenterThrow.handle(
-        {
-          group: this.errorGroup,
-          code: 'config',
-          message: `Optional package "${packageName}" is required for this provider.`
-        },
-        error
-      )
+      return this.handleSdkError(packageName, error)
     }
+  }
+
+  /**
+   * Reports a failed import of an optional package through `ErrorCenterThrow` with code `'config'`.
+   *
+   * Регистрирует неудачный импорт опционального пакета через `ErrorCenterThrow` с кодом `'config'`.
+   * @param packageName Package name for error diagnostics / Имя пакета для диагностики ошибки
+   * @param error Caught import error / Перехваченная ошибка импорта
+   * @returns Never returns (always throws) / Не возвращает управление (всегда выбрасывает ошибку)
+   */
+  protected handleSdkError(packageName: string, error: unknown): never {
+    return ErrorCenterThrow.handle(
+      {
+        group: this.errorGroup,
+        code: 'config',
+        message: `Optional package "${packageName}" is required for this provider.`
+      },
+      error
+    )
   }
 
   /**

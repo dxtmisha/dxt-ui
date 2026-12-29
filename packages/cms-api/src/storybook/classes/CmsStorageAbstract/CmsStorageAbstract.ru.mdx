@@ -142,7 +142,7 @@ await initCms({
 - `protected serializeEntry(value: unknown, ttlMs?: number): string` — сериализует `{ value, expiresAt? }` в JSON-строку.
 - `protected toGroupPrefix(group?: string | null): string` — формирует префикс ключей бэкенда для `clear(group)` (возвращает `basePrefix`, если `group` не задан, равен `null` или пуст).
 - `protected toStorageKey(key: string, group?: string | null): string` — формирует полный безопасный ключ бэкенда (`<prefix>/g/<group>/<key>.json` или `<prefix>/root/<key>.json`) через `buildScopedKey()`.
-- *(Унаследованы от `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `loadSdk()`, `normalizePrefix()`.
+- *(Унаследованы от `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `handleSdkError()`, `loadSdk()`, `normalizePrefix()`.
 
 ## Типы
 

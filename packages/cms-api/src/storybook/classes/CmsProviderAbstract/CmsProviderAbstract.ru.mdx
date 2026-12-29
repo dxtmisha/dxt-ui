@@ -56,6 +56,7 @@ export class CustomProvider extends CmsProviderAbstract {
 - `protected buildScopedKey(item: string, group?: string | null): string` — формирует ключ в пространстве `<basePrefix>g/<encodedGroup>/<item>`, если `group` — непустая строка, иначе `<basePrefix>root/<item>`.
 - `protected encodeSegment(segment: string): string` — кодирует отдельный сегмент пути, дополнительно экранируя `'.'` (`%2E`) и `'..'` (`%2E%2E`) без коллизий с литеральным `%2E`.
 - `protected handleError(code: string, error: unknown): never` — маршрутизирует операционные ошибки через `ErrorCenterThrow.handle()` с группой `this.errorGroup`.
+- `protected handleSdkError(packageName: string, error: unknown): never` — регистрирует неудачный импорт опционального пакета с кодом `'config'`. Подключается через `.catch()` прямо к `import()`, чтобы сборщики могли собрать проект без этого пакета.
 - `protected loadSdk<TModule>(importer: () => Promise<TModule>, packageName: string): Promise<TModule>` — лениво импортирует опциональный SDK или встроенный модуль Node.js и оборачивает ошибки отсутствия пакета в код `'config'`.
 - `protected normalizePrefix(prefix?: unknown): string` — очищает необязательный префикс от крайних/лишних POSIX- и Windows-слэшей, пробелов, точечных сегментов (`'.'`, `'..'`) и сегментов с NUL-байтами.
 

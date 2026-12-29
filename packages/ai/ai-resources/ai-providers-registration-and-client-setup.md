@@ -36,6 +36,7 @@ AiProviders.addList({
 ```
 
 - Provider SDKs (`@ai-sdk/openai`, `@ai-sdk/anthropic`, etc.) are dynamically imported only when first invoked and cached in an LRU cache (max `128` entries) keyed by `{ id, provider, key, baseURL, headers, options.providerOptions }`.
+- If the SDK of a cloud provider cannot be loaded, the wrapper throws `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) naming the package to install; the original import error is in `cause`.
 - Other `AiProviders` helpers: `has(name)`, `get(name)`, `getAll()`, `getNames()`, `remove(name)`, `reset()`.
 
 ---

@@ -5,7 +5,7 @@ import type {
   Page,
   PuppeteerLifeCycleEvent
 } from 'puppeteer'
-import { sleep } from '@dxtmisha/functional-basic'
+import { ErrorCenterThrow, sleep } from '@dxtmisha/functional-basic'
 
 import {
   type ScreenshotMetrics,
@@ -137,6 +137,15 @@ export class BrowserItem {
   async getBrowser(): Promise<Browser> {
     if (!this.browser) {
       const { launch } = await import('puppeteer')
+        .catch((error: unknown) => ErrorCenterThrow.handle(
+          {
+            group: 'scripts',
+            code: 'packageUnavailable',
+            message: 'Failed to load "puppeteer". Make sure it is installed: npm install puppeteer',
+            details: error
+          },
+          error
+        ))
       this.browser = await launch({
         headless: true,
         args: this.args

@@ -13,6 +13,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - Передаёт в `createOpenAI(...)` имя `name: 'openrouter'` и подставляет `baseURL: 'https://openrouter.ai/api/v1'`, если базовый URL не указан или пуст.
 - Если `options.key` не указан или пуст, передаёт SSR-безопасный ленивый резолвер `apiKey`, который читает и очищает от пробелов `process.env.OPENROUTER_API_KEY` и выбрасывает понятную ошибку при его отсутствии — **без отката к `OPENAI_API_KEY`**.
 - Возвращает `(modelId: string) => provider.chat(modelId)`, направляя запросы на эндпоинт Chat Completions OpenRouter.
+- Если `@ai-sdk/openai` не удаётся загрузить, регистрирует сбой через `ErrorCenter` и выбрасывает `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) с подсказкой по установке, сохраняя исходную ошибку в `cause`.
 
 **Параметры:**
 - `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:

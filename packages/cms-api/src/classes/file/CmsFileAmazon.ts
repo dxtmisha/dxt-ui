@@ -69,7 +69,8 @@ export class CmsFileAmazon extends CmsFileAbstract {
   protected getSdk(): Promise<AwsSdkS3Module> {
     if (!this.sdkPromise) {
       this.sdkPromise = this.loadSdk(
-        () => import('@aws-sdk/client-s3'),
+        () => import('@aws-sdk/client-s3')
+          .catch((error: unknown) => this.handleSdkError('@aws-sdk/client-s3', error)),
         '@aws-sdk/client-s3'
       ).catch((error) => {
         this.sdkPromise = undefined

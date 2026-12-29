@@ -13,6 +13,7 @@ Lazy provider wrapper for **Groq** via `@ai-sdk/openai` Chat Completions API. Dy
 - Sets the provider identifier `name: 'groq'` and defaults `baseURL` to `https://api.groq.com/openai/v1` when omitted or empty.
 - Uses `options.key` when explicitly provided; otherwise lazily resolves `process.env.GROQ_API_KEY` (trimmed, SSR-safe) and throws an explicit error when missing — never falling back to `OPENAI_API_KEY`.
 - Returns an `AiProviderFactory` that creates models via `provider.chat(modelId)`.
+- If `@ai-sdk/openai` cannot be loaded, reports the failure through `ErrorCenter` and throws `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) with an installation hint, keeping the original error as `cause`.
 
 **Parameters:**
 - `options?: AiConfigOptions` — Optional client configuration options:

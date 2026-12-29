@@ -1,6 +1,6 @@
 // export:none
 
-import { isArray, isObject, toCamelCaseFirst } from '@dxtmisha/functional-basic'
+import { ErrorCenterThrow, isArray, isObject, toCamelCaseFirst } from '@dxtmisha/functional-basic'
 import type {
   StorybookProp,
   StorybookSlot,
@@ -621,7 +621,25 @@ export class DesignWikiStormItem {
 
     if (data) {
       const { WikiStorybook } = await import('@dxtmisha/wiki')
+        .catch((error: unknown) => ErrorCenterThrow.handle(
+          {
+            group: 'scripts',
+            code: 'packageUnavailable',
+            message: 'Failed to load "@dxtmisha/wiki". Make sure it is installed: npm install @dxtmisha/wiki',
+            details: error
+          },
+          error
+        ))
       const { wiki, wikiDescriptions: baseDescriptions } = await import('@dxtmisha/wiki/media')
+        .catch((error: unknown) => ErrorCenterThrow.handle(
+          {
+            group: 'scripts',
+            code: 'packageUnavailable',
+            message: 'Failed to load "@dxtmisha/wiki". Make sure it is installed: npm install @dxtmisha/wiki',
+            details: error
+          },
+          error
+        ))
 
       const customDescriptions = this.getWikiDescriptions()
       const mergedDescriptions = customDescriptions && customDescriptions.length > 0

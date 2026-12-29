@@ -11,6 +11,7 @@ Lazy provider wrapper for **Google AI (Gemini)** via `@ai-sdk/google`. Dynamical
 - Lazily loads `@ai-sdk/google` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
 - Extracts `apiKey`, `baseURL`, and `headers` from `options` via `toAiProviderSettings(options)`.
 - Initializes and returns the `AiProviderFactory` created by `createGoogleGenerativeAI(...)`.
+- If `@ai-sdk/google` cannot be loaded, reports the failure through `ErrorCenter` and throws `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) with an installation hint, keeping the original error as `cause`.
 
 **Parameters:**
 - `options?: AiConfigOptions` — Optional client configuration options:

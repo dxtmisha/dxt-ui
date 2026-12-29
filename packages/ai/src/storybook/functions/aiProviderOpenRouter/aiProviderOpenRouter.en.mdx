@@ -13,6 +13,7 @@ Lazy provider wrapper for **OpenRouter** via the `@ai-sdk/openai` Chat Completio
 - Configures `createOpenAI(...)` with `name: 'openrouter'` and defaults `baseURL` to `'https://openrouter.ai/api/v1'` when omitted or empty.
 - When `options.key` is omitted or empty, passes an SSR-safe lazy `apiKey` resolver that reads and trims `process.env.OPENROUTER_API_KEY` and throws a clear error if missing — **never falling back to `OPENAI_API_KEY`**.
 - Returns `(modelId: string) => provider.chat(modelId)` so requests target OpenRouter's Chat Completions endpoint.
+- If `@ai-sdk/openai` cannot be loaded, reports the failure through `ErrorCenter` and throws `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) with an installation hint, keeping the original error as `cause`.
 
 **Parameters:**
 - `options?: AiConfigOptions` — Optional client configuration options:

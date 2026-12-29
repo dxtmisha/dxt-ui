@@ -1,4 +1,5 @@
 import { toAiProviderSettings } from '../toAiProviderSettings'
+import { throwAiProviderImportError } from '../throwAiProviderImportError'
 import type { AiConfigOptions, AiProviderFactory } from '../../types/aiTypes'
 
 /** Default Qwen (Alibaba Cloud DashScope) OpenAI-compatible API base URL / Базовый URL OpenAI-совместимого API Qwen (DashScope) по умолчанию */
@@ -42,11 +43,20 @@ function resolveQwenApiKey(): string {
  * `DASHSCOPE_API_KEY` / `QWEN_API_KEY` (без отката к `OPENAI_API_KEY`), возвращая фабрику `LanguageModel` через `.chat(modelId)`.
  * @param options client configuration options / параметры конфигурации клиента
  * @returns Qwen provider factory / фабрика провайдера Qwen
+ * @throws {ErrorCenterError} if `@ai-sdk/openai` cannot be loaded / если `@ai-sdk/openai` не удаётся загрузить
  */
 export async function aiProviderQwen(
   options?: AiConfigOptions
 ): Promise<AiProviderFactory> {
-  const { createOpenAI } = await import('@ai-sdk/openai')
+  let sdkModule: typeof import('@ai-sdk/openai')
+
+  try {
+    sdkModule = await import('@ai-sdk/openai')
+  } catch (error) {
+    return throwAiProviderImportError('@ai-sdk/openai', error)
+  }
+
+  const { createOpenAI } = sdkModule
   const settings = toAiProviderSettings(options)
   const provider = createOpenAI({
     ...settings,

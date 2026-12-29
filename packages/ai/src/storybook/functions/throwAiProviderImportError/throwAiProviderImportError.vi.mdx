@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/ai/Functions/throwAiProviderImportError - Lỗi thiếu SDK của nhà cung cấp'/>
+
+# `throwAiProviderImportError`
+
+Ghi nhận lỗi nạp SDK của nhà cung cấp qua `ErrorCenter` và ném `ErrorCenterError` kèm hướng dẫn cài đặt. Các hàm bọc nhà cung cấp đám mây gọi hàm này khi không thể nạp peer dependency tùy chọn của chúng.
+
+## Cách thức hoạt động
+
+- Ghi nhận nguyên nhân với `group: 'ai-providers'`, `code: 'sdkUnavailable'` và thông báo nêu tên gói cần cài đặt.
+- Giữ lỗi nạp gốc trong `details` và `cause`.
+- Ném lại `ErrorCenterError` nhận vào mà không thay đổi và không ghi nhận hai lần.
+
+**Tham số:**
+- `packageName: string` — Tên gói SDK không nạp được.
+- `error: unknown` — Lỗi nạp gốc.
+
+**Trả về:** `never` — Hàm luôn ném lỗi.
+
+## Ví dụ
+
+```typescript
+import { throwAiProviderImportError } from '@dxtmisha/ai'
+
+try {
+  await import('@ai-sdk/openai')
+} catch (error) {
+  throwAiProviderImportError('@ai-sdk/openai', error)
+  // ErrorCenterError: Failed to load "@ai-sdk/openai". Make sure it is installed: npm install @ai-sdk/openai
+}
+```

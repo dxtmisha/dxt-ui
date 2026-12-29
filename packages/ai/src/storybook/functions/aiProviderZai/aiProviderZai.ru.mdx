@@ -13,6 +13,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - Инициализирует `createOpenAI(...)` с `name: 'zai'` и значением `baseURL` по умолчанию `'https://api.z.ai/api/paas/v4'`.
 - Использует `options.key`, если ключ передан; в противном случае передаёт SSR-безопасную ленивую функцию, которая читает и обрезает `process.env.ZAI_API_KEY` (с резервным чтением `process.env.ZHIPU_API_KEY`) и выбрасывает понятную ошибку при отсутствии ключа, полностью исключая случайную утечку `OPENAI_API_KEY`.
 - Возвращает `AiProviderFactory`, делегирующую каждый `modelId` в `provider.chat(modelId)` (Chat Completions API).
+- Если `@ai-sdk/openai` не удаётся загрузить, регистрирует сбой через `ErrorCenter` и выбрасывает `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) с подсказкой по установке, сохраняя исходную ошибку в `cause`.
 
 **Параметры:**
 - `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:

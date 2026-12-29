@@ -13,6 +13,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **Qwen (Alibaba Cloud DashSc
 - Khởi tạo `createOpenAI(...)` với `name: 'qwen'` và mặc định `baseURL` là `'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'`.
 - Sử dụng `options.key` khi được truyền vào; nếu bỏ trống sẽ dùng hàm giải quyết lười an toàn với SSR để đọc và cắt khoảng trắng `process.env.DASHSCOPE_API_KEY` (dự phòng bằng `process.env.QWEN_API_KEY`), ném lỗi rõ ràng khi thiếu khóa và ngăn hoàn toàn việc dùng nhầm `OPENAI_API_KEY`.
 - Trả về `AiProviderFactory` chuyển tiếp mọi `modelId` tới `provider.chat(modelId)` (Chat Completions API).
+- Nếu không thể nạp `@ai-sdk/openai`, ghi nhận lỗi qua `ErrorCenter` và ném `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) kèm hướng dẫn cài đặt, giữ lỗi gốc trong `cause`.
 
 **Tham số:**
 - `options?: AiConfigOptions` — Tùy chọn cấu hình client:

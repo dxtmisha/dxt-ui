@@ -56,7 +56,8 @@ export class CmsFileGoogle extends CmsFileAbstract {
   protected async getClient(): Promise<Storage> {
     if (!this.client) {
       const { Storage: GoogleStorage } = await this.loadSdk(
-        () => import('@google-cloud/storage'),
+        () => import('@google-cloud/storage')
+          .catch((error: unknown) => this.handleSdkError('@google-cloud/storage', error)),
         '@google-cloud/storage'
       )
 

@@ -11,6 +11,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **Anthropic (Claude)** thôn
 - Nạp lười `@ai-sdk/anthropic` bằng `import()` động, giữ gói này như một peer dependency tùy chọn cho đến khi thực sự được gọi.
 - Trích xuất `apiKey`, `baseURL` và `headers` từ `options` thông qua `toAiProviderSettings(options)`.
 - Khởi tạo và trả về `AiProviderFactory` do `createAnthropic(...)` tạo ra.
+- Nếu không thể nạp `@ai-sdk/anthropic`, ghi nhận lỗi qua `ErrorCenter` và ném `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) kèm hướng dẫn cài đặt, giữ lỗi gốc trong `cause`.
 
 **Tham số:**
 - `options?: AiConfigOptions` — Tùy chọn cấu hình client:

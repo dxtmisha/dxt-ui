@@ -11,6 +11,7 @@ Lazy provider wrapper for **xAI (Grok)** via `@ai-sdk/xai`. Dynamically imports 
 - Lazily loads `@ai-sdk/xai` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
 - Extracts `apiKey`, `baseURL`, and shallow-cloned `headers` from `options` via `toAiProviderSettings(options)`.
 - Initializes and returns the `AiProviderFactory` created by `createXai(...)`.
+- If `@ai-sdk/xai` cannot be loaded, reports the failure through `ErrorCenter` and throws `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) with an installation hint, keeping the original error as `cause`.
 
 **Parameters:**
 - `options?: AiConfigOptions` — Optional client configuration options:

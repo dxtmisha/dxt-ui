@@ -1,4 +1,5 @@
 import { toAiProviderSettings } from '../toAiProviderSettings'
+import { throwAiProviderImportError } from '../throwAiProviderImportError'
 import type { AiConfigOptions, AiProviderFactory } from '../../types/aiTypes'
 
 /** Default Groq API base URL / Базовый URL API Groq по умолчанию */
@@ -34,11 +35,20 @@ function resolveGroqApiKey(): string {
  * извлекается из `GROQ_API_KEY`) и возвращает фабрику `LanguageModel` через `.chat(modelId)`.
  * @param options client configuration options / параметры конфигурации клиента
  * @returns Groq provider factory / фабрика провайдера Groq
+ * @throws {ErrorCenterError} if `@ai-sdk/openai` cannot be loaded / если `@ai-sdk/openai` не удаётся загрузить
  */
 export async function aiProviderGroq(
   options?: AiConfigOptions
 ): Promise<AiProviderFactory> {
-  const { createOpenAI } = await import('@ai-sdk/openai')
+  let sdkModule: typeof import('@ai-sdk/openai')
+
+  try {
+    sdkModule = await import('@ai-sdk/openai')
+  } catch (error) {
+    return throwAiProviderImportError('@ai-sdk/openai', error)
+  }
+
+  const { createOpenAI } = sdkModule
   const settings = toAiProviderSettings(options)
   const provider = createOpenAI({
     ...settings,

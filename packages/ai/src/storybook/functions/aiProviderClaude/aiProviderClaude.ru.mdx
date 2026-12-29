@@ -11,6 +11,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - Лениво загружает `@ai-sdk/anthropic` с помощью динамического `import()`, оставляя пакет опциональной peer-зависимостью до момента фактического вызова.
 - Извлекает `apiKey`, `baseURL` и `headers` из `options` с помощью `toAiProviderSettings(options)`.
 - Инициализирует и возвращает фабрику `AiProviderFactory`, созданную вызовом `createAnthropic(...)`.
+- Если `@ai-sdk/anthropic` не удаётся загрузить, регистрирует сбой через `ErrorCenter` и выбрасывает `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) с подсказкой по установке, сохраняя исходную ошибку в `cause`.
 
 **Параметры:**
 - `options?: AiConfigOptions` — Опциональные параметры конфигурации клиента:

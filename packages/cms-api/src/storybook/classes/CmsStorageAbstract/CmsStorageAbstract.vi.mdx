@@ -142,7 +142,7 @@ await initCms({
 - `protected serializeEntry(value: unknown, ttlMs?: number): string` — tuần tự hóa `{ value, expiresAt? }` thành chuỗi JSON.
 - `protected toGroupPrefix(group?: string | null): string` — tạo tiền tố khóa backend cho `clear(group)` (trả về `basePrefix` khi `group` bị bỏ qua, `null` hoặc rỗng).
 - `protected toStorageKey(key: string, group?: string | null): string` — tạo khóa backend đầy đủ an toàn không xung đột (`<prefix>/g/<group>/<key>.json` hoặc `<prefix>/root/<key>.json`) qua `buildScopedKey()`.
-- *(Kế thừa từ `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `loadSdk()`, `normalizePrefix()`.
+- *(Kế thừa từ `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `handleSdkError()`, `loadSdk()`, `normalizePrefix()`.
 
 ## Kiểu dữ liệu
 

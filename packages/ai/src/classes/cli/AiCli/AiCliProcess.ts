@@ -109,8 +109,9 @@ export class AiCliProcess {
           this.spawnFunction = spawn
           return spawn
         })
-        .finally(() => {
+        .catch((error: unknown) => {
           this.spawnPromise = undefined
+          throw error
         })
     }
 

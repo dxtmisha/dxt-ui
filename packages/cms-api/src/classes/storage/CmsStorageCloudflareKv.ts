@@ -80,7 +80,8 @@ export class CmsStorageCloudflareKv extends CmsStorageAbstract {
   protected async getClient(): Promise<Cloudflare> {
     if (!this.client) {
       const { default: CloudflareClient } = await this.loadSdk(
-        () => import('cloudflare'),
+        () => import('cloudflare')
+          .catch((error: unknown) => this.handleSdkError('cloudflare', error)),
         'cloudflare'
       )
 

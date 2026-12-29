@@ -1,4 +1,5 @@
 import { toAiProviderSettings } from '../toAiProviderSettings'
+import { throwAiProviderImportError } from '../throwAiProviderImportError'
 import type { AiConfigOptions, AiProviderFactory } from '../../types/aiTypes'
 
 /** Default OpenRouter API base URL / Базовый URL API OpenRouter по умолчанию */
@@ -41,11 +42,20 @@ function resolveOpenRouterApiKey(): string {
  * (без отката к `OPENAI_API_KEY`), возвращая фабрику `LanguageModel` через `.chat(modelId)`.
  * @param options client configuration options / параметры конфигурации клиента
  * @returns OpenRouter provider factory / фабрика провайдера OpenRouter
+ * @throws {ErrorCenterError} if `@ai-sdk/openai` cannot be loaded / если `@ai-sdk/openai` не удаётся загрузить
  */
 export async function aiProviderOpenRouter(
   options?: AiConfigOptions
 ): Promise<AiProviderFactory> {
-  const { createOpenAI } = await import('@ai-sdk/openai')
+  let sdkModule: typeof import('@ai-sdk/openai')
+
+  try {
+    sdkModule = await import('@ai-sdk/openai')
+  } catch (error) {
+    return throwAiProviderImportError('@ai-sdk/openai', error)
+  }
+
+  const { createOpenAI } = sdkModule
   const settings = toAiProviderSettings(options)
   const provider = createOpenAI({
     ...settings,

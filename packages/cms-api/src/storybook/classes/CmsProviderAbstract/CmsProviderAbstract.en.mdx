@@ -56,6 +56,7 @@ export class CustomProvider extends CmsProviderAbstract {
 - `protected buildScopedKey(item: string, group?: string | null): string` — Builds a scoped key under `<basePrefix>g/<encodedGroup>/<item>` when `group` is a non-empty string, or `<basePrefix>root/<item>` otherwise.
 - `protected encodeSegment(segment: string): string` — Percent-encodes a single path segment, additionally escaping `'.'` (`%2E`) and `'..'` (`%2E%2E`) without colliding with literal `%2E` inputs.
 - `protected handleError(code: string, error: unknown): never` — Routes operational errors through `ErrorCenterThrow.handle()` using `this.errorGroup`.
+- `protected handleSdkError(packageName: string, error: unknown): never` — Reports a failed import of an optional package with code `'config'`. Attach it via `.catch()` directly to `import()`, so bundlers can build without that package.
 - `protected loadSdk<TModule>(importer: () => Promise<TModule>, packageName: string): Promise<TModule>` — Lazily imports an optional SDK or Node.js built-in module and wraps missing-package errors with code `'config'`.
 - `protected normalizePrefix(prefix?: unknown): string` — Strips surrounding/duplicate POSIX and Windows slashes, whitespace, dot segments (`'.'`, `'..'`), and NUL-byte segments from the optional prefix.
 

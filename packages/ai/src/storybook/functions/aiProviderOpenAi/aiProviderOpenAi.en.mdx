@@ -11,6 +11,7 @@ Lazy provider wrapper for **OpenAI (ChatGPT)** via `@ai-sdk/openai`. Dynamically
 - Lazily loads `@ai-sdk/openai` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
 - Extracts `apiKey`, `baseURL`, and `headers` from `options` via `toAiProviderSettings(options)`.
 - Initializes and returns the `AiProviderFactory` created by `createOpenAI(...)`.
+- If `@ai-sdk/openai` cannot be loaded, reports the failure through `ErrorCenter` and throws `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) with an installation hint, keeping the original error as `cause`.
 
 **Parameters:**
 - `options?: AiConfigOptions` — Optional client configuration options:

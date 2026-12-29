@@ -13,6 +13,7 @@ Hàm bọc khởi tạo lười cho nhà cung cấp **OpenRouter** thông qua Ch
 - Cấu hình `createOpenAI(...)` với `name: 'openrouter'` và mặc định `baseURL` là `'https://openrouter.ai/api/v1'` khi bỏ trống.
 - Khi `options.key` bị bỏ trống, truyền hàm phân giải `apiKey` lười an toàn SSR để đọc và cắt khoảng trắng từ `process.env.OPENROUTER_API_KEY`, ném lỗi rõ ràng nếu thiếu — **không bao giờ tự động quay về `OPENAI_API_KEY`**.
 - Trả về `(modelId: string) => provider.chat(modelId)` để gửi yêu cầu tới endpoint Chat Completions của OpenRouter.
+- Nếu không thể nạp `@ai-sdk/openai`, ghi nhận lỗi qua `ErrorCenter` và ném `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) kèm hướng dẫn cài đặt, giữ lỗi gốc trong `cause`.
 
 **Tham số:**
 - `options?: AiConfigOptions` — Tùy chọn cấu hình client:

@@ -11,6 +11,7 @@ Lazy provider wrapper for **Anthropic (Claude)** via `@ai-sdk/anthropic`. Dynami
 - Lazily loads `@ai-sdk/anthropic` using dynamic `import()`, keeping it an optional peer dependency until actually invoked.
 - Extracts `apiKey`, `baseURL`, and `headers` from `options` via `toAiProviderSettings(options)`.
 - Initializes and returns the `AiProviderFactory` created by `createAnthropic(...)`.
+- If `@ai-sdk/anthropic` cannot be loaded, reports the failure through `ErrorCenter` and throws `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) with an installation hint, keeping the original error as `cause`.
 
 **Parameters:**
 - `options?: AiConfigOptions` — Optional client configuration options:

@@ -13,6 +13,7 @@ Lazy provider wrapper for **Qwen (Alibaba Cloud DashScope)** via `@ai-sdk/openai
 - Initializes `createOpenAI(...)` with `name: 'qwen'` and defaults `baseURL` to `'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'`.
 - Uses `options.key` when provided; otherwise passes an SSR-safe lazy resolver that reads and trims `process.env.DASHSCOPE_API_KEY` (falling back to `process.env.QWEN_API_KEY`) and throws a clear error when missing, preventing accidental `OPENAI_API_KEY` fallback.
 - Returns an `AiProviderFactory` delegating every `modelId` to `provider.chat(modelId)` (Chat Completions API).
+- If `@ai-sdk/openai` cannot be loaded, reports the failure through `ErrorCenter` and throws `ErrorCenterError` (`group: 'ai-providers'`, `code: 'sdkUnavailable'`) with an installation hint, keeping the original error as `cause`.
 
 **Parameters:**
 - `options?: AiConfigOptions` — Optional client configuration options:

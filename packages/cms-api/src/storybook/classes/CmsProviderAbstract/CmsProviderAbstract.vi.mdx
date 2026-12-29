@@ -56,6 +56,7 @@ export class CustomProvider extends CmsProviderAbstract {
 - `protected buildScopedKey(item: string, group?: string | null): string` — tạo khóa theo phạm vi `<basePrefix>g/<encodedGroup>/<item>` khi `group` là chuỗi không rỗng, ngược lại trả về `<basePrefix>root/<item>`.
 - `protected encodeSegment(segment: string): string` — mã hóa phần trăm cho phân đoạn đường dẫn, đồng thời mã hóa `'.'` (`%2E`) và `'..'` (`%2E%2E`) mà không xung đột với chuỗi `%2E`.
 - `protected handleError(code: string, error: unknown): never` — định tuyến lỗi vận hành qua `ErrorCenterThrow.handle()` với nhóm `this.errorGroup`.
+- `protected handleSdkError(packageName: string, error: unknown): never` — ghi nhận lỗi nhập gói tùy chọn với mã `'config'`. Gắn qua `.catch()` trực tiếp vào `import()` để trình đóng gói vẫn build được khi thiếu gói đó.
 - `protected loadSdk<TModule>(importer: () => Promise<TModule>, packageName: string): Promise<TModule>` — nhập động gói SDK tùy chọn hoặc mô-đun tích hợp Node.js và bọc lỗi thiếu gói thành mã `'config'`.
 - `protected normalizePrefix(prefix?: unknown): string` — loại bỏ dấu gạch chéo POSIX/Windows thừa, khoảng trắng, phân đoạn dấu chấm (`'.'`, `'..'`) và phân đoạn chứa byte NUL khỏi tiền tố tùy chọn.
 

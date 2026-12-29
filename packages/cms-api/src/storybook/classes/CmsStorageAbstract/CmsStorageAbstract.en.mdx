@@ -142,7 +142,7 @@ await initCms({
 - `protected serializeEntry(value: unknown, ttlMs?: number): string` — Serializes `{ value, expiresAt? }` into a JSON string.
 - `protected toGroupPrefix(group?: string | null): string` — Resolves the backend key prefix for `clear(group)` (returns `basePrefix` when `group` is omitted, `null`, or empty).
 - `protected toStorageKey(key: string, group?: string | null): string` — Resolves the full collision-safe backend key (`<prefix>/g/<group>/<key>.json` or `<prefix>/root/<key>.json`) via `buildScopedKey()`.
-- *(Inherited from `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `loadSdk()`, `normalizePrefix()`.
+- *(Inherited from `CmsProviderAbstract`)*: `isNotFoundError()`, `getBasePrefix()`, `getRequiredConfigValue()`, `buildScopedKey()`, `encodeSegment()`, `handleError()`, `handleSdkError()`, `loadSdk()`, `normalizePrefix()`.
 
 ## Types
 
