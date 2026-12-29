@@ -70,14 +70,34 @@ export class WidgetGridEdit {
     }
 
     return preview.list.some((item, index) => item !== origin.list[index])
-      || [...preview.placements].some(([value, placement]) => {
-        const former = origin.placements.get(value)
+      || [...preview.placements]
+        .some(([value, placement]) => !this.isSamePlacement(placement, origin.placements.get(value)))
+  }
 
-        return placement.x !== former?.x
-          || placement.y !== former?.y
-          || placement.width !== former?.width
-          || placement.height !== former?.height
-      })
+  /**
+   * Returns the chosen widget while the chosen change is still allowed: the parent could remove or restrict it.
+   *
+   * Возвращает выбранный виджет, пока выбранное изменение разрешено: родитель мог удалить или ограничить виджет.
+   * @returns choice, or undefined / выбор или undefined
+   */
+  getPicked(): { value: string, type: WidgetGridAction } | undefined {
+    const picked = this.picked.value
+
+    return picked && this.isAllowed(picked.value, picked.type) ? picked : undefined
+  }
+
+  /**
+   * Checks whether the user can make the change to the widget.
+   *
+   * Проверяет, может ли пользователь выполнить изменение виджета.
+   * @param value identifier of the widget / идентификатор виджета
+   * @param type kind of the change / вид изменения
+   * @returns true if allowed / true, если разрешено
+   */
+  isAllowed(value: string, type: WidgetGridAction): boolean {
+    const item = this.items().getItem(value)
+
+    return Boolean(item && !item.static && !(type === 'move' ? item.noMove : item.noResize))
   }
 
   /**
@@ -164,7 +184,12 @@ export class WidgetGridEdit {
     if (this.items().isManual()) {
       this.move({ x, y })
     } else {
-      const over = this.origin?.list[x]
+      const list = this.origin?.list ?? []
+      // A pinned widget keeps its place, so the nearest movable one is taken instead
+      // Закреплённый виджет сохраняет место, поэтому вместо него берётся ближайший подвижный
+      const over = list[x]?.static
+        ? list.slice(x).find(item => !item.static) ?? list.slice(0, x).reverse().find(item => !item.static)
+        : list[x]
 
       if (over) {
         this.reorder(over.value)
@@ -182,11 +207,22 @@ export class WidgetGridEdit {
    * @param type kind of the change / вид изменения
    */
   pick(value?: string, type: WidgetGridAction = 'move'): void {
-    const item = value === undefined ? undefined : this.items().getItem(value)
-
-    this.picked.value = item && !item.static && !(type === 'move' ? item.noMove : item.noResize)
-      ? { value: item.value, type }
+    this.picked.value = value !== undefined && this.isAllowed(value, type)
+      ? { value, type }
       : undefined
+  }
+
+  /**
+   * Chooses a widget for resizing by its handle, or drops this choice.
+   *
+   * Выбирает виджет для изменения размера его маркером или снимает этот выбор.
+   * @param value identifier of the widget / идентификатор виджета
+   */
+  toggleResize(value?: string): void {
+    const picked = this.getPicked()
+
+    this.pick(picked?.value === value && picked?.type === 'resize' ? undefined : value, 'resize')
+    this.status.value = this.picked.value ? this.text().widgetResizeHint ?? '' : ''
   }
 
   /**
@@ -197,7 +233,7 @@ export class WidgetGridEdit {
    * @param over identifier of the tapped widget / идентификатор нажатого виджета
    */
   place(cell: WidgetGridCell, over?: string): void {
-    const picked = this.picked.value
+    const picked = this.getPicked()
 
     this.picked.value = undefined
 
@@ -342,7 +378,7 @@ export class WidgetGridEdit {
     if (
       !item
       || item.static
-      || (isUser && (type === 'move' ? item.noMove : item.noResize))
+      || (isUser && !this.isAllowed(value, type))
     ) {
       return false
     }
@@ -493,16 +529,7 @@ export class WidgetGridEdit {
       return false
     }
 
-    const isSame = boxes.every((box) => {
-      const placement = preview.placements.get(box.value)
-
-      return placement?.x === box.x
-        && placement.y === box.y
-        && placement.width === box.width
-        && placement.height === box.height
-    })
-
-    if (isSame) {
+    if (boxes.every(box => this.isSamePlacement(box, preview.placements.get(box.value)))) {
       return false
     }
 
@@ -538,5 +565,20 @@ export class WidgetGridEdit {
         })
       }
     })
+  }
+
+  /**
+   * Compares two placements.
+   *
+   * Сравнивает два положения.
+   * @param first first placement / первое положение
+   * @param second second placement / второе положение
+   * @returns true if all values are equal / true, если все значения равны
+   */
+  private isSamePlacement(first: WidgetPlacement, second: WidgetPlacement | undefined): boolean {
+    return first.x === second?.x
+      && first.y === second?.y
+      && first.width === second?.width
+      && first.height === second?.height
   }
 }

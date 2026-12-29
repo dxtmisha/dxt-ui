@@ -11,6 +11,7 @@ import {
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
+import { ChartDownsample } from '../../classes/Chart/ChartDownsample'
 import { TextInclude } from '../../classes/TextInclude'
 import { SkeletonInclude } from '../Skeleton'
 import { ChartSparklineData } from './ChartSparklineData'
@@ -29,6 +30,8 @@ import type {
 export type ChartSparklineConstructors = {
   /** Sparkline data and path calculator constructor / Конструктор расчёта данных и путей спарклайна */
   data: typeof ChartSparklineData
+  /** Lazy LTTB downsampling engine constructor / Конструктор ленивого движка прореживания LTTB */
+  downsample: typeof ChartDownsample
   /** Area gradient ID generator constructor / Конструктор генератора ID градиента области */
   gradient: typeof ChartSparklineGradient
   /** Skeleton include constructor / Конструктор подключения скелетона */
@@ -54,6 +57,14 @@ export class ChartSparkline extends DesignLogicAbstract<
   protected override readonly constructorItems: ConstrItems<ChartSparklineConstructors> = {
     data: {
       item: ChartSparklineData,
+      parameters: () => [
+        this.props,
+        () => this.callInstance('downsample', item => item)
+      ]
+    },
+    downsample: {
+      item: ChartDownsample,
+      canCreate: () => ChartDownsample.is(this.props),
       parameters: () => [this.props]
     },
     gradient: {
@@ -142,12 +153,14 @@ export class ChartSparkline extends DesignLogicAbstract<
    * @returns class map / карта классов
    */
   get classes(): ConstrClassObject {
+    const canRender = this.isRender()
+    const isEmpty = canRender && this.isEmpty()
     const classes: ConstrClassObject = {
       ...ChartContextInclude.getPaletteClasses(this.naming.getDesign(), this.props.palette),
-      [this.naming.getStatusClass('empty')]: this.isEmpty()
+      [this.naming.getStatusClass('empty')]: isEmpty
     }
 
-    if (!this.isBar() || this.isEmpty()) {
+    if (!canRender || !this.isBar() || isEmpty) {
       const skeletonBackground = this.getSkeletonBackgroundClass()
 
       if (skeletonBackground) {
@@ -196,6 +209,16 @@ export class ChartSparkline extends DesignLogicAbstract<
    */
   isBar(): boolean {
     return this.getVariant() === 'bar'
+  }
+
+  /**
+   * Checks whether sparkline content should render (defers until client mount when `clientOnly` is true).
+   *
+   * Проверяет, должно ли рендериться содержимое спарклайна (откладывается до монтирования на клиенте при `clientOnly: true`).
+   * @returns true if sparkline content should render / true, если содержимое должно рендериться
+   */
+  isRender(): boolean {
+    return !this.props.clientOnly || this.isMounted.value
   }
 
   /**

@@ -1,0 +1,41 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Chat from './D1Chat.stories'
+import {ChatWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Chat}/>
+<StorybookMain
+    name={ChatWikiStorybook.getName()}
+    description={ChatWikiStorybook.getDescription()}
+    story={Chat.Chat}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Chat'} type={'chat'}/>
+
+<StorybookDescriptions componentName={'Chat'} type={'empty'}/>
+<Canvas of={Chat.ChatEmpty}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Chat'} type={'event.suggestionSelect'}/>
+<Canvas of={Chat.ChatEventSuggestionSelect}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

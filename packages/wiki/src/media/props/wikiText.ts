@@ -286,6 +286,18 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textFavorite: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for the favorite toggle button',
+        ru: 'Доступная подпись кнопки избранного'
+      }
+    },
+    hide: true
+  },
   textFirst: {
     type: StorybookControl.text,
     options: {
@@ -574,6 +586,18 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textQuantity: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for quantity controls',
+        ru: 'Доступная подпись элементов управления количеством'
+      }
+    },
+    hide: true
+  },
   textRetry: {
     type: StorybookControl.text,
     options: {
@@ -610,6 +634,18 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textSelectItem: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label prefix for selecting an item',
+        ru: 'Префикс доступной подписи выбора элемента'
+      }
+    },
+    hide: true
+  },
   textShow: {
     type: StorybookControl.text,
     options: {
@@ -642,6 +678,18 @@ export const wikiText: StorybookArgsToList = {
       description: {
         en: 'Symbol text',
         ru: 'Текст символа'
+      }
+    },
+    hide: true
+  },
+  textUnavailable: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Default text shown when an item is unavailable',
+        ru: 'Текст по умолчанию для недоступного товара'
       }
     },
     hide: true

@@ -133,24 +133,28 @@ describe('Cell (integration)', () => {
     expect(container.querySelector('[data-stub="progress"]')).not.toBeNull()
   })
 
-  it('should render trailing and body slots with CellClassesSub and skip undefined slot entries', async () => {
+  it('should render leading, trailing and body slots with CellClassesSub and skip undefined slot entries', async () => {
     const { container } = await mountCell(
       { label: 'With Slots' },
       {
+        leading: classesSub => h('span', { 'class': classesSub.leading, 'data-testid': 'leading-slot' }, 'IMG'),
         trailing: classesSub => h('span', { 'class': classesSub.trailing, 'data-testid': 'trailing-slot' }, '99+'),
         body: classesSub => h('p', { 'class': classesSub.description, 'data-testid': 'body-slot' }, 'Extra body')
       }
     )
 
+    expect(container.querySelector('[data-testid="leading-slot"]')?.textContent).toBe('IMG')
     expect(container.querySelector('[data-testid="trailing-slot"]')?.textContent).toBe('99+')
     expect(container.querySelector('[data-testid="body-slot"]')?.textContent).toBe('Extra body')
+    expect(container.querySelector('.d1-cell__contextLeading')).not.toBeNull()
     expect(container.querySelector('.d1-cell__contextTrailing')).not.toBeNull()
     expect(container.querySelector('.d1-cell__body')).not.toBeNull()
 
     const { container: emptySlotContainer } = await mountCell(
       { label: 'No Slots' },
-      { trailing: undefined, body: undefined }
+      { leading: undefined, trailing: undefined, body: undefined }
     )
+    expect(emptySlotContainer.querySelector('.d1-cell__contextLeading')).toBeNull()
     expect(emptySlotContainer.querySelector('.d1-cell__contextTrailing')).toBeNull()
     expect(emptySlotContainer.querySelector('.d1-cell__body')).toBeNull()
   })

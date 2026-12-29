@@ -40,7 +40,8 @@ describe('WidgetGridSettings', () => {
       '--test-widgetGrid-sys-repeat': '12',
       '--test-widgetGrid-sys-columnMin': '0px',
       '--test-widgetGrid-sys-columns': '12',
-      '--test-widgetGrid-sys-rows': 'auto'
+      '--test-widgetGrid-sys-rows': 'auto',
+      '--test-widgetGrid-sys-extend': '1'
     })
   })
 
@@ -57,6 +58,16 @@ describe('WidgetGridSettings', () => {
     })
     expect(settings.getColumns('lg')).toBe(6)
     expect(settings.getRows('base')).toBe(3)
+  })
+
+  it('leaves the free row only on the breakpoints without a limit of rows', () => {
+    const { settings } = create({ adaptive: { md: { rows: 4 }, xl: { rows: 'auto' } } })
+
+    expect(settings.styles).toMatchObject({
+      '--test-widgetGrid-sys-extend': '1',
+      '--test-widgetGrid-sys-extend-md': '0',
+      '--test-widgetGrid-sys-extend-xl': '1'
+    })
   })
 
   it.each([

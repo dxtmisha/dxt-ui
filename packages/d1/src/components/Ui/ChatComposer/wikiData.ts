@@ -1,0 +1,83 @@
+import { type StorybookProps, type StorybookSlots, type WikiDataItem } from '@dxtmisha/wiki'
+
+import { wikiD1 } from '../../../wiki/wiki'
+import { defaults } from './props'
+
+const propsNames: StorybookProps = [
+  // :propsList [!] System label / Системная метка
+  { name: 'accept', type: 'string' },
+  { name: 'allowEmptyWithAttachments', type: 'boolean' },
+  { name: 'attachable', type: 'boolean' },
+  { name: 'attachments', type: 'ChatAttachmentItem[]' },
+  { name: 'autosize', type: 'boolean' },
+  { name: 'buttonAttrs', type: 'ConstrBind<ButtonProps>' },
+  { name: 'chatQuoteAttrs', type: 'ConstrBind<ChatQuoteProps>' },
+  { name: 'clearOnSubmit', type: 'boolean' },
+  { name: 'disabled', type: 'boolean' },
+  { name: 'iconAttach', type: 'IconValue<IconProps>' },
+  { name: 'iconSend', type: 'IconValue<IconProps>' },
+  { name: 'iconStop', type: 'IconValue<IconProps>' },
+  { name: 'inputAttrs', type: 'ConstrBind' },
+  { name: 'inputFileItemAttrs', type: 'ConstrBind<InputFileItemProps>' },
+  { name: 'maxFiles', type: 'number' },
+  { name: 'maxFileSize', type: 'number' },
+  { name: 'maxlength', type: 'number' },
+  { name: 'modelValue', type: 'string' },
+  { name: 'multiple', type: 'boolean' },
+  { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
+  { name: 'placeholder', type: 'string' },
+  { name: 'quoteInline', type: 'boolean' },
+  { name: 'quoteMaxLength', type: 'number' },
+  { name: 'quotes', type: 'ChatQuoteItem[]' },
+  { name: 'readonly', type: 'boolean' },
+  { name: 'removeQuoteOnBackspace', type: 'boolean' },
+  { name: 'rows', type: 'number' },
+  { name: 'streaming', type: 'boolean' },
+  { name: 'submitOnEnter', type: 'boolean' },
+  { name: 'textareaAttrs', type: 'ConstrBind<TextareaAutosizeProps>' },
+  { name: 'textAttachFile', type: 'TextValue' },
+  { name: 'textChatInput', type: 'TextValue' },
+  { name: 'textDelete', type: 'TextValue' },
+  { name: 'textRetry', type: 'TextValue' },
+  { name: 'textSend', type: 'TextValue' },
+  { name: 'textStop', type: 'TextValue' },
+  { name: 'value', type: 'string' }
+  // :propsList [!] System label / Системная метка
+]
+
+const slotsNames: StorybookSlots = [
+  // :slotsList [!] System label / Системная метка
+  { name: 'attachments', description: `Custom attachments rendering slot / Пользовательский слот отображения вложений`, properties: [{ name: 'props', type: '(ChatComposerSlotData) | undefined' }] },
+  { name: 'footer', description: `Optional bottom footer area inside the composer / Необязательная нижняя зона внутри композера`, properties: [{ name: 'props', type: '(ChatComposerSlotData) | undefined' }] },
+  { name: 'header', description: `Optional top header area inside the composer / Необязательная верхняя зона внутри композера`, properties: [{ name: 'props', type: '(ChatComposerSlotData) | undefined' }] },
+  { name: 'quotes', description: `Custom quotes rendering slot / Пользовательский слот отображения цитат`, properties: [{ name: 'props', type: '(ChatComposerSlotData) | undefined' }] },
+  { name: 'toolbarEnd', description: `End toolbar controls before the submit button / Правые элементы тулбара перед кнопкой отправки`, properties: [{ name: 'props', type: '(ChatComposerSlotData) | undefined' }] },
+  { name: 'toolbarStart', description: `Start toolbar controls (e.g., model picker, extra menus) / Левые элементы тулбара (выбор модели, меню)`, properties: [{ name: 'props', type: '(ChatComposerSlotData) | undefined' }] }
+  // :slotsList [!] System label / Системная метка
+]
+
+const eventsNames: StorybookSlots = [
+  // :eventsList [!] System label / Системная метка
+  { name: 'attach', description: `Emitted when valid files are attached via picker, drop, or paste / Вызывается при прикреплении валидных файлов`, properties: [{ name: 'files', type: 'File[]' }] },
+  { name: 'attachReject', description: `Emitted when files fail size or count constraints / Вызывается при отклонении файлов по размеру или количеству`, properties: [{ name: 'files', type: 'File[]' }, { name: 'reason', type: 'ChatAttachmentRejectReason' }] },
+  { name: 'blur', description: `Emitted when the textarea loses focus / Вызывается при потере фокуса поля ввода`, properties: [{ name: 'event', type: 'FocusEvent' }] },
+  { name: 'focus', description: `Emitted when the textarea receives focus / Вызывается при фокусе поля ввода`, properties: [{ name: 'event', type: 'FocusEvent' }] },
+  { name: 'input', description: `Emitted on text input change / Вызывается при изменении текста`, properties: [{ name: 'value', type: 'string' }, { name: 'event', type: 'Event' }] },
+  { name: 'quoteClick', description: `Emitted when clicking a quote in the composer / Вызывается при клике по цитате в композере`, properties: [{ name: 'item', type: 'ChatQuoteItem' }] },
+  { name: 'removeAttachment', description: `Emitted when removing an attachment / Вызывается при удалении вложения`, properties: [{ name: 'item', type: 'ChatAttachmentItem' }, { name: 'index', type: 'number' }] },
+  { name: 'removeQuote', description: `Emitted when removing a quote / Вызывается при удалении цитаты`, properties: [{ name: 'item', type: 'ChatQuoteItem' }, { name: 'index', type: 'number' }] },
+  { name: 'retryAttachment', description: `Emitted when retrying a failed attachment / Вызывается при повторе загрузки вложения`, properties: [{ name: 'item', type: 'ChatAttachmentItem' }, { name: 'index', type: 'number' }] },
+  { name: 'stop', description: `Emitted when stopping active AI generation / Вызывается при остановке генерации` },
+  { name: 'submit', description: `Emitted when submitting the message / Вызывается при отправке сообщения`, properties: [{ name: 'data', type: 'ChatComposerSubmitData' }] },
+  { name: 'update:modelValue', description: `Updates v-model text value / Обновляет текстовое значение v-model`, properties: [{ name: 'value', type: 'string' }] }
+  // :eventsList [!] System label / Системная метка
+]
+
+export const ChatComposerWikiData: WikiDataItem = {
+  component: 'ChatComposer',
+  props: propsNames,
+  slots: slotsNames,
+  events: eventsNames,
+  defaults,
+  wikiDesign: wikiD1
+}

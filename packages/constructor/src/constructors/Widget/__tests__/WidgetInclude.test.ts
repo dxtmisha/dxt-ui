@@ -31,4 +31,12 @@ describe('WidgetInclude', () => {
 
     expect(include.render()).toEqual([])
   })
+
+  it('renders nothing when hidden or without the registry of components', () => {
+    const naming = new DesignName('test.widgetGrid')
+    const hidden = new WidgetInclude({}, naming, new DesignComponents({ widget: component }))
+
+    expect(hidden.render(undefined, undefined, () => false)).toEqual([])
+    expect(new WidgetInclude({}, naming).render(undefined, undefined, () => true)).toEqual([])
+  })
 })

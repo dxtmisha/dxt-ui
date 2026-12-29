@@ -39,6 +39,7 @@ import D1CarouselItem from '../../src/components/Ui/CarouselItem/D1CarouselItemA
 import D1CarouselMultiple from '../../src/components/Ui/CarouselMultiple/D1CarouselMultipleAiWiki.vue'
 import D1CarouselPagination from '../../src/components/Ui/CarouselPagination/D1CarouselPaginationAiWiki.vue'
 import D1CarouselPaginationItem from '../../src/components/Ui/CarouselPaginationItem/D1CarouselPaginationItemAiWiki.vue'
+import D1CartItem from '../../src/components/Ui/CartItem/D1CartItemAiWiki.vue'
 import D1Cell from '../../src/components/Ui/Cell/D1CellAiWiki.vue'
 import D1Chart from '../../src/components/Ui/Chart/D1ChartAiWiki.vue'
 import D1ChartAxis from '../../src/components/Ui/ChartAxis/D1ChartAxisAiWiki.vue'
@@ -64,6 +65,11 @@ import D1ChartSparkline from '../../src/components/Ui/ChartSparkline/D1ChartSpar
 import D1ChartStackedSimple from '../../src/components/Ui/ChartStackedSimple/D1ChartStackedSimpleAiWiki.vue'
 import D1ChartTooltip from '../../src/components/Ui/ChartTooltip/D1ChartTooltipAiWiki.vue'
 import D1ChartTreemapSimple from '../../src/components/Ui/ChartTreemapSimple/D1ChartTreemapSimpleAiWiki.vue'
+import D1Chat from '../../src/components/Ui/Chat/D1ChatAiWiki.vue'
+import D1ChatChoices from '../../src/components/Ui/ChatChoices/D1ChatChoicesAiWiki.vue'
+import D1ChatComposer from '../../src/components/Ui/ChatComposer/D1ChatComposerAiWiki.vue'
+import D1ChatMessage from '../../src/components/Ui/ChatMessage/D1ChatMessageAiWiki.vue'
+import D1ChatQuote from '../../src/components/Ui/ChatQuote/D1ChatQuoteAiWiki.vue'
 import D1Checkbox from '../../src/components/Ui/Checkbox/D1CheckboxAiWiki.vue'
 import D1Chip from '../../src/components/Ui/Chip/D1ChipAiWiki.vue'
 import D1ChipGroup from '../../src/components/Ui/ChipGroup/D1ChipGroupAiWiki.vue'
@@ -78,9 +84,11 @@ import D1ComponentOutlet from '../../src/components/Ui/ComponentOutlet/D1Compone
 import D1Container from '../../src/components/Ui/Container/D1ContainerAiWiki.vue'
 import D1CropArea from '../../src/components/Ui/CropArea/D1CropAreaAiWiki.vue'
 import D1DatePicker from '../../src/components/Ui/DatePicker/D1DatePickerAiWiki.vue'
+import D1Descriptions from '../../src/components/Ui/Descriptions/D1DescriptionsAiWiki.vue'
 import D1Dialog from '../../src/components/Ui/Dialog/D1DialogAiWiki.vue'
 import D1Divider from '../../src/components/Ui/Divider/D1DividerAiWiki.vue'
 import D1DraggableWrapper from '../../src/components/Ui/DraggableWrapper/D1DraggableWrapperAiWiki.vue'
+import D1Drawer from '../../src/components/Ui/Drawer/D1DrawerAiWiki.vue'
 import D1Dropzone from '../../src/components/Ui/Dropzone/D1DropzoneAiWiki.vue'
 import D1Dummy from '../../src/components/Ui/Dummy/D1DummyAiWiki.vue'
 import D1Field from '../../src/components/Ui/Field/D1FieldAiWiki.vue'
@@ -149,8 +157,10 @@ import D1Price from '../../src/components/Ui/Price/D1PriceAiWiki.vue'
 import D1ProductCard from '../../src/components/Ui/ProductCard/D1ProductCardAiWiki.vue'
 import D1Progress from '../../src/components/Ui/Progress/D1ProgressAiWiki.vue'
 import D1ProgressBar from '../../src/components/Ui/ProgressBar/D1ProgressBarAiWiki.vue'
+import D1Quantity from '../../src/components/Ui/Quantity/D1QuantityAiWiki.vue'
 import D1Radio from '../../src/components/Ui/Radio/D1RadioAiWiki.vue'
 import D1Rating from '../../src/components/Ui/Rating/D1RatingAiWiki.vue'
+import D1Result from '../../src/components/Ui/Result/D1ResultAiWiki.vue'
 import D1Ripple from '../../src/components/Ui/Ripple/D1RippleAiWiki.vue'
 import D1ScrollSticky from '../../src/components/Ui/ScrollSticky/D1ScrollStickyAiWiki.vue'
 import D1Scrollbar from '../../src/components/Ui/Scrollbar/D1ScrollbarAiWiki.vue'
@@ -160,6 +170,7 @@ import D1SegmentControlItem from '../../src/components/Ui/SegmentControlItem/D1S
 import D1Select from '../../src/components/Ui/Select/D1SelectAiWiki.vue'
 import D1SelectValue from '../../src/components/Ui/SelectValue/D1SelectValueAiWiki.vue'
 import D1SelectableArea from '../../src/components/Ui/SelectableArea/D1SelectableAreaAiWiki.vue'
+import D1SelectionCard from '../../src/components/Ui/SelectionCard/D1SelectionCardAiWiki.vue'
 import D1Sidebar from '../../src/components/Ui/Sidebar/D1SidebarAiWiki.vue'
 import D1Skeleton from '../../src/components/Ui/Skeleton/D1SkeletonAiWiki.vue'
 import D1SkeletonItem from '../../src/components/Ui/SkeletonItem/D1SkeletonItemAiWiki.vue'
@@ -168,7 +179,9 @@ import D1SliderField from '../../src/components/Ui/SliderField/D1SliderFieldAiWi
 import D1Snackbar from '../../src/components/Ui/Snackbar/D1SnackbarAiWiki.vue'
 import D1SnackbarItem from '../../src/components/Ui/SnackbarItem/D1SnackbarItemAiWiki.vue'
 import D1Snippet from '../../src/components/Ui/Snippet/D1SnippetAiWiki.vue'
+import D1Steps from '../../src/components/Ui/Steps/D1StepsAiWiki.vue'
 import D1Surface from '../../src/components/Ui/Surface/D1SurfaceAiWiki.vue'
+import D1Swatch from '../../src/components/Ui/Swatch/D1SwatchAiWiki.vue'
 import D1Switch from '../../src/components/Ui/Switch/D1SwitchAiWiki.vue'
 import D1TabItem from '../../src/components/Ui/TabItem/D1TabItemAiWiki.vue'
 import D1Table from '../../src/components/Ui/Table/D1TableAiWiki.vue'
@@ -181,11 +194,13 @@ import D1TableItem from '../../src/components/Ui/TableItem/D1TableItemAiWiki.vue
 import D1TableRecord from '../../src/components/Ui/TableRecord/D1TableRecordAiWiki.vue'
 import D1Tabs from '../../src/components/Ui/Tabs/D1TabsAiWiki.vue'
 import D1TabsNavigation from '../../src/components/Ui/TabsNavigation/D1TabsNavigationAiWiki.vue'
+import D1Tag from '../../src/components/Ui/Tag/D1TagAiWiki.vue'
 import D1TextDescription from '../../src/components/Ui/TextDescription/D1TextDescriptionAiWiki.vue'
 import D1TextLabel from '../../src/components/Ui/TextLabel/D1TextLabelAiWiki.vue'
 import D1Textarea from '../../src/components/Ui/Textarea/D1TextareaAiWiki.vue'
 import D1TextareaAutosize from '../../src/components/Ui/TextareaAutosize/D1TextareaAutosizeAiWiki.vue'
 import D1TimePicker from '../../src/components/Ui/TimePicker/D1TimePickerAiWiki.vue'
+import D1Timeline from '../../src/components/Ui/Timeline/D1TimelineAiWiki.vue'
 import D1Tooltip from '../../src/components/Ui/Tooltip/D1TooltipAiWiki.vue'
 import D1Widget from '../../src/components/Ui/Widget/D1WidgetAiWiki.vue'
 import D1WidgetGrid from '../../src/components/Ui/WidgetGrid/D1WidgetGridAiWiki.vue'
@@ -230,6 +245,7 @@ export const aiList: any[] = [
   D1CarouselMultiple,
   D1CarouselPagination,
   D1CarouselPaginationItem,
+  D1CartItem,
   D1Cell,
   D1Chart,
   D1ChartAxis,
@@ -255,6 +271,11 @@ export const aiList: any[] = [
   D1ChartStackedSimple,
   D1ChartTooltip,
   D1ChartTreemapSimple,
+  D1Chat,
+  D1ChatChoices,
+  D1ChatComposer,
+  D1ChatMessage,
+  D1ChatQuote,
   D1Checkbox,
   D1Chip,
   D1ChipGroup,
@@ -269,9 +290,11 @@ export const aiList: any[] = [
   D1Container,
   D1CropArea,
   D1DatePicker,
+  D1Descriptions,
   D1Dialog,
   D1Divider,
   D1DraggableWrapper,
+  D1Drawer,
   D1Dropzone,
   D1Dummy,
   D1Field,
@@ -340,8 +363,10 @@ export const aiList: any[] = [
   D1ProductCard,
   D1Progress,
   D1ProgressBar,
+  D1Quantity,
   D1Radio,
   D1Rating,
+  D1Result,
   D1Ripple,
   D1ScrollSticky,
   D1Scrollbar,
@@ -351,6 +376,7 @@ export const aiList: any[] = [
   D1Select,
   D1SelectValue,
   D1SelectableArea,
+  D1SelectionCard,
   D1Sidebar,
   D1Skeleton,
   D1SkeletonItem,
@@ -359,7 +385,9 @@ export const aiList: any[] = [
   D1Snackbar,
   D1SnackbarItem,
   D1Snippet,
+  D1Steps,
   D1Surface,
+  D1Swatch,
   D1Switch,
   D1TabItem,
   D1Table,
@@ -372,11 +400,13 @@ export const aiList: any[] = [
   D1TableRecord,
   D1Tabs,
   D1TabsNavigation,
+  D1Tag,
   D1TextDescription,
   D1TextLabel,
   D1Textarea,
   D1TextareaAutosize,
   D1TimePicker,
+  D1Timeline,
   D1Tooltip,
   D1Widget,
   D1WidgetGrid,

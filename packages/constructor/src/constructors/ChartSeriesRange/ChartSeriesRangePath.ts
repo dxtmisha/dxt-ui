@@ -30,7 +30,7 @@ export class ChartSeriesRangePath {
       const context = this.context()
 
       return this.props.data !== undefined
-        ? context.toCoordinates(this.props.data)
+        ? context.toCoordinates(this.props.data, 'range')
         : context.getSeriesByName(this.props.name ?? 'range')
     },
     []
@@ -109,13 +109,13 @@ export class ChartSeriesRangePath {
   }
 
   /**
-   * Effective SVG boundary stroke width scaled by resolution.
+   * Effective SVG boundary stroke width in CSS pixels (paired with `vector-effect: non-scaling-stroke`).
    *
-   * Эффективная толщина линии границы SVG с учётом множителя разрешения.
+   * Эффективная толщина линии границы SVG в пикселях CSS (в паре с `vector-effect: non-scaling-stroke`).
    * @returns stroke width / толщина линии
    */
   get strokeWidth(): number {
-    return 1.25 / this.context().getResolution()
+    return 1.5
   }
 
   /**

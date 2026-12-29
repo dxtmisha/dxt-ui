@@ -35,6 +35,7 @@ const propsNames: StorybookProps = [
   { name: 'selectionStyle', type: 'string', option: ['checkbox', 'none', 'radio', 'checkmark'] },
   { name: 'tabindex', type: 'string | number' },
   { name: 'tag', type: 'string', option: ['button', 'a', 'span', 'li', 'div'] },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'type', type: 'string' },
   { name: 'value', type: 'EventClickValue[\'value\']' }

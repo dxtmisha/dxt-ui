@@ -197,7 +197,7 @@ await expect(gradient?.querySelector('linearGradient')).toBeInTheDocument()
         </div>
       `,
       play: `
-await expect(canvasElement.querySelectorAll('[data-testid="bar-connectors"] polygon').length).toBe(2)
+await expect(canvasElement.querySelectorAll('[data-testid="bar-connectors"] .design-component__connector').length).toBe(2)
 await expect(canvasElement.querySelector('[data-testid="bar-floating"]')).toHaveClass('design-component--floating')
       `
     },
@@ -319,8 +319,8 @@ await expect(component?.querySelectorAll('.design-component__item--focus').lengt
     {
       id: 'ChartSeriesBarTestBoundariesAndFocus',
       name: {
-        en: 'Test: Standalone without width/height omits viewBox and skips zero-size connectors',
-        ru: 'Тест: Автономный режим без width/height пропускает viewBox и нулевые соединители'
+        en: 'Test: Standalone without width/height renders 1:1 SVG bars and connectors without viewBox',
+        ru: 'Тест: Автономный режим без width/height рендерит 1:1 столбцы и соединители без viewBox'
       },
       propsName: ['showConnectors', 'data', 'minX', 'maxX', 'minY', 'maxY'],
       template: `
@@ -342,7 +342,7 @@ await expect(component?.querySelectorAll('.design-component__item--focus').lengt
       play: `
 const component = canvasElement.querySelector('[data-testid="bar-test-standalone"]')
 await expect(component?.querySelector('svg')).not.toHaveAttribute('viewBox')
-await expect(component?.querySelectorAll('polygon').length).toBe(0)
+await expect(component?.querySelectorAll('rect.design-component__connector').length).toBe(2)
 await expect(component?.querySelectorAll('rect.design-component__item').length).toBe(3)
       `
     }

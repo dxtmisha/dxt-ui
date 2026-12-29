@@ -1,0 +1,20 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `copy`
+
+Emitted when a user clicks the copy button on a `copyable` entry and the value is written to the clipboard.
+
+**Parameters:**
+
+- `value: string` — the copied string value
+- `item: DescriptionsItem` — the source entry object
+
+<Source
+    code={`
+<Descriptions
+  :items="[{ label: 'Order ID', value: 'ORD-2026-0042', copyable: true }]"
+  @copy="(value, item) => console.log(value, item.label)"
+/>
+    `}
+    language="html"
+/>

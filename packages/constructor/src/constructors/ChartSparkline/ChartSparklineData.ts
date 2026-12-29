@@ -1,6 +1,7 @@
 import { computed } from 'vue'
 import { isNumber } from '@dxtmisha/functional-basic'
 
+import type { ChartDownsample } from '../../classes/Chart/ChartDownsample'
 import { ChartMath } from '../../classes/Chart/ChartMath'
 import type { ChartSparklineItem, ChartSparklinePoint } from './basicTypes'
 import type { ChartSparklineProps } from './props'
@@ -22,9 +23,11 @@ export class ChartSparklineData {
    *
    * Конструктор для ChartSparklineData.
    * @param props component properties / свойства компонента
+   * @param downsample lazy getter for optional ChartDownsample instance / ленивый геттер необязательного экземпляра ChartDownsample
    */
   constructor(
-    protected readonly props: Readonly<ChartSparklineProps>
+    protected readonly props: Readonly<ChartSparklineProps>,
+    protected readonly downsample: () => ChartDownsample | undefined
   ) {}
 
   /** Normalized sparkline items with coordinates and flags / Нормализованные элементы спарклайна с координатами и флагами */
@@ -51,6 +54,11 @@ export class ChartSparklineData {
       return []
     }
 
+    const downsampler = this.downsample()
+    const effectivePoints = downsampler
+      ? downsampler.downsampleSparkline(normalized)
+      : normalized
+
     const width = this.getViewBoxWidth()
     const height = this.getViewBoxHeight()
     const padX = ChartSparklineData.VIEWBOX_PADDING_X
@@ -58,12 +66,12 @@ export class ChartSparklineData {
     const innerWidth = Math.max(1, width - padX * 2)
     const innerHeight = Math.max(1, height - padY * 2)
 
-    let dataMin = normalized[0].value
-    let dataMax = normalized[0].value
+    let dataMin = effectivePoints[0].value
+    let dataMax = effectivePoints[0].value
     let minIndex = 0
     let maxIndex = 0
 
-    normalized.forEach((entry, index) => {
+    effectivePoints.forEach((entry, index) => {
       if (entry.value < dataMin) {
         dataMin = entry.value
         minIndex = index
@@ -85,9 +93,9 @@ export class ChartSparklineData {
 
     const barBaseline = Math.min(boundMin, 0)
     const barSpan = Math.max(boundMax - barBaseline, 0)
-    const count = normalized.length
+    const count = effectivePoints.length
 
-    return normalized.map((entry, index) => {
+    return effectivePoints.map((entry, index) => {
       const ratioX = count > 1 ? index / (count - 1) : 0.5
       const ratioY = span > 0
         ? Math.min(1, Math.max(0, (entry.value - boundMin) / span))

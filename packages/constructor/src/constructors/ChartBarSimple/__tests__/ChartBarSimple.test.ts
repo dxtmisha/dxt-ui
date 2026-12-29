@@ -76,4 +76,34 @@ describe('ChartBarSimple (Integration)', () => {
     await nextTick()
     expect(host.querySelector('.d1-chartBarSimple__emptyLabel')?.textContent).toBe('Empty chart')
   })
+
+  it('safely falls back to empty state when data prop is omitted at runtime', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const props = reactive<Partial<ChartBarSimpleProps>>({}) as ChartBarSimpleProps
+
+    const app = createApp(defineComponent({
+      setup() {
+        const design = new ChartBarSimpleDesign<
+          ChartBarSimpleComponents,
+          ChartBarSimpleExpose,
+          ChartBarSimpleClasses,
+          ChartBarSimpleProps
+        >('d1.chartBarSimple', props, {
+          classes: computed<ConstrClasses>(() => ({ main: { 'd1-chartBarSimple': true } }))
+        })
+
+        return design.render()
+      }
+    }))
+
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    expect(host.querySelector('.d1-chartBarSimple--empty')).not.toBeNull()
+    expect(host.querySelector('.d1-chartBarSimple__emptyLabel')?.textContent).toBe('No data')
+  })
 })

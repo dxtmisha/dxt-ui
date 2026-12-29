@@ -15,6 +15,7 @@ import { EventClickInclude } from '../../classes/EventClickInclude'
 
 import type { ComponentIncludeProps } from '../../types/componentInclude'
 import type { EventClickValue } from '../../types/eventClickTypes'
+import type { SchemaPropsInclude } from '../../types/schemaTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type {
   BreadcrumbItemComponentInclude,
@@ -32,7 +33,7 @@ import type { BreadcrumbItemExpose, BreadcrumbItemSlots } from './types'
  * компонентов BreadcrumbItem внутри родительских навигационных цепочек (например, Breadcrumbs).
  */
 export class BreadcrumbItemInclude<
-  Props extends BreadcrumbItemPropsInclude & SkeletonPropsInclude = BreadcrumbItemPropsInclude & SkeletonPropsInclude,
+  Props extends BreadcrumbItemPropsInclude & SkeletonPropsInclude & SchemaPropsInclude = BreadcrumbItemPropsInclude & SkeletonPropsInclude & SchemaPropsInclude,
   PropsExtra extends BreadcrumbItemProps = BreadcrumbItemProps
 > extends ComponentIncludeAbstract<
     Props,
@@ -149,6 +150,7 @@ export class BreadcrumbItemInclude<
               index,
               readonly: index === lastIndex,
               isSkeleton: props.isSkeleton,
+              schema: props.schema,
               class: this.naming.getSubClass('item'),
               onClick: this.onClick,
               onClickTo: this.onClickTo

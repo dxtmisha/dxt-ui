@@ -2,35 +2,27 @@
 
 ## 1. Резюме и оценка качества
 
-- **Оценка**: **A (91/100) -> A (100/100)**
+- **Оценка**: **A (100/100)**
 - **Файл**: [Price.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Price/Price.ts)
-- **Назначение**: Оркестратор цены и расчёт скидки.
+- **Назначение**: Оркестратор цены, расчёта скидки и опциональной микроразметки `Offer`.
 
 | Категория | Оценка | Комментарий |
 |---|---|---|
-| Architecture & Modularity | A | Соответствует структуре конструкторов. |
-| Dependencies & Usages | A | Импорты только внутри слоёв, лишних нет. |
-| Modernity vs Legacy | A | Устаревших приёмов не найдено. |
-| Component / Class / Hook Design | A | Ответственность разделена. |
+| Architecture & Modularity | A | `schema` добавлен в `PriceConstructors` и `constructorItems` в алфавитном порядке. |
+| Dependencies & Usages | A | Ленивое создание через `canCreate: () => PriceSchema.is(this.props)`. |
+| Modernity vs Legacy | A | Соответствует `DesignLogicAbstract`. |
+| Component / Class / Hook Design | A | Геттер `binds` возвращает `callInstance('schema', item => item.binds, {})`. |
 | Security | A | `v-html` и `eval` нет. |
-| Accessibility & ARIA | A | Отдельных замечаний нет. |
+| Accessibility & ARIA | A | Подпись старой цены сохранена. |
 | SSR & Isomorphism | A | Прямых обращений к браузерным API нет. |
-| Memory Safety | A | Утечек не найдено. |
-| Bugs & Edge Cases | A | Скидка проверена на равной, меньшей старой цене, нуле, 99–100% и отрицательной цене. |
+| Memory Safety | A | Утечек нет. |
+| Bugs & Edge Cases | A | Скидка и `Offer` проверены на `0`, отрицательной цене и отсутствии валюты. |
 | Unit Tests | A | `Price.test.ts`, `Price.ssr.test.ts`. |
 | Project Rules | A | `any` и сокращений нет. |
 
 ## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-- **P2, TSDoc**: Комментарии стояли над чужими методами или отсутствовали, расставил по своим местам.
-- **P2, Порядок методов**: Методы переставлены по правилу проекта: геттеры, `is`, `has`, `get…`, остальные; внутри групп по алфавиту. Код методов не менялся.
-- **P2, Типизация**: Добавлен явный тип результата `getFormatting`.
-
-Проверка после исправлений: `vitest` 9088/9088, `eslint` без замечаний, сборки `constructor` и `d1` проходят.
-
-### Повторное ревью после доработок. Проверка: `vitest` 9120/9120, `eslint` без замечаний, сборки `constructor`, `d1`, `wiki` проходят, браузерные сценарии в `test-report.md`.
-
-- **P2, RTL**: минус цены и скидки переносился в конец числа; добавлено `unicode-bidi: plaintext` (`style.scss`).
+- Предыдущие правки сохранены. После добавления `PriceSchema` исправления не потребовались.
 
 ## 3. Детальные замечания и баги (`P0`–`P3`)
 

@@ -1,0 +1,21 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Emitted when a swatch option is selected, toggled, or deselected.
+
+**Parameters:**
+
+- `value: SwatchValue` — updated scalar, array, or `undefined` model value
+- `data: SwatchEventData` — metadata containing `value`, `item`, and `selected`
+
+<Source
+    code={`
+<Swatch
+  v-model="selected"
+  :items="items"
+  @change="(value, data) => console.log(value, data.item.label)"
+/>
+    `}
+    language="html"
+/>

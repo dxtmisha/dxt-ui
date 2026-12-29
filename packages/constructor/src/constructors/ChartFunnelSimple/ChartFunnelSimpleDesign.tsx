@@ -266,7 +266,7 @@ export class ChartFunnelSimpleDesign<
           style: this.styles?.value
         }
       ),
-      this.renderStages()
+      this.item.isRender() ? this.renderStages() : []
     )
   }
 }

@@ -153,4 +153,133 @@ describe('GeoUnit', () => {
       ErrorCenter.removeCallback(callback)
     }
   })
+
+  it('should convert values to raw numbers via toNumber() for metric, non-metric, and unknown units', () => {
+    const metric = new GeoUnit('ru-RU')
+    const imperial = new GeoUnit('en-US')
+
+    expect(metric.toNumber(10, 'kilometer')).toBe(10)
+    expect(metric.toNumber('25', 'celsius')).toBe(25)
+
+    expect(imperial.toNumber(100, 'millimeter')).toBeCloseTo(3.937007874)
+    expect(imperial.toNumber(10, 'centimeter')).toBeCloseTo(3.937007874)
+    expect(imperial.toNumber(100, 'meter')).toBeCloseTo(328.0839895)
+    expect(imperial.toNumber(10, 'kilometer')).toBeCloseTo(6.21371192)
+    expect(imperial.toNumber(10, 'square-meter')).toBeCloseTo(107.63910417)
+    expect(imperial.toNumber(10, 'hectare')).toBeCloseTo(24.710538147)
+    expect(imperial.toNumber(1000, 'gram')).toBeCloseTo(35.27396195)
+    expect(imperial.toNumber(10, 'kilogram')).toBeCloseTo(22.046226218)
+    expect(imperial.toNumber(10, 'tonne')).toBeCloseTo(11.023113109)
+    expect(imperial.toNumber(100, 'milliliter')).toBeCloseTo(3.38140227)
+    expect(imperial.toNumber(10, 'liter')).toBeCloseTo(2.641720524)
+    expect(imperial.toNumber(0, 'celsius')).toBe(32)
+    expect(imperial.toNumber('100', 'kilometer-per-hour')).toBeCloseTo(62.1371192)
+
+    expect(imperial.toNumber('42.5', 'unknown-unit')).toBe(42.5)
+  })
+
+  it('should convert values to raw numbers via unit-specific *Number() methods', () => {
+    const metric = new GeoUnit('ru-RU')
+    const imperial = new GeoUnit('en-US')
+
+    expect(metric.kilometerNumber(10)).toBe(10)
+    expect(metric.celsiusNumber(25)).toBe(25)
+
+    expect(imperial.millimeterNumber(100)).toBeCloseTo(3.937007874)
+    expect(imperial.centimeterNumber(10)).toBeCloseTo(3.937007874)
+    expect(imperial.meterNumber(100)).toBeCloseTo(328.0839895)
+    expect(imperial.kilometerNumber(10)).toBeCloseTo(6.21371192)
+    expect(imperial.squareMeterNumber(10)).toBeCloseTo(107.63910417)
+    expect(imperial.hectareNumber(10)).toBeCloseTo(24.710538147)
+    expect(imperial.gramNumber(1000)).toBeCloseTo(35.27396195)
+    expect(imperial.kilogramNumber(10)).toBeCloseTo(22.046226218)
+    expect(imperial.tonneNumber(10)).toBeCloseTo(11.023113109)
+    expect(imperial.milliliterNumber(100)).toBeCloseTo(3.38140227)
+    expect(imperial.literNumber(10)).toBeCloseTo(2.641720524)
+    expect(imperial.celsiusNumber(0)).toBe(32)
+    expect(imperial.kilometerPerHourNumber(100)).toBeCloseTo(62.1371192)
+  })
+
+  it('should return only the localized unit label via unit() without sending errors', () => {
+    const callback = vi.fn()
+    ErrorCenter.addCallback(callback)
+
+    try {
+      const metric = new GeoUnit('ru-RU')
+      const imperial = new GeoUnit('en-US')
+
+      expect(metric.unit('meter')).toBe('м')
+      expect(metric.unit('kilometer')).toBe('км')
+      expect(metric.unit('celsius')).toBe('°C')
+      expect(metric.unit('square-meter')).toBe('m²')
+      expect(metric.unit('tonne')).toBe('t')
+
+      expect(imperial.unit('millimeter')).toBe('in')
+      expect(imperial.unit('centimeter')).toBe('in')
+      expect(imperial.unit('meter')).toBe('ft')
+      expect(imperial.unit('kilometer')).toBe('mi')
+      expect(imperial.unit('square-meter')).toBe('sq ft')
+      expect(imperial.unit('hectare')).toBe('ac')
+      expect(imperial.unit('gram')).toBe('oz')
+      expect(imperial.unit('kilogram')).toBe('lb')
+      expect(imperial.unit('tonne')).toBe('tn')
+      expect(imperial.unit('milliliter')).toBe('fl oz')
+      expect(imperial.unit('liter')).toBe('gal')
+      expect(imperial.unit('celsius')).toBe('°F')
+      expect(imperial.unit('kilometer-per-hour')).toBe('mph')
+
+      expect(imperial.unit('meter', { unitDisplay: 'long' })).toBe('foot')
+      expect(imperial.unit('meter', { unitDisplay: 'long' }, 1)).toBe('feet')
+      expect(imperial.unit('meter', { style: 'percent', unit: 'meter' })).toBe('ft')
+      expect(imperial.unit('unknown-unit')).toBe('unknown-unit')
+
+      expect(callback).not.toHaveBeenCalled()
+    } finally {
+      ErrorCenter.removeCallback(callback)
+    }
+  })
+
+  it('should return the target unit identifier via getTargetUnit()', () => {
+    const metric = new GeoUnit('ru-RU')
+    const imperial = new GeoUnit('en-US')
+
+    expect(metric.getTargetUnit('kilometer')).toBe('kilometer')
+    expect(metric.getTargetUnit('celsius')).toBe('celsius')
+
+    expect(imperial.getTargetUnit('millimeter')).toBe('inch')
+    expect(imperial.getTargetUnit('centimeter')).toBe('inch')
+    expect(imperial.getTargetUnit('meter')).toBe('foot')
+    expect(imperial.getTargetUnit('kilometer')).toBe('mile')
+    expect(imperial.getTargetUnit('square-meter')).toBe('square-foot')
+    expect(imperial.getTargetUnit('hectare')).toBe('acre')
+    expect(imperial.getTargetUnit('gram')).toBe('ounce')
+    expect(imperial.getTargetUnit('kilogram')).toBe('pound')
+    expect(imperial.getTargetUnit('tonne')).toBe('ton')
+    expect(imperial.getTargetUnit('milliliter')).toBe('fluid-ounce')
+    expect(imperial.getTargetUnit('liter')).toBe('gallon')
+    expect(imperial.getTargetUnit('celsius')).toBe('fahrenheit')
+    expect(imperial.getTargetUnit('kilometer-per-hour')).toBe('mile-per-hour')
+    expect(imperial.getTargetUnit('unknown-unit')).toBe('unknown-unit')
+    expect(imperial.getTargetUnit('toString')).toBe('toString')
+  })
+
+  it('should clear and limit cached instances via setMaxItems()', () => {
+    try {
+      GeoUnit.setMaxItems(1)
+
+      const firstUs = GeoUnit.getInstance('en-US')
+      expect(GeoUnit.getInstance('en-US')).toBe(firstUs)
+
+      const firstRu = GeoUnit.getInstance('ru-RU')
+      expect(GeoUnit.getInstance('ru-RU')).toBe(firstRu)
+
+      const secondUs = GeoUnit.getInstance('en-US')
+      expect(secondUs).not.toBe(firstUs)
+
+      GeoUnit.setMaxItems(0)
+      expect(GeoUnit.getInstance('en-US')).not.toBe(secondUs)
+    } finally {
+      GeoUnit.setMaxItems()
+    }
+  })
 })

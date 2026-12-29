@@ -1,0 +1,56 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as SelectionCard from './D1SelectionCard.stories'
+import {SelectionCardWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={SelectionCard}/>
+<StorybookMain
+    name={SelectionCardWikiStorybook.getName()}
+    description={SelectionCardWikiStorybook.getDescription()}
+    story={SelectionCard.SelectionCard}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'SelectionCard'} type={'selectionCard'}/>
+
+<StorybookDescriptions componentName={'SelectionCard'} type={'radioGroup'}/>
+<Canvas of={SelectionCard.SelectionCardRadioGroup}/>
+
+<StorybookDescriptions componentName={'SelectionCard'} type={'checkboxGroup'}/>
+<Canvas of={SelectionCard.SelectionCardCheckboxGroup}/>
+
+<StorybookDescriptions componentName={'SelectionCard'} type={'layouts'}/>
+<Canvas of={SelectionCard.SelectionCardLayouts}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'Expose'} type={'isSelected'}/>
+<StorybookDescriptions componentName={'Expose'} type={'focus'}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'Slot'} type={'leading'}/>
+<StorybookDescriptions componentName={'Slot'} type={'label'}/>
+<StorybookDescriptions componentName={'Slot'} type={'description'}/>
+<StorybookDescriptions componentName={'Slot'} type={'caption'}/>
+<StorybookDescriptions componentName={'Slot'} type={'footer'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

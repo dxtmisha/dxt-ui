@@ -6,9 +6,11 @@
 
   &__svg {
     @include ui.absolute;
+    z-index: 4;
     width: 100%;
     height: 100%;
     overflow: hidden;
+    @include ui.scale(#{ui.isDir()} 1);
   }
 
   &__cell {
@@ -29,15 +31,17 @@
 
   &__labels {
     @include ui.absolute;
+    z-index: 8;
     overflow: visible;
   }
 
   &__label {
     position: absolute;
-    left: ui.v('??sys.x', 0%);
+    @include ui.left(ui.v('??sys.x', 0%));
     top: ui.v('??sys.y', 0%);
-    transform: translate(-50%, -50%);
+    transform: translate(calc(-50% * #{ui.isDir()}), -50%);
     white-space: nowrap;
+    unicode-bidi: plaintext;
     @include ui.textSelectNone;
     @include ui.forcedColorsSurface;
   }

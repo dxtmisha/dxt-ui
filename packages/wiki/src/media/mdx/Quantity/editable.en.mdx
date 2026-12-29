@@ -1,0 +1,3 @@
+### Manual keyboard editing
+
+Enable `editable` to render a masked numeric input (`Mask` with `role="spinbutton"`) in the center of the stepper. Allowed characters and decimal precision are derived automatically from `step` and `min` (integer digits only for whole steps; locale-aware decimal separator and precision for fractional steps), while mobile virtual keyboards are configured via `inputmode="numeric"` + `pattern="[0-9]*"` (for integers) or `inputmode="decimal"` (for decimals) and `enterkeyhint="done"`. You can override the keyboard hint via `inputMode` or customize the mask via `maskAttrs`. Confirm with `Enter` or blur, revert uncommitted edits with `Escape`, and step with `ArrowUp`, `ArrowDown`, `Home`, and `End`.

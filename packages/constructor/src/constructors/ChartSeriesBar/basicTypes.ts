@@ -21,7 +21,7 @@ export type ChartSeriesBarItem = {
   size: `${number}%`
   /** Numeric bar length percentage / Числовая процентная длина столбца */
   sizeNumber: number
-  /** Clipping inset in pixels for overlaid bars / Величина обрезки в пикселях для накладывающихся столбцов */
+  /** Clipping inset percentage for overlaid bars / Величина обрезки в процентах для накладывающихся столбцов */
   clip: number
   /** Whether bar starts the group stack / Является ли столбец началом группы */
   isStart: boolean
@@ -38,12 +38,10 @@ export type ChartSeriesBarItem = {
 /** Array of computed bar items / Массив вычисленных столбцов */
 export type ChartSeriesBarList = ChartSeriesBarItem[]
 
-/** Trapezoid connector polygon metadata between adjacent bars / Метаданные соединительной трапеции между соседними столбцами */
+/** Trapezoid connector ribbon metadata between adjacent bars / Метаданные соединительной трапеции между соседними столбцами */
 export type ChartSeriesBarConnectorItem = {
   /** Stable VNode key / Стабильный ключ VNode */
   key: string
-  /** Full canvas polygon points / Точки полигона всей области */
-  points: string
   /** CSS clip-path polygon / Полигон CSS clip-path */
   clip: string
   /** Whether connector belongs to starting bar / Относится ли соединитель к начальному столбцу */

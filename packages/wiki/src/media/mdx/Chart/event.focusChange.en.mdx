@@ -1,0 +1,21 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `focusChange`
+
+Emitted whenever the active focused data point changes via pointer hover, touch move, or keyboard navigation (`ArrowLeft` / `ArrowRight` / `Home` / `End`), or becomes `undefined` when focus clears.
+
+**Parameters:**
+
+- `item: ChartFocusItem | undefined` — metadata of the currently focused point, or `undefined` when cleared.
+
+<Source
+    code={`
+<template>
+  <Chart
+    :data="series"
+    @focus-change="(item) => console.log(item)"
+  />
+</template>
+  `}
+    language="html"
+/>

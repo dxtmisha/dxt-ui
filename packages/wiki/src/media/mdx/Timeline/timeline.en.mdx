@@ -1,0 +1,35 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Timeline` component renders semantic ordered event histories (`<ol>`, `<li>`, `<time>`) for order tracking, shipping updates, audit logs, and status chronologies.
+
+It supports vertical and horizontal directions, start/alternate/end rail alignments, six semantic node statuses, custom icons, reverse ordering, and a pulsing pending indicator.
+
+**Key features:**
+
+- **Semantic Markup:** Uses `<ol>`, `<li>`, `<time>`, and `aria-current="step"` on active events
+- **Orientations & Alignments:** `vertical` and `horizontal` directions with `start`, `alternate`, and `end` alignment
+- **Status Nodes & Icons:** Supports `default`, `active`, `success`, `warning`, `error`, and `muted` statuses plus custom icons
+- **Chronology Controls:** `reverse` order toggle, `pending` node (boolean or label string), and `compact` density
+
+**Common use cases:**
+
+- Live order delivery and courier tracking timelines
+- Package transit milestones and warehouse scans
+- Customer support and return status histories
+
+<Source
+    code={`
+<template>
+  <Timeline
+    pending="Waiting for courier pickup..."
+    :items="[
+      { label: 'Order placed', timestamp: '09:15', status: 'success' },
+      { label: 'Packed at warehouse', timestamp: '11:40', status: 'active' }
+    ]"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> Timeline clearly presents sequential milestones and live delivery progress with semantic HTML.

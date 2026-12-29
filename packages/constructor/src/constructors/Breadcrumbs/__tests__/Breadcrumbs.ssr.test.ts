@@ -39,6 +39,7 @@ const SsrBreadcrumbItem = defineComponent({
     readonly: Boolean,
     disabled: Boolean,
     isSkeleton: Boolean,
+    schema: Boolean,
     iconArrowRight: { type: String, default: 'chevron_right' }
   },
   setup(props) {
@@ -128,5 +129,23 @@ describe('Breadcrumbs (SSR)', () => {
 
     expect(htmlA).toContain('aria-label="Навигация SSR"')
     expect(htmlB).toContain('aria-label="Breadcrumb"')
+  })
+
+  it('should render BreadcrumbList and ListItem microdata deterministically in Node SSR', async () => {
+    const html = await renderToString(createSsrBreadcrumbsApp({
+      schema: true,
+      list: [
+        { label: 'Docs', href: '/docs' },
+        { label: 'Breadcrumbs' }
+      ]
+    }))
+
+    expect(html).toContain('itemtype="https://schema.org/BreadcrumbList"')
+    expect(html).toContain('itemprop="itemListElement"')
+    expect(html).toContain('itemtype="https://schema.org/ListItem"')
+    expect(html).toContain('itemprop="name"')
+    expect(html).toContain('itemprop="item" href="/docs"')
+    expect(html).toContain('itemprop="position" content="1"')
+    expect(html).toContain('itemprop="position" content="2"')
   })
 })

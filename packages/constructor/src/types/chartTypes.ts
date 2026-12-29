@@ -60,8 +60,8 @@ export type ChartValue = number | readonly [number, number]
 export type ChartDataPoint = {
   /** Custom display label for the data point / Пользовательская подпись для точки данных */
   label?: string | number | null
-  /** X-axis value, range tuple, or null gap / Значение, диапазон или пропуск (null) по оси X */
-  x: ChartValue | null
+  /** X-axis value, range tuple, or null gap (optional for horizontal boxplot/waterfall/reference) / Значение, диапазон или пропуск (null) по оси X (необязательно для горизонтальных серий) */
+  x?: ChartValue | null
   /** Y-axis value, range tuple, or null gap (optional for OHLC/boxplot/waterfall total) / Значение, диапазон или пропуск (null) по оси Y */
   y?: ChartValue | null
   /** Optional relative bubble size weight (used by ChartSeriesScatter) / Необязательный вес размера пузырька (ChartSeriesScatter) */
@@ -371,6 +371,8 @@ export type ChartScalePropsInclude = ChartSizePropsInclude & {
   paddingY?: number
   /** Extra top padding percentage / Дополнительный верхний отступ в процентах */
   paddingTop?: number
+  /** Maximum number of points per series after lazy downsampling (LTTB / Min–Max / OHLC, enabled when >= 2) / Максимальное число точек на серию после ленивого прореживания (LTTB / Min–Max / OHLC, активно при >= 2) */
+  maxPoints?: number
 }
 
 /** Reactive context provided by master Chart to descendant sub-constructors via Vue provide/inject / Реактивный контекст, предоставляемый главным Chart дочерним под-конструкторам через Vue provide/inject */
@@ -435,6 +437,8 @@ export type ChartContext = {
   getLabelVisibility(): ChartVisibilityMode | undefined
   /** Dense point threshold / Порог плотности количества точек */
   getDenseThreshold(): number
+  /** Optional lazy downsampling point limit (>= 2 enables LTTB/bucket compression) / Необязательный лимит точек для ленивого прореживания */
+  getMaxPoints?(): number | undefined
   /** All series enriched with coordinates / Все серии с преобразованными координатами */
   getSeriesList(): ChartSeriesCoordinates[]
   /** Legend entries derived from all series / Элементы легенды, полученные из всех серий */

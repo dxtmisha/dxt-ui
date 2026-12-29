@@ -49,10 +49,13 @@ export class ChartGaugeSimpleData {
       const rawGap = isNumber(this.props.ringGap) && Number.isFinite(this.props.ringGap) && this.props.ringGap >= 0
         ? this.props.ringGap
         : 6
-      const outerRadius = 84
+      const isSemicircle = this.props.shape === 'semicircle'
       const ringCount = sourceItems.length
+      const outerRadius = isSemicircle && ringCount > 1 ? 86 : 84
+      const effectiveGap = isSemicircle && ringCount > 2 ? Math.min(rawGap, 4) : rawGap
+      const innerReserve = isSemicircle ? 54 : 30
       const maxThickness = ringCount > 1
-        ? Math.min(rawStroke, Math.max(6, Math.floor((outerRadius - 24 - rawGap * (ringCount - 1)) / ringCount)))
+        ? Math.min(rawStroke, Math.max(6, Math.floor((outerRadius - innerReserve - effectiveGap * (ringCount - 1)) / ringCount)))
         : Math.min(rawStroke, 28)
       const palettes = this.props.palettes
       const intl = new GeoIntl()
@@ -69,7 +72,7 @@ export class ChartGaugeSimpleData {
         const rawRatio = span > 0 ? (item.value - minBound) / span : 0
         const ratio = Math.min(1, Math.max(0, rawRatio))
         const percent = Math.round(ratio * 1000) / 10
-        const radius = Math.max(14, outerRadius - index * (maxThickness + rawGap))
+        const radius = Math.max(14, outerRadius - index * (maxThickness + effectiveGap))
         const trackPath = this.describeArc(radius, startAngle, endAngle)
         const valueSweep = totalSweep * ratio
         const valuePath = valueSweep > 0.01

@@ -12,6 +12,7 @@ import type {
 } from '../MotionTransform'
 
 import type { ModelPropsOpen } from '../../types/modelTypes'
+import type { SchemaPropsInclude } from '../../types/schemaTypes'
 
 /**
  * Token properties for Accordion.
@@ -38,6 +39,7 @@ export type AccordionPropsBasic<
   & IconLitePropsInclude<Icon>
   & MotionTransformPropsInclude<MotionTransform>
   & ModelPropsOpen
+  & SchemaPropsInclude
   & {
     // Style
     /** Icon for the dropdown indicator / Иконка для индикатора раскрывающегося списка */

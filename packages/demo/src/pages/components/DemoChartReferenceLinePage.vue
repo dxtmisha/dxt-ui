@@ -110,7 +110,7 @@ const resetInteractive = (): void => {
             <D1ChartReferenceLine
               data-testid="demo-ref-interactive"
               name="goal"
-              palette="warning"
+              palette="amber"
               :line-style="lineStyle"
               :show-label="showLabel"
               :min-y="0"
@@ -134,7 +134,7 @@ const resetInteractive = (): void => {
                 data-testid="demo-ref-slotted"
                 name="sla"
                 label="SLA"
-                palette="warning"
+                palette="amber"
                 :data="[{ x: 1, y: 13000, label: 'SLA 13k' }]"
               />
             </D1Chart>
@@ -146,7 +146,7 @@ const resetInteractive = (): void => {
                 <div class="demo-chart-ref-page__plot">
                   <D1ChartReferenceLine
                     data-testid="demo-ref-dark"
-                    palette="warning"
+                    palette="amber"
                     :min-y="0"
                     :max-y="100"
                     :data="[{ x: 0, y: 50, label: 'Limit' }]"
@@ -237,7 +237,7 @@ const resetInteractive = (): void => {
     z-index: 1;
     display: inline-block;
     @include ui.padding(ui.v('?sys.spacing.xs'));
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__dark {

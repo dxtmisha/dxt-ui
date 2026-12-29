@@ -857,6 +857,66 @@
     "./D1ChartTreemapSimple": {
       "types": "./dist/library/D1ChartTreemapSimple.d.ts",
       "default": "./dist/library/D1ChartTreemapSimple.js"
+    },
+    "./D1Quantity": {
+      "types": "./dist/library/D1Quantity.d.ts",
+      "default": "./dist/library/D1Quantity.js"
+    },
+    "./D1CartItem": {
+      "types": "./dist/library/D1CartItem.d.ts",
+      "default": "./dist/library/D1CartItem.js"
+    },
+    "./D1Descriptions": {
+      "types": "./dist/library/D1Descriptions.d.ts",
+      "default": "./dist/library/D1Descriptions.js"
+    },
+    "./D1Drawer": {
+      "types": "./dist/library/D1Drawer.d.ts",
+      "default": "./dist/library/D1Drawer.js"
+    },
+    "./D1Result": {
+      "types": "./dist/library/D1Result.d.ts",
+      "default": "./dist/library/D1Result.js"
+    },
+    "./D1SelectionCard": {
+      "types": "./dist/library/D1SelectionCard.d.ts",
+      "default": "./dist/library/D1SelectionCard.js"
+    },
+    "./D1Steps": {
+      "types": "./dist/library/D1Steps.d.ts",
+      "default": "./dist/library/D1Steps.js"
+    },
+    "./D1Swatch": {
+      "types": "./dist/library/D1Swatch.d.ts",
+      "default": "./dist/library/D1Swatch.js"
+    },
+    "./D1Tag": {
+      "types": "./dist/library/D1Tag.d.ts",
+      "default": "./dist/library/D1Tag.js"
+    },
+    "./D1Timeline": {
+      "types": "./dist/library/D1Timeline.d.ts",
+      "default": "./dist/library/D1Timeline.js"
+    },
+    "./D1ChatQuote": {
+      "types": "./dist/library/D1ChatQuote.d.ts",
+      "default": "./dist/library/D1ChatQuote.js"
+    },
+    "./D1ChatChoices": {
+      "types": "./dist/library/D1ChatChoices.d.ts",
+      "default": "./dist/library/D1ChatChoices.js"
+    },
+    "./D1ChatComposer": {
+      "types": "./dist/library/D1ChatComposer.d.ts",
+      "default": "./dist/library/D1ChatComposer.js"
+    },
+    "./D1ChatMessage": {
+      "types": "./dist/library/D1ChatMessage.d.ts",
+      "default": "./dist/library/D1ChatMessage.js"
+    },
+    "./D1Chat": {
+      "types": "./dist/library/D1Chat.d.ts",
+      "default": "./dist/library/D1Chat.js"
     }
   },
   "buildOptions": {

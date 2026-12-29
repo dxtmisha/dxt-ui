@@ -5,6 +5,7 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
+  { name: 'clockPeriodAttrs', type: 'ConstrBind<ClockPeriodPropsBasic>' },
   { name: 'disabled', type: 'boolean' },
   { name: 'hourFormat', type: 'string', option: ['auto', '12', '24'] },
   { name: 'label', type: 'string' },
@@ -19,6 +20,7 @@ const propsNames: StorybookProps = [
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'period', type: 'string', option: ['am', 'pm'] },
   { name: 'readonly', type: 'boolean' },
+  { name: 'showPeriod', type: 'boolean' },
   { name: 'showSeconds', type: 'boolean' },
   { name: 'size', type: 'string', option: ['sm', 'md', 'lg'] },
   { name: 'textEnterTime', type: 'TextValue' },

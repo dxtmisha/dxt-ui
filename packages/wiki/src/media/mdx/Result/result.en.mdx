@@ -1,0 +1,38 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Result` component displays semantic outcome screens and empty states such as order confirmations, payment failures, warnings, informational notices, and empty carts.
+
+It pairs a status icon or custom image with a title, optional subtitle, description, extra summary slot, and action buttons while assigning appropriate ARIA live roles (`role="alert"` for errors, `role="status"` otherwise).
+
+**Key features:**
+
+- **Five Semantic Statuses:** Built-in `success`, `error`, `warning`, `info`, and `empty` variants with default icons
+- **Accessible Announcements:** Automatically uses `role="alert"` for error outcomes and `role="status"` with `aria-live="polite"` otherwise
+- **Flexible Content:** Supports `subtitle`, `description`, custom `image` or `icon`, `default` extra summary content, and `actions`
+- **Layout Modifiers:** `compact` and `bordered` modes for inline panels and cards
+
+**Common use cases:**
+
+- Order placed confirmation pages with receipt details
+- Payment declined and retry error states
+- Empty cart or zero search result placeholders
+
+<Source
+    code={`
+<template>
+  <Result
+    status="success"
+    label="Order confirmed"
+    subtitle="Order #2026-4812"
+    description="We have sent the confirmation to your email."
+  >
+    <template #actions>
+      <button>Track order</button>
+    </template>
+  </Result>
+</template>
+    `}
+    language="html"
+/>
+
+> Result provides consistent, accessible feedback screens across checkout, errors, and empty states.

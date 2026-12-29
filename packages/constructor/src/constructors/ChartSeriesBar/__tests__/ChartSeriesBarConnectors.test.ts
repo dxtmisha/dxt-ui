@@ -10,7 +10,7 @@ import { ChartSeriesBarItems } from '../ChartSeriesBarItems'
 import type { ChartSeriesBarProps } from '../props'
 
 describe('ChartSeriesBarConnectors', () => {
-  it('returns empty array when viewport dimensions are non-positive and builds ribbons otherwise', () => {
+  it('builds CSS polygon clip ribbons for adjacent vertical bars even without explicit viewport dimensions', () => {
     const scope = effectScope()
     const props = reactive<ChartSeriesBarProps>({
       name: 'ribbon',
@@ -32,12 +32,16 @@ describe('ChartSeriesBarConnectors', () => {
         () => barItems
       )
 
+      expect(connectors.items.value).toHaveLength(1)
+      expect(connectors.items.value[0].clip).toContain('polygon(')
+      expect(connectors.items.value[0].clip).toContain('--d1-chartSeriesBar-sys-connectorShift')
+
+      props.direction = 'y'
       expect(connectors.items.value).toEqual([])
 
-      props.width = 200
-      props.height = 100
-      expect(connectors.items.value).toHaveLength(1)
-      expect(connectors.items.value[0].points).toBe('0,0 200,0 200,100 0,100')
+      props.direction = 'x'
+      props.data = [{ x: 1, y: 20 }]
+      expect(connectors.items.value).toEqual([])
     })
 
     scope.stop()

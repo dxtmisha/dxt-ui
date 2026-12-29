@@ -1,0 +1,67 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Quantity from './D1Quantity.stories'
+import {QuantityWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Quantity}/>
+<StorybookMain
+    name={QuantityWikiStorybook.getName()}
+    description={QuantityWikiStorybook.getDescription()}
+    story={Quantity.Quantity}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Quantity'} type={'quantity'}/>
+
+<StorybookDescriptions componentName={'Quantity'} type={'decimal'}/>
+<Canvas of={Quantity.QuantityDecimal}/>
+
+<StorybookDescriptions componentName={'Quantity'} type={'alwaysOpen'}/>
+<Canvas of={Quantity.QuantityAlwaysOpen}/>
+
+<StorybookDescriptions componentName={'Quantity'} type={'editable'}/>
+<Canvas of={Quantity.QuantityEditable}/>
+
+<StorybookDescriptions componentName={'Quantity'} type={'slots'}/>
+<Canvas of={Quantity.QuantitySlots}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Quantity'} type={'event.add'}/>
+<StorybookDescriptions componentName={'Quantity'} type={'event.increment'}/>
+<StorybookDescriptions componentName={'Quantity'} type={'event.decrement'}/>
+<StorybookDescriptions componentName={'Quantity'} type={'event.remove'}/>
+<StorybookDescriptions componentName={'Quantity'} type={'event.change'}/>
+<Canvas of={Quantity.QuantityEvents}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'Expose'} type={'getValue'}/>
+<StorybookDescriptions componentName={'Expose'} type={'setValue'}/>
+<StorybookDescriptions componentName={'Expose'} type={'focus'}/>
+<Canvas of={Quantity.QuantityMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'Slot'} type={'prefix'}/>
+<StorybookDescriptions componentName={'Slot'} type={'suffix'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

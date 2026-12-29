@@ -192,6 +192,9 @@ export const CellSlots: Story = {
     template: `
         
         <D1Cell icon="widgets">
+          <template #leading>
+            <span style="font-size: 12px; font-weight: 600; opacity: 0.7;">LEAD</span>
+          </template>
           <template #default>Default Slot Title</template>
           <template #caption>Custom Caption Badge</template>
           <template #description>Custom description content rendered via dedicated description slot</template>
@@ -209,6 +212,7 @@ export const CellSlots: Story = {
   }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
+    await expect(canvas.getByText('LEAD')).toBeInTheDocument()
     await expect(canvas.getByText('Default Slot Title')).toBeInTheDocument()
     await expect(canvas.getByText('Custom Caption Badge')).toBeInTheDocument()
     await expect(canvas.getByText('Custom description content rendered via dedicated description slot')).toBeInTheDocument()

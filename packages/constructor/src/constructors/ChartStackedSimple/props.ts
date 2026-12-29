@@ -1,3 +1,4 @@
+import type { ClientOnlyPropsInclude } from '../../types/clientOnlyTypes'
 import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { ChartStackedSimpleList } from './basicTypes'
@@ -12,7 +13,8 @@ type ChartStackedSimplePropsToken = {
 }
 
 /** Basic properties of the ChartStackedSimple component / Базовые свойства компонента ChartStackedSimple */
-export type ChartStackedSimplePropsBasic = SkeletonPropsInclude
+export type ChartStackedSimplePropsBasic = ClientOnlyPropsInclude
+  & SkeletonPropsInclude
   & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {

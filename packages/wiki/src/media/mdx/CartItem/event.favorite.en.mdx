@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `favorite`
+
+Emitted when the favorite toggle button is clicked.
+
+**Parameters:**
+
+- `value: boolean` — new favorite state.
+
+<Source
+    code={`
+<CartItem favorite-show v-model:favorite="favorite" @favorite="onFavorite" />
+  `}
+    language="html"
+/>

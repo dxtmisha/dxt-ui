@@ -40,7 +40,8 @@ const propsNames: StorybookProps = [
   { name: 'selected', type: 'boolean' },
   { name: 'size', type: 'string', option: ['xs', 'sm', 'md', 'lg'] },
   { name: 'tag', type: 'string', option: ['button', 'a', 'span'] },
-  { name: 'textAlign', type: 'string', option: ['left', 'center', 'right'] },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
+  { name: 'textAlign', type: 'string', option: ['left', 'center', 'right', 'between'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'type', type: 'string', option: ['button', 'submit', 'reset'] },
   { name: 'value', type: 'EventClickValue[\'value\']' }

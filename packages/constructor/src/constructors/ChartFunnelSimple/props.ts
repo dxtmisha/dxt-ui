@@ -1,3 +1,4 @@
+import type { ClientOnlyPropsInclude } from '../../types/clientOnlyTypes'
 import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { ChartFunnelSimpleList } from './basicTypes'
@@ -12,7 +13,8 @@ type ChartFunnelSimplePropsToken = {
 }
 
 /** Basic properties of the ChartFunnelSimple component / Базовые свойства компонента ChartFunnelSimple */
-export type ChartFunnelSimplePropsBasic = SkeletonPropsInclude
+export type ChartFunnelSimplePropsBasic = ClientOnlyPropsInclude
+  & SkeletonPropsInclude
   & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {

@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `decrement`
+
+Triggered when the quantity is decreased via the decrement action (without hitting a removable zero transition).
+
+**Parameters:**
+
+- `value: number` — new committed quantity value
+- `data: QuantityEventData` — metadata containing `value`, `previous`, and `source`
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" @decrement="onDecrement" />
+</template>
+  `}
+    language="html"
+/>

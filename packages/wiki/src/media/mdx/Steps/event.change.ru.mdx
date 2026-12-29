@@ -1,0 +1,22 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Испускается при изменении индекса активного шага пользователем или через экспортируемые методы навигации.
+
+**Параметры:**
+
+- `index: number` — новый индекс активного шага (с нуля)
+- `data: StepsEventData` — объект с полями `index`, `item` и итоговым `status`
+
+<Source
+    code={`
+<Steps
+  v-model="currentStep"
+  clickable
+  :items="items"
+  @change="(index, data) => console.log(index, data.status)"
+/>
+    `}
+    language="html"
+/>

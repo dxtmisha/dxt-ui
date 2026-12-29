@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 describe('ChartSeriesBar (Integration)', () => {
-  it('renders bars, focus modifier, connector polygons, and value labels', async () => {
+  it('renders bars, focus modifier, connector rects, and value labels', async () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
     cleanups.push(() => host.remove())
@@ -62,9 +62,11 @@ describe('ChartSeriesBar (Integration)', () => {
     cleanups.push(() => app.unmount())
     await nextTick()
 
+    const svg = host.querySelector('svg')
+    expect(svg?.hasAttribute('viewBox')).toBe(false)
     expect(host.querySelectorAll('rect.d1-chartSeriesBar__item')).toHaveLength(3)
     expect(host.querySelectorAll('.d1-chartSeriesBar__item--focus')).toHaveLength(1)
-    expect(host.querySelectorAll('polygon.d1-chartSeriesBar__connector')).toHaveLength(2)
+    expect(host.querySelectorAll('rect.d1-chartSeriesBar__connector')).toHaveLength(2)
     expect(host.querySelectorAll('[data-chart-label="true"]')).toHaveLength(3)
     expect(host.querySelector('linearGradient')).toBeNull()
 

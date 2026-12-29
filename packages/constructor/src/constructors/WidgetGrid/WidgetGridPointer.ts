@@ -1,4 +1,4 @@
-import { nextTick } from 'vue'
+import { nextTick, watch } from 'vue'
 import { isDomRuntime } from '@dxtmisha/functional-basic'
 import { DesignLifecycleDelayAbstract } from '@dxtmisha/functional'
 
@@ -118,6 +118,26 @@ export class WidgetGridPointer extends DesignLifecycleDelayAbstract {
   }
 
   /**
+   * Starts watching whether the grid can be edited: the unfinished changes are dropped when it cannot.
+   *
+   * Начинает следить, можно ли редактировать сетку: когда нельзя, незавершённые изменения отменяются.
+   */
+  override readonly onMounted = (): void => {
+    this.registerWatch(
+      watch(
+        () => this.edit().isEditable(),
+        (isEditable) => {
+          if (!isEditable) {
+            this.stop()
+            this.edit().cancel()
+            this.edit().pick()
+          }
+        }
+      )
+    )
+  }
+
+  /**
    * Cancels the active dragging and removes the listeners when the component unmounts.
    *
    * Отменяет активное перетаскивание и удаляет слушатели при размонтировании компонента.
@@ -217,10 +237,9 @@ export class WidgetGridPointer extends DesignLifecycleDelayAbstract {
         const width = metrics.isRtl ? current.right - clientX : clientX - current.left
         const height = clientY - current.top
 
-        edit.resize(
-          Math.max(1, Math.round((width + metrics.columnGap) / (metrics.columnWidth + metrics.columnGap))),
-          Math.max(1, Math.round((height + metrics.rowGap) / (metrics.rowHeight + metrics.rowGap)))
-        )
+        const size = geometry.getSize(metrics, width, height)
+
+        edit.resize(size.x, size.y)
       }
 
       return
@@ -315,10 +334,10 @@ export class WidgetGridPointer extends DesignLifecycleDelayAbstract {
    */
   protected tap(session: WidgetGridSession, clientX: number, clientY: number): void {
     const edit = this.edit()
-    const picked = edit.picked.value
+    const picked = edit.getPicked()
 
     if (session.type === 'resize') {
-      edit.pick(picked?.value === session.value && picked?.type === 'resize' ? undefined : session.value, 'resize')
+      edit.toggleResize(session.value)
     } else if (!picked) {
       edit.pick(session.value)
     } else if (picked.type === 'move' && picked.value === session.value) {

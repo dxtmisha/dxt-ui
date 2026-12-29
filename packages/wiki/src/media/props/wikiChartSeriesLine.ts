@@ -108,6 +108,7 @@ export const wikiChartSeriesLine: StorybookArgsToList = {
     hide: true
   },
   'chartSeriesLine.paddingTop': wikiChartInclude.paddingTop,
+  'chartSeriesLine.maxPoints': wikiChartInclude.maxPoints,
   'chartSeriesLine.paddingX': wikiChartInclude.paddingX,
   'chartSeriesLine.paddingY': wikiChartInclude.paddingY,
   'chartSeriesLine.paletteGradient': {
@@ -137,5 +138,6 @@ export const wikiChartSeriesLine: StorybookArgsToList = {
   'chartSeriesLine.stackedX': wikiChartInclude.stackedX,
   'chartSeriesLine.stackedY': wikiChartInclude.stackedY,
   'chartSeriesLine.tickCountX': wikiChartInclude.tickCountX,
-  'chartSeriesLine.tickCountY': wikiChartInclude.tickCountY
+  'chartSeriesLine.tickCountY': wikiChartInclude.tickCountY,
+  'chartSeriesLine.tickRounding': wikiChartInclude.tickRounding
 }

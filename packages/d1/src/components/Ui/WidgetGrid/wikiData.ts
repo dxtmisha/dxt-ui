@@ -19,6 +19,7 @@ const propsNames: StorybookProps = [
   { name: 'textWidgetHint', type: 'TextValue' },
   { name: 'textWidgetPosition', type: 'TextValue' },
   { name: 'textWidgetResize', type: 'TextValue' },
+  { name: 'textWidgetResizeHint', type: 'TextValue' },
   { name: 'widgetAttrs', type: 'ConstrBind<WidgetProps>' }
   // :propsList [!] System label / Системная метка
 ]

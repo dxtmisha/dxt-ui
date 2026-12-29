@@ -29,7 +29,10 @@ export class ChartBarSimpleData {
       const intl = new GeoIntl()
       const maxItems = this.props.maxItems ?? 999
       const allowed = Math.min(maxItems, this.allowedCount)
-      const source = this.props.data
+      const source = this.props.data ?? []
+      if (source.length === 0) {
+        return []
+      }
       const shouldCollapse = source.length - allowed > 1 || (source.length > maxItems && source.length > 1)
       const visibleLimit = shouldCollapse ? Math.max(1, allowed - 1) : allowed
 
@@ -95,7 +98,7 @@ export class ChartBarSimpleData {
    * @returns maximum visible bar count / максимальное количество видимых столбцов
    */
   get allowedCount(): number {
-    const totalCount = this.props.data.length
+    const totalCount = (this.props.data ?? []).length
 
     if (this.props.orientation === 'horizontal') {
       return totalCount

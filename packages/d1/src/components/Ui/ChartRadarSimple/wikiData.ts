@@ -10,6 +10,7 @@ const propsNames: StorybookProps = [
   { name: 'areaStyle', type: 'string', option: ['tinted', 'soft', 'none'] },
   { name: 'ariaLabel', type: 'string' },
   { name: 'axes', type: 'readonly ChartRadarSimpleAxis[]' },
+  { name: 'clientOnly', type: 'boolean' },
   { name: 'container', type: 'string', option: ['compactSm', 'compactMd', 'compactLg', 'compactXl', 'compact2xl'] },
   { name: 'data', type: 'readonly ChartRadarSimpleSeries[]' },
   { name: 'gridShape', type: 'string', option: ['polygon', 'circle'] },

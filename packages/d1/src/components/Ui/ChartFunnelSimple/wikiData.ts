@@ -8,6 +8,7 @@ const propsNames: StorybookProps = [
   { name: 'adaptive', type: 'string', option: ['full', 'compactAlways', 'compactSm', 'compactMd', 'compactLg', 'compactXl', 'compact2xl'] },
   { name: 'align', type: 'string', option: ['start', 'center'] },
   { name: 'ariaLabel', type: 'string' },
+  { name: 'clientOnly', type: 'boolean' },
   { name: 'container', type: 'string', option: ['compactSm', 'compactMd', 'compactLg', 'compactXl', 'compact2xl'] },
   { name: 'data', type: 'ChartFunnelSimpleList' },
   { name: 'isSkeleton', type: 'boolean' },

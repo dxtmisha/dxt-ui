@@ -9,9 +9,11 @@ import { getClassTagAStatic } from '../../functions/getClassTagAStatic'
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { EnabledInclude } from '../../classes/EnabledInclude'
 import { EventClickInclude } from '../../classes/EventClickInclude'
-import { IconLiteInclude } from '../Icon'
 import { LabelInclude } from '../../classes/LabelInclude'
+import { IconLiteInclude } from '../Icon'
 import { SkeletonInclude } from '../Skeleton'
+
+import { BreadcrumbItemSchema } from './BreadcrumbItemSchema'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { BreadcrumbItemProps } from './props'
@@ -31,6 +33,8 @@ export type BreadcrumbItemConstructors = {
   icon: typeof IconLiteInclude
   /** Label constructor / Конструктор метки */
   label: typeof LabelInclude
+  /** Microdata constructor / Конструктор микроразметки */
+  schema: typeof BreadcrumbItemSchema
   /** Skeleton constructor / Конструктор скелетона */
   skeleton: typeof SkeletonInclude
 }
@@ -90,6 +94,14 @@ export class BreadcrumbItem extends DesignLogicAbstract<
         () => this.callInstance('skeleton', item => item)
       ]
     },
+    schema: {
+      item: BreadcrumbItemSchema,
+      canCreate: () => BreadcrumbItemSchema.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('event').href.href
+      ]
+    },
     skeleton: {
       item: SkeletonInclude,
       canCreate: () => SkeletonInclude.is(this.props),
@@ -136,10 +148,12 @@ export class BreadcrumbItem extends DesignLogicAbstract<
    */
   get binds(): ConstrBind {
     const enabled = this.i('enabled')
+    const schemaBinds = this.callInstance('schema', item => item.binds, {})
 
     if (enabled.isReadonly) {
       return {
-        ...this.aria
+        ...this.aria,
+        ...schemaBinds
       }
     }
 
@@ -148,14 +162,16 @@ export class BreadcrumbItem extends DesignLogicAbstract<
     if (enabled.isDisabled) {
       return {
         onClick: event.onClick,
-        ...this.aria
+        ...this.aria,
+        ...schemaBinds
       }
     }
 
     return {
       'data-value': this.props.value ?? this.props.index,
       ...event.binds,
-      ...this.aria
+      ...this.aria,
+      ...schemaBinds
     }
   }
 

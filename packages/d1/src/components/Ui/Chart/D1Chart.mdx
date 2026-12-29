@@ -18,9 +18,27 @@ import {ChartWikiStorybook} from './wiki'
 />
 
 [//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Chart'} type={'chart'}/>
+
+<StorybookDescriptions componentName={'Chart'} type={'seriesTypes'}/>
+<Canvas of={Chart.ChartSeriesTypes}/>
+
+<StorybookDescriptions componentName={'Chart'} type={'gridAndAxes'}/>
+<Canvas of={Chart.ChartGridAndAxes}/>
+
+<StorybookDescriptions componentName={'Chart'} type={'emptyAndSkeleton'}/>
+<Canvas of={Chart.ChartEmptyAndSkeleton}/>
+    
 [//]: # (:documentation-body [!] System label / Системная метка)
 
 [//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Chart'} type={'event.focusChange'}/>
+<StorybookDescriptions componentName={'Chart'} type={'event.legendSelect'}/>
+<StorybookDescriptions componentName={'Chart'} type={'event.select'}/>
+    
 [//]: # (:documentation-events [!] System label / Системная метка)
 
 [//]: # (:documentation-expose [!] System label / Системная метка)

@@ -16,7 +16,12 @@ const lineStyle = ref<'solid' | 'dashed' | 'dotted'>('solid')
 const size = ref<'sm' | 'md' | 'lg'>('md')
 const showEndPoint = ref<boolean>(true)
 const showMinMax = ref<boolean>(false)
+const maxPoints = ref<number | undefined>(undefined)
 const isLoading = ref<boolean>(true)
+
+const denseSparklineData = Array.from({ length: 1000 }, (_, index) => (
+  Math.round((50 + Math.sin(index / 30) * 28 + (index === 480 ? 45 : 0)) * 10) / 10
+))
 </script>
 
 <template>
@@ -121,6 +126,13 @@ const isLoading = ref<boolean>(true)
             :label="`min/max: ${showMinMax ? 'ON' : 'OFF'}`"
             @click="showMinMax = !showMinMax"
           />
+          <D1Button
+            size="xs"
+            :primary="maxPoints !== undefined"
+            :outline="maxPoints === undefined"
+            :label="`maxPoints (1000 pts): ${maxPoints ?? 'OFF'}`"
+            @click="maxPoints = maxPoints === undefined ? 48 : (maxPoints === 48 ? 16 : undefined)"
+          />
         </DemoFlex>
         <DemoBox>
           <D1ChartSparkline
@@ -133,12 +145,13 @@ const isLoading = ref<boolean>(true)
             :size="size"
             :show-end-point="showEndPoint"
             :show-min-max="showMinMax"
-            :data="chartSparklineVolatile"
+            :max-points="maxPoints"
+            :data="maxPoints !== undefined ? denseSparklineData : chartSparklineVolatile"
           />
         </DemoBox>
         <DemoValue
           label="State"
-          :value="{ variant, curve, lineStyle, size, showEndPoint, showMinMax }"
+          :value="{ variant, curve, lineStyle, size, showEndPoint, showMinMax, maxPoints: maxPoints ?? 'OFF' }"
         />
       </D1Group>
 
@@ -183,7 +196,7 @@ const isLoading = ref<boolean>(true)
             </DemoBox>
           </D1GridItem>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <DemoFlex align="center">
                 <D1ChartSparkline aria-label="Dark area" variant="area" palette="emerald" :data="chartSparklineTrendUp"/>
                 <D1ChartSparkline aria-label="Dark bar" variant="bar" palette="sky" :data="chartSparklineVolatile"/>

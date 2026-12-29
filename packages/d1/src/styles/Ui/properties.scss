@@ -12648,6 +12648,11 @@
         name: 'd1-carouselPaginationItem',
         type: 'component',
       ),
+      'cartItem':(
+        index: 'cartItem',
+        name: 'd1-cartItem',
+        type: 'component',
+      ),
       'cell':(
         index: 'cell',
         name: 'd1-cell',
@@ -12773,6 +12778,31 @@
         name: 'd1-chartTreemapSimple',
         type: 'component',
       ),
+      'chat':(
+        index: 'chat',
+        name: 'd1-chat',
+        type: 'component',
+      ),
+      'chatChoices':(
+        index: 'chatChoices',
+        name: 'd1-chatChoices',
+        type: 'component',
+      ),
+      'chatComposer':(
+        index: 'chatComposer',
+        name: 'd1-chatComposer',
+        type: 'component',
+      ),
+      'chatMessage':(
+        index: 'chatMessage',
+        name: 'd1-chatMessage',
+        type: 'component',
+      ),
+      'chatQuote':(
+        index: 'chatQuote',
+        name: 'd1-chatQuote',
+        type: 'component',
+      ),
       'checkbox':(
         index: 'checkbox',
         name: 'd1-checkbox',
@@ -12843,6 +12873,11 @@
         name: 'd1-datePicker',
         type: 'component',
       ),
+      'descriptions':(
+        index: 'descriptions',
+        name: 'd1-descriptions',
+        type: 'component',
+      ),
       'dialog':(
         index: 'dialog',
         name: 'd1-dialog',
@@ -12856,6 +12891,11 @@
       'draggableWrapper':(
         index: 'draggableWrapper',
         name: 'd1-draggableWrapper',
+        type: 'component',
+      ),
+      'drawer':(
+        index: 'drawer',
+        name: 'd1-drawer',
         type: 'component',
       ),
       'dropzone':(
@@ -13198,6 +13238,11 @@
         name: 'd1-progressBar',
         type: 'component',
       ),
+      'quantity':(
+        index: 'quantity',
+        name: 'd1-quantity',
+        type: 'component',
+      ),
       'radio':(
         index: 'radio',
         name: 'd1-radio',
@@ -13206,6 +13251,11 @@
       'rating':(
         index: 'rating',
         name: 'd1-rating',
+        type: 'component',
+      ),
+      'result':(
+        index: 'result',
+        name: 'd1-result',
         type: 'component',
       ),
       'ripple':(
@@ -13253,6 +13303,11 @@
         name: 'd1-selectableArea',
         type: 'component',
       ),
+      'selectionCard':(
+        index: 'selectionCard',
+        name: 'd1-selectionCard',
+        type: 'component',
+      ),
       'sidebar':(
         index: 'sidebar',
         name: 'd1-sidebar',
@@ -13293,9 +13348,19 @@
         name: 'd1-snippet',
         type: 'component',
       ),
+      'steps':(
+        index: 'steps',
+        name: 'd1-steps',
+        type: 'component',
+      ),
       'surface':(
         index: 'surface',
         name: 'd1-surface',
+        type: 'component',
+      ),
+      'swatch':(
+        index: 'swatch',
+        name: 'd1-swatch',
         type: 'component',
       ),
       'switch':(
@@ -13358,6 +13423,11 @@
         name: 'd1-tabsNavigation',
         type: 'component',
       ),
+      'tag':(
+        index: 'tag',
+        name: 'd1-tag',
+        type: 'component',
+      ),
       'textDescription':(
         index: 'textDescription',
         name: 'd1-textDescription',
@@ -13381,6 +13451,11 @@
       'timePicker':(
         index: 'timePicker',
         name: 'd1-timePicker',
+        type: 'component',
+      ),
+      'timeline':(
+        index: 'timeline',
+        name: 'd1-timeline',
         type: 'component',
       ),
       'tooltip':(
@@ -13856,6 +13931,11 @@
         name: 'd-carouselPaginationItem',
         type: 'component',
       ),
+      'cartItem':(
+        index: 'cartItem',
+        name: 'd-cartItem',
+        type: 'component',
+      ),
       'cell':(
         index: 'cell',
         name: 'd-cell',
@@ -13981,6 +14061,31 @@
         name: 'd-chartTreemapSimple',
         type: 'component',
       ),
+      'chat':(
+        index: 'chat',
+        name: 'd-chat',
+        type: 'component',
+      ),
+      'chatChoices':(
+        index: 'chatChoices',
+        name: 'd-chatChoices',
+        type: 'component',
+      ),
+      'chatComposer':(
+        index: 'chatComposer',
+        name: 'd-chatComposer',
+        type: 'component',
+      ),
+      'chatMessage':(
+        index: 'chatMessage',
+        name: 'd-chatMessage',
+        type: 'component',
+      ),
+      'chatQuote':(
+        index: 'chatQuote',
+        name: 'd-chatQuote',
+        type: 'component',
+      ),
       'checkbox':(
         index: 'checkbox',
         name: 'd-checkbox',
@@ -14051,6 +14156,11 @@
         name: 'd-datePicker',
         type: 'component',
       ),
+      'descriptions':(
+        index: 'descriptions',
+        name: 'd-descriptions',
+        type: 'component',
+      ),
       'dialog':(
         index: 'dialog',
         name: 'd-dialog',
@@ -14064,6 +14174,11 @@
       'draggableWrapper':(
         index: 'draggableWrapper',
         name: 'd-draggableWrapper',
+        type: 'component',
+      ),
+      'drawer':(
+        index: 'drawer',
+        name: 'd-drawer',
         type: 'component',
       ),
       'dropzone':(
@@ -14406,6 +14521,11 @@
         name: 'd-progressBar',
         type: 'component',
       ),
+      'quantity':(
+        index: 'quantity',
+        name: 'd-quantity',
+        type: 'component',
+      ),
       'radio':(
         index: 'radio',
         name: 'd-radio',
@@ -14414,6 +14534,11 @@
       'rating':(
         index: 'rating',
         name: 'd-rating',
+        type: 'component',
+      ),
+      'result':(
+        index: 'result',
+        name: 'd-result',
         type: 'component',
       ),
       'ripple':(
@@ -14461,6 +14586,11 @@
         name: 'd-selectableArea',
         type: 'component',
       ),
+      'selectionCard':(
+        index: 'selectionCard',
+        name: 'd-selectionCard',
+        type: 'component',
+      ),
       'sidebar':(
         index: 'sidebar',
         name: 'd-sidebar',
@@ -14501,9 +14631,19 @@
         name: 'd-snippet',
         type: 'component',
       ),
+      'steps':(
+        index: 'steps',
+        name: 'd-steps',
+        type: 'component',
+      ),
       'surface':(
         index: 'surface',
         name: 'd-surface',
+        type: 'component',
+      ),
+      'swatch':(
+        index: 'swatch',
+        name: 'd-swatch',
         type: 'component',
       ),
       'switch':(
@@ -14566,6 +14706,11 @@
         name: 'd-tabsNavigation',
         type: 'component',
       ),
+      'tag':(
+        index: 'tag',
+        name: 'd-tag',
+        type: 'component',
+      ),
       'textDescription':(
         index: 'textDescription',
         name: 'd-textDescription',
@@ -14589,6 +14734,11 @@
       'timePicker':(
         index: 'timePicker',
         name: 'd-timePicker',
+        type: 'component',
+      ),
+      'timeline':(
+        index: 'timeline',
+        name: 'd-timeline',
         type: 'component',
       ),
       'tooltip':(

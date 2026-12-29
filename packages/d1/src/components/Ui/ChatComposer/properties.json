@@ -1,0 +1,67 @@
+{
+  "main": "{d.chatComposer}",
+  "maxHeight": "calc({sys.spacing.xl} * 8)",
+  "gap": "{sys.spacing.xs}",
+  "paddingY": "{sys.spacing.sm}",
+  "paddingX": "{sys.spacing.md}",
+  "border-radius": "{sys.rounded.xl}",
+  "border-style": "solid",
+  "border-width": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "border-opacity": "{sys.opacity.border}",
+  "background-color": "{sys.palette.surface}",
+  "background-opacity": "{sys.opacity.primary.high}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "box-shadow": "{sys.shadow.xs}",
+  "&:focus-within": {
+    "palette-border": "{sys.palette.primary}",
+    "border-opacity": "{sys.opacity.primary.high}",
+    "box-shadow": "{sys.shadow.sm}"
+  },
+  "#attachments": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#quotes": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#editor": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#input": {
+    "link|font": "{font.bodyLarge}",
+    "paddingY": "{sys.spacing.x}",
+    "placeholder": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.medium}"
+    }
+  },
+  "#toolbar": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#toolbarStart": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#toolbarEnd": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#footer": {
+    "link|font": "{font.bodySmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "~enter": {
+    "palette-border": "{sys.palette.primary}",
+    "border-opacity": "{sys.opacity.primary.high}",
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.overlay}"
+  },
+  "disabled": {
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.disabled}",
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.disabled}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})"
+  },
+  "@@palette": "{palette}"
+}

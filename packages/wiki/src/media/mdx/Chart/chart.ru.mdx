@@ -1,0 +1,47 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `Chart` — главный оркестратор координатных графиков, объединяющий общую шкалу, сетку, оси, интерактивные подсказки, легенду, разрешение пересечений подписей и композицию нескольких серий.
+
+Он поддерживает декларативную передачу данных (`data` в виде `ChartSeriesList` или сырого `ChartDataList` с указанием `type`) и пользовательскую композицию через слоты `#default`, `#grid`, `#axisX`, `#axisY`, `#tooltip`, `#legend` и `#empty`.
+
+**Основные возможности:**
+
+- **Композиция серий:** объединяет `line`, `bar`, `scatter`, `range`, `heatmap`, `lollipop`, `candlestick`, `boxplot`, `waterfall` и `reference` на единой реактивной шкале
+- **Оси, сетка и легенда:** настройка `axisVisibility`, `gridVisibility`, `gridLineStyle`, `showBaseline`, `tickCountX`/`tickCountY`, `tickRounding` и интерактивной легенды `showLegend`
+- **Интерактивность и доступность:** синхронизированное наведение и клавиатурная навигация с событиями `focusChange`, `select` и `legendSelect`
+- **Производительность, пустое состояние и скелетон:** ленивое прореживание (`maxPoints`), скрытие пересекающихся подписей (`labelCollisionGap`, `denseThreshold`), `clientOnly`, `textNoData` и `isSkeleton`
+
+**Типовые сценарии использования:**
+
+- Аналитические дашборды, комбинирующие тренды, столбцы и целевые опорные линии
+- Интерактивные финансовые, статистические и телеметрические графики с подсказками и легендой
+
+<Source
+    code={`
+<template>
+  <Chart
+    aria-label="Выручка и план по месяцам"
+    show-legend
+    :width="560"
+    :height="240"
+    :data="[
+      {
+        name: 'revenue',
+        label: 'Выручка',
+        type: 'bar',
+        data: [{ x: 1, y: 40 }, { x: 2, y: 65 }, { x: 3, y: 52 }, { x: 4, y: 80 }]
+      },
+      {
+        name: 'target',
+        label: 'План',
+        type: 'line',
+        data: [{ x: 1, y: 45 }, { x: 2, y: 58 }, { x: 3, y: 62 }, { x: 4, y: 74 }]
+      }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> Chart служит единым координатным движком для всех многосерийных визуализаций в дизайн-системе.

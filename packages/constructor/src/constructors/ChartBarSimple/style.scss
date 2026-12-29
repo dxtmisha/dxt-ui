@@ -46,34 +46,37 @@
         @include ui.flexY;
         @include ui.flexDynamic;
 
-        width: min-content;
+        min-width: 0;
         height: ui.v('??sys.size', 0%);
       }
 
       @include ui.subclass('label') {
-        width: 0;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
         @include ui.textAlign('center');
 
         > span {
           display: block;
-          width: max-content;
+          width: 100%;
           @include ui.textAlign('center');
           @include ui.truncate;
-          @include ui.translateX(calc(-50% * #{ui.isDir()}));
         }
       }
 
       @include ui.subclass('valueLabel') {
         display: ui.v('??valueDisplay', block);
-        width: 0;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
         @include ui.textAlign('center');
 
         > span {
           display: block;
-          width: max-content;
+          width: 100%;
           @include ui.textAlign('center');
           @include ui.truncate;
-          @include ui.translateX(calc(-50% * #{ui.isDir()}));
+          unicode-bidi: plaintext;
         }
       }
 

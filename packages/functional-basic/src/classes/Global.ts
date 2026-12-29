@@ -17,6 +17,11 @@ export class Global {
    * @param defaultValue fallback value when the property is not set / значение по умолчанию, если свойство не задано
    * @returns property value or `defaultValue` / значение свойства или `defaultValue`
    */
+  static get<R = unknown>(name: string): R | undefined
+  static get<R = unknown, D = R>(
+    name: string,
+    defaultValue: D
+  ): [D] extends [undefined] ? R | undefined : unknown extends R ? D : R
   static get<R = unknown, D = undefined>(
     name: string,
     defaultValue?: D

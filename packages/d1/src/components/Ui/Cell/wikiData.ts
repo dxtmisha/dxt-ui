@@ -40,6 +40,7 @@ const propsNames: StorybookProps = [
   { name: 'role', type: 'string' },
   { name: 'selected', type: 'boolean' },
   { name: 'tag', type: 'string' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'value', type: 'EventClickValue[\'value\']' }
   // :propsList [!] System label / Системная метка
@@ -51,6 +52,7 @@ const slotsNames: StorybookSlots = [
   { name: 'caption', description: `Caption slot/ Слот заголовка`, properties: [{ name: 'props', type: '(any) | undefined' }] },
   { name: 'default', description: `Default slot content/ Содержимое слота по умолчанию`, properties: [{ name: 'props', type: '(any) | undefined' }] },
   { name: 'description', description: `Description slot/ Слот описания`, properties: [{ name: 'props', type: '(any) | undefined' }] },
+  { name: 'leading', description: `Slot for displaying additional content on the left side of the cell / Слот для отображения дополнительного контента в левой части ячейки`, properties: [{ name: 'props', type: '(CellClassesSub) | undefined' }] },
   { name: 'trailing', description: `Slot for displaying additional content on the right side of the cell / Слот для отображения дополнительного контента в правой части ячейки`, properties: [{ name: 'props', type: '(CellClassesSub) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]

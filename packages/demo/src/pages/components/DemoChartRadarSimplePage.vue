@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type {
-  ChartRadarSimpleAreaStyle,
   ChartRadarSimpleAxis,
   ChartRadarSimpleExpose,
-  ChartRadarSimpleGridShape,
+  ChartRadarSimpleProps,
   ChartRadarSimpleSeries,
   ChartRadarSimpleSeriesGeometry
 } from '@dxtmisha/constructor/ChartRadarSimple'
@@ -12,6 +11,9 @@ import type {
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
 import DemoValue from '../../components/DemoValue.vue'
+
+type ChartRadarSimpleAreaStyle = NonNullable<ChartRadarSimpleProps['areaStyle']>
+type ChartRadarSimpleGridShape = NonNullable<ChartRadarSimpleProps['gridShape']>
 
 const areaStyles: readonly ChartRadarSimpleAreaStyle[] = ['tinted', 'soft', 'none']
 const levelChoices: readonly number[] = [3, 4, 6]
@@ -183,7 +185,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <div class="d1-font--labelSmall demo-chart-radar__caption">Empty fallback (&lt; 3 axes)</div>
               <D1ChartRadarSimple
                 :axes="[{ label: 'Only' }, { label: 'Two' }]"
-                :data="[{ label: 'Incomplete', values: [50, 80] }]"
+                :data="[{ name: 'incomplete', label: 'Incomplete', values: [50, 80] }]"
                 text-no-data="Need at least 3 axes"
               />
             </DemoBox>
@@ -196,8 +198,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
                 palette="emerald"
                 :axes="radarAxes"
                 :data="[
-                  { label: 'Team A', values: [80, 65, 90, 75, 85, 70] },
-                  { label: 'Team B', values: [60, 85, 70, 90, 65, 88] }
+                  { name: 'teamA', label: 'Team A', values: [80, 65, 90, 75, 85, 70] },
+                  { name: 'teamB', label: 'Team B', values: [60, 85, 70, 90, 65, 88] }
                 ]"
               />
             </DemoBox>
@@ -208,7 +210,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
       <D1Group label="Dark Mode (.d1-dark) & RTL (dir='rtl')">
         <D1Grid>
           <D1GridItem base="12" md="6">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <div class="d1-font--labelSmall demo-chart-radar__caption">Dark Mode (.d1-dark)</div>
               <D1ChartRadarSimple grid-shape="circle" area-style="tinted" :axes="radarAxes" :data="radarSeries"/>
             </DemoBox>
@@ -218,7 +220,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <div class="d1-font--labelSmall demo-chart-radar__caption">RTL + Multilingual Unicode Axes</div>
               <D1ChartRadarSimple
                 :axes="[{ label: 'الأداء' }, { label: 'الأمان' }, { label: 'السرعة' }, { label: 'التجربة' }]"
-                :data="[{ label: 'الإصدار 2.5', values: [88, 92, 79, 85], palette: 'purple' }]"
+                :data="[{ name: 'release25', label: 'الإصدار 2.5', values: [88, 92, 79, 85], palette: 'purple' }]"
               />
             </DemoBox>
           </D1GridItem>
@@ -234,7 +236,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
 .demo-chart-radar {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 }
 </style>

@@ -54,7 +54,8 @@ const RealBreadcrumbItem = defineComponent({
     disabled: Boolean,
     readonly: Boolean,
     back: Boolean,
-    isSkeleton: Boolean
+    isSkeleton: Boolean,
+    schema: Boolean
   },
   emits: ['click', 'clickLite'],
   setup(props, { emit }) {
@@ -157,5 +158,84 @@ describe('Breadcrumbs (integrated component)', () => {
 
     expect(items[0]?.querySelector('.d1-breadcrumbItem__label')?.classList.contains('d1-skeleton__textVariant')).toBe(true)
     expect(items[0]?.querySelector('.d1-breadcrumbItem__icon')?.getAttribute('data-skeleton')).toBe('true')
+  })
+
+  it('should emit BreadcrumbList and ListItem microdata only when schema is enabled without skeleton', async () => {
+    const state = reactive<BreadcrumbsProps>({
+      ...defaultsBreadcrumbs,
+      ...defaultsBreadcrumbItem,
+      list: [
+        { label: 'Home', href: '/' },
+        { label: 'Disabled', href: '/disabled', disabled: true },
+        { label: 'Current Page' }
+      ]
+    })
+
+    const IntegratedBreadcrumbs = defineComponent({
+      setup() {
+        const classes = computed<ConstrClasses>(() => ({
+          main: { 'd1-breadcrumbs': true }
+        }))
+        const design = new BreadcrumbsDesign<
+          BreadcrumbsComponents,
+          BreadcrumbsExpose,
+          BreadcrumbsClasses,
+          BreadcrumbsPropsBasic
+        >(
+          'd1.breadcrumbs',
+          state,
+          {
+            classes,
+            components: {
+              breadcrumbItem: RealBreadcrumbItem
+            }
+          }
+        )
+        return design.render()
+      }
+    })
+
+    const container = document.createElement('div')
+    const app = createApp(IntegratedBreadcrumbs)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+
+    const nav = container.querySelector('nav.d1-breadcrumbs')!
+    expect(nav.getAttribute('itemtype')).toBeNull()
+    expect(nav.querySelector('[itemprop], [itemscope]')).toBeNull()
+
+    state.schema = true
+    await nextTick()
+
+    expect(nav.getAttribute('itemscope')).toBe('')
+    expect(nav.getAttribute('itemtype')).toBe('https://schema.org/BreadcrumbList')
+
+    const items = nav.querySelectorAll('.d1-breadcrumbs__item')
+    expect(items).toHaveLength(3)
+
+    expect(items[0]?.getAttribute('itemprop')).toBe('itemListElement')
+    expect(items[0]?.getAttribute('itemtype')).toBe('https://schema.org/ListItem')
+    expect(items[0]?.querySelector('[itemprop="name"]')?.textContent).toBe('Home')
+    expect(items[0]?.querySelector('link[itemprop="item"]')?.getAttribute('href')).toBe('/')
+    expect(items[0]?.querySelector('meta[itemprop="position"]')?.getAttribute('content')).toBe('1')
+
+    expect(items[1]?.querySelector('link[itemprop="item"]')).toBeNull()
+    expect(items[1]?.querySelector('meta[itemprop="position"]')?.getAttribute('content')).toBe('2')
+
+    expect(items[2]?.querySelector('[itemprop="name"]')?.textContent).toBe('Current Page')
+    expect(items[2]?.querySelector('link[itemprop="item"]')).toBeNull()
+    expect(items[2]?.querySelector('meta[itemprop="position"]')?.getAttribute('content')).toBe('3')
+
+    state.isSkeleton = true
+    await nextTick()
+
+    expect(nav.getAttribute('itemtype')).toBeNull()
+    expect(nav.querySelector('[itemprop], [itemscope]')).toBeNull()
+
+    state.isSkeleton = false
+    state.list = []
+    await nextTick()
+
+    expect(nav.getAttribute('itemtype')).toBeNull()
   })
 })

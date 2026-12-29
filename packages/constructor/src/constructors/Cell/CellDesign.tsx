@@ -73,6 +73,26 @@ export class CellDesign<
   }
 
   /**
+   * Renders leading elements container if a leading slot is provided.
+   *
+   * Рендерит контейнер ведущих элементов, если передан слот leading.
+   * @returns array of virtual nodes (VNode) / массив виртуальных узлов (VNode)
+   */
+  readonly renderLeading = (): VNode[] => {
+    if (isFunction(this.slots?.leading)) {
+      return [
+        h(
+          'div',
+          this.getKeyClass('contextLeading'),
+          this.initSlot('leading', undefined, this.item.classesSub)
+        )
+      ]
+    }
+
+    return []
+  }
+
+  /**
    * Renders the text context container containing label, caption, and description.
    *
    * Рендерит контейнер текстового контекста, содержащий метку, подпись и описание.
@@ -161,6 +181,7 @@ export class CellDesign<
       main: this.item.classes,
       ...{
         // :classes [!] System label / Системная метка
+        contextLeading: this.naming.getSubClass('contextLeading'),
         context: this.naming.getSubClass('context'),
         contextTrailing: this.naming.getSubClass('contextTrailing'),
         label: this.naming.getSubClass('label'),
@@ -207,6 +228,7 @@ export class CellDesign<
       ),
       [
         ...this.item.callInstance('icon', item => item.render(), []),
+        ...this.renderLeading(),
         ...this.renderContext(),
         ...this.renderTrailing(),
         ...this.renderBody(),

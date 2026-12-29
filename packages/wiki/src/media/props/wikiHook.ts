@@ -54,6 +54,17 @@ export const wikiHook: StorybookArgsToList = {
     },
     hide: true
   },
+  'onUpdate:favorite': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:favorite with the new boolean state',
+        ru: 'Обработчик события update:favorite, вызывается с новым булевым состоянием'
+      }
+    },
+    hide: true
+  },
   'onUpdate:files': {
     type: StorybookControl.object,
     options: {
@@ -193,6 +204,17 @@ export const wikiHook: StorybookArgsToList = {
       description: {
         en: 'Event handler called on update:open with the new boolean value',
         ru: 'Обработчик события update:open, вызывается с новым булевым значением'
+      }
+    },
+    hide: true
+  },
+  'onUpdate:quantity': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:quantity with the new numeric quantity',
+        ru: 'Обработчик события update:quantity, вызывается с новым числовым количеством'
       }
     },
     hide: true

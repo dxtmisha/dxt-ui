@@ -1,4 +1,4 @@
-import { computed, shallowRef } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import type { ConstrEmit } from '@dxtmisha/functional'
 
 import { WIDGET_BREAKPOINTS, WidgetCascade } from '../Widget'
@@ -25,12 +25,6 @@ const SIZES = ['width', 'height'] as const
 /** Values of a widget which are not set / Значения виджета, которые не заданы */
 const DEFAULTS: WidgetPlacement = { width: 1, height: 1 }
 
-/** List changed by the user together with the list it was made from / Список, изменённый пользователем, вместе с исходным списком */
-type WidgetGridChanged = {
-  source: WidgetGridItem[]
-  list: WidgetGridItem[]
-}
-
 /**
  * The list of the widgets: placement of every breakpoint and writing of the changes.
  * Works both with `v-model:list` and without it.
@@ -39,8 +33,8 @@ type WidgetGridChanged = {
  * Работает как с `v-model:list`, так и без него.
  */
 export class WidgetGridItems {
-  /** Last change made by the user / Последнее изменение, сделанное пользователем */
-  protected readonly changed = shallowRef<WidgetGridChanged>()
+  /** List changed by the user, shown until the parent passes other widgets / Список, изменённый пользователем, отображается, пока родитель не передаст другие виджеты */
+  protected readonly changed = shallowRef<WidgetGridItem[]>()
 
   /**
    * Constructor.
@@ -55,6 +49,17 @@ export class WidgetGridItems {
     protected readonly settings: () => WidgetGridSettings,
     protected readonly emits?: ConstrEmit<WidgetGridEmits>
   ) {
+    // A new array with the same widgets is not a change, so the edit survives a re-render of the parent
+    // Новый массив с теми же виджетами не является изменением, поэтому правка переживает перерисовку родителя
+    watch(
+      () => [...(this.props.list ?? [])],
+      (list, former) => {
+        if (list.length !== former.length || list.some((item, index) => item !== former[index])) {
+          this.changed.value = undefined
+        }
+      },
+      { flush: 'sync' }
+    )
   }
 
   /** Widgets prepared for rendering from the saved list / Виджеты, подготовленные к рендерингу из сохранённого списка */
@@ -80,18 +85,7 @@ export class WidgetGridItems {
    * @returns list of widgets / список виджетов
    */
   get list(): WidgetGridItem[] {
-    const source = this.props.list ?? []
-    const changed = this.changed.value
-
-    if (
-      changed
-      && changed.source.length === source.length
-      && changed.source.every((item, index) => item === source[index])
-    ) {
-      return changed.list
-    }
-
-    return source
+    return this.changed.value ?? this.props.list ?? []
   }
 
   /**
@@ -228,7 +222,7 @@ export class WidgetGridItems {
     const list = this.toList(preview)
     const item = list.find(element => element.value === preview.value)
 
-    this.changed.value = { source: [...(this.props.list ?? [])], list }
+    this.changed.value = list
     this.emits?.('update:list', list)
 
     if (item) {

@@ -6,12 +6,14 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'ariaLabel', type: 'string' },
+  { name: 'clientOnly', type: 'boolean' },
   { name: 'curve', type: 'string', option: ['smooth', 'linear', 'step'] },
   { name: 'data', type: 'ChartSparklineList' },
   { name: 'height', type: 'number' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'lineStyle', type: 'string', option: ['solid', 'dashed', 'dotted'] },
   { name: 'max', type: 'number' },
+  { name: 'maxPoints', type: 'number' },
   { name: 'min', type: 'number' },
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'showEndPoint', type: 'boolean' },

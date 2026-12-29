@@ -3,7 +3,7 @@
 @mixin mixinWidgetGrid {
   $root: &;
   $breakpoints: 'sm', 'md', 'lg', 'xl', '2xl';
-  $properties: repeat, columnMin, columns, rows, cellHeight;
+  $properties: repeat, columnMin, columns, rows, cellHeight, extend;
 
   container-type: inline-size;
   min-width: 0;
@@ -88,7 +88,9 @@
         inset: 0;
         pointer-events: none;
 
-        opacity: ui.v('??guideOpacity', 0.08);
+        // Invisible until the design system sets the value
+        // Не видна, пока дизайн-система не задаст значение
+        opacity: ui.v('??guideOpacity', 0);
         background-color: currentColor;
         mask-image:
           repeating-linear-gradient(to right, currentColor 0 #{$width}, transparent #{$width} calc(#{$width} + #{$gap})),
@@ -100,9 +102,14 @@
     // Free row under the last widget, where a widget can be dropped
     // Свободная строка под последним виджетом, куда можно положить виджет
     &#{$root}--extend > #{$root}__body {
+      // The factor is 0 on the breakpoints with a limit of rows
+      // Множитель равен 0 на точках перелома с ограничением строк
       padding-bottom: calc(
-        var(#{ui.i('??sys-cellHeight-active')}, #{ui.v('??cellHeight', 96px)})
-        + var(#{ui.i('??sys-gap-active')})
+        (
+          var(#{ui.i('??sys-cellHeight-active')}, #{ui.v('??cellHeight', 96px)})
+          + var(#{ui.i('??sys-gap-active')})
+        )
+        * var(#{ui.i('??sys-extend-active')}, 1)
       );
     }
   }
@@ -122,10 +129,6 @@
   }
 
   #{$root}__body > #{$root}__widget--picked {
-    outline-style: solid;
-    outline-width: 2px;
-    outline-offset: -2px;
-
     @include ui.forcedColorsSelected;
   }
 
@@ -145,23 +148,13 @@
     min-width: 0;
     min-height: 0;
 
-    opacity: ui.v('??placeholderOpacity', 0.48);
-    outline-style: dashed;
-    outline-width: 2px;
-    outline-offset: -2px;
+    opacity: ui.v('??placeholderOpacity', 1);
   }
 
   // Available only to screen readers
   // Доступно только программам чтения с экрана
   &__hint,
   &__status {
-    position: absolute;
-    overflow: hidden;
-
-    width: 1px;
-    height: 1px;
-
-    clip-path: inset(50%);
-    white-space: nowrap;
+    @include ui.visuallyHidden;
   }
 }

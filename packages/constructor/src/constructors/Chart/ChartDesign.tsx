@@ -470,7 +470,7 @@ export class ChartDesign<
           style: this.styles?.value
         }
       ),
-      [this.renderBody()]
+      this.item.isRender() ? [this.renderBody()] : []
     )
   }
 }

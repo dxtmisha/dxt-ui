@@ -1,0 +1,41 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChatComposer from './D1ChatComposer.stories'
+import {ChatComposerWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChatComposer}/>
+<StorybookMain
+    name={ChatComposerWikiStorybook.getName()}
+    description={ChatComposerWikiStorybook.getDescription()}
+    story={ChatComposer.ChatComposer}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChatComposer'} type={'chatComposer'}/>
+
+<StorybookDescriptions componentName={'ChatComposer'} type={'context'}/>
+<Canvas of={ChatComposer.ChatComposerContext}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'ChatComposer'} type={'event.submit'}/>
+<Canvas of={ChatComposer.ChatComposerEventSubmit}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

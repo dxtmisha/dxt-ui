@@ -1,5 +1,15 @@
-/** Schema.org types used in microdata/ Типы schema.org, используемые в микроразметке */
-export type SchemaType = 'AggregateRating' | 'Brand' | 'Offer' | 'Product'
+/** Schema.org types used in microdata / Типы schema.org, используемые в микроразметке */
+export type SchemaType = 'AggregateRating'
+  | 'Answer'
+  | 'Brand'
+  | 'BreadcrumbList'
+  | 'FAQPage'
+  | 'ListItem'
+  | 'Offer'
+  | 'Product'
+  | 'PropertyValue'
+  | 'Question'
+  | 'Rating'
 
 /** Schema.org microdata attributes/ Атрибуты микроразметки schema.org */
 export type SchemaList = {

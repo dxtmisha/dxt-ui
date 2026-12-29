@@ -84,7 +84,7 @@ export class MaskFormat {
     return {
       n: {
         rubber: true,
-        transitionChar: this.getDecimal(),
+        transitionChar: this.fraction > 0 ? this.getDecimal() : undefined,
         maxLength: 10
       },
       f: {

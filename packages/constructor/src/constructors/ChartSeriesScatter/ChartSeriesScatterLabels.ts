@@ -25,10 +25,13 @@ export class ChartSeriesScatterLabels {
 
   /** Computed positioned label items / Вычисляемый список позиционированных подписей */
   readonly items = computed<ChartSeriesScatterLabelItem[]>(() => {
-    const list = this.points().coordinates.value
-    const visibilityMode = this.points().getLabelVisibility()
+    const pointsHelper = this.points()
+    const list = pointsHelper.coordinates.value
+    const pointItems = pointsHelper.items.value
+    const visibilityMode = pointsHelper.getLabelVisibility()
     const seriesName = this.props.name ?? 'scatter'
     const result: ChartSeriesScatterLabelItem[] = []
+    let validIndex = 0
 
     list.forEach((point, index) => {
       if (
@@ -40,6 +43,9 @@ export class ChartSeriesScatterLabels {
       ) {
         return
       }
+
+      const sizePx = pointItems[validIndex]?.sizePx ?? '10px'
+      validIndex += 1
 
       const visible = point.showLabel !== undefined
         ? point.showLabel
@@ -54,6 +60,7 @@ export class ChartSeriesScatterLabels {
         label: point.labelByAxis,
         percentX: point.percentX,
         percentY: point.percentY,
+        sizePx,
         priority: index === 0 || index === list.length - 1,
         palette: point.palette
       })

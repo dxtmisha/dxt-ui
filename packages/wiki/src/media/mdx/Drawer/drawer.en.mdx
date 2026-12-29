@@ -1,0 +1,34 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Drawer` component is an edge-attached sliding panel built on `ModalAbstract` and `Window` for side filters, mini-carts, detail previews, and secondary navigation.
+
+It inherits focus trapping, Escape dismissal, backdrop scrim, `Bars` header, and `Actions` footer coordination directly from `ModalAbstract`.
+
+**Key features:**
+
+- **Directional Positions:** Slides in from `right`, `left`, `top`, or `bottom` screen edges
+- **Header & Footer Coordination:** Built-in `Bars` header and `Actions` footer with optional `divider` lines
+- **Two-Way State Control:** Supports `v-model:open`, `v-model:modelOpen`, trigger `control` slot, and exposed methods
+- **Full Accessibility:** Inherits `role="dialog"`, focus trapping, Escape close, and focus restoration
+
+**Common use cases:**
+
+- Mini-cart and checkout summary drawers
+- Catalog filter and sort panels
+- Contextual detail inspection panels
+
+<Source
+    code={`
+<template>
+  <Drawer v-model:open="isOpen" position="right" label="Shopping cart">
+    <p>Cart contents go here.</p>
+    <template #footer="{ classesWindow }">
+      <button :class="classesWindow.close">Close</button>
+    </template>
+  </Drawer>
+</template>
+    `}
+    language="html"
+/>
+
+> Drawer combines edge-anchored panel layouts with full modal accessibility and focus management.

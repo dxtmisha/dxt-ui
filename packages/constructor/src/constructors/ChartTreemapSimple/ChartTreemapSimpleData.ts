@@ -102,7 +102,8 @@ export class ChartTreemapSimpleData {
           yPercent: `${y}%`,
           widthPercent: `${width}%`,
           heightPercent: `${height}%`,
-          isCompactTile: width < 14 || height < 18,
+          isCompactTile: width < 16 || height < 26,
+          isMinimalTile: width < 10 || height < 15,
           palette,
           opacityFallback,
           raw: item

@@ -1,0 +1,30 @@
+{
+  "maxContentWidth": {
+    "_type": "var"
+  },
+  "#header": {},
+  "#body": {},
+  "#messages": {},
+  "#empty": {},
+  "#emptyTitle": {},
+  "#emptyDescription": {},
+  "#suggestions": {},
+  "#statusBar": {},
+  "#scrollBottom": {},
+  "#dropOverlay": {},
+  "#dropLabel": {},
+  "#footer": {},
+  "~layout": {
+    "bubbles": {},
+    "feed": {},
+    "_default": "bubbles"
+  },
+  "~compact": {},
+  "~bordered": {
+    "_default": true
+  },
+  "~fullHeight": {},
+  "~enter": {
+    "_prop": false
+  }
+}

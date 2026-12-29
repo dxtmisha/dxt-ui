@@ -157,7 +157,7 @@ const isLifecycleMounted = ref<boolean>(true)
             data-testid="demo-chart-boundary-clipped"
             type="bar"
             aria-label="Zoomed bar chart clipped within plot bounds"
-            :data="chartMultiSeries.map(series => ({ ...series, type: 'bar' }))"
+            :data="chartMultiSeries.map(series => ({ ...series, type: 'bar' as const }))"
             :min-x="2"
             :max-x="6"
           />
@@ -251,7 +251,7 @@ const isLifecycleMounted = ref<boolean>(true)
 .demo-chart-boundaries-section {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__narrow {

@@ -1,0 +1,130 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinSelectionCard {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  box-sizing: border-box;
+  cursor: pointer;
+  max-width: 100%;
+
+  &--block {
+    width: 100%;
+  }
+
+  &--horizontal {
+    align-items: center;
+  }
+
+  &--indicatorPosition--end {
+    @include ui.subclass('indicator') {
+      order: 1;
+    }
+  }
+
+  &__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+    pointer-events: none;
+  }
+
+  &__indicator {
+    @include ui.flexCenter;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  &__leading {
+    @include ui.flexCenter;
+    flex-shrink: 0;
+  }
+
+  &__image,
+  &__icon {
+    @include ui.flexCenter;
+    flex-shrink: 0;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+    min-width: 0;
+  }
+
+  &__label {
+    @include ui.wrapAnywhere;
+  }
+
+  &__meta {
+    margin-inline-start: auto;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__description,
+  &__caption {
+    @include ui.wrapAnywhere;
+  }
+
+  &__footer {
+    width: 100%;
+  }
+
+  @include ui.disabled {
+    cursor: not-allowed;
+    @include ui.forcedColorsDisabled;
+  }
+
+  @include ui.readonly {
+    cursor: default;
+  }
+
+  &--selected {
+    @include ui.forcedColorsSelected;
+
+    @include ui.subclass('indicator') {
+      &::after {
+        @include ui.forcedColorsFill;
+      }
+    }
+  }
+
+  &:has(> .#{ui.n('?selectionCard__input')}:focus-visible) {
+    @include ui.forcedColorsFocus;
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaForcedColors {
+      border-width: 1px;
+      border-style: solid;
+      border-color: CanvasText;
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+
+      @include ui.subclass('indicator') {
+        transition-duration: 0s;
+        transition-property: none;
+      }
+    }
+  }
+}

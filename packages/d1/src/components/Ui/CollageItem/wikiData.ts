@@ -24,6 +24,7 @@ const propsNames: StorybookProps = [
   { name: 'size', type: 'string', option: ['auto', 'contain', 'cover'] },
   { name: 'span', type: 'string', option: ['standard', 'banner', 'huge', 'large', 'tall', 'wide'] },
   { name: 'tag', type: 'string' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'value', type: 'EventClickValue[\'value\']' },
   { name: 'x', type: 'string | number' },

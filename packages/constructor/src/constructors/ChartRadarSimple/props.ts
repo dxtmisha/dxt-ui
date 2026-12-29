@@ -1,3 +1,4 @@
+import type { ClientOnlyPropsInclude } from '../../types/clientOnlyTypes'
 import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type {
@@ -17,7 +18,8 @@ type ChartRadarSimplePropsToken = {
 }
 
 /** Basic properties of the ChartRadarSimple component / Базовые свойства компонента ChartRadarSimple */
-export type ChartRadarSimplePropsBasic = SkeletonPropsInclude
+export type ChartRadarSimplePropsBasic = ClientOnlyPropsInclude
+  & SkeletonPropsInclude
   & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {

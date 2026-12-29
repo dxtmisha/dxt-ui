@@ -1,0 +1,27 @@
+{
+  "#list": {},
+  "#item": {},
+  "#button": {},
+  "#indicator": {},
+  "#number": {},
+  "#icon": {},
+  "#content": {},
+  "#label": {},
+  "#caption": {},
+  "#description": {},
+  "#connector": {},
+  "~direction": {
+    "horizontal": {},
+    "vertical": {},
+    "_default": "horizontal"
+  },
+  "~labelPlacement": {
+    "horizontal": {},
+    "vertical": {},
+    "_default": "horizontal"
+  },
+  "~clickable": {},
+  "~dot": {},
+  "~disabled": {},
+  "~readonly": {}
+}

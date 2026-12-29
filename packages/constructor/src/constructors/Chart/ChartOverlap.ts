@@ -97,14 +97,56 @@ export class ChartOverlap extends DesignLifecycleAbstract {
       return
     }
 
-    const hideClass = this.naming.getSubClass('label', 'hide')
+    const hideClass = `${this.naming.getSubClass('label')}--hide`
     const gap = this.props.labelCollisionGap ?? 2
     const rectangles = labels.map(label => label.getBoundingClientRect())
 
     labels.forEach((label) => {
       label.classList.remove(hideClass)
+      label.removeAttribute('data-chart-label-hidden')
     })
 
+    const isColliding = (first: DOMRect, second: DOMRect): boolean => !(
+      first.right + gap <= second.left
+      || first.left - gap >= second.right
+      || first.bottom + gap <= second.top
+      || first.top - gap >= second.bottom
+    )
+
+    // Pass 1: resolve collisions among priority labels (keep earlier priority label)
+    labels.forEach((candidate, candidateIndex) => {
+      if (candidate.dataset.chartLabelPriority !== 'true') {
+        return
+      }
+
+      const candidateRect = rectangles[candidateIndex]
+
+      if (candidateRect.width === 0 && candidateRect.height === 0) {
+        return
+      }
+
+      for (let otherIndex = 0; otherIndex < candidateIndex; otherIndex++) {
+        const other = labels[otherIndex]
+
+        if (other.dataset.chartLabelPriority !== 'true' || other.classList.contains(hideClass)) {
+          continue
+        }
+
+        const otherRect = rectangles[otherIndex]
+
+        if (otherRect.width === 0 && otherRect.height === 0) {
+          continue
+        }
+
+        if (isColliding(candidateRect, otherRect)) {
+          candidate.classList.add(hideClass)
+          candidate.setAttribute('data-chart-label-hidden', 'true')
+          break
+        }
+      }
+    })
+
+    // Pass 2: resolve non-priority labels against visible priority labels and earlier visible non-priority labels
     labels.forEach((candidate, candidateIndex) => {
       if (candidate.dataset.chartLabelPriority === 'true') {
         return
@@ -133,13 +175,14 @@ export class ChartOverlap extends DesignLifecycleAbstract {
         }
 
         const otherRect = rectangles[otherIndex]
-        const separated = candidateRect.right + gap <= otherRect.left
-          || candidateRect.left - gap >= otherRect.right
-          || candidateRect.bottom + gap <= otherRect.top
-          || candidateRect.top - gap >= otherRect.bottom
 
-        if (!separated) {
+        if (otherRect.width === 0 && otherRect.height === 0) {
+          continue
+        }
+
+        if (isColliding(candidateRect, otherRect)) {
           candidate.classList.add(hideClass)
+          candidate.setAttribute('data-chart-label-hidden', 'true')
           break
         }
       }

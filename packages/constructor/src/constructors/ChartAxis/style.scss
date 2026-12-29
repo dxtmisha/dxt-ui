@@ -12,11 +12,13 @@
   &__labelShort {
     display: var(--sys-chart-compact-secondary, none);
     @include ui.truncate;
+    unicode-bidi: plaintext;
   }
 
   &__label,
   &__secondary {
     display: var(--sys-chart-compact-main, block);
+    unicode-bidi: plaintext;
   }
 
   &__item {
@@ -65,6 +67,7 @@
 
     &--y {
       @include ui.flexY;
+      height: 100%;
 
       @include ui.subclass('measure') {
         height: 0;

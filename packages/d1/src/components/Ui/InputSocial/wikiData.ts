@@ -68,6 +68,7 @@ const propsNames: StorybookProps = [
   { name: 'suffix', type: 'string | number' },
   { name: 'suffixId', type: 'string' },
   { name: 'tabindex', type: 'number' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'textCancel', type: 'TextValue' },
   { name: 'type', type: 'string', option: ['number', 'text', 'search', 'number-format', 'currency', 'email', 'password', 'datetime', 'date', 'year-month', 'time', 'hour-minute', 'tel', 'url', 'checkbox', 'radio'] },
   { name: 'validationCode', type: 'FieldValidityCode' },

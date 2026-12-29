@@ -19,9 +19,10 @@ describe('WidgetGridWidget', () => {
     const widget = new WidgetGridWidget(
       props,
       new DesignName('test.widgetGrid'),
-      () => ({ isEditable: () => isEditable, drag, picked, preview }) as unknown as WidgetGridEdit,
+      () => ({ isEditable: () => isEditable, drag, getPicked: () => picked.value, preview }) as unknown as WidgetGridEdit,
       () => ({ isManual: () => isManual }) as unknown as WidgetGridItems,
-      'hint'
+      'hint',
+      'hint-resize'
     )
 
     return { widget, drag, picked, preview }
@@ -45,7 +46,8 @@ describe('WidgetGridWidget', () => {
       'tabindex': 0,
       'role': 'group',
       'aria-label': 'Sales',
-      'aria-describedby': 'hint'
+      'aria-describedby': 'hint',
+      'handleDescribedby': 'hint-resize'
     })
   })
 

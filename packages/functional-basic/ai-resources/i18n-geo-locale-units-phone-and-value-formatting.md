@@ -95,6 +95,9 @@ const usUnits = GeoUnit.getInstance('en-US')
 usUnits.kilometer(10) // '6.214 mi'
 usUnits.celsius(25) // '77°F'
 usUnits.format(5, 'kilogram') // '11.023 lb'
+usUnits.toNumber(10, 'kilometer') // 6.21371192
+usUnits.getTargetUnit('kilometer') // 'mile'
+usUnits.unit('kilometer') // 'mi'
 ```
 
 ---

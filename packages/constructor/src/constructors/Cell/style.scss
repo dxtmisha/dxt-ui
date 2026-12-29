@@ -24,6 +24,15 @@
     appearance: none;
   }
 
+  &__contextLeading {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    flex-shrink: 0;
+
+    order: 2;
+  }
+
   &__context {
     display: flex;
     flex-wrap: wrap;

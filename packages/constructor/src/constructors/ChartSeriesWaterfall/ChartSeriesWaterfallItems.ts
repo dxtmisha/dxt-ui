@@ -35,7 +35,7 @@ export class ChartSeriesWaterfallItems {
     () => {
       const context = this.context()
       const points = this.props.data !== undefined
-        ? context.toCoordinates(this.props.data)
+        ? context.toCoordinates(this.props.data, 'waterfall')
         : context.getSeriesByName(this.props.name ?? 'waterfall')
 
       if (points.length === 0) {

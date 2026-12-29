@@ -112,6 +112,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
             type="heatmap"
             aria-label="Interactive activity heatmap"
             :grid-lines="matrixGridLines"
+            :tick-count-x="0"
+            :tick-count-y="0"
             :min-x="-0.5"
             :max-x="4.5"
             :min-y="-0.5"
@@ -147,6 +149,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
                 type="heatmap"
                 aria-label="Flush tile heatmap"
                 :grid-lines="matrixGridLines"
+                :tick-count-x="0"
+                :tick-count-y="0"
                 :min-x="-0.5"
                 :max-x="4.5"
                 :min-y="-0.5"
@@ -163,6 +167,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
                 type="heatmap"
                 aria-label="Rounded heatmap with colored labels"
                 :grid-lines="matrixGridLines"
+                :tick-count-x="0"
+                :tick-count-y="0"
                 :min-x="-0.5"
                 :max-x="4.5"
                 :min-y="-0.5"
@@ -188,6 +194,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <div class="d1-font--labelSmall demo-series-heatmap__caption">Standalone &lt;D1ChartSeriesHeatmap /&gt;</div>
               <div class="demo-series-heatmap__standalone">
                 <D1ChartSeriesHeatmap
+                  :width="360"
+                  :height="192"
                   :data="matrixData"
                   :min-x="-0.5"
                   :max-x="4.5"
@@ -202,12 +210,14 @@ function nextValue<T>(list: readonly T[], current: T): T {
             </DemoBox>
           </D1GridItem>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <div class="d1-font--labelSmall demo-series-heatmap__caption">Dark Mode (.d1-dark)</div>
               <D1Chart
                 type="heatmap"
                 aria-label="Dark mode heatmap"
                 :grid-lines="matrixGridLines"
+                :tick-count-x="0"
+                :tick-count-y="0"
                 :min-x="-0.5"
                 :max-x="4.5"
                 :min-y="-0.5"
@@ -256,7 +266,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
 .demo-series-heatmap {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__standalone {

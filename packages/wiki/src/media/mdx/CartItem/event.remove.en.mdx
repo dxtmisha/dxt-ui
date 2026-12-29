@@ -1,0 +1,12 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `remove`
+
+Emitted when the user clicks the remove button or decrements the embedded `Quantity` stepper to zero.
+
+<Source
+    code={`
+<CartItem :quantity="1" label="Milk" @remove="onRemove" />
+  `}
+    language="html"
+/>

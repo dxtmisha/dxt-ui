@@ -250,4 +250,24 @@ describe('Accordion (SSR)', () => {
       }
     }
   })
+
+  it('renders Question and Answer microdata in SSR when schema is enabled', async () => {
+    const html = await renderAccordionSsr(
+      {
+        label: 'How does shipping work?',
+        schema: true
+      },
+      {
+        default: () => h('p', 'Orders ship within 24 hours.')
+      }
+    )
+
+    expect(html).toContain('itemprop="mainEntity"')
+    expect(html).toContain('itemtype="https://schema.org/Question"')
+    expect(html).toContain('itemprop="name" content="How does shipping work?"')
+    expect(html).toContain('itemprop="acceptedAnswer"')
+    expect(html).toContain('itemtype="https://schema.org/Answer"')
+    expect(html).toContain('itemprop="text"')
+    expect(html).toContain('Orders ship within 24 hours.')
+  })
 })

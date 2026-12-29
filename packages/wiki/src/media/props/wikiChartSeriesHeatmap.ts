@@ -81,6 +81,7 @@ export const wikiChartSeriesHeatmap: StorybookArgsToList = {
   'chartSeriesHeatmap.minX': wikiChartInclude.minX,
   'chartSeriesHeatmap.minY': wikiChartInclude.minY,
   'chartSeriesHeatmap.paddingTop': wikiChartInclude.paddingTop,
+  'chartSeriesHeatmap.maxPoints': wikiChartInclude.maxPoints,
   'chartSeriesHeatmap.paddingX': wikiChartInclude.paddingX,
   'chartSeriesHeatmap.paddingY': wikiChartInclude.paddingY,
   'chartSeriesHeatmap.resolution': wikiChartInclude.resolution,

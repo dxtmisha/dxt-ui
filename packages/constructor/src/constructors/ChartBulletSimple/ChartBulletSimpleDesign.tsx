@@ -281,7 +281,7 @@ export class ChartBulletSimpleDesign<
           style: this.styles?.value
         }
       ),
-      this.renderItems()
+      this.item.isRender() ? this.renderItems() : []
     )
   }
 }

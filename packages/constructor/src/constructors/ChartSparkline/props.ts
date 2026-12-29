@@ -1,3 +1,4 @@
+import type { ClientOnlyPropsInclude } from '../../types/clientOnlyTypes'
 import type { TextChartPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { ChartSparklineList } from './basicTypes'
@@ -13,7 +14,8 @@ type ChartSparklinePropsToken = {
 }
 
 /** Basic properties of the ChartSparkline component / Базовые свойства компонента ChartSparkline */
-export type ChartSparklinePropsBasic = SkeletonPropsInclude
+export type ChartSparklinePropsBasic = ClientOnlyPropsInclude
+  & SkeletonPropsInclude
   & TextChartPropsInclude
   & {
   /** Sequence of numbers or structured points / Последовательность чисел или объектов точек */
@@ -22,6 +24,8 @@ export type ChartSparklinePropsBasic = SkeletonPropsInclude
     min?: number
     /** Explicit upper value bound / Явная верхняя граница значений */
     max?: number
+    /** Maximum number of points after lazy LTTB downsampling (enabled when >= 2) / Максимальное количество точек после ленивого прореживания LTTB (активно при >= 2) */
+    maxPoints?: number
     /** Highlight the final data point on line/area variants / Выделять последнюю точку в режимах line/area */
     showEndPoint?: boolean
     /** Highlight minimum and maximum points on line/area variants / Выделять минимальную и максимальную точки в режимах line/area */

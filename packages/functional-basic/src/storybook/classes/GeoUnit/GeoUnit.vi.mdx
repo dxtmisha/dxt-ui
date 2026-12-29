@@ -29,29 +29,34 @@ const viUnit = new GeoUnit('vi-VN')
 
 ### Phương thức tĩnh
 - `GeoUnit.getInstance(code?: string): GeoUnit` — Trả về thực thể `GeoUnit` đã lưu trong bộ nhớ đệm cho ngôn ngữ được chỉ định.
+- `GeoUnit.setMaxItems(max?: number): void` — Đặt số lượng thực thể tối đa được lưu trong bộ nhớ đệm (mặc định `32`) và xóa bộ nhớ đệm nếu vượt quá giới hạn.
 
 ### Thông tin
 - `getLocation(): string` — Trả về mã ngôn ngữ tiêu chuẩn (ví dụ: `'en-US'`).
+- `getTargetUnit(sourceUnit: string): string` — Trả về mã định danh đơn vị đích cho ngôn ngữ hiện tại (ví dụ: `'kilometer'` → `'mile'` cho `en-US`, `'kilometer'` cho `vi-VN`).
 
-### Định dạng chung
+### Định dạng chung và chuyển đổi
 - `format(value: NumberOrString, unit: string, options?: Intl.NumberFormatOptions): string` — Chuyển đổi và định dạng giá trị cho đơn vị được chỉ định (`'millimeter'`, `'centimeter'`, `'meter'`, `'kilometer'`, `'square-meter'`, `'hectare'`, `'gram'`, `'kilogram'`, `'tonne'`, `'milliliter'`, `'liter'`, `'celsius'`, `'kilometer-per-hour'`).
+- `toNumber(value: NumberOrString, unit: string): number` — Chuyển đổi giá trị cho đơn vị được chỉ định theo ngôn ngữ và trả về số kiểu `number` chưa định dạng.
+- `unit(unit: string, options?: Intl.NumberFormatOptions, value?: NumberOrString): string` — Chỉ trả về ký hiệu hoặc nhãn đơn vị đã bản địa hóa cho đơn vị hệ mét được chỉ định (tùy chọn `value` để chọn dạng số ít/nhiều).
 
 `GeoUnit` tự chọn đơn vị và kiểu hiển thị. Các tùy chọn như `maximumFractionDigits` điều chỉnh cách hiển thị. Nếu cấu hình khu vực yêu cầu phép chuyển đổi chưa được hỗ trợ, kết quả giữ nguyên giá trị và đơn vị đầu vào. Với `square-meter`, `square-foot`, `tonne` và `ton`, số được định dạng theo ngôn ngữ đã chọn và đơn vị dùng nhãn ngắn. Các nhãn tương ứng là `m²`, `sq ft`, `t` và `tn`.
 
 ### Phương thức theo đơn vị
-- `celsius(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Độ C (chuyển sang độ F cho Hoa Kỳ).
-- `centimeter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Xăng-ti-mét (sang inch).
-- `gram(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Gam (sang ounce).
-- `hectare(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Héc-ta (sang mẫu Anh).
-- `kilogram(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Ki-lô-gam (sang pound).
-- `kilometer(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Ki-lô-mét (sang dặm).
-- `kilometerPerHour(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Ki-lô-mét trên giờ (sang dặm trên giờ).
-- `liter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Lít (sang gallon).
-- `meter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Mét (sang foot).
-- `milliliter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Mi-li-lít (sang ounce chất lỏng).
-- `millimeter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Mi-li-mét (sang inch).
-- `squareMeter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Mét vuông (sang foot vuông).
-- `tonne(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Tấn (sang tấn ngắn).
+Mỗi đơn vị có một phương thức trả về chuỗi đã định dạng và phương thức tương ứng `*Number(value: NumberOrString): number` trả về số đã chuyển đổi:
+- `celsius` / `celsiusNumber` — Độ C (chuyển sang độ F cho Hoa Kỳ).
+- `centimeter` / `centimeterNumber` — Xăng-ti-mét (sang inch).
+- `gram` / `gramNumber` — Gam (sang ounce).
+- `hectare` / `hectareNumber` — Héc-ta (sang mẫu Anh).
+- `kilogram` / `kilogramNumber` — Ki-lô-gam (sang pound).
+- `kilometer` / `kilometerNumber` — Ki-lô-mét (sang dặm).
+- `kilometerPerHour` / `kilometerPerHourNumber` — Ki-lô-mét trên giờ (sang dặm trên giờ).
+- `liter` / `literNumber` — Lít (sang gallon).
+- `meter` / `meterNumber` — Mét (sang foot).
+- `milliliter` / `milliliterNumber` — Mi-li-lít (sang ounce chất lỏng).
+- `millimeter` / `millimeterNumber` — Mi-li-mét (sang inch).
+- `squareMeter` / `squareMeterNumber` — Mét vuông (sang foot vuông).
+- `tonne` / `tonneNumber` — Tấn (sang tấn ngắn).
 
 ## Ví dụ
 
@@ -64,5 +69,9 @@ console.log(usUnit.meter(100))   // "328.084 ft"
 
 console.log(viUnit.celsius(0))   // "0°C"
 console.log(usUnit.celsius(0))   // "32°F"
+
+console.log(usUnit.toNumber(10, 'kilometer')) // 6.21371192
+console.log(usUnit.getTargetUnit('kilometer')) // "mile"
+console.log(usUnit.unit('kilometer'))         // "mi"
 ```
 

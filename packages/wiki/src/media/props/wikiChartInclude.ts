@@ -100,6 +100,18 @@ export const wikiChartInclude = {
     },
     hide: true
   } satisfies StorybookArgsToItem,
+  maxPoints: {
+    type: StorybookControl.number,
+    options: {
+      category: StorybookCategory.option,
+      type: 'number',
+      description: {
+        en: 'Maximum number of points per series after lazy downsampling (LTTB / Min–Max / OHLC, enabled when >= 2)',
+        ru: 'Максимальное число точек на серию после ленивого прореживания (LTTB / Min–Max / OHLC, активно при >= 2)'
+      }
+    },
+    hide: true
+  } satisfies StorybookArgsToItem,
   maxX: {
     type: StorybookControl.number,
     options: {

@@ -95,7 +95,7 @@ const isLoading = ref<boolean>(true)
             </DemoBox>
           </D1GridItem>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <D1ChartBulletSimple
                 aria-label="Dark mode KPI bullet chart"
                 :data="chartBulletSimpleKpiItems"

@@ -47,8 +47,9 @@ Applies to both modes. **Skip if the component is already implemented**, unless 
 - Implement strictly according to the materials (or the task description). Workflow for a component with a `materials/` folder: `@dxtmisha/scripts:componentMaterials.md`.
 - Architecture, `<script setup lang="ts">`, typing, BEM, RTL/LTR, SSR safety, i18n: `@dxtmisha/functional:vue-component-implementation-standards.md`.
 - Accessibility (WCAG 2.2 AA, ARIA, keyboard, focus, contrast): `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md`.
+- SEO (mandatory when the component/view renders indexable content, navigation, or structured entities): semantic HTML, crawlable `<a href>` links, `schema.org` microdata/JSON-LD, and SSR metadata via `@dxtmisha/functional:vue-reactive-seo-metadata-and-ssr.md`.
 - Loading states: `@dxtmisha/functional:ui-skeleton-loading-states.md`.
-- Shared reactive logic, API, storage, SEO: the `functional:vue-*` guides (for example `@dxtmisha/functional:vue-composable-singletons-and-ssr-scope-management.md`, `@dxtmisha/functional:vue-reactive-api-requests-and-crud-composables.md`).
+- Shared reactive logic, API, storage: the `functional:vue-*` guides (for example `@dxtmisha/functional:vue-composable-singletons-and-ssr-scope-management.md`, `@dxtmisha/functional:vue-reactive-api-requests-and-crud-composables.md`).
 - Library components built on the constructor: `@dxtmisha/constructor:constructor-architecture-and-scaffolding.md`, `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md`, `@dxtmisha/constructor:constructor-component-properties-json-and-design-tokens.md` and the relevant `constructor:ui-*.md` guides.
 - Write JSDoc as you go: `@dxtmisha/functional-basic:docs-generate-jsdoc-in-project-language.md`.
 - Do not install new dependencies; do not invent props, slots, events, or APIs.

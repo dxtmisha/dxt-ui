@@ -26,4 +26,22 @@ describe('Price (SSR)', () => {
     expect(warn).not.toHaveBeenCalled()
     expect(error).not.toHaveBeenCalled()
   })
+
+  it('renders Offer microdata on the server when schema is enabled', async () => {
+    const storage: Record<string, unknown> = {}
+    ServerStorage.init(() => storage)
+
+    const warn = vi.spyOn(console, 'warn')
+    const error = vi.spyOn(console, 'error')
+
+    const html = await renderToString(createSSRApp({
+      render: () => h(TestPrice, { value: 75, currency: 'USD', language: 'en-US', schema: true })
+    }))
+
+    expect(html).toContain('itemtype="https://schema.org/Offer"')
+    expect(html).toContain('itemprop="price" content="75"')
+    expect(html).toContain('itemprop="priceCurrency" content="USD"')
+    expect(warn).not.toHaveBeenCalled()
+    expect(error).not.toHaveBeenCalled()
+  })
 })

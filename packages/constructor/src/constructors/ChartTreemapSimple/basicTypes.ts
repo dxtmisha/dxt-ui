@@ -45,6 +45,8 @@ export type ChartTreemapSimpleTile = {
   heightPercent: `${number}%`
   /** Whether the tile is small enough to hide secondary text / Достаточно ли мала плитка для скрытия вторичного текста */
   isCompactTile: boolean
+  /** Whether the tile is too small to display any legible visible text / Слишком ли мала плитка для отображения читаемого текста */
+  isMinimalTile: boolean
   /** Resolved palette name / Вычисленное название палитры */
   palette?: string
   /** Fallback tonal opacity when palette is omitted / Запасная прозрачность при отсутствии палитры */

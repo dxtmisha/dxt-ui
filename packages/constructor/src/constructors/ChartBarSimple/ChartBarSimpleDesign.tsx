@@ -241,7 +241,7 @@ export class ChartBarSimpleDesign<
           style: this.styles?.value
         }
       ),
-      this.renderItems()
+      this.item.isRender() ? this.renderItems() : []
     )
   }
 }

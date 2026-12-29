@@ -163,8 +163,13 @@ export class BreadcrumbItemDesign<
       ),
       [
         ...this.item.callInstance('icon', item => item.renderIcon(), []),
-        ...this.item.callInstance('label', item => item.render(), []),
-        ...this.renderSeparator()
+        ...this.item.callInstance(
+          'label',
+          item => item.render(undefined, this.item.callInstance('schema', schema => schema.labelBinds, {})),
+          []
+        ),
+        ...this.renderSeparator(),
+        ...this.item.callInstanceArray('schema', item => item.render())
       ]
     )
   }

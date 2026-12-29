@@ -210,6 +210,7 @@ export class ChartSeriesScatterDesign<
 
     const styleX = this.item.styleX
     const styleY = this.item.styleY
+    const styleSize = this.item.styleSize
     const labelClass = this.classes?.value.label
 
     return [
@@ -227,7 +228,8 @@ export class ChartSeriesScatterDesign<
             'data-priority': entry.priority ? 'true' : undefined,
             'style': {
               [styleX]: entry.percentX,
-              [styleY]: entry.percentY
+              [styleY]: entry.percentY,
+              [styleSize]: entry.sizePx
             }
           },
           entry.label

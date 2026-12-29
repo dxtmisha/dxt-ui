@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Испускается при переключении чекбокса выбора позиции.
+
+**Параметры:**
+
+- `value: boolean` — новое состояние выбора.
+
+<Source
+    code={`
+<CartItem selectable v-model:selected="selected" @select="onSelect" />
+  `}
+    language="html"
+/>

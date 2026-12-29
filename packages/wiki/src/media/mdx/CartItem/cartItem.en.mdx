@@ -1,0 +1,40 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CartItem` component renders a compact, composable line item row for shopping carts, checkout summaries, and order history lists.
+
+Built on top of `Cell` using its `#leading` slot, `CartItem` combines an optional selection checkbox and product thumbnail on the left, product title, metadata, and availability status in the center, and `Price`, `Quantity`, and favorite/remove actions on the right.
+
+**Key features:**
+
+- **Cell-Based Row Architecture:** Leverages `Cell` (`#leading`, `#default`, `#caption`, `#description`, `#trailing`, `#body`) with automatic dividers between adjacent items
+- **Selection & Actions:** Optional selection checkbox (`selectable` / `v-model:selected`), favorite toggle (`favoriteShow` / `v-model:favorite`), and remove button (`removable`)
+- **Price & Quantity Integration:** Built-in `Price` (with old price and discount) and `Quantity` stepper (`v-model:quantity`)
+- **Read-Only & Unavailable States:** Displays compact static quantity (`× 2 pcs`) in `readonly` order-history mode and dims unavailable items with an accessible status label
+
+**Common use cases:**
+
+- Shopping cart drawers and full-page cart lists
+- Checkout item review lists (compact mode)
+- Past order history and receipt summaries (readonly mode)
+
+<Source
+    code={`
+<template>
+  <CartItem
+    v-model:quantity="quantity"
+    v-model:selected="selected"
+    label="Organic Milk 3.2%"
+    meta="1 L"
+    image="/milk.jpg"
+    :price="120"
+    currency="USD"
+    selectable
+    favorite-show
+    @remove="onRemove"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CartItem provides a consistent, accessible line-item row for carts, checkout flows, and order histories while staying fully customizable through slots.

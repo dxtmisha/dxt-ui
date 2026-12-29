@@ -1,0 +1,39 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Descriptions` component renders semantic key-value definition lists (`<dl>`, `<dt>`, `<dd>`) for product specifications, order summaries, and shipping details.
+
+It supports multi-column grids, column spanning, dotted leader lines, bordered and striped presentation modes, and built-in copy-to-clipboard actions.
+
+**Key features:**
+
+- **Semantic Definition List:** Renders accessible `<dl>`, `<dt>`, and `<dd>` markup with optional colon suffixes
+- **Flexible Layouts:** Supports `horizontal` and `vertical` layouts, `columns` (1–6), and per-item `span`
+- **Visual Styles:** Built-in `bordered`, `dotted`, `striped`, and `compact` display modifiers
+- **Copyable Values:** Per-item clipboard copy buttons with confirmation feedback and `copy` event
+- **Custom Slots:** Slots for header `extra`, `item`, `itemLabel`, and `itemValue` customization
+
+**Common use cases:**
+
+- Product specification tables on detail pages
+- Order totals and receipt summaries
+- Customer shipping and billing detail blocks
+
+<Source
+    code={`
+<template>
+  <Descriptions
+    label="Specifications"
+    :columns="2"
+    dotted
+    :items="[
+      { label: 'SKU', value: 'APL-4092', copyable: true },
+      { label: 'Weight', value: '1.2 kg' },
+      { label: 'Origin', value: 'Vietnam', span: 2 }
+    ]"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> Descriptions presents structured metadata cleanly while preserving semantic HTML and keyboard-accessible copy actions.

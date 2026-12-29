@@ -21,6 +21,9 @@ export type WidgetPropsBasic = WidgetPlacement
     /** Shows the resize handle while editing / Показывает маркер изменения размера во время редактирования */
     resizable?: boolean
 
+    /** Identifier of the element describing the resize handle / Идентификатор элемента, описывающего маркер изменения размера */
+    handleDescribedby?: string
+
     /** Blocks the content as during editing: no focus and no events / Блокирует содержимое как при редактировании: без фокуса и событий */
     contentInert?: boolean
 

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type {
   ChartAxisDirection,
+  ChartDataList,
   ChartGridLineList,
   ChartVisibilityMode
 } from '@dxtmisha/constructor/Chart'
@@ -42,7 +43,7 @@ const pnlGridY: ChartGridLineList = [
   { name: 'wy4', y: 4, label: 'Net Profit' }
 ]
 
-const pnlDataX = [
+const pnlDataX: ChartDataList = [
   { x: 0, y: 180 },
   { x: 1, y: 65 },
   { x: 2, y: -70 },
@@ -51,7 +52,7 @@ const pnlDataX = [
   { x: 5, isTotal: true }
 ]
 
-const pnlDataY = [
+const pnlDataY: ChartDataList = [
   { x: 180, y: 0 },
   { x: 65, y: 1 },
   { x: -70, y: 2 },
@@ -140,6 +141,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
             aria-label="Interactive P&L waterfall chart"
             :direction="direction"
             :grid-lines="direction === 'y' ? pnlGridY : pnlGridX"
+            :tick-count-x="direction === 'y' ? 4 : 0"
+            :tick-count-y="direction === 'y' ? 0 : 4"
             :min-x="direction === 'y' ? 0 : undefined"
             :max-x="direction === 'y' ? 260 : undefined"
             :min-y="direction === 'x' ? 0 : -0.4"
@@ -177,6 +180,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
                 type="waterfall"
                 :aria-label="`Waterfall barStyle ${styleItem}`"
                 :grid-lines="pnlGridX"
+                :tick-count-x="0"
                 :min-y="0"
                 :max-y="260"
                 label-visibility="all"
@@ -200,6 +204,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <div class="d1-font--labelSmall demo-series-waterfall__caption">Standalone &lt;D1ChartSeriesWaterfall /&gt;</div>
               <div class="demo-series-waterfall__standalone">
                 <D1ChartSeriesWaterfall
+                  :width="360"
+                  :height="192"
                   :data="pnlDataX"
                   :min-x="-0.5"
                   :max-x="5.5"
@@ -212,12 +218,13 @@ function nextValue<T>(list: readonly T[], current: T): T {
             </DemoBox>
           </D1GridItem>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <div class="d1-font--labelSmall demo-series-waterfall__caption">Dark Mode (.d1-dark)</div>
               <D1Chart
                 type="waterfall"
                 aria-label="Dark mode waterfall chart"
                 :grid-lines="pnlGridX"
+                :tick-count-x="0"
                 :min-y="0"
                 :max-y="260"
                 label-visibility="all"
@@ -261,7 +268,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
 .demo-series-waterfall {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__standalone {

@@ -112,4 +112,64 @@ describe('BreadcrumbItem (integrated component)', () => {
     expect(currentSpan.getAttribute('aria-current')).toBe('page')
     expect(currentSpan.querySelector('.d1-breadcrumbItem__iconArrow')).toBeNull()
   })
+
+  it('should emit ListItem microdata with item, name, and 1-based position when schema is enabled', async () => {
+    const state = reactive<BreadcrumbItemProps>({
+      ...defaultsBreadcrumbItem,
+      label: 'Catalog',
+      href: '/catalog',
+      index: 0,
+      schema: true
+    })
+
+    const Host = defineComponent({
+      setup() {
+        const classes = computed<ConstrClasses>(() => ({
+          main: { 'd1-breadcrumbItem': true }
+        }))
+        const design = new BreadcrumbItemDesign<
+          BreadcrumbItemComponents,
+          BreadcrumbItemExpose,
+          BreadcrumbItemClasses,
+          BreadcrumbItemPropsBasic
+        >(
+          'd1.breadcrumbItem',
+          state,
+          {
+            classes,
+            components: { icon: MockIcon }
+          }
+        )
+        return design.render()
+      }
+    })
+
+    const container = document.createElement('div')
+    const app = createApp(Host)
+    app.mount(container)
+    cleanups.push(() => app.unmount())
+
+    const element = container.querySelector('.d1-breadcrumbItem') as HTMLElement
+    expect(element.getAttribute('itemprop')).toBe('itemListElement')
+    expect(element.getAttribute('itemscope')).toBe('')
+    expect(element.getAttribute('itemtype')).toBe('https://schema.org/ListItem')
+    expect(element.querySelector('[itemprop="name"]')?.textContent).toBe('Catalog')
+    expect(element.querySelector('link[itemprop="item"]')?.getAttribute('href')).toBe('/catalog')
+    expect(element.querySelector('meta[itemprop="position"]')?.getAttribute('content')).toBe('1')
+
+    state.disabled = true
+    await nextTick()
+    expect(element.querySelector('link[itemprop="item"]')).toBeNull()
+
+    state.disabled = false
+    state.readonly = true
+    state.index = -1
+    await nextTick()
+    expect(container.querySelector('.d1-breadcrumbItem')?.getAttribute('itemtype')).toBe('https://schema.org/ListItem')
+    expect(container.querySelector('meta[itemprop="position"]')).toBeNull()
+
+    state.isSkeleton = true
+    await nextTick()
+    expect(container.querySelector('[itemprop], [itemscope]')).toBeNull()
+  })
 })

@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `suggestionSelect`
+
+Fires when the user clicks one of the starter suggestions in the empty state.
+
+**Parameters:**
+
+- `option: ChatChoiceOption` — selected starter prompt option
+
+<Source
+    code={`
+<Chat :suggestions="suggestions" @suggestion-select="(option) => sendPrompt(option.label)"/>
+  `}
+    language="html"
+/>

@@ -90,9 +90,18 @@
 
     display: block;
     @include ui.truncate;
+    unicode-bidi: plaintext;
 
     @include ui.translateX(calc(var(--sys-chart-compact-translate-x, -50%) * #{ui.isDir()}));
     @include ui.translateY(calc(-100% - #{ui.v('??labelOffset')}));
+
+    &:first-child {
+      @include ui.translateX(calc(var(--sys-chart-compact-first-translate-x, 0%) * #{ui.isDir()}));
+    }
+
+    &:last-child {
+      @include ui.translateX(calc(var(--sys-chart-compact-last-translate-x, -100%) * #{ui.isDir()}));
+    }
 
     &:not(:first-child):not(:last-child) {
       visibility: var(--sys-chart-compact-visibility, visible);

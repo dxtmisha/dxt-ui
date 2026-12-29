@@ -16,6 +16,7 @@ const propsNames: StorybookProps = [
   { name: 'label', type: 'string' },
   { name: 'labelVisibility', type: 'string', option: ['all', 'edge', 'start', 'end', 'none'] },
   { name: 'maxOpacity', type: 'number' },
+  { name: 'maxPoints', type: 'number' },
   { name: 'maxX', type: 'number' },
   { name: 'maxY', type: 'number' },
   { name: 'minOpacity', type: 'number' },

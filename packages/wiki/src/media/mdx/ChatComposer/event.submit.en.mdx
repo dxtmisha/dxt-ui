@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `submit`
+
+Fires when the user presses Enter (without Shift) or clicks the send button with non-empty text or attachments.
+
+**Parameters:**
+
+- `data: ChatComposerSubmitData` — `{ text, quotes, attachments }`
+
+<Source
+    code={`
+<ChatComposer v-model="draft" @submit="(data) => sendMessage(data)"/>
+  `}
+    language="html"
+/>

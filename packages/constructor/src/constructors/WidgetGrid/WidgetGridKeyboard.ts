@@ -32,10 +32,10 @@ export class WidgetGridKeyboard {
   }
 
   /**
-   * Handles the keys pressed on a widget or on its resize handle.
+   * Handles the keys pressed on a widget or on its resize handle: Enter and Space on the handle choose the widget.
    * Keys of the content inside a widget are not intercepted.
    *
-   * Обрабатывает клавиши, нажатые на виджете или на его маркере размера.
+   * Обрабатывает клавиши, нажатые на виджете или на его маркере размера: Enter и пробел на маркере выбирают виджет.
    * Клавиши содержимого внутри виджета не перехватываются.
    * @param event keyboard event / событие клавиатуры
    */
@@ -46,27 +46,46 @@ export class WidgetGridKeyboard {
       return
     }
 
-    if (event.key === 'Escape' && edit.picked.value) {
+    if (event.key === 'Escape' && edit.getPicked()) {
       event.preventDefault()
       event.stopPropagation()
       edit.pick()
       return
     }
 
-    const direction = DIRECTIONS[String(getKey(event))]
     const target = event.target as HTMLElement
     const element = this.geometry().getWidgetByTarget(target)
     const value = element?.dataset.value
     const isHandle = target.dataset?.handle === 'resize' && target.parentElement === element
 
     if (
-      !direction
-      || value === undefined
+      value === undefined
       || (target !== element && !isHandle)
       || event.altKey
       || event.ctrlKey
       || event.metaKey
     ) {
+      return
+    }
+
+    if (isHandle && (event.key === 'Enter' || event.key === ' ')) {
+      // Without it the button would also get a click
+      // Без этого кнопка получила бы ещё и клик
+      event.preventDefault()
+
+      if (!event.repeat) {
+        edit.toggleResize(value)
+      }
+
+      return
+    }
+
+    const direction = DIRECTIONS[String(getKey(event))]
+    const type = isHandle || event.shiftKey ? 'resize' : 'move'
+
+    // A forbidden change leaves the key to the browser, so the page can be scrolled
+    // Запрещённое изменение оставляет клавишу браузеру, чтобы страницу можно было прокрутить
+    if (!direction || !edit.isAllowed(value, type)) {
       return
     }
 
@@ -76,7 +95,7 @@ export class WidgetGridKeyboard {
     const [deltaX, deltaY] = direction
     const isChanged = edit.step(
       value,
-      isHandle || event.shiftKey ? 'resize' : 'move',
+      type,
       isRtl ? -deltaX : deltaX,
       deltaY
     )

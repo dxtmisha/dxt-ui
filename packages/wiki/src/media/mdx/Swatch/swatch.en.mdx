@@ -1,0 +1,38 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Swatch` component renders tactile option selectors for product colors, two-tone splits, texture photos, sizes, and weights with full keyboard roving navigation.
+
+It supports single-select `radiogroup` mode, multi-select `group` mode (`multiple`), optional deselection (`allowEmpty`), out-of-stock diagonal strike-through indicators, and selected label readouts.
+
+**Key features:**
+
+- **Visual & Text Swatches:** Supports solid CSS colors, two-tone `colorSecondary` splits, `image` textures, and text/pill options
+- **Shapes & Wrapping:** `circle`, `rounded`, `square`, and `pill` shapes with configurable `wrap` or horizontal scroll
+- **Stock & Selection States:** Out-of-stock strike-through with `allowOutOfStockClick`, `multiple`, and `allowEmpty`
+- **Accessibility:** `radiogroup`/`group` semantics, `aria-label` stock notices, and RTL-aware arrow navigation
+
+**Common use cases:**
+
+- Apparel color and size pickers on product detail pages
+- Package weight selectors (250 g, 500 g, 1 kg)
+- Filter drawers for color and material attributes
+
+<Source
+    code={`
+<template>
+  <Swatch
+    v-model="selectedColor"
+    label="Color"
+    shape="circle"
+    :items="[
+      { value: 'forest', label: 'Forest Green', color: '#2e6f40' },
+      { value: 'cream', label: 'Cream', color: '#f5f0e6' },
+      { value: 'navy', label: 'Navy', color: '#1b365d', outOfStock: true }
+    ]"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> Swatch brings clear visual variant selection, stock awareness, and keyboard navigation to product configurators.

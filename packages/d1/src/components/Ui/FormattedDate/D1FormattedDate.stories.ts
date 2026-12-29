@@ -4,6 +4,7 @@ import D1FormattedDate from './D1FormattedDate.vue'
 import { FormattedDateWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
+import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { expect, within } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
@@ -88,6 +89,27 @@ export const FormattedDateTestCases: Story = {
     await expect(canvas.getByTestId('raw')).toHaveTextContent('2026-01-05')
     await expect(canvas.getByTestId('empty')).toHaveTextContent('--')
     await expect(canvas.getByTestId('wrong')).toHaveTextContent('no date')
+  }
+}
+export const FormattedDateTestSkeleton: Story = {
+  name: 'Тест: состояние скелетона',
+  render: () => ({
+    components: { D1FormattedDate, D1Skeleton },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+  <D1Skeleton :active="true">
+    <div data-testid="skeleton"><D1FormattedDate value="2026-01-05" language="en-US" is-skeleton/></div>
+  </D1Skeleton>
+  <div data-testid="ready"><D1FormattedDate value="2026-01-05" language="en-US"/></div>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByTestId('skeleton').querySelector('[class*="skeleton"]')).not.toBeNull()
+    await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).toBeNull()
   }
 }
 // :story-items [!] System label / Системная метка

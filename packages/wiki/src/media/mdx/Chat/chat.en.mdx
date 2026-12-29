@@ -1,0 +1,39 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Chat` component is a transport-agnostic chat workspace container suitable for AI assistants, live customer support operators, and hybrid AI-to-operator handoff flows.
+
+It orchestrates an optional header, a scrollable message log with smart auto-scroll and a floating scroll-to-bottom trigger, empty state welcome prompts, live typing status bar, full-area file drag-and-drop overlay, and a sticky footer for `ChatComposer`.
+
+**Key features:**
+
+- **Bubbles & Feed layouts:** switches cleanly between classic bubble chats (`layout="bubbles"`) and full-width AI feeds (`layout="feed"`)
+- **Smart auto-scroll & jump-to-message:** sticks to the bottom during streaming while letting users read history uninterrupted, shows a jump-to-bottom button with optional `unreadCount`, and highlights source messages via `scrollToMessage(id)`
+- **Full-area Drag & Drop:** dragging files anywhere over the chat reveals an accessible drop overlay and emits `attach`
+- **Declarative or slot-driven:** render messages automatically from `messages` (with automatic author grouping) or compose custom `ChatMessage` and `ChatComposer` instances in slots
+
+**Common use cases:**
+
+- AI coding or knowledge assistants with streaming replies, inline quotes, and clarifying questions
+- Customer support widgets transitioning smoothly from AI triage to a live operator
+
+<Source
+    code={`
+<template>
+  <Chat
+    layout="feed"
+    :messages="messages"
+    :typing="isTyping"
+    typing-text="Assistant is thinking..."
+    @attach="onAttach"
+    @quote="onQuote"
+  >
+    <template #footer>
+      <ChatComposer v-model="draft" @submit="onSubmit"/>
+    </template>
+  </Chat>
+</template>
+  `}
+    language="html"
+/>
+
+> Chat assembles message threads, scroll behavior, file drops, and composer controls into one accessible container.

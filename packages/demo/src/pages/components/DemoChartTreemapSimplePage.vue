@@ -177,7 +177,7 @@ const activeState = computed(() => ({
             </DemoBox>
           </D1GridItem>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <div class="d1-font--labelSmall demo-chart-treemap__caption">Dark Mode (.d1-dark)</div>
               <D1ChartTreemapSimple :data="cloudSpendItems" adaptive="compactAlways"/>
             </DemoBox>
@@ -220,7 +220,7 @@ const activeState = computed(() => ({
 .demo-chart-treemap {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 }
 </style>

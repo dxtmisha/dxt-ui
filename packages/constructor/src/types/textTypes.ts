@@ -3,8 +3,10 @@ export type TextValue = string | (() => string) | undefined
 
 /** List of available text indexes / Список доступных индексов текста */
 export type TextIndex = 'actions'
+  | 'addToCart'
   | 'allDay'
   | 'am'
+  | 'attachFile'
   | 'breadcrumb'
   | 'calendar'
   | 'cancel'
@@ -15,9 +17,15 @@ export type TextIndex = 'actions'
   | 'characterWords'
   | 'chart'
   | 'chartLegend'
+  | 'chat'
+  | 'chatInput'
+  | 'chatScrollBottom'
+  | 'chatThinking'
+  | 'chatTyping'
   | 'clock'
   | 'close'
   | 'codeSample'
+  | 'confirm'
   | 'copiedClipboard'
   | 'copy'
   | 'crop'
@@ -25,6 +33,7 @@ export type TextIndex = 'actions'
   | 'decrement'
   | 'delete'
   | 'deleteConfirm'
+  | 'dislike'
   | 'download'
   | 'dropzone'
   | 'edit'
@@ -33,6 +42,7 @@ export type TextIndex = 'actions'
   | 'enterTime'
   | 'entriesMatch'
   | 'error'
+  | 'favorite'
   | 'first'
   | 'gallery'
   | 'galleryCounter'
@@ -42,6 +52,7 @@ export type TextIndex = 'actions'
   | 'info'
   | 'invalidPhone'
   | 'last'
+  | 'like'
   | 'loading'
   | 'loadingFile'
   | 'max'
@@ -68,20 +79,28 @@ export type TextIndex = 'actions'
   | 'previous'
   | 'previousMonth'
   | 'priceOld'
+  | 'quantity'
+  | 'quote'
   | 'rating'
+  | 'regenerate'
+  | 'removeQuote'
+  | 'reply'
   | 'retry'
   | 'rowsPerPage'
   | 'save'
   | 'search'
   | 'second'
   | 'selectDate'
+  | 'selectItem'
   | 'selectMonth'
   | 'selectRange'
   | 'selectTime'
   | 'selectYear'
+  | 'send'
   | 'show'
   | 'slide'
   | 'startDate'
+  | 'stop'
   | 'symbol'
   | 'thumbnails'
   | 'today'
@@ -91,6 +110,7 @@ export type TextIndex = 'actions'
   | 'widgetHint'
   | 'widgetPosition'
   | 'widgetResize'
+  | 'widgetResizeHint'
   | 'year'
   | 'zoomArea'
   | 'zoomIn'
@@ -107,6 +127,12 @@ export type TextActionsPropsInclude = {
   textActions?: TextValue
 }
 
+/** Interface for including add-to-cart text / Интерфейс для включения текста добавления в корзину */
+export type TextAddToCartPropsInclude = {
+  /** Add to cart text / Текст добавления в корзину */
+  textAddToCart?: TextValue
+}
+
 /** Interface for including all-day text/ Интерфейс для включения текста "весь день" */
 export type TextAllDayPropsInclude = {
   /** All day text/ Текст "весь день" */
@@ -117,6 +143,12 @@ export type TextAllDayPropsInclude = {
 export type TextAmPropsInclude = {
   /** AM text/ Текст AM */
   textAm?: TextValue
+}
+
+/** Interface for including attach file text / Интерфейс для включения текста прикрепления файла */
+export type TextAttachFilePropsInclude = {
+  /** Attach file text / Текст прикрепления файла */
+  textAttachFile?: TextValue
 }
 
 /** Interface for including breadcrumb text/ Интерфейс для включения текста хлебных крошек */
@@ -182,6 +214,36 @@ export type TextChartLegendPropsInclude = {
   textChartLegend?: TextValue
 }
 
+/** Interface for including chat text / Интерфейс для включения текста чата */
+export type TextChatPropsInclude = {
+  /** Accessible chat region name / Доступное имя области чата */
+  textChat?: TextValue
+}
+
+/** Interface for including chat input text / Интерфейс для включения текста поля ввода чата */
+export type TextChatInputPropsInclude = {
+  /** Placeholder and accessible label of chat input / Плейсхолдер и доступная подпись поля ввода чата */
+  textChatInput?: TextValue
+}
+
+/** Interface for including scroll to bottom text / Интерфейс для включения текста прокрутки к последним сообщениям */
+export type TextChatScrollBottomPropsInclude = {
+  /** Scroll to latest messages text / Текст прокрутки к последним сообщениям */
+  textChatScrollBottom?: TextValue
+}
+
+/** Interface for including AI thinking status text / Интерфейс для включения текста состояния размышления ИИ */
+export type TextChatThinkingPropsInclude = {
+  /** Thinking status text / Текст состояния размышления */
+  textChatThinking?: TextValue
+}
+
+/** Interface for including typing status text / Интерфейс для включения текста состояния набора сообщения */
+export type TextChatTypingPropsInclude = {
+  /** Typing status text / Текст состояния набора сообщения */
+  textChatTyping?: TextValue
+}
+
 /** Interface for including clock text/ Интерфейс для включения текста часов */
 export type TextClockPropsInclude = {
   /** Clock text/ Текст часов */
@@ -198,6 +260,12 @@ export type TextClosePropsInclude = {
 export type TextCodeSamplePropsInclude = {
   /** Accessible name of a code block/ Доступное имя блока кода */
   textCodeSample?: TextValue
+}
+
+/** Interface for including confirm text / Интерфейс для включения текста подтверждения */
+export type TextConfirmPropsInclude = {
+  /** Confirm action text / Текст действия подтверждения */
+  textConfirm?: TextValue
 }
 
 /** Interface for including copied to clipboard text/ Интерфейс для включения текста копирования в буфер */
@@ -240,6 +308,12 @@ export type TextDeletePropsInclude = {
 export type TextDeleteConfirmPropsInclude = {
   /** Delete confirmation text/ Текст подтверждения удаления */
   textDeleteConfirm?: TextValue
+}
+
+/** Interface for including dislike text / Интерфейс для включения текста отрицательной оценки */
+export type TextDislikePropsInclude = {
+  /** Dislike action text / Текст отрицательной оценки */
+  textDislike?: TextValue
 }
 
 /** Download text properties / Свойства текста скачивания */
@@ -288,6 +362,12 @@ export type TextEntriesMatchPropsInclude = {
 export type TextErrorPropsInclude = {
   /** Error text/ Текст ошибки */
   textError?: TextValue
+}
+
+/** Interface for including favorite text / Интерфейс для включения текста избранного */
+export type TextFavoritePropsInclude = {
+  /** Favorite action text / Текст действия избранного */
+  textFavorite?: TextValue
 }
 
 /** Interface for including first text/ Интерфейс для включения текста первой страницы */
@@ -342,6 +422,12 @@ export type TextInvalidPhonePropsInclude = {
 export type TextLastPropsInclude = {
   /** Last text/ Текст последней страницы */
   textLast?: TextValue
+}
+
+/** Interface for including like text / Интерфейс для включения текста положительной оценки */
+export type TextLikePropsInclude = {
+  /** Like action text / Текст положительной оценки */
+  textLike?: TextValue
 }
 
 /** Interface for including loading text/ Интерфейс для включения текста загрузки */
@@ -500,10 +586,40 @@ export type TextPriceOldPropsInclude = {
   textPriceOld?: TextValue
 }
 
+/** Interface for including quantity text / Интерфейс для включения текста количества */
+export type TextQuantityPropsInclude = {
+  /** Quantity text / Текст количества */
+  textQuantity?: TextValue
+}
+
+/** Interface for including quote text / Интерфейс для включения текста цитирования */
+export type TextQuotePropsInclude = {
+  /** Quote action text / Текст действия цитирования */
+  textQuote?: TextValue
+}
+
 /** Interface for including rating text/ Интерфейс для включения текста рейтинга */
 export type TextRatingPropsInclude = {
   /** Rating text with [value] and [max] placeholders/ Текст рейтинга с плейсхолдерами [value] и [max] */
   textRating?: TextValue
+}
+
+/** Interface for including regenerate text / Интерфейс для включения текста повторной генерации */
+export type TextRegeneratePropsInclude = {
+  /** Regenerate response action text / Текст действия повторной генерации ответа */
+  textRegenerate?: TextValue
+}
+
+/** Interface for including remove quote text / Интерфейс для включения текста удаления цитаты */
+export type TextRemoveQuotePropsInclude = {
+  /** Remove quote action text / Текст действия удаления цитаты */
+  textRemoveQuote?: TextValue
+}
+
+/** Interface for including reply text / Интерфейс для включения текста ответа */
+export type TextReplyPropsInclude = {
+  /** Reply action text / Текст действия ответа */
+  textReply?: TextValue
 }
 
 /** Interface for including retry text/ Интерфейс для включения текста повтора */
@@ -542,6 +658,12 @@ export type TextSelectDatePropsInclude = {
   textSelectDate?: TextValue
 }
 
+/** Interface for including select item text / Интерфейс для включения текста выбора позиции */
+export type TextSelectItemPropsInclude = {
+  /** Select item text / Текст выбора позиции */
+  textSelectItem?: TextValue
+}
+
 /** Interface for including select month text / Интерфейс для включения текста выбора месяца */
 export type TextSelectMonthPropsInclude = {
   /** Select month text / Текст выбора месяца */
@@ -566,6 +688,12 @@ export type TextSelectYearPropsInclude = {
   textSelectYear?: TextValue
 }
 
+/** Interface for including send text / Интерфейс для включения текста отправки */
+export type TextSendPropsInclude = {
+  /** Send action text / Текст действия отправки */
+  textSend?: TextValue
+}
+
 /** Interface for including show text/ Интерфейс для включения текста показа */
 export type TextShowPropsInclude = {
   /** Show text/ Текст показа */
@@ -582,6 +710,12 @@ export type TextSlidePropsInclude = {
 export type TextStartDatePropsInclude = {
   /** Start date text / Текст начальной даты */
   textStartDate?: TextValue
+}
+
+/** Interface for including stop text / Интерфейс для включения текста остановки */
+export type TextStopPropsInclude = {
+  /** Stop action text / Текст действия остановки */
+  textStop?: TextValue
 }
 
 /** Interface for including symbol text/ Интерфейс для включения текста символа */
@@ -635,6 +769,11 @@ export type TextWidgetResizePropsInclude = {
   textWidgetResize?: TextValue
 }
 
+export type TextWidgetResizeHintPropsInclude = {
+  /** Instruction for changing the size of a widget/ Инструкция по изменению размера виджета */
+  textWidgetResizeHint?: TextValue
+}
+
 /** Interface for including year text/ Интерфейс для включения текста "год" */
 export type TextYearPropsInclude = {
   /** Year text/ Текст "год" */
@@ -667,8 +806,10 @@ export type TextZoomResetPropsInclude = {
 
 /** Type for including all text properties/ Тип для включения всех текстовых свойств */
 export type TextAllPropsInclude = TextActionsPropsInclude
+  & TextAddToCartPropsInclude
   & TextAllDayPropsInclude
   & TextAmPropsInclude
+  & TextAttachFilePropsInclude
   & TextBreadcrumbPropsInclude
   & TextCalendarPropsInclude
   & TextCancelPropsInclude
@@ -679,9 +820,15 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextCharacterWordsPropsInclude
   & TextChartLegendPropsInclude
   & TextChartPropsInclude
+  & TextChatInputPropsInclude
+  & TextChatPropsInclude
+  & TextChatScrollBottomPropsInclude
+  & TextChatThinkingPropsInclude
+  & TextChatTypingPropsInclude
   & TextClockPropsInclude
   & TextClosePropsInclude
   & TextCodeSamplePropsInclude
+  & TextConfirmPropsInclude
   & TextCopiedClipboardPropsInclude
   & TextCopyPropsInclude
   & TextCropPropsInclude
@@ -689,6 +836,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextDecrementPropsInclude
   & TextDeletePropsInclude
   & TextDeleteConfirmPropsInclude
+  & TextDislikePropsInclude
   & TextDownloadPropsInclude
   & TextDropzonePropsInclude
   & TextEditPropsInclude
@@ -697,6 +845,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextEnterTimePropsInclude
   & TextEntriesMatchPropsInclude
   & TextErrorPropsInclude
+  & TextFavoritePropsInclude
   & TextFirstPropsInclude
   & TextGalleryPropsInclude
   & TextGalleryCounterPropsInclude
@@ -706,6 +855,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextInfoPropsInclude
   & TextInvalidPhonePropsInclude
   & TextLastPropsInclude
+  & TextLikePropsInclude
   & TextLoadingPropsInclude
   & TextLoadingFilePropsInclude
   & TextMaxPropsInclude
@@ -732,20 +882,28 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextPreviousPropsInclude
   & TextPreviousMonthPropsInclude
   & TextPriceOldPropsInclude
+  & TextQuantityPropsInclude
+  & TextQuotePropsInclude
   & TextRatingPropsInclude
+  & TextRegeneratePropsInclude
+  & TextRemoveQuotePropsInclude
+  & TextReplyPropsInclude
   & TextRetryPropsInclude
   & TextRowsPerPagePropsInclude
   & TextSavePropsInclude
   & TextSearchPropsInclude
   & TextSecondPropsInclude
   & TextSelectDatePropsInclude
+  & TextSelectItemPropsInclude
   & TextSelectMonthPropsInclude
   & TextSelectRangePropsInclude
   & TextSelectTimePropsInclude
   & TextSelectYearPropsInclude
+  & TextSendPropsInclude
   & TextShowPropsInclude
   & TextSlidePropsInclude
   & TextStartDatePropsInclude
+  & TextStopPropsInclude
   & TextSymbolPropsInclude
   & TextThumbnailsPropsInclude
   & TextTodayPropsInclude
@@ -755,6 +913,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextWidgetHintPropsInclude
   & TextWidgetPositionPropsInclude
   & TextWidgetResizePropsInclude
+  & TextWidgetResizeHintPropsInclude
   & TextYearPropsInclude
   & TextZoomAreaPropsInclude
   & TextZoomInPropsInclude

@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `decrement`
+
+Срабатывает при уменьшении количества действием уменьшения (без перехода в удаление).
+
+**Параметры:**
+
+- `value: number` — новое зафиксированное значение
+- `data: QuantityEventData` — объект с полями `value`, `previous` и `source`
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" @decrement="onDecrement" />
+</template>
+  `}
+    language="html"
+/>

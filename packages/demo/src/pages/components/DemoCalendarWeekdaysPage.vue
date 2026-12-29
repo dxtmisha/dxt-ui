@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { GeoFirstDay } from '@dxtmisha/functional'
 import type { CalendarWeekdayItem, CalendarWeekdaysExpose } from '@dxtmisha/constructor/CalendarWeekdays'
 
 import DemoBox from '../../components/DemoBox.vue'
@@ -11,7 +12,7 @@ type WeekdayFormatOption = 'narrow' | 'short' | 'long'
 const weekdaysRef = ref<CalendarWeekdaysExpose>()
 const selectedLocale = ref<string>('en-GB')
 const selectedFormat = ref<WeekdayFormatOption>('short')
-const selectedFirstDay = ref<0 | 1 | 2 | 3 | 4 | 5 | 6>(1)
+const selectedFirstDay = ref<GeoFirstDay>(1)
 const isSkeleton = ref(false)
 const isCardSkeleton = ref(true)
 const isRtl = ref(false)
@@ -52,7 +53,6 @@ const inspectList = (): void => {
           <D1Button label="long" :secondary="selectedFormat !== 'long'" @click="selectedFormat = 'long'"/>
           <D1Button label="Sun (0)" :secondary="selectedFirstDay !== 0" @click="selectedFirstDay = 0"/>
           <D1Button label="Mon (1)" :secondary="selectedFirstDay !== 1" @click="selectedFirstDay = 1"/>
-          <D1Button label="Wed (3)" :secondary="selectedFirstDay !== 3" @click="selectedFirstDay = 3"/>
           <D1Button label="Fri (5)" :secondary="selectedFirstDay !== 5" @click="selectedFirstDay = 5"/>
           <D1Button label="Sat (6)" :secondary="selectedFirstDay !== 6" @click="selectedFirstDay = 6"/>
           <D1Button label="Skeleton" :secondary="!isSkeleton" @click="isSkeleton = !isSkeleton"/>

@@ -134,7 +134,7 @@ const onFocusSegment = (index: number | undefined): void => {
             </DemoBox>
           </D1GridItem>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <D1ChartStackedSimple
                 aria-label="Dark mode stacked bar"
                 :data="chartStackedSimpleLanguageItems"

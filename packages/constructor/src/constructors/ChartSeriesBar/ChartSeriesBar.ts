@@ -220,7 +220,6 @@ export class ChartSeriesBar extends DesignLogicAbstract<
       : this.props.maxSize
 
     const styles: ConstrStyles = {
-      [this.naming.getStyle('resolution')]: String(context.getResolution()),
       [this.naming.getStyle('padding')]: isAxisX ? context.getPaddingSizeX() : context.getPaddingSizeY(),
       [this.naming.getStyle('slotCount')]: String(items.slotCount),
       [this.naming.getStyle('seriesCount')]: String(this.props.overlaid ? 1 : items.seriesCount),

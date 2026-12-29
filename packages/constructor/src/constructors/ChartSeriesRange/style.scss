@@ -45,13 +45,13 @@
 
   &--lineStyle {
     &--dashed {
-      .#{ui.n('??__boundary')} {
+      @include ui.subclass('boundary') {
         stroke-dasharray: ui.v('??dashArray', 6 4);
       }
     }
 
     &--dotted {
-      .#{ui.n('??__boundary')} {
+      @include ui.subclass('boundary') {
         stroke-dasharray: ui.v('??dotArray', 2 4);
       }
     }

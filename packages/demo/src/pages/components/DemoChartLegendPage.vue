@@ -170,7 +170,7 @@ const resetSelection = (): void => {
   &__label {
     display: inline-block;
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__dark {

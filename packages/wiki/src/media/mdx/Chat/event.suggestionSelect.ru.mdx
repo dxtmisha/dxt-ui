@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `suggestionSelect`
+
+Срабатывает при нажатии пользователем на одну из стартовых подсказок в пустом состоянии.
+
+**Параметры:**
+
+- `option: ChatChoiceOption` — выбранный объект стартовой подсказки
+
+<Source
+    code={`
+<Chat :suggestions="suggestions" @suggestion-select="(option) => sendPrompt(option.label)"/>
+  `}
+    language="html"
+/>

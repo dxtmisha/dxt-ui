@@ -85,12 +85,13 @@ export class WidgetGridGeometry {
   getBox(metrics: WidgetGridMetrics, element: HTMLElement): WidgetGridBox {
     const rect = element.getBoundingClientRect()
     const start = metrics.isRtl ? metrics.rect.right - rect.right : rect.left - metrics.rect.left
+    const size = this.getSize(metrics, rect.width, rect.height)
 
     return {
       value: element.dataset.value ?? '',
       ...this.getNearestCell(metrics, start, rect.top - metrics.rect.top),
-      width: Math.max(1, Math.round((rect.width + metrics.columnGap) / (metrics.columnWidth + metrics.columnGap))),
-      height: Math.max(1, Math.round((rect.height + metrics.rowGap) / (metrics.rowHeight + metrics.rowGap)))
+      width: size.x,
+      height: size.y
     }
   }
 
@@ -176,6 +177,22 @@ export class WidgetGridGeometry {
       rowGap: Number.parseFloat(style.rowGap) || 0,
       rect: body.getBoundingClientRect(),
       isRtl: style.direction === 'rtl'
+    }
+  }
+
+  /**
+   * Converts a size in pixels into the nearest number of cells.
+   *
+   * Переводит размер в пикселях в ближайшее количество ячеек.
+   * @param metrics sizes of the cells / размеры ячеек
+   * @param width width in pixels / ширина в пикселях
+   * @param height height in pixels / высота в пикселях
+   * @returns size in cells, at least one / размер в ячейках, не меньше одной
+   */
+  getSize(metrics: WidgetGridMetrics, width: number, height: number): WidgetGridCell {
+    return {
+      x: Math.max(1, Math.round((width + metrics.columnGap) / (metrics.columnWidth + metrics.columnGap))),
+      y: Math.max(1, Math.round((height + metrics.rowGap) / (metrics.rowHeight + metrics.rowGap)))
     }
   }
 

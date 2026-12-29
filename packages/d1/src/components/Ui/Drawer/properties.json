@@ -1,0 +1,29 @@
+{
+  "main": "{d.drawer}",
+  "paddingX": "{layout.paddingX}",
+  "paddingY": "{layout.paddingY}",
+  "#footer": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "~width": {
+    "sm": {
+      "=?window-width": "{ref.spacing.px} * 320"
+    },
+    "md": {
+      "=?window-width": "{ref.spacing.px} * 420"
+    },
+    "lg": {
+      "=?window-width": "{ref.spacing.px} * 560"
+    },
+    "full": {
+      "=?window-width": "100%"
+    },
+    "auto": {
+      "=?window-width": "auto",
+      "&:not(.?window--fullscreen):not(.?window--alignment--topFull):not(.?window--alignment--bottomFull) .?window__body": {
+        "width": "auto"
+      }
+    },
+    "_default": "md"
+  }
+}

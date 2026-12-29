@@ -1,6 +1,7 @@
 import type {
   TextWidgetHintPropsInclude,
   TextWidgetPositionPropsInclude,
+  TextWidgetResizeHintPropsInclude,
   TextWidgetResizePropsInclude
 } from '../../types/textTypes'
 import type { WidgetPropsBasic, WidgetPropsInclude } from '../Widget'
@@ -25,6 +26,7 @@ export type WidgetGridPropsBasic<
 > = TextWidgetHintPropsInclude
   & TextWidgetPositionPropsInclude
   & TextWidgetResizePropsInclude
+  & TextWidgetResizeHintPropsInclude
   & WidgetPropsInclude<WidgetProps>
   & {
     /** Widgets of the grid, supports `v-model:list` / Виджеты сетки, поддерживает `v-model:list` */

@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `submit`
+
+Срабатывает при нажатии Enter (без Shift) или клике по кнопке отправки при наличии текста или вложений.
+
+**Параметры:**
+
+- `data: ChatComposerSubmitData` — `{ text, quotes, attachments }`
+
+<Source
+    code={`
+<ChatComposer v-model="draft" @submit="(data) => sendMessage(data)"/>
+  `}
+    language="html"
+/>

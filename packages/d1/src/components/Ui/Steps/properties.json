@@ -1,0 +1,195 @@
+{
+  "main": "{d.steps}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "#list": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#item": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#button": {
+    "gap": "{sys.spacing.xs}",
+    "padding": "{sys.spacing.x}",
+    "border-radius": "{sys.rounded.md}",
+    "palette-gradient": "{sys.palette.primary}",
+    "gradient-opacity": "0",
+    "transition-property": "background-image, outline-color",
+    "transition-duration": "{d.sys.transitionDuration.sm}",
+    "focus-visible": {
+      "outline-style": "solid",
+      "outline-width": "{ref.spacing.2px}",
+      "palette-outline": "{sys.palette.primary}",
+      "outline-opacity": "{sys.opacity.outline}"
+    }
+  },
+  "~clickable": {
+    "#button": {
+      "hover": {
+        "gradient-opacity": "{sys.opacity.hover}"
+      }
+    }
+  },
+  "#indicator": {
+    "width": "{ref.spacing.8}",
+    "height": "{ref.spacing.8}",
+    "border-radius": "{sys.rounded.full}",
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}",
+    "link|font": "{font.labelLarge}",
+    "=?icon-width": "{ref.spacing.4}",
+    "=?image-font-size": "{ref.spacing.4}"
+  },
+  "#content": {
+    "gap": "{ref.spacing.2px}"
+  },
+  "#label": {
+    "link|font": "{font.titleSmall}"
+  },
+  "#caption": {
+    "link|font": "{font.bodySmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#description": {
+    "link|font": "{font.bodySmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#connector": {
+    "min-width": "{ref.spacing.4}",
+    "border-top-style": "solid",
+    "border-top-width": "{ref.spacing.2px}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "~direction": {
+    "vertical": {
+      "#connector": {
+        "margin-inline-start": "{ref.spacing.5}",
+        "margin-block": "{sys.spacing.x}",
+        "min-width": "0",
+        "min-height": "{ref.spacing.6}",
+        "border-top-width": "0",
+        "border-inline-start-style": "solid",
+        "border-inline-start-width": "{ref.spacing.2px}"
+      }
+    }
+  },
+  "~size": {
+    "sm": {
+      "#indicator": {
+        "width": "{ref.spacing.6}",
+        "height": "{ref.spacing.6}",
+        "link|font": "{font.labelMedium}"
+      },
+      "&.??--direction--vertical .??__connector": {
+        "margin-inline-start": "{ref.spacing.4}"
+      }
+    },
+    "md": {},
+    "lg": {
+      "#indicator": {
+        "width": "{ref.spacing.10}",
+        "height": "{ref.spacing.10}",
+        "link|font": "{font.titleSmall}"
+      },
+      "#label": {
+        "link|font": "{font.titleMedium}"
+      },
+      "&.??--direction--vertical .??__connector": {
+        "margin-inline-start": "{ref.spacing.6}"
+      }
+    },
+    "_default": "md"
+  },
+  "& .??__item.??--status--wait": {
+    "& .??__indicator": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.medium}",
+      "border-color": "{sys.palette.outline}",
+      "border-opacity": "{sys.opacity.border}"
+    },
+    "& .??__label": {
+      "color-opacity": "{sys.opacity.surface.medium}"
+    }
+  },
+  "& .??__item.??--status--process": {
+    "& .??__indicator": {
+      "color": "{sys.palette.onPrimary}",
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.primary.high}",
+      "palette-border": "{sys.palette.primary}",
+      "border-opacity": "{sys.opacity.primary.high}"
+    },
+    "& .??__label": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "& .??__item.??--status--finish": {
+    "& .??__indicator": {
+      "palette-color": "{sys.palette.primary}",
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.overlay}",
+      "palette-border": "{sys.palette.primary}",
+      "border-opacity": "{sys.opacity.primary.high}"
+    },
+    "& .??__connector": {
+      "palette-border": "{sys.palette.primary}",
+      "border-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "& .??__item.??--status--error": {
+    "& .??__indicator": {
+      "color": "{sys.palette.error}",
+      "background-color": "{sys.palette.error}",
+      "background-opacity": "{sys.opacity.overlay}",
+      "border-color": "{sys.palette.error}",
+      "border-opacity": "{sys.opacity.primary.high}"
+    },
+    "& .??__label": {
+      "color": "{sys.palette.error}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "&.??--dot": {
+    "& .??__indicator": {
+      "width": "{ref.spacing.3}",
+      "height": "{ref.spacing.3}",
+      "border-width": "0",
+      "background-color": "{sys.palette.outline}",
+      "background-opacity": "{sys.opacity.primary.high}"
+    },
+    "&.??--direction--vertical .??__connector": {
+      "margin-inline-start": "{ref.spacing.2}"
+    },
+    "& .??__item.??--status--process .??__indicator": {
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.primary.high}"
+    },
+    "& .??__item.??--status--finish .??__indicator": {
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.primary.high}"
+    },
+    "& .??__item.??--status--error .??__indicator": {
+      "background-color": "{sys.palette.error}",
+      "background-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "& .??__item.??--disabled, &.??--disabled .??__item": {
+    "& .??__indicator": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.disabled}",
+      "background-color": "{sys.palette.onSurface}",
+      "background-opacity": "{sys.opacity.disabled}",
+      "border-color": "{sys.palette.outline}",
+      "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})"
+    },
+    "& .??__label": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    }
+  },
+  "@@palette": "{palette}"
+}

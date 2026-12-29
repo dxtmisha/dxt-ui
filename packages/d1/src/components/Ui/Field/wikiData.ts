@@ -71,6 +71,7 @@ const propsNames: StorybookProps = [
   { name: 'spaceValue', type: 'string' },
   { name: 'suffix', type: 'string | number' },
   { name: 'suffixId', type: 'string' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'textCancel', type: 'TextValue' },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'tonal', type: 'boolean' },

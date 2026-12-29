@@ -1,3 +1,4 @@
+import { h, type VNode } from 'vue'
 import { isFilled, isFilledOrNumber, type NumberOrString } from '@dxtmisha/functional'
 
 import type { SchemaList, SchemaType } from '../types/schemaTypes'
@@ -5,11 +6,13 @@ import type { SchemaList, SchemaType } from '../types/schemaTypes'
 const SCHEMA_URL = 'https://schema.org/'
 
 /**
- * Utility class for generating static schema.org microdata attributes.
- * Provides stateless, SSR-safe static builders returning partial SchemaList records.
+ * Utility class for generating static schema.org microdata attributes and hidden tag VNodes.
+ * Provides stateless, SSR-safe static builders returning partial SchemaList records and
+ * VNode render helpers (`renderMeta`, `renderLink`).
  *
- * Утилитарный класс для формирования статических атрибутов микроразметки schema.org.
- * Предоставляет чистые, SSR-безопасные статические генераторы, возвращающие объекты SchemaList.
+ * Утилитарный класс для формирования статических атрибутов микроразметки schema.org и скрытых VNode-тегов.
+ * Предоставляет чистые, SSR-безопасные статические генераторы объектов SchemaList и
+ * помощники рендеринга VNode (`renderMeta`, `renderLink`).
  */
 export class SchemaStaticInclude {
   /**
@@ -36,6 +39,21 @@ export class SchemaStaticInclude {
   static property(name: string): SchemaList {
     return {
       itemprop: name
+    }
+  }
+
+  /**
+   * Returns the attributes combining a property name with a new nested item scope.
+   *
+   * Возвращает атрибуты, объединяющие имя свойства с началом вложенного объекта.
+   * @param name name of the property / название свойства
+   * @param type type of the item / тип объекта
+   * @returns microdata attributes / атрибуты микроразметки
+   */
+  static item(name: string, type: SchemaType): SchemaList {
+    return {
+      ...this.property(name),
+      ...this.scope(type)
     }
   }
 
@@ -71,6 +89,38 @@ export class SchemaStaticInclude {
           href
         }
       : {}
+  }
+
+  /**
+   * Renders a meta tag when the property holds a value.
+   *
+   * Отрисовывает тег meta, если у свойства есть значение.
+   * @param name name of the property / название свойства
+   * @param value value of the property / значение свойства
+   * @returns array with meta VNode or empty / массив с VNode тега meta или пустой
+   */
+  static renderMeta(name: string, value?: NumberOrString): VNode[] {
+    const attributes = this.meta(name, value)
+
+    return attributes.itemprop
+      ? [h('meta', { key: `schema-${name}`, ...attributes })]
+      : []
+  }
+
+  /**
+   * Renders a link tag when the property holds an address.
+   *
+   * Отрисовывает тег link, если у свойства есть адрес.
+   * @param name name of the property / название свойства
+   * @param href address / адрес
+   * @returns array with link VNode or empty / массив с VNode тега link или пустой
+   */
+  static renderLink(name: string, href?: string): VNode[] {
+    const attributes = this.link(name, href)
+
+    return attributes.itemprop
+      ? [h('link', { key: `schema-${name}`, ...attributes })]
+      : []
   }
 
   /**

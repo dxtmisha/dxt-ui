@@ -850,6 +850,66 @@
     "./ChartTreemapSimple": {
       "types": "./dist/constructors/ChartTreemapSimple/index.d.ts",
       "default": "./dist/chartTreemapSimple.js"
+    },
+    "./Quantity": {
+      "types": "./dist/constructors/Quantity/index.d.ts",
+      "default": "./dist/quantity.js"
+    },
+    "./CartItem": {
+      "types": "./dist/constructors/CartItem/index.d.ts",
+      "default": "./dist/cartItem.js"
+    },
+    "./Drawer": {
+      "types": "./dist/constructors/Drawer/index.d.ts",
+      "default": "./dist/drawer.js"
+    },
+    "./Steps": {
+      "types": "./dist/constructors/Steps/index.d.ts",
+      "default": "./dist/steps.js"
+    },
+    "./Timeline": {
+      "types": "./dist/constructors/Timeline/index.d.ts",
+      "default": "./dist/timeline.js"
+    },
+    "./SelectionCard": {
+      "types": "./dist/constructors/SelectionCard/index.d.ts",
+      "default": "./dist/selectionCard.js"
+    },
+    "./Swatch": {
+      "types": "./dist/constructors/Swatch/index.d.ts",
+      "default": "./dist/swatch.js"
+    },
+    "./Descriptions": {
+      "types": "./dist/constructors/Descriptions/index.d.ts",
+      "default": "./dist/descriptions.js"
+    },
+    "./Tag": {
+      "types": "./dist/constructors/Tag/index.d.ts",
+      "default": "./dist/tag.js"
+    },
+    "./Result": {
+      "types": "./dist/constructors/Result/index.d.ts",
+      "default": "./dist/result.js"
+    },
+    "./ChatQuote": {
+      "types": "./dist/constructors/ChatQuote/index.d.ts",
+      "default": "./dist/chatQuote.js"
+    },
+    "./ChatChoices": {
+      "types": "./dist/constructors/ChatChoices/index.d.ts",
+      "default": "./dist/chatChoices.js"
+    },
+    "./ChatComposer": {
+      "types": "./dist/constructors/ChatComposer/index.d.ts",
+      "default": "./dist/chatComposer.js"
+    },
+    "./ChatMessage": {
+      "types": "./dist/constructors/ChatMessage/index.d.ts",
+      "default": "./dist/chatMessage.js"
+    },
+    "./Chat": {
+      "types": "./dist/constructors/Chat/index.d.ts",
+      "default": "./dist/chat.js"
     }
   },
   "buildOptions": {

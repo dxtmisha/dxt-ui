@@ -161,7 +161,8 @@ export class PriceDesign<
 
         return discount ? [discount] : []
       }),
-      ...this.renderPart('suffix', () => isFilled(this.props.suffix) ? [this.props.suffix] : [])
+      ...this.renderPart('suffix', () => isFilled(this.props.suffix) ? [this.props.suffix] : []),
+      ...this.item.callInstanceArray('schema', item => item.render())
     ]
 
     this.initSlot('default', children, this.item.slotData)
@@ -170,6 +171,7 @@ export class PriceDesign<
       'div',
       mergeProps(
         this.getAttrs(),
+        this.item.binds,
         {
           ref: this.element,
           class: this.classes?.value.main,

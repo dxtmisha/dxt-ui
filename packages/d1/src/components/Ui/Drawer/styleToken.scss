@@ -1,0 +1,51 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Drawer;
+
+@include ui.initDesignBasic('d1.drawer') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Drawer.mixinDrawer;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-drawer-paddingX: var(--d1-layout-paddingX);
+    --d1-drawer-paddingY: var(--d1-layout-paddingY);
+    
+    &__footer {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &--width {
+      &--sm {
+        --d1-window-width: calc(var(--d1-ref-spacing-px) * 320);
+      }
+      
+      &--md {
+        --d1-window-width: calc(var(--d1-ref-spacing-px) * 420);
+      }
+      
+      &--lg {
+        --d1-window-width: calc(var(--d1-ref-spacing-px) * 560);
+      }
+      
+      &--full {
+        --d1-window-width: 100%;
+      }
+      
+      &--auto {
+        --d1-window-width: auto;
+        
+        &:not(.d1-window--fullscreen):not(.d1-window--alignment--topFull):not(.d1-window--alignment--bottomFull) .d1-window__body {
+          @include ui.width(#{auto});
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

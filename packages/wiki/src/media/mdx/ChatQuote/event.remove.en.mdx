@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `remove`
+
+Fires when the user activates the remove button on a removable quote.
+
+**Parameters:**
+
+- `item: ChatQuoteItem` — normalized quote metadata (`id`, `messageId`, `author`, `text`)
+
+<Source
+    code={`
+<ChatQuote text="Quoted excerpt" removable @remove="(item) => removeQuote(item)"/>
+  `}
+    language="html"
+/>

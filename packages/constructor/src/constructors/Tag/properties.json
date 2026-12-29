@@ -1,0 +1,13 @@
+{
+  "padding": {
+    "_type": "var"
+  },
+  "#indicator": {},
+  "#icon": {},
+  "#label": {},
+  "#close": {},
+  "~dot": {},
+  "~closable": {},
+  "disabled": {},
+  "~hide": {}
+}

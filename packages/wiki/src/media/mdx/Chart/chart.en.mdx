@@ -1,0 +1,47 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Chart` component is the master coordinate chart orchestrator that coordinates shared scaling, grid lines, axes, interactive tooltips, legend, label collision resolution, and multi-series composition.
+
+It supports both declarative multi-series arrays (`data` with `ChartSeriesList` or raw `ChartDataList` plus `type`) and custom slot-based composition via `#default`, `#grid`, `#axisX`, `#axisY`, `#tooltip`, `#legend`, and `#empty`.
+
+**Key features:**
+
+- **Multi-Series Orchestration:** Composes `line`, `bar`, `scatter`, `range`, `heatmap`, `lollipop`, `candlestick`, `boxplot`, `waterfall`, and `reference` series on a shared reactive scale
+- **Shared Axes, Grid & Legend:** Configurable `axisVisibility`, `gridVisibility`, `gridLineStyle`, `showBaseline`, `tickCountX`/`tickCountY`, `tickRounding`, and interactive `showLegend`
+- **Interactive Tooltips & Keyboard Focus:** Synchronized pointer and keyboard navigation emitting `focusChange`, `select`, and `legendSelect`
+- **Performance, Empty & Skeleton Support:** Lazy downsampling (`maxPoints`), label overlap detection (`labelCollisionGap`, `denseThreshold`), `clientOnly`, localized `textNoData`, and `isSkeleton`
+
+**Common use cases:**
+
+- Multi-series analytics dashboards combining line trends, bar comparisons, and reference targets
+- Interactive financial, statistical, and telemetry charts with tooltips, legends, and keyboard accessibility
+
+<Source
+    code={`
+<template>
+  <Chart
+    aria-label="Monthly revenue and profit"
+    show-legend
+    :width="560"
+    :height="240"
+    :data="[
+      {
+        name: 'revenue',
+        label: 'Revenue',
+        type: 'bar',
+        data: [{ x: 1, y: 40 }, { x: 2, y: 65 }, { x: 3, y: 52 }, { x: 4, y: 80 }]
+      },
+      {
+        name: 'target',
+        label: 'Target',
+        type: 'line',
+        data: [{ x: 1, y: 45 }, { x: 2, y: 58 }, { x: 3, y: 62 }, { x: 4, y: 74 }]
+      }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> Chart serves as the unified coordinate engine for all multi-series visualizations in the design system.

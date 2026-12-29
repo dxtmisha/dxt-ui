@@ -1,0 +1,201 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Descriptions;
+
+@include ui.initDesignBasic('d1.descriptions') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Descriptions.mixinDescriptions;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    
+    &__header {
+      gap: var(--d1-sys-spacing-xs);
+      
+      margin-block-end: var(--d1-sys-spacing-sm);
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+      letter-spacing: var(--d1-sys-letterSpacing-sm);
+    }
+    
+    &__description {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__list {
+      row-gap: var(--d1-sys-spacing-xs);
+      
+      column-gap: var(--d1-sys-spacing-lg);
+    }
+    
+    &__item {
+      gap: var(--d1-sys-spacing-xs);
+      
+      padding-block: var(--d1-sys-spacing-xs);
+    }
+    
+    &__term {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__leader {
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-bottom-width: var(--d1-sys-spacing-outline);
+      border-bottom-style: dotted;
+    }
+    
+    &__value {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+    }
+    
+    &__copy {
+      @include ui.width(#{var(--d1-ref-spacing-7)});
+      @include ui.height(#{var(--d1-ref-spacing-7)});
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      @include ui.gradientOpacity(#{0}); @include ui.gradient('init');
+      @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
+      
+      border-radius: var(--d1-sys-rounded-sm);
+      
+      transition-duration: var(--d-sys-transitionDuration-sm);
+      transition-property: color, opacity, background-image;
+      
+      @include ui.hover('.d1-descriptions') {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)}); @include ui.color('init');
+        
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+      }
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+      }
+      
+      &.d1-descriptions--copied {
+        @include ui.color(#{var(--d1-sys-palette-success)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+      }
+    }
+    
+    &--bordered {
+      & .d1-descriptions__list {
+        row-gap: 0;
+        
+        column-gap: 0;
+        
+        @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+        
+        border-radius: var(--d1-sys-rounded-lg);
+        border-width: var(--d1-sys-spacing-outline);
+        border-style: solid;
+        @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      }
+      
+      & .d1-descriptions__item {
+        padding-block: var(--d1-sys-spacing-sm);
+        padding-inline: var(--d1-sys-spacing-md);
+        
+        @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+        border-bottom-width: var(--d1-sys-spacing-outline);
+        border-bottom-style: solid;
+        
+        &:last-child {
+          border-bottom-width: 0;
+        }
+      }
+    }
+    
+    &--striped {
+      & .d1-descriptions__item {
+        &:nth-child(even) {
+          @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+          @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
+        }
+      }
+    }
+    
+    &--compact {
+      &.d1-descriptions--compact .d1-descriptions__item {
+        padding-block: var(--d1-sys-spacing-x);
+      }
+      
+      &.d1-descriptions--bordered .d1-descriptions__item {
+        padding-block: var(--d1-sys-spacing-xs);
+        padding-inline: var(--d1-sys-spacing-sm);
+      }
+    }
+    
+    &--size {
+      &--sm {
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+        font-weight: var(--d1-sys-font-weight-regular);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+        letter-spacing: var(--d1-sys-letterSpacing-lg);
+        
+        & .d1-descriptions__item {
+          padding-block: var(--d1-sys-spacing-x);
+        }
+      }
+      
+      &--md {
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+        font-weight: var(--d1-sys-font-weight-regular);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+        letter-spacing: var(--d1-sys-letterSpacing-md);
+      }
+      
+      &--lg {
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+        font-weight: var(--d1-sys-font-weight-regular);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+        letter-spacing: var(--d1-sys-letterSpacing-xl);
+        
+        & .d1-descriptions__item {
+          padding-block: var(--d1-sys-spacing-sm);
+        }
+      }
+    }
+    
+    @container (max-width: calc(640px - 1px)) {
+      & .d1-descriptions__list {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      
+      & .d1-descriptions__item {
+        grid-column: span 1;
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

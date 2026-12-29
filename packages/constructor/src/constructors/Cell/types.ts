@@ -42,6 +42,9 @@ export interface CellExpose extends EventClickExpose, ConstrExpose<HTMLDivElemen
  * Тип, описывающий доступные слоты.
  */
 export interface CellSlots extends LabelSlots, DescriptionSlots, CaptionSlots {
+  /** Slot for displaying additional content on the left side of the cell / Слот для отображения дополнительного контента в левой части ячейки */
+  leading?(props: CellClassesSub): any
+
   /** Slot for displaying additional content on the right side of the cell / Слот для отображения дополнительного контента в правой части ячейки */
   trailing?(props: CellClassesSub): any
 
@@ -57,6 +60,7 @@ export interface CellSlots extends LabelSlots, DescriptionSlots, CaptionSlots {
 export type CellClasses = {
   main: ConstrClass
   // :classes [!] System label / Системная метка
+  contextLeading: string
   context: string
   contextTrailing: string
   label: string

@@ -32,6 +32,7 @@ const propsNames: StorybookProps = [
   { name: 'showYear', type: 'boolean' },
   { name: 'startHour', type: 'number' },
   { name: 'textAllDay', type: 'TextValue' },
+  { name: 'textCalendar', type: 'TextValue' },
   { name: 'textDay', type: 'TextValue' },
   { name: 'textMonth', type: 'TextValue' },
   { name: 'textMoreEvents', type: 'TextValue' },

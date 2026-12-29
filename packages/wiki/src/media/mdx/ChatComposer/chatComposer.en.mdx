@@ -1,0 +1,37 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChatComposer` component provides a unified message input card designed for both AI assistants and live support chats.
+
+It combines an auto-growing multi-line text input, inline or header quote tokens, file attachments via picker/drag-and-drop/clipboard paste, customizable toolbar slots (for model pickers or menus), and a Send button that switches to Stop during AI streaming.
+
+**Key features:**
+
+- **Inline & Header quotes:** displays attached `quotes` either inline alongside the text input (`quoteInline`) or in a compact top strip, with `Backspace` removal at caret position 0
+- **Three attachment triggers:** native `+` file picker, drag-and-drop onto the composer, and clipboard image/file paste (`Ctrl+V` / `Cmd+V`), with size and count validation
+- **Send ↔ Stop lifecycle:** switches to a Stop trigger when `streaming` is active and blocks submission while attachments are uploading
+- **Flexible toolbar slots:** `toolbarStart`, `toolbarEnd`, `header`, and `footer` slots accommodate model selectors, tool toggles, and hints without bloating the core API
+
+**Common use cases:**
+
+- AI prompt composer with model selector, inline quoted excerpts, and streaming stop control
+- Support chat input with screenshot paste, file upload queue, and reply quotes
+
+<Source
+    code={`
+<template>
+  <ChatComposer
+    v-model="draft"
+    :quotes="quotes"
+    :attachments="attachments"
+    quote-inline
+    :streaming="isStreaming"
+    @submit="onSubmit"
+    @stop="onStop"
+    @attach="onAttach"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChatComposer unifies text input, file attachments, and quotations into one reliable, keyboard-friendly control.

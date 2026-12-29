@@ -1,15 +1,14 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinChartSeriesBar {
-  @include ui.initByCustom('_resolution', ui.v('??sys.resolution', 1));
   @include ui.initByCustom('_padding', ui.v('??sys.padding', 0%));
   @include ui.initByCustom('_slotCount', ui.v('??sys.slotCount', 1));
   @include ui.initByCustom('_seriesCount', ui.v('??sys.seriesCount', 1));
   @include ui.initByCustom('_seriesPosition', ui.v('??sys.seriesPosition', 0));
-  @include ui.initByCustom('_gap', calc(#{ui.v('??gap')} / #{ui.v('??_resolution')} * var(--sys-chart-compact-compress, 1)));
+  @include ui.initByCustom('_gap', calc(#{ui.v('??gap')} * var(--sys-chart-compact-compress, 1)));
   @include ui.initByCustom('_gapWidth', calc(#{ui.v('??_gap')} * (#{ui.v('??_slotCount')} - 1)));
   @include ui.initByCustom('_maxWidth', calc((100% - #{ui.v('??_padding')} - #{ui.v('??_gapWidth')}) / #{ui.v('??_slotCount')}));
-  @include ui.initByCustom('_itemGap', calc(#{ui.v('??itemGap')} / #{ui.v('??_resolution')}));
+  @include ui.initByCustom('_itemGap', ui.v('??itemGap'));
   @include ui.initByCustom('_itemGapWidth', calc(#{ui.v('??_itemGap')} * (#{ui.v('??_seriesCount')} - 1)));
   @include ui.initByCustom('_itemWidth', min(calc((#{ui.v('??_maxWidth')} - #{ui.v('??_itemGapWidth')}) / #{ui.v('??_seriesCount')}), #{ui.v('??sys.maxSize', ui.v('??maxSize'))}));
   @include ui.initByCustom('_itemTotalWidth', calc(#{ui.v('??_itemWidth')} * #{ui.v('??_seriesCount')} + #{ui.v('??_itemGapWidth')}));
@@ -61,7 +60,7 @@
 
   &__connector {
     @include ui.initByCustom('sys.connectorShift', calc(#{ui.v('??_itemWidth')} / 2));
-    @include ui.initByCustom('sys.connectorEnd', calc(1px / #{ui.v('??_resolution')}));
+    @include ui.initByCustom('sys.connectorEnd', 1px);
 
     stroke: none;
     clip-path: ui.v('??sys.connectorClip');
@@ -87,6 +86,7 @@
 
     display: block;
     @include ui.truncate;
+    unicode-bidi: plaintext;
 
     @include ui.translateX(calc(var(--sys-chart-compact-translate-x, -50%) * #{ui.isDir()}));
     @include ui.translateY(calc(-100% - #{ui.v('??labelOffset')}));
@@ -115,7 +115,7 @@
         x: ui.v('??sys.x', 0%);
         y: ui.v('??sys.y', 0%);
         width: ui.v('??_itemWidth');
-        height: calc(#{ui.v('??sys.size', 0%)} - (1px / #{ui.v('??_resolution')}));
+        height: calc(#{ui.v('??sys.size', 0%)} - 1px);
         clip-path: inset(ui.v('??sys.clip', 0px) 0 0 0 round ui.v('??borderRadius') ui.v('??borderRadius') 0 0);
         @include ui.translateX(ui.v('??_itemShift'));
 

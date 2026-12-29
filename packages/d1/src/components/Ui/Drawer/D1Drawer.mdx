@@ -1,0 +1,59 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Drawer from './D1Drawer.stories'
+import {DrawerWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Drawer}/>
+<StorybookMain
+    name={DrawerWikiStorybook.getName()}
+    description={DrawerWikiStorybook.getDescription()}
+    story={Drawer.Drawer}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Drawer'} type={'drawer'}/>
+
+<StorybookDescriptions componentName={'Drawer'} type={'positions'}/>
+<Canvas of={Drawer.DrawerPositions}/>
+
+<StorybookDescriptions componentName={'Drawer'} type={'vModel'}/>
+<Canvas of={Drawer.DrawerVModel}/>
+
+<StorybookDescriptions componentName={'Drawer'} type={'barsAndActions'}/>
+<Canvas of={Drawer.DrawerBarsAndActions}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Event'} type={'bars'}/>
+<StorybookDescriptions componentName={'Event'} type={'actions'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'Expose'} type={'open'}/>
+<StorybookDescriptions componentName={'Expose'} type={'getOpen'}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'control'}/>
+<StorybookDescriptions componentName={'Slot'} type={'header'}/>
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'Slot'} type={'footer'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

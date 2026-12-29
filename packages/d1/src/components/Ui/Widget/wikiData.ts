@@ -9,6 +9,7 @@ const propsNames: StorybookProps = [
   { name: 'contentActive', type: 'boolean' },
   { name: 'contentInert', type: 'boolean' },
   { name: 'editing', type: 'boolean' },
+  { name: 'handleDescribedby', type: 'string' },
   { name: 'height', type: 'string | number' },
   { name: 'resizable', type: 'boolean' },
   { name: 'tag', type: 'string' },

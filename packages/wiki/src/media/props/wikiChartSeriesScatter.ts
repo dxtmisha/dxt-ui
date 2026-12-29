@@ -3,6 +3,7 @@ import {
   StorybookCategory,
   StorybookControl
 } from '../../types/storybookTypes'
+import { wikiChartInclude } from './wikiChartInclude'
 
 /**
  * Descriptions of properties for the ChartSeriesScatter component
@@ -32,6 +33,7 @@ export const wikiChartSeriesScatter: StorybookArgsToList = {
     },
     hide: true
   },
+  'chartSeriesScatter.direction': wikiChartInclude.direction,
   'chartSeriesScatter.focusIndex': {
     type: StorybookControl.number,
     options: {
@@ -44,6 +46,7 @@ export const wikiChartSeriesScatter: StorybookArgsToList = {
     },
     hide: true
   },
+  'chartSeriesScatter.gridLines': wikiChartInclude.gridLines,
   'chartSeriesScatter.labelVisibility': {
     type: StorybookControl.select,
     options: {
@@ -57,6 +60,7 @@ export const wikiChartSeriesScatter: StorybookArgsToList = {
     },
     hide: true
   },
+  'chartSeriesScatter.maxPoints': wikiChartInclude.maxPoints,
   'chartSeriesScatter.maxPointSize': {
     type: StorybookControl.number,
     options: {
@@ -69,6 +73,8 @@ export const wikiChartSeriesScatter: StorybookArgsToList = {
     },
     hide: true
   },
+  'chartSeriesScatter.maxX': wikiChartInclude.maxX,
+  'chartSeriesScatter.maxY': wikiChartInclude.maxY,
   'chartSeriesScatter.minPointSize': {
     type: StorybookControl.number,
     options: {
@@ -81,6 +87,11 @@ export const wikiChartSeriesScatter: StorybookArgsToList = {
     },
     hide: true
   },
+  'chartSeriesScatter.minX': wikiChartInclude.minX,
+  'chartSeriesScatter.minY': wikiChartInclude.minY,
+  'chartSeriesScatter.paddingTop': wikiChartInclude.paddingTop,
+  'chartSeriesScatter.paddingX': wikiChartInclude.paddingX,
+  'chartSeriesScatter.paddingY': wikiChartInclude.paddingY,
   'chartSeriesScatter.pointSize': {
     type: StorybookControl.number,
     options: {
@@ -106,6 +117,7 @@ export const wikiChartSeriesScatter: StorybookArgsToList = {
     },
     hide: true
   },
+  'chartSeriesScatter.resolution': wikiChartInclude.resolution,
   'chartSeriesScatter.shape': {
     type: StorybookControl.select,
     options: {
@@ -129,5 +141,10 @@ export const wikiChartSeriesScatter: StorybookArgsToList = {
       }
     },
     hide: true
-  }
+  },
+  'chartSeriesScatter.stackedX': wikiChartInclude.stackedX,
+  'chartSeriesScatter.stackedY': wikiChartInclude.stackedY,
+  'chartSeriesScatter.tickCountX': wikiChartInclude.tickCountX,
+  'chartSeriesScatter.tickCountY': wikiChartInclude.tickCountY,
+  'chartSeriesScatter.tickRounding': wikiChartInclude.tickRounding
 }

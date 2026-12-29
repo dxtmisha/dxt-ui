@@ -40,4 +40,36 @@ describe('Rating', () => {
     expect([...element.querySelectorAll('.d1-rating__item')].map(item => item.textContent))
       .toEqual(['full', 'empty'])
   })
+
+  it('emits AggregateRating with positive count and Rating without count only when schema is valid', () => {
+    expect(mount({ value: 4.5, count: 12 }).querySelector('[itemprop], [itemscope]')).toBeNull()
+
+    const aggregate = mount({ value: 4.5, count: 12, schema: true }).querySelector('.d1-rating')
+    expect(aggregate?.getAttribute('itemscope')).toBe('')
+    expect(aggregate?.getAttribute('itemtype')).toBe('https://schema.org/AggregateRating')
+    expect(aggregate?.querySelector('meta[itemprop="ratingValue"]')?.getAttribute('content')).toBe('4.5')
+    expect(aggregate?.querySelector('meta[itemprop="ratingCount"]')?.getAttribute('content')).toBe('12')
+    expect(aggregate?.querySelector('meta[itemprop="bestRating"]')?.getAttribute('content')).toBe('5')
+
+    const single = mount({ value: 0, schema: true }).querySelector('.d1-rating')
+    expect(single?.getAttribute('itemtype')).toBe('https://schema.org/Rating')
+    expect(single?.querySelector('meta[itemprop="ratingValue"]')?.getAttribute('content')).toBe('0')
+    expect(single?.querySelector('meta[itemprop="ratingCount"]')).toBeNull()
+    expect(single?.querySelector('meta[itemprop="bestRating"]')?.getAttribute('content')).toBe('5')
+
+    const clamped = mount({ value: 9, max: 5, schema: true }).querySelector('.d1-rating')
+    expect(clamped?.querySelector('meta[itemprop="ratingValue"]')?.getAttribute('content')).toBe('5')
+
+    for (const props of [
+      { value: 4, count: 0, schema: true },
+      { value: 4, count: -1, schema: true },
+      { schema: true },
+      { value: 4, max: 0, schema: true },
+      { value: 4, max: Number.NaN, schema: true },
+      { value: 4, max: Number.POSITIVE_INFINITY, schema: true },
+      { value: 4, count: 5, schema: true, isSkeleton: true }
+    ]) {
+      expect(mount(props).querySelector('[itemprop], [itemscope]')).toBeNull()
+    }
+  })
 })

@@ -1,0 +1,21 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Вызывается при клике или активации клавишами `Enter` / `Space` по текущей сфокусированной точке или столбцу.
+
+**Параметры:**
+
+- `item: ChartFocusItem` — метаданные выбранной точки (имя серии, индекс и значения).
+
+<Source
+    code={`
+<template>
+  <Chart
+    :data="series"
+    @select="(item) => console.log(item)"
+  />
+</template>
+  `}
+    language="html"
+/>

@@ -1,0 +1,25 @@
+{
+  "maxHeight": {
+    "_type": "var"
+  },
+  "#header": {},
+  "#attachments": {},
+  "#attachment": {},
+  "#quotes": {},
+  "#editor": {},
+  "#input": {},
+  "#toolbar": {},
+  "#toolbarStart": {},
+  "#toolbarEnd": {},
+  "#attachButton": {},
+  "#submitButton": {},
+  "#footer": {},
+  "#fileInput": {},
+  "~quoteInline": {},
+  "~streaming": {},
+  "~enter": {
+    "_prop": false
+  },
+  "disabled": {},
+  "readonly": {}
+}

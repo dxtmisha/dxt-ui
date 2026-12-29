@@ -6,9 +6,11 @@
 
   &__svg {
     @include ui.absolute;
+    z-index: 4;
     width: 100%;
     height: 100%;
     overflow: hidden;
+    @include ui.scale(#{ui.isDir()} 1);
   }
 
   &__connector {
@@ -38,22 +40,24 @@
 
   &__labels {
     @include ui.absolute;
+    z-index: 8;
     overflow: visible;
   }
 
   &__label {
     position: absolute;
-    left: ui.v('??sys.x', 0%);
+    @include ui.left(ui.v('??sys.x', 0%));
     top: ui.v('??sys.y', 0%);
-    transform: translate(-50%, calc(-100% - #{ui.v('??labelOffset', 6px)}));
+    transform: translate(calc(-50% * #{ui.isDir()}), calc(-100% - #{ui.v('??labelOffset', 6px)}));
     white-space: nowrap;
+    unicode-bidi: plaintext;
     @include ui.textSelectNone;
     @include ui.forcedColorsSurface;
   }
 
   &--direction--y {
-    .#{ui.n('??__label')} {
-      transform: translate(ui.v('??labelOffset', 6px), -50%);
+    @include ui.subclass('label') {
+      transform: translate(calc(#{ui.v('??labelOffset', 6px)} * #{ui.isDir()}), -50%);
     }
   }
 }

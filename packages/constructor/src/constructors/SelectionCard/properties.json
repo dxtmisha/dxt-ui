@@ -1,0 +1,26 @@
+{
+  "#input": {},
+  "#indicator": {},
+  "#leading": {},
+  "#image": {},
+  "#icon": {},
+  "#content": {},
+  "#header": {},
+  "#label": {},
+  "#badge": {},
+  "#meta": {},
+  "#description": {},
+  "#caption": {},
+  "#footer": {},
+  "~indicatorPosition": {
+    "start": {},
+    "end": {},
+    "_default": "start"
+  },
+  "~horizontal": {},
+  "~compact": {},
+  "~block": {},
+  "~disabled": {},
+  "~readonly": {},
+  "~invalid": {}
+}

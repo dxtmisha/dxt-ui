@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import DemoFlex from '../DemoFlex.vue'
 import {
   demoDashboardNumbers,
   demoDashboardSales,

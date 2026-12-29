@@ -58,6 +58,7 @@ export const wikiChartSeriesCandlestick: StorybookArgsToList = {
   'chartSeriesCandlestick.minX': wikiChartInclude.minX,
   'chartSeriesCandlestick.minY': wikiChartInclude.minY,
   'chartSeriesCandlestick.paddingTop': wikiChartInclude.paddingTop,
+  'chartSeriesCandlestick.maxPoints': wikiChartInclude.maxPoints,
   'chartSeriesCandlestick.paddingX': wikiChartInclude.paddingX,
   'chartSeriesCandlestick.paddingY': wikiChartInclude.paddingY,
   'chartSeriesCandlestick.paletteNegative': {

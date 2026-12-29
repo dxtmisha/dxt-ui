@@ -61,6 +61,7 @@ describe('CellDesign in Node SSR', () => {
         value: 'ssr-1'
       },
       {
+        leading: () => h('span', 'Leading SSR'),
         trailing: () => h('span', 'Trailing SSR'),
         body: () => h('div', 'Body SSR')
       }
@@ -70,6 +71,7 @@ describe('CellDesign in Node SSR', () => {
     expect(html).toContain('SSR Cell')
     expect(html).toContain('SSR Caption')
     expect(html).toContain('SSR Description')
+    expect(html).toContain('Leading SSR')
     expect(html).toContain('Trailing SSR')
     expect(html).toContain('Body SSR')
     expect(html).toContain('data-divider="active"')

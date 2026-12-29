@@ -209,7 +209,7 @@ const callExpose = async (action: () => void): Promise<void> => {
 }
 
 const handleChange = (selected: number, detail: CarouselChangeDetail): void => {
-  appendLog('change', { selected, ...detail })
+  appendLog('change', { ...detail, selected })
 }
 
 const handleScroll = (detail: CarouselScrollDetail): void => {

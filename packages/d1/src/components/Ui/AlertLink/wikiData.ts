@@ -11,6 +11,7 @@ const propsNames: StorybookProps = [
   { name: 'index', type: 'string | number' },
   { name: 'label', type: 'NumberOrString' },
   { name: 'labelId', type: 'string' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'value', type: 'EventClickValue[\'value\']' }
   // :propsList [!] System label / Системная метка

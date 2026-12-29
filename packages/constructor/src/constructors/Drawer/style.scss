@@ -1,0 +1,10 @@
+@use "@dxtmisha/styles/properties" as ui;
+@use "../Modal/style" as modal;
+
+@mixin mixinDrawer {
+  @include modal.mixinModal;
+
+  &__body {
+    @include ui.wrapAnywhere;
+  }
+}

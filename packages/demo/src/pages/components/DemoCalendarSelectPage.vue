@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { GeoFirstDay } from '@dxtmisha/functional'
 import type { CalendarDateString, CalendarDayEvent, CalendarValue } from '@dxtmisha/constructor/Calendar'
 import type {
   CalendarSelectExpose,
   CalendarSelectViewEvent,
   CalendarSelectViewMode
 } from '@dxtmisha/constructor/CalendarSelect'
-import type { CalendarWeekdayFormat } from '@dxtmisha/constructor/CalendarWeekdays'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
@@ -27,8 +27,8 @@ const selectedValue = ref<CalendarValue>('2026-05-14')
 const viewMode = ref<CalendarSelectViewMode>('days')
 const viewDate = ref<string>('2026-05-01')
 const locale = ref<string>('en-GB')
-const firstDayOfWeek = ref<number | undefined>(undefined)
-const weekdayFormat = ref<CalendarWeekdayFormat>('narrow')
+const firstDayOfWeek = ref<GeoFirstDay | undefined>(undefined)
+const weekdayFormat = ref<'narrow' | 'short' | 'long'>('narrow')
 const palette = ref<'blue' | 'emerald' | 'violet' | 'rose' | 'amber' | undefined>(undefined)
 const showToday = ref(true)
 const showWeekdays = ref(true)
@@ -62,7 +62,7 @@ const rtlValue = ref<CalendarValue>(['2026-05-11', '2026-05-17'])
 const narrowValue = ref<CalendarValue>('2026-05-14')
 
 const locales = ['en-GB', 'en-US', 'ru-RU', 'vi-VN', 'ar-SA'] as const
-const weekdayFormats: CalendarWeekdayFormat[] = ['narrow', 'short', 'long']
+const weekdayFormats: ('narrow' | 'short' | 'long')[] = ['narrow', 'short', 'long']
 const palettes = [
   { label: 'Default', value: undefined },
   { label: 'Blue', value: 'blue' as const },
@@ -492,7 +492,7 @@ const clearLog = (): void => {
                 <strong class="demo-calendar-select__weekday">{{ item.label }}</strong>
               </template>
               <template #day="{ item }">
-                <span :class="{ 'demo-calendar-select__weekend': item.dayOfWeek === 0 || item.dayOfWeek === 6 }">
+                <span :class="{ 'demo-calendar-select__weekend': item.weekday === 0 || item.weekday === 6 }">
                   {{ item.label }}
                 </span>
               </template>

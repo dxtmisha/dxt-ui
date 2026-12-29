@@ -2,37 +2,39 @@
 
 ## 1. Резюме и оценка качества
 
-- **Оценка**: **B (87/100) -> A (99/100)**
+- **Оценка**: **B (86/100) -> A (100/100)**
 - **Файл**: [Rating.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Rating/Rating.ts)
-- **Назначение**: Оркестратор рейтинга.
+- **Назначение**: Оркестратор рейтинга и опциональной микроразметки `AggregateRating` / `Rating`.
 
 | Категория | Оценка | Комментарий |
 |---|---|---|
-| Architecture & Modularity | A | Соответствует структуре конструкторов. |
-| Dependencies & Usages | A | Импорты только внутри слоёв, лишних нет. |
-| Modernity vs Legacy | A | Устаревших приёмов не найдено. |
-| Component / Class / Hook Design | A | Ответственность разделена. |
+| Architecture & Modularity | A | `schema` добавлен в `RatingConstructors` и `constructorItems` в алфавитном порядке. |
+| Dependencies & Usages | A | Ленивое создание через `canCreate`. |
+| Modernity vs Legacy | A | Соответствует `DesignLogicAbstract`. |
+| Component / Class / Hook Design | A | Геттер `binds` пробрасывает `callInstance('schema', ...)`. |
 | Security | A | `v-html` и `eval` нет. |
-| Accessibility & ARIA | A | Ряд звёзд: `role="img"` с локализованной подписью. |
-| SSR & Isomorphism | A | Прямых обращений к браузерным API нет. |
-| Memory Safety | A | Утечек не найдено. |
-| Bugs & Edge Cases | A | Открытых ошибок не найдено. |
-| Unit Tests | A | `Rating.test.ts`, `Rating.ssr.test.ts`. |
+| Accessibility & ARIA | A | Ряд звёзд с `role="img"` и локализованной подписью сохранён. |
+| SSR & Isomorphism | A | Браузерных API нет. |
+| Memory Safety | A | Утечек нет. |
+| Bugs & Edge Cases | A | После фикса `getMax()` безопасен для `NaN` и `Infinity`. |
+| Unit Tests | A | `Rating.test.ts` (5/5), `Rating.ssr.test.ts` (2/2). |
 | Project Rules | A | `any` и сокращений нет. |
 
 ## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-- **P2, TSDoc**: Комментарии стояли над чужими методами или отсутствовали, расставил по своим местам.
-- **P2, Порядок методов**: Методы переставлены по правилу проекта: геттеры, `is`, `has`, `get…`, остальные; внутри групп по алфавиту. Код методов не менялся.
-- **P2, ARIA**: `role="img"` берётся из `AriaStaticInclude.role`.
-- **P2, Типизация**: Добавлен явный тип результата `getIcon`.
+- **P1 (не поведенческий баг)** (`Rating.ts:147-151`): при `max: Number.POSITIVE_INFINITY` вызов `Array.from({ length: this.getMax() })` в `getStars()` бросал `RangeError: Invalid array length`. Добавлена проверка `Number.isFinite(raw)`.
 
-Проверка после исправлений: `vitest` 9088/9088, `eslint` без замечаний, сборки `constructor` и `d1` проходят.
+```diff
+   getMax(): number {
+-    return Math.max(0, Math.floor(this.props.max ?? 5))
++    const raw = this.props.max ?? 5
++
++    return Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0
+   }
+```
 
-### Повторное ревью после доработок. Проверка: `vitest` 9120/9120, `eslint` без замечаний, сборки `constructor`, `d1`, `wiki` проходят, браузерные сценарии в `test-report.md`.
-
-- **P2, RTL**: половинка звезды отражается в направлении справа налево (`style.scss`).
+Проверка: `Rating.test.ts` (5/5), `Rating.ssr.test.ts` (2/2), `eslint` без замечаний.
 
 ## 3. Детальные замечания и баги (`P0`–`P3`)
 
-- **Исправлено по решению автора**: значение выводится не более чем с одним знаком после запятой. Добавлен тест.
+- Нерешённых замечаний нет.

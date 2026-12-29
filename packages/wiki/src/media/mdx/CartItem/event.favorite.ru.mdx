@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `favorite`
+
+Испускается при нажатии на кнопку избранного.
+
+**Параметры:**
+
+- `value: boolean` — новое состояние избранного.
+
+<Source
+    code={`
+<CartItem favorite-show v-model:favorite="favorite" @favorite="onFavorite" />
+  `}
+    language="html"
+/>

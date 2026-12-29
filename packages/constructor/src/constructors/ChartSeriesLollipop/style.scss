@@ -6,13 +6,15 @@
 
   &__svg {
     @include ui.absolute;
+    z-index: 4;
     width: 100%;
     height: 100%;
     overflow: hidden;
+    @include ui.scale(#{ui.isDir()} 1);
   }
 
   &__stem {
-    stroke-linecap: round;
+    stroke-linecap: butt;
     vector-effect: non-scaling-stroke;
 
     @include ui.mediaForcedColors {
@@ -22,16 +24,17 @@
 
   &__points {
     @include ui.absolute;
+    z-index: 6;
     overflow: visible;
   }
 
   &__point {
     position: absolute;
-    left: ui.v('??sys.x', 0%);
+    @include ui.left(ui.v('??sys.x', 0%));
     top: ui.v('??sys.y', 0%);
     width: ui.v('??sys.size', 10px);
     height: ui.v('??sys.size', 10px);
-    transform: translate(-50%, -50%);
+    transform: translate(calc(-50% * #{ui.isDir()}), -50%);
     transform-origin: center;
     transition-property: transform;
     transition-duration: ui.v('d.sys.transitionDuration.sm');
@@ -43,7 +46,7 @@
 
     &--focus {
       z-index: 4;
-      transform: translate(-50%, -50%) scale(#{ui.v('??focusScale', 1.35)});
+      transform: translate(calc(-50% * #{ui.isDir()}), -50%) scale(#{ui.v('??focusScale', 1.35)});
     }
   }
 
@@ -59,20 +62,41 @@
       fill: Highlight;
       stroke: Highlight;
     }
+
+    &--backdrop {
+      stroke: none;
+
+      @include ui.mediaForcedColors {
+        fill: Canvas;
+        stroke: none;
+      }
+    }
   }
 
   &__labels {
     @include ui.absolute;
+    z-index: 8;
     overflow: visible;
   }
 
   &__label {
     position: absolute;
-    left: ui.v('??sys.x', 0%);
+    @include ui.left(ui.v('??sys.x', 0%));
     top: ui.v('??sys.y', 0%);
-    transform: translate(-50%, calc(-100% - #{ui.v('??labelOffset', 6px)}));
+    transform: translate(
+      calc(-50% * #{ui.isDir()}),
+      calc(-100% - #{ui.v('??sys.size', 10px)} / 2 - #{ui.v('??labelOffset', 6px)})
+    );
     white-space: nowrap;
+    unicode-bidi: plaintext;
     @include ui.textSelectNone;
     @include ui.forcedColorsSurface;
+
+    &--negative {
+      transform: translate(
+        calc(-50% * #{ui.isDir()}),
+        calc(#{ui.v('??sys.size', 10px)} / 2 + #{ui.v('??labelOffset', 6px)})
+      );
+    }
   }
 }

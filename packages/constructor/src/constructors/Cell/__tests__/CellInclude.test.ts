@@ -22,6 +22,7 @@ describe('CellInclude', () => {
       [{ iconTrailing: 'chevron' }, undefined, true],
       [{ cellAttrs: { class: 'custom-cell' } }, undefined, true],
       [{}, { label: () => [] }, true],
+      [{}, { leading: () => [] }, true],
       [{}, { trailing: () => [] }, true],
       [{}, { body: () => [] }, true]
     ])('should detect cell content for %o / %o -> %s', (props, slots, expected) => {

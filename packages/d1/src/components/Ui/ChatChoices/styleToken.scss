@@ -1,0 +1,172 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChatChoices;
+
+@include ui.initDesignBasic('d1.chatChoices') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChatChoices.mixinChatChoices;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    gap: var(--d1-sys-spacing-xs);
+    
+    &__question {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__description {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__list {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &__option {
+      gap: var(--d1-sys-spacing-xs);
+      
+      @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-xs)});
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.gradientOpacity(#{0}); @include ui.gradient('init');
+      @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
+      
+      border-radius: var(--d1-sys-rounded-lg);
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      
+      @include ui.focus('.d1-chatChoices') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
+      }
+      
+      @include ui.hover('.d1-chatChoices') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+      }
+      
+      @include ui.active('.d1-chatChoices') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
+      }
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-1);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+      }
+      
+      &--selected {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+        
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
+        @include ui.paletteBackground(#{var(--d1-sys-palette-primaryVariant)});
+        
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
+        @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+      }
+      
+      &--recommended {
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.borderColor('init');
+        @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+      }
+      
+      &--disabled {
+        @include ui.color(#{var(--d1-sys-palette-onSurface)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
+        
+        @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)});
+        
+        @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+        @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled))});
+      }
+    }
+    
+    &__optionLabel {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
+    }
+    
+    &__optionDescription {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__actions {
+      gap: var(--d1-sys-spacing-xs);
+      
+      padding-top: var(--d1-sys-spacing-x);
+    }
+    
+    @include ui.disabled {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
+    }
+    
+    &--resolved {
+      & .d1-chatChoices__option {
+        &:not(.d1-chatChoices__option--selected) {
+          @include ui.color(#{var(--d1-sys-palette-onSurface)});
+          @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+          
+          @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+          @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-medium)});
+        }
+      }
+    }
+    
+    &--compact {
+      & .d1-chatChoices__option {
+        @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
+        @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+        
+        border-radius: var(--d1-sys-rounded-md);
+      }
+      
+      & .d1-chatChoices__optionLabel {
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+        font-weight: var(--d1-sys-font-weight-medium);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+        letter-spacing: var(--d1-sys-letterSpacing-xl);
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

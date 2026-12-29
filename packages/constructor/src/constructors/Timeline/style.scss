@@ -1,0 +1,180 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinTimeline {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  box-sizing: border-box;
+  width: 100%;
+
+  &__item {
+    display: flex;
+    align-items: stretch;
+    position: relative;
+    min-width: 0;
+  }
+
+  &__rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  &__dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+
+  &__connector {
+    flex: 1 1 auto;
+    width: 0;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  &__label,
+  &__caption,
+  &__description {
+    @include ui.wrapAnywhere;
+  }
+
+  &__timestamp {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &--align--end:not(&--direction--horizontal) {
+    @include ui.subclass('item') {
+      flex-direction: row-reverse;
+    }
+
+    @include ui.subclass('content') {
+      align-items: flex-end;
+      text-align: end;
+    }
+
+    @include ui.subclass('header') {
+      flex-direction: row-reverse;
+    }
+  }
+
+  &--align--alternate:not(&--direction--horizontal) {
+    @include ui.subclass('item') {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+
+      &:nth-child(even) {
+        @include ui.subclass('content') {
+          grid-column: 1;
+          align-items: flex-end;
+          text-align: end;
+        }
+
+        @include ui.subclass('header') {
+          flex-direction: row-reverse;
+        }
+      }
+    }
+
+    @include ui.subclass('rail') {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    @include ui.subclass('content') {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  &--direction--horizontal {
+    flex-direction: row;
+    overflow-x: auto;
+
+    @include ui.subclass('item') {
+      display: flex;
+      flex-direction: column;
+      flex: 1 0 auto;
+    }
+
+    @include ui.subclass('rail') {
+      flex-direction: row;
+      width: 100%;
+    }
+
+    @include ui.subclass('connector') {
+      flex: 1 1 auto;
+      width: auto;
+      height: 0;
+    }
+
+    @include ui.subclass('header') {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  &__pending {
+    @include ui.subclass('dot') {
+      animation: #{ui.n('??pulse')} 1.4s ease-in-out infinite;
+    }
+  }
+
+  @keyframes #{ui.n('??pulse')} {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaForcedColors {
+      @include ui.subclass('dot') {
+        border-width: 2px;
+        border-style: solid;
+        border-color: CanvasText;
+      }
+
+      @include ui.subclass('icon') {
+        border-width: 1px;
+        border-style: solid;
+        border-color: CanvasText;
+      }
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      @include ui.subclass('dot') {
+        animation: none;
+      }
+    }
+  }
+}

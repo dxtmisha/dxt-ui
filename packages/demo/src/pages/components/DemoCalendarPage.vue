@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import type { GeoFirstDay } from '@dxtmisha/functional'
 import type {
   CalendarDateString,
   CalendarDayEvent,
@@ -7,7 +8,6 @@ import type {
   CalendarNavigateEvent,
   CalendarValue
 } from '@dxtmisha/constructor/Calendar'
-import type { CalendarWeekdayFormat } from '@dxtmisha/constructor/CalendarWeekdays'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 
 import DemoBox from '../../components/DemoBox.vue'
@@ -26,8 +26,8 @@ const singleValue = ref<CalendarValue>('2026-05-14')
 const rangeValue = ref<CalendarValue>(['2026-05-10', '2026-05-16'])
 const viewDate = ref<CalendarDateString>('2026-05-01')
 const locale = ref<string>('en-GB')
-const firstDayOfWeek = ref<number | undefined>(undefined)
-const weekdayFormat = ref<CalendarWeekdayFormat>('narrow')
+const firstDayOfWeek = ref<GeoFirstDay | undefined>(undefined)
+const weekdayFormat = ref<'narrow' | 'short' | 'long'>('narrow')
 const palette = ref<'blue' | 'emerald' | 'violet' | 'rose' | 'amber' | undefined>(undefined)
 const isRange = ref(false)
 const isDisabled = ref(false)
@@ -49,7 +49,7 @@ const eventLog = ref<EventLogEntry[]>([])
 const disabledDates: readonly CalendarDateString[] = ['2026-05-12', '2026-05-13', '2026-05-21']
 const eventDates = new Set(['2026-05-05', '2026-05-10', '2026-05-14', '2026-05-22'])
 const locales = ['en-GB', 'en-US', 'ru-RU', 'vi-VN', 'ar-SA'] as const
-const weekdayFormats: CalendarWeekdayFormat[] = ['narrow', 'short', 'long']
+const weekdayFormats: ('narrow' | 'short' | 'long')[] = ['narrow', 'short', 'long']
 const palettes = [
   { label: 'Default', value: undefined },
   { label: 'Blue', value: 'blue' as const },
@@ -356,7 +356,7 @@ const clearLog = (): void => {
                 <strong class="demo-calendar__weekday">{{ item.label }}</strong>
               </template>
               <template #day="{ item }">
-                <span :class="{ 'demo-calendar__weekend': item.dayOfWeek === 0 || item.dayOfWeek === 6 }">
+                <span :class="{ 'demo-calendar__weekend': item.weekday === 0 || item.weekday === 6 }">
                   {{ item.label }}
                 </span>
               </template>

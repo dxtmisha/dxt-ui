@@ -1,13 +1,13 @@
 ---
 name: vue-component-implementation-standards
-description: Mandatory standards for any Vue 3 component or UI view (`<script setup lang="ts">`, BEM, RTL/LTR CSS, SSR safety, i18n, accessibility, `npm run component`/`npm run library`). Use when designing, creating, laying out, or refactoring components. For the whole process use `@dxtmisha/functional:vue-component-development-cycle.md`.
+description: Mandatory standards for any Vue 3 component or UI view (`<script setup lang="ts">`, BEM, RTL/LTR CSS, SSR safety, i18n, SEO, accessibility, `npm run component`/`npm run library`). Use when designing, creating, laying out, or refactoring components. For the whole process use `@dxtmisha/functional:vue-component-development-cycle.md`.
 ---
 
 # Vue Component Implementation & Layout Standards
 
-Core engineering, UI layout, styling, SSR, i18n, and accessibility rules for implementing any Vue 3 component or application view.
+Core engineering, UI layout, styling, SSR, i18n, SEO, and accessibility rules for implementing any Vue 3 component or application view.
 
-> **Also Required:** Always check `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md` (EU EAA / US ADA / WCAG 2.2 AA / WAI-ARIA), `@dxtmisha/constructor:ui-scss-color-palette-and-opacity.md` (tokens, palettes, opacity), `@dxtmisha/functional:ui-skeleton-loading-states.md` (loading states), and the active UI library's `ai-types.md` / `ai-resources`. For constructor internals, `*Design` SFC wrappers, or constructor-level localization, also see `@dxtmisha/constructor:constructor-architecture-and-scaffolding.md`, `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md`, and `@dxtmisha/constructor:ui-text-localization-and-templates.md`.
+> **Also Required:** Always check `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md` (EU EAA / US ADA / WCAG 2.2 AA / WAI-ARIA), `@dxtmisha/constructor:ui-scss-color-palette-and-opacity.md` (tokens, palettes, opacity), `@dxtmisha/functional:ui-skeleton-loading-states.md` (loading states), `@dxtmisha/functional:vue-reactive-seo-metadata-and-ssr.md` (when SEO metadata is required), and the active UI library's `ai-types.md` / `ai-resources`. For constructor internals, `*Design` SFC wrappers, or constructor-level localization, also see `@dxtmisha/constructor:constructor-architecture-and-scaffolding.md`, `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md`, and `@dxtmisha/constructor:ui-text-localization-and-templates.md`.
 
 ---
 
@@ -116,3 +116,14 @@ Every Vue component MUST satisfy the full rules in `@dxtmisha/functional:a11y-we
 3. **Keyboard & Focus**: Full keyboard operability (`Tab`, `Enter`, `Space`, arrows/`Home`/`End` in composite widgets, `Escape` to close overlays); never suppress focus without a `>= 3:1` `:focus-visible` indicator; trap and restore focus in modals; never obscure focus under sticky elements.
 4. **Contrast, Targets & OS Preferences**: Contrast `>= 4.5:1` (`>= 3:1` large text & UI/borders/focus); never use color alone for meaning; interactive targets `>= 24x24px` (single-pointer alternatives for drag/swipe); support `200%` zoom, `320px` reflow, `@include ui.mediaPrefersReducedMotion`, and `@include ui.mediaForcedColors`.
 5. **Forms & Auth**: Never use `placeholder` as the only label; support `autocomplete`, clipboard paste, and password managers cleanly.
+
+---
+
+## 7. SEO & Semantic Structured Data (Mandatory When Required by the Component)
+
+Whenever a component or view renders indexable pages, public content, navigation, breadcrumbs, articles, products, cards, or listings, explicitly account for SEO:
+
+- **SSR-Safe Metadata (`useMeta`)**: For pages and routable views, manage document `<title>`, meta description, canonical URL, robots, Open Graph, and Twitter Card tags via `@dxtmisha/functional:vue-reactive-seo-metadata-and-ssr.md` so crawlers receive complete metadata in SSR HTML.
+- **Semantic HTML & Crawlability**: Use proper landmarks (`<main>`, `<article>`, `<section>`, `<nav>`, `<header>`, `<footer>`), a valid sequential heading hierarchy (`<h1>`–`<h6>`), real `<a href>` links for navigable routes (never JS-only click handlers on `<div>`/`<button>`), and meaningful localized `alt` text on content images.
+- **Structured Data (`schema.org`)**: Include `schema.org` microdata (`itemscope`, `itemtype`, `itemprop` — using `SchemaStaticInclude` in constructor-backed components) or JSON-LD when the component represents structured entities (breadcrumbs, products, articles, events, FAQs, ratings).
+- **Indexable Initial Content**: Ensure primary SEO content is rendered during SSR rather than hidden behind client-only (`ClientOnly`) wrappers or deferred client fetches when SSR data is available.

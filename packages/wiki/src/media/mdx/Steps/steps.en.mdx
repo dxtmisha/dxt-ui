@@ -1,0 +1,39 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Steps` component guides users through multi-step checkout, onboarding, and configuration flows with semantic `<nav>`, `<ol>`, and `aria-current="step"` markup.
+
+It supports horizontal and vertical orientations, clickable and linear step navigation, dot markers, per-step status overrides (`wait`, `process`, `finish`, `error`), and RTL-aware keyboard arrow navigation.
+
+**Key features:**
+
+- **Flexible Orientations:** `horizontal` and `vertical` directions plus `labelPlacement` options
+- **Interactive Navigation:** `clickable` mode with optional `linear` restriction to already reached steps
+- **Semantic Statuses:** Automatic `finish`, `process`, and `wait` states plus explicit `error` overrides
+- **Keyboard & Expose API:** Arrow/Home/End navigation and `getCurrent`, `setCurrent`, `next`, `previous` methods
+
+**Common use cases:**
+
+- Multi-step e-commerce checkout (Cart, Delivery, Payment, Done)
+- Account setup and verification wizards
+- Order progress trackers
+
+<Source
+    code={`
+<template>
+  <Steps
+    v-model="currentStep"
+    clickable
+    linear
+    :items="[
+      { label: 'Cart' },
+      { label: 'Delivery' },
+      { label: 'Payment' },
+      { label: 'Done' }
+    ]"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> Steps communicates progress clearly while enforcing keyboard-accessible navigation across wizard flows.

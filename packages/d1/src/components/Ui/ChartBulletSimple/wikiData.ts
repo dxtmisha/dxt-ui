@@ -7,6 +7,7 @@ const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'adaptive', type: 'string', option: ['full', 'compactAlways', 'compactSm', 'compactMd', 'compactLg', 'compactXl', 'compact2xl'] },
   { name: 'ariaLabel', type: 'string' },
+  { name: 'clientOnly', type: 'boolean' },
   { name: 'container', type: 'string', option: ['compactSm', 'compactMd', 'compactLg', 'compactXl', 'compact2xl'] },
   { name: 'data', type: 'ChartBulletSimpleList' },
   { name: 'isSkeleton', type: 'boolean' },

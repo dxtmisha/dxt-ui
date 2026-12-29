@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type {
   ChartAxisDirection,
+  ChartDataList,
   ChartGridLineList,
   ChartLineCurve,
   ChartLineStyle
@@ -42,7 +43,7 @@ const verticalGridLines: ChartGridLineList = [
   { name: 'v3', y: 3, label: 'Q4' }
 ]
 
-const bandData = [
+const bandData: ChartDataList = [
   { x: 0, y: [22, 48] },
   { x: 1, y: [30, 64] },
   { x: 2, y: [26, 56] },
@@ -51,7 +52,7 @@ const bandData = [
   { x: 5, y: [58, 96] }
 ]
 
-const bandDataWithNull = [
+const bandDataWithNull: ChartDataList = [
   { x: 0, y: [20, 44] },
   { x: 1, y: [28, 60] },
   { x: 2, y: null },
@@ -60,7 +61,7 @@ const bandDataWithNull = [
   { x: 5, y: [54, 94] }
 ]
 
-const medianData = [
+const medianData: ChartDataList = [
   { x: 0, y: 35 },
   { x: 1, y: 47 },
   { x: 2, y: 41 },
@@ -69,7 +70,7 @@ const medianData = [
   { x: 5, y: 77 }
 ]
 
-const horizontalBandData = [
+const horizontalBandData: ChartDataList = [
   { x: [18, 46], y: 0 },
   { x: [28, 66], y: 1 },
   { x: [36, 78], y: 2 },
@@ -148,6 +149,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
             aria-label="Interactive range band chart"
             :direction="direction"
             :grid-lines="direction === 'y' ? verticalGridLines : monthGridLines"
+            :tick-count-x="direction === 'y' ? 4 : 0"
+            :tick-count-y="direction === 'y' ? 0 : 4"
             :min-x="direction === 'y' ? 0 : undefined"
             :max-x="direction === 'y' ? 100 : undefined"
             :min-y="direction === 'x' ? 0 : -0.3"
@@ -181,6 +184,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <D1Chart
                 :aria-label="`Range band areaStyle ${styleItem}`"
                 :grid-lines="monthGridLines"
+                :tick-count-x="0"
                 :min-y="0"
                 :max-y="100"
                 :data="[{
@@ -205,6 +209,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <D1Chart
                 aria-label="Range band with split null gap"
                 :grid-lines="monthGridLines"
+                :tick-count-x="0"
                 :min-y="0"
                 :max-y="100"
                 :data="[{
@@ -223,6 +228,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <D1Chart
                 aria-label="Range band with bridged null gap"
                 :grid-lines="monthGridLines"
+                :tick-count-x="0"
                 :min-y="0"
                 :max-y="100"
                 :data="[{
@@ -241,6 +247,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <D1Chart
                 aria-label="Forecast confidence band with median line"
                 :grid-lines="monthGridLines"
+                :tick-count-x="0"
                 :min-y="0"
                 :max-y="100"
                 show-legend
@@ -261,6 +268,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <div class="d1-font--labelSmall demo-series-range__caption">Standalone &lt;D1ChartSeriesRange /&gt;</div>
               <div class="demo-series-range__standalone">
                 <D1ChartSeriesRange
+                  :width="360"
+                  :height="192"
                   :data="bandData"
                   :min-x="0"
                   :max-x="5"
@@ -274,11 +283,12 @@ function nextValue<T>(list: readonly T[], current: T): T {
             </DemoBox>
           </D1GridItem>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <div class="d1-font--labelSmall demo-series-range__caption">Dark Mode (.d1-dark)</div>
               <D1Chart
                 aria-label="Dark mode range chart"
                 :grid-lines="monthGridLines"
+                :tick-count-x="0"
                 :min-y="0"
                 :max-y="100"
                 :data="[{ name: 'darkRange', type: 'range', palette: 'sky', data: bandData, attrs: { areaStyle: 'gradient', showBoundaries: true } }]"
@@ -318,7 +328,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
 .demo-series-range {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__standalone {

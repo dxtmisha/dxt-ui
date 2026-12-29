@@ -64,6 +64,9 @@ export class WidgetGrid extends DesignLogicAbstract<
   /** Identifier of the keyboard hint / Идентификатор подсказки по клавиатуре */
   readonly hintId: string = getCurrentInstance() ? useId() : getElementId()
 
+  /** Identifier of the hint of the resize handle / Идентификатор подсказки маркера изменения размера */
+  readonly resizeHintId: string = `${this.hintId}-resize`
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<WidgetGridConstructors> = {
     edit: {
@@ -134,7 +137,8 @@ export class WidgetGrid extends DesignLogicAbstract<
         this.naming,
         () => this.i('edit'),
         () => this.i('items'),
-        this.hintId
+        this.hintId,
+        this.resizeHintId
       ]
     }
   }
@@ -165,7 +169,7 @@ export class WidgetGrid extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('extend')]: this.i('items').isManual() && !this.i('settings').getRows('base'),
+      [this.naming.getStatusClass('extend')]: this.i('items').isManual(),
       [this.naming.getStatusClass('dragging')]: Boolean(this.i('edit').drag.value)
     }
   }
@@ -249,6 +253,16 @@ export class WidgetGrid extends DesignLogicAbstract<
    */
   getTextHint(): string | undefined {
     return this.i('text').widgetHint
+  }
+
+  /**
+   * Returns the hint of the resize handle for screen readers.
+   *
+   * Возвращает подсказку маркера изменения размера для программ чтения с экрана.
+   * @returns hint text / текст подсказки
+   */
+  getTextResizeHint(): string | undefined {
+    return this.i('text').widgetResizeHint
   }
 
   /**

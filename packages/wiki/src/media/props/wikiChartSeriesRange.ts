@@ -58,6 +58,7 @@ export const wikiChartSeriesRange: StorybookArgsToList = {
   'chartSeriesRange.minX': wikiChartInclude.minX,
   'chartSeriesRange.minY': wikiChartInclude.minY,
   'chartSeriesRange.paddingTop': wikiChartInclude.paddingTop,
+  'chartSeriesRange.maxPoints': wikiChartInclude.maxPoints,
   'chartSeriesRange.paddingX': wikiChartInclude.paddingX,
   'chartSeriesRange.paddingY': wikiChartInclude.paddingY,
   'chartSeriesRange.resolution': wikiChartInclude.resolution,

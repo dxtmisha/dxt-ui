@@ -13,6 +13,7 @@ const propsNames: StorybookProps = [
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'language', type: 'string' },
   { name: 'prefix', type: 'string' },
+  { name: 'schema', type: 'boolean' },
   { name: 'suffix', type: 'string' },
   { name: 'textPriceOld', type: 'TextValue' },
   { name: 'value', type: 'NumberOrString' },

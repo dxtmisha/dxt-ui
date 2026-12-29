@@ -18,6 +18,7 @@ export const wikiChartGrid: StorybookArgsToList = {
   'chartGrid.minX': wikiChartInclude.minX,
   'chartGrid.minY': wikiChartInclude.minY,
   'chartGrid.paddingTop': wikiChartInclude.paddingTop,
+  'chartGrid.maxPoints': wikiChartInclude.maxPoints,
   'chartGrid.paddingX': wikiChartInclude.paddingX,
   'chartGrid.paddingY': wikiChartInclude.paddingY,
   'chartGrid.resolution': wikiChartInclude.resolution,
@@ -25,5 +26,6 @@ export const wikiChartGrid: StorybookArgsToList = {
   'chartGrid.stackedX': wikiChartInclude.stackedX,
   'chartGrid.stackedY': wikiChartInclude.stackedY,
   'chartGrid.tickCountX': wikiChartInclude.tickCountX,
-  'chartGrid.tickCountY': wikiChartInclude.tickCountY
+  'chartGrid.tickCountY': wikiChartInclude.tickCountY,
+  'chartGrid.tickRounding': wikiChartInclude.tickRounding
 }

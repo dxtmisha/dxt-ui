@@ -122,7 +122,8 @@ export class ChartSeriesRangeDesign<
       h('path', {
         class: this.classes?.value.area,
         d: areaPath,
-        fill: this.item.isGradient() ? `url(#${this.item.gradientId})` : undefined
+        fill: this.item.isGradient() ? `url(#${this.item.gradientId})` : undefined,
+        style: this.item.isGradient() ? { fill: `url(#${this.item.gradientId})` } : undefined
       })
     ]
 

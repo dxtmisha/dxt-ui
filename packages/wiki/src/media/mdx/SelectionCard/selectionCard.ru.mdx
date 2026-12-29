@@ -1,0 +1,36 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `SelectionCard` оборачивает скрытый нативный `<input type="radio | checkbox">` в кликабельную карточку `<label>` для выбора способа доставки, оплаты, дополнительных услуг и тарифов.
+
+Поддерживает автономный булев режим (`v-model`), радио-группы (`v-model:selected`) и множественный выбор массива (`multiple` + `v-model:selected`).
+
+**Основные возможности:**
+
+- **Три режима выбора:** Автономный переключатель, радио-группа и группа чекбоксов
+- **Богатая анатомия:** Левая иконка/изображение, `label`, `badge`, метаданные `meta`, `description`, `caption` и `footer`
+- **Гибкая раскладка:** `indicatorPosition` (`start`/`end`), `indicatorHide`, `horizontal`, `compact` и `block`
+- **Нативная доступность:** Полная клавиатурная навигация, клик по карточке, `disabled`, `readonly` и `aria-invalid`
+
+**Типовые сценарии использования:**
+
+- Выбор способа доставки с ценой и сроками
+- Карточки способов оплаты с иконками и бейджами
+- Дополнительные опции (подарочная упаковка, страховка)
+
+<Source
+    code={`
+<template>
+  <SelectionCard
+    v-model:selected="delivery"
+    name="delivery"
+    value-variant="courier"
+    label="Курьерская доставка"
+    meta="390 ₽"
+    description="Доставим завтра с 10:00 до 14:00"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> SelectionCard объединяет нативную семантику radio и checkbox с выразительным интерфейсом карточек выбора.

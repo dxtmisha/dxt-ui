@@ -105,4 +105,38 @@ describe('Chart (SSR)', () => {
     expect(html).toContain('d1-chartSeriesLine')
     expect(html).toContain('SSR Series')
   })
+
+  it('defers chart body and series rendering during SSR when clientOnly is true', async () => {
+    const props = reactive<ChartProps>({
+      width: 400,
+      height: 200,
+      clientOnly: true,
+      ariaLabel: 'Client Only Chart',
+      data: [{ x: 1, y: 20 }, { x: 2, y: 80 }]
+    })
+
+    const html = await renderToString(createSSRApp(defineComponent({
+      setup() {
+        const design = new ChartDesign<ChartComponents, ChartExpose, ChartClasses, ChartProps>(
+          'd1.chart',
+          props,
+          {
+            components: {
+              chartGrid: SsrChartGrid,
+              chartSeriesLine: SsrChartSeriesLine,
+              chartLegend: SsrChartLegend
+            },
+            classes: computed<ConstrClasses>(() => ({ main: { 'd1-chart': true } }))
+          }
+        )
+        return design.render()
+      }
+    })))
+
+    expect(html).toContain('role="figure"')
+    expect(html).toContain('aria-label="Client Only Chart"')
+    expect(html).not.toContain('d1-chart__body')
+    expect(html).not.toContain('d1-chartGrid')
+    expect(html).not.toContain('d1-chartSeriesLine')
+  })
 })

@@ -1,4 +1,5 @@
 import {
+  type ConstrBind,
   type ConstrClassObject,
   type ConstrItems,
   DesignLogicAbstract,
@@ -11,6 +12,8 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { TextInclude } from '../../classes/TextInclude'
 import { SkeletonInclude } from '../Skeleton'
 
+import { RatingSchema } from './RatingSchema'
+
 import type { AriaList } from '../../types/ariaTypes'
 import type { RatingSlotData, RatingStar, RatingStarState } from './basicTypes'
 import type { RatingProps } from './props'
@@ -18,6 +21,8 @@ import type { RatingComponents, RatingEmits, RatingSlots } from './types'
 
 /** Rating dependency constructors type / Тип конструкторов зависимостей Rating */
 export type RatingConstructors = {
+  /** Microdata constructor / Конструктор микроразметки */
+  schema: typeof RatingSchema
   /** Skeleton constructor / Конструктор скелетона */
   skeleton: typeof SkeletonInclude
   /** Text manager constructor / Конструктор менеджера текста */
@@ -39,6 +44,15 @@ export class Rating extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<RatingConstructors> = {
+    schema: {
+      item: RatingSchema,
+      canCreate: () => RatingSchema.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.getMax(),
+        () => this.getValue()
+      ]
+    },
     skeleton: {
       item: SkeletonInclude,
       canCreate: () => SkeletonInclude.is(this.props),
@@ -63,6 +77,13 @@ export class Rating extends DesignLogicAbstract<
     return {
       ...AriaStaticInclude.role('img'),
       ...AriaStaticInclude.label(label)
+    }
+  }
+
+  /** Bindings of the root element / Привязки корневого элемента */
+  get binds(): ConstrBind {
+    return {
+      ...this.callInstance('schema', item => item.binds, {})
     }
   }
 
@@ -124,7 +145,9 @@ export class Rating extends DesignLogicAbstract<
 
   /** Number of stars / Количество звёзд */
   getMax(): number {
-    return Math.max(0, Math.floor(this.props.max ?? 5))
+    const raw = this.props.max ?? 5
+
+    return Number.isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0
   }
 
   /**

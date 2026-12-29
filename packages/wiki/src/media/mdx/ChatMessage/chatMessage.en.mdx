@@ -1,0 +1,42 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChatMessage` component renders an individual chat message for AI assistants, users, live operators, and system notifications.
+
+It adapts seamlessly between bubble-style operator chats and full-width AI feed layouts, supporting author metadata, quoted references, attachments, interactive choices, streaming/thinking indicators, text-selection quoting, and a configurable footer action bar.
+
+**Key features:**
+
+- **Universal roles & layouts:** supports `user`, `assistant`, `operator`, and `system` roles across `bubbles` and `feed` layouts with automatic alignment and message grouping
+- **Quotes & selection quoting:** displays clickable quoted references and shows a floating Quote button when the user selects a phrase inside the message body
+- **Embedded choices & rich slots:** renders `ChatChoices` directly below the message and offers `before`, `after`, `avatar`, `meta`, `attachments`, `actions`, and `footer` slots
+- **Full action bar:** configurable copy (with clipboard feedback and live status), quote/reply, regenerate, like/dislike feedback, edit, retry, timestamp, and delivery status indicators
+
+**Common use cases:**
+
+- AI assistant replies with streaming cursor, copy, regenerate, thumbs up/down, and clarifying choices
+- Operator support bubbles with avatars, role badges, delivery checkmarks, and quoted replies
+- System timeline dividers such as date headers or operator handoff notices
+
+<Source
+    code={`
+<template>
+  <ChatMessage
+    id="msg-1"
+    role="assistant"
+    author-name="AI Assistant"
+    author-badge="AI"
+    content="Here is the summary of your recent order."
+    time="2m ago"
+    copyable
+    quotable
+    regeneratable
+    feedbackable
+    @quote="onQuote"
+    @feedback="onFeedback"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChatMessage handles both AI feeds and operator support bubbles through one consistent, accessible contract.

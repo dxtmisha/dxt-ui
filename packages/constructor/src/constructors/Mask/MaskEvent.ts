@@ -121,7 +121,10 @@ export class MaskEvent {
       .set('beforeinput', event)
       .go()
 
-    if (this.isBlocked(event)) {
+    if (
+      event.defaultPrevented
+      || this.isBlocked(event)
+    ) {
       return
     }
 
@@ -354,6 +357,13 @@ export class MaskEvent {
    * @param event invoked event / вызываемое событие
    */
   readonly onKeydown = (event: KeyboardEvent): void => {
+    if (
+      event.key === 'Enter'
+      && !this.isBlocked(event)
+    ) {
+      this.data().flushBuffer()
+    }
+
     const info = this.getSelectionInfo(event)
     const { start, end } = info
 
@@ -361,7 +371,10 @@ export class MaskEvent {
       .set('keydown', event)
       .go()
 
-    if (this.isBlocked(event)) {
+    if (
+      event.defaultPrevented
+      || this.isBlocked(event)
+    ) {
       this.isKeydown = false
       this.unidentified = undefined
       this.skipChange = false

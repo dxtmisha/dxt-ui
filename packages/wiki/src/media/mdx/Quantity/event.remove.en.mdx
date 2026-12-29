@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `remove`
+
+Triggered when a positive quantity drops to `0` while `removable` is enabled.
+
+**Parameters:**
+
+- `value: number` — always `0`
+- `data: QuantityEventData` — metadata containing `value`, `previous`, and `source`
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" @remove="onRemove" />
+</template>
+  `}
+    language="html"
+/>

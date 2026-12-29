@@ -3,10 +3,10 @@
 
 import type { PluginComponentImports } from '@dxtmisha/constructor/plugin'
 
-// count: 189
+// count: 204
 export const designName: string = 'd1'
 export const packageName: string = '@dxtmisha/d1'
-export const componentsReg: RegExp = /((d1|dd)-?(accordion|action-?sheet|actions|alert|alert-?link|anchor|area|arrow|avatar|badge|bars|bleed|block|breadcrumb-?item|breadcrumbs|bullet|bullet-?item|button|button-?group|calendar|calendar-?board|calendar-?board-?day|calendar-?board-?month|calendar-?board-?timeline|calendar-?board-?views|calendar-?board-?week|calendar-?board-?year|calendar-?event|calendar-?item|calendar-?multiple|calendar-?select|calendar-?weekdays|card-?media|carousel|carousel-?item|carousel-?multiple|carousel-?pagination|carousel-?pagination-?item|cell|chart|chart-?axis|chart-?bar-?simple|chart-?bullet-?simple|chart-?funnel-?simple|chart-?gauge-?simple|chart-?grid|chart-?legend|chart-?pie-?simple|chart-?radar-?simple|chart-?reference-?line|chart-?series-?bar|chart-?series-?boxplot|chart-?series-?candlestick|chart-?series-?heatmap|chart-?series-?line|chart-?series-?lollipop|chart-?series-?range|chart-?series-?scatter|chart-?series-?waterfall|chart-?sparkline|chart-?stacked-?simple|chart-?tooltip|chart-?treemap-?simple|checkbox|chip|chip-?group|client-?only|clock-?dial|clock-?input|clock-?period|collage|collage-?bar|collage-?item|component-?outlet|container|crop-?area|date-?picker|dialog|divider|draggable-?wrapper|dropzone|dummy|field|field-?counter|field-?label|field-?message|form|formatted-?date|formatted-?number|formatted-?unit|gallery|gallery-?thumbnails|grid|grid-?item|group|header|headroom|horizontal-?scroll|icon|image|image-?crop|image-?zoom|input|input-?code|input-?code-?item|input-?country|input-?date|input-?file-?dropzone|input-?file-?item|input-?image|input-?language|input-?phone|input-?phone-?dial-?code|input-?search|input-?social|input-?time|link|list|list-?group|list-?item|list-?menu|mask|menu|menu-?button|menu-?chip|menu-?country|menu-?language|modal|motion-?axis|motion-?fade|motion-?flip|motion-?scroll|motion-?sticky|motion-?transform|navigation-?item|navigation-?list|navigation-?panel|navigation-?rail|navigation-?rail-?item|page|page-?area|pagination|panel|placeholder|price|product-?card|progress|progress-?bar|radio|rating|ripple|scroll-?sticky|scrollbar|section|segment-?control|segment-?control-?item|select|select-?value|selectable-?area|sidebar|skeleton|skeleton-?item|slider|slider-?field|snackbar|snackbar-?item|snippet|surface|switch|tab-?item|table|table-?flex|table-?flex-?header-?item|table-?flex-?item|table-?flex-?record|table-?header-?item|table-?item|table-?record|tabs|tabs-?navigation|text-?description|text-?label|textarea|textarea-?autosize|time-?picker|tooltip|widget|widget-?grid|window))(?![\w-])/ig
+export const componentsReg: RegExp = /((d1|dd)-?(accordion|action-?sheet|actions|alert|alert-?link|anchor|area|arrow|avatar|badge|bars|bleed|block|breadcrumb-?item|breadcrumbs|bullet|bullet-?item|button|button-?group|calendar|calendar-?board|calendar-?board-?day|calendar-?board-?month|calendar-?board-?timeline|calendar-?board-?views|calendar-?board-?week|calendar-?board-?year|calendar-?event|calendar-?item|calendar-?multiple|calendar-?select|calendar-?weekdays|card-?media|carousel|carousel-?item|carousel-?multiple|carousel-?pagination|carousel-?pagination-?item|cart-?item|cell|chart|chart-?axis|chart-?bar-?simple|chart-?bullet-?simple|chart-?funnel-?simple|chart-?gauge-?simple|chart-?grid|chart-?legend|chart-?pie-?simple|chart-?radar-?simple|chart-?reference-?line|chart-?series-?bar|chart-?series-?boxplot|chart-?series-?candlestick|chart-?series-?heatmap|chart-?series-?line|chart-?series-?lollipop|chart-?series-?range|chart-?series-?scatter|chart-?series-?waterfall|chart-?sparkline|chart-?stacked-?simple|chart-?tooltip|chart-?treemap-?simple|chat|chat-?choices|chat-?composer|chat-?message|chat-?quote|checkbox|chip|chip-?group|client-?only|clock-?dial|clock-?input|clock-?period|collage|collage-?bar|collage-?item|component-?outlet|container|crop-?area|date-?picker|descriptions|dialog|divider|draggable-?wrapper|drawer|dropzone|dummy|field|field-?counter|field-?label|field-?message|form|formatted-?date|formatted-?number|formatted-?unit|gallery|gallery-?thumbnails|grid|grid-?item|group|header|headroom|horizontal-?scroll|icon|image|image-?crop|image-?zoom|input|input-?code|input-?code-?item|input-?country|input-?date|input-?file-?dropzone|input-?file-?item|input-?image|input-?language|input-?phone|input-?phone-?dial-?code|input-?search|input-?social|input-?time|link|list|list-?group|list-?item|list-?menu|mask|menu|menu-?button|menu-?chip|menu-?country|menu-?language|modal|motion-?axis|motion-?fade|motion-?flip|motion-?scroll|motion-?sticky|motion-?transform|navigation-?item|navigation-?list|navigation-?panel|navigation-?rail|navigation-?rail-?item|page|page-?area|pagination|panel|placeholder|price|product-?card|progress|progress-?bar|quantity|radio|rating|result|ripple|scroll-?sticky|scrollbar|section|segment-?control|segment-?control-?item|select|select-?value|selectable-?area|selection-?card|sidebar|skeleton|skeleton-?item|slider|slider-?field|snackbar|snackbar-?item|snippet|steps|surface|swatch|switch|tab-?item|table|table-?flex|table-?flex-?header-?item|table-?flex-?item|table-?flex-?record|table-?header-?item|table-?item|table-?record|tabs|tabs-?navigation|tag|text-?description|text-?label|textarea|textarea-?autosize|time-?picker|timeline|tooltip|widget|widget-?grid|window))(?![\w-])/ig
 export const styleVarsReg: RegExp = /(?<=var\(--)(ref-blur|ref-font-family|ref-font-size|ref-font-weight|ref-index|ref-letterSpacing|ref-lineHeight|ref-opacity|ref-palette-red|ref-palette-orange|ref-palette-amber|ref-palette-yellow|ref-palette-lime|ref-palette-green|ref-palette-emerald|ref-palette-teal|ref-palette-cyan|ref-palette-sky|ref-palette-blue|ref-palette-indigo|ref-palette-violet|ref-palette-purple|ref-palette-fuchsia|ref-palette-pink|ref-palette-rose|ref-palette-slate|ref-palette-gray|ref-palette-zinc|ref-palette-neutral|ref-palette-stone|ref-palette-black|ref-palette-white|ref-screen|ref-shade|ref-shadow|ref-shadow-dark|ref-spacing|sys-background|sys-blur|sys-color-primary|sys-color-primaryVariant|sys-color-warning|sys-color-success|sys-color-error|sys-color-surface|sys-color-onPrimary|sys-color-onSurface|sys-color|sys-font-family|sys-font-size|sys-font-weight|sys-index|sys-letterSpacing|sys-lineHeight|sys-opacity|sys-opacity-primary|sys-opacity-surface|sys-palette|sys-rounded|sys-rounded-adaptive|sys-shade|sys-shade-dark|sys-shadow|sys-spacing|sys-spacing-grid-paddingX|sys-spacing-grid|sys-spacing-grid-gapX|sys-spacing-grid-gapY|sys-spacing-block|sys-spacing-size|sys-spacing-adaptive)/ig
 
 export const componentsList: PluginComponentImports = [
@@ -163,6 +163,10 @@ export const componentsList: PluginComponentImports = [
     reg: /^((d1|dd)-?(carousel-?pagination-?item))$/ig
   },
   {
+    name: 'D1CartItem',
+    reg: /^((d1|dd)-?(cart-?item))$/ig
+  },
+  {
     name: 'D1Cell',
     reg: /^((d1|dd)-?(cell))$/ig
   },
@@ -263,6 +267,26 @@ export const componentsList: PluginComponentImports = [
     reg: /^((d1|dd)-?(chart-?treemap-?simple))$/ig
   },
   {
+    name: 'D1Chat',
+    reg: /^((d1|dd)-?(chat))$/ig
+  },
+  {
+    name: 'D1ChatChoices',
+    reg: /^((d1|dd)-?(chat-?choices))$/ig
+  },
+  {
+    name: 'D1ChatComposer',
+    reg: /^((d1|dd)-?(chat-?composer))$/ig
+  },
+  {
+    name: 'D1ChatMessage',
+    reg: /^((d1|dd)-?(chat-?message))$/ig
+  },
+  {
+    name: 'D1ChatQuote',
+    reg: /^((d1|dd)-?(chat-?quote))$/ig
+  },
+  {
     name: 'D1Checkbox',
     reg: /^((d1|dd)-?(checkbox))$/ig
   },
@@ -319,6 +343,10 @@ export const componentsList: PluginComponentImports = [
     reg: /^((d1|dd)-?(date-?picker))$/ig
   },
   {
+    name: 'D1Descriptions',
+    reg: /^((d1|dd)-?(descriptions))$/ig
+  },
+  {
     name: 'D1Dialog',
     reg: /^((d1|dd)-?(dialog))$/ig
   },
@@ -329,6 +357,10 @@ export const componentsList: PluginComponentImports = [
   {
     name: 'D1DraggableWrapper',
     reg: /^((d1|dd)-?(draggable-?wrapper))$/ig
+  },
+  {
+    name: 'D1Drawer',
+    reg: /^((d1|dd)-?(drawer))$/ig
   },
   {
     name: 'D1Dropzone',
@@ -603,12 +635,20 @@ export const componentsList: PluginComponentImports = [
     reg: /^((d1|dd)-?(progress-?bar))$/ig
   },
   {
+    name: 'D1Quantity',
+    reg: /^((d1|dd)-?(quantity))$/ig
+  },
+  {
     name: 'D1Radio',
     reg: /^((d1|dd)-?(radio))$/ig
   },
   {
     name: 'D1Rating',
     reg: /^((d1|dd)-?(rating))$/ig
+  },
+  {
+    name: 'D1Result',
+    reg: /^((d1|dd)-?(result))$/ig
   },
   {
     name: 'D1Ripple',
@@ -647,6 +687,10 @@ export const componentsList: PluginComponentImports = [
     reg: /^((d1|dd)-?(selectable-?area))$/ig
   },
   {
+    name: 'D1SelectionCard',
+    reg: /^((d1|dd)-?(selection-?card))$/ig
+  },
+  {
     name: 'D1Sidebar',
     reg: /^((d1|dd)-?(sidebar))$/ig
   },
@@ -679,8 +723,16 @@ export const componentsList: PluginComponentImports = [
     reg: /^((d1|dd)-?(snippet))$/ig
   },
   {
+    name: 'D1Steps',
+    reg: /^((d1|dd)-?(steps))$/ig
+  },
+  {
     name: 'D1Surface',
     reg: /^((d1|dd)-?(surface))$/ig
+  },
+  {
+    name: 'D1Swatch',
+    reg: /^((d1|dd)-?(swatch))$/ig
   },
   {
     name: 'D1Switch',
@@ -731,6 +783,10 @@ export const componentsList: PluginComponentImports = [
     reg: /^((d1|dd)-?(tabs-?navigation))$/ig
   },
   {
+    name: 'D1Tag',
+    reg: /^((d1|dd)-?(tag))$/ig
+  },
+  {
     name: 'D1TextDescription',
     reg: /^((d1|dd)-?(text-?description))$/ig
   },
@@ -749,6 +805,10 @@ export const componentsList: PluginComponentImports = [
   {
     name: 'D1TimePicker',
     reg: /^((d1|dd)-?(time-?picker))$/ig
+  },
+  {
+    name: 'D1Timeline',
+    reg: /^((d1|dd)-?(timeline))$/ig
   },
   {
     name: 'D1Tooltip',

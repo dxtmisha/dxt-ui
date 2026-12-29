@@ -25,6 +25,7 @@ const propsNames: StorybookProps = [
   { name: 'reduction', type: 'boolean' },
   { name: 'size', type: 'string', option: ['xs', 'sm', 'md', 'lg', 'xl'] },
   { name: 'tabindex', type: 'string | number' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'value', type: 'EventClickValue[\'value\']' }
   // :propsList [!] System label / Системная метка

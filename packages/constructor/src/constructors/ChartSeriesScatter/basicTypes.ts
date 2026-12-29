@@ -40,6 +40,8 @@ export type ChartSeriesScatterLabelItem = {
   percentX: `${number}%`
   /** CSS percentage Y coordinate / Процентная координата Y */
   percentY: `${number}%`
+  /** Marker diameter in pixels for label clearance offset / Диаметр маркера в пикселях для отступа подписи */
+  sizePx: `${number}px`
   /** Whether this label stays visible under dense overlap checks / Сохранять ли подпись видимой при плотном наложении */
   priority: boolean
   /** Optional individual label palette override / Необязательная индивидуальная палитра подписи */

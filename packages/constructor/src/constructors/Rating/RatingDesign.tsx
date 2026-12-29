@@ -187,7 +187,8 @@ export class RatingDesign<
         this.item.getStars().map(this.renderStar)
       ),
       ...this.renderPart('value', this.props.valueHide ? undefined : this.item.getValueText()),
-      ...this.renderPart('count', this.item.getCountText())
+      ...this.renderPart('count', this.item.getCountText()),
+      ...this.item.callInstanceArray('schema', item => item.render())
     ]
 
     this.initSlot('default', children, this.item.slotData)
@@ -196,6 +197,7 @@ export class RatingDesign<
       'div',
       mergeProps(
         this.getAttrs(),
+        this.item.binds,
         {
           ref: this.element,
           class: this.classes?.value.main,

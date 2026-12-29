@@ -20,8 +20,11 @@ describe('WidgetGridKeyboard', () => {
     const step = vi.fn(() => true)
     const pick = vi.fn()
     const picked = shallowRef<{ value: string }>()
+    const isAllowed = vi.fn(() => true)
+    const toggleResize = vi.fn()
+    const getPicked = () => picked.value
     const keyboard = new WidgetGridKeyboard(
-      () => ({ isEditable: () => isEditable, step, pick, picked }) as unknown as WidgetGridEdit,
+      () => ({ isEditable: () => isEditable, step, pick, getPicked, isAllowed, toggleResize }) as unknown as WidgetGridEdit,
       () => ({
         getWidgetByTarget: () => widget,
         getWidget: () => widget,
@@ -37,7 +40,7 @@ describe('WidgetGridKeyboard', () => {
       return event
     }
 
-    return { widget, handle, step, pick, picked, press }
+    return { widget, handle, step, pick, picked, isAllowed, toggleResize, press }
   }
 
   it.each([
@@ -81,6 +84,26 @@ describe('WidgetGridKeyboard', () => {
     press('ArrowLeft', widget, { metaKey: true })
     press('Enter')
 
+    expect(step).not.toHaveBeenCalled()
+  })
+
+  it.each(['Enter', ' '])('chooses the widget by "%s" on the handle once', (key) => {
+    const { press, handle, toggleResize, step } = create()
+
+    expect(press(key, handle).defaultPrevented).toBe(true)
+    expect(press(key, handle, { repeat: true }).defaultPrevented).toBe(true)
+    expect(toggleResize).toHaveBeenCalledTimes(1)
+    expect(toggleResize).toHaveBeenCalledWith('a')
+    expect(step).not.toHaveBeenCalled()
+  })
+
+  it('leaves the arrows to the browser when the change is forbidden', () => {
+    const { press, isAllowed, step } = create()
+
+    isAllowed.mockReturnValue(false)
+
+    expect(press('ArrowDown').defaultPrevented).toBe(false)
+    expect(isAllowed).toHaveBeenCalledWith('a', 'move')
     expect(step).not.toHaveBeenCalled()
   })
 

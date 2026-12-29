@@ -1,0 +1,31 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Quantity` component is a quantity selector designed for product cards, shopping carts, and order forms. At zero it collapses into an add-to-cart button by default, expands into minus and plus controls once an item is added, and switches the minus action into a remove button at the last step before zero.
+
+**Key features:**
+
+- **Add-to-cart to stepper transition:** Shows a single add button when the value is `0`, then expands into `− [value] +` controls once positive.
+- **Remove threshold:** Replaces the decrement icon and accessible label with a delete action at the last step before `0` when `removable` is enabled.
+- **Decimal & weighted stepping:** Supports fractional `step` and `min` values (such as `0.1`, `0.5`) with precision rounding, localized `unit`, `prefix`, and `suffix`.
+- **Always-open & non-removable modes:** Use `always-open` to keep controls visible at `0` (such as inside a cart) and `:removable="false"` to lock decrement at `min`.
+- **Optional keyboard editing:** Enable `editable` to turn the center display into an accessible `spinbutton` input with `ArrowUp`, `ArrowDown`, `Home`, `End`, `Enter`, and `Escape` support.
+- **Full customization & accessibility:** Dedicated slots for every part, attribute overrides for each button, skeleton state, and ARIA live/spinbutton semantics.
+
+**Common use cases:**
+
+- Quick add-to-cart controls inside grocery and e-commerce product cards
+- Item counters inside shopping carts, checkout summaries, and weighted product pages
+- Numeric steppers in order or booking forms
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" />
+  <Quantity v-model="weight" :min="0.5" :step="0.1" :max="5" suffix="kg" />
+  <Quantity v-model="cartCount" always-open editable />
+</template>
+  `}
+    language="html"
+/>
+
+> Quantity streamlines high-frequency basket building by combining an add-to-cart button, a decimal-safe stepper, and removal semantics in a single accessible control.

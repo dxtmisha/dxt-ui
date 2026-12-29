@@ -833,7 +833,7 @@ export class DesignComponent extends DesignCommand {
     if (/\bcanvasElement\b/.test(fullPlay)) {
       params.push('canvasElement')
     }
-    if (/\bstep\b/.test(fullPlay)) {
+    if (/\bstep\s*\(/.test(fullPlay)) {
       params.push('step')
     }
     const paramStr = params.length > 0 ? `{ ${params.join(', ')} }` : 'context'

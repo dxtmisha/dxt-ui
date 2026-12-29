@@ -36,6 +36,7 @@ const propsNames: StorybookProps = [
   { name: 'start', type: 'boolean' },
   { name: 'success', type: 'boolean' },
   { name: 'tabindex', type: 'string | number' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'turn', type: 'boolean' },
   { name: 'value', type: 'EventClickValue[\'value\']' }

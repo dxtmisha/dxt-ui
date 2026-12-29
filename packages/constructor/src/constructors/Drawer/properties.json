@@ -1,0 +1,22 @@
+{
+  "paddingX": {
+    "_type": "var"
+  },
+  "paddingY": {
+    "_type": "var"
+  },
+  "#title": {},
+  "#header": {},
+  "#body": {},
+  "#footer": {},
+  "~position": {
+    "~right": {},
+    "~left": {},
+    "~top": {},
+    "~bottom": {},
+    "_default": "right"
+  },
+  "~divider": {
+    "_default": true
+  }
+}

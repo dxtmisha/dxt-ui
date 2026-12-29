@@ -11,6 +11,7 @@ const propsNames: StorybookProps = [
   { name: 'iconStarHalf', type: 'IconValue<IconProps>' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'max', type: 'number' },
+  { name: 'schema', type: 'boolean' },
   { name: 'textRating', type: 'TextValue' },
   { name: 'value', type: 'NumberOrString' },
   { name: 'valueHide', type: 'boolean' }

@@ -203,7 +203,7 @@ const activeState = computed(() => ({
       <D1Group label="Dark Mode (.d1-dark), RTL & Fallback Tonal Palette">
         <D1Grid>
           <D1GridItem base="12" md="6">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <D1ChartPieSimple
                 aria-label="Dark mode donut chart"
                 donut

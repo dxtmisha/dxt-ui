@@ -1,0 +1,124 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinDescriptions {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  container-type: inline-size;
+
+  &__header {
+    @include ui.flexBetween;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  &__heading {
+    @include ui.flexY;
+    min-width: 0;
+  }
+
+  &__extra {
+    flex-shrink: 0;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(ui.v('??sys.columns', 1), minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  &__item {
+    display: flex;
+    align-items: baseline;
+    grid-column: span ui.v('??sys.span', 1);
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  &__term {
+    @include ui.wrapAnywhere;
+    margin: 0;
+    flex-shrink: 1;
+    max-width: 50%;
+  }
+
+  &__leader {
+    flex: 1 1 auto;
+    min-width: 1rem;
+    align-self: baseline;
+  }
+
+  &__detail {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    min-width: 0;
+  }
+
+  &__value {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  &__copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
+  }
+
+  &--layout--vertical {
+    @include ui.subclass('item') {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    @include ui.subclass('term') {
+      max-width: 100%;
+    }
+
+    @include ui.subclass('leader') {
+      display: none;
+    }
+  }
+
+  &--bordered {
+    @include ui.subclass('list') {
+      overflow: hidden;
+    }
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaForcedColors {
+      &.#{ui.n('?descriptions--bordered')} {
+        @include ui.subclass('list') {
+          border-width: 1px;
+          border-style: solid;
+          border-color: CanvasText;
+        }
+      }
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+
+      @include ui.subclass('copy') {
+        transition-duration: 0s;
+        transition-property: none;
+      }
+    }
+  }
+}

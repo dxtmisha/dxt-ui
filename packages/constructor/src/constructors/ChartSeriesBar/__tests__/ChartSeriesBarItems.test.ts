@@ -8,7 +8,7 @@ import { ChartSeriesBarItems } from '../ChartSeriesBarItems'
 import type { ChartSeriesBarProps } from '../props'
 
 describe('ChartSeriesBarItems', () => {
-  it('computes sparse domain slotCount without negative bar width and checks hasViewBox', () => {
+  it('computes sparse domain slotCount without negative bar width', () => {
     const scope = effectScope()
     const props = reactive<ChartSeriesBarProps>({
       name: 'sparse',
@@ -28,12 +28,7 @@ describe('ChartSeriesBarItems', () => {
       const context = new ChartContextInclude(() => props)
       const items = new ChartSeriesBarItems(props, () => context)
 
-      expect(items.hasViewBox()).toBe(false)
       expect(items.slotCount).toBe(3)
-
-      props.width = 300
-      props.height = 150
-      expect(items.hasViewBox()).toBe(true)
 
       props.minX = 0
       props.maxX = 4

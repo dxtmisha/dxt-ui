@@ -1,0 +1,62 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinResult {
+  @include ui.flexY;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  max-width: 100%;
+
+  &__media {
+    @include ui.flexCenter;
+    flex-shrink: 0;
+  }
+
+  &__icon {
+    @include ui.flexCenter;
+  }
+
+  &__image {
+    @include ui.flexCenter;
+    position: relative;
+    max-width: 100%;
+  }
+
+  &__header {
+    @include ui.flexY;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  &__label,
+  &__subtitle,
+  &__description {
+    @include ui.wrapAnywhere;
+    max-width: 100%;
+  }
+
+  &__extra {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  &__actions {
+    max-width: 100%;
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaForcedColors {
+      &.#{ui.n('?result--bordered')} {
+        border-width: 1px;
+        border-style: solid;
+        border-color: CanvasText;
+      }
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
+  }
+}

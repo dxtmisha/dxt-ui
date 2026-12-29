@@ -33,6 +33,7 @@ const CELL_SLOTS = [
   'caption',
   'description',
   'label',
+  'leading',
   'trailing'
 ] as const
 
@@ -90,6 +91,7 @@ export class CellInclude extends ComponentIncludeAbstract<
       || CaptionInclude.is(props, slots)
       || IconTrailingInclude.is(props)
       || isFilled(props?.cellAttrs)
+      || slots?.leading
       || slots?.trailing
       || slots?.body
     )

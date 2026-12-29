@@ -150,7 +150,7 @@ export class ChartBarSimple extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('empty')]: this.isEmpty()
+      [this.naming.getStatusClass('empty')]: this.isRender() && this.isEmpty()
     }
   }
 
@@ -182,6 +182,16 @@ export class ChartBarSimple extends DesignLogicAbstract<
    */
   isEmpty(): boolean {
     return this.i('data').items.value.length === 0
+  }
+
+  /**
+   * Checks whether chart content should render (defers until client mount when `clientOnly` is true).
+   *
+   * Проверяет, должно ли рендериться содержимое графика (откладывается до монтирования на клиенте при `clientOnly: true`).
+   * @returns true if chart content should render / true, если содержимое графика должно рендериться
+   */
+  isRender(): boolean {
+    return !this.props.clientOnly || this.isMounted.value
   }
 
   /**

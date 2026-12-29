@@ -1,3 +1,4 @@
+import type { ClientOnlyPropsInclude } from '../../types/clientOnlyTypes'
 import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { ChartTreemapSimpleList } from './basicTypes'
@@ -11,7 +12,8 @@ type ChartTreemapSimplePropsToken = {
 }
 
 /** Basic properties of the ChartTreemapSimple component / Базовые свойства компонента ChartTreemapSimple */
-export type ChartTreemapSimplePropsBasic = SkeletonPropsInclude
+export type ChartTreemapSimplePropsBasic = ClientOnlyPropsInclude
+  & SkeletonPropsInclude
   & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {

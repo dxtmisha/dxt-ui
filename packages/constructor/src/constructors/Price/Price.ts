@@ -1,4 +1,5 @@
 import {
+  type ConstrBind,
   type ConstrClassObject,
   type ConstrItems,
   DesignLogicAbstract,
@@ -12,12 +13,16 @@ import { TextInclude } from '../../classes/TextInclude'
 import { FormattedNumberInclude } from '../FormattedNumber'
 import { SkeletonInclude } from '../Skeleton'
 
+import { PriceSchema } from './PriceSchema'
+
 import type { PriceSlotData } from './basicTypes'
 import type { PriceProps } from './props'
 import type { PriceComponents, PriceEmits, PriceSlots } from './types'
 
 /** Price dependency constructors type / Тип конструкторов зависимостей Price */
 export type PriceConstructors = {
+  /** Microdata constructor / Конструктор микроразметки */
+  schema: typeof PriceSchema
   /** Skeleton constructor / Конструктор скелетона */
   skeleton: typeof SkeletonInclude
   /** Text manager constructor / Конструктор менеджера текста */
@@ -43,6 +48,11 @@ export class Price extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<PriceConstructors> = {
+    schema: {
+      item: PriceSchema,
+      canCreate: () => PriceSchema.is(this.props),
+      parameters: () => [this.props]
+    },
     skeleton: {
       item: SkeletonInclude,
       canCreate: () => SkeletonInclude.is(this.props),
@@ -75,6 +85,13 @@ export class Price extends DesignLogicAbstract<
         () => this.getFormatting(this.props.valueOld),
         'formattedNumberOld'
       ]
+    }
+  }
+
+  /** Bindings of the root element / Привязки корневого элемента */
+  get binds(): ConstrBind {
+    return {
+      ...this.callInstance('schema', item => item.binds, {})
     }
   }
 

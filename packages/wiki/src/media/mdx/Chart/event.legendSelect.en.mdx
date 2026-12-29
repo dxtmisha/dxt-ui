@@ -1,0 +1,22 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `legendSelect`
+
+Emitted when a legend entry rendered by `Chart` (`showLegend`) is clicked or activated via keyboard.
+
+**Parameters:**
+
+- `item: ChartLegendItem` — selected legend item descriptor (`name`, `label`, `palette`, `type`).
+
+<Source
+    code={`
+<template>
+  <Chart
+    show-legend
+    :data="series"
+    @legend-select="(item) => console.log(item)"
+  />
+</template>
+  `}
+    language="html"
+/>

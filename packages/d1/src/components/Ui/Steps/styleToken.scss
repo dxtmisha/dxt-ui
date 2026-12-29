@@ -1,0 +1,294 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Steps;
+
+@include ui.initDesignBasic('d1.steps') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Steps.mixinSteps;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    
+    &__list {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &__item {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &__button {
+      gap: var(--d1-sys-spacing-xs);
+      
+      padding: var(--d1-sys-spacing-x);
+      
+      @include ui.gradientOpacity(#{0}); @include ui.gradient('init');
+      @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
+      
+      border-radius: var(--d1-sys-rounded-md);
+      
+      transition-duration: var(--d-sys-transitionDuration-sm);
+      transition-property: background-image, outline-color;
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+      }
+    }
+    
+    &__indicator {
+      --d1-icon-width: var(--d1-ref-spacing-4);
+      --d1-image-font-size: var(--d1-ref-spacing-4);
+      
+      @include ui.width(#{var(--d1-ref-spacing-8)});
+      @include ui.height(#{var(--d1-ref-spacing-8)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
+      
+      border-radius: var(--d1-sys-rounded-full);
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &__content {
+      gap: var(--d1-ref-spacing-2px);
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
+    }
+    
+    &__caption {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__description {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+    
+    &__connector {
+      min-width: var(--d1-ref-spacing-4);
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-top-width: var(--d1-ref-spacing-2px);
+      border-top-style: solid;
+    }
+    
+    &--direction {
+      &--vertical {
+        & .d1-steps__connector {
+          margin-block: var(--d1-sys-spacing-x);
+          margin-inline-start: var(--d1-ref-spacing-5);
+          
+          min-width: 0;
+          min-height: var(--d1-ref-spacing-6);
+          
+          border-top-width: 0;
+          border-inline-start-width: var(--d1-ref-spacing-2px);
+          border-inline-start-style: solid;
+        }
+      }
+    }
+    
+    &--clickable {
+      & .d1-steps__button {
+        @include ui.hover('.d1-steps') {
+          @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+        }
+      }
+    }
+    
+    &--size {
+      &--sm {
+        & .d1-steps__indicator {
+          @include ui.width(#{var(--d1-ref-spacing-6)});
+          @include ui.height(#{var(--d1-ref-spacing-6)});
+          
+          font-family: var(--d1-sys-font-family-basic), sans-serif;
+          @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+          font-weight: var(--d1-sys-font-weight-medium);
+          @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+          letter-spacing: var(--d1-sys-letterSpacing-xl);
+        }
+        
+        &.d1-steps--direction--vertical .d1-steps__connector {
+          margin-inline-start: var(--d1-ref-spacing-4);
+        }
+      }
+      
+      &--lg {
+        & .d1-steps__indicator {
+          @include ui.width(#{var(--d1-ref-spacing-10)});
+          @include ui.height(#{var(--d1-ref-spacing-10)});
+          
+          font-family: var(--d1-sys-font-family-basic), sans-serif;
+          @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+          font-weight: var(--d1-sys-font-weight-medium);
+          @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+          letter-spacing: var(--d1-sys-letterSpacing-xs);
+        }
+        
+        & .d1-steps__label {
+          font-family: var(--d1-sys-font-family-basic), sans-serif;
+          @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+          font-weight: var(--d1-sys-font-weight-medium);
+          @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+          letter-spacing: var(--d1-sys-letterSpacing-sm);
+        }
+        
+        &.d1-steps--direction--vertical .d1-steps__connector {
+          margin-inline-start: var(--d1-ref-spacing-6);
+        }
+      }
+    }
+    
+    & .d1-steps__item.d1-steps--status--wait {
+      & .d1-steps__indicator {
+        @include ui.color(#{var(--d1-sys-palette-onSurface)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+        
+        @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      }
+      
+      & .d1-steps__label {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+      }
+    }
+    
+    & .d1-steps__item.d1-steps--status--process {
+      & .d1-steps__indicator {
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+        
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+        @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+        
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
+        @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+      }
+      
+      & .d1-steps__label {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+    }
+    
+    & .d1-steps__item.d1-steps--status--finish {
+      & .d1-steps__indicator {
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+        
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
+        @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+        
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
+        @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+      }
+      
+      & .d1-steps__connector {
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
+        @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+      }
+    }
+    
+    & .d1-steps__item.d1-steps--status--error {
+      & .d1-steps__indicator {
+        @include ui.color(#{var(--d1-sys-palette-error)});
+        
+        @include ui.backgroundColor(#{var(--d1-sys-palette-error)});
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
+        
+        @include ui.borderColor(#{var(--d1-sys-palette-error)});
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)});
+      }
+      
+      & .d1-steps__label {
+        @include ui.color(#{var(--d1-sys-palette-error)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+      }
+    }
+    
+    &.d1-steps--dot {
+      & .d1-steps__indicator {
+        @include ui.width(#{var(--d1-ref-spacing-3)});
+        @include ui.height(#{var(--d1-ref-spacing-3)});
+        
+        @include ui.backgroundColor(#{var(--d1-sys-palette-outline)});
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+        
+        border-width: 0;
+      }
+      
+      &.d1-steps--direction--vertical .d1-steps__connector {
+        margin-inline-start: var(--d1-ref-spacing-2);
+      }
+      
+      & .d1-steps__item.d1-steps--status--process .d1-steps__indicator {
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+        @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      }
+      
+      & .d1-steps__item.d1-steps--status--finish .d1-steps__indicator {
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+        @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      }
+      
+      & .d1-steps__item.d1-steps--status--error .d1-steps__indicator {
+        @include ui.backgroundColor(#{var(--d1-sys-palette-error)});
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      }
+    }
+    
+    & .d1-steps__item.d1-steps--disabled, &.d1-steps--disabled .d1-steps__item {
+      & .d1-steps__indicator {
+        @include ui.color(#{var(--d1-sys-palette-onSurface)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
+        
+        @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)});
+        
+        @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+        @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled))});
+      }
+      
+      & .d1-steps__label {
+        @include ui.color(#{var(--d1-sys-palette-onSurface)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

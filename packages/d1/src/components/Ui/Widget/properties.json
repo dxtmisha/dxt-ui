@@ -5,9 +5,22 @@
   "focus-visible": {
     "outline": "{outline.md}"
   },
+  "editing": {
+    "outline-style": "dashed",
+    "outline-width": "{sys.spacing.outline}",
+    "outline-offset": "calc(0px - {sys.spacing.outline})"
+  },
   "#handle": {
     "focus-visible": {
       "outline": "{outline.md}"
+    },
+    "after": {
+      "border-bottom-style": "solid",
+      "border-bottom-width": "{ref.spacing.2px}",
+      "border-bottom-color": "currentColor",
+      "border-inline-end-style": "solid",
+      "border-inline-end-width": "{ref.spacing.2px}",
+      "border-inline-end-color": "currentColor"
     }
   }
 }

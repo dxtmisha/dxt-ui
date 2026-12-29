@@ -1,0 +1,36 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `SelectionCard` component wraps a native visually-hidden radio or checkbox `<input>` inside a clickable `<label>` card for delivery methods, payment options, add-ons, and pricing plans.
+
+It supports standalone boolean binding (`v-model`), single-value radio groups (`v-model:selected`), and array-based checkbox groups (`multiple` + `v-model:selected`).
+
+**Key features:**
+
+- **Three Selection Modes:** Standalone boolean toggle, radio group, and multi-select checkbox group
+- **Rich Card Anatomy:** Supports leading `icon`/`image`, `label`, `badge`, trailing `meta`, `description`, `caption`, and `footer`
+- **Layout Flexibility:** `indicatorPosition` (`start`/`end`), `indicatorHide`, `horizontal`, `compact`, and `block`
+- **Native Accessibility:** Full keyboard focus, label click targeting, `disabled`, `readonly`, and `aria-invalid` support
+
+**Common use cases:**
+
+- Delivery method selectors with price and ETA metadata
+- Payment method cards with icons and badges
+- Optional add-ons such as gift wrapping or express handling
+
+<Source
+    code={`
+<template>
+  <SelectionCard
+    v-model:selected="delivery"
+    name="delivery"
+    value-variant="courier"
+    label="Courier delivery"
+    meta="$4.90"
+    description="Delivered tomorrow between 10:00 and 14:00"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> SelectionCard turns native radio and checkbox semantics into rich, accessible option cards.

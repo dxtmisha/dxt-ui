@@ -1,0 +1,40 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChatQuote` component renders a compact quoted reference to a previous message or highlighted excerpt.
+
+It supports both block preview presentation inside chat messages and single-line inline token presentation inside a composer input, with optional jump-to-message click handling and an independent remove button.
+
+**Key features:**
+
+- **Block & Inline modes:** displays either a multi-line preview with author name or a single-line inline pill (`inline`) with character truncation (`maxLength`)
+- **Clickable navigation:** renders a native button body when `clickable` is enabled so clicking jumps to the original message
+- **Removable context:** renders a sibling remove button (`removable`) without nesting interactive controls
+- **Accessibility:** separates interactive click and remove actions, exposes localized ARIA labels via `TextInclude`, and supports disabled and skeleton states
+
+**Common use cases:**
+
+- Inline quoted fragments inside a chat composer input
+- Reply reference cards inside AI assistant or operator chat messages
+
+<Source
+    code={`
+<template>
+  <ChatQuote
+    author="Assistant"
+    text="Check the configuration in src/config.ts before deploying."
+    clickable
+    @click="onJumpToMessage"
+  />
+  <ChatQuote
+    text="Selected excerpt from previous reply"
+    inline
+    removable
+    :max-length="28"
+    @remove="onRemoveQuote"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChatQuote provides a clean, accessible quotation primitive shared between message history and chat composers.

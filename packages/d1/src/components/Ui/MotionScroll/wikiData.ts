@@ -13,6 +13,7 @@ const propsNames: StorybookProps = [
   { name: 'onUpdate:page', type: 'ModelUpdateHandler<number>' },
   { name: 'page', type: 'number' },
   { name: 'preserveScroll', type: 'boolean' },
+  { name: 'scrollbarAttrs', type: 'ConstrBind<ScrollbarPropsBasic>' },
   { name: 'step', type: 'number' },
   { name: 'tag', type: 'string' },
   { name: 'threshold', type: 'string' }

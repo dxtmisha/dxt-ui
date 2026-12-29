@@ -3,13 +3,15 @@ import { computed, ref } from 'vue'
 import type {
   ChartGaugeSimpleExpose,
   ChartGaugeSimpleList,
-  ChartGaugeSimpleRing,
-  ChartGaugeSimpleShape
+  ChartGaugeSimpleProps,
+  ChartGaugeSimpleRing
 } from '@dxtmisha/constructor/ChartGaugeSimple'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
 import DemoValue from '../../components/DemoValue.vue'
+
+type ChartGaugeSimpleShape = NonNullable<ChartGaugeSimpleProps['shape']>
 
 const shapes: readonly ChartGaugeSimpleShape[] = ['arch', 'semicircle', 'circle']
 const valueChoices: readonly number[] = [0, 28, 76, 100, 120]
@@ -238,7 +240,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
       <D1Group label="Dark Mode (.d1-dark), RTL & Empty / Boundary States">
         <D1Grid>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <div class="d1-font--labelSmall demo-chart-gauge__caption">Dark Mode (.d1-dark)</div>
               <D1ChartGaugeSimple shape="circle" :data="radialRings" center-value="81%" center-label="Goals"/>
             </DemoBox>
@@ -267,7 +269,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
 .demo-chart-gauge {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__narrow {

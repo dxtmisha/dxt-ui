@@ -1,0 +1,25 @@
+{
+  "mediaSize": {
+    "_type": "var"
+  },
+  "#cell": {},
+  "#checkbox": {},
+  "#media": {},
+  "#image": {},
+  "#title": {},
+  "#link": {},
+  "#meta": {},
+  "#status": {},
+  "#price": {},
+  "#quantity": {},
+  "#quantityStatic": {},
+  "#actions": {},
+  "#favorite": {},
+  "#remove": {},
+  "#body": {},
+  "~compact": {},
+  "~disabled": {},
+  "~readonly": {},
+  "~selected": {},
+  "~unavailable": {}
+}

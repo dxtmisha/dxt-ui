@@ -32,7 +32,7 @@ export class ChartSeriesCandlestickItems {
     () => {
       const context = this.context()
       const points = this.props.data !== undefined
-        ? context.toCoordinates(this.props.data)
+        ? context.toCoordinates(this.props.data, 'candlestick')
         : context.getSeriesByName(this.props.name ?? 'candlestick')
 
       if (points.length === 0) {

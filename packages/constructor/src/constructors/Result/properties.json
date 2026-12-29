@@ -1,0 +1,21 @@
+{
+  "#media": {},
+  "#icon": {},
+  "#image": {},
+  "#header": {},
+  "#label": {},
+  "#subtitle": {},
+  "#description": {},
+  "#extra": {},
+  "#actions": {},
+  "~status": {
+    "~success": {},
+    "~error": {},
+    "~warning": {},
+    "~info": {},
+    "~empty": {},
+    "_default": "info"
+  },
+  "~compact": {},
+  "~bordered": {}
+}

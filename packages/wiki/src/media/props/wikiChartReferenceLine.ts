@@ -19,11 +19,13 @@ export const wikiChartReferenceLine: StorybookArgsToList = {
   'chartReferenceLine.minX': wikiChartInclude.minX,
   'chartReferenceLine.minY': wikiChartInclude.minY,
   'chartReferenceLine.paddingTop': wikiChartInclude.paddingTop,
+  'chartReferenceLine.maxPoints': wikiChartInclude.maxPoints,
   'chartReferenceLine.paddingX': wikiChartInclude.paddingX,
   'chartReferenceLine.paddingY': wikiChartInclude.paddingY,
   'chartReferenceLine.resolution': wikiChartInclude.resolution,
   'chartReferenceLine.stackedX': wikiChartInclude.stackedX,
   'chartReferenceLine.stackedY': wikiChartInclude.stackedY,
   'chartReferenceLine.tickCountX': wikiChartInclude.tickCountX,
-  'chartReferenceLine.tickCountY': wikiChartInclude.tickCountY
+  'chartReferenceLine.tickCountY': wikiChartInclude.tickCountY,
+  'chartReferenceLine.tickRounding': wikiChartInclude.tickRounding
 }

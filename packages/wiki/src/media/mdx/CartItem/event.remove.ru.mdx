@@ -1,0 +1,12 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `remove`
+
+Испускается при нажатии на кнопку удаления или при уменьшении встроенного `Quantity` до нуля.
+
+<Source
+    code={`
+<CartItem :quantity="1" label="Молоко" @remove="onRemove" />
+  `}
+    language="html"
+/>

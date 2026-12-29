@@ -1,0 +1,165 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinSteps {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+
+  &__list {
+    display: flex;
+    align-items: flex-start;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+
+    &:last-child {
+      flex: 0 0 auto;
+    }
+  }
+
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: default;
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
+  }
+
+  &--clickable {
+    @include ui.subclass('button') {
+      cursor: pointer;
+
+      @include ui.disabled {
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &__indicator {
+    @include ui.flexCenter;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__label,
+  &__caption,
+  &__description {
+    @include ui.wrapAnywhere;
+  }
+
+  &--srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  &__connector {
+    flex: 1 1 auto;
+    height: 0;
+  }
+
+  &--labelPlacement--vertical {
+    @include ui.subclass('item') {
+      flex: 1 1 0;
+      align-items: flex-start;
+
+      &:last-child {
+        flex: 0 0 auto;
+      }
+    }
+
+    @include ui.subclass('button') {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    @include ui.subclass('content') {
+      align-items: center;
+    }
+  }
+
+  &--direction--vertical {
+    @include ui.subclass('list') {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    @include ui.subclass('item') {
+      flex-direction: column;
+      align-items: flex-start;
+      flex: 0 0 auto;
+      position: relative;
+    }
+
+    @include ui.subclass('button') {
+      align-items: flex-start;
+    }
+
+    @include ui.subclass('connector') {
+      width: 0;
+      height: auto;
+      min-width: 0;
+    }
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaForcedColors {
+      @include ui.subclass('indicator') {
+        border-width: 2px;
+        border-style: solid;
+        border-color: CanvasText;
+      }
+
+      @include ui.subclass('item') {
+        &.#{ui.n('?steps--active')} {
+          @include ui.subclass('indicator') {
+            @include ui.forcedColorsSelected;
+          }
+        }
+
+        &.#{ui.n('?steps--disabled')} {
+          @include ui.forcedColorsDisabled;
+        }
+      }
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      @include ui.subclass('button') {
+        transition-duration: 0s;
+        transition-property: none;
+      }
+    }
+  }
+}

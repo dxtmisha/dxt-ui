@@ -83,7 +83,8 @@
       cursor: nesw-resize;
     }
 
-    // Corner mark / Уголок
+    // Place of the corner mark, the design system draws it
+    // Место уголка, рисует его дизайн-система
     &::after {
       content: '';
       position: absolute;
@@ -91,15 +92,6 @@
       @include ui.right(25%);
       width: 40%;
       height: 40%;
-
-      // The color of the mark is the current text color. Design systems make borders transparent by default
-      // Цвет уголка равен текущему цвету текста. Дизайн-системы по умолчанию делают границы прозрачными
-      border-bottom-style: solid;
-      border-bottom-width: 2px;
-      border-bottom-color: currentColor;
-      border-inline-end-style: solid;
-      border-inline-end-width: 2px;
-      border-inline-end-color: currentColor;
     }
   }
 
@@ -108,10 +100,6 @@
     -webkit-touch-callout: none;
 
     cursor: grab;
-
-    outline-style: dashed;
-    outline-width: 1px;
-    outline-offset: -1px;
 
     > #{$root}__body {
       // Charts and frames must not swallow the pointer while the widget is moved
@@ -123,8 +111,6 @@
     }
   }
 
-  // Declared last, so that the focus stays visible over the outline of the editing
-  // Объявлено последним, чтобы фокус оставался виден поверх контура редактирования
   &:focus-visible {
     @include ui.forcedColorsFocus;
   }

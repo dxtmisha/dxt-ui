@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `quantityChange`
+
+Emitted when the embedded `Quantity` value changes.
+
+**Parameters:**
+
+- `value: number` — updated quantity value.
+- `data: QuantityEventData` — change metadata (`value`, `previous`, `source`).
+
+<Source
+    code={`
+<CartItem v-model:quantity="quantity" @quantity-change="onQuantityChange" />
+  `}
+    language="html"
+/>

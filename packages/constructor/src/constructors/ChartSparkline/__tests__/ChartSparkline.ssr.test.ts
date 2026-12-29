@@ -52,4 +52,32 @@ describe('ChartSparkline (SSR)', () => {
     expect(html).toContain('linearGradient')
     expect(html).toContain('SSR sparkline')
   })
+
+  it('defers sparkline SVG rendering during SSR when clientOnly is true', async () => {
+    const props = reactive<ChartSparklineProps>({
+      ariaLabel: 'Client Only Sparkline',
+      variant: 'area',
+      clientOnly: true,
+      data: [5, 12, 9, 20]
+    })
+
+    const html = await renderToString(createSSRApp(defineComponent({
+      setup() {
+        const design = new ChartSparklineDesign<
+          ChartSparklineComponents,
+          ChartSparklineExpose,
+          ChartSparklineClasses,
+          ChartSparklineProps
+        >('d1.chartSparkline', props, {
+          classes: computed<ConstrClasses>(() => ({ main: { 'd1-chartSparkline': true } }))
+        })
+
+        return design.render()
+      }
+    })))
+
+    expect(html).toContain('aria-label="Client Only Sparkline"')
+    expect(html).not.toContain('d1-chartSparkline__path')
+    expect(html).not.toContain('<svg')
+  })
 })

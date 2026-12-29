@@ -50,6 +50,8 @@ export class ChartSeriesLollipopLabels {
         label: entry.label,
         percentX: entry.percentX,
         percentY: entry.percentY,
+        sizePx: entry.sizePx,
+        isNegative: entry.isNegative,
         priority: entry.showLabel === true,
         palette: entry.palette
       })

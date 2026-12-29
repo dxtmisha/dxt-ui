@@ -168,6 +168,8 @@ const activeState = computed(() => ({
               :max-x="100"
               :min-y="0"
               :max-y="100"
+              :padding-x="6"
+              :padding-y="10"
               :data="chartScatterClusterA"
             />
           </div>
@@ -178,7 +180,7 @@ const activeState = computed(() => ({
       <D1Group label="Dark Mode (.d1-dark), RTL & Negative / Single-Point Boundaries">
         <D1Grid>
           <D1GridItem base="12" md="6">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <div class="d1-font--labelSmall demo-chart-scatter__caption">Dark Mode (.d1-dark)</div>
               <D1Chart
                 aria-label="Dark mode scatter chart"
@@ -234,7 +236,7 @@ const activeState = computed(() => ({
 .demo-chart-scatter {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__standalone {

@@ -11,6 +11,7 @@ const propsNames: StorybookProps = [
   { name: 'autoplay', type: 'number | boolean' },
   { name: 'autoplayDelay', type: 'number' },
   { name: 'autoplayDirection', type: 'string', option: ['next', 'previous'] },
+  { name: 'autoplayOnHover', type: 'boolean' },
   { name: 'bleed', type: 'boolean' },
   { name: 'buttonAutoplayAttrs', type: 'ConstrBind<ButtonProps>' },
   { name: 'buttonNextAttrs', type: 'ConstrBind<ButtonProps>' },

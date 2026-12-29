@@ -13,6 +13,7 @@ const propsNames: StorybookProps = [
   { name: 'native', type: 'boolean' },
   { name: 'onUpdate:modelValue', type: 'ModelUpdateHandler<FormElementsValues>' },
   { name: 'onUpdate:value', type: 'ModelUpdateHandler<FormElementsValues>' },
+  { name: 'preventSubmit', type: 'boolean' },
   { name: 'target', type: 'string' },
   { name: 'value', type: 'FormElementsValues' }
   // :propsList [!] System label / Системная метка

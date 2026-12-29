@@ -14,6 +14,7 @@ const propsNames: StorybookProps = [
   { name: 'height', type: 'number' },
   { name: 'label', type: 'string' },
   { name: 'lineStyle', type: 'string', option: ['solid', 'dashed', 'dotted'] },
+  { name: 'maxPoints', type: 'number' },
   { name: 'maxX', type: 'number' },
   { name: 'maxY', type: 'number' },
   { name: 'minX', type: 'number' },

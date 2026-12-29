@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `submit`
+
+Fires when an option is auto-submitted in `single` mode or when the confirm action is clicked in `multiple` / `confirm` mode.
+
+**Parameters:**
+
+- `value: ChatChoicesValue` — selected option value or array of values
+- `options: ChatChoiceOption[]` — matching option objects
+
+<Source
+    code={`
+<ChatChoices :options="options" @submit="(value, selectedOptions) => sendAnswer(value)"/>
+  `}
+    language="html"
+/>

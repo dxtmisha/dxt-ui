@@ -48,7 +48,7 @@ const onDayClick = (payload: CalendarBoardDayClickPayload): void => {
 }
 
 const onMoreClick = (payload: CalendarBoardMoreClickPayload): void => {
-  lastInteraction.value = `moreClick: ${payload.date} (+${payload.hiddenCount})`
+  lastInteraction.value = `moreClick: ${payload.date} (${payload.events.length})`
   onEvent(lastInteraction.value)
 }
 </script>

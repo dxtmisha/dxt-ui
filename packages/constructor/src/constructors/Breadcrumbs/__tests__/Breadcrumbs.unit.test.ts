@@ -90,5 +90,35 @@ describe('Breadcrumbs (isolated class)', () => {
     props.list = [{ label: 'Home', href: '/' }]
     expect(instance.callInstance('breadcrumbItem', item => item.is, false)).toBe(true)
     expect(instance.hasInstance('breadcrumbItem')).toBe(true)
+    expect(instance.hasInstance('schema')).toBe(false)
+  })
+
+  it('should lazily instantiate BreadcrumbsSchema only when schema is enabled with non-empty list and no skeleton', () => {
+    const props = reactive<BreadcrumbsProps>({
+      list: []
+    })
+    const instance = createBreadcrumbs(props)
+
+    expect(instance.binds.itemtype).toBeUndefined()
+    expect(instance.hasInstance('schema')).toBe(false)
+
+    props.schema = true
+    expect(instance.binds.itemtype).toBeUndefined()
+    expect(instance.hasInstance('schema')).toBe(false)
+
+    props.list = [{ label: 'Home', href: '/' }]
+    props.isSkeleton = true
+    expect(instance.binds.itemtype).toBeUndefined()
+    expect(instance.hasInstance('schema')).toBe(false)
+
+    props.isSkeleton = false
+    expect(instance.binds).toMatchObject({
+      itemscope: '',
+      itemtype: 'https://schema.org/BreadcrumbList'
+    })
+    expect(instance.hasInstance('schema')).toBe(true)
+
+    props.schema = false
+    expect(instance.binds.itemtype).toBeUndefined()
   })
 })

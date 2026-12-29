@@ -1,0 +1,41 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChatChoices from './D1ChatChoices.stories'
+import {ChatChoicesWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChatChoices}/>
+<StorybookMain
+    name={ChatChoicesWikiStorybook.getName()}
+    description={ChatChoicesWikiStorybook.getDescription()}
+    story={ChatChoices.ChatChoices}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChatChoices'} type={'chatChoices'}/>
+
+<StorybookDescriptions componentName={'ChatChoices'} type={'modes'}/>
+<Canvas of={ChatChoices.ChatChoicesModes}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'ChatChoices'} type={'event.submit'}/>
+<Canvas of={ChatChoices.ChatChoicesEventSubmit}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

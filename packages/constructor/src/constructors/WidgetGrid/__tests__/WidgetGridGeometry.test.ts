@@ -103,6 +103,20 @@ describe('WidgetGridGeometry', () => {
     expect(geometry.getCell(geometry.getMetrics()!, clientX, 70)).toEqual({ x, y: 1 })
   })
 
+  it.each([
+    ['the exact size of two cells', 210, 110, { x: 2, y: 2 }],
+    ['a size before the middle of the next cell', 264, 79, { x: 2, y: 1 }],
+    ['a size past the middle of the next cell', 266, 100, { x: 3, y: 2 }],
+    ['a negative size', -500, -500, { x: 1, y: 1 }]
+  ])('converts %s into cells', (_, width, height, size) => {
+    const { geometry, body } = create()
+
+    setComputedStyle()
+    setRect(body, 0, 0, 430, 200)
+
+    expect(geometry.getSize(geometry.getMetrics()!, width, height)).toEqual(size)
+  })
+
   it('returns the rectangle of a widget in cells', () => {
     const { geometry, body, find } = create()
 

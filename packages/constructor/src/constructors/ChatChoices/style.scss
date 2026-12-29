@@ -1,0 +1,63 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChatChoices {
+  @include ui.flexStretchY;
+  @include ui.fluid;
+
+  box-sizing: border-box;
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  &__option {
+    @include ui.flexX;
+
+    appearance: none;
+    box-sizing: border-box;
+    text-align: start;
+    cursor: pointer;
+    max-width: 100%;
+    font: inherit;
+
+    &--selected {
+      @include ui.forcedColorsSelected;
+    }
+
+    &--disabled {
+      @include ui.forcedColorsDisabled;
+
+      cursor: default;
+    }
+  }
+
+  &__optionIcon {
+    flex-shrink: 0;
+  }
+
+  &__optionContent {
+    @include ui.flexDynamicText;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  &__actions {
+    @include ui.flexX;
+
+    flex-wrap: wrap;
+  }
+
+  &--resolved {
+    .#{ui.n('?chatChoices__option')} {
+      cursor: default;
+    }
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+  }
+}

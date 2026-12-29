@@ -68,6 +68,11 @@ export class TextInclude {
     return this.get('textActions')
   }
 
+  /** Add to cart text / Текст добавления в корзину */
+  get addToCart(): string | undefined {
+    return this.get('textAddToCart')
+  }
+
   /** All day text / Текст "весь день" */
   get allDay(): string | undefined {
     return this.get('textAllDay')
@@ -76,6 +81,11 @@ export class TextInclude {
   /** AM text / Текст AM */
   get am(): string | undefined {
     return this.get('textAm')
+  }
+
+  /** Attach file text / Текст прикрепления файла */
+  get attachFile(): string | undefined {
+    return this.get('textAttachFile')
   }
 
   /** Breadcrumb navigation text / Текст навигации хлебных крошек */
@@ -128,6 +138,31 @@ export class TextInclude {
     return this.get('textChartLegend')
   }
 
+  /** Accessible chat region name / Доступное имя области чата */
+  get chat(): string | undefined {
+    return this.get('textChat')
+  }
+
+  /** Chat input placeholder and label / Плейсхолдер и подпись поля ввода чата */
+  get chatInput(): string | undefined {
+    return this.get('textChatInput')
+  }
+
+  /** Scroll to latest messages text / Текст прокрутки к последним сообщениям */
+  get chatScrollBottom(): string | undefined {
+    return this.get('textChatScrollBottom')
+  }
+
+  /** AI thinking status text / Текст состояния размышления ИИ */
+  get chatThinking(): string | undefined {
+    return this.get('textChatThinking')
+  }
+
+  /** Typing status text / Текст состояния набора сообщения */
+  get chatTyping(): string | undefined {
+    return this.get('textChatTyping')
+  }
+
   /** Clock text / Текст часов */
   get clock(): string | undefined {
     return this.get('textClock')
@@ -141,6 +176,11 @@ export class TextInclude {
   /** Code sample text / Текст блока кода */
   get codeSample(): string | undefined {
     return this.get('textCodeSample')
+  }
+
+  /** Confirm action text / Текст действия подтверждения */
+  get confirm(): string | undefined {
+    return this.get('textConfirm')
   }
 
   /** Copied to the clipboard text / Текст о копировании в буфер обмена */
@@ -176,6 +216,11 @@ export class TextInclude {
   /** Delete confirmation text / Текст подтверждения удаления */
   get deleteConfirm(): string | undefined {
     return this.get('textDeleteConfirm')
+  }
+
+  /** Dislike action text / Текст отрицательной оценки */
+  get dislike(): string | undefined {
+    return this.get('textDislike')
   }
 
   /** Download text / Текст скачивания */
@@ -216,6 +261,11 @@ export class TextInclude {
   /** Error text / Текст ошибки */
   get error(): string | undefined {
     return this.get('textError')
+  }
+
+  /** Favorite text / Текст избранного */
+  get favorite(): string | undefined {
+    return this.get('textFavorite')
   }
 
   /** First page text / Текст первой страницы */
@@ -261,6 +311,11 @@ export class TextInclude {
   /** Last page text / Текст последней страницы */
   get last(): string | undefined {
     return this.get('textLast')
+  }
+
+  /** Like action text / Текст положительной оценки */
+  get like(): string | undefined {
+    return this.get('textLike')
   }
 
   /** Loading text / Текст загрузки */
@@ -388,13 +443,38 @@ export class TextInclude {
     return this.get('textPreviousMonth')
   }
 
-  /** Rating text / Текст рейтинга */
+  /** Old price text / Текст старой цены */
   get priceOld(): string | undefined {
     return this.get('textPriceOld')
   }
 
+  /** Quantity text / Текст количества */
+  get quantity(): string | undefined {
+    return this.get('textQuantity')
+  }
+
+  /** Quote action text / Текст действия цитирования */
+  get quote(): string | undefined {
+    return this.get('textQuote')
+  }
+
   get rating(): string | undefined {
     return this.get('textRating')
+  }
+
+  /** Regenerate response action text / Текст действия повторной генерации ответа */
+  get regenerate(): string | undefined {
+    return this.get('textRegenerate')
+  }
+
+  /** Remove quote action text / Текст действия удаления цитаты */
+  get removeQuote(): string | undefined {
+    return this.get('textRemoveQuote')
+  }
+
+  /** Reply action text / Текст действия ответа */
+  get reply(): string | undefined {
+    return this.get('textReply')
   }
 
   /** Retry text / Текст повтора */
@@ -427,6 +507,11 @@ export class TextInclude {
     return this.get('textSelectDate')
   }
 
+  /** Select item text / Текст выбора позиции */
+  get selectItem(): string | undefined {
+    return this.get('textSelectItem')
+  }
+
   /** Select month text / Текст выбора месяца */
   get selectMonth(): string | undefined {
     return this.get('textSelectMonth')
@@ -447,6 +532,11 @@ export class TextInclude {
     return this.get('textSelectYear')
   }
 
+  /** Send action text / Текст действия отправки */
+  get send(): string | undefined {
+    return this.get('textSend')
+  }
+
   /** Show text / Текст показа */
   get show(): string | undefined {
     return this.get('textShow')
@@ -460,6 +550,11 @@ export class TextInclude {
   /** Start date text / Текст начальной даты */
   get startDate(): string | undefined {
     return this.get('textStartDate')
+  }
+
+  /** Stop action text / Текст действия остановки */
+  get stop(): string | undefined {
+    return this.get('textStop')
   }
 
   /** Symbol text / Текст символа */
@@ -504,6 +599,11 @@ export class TextInclude {
   /** Widget resize text / Текст изменения размера виджета */
   get widgetResize(): string | undefined {
     return this.get('textWidgetResize')
+  }
+
+  /** Instruction for changing the size of a widget / Инструкция по изменению размера виджета */
+  get widgetResizeHint(): string | undefined {
+    return this.get('textWidgetResizeHint')
   }
 
   /** Year text / Текст "год" */

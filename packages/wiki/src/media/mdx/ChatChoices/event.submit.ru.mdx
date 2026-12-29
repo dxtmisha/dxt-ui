@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `submit`
+
+Срабатывает при автоматической отправке в режиме `single` или при нажатии кнопки подтверждения в режимах `multiple` / `confirm`.
+
+**Параметры:**
+
+- `value: ChatChoicesValue` — выбранное значение или массив значений
+- `options: ChatChoiceOption[]` — соответствующие объекты вариантов
+
+<Source
+    code={`
+<ChatChoices :options="options" @submit="(value, selectedOptions) => sendAnswer(value)"/>
+  `}
+    language="html"
+/>

@@ -9,6 +9,7 @@ import type {
   ChartVisibilityAxis,
   ChartVisibilityMode
 } from '../../types/chartTypes'
+import type { ClientOnlyPropsInclude } from '../../types/clientOnlyTypes'
 import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { ChartAxisPropsBasic, ChartAxisPropsInclude } from '../ChartAxis'
 import type { ChartGridPropsBasic, ChartGridPropsInclude } from '../ChartGrid'
@@ -52,6 +53,7 @@ export type ChartPropsBasic<
   ChartSeriesBoxplot extends ChartSeriesBoxplotPropsBasic = ChartSeriesBoxplotPropsBasic,
   ChartSeriesWaterfall extends ChartSeriesWaterfallPropsBasic = ChartSeriesWaterfallPropsBasic
 > = ChartScalePropsInclude
+  & ClientOnlyPropsInclude
   & SkeletonPropsInclude
   & TextChartPropsInclude
   & TextNoDataPropsInclude

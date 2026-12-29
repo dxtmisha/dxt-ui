@@ -155,5 +155,29 @@ describe('BreadcrumbItem (isolated class)', () => {
       expect(enabledSpy).toHaveBeenCalledWith(true)
       expect(instance.i('enabled')).toBeInstanceOf(CustomEnabledInclude)
     })
+
+    it('should keep schema unallocated until schema is enabled without skeleton', () => {
+      const props = reactive<BreadcrumbItemProps>({
+        label: 'Docs',
+        href: '/docs',
+        index: 0
+      })
+      const instance = createBreadcrumbItem(props)
+
+      expect(instance.hasInstance('schema')).toBe(false)
+      expect(instance.binds.itemtype).toBeUndefined()
+      expect(instance.hasInstance('schema')).toBe(false)
+
+      props.schema = true
+      expect(instance.binds).toMatchObject({
+        itemprop: 'itemListElement',
+        itemscope: '',
+        itemtype: 'https://schema.org/ListItem'
+      })
+      expect(instance.hasInstance('schema')).toBe(true)
+
+      props.isSkeleton = true
+      expect(instance.binds.itemtype).toBeUndefined()
+    })
   })
 })

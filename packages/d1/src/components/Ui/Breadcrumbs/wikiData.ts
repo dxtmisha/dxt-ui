@@ -8,6 +8,7 @@ const propsNames: StorybookProps = [
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'itemAttrs', type: 'ConstrBind<BreadcrumbItemProps>' },
   { name: 'list', type: 'readonly ConstrBind<BreadcrumbItemProps>[]' },
+  { name: 'schema', type: 'boolean' },
   { name: 'textBreadcrumb', type: 'TextValue' }
   // :propsList [!] System label / Системная метка
 ]

@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Срабатывает при любом зафиксированном изменении количества независимо от источника (`add`, `increment`, `decrement`, `remove`, `input` или `api`).
+
+**Параметры:**
+
+- `value: number` — новое зафиксированное значение
+- `data: QuantityEventData` — объект с полями `value`, `previous` и `source`
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" @change="onChange" />
+</template>
+  `}
+    language="html"
+/>

@@ -1,0 +1,56 @@
+{
+  "maxBubbleWidth": {
+    "_type": "var"
+  },
+  "#avatar": {},
+  "#container": {},
+  "#meta": {},
+  "#author": {},
+  "#badge": {},
+  "#time": {},
+  "#before": {},
+  "#bubble": {},
+  "#quotes": {},
+  "#attachments": {},
+  "#attachment": {},
+  "#content": {},
+  "#typing": {},
+  "#typingDot": {},
+  "#after": {},
+  "#choices": {},
+  "#footer": {},
+  "#actions": {},
+  "#deliveryStatus": {},
+  "#selectionAction": {},
+  "#liveStatus": {},
+  "~role": {
+    "user": {},
+    "assistant": {},
+    "operator": {},
+    "system": {},
+    "_default": "assistant"
+  },
+  "~align": {
+    "_class": false,
+    "incoming": {},
+    "outgoing": {},
+    "center": {}
+  },
+  "~layout": {
+    "bubbles": {},
+    "feed": {},
+    "_default": "bubbles"
+  },
+  "~status": {
+    "sending": {},
+    "sent": {},
+    "delivered": {},
+    "read": {},
+    "thinking": {},
+    "streaming": {},
+    "error": {}
+  },
+  "~grouped": {},
+  "~highlighted": {},
+  "~selected": {}
+}

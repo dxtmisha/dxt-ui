@@ -59,6 +59,18 @@ export const wikiChartSparkline: StorybookArgsToList = {
     },
     hide: true
   },
+  'chartSparkline.maxPoints': {
+    type: StorybookControl.number,
+    options: {
+      category: StorybookCategory.option,
+      type: 'number',
+      description: {
+        en: 'Maximum number of points after lazy LTTB downsampling (enabled when >= 2)',
+        ru: 'Максимальное количество точек после ленивого прореживания LTTB (активно при >= 2)'
+      }
+    },
+    hide: true
+  },
   'chartSparkline.min': {
     type: StorybookControl.number,
     options: {

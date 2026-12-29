@@ -32,7 +32,7 @@ export class ChartSeriesBoxplotItems {
     () => {
       const context = this.context()
       const points = this.props.data !== undefined
-        ? context.toCoordinates(this.props.data)
+        ? context.toCoordinates(this.props.data, 'boxplot')
         : context.getSeriesByName(this.props.name ?? 'boxplot')
 
       if (points.length === 0) {

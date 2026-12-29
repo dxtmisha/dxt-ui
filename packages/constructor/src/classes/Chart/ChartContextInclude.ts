@@ -2,6 +2,7 @@ import { getCurrentInstance, getCurrentScope, inject, onScopeDispose } from 'vue
 import { isNumber } from '@dxtmisha/functional-basic'
 import type { ConstrClassObject } from '@dxtmisha/functional'
 
+import { ChartDownsample } from './ChartDownsample'
 import { ChartMath } from './ChartMath'
 import { ChartScale } from './ChartScale'
 
@@ -102,6 +103,9 @@ export class ChartContextInclude {
 
   /** Lazily instantiated local fallback scale / Лениво создаваемый локальный резервный масштаб */
   private localScaleInstance?: ChartScale
+
+  /** Lazily instantiated downsampling engine (created only when `maxPoints >= 2`) / Лениво создаваемый движок прореживания */
+  private downsampleInstance?: ChartDownsample
 
   /**
    * Constructor for ChartContextInclude.
@@ -670,18 +674,36 @@ export class ChartContextInclude {
   }
 
   /**
-   * Converts a list of raw data points using either parent context or local fallback scale.
+   * Returns resolved lazy downsampling point limit (`>= 2`), or `undefined` when disabled.
    *
-   * Преобразует список исходных точек через родительский контекст или локальный резервный масштаб.
+   * Возвращает определённый лимит точек для ленивого прореживания (`>= 2`) или `undefined`.
+   * @returns downsampling point limit or undefined / лимит точек или undefined
+   */
+  getMaxPoints(): number | undefined {
+    return this.props().maxPoints ?? this.injected?.getMaxPoints?.()
+  }
+
+  /**
+   * Converts a list of raw data points using either parent context or local fallback scale,
+   * applying lazy downsampling when `maxPoints >= 2`.
+   *
+   * Преобразует список исходных точек через родительский контекст или локальный резервный масштаб,
+   * применяя ленивое прореживание при `maxPoints >= 2`.
    * @param list raw point list / исходный список точек
+   * @param seriesType optional series type selecting downsampling strategy / необязательный тип серии
    * @returns transformed coordinate list / список преобразованных точек
    */
-  toCoordinates<T extends ChartCoordinateInput>(list: readonly T[]): ChartCoordinateList<T> {
+  toCoordinates<T extends ChartCoordinateInput>(
+    list: readonly T[],
+    seriesType: ChartSeriesType = 'line'
+  ): ChartCoordinateList<T> {
+    const effectiveList = this.downsampleListIfNeeded(list, seriesType)
+
     if (this.hasScaleOverride() || this.hasSizeOverride() || !this.injected) {
-      return this.localScale.toCoordinates(list)
+      return this.localScale.toCoordinates(effectiveList)
     }
 
-    return this.injected.toCoordinates(list)
+    return this.injected.toCoordinates(effectiveList)
   }
 
   /**
@@ -846,5 +868,35 @@ export class ChartContextInclude {
     return properties.width !== undefined
       || properties.height !== undefined
       || properties.resolution !== undefined
+  }
+
+  /**
+   * Lazily instantiates ChartDownsample and compresses a raw list only when `maxPoints >= 2` and `list.length > maxPoints`.
+   *
+   * Лениво создаёт ChartDownsample и сжимает список только при `maxPoints >= 2` и превышении лимита.
+   * @param list raw data point list / исходный список точек
+   * @param seriesType series type selecting compression strategy / тип серии
+   * @returns original or downsampled point list / исходный или прореженный список
+   */
+  protected downsampleListIfNeeded<T extends ChartCoordinateInput>(
+    list: readonly T[],
+    seriesType: ChartSeriesType
+  ): readonly T[] {
+    const maxPoints = this.getMaxPoints()
+
+    if (!ChartDownsample.is({ maxPoints }) || list.length <= Math.floor(maxPoints!)) {
+      return list
+    }
+
+    if (!this.downsampleInstance) {
+      this.downsampleInstance = new ChartDownsample()
+    }
+
+    return this.downsampleInstance.downsampleData(
+      list,
+      seriesType,
+      this.getDirection(),
+      maxPoints
+    )
   }
 }

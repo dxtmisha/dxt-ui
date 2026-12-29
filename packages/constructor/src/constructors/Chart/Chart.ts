@@ -10,6 +10,7 @@ import {
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { ChartDownsample } from '../../classes/Chart/ChartDownsample'
 import { ChartMath } from '../../classes/Chart/ChartMath'
 import { ChartProvideInclude } from '../../classes/Chart/ChartProvideInclude'
 import { ChartScale } from '../../classes/Chart/ChartScale'
@@ -84,6 +85,8 @@ export type ChartConstructors = {
   chartTooltip: typeof ChartTooltipInclude
   /** Unified chart data manager constructor / Конструктор менеджера данных графика */
   data: typeof ChartData
+  /** Lazy data downsampling engine constructor / Конструктор ленивого движка прореживания данных */
+  downsample: typeof ChartDownsample
   /** Focus and keyboard navigation manager constructor / Конструктор менеджера фокуса и клавиатурной навигации */
   focus: typeof ChartFocus
   /** Label collision detection manager constructor / Конструктор менеджера пересечений подписей */
@@ -270,6 +273,14 @@ export class Chart extends DesignLogicAbstract<
     data: {
       item: ChartData,
       parameters: () => [
+        this.props,
+        () => this.callInstance('downsample', item => item)
+      ]
+    },
+    downsample: {
+      item: ChartDownsample,
+      canCreate: () => ChartDownsample.is(this.props),
+      parameters: () => [
         this.props
       ]
     },
@@ -447,13 +458,14 @@ export class Chart extends DesignLogicAbstract<
    * @returns class map / карта классов
    */
   get classes(): ConstrClassObject {
+    const canRender = this.isRender()
     const denseThreshold = this.props.denseThreshold ?? 12
-    const gridCount = ChartMath.getGridLinesX(this.props.gridLines).length
+    const gridCount = canRender ? ChartMath.getGridLinesX(this.props.gridLines).length : 0
 
     return {
-      [this.naming.getStatusClass('dense')]: denseThreshold > 0 && gridCount >= denseThreshold,
-      [this.naming.getStatusClass('empty')]: this.isEmpty(),
-      [this.naming.getStatusClass('ready')]: this.i('size').isReady()
+      [this.naming.getStatusClass('dense')]: canRender && denseThreshold > 0 && gridCount >= denseThreshold,
+      [this.naming.getStatusClass('empty')]: canRender && this.isEmpty(),
+      [this.naming.getStatusClass('ready')]: canRender && this.i('size').isReady()
     }
   }
 
@@ -506,6 +518,16 @@ export class Chart extends DesignLogicAbstract<
     const axisVisibility = this.props.axisVisibility ?? 'all'
 
     return axisVisibility !== 'y' && axisVisibility !== 'none'
+  }
+
+  /**
+   * Checks whether chart content should render (defers until client mount when `clientOnly` is true).
+   *
+   * Проверяет, должно ли рендериться содержимое графика (откладывается до монтирования на клиенте при `clientOnly: true`).
+   * @returns true if chart content should render / true, если содержимое графика должно рендериться
+   */
+  isRender(): boolean {
+    return !this.props.clientOnly || this.isMounted.value
   }
 
   /**
@@ -578,6 +600,7 @@ export class Chart extends DesignLogicAbstract<
       getPointVisibility: () => this.props.pointVisibility,
       getLabelVisibility: () => this.props.labelVisibility,
       getDenseThreshold: () => this.props.denseThreshold ?? 12,
+      getMaxPoints: () => this.props.maxPoints,
       getSeriesList: () => this.i('series').list.value,
       getLegendItems: () => this.i('series').legendItems.value,
       getSeriesByName: name => this.i('series').getSeriesByName(name),

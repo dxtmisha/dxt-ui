@@ -60,6 +60,45 @@ describe('WidgetGridEdit', () => {
     expect(emits).not.toHaveBeenCalled()
   })
 
+  it.each([
+    [['a', 'p', 'b', 'c'], 'a', 1, ['b', 'p', 'a', 'c']],
+    [['a', 'b', 'p', 'c'], 'c', 2, ['a', 'b', 'p', 'c']],
+    [['a', 'b', 'c', 'p'], 'a', 3, ['b', 'c', 'a', 'p']]
+  ])('takes the nearest movable place instead of a pinned one in %o', (values, value, index, expected) => {
+    const { edit, order } = create({ list: values.map(item => ({ value: item, static: item === 'p' })) })
+
+    edit.moveTo(value, index)
+    expect(order()).toEqual(expected)
+  })
+
+  it('forgets a choice which is no longer allowed', () => {
+    const props: WidgetGridProps = { list: [{ value: 'a' }, { value: 'b' }] }
+    const { edit, emits } = create(props)
+
+    edit.pick('a')
+    props.list![0]!.noMove = true
+    expect(edit.getPicked()).toBeUndefined()
+
+    edit.place({ x: 1, y: 0 }, 'b')
+    expect(emits).not.toHaveBeenCalled()
+    expect(edit.picked.value).toBeUndefined()
+  })
+
+  it('toggles the choice of resizing and announces the hint', () => {
+    const { edit } = create({ list: [{ value: 'a' }, { value: 'b', noResize: true }] })
+
+    edit.toggleResize('a')
+    expect(edit.getPicked()).toEqual({ value: 'a', type: 'resize' })
+    expect(edit.status.value).toBe('Use arrow keys to change the size of the widget')
+
+    edit.toggleResize('a')
+    expect(edit.getPicked()).toBeUndefined()
+    expect(edit.status.value).toBe('')
+
+    edit.toggleResize('b')
+    expect(edit.getPicked()).toBeUndefined()
+  })
+
   it('keeps the place of pinned widgets while the others are reordered', () => {
     const { edit, order } = create({ list: [{ value: 'a' }, { value: 'b', static: true }, { value: 'c' }] })
 

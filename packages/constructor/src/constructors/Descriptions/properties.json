@@ -1,0 +1,23 @@
+{
+  "#header": {},
+  "#heading": {},
+  "#label": {},
+  "#description": {},
+  "#extra": {},
+  "#list": {},
+  "#item": {},
+  "#term": {},
+  "#leader": {},
+  "#detail": {},
+  "#value": {},
+  "#copy": {},
+  "~layout": {
+    "horizontal": {},
+    "vertical": {},
+    "_default": "horizontal"
+  },
+  "~bordered": {},
+  "~dotted": {},
+  "~striped": {},
+  "~compact": {}
+}

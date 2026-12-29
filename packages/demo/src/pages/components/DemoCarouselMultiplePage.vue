@@ -233,7 +233,6 @@ const peekThresholdSlides = computed<CarouselItemListItem[]>(() => createSlides(
 const stepMode = ref<CarouselMultipleStep>('page')
 const selectedStep = ref<number>(1)
 const stepTrace = ref<number[]>([1])
-const stepReference = ref<CarouselMultipleExpose | null>(null)
 const handleStepChange = (selected: number): void => {
   stepTrace.value = [...stepTrace.value, selected].slice(-8)
 }
@@ -364,7 +363,7 @@ const securitySlides: CarouselItemListItem[] = [
 ]
 
 const handleChange = (selected: number, detail: CarouselChangeDetail): void => {
-  appendLog('change', { selected, ...detail })
+  appendLog('change', { ...detail, selected })
 }
 
 const handleScroll = (detail: CarouselScrollDetail): void => {

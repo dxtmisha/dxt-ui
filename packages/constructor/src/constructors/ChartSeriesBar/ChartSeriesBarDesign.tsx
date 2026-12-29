@@ -115,7 +115,6 @@ export class ChartSeriesBarDesign<
    * @returns SVG VNode array / массив SVG VNode
    */
   readonly renderSvg = (): VNode[] => {
-    const context = this.item.i('context')
     const itemsController = this.item.i('items')
     const bars = itemsController.items.value
     const itemClass = this.classes?.value.item
@@ -165,7 +164,9 @@ export class ChartSeriesBarDesign<
           [styleX]: bar.x,
           [styleY]: bar.y,
           [styleSize]: bar.size,
-          [styleClip]: `-${bar.clip}px`,
+          [styleClip]: bar.clip > 0 && bar.sizeNumber > 0
+            ? `-${(bar.clip / bar.sizeNumber) * 100}%`
+            : '0px',
           ...(!bar.item.palette && gradientFill ? { fill: gradientFill } : {})
         }
       }))
@@ -181,7 +182,7 @@ export class ChartSeriesBarDesign<
         h(
           'g',
           { class: this.classes?.value.connectors },
-          connectors.map(connector => h('polygon', {
+          connectors.map(connector => h('rect', {
             key: connector.key,
             class: connectorClass
               ? {
@@ -190,7 +191,10 @@ export class ChartSeriesBarDesign<
                   [`${connectorClass}--end`]: connector.isEnd
                 }
               : undefined,
-            points: connector.points,
+            x: '0',
+            y: '0',
+            width: '100%',
+            height: '100%',
             style: {
               [styleConnectorClip]: connector.clip
             }
@@ -203,9 +207,7 @@ export class ChartSeriesBarDesign<
       h(
         'svg',
         {
-          class: this.classes?.value.svg,
-          viewBox: itemsController.hasViewBox() ? context.getViewBox() : undefined,
-          preserveAspectRatio: 'none'
+          class: this.classes?.value.svg
         },
         children
       )

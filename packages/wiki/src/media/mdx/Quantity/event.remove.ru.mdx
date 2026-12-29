@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `remove`
+
+Срабатывает при сбросе положительного количества в `0`, когда разрешено удаление (`removable`).
+
+**Параметры:**
+
+- `value: number` — всегда `0`
+- `data: QuantityEventData` — объект с полями `value`, `previous` и `source`
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" @remove="onRemove" />
+</template>
+  `}
+    language="html"
+/>

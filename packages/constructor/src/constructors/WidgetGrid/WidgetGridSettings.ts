@@ -83,6 +83,7 @@ export class WidgetGridSettings extends DesignLifecycleAbstract implements Resiz
         add('columnMin', isAuto ? `min(${this.getCellWidth()}px, 100%)` : '0px', level)
         add('columns', columns, level)
         add('rows', this.getRows(level) ?? 'auto', level)
+        add('extend', this.getRows(level) === undefined ? 1 : 0, level)
         add('cellHeight', this.toHeight(view.cellHeight, columns), level)
       }
     }

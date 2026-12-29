@@ -7,6 +7,7 @@ import { Source } from '@storybook/addon-docs/blocks';
 - drag a widget with the mouse or pen, by touch after a long press;
 - drag the handle in the corner to resize;
 - tap a widget, then tap the target cell, without dragging;
-- move the focused widget with the arrow keys, resize it with Shift and the arrows, cancel with Escape.
+- move the focused widget with the arrow keys, resize it with Shift and the arrows, cancel with Escape;
+- on the resize handle the arrows change the size, and Enter or Space chooses the widget, as a tap does. The handle is described to screen readers by `textWidgetResizeHint`.
 
 `dragHandle` is a selector of the only element which starts dragging. An item with `static` is pinned, `noMove` and `noResize` forbid one kind of change, `minWidth`, `maxWidth`, `minHeight` and `maxHeight` limit the size.

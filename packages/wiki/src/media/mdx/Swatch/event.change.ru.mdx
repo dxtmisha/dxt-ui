@@ -1,0 +1,21 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Испускается при выборе, переключении или сбросе варианта.
+
+**Параметры:**
+
+- `value: SwatchValue` — обновлённое значение, массив или `undefined`
+- `data: SwatchEventData` — объект с полями `value`, `item` и `selected`
+
+<Source
+    code={`
+<Swatch
+  v-model="selected"
+  :items="items"
+  @change="(value, data) => console.log(value, data.item.label)"
+/>
+    `}
+    language="html"
+/>

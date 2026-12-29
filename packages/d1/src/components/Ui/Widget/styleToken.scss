@@ -16,6 +16,16 @@
     border-radius: var(--d1-sys-rounded-md);
     
     &__handle {
+      &::after {
+        content: ' ';
+        border-bottom-width: var(--d1-ref-spacing-2px);
+        border-bottom-style: solid;
+        border-bottom-color: currentColor;
+        border-inline-end-width: var(--d1-ref-spacing-2px);
+        border-inline-end-color: currentColor;
+        border-inline-end-style: solid;
+      }
+      
       &:focus-visible {
         @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
         
@@ -31,6 +41,12 @@
       outline-width: var(--d1-ref-spacing-1);
       outline-style: solid;
       @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &--editing {
+      outline-width: var(--d1-sys-spacing-outline);
+      outline-style: dashed;
+      outline-offset: calc(0px - var(--d1-sys-spacing-outline));
     }
   }
   // :style [!] System label / Системная метка

@@ -31,7 +31,7 @@ describe('WidgetGrid (orchestrator)', () => {
 
     expect(createItem({ mode: 'auto' }).classes[extend]).toBe(false)
     expect(createItem({ mode: 'free' }).classes[extend]).toBe(true)
-    expect(createItem({ mode: 'free', rows: 4 }).classes[extend]).toBe(false)
+    expect(createItem({ mode: 'free', rows: 4 }).classes[extend]).toBe(true)
   })
 
   it('does not create the input helpers until they are needed', () => {

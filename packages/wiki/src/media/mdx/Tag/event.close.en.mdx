@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `close`
+
+Emitted when the user clicks the dismiss button on a `closable` tag (suppressed when `disabled` is true).
+
+**Parameters:**
+
+- `event: MouseEvent` — the native click event
+
+<Source
+    code={`
+<Tag closable label="Sale" @close="(event) => removeTag('sale', event)" />
+    `}
+    language="html"
+/>

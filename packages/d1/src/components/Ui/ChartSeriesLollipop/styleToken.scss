@@ -36,6 +36,12 @@
       @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
       @include ui.stroke(#{var(--d1-sys-palette-surface)});
       @include ui.strokeOpacity(#{1});
+      
+      &--backdrop {
+        @include ui.fill(#{var(--d1-sys-palette-surface)});
+        @include ui.fillOpacity(#{1});
+        @include ui.stroke(#{none});
+      }
     }
     
     &__label {

@@ -8,6 +8,7 @@
   "transition-property": "background-color, background-image, border, box-shadow",
   "transition-duration": "{d.sys.transitionDuration.fade.enter}",
   "transition-function": "{d.sys.transitionFunction.standard}",
+  "#contextLeading": {},
   "#context": {},
   "#contextTrailing": {},
   "#label": {},
@@ -46,6 +47,9 @@
   },
   "~iconTop": {
     "#icon": {
+      "align-self": "start"
+    },
+    "#contextLeading": {
       "align-self": "start"
     }
   }

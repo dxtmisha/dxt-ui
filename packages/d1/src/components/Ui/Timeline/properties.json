@@ -1,0 +1,167 @@
+{
+  "main": "{d.timeline}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "#item": {
+    "gap": "{sys.spacing.sm}",
+    "padding-bottom": "{sys.spacing.md}",
+    "&.??--last": {
+      "padding-bottom": "0"
+    }
+  },
+  "#rail": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#dot": {
+    "width": "{ref.spacing.3}",
+    "height": "{ref.spacing.3}",
+    "margin-top": "{ref.spacing.2px}",
+    "border-radius": "{sys.rounded.full}",
+    "background-color": "{sys.palette.outline}"
+  },
+  "#icon": {
+    "width": "{ref.spacing.7}",
+    "height": "{ref.spacing.7}",
+    "border-radius": "{sys.rounded.full}",
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.overlay}",
+    "=?icon-width": "{ref.spacing.4}",
+    "=?image-font-size": "{ref.spacing.4}"
+  },
+  "#connector": {
+    "border-inline-start-style": "solid",
+    "border-inline-start-width": "{ref.spacing.2px}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "#content": {
+    "gap": "{ref.spacing.2px}"
+  },
+  "#header": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#label": {
+    "link|font": "{font.titleSmall}"
+  },
+  "#timestamp": {
+    "link|font": "{font.bodySmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#caption": {
+    "link|font": "{font.bodySmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#description": {
+    "link|font": "{font.bodyMedium}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "~direction": {
+    "horizontal": {
+      "#item": {
+        "padding-bottom": "0",
+        "padding-inline-end": "{sys.spacing.md}",
+        "&.??--last": {
+          "padding-inline-end": "0"
+        }
+      },
+      "#dot": {
+        "margin-top": "0"
+      },
+      "#connector": {
+        "border-inline-start-width": "0",
+        "border-top-style": "solid",
+        "border-top-width": "{ref.spacing.2px}"
+      }
+    }
+  },
+  "~compact": {
+    "#item": {
+      "padding-bottom": "{sys.spacing.xs}",
+      "gap": "{sys.spacing.xs}",
+      "&.??--last": {
+        "padding-bottom": "0"
+      }
+    },
+    "&.??--direction--horizontal": {
+      "#item": {
+        "padding-bottom": "0",
+        "padding-inline-end": "{sys.spacing.xs}",
+        "&.??--last": {
+          "padding-inline-end": "0"
+        }
+      }
+    }
+  },
+  "~size": {
+    "sm": {
+      "#dot": {
+        "width": "{ref.spacing.2}",
+        "height": "{ref.spacing.2}"
+      },
+      "#icon": {
+        "width": "{ref.spacing.6}",
+        "height": "{ref.spacing.6}",
+        "=?icon-width": "{ref.spacing.3}",
+        "=?image-font-size": "{ref.spacing.3}"
+      },
+      "#label": {
+        "link|font": "{font.labelMedium}"
+      }
+    },
+    "md": {},
+    "_default": "md"
+  },
+  "& .??__item.??--status--active": {
+    "& .??__dot": {
+      "palette-background": "{sys.palette.primary}"
+    },
+    "& .??__icon": {
+      "palette-color": "{sys.palette.primary}",
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.overlay}"
+    }
+  },
+  "& .??__item.??--status--success": {
+    "& .??__dot": {
+      "background-color": "{sys.palette.success}"
+    },
+    "& .??__icon": {
+      "color": "{sys.palette.success}",
+      "background-color": "{sys.palette.success}",
+      "background-opacity": "{sys.opacity.overlay}"
+    },
+    "& .??__connector": {
+      "border-color": "{sys.palette.success}",
+      "border-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "& .??__item.??--status--warning": {
+    "& .??__dot": {
+      "background-color": "{sys.palette.warning}"
+    },
+    "& .??__icon": {
+      "color": "{sys.palette.warning}",
+      "background-color": "{sys.palette.warning}",
+      "background-opacity": "{sys.opacity.overlay}"
+    }
+  },
+  "& .??__item.??--status--error": {
+    "& .??__dot": {
+      "background-color": "{sys.palette.error}"
+    },
+    "& .??__icon": {
+      "color": "{sys.palette.error}",
+      "background-color": "{sys.palette.error}",
+      "background-opacity": "{sys.opacity.overlay}"
+    }
+  },
+  "& .??__item.??--status--muted": {
+    "& .??__dot": {
+      "background-color": "{sys.palette.outline}"
+    },
+    "& .??__label": {
+      "color-opacity": "{sys.opacity.surface.medium}"
+    }
+  },
+  "@@palette": "{palette}"
+}

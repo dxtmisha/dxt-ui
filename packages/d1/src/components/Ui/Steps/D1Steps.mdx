@@ -1,0 +1,50 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Steps from './D1Steps.stories'
+import {StepsWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Steps}/>
+<StorybookMain
+    name={StepsWikiStorybook.getName()}
+    description={StepsWikiStorybook.getDescription()}
+    story={Steps.Steps}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Steps'} type={'steps'}/>
+
+<StorybookDescriptions componentName={'Steps'} type={'clickable'}/>
+<Canvas of={Steps.StepsClickable}/>
+
+<StorybookDescriptions componentName={'Steps'} type={'vertical'}/>
+<Canvas of={Steps.StepsVertical}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Steps'} type={'event.change'}/>
+<StorybookDescriptions componentName={'Event'} type={'click'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'Slot'} type={'label'}/>
+<StorybookDescriptions componentName={'Slot'} type={'description'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

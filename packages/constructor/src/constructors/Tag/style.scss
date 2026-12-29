@@ -1,0 +1,87 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinTag {
+  @include ui.flexInlineX;
+  @include ui.paddingX(ui.v('??padding'));
+
+  max-width: 100%;
+  box-sizing: border-box;
+  vertical-align: middle;
+  white-space: nowrap;
+
+  &--hide {
+    display: none;
+  }
+
+  &__indicator {
+    flex-shrink: 0;
+
+    @include ui.forcedColorsFill;
+  }
+
+  &__icon {
+    @include ui.flexInlineCenter;
+
+    flex-shrink: 0;
+  }
+
+  &__label {
+    @include ui.truncate;
+
+    min-width: 0;
+  }
+
+  &__close {
+    @include ui.flexInlineCenter;
+    // WCAG 2.2 SC 2.5.8 minimum 24x24px touch target
+    @include ui.absoluteAfter(calc((100% - 24px) / 2));
+
+    flex-shrink: 0;
+    box-sizing: border-box;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    appearance: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
+
+    @include ui.disabled {
+      cursor: not-allowed;
+
+      @include ui.forcedColorsDisabled;
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
+  }
+
+  @at-root #{&}#{&} {
+    @include ui.mediaForcedColors {
+      border-width: 1px;
+      border-style: solid;
+      border-color: CanvasText;
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
+  }
+
+  @include ui.disabled {
+    cursor: not-allowed;
+
+    @include ui.forcedColorsDisabled;
+
+    @include ui.mediaForcedColors {
+      border-color: GrayText;
+    }
+  }
+}

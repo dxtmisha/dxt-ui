@@ -100,6 +100,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
             type="candlestick"
             aria-label="Interactive OHLC candlestick chart"
             :grid-lines="tradingGridLines"
+            :tick-count-x="0"
             :min-y="90"
             :max-y="145"
             :data="[{
@@ -131,6 +132,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <D1Chart
                 aria-label="Filled candlestick with reference line"
                 :grid-lines="tradingGridLines"
+                :tick-count-x="0"
                 :min-y="90"
                 :max-y="145"
                 show-legend
@@ -148,6 +150,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
                 type="candlestick"
                 aria-label="Hollow candlestick chart"
                 :grid-lines="tradingGridLines"
+                :tick-count-x="0"
                 :min-y="90"
                 :max-y="145"
                 :data="[{ name: 'ohlcHollow', label: 'OHLC (Hollow)', type: 'candlestick', data: ohlcData, attrs: { candleStyle: 'hollow' } }]"
@@ -164,6 +167,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <div class="d1-font--labelSmall demo-series-candlestick__caption">Standalone &lt;D1ChartSeriesCandlestick /&gt;</div>
               <div class="demo-series-candlestick__standalone">
                 <D1ChartSeriesCandlestick
+                  :width="360"
+                  :height="192"
                   :data="ohlcData"
                   :min-x="-0.5"
                   :max-x="5.5"
@@ -175,12 +180,13 @@ function nextValue<T>(list: readonly T[], current: T): T {
             </DemoBox>
           </D1GridItem>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <div class="d1-font--labelSmall demo-series-candlestick__caption">Dark Mode (.d1-dark)</div>
               <D1Chart
                 type="candlestick"
                 aria-label="Dark mode candlestick chart"
                 :grid-lines="tradingGridLines"
+                :tick-count-x="0"
                 :min-y="90"
                 :max-y="145"
                 :data="[{ name: 'darkOhlc', type: 'candlestick', data: ohlcData, attrs: { candleStyle: 'hollow' } }]"
@@ -218,7 +224,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
 .demo-series-candlestick {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__standalone {

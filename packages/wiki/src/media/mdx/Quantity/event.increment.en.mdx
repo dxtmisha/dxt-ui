@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `increment`
+
+Triggered when the quantity is increased via the increment action.
+
+**Parameters:**
+
+- `value: number` — new committed quantity value
+- `data: QuantityEventData` — metadata containing `value`, `previous`, and `source`
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" @increment="onIncrement" />
+</template>
+  `}
+    language="html"
+/>

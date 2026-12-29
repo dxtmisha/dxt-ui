@@ -1,3 +1,4 @@
+import type { ClientOnlyPropsInclude } from '../../types/clientOnlyTypes'
 import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { ChartGaugeSimpleList } from './basicTypes'
@@ -13,7 +14,8 @@ type ChartGaugeSimplePropsToken = {
 }
 
 /** Basic properties of the ChartGaugeSimple component / Базовые свойства компонента ChartGaugeSimple */
-export type ChartGaugeSimplePropsBasic = SkeletonPropsInclude
+export type ChartGaugeSimplePropsBasic = ClientOnlyPropsInclude
+  & SkeletonPropsInclude
   & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {

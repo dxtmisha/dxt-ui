@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `add`
+
+Срабатывает при переходе количества из `0` в положительное значение (по клику на кнопку добавления, увеличению от нуля или ручному вводу).
+
+**Параметры:**
+
+- `value: number` — новое зафиксированное значение
+- `data: QuantityEventData` — объект с полями `value`, `previous` и `source`
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" @add="onAdd" />
+</template>
+  `}
+    language="html"
+/>

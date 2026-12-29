@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `increment`
+
+Срабатывает при увеличении количества действием увеличения.
+
+**Параметры:**
+
+- `value: number` — новое зафиксированное значение
+- `data: QuantityEventData` — объект с полями `value`, `previous` и `source`
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" @increment="onIncrement" />
+</template>
+  `}
+    language="html"
+/>

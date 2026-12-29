@@ -1,0 +1,102 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChatComposer {
+  @include ui.flexStretchY;
+  @include ui.fluid;
+
+  position: relative;
+  box-sizing: border-box;
+
+  &:focus-within {
+    @include ui.forcedColorsFocus;
+  }
+
+  &__attachments {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  &__attachment {
+    @include ui.flexX;
+
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  &__quotes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+  }
+
+  &__editor {
+    @include ui.flexStretchY;
+
+    position: relative;
+    min-width: 0;
+
+    & > .#{ui.n('?chatComposer__input')} {
+      overflow-y: auto;
+    }
+  }
+
+  &__input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-height: ui.v('??maxHeight');
+    resize: none;
+    border: none;
+    outline: none;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+
+  &__toolbar {
+    @include ui.flexBetween;
+
+    flex-wrap: wrap;
+  }
+
+  &__toolbarStart,
+  &__toolbarEnd {
+    @include ui.flexX;
+
+    flex-wrap: wrap;
+  }
+
+  &__fileInput {
+    @include ui.visuallyHidden;
+  }
+
+  &--quoteInline {
+    .#{ui.n('?chatComposer__editor')} {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .#{ui.n('?chatComposer__quotes')} {
+      flex: 0 1 auto;
+      max-width: 100%;
+    }
+
+    .#{ui.n('?chatComposer__input')} {
+      flex: 1 1 10ch;
+      width: auto;
+    }
+  }
+
+  &--enter {
+    @include ui.forcedColorsSelected;
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+  }
+}

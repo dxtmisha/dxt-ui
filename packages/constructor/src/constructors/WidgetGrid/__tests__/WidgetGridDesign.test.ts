@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import { mount } from './mount'
-import { stopScopes } from './mocks'
+import { createPointerEvent, stopScopes } from './mocks'
 
 describe('WidgetGridDesign', () => {
   let grid: ReturnType<typeof mount> | undefined
@@ -49,7 +49,10 @@ describe('WidgetGridDesign', () => {
     expect(widget.getAttribute('aria-describedby')).toBe(hint.id)
     expect(hint.textContent).toBe('Use arrow keys to move the widget, Shift with arrow keys to resize it')
     expect(status.getAttribute('aria-live')).toBe('polite')
-    expect(widget.querySelector('[data-handle="resize"]')).not.toBeNull()
+    const handle = widget.querySelector('[data-handle="resize"]')!
+    const resizeHint = grid.root.querySelector(`#${CSS.escape(handle.getAttribute('aria-describedby')!)}`)!
+
+    expect(resizeHint.textContent).toBe('Use arrow keys to change the size of the widget')
   })
 
   it('blocks the content of the widgets while editing, except the active ones', async () => {
@@ -63,6 +66,29 @@ describe('WidgetGridDesign', () => {
     await nextTick()
 
     expect(getInert()).toEqual([true, true, false])
+  })
+
+  it('drops the choice made by a tap when the editing is turned off', async () => {
+    grid = mount({ editable: true, list: [{ value: 'a' }, { value: 'b' }] })
+
+    const getPicked = () => grid!.widgets().filter(widget => widget.classList.contains('test-widgetGrid__widget--picked')).length
+
+    grid.find('a').dispatchEvent(createPointerEvent('pointerdown'))
+    window.dispatchEvent(createPointerEvent('pointerup'))
+    await nextTick()
+
+    expect(getPicked()).toBe(1)
+
+    grid.props.editable = false
+    await nextTick()
+    await nextTick()
+
+    expect(getPicked()).toBe(0)
+
+    grid.props.editable = true
+    await nextTick()
+
+    expect(getPicked()).toBe(0)
   })
 
   it('exposes moving and resizing', async () => {

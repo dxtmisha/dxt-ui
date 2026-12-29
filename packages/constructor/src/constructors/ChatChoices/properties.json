@@ -1,0 +1,21 @@
+{
+  "#question": {},
+  "#description": {},
+  "#list": {},
+  "#option": {},
+  "#optionIcon": {},
+  "#optionContent": {},
+  "#optionLabel": {},
+  "#optionDescription": {},
+  "#actions": {},
+  "#custom": {},
+  "~mode": {
+    "single": {},
+    "multiple": {},
+    "confirm": {},
+    "_default": "single"
+  },
+  "~resolved": {},
+  "~compact": {},
+  "disabled": {}
+}

@@ -1,0 +1,22 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `legendSelect`
+
+Вызывается при клике или клавиатурной активации элемента легенды, отображаемой компонентом `Chart` (`showLegend`).
+
+**Параметры:**
+
+- `item: ChartLegendItem` — объект выбранного элемента легенды (`name`, `label`, `palette`, `type`).
+
+<Source
+    code={`
+<template>
+  <Chart
+    show-legend
+    :data="series"
+    @legend-select="(item) => console.log(item)"
+  />
+</template>
+  `}
+    language="html"
+/>

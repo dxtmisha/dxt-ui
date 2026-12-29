@@ -70,6 +70,7 @@ export const wikiChartSeriesWaterfall: StorybookArgsToList = {
   'chartSeriesWaterfall.minX': wikiChartInclude.minX,
   'chartSeriesWaterfall.minY': wikiChartInclude.minY,
   'chartSeriesWaterfall.paddingTop': wikiChartInclude.paddingTop,
+  'chartSeriesWaterfall.maxPoints': wikiChartInclude.maxPoints,
   'chartSeriesWaterfall.paddingX': wikiChartInclude.paddingX,
   'chartSeriesWaterfall.paddingY': wikiChartInclude.paddingY,
   'chartSeriesWaterfall.paletteNegative': {

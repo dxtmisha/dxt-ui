@@ -1,0 +1,231 @@
+// @vitest-environment jsdom
+import './testWarnings'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createApp, defineComponent, nextTick, reactive } from 'vue'
+import { writeClipboardData } from '@dxtmisha/functional'
+
+import { ChatMessageDesign } from '../ChatMessageDesign'
+import { defaultsChatMessage, type ChatMessageProps } from '../props'
+import type { ChatMessageClasses, ChatMessageComponents, ChatMessageExpose } from '../types'
+
+vi.mock('@dxtmisha/functional', async () => {
+  const actual = await vi.importActual<typeof import('@dxtmisha/functional')>('@dxtmisha/functional')
+
+  return {
+    ...actual,
+    writeClipboardData: vi.fn()
+  }
+})
+
+const cleanups: (() => void)[] = []
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.mocked(writeClipboardData).mockReset().mockResolvedValue(true)
+})
+
+afterEach(() => {
+  cleanups.splice(0).reverse().forEach(cleanup => cleanup())
+  vi.useRealTimers()
+})
+
+function mountChatMessage(
+  initialProps: ChatMessageProps = {},
+  emits: Record<string, (...args: unknown[]) => void> = {}
+) {
+  const host = document.createElement('div')
+  document.body.appendChild(host)
+  const props = reactive<ChatMessageProps>({ ...defaultsChatMessage, ...initialProps })
+  let exposedApi: ChatMessageExpose | undefined
+
+  const app = createApp(defineComponent({
+    setup() {
+      const design = new ChatMessageDesign<ChatMessageComponents, ChatMessageExpose, ChatMessageClasses, ChatMessageProps>(
+        'd1.chatMessage',
+        props,
+        {
+          emits: (type: string, ...args: unknown[]) => {
+            emits[type]?.(...args)
+          }
+        }
+      )
+
+      exposedApi = design.expose() as ChatMessageExpose
+      return design.render()
+    }
+  }))
+
+  app.mount(host)
+  cleanups.push(() => {
+    app.unmount()
+    host.remove()
+  })
+
+  return { host, props, exposedApi }
+}
+
+describe('ChatMessage (unit & integration)', () => {
+  it('resolves alignment from role and renders author, badge, quotes, attachments, and delivery status', () => {
+    const onQuoteClick = vi.fn()
+    const { host, props } = mountChatMessage(
+      {
+        id: 'm1',
+        role: 'operator',
+        authorName: 'Anna',
+        authorBadge: 'Operator',
+        content: 'I checked your order.',
+        time: '12:04',
+        status: 'read',
+        quotes: [{ id: 'q1', messageId: 'm0', author: 'User', text: 'Where is order #12?' }],
+        attachments: [{ id: 'a1', name: 'receipt.pdf', status: 'uploaded' }]
+      },
+      { quoteClick: onQuoteClick }
+    )
+
+    const root = host.querySelector('article')
+    expect(root?.classList.contains('d1-chatMessage--align--incoming')).toBe(true)
+    expect(host.querySelector('.d1-chatMessage__author')?.textContent).toBe('Anna')
+    expect(host.querySelector('.d1-chatMessage__badge')?.textContent).toBe('Operator')
+    expect(host.querySelector('.d1-chatMessage__deliveryStatus')?.textContent).toBe('✓✓')
+    expect(host.querySelector('.d1-chatMessage__attachments')?.textContent).toContain('receipt.pdf')
+
+    host.querySelector<HTMLButtonElement>('.d1-chatMessage__quotes button')?.click()
+    expect(onQuoteClick).toHaveBeenCalledTimes(1)
+
+    props.role = 'user'
+    expect(props.role).toBe('user')
+  })
+
+  it('copies text with live status announcement and triggers quote, regenerate, feedback, edit, and retry actions', async () => {
+    const onCopy = vi.fn()
+    const onQuote = vi.fn()
+    const onRegenerate = vi.fn()
+    const onFeedback = vi.fn()
+    const onEdit = vi.fn()
+    const onRetry = vi.fn()
+
+    const { host } = mountChatMessage(
+      {
+        id: 'ai-1',
+        role: 'assistant',
+        authorName: 'AI',
+        content: 'Generated answer',
+        time: '24m ago',
+        copyable: true,
+        quotable: true,
+        regeneratable: true,
+        feedbackable: true,
+        editable: true,
+        retryable: true,
+        delayHide: 500
+      },
+      {
+        copy: onCopy,
+        quote: onQuote,
+        regenerate: onRegenerate,
+        feedback: onFeedback,
+        edit: onEdit,
+        retry: onRetry
+      }
+    )
+
+    host.querySelector<HTMLButtonElement>('[data-chat-action="copy"]')?.click()
+    await vi.advanceTimersByTimeAsync(0)
+    await nextTick()
+
+    expect(writeClipboardData).toHaveBeenCalledExactlyOnceWith('Generated answer')
+    expect(onCopy).toHaveBeenCalledWith('Generated answer', 'ai-1')
+    expect(host.querySelector('.d1-chatMessage__liveStatus')?.textContent).toBe('Copied to the clipboard')
+
+    await vi.advanceTimersByTimeAsync(500)
+    await nextTick()
+    expect(host.querySelector('.d1-chatMessage__liveStatus')?.textContent).toBe('')
+
+    host.querySelector<HTMLButtonElement>('[data-chat-action="quote"]')?.click()
+    expect(onQuote).toHaveBeenCalledWith({ messageId: 'ai-1', author: 'AI', text: 'Generated answer' })
+
+    host.querySelector<HTMLButtonElement>('[data-chat-action="regenerate"]')?.click()
+    expect(onRegenerate).toHaveBeenCalledWith('ai-1')
+
+    host.querySelector<HTMLButtonElement>('[data-chat-action="like"]')?.click()
+    expect(onFeedback).toHaveBeenCalledWith('like', 'ai-1')
+
+    host.querySelector<HTMLButtonElement>('[data-chat-action="edit"]')?.click()
+    expect(onEdit).toHaveBeenCalledWith('ai-1')
+
+    host.querySelector<HTMLButtonElement>('[data-chat-action="retry"]')?.click()
+    expect(onRetry).toHaveBeenCalledWith('ai-1')
+  })
+
+  it('renders thinking dots when status is thinking without content and supports text-selection quoting', async () => {
+    const onQuote = vi.fn()
+    const { host, props } = mountChatMessage(
+      {
+        id: 'ai-2',
+        role: 'assistant',
+        authorName: 'Gemini',
+        status: 'thinking',
+        content: ''
+      },
+      { quote: onQuote }
+    )
+
+    expect(host.querySelector('.d1-chatMessage__typing')).not.toBeNull()
+    expect(host.querySelector('article')?.getAttribute('aria-busy')).toBe('true')
+
+    props.status = 'sent'
+    props.content = 'Select this specific phrase to quote it.'
+    await nextTick()
+
+    const contentElement = host.querySelector<HTMLDivElement>('.d1-chatMessage__content')
+    expect(contentElement?.firstChild).not.toBeNull()
+
+    const range = document.createRange()
+    if (contentElement?.firstChild) {
+      range.setStart(contentElement.firstChild, 7)
+      range.setEnd(contentElement.firstChild, 27)
+    }
+
+    const selection = window.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+    document.dispatchEvent(new Event('selectionchange'))
+    await nextTick()
+
+    const selectionButton = host.querySelector<HTMLButtonElement>('.d1-chatMessage__selectionAction')
+    expect(selectionButton).not.toBeNull()
+    selectionButton?.click()
+    await nextTick()
+
+    expect(onQuote).toHaveBeenCalledWith({
+      messageId: 'ai-2',
+      author: 'Gemini',
+      text: 'this specific phrase'
+    })
+  })
+
+  it('does not clear an unrelated external browser selection on clearSelection()', () => {
+    const externalParagraph = document.createElement('p')
+    externalParagraph.textContent = 'External selected text'
+    document.body.appendChild(externalParagraph)
+    cleanups.push(() => externalParagraph.remove())
+
+    const { exposedApi } = mountChatMessage({
+      id: 'm-ext',
+      content: 'Message content'
+    })
+
+    const range = document.createRange()
+    if (externalParagraph.firstChild) {
+      range.setStart(externalParagraph.firstChild, 0)
+      range.setEnd(externalParagraph.firstChild, 8)
+    }
+
+    const selection = window.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+
+    exposedApi?.clearSelection()
+    expect(selection?.toString()).toBe('External')
+  })
+})

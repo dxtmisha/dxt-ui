@@ -1,0 +1,84 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChat {
+  @include ui.flexStretchY;
+  @include ui.fluid;
+
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  &__header {
+    flex-shrink: 0;
+  }
+
+  &__body {
+    @include ui.flexDynamic;
+
+    position: relative;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  &__messages {
+    @include ui.flexStretchY;
+
+    width: 100%;
+    min-height: 100%;
+    max-width: ui.v('??maxContentWidth', 100%);
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+
+  &__empty {
+    @include ui.flexY;
+
+    margin-block: auto;
+    text-align: center;
+  }
+
+  &__suggestions {
+    @include ui.flexCenter;
+
+    flex-wrap: wrap;
+  }
+
+  &__statusBar {
+    flex-shrink: 0;
+  }
+
+  &__scrollBottom {
+    position: relative;
+    align-self: flex-end;
+    height: 0;
+    overflow: visible;
+    z-index: 4;
+    display: inline-flex;
+    align-items: flex-end;
+  }
+
+  &__footer {
+    flex-shrink: 0;
+    width: 100%;
+    max-width: ui.v('??maxContentWidth', 100%);
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+
+  &__dropOverlay {
+    @include ui.absolute;
+    @include ui.flexCenter;
+    @include ui.forcedColorsSurface;
+
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  &--fullHeight {
+    height: 100%;
+  }
+
+  &--enter {
+    @include ui.forcedColorsSelected;
+  }
+}

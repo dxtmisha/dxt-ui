@@ -132,4 +132,20 @@ describe('WidgetGridItems', () => {
     props.list = [{ value: 'c' }]
     expect(items.list.map(item => item.value)).toEqual(['c'])
   })
+
+  it('shows the former list again when the parent returns it, as an undo does', () => {
+    const source: WidgetGridItem[] = [{ value: 'a' }, { value: 'b' }]
+    const props = reactive<WidgetGridProps>({ list: source })
+    const { items } = create(props)
+    const next = preview(items, 'a')
+
+    next.list = [next.list[1]!, next.list[0]!]
+    items.save(next)
+
+    props.list = items.list
+    expect(items.list.map(item => item.value)).toEqual(['b', 'a'])
+
+    props.list = source
+    expect(items.list.map(item => item.value)).toEqual(['a', 'b'])
+  })
 })

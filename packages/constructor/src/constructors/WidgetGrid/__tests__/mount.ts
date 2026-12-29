@@ -23,6 +23,7 @@ export const TestWidget = defineComponent({
     'contentInert',
     'contentActive',
     'textWidgetResize',
+    'handleDescribedby',
     'tag'
   ],
   setup(props) {

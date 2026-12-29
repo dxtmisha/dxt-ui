@@ -233,5 +233,28 @@ describe('Accordion (Unit)', () => {
 
       expect(accordion.i('open').open.value).toBe(false)
     })
+
+    it('should lazily instantiate AccordionSchema only when schema, label, default slot, and non-skeleton hold', () => {
+      const { accordion, props } = createMountedAccordion(
+        { label: 'FAQ item' },
+        vi.fn(),
+        { default: () => 'Answer' }
+      )
+
+      expect(accordion.hasInstance('schema')).toBe(false)
+      expect(accordion.binds.itemtype).toBeUndefined()
+      expect(accordion.hasInstance('schema')).toBe(false)
+
+      props.schema = true
+      expect(accordion.binds).toMatchObject({
+        itemprop: 'mainEntity',
+        itemscope: '',
+        itemtype: 'https://schema.org/Question'
+      })
+      expect(accordion.hasInstance('schema')).toBe(true)
+
+      props.cellAttrs = { isSkeleton: true }
+      expect(accordion.binds.itemtype).toBeUndefined()
+    })
   })
 })

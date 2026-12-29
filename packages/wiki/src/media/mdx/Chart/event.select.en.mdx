@@ -1,0 +1,21 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Emitted when the currently focused data point or bar is clicked or activated via `Enter` or `Space`.
+
+**Parameters:**
+
+- `item: ChartFocusItem` — selected point metadata including series name, point index, and values.
+
+<Source
+    code={`
+<template>
+  <Chart
+    :data="series"
+    @select="(item) => console.log(item)"
+  />
+</template>
+  `}
+    language="html"
+/>

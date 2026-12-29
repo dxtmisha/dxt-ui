@@ -73,14 +73,14 @@ export const TestFormattedNumber = toComponent(
 export const TestPrice = toComponent(
   PriceDesign,
   'price',
-  ['value', 'valueOld', 'currency', 'language', 'prefix', 'suffix', 'discountHide', 'isSkeleton'],
+  ['value', 'valueOld', 'currency', 'language', 'prefix', 'suffix', 'discountHide', 'isSkeleton', 'schema'],
   { formattedNumber: TestFormattedNumber }
 )
 
 export const TestRating = toComponent(
   RatingDesign,
   'rating',
-  ['value', 'max', 'count', 'valueHide', 'isSkeleton'],
+  ['value', 'max', 'count', 'valueHide', 'isSkeleton', 'schema'],
   { icon: MockIcon },
   defaultsRating
 )

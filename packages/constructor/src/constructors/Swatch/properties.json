@@ -1,0 +1,26 @@
+{
+  "#header": {},
+  "#label": {},
+  "#selectedLabel": {},
+  "#list": {},
+  "#item": {},
+  "#swatch": {},
+  "#swatchSecondary": {},
+  "#image": {},
+  "#text": {},
+  "#check": {},
+  "#strike": {},
+  "#caption": {},
+  "~shape": {
+    "~circle": {},
+    "~rounded": {},
+    "~square": {},
+    "~pill": {},
+    "_default": "rounded"
+  },
+  "~wrap": {
+    "_default": true
+  },
+  "~disabled": {},
+  "~readonly": {}
+}

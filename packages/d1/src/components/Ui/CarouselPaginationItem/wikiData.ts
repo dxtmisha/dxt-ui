@@ -14,6 +14,7 @@ const propsNames: StorybookProps = [
   { name: 'readonly', type: 'boolean' },
   { name: 'scale', type: 'string', option: ['none', 'xs', 'sm', 'md'] },
   { name: 'selected', type: 'boolean' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'textSlide', type: 'TextValue' },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'type', type: 'string', option: ['bullet', 'dot', 'line'] },

@@ -4,6 +4,7 @@ import D1Price from './D1Price.vue'
 import { PriceWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
+import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { expect, within } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 
@@ -89,6 +90,27 @@ export const PriceTestCases: Story = {
     await expect(part('hidden', 'discount')).toBeNull()
     await expect(part('texts', 'prefix')).toHaveTextContent('from')
     await expect(part('texts', 'suffix')).toHaveTextContent('/ month')
+  }
+}
+export const PriceTestSkeleton: Story = {
+  name: 'Тест: состояние скелетона',
+  render: () => ({
+    components: { D1Price, D1Skeleton },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+  <D1Skeleton :active="true">
+    <div data-testid="skeleton"><D1Price :value="750" :value-old="1000" currency="USD" language="en-US" is-skeleton/></div>
+  </D1Skeleton>
+  <div data-testid="ready"><D1Price :value="750" :value-old="1000" currency="USD" language="en-US"/></div>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByTestId('skeleton').querySelector('[class*="skeleton"]')).not.toBeNull()
+    await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).toBeNull()
   }
 }
 // :story-items [!] System label / Системная метка

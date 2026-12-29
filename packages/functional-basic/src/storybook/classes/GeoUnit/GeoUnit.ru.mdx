@@ -29,29 +29,34 @@ const ruUnit = new GeoUnit('ru-RU')
 
 ### Статические методы
 - `GeoUnit.getInstance(code?: string): GeoUnit` — Возвращает кэшированный экземпляр `GeoUnit` для указанной локали.
+- `GeoUnit.setMaxItems(max?: number): void` — Устанавливает максимальное количество кэшируемых экземпляров (по умолчанию `32`) и очищает кэш при превышении лимита.
 
 ### Информация
 - `getLocation(): string` — Возвращает стандартный код локали (например, `'en-US'`).
+- `getTargetUnit(sourceUnit: string): string` — Возвращает идентификатор целевой единицы измерения для текущей локали (например, `'kilometer'` → `'mile'` для `en-US`, `'kilometer'` для `ru-RU`).
 
-### Универсальное форматирование
+### Универсальное форматирование и конвертация
 - `format(value: NumberOrString, unit: string, options?: Intl.NumberFormatOptions): string` — Конвертирует и форматирует значение для указанной единицы измерения (`'millimeter'`, `'centimeter'`, `'meter'`, `'kilometer'`, `'square-meter'`, `'hectare'`, `'gram'`, `'kilogram'`, `'tonne'`, `'milliliter'`, `'liter'`, `'celsius'`, `'kilometer-per-hour'`).
+- `toNumber(value: NumberOrString, unit: string): number` — Конвертирует значение для указанной единицы измерения в соответствии с локалью и возвращает число типа `number` без форматирования.
+- `unit(unit: string, options?: Intl.NumberFormatOptions, value?: NumberOrString): string` — Возвращает только локализованное обозначение единицы измерения для указанной метрической единицы (с опциональным `value` для учёта формы множественного числа).
 
 `GeoUnit` сам выбирает единицу и стиль вывода. Опции вроде `maximumFractionDigits` управляют отображением. Если региональная настройка задаёт преобразование, для которого нет коэффициента или формулы, результат сохраняет исходное число и единицу. Для `square-meter`, `square-foot`, `tonne` и `ton` число форматируется по выбранной локали, а единица выводится в краткой форме. Этим единицам соответствуют `m²`, `sq ft`, `t` и `tn`.
 
 ### Специализированные методы
-- `celsius(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Градусы Цельсия (конвертируются в Фаренгейты для США).
-- `centimeter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Сантиметры (в дюймы).
-- `gram(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Граммы (в унции).
-- `hectare(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Гектары (в акры).
-- `kilogram(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Килограммы (в фунты).
-- `kilometer(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Километры (в мили).
-- `kilometerPerHour(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Километры в час (в мили в час).
-- `liter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Литры (в галлоны).
-- `meter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Метры (в футы).
-- `milliliter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Миллилитры (в жидкие унции).
-- `millimeter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Миллиметры (в дюймы).
-- `squareMeter(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Квадратные метры (в квадратные футы).
-- `tonne(value: NumberOrString, options?: Intl.NumberFormatOptions): string` — Тонны (в короткие тонны).
+Для каждой единицы доступен метод форматирования в строку и парный метод `*Number(value: NumberOrString): number`, возвращающий сконвертированное число:
+- `celsius` / `celsiusNumber` — Градусы Цельсия (конвертируются в Фаренгейты для США).
+- `centimeter` / `centimeterNumber` — Сантиметры (в дюймы).
+- `gram` / `gramNumber` — Граммы (в унции).
+- `hectare` / `hectareNumber` — Гектары (в акры).
+- `kilogram` / `kilogramNumber` — Килограммы (в фунты).
+- `kilometer` / `kilometerNumber` — Километры (в мили).
+- `kilometerPerHour` / `kilometerPerHourNumber` — Километры в час (в мили в час).
+- `liter` / `literNumber` — Литры (в галлоны).
+- `meter` / `meterNumber` — Метры (в футы).
+- `milliliter` / `milliliterNumber` — Миллилитры (в жидкие унции).
+- `millimeter` / `millimeterNumber` — Миллиметры (в дюймы).
+- `squareMeter` / `squareMeterNumber` — Квадратные метры (в квадратные футы).
+- `tonne` / `tonneNumber` — Тонны (в короткие тонны).
 
 ## Примеры
 
@@ -64,5 +69,9 @@ console.log(usUnit.meter(100))   // "328.084 ft"
 
 console.log(ruUnit.celsius(0))   // "0 °C"
 console.log(usUnit.celsius(0))   // "32°F"
+
+console.log(usUnit.toNumber(10, 'kilometer')) // 6.21371192
+console.log(usUnit.getTargetUnit('kilometer')) // "mile"
+console.log(usUnit.unit('kilometer'))         // "mi"
 ```
 

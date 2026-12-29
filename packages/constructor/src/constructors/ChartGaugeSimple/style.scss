@@ -169,20 +169,23 @@
   }
 
   &--rounded {
-    .#{ui.n('??__track')},
-    .#{ui.n('??__arc')} {
+    @include ui.subclass('track') {
+      stroke-linecap: round;
+    }
+
+    @include ui.subclass('arc') {
       stroke-linecap: round;
     }
   }
 
   &--shape--semicircle {
-    .#{ui.n('??__visual')} {
+    @include ui.subclass('visual') {
       aspect-ratio: 200 / 122;
     }
 
-    .#{ui.n('??__center')} {
+    @include ui.subclass('center') {
       justify-content: flex-end;
-      padding-bottom: 6%;
+      padding: 0 22% 1%;
     }
   }
 

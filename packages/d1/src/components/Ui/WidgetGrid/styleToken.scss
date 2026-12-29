@@ -11,6 +11,9 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
+    --d1-widgetGrid-cellHeight: var(--d1-ref-spacing-96);
+    --d1-widgetGrid-guideOpacity: var(--d1-sys-opacity-overlay);
+    --d1-widgetGrid-placeholderOpacity: var(--d1-ref-opacity-48);
     --d1-widgetGrid-gap: var(--d1-layout-gapX);
     
     &__widget {
@@ -22,6 +25,15 @@
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
       border-radius: var(--d1-sys-rounded-md);
+      outline-width: var(--d1-ref-spacing-2px);
+      outline-style: dashed;
+      outline-offset: calc(0px - var(--d1-ref-spacing-2px));
+    }
+    
+    & > .d1-widgetGrid__body > .d1-widgetGrid__widget--picked {
+      outline-width: var(--d1-ref-spacing-2px);
+      outline-style: solid;
+      outline-offset: calc(0px - var(--d1-ref-spacing-2px));
     }
   }
   // :style [!] System label / Системная метка

@@ -79,7 +79,9 @@ export class ChartSeriesLollipopDesign<
     const itemsHelper = this.item.i('items')
     const list = itemsHelper.items.value
 
-    if (list.length === 0 || !itemsHelper.hasViewBox()) {
+    const stemItems = list.filter(entry => entry.hasStem)
+
+    if (stemItems.length === 0 || !itemsHelper.hasViewBox()) {
       return []
     }
 
@@ -96,7 +98,7 @@ export class ChartSeriesLollipopDesign<
           'aria-hidden': 'true',
           'focusable': 'false'
         },
-        list.map(entry => h('line', {
+        stemItems.map(entry => h('line', {
           'key': `stem-${entry.key}`,
           'class': [
             stemClass
@@ -163,6 +165,7 @@ export class ChartSeriesLollipopDesign<
           },
           [
             h('svg', { class: markerClass, viewBox: '0 0 24 24', focusable: 'false' }, [
+              h('circle', { class: markerClass ? `${markerClass}--backdrop` : undefined, cx: 12, cy: 12, r: 9 }),
               h('circle', { cx: 12, cy: 12, r: 9 })
             ])
           ]
@@ -190,6 +193,7 @@ export class ChartSeriesLollipopDesign<
         },
         [
           h('svg', { class: markerClass, viewBox: '0 0 24 24', focusable: 'false' }, [
+            h('circle', { class: markerClass ? `${markerClass}--backdrop` : undefined, cx: 12, cy: 12, r: 9 }),
             h('circle', { cx: 12, cy: 12, r: 9 })
           ])
         ]
@@ -216,6 +220,7 @@ export class ChartSeriesLollipopDesign<
 
     const styleX = this.item.styleX
     const styleY = this.item.styleY
+    const styleSize = this.item.styleSize
     const labelClass = this.classes?.value.label
 
     return [
@@ -227,13 +232,19 @@ export class ChartSeriesLollipopDesign<
           {
             'key': entry.key,
             'class': [
-              labelClass,
+              labelClass
+                ? {
+                    [labelClass]: true,
+                    [`${labelClass}--negative`]: entry.isNegative
+                  }
+                : undefined,
               this.item.getPaletteClasses(entry.palette)
             ],
             'data-priority': entry.priority ? 'true' : undefined,
             'style': {
               [styleX]: entry.percentX,
-              [styleY]: entry.percentY
+              [styleY]: entry.percentY,
+              [styleSize]: entry.sizePx
             }
           },
           entry.label

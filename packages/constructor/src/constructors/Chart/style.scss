@@ -24,10 +24,10 @@
   --sys-chart-compact-visibility: visible;
   --sys-chart-compact-translate-x: -50%;
   --sys-chart-compact-translate-y: -50%;
-  --sys-chart-compact-first-align: center;
-  --sys-chart-compact-first-translate-x: -50%;
-  --sys-chart-compact-last-align: center;
-  --sys-chart-compact-last-translate-x: -50%;
+  --sys-chart-compact-first-align: #{ui.dirLeft()};
+  --sys-chart-compact-first-translate-x: 0%;
+  --sys-chart-compact-last-align: #{ui.dirRight()};
+  --sys-chart-compact-last-translate-x: -100%;
   --sys-chart-compact-compress: 1;
   --sys-chart-dense-visibility: visible;
 
@@ -35,6 +35,7 @@
 
   position: relative;
   width: 100%;
+  overflow-x: clip;
   pointer-events: none;
 
   &__body {
@@ -100,12 +101,11 @@
     pointer-events: auto;
   }
 
-  &__label {
-    &--hide {
-      visibility: hidden;
-      opacity: 0;
-      pointer-events: none;
-    }
+  &__label--hide,
+  [data-chart-label-hidden='true'] {
+    visibility: hidden !important;
+    opacity: 0;
+    pointer-events: none;
   }
 
   &--axisVisibility {

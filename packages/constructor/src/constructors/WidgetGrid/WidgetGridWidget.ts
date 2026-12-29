@@ -23,13 +23,15 @@ export class WidgetGridWidget {
    * @param edit getter returning the editing session / функция, возвращающая сессию редактирования
    * @param items getter returning the list helper / функция, возвращающая помощника списка
    * @param hintId identifier of the keyboard hint / идентификатор подсказки по клавиатуре
+   * @param resizeHintId identifier of the hint of the resize handle / идентификатор подсказки маркера изменения размера
    */
   constructor(
     protected readonly props: Readonly<WidgetGridProps>,
     protected readonly naming: DesignName,
     protected readonly edit: () => WidgetGridEdit,
     protected readonly items: () => WidgetGridItems,
-    protected readonly hintId: string
+    protected readonly hintId: string,
+    protected readonly resizeHintId: string
   ) {
   }
 
@@ -59,8 +61,9 @@ export class WidgetGridWidget {
       contentInert: edit.isEditable(),
       contentActive: Boolean(item.contentActive || this.props.dragHandle),
       textWidgetResize: this.props.textWidgetResize,
+      handleDescribedby: isEditable ? this.resizeHintId : undefined,
       class: {
-        [`${name}--picked`]: edit.picked.value?.value === item.value,
+        [`${name}--picked`]: edit.getPicked()?.value === item.value,
         [`${name}--dragging`]: Boolean(drag),
         [`${name}--noDrag`]: isEditable && Boolean(item.noMove || this.props.dragHandle),
         [`${name}--static`]: edit.isEditable() && Boolean(item.static)

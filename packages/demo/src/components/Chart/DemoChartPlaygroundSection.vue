@@ -48,6 +48,7 @@ type DatasetPreset =
   | 'candlestick'
   | 'boxplot'
   | 'waterfall'
+  | 'dense5000'
   | 'mixed'
   | 'raw'
 
@@ -63,6 +64,7 @@ const datasetPresets: readonly { value: DatasetPreset, label: string }[] = [
   { value: 'candlestick', label: 'Candlestick' },
   { value: 'boxplot', label: 'Boxplot' },
   { value: 'waterfall', label: 'Waterfall' },
+  { value: 'dense5000', label: '5 000 pts (LTTB)' },
   { value: 'mixed', label: 'Mixed (All 4)' },
   { value: 'raw', label: 'Raw ChartDataList' }
 ]
@@ -91,6 +93,13 @@ const scatterPointStyles: readonly ChartScatterPointStyle[] = ['filled', 'tinted
 const tickCountChoices: readonly number[] = [0, 3, 4, 6, 8]
 const tickRoundingChoices: readonly number[] = [0, 0.1, 1, 100]
 const paddingChoices: readonly number[] = [0, 4, 10, 16]
+const maxPointsChoices: readonly (number | undefined)[] = [undefined, 60, 180, 400]
+const denseTelemetryData = Array.from({ length: 5000 }, (_, index) => ({
+  x: index,
+  y: Math.round(
+    (50 + Math.sin(index / 90) * 24 + Math.cos(index / 19) * 8 + (index === 2450 ? 45 : 0)) * 100
+  ) / 100
+}))
 
 const chartRef = ref<ChartExpose | null>(null)
 const { eventName, onEvent } = useDemoEvent()
@@ -103,6 +112,7 @@ const rawType = ref<ChartSeriesType>('line')
 const direction = ref<ChartAxisDirection>('x')
 const compact = ref<boolean>(false)
 const disabled = ref<boolean>(false)
+const clientOnly = ref<boolean>(false)
 const stackedX = ref<boolean>(false)
 const stackedY = ref<boolean>(false)
 const axisVisibility = ref<ChartVisibilityAxis>('all')
@@ -123,6 +133,7 @@ const paddingY = ref<number>(0)
 const paddingTop = ref<number>(4)
 const denseThreshold = ref<number>(12)
 const labelCollisionGap = ref<number>(2)
+const maxPoints = ref<number | undefined>(180)
 
 // Series-specific modifiers in the mixer
 const lineAreaStyle = ref<ChartAreaStyle>('gradient')
@@ -193,13 +204,13 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
   }
 
   if (datasetPreset.value === 'singleLine') {
-    return [{ ...chartSeriesPrimary, type: 'line', attrs: lineAttrs }]
+    return [{ ...chartSeriesPrimary, type: 'line' as const, attrs: lineAttrs }]
   }
 
   if (datasetPreset.value === 'multiLine') {
     return chartMultiSeries.map((series, index) => ({
       ...series,
-      type: 'line',
+      type: 'line' as const,
       attrs: {
         ...lineAttrs,
         areaStyle: index === 2 ? lineAreaStyle.value : 'none'
@@ -211,7 +222,7 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
     return [{
       name: 'revenueBar',
       label: 'Revenue',
-      type: 'bar',
+      type: 'bar' as const,
       palette: 'emerald',
       data: direction.value === 'y' ? chartHorizontalStackedA : chartMonthlyDataA,
       attrs: barAttrs
@@ -221,21 +232,21 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
   if (datasetPreset.value === 'multiBar') {
     if (direction.value === 'y') {
       return [
-        { name: 'directY', label: 'Direct', type: 'bar', palette: 'emerald', data: chartHorizontalStackedA, attrs: barAttrs },
-        { name: 'partnerY', label: 'Partner', type: 'bar', palette: 'indigo', data: chartHorizontalStackedB, attrs: barAttrs }
+        { name: 'directY', label: 'Direct', type: 'bar' as const, palette: 'emerald', data: chartHorizontalStackedA, attrs: barAttrs },
+        { name: 'partnerY', label: 'Partner', type: 'bar' as const, palette: 'indigo', data: chartHorizontalStackedB, attrs: barAttrs }
       ]
     }
     return chartMultiSeries.map(series => ({
       ...series,
-      type: 'bar',
+      type: 'bar' as const,
       attrs: barAttrs
     }))
   }
 
   if (datasetPreset.value === 'scatter') {
     return [
-      { name: 'enterprise', label: 'Enterprise', type: 'scatter', palette: 'teal', data: chartScatterClusterA, attrs: scatterAttrs },
-      { name: 'smb', label: 'SMB', type: 'scatter', palette: 'indigo', data: chartScatterClusterB, attrs: scatterAttrs }
+      { name: 'enterprise', label: 'Enterprise', type: 'scatter' as const, palette: 'teal', data: chartScatterClusterA, attrs: scatterAttrs },
+      { name: 'smb', label: 'SMB', type: 'scatter' as const, palette: 'indigo', data: chartScatterClusterB, attrs: scatterAttrs }
     ]
   }
 
@@ -244,15 +255,15 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
       {
         name: 'confidenceBand',
         label: 'P10–P90 Band',
-        type: 'range',
+        type: 'range' as const,
         palette: 'indigo',
         data: [
-          { x: 0, y: [22, 52] },
-          { x: 1, y: [30, 64] },
-          { x: 2, y: [28, 58] },
-          { x: 3, y: [42, 78] },
-          { x: 4, y: [50, 88] },
-          { x: 5, y: [58, 96] }
+          { x: 0, y: [22, 52] as const },
+          { x: 1, y: [30, 64] as const },
+          { x: 2, y: [28, 58] as const },
+          { x: 3, y: [42, 78] as const },
+          { x: 4, y: [50, 88] as const },
+          { x: 5, y: [58, 96] as const }
         ],
         attrs: {
           areaStyle: lineAreaStyle.value,
@@ -263,7 +274,7 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
       {
         name: 'medianLine',
         label: 'Median',
-        type: 'line',
+        type: 'line' as const,
         palette: 'indigo',
         data: [
           { x: 0, y: 37 },
@@ -283,7 +294,7 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
       {
         name: 'activityMatrix',
         label: 'Activity Matrix',
-        type: 'heatmap',
+        type: 'heatmap' as const,
         palette: 'teal',
         data: [
           { x: 0, y: 0, value: 18 },
@@ -312,15 +323,15 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
       {
         name: 'conversionLollipop',
         label: lollipopDumbbell.value ? 'Before → After' : 'Conversion Score',
-        type: 'lollipop',
+        type: 'lollipop' as const,
         palette: 'emerald',
         data: lollipopDumbbell.value
           ? [
-              { x: 0, y: [24, 68] },
-              { x: 1, y: [36, 84] },
-              { x: 2, y: [30, 74] },
-              { x: 3, y: [18, 56], palette: 'indigo' },
-              { x: 4, y: [45, 92] }
+              { x: 0, y: [24, 68] as const },
+              { x: 1, y: [36, 84] as const },
+              { x: 2, y: [30, 74] as const },
+              { x: 3, y: [18, 56] as const, palette: 'indigo' },
+              { x: 4, y: [45, 92] as const }
             ]
           : [
               { x: 0, y: 68 },
@@ -342,7 +353,7 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
       {
         name: 'ohlcStock',
         label: 'ACME OHLC',
-        type: 'candlestick',
+        type: 'candlestick' as const,
         data: [
           { x: 0, open: 102, high: 118, low: 98, close: 114 },
           { x: 1, open: 114, high: 122, low: 104, close: 106 },
@@ -363,7 +374,7 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
       {
         name: 'latencyBoxplot',
         label: 'Latency (ms)',
-        type: 'boxplot',
+        type: 'boxplot' as const,
         palette: 'purple',
         data: [
           { x: 0, min: 14, q1: 26, median: 38, q3: 52, max: 68, outliers: [88] },
@@ -384,7 +395,7 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
       {
         name: 'pnlWaterfall',
         label: 'Quarterly P&L',
-        type: 'waterfall',
+        type: 'waterfall' as const,
         palette: 'indigo',
         data: [
           { x: 0, y: 180 },
@@ -397,6 +408,23 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
         attrs: {
           showConnectors: waterfallShowConnectors.value,
           barStyle: barStyle.value === 'gradient' ? 'filled' : barStyle.value
+        }
+      }
+    ]
+  }
+
+  if (datasetPreset.value === 'dense5000') {
+    return [
+      {
+        name: 'telemetry5k',
+        label: 'Telemetry (5 000 pts)',
+        type: 'line' as const,
+        palette: 'teal',
+        data: denseTelemetryData,
+        attrs: {
+          ...lineAttrs,
+          pointVisibility: 'none',
+          labelVisibility: 'none'
         }
       }
     ]
@@ -524,6 +552,7 @@ const onResetAll = (): void => {
   direction.value = 'x'
   compact.value = false
   disabled.value = false
+  clientOnly.value = false
   stackedX.value = false
   stackedY.value = false
   axisVisibility.value = 'all'
@@ -544,6 +573,7 @@ const onResetAll = (): void => {
   paddingTop.value = 4
   denseThreshold.value = 12
   labelCollisionGap.value = 2
+  maxPoints.value = 180
 
   lineAreaStyle.value = 'gradient'
   lineCurve.value = 'smooth'
@@ -585,6 +615,7 @@ const activeSummary = computed(() => ({
   direction: direction.value,
   compact: compact.value,
   disabled: disabled.value,
+  clientOnly: clientOnly.value,
   stackedX: stackedX.value,
   stackedY: stackedY.value,
   axisVisibility: axisVisibility.value,
@@ -597,7 +628,8 @@ const activeSummary = computed(() => ({
   showTooltip: showTooltip.value,
   groupTooltip: groupTooltip.value,
   ticks: `${tickCountX.value}x${tickCountY.value} (round: ${tickRounding.value})`,
-  padding: `x:${paddingX.value}% y:${paddingY.value}% top:${paddingTop.value}%`
+  padding: `x:${paddingX.value}% y:${paddingY.value}% top:${paddingTop.value}%`,
+  maxPoints: maxPoints.value ?? 'OFF'
 }))
 
 const hasLineInPreset = computed(() => (
@@ -695,6 +727,14 @@ function nextValue<T>(list: readonly T[], current: T): T {
           :outline="!disabled"
           :label="`disabled: ${disabled ? 'ON' : 'OFF'}`"
           @click="disabled = !disabled"
+        />
+        <D1Button
+          data-testid="demo-mixer-client-only"
+          size="xs"
+          :primary="clientOnly"
+          :outline="!clientOnly"
+          :label="`clientOnly: ${clientOnly ? 'ON' : 'OFF'}`"
+          @click="clientOnly = !clientOnly"
         />
         <D1Button
           data-testid="demo-mixer-stacked-x"
@@ -832,6 +872,14 @@ function nextValue<T>(list: readonly T[], current: T): T {
           outline
           :label="`paddingTop: ${paddingTop}%`"
           @click="paddingTop = nextValue(paddingChoices, paddingTop)"
+        />
+        <D1Button
+          data-testid="demo-mixer-max-points"
+          size="xs"
+          :primary="maxPoints !== undefined"
+          :outline="maxPoints === undefined"
+          :label="`maxPoints: ${maxPoints ?? 'OFF'}`"
+          @click="maxPoints = nextValue(maxPointsChoices, maxPoints)"
         />
       </DemoFlex>
 
@@ -1085,6 +1133,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
         :direction="direction"
         :compact="compact"
         :disabled="disabled"
+        :client-only="clientOnly"
         :stacked-x="stackedX"
         :stacked-y="stackedY"
         :axis-visibility="axisVisibility"
@@ -1105,6 +1154,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
         :padding-top="paddingTop"
         :dense-threshold="denseThreshold"
         :label-collision-gap="labelCollisionGap"
+        :max-points="maxPoints"
         @focus-change="onFocusChange"
         @legend-select="onLegendSelect"
         @select="onPointSelect"
@@ -1129,12 +1179,12 @@ function nextValue<T>(list: readonly T[], current: T): T {
 
   &__row-title {
     margin-top: ui.v('?sys.spacing.x');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 }
 </style>

@@ -150,12 +150,12 @@ export class AccordionDesign<
    *
    * Генерирует данные для заголовка.
    * @param controlItem motion transform control items / параметры управления анимацией перехода
-   * @returns virtual node or undefined / виртуальный узел или undefined
+   * @returns virtual node, node list, or undefined / виртуальный узел, список узлов или undefined
    */
   readonly renderHead = (
     { isOpen }: MotionTransformControlItem
-  ): VNode | undefined => {
-    return this.components?.renderOne(
+  ): VNode | VNode[] | undefined => {
+    const cell = this.components?.renderOne(
       'cell',
       mergeProps(
         this.item.bindsCell,
@@ -166,6 +166,13 @@ export class AccordionDesign<
       ),
       this.renderHeadSlots()
     )
+    const meta = this.item.callInstanceArray('schema', item => item.render())
+
+    if (meta.length > 0) {
+      return cell ? [cell, ...meta] : meta
+    }
+
+    return cell
   }
 
   /**
@@ -181,7 +188,19 @@ export class AccordionDesign<
       for (const name of HEAD_SLOTS) {
         if (isFunction(this.slots[name])) {
           const targetSlot = name === 'label' ? 'default' : name
-          slots[targetSlot] = (props: CellClassesSub) => this.initSlot(name, undefined, props)
+          slots[targetSlot] = (props: CellClassesSub) => {
+            const content = this.initSlot(name, undefined, props)
+
+            if (name === 'label') {
+              const nameBinds = this.item.callInstance('schema', item => item.nameBinds)
+
+              if (nameBinds?.itemprop) {
+                return h('span', nameBinds, content)
+              }
+            }
+
+            return content
+          }
         }
       }
     }
@@ -197,10 +216,21 @@ export class AccordionDesign<
    * @returns virtual node / виртуальный узел
    */
   readonly renderBody = (props: MotionTransformControlItem): VNode => {
+    const schema = this.item.callInstance('schema', item => item)
+    const content = this.initSlot('default', undefined, props)
+
+    if (schema?.is()) {
+      return h(
+        'div',
+        mergeProps(this.getKeyClass('body'), schema.answerBinds),
+        [h('div', schema.answerTextBinds, content)]
+      )
+    }
+
     return h(
       'div',
       this.getKeyClass('body'),
-      this.initSlot('default', undefined, props)
+      content
     )
   }
 }

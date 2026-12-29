@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `quote`
+
+Fires when the user clicks the quote/reply action button or clicks the floating Quote button after selecting a text excerpt inside the message.
+
+**Parameters:**
+
+- `item: ChatQuoteItem` — `{ messageId, author, text }`
+
+<Source
+    code={`
+<ChatMessage id="m1" content="Check line 42" quotable @quote="(item) => addQuote(item)"/>
+  `}
+    language="html"
+/>

@@ -340,7 +340,7 @@ watch(activeState, updateMetrics, { immediate: true, deep: true })
 
   &__label {
     display: inline-block;
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__dark {

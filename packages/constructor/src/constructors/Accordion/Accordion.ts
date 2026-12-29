@@ -17,6 +17,7 @@ import {
 import { AccordionGroup } from './AccordionGroup'
 import { AccordionHead } from './AccordionHead'
 import { AccordionOpen } from './AccordionOpen'
+import { AccordionSchema } from './AccordionSchema'
 
 import type { AccordionProps } from './props'
 import type {
@@ -39,6 +40,8 @@ export type AccordionConstructors = {
   motionTransform: typeof MotionTransformInclude
   /** Open state manager constructor / Конструктор менеджера состояния открытия */
   open: typeof AccordionOpen
+  /** Microdata constructor / Конструктор микроразметки */
+  schema: typeof AccordionSchema
 }
 
 /**
@@ -118,6 +121,14 @@ export class Accordion extends DesignLogicAbstract<
       parameters: () => [
         this.props
       ]
+    },
+    schema: {
+      item: AccordionSchema,
+      canCreate: () => AccordionSchema.is(this.props, this.slots),
+      parameters: () => [
+        this.props,
+        this.slots
+      ]
     }
   }
 
@@ -162,7 +173,10 @@ export class Accordion extends DesignLogicAbstract<
    * @returns element bindings / привязки элемента
    */
   get binds(): ConstrBind {
-    return this.i('model').getBinds()
+    return {
+      ...this.i('model').getBinds(),
+      ...this.callInstance('schema', item => item.binds, {})
+    }
   }
 
   /**

@@ -43,8 +43,12 @@ export type ChartSeriesLollipopItem = {
   percentStartX: `${number}%`
   /** Start endpoint vertical CSS percentage (dumbbell mode) / Процентная координата Y начальной точки */
   percentStartY: `${number}%`
+  /** Whether a visible stem segment exists outside endpoint markers / Есть ли видимый отрезок ножки за пределами маркеров */
+  hasStem: boolean
   /** Whether a second marker is drawn at the start coordinate (dumbbell range) / Рисовать ли второй маркер в начальной точке (режим dumbbell) */
   isDumbbell: boolean
+  /** Whether the scalar vertical endpoint lies below baseline / Находится ли вертикальная скалярная точка ниже базовой линии */
+  isNegative: boolean
   /** Marker diameter in CSS pixels / Диаметр маркера в пикселях CSS */
   sizePx: `${number}px`
   /** Formatted display value / Отформатированное значение */
@@ -67,6 +71,10 @@ export type ChartSeriesLollipopLabelItem = {
   percentX: `${number}%`
   /** Vertical CSS percentage / Процентная координата Y */
   percentY: `${number}%`
+  /** Marker diameter in CSS pixels for offset calculation / Диаметр маркера в пикселях CSS для расчёта отступа */
+  sizePx: `${number}px`
+  /** Whether label should be placed below a negative vertical endpoint / Размещать ли подпись ниже отрицательной вертикальной точки */
+  isNegative: boolean
   /** Whether label has overlap priority / Имеет ли подпись приоритет при коллизиях */
   priority: boolean
   /** Optional individual item palette override / Необязательная индивидуальная палитра элемента */

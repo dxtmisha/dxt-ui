@@ -21,7 +21,8 @@ const propsNames: StorybookProps = [
   { name: 'motionTransformAttrs', type: 'ConstrBind<MotionTransformProps>' },
   { name: 'onUpdate:modelOpen', type: 'ModelUpdateHandler<boolean>' },
   { name: 'onUpdate:open', type: 'ModelUpdateHandler<boolean>' },
-  { name: 'open', type: 'boolean' }
+  { name: 'open', type: 'boolean' },
+  { name: 'schema', type: 'boolean' }
   // :propsList [!] System label / Системная метка
 ]
 
@@ -32,6 +33,7 @@ const slotsNames: StorybookSlots = [
   { name: 'default', description: `Main expandable content of the accordion / Основное раскрывающееся содержимое аккордеона`, properties: [{ name: 'props', type: '(MotionTransformControlItem) | undefined' }] },
   { name: 'description', description: `Description slot/ Слот описания`, properties: [{ name: 'props', type: '(any) | undefined' }] },
   { name: 'label', description: `Label slot content/ Содержимое слота метки`, properties: [{ name: 'props', type: '(any) | undefined' }] },
+  { name: 'leading', description: `Slot for elements on the left / Слот для элементов слева`, properties: [{ name: 'props', type: '(CellClassesSub) | undefined' }] },
   { name: 'trailing', description: `Slot for elements on the right / Слот для элементов справа`, properties: [{ name: 'props', type: '(CellClassesSub) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]

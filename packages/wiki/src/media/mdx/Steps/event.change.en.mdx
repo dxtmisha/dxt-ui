@@ -1,0 +1,22 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Emitted when the active step index changes through user interaction or exposed navigation methods.
+
+**Parameters:**
+
+- `index: number` — new zero-based step index
+- `data: StepsEventData` — metadata containing `index`, `item`, and effective `status`
+
+<Source
+    code={`
+<Steps
+  v-model="currentStep"
+  clickable
+  :items="items"
+  @change="(index, data) => console.log(index, data.status)"
+/>
+    `}
+    language="html"
+/>

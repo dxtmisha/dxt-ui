@@ -376,6 +376,12 @@
         
         @include ui.textAlign(#{right});
       }
+      
+      &--between {
+        @include ui.justifyContent(#{space-between});
+        
+        @include ui.textAlign(#{start});
+      }
     }
     
     &--input {

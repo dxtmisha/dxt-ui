@@ -1,0 +1,27 @@
+{
+  "#list": {},
+  "#item": {},
+  "#rail": {},
+  "#dot": {},
+  "#icon": {},
+  "#connector": {},
+  "#content": {},
+  "#header": {},
+  "#timestamp": {},
+  "#label": {},
+  "#caption": {},
+  "#description": {},
+  "#pending": {},
+  "~direction": {
+    "vertical": {},
+    "horizontal": {},
+    "_default": "vertical"
+  },
+  "~align": {
+    "start": {},
+    "alternate": {},
+    "end": {},
+    "_default": "start"
+  },
+  "~compact": {}
+}

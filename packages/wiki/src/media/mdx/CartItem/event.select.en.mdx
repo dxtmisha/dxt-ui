@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Emitted when the selection checkbox changes.
+
+**Parameters:**
+
+- `value: boolean` — new selection state.
+
+<Source
+    code={`
+<CartItem selectable v-model:selected="selected" @select="onSelect" />
+  `}
+    language="html"
+/>

@@ -80,6 +80,7 @@ export const wikiChartSeriesBar: StorybookArgsToList = {
     hide: true
   },
   'chartSeriesBar.paddingTop': wikiChartInclude.paddingTop,
+  'chartSeriesBar.maxPoints': wikiChartInclude.maxPoints,
   'chartSeriesBar.paddingX': wikiChartInclude.paddingX,
   'chartSeriesBar.paddingY': wikiChartInclude.paddingY,
   'chartSeriesBar.resolution': wikiChartInclude.resolution,
@@ -108,5 +109,6 @@ export const wikiChartSeriesBar: StorybookArgsToList = {
   'chartSeriesBar.stackedX': wikiChartInclude.stackedX,
   'chartSeriesBar.stackedY': wikiChartInclude.stackedY,
   'chartSeriesBar.tickCountX': wikiChartInclude.tickCountX,
-  'chartSeriesBar.tickCountY': wikiChartInclude.tickCountY
+  'chartSeriesBar.tickCountY': wikiChartInclude.tickCountY,
+  'chartSeriesBar.tickRounding': wikiChartInclude.tickRounding
 }

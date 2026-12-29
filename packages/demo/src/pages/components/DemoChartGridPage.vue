@@ -643,7 +643,7 @@ watch(activeInteractiveState, updateDomMetrics, { immediate: true, deep: true })
     z-index: 1;
     display: inline-block;
     @include ui.padding(ui.v('?sys.spacing.xs'));
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__dark {

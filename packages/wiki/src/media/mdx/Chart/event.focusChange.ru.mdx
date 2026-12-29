@@ -1,0 +1,21 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `focusChange`
+
+Вызывается при изменении активной точки фокуса (наведение курсора, касание или навигация клавишами `ArrowLeft` / `ArrowRight` / `Home` / `End`), либо передаёт `undefined` при снятии фокуса.
+
+**Параметры:**
+
+- `item: ChartFocusItem | undefined` — метаданные текущей точки фокуса или `undefined` при сбросе.
+
+<Source
+    code={`
+<template>
+  <Chart
+    :data="series"
+    @focus-change="(item) => console.log(item)"
+  />
+</template>
+  `}
+    language="html"
+/>

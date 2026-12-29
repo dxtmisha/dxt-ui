@@ -1,0 +1,31 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Tag` component renders compact, non-interactive status, promo, and category labels with an optional decorative status dot, icon, and dismiss button.
+
+Unlike interactive `Chip` controls or floating `Badge` counters, `Tag` sits inline beside titles, prices, and table cells to communicate product metadata and removable active filter summaries.
+
+**Key features:**
+
+- **Inline Label Semantics:** Renders customizable root HTML tags (`span` by default via `tag`)
+- **Dot & Icon Indicators:** Optional decorative status `dot` and leading `icon` prop or slot
+- **Closable Mode:** Built-in dismiss button (`closable`) emitting the `close` event
+- **State Control:** Supports `disabled`, `hide`, and skeleton loading integration
+
+**Common use cases:**
+
+- Product promo badges such as `-20%`, `New`, or `Organic`
+- Stock and order status labels (`In stock`, `Shipped`, `Cancelled`)
+- Removable active filter chips in catalog headers
+
+<Source
+    code={`
+<template>
+  <Tag dot label="In stock" />
+  <Tag icon="local_offer" label="-20% Sale" />
+  <Tag closable label="Organic" @close="removeFilter" />
+</template>
+    `}
+    language="html"
+/>
+
+> Tag provides lightweight inline status and promotional labeling with optional dismissible behavior.

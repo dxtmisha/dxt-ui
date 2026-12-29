@@ -1,0 +1,17 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `quantityChange`
+
+Испускается при изменении значения встроенного счётчика `Quantity`.
+
+**Параметры:**
+
+- `value: number` — новое количество.
+- `data: QuantityEventData` — данные изменения (`value`, `previous`, `source`).
+
+<Source
+    code={`
+<CartItem v-model:quantity="quantity" @quantity-change="onQuantityChange" />
+  `}
+    language="html"
+/>

@@ -39,6 +39,7 @@ const slotsNames: StorybookSlots = [
   { name: 'default', description: `Main content slot of the surface panel / Основной слот содержимого панели`, properties: [{ name: 'props', type: '((props?: Record<string, unknown> | undefined) => any) | undefined' }] },
   { name: 'description', description: `Description slot/ Слот описания`, properties: [{ name: 'props', type: '(any) | undefined' }] },
   { name: 'label', description: `Label slot content/ Содержимое слота метки`, properties: [{ name: 'props', type: '(any) | undefined' }] },
+  { name: 'leading', description: `Slot for elements on the left / Слот для элементов слева`, properties: [{ name: 'props', type: '(CellClassesSub) | undefined' }] },
   { name: 'trailing', description: `Slot for elements on the right / Слот для элементов справа`, properties: [{ name: 'props', type: '(CellClassesSub) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]

@@ -2,6 +2,7 @@ import type { ConstrBind, NumberOrString } from '@dxtmisha/functional'
 
 import type { FormattedNumberPropsBasic, FormattedNumberPropsInclude } from '../FormattedNumber'
 import type { SkeletonPropsInclude } from '../Skeleton'
+import type { SchemaPropsInclude } from '../../types/schemaTypes'
 import type { TextPriceOldPropsInclude } from '../../types/textTypes'
 
 /** Price design token properties / Свойства дизайн-токенов Price */
@@ -17,6 +18,7 @@ type PricePropsToken = {
 export type PricePropsBasic<
   FormattedNumber extends FormattedNumberPropsBasic = FormattedNumberPropsBasic
 > = FormattedNumberPropsInclude<FormattedNumber>
+  & SchemaPropsInclude
   & SkeletonPropsInclude
   & TextPriceOldPropsInclude
   & {

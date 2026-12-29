@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `add`
+
+Triggered when the quantity transitions from `0` to a positive value (either by clicking the add-to-cart button, incrementing from zero, or typing a positive value).
+
+**Parameters:**
+
+- `value: number` — new committed quantity value
+- `data: QuantityEventData` — metadata containing `value`, `previous`, and `source`
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" @add="onAdd" />
+</template>
+  `}
+    language="html"
+/>

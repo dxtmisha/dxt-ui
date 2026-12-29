@@ -215,6 +215,7 @@ export class Cell extends DesignLogicAbstract<
       label: this.naming.getSubClass('label'),
       description: this.naming.getSubClass('description'),
       caption: this.naming.getSubClass('caption'),
+      leading: this.naming.getSubClass('contextLeading'),
       trailing: this.naming.getSubClass('trailing')
     }
   }

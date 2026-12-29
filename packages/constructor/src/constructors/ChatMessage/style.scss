@@ -1,0 +1,177 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChatMessage {
+  @include ui.flex;
+  @include ui.fluid;
+
+  align-items: flex-start;
+  box-sizing: border-box;
+  max-width: 100%;
+
+  &__avatar {
+    flex-shrink: 0;
+  }
+
+  &__container {
+    @include ui.flexStretchY;
+    @include ui.fluid;
+
+    flex: 0 1 auto;
+    max-width: ui.v('??maxBubbleWidth', 100%);
+  }
+
+  &__meta {
+    @include ui.flexX;
+
+    flex-wrap: wrap;
+  }
+
+  &__author {
+    @include ui.truncate;
+
+    max-width: 100%;
+  }
+
+  &__bubble {
+    @include ui.flexStretchY;
+
+    position: relative;
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  &__quotes,
+  &__attachments {
+    @include ui.flexStretchY;
+  }
+
+  &__content {
+    @include ui.wrapAnywhere;
+
+    white-space: pre-wrap;
+    min-width: 0;
+  }
+
+  &__typing {
+    @include ui.flexX;
+  }
+
+  &__typingDot {
+    display: inline-block;
+    animation: chatMessageTypingDot 1.2s infinite ease-in-out both;
+
+    &:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      animation: none;
+    }
+  }
+
+  &__footer {
+    @include ui.flexX;
+
+    flex-wrap: wrap;
+  }
+
+  &__actions {
+    @include ui.flexX;
+
+    flex-wrap: wrap;
+  }
+
+  &__selectionAction {
+    align-self: flex-start;
+    cursor: pointer;
+    font: inherit;
+  }
+
+  &__liveStatus {
+    @include ui.visuallyHidden;
+  }
+
+  &--align--outgoing {
+    flex-direction: row-reverse;
+
+    .#{ui.n('?chatMessage__container')} {
+      align-items: flex-end;
+    }
+
+    .#{ui.n('?chatMessage__meta')},
+    .#{ui.n('?chatMessage__footer')} {
+      justify-content: flex-end;
+    }
+  }
+
+  &--align--center,
+  &--role--system {
+    justify-content: center;
+
+    .#{ui.n('?chatMessage__container')} {
+      align-items: center;
+      text-align: center;
+      max-width: 100%;
+    }
+  }
+
+  &--layout--feed {
+    .#{ui.n('?chatMessage__container')} {
+      flex: 1 1 auto;
+      max-width: 100%;
+    }
+
+    &.#{ui.n('?chatMessage--align--outgoing')} {
+      flex-direction: row;
+
+      .#{ui.n('?chatMessage__container')} {
+        align-items: flex-end;
+      }
+    }
+  }
+
+  &--status--streaming {
+    .#{ui.n('?chatMessage__content')}::after {
+      content: '▍';
+      display: inline-block;
+      margin-inline-start: 0.15em;
+      animation: chatMessageCursorBlink 1s steps(2, start) infinite;
+
+      @include ui.mediaPrefersReducedMotion {
+        animation: none;
+      }
+    }
+  }
+
+  &--highlighted {
+    @include ui.forcedColorsSelected;
+  }
+
+  &--selected {
+    @include ui.forcedColorsSelected;
+  }
+}
+
+@keyframes chatMessageTypingDot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes chatMessageCursorBlink {
+  to {
+    opacity: 0;
+  }
+}

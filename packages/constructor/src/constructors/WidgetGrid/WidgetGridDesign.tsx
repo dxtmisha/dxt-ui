@@ -218,6 +218,15 @@ export class WidgetGridDesign<
       h(
         'div',
         {
+          key: 'resize-hint',
+          id: this.item.resizeHintId,
+          class: this.classes?.value.hint
+        },
+        this.item.getTextResizeHint()
+      ),
+      h(
+        'div',
+        {
           'key': 'status',
           'class': this.classes?.value.status,
           'role': 'status',

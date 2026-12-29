@@ -161,7 +161,8 @@ export class WidgetDesign<
         'type': 'button',
         'class': this.classes?.value.handle,
         'data-handle': 'resize',
-        'aria-label': this.item.getTextResize()
+        'aria-label': this.item.getTextResize(),
+        'aria-describedby': this.props.handleDescribedby
       })
     ]
   }

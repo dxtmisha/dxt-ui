@@ -47,6 +47,7 @@ export class ChartSeriesLollipopItems {
       const diameter = isNumber(this.props.pointSize) && Number.isFinite(this.props.pointSize) && this.props.pointSize > 0
         ? this.props.pointSize
         : 10
+      const markerRadiusViewBox = (diameter * (9 / 24)) / context.getResolution()
       const focusIndex = this.props.focusIndex ?? context.getFocusIndex(this.props.name ?? 'lollipop')
       const usedKeys = new Set<string>()
       const result: ChartSeriesLollipopItem[] = []
@@ -66,12 +67,45 @@ export class ChartSeriesLollipopItems {
         }
 
         const isDumbbell = point.isMinMax
-        const x1 = isDirectionX
+        const rawX1 = isDirectionX
           ? point.valueX
           : (isDumbbell ? point.valueMinX : baselinePoint.valueX)
-        const y1 = isDirectionX
+        const rawY1 = isDirectionX
           ? (isDumbbell ? point.valueMinY : baselinePoint.valueY)
           : point.valueY
+        const rawX2 = point.valueX
+        const rawY2 = point.valueY
+        const trimStart = isDumbbell ? markerRadiusViewBox : 0
+        const trimEnd = markerRadiusViewBox
+
+        let x1 = rawX1
+        let y1 = rawY1
+        let x2 = rawX2
+        let y2 = rawY2
+        let hasStem = false
+
+        if (isDirectionX) {
+          const deltaY = rawY2 - rawY1
+          const distance = Math.abs(deltaY)
+
+          if (distance > trimStart + trimEnd) {
+            const sign = deltaY >= 0 ? 1 : -1
+            y1 = rawY1 + sign * trimStart
+            y2 = rawY2 - sign * trimEnd
+            hasStem = true
+          }
+        } else {
+          const deltaX = rawX2 - rawX1
+          const distance = Math.abs(deltaX)
+
+          if (distance > trimStart + trimEnd) {
+            const sign = deltaX >= 0 ? 1 : -1
+            x1 = rawX1 + sign * trimStart
+            x2 = rawX2 - sign * trimEnd
+            hasStem = true
+          }
+        }
+
         const percentStartX = isDirectionX
           ? point.percentX
           : (isDumbbell ? point.percentMinX : baselinePoint.percentX)
@@ -84,13 +118,15 @@ export class ChartSeriesLollipopItems {
           key,
           x1,
           y1,
-          x2: point.valueX,
-          y2: point.valueY,
+          x2,
+          y2,
+          hasStem,
           percentX: point.percentX,
           percentY: point.percentY,
           percentStartX,
           percentStartY,
           isDumbbell,
+          isNegative: isDirectionX && !isDumbbell && point.isNegative,
           sizePx: `${diameter}px`,
           label: point.labelByAxis,
           isFocus: focusIndex === index,

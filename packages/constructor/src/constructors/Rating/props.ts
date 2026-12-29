@@ -2,6 +2,7 @@ import type { NumberOrString } from '@dxtmisha/functional'
 
 import type { IconPropsBasic, IconValue } from '../Icon'
 import type { SkeletonPropsInclude } from '../Skeleton'
+import type { SchemaPropsInclude } from '../../types/schemaTypes'
 import type { TextRatingPropsInclude } from '../../types/textTypes'
 
 /** Rating design token properties / Свойства дизайн-токенов Rating */
@@ -13,7 +14,8 @@ type RatingPropsToken = {
 /** Basic properties of the Rating component / Базовые свойства компонента Rating */
 export type RatingPropsBasic<
   Icon extends IconPropsBasic = IconPropsBasic
-> = SkeletonPropsInclude
+> = SchemaPropsInclude
+  & SkeletonPropsInclude
   & TextRatingPropsInclude
   & {
     // Value

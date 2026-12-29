@@ -71,6 +71,7 @@ const propsNames: StorybookProps = [
   { name: 'suffix', type: 'string | number' },
   { name: 'suffixId', type: 'string' },
   { name: 'tabindex', type: 'number' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'textCalendar', type: 'TextValue' },
   { name: 'textCancel', type: 'TextValue' },
   { name: 'today', type: 'NumberOrStringOrDate' },

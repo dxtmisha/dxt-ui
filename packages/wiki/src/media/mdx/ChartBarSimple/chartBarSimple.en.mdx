@@ -1,0 +1,36 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartBarSimple` component renders a lightweight HTML/flex proportional bar chart for quick comparisons without an SVG coordinate engine.
+
+It supports both vertical columns and horizontal bars, automatically collapses overflowing items into a `+N` summary bar based on `maxItems` or available width (`minBarWidth` and `barGap`), and integrates adaptive compact layout, empty states, and skeleton loading.
+
+**Key features:**
+
+- **Vertical & Horizontal Layouts:** Switch between vertical columns and horizontal bars via `orientation` (`vertical` | `horizontal`)
+- **Automatic Overflow Collapsing:** Collapses excess bars into a `+N` aggregate item using `maxItems`, `minBarWidth`, `barGap`, and container width
+- **Value & Percentage Labels:** Display formatted raw values, percentages of total (`showPercent`), or custom `valueLabel` strings
+- **Adaptive, Empty & Skeleton Ready:** Supports `adaptive` and `container` compact modes, localized `textNoData`, `#empty` slot, `clientOnly`, and `isSkeleton`
+
+**Common use cases:**
+
+- Compact KPI breakdowns and traffic-source comparisons inside dashboard cards
+- Ranked horizontal bar lists for top categories or regional metrics
+
+<Source
+    code={`
+<template>
+  <ChartBarSimple
+    aria-label="Quarterly revenue"
+    :data="[
+      { label: 'Q1', value: 420 },
+      { label: 'Q2', value: 680 },
+      { label: 'Q3', value: 540 },
+      { label: 'Q4', value: 890 }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartBarSimple delivers a fast, zero-SVG proportional bar chart tailored for compact dashboards and summary cards.

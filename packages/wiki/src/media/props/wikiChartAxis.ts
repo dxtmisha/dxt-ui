@@ -30,6 +30,7 @@ export const wikiChartAxis: StorybookArgsToList = {
   'chartAxis.minX': wikiChartInclude.minX,
   'chartAxis.minY': wikiChartInclude.minY,
   'chartAxis.paddingTop': wikiChartInclude.paddingTop,
+  'chartAxis.maxPoints': wikiChartInclude.maxPoints,
   'chartAxis.paddingX': wikiChartInclude.paddingX,
   'chartAxis.paddingY': wikiChartInclude.paddingY,
   'chartAxis.resolution': wikiChartInclude.resolution,

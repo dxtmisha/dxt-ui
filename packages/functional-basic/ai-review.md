@@ -78,7 +78,6 @@ isPrototypeKey
 getItemByPath
 toCamelCase
 Formatters
-GeoUnit
 forOwn
 UrlInstanceAbstract
 HashInstance
@@ -229,3 +228,4 @@ RegistryInstance
 Registry
 Global
 GlobalServer
+GeoUnit

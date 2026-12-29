@@ -1,5 +1,6 @@
 import { computed, shallowRef } from 'vue'
 
+import type { ChartDownsample } from '../../classes/Chart/ChartDownsample'
 import { ChartMath } from '../../classes/Chart/ChartMath'
 import type { ChartSeriesItem, ChartSeriesRegistration } from '../../types/chartTypes'
 import type { ChartProps } from './props'
@@ -18,42 +19,51 @@ export class ChartData {
    *
    * Конструктор для ChartData.
    * @param props component properties / свойства компонента
+   * @param downsample lazy getter for optional ChartDownsample instance / ленивый геттер необязательного экземпляра ChartDownsample
    */
   constructor(
-    protected readonly props: Readonly<ChartProps>
+    protected readonly props: Readonly<ChartProps>,
+    protected readonly downsample: () => ChartDownsample | undefined
   ) {}
 
-  /** Unified normalized list of all series (prop data + registered slot series) / Единый нормализованный список всех серий */
+  /** Unified normalized list of all series (prop data + registered slot series, lazily downsampled when `maxPoints >= 2`) / Единый нормализованный список всех серий */
   readonly list = computed<ChartSeriesItem[]>(() => {
     const baseList = ChartMath.normalizeSeriesList(this.props.data, this.props.type ?? 'line')
     const registered = this.registeredSeries.value
+    let mergedList: ChartSeriesItem[]
 
     if (registered.size === 0) {
-      return baseList
-    }
+      mergedList = baseList
+    } else {
+      mergedList = []
+      const seenNames = new Set<string>()
 
-    const result: ChartSeriesItem[] = []
-    const seenNames = new Set<string>()
+      for (const item of baseList) {
+        const override = registered.get(item.name)
 
-    for (const item of baseList) {
-      const override = registered.get(item.name)
+        if (override) {
+          mergedList.push({ ...override })
+          seenNames.add(item.name)
+        } else {
+          mergedList.push(item)
+          seenNames.add(item.name)
+        }
+      }
 
-      if (override) {
-        result.push({ ...override })
-        seenNames.add(item.name)
-      } else {
-        result.push(item)
-        seenNames.add(item.name)
+      for (const [name, registration] of registered.entries()) {
+        if (!seenNames.has(name)) {
+          mergedList.push({ ...registration })
+        }
       }
     }
 
-    for (const [name, registration] of registered.entries()) {
-      if (!seenNames.has(name)) {
-        result.push({ ...registration })
-      }
+    const downsampler = this.downsample()
+
+    if (!downsampler) {
+      return mergedList
     }
 
-    return result
+    return downsampler.downsampleSeriesList(mergedList, this.props.direction ?? 'x')
   })
 
   /**

@@ -19,6 +19,8 @@ export type CellClassesSub = {
   description: string
   /** Caption element class / Класс элемента подписи */
   caption: string
+  /** Leading slot container class / Класс контейнера ведущего слота */
+  leading: string
   /** Trailing element class / Класс завершающего элемента */
   trailing: string
 }
@@ -39,6 +41,9 @@ export type CellComponentInclude = {
 export interface CellSlotsInclude extends LabelAlternativeSlots,
   DescriptionSlots,
   CaptionSlots {
+  /** Slot for elements on the left / Слот для элементов слева */
+  leading?(props: CellClassesSub): any
+
   /** Slot for elements on the right / Слот для элементов справа */
   trailing?(props: CellClassesSub): any
 

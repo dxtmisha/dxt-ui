@@ -531,5 +531,62 @@ describe('Accordion (Unified Component)', () => {
 
       expect(head).toBeInstanceOf(CustomHead)
     })
+
+    it('should emit Question and Answer microdata when schema is enabled with label and answer slot', async () => {
+      const { container, props } = mountAccordion(
+        { label: 'What is DXT UI?' },
+        { default: () => h('p', 'A modular Vue UI library.') }
+      )
+      await nextTick()
+
+      expect(container.querySelector('[itemprop], [itemscope]')).toBeNull()
+
+      props.schema = true
+      await nextTick()
+
+      const question = container.querySelector('[itemtype="https://schema.org/Question"]')
+      expect(question?.getAttribute('itemprop')).toBe('mainEntity')
+      expect(question?.getAttribute('itemscope')).toBe('')
+      expect(question?.querySelector('meta[itemprop="name"]')?.getAttribute('content')).toBe('What is DXT UI?')
+
+      const answer = question?.querySelector('[itemtype="https://schema.org/Answer"]')
+      expect(answer?.getAttribute('itemprop')).toBe('acceptedAnswer')
+      expect(answer?.querySelector('[itemprop="text"]')?.textContent).toBe('A modular Vue UI library.')
+
+      props.cellAttrs = { isSkeleton: true }
+      await nextTick()
+
+      expect(container.querySelector('[itemprop], [itemscope]')).toBeNull()
+    })
+
+    it('should mark slotted label with itemprop name without rendering a duplicate meta tag', async () => {
+      const { container } = mountAccordion(
+        { schema: true },
+        {
+          label: () => 'Slotted question?',
+          default: () => 'Slotted answer.'
+        }
+      )
+      await nextTick()
+
+      expect(container.querySelector('meta[itemprop="name"]')).toBeNull()
+      expect(container.querySelector('[itemprop="name"]')?.textContent).toBe('Slotted question?')
+      expect(container.querySelector('[itemprop="text"]')?.textContent).toBe('Slotted answer.')
+    })
+
+    it('should suppress microdata when answer slot or label is missing', async () => {
+      const { container: withoutAnswer } = mountAccordion({
+        label: 'No answer?',
+        schema: true
+      })
+      const { container: withoutLabel } = mountAccordion(
+        { schema: true },
+        { default: () => 'Answer without question.' }
+      )
+      await nextTick()
+
+      expect(withoutAnswer.querySelector('[itemprop], [itemscope]')).toBeNull()
+      expect(withoutLabel.querySelector('[itemprop], [itemscope]')).toBeNull()
+    })
   })
 })

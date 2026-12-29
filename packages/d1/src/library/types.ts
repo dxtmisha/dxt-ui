@@ -39,6 +39,7 @@ import _D1CarouselItem from '../components/Ui/CarouselItem/D1CarouselItem.vue'
 import _D1CarouselMultiple from '../components/Ui/CarouselMultiple/D1CarouselMultiple.vue'
 import _D1CarouselPagination from '../components/Ui/CarouselPagination/D1CarouselPagination.vue'
 import _D1CarouselPaginationItem from '../components/Ui/CarouselPaginationItem/D1CarouselPaginationItem.vue'
+import _D1CartItem from '../components/Ui/CartItem/D1CartItem.vue'
 import _D1Cell from '../components/Ui/Cell/D1Cell.vue'
 import _D1Chart from '../components/Ui/Chart/D1Chart.vue'
 import _D1ChartAxis from '../components/Ui/ChartAxis/D1ChartAxis.vue'
@@ -64,6 +65,11 @@ import _D1ChartSparkline from '../components/Ui/ChartSparkline/D1ChartSparkline.
 import _D1ChartStackedSimple from '../components/Ui/ChartStackedSimple/D1ChartStackedSimple.vue'
 import _D1ChartTooltip from '../components/Ui/ChartTooltip/D1ChartTooltip.vue'
 import _D1ChartTreemapSimple from '../components/Ui/ChartTreemapSimple/D1ChartTreemapSimple.vue'
+import _D1Chat from '../components/Ui/Chat/D1Chat.vue'
+import _D1ChatChoices from '../components/Ui/ChatChoices/D1ChatChoices.vue'
+import _D1ChatComposer from '../components/Ui/ChatComposer/D1ChatComposer.vue'
+import _D1ChatMessage from '../components/Ui/ChatMessage/D1ChatMessage.vue'
+import _D1ChatQuote from '../components/Ui/ChatQuote/D1ChatQuote.vue'
 import _D1Checkbox from '../components/Ui/Checkbox/D1Checkbox.vue'
 import _D1Chip from '../components/Ui/Chip/D1Chip.vue'
 import _D1ChipGroup from '../components/Ui/ChipGroup/D1ChipGroup.vue'
@@ -78,9 +84,11 @@ import _D1ComponentOutlet from '../components/Ui/ComponentOutlet/D1ComponentOutl
 import _D1Container from '../components/Ui/Container/D1Container.vue'
 import _D1CropArea from '../components/Ui/CropArea/D1CropArea.vue'
 import _D1DatePicker from '../components/Ui/DatePicker/D1DatePicker.vue'
+import _D1Descriptions from '../components/Ui/Descriptions/D1Descriptions.vue'
 import _D1Dialog from '../components/Ui/Dialog/D1Dialog.vue'
 import _D1Divider from '../components/Ui/Divider/D1Divider.vue'
 import _D1DraggableWrapper from '../components/Ui/DraggableWrapper/D1DraggableWrapper.vue'
+import _D1Drawer from '../components/Ui/Drawer/D1Drawer.vue'
 import _D1Dropzone from '../components/Ui/Dropzone/D1Dropzone.vue'
 import _D1Dummy from '../components/Ui/Dummy/D1Dummy.vue'
 import _D1Field from '../components/Ui/Field/D1Field.vue'
@@ -149,8 +157,10 @@ import _D1Price from '../components/Ui/Price/D1Price.vue'
 import _D1ProductCard from '../components/Ui/ProductCard/D1ProductCard.vue'
 import _D1Progress from '../components/Ui/Progress/D1Progress.vue'
 import _D1ProgressBar from '../components/Ui/ProgressBar/D1ProgressBar.vue'
+import _D1Quantity from '../components/Ui/Quantity/D1Quantity.vue'
 import _D1Radio from '../components/Ui/Radio/D1Radio.vue'
 import _D1Rating from '../components/Ui/Rating/D1Rating.vue'
+import _D1Result from '../components/Ui/Result/D1Result.vue'
 import _D1Ripple from '../components/Ui/Ripple/D1Ripple.vue'
 import _D1ScrollSticky from '../components/Ui/ScrollSticky/D1ScrollSticky.vue'
 import _D1Scrollbar from '../components/Ui/Scrollbar/D1Scrollbar.vue'
@@ -160,6 +170,7 @@ import _D1SegmentControlItem from '../components/Ui/SegmentControlItem/D1Segment
 import _D1Select from '../components/Ui/Select/D1Select.vue'
 import _D1SelectValue from '../components/Ui/SelectValue/D1SelectValue.vue'
 import _D1SelectableArea from '../components/Ui/SelectableArea/D1SelectableArea.vue'
+import _D1SelectionCard from '../components/Ui/SelectionCard/D1SelectionCard.vue'
 import _D1Sidebar from '../components/Ui/Sidebar/D1Sidebar.vue'
 import _D1Skeleton from '../components/Ui/Skeleton/D1Skeleton.vue'
 import _D1SkeletonItem from '../components/Ui/SkeletonItem/D1SkeletonItem.vue'
@@ -168,7 +179,9 @@ import _D1SliderField from '../components/Ui/SliderField/D1SliderField.vue'
 import _D1Snackbar from '../components/Ui/Snackbar/D1Snackbar.vue'
 import _D1SnackbarItem from '../components/Ui/SnackbarItem/D1SnackbarItem.vue'
 import _D1Snippet from '../components/Ui/Snippet/D1Snippet.vue'
+import _D1Steps from '../components/Ui/Steps/D1Steps.vue'
 import _D1Surface from '../components/Ui/Surface/D1Surface.vue'
+import _D1Swatch from '../components/Ui/Swatch/D1Swatch.vue'
 import _D1Switch from '../components/Ui/Switch/D1Switch.vue'
 import _D1TabItem from '../components/Ui/TabItem/D1TabItem.vue'
 import _D1Table from '../components/Ui/Table/D1Table.vue'
@@ -181,11 +194,13 @@ import _D1TableItem from '../components/Ui/TableItem/D1TableItem.vue'
 import _D1TableRecord from '../components/Ui/TableRecord/D1TableRecord.vue'
 import _D1Tabs from '../components/Ui/Tabs/D1Tabs.vue'
 import _D1TabsNavigation from '../components/Ui/TabsNavigation/D1TabsNavigation.vue'
+import _D1Tag from '../components/Ui/Tag/D1Tag.vue'
 import _D1TextDescription from '../components/Ui/TextDescription/D1TextDescription.vue'
 import _D1TextLabel from '../components/Ui/TextLabel/D1TextLabel.vue'
 import _D1Textarea from '../components/Ui/Textarea/D1Textarea.vue'
 import _D1TextareaAutosize from '../components/Ui/TextareaAutosize/D1TextareaAutosize.vue'
 import _D1TimePicker from '../components/Ui/TimePicker/D1TimePicker.vue'
+import _D1Timeline from '../components/Ui/Timeline/D1Timeline.vue'
 import _D1Tooltip from '../components/Ui/Tooltip/D1Tooltip.vue'
 import _D1Widget from '../components/Ui/Widget/D1Widget.vue'
 import _D1WidgetGrid from '../components/Ui/WidgetGrid/D1WidgetGrid.vue'
@@ -231,6 +246,7 @@ declare module '@vue/runtime-core' {
     D1CarouselMultiple: typeof _D1CarouselMultiple
     D1CarouselPagination: typeof _D1CarouselPagination
     D1CarouselPaginationItem: typeof _D1CarouselPaginationItem
+    D1CartItem: typeof _D1CartItem
     D1Cell: typeof _D1Cell
     D1Chart: typeof _D1Chart
     D1ChartAxis: typeof _D1ChartAxis
@@ -256,6 +272,11 @@ declare module '@vue/runtime-core' {
     D1ChartStackedSimple: typeof _D1ChartStackedSimple
     D1ChartTooltip: typeof _D1ChartTooltip
     D1ChartTreemapSimple: typeof _D1ChartTreemapSimple
+    D1Chat: typeof _D1Chat
+    D1ChatChoices: typeof _D1ChatChoices
+    D1ChatComposer: typeof _D1ChatComposer
+    D1ChatMessage: typeof _D1ChatMessage
+    D1ChatQuote: typeof _D1ChatQuote
     D1Checkbox: typeof _D1Checkbox
     D1Chip: typeof _D1Chip
     D1ChipGroup: typeof _D1ChipGroup
@@ -270,9 +291,11 @@ declare module '@vue/runtime-core' {
     D1Container: typeof _D1Container
     D1CropArea: typeof _D1CropArea
     D1DatePicker: typeof _D1DatePicker
+    D1Descriptions: typeof _D1Descriptions
     D1Dialog: typeof _D1Dialog
     D1Divider: typeof _D1Divider
     D1DraggableWrapper: typeof _D1DraggableWrapper
+    D1Drawer: typeof _D1Drawer
     D1Dropzone: typeof _D1Dropzone
     D1Dummy: typeof _D1Dummy
     D1Field: typeof _D1Field
@@ -341,8 +364,10 @@ declare module '@vue/runtime-core' {
     D1ProductCard: typeof _D1ProductCard
     D1Progress: typeof _D1Progress
     D1ProgressBar: typeof _D1ProgressBar
+    D1Quantity: typeof _D1Quantity
     D1Radio: typeof _D1Radio
     D1Rating: typeof _D1Rating
+    D1Result: typeof _D1Result
     D1Ripple: typeof _D1Ripple
     D1ScrollSticky: typeof _D1ScrollSticky
     D1Scrollbar: typeof _D1Scrollbar
@@ -352,6 +377,7 @@ declare module '@vue/runtime-core' {
     D1Select: typeof _D1Select
     D1SelectValue: typeof _D1SelectValue
     D1SelectableArea: typeof _D1SelectableArea
+    D1SelectionCard: typeof _D1SelectionCard
     D1Sidebar: typeof _D1Sidebar
     D1Skeleton: typeof _D1Skeleton
     D1SkeletonItem: typeof _D1SkeletonItem
@@ -360,7 +386,9 @@ declare module '@vue/runtime-core' {
     D1Snackbar: typeof _D1Snackbar
     D1SnackbarItem: typeof _D1SnackbarItem
     D1Snippet: typeof _D1Snippet
+    D1Steps: typeof _D1Steps
     D1Surface: typeof _D1Surface
+    D1Swatch: typeof _D1Swatch
     D1Switch: typeof _D1Switch
     D1TabItem: typeof _D1TabItem
     D1Table: typeof _D1Table
@@ -373,11 +401,13 @@ declare module '@vue/runtime-core' {
     D1TableRecord: typeof _D1TableRecord
     D1Tabs: typeof _D1Tabs
     D1TabsNavigation: typeof _D1TabsNavigation
+    D1Tag: typeof _D1Tag
     D1TextDescription: typeof _D1TextDescription
     D1TextLabel: typeof _D1TextLabel
     D1Textarea: typeof _D1Textarea
     D1TextareaAutosize: typeof _D1TextareaAutosize
     D1TimePicker: typeof _D1TimePicker
+    D1Timeline: typeof _D1Timeline
     D1Tooltip: typeof _D1Tooltip
     D1Widget: typeof _D1Widget
     D1WidgetGrid: typeof _D1WidgetGrid

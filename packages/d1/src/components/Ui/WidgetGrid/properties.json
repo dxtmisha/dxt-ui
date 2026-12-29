@@ -1,12 +1,23 @@
 {
   "main": "{d.widgetGrid}",
   "gap": "{layout.gapX}",
+  "cellHeight": "{ref.spacing.96}",
+  "guideOpacity": "{sys.opacity.overlay}",
+  "placeholderOpacity": "{ref.opacity.48}",
   "#placeholder": {
     "border-radius": "{sys.rounded.md}",
     "palette-background": "{sys.palette.primary}",
-    "background-opacity": "{sys.opacity.overlay}"
+    "background-opacity": "{sys.opacity.overlay}",
+    "outline-style": "dashed",
+    "outline-width": "{ref.spacing.2px}",
+    "outline-offset": "calc(0px - {ref.spacing.2px})"
   },
   "#widget": {
     "border-radius": "{sys.rounded.md}"
+  },
+  "& > .??__body > .??__widget--picked": {
+    "outline-style": "solid",
+    "outline-width": "{ref.spacing.2px}",
+    "outline-offset": "calc(0px - {ref.spacing.2px})"
   }
 }

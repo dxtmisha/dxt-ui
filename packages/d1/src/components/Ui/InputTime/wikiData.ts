@@ -70,6 +70,7 @@ const propsNames: StorybookProps = [
   { name: 'suffix', type: 'string | number' },
   { name: 'suffixId', type: 'string' },
   { name: 'tabindex', type: 'number' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'textAm', type: 'TextValue' },
   { name: 'textCancel', type: 'TextValue' },
   { name: 'textClock', type: 'TextValue' },

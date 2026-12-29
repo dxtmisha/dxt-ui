@@ -195,6 +195,9 @@ await expect(counter.textContent).toContain('Total Clicks: 1')
       },
       template: `
         <DesignComponent icon="widgets">
+          <template #leading>
+            <span style="font-size: 12px; font-weight: 600; opacity: 0.7;">LEAD</span>
+          </template>
           <template #default>Default Slot Title</template>
           <template #caption>Custom Caption Badge</template>
           <template #description>Custom description content rendered via dedicated description slot</template>
@@ -210,6 +213,7 @@ await expect(counter.textContent).toContain('Total Clicks: 1')
       `,
       play: `
 const canvas = within(canvasElement)
+await expect(canvas.getByText('LEAD')).toBeInTheDocument()
 await expect(canvas.getByText('Default Slot Title')).toBeInTheDocument()
 await expect(canvas.getByText('Custom Caption Badge')).toBeInTheDocument()
 await expect(canvas.getByText('Custom description content rendered via dedicated description slot')).toBeInTheDocument()
@@ -720,7 +724,7 @@ await expect(canvas.getByText('Nested sub-information')).toBeInTheDocument()
     description: `
 Universal list item and container component for building structured rows in menus, settings, and data lists. Provides a standardized row layout with dedicated areas for icons, text hierarchy (label, caption, description), trailing accessories, and expandable body content.
 Features built-in support for interactive states (dynamic hover, focus, selected, readonly, disabled), smooth progress indicators for loading state, tactile Ripple effects, and seamless skeleton loading integration.
-Highly customizable via slots (#default, #caption, #description, #trailing, #body) and flexible polymorphic rendering via the "tag" prop (div, a, button, section) with automatic ARIA role calculation and anchor link styling.
+Highly customizable via slots (#leading, #default, #caption, #description, #trailing, #body) and flexible polymorphic rendering via the "tag" prop (div, a, button, section) with automatic ARIA role calculation and anchor link styling.
     `
   }
 }

@@ -118,6 +118,7 @@ describe('Cell (unit)', () => {
       expect(subClasses.label).toBe(naming.getSubClass('label'))
       expect(subClasses.description).toBe(naming.getSubClass('description'))
       expect(subClasses.caption).toBe(naming.getSubClass('caption'))
+      expect(subClasses.leading).toBe(naming.getSubClass('contextLeading'))
       expect(subClasses.trailing).toBe(naming.getSubClass('trailing'))
     })
 

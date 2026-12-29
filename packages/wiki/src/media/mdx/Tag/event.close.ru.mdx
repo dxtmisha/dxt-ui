@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `close`
+
+Испускается при клике на кнопку закрытия у метки с `closable` (подавляется при `disabled`).
+
+**Параметры:**
+
+- `event: MouseEvent` — нативное событие клика
+
+<Source
+    code={`
+<Tag closable label="Скидка" @close="(event) => removeTag('sale', event)" />
+    `}
+    language="html"
+/>

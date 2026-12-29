@@ -444,7 +444,6 @@ const handleDisabledPageChange = (event: MotionScrollEvent): void => {
 const activeTag = ref<MotionScrollTagOption>('section')
 const precedenceModelPage = ref<number>(3)
 const precedencePage = ref<number>(0)
-const tagRef = ref<MotionScrollExpose | undefined>(undefined)
 
 // 6. Exposed methods panel
 const exposePage = ref<number>(0)
@@ -526,7 +525,6 @@ const clearEventLog = (): void => {
 const isLifecycleMounted = ref<boolean>(true)
 const lifecyclePage = ref<number>(0)
 const a11yPage = ref<number>(0)
-const a11yRef = ref<MotionScrollExpose | undefined>(undefined)
 </script>
 
 <template>
@@ -587,7 +585,7 @@ const a11yRef = ref<MotionScrollExpose | undefined>(undefined)
               <D1Badge
                 :label="isAtMin ? 'At min' : isAtMax ? 'At max' : 'Scrolling'"
                 overlap="static"
-                :palette="isAtMin || isAtMax ? 'warning' : 'primary'"
+                :palette="isAtMin || isAtMax ? 'amber' : 'blue'"
               />
             </div>
             <div
@@ -674,7 +672,7 @@ const a11yRef = ref<MotionScrollExpose | undefined>(undefined)
               <D1Badge
                 :label="isAtMin ? 'Start' : isAtMax ? 'End' : `${volumeRenderedCount} DOM slides`"
                 overlap="static"
-                :palette="isAtMin || isAtMax ? 'warning' : 'primary'"
+                :palette="isAtMin || isAtMax ? 'amber' : 'blue'"
               />
             </div>
 

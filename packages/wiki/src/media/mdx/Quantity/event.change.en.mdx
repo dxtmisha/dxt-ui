@@ -1,0 +1,19 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Triggered on any committed quantity change regardless of source (`add`, `increment`, `decrement`, `remove`, `input`, or `api`).
+
+**Parameters:**
+
+- `value: number` — new committed quantity value
+- `data: QuantityEventData` — metadata containing `value`, `previous`, and `source`
+
+<Source
+    code={`
+<template>
+  <Quantity v-model="count" @change="onChange" />
+</template>
+  `}
+    language="html"
+/>

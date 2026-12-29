@@ -27,6 +27,7 @@ const propsNames: StorybookProps = [
   { name: 'readonly', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
   { name: 'size', type: 'string', option: ['xs', 'sm', 'md', 'lg', 'xl'] },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'underline', type: 'boolean' },
   { name: 'value', type: 'EventClickValue[\'value\']' }

@@ -1,0 +1,38 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChatChoices` component renders structured questions with predefined answer options for AI assistants and live support operators.
+
+It supports instant single-choice replies, multi-select option checklists with explicit confirmation, confirm/cancel flows, a custom-answer trigger, and a read-only resolved state that preserves selected answers in conversation history.
+
+**Key features:**
+
+- **Three selection modes:** `single` (auto-submit on click or manual confirm), `multiple` (toggle choices + confirm), and `confirm` (confirm/cancel actions)
+- **Historical resolved state:** locks buttons while keeping selected choices highlighted so chat history stays understandable
+- **Custom reply fallback:** optional `allowCustom` trigger lets users switch to typing their own message
+- **Full keyboard support:** arrow keys, `Home`, and `End` move focus cleanly across options with RTL support and `aria-pressed` states
+
+**Common use cases:**
+
+- AI clarifying questions with ready-made choices
+- Support bot routing menus and issue confirmation prompts
+- Agent tool-approval dialogs embedded directly in the chat stream
+
+<Source
+    code={`
+<template>
+  <ChatChoices
+    question="How would you like to proceed?"
+    mode="single"
+    :options="[
+      { value: 'refund', label: 'Request refund' },
+      { value: 'operator', label: 'Connect to an operator' }
+    ]"
+    allow-custom
+    @submit="onSubmit"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChatChoices turns free-form chat threads into fast, guided decisions while preserving full answer history.

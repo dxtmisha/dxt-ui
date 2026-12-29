@@ -417,7 +417,7 @@ export class ChartGaugeSimpleDesign<
           style: this.styles?.value
         }
       ),
-      this.renderContent()
+      this.item.isRender() ? this.renderContent() : []
     )
   }
 }

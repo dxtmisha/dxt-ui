@@ -42,6 +42,10 @@ describe('WidgetGridPointer', () => {
       pick: vi.fn((value?: string, type: string = 'move') => {
         picked.value = value ? { value, type } : undefined
       }),
+      getPicked: () => picked.value,
+      toggleResize: vi.fn((value: string) => {
+        picked.value = picked.value ? undefined : { value, type: 'resize' }
+      }),
       place: vi.fn(),
       move: vi.fn(() => true),
       reorder: vi.fn(() => true),
@@ -63,6 +67,7 @@ describe('WidgetGridPointer', () => {
         rect: { left: 0, top: 0, width: 430 }
       }),
       getNearestCell: () => ({ x: 1, y: 2 }),
+      getSize: vi.fn(() => ({ x: 3, y: 2 })),
       getCell: () => ({ x: 3, y: 1 })
     }
 
@@ -90,7 +95,7 @@ describe('WidgetGridPointer', () => {
       return event
     }
 
-    return { edit, body, widget, createPointer, down, fire, find: (selector: string) => widget.querySelector(selector)! }
+    return { edit, geometry, body, widget, createPointer, down, fire, find: (selector: string) => widget.querySelector(selector)! }
   }
 
   it('drags with the mouse after a small distance and saves on release', async () => {
@@ -125,13 +130,14 @@ describe('WidgetGridPointer', () => {
   })
 
   it('resizes by the handle', () => {
-    const { edit, down, fire, find } = create()
+    const { edit, geometry, down, fire, find } = create()
 
     down(find('[data-handle="resize"]'))
     fire('pointermove', 215, 115)
 
     expect(edit.start).toHaveBeenCalledWith('a', 'resize')
-    expect(edit.resize).toHaveBeenCalledWith(2, 2)
+    expect(geometry.getSize).toHaveBeenLastCalledWith(expect.anything(), 215, 115)
+    expect(edit.resize).toHaveBeenCalledWith(3, 2)
   })
 
   it('treats a press without movement as a tap: choose, then place', () => {

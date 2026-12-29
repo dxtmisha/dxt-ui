@@ -1,0 +1,45 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Timeline from './D1Timeline.stories'
+import {TimelineWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Timeline}/>
+<StorybookMain
+    name={TimelineWikiStorybook.getName()}
+    description={TimelineWikiStorybook.getDescription()}
+    story={Timeline.Timeline}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Timeline'} type={'timeline'}/>
+
+<StorybookDescriptions componentName={'Timeline'} type={'alignments'}/>
+<Canvas of={Timeline.TimelineAlignments}/>
+
+<StorybookDescriptions componentName={'Timeline'} type={'pendingAndReverse'}/>
+<Canvas of={Timeline.TimelinePendingAndReverse}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'Slot'} type={'label'}/>
+<StorybookDescriptions componentName={'Slot'} type={'description'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

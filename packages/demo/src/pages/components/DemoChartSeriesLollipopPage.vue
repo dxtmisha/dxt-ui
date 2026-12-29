@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type {
   ChartAxisDirection,
+  ChartDataList,
   ChartGridLineList,
   ChartVisibilityMode
 } from '@dxtmisha/constructor/Chart'
@@ -43,7 +44,7 @@ const categoryGridY: ChartGridLineList = [
   { name: 'r3', y: 3, label: 'Partner' }
 ]
 
-const scalarXData = [
+const scalarXData: ChartDataList = [
   { x: 0, y: 68 },
   { x: 1, y: 84 },
   { x: 2, y: 74 },
@@ -51,7 +52,7 @@ const scalarXData = [
   { x: 4, y: 92 }
 ]
 
-const dumbbellXData = [
+const dumbbellXData: ChartDataList = [
   { x: 0, y: [24, 68] },
   { x: 1, y: [38, 84] },
   { x: 2, y: [30, 74] },
@@ -59,14 +60,14 @@ const dumbbellXData = [
   { x: 4, y: [45, 92] }
 ]
 
-const scalarYData = [
+const scalarYData: ChartDataList = [
   { x: 84, y: 0 },
   { x: 62, y: 1 },
   { x: 48, y: 2 },
   { x: 75, y: 3, palette: 'amber' }
 ]
 
-const dumbbellYData = [
+const dumbbellYData: ChartDataList = [
   { x: [32, 84], y: 0 },
   { x: [22, 62], y: 1 },
   { x: [18, 48], y: 2 },
@@ -158,6 +159,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
             aria-label="Interactive lollipop and dumbbell chart"
             :direction="direction"
             :grid-lines="direction === 'y' ? categoryGridY : categoryGridX"
+            :tick-count-x="direction === 'y' ? 4 : 0"
+            :tick-count-y="direction === 'y' ? 0 : 4"
             :min-x="direction === 'y' ? 0 : undefined"
             :max-x="direction === 'y' ? 100 : undefined"
             :min-y="direction === 'x' ? 0 : -0.4"
@@ -192,6 +195,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
                 type="lollipop"
                 :aria-label="`Lollipop pointStyle ${styleItem}`"
                 :grid-lines="categoryGridX"
+                :tick-count-x="0"
                 :min-y="0"
                 :max-y="100"
                 label-visibility="all"
@@ -215,6 +219,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <div class="d1-font--labelSmall demo-series-lollipop__caption">Standalone &lt;D1ChartSeriesLollipop /&gt;</div>
               <div class="demo-series-lollipop__standalone">
                 <D1ChartSeriesLollipop
+                  :width="360"
+                  :height="192"
                   :data="scalarXData"
                   :min-x="-0.5"
                   :max-x="4.5"
@@ -228,13 +234,14 @@ function nextValue<T>(list: readonly T[], current: T): T {
             </DemoBox>
           </D1GridItem>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <div class="d1-font--labelSmall demo-series-lollipop__caption">Dark Mode (.d1-dark)</div>
               <D1Chart
                 type="lollipop"
                 direction="y"
                 aria-label="Dark mode horizontal dumbbell chart"
                 :grid-lines="categoryGridY"
+                :tick-count-y="0"
                 :min-x="0"
                 :max-x="100"
                 :min-y="-0.4"
@@ -250,6 +257,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <D1Chart
                 type="lollipop"
                 aria-label="RTL lollipop with negative values"
+                :padding-x="10"
                 :min-y="-50"
                 :max-y="60"
                 label-visibility="all"
@@ -279,7 +287,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
 .demo-series-lollipop {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__standalone {

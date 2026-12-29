@@ -1,0 +1,20 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `copy`
+
+Испускается при нажатии кнопки копирования у записи с `copyable: true` после записи значения в буфер обмена.
+
+**Параметры:**
+
+- `value: string` — скопированное строковое значение
+- `item: DescriptionsItem` — исходный объект записи
+
+<Source
+    code={`
+<Descriptions
+  :items="[{ label: 'Номер заказа', value: 'ORD-2026-0042', copyable: true }]"
+  @copy="(value, item) => console.log(value, item.label)"
+/>
+    `}
+    language="html"
+/>

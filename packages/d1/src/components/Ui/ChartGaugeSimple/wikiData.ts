@@ -10,6 +10,7 @@ const propsNames: StorybookProps = [
   { name: 'ariaLabel', type: 'string' },
   { name: 'centerLabel', type: 'string' },
   { name: 'centerValue', type: 'string | number' },
+  { name: 'clientOnly', type: 'boolean' },
   { name: 'container', type: 'string', option: ['compactSm', 'compactMd', 'compactLg', 'compactXl', 'compact2xl'] },
   { name: 'data', type: 'ChartGaugeSimpleList' },
   { name: 'interactive', type: 'boolean' },

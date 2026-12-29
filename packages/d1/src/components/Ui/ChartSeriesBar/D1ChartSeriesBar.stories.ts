@@ -202,7 +202,7 @@ export const ChartSeriesBarConnectorsAndFloating: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelectorAll('[data-testid="bar-connectors"] polygon').length).toBe(2)
+    await expect(canvasElement.querySelectorAll('[data-testid="bar-connectors"] .d1-chartSeriesBar__connector').length).toBe(2)
     await expect(canvasElement.querySelector('[data-testid="bar-floating"]')).toHaveClass('d1-chartSeriesBar--floating')
   }
 }
@@ -295,7 +295,7 @@ export const ChartSeriesBarTestRangesAndNegative: Story = {
   }
 }
 export const ChartSeriesBarTestBoundariesAndFocus: Story = {
-  name: 'Тест: Автономный режим без width/height пропускает viewBox и нулевые соединители',
+  name: 'Тест: Автономный режим без width/height рендерит 1:1 столбцы и соединители без viewBox',
   render: () => ({
     components: { D1ChartSeriesBar },
     template: `
@@ -320,7 +320,7 @@ export const ChartSeriesBarTestBoundariesAndFocus: Story = {
   play: async ({ canvasElement }) => {
     const component = canvasElement.querySelector('[data-testid="bar-test-standalone"]')
     await expect(component?.querySelector('svg')).not.toHaveAttribute('viewBox')
-    await expect(component?.querySelectorAll('polygon').length).toBe(0)
+    await expect(component?.querySelectorAll('rect.d1-chartSeriesBar__connector').length).toBe(2)
     await expect(component?.querySelectorAll('rect.d1-chartSeriesBar__item').length).toBe(3)
   }
 }

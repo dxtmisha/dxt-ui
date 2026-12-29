@@ -4,6 +4,7 @@ import type { SkeletonPropsInclude } from '../Skeleton'
 import type { EnabledProps } from '../../types/enabledTypes'
 import type { EventClickProps } from '../../types/eventClickTypes'
 import type { LabelProps } from '../../types/labelTypes'
+import type { SchemaPropsInclude } from '../../types/schemaTypes'
 
 /** Token properties generated from properties.json / Токен-свойства, сгенерированные из properties.json */
 type BreadcrumbItemPropsToken = {
@@ -21,6 +22,7 @@ export type BreadcrumbItemPropsBasic<
   & IconLitePropsInclude<Icon>
   & EnabledProps
   & EventClickProps
+  & SchemaPropsInclude
   & SkeletonPropsInclude
   & {
     /** Left arrow icon / Иконка стрелки влево */

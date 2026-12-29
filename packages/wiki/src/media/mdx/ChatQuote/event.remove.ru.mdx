@@ -1,0 +1,16 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `remove`
+
+Срабатывает при нажатии кнопки удаления на цитате со свойством `removable`.
+
+**Параметры:**
+
+- `item: ChatQuoteItem` — нормализованные метаданные цитаты (`id`, `messageId`, `author`, `text`)
+
+<Source
+    code={`
+<ChatQuote text="Цитируемый фрагмент" removable @remove="(item) => removeQuote(item)"/>
+  `}
+    language="html"
+/>

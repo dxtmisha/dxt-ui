@@ -53,4 +53,32 @@ describe('ChartGaugeSimple (SSR)', () => {
     expect(html).toContain('d1-chartGaugeSimple__target')
     expect(html).toContain('68%')
   })
+
+  it('defers SVG and KPI rendering during SSR when clientOnly is true', async () => {
+    const props = reactive<ChartGaugeSimpleProps>({
+      value: 68,
+      unit: '%',
+      clientOnly: true,
+      ariaLabel: 'Client Only Gauge'
+    })
+
+    const html = await renderToString(createSSRApp(defineComponent({
+      setup() {
+        const design = new ChartGaugeSimpleDesign<
+          ChartGaugeSimpleComponents,
+          ChartGaugeSimpleExpose,
+          ChartGaugeSimpleClasses,
+          ChartGaugeSimpleProps
+        >('d1.chartGaugeSimple', props, {
+          classes: computed<ConstrClasses>(() => ({ main: { 'd1-chartGaugeSimple': true } }))
+        })
+
+        return design.render()
+      }
+    })))
+
+    expect(html).toContain('aria-label="Client Only Gauge"')
+    expect(html).not.toContain('d1-chartGaugeSimple__arc')
+    expect(html).not.toContain('<svg')
+  })
 })

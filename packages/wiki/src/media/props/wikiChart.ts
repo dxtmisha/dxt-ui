@@ -71,6 +71,7 @@ export const wikiChart: StorybookArgsToList = {
   'chart.minX': wikiChartInclude.minX,
   'chart.minY': wikiChartInclude.minY,
   'chart.paddingTop': wikiChartInclude.paddingTop,
+  'chart.maxPoints': wikiChartInclude.maxPoints,
   'chart.paddingX': wikiChartInclude.paddingX,
   'chart.paddingY': wikiChartInclude.paddingY,
   'chart.pointVisibility': wikiChartInclude.pointVisibility,
@@ -102,5 +103,18 @@ export const wikiChart: StorybookArgsToList = {
   'chart.stackedY': wikiChartInclude.stackedY,
   'chart.tickCountX': wikiChartInclude.tickCountX,
   'chart.tickCountY': wikiChartInclude.tickCountY,
-  'chart.tickRounding': wikiChartInclude.tickRounding
+  'chart.tickRounding': wikiChartInclude.tickRounding,
+  'chart.type': {
+    type: StorybookControl.select,
+    options: {
+      category: StorybookCategory.option,
+      type: 'string',
+      options: ['bar', 'boxplot', 'candlestick', 'heatmap', 'line', 'lollipop', 'range', 'reference', 'scatter', 'waterfall'],
+      description: {
+        en: 'Default series type when rendering raw ChartDataList',
+        ru: 'Тип серии по умолчанию при передаче сырого списка точек'
+      }
+    },
+    hide: true
+  }
 }

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type {
   ChartAxisDirection,
+  ChartDataList,
   ChartGridLineList
 } from '@dxtmisha/constructor/Chart'
 
@@ -38,14 +39,14 @@ const serviceGridY: ChartGridLineList = [
   { name: 'by3', y: 3, label: 'Reports' }
 ]
 
-const verticalData = [
+const verticalData: ChartDataList = [
   { x: 0, min: 14, q1: 26, median: 38, q3: 52, max: 68, outliers: [88] },
   { x: 1, min: 22, q1: 38, median: 54, q3: 72, max: 90, outliers: [112] },
   { x: 2, min: 18, q1: 30, median: 44, q3: 58, max: 76 },
   { x: 3, min: 32, q1: 48, median: 66, q3: 84, max: 104, outliers: [12, 122] }
 ]
 
-const horizontalData = [
+const horizontalData: ChartDataList = [
   { y: 0, min: 14, q1: 26, median: 38, q3: 52, max: 68, outliers: [88] },
   { y: 1, min: 22, q1: 38, median: 54, q3: 72, max: 90, outliers: [112] },
   { y: 2, min: 18, q1: 30, median: 44, q3: 58, max: 76 },
@@ -118,6 +119,9 @@ function nextValue<T>(list: readonly T[], current: T): T {
             aria-label="Interactive latency distribution boxplot"
             :direction="direction"
             :grid-lines="direction === 'y' ? serviceGridY : serviceGridX"
+            :tick-count-x="direction === 'y' ? 4 : 0"
+            :tick-count-y="direction === 'y' ? 0 : 4"
+            :padding-x="direction === 'x' ? 8 : 0"
             :min-x="direction === 'y' ? 0 : undefined"
             :max-x="direction === 'y' ? 130 : undefined"
             :min-y="direction === 'x' ? 0 : -0.4"
@@ -151,6 +155,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
                 type="boxplot"
                 :aria-label="`Boxplot style ${styleItem}`"
                 :grid-lines="serviceGridX"
+                :tick-count-x="0"
+                :padding-x="10"
                 :min-y="0"
                 :max-y="130"
                 :data="[{
@@ -173,6 +179,8 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <div class="d1-font--labelSmall demo-series-boxplot__caption">Standalone &lt;D1ChartSeriesBoxplot /&gt;</div>
               <div class="demo-series-boxplot__standalone">
                 <D1ChartSeriesBoxplot
+                  :width="360"
+                  :height="192"
                   :data="verticalData"
                   :min-x="-0.5"
                   :max-x="3.5"
@@ -185,12 +193,14 @@ function nextValue<T>(list: readonly T[], current: T): T {
             </DemoBox>
           </D1GridItem>
           <D1GridItem base="12" md="4">
-            <DemoBox class="d1-dark">
+            <DemoBox class="d1-dark d1-main">
               <div class="d1-font--labelSmall demo-series-boxplot__caption">Dark Mode (.d1-dark)</div>
               <D1Chart
                 type="boxplot"
                 aria-label="Dark mode boxplot"
                 :grid-lines="serviceGridX"
+                :tick-count-x="0"
+                :padding-x="10"
                 :min-y="0"
                 :max-y="130"
                 :data="[{ name: 'darkBp', type: 'boxplot', palette: 'sky', data: verticalData, attrs: { boxStyle: 'filled', showOutliers: true } }]"
@@ -203,6 +213,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
               <D1Chart
                 type="boxplot"
                 aria-label="RTL boxplot with negative distribution"
+                :padding-x="16"
                 :min-y="-40"
                 :max-y="80"
                 :data="[{
@@ -229,7 +240,7 @@ function nextValue<T>(list: readonly T[], current: T): T {
 .demo-series-boxplot {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
-    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+    @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
   }
 
   &__standalone {

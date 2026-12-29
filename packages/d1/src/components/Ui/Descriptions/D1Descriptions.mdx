@@ -1,0 +1,52 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Descriptions from './D1Descriptions.stories'
+import {DescriptionsWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Descriptions}/>
+<StorybookMain
+    name={DescriptionsWikiStorybook.getName()}
+    description={DescriptionsWikiStorybook.getDescription()}
+    story={Descriptions.Descriptions}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Descriptions'} type={'descriptions'}/>
+
+<StorybookDescriptions componentName={'Descriptions'} type={'layout'}/>
+<Canvas of={Descriptions.DescriptionsLayout}/>
+
+<StorybookDescriptions componentName={'Descriptions'} type={'styles'}/>
+<Canvas of={Descriptions.DescriptionsStyles}/>
+
+<StorybookDescriptions componentName={'Descriptions'} type={'copyable'}/>
+<Canvas of={Descriptions.DescriptionsCopyable}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Descriptions'} type={'event.copy'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'Slot'} type={'label'}/>
+<StorybookDescriptions componentName={'Slot'} type={'description'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

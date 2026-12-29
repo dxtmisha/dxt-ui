@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 describe('ChartSeriesBarDesign', () => {
-  it('omits viewBox when dimensions are absent and renders viewBox when positive', async () => {
+  it('omits viewBox and preserveAspectRatio to preserve 1:1 CSS pixel corner rounding regardless of dimensions', async () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
     cleanups.push(() => host.remove())
@@ -46,10 +46,12 @@ describe('ChartSeriesBarDesign', () => {
 
     const svg = host.querySelector('svg') as SVGSVGElement
     expect(svg.hasAttribute('viewBox')).toBe(false)
+    expect(svg.hasAttribute('preserveAspectRatio')).toBe(false)
 
     props.width = 200
     props.height = 100
     await nextTick()
-    expect(svg.getAttribute('viewBox')).toBe('0 0 200 100')
+    expect(svg.hasAttribute('viewBox')).toBe(false)
+    expect(svg.hasAttribute('preserveAspectRatio')).toBe(false)
   })
 })

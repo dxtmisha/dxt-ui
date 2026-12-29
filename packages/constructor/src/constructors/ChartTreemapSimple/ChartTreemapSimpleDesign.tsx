@@ -150,7 +150,7 @@ export class ChartTreemapSimpleDesign<
 
           if (this.slots?.tile) {
             this.initSlot('tile', content, { tile, isActive })
-          } else {
+          } else if (!tile.isMinimalTile) {
             content.push(
               h('span', { class: [labelClass, skeletonNoneClass] }, tile.label)
             )
@@ -287,7 +287,7 @@ export class ChartTreemapSimpleDesign<
           style: this.styles?.value
         }
       ),
-      this.renderContent()
+      this.item.isRender() ? this.renderContent() : []
     )
   }
 }

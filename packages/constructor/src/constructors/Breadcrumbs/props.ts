@@ -1,6 +1,7 @@
 import type { BreadcrumbItemProps, BreadcrumbItemPropsInclude } from '../BreadcrumbItem'
 import type { SkeletonPropsInclude } from '../Skeleton'
 
+import type { SchemaPropsInclude } from '../../types/schemaTypes'
 import type { TextBreadcrumbPropsInclude } from '../../types/textTypes'
 
 /** Token properties generated from properties.json / Токен-свойства, сгенерированные из properties.json */
@@ -13,6 +14,7 @@ type BreadcrumbsPropsToken = {
 export type BreadcrumbsPropsBasic<
   BreadcrumbItem extends BreadcrumbItemProps = BreadcrumbItemProps
 > = TextBreadcrumbPropsInclude
+  & SchemaPropsInclude
   & SkeletonPropsInclude
   & BreadcrumbItemPropsInclude<BreadcrumbItem>
 

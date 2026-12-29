@@ -33,6 +33,7 @@ export const wikiChartSeriesLollipop: StorybookArgsToList = {
   'chartSeriesLollipop.minX': wikiChartInclude.minX,
   'chartSeriesLollipop.minY': wikiChartInclude.minY,
   'chartSeriesLollipop.paddingTop': wikiChartInclude.paddingTop,
+  'chartSeriesLollipop.maxPoints': wikiChartInclude.maxPoints,
   'chartSeriesLollipop.paddingX': wikiChartInclude.paddingX,
   'chartSeriesLollipop.paddingY': wikiChartInclude.paddingY,
   'chartSeriesLollipop.pointSize': {

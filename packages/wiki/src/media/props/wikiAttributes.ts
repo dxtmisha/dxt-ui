@@ -197,6 +197,39 @@ export const wikiAttributes: StorybookArgsToList = {
     },
     hide: true
   },
+  chartSeriesBoxplotAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for ChartSeriesBoxplot components',
+        ru: 'Дополнительные атрибуты для компонентов ChartSeriesBoxplot'
+      }
+    },
+    hide: true
+  },
+  chartSeriesCandlestickAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for ChartSeriesCandlestick components',
+        ru: 'Дополнительные атрибуты для компонентов ChartSeriesCandlestick'
+      }
+    },
+    hide: true
+  },
+  chartSeriesHeatmapAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for ChartSeriesHeatmap components',
+        ru: 'Дополнительные атрибуты для компонентов ChartSeriesHeatmap'
+      }
+    },
+    hide: true
+  },
   chartSeriesLineAttrs: {
     type: StorybookControl.object,
     options: {
@@ -204,6 +237,50 @@ export const wikiAttributes: StorybookArgsToList = {
       description: {
         en: 'Additional attributes for ChartSeriesLine components',
         ru: 'Дополнительные атрибуты для компонентов ChartSeriesLine'
+      }
+    },
+    hide: true
+  },
+  chartSeriesLollipopAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for ChartSeriesLollipop components',
+        ru: 'Дополнительные атрибуты для компонентов ChartSeriesLollipop'
+      }
+    },
+    hide: true
+  },
+  chartSeriesRangeAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for ChartSeriesRange components',
+        ru: 'Дополнительные атрибуты для компонентов ChartSeriesRange'
+      }
+    },
+    hide: true
+  },
+  chartSeriesScatterAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for ChartSeriesScatter components',
+        ru: 'Дополнительные атрибуты для компонентов ChartSeriesScatter'
+      }
+    },
+    hide: true
+  },
+  chartSeriesWaterfallAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for ChartSeriesWaterfall components',
+        ru: 'Дополнительные атрибуты для компонентов ChartSeriesWaterfall'
       }
     },
     hide: true

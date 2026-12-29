@@ -42,6 +42,7 @@ const propsNames: StorybookProps = [
   { name: 'selected', type: 'boolean' },
   { name: 'size', type: 'string', option: ['xs', 'sm', 'md', 'lg', 'xl'] },
   { name: 'tag', type: 'string', option: ['button', 'a', 'span'] },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'text', type: 'boolean' },
   { name: 'textAlign', type: 'string', option: ['left', 'center', 'right', 'between'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },

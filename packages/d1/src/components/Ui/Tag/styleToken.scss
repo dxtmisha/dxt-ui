@@ -1,0 +1,147 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Tag;
+
+@include ui.initDesignBasic('d1.tag') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Tag.mixinTag;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-tag-padding: calc(var(--sys-height) * var(--d1-sys-spacing-adaptive-md));
+    --d1-icon-width: var(--d1-ref-spacing-4);
+    --d1-image-font-size: var(--d1-ref-spacing-4);
+    
+    gap: var(--d1-sys-spacing-x);
+    
+    @include ui.height(#{var(--d1-ref-spacing-7)});
+    
+    font-family: var(--d1-sys-font-family-basic), sans-serif;
+    @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+    font-weight: var(--d1-sys-font-weight-medium);
+    @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+    letter-spacing: var(--d1-sys-letterSpacing-xl);
+    
+    border-radius: var(--d1-sys-rounded-md);
+    
+    &__indicator {
+      @include ui.width(#{var(--d1-ref-spacing-2)});
+      @include ui.height(#{var(--d1-ref-spacing-2)});
+      
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+    }
+    
+    &__close {
+      --d1-icon-width: var(--d1-ref-spacing-3);
+      --d1-image-font-size: var(--d1-ref-spacing-3);
+      
+      @include ui.width(#{var(--d1-ref-spacing-4)});
+      @include ui.height(#{var(--d1-ref-spacing-4)});
+      
+      opacity: var(--d1-sys-opacity-surface-medium);
+      
+      border-radius: var(--d1-sys-rounded-full);
+      
+      transition-duration: var(--d-sys-transitionDuration-sm);
+      transition-property: opacity;
+      
+      @include ui.hover('.d1-tag') {
+        opacity: var(--d1-sys-opacity-primary-high);
+      }
+      
+      &:focus-visible {
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.outlineColor(#{as-color});
+      }
+    }
+    
+    @include ui.disabled {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)});
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled))});
+      
+      & .d1-tag__indicator {
+        @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-disabled)});
+      }
+    }
+    
+    &--tonal {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &--primary {
+      @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      & .d1-tag__indicator {
+        @include ui.backgroundColor(#{var(--d1-sys-palette-onPrimary)});
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      }
+    }
+    
+    &--outline {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)}); @include ui.borderColor('init');
+      @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &--size {
+      &--sm {
+        @include ui.height(#{var(--d1-ref-spacing-6)});
+        
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+        font-weight: var(--d1-sys-font-weight-medium);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+        letter-spacing: var(--d1-sys-letterSpacing-xl);
+      }
+      
+      &--md {
+        @include ui.height(#{var(--d1-ref-spacing-7)});
+      }
+      
+      &--lg {
+        @include ui.height(#{var(--d1-ref-spacing-8)});
+        
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+        font-weight: var(--d1-sys-font-weight-medium);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+        letter-spacing: var(--d1-sys-letterSpacing-xs);
+      }
+    }
+    
+    &--roundedFull {
+      border-radius: var(--d1-sys-rounded-full);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

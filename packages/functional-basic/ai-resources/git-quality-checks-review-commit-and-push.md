@@ -1,6 +1,6 @@
 ---
 name: git-quality-checks-review-commit-and-push
-description: Pre-push quality gate and commit workflow with ESLint fix, TypeScript check, unit tests, build, and rule review, then a Conventional Commits commit and push if clean. Use when asked to commit and push or run pre-push checks (lint, types, tests, build, review). Not for a plain review.
+description: Pre-push quality gate and commit workflow with ai-git.md rules, ESLint fix, TypeScript check, unit tests, build, and rule review, then a Conventional Commits commit and push if clean. Use when asked to commit and push or run pre-push checks (lint, types, tests, build, review). Not for a plain review.
 ---
 
 # Task: Strict Code Review, ESLint Fix, TypeScript Verification, Unit Tests, Project Build, and Git Commit/Push
@@ -13,6 +13,7 @@ Your task is to apply ESLint auto-fixes to all modified files and verify that no
    - Inspect all changes using `git status` and `git diff`.
    - Identify all modified, added, or deleted files, as well as adjacent files and dependent code directly or indirectly affected by the changes (call sites, exported interfaces, re-exports, contracts).
    - Determine which packages (`packages/<pkg>`) or root project contain the modified files.
+   - **Read `ai-git.md` (MANDATORY BEFORE PROCEEDING)**: Check for `ai-git.md` in the repository root (`./ai-git.md`) and in the root of every affected package (`packages/<pkg>/ai-git.md`). Read every existing `ai-git.md` file completely and strictly apply all of its pre-push instructions, checks, and constraints in the following steps. If any requirement in `ai-git.md` is not met, halt the commit/push process and report the gap to the developer.
 
 2. **Automated Code Verification (MANDATORY BEFORE COMMIT)**:
    - Verify each affected package or project using its existing tools and workspace configuration. Perform the following checks in order, skipping only those for which the required tools or tests are not available. Do not install or download missing tools or create new tests as part of this workflow.
@@ -53,7 +54,7 @@ Your task is to apply ESLint auto-fixes to all modified files and verify that no
      - Only when the build of all affected packages succeeds cleanly with 0 errors, proceed to the code review.
 
 4. **Strict Code Review (MANDATORY AUDIT BEFORE COMMIT)**:
-   - Study all applicable project and package rules in `AGENTS.md`, `ai-prompt.md`, local `ai-developer.md` and `ai-memory.md` files, and the relevant rule documents referenced by them.
+   - Study all applicable project and package rules in `AGENTS.md`, `ai-prompt.md`, local `ai-git.md`, `ai-developer.md`, and `ai-memory.md` files, and the relevant rule documents referenced by them.
    - Review all changes and affected code against every applicable project rule. The project's rules are the source of truth for the review criteria.
    - **Review Gate & Halt on Rule Violations (STRICT PROCESS HALT)**:
      - **If ANY violations of the applicable project rules are discovered**:

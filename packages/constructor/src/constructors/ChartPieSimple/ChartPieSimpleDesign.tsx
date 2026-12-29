@@ -397,7 +397,7 @@ export class ChartPieSimpleDesign<
           style: this.styles?.value
         }
       ),
-      this.renderContent()
+      this.item.isRender() ? this.renderContent() : []
     )
   }
 }
