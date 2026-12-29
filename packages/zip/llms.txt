@@ -2,16 +2,25 @@
 
 > High-performance utility library for creating and managing ZIP archives in browser and Node.js environments.
 
-Built on top of `fflate`, `@dxtmisha/zip` provides a simple object-oriented API for compressing files, managing in-memory archives, and triggering native browser downloads.
+Powered by a modular built-in synchronous ZIP engine (`ZipEncoder`, `ZipChecksum`, `ZipDeflate`, `ZipWriter`), `@dxtmisha/zip` provides a simple object-oriented API for compressing files, managing in-memory archives, and triggering native browser downloads with zero external compression dependencies.
 
 ## Key Classes & Methods
 
 - [Zip](src/classes/Zip.ts): Main class managing archive lifecycle.
-  - `addFile(name, data, options)`: Add text string, Uint8Array, or Blob to the archive.
-  - `removeFile(name)`: Remove a file from the archive.
+  - `addFile(pathName, data)`: Add a string, `Uint8Array`, `ArrayBuffer`, or `ArrayBufferView` to the archive.
+  - `removeFile(pathName)`: Remove a file from the archive.
   - `is()`: Check if the archive contains any files.
-  - `get()`: Generate and return the compressed `Uint8Array` buffer.
-  - `save(name?)`: Trigger native browser file download via Blob and temporary object URL.
+  - `get()`: Generate and return the compiled `Uint8Array` buffer.
+  - `setName(name)`: Update archive download filename.
+  - `setOptions(options)`: Update compression and archive options.
+  - `save()`: Trigger native browser file download via Blob and temporary object URL.
+- [ZipEncoder](src/classes/ZipEncoder.ts): Synchronous ZIP archive encoder orchestrating checksums, DEFLATE compression, and PKZIP writing.
+  - `encode(files, options?)`: Encode a map of file paths to `Uint8Array` payloads into a binary ZIP buffer.
+  - `getOptions()`: Get current default encoder options.
+  - `setOptions(options)`: Update default encoder options.
+- [ZipChecksum](src/classes/ZipChecksum.ts): IEEE 802.3 CRC-32 checksum calculator (`compute(data)`).
+- [ZipDeflate](src/classes/ZipDeflate.ts): Synchronous RFC 1951 raw DEFLATE compressor (`compress(input, level?)`).
+- [ZipWriter](src/classes/ZipWriter.ts): PKZIP binary writer for MS-DOS timestamps, local headers, central directory, and EOCD (`getTimestamp()`, `write()`).
 
 ## Optional & AI Resources
 

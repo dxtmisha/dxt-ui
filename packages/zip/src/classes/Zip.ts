@@ -1,5 +1,6 @@
-import { type ZipOptions, zipSync } from 'fflate'
-import { createElement, isDomRuntime } from '@dxtmisha/functional-basic'
+import { createElement, getObjectNull, isDomRuntime, isString } from '@dxtmisha/functional-basic'
+import { ZipEncoder } from './ZipEncoder'
+import { type ZipFileData, type ZipFilesMap, type ZipOptions } from '../types/zipTypes'
 
 /**
  * Class for creating and managing ZIP archives.
@@ -7,7 +8,11 @@ import { createElement, isDomRuntime } from '@dxtmisha/functional-basic'
  * Класс для создания и управления ZIP-архивами.
  */
 export class Zip {
-  protected readonly data: Record<string, any> = {}
+  /** Map of file paths to binary payloads / Карта путей файлов и их бинарного содержимого */
+  protected readonly data: ZipFilesMap = getObjectNull<Uint8Array>()
+  /** ZIP binary encoder instance / Экземпляр кодировщика ZIP-архивов */
+  protected readonly encoder: ZipEncoder
+  /** Cached compiled ZIP buffer / Кэшированный буфер сформированного ZIP-архива */
   protected buffer?: Uint8Array
 
   /**
@@ -19,13 +24,14 @@ export class Zip {
     protected name: string,
     protected options: ZipOptions = { level: 6 }
   ) {
+    this.encoder = new ZipEncoder(this.options)
   }
 
   /**
    * Checks if the archive has data.
    *
    * Проверяет, есть ли данные в архиве.
-   * @returns boolean
+   * @returns True if at least one file is added / True, если добавлен хотя бы один файл
    */
   is(): boolean {
     return Object.keys(this.data).length !== 0
@@ -35,12 +41,12 @@ export class Zip {
    * Returns the ZIP buffer.
    *
    * Возвращает буфер ZIP.
-   * @returns Uint8Array | undefined
+   * @returns Compiled ZIP archive bytes or undefined / Буфер ZIP-архива или undefined
    */
   get(): Uint8Array | undefined {
     if (this.is()) {
       if (!this.buffer) {
-        this.buffer = zipSync(this.data, this.options)
+        this.buffer = this.encoder.encode(this.data, this.options)
       }
 
       return this.buffer
@@ -54,7 +60,7 @@ export class Zip {
    *
    * Устанавливает название архива.
    * @param name Archive name / Название архива
-   * @returns this
+   * @returns Current instance / Текущий экземпляр
    */
   setName(name: string): this {
     this.name = name
@@ -66,10 +72,12 @@ export class Zip {
    *
    * Устанавливает настройки ZIP.
    * @param options ZIP options / Настройки ZIP
-   * @returns this
+   * @returns Current instance / Текущий экземпляр
    */
   setOptions(options: ZipOptions): this {
-    this.options = options || {}
+    this.options = options ? { ...options } : {}
+    this.encoder.setOptions(this.options)
+    this.buffer = undefined
     return this
   }
 
@@ -79,16 +87,17 @@ export class Zip {
    * Добавляет файл в архив.
    * @param pathName File path or name / Путь или название файла
    * @param data File content / Содержимое файла
-   * @returns this
+   * @returns Current instance / Текущий экземпляр
    */
   addFile(
     pathName: string,
-    data: any
+    data?: ZipFileData
   ): this {
     const reformed = this.reformedData(data)
 
     if (reformed) {
       this.data[pathName] = reformed
+      this.buffer = undefined
     }
 
     return this
@@ -99,7 +108,7 @@ export class Zip {
    *
    * Удаляет файл из архива по имени.
    * @param pathName File path or name / Путь или название файла
-   * @returns this
+   * @returns Current instance / Текущий экземпляр
    */
   removeFile(pathName: string): this {
     if (pathName in this.data) {
@@ -114,28 +123,40 @@ export class Zip {
    * Saves the archive by downloading it in the browser.
    *
    * Сохраняет архив, скачивая его в браузере.
-   * @returns this
+   * @returns Current instance / Текущий экземпляр
    */
   save(): this {
     if (isDomRuntime()) {
       const buffer = this.get()
 
       if (buffer) {
-        const blob = new Blob([buffer as any], { type: 'application/zip' })
+        const blob = new Blob([buffer.slice()], { type: 'application/zip' })
         const url = URL.createObjectURL(blob)
-        const element = createElement<HTMLAnchorElement>(
-          undefined,
-          'a', {
-            href: url,
-            download: this.name
+        let dispatched = false
+
+        try {
+          const element = createElement<HTMLAnchorElement>(
+            undefined,
+            'a',
+            {
+              href: url,
+              download: this.name
+            }
+          )
+
+          if (element) {
+            element.click()
+            dispatched = true
           }
-        )
-
-        if (element) {
-          element.click()
+        } finally {
+          if (dispatched) {
+            setTimeout(() => {
+              URL.revokeObjectURL(url)
+            }, 0)
+          } else {
+            URL.revokeObjectURL(url)
+          }
         }
-
-        URL.revokeObjectURL(url)
       }
     }
 
@@ -146,16 +167,26 @@ export class Zip {
    * Reforms data before adding it to the archive.
    *
    * Преобразует данные перед добавлением в архив.
-   * @param data file data / данные файла
-   * @returns any | undefined
+   * @param data File data / Данные файла
+   * @returns Normalized binary payload or undefined / Нормализованные бинарные данные или undefined
    */
-  protected reformedData(data: any): any | undefined {
-    if (data) {
-      if (typeof data === 'string') {
+  protected reformedData(data?: ZipFileData): Uint8Array | undefined {
+    if (data !== undefined && data !== null) {
+      if (isString(data)) {
         return new TextEncoder().encode(data)
       }
 
-      return data
+      if (data instanceof Uint8Array) {
+        return data
+      }
+
+      if (data instanceof ArrayBuffer) {
+        return new Uint8Array(data)
+      }
+
+      if (ArrayBuffer.isView(data)) {
+        return new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+      }
     }
 
     return undefined

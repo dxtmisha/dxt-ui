@@ -4,23 +4,23 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen)](https://nodejs.org/)
 
-`@dxtmisha/zip` is a lightweight and high-performance utility library for creating and managing ZIP archives in both browser and Node.js environments. Built on top of the incredibly fast `fflate` engine, it provides a clean, object-oriented API for handling compressed data.
+`@dxtmisha/zip` is a lightweight, zero-compression-dependency utility library for creating and managing ZIP archives in both browser and Node.js environments. Powered by a built-in synchronous `ZipEncoder` (CRC-32 + RFC 1951 raw DEFLATE + STORE fallback), it provides a clean, object-oriented API for handling compressed data.
 
 ## Why this library?
 
-Working with ZIP files in JavaScript often involves dealing with complex binary structures or bloated libraries that are hard to integrate. Projects frequently need to generate reports, export collections of images, or package data for download on the fly.
+Working with ZIP files in JavaScript often involves dealing with complex binary structures or bloated third-party libraries. Projects frequently need to generate reports, export collections of assets, or package data for download on the fly.
 
-`zip` simplifies this by providing a dedicated `Zip` class that handles encoding, buffer management, and even browser-side downloads with a single method call. It's designed to be simple, predictable, and fully typed.
+`@dxtmisha/zip` simplifies this by providing a dedicated `Zip` class and a standalone `ZipEncoder` class that handle UTF-8 encoding, compression, buffer management, and browser-side downloads with minimal overhead.
 
 ## What does it do?
 
-For **archive management** — a straightforward class to manage the lifecycle of a ZIP file. Add files, remove them if needed, set compression options, and track whether the archive actually contains any data before processing.
+For **archive management** — a straightforward `Zip` class to manage the lifecycle of a ZIP file. Add files, remove them if needed, set compression options, and track whether the archive actually contains any data before processing.
 
-For **browser integration** — built-in support for DOM environments. The `save()` method automatically handles Blob creation, Object URL generation, and the "hidden link" trick to trigger a native browser download, cleaning up after itself to prevent memory leaks.
+For **binary ZIP encoding** — a modular architecture composed of `ZipEncoder` (orchestrator), `ZipChecksum` (IEEE 802.3 CRC-32), `ZipDeflate` (synchronous RFC 1951 raw DEFLATE for `level: 1..9` with automatic STORE fallback), and `ZipWriter` (MS-DOS timestamps, UTF-8 headers, central directory, and archive comments).
 
-For **data handling** — automatic text encoding. When you add a string to the archive, the library automatically converts it to `Uint8Array` using `TextEncoder`, so you don't have to worry about character encoding manually.
+For **browser integration** — built-in support for DOM environments. The `save()` method automatically handles Blob creation, Object URL generation, and the hidden link click to trigger a native browser download, revoking the temporary URL afterwards to prevent memory leaks.
 
-For **performance** — utilizes `fflate` for synchronous compression. This ensures the smallest possible bundle size and the fastest execution time compared to other popular alternatives like JSZip.
+For **data handling** — automatic text and binary normalization. Strings are encoded to `Uint8Array` via `TextEncoder`, while `Uint8Array`, `ArrayBuffer`, and `ArrayBufferView` inputs are accepted directly.
 
 ## Installation
 
@@ -53,12 +53,23 @@ if (zip.is()) {
 zip.removeFile('config.json')
 ```
 
+## Direct Encoding with `ZipEncoder`
+
+```typescript
+import { ZipEncoder } from '@dxtmisha/zip'
+
+const encoder = new ZipEncoder({ level: 6 })
+const archive = encoder.encode({
+  'hello.txt': new TextEncoder().encode('Hello ZIP!')
+})
+```
+
 ## Principles
 
-- **Performance-first** — leveraging `fflate` for maximum speed and minimum overhead.
+- **Zero External Compression Dependencies** — self-contained TypeScript ZIP + DEFLATE encoder.
 - **Developer Experience** — fluent API with method chaining and intuitive naming.
-- **TypeScript-first** — full type safety for all methods and options.
-- **Lightweight** — focused on doing one thing (ZIP management) exceptionally well.
+- **TypeScript-first** — strict type safety for all methods and options with zero `any`.
+- **Lightweight** — focused on doing one thing (ZIP archive creation) cleanly and fast.
 
 ## Documentation
 
@@ -69,5 +80,3 @@ Full API reference, examples, and guides:
 ## License
 
 [MIT](LICENSE)
-
-
