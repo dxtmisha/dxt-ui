@@ -11,7 +11,7 @@ import type {
   CmsPasswordResetEmailConfirmPayload,
   CmsPasswordResetSmsConfirmPayload
 } from '../../../../../../cms/src/types/cmsPasswordResetTypes'
-import { createCmsError, createCmsSuccess } from '../fixtures/cmsEmulatorFixtures'
+import { createCmsError, createCmsSuccess, createCmsSuccessData } from '../fixtures/cmsEmulatorFixtures'
 
 /** Minimum required length for the new password / Минимальная требуемая длина нового пароля */
 const MIN_PASSWORD_LENGTH = 8
@@ -58,7 +58,7 @@ export const apiCmsAuthPasswordResetConfirmEmulator: ApiResponseEmulatorItem = {
           return createCmsError('invalidResetToken', 'Password reset token or code is invalid or expired.')
         }
 
-        return createCmsSuccess<CmsPasswordResetConfirmData>({
+        return createCmsSuccessData<CmsPasswordResetConfirmData>({
           reset: true,
           revokedSessionsCount: 2
         })
@@ -71,24 +71,24 @@ export const apiCmsAuthPasswordResetConfirmEmulator: ApiResponseEmulatorItem = {
         return createCmsError('invalidResetToken', 'Password reset token or code is invalid or expired.')
       }
 
-      return createCmsSuccess<CmsPasswordResetConfirmData>({
+      return createCmsSuccessData<CmsPasswordResetConfirmData>({
         reset: true,
         revokedSessionsCount: 2
       })
     },
-    success: createCmsSuccess<CmsPasswordResetConfirmData>({
+    success: createCmsSuccessData<CmsPasswordResetConfirmData>({
       reset: true,
       revokedSessionsCount: 2
     }),
-    noneRevoked: createCmsSuccess<CmsPasswordResetConfirmData>({
+    noneRevoked: createCmsSuccessData<CmsPasswordResetConfirmData>({
       reset: true,
       revokedSessionsCount: 0
     }),
-    singleRevoked: createCmsSuccess<CmsPasswordResetConfirmData>({
+    singleRevoked: createCmsSuccessData<CmsPasswordResetConfirmData>({
       reset: true,
       revokedSessionsCount: 1
     }),
-    manyRevoked: createCmsSuccess<CmsPasswordResetConfirmData>({
+    manyRevoked: createCmsSuccessData<CmsPasswordResetConfirmData>({
       reset: true,
       revokedSessionsCount: 24
     }),

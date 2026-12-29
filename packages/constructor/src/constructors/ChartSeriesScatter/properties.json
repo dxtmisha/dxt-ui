@@ -1,0 +1,24 @@
+{
+  "labelOffset": { "_type": "var" },
+  "strokeWidth": { "_type": "var" },
+  "focusScale": { "_type": "var" },
+  "#points": {},
+  "#point": {},
+  "#marker": {},
+  "#labels": {},
+  "#label": {},
+  "~pointStyle": {
+    "filled": {},
+    "tinted": {},
+    "outlined": {},
+    "_default": "filled"
+  },
+  "~shape": {
+    "~circle": {},
+    "~square": {},
+    "~diamond": {},
+    "~triangle": {},
+    "_default": "circle"
+  },
+  "~coloredLabel": {}
+}

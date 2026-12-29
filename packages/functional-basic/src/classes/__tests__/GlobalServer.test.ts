@@ -70,6 +70,16 @@ describe('GlobalServer', () => {
       expect(GlobalServer.get('constructor')).toBeUndefined()
     })
 
+    it('should return defaultValue when key is missing and preserve stored falsy values', () => {
+      GlobalServer.add({ flag: false })
+
+      const fallback = GlobalServer.get('missing', true)
+
+      expectTypeOf(fallback).toEqualTypeOf<boolean>()
+      expect(fallback).toBe(true)
+      expect(GlobalServer.get('flag', true)).toBe(false)
+    })
+
     it('should skip reserved prototype keys in server JSON data', () => {
       GlobalServer.add(JSON.parse('{"__proto__":{"featureEnabled":true},"constructor":1,"prototype":2,"site":"example"}'))
 

@@ -37,7 +37,7 @@ Everything below this line has the absolute highest priority and overrides any p
 - The optional `step` prop forces the displayed step; every change switches the slide, and internal navigation keeps working afterwards.
 
 1. **`request`**: Choose channel (`email` or `sms`), enter email or phone number, submit `requestPasswordReset`, or jump to `verify` via "I already have a token or code".
-2. **`verify`**: Displays optional anti-enumeration sent notice, allows Back or Resend (the channel is chosen on `request` only). Email verifies opaque `token`; SMS verifies `phone` + 6-digit `code`. Once a code was sent to the number, the notice with that number (`[phone]`) replaces the phone input. Entering all 6 digits starts the verification automatically. Every send locks the same identifier for 30 minutes (`resendAfterMs`, or `retryAfterMs` on rejection), with a countdown; the server enforces the lock.
+2. **`verify`**: Displays optional anti-enumeration sent notice, allows Back or Resend (the channel is chosen on `request` only). Email verifies opaque `token`; SMS verifies `phone` + 6-digit `code`. Once a code was sent to the number, the notice with that number (`[phone]`) replaces the phone input. Entering all 6 digits starts the verification automatically. Every send activates a single shared 30-second cooldown (`resendAfterMs`, or `retryAfterMs` on rejection), with a countdown; the server enforces the lock.
 3. **`confirm`**: Locked to the verified channel. Requires new password (min 8 chars) and matching confirmation password. Calls `confirmPasswordReset` (which resets `useCmsUser` on success), clears sensitive fields, and transitions to `success`.
 4. **`success`**: Displays localized success alert and "Reset another password" button returning to `request`.
 
@@ -50,17 +50,19 @@ Everything below this line has the absolute highest priority and overrides any p
 
 ## Subcomponent Decomposition (`subcomponents/`)
 - Keep `CmsPasswordResetForm.vue` as a thin orchestrator (`form`, `section`, `segment-control`, `motion-axis`, `alert-error`, translations, and step switching).
-- `subcomponents/CmsPasswordResetRequestStep.vue` — Email or phone input field with `defineExpose({ focusField })`.
-- `subcomponents/CmsPasswordResetVerifyStep.vue` — Optional anti-enumeration notice plus email token or SMS 6-digit code fields (phone field only when `phoneCodeSent` is false) with `defineExpose({ focusToken, focusPhone, focusCode })`.
-- `subcomponents/CmsPasswordResetConfirmStep.vue` — New password (min 8 chars) and confirmation password fields with `defineExpose({ focusPassword, focusPasswordConfirm })`.
-- `subcomponents/CmsPasswordResetSuccessStep.vue` — Success alert banner and Back button that sets `passwordResetFormBack`; `CmsPasswordResetForm.vue` watches it and emits `back` without changing the step.
+- `subcomponents/CmsPasswordResetFormStepRequest.vue` — Channel switch and email or phone input field.
+- `subcomponents/CmsPasswordResetFormStepVerifySent.vue` — Anti-enumeration notice, email token or SMS 6-digit code input, and Resend link.
+- `subcomponents/CmsPasswordResetFormStepVerifyCode.vue` — Direct code entry without sent notice or Resend link: email token or SMS phone and 6-digit code inputs.
+- `subcomponents/CmsPasswordResetFormStepConfirm.vue` — New password (min 8 chars) and confirmation password fields.
+- `subcomponents/CmsPasswordResetFormStepSuccess.vue` — Success alert banner and Back button that sets `passwordResetFormBack`; `CmsPasswordResetForm.vue` watches it and emits `back` without changing the step.
 - `subcomponents/CmsPasswordResetFormSubmitButton.vue` — `type="submit"` button of the `request`, `verify`, and `confirm` steps that resolves the label of the active step itself; the form `submit` event (click or Enter) is handled once in `CmsPasswordResetForm.vue` via `useCmsPasswordResetFormSubmit()`.
-- Subcomponents read shared state from the `useCmsPasswordResetForm*` composables and resolve their own strings via `useTranslateRef`; they communicate navigation via `emits`.
+- `subcomponents/CmsPasswordResetFormChannel.vue`, `CmsPasswordResetFormNotice.vue`, `CmsPasswordResetFormError.vue`, `CmsPasswordResetFormInputEmail.vue`, `CmsPasswordResetFormInputPhone.vue`, `CmsPasswordResetFormInputToken.vue`, `CmsPasswordResetFormInputCode.vue`, `CmsPasswordResetFormInputPassword.vue`, `CmsPasswordResetFormInputPasswordConfirm.vue` — Atomic channel, notice, error, and field subcomponents registered with `useCmsPasswordResetFormElements`.
+- Subcomponents read shared state from the `useCmsPasswordResetForm*` composables and resolve their own strings via `useTranslateRef`.
 
 ## Public TypeScript Contract (`types.ts` & `index.ts`)
 - No `interface` or `type` declarations inside `CmsPasswordResetForm.vue` (keep them in `types.ts`).
-- `CmsPasswordResetFormProps`: empty interface (`{}`) — no external props.
-- `CmsPasswordResetFormEmits`: empty object type (`{}`) — no custom emits.
+- `CmsPasswordResetFormProps`: `{ step?: CmsPasswordResetFormStep }`.
+- `CmsPasswordResetFormEmits`: `{ success: [], back: [] }`.
 - `CmsPasswordResetFormSlots`: empty interface (`{}`) — no slots.
 
 ## Localization (`useTranslateRef`)

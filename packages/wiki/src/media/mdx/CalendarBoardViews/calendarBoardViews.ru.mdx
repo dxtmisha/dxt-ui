@@ -1,0 +1,31 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `CalendarBoardViews` — это самостоятельный переключатель режимов отображения календаря (`day`, `week`, `month`, `year`) на базе `SegmentControl`.
+
+Он позволяет управлять порядком и составом доступных режимов через массив `views` и индивидуальные флаги `showDay`, `showWeek`, `showMonth`, `showYear`, а также автоматически скрывается при включённом `hideSingle`, если остался 1 или 0 режимов.
+
+**Основные возможности:**
+
+- **Гибкое управление видами:** настройка списка режимов через `views` и/или булевые флаги (`showDay`, `showWeek`, `showMonth`, `showYear`)
+- **Автоскрытие одиночного вида:** скрывается при `hideSingle`, если доступно меньше 2 режимов
+- **Локализованные подписи:** встроенные переводы `TextInclude` (`textDay`, `textWeek`, `textMonth`, `textYear`) с возможностью переопределения
+- **Двустороннее связывание и Expose API:** поддержка `v-model`, событий `select`/`change` и методов `getValue()`, `setValue()`, `getViews()`
+
+**Типовые сценарии использования:**
+
+- Переключатель режимов в тулбаре `CalendarBoard`
+- Кастомные шапки календаря с ограниченным набором видов (например, только «Неделя» и «Месяц»)
+
+<Source
+    code={`
+<template>
+  <CalendarBoardViews
+    v-model="activeView"
+    :show-year="false"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoardViews обеспечивает переиспользуемый и доступный переключатель режимов календаря.

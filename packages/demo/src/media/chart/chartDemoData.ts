@@ -6,6 +6,11 @@ import type {
   ChartTooltipItem
 } from '@dxtmisha/constructor/Chart'
 import type { ChartBarSimpleList } from '@dxtmisha/constructor/ChartBarSimple'
+import type { ChartBulletSimpleList } from '@dxtmisha/constructor/ChartBulletSimple'
+import type { ChartFunnelSimpleList } from '@dxtmisha/constructor/ChartFunnelSimple'
+import type { ChartPieList } from '@dxtmisha/constructor/ChartPie'
+import type { ChartSparklineList } from '@dxtmisha/constructor/ChartSparkline'
+import type { ChartStackedSimpleList } from '@dxtmisha/constructor/ChartStackedSimple'
 
 export const chartMonthlyDataA: ChartDataList = [
   { x: 1, y: 11234 },
@@ -254,4 +259,59 @@ export const chartBarSimpleZeroItems: ChartBarSimpleList = [
   { label: 'One', value: 0, palette: 'slate' },
   { label: 'Two', value: 0, palette: 'gray' },
   { label: 'Three', value: 0, palette: 'zinc' }
+]
+
+export const chartScatterClusterA: ChartDataList = [
+  { x: 12, y: 24, size: 12, label: 'Alpha' },
+  { x: 28, y: 42, size: 28, label: 'Beta' },
+  { x: 46, y: 58, size: 42, label: 'Gamma' },
+  { x: 64, y: 74, size: 22, label: 'Delta' },
+  { x: 82, y: 88, size: 55, label: 'Epsilon' }
+]
+
+export const chartScatterClusterB: ChartDataList = [
+  { x: 18, y: 66, size: 18 },
+  { x: 35, y: 52, size: 32 },
+  { x: 54, y: 38, size: 25 },
+  { x: 72, y: 26, size: 40 },
+  { x: 88, y: 18, size: 15 }
+]
+
+export const chartSparklineTrendUp: ChartSparklineList = [12, 16, 14, 21, 19, 28, 26, 36, 34, 44]
+export const chartSparklineTrendDown: ChartSparklineList = [48, 44, 46, 39, 41, 32, 35, 26, 22, 18]
+export const chartSparklineVolatile: ChartSparklineList = [18, 42, 12, 55, 24, 62, 15, 48, 30, 58]
+
+export const chartPieChannelItems: ChartPieList = [
+  { label: 'Organic Search', value: 520, palette: 'teal' },
+  { label: 'Paid Campaigns', value: 310, palette: 'indigo' },
+  { label: 'Direct Traffic', value: 210, palette: 'amber' },
+  { label: 'Social Media', value: 145, palette: 'rose' },
+  { label: 'Referrals', value: 95, palette: 'violet' }
+]
+
+export const chartPieUnicodeItems: ChartPieList = [
+  { label: 'Tiếng Việt', value: 45, palette: 'emerald' },
+  { label: 'Кириллица 🚀', value: 35, palette: 'blue' },
+  { label: '<img src=x onerror=alert(1)>', value: 20, palette: 'rose' }
+]
+
+export const chartStackedSimpleLanguageItems: ChartStackedSimpleList = [
+  { label: 'TypeScript', value: 64.2, valueLabel: '64.2%', palette: 'blue' },
+  { label: 'Vue', value: 21.8, valueLabel: '21.8%', palette: 'emerald' },
+  { label: 'SCSS', value: 10.5, valueLabel: '10.5%', palette: 'rose' },
+  { label: 'Other', value: 3.5, valueLabel: '3.5%', palette: 'slate' }
+]
+
+export const chartFunnelSimpleCheckoutItems: ChartFunnelSimpleList = [
+  { label: 'Landing Visits', value: 12400, palette: 'sky' },
+  { label: 'Product View', value: 7850, palette: 'blue' },
+  { label: 'Add to Cart', value: 3420, palette: 'indigo' },
+  { label: 'Checkout Started', value: 1680, palette: 'violet' },
+  { label: 'Order Completed', value: 940, palette: 'emerald' }
+]
+
+export const chartBulletSimpleKpiItems: ChartBulletSimpleList = [
+  { label: 'Quarterly Revenue', value: 92, target: 80, max: 100, valueLabel: '$92k', targetLabel: '$80k', palette: 'emerald', ranges: [50, 80, 100] },
+  { label: 'Enterprise Deals', value: 64, target: 85, max: 100, valueLabel: '64', targetLabel: '85', palette: 'indigo', ranges: [40, 75, 100] },
+  { label: 'Support SLA', value: 96, target: 95, max: 100, valueLabel: '96%', targetLabel: '95%', palette: 'teal', ranges: [70, 90, 100] }
 ]

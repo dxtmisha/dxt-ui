@@ -17,16 +17,29 @@
   "labelOffset": {
     "_type": "var"
   },
+  "gradientStartOpacity": {
+    "_type": "var"
+  },
+  "gradientEndOpacity": {
+    "_type": "var"
+  },
   "#svg": {},
+  "#gradient": {},
+  "#gradientStopStart": {},
+  "#gradientStopEnd": {},
   "#item": {},
   "#connectors": {},
   "#connector": {},
   "#labels": {},
   "#label": {},
-  "~variant": {
-    "~solid": {},
-    "~subtle": {},
-    "_default": "solid"
+  "~barStyle": {
+    "~filled": {},
+    "~tinted": {},
+    "~gradient": {},
+    "_default": "filled"
+  },
+  "~coloredLabel": {
+    "_default": true
   },
   "~showConnectors": {},
   "~overlaid": {},

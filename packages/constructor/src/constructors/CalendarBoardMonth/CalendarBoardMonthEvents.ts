@@ -77,8 +77,8 @@ export class CalendarBoardMonthEvents {
             maxLane = segment.lane
           }
         } else {
-          for (let col = segment.startColumn; col < segment.startColumn + segment.columnSpan; col++) {
-            hiddenCounts[col]++
+          for (let columnIndex = segment.startColumn; columnIndex < segment.startColumn + segment.columnSpan; columnIndex++) {
+            hiddenCounts[columnIndex]++
           }
         }
       }

@@ -1,3 +1,7 @@
 {
-  "main": "{d.imageZoom}"
+  "main": "{d.imageZoom}",
+  "#content": {
+    "transition-duration": "{d.sys.transitionDuration.md.open}",
+    "transition-timing-function": "{d.sys.transitionFunction.standard}"
+  }
 }

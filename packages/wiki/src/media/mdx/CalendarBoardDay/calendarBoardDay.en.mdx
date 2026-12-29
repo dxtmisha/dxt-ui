@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarBoardDay` component renders a dedicated single-day hourly schedule (`days = 1`), inheriting the full timeline architecture of `CalendarBoardTimeline`.
+
+It displays the active day header, all-day event strip, scrollable hourly slots, overlapping timed event cards, and live current-time line.
+
+**Key features:**
+
+- **Single-Day Schedule:** Defaults to 1 day column anchored at `viewDate`
+- **Shared Timeline Engine:** Inherits all-day lane packing, sweep-line overlap columns, `startHour`/`endHour`, and `showNowIndicator` from `CalendarBoardTimeline`
+- **Interactive Events & Slots:** Emits `eventClick`, `dayClick`, and `slotClick` and supports `dayHeader`, `event`, and `timeLabel` slots
+
+**Common use cases:**
+
+- Day view inside `CalendarBoard`
+- Standalone daily agenda or room/resource booking column
+
+<Source
+    code={`
+<template>
+  <CalendarBoardDay
+    view-date="2026-12-27"
+    :start-hour="8"
+    :end-hour="18"
+    :events="events"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoardDay provides a focused single-day hourly schedule ready for standalone or orchestrated use.

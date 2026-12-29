@@ -1,0 +1,74 @@
+{
+  "main": "{d.chartStackedSimple}",
+  "barHeight": "{sys.spacing.sm}",
+  "compactBarHeight": "{sys.spacing.xs}",
+  "segmentGap": "{ref.spacing.2px}",
+  "gap": "{sys.spacing.sm}",
+  "legendGap": "{sys.spacing.md}",
+  "itemGap": "{sys.spacing.xs}",
+  "markerSize": "{sys.spacing.xs}",
+  "#track": {
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.overlay}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "#segment": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "outline-color": "{sys.palette.primary}",
+    "outline-opacity": "{sys.opacity.outline}"
+  },
+  "#legendItem": {
+    "padding-x": "{sys.spacing.x}",
+    "padding-y": "{ref.spacing.2px}",
+    "border-radius": "{sys.rounded.sm}",
+    "outline-color": "{sys.palette.primary}",
+    "outline-opacity": "{sys.opacity.outline}"
+  },
+  "#legendMarker": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}"
+  },
+  "#legendLabel": {
+    "link|font": "{font.bodySmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#legendValue": {
+    "link|font": "{font.labelMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#emptyTrack": {
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.overlay}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "#emptyLabel": {
+    "link|font": "{font.labelMedium}",
+    "padding-x": "{sys.spacing.sm}",
+    "padding-y": "{sys.spacing.x}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "~size": {
+    "~sm": {
+      "barHeight": "{sys.spacing.xs}"
+    },
+    "~md": {},
+    "~lg": {
+      "barHeight": "{sys.spacing.md}"
+    }
+  },
+  "~adaptive": {
+    "_default": "compactSm"
+  },
+  "@@palette": "{palette}"
+}

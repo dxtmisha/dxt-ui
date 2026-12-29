@@ -1,0 +1,12 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### Editing
+
+`editable` turns editing on for a grid with `list`:
+
+- drag a widget with the mouse or pen, by touch after a long press;
+- drag the handle in the corner to resize;
+- tap a widget, then tap the target cell, without dragging;
+- move the focused widget with the arrow keys, resize it with Shift and the arrows, cancel with Escape.
+
+`dragHandle` is a selector of the only element which starts dragging. An item with `static` is pinned, `noMove` and `noResize` forbid one kind of change, `minWidth`, `maxWidth`, `minHeight` and `maxHeight` limit the size.

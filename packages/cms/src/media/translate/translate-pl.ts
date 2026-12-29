@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'Nieprawidłowy email, nazwa użytkownika lub hasło',
   'cms-auth-error_blocked': 'Twoje konto jest zablokowane lub nieaktywne. Skontaktuj się z administratorem',
   'cms-auth-already_authenticated': 'Jesteś już zalogowany',
+  'cms-auth-forgot_password': 'Nie pamiętasz hasła?',
 
   'cms-password_reset-title': 'Resetowanie hasła',
   'cms-password_reset-description_request': 'Wybierz kanał, aby otrzymać link lub kod do resetowania hasła',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'Nie udało się wysłać instrukcji resetowania hasła. Spróbuj ponownie',
   'cms-password_reset-error_resend_locked': 'Ponowne wysłanie będzie możliwe za [time]',
   'cms-password_reset-error_verify': 'Nieprawidłowy lub wygasły token resetowania lub kod weryfikacyjny',
-  'cms-password_reset-error_confirm': 'Nie udało się zresetować hasła. Sprawdź hasło i spróbuj ponownie'
+  'cms-password_reset-error_confirm': 'Nie udało się zresetować hasła. Sprawdź hasło i spróbuj ponownie',
+
+  'cms-theme-aria': 'Motyw kolorystyczny',
+  'cms-theme-auto': 'Auto',
+  'cms-theme-light': 'Jasny',
+  'cms-theme-dark': 'Ciemny'
 }

@@ -50,4 +50,15 @@ describe('GalleryZoom', () => {
     expect(zoom.isZoomed()).toBe(false)
     expect(emits).toHaveBeenLastCalledWith('zoom', 1)
   })
+
+  it('takes the limit and the step of the image attributes first', () => {
+    const { zoom } = createZoom({ maxZoom: 4, zoomStep: 0.5, imageZoomAttrs: { maxZoom: 3, zoomStep: 1.5 } })
+
+    zoom.zoomIn()
+    expect(zoom.get()).toBe(2.5)
+
+    zoom.zoomIn()
+    expect(zoom.get()).toBe(3)
+    expect(zoom.isMax()).toBe(true)
+  })
 })

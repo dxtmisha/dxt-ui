@@ -11,8 +11,11 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
+    --d1-chartGrid-dashArray: 4 4;
+    --d1-chartGrid-dotArray: 1 3;
+    
     &__line {
-      @include ui.stroke(#{var(--d1-sys-palette-onSurface)});
+      @include ui.stroke(#{var(--d1-sys-palette-outline)});
       @include ui.strokeOpacity(#{var(--d1-sys-opacity-border)});
     }
     

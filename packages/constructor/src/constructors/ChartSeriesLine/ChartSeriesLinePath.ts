@@ -38,29 +38,61 @@ export class ChartSeriesLinePath {
     []
   )
 
-  /** SVG path `d` attribute for the main line (smooth Bezier or linear) / Атрибут `d` SVG-пути основной линии (Безье или ломаная) */
+  /** SVG path `d` attribute for the main line (smooth Bezier, linear, or stepped) / Атрибут `d` SVG-пути основной линии (Безье, ломаная или ступенчатая) */
   readonly linePath = computed<string>(() => {
     const list = this.points.value
     const context = this.context()
 
     if (list.length > 0) {
       const segments: string[] = []
+      const isDirectionX = context.getDirection() === 'x'
 
       list.forEach((item, index) => {
         if (index === 0) {
           segments.push(`M${item.valueX},${item.valueY}`)
-        } else if (this.props.curve === 'linear') {
-          segments.push(`L${item.valueX},${item.valueY}`)
-        } else {
-          const previous = list[index - 1]
-          const { pointFirst, pointSecond } = ChartMath.getControlPoints(
-            { x: item.valueX, y: item.valueY },
-            { x: previous.valueX, y: previous.valueY }
-          )
+          return
+        }
 
-          segments.push(
-            `C${pointFirst.x},${pointFirst.y} ${pointSecond.x},${pointSecond.y} ${item.valueX},${item.valueY}`
-          )
+        const previous = list[index - 1]
+
+        switch (this.props.curve) {
+          case 'linear':
+            segments.push(`L${item.valueX},${item.valueY}`)
+            break
+          case 'step':
+            if (isDirectionX) {
+              const middleX = (previous.valueX + item.valueX) / 2
+              segments.push(`H${middleX} V${item.valueY} H${item.valueX}`)
+            } else {
+              const middleY = (previous.valueY + item.valueY) / 2
+              segments.push(`V${middleY} H${item.valueX} V${item.valueY}`)
+            }
+            break
+          case 'stepBefore':
+            if (isDirectionX) {
+              segments.push(`V${item.valueY} H${item.valueX}`)
+            } else {
+              segments.push(`H${item.valueX} V${item.valueY}`)
+            }
+            break
+          case 'stepAfter':
+            if (isDirectionX) {
+              segments.push(`H${item.valueX} V${item.valueY}`)
+            } else {
+              segments.push(`V${item.valueY} H${item.valueX}`)
+            }
+            break
+          default: {
+            const { pointFirst, pointSecond } = ChartMath.getControlPoints(
+              { x: item.valueX, y: item.valueY },
+              { x: previous.valueX, y: previous.valueY }
+            )
+
+            segments.push(
+              `C${pointFirst.x},${pointFirst.y} ${pointSecond.x},${pointSecond.y} ${item.valueX},${item.valueY}`
+            )
+            break
+          }
         }
       })
 
@@ -83,7 +115,7 @@ export class ChartSeriesLinePath {
 
   /** SVG path `d` attribute for the filled area beneath the line / Атрибут `d` SVG-пути для залитой области под линией */
   readonly areaPath = computed<string | undefined>(() => {
-    if (this.props.showArea === false) {
+    if (this.props.areaStyle === 'none') {
       return undefined
     }
 
@@ -136,6 +168,16 @@ export class ChartSeriesLinePath {
       default:
         return 1.5 / resolution
     }
+  }
+
+  /**
+   * Checks whether area fill rendering is enabled.
+   *
+   * Проверяет, включена ли заливка области под линией.
+   * @returns true when areaStyle is not 'none' / true, если areaStyle не равен 'none'
+   */
+  hasArea(): boolean {
+    return this.props.areaStyle !== 'none'
   }
 
   /**

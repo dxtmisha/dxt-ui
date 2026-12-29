@@ -380,15 +380,14 @@ const addQuickEvent = (): void => {
       </DemoBox>
     </D1Section>
 
-    <D1Section label="3. Standalone Atomic Constructors: Timeline (Day) & Year">
+    <D1Section label="3. Standalone Atomic Constructors: D1CalendarBoardDay & D1CalendarBoardYear">
       <DemoBox>
         <div class="demo-cb-split">
           <div class="demo-cb-split-pane">
-            <D1CalendarBoardTimeline
+            <D1CalendarBoardDay
               class="demo-cb-timeline-sample"
               view-date="2026-12-27"
               today="2026-12-27"
-              :days="1"
               :start-hour="9"
               :end-hour="18"
               :events="events"

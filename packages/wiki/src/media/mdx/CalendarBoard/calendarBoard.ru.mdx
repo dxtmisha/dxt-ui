@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `CalendarBoard` — это полноразмерный календарь событий и расписания, объединяющий `CalendarBoardViews`, `CalendarBoardDay`, `CalendarBoardWeek`, `CalendarBoardMonth` и `CalendarBoardYear` под единым тулбаром.
+
+Он поддерживает управляемое и неуправляемое состояние `view` / `viewDate`, навигацию по периодам (`previous`, `goToday`, `next`), переход из годового вида в месяц, слоты тулбара (`toolbarStart`, `toolbarCenter`, `toolbarEnd`) и слоты кастомизации (`event`, `dayHeader`, `dayExtra`, `morePopover`, `timeLabel`).
+
+**Основные возможности:**
+
+- **Четыре самостоятельных вида:** переключение между Днём (`CalendarBoardDay`), Неделей (`CalendarBoardWeek`), Месяцем (`CalendarBoardMonth`) и Годом (`CalendarBoardYear`)
+- **Гибкий переключатель видов:** настройка набора режимов через `views`, `showDay`, `showWeek`, `showMonth`, `showYear` или замена через слот `#toolbarCenter`
+- **Единый тулбар и Expose API:** заголовок периода, навигация `< [today] >`, слоты `#toolbarStart` / `#toolbarEnd` и методы `previous()`, `next()`, `goToday()`, `setView()`, `setViewDate()`
+- **Единая модель событий:** один массив `events` отображается в виде плашек, многодневных полос, карточек таймлайна и точек в годовом виде
+
+**Типовые сценарии использования:**
+
+- Полноразмерный командный, личный или проектный календарь событий
+- Дашборды бронирования, релизов и планирования ресурсов
+
+<Source
+    code={`
+<template>
+  <CalendarBoard
+    v-model:view="activeView"
+    v-model:view-date="activeDate"
+    :events="events"
+    @event-click="onEventClick"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoard объединяет все четыре вида календаря, навигацию по периодам и отображение событий в едином расширяемом оркестраторе.

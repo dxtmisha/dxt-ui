@@ -21,6 +21,8 @@
       @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
       @include ui.paddingY(#{var(--d1-sys-spacing-x)});
       
+      min-height: var(--d1-sys-spacing-size-sm);
+      
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
       
@@ -29,6 +31,10 @@
       
       border-radius: var(--d1-sys-rounded-sm);
       
+      @include ui.focus('.d1-chartLegend') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
+      }
+      
       @include ui.hover('.d1-chartLegend') {
         @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
       }
@@ -36,11 +42,21 @@
       @include ui.active('.d1-chartLegend') {
         @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
       }
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+        outline-offset: var(--d1-ref-spacing-2px);
+      }
     }
     
     &__color {
       @include ui.circle(#{var(--d1-sys-spacing-xs)});
       
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
     }
     

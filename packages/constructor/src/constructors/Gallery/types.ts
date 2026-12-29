@@ -2,6 +2,7 @@ import type { ConstrClass } from '@dxtmisha/functional'
 
 import type { ButtonComponentInclude } from '../Button'
 import type { CarouselComponentInclude } from '../Carousel'
+import type { CollageBarComponentInclude } from '../CollageBar'
 import type { GalleryThumbnailsComponentInclude } from '../GalleryThumbnails'
 import type { ImageZoomComponentInclude } from '../ImageZoom'
 import type { WindowComponentInclude, WindowEmitOptions } from '../Window'
@@ -17,6 +18,7 @@ import type { GalleryItem, GallerySlotCaption, GallerySlotControl } from './basi
  */
 export type GalleryComponents = ButtonComponentInclude
   & CarouselComponentInclude
+  & CollageBarComponentInclude
   & GalleryThumbnailsComponentInclude
   & ImageZoomComponentInclude
   & WindowComponentInclude

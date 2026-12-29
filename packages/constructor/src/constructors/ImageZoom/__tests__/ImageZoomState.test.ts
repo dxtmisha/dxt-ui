@@ -65,6 +65,17 @@ describe('ImageZoomState', () => {
     expect(state.isMax()).toBe(false)
   })
 
+  it('moves the content at a minimum above 1', () => {
+    const { state } = createState({ minZoom: 1.5 })
+
+    expect(state.isZoomed()).toBe(false)
+    expect(state.isPannable()).toBe(true)
+
+    state.pan({ x: 500, y: 500 })
+
+    expect(state.offset.value).toEqual({ x: 50, y: 25 })
+  })
+
   it('takes modelZoom before zoom and keeps it within the limits', () => {
     expect(createState({ modelZoom: 3, zoom: 2 }).state.get()).toBe(3)
     expect(createState({ zoom: 99 }).state.get()).toBe(4)

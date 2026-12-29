@@ -121,6 +121,7 @@ describe('ChartGrid (Integration)', () => {
         { label: '100', value: '100%', position: 100 }
       ],
       getTickListY: () => [{ label: '0', value: '100%', position: 100 }],
+      getTickRounding: () => 0.1,
       getPointVisibility: () => undefined,
       getLabelVisibility: () => undefined,
       getDenseThreshold: () => 12,
@@ -250,6 +251,7 @@ describe('ChartGrid (Integration)', () => {
       getGridLines: () => undefined,
       getTickListX: () => [],
       getTickListY: () => [],
+      getTickRounding: () => 0.1,
       getPointVisibility: () => undefined,
       getLabelVisibility: () => undefined,
       getDenseThreshold: () => 12,

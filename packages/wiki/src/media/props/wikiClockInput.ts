@@ -10,6 +10,17 @@ import {
  * Описания свойств ClockInput
  */
 export const wikiClockInput: StorybookArgsToList = {
+  'clockInput.clockPeriodAttrs': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      type: 'ConstrBind<ClockPeriodProps>',
+      description: {
+        en: 'Attributes forwarded to the AM/PM switch',
+        ru: 'Атрибуты, передаваемые в переключатель AM/PM'
+      }
+    }
+  },
   'clockInput.clockInputAttrs': {
     type: StorybookControl.object,
     options: {
@@ -64,6 +75,17 @@ export const wikiClockInput: StorybookArgsToList = {
       description: {
         en: 'AM or PM for the 12-hour format while the hour is empty',
         ru: 'AM или PM для 12-часового формата, пока час не задан'
+      }
+    }
+  },
+  'clockInput.showPeriod': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.option,
+      defaultValue: true,
+      description: {
+        en: 'Shows the AM/PM switch of the 12-hour format',
+        ru: 'Показывает переключатель AM/PM для 12-часового формата'
       }
     }
   },

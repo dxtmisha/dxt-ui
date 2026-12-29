@@ -1,6 +1,7 @@
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
 import type { ButtonComponentInclude } from '../Button'
+import type { CalendarBoardDayComponentInclude } from '../CalendarBoardDay'
 import type {
   CalendarBoardMonthComponentInclude,
   CalendarBoardMonthDayExtraSlot,
@@ -9,11 +10,11 @@ import type {
   CalendarBoardMonthMorePopoverSlot
 } from '../CalendarBoardMonth'
 import type {
-  CalendarBoardTimelineComponentInclude,
   CalendarBoardTimelineEventSlot,
   CalendarBoardTimelineTimeLabelSlot
 } from '../CalendarBoardTimeline'
 import type { CalendarBoardViewsComponentInclude } from '../CalendarBoardViews'
+import type { CalendarBoardWeekComponentInclude } from '../CalendarBoardWeek'
 import type { CalendarBoardYearComponentInclude } from '../CalendarBoardYear'
 import type {
   CalendarBoardDayClickPayload,
@@ -32,9 +33,10 @@ import type {
  * Интерфейс для описания, какие компоненты надо подключить для работы.
  */
 export type CalendarBoardComponents = ButtonComponentInclude
+  & CalendarBoardDayComponentInclude
   & CalendarBoardMonthComponentInclude
-  & CalendarBoardTimelineComponentInclude
   & CalendarBoardViewsComponentInclude
+  & CalendarBoardWeekComponentInclude
   & CalendarBoardYearComponentInclude
 
 /**

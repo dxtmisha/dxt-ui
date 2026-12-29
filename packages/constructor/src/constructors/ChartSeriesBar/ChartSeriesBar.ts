@@ -14,6 +14,7 @@ import {
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
 import { ChartSeriesBarConnectors } from './ChartSeriesBarConnectors'
+import { ChartSeriesBarGradient } from './ChartSeriesBarGradient'
 import { ChartSeriesBarItems } from './ChartSeriesBarItems'
 import { ChartSeriesBarLabels } from './ChartSeriesBarLabels'
 
@@ -27,6 +28,8 @@ export type ChartSeriesBarConstructors = {
   connectors: typeof ChartSeriesBarConnectors
   /** Shared chart context resolver constructor / Конструктор резолвера общего контекста графика */
   context: typeof ChartContextInclude
+  /** SVG gradient manager constructor / Конструктор менеджера SVG-градиентов */
+  gradient: typeof ChartSeriesBarGradient
   /** Bar geometry calculator constructor / Конструктор калькулятора геометрии столбцов */
   items: typeof ChartSeriesBarItems
   /** Bar labels calculator constructor / Конструктор калькулятора подписей столбцов */
@@ -76,6 +79,14 @@ export class ChartSeriesBar extends DesignLogicAbstract<
               }]
             : []
         }
+      ]
+    },
+    gradient: {
+      item: ChartSeriesBarGradient,
+      canCreate: () => ChartSeriesBarGradient.is(this.props),
+      parameters: () => [
+        this.props,
+        () => this.i('context')
       ]
     },
     items: {
@@ -146,7 +157,7 @@ export class ChartSeriesBar extends DesignLogicAbstract<
             this.props.data,
             this.props.direction,
             this.props.palette,
-            this.props.variant
+            this.props.barStyle
           ],
           () => {
             this.syncSeries()
@@ -180,9 +191,9 @@ export class ChartSeriesBar extends DesignLogicAbstract<
   }
 
   /**
-   * Dynamic classes for direction, palette, and colored labels.
+   * Dynamic classes for direction and palette.
    *
-   * Динамические классы для направления, палитры и цветных подписей.
+   * Динамические классы для направления и палитры.
    * @returns class map / карта классов
    */
   get classes(): ConstrClassObject {
@@ -190,7 +201,6 @@ export class ChartSeriesBar extends DesignLogicAbstract<
 
     return {
       [this.naming.getStatusClass('direction', context.getDirection())]: true,
-      [this.naming.getStatusClass('coloredLabel')]: this.props.coloredLabel !== false,
       ...ChartContextInclude.getPaletteClasses(this.naming.getDesign(), this.props.palette)
     }
   }
@@ -245,7 +255,7 @@ export class ChartSeriesBar extends DesignLogicAbstract<
       direction: this.props.direction,
       palette: this.props.palette,
       attrs: {
-        variant: this.props.variant
+        barStyle: this.props.barStyle
       }
     })
   }

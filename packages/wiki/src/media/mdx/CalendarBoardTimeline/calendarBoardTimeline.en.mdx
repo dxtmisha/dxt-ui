@@ -1,0 +1,35 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarBoardTimeline` component is the shared hourly schedule grid used as the foundation for `CalendarBoardDay` and `CalendarBoardWeek`.
+
+It renders sticky day column headers, an optional spanning all-day event strip, a scrollable hourly time grid (`startHour` to `endHour`), sweep-line packed overlapping event cards, and a live current-time indicator line.
+
+**Key features:**
+
+- **Configurable Day Count:** Renders any number of day columns via `days` (1 for Day, 7 for Week, or custom multi-day ranges)
+- **All-Day & Timed Events:** Automatically splits full-day / multi-day events into the top strip and timed events into overlapping columns
+- **Hourly Range & Now Line:** Restrict visible hours with `startHour` / `endHour` and highlight the current time with `showNowIndicator`
+- **Custom Slots & Events:** Supports `dayHeader`, `event`, and `timeLabel` slots plus `eventClick`, `dayClick`, and `slotClick` events
+
+**Common use cases:**
+
+- Base timeline engine inherited by `CalendarBoardDay` and `CalendarBoardWeek`
+- Custom 3-day or 5-day workweek schedules
+
+<Source
+    code={`
+<template>
+  <CalendarBoardTimeline
+    view-date="2026-12-27"
+    :days="7"
+    :start-hour="8"
+    :end-hour="18"
+    :events="events"
+    @event-click="onEventClick"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoardTimeline delivers a reusable, accessible hourly timeline layout with automatic overlap packing.

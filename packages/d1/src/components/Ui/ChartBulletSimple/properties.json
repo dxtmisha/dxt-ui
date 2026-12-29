@@ -1,0 +1,92 @@
+{
+  "main": "{d.chartBulletSimple}",
+  "trackHeight": "{sys.spacing.lg}",
+  "compactTrackHeight": "{sys.spacing.md}",
+  "barHeight": "{sys.spacing.sm}",
+  "compactBarHeight": "{sys.spacing.xs}",
+  "targetWidth": "{ref.spacing.2px}",
+  "targetHeight": "100%",
+  "itemsGap": "{sys.spacing.md}",
+  "compactGap": "{sys.spacing.sm}",
+  "#item": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#header": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#label": {
+    "link|font": "{font.bodySmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#values": {
+    "gap": "{sys.spacing.x}"
+  },
+  "#value": {
+    "link|font": "{font.labelMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#targetValue": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#track": {
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.hover}",
+    "border-radius": "{sys.rounded.md}"
+  },
+  "#range": {
+    "background-color": "{sys.palette.onSurface}",
+    "border-radius": "{sys.rounded.md}"
+  },
+  "#bar": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "#target": {
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "#emptyTrack": {
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.overlay}",
+    "border-radius": "{sys.rounded.md}"
+  },
+  "#emptyTarget": {
+    "background-color": "{sys.palette.outline}",
+    "background-opacity": "{sys.opacity.border}"
+  },
+  "#emptyLabel": {
+    "link|font": "{font.labelMedium}",
+    "padding-x": "{sys.spacing.sm}",
+    "padding-y": "{sys.spacing.x}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "~size": {
+    "~sm": {
+      "trackHeight": "{sys.spacing.md}",
+      "barHeight": "{sys.spacing.xs}"
+    },
+    "~md": {},
+    "~lg": {
+      "trackHeight": "{sys.spacing.xl}",
+      "barHeight": "{sys.spacing.md}"
+    }
+  },
+  "~adaptive": {
+    "_default": "compactSm"
+  },
+  "@@palette": "{palette}"
+}

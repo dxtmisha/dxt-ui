@@ -1,0 +1,31 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `WidgetGrid` component arranges widgets in a grid of rectangular or square cells and, if allowed, lets the user move and resize them.
+
+The layout is built on CSS Grid. In the automatic modes CSS places the widgets one after another, in the manual modes every widget stands in its own cell. The widgets come from `list`, which works with `v-model:list`, or from the default slot as static `Widget` components.
+
+**Key features:**
+
+- **Arrangement modes:** `auto`, `dense`, `free`, `rows` and `compact`
+- **Grid size:** fixed or automatic columns and rows, square cells
+- **Adaptive:** own grid settings and widget places per breakpoint
+- **Editing:** mouse, pen, touch, two taps and keyboard
+
+**Common use cases:**
+
+- Configurable dashboards
+- Start pages composed by the user
+- Panels of indicators and charts
+
+<Source
+    code={`
+<template>
+  <WidgetGrid v-model:list="list" editable mode="compact">
+    <template #item="{ item }">{{ item.label }}</template>
+  </WidgetGrid>
+</template>
+  `}
+    language="html"
+/>
+
+> WidgetGrid turns a list of places and sizes into a dashboard the user can compose.

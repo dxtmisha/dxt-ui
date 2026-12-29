@@ -77,7 +77,8 @@ export class ChartSeriesLineDesign<
    */
   readonly renderDefs = (): VNode[] => {
     const gradient = this.item.i('gradient')
-    const hasPoints = this.item.i('path').hasPoints()
+    const pathController = this.item.i('path')
+    const hasPoints = pathController.hasPoints()
     const isDirectionX = this.item.i('context').getDirection() === 'x'
     const paletteGradient = this.props.paletteGradient
 
@@ -89,27 +90,31 @@ export class ChartSeriesLineDesign<
       : this.classes?.value.gradientStopStart
 
     const gradientClass = this.classes?.value.gradient
-    const definitions: VNode[] = [
-      h(
-        'linearGradient',
-        {
-          id: gradient.areaGradientId,
-          class: gradientClass
-            ? {
-                [gradientClass]: true,
-                [`${gradientClass}--empty`]: !hasPoints
-              }
-            : undefined,
-          gradientTransform: gradient.gradientTransform
-        },
-        [
-          h('stop', { class: stopStartClass, offset: '0%' }),
-          h('stop', { class: stopEndClass, offset: '100%' })
-        ]
-      )
-    ]
+    const definitions: VNode[] = []
 
-    if (hasPoints && gradient.hasPaletteGradient() && paletteGradient) {
+    if (!hasPoints || pathController.hasArea()) {
+      definitions.push(
+        h(
+          'linearGradient',
+          {
+            id: gradient.areaGradientId,
+            class: gradientClass
+              ? {
+                  [gradientClass]: true,
+                  [`${gradientClass}--empty`]: !hasPoints
+                }
+              : undefined,
+            gradientTransform: gradient.gradientTransform
+          },
+          [
+            h('stop', { class: stopStartClass, offset: '0%' }),
+            h('stop', { class: stopEndClass, offset: '100%' })
+          ]
+        )
+      )
+    }
+
+    if (hasPoints && this.props.showLine !== false && gradient.hasPaletteGradient() && paletteGradient) {
       definitions.push(
         h(
           'linearGradient',
@@ -137,7 +142,7 @@ export class ChartSeriesLineDesign<
       )
     }
 
-    return [h('defs', {}, definitions)]
+    return definitions.length > 0 ? [h('defs', {}, definitions)] : []
   }
 
   /**
@@ -167,20 +172,22 @@ export class ChartSeriesLineDesign<
         )
       }
 
-      content.push(
-        h('path', {
-          'class': this.classes?.value.path,
-          'd': pathController.linePath.value,
-          'fill': 'none',
-          'stroke': gradient.hasPaletteGradient()
-            ? `url(#${gradient.lineGradientId})`
-            : undefined,
-          'style': gradient.hasPaletteGradient()
-            ? { stroke: `url(#${gradient.lineGradientId})` }
-            : undefined,
-          'stroke-width': pathController.strokeWidth
-        })
-      )
+      if (this.props.showLine !== false) {
+        content.push(
+          h('path', {
+            'class': this.classes?.value.path,
+            'd': pathController.linePath.value,
+            'fill': 'none',
+            'stroke': gradient.hasPaletteGradient()
+              ? `url(#${gradient.lineGradientId})`
+              : undefined,
+            'style': gradient.hasPaletteGradient()
+              ? { stroke: `url(#${gradient.lineGradientId})` }
+              : undefined,
+            'stroke-width': pathController.strokeWidth
+          })
+        )
+      }
     } else {
       content.push(
         h('rect', {

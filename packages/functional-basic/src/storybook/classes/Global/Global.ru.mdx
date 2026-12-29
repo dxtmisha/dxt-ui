@@ -32,7 +32,7 @@ console.log(Global.get('apiUrl')) // 'https://api.myapp.com'
 
 ## Методы
 
-- `get<R = unknown>(name: string): R | undefined` — Возвращает собственное значение по ключу или `undefined`, если ключ отсутствует.
+- `get<R = unknown, D = undefined>(name: string, defaultValue?: D)` — Возвращает собственное значение по ключу или `defaultValue` (по умолчанию `undefined`), если ключ отсутствует или равен `undefined`.
 - `add(data: Record<string, unknown>): void` — Сохраняет первый непустой набор собственных перечисляемых свойств, пропуская `__proto__`, `constructor` и `prototype`.
 
 ## Примеры

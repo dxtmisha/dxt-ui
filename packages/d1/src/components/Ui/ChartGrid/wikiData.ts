@@ -22,6 +22,7 @@ const propsNames: StorybookProps = [
   { name: 'stackedY', type: 'boolean' },
   { name: 'tickCountX', type: 'number' },
   { name: 'tickCountY', type: 'number' },
+  { name: 'tickRounding', type: 'number' },
   { name: 'width', type: 'number' }
   // :propsList [!] System label / Системная метка
 ]

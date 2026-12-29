@@ -63,6 +63,7 @@ export type CalendarBoardTimelineClasses = {
   /** Root element classes / Классы корневого элемента */
   main: ConstrClass
   // :classes [!] System label / Системная метка
+  viewport: string
   header: string
   headerGutter: string
   headerDays: string

@@ -31,6 +31,14 @@ import { wikiMdxBulletItem } from './BulletItem/wikiMdxBulletItem'
 import { wikiMdxButton } from './Button/wikiMdxButton'
 import { wikiMdxButtonGroup } from './ButtonGroup/wikiMdxButtonGroup'
 import { wikiMdxCalendar } from './Calendar/wikiMdxCalendar'
+import { wikiMdxCalendarBoard } from './CalendarBoard/wikiMdxCalendarBoard'
+import { wikiMdxCalendarBoardDay } from './CalendarBoardDay/wikiMdxCalendarBoardDay'
+import { wikiMdxCalendarBoardMonth } from './CalendarBoardMonth/wikiMdxCalendarBoardMonth'
+import { wikiMdxCalendarBoardTimeline } from './CalendarBoardTimeline/wikiMdxCalendarBoardTimeline'
+import { wikiMdxCalendarBoardViews } from './CalendarBoardViews/wikiMdxCalendarBoardViews'
+import { wikiMdxCalendarBoardWeek } from './CalendarBoardWeek/wikiMdxCalendarBoardWeek'
+import { wikiMdxCalendarBoardYear } from './CalendarBoardYear/wikiMdxCalendarBoardYear'
+import { wikiMdxCalendarEvent } from './CalendarEvent/wikiMdxCalendarEvent'
 import { wikiMdxCalendarItem } from './CalendarItem/wikiMdxCalendarItem'
 import { wikiMdxCalendarMultiple } from './CalendarMultiple/wikiMdxCalendarMultiple'
 import { wikiMdxCalendarSelect } from './CalendarSelect/wikiMdxCalendarSelect'
@@ -42,11 +50,17 @@ import { wikiMdxCarouselPagination } from './CarouselPagination/wikiMdxCarouselP
 import { wikiMdxCarouselPaginationItem } from './CarouselPaginationItem/wikiMdxCarouselPaginationItem'
 import { wikiMdxCell } from './Cell/wikiMdxCell'
 import { wikiMdxChartAxis } from './ChartAxis/wikiMdxChartAxis'
+import { wikiMdxChartBulletSimple } from './ChartBulletSimple/wikiMdxChartBulletSimple'
+import { wikiMdxChartFunnelSimple } from './ChartFunnelSimple/wikiMdxChartFunnelSimple'
 import { wikiMdxChartGrid } from './ChartGrid/wikiMdxChartGrid'
 import { wikiMdxChartLegend } from './ChartLegend/wikiMdxChartLegend'
+import { wikiMdxChartPie } from './ChartPie/wikiMdxChartPie'
 import { wikiMdxChartReferenceLine } from './ChartReferenceLine/wikiMdxChartReferenceLine'
 import { wikiMdxChartSeriesBar } from './ChartSeriesBar/wikiMdxChartSeriesBar'
 import { wikiMdxChartSeriesLine } from './ChartSeriesLine/wikiMdxChartSeriesLine'
+import { wikiMdxChartSeriesScatter } from './ChartSeriesScatter/wikiMdxChartSeriesScatter'
+import { wikiMdxChartSparkline } from './ChartSparkline/wikiMdxChartSparkline'
+import { wikiMdxChartStackedSimple } from './ChartStackedSimple/wikiMdxChartStackedSimple'
 import { wikiMdxChartTooltip } from './ChartTooltip/wikiMdxChartTooltip'
 import { wikiMdxCheckbox } from './Checkbox/wikiMdxCheckbox'
 import { wikiMdxChip } from './Chip/wikiMdxChip'
@@ -164,6 +178,8 @@ import { wikiMdxTextDescription } from './TextDescription/wikiMdxTextDescription
 import { wikiMdxTextLabel } from './TextLabel/wikiMdxTextLabel'
 import { wikiMdxTimePicker } from './TimePicker/wikiMdxTimePicker'
 import { wikiMdxTooltip } from './Tooltip/wikiMdxTooltip'
+import { wikiMdxWidget } from './Widget/wikiMdxWidget'
+import { wikiMdxWidgetGrid } from './WidgetGrid/wikiMdxWidgetGrid'
 import { wikiMdxWindow } from './Window/wikiMdxWindow'
 
 export const wikiMdx: StorybookComponentsMdx = [
@@ -198,6 +214,14 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxButton,
   wikiMdxButtonGroup,
   wikiMdxCalendar,
+  wikiMdxCalendarBoard,
+  wikiMdxCalendarBoardDay,
+  wikiMdxCalendarBoardMonth,
+  wikiMdxCalendarBoardTimeline,
+  wikiMdxCalendarBoardViews,
+  wikiMdxCalendarBoardWeek,
+  wikiMdxCalendarBoardYear,
+  wikiMdxCalendarEvent,
   wikiMdxCalendarItem,
   wikiMdxCalendarMultiple,
   wikiMdxCalendarSelect,
@@ -209,11 +233,17 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxCarouselPaginationItem,
   wikiMdxCell,
   wikiMdxChartAxis,
+  wikiMdxChartBulletSimple,
+  wikiMdxChartFunnelSimple,
   wikiMdxChartGrid,
   wikiMdxChartLegend,
+  wikiMdxChartPie,
   wikiMdxChartReferenceLine,
   wikiMdxChartSeriesBar,
   wikiMdxChartSeriesLine,
+  wikiMdxChartSeriesScatter,
+  wikiMdxChartSparkline,
+  wikiMdxChartStackedSimple,
   wikiMdxChartTooltip,
   wikiMdxCheckbox,
   wikiMdxChip,
@@ -331,5 +361,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxTextLabel,
   wikiMdxTimePicker,
   wikiMdxTooltip,
+  wikiMdxWidget,
+  wikiMdxWidgetGrid,
   wikiMdxWindow
 ]

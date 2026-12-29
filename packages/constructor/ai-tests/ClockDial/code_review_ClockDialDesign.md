@@ -23,6 +23,12 @@
 ## 2. Применённые автоматические исправления (`P2` и не поведенческие `P1`)
 
 - **`ClockDialDesign.tsx:338-347`** (`P3`, ARIA) — при наличии `attrs['aria-label']` он сохраняется поверх `this.item.binds['aria-label']` в режиме `clock: true`. Добавлен тест в `ClockDialDesign.test.ts`. Проверено: `vitest` 131/131, `eslint` 0, `vue-tsc` 0.
+- **`ClockDialDesign.tsx:83`** (`P1`, ввод указателем, 2026-12-28, одобрено автором) — слой `censor` рисуется и без выбранного значения (кроме режима `clock`): повёрнутые блоки меток перекрываются, и на пустом циферблате нажатие «02» выбирало 14. Тесты `ClockDial` и проверка в Chrome и iOS Safari пройдены.
+
+```diff
+- if (this.item.i('value').isSelectVisible()) {
++ if (!this.props.clock) {
+```
 
 ## 3. Подробные находки (`P0`–`P3`)
 

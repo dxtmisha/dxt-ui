@@ -10,8 +10,11 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="GeoRef" name="geo-ref"/>
       </D1Group>
       <D1Group label="CMS">
+        <DemoLink label="CmsAuthenticatedWarning" name="cms-authenticated-warning"/>
+        <DemoLink label="CmsAuthorization" name="cms-authorization"/>
         <DemoLink label="CmsAuthorizationForm" name="cms-authorization-form"/>
         <DemoLink label="CmsPasswordResetForm" name="cms-password-reset-form"/>
+        <DemoLink label="CmsThemeSwitch" name="cms-theme-switch"/>
       </D1Group>
       <D1Group label="Components">
         <DemoLink label="Accordion" name="component-accordion"/>
@@ -35,6 +38,13 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="ButtonGroup" name="component-button-group"/>
         <DemoLink label="Calendar" name="component-calendar"/>
         <DemoLink label="CalendarBoard" name="component-calendar-board"/>
+        <DemoLink label="CalendarBoardDay" name="component-calendar-board-day"/>
+        <DemoLink label="CalendarBoardMonth" name="component-calendar-board-month"/>
+        <DemoLink label="CalendarBoardTimeline" name="component-calendar-board-timeline"/>
+        <DemoLink label="CalendarBoardViews" name="component-calendar-board-views"/>
+        <DemoLink label="CalendarBoardWeek" name="component-calendar-board-week"/>
+        <DemoLink label="CalendarBoardYear" name="component-calendar-board-year"/>
+        <DemoLink label="CalendarEvent" name="component-calendar-event"/>
         <DemoLink label="CalendarItem" name="component-calendar-item"/>
         <DemoLink label="CalendarMultiple" name="component-calendar-multiple"/>
         <DemoLink label="CalendarSelect" name="component-calendar-select"/>
@@ -49,11 +59,17 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Chart" name="component-chart"/>
         <DemoLink label="ChartAxis" name="component-chart-axis"/>
         <DemoLink label="ChartBarSimple" name="component-chart-bar-simple"/>
+        <DemoLink label="ChartBulletSimple" name="component-chart-bullet-simple"/>
+        <DemoLink label="ChartFunnelSimple" name="component-chart-funnel-simple"/>
         <DemoLink label="ChartGrid" name="component-chart-grid"/>
         <DemoLink label="ChartLegend" name="component-chart-legend"/>
+        <DemoLink label="ChartPie" name="component-chart-pie"/>
         <DemoLink label="ChartReferenceLine" name="component-chart-reference-line"/>
         <DemoLink label="ChartSeriesBar" name="component-chart-series-bar"/>
         <DemoLink label="ChartSeriesLine" name="component-chart-series-line"/>
+        <DemoLink label="ChartSeriesScatter" name="component-chart-series-scatter"/>
+        <DemoLink label="ChartSparkline" name="component-chart-sparkline"/>
+        <DemoLink label="ChartStackedSimple" name="component-chart-stacked-simple"/>
         <DemoLink label="ChartTooltip" name="component-chart-tooltip"/>
         <DemoLink label="Checkbox" name="component-checkbox"/>
         <DemoLink label="Chip" name="component-chip"/>
@@ -177,6 +193,8 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="TextLabel" name="component-text-label"/>
         <DemoLink label="TimePicker" name="component-time-picker"/>
         <DemoLink label="Tooltip" name="component-tooltip"/>
+        <DemoLink label="Widget" name="component-widget"/>
+        <DemoLink label="WidgetGrid" name="component-widget-grid"/>
         <DemoLink label="Window" name="component-window"/>
       </D1Group>
     </D1Section>

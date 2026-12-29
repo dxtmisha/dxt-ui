@@ -766,6 +766,46 @@
     "./FormattedDate": {
       "types": "./dist/constructors/FormattedDate/index.d.ts",
       "default": "./dist/formattedDate.js"
+    },
+    "./CalendarBoardDay": {
+      "types": "./dist/constructors/CalendarBoardDay/index.d.ts",
+      "default": "./dist/calendarBoardDay.js"
+    },
+    "./CalendarBoardWeek": {
+      "types": "./dist/constructors/CalendarBoardWeek/index.d.ts",
+      "default": "./dist/calendarBoardWeek.js"
+    },
+    "./Widget": {
+      "types": "./dist/constructors/Widget/index.d.ts",
+      "default": "./dist/widget.js"
+    },
+    "./WidgetGrid": {
+      "types": "./dist/constructors/WidgetGrid/index.d.ts",
+      "default": "./dist/widgetGrid.js"
+    },
+    "./ChartSeriesScatter": {
+      "types": "./dist/constructors/ChartSeriesScatter/index.d.ts",
+      "default": "./dist/chartSeriesScatter.js"
+    },
+    "./ChartSparkline": {
+      "types": "./dist/constructors/ChartSparkline/index.d.ts",
+      "default": "./dist/chartSparkline.js"
+    },
+    "./ChartPie": {
+      "types": "./dist/constructors/ChartPie/index.d.ts",
+      "default": "./dist/chartPie.js"
+    },
+    "./ChartStackedSimple": {
+      "types": "./dist/constructors/ChartStackedSimple/index.d.ts",
+      "default": "./dist/chartStackedSimple.js"
+    },
+    "./ChartFunnelSimple": {
+      "types": "./dist/constructors/ChartFunnelSimple/index.d.ts",
+      "default": "./dist/chartFunnelSimple.js"
+    },
+    "./ChartBulletSimple": {
+      "types": "./dist/constructors/ChartBulletSimple/index.d.ts",
+      "default": "./dist/chartBulletSimple.js"
     }
   },
   "buildOptions": {

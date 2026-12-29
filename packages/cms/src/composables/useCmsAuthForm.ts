@@ -1,9 +1,13 @@
 import { ref, useTemplateRef, type ComputedRef, type Ref, type TemplateRef } from 'vue'
 import { isApiSuccess, isFilled, isObjectNotArray, isString, type ApiData } from '@dxtmisha/functional'
+import { GlobalServer } from '@dxtmisha/functional-basic'
 
+import { CMS_GLOBAL_DEFAULTS } from '../functions/initCms/initCmsGlobal'
 import { useCmsAuth } from './useCmsAuth'
 import { useCmsUser } from './useCmsUser'
+
 import type { CmsComponentOutletExpose } from '../types/cmsComponentOutletTypes'
+import { CmsGlobalKey } from '../types/cmsInitTypes'
 import type { CmsUserSession } from '../types/cmsUserTypes'
 
 /** Error code returned by CMS auth API for blocked, suspended, invited, or inactive accounts / Код ошибки CMS auth API для заблокированных, приостановленных, неактивированных или неактивных аккаунтов */
@@ -44,6 +48,8 @@ export interface UseCmsAuthFormReturn {
   authFormLoading: Ref<boolean>
   /** Whether the user is already authenticated / Авторизован ли пользователь в данный момент */
   isAuthFormAuthenticated: ComputedRef<boolean>
+  /** Whether password recovery is enabled in global CMS settings / Доступно ли восстановление пароля в глобальных настройках CMS */
+  isAuthFormPasswordResetAvailable: boolean
   /** Updates the identifier input value / Обновляет значение поля идентификатора */
   updateAuthFormIdentifier(value: unknown): void
   /** Updates the password input value / Обновляет значение поля пароля */
@@ -88,6 +94,12 @@ function resolveAuthErrorCode(response: unknown): string | undefined {
 export function useCmsAuthForm(): UseCmsAuthFormReturn {
   const { authLoginLoading, loginAuth } = useCmsAuth()
   const { isUserAuthenticated } = useCmsUser()
+
+  const isPasswordResetEnabled = GlobalServer.get(CmsGlobalKey.passwordReset, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordReset])
+  const isPasswordResetEmailEnabled = GlobalServer.get(CmsGlobalKey.passwordResetEmail, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetEmail])
+  const isPasswordResetSmsEnabled = GlobalServer.get(CmsGlobalKey.passwordResetSms, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetSms])
+  const isPasswordResetAvailable = isPasswordResetEnabled
+    && (isPasswordResetEmailEnabled || isPasswordResetSmsEnabled)
 
   /** Template ref to the `CmsComponentOutlet` wrapping the form component / Ссылка на `CmsComponentOutlet`, оборачивающий компонент формы */
   const element = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormInstance>>('formElement')
@@ -185,6 +197,7 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
     authFormErrorKey: errorKey,
     authFormLoading: authLoginLoading,
     isAuthFormAuthenticated: isUserAuthenticated,
+    isAuthFormPasswordResetAvailable: isPasswordResetAvailable,
     updateAuthFormIdentifier: updateIdentifier,
     updateAuthFormPassword: updatePassword,
     submitAuthForm: submit

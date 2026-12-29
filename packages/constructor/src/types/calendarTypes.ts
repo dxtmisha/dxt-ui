@@ -24,6 +24,8 @@ export type CalendarBoardEventInput = {
   id: NumberOrString
   /** Visible event title / Отображаемый заголовок события */
   title: string
+  /** Optional secondary event description / Необязательное описание события */
+  description?: string
   /** Event start date or datetime (YYYY-MM-DD, YYYY-MM-DDTHH:mm, or Date) / Начало события */
   start: NumberOrStringOrDate
   /** Optional inclusive end date or datetime / Необязательное окончание события */
@@ -46,6 +48,8 @@ export type CalendarBoardEventNormalized = {
   id: NumberOrString
   /** Visible event title / Отображаемый заголовок события */
   title: string
+  /** Optional secondary event description / Необязательное описание события */
+  description?: string
   /** Canonical inclusive start date (YYYY-MM-DD) / Каноническая дата начала */
   startDate: CalendarDateString
   /** Canonical inclusive end date (YYYY-MM-DD) / Каноническая дата окончания */

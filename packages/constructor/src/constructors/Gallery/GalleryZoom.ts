@@ -64,13 +64,13 @@ export class GalleryZoom {
   }
 
   /**
-   * Returns the maximum scale.
+   * Returns the maximum scale. `imageZoomAttrs.maxZoom` wins over `maxZoom`, as it does for the image itself.
    *
-   * Возвращает максимальный масштаб.
+   * Возвращает максимальный масштаб. `imageZoomAttrs.maxZoom` важнее `maxZoom`, как и для самого изображения.
    * @returns maximum scale / максимальный масштаб
    */
   getMax(): number {
-    return Math.max(1, toNumber(this.props.maxZoom ?? 4))
+    return Math.max(1, toNumber(this.props.imageZoomAttrs?.maxZoom ?? this.props.maxZoom ?? 4))
   }
 
   /**
@@ -121,7 +121,7 @@ export class GalleryZoom {
    * @returns zoom step / шаг масштаба
    */
   protected getStep(): number {
-    const step = toNumber(this.props.zoomStep ?? 0.5)
+    const step = toNumber(this.props.imageZoomAttrs?.zoomStep ?? this.props.zoomStep ?? 0.5)
     return step > 0 ? step : 0.5
   }
 }

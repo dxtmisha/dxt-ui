@@ -17,6 +17,10 @@
   "laneGap": {
     "_type": "var"
   },
+  "columnMinWidth": {
+    "_type": "var"
+  },
+  "#viewport": {},
   "#header": {},
   "#headerGutter": {},
   "#headerDays": {},

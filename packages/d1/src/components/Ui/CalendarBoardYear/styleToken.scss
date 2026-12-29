@@ -43,6 +43,14 @@
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
         @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       }
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-1);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+      }
     }
     
     &__dots {
@@ -52,11 +60,16 @@
     }
     
     &__dot {
-      @include ui.width(#{var(--d1-ref-spacing-1)});
-      @include ui.height(#{var(--d1-ref-spacing-1)});
+      @include ui.width(#{var(--d1-sys-spacing-x)});
+      @include ui.height(#{var(--d1-sys-spacing-x)});
       
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__dotSelected {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-onPrimary)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
     }
   }
   // :style [!] System label / Системная метка

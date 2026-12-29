@@ -76,6 +76,19 @@ export class CalendarBoardTimelineDesign<
   }
 
   /**
+   * Builds the responsive CSS grid-template-columns value for multi-day vs single-day views.
+   *
+   * Формирует адаптивное значение grid-template-columns для многодневного и однодневного видов.
+   * @param columnsCount number of day columns / количество колонок дней
+   * @returns CSS grid-template-columns string / строка CSS grid-template-columns
+   */
+  protected getColumnsTemplate(columnsCount: number): string {
+    return columnsCount > 1
+      ? `repeat(${columnsCount}, minmax(var(--sys-timeline-column-min, 0px), 1fr))`
+      : 'minmax(0, 1fr)'
+  }
+
+  /**
    * Renders the sticky column header row showing weekday labels and day numbers.
    *
    * Рендерит заголовок колонок дней с днями недели и числами.
@@ -90,7 +103,7 @@ export class CalendarBoardTimelineDesign<
         'div',
         {
           class: this.classes?.value.headerDays,
-          style: { gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }
+          style: { gridTemplateColumns: this.getColumnsTemplate(columns.length) }
         },
         columns.map((day: CalendarBoardTimelineDay) => {
           const children: VNode[] = []
@@ -155,7 +168,7 @@ export class CalendarBoardTimelineDesign<
         'div',
         {
           class: this.classes?.value.allDayLanes,
-          style: { gridTemplateColumns: `repeat(${columnsCount}, minmax(0, 1fr))` }
+          style: { gridTemplateColumns: this.getColumnsTemplate(columnsCount) }
         },
         segments.map((segment: CalendarBoardLaneSegment) => h(
           'div',
@@ -244,6 +257,7 @@ export class CalendarBoardTimelineDesign<
         undefined,
         {
           label: segment.event.title,
+          description: segment.event.description,
           time: data.formatTimeRange(segment.startMinutes, segment.endMinutes),
           card: true,
           icon: segment.event.icon,
@@ -309,7 +323,7 @@ export class CalendarBoardTimelineDesign<
           'div',
           {
             class: this.classes?.value.columns,
-            style: { gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }
+            style: { gridTemplateColumns: this.getColumnsTemplate(columns.length) }
           },
           columns.map((day: CalendarBoardTimelineDay) => h(
             'div',
@@ -386,6 +400,7 @@ export class CalendarBoardTimelineDesign<
       main: {},
       ...{
         // :classes [!] System label / Системная метка
+        viewport: this.naming.getSubClass('viewport'),
         header: this.naming.getSubClass('header'),
         headerGutter: this.naming.getSubClass('headerGutter'),
         headerDays: this.naming.getSubClass('headerDays'),
@@ -437,8 +452,8 @@ export class CalendarBoardTimelineDesign<
     return h(
       'div',
       mergeProps(
-        this.getAttrs(),
         this.item.aria,
+        this.getAttrs(),
         {
           ref: this.element,
           class: this.classes?.value.main,
@@ -446,9 +461,15 @@ export class CalendarBoardTimelineDesign<
         }
       ),
       [
-        this.renderHeader(),
-        this.renderAllDayStrip(),
-        this.renderScrollBody()
+        h(
+          'div',
+          { class: this.classes?.value.viewport },
+          [
+            this.renderHeader(),
+            this.renderAllDayStrip(),
+            this.renderScrollBody()
+          ]
+        )
       ]
     )
   }

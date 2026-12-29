@@ -11,7 +11,12 @@
     "border-bottom-style": "solid",
     "border-bottom-width": "{sys.spacing.outline}",
     "border-color": "{sys.palette.outline}",
-    "border-opacity": "{sys.opacity.border}"
+    "border-opacity": "{sys.opacity.border}",
+    "container-max|md": {
+      "gap": "{sys.spacing.xs}",
+      "padding-inline": "{sys.spacing.sm}",
+      "padding-block": "{sys.spacing.xs}"
+    }
   },
   "#toolbarStart": {
     "gap": "{sys.spacing.sm}"
@@ -29,13 +34,19 @@
     "link|font": "{font.titleLarge}",
     "font-weight": "{sys.font.weight.medium}",
     "color": "{sys.palette.onSurface}",
-    "color-opacity": "{sys.opacity.surface.high}"
+    "color-opacity": "{sys.opacity.surface.high}",
+    "container-max|md": {
+      "link|font": "{font.titleMedium}"
+    }
   },
   "#titleYear": {
     "link|font": "{font.titleLarge}",
     "font-weight": "{sys.font.weight.regular}",
     "color": "{sys.palette.onSurface}",
-    "color-opacity": "{sys.opacity.surface.medium}"
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "container-max|md": {
+      "link|font": "{font.titleMedium}"
+    }
   },
   "#navigation": {
     "gap": "{sys.spacing.x}"

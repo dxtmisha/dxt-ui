@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Widget` component is an empty slot of a widget grid. It only knows its place and size in grid cells, the content is entirely yours.
+
+The place and size are written into CSS variables for every breakpoint, and CSS switches between them by the width of the grid, without JavaScript. Without `x` or `y` the widget takes the next free place by the CSS auto placement.
+
+**Key features:**
+
+- **Place and size:** `x`, `y`, `width` and `height` in cells
+- **Own values per breakpoint:** `adaptive` with `sm`, `md`, `lg`, `xl` and `2xl`
+- **Editing mark:** `editing` and `resizable` show the frame and the resize handle
+
+**Common use cases:**
+
+- Blocks of a dashboard with a fixed composition
+- Tiles that change their size on narrow screens
+
+<Source
+    code={`
+<WidgetGrid :columns="12">
+  <Widget :width="4" :height="2">Sales</Widget>
+  <Widget :width="8">Orders</Widget>
+</WidgetGrid>
+  `}
+    language="html"
+/>
+
+> Widget is the smallest brick of a widget panel: a place, a size and your content.

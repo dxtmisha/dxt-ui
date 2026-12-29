@@ -36,5 +36,6 @@ export const wikiChartAxis: StorybookArgsToList = {
   'chartAxis.stackedX': wikiChartInclude.stackedX,
   'chartAxis.stackedY': wikiChartInclude.stackedY,
   'chartAxis.tickCountX': wikiChartInclude.tickCountX,
-  'chartAxis.tickCountY': wikiChartInclude.tickCountY
+  'chartAxis.tickCountY': wikiChartInclude.tickCountY,
+  'chartAxis.tickRounding': wikiChartInclude.tickRounding
 }

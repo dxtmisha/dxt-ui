@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartSparkline` component renders a compact, axis-free inline trend chart designed for KPI cards, dashboards, and table cells.
+
+It accepts either simple numeric arrays or structured point entries and automatically scales values into a lightweight SVG line/area or proportional mini-bar layout.
+
+**Key features:**
+
+- **Three Variants:** `line`, `area` (with SSR-safe gradient fill), and `bar`
+- **Curves & Line Patterns:** `smooth`, `linear`, and `step` curves plus `solid`, `dashed`, and `dotted` stroke styles
+- **Point Highlights:** Optional `showEndPoint` and `showMinMax` markers
+- **Empty & Skeleton Ready:** Subtle dashed empty baseline and zero-duplication `isSkeleton` loading support
+
+**Common use cases:**
+
+- Inline metric trends inside KPI summary cards
+- Compact sparklines in financial or analytics table rows
+
+<Source
+    code={`
+<template>
+  <ChartSparkline
+    aria-label="Weekly trend"
+    variant="area"
+    :data="[12, 18, 15, 26, 22, 34]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSparkline delivers instant visual trend context in tight spaces without the overhead of axes or grids.

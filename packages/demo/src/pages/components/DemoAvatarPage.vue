@@ -218,8 +218,10 @@ const onToggleMounted = (): void => {
       <D1Group label="Links, Slots & Accessibility">
         <DemoFlex align="center">
           <D1Avatar label="Anchor Link" href="#demo-avatar-link"/>
+          <D1Avatar label="External New Tab" href="https://example.com" target="_blank"/>
           <D1Avatar label="Router Link String" to="/component-avatar"/>
           <D1Avatar label="Router Link Object" :to="{ name: 'home' }"/>
+          <D1Avatar label="Router New Tab" :to="{ name: 'home' }" target="_blank"/>
           <D1Avatar label-id="demo-avatar-custom-label" aria-label="Custom accessible avatar">
             <template #default="slotProps">
               VIP ({{ slotProps }})

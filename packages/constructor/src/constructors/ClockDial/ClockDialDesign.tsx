@@ -75,12 +75,14 @@ export class ClockDialDesign<
 
   /**
    * Renders interactive censor drag overlay.
+   * It covers the marks even without a value: their rotated boxes overlap, so a press is resolved by coordinates.
    *
    * Рендерит интерактивный слой перетаскивания (цензор).
+   * Он закрывает метки и без значения: их повёрнутые блоки перекрываются, поэтому нажатие разбирается по координатам.
    * @returns VNode[] array of elements / массив элементов VNode
    */
   readonly renderCensor = (): VNode[] => {
-    if (this.item.i('value').isSelectVisible()) {
+    if (!this.props.clock) {
       return [
         h('div', {
           class: this.classes?.value.censor,

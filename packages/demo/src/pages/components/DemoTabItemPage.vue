@@ -267,6 +267,8 @@ const readExposeValues = (): void => {
           <D1TabItem label="Readonly anchor" href="#readonly-anchor" readonly :tabindex="0" @click="onBlockedClick"/>
           <D1TabItem label="Loading anchor" href="#loading-anchor" loading :tabindex="0" @click="onBlockedClick"/>
           <D1TabItem label="Router link (to)" to="/component-tab-item"/>
+          <D1TabItem label="External link (target=_blank)" href="https://example.com" target="_blank" :tabindex="0"/>
+          <D1TabItem label="Router new tab (to + target=_blank)" to="/component-tab-item" target="_blank" :tabindex="0"/>
           <D1TabItem label="Disabled router link" to="/component-tab-item" disabled :tabindex="0" @click="onBlockedClick"/>
           <D1TabItem icon="layers">
             <span>Custom Default Slot</span>

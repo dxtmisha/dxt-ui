@@ -11,47 +11,55 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-36);
-    --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-4);
+    --d1-chartSeriesLine-gradientStartOpacity: var(--d1-sys-opacity-primary-disabled);
+    --d1-chartSeriesLine-gradientEndOpacity: var(--d1-sys-opacity-hover);
     --d1-chartSeriesLine-labelOffset: var(--d1-sys-spacing-x);
+    --d1-chartSeriesLine-dashArray: 6 4;
+    --d1-chartSeriesLine-dotArray: 0.5 5;
     
     &__gradient {
       &--palette {
-        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-100);
-        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-100);
+        --d1-chartSeriesLine-gradientStartOpacity: 1;
+        --d1-chartSeriesLine-gradientEndOpacity: 1;
       }
       
       &--empty {
-        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-16);
-        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-0);
+        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-sys-opacity-border);
+        --d1-chartSeriesLine-gradientEndOpacity: 0;
       }
     }
     
     &__gradientStopStart {
+      @include ui.colorOpacity(#{1}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
     }
     
     &__gradientStopEnd {
+      @include ui.colorOpacity(#{1}); @include ui.color('init');
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
     }
     
     &__path {
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
       @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
     }
     
     &__emptyBase {
-      opacity: var(--d1-ref-opacity-32);
-      
+      @include ui.fillOpacity(#{var(--d1-sys-opacity-scrim)});
       @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
     }
     
     &__point {
       @include ui.fill(#{var(--d1-sys-palette-surface)});
+      @include ui.fillOpacity(#{1});
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
       @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
       
       &--focus {
+        @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
         @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
         @include ui.stroke(#{var(--d1-sys-palette-surface)});
+        @include ui.strokeOpacity(#{1});
       }
     }
     
@@ -68,6 +76,7 @@
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
       
       @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
       
       border-radius: var(--d1-sys-rounded-sm);
       
@@ -75,35 +84,31 @@
         @include ui.color(#{var(--d1-sys-palette-onPrimary)});
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
         
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
         @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       }
     }
     
-    &--variant {
-      &--muted {
-        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-20);
-        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-0);
+    &--areaStyle {
+      &--soft {
+        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-sys-opacity-border);
+        --d1-chartSeriesLine-gradientEndOpacity: 0;
       }
       
-      &--ghost {
-        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-8);
-        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-8);
+      &--tinted {
+        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-sys-opacity-overlay);
+        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-sys-opacity-overlay);
       }
       
-      &--subtle {
-        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-16);
-        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-16);
-      }
-      
-      &--solid {
-        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-ref-opacity-44);
-        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-ref-opacity-44);
+      &--filled {
+        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-sys-opacity-primary-disabled);
+        --d1-chartSeriesLine-gradientEndOpacity: var(--d1-sys-opacity-primary-disabled);
       }
     }
     
     &--mutedStroke {
       & .d1-chartSeriesLine__path {
-        @include ui.strokeOpacity(#{var(--d1-ref-opacity-24)}); @include ui.stroke('init');
+        @include ui.strokeOpacity(#{var(--d1-sys-opacity-scrim)}); @include ui.stroke('init');
       }
     }
   }

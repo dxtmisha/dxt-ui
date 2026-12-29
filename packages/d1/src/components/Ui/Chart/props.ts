@@ -5,6 +5,7 @@ import type { ChartLegendProps } from '../ChartLegend'
 import type { ChartReferenceLineProps } from '../ChartReferenceLine'
 import type { ChartSeriesBarProps } from '../ChartSeriesBar'
 import type { ChartSeriesLineProps } from '../ChartSeriesLine'
+import type { ChartSeriesScatterProps } from '../ChartSeriesScatter'
 import type { ChartTooltipProps } from '../ChartTooltip'
 
 export const propsValues = {
@@ -31,7 +32,8 @@ export type ChartProps = ChartPropsBasic<
   ChartReferenceLineProps,
   ChartSeriesBarProps,
   ChartSeriesLineProps,
-  ChartTooltipProps
+  ChartTooltipProps,
+  ChartSeriesScatterProps
 > & PropsToken
 
 /**

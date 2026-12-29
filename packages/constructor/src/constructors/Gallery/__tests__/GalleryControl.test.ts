@@ -70,6 +70,22 @@ describe('GalleryControl', () => {
     expect(zoom[action]).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps the keys of a text field', () => {
+    const { selected, zoom, element } = createControl()
+    const input = element.appendChild(document.createElement('input'))
+
+    for (const key of ['ArrowRight', '0']) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+
+      input.dispatchEvent(event)
+
+      expect(event.defaultPrevented).toBe(false)
+    }
+
+    expect(selected.next).not.toHaveBeenCalled()
+    expect(zoom.reset).not.toHaveBeenCalled()
+  })
+
   it.each([
     ['handled by a child', {}, true],
     ['with Ctrl', { ctrlKey: true }, false],

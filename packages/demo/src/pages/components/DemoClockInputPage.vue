@@ -114,12 +114,15 @@ const read = (): void => {
       <DemoValue label="v-model" :value="JSON.stringify(secondsValue)"/>
     </D1Section>
 
-    <D1Section label="3. 12 hours: the period applies while the hour is empty">
+    <D1Section label="3. 12 hours: built-in AM/PM switch, or an own one with show-period false">
+      <DemoBox>
+        <D1ClockInput v-model="emptyValue" hour-format="12"/>
+      </DemoBox>
       <DemoFlex>
         <D1ClockPeriod v-model="period" orientation="horizontal"/>
       </DemoFlex>
       <DemoBox>
-        <D1ClockInput v-model="emptyValue" hour-format="12" :period="period"/>
+        <D1ClockInput v-model="emptyValue" hour-format="12" :period="period" :show-period="false"/>
       </DemoBox>
       <DemoValue label="v-model" :value="JSON.stringify(emptyValue)"/>
     </D1Section>
@@ -147,10 +150,7 @@ const read = (): void => {
 
     <D1Section label="6. Sizes: the default lg is as high as the AM/PM selector">
       <DemoBox v-for="item in sizes" :key="item">
-        <DemoFlex align="start">
-          <D1ClockInput value="10:15:30" :size="item" hour-format="12" show-seconds :mode="isButton ? 'button' : 'input'"/>
-          <D1ClockPeriod value="am"/>
-        </DemoFlex>
+        <D1ClockInput value="10:15:30" :size="item" hour-format="12" show-seconds :mode="isButton ? 'button' : 'input'"/>
       </DemoBox>
     </D1Section>
 

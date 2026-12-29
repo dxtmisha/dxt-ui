@@ -12,9 +12,10 @@ import { EnabledInclude } from '../../classes/EnabledInclude'
 import { TextInclude } from '../../classes/TextInclude'
 import type { AriaList } from '../../types/ariaTypes'
 import { ButtonInclude } from '../Button'
+import { CalendarBoardDayInclude } from '../CalendarBoardDay'
 import { CalendarBoardMonthInclude } from '../CalendarBoardMonth'
-import { CalendarBoardTimelineInclude } from '../CalendarBoardTimeline'
 import { CalendarBoardViewsInclude } from '../CalendarBoardViews'
+import { CalendarBoardWeekInclude } from '../CalendarBoardWeek'
 import {
   CalendarBoardYearInclude,
   type CalendarBoardYearMonthClickPayload
@@ -40,6 +41,8 @@ import type {
 export type CalendarBoardConstructors = {
   /** Toolbar navigation button include constructor / Конструктор кнопок навигации */
   button: typeof ButtonInclude
+  /** Embedded Day schedule view include constructor / Конструктор встроенного дневного вида */
+  day: typeof CalendarBoardDayInclude
   /** Enabled state helper constructor / Конструктор статуса активности */
   enabled: typeof EnabledInclude
   /** Embedded Month view include constructor / Конструктор встроенного вида месяца */
@@ -48,10 +51,10 @@ export type CalendarBoardConstructors = {
   state: typeof CalendarBoardState
   /** Text localization helper constructor / Конструктор локализации текста */
   text: typeof TextInclude
-  /** Embedded Day/Week timeline view include constructor / Конструктор встроенного вида расписания */
-  timeline: typeof CalendarBoardTimelineInclude
   /** View switcher CalendarBoardViews include constructor / Конструктор переключателя видов CalendarBoardViews */
   views: typeof CalendarBoardViewsInclude
+  /** Embedded Week schedule view include constructor / Конструктор встроенного недельного вида */
+  week: typeof CalendarBoardWeekInclude
   /** Embedded Year overview include constructor / Конструктор встроенного годового вида */
   year: typeof CalendarBoardYearInclude
 }
@@ -81,8 +84,17 @@ export class CalendarBoard extends DesignLogicAbstract<
         this.components
       ]
     },
+    day: {
+      item: CalendarBoardDayInclude,
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
     enabled: {
       item: EnabledInclude,
+      canCreate: () => Boolean(this.props.disabled || this.props.readonly),
       parameters: () => [this.props]
     },
     month: {
@@ -105,16 +117,17 @@ export class CalendarBoard extends DesignLogicAbstract<
       item: TextInclude,
       parameters: () => [this.props]
     },
-    timeline: {
-      item: CalendarBoardTimelineInclude,
+    views: {
+      item: CalendarBoardViewsInclude,
+      canCreate: () => !this.slots?.toolbarCenter && this.i('state').views.value.length > 1,
       parameters: () => [
         this.props,
         this.naming,
         this.components
       ]
     },
-    views: {
-      item: CalendarBoardViewsInclude,
+    week: {
+      item: CalendarBoardWeekInclude,
       parameters: () => [
         this.props,
         this.naming,
@@ -173,7 +186,7 @@ export class CalendarBoard extends DesignLogicAbstract<
     return {
       ...AriaStaticInclude.role('region'),
       ...AriaStaticInclude.label(this.i('text').calendar),
-      ...this.i('enabled').aria
+      ...this.callInstance('enabled', item => item.aria)
     }
   }
 
@@ -243,7 +256,7 @@ export class CalendarBoard extends DesignLogicAbstract<
    * @param value selected view value / выбранный режим
    */
   readonly onViewSelect = (value: CalendarBoardView): void => {
-    if (!this.i('enabled').isEnabled) {
+    if (!this.callInstance('enabled', item => item.isEnabled, true)) {
       return
     }
 
@@ -300,7 +313,7 @@ export class CalendarBoard extends DesignLogicAbstract<
     const state = this.i('state')
     state.setViewDate(payload.viewDate)
 
-    if (state.views.includes('month')) {
+    if (state.views.value.includes('month')) {
       state.setView('month')
     }
   }

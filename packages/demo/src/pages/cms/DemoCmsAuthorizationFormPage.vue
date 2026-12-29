@@ -64,6 +64,7 @@ const isClientMounted = useMountedRef()
 const remountKey = ref<number>(0)
 const isMounted = ref<boolean>(true)
 const activeLanguage = ref<DemoLanguage>('en')
+const passwordResetCount = ref<number>(0)
 const lastActionResult = ref<string>('none')
 const emulatorVersion = ref<number>(0)
 
@@ -101,6 +102,11 @@ const resetAllEmulators = (): void => {
 const handleRemount = (): void => {
   remountKey.value += 1
   lastActionResult.value = `Remounted form (#${remountKey.value})`
+}
+
+const handlePasswordResetEvent = (): void => {
+  passwordResetCount.value += 1
+  lastActionResult.value = `Event: password-reset (#${passwordResetCount.value})`
 }
 
 const handleCheckSession = async (): Promise<void> => {
@@ -144,7 +150,10 @@ onUnmounted(() => {
     <D1Section description="Interactive visual testing page for @dxtmisha/cms CmsAuthorizationForm with full ApiResponseEmulator scenarios">
       <D1Group label="Default Authorization Form">
         <DemoBox data-testid="cms-auth-demo-default">
-          <CmsAuthorizationForm :key="remountKey"/>
+          <CmsAuthorizationForm
+            :key="remountKey"
+            @password-reset="handlePasswordResetEvent"
+          />
         </DemoBox>
         <DemoFlex>
           <D1Button
@@ -172,6 +181,7 @@ onUnmounted(() => {
             @click="handleLogoutAll"
           />
         </DemoFlex>
+        <DemoValue label="Events (password-reset)" :value="passwordResetCount"/>
         <DemoValue label="Authenticated" :value="displayedAuthenticated"/>
         <DemoValue label="User" :value="displayedUser"/>
         <DemoValue label="Loading (auth / user)" :value="displayedLoading"/>

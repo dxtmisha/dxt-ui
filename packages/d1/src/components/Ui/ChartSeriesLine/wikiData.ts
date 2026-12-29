@@ -5,7 +5,8 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
-  { name: 'curve', type: 'string', option: ['smooth', 'linear'] },
+  { name: 'areaStyle', type: 'string', option: ['none', 'gradient', 'soft', 'tinted', 'filled'] },
+  { name: 'curve', type: 'string', option: ['smooth', 'linear', 'step', 'stepBefore', 'stepAfter'] },
   { name: 'data', type: 'ChartDataList' },
   { name: 'direction', type: 'string', option: ['x', 'y'] },
   { name: 'emptyHeight', type: 'number' },
@@ -14,7 +15,7 @@ const propsNames: StorybookProps = [
   { name: 'gridLines', type: 'ChartGridLineList' },
   { name: 'height', type: 'number' },
   { name: 'label', type: 'string' },
-  { name: 'labelVisibility', type: 'string', option: ['all', 'edge', 'start', 'end', 'none'] },
+  { name: 'labelVisibility', type: 'string', option: ['none', 'all', 'edge', 'start', 'end'] },
   { name: 'lineSize', type: 'string', option: ['sm', 'md', 'lg', 'xl'] },
   { name: 'lineStyle', type: 'string', option: ['solid', 'dashed', 'dotted'] },
   { name: 'maxX', type: 'number' },
@@ -28,14 +29,14 @@ const propsNames: StorybookProps = [
   { name: 'paddingY', type: 'number' },
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'paletteGradient', type: 'readonly [string, string]' },
-  { name: 'pointVisibility', type: 'string', option: ['all', 'edge', 'start', 'end', 'none'] },
+  { name: 'pointVisibility', type: 'string', option: ['none', 'all', 'edge', 'start', 'end'] },
   { name: 'resolution', type: 'number' },
-  { name: 'showArea', type: 'boolean' },
+  { name: 'showLine', type: 'boolean' },
   { name: 'stackedX', type: 'boolean' },
   { name: 'stackedY', type: 'boolean' },
   { name: 'tickCountX', type: 'number' },
   { name: 'tickCountY', type: 'number' },
-  { name: 'variant', type: 'string', option: ['default', 'muted', 'ghost', 'subtle', 'solid'] },
+  { name: 'tickRounding', type: 'number' },
   { name: 'width', type: 'number' }
   // :propsList [!] System label / Системная метка
 ]

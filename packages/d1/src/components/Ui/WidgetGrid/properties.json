@@ -1,0 +1,12 @@
+{
+  "main": "{d.widgetGrid}",
+  "gap": "{layout.gapX}",
+  "#placeholder": {
+    "border-radius": "{sys.rounded.md}",
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.overlay}"
+  },
+  "#widget": {
+    "border-radius": "{sys.rounded.md}"
+  }
+}

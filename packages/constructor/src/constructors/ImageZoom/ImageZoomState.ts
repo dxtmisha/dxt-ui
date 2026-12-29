@@ -65,6 +65,18 @@ export class ImageZoomState extends DesignLifecycleAbstract {
   }
 
   /**
+   * Checks whether the content is larger than the viewport and can be moved.
+   * With a minimum above 1 it is true at the minimum too.
+   *
+   * Проверяет, больше ли содержимое видимой области и можно ли его перемещать.
+   * При минимуме больше 1 это верно и на самом минимуме.
+   * @returns true if the content can be moved / true, если содержимое можно перемещать
+   */
+  isPannable(): boolean {
+    return this.scale.value - 1 > SCALE_TOLERANCE
+  }
+
+  /**
    * Checks whether the image is scaled above the minimum.
    *
    * Проверяет, увеличено ли изображение больше минимума.

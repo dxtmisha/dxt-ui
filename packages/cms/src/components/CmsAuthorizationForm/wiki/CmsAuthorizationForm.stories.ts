@@ -56,19 +56,22 @@ export const TestDefaultRender: Story = {
     const identifierInput = canvasElement.querySelector<HTMLInputElement>('input[name="identifier"]')
     const passwordInput = canvasElement.querySelector<HTMLInputElement>('input[name="password"]')
     const submitButton = canvas.getByRole('button', { name: translateEn['cms-auth-submit'] })
+    const forgotPasswordLink = canvas.getByRole('button', { name: translateEn['cms-auth-forgot_password'] })
 
     await expect(identifierInput).not.toBeNull()
     await expect(identifierInput?.type).toBe('text')
     await expect(identifierInput?.autocomplete).toBe('username')
-    await expect(identifierInput?.required).toBe(true)
+    await expect(identifierInput?.required).toBe(false)
 
     await expect(passwordInput).not.toBeNull()
     await expect(passwordInput?.type).toBe('password')
     await expect(passwordInput?.autocomplete).toBe('current-password')
-    await expect(passwordInput?.required).toBe(true)
+    await expect(passwordInput?.required).toBe(false)
 
     await expect(submitButton).toBeInTheDocument()
     await expect(submitButton.getAttribute('type')).toBe('submit')
+    await expect(forgotPasswordLink).toBeInTheDocument()
+    await expect(forgotPasswordLink.tagName).toBe('A')
     await expect(canvas.queryByRole('alert')).not.toBeInTheDocument()
   }
 }

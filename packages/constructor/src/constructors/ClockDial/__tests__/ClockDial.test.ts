@@ -74,7 +74,7 @@ describe('ClockDial (Full Component Integration)', () => {
     return { container, props, emitsSpy, logicInstance, exposed, unmount }
   }
 
-  it('supports clicking marks when initially unselected, then dragging on censor and cancelling on blur', async () => {
+  it('supports clicking marks without a pointer when unselected, then dragging on censor and cancelling on blur', async () => {
     const { container, emitsSpy, logicInstance, exposed } = mountClockDial({
       type: '12',
       min: 2,
@@ -82,7 +82,7 @@ describe('ClockDial (Full Component Integration)', () => {
     })
     await nextTick()
 
-    expect(container.querySelector('.d1-clockDial__censor')).toBeNull()
+    expect(container.querySelector('.d1-clockDial__censor')).not.toBeNull()
     expect(logicInstance.hasInstance('event')).toBe(false)
     expect(logicInstance.hasInstance('control')).toBe(false)
 
@@ -93,7 +93,7 @@ describe('ClockDial (Full Component Integration)', () => {
     expect(exposed.getValue()).toBeUndefined()
     expect(emitsSpy).not.toHaveBeenCalled()
 
-    // Clicking enabled mark (value 5) selects it and reveals censor + arrowSelect
+    // Clicking enabled mark (value 5) selects it and reveals arrowSelect
     const markFive = container.querySelector('[data-value="5"]') as HTMLSpanElement
     markFive.click()
     await nextTick()
@@ -138,6 +138,34 @@ describe('ClockDial (Full Component Integration)', () => {
     window.dispatchEvent(new Event('blur'))
     await nextTick()
     expect(emitsSpy).toHaveBeenCalledWith('change', expect.objectContaining({ value: 9 }), 9)
+  })
+
+  it('selects the pressed mark on an empty dial and picks it on release', async () => {
+    const { container, emitsSpy, exposed } = mountClockDial({ type: '24', min: 0, max: 23 })
+    await nextTick()
+
+    const nameElements = container.querySelectorAll<HTMLSpanElement>('.d1-clockDial__name')
+    nameElements.forEach((span, index) => {
+      span.getBoundingClientRect = () => ({
+        left: index * 50,
+        top: 100,
+        right: index * 50 + 30,
+        bottom: 130,
+        width: 30,
+        height: 30,
+        x: index * 50,
+        y: 100,
+        toJSON: () => {}
+      })
+    })
+
+    const censor = container.querySelector('.d1-clockDial__censor') as HTMLDivElement
+    censor.dispatchEvent(new MouseEvent('mousedown', { button: 0, clientX: 65, clientY: 115, bubbles: true }))
+    window.dispatchEvent(new MouseEvent('mouseup'))
+    await nextTick()
+
+    expect(exposed.getValue()).toBe(2)
+    expect(emitsSpy.mock.calls.filter(call => call[0] === 'pickLite')).toEqual([['pickLite', 2]])
   })
 
   it('supports keyboard navigation, respects IME composition, and updates classes reactively in 24h mode', async () => {

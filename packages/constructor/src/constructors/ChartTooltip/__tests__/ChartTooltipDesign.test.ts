@@ -24,7 +24,7 @@ describe('ChartTooltipDesign', () => {
       x: 40,
       y: 20,
       open: false,
-      items: [{ name: 's1', label: '100', variant: 'solid' }]
+      items: [{ name: 's1', label: '100' }]
     })
 
     const app = createApp(defineComponent({

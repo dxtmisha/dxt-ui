@@ -11,6 +11,10 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
+    &__content {
+      transition-timing-function: var(--d-sys-transitionFunction-standard);
+      transition-duration: var(--d-sys-transitionDuration-md-open);
+    }
   }
   // :style [!] System label / Системная метка
 

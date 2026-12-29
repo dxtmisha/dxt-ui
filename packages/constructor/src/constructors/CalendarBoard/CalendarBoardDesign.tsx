@@ -100,34 +100,34 @@ export class CalendarBoardDesign<
       return customNodes
     }
 
-    if (this.item.i('state').views.length <= 1) {
-      return []
-    }
-
-    return [
-      h(
-        'div',
-        { class: this.classes?.value.views },
-        this.item.i('views').render(
-          undefined,
-          {
-            'modelValue': this.item.i('state').getView(),
-            'views': this.props.views,
-            'showDay': this.props.showDay,
-            'showWeek': this.props.showWeek,
-            'showMonth': this.props.showMonth,
-            'showYear': this.props.showYear,
-            'disabled': this.props.disabled,
-            'readonly': this.props.readonly,
-            'textDay': this.props.textDay,
-            'textWeek': this.props.textWeek,
-            'textMonth': this.props.textMonth,
-            'textYear': this.props.textYear,
-            'onUpdate:modelValue': (value: CalendarBoardView) => this.item.onViewSelect(value)
-          }
+    return this.item.callInstance(
+      'views',
+      viewsInclude => [
+        h(
+          'div',
+          { class: this.classes?.value.views },
+          viewsInclude.render(
+            undefined,
+            {
+              'modelValue': this.item.i('state').getView(),
+              'views': this.props.views,
+              'showDay': this.props.showDay,
+              'showWeek': this.props.showWeek,
+              'showMonth': this.props.showMonth,
+              'showYear': this.props.showYear,
+              'disabled': this.props.disabled,
+              'readonly': this.props.readonly,
+              'textDay': this.props.textDay,
+              'textWeek': this.props.textWeek,
+              'textMonth': this.props.textMonth,
+              'textYear': this.props.textYear,
+              'onUpdate:modelValue': (value: CalendarBoardView) => this.item.onViewSelect(value)
+            }
+          )
         )
-      )
-    ]
+      ],
+      []
+    )
   }
 
   /**
@@ -232,35 +232,34 @@ export class CalendarBoardDesign<
     }
 
     if (view === 'week' || view === 'day') {
-      const timelineSlots = {
+      const scheduleSlots = {
         ...(this.slots?.event ? { event: this.slots.event } : {}),
         ...(this.slots?.timeLabel ? { timeLabel: this.slots.timeLabel } : {})
       }
+      const scheduleProps = {
+        viewDate,
+        events: this.props.events,
+        locale: this.props.locale,
+        firstDayOfWeek: this.props.firstDayOfWeek,
+        today: this.props.today,
+        startHour: this.props.startHour,
+        endHour: this.props.endHour,
+        showToday: this.props.showToday,
+        showNowIndicator: this.props.showNowIndicator,
+        highlightWeekends: this.props.highlightWeekends,
+        bordered: this.props.bordered,
+        disabled: this.props.disabled,
+        readonly: this.props.readonly,
+        isSkeleton: this.props.isSkeleton,
+        textAllDay: this.props.textAllDay,
+        onEventClick: this.item.onEventClick,
+        onDayClick: this.item.onDayClick,
+        onSlotClick: this.item.onSlotClick
+      }
 
-      return this.item.i('timeline').render(
-        timelineSlots,
-        {
-          viewDate,
-          days: view === 'day' ? 1 : 7,
-          events: this.props.events,
-          locale: this.props.locale,
-          firstDayOfWeek: this.props.firstDayOfWeek,
-          today: this.props.today,
-          startHour: this.props.startHour,
-          endHour: this.props.endHour,
-          showToday: this.props.showToday,
-          showNowIndicator: this.props.showNowIndicator,
-          highlightWeekends: this.props.highlightWeekends,
-          bordered: this.props.bordered,
-          disabled: this.props.disabled,
-          readonly: this.props.readonly,
-          isSkeleton: this.props.isSkeleton,
-          textAllDay: this.props.textAllDay,
-          onEventClick: this.item.onEventClick,
-          onDayClick: this.item.onDayClick,
-          onSlotClick: this.item.onSlotClick
-        }
-      )
+      return view === 'day'
+        ? this.item.i('day').render(scheduleSlots, scheduleProps)
+        : this.item.i('week').render(scheduleSlots, scheduleProps)
     }
 
     const monthSlots = {
@@ -360,8 +359,8 @@ export class CalendarBoardDesign<
     return h(
       'div',
       mergeProps(
-        this.getAttrs(),
         this.item.aria,
+        this.getAttrs(),
         {
           ref: this.element,
           class: this.classes?.value.main,

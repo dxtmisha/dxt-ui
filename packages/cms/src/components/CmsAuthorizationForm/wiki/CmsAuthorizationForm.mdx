@@ -19,8 +19,9 @@ All UI primitives are resolved dynamically by their registered names so host app
 - Renders exclusively via `CmsComponentOutlet` with zero direct UI library imports
 - Encapsulates reactive state, validation, error state, and submission inside `useCmsAuthForm`
 - Validates form fields with `checkValidity()` and moves focus to the first empty input via `toFocus()`
-- Displays localized error feedback using the registered `alert-error` component with `role="alert"` and `aria-live="polite"`
-- Prevents duplicate submissions while authentication is in progress by binding `loading` and `disabled` to the submit button
+- Displays localized error feedback using the registered `alert-error` component with `role="alert"`
+- Prevents duplicate submissions while authentication is in progress by binding `loading` to the submit button
+- Emits `password-reset` when the user clicks the localized password recovery link below the submit button
 - Clears the password input automatically after a successful sign-in response
 - Localizes all visible text across 16 languages through `useTranslateRef`
 
@@ -59,7 +60,14 @@ The component resolves the following entries from `ComponentStorage` through `Cm
 - `block` — Inner group wrapping the identifier and password input fields
 - `input` — Text (`identifier`, `autocomplete="username"`) and password (`password`, `autocomplete="current-password"`) inputs exposing `toFocus()`
 - `alert-error` — Error banner rendered when `authFormError` is `true` (configured with `palette: 'red'` in `cmsComponentAppearanceList.ts`)
-- `button` — Primary submit button bound to `loading` and `disabled` during request execution
+- `button` — Primary submit button bound to `loading` during request execution
+- `link` — Password recovery link below the submit button emitting `password-reset`
+
+## Events
+
+| Event | When it is emitted |
+|---|---|
+| `password-reset` | The user clicks the forgot-password link while no sign-in request is running |
 
 ## Localization
 
@@ -71,6 +79,7 @@ All user-visible strings are loaded reactively via `useTranslateRef` with an `as
 - `cms-auth-password` — Password input label
 - `cms-auth-submit` — Submit button label
 - `cms-auth-error` — Alert message shown after a failed sign-in attempt
+- `cms-auth-forgot_password` — Password recovery link label below the submit button
 
 ## Validation and Submission Flow
 

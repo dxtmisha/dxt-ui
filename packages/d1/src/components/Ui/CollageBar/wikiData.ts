@@ -18,6 +18,8 @@ const propsNames: StorybookProps = [
   { name: 'position', type: 'string', option: ['top', 'bottom', 'static'] },
   { name: 'selected', type: 'boolean' },
   { name: 'tag', type: 'string' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
+  { name: 'textAlign', type: 'string', option: ['left', 'center', 'right'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'value', type: 'EventClickValue[\'value\']' }
   // :propsList [!] System label / Системная метка

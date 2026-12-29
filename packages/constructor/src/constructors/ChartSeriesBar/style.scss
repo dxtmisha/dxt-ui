@@ -31,6 +31,18 @@
     @include ui.scale(#{ui.isDir()} 1);
   }
 
+  &__gradientStopStart {
+    @include ui.colorOpacity(1);
+    @include ui.color('init', null, false, 'stop-color');
+    stop-opacity: ui.v('??gradientStartOpacity');
+  }
+
+  &__gradientStopEnd {
+    @include ui.colorOpacity(1);
+    @include ui.color('init', null, false, 'stop-color');
+    stop-opacity: ui.v('??gradientEndOpacity');
+  }
+
   &__item {
     transition: fill ui.v('d.sys.transitionDuration.sm') ui.v('d.sys.transitionFunction.standard');
 

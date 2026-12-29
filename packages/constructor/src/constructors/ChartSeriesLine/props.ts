@@ -7,11 +7,11 @@ import type {
 /** ChartSeriesLine design token properties / Свойства дизайн-токенов ChartSeriesLine */
 type ChartSeriesLinePropsToken = {
   // :type [!] System label / Системная метка
-  variant?: 'default' | 'muted' | 'ghost' | 'subtle' | 'solid'
+  areaStyle?: 'none' | 'gradient' | 'soft' | 'tinted' | 'filled'
   lineSize?: 'sm' | 'md' | 'lg' | 'xl'
   lineStyle?: 'solid' | 'dashed' | 'dotted'
   mutedStroke?: boolean
-  curve?: 'smooth' | 'linear'
+  curve?: 'smooth' | 'linear' | 'step' | 'stepBefore' | 'stepAfter'
   // :type [!] System label / Системная метка
 }
 
@@ -27,8 +27,8 @@ export type ChartSeriesLinePropsBasic = ChartScalePropsInclude & {
   palette?: string
   /** Start and end palette names for gradient stroke / Названия начальной и конечной палитр градиента линии */
   paletteGradient?: readonly [string, string]
-  /** Render gradient area fill under the line / Отображать ли градиентную заливку под линией */
-  showArea?: boolean
+  /** Render the line stroke path / Отображать ли линию графика */
+  showLine?: boolean
   /** Point visibility mode / Режим отображения точек */
   pointVisibility?: ChartVisibilityMode
   /** Value label visibility mode / Режим отображения подписей значений */
@@ -56,12 +56,12 @@ export type ChartSeriesLineProps = ChartSeriesLinePropsBasic & ChartSeriesLinePr
 export const defaultsChartSeriesLine = {
   stackedX: undefined,
   stackedY: undefined,
-  showArea: true,
+  showLine: true,
   emptyHeight: 28,
   emptyInset: 12,
   ...{
     // :default [!] System label / Системная метка
-    variant: 'default',
+    areaStyle: 'gradient',
     lineSize: 'md',
     lineStyle: 'solid',
     curve: 'smooth'

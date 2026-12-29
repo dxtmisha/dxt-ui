@@ -51,6 +51,7 @@ export type TextIndex = 'actions'
   | 'navigation'
   | 'next'
   | 'nextMonth'
+  | 'noData'
   | 'noEvents'
   | 'notFound'
   | 'notifications'
@@ -82,6 +83,9 @@ export type TextIndex = 'actions'
   | 'today'
   | 'uploadSuccess'
   | 'week'
+  | 'widgetHint'
+  | 'widgetPosition'
+  | 'widgetResize'
   | 'year'
   | 'zoomArea'
   | 'zoomIn'
@@ -389,6 +393,12 @@ export type TextNextMonthPropsInclude = {
   textNextMonth?: TextValue
 }
 
+/** Interface for including no data text / Интерфейс для включения текста "нет данных" */
+export type TextNoDataPropsInclude = {
+  /** No data text / Текст "нет данных" */
+  textNoData?: TextValue
+}
+
 /** Interface for including no events text / Интерфейс для включения текста "нет событий" */
 export type TextNoEventsPropsInclude = {
   /** No events text / Текст "нет событий" */
@@ -575,6 +585,21 @@ export type TextWeekPropsInclude = {
   textWeek?: TextValue
 }
 
+export type TextWidgetHintPropsInclude = {
+  /** Instruction for moving a widget/ Инструкция по перемещению виджета */
+  textWidgetHint?: TextValue
+}
+
+export type TextWidgetPositionPropsInclude = {
+  /** Widget position message/ Сообщение о положении виджета */
+  textWidgetPosition?: TextValue
+}
+
+export type TextWidgetResizePropsInclude = {
+  /** Widget resize text/ Текст изменения размера виджета */
+  textWidgetResize?: TextValue
+}
+
 /** Interface for including year text/ Интерфейс для включения текста "год" */
 export type TextYearPropsInclude = {
   /** Year text/ Текст "год" */
@@ -655,6 +680,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextNavigationPropsInclude
   & TextNextPropsInclude
   & TextNextMonthPropsInclude
+  & TextNoDataPropsInclude
   & TextNoEventsPropsInclude
   & TextNotFoundPropsInclude
   & TextNotificationsPropsInclude
@@ -686,6 +712,9 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextTodayPropsInclude
   & TextUploadSuccessPropsInclude
   & TextWeekPropsInclude
+  & TextWidgetHintPropsInclude
+  & TextWidgetPositionPropsInclude
+  & TextWidgetResizePropsInclude
   & TextYearPropsInclude
   & TextZoomAreaPropsInclude
   & TextZoomInPropsInclude

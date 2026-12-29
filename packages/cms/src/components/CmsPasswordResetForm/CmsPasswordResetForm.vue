@@ -8,7 +8,9 @@ import { useCmsPasswordResetFormChannel } from '../../composables/useCmsPassword
 import { useCmsPasswordResetFormStep } from '../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStep'
 import { useCmsPasswordResetFormSubmit } from '../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormSubmit'
 import { useCmsPasswordResetFormValues } from '../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
+import { useCmsUser } from '../../composables/useCmsUser'
 
+import CmsAuthenticatedWarning from '../CmsAuthenticatedWarning/CmsAuthenticatedWarning.vue'
 import CmsComponentOutlet from '../CmsComponentOutlet.vue'
 import CmsPasswordResetFormStepConfirm from './subcomponents/CmsPasswordResetFormStepConfirm.vue'
 import CmsPasswordResetFormStepRequest from './subcomponents/CmsPasswordResetFormStepRequest.vue'
@@ -47,6 +49,7 @@ const translate = useTranslateRef([
 /** Initializes provide/inject state for the form and its steps / Инициализирует provide/inject-состояние формы и её шагов */
 useCmsPasswordResetForm()
 
+const { isUserAuthenticated } = useCmsUser()
 const { passwordResetLoading } = useCmsPasswordReset()
 const {
   passwordResetFormStep,
@@ -138,8 +141,12 @@ const sectionDescription = computed(() => {
 </script>
 
 <template>
+  <CmsAuthenticatedWarning
+    v-if="isUserAuthenticated"
+    class="cms-password-reset-form__warning"
+  />
   <CmsComponentOutlet
-    v-if="isPasswordResetFormChannelAvailable"
+    v-else-if="isPasswordResetFormChannelAvailable"
     name="form"
     class="cms-password-reset-form"
     @submit="onSubmit"

@@ -132,6 +132,7 @@ const onTrackClick = (name: string, ...args: unknown[]) => {
             />
             <D1AlertLink label="Router Object (Home)" :to="{ name: 'home' }" />
             <D1AlertLink label="Router String (/)" to="/" />
+            <D1AlertLink label="Router New Tab (target=_blank)" to="/" target="_blank" />
           </DemoFlex>
         </DemoBox>
       </D1Group>

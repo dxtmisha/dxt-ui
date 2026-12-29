@@ -1,4 +1,4 @@
-import { forEach, isArray, isNumber } from '@dxtmisha/functional-basic'
+import { forEach, isArray, isNumber, roundDecimal } from '@dxtmisha/functional-basic'
 
 import type {
   ChartAxisDirection,
@@ -117,6 +117,32 @@ export class ChartMath {
         y: point.y
       }
     }
+  }
+
+  /**
+   * Returns the maximum number of decimal fraction digits implied by a rounding step.
+   * Returns `undefined` when rounding is disabled (`step <= 0` or non-finite).
+   *
+   * Возвращает максимальное количество знаков после запятой для шага округления.
+   * Возвращает `undefined`, если округление отключено (`step <= 0` или неконечное значение).
+   * @param step rounding step / шаг округления
+   * @returns fraction digit count clamped to [0..15] or undefined / число знаков после запятой в [0..15] или undefined
+   */
+  static getFractionDigits(step: number): number | undefined {
+    if (!Number.isFinite(step) || step <= 0) {
+      return undefined
+    }
+
+    if (Number.isInteger(step)) {
+      return 0
+    }
+
+    const text = step.toString().toLowerCase()
+    const [mantissa = '', exponentPart] = text.split('e')
+    const fractionLength = mantissa.split('.')[1]?.length ?? 0
+    const exponent = exponentPart ? Number(exponentPart) : 0
+
+    return Math.min(15, Math.max(0, fractionLength - exponent))
   }
 
   /**
@@ -468,6 +494,31 @@ export class ChartMath {
         data
       }
     ]
+  }
+
+  /**
+   * Rounds a numeric value to the nearest multiple of `step` using IEEE-754 drift-free decimal rounding.
+   * Disables rounding when `step <= 0` or non-finite.
+   *
+   * Округляет числовое значение до ближайшего кратного `step` без погрешности IEEE-754.
+   * Отключает округление при `step <= 0` или неконечном значении.
+   * @param value numeric value to round / числовое значение для округления
+   * @param step rounding step (default 0.1) / шаг округления (по умолчанию 0.1)
+   * @returns rounded number / округлённое число
+   */
+  static roundByStep(
+    value: number,
+    step: number = 0.1
+  ): number {
+    if (!Number.isFinite(value)) {
+      return value
+    }
+
+    if (!Number.isFinite(step) || step <= 0) {
+      return value === 0 ? 0 : value
+    }
+
+    return roundDecimal(Math.round(value / step) * step, step)
   }
 
   /**

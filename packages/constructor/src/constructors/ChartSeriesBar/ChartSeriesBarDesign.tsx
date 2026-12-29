@@ -70,6 +70,45 @@ export class ChartSeriesBarDesign<
   }
 
   /**
+   * Renders SVG gradient definitions when gradient bar fill style is active.
+   *
+   * Рендерит SVG-определение градиента при активном градиентном стиле столбцов.
+   * @returns defs virtual nodes / виртуальные узлы defs
+   */
+  readonly renderDefs = (): VNode[] => {
+    const gradient = this.item.callInstance('gradient', item => item.isActive() ? item : undefined)
+
+    if (!gradient) {
+      return []
+    }
+
+    const isDirectionX = this.item.i('context').getDirection() === 'x'
+    const stopStartClass = isDirectionX
+      ? this.classes?.value.gradientStopStart
+      : this.classes?.value.gradientStopEnd
+    const stopEndClass = isDirectionX
+      ? this.classes?.value.gradientStopEnd
+      : this.classes?.value.gradientStopStart
+
+    return [
+      h('defs', {}, [
+        h(
+          'linearGradient',
+          {
+            id: gradient.barGradientId,
+            class: this.classes?.value.gradient,
+            gradientTransform: gradient.gradientTransform
+          },
+          [
+            h('stop', { class: stopStartClass, offset: '0%' }),
+            h('stop', { class: stopEndClass, offset: '100%' })
+          ]
+        )
+      ])
+    ]
+  }
+
+  /**
    * Renders SVG bars and optional connector ribbons.
    *
    * Рендерит SVG-столбцы и необязательные соединительные ленты.
@@ -84,28 +123,35 @@ export class ChartSeriesBarDesign<
     const styleY = this.naming.getStyle('y')
     const styleSize = this.naming.getStyle('size')
     const styleClip = this.naming.getStyle('clip')
+    const gradientId = this.item.callInstance('gradient', item => item.isActive() ? item.barGradientId : undefined)
+    const gradientFill = gradientId ? `url(#${gradientId})` : undefined
 
-    const children: VNode[] = bars.map(bar => h('rect', {
-      'key': bar.id,
-      'class': itemClass
-        ? {
-            [itemClass]: true,
-            [`${itemClass}--start`]: bar.isStart,
-            [`${itemClass}--end`]: bar.isEnd,
-            [`${itemClass}--minMax`]: bar.isMinMax,
-            [`${itemClass}--negative`]: bar.isNegative,
-            [`${itemClass}--focus`]: bar.isFocus
-          }
-        : undefined,
-      'data-chart-focus': bar.name,
-      'data-chart-value': String(bar.item.valueByAxis),
-      'style': {
-        [styleX]: bar.x,
-        [styleY]: bar.y,
-        [styleSize]: bar.size,
-        [styleClip]: `-${bar.clip}px`
-      }
-    }))
+    const children: VNode[] = [
+      ...this.renderDefs(),
+      ...bars.map(bar => h('rect', {
+        'key': bar.id,
+        'class': itemClass
+          ? {
+              [itemClass]: true,
+              [`${itemClass}--start`]: bar.isStart,
+              [`${itemClass}--end`]: bar.isEnd,
+              [`${itemClass}--minMax`]: bar.isMinMax,
+              [`${itemClass}--negative`]: bar.isNegative,
+              [`${itemClass}--focus`]: bar.isFocus
+            }
+          : undefined,
+        'data-chart-focus': bar.name,
+        'data-chart-value': String(bar.item.valueByAxis),
+        'fill': gradientFill,
+        'style': {
+          [styleX]: bar.x,
+          [styleY]: bar.y,
+          [styleSize]: bar.size,
+          [styleClip]: `-${bar.clip}px`,
+          ...(gradientFill ? { fill: gradientFill } : {})
+        }
+      }))
+    ]
 
     const connectors = this.item.callInstanceArray('connectors', item => item.items.value)
 
@@ -214,6 +260,9 @@ export class ChartSeriesBarDesign<
       ...{
         // :classes [!] System label / Системная метка
         svg: this.naming.getSubClass('svg'),
+        gradient: this.naming.getSubClass('gradient'),
+        gradientStopStart: this.naming.getSubClass('gradientStopStart'),
+        gradientStopEnd: this.naming.getSubClass('gradientStopEnd'),
         item: this.naming.getSubClass('item'),
         connectors: this.naming.getSubClass('connectors'),
         connector: this.naming.getSubClass('connector'),

@@ -40,14 +40,25 @@
     }
     
     &__dot {
-      @include ui.width(#{var(--d1-ref-spacing-2)});
-      @include ui.height(#{var(--d1-ref-spacing-2)});
+      @include ui.width(#{var(--d1-sys-spacing-xs)});
+      @include ui.height(#{var(--d1-sys-spacing-xs)});
       
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
     }
     
     &__time {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__description {
       font-family: var(--d1-sys-font-family-basic), sans-serif;
       @include ui.fontSize(#{var(--d1-sys-font-size-x)});
       font-weight: var(--d1-sys-font-weight-medium);
@@ -83,7 +94,14 @@
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
+      backdrop-filter: var(--d1-sys-blur-x);
+      
       & .d1-calendarEvent__time {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+      
+      & .d1-calendarEvent__description {
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
         @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       }
@@ -103,14 +121,21 @@
       
       @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
       @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
-      border-inline-start-width: var(--d1-ref-spacing-1);
+      border-inline-start-width: var(--d1-sys-spacing-x);
       border-inline-start-style: solid;
+      
+      backdrop-filter: var(--d1-sys-blur-x);
       
       & .d1-calendarEvent__label {
         font-weight: var(--d1-sys-font-weight-medium);
       }
       
       & .d1-calendarEvent__time {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+      
+      & .d1-calendarEvent__description {
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)}); @include ui.color('init');
         @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
       }
@@ -142,6 +167,11 @@
       }
       
       & .d1-calendarEvent__time {
+        @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)});
+      }
+      
+      & .d1-calendarEvent__description {
         @include ui.color(#{var(--d1-sys-palette-onPrimary)});
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)});
       }

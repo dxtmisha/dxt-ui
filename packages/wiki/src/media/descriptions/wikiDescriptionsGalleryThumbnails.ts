@@ -36,8 +36,10 @@ await expect(canvasElement.querySelector('[aria-current="true"]')).toHaveAttribu
   `,
   import: [
     'import { ref } from \'vue\'',
-    'import { image1, image2, phone1 } from \'@dxtmisha/wiki/media\'',
-    'import type { GalleryThumbnailsExpose, GalleryThumbnailsItem } from \'@dxtmisha/constructor/GalleryThumbnails\''
+    'import type { GalleryThumbnailsExpose, GalleryThumbnailsItem } from \'@dxtmisha/constructor/GalleryThumbnails\'',
+    'const image1 = \'https://picsum.photos/id/10/1600/1000\'',
+    'const image2 = \'https://picsum.photos/id/11/1600/1000\'',
+    'const phone1 = \'https://picsum.photos/id/29/900/1400\''
   ],
   stories: [
     {

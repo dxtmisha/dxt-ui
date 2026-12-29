@@ -12563,6 +12563,11 @@
         name: 'd1-calendarBoard',
         type: 'component',
       ),
+      'calendarBoardDay':(
+        index: 'calendarBoardDay',
+        name: 'd1-calendarBoardDay',
+        type: 'component',
+      ),
       'calendarBoardMonth':(
         index: 'calendarBoardMonth',
         name: 'd1-calendarBoardMonth',
@@ -12576,6 +12581,11 @@
       'calendarBoardViews':(
         index: 'calendarBoardViews',
         name: 'd1-calendarBoardViews',
+        type: 'component',
+      ),
+      'calendarBoardWeek':(
+        index: 'calendarBoardWeek',
+        name: 'd1-calendarBoardWeek',
         type: 'component',
       ),
       'calendarBoardYear':(
@@ -12658,6 +12668,16 @@
         name: 'd1-chartBarSimple',
         type: 'component',
       ),
+      'chartBulletSimple':(
+        index: 'chartBulletSimple',
+        name: 'd1-chartBulletSimple',
+        type: 'component',
+      ),
+      'chartFunnelSimple':(
+        index: 'chartFunnelSimple',
+        name: 'd1-chartFunnelSimple',
+        type: 'component',
+      ),
       'chartGrid':(
         index: 'chartGrid',
         name: 'd1-chartGrid',
@@ -12666,6 +12686,11 @@
       'chartLegend':(
         index: 'chartLegend',
         name: 'd1-chartLegend',
+        type: 'component',
+      ),
+      'chartPie':(
+        index: 'chartPie',
+        name: 'd1-chartPie',
         type: 'component',
       ),
       'chartReferenceLine':(
@@ -12681,6 +12706,21 @@
       'chartSeriesLine':(
         index: 'chartSeriesLine',
         name: 'd1-chartSeriesLine',
+        type: 'component',
+      ),
+      'chartSeriesScatter':(
+        index: 'chartSeriesScatter',
+        name: 'd1-chartSeriesScatter',
+        type: 'component',
+      ),
+      'chartSparkline':(
+        index: 'chartSparkline',
+        name: 'd1-chartSparkline',
+        type: 'component',
+      ),
+      'chartStackedSimple':(
+        index: 'chartStackedSimple',
+        name: 'd1-chartStackedSimple',
         type: 'component',
       ),
       'chartTooltip':(
@@ -13293,6 +13333,16 @@
         name: 'd1-tooltip',
         type: 'component',
       ),
+      'widget':(
+        index: 'widget',
+        name: 'd1-widget',
+        type: 'component',
+      ),
+      'widgetGrid':(
+        index: 'widgetGrid',
+        name: 'd1-widgetGrid',
+        type: 'component',
+      ),
       'window':(
         index: 'window',
         name: 'd1-window',
@@ -13666,6 +13716,11 @@
         name: 'd-calendarBoard',
         type: 'component',
       ),
+      'calendarBoardDay':(
+        index: 'calendarBoardDay',
+        name: 'd-calendarBoardDay',
+        type: 'component',
+      ),
       'calendarBoardMonth':(
         index: 'calendarBoardMonth',
         name: 'd-calendarBoardMonth',
@@ -13679,6 +13734,11 @@
       'calendarBoardViews':(
         index: 'calendarBoardViews',
         name: 'd-calendarBoardViews',
+        type: 'component',
+      ),
+      'calendarBoardWeek':(
+        index: 'calendarBoardWeek',
+        name: 'd-calendarBoardWeek',
         type: 'component',
       ),
       'calendarBoardYear':(
@@ -13761,6 +13821,16 @@
         name: 'd-chartBarSimple',
         type: 'component',
       ),
+      'chartBulletSimple':(
+        index: 'chartBulletSimple',
+        name: 'd-chartBulletSimple',
+        type: 'component',
+      ),
+      'chartFunnelSimple':(
+        index: 'chartFunnelSimple',
+        name: 'd-chartFunnelSimple',
+        type: 'component',
+      ),
       'chartGrid':(
         index: 'chartGrid',
         name: 'd-chartGrid',
@@ -13769,6 +13839,11 @@
       'chartLegend':(
         index: 'chartLegend',
         name: 'd-chartLegend',
+        type: 'component',
+      ),
+      'chartPie':(
+        index: 'chartPie',
+        name: 'd-chartPie',
         type: 'component',
       ),
       'chartReferenceLine':(
@@ -13784,6 +13859,21 @@
       'chartSeriesLine':(
         index: 'chartSeriesLine',
         name: 'd-chartSeriesLine',
+        type: 'component',
+      ),
+      'chartSeriesScatter':(
+        index: 'chartSeriesScatter',
+        name: 'd-chartSeriesScatter',
+        type: 'component',
+      ),
+      'chartSparkline':(
+        index: 'chartSparkline',
+        name: 'd-chartSparkline',
+        type: 'component',
+      ),
+      'chartStackedSimple':(
+        index: 'chartStackedSimple',
+        name: 'd-chartStackedSimple',
         type: 'component',
       ),
       'chartTooltip':(
@@ -14394,6 +14484,16 @@
       'tooltip':(
         index: 'tooltip',
         name: 'd-tooltip',
+        type: 'component',
+      ),
+      'widget':(
+        index: 'widget',
+        name: 'd-widget',
+        type: 'component',
+      ),
+      'widgetGrid':(
+        index: 'widgetGrid',
+        name: 'd-widgetGrid',
         type: 'component',
       ),
       'window':(

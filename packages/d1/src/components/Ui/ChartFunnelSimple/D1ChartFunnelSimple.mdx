@@ -1,0 +1,36 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChartFunnelSimple from './D1ChartFunnelSimple.stories'
+import {ChartFunnelSimpleWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChartFunnelSimple}/>
+<StorybookMain
+    name={ChartFunnelSimpleWikiStorybook.getName()}
+    description={ChartFunnelSimpleWikiStorybook.getDescription()}
+    story={ChartFunnelSimple.ChartFunnelSimple}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChartFunnelSimple'} type={'chartFunnelSimple'}/>
+
+<StorybookDescriptions componentName={'ChartFunnelSimple'} type={'alignment'}/>
+<Canvas of={ChartFunnelSimple.ChartFunnelSimpleAlignment}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

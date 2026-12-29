@@ -27,7 +27,7 @@ export class ChartSeriesLineLabels {
   readonly items = computed<ChartSeriesLineLabelItem[]>(() => {
     const visibilityMode = this.path().getLabelVisibility()
 
-    if (visibilityMode === 'none' || this.props.variant === 'subtle') {
+    if (visibilityMode === 'none') {
       return []
     }
 

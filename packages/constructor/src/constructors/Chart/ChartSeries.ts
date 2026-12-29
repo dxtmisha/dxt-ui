@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { computedByLanguage } from '@dxtmisha/functional'
-import { forEach, isString } from '@dxtmisha/functional-basic'
+import { forEach } from '@dxtmisha/functional-basic'
 
 import type { ChartScale } from '../../classes/Chart/ChartScale'
 import type {
@@ -41,14 +41,9 @@ export class ChartSeries {
       const defaultType: ChartSeriesType = this.props.type ?? 'line'
 
       return forEach(this.data().list.value, (series) => {
-        const variant = series.attrs && isString(series.attrs.variant)
-          ? series.attrs.variant
-          : undefined
-
         return {
           ...series,
           resolvedType: series.type ?? defaultType,
-          variant,
           coordinates: scale.toCoordinates(series.data)
         }
       })
@@ -62,7 +57,6 @@ export class ChartSeries {
       name: series.name,
       label: series.label ?? series.name,
       palette: series.palette,
-      variant: series.variant,
       type: series.resolvedType
     }))
   })

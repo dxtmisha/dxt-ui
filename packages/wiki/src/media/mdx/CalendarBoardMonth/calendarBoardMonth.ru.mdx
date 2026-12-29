@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `CalendarBoardMonth` отображает полноразмерную месячную сетку событий с локализованной строкой дней недели, сквозными многодневными полосами, строчными событиями и автоматическим попапом переполнения `+N more` на базе `Window`.
+
+Он переиспользует `CalendarWeekdays`, `CalendarGrid`, `CalendarDate` и `CalendarEvent`, упаковывая многодневные события в дорожки поверх строк недель и ограничивая число видимых строк через `maxVisibleEvents`.
+
+**Основные возможности:**
+
+- **Многодневные дорожки:** сквозные полосы событий через колонки недели со стыками `continuedStart`/`continuedEnd`
+- **Попап переполнения (`+N more`):** сворачивает лишние события свыше `maxVisibleEvents` в интерактивный попап `Window`
+- **Подсветка сегодня и выходных:** выделяет текущую дату (`showToday`), колонки выходных (`highlightWeekends`) и дни соседних месяцев (`showOutsideDays`, `fixedWeeks`)
+- **Слоты и события:** слоты `dayHeader`, `event`, `dayExtra`, `morePopover` и события `eventClick`, `dayClick`, `moreClick`
+
+**Типовые сценарии использования:**
+
+- Режим «Месяц» внутри `CalendarBoard`
+- Автономный календарь релизов, контента или расписания команды
+
+<Source
+    code={`
+<template>
+  <CalendarBoardMonth
+    view-date="2026-12-27"
+    :events="events"
+    :max-visible-events="3"
+    @event-click="onEventClick"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoardMonth объединяет 7-колоночную сетку месяца с упаковкой многодневных полос и попапами переполнения.

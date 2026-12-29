@@ -1,4 +1,20 @@
 import type { RouteLocationRaw } from 'vue-router'
+import type { ConstrHrefProps } from '@dxtmisha/functional'
+
+/**
+ * Supported link target attribute values / Поддерживаемые значения атрибута target для ссылок
+ */
+export type EventClickTarget = '_blank' | '_self' | '_parent' | '_top' | (string & {})
+
+/**
+ * Resolved link bindings returned by EventClickInclude / Вычисленные привязки ссылки из EventClickInclude
+ */
+export type EventClickHrefProps = ConstrHrefProps & {
+  /** Link target attribute / Атрибут target для ссылки */
+  target?: EventClickTarget
+  /** Link relationship attribute (automatically set to 'noopener noreferrer' for '_blank') / Атрибут rel ссылки */
+  rel?: string
+}
 
 /**
  * Value object for click events/ Объект значения для событий клика
@@ -49,6 +65,8 @@ export type EventClickProps = {
   to?: string | RouteLocationRaw
   /** Click event href/ Ссылка события клика */
   href?: string
+  /** Link target attribute (e.g. '_blank', '_self')/ Атрибут target для ссылки (например, '_blank', '_self') */
+  target?: EventClickTarget
   /** Click event value/ Значение события клика */
   value?: EventClickValue['value']
   /** Additional click event details/ Дополнительные детали события клика */

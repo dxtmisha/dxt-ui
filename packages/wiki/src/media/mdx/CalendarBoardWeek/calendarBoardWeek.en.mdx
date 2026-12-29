@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarBoardWeek` component renders a 7-day weekly hourly schedule (`days = 7`), inheriting the full timeline architecture of `CalendarBoardTimeline`.
+
+It aligns the 7 columns to `firstDayOfWeek`, displays multi-day spanning all-day events across the week strip, highlights weekends and today, and packs overlapping timed cards cleanly per day.
+
+**Key features:**
+
+- **7-Day Weekly Grid:** Aligns automatically to locale or explicit `firstDayOfWeek`
+- **Multi-Day All-Day Strip:** Displays multi-day banners spanning across week columns
+- **Overlap Layout & Now Line:** Packs concurrent meetings into side-by-side columns with a live current-time line
+- **Interactive Events & Slots:** Emits `eventClick`, `dayClick`, and `slotClick` and supports `dayHeader`, `event`, and `timeLabel` slots
+
+**Common use cases:**
+
+- Week view inside `CalendarBoard`
+- Standalone team or personal weekly planner
+
+<Source
+    code={`
+<template>
+  <CalendarBoardWeek
+    view-date="2026-12-27"
+    :start-hour="8"
+    :end-hour="18"
+    :events="events"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoardWeek delivers a complete 7-day weekly timeline with multi-day banners and overlap packing.

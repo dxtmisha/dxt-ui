@@ -22,9 +22,11 @@ import D1Button from '../../src/components/Ui/Button/D1ButtonAiWiki.vue'
 import D1ButtonGroup from '../../src/components/Ui/ButtonGroup/D1ButtonGroupAiWiki.vue'
 import D1Calendar from '../../src/components/Ui/Calendar/D1CalendarAiWiki.vue'
 import D1CalendarBoard from '../../src/components/Ui/CalendarBoard/D1CalendarBoardAiWiki.vue'
+import D1CalendarBoardDay from '../../src/components/Ui/CalendarBoardDay/D1CalendarBoardDayAiWiki.vue'
 import D1CalendarBoardMonth from '../../src/components/Ui/CalendarBoardMonth/D1CalendarBoardMonthAiWiki.vue'
 import D1CalendarBoardTimeline from '../../src/components/Ui/CalendarBoardTimeline/D1CalendarBoardTimelineAiWiki.vue'
 import D1CalendarBoardViews from '../../src/components/Ui/CalendarBoardViews/D1CalendarBoardViewsAiWiki.vue'
+import D1CalendarBoardWeek from '../../src/components/Ui/CalendarBoardWeek/D1CalendarBoardWeekAiWiki.vue'
 import D1CalendarBoardYear from '../../src/components/Ui/CalendarBoardYear/D1CalendarBoardYearAiWiki.vue'
 import D1CalendarEvent from '../../src/components/Ui/CalendarEvent/D1CalendarEventAiWiki.vue'
 import D1CalendarItem from '../../src/components/Ui/CalendarItem/D1CalendarItemAiWiki.vue'
@@ -41,11 +43,17 @@ import D1Cell from '../../src/components/Ui/Cell/D1CellAiWiki.vue'
 import D1Chart from '../../src/components/Ui/Chart/D1ChartAiWiki.vue'
 import D1ChartAxis from '../../src/components/Ui/ChartAxis/D1ChartAxisAiWiki.vue'
 import D1ChartBarSimple from '../../src/components/Ui/ChartBarSimple/D1ChartBarSimpleAiWiki.vue'
+import D1ChartBulletSimple from '../../src/components/Ui/ChartBulletSimple/D1ChartBulletSimpleAiWiki.vue'
+import D1ChartFunnelSimple from '../../src/components/Ui/ChartFunnelSimple/D1ChartFunnelSimpleAiWiki.vue'
 import D1ChartGrid from '../../src/components/Ui/ChartGrid/D1ChartGridAiWiki.vue'
 import D1ChartLegend from '../../src/components/Ui/ChartLegend/D1ChartLegendAiWiki.vue'
+import D1ChartPie from '../../src/components/Ui/ChartPie/D1ChartPieAiWiki.vue'
 import D1ChartReferenceLine from '../../src/components/Ui/ChartReferenceLine/D1ChartReferenceLineAiWiki.vue'
 import D1ChartSeriesBar from '../../src/components/Ui/ChartSeriesBar/D1ChartSeriesBarAiWiki.vue'
 import D1ChartSeriesLine from '../../src/components/Ui/ChartSeriesLine/D1ChartSeriesLineAiWiki.vue'
+import D1ChartSeriesScatter from '../../src/components/Ui/ChartSeriesScatter/D1ChartSeriesScatterAiWiki.vue'
+import D1ChartSparkline from '../../src/components/Ui/ChartSparkline/D1ChartSparklineAiWiki.vue'
+import D1ChartStackedSimple from '../../src/components/Ui/ChartStackedSimple/D1ChartStackedSimpleAiWiki.vue'
 import D1ChartTooltip from '../../src/components/Ui/ChartTooltip/D1ChartTooltipAiWiki.vue'
 import D1Checkbox from '../../src/components/Ui/Checkbox/D1CheckboxAiWiki.vue'
 import D1Chip from '../../src/components/Ui/Chip/D1ChipAiWiki.vue'
@@ -168,6 +176,8 @@ import D1Textarea from '../../src/components/Ui/Textarea/D1TextareaAiWiki.vue'
 import D1TextareaAutosize from '../../src/components/Ui/TextareaAutosize/D1TextareaAutosizeAiWiki.vue'
 import D1TimePicker from '../../src/components/Ui/TimePicker/D1TimePickerAiWiki.vue'
 import D1Tooltip from '../../src/components/Ui/Tooltip/D1TooltipAiWiki.vue'
+import D1Widget from '../../src/components/Ui/Widget/D1WidgetAiWiki.vue'
+import D1WidgetGrid from '../../src/components/Ui/WidgetGrid/D1WidgetGridAiWiki.vue'
 import D1Window from '../../src/components/Ui/Window/D1WindowAiWiki.vue'
 
 export const aiList: any[] = [
@@ -192,9 +202,11 @@ export const aiList: any[] = [
   D1ButtonGroup,
   D1Calendar,
   D1CalendarBoard,
+  D1CalendarBoardDay,
   D1CalendarBoardMonth,
   D1CalendarBoardTimeline,
   D1CalendarBoardViews,
+  D1CalendarBoardWeek,
   D1CalendarBoardYear,
   D1CalendarEvent,
   D1CalendarItem,
@@ -211,11 +223,17 @@ export const aiList: any[] = [
   D1Chart,
   D1ChartAxis,
   D1ChartBarSimple,
+  D1ChartBulletSimple,
+  D1ChartFunnelSimple,
   D1ChartGrid,
   D1ChartLegend,
+  D1ChartPie,
   D1ChartReferenceLine,
   D1ChartSeriesBar,
   D1ChartSeriesLine,
+  D1ChartSeriesScatter,
+  D1ChartSparkline,
+  D1ChartStackedSimple,
   D1ChartTooltip,
   D1Checkbox,
   D1Chip,
@@ -338,5 +356,7 @@ export const aiList: any[] = [
   D1TextareaAutosize,
   D1TimePicker,
   D1Tooltip,
+  D1Widget,
+  D1WidgetGrid,
   D1Window
 ]

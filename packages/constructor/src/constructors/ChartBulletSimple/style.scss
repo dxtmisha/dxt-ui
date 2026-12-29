@@ -1,0 +1,110 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartBulletSimple {
+  position: relative;
+  @include ui.flexStretchY;
+  width: 100%;
+  gap: ui.v('??itemsGap');
+
+  &__item {
+    @include ui.flexStretchY;
+    width: 100%;
+  }
+
+  &__header {
+    @include ui.flexBetween;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  &__label {
+    @include ui.flexDynamicText;
+    @include ui.truncate;
+  }
+
+  &__values {
+    @include ui.flexInlineX;
+    align-items: baseline;
+    flex-shrink: 0;
+  }
+
+  &__value {
+    white-space: nowrap;
+  }
+
+  &__targetValue {
+    display: ui.v('??targetLabelDisplay', inline);
+    white-space: nowrap;
+  }
+
+  &__track {
+    position: relative;
+    @include ui.flex;
+    align-items: center;
+    width: 100%;
+    height: ui.v('??trackHeight', 20px);
+  }
+
+  &__range {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: ui.v('??sys.rangeWidth', 0%);
+    opacity: ui.v('??sys.rangeOpacity', 0.1);
+    pointer-events: none;
+  }
+
+  &__bar {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: ui.v('??sys.size', 0%);
+    height: ui.v('??barHeight', 10px);
+    @include ui.forcedColorsFill(Highlight);
+  }
+
+  &__target {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    inset-inline-start: ui.v('??sys.target', 0%);
+    width: ui.v('??targetWidth', 2px);
+    height: ui.v('??targetHeight', 100%);
+    transform: translate(calc(-50% * #{ui.isDir()}), -50%);
+    pointer-events: none;
+    @include ui.forcedColorsFill(CanvasText);
+  }
+
+  &__empty {
+    position: relative;
+    @include ui.flexCenter;
+    width: 100%;
+    min-height: calc(#{ui.v('??trackHeight', 20px)} * 1.75);
+  }
+
+  &__emptyTrack {
+    position: relative;
+    width: 100%;
+    height: ui.v('??trackHeight', 20px);
+    pointer-events: none;
+    @include ui.forcedColorsFill(GrayText);
+  }
+
+  &__emptyTarget {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 72%;
+    width: ui.v('??targetWidth', 2px);
+    pointer-events: none;
+  }
+
+  &__emptyLabel {
+    position: absolute;
+    z-index: 2;
+    max-width: 100%;
+    @include ui.truncate;
+    @include ui.textSelectNone;
+    @include ui.forcedColorsSurface;
+  }
+}

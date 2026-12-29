@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'Invalid email, username, or password',
   'cms-auth-error_blocked': 'Your account is blocked or inactive. Contact an administrator',
   'cms-auth-already_authenticated': 'You are already signed in',
+  'cms-auth-forgot_password': 'Forgot password?',
 
   'cms-password_reset-title': 'Reset password',
   'cms-password_reset-description_request': 'Choose a delivery channel to receive a password reset link or code',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'Failed to send password reset instructions. Please try again',
   'cms-password_reset-error_resend_locked': 'You can send again in [time]',
   'cms-password_reset-error_verify': 'Invalid or expired reset token or verification code',
-  'cms-password_reset-error_confirm': 'Failed to reset password. Check your password and try again'
+  'cms-password_reset-error_confirm': 'Failed to reset password. Check your password and try again',
+
+  'cms-theme-aria': 'Theme',
+  'cms-theme-auto': 'Auto',
+  'cms-theme-light': 'Light',
+  'cms-theme-dark': 'Dark'
 }

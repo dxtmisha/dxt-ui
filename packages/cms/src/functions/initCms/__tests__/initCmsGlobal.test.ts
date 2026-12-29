@@ -13,6 +13,7 @@ describe('initCmsGlobal', () => {
 
     initCmsGlobal()
 
+    expect(GlobalServer.get<boolean>(CmsGlobalKey.passwordReset)).toBe(true)
     expect(GlobalServer.get<boolean>(CmsGlobalKey.passwordResetEmail)).toBe(true)
     expect(GlobalServer.get<boolean>(CmsGlobalKey.passwordResetSms)).toBe(false)
   })

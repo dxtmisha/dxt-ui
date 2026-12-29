@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type {
   ChartAxisDirection,
+  ChartBarStyle,
   ChartDataList,
   ChartSeriesList,
   ChartVisibilityMode
@@ -34,8 +35,10 @@ const contextSeries: ChartSeriesList = [
   { name: 'bar-b', label: 'Bar B', type: 'bar', palette: 'teal', data: [{ x: 1, y: 45 }, { x: 2, y: 60 }, { x: 3, y: 35 }] }
 ]
 
+const barStyleOptions: readonly ChartBarStyle[] = ['filled', 'tinted', 'gradient']
+
 const direction = ref<ChartAxisDirection>('x')
-const variant = ref<'solid' | 'subtle'>('solid')
+const barStyle = ref<ChartBarStyle>('filled')
 const showConnectors = ref<boolean>(false)
 const floating = ref<boolean>(false)
 const labelVisibility = ref<ChartVisibilityMode>('all')
@@ -43,15 +46,20 @@ const isMounted = ref<boolean>(true)
 
 const activeState = computed(() => ({
   direction: direction.value,
-  variant: variant.value,
+  barStyle: barStyle.value,
   showConnectors: showConnectors.value,
   floating: floating.value,
   labelVisibility: labelVisibility.value
 }))
 
+const cycleBarStyle = (): void => {
+  const nextIndex = (barStyleOptions.indexOf(barStyle.value) + 1) % barStyleOptions.length
+  barStyle.value = barStyleOptions[nextIndex]
+}
+
 const resetInteractive = (): void => {
   direction.value = 'x'
-  variant.value = 'solid'
+  barStyle.value = 'filled'
   showConnectors.value = false
   floating.value = false
   labelVisibility.value = 'all'
@@ -61,14 +69,14 @@ const resetInteractive = (): void => {
 <template>
   <D1Page label="ChartSeriesBar">
     <D1Section description="SVG bar and column chart series with vertical/horizontal orientation, negative/range values, connectors, floating insets, and labels">
-      <D1Group label="Direction & Variants">
+      <D1Group label="Direction & Bar Styles">
         <D1Grid>
           <D1GridItem base="12" md="4">
             <DemoBox class="demo-chart-bar-page__canvas">
-              <span class="demo-chart-bar-page__label d1-font--labelSmall">solid (direction: x)</span>
+              <span class="demo-chart-bar-page__label d1-font--labelSmall">filled (direction: x)</span>
               <div class="demo-chart-bar-page__plot">
                 <D1ChartSeriesBar
-                  data-testid="demo-bar-solid"
+                  data-testid="demo-bar-filled"
                   :width="280"
                   :height="180"
                   :min-x="0"
@@ -82,11 +90,11 @@ const resetInteractive = (): void => {
           </D1GridItem>
           <D1GridItem base="12" md="4">
             <DemoBox class="demo-chart-bar-page__canvas">
-              <span class="demo-chart-bar-page__label d1-font--labelSmall">subtle</span>
+              <span class="demo-chart-bar-page__label d1-font--labelSmall">tinted</span>
               <div class="demo-chart-bar-page__plot">
                 <D1ChartSeriesBar
-                  data-testid="demo-bar-subtle"
-                  variant="subtle"
+                  data-testid="demo-bar-tinted"
+                  bar-style="tinted"
                   :width="280"
                   :height="180"
                   :min-x="0"
@@ -100,11 +108,12 @@ const resetInteractive = (): void => {
           </D1GridItem>
           <D1GridItem base="12" md="4">
             <DemoBox class="demo-chart-bar-page__canvas">
-              <span class="demo-chart-bar-page__label d1-font--labelSmall">direction: y</span>
+              <span class="demo-chart-bar-page__label d1-font--labelSmall">gradient (direction: y)</span>
               <div class="demo-chart-bar-page__plot">
                 <D1ChartSeriesBar
                   data-testid="demo-bar-y"
                   direction="y"
+                  bar-style="gradient"
                   :width="280"
                   :height="180"
                   :min-x="0"
@@ -198,12 +207,12 @@ const resetInteractive = (): void => {
             @click="direction = 'y'"
           />
           <D1Button
-            data-testid="btn-bar-toggle-variant"
+            data-testid="btn-bar-toggle-style"
             size="sm"
-            :primary="variant === 'subtle'"
-            :outline="variant !== 'subtle'"
-            :label="`variant: ${variant}`"
-            @click="variant = variant === 'solid' ? 'subtle' : 'solid'"
+            :primary="barStyle !== 'filled'"
+            :outline="barStyle === 'filled'"
+            :label="`barStyle: ${barStyle}`"
+            @click="cycleBarStyle"
           />
           <D1Button
             data-testid="btn-bar-toggle-connectors"
@@ -242,7 +251,7 @@ const resetInteractive = (): void => {
             <D1ChartSeriesBar
               data-testid="demo-bar-interactive"
               :direction="direction"
-              :variant="variant"
+              :bar-style="barStyle"
               :show-connectors="showConnectors"
               :floating="floating"
               :label-visibility="labelVisibility"

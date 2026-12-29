@@ -12,12 +12,25 @@ import { wikiChartInclude } from './wikiChartInclude'
  * Объект wikiChartSeriesLine содержит описание свойств для компонента ChartSeriesLine
  */
 export const wikiChartSeriesLine: StorybookArgsToList = {
+  'chartSeriesLine.areaStyle': {
+    type: StorybookControl.select,
+    options: {
+      category: StorybookCategory.style,
+      type: 'string',
+      options: ['none', 'gradient', 'soft', 'tinted', 'filled'],
+      description: {
+        en: 'Area fill style rendered beneath the line',
+        ru: 'Стиль заливки области под линией'
+      }
+    },
+    hide: true
+  },
   'chartSeriesLine.curve': {
     type: StorybookControl.select,
     options: {
       category: StorybookCategory.style,
       type: 'string',
-      options: ['smooth', 'linear'],
+      options: ['smooth', 'linear', 'step', 'stepBefore', 'stepAfter'],
       description: {
         en: 'Curve interpolation mode for the line series',
         ru: 'Режим интерполяции кривой для линейной серии'
@@ -99,13 +112,13 @@ export const wikiChartSeriesLine: StorybookArgsToList = {
   },
   'chartSeriesLine.pointVisibility': wikiChartInclude.pointVisibility,
   'chartSeriesLine.resolution': wikiChartInclude.resolution,
-  'chartSeriesLine.showArea': {
+  'chartSeriesLine.showLine': {
     type: StorybookControl.boolean,
     options: {
       category: StorybookCategory.style,
       description: {
-        en: 'Renders gradient area fill under the line',
-        ru: 'Отображает градиентную заливку под линией'
+        en: 'Renders the SVG line stroke path',
+        ru: 'Отображает SVG-линию графика'
       }
     },
     hide: true

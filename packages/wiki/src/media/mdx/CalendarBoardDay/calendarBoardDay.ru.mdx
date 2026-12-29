@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `CalendarBoardDay` отображает почасовое расписание одного дня (`days = 1`), напрямую наследуя архитектуру `CalendarBoardTimeline`.
+
+Он выводит заголовок дня, полосу событий на весь день, прокручиваемую почасовую сетку, карточки пересекающихся событий и линию текущего времени.
+
+**Основные возможности:**
+
+- **Дневное расписание:** по умолчанию отображает 1 колонку дня для `viewDate`
+- **Общий движок таймлайна:** наследует полосу `allDay`, раскладку пересечений, `startHour`/`endHour` и `showNowIndicator` от `CalendarBoardTimeline`
+- **Интерактивность и слоты:** события `eventClick`, `dayClick`, `slotClick` и слоты `dayHeader`, `event`, `timeLabel`
+
+**Типовые сценарии использования:**
+
+- Режим «День» внутри `CalendarBoard`
+- Автономное расписание дня или колонка бронирования ресурса
+
+<Source
+    code={`
+<template>
+  <CalendarBoardDay
+    view-date="2026-12-27"
+    :start-hour="8"
+    :end-hour="18"
+    :events="events"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoardDay предоставляет готовое почасовое расписание одного дня для автономного или встроенного использования.

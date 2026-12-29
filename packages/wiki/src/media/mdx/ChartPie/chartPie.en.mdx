@@ -1,0 +1,37 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartPie` component displays proportional part-to-whole data as a solid pie chart or a ring-shaped donut chart with an interactive center summary and synchronized legend.
+
+It supports keyboard and pointer navigation across slices, locale-aware number formatting, adaptive layout switching, empty state visualization, and zero-duplication skeleton loading.
+
+**Key features:**
+
+- **Pie & Donut Modes:** Toggle `donut` and adjust cutout ratio via `innerRadius` and slice spacing via `padAngle`
+- **Live Center Summary:** Displays total sum (or custom `centerValue` / `centerLabel`) and updates dynamically to the active hovered/focused slice, or accepts a `#center` slot
+- **Synchronized Legend & Selection:** Built-in clickable legend (`legendPosition`: `right` | `bottom`) emitting `select`, with `#legend` slot support
+- **Adaptive, Empty & Skeleton States:** Responsive `adaptive` / `container` stacking, dashed empty ring with localized `textNoData`, and `isSkeleton` support
+
+**Common use cases:**
+
+- Market share, traffic channel, and budget distribution breakdowns
+- Donut KPI summaries showing totals with interactive segment drill-down
+
+<Source
+    code={`
+<template>
+  <ChartPie
+    aria-label="Traffic breakdown"
+    donut
+    center-label="Sessions"
+    :data="[
+      { label: 'Organic', value: 520 },
+      { label: 'Paid', value: 310 },
+      { label: 'Direct', value: 170 }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartPie combines accessible SVG arc geometry, synchronized legend interaction, and built-in empty/skeleton states for proportional dashboards.

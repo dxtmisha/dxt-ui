@@ -1,8 +1,7 @@
 import { createApp, defineComponent, h, nextTick, reactive, ref } from 'vue'
 
 import { ClockDialDesign } from '../../ClockDial/ClockDialDesign'
-import { ClockInput } from '../../ClockInput/__tests__/ClockInputComponent'
-import { ClockPeriodDesign } from '../../ClockPeriod/ClockPeriodDesign'
+import { ClockInput, ClockPeriod } from '../../ClockInput/__tests__/ClockInputComponent'
 import { TimePickerDesign } from '../TimePickerDesign'
 import type { TimePickerProps } from '../props'
 import type { TimePickerExpose } from '../types'
@@ -20,22 +19,6 @@ export const ClockDial = defineComponent({
   emits: ['update:value', 'update:modelValue', 'input', 'inputLite', 'change', 'changeLite', 'pick', 'pickLite'],
   setup(props, { emit }) {
     const design = new ClockDialDesign('d.clockDial', props as never, { emits: emit as never })
-
-    return design.render()
-  }
-})
-
-/** Real ClockPeriod / Настоящий ClockPeriod */
-const ClockPeriod = defineComponent({
-  props: {
-    modelValue: { type: String, default: undefined },
-    orientation: { type: String, default: 'vertical' },
-    disabled: { type: Boolean, default: false },
-    readonly: { type: Boolean, default: false }
-  },
-  emits: ['update:value', 'update:modelValue', 'click', 'clickLite'],
-  setup(props, { emit }) {
-    const design = new ClockPeriodDesign('d.clockPeriod', props as never, { emits: emit as never })
 
     return design.render()
   }

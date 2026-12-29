@@ -4,17 +4,21 @@ import { ComponentStorage } from '@dxtmisha/functional'
 import { GlobalServer, Translate } from '@dxtmisha/functional-basic'
 
 import { CmsApiPath } from '../../../classes/CmsApiPath'
+import { CmsIcon } from '../../../classes/CmsIcon'
 import { initCms } from '../initCms'
+import { CMS_GLOBAL_DEFAULTS } from '../initCmsGlobal'
 
 import { CmsGlobalKey } from '../../../types/cmsInitTypes'
 
 describe('initCms', () => {
   beforeEach(() => {
     CmsApiPath.reset()
+    CmsIcon.reset()
   })
 
   afterEach(() => {
     CmsApiPath.reset()
+    CmsIcon.reset()
     vi.restoreAllMocks()
   })
 
@@ -30,8 +34,7 @@ describe('initCms', () => {
     expect(addSyncByFileSpy).toHaveBeenCalledTimes(1)
     expect(addSyncByLocationSpy).toHaveBeenCalledTimes(1)
     expect(globalAddSpy).toHaveBeenCalledWith({
-      [CmsGlobalKey.passwordResetEmail]: true,
-      [CmsGlobalKey.passwordResetSms]: false
+      ...CMS_GLOBAL_DEFAULTS
     })
   })
 
@@ -64,6 +67,9 @@ describe('initCms', () => {
           component: CustomButton
         }
       ],
+      icons: {
+        'theme-light': 'wb_sunny'
+      },
       translateFiles: customTranslateFiles,
       translateLocations: customTranslateLocations,
       global: {
@@ -78,8 +84,9 @@ describe('initCms', () => {
     expect(addSyncByLocationSpy).toHaveBeenLastCalledWith(customTranslateLocations)
     expect(CmsApiPath.getBasePath()).toBe('/custom/cms')
     expect(CmsApiPath.getUrl('auth:login')).toBe('/custom/cms/sign-in')
+    expect(CmsIcon.get('theme-light')).toBe('wb_sunny')
     expect(globalAddSpy).toHaveBeenCalledWith({
-      [CmsGlobalKey.passwordResetEmail]: true,
+      ...CMS_GLOBAL_DEFAULTS,
       [CmsGlobalKey.passwordResetSms]: true
     })
   })

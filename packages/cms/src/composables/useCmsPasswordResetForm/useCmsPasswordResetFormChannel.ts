@@ -1,8 +1,9 @@
 import { ref, type Ref } from 'vue'
 import { executeUseProvide } from '@dxtmisha/functional'
-import { GlobalServer, isArray } from '@dxtmisha/functional-basic'
+import { getSelectedByList, GlobalServer } from '@dxtmisha/functional-basic'
 
 import { CMS_GLOBAL_DEFAULTS } from '../../functions/initCms/initCmsGlobal'
+import { useCmsPasswordReset } from '../useCmsPasswordReset'
 
 import { CmsGlobalKey } from '../../types/cmsInitTypes'
 import { CmsPasswordResetChannel } from '../../types/cmsPasswordResetTypes'
@@ -28,10 +29,14 @@ export interface UseCmsPasswordResetFormChannelReturn {
  * @returns Enabled delivery channels / Список доступных каналов доставки
  */
 function resolveAvailableChannels(): CmsPasswordResetChannel[] {
-  const isEmailEnabled = GlobalServer.get<boolean>(CmsGlobalKey.passwordResetEmail)
-    ?? CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetEmail]
-  const isSmsEnabled = GlobalServer.get<boolean>(CmsGlobalKey.passwordResetSms)
-    ?? CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetSms]
+  const isPasswordResetEnabled = GlobalServer.get(CmsGlobalKey.passwordReset, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordReset])
+
+  if (!isPasswordResetEnabled) {
+    return []
+  }
+
+  const isEmailEnabled = GlobalServer.get(CmsGlobalKey.passwordResetEmail, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetEmail])
+  const isSmsEnabled = GlobalServer.get(CmsGlobalKey.passwordResetSms, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.passwordResetSms])
 
   const channels: CmsPasswordResetChannel[] = []
 
@@ -46,29 +51,9 @@ function resolveAvailableChannels(): CmsPasswordResetChannel[] {
   return channels
 }
 
-/**
- * Checks whether the provided value is among the enabled password reset channels.
- *
- * Проверяет, входит ли переданное значение в список доступных каналов сброса пароля.
- * @param value Raw selection value / Исходное выбранное значение
- * @param availableChannels Enabled delivery channels / Доступные каналы доставки
- * @returns Narrowed channel value or undefined / Суженное значение канала или undefined
- */
-function resolveChannel(
-  value: unknown,
-  availableChannels: readonly CmsPasswordResetChannel[]
-): CmsPasswordResetChannel | undefined {
-  const candidate = isArray(value) ? value[0] : value
-
-  if (availableChannels.includes(candidate as CmsPasswordResetChannel)) {
-    return candidate as CmsPasswordResetChannel
-  }
-
-  return undefined
-}
-
 /** Internal provide/inject singleton for password reset channel selection / Внутренний provide/inject-синглтон выбора канала сброса пароля */
 const useCmsPasswordResetFormChannelItem = /* #__PURE__ */ executeUseProvide((): UseCmsPasswordResetFormChannelReturn => {
+  const { passwordResetLoading } = useCmsPasswordReset()
   const availableChannels = resolveAvailableChannels()
 
   /** Selected delivery channel / Выбранный канал доставки */
@@ -81,7 +66,11 @@ const useCmsPasswordResetFormChannelItem = /* #__PURE__ */ executeUseProvide(():
    * @param value Raw selection value from `segment-control` / Исходное значение выбора из `segment-control`
    */
   const updateChannel = (value: unknown): void => {
-    const nextChannel = resolveChannel(value, availableChannels)
+    if (passwordResetLoading.value) {
+      return
+    }
+
+    const nextChannel = getSelectedByList(value, availableChannels)
 
     if (nextChannel && nextChannel !== channel.value) {
       channel.value = nextChannel

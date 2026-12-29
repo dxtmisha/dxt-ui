@@ -78,6 +78,9 @@ export type CarouselPropsBasic<
     /** Autoplay movement direction / Направление движения автовоспроизведения */
     autoplayDirection?: CarouselAutoplayDirection
 
+    /** Starts autoplay only while pointer hovers the carousel / Запускает автовоспроизведение только при наведении указателя на карусель */
+    autoplayOnHover?: boolean
+
     /** Pauses autoplay while pointer hovers the carousel / Ставит автовоспроизведение на паузу при наведении указателя */
     pauseOnHover?: boolean
 

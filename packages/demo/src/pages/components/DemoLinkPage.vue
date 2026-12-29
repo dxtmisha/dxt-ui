@@ -121,6 +121,8 @@ const inspectExpose = (): void => {
         <DemoBox>
           <DemoFlex>
             <D1Link label="Anchor Link" href="#demo-basic"/>
+            <D1Link label="External New Tab (target=_blank)" href="https://example.com" target="_blank"/>
+            <D1Link label="Router New Tab (to + target=_blank)" to="/" target="_blank"/>
             <D1Link label="Action Link (role button)"/>
             <D1Link :label="0" href="#zero" :value="0" :index="0"/>
             <D1Link :label="-3.14" href="#negative"/>

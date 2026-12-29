@@ -12,9 +12,10 @@ import {
 } from '@dxtmisha/constructor/CalendarBoard'
 
 import { D1Button } from '../Button'
+import { D1CalendarBoardDay } from '../CalendarBoardDay'
 import { D1CalendarBoardMonth } from '../CalendarBoardMonth'
-import { D1CalendarBoardTimeline } from '../CalendarBoardTimeline'
 import { D1CalendarBoardViews } from '../CalendarBoardViews'
+import { D1CalendarBoardWeek } from '../CalendarBoardWeek'
 import { D1CalendarBoardYear } from '../CalendarBoardYear'
 
 import { defaults, type CalendarBoardProps, propsValues } from './props'
@@ -53,9 +54,10 @@ const design = new CalendarBoardDesign(
     styles: stylesToken,
     components: {
       button: D1Button,
+      calendarBoardDay: D1CalendarBoardDay,
       calendarBoardMonth: D1CalendarBoardMonth,
-      calendarBoardTimeline: D1CalendarBoardTimeline,
       calendarBoardViews: D1CalendarBoardViews,
+      calendarBoardWeek: D1CalendarBoardWeek,
       calendarBoardYear: D1CalendarBoardYear
     },
     compMod: {

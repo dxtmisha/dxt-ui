@@ -11,22 +11,28 @@ export type ChartVisibilityAxis = 'all' | 'x' | 'y' | 'none'
 export type ChartVisibilityMode = 'all' | 'edge' | 'start' | 'end' | 'none'
 
 /** Curve interpolation mode for line chart series / Режим интерполяции кривой линейной серии графика */
-export type ChartLineCurve = 'smooth' | 'linear'
+export type ChartLineCurve = 'smooth' | 'linear' | 'step' | 'stepBefore' | 'stepAfter'
 
 /** Line stroke pattern for chart grids, line series, and reference lines / Стиль начертания линий для сетки, линейных серий и опорных линий */
 export type ChartLineStyle = 'solid' | 'dashed' | 'dotted'
 
 /** Supported chart series types / Поддерживаемые типы серий графика */
-export type ChartSeriesType = 'bar' | 'line' | 'reference'
+export type ChartSeriesType = 'bar' | 'line' | 'reference' | 'scatter'
 
-/** Visual variants for line chart series / Визуальные варианты линейной серии графика */
-export type ChartLineVariant = 'default' | 'muted' | 'ghost' | 'subtle' | 'solid'
+/** Area fill style for line chart series / Стиль заливки области линейной серии графика */
+export type ChartAreaStyle = 'none' | 'gradient' | 'soft' | 'tinted' | 'filled'
 
 /** Stroke width presets for line chart series / Пресеты толщины линии для линейной серии графика */
 export type ChartLineSize = 'sm' | 'md' | 'lg' | 'xl'
 
-/** Visual variants for bar chart series / Визуальные варианты столбчатой серии графика */
-export type ChartBarVariant = 'solid' | 'subtle'
+/** Fill style for bar chart series / Стиль заливки столбчатой серии графика */
+export type ChartBarStyle = 'filled' | 'tinted' | 'gradient'
+
+/** Marker fill style for scatter chart series / Стиль заливки маркеров точечной серии графика */
+export type ChartScatterPointStyle = 'filled' | 'tinted' | 'outlined'
+
+/** Marker geometric shape for scatter chart series / Геометрическая форма маркеров точечной серии графика */
+export type ChartScatterPointShape = 'circle' | 'square' | 'diamond' | 'triangle'
 
 /** Single numeric value or [minimum, maximum] range tuple / Одиночное числовое значение или диапазон [минимум, максимум] */
 export type ChartValue = number | readonly [number, number]
@@ -39,6 +45,8 @@ export type ChartDataPoint = {
   x: ChartValue
   /** Y-axis value or range tuple / Значение или диапазон по оси Y */
   y: ChartValue
+  /** Optional relative bubble size weight (used by ChartSeriesScatter) / Необязательный вес размера пузырька (используется ChartSeriesScatter) */
+  size?: number
   /** Explicit visibility flag for the point label / Явный флаг видимости подписи точки */
   showLabel?: boolean
 }
@@ -196,8 +204,6 @@ export type ChartCoordinateList<T extends ChartCoordinateInput = ChartCoordinate
 export type ChartSeriesCoordinates<T extends ChartCoordinateInput = ChartCoordinateInput> = ChartSeriesItem & {
   /** Resolved series type / Определённый тип серии */
   resolvedType: ChartSeriesType
-  /** Variant string extracted from series attrs / Вариант отображения из attrs серии */
-  variant?: string
   /** Transformed coordinate points / Преобразованные точки координат */
   coordinates: ChartCoordinateList<T>
 }
@@ -244,8 +250,6 @@ export type ChartTooltipItem = {
   seriesLabel?: string
   /** Design-system palette name / Название палитры дизайн-системы */
   palette?: string
-  /** Series visual variant name / Название визуального варианта серии */
-  variant?: string
 }
 
 /** Single entry rendered inside ChartLegend / Один элемент, отображаемый внутри ChartLegend */
@@ -256,8 +260,6 @@ export type ChartLegendItem = {
   label: string
   /** Design-system palette name / Название палитры дизайн-системы */
   palette?: string
-  /** Series visual variant name / Название визуального варианта серии */
-  variant?: string
   /** Resolved series type / Определённый тип серии */
   type?: ChartSeriesType
 }
@@ -308,6 +310,8 @@ export type ChartScalePropsInclude = ChartSizePropsInclude & {
   tickCountX?: number
   /** Number of auto-generated ticks along the Y axis / Количество автоматических делений по оси Y */
   tickCountY?: number
+  /** Rounding step for formatted axis tick values (default 0.1; 0 disables rounding) / Шаг округления отформатированных подписей делений оси (по умолчанию 0.1; 0 отключает округление) */
+  tickRounding?: number
   /** Cumulative stacking mode along the X axis / Накопительный режим суммирования по оси X */
   stackedX?: boolean
   /** Cumulative stacking mode along the Y axis / Накопительный режим суммирования по оси Y */
@@ -376,6 +380,8 @@ export type ChartContext = {
   getTickListX(): ChartTickItem[]
   /** Auto-generated Y-axis ticks / Автоматически сгенерированные деления оси Y */
   getTickListY(): ChartTickItem[]
+  /** Rounding step for formatted axis tick values / Шаг округления отформатированных подписей делений оси */
+  getTickRounding(): number
   /** Default point visibility mode / Режим отображения точек по умолчанию */
   getPointVisibility(): ChartVisibilityMode | undefined
   /** Default label visibility mode / Режим отображения подписей по умолчанию */

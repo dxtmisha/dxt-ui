@@ -13,7 +13,8 @@ import {
 import {
   CMS_EMULATOR_EXPIRES_AT,
   createCmsError,
-  createCmsSuccess
+  createCmsSuccess,
+  createCmsSuccessData
 } from '../fixtures/cmsEmulatorFixtures'
 
 /** Minimum accepted SMS verification code length / Минимальная допустимая длина SMS-кода подтверждения */
@@ -51,7 +52,7 @@ export const apiCmsAuthPasswordResetVerifyEmulator: ApiResponseEmulatorItem = {
           return createCmsError('invalidResetToken', 'Password reset token or code is invalid or expired.')
         }
 
-        return createCmsSuccess<CmsPasswordResetVerifyData>({
+        return createCmsSuccessData<CmsPasswordResetVerifyData>({
           valid: true,
           channel: CmsPasswordResetChannel.email,
           expiresAt: CMS_EMULATOR_EXPIRES_AT
@@ -65,18 +66,18 @@ export const apiCmsAuthPasswordResetVerifyEmulator: ApiResponseEmulatorItem = {
         return createCmsError('invalidResetToken', 'Password reset token or code is invalid or expired.')
       }
 
-      return createCmsSuccess<CmsPasswordResetVerifyData>({
+      return createCmsSuccessData<CmsPasswordResetVerifyData>({
         valid: true,
         channel: CmsPasswordResetChannel.sms,
         expiresAt: CMS_EMULATOR_EXPIRES_AT
       })
     },
-    emailValid: createCmsSuccess<CmsPasswordResetVerifyData>({
+    emailValid: createCmsSuccessData<CmsPasswordResetVerifyData>({
       valid: true,
       channel: CmsPasswordResetChannel.email,
       expiresAt: CMS_EMULATOR_EXPIRES_AT
     }),
-    smsValid: createCmsSuccess<CmsPasswordResetVerifyData>({
+    smsValid: createCmsSuccessData<CmsPasswordResetVerifyData>({
       valid: true,
       channel: CmsPasswordResetChannel.sms,
       expiresAt: CMS_EMULATOR_EXPIRES_AT

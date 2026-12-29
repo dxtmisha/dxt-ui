@@ -11,6 +11,7 @@ import type { EventClickProps } from '../../types/eventClickTypes'
 type CollageBarPropsToken = {
   // :type [!] System label / Системная метка
   selected?: boolean
+  textAlign?: 'left' | 'center' | 'right'
   position?: 'top' | 'bottom' | 'static'
   // :type [!] System label / Системная метка
 }
@@ -57,6 +58,7 @@ export const defaultsCollageBar = {
   tag: 'figcaption',
   ...{
     // :default [!] System label / Системная метка
+    textAlign: 'left',
     position: 'static'
     // :default [!] System label / Системная метка
   }

@@ -46,6 +46,15 @@
     display: flex;
     // The captions under the fields must not move the period switch down
     align-items: flex-start;
+    // A centred column item is as wide as its content unless it is limited
+    max-width: 100%;
+    // In a narrow picker the period goes under the fields before they get too small
+    flex-wrap: wrap;
+  }
+
+  &__clockInput {
+    // Lets the fields shrink in a narrow picker instead of overflowing it
+    min-width: 0;
   }
 
   &__period {

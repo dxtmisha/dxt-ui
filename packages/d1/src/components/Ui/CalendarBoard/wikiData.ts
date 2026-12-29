@@ -6,6 +6,7 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'bordered', type: 'boolean' },
+  { name: 'dayAttrs', type: 'ConstrBind<CalendarBoardDayProps>' },
   { name: 'disabled', type: 'boolean' },
   { name: 'endHour', type: 'number' },
   { name: 'events', type: 'readonly CalendarBoardEventInput[]' },
@@ -14,6 +15,7 @@ const propsNames: StorybookProps = [
   { name: 'highlightWeekends', type: 'boolean' },
   { name: 'iconNext', type: 'IconValue' },
   { name: 'iconPrevious', type: 'IconValue' },
+  { name: 'iconToday', type: 'IconValue' },
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'locale', type: 'string' },
   { name: 'maxVisibleEvents', type: 'number' },
@@ -21,10 +23,13 @@ const propsNames: StorybookProps = [
   { name: 'navigationButtonAttrs', type: 'Partial<ButtonProps>' },
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'readonly', type: 'boolean' },
-  { name: 'segmentControlAttrs', type: 'ConstrBind<SegmentControlProps>' },
+  { name: 'showDay', type: 'boolean' },
+  { name: 'showMonth', type: 'boolean' },
   { name: 'showNowIndicator', type: 'boolean' },
   { name: 'showOutsideDays', type: 'boolean' },
   { name: 'showToday', type: 'boolean' },
+  { name: 'showWeek', type: 'boolean' },
+  { name: 'showYear', type: 'boolean' },
   { name: 'startHour', type: 'number' },
   { name: 'textAllDay', type: 'TextValue' },
   { name: 'textDay', type: 'TextValue' },
@@ -36,11 +41,12 @@ const propsNames: StorybookProps = [
   { name: 'textToday', type: 'TextValue' },
   { name: 'textWeek', type: 'TextValue' },
   { name: 'textYear', type: 'TextValue' },
-  { name: 'timelineAttrs', type: 'ConstrBind<CalendarBoardTimelineProps>' },
   { name: 'today', type: 'NumberOrStringOrDate' },
   { name: 'view', type: 'string', option: ['day', 'week', 'month', 'year'] },
   { name: 'viewDate', type: 'NumberOrStringOrDate' },
   { name: 'views', type: 'readonly CalendarBoardView[]' },
+  { name: 'viewsAttrs', type: 'ConstrBind<CalendarBoardViewsProps>' },
+  { name: 'weekAttrs', type: 'ConstrBind<CalendarBoardWeekProps>' },
   { name: 'yearAttrs', type: 'ConstrBind<CalendarBoardYearProps>' }
   // :propsList [!] System label / Системная метка
 ]
@@ -52,6 +58,7 @@ const slotsNames: StorybookSlots = [
   { name: 'event', description: `Customizes event pill/card rendering across Month, Week, and Day views / Кастомизирует рендеринг события`, properties: [{ name: 'props', type: '(CalendarBoardMonthEventSlot | CalendarBoardTimelineEventSlot) | undefined' }] },
   { name: 'morePopover', description: `Customizes Month overflow popover / Кастомизирует попап «+N ещё»`, properties: [{ name: 'props', type: '(CalendarBoardMonthMorePopoverSlot) | undefined' }] },
   { name: 'timeLabel', description: `Customizes timeline hour labels / Кастомизирует подписи часов в расписании`, properties: [{ name: 'props', type: '(CalendarBoardTimelineTimeLabelSlot) | undefined' }] },
+  { name: 'toolbarCenter', description: `Custom center toolbar slot overriding the default CalendarBoardViews switcher / Слот центра тулбара, заменяющий CalendarBoardViews`, properties: [{ name: 'props', type: '(CalendarBoardToolbarSlot) | undefined' }] },
   { name: 'toolbarEnd', description: `Extra content at the end of the toolbar (e.g. search or filter) / Доп. контент в конце тулбара`, properties: [{ name: 'props', type: '(CalendarBoardToolbarSlot) | undefined' }] },
   { name: 'toolbarStart', description: `Extra content at the start of the toolbar (e.g. add button) / Доп. контент в начале тулбара`, properties: [{ name: 'props', type: '(CalendarBoardToolbarSlot) | undefined' }] }
   // :slotsList [!] System label / Системная метка

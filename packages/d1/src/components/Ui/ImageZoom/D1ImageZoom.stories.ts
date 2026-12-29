@@ -5,8 +5,8 @@ import { ImageZoomWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
 import { ref } from 'vue'
-import { image1 } from '@dxtmisha/wiki/media'
 import type { ImageZoomDetail, ImageZoomExpose } from '@dxtmisha/constructor/ImageZoom'
+const image1 = 'https://picsum.photos/id/10/1600/1000'
 import { expect, within, userEvent, waitFor, fireEvent } from 'storybook/test'
 // :story-import [!] System label / Системная метка
 

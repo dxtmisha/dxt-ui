@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `CalendarBoardMonth` component renders a full-size monthly event grid with localized weekday headers, spanning multi-day event tracks, single-day timed pills, and an automatic `+N more` overflow popover built on `Window`.
+
+It reuses `CalendarWeekdays`, `CalendarGrid`, `CalendarDate`, and `CalendarEvent` while packing multi-day events greedily across week rows and capping visible lanes via `maxVisibleEvents`.
+
+**Key features:**
+
+- **Multi-Day Spanning Lanes:** Renders continuous multi-day banners across week columns with `continuedStart`/`continuedEnd` edges
+- **Overflow Popover (`+N more`):** Collapses extra events beyond `maxVisibleEvents` into an interactive `Window` popover
+- **Today & Weekend Highlights:** Highlights the current date (`showToday`), weekend columns (`highlightWeekends`), and optional adjacent-month days (`showOutsideDays`, `fixedWeeks`)
+- **Custom Slots & Events:** Supports `dayHeader`, `event`, `dayExtra`, and `morePopover` slots plus `eventClick`, `dayClick`, and `moreClick` events
+
+**Common use cases:**
+
+- Month view inside `CalendarBoard`
+- Standalone editorial, release, or team schedule month board
+
+<Source
+    code={`
+<template>
+  <CalendarBoardMonth
+    view-date="2026-12-27"
+    :events="events"
+    :max-visible-events="3"
+    @event-click="onEventClick"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> CalendarBoardMonth combines a clean 7-column month grid with greedy multi-day lane packing and accessible overflow popovers.

@@ -2,21 +2,50 @@ import type { ComponentStorageList } from '@dxtmisha/functional'
 import type { TranslateDataFile } from '@dxtmisha/functional-basic'
 
 import type { CmsApiPathList } from './cmsApiPathTypes'
+import type { CmsIconList } from './cmsIconTypes'
 
 /** GlobalServer keys for `@dxtmisha/cms` configuration / Ключи GlobalServer для конфигурации `@dxtmisha/cms` */
 export enum CmsGlobalKey {
+  /** Active design system prefix (default: `'d1'`) / Префикс активной дизайн-системы (по умолчанию: `'d1'`) */
+  design = 'cmsDesign',
+  /** Top title text displayed on CMS auth pages (default: `'CMS'`) / Верхний заголовок на страницах авторизации CMS (по умолчанию: `'CMS'`) */
+  title = 'cmsTitle',
+  /** Bottom footer text displayed on CMS auth pages / Нижний текст на страницах авторизации CMS */
+  footer = 'cmsFooter',
+  /** Background image URL for the authorization page / Ссылка на фоновую картинку для страницы авторизации */
+  authorizationBackground = 'cmsAuthorizationBackground',
+  /** Whether password reset is available / Доступно ли восстановление пароля */
+  passwordReset = 'cmsPasswordReset',
   /** Whether password reset via email is available / Доступно ли восстановление пароля через email */
   passwordResetEmail = 'cmsPasswordResetEmail',
   /** Whether password reset via SMS is available / Доступно ли восстановление пароля через SMS */
-  passwordResetSms = 'cmsPasswordResetSms'
+  passwordResetSms = 'cmsPasswordResetSms',
+  /** Whether the theme switcher is displayed / Отображается ли переключатель темы */
+  themeSwitch = 'cmsThemeSwitch',
+  /** Explicit CSS class name for dark theme overriding `${design}-dark` / Явное имя CSS-класса тёмной темы вместо `${design}-dark` */
+  themeDarkClass = 'cmsThemeDarkClass'
 }
 
 /** Global configuration values stored in `GlobalServer` / Глобальные значения конфигурации, сохраняемые в `GlobalServer` */
 export interface CmsGlobalOptions {
+  /** Active design system prefix (default: `'d1'`) / Префикс активной дизайн-системы (по умолчанию: `'d1'`) */
+  [CmsGlobalKey.design]?: string
+  /** Top title text displayed on CMS auth pages (default: `'CMS'`) / Верхний заголовок на страницах авторизации CMS (по умолчанию: `'CMS'`) */
+  [CmsGlobalKey.title]?: string
+  /** Bottom footer text displayed on CMS auth pages / Нижний текст на страницах авторизации CMS */
+  [CmsGlobalKey.footer]?: string
+  /** Background image URL for the authorization page / Ссылка на фоновую картинку для страницы авторизации */
+  [CmsGlobalKey.authorizationBackground]?: string
+  /** Whether password reset is available (default: `true`) / Доступно ли восстановление пароля (по умолчанию: `true`) */
+  [CmsGlobalKey.passwordReset]?: boolean
   /** Whether password reset via email is available (default: `true`) / Доступно ли восстановление пароля через email (по умолчанию: `true`) */
   [CmsGlobalKey.passwordResetEmail]?: boolean
   /** Whether password reset via SMS is available (default: `false`) / Доступно ли восстановление пароля через SMS (по умолчанию: `false`) */
   [CmsGlobalKey.passwordResetSms]?: boolean
+  /** Whether the theme switcher is displayed (default: `true`) / Отображается ли переключатель темы (по умолчанию: `true`) */
+  [CmsGlobalKey.themeSwitch]?: boolean
+  /** Explicit CSS class name for dark theme overriding `${design}-dark` / Явное имя CSS-класса тёмной темы вместо `${design}-dark` */
+  [CmsGlobalKey.themeDarkClass]?: string
   /** Additional custom global properties / Дополнительные пользовательские глобальные свойства */
   [key: string]: unknown
 }
@@ -29,6 +58,8 @@ export interface CmsInitOptions {
   apiPathList?: Readonly<CmsApiPathList>
   /** Custom UI components registered after default `cmsComponentList` / Пользовательские UI-компоненты, регистрируемые после `cmsComponentList` */
   components?: ComponentStorageList
+  /** Custom logical icon overrides applied to `CmsIcon` / Пользовательские переопределения логических иконок для `CmsIcon` */
+  icons?: Readonly<CmsIconList>
   /** Additional lazy translation file loaders registered after default `translateList` / Дополнительные ленивые загрузчики файлов перевода, регистрируемые после `translateList` */
   translateFiles?: TranslateDataFile
   /** Additional synchronous translation dictionaries by location registered after default English dictionary / Дополнительные синхронные словари переводов по локалям, регистрируемые после английского словаря по умолчанию */

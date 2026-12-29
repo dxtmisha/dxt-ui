@@ -30,6 +30,9 @@ export class ClockInputState extends DesignLifecycleAbstract {
   /** Edited unit, when the view property is not set / Редактируемая единица, если свойство view не задано */
   protected readonly internalView = ref<TimePickerView>('hour')
 
+  /** Period chosen before an hour exists / Период, выбранный до появления часа */
+  protected readonly emptyPeriod = ref<ClockPeriodType>()
+
   /** Last reported correctness of the typed text / Последняя сообщённая корректность текста */
   protected isCorrectReported: boolean = true
 
@@ -50,9 +53,11 @@ export class ClockInputState extends DesignLifecycleAbstract {
     this.draft.value = this.toDraft(this.props.modelValue ?? this.props.value)
   }
 
-  /** Edited unit / Редактируемая единица */
+  /** Edited unit, minutes while the seconds are hidden / Редактируемая единица, минуты, пока секунды скрыты */
   get view(): TimePickerView {
-    return this.props.view ?? this.internalView.value
+    const view = this.props.view ?? this.internalView.value
+
+    return view === 'second' && !this.props.showSeconds ? 'minute' : view
   }
 
   /** Active period of the 12-hour format / Активный период 12-часового формата */
@@ -61,6 +66,10 @@ export class ClockInputState extends DesignLifecycleAbstract {
 
     if (hour !== undefined) {
       return TimePickerValue.toPeriod(hour)
+    }
+
+    if (this.emptyPeriod.value) {
+      return this.emptyPeriod.value
     }
 
     if (this.props.period) {
@@ -120,11 +129,61 @@ export class ClockInputState extends DesignLifecycleAbstract {
         () => this.toKey(this.props.modelValue ?? this.props.value),
         () => this.apply(this.props.modelValue ?? this.props.value)
       ),
+      // A new period property replaces the choice made on the switch
+      watch(
+        () => this.props.period,
+        () => {
+          this.emptyPeriod.value = undefined
+        }
+      ),
       watch(
         () => this.props.mode,
         () => this.resetText()
       )
     )
+  }
+
+  /**
+   * Sets several units at once, for example from a pasted time.
+   *
+   * Задаёт сразу несколько единиц, например из вставленного времени.
+   * @param parts time parts, hours in the 24-hour scale / части времени, часы в 24-часовой шкале
+   */
+  setParts(parts: TimePickerParts): void {
+    if (this.isLocked()) {
+      return
+    }
+
+    const { second, ...rest } = parts
+
+    this.resetText()
+    this.update({
+      ...this.draft.value,
+      ...rest,
+      ...(this.props.showSeconds ? { second } : {})
+    })
+  }
+
+  /**
+   * Switches the period keeping the 12-hour value.
+   *
+   * Меняет период, сохраняя 12-часовое значение.
+   * @param period am or pm / am или pm
+   */
+  setPeriod(period?: ClockPeriodType): void {
+    if (this.isLocked() || !period || period === this.period) {
+      return
+    }
+
+    this.emptyPeriod.value = period
+    const hour = this.draft.value.hour
+
+    if (hour !== undefined) {
+      this.update({
+        ...this.draft.value,
+        hour: TimePickerValue.toHour24(TimePickerValue.toHour12(hour), period)
+      })
+    }
   }
 
   /**
@@ -191,6 +250,7 @@ export class ClockInputState extends DesignLifecycleAbstract {
    */
   reset(): void {
     this.draft.value = this.toDraft(this.props.modelValue ?? this.props.value)
+    this.emptyPeriod.value = undefined
     this.resetText()
   }
 
@@ -260,6 +320,7 @@ export class ClockInputState extends DesignLifecycleAbstract {
 
     if (changed.length > 0) {
       this.draft.value = draft
+      this.emptyPeriod.value = undefined
       changed.forEach(view => this.dropText(view))
       this.reportCorrectness()
     }

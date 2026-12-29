@@ -11,6 +11,8 @@ import {
   type ClockInputSlots
 } from '@dxtmisha/constructor/ClockInput'
 
+import { D1ClockPeriod } from '../ClockPeriod'
+
 import { defaults, type ClockInputProps, propsValues } from './props'
 import './styleToken.scss'
 
@@ -45,7 +47,10 @@ const design = new ClockInputDesign(
   {
     emits,
     classes: classesToken,
-    styles: stylesToken
+    styles: stylesToken,
+    components: {
+      clockPeriod: D1ClockPeriod
+    }
   }
 )
 

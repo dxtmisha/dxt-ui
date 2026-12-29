@@ -92,7 +92,14 @@ ComponentStorage.addList(cmsComponentList)
 
 ---
 
-#### 3. Localization & UI Text (`useTranslateRef`)
+#### 3. Logical Icon Registry (`CmsIcon` & `cmsIconList`)
+
+- **No Hardcoded Icon Names in Components**: Never hardcode icon names (e.g., `'light_mode'`, `'dark_mode'`) directly inside `@dxtmisha/cms` components. Register logical icon mappings in `src/media/icons/cmsIconList.ts` and resolve them via `CmsIcon.get('<name>')`.
+- **Overriding Icons**: Applications can override any CMS icon via `initCms({ icons: { ... } })`, `initCmsIcons({ ... })`, or `CmsIcon.set(...)` / `CmsIcon.setList(...)`.
+
+---
+
+#### 4. Localization & UI Text (`useTranslateRef`)
 
 - **All UI Texts via `useTranslateRef`**: Every user-visible string in `@dxtmisha/cms` components (headings, descriptions, field labels, button labels, error messages, empty states, ARIA attributes, and defaults) **MUST** be resolved reactively through `useTranslateRef` (or its shorthand `t`) from `@dxtmisha/functional`.
 - **No Hardcoded Copy**: Do not hardcode user-visible strings directly in templates, props defaults, or script logic.
@@ -102,7 +109,7 @@ ComponentStorage.addList(cmsComponentList)
 
 ---
 
-#### 4. Import Grouping & Ordering
+#### 5. Import Grouping & Ordering
 
 In `@dxtmisha/cms` components and TypeScript files, organize `import` statements into four distinct groups separated by a single blank line (omitting empty groups), preferably sorted alphabetically within each group:
 

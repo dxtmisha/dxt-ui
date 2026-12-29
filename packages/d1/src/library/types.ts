@@ -22,9 +22,11 @@ import _D1Button from '../components/Ui/Button/D1Button.vue'
 import _D1ButtonGroup from '../components/Ui/ButtonGroup/D1ButtonGroup.vue'
 import _D1Calendar from '../components/Ui/Calendar/D1Calendar.vue'
 import _D1CalendarBoard from '../components/Ui/CalendarBoard/D1CalendarBoard.vue'
+import _D1CalendarBoardDay from '../components/Ui/CalendarBoardDay/D1CalendarBoardDay.vue'
 import _D1CalendarBoardMonth from '../components/Ui/CalendarBoardMonth/D1CalendarBoardMonth.vue'
 import _D1CalendarBoardTimeline from '../components/Ui/CalendarBoardTimeline/D1CalendarBoardTimeline.vue'
 import _D1CalendarBoardViews from '../components/Ui/CalendarBoardViews/D1CalendarBoardViews.vue'
+import _D1CalendarBoardWeek from '../components/Ui/CalendarBoardWeek/D1CalendarBoardWeek.vue'
 import _D1CalendarBoardYear from '../components/Ui/CalendarBoardYear/D1CalendarBoardYear.vue'
 import _D1CalendarEvent from '../components/Ui/CalendarEvent/D1CalendarEvent.vue'
 import _D1CalendarItem from '../components/Ui/CalendarItem/D1CalendarItem.vue'
@@ -41,11 +43,17 @@ import _D1Cell from '../components/Ui/Cell/D1Cell.vue'
 import _D1Chart from '../components/Ui/Chart/D1Chart.vue'
 import _D1ChartAxis from '../components/Ui/ChartAxis/D1ChartAxis.vue'
 import _D1ChartBarSimple from '../components/Ui/ChartBarSimple/D1ChartBarSimple.vue'
+import _D1ChartBulletSimple from '../components/Ui/ChartBulletSimple/D1ChartBulletSimple.vue'
+import _D1ChartFunnelSimple from '../components/Ui/ChartFunnelSimple/D1ChartFunnelSimple.vue'
 import _D1ChartGrid from '../components/Ui/ChartGrid/D1ChartGrid.vue'
 import _D1ChartLegend from '../components/Ui/ChartLegend/D1ChartLegend.vue'
+import _D1ChartPie from '../components/Ui/ChartPie/D1ChartPie.vue'
 import _D1ChartReferenceLine from '../components/Ui/ChartReferenceLine/D1ChartReferenceLine.vue'
 import _D1ChartSeriesBar from '../components/Ui/ChartSeriesBar/D1ChartSeriesBar.vue'
 import _D1ChartSeriesLine from '../components/Ui/ChartSeriesLine/D1ChartSeriesLine.vue'
+import _D1ChartSeriesScatter from '../components/Ui/ChartSeriesScatter/D1ChartSeriesScatter.vue'
+import _D1ChartSparkline from '../components/Ui/ChartSparkline/D1ChartSparkline.vue'
+import _D1ChartStackedSimple from '../components/Ui/ChartStackedSimple/D1ChartStackedSimple.vue'
 import _D1ChartTooltip from '../components/Ui/ChartTooltip/D1ChartTooltip.vue'
 import _D1Checkbox from '../components/Ui/Checkbox/D1Checkbox.vue'
 import _D1Chip from '../components/Ui/Chip/D1Chip.vue'
@@ -168,6 +176,8 @@ import _D1Textarea from '../components/Ui/Textarea/D1Textarea.vue'
 import _D1TextareaAutosize from '../components/Ui/TextareaAutosize/D1TextareaAutosize.vue'
 import _D1TimePicker from '../components/Ui/TimePicker/D1TimePicker.vue'
 import _D1Tooltip from '../components/Ui/Tooltip/D1Tooltip.vue'
+import _D1Widget from '../components/Ui/Widget/D1Widget.vue'
+import _D1WidgetGrid from '../components/Ui/WidgetGrid/D1WidgetGrid.vue'
 import _D1Window from '../components/Ui/Window/D1Window.vue'
 
 declare module '@vue/runtime-core' {
@@ -193,9 +203,11 @@ declare module '@vue/runtime-core' {
     D1ButtonGroup: typeof _D1ButtonGroup
     D1Calendar: typeof _D1Calendar
     D1CalendarBoard: typeof _D1CalendarBoard
+    D1CalendarBoardDay: typeof _D1CalendarBoardDay
     D1CalendarBoardMonth: typeof _D1CalendarBoardMonth
     D1CalendarBoardTimeline: typeof _D1CalendarBoardTimeline
     D1CalendarBoardViews: typeof _D1CalendarBoardViews
+    D1CalendarBoardWeek: typeof _D1CalendarBoardWeek
     D1CalendarBoardYear: typeof _D1CalendarBoardYear
     D1CalendarEvent: typeof _D1CalendarEvent
     D1CalendarItem: typeof _D1CalendarItem
@@ -212,11 +224,17 @@ declare module '@vue/runtime-core' {
     D1Chart: typeof _D1Chart
     D1ChartAxis: typeof _D1ChartAxis
     D1ChartBarSimple: typeof _D1ChartBarSimple
+    D1ChartBulletSimple: typeof _D1ChartBulletSimple
+    D1ChartFunnelSimple: typeof _D1ChartFunnelSimple
     D1ChartGrid: typeof _D1ChartGrid
     D1ChartLegend: typeof _D1ChartLegend
+    D1ChartPie: typeof _D1ChartPie
     D1ChartReferenceLine: typeof _D1ChartReferenceLine
     D1ChartSeriesBar: typeof _D1ChartSeriesBar
     D1ChartSeriesLine: typeof _D1ChartSeriesLine
+    D1ChartSeriesScatter: typeof _D1ChartSeriesScatter
+    D1ChartSparkline: typeof _D1ChartSparkline
+    D1ChartStackedSimple: typeof _D1ChartStackedSimple
     D1ChartTooltip: typeof _D1ChartTooltip
     D1Checkbox: typeof _D1Checkbox
     D1Chip: typeof _D1Chip
@@ -339,6 +357,8 @@ declare module '@vue/runtime-core' {
     D1TextareaAutosize: typeof _D1TextareaAutosize
     D1TimePicker: typeof _D1TimePicker
     D1Tooltip: typeof _D1Tooltip
+    D1Widget: typeof _D1Widget
+    D1WidgetGrid: typeof _D1WidgetGrid
     D1Window: typeof _D1Window
   }
 }

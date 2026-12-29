@@ -308,6 +308,11 @@ export class TextInclude {
     return this.get('textNextMonth')
   }
 
+  /** No data text / Текст "нет данных" */
+  get noData(): string | undefined {
+    return this.get('textNoData')
+  }
+
   /** No events text / Текст "нет событий" */
   get noEvents(): string | undefined {
     return this.get('textNoEvents')
@@ -461,6 +466,21 @@ export class TextInclude {
   /** Week text / Текст "неделя" */
   get week(): string | undefined {
     return this.get('textWeek')
+  }
+
+  /** Instruction for moving a widget / Инструкция по перемещению виджета */
+  get widgetHint(): string | undefined {
+    return this.get('textWidgetHint')
+  }
+
+  /** Widget position message / Сообщение о положении виджета */
+  get widgetPosition(): string | undefined {
+    return this.get('textWidgetPosition')
+  }
+
+  /** Widget resize text / Текст изменения размера виджета */
+  get widgetResize(): string | undefined {
+    return this.get('textWidgetResize')
   }
 
   /** Year text / Текст "год" */

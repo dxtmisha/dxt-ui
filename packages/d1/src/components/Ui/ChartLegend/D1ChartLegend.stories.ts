@@ -61,7 +61,7 @@ export const ChartLegendItemsAndPalettes: Story = {
     setup() {
       const legendItems: ChartLegendItem[] = [
         { name: 'revenue', label: 'Revenue', palette: 'blue' },
-        { name: 'cost', label: 'Cost', palette: 'red', variant: 'subtle' },
+        { name: 'cost', label: 'Cost', palette: 'red' },
         { name: 'profit', label: 'Profit', palette: 'green' }
       ]
       return { legendItems }

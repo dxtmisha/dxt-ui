@@ -1,7 +1,9 @@
 {
   "main": "{d.chartGrid}",
+  "dashArray": "4 4",
+  "dotArray": "1 3",
   "#line": {
-    "stroke": "{sys.palette.onSurface}",
+    "stroke": "{sys.palette.outline}",
     "stroke-opacity": "{sys.opacity.border}"
   },
   "~showBaseline": {

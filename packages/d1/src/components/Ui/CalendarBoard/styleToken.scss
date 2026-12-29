@@ -27,6 +27,13 @@
       @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
       border-bottom-width: var(--d1-sys-spacing-outline);
       border-bottom-style: solid;
+      
+      @container (max-width: calc(768px - 1px)) {
+        gap: var(--d1-sys-spacing-xs);
+        
+        padding-block: var(--d1-sys-spacing-xs);
+        padding-inline: var(--d1-sys-spacing-sm);
+      }
     }
     
     &__toolbarStart {
@@ -54,6 +61,14 @@
       
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @container (max-width: calc(768px - 1px)) {
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+        font-weight: var(--d1-sys-font-weight-medium);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+        letter-spacing: var(--d1-sys-letterSpacing-sm);
+      }
     }
     
     &__titleYear {
@@ -65,6 +80,14 @@
       
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      @container (max-width: calc(768px - 1px)) {
+        font-family: var(--d1-sys-font-family-basic), sans-serif;
+        @include ui.fontSize(#{var(--d1-sys-font-size-md)});
+        font-weight: var(--d1-sys-font-weight-medium);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-md)});
+        letter-spacing: var(--d1-sys-letterSpacing-sm);
+      }
     }
     
     &__navigation {

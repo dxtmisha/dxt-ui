@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type {
+  ChartAreaStyle,
   ChartDataList,
+  ChartLineCurve,
   ChartLineStyle,
   ChartSeriesList,
   ChartVisibilityMode
@@ -21,11 +23,14 @@ const contextSeries: ChartSeriesList = [
   { name: 'revenue', label: 'Revenue', type: 'line', palette: 'blue', data: lineData }
 ]
 
-const curve = ref<'smooth' | 'linear'>('smooth')
+const curveOptions: readonly ChartLineCurve[] = ['smooth', 'linear', 'step', 'stepBefore', 'stepAfter']
+const areaStyleOptions: readonly ChartAreaStyle[] = ['gradient', 'soft', 'tinted', 'filled', 'none']
+
+const curve = ref<ChartLineCurve>('smooth')
 const lineStyle = ref<ChartLineStyle>('solid')
 const lineSize = ref<'sm' | 'md' | 'lg' | 'xl'>('md')
-const variant = ref<'default' | 'muted' | 'ghost' | 'subtle' | 'solid'>('default')
-const showArea = ref<boolean>(true)
+const areaStyle = ref<ChartAreaStyle>('gradient')
+const showLine = ref<boolean>(true)
 const pointVisibility = ref<ChartVisibilityMode>('all')
 const isMounted = ref<boolean>(true)
 
@@ -33,29 +38,39 @@ const activeState = computed(() => ({
   curve: curve.value,
   lineStyle: lineStyle.value,
   lineSize: lineSize.value,
-  variant: variant.value,
-  showArea: showArea.value,
+  areaStyle: areaStyle.value,
+  showLine: showLine.value,
   pointVisibility: pointVisibility.value
 }))
+
+const cycleCurve = (): void => {
+  const nextIndex = (curveOptions.indexOf(curve.value) + 1) % curveOptions.length
+  curve.value = curveOptions[nextIndex]
+}
+
+const cycleAreaStyle = (): void => {
+  const nextIndex = (areaStyleOptions.indexOf(areaStyle.value) + 1) % areaStyleOptions.length
+  areaStyle.value = areaStyleOptions[nextIndex]
+}
 
 const resetInteractive = (): void => {
   curve.value = 'smooth'
   lineStyle.value = 'solid'
   lineSize.value = 'md'
-  variant.value = 'default'
-  showArea.value = true
+  areaStyle.value = 'gradient'
+  showLine.value = true
   pointVisibility.value = 'all'
 }
 </script>
 
 <template>
   <D1Page label="ChartSeriesLine">
-    <D1Section description="SVG line chart series with Bezier/linear curves, gradient area fills, line styles/sizes, five variants, markers, labels, and empty placeholder">
-      <D1Group label="Curves, Styles & Variants">
+    <D1Section description="SVG line chart series with Bezier/linear/stepped curves, orthogonal area fill styles, line visibility, line styles/sizes, markers, labels, and empty placeholder">
+      <D1Group label="Curves, Area Styles & Line Visibility">
         <D1Grid>
           <D1GridItem base="12" md="4">
             <DemoBox class="demo-chart-line-page__canvas">
-              <span class="demo-chart-line-page__label d1-font--labelSmall">smooth + default</span>
+              <span class="demo-chart-line-page__label d1-font--labelSmall">smooth + gradient</span>
               <div class="demo-chart-line-page__plot">
                 <D1ChartSeriesLine
                   data-testid="demo-line-smooth"
@@ -72,14 +87,14 @@ const resetInteractive = (): void => {
           </D1GridItem>
           <D1GridItem base="12" md="4">
             <DemoBox class="demo-chart-line-page__canvas">
-              <span class="demo-chart-line-page__label d1-font--labelSmall">linear + dashed + lg</span>
+              <span class="demo-chart-line-page__label d1-font--labelSmall">step + dashed + lg</span>
               <div class="demo-chart-line-page__plot">
                 <D1ChartSeriesLine
                   data-testid="demo-line-linear"
-                  curve="linear"
+                  curve="step"
                   line-style="dashed"
                   line-size="lg"
-                  :show-area="false"
+                  area-style="none"
                   :width="280"
                   :height="180"
                   :min-x="0"
@@ -118,10 +133,10 @@ const resetInteractive = (): void => {
           <D1Button
             data-testid="btn-line-curve"
             size="sm"
-            :primary="curve === 'linear'"
-            :outline="curve !== 'linear'"
+            :primary="curve !== 'smooth'"
+            :outline="curve === 'smooth'"
             :label="`curve: ${curve}`"
-            @click="curve = curve === 'smooth' ? 'linear' : 'smooth'"
+            @click="cycleCurve"
           />
           <D1Button
             data-testid="btn-line-style"
@@ -133,10 +148,18 @@ const resetInteractive = (): void => {
           <D1Button
             data-testid="btn-line-area"
             size="sm"
-            :primary="showArea"
-            :outline="!showArea"
-            :label="`area: ${showArea ? 'ON' : 'OFF'}`"
-            @click="showArea = !showArea"
+            :primary="areaStyle !== 'none'"
+            :outline="areaStyle === 'none'"
+            :label="`areaStyle: ${areaStyle}`"
+            @click="cycleAreaStyle"
+          />
+          <D1Button
+            data-testid="btn-line-show-line"
+            size="sm"
+            :primary="showLine"
+            :outline="!showLine"
+            :label="`line: ${showLine ? 'ON' : 'OFF'}`"
+            @click="showLine = !showLine"
           />
           <D1Button
             data-testid="btn-line-points"
@@ -161,8 +184,8 @@ const resetInteractive = (): void => {
               :curve="curve"
               :line-style="lineStyle"
               :line-size="lineSize"
-              :variant="variant"
-              :show-area="showArea"
+              :area-style="areaStyle"
+              :show-line="showLine"
               :point-visibility="pointVisibility"
               :width="400"
               :height="180"

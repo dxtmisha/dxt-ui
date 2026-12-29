@@ -20,6 +20,14 @@ import { wikiDescriptionsBulletItem } from './wikiDescriptionsBulletItem'
 import { wikiDescriptionsButton } from './wikiDescriptionsButton'
 import { wikiDescriptionsButtonGroup } from './wikiDescriptionsButtonGroup'
 import { wikiDescriptionsCalendar } from './wikiDescriptionsCalendar'
+import { wikiDescriptionsCalendarBoard } from './wikiDescriptionsCalendarBoard'
+import { wikiDescriptionsCalendarBoardDay } from './wikiDescriptionsCalendarBoardDay'
+import { wikiDescriptionsCalendarBoardMonth } from './wikiDescriptionsCalendarBoardMonth'
+import { wikiDescriptionsCalendarBoardTimeline } from './wikiDescriptionsCalendarBoardTimeline'
+import { wikiDescriptionsCalendarBoardViews } from './wikiDescriptionsCalendarBoardViews'
+import { wikiDescriptionsCalendarBoardWeek } from './wikiDescriptionsCalendarBoardWeek'
+import { wikiDescriptionsCalendarBoardYear } from './wikiDescriptionsCalendarBoardYear'
+import { wikiDescriptionsCalendarEvent } from './wikiDescriptionsCalendarEvent'
 import { wikiDescriptionsCalendarItem } from './wikiDescriptionsCalendarItem'
 import { wikiDescriptionsCalendarMultiple } from './wikiDescriptionsCalendarMultiple'
 import { wikiDescriptionsCalendarSelect } from './wikiDescriptionsCalendarSelect'
@@ -32,11 +40,17 @@ import { wikiDescriptionsCarouselPagination } from './wikiDescriptionsCarouselPa
 import { wikiDescriptionsCarouselPaginationItem } from './wikiDescriptionsCarouselPaginationItem'
 import { wikiDescriptionsCell } from './wikiDescriptionsCell'
 import { wikiDescriptionsChartAxis } from './wikiDescriptionsChartAxis'
+import { wikiDescriptionsChartBulletSimple } from './wikiDescriptionsChartBulletSimple'
+import { wikiDescriptionsChartFunnelSimple } from './wikiDescriptionsChartFunnelSimple'
 import { wikiDescriptionsChartGrid } from './wikiDescriptionsChartGrid'
 import { wikiDescriptionsChartLegend } from './wikiDescriptionsChartLegend'
+import { wikiDescriptionsChartPie } from './wikiDescriptionsChartPie'
 import { wikiDescriptionsChartReferenceLine } from './wikiDescriptionsChartReferenceLine'
 import { wikiDescriptionsChartSeriesBar } from './wikiDescriptionsChartSeriesBar'
 import { wikiDescriptionsChartSeriesLine } from './wikiDescriptionsChartSeriesLine'
+import { wikiDescriptionsChartSeriesScatter } from './wikiDescriptionsChartSeriesScatter'
+import { wikiDescriptionsChartSparkline } from './wikiDescriptionsChartSparkline'
+import { wikiDescriptionsChartStackedSimple } from './wikiDescriptionsChartStackedSimple'
 import { wikiDescriptionsChartTooltip } from './wikiDescriptionsChartTooltip'
 import { wikiDescriptionsCheckbox } from './wikiDescriptionsCheckbox'
 import { wikiDescriptionsChip } from './wikiDescriptionsChip'
@@ -158,6 +172,8 @@ import { wikiDescriptionsTextDescription } from './wikiDescriptionsTextDescripti
 import { wikiDescriptionsTextLabel } from './wikiDescriptionsTextLabel'
 import { wikiDescriptionsTimePicker } from './wikiDescriptionsTimePicker'
 import { wikiDescriptionsTooltip } from './wikiDescriptionsTooltip'
+import { wikiDescriptionsWidget } from './wikiDescriptionsWidget'
+import { wikiDescriptionsWidgetGrid } from './wikiDescriptionsWidgetGrid'
 import { wikiDescriptionsWindow } from './wikiDescriptionsWindow'
 
 export const wikiDescriptions: StorybookComponentsDescription = [
@@ -181,6 +197,14 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsButton,
   wikiDescriptionsButtonGroup,
   wikiDescriptionsCalendar,
+  wikiDescriptionsCalendarBoard,
+  wikiDescriptionsCalendarBoardDay,
+  wikiDescriptionsCalendarBoardMonth,
+  wikiDescriptionsCalendarBoardTimeline,
+  wikiDescriptionsCalendarBoardViews,
+  wikiDescriptionsCalendarBoardWeek,
+  wikiDescriptionsCalendarBoardYear,
+  wikiDescriptionsCalendarEvent,
   wikiDescriptionsCalendarItem,
   wikiDescriptionsCalendarMultiple,
   wikiDescriptionsCalendarSelect,
@@ -193,11 +217,17 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsCarouselPaginationItem,
   wikiDescriptionsCell,
   wikiDescriptionsChartAxis,
+  wikiDescriptionsChartBulletSimple,
+  wikiDescriptionsChartFunnelSimple,
   wikiDescriptionsChartGrid,
   wikiDescriptionsChartLegend,
+  wikiDescriptionsChartPie,
   wikiDescriptionsChartReferenceLine,
   wikiDescriptionsChartSeriesBar,
   wikiDescriptionsChartSeriesLine,
+  wikiDescriptionsChartSeriesScatter,
+  wikiDescriptionsChartSparkline,
+  wikiDescriptionsChartStackedSimple,
   wikiDescriptionsChartTooltip,
   wikiDescriptionsCheckbox,
   wikiDescriptionsChip,
@@ -319,5 +349,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsTextLabel,
   wikiDescriptionsTimePicker,
   wikiDescriptionsTooltip,
+  wikiDescriptionsWidget,
+  wikiDescriptionsWidgetGrid,
   wikiDescriptionsWindow
 ]

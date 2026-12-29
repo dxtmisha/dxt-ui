@@ -30,7 +30,7 @@
     },
     "&[aria-invalid='true']": {
       "outline": "{outline.sm}",
-      "outline-color": "{sys.palette.error}"
+      "palette-outline": "{sys.palette.error}"
     },
     "max-width": "100%"
   },

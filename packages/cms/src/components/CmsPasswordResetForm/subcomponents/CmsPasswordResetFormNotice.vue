@@ -48,11 +48,13 @@ const getVerifySentLabel = (): string => {
     case CmsPasswordResetChannel.email:
       return translate.value['cms-password_reset-notice_sent_email']
     case CmsPasswordResetChannel.sms:
-      return applyTemplate(
-        translate.value['cms-password_reset-notice_sent_sms'],
-        // The isolate keeps the number left-to-right inside RTL text / Изоляция сохраняет порядок цифр номера в RTL-тексте
-        { phone: `\u2066${passwordResetFormPhone.value}\u2069` }
-      )
+      return passwordResetFormPhone.value
+        ? applyTemplate(
+            translate.value['cms-password_reset-notice_sent_sms'],
+            // The isolate keeps the number left-to-right inside RTL text / Изоляция сохраняет порядок цифр номера в RTL-тексте
+            { phone: `\u2066${passwordResetFormPhone.value}\u2069` }
+          )
+        : ''
   }
 }
 

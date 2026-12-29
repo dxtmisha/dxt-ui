@@ -1,0 +1,39 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChartSeriesScatter from './D1ChartSeriesScatter.stories'
+import {ChartSeriesScatterWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChartSeriesScatter}/>
+<StorybookMain
+    name={ChartSeriesScatterWikiStorybook.getName()}
+    description={ChartSeriesScatterWikiStorybook.getDescription()}
+    story={ChartSeriesScatter.ChartSeriesScatter}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChartSeriesScatter'} type={'chartSeriesScatter'}/>
+
+<StorybookDescriptions componentName={'ChartSeriesScatter'} type={'shapes'}/>
+<Canvas of={ChartSeriesScatter.ChartSeriesScatterShapes}/>
+
+<StorybookDescriptions componentName={'ChartSeriesScatter'} type={'bubbleAndStyles'}/>
+<Canvas of={ChartSeriesScatter.ChartSeriesScatterBubbleAndStyles}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

@@ -1,0 +1,4 @@
+{
+  "main": "{d.calendarBoardWeek}",
+  "link|timeline": "{?calendarBoardTimeline}"
+}

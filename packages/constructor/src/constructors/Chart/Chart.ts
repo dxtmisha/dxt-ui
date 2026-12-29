@@ -20,6 +20,7 @@ import { ChartLegendInclude } from '../ChartLegend'
 import { ChartReferenceLineInclude } from '../ChartReferenceLine'
 import { ChartSeriesBarInclude } from '../ChartSeriesBar'
 import { ChartSeriesLineInclude } from '../ChartSeriesLine'
+import { ChartSeriesScatterInclude } from '../ChartSeriesScatter'
 import { ChartTooltipInclude } from '../ChartTooltip'
 
 import { ChartData } from './ChartData'
@@ -57,6 +58,8 @@ export type ChartConstructors = {
   chartSeriesBar: typeof ChartSeriesBarInclude
   /** Line series include adapter constructor / Конструктор адаптера линейной серии */
   chartSeriesLine: typeof ChartSeriesLineInclude
+  /** Scatter series include adapter constructor / Конструктор адаптера точечной серии */
+  chartSeriesScatter: typeof ChartSeriesScatterInclude
   /** Tooltip include adapter constructor / Конструктор адаптера подсказки */
   chartTooltip: typeof ChartTooltipInclude
   /** Unified chart data manager constructor / Конструктор менеджера данных графика */
@@ -168,6 +171,15 @@ export class Chart extends DesignLogicAbstract<
         this.components
       ]
     },
+    chartSeriesScatter: {
+      item: ChartSeriesScatterInclude,
+      canCreate: () => Boolean(this.components?.is('chartSeriesScatter')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
     chartTooltip: {
       item: ChartTooltipInclude,
       canCreate: () => Boolean(this.props.showTooltip !== false) && Boolean(this.components?.is('chartTooltip')),
@@ -221,7 +233,8 @@ export class Chart extends DesignLogicAbstract<
           defaultPaddingY: 0,
           defaultPaddingTop: 4,
           defaultTickCountX: 4,
-          defaultTickCountY: 4
+          defaultTickCountY: 4,
+          defaultTickRounding: 0.1
         }
       ]
     },
@@ -423,6 +436,7 @@ export class Chart extends DesignLogicAbstract<
       getGridLines: () => this.props.gridLines,
       getTickListX: () => this.i('scale').tickListX.value,
       getTickListY: () => this.i('scale').tickListY.value,
+      getTickRounding: () => this.i('scale').tickRounding,
       getPointVisibility: () => this.props.pointVisibility,
       getLabelVisibility: () => this.props.labelVisibility,
       getDenseThreshold: () => this.props.denseThreshold ?? 12,

@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'Ungültige E-Mail, Benutzername oder Passwort',
   'cms-auth-error_blocked': 'Ihr Konto ist gesperrt oder inaktiv. Wenden Sie sich an einen Administrator',
   'cms-auth-already_authenticated': 'Sie sind bereits angemeldet',
+  'cms-auth-forgot_password': 'Passwort vergessen?',
 
   'cms-password_reset-title': 'Passwort zurücksetzen',
   'cms-password_reset-description_request': 'Wählen Sie einen Kanal, um einen Link oder Code zum Zurücksetzen des Passworts zu erhalten',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'Anweisungen zum Zurücksetzen konnten nicht gesendet werden. Bitte versuchen Sie es erneut',
   'cms-password_reset-error_resend_locked': 'Erneutes Senden ist in [time] möglich',
   'cms-password_reset-error_verify': 'Ungültiger oder abgelaufener Reset-Token oder Bestätigungscode',
-  'cms-password_reset-error_confirm': 'Passwort konnte nicht zurückgesetzt werden. Überprüfen Sie Ihr Passwort und versuchen Sie es erneut'
+  'cms-password_reset-error_confirm': 'Passwort konnte nicht zurückgesetzt werden. Überprüfen Sie Ihr Passwort und versuchen Sie es erneut',
+
+  'cms-theme-aria': 'Farbdesign',
+  'cms-theme-auto': 'Automatisch',
+  'cms-theme-light': 'Hell',
+  'cms-theme-dark': 'Dunkel'
 }

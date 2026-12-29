@@ -40,6 +40,8 @@ import { wikiBullet } from './wikiBullet'
 import { wikiButton } from './wikiButton'
 import { wikiButtonGroup } from './wikiButtonGroup'
 import { wikiCalendar } from './wikiCalendar'
+import { wikiCalendarBoard } from './wikiCalendarBoard'
+import { wikiCalendarEvent } from './wikiCalendarEvent'
 import { wikiCalendarItem } from './wikiCalendarItem'
 import { wikiCalendarMultiple } from './wikiCalendarMultiple'
 import { wikiCalendarSelect } from './wikiCalendarSelect'
@@ -52,11 +54,17 @@ import { wikiCarouselPaginationItem } from './wikiCarouselPaginationItem'
 import { wikiChart } from './wikiChart'
 import { wikiChartAxis } from './wikiChartAxis'
 import { wikiChartBarSimple } from './wikiChartBarSimple'
+import { wikiChartBulletSimple } from './wikiChartBulletSimple'
+import { wikiChartFunnelSimple } from './wikiChartFunnelSimple'
 import { wikiChartGrid } from './wikiChartGrid'
 import { wikiChartLegend } from './wikiChartLegend'
+import { wikiChartPie } from './wikiChartPie'
 import { wikiChartReferenceLine } from './wikiChartReferenceLine'
 import { wikiChartSeriesBar } from './wikiChartSeriesBar'
 import { wikiChartSeriesLine } from './wikiChartSeriesLine'
+import { wikiChartSeriesScatter } from './wikiChartSeriesScatter'
+import { wikiChartSparkline } from './wikiChartSparkline'
+import { wikiChartStackedSimple } from './wikiChartStackedSimple'
 import { wikiChartTooltip } from './wikiChartTooltip'
 import { wikiCheckbox } from './wikiCheckbox'
 import { wikiChip } from './wikiChip'
@@ -176,6 +184,8 @@ export const wiki: StorybookArgsToList = {
   ...wikiButton,
   ...wikiButtonGroup,
   ...wikiCalendar,
+  ...wikiCalendarBoard,
+  ...wikiCalendarEvent,
   ...wikiCalendarItem,
   ...wikiCalendarMultiple,
   ...wikiCalendarSelect,
@@ -188,11 +198,17 @@ export const wiki: StorybookArgsToList = {
   ...wikiChart,
   ...wikiChartAxis,
   ...wikiChartBarSimple,
+  ...wikiChartBulletSimple,
+  ...wikiChartFunnelSimple,
   ...wikiChartGrid,
   ...wikiChartLegend,
+  ...wikiChartPie,
   ...wikiChartReferenceLine,
   ...wikiChartSeriesBar,
   ...wikiChartSeriesLine,
+  ...wikiChartSeriesScatter,
+  ...wikiChartSparkline,
+  ...wikiChartStackedSimple,
   ...wikiChartTooltip,
   ...wikiCheckbox,
   ...wikiChip,

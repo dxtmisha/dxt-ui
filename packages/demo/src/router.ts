@@ -4,8 +4,11 @@ import DemoHomePage from './pages/DemoHomePage.vue'
 
 import DemoApiPage from './pages/DemoApiPage.vue'
 import DemoGeoRefPage from './pages/DemoGeoRefPage.vue'
+import DemoCmsAuthenticatedWarningPage from './pages/cms/DemoCmsAuthenticatedWarningPage.vue'
+import DemoCmsAuthorizationPage from './pages/cms/DemoCmsAuthorizationPage.vue'
 import DemoCmsAuthorizationFormPage from './pages/cms/DemoCmsAuthorizationFormPage.vue'
 import DemoCmsPasswordResetFormPage from './pages/cms/DemoCmsPasswordResetFormPage.vue'
+import DemoCmsThemeSwitchPage from './pages/cms/DemoCmsThemeSwitchPage.vue'
 
 import DemoAccordionPage from './pages/components/DemoAccordionPage.vue'
 import DemoActionSheetPage from './pages/components/DemoActionSheetPage.vue'
@@ -28,6 +31,13 @@ import DemoButtonPage from './pages/components/DemoButtonPage.vue'
 import DemoButtonGroupPage from './pages/components/DemoButtonGroupPage.vue'
 import DemoCalendarPage from './pages/components/DemoCalendarPage.vue'
 import DemoCalendarBoardPage from './pages/components/DemoCalendarBoardPage.vue'
+import DemoCalendarBoardDayPage from './pages/components/DemoCalendarBoardDayPage.vue'
+import DemoCalendarBoardMonthPage from './pages/components/DemoCalendarBoardMonthPage.vue'
+import DemoCalendarBoardTimelinePage from './pages/components/DemoCalendarBoardTimelinePage.vue'
+import DemoCalendarBoardViewsPage from './pages/components/DemoCalendarBoardViewsPage.vue'
+import DemoCalendarBoardWeekPage from './pages/components/DemoCalendarBoardWeekPage.vue'
+import DemoCalendarBoardYearPage from './pages/components/DemoCalendarBoardYearPage.vue'
+import DemoCalendarEventPage from './pages/components/DemoCalendarEventPage.vue'
 import DemoCalendarItemPage from './pages/components/DemoCalendarItemPage.vue'
 import DemoCalendarMultiplePage from './pages/components/DemoCalendarMultiplePage.vue'
 import DemoCalendarSelectPage from './pages/components/DemoCalendarSelectPage.vue'
@@ -38,17 +48,25 @@ import DemoCarouselMultiplePage from './pages/components/DemoCarouselMultiplePag
 import DemoCarouselPaginationPage from './pages/components/DemoCarouselPaginationPage.vue'
 import DemoCarouselPaginationItemPage from './pages/components/DemoCarouselPaginationItemPage.vue'
 import DemoImageZoomPage from './pages/components/DemoImageZoomPage.vue'
+import DemoWidgetPage from './pages/components/DemoWidgetPage.vue'
+import DemoWidgetGridPage from './pages/components/DemoWidgetGridPage.vue'
 import DemoGalleryThumbnailsPage from './pages/components/DemoGalleryThumbnailsPage.vue'
 import DemoGalleryPage from './pages/components/DemoGalleryPage.vue'
 import DemoCellPage from './pages/components/DemoCellPage.vue'
 import DemoChartPage from './pages/components/DemoChartPage.vue'
 import DemoChartAxisPage from './pages/components/DemoChartAxisPage.vue'
 import DemoChartBarSimplePage from './pages/components/DemoChartBarSimplePage.vue'
+import DemoChartBulletSimplePage from './pages/components/DemoChartBulletSimplePage.vue'
+import DemoChartFunnelSimplePage from './pages/components/DemoChartFunnelSimplePage.vue'
 import DemoChartGridPage from './pages/components/DemoChartGridPage.vue'
 import DemoChartLegendPage from './pages/components/DemoChartLegendPage.vue'
+import DemoChartPiePage from './pages/components/DemoChartPiePage.vue'
 import DemoChartReferenceLinePage from './pages/components/DemoChartReferenceLinePage.vue'
 import DemoChartSeriesBarPage from './pages/components/DemoChartSeriesBarPage.vue'
 import DemoChartSeriesLinePage from './pages/components/DemoChartSeriesLinePage.vue'
+import DemoChartSeriesScatterPage from './pages/components/DemoChartSeriesScatterPage.vue'
+import DemoChartSparklinePage from './pages/components/DemoChartSparklinePage.vue'
+import DemoChartStackedSimplePage from './pages/components/DemoChartStackedSimplePage.vue'
 import DemoChartTooltipPage from './pages/components/DemoChartTooltipPage.vue'
 import DemoCheckboxPage from './pages/components/DemoCheckboxPage.vue'
 import DemoChipPage from './pages/components/DemoChipPage.vue'
@@ -294,6 +312,41 @@ export const routes: RouteRecordRaw[] = [
     component: DemoCalendarBoardPage
   },
   {
+    path: '/component-calendar-board-day',
+    name: 'component-calendar-board-day',
+    component: DemoCalendarBoardDayPage
+  },
+  {
+    path: '/component-calendar-board-month',
+    name: 'component-calendar-board-month',
+    component: DemoCalendarBoardMonthPage
+  },
+  {
+    path: '/component-calendar-board-timeline',
+    name: 'component-calendar-board-timeline',
+    component: DemoCalendarBoardTimelinePage
+  },
+  {
+    path: '/component-calendar-board-views',
+    name: 'component-calendar-board-views',
+    component: DemoCalendarBoardViewsPage
+  },
+  {
+    path: '/component-calendar-board-week',
+    name: 'component-calendar-board-week',
+    component: DemoCalendarBoardWeekPage
+  },
+  {
+    path: '/component-calendar-board-year',
+    name: 'component-calendar-board-year',
+    component: DemoCalendarBoardYearPage
+  },
+  {
+    path: '/component-calendar-event',
+    name: 'component-calendar-event',
+    component: DemoCalendarEventPage
+  },
+  {
     path: '/component-calendar-item',
     name: 'component-calendar-item',
     component: DemoCalendarItemPage
@@ -312,6 +365,16 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-calendar-weekdays',
     name: 'component-calendar-weekdays',
     component: DemoCalendarWeekdaysPage
+  },
+  {
+    path: '/component-widget',
+    name: 'component-widget',
+    component: DemoWidgetPage
+  },
+  {
+    path: '/component-widget-grid',
+    name: 'component-widget-grid',
+    component: DemoWidgetGridPage
   },
   {
     path: '/component-image-zoom',
@@ -374,6 +437,16 @@ export const routes: RouteRecordRaw[] = [
     component: DemoChartBarSimplePage
   },
   {
+    path: '/component-chart-bullet-simple',
+    name: 'component-chart-bullet-simple',
+    component: DemoChartBulletSimplePage
+  },
+  {
+    path: '/component-chart-funnel-simple',
+    name: 'component-chart-funnel-simple',
+    component: DemoChartFunnelSimplePage
+  },
+  {
     path: '/component-chart-grid',
     name: 'component-chart-grid',
     component: DemoChartGridPage
@@ -382,6 +455,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-chart-legend',
     name: 'component-chart-legend',
     component: DemoChartLegendPage
+  },
+  {
+    path: '/component-chart-pie',
+    name: 'component-chart-pie',
+    component: DemoChartPiePage
   },
   {
     path: '/component-chart-reference-line',
@@ -397,6 +475,21 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-chart-series-line',
     name: 'component-chart-series-line',
     component: DemoChartSeriesLinePage
+  },
+  {
+    path: '/component-chart-series-scatter',
+    name: 'component-chart-series-scatter',
+    component: DemoChartSeriesScatterPage
+  },
+  {
+    path: '/component-chart-sparkline',
+    name: 'component-chart-sparkline',
+    component: DemoChartSparklinePage
+  },
+  {
+    path: '/component-chart-stacked-simple',
+    name: 'component-chart-stacked-simple',
+    component: DemoChartStackedSimplePage
   },
   {
     path: '/component-chart-tooltip',
@@ -1009,6 +1102,16 @@ export const routes: RouteRecordRaw[] = [
     component: DemoWindowPage
   },
   {
+    path: '/cms-authenticated-warning',
+    name: 'cms-authenticated-warning',
+    component: DemoCmsAuthenticatedWarningPage
+  },
+  {
+    path: '/cms-authorization',
+    name: 'cms-authorization',
+    component: DemoCmsAuthorizationPage
+  },
+  {
     path: '/cms-authorization-form',
     name: 'cms-authorization-form',
     component: DemoCmsAuthorizationFormPage
@@ -1017,5 +1120,10 @@ export const routes: RouteRecordRaw[] = [
     path: '/cms-password-reset-form',
     name: 'cms-password-reset-form',
     component: DemoCmsPasswordResetFormPage
+  },
+  {
+    path: '/cms-theme-switch',
+    name: 'cms-theme-switch',
+    component: DemoCmsThemeSwitchPage
   }
 ]

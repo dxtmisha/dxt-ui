@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
-  inArray,
   type ConstrClasses,
   type ConstrStyles
 } from '@dxtmisha/functional'
@@ -11,7 +10,7 @@ import {
   type ChartLegendSlots
 } from '@dxtmisha/constructor/ChartLegend'
 
-import { defaults, type ChartLegendProps, propsValues } from './props'
+import { defaults, type ChartLegendProps } from './props'
 import './styleToken.scss'
 
 defineOptions({
@@ -25,8 +24,7 @@ const props = withDefaults(defineProps<ChartLegendProps>(), defaults)
 const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
-    'd1-chartLegend': true,
-    [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
+    'd1-chartLegend': true
     // :classes-values [!] System label / Системная метка
   }
 }))

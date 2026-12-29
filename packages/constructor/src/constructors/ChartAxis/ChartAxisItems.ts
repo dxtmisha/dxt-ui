@@ -153,7 +153,13 @@ export class ChartAxisItems {
     }
 
     if (isNumber(label) && Number.isFinite(label)) {
-      return intl.number(label, { maximumFractionDigits: Math.abs(label) > 100 ? 0 : 1 })
+      const tickRounding = this.context().getTickRounding()
+      const roundedValue = ChartMath.roundByStep(label, tickRounding)
+      const maximumFractionDigits = ChartMath.getFractionDigits(tickRounding)
+
+      return maximumFractionDigits !== undefined
+        ? intl.number(roundedValue, { maximumFractionDigits })
+        : intl.number(roundedValue)
     }
 
     return undefined

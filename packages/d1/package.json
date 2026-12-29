@@ -773,6 +773,46 @@
     "./D1Rating": {
       "types": "./dist/library/D1Rating.d.ts",
       "default": "./dist/library/D1Rating.js"
+    },
+    "./D1CalendarBoardDay": {
+      "types": "./dist/library/D1CalendarBoardDay.d.ts",
+      "default": "./dist/library/D1CalendarBoardDay.js"
+    },
+    "./D1CalendarBoardWeek": {
+      "types": "./dist/library/D1CalendarBoardWeek.d.ts",
+      "default": "./dist/library/D1CalendarBoardWeek.js"
+    },
+    "./D1Widget": {
+      "types": "./dist/library/D1Widget.d.ts",
+      "default": "./dist/library/D1Widget.js"
+    },
+    "./D1WidgetGrid": {
+      "types": "./dist/library/D1WidgetGrid.d.ts",
+      "default": "./dist/library/D1WidgetGrid.js"
+    },
+    "./D1ChartSeriesScatter": {
+      "types": "./dist/library/D1ChartSeriesScatter.d.ts",
+      "default": "./dist/library/D1ChartSeriesScatter.js"
+    },
+    "./D1ChartSparkline": {
+      "types": "./dist/library/D1ChartSparkline.d.ts",
+      "default": "./dist/library/D1ChartSparkline.js"
+    },
+    "./D1ChartPie": {
+      "types": "./dist/library/D1ChartPie.d.ts",
+      "default": "./dist/library/D1ChartPie.js"
+    },
+    "./D1ChartStackedSimple": {
+      "types": "./dist/library/D1ChartStackedSimple.d.ts",
+      "default": "./dist/library/D1ChartStackedSimple.js"
+    },
+    "./D1ChartFunnelSimple": {
+      "types": "./dist/library/D1ChartFunnelSimple.d.ts",
+      "default": "./dist/library/D1ChartFunnelSimple.js"
+    },
+    "./D1ChartBulletSimple": {
+      "types": "./dist/library/D1ChartBulletSimple.d.ts",
+      "default": "./dist/library/D1ChartBulletSimple.js"
     }
   },
   "buildOptions": {

@@ -19,13 +19,13 @@
   &--lineStyle {
     &--dashed {
       @include ui.subclass('line') {
-        stroke-dasharray: 4 4;
+        stroke-dasharray: ui.v('??dashArray', 4 4);
       }
     }
 
     &--dotted {
       @include ui.subclass('line') {
-        stroke-dasharray: 1 3;
+        stroke-dasharray: ui.v('??dotArray', 1 3);
         stroke-linecap: round;
       }
     }

@@ -3,10 +3,10 @@
 
 import type { PluginComponentImports } from '@dxtmisha/constructor/plugin'
 
-// count: 168
+// count: 178
 export const designName: string = 'd1'
 export const packageName: string = '@dxtmisha/d1'
-export const componentsReg: RegExp = /((d1|dd)-?(accordion|action-?sheet|actions|alert|alert-?link|anchor|area|arrow|avatar|badge|bars|bleed|block|breadcrumb-?item|breadcrumbs|bullet|bullet-?item|button|button-?group|calendar|calendar-?board|calendar-?board-?month|calendar-?board-?timeline|calendar-?board-?views|calendar-?board-?year|calendar-?event|calendar-?item|calendar-?multiple|calendar-?select|calendar-?weekdays|card-?media|carousel|carousel-?item|carousel-?multiple|carousel-?pagination|carousel-?pagination-?item|cell|chart|chart-?axis|chart-?bar-?simple|chart-?grid|chart-?legend|chart-?reference-?line|chart-?series-?bar|chart-?series-?line|chart-?tooltip|checkbox|chip|chip-?group|client-?only|clock-?dial|clock-?input|clock-?period|collage|collage-?bar|collage-?item|component-?outlet|container|crop-?area|date-?picker|dialog|divider|draggable-?wrapper|dropzone|dummy|field|field-?counter|field-?label|field-?message|form|formatted-?date|formatted-?number|formatted-?unit|gallery|gallery-?thumbnails|grid|grid-?item|group|header|headroom|horizontal-?scroll|icon|image|image-?crop|image-?zoom|input|input-?code|input-?code-?item|input-?date|input-?file-?dropzone|input-?file-?item|input-?image|input-?phone|input-?phone-?dial-?code|input-?search|input-?social|input-?time|link|list|list-?group|list-?item|list-?menu|mask|menu|menu-?button|menu-?chip|menu-?country|menu-?language|modal|motion-?axis|motion-?fade|motion-?flip|motion-?scroll|motion-?sticky|motion-?transform|navigation-?item|navigation-?list|navigation-?panel|navigation-?rail|navigation-?rail-?item|page|page-?area|pagination|panel|placeholder|price|product-?card|progress|progress-?bar|radio|rating|ripple|scroll-?sticky|scrollbar|section|segment-?control|segment-?control-?item|select|select-?value|selectable-?area|sidebar|skeleton|skeleton-?item|slider|slider-?field|snackbar|snackbar-?item|snippet|surface|switch|tab-?item|table|table-?flex|table-?flex-?header-?item|table-?flex-?item|table-?flex-?record|table-?header-?item|table-?item|table-?record|tabs|tabs-?navigation|text-?description|text-?label|textarea|textarea-?autosize|time-?picker|tooltip|window))(?![\w-])/ig
+export const componentsReg: RegExp = /((d1|dd)-?(accordion|action-?sheet|actions|alert|alert-?link|anchor|area|arrow|avatar|badge|bars|bleed|block|breadcrumb-?item|breadcrumbs|bullet|bullet-?item|button|button-?group|calendar|calendar-?board|calendar-?board-?day|calendar-?board-?month|calendar-?board-?timeline|calendar-?board-?views|calendar-?board-?week|calendar-?board-?year|calendar-?event|calendar-?item|calendar-?multiple|calendar-?select|calendar-?weekdays|card-?media|carousel|carousel-?item|carousel-?multiple|carousel-?pagination|carousel-?pagination-?item|cell|chart|chart-?axis|chart-?bar-?simple|chart-?bullet-?simple|chart-?funnel-?simple|chart-?grid|chart-?legend|chart-?pie|chart-?reference-?line|chart-?series-?bar|chart-?series-?line|chart-?series-?scatter|chart-?sparkline|chart-?stacked-?simple|chart-?tooltip|checkbox|chip|chip-?group|client-?only|clock-?dial|clock-?input|clock-?period|collage|collage-?bar|collage-?item|component-?outlet|container|crop-?area|date-?picker|dialog|divider|draggable-?wrapper|dropzone|dummy|field|field-?counter|field-?label|field-?message|form|formatted-?date|formatted-?number|formatted-?unit|gallery|gallery-?thumbnails|grid|grid-?item|group|header|headroom|horizontal-?scroll|icon|image|image-?crop|image-?zoom|input|input-?code|input-?code-?item|input-?date|input-?file-?dropzone|input-?file-?item|input-?image|input-?phone|input-?phone-?dial-?code|input-?search|input-?social|input-?time|link|list|list-?group|list-?item|list-?menu|mask|menu|menu-?button|menu-?chip|menu-?country|menu-?language|modal|motion-?axis|motion-?fade|motion-?flip|motion-?scroll|motion-?sticky|motion-?transform|navigation-?item|navigation-?list|navigation-?panel|navigation-?rail|navigation-?rail-?item|page|page-?area|pagination|panel|placeholder|price|product-?card|progress|progress-?bar|radio|rating|ripple|scroll-?sticky|scrollbar|section|segment-?control|segment-?control-?item|select|select-?value|selectable-?area|sidebar|skeleton|skeleton-?item|slider|slider-?field|snackbar|snackbar-?item|snippet|surface|switch|tab-?item|table|table-?flex|table-?flex-?header-?item|table-?flex-?item|table-?flex-?record|table-?header-?item|table-?item|table-?record|tabs|tabs-?navigation|text-?description|text-?label|textarea|textarea-?autosize|time-?picker|tooltip|widget|widget-?grid|window))(?![\w-])/ig
 export const styleVarsReg: RegExp = /(?<=var\(--)(ref-blur|ref-font-family|ref-font-size|ref-font-weight|ref-index|ref-letterSpacing|ref-lineHeight|ref-opacity|ref-palette-red|ref-palette-orange|ref-palette-amber|ref-palette-yellow|ref-palette-lime|ref-palette-green|ref-palette-emerald|ref-palette-teal|ref-palette-cyan|ref-palette-sky|ref-palette-blue|ref-palette-indigo|ref-palette-violet|ref-palette-purple|ref-palette-fuchsia|ref-palette-pink|ref-palette-rose|ref-palette-slate|ref-palette-gray|ref-palette-zinc|ref-palette-neutral|ref-palette-stone|ref-palette-black|ref-palette-white|ref-screen|ref-shade|ref-shadow|ref-shadow-dark|ref-spacing|sys-background|sys-blur|sys-color-primary|sys-color-primaryVariant|sys-color-warning|sys-color-success|sys-color-error|sys-color-surface|sys-color-onPrimary|sys-color-onSurface|sys-color|sys-font-family|sys-font-size|sys-font-weight|sys-index|sys-letterSpacing|sys-lineHeight|sys-opacity|sys-opacity-primary|sys-opacity-surface|sys-palette|sys-rounded|sys-rounded-adaptive|sys-shade|sys-shade-dark|sys-shadow|sys-spacing|sys-spacing-grid-paddingX|sys-spacing-grid|sys-spacing-grid-gapX|sys-spacing-grid-gapY|sys-spacing-block|sys-spacing-size|sys-spacing-adaptive)/ig
 
 export const componentsList: PluginComponentImports = [
@@ -95,6 +95,10 @@ export const componentsList: PluginComponentImports = [
     reg: /^((d1|dd)-?(calendar-?board))$/ig
   },
   {
+    name: 'D1CalendarBoardDay',
+    reg: /^((d1|dd)-?(calendar-?board-?day))$/ig
+  },
+  {
     name: 'D1CalendarBoardMonth',
     reg: /^((d1|dd)-?(calendar-?board-?month))$/ig
   },
@@ -105,6 +109,10 @@ export const componentsList: PluginComponentImports = [
   {
     name: 'D1CalendarBoardViews',
     reg: /^((d1|dd)-?(calendar-?board-?views))$/ig
+  },
+  {
+    name: 'D1CalendarBoardWeek',
+    reg: /^((d1|dd)-?(calendar-?board-?week))$/ig
   },
   {
     name: 'D1CalendarBoardYear',
@@ -171,12 +179,24 @@ export const componentsList: PluginComponentImports = [
     reg: /^((d1|dd)-?(chart-?bar-?simple))$/ig
   },
   {
+    name: 'D1ChartBulletSimple',
+    reg: /^((d1|dd)-?(chart-?bullet-?simple))$/ig
+  },
+  {
+    name: 'D1ChartFunnelSimple',
+    reg: /^((d1|dd)-?(chart-?funnel-?simple))$/ig
+  },
+  {
     name: 'D1ChartGrid',
     reg: /^((d1|dd)-?(chart-?grid))$/ig
   },
   {
     name: 'D1ChartLegend',
     reg: /^((d1|dd)-?(chart-?legend))$/ig
+  },
+  {
+    name: 'D1ChartPie',
+    reg: /^((d1|dd)-?(chart-?pie))$/ig
   },
   {
     name: 'D1ChartReferenceLine',
@@ -189,6 +209,18 @@ export const componentsList: PluginComponentImports = [
   {
     name: 'D1ChartSeriesLine',
     reg: /^((d1|dd)-?(chart-?series-?line))$/ig
+  },
+  {
+    name: 'D1ChartSeriesScatter',
+    reg: /^((d1|dd)-?(chart-?series-?scatter))$/ig
+  },
+  {
+    name: 'D1ChartSparkline',
+    reg: /^((d1|dd)-?(chart-?sparkline))$/ig
+  },
+  {
+    name: 'D1ChartStackedSimple',
+    reg: /^((d1|dd)-?(chart-?stacked-?simple))$/ig
   },
   {
     name: 'D1ChartTooltip',
@@ -677,6 +709,14 @@ export const componentsList: PluginComponentImports = [
   {
     name: 'D1Tooltip',
     reg: /^((d1|dd)-?(tooltip))$/ig
+  },
+  {
+    name: 'D1Widget',
+    reg: /^((d1|dd)-?(widget))$/ig
+  },
+  {
+    name: 'D1WidgetGrid',
+    reg: /^((d1|dd)-?(widget-?grid))$/ig
   },
   {
     name: 'D1Window',

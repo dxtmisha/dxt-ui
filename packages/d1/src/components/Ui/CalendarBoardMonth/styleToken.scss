@@ -13,9 +13,10 @@
   & {
     --d1-calendarBoardMonth-borderWidth: 0;
     --d1-calendarBoardMonth-cellMinHeight: var(--d1-ref-spacing-28);
-    --d1-calendarBoardMonth-headerHeight: var(--d1-ref-spacing-10);
+    --d1-calendarBoardMonth-compactCellHeight: var(--d1-ref-spacing-14);
+    --d1-calendarBoardMonth-headerHeight: var(--d1-sys-spacing-size-md);
     --d1-calendarBoardMonth-todaySize: var(--d1-ref-spacing-8);
-    --d1-calendarBoardMonth-laneHeight: var(--d1-ref-spacing-6);
+    --d1-calendarBoardMonth-laneHeight: var(--d1-sys-spacing-size-sm);
     --d1-calendarBoardMonth-laneGap: var(--d1-ref-spacing-2px);
     
     &__weekdays {
@@ -56,6 +57,19 @@
       
       &:last-child {
         border-inline-end-width: 0;
+      }
+      
+      @container (max-width: calc(640px - 1px)) {
+        gap: var(--d1-ref-spacing-2px);
+        
+        padding: var(--d1-sys-spacing-x);
+      }
+    }
+    
+    &__cellSelected {
+      @container (max-width: calc(640px - 1px)) {
+        @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)}); @include ui.backgroundColor('init');
+        @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       }
     }
     
@@ -102,6 +116,18 @@
       @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
     }
     
+    &__cellDots {
+      gap: var(--d1-ref-spacing-2px);
+    }
+    
+    &__cellDot {
+      @include ui.width(#{var(--d1-sys-spacing-x)});
+      @include ui.height(#{var(--d1-sys-spacing-x)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
     &__laneItem {
       padding-inline: var(--d1-ref-spacing-2px);
     }
@@ -116,6 +142,9 @@
       gap: var(--d1-sys-spacing-xs);
       
       padding: var(--d1-sys-spacing-md);
+      
+      min-width: var(--d1-ref-spacing-56);
+      max-width: var(--d1-ref-spacing-76);
       
       border-radius: var(--d1-sys-rounded-xl);
     }
@@ -136,6 +165,43 @@
     }
     
     &__popoverEmpty {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__agenda {
+      gap: var(--d1-sys-spacing-xs);
+      
+      padding: var(--d1-sys-spacing-sm);
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+      border-top-width: var(--d1-calendarBoardMonth-borderWidth);
+      border-top-style: solid;
+    }
+    
+    &__agendaHeader {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__agendaList {
+      gap: var(--d1-sys-spacing-x);
+    }
+    
+    &__agendaEmpty {
       font-family: var(--d1-sys-font-family-basic), sans-serif;
       @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
       font-weight: var(--d1-sys-font-weight-regular);

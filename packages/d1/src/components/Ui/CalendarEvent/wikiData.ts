@@ -11,6 +11,8 @@ const propsNames: StorybookProps = [
   { name: 'compact', type: 'boolean' },
   { name: 'continuedEnd', type: 'boolean' },
   { name: 'continuedStart', type: 'boolean' },
+  { name: 'description', type: 'string | number' },
+  { name: 'descriptionId', type: 'string' },
   { name: 'disabled', type: 'boolean' },
   { name: 'dot', type: 'boolean' },
   { name: 'icon', type: 'IconValue<IconProps>' },
@@ -19,7 +21,8 @@ const propsNames: StorybookProps = [
   { name: 'iconHide', type: 'boolean' },
   { name: 'iconPalette', type: 'boolean' },
   { name: 'iconTurn', type: 'boolean' },
-  { name: 'label', type: 'string' },
+  { name: 'label', type: 'NumberOrString' },
+  { name: 'labelId', type: 'string' },
   { name: 'loading', type: 'unknown' },
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'readonly', type: 'boolean' },
@@ -31,7 +34,8 @@ const propsNames: StorybookProps = [
 
 const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
-  { name: 'default', description: `Custom content inside the event item / Пользовательское содержимое внутри элемента события`, properties: [{ name: 'props', type: '(Record<string, never>) | undefined' }] }
+  { name: 'default', description: `Default slot content/ Содержимое слота по умолчанию`, properties: [{ name: 'props', type: '(any) | undefined' }] },
+  { name: 'description', description: `Description slot/ Слот описания`, properties: [{ name: 'props', type: '(any) | undefined' }] }
   // :slotsList [!] System label / Системная метка
 ]
 

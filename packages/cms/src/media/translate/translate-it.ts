@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'Email, nome utente o password non validi',
   'cms-auth-error_blocked': 'Il tuo account è bloccato o inattivo. Contatta un amministratore',
   'cms-auth-already_authenticated': 'Hai già effettuato l’accesso',
+  'cms-auth-forgot_password': 'Hai dimenticato la password?',
 
   'cms-password_reset-title': 'Reimposta password',
   'cms-password_reset-description_request': 'Scegli un canale per ricevere un link o un codice di reimpostazione',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'Impossibile inviare le istruzioni di reimpostazione. Riprova',
   'cms-password_reset-error_resend_locked': 'Potrai inviare di nuovo tra [time]',
   'cms-password_reset-error_verify': 'Token di reimpostazione o codice di verifica non valido o scaduto',
-  'cms-password_reset-error_confirm': 'Impossibile reimpostare la password. Controlla la password e riprova'
+  'cms-password_reset-error_confirm': 'Impossibile reimpostare la password. Controlla la password e riprova',
+
+  'cms-theme-aria': 'Tema colore',
+  'cms-theme-auto': 'Auto',
+  'cms-theme-light': 'Chiaro',
+  'cms-theme-dark': 'Scuro'
 }

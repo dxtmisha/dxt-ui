@@ -14,6 +14,7 @@ import DemoValue from '../../components/DemoValue.vue'
 
 const axisOptions: readonly ChartAxisDirection[] = ['x', 'y']
 const tickOptions: readonly number[] = [0, 3, 5, 8]
+const tickRoundingOptions: readonly number[] = [0.1, 1, 0.01, 0.5, 0]
 const paddingXOptions: readonly number[] = [0, 10, 50]
 
 const explicitItems: readonly ChartAxisInputItem[] = [
@@ -41,6 +42,7 @@ const contextSeries: ChartSeriesList = [
 
 const axis = ref<ChartAxisDirection>('x')
 const tickCount = ref<number>(5)
+const tickRounding = ref<number>(0.1)
 const paddingX = ref<number>(0)
 const useExplicit = ref<boolean>(false)
 const isMounted = ref<boolean>(true)
@@ -55,6 +57,7 @@ const domMetrics = ref<{ itemCount: number, classes: string, ariaHidden: string 
 const activeState = computed(() => ({
   axis: axis.value,
   tickCount: tickCount.value,
+  tickRounding: tickRounding.value,
   paddingX: paddingX.value,
   useExplicit: useExplicit.value
 }))
@@ -73,6 +76,7 @@ const updateMetrics = async (): Promise<void> => {
 const resetInteractive = (): void => {
   axis.value = 'x'
   tickCount.value = 5
+  tickRounding.value = 0.1
   paddingX.value = 0
   useExplicit.value = false
 }
@@ -167,6 +171,16 @@ watch(activeState, updateMetrics, { immediate: true, deep: true })
             @click="tickCount = count"
           />
           <D1Button
+            v-for="step in tickRoundingOptions"
+            :key="`round-${step}`"
+            :data-testid="`btn-axis-round-${step}`"
+            size="sm"
+            :primary="tickRounding === step"
+            :outline="tickRounding !== step"
+            :label="`round: ${step}`"
+            @click="tickRounding = step"
+          />
+          <D1Button
             v-for="value in paddingXOptions"
             :key="`pad-${value}`"
             :data-testid="`btn-axis-pad-${value}`"
@@ -205,6 +219,7 @@ watch(activeState, updateMetrics, { immediate: true, deep: true })
             :max-y="100"
             :tick-count-x="tickCount"
             :tick-count-y="tickCount"
+            :tick-rounding="tickRounding"
             :padding-x="paddingX"
             :items="useExplicit ? explicitItems : undefined"
             :class="axis === 'x' ? 'demo-chart-axis-page__full-x' : 'demo-chart-axis-page__full-y'"

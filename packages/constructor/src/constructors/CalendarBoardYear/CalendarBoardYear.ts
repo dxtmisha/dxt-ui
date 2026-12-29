@@ -166,7 +166,6 @@ export class CalendarBoardYear extends DesignLogicAbstract<
     return {
       ...AriaStaticInclude.role('region'),
       ...AriaStaticInclude.label(String(this.i('date').viewYear)),
-      ...AriaStaticInclude.readonly(this.i('enabled').isReadonly),
       ...this.i('enabled').aria
     }
   }
@@ -212,7 +211,7 @@ export class CalendarBoardYear extends DesignLogicAbstract<
     this.emits?.('dayClick', {
       date: payload.date,
       events: this.getDayEvents(payload.date),
-      nativeEvent: new MouseEvent('click')
+      nativeEvent: typeof MouseEvent !== 'undefined' ? new MouseEvent('click') : ({} as MouseEvent)
     })
   }
 

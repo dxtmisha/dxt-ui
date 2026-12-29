@@ -79,6 +79,7 @@ export class CalendarBoardLayout {
       normalized.push({
         id: item.id,
         title: item.title,
+        description: item.description,
         startDate,
         endDate,
         startMinutes: allDay ? 0 : startMinutes,
@@ -130,6 +131,10 @@ export class CalendarBoardLayout {
     rangeEnd: CalendarDateString
   ): Map<CalendarDateString, CalendarBoardEventNormalized[]> {
     const map = new Map<CalendarDateString, CalendarBoardEventNormalized[]>()
+
+    if (events.length === 0 || rangeEnd < rangeStart) {
+      return map
+    }
 
     for (const event of events) {
       if (event.endDate < rangeStart || event.startDate > rangeEnd) {

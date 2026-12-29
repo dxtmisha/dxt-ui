@@ -57,20 +57,19 @@ export const ChartSeriesLine: Story = {
 
 // :story-items [!] System label / Системная метка
 export const ChartSeriesLineCurveAndArea: Story = {
-  name: 'Тип кривой и заливка области',
+  name: 'Типы кривой (плавная, ломаная, ступенчатая)',
   render: () => ({
     components: { D1ChartSeriesLine },
     template: `
         
         <div class="wiki-storybook-group wiki-storybook-group--gapX3">
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">smooth + area</div>
+            <div class="wiki-storybook-item__label">smooth</div>
             <D1ChartSeriesLine
               data-testid="line-smooth"
               curve="smooth"
-              :show-area="true"
-              :width="280"
-              :height="180"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="10"
               :min-y="0"
@@ -79,13 +78,55 @@ export const ChartSeriesLineCurveAndArea: Story = {
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">linear + no area</div>
+            <div class="wiki-storybook-item__label">linear</div>
             <D1ChartSeriesLine
               data-testid="line-linear"
               curve="linear"
-              :show-area="false"
-              :width="280"
-              :height="180"
+              area-style="none"
+              :width="240"
+              :height="160"
+              :min-x="0"
+              :max-x="10"
+              :min-y="0"
+              :max-y="100"
+              :data="[{ x: 0, y: 20 }, { x: 5, y: 85 }, { x: 10, y: 45 }]"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
+            <div class="wiki-storybook-item__label">step</div>
+            <D1ChartSeriesLine
+              data-testid="line-stepped"
+              curve="step"
+              :width="240"
+              :height="160"
+              :min-x="0"
+              :max-x="10"
+              :min-y="0"
+              :max-y="100"
+              :data="[{ x: 0, y: 20 }, { x: 5, y: 85 }, { x: 10, y: 45 }]"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
+            <div class="wiki-storybook-item__label">stepBefore</div>
+            <D1ChartSeriesLine
+              data-testid="line-stepped-before"
+              curve="stepBefore"
+              :width="240"
+              :height="160"
+              :min-x="0"
+              :max-x="10"
+              :min-y="0"
+              :max-y="100"
+              :data="[{ x: 0, y: 20 }, { x: 5, y: 85 }, { x: 10, y: 45 }]"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
+            <div class="wiki-storybook-item__label">stepAfter</div>
+            <D1ChartSeriesLine
+              data-testid="line-stepped-after"
+              curve="stepAfter"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="10"
               :min-y="0"
@@ -98,12 +139,18 @@ export const ChartSeriesLineCurveAndArea: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    const smooth = canvasElement.querySelector('[data-testid="line-smooth"]')
-    const linear = canvasElement.querySelector('[data-testid="line-linear"]')
-    await expect(smooth?.querySelector('.d1-chartSeriesLine__path')?.getAttribute('d')).toContain('C')
-    await expect(smooth?.querySelector('.d1-chartSeriesLine__area')).toBeInTheDocument()
-    await expect(linear?.querySelector('.d1-chartSeriesLine__path')?.getAttribute('d')).toContain('L')
-    await expect(linear?.querySelector('.d1-chartSeriesLine__area')).toBeNull()
+    const smoothElement = canvasElement.querySelector('[data-testid="line-smooth"]')
+    const linearElement = canvasElement.querySelector('[data-testid="line-linear"]')
+    const steppedElement = canvasElement.querySelector('[data-testid="line-stepped"]')
+    const steppedBeforeElement = canvasElement.querySelector('[data-testid="line-stepped-before"]')
+    const steppedAfterElement = canvasElement.querySelector('[data-testid="line-stepped-after"]')
+    await expect(smoothElement?.querySelector('.d1-chartSeriesLine__path')?.getAttribute('d')).toContain('C')
+    await expect(smoothElement?.querySelector('.d1-chartSeriesLine__area')).toBeInTheDocument()
+    await expect(linearElement?.querySelector('.d1-chartSeriesLine__path')?.getAttribute('d')).toContain('L')
+    await expect(linearElement?.querySelector('.d1-chartSeriesLine__area')).toBeNull()
+    await expect(steppedElement?.querySelector('.d1-chartSeriesLine__path')?.getAttribute('d')).toContain('H')
+    await expect(steppedBeforeElement?.querySelector('.d1-chartSeriesLine__path')?.getAttribute('d')).toContain('V')
+    await expect(steppedAfterElement?.querySelector('.d1-chartSeriesLine__path')?.getAttribute('d')).toContain('H')
   }
 }
 export const ChartSeriesLineStylesAndSizes: Story = {
@@ -159,19 +206,19 @@ export const ChartSeriesLineStylesAndSizes: Story = {
   }
 }
 export const ChartSeriesLineVariants: Story = {
-  name: 'Варианты отображения',
+  name: 'Стили области и видимость линии',
   render: () => ({
     components: { D1ChartSeriesLine },
     template: `
         
         <div class="wiki-storybook-group wiki-storybook-group--gapX3">
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">default</div>
+            <div class="wiki-storybook-item__label">gradient</div>
             <D1ChartSeriesLine
-              data-testid="line-var-default"
-              variant="default"
-              :width="280"
-              :height="180"
+              data-testid="line-area-gradient"
+              area-style="gradient"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="10"
               :min-y="0"
@@ -180,12 +227,13 @@ export const ChartSeriesLineVariants: Story = {
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">solid</div>
+            <div class="wiki-storybook-item__label">filled + showLine: false</div>
             <D1ChartSeriesLine
-              data-testid="line-var-solid"
-              variant="solid"
-              :width="280"
-              :height="180"
+              data-testid="line-area-filled"
+              area-style="filled"
+              :show-line="false"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="10"
               :min-y="0"
@@ -194,12 +242,13 @@ export const ChartSeriesLineVariants: Story = {
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">subtle</div>
+            <div class="wiki-storybook-item__label">none + showLine: false (points)</div>
             <D1ChartSeriesLine
-              data-testid="line-var-subtle"
-              variant="subtle"
-              :width="280"
-              :height="180"
+              data-testid="line-area-points"
+              area-style="none"
+              :show-line="false"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="10"
               :min-y="0"
@@ -212,10 +261,18 @@ export const ChartSeriesLineVariants: Story = {
     `
   }),
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('[data-testid="line-var-default"]')).toHaveClass('d1-chartSeriesLine--variant--default')
-    await expect(canvasElement.querySelector('[data-testid="line-var-solid"]')).toHaveClass('d1-chartSeriesLine--variant--solid')
-    await expect(canvasElement.querySelector('[data-testid="line-var-subtle"]')).toHaveClass('d1-chartSeriesLine--variant--subtle')
-    await expect(canvasElement.querySelectorAll('[data-testid="line-var-subtle"] [data-chart-label="true"]').length).toBe(0)
+    const gradient = canvasElement.querySelector('[data-testid="line-area-gradient"]')
+    const filled = canvasElement.querySelector('[data-testid="line-area-filled"]')
+    const points = canvasElement.querySelector('[data-testid="line-area-points"]')
+    await expect(gradient).toHaveClass('d1-chartSeriesLine--areaStyle--gradient')
+    await expect(gradient?.querySelector('.d1-chartSeriesLine__path')).toBeInTheDocument()
+    await expect(filled).toHaveClass('d1-chartSeriesLine--areaStyle--filled')
+    await expect(filled?.querySelector('.d1-chartSeriesLine__path')).toBeNull()
+    await expect(filled?.querySelector('.d1-chartSeriesLine__area')).toBeInTheDocument()
+    await expect(points).toHaveClass('d1-chartSeriesLine--areaStyle--none')
+    await expect(points?.querySelector('.d1-chartSeriesLine__path')).toBeNull()
+    await expect(points?.querySelector('.d1-chartSeriesLine__area')).toBeNull()
+    await expect(points?.querySelectorAll('circle').length).toBe(3)
   }
 }
 export const ChartSeriesLinePointsAndLabels: Story = {
@@ -297,7 +354,7 @@ export const ChartSeriesLineEmptyState: Story = {
   }
 }
 export const ChartSeriesLineTestDirectionAndGradient: Story = {
-  name: 'Тест: Направление y, paletteGradient, варианты muted/ghost и focusIndex',
+  name: 'Тест: Направление y, paletteGradient, areaStyle soft/tinted и focusIndex',
   render: () => ({
     components: { D1ChartSeriesLine },
     template: `
@@ -310,7 +367,7 @@ export const ChartSeriesLineTestDirectionAndGradient: Story = {
               name="trend"
               label="Trend"
               direction="y"
-              variant="muted"
+              area-style="soft"
               :palette-gradient="['blue', 'teal']"
               :focus-index="1"
               :width="280"
@@ -324,10 +381,10 @@ export const ChartSeriesLineTestDirectionAndGradient: Story = {
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">ghost + sm</div>
+            <div class="wiki-storybook-item__label">tinted + sm</div>
             <D1ChartSeriesLine
-              data-testid="line-test-ghost"
-              variant="ghost"
+              data-testid="line-test-tinted"
+              area-style="tinted"
               line-size="sm"
               palette="teal"
               :width="280"
@@ -345,12 +402,13 @@ export const ChartSeriesLineTestDirectionAndGradient: Story = {
   }),
   play: async ({ canvasElement }) => {
     const grad = canvasElement.querySelector('[data-testid="line-test-gradient"]')
-    const ghost = canvasElement.querySelector('[data-testid="line-test-ghost"]')
+    const tinted = canvasElement.querySelector('[data-testid="line-test-tinted"]')
     await expect(grad).toHaveClass('d1-chartSeriesLine--direction--y')
+    await expect(grad).toHaveClass('d1-chartSeriesLine--areaStyle--soft')
     await expect(grad?.querySelectorAll('linearGradient').length).toBe(2)
     await expect(grad?.querySelectorAll('.d1-chartSeriesLine__point--focus').length).toBe(1)
-    await expect(ghost).toHaveClass('d1-chartSeriesLine--variant--ghost')
-    await expect(ghost).toHaveClass('d1-chartSeriesLine--lineSize--sm')
+    await expect(tinted).toHaveClass('d1-chartSeriesLine--areaStyle--tinted')
+    await expect(tinted).toHaveClass('d1-chartSeriesLine--lineSize--sm')
   }
 }
 export const ChartSeriesLineTestBoundariesAndFocus: Story = {

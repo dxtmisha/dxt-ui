@@ -4,6 +4,18 @@
   "#description": {},
   "#button": {},
   "~selected": {},
+  "~textAlign": {
+    "left": {
+      "text-align": "start"
+    },
+    "center": {
+      "text-align": "center"
+    },
+    "right": {
+      "text-align": "end"
+    },
+    "_default": "left"
+  },
   "~position": {
     "~top": {},
     "~bottom": {},

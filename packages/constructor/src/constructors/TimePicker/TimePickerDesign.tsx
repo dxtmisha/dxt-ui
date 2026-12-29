@@ -99,9 +99,13 @@ export class TimePickerDesign<
         [
           h('div', { class: this.classes?.value.headerTitle }, display.title),
           h('div', { class: this.classes?.value.headerValue }, [
+            // The direction follows the text, so AM stays after the time in right-to-left pages
             h(
               'span',
-              { class: formattedValue ? undefined : this.classes?.value.headerPlaceholder },
+              {
+                class: formattedValue ? undefined : this.classes?.value.headerPlaceholder,
+                dir: 'auto'
+              },
               formattedValue ?? text.selectTime
             )
           ])

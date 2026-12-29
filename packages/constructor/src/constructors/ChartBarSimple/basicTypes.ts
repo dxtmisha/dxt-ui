@@ -14,13 +14,13 @@ export type ChartBarSimpleItem = {
   palette?: string
 }
 
-/** Processed bar item enriched with computed percent height and formatted value / Обработанный элемент столбца с высотой в процентах и форматом значения */
+/** Processed bar item enriched with computed percent size and formatted value / Обработанный элемент столбца с размером в процентах и форматом значения */
 export type ChartBarSimpleFormattedItem = ChartBarSimpleItem & {
   /** Stable VNode key / Стабильный ключ VNode */
   key: string
   /** Formatted display value string / Отформатированная строка значения */
   formattedValue: string
-  /** Relative bar height percentage string / Относительная высота столбца в процентах */
+  /** Relative bar size percentage string (height in vertical mode, width in horizontal mode) / Относительный размер столбца в процентах (высота в вертикальном режиме, ширина в горизонтальном) */
   percent: `${number}%`
   /** Whether item represents collapsed overflow items (+N) / Представляет ли элемент объединённый остаток (+N) */
   isOverflow: boolean

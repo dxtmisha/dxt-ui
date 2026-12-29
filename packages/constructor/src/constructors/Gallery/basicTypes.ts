@@ -3,7 +3,7 @@ import type { WindowControlItem } from '../Window'
 
 /** Image of a gallery / Изображение галереи */
 export type GalleryItem = GalleryThumbnailsItem & {
-  /** Caption shown under the image / Подпись под изображением */
+  /** Caption shown over the bottom of the image / Подпись поверх низа изображения */
   caption?: string
 }
 

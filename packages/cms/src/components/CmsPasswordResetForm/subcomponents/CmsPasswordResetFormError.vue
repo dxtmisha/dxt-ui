@@ -22,7 +22,6 @@ const translate = useTranslateRef([
   'cms-password_reset-error_request',
   'cms-password_reset-error_verify',
   'cms-password_reset-error_confirm',
-  'cms-password_reset-error_password_mismatch',
   'cms-password_reset-error_resend_locked'
 ] as const)
 
@@ -53,7 +52,6 @@ const label = computed(() => {
     name="alert-error"
     class="cms-password-reset-form__error"
     role="alert"
-    aria-live="polite"
     :props="{
       label
     }"

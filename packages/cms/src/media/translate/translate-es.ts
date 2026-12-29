@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'Correo electrónico, usuario o contraseña no válidos',
   'cms-auth-error_blocked': 'Tu cuenta está bloqueada o inactiva. Contacta con un administrador',
   'cms-auth-already_authenticated': 'Ya has iniciado sesión',
+  'cms-auth-forgot_password': '¿Olvidaste tu contraseña?',
 
   'cms-password_reset-title': 'Restablecer contraseña',
   'cms-password_reset-description_request': 'Elige un canal para recibir un enlace o código para restablecer la contraseña',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'No se pudieron enviar las instrucciones de restablecimiento. Inténtalo de nuevo',
   'cms-password_reset-error_resend_locked': 'Podrá volver a enviar en [time]',
   'cms-password_reset-error_verify': 'Token de restablecimiento o código de verificación no válido o caducado',
-  'cms-password_reset-error_confirm': 'No se pudo restablecer la contraseña. Verifica tu contraseña e inténtalo de nuevo'
+  'cms-password_reset-error_confirm': 'No se pudo restablecer la contraseña. Verifica tu contraseña e inténtalo de nuevo',
+
+  'cms-theme-aria': 'Tema de color',
+  'cms-theme-auto': 'Auto',
+  'cms-theme-light': 'Claro',
+  'cms-theme-dark': 'Oscuro'
 }

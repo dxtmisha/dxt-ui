@@ -59,9 +59,11 @@ export class TimePickerState extends DesignLifecycleAbstract {
     return this.internalMode.value
   }
 
-  /** Edited unit / Редактируемая единица */
+  /** Edited unit, minutes while the seconds are hidden / Редактируемая единица, минуты, пока секунды скрыты */
   get view(): TimePickerView {
-    return this.internalView.value
+    const view = this.internalView.value
+
+    return view === 'second' && !this.props.showSeconds ? 'minute' : view
   }
 
   /** Active period / Активный период */
@@ -289,9 +291,9 @@ export class TimePickerState extends DesignLifecycleAbstract {
   }
 
   /**
-   * Clears the draft.
+   * Clears the draft only. The committed value is cleared with setValue().
    *
-   * Очищает черновик.
+   * Очищает только черновик. Подтверждённое значение очищается через setValue().
    */
   clear(): void {
     this.reset(undefined)

@@ -1,0 +1,35 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartFunnelSimple` component visualizes sequential conversion stages using lightweight HTML/flex proportional bars with automatic step-to-step conversion rates.
+
+Each stage automatically scales relative to the top volume and calculates both cumulative retention (`showPercent`) and drop-off conversion relative to the previous stage (`showConversion`).
+
+**Key features:**
+
+- **Automatic Conversion Math:** Computes step-to-step conversion (`→ 64%`) and total share from the entry stage automatically
+- **Centered or Start Alignment:** Choose between classic pyramid centering (`align="center"`) and left-aligned comparison (`align="start"`)
+- **Adaptive, Empty & Skeleton Ready:** Compact responsive modes (`adaptive`, `container`), tapering empty silhouette with `textNoData`, and `isSkeleton` support
+
+**Common use cases:**
+
+- E-commerce checkout and onboarding conversion funnels
+- CRM sales pipelines from leads to closed deals
+
+<Source
+    code={`
+<template>
+  <ChartFunnelSimple
+    aria-label="Checkout funnel"
+    :data="[
+      { label: 'Visits', value: 1200 },
+      { label: 'Cart', value: 640 },
+      { label: 'Checkout', value: 310 },
+      { label: 'Purchased', value: 145 }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartFunnelSimple turns stage volumes into a clear, accessible conversion funnel without heavy SVG layout code.

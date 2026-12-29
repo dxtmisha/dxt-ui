@@ -63,6 +63,29 @@ describe('Global', () => {
       expect(Global.get('constructor')).toBeUndefined()
     })
 
+    it('should return defaultValue when key is missing or undefined, while preserving stored falsy values', () => {
+      Global.add({
+        flag: false,
+        zero: 0,
+        empty: '',
+        nullValue: null,
+        explicitUndefined: undefined
+      })
+
+      const fallbackString = Global.get('missing', 'fallback')
+      const explicitGeneric = Global.get<number>('missing', 42)
+
+      expectTypeOf(fallbackString).toEqualTypeOf<string>()
+      expectTypeOf(explicitGeneric).toEqualTypeOf<number>()
+      expect(fallbackString).toBe('fallback')
+      expect(explicitGeneric).toBe(42)
+      expect(Global.get('explicitUndefined', 'default')).toBe('default')
+      expect(Global.get('flag', true)).toBe(false)
+      expect(Global.get('zero', 10)).toBe(0)
+      expect(Global.get('empty', 'non-empty')).toBe('')
+      expect(Global.get('nullValue', 'fallback')).toBeNull()
+    })
+
     it('should skip reserved prototype keys in server JSON data', () => {
       Global.add(JSON.parse('{"__proto__":{"featureEnabled":true},"constructor":1,"prototype":2,"site":"example"}'))
 

@@ -1,0 +1,44 @@
+{
+  "barHeight": { "_type": "var" },
+  "compactBarHeight": { "_type": "var" },
+  "segmentGap": { "_type": "var" },
+  "gap": { "_type": "var" },
+  "legendGap": { "_type": "var" },
+  "itemGap": { "_type": "var" },
+  "markerSize": { "_type": "var" },
+  "valueDisplay": { "_type": "var" },
+  "#track": {},
+  "#segment": {},
+  "#legend": {},
+  "#legendItem": {},
+  "#legendMarker": {},
+  "#legendLabel": {},
+  "#legendValue": {},
+  "#empty": {},
+  "#emptyTrack": {},
+  "#emptyLabel": {},
+  "~size": {
+    "~sm": {},
+    "~md": {},
+    "~lg": {},
+    "_default": "md"
+  },
+  "~adaptive": {
+    "~full": {},
+    "~compactAlways": {
+      "barHeight": "{??compactBarHeight}",
+      "valueDisplay": "none"
+    },
+    "group|compact": {
+      "link|compact": "{??adaptive.compactAlways}",
+      "_type": "media-max-group"
+    },
+    "_default": "full"
+  },
+  "~container": {
+    "group|compact": {
+      "link|compact": "{??adaptive.compactAlways}",
+      "_type": "container-max-group"
+    }
+  }
+}

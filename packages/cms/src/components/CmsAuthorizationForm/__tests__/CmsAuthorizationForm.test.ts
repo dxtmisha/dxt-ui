@@ -20,6 +20,8 @@ vi.mock('../../../composables/useCmsUser', () => ({
   })
 }))
 
+import { GlobalServer } from '@dxtmisha/functional-basic'
+import { CmsGlobalKey } from '../../../types/cmsInitTypes'
 import { cmsComponentBasicList } from '../../../media/components/cmsComponentBasicList'
 import { cmsComponentList } from '../../../media/components/cmsComponentList'
 
@@ -36,12 +38,14 @@ function mountForm(props: Record<string, unknown> = {}) {
   document.body.appendChild(host)
   const emittedSuccess: unknown[] = []
   const emittedError: unknown[] = []
+  const onPasswordReset = vi.fn()
 
   const app = createApp({
     render: () => h(CmsAuthorizationForm, {
       ...props,
-      onSuccess: (data: unknown) => emittedSuccess.push(data),
-      onError: (error: unknown) => emittedError.push(error)
+      'onSuccess': (data: unknown) => emittedSuccess.push(data),
+      'onError': (error: unknown) => emittedError.push(error),
+      'onPassword-reset': onPasswordReset
     })
   })
 
@@ -51,7 +55,7 @@ function mountForm(props: Record<string, unknown> = {}) {
     host.remove()
   })
 
-  return { host, emittedSuccess, emittedError }
+  return { host, emittedSuccess, emittedError, onPasswordReset }
 }
 
 describe('CmsAuthorizationForm', () => {
@@ -124,6 +128,19 @@ describe('CmsAuthorizationForm', () => {
               disabled: inputProps.disabled,
               onInput: (event: Event) => emit('update:modelValue', (event.target as HTMLInputElement).value)
             })
+          }
+        })
+      },
+      {
+        name: 'link',
+        component: defineComponent({
+          props: ['label', 'disabled'],
+          setup(linkProps) {
+            return () => h('a', {
+              'role': 'button',
+              'aria-disabled': linkProps.disabled,
+              'class': 'test-link'
+            }, linkProps.label)
           }
         })
       },
@@ -223,7 +240,6 @@ describe('CmsAuthorizationForm', () => {
     const alert = host.querySelector('.test-alert')
     expect(alert).not.toBeNull()
     expect(alert?.getAttribute('role')).toBe('alert')
-    expect(alert?.getAttribute('aria-live')).toBe('polite')
     expect(alert?.getAttribute('data-palette')).toBeNull()
   })
 
@@ -378,5 +394,57 @@ describe('CmsAuthorizationForm', () => {
     await nextTick()
 
     expect(host.querySelector('.test-alert')?.textContent).toBe('cms-auth-error_blocked')
+  })
+
+  it('emits password-reset when clicking the forgot-password link and ignores clicks while loading', async () => {
+    const { host, onPasswordReset } = mountForm()
+    const link = host.querySelector<HTMLAnchorElement>('.cms-authorization-form__password-reset')!
+
+    expect(link).not.toBeNull()
+    await vi.waitFor(() => {
+      expect(link.textContent).toBe('cms-auth-forgot_password')
+    })
+
+    link.click()
+    await nextTick()
+    expect(onPasswordReset).toHaveBeenCalledTimes(1)
+
+    mockLoginLoading.value = true
+    await nextTick()
+    expect(link.getAttribute('aria-disabled')).toBe('true')
+
+    link.click()
+    await nextTick()
+    expect(onPasswordReset).toHaveBeenCalledTimes(1)
+  })
+
+  it('hides the forgot-password link when password reset is disabled in GlobalServer', () => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
+      if (name === CmsGlobalKey.passwordReset) {
+        return false
+      }
+
+      return defaultValue as never
+    })
+
+    const { host } = mountForm()
+
+    expect(host.querySelector('.cms-authorization-form__password-reset')).toBeNull()
+    vi.restoreAllMocks()
+  })
+
+  it('hides the forgot-password link when both password reset channels are disabled', () => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
+      if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
+        return false
+      }
+
+      return defaultValue as never
+    })
+
+    const { host } = mountForm()
+
+    expect(host.querySelector('.cms-authorization-form__password-reset')).toBeNull()
+    vi.restoreAllMocks()
   })
 })

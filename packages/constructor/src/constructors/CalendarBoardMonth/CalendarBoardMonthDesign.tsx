@@ -23,6 +23,9 @@ import type {
   CalendarBoardMonthSlots
 } from './types'
 
+/** Maximum compact event indicator dots rendered inside a mobile month cell / Максимум компактных точек-индикаторов в мобильной ячейке месяца */
+const MAX_COMPACT_DOTS = 4
+
 /**
  * CalendarBoardMonthDesign rendering and composition class.
  *
@@ -126,6 +129,8 @@ export class CalendarBoardMonthDesign<
     const dayEvents = eventsHelper.getDayEvents(day.value)
     const label = eventsHelper.formatDayLabel(day.year, day.month, day.day, day.monthStart)
     const isWeekend = this.item.isWeekend(day.weekday)
+    const isSelected = this.item.getSelectedDay()?.value === day.value
+    const visibleDots = dayEvents.slice(0, MAX_COMPACT_DOTS)
 
     const headerChildren: VNode[] = []
 
@@ -169,13 +174,27 @@ export class CalendarBoardMonthDesign<
         'data-date': day.value,
         'class': [
           this.classes?.value.cell,
+          isSelected ? this.classes?.value.cellSelected : undefined,
           day.outside ? this.classes?.value.cellOutside : undefined,
           isWeekend ? this.classes?.value.cellWeekend : undefined
         ],
         'onClick': (nativeEvent: MouseEvent) => this.item.onDayClick(day.value, nativeEvent)
       },
       [
-        h('div', { class: this.classes?.value.cellHeader }, headerChildren)
+        h('div', { class: this.classes?.value.cellHeader }, headerChildren),
+        visibleDots.length > 0
+          ? h(
+              'span',
+              {
+                class: this.classes?.value.cellDots,
+                ...this.item.dotsAria
+              },
+              visibleDots.map(eventItem => h('span', {
+                key: `dot-${day.value}-${eventItem.id}`,
+                class: this.classes?.value.cellDot
+              }))
+            )
+          : null
       ]
     )
   }
@@ -314,6 +333,33 @@ export class CalendarBoardMonthDesign<
   }
 
   /**
+   * Renders the compact mobile agenda panel showing all events for the selected day below the month grid.
+   *
+   * Рендерит компактную мобильную панель списка событий выбранного дня под сеткой месяца.
+   * @returns agenda VNode or null / VNode панели списка событий или null
+   */
+  readonly renderAgenda = (): VNode | null => {
+    const selectedDay = this.item.getSelectedDay()
+
+    if (!selectedDay) {
+      return null
+    }
+
+    const dayEvents = this.item.i('events').getDayEvents(selectedDay.value)
+
+    return h('div', { class: this.classes?.value.agenda }, [
+      h('div', { class: this.classes?.value.agendaHeader }, selectedDay.ariaLabel),
+      dayEvents.length > 0
+        ? h(
+            'div',
+            { class: this.classes?.value.agendaList },
+            dayEvents.flatMap(eventItem => this.renderEventNode(eventItem))
+          )
+        : h('div', { class: this.classes?.value.agendaEmpty }, this.item.i('text').noEvents ?? 'No events')
+    ])
+  }
+
+  /**
    * Initializes exposed properties and methods.
    *
    * Инициализирует открытые свойства и методы.
@@ -339,12 +385,15 @@ export class CalendarBoardMonthDesign<
         week: this.naming.getSubClass('week'),
         cells: this.naming.getSubClass('cells'),
         cell: this.naming.getSubClass('cell'),
+        cellSelected: this.naming.getSubClass('cellSelected'),
         cellOutside: this.naming.getSubClass('cellOutside'),
         cellWeekend: this.naming.getSubClass('cellWeekend'),
         cellHeader: this.naming.getSubClass('cellHeader'),
         cellNumber: this.naming.getSubClass('cellNumber'),
         cellNumberToday: this.naming.getSubClass('cellNumberToday'),
         cellExtra: this.naming.getSubClass('cellExtra'),
+        cellDots: this.naming.getSubClass('cellDots'),
+        cellDot: this.naming.getSubClass('cellDot'),
         lanes: this.naming.getSubClass('lanes'),
         laneItem: this.naming.getSubClass('laneItem'),
         moreRow: this.naming.getSubClass('moreRow'),
@@ -353,7 +402,11 @@ export class CalendarBoardMonthDesign<
         popover: this.naming.getSubClass('popover'),
         popoverHeader: this.naming.getSubClass('popoverHeader'),
         popoverList: this.naming.getSubClass('popoverList'),
-        popoverEmpty: this.naming.getSubClass('popoverEmpty')
+        popoverEmpty: this.naming.getSubClass('popoverEmpty'),
+        agenda: this.naming.getSubClass('agenda'),
+        agendaHeader: this.naming.getSubClass('agendaHeader'),
+        agendaList: this.naming.getSubClass('agendaList'),
+        agendaEmpty: this.naming.getSubClass('agendaEmpty')
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
@@ -381,8 +434,8 @@ export class CalendarBoardMonthDesign<
     return h(
       'div',
       mergeProps(
-        this.getAttrs(),
         this.item.aria,
+        this.getAttrs(),
         {
           ref: this.element,
           class: this.classes?.value.main,
@@ -395,7 +448,8 @@ export class CalendarBoardMonthDesign<
           'div',
           { class: this.classes?.value.grid },
           weeks.map(this.renderWeekRow)
-        )
+        ),
+        this.renderAgenda()
       ]
     )
   }

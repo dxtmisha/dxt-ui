@@ -92,12 +92,12 @@ describe('useCmsPasswordResetForm', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockPasswordResetLoading.value = false
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
         return true
       }
 
-      return undefined
+      return defaultValue as never
     })
   })
 
@@ -234,6 +234,11 @@ describe('useCmsPasswordResetForm', () => {
 
     expect(errors.passwordResetFormError.value).toBe('cms-password_reset-error_resend_locked')
     expect(stepRequest.passwordResetFormStepRequestResendWait.value).toBe('00:05')
+
+    errors.clearPasswordResetFormError()
+    await stepRequest.submitPasswordResetFormStepRequest()
+    expect(mockRequestPasswordReset).toHaveBeenCalledTimes(1)
+    expect(errors.passwordResetFormError.value).toBe('cms-password_reset-error_resend_locked')
 
     vi.advanceTimersByTime(5_000)
     expect(stepRequest.passwordResetFormStepRequestResendWait.value).toBe('')
@@ -393,9 +398,38 @@ describe('useCmsPasswordResetForm', () => {
 
     values.updatePasswordResetFormEmail('again@example.com')
     values.updatePasswordResetFormPhone('0901234567')
+    values.updatePasswordResetFormToken('stale-token')
+    values.updatePasswordResetFormPassword('StalePass!1')
     step.setPasswordResetFormStep(CmsPasswordResetFormStep.request)
-    expect(values.passwordResetFormEmail.value).toBe('')
-    expect(values.passwordResetFormPhone.value).toBe('')
+    expect(values.passwordResetFormEmail.value).toBe('again@example.com')
+    expect(values.passwordResetFormPhone.value).toBe('0901234567')
+    expect(values.passwordResetFormToken.value).toBe('')
+    expect(values.passwordResetFormPassword.value).toBe('')
+  })
+
+  it('clears errors on channel switch, blocks channel switch while loading, and reports network undefined failures', async () => {
+    const { channel, values, errors, step, stepRequest, stepVerify } = createFormScope()
+
+    mockRequestPasswordReset.mockResolvedValueOnce(undefined)
+    values.updatePasswordResetFormEmail('admin@example.com')
+    await stepRequest.submitPasswordResetFormStepRequest()
+    expect(errors.passwordResetFormError.value).toBe('cms-password_reset-error_request')
+
+    mockPasswordResetLoading.value = true
+    channel.updatePasswordResetFormChannel('sms')
+    expect(channel.passwordResetFormChannel.value).toBe('email')
+
+    mockPasswordResetLoading.value = false
+    channel.updatePasswordResetFormChannel('sms')
+    expect(channel.passwordResetFormChannel.value).toBe('sms')
+    expect(errors.passwordResetFormError.value).toBeUndefined()
+
+    mockVerifyPasswordReset.mockResolvedValueOnce(undefined)
+    channel.updatePasswordResetFormChannel('email')
+    step.setPasswordResetFormStep(CmsPasswordResetFormStep.verifyCode)
+    values.updatePasswordResetFormToken('network-error-token')
+    await stepVerify.submitPasswordResetFormStepVerify()
+    expect(errors.passwordResetFormError.value).toBe('cms-password_reset-error_verify')
   })
 
   it('navigates cleanly across verifySent and verifyCode branches and returns to request on prev', () => {
@@ -426,7 +460,7 @@ describe('useCmsPasswordResetForm', () => {
   })
 
   it('respects GlobalServer channel settings (email-only default, sms-only, and disabled)', () => {
-    vi.spyOn(GlobalServer, 'get').mockReturnValue(undefined)
+    vi.spyOn(GlobalServer, 'get').mockImplementation((_name: string, defaultValue?: unknown) => defaultValue as never)
 
     const defaultScope = createFormScope()
     expect(defaultScope.channel.passwordResetFormChannel.value).toBe('email')
@@ -436,7 +470,7 @@ describe('useCmsPasswordResetForm', () => {
     defaultScope.channel.updatePasswordResetFormChannel('sms')
     expect(defaultScope.channel.passwordResetFormChannel.value).toBe('email')
 
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordResetEmail) {
         return false
       }
@@ -444,7 +478,7 @@ describe('useCmsPasswordResetForm', () => {
         return true
       }
 
-      return undefined
+      return defaultValue as never
     })
 
     const smsOnlyScope = createFormScope()
@@ -455,12 +489,12 @@ describe('useCmsPasswordResetForm', () => {
     smsOnlyScope.channel.updatePasswordResetFormChannel('email')
     expect(smsOnlyScope.channel.passwordResetFormChannel.value).toBe('sms')
 
-    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string) => {
+    vi.spyOn(GlobalServer, 'get').mockImplementation((name: string, defaultValue?: unknown) => {
       if (name === CmsGlobalKey.passwordResetEmail || name === CmsGlobalKey.passwordResetSms) {
         return false
       }
 
-      return undefined
+      return defaultValue as never
     })
 
     const disabledScope = createFormScope()

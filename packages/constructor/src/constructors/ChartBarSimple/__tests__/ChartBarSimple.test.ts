@@ -23,6 +23,7 @@ describe('ChartBarSimple (Integration)', () => {
     const props = reactive<ChartBarSimpleProps>({
       ariaLabel: 'Country distribution',
       width: 320,
+      textNoData: undefined,
       data: [
         { label: 'VN', value: 100, palette: 'teal' },
         { label: 'US', value: 50, palette: 'indigo' }
@@ -54,7 +55,25 @@ describe('ChartBarSimple (Integration)', () => {
 
     const items = host.querySelectorAll('.d1-chartBarSimple__item')
     expect(items).toHaveLength(2)
-    expect((items[0] as HTMLElement).style.getPropertyValue('--d1-chartBarSimple-sys-height')).toBe('100%')
-    expect((items[1] as HTMLElement).style.getPropertyValue('--d1-chartBarSimple-sys-height')).toBe('50%')
+    expect((items[0] as HTMLElement).style.getPropertyValue('--d1-chartBarSimple-sys-size')).toBe('100%')
+    expect((items[1] as HTMLElement).style.getPropertyValue('--d1-chartBarSimple-sys-size')).toBe('50%')
+
+    props.isSkeleton = true
+    await nextTick()
+    expect(host.querySelector('.d1-chartBarSimple__bar')?.classList.contains('d1-skeleton__background')).toBe(true)
+    expect(host.querySelector('.d1-chartBarSimple__valueLabel span')?.classList.contains('d1-skeleton__text')).toBe(true)
+    expect(host.querySelector('.d1-chartBarSimple__label span')?.classList.contains('d1-skeleton__textVariant')).toBe(true)
+
+    props.data = []
+    await nextTick()
+    expect(root.classList.contains('d1-chartBarSimple--empty')).toBe(true)
+    expect(host.querySelectorAll('.d1-chartBarSimple__emptyBar')).toHaveLength(5)
+    expect(host.querySelector('.d1-chartBarSimple__emptyBar')?.classList.contains('d1-skeleton__background')).toBe(true)
+    expect(host.querySelector('.d1-chartBarSimple__emptyLabel')?.textContent).toBe('No data')
+    expect(host.querySelector('.d1-chartBarSimple__emptyLabel')?.classList.contains('d1-skeleton__none')).toBe(true)
+
+    props.textNoData = 'Empty chart'
+    await nextTick()
+    expect(host.querySelector('.d1-chartBarSimple__emptyLabel')?.textContent).toBe('Empty chart')
   })
 })

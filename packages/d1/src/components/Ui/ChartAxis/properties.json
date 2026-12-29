@@ -1,19 +1,14 @@
 {
   "main": "{d.chartAxis}",
   "paddingX": "{sys.spacing.x}",
+  "link|font": "{font.labelSmall}",
   "color": "{sys.palette.onSurface}",
-  "#value": {
-    "link|font": "{font.labelSmall}",
-    "color-opacity": "{sys.opacity.surface.medium}"
-  },
-  "#secondary": {
-    "link|font": "{font.labelSmall}",
-    "color-opacity": "{sys.opacity.surface.medium}"
-  },
+  "color-opacity": "{sys.opacity.surface.medium}",
   "~axis": {
     "~y": {
       "#value": {
         "background-color": "{sys.palette.surface}",
+        "background-opacity": "{sys.opacity.primary.high}",
         "border-radius": "{sys.rounded.xs}"
       }
     }

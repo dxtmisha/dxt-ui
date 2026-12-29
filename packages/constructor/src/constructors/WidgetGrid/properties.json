@@ -1,0 +1,30 @@
+{
+  "cellHeight": {
+    "_type": "var"
+  },
+  "guideOpacity": {
+    "_type": "var"
+  },
+  "placeholderOpacity": {
+    "_type": "var"
+  },
+  "gap": {
+    "_type": "var"
+  },
+  "#body": {},
+  "#widget": {},
+  "#placeholder": {},
+  "#status": {},
+  "#hint": {},
+  "editable": {
+    "_type": "state"
+  },
+  "~mode": {
+    "~auto": {},
+    "~dense": {},
+    "~free": {},
+    "~rows": {},
+    "~compact": {},
+    "_default": "auto"
+  }
+}

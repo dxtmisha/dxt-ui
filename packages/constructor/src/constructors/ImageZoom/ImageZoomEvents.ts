@@ -74,10 +74,10 @@ export class ImageZoomEvents extends DesignLifecycleAbstract implements ResizeOb
    * Returns whether the offset needs recalculation after a resize.
    *
    * Возвращает, нужно ли пересчитать смещение после изменения размеров.
-   * @returns true if the image is zoomed / true, если изображение увеличено
+   * @returns true if the image can be moved / true, если изображение можно перемещать
    */
   measure(): boolean {
-    return this.state().isZoomed()
+    return this.state().isPannable()
   }
 
   /**
@@ -177,7 +177,7 @@ export class ImageZoomEvents extends DesignLifecycleAbstract implements ResizeOb
       this.press = undefined
     }
 
-    if (!this.state().isZoomed()) {
+    if (!this.state().isPannable()) {
       return
     }
 
@@ -275,8 +275,8 @@ export class ImageZoomEvents extends DesignLifecycleAbstract implements ResizeOb
     const deltaY = event.deltaY * factor
 
     if (!event.ctrlKey && Math.abs(deltaX) > Math.abs(deltaY)) {
-      // Horizontal scrolling of the parent stays available while the image is not zoomed
-      if (this.state().isZoomed()) {
+      // Horizontal scrolling of the parent stays available while the image cannot be moved
+      if (this.state().isPannable()) {
         event.preventDefault()
         event.stopPropagation()
         this.state().pan({ x: -deltaX, y: -deltaY })
@@ -311,7 +311,7 @@ export class ImageZoomEvents extends DesignLifecycleAbstract implements ResizeOb
     if (
       !this.props.disabled
       && event.cancelable
-      && (event.touches.length > 1 || this.state().isZoomed())
+      && (event.touches.length > 1 || this.state().isPannable())
     ) {
       event.preventDefault()
     }
@@ -378,15 +378,15 @@ export class ImageZoomEvents extends DesignLifecycleAbstract implements ResizeOb
    * @returns point relative to the center / точка относительно центра
    */
   protected toCenterPoint(point: ImageZoomPoint): ImageZoomPoint {
-    const rect = this.viewport.value?.getBoundingClientRect()
+    const bounds = this.viewport.value?.getBoundingClientRect()
 
-    if (!rect) {
+    if (!bounds) {
       return { x: 0, y: 0 }
     }
 
     return {
-      x: point.x - rect.left - rect.width / 2,
-      y: point.y - rect.top - rect.height / 2
+      x: point.x - bounds.left - bounds.width / 2,
+      y: point.y - bounds.top - bounds.height / 2
     }
   }
 

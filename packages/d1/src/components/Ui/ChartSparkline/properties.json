@@ -1,0 +1,49 @@
+{
+  "main": "{d.chartSparkline}",
+  "width": "{ref.spacing.32}",
+  "height": "{ref.spacing.9}",
+  "strokeWidth": "2",
+  "barGap": "{ref.spacing.2px}",
+  "barRadius": "{sys.rounded.xs}",
+  "pointSize": "2.5px",
+  "dashArray": "4 3",
+  "dotArray": "1 3",
+  "gradientStartOpacity": "{sys.opacity.primary.disabled}",
+  "gradientEndOpacity": "0",
+  "#gradient": {
+    "palette-color": "{sys.palette.primary}",
+    "color-opacity": "1"
+  },
+  "#path": {
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}"
+  },
+  "#point": {
+    "palette-fill": "{sys.palette.primary}",
+    "fill-opacity": "{sys.opacity.primary.high}",
+    "stroke": "{sys.palette.surface}",
+    "stroke-opacity": "1"
+  },
+  "#bar": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}"
+  },
+  "#emptyLine": {
+    "border-bottom-style": "dashed",
+    "border-bottom-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "~size": {
+    "~sm": {
+      "width": "{ref.spacing.20}",
+      "height": "{ref.spacing.6}"
+    },
+    "~md": {},
+    "~lg": {
+      "width": "{ref.spacing.44}",
+      "height": "{ref.spacing.12}"
+    }
+  },
+  "@@palette": "{palette}"
+}

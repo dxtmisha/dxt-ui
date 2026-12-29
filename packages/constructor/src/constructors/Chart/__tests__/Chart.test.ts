@@ -47,7 +47,7 @@ const RealChartAxis = defineComponent({
 })
 
 const RealChartSeriesLine = defineComponent({
-  props: ['name', 'label', 'data', 'palette', 'paletteGradient', 'direction', 'labelVisibility', 'pointVisibility', 'variant', 'curve', 'lineStyle', 'lineSize', 'mutedStroke', 'showArea'],
+  props: ['name', 'label', 'data', 'palette', 'paletteGradient', 'direction', 'labelVisibility', 'pointVisibility', 'areaStyle', 'showLine', 'curve', 'lineStyle', 'lineSize', 'mutedStroke'],
   setup(props) {
     const design = new ChartSeriesLineDesign<ChartSeriesLineComponents, ChartSeriesLineExpose, ChartSeriesLineClasses, ChartSeriesLineProps>(
       'd1.chartSeriesLine',
@@ -59,7 +59,7 @@ const RealChartSeriesLine = defineComponent({
 })
 
 const RealChartSeriesBar = defineComponent({
-  props: ['name', 'label', 'data', 'palette', 'direction', 'labelVisibility', 'variant', 'showConnectors', 'overlaid', 'floating'],
+  props: ['name', 'label', 'data', 'palette', 'direction', 'labelVisibility', 'barStyle', 'coloredLabel', 'showConnectors', 'overlaid', 'floating'],
   setup(props) {
     const design = new ChartSeriesBarDesign<ChartSeriesBarComponents, ChartSeriesBarExpose, ChartSeriesBarClasses, ChartSeriesBarProps>(
       'd1.chartSeriesBar',

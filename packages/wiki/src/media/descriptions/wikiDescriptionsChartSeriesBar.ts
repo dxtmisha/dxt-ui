@@ -8,21 +8,21 @@ import type { StorybookComponentsDescriptionItem } from '../../types/storybookTy
 export const wikiDescriptionsChartSeriesBar: StorybookComponentsDescriptionItem = {
   name: 'ChartSeriesBar',
   description: {
-    en: 'SVG bar and column chart series with negative/range support, connector ribbons, floating bars, and value labels',
-    ru: 'Серия столбчатой SVG-диаграммы с поддержкой отрицательных/диапазонных значений, соединителей, floating и подписей'
+    en: 'SVG bar and column chart series with orthogonal fill styles, negative/range support, connector ribbons, floating bars, and value labels',
+    ru: 'Серия столбчатой SVG-диаграммы с ортогональными стилями заливки, поддержкой отрицательных/диапазонных значений, соединителей, floating и подписей'
   },
   possibilities: {
     en: [
       'vertical (x) and horizontal (y) bar orientation',
       'positive, negative, and [min, max] range bars',
-      'solid and subtle variants plus floating and overlaid modes',
+      'orthogonal barStyle (filled, tinted, gradient) plus floating and overlaid modes',
       'connecting trapezoid ribbons via showConnectors',
       'configurable labelVisibility modes and coloredLabel'
     ],
     ru: [
       'вертикальная (x) и горизонтальная (y) ориентация',
       'положительные, отрицательные и диапазонные [min, max] столбцы',
-      'варианты solid и subtle, режимы floating и overlaid',
+      'ортогональный стиль заливки barStyle (filled, tinted, gradient), режимы floating и overlaid',
       'соединительные ленты через showConnectors',
       'режимы labelVisibility и цветные подписи coloredLabel'
     ]
@@ -99,19 +99,19 @@ await expect(canvasElement.querySelector('[data-testid="bar-dir-y"]')).toHaveCla
     {
       id: 'ChartSeriesBarVariants',
       name: {
-        en: 'Variants',
-        ru: 'Варианты отображения'
+        en: 'Bar fill styles',
+        ru: 'Стили заливки столбцов'
       },
-      propsName: ['variant', 'width', 'height', 'data'],
+      propsName: ['barStyle', 'width', 'height', 'data'],
       template: `
         <div class="wiki-storybook-group wiki-storybook-group--gapX3">
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">solid</div>
+            <div class="wiki-storybook-item__label">filled</div>
             <DesignComponent
-              data-testid="bar-variant-solid"
-              variant="solid"
-              :width="280"
-              :height="180"
+              data-testid="bar-style-filled"
+              bar-style="filled"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="4"
               :min-y="0"
@@ -120,12 +120,26 @@ await expect(canvasElement.querySelector('[data-testid="bar-dir-y"]')).toHaveCla
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
-            <div class="wiki-storybook-item__label">subtle</div>
+            <div class="wiki-storybook-item__label">tinted</div>
             <DesignComponent
-              data-testid="bar-variant-subtle"
-              variant="subtle"
-              :width="280"
-              :height="180"
+              data-testid="bar-style-tinted"
+              bar-style="tinted"
+              :width="240"
+              :height="160"
+              :min-x="0"
+              :max-x="4"
+              :min-y="0"
+              :max-y="100"
+              :data="[{ x: 1, y: 40 }, { x: 2, y: 75 }, { x: 3, y: 60 }]"
+            />
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--squared--md wiki-storybook-item--overflowVisible">
+            <div class="wiki-storybook-item__label">gradient</div>
+            <DesignComponent
+              data-testid="bar-style-gradient"
+              bar-style="gradient"
+              :width="240"
+              :height="160"
               :min-x="0"
               :max-x="4"
               :min-y="0"
@@ -136,8 +150,11 @@ await expect(canvasElement.querySelector('[data-testid="bar-dir-y"]')).toHaveCla
         </div>
       `,
       play: `
-await expect(canvasElement.querySelector('[data-testid="bar-variant-solid"]')).toHaveClass('design-component--variant--solid')
-await expect(canvasElement.querySelector('[data-testid="bar-variant-subtle"]')).toHaveClass('design-component--variant--subtle')
+await expect(canvasElement.querySelector('[data-testid="bar-style-filled"]')).toHaveClass('design-component--barStyle--filled')
+await expect(canvasElement.querySelector('[data-testid="bar-style-tinted"]')).toHaveClass('design-component--barStyle--tinted')
+const gradient = canvasElement.querySelector('[data-testid="bar-style-gradient"]')
+await expect(gradient).toHaveClass('design-component--barStyle--gradient')
+await expect(gradient?.querySelector('linearGradient')).toBeInTheDocument()
       `
     },
     {
@@ -353,6 +370,6 @@ await expect(component?.querySelectorAll('rect.design-component__item').length).
   <DesignComponent v-bind="args" :width="240" :height="140" :min-x="0" :max-x="4" :min-y="0" :max-y="100" :data="[{ x: 1, y: 30 }, { x: 2, y: 80 }, { x: 3, y: 55 }]"/>
 </div>
     `,
-    description: 'Decorative SVG bar series (aria-hidden="true") supporting vertical/horizontal direction, negative/range values, solid/subtle variants, floating, overlaid, showConnectors, and labelVisibility.'
+    description: 'Decorative SVG bar series (aria-hidden="true") supporting vertical/horizontal direction, negative/range values, barStyle (filled|tinted|gradient), floating, overlaid, showConnectors, and labelVisibility.'
   }
 }

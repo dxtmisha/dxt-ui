@@ -44,8 +44,55 @@ describe('ChartSeriesLine (Unit)', () => {
       expect(path.linePath.value).toContain('L')
       expect(path.linePath.value).not.toContain('C')
 
-      props.showArea = false
+      props.curve = 'step'
+      expect(path.linePath.value).toBe('M0,80 H50 V20 H100 H150 V50 H200')
+
+      props.curve = 'stepBefore'
+      expect(path.linePath.value).toBe('M0,80 V20 H100 V50 H200')
+
+      props.curve = 'stepAfter'
+      expect(path.linePath.value).toBe('M0,80 H100 V20 H200 V50')
+
+      props.areaStyle = 'none'
       expect(path.areaPath.value).toBeUndefined()
+    })
+
+    scope.stop()
+  })
+
+  it('computes stepped curves along vertical direction (direction=y)', () => {
+    const scope = effectScope()
+    const props = reactive<ChartSeriesLineProps>({
+      name: 'vertical',
+      direction: 'y',
+      width: 100,
+      height: 200,
+      resolution: 1,
+      minX: 0,
+      maxX: 100,
+      minY: 0,
+      maxY: 10,
+      paddingX: 0,
+      paddingY: 0,
+      paddingTop: 0,
+      data: [
+        { x: 20, y: 0 },
+        { x: 80, y: 10 }
+      ]
+    })
+
+    scope.run(() => {
+      const logic = new ChartSeriesLine(props, ref<HTMLDivElement>(), new DesignName('d1.chartSeriesLine'))
+      const path = logic.i('path')
+
+      props.curve = 'step'
+      expect(path.linePath.value).toBe('M20,200 V100 H80 V0')
+
+      props.curve = 'stepBefore'
+      expect(path.linePath.value).toBe('M20,200 H80 V0')
+
+      props.curve = 'stepAfter'
+      expect(path.linePath.value).toBe('M20,200 V0 H80')
     })
 
     scope.stop()

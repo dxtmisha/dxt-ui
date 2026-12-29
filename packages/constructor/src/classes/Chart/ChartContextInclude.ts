@@ -1,4 +1,5 @@
 import { getCurrentInstance, getCurrentScope, inject, onScopeDispose } from 'vue'
+import { isNumber } from '@dxtmisha/functional-basic'
 import type { ConstrClassObject } from '@dxtmisha/functional'
 
 import { ChartMath } from './ChartMath'
@@ -482,6 +483,24 @@ export class ChartContextInclude {
   }
 
   /**
+   * Returns resolved rounding step for formatted axis tick values (`0` disables rounding).
+   *
+   * Возвращает шаг округления отформатированных подписей делений оси (`0` отключает округление).
+   * @returns non-negative finite rounding step / неотрицательный конечный шаг округления
+   */
+  getTickRounding(): number {
+    const explicitRounding = this.props().tickRounding
+
+    if (explicitRounding !== undefined) {
+      return isNumber(explicitRounding) && Number.isFinite(explicitRounding) && explicitRounding >= 0
+        ? explicitRounding
+        : 0.1
+    }
+
+    return this.injected?.getTickRounding() ?? 0.1
+  }
+
+  /**
    * Returns resolved default point visibility mode.
    *
    * Возвращает режим отображения точек по умолчанию.
@@ -747,6 +766,7 @@ export class ChartContextInclude {
             maxY: properties.maxY ?? injected?.getMaxY(),
             tickCountX: properties.tickCountX,
             tickCountY: properties.tickCountY,
+            tickRounding: properties.tickRounding ?? injected?.getTickRounding(),
             stackedX: properties.stackedX ?? (injected?.getDirection() === 'x' ? injected.isStacked() : undefined),
             stackedY: properties.stackedY ?? (injected?.getDirection() === 'y' ? injected.isStacked() : undefined),
             gridLines: properties.gridLines ?? injected?.getGridLines(),
@@ -805,6 +825,7 @@ export class ChartContextInclude {
       || properties.maxY !== undefined
       || properties.tickCountX !== undefined
       || properties.tickCountY !== undefined
+      || properties.tickRounding !== undefined
       || properties.stackedX !== undefined
       || properties.stackedY !== undefined
       || properties.gridLines !== undefined

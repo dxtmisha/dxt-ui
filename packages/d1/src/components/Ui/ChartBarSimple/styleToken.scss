@@ -11,14 +11,15 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    gap: var(--d1-sys-spacing-xs);
-    
-    @include ui.height(#{var(--d1-ref-spacing-64)});
+    --d1-chartBarSimple-verticalHeight: var(--d1-ref-spacing-64);
+    --d1-chartBarSimple-compactHeight: var(--d1-ref-spacing-32);
+    --d1-chartBarSimple-barSize: var(--d1-sys-spacing-sm);
+    --d1-chartBarSimple-compactBarSize: var(--d1-sys-spacing-xs);
+    --d1-chartBarSimple-itemsGap: var(--d1-sys-spacing-xs);
+    --d1-chartBarSimple-compactGap: var(--d1-sys-spacing-x);
     
     &__item {
       gap: var(--d1-sys-spacing-x);
-      
-      min-height: var(--d1-sys-spacing-size-xs);
     }
     
     &__valueLabel {
@@ -30,17 +31,10 @@
       
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
-      
-      & > span {
-        @include ui.paddingX(#{var(--d1-sys-spacing-x)});
-        
-        @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
-        
-        border-radius: var(--d1-sys-rounded-full);
-      }
     }
     
     &__bar {
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
       border-radius: var(--d1-sys-rounded-lg);
@@ -55,13 +49,203 @@
       
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__emptyBar {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
       
-      & > span {
-        @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+      border-radius: var(--d1-sys-rounded-lg);
+    }
+    
+    &__emptyLabel {
+      @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &--orientation {
+      &--vertical {
+        & .d1-chartBarSimple__item {
+          min-height: var(--d1-sys-spacing-size-xs);
+        }
         
-        @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+        & .d1-chartBarSimple__valueLabel {
+          & > span {
+            @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+            
+            @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+            @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+            
+            border-radius: var(--d1-sys-rounded-full);
+          }
+        }
         
-        border-radius: var(--d1-sys-rounded-full);
+        & .d1-chartBarSimple__label {
+          & > span {
+            @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+            
+            @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+            @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+            
+            border-radius: var(--d1-sys-rounded-full);
+          }
+        }
+        
+        & .d1-chartBarSimple__emptyBars {
+          padding-bottom: var(--d1-sys-spacing-x);
+          
+          @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+          @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+          border-bottom-width: var(--d1-sys-spacing-outline);
+          border-bottom-style: dashed;
+        }
+      }
+      
+      &--horizontal {
+        --d1-chartBarSimple-itemsGap: var(--d1-sys-spacing-sm);
+        --d1-chartBarSimple-compactGap: var(--d1-sys-spacing-xs);
+        
+        & .d1-chartBarSimple__item {
+          row-gap: var(--d1-sys-spacing-x);
+          
+          column-gap: var(--d1-sys-spacing-xs);
+        }
+        
+        & .d1-chartBarSimple__bar {
+          border-radius: var(--d1-sys-rounded-full);
+        }
+        
+        & .d1-chartBarSimple__emptyBars {
+          @include ui.paddingLeft(#{var(--d1-sys-spacing-x)});
+          
+          @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+          @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+          border-inline-start-width: var(--d1-sys-spacing-outline);
+          border-inline-start-style: dashed;
+        }
+        
+        & .d1-chartBarSimple__emptyBar {
+          border-radius: var(--d1-sys-rounded-full);
+        }
+      }
+    }
+    
+    &--adaptive {
+      &--compactAlways {
+        --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+        --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+        --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+        --d1-chartBarSimple-valueDisplay: none;
+      }
+      
+      &--compactSm {
+        @media screen and (max-width: calc(640px - 1px)) {
+          --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+          --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+          --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+          --d1-chartBarSimple-valueDisplay: none;
+        }
+      }
+      
+      &--compactMd {
+        @media screen and (max-width: calc(768px - 1px)) {
+          --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+          --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+          --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+          --d1-chartBarSimple-valueDisplay: none;
+        }
+      }
+      
+      &--compactLg {
+        @media screen and (max-width: calc(1024px - 1px)) {
+          --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+          --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+          --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+          --d1-chartBarSimple-valueDisplay: none;
+        }
+      }
+      
+      &--compactXl {
+        @media screen and (max-width: calc(1280px - 1px)) {
+          --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+          --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+          --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+          --d1-chartBarSimple-valueDisplay: none;
+        }
+      }
+      
+      &--compact2xl {
+        @media screen and (max-width: calc(1536px - 1px)) {
+          --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+          --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+          --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+          --d1-chartBarSimple-valueDisplay: none;
+        }
+      }
+    }
+    
+    &--container {
+      &--compactSm {
+        @container (max-width: calc(640px - 1px)) {
+          --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+          --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+          --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+          --d1-chartBarSimple-valueDisplay: none;
+        }
+      }
+      
+      &--compactMd {
+        @container (max-width: calc(768px - 1px)) {
+          --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+          --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+          --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+          --d1-chartBarSimple-valueDisplay: none;
+        }
+      }
+      
+      &--compactLg {
+        @container (max-width: calc(1024px - 1px)) {
+          --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+          --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+          --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+          --d1-chartBarSimple-valueDisplay: none;
+        }
+      }
+      
+      &--compactXl {
+        @container (max-width: calc(1280px - 1px)) {
+          --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+          --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+          --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+          --d1-chartBarSimple-valueDisplay: none;
+        }
+      }
+      
+      &--compact2xl {
+        @container (max-width: calc(1536px - 1px)) {
+          --d1-chartBarSimple-verticalHeight: var(--d1-chartBarSimple-compactHeight);
+          --d1-chartBarSimple-itemsGap: var(--d1-chartBarSimple-compactGap);
+          --d1-chartBarSimple-barSize: var(--d1-chartBarSimple-compactBarSize);
+          --d1-chartBarSimple-valueDisplay: none;
+        }
       }
     }
   }

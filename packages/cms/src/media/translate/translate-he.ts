@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'אימייל, שם משתמש או סיסמה שגויים',
   'cms-auth-error_blocked': 'החשבון שלך חסום או אינו פעיל. פנה למנהל המערכת',
   'cms-auth-already_authenticated': 'אתה כבר מחובר',
+  'cms-auth-forgot_password': 'שכחת את הסיסמה?',
 
   'cms-password_reset-title': 'איפוס סיסמה',
   'cms-password_reset-description_request': 'בחר ערוץ לקבלת קישור או קוד לאיפוס הסיסמה',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'שליחת הוראות איפוס הסיסמה נכשלה. נסה שוב',
   'cms-password_reset-error_resend_locked': 'ניתן לשלוח שוב בעוד [time]',
   'cms-password_reset-error_verify': 'אסימון האיפוס או קוד האימות אינם תקינים או שפג תוקפם',
-  'cms-password_reset-error_confirm': 'איפוס הסיסמה נכשל. בדוק את הסיסמה ונסה שוב'
+  'cms-password_reset-error_confirm': 'איפוס הסיסמה נכשל. בדוק את הסיסמה ונסה שוב',
+
+  'cms-theme-aria': 'ערכת נושא',
+  'cms-theme-auto': 'אוטומטי',
+  'cms-theme-light': 'בהיר',
+  'cms-theme-dark': 'כהה'
 }

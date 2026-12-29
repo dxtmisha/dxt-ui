@@ -2,6 +2,8 @@ import { defineComponent, h, type VNode, watch } from 'vue'
 
 import { CarouselDesign } from '../../Carousel/CarouselDesign'
 import { defaultsCarousel } from '../../Carousel/props'
+import { CollageBarDesign } from '../../CollageBar/CollageBarDesign'
+import { defaultsCollageBar } from '../../CollageBar/props'
 import { GalleryThumbnailsDesign } from '../../GalleryThumbnails/GalleryThumbnailsDesign'
 import { defaultsGalleryThumbnails } from '../../GalleryThumbnails/props'
 import { ImageZoomDesign } from '../../ImageZoom/ImageZoomDesign'
@@ -110,9 +112,18 @@ export const RealThumbnails = defineComponent({
   }
 })
 
+export const RealCollageBar = defineComponent({
+  inheritAttrs: false,
+  props: toProps(['label', 'position', 'selected'], defaultsCollageBar),
+  setup(props) {
+    return new CollageBarDesign('test.collageBar', props).render()
+  }
+})
+
 export const components = {
   button: MockButton,
   carousel: RealCarousel,
+  collageBar: RealCollageBar,
   galleryThumbnails: RealThumbnails,
   imageZoom: RealImageZoom,
   window: MockWindow

@@ -7,6 +7,7 @@ export default {
   'cms-auth-error': 'メールアドレス、ユーザー名、またはパスワードが正しくありません',
   'cms-auth-error_blocked': 'アカウントがブロックされているか無効です。管理者にお問い合わせください',
   'cms-auth-already_authenticated': 'すでにログインしています',
+  'cms-auth-forgot_password': 'パスワードをお忘れですか？',
 
   'cms-password_reset-title': 'パスワードをリセット',
   'cms-password_reset-description_request': 'パスワードリセット用のリンクまたはコードを受け取る方法を選択してください',
@@ -39,5 +40,10 @@ export default {
   'cms-password_reset-error_request': 'リセット手順の送信に失敗しました。もう一度お試しください',
   'cms-password_reset-error_resend_locked': '[time] 後に再送信できます',
   'cms-password_reset-error_verify': 'リセットトークンまたは確認コードが無効か期限切れです',
-  'cms-password_reset-error_confirm': 'パスワードのリセットに失敗しました。パスワードを確認してもう一度お試しください'
+  'cms-password_reset-error_confirm': 'パスワードのリセットに失敗しました。パスワードを確認してもう一度お試しください',
+
+  'cms-theme-aria': 'カラーテーマ',
+  'cms-theme-auto': '自動',
+  'cms-theme-light': 'ライト',
+  'cms-theme-dark': 'ダーク'
 }

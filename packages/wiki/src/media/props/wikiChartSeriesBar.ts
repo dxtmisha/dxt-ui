@@ -12,6 +12,19 @@ import { wikiChartInclude } from './wikiChartInclude'
  * Объект wikiChartSeriesBar содержит описание свойств для компонента ChartSeriesBar
  */
 export const wikiChartSeriesBar: StorybookArgsToList = {
+  'chartSeriesBar.barStyle': {
+    type: StorybookControl.select,
+    options: {
+      category: StorybookCategory.style,
+      type: 'string',
+      options: ['filled', 'tinted', 'gradient'],
+      description: {
+        en: 'Fill style for bar chart series',
+        ru: 'Стиль заливки столбчатой серии'
+      }
+    },
+    hide: true
+  },
   'chartSeriesBar.coloredLabel': {
     type: StorybookControl.boolean,
     options: {

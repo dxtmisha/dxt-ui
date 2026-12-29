@@ -9,7 +9,7 @@ import { ChartSeriesLinePath } from '../ChartSeriesLinePath'
 import type { ChartSeriesLineProps } from '../props'
 
 describe('ChartSeriesLineLabels', () => {
-  it('hides labels in subtle variant or none mode and preserves 0%/100% labels', () => {
+  it('hides labels in none mode and preserves 0%/100% labels', () => {
     const scope = effectScope()
     const props = reactive<ChartSeriesLineProps>({
       minX: 0,
@@ -32,7 +32,7 @@ describe('ChartSeriesLineLabels', () => {
       expect(labels.items.value[0].percentX).toBe('0%')
       expect(labels.items.value[2].percentX).toBe('100%')
 
-      props.variant = 'subtle'
+      props.labelVisibility = 'none'
       expect(labels.items.value).toEqual([])
     })
 

@@ -1,0 +1,99 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks'
+import { StorybookMain } from '@dxtmisha/wiki/storybook'
+
+import * as Component from './CmsAuthorization.stories'
+
+<Meta of={Component}/>
+<StorybookMain
+    name={'CmsAuthorization'}
+    description={'Combined CMS authentication flow (sign-in and password reset)'}
+    story={Component.Component}
+/>
+
+Ready-to-use combined CMS authentication component uniting `CmsAuthorizationForm` (sign-in) and `CmsPasswordResetForm` (multi-step password recovery) inside a directional `motion-axis` slide container, with automatic `CmsAuthenticatedWarning` display when the user is already authenticated.
+
+All UI primitives are resolved dynamically through `CmsComponentOutlet` and `ComponentStorage`, keeping the component fully decoupled from any specific design system.
+
+**Key Features:**
+
+- Unites sign-in (`CmsAuthorizationForm`) and password recovery (`CmsPasswordResetForm`) with directional `motion-axis` transitions (`axis: 'x'`, `direction: 'auto'`, `animationHeight: true`)
+- Automatically displays `CmsAuthenticatedWarning` when `useCmsUser().isUserAuthenticated` is `true`
+- Supports controlled or uncontrolled view switching via `mode` (`authorization` | `passwordReset`) and `update:mode`
+- Forwards `password-reset-success` when a new password is saved
+- Respects global `GlobalServer` settings (`CmsGlobalKey.passwordReset`, `passwordResetEmail`, `passwordResetSms`), falling back to `authorization` when password reset is disabled
+
+**Typical Use Cases:**
+
+- Standalone CMS login page with built-in password recovery
+- Modal or embedded admin panel authentication widget
+- Re-authentication screen that automatically informs already-signed-in users
+
+## Basic Usage
+
+Register `cmsComponentList` in `ComponentStorage` during application startup and place `CmsAuthorization` on your authentication page.
+
+<Source
+  code={`
+<script setup lang="ts">
+import { ComponentStorage } from '@dxtmisha/functional'
+import { CmsAuthorization, cmsComponentList } from '@dxtmisha/cms'
+
+ComponentStorage.addList(cmsComponentList)
+</script>
+
+<template>
+  <CmsAuthorization />
+</template>
+`}
+  language="html"
+/>
+
+## Controlled Mode
+
+Use `mode` and `@update:mode` to synchronize the active view with external state or URL query parameters.
+
+<Source
+  code={`
+<script setup lang="ts">
+import { ref } from 'vue'
+import { CmsAuthorization, CmsAuthorizationMode } from '@dxtmisha/cms'
+
+const mode = ref<CmsAuthorizationMode>(CmsAuthorizationMode.authorization)
+</script>
+
+<template>
+  <CmsAuthorization
+    v-model:mode="mode"
+    @password-reset-success="mode = CmsAuthorizationMode.authorization"
+  />
+</template>
+`}
+  language="html"
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `mode` | `CmsAuthorizationMode` | `undefined` | Optional forced view (`'authorization'` or `'passwordReset'`); every change switches the active slide |
+
+## Events
+
+| Event | Payload | Description |
+|---|---|---|
+| `update:mode` | `[mode: CmsAuthorizationMode]` | Emitted when the user switches between `authorization` and `passwordReset` |
+| `password-reset-success` | `[]` | Forwarded from `CmsPasswordResetForm` once a new password is saved |
+
+## Registered UI Components
+
+In addition to the components used by `CmsAuthenticatedWarning`, `CmsAuthorizationForm`, and `CmsPasswordResetForm`, `CmsAuthorization` resolves:
+
+- `motion-axis` — Directional horizontal slide container animating between `#authorization` and `#passwordReset`
+
+## Global Configuration
+
+Password recovery availability is controlled via `initCmsGlobal` (`GlobalServer`):
+
+- `CmsGlobalKey.passwordReset` — Master toggle for password recovery
+- `CmsGlobalKey.passwordResetEmail` — Enables Email channel
+- `CmsGlobalKey.passwordResetSms` — Enables SMS channel

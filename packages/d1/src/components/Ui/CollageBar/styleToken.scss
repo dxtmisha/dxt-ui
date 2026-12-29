@@ -57,6 +57,20 @@
       }
     }
     
+    &--textAlign {
+      &--left {
+        @include ui.textAlign(#{start});
+      }
+      
+      &--center {
+        @include ui.textAlign(#{center});
+      }
+      
+      &--right {
+        @include ui.textAlign(#{end});
+      }
+    }
+    
     &--position {
       &--top {
         @include ui.paddingX(#{var(--d1-sys-spacing-xs)});

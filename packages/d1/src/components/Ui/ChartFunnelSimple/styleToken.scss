@@ -1,0 +1,209 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartFunnelSimple;
+
+@include ui.initDesignBasic('d1.chartFunnelSimple') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartFunnelSimple.mixinChartFunnelSimple;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartFunnelSimple-barHeight: var(--d1-sys-spacing-lg);
+    --d1-chartFunnelSimple-compactBarHeight: var(--d1-sys-spacing-md);
+    --d1-chartFunnelSimple-itemsGap: var(--d1-sys-spacing-sm);
+    --d1-chartFunnelSimple-compactGap: var(--d1-sys-spacing-xs);
+    
+    &__item {
+      gap: var(--d1-sys-spacing-x);
+    }
+    
+    &__header {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__meta {
+      gap: var(--d1-sys-spacing-xs);
+    }
+    
+    &__value {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__conversion {
+      @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+    }
+    
+    &__track {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-hover)});
+      
+      border-radius: var(--d1-sys-rounded-md);
+    }
+    
+    &__bar {
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      border-radius: var(--d1-sys-rounded-md);
+    }
+    
+    &__emptyBar {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
+      
+      border-radius: var(--d1-sys-rounded-md);
+    }
+    
+    &__emptyLabel {
+      @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &--adaptive {
+      &--compactAlways {
+        --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+        --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+        --d1-chartFunnelSimple-conversionDisplay: none;
+      }
+      
+      &--compactSm {
+        @media screen and (max-width: calc(640px - 1px)) {
+          --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+          --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+          --d1-chartFunnelSimple-conversionDisplay: none;
+        }
+      }
+      
+      &--compactMd {
+        @media screen and (max-width: calc(768px - 1px)) {
+          --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+          --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+          --d1-chartFunnelSimple-conversionDisplay: none;
+        }
+      }
+      
+      &--compactLg {
+        @media screen and (max-width: calc(1024px - 1px)) {
+          --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+          --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+          --d1-chartFunnelSimple-conversionDisplay: none;
+        }
+      }
+      
+      &--compactXl {
+        @media screen and (max-width: calc(1280px - 1px)) {
+          --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+          --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+          --d1-chartFunnelSimple-conversionDisplay: none;
+        }
+      }
+      
+      &--compact2xl {
+        @media screen and (max-width: calc(1536px - 1px)) {
+          --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+          --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+          --d1-chartFunnelSimple-conversionDisplay: none;
+        }
+      }
+    }
+    
+    &--container {
+      &--compactSm {
+        @container (max-width: calc(640px - 1px)) {
+          --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+          --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+          --d1-chartFunnelSimple-conversionDisplay: none;
+        }
+      }
+      
+      &--compactMd {
+        @container (max-width: calc(768px - 1px)) {
+          --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+          --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+          --d1-chartFunnelSimple-conversionDisplay: none;
+        }
+      }
+      
+      &--compactLg {
+        @container (max-width: calc(1024px - 1px)) {
+          --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+          --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+          --d1-chartFunnelSimple-conversionDisplay: none;
+        }
+      }
+      
+      &--compactXl {
+        @container (max-width: calc(1280px - 1px)) {
+          --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+          --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+          --d1-chartFunnelSimple-conversionDisplay: none;
+        }
+      }
+      
+      &--compact2xl {
+        @container (max-width: calc(1536px - 1px)) {
+          --d1-chartFunnelSimple-barHeight: var(--d1-chartFunnelSimple-compactBarHeight);
+          --d1-chartFunnelSimple-itemsGap: var(--d1-chartFunnelSimple-compactGap);
+          --d1-chartFunnelSimple-conversionDisplay: none;
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}
