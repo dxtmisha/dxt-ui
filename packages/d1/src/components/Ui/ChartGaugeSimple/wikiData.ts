@@ -27,6 +27,7 @@ const propsNames: StorybookProps = [
   { name: 'showPercent', type: 'boolean' },
   { name: 'strokeWidth', type: 'number' },
   { name: 'target', type: 'number' },
+  { name: 'textChart', type: 'TextValue' },
   { name: 'textNoData', type: 'TextValue' },
   { name: 'unit', type: 'string' },
   { name: 'value', type: 'number' }

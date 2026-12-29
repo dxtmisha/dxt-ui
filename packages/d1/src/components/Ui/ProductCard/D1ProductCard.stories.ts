@@ -110,6 +110,28 @@ export const ProductCardTestCases: Story = {
     await expect(canvas.getByTestId('log')).toHaveTextContent('media')
   }
 }
+export const ProductCardTestSchema: Story = {
+  name: 'Тест: микроразметка schema.org и изображение',
+  render: () => ({
+    components: { D1ProductCard },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+  <D1ProductCard label="Chair" image="/chair.png" :price="75" currency="USD" :rating="4" :rating-count="7" schema data-testid="schema"/>
+  <D1ProductCard label="Chair" :price="75" currency="USD" data-testid="plain"/>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const card = canvas.getByTestId('schema')
+    await expect(card).toHaveAttribute('itemtype', 'https://schema.org/Product')
+    await expect(card.querySelector('[itemprop="price"]')).toHaveAttribute('content', '75')
+    await expect(card.querySelector('img')).toHaveAttribute('alt', 'Chair')
+    await expect(canvas.getByTestId('plain').querySelector('[itemprop]')).toBeNull()
+  }
+}
 export const ProductCardTestSkeleton: Story = {
   name: 'Тест: состояние скелетона',
   render: () => ({

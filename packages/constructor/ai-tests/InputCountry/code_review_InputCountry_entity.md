@@ -30,7 +30,8 @@
 - Добавлено ленивое ограничение `canCreate: () => !this.props.multiple` для `item` в `InputCountry.ts`.
 - Устранено дублирование привязок `SelectValue` между `SelectDesign.tsx` и `InputCountryDesign.tsx` через `getSelectValueBinds()`.
 - Вынесена общая константа `INPUT_COUNTRY_EXPOSE_ITEMS` в `InputCountry/basicTypes.ts`.
-- Обеспечен проброс `selectValueAttrs` и независимое оформление флагов/кнопки `×` в `D1InputCountry.vue`.
+- Обеспечен проброс `selectValueAttrs` и независимое оформление флагов/кнопки `×` в `D1InputCountry.vue` (включая ограничение `compMod.field.iconAttrs` только для одиночного режима `!props.multiple`).
+- Добавлен `resolveSelectedIcons()` в `InputCountryDesign.tsx` для отображения флагов у мультикодовых чипов (`DO` / `+1-809`) в режиме `multiple` + `showPhoneCode`.
 
 ## 3. Детальные замечания и баги (`P0`–`P3`)
 

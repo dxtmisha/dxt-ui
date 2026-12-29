@@ -48,6 +48,8 @@ export interface ProductCardSlots {
   badges?(props: CardMediaSlotData): any
   /** Replaces the buttons over the media / Заменяет кнопки поверх медиа */
   mediaActions?(props: CardMediaSlotData): any
+  /** Buttons in the bottom corner of the media / Кнопки в нижнем углу медиа */
+  mediaBottomActions?(props: CardMediaSlotData): any
   /** Content over the bottom of the media / Содержимое поверх нижней части медиа */
   overlay?(props: CardMediaSlotData): any
 

@@ -93,7 +93,7 @@ export class ChartRadarSimpleDesign<
     return [
       h(
         'div',
-        { class: this.classes?.value.empty },
+        { class: this.classes?.value.empty, role: 'status' },
         [
           h('div', {
             'class': [

@@ -35,9 +35,7 @@
     }
 
     &:focus-visible {
-      outline-style: solid;
-      outline-width: 2px;
-      outline-offset: -2px;
+      @include ui.forcedColorsFocus;
     }
 
     @include ui.state('muted') {
@@ -78,9 +76,7 @@
     }
 
     &:focus-visible {
-      outline-style: solid;
-      outline-width: 2px;
-      outline-offset: 2px;
+      @include ui.forcedColorsFocus;
     }
   }
 

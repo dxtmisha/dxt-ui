@@ -59,7 +59,7 @@ const design = new InputLanguageDesign(
         }
       },
       field: computed(() => (
-        props.iconShow !== false
+        props.iconShow !== false && !props.multiple
           ? {
               iconAttrs: {
                 rect: true,

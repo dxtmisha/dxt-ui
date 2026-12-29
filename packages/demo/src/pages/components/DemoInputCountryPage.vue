@@ -237,7 +237,7 @@ const handleFormReset = (): void => {
           multiple
           :max="3"
           :list="['VN', 'US', 'GB', 'JP', 'FR', 'DE']"
-          width="420px"
+          width="min(420px, 100%)"
         />
         <DemoValue label="multipleCountries" :value="multipleCountries"/>
       </D1Group>
@@ -290,7 +290,7 @@ const handleFormReset = (): void => {
             :list="['VN', 'RU', 'US', 'GB', 'DO']"
             show-phone-code
             multiple
-            width="360px"
+            width="min(360px, 100%)"
           />
         </DemoFlex>
         <DemoFlex>
@@ -325,7 +325,7 @@ const handleFormReset = (): void => {
             :icon-show="isFlagVisible"
             multiple
             :list="['VN', 'US', 'GB', 'JP']"
-            width="360px"
+            width="min(360px, 100%)"
           />
           <D1InputCountry
             model-value="US"
@@ -350,7 +350,7 @@ const handleFormReset = (): void => {
             multiple
             :select-value-attrs="{ iconAttrs: { circle: true, size: 'x' } }"
             :list="['VN', 'US', 'DE', 'JP']"
-            width="380px"
+            width="min(380px, 100%)"
           />
         </DemoFlex>
       </D1Group>
@@ -380,7 +380,7 @@ const handleFormReset = (): void => {
             :language="displayLanguage"
             multiple
             :list="['VN', 'RU', 'US', 'GB', 'FR', 'DE', 'JP']"
-            width="400px"
+            width="min(400px, 100%)"
           />
           <DemoBox dir="rtl">
             <D1InputCountry
@@ -479,7 +479,7 @@ const handleFormReset = (): void => {
               label="Shipping Destinations"
               multiple
               :list="['VN', 'US', 'GB', 'JP', 'DE']"
-              width="360px"
+              width="min(360px, 100%)"
             />
           </DemoFlex>
           <DemoFlex>
@@ -496,7 +496,7 @@ const handleFormReset = (): void => {
             v-model="slotCountry"
             aria-label="Country with custom slots"
             :list="['VN', 'US', 'GB', 'JP']"
-            width="380px"
+            width="min(380px, 100%)"
           >
             <template #label>
               <strong>Custom #label Slot</strong>

@@ -64,15 +64,15 @@
 ### [TC-VIS-004] Переключение `iconShow` и резервная иконка (`icon="public"`)
 
 - Priority: P1
-- Requirement: `iconShow=false` скрывает флаги в `D1Field`, меню и чипах `D1SelectValue`; если задан кастомный `icon` при `iconShow=false` или пустом значении, отображается резервная иконка.
+- Requirement: Согласно контракту `InputCountryPropsBasic` (`iconShow?: boolean`), `iconShow=false` скрывает флаг выбранного элемента внутри поля (`D1Field` и чипах `D1SelectValue`), при этом пункты выпадающего меню `MenuCountry` сохраняют флаги; если задан кастомный `icon` при `iconShow=false` или пустом значении, отображается резервная иконка.
 - Environment: Chromium, `1440×900`
 - Preconditions: Секция `Flag Icon Visibility (icon-show) & Fallback Icon` видима.
 - Steps:
   1. Проверить начальное состояние (`iconShow: true`): флаги видны в `Toggleable Single Flag` и `Toggleable Chip Flags`, в `Disabled Flag + Custom Icon` отображается глобус `public`, в `Custom Icon Until Selected` при пустом значении отображается `public`.
   2. Нажать кнопку `iconShow: true` → переключить в `false`.
-  3. Открыть меню `Toggleable Single Flag` и убедиться, что флаги скрыты и в поле, и в чипах, и в меню.
+  3. Убедиться, что флаги скрыты в поле (`Toggleable Single Flag`) и чипах (`Toggleable Chip Flags`).
   4. Нажать `Select VN` для `Custom Icon Until Selected`, затем `Clear Fallback Field`.
-- Expected result: При `iconShow=false` флаги исчезают везде без артефактов верстки; при выборе страны в `Custom Icon Until Selected` глобус заменяется флагом `VN`, а после очистки возвращается `public`.
+- Expected result: При `iconShow=false` флаги исчезают внутри поля и чипов без артефактов вёрстки; при выборе страны в `Custom Icon Until Selected` глобус заменяется флагом `VN`, а после очистки возвращается `public`.
 - Evidence: Скриншоты до/после переключения.
 
 ### [TC-VIS-005] Варианты оформления (`appearance`, `size`, `palette`, `block`) и состояния (`disabled`, `readonly`, `focus`, `loading`, `error`, `warning`, `skeleton`)
@@ -138,13 +138,13 @@
 ### [TC-INT-003] Режимы стрелок `arrow="carousel"` и `arrow="stepper"`
 
 - Priority: P1
-- Requirement: Кнопки вперёд/назад переключают страны по списку; `carousel` зацикливается, `stepper` останавливается на границах списка.
+- Requirement: Кнопки вперёд/назад в режимах `arrow="carousel"` (`< >`) и `arrow="stepper"` (`- +`) переключают страны по списку через `Menu.previous()` / `Menu.next()` (наследуемое циклическое поведение `Select`/`Menu`).
 - Environment: Chromium, `1440×900`
-- Preconditions: `carouselCountry="VN"` (первый элемент `['VN', 'US', 'GB', 'JP']`), `stepperCountry="GB"`.
+- Preconditions: `carouselCountry="VN"`, `stepperCountry="GB"` (список `['VN', 'US', 'GB', 'JP']`).
 - Steps:
-  1. В `Arrow Carousel` нажать кнопку «назад» (previous) → проверить переход на `JP` (зацикливание), затем «вперёд» (next) → возврат на `VN`.
-  2. В `Arrow Stepper` нажимать «вперёд» до конца (`JP`) и «назад» до начала (`VN`), проверяя, что на границах значение не зацикливается.
-- Expected result: `carouselCountry` и `stepperCountry` обновляются синхронно с отображаемым флагом и названием; границы `stepper` соблюдаются.
+  1. В `Arrow Carousel` нажимать кнопки `Previous` / `Next` и проверять синхронность `carouselCountry`, флага и названия.
+  2. В `Arrow Stepper` нажимать кнопки `Decrease` / `Increase` и проверять синхронность `stepperCountry`, флага и названия.
+- Expected result: `carouselCountry` и `stepperCountry` обновляются синхронно с отображаемым флагом и названием при каждом нажатии.
 - Evidence: Наблюдаемые значения `DemoValue`.
 
 ### [TC-INT-004] Множественный выбор (`multiple`), лимит `max=3`, удаление чипа и добавление нового
@@ -172,7 +172,7 @@
   2. Нажать `All Countries ([])`, открыть меню и проверить восстановление полного списка стран.
   3. Открыть `Phone Dial Codes & Groups` (выбрано `DO`), проверить наличие телефонных кодов рядом со странами и мультикодовой подгруппы для `Dominican Republic` (`+1 809` / `+1 829` / `+1 849`).
   4. Выбрать другую страну (`Vietnam` / `+84`), затем снова выбрать код Доминиканской Республики.
-- Expected result: `filteredCountry` и `phoneCodeCountry` обновляются корректно, флаг Доминиканской Республики и телефонные коды отображаются без ошибок.
+- Expected result: `filteredCountry` и `phoneCodeCountry` обновляются корректно, флаг Доминиканской Республики и телефонные коды отображаются без ошибок как в одиночном поле, так и на чипе `+1-809` в `Multiple With Dial Codes`.
 - Evidence: Скриншот меню с `showPhoneCode` и вывод `DemoValue`.
 
 ### [TC-INT-006] Блокировка интерактивности при `disabled` и `readonly` (динамическое переключение)

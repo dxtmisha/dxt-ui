@@ -39,7 +39,26 @@ const log = (event: string): void => {
 const horizontal = ref(false)
 const stretched = ref(false)
 const unavailable = ref(false)
+const cart = ref(0)
 const isSkeleton = ref(false)
+
+const products = Array.from({ length: 8 }, (_, index) => ({
+  key: `product-${index + 1}`,
+  image: toDemoPicture(index + 1),
+  label: 'Daily Delicious Beauty Protein Mix',
+  price: 2500,
+  priceOld: 2800,
+  points: 11.7,
+  unavailable: index === 3
+}))
+const slides8 = products.map(product => ({ key: product.key, value: product.key }))
+const getProduct = (value: unknown) => products.find(product => product.key === value)
+const favorites = ref<string[]>(['product-3'])
+const toggleFavorite = (key: string) => {
+  favorites.value = favorites.value.includes(key)
+    ? favorites.value.filter(item => item !== key)
+    : [...favorites.value, key]
+}
 const withLink = ref(true)
 const withImage = ref(true)
 const price = ref(75)
@@ -74,6 +93,53 @@ const state = computed(() => `horizontal=${horizontal.value}, stretched=${stretc
         <DemoFlex align="start">
           <div class="demo-product-card-page__card" data-testid="demo-card-schema"><D1ProductCard v-bind="full" schema/></div>
         </DemoFlex>
+      </D1Group>
+
+      <D1Group label="media-bottom-actions slot: own button in the bottom corner of the picture">
+        <DemoFlex align="start">
+          <div class="demo-product-card-page__card" data-testid="demo-card-bottom-actions">
+            <D1ProductCard v-bind="full" :actions-list="undefined">
+              <template #mediaBottomActions>
+                <D1Button icon="shopping_cart" aria-label="Add to cart" @click="cart++"/>
+              </template>
+            </D1ProductCard>
+          </div>
+        </DemoFlex>
+        <DemoValue label="Added to cart" :value="cart"/>
+      </D1Group>
+
+      <D1Group label="Product cards inside CarouselMultiple">
+        <D1CarouselMultiple :list="slides8" item-width="260px" arrows-position="outside" peek drag data-testid="demo-card-carousel">
+          <template #item="{ item }">
+            <D1ProductCard
+              v-if="getProduct(item.value)"
+              :image="getProduct(item.value)!.image"
+              :label="getProduct(item.value)!.label"
+              :badges="['Hit']"
+              :price="getProduct(item.value)!.price"
+              :price-old="getProduct(item.value)!.priceOld"
+              :unavailable="getProduct(item.value)!.unavailable"
+              currency="RUB"
+              :price-attrs="{ discountHide: true, language: 'ru-RU' }"
+            >
+              <template #mediaActions>
+                <D1Button
+                  icon="favorite"
+                  :secondary="!favorites.includes(String(item.value))"
+                  aria-label="Favorite"
+                  :aria-pressed="favorites.includes(String(item.value))"
+                  @click="toggleFavorite(String(item.value))"
+                />
+              </template>
+              <template v-if="!getProduct(item.value)!.unavailable" #mediaBottomActions>
+                <D1Button icon="shopping_cart" aria-label="Add to cart" @click="cart++"/>
+              </template>
+              <template #priceSuffix>◆ {{ getProduct(item.value)!.points }}</template>
+            </D1ProductCard>
+          </template>
+        </D1CarouselMultiple>
+        <DemoValue label="Added to cart" :value="cart"/>
+        <DemoValue label="Favorites" :value="favorites.join(', ')"/>
       </D1Group>
 
       <D1Group label="horizontal, stretched, unavailable">

@@ -19,6 +19,7 @@
       @include ui.strokeOpacity(#{1});
       
       &--focus {
+        stroke-width: var(--d1-ref-spacing-2px);
         @include ui.strokeOpacity(#{1});
         @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
       }

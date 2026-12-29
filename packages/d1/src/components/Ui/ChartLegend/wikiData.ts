@@ -6,7 +6,8 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'ariaLabel', type: 'string' },
-  { name: 'items', type: 'readonly ChartLegendItem[]' }
+  { name: 'items', type: 'readonly ChartLegendItem[]' },
+  { name: 'textChartLegend', type: 'TextValue' }
   // :propsList [!] System label / Системная метка
 ]
 

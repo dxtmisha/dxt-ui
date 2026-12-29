@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import './testWarnings'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { shallowRef } from 'vue'
 import { DesignName } from '@dxtmisha/functional'
 
+import { mount } from './mount'
 import type { WidgetGridEdit } from '../WidgetGridEdit'
 import type { WidgetGridItems } from '../WidgetGridItems'
 import { WidgetGridWidget } from '../WidgetGridWidget'
@@ -59,6 +60,14 @@ describe('WidgetGridWidget', () => {
 
     expect(pinned.class).toMatchObject({ 'test-widgetGrid__widget--static': true })
     expect(create().widget.getBinds(renderItem({ noResize: true }))).toMatchObject({ resizable: false, editing: true })
+  })
+
+  let mountedGrid: ReturnType<typeof mount> | undefined
+
+  afterEach(() => {
+    mountedGrid?.app.unmount()
+    mountedGrid = undefined
+    document.body.innerHTML = ''
   })
 
   it('marks the widgets which cannot be taken by their body', () => {

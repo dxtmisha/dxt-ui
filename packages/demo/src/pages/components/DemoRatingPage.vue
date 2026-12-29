@@ -66,7 +66,7 @@ const isSkeleton = ref(false)
       <D1Group label="All slots with slot data">
         <D1Rating :value="3.6" :count="12">
           <template #prefix="{ value: current, max: total }">[{{ current }} of {{ total }}]</template>
-          <template #item="{ index, state, fill }">{{ index }}:{{ state }}:{{ fill.toFixed(1) }}&nbsp;</template>
+          <template #item="{ fill }">{{ fill.toFixed(1) }}&nbsp;</template>
           <template #value="{ value: current }">[value {{ current }}]</template>
           <template #count="{ count: reviews }">[{{ reviews }} reviews]</template>
           <template #default>[default]</template>

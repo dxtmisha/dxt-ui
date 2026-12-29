@@ -65,8 +65,14 @@ import DemoChartPieSimplePage from './pages/components/DemoChartPieSimplePage.vu
 import DemoChartRadarSimplePage from './pages/components/DemoChartRadarSimplePage.vue'
 import DemoChartReferenceLinePage from './pages/components/DemoChartReferenceLinePage.vue'
 import DemoChartSeriesBarPage from './pages/components/DemoChartSeriesBarPage.vue'
+import DemoChartSeriesBoxplotPage from './pages/components/DemoChartSeriesBoxplotPage.vue'
+import DemoChartSeriesCandlestickPage from './pages/components/DemoChartSeriesCandlestickPage.vue'
+import DemoChartSeriesHeatmapPage from './pages/components/DemoChartSeriesHeatmapPage.vue'
 import DemoChartSeriesLinePage from './pages/components/DemoChartSeriesLinePage.vue'
+import DemoChartSeriesLollipopPage from './pages/components/DemoChartSeriesLollipopPage.vue'
+import DemoChartSeriesRangePage from './pages/components/DemoChartSeriesRangePage.vue'
 import DemoChartSeriesScatterPage from './pages/components/DemoChartSeriesScatterPage.vue'
+import DemoChartSeriesWaterfallPage from './pages/components/DemoChartSeriesWaterfallPage.vue'
 import DemoChartSparklinePage from './pages/components/DemoChartSparklinePage.vue'
 import DemoChartStackedSimplePage from './pages/components/DemoChartStackedSimplePage.vue'
 import DemoChartTooltipPage from './pages/components/DemoChartTooltipPage.vue'
@@ -487,14 +493,44 @@ export const routes: RouteRecordRaw[] = [
     component: DemoChartSeriesBarPage
   },
   {
+    path: '/component-chart-series-boxplot',
+    name: 'component-chart-series-boxplot',
+    component: DemoChartSeriesBoxplotPage
+  },
+  {
+    path: '/component-chart-series-candlestick',
+    name: 'component-chart-series-candlestick',
+    component: DemoChartSeriesCandlestickPage
+  },
+  {
+    path: '/component-chart-series-heatmap',
+    name: 'component-chart-series-heatmap',
+    component: DemoChartSeriesHeatmapPage
+  },
+  {
     path: '/component-chart-series-line',
     name: 'component-chart-series-line',
     component: DemoChartSeriesLinePage
   },
   {
+    path: '/component-chart-series-lollipop',
+    name: 'component-chart-series-lollipop',
+    component: DemoChartSeriesLollipopPage
+  },
+  {
+    path: '/component-chart-series-range',
+    name: 'component-chart-series-range',
+    component: DemoChartSeriesRangePage
+  },
+  {
     path: '/component-chart-series-scatter',
     name: 'component-chart-series-scatter',
     component: DemoChartSeriesScatterPage
+  },
+  {
+    path: '/component-chart-series-waterfall',
+    name: 'component-chart-series-waterfall',
+    component: DemoChartSeriesWaterfallPage
   },
   {
     path: '/component-chart-sparkline',

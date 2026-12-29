@@ -13,9 +13,6 @@
   & {
     --d1-carouselItem-transitionFunction: var(--d-sys-transitionFunction-standard);
     
-    @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
-    @include ui.backgroundOpacity(#{var(--d1-sys-opacity-overlay)});
-    
     transition-duration: var(--d-sys-transitionDuration-sm);
     transition-property: opacity, transform;
     

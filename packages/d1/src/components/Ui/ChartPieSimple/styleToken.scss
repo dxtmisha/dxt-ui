@@ -19,13 +19,21 @@
     --d1-chartPieSimple-markerSize: var(--d1-sys-spacing-sm);
     --d1-chartPieSimple-activeOffset: var(--d1-sys-spacing-x);
     
+    &__visual {
+      border-radius: var(--d1-sys-rounded-full);
+    }
+    
     &__slice {
-      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
-      
-      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
-      
       @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
       @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+      }
     }
     
     &__centerValue {
@@ -54,10 +62,35 @@
       @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
       @include ui.paddingY(#{var(--d1-sys-spacing-x)});
       
-      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      min-height: var(--d1-sys-spacing-size-sm);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.gradient(#{var(--sys-color)});
+      @include ui.gradientOpacity(#{0});
       
       border-radius: var(--d1-sys-rounded-md);
-      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.focus('.d1-chartPieSimple') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
+      }
+      
+      @include ui.hover('.d1-chartPieSimple') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
+      }
+      
+      @include ui.active('.d1-chartPieSimple') {
+        @include ui.gradientOpacity(#{var(--d1-sys-opacity-pressed)}); @include ui.gradient('init');
+      }
+      
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+      }
     }
     
     &__legendMarker {

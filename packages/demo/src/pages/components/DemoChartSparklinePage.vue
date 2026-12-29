@@ -14,13 +14,14 @@ const variant = ref<'line' | 'area' | 'bar'>('area')
 const curve = ref<'smooth' | 'linear' | 'step'>('smooth')
 const lineStyle = ref<'solid' | 'dashed' | 'dotted'>('solid')
 const size = ref<'sm' | 'md' | 'lg'>('md')
+const showEndPoint = ref<boolean>(true)
 const showMinMax = ref<boolean>(false)
 const isLoading = ref<boolean>(true)
 </script>
 
 <template>
   <D1Page label="ChartSparkline">
-    <D1Section description="Compact axis-free inline trend chart for KPI cards, dashboards, and table rows">
+    <D1Section description="Compact axis-free inline trend chart for KPI cards, dashboards, and table rows with line/area/bar variants, curve/stroke styles, min/max markers, dark mode, RTL, skeleton loading, and boundary cases">
       <D1Group label="Variants (line, area, bar)">
         <D1Grid>
           <D1GridItem base="12" md="4">
@@ -73,7 +74,7 @@ const isLoading = ref<boolean>(true)
           <D1Button
             v-for="item in (['line', 'area', 'bar'] as const)"
             :key="item"
-            size="sm"
+            size="xs"
             :primary="variant === item"
             :outline="variant !== item"
             :label="`variant: ${item}`"
@@ -82,7 +83,7 @@ const isLoading = ref<boolean>(true)
           <D1Button
             v-for="item in (['smooth', 'linear', 'step'] as const)"
             :key="item"
-            size="sm"
+            size="xs"
             :primary="curve === item"
             :outline="curve !== item"
             :label="`curve: ${item}`"
@@ -91,7 +92,7 @@ const isLoading = ref<boolean>(true)
           <D1Button
             v-for="item in (['solid', 'dashed', 'dotted'] as const)"
             :key="item"
-            size="sm"
+            size="xs"
             :primary="lineStyle === item"
             :outline="lineStyle !== item"
             :label="`lineStyle: ${item}`"
@@ -100,14 +101,21 @@ const isLoading = ref<boolean>(true)
           <D1Button
             v-for="item in (['sm', 'md', 'lg'] as const)"
             :key="item"
-            size="sm"
+            size="xs"
             :primary="size === item"
             :outline="size !== item"
             :label="`size: ${item}`"
             @click="size = item"
           />
           <D1Button
-            size="sm"
+            size="xs"
+            :primary="showEndPoint"
+            :outline="!showEndPoint"
+            :label="`endPoint: ${showEndPoint ? 'ON' : 'OFF'}`"
+            @click="showEndPoint = !showEndPoint"
+          />
+          <D1Button
+            size="xs"
             :primary="showMinMax"
             :outline="!showMinMax"
             :label="`min/max: ${showMinMax ? 'ON' : 'OFF'}`"
@@ -123,20 +131,21 @@ const isLoading = ref<boolean>(true)
             :curve="curve"
             :line-style="lineStyle"
             :size="size"
+            :show-end-point="showEndPoint"
             :show-min-max="showMinMax"
             :data="chartSparklineVolatile"
           />
         </DemoBox>
         <DemoValue
           label="State"
-          :value="{ variant, curve, lineStyle, size, showMinMax }"
+          :value="{ variant, curve, lineStyle, size, showEndPoint, showMinMax }"
         />
       </D1Group>
 
-      <D1Group label="Skeleton Loading, Empty & Dark Mode">
+      <D1Group label="Skeleton Loading, Dark Mode, RTL & Boundary Cases">
         <DemoFlex align="center">
           <D1Button
-            size="sm"
+            size="xs"
             :primary="isLoading"
             :outline="!isLoading"
             :label="`Skeleton: ${isLoading ? 'ON' : 'OFF'}`"
@@ -170,19 +179,45 @@ const isLoading = ref<boolean>(true)
           </D1GridItem>
           <D1GridItem base="12" md="4">
             <DemoBox>
-              <D1ChartSparkline
-                aria-label="Empty sparkline"
-                :data="[]"
-              />
+              <D1ChartSparkline aria-label="Empty sparkline" :data="[]"/>
+            </DemoBox>
+          </D1GridItem>
+          <D1GridItem base="12" md="4">
+            <DemoBox class="d1-dark">
+              <DemoFlex align="center">
+                <D1ChartSparkline aria-label="Dark area" variant="area" palette="emerald" :data="chartSparklineTrendUp"/>
+                <D1ChartSparkline aria-label="Dark bar" variant="bar" palette="sky" :data="chartSparklineVolatile"/>
+              </DemoFlex>
+            </DemoBox>
+          </D1GridItem>
+          <D1GridItem base="12" md="4">
+            <DemoBox dir="rtl">
+              <DemoFlex align="center">
+                <span>RTL + Flat / Single:</span>
+                <D1ChartSparkline aria-label="Flat constant sparkline" variant="line" palette="amber" :data="[50, 50, 50, 50]"/>
+                <D1ChartSparkline aria-label="Single point sparkline" variant="line" palette="purple" :data="[42]"/>
+              </DemoFlex>
+            </DemoBox>
+          </D1GridItem>
+          <D1GridItem base="12" md="4">
+            <DemoBox>
+              <DemoFlex align="center">
+                <span>Negative &amp; Per-Bar Palette:</span>
+                <D1ChartSparkline
+                  aria-label="Per-bar palette sparkline"
+                  variant="bar"
+                  :data="[
+                    { value: 24, palette: 'indigo' },
+                    { value: 42, palette: 'teal' },
+                    { value: 68, palette: 'emerald' },
+                    { value: 18, palette: 'rose' },
+                    { value: 55, palette: 'amber' }
+                  ]"
+                />
+              </DemoFlex>
             </DemoBox>
           </D1GridItem>
         </D1Grid>
-        <div class="d1-dark d1-main d1-padding--md">
-          <DemoFlex align="center">
-            <D1ChartSparkline aria-label="Dark area" variant="area" palette="emerald" :data="chartSparklineTrendUp"/>
-            <D1ChartSparkline aria-label="Dark bar" variant="bar" palette="sky" :data="chartSparklineVolatile"/>
-          </DemoFlex>
-        </div>
       </D1Group>
     </D1Section>
   </D1Page>

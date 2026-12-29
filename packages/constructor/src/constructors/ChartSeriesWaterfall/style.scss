@@ -12,7 +12,6 @@
   }
 
   &__connector {
-    stroke-width: 1px;
     stroke-dasharray: 4 3;
     vector-effect: non-scaling-stroke;
 
@@ -29,10 +28,6 @@
 
     @include ui.mediaPrefersReducedMotion {
       transition: none;
-    }
-
-    &--focus {
-      stroke-width: 2px;
     }
 
     @include ui.mediaForcedColors {

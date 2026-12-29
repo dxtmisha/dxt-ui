@@ -13,6 +13,10 @@
     "gap": "{sys.spacing.x}",
     "padding": "{sys.spacing.xs}"
   },
+  "#bottomActions": {
+    "gap": "{sys.spacing.x}",
+    "padding": "{sys.spacing.xs}"
+  },
   "#overlay": {
     "padding": "{sys.spacing.xs} {sys.spacing.sm}",
     "link|font": "{font.labelMedium}",

@@ -11,7 +11,20 @@ import type { WidgetGridItem, WidgetGridSlotData } from '../basicTypes'
 /** Widget component as a UI library builds it / Компонент виджета, как его собирает UI-библиотека */
 export const TestWidget = defineComponent({
   inheritAttrs: false,
-  props: ['value', 'x', 'y', 'width', 'height', 'adaptive', 'editing', 'resizable', 'textWidgetResize', 'tag'],
+  props: [
+    'value',
+    'x',
+    'y',
+    'width',
+    'height',
+    'adaptive',
+    'editing',
+    'resizable',
+    'contentInert',
+    'contentActive',
+    'textWidgetResize',
+    'tag'
+  ],
   setup(props) {
     const design = new WidgetDesign('test.widget', new Proxy(props, {
       get: (target, name) => (target as Record<string | symbol, unknown>)[name]

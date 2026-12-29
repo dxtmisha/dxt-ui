@@ -19,6 +19,7 @@ const propsNames: StorybookProps = [
   { name: 'slide', type: 'string | number' },
   { name: 'snap', type: 'string', option: ['start', 'center', 'end', 'none'] },
   { name: 'tag', type: 'string' },
+  { name: 'target', type: 'string', option: ['_blank', '_self', '_parent', '_top'] },
   { name: 'to', type: 'string | RouteLocationAsRelativeGeneric | RouteLocationAsPathGeneric' },
   { name: 'total', type: 'string | number' },
   { name: 'value', type: 'EventClickValue[\'value\']' }

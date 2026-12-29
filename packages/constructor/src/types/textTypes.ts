@@ -13,6 +13,8 @@ export type TextIndex = 'actions'
   | 'characterLimit'
   | 'characterRemaining'
   | 'characterWords'
+  | 'chart'
+  | 'chartLegend'
   | 'clock'
   | 'close'
   | 'codeSample'
@@ -166,6 +168,18 @@ export type TextCharacterWordsPropsInclude = {
    * Формы множественного числа слова «символ» в формате `GeoIntl.plural`
    */
   textCharacterWords?: TextValue
+}
+
+/** Interface for including chart text / Интерфейс для включения текста графика */
+export type TextChartPropsInclude = {
+  /** Accessible chart name / Доступное имя графика */
+  textChart?: TextValue
+}
+
+/** Interface for including chart legend text / Интерфейс для включения текста легенды графика */
+export type TextChartLegendPropsInclude = {
+  /** Accessible chart legend name / Доступное имя легенды графика */
+  textChartLegend?: TextValue
 }
 
 /** Interface for including clock text/ Интерфейс для включения текста часов */
@@ -663,6 +677,8 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextCharacterLimitPropsInclude
   & TextCharacterRemainingPropsInclude
   & TextCharacterWordsPropsInclude
+  & TextChartLegendPropsInclude
+  & TextChartPropsInclude
   & TextClockPropsInclude
   & TextClosePropsInclude
   & TextCodeSamplePropsInclude

@@ -1,4 +1,4 @@
-import type { TextNoDataPropsInclude } from '../../types/textTypes'
+import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { ChartGaugeSimpleList } from './basicTypes'
 
@@ -14,6 +14,7 @@ type ChartGaugeSimplePropsToken = {
 
 /** Basic properties of the ChartGaugeSimple component / Базовые свойства компонента ChartGaugeSimple */
 export type ChartGaugeSimplePropsBasic = SkeletonPropsInclude
+  & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {
     /** Single-gauge numeric value (used when `data` is omitted) / Значение для одиночного спидометра (если `data` не передан) */

@@ -21,10 +21,6 @@
       transition: none;
     }
 
-    &--focus {
-      stroke-width: 2px;
-    }
-
     @include ui.mediaForcedColors {
       fill: Highlight;
       stroke: CanvasText;

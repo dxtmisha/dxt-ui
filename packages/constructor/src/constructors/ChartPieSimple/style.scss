@@ -11,7 +11,6 @@
     position: relative;
     flex-shrink: 0;
     @include ui.squared(ui.v('??chartSize', 180px));
-    border-radius: 50%;
   }
 
   &__svg {
@@ -34,9 +33,7 @@
     }
 
     &:focus-visible {
-      outline-style: solid;
-      outline-width: 2px;
-      outline-offset: 2px;
+      @include ui.forcedColorsFocus;
     }
 
     @include ui.state('active') {
@@ -113,9 +110,7 @@
     }
 
     &:focus-visible {
-      outline-style: solid;
-      outline-width: 2px;
-      outline-offset: 2px;
+      @include ui.forcedColorsFocus;
     }
   }
 

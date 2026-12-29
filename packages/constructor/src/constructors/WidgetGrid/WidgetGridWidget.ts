@@ -54,6 +54,10 @@ export class WidgetGridWidget {
       adaptive,
       editing: isEditable,
       resizable: isEditable && !item.noResize,
+      // Pinned widgets are blocked too. The own handle of dragging lies inside the content
+      // Закреплённые виджеты тоже блокируются. Собственная ручка перетаскивания лежит внутри содержимого
+      contentInert: edit.isEditable(),
+      contentActive: Boolean(item.contentActive || this.props.dragHandle),
       textWidgetResize: this.props.textWidgetResize,
       class: {
         [`${name}--picked`]: edit.picked.value?.value === item.value,

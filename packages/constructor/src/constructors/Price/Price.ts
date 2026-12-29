@@ -20,6 +20,7 @@ import type { PriceComponents, PriceEmits, PriceSlots } from './types'
 export type PriceConstructors = {
   /** Skeleton constructor / Конструктор скелетона */
   skeleton: typeof SkeletonInclude
+  /** Text manager constructor / Конструктор менеджера текста */
   text: typeof TextInclude
   /** Current price constructor / Конструктор текущей цены */
   value: typeof FormattedNumberInclude
@@ -96,15 +97,21 @@ export class Price extends DesignLogicAbstract<
   }
 
   /**
-   * Discount in whole percent, calculated from the old and current price.
+   * Label of the old price for screen readers.
    *
-   * Скидка в целых процентах, вычисленная по старой и текущей цене.
-   * @returns percent or undefined when there is no discount / проценты или undefined, если скидки нет
+   * Подпись старой цены для программ чтения с экрана.
+   * @returns label / подпись
    */
   getOldLabel(): string | undefined {
     return this.i('text').priceOld
   }
 
+  /**
+   * Discount in whole percent, calculated from the old and current price.
+   *
+   * Скидка в целых процентах, вычисленная по старой и текущей цене.
+   * @returns percent or undefined when there is no discount / проценты или undefined, если скидки нет
+   */
   getDiscount(): number | undefined {
     const value = toNumberOrUndefined(this.props.value)
     const valueOld = toNumberOrUndefined(this.props.valueOld)

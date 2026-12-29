@@ -15,6 +15,7 @@ const propsNames: StorybookProps = [
   { name: 'palettes', type: 'readonly string[]' },
   { name: 'showConversion', type: 'boolean' },
   { name: 'showPercent', type: 'boolean' },
+  { name: 'textChart', type: 'TextValue' },
   { name: 'textNoData', type: 'TextValue' }
   // :propsList [!] System label / Системная метка
 ]

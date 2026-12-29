@@ -89,6 +89,7 @@ export class ProductCardDesign<
         default: 'media',
         badges: 'badges',
         actions: 'mediaActions',
+        bottomActions: 'mediaBottomActions',
         overlay: 'overlay'
       }),
       undefined,
@@ -216,10 +217,10 @@ export class ProductCardDesign<
   }, this.getSkeletonClasses())
 
   /**
-   * Skeleton classes of the text parts.
+   * Renders the hidden text of an unavailable product.
    *
-   * Классы скелетона для текстовых частей.
-   * @returns classes / классы
+   * Рендерит скрытый текст недоступного товара.
+   * @returns array of nodes / массив узлов
    */
   readonly renderUnavailable = (): VNode[] => {
     const label = this.item.getUnavailableLabel()
@@ -229,6 +230,12 @@ export class ProductCardDesign<
       : []
   }
 
+  /**
+   * Skeleton classes of the text parts.
+   *
+   * Классы скелетона для текстовых частей.
+   * @returns classes / классы
+   */
   protected getSkeletonClasses(): ConstrClass {
     return this.item.callInstance('skeleton', item => item.classes, {})
   }
@@ -242,14 +249,14 @@ export class ProductCardDesign<
    */
   protected getSlots(
     names: Record<string, keyof ProductCardSlots>
-  ): Record<string, (props: any) => any> {
-    const slots: Record<string, (props: any) => any> = {}
+  ): Record<string, NonNullable<ProductCardSlots[keyof ProductCardSlots]>> {
+    const slots: Record<string, NonNullable<ProductCardSlots[keyof ProductCardSlots]>> = {}
 
     Object.entries(names).forEach(([child, parent]) => {
       const slot = this.slots?.[parent]
 
       if (slot) {
-        slots[child] = slot as (props: any) => any
+        slots[child] = slot
       }
     })
 

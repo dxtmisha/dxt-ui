@@ -61,7 +61,7 @@
     }
   },
   "~unavailable": {
-    "#media": {
+    "& > .??__media > * > *": {
       "opacity": "{ref.opacity.48}"
     }
   }

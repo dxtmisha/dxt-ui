@@ -9,6 +9,7 @@ import type {
 } from '@dxtmisha/constructor/WidgetGrid'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoFlex from '../../components/DemoFlex.vue'
+import DemoWidgetDashboardSection from '../../components/Widget/DemoWidgetDashboardSection.vue'
 import DemoWidgetGridMatrixSection from '../../components/Widget/DemoWidgetGridMatrixSection.vue'
 import DemoWidgetGridPlaygroundSection from '../../components/Widget/DemoWidgetGridPlaygroundSection.vue'
 import DemoValue from '../../components/DemoValue.vue'
@@ -83,6 +84,8 @@ const resetManual = (): void => {
 <template>
   <D1Page label="WidgetGrid">
     <D1Section description="Grid of widgets: automatic and manual arrangement, dragging and resizing by mouse, touch, two taps and keyboard (arrows move, Shift with arrows resizes, Escape cancels).">
+      <DemoWidgetDashboardSection/>
+
       <DemoFlex>
         <D1Button :label="`editable: ${editable}`" size="sm" secondary data-testid="demo-grid-editable" @click="editable = !editable"/>
         <D1Button :label="`rtl: ${isRtl}`" size="sm" outline data-testid="demo-grid-rtl" @click="isRtl = !isRtl"/>

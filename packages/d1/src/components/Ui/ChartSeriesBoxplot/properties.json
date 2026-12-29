@@ -21,6 +21,13 @@
     "palette-stroke": "{sys.palette.primary}",
     "stroke-opacity": "{sys.opacity.primary.high}"
   },
+  "#item": {
+    "&--focus": {
+      "& .??__box": {
+        "stroke-width": "{ref.spacing.2px}"
+      }
+    }
+  },
   "#outlier": {
     "fill": "{sys.palette.surface}",
     "fill-opacity": "1",

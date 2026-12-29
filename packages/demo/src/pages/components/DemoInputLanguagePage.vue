@@ -236,7 +236,7 @@ const handleFormReset = (): void => {
           multiple
           :max="3"
           :list="['en', 'vi', 'ru', 'fr', 'de', 'ja']"
-          width="420px"
+          width="min(420px, 100%)"
         />
         <DemoValue label="multipleLanguages" :value="multipleLanguages"/>
       </D1Group>
@@ -314,7 +314,7 @@ const handleFormReset = (): void => {
             :icon-show="isFlagVisible"
             multiple
             :list="['en', 'vi', 'ru', 'fr']"
-            width="360px"
+            width="min(360px, 100%)"
           />
           <D1InputLanguage
             model-value="en"
@@ -339,7 +339,7 @@ const handleFormReset = (): void => {
             multiple
             :select-value-attrs="{ iconAttrs: { circle: true, size: 'x' } }"
             :list="['en', 'vi', 'ru', 'fr']"
-            width="380px"
+            width="min(380px, 100%)"
           />
         </DemoFlex>
       </D1Group>
@@ -369,7 +369,7 @@ const handleFormReset = (): void => {
             :language="displayLanguage"
             multiple
             :list="['en', 'vi', 'ru', 'fr', 'de', 'ja']"
-            width="400px"
+            width="min(400px, 100%)"
           />
           <DemoBox dir="rtl">
             <D1InputLanguage
@@ -468,7 +468,7 @@ const handleFormReset = (): void => {
               label="Spoken Languages"
               multiple
               :list="['en', 'vi', 'ru', 'fr', 'de']"
-              width="360px"
+              width="min(360px, 100%)"
             />
           </DemoFlex>
           <DemoFlex>
@@ -485,7 +485,7 @@ const handleFormReset = (): void => {
             v-model="slotLanguage"
             aria-label="Language with custom slots"
             :list="['en', 'vi', 'ru', 'fr']"
-            width="380px"
+            width="min(380px, 100%)"
           >
             <template #label>
               <strong>Custom #label Slot</strong>

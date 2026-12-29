@@ -58,6 +58,7 @@ const slotsNames: StorybookSlots = [
   { name: 'header', description: `Content before the brand / Содержимое перед брендом`, properties: [{ name: 'props', type: '(ProductCardSlotData) | undefined' }] },
   { name: 'media', description: `Replaces the image or carousel / Заменяет изображение или карусель`, properties: [{ name: 'props', type: '(CardMediaSlotData) | undefined' }] },
   { name: 'mediaActions', description: `Replaces the buttons over the media / Заменяет кнопки поверх медиа`, properties: [{ name: 'props', type: '(CardMediaSlotData) | undefined' }] },
+  { name: 'mediaBottomActions', description: `Buttons in the bottom corner of the media / Кнопки в нижнем углу медиа`, properties: [{ name: 'props', type: '(CardMediaSlotData) | undefined' }] },
   { name: 'overlay', description: `Content over the bottom of the media / Содержимое поверх нижней части медиа`, properties: [{ name: 'props', type: '(CardMediaSlotData) | undefined' }] },
   { name: 'price', description: `Replaces the whole price / Заменяет всю цену`, properties: [{ name: 'props', type: '(ProductCardSlotData) | undefined' }] },
   { name: 'priceDiscount', description: `Replaces the discount / Заменяет скидку`, properties: [{ name: 'props', type: '(PriceSlotData) | undefined' }] },

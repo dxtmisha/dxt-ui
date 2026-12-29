@@ -8,11 +8,13 @@
   "markerSize": "{sys.spacing.sm}",
   "#grid": {
     "stroke": "{sys.palette.outline}",
-    "stroke-opacity": "{sys.opacity.border}"
+    "stroke-opacity": "{sys.opacity.border}",
+    "stroke-width": "{sys.spacing.outline}"
   },
   "#spoke": {
     "stroke": "{sys.palette.outline}",
-    "stroke-opacity": "{sys.opacity.border}"
+    "stroke-opacity": "{sys.opacity.border}",
+    "stroke-width": "{sys.spacing.outline}"
   },
   "#axisLabel": {
     "link|font": "{font.labelSmall}",
@@ -20,8 +22,9 @@
     "fill-opacity": "{sys.opacity.surface.medium}"
   },
   "#series": {
-    "outline-color": "{sys.palette.primary}",
-    "outline-opacity": "{sys.opacity.outline}"
+    "focus-visible": {
+      "outline": "{outline.sm}"
+    }
   },
   "#area": {
     "palette-fill": "{sys.palette.primary}",
@@ -29,20 +32,37 @@
   },
   "#stroke": {
     "palette-stroke": "{sys.palette.primary}",
-    "stroke-opacity": "{sys.opacity.primary.high}"
+    "stroke-opacity": "{sys.opacity.primary.high}",
+    "stroke-width": "{ref.spacing.2px}"
   },
   "#point": {
     "palette-fill": "{sys.palette.primary}",
     "fill-opacity": "{sys.opacity.primary.high}",
     "stroke": "{sys.palette.surface}",
-    "stroke-opacity": "1"
+    "stroke-opacity": "1",
+    "stroke-width": "{sys.spacing.outline}"
   },
   "#legendItem": {
+    "min-height": "{sys.spacing.size.sm}",
     "padding-x": "{sys.spacing.xs}",
     "padding-y": "{sys.spacing.x}",
     "border-radius": "{sys.rounded.md}",
-    "outline-color": "{sys.palette.primary}",
-    "outline-opacity": "{sys.opacity.outline}"
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "gradient": "var(--sys-color)",
+    "gradient-opacity": "0",
+    "focus-visible": {
+      "outline": "{outline.sm}"
+    },
+    "focus": {
+      "gradient-opacity": "{sys.opacity.focus}"
+    },
+    "hover": {
+      "gradient-opacity": "{sys.opacity.hover}"
+    },
+    "active": {
+      "gradient-opacity": "{sys.opacity.pressed}"
+    }
   },
   "#legendMarker": {
     "palette-background": "{sys.palette.primary}",

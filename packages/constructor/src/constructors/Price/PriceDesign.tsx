@@ -89,7 +89,11 @@ export class PriceDesign<
 
     if (children.length > 0) {
       // Strikethrough is not announced by screen readers
-      if (name === 'old') {
+      // An own slot may stay empty without an old price
+      if (
+        name === 'old'
+        && this.item.hasOld()
+      ) {
         children.unshift(h('span', { class: this.naming.getSubClass('label') }, `${this.item.getOldLabel()} `))
       }
 

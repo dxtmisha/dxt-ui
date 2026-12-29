@@ -83,6 +83,16 @@ export class Widget extends DesignLogicAbstract<
   }
 
   /**
+   * Checks whether the content is blocked, so that it does not get focus and events.
+   *
+   * Проверяет, заблокировано ли содержимое, чтобы оно не получало фокус и события.
+   * @returns true if the content is blocked / true, если содержимое заблокировано
+   */
+  isContentInert(): boolean {
+    return Boolean((this.props.editing || this.props.contentInert) && !this.props.contentActive)
+  }
+
+  /**
    * Checks whether the resize handle is shown.
    *
    * Проверяет, отображается ли маркер изменения размера.

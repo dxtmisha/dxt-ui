@@ -4,6 +4,7 @@ import D1CardMedia from './D1CardMedia.vue'
 import { CardMediaWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
+import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { image1, image2 } from '@dxtmisha/wiki/media'
 import { expect, within } from 'storybook/test'
 // :story-import [!] System label / Системная метка
@@ -87,6 +88,27 @@ export const CardMediaTestCases: Story = {
     const canvas = within(canvasElement)
     await expect(canvas.getByTestId('carousel').querySelector('.d1-cardMedia__body')).toBeInTheDocument()
     await expect(canvas.getByTestId('empty').children).toHaveLength(0)
+  }
+}
+export const CardMediaTestSkeleton: Story = {
+  name: 'Тест: состояние скелетона',
+  render: () => ({
+    components: { D1CardMedia, D1Skeleton },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+  <D1Skeleton :active="true">
+    <div data-testid="skeleton"><D1CardMedia :image="{ value: 'star' }" :badges="['New']" is-skeleton/></div>
+  </D1Skeleton>
+  <div data-testid="ready"><D1CardMedia :image="{ value: 'star' }" :badges="['New']"/></div>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByTestId('skeleton').querySelector('[class*="skeleton"]')).not.toBeNull()
+    await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).toBeNull()
   }
 }
 // :story-items [!] System label / Системная метка

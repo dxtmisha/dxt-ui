@@ -21,6 +21,12 @@ export type WidgetPropsBasic = WidgetPlacement
     /** Shows the resize handle while editing / Показывает маркер изменения размера во время редактирования */
     resizable?: boolean
 
+    /** Blocks the content as during editing: no focus and no events / Блокирует содержимое как при редактировании: без фокуса и событий */
+    contentInert?: boolean
+
+    /** Keeps the content available during editing / Оставляет содержимое доступным при редактировании */
+    contentActive?: boolean
+
     /** HTML tag name for the root element / Имя HTML-тега для корневого элемента */
     tag?: string
   }

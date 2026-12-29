@@ -52,6 +52,19 @@ describe('WidgetGridDesign', () => {
     expect(widget.querySelector('[data-handle="resize"]')).not.toBeNull()
   })
 
+  it('blocks the content of the widgets while editing, except the active ones', async () => {
+    grid = mount({ list: [{ value: 'a' }, { value: 'b', static: true }, { value: 'c', contentActive: true }] })
+
+    const getInert = () => grid!.widgets().map(widget => widget.firstElementChild!.hasAttribute('inert'))
+
+    expect(getInert()).toEqual([false, false, false])
+
+    grid.props.editable = true
+    await nextTick()
+
+    expect(getInert()).toEqual([true, true, false])
+  })
+
   it('exposes moving and resizing', async () => {
     grid = mount({ list: [{ value: 'a' }, { value: 'b' }] })
 

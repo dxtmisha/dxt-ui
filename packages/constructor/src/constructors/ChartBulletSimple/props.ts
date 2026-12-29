@@ -1,4 +1,4 @@
-import type { TextNoDataPropsInclude } from '../../types/textTypes'
+import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { ChartBulletSimpleList } from './basicTypes'
 
@@ -13,6 +13,7 @@ type ChartBulletSimplePropsToken = {
 
 /** Basic properties of the ChartBulletSimple component / Базовые свойства компонента ChartBulletSimple */
 export type ChartBulletSimplePropsBasic = SkeletonPropsInclude
+  & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {
     /** KPI bullet rows comparing actual values against targets / Строки KPI для сравнения факта и плана */

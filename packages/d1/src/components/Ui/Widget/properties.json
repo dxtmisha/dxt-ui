@@ -1,5 +1,13 @@
 {
   "main": "{d.widget}",
   "border-radius": "{sys.rounded.md}",
-  "handleSize": "24px"
+  "handleSize": "24px",
+  "focus-visible": {
+    "outline": "{outline.md}"
+  },
+  "#handle": {
+    "focus-visible": {
+      "outline": "{outline.md}"
+    }
+  }
 }

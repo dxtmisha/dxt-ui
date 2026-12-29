@@ -1,4 +1,4 @@
-import type { TextNoDataPropsInclude } from '../../types/textTypes'
+import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { ChartTreemapSimpleList } from './basicTypes'
 
@@ -12,6 +12,7 @@ type ChartTreemapSimplePropsToken = {
 
 /** Basic properties of the ChartTreemapSimple component / Базовые свойства компонента ChartTreemapSimple */
 export type ChartTreemapSimplePropsBasic = SkeletonPropsInclude
+  & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {
     /** Treemap items whose positive values determine tile areas / Элементы treemap с положительными значениями площади */

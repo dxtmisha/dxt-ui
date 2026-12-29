@@ -113,7 +113,7 @@
     }
     
     &--unavailable {
-      & .d1-productCard__media {
+      & > .d1-productCard__media > * > * {
         opacity: var(--d1-ref-opacity-48);
       }
     }

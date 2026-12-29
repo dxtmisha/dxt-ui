@@ -43,6 +43,8 @@ export interface CardMediaSlots {
   badges?(props: CardMediaSlotData): any
   /** Replaces the action buttons / Заменяет кнопки действий */
   actions?(props: CardMediaSlotData): any
+  /** Buttons in the bottom corner / Кнопки в нижнем углу */
+  bottomActions?(props: CardMediaSlotData): any
   /** Content over the bottom of the media / Содержимое поверх нижней части медиа */
   overlay?(props: CardMediaSlotData): any
 }
@@ -59,6 +61,7 @@ export type CardMediaClasses = {
   body: string
   badges: string
   actions: string
+  bottomActions: string
   overlay: string
   // :classes [!] System label / Системная метка
 }

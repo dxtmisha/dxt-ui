@@ -39,6 +39,12 @@ describe('Price', () => {
     expect(mount({ value: 0, language: 'en-US' }).querySelector('.d1-price__value')?.textContent).toBe('0')
   })
 
+  it('announces no old price when an own slot has nothing to show', () => {
+    const element = mount({ value: 75 }, { old: () => '' })
+
+    expect(element.textContent).not.toContain('Old price')
+  })
+
   it('lets slots replace parts', () => {
     const element = mount(
       { value: 50, valueOld: 100, language: 'en-US' },

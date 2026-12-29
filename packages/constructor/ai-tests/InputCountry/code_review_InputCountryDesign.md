@@ -21,7 +21,8 @@
 
 ## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-- **[SelectDesign.tsx:185-225](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Select/SelectDesign.tsx#L185-L225)** и **[InputCountryDesign.tsx:66-85](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/InputCountry/InputCountryDesign.tsx#L66-L85)** (`P2`, Deduplication): вынесен защищённый метод `getSelectValueBinds()` в `SelectDesign`, а `InputCountryDesign` переопределяет только его, убирая дублирование сборки пропсов `SelectValue` и обеспечивая автоматическое наследование будущих изменений `SelectDesign`.
+- **[SelectDesign.tsx:185-225](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Select/SelectDesign.tsx#L185-L225)** и **[InputCountryDesign.tsx:66-92](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/InputCountry/InputCountryDesign.tsx#L66-L92)** (`P2`, Deduplication): вынесен защищённый метод `getSelectValueBinds()` в `SelectDesign`, а `InputCountryDesign` переопределяет только его, убирая дублирование сборки пропсов `SelectValue` и обеспечивая автоматическое наследование будущих изменений `SelectDesign`.
+- **[InputCountryDesign.tsx:94-135](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/InputCountry/InputCountryDesign.tsx#L94-L135)** (`P1` без смены публичного API, выявлен в ходе визуального тестирования): добавлен защищённый метод `resolveSelectedIcons()`, подставляющий отсутствующий верхнеуровневый `icon` из `detail.icon` для вложенных элементов телефонных подкодов (`DO` / `+1-809`) в режиме `multiple` без мутации исходного списка; добавлен модульный тест в `InputCountryDesign.test.ts`.
 
 ## 3. Детальные замечания и баги (`P0`–`P3`)
 

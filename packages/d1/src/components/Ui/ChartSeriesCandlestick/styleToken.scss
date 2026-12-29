@@ -16,6 +16,12 @@
     --d1-chartSeriesCandlestick-wickWidth: 1.5;
     
     &__item {
+      &--focus {
+        & .d1-chartSeriesCandlestick__body {
+          stroke-width: var(--d1-ref-spacing-2px);
+        }
+      }
+      
       &--positive {
         & .d1-chartSeriesCandlestick__wick {
           @include ui.stroke(#{var(--d1-sys-palette-success)});
@@ -67,6 +73,7 @@
     &__body {
       @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
       @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+      stroke-width: var(--d1-sys-spacing-outline);
       @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
       @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
     }

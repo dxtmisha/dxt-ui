@@ -61,7 +61,7 @@ export class Rating extends DesignLogicAbstract<
       .replace('[max]', this.formatNumber(this.getMax()))
 
     return {
-      role: 'img',
+      ...AriaStaticInclude.role('img'),
       ...AriaStaticInclude.label(label)
     }
   }
@@ -73,7 +73,7 @@ export class Rating extends DesignLogicAbstract<
     }
   }
 
-  /** Data passed to slots / Данные для слотов */
+  /** Skeleton classes of the star list / Классы скелетона списка звёзд */
   get listClasses(): ConstrClassObject {
     // Icons are hidden by the skeleton, the row of stars needs its own placeholder
     return this.callInstance(
@@ -83,6 +83,7 @@ export class Rating extends DesignLogicAbstract<
     ) ?? {}
   }
 
+  /** Data passed to slots / Данные для слотов */
   get slotData(): RatingSlotData {
     return {
       value: this.getValue(),
@@ -105,21 +106,33 @@ export class Rating extends DesignLogicAbstract<
   }
 
   /**
-   * Stars with their fill state.
+   * Localized rating value.
    *
-   * Звёзды с состоянием заполнения.
-   * @returns list of stars / список звёзд
+   * Локализованное значение рейтинга.
+   * @returns text / текст
    */
   getValueText(): string {
     return this.formatNumber(this.getValue())
   }
 
+  /**
+   * Number of reviews, localized when it is a number.
+   *
+   * Количество отзывов, локализованное, если это число.
+   * @returns text or undefined / текст или undefined
+   */
   getCountText(): string | undefined {
     const count = this.props.count
 
     return typeof count === 'number' ? this.formatNumber(count) : count
   }
 
+  /**
+   * Stars with their fill state.
+   *
+   * Звёзды с состоянием заполнения.
+   * @returns list of stars / список звёзд
+   */
   getStars(): RatingStar[] {
     const value = this.getValue()
 
@@ -153,16 +166,23 @@ export class Rating extends DesignLogicAbstract<
   }
 
   /**
+   * Formats a number in the current locale.
+   *
+   * Форматирует число в текущей локали.
+   * @param value number / число
+   * @returns text / текст
+   */
+  protected formatNumber(value: number): string {
+    return GeoIntl.getInstance(GeoRef.getLocation().value).number(value)
+  }
+
+  /**
    * Fill state rounded to a half.
    *
    * Состояние заполнения с округлением до половины.
    * @param fill fill from 0 to 1 / заполнение от 0 до 1
    * @returns fill state / состояние заполнения
    */
-  protected formatNumber(value: number): string {
-    return GeoIntl.getInstance(GeoRef.getLocation().value).number(value)
-  }
-
   protected getState(fill: number): RatingStarState {
     if (fill >= 0.75) {
       return 'full'

@@ -1,4 +1,4 @@
-import type { TextNoDataPropsInclude } from '../../types/textTypes'
+import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type {
   ChartRadarSimpleAxis,
@@ -18,6 +18,7 @@ type ChartRadarSimplePropsToken = {
 
 /** Basic properties of the ChartRadarSimple component / Базовые свойства компонента ChartRadarSimple */
 export type ChartRadarSimplePropsBasic = SkeletonPropsInclude
+  & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {
     /** Polar axes definitions (minimum 3 axes) / Определения полярных осей (минимум 3 оси) */

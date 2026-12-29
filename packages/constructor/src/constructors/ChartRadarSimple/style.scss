@@ -24,7 +24,6 @@
   &__grid,
   &__spoke {
     fill: none;
-    stroke-width: 1px;
 
     @include ui.mediaForcedColors {
       stroke: GrayText;
@@ -52,9 +51,7 @@
     }
 
     &:focus-visible {
-      outline-style: solid;
-      outline-width: 2px;
-      outline-offset: 2px;
+      @include ui.forcedColorsFocus;
     }
 
     &--muted {
@@ -73,7 +70,6 @@
 
   &__stroke {
     fill: none;
-    stroke-width: 2px;
     stroke-linejoin: round;
 
     @include ui.mediaForcedColors {
@@ -82,8 +78,6 @@
   }
 
   &__point {
-    stroke-width: 1.5px;
-
     @include ui.mediaForcedColors {
       fill: Highlight;
       stroke: Canvas;
@@ -121,9 +115,7 @@
     }
 
     &:focus-visible {
-      outline-style: solid;
-      outline-width: 2px;
-      outline-offset: 2px;
+      @include ui.forcedColorsFocus;
     }
   }
 

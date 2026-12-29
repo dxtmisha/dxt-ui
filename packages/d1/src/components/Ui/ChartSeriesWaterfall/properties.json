@@ -7,7 +7,8 @@
   "gradientEndOpacity": "{sys.opacity.border}",
   "#connector": {
     "stroke": "{sys.palette.outline}",
-    "stroke-opacity": "{sys.opacity.border}"
+    "stroke-opacity": "{sys.opacity.border}",
+    "stroke-width": "{sys.spacing.outline}"
   },
   "#bar": {
     "palette-fill": "{sys.palette.primary}",
@@ -25,7 +26,8 @@
       "fill-opacity": "{sys.opacity.primary.high}"
     },
     "&--focus": {
-      "fill-opacity": "1"
+      "fill-opacity": "1",
+      "stroke-width": "{ref.spacing.2px}"
     }
   },
   "#label": {

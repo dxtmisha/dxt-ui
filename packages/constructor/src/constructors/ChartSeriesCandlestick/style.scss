@@ -19,12 +19,6 @@
     @include ui.mediaPrefersReducedMotion {
       transition: none;
     }
-
-    &--focus {
-      .#{ui.n('??__body')} {
-        stroke-width: 2px;
-      }
-    }
   }
 
   &__wick {
@@ -37,7 +31,6 @@
   }
 
   &__body {
-    stroke-width: 1.5px;
     vector-effect: non-scaling-stroke;
 
     @include ui.mediaForcedColors {

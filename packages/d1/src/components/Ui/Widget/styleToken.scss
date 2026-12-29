@@ -14,6 +14,24 @@
     --d1-widget-handleSize: 24px;
     
     border-radius: var(--d1-sys-rounded-md);
+    
+    &__handle {
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-1);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+      }
+    }
+    
+    &:focus-visible {
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      outline-width: var(--d1-ref-spacing-1);
+      outline-style: solid;
+      @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+    }
   }
   // :style [!] System label / Системная метка
 

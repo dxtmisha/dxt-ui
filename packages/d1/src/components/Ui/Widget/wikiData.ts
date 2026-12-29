@@ -6,6 +6,8 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'adaptive', type: 'Partial<Record<WidgetBreakpoint, WidgetPlacement>>' },
+  { name: 'contentActive', type: 'boolean' },
+  { name: 'contentInert', type: 'boolean' },
   { name: 'editing', type: 'boolean' },
   { name: 'height', type: 'string | number' },
   { name: 'resizable', type: 'boolean' },

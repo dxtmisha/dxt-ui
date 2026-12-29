@@ -68,8 +68,14 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="ChartRadarSimple" name="component-chart-radar-simple"/>
         <DemoLink label="ChartReferenceLine" name="component-chart-reference-line"/>
         <DemoLink label="ChartSeriesBar" name="component-chart-series-bar"/>
+        <DemoLink label="ChartSeriesBoxplot" name="component-chart-series-boxplot"/>
+        <DemoLink label="ChartSeriesCandlestick" name="component-chart-series-candlestick"/>
+        <DemoLink label="ChartSeriesHeatmap" name="component-chart-series-heatmap"/>
         <DemoLink label="ChartSeriesLine" name="component-chart-series-line"/>
+        <DemoLink label="ChartSeriesLollipop" name="component-chart-series-lollipop"/>
+        <DemoLink label="ChartSeriesRange" name="component-chart-series-range"/>
         <DemoLink label="ChartSeriesScatter" name="component-chart-series-scatter"/>
+        <DemoLink label="ChartSeriesWaterfall" name="component-chart-series-waterfall"/>
         <DemoLink label="ChartSparkline" name="component-chart-sparkline"/>
         <DemoLink label="ChartStackedSimple" name="component-chart-stacked-simple"/>
         <DemoLink label="ChartTooltip" name="component-chart-tooltip"/>

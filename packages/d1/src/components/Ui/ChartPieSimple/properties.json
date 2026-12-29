@@ -7,11 +7,15 @@
   "itemGap": "{sys.spacing.xs}",
   "markerSize": "{sys.spacing.sm}",
   "activeOffset": "{sys.spacing.x}",
+  "#visual": {
+    "border-radius": "{sys.rounded.full}"
+  },
   "#slice": {
     "palette-fill": "{sys.palette.primary}",
     "fill-opacity": "{sys.opacity.primary.high}",
-    "outline-color": "{sys.palette.primary}",
-    "outline-opacity": "{sys.opacity.outline}"
+    "focus-visible": {
+      "outline": "{outline.sm}"
+    }
   },
   "#centerValue": {
     "link|font": "{font.titleLarge}",
@@ -24,11 +28,26 @@
     "color-opacity": "{sys.opacity.surface.medium}"
   },
   "#legendItem": {
+    "min-height": "{sys.spacing.size.sm}",
     "padding-x": "{sys.spacing.xs}",
     "padding-y": "{sys.spacing.x}",
     "border-radius": "{sys.rounded.md}",
-    "outline-color": "{sys.palette.primary}",
-    "outline-opacity": "{sys.opacity.outline}"
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "gradient": "var(--sys-color)",
+    "gradient-opacity": "0",
+    "focus-visible": {
+      "outline": "{outline.sm}"
+    },
+    "focus": {
+      "gradient-opacity": "{sys.opacity.focus}"
+    },
+    "hover": {
+      "gradient-opacity": "{sys.opacity.hover}"
+    },
+    "active": {
+      "gradient-opacity": "{sys.opacity.pressed}"
+    }
   },
   "#legendMarker": {
     "palette-background": "{sys.palette.primary}",

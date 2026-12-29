@@ -17,6 +17,7 @@ const propsNames: StorybookProps = [
   { name: 'showEndPoint', type: 'boolean' },
   { name: 'showMinMax', type: 'boolean' },
   { name: 'size', type: 'string', option: ['sm', 'md', 'lg'] },
+  { name: 'textChart', type: 'TextValue' },
   { name: 'variant', type: 'string', option: ['line', 'area', 'bar'] },
   { name: 'width', type: 'number' }
   // :propsList [!] System label / Системная метка

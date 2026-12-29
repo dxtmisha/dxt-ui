@@ -15,15 +15,32 @@
   "#segment": {
     "palette-background": "{sys.palette.primary}",
     "background-opacity": "{sys.opacity.primary.high}",
-    "outline-color": "{sys.palette.primary}",
-    "outline-opacity": "{sys.opacity.outline}"
+    "focus-visible": {
+      "outline": "{outline.sm}",
+      "outline-offset": "calc(0px - {ref.spacing.2px})"
+    }
   },
   "#legendItem": {
-    "padding-x": "{sys.spacing.x}",
-    "padding-y": "{ref.spacing.2px}",
+    "min-height": "{sys.spacing.size.sm}",
+    "padding-x": "{sys.spacing.xs}",
+    "padding-y": "{sys.spacing.x}",
     "border-radius": "{sys.rounded.sm}",
-    "outline-color": "{sys.palette.primary}",
-    "outline-opacity": "{sys.opacity.outline}"
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "gradient": "var(--sys-color)",
+    "gradient-opacity": "0",
+    "focus-visible": {
+      "outline": "{outline.sm}"
+    },
+    "focus": {
+      "gradient-opacity": "{sys.opacity.focus}"
+    },
+    "hover": {
+      "gradient-opacity": "{sys.opacity.hover}"
+    },
+    "active": {
+      "gradient-opacity": "{sys.opacity.pressed}"
+    }
   },
   "#legendMarker": {
     "palette-background": "{sys.palette.primary}",

@@ -21,6 +21,8 @@ export class TextIncludeInstance {
     characterLimit: 'Character limit exceeded',
     characterRemaining: 'Remaining [count]',
     characterWords: 'character|characters',
+    chart: 'Chart',
+    chartLegend: 'Chart legend',
     clock: 'Clock',
     close: 'Close',
     codeSample: 'Code sample',

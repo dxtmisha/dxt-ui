@@ -11,6 +11,7 @@ import {
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
+import { TextInclude } from '../../classes/TextInclude'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { ChartLegendItem } from '../../types/chartTypes'
@@ -21,6 +22,8 @@ import type { ChartLegendComponents, ChartLegendEmits, ChartLegendSlots } from '
 export type ChartLegendConstructors = {
   /** Shared chart context resolver constructor / Конструктор резолвера общего контекста графика */
   context: typeof ChartContextInclude
+  /** Localized text resolver constructor / Конструктор резолвера локализованных текстов */
+  text: typeof TextInclude
 }
 
 /**
@@ -45,6 +48,10 @@ export class ChartLegend extends DesignLogicAbstract<
       parameters: () => [
         () => ({})
       ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
     }
   }
 
@@ -96,7 +103,7 @@ export class ChartLegend extends DesignLogicAbstract<
   get aria(): AriaList {
     return {
       ...AriaStaticInclude.role('list'),
-      ...AriaStaticInclude.label(this.props.ariaLabel)
+      ...AriaStaticInclude.label(this.props.ariaLabel ?? this.i('text').chartLegend)
     }
   }
 

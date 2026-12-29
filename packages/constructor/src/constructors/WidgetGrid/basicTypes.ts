@@ -57,6 +57,8 @@ export type WidgetGridItem = WidgetPlacement & {
   noMove?: boolean
   /** Forbids resizing by the user / Запрещает изменение размера пользователем */
   noResize?: boolean
+  /** Keeps the content available during editing, for example for a nested grid / Оставляет содержимое доступным при редактировании, например для вложенной сетки */
+  contentActive?: boolean
 }
 
 /** Settings of the grid that can differ between breakpoints / Настройки сетки, которые могут различаться между точками перелома */

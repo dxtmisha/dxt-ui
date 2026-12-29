@@ -126,7 +126,7 @@ export class ChartBarSimple extends DesignLogicAbstract<
   get aria(): AriaList {
     return {
       ...AriaStaticInclude.role('figure'),
-      ...AriaStaticInclude.label(this.props.ariaLabel)
+      ...AriaStaticInclude.label(this.props.ariaLabel ?? this.i('text').chart)
     }
   }
 

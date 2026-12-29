@@ -100,7 +100,7 @@ export class CardMediaDesign<
    * @returns array of nodes / массив узлов
    */
   readonly renderPart = (
-    name: 'body' | 'badges' | 'actions' | 'overlay',
+    name: 'body' | 'badges' | 'actions' | 'bottomActions' | 'overlay',
     content: () => VNodeArrayChildren
   ): VNode[] => {
     const children = content()
@@ -136,6 +136,7 @@ export class CardMediaDesign<
         body: this.naming.getSubClass('body'),
         badges: this.naming.getSubClass('badges'),
         actions: this.naming.getSubClass('actions'),
+        bottomActions: this.naming.getSubClass('bottomActions'),
         overlay: this.naming.getSubClass('overlay')
         // :classes [!] System label / Системная метка
       }
@@ -181,7 +182,9 @@ export class CardMediaDesign<
         ...this.slots?.actions
           ? this.renderPart('actions', () => [this.slots?.actions?.(data)])
           : this.item.callInstanceArray('actions', item => item.render()),
-        ...this.renderPart('overlay', () => this.slots?.overlay ? [this.slots.overlay(data)] : [])
+        ...this.renderPart('overlay', () => this.slots?.overlay ? [this.slots.overlay(data)] : []),
+        // Comes after the overlay to stay clickable above it
+        ...this.renderPart('bottomActions', () => this.slots?.bottomActions ? [this.slots.bottomActions(data)] : [])
       ]
     )
   }

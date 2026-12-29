@@ -111,7 +111,7 @@ const lists = reactive<Record<string, WidgetGridItem[]>>(Object.fromEntries(
       </D1Widget>
     </D1WidgetGrid>
     <p>Grid inside a widget</p>
-    <D1WidgetGrid :list="[{ value: 'outer', label: 'Outer', width: 8, height: 5 }, { value: 'side', label: 'Side', width: 4 }]" editable :cell-height="80">
+    <D1WidgetGrid :list="[{ value: 'outer', label: 'Outer', width: 8, height: 5, contentActive: true }, { value: 'side', label: 'Side', width: 4 }]" editable :cell-height="80">
       <template #item="{ item }">
         <D1WidgetGrid v-if="item.value === 'outer'" :list="toDemoSmallList()" editable mode="free" :columns="4" :cell-height="64">
           <template #item="{ item: inner }">

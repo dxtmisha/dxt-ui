@@ -42,6 +42,12 @@ type DatasetPreset =
   | 'bar'
   | 'multiBar'
   | 'scatter'
+  | 'range'
+  | 'heatmap'
+  | 'lollipop'
+  | 'candlestick'
+  | 'boxplot'
+  | 'waterfall'
   | 'mixed'
   | 'raw'
 
@@ -51,11 +57,28 @@ const datasetPresets: readonly { value: DatasetPreset, label: string }[] = [
   { value: 'bar', label: 'Single Bar' },
   { value: 'multiBar', label: 'Multi Bar' },
   { value: 'scatter', label: 'Scatter / Bubble' },
+  { value: 'range', label: 'Range Band' },
+  { value: 'heatmap', label: 'Heatmap' },
+  { value: 'lollipop', label: 'Lollipop' },
+  { value: 'candlestick', label: 'Candlestick' },
+  { value: 'boxplot', label: 'Boxplot' },
+  { value: 'waterfall', label: 'Waterfall' },
   { value: 'mixed', label: 'Mixed (All 4)' },
   { value: 'raw', label: 'Raw ChartDataList' }
 ]
 
-const rawTypes: readonly ChartSeriesType[] = ['line', 'bar', 'scatter', 'reference']
+const rawTypes: readonly ChartSeriesType[] = [
+  'line',
+  'bar',
+  'scatter',
+  'range',
+  'heatmap',
+  'lollipop',
+  'candlestick',
+  'boxplot',
+  'waterfall',
+  'reference'
+]
 const visibilityAxes: readonly ChartVisibilityAxis[] = ['all', 'x', 'y', 'none']
 const visibilityModes: readonly ChartVisibilityMode[] = ['all', 'edge', 'start', 'end', 'none']
 const lineStyles: readonly ChartLineStyle[] = ['solid', 'dashed', 'dotted']
@@ -121,6 +144,18 @@ const scatterShape = ref<ChartScatterPointShape>('circle')
 const scatterPointStyle = ref<ChartScatterPointStyle>('tinted')
 const scatterColoredLabel = ref<boolean>(false)
 const scatterShowTrendLine = ref<boolean>(false)
+
+const rangeShowBoundaries = ref<boolean>(true)
+const candleStyle = ref<'filled' | 'hollow'>('filled')
+const boxplotStyle = ref<'tinted' | 'filled' | 'outlined'>('tinted')
+const boxplotShowOutliers = ref<boolean>(true)
+const waterfallShowConnectors = ref<boolean>(true)
+const heatmapCellGap = ref<number>(4)
+const lollipopDumbbell = ref<boolean>(true)
+
+const candleStyles: readonly ('filled' | 'hollow')[] = ['filled', 'hollow']
+const boxplotStyles: readonly ('tinted' | 'filled' | 'outlined')[] = ['tinted', 'filled', 'outlined']
+const heatmapGapChoices: readonly number[] = [0, 2, 4, 8]
 
 const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
   const lineAttrs = {
@@ -201,6 +236,169 @@ const mixerData = computed<ChartDataList | ChartSeriesList>(() => {
     return [
       { name: 'enterprise', label: 'Enterprise', type: 'scatter', palette: 'teal', data: chartScatterClusterA, attrs: scatterAttrs },
       { name: 'smb', label: 'SMB', type: 'scatter', palette: 'indigo', data: chartScatterClusterB, attrs: scatterAttrs }
+    ]
+  }
+
+  if (datasetPreset.value === 'range') {
+    return [
+      {
+        name: 'confidenceBand',
+        label: 'P10–P90 Band',
+        type: 'range',
+        palette: 'indigo',
+        data: [
+          { x: 0, y: [22, 52] },
+          { x: 1, y: [30, 64] },
+          { x: 2, y: [28, 58] },
+          { x: 3, y: [42, 78] },
+          { x: 4, y: [50, 88] },
+          { x: 5, y: [58, 96] }
+        ],
+        attrs: {
+          areaStyle: lineAreaStyle.value,
+          lineStyle: lineStyle.value,
+          showBoundaries: rangeShowBoundaries.value
+        }
+      },
+      {
+        name: 'medianLine',
+        label: 'Median',
+        type: 'line',
+        palette: 'indigo',
+        data: [
+          { x: 0, y: 37 },
+          { x: 1, y: 47 },
+          { x: 2, y: 43 },
+          { x: 3, y: 60 },
+          { x: 4, y: 69 },
+          { x: 5, y: 77 }
+        ],
+        attrs: { areaStyle: 'none' }
+      }
+    ]
+  }
+
+  if (datasetPreset.value === 'heatmap') {
+    return [
+      {
+        name: 'activityMatrix',
+        label: 'Activity Matrix',
+        type: 'heatmap',
+        palette: 'teal',
+        data: [
+          { x: 0, y: 0, value: 18 },
+          { x: 1, y: 0, value: 42 },
+          { x: 2, y: 0, value: 64 },
+          { x: 3, y: 0, value: 36 },
+          { x: 0, y: 1, value: 58 },
+          { x: 1, y: 1, value: 84 },
+          { x: 2, y: 1, value: 96 },
+          { x: 3, y: 1, value: 72 },
+          { x: 0, y: 2, value: 26 },
+          { x: 1, y: 2, value: 50 },
+          { x: 2, y: 2, value: 78 },
+          { x: 3, y: 2, value: 92, palette: 'amber' }
+        ],
+        attrs: {
+          cellGap: heatmapCellGap.value,
+          cellRadius: 6
+        }
+      }
+    ]
+  }
+
+  if (datasetPreset.value === 'lollipop') {
+    return [
+      {
+        name: 'conversionLollipop',
+        label: lollipopDumbbell.value ? 'Before → After' : 'Conversion Score',
+        type: 'lollipop',
+        palette: 'emerald',
+        data: lollipopDumbbell.value
+          ? [
+              { x: 0, y: [24, 68] },
+              { x: 1, y: [36, 84] },
+              { x: 2, y: [30, 74] },
+              { x: 3, y: [18, 56], palette: 'indigo' },
+              { x: 4, y: [45, 92] }
+            ]
+          : [
+              { x: 0, y: 68 },
+              { x: 1, y: 84 },
+              { x: 2, y: 74 },
+              { x: 3, y: 56, palette: 'indigo' },
+              { x: 4, y: 92 }
+            ],
+        attrs: {
+          pointSize: 12,
+          stemWidth: 2.5
+        }
+      }
+    ]
+  }
+
+  if (datasetPreset.value === 'candlestick') {
+    return [
+      {
+        name: 'ohlcStock',
+        label: 'ACME OHLC',
+        type: 'candlestick',
+        data: [
+          { x: 0, open: 102, high: 118, low: 98, close: 114 },
+          { x: 1, open: 114, high: 122, low: 104, close: 106 },
+          { x: 2, open: 106, high: 112, low: 100, close: 106 },
+          { x: 3, open: 106, high: 128, low: 103, close: 125 },
+          { x: 4, open: 125, high: 132, low: 114, close: 118 },
+          { x: 5, open: 118, high: 138, low: 116, close: 135 }
+        ],
+        attrs: {
+          candleStyle: candleStyle.value
+        }
+      }
+    ]
+  }
+
+  if (datasetPreset.value === 'boxplot') {
+    return [
+      {
+        name: 'latencyBoxplot',
+        label: 'Latency (ms)',
+        type: 'boxplot',
+        palette: 'purple',
+        data: [
+          { x: 0, min: 14, q1: 26, median: 38, q3: 52, max: 68, outliers: [88] },
+          { x: 1, min: 22, q1: 38, median: 54, q3: 72, max: 90, outliers: [112] },
+          { x: 2, min: 18, q1: 30, median: 44, q3: 58, max: 76 },
+          { x: 3, min: 32, q1: 48, median: 66, q3: 84, max: 104, outliers: [12, 122] }
+        ],
+        attrs: {
+          boxStyle: boxplotStyle.value,
+          showOutliers: boxplotShowOutliers.value
+        }
+      }
+    ]
+  }
+
+  if (datasetPreset.value === 'waterfall') {
+    return [
+      {
+        name: 'pnlWaterfall',
+        label: 'Quarterly P&L',
+        type: 'waterfall',
+        palette: 'indigo',
+        data: [
+          { x: 0, y: 180 },
+          { x: 1, y: 65 },
+          { x: 2, y: -70 },
+          { x: 3, y: -45 },
+          { x: 4, y: -35 },
+          { x: 5, isTotal: true }
+        ],
+        attrs: {
+          showConnectors: waterfallShowConnectors.value,
+          barStyle: barStyle.value === 'gradient' ? 'filled' : barStyle.value
+        }
+      }
     ]
   }
 
@@ -366,6 +564,14 @@ const onResetAll = (): void => {
   scatterPointStyle.value = 'tinted'
   scatterColoredLabel.value = false
   scatterShowTrendLine.value = false
+
+  rangeShowBoundaries.value = true
+  candleStyle.value = 'filled'
+  boxplotStyle.value = 'tinted'
+  boxplotShowOutliers.value = true
+  waterfallShowConnectors.value = true
+  heatmapCellGap.value = 4
+  lollipopDumbbell.value = true
 
   eventCount.value = 0
   eventPayload.value = 'No events yet'
@@ -755,6 +961,106 @@ function nextValue<T>(list: readonly T[], current: T): T {
             :outline="!scatterShowTrendLine"
             :label="`showTrendLine: ${scatterShowTrendLine ? 'ON' : 'OFF'}`"
             @click="scatterShowTrendLine = !scatterShowTrendLine"
+          />
+        </DemoFlex>
+      </template>
+
+      <template v-if="datasetPreset === 'range'">
+        <div class="d1-font--labelSmall demo-chart-playground__row-title">Range Band Modifiers</div>
+        <DemoFlex>
+          <D1Button
+            size="xs"
+            outline
+            :label="`areaStyle: ${lineAreaStyle}`"
+            @click="lineAreaStyle = nextValue(areaStyles, lineAreaStyle)"
+          />
+          <D1Button
+            size="xs"
+            outline
+            :label="`lineStyle: ${lineStyle}`"
+            @click="lineStyle = nextValue(lineStyles, lineStyle)"
+          />
+          <D1Button
+            size="xs"
+            :primary="rangeShowBoundaries"
+            :outline="!rangeShowBoundaries"
+            :label="`showBoundaries: ${rangeShowBoundaries ? 'ON' : 'OFF'}`"
+            @click="rangeShowBoundaries = !rangeShowBoundaries"
+          />
+        </DemoFlex>
+      </template>
+
+      <template v-if="datasetPreset === 'heatmap'">
+        <div class="d1-font--labelSmall demo-chart-playground__row-title">Heatmap Modifiers</div>
+        <DemoFlex>
+          <D1Button
+            size="xs"
+            outline
+            :label="`cellGap: ${heatmapCellGap}`"
+            @click="heatmapCellGap = nextValue(heatmapGapChoices, heatmapCellGap)"
+          />
+        </DemoFlex>
+      </template>
+
+      <template v-if="datasetPreset === 'lollipop'">
+        <div class="d1-font--labelSmall demo-chart-playground__row-title">Lollipop / Dumbbell Modifiers</div>
+        <DemoFlex>
+          <D1Button
+            size="xs"
+            :primary="lollipopDumbbell"
+            :outline="!lollipopDumbbell"
+            :label="`mode: ${lollipopDumbbell ? 'Dumbbell [min, max]' : 'Scalar Lollipop'}`"
+            @click="lollipopDumbbell = !lollipopDumbbell"
+          />
+        </DemoFlex>
+      </template>
+
+      <template v-if="datasetPreset === 'candlestick'">
+        <div class="d1-font--labelSmall demo-chart-playground__row-title">Candlestick Modifiers</div>
+        <DemoFlex>
+          <D1Button
+            size="xs"
+            outline
+            :label="`candleStyle: ${candleStyle}`"
+            @click="candleStyle = nextValue(candleStyles, candleStyle)"
+          />
+        </DemoFlex>
+      </template>
+
+      <template v-if="datasetPreset === 'boxplot'">
+        <div class="d1-font--labelSmall demo-chart-playground__row-title">Boxplot Modifiers</div>
+        <DemoFlex>
+          <D1Button
+            size="xs"
+            outline
+            :label="`boxStyle: ${boxplotStyle}`"
+            @click="boxplotStyle = nextValue(boxplotStyles, boxplotStyle)"
+          />
+          <D1Button
+            size="xs"
+            :primary="boxplotShowOutliers"
+            :outline="!boxplotShowOutliers"
+            :label="`showOutliers: ${boxplotShowOutliers ? 'ON' : 'OFF'}`"
+            @click="boxplotShowOutliers = !boxplotShowOutliers"
+          />
+        </DemoFlex>
+      </template>
+
+      <template v-if="datasetPreset === 'waterfall'">
+        <div class="d1-font--labelSmall demo-chart-playground__row-title">Waterfall Modifiers</div>
+        <DemoFlex>
+          <D1Button
+            size="xs"
+            outline
+            :label="`barStyle: ${barStyle === 'gradient' ? 'filled' : barStyle}`"
+            @click="barStyle = barStyle === 'filled' ? 'tinted' : 'filled'"
+          />
+          <D1Button
+            size="xs"
+            :primary="waterfallShowConnectors"
+            :outline="!waterfallShowConnectors"
+            :label="`showConnectors: ${waterfallShowConnectors ? 'ON' : 'OFF'}`"
+            @click="waterfallShowConnectors = !waterfallShowConnectors"
           />
         </DemoFlex>
       </template>

@@ -16,6 +16,7 @@ import type { FormattedDateComponents, FormattedDateEmits, FormattedDateSlots } 
 
 /** FormattedDate dependency constructors type / Тип конструкторов зависимостей FormattedDate */
 export type FormattedDateConstructors = {
+  /** Skeleton constructor / Конструктор скелетона */
   skeleton: typeof SkeletonInclude
 }
 
@@ -86,6 +87,13 @@ export class FormattedDate extends DesignLogicAbstract<
     }
   }
 
+  /** State classes of the root element / Классы состояний корневого элемента */
+  get classes(): ConstrClassObject {
+    return {
+      ...this.callInstance('skeleton', item => item.classes, {})
+    }
+  }
+
   /**
    * Returns the formatted string. A value that is not a date is replaced with `valueInvalid`
    * while formatting is enabled. On the server and until mounted on the client, the `datetime`
@@ -96,12 +104,6 @@ export class FormattedDate extends DesignLogicAbstract<
    * значение `datetime`, чтобы разметка сервера и клиента совпадала.
    * @returns formatted value / отформатированное значение
    */
-  get classes(): ConstrClassObject {
-    return {
-      ...this.callInstance('skeleton', item => item.classes, {})
-    }
-  }
-
   get item(): string {
     const value = this.props.value
 

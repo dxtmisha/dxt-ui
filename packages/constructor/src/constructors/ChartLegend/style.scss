@@ -20,6 +20,10 @@
     @include ui.mediaPrefersReducedMotion {
       transition: none;
     }
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
   }
 
   &__color {

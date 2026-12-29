@@ -11,9 +11,15 @@
     "palette-fill": "{sys.palette.primary}",
     "fill-opacity": "{sys.opacity.primary.high}",
     "palette-stroke": "{sys.palette.primary}",
-    "stroke-opacity": "{sys.opacity.primary.high}"
+    "stroke-opacity": "{sys.opacity.primary.high}",
+    "stroke-width": "{sys.spacing.outline}"
   },
   "#item": {
+    "&--focus": {
+      "& .??__body": {
+        "stroke-width": "{ref.spacing.2px}"
+      }
+    },
     "&--positive": {
       "& .??__wick": {
         "stroke": "{sys.palette.success}",

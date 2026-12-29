@@ -118,6 +118,16 @@ export class TextInclude {
     return this.get('textCharacterWords')
   }
 
+  /** Accessible chart name / Доступное имя графика */
+  get chart(): string | undefined {
+    return this.get('textChart')
+  }
+
+  /** Accessible chart legend name / Доступное имя легенды графика */
+  get chartLegend(): string | undefined {
+    return this.get('textChartLegend')
+  }
+
   /** Clock text / Текст часов */
   get clock(): string | undefined {
     return this.get('textClock')

@@ -16,6 +16,7 @@ const propsNames: StorybookProps = [
   { name: 'orientation', type: 'string', option: ['vertical', 'horizontal'] },
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'showPercent', type: 'boolean' },
+  { name: 'textChart', type: 'TextValue' },
   { name: 'textNoData', type: 'TextValue' },
   { name: 'width', type: 'number' }
   // :propsList [!] System label / Системная метка

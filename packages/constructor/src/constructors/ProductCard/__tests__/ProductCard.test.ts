@@ -74,6 +74,12 @@ describe('ProductCard', () => {
     expect(element.querySelector('[itemprop="aggregateRating"]')).toBeNull()
   })
 
+  it('shows own buttons in the bottom corner of the media', () => {
+    const element = mount({ label: 'Chair' }, { mediaBottomActions: () => h('button', 'Cart') })
+
+    expect(element.querySelector('.d1-cardMedia__bottomActions button')?.textContent).toBe('Cart')
+  })
+
   it('omits empty sections', () => {
     const element = mount({ label: 'Chair' })
 

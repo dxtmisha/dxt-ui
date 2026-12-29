@@ -118,6 +118,30 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textChart: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Default accessible label for the chart figure',
+        ru: 'Доступное имя фигуры графика по умолчанию'
+      }
+    },
+    hide: true
+  },
+  textChartLegend: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Default accessible label for the chart legend list',
+        ru: 'Доступное имя списка легенды графика по умолчанию'
+      }
+    },
+    hide: true
+  },
   textClose: {
     type: StorybookControl.text,
     options: {
@@ -426,6 +450,18 @@ export const wikiText: StorybookArgsToList = {
       description: {
         en: 'Next text',
         ru: 'Текст следующего'
+      }
+    },
+    hide: true
+  },
+  textNoData: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Empty state text shown when no data is available',
+        ru: 'Текст пустого состояния при отсутствии данных'
       }
     },
     hide: true

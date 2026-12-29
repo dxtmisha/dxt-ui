@@ -126,7 +126,7 @@ export class ChartTreemapSimple extends DesignLogicAbstract<
   get aria(): AriaList {
     return {
       ...AriaStaticInclude.role('figure'),
-      ...AriaStaticInclude.label(this.props.ariaLabel)
+      ...AriaStaticInclude.label(this.props.ariaLabel ?? this.i('text').chart)
     }
   }
 
@@ -333,9 +333,11 @@ export class ChartTreemapSimple extends DesignLogicAbstract<
   }
 
   /**
-   * Handles keyboard navigation and activation across treemap tiles.
+   * Handles keyboard navigation and Escape clearing across treemap tiles.
+   * Native `<button>` click handles Enter and Space activation without duplicate emits.
    *
-   * Обрабатывает клавиатурную навигацию и выбор плиток treemap.
+   * Обрабатывает клавиатурную навигацию и сброс по Escape между плитками treemap.
+   * Активация по Enter и Space выполняется нативным кликом `<button>` без дублирования событий.
    * @param event keyboard event / событие клавиатуры
    * @param index current tile index / текущий индекс плитки
    */
@@ -347,12 +349,6 @@ export class ChartTreemapSimple extends DesignLogicAbstract<
     const count = this.i('data').tiles.value.length
 
     if (count === 0) {
-      return
-    }
-
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      this.onTileSelect(index)
       return
     }
 

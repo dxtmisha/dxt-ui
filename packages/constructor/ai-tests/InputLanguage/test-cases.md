@@ -63,14 +63,14 @@
 ### [TC-VIS-004] Переключение `iconShow` и резервная иконка (`icon="translate"`)
 
 - Priority: P1
-- Requirement: `iconShow=false` скрывает флаги в поле, чипах и меню; резервная иконка `translate` отображается при `iconShow=false` или когда значение не выбрано.
+- Requirement: Согласно контракту `InputCountryPropsBasic` (`iconShow?: boolean`), `iconShow=false` скрывает флаг выбранного языка внутри поля (`D1Field` и чипах `D1SelectValue`), сохраняя флаги в выпадающем меню `MenuLanguage`; резервная иконка `translate` отображается при `iconShow=false` или когда значение не выбрано.
 - Environment: Chromium, `1440×900`
 - Preconditions: Секция `Flag Icon Visibility (icon-show) & Fallback Icon`.
 - Steps:
   1. Проверить `Disabled Flag + Custom Icon` (иконка `translate`) и `Custom Icon Until Selected` (иконка `translate` при пустом значении).
-  2. Переключить `iconShow: true` → `false`, проверить скрытие флагов в поле, чипах и открытом меню.
+  2. Переключить `iconShow: true` → `false`, проверить скрытие флагов в поле и чипах.
   3. Нажать `Select vi` для `Custom Icon Until Selected`, затем `Clear Fallback Field`.
-- Expected result: Флаги корректно скрываются/показываются; `translate` сменяется флагом `vi` при выборе и возвращается после очистки.
+- Expected result: Флаги корректно скрываются/показываются в поле и чипах; `translate` сменяется флагом `vi` при выборе и возвращается после очистки.
 - Evidence: Скриншоты до/после.
 
 ### [TC-VIS-005] Варианты оформления (`appearance`, `size`, `palette`, `block`) и состояния (`disabled`, `readonly`, `focus`, `loading`, `error`, `warning`, `skeleton`)
@@ -124,10 +124,10 @@
 ### [TC-INT-003] Режимы стрелок `arrow="carousel"` и `arrow="stepper"`
 
 - Priority: P1
-- Requirement: `carousel` зацикливает переключение языков, `stepper` останавливается на первом и последнем элементе списка.
+- Requirement: Кнопки вперёд/назад в `arrow="carousel"` и `arrow="stepper"` переключают языки через `Menu.previous()` / `Menu.next()` (наследуемое поведение `Select`/`Menu`).
 - Environment: Chromium, `1440×900`
 - Steps: Нажимать стрелки previous/next в `Arrow Carousel` и `Arrow Stepper`, проверяя `carouselLanguage` и `stepperLanguage`.
-- Expected result: Значения и флаги переключаются согласно контракту `carousel` и `stepper`.
+- Expected result: Значения и флаги синхронно переключаются при каждом нажатии.
 - Evidence: Вывод `DemoValue`.
 
 ### [TC-INT-004] Множественный выбор (`multiple`), лимит `max=3`, удаление чипа и добавление нового

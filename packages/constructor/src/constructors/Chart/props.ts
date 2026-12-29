@@ -9,7 +9,7 @@ import type {
   ChartVisibilityAxis,
   ChartVisibilityMode
 } from '../../types/chartTypes'
-import type { TextNoDataPropsInclude } from '../../types/textTypes'
+import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { ChartAxisPropsBasic, ChartAxisPropsInclude } from '../ChartAxis'
 import type { ChartGridPropsBasic, ChartGridPropsInclude } from '../ChartGrid'
 import type { ChartLegendPropsBasic, ChartLegendPropsInclude } from '../ChartLegend'
@@ -53,6 +53,7 @@ export type ChartPropsBasic<
   ChartSeriesWaterfall extends ChartSeriesWaterfallPropsBasic = ChartSeriesWaterfallPropsBasic
 > = ChartScalePropsInclude
   & SkeletonPropsInclude
+  & TextChartPropsInclude
   & TextNoDataPropsInclude
   & ChartAxisPropsInclude<ChartAxis>
   & ChartGridPropsInclude<ChartGrid>

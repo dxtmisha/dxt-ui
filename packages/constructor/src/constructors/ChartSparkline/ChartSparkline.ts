@@ -11,6 +11,7 @@ import {
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
+import { TextInclude } from '../../classes/TextInclude'
 import { SkeletonInclude } from '../Skeleton'
 import { ChartSparklineData } from './ChartSparklineData'
 import { ChartSparklineGradient } from './ChartSparklineGradient'
@@ -32,6 +33,8 @@ export type ChartSparklineConstructors = {
   gradient: typeof ChartSparklineGradient
   /** Skeleton include constructor / Конструктор подключения скелетона */
   skeleton: typeof SkeletonInclude
+  /** Localized text resolver constructor / Конструктор резолвера локализованных текстов */
+  text: typeof TextInclude
 }
 
 /**
@@ -65,6 +68,10 @@ export class ChartSparkline extends DesignLogicAbstract<
         this.props,
         this.naming
       ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
     }
   }
 
@@ -112,7 +119,7 @@ export class ChartSparkline extends DesignLogicAbstract<
   get aria(): AriaList {
     return {
       ...AriaStaticInclude.role('img'),
-      ...AriaStaticInclude.label(this.props.ariaLabel)
+      ...AriaStaticInclude.label(this.props.ariaLabel ?? this.i('text').chart)
     }
   }
 

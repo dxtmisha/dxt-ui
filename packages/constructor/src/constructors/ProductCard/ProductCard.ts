@@ -44,9 +44,11 @@ export type ProductCardConstructors = {
   price: typeof PriceInclude
   /** Rating constructor / Конструктор рейтинга */
   rating: typeof RatingInclude
+  /** Microdata constructor / Конструктор микроразметки */
   schema: typeof ProductCardSchema
   /** Skeleton constructor / Конструктор скелетона */
   skeleton: typeof SkeletonInclude
+  /** Text manager constructor / Конструктор менеджера текста */
   text: typeof TextInclude
 }
 
@@ -186,7 +188,12 @@ export class ProductCard extends DesignLogicAbstract<
     }
   }
 
-  /** Whether the title is a link / Является ли название ссылкой */
+  /**
+   * Text telling screen readers that the product is unavailable.
+   *
+   * Текст для программ чтения с экрана о том, что товар недоступен.
+   * @returns text or undefined / текст или undefined
+   */
   getUnavailableLabel(): string | undefined {
     // A visible availability text or an own slot already says it
     if (
@@ -200,6 +207,7 @@ export class ProductCard extends DesignLogicAbstract<
     return this.i('text').unavailable
   }
 
+  /** Whether the title is a link / Является ли название ссылкой */
   isLink(): boolean {
     return isFilled(this.props.href) || isFilled(this.props.to)
   }
@@ -211,6 +219,7 @@ export class ProductCard extends DesignLogicAbstract<
         this.slots?.media
         || this.slots?.badges
         || this.slots?.mediaActions
+        || this.slots?.mediaBottomActions
         || this.slots?.overlay
       )
   }

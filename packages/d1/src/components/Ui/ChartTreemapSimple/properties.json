@@ -10,8 +10,10 @@
     "background-opacity": "{sys.opacity.primary.high}",
     "color": "{sys.palette.onPrimary}",
     "color-opacity": "{sys.opacity.primary.high}",
-    "outline-color": "{sys.palette.onSurface}",
-    "outline-opacity": "{sys.opacity.outline}"
+    "focus-visible": {
+      "outline": "{outline.sm}",
+      "outline-offset": "calc(0px - {ref.spacing.2px})"
+    }
   },
   "#tileLabel": {
     "link|font": "{font.labelMedium}",

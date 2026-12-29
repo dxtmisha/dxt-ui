@@ -1,4 +1,4 @@
-import type { TextNoDataPropsInclude } from '../../types/textTypes'
+import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { ChartStackedSimpleList } from './basicTypes'
 
@@ -13,6 +13,7 @@ type ChartStackedSimplePropsToken = {
 
 /** Basic properties of the ChartStackedSimple component / Базовые свойства компонента ChartStackedSimple */
 export type ChartStackedSimplePropsBasic = SkeletonPropsInclude
+  & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {
     /** Segment items to display across a 100% stacked bar / Сегменты для отображения на 100% составной полосе */

@@ -23,6 +23,7 @@ const propsNames: StorybookProps = [
   { name: 'showLegend', type: 'boolean' },
   { name: 'showPercent', type: 'boolean' },
   { name: 'startAngle', type: 'number' },
+  { name: 'textChart', type: 'TextValue' },
   { name: 'textNoData', type: 'TextValue' }
   // :propsList [!] System label / Системная метка
 ]

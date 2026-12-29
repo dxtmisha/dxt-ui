@@ -130,7 +130,15 @@ export class WidgetDesign<
         }
       ),
       [
-        h('div', { key: 'body', class: this.classes?.value.body }, children),
+        h(
+          'div',
+          {
+            key: 'body',
+            class: this.classes?.value.body,
+            inert: this.item.isContentInert() || undefined
+          },
+          children
+        ),
         ...this.renderHandle()
       ]
     )

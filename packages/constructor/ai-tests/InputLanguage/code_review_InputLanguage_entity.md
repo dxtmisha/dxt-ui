@@ -26,7 +26,7 @@
 ## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
 - Устранено дублирование `exposeItems` в `InputLanguageInclude.ts` через общую константу `INPUT_COUNTRY_EXPOSE_ITEMS`.
-- Автоматически унаследованы `P2`-улучшения из `InputCountry` (`itemMap` O(1), `canCreate` для `item`, `getSelectValueBinds`) и проброс `selectValueAttrs`.
+- Автоматически унаследованы `P2`-улучшения из `InputCountry` (`itemMap` O(1), `canCreate` для `item`, `getSelectValueBinds`, `resolveSelectedIcons`) и проброс `selectValueAttrs`; `compMod.field.iconAttrs` в `D1InputLanguage.vue` ограничен одиночным режимом (`!props.multiple`).
 
 ## 3. Детальные замечания и баги (`P0`–`P3`)
 

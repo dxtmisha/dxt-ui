@@ -19,12 +19,6 @@
     @include ui.mediaPrefersReducedMotion {
       transition: none;
     }
-
-    &--focus {
-      .#{ui.n('??__box')} {
-        stroke-width: 2.25px;
-      }
-    }
   }
 
   &__whisker,

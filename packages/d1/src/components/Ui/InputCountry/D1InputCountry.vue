@@ -59,7 +59,7 @@ const design = new InputCountryDesign(
         }
       },
       field: computed(() => (
-        props.iconShow !== false
+        props.iconShow !== false && !props.multiple
           ? {
               iconAttrs: {
                 rect: true,

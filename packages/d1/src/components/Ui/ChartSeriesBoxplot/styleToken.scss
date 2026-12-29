@@ -15,6 +15,14 @@
     --d1-chartSeriesBoxplot-borderRadius: var(--d1-sys-rounded-sm);
     --d1-chartSeriesBoxplot-strokeWidth: 1.5;
     
+    &__item {
+      &--focus {
+        & .d1-chartSeriesBoxplot__box {
+          stroke-width: var(--d1-ref-spacing-2px);
+        }
+      }
+    }
+    
     &__whisker {
       @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
       @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});

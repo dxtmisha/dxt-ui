@@ -92,7 +92,7 @@ export class ChartStackedSimpleDesign<
     return [
       h(
         'div',
-        { class: this.classes?.value.empty },
+        { class: this.classes?.value.empty, role: 'status' },
         [
           h('div', {
             'class': [
@@ -163,7 +163,8 @@ export class ChartStackedSimpleDesign<
               'onMouseleave': isInteractive ? () => this.item.onSegmentLeave() : undefined,
               'onFocus': isInteractive ? () => this.item.onSegmentEnter(segment.index) : undefined,
               'onBlur': isInteractive ? () => this.item.onSegmentLeave() : undefined,
-              'onClick': isInteractive ? () => this.item.onSegmentSelect(segment.index) : undefined
+              'onClick': isInteractive ? () => this.item.onSegmentSelect(segment.index) : undefined,
+              'onKeydown': isInteractive ? (event: KeyboardEvent) => this.item.onSegmentKeydown(event, segment.index) : undefined
             }
           )
         })

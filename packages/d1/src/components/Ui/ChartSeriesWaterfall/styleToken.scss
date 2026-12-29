@@ -38,11 +38,13 @@
       
       &--focus {
         @include ui.fillOpacity(#{1}); @include ui.fill('init');
+        stroke-width: var(--d1-ref-spacing-2px);
       }
     }
     
     &__connector {
       @include ui.stroke(#{var(--d1-sys-palette-outline)});
+      stroke-width: var(--d1-sys-spacing-outline);
       @include ui.strokeOpacity(#{var(--d1-sys-opacity-border)});
     }
     

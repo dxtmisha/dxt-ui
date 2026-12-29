@@ -75,6 +75,10 @@
     cursor: nwse-resize;
     touch-action: none;
 
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
+
     &:dir(rtl) {
       cursor: nesw-resize;
     }
@@ -117,5 +121,11 @@
         pointer-events: none;
       }
     }
+  }
+
+  // Declared last, so that the focus stays visible over the outline of the editing
+  // Объявлено последним, чтобы фокус оставался виден поверх контура редактирования
+  &:focus-visible {
+    @include ui.forcedColorsFocus;
   }
 }

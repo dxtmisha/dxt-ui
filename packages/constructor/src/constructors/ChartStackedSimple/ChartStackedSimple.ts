@@ -126,7 +126,7 @@ export class ChartStackedSimple extends DesignLogicAbstract<
   get aria(): AriaList {
     return {
       ...AriaStaticInclude.role('figure'),
-      ...AriaStaticInclude.label(this.props.ariaLabel)
+      ...AriaStaticInclude.label(this.props.ariaLabel ?? this.i('text').chart)
     }
   }
 
@@ -320,5 +320,40 @@ export class ChartStackedSimple extends DesignLogicAbstract<
 
     this.activeIndexInternal.value = index
     this.emits?.('select', segment)
+  }
+
+  /**
+   * Handles keyboard navigation and Escape clearing across stacked bar segments.
+   *
+   * Обрабатывает клавиатурную навигацию и сброс по Escape между сегментами полосы.
+   * @param event keyboard event / событие клавиатуры
+   * @param index current segment index / текущий индекс сегмента
+   */
+  onSegmentKeydown(event: KeyboardEvent, index: number): void {
+    if (!this.isInteractive()) {
+      return
+    }
+
+    const count = this.i('data').segments.value.length
+
+    if (count === 0) {
+      return
+    }
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault()
+      this.activeIndexInternal.value = (index + 1) % count
+      return
+    }
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      this.activeIndexInternal.value = (index - 1 + count) % count
+      return
+    }
+
+    if (event.key === 'Escape') {
+      this.activeIndexInternal.value = undefined
+    }
   }
 }

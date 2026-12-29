@@ -27,6 +27,12 @@
       padding: var(--d1-sys-spacing-xs);
     }
     
+    &__bottomActions {
+      gap: var(--d1-sys-spacing-x);
+      
+      padding: var(--d1-sys-spacing-xs);
+    }
+    
     &__overlay {
       padding: var(--d1-sys-spacing-xs) var(--d1-sys-spacing-sm);
       

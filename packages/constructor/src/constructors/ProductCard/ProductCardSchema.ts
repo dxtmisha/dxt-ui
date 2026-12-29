@@ -66,12 +66,24 @@ export class ProductCardSchema {
     ]
   }
 
+  /**
+   * Description as a plain string.
+   *
+   * Описание обычной строкой.
+   * @returns description or undefined / описание или undefined
+   */
   protected getDescription(): string | undefined {
     const description: unknown = this.props.description
 
     return isString(description) ? description : undefined
   }
 
+  /**
+   * Address of the product image.
+   *
+   * Адрес изображения товара.
+   * @returns address or undefined / адрес или undefined
+   */
   protected getImage(): string | undefined {
     const image: unknown = this.props.image
     const value = isObjectNotArray(image) && 'value' in image ? image.value : image
@@ -79,6 +91,12 @@ export class ProductCardSchema {
     return isString(value) ? value : undefined
   }
 
+  /**
+   * Renders the brand of the product.
+   *
+   * Рендерит бренд товара.
+   * @returns array of nodes / массив узлов
+   */
   protected renderBrand(): VNode[] {
     if (!isFilled(this.props.brand)) {
       return []
@@ -89,6 +107,12 @@ export class ProductCardSchema {
     ])
   }
 
+  /**
+   * Renders the offer: price, currency and availability.
+   *
+   * Рендерит предложение: цену, валюту и наличие.
+   * @returns array of nodes / массив узлов
+   */
   protected renderOffer(): VNode[] {
     const price = toNumberOrUndefined(this.props.price)
 
@@ -110,6 +134,12 @@ export class ProductCardSchema {
     ])
   }
 
+  /**
+   * Renders the aggregate rating.
+   *
+   * Рендерит сводный рейтинг.
+   * @returns array of nodes / массив узлов
+   */
   protected renderRating(): VNode[] {
     const value = toNumberOrUndefined(this.props.rating)
     const count = toNumberOrUndefined(this.props.ratingCount)
@@ -130,6 +160,15 @@ export class ProductCardSchema {
     ])
   }
 
+  /**
+   * Renders a nested item of the microdata.
+   *
+   * Рендерит вложенный объект микроразметки.
+   * @param name name of the property / название свойства
+   * @param type type of the item / тип объекта
+   * @param children values of the item / значения объекта
+   * @returns array of nodes / массив узлов
+   */
   protected renderItem(
     name: string,
     type: SchemaType,
@@ -140,6 +179,14 @@ export class ProductCardSchema {
     ]
   }
 
+  /**
+   * Renders a tag when it has a value.
+   *
+   * Рендерит тег, если у него есть значение.
+   * @param tag tag name / имя тега
+   * @param attrs microdata attributes / атрибуты микроразметки
+   * @returns array of nodes / массив узлов
+   */
   protected renderTag(tag: 'link' | 'meta', attrs: SchemaList): VNode[] {
     return attrs.itemprop ? [h(tag, { key: attrs.itemprop, ...attrs })] : []
   }

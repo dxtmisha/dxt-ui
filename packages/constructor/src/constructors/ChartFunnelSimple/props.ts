@@ -1,4 +1,4 @@
-import type { TextNoDataPropsInclude } from '../../types/textTypes'
+import type { TextChartPropsInclude, TextNoDataPropsInclude } from '../../types/textTypes'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { ChartFunnelSimpleList } from './basicTypes'
 
@@ -13,6 +13,7 @@ type ChartFunnelSimplePropsToken = {
 
 /** Basic properties of the ChartFunnelSimple component / Базовые свойства компонента ChartFunnelSimple */
 export type ChartFunnelSimplePropsBasic = SkeletonPropsInclude
+  & TextChartPropsInclude
   & TextNoDataPropsInclude
   & {
     /** Ordered funnel stages from entry to completion / Упорядоченные этапы воронки от входа к завершению */

@@ -8,5 +8,6 @@
     "_default": "vertical"
   },
   "#actions": {},
+  "#bottomActions": {},
   "#overlay": {}
 }
