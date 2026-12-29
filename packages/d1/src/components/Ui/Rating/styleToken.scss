@@ -1,0 +1,50 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Rating;
+
+@include ui.initDesignBasic('d1.rating') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Rating.mixinRating;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    gap: var(--d1-sys-spacing-xs);
+    
+    font-family: var(--d1-sys-font-family-basic), sans-serif;
+    @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+    font-weight: var(--d1-sys-font-weight-regular);
+    @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+    letter-spacing: var(--d1-sys-letterSpacing-md);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    
+    &__list {
+      gap: var(--d1-ref-spacing-2px);
+    }
+    
+    &__item {
+      @include ui.fontSize(#{var(--d1-sys-spacing-size-xs)});
+      
+      @include ui.paletteColor(#{var(--d1-sys-palette-warning)});
+    }
+    
+    &__value {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-bold);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
+    }
+    
+    &__count {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

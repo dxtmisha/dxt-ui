@@ -1,0 +1,24 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Price with the old price and the discount calculated from them.
+
+**Key features:**
+
+- Current and old price in one currency.
+- Discount in percent calculated automatically.
+- Prefix and suffix texts.
+- Vertical layout.
+- Slot for every part.
+- Skeleton state.
+
+The old price is shown only when it is higher than the current one.
+
+<Source
+    code={`
+<template>
+  <Price :value="750" :value-old="1000" currency="USD"/>
+  <Price :value="10" prefix="from" suffix="/ month" vertical/>
+</template>
+  `}
+    language="html"
+/>

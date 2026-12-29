@@ -753,6 +753,26 @@
     "./D1CalendarBoardViews": {
       "types": "./dist/library/D1CalendarBoardViews.d.ts",
       "default": "./dist/library/D1CalendarBoardViews.js"
+    },
+    "./D1CardMedia": {
+      "types": "./dist/library/D1CardMedia.d.ts",
+      "default": "./dist/library/D1CardMedia.js"
+    },
+    "./D1FormattedDate": {
+      "types": "./dist/library/D1FormattedDate.d.ts",
+      "default": "./dist/library/D1FormattedDate.js"
+    },
+    "./D1Price": {
+      "types": "./dist/library/D1Price.d.ts",
+      "default": "./dist/library/D1Price.js"
+    },
+    "./D1ProductCard": {
+      "types": "./dist/library/D1ProductCard.d.ts",
+      "default": "./dist/library/D1ProductCard.js"
+    },
+    "./D1Rating": {
+      "types": "./dist/library/D1Rating.d.ts",
+      "default": "./dist/library/D1Rating.js"
     }
   },
   "buildOptions": {

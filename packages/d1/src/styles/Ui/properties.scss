@@ -12608,6 +12608,11 @@
         name: 'd1-calendarWeekdays',
         type: 'component',
       ),
+      'cardMedia':(
+        index: 'cardMedia',
+        name: 'd1-cardMedia',
+        type: 'component',
+      ),
       'carousel':(
         index: 'carousel',
         name: 'd1-carousel',
@@ -12801,6 +12806,11 @@
       'form':(
         index: 'form',
         name: 'd1-form',
+        type: 'component',
+      ),
+      'formattedDate':(
+        index: 'formattedDate',
+        name: 'd1-formattedDate',
         type: 'component',
       ),
       'formattedNumber':(
@@ -13073,6 +13083,16 @@
         name: 'd1-placeholder',
         type: 'component',
       ),
+      'price':(
+        index: 'price',
+        name: 'd1-price',
+        type: 'component',
+      ),
+      'productCard':(
+        index: 'productCard',
+        name: 'd1-productCard',
+        type: 'component',
+      ),
       'progress':(
         index: 'progress',
         name: 'd1-progress',
@@ -13086,6 +13106,11 @@
       'radio':(
         index: 'radio',
         name: 'd1-radio',
+        type: 'component',
+      ),
+      'rating':(
+        index: 'rating',
+        name: 'd1-rating',
         type: 'component',
       ),
       'ripple':(
@@ -13686,6 +13711,11 @@
         name: 'd-calendarWeekdays',
         type: 'component',
       ),
+      'cardMedia':(
+        index: 'cardMedia',
+        name: 'd-cardMedia',
+        type: 'component',
+      ),
       'carousel':(
         index: 'carousel',
         name: 'd-carousel',
@@ -13879,6 +13909,11 @@
       'form':(
         index: 'form',
         name: 'd-form',
+        type: 'component',
+      ),
+      'formattedDate':(
+        index: 'formattedDate',
+        name: 'd-formattedDate',
         type: 'component',
       ),
       'formattedNumber':(
@@ -14151,6 +14186,16 @@
         name: 'd-placeholder',
         type: 'component',
       ),
+      'price':(
+        index: 'price',
+        name: 'd-price',
+        type: 'component',
+      ),
+      'productCard':(
+        index: 'productCard',
+        name: 'd-productCard',
+        type: 'component',
+      ),
       'progress':(
         index: 'progress',
         name: 'd-progress',
@@ -14164,6 +14209,11 @@
       'radio':(
         index: 'radio',
         name: 'd-radio',
+        type: 'component',
+      ),
+      'rating':(
+        index: 'rating',
+        name: 'd-rating',
         type: 'component',
       ),
       'ripple':(

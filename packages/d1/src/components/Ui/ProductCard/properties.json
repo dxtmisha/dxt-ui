@@ -1,0 +1,54 @@
+{
+  "main": "{d.productCard}",
+  "gap": "{sys.spacing.sm}",
+  "padding": "{sys.spacing.sm}",
+  "border-radius": "{sys.rounded.xl}",
+  "border-style": "solid",
+  "border-width": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "border-opacity": "{sys.opacity.border}",
+  "color": "{sys.palette.onSurface}",
+  "background-color": "{sys.palette.surface}",
+  "mediaWidth": "40%",
+  "#body": {
+    "gap": "{sys.spacing.xs}"
+  },
+  "#header": {
+    "link|font": "{font.labelMedium}",
+    "palette-color": "{sys.palette.primary}"
+  },
+  "#brand": {
+    "link|font": "{font.labelMedium}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#title": {
+    "margin": "0",
+    "link|font": "{font.titleMedium}"
+  },
+  "#description": {
+    "link|font": "{font.bodyMedium}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#stock": {
+    "link|font": "{font.labelMedium}",
+    "palette-color": "{sys.palette.success}"
+  },
+  "#actions": {
+    "display": "flex",
+    "flex-wrap": "wrap",
+    "gap": "{sys.spacing.xs}",
+    "padding-top": "{sys.spacing.xs}"
+  },
+  "#footer": {
+    "link|font": "{font.bodySmall}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "~horizontal": {
+    "gap": "{sys.spacing.md}"
+  },
+  "~unavailable": {
+    "#media": {
+      "opacity": "{ref.opacity.48}"
+    }
+  }
+}

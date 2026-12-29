@@ -24,6 +24,7 @@ import { wikiDescriptionsCalendarItem } from './wikiDescriptionsCalendarItem'
 import { wikiDescriptionsCalendarMultiple } from './wikiDescriptionsCalendarMultiple'
 import { wikiDescriptionsCalendarSelect } from './wikiDescriptionsCalendarSelect'
 import { wikiDescriptionsCalendarWeekdays } from './wikiDescriptionsCalendarWeekdays'
+import { wikiDescriptionsCardMedia } from './wikiDescriptionsCardMedia'
 import { wikiDescriptionsCarousel } from './wikiDescriptionsCarousel'
 import { wikiDescriptionsCarouselItem } from './wikiDescriptionsCarouselItem'
 import { wikiDescriptionsCarouselMultiple } from './wikiDescriptionsCarouselMultiple'
@@ -60,6 +61,7 @@ import { wikiDescriptionsField } from './wikiDescriptionsField'
 import { wikiDescriptionsFieldCounter } from './wikiDescriptionsFieldCounter'
 import { wikiDescriptionsFieldLabel } from './wikiDescriptionsFieldLabel'
 import { wikiDescriptionsFieldMessage } from './wikiDescriptionsFieldMessage'
+import { wikiDescriptionsFormattedDate } from './wikiDescriptionsFormattedDate'
 import { wikiDescriptionsFormattedNumber } from './wikiDescriptionsFormattedNumber'
 import { wikiDescriptionsFormattedUnit } from './wikiDescriptionsFormattedUnit'
 import { wikiDescriptionsForm } from './wikiDescriptionsForm'
@@ -114,9 +116,12 @@ import { wikiDescriptionsPageArea } from './wikiDescriptionsPageArea'
 import { wikiDescriptionsPagination } from './wikiDescriptionsPagination'
 import { wikiDescriptionsPanel } from './wikiDescriptionsPanel'
 import { wikiDescriptionsPlaceholder } from './wikiDescriptionsPlaceholder'
+import { wikiDescriptionsPrice } from './wikiDescriptionsPrice'
+import { wikiDescriptionsProductCard } from './wikiDescriptionsProductCard'
 import { wikiDescriptionsProgress } from './wikiDescriptionsProgress'
 import { wikiDescriptionsProgressBar } from './wikiDescriptionsProgressBar'
 import { wikiDescriptionsRadio } from './wikiDescriptionsRadio'
+import { wikiDescriptionsRating } from './wikiDescriptionsRating'
 import { wikiDescriptionsRipple } from './wikiDescriptionsRipple'
 import { wikiDescriptionsScrollbar } from './wikiDescriptionsScrollbar'
 import { wikiDescriptionsScrollSticky } from './wikiDescriptionsScrollSticky'
@@ -180,6 +185,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsCalendarMultiple,
   wikiDescriptionsCalendarSelect,
   wikiDescriptionsCalendarWeekdays,
+  wikiDescriptionsCardMedia,
   wikiDescriptionsCarousel,
   wikiDescriptionsCarouselItem,
   wikiDescriptionsCarouselMultiple,
@@ -216,6 +222,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsFieldCounter,
   wikiDescriptionsFieldLabel,
   wikiDescriptionsFieldMessage,
+  wikiDescriptionsFormattedDate,
   wikiDescriptionsFormattedNumber,
   wikiDescriptionsFormattedUnit,
   wikiDescriptionsForm,
@@ -270,9 +277,12 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsPagination,
   wikiDescriptionsPanel,
   wikiDescriptionsPlaceholder,
+  wikiDescriptionsPrice,
+  wikiDescriptionsProductCard,
   wikiDescriptionsProgress,
   wikiDescriptionsProgressBar,
   wikiDescriptionsRadio,
+  wikiDescriptionsRating,
   wikiDescriptionsRipple,
   wikiDescriptionsScrollbar,
   wikiDescriptionsScrollSticky,

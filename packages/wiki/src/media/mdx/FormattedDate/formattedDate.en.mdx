@@ -1,0 +1,24 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Inline component for displaying dates, time and relative time in the chosen locale.
+
+**Key features:**
+
+- Date and time formatting through GeoIntl.
+- Parts of the date chosen with type.
+- Month style or full Intl options.
+- Relative time with a limit in days.
+- Semantic time tag with a datetime attribute.
+- SSR outputs the datetime value, and the formatted text appears after mounting on the client.
+- ValueInvalid text for an empty or wrong value.
+
+<Source
+    code={`
+<template>
+  <FormattedDate value="2026-01-05"/>
+  <FormattedDate value="2026-01-05" format="long"/>
+  <FormattedDate :value="createdAt" relative :relative-limit="7"/>
+</template>
+  `}
+    language="html"
+/>

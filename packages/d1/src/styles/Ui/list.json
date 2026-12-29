@@ -8738,6 +8738,17 @@
           }
         }
       },
+      "cardMedia": {
+        "name": "d1-cardMedia",
+        "type": "component",
+        "value": {
+          "aspectRatio": {
+            "name": "--d1-cardMedia-aspectRatio",
+            "type": "var",
+            "value": "4 / 3"
+          }
+        }
+      },
       "carousel": {
         "name": "d1-carousel",
         "type": "component",
@@ -10258,6 +10269,17 @@
           }
         }
       },
+      "formattedDate": {
+        "name": "d1-formattedDate",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-formattedDate-main",
+            "type": "var",
+            "value": "{d.formattedDate}"
+          }
+        }
+      },
       "formattedNumber": {
         "name": "d1-formattedNumber",
         "type": "component",
@@ -11644,6 +11666,17 @@
                 "value": "{sys.spacing.size.4xl}"
               }
             }
+          }
+        }
+      },
+      "productCard": {
+        "name": "d1-productCard",
+        "type": "component",
+        "value": {
+          "mediaWidth": {
+            "name": "--d1-productCard-mediaWidth",
+            "type": "var",
+            "value": "40%"
           }
         }
       },

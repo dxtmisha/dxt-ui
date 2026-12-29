@@ -31,6 +31,7 @@ import D1CalendarItem from '../../src/components/Ui/CalendarItem/D1CalendarItemA
 import D1CalendarMultiple from '../../src/components/Ui/CalendarMultiple/D1CalendarMultipleAiWiki.vue'
 import D1CalendarSelect from '../../src/components/Ui/CalendarSelect/D1CalendarSelectAiWiki.vue'
 import D1CalendarWeekdays from '../../src/components/Ui/CalendarWeekdays/D1CalendarWeekdaysAiWiki.vue'
+import D1CardMedia from '../../src/components/Ui/CardMedia/D1CardMediaAiWiki.vue'
 import D1Carousel from '../../src/components/Ui/Carousel/D1CarouselAiWiki.vue'
 import D1CarouselItem from '../../src/components/Ui/CarouselItem/D1CarouselItemAiWiki.vue'
 import D1CarouselMultiple from '../../src/components/Ui/CarouselMultiple/D1CarouselMultipleAiWiki.vue'
@@ -70,6 +71,7 @@ import D1FieldCounter from '../../src/components/Ui/FieldCounter/D1FieldCounterA
 import D1FieldLabel from '../../src/components/Ui/FieldLabel/D1FieldLabelAiWiki.vue'
 import D1FieldMessage from '../../src/components/Ui/FieldMessage/D1FieldMessageAiWiki.vue'
 import D1Form from '../../src/components/Ui/Form/D1FormAiWiki.vue'
+import D1FormattedDate from '../../src/components/Ui/FormattedDate/D1FormattedDateAiWiki.vue'
 import D1FormattedNumber from '../../src/components/Ui/FormattedNumber/D1FormattedNumberAiWiki.vue'
 import D1FormattedUnit from '../../src/components/Ui/FormattedUnit/D1FormattedUnitAiWiki.vue'
 import D1Gallery from '../../src/components/Ui/Gallery/D1GalleryAiWiki.vue'
@@ -124,9 +126,12 @@ import D1PageArea from '../../src/components/Ui/PageArea/D1PageAreaAiWiki.vue'
 import D1Pagination from '../../src/components/Ui/Pagination/D1PaginationAiWiki.vue'
 import D1Panel from '../../src/components/Ui/Panel/D1PanelAiWiki.vue'
 import D1Placeholder from '../../src/components/Ui/Placeholder/D1PlaceholderAiWiki.vue'
+import D1Price from '../../src/components/Ui/Price/D1PriceAiWiki.vue'
+import D1ProductCard from '../../src/components/Ui/ProductCard/D1ProductCardAiWiki.vue'
 import D1Progress from '../../src/components/Ui/Progress/D1ProgressAiWiki.vue'
 import D1ProgressBar from '../../src/components/Ui/ProgressBar/D1ProgressBarAiWiki.vue'
 import D1Radio from '../../src/components/Ui/Radio/D1RadioAiWiki.vue'
+import D1Rating from '../../src/components/Ui/Rating/D1RatingAiWiki.vue'
 import D1Ripple from '../../src/components/Ui/Ripple/D1RippleAiWiki.vue'
 import D1ScrollSticky from '../../src/components/Ui/ScrollSticky/D1ScrollStickyAiWiki.vue'
 import D1Scrollbar from '../../src/components/Ui/Scrollbar/D1ScrollbarAiWiki.vue'
@@ -196,6 +201,7 @@ export const aiList: any[] = [
   D1CalendarMultiple,
   D1CalendarSelect,
   D1CalendarWeekdays,
+  D1CardMedia,
   D1Carousel,
   D1CarouselItem,
   D1CarouselMultiple,
@@ -235,6 +241,7 @@ export const aiList: any[] = [
   D1FieldLabel,
   D1FieldMessage,
   D1Form,
+  D1FormattedDate,
   D1FormattedNumber,
   D1FormattedUnit,
   D1Gallery,
@@ -289,9 +296,12 @@ export const aiList: any[] = [
   D1Pagination,
   D1Panel,
   D1Placeholder,
+  D1Price,
+  D1ProductCard,
   D1Progress,
   D1ProgressBar,
   D1Radio,
+  D1Rating,
   D1Ripple,
   D1ScrollSticky,
   D1Scrollbar,

@@ -1,0 +1,137 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest'
+import { createApp, h, nextTick, reactive } from 'vue'
+
+import { TestProductCard } from './testComponents'
+
+const mount = (props: Record<string, unknown>, slots?: Record<string, any>) => {
+  const element = document.createElement('div')
+  createApp({ render: () => h(TestProductCard, { ...props }, slots) }).mount(element)
+
+  return element
+}
+
+const text = (element: Element, name: string) => element.querySelector(`.d1-productCard__${name}`)?.textContent
+
+describe('ProductCard', () => {
+  it('composes media, title link, rating, price and buttons', () => {
+    const element = mount({
+      brand: 'Acme',
+      label: 'Chair',
+      href: '/chair',
+      description: 'Oak',
+      stock: 'In stock',
+      image: 'chair.png',
+      badges: ['New'],
+      price: 75,
+      priceOld: 100,
+      rating: 4,
+      ratingCount: 7,
+      actionsList: [{ label: 'Buy' }]
+    })
+    const root = element.querySelector('article')
+
+    expect(root?.getAttribute('aria-labelledby')).toBe(element.querySelector('h3')?.id)
+    expect(element.querySelector('h3 a')?.getAttribute('href')).toBe('/chair')
+    expect(text(element, 'brand')).toBe('Acme')
+    expect(text(element, 'description')).toBe('Oak')
+    expect(text(element, 'stock')).toBe('In stock')
+    expect(element.querySelector('.d1-productCard__media img')).not.toBeNull()
+    expect(element.querySelector('.d1-price__discount')?.textContent).toContain('25')
+    expect(element.querySelectorAll('.d1-rating__item')).toHaveLength(5)
+    expect(element.querySelector('.d1-productCard__actions button')?.textContent).toBe('Buy')
+  })
+
+  it('omits empty sections', () => {
+    const element = mount({ label: 'Chair' })
+
+    for (const name of ['media', 'brand', 'rating', 'price', 'stock', 'actions', 'footer']) {
+      expect(element.querySelector(`.d1-productCard__${name}`)).toBeNull()
+    }
+
+    expect(element.querySelector('h3 a')).toBeNull()
+  })
+
+  it('does not repeat the class of an embedded component on a wrapper', () => {
+    const element = mount({
+      price: 75,
+      rating: 4,
+      actionsList: [{ label: 'Buy' }],
+      mediaActionsList: [{ label: 'Like' }]
+    })
+
+    for (const name of ['productCard__price', 'productCard__rating', 'productCard__actions', 'cardMedia__actions']) {
+      expect(element.querySelectorAll(`.d1-${name}`)).toHaveLength(1)
+    }
+  })
+
+  it('separates clicks over the media from footer clicks', () => {
+    const onActions = vi.fn()
+    const onMediaActions = vi.fn()
+    const element = mount({
+      mediaActionsList: [{ label: 'Like' }],
+      actionsList: [{ label: 'Buy' }],
+      onActions,
+      onMediaActions
+    })
+
+    element.querySelector<HTMLButtonElement>('.d1-productCard__media button')?.click()
+    expect(onMediaActions).toHaveBeenCalledOnce()
+    expect(onActions).not.toHaveBeenCalled()
+
+    element.querySelector<HTMLButtonElement>('.d1-productCard__actions button')?.click()
+    expect(onActions).toHaveBeenCalledOnce()
+  })
+
+  it('exposes slots for every section and for parts of embedded components', () => {
+    const slot = (name: string) => () => `slot-${name}`
+    const element = mount(
+      { price: 75, priceOld: 100, rating: 4 },
+      Object.fromEntries([
+        'overlay',
+        'header',
+        'brand',
+        'title',
+        'stock',
+        'footer',
+        'actions',
+        'default',
+        'priceValue',
+        'priceDiscount',
+        'ratingValue'
+      ].map(name => [name, slot(name)]))
+    )
+
+    for (const name of ['header', 'brand', 'title', 'stock', 'footer', 'actions']) {
+      expect(text(element, name)).toBe(`slot-${name}`)
+    }
+
+    expect(element.querySelector('.d1-cardMedia__overlay')?.textContent).toBe('slot-overlay')
+    expect(element.querySelector('.d1-price__value')?.textContent).toBe('slot-priceValue')
+    expect(element.querySelector('.d1-price__discount')?.textContent).toBe('slot-priceDiscount')
+    expect(element.querySelector('.d1-rating__value')?.textContent).toBe('slot-ratingValue')
+    expect(element.textContent).toContain('slot-default')
+  })
+
+  it('reacts to property changes', async () => {
+    const state = reactive<Record<string, unknown>>({ label: 'Chair', price: 75 })
+    const element = document.createElement('div')
+    createApp({ render: () => h(TestProductCard, { ...state }) }).mount(element)
+
+    state.label = 'Table'
+    state.price = 80
+    await nextTick()
+
+    expect(text(element, 'title')).toBe('Table')
+    expect(element.querySelector('.d1-price__value')?.textContent).toContain('80')
+  })
+
+  it('marks its own text parts and embedded components as skeleton', () => {
+    const element = mount({ label: 'Chair', brand: 'Acme', price: 75, isSkeleton: true })
+    const skeleton = (selector: string) => element.querySelector(selector)?.className
+
+    for (const selector of ['.d1-productCard__title', '.d1-productCard__brand', '.d1-price']) {
+      expect(skeleton(selector)).toContain('skeleton')
+    }
+  })
+})

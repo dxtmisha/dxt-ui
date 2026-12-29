@@ -1,0 +1,16 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinRating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  &__list {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  &__item {
+    display: inline-flex;
+  }
+}

@@ -31,6 +31,7 @@ import _D1CalendarItem from '../components/Ui/CalendarItem/D1CalendarItem.vue'
 import _D1CalendarMultiple from '../components/Ui/CalendarMultiple/D1CalendarMultiple.vue'
 import _D1CalendarSelect from '../components/Ui/CalendarSelect/D1CalendarSelect.vue'
 import _D1CalendarWeekdays from '../components/Ui/CalendarWeekdays/D1CalendarWeekdays.vue'
+import _D1CardMedia from '../components/Ui/CardMedia/D1CardMedia.vue'
 import _D1Carousel from '../components/Ui/Carousel/D1Carousel.vue'
 import _D1CarouselItem from '../components/Ui/CarouselItem/D1CarouselItem.vue'
 import _D1CarouselMultiple from '../components/Ui/CarouselMultiple/D1CarouselMultiple.vue'
@@ -70,6 +71,7 @@ import _D1FieldCounter from '../components/Ui/FieldCounter/D1FieldCounter.vue'
 import _D1FieldLabel from '../components/Ui/FieldLabel/D1FieldLabel.vue'
 import _D1FieldMessage from '../components/Ui/FieldMessage/D1FieldMessage.vue'
 import _D1Form from '../components/Ui/Form/D1Form.vue'
+import _D1FormattedDate from '../components/Ui/FormattedDate/D1FormattedDate.vue'
 import _D1FormattedNumber from '../components/Ui/FormattedNumber/D1FormattedNumber.vue'
 import _D1FormattedUnit from '../components/Ui/FormattedUnit/D1FormattedUnit.vue'
 import _D1Gallery from '../components/Ui/Gallery/D1Gallery.vue'
@@ -124,9 +126,12 @@ import _D1PageArea from '../components/Ui/PageArea/D1PageArea.vue'
 import _D1Pagination from '../components/Ui/Pagination/D1Pagination.vue'
 import _D1Panel from '../components/Ui/Panel/D1Panel.vue'
 import _D1Placeholder from '../components/Ui/Placeholder/D1Placeholder.vue'
+import _D1Price from '../components/Ui/Price/D1Price.vue'
+import _D1ProductCard from '../components/Ui/ProductCard/D1ProductCard.vue'
 import _D1Progress from '../components/Ui/Progress/D1Progress.vue'
 import _D1ProgressBar from '../components/Ui/ProgressBar/D1ProgressBar.vue'
 import _D1Radio from '../components/Ui/Radio/D1Radio.vue'
+import _D1Rating from '../components/Ui/Rating/D1Rating.vue'
 import _D1Ripple from '../components/Ui/Ripple/D1Ripple.vue'
 import _D1ScrollSticky from '../components/Ui/ScrollSticky/D1ScrollSticky.vue'
 import _D1Scrollbar from '../components/Ui/Scrollbar/D1Scrollbar.vue'
@@ -197,6 +202,7 @@ declare module '@vue/runtime-core' {
     D1CalendarMultiple: typeof _D1CalendarMultiple
     D1CalendarSelect: typeof _D1CalendarSelect
     D1CalendarWeekdays: typeof _D1CalendarWeekdays
+    D1CardMedia: typeof _D1CardMedia
     D1Carousel: typeof _D1Carousel
     D1CarouselItem: typeof _D1CarouselItem
     D1CarouselMultiple: typeof _D1CarouselMultiple
@@ -236,6 +242,7 @@ declare module '@vue/runtime-core' {
     D1FieldLabel: typeof _D1FieldLabel
     D1FieldMessage: typeof _D1FieldMessage
     D1Form: typeof _D1Form
+    D1FormattedDate: typeof _D1FormattedDate
     D1FormattedNumber: typeof _D1FormattedNumber
     D1FormattedUnit: typeof _D1FormattedUnit
     D1Gallery: typeof _D1Gallery
@@ -290,9 +297,12 @@ declare module '@vue/runtime-core' {
     D1Pagination: typeof _D1Pagination
     D1Panel: typeof _D1Panel
     D1Placeholder: typeof _D1Placeholder
+    D1Price: typeof _D1Price
+    D1ProductCard: typeof _D1ProductCard
     D1Progress: typeof _D1Progress
     D1ProgressBar: typeof _D1ProgressBar
     D1Radio: typeof _D1Radio
+    D1Rating: typeof _D1Rating
     D1Ripple: typeof _D1Ripple
     D1ScrollSticky: typeof _D1ScrollSticky
     D1Scrollbar: typeof _D1Scrollbar

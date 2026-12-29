@@ -1,0 +1,6 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinFormattedDate {
+  unicode-bidi: plaintext;
+
+}

@@ -1,0 +1,22 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Read-only rating with stars, numeric value and number of reviews.
+
+**Key features:**
+
+- Full, half and empty stars.
+- Any number of stars.
+- Own icons.
+- Accessible text of the value.
+- Slot for every part.
+- Skeleton state.
+
+<Source
+    code={`
+<template>
+  <Rating :value="4.3" :count="128"/>
+  <Rating :value="7" :max="10" value-hide/>
+</template>
+  `}
+    language="html"
+/>

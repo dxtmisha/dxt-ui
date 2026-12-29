@@ -1,0 +1,49 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as CardMedia;
+
+@include ui.initDesignBasic('d1.cardMedia') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include CardMedia.mixinCardMedia;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-cardMedia-aspectRatio: 4 / 3;
+    
+    border-radius: var(--d1-sys-rounded-lg);
+    
+    &__badges {
+      gap: var(--d1-sys-spacing-x);
+      
+      padding: var(--d1-sys-spacing-xs);
+    }
+    
+    &__actions {
+      gap: var(--d1-sys-spacing-x);
+      
+      padding: var(--d1-sys-spacing-xs);
+    }
+    
+    &__overlay {
+      padding: var(--d1-sys-spacing-xs) var(--d1-sys-spacing-sm);
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-inverseOnSurface)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-scrim)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-scrim)});
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

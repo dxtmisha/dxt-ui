@@ -1,0 +1,18 @@
+{
+  "mediaWidth": { "_type": "var" },
+  "#media": {},
+  "#body": {},
+  "#header": {},
+  "#brand": {},
+  "#title": {},
+  "#link": {},
+  "#rating": {},
+  "#description": {},
+  "#price": {},
+  "#stock": {},
+  "#actions": {},
+  "#footer": {},
+  "~horizontal": {},
+  "~stretched": {},
+  "~unavailable": {}
+}

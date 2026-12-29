@@ -1,0 +1,36 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as FormattedDate from './D1FormattedDate.stories'
+import {FormattedDateWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={FormattedDate}/>
+<StorybookMain
+    name={FormattedDateWikiStorybook.getName()}
+    description={FormattedDateWikiStorybook.getDescription()}
+    story={FormattedDate.FormattedDate}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'FormattedDate'} type={'formattedDate'}/>
+
+<StorybookDescriptions componentName={'FormattedDate'} type={'relative'}/>
+<Canvas of={FormattedDate.FormattedDateRelative}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

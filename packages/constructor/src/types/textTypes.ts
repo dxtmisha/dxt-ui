@@ -63,6 +63,7 @@ export type TextIndex = 'actions'
   | 'pm'
   | 'previous'
   | 'previousMonth'
+  | 'rating'
   | 'retry'
   | 'rowsPerPage'
   | 'save'
@@ -460,6 +461,12 @@ export type TextPreviousMonthPropsInclude = {
   textPreviousMonth?: TextValue
 }
 
+/** Interface for including rating text/ Интерфейс для включения текста рейтинга */
+export type TextRatingPropsInclude = {
+  /** Rating text with [value] and [max] placeholders/ Текст рейтинга с плейсхолдерами [value] и [max] */
+  textRating?: TextValue
+}
+
 /** Interface for including retry text/ Интерфейс для включения текста повтора */
 export type TextRetryPropsInclude = {
   /** Retry text/ Текст повтора */
@@ -660,6 +667,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextPmPropsInclude
   & TextPreviousPropsInclude
   & TextPreviousMonthPropsInclude
+  & TextRatingPropsInclude
   & TextRetryPropsInclude
   & TextRowsPerPagePropsInclude
   & TextSavePropsInclude

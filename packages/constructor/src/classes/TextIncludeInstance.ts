@@ -71,6 +71,7 @@ export class TextIncludeInstance {
     pm: 'PM',
     previous: 'Previous',
     previousMonth: 'Previous month',
+    rating: 'Rating [value] out of [max]',
     retry: 'Retry',
     rowsPerPage: 'Rows per page',
     save: 'Save',

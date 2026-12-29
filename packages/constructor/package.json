@@ -746,6 +746,26 @@
     "./CalendarBoardViews": {
       "types": "./dist/constructors/CalendarBoardViews/index.d.ts",
       "default": "./dist/calendarBoardViews.js"
+    },
+    "./Price": {
+      "types": "./dist/constructors/Price/index.d.ts",
+      "default": "./dist/price.js"
+    },
+    "./Rating": {
+      "types": "./dist/constructors/Rating/index.d.ts",
+      "default": "./dist/rating.js"
+    },
+    "./CardMedia": {
+      "types": "./dist/constructors/CardMedia/index.d.ts",
+      "default": "./dist/cardMedia.js"
+    },
+    "./ProductCard": {
+      "types": "./dist/constructors/ProductCard/index.d.ts",
+      "default": "./dist/productCard.js"
+    },
+    "./FormattedDate": {
+      "types": "./dist/constructors/FormattedDate/index.d.ts",
+      "default": "./dist/formattedDate.js"
     }
   },
   "buildOptions": {

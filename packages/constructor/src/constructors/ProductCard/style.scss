@@ -1,0 +1,55 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinProductCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  @include ui.wrapAnywhere;
+
+  &__media {
+    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+  }
+
+  &__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  // Keeps the buttons of cards of different heights on one line
+  &__actions {
+    margin-top: auto;
+  }
+
+  &--horizontal {
+    flex-direction: row;
+
+    > .#{ui.n('?productCard__media')} {
+      width: ui.v('??mediaWidth', 40%);
+    }
+  }
+
+  &--stretched {
+    // The whole card becomes the link target, buttons stay above it
+    .#{ui.n('?productCard__link')}::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .#{ui.n('?productCard__actions')},
+    .#{ui.n('?productCard__footer')} {
+      position: relative;
+      z-index: 2;
+    }
+  }
+}

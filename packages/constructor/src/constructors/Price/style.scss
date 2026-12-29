@@ -1,0 +1,17 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  @include ui.wrapAnywhere;
+
+  &__old {
+    text-decoration: line-through;
+  }
+
+  &--vertical {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

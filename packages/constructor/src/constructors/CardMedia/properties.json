@@ -1,0 +1,12 @@
+{
+  "aspectRatio": { "_type": "var" },
+  "#body": {},
+  "#badges": {},
+  "~badgesDirection": {
+    "~vertical": {},
+    "~horizontal": {},
+    "_default": "vertical"
+  },
+  "#actions": {},
+  "#overlay": {}
+}

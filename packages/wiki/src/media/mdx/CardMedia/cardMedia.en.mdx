@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Media area of a card: image or carousel with badges, buttons and an overlay.
+
+**Key features:**
+
+- Single image or carousel.
+- Badges in one corner.
+- Buttons in the other corner.
+- Overlay over the bottom.
+- Aspect ratio set by the design.
+- Skeleton state.
+
+`badges-direction` places the badges in a column (default) or in a row. It also applies to the content of the `badges` slot, which receives `badgesDirection`.
+
+`autoplay-on-hover` plays the carousel only while the mouse is over the media area (over the whole card in `ProductCard`). A number sets the interval in milliseconds, 1500 by default. Touch devices have no hover.
+
+<Source
+    code={`
+<template>
+  <CardMedia :image="photo" :badges="['New']"/>
+</template>
+  `}
+    language="html"
+/>

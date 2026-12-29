@@ -76,6 +76,11 @@ import DemoFieldMessagePage from './pages/components/DemoFieldMessagePage.vue'
 import DemoFormPage from './pages/components/DemoFormPage.vue'
 import DemoFormattedPage from './pages/components/DemoFormattedPage.vue'
 import DemoFormattedNumberPage from './pages/components/DemoFormattedNumberPage.vue'
+import DemoCardMediaPage from './pages/components/DemoCardMediaPage.vue'
+import DemoFormattedDatePage from './pages/components/DemoFormattedDatePage.vue'
+import DemoPricePage from './pages/components/DemoPricePage.vue'
+import DemoProductCardPage from './pages/components/DemoProductCardPage.vue'
+import DemoRatingPage from './pages/components/DemoRatingPage.vue'
 import DemoFormattedUnitPage from './pages/components/DemoFormattedUnitPage.vue'
 import DemoGridPage from './pages/components/DemoGridPage.vue'
 import DemoGridItemPage from './pages/components/DemoGridItemPage.vue'
@@ -527,6 +532,31 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-formatted-number',
     name: 'component-formatted-number',
     component: DemoFormattedNumberPage
+  },
+  {
+    path: '/component-card-media',
+    name: 'component-card-media',
+    component: DemoCardMediaPage
+  },
+  {
+    path: '/component-formatted-date',
+    name: 'component-formatted-date',
+    component: DemoFormattedDatePage
+  },
+  {
+    path: '/component-price',
+    name: 'component-price',
+    component: DemoPricePage
+  },
+  {
+    path: '/component-product-card',
+    name: 'component-product-card',
+    component: DemoProductCardPage
+  },
+  {
+    path: '/component-rating',
+    name: 'component-rating',
+    component: DemoRatingPage
   },
   {
     path: '/component-formatted-unit',

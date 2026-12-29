@@ -368,6 +368,11 @@ export class TextInclude {
     return this.get('textPreviousMonth')
   }
 
+  /** Rating text / Текст рейтинга */
+  get rating(): string | undefined {
+    return this.get('textRating')
+  }
+
   /** Retry text / Текст повтора */
   get retry(): string | undefined {
     return this.get('textRetry')

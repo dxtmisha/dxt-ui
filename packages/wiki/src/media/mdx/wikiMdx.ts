@@ -1,7 +1,12 @@
 import type { StorybookComponentsMdx } from '../../types/storybookTypes'
 
+import { wikiMdxCardMedia } from './CardMedia/wikiMdxCardMedia'
 import { wikiMdxEvent } from './event/wikiMdxEvent'
 import { wikiMdxExpose } from './expose/wikiMdxExpose'
+import { wikiMdxFormattedDate } from './FormattedDate/wikiMdxFormattedDate'
+import { wikiMdxPrice } from './Price/wikiMdxPrice'
+import { wikiMdxProductCard } from './ProductCard/wikiMdxProductCard'
+import { wikiMdxRating } from './Rating/wikiMdxRating'
 import { wikiMdxSlot } from './slot/wikiMdxSlot'
 import { wikiMdxStyle } from './style/wikiMdxStyle'
 import { wikiMdxValue } from './value/wikiMdxValue'
@@ -162,8 +167,13 @@ import { wikiMdxTooltip } from './Tooltip/wikiMdxTooltip'
 import { wikiMdxWindow } from './Window/wikiMdxWindow'
 
 export const wikiMdx: StorybookComponentsMdx = [
+  wikiMdxCardMedia,
   wikiMdxEvent,
   wikiMdxExpose,
+  wikiMdxFormattedDate,
+  wikiMdxPrice,
+  wikiMdxProductCard,
+  wikiMdxRating,
   wikiMdxSlot,
   wikiMdxStyle,
   wikiMdxValue,

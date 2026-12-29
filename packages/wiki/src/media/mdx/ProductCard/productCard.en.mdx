@@ -1,0 +1,29 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Product card assembled from media, rating, price and buttons, with a slot for every part.
+
+**Key features:**
+
+- Image or carousel with badges and buttons.
+- Brand, title, description and availability.
+- Rating and price with discount.
+- Footer buttons and own footer.
+- Vertical and horizontal layout.
+- Title link, stretched to the whole card if needed.
+- Unavailable and skeleton states.
+
+<Source
+    code={`
+<template>
+  <ProductCard
+    label="Wireless headphones"
+    :image="photo"
+    :price="75"
+    :price-old="100"
+    currency="USD"
+    :actions-list="[{ label: 'Buy', value: 'buy' }]"
+  />
+</template>
+  `}
+    language="html"
+/>

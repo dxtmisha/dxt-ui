@@ -1,0 +1,25 @@
+{
+  "main": "{d.price}",
+  "gap": "{sys.spacing.xs}",
+  "color": "{sys.palette.onSurface}",
+  "link|font": "{font.titleLargeEmphasized}",
+  "#prefix": {
+    "link|font": "{font.bodyMedium}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#suffix": {
+    "link|font": "{font.bodyMedium}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#old": {
+    "link|font": "{font.bodyMedium}",
+    "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#discount": {
+    "link|font": "{font.labelLargeEmphasized}",
+    "palette-color": "{sys.palette.error}"
+  },
+  "~vertical": {
+    "gap": "{sys.spacing.x}"
+  }
+}

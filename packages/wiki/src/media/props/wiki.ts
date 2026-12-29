@@ -2,7 +2,12 @@ import type { StorybookArgsToList } from '../../types/storybookTypes'
 
 import { wikiAria } from './wikiAria'
 import { wikiAttributes } from './wikiAttributes'
+import { wikiCardMedia } from './wikiCardMedia'
 import { wikiForm } from './wikiForm'
+import { wikiFormattedDate } from './wikiFormattedDate'
+import { wikiPrice } from './wikiPrice'
+import { wikiProductCard } from './wikiProductCard'
+import { wikiRating } from './wikiRating'
 import { wikiStatus } from './wikiStatus'
 import { wikiInformation } from './wikiInformation'
 import { wikiValue } from './wikiValue'
@@ -133,7 +138,12 @@ import { wikiWindow } from './wikiWindow'
 export const wiki: StorybookArgsToList = {
   ...wikiAria,
   ...wikiAttributes,
+  ...wikiCardMedia,
   ...wikiForm,
+  ...wikiFormattedDate,
+  ...wikiPrice,
+  ...wikiProductCard,
+  ...wikiRating,
   ...wikiStatus,
   ...wikiInformation,
   ...wikiValue,

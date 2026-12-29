@@ -39,6 +39,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="CalendarMultiple" name="component-calendar-multiple"/>
         <DemoLink label="CalendarSelect" name="component-calendar-select"/>
         <DemoLink label="CalendarWeekdays" name="component-calendar-weekdays"/>
+        <DemoLink label="CardMedia" name="component-card-media"/>
         <DemoLink label="Carousel" name="component-carousel"/>
         <DemoLink label="CarouselItem" name="component-carousel-item"/>
         <DemoLink label="CarouselMultiple" name="component-carousel-multiple"/>
@@ -79,6 +80,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="FieldMessage" name="component-field-message"/>
         <DemoLink label="Form" name="component-form"/>
         <DemoLink label="Formatted" name="component-formatted"/>
+        <DemoLink label="FormattedDate" name="component-formatted-date"/>
         <DemoLink label="FormattedNumber" name="component-formatted-number"/>
         <DemoLink label="FormattedUnit" name="component-formatted-unit"/>
         <DemoLink label="Gallery" name="component-gallery"/>
@@ -133,9 +135,12 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Pagination" name="component-pagination"/>
         <DemoLink label="Panel" name="component-panel"/>
         <DemoLink label="Placeholder" name="component-placeholder"/>
+        <DemoLink label="Price" name="component-price"/>
+        <DemoLink label="ProductCard" name="component-product-card"/>
         <DemoLink label="Progress" name="component-progress"/>
         <DemoLink label="ProgressBar" name="component-progress-bar"/>
         <DemoLink label="Radio" name="component-radio"/>
+        <DemoLink label="Rating" name="component-rating"/>
         <DemoLink label="Ripple" name="component-ripple"/>
         <DemoLink label="Scrollbar" name="component-scrollbar"/>
         <DemoLink label="ScrollSticky" name="component-scroll-sticky"/>

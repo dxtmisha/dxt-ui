@@ -1,0 +1,19 @@
+{
+  "main": "{d.rating}",
+  "gap": "{sys.spacing.xs}",
+  "color": "{sys.palette.onSurface}",
+  "link|font": "{font.bodyMedium}",
+  "#list": {
+    "gap": "{ref.spacing.2px}"
+  },
+  "#item": {
+    "palette-color": "{sys.palette.warning}",
+    "font-size": "{sys.spacing.size.xs}"
+  },
+  "#value": {
+    "link|font": "{font.labelLargeEmphasized}"
+  },
+  "#count": {
+    "color-opacity": "{sys.opacity.surface.medium}"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "main": "{d.cardMedia}",
+  "aspectRatio": "4 / 3",
+  "border-radius": "{sys.rounded.lg}",
+  "#badges": {
+    "gap": "{sys.spacing.x}",
+    "padding": "{sys.spacing.xs}"
+  },
+  "#actions": {
+    "gap": "{sys.spacing.x}",
+    "padding": "{sys.spacing.xs}"
+  },
+  "#overlay": {
+    "padding": "{sys.spacing.xs} {sys.spacing.sm}",
+    "link|font": "{font.labelMedium}",
+    "color": "{sys.palette.inverseOnSurface}",
+    "background-color": "{sys.palette.scrim}",
+    "background-opacity": "{sys.opacity.scrim}"
+  }
+}
