@@ -10,6 +10,18 @@ import {
  * Объект wikiCardMedia содержит описание всех свойств для компонента CardMedia
  */
 export const wikiCardMedia: StorybookArgsToList = {
+  'cardMedia.inheritRounded': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.value,
+      type: ['boolean'],
+      description: {
+        en: 'Takes the corner rounding of the parent element',
+        ru: 'Берёт скругление углов у родительского элемента'
+      }
+    },
+    hide: true
+  },
   'cardMedia.autoplayOnHover': {
     type: StorybookControl.boolean,
     options: {

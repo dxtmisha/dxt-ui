@@ -3,8 +3,10 @@ import type { ConstrBind } from '@dxtmisha/functional'
 import type { AriaLabelPropsInclude } from '../../types/ariaTypes'
 import type { ModelPropsSelected } from '../../types/modelTypes'
 import type {
+  TextDownloadPropsInclude,
   TextGalleryCounterPropsInclude,
   TextGalleryPropsInclude,
+  TextHidePropsInclude,
   TextSlidePropsInclude,
   TextZoomInPropsInclude,
   TextZoomOutPropsInclude,
@@ -42,8 +44,10 @@ export type GalleryPropsBasic<
   & WindowPropsInclude<Window>
   & AriaLabelPropsInclude
   & ModelPropsSelected<number | string, number>
+  & TextDownloadPropsInclude
   & TextGalleryCounterPropsInclude
   & TextGalleryPropsInclude
+  & TextHidePropsInclude
   & TextSlidePropsInclude
   & TextZoomInPropsInclude
   & TextZoomOutPropsInclude
@@ -73,8 +77,17 @@ export type GalleryPropsBasic<
     /** Shows the thumbnail strip / Отображает ленту миниатюр */
     showThumbnails?: boolean
 
-    /** Shows the zoom buttons / Отображает кнопки масштаба */
+    /** Zooming and its buttons, false turns both off / Масштабирование и его кнопки, false отключает и то и другое */
     showZoomControls?: boolean
+
+    /** Shows the download button on every item, it downloads what is shown / Показывает кнопку скачивания у каждого элемента, она скачивает то, что отображается */
+    showDownload?: boolean
+
+    /** Shows the button that hides the interface / Отображает кнопку скрытия интерфейса */
+    showHideButton?: boolean
+
+    /** Time without actions in milliseconds after which the interface is hidden, 0 turns it off / Время без действий в миллисекундах, после которого интерфейс скрывается, 0 отключает */
+    hideDelay?: number | string
 
     /** Maximum scale of an image / Максимальный масштаб изображения */
     maxZoom?: number
@@ -88,6 +101,12 @@ export type GalleryPropsBasic<
     /** Icon of the close button / Иконка кнопки закрытия */
     iconClose?: IconValue<Icon>
 
+    /** Icon of the hide button / Иконка кнопки скрытия */
+    iconHide?: IconValue<Icon>
+
+    /** Icon of the download button / Иконка кнопки скачивания */
+    iconDownload?: IconValue<Icon>
+
     /** Icon of the zoom-in button / Иконка кнопки увеличения */
     iconZoomIn?: IconValue<Icon>
 
@@ -99,6 +118,12 @@ export type GalleryPropsBasic<
 
     /** Additional attributes of the close Button / Дополнительные атрибуты кнопки закрытия */
     buttonCloseAttrs?: ConstrBind<Button>
+
+    /** Additional attributes of the hide Button / Дополнительные атрибуты кнопки скрытия */
+    buttonHideAttrs?: ConstrBind<Button>
+
+    /** Additional attributes of the download Button / Дополнительные атрибуты кнопки скачивания */
+    buttonDownloadAttrs?: ConstrBind<Button>
 
     /** Additional attributes of the zoom-in Button / Дополнительные атрибуты кнопки увеличения */
     buttonZoomInAttrs?: ConstrBind<Button>
@@ -127,9 +152,13 @@ export const defaultsGallery = {
   showCounter: true,
   showThumbnails: true,
   showZoomControls: true,
+  showHideButton: true,
+  hideDelay: 3000,
   maxZoom: 4,
   zoomStep: 0.5,
   iconClose: 'close',
+  iconDownload: 'download',
+  iconHide: 'visibility_off',
   iconZoomIn: 'zoom_in',
   iconZoomOut: 'zoom_out',
   iconZoomReset: 'fit_screen',

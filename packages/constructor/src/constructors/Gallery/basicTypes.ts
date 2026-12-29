@@ -5,6 +5,8 @@ import type { WindowControlItem } from '../Window'
 export type GalleryItem = GalleryThumbnailsItem & {
   /** Caption shown over the bottom of the image / Подпись поверх низа изображения */
   caption?: string
+  /** Link to the file to download, the download button is shown only with it / Ссылка на файл для скачивания, кнопка скачивания показывается только при её наличии */
+  download?: string
 }
 
 /** Data passed to the control slot / Данные, передаваемые в слот control */

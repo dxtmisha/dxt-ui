@@ -88,6 +88,11 @@ export class PriceDesign<
     const children = slot ? [slot(this.item.slotData)] : content()
 
     if (children.length > 0) {
+      // Strikethrough is not announced by screen readers
+      if (name === 'old') {
+        children.unshift(h('span', { class: this.naming.getSubClass('label') }, `${this.item.getOldLabel()} `))
+      }
+
       return [h('span', this.getKeyClass(name), children)]
     }
 

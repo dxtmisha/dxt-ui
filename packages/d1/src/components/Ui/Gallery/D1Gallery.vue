@@ -14,6 +14,7 @@ import { D1Button } from '../Button'
 import { D1Carousel } from '../Carousel'
 import { D1CollageBar } from '../CollageBar'
 import { D1GalleryThumbnails } from '../GalleryThumbnails'
+import { D1Icon } from '../Icon'
 import { D1ImageZoom } from '../ImageZoom'
 import { D1Window } from '../Window'
 
@@ -65,6 +66,7 @@ const design = new GalleryDesign(
       carousel: D1Carousel,
       collageBar: D1CollageBar,
       galleryThumbnails: D1GalleryThumbnails,
+      icon: D1Icon,
       imageZoom: D1ImageZoom,
       window: D1Window
     },
@@ -72,6 +74,8 @@ const design = new GalleryDesign(
       zoomOut: buttonMod,
       zoomReset: buttonMod,
       zoomIn: buttonMod,
+      download: buttonMod,
+      hide: buttonMod,
       close: buttonMod,
       collageBar: {
         textAlign: 'center'

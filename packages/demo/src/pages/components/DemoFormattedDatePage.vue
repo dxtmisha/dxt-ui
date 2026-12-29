@@ -49,9 +49,10 @@ const hour24 = ref(false)
 const relative = ref(false)
 const limit = ref<number>()
 const formatting = ref(true)
+const isSkeleton = ref(false)
 
 const next = <T>(list: T[], current: T): T => list[(list.indexOf(current) + 1) % list.length] as T
-const state = computed(() => `value=${String(value.value)}, type=${type.value}, language=${language.value}, format=${long.value ? 'long' : 'default'}, hour24=${hour24.value}, relative=${relative.value}, relativeLimit=${limit.value ?? '-'}, formatting=${formatting.value}`)
+const state = computed(() => `value=${String(value.value)}, type=${type.value}, language=${language.value}, format=${long.value ? 'long' : 'default'}, hour24=${hour24.value}, relative=${relative.value}, relativeLimit=${limit.value ?? '-'}, formatting=${formatting.value}, skeleton=${isSkeleton.value}`)
 </script>
 
 <template>
@@ -116,6 +117,14 @@ const state = computed(() => `value=${String(value.value)}, type=${type.value}, 
         </p>
       </D1Group>
 
+      <D1Group label="Skeleton">
+        <DemoFlex>
+          <DemoBox size="sm"><D1Skeleton active><D1FormattedDate :value="fixed" language="en-US" is-skeleton/></D1Skeleton></DemoBox>
+          <DemoBox size="sm"><D1Skeleton active><D1FormattedDate :value="fixed" language="en-US" type="datetime" is-skeleton/></D1Skeleton></DemoBox>
+          <DemoBox size="sm"><D1Skeleton active><D1FormattedDate :value="now - day" language="en-US" relative is-skeleton/></D1Skeleton></DemoBox>
+        </DemoFlex>
+      </D1Group>
+
       <D1Group label="Controls">
         <DemoFlex>
           <D1Button label="type" size="sm" outline @click="type = next(types, type)"/>
@@ -125,23 +134,27 @@ const state = computed(() => `value=${String(value.value)}, type=${type.value}, 
           <D1Button label="relative" size="sm" outline @click="relative = !relative"/>
           <D1Button label="limit 7 / none" size="sm" outline @click="limit = limit === undefined ? 7 : undefined"/>
           <D1Button label="formatting" size="sm" outline @click="formatting = !formatting"/>
+          <D1Button label="skeleton" size="sm" outline @click="isSkeleton = !isSkeleton"/>
           <D1Button label="value = now" size="sm" secondary @click="value = new Date()"/>
           <D1Button label="value = fixed" size="sm" secondary @click="value = fixed"/>
           <D1Button label="value = ''" size="sm" secondary @click="value = ''"/>
           <D1Button label="value = wrong" size="sm" secondary @click="value = 'wrong'"/>
         </DemoFlex>
         <DemoBox size="sm">
-          <D1FormattedDate
-            :value="value"
-            :type="type"
-            :language="language"
-            :format="long ? 'long' : undefined"
-            :hour24="hour24"
-            :relative="relative"
-            :relative-limit="limit"
-            :formatting="formatting"
-            data-testid="demo-date-reactive"
-          />
+          <D1Skeleton :active="isSkeleton">
+            <D1FormattedDate
+              :value="value"
+              :type="type"
+              :language="language"
+              :format="long ? 'long' : undefined"
+              :hour24="hour24"
+              :relative="relative"
+              :relative-limit="limit"
+              :formatting="formatting"
+              :is-skeleton="isSkeleton"
+              data-testid="demo-date-reactive"
+            />
+          </D1Skeleton>
         </DemoBox>
         <DemoValue label="State" :value="state"/>
       </D1Group>

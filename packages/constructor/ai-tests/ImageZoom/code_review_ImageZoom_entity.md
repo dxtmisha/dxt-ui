@@ -36,3 +36,7 @@
 ## 3. Замечания и баги (`P0`–`P3`)
 
 - Исправления по файлам описаны в `code_review_ImageZoomEvents.md` и `code_review_ImageZoomControl.md`.
+
+## Регрессионное ревью 2026-12-29
+
+Перечитаны все файлы с логикой. Исправлено одно: жесты внутри ссылки или кнопки (см. `code_review_ImageZoomEvents.md`).

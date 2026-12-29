@@ -1,0 +1,87 @@
+{
+  "main": "{d.chartRadarSimple}",
+  "chartSize": "{ref.spacing.64}",
+  "compactChartSize": "{ref.spacing.48}",
+  "gap": "{sys.spacing.md}",
+  "legendGap": "{sys.spacing.sm}",
+  "itemGap": "{sys.spacing.xs}",
+  "markerSize": "{sys.spacing.sm}",
+  "#grid": {
+    "stroke": "{sys.palette.outline}",
+    "stroke-opacity": "{sys.opacity.border}"
+  },
+  "#spoke": {
+    "stroke": "{sys.palette.outline}",
+    "stroke-opacity": "{sys.opacity.border}"
+  },
+  "#axisLabel": {
+    "link|font": "{font.labelSmall}",
+    "fill": "{sys.palette.onSurface}",
+    "fill-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#series": {
+    "outline-color": "{sys.palette.primary}",
+    "outline-opacity": "{sys.opacity.outline}"
+  },
+  "#area": {
+    "palette-fill": "{sys.palette.primary}",
+    "fill-opacity": "{sys.opacity.overlay}"
+  },
+  "#stroke": {
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}"
+  },
+  "#point": {
+    "palette-fill": "{sys.palette.primary}",
+    "fill-opacity": "{sys.opacity.primary.high}",
+    "stroke": "{sys.palette.surface}",
+    "stroke-opacity": "1"
+  },
+  "#legendItem": {
+    "padding-x": "{sys.spacing.xs}",
+    "padding-y": "{sys.spacing.x}",
+    "border-radius": "{sys.rounded.md}",
+    "outline-color": "{sys.palette.primary}",
+    "outline-opacity": "{sys.opacity.outline}"
+  },
+  "#legendMarker": {
+    "palette-background": "{sys.palette.primary}",
+    "background-opacity": "{sys.opacity.primary.high}"
+  },
+  "#legendLabel": {
+    "link|font": "{font.bodySmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#emptyWeb": {
+    "border-style": "dashed",
+    "border-width": "{ref.spacing.2px}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "#emptyLabel": {
+    "link|font": "{font.labelMedium}",
+    "padding-x": "{sys.spacing.sm}",
+    "padding-y": "{sys.spacing.x}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}",
+    "border-radius": "{sys.rounded.full}"
+  },
+  "~areaStyle": {
+    "~soft": {
+      "#area": {
+        "fill-opacity": "{sys.opacity.hover}"
+      }
+    }
+  },
+  "~adaptive": {
+    "_default": "compactSm"
+  },
+  "@@palette": "{palette}"
+}

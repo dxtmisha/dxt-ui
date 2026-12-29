@@ -101,4 +101,56 @@ describe('Chart (Unit)', () => {
 
     scope.stop()
   })
+
+  it('emits select on Enter/click, skips null points during keyboard navigation, and supports point.palette in tooltip', () => {
+    const scope = effectScope()
+    const emits = vi.fn()
+    const props = reactive<ChartProps>({
+      width: 400,
+      height: 200,
+      resolution: 1,
+      minX: 0,
+      maxX: 2,
+      minY: 0,
+      maxY: 100,
+      data: [
+        {
+          name: 'metrics',
+          label: 'Metrics',
+          type: 'line',
+          palette: 'indigo',
+          data: [
+            { x: 0, y: 20 },
+            { x: 1, y: null },
+            { x: 2, y: 80, palette: 'rose' }
+          ]
+        }
+      ]
+    })
+
+    scope.run(() => {
+      const logic = new Chart(
+        props,
+        ref<HTMLDivElement>(),
+        new DesignName('d1.chart'),
+        undefined,
+        undefined,
+        emits
+      )
+
+      const focus = logic.i('focus')
+      focus.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+      expect(focus.focus.value?.index).toBe(0)
+
+      // Skips null gap at index 1 and jumps directly to index 2
+      focus.onKeydown(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+      expect(focus.focus.value?.index).toBe(2)
+      expect(focus.tooltipItems.value[0]?.palette).toBe('rose')
+
+      focus.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }))
+      expect(emits).toHaveBeenCalledWith('select', focus.focus.value)
+    })
+
+    scope.stop()
+  })
 })

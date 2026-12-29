@@ -6,6 +6,8 @@ import type { SkeletonPropsInclude } from '../Skeleton'
 import type { DescriptionProps } from '../../types/descriptionTypes'
 import type { EventClickProps } from '../../types/eventClickTypes'
 import type { LabelProps } from '../../types/labelTypes'
+import type { SchemaPropsInclude } from '../../types/schemaTypes'
+import type { TextUnavailablePropsInclude } from '../../types/textTypes'
 
 /** ProductCard design token properties / Свойства дизайн-токенов ProductCard */
 type ProductCardPropsToken = {
@@ -26,10 +28,12 @@ export type ProductCardPropsBasic<
   & CardMediaPropsInclude<CardMedia>
   & PricePropsInclude<Price>
   & RatingPropsInclude<Rating>
+  & SchemaPropsInclude
   & DescriptionProps
   & EventClickProps
   & LabelProps
   & SkeletonPropsInclude
+  & TextUnavailablePropsInclude
   & {
     /** Brand or category above the title / Бренд или категория над названием */
     brand?: string

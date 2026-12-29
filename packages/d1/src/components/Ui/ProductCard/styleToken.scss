@@ -102,12 +102,30 @@
     
     &--horizontal {
       gap: var(--d1-sys-spacing-md);
+      
+      & > .d1-productCard__media.d1-productCard__media {
+        margin-bottom: calc(var(--d1-sys-spacing-sm) * -1);
+        margin-inline-end: 0;
+        
+        border-start-end-radius: 0;
+        border-end-start-radius: inherit;
+      }
     }
     
     &--unavailable {
       & .d1-productCard__media {
         opacity: var(--d1-ref-opacity-48);
       }
+    }
+    
+    & > .d1-productCard__media {
+      margin-top: calc(var(--d1-sys-spacing-sm) * -1);
+      margin-inline-start: calc(var(--d1-sys-spacing-sm) * -1);
+      margin-inline-end: calc(var(--d1-sys-spacing-sm) * -1);
+      
+      border-radius: inherit;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
     }
   }
   // :style [!] System label / Системная метка

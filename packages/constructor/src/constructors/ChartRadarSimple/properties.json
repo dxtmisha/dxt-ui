@@ -1,0 +1,59 @@
+{
+  "chartSize": { "_type": "var" },
+  "compactChartSize": { "_type": "var" },
+  "gap": { "_type": "var" },
+  "legendGap": { "_type": "var" },
+  "itemGap": { "_type": "var" },
+  "markerSize": { "_type": "var" },
+  "layoutDirection": { "_type": "var" },
+  "#visual": {},
+  "#svg": {},
+  "#grid": {},
+  "#spoke": {},
+  "#axisLabel": {},
+  "#series": {},
+  "#area": {},
+  "#stroke": {},
+  "#point": {},
+  "#legend": {},
+  "#legendItem": {},
+  "#legendMarker": {},
+  "#legendLabel": {},
+  "#empty": {},
+  "#emptyWeb": {},
+  "#emptyLabel": {},
+  "~gridShape": {
+    "~polygon": {},
+    "~circle": {},
+    "_default": "polygon"
+  },
+  "~areaStyle": {
+    "~tinted": {},
+    "~soft": {},
+    "~none": {},
+    "_default": "tinted"
+  },
+  "~legendPosition": {
+    "~bottom": {},
+    "~right": {},
+    "_default": "bottom"
+  },
+  "~adaptive": {
+    "full": {},
+    "~compactAlways": {
+      "chartSize": "{??compactChartSize}",
+      "layoutDirection": "column"
+    },
+    "group|compact": {
+      "link|compact": "{??adaptive.compactAlways}",
+      "_type": "media-max-group"
+    },
+    "_default": "full"
+  },
+  "~container": {
+    "group|compact": {
+      "link|compact": "{??adaptive.compactAlways}",
+      "_type": "container-max-group"
+    }
+  }
+}

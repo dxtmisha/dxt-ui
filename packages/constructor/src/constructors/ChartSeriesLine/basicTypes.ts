@@ -18,6 +18,8 @@ export type ChartSeriesLinePointItem = {
   isFocus: boolean
   /** Whether point should be visible under pointVisibility mode / Видима ли точка согласно режиму pointVisibility */
   isVisible: boolean
+  /** Optional individual point palette override / Необязательная индивидуальная палитра точки */
+  palette?: string
 }
 
 /** Single rendered value label metadata for ChartSeriesLine / Метаданные одной подписи значения для ChartSeriesLine */
@@ -34,6 +36,8 @@ export type ChartSeriesLineLabelItem = {
   priority: boolean
   /** Whether label should be visible under labelVisibility mode / Видима ли подпись согласно режиму labelVisibility */
   isVisible: boolean
+  /** Optional individual label palette override / Необязательная индивидуальная палитра подписи */
+  palette?: string
 }
 
 /** Component registry inclusion contract for ChartSeriesLine / Контракт подключения компонента ChartSeriesLine */

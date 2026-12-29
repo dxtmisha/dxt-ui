@@ -40,6 +40,76 @@
       backdrop-filter: var(--d1-sys-blur-md);
     }
     
+    &__actions {
+      & [aria-disabled='true'] {
+        opacity: var(--d1-sys-opacity-surface-disabled);
+      }
+    }
+    
+    &__download {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      box-shadow: var(--d1-sys-shadow-md);
+    }
+    
+    &__zoomOut {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      box-shadow: var(--d1-sys-shadow-md);
+    }
+    
+    &__zoomReset {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      box-shadow: var(--d1-sys-shadow-md);
+    }
+    
+    &__zoomIn {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      box-shadow: var(--d1-sys-shadow-md);
+    }
+    
+    &__hide {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      box-shadow: var(--d1-sys-shadow-md);
+    }
+    
+    &__close {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      box-shadow: var(--d1-sys-shadow-md);
+    }
+    
+    &__file {
+      --d1-icon-width: calc(var(--d1-ref-spacing-14) * 2);
+    }
+    
     &__caption {
       --d1-sys-palette-scrim: var(--d1-ref-palette-black-950);
       --d1-sys-palette-onPrimary: var(--d1-ref-palette-white-50);
@@ -48,16 +118,19 @@
       @include ui.paddingX(#{var(--d1-sys-spacing-md)});
       @include ui.paddingY(#{var(--d1-sys-spacing-xs)});
     }
+    
+    & [data-gallery-interface] {
+      transition-timing-function: var(--d-sys-transitionFunction-standard);
+      transition-duration: var(--d-sys-transitionDuration-md-open);
+    }
+    
+    @media screen and (max-width: calc(640px - 1px)) {
+      --d1-gallery-gap: var(--d1-sys-spacing-x);
+      --d1-gallery-padding: var(--d1-sys-spacing-xs);
+    }
   }
   // :style [!] System label / Системная метка
 
   // Here are the user styles
   // Здесь пользовательские стили
-
-  // The buttons have no backing, the shadow keeps their icons visible over light images
-  & {
-    &__actions {
-      filter: drop-shadow(0 0 2px rgb(var(--d1-ref-palette-black-950))) drop-shadow(0 0 4px rgb(var(--d1-ref-palette-black-950)));
-    }
-  }
 }

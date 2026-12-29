@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type {
   ChartAxisDirection,
+  ChartAxisInputItem,
   ChartExpose,
   ChartFocusItem,
   ChartLegendItem,
@@ -15,6 +16,7 @@ import {
   chartMonthlyDataB,
   chartMonthlyDataUpdated,
   chartReferenceLineData,
+  chartScatterClusterA,
   chartStandaloneLegendItems,
   chartStandaloneTooltipItems
 } from '../../media/chart/chartDemoData'
@@ -28,7 +30,9 @@ const eventPayload = ref<string>('No events triggered yet')
 const exposeOutput = ref<string>('No expose action executed yet')
 
 const chartRef = ref<ChartExpose | null>(null)
-const showSeriesB = ref<boolean>(true)
+const showSeriesBar = ref<boolean>(true)
+const showSeriesScatter = ref<boolean>(true)
+const useCustomAxisSlots = ref<boolean>(false)
 const direction = ref<ChartAxisDirection>('x')
 const isCompact = ref<boolean>(false)
 const isDisabled = ref<boolean>(false)
@@ -41,6 +45,19 @@ const activeLineData = computed(() => (
   useUpdatedData.value ? chartMonthlyDataUpdated : chartMonthlyDataA
 ))
 
+const customAxisXItems: readonly ChartAxisInputItem[] = [
+  { key: 'q1', label: 'Q1', labelSecondary: 'Start', position: '0%', priority: true },
+  { key: 'q2', label: 'Q2', position: '33%' },
+  { key: 'q3', label: 'Q3', position: '66%' },
+  { key: 'q4', label: 'Q4', labelSecondary: 'End', position: '100%', priority: true }
+]
+
+const customAxisYItems: readonly ChartAxisInputItem[] = [
+  { key: 'y0', label: 'Low', position: '100%' },
+  { key: 'y50', label: 'Mid', position: '50%' },
+  { key: 'y100', label: 'High', position: '0%' }
+]
+
 const recordEvent = (name: string, payload: unknown): void => {
   onEvent(name, payload)
   eventPayload.value = JSON.stringify(payload ?? null)
@@ -52,10 +69,17 @@ const onFocusEvent = (focusItem: ChartFocusItem | undefined): void => {
 
 const onLegendSelect = (legendItem: ChartLegendItem): void => {
   recordEvent('legendSelect', legendItem)
+  if (legendItem.name === 'ordersBar') {
+    showSeriesBar.value = !showSeriesBar.value
+  } else if (legendItem.name === 'peaksScatter') {
+    showSeriesScatter.value = !showSeriesScatter.value
+  }
 }
 
 const onResetPlayground = (): void => {
-  showSeriesB.value = true
+  showSeriesBar.value = true
+  showSeriesScatter.value = true
+  useCustomAxisSlots.value = false
   direction.value = 'x'
   isCompact.value = false
   isDisabled.value = false
@@ -87,14 +111,31 @@ const onClearFocus = (): void => {
 </script>
 
 <template>
-  <D1Group label="Interactive Slot Composition (provide/inject), Keyboard & Expose API">
+  <D1Group label="All 6 Slots Composition (#default, #grid, #axisX, #axisY, #tooltip, #legend), Keyboard & Expose API">
     <DemoFlex>
       <D1Button
         data-testid="demo-chart-toggle-series"
         size="sm"
-        outline
-        :label="showSeriesB ? 'Hide Orders Bar' : 'Show Orders Bar'"
-        @click="showSeriesB = !showSeriesB"
+        :primary="showSeriesBar"
+        :outline="!showSeriesBar"
+        :label="showSeriesBar ? 'Hide Orders Bar' : 'Show Orders Bar'"
+        @click="showSeriesBar = !showSeriesBar"
+      />
+      <D1Button
+        data-testid="demo-chart-toggle-scatter"
+        size="sm"
+        :primary="showSeriesScatter"
+        :outline="!showSeriesScatter"
+        :label="showSeriesScatter ? 'Hide Peaks Scatter' : 'Show Peaks Scatter'"
+        @click="showSeriesScatter = !showSeriesScatter"
+      />
+      <D1Button
+        data-testid="demo-chart-toggle-axis-slots"
+        size="sm"
+        :primary="useCustomAxisSlots"
+        :outline="!useCustomAxisSlots"
+        :label="`#axisX/#axisY slots: ${useCustomAxisSlots ? 'Custom' : 'Auto'}`"
+        @click="useCustomAxisSlots = !useCustomAxisSlots"
       />
       <D1Button
         data-testid="demo-chart-toggle-direction"
@@ -106,14 +147,16 @@ const onClearFocus = (): void => {
       <D1Button
         data-testid="demo-chart-toggle-compact"
         size="sm"
-        outline
+        :primary="isCompact"
+        :outline="!isCompact"
         :label="`Compact: ${isCompact ? 'ON' : 'OFF'}`"
         @click="isCompact = !isCompact"
       />
       <D1Button
         data-testid="demo-chart-toggle-disabled"
         size="sm"
-        outline
+        :primary="isDisabled"
+        :outline="!isDisabled"
         :label="`Disabled: ${isDisabled ? 'ON' : 'OFF'}`"
         @click="isDisabled = !isDisabled"
       />
@@ -127,7 +170,8 @@ const onClearFocus = (): void => {
       <D1Button
         data-testid="demo-chart-toggle-group-tooltip"
         size="sm"
-        outline
+        :primary="isGroupTooltip"
+        :outline="!isGroupTooltip"
         :label="`Group Tooltip: ${isGroupTooltip ? 'ON' : 'OFF'}`"
         @click="isGroupTooltip = !isGroupTooltip"
       />
@@ -194,18 +238,39 @@ const onClearFocus = (): void => {
       <template #grid>
         <D1ChartGrid :line-style="gridLineStyle"/>
       </template>
+      <template v-if="useCustomAxisSlots" #axisX>
+        <D1ChartAxis axis="x" :items="customAxisXItems"/>
+      </template>
+      <template v-if="useCustomAxisSlots" #axisY>
+        <D1ChartAxis axis="y" :items="customAxisYItems"/>
+      </template>
       <D1ChartSeriesBar
-        v-if="showSeriesB"
+        v-if="showSeriesBar"
         name="ordersBar"
-        label="Orders"
+        label="Orders (click legend to toggle)"
         palette="indigo"
+        bar-style="tinted"
         :data="chartMonthlyDataB"
       />
       <D1ChartSeriesLine
         name="revenueLine"
         label="Revenue"
         palette="emerald"
+        area-style="soft"
         :data="activeLineData"
+      />
+      <D1ChartSeriesScatter
+        v-if="showSeriesScatter"
+        name="peaksScatter"
+        label="Peaks (click legend to toggle)"
+        palette="violet"
+        shape="diamond"
+        point-style="filled"
+        :data="[
+          { x: 2, y: 45678, size: 28 },
+          { x: 7, y: 43210, size: 36 },
+          { x: 11, y: 29000, size: 22 }
+        ]"
       />
       <D1ChartReferenceLine
         name="targetLine"
@@ -232,28 +297,59 @@ const onClearFocus = (): void => {
     <DemoValue data-testid="demo-chart-expose-output" label="Expose Output" :value="exposeOutput"/>
   </D1Group>
 
-  <D1Group label="Prop Precedence Over Injected Context">
-    <D1Chart
-      data-testid="demo-chart-prop-override"
-      aria-label="Chart with child grid overriding solid grid context to dashed without bottom border"
-      :data="[{ name: 'override', label: 'Revenue', palette: 'blue', data: chartCompactData }]"
-      grid-line-style="solid"
-      show-baseline
-    >
-      <template #grid>
-        <D1ChartGrid line-style="dashed" :show-baseline="false"/>
-      </template>
-    </D1Chart>
+  <D1Group label="Prop Precedence & Child *Attrs Forwarding">
+    <D1Grid>
+      <D1GridItem base="12" md="6">
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-composed-section__caption">
+            Slot prop precedence: #grid overrides parent solid + baseline to dashed without baseline
+          </div>
+          <D1Chart
+            data-testid="demo-chart-prop-override"
+            aria-label="Chart with child grid overriding solid grid context to dashed without bottom border"
+            :data="[{ name: 'override', label: 'Revenue', palette: 'blue', data: chartCompactData }]"
+            grid-line-style="solid"
+            show-baseline
+          >
+            <template #grid>
+              <D1ChartGrid line-style="dashed" :show-baseline="false"/>
+            </template>
+          </D1Chart>
+        </DemoBox>
+      </D1GridItem>
+      <D1GridItem base="12" md="6">
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-composed-section__caption">
+            Child *Attrs forwarding (chartGridAttrs, chartLegendAttrs, chartSeriesLineAttrs, chartSeriesBarAttrs, chartReferenceLineAttrs)
+          </div>
+          <D1Chart
+            data-testid="demo-chart-child-attrs"
+            aria-label="Chart with delegated child *Attrs props"
+            show-legend
+            :chart-grid-attrs="{ lineStyle: 'dotted', showBaseline: false }"
+            :chart-legend-attrs="{ ariaLabel: 'Forwarded legend aria-label' }"
+            :chart-series-line-attrs="{ curve: 'step', areaStyle: 'none', lineSize: 'lg' }"
+            :chart-series-bar-attrs="{ barStyle: 'gradient', maxSize: 16 }"
+            :chart-reference-line-attrs="{ lineStyle: 'solid' }"
+            :data="[
+              { name: 'barFwd', label: 'Bar', type: 'bar', palette: 'sky', data: chartCompactData },
+              { name: 'lineFwd', label: 'Line', type: 'line', palette: 'emerald', data: chartCompactData },
+              { name: 'refFwd', label: 'Target', type: 'reference', palette: 'amber', data: [{ x: 1, y: 13000, label: 'Target' }] }
+            ]"
+          />
+        </DemoBox>
+      </D1GridItem>
+    </D1Grid>
   </D1Group>
 
   <D1Group label="Standalone Sub-Components via Props (Outside D1Chart)">
     <D1Grid>
-      <D1GridItem base="12" md="4">
+      <D1GridItem base="12" md="3">
         <DemoBox class="demo-chart-composed-section__standalone">
           <D1ChartGrid
             data-testid="demo-chart-standalone-grid"
-            :width="320"
-            :height="200"
+            :width="260"
+            :height="190"
             :tick-count-x="4"
             :tick-count-y="4"
             line-style="dashed"
@@ -262,17 +358,17 @@ const onClearFocus = (): void => {
             data-testid="demo-chart-standalone-line"
             name="standaloneLine"
             palette="emerald"
-            :width="320"
-            :height="200"
+            :width="260"
+            :height="190"
             :data="chartCompactData"
           />
         </DemoBox>
       </D1GridItem>
-      <D1GridItem base="12" md="4">
+      <D1GridItem base="12" md="3">
         <DemoBox class="demo-chart-composed-section__standalone">
           <D1ChartGrid
-            :width="320"
-            :height="200"
+            :width="260"
+            :height="190"
             :tick-count-x="4"
             :tick-count-y="4"
           />
@@ -280,21 +376,45 @@ const onClearFocus = (): void => {
             data-testid="demo-chart-standalone-bar"
             name="standaloneBar"
             palette="indigo"
-            :width="320"
-            :height="200"
+            :width="260"
+            :height="190"
             :data="chartCompactData"
           />
           <D1ChartReferenceLine
             data-testid="demo-chart-standalone-reference-line"
             name="standaloneReference"
             palette="amber"
-            :width="320"
-            :height="200"
+            :width="260"
+            :height="190"
             :data="chartReferenceLineData"
           />
         </DemoBox>
       </D1GridItem>
-      <D1GridItem base="12" md="4">
+      <D1GridItem base="12" md="3">
+        <DemoBox class="demo-chart-composed-section__standalone">
+          <D1ChartGrid
+            :width="260"
+            :height="190"
+            :tick-count-x="4"
+            :tick-count-y="4"
+            line-style="dotted"
+          />
+          <D1ChartSeriesScatter
+            data-testid="demo-chart-standalone-scatter"
+            name="standaloneScatter"
+            palette="teal"
+            point-style="tinted"
+            :width="260"
+            :height="190"
+            :min-x="0"
+            :max-x="100"
+            :min-y="0"
+            :max-y="100"
+            :data="chartScatterClusterA"
+          />
+        </DemoBox>
+      </D1GridItem>
+      <D1GridItem base="12" md="3">
         <DemoBox class="demo-chart-composed-section__standalone">
           <D1ChartAxis
             data-testid="demo-chart-standalone-axis-x"
@@ -308,7 +428,7 @@ const onClearFocus = (): void => {
           <D1ChartTooltip
             data-testid="demo-chart-standalone-tooltip"
             open
-            :x="140"
+            :x="120"
             :y="150"
             :items="chartStandaloneTooltipItems"
           />
@@ -327,7 +447,14 @@ const onClearFocus = (): void => {
 </template>
 
 <style lang="scss">
+@use '@dxtmisha/d1/ui-properties' as ui;
+
 .demo-chart-composed-section {
+  &__caption {
+    margin-bottom: ui.v('?sys.spacing.xs');
+    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+  }
+
   &__standalone {
     position: relative;
     height: 220px;

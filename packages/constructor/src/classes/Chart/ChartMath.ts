@@ -55,6 +55,47 @@ export class ChartMath {
   }
 
   /**
+   * Checks whether a data point represents a missing/null gap across standard, OHLC, boxplot, and waterfall formats.
+   *
+   * Проверяет, является ли точка данных пропуском (null) с учётом стандартного, OHLC, boxplot и waterfall форматов.
+   * @param point raw data point / исходная точка данных
+   * @returns true if point has no valid renderable coordinates / true, если точка не содержит валидных координат
+   */
+  static isDataPointNull(point: Partial<ChartDataPoint>): boolean {
+    const hasCandlestick = isNumber(point.open) && Number.isFinite(point.open)
+      && isNumber(point.close) && Number.isFinite(point.close)
+    const hasBoxplot = isNumber(point.q1) && Number.isFinite(point.q1)
+      && isNumber(point.median) && Number.isFinite(point.median)
+      && isNumber(point.q3) && Number.isFinite(point.q3)
+
+    if (hasCandlestick || hasBoxplot || point.isTotal) {
+      return ChartMath.isNullValue(point.x) && ChartMath.isNullValue(point.y)
+    }
+
+    return ChartMath.isNullValue(point.x) || ChartMath.isNullValue(point.y)
+  }
+
+  /**
+   * Checks whether a raw chart coordinate value represents a missing/null gap.
+   *
+   * Проверяет, является ли исходное значение координаты пропуском (null/undefined/неконечным).
+   * @param value raw scalar, tuple, or null value / исходное значение, диапазон или null
+   * @returns true if value is null, undefined, or non-finite / true при пропуске значения
+   */
+  static isNullValue(value?: ChartValue | null): boolean {
+    if (value === null || value === undefined) {
+      return true
+    }
+
+    if (isArray(value)) {
+      return !((typeof value[0] === 'number' && Number.isFinite(value[0]))
+        || (typeof value[1] === 'number' && Number.isFinite(value[1])))
+    }
+
+    return typeof value !== 'number' || !Number.isFinite(value)
+  }
+
+  /**
    * Checks whether raw input data is a list of series objects rather than raw data points.
    *
    * Проверяет, является ли входной массив списком объектов серий, а не сырыми точками данных.
@@ -237,10 +278,12 @@ export class ChartMath {
     let maximum: number | undefined
 
     forEach(seriesList, (series) => {
-      const seriesMaximum = ChartMath.getMaxValueByList(axis, series.data)
+      const seriesValues = ChartMath.extractSeriesAxisValues(axis, series)
 
-      if (seriesMaximum !== undefined && (maximum === undefined || seriesMaximum > maximum)) {
-        maximum = seriesMaximum
+      for (const numericValue of seriesValues) {
+        if (maximum === undefined || numericValue > maximum) {
+          maximum = numericValue
+        }
       }
     })
 
@@ -254,7 +297,7 @@ export class ChartMath {
    * @param value scalar number or range tuple / скалярное число или кортеж диапазона
    * @returns normalized min/max structure / нормализованная структура min/max
    */
-  static getMinMax(value?: ChartValue): ChartMinMax {
+  static getMinMax(value?: ChartValue | null): ChartMinMax {
     if (isArray(value)) {
       const first = typeof value[0] === 'number' && Number.isFinite(value[0]) ? value[0] : 0
       const second = typeof value[1] === 'number' && Number.isFinite(value[1]) ? value[1] : first
@@ -325,10 +368,12 @@ export class ChartMath {
     let minimum: number | undefined
 
     forEach(seriesList, (series) => {
-      const seriesMinimum = ChartMath.getMinValueByList(axis, series.data)
+      const seriesValues = ChartMath.extractSeriesAxisValues(axis, series)
 
-      if (seriesMinimum !== undefined && (minimum === undefined || seriesMinimum < minimum)) {
-        minimum = seriesMinimum
+      for (const numericValue of seriesValues) {
+        if (minimum === undefined || numericValue < minimum) {
+          minimum = numericValue
+        }
       }
     })
 
@@ -418,6 +463,10 @@ export class ChartMath {
 
     forEach(seriesList, (series) => {
       series.data.forEach((point: ChartDataPoint) => {
+        if (ChartMath.isNullValue(point[keyAxis]) || ChartMath.isNullValue(point[valueAxis])) {
+          return
+        }
+
         const keyValue = ChartMath.getMinMax(point[keyAxis]).max
         const dataValue = ChartMath.getMinMax(point[valueAxis]).max
 
@@ -538,6 +587,80 @@ export class ChartMath {
     }
 
     return fallback > 0 && Number.isFinite(fallback) ? fallback : 1
+  }
+
+  /**
+   * Extracts all finite numeric values for an axis from a series, accounting for OHLC, boxplot, and waterfall accumulation.
+   *
+   * Извлекает все конечные числовые значения по оси для серии с учётом OHLC, boxplot и накопления waterfall.
+   * @param axis target axis / целевая ось
+   * @param series chart series item / элемент серии графика
+   * @returns array of finite numbers / массив конечных чисел
+   */
+  protected static extractSeriesAxisValues(
+    axis: ChartAxisDirection,
+    series: ChartSeriesItem
+  ): number[] {
+    const valueAxis: ChartAxisDirection = series.direction === 'y' ? 'x' : 'y'
+    const isValueAxis = axis === valueAxis
+
+    if (series.type === 'waterfall' && isValueAxis) {
+      const result: number[] = []
+      let runningTotal = 0
+
+      series.data.forEach((point) => {
+        if (ChartMath.isDataPointNull(point)) {
+          return
+        }
+
+        const rawAxisValue = point[axis]
+
+        if (point.isTotal) {
+          const totalValue = !ChartMath.isNullValue(rawAxisValue)
+            ? ChartMath.getMinMax(rawAxisValue).max
+            : runningTotal
+
+          result.push(0, totalValue)
+          runningTotal = totalValue
+          return
+        }
+
+        const delta = ChartMath.getMinMax(rawAxisValue).max
+        const nextTotal = runningTotal + delta
+
+        result.push(runningTotal, nextTotal)
+        runningTotal = nextTotal
+      })
+
+      return result
+    }
+
+    const result = ChartMath.extractFiniteValues(axis, series.data)
+
+    if (isValueAxis) {
+      series.data.forEach((point) => {
+        const extraValues = [
+          point.open,
+          point.high,
+          point.low,
+          point.close,
+          point.min,
+          point.q1,
+          point.median,
+          point.q3,
+          point.max,
+          ...(point.outliers ?? [])
+        ]
+
+        for (const extra of extraValues) {
+          if (typeof extra === 'number' && Number.isFinite(extra)) {
+            result.push(extra)
+          }
+        }
+      })
+    }
+
+    return result
   }
 
   /**

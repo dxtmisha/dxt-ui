@@ -45,16 +45,25 @@ import _D1ChartAxis from '../components/Ui/ChartAxis/D1ChartAxis.vue'
 import _D1ChartBarSimple from '../components/Ui/ChartBarSimple/D1ChartBarSimple.vue'
 import _D1ChartBulletSimple from '../components/Ui/ChartBulletSimple/D1ChartBulletSimple.vue'
 import _D1ChartFunnelSimple from '../components/Ui/ChartFunnelSimple/D1ChartFunnelSimple.vue'
+import _D1ChartGaugeSimple from '../components/Ui/ChartGaugeSimple/D1ChartGaugeSimple.vue'
 import _D1ChartGrid from '../components/Ui/ChartGrid/D1ChartGrid.vue'
 import _D1ChartLegend from '../components/Ui/ChartLegend/D1ChartLegend.vue'
-import _D1ChartPie from '../components/Ui/ChartPie/D1ChartPie.vue'
+import _D1ChartPieSimple from '../components/Ui/ChartPieSimple/D1ChartPieSimple.vue'
+import _D1ChartRadarSimple from '../components/Ui/ChartRadarSimple/D1ChartRadarSimple.vue'
 import _D1ChartReferenceLine from '../components/Ui/ChartReferenceLine/D1ChartReferenceLine.vue'
 import _D1ChartSeriesBar from '../components/Ui/ChartSeriesBar/D1ChartSeriesBar.vue'
+import _D1ChartSeriesBoxplot from '../components/Ui/ChartSeriesBoxplot/D1ChartSeriesBoxplot.vue'
+import _D1ChartSeriesCandlestick from '../components/Ui/ChartSeriesCandlestick/D1ChartSeriesCandlestick.vue'
+import _D1ChartSeriesHeatmap from '../components/Ui/ChartSeriesHeatmap/D1ChartSeriesHeatmap.vue'
 import _D1ChartSeriesLine from '../components/Ui/ChartSeriesLine/D1ChartSeriesLine.vue'
+import _D1ChartSeriesLollipop from '../components/Ui/ChartSeriesLollipop/D1ChartSeriesLollipop.vue'
+import _D1ChartSeriesRange from '../components/Ui/ChartSeriesRange/D1ChartSeriesRange.vue'
 import _D1ChartSeriesScatter from '../components/Ui/ChartSeriesScatter/D1ChartSeriesScatter.vue'
+import _D1ChartSeriesWaterfall from '../components/Ui/ChartSeriesWaterfall/D1ChartSeriesWaterfall.vue'
 import _D1ChartSparkline from '../components/Ui/ChartSparkline/D1ChartSparkline.vue'
 import _D1ChartStackedSimple from '../components/Ui/ChartStackedSimple/D1ChartStackedSimple.vue'
 import _D1ChartTooltip from '../components/Ui/ChartTooltip/D1ChartTooltip.vue'
+import _D1ChartTreemapSimple from '../components/Ui/ChartTreemapSimple/D1ChartTreemapSimple.vue'
 import _D1Checkbox from '../components/Ui/Checkbox/D1Checkbox.vue'
 import _D1Chip from '../components/Ui/Chip/D1Chip.vue'
 import _D1ChipGroup from '../components/Ui/ChipGroup/D1ChipGroup.vue'
@@ -97,10 +106,12 @@ import _D1ImageZoom from '../components/Ui/ImageZoom/D1ImageZoom.vue'
 import _D1Input from '../components/Ui/Input/D1Input.vue'
 import _D1InputCode from '../components/Ui/InputCode/D1InputCode.vue'
 import _D1InputCodeItem from '../components/Ui/InputCodeItem/D1InputCodeItem.vue'
+import _D1InputCountry from '../components/Ui/InputCountry/D1InputCountry.vue'
 import _D1InputDate from '../components/Ui/InputDate/D1InputDate.vue'
 import _D1InputFileDropzone from '../components/Ui/InputFileDropzone/D1InputFileDropzone.vue'
 import _D1InputFileItem from '../components/Ui/InputFileItem/D1InputFileItem.vue'
 import _D1InputImage from '../components/Ui/InputImage/D1InputImage.vue'
+import _D1InputLanguage from '../components/Ui/InputLanguage/D1InputLanguage.vue'
 import _D1InputPhone from '../components/Ui/InputPhone/D1InputPhone.vue'
 import _D1InputPhoneDialCode from '../components/Ui/InputPhoneDialCode/D1InputPhoneDialCode.vue'
 import _D1InputSearch from '../components/Ui/InputSearch/D1InputSearch.vue'
@@ -226,16 +237,25 @@ declare module '@vue/runtime-core' {
     D1ChartBarSimple: typeof _D1ChartBarSimple
     D1ChartBulletSimple: typeof _D1ChartBulletSimple
     D1ChartFunnelSimple: typeof _D1ChartFunnelSimple
+    D1ChartGaugeSimple: typeof _D1ChartGaugeSimple
     D1ChartGrid: typeof _D1ChartGrid
     D1ChartLegend: typeof _D1ChartLegend
-    D1ChartPie: typeof _D1ChartPie
+    D1ChartPieSimple: typeof _D1ChartPieSimple
+    D1ChartRadarSimple: typeof _D1ChartRadarSimple
     D1ChartReferenceLine: typeof _D1ChartReferenceLine
     D1ChartSeriesBar: typeof _D1ChartSeriesBar
+    D1ChartSeriesBoxplot: typeof _D1ChartSeriesBoxplot
+    D1ChartSeriesCandlestick: typeof _D1ChartSeriesCandlestick
+    D1ChartSeriesHeatmap: typeof _D1ChartSeriesHeatmap
     D1ChartSeriesLine: typeof _D1ChartSeriesLine
+    D1ChartSeriesLollipop: typeof _D1ChartSeriesLollipop
+    D1ChartSeriesRange: typeof _D1ChartSeriesRange
     D1ChartSeriesScatter: typeof _D1ChartSeriesScatter
+    D1ChartSeriesWaterfall: typeof _D1ChartSeriesWaterfall
     D1ChartSparkline: typeof _D1ChartSparkline
     D1ChartStackedSimple: typeof _D1ChartStackedSimple
     D1ChartTooltip: typeof _D1ChartTooltip
+    D1ChartTreemapSimple: typeof _D1ChartTreemapSimple
     D1Checkbox: typeof _D1Checkbox
     D1Chip: typeof _D1Chip
     D1ChipGroup: typeof _D1ChipGroup
@@ -278,10 +298,12 @@ declare module '@vue/runtime-core' {
     D1Input: typeof _D1Input
     D1InputCode: typeof _D1InputCode
     D1InputCodeItem: typeof _D1InputCodeItem
+    D1InputCountry: typeof _D1InputCountry
     D1InputDate: typeof _D1InputDate
     D1InputFileDropzone: typeof _D1InputFileDropzone
     D1InputFileItem: typeof _D1InputFileItem
     D1InputImage: typeof _D1InputImage
+    D1InputLanguage: typeof _D1InputLanguage
     D1InputPhone: typeof _D1InputPhone
     D1InputPhoneDialCode: typeof _D1InputPhoneDialCode
     D1InputSearch: typeof _D1InputSearch

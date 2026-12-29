@@ -235,6 +235,31 @@ export class ChartSeriesBar extends DesignLogicAbstract<
   }
 
   /**
+   * Checks whether full-axis background tracks should be rendered behind bars.
+   *
+   * Проверяет, нужно ли отображать фоновые дорожки за столбцами.
+   * @returns true when tracks should render / true при включённой фоновой дорожке
+   */
+  isShowTrack(): boolean {
+    if (!this.props.showTrack) {
+      return false
+    }
+
+    return !this.props.overlaid || this.i('items').seriesPosition === 0
+  }
+
+  /**
+   * Returns palette CSS classes for an individual bar or label element.
+   *
+   * Возвращает CSS-классы палитры для отдельного столбца или подписи.
+   * @param palette optional palette name / необязательное название палитры
+   * @returns palette class map / карта классов палитры
+   */
+  getPaletteClasses(palette?: string): ConstrClassObject {
+    return ChartContextInclude.getPaletteClasses(this.naming.getDesign(), palette)
+  }
+
+  /**
    * Registers or updates this series definition inside the ancestor Chart context.
    *
    * Регистрирует или обновляет описание этой серии в родительском контексте Chart.

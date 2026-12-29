@@ -7,8 +7,9 @@ import {
 
 import type { WindowControlItem } from '../Window'
 import { Gallery } from './Gallery'
+import { GalleryFile } from './GalleryFile'
 
-import type { GallerySlide } from './basicTypes'
+import type { GalleryItem, GallerySlide } from './basicTypes'
 import {
   type GalleryPropsBasic
 } from './props'
@@ -83,12 +84,15 @@ export class GalleryDesign<
   readonly renderBody = (props: WindowControlItem): VNode => {
     return h(
       'div',
-      {
-        'key': 'body',
-        'class': this.classes?.value.body,
-        'data-gallery-body': true,
-        'onKeydown': this.item.i('control').onKeydown
-      },
+      mergeProps(
+        {
+          'key': 'body',
+          'class': this.classes?.value.body,
+          'data-gallery-body': true,
+          'onKeydown': this.item.i('control').onKeydown
+        },
+        this.item.i('interfaceState').getBinds()
+      ),
       [
         this.renderToolbar(props),
         ...this.item.i('carousel').render(
@@ -123,7 +127,7 @@ export class GalleryDesign<
 
     return this.item.i('collageBar').render(
       { body: () => [slot, ...thumbnails] },
-      { label, class: this.classes?.value.caption },
+      { label, 'class': this.classes?.value.caption, 'data-gallery-interface': 'bottom' },
       () => true
     )
   }
@@ -153,7 +157,8 @@ export class GalleryDesign<
    */
   readonly renderSlide = (slide: GallerySlide): VNode => {
     const zoom = this.item.i('zoom')
-    const image = slide.near
+    const file = GalleryFile.is(slide.item)
+    const image = slide.near && !file
       ? this.item.i('imageZoom').render(
           undefined,
           {
@@ -170,7 +175,22 @@ export class GalleryDesign<
     return h(
       'div',
       mergeProps(this.item.getSlideBinds(slide), { class: this.classes?.value.slide }),
-      image
+      file ? [this.renderFile(slide.item)] : image
+    )
+  }
+
+  /**
+   * Renders the icon of a file in the middle of its slide.
+   *
+   * Рендерит иконку файла в середине его слайда.
+   * @param item gallery item / элемент галереи
+   * @returns file VNode / VNode файла
+   */
+  readonly renderFile = (item: GalleryItem): VNode => {
+    return h(
+      'div',
+      mergeProps(this.item.getFileBinds(item), { key: 'file', class: this.classes?.value.file }),
+      this.components?.render('icon', { icon: GalleryFile.getIcon(item) }, undefined, 'file') ?? []
     )
   }
 
@@ -193,13 +213,25 @@ export class GalleryDesign<
       )
     }
 
+    const current = this.item.getItem()
+    const download = GalleryFile.getDownload(current)
+      ?? (this.props.showDownload ? current?.image : undefined)
+
+    if (download) {
+      actions.push(...this.renderButton('download', navigation.getDownloadBinds(download)))
+    }
+
+    if (this.props.showHideButton !== false) {
+      actions.push(...this.renderButton('hide', navigation.getHideBinds()))
+    }
+
     actions.push(
       ...this.renderButton('close', navigation.getCloseBinds(props.classesWindow.close))
     )
 
     return h(
       'div',
-      { key: 'toolbar', class: this.classes?.value.toolbar },
+      { 'key': 'toolbar', 'class': this.classes?.value.toolbar, 'data-gallery-interface': 'top' },
       [
         h(
           'div',
@@ -248,12 +280,15 @@ export class GalleryDesign<
         toolbar: this.naming.getSubClass('toolbar'),
         counter: this.naming.getSubClass('counter'),
         actions: this.naming.getSubClass('actions'),
+        download: this.naming.getSubClass('download'),
         zoomOut: this.naming.getSubClass('zoomOut'),
         zoomReset: this.naming.getSubClass('zoomReset'),
         zoomIn: this.naming.getSubClass('zoomIn'),
+        hide: this.naming.getSubClass('hide'),
         close: this.naming.getSubClass('close'),
         carousel: this.naming.getSubClass('carousel'),
         slide: this.naming.getSubClass('slide'),
+        file: this.naming.getSubClass('file'),
         imageZoom: this.naming.getSubClass('imageZoom'),
         caption: this.naming.getSubClass('caption'),
         galleryThumbnails: this.naming.getSubClass('galleryThumbnails')
@@ -306,7 +341,7 @@ export class GalleryDesign<
    * @returns button VNodes / VNode кнопки
    */
   readonly renderButton = (
-    name: 'zoomOut' | 'zoomReset' | 'zoomIn' | 'close',
+    name: 'zoomOut' | 'zoomReset' | 'zoomIn' | 'download' | 'hide' | 'close',
     binds: Record<string, unknown>
   ): VNode[] => {
     return this.components?.render(

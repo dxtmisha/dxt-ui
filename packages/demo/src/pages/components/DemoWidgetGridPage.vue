@@ -9,6 +9,8 @@ import type {
 } from '@dxtmisha/constructor/WidgetGrid'
 import { useDemoEvent } from '../../composables/useDemoEvent'
 import DemoFlex from '../../components/DemoFlex.vue'
+import DemoWidgetGridMatrixSection from '../../components/Widget/DemoWidgetGridMatrixSection.vue'
+import DemoWidgetGridPlaygroundSection from '../../components/Widget/DemoWidgetGridPlaygroundSection.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const toOrderList = (): WidgetGridItem[] => [
@@ -210,7 +212,7 @@ const resetManual = (): void => {
             <template #item="{ item }">
               <D1Surface style="height: 100%">
                 <DemoFlex>
-                  <span data-demo-grip><D1Icon icon="drag_indicator"/></span>
+                  <span data-demo-grip style="cursor: grab"><D1Icon icon="drag_indicator"/></span>
                   {{ item.label }}
                   <D1Button :label="`pressed ${pressCount}`" size="sm" secondary @click="pressCount++"/>
                 </DemoFlex>
@@ -219,6 +221,9 @@ const resetManual = (): void => {
           </D1WidgetGrid>
         </D1Group>
       </div>
+
+      <DemoWidgetGridPlaygroundSection/>
+      <DemoWidgetGridMatrixSection/>
     </D1Section>
   </D1Page>
 </template>

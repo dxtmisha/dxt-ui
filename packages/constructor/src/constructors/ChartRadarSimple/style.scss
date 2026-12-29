@@ -1,0 +1,186 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartRadarSimple {
+  position: relative;
+  @include ui.flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: ui.v('??gap');
+
+  &__visual {
+    position: relative;
+    flex-shrink: 0;
+    @include ui.squared(ui.v('??chartSize', 260px));
+  }
+
+  &__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  &__grid,
+  &__spoke {
+    fill: none;
+    stroke-width: 1px;
+
+    @include ui.mediaForcedColors {
+      stroke: GrayText;
+    }
+  }
+
+  &__axisLabel {
+    @include ui.textSelectNone;
+
+    @include ui.mediaForcedColors {
+      fill: CanvasText;
+    }
+  }
+
+  &__series {
+    cursor: pointer;
+    opacity: ui.v('??sys.opacity', 1);
+    transition-property: opacity;
+    transition-duration: ui.v('d.sys.transitionDuration.sm');
+    transition-timing-function: ui.v('d.sys.transitionFunction.standard');
+    outline-style: none;
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    &:focus-visible {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: 2px;
+    }
+
+    &--muted {
+      opacity: calc(#{ui.v('??sys.opacity', 1)} * 0.32);
+    }
+  }
+
+  &__area {
+    stroke: none;
+
+    @include ui.mediaForcedColors {
+      fill: Highlight;
+      fill-opacity: 0.2;
+    }
+  }
+
+  &__stroke {
+    fill: none;
+    stroke-width: 2px;
+    stroke-linejoin: round;
+
+    @include ui.mediaForcedColors {
+      stroke: Highlight;
+    }
+  }
+
+  &__point {
+    stroke-width: 1.5px;
+
+    @include ui.mediaForcedColors {
+      fill: Highlight;
+      stroke: Canvas;
+    }
+  }
+
+  &__legend {
+    @include ui.flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    gap: ui.v('??legendGap');
+  }
+
+  &__legendItem {
+    @include ui.flexInlineX;
+    align-items: center;
+    gap: ui.v('??itemGap');
+    border-width: 0;
+    border-style: none;
+    @include ui.backgroundColor(transparent);
+    cursor: pointer;
+    transition-property: opacity;
+    transition-duration: ui.v('d.sys.transitionDuration.sm');
+    transition-timing-function: ui.v('d.sys.transitionFunction.standard');
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    &--muted {
+      opacity: 0.45;
+    }
+
+    &:focus-visible {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: 2px;
+    }
+  }
+
+  &__legendMarker {
+    flex-shrink: 0;
+    @include ui.circle(ui.v('??markerSize', 10px));
+    opacity: ui.v('??sys.opacity', 1);
+    @include ui.forcedColorsFill(Highlight);
+  }
+
+  &__legendLabel {
+    white-space: nowrap;
+  }
+
+  &__empty {
+    position: relative;
+    @include ui.flexCenter;
+    @include ui.squared(ui.v('??chartSize', 220px));
+    margin-inline: auto;
+  }
+
+  &__emptyWeb {
+    @include ui.circle(78%);
+    pointer-events: none;
+
+    @include ui.mediaForcedColors {
+      border-color: GrayText;
+    }
+  }
+
+  &__emptyLabel {
+    position: absolute;
+    z-index: 2;
+    max-width: 100%;
+    @include ui.truncate;
+    @include ui.textSelectNone;
+    @include ui.forcedColorsSurface;
+  }
+
+  &--areaStyle--none {
+    .#{ui.n('??__area')} {
+      display: none;
+    }
+  }
+
+  &--legendPosition {
+    &--right {
+      flex-direction: ui.v('??layoutDirection', row);
+
+      .#{ui.n('??__legend')} {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    &--bottom {
+      flex-direction: column;
+    }
+  }
+}

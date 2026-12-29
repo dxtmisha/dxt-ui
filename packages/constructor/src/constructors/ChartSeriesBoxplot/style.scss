@@ -1,0 +1,59 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartSeriesBoxplot {
+  @include ui.absolute;
+  pointer-events: none;
+
+  &__svg {
+    @include ui.absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  &__item {
+    transition-property: opacity;
+    transition-duration: ui.v('d.sys.transitionDuration.sm');
+    transition-timing-function: ui.v('d.sys.transitionFunction.standard');
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    &--focus {
+      .#{ui.n('??__box')} {
+        stroke-width: 2.25px;
+      }
+    }
+  }
+
+  &__whisker,
+  &__cap,
+  &__median {
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+
+    @include ui.mediaForcedColors {
+      stroke: CanvasText;
+    }
+  }
+
+  &__box {
+    vector-effect: non-scaling-stroke;
+
+    @include ui.mediaForcedColors {
+      fill: Highlight;
+      fill-opacity: 0.25;
+      stroke: CanvasText;
+    }
+  }
+
+  &__outlier {
+    vector-effect: non-scaling-stroke;
+
+    @include ui.mediaForcedColors {
+      fill: Highlight;
+      stroke: CanvasText;
+    }
+  }
+}

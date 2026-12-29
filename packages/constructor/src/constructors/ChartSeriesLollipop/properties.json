@@ -1,0 +1,19 @@
+{
+  "labelOffset": { "_type": "var" },
+  "strokeWidth": { "_type": "var" },
+  "focusScale": { "_type": "var" },
+  "#svg": {},
+  "#stem": {},
+  "#points": {},
+  "#point": {},
+  "#marker": {},
+  "#labels": {},
+  "#label": {},
+  "~pointStyle": {
+    "filled": {},
+    "tinted": {},
+    "outlined": {},
+    "_default": "filled"
+  },
+  "~coloredLabel": {}
+}

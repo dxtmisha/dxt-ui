@@ -50,6 +50,36 @@ const brokenList = [
   { image: toDemoGallery(1)[0]!.image }
 ]
 
+/** PNG images of an external source, only the items with `download` get the button / PNG-изображения из внешнего источника, кнопка есть только у элементов с `download` */
+const pngList = [
+  {
+    image: 'https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png',
+    alt: 'Transparent dice',
+    caption: 'Transparent PNG, the file of this site is downloaded',
+    download: '/image-demo.pdf'
+  },
+  {
+    image: 'https://upload.wikimedia.org/wikipedia/commons/6/6a/PNG_Test.png',
+    alt: 'PNG test pattern',
+    caption: 'A file of another site opens in a new tab',
+    download: 'https://upload.wikimedia.org/wikipedia/commons/6/6a/PNG_Test.png'
+  },
+  {
+    image: 'https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png',
+    alt: 'Dice without a file',
+    caption: 'No download property, no button'
+  }
+]
+
+/** Files of the demo site mixed with an image / Файлы демо-сайта вперемешку с изображением */
+const fileList = [
+  { image: '/image-demo.pdf', alt: 'PDF document', caption: 'PDF' },
+  { image: '/demo-notes.txt', alt: 'Text notes', caption: 'Text file' },
+  { image: '/demo-table.csv', alt: 'Table', caption: 'Table' },
+  { image: '/demo-archive.zip', alt: 'Archive', caption: 'Archive' },
+  { image: toDemoGallery(1)[0]!.image, alt: 'Photo among files', caption: 'A photo has no button without download' }
+]
+
 const rtl = ref(false)
 
 const toggleDirection = (): void => {
@@ -113,7 +143,7 @@ onUnmounted(() => {
         </D1Gallery>
       </D1Group>
 
-      <D1Group label="Minimal: no thumbnails, counter, arrows or zoom buttons">
+      <D1Group label="Minimal: no thumbnails, counter, arrows or zooming">
         <D1Gallery :list="list" :show-thumbnails="false" :show-counter="false" :show-arrows="false" :show-zoom-controls="false">
           <template #control="{ openAt }">
             <D1Button label="Open minimal" secondary data-testid="demo-gallery-minimal" @click="openAt(1)"/>
@@ -218,6 +248,38 @@ onUnmounted(() => {
         >
           <template #control="{ openAt }">
             <D1Button label="Open custom texts" secondary data-testid="demo-gallery-texts" @click="openAt(1)"/>
+          </template>
+        </D1Gallery>
+      </D1Group>
+
+      <D1Group label="PNG images and the download button (item.download)">
+        <D1Gallery :list="pngList">
+          <template #control="{ openAt }">
+            <D1Button label="Open PNG" data-testid="demo-gallery-png" @click="openAt(1)"/>
+          </template>
+        </D1Gallery>
+      </D1Group>
+
+      <D1Group label="PDF and other files: icon in the middle and automatic download button">
+        <D1Gallery :list="fileList">
+          <template #control="{ openAt }">
+            <D1Button label="Open files" data-testid="demo-gallery-files" @click="openAt(1)"/>
+          </template>
+        </D1Gallery>
+      </D1Group>
+
+      <D1Group label="Interface hides after 1.5 s without actions, the download button is always shown">
+        <D1Gallery :list="list" :hide-delay="1500" show-download>
+          <template #control="{ openAt }">
+            <D1Button label="Open auto hide" data-testid="demo-gallery-hide" @click="openAt(1)"/>
+          </template>
+        </D1Gallery>
+      </D1Group>
+
+      <D1Group label="No auto hide and no hide button">
+        <D1Gallery :list="list" :hide-delay="0" :show-hide-button="false">
+          <template #control="{ openAt }">
+            <D1Button label="Open static" secondary data-testid="demo-gallery-static" @click="openAt(1)"/>
           </template>
         </D1Gallery>
       </D1Group>

@@ -17,10 +17,29 @@ export type ChartLineCurve = 'smooth' | 'linear' | 'step' | 'stepBefore' | 'step
 export type ChartLineStyle = 'solid' | 'dashed' | 'dotted'
 
 /** Supported chart series types / Поддерживаемые типы серий графика */
-export type ChartSeriesType = 'bar' | 'line' | 'reference' | 'scatter'
+export type ChartSeriesType
+  = 'bar'
+    | 'boxplot'
+    | 'candlestick'
+    | 'heatmap'
+    | 'line'
+    | 'lollipop'
+    | 'range'
+    | 'reference'
+    | 'scatter'
+    | 'waterfall'
 
 /** Area fill style for line chart series / Стиль заливки области линейной серии графика */
 export type ChartAreaStyle = 'none' | 'gradient' | 'soft' | 'tinted' | 'filled'
+
+/** Area fill style for range band chart series / Стиль заливки полосы диапазона графика */
+export type ChartRangeAreaStyle = 'tinted' | 'soft' | 'gradient' | 'filled'
+
+/** Visual style for candlestick chart series / Визуальный стиль японских свечей графика */
+export type ChartCandlestickStyle = 'filled' | 'hollow'
+
+/** Visual style for boxplot chart series / Визуальный стиль диаграммы размаха (boxplot) */
+export type ChartBoxplotStyle = 'tinted' | 'filled' | 'outlined'
 
 /** Stroke width presets for line chart series / Пресеты толщины линии для линейной серии графика */
 export type ChartLineSize = 'sm' | 'md' | 'lg' | 'xl'
@@ -28,7 +47,7 @@ export type ChartLineSize = 'sm' | 'md' | 'lg' | 'xl'
 /** Fill style for bar chart series / Стиль заливки столбчатой серии графика */
 export type ChartBarStyle = 'filled' | 'tinted' | 'gradient'
 
-/** Marker fill style for scatter chart series / Стиль заливки маркеров точечной серии графика */
+/** Marker fill style for scatter and lollipop chart series / Стиль заливки маркеров точечной и lollipop серий графика */
 export type ChartScatterPointStyle = 'filled' | 'tinted' | 'outlined'
 
 /** Marker geometric shape for scatter chart series / Геометрическая форма маркеров точечной серии графика */
@@ -41,12 +60,38 @@ export type ChartValue = number | readonly [number, number]
 export type ChartDataPoint = {
   /** Custom display label for the data point / Пользовательская подпись для точки данных */
   label?: string | number | null
-  /** X-axis value or range tuple / Значение или диапазон по оси X */
-  x: ChartValue
-  /** Y-axis value or range tuple / Значение или диапазон по оси Y */
-  y: ChartValue
-  /** Optional relative bubble size weight (used by ChartSeriesScatter) / Необязательный вес размера пузырька (используется ChartSeriesScatter) */
+  /** X-axis value, range tuple, or null gap / Значение, диапазон или пропуск (null) по оси X */
+  x: ChartValue | null
+  /** Y-axis value, range tuple, or null gap (optional for OHLC/boxplot/waterfall total) / Значение, диапазон или пропуск (null) по оси Y */
+  y?: ChartValue | null
+  /** Optional relative bubble size weight (used by ChartSeriesScatter) / Необязательный вес размера пузырька (ChartSeriesScatter) */
   size?: number
+  /** Optional intensity value (used by ChartSeriesHeatmap) / Необязательное значение интенсивности (ChartSeriesHeatmap) */
+  value?: number
+  /** Opening price/value (used by ChartSeriesCandlestick) / Значение открытия (ChartSeriesCandlestick) */
+  open?: number
+  /** Highest price/value (used by ChartSeriesCandlestick) / Максимальное значение (ChartSeriesCandlestick) */
+  high?: number
+  /** Lowest price/value (used by ChartSeriesCandlestick) / Минимальное значение (ChartSeriesCandlestick) */
+  low?: number
+  /** Closing price/value (used by ChartSeriesCandlestick) / Значение закрытия (ChartSeriesCandlestick) */
+  close?: number
+  /** Lower whisker minimum (used by ChartSeriesBoxplot) / Минимум нижнего уса (ChartSeriesBoxplot) */
+  min?: number
+  /** First quartile 25th percentile (used by ChartSeriesBoxplot) / Первый квартиль Q1 (ChartSeriesBoxplot) */
+  q1?: number
+  /** Median 50th percentile (used by ChartSeriesBoxplot) / Медиана (ChartSeriesBoxplot) */
+  median?: number
+  /** Third quartile 75th percentile (used by ChartSeriesBoxplot) / Третий квартиль Q3 (ChartSeriesBoxplot) */
+  q3?: number
+  /** Upper whisker maximum (used by ChartSeriesBoxplot) / Максимум верхнего уса (ChartSeriesBoxplot) */
+  max?: number
+  /** Optional outlier points beyond whiskers (used by ChartSeriesBoxplot) / Необязательные выбросы за пределами усов (ChartSeriesBoxplot) */
+  outliers?: readonly number[]
+  /** Marks a subtotal or final total bar anchored at baseline 0 (used by ChartSeriesWaterfall) / Помечает итоговый столбец от нуля (ChartSeriesWaterfall) */
+  isTotal?: boolean
+  /** Optional individual point/bar palette override / Необязательная индивидуальная палитра точки или столбца */
+  palette?: string
   /** Explicit visibility flag for the point label / Явный флаг видимости подписи точки */
   showLabel?: boolean
 }
@@ -139,6 +184,8 @@ export type ChartCoordinateInput = Partial<ChartDataPoint>
 
 /** Transformed chart coordinate item containing raw values, SVG units, percentages, and labels / Преобразованная точка координат с исходными значениями, единицами SVG, процентами и подписями */
 export type ChartCoordinateItem<T extends ChartCoordinateInput = ChartCoordinateInput> = T & {
+  /** Whether the point represents a missing/null data gap / Является ли точка пропуском (null) данных */
+  isNull: boolean
   /** Whether the primary axis value is a range / Является ли значение по основной оси диапазоном */
   isMinMax: boolean
   /** Whether the primary axis maximum value is negative / Является ли максимальное значение по основной оси отрицательным */

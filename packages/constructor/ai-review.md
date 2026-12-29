@@ -928,3 +928,14 @@ src/constructors/Gallery/GallerySelected.ts
 src/constructors/Gallery/GallerySwipe.ts
 src/constructors/Gallery/GalleryZoom.ts
 src/constructors/Gallery
+src/constructors/Gallery/GalleryFile.ts
+src/constructors/InputCountry/InputCountryItem.ts
+src/constructors/InputCountry/InputCountry.ts
+src/constructors/InputCountry/InputCountryDesign.tsx
+src/constructors/InputCountry/InputCountryInclude.ts
+src/constructors/InputCountry
+src/constructors/InputLanguage/InputLanguage.ts
+src/constructors/InputLanguage/InputLanguageDesign.tsx
+src/constructors/InputLanguage/InputLanguageInclude.ts
+src/constructors/InputLanguage
+src/constructors/Gallery/GalleryInterface.ts

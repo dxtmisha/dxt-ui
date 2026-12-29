@@ -72,6 +72,29 @@
     }
   }
 
+  &__empty {
+    @include ui.absolute(0);
+    z-index: 6;
+    @include ui.flexCenter;
+    padding-inline: 8%;
+    pointer-events: none;
+  }
+
+  &__emptyLine {
+    display: block;
+    width: 100%;
+    height: 0;
+  }
+
+  &__emptyLabel {
+    position: absolute;
+    z-index: 2;
+    max-width: 100%;
+    @include ui.truncate;
+    @include ui.textSelectNone;
+    @include ui.forcedColorsSurface;
+  }
+
   &__legend {
     grid-area: legend;
     pointer-events: auto;

@@ -1,0 +1,63 @@
+{
+  "main": "{d.chartSeriesWaterfall}",
+  "maxSize": "{ref.spacing.8}",
+  "borderRadius": "{sys.rounded.sm}",
+  "labelOffset": "{sys.spacing.x}",
+  "gradientStartOpacity": "{sys.opacity.primary.high}",
+  "gradientEndOpacity": "{sys.opacity.border}",
+  "#connector": {
+    "stroke": "{sys.palette.outline}",
+    "stroke-opacity": "{sys.opacity.border}"
+  },
+  "#bar": {
+    "palette-fill": "{sys.palette.primary}",
+    "fill-opacity": "{sys.opacity.primary.high}",
+    "&--positive": {
+      "fill": "{sys.palette.success}",
+      "fill-opacity": "{sys.opacity.primary.high}"
+    },
+    "&--negative": {
+      "fill": "{sys.palette.error}",
+      "fill-opacity": "{sys.opacity.primary.high}"
+    },
+    "&--total": {
+      "palette-fill": "{sys.palette.primary}",
+      "fill-opacity": "{sys.opacity.primary.high}"
+    },
+    "&--focus": {
+      "fill-opacity": "1"
+    }
+  },
+  "#label": {
+    "link|font": "{font.labelSmall}",
+    "padding-x": "{sys.spacing.x}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "border-radius": "{sys.rounded.sm}"
+  },
+  "~barStyle": {
+    "~tinted": {
+      "#bar": {
+        "fill-opacity": "{sys.opacity.scrim}",
+        "&--positive": {
+          "fill-opacity": "{sys.opacity.scrim}"
+        },
+        "&--negative": {
+          "fill-opacity": "{sys.opacity.scrim}"
+        },
+        "&--total": {
+          "fill-opacity": "{sys.opacity.scrim}"
+        }
+      }
+    }
+  },
+  "~coloredLabel": {
+    "#label": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "@@palette": "{palette}"
+}

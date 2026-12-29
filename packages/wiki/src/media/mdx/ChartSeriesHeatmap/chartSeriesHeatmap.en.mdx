@@ -1,0 +1,34 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartSeriesHeatmap` component renders a two-dimensional intensity matrix of cells mapped across X and Y coordinates, scaling cell fill opacity proportionally to each point's `value` (or `size`).
+
+**Key features:**
+
+- **Intensity Shading:** Maps numeric values smoothly between `minOpacity` and `maxOpacity`
+- **Cell Geometry:** Configurable `cellGap` and `cellRadius` for crisp matrix grids
+- **Labels & Focus:** Centered value labels with `labelVisibility`, `coloredLabel`, and per-cell `palette` support
+
+**Common use cases:**
+
+- Activity heatmaps by day of week and hour
+- Cohort retention and correlation matrices
+
+<Source
+    code={`
+<template>
+  <ChartSeriesHeatmap
+    :width="320"
+    :height="180"
+    :data="[
+      { x: 0, y: 0, value: 12 },
+      { x: 1, y: 0, value: 48 },
+      { x: 0, y: 1, value: 75 },
+      { x: 1, y: 1, value: 96 }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSeriesHeatmap visualizes 2D matrix density cleanly within the Chart coordinate and tooltip system.

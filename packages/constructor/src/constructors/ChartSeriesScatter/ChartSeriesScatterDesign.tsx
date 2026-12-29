@@ -104,6 +104,40 @@ export class ChartSeriesScatterDesign<
   }
 
   /**
+   * Renders the optional OLS linear regression trend line overlay.
+   *
+   * Рендерит опциональную линию линейного тренда (МНК).
+   * @returns trend line SVG VNode array / массив VNode линии тренда
+   */
+  readonly renderTrendLine = (): VNode[] => {
+    const trend = this.item.i('points').trendLine.value
+
+    if (!trend) {
+      return []
+    }
+
+    return [
+      h(
+        'svg',
+        {
+          'class': this.classes?.value.trendSvg,
+          'aria-hidden': 'true',
+          'focusable': 'false'
+        },
+        [
+          h('line', {
+            class: this.classes?.value.trendLine,
+            x1: trend.x1,
+            y1: trend.y1,
+            x2: trend.x2,
+            y2: trend.y2
+          })
+        ]
+      )
+    ]
+  }
+
+  /**
    * Renders positioned scatter or bubble point markers.
    *
    * Рендерит позиционированные маркеры точечного или пузырькового графика.
@@ -136,7 +170,8 @@ export class ChartSeriesScatterDesign<
             key: point.key,
             class: [
               pointClass,
-              point.isFocus ? focusClass : undefined
+              point.isFocus ? focusClass : undefined,
+              this.item.getPaletteClasses(point.palette)
             ],
             style: {
               [styleX]: point.percentX,
@@ -185,7 +220,10 @@ export class ChartSeriesScatterDesign<
           'span',
           {
             'key': entry.key,
-            'class': labelClass,
+            'class': [
+              labelClass,
+              this.item.getPaletteClasses(entry.palette)
+            ],
             'data-priority': entry.priority ? 'true' : undefined,
             'style': {
               [styleX]: entry.percentX,
@@ -219,6 +257,8 @@ export class ChartSeriesScatterDesign<
       main: this.item.classes,
       ...{
         // :classes [!] System label / Системная метка
+        trendSvg: this.naming.getSubClass('trendSvg'),
+        trendLine: this.naming.getSubClass('trendLine'),
         points: this.naming.getSubClass('points'),
         point: this.naming.getSubClass('point'),
         marker: this.naming.getSubClass('marker'),
@@ -258,6 +298,7 @@ export class ChartSeriesScatterDesign<
         }
       ),
       [
+        ...this.renderTrendLine(),
         ...this.renderPoints(),
         ...this.renderLabels()
       ]

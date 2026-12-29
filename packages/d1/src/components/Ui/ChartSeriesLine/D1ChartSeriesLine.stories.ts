@@ -350,7 +350,7 @@ export const ChartSeriesLineEmptyState: Story = {
   play: async ({ canvasElement }) => {
     const empty = canvasElement.querySelector('[data-testid="line-empty"]')
     await expect(empty).toHaveClass('d1-chartSeriesLine--empty')
-    await expect(empty?.querySelectorAll('rect.d1-chartSeriesLine__empty').length).toBe(2)
+    await expect(empty?.querySelectorAll('line.d1-chartSeriesLine__empty').length).toBe(1)
   }
 }
 export const ChartSeriesLineTestDirectionAndGradient: Story = {

@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartSeriesLollipop` component renders stem-and-dot lollipop charts for scalar values and two-endpoint dumbbell charts for `[min, max]` comparison ranges.
+
+**Key features:**
+
+- **Lollipop & Dumbbell Modes:** Draws a stem from baseline to a single dot for numbers, or connects two dots for `[min, max]` tuples
+- **Marker Styles:** Supports `filled`, `tinted`, and `outlined` endpoint markers with configurable `pointSize` and `stemWidth`
+- **Orientation:** Supports vertical (`direction="x"`) and horizontal (`direction="y"`) layouts
+
+**Common use cases:**
+
+- Before-and-after range comparisons (dumbbell / slope deltas)
+- Low-noise categorical rankings with many items
+
+<Source
+    code={`
+<template>
+  <ChartSeriesLollipop
+    :width="320"
+    :height="180"
+    :data="[
+      { x: 0, y: [25, 65] },
+      { x: 1, y: [40, 85] },
+      { x: 2, y: [20, 55] }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSeriesLollipop combines clean stem-and-dot rankings with before/after dumbbell comparisons.

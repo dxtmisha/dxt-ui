@@ -61,9 +61,11 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="ChartBarSimple" name="component-chart-bar-simple"/>
         <DemoLink label="ChartBulletSimple" name="component-chart-bullet-simple"/>
         <DemoLink label="ChartFunnelSimple" name="component-chart-funnel-simple"/>
+        <DemoLink label="ChartGaugeSimple" name="component-chart-gauge-simple"/>
         <DemoLink label="ChartGrid" name="component-chart-grid"/>
         <DemoLink label="ChartLegend" name="component-chart-legend"/>
-        <DemoLink label="ChartPie" name="component-chart-pie"/>
+        <DemoLink label="ChartPieSimple" name="component-chart-pie-simple"/>
+        <DemoLink label="ChartRadarSimple" name="component-chart-radar-simple"/>
         <DemoLink label="ChartReferenceLine" name="component-chart-reference-line"/>
         <DemoLink label="ChartSeriesBar" name="component-chart-series-bar"/>
         <DemoLink label="ChartSeriesLine" name="component-chart-series-line"/>
@@ -71,6 +73,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="ChartSparkline" name="component-chart-sparkline"/>
         <DemoLink label="ChartStackedSimple" name="component-chart-stacked-simple"/>
         <DemoLink label="ChartTooltip" name="component-chart-tooltip"/>
+        <DemoLink label="ChartTreemapSimple" name="component-chart-treemap-simple"/>
         <DemoLink label="Checkbox" name="component-checkbox"/>
         <DemoLink label="Chip" name="component-chip"/>
         <DemoLink label="ChipGroup" name="component-chip-group"/>
@@ -114,11 +117,13 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Input" name="component-input"/>
         <DemoLink label="InputCode" name="component-input-code"/>
         <DemoLink label="InputCodeItem" name="component-input-code-item"/>
+        <DemoLink label="InputCountry" name="component-input-country"/>
         <DemoLink label="InputDate" name="component-input-date"/>
         <DemoLink label="InputTime" name="component-input-time"/>
         <DemoLink label="InputFileDropzone" name="component-input-file-dropzone"/>
         <DemoLink label="InputFileItem" name="component-input-file-item"/>
         <DemoLink label="InputImage" name="component-input-image"/>
+        <DemoLink label="InputLanguage" name="component-input-language"/>
         <DemoLink label="InputPhone" name="component-input-phone"/>
         <DemoLink label="InputPhoneDialCode" name="component-input-phone-dial-code"/>
         <DemoLink label="InputSearch" name="component-input-search"/>

@@ -14,6 +14,7 @@ export const propsValues = {
 type PropsToken = {
   // :type [!] System label / Системная метка
   badgesDirection?: 'vertical' | 'horizontal'
+  inheritRounded?: boolean
   // :type [!] System label / Системная метка
 }
 

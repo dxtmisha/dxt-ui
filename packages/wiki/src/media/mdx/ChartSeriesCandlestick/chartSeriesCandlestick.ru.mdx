@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `ChartSeriesCandlestick` отображает финансовые японские свечи OHLC (Open-High-Low-Close) с фитилями (`low`–`high`), телами (`open`–`close`) и автоматической раскраской роста, падения и нейтрального значения (доджи).
+
+**Основные возможности:**
+
+- **Геометрия OHLC:** Фитиль от `low` до `high` и скруглённое тело свечи между `open` и `close`
+- **Стили свечей:** Поддержка заполненных (`filled`) и классических полых растущих свечей (`hollow`)
+- **Семантические цвета:** Автоматическое выделение роста (`close > open`), падения (`close < open`) и нейтрального тренда с опциональными `palettePositive` / `paletteNegative`
+
+**Типовые сценарии использования:**
+
+- Графики акций, валютных пар и криптовалют
+- Финансовые и биржевые дашборды
+
+<Source
+    code={`
+<template>
+  <ChartSeriesCandlestick
+    :width="320"
+    :height="180"
+    :data="[
+      { x: 0, open: 100, high: 120, low: 95, close: 115 },
+      { x: 1, open: 115, high: 118, low: 98, close: 102 },
+      { x: 2, open: 102, high: 126, low: 100, close: 124 }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSeriesCandlestick добавляет полноценную визуализацию финансовых свечей OHLC в систему графиков Chart.

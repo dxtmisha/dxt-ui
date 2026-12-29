@@ -58,8 +58,13 @@ export class ChartSeriesBarItems {
     const isOverlaid = Boolean(this.props.overlaid) && peerSeriesCount > 1
     const isStacked = context.isStacked()
     const activeFocusIndex = this.focusIndex
+    const result: ChartSeriesBarList = []
 
-    return list.map((point, index) => {
+    list.forEach((point, index) => {
+      if (point.isNull) {
+        return
+      }
+
       const bar = this.createBasicBar(
         point,
         zeroCoordinate,
@@ -77,8 +82,10 @@ export class ChartSeriesBarItems {
         }
       }
 
-      return bar
+      result.push(bar)
     })
+
+    return result
   })
 
   /**
@@ -129,6 +136,7 @@ export class ChartSeriesBarItems {
     const uniqueValues = Array.from(
       new Set(
         this.points.value
+          .filter(point => !point.isNull)
           .map(point => (isAxisX ? point.pointX : point.pointY))
           .filter(value => Number.isFinite(value))
       )

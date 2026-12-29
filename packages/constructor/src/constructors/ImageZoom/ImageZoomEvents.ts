@@ -335,9 +335,14 @@ export class ImageZoomEvents extends DesignLifecycleAbstract implements ResizeOb
    * @returns true if the element is interactive / true, если элемент интерактивный
    */
   protected isInteractive(target: EventTarget | null): boolean {
-    return target instanceof Element
-      && target !== this.viewport.value
-      && Boolean(target.closest(INTERACTIVE_SELECTOR))
+    if (!(target instanceof Element) || target === this.viewport.value) {
+      return false
+    }
+
+    // A link or a button around the whole component must not turn the gestures off
+    const element = target.closest(INTERACTIVE_SELECTOR)
+
+    return Boolean(element && this.viewport.value?.contains(element))
   }
 
   /**

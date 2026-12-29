@@ -345,7 +345,7 @@ await expect(none?.querySelectorAll('[data-chart-label="true"]').length).toBe(0)
       play: `
 const empty = canvasElement.querySelector('[data-testid="line-empty"]')
 await expect(empty).toHaveClass('design-component--empty')
-await expect(empty?.querySelectorAll('rect.design-component__empty').length).toBe(2)
+await expect(empty?.querySelectorAll('line.design-component__empty').length).toBe(1)
       `
     },
 

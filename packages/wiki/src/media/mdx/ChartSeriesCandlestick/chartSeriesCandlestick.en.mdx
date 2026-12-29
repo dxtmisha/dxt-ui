@@ -1,0 +1,33 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartSeriesCandlestick` component renders financial OHLC (Open-High-Low-Close) Japanese candlesticks with high/low wicks, open/close bodies, and automatic bullish, bearish, and neutral (doji) styling.
+
+**Key features:**
+
+- **OHLC Geometry:** Draws wicks spanning `low`–`high` and rounded bodies spanning `open`–`close`
+- **Filled & Hollow Styles:** Supports solid filled candles and classic hollow bullish candles (`candleStyle="hollow"`)
+- **Semantic Palettes:** Automatically highlights bullish (`close > open`), bearish (`close < open`), and neutral (`close === open`) candles with optional `palettePositive` / `paletteNegative` overrides
+
+**Common use cases:**
+
+- Stock, FX, and cryptocurrency price charts
+- Commodity and intraday market movement tracking
+
+<Source
+    code={`
+<template>
+  <ChartSeriesCandlestick
+    :width="320"
+    :height="180"
+    :data="[
+      { x: 0, open: 100, high: 120, low: 95, close: 115 },
+      { x: 1, open: 115, high: 118, low: 98, close: 102 },
+      { x: 2, open: 102, high: 126, low: 100, close: 124 }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSeriesCandlestick brings financial OHLC candlestick visualization directly into the Chart coordinate engine.

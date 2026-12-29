@@ -1,0 +1,98 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartSeriesWaterfall;
+
+@include ui.initDesignBasic('d1.chartSeriesWaterfall') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartSeriesWaterfall.mixinChartSeriesWaterfall;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartSeriesWaterfall-maxSize: var(--d1-ref-spacing-8);
+    --d1-chartSeriesWaterfall-borderRadius: var(--d1-sys-rounded-sm);
+    --d1-chartSeriesWaterfall-labelOffset: var(--d1-sys-spacing-x);
+    --d1-chartSeriesWaterfall-gradientStartOpacity: var(--d1-sys-opacity-primary-high);
+    --d1-chartSeriesWaterfall-gradientEndOpacity: var(--d1-sys-opacity-border);
+    
+    &__bar {
+      @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+      
+      &--positive {
+        @include ui.fill(#{var(--d1-sys-palette-success)});
+        @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
+      }
+      
+      &--negative {
+        @include ui.fill(#{var(--d1-sys-palette-error)});
+        @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
+      }
+      
+      &--total {
+        @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
+        @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+      }
+      
+      &--focus {
+        @include ui.fillOpacity(#{1}); @include ui.fill('init');
+      }
+    }
+    
+    &__connector {
+      @include ui.stroke(#{var(--d1-sys-palette-outline)});
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &__label {
+      @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      border-radius: var(--d1-sys-rounded-sm);
+    }
+    
+    &--barStyle {
+      &--tinted {
+        & .d1-chartSeriesWaterfall__bar {
+          @include ui.fillOpacity(#{var(--d1-sys-opacity-scrim)}); @include ui.fill('init');
+          
+          &--positive {
+            @include ui.fillOpacity(#{var(--d1-sys-opacity-scrim)}); @include ui.fill('init');
+          }
+          
+          &--negative {
+            @include ui.fillOpacity(#{var(--d1-sys-opacity-scrim)}); @include ui.fill('init');
+          }
+          
+          &--total {
+            @include ui.fillOpacity(#{var(--d1-sys-opacity-scrim)}); @include ui.fill('init');
+          }
+        }
+      }
+    }
+    
+    &--coloredLabel {
+      & .d1-chartSeriesWaterfall__label {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

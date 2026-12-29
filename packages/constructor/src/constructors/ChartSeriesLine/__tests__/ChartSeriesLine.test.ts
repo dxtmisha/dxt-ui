@@ -73,6 +73,60 @@ describe('ChartSeriesLine (Integration)', () => {
 
     props.data = []
     await nextTick()
-    expect(host.querySelectorAll('rect.d1-chartSeriesLine__empty')).toHaveLength(2)
+    expect(host.querySelectorAll('line.d1-chartSeriesLine__empty')).toHaveLength(1)
+  })
+
+  it('breaks line on null gaps by default, bridges with connectNulls, and applies point.palette', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const props = reactive<ChartSeriesLineProps>({
+      name: 'gaps',
+      width: 300,
+      height: 150,
+      resolution: 1,
+      minX: 0,
+      maxX: 3,
+      minY: 0,
+      maxY: 100,
+      connectNulls: false,
+      data: [
+        { x: 0, y: 20, palette: 'teal' },
+        { x: 1, y: 60 },
+        { x: 2, y: null },
+        { x: 3, y: 80, palette: 'rose' }
+      ]
+    })
+
+    const app = createApp(defineComponent({
+      setup() {
+        const design = new ChartSeriesLineDesign<
+          ChartSeriesLineComponents,
+          ChartSeriesLineExpose,
+          ChartSeriesLineClasses,
+          ChartSeriesLineProps
+        >('d1.chartSeriesLine', props, {
+          classes: computed<ConstrClasses>(() => ({ main: { 'd1-chartSeriesLine': true } }))
+        })
+
+        return design.render()
+      }
+    }))
+
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    const pathElement = host.querySelector('path.d1-chartSeriesLine__path')
+    expect(pathElement?.getAttribute('d')?.match(/M/g)?.length).toBe(2)
+    const circles = host.querySelectorAll('circle')
+    expect(circles).toHaveLength(3)
+    expect(circles[0].classList.contains('d1-palette--teal')).toBe(true)
+    expect(circles[2].classList.contains('d1-palette--rose')).toBe(true)
+
+    props.connectNulls = true
+    await nextTick()
+    expect(pathElement?.getAttribute('d')?.match(/M/g)?.length).toBe(1)
   })
 })

@@ -16,6 +16,10 @@
     "palette-color": "{sys.palette.primary}",
     "color-opacity": "1"
   },
+  "#track": {
+    "fill": "{sys.palette.onSurface}",
+    "fill-opacity": "{sys.opacity.hover}"
+  },
   "#item": {
     "palette-fill": "{sys.palette.primary}",
     "fill-opacity": "{sys.opacity.primary.high}",

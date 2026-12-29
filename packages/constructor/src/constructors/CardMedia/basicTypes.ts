@@ -42,6 +42,8 @@ export type CardMediaPropsInclude<
 > = {
   /** Image of the media area / Изображение медиаобласти */
   image?: CardMedia['image']
+  /** Additional attributes of the image / Дополнительные атрибуты изображения */
+  imageAttrs?: CardMedia['imageAttrs']
   /** Carousel configuration instead of a single image / Настройки карусели вместо одного изображения */
   carouselAttrs?: CardMedia['carouselAttrs']
   /** Plays the carousel while hovered, a number sets the interval in ms / Проигрывает карусель при наведении, число задаёт интервал в мс */

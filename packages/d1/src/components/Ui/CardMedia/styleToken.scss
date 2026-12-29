@@ -41,6 +41,10 @@
       @include ui.backgroundColor(#{var(--d1-sys-palette-scrim)});
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-scrim)});
     }
+    
+    &--inheritRounded {
+      border-radius: inherit;
+    }
   }
   // :style [!] System label / Системная метка
 

@@ -31,6 +31,16 @@ export class ChartSeriesScatterLabels {
     const result: ChartSeriesScatterLabelItem[] = []
 
     list.forEach((point, index) => {
+      if (
+        point.isNull
+        || point.percentNumberX < 0
+        || point.percentNumberX > 100
+        || point.percentNumberY < 0
+        || point.percentNumberY > 100
+      ) {
+        return
+      }
+
       const visible = point.showLabel !== undefined
         ? point.showLabel
         : ChartMath.isIndexVisible(index, list.length, visibilityMode)
@@ -44,7 +54,8 @@ export class ChartSeriesScatterLabels {
         label: point.labelByAxis,
         percentX: point.percentX,
         percentY: point.percentY,
-        priority: index === 0 || index === list.length - 1
+        priority: index === 0 || index === list.length - 1,
+        palette: point.palette
       })
     })
 

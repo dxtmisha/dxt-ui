@@ -52,16 +52,25 @@ import { wikiMdxCell } from './Cell/wikiMdxCell'
 import { wikiMdxChartAxis } from './ChartAxis/wikiMdxChartAxis'
 import { wikiMdxChartBulletSimple } from './ChartBulletSimple/wikiMdxChartBulletSimple'
 import { wikiMdxChartFunnelSimple } from './ChartFunnelSimple/wikiMdxChartFunnelSimple'
+import { wikiMdxChartGaugeSimple } from './ChartGaugeSimple/wikiMdxChartGaugeSimple'
 import { wikiMdxChartGrid } from './ChartGrid/wikiMdxChartGrid'
 import { wikiMdxChartLegend } from './ChartLegend/wikiMdxChartLegend'
-import { wikiMdxChartPie } from './ChartPie/wikiMdxChartPie'
+import { wikiMdxChartPieSimple } from './ChartPieSimple/wikiMdxChartPieSimple'
+import { wikiMdxChartRadarSimple } from './ChartRadarSimple/wikiMdxChartRadarSimple'
 import { wikiMdxChartReferenceLine } from './ChartReferenceLine/wikiMdxChartReferenceLine'
 import { wikiMdxChartSeriesBar } from './ChartSeriesBar/wikiMdxChartSeriesBar'
+import { wikiMdxChartSeriesBoxplot } from './ChartSeriesBoxplot/wikiMdxChartSeriesBoxplot'
+import { wikiMdxChartSeriesCandlestick } from './ChartSeriesCandlestick/wikiMdxChartSeriesCandlestick'
+import { wikiMdxChartSeriesHeatmap } from './ChartSeriesHeatmap/wikiMdxChartSeriesHeatmap'
 import { wikiMdxChartSeriesLine } from './ChartSeriesLine/wikiMdxChartSeriesLine'
+import { wikiMdxChartSeriesLollipop } from './ChartSeriesLollipop/wikiMdxChartSeriesLollipop'
+import { wikiMdxChartSeriesRange } from './ChartSeriesRange/wikiMdxChartSeriesRange'
 import { wikiMdxChartSeriesScatter } from './ChartSeriesScatter/wikiMdxChartSeriesScatter'
+import { wikiMdxChartSeriesWaterfall } from './ChartSeriesWaterfall/wikiMdxChartSeriesWaterfall'
 import { wikiMdxChartSparkline } from './ChartSparkline/wikiMdxChartSparkline'
 import { wikiMdxChartStackedSimple } from './ChartStackedSimple/wikiMdxChartStackedSimple'
 import { wikiMdxChartTooltip } from './ChartTooltip/wikiMdxChartTooltip'
+import { wikiMdxChartTreemapSimple } from './ChartTreemapSimple/wikiMdxChartTreemapSimple'
 import { wikiMdxCheckbox } from './Checkbox/wikiMdxCheckbox'
 import { wikiMdxChip } from './Chip/wikiMdxChip'
 import { wikiMdxChipGroup } from './ChipGroup/wikiMdxChipGroup'
@@ -103,10 +112,12 @@ import { wikiMdxImageZoom } from './ImageZoom/wikiMdxImageZoom'
 import { wikiMdxInput } from './Input/wikiMdxInput'
 import { wikiMdxInputCode } from './InputCode/wikiMdxInputCode'
 import { wikiMdxInputCodeItem } from './InputCodeItem/wikiMdxInputCodeItem'
+import { wikiMdxInputCountry } from './InputCountry/wikiMdxInputCountry'
 import { wikiMdxInputDate } from './InputDate/wikiMdxInputDate'
 import { wikiMdxInputFileDropzone } from './InputFileDropzone/wikiMdxInputFileDropzone'
 import { wikiMdxInputFileItem } from './InputFileItem/wikiMdxInputFileItem'
 import { wikiMdxInputImage } from './InputImage/wikiMdxInputImage'
+import { wikiMdxInputLanguage } from './InputLanguage/wikiMdxInputLanguage'
 import { wikiMdxInputPhone } from './InputPhone/wikiMdxInputPhone'
 import { wikiMdxInputPhoneDialCode } from './InputPhoneDialCode/wikiMdxInputPhoneDialCode'
 import { wikiMdxInputSearch } from './InputSearch/wikiMdxInputSearch'
@@ -235,16 +246,25 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxChartAxis,
   wikiMdxChartBulletSimple,
   wikiMdxChartFunnelSimple,
+  wikiMdxChartGaugeSimple,
   wikiMdxChartGrid,
   wikiMdxChartLegend,
-  wikiMdxChartPie,
+  wikiMdxChartPieSimple,
+  wikiMdxChartRadarSimple,
   wikiMdxChartReferenceLine,
   wikiMdxChartSeriesBar,
+  wikiMdxChartSeriesBoxplot,
+  wikiMdxChartSeriesCandlestick,
+  wikiMdxChartSeriesHeatmap,
   wikiMdxChartSeriesLine,
+  wikiMdxChartSeriesLollipop,
+  wikiMdxChartSeriesRange,
   wikiMdxChartSeriesScatter,
+  wikiMdxChartSeriesWaterfall,
   wikiMdxChartSparkline,
   wikiMdxChartStackedSimple,
   wikiMdxChartTooltip,
+  wikiMdxChartTreemapSimple,
   wikiMdxCheckbox,
   wikiMdxChip,
   wikiMdxChipGroup,
@@ -286,10 +306,12 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxInput,
   wikiMdxInputCode,
   wikiMdxInputCodeItem,
+  wikiMdxInputCountry,
   wikiMdxInputDate,
   wikiMdxInputFileDropzone,
   wikiMdxInputFileItem,
   wikiMdxInputImage,
+  wikiMdxInputLanguage,
   wikiMdxInputPhone,
   wikiMdxInputPhoneDialCode,
   wikiMdxInputSearch,

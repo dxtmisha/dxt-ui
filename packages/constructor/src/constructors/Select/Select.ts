@@ -1,14 +1,14 @@
 import { ref, type Ref } from 'vue'
 import { type ConstrBind, type ConstrEmit, type ConstrItems, type DesignComp, type DesignName, isFunction } from '@dxtmisha/functional'
 
-import { FieldInclude } from '../Field'
+import { FieldInclude, type FieldPropsBasic } from '../Field'
 import type { MenuProps } from '../Menu'
 
 import { SelectAbstract, type SelectAbstractConstructors } from './SelectAbstract'
 import { SelectInput } from './SelectInput'
 
 import type { EventClickValue } from '../../types/eventClickTypes'
-import type { SelectProps } from './props'
+import type { SelectProps, SelectPropsBasic } from './props'
 import type { SelectComponents, SelectEmits, SelectSlots } from './types'
 
 /**
@@ -30,51 +30,22 @@ export type SelectConstructors = SelectAbstractConstructors & {
  * Класс-оркестратор Select для управления компонентами выпадающего списка.
  * Координирует каркас поля, обработку нативного ввода, поведение выпадающего меню, события и валидацию.
  */
-export class Select extends SelectAbstract<
-  HTMLElement,
-  SelectComponents,
-  SelectEmits,
-  SelectSlots,
-  SelectProps,
-  SelectConstructors
-> {
+export class Select<
+  P extends SelectPropsBasic = SelectProps,
+  CONSTRUCTORS extends SelectConstructors & Record<string, new (...parameters: never[]) => unknown> = SelectConstructors
+> extends SelectAbstract<
+    HTMLElement,
+    SelectComponents,
+    SelectEmits,
+    SelectSlots,
+    P,
+    CONSTRUCTORS
+  > {
   /** Active filter query typed in editValue mode / Активный поисковый запрос, введённый в режиме editValue */
   protected readonly searchQuery = ref<string | undefined>(undefined)
 
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
-  protected override readonly constructorItems: ConstrItems<SelectConstructors> = {
-    ...this.getSharedItems(this.emits),
-    field: {
-      item: FieldInclude,
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.components,
-        () => ({
-          iconTrailing: this.iconTrailing,
-          maxlength: this.props.max,
-          cancel: this.props.cancel ?? (this.props.multiple ? 'auto' : 'none'),
-          spaceValue: this.getSpaceValue()
-        }),
-        undefined,
-        () => this.i('value'),
-        () => this.i('event'),
-        undefined,
-        undefined,
-        () => this.i('menu').getElement()?.toggle(),
-        () => this.i('menu').getElement()?.next(),
-        () => this.i('menu').getElement()?.previous()
-      ]
-    },
-    input: {
-      item: SelectInput,
-      parameters: () => [
-        this.props,
-        () => this.i('attributes'),
-        () => this.i('event')
-      ]
-    }
-  }
+  protected override readonly constructorItems: ConstrItems<CONSTRUCTORS>
 
   /**
    * Constructor for the Select component.
@@ -89,13 +60,13 @@ export class Select extends SelectAbstract<
    * @param constructors dependency constructor overrides / переопределения конструкторов зависимостей
    */
   constructor(
-    props: Readonly<SelectProps>,
+    props: Readonly<P>,
     element: Ref<HTMLElement | undefined>,
     naming: DesignName,
-    components?: DesignComp<SelectComponents, SelectProps>,
+    components?: DesignComp<SelectComponents, P>,
     slots?: SelectSlots,
     emits?: ConstrEmit<SelectEmits>,
-    constructors?: Partial<SelectConstructors>
+    constructors?: Partial<CONSTRUCTORS>
   ) {
     super(
       props,
@@ -107,6 +78,7 @@ export class Select extends SelectAbstract<
       constructors
     )
 
+    this.constructorItems = this.createConstructorItems()
     this.initializeField()
   }
 
@@ -123,6 +95,21 @@ export class Select extends SelectAbstract<
       }
 
       this.i('menu').getElement()?.toOpen()
+    }
+  }
+
+  /**
+   * Builds extra properties passed to the Field sub-component.
+   *
+   * Формирует дополнительные свойства, передаваемые в субкомпонент Field.
+   * @returns extra field properties / дополнительные свойства поля
+   */
+  protected getFieldExtra(): Partial<ConstrBind<FieldPropsBasic>> {
+    return {
+      iconTrailing: this.iconTrailing,
+      maxlength: this.props.max,
+      cancel: this.props.cancel ?? (this.props.multiple ? 'auto' : 'none'),
+      spaceValue: this.getSpaceValue()
     }
   }
 
@@ -149,6 +136,47 @@ export class Select extends SelectAbstract<
   }
 
   /**
+   * Builds the Select dependency map including shared field and menu items.
+   *
+   * Собирает карту зависимостей Select, включая общие элементы поля и меню.
+   * @returns select dependency map / карта зависимостей Select
+   */
+  protected getSelectItems(): {
+    [K in keyof SelectConstructors]: {
+      [Property in keyof ConstrItems<SelectConstructors>[K]]: ConstrItems<SelectConstructors>[K][Property]
+    }
+  } {
+    return {
+      ...this.getSharedItems(this.emits),
+      field: {
+        item: FieldInclude,
+        parameters: () => [
+          this.props,
+          this.naming,
+          this.components,
+          () => this.getFieldExtra(),
+          undefined,
+          () => this.i('value'),
+          () => this.i('event'),
+          undefined,
+          undefined,
+          () => this.i('menu').getElement()?.toggle(),
+          () => this.i('menu').getElement()?.next(),
+          () => this.i('menu').getElement()?.previous()
+        ]
+      },
+      input: {
+        item: SelectInput,
+        parameters: () => [
+          this.props,
+          () => this.i('attributes'),
+          () => this.i('event')
+        ]
+      }
+    }
+  }
+
+  /**
    * Resolves the selected option display label for the Field scoreboard spacer when single-select mode is active.
    *
    * Возвращает отображаемую метку выбранной опции для распорки scoreboard поля в режиме одиночного выбора.
@@ -165,5 +193,15 @@ export class Select extends SelectAbstract<
       : undefined
 
     return selectedName !== undefined ? String(selectedName) : undefined
+  }
+
+  /**
+   * Creates the complete dependency configuration map for the orchestrator.
+   *
+   * Создаёт полную карту конфигурации зависимостей для оркестратора.
+   * @returns complete dependency map / полная карта зависимостей
+   */
+  protected createConstructorItems(): ConstrItems<CONSTRUCTORS> {
+    return this.getSelectItems() as unknown as ConstrItems<CONSTRUCTORS>
   }
 }

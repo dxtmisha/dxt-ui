@@ -1,0 +1,90 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartSeriesLollipop;
+
+@include ui.initDesignBasic('d1.chartSeriesLollipop') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartSeriesLollipop.mixinChartSeriesLollipop;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartSeriesLollipop-labelOffset: var(--d1-sys-spacing-x);
+    --d1-chartSeriesLollipop-strokeWidth: 2;
+    --d1-chartSeriesLollipop-focusScale: 1.35;
+    
+    &__stem {
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__point {
+      &--start {
+        & .d1-chartSeriesLollipop__marker {
+          @include ui.fill(#{var(--d1-sys-palette-surface)});
+          @include ui.fillOpacity(#{1});
+          @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+          @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+        }
+      }
+    }
+    
+    &__marker {
+      @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+      @include ui.stroke(#{var(--d1-sys-palette-surface)});
+      @include ui.strokeOpacity(#{1});
+    }
+    
+    &__label {
+      @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      border-radius: var(--d1-sys-rounded-sm);
+    }
+    
+    &--pointStyle {
+      &--tinted {
+        & .d1-chartSeriesLollipop__marker {
+          @include ui.fillOpacity(#{var(--d1-sys-opacity-overlay)});
+          @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+          @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+          @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+        }
+      }
+      
+      &--outlined {
+        & .d1-chartSeriesLollipop__marker {
+          @include ui.fill(#{var(--d1-sys-palette-surface)});
+          @include ui.fillOpacity(#{1});
+          @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+          @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+        }
+      }
+    }
+    
+    &--coloredLabel {
+      & .d1-chartSeriesLollipop__label {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

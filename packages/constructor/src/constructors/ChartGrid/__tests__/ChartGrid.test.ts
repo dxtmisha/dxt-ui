@@ -139,6 +139,7 @@ describe('ChartGrid (Integration)', () => {
       toCoordinates: () => [],
       toCoordinateItem: item => ({
         ...item,
+        isNull: false,
         isMinMax: false,
         isNegative: false,
         indexByAxis: 0,
@@ -269,6 +270,7 @@ describe('ChartGrid (Integration)', () => {
       toCoordinates: () => [],
       toCoordinateItem: item => ({
         ...item,
+        isNull: false,
         isMinMax: false,
         isNegative: false,
         indexByAxis: 0,

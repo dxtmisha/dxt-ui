@@ -1,0 +1,41 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+A specialized form select input for choosing countries with automatic flag icons, localized names, and built-in search.
+
+`InputCountry` extends `Select` and reuses `GeoFlagRef` and `MenuCountryList` to populate its dropdown options automatically. It integrates directly with `Field`, `Menu`, `SelectValue`, and `Form`, displaying the selected country's flag icon inside the field in single-select mode and on chips in multiple-select mode.
+
+**Key features:**
+
+- **Automatic Country List:** Loads country names, native endonyms, ISO 3166-1 alpha-2 codes, and flag icons via `GeoFlagRef`
+- **Field Flag Display:** Shows the selected country's flag in the leading field icon (single selection) and inside chips (multiple selection), configurable via `iconShow`
+- **Code Filtering & Localization:** Restricts available countries with `list` and localizes country labels with `language`
+- **Built-in Search & Dial Codes:** Enables dropdown search by default (`showSearch`, `filterMode`, `highlightLengthStart`) and optionally displays international phone dial codes (`showPhoneCode`)
+- **Full Select & Form Capabilities:** Supports `v-model`, `multiple`, `max`, `editValue`, validation, keyboard navigation, slots, and exposed `Field`/`Menu` methods
+
+**Common use cases:**
+
+- Country or region fields in registration, profile, and checkout forms
+- Multi-country targeting or shipping destination selectors
+- International country selectors with optional phone dial codes
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const country = ref('VN')
+</script>
+
+<template>
+  <InputCountry
+    v-model="country"
+    name="country"
+    label="Country"
+    placeholder="Select a country"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> InputCountry combines automatic geographic country data and flag icons with full Select and Form ergonomics.

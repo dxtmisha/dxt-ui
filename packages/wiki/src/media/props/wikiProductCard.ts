@@ -34,6 +34,18 @@ export const wikiProductCard: StorybookArgsToList = {
     },
     hide: true
   },
+  'productCard.schema': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.value,
+      type: ['boolean'],
+      description: {
+        en: 'Add schema.org microdata',
+        ru: 'Добавить микроразметку schema.org'
+      }
+    },
+    hide: true
+  },
   'productCard.price': {
     type: StorybookControl.string,
     options: {

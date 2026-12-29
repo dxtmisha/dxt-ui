@@ -45,16 +45,25 @@ import D1ChartAxis from '../../src/components/Ui/ChartAxis/D1ChartAxisAiWiki.vue
 import D1ChartBarSimple from '../../src/components/Ui/ChartBarSimple/D1ChartBarSimpleAiWiki.vue'
 import D1ChartBulletSimple from '../../src/components/Ui/ChartBulletSimple/D1ChartBulletSimpleAiWiki.vue'
 import D1ChartFunnelSimple from '../../src/components/Ui/ChartFunnelSimple/D1ChartFunnelSimpleAiWiki.vue'
+import D1ChartGaugeSimple from '../../src/components/Ui/ChartGaugeSimple/D1ChartGaugeSimpleAiWiki.vue'
 import D1ChartGrid from '../../src/components/Ui/ChartGrid/D1ChartGridAiWiki.vue'
 import D1ChartLegend from '../../src/components/Ui/ChartLegend/D1ChartLegendAiWiki.vue'
-import D1ChartPie from '../../src/components/Ui/ChartPie/D1ChartPieAiWiki.vue'
+import D1ChartPieSimple from '../../src/components/Ui/ChartPieSimple/D1ChartPieSimpleAiWiki.vue'
+import D1ChartRadarSimple from '../../src/components/Ui/ChartRadarSimple/D1ChartRadarSimpleAiWiki.vue'
 import D1ChartReferenceLine from '../../src/components/Ui/ChartReferenceLine/D1ChartReferenceLineAiWiki.vue'
 import D1ChartSeriesBar from '../../src/components/Ui/ChartSeriesBar/D1ChartSeriesBarAiWiki.vue'
+import D1ChartSeriesBoxplot from '../../src/components/Ui/ChartSeriesBoxplot/D1ChartSeriesBoxplotAiWiki.vue'
+import D1ChartSeriesCandlestick from '../../src/components/Ui/ChartSeriesCandlestick/D1ChartSeriesCandlestickAiWiki.vue'
+import D1ChartSeriesHeatmap from '../../src/components/Ui/ChartSeriesHeatmap/D1ChartSeriesHeatmapAiWiki.vue'
 import D1ChartSeriesLine from '../../src/components/Ui/ChartSeriesLine/D1ChartSeriesLineAiWiki.vue'
+import D1ChartSeriesLollipop from '../../src/components/Ui/ChartSeriesLollipop/D1ChartSeriesLollipopAiWiki.vue'
+import D1ChartSeriesRange from '../../src/components/Ui/ChartSeriesRange/D1ChartSeriesRangeAiWiki.vue'
 import D1ChartSeriesScatter from '../../src/components/Ui/ChartSeriesScatter/D1ChartSeriesScatterAiWiki.vue'
+import D1ChartSeriesWaterfall from '../../src/components/Ui/ChartSeriesWaterfall/D1ChartSeriesWaterfallAiWiki.vue'
 import D1ChartSparkline from '../../src/components/Ui/ChartSparkline/D1ChartSparklineAiWiki.vue'
 import D1ChartStackedSimple from '../../src/components/Ui/ChartStackedSimple/D1ChartStackedSimpleAiWiki.vue'
 import D1ChartTooltip from '../../src/components/Ui/ChartTooltip/D1ChartTooltipAiWiki.vue'
+import D1ChartTreemapSimple from '../../src/components/Ui/ChartTreemapSimple/D1ChartTreemapSimpleAiWiki.vue'
 import D1Checkbox from '../../src/components/Ui/Checkbox/D1CheckboxAiWiki.vue'
 import D1Chip from '../../src/components/Ui/Chip/D1ChipAiWiki.vue'
 import D1ChipGroup from '../../src/components/Ui/ChipGroup/D1ChipGroupAiWiki.vue'
@@ -97,10 +106,12 @@ import D1ImageZoom from '../../src/components/Ui/ImageZoom/D1ImageZoomAiWiki.vue
 import D1Input from '../../src/components/Ui/Input/D1InputAiWiki.vue'
 import D1InputCode from '../../src/components/Ui/InputCode/D1InputCodeAiWiki.vue'
 import D1InputCodeItem from '../../src/components/Ui/InputCodeItem/D1InputCodeItemAiWiki.vue'
+import D1InputCountry from '../../src/components/Ui/InputCountry/D1InputCountryAiWiki.vue'
 import D1InputDate from '../../src/components/Ui/InputDate/D1InputDateAiWiki.vue'
 import D1InputFileDropzone from '../../src/components/Ui/InputFileDropzone/D1InputFileDropzoneAiWiki.vue'
 import D1InputFileItem from '../../src/components/Ui/InputFileItem/D1InputFileItemAiWiki.vue'
 import D1InputImage from '../../src/components/Ui/InputImage/D1InputImageAiWiki.vue'
+import D1InputLanguage from '../../src/components/Ui/InputLanguage/D1InputLanguageAiWiki.vue'
 import D1InputPhone from '../../src/components/Ui/InputPhone/D1InputPhoneAiWiki.vue'
 import D1InputPhoneDialCode from '../../src/components/Ui/InputPhoneDialCode/D1InputPhoneDialCodeAiWiki.vue'
 import D1InputSearch from '../../src/components/Ui/InputSearch/D1InputSearchAiWiki.vue'
@@ -225,16 +236,25 @@ export const aiList: any[] = [
   D1ChartBarSimple,
   D1ChartBulletSimple,
   D1ChartFunnelSimple,
+  D1ChartGaugeSimple,
   D1ChartGrid,
   D1ChartLegend,
-  D1ChartPie,
+  D1ChartPieSimple,
+  D1ChartRadarSimple,
   D1ChartReferenceLine,
   D1ChartSeriesBar,
+  D1ChartSeriesBoxplot,
+  D1ChartSeriesCandlestick,
+  D1ChartSeriesHeatmap,
   D1ChartSeriesLine,
+  D1ChartSeriesLollipop,
+  D1ChartSeriesRange,
   D1ChartSeriesScatter,
+  D1ChartSeriesWaterfall,
   D1ChartSparkline,
   D1ChartStackedSimple,
   D1ChartTooltip,
+  D1ChartTreemapSimple,
   D1Checkbox,
   D1Chip,
   D1ChipGroup,
@@ -277,10 +297,12 @@ export const aiList: any[] = [
   D1Input,
   D1InputCode,
   D1InputCodeItem,
+  D1InputCountry,
   D1InputDate,
   D1InputFileDropzone,
   D1InputFileItem,
   D1InputImage,
+  D1InputLanguage,
   D1InputPhone,
   D1InputPhoneDialCode,
   D1InputSearch,

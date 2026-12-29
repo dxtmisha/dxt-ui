@@ -15,6 +15,11 @@
     --d1-chartSeriesScatter-strokeWidth: 2;
     --d1-chartSeriesScatter-focusScale: 1.35;
     
+    &__trendLine {
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
     &__marker {
       @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
       @include ui.paletteFill(#{var(--d1-sys-palette-primary)});

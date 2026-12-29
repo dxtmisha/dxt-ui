@@ -50,6 +50,7 @@ function createMockContext(overrides: Partial<ChartContext> = {}): ChartContext 
     toCoordinates: () => [],
     toCoordinateItem: item => ({
       ...item,
+      isNull: false,
       isMinMax: false,
       isNegative: false,
       indexByAxis: 0,

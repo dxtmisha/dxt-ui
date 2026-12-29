@@ -1,4 +1,4 @@
-import { mergeProps } from 'vue'
+import { mergeProps, type VNode } from 'vue'
 import { type ConstrBind } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -6,6 +6,7 @@ import type { TextInclude } from '../../classes/TextInclude'
 import type { ButtonPropsBasic } from '../Button'
 import type { IconValue } from '../Icon'
 
+import type { GalleryInterface } from './GalleryInterface'
 import type { GalleryZoom } from './GalleryZoom'
 import type { GalleryProps } from './props'
 
@@ -22,11 +23,13 @@ export class GalleryNavigation {
    *
    * Конструктор для GalleryNavigation.
    * @param props component properties / свойства компонента
+   * @param interfaceState lazy getter of the interface visibility / ленивый геттер видимости интерфейса
    * @param text lazy getter of the localized texts / ленивый геттер локализованных текстов
    * @param zoom lazy getter of the zoom state / ленивый геттер состояния масштаба
    */
   constructor(
     protected readonly props: Readonly<GalleryProps>,
+    protected readonly interfaceState: () => GalleryInterface,
     protected readonly text: () => TextInclude,
     protected readonly zoom: () => GalleryZoom
   ) {}
@@ -45,6 +48,39 @@ export class GalleryNavigation {
       this.toBinds(this.text().close, this.props.iconClose, this.props.buttonCloseAttrs),
       { 'class': className, 'data-gallery-close': true }
     ) as ConstrBind<ButtonPropsBasic>
+  }
+
+  /**
+   * Returns the bindings of the download button, a link to the file.
+   * A file of another origin ignores `download` and opens in a new tab, so the gallery stays open.
+   *
+   * Возвращает привязки кнопки скачивания — ссылки на файл.
+   * Файл с другого источника игнорирует `download` и открывается в новой вкладке, поэтому галерея остаётся открытой.
+   * @param href link to the file / ссылка на файл
+   * @returns button bindings / привязки кнопки
+   */
+  getDownloadBinds(href: string): ConstrBind<ButtonPropsBasic> {
+    return this.toBinds(
+      this.text().download,
+      this.props.iconDownload,
+      this.props.buttonDownloadAttrs,
+      { href, download: '', target: '_blank', onVnodeBeforeUnmount: this.keepFocus }
+    )
+  }
+
+  /**
+   * Returns the bindings of the button that hides the interface.
+   *
+   * Возвращает привязки кнопки, скрывающей интерфейс.
+   * @returns button bindings / привязки кнопки
+   */
+  getHideBinds(): ConstrBind<ButtonPropsBasic> {
+    return this.toBinds(
+      this.text().hide,
+      this.props.iconHide,
+      this.props.buttonHideAttrs,
+      { onClick: this.interfaceState().hide }
+    )
   }
 
   /**
@@ -90,6 +126,25 @@ export class GalleryNavigation {
       this.props.buttonZoomResetAttrs,
       { ...AriaStaticInclude.disabled(!this.zoom().isZoomed()), onClick: this.zoom().reset }
     )
+  }
+
+  /**
+   * Moves the focus to the close button when the focused button is removed, for example the download
+   * button on an image without a file. Otherwise the focus leaves the window and the keys stop working.
+   *
+   * Переносит фокус на кнопку закрытия, когда удаляется кнопка в фокусе, например кнопка скачивания
+   * на изображении без файла. Иначе фокус уходит из окна и клавиши перестают работать.
+   * @param vnode node of the removed button / узел удаляемой кнопки
+   */
+  protected readonly keepFocus = (vnode: VNode): void => {
+    const element = vnode.el
+
+    if (element instanceof HTMLElement && element === document.activeElement) {
+      element
+        .closest('[data-gallery-body]')
+        ?.querySelector<HTMLElement>('[data-gallery-close]')
+        ?.focus({ preventScroll: true })
+    }
   }
 
   /**

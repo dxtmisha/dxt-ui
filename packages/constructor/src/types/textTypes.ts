@@ -23,6 +23,7 @@ export type TextIndex = 'actions'
   | 'decrement'
   | 'delete'
   | 'deleteConfirm'
+  | 'download'
   | 'dropzone'
   | 'edit'
   | 'endDate'
@@ -64,6 +65,7 @@ export type TextIndex = 'actions'
   | 'pm'
   | 'previous'
   | 'previousMonth'
+  | 'priceOld'
   | 'rating'
   | 'retry'
   | 'rowsPerPage'
@@ -81,6 +83,7 @@ export type TextIndex = 'actions'
   | 'symbol'
   | 'thumbnails'
   | 'today'
+  | 'unavailable'
   | 'uploadSuccess'
   | 'week'
   | 'widgetHint'
@@ -223,6 +226,12 @@ export type TextDeletePropsInclude = {
 export type TextDeleteConfirmPropsInclude = {
   /** Delete confirmation text/ Текст подтверждения удаления */
   textDeleteConfirm?: TextValue
+}
+
+/** Download text properties / Свойства текста скачивания */
+export type TextDownloadPropsInclude = {
+  /** Download text / Текст скачивания */
+  textDownload?: TextValue
 }
 
 /** Interface for including dropzone text/ Интерфейс для включения текста области загрузки */
@@ -471,6 +480,12 @@ export type TextPreviousMonthPropsInclude = {
   textPreviousMonth?: TextValue
 }
 
+/** Interface for including old price text/ Интерфейс для включения текста старой цены */
+export type TextPriceOldPropsInclude = {
+  /** Old price text for screen readers/ Текст старой цены для программ чтения с экрана */
+  textPriceOld?: TextValue
+}
+
 /** Interface for including rating text/ Интерфейс для включения текста рейтинга */
 export type TextRatingPropsInclude = {
   /** Rating text with [value] and [max] placeholders/ Текст рейтинга с плейсхолдерами [value] и [max] */
@@ -573,6 +588,12 @@ export type TextTodayPropsInclude = {
   textToday?: TextValue
 }
 
+/** Interface for including unavailable text/ Интерфейс для включения текста недоступности */
+export type TextUnavailablePropsInclude = {
+  /** Unavailable text for screen readers/ Текст недоступности для программ чтения с экрана */
+  textUnavailable?: TextValue
+}
+
 /** Interface for including upload success text/ Интерфейс для включения текста успешной загрузки */
 export type TextUploadSuccessPropsInclude = {
   /** Upload success text/ Текст успешной загрузки */
@@ -652,6 +673,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextDecrementPropsInclude
   & TextDeletePropsInclude
   & TextDeleteConfirmPropsInclude
+  & TextDownloadPropsInclude
   & TextDropzonePropsInclude
   & TextEditPropsInclude
   & TextEndDatePropsInclude
@@ -693,6 +715,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextPmPropsInclude
   & TextPreviousPropsInclude
   & TextPreviousMonthPropsInclude
+  & TextPriceOldPropsInclude
   & TextRatingPropsInclude
   & TextRetryPropsInclude
   & TextRowsPerPagePropsInclude
@@ -710,6 +733,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextSymbolPropsInclude
   & TextThumbnailsPropsInclude
   & TextTodayPropsInclude
+  & TextUnavailablePropsInclude
   & TextUploadSuccessPropsInclude
   & TextWeekPropsInclude
   & TextWidgetHintPropsInclude

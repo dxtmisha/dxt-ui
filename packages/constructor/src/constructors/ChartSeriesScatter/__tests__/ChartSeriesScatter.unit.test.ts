@@ -38,8 +38,7 @@ describe('ChartSeriesScatter (Unit)', () => {
       expect(instance.hasInstance('labels')).toBe(false)
       expect(instance.getShape()).toBe('diamond')
       expect(instance.aria).toEqual({
-        'role': 'group',
-        'aria-label': 'Clusters'
+        'aria-hidden': 'true'
       })
 
       const items = instance.i('points').items.value
@@ -80,6 +79,43 @@ describe('ChartSeriesScatter (Unit)', () => {
       expect(items[0].isFocus).toBe(false)
       expect(items[1].sizePx).toBe('14px')
       expect(items[1].isFocus).toBe(true)
+    })
+    scope.stop()
+  })
+
+  it('computes OLS trendLine, skips null gaps, and preserves per-point palette', () => {
+    const scope = effectScope()
+    scope.run(() => {
+      const props = reactive<ChartSeriesScatterProps>({
+        name: 'trend',
+        showTrendLine: true,
+        minX: 0,
+        maxX: 100,
+        minY: 0,
+        maxY: 100,
+        data: [
+          { x: 0, y: 0, palette: 'teal' },
+          { x: 50, y: null },
+          { x: 100, y: 100, palette: 'rose' }
+        ]
+      })
+
+      const element = ref<HTMLDivElement | undefined>()
+      const naming = new DesignName('d1.chartSeriesScatter')
+      const instance = new ChartSeriesScatter(props, element, naming)
+
+      const items = instance.i('points').items.value
+      expect(items).toHaveLength(2)
+      expect(items[0].palette).toBe('teal')
+      expect(items[1].palette).toBe('rose')
+
+      const trend = instance.i('points').trendLine.value
+      expect(trend).toEqual({
+        x1: '0%',
+        y1: '100%',
+        x2: '100%',
+        y2: '0%'
+      })
     })
     scope.stop()
   })

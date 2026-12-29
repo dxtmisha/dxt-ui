@@ -58,9 +58,11 @@ import DemoChartAxisPage from './pages/components/DemoChartAxisPage.vue'
 import DemoChartBarSimplePage from './pages/components/DemoChartBarSimplePage.vue'
 import DemoChartBulletSimplePage from './pages/components/DemoChartBulletSimplePage.vue'
 import DemoChartFunnelSimplePage from './pages/components/DemoChartFunnelSimplePage.vue'
+import DemoChartGaugeSimplePage from './pages/components/DemoChartGaugeSimplePage.vue'
 import DemoChartGridPage from './pages/components/DemoChartGridPage.vue'
 import DemoChartLegendPage from './pages/components/DemoChartLegendPage.vue'
-import DemoChartPiePage from './pages/components/DemoChartPiePage.vue'
+import DemoChartPieSimplePage from './pages/components/DemoChartPieSimplePage.vue'
+import DemoChartRadarSimplePage from './pages/components/DemoChartRadarSimplePage.vue'
 import DemoChartReferenceLinePage from './pages/components/DemoChartReferenceLinePage.vue'
 import DemoChartSeriesBarPage from './pages/components/DemoChartSeriesBarPage.vue'
 import DemoChartSeriesLinePage from './pages/components/DemoChartSeriesLinePage.vue'
@@ -68,6 +70,7 @@ import DemoChartSeriesScatterPage from './pages/components/DemoChartSeriesScatte
 import DemoChartSparklinePage from './pages/components/DemoChartSparklinePage.vue'
 import DemoChartStackedSimplePage from './pages/components/DemoChartStackedSimplePage.vue'
 import DemoChartTooltipPage from './pages/components/DemoChartTooltipPage.vue'
+import DemoChartTreemapSimplePage from './pages/components/DemoChartTreemapSimplePage.vue'
 import DemoCheckboxPage from './pages/components/DemoCheckboxPage.vue'
 import DemoChipPage from './pages/components/DemoChipPage.vue'
 import DemoChipGroupPage from './pages/components/DemoChipGroupPage.vue'
@@ -112,11 +115,13 @@ import DemoImageCropPage from './pages/components/DemoImageCropPage.vue'
 import DemoInputPage from './pages/components/DemoInputPage.vue'
 import DemoInputCodePage from './pages/components/DemoInputCodePage.vue'
 import DemoInputCodeItemPage from './pages/components/DemoInputCodeItemPage.vue'
+import DemoInputCountryPage from './pages/components/DemoInputCountryPage.vue'
 import DemoInputDatePage from './pages/components/DemoInputDatePage.vue'
 import DemoInputTimePage from './pages/components/DemoInputTimePage.vue'
 import DemoInputFileDropzonePage from './pages/components/DemoInputFileDropzonePage.vue'
 import DemoInputFileItemPage from './pages/components/DemoInputFileItemPage.vue'
 import DemoInputImagePage from './pages/components/DemoInputImagePage.vue'
+import DemoInputLanguagePage from './pages/components/DemoInputLanguagePage.vue'
 import DemoInputPhonePage from './pages/components/DemoInputPhonePage.vue'
 import DemoInputPhoneDialCodePage from './pages/components/DemoInputPhoneDialCodePage.vue'
 import DemoInputSearchPage from './pages/components/DemoInputSearchPage.vue'
@@ -447,6 +452,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoChartFunnelSimplePage
   },
   {
+    path: '/component-chart-gauge-simple',
+    name: 'component-chart-gauge-simple',
+    component: DemoChartGaugeSimplePage
+  },
+  {
     path: '/component-chart-grid',
     name: 'component-chart-grid',
     component: DemoChartGridPage
@@ -457,9 +467,14 @@ export const routes: RouteRecordRaw[] = [
     component: DemoChartLegendPage
   },
   {
-    path: '/component-chart-pie',
-    name: 'component-chart-pie',
-    component: DemoChartPiePage
+    path: '/component-chart-pie-simple',
+    name: 'component-chart-pie-simple',
+    component: DemoChartPieSimplePage
+  },
+  {
+    path: '/component-chart-radar-simple',
+    name: 'component-chart-radar-simple',
+    component: DemoChartRadarSimplePage
   },
   {
     path: '/component-chart-reference-line',
@@ -495,6 +510,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-chart-tooltip',
     name: 'component-chart-tooltip',
     component: DemoChartTooltipPage
+  },
+  {
+    path: '/component-chart-treemap-simple',
+    name: 'component-chart-treemap-simple',
+    component: DemoChartTreemapSimplePage
   },
   {
     path: '/component-checkbox',
@@ -717,6 +737,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoInputCodeItemPage
   },
   {
+    path: '/component-input-country',
+    name: 'component-input-country',
+    component: DemoInputCountryPage
+  },
+  {
     path: '/component-input-date',
     name: 'component-input-date',
     component: DemoInputDatePage
@@ -740,6 +765,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-input-image',
     name: 'component-input-image',
     component: DemoInputImagePage
+  },
+  {
+    path: '/component-input-language',
+    name: 'component-input-language',
+    component: DemoInputLanguagePage
   },
   {
     path: '/component-input-phone',

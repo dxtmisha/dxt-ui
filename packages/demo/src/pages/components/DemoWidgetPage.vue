@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import DemoFlex from '../../components/DemoFlex.vue'
+import DemoWidgetMatrixSection from '../../components/Widget/DemoWidgetMatrixSection.vue'
 
 const editing = ref(false)
 const width = ref(2)
@@ -48,6 +49,8 @@ const width = ref(2)
           <D1Button label="wider" size="sm" outline @click="width = width % 4 + 1"/>
         </DemoFlex>
       </D1Group>
+
+      <DemoWidgetMatrixSection/>
     </D1Section>
   </D1Page>
 </template>

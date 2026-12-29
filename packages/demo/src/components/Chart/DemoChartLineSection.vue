@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import type { ChartLineSize, ChartLineVariant, ChartSeriesList } from '@dxtmisha/constructor/Chart'
+import type {
+  ChartAreaStyle,
+  ChartLineCurve,
+  ChartLineSize,
+  ChartLineStyle,
+  ChartSeriesList,
+  ChartVisibilityMode
+} from '@dxtmisha/constructor/Chart'
 import {
   chartAxisScaleData,
   chartGridLinesFull,
@@ -8,44 +15,21 @@ import {
   chartSeriesPrimary
 } from '../../media/chart/chartDemoData'
 
-const lineVariants: readonly ChartLineVariant[] = [
-  'default',
-  'muted',
-  'solid',
-  'subtle',
-  'ghost'
-]
+import DemoBox from '../DemoBox.vue'
 
-const lineSizes: readonly ChartLineSize[] = [
-  'sm',
-  'md',
-  'lg',
-  'xl'
-]
+const areaStyles: readonly ChartAreaStyle[] = ['gradient', 'soft', 'tinted', 'filled', 'none']
+const lineCurves: readonly ChartLineCurve[] = ['smooth', 'linear', 'step', 'stepBefore', 'stepAfter']
+const lineStyles: readonly ChartLineStyle[] = ['solid', 'dashed', 'dotted']
+const lineSizes: readonly ChartLineSize[] = ['sm', 'md', 'lg', 'xl']
+const visibilityModes: readonly ChartVisibilityMode[] = ['all', 'edge', 'start', 'end', 'none']
 
-const overlaySeries: ChartSeriesList = [
-  {
-    ...chartMultiSeries[0],
-    attrs: {
-      variant: 'subtle',
-      labelVisibility: 'none'
-    }
-  },
-  {
-    ...chartMultiSeries[1],
-    attrs: {
-      variant: 'muted'
-    }
-  },
-  chartMultiSeries[2]
-]
-
-const legendSeries: ChartSeriesList = [
+const multiLineOverlaySeries: ChartSeriesList = [
   {
     ...chartMultiSeries[0],
     label: 'Refunds',
     attrs: {
-      variant: 'subtle',
+      areaStyle: 'none',
+      lineStyle: 'dashed',
       labelVisibility: 'none'
     }
   },
@@ -53,230 +37,348 @@ const legendSeries: ChartSeriesList = [
     ...chartMultiSeries[1],
     label: 'Orders',
     attrs: {
-      variant: 'muted'
+      areaStyle: 'soft',
+      mutedStroke: true
     }
   },
   {
     ...chartMultiSeries[2],
-    label: 'Revenue'
+    label: 'Revenue',
+    attrs: {
+      areaStyle: 'gradient'
+    }
   }
 ]
 </script>
 
 <template>
-  <D1Group label="Line Chart: Baseline, Multi-Series & Legend">
-    <D1Chart
-      data-testid="demo-chart-baseline"
-      aria-label="Baseline monthly revenue line chart"
-      :data="[chartSeriesPrimary]"
-      :grid-lines="chartGridLinesFull"
-      :tick-count-x="0"
-    />
+  <D1Group label="Line Chart: Multi-Series, Grouped vs Ungrouped Tooltip & Legend">
     <D1Grid>
       <D1GridItem base="12" md="6">
-        <D1Chart
-          data-testid="demo-chart-line-overlay-grouped"
-          aria-label="Multi-series line chart with grouped tooltip"
-          :data="overlaySeries"
-          :grid-lines="chartGridLinesFull"
-          :tick-count-x="0"
-        />
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">Grouped tooltip (default) + showLegend</div>
+          <D1Chart
+            data-testid="demo-chart-line-overlay-grouped"
+            aria-label="Multi-series line chart with grouped tooltip and legend"
+            :data="multiLineOverlaySeries"
+            :grid-lines="chartGridLinesFull"
+            :tick-count-x="0"
+            show-legend
+          />
+        </DemoBox>
       </D1GridItem>
       <D1GridItem base="12" md="6">
-        <D1Chart
-          data-testid="demo-chart-line-overlay-ungrouped"
-          aria-label="Multi-series line chart with ungrouped tooltip"
-          :data="overlaySeries"
-          :grid-lines="chartGridLinesFull"
-          :tick-count-x="0"
-          :group-tooltip="false"
-        />
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">Ungrouped tooltip (groupTooltip: false)</div>
+          <D1Chart
+            data-testid="demo-chart-line-overlay-ungrouped"
+            aria-label="Multi-series line chart with ungrouped tooltip"
+            :data="multiLineOverlaySeries"
+            :grid-lines="chartGridLinesFull"
+            :tick-count-x="0"
+            :group-tooltip="false"
+            show-legend
+          />
+        </DemoBox>
       </D1GridItem>
     </D1Grid>
-    <D1Chart
-      data-testid="demo-chart-line-legend"
-      aria-label="Multi-series line chart with legend"
-      :data="legendSeries"
-      :grid-lines="chartGridLinesFull"
-      :tick-count-x="0"
-      show-legend
-    />
   </D1Group>
 
-  <D1Group label="Line Chart: Variants (default, muted, solid, subtle, ghost)">
+  <D1Group label="Line Chart: Area Styles (gradient, soft, tinted, filled, none)">
     <D1Grid>
       <D1GridItem
-        v-for="variantName in lineVariants"
-        :key="variantName"
+        v-for="area in areaStyles"
+        :key="area"
         base="12"
         md="4"
       >
-        <D1Chart
-          :data-testid="`demo-chart-line-variant-${variantName}`"
-          :aria-label="`Line chart variant ${variantName}`"
-          :data="[{ ...chartSeriesPrimary, attrs: { variant: variantName } }]"
-        />
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">areaStyle: {{ area }}</div>
+          <D1Chart
+            :data-testid="`demo-chart-line-area-${area}`"
+            :aria-label="`Line chart areaStyle ${area}`"
+            :data="[{ ...chartSeriesPrimary, attrs: { areaStyle: area } }]"
+          />
+        </DemoBox>
+      </D1GridItem>
+      <D1GridItem base="12" md="4">
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">showLine: false + areaStyle: tinted (Area-only)</div>
+          <D1Chart
+            data-testid="demo-chart-line-area-only"
+            aria-label="Area-only line chart with stroke hidden"
+            :data="[{ ...chartSeriesPrimary, palette: 'teal', attrs: { showLine: false, areaStyle: 'tinted' } }]"
+          />
+        </DemoBox>
       </D1GridItem>
     </D1Grid>
   </D1Group>
 
-  <D1Group label="Line Chart: Style Modifiers & Stroke Sizes">
+  <D1Group label="Line Chart: Curve Modes (smooth, linear, step, stepBefore, stepAfter)">
     <D1Grid>
-      <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-no-area"
-          aria-label="Line chart without gradient area"
-          :data="[{ ...chartSeriesPrimary, attrs: { showArea: false } }]"
-        />
-      </D1GridItem>
-      <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-linear"
-          aria-label="Linear straight-segment line chart"
-          :data="[{ ...chartSeriesPrimary, attrs: { curve: 'linear' } }]"
-        />
-      </D1GridItem>
-      <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-gradient"
-          aria-label="Palette gradient line chart"
-          :data="[{
-            ...chartSeriesPrimary,
-            palette: 'rose',
-            attrs: {
-              lineSize: 'xl',
-              paletteGradient: ['sky', 'rose'],
-              showArea: false,
-              pointVisibility: 'none'
-            }
-          }]"
-        />
-      </D1GridItem>
-      <D1GridItem base="12" md="6">
-        <D1Chart
-          data-testid="demo-chart-line-dashed"
-          aria-label="Dashed line chart"
-          :data="[{ ...chartSeriesPrimary, palette: 'violet', attrs: { lineStyle: 'dashed' } }]"
-        />
-      </D1GridItem>
-      <D1GridItem base="12" md="6">
-        <D1Chart
-          data-testid="demo-chart-line-muted-stroke"
-          aria-label="Muted opacity line chart"
-          :data="[{ ...chartSeriesPrimary, palette: 'teal', attrs: { mutedStroke: true } }]"
-        />
+      <D1GridItem
+        v-for="curveMode in lineCurves"
+        :key="curveMode"
+        base="12"
+        md="4"
+      >
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">curve: {{ curveMode }}</div>
+          <D1Chart
+            :data-testid="`demo-chart-line-curve-${curveMode}`"
+            :aria-label="`Line chart curve ${curveMode}`"
+            :data="[{ ...chartSeriesPrimary, palette: 'indigo', attrs: { curve: curveMode, areaStyle: 'soft' } }]"
+          />
+        </DemoBox>
       </D1GridItem>
     </D1Grid>
+  </D1Group>
+
+  <D1Group label="Line Chart: Stroke Styles, Sizes, Muted Stroke & Palette Gradient">
     <D1Grid>
+      <D1GridItem
+        v-for="styleName in lineStyles"
+        :key="styleName"
+        base="12"
+        md="4"
+      >
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">lineStyle: {{ styleName }}</div>
+          <D1Chart
+            :data-testid="`demo-chart-line-style-${styleName}`"
+            :aria-label="`Line chart lineStyle ${styleName}`"
+            :data="[{ ...chartSeriesPrimary, palette: 'violet', attrs: { lineStyle: styleName, areaStyle: 'none' } }]"
+          />
+        </DemoBox>
+      </D1GridItem>
       <D1GridItem
         v-for="sizeName in lineSizes"
         :key="sizeName"
         base="12"
         md="3"
       >
-        <D1Chart
-          :data-testid="`demo-chart-line-size-${sizeName}`"
-          :aria-label="`Line chart stroke size ${sizeName}`"
-          :data="[{ ...chartSeriesPrimary, palette: 'indigo', attrs: { lineSize: sizeName } }]"
-        />
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">lineSize: {{ sizeName }}</div>
+          <D1Chart
+            :data-testid="`demo-chart-line-size-${sizeName}`"
+            :aria-label="`Line chart stroke size ${sizeName}`"
+            :data="[{ ...chartSeriesPrimary, palette: 'blue', attrs: { lineSize: sizeName, areaStyle: 'none' } }]"
+          />
+        </DemoBox>
+      </D1GridItem>
+      <D1GridItem base="12" md="6">
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">paletteGradient: ['sky', 'rose'] + lineSize: xl</div>
+          <D1Chart
+            data-testid="demo-chart-line-gradient"
+            aria-label="Palette gradient line chart"
+            :data="[{
+              ...chartSeriesPrimary,
+              palette: 'rose',
+              attrs: {
+                lineSize: 'xl',
+                paletteGradient: ['sky', 'rose'],
+                areaStyle: 'none',
+                pointVisibility: 'none'
+              }
+            }]"
+          />
+        </DemoBox>
+      </D1GridItem>
+      <D1GridItem base="12" md="6">
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">mutedStroke: true + areaStyle: soft</div>
+          <D1Chart
+            data-testid="demo-chart-line-muted-stroke"
+            aria-label="Muted opacity line chart"
+            :data="[{ ...chartSeriesPrimary, palette: 'teal', attrs: { mutedStroke: true, areaStyle: 'soft' } }]"
+          />
+        </DemoBox>
+      </D1GridItem>
+      <D1GridItem base="12" md="4">
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">null gaps (connectNulls: false) + point.palette</div>
+          <D1Chart
+            data-testid="demo-chart-line-null-gaps"
+            aria-label="Line chart with null gaps and per-point palettes"
+            :data="[{
+              name: 'gapsBreak',
+              palette: 'indigo',
+              data: [
+                { x: 1, y: 24, palette: 'emerald' },
+                { x: 2, y: 68 },
+                { x: 3, y: null },
+                { x: 4, y: 42 },
+                { x: 5, y: 88, palette: 'rose' }
+              ],
+              attrs: { areaStyle: 'soft', connectNulls: false }
+            }]"
+          />
+        </DemoBox>
+      </D1GridItem>
+      <D1GridItem base="12" md="4">
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">null gaps bridged (connectNulls: true)</div>
+          <D1Chart
+            data-testid="demo-chart-line-connect-nulls"
+            aria-label="Line chart bridging null gaps"
+            :data="[{
+              name: 'gapsBridge',
+              palette: 'teal',
+              data: [
+                { x: 1, y: 24 },
+                { x: 2, y: 68 },
+                { x: 3, y: null },
+                { x: 4, y: 42 },
+                { x: 5, y: 88 }
+              ],
+              attrs: { areaStyle: 'soft', connectNulls: true }
+            }]"
+          />
+        </DemoBox>
+      </D1GridItem>
+      <D1GridItem base="12" md="4">
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">Stacked Area (stackedX + multi-line)</div>
+          <D1Chart
+            data-testid="demo-chart-line-stacked-area"
+            aria-label="Stacked area line chart"
+            stacked-x
+            show-legend
+            :data="[
+              {
+                name: 'organicArea',
+                label: 'Organic',
+                type: 'line',
+                palette: 'teal',
+                data: [{ x: 1, y: 30 }, { x: 2, y: 42 }, { x: 3, y: 38 }, { x: 4, y: 55 }],
+                attrs: { areaStyle: 'tinted' }
+              },
+              {
+                name: 'paidArea',
+                label: 'Paid',
+                type: 'line',
+                palette: 'indigo',
+                data: [{ x: 1, y: 20 }, { x: 2, y: 28 }, { x: 3, y: 34 }, { x: 4, y: 25 }],
+                attrs: { areaStyle: 'tinted' }
+              }
+            ]"
+          />
+        </DemoBox>
       </D1GridItem>
     </D1Grid>
   </D1Group>
 
-  <D1Group label="Line Chart: Point & Label Visibility, Horizontal, Disabled & Empty">
+  <D1Group label="Line Chart: Point & Label Visibility (all, edge, start, end, none)">
     <D1Grid>
-      <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-point-start"
-          aria-label="Line chart with point only at start"
-          :data="[{ ...chartSeriesPrimary, palette: 'teal' }]"
-          point-visibility="start"
-        />
+      <D1GridItem
+        v-for="mode in visibilityModes"
+        :key="`point-${mode}`"
+        base="12"
+        md="4"
+      >
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">pointVisibility: {{ mode }}</div>
+          <D1Chart
+            :data-testid="`demo-chart-line-point-${mode}`"
+            :aria-label="`Line chart with pointVisibility ${mode}`"
+            :data="[{ ...chartSeriesPrimary, palette: 'teal', attrs: { areaStyle: 'none' } }]"
+            :point-visibility="mode"
+            label-visibility="none"
+          />
+        </DemoBox>
       </D1GridItem>
-      <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-point-end"
-          aria-label="Line chart with point only at end"
-          :data="[{ ...chartSeriesPrimary, palette: 'teal' }]"
-          point-visibility="end"
-        />
+      <D1GridItem
+        v-for="mode in visibilityModes"
+        :key="`label-${mode}`"
+        base="12"
+        md="4"
+      >
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">labelVisibility: {{ mode }}</div>
+          <D1Chart
+            :data-testid="`demo-chart-line-label-${mode}`"
+            :aria-label="`Line chart with labelVisibility ${mode}`"
+            :data="[{ ...chartSeriesPrimary, palette: 'emerald', attrs: { areaStyle: 'none' } }]"
+            :label-visibility="mode"
+          />
+        </DemoBox>
       </D1GridItem>
-      <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-point-none"
-          aria-label="Line chart with points hidden"
-          :data="[{ ...chartSeriesPrimary, palette: 'teal' }]"
-          point-visibility="none"
-        />
-      </D1GridItem>
-      <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-label-start"
-          aria-label="Line chart with label only at start"
-          :data="[{ ...chartSeriesPrimary, palette: 'emerald' }]"
-          label-visibility="start"
-        />
-      </D1GridItem>
-      <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-label-end"
-          aria-label="Line chart with label only at end"
-          :data="[{ ...chartSeriesPrimary, palette: 'emerald' }]"
-          label-visibility="end"
-        />
-      </D1GridItem>
-      <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-label-none"
-          aria-label="Line chart with labels hidden"
-          :data="[{ ...chartSeriesPrimary, palette: 'emerald' }]"
-          label-visibility="none"
-        />
+    </D1Grid>
+  </D1Group>
+
+  <D1Group label="Line Chart: Horizontal (direction='y'), Disabled & Empty Placeholders">
+    <D1Grid>
+      <D1GridItem base="12" md="6">
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">Scaled line along X axis (direction: x)</div>
+          <D1Chart
+            data-testid="demo-chart-line-axis-x"
+            aria-label="Scaled line chart along X axis"
+            :data="[{ name: 'axisX', palette: 'teal', data: chartAxisScaleData }]"
+          />
+        </DemoBox>
       </D1GridItem>
       <D1GridItem base="12" md="6">
-        <D1Chart
-          data-testid="demo-chart-line-axis-x"
-          aria-label="Scaled line chart along X axis"
-          :data="[{ name: 'axisX', palette: 'teal', data: chartAxisScaleData }]"
-        />
-      </D1GridItem>
-      <D1GridItem base="12" md="6">
-        <D1Chart
-          data-testid="demo-chart-line-axis-y"
-          aria-label="Scaled horizontal line chart along Y axis"
-          :data="[{ name: 'axisY', palette: 'teal', data: chartAxisScaleData }]"
-          direction="y"
-          axis-visibility="y"
-        />
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">Horizontal line along Y axis (direction: y)</div>
+          <D1Chart
+            data-testid="demo-chart-line-axis-y"
+            aria-label="Scaled horizontal line chart along Y axis"
+            :data="[{ name: 'axisY', palette: 'teal', data: chartAxisScaleData }]"
+            direction="y"
+            axis-visibility="y"
+          />
+        </DemoBox>
       </D1GridItem>
       <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-disabled"
-          aria-label="Disabled line chart"
-          :data="[{ ...chartSeriesPrimary, palette: 'sky', data: chartMonthlyDataA }]"
-          label-visibility="start"
-          disabled
-        />
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">disabled: true</div>
+          <D1Chart
+            data-testid="demo-chart-line-disabled"
+            aria-label="Disabled line chart"
+            :data="[{ ...chartSeriesPrimary, palette: 'sky', data: chartMonthlyDataA }]"
+            label-visibility="start"
+            disabled
+          />
+        </DemoBox>
       </D1GridItem>
       <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-empty-x"
-          aria-label="Empty line chart X axis"
-          :data="[{ name: 'emptyX', palette: 'sky', data: [] }]"
-          :grid-lines="chartGridLinesFull"
-          :tick-count-x="0"
-        />
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">Empty X line (emptyHeight: 40, emptyInset: 24)</div>
+          <D1Chart
+            data-testid="demo-chart-line-empty-x"
+            aria-label="Empty line chart X axis"
+            :data="[{ name: 'emptyX', palette: 'sky', data: [], attrs: { emptyHeight: 40, emptyInset: 24 } }]"
+            :grid-lines="chartGridLinesFull"
+            :tick-count-x="0"
+          />
+        </DemoBox>
       </D1GridItem>
       <D1GridItem base="12" md="4">
-        <D1Chart
-          data-testid="demo-chart-line-empty-y"
-          aria-label="Empty line chart Y axis"
-          :data="[{ name: 'emptyY', palette: 'sky', data: [] }]"
-          direction="y"
-          :grid-lines="chartGridLinesFull"
-          :tick-count-x="0"
-        />
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-line__caption">Empty Y line (direction: y)</div>
+          <D1Chart
+            data-testid="demo-chart-line-empty-y"
+            aria-label="Empty line chart Y axis"
+            :data="[{ name: 'emptyY', palette: 'sky', data: [] }]"
+            direction="y"
+            :grid-lines="chartGridLinesFull"
+            :tick-count-x="0"
+          />
+        </DemoBox>
       </D1GridItem>
     </D1Grid>
   </D1Group>
 </template>
+
+<style lang="scss">
+@use '@dxtmisha/d1/ui-properties' as ui;
+
+.demo-chart-line {
+  &__caption {
+    margin-bottom: ui.v('?sys.spacing.xs');
+    @include ui.color(ui.v('?sys.palette.onSurfaceVariant'));
+  }
+}
+</style>

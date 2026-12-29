@@ -28,6 +28,7 @@ const propsNames: StorybookProps = [
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'resolution', type: 'number' },
   { name: 'showConnectors', type: 'boolean' },
+  { name: 'showTrack', type: 'boolean' },
   { name: 'stackedX', type: 'boolean' },
   { name: 'stackedY', type: 'boolean' },
   { name: 'tickCountX', type: 'number' },

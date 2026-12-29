@@ -29,6 +29,8 @@ export type ChartSeriesLinePropsBasic = ChartScalePropsInclude & {
   paletteGradient?: readonly [string, string]
   /** Render the line stroke path / Отображать ли линию графика */
   showLine?: boolean
+  /** Connect adjacent valid points across null gaps instead of breaking the line / Соединять линию через пропуски null вместо разрыва */
+  connectNulls?: boolean
   /** Point visibility mode / Режим отображения точек */
   pointVisibility?: ChartVisibilityMode
   /** Value label visibility mode / Режим отображения подписей значений */

@@ -12,7 +12,7 @@ describe('GalleryZoom', () => {
 
     return {
       emits,
-      zoom: new GalleryZoom(props, emits as unknown as ConstrEmit<GalleryEmits>)
+      zoom: new GalleryZoom(props, () => false, emits as unknown as ConstrEmit<GalleryEmits>)
     }
   }
 

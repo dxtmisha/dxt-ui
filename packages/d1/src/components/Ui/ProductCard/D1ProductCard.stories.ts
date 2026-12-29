@@ -4,6 +4,7 @@ import D1ProductCard from './D1ProductCard.vue'
 import { ProductCardWikiStorybook } from './wiki'
 
 // :story-import [!] System label / Системная метка
+import D1Skeleton from '../Skeleton/D1Skeleton.vue'
 import { ref } from 'vue'
 import { image1, image2 } from '@dxtmisha/wiki/media'
 import { expect, within, userEvent } from 'storybook/test'
@@ -107,6 +108,27 @@ export const ProductCardTestCases: Story = {
     await expect(canvas.getByTestId('log')).toHaveTextContent('actions')
     await userEvent.click(canvas.getByRole('button', { name: 'Like' }))
     await expect(canvas.getByTestId('log')).toHaveTextContent('media')
+  }
+}
+export const ProductCardTestSkeleton: Story = {
+  name: 'Тест: состояние скелетона',
+  render: () => ({
+    components: { D1ProductCard, D1Skeleton },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+  <D1Skeleton :active="true">
+    <div data-testid="skeleton"><D1ProductCard label="Chair" :price="75" currency="USD" is-skeleton/></div>
+  </D1Skeleton>
+  <div data-testid="ready"><D1ProductCard label="Chair" :price="75" currency="USD"/></div>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getByTestId('skeleton').querySelector('[class*="skeleton"]')).not.toBeNull()
+    await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).toBeNull()
   }
 }
 // :story-items [!] System label / Системная метка

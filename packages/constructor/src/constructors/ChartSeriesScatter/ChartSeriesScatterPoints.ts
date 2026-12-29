@@ -4,7 +4,7 @@ import { isNumber } from '@dxtmisha/functional-basic'
 
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
 import type { ChartCoordinateList, ChartVisibilityMode } from '../../types/chartTypes'
-import type { ChartSeriesScatterPointItem } from './basicTypes'
+import type { ChartSeriesScatterPointItem, ChartSeriesScatterTrendLine } from './basicTypes'
 import type { ChartSeriesScatterProps } from './props'
 
 /**
@@ -54,6 +54,7 @@ export class ChartSeriesScatterPoints {
     const maxSize = Math.max(minSize, this.getMaxPointSize())
 
     const finiteSizes = list
+      .filter(point => !point.isNull)
       .map(point => point.size)
       .filter((value): value is number => isNumber(value) && Number.isFinite(value) && value >= 0)
 
@@ -62,7 +63,19 @@ export class ChartSeriesScatterPoints {
     const maxWeight = hasBubbleSizes ? Math.max(...finiteSizes) : 0
     const weightSpan = maxWeight - minWeight
 
-    return list.map((point, index) => {
+    const result: ChartSeriesScatterPointItem[] = []
+
+    list.forEach((point, index) => {
+      if (
+        point.isNull
+        || point.percentNumberX < 0
+        || point.percentNumberX > 100
+        || point.percentNumberY < 0
+        || point.percentNumberY > 100
+      ) {
+        return
+      }
+
       let diameter = defaultSize
 
       if (hasBubbleSizes && isNumber(point.size) && Number.isFinite(point.size) && point.size >= 0) {
@@ -73,14 +86,77 @@ export class ChartSeriesScatterPoints {
         diameter = Math.round((minSize + ratio * (maxSize - minSize)) * 10) / 10
       }
 
-      return {
+      result.push({
         key: `${seriesName}-point-${index}`,
         percentX: point.percentX,
         percentY: point.percentY,
         sizePx: `${diameter}px`,
-        isFocus: activeFocus === index
-      }
+        isFocus: activeFocus === index,
+        palette: point.palette
+      })
     })
+
+    return result
+  })
+
+  /** Computed OLS linear regression trend line endpoints in percentage coordinates / Вычисляемые конечные точки линии тренда (МНК) */
+  readonly trendLine = computed<ChartSeriesScatterTrendLine | undefined>(() => {
+    if (!this.props.showTrendLine) {
+      return undefined
+    }
+
+    const valid = this.coordinates.value.filter(point => !point.isNull)
+
+    if (valid.length < 2) {
+      return undefined
+    }
+
+    const count = valid.length
+    let sumX = 0
+    let sumY = 0
+    let minX = valid[0].pointX
+    let maxX = valid[0].pointX
+
+    for (const point of valid) {
+      sumX += point.pointX
+      sumY += point.pointY
+
+      if (point.pointX < minX) {
+        minX = point.pointX
+      }
+
+      if (point.pointX > maxX) {
+        maxX = point.pointX
+      }
+    }
+
+    const meanX = sumX / count
+    const meanY = sumY / count
+    let covariance = 0
+    let variance = 0
+
+    for (const point of valid) {
+      const deltaX = point.pointX - meanX
+      covariance += deltaX * (point.pointY - meanY)
+      variance += deltaX * deltaX
+    }
+
+    if (variance <= 0) {
+      return undefined
+    }
+
+    const slope = covariance / variance
+    const intercept = meanY - slope * meanX
+    const context = this.context()
+    const startCoordinate = context.toCoordinateItem({ x: minX, y: slope * minX + intercept })
+    const endCoordinate = context.toCoordinateItem({ x: maxX, y: slope * maxX + intercept })
+
+    return {
+      x1: startCoordinate.percentX,
+      y1: startCoordinate.percentY,
+      x2: endCoordinate.percentX,
+      y2: endCoordinate.percentY
+    }
   })
 
   /**

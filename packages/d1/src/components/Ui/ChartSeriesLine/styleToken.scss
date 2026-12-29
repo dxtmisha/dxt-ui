@@ -22,11 +22,6 @@
         --d1-chartSeriesLine-gradientStartOpacity: 1;
         --d1-chartSeriesLine-gradientEndOpacity: 1;
       }
-      
-      &--empty {
-        --d1-chartSeriesLine-gradientStartOpacity: var(--d1-sys-opacity-border);
-        --d1-chartSeriesLine-gradientEndOpacity: 0;
-      }
     }
     
     &__gradientStopStart {
@@ -44,9 +39,9 @@
       @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
     }
     
-    &__emptyBase {
-      @include ui.fillOpacity(#{var(--d1-sys-opacity-scrim)});
-      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+    &__empty {
+      @include ui.stroke(#{var(--d1-sys-palette-outline)});
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-border)});
     }
     
     &__point {

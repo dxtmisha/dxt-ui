@@ -10191,60 +10191,39 @@
           }
         }
       },
-      "chartGrid": {
-        "name": "d1-chartGrid",
-        "type": "component",
-        "value": {
-          "dashArray": {
-            "name": "--d1-chartGrid-dashArray",
-            "type": "var",
-            "value": "4 4"
-          },
-          "dotArray": {
-            "name": "--d1-chartGrid-dotArray",
-            "type": "var",
-            "value": "1 3"
-          }
-        }
-      },
-      "chartPie": {
-        "name": "d1-chartPie",
+      "chartGaugeSimple": {
+        "name": "d1-chartGaugeSimple",
         "type": "component",
         "value": {
           "chartSize": {
-            "name": "--d1-chartPie-chartSize",
+            "name": "--d1-chartGaugeSimple-chartSize",
             "type": "var",
             "value": "{ref.spacing.44}"
           },
           "compactChartSize": {
-            "name": "--d1-chartPie-compactChartSize",
+            "name": "--d1-chartGaugeSimple-compactChartSize",
             "type": "var",
             "value": "{ref.spacing.36}"
           },
           "gap": {
-            "name": "--d1-chartPie-gap",
+            "name": "--d1-chartGaugeSimple-gap",
             "type": "var",
             "value": "{sys.spacing.lg}"
           },
           "legendGap": {
-            "name": "--d1-chartPie-legendGap",
+            "name": "--d1-chartGaugeSimple-legendGap",
             "type": "var",
             "value": "{sys.spacing.xs}"
           },
           "itemGap": {
-            "name": "--d1-chartPie-itemGap",
+            "name": "--d1-chartGaugeSimple-itemGap",
             "type": "var",
             "value": "{sys.spacing.xs}"
           },
           "markerSize": {
-            "name": "--d1-chartPie-markerSize",
+            "name": "--d1-chartGaugeSimple-markerSize",
             "type": "var",
             "value": "{sys.spacing.sm}"
-          },
-          "activeOffset": {
-            "name": "--d1-chartPie-activeOffset",
-            "type": "var",
-            "value": "{sys.spacing.x}"
           },
           "adaptive": {
             "name": "&--adaptive",
@@ -10255,12 +10234,12 @@
                 "type": "state",
                 "value": {
                   "chartSize": {
-                    "name": "--d1-chartPie-chartSize",
+                    "name": "--d1-chartGaugeSimple-chartSize",
                     "type": "var",
                     "value": "{??compactChartSize}"
                   },
                   "layoutDirection": {
-                    "name": "--d1-chartPie-layoutDirection",
+                    "name": "--d1-chartGaugeSimple-layoutDirection",
                     "type": "var",
                     "value": "column"
                   }
@@ -10275,12 +10254,12 @@
                     "type": "media-max",
                     "value": {
                       "chartSize": {
-                        "name": "--d1-chartPie-chartSize",
+                        "name": "--d1-chartGaugeSimple-chartSize",
                         "type": "var",
                         "value": "{??compactChartSize}"
                       },
                       "layoutDirection": {
-                        "name": "--d1-chartPie-layoutDirection",
+                        "name": "--d1-chartGaugeSimple-layoutDirection",
                         "type": "var",
                         "value": "column"
                       }
@@ -10297,12 +10276,12 @@
                     "type": "media-max",
                     "value": {
                       "chartSize": {
-                        "name": "--d1-chartPie-chartSize",
+                        "name": "--d1-chartGaugeSimple-chartSize",
                         "type": "var",
                         "value": "{??compactChartSize}"
                       },
                       "layoutDirection": {
-                        "name": "--d1-chartPie-layoutDirection",
+                        "name": "--d1-chartGaugeSimple-layoutDirection",
                         "type": "var",
                         "value": "column"
                       }
@@ -10319,12 +10298,12 @@
                     "type": "media-max",
                     "value": {
                       "chartSize": {
-                        "name": "--d1-chartPie-chartSize",
+                        "name": "--d1-chartGaugeSimple-chartSize",
                         "type": "var",
                         "value": "{??compactChartSize}"
                       },
                       "layoutDirection": {
-                        "name": "--d1-chartPie-layoutDirection",
+                        "name": "--d1-chartGaugeSimple-layoutDirection",
                         "type": "var",
                         "value": "column"
                       }
@@ -10341,12 +10320,12 @@
                     "type": "media-max",
                     "value": {
                       "chartSize": {
-                        "name": "--d1-chartPie-chartSize",
+                        "name": "--d1-chartGaugeSimple-chartSize",
                         "type": "var",
                         "value": "{??compactChartSize}"
                       },
                       "layoutDirection": {
-                        "name": "--d1-chartPie-layoutDirection",
+                        "name": "--d1-chartGaugeSimple-layoutDirection",
                         "type": "var",
                         "value": "column"
                       }
@@ -10363,12 +10342,12 @@
                     "type": "media-max",
                     "value": {
                       "chartSize": {
-                        "name": "--d1-chartPie-chartSize",
+                        "name": "--d1-chartGaugeSimple-chartSize",
                         "type": "var",
                         "value": "{??compactChartSize}"
                       },
                       "layoutDirection": {
-                        "name": "--d1-chartPie-layoutDirection",
+                        "name": "--d1-chartGaugeSimple-layoutDirection",
                         "type": "var",
                         "value": "column"
                       }
@@ -10391,12 +10370,12 @@
                     "type": "container-max",
                     "value": {
                       "chartSize": {
-                        "name": "--d1-chartPie-chartSize",
+                        "name": "--d1-chartGaugeSimple-chartSize",
                         "type": "var",
                         "value": "{??compactChartSize}"
                       },
                       "layoutDirection": {
-                        "name": "--d1-chartPie-layoutDirection",
+                        "name": "--d1-chartGaugeSimple-layoutDirection",
                         "type": "var",
                         "value": "column"
                       }
@@ -10413,12 +10392,12 @@
                     "type": "container-max",
                     "value": {
                       "chartSize": {
-                        "name": "--d1-chartPie-chartSize",
+                        "name": "--d1-chartGaugeSimple-chartSize",
                         "type": "var",
                         "value": "{??compactChartSize}"
                       },
                       "layoutDirection": {
-                        "name": "--d1-chartPie-layoutDirection",
+                        "name": "--d1-chartGaugeSimple-layoutDirection",
                         "type": "var",
                         "value": "column"
                       }
@@ -10435,12 +10414,12 @@
                     "type": "container-max",
                     "value": {
                       "chartSize": {
-                        "name": "--d1-chartPie-chartSize",
+                        "name": "--d1-chartGaugeSimple-chartSize",
                         "type": "var",
                         "value": "{??compactChartSize}"
                       },
                       "layoutDirection": {
-                        "name": "--d1-chartPie-layoutDirection",
+                        "name": "--d1-chartGaugeSimple-layoutDirection",
                         "type": "var",
                         "value": "column"
                       }
@@ -10457,12 +10436,12 @@
                     "type": "container-max",
                     "value": {
                       "chartSize": {
-                        "name": "--d1-chartPie-chartSize",
+                        "name": "--d1-chartGaugeSimple-chartSize",
                         "type": "var",
                         "value": "{??compactChartSize}"
                       },
                       "layoutDirection": {
-                        "name": "--d1-chartPie-layoutDirection",
+                        "name": "--d1-chartGaugeSimple-layoutDirection",
                         "type": "var",
                         "value": "column"
                       }
@@ -10479,12 +10458,601 @@
                     "type": "container-max",
                     "value": {
                       "chartSize": {
-                        "name": "--d1-chartPie-chartSize",
+                        "name": "--d1-chartGaugeSimple-chartSize",
                         "type": "var",
                         "value": "{??compactChartSize}"
                       },
                       "layoutDirection": {
-                        "name": "--d1-chartPie-layoutDirection",
+                        "name": "--d1-chartGaugeSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "chartGrid": {
+        "name": "d1-chartGrid",
+        "type": "component",
+        "value": {
+          "dashArray": {
+            "name": "--d1-chartGrid-dashArray",
+            "type": "var",
+            "value": "4 4"
+          },
+          "dotArray": {
+            "name": "--d1-chartGrid-dotArray",
+            "type": "var",
+            "value": "1 3"
+          }
+        }
+      },
+      "chartPieSimple": {
+        "name": "d1-chartPieSimple",
+        "type": "component",
+        "value": {
+          "chartSize": {
+            "name": "--d1-chartPieSimple-chartSize",
+            "type": "var",
+            "value": "{ref.spacing.44}"
+          },
+          "compactChartSize": {
+            "name": "--d1-chartPieSimple-compactChartSize",
+            "type": "var",
+            "value": "{ref.spacing.36}"
+          },
+          "gap": {
+            "name": "--d1-chartPieSimple-gap",
+            "type": "var",
+            "value": "{sys.spacing.lg}"
+          },
+          "legendGap": {
+            "name": "--d1-chartPieSimple-legendGap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "itemGap": {
+            "name": "--d1-chartPieSimple-itemGap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "markerSize": {
+            "name": "--d1-chartPieSimple-markerSize",
+            "type": "var",
+            "value": "{sys.spacing.sm}"
+          },
+          "activeOffset": {
+            "name": "--d1-chartPieSimple-activeOffset",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "adaptive": {
+            "name": "&--adaptive",
+            "type": "state",
+            "value": {
+              "compactAlways": {
+                "name": "&--compactAlways",
+                "type": "state",
+                "value": {
+                  "chartSize": {
+                    "name": "--d1-chartPieSimple-chartSize",
+                    "type": "var",
+                    "value": "{??compactChartSize}"
+                  },
+                  "layoutDirection": {
+                    "name": "--d1-chartPieSimple-layoutDirection",
+                    "type": "var",
+                    "value": "column"
+                  }
+                }
+              },
+              "compactSm": {
+                "name": "&--compactSm",
+                "type": "state",
+                "value": {
+                  "mediaMaxSm": {
+                    "name": "(max-width: calc(640px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartPieSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartPieSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactMd": {
+                "name": "&--compactMd",
+                "type": "state",
+                "value": {
+                  "mediaMaxMd": {
+                    "name": "(max-width: calc(768px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartPieSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartPieSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactLg": {
+                "name": "&--compactLg",
+                "type": "state",
+                "value": {
+                  "mediaMaxLg": {
+                    "name": "(max-width: calc(1024px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartPieSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartPieSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactXl": {
+                "name": "&--compactXl",
+                "type": "state",
+                "value": {
+                  "mediaMaxXl": {
+                    "name": "(max-width: calc(1280px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartPieSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartPieSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compact2xl": {
+                "name": "&--compact2xl",
+                "type": "state",
+                "value": {
+                  "mediaMax2xl": {
+                    "name": "(max-width: calc(1536px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartPieSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartPieSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "container": {
+            "name": "&--container",
+            "type": "state",
+            "value": {
+              "compactSm": {
+                "name": "&--compactSm",
+                "type": "state",
+                "value": {
+                  "containerMaxSm": {
+                    "name": "(max-width: calc(640px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartPieSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartPieSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactMd": {
+                "name": "&--compactMd",
+                "type": "state",
+                "value": {
+                  "containerMaxMd": {
+                    "name": "(max-width: calc(768px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartPieSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartPieSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactLg": {
+                "name": "&--compactLg",
+                "type": "state",
+                "value": {
+                  "containerMaxLg": {
+                    "name": "(max-width: calc(1024px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartPieSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartPieSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactXl": {
+                "name": "&--compactXl",
+                "type": "state",
+                "value": {
+                  "containerMaxXl": {
+                    "name": "(max-width: calc(1280px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartPieSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartPieSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compact2xl": {
+                "name": "&--compact2xl",
+                "type": "state",
+                "value": {
+                  "containerMax2xl": {
+                    "name": "(max-width: calc(1536px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartPieSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartPieSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "chartRadarSimple": {
+        "name": "d1-chartRadarSimple",
+        "type": "component",
+        "value": {
+          "chartSize": {
+            "name": "--d1-chartRadarSimple-chartSize",
+            "type": "var",
+            "value": "{ref.spacing.64}"
+          },
+          "compactChartSize": {
+            "name": "--d1-chartRadarSimple-compactChartSize",
+            "type": "var",
+            "value": "{ref.spacing.48}"
+          },
+          "gap": {
+            "name": "--d1-chartRadarSimple-gap",
+            "type": "var",
+            "value": "{sys.spacing.md}"
+          },
+          "legendGap": {
+            "name": "--d1-chartRadarSimple-legendGap",
+            "type": "var",
+            "value": "{sys.spacing.sm}"
+          },
+          "itemGap": {
+            "name": "--d1-chartRadarSimple-itemGap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "markerSize": {
+            "name": "--d1-chartRadarSimple-markerSize",
+            "type": "var",
+            "value": "{sys.spacing.sm}"
+          },
+          "adaptive": {
+            "name": "&--adaptive",
+            "type": "state",
+            "value": {
+              "compactAlways": {
+                "name": "&--compactAlways",
+                "type": "state",
+                "value": {
+                  "chartSize": {
+                    "name": "--d1-chartRadarSimple-chartSize",
+                    "type": "var",
+                    "value": "{??compactChartSize}"
+                  },
+                  "layoutDirection": {
+                    "name": "--d1-chartRadarSimple-layoutDirection",
+                    "type": "var",
+                    "value": "column"
+                  }
+                }
+              },
+              "compactSm": {
+                "name": "&--compactSm",
+                "type": "state",
+                "value": {
+                  "mediaMaxSm": {
+                    "name": "(max-width: calc(640px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartRadarSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartRadarSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactMd": {
+                "name": "&--compactMd",
+                "type": "state",
+                "value": {
+                  "mediaMaxMd": {
+                    "name": "(max-width: calc(768px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartRadarSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartRadarSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactLg": {
+                "name": "&--compactLg",
+                "type": "state",
+                "value": {
+                  "mediaMaxLg": {
+                    "name": "(max-width: calc(1024px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartRadarSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartRadarSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactXl": {
+                "name": "&--compactXl",
+                "type": "state",
+                "value": {
+                  "mediaMaxXl": {
+                    "name": "(max-width: calc(1280px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartRadarSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartRadarSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compact2xl": {
+                "name": "&--compact2xl",
+                "type": "state",
+                "value": {
+                  "mediaMax2xl": {
+                    "name": "(max-width: calc(1536px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartRadarSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartRadarSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "container": {
+            "name": "&--container",
+            "type": "state",
+            "value": {
+              "compactSm": {
+                "name": "&--compactSm",
+                "type": "state",
+                "value": {
+                  "containerMaxSm": {
+                    "name": "(max-width: calc(640px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartRadarSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartRadarSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactMd": {
+                "name": "&--compactMd",
+                "type": "state",
+                "value": {
+                  "containerMaxMd": {
+                    "name": "(max-width: calc(768px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartRadarSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartRadarSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactLg": {
+                "name": "&--compactLg",
+                "type": "state",
+                "value": {
+                  "containerMaxLg": {
+                    "name": "(max-width: calc(1024px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartRadarSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartRadarSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactXl": {
+                "name": "&--compactXl",
+                "type": "state",
+                "value": {
+                  "containerMaxXl": {
+                    "name": "(max-width: calc(1280px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartRadarSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartRadarSimple-layoutDirection",
+                        "type": "var",
+                        "value": "column"
+                      }
+                    }
+                  }
+                }
+              },
+              "compact2xl": {
+                "name": "&--compact2xl",
+                "type": "state",
+                "value": {
+                  "containerMax2xl": {
+                    "name": "(max-width: calc(1536px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartSize": {
+                        "name": "--d1-chartRadarSimple-chartSize",
+                        "type": "var",
+                        "value": "{??compactChartSize}"
+                      },
+                      "layoutDirection": {
+                        "name": "--d1-chartRadarSimple-layoutDirection",
                         "type": "var",
                         "value": "column"
                       }
@@ -10553,6 +11121,59 @@
           }
         }
       },
+      "chartSeriesBoxplot": {
+        "name": "d1-chartSeriesBoxplot",
+        "type": "component",
+        "value": {
+          "maxSize": {
+            "name": "--d1-chartSeriesBoxplot-maxSize",
+            "type": "var",
+            "value": "{ref.spacing.8}"
+          },
+          "borderRadius": {
+            "name": "--d1-chartSeriesBoxplot-borderRadius",
+            "type": "var",
+            "value": "{sys.rounded.sm}"
+          },
+          "strokeWidth": {
+            "name": "--d1-chartSeriesBoxplot-strokeWidth",
+            "type": "var",
+            "value": "1.5"
+          }
+        }
+      },
+      "chartSeriesCandlestick": {
+        "name": "d1-chartSeriesCandlestick",
+        "type": "component",
+        "value": {
+          "maxSize": {
+            "name": "--d1-chartSeriesCandlestick-maxSize",
+            "type": "var",
+            "value": "{ref.spacing.8}"
+          },
+          "borderRadius": {
+            "name": "--d1-chartSeriesCandlestick-borderRadius",
+            "type": "var",
+            "value": "{ref.spacing.2px}"
+          },
+          "wickWidth": {
+            "name": "--d1-chartSeriesCandlestick-wickWidth",
+            "type": "var",
+            "value": "1.5"
+          }
+        }
+      },
+      "chartSeriesHeatmap": {
+        "name": "d1-chartSeriesHeatmap",
+        "type": "component",
+        "value": {
+          "cellRadius": {
+            "name": "--d1-chartSeriesHeatmap-cellRadius",
+            "type": "var",
+            "value": "{sys.rounded.sm}"
+          }
+        }
+      },
       "chartSeriesLine": {
         "name": "d1-chartSeriesLine",
         "type": "component",
@@ -10599,17 +11220,6 @@
                     "name": "--d1-chartSeriesLine-gradientEndOpacity",
                     "type": "var",
                     "value": "1"
-                  }
-                }
-              },
-              "&--empty": {
-                "name": "&--empty",
-                "type": "scss",
-                "value": {
-                  "gradientStartOpacity": {
-                    "name": "--d1-chartSeriesLine-gradientStartOpacity",
-                    "type": "var",
-                    "value": "{sys.opacity.border}"
                   }
                 }
               }
@@ -10666,6 +11276,53 @@
           }
         }
       },
+      "chartSeriesLollipop": {
+        "name": "d1-chartSeriesLollipop",
+        "type": "component",
+        "value": {
+          "labelOffset": {
+            "name": "--d1-chartSeriesLollipop-labelOffset",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "strokeWidth": {
+            "name": "--d1-chartSeriesLollipop-strokeWidth",
+            "type": "var",
+            "value": "2"
+          },
+          "focusScale": {
+            "name": "--d1-chartSeriesLollipop-focusScale",
+            "type": "var",
+            "value": "1.35"
+          }
+        }
+      },
+      "chartSeriesRange": {
+        "name": "d1-chartSeriesRange",
+        "type": "component",
+        "value": {
+          "gradientStartOpacity": {
+            "name": "--d1-chartSeriesRange-gradientStartOpacity",
+            "type": "var",
+            "value": "{sys.opacity.primary.disabled}"
+          },
+          "gradientEndOpacity": {
+            "name": "--d1-chartSeriesRange-gradientEndOpacity",
+            "type": "var",
+            "value": "{sys.opacity.hover}"
+          },
+          "dashArray": {
+            "name": "--d1-chartSeriesRange-dashArray",
+            "type": "var",
+            "value": "6 4"
+          },
+          "dotArray": {
+            "name": "--d1-chartSeriesRange-dotArray",
+            "type": "var",
+            "value": "0.5 5"
+          }
+        }
+      },
       "chartSeriesScatter": {
         "name": "d1-chartSeriesScatter",
         "type": "component",
@@ -10684,6 +11341,37 @@
             "name": "--d1-chartSeriesScatter-focusScale",
             "type": "var",
             "value": "1.35"
+          }
+        }
+      },
+      "chartSeriesWaterfall": {
+        "name": "d1-chartSeriesWaterfall",
+        "type": "component",
+        "value": {
+          "maxSize": {
+            "name": "--d1-chartSeriesWaterfall-maxSize",
+            "type": "var",
+            "value": "{ref.spacing.8}"
+          },
+          "borderRadius": {
+            "name": "--d1-chartSeriesWaterfall-borderRadius",
+            "type": "var",
+            "value": "{sys.rounded.sm}"
+          },
+          "labelOffset": {
+            "name": "--d1-chartSeriesWaterfall-labelOffset",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "gradientStartOpacity": {
+            "name": "--d1-chartSeriesWaterfall-gradientStartOpacity",
+            "type": "var",
+            "value": "{sys.opacity.primary.high}"
+          },
+          "gradientEndOpacity": {
+            "name": "--d1-chartSeriesWaterfall-gradientEndOpacity",
+            "type": "var",
+            "value": "{sys.opacity.border}"
           }
         }
       },
@@ -11101,6 +11789,220 @@
             "name": "--d1-chartTooltip-offset",
             "type": "var",
             "value": "{sys.spacing.sm}"
+          }
+        }
+      },
+      "chartTreemapSimple": {
+        "name": "d1-chartTreemapSimple",
+        "type": "component",
+        "value": {
+          "chartHeight": {
+            "name": "--d1-chartTreemapSimple-chartHeight",
+            "type": "var",
+            "value": "{ref.spacing.64}"
+          },
+          "compactHeight": {
+            "name": "--d1-chartTreemapSimple-compactHeight",
+            "type": "var",
+            "value": "{ref.spacing.44}"
+          },
+          "tileGap": {
+            "name": "--d1-chartTreemapSimple-tileGap",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          },
+          "adaptive": {
+            "name": "&--adaptive",
+            "type": "state",
+            "value": {
+              "compactAlways": {
+                "name": "&--compactAlways",
+                "type": "state",
+                "value": {
+                  "chartHeight": {
+                    "name": "--d1-chartTreemapSimple-chartHeight",
+                    "type": "var",
+                    "value": "{??compactHeight}"
+                  }
+                }
+              },
+              "compactSm": {
+                "name": "&--compactSm",
+                "type": "state",
+                "value": {
+                  "mediaMaxSm": {
+                    "name": "(max-width: calc(640px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartHeight": {
+                        "name": "--d1-chartTreemapSimple-chartHeight",
+                        "type": "var",
+                        "value": "{??compactHeight}"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactMd": {
+                "name": "&--compactMd",
+                "type": "state",
+                "value": {
+                  "mediaMaxMd": {
+                    "name": "(max-width: calc(768px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartHeight": {
+                        "name": "--d1-chartTreemapSimple-chartHeight",
+                        "type": "var",
+                        "value": "{??compactHeight}"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactLg": {
+                "name": "&--compactLg",
+                "type": "state",
+                "value": {
+                  "mediaMaxLg": {
+                    "name": "(max-width: calc(1024px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartHeight": {
+                        "name": "--d1-chartTreemapSimple-chartHeight",
+                        "type": "var",
+                        "value": "{??compactHeight}"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactXl": {
+                "name": "&--compactXl",
+                "type": "state",
+                "value": {
+                  "mediaMaxXl": {
+                    "name": "(max-width: calc(1280px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartHeight": {
+                        "name": "--d1-chartTreemapSimple-chartHeight",
+                        "type": "var",
+                        "value": "{??compactHeight}"
+                      }
+                    }
+                  }
+                }
+              },
+              "compact2xl": {
+                "name": "&--compact2xl",
+                "type": "state",
+                "value": {
+                  "mediaMax2xl": {
+                    "name": "(max-width: calc(1536px - 1px))",
+                    "type": "media-max",
+                    "value": {
+                      "chartHeight": {
+                        "name": "--d1-chartTreemapSimple-chartHeight",
+                        "type": "var",
+                        "value": "{??compactHeight}"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "container": {
+            "name": "&--container",
+            "type": "state",
+            "value": {
+              "compactSm": {
+                "name": "&--compactSm",
+                "type": "state",
+                "value": {
+                  "containerMaxSm": {
+                    "name": "(max-width: calc(640px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartHeight": {
+                        "name": "--d1-chartTreemapSimple-chartHeight",
+                        "type": "var",
+                        "value": "{??compactHeight}"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactMd": {
+                "name": "&--compactMd",
+                "type": "state",
+                "value": {
+                  "containerMaxMd": {
+                    "name": "(max-width: calc(768px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartHeight": {
+                        "name": "--d1-chartTreemapSimple-chartHeight",
+                        "type": "var",
+                        "value": "{??compactHeight}"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactLg": {
+                "name": "&--compactLg",
+                "type": "state",
+                "value": {
+                  "containerMaxLg": {
+                    "name": "(max-width: calc(1024px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartHeight": {
+                        "name": "--d1-chartTreemapSimple-chartHeight",
+                        "type": "var",
+                        "value": "{??compactHeight}"
+                      }
+                    }
+                  }
+                }
+              },
+              "compactXl": {
+                "name": "&--compactXl",
+                "type": "state",
+                "value": {
+                  "containerMaxXl": {
+                    "name": "(max-width: calc(1280px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartHeight": {
+                        "name": "--d1-chartTreemapSimple-chartHeight",
+                        "type": "var",
+                        "value": "{??compactHeight}"
+                      }
+                    }
+                  }
+                }
+              },
+              "compact2xl": {
+                "name": "&--compact2xl",
+                "type": "state",
+                "value": {
+                  "containerMax2xl": {
+                    "name": "(max-width: calc(1536px - 1px))",
+                    "type": "container-max",
+                    "value": {
+                      "chartHeight": {
+                        "name": "--d1-chartTreemapSimple-chartHeight",
+                        "type": "var",
+                        "value": "{??compactHeight}"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -12384,6 +13286,17 @@
             "type": "var",
             "value": "{sys.spacing.md}"
           },
+          "file": {
+            "name": "&__file",
+            "type": "subclass",
+            "value": {
+              "d1IconWidth": {
+                "name": "--d1-icon-width",
+                "type": "var",
+                "value": "calc(var(--d1-ref-spacing-14) * 2)"
+              }
+            }
+          },
           "caption": {
             "name": "&__caption",
             "type": "subclass",
@@ -12402,6 +13315,22 @@
                 "name": "--d1-sys-opacity-scrim",
                 "type": "var",
                 "value": "var(--d1-ref-opacity-64)"
+              }
+            }
+          },
+          "mediaMaxSm": {
+            "name": "(max-width: calc(640px - 1px))",
+            "type": "media-max",
+            "value": {
+              "gap": {
+                "name": "--d1-gallery-gap",
+                "type": "var",
+                "value": "{sys.spacing.x}"
+              },
+              "padding": {
+                "name": "--d1-gallery-padding",
+                "type": "var",
+                "value": "{sys.spacing.xs}"
               }
             }
           }
@@ -12712,6 +13641,28 @@
                 }
               }
             }
+          }
+        }
+      },
+      "inputCountry": {
+        "name": "d1-inputCountry",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-inputCountry-main",
+            "type": "var",
+            "value": "{d.inputCountry}"
+          }
+        }
+      },
+      "inputLanguage": {
+        "name": "d1-inputLanguage",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-inputLanguage-main",
+            "type": "var",
+            "value": "{d.inputLanguage}"
           }
         }
       },
@@ -16476,8 +17427,8 @@
           }
         }
       },
-      "chartPie": {
-        "name": "d-chartPie",
+      "chartGaugeSimple": {
+        "name": "d-chartGaugeSimple",
         "type": "component",
         "value": {
           "adaptive": {
@@ -16489,12 +17440,68 @@
                 "type": "state",
                 "value": {
                   "chartSize": {
-                    "name": "--d-chartPie-chartSize",
+                    "name": "--d-chartGaugeSimple-chartSize",
                     "type": "var",
                     "value": "{??compactChartSize}"
                   },
                   "layoutDirection": {
-                    "name": "--d-chartPie-layoutDirection",
+                    "name": "--d-chartGaugeSimple-layoutDirection",
+                    "type": "var",
+                    "value": "column"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "chartPieSimple": {
+        "name": "d-chartPieSimple",
+        "type": "component",
+        "value": {
+          "adaptive": {
+            "name": "&--adaptive",
+            "type": "state",
+            "value": {
+              "compactAlways": {
+                "name": "&--compactAlways",
+                "type": "state",
+                "value": {
+                  "chartSize": {
+                    "name": "--d-chartPieSimple-chartSize",
+                    "type": "var",
+                    "value": "{??compactChartSize}"
+                  },
+                  "layoutDirection": {
+                    "name": "--d-chartPieSimple-layoutDirection",
+                    "type": "var",
+                    "value": "column"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "chartRadarSimple": {
+        "name": "d-chartRadarSimple",
+        "type": "component",
+        "value": {
+          "adaptive": {
+            "name": "&--adaptive",
+            "type": "state",
+            "value": {
+              "compactAlways": {
+                "name": "&--compactAlways",
+                "type": "state",
+                "value": {
+                  "chartSize": {
+                    "name": "--d-chartRadarSimple-chartSize",
+                    "type": "var",
+                    "value": "{??compactChartSize}"
+                  },
+                  "layoutDirection": {
+                    "name": "--d-chartRadarSimple-layoutDirection",
                     "type": "var",
                     "value": "column"
                   }
@@ -16525,6 +17532,29 @@
                     "name": "--d-chartStackedSimple-valueDisplay",
                     "type": "var",
                     "value": "none"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "chartTreemapSimple": {
+        "name": "d-chartTreemapSimple",
+        "type": "component",
+        "value": {
+          "adaptive": {
+            "name": "&--adaptive",
+            "type": "state",
+            "value": {
+              "compactAlways": {
+                "name": "&--compactAlways",
+                "type": "state",
+                "value": {
+                  "chartHeight": {
+                    "name": "--d-chartTreemapSimple-chartHeight",
+                    "type": "var",
+                    "value": "{??compactHeight}"
                   }
                 }
               }

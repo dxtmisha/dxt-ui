@@ -17,6 +17,8 @@ import { GalleryThumbnailsInclude } from '../GalleryThumbnails'
 import { ImageZoomInclude } from '../ImageZoom'
 import { WindowInclude } from '../Window'
 import { GalleryControl } from './GalleryControl'
+import { GalleryFile } from './GalleryFile'
+import { GalleryInterface } from './GalleryInterface'
 import { GalleryNavigation } from './GalleryNavigation'
 import { GalleryOpen } from './GalleryOpen'
 import { GallerySelected } from './GallerySelected'
@@ -43,6 +45,8 @@ export type GalleryConstructors = {
   galleryThumbnails: typeof GalleryThumbnailsInclude
   /** Zoomable image inclusion constructor / Конструктор включения масштабируемого изображения */
   imageZoom: typeof ImageZoomInclude
+  /** Interface visibility constructor / Конструктор видимости интерфейса */
+  interfaceState: typeof GalleryInterface
   /** Open state model synchronization constructor / Конструктор синхронизации модели открытия */
   modelOpen: typeof ModelInclude<boolean>
   /** Selection model synchronization constructor / Конструктор синхронизации модели выбора */
@@ -89,8 +93,8 @@ export class Gallery extends DesignLogicAbstract<
           'loop': this.props.loop,
           'showArrows': this.props.showArrows,
           'showPagination': false,
-          'buttonPreviousAttrs': this.i('swipe').getBinds(),
-          'buttonNextAttrs': this.i('swipe').getBinds(),
+          'buttonPreviousAttrs': { ...this.i('swipe').getBinds(), 'data-gallery-interface': 'previous' },
+          'buttonNextAttrs': { ...this.i('swipe').getBinds(), 'data-gallery-interface': 'next' },
           'onUpdate:selected': this.i('selected').set
         })
       ]
@@ -123,7 +127,7 @@ export class Gallery extends DesignLogicAbstract<
         this.naming,
         this.components,
         () => ({
-          'list': this.props.list,
+          'list': GalleryFile.getThumbnails(this.props.list),
           'selected': this.i('selected').get(),
           'onUpdate:selected': this.i('selected').set
         })
@@ -138,8 +142,16 @@ export class Gallery extends DesignLogicAbstract<
         () => ({
           maxZoom: this.props.maxZoom,
           zoomStep: this.props.zoomStep,
-          showControls: false
+          showControls: false,
+          ...(this.props.showZoomControls === false ? { disabled: true } : {})
         })
+      ]
+    },
+    interfaceState: {
+      item: GalleryInterface,
+      parameters: () => [
+        this.props,
+        () => this.i('open').item.value
       ]
     },
     modelOpen: {
@@ -160,6 +172,7 @@ export class Gallery extends DesignLogicAbstract<
       item: GalleryNavigation,
       parameters: () => [
         this.props,
+        () => this.i('interfaceState'),
         () => this.i('text'),
         () => this.i('zoom')
       ]
@@ -215,6 +228,7 @@ export class Gallery extends DesignLogicAbstract<
       item: GalleryZoom,
       parameters: () => [
         this.props,
+        () => GalleryFile.is(this.getItem()),
         this.emits
       ]
     }
@@ -254,6 +268,7 @@ export class Gallery extends DesignLogicAbstract<
     // External changes of the selection and the open state are watched from mount
     this.i('open')
     this.i('selected')
+    this.i('interfaceState')
   }
 
   /**
@@ -275,6 +290,20 @@ export class Gallery extends DesignLogicAbstract<
    */
   getItem(): GalleryItem | undefined {
     return this.props.list?.[this.i('selected').get() - 1]
+  }
+
+  /**
+   * Returns the bindings of a file shown instead of an image.
+   *
+   * Возвращает привязки файла, показанного вместо изображения.
+   * @param item gallery item / элемент галереи
+   * @returns file bindings / привязки файла
+   */
+  getFileBinds(item: GalleryItem): ConstrBind {
+    return {
+      ...AriaStaticInclude.role('img'),
+      ...AriaStaticInclude.label(item.alt ?? GalleryFile.getName(item))
+    }
   }
 
   /**

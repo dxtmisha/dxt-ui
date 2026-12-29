@@ -82,6 +82,27 @@ const canvas = within(canvasElement)
 await expect(canvas.getByTestId('carousel').querySelector('.design-component__body')).toBeInTheDocument()
 await expect(canvas.getByTestId('empty').children).toHaveLength(0)
       `
+    },
+    {
+      id: 'CardMediaTestSkeleton',
+      name: {
+        en: 'Test: Skeleton state',
+        ru: 'Тест: состояние скелетона'
+      },
+      components: ['Skeleton'],
+      template: `
+        <div class="wiki-storybook-flex-column">
+  <DesignSkeleton :active="true">
+    <div data-testid="skeleton"><DesignComponent :image="{ value: 'star' }" :badges="['New']" is-skeleton/></div>
+  </DesignSkeleton>
+  <div data-testid="ready"><DesignComponent :image="{ value: 'star' }" :badges="['New']"/></div>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+await expect(canvas.getByTestId('skeleton').querySelector('[class*="skeleton"]')).not.toBeNull()
+await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).toBeNull()
+      `
     }
   ],
   documentation: {

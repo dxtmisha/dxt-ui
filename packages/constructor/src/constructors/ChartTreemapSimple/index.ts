@@ -1,0 +1,6 @@
+export * from './ChartTreemapSimple'
+export * from './ChartTreemapSimpleData'
+export * from './ChartTreemapSimpleDesign'
+export * from './props'
+export * from './types'
+export * from './basicTypes'

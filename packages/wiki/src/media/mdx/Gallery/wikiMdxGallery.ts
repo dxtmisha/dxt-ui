@@ -1,5 +1,7 @@
 import type { StorybookComponentsMdxItem } from '../../../types/storybookTypes'
 
+import galleryDownloadEn from './download.en.mdx'
+import galleryDownloadRu from './download.ru.mdx'
 import galleryEventChangeEn from './event.change.en.mdx'
 import galleryEventChangeRu from './event.change.ru.mdx'
 import galleryEventWindowEn from './event.window.en.mdx'
@@ -8,8 +10,12 @@ import galleryEventZoomEn from './event.zoom.en.mdx'
 import galleryEventZoomRu from './event.zoom.ru.mdx'
 import galleryExposeEn from './expose.en.mdx'
 import galleryExposeRu from './expose.ru.mdx'
+import galleryFilesEn from './files.en.mdx'
+import galleryFilesRu from './files.ru.mdx'
 import galleryEn from './gallery.en.mdx'
 import galleryRu from './gallery.ru.mdx'
+import galleryInterfaceEn from './interface.en.mdx'
+import galleryInterfaceRu from './interface.ru.mdx'
 import galleryLoopEn from './loop.en.mdx'
 import galleryLoopRu from './loop.ru.mdx'
 import galleryMinimalEn from './minimal.en.mdx'
@@ -42,6 +48,18 @@ export const wikiMdxGallery: StorybookComponentsMdxItem = {
     'minimal': {
       en: galleryMinimalEn,
       ru: galleryMinimalRu
+    },
+    'interface': {
+      en: galleryInterfaceEn,
+      ru: galleryInterfaceRu
+    },
+    'download': {
+      en: galleryDownloadEn,
+      ru: galleryDownloadRu
+    },
+    'files': {
+      en: galleryFilesEn,
+      ru: galleryFilesRu
     },
     'event.change': {
       en: galleryEventChangeEn,

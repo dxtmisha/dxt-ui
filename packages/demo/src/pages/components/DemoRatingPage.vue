@@ -59,7 +59,7 @@ const isSkeleton = ref(false)
           <DemoBox><D1Rating :value="3.5" icon-star="filled-favorite" icon-star-half="filled-favorite" icon-star-empty="filled-favorite_border"/></DemoBox>
           <DemoBox dir="rtl"><D1Rating :value="3.5" :count="42"/></DemoBox>
           <DemoBox size="sm" style="width: 100px"><D1Rating :value="4.5" :count="123456"/></DemoBox>
-          <DemoBox><D1Rating :value="4.5" :count="10" is-skeleton/></DemoBox>
+          <DemoBox><D1Skeleton active><D1Rating :value="4.5" :count="10" is-skeleton/></D1Skeleton></DemoBox>
         </DemoFlex>
       </D1Group>
 
@@ -83,7 +83,9 @@ const isSkeleton = ref(false)
           <D1Button label="skeleton" size="sm" outline @click="isSkeleton = !isSkeleton"/>
         </DemoFlex>
         <DemoBox>
-          <D1Rating :value="value" :max="max" :count="count" :value-hide="valueHide" :is-skeleton="isSkeleton" data-testid="demo-rating-reactive"/>
+          <D1Skeleton :active="isSkeleton">
+            <D1Rating :value="value" :max="max" :count="count" :value-hide="valueHide" :is-skeleton="isSkeleton" data-testid="demo-rating-reactive"/>
+          </D1Skeleton>
         </DemoBox>
         <DemoValue label="State" :value="`value=${value}, max=${max}, count=${count}`"/>
       </D1Group>

@@ -1,0 +1,64 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartSeriesWaterfall {
+  @include ui.absolute;
+  pointer-events: none;
+
+  &__svg {
+    @include ui.absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  &__connector {
+    stroke-width: 1px;
+    stroke-dasharray: 4 3;
+    vector-effect: non-scaling-stroke;
+
+    @include ui.mediaForcedColors {
+      stroke: CanvasText;
+    }
+  }
+
+  &__bar {
+    transition-property: opacity, stroke-width;
+    transition-duration: ui.v('d.sys.transitionDuration.sm');
+    transition-timing-function: ui.v('d.sys.transitionFunction.standard');
+    vector-effect: non-scaling-stroke;
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    &--focus {
+      stroke-width: 2px;
+    }
+
+    @include ui.mediaForcedColors {
+      fill: Highlight;
+      stroke: CanvasText;
+    }
+  }
+
+  &__labels {
+    @include ui.absolute;
+    overflow: visible;
+  }
+
+  &__label {
+    position: absolute;
+    left: ui.v('??sys.x', 0%);
+    top: ui.v('??sys.y', 0%);
+    transform: translate(-50%, calc(-100% - #{ui.v('??labelOffset', 6px)}));
+    white-space: nowrap;
+    @include ui.textSelectNone;
+    @include ui.forcedColorsSurface;
+  }
+
+  &--direction--y {
+    .#{ui.n('??__label')} {
+      transform: translate(ui.v('??labelOffset', 6px), -50%);
+    }
+  }
+}

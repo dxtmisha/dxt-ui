@@ -8,16 +8,20 @@ Price with the old price and the discount calculated from them.
 - Discount in percent calculated automatically.
 - Prefix and suffix texts.
 - Vertical layout.
+- Old price on the same line or below: adaptive and container props.
 - Slot for every part.
 - Skeleton state.
 
 The old price is shown only when it is higher than the current one.
+
+The strikethrough is not announced by screen readers, so the old price is preceded by a hidden text, `text-price-old`.
 
 <Source
     code={`
 <template>
   <Price :value="750" :value-old="1000" currency="USD"/>
   <Price :value="10" prefix="from" suffix="/ month" vertical/>
+  <Price :value="750" :value-old="1000" currency="USD" adaptive="oldBelowSm"/>
 </template>
   `}
     language="html"

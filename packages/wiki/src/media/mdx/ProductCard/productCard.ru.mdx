@@ -12,6 +12,12 @@ import { Source } from '@storybook/addon-docs/blocks';
 - Ссылка в названии, при необходимости на всю карточку.
 - Состояния «недоступен» и скелетон.
 
+Недоступная карточка без текста или слота `stock` получает скрытый текст `text-unavailable` для программ чтения с экрана.
+
+Изображение выводится тегом `img`, а `label` становится его текстом alt. Собственные `alt` и `tag-img` изображения в приоритете.
+
+`schema` добавляет микроразметку schema.org: `Product`, `Offer` (нужны `price` и `currency`) и `AggregateRating` (нужны `rating` и `rating-count`).
+
 <Source
     code={`
 <template>

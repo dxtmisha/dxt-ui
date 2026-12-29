@@ -16,8 +16,12 @@
     --d1-galleryThumbnails-size: var(--d1-sys-spacing-size-xl);
     
     &__item {
+      opacity: var(--d1-sys-opacity-surface-medium);
+      
       border-radius: var(--d1-sys-rounded-lg);
-      border-width: 0;
+      
+      transition-timing-function: var(--d-sys-transitionFunction-standard);
+      transition-duration: var(--d-sys-transitionDuration-standard);
       
       &:focus-visible {
         @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
@@ -25,27 +29,26 @@
         outline-width: var(--d1-ref-spacing-1);
         outline-style: solid;
         @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+        outline-offset: calc(0px - var(--d1-ref-spacing-1));
       }
       
       &::after {
-        position: absolute;
-        @include ui.inset(#{0});
-        
-        content: '';
-        
-        border-radius: inherit;
-        border: var(--d1-ref-spacing-2px) solid transparent;
-        
-        pointer-events: none;
+        border-width: 0;
+        border-style: solid;
+      }
+      
+      &[aria-current='true'] {
+        opacity: 1;
       }
       
       &[aria-current='true']::after {
+        border-width: var(--d1-ref-spacing-2px);
         @include ui.borderColor(#{var(--d1-sys-palette-primary)});
       }
     }
     
     &__image {
-      border-radius: 0;
+      border-radius: var(--d1-sys-rounded-none);
     }
   }
   // :style [!] System label / Системная метка

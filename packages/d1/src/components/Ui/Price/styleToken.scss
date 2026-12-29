@@ -64,6 +64,107 @@
     &--vertical {
       gap: var(--d1-sys-spacing-x);
     }
+    
+    &--adaptive {
+      &--oldBelowAlways {
+        & > .d1-price__old {
+          flex-basis: 100%;
+          order: 1;
+        }
+      }
+      
+      &--oldBelowSm {
+        @media screen and (max-width: calc(640px - 1px)) {
+          & > .d1-price__old {
+            flex-basis: 100%;
+            order: 1;
+          }
+        }
+      }
+      
+      &--oldBelowMd {
+        @media screen and (max-width: calc(768px - 1px)) {
+          & > .d1-price__old {
+            flex-basis: 100%;
+            order: 1;
+          }
+        }
+      }
+      
+      &--oldBelowLg {
+        @media screen and (max-width: calc(1024px - 1px)) {
+          & > .d1-price__old {
+            flex-basis: 100%;
+            order: 1;
+          }
+        }
+      }
+      
+      &--oldBelowXl {
+        @media screen and (max-width: calc(1280px - 1px)) {
+          & > .d1-price__old {
+            flex-basis: 100%;
+            order: 1;
+          }
+        }
+      }
+      
+      &--oldBelow2xl {
+        @media screen and (max-width: calc(1536px - 1px)) {
+          & > .d1-price__old {
+            flex-basis: 100%;
+            order: 1;
+          }
+        }
+      }
+    }
+    
+    &--container {
+      &--oldBelowSm {
+        @container (max-width: calc(640px - 1px)) {
+          & > .d1-price__old {
+            flex-basis: 100%;
+            order: 1;
+          }
+        }
+      }
+      
+      &--oldBelowMd {
+        @container (max-width: calc(768px - 1px)) {
+          & > .d1-price__old {
+            flex-basis: 100%;
+            order: 1;
+          }
+        }
+      }
+      
+      &--oldBelowLg {
+        @container (max-width: calc(1024px - 1px)) {
+          & > .d1-price__old {
+            flex-basis: 100%;
+            order: 1;
+          }
+        }
+      }
+      
+      &--oldBelowXl {
+        @container (max-width: calc(1280px - 1px)) {
+          & > .d1-price__old {
+            flex-basis: 100%;
+            order: 1;
+          }
+        }
+      }
+      
+      &--oldBelow2xl {
+        @container (max-width: calc(1536px - 1px)) {
+          & > .d1-price__old {
+            flex-basis: 100%;
+            order: 1;
+          }
+        }
+      }
+    }
   }
   // :style [!] System label / Системная метка
 

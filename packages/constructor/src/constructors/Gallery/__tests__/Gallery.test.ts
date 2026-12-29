@@ -77,6 +77,32 @@ describe('Gallery (integration)', () => {
     }
   }
 
+  it('shows the download button only for an image with a file', async () => {
+    const { click, find, props, expose } = await mount()
+    props.list = [{ image: 'first.png', download: '/first.png' }, { image: 'second.png' }]
+
+    await click('a')
+    expect(find('.test-gallery__download')).toBeNull()
+
+    expose.setSelected(1)
+    await flush()
+    expect(find('.test-gallery__download')).not.toBeNull()
+  })
+
+  it('shows a file as an icon with a download button and without zoom', async () => {
+    const { click, find, props, press, expose, events } = await mount()
+    props.list = [{ image: 'first.png' }, { image: '/report.pdf?version=2' }]
+
+    await click('a')
+    expect(find('.test-gallery__file i')).not.toBeNull()
+    expect(find('.test-gallery__file').getAttribute('aria-label')).toBe('report.pdf')
+    expect(find('.test-gallery__download')).not.toBeNull()
+
+    await press('.test-gallery__body', '+')
+    expose.zoomIn()
+    expect(events).not.toHaveBeenCalledWith('zoom', expect.anything())
+  })
+
   it('opens from the control slot at the requested image and closes by the button', async () => {
     const { click, dialog, counter, props } = await mount()
 

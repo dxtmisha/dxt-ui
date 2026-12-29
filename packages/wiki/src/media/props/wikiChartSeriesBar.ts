@@ -94,6 +94,17 @@ export const wikiChartSeriesBar: StorybookArgsToList = {
     },
     hide: true
   },
+  'chartSeriesBar.showTrack': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.style,
+      description: {
+        en: 'Renders a full-axis neutral background track behind each bar',
+        ru: 'Отображает нейтральную фоновую подложку на всю длину оси позади каждого столбца'
+      }
+    },
+    hide: true
+  },
   'chartSeriesBar.stackedX': wikiChartInclude.stackedX,
   'chartSeriesBar.stackedY': wikiChartInclude.stackedY,
   'chartSeriesBar.tickCountX': wikiChartInclude.tickCountX,

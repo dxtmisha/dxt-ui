@@ -42,6 +42,38 @@ describe('ProductCard', () => {
     expect(element.querySelector('.d1-productCard__actions button')?.textContent).toBe('Buy')
   })
 
+  it('tells screen readers that the product is unavailable without a visible text', () => {
+    expect(text(mount({ label: 'Chair' }), 'status')).toBeUndefined()
+    expect(text(mount({ label: 'Chair', unavailable: true }), 'status')).toBe('Unavailable')
+    expect(text(mount({ label: 'Chair', unavailable: true, stock: 'Sold out' }), 'status')).toBeUndefined()
+  })
+
+  it('adds schema.org microdata only when requested', () => {
+    const props = { label: 'Chair', brand: 'Acme', price: 75, currency: 'USD', rating: 4, ratingCount: 7, href: '/chair', image: 'chair.png' }
+
+    expect(mount(props).querySelector('[itemprop], [itemscope]')).toBeNull()
+
+    const element = mount({ ...props, schema: true })
+    const content = (name: string) => element.querySelector(`[itemprop="${name}"]`)?.getAttribute('content')
+
+    expect(element.querySelector('article')?.getAttribute('itemtype')).toBe('https://schema.org/Product')
+    expect(element.querySelector('h3')?.getAttribute('itemprop')).toBe('name')
+    expect(element.querySelector('[itemprop="url"]')?.getAttribute('href')).toBe('/chair')
+    expect(element.querySelector('[itemprop="image"]')?.getAttribute('href')).toBe('chair.png')
+    expect(content('price')).toBe('75')
+    expect(content('priceCurrency')).toBe('USD')
+    expect(element.querySelector('[itemprop="availability"]')?.getAttribute('href')).toBe('https://schema.org/InStock')
+    expect(content('ratingValue')).toBe('4')
+    expect(content('ratingCount')).toBe('7')
+  })
+
+  it('leaves out an offer without currency and a rating without reviews', () => {
+    const element = mount({ label: 'Chair', price: 75, rating: 4, schema: true })
+
+    expect(element.querySelector('[itemprop="offers"]')).toBeNull()
+    expect(element.querySelector('[itemprop="aggregateRating"]')).toBeNull()
+  })
+
   it('omits empty sections', () => {
     const element = mount({ label: 'Chair' })
 

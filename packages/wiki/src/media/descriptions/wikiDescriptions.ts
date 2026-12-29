@@ -42,16 +42,25 @@ import { wikiDescriptionsCell } from './wikiDescriptionsCell'
 import { wikiDescriptionsChartAxis } from './wikiDescriptionsChartAxis'
 import { wikiDescriptionsChartBulletSimple } from './wikiDescriptionsChartBulletSimple'
 import { wikiDescriptionsChartFunnelSimple } from './wikiDescriptionsChartFunnelSimple'
+import { wikiDescriptionsChartGaugeSimple } from './wikiDescriptionsChartGaugeSimple'
 import { wikiDescriptionsChartGrid } from './wikiDescriptionsChartGrid'
 import { wikiDescriptionsChartLegend } from './wikiDescriptionsChartLegend'
-import { wikiDescriptionsChartPie } from './wikiDescriptionsChartPie'
+import { wikiDescriptionsChartPieSimple } from './wikiDescriptionsChartPieSimple'
+import { wikiDescriptionsChartRadarSimple } from './wikiDescriptionsChartRadarSimple'
 import { wikiDescriptionsChartReferenceLine } from './wikiDescriptionsChartReferenceLine'
 import { wikiDescriptionsChartSeriesBar } from './wikiDescriptionsChartSeriesBar'
+import { wikiDescriptionsChartSeriesBoxplot } from './wikiDescriptionsChartSeriesBoxplot'
+import { wikiDescriptionsChartSeriesCandlestick } from './wikiDescriptionsChartSeriesCandlestick'
+import { wikiDescriptionsChartSeriesHeatmap } from './wikiDescriptionsChartSeriesHeatmap'
 import { wikiDescriptionsChartSeriesLine } from './wikiDescriptionsChartSeriesLine'
+import { wikiDescriptionsChartSeriesLollipop } from './wikiDescriptionsChartSeriesLollipop'
+import { wikiDescriptionsChartSeriesRange } from './wikiDescriptionsChartSeriesRange'
 import { wikiDescriptionsChartSeriesScatter } from './wikiDescriptionsChartSeriesScatter'
+import { wikiDescriptionsChartSeriesWaterfall } from './wikiDescriptionsChartSeriesWaterfall'
 import { wikiDescriptionsChartSparkline } from './wikiDescriptionsChartSparkline'
 import { wikiDescriptionsChartStackedSimple } from './wikiDescriptionsChartStackedSimple'
 import { wikiDescriptionsChartTooltip } from './wikiDescriptionsChartTooltip'
+import { wikiDescriptionsChartTreemapSimple } from './wikiDescriptionsChartTreemapSimple'
 import { wikiDescriptionsCheckbox } from './wikiDescriptionsCheckbox'
 import { wikiDescriptionsChip } from './wikiDescriptionsChip'
 import { wikiDescriptionsChipGroup } from './wikiDescriptionsChipGroup'
@@ -94,10 +103,12 @@ import { wikiDescriptionsImageZoom } from './wikiDescriptionsImageZoom'
 import { wikiDescriptionsInput } from './wikiDescriptionsInput'
 import { wikiDescriptionsInputCode } from './wikiDescriptionsInputCode'
 import { wikiDescriptionsInputCodeItem } from './wikiDescriptionsInputCodeItem'
+import { wikiDescriptionsInputCountry } from './wikiDescriptionsInputCountry'
 import { wikiDescriptionsInputDate } from './wikiDescriptionsInputDate'
 import { wikiDescriptionsInputFileDropzone } from './wikiDescriptionsInputFileDropzone'
 import { wikiDescriptionsInputFileItem } from './wikiDescriptionsInputFileItem'
 import { wikiDescriptionsInputImage } from './wikiDescriptionsInputImage'
+import { wikiDescriptionsInputLanguage } from './wikiDescriptionsInputLanguage'
 import { wikiDescriptionsInputPhone } from './wikiDescriptionsInputPhone'
 import { wikiDescriptionsInputPhoneDialCode } from './wikiDescriptionsInputPhoneDialCode'
 import { wikiDescriptionsInputSearch } from './wikiDescriptionsInputSearch'
@@ -219,16 +230,25 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsChartAxis,
   wikiDescriptionsChartBulletSimple,
   wikiDescriptionsChartFunnelSimple,
+  wikiDescriptionsChartGaugeSimple,
   wikiDescriptionsChartGrid,
   wikiDescriptionsChartLegend,
-  wikiDescriptionsChartPie,
+  wikiDescriptionsChartPieSimple,
+  wikiDescriptionsChartRadarSimple,
   wikiDescriptionsChartReferenceLine,
   wikiDescriptionsChartSeriesBar,
+  wikiDescriptionsChartSeriesBoxplot,
+  wikiDescriptionsChartSeriesCandlestick,
+  wikiDescriptionsChartSeriesHeatmap,
   wikiDescriptionsChartSeriesLine,
+  wikiDescriptionsChartSeriesLollipop,
+  wikiDescriptionsChartSeriesRange,
   wikiDescriptionsChartSeriesScatter,
+  wikiDescriptionsChartSeriesWaterfall,
   wikiDescriptionsChartSparkline,
   wikiDescriptionsChartStackedSimple,
   wikiDescriptionsChartTooltip,
+  wikiDescriptionsChartTreemapSimple,
   wikiDescriptionsCheckbox,
   wikiDescriptionsChip,
   wikiDescriptionsChipGroup,
@@ -271,10 +291,12 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsInput,
   wikiDescriptionsInputCode,
   wikiDescriptionsInputCodeItem,
+  wikiDescriptionsInputCountry,
   wikiDescriptionsInputDate,
   wikiDescriptionsInputFileDropzone,
   wikiDescriptionsInputFileItem,
   wikiDescriptionsInputImage,
+  wikiDescriptionsInputLanguage,
   wikiDescriptionsInputPhone,
   wikiDescriptionsInputPhoneDialCode,
   wikiDescriptionsInputSearch,

@@ -41,6 +41,7 @@ export type ChartSeriesBarClasses = {
   gradient: string
   gradientStopStart: string
   gradientStopEnd: string
+  track: string
   item: string
   connectors: string
   connector: string

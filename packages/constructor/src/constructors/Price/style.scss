@@ -7,7 +7,20 @@
   @include ui.wrapAnywhere;
 
   &__old {
+    position: relative;
     text-decoration: line-through;
+  }
+
+  // Visible only to screen readers
+  &__label {
+    position: absolute;
+    overflow: hidden;
+
+    width: 1px;
+    height: 1px;
+
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   &--vertical {

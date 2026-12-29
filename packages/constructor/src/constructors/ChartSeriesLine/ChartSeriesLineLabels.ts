@@ -36,7 +36,8 @@ export class ChartSeriesLineLabels {
 
     list.forEach((point, index) => {
       if (
-        point.showLabel === false
+        point.isNull
+        || point.showLabel === false
         || point.percentNumberX < 0
         || point.percentNumberX > 100
         || point.percentNumberY < 0
@@ -51,7 +52,8 @@ export class ChartSeriesLineLabels {
         percentX: point.percentX,
         percentY: point.percentY,
         priority: index === 0 || index === list.length - 1,
-        isVisible: ChartMath.isIndexVisible(index, list.length, visibilityMode)
+        isVisible: ChartMath.isIndexVisible(index, list.length, visibilityMode),
+        palette: point.palette
       })
     })
 

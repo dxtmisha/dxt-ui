@@ -31,6 +31,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-chartSeriesBar--showConnectors': props.showConnectors,
     'd1-chartSeriesBar--overlaid': props.overlaid,
     'd1-chartSeriesBar--floating': props.floating,
+    'd1-chartSeriesBar--showTrack': props.showTrack,
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }

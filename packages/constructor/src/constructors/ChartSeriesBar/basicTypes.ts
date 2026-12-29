@@ -68,6 +68,8 @@ export type ChartSeriesBarLabelItem = {
   priority: boolean
   /** Whether label is visible under labelVisibility mode / Видима ли подпись согласно режиму labelVisibility */
   isVisible: boolean
+  /** Optional individual bar label palette override / Необязательная индивидуальная палитра подписи столбца */
+  palette?: string
 }
 
 /** Component registry inclusion contract for ChartSeriesBar / Контракт подключения компонента ChartSeriesBar */

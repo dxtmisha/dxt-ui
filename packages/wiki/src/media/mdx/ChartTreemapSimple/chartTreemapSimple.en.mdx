@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartTreemapSimple` component visualizes proportional part-to-whole data as nested rectangles arranged with the Squarified Treemap algorithm so tiles stay balanced and readable.
+
+**Key features:**
+
+- **Squarified Layout:** Sorts positive items descending and packs rows with near-square aspect ratios
+- **Smart Compact Labels:** Displays formatted values and percentages, automatically suppressing secondary text on tiny tiles
+- **Interactive & Accessible:** Keyboard navigation, `@select` emit, custom `#tile` and `#empty` slots, adaptive compact height, and `isSkeleton`
+
+**Common use cases:**
+
+- Storage, cloud spend, or budget breakdown by category
+- Portfolio weight and market-cap share overviews
+
+<Source
+    code={`
+<template>
+  <ChartTreemapSimple
+    :data="[
+      { label: 'Compute', value: 420 },
+      { label: 'Storage', value: 240 },
+      { label: 'Network', value: 130 },
+      { label: 'Observability', value: 85 }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartTreemapSimple turns proportional breakdowns into scannable, interactive area tiles.

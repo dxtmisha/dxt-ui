@@ -49,7 +49,7 @@ export const ChartSeriesScatter: Story = {
   play: async ({ canvasElement }) => {
     const component = canvasElement.querySelector<HTMLElement>('.d1-chartSeriesScatter')
     await expect(component).toBeInTheDocument()
-    await expect(component).toHaveAttribute('role', 'group')
+    await expect(component).toHaveAttribute('aria-hidden', 'true')
     await expect(component?.querySelectorAll('.d1-chartSeriesScatter__point').length).toBe(3)
   }
   // :story-main [!] System label / Системная метка

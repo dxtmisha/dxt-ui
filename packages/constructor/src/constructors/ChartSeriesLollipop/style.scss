@@ -1,0 +1,78 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartSeriesLollipop {
+  @include ui.absolute;
+  pointer-events: none;
+
+  &__svg {
+    @include ui.absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  &__stem {
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+
+    @include ui.mediaForcedColors {
+      stroke: Highlight;
+    }
+  }
+
+  &__points {
+    @include ui.absolute;
+    overflow: visible;
+  }
+
+  &__point {
+    position: absolute;
+    left: ui.v('??sys.x', 0%);
+    top: ui.v('??sys.y', 0%);
+    width: ui.v('??sys.size', 10px);
+    height: ui.v('??sys.size', 10px);
+    transform: translate(-50%, -50%);
+    transform-origin: center;
+    transition-property: transform;
+    transition-duration: ui.v('d.sys.transitionDuration.sm');
+    transition-timing-function: ui.v('d.sys.transitionFunction.standard');
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    &--focus {
+      z-index: 4;
+      transform: translate(-50%, -50%) scale(#{ui.v('??focusScale', 1.35)});
+    }
+  }
+
+  &__marker {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    stroke-width: ui.v('??strokeWidth', 2);
+    vector-effect: non-scaling-stroke;
+
+    @include ui.mediaForcedColors {
+      fill: Highlight;
+      stroke: Highlight;
+    }
+  }
+
+  &__labels {
+    @include ui.absolute;
+    overflow: visible;
+  }
+
+  &__label {
+    position: absolute;
+    left: ui.v('??sys.x', 0%);
+    top: ui.v('??sys.y', 0%);
+    transform: translate(-50%, calc(-100% - #{ui.v('??labelOffset', 6px)}));
+    white-space: nowrap;
+    @include ui.textSelectNone;
+    @include ui.forcedColorsSurface;
+  }
+}

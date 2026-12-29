@@ -1,0 +1,37 @@
+{
+  "main": "{d.chartSeriesRange}",
+  "gradientStartOpacity": "{sys.opacity.primary.disabled}",
+  "gradientEndOpacity": "{sys.opacity.hover}",
+  "dashArray": "6 4",
+  "dotArray": "0.5 5",
+  "#gradient": {
+    "palette-color": "{sys.palette.primary}",
+    "color-opacity": "1"
+  },
+  "#area": {
+    "palette-fill": "{sys.palette.primary}",
+    "fill-opacity": "{sys.opacity.overlay}"
+  },
+  "#boundary": {
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}"
+  },
+  "~areaStyle": {
+    "~soft": {
+      "#area": {
+        "fill-opacity": "{sys.opacity.border}"
+      }
+    },
+    "~gradient": {
+      "#area": {
+        "fill-opacity": "1"
+      }
+    },
+    "~filled": {
+      "#area": {
+        "fill-opacity": "{sys.opacity.primary.disabled}"
+      }
+    }
+  },
+  "@@palette": "{palette}"
+}

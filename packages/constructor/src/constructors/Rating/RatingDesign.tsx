@@ -182,11 +182,11 @@ export class RatingDesign<
       ...this.renderPart('prefix'),
       h(
         'span',
-        mergeProps(this.getKeyClass('list'), this.item.aria),
+        mergeProps(this.getKeyClass('list'), this.item.aria, { class: this.item.listClasses }),
         this.item.getStars().map(this.renderStar)
       ),
-      ...this.renderPart('value', this.props.valueHide ? undefined : this.item.getValue()),
-      ...this.renderPart('count', this.props.count)
+      ...this.renderPart('value', this.props.valueHide ? undefined : this.item.getValueText()),
+      ...this.renderPart('count', this.item.getCountText())
     ]
 
     this.initSlot('default', children, this.item.slotData)

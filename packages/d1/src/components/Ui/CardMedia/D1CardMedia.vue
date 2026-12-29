@@ -31,7 +31,8 @@ const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
     'd1-cardMedia': true,
-    [`d1-cardMedia--badgesDirection--${props.badgesDirection}`]: inArray(propsValues.badgesDirection, props.badgesDirection)
+    [`d1-cardMedia--badgesDirection--${props.badgesDirection}`]: inArray(propsValues.badgesDirection, props.badgesDirection),
+    'd1-cardMedia--inheritRounded': props.inheritRounded
     // :classes-values [!] System label / Системная метка
   }
 }))

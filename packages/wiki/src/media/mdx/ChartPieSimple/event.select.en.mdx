@@ -1,0 +1,21 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Emitted when a user clicks or activates (via `Enter` or `Space`) a pie slice or its corresponding legend item while `interactive` is enabled.
+
+**Parameters:**
+
+- `slice: ChartPieSimpleSlice` — selected slice metadata (`index`, `label`, `value`, `percent`, `formattedValue`, `percentLabel`)
+
+<Source
+    code={`
+<template>
+  <ChartPieSimple
+    :data="items"
+    @select="onSelect"
+  />
+</template>
+  `}
+    language="html"
+/>

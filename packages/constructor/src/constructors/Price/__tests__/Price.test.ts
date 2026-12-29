@@ -17,7 +17,7 @@ describe('Price', () => {
 
     expect(element.querySelector('.d1-price__prefix')?.textContent).toBe('from')
     expect(element.querySelector('.d1-price__value')?.textContent).toBe('$75.00')
-    expect(element.querySelector('.d1-price__old')?.textContent).toBe('$100.00')
+    expect(element.querySelector('.d1-price__old')?.textContent).toBe('Old price $100.00')
     expect(element.querySelector('.d1-price__discount')?.textContent).toBe('-25%')
     expect(element.querySelector('.d1-price__suffix')?.textContent).toBe('/ mo')
   })

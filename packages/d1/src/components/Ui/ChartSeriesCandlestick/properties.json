@@ -1,0 +1,63 @@
+{
+  "main": "{d.chartSeriesCandlestick}",
+  "maxSize": "{ref.spacing.8}",
+  "borderRadius": "{ref.spacing.2px}",
+  "wickWidth": "1.5",
+  "#wick": {
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}"
+  },
+  "#body": {
+    "palette-fill": "{sys.palette.primary}",
+    "fill-opacity": "{sys.opacity.primary.high}",
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}"
+  },
+  "#item": {
+    "&--positive": {
+      "& .??__wick": {
+        "stroke": "{sys.palette.success}",
+        "stroke-opacity": "{sys.opacity.primary.high}"
+      },
+      "& .??__body": {
+        "fill": "{sys.palette.success}",
+        "fill-opacity": "{sys.opacity.primary.high}",
+        "stroke": "{sys.palette.success}",
+        "stroke-opacity": "{sys.opacity.primary.high}"
+      }
+    },
+    "&--negative": {
+      "& .??__wick": {
+        "stroke": "{sys.palette.error}",
+        "stroke-opacity": "{sys.opacity.primary.high}"
+      },
+      "& .??__body": {
+        "fill": "{sys.palette.error}",
+        "fill-opacity": "{sys.opacity.primary.high}",
+        "stroke": "{sys.palette.error}",
+        "stroke-opacity": "{sys.opacity.primary.high}"
+      }
+    },
+    "&--neutral": {
+      "& .??__wick": {
+        "stroke": "{sys.palette.outline}",
+        "stroke-opacity": "{sys.opacity.surface.high}"
+      },
+      "& .??__body": {
+        "fill": "{sys.palette.outline}",
+        "fill-opacity": "{sys.opacity.surface.high}",
+        "stroke": "{sys.palette.outline}",
+        "stroke-opacity": "{sys.opacity.surface.high}"
+      }
+    }
+  },
+  "~candleStyle": {
+    "~hollow": {
+      "& .??__item--positive .??__body": {
+        "fill": "{sys.palette.surface}",
+        "fill-opacity": "1"
+      }
+    }
+  },
+  "@@palette": "{palette}"
+}

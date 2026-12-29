@@ -18,7 +18,8 @@ export const wikiDescriptionsFormattedDate: StorybookComponentsDescriptionItem =
       'month style or full Intl options',
       'relative time with a limit in days',
       'semantic time tag with a datetime attribute',
-      'valueInvalid text for an empty or wrong value'
+      'valueInvalid text for an empty or wrong value',
+      'skeleton state'
     ],
     ru: [
       'форматирование даты и времени через GeoIntl',
@@ -26,7 +27,8 @@ export const wikiDescriptionsFormattedDate: StorybookComponentsDescriptionItem =
       'стиль месяца или полные настройки Intl',
       'относительное время с ограничением в днях',
       'семантический тег time с атрибутом datetime',
-      'текст valueInvalid для пустого или неверного значения'
+      'текст valueInvalid для пустого или неверного значения',
+      'состояние скелетона'
     ]
   },
   render: `
@@ -82,6 +84,27 @@ await expect(canvas.getByTestId('month')).toHaveAttribute('datetime', '2026-01')
 await expect(canvas.getByTestId('raw')).toHaveTextContent('2026-01-05')
 await expect(canvas.getByTestId('empty')).toHaveTextContent('--')
 await expect(canvas.getByTestId('wrong')).toHaveTextContent('no date')
+      `
+    },
+    {
+      id: 'FormattedDateTestSkeleton',
+      name: {
+        en: 'Test: Skeleton state',
+        ru: 'Тест: состояние скелетона'
+      },
+      components: ['Skeleton'],
+      template: `
+        <div class="wiki-storybook-flex-column">
+  <DesignSkeleton :active="true">
+    <div data-testid="skeleton"><DesignComponent value="2026-01-05" language="en-US" is-skeleton/></div>
+  </DesignSkeleton>
+  <div data-testid="ready"><DesignComponent value="2026-01-05" language="en-US"/></div>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+await expect(canvas.getByTestId('skeleton').querySelector('[class*="skeleton"]')).not.toBeNull()
+await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).toBeNull()
       `
     }
   ],

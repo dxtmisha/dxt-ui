@@ -342,7 +342,7 @@ export class ChartScale {
       return 50
     }
 
-    return this.paddingX + this.stepX * (value - this.minX.value)
+    return Math.round((this.paddingX + this.stepX * (value - this.minX.value)) * 1e6) / 1e6
   }
 
   /**
@@ -357,7 +357,7 @@ export class ChartScale {
       return 50
     }
 
-    return 100 - ((this.paddingY - this.paddingTop) + this.stepY * (value - this.minY.value))
+    return Math.round((100 - ((this.paddingY - this.paddingTop) + this.stepY * (value - this.minY.value))) * 1e6) / 1e6
   }
 
   /**
@@ -423,8 +423,63 @@ export class ChartScale {
     intl: GeoIntl
   ): ChartCoordinateItem<T> {
     const isAxisX = this.direction === 'x'
-    const dataX = ChartMath.getMinMax(item.x)
-    const dataY = ChartMath.getMinMax(item.y)
+    const isNull = ChartMath.isDataPointNull(item)
+    const hasCandlestick = isNumber(item.open) && Number.isFinite(item.open)
+      && isNumber(item.close) && Number.isFinite(item.close)
+    const hasBoxplot = isNumber(item.q1) && Number.isFinite(item.q1)
+      && isNumber(item.median) && Number.isFinite(item.median)
+      && isNumber(item.q3) && Number.isFinite(item.q3)
+
+    let dataX = ChartMath.getMinMax(item.x)
+    let dataY = ChartMath.getMinMax(item.y)
+    let semanticLabel: string | undefined
+
+    if (hasCandlestick) {
+      const openValue = item.open as number
+      const closeValue = item.close as number
+      const lowValue = isNumber(item.low) && Number.isFinite(item.low)
+        ? item.low
+        : Math.min(openValue, closeValue)
+      const highValue = isNumber(item.high) && Number.isFinite(item.high)
+        ? item.high
+        : Math.max(openValue, closeValue)
+      const candleRange: ChartMinMax = {
+        isMinMax: lowValue !== highValue,
+        min: lowValue,
+        max: closeValue
+      }
+
+      if (isAxisX && ChartMath.isNullValue(item.y)) {
+        dataY = candleRange
+      } else if (!isAxisX && ChartMath.isNullValue(item.x)) {
+        dataX = candleRange
+      }
+
+      semanticLabel = `${intl.number(openValue)} → ${intl.number(closeValue)}`
+    } else if (hasBoxplot) {
+      const medianValue = item.median as number
+      const minValue = isNumber(item.min) && Number.isFinite(item.min)
+        ? item.min
+        : (item.q1 as number)
+      const maxValue = isNumber(item.max) && Number.isFinite(item.max)
+        ? item.max
+        : (item.q3 as number)
+      const boxRange: ChartMinMax = {
+        isMinMax: minValue !== maxValue,
+        min: minValue,
+        max: medianValue
+      }
+
+      if (isAxisX && ChartMath.isNullValue(item.y)) {
+        dataY = boxRange
+      } else if (!isAxisX && ChartMath.isNullValue(item.x)) {
+        dataX = boxRange
+      }
+
+      semanticLabel = `${intl.number(minValue)} / ${intl.number(medianValue)} / ${intl.number(maxValue)}`
+    } else if (isNumber(item.value) && Number.isFinite(item.value)) {
+      semanticLabel = intl.number(item.value)
+    }
 
     const percentNumberX = this.getPercentX(dataX.max)
     const percentNumberY = this.getPercentY(dataY.max)
@@ -441,6 +496,7 @@ export class ChartScale {
 
     return {
       ...item,
+      isNull,
       isMinMax: isAxisX ? dataY.isMinMax : dataX.isMinMax,
       isNegative: isAxisX ? dataY.max < 0 : dataX.max < 0,
       indexByAxis: isAxisX ? valueX : valueY,
@@ -470,7 +526,7 @@ export class ChartScale {
       labelY,
       labelByAxis: item.label !== undefined && item.label !== null
         ? String(item.label)
-        : (isAxisX ? labelY : labelX)
+        : (semanticLabel ?? (isAxisX ? labelY : labelX))
     }
   }
 
@@ -562,13 +618,16 @@ export class ChartScale {
     }
 
     const gridBound = this.findGridBound(axis, 'min', this.props().gridLines)
+    const seriesList = this.options.getSeriesList?.() ?? []
+    const seriesMinimum = ChartMath.getMinValueBySeries(axis, seriesList)
+
+    if (gridBound !== undefined && seriesMinimum !== undefined) {
+      return ChartMath.getRoundStep(Math.min(gridBound, seriesMinimum), true)
+    }
 
     if (gridBound !== undefined) {
       return ChartMath.getRoundStep(gridBound, true)
     }
-
-    const seriesList = this.options.getSeriesList?.() ?? []
-    const seriesMinimum = ChartMath.getMinValueBySeries(axis, seriesList)
 
     if (seriesMinimum === undefined) {
       return 0
@@ -602,15 +661,14 @@ export class ChartScale {
     }
 
     const gridBound = this.findGridBound(axis, 'max', this.props().gridLines)
-
-    if (gridBound !== undefined) {
-      return ChartMath.getRoundStep(gridBound)
-    }
-
     const seriesList = this.options.getSeriesList?.() ?? []
     const rawMaximum = isCumulative
       ? ChartMath.getSumMaxValueBySeries(keyAxis, axis, seriesList)
       : ChartMath.getMaxValueBySeries(axis, seriesList)
+
+    if (gridBound !== undefined && (rawMaximum === undefined || gridBound >= rawMaximum)) {
+      return ChartMath.getRoundStep(gridBound)
+    }
 
     if (rawMaximum === undefined) {
       return 100

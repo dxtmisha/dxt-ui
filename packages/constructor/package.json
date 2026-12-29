@@ -791,10 +791,6 @@
       "types": "./dist/constructors/ChartSparkline/index.d.ts",
       "default": "./dist/chartSparkline.js"
     },
-    "./ChartPie": {
-      "types": "./dist/constructors/ChartPie/index.d.ts",
-      "default": "./dist/chartPie.js"
-    },
     "./ChartStackedSimple": {
       "types": "./dist/constructors/ChartStackedSimple/index.d.ts",
       "default": "./dist/chartStackedSimple.js"
@@ -806,6 +802,54 @@
     "./ChartBulletSimple": {
       "types": "./dist/constructors/ChartBulletSimple/index.d.ts",
       "default": "./dist/chartBulletSimple.js"
+    },
+    "./ChartPieSimple": {
+      "types": "./dist/constructors/ChartPieSimple/index.d.ts",
+      "default": "./dist/chartPieSimple.js"
+    },
+    "./InputCountry": {
+      "types": "./dist/constructors/InputCountry/index.d.ts",
+      "default": "./dist/inputCountry.js"
+    },
+    "./InputLanguage": {
+      "types": "./dist/constructors/InputLanguage/index.d.ts",
+      "default": "./dist/inputLanguage.js"
+    },
+    "./ChartSeriesRange": {
+      "types": "./dist/constructors/ChartSeriesRange/index.d.ts",
+      "default": "./dist/chartSeriesRange.js"
+    },
+    "./ChartSeriesHeatmap": {
+      "types": "./dist/constructors/ChartSeriesHeatmap/index.d.ts",
+      "default": "./dist/chartSeriesHeatmap.js"
+    },
+    "./ChartSeriesLollipop": {
+      "types": "./dist/constructors/ChartSeriesLollipop/index.d.ts",
+      "default": "./dist/chartSeriesLollipop.js"
+    },
+    "./ChartSeriesCandlestick": {
+      "types": "./dist/constructors/ChartSeriesCandlestick/index.d.ts",
+      "default": "./dist/chartSeriesCandlestick.js"
+    },
+    "./ChartSeriesBoxplot": {
+      "types": "./dist/constructors/ChartSeriesBoxplot/index.d.ts",
+      "default": "./dist/chartSeriesBoxplot.js"
+    },
+    "./ChartSeriesWaterfall": {
+      "types": "./dist/constructors/ChartSeriesWaterfall/index.d.ts",
+      "default": "./dist/chartSeriesWaterfall.js"
+    },
+    "./ChartGaugeSimple": {
+      "types": "./dist/constructors/ChartGaugeSimple/index.d.ts",
+      "default": "./dist/chartGaugeSimple.js"
+    },
+    "./ChartRadarSimple": {
+      "types": "./dist/constructors/ChartRadarSimple/index.d.ts",
+      "default": "./dist/chartRadarSimple.js"
+    },
+    "./ChartTreemapSimple": {
+      "types": "./dist/constructors/ChartTreemapSimple/index.d.ts",
+      "default": "./dist/chartTreemapSimple.js"
     }
   },
   "buildOptions": {

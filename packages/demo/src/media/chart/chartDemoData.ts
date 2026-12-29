@@ -8,7 +8,7 @@ import type {
 import type { ChartBarSimpleList } from '@dxtmisha/constructor/ChartBarSimple'
 import type { ChartBulletSimpleList } from '@dxtmisha/constructor/ChartBulletSimple'
 import type { ChartFunnelSimpleList } from '@dxtmisha/constructor/ChartFunnelSimple'
-import type { ChartPieList } from '@dxtmisha/constructor/ChartPie'
+import type { ChartPieSimpleList } from '@dxtmisha/constructor/ChartPieSimple'
 import type { ChartSparklineList } from '@dxtmisha/constructor/ChartSparkline'
 import type { ChartStackedSimpleList } from '@dxtmisha/constructor/ChartStackedSimple'
 
@@ -277,11 +277,60 @@ export const chartScatterClusterB: ChartDataList = [
   { x: 88, y: 18, size: 15 }
 ]
 
+export const chartScatterUniformData: ChartDataList = [
+  { x: 10, y: 22, label: 'P1' },
+  { x: 25, y: 68, label: 'P2' },
+  { x: 45, y: 40, label: 'P3' },
+  { x: 65, y: 84, label: 'P4' },
+  { x: 85, y: 56, label: 'P5' }
+]
+
+export const chartFractionalData: ChartDataList = [
+  { x: 1, y: 12.345 },
+  { x: 2, y: 47.892 },
+  { x: 3, y: 66.667 },
+  { x: 4, y: 98.412 }
+]
+
+export const chartCustomPointLabelsData: ChartDataList = [
+  { x: 1, y: 25, label: 'Start', showLabel: true },
+  { x: 2, y: 60, label: 'Hidden', showLabel: false },
+  { x: 3, y: 45, label: 'Peak ★', showLabel: true },
+  { x: 4, y: 80, label: null },
+  { x: 5, y: 95, label: 'Finish', showLabel: true }
+]
+
+export const chartHorizontalStackedA: ChartDataList = [
+  { x: 35, y: 1 },
+  { x: 52, y: 2 },
+  { x: 44, y: 3 },
+  { x: 68, y: 4 }
+]
+
+export const chartHorizontalStackedB: ChartDataList = [
+  { x: 25, y: 1 },
+  { x: 30, y: 2 },
+  { x: 38, y: 3 },
+  { x: 22, y: 4 }
+]
+
+export const chartVerticalReferenceLineData: ChartDataList = [
+  { x: 4, y: 1, label: 'Launch' },
+  { x: 9, y: 1, label: 'Release' }
+]
+
+export const chartGridLinesPartial: ChartGridLineList = [
+  { name: 'p1', x: 1, label: 'Line + Label', line: true, showLabel: true },
+  { name: 'p2', x: 2, label: 'Label Only', line: false, showLabel: true },
+  { name: 'p3', x: 3, label: 'Line Only (Hidden Label)', line: true, showLabel: false },
+  { name: 'p4', x: 4, label: 'Q4', labelSecondary: 'FY25', labelShort: '4', line: true, showLabel: true }
+]
+
 export const chartSparklineTrendUp: ChartSparklineList = [12, 16, 14, 21, 19, 28, 26, 36, 34, 44]
 export const chartSparklineTrendDown: ChartSparklineList = [48, 44, 46, 39, 41, 32, 35, 26, 22, 18]
 export const chartSparklineVolatile: ChartSparklineList = [18, 42, 12, 55, 24, 62, 15, 48, 30, 58]
 
-export const chartPieChannelItems: ChartPieList = [
+export const chartPieSimpleChannelItems: ChartPieSimpleList = [
   { label: 'Organic Search', value: 520, palette: 'teal' },
   { label: 'Paid Campaigns', value: 310, palette: 'indigo' },
   { label: 'Direct Traffic', value: 210, palette: 'amber' },
@@ -289,7 +338,7 @@ export const chartPieChannelItems: ChartPieList = [
   { label: 'Referrals', value: 95, palette: 'violet' }
 ]
 
-export const chartPieUnicodeItems: ChartPieList = [
+export const chartPieSimpleUnicodeItems: ChartPieSimpleList = [
   { label: 'Tiếng Việt', value: 45, palette: 'emerald' },
   { label: 'Кириллица 🚀', value: 35, palette: 'blue' },
   { label: '<img src=x onerror=alert(1)>', value: 20, palette: 'rose' }

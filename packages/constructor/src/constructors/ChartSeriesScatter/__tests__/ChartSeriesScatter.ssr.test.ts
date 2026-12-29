@@ -55,6 +55,6 @@ describe('ChartSeriesScatter (SSR)', () => {
 
     expect(html).toContain('d1-chartSeriesScatter__point')
     expect(html).toContain('polygon')
-    expect(html).toContain('SSR Scatter')
+    expect(html).toContain('aria-hidden="true"')
   })
 })

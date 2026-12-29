@@ -1,0 +1,49 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartSeriesHeatmap;
+
+@include ui.initDesignBasic('d1.chartSeriesHeatmap') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartSeriesHeatmap.mixinChartSeriesHeatmap;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartSeriesHeatmap-cellRadius: var(--d1-sys-rounded-sm);
+    
+    &__cell {
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+      @include ui.stroke(#{var(--d1-sys-palette-surface)});
+      @include ui.strokeOpacity(#{1});
+      
+      &--focus {
+        @include ui.strokeOpacity(#{1});
+        @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+      }
+    }
+    
+    &__label {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &--coloredLabel {
+      & .d1-chartSeriesHeatmap__label {
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
+        @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

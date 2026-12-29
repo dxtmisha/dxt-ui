@@ -8,7 +8,7 @@ import DemoFlex from '../../components/DemoFlex.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const landscape = toDemoPicture(1)
-const portrait = toDemoPicture(3, 900, 1400)
+const portrait = toDemoPicture(3)
 const slides = toDemoGallery(3).map(item => ({ value: item.key, image: item.image }))
 const buttons = [{ icon: 'favorite', value: 'favorite', secondary: true }, { icon: 'share', value: 'share', secondary: true }]
 
@@ -29,6 +29,7 @@ const carouselAttrs = computed(() => carousel.value ? { list: slides, selected: 
         <DemoFlex>
           <DemoBox style="width: 260px"><D1CardMedia :image="landscape"/></DemoBox>
           <DemoBox style="width: 260px"><D1CardMedia :image="portrait"/></DemoBox>
+          <DemoBox style="width: 260px"><D1Skeleton active><D1CardMedia :image="landscape" :badges="['New']" is-skeleton/></D1Skeleton></DemoBox>
           <DemoBox style="width: 260px"><D1CardMedia image="/missing-picture.png"/></DemoBox>
           <DemoBox style="width: 260px" data-testid="demo-media-empty"><D1CardMedia/></DemoBox>
         </DemoFlex>
@@ -112,15 +113,17 @@ const carouselAttrs = computed(() => carousel.value ? { list: slides, selected: 
           <D1Button label="skeleton" size="sm" outline @click="isSkeleton = !isSkeleton"/>
         </DemoFlex>
         <DemoBox style="width: 320px">
-          <D1CardMedia
-            :image="carousel ? undefined : landscape"
-            :carousel-attrs="carouselAttrs"
-            :badges="badges"
-            :badges-direction="badgesDirection"
-            :actions-list="withButtons ? buttons : undefined"
-            :is-skeleton="isSkeleton"
-            data-testid="demo-media-reactive"
-          />
+          <D1Skeleton :active="isSkeleton">
+            <D1CardMedia
+              :image="carousel ? undefined : landscape"
+              :carousel-attrs="carouselAttrs"
+              :badges="badges"
+              :badges-direction="badgesDirection"
+              :actions-list="withButtons ? buttons : undefined"
+              :is-skeleton="isSkeleton"
+              data-testid="demo-media-reactive"
+            />
+          </D1Skeleton>
         </DemoBox>
         <DemoValue label="State" :value="`badges=${badges.length}, buttons=${withButtons}, carousel=${carousel}, skeleton=${isSkeleton}, badgesDirection=${badgesDirection}`"/>
       </D1Group>

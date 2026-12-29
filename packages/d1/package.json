@@ -798,10 +798,6 @@
       "types": "./dist/library/D1ChartSparkline.d.ts",
       "default": "./dist/library/D1ChartSparkline.js"
     },
-    "./D1ChartPie": {
-      "types": "./dist/library/D1ChartPie.d.ts",
-      "default": "./dist/library/D1ChartPie.js"
-    },
     "./D1ChartStackedSimple": {
       "types": "./dist/library/D1ChartStackedSimple.d.ts",
       "default": "./dist/library/D1ChartStackedSimple.js"
@@ -813,6 +809,54 @@
     "./D1ChartBulletSimple": {
       "types": "./dist/library/D1ChartBulletSimple.d.ts",
       "default": "./dist/library/D1ChartBulletSimple.js"
+    },
+    "./D1ChartPieSimple": {
+      "types": "./dist/library/D1ChartPieSimple.d.ts",
+      "default": "./dist/library/D1ChartPieSimple.js"
+    },
+    "./D1InputCountry": {
+      "types": "./dist/library/D1InputCountry.d.ts",
+      "default": "./dist/library/D1InputCountry.js"
+    },
+    "./D1InputLanguage": {
+      "types": "./dist/library/D1InputLanguage.d.ts",
+      "default": "./dist/library/D1InputLanguage.js"
+    },
+    "./D1ChartSeriesRange": {
+      "types": "./dist/library/D1ChartSeriesRange.d.ts",
+      "default": "./dist/library/D1ChartSeriesRange.js"
+    },
+    "./D1ChartSeriesHeatmap": {
+      "types": "./dist/library/D1ChartSeriesHeatmap.d.ts",
+      "default": "./dist/library/D1ChartSeriesHeatmap.js"
+    },
+    "./D1ChartSeriesLollipop": {
+      "types": "./dist/library/D1ChartSeriesLollipop.d.ts",
+      "default": "./dist/library/D1ChartSeriesLollipop.js"
+    },
+    "./D1ChartSeriesCandlestick": {
+      "types": "./dist/library/D1ChartSeriesCandlestick.d.ts",
+      "default": "./dist/library/D1ChartSeriesCandlestick.js"
+    },
+    "./D1ChartSeriesBoxplot": {
+      "types": "./dist/library/D1ChartSeriesBoxplot.d.ts",
+      "default": "./dist/library/D1ChartSeriesBoxplot.js"
+    },
+    "./D1ChartSeriesWaterfall": {
+      "types": "./dist/library/D1ChartSeriesWaterfall.d.ts",
+      "default": "./dist/library/D1ChartSeriesWaterfall.js"
+    },
+    "./D1ChartGaugeSimple": {
+      "types": "./dist/library/D1ChartGaugeSimple.d.ts",
+      "default": "./dist/library/D1ChartGaugeSimple.js"
+    },
+    "./D1ChartRadarSimple": {
+      "types": "./dist/library/D1ChartRadarSimple.d.ts",
+      "default": "./dist/library/D1ChartRadarSimple.js"
+    },
+    "./D1ChartTreemapSimple": {
+      "types": "./dist/library/D1ChartTreemapSimple.d.ts",
+      "default": "./dist/library/D1ChartTreemapSimple.js"
     }
   },
   "buildOptions": {

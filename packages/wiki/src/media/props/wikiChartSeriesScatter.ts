@@ -118,5 +118,16 @@ export const wikiChartSeriesScatter: StorybookArgsToList = {
       }
     },
     hide: true
+  },
+  'chartSeriesScatter.showTrendLine': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.style,
+      description: {
+        en: 'Renders a linear regression (OLS) trend line across valid points',
+        ru: 'Отображает линию линейного тренда (МНК) по валидным точкам'
+      }
+    },
+    hide: true
   }
 }

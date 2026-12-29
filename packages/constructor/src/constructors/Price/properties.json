@@ -4,5 +4,25 @@
   "#old": {},
   "#discount": {},
   "#suffix": {},
-  "~vertical": {}
+  "~vertical": {},
+  "~adaptive": {
+    "~full": {},
+    "~oldBelowAlways": {
+      "& > .??__old": {
+        "order": "1",
+        "flex-basis": "100%"
+      }
+    },
+    "group|oldBelow": {
+      "link|oldBelow": "{??adaptive.oldBelowAlways}",
+      "_type": "media-max-group"
+    },
+    "_default": "full"
+  },
+  "~container": {
+    "group|oldBelow": {
+      "link|oldBelow": "{??adaptive.oldBelowAlways}",
+      "_type": "container-max-group"
+    }
+  }
 }

@@ -103,6 +103,7 @@ export class CardMediaInclude extends ComponentIncludeAbstract<
       ...super.getExtra(),
       ...getObjectNoUndefined({
         image: props.image,
+        imageAttrs: props.imageAttrs,
         carouselAttrs: props.carouselAttrs,
         autoplayOnHover: props.autoplayOnHover,
         badges: props.badges,

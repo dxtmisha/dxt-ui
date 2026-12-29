@@ -9,14 +9,22 @@ import type {
   ChartVisibilityAxis,
   ChartVisibilityMode
 } from '../../types/chartTypes'
+import type { TextNoDataPropsInclude } from '../../types/textTypes'
 import type { ChartAxisPropsBasic, ChartAxisPropsInclude } from '../ChartAxis'
 import type { ChartGridPropsBasic, ChartGridPropsInclude } from '../ChartGrid'
 import type { ChartLegendPropsBasic, ChartLegendPropsInclude } from '../ChartLegend'
 import type { ChartReferenceLinePropsBasic, ChartReferenceLinePropsInclude } from '../ChartReferenceLine'
 import type { ChartSeriesBarPropsBasic, ChartSeriesBarPropsInclude } from '../ChartSeriesBar'
+import type { ChartSeriesBoxplotPropsBasic, ChartSeriesBoxplotPropsInclude } from '../ChartSeriesBoxplot'
+import type { ChartSeriesCandlestickPropsBasic, ChartSeriesCandlestickPropsInclude } from '../ChartSeriesCandlestick'
+import type { ChartSeriesHeatmapPropsBasic, ChartSeriesHeatmapPropsInclude } from '../ChartSeriesHeatmap'
 import type { ChartSeriesLinePropsBasic, ChartSeriesLinePropsInclude } from '../ChartSeriesLine'
+import type { ChartSeriesLollipopPropsBasic, ChartSeriesLollipopPropsInclude } from '../ChartSeriesLollipop'
+import type { ChartSeriesRangePropsBasic, ChartSeriesRangePropsInclude } from '../ChartSeriesRange'
 import type { ChartSeriesScatterPropsBasic, ChartSeriesScatterPropsInclude } from '../ChartSeriesScatter'
+import type { ChartSeriesWaterfallPropsBasic, ChartSeriesWaterfallPropsInclude } from '../ChartSeriesWaterfall'
 import type { ChartTooltipPropsBasic, ChartTooltipPropsInclude } from '../ChartTooltip'
+import type { SkeletonPropsInclude } from '../Skeleton'
 
 /** Chart design token properties / Свойства дизайн-токенов Chart */
 type ChartPropsToken = {
@@ -36,15 +44,29 @@ export type ChartPropsBasic<
   ChartSeriesBar extends ChartSeriesBarPropsBasic = ChartSeriesBarPropsBasic,
   ChartSeriesLine extends ChartSeriesLinePropsBasic = ChartSeriesLinePropsBasic,
   ChartTooltip extends ChartTooltipPropsBasic = ChartTooltipPropsBasic,
-  ChartSeriesScatter extends ChartSeriesScatterPropsBasic = ChartSeriesScatterPropsBasic
+  ChartSeriesScatter extends ChartSeriesScatterPropsBasic = ChartSeriesScatterPropsBasic,
+  ChartSeriesRange extends ChartSeriesRangePropsBasic = ChartSeriesRangePropsBasic,
+  ChartSeriesHeatmap extends ChartSeriesHeatmapPropsBasic = ChartSeriesHeatmapPropsBasic,
+  ChartSeriesLollipop extends ChartSeriesLollipopPropsBasic = ChartSeriesLollipopPropsBasic,
+  ChartSeriesCandlestick extends ChartSeriesCandlestickPropsBasic = ChartSeriesCandlestickPropsBasic,
+  ChartSeriesBoxplot extends ChartSeriesBoxplotPropsBasic = ChartSeriesBoxplotPropsBasic,
+  ChartSeriesWaterfall extends ChartSeriesWaterfallPropsBasic = ChartSeriesWaterfallPropsBasic
 > = ChartScalePropsInclude
+  & SkeletonPropsInclude
+  & TextNoDataPropsInclude
   & ChartAxisPropsInclude<ChartAxis>
   & ChartGridPropsInclude<ChartGrid>
   & ChartLegendPropsInclude<ChartLegend>
   & ChartReferenceLinePropsInclude<ChartReferenceLine>
   & ChartSeriesBarPropsInclude<ChartSeriesBar>
+  & ChartSeriesBoxplotPropsInclude<ChartSeriesBoxplot>
+  & ChartSeriesCandlestickPropsInclude<ChartSeriesCandlestick>
+  & ChartSeriesHeatmapPropsInclude<ChartSeriesHeatmap>
   & ChartSeriesLinePropsInclude<ChartSeriesLine>
+  & ChartSeriesLollipopPropsInclude<ChartSeriesLollipop>
+  & ChartSeriesRangePropsInclude<ChartSeriesRange>
   & ChartSeriesScatterPropsInclude<ChartSeriesScatter>
+  & ChartSeriesWaterfallPropsInclude<ChartSeriesWaterfall>
   & ChartTooltipPropsInclude<ChartTooltip>
   & {
     /** Default series type when rendering raw ChartDataList / Тип серии по умолчанию */

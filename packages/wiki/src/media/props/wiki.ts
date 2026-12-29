@@ -56,16 +56,25 @@ import { wikiChartAxis } from './wikiChartAxis'
 import { wikiChartBarSimple } from './wikiChartBarSimple'
 import { wikiChartBulletSimple } from './wikiChartBulletSimple'
 import { wikiChartFunnelSimple } from './wikiChartFunnelSimple'
+import { wikiChartGaugeSimple } from './wikiChartGaugeSimple'
 import { wikiChartGrid } from './wikiChartGrid'
 import { wikiChartLegend } from './wikiChartLegend'
-import { wikiChartPie } from './wikiChartPie'
+import { wikiChartPieSimple } from './wikiChartPieSimple'
+import { wikiChartRadarSimple } from './wikiChartRadarSimple'
 import { wikiChartReferenceLine } from './wikiChartReferenceLine'
 import { wikiChartSeriesBar } from './wikiChartSeriesBar'
+import { wikiChartSeriesBoxplot } from './wikiChartSeriesBoxplot'
+import { wikiChartSeriesCandlestick } from './wikiChartSeriesCandlestick'
+import { wikiChartSeriesHeatmap } from './wikiChartSeriesHeatmap'
 import { wikiChartSeriesLine } from './wikiChartSeriesLine'
+import { wikiChartSeriesLollipop } from './wikiChartSeriesLollipop'
+import { wikiChartSeriesRange } from './wikiChartSeriesRange'
 import { wikiChartSeriesScatter } from './wikiChartSeriesScatter'
+import { wikiChartSeriesWaterfall } from './wikiChartSeriesWaterfall'
 import { wikiChartSparkline } from './wikiChartSparkline'
 import { wikiChartStackedSimple } from './wikiChartStackedSimple'
 import { wikiChartTooltip } from './wikiChartTooltip'
+import { wikiChartTreemapSimple } from './wikiChartTreemapSimple'
 import { wikiCheckbox } from './wikiCheckbox'
 import { wikiChip } from './wikiChip'
 import { wikiChipGroup } from './wikiChipGroup'
@@ -89,8 +98,10 @@ import { wikiImageCrop } from './wikiImageCrop'
 import { wikiInput } from './wikiInput'
 import { wikiInputCode } from './wikiInputCode'
 import { wikiInputCodeItem } from './wikiInputCodeItem'
+import { wikiInputCountry } from './wikiInputCountry'
 import { wikiInputDate } from './wikiInputDate'
 import { wikiInputFileItem } from './wikiInputFileItem'
+import { wikiInputLanguage } from './wikiInputLanguage'
 import { wikiInputSocial } from './wikiInputSocial'
 import { wikiInputTime } from './wikiInputTime'
 import { wikiList } from './wikiList'
@@ -200,16 +211,25 @@ export const wiki: StorybookArgsToList = {
   ...wikiChartBarSimple,
   ...wikiChartBulletSimple,
   ...wikiChartFunnelSimple,
+  ...wikiChartGaugeSimple,
   ...wikiChartGrid,
   ...wikiChartLegend,
-  ...wikiChartPie,
+  ...wikiChartPieSimple,
+  ...wikiChartRadarSimple,
   ...wikiChartReferenceLine,
   ...wikiChartSeriesBar,
+  ...wikiChartSeriesBoxplot,
+  ...wikiChartSeriesCandlestick,
+  ...wikiChartSeriesHeatmap,
   ...wikiChartSeriesLine,
+  ...wikiChartSeriesLollipop,
+  ...wikiChartSeriesRange,
   ...wikiChartSeriesScatter,
+  ...wikiChartSeriesWaterfall,
   ...wikiChartSparkline,
   ...wikiChartStackedSimple,
   ...wikiChartTooltip,
+  ...wikiChartTreemapSimple,
   ...wikiCheckbox,
   ...wikiChip,
   ...wikiChipGroup,
@@ -233,8 +253,10 @@ export const wiki: StorybookArgsToList = {
   ...wikiInput,
   ...wikiInputCode,
   ...wikiInputCodeItem,
+  ...wikiInputCountry,
   ...wikiInputDate,
   ...wikiInputFileItem,
+  ...wikiInputLanguage,
   ...wikiInputSocial,
   ...wikiInputTime,
   ...wikiList,

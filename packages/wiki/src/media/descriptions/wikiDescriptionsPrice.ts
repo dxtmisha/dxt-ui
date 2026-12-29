@@ -84,6 +84,27 @@ await expect(part('hidden', 'discount')).toBeNull()
 await expect(part('texts', 'prefix')).toHaveTextContent('from')
 await expect(part('texts', 'suffix')).toHaveTextContent('/ month')
       `
+    },
+    {
+      id: 'PriceTestSkeleton',
+      name: {
+        en: 'Test: Skeleton state',
+        ru: 'Тест: состояние скелетона'
+      },
+      components: ['Skeleton'],
+      template: `
+        <div class="wiki-storybook-flex-column">
+  <DesignSkeleton :active="true">
+    <div data-testid="skeleton"><DesignComponent :value="750" :value-old="1000" currency="USD" language="en-US" is-skeleton/></div>
+  </DesignSkeleton>
+  <div data-testid="ready"><DesignComponent :value="750" :value-old="1000" currency="USD" language="en-US"/></div>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+await expect(canvas.getByTestId('skeleton').querySelector('[class*="skeleton"]')).not.toBeNull()
+await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).toBeNull()
+      `
     }
   ],
   documentation: {

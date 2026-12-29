@@ -1,5 +1,6 @@
 import type { GeoDate, NumberOrStringOrDate } from '@dxtmisha/functional-basic'
 
+import type { SkeletonPropsInclude } from '../Skeleton'
 import type { FormattedDateOptions } from './basicTypes'
 
 /** FormattedDate design token properties / Свойства дизайн-токенов FormattedDate */
@@ -9,7 +10,7 @@ type FormattedDatePropsToken = {
 }
 
 /** Basic properties for FormattedDate / Базовые свойства для FormattedDate */
-export type FormattedDatePropsBasic = {
+export type FormattedDatePropsBasic = SkeletonPropsInclude & {
   /** Date to format: Date, timestamp or string / Дата: Date, отметка времени или строка */
   value?: NumberOrStringOrDate
   /** Which parts of the date to show / Какие части даты показывать */

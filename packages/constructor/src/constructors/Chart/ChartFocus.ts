@@ -83,6 +83,10 @@ export class ChartFocus {
 
     for (const entry of list) {
       entry.coordinates.forEach((point, index) => {
+        if (point.isNull) {
+          return
+        }
+
         const distanceX = point.valueX - this.pointerX.value
         const distanceY = point.valueY - this.pointerY.value
         const distance = distanceX * distanceX + distanceY * distanceY
@@ -199,7 +203,7 @@ export class ChartFocus {
 
       const point = entry.coordinates[pointIndex]
 
-      if (!point) {
+      if (!point || point.isNull) {
         continue
       }
 
@@ -207,7 +211,7 @@ export class ChartFocus {
         name: entry.name,
         label: point.labelByAxis,
         seriesLabel: entry.label,
-        palette: entry.palette
+        palette: point.palette ?? entry.palette
       })
     }
 
@@ -254,7 +258,7 @@ export class ChartFocus {
 
     const isAxisX = this.scale().direction === 'x'
     const matchedIndex = entry.coordinates.findIndex(
-      point => (isAxisX ? point.valueX === active.x : point.valueY === active.y)
+      point => !point.isNull && (isAxisX ? point.valueX === active.x : point.valueY === active.y)
     )
 
     return matchedIndex > -1 ? matchedIndex : undefined
@@ -322,6 +326,28 @@ export class ChartFocus {
   }
 
   /**
+   * Emits the `select` event for the currently focused or clicked data point/bar.
+   *
+   * Генерирует событие `select` для текущей сфокусированной или нажатой точки/столбца.
+   * @param event optional pointer click event / необязательное событие клика
+   */
+  readonly onSelect = (event?: MouseEvent): void => {
+    if (this.props.disabled) {
+      return
+    }
+
+    if (event) {
+      this.onPointerMove(event)
+    }
+
+    const active = this.focus.value
+
+    if (active) {
+      this.emits?.('select', active)
+    }
+  }
+
+  /**
    * Handles keyboard navigation across data points inside the focused chart canvas.
    *
    * Обрабатывает навигацию с клавиатуры по точкам данных внутри области графика.
@@ -341,7 +367,16 @@ export class ChartFocus {
       return
     }
 
-    const list = this.series().list.value.filter(entry => entry.coordinates.length > 0)
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (this.focus.value) {
+        event.preventDefault()
+        this.onSelect()
+      }
+
+      return
+    }
+
+    const list = this.series().list.value.filter(entry => entry.coordinates.some(point => !point.isNull))
 
     if (list.length === 0) {
       return
@@ -352,30 +387,56 @@ export class ChartFocus {
       ? Math.max(0, list.findIndex(entry => entry.name === current.name))
       : 0
     const activeSeries = list[currentSeriesIndex]
-    const lastIndex = activeSeries.coordinates.length - 1
+    const validIndices = activeSeries.coordinates
+      .map((point, index) => (point.isNull ? -1 : index))
+      .filter(index => index >= 0)
+
+    if (validIndices.length === 0) {
+      return
+    }
+
+    const currentValidPosition = current
+      ? Math.max(0, validIndices.indexOf(current.index))
+      : 0
     let nextSeriesIndex = currentSeriesIndex
-    let nextPointIndex = current?.index ?? 0
+    let nextPointIndex = current?.index ?? validIndices[0]
 
     switch (event.key) {
       case 'ArrowRight':
-        nextPointIndex = current ? Math.min(lastIndex, nextPointIndex + 1) : 0
+        nextPointIndex = current
+          ? validIndices[Math.min(validIndices.length - 1, currentValidPosition + 1)]
+          : validIndices[0]
         break
       case 'ArrowLeft':
-        nextPointIndex = current ? Math.max(0, nextPointIndex - 1) : lastIndex
+        nextPointIndex = current
+          ? validIndices[Math.max(0, currentValidPosition - 1)]
+          : validIndices[validIndices.length - 1]
         break
-      case 'ArrowDown':
+      case 'ArrowDown': {
         nextSeriesIndex = (currentSeriesIndex + 1) % list.length
-        nextPointIndex = Math.min(nextPointIndex, list[nextSeriesIndex].coordinates.length - 1)
+        const nextValid = list[nextSeriesIndex].coordinates
+          .map((point, index) => (point.isNull ? -1 : index))
+          .filter(index => index >= 0)
+        nextPointIndex = nextValid.includes(nextPointIndex)
+          ? nextPointIndex
+          : (nextValid[Math.min(currentValidPosition, nextValid.length - 1)] ?? 0)
         break
-      case 'ArrowUp':
+      }
+      case 'ArrowUp': {
         nextSeriesIndex = (currentSeriesIndex - 1 + list.length) % list.length
-        nextPointIndex = Math.min(nextPointIndex, list[nextSeriesIndex].coordinates.length - 1)
+        const nextValid = list[nextSeriesIndex].coordinates
+          .map((point, index) => (point.isNull ? -1 : index))
+          .filter(index => index >= 0)
+        nextPointIndex = nextValid.includes(nextPointIndex)
+          ? nextPointIndex
+          : (nextValid[Math.min(currentValidPosition, nextValid.length - 1)] ?? 0)
         break
+      }
       case 'Home':
-        nextPointIndex = 0
+        nextPointIndex = validIndices[0]
         break
       case 'End':
-        nextPointIndex = lastIndex
+        nextPointIndex = validIndices[validIndices.length - 1]
         break
       default:
         return

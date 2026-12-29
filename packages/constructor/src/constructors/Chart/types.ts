@@ -6,8 +6,14 @@ import type { ChartGridComponentInclude } from '../ChartGrid'
 import type { ChartLegendComponentInclude } from '../ChartLegend'
 import type { ChartReferenceLineComponentInclude } from '../ChartReferenceLine'
 import type { ChartSeriesBarComponentInclude } from '../ChartSeriesBar'
+import type { ChartSeriesBoxplotComponentInclude } from '../ChartSeriesBoxplot'
+import type { ChartSeriesCandlestickComponentInclude } from '../ChartSeriesCandlestick'
+import type { ChartSeriesHeatmapComponentInclude } from '../ChartSeriesHeatmap'
 import type { ChartSeriesLineComponentInclude } from '../ChartSeriesLine'
+import type { ChartSeriesLollipopComponentInclude } from '../ChartSeriesLollipop'
+import type { ChartSeriesRangeComponentInclude } from '../ChartSeriesRange'
 import type { ChartSeriesScatterComponentInclude } from '../ChartSeriesScatter'
+import type { ChartSeriesWaterfallComponentInclude } from '../ChartSeriesWaterfall'
 import type { ChartTooltipComponentInclude } from '../ChartTooltip'
 
 /**
@@ -20,8 +26,14 @@ export type ChartComponents = ChartAxisComponentInclude
   & ChartLegendComponentInclude
   & ChartReferenceLineComponentInclude
   & ChartSeriesBarComponentInclude
+  & ChartSeriesBoxplotComponentInclude
+  & ChartSeriesCandlestickComponentInclude
+  & ChartSeriesHeatmapComponentInclude
   & ChartSeriesLineComponentInclude
+  & ChartSeriesLollipopComponentInclude
+  & ChartSeriesRangeComponentInclude
   & ChartSeriesScatterComponentInclude
+  & ChartSeriesWaterfallComponentInclude
   & ChartTooltipComponentInclude
 
 /**
@@ -34,6 +46,8 @@ export type ChartEmits = {
   focusChange: [item: ChartFocusItem | undefined]
   /** Fired when a legend item is selected / Вызывается при выборе элемента легенды */
   legendSelect: [item: ChartLegendItem]
+  /** Fired when a focused data point or bar is clicked or activated via Enter/Space / Вызывается при клике или активации (Enter/Space) точки или столбца */
+  select: [item: ChartFocusItem]
 }
 
 /**
@@ -70,6 +84,8 @@ export interface ChartSlots {
   tooltip?(props: Record<string, never>): any
   /** Custom legend slot / Пользовательский слот легенды */
   legend?(props: Record<string, never>): any
+  /** Custom empty state slot rendered when all series have no data / Пользовательский слот пустого состояния при отсутствии данных */
+  empty?(props: Record<string, never>): any
 }
 
 /**
@@ -86,6 +102,9 @@ export type ChartClasses = {
   axisX: string
   axisY: string
   canvas: string
+  empty: string
+  emptyLine: string
+  emptyLabel: string
   legend: string
   // :classes [!] System label / Системная метка
 }

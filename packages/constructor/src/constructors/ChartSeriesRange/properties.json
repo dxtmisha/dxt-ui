@@ -1,0 +1,24 @@
+{
+  "gradientStartOpacity": { "_type": "var" },
+  "gradientEndOpacity": { "_type": "var" },
+  "dashArray": { "_type": "var" },
+  "dotArray": { "_type": "var" },
+  "#svg": {},
+  "#area": {},
+  "#boundary": {},
+  "#gradient": {},
+  "~areaStyle": {
+    "tinted": {},
+    "soft": {},
+    "~gradient": {},
+    "filled": {},
+    "_default": "tinted"
+  },
+  "~lineStyle": {
+    "solid": {},
+    "dashed": {},
+    "dotted": {},
+    "_default": "solid"
+  },
+  "~showBoundaries": {}
+}

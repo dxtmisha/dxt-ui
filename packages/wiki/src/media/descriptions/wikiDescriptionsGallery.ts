@@ -17,14 +17,20 @@ export const wikiDescriptionsGallery: StorybookComponentsDescriptionItem = {
       'swipe, arrows, thumbnails and keyboard',
       'zoom of every image',
       'v-model:open and v-model:selected',
-      'captions and counter'
+      'captions and counter',
+      'download of the file set in `download` of an image',
+      'PDF and other files shown as icons with a download button',
+      'interface that hides after a time without actions or by its button'
     ],
     ru: [
       'полноэкранный просмотр',
       'свайп, стрелки, миниатюры и клавиатура',
       'масштабирование каждого изображения',
       'v-model:open и v-model:selected',
-      'подписи и счётчик'
+      'подписи и счётчик',
+      'скачивание файла, заданного в `download` изображения',
+      'PDF и другие файлы в виде значков с кнопкой скачивания',
+      'интерфейс скрывается после времени без действий или по кнопке'
     ]
   },
   render: `
@@ -42,6 +48,7 @@ await expect(canvas.getByRole('button', { name: 'Open' })).toBeInTheDocument()
     'import { ref } from \'vue\'',
     'import type { GalleryExpose, GalleryItem } from \'@dxtmisha/constructor/Gallery\'',
     'import type { WindowEmitOptions } from \'@dxtmisha/constructor/Window\'',
+    'import { demoPdf } from \'@dxtmisha/wiki/media\'',
     'const image1 = \'https://picsum.photos/id/10/1600/1000\'',
     'const image2 = \'https://picsum.photos/id/11/1600/1000\'',
     'const phone1 = \'https://picsum.photos/id/29/900/1400\''
@@ -186,6 +193,144 @@ await expect(counter()).toHaveTextContent('')
 await expect(find('.design-component__zoomIn')).toBeNull()
 await expect(find('.design-component__galleryThumbnails')).toBeNull()
 await expect(gallery()?.querySelector('[aria-label="Next"]')).toBeNull()
+
+// The window ignores a click that follows another one too quickly
+await new Promise(resolve => setTimeout(resolve, 200))
+await userEvent.click(find('[data-gallery-close]')!)
+await waitFor(() => expect(gallery()).toBeNull())
+      `
+    },
+    {
+      id: 'GalleryInterface',
+      name: {
+        en: 'Hiding the interface',
+        ru: 'Скрытие интерфейса'
+      },
+      propsName: ['hideDelay', 'showHideButton', 'showDownload'],
+      setup: `
+const list = [
+        { image: image1, alt: 'First' },
+        { image: image2, alt: 'Second' }
+      ]
+      return { list }
+      `,
+      template: `
+        <div class="wiki-storybook-flex-column">
+          <DesignComponent :list="list" :hide-delay="1500" show-download>
+            <template #control="{ binds, openAt }">
+              <button type="button" class="wiki-storybook-button" v-bind="binds" @click="openAt(1)">Open</button>
+            </template>
+          </DesignComponent>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+const gallery = () => document.querySelector<HTMLElement>('.design-component[data-status="open"], .design-component[data-status="flash"]')
+const find = (selector: string) => gallery()?.querySelector<HTMLElement>(selector)
+
+await userEvent.click(canvas.getByRole('button', { name: 'Open' }))
+await waitFor(() => expect(find('.design-component__download')).toHaveAttribute('download'))
+await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+await userEvent.click(find('.design-component__hide')!)
+await waitFor(() => expect(find('.design-component__body')).toHaveAttribute('data-gallery-hidden'))
+await fireEvent.pointerDown(find('.design-component__body')!)
+await waitFor(() => expect(find('.design-component__body')).not.toHaveAttribute('data-gallery-hidden'))
+
+// The window ignores a click that follows another one too quickly
+await new Promise(resolve => setTimeout(resolve, 200))
+await userEvent.click(find('[data-gallery-close]')!)
+await waitFor(() => expect(gallery()).toBeNull())
+      `
+    },
+    {
+      id: 'GalleryDownload',
+      name: {
+        en: 'Download button',
+        ru: 'Кнопка скачивания'
+      },
+      propsName: ['list'],
+      setup: `
+const list = [
+        { image: image1, alt: 'With download', download: image1 },
+        { image: image2, alt: 'Without download' }
+      ]
+      return { list }
+      `,
+      template: `
+        <div class="wiki-storybook-flex-column">
+          <DesignComponent :list="list">
+            <template #control="{ binds, openAt }">
+              <button type="button" class="wiki-storybook-button" v-bind="binds" @click="openAt(1)">Open</button>
+            </template>
+          </DesignComponent>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+const gallery = () => document.querySelector<HTMLElement>('.design-component[data-status="open"], .design-component[data-status="flash"]')
+const find = (selector: string) => gallery()?.querySelector<HTMLElement>(selector)
+const counter = () => find('.design-component__counter')
+const opened = async (value: string) => {
+  await waitFor(() => expect(counter()).toHaveTextContent(value))
+  await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+}
+const key = async (name: string) => fireEvent.keyDown(find('.design-component__body')!, { key: name })
+
+await userEvent.click(canvas.getByRole('button', { name: 'Open' }))
+await opened('1 / 2')
+await expect(find('.design-component__download')).toHaveAttribute('href', 'https://picsum.photos/id/10/1600/1000')
+await expect(find('.design-component__download')).toHaveAttribute('download')
+await key('ArrowRight')
+await waitFor(() => expect(find('.design-component__download')).toBeNull())
+
+// The window ignores a click that follows another one too quickly
+await new Promise(resolve => setTimeout(resolve, 200))
+await userEvent.click(find('[data-gallery-close]')!)
+await waitFor(() => expect(gallery()).toBeNull())
+      `
+    },
+    {
+      id: 'GalleryFiles',
+      name: {
+        en: 'PDF and other files',
+        ru: 'PDF и другие файлы'
+      },
+      propsName: ['list'],
+      setup: `
+const list = [
+        { image: demoPdf, alt: 'Document' },
+        { image: image1, alt: 'Photo' }
+      ]
+      return { list }
+      `,
+      template: `
+        <div class="wiki-storybook-flex-column">
+          <DesignComponent :list="list">
+            <template #control="{ binds, openAt }">
+              <button type="button" class="wiki-storybook-button" v-bind="binds" @click="openAt(1)">Open</button>
+            </template>
+          </DesignComponent>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+const gallery = () => document.querySelector<HTMLElement>('.design-component[data-status="open"], .design-component[data-status="flash"]')
+const find = (selector: string) => gallery()?.querySelector<HTMLElement>(selector)
+const counter = () => find('.design-component__counter')
+const opened = async (value: string) => {
+  await waitFor(() => expect(counter()).toHaveTextContent(value))
+  await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+}
+const key = async (name: string) => fireEvent.keyDown(find('.design-component__body')!, { key: name })
+
+await userEvent.click(canvas.getByRole('button', { name: 'Open' }))
+await opened('1 / 2')
+await waitFor(() => expect(find('.design-component__file')).toBeInTheDocument())
+await expect(find('.design-component__file')).toHaveAttribute('aria-label', 'Document')
+await expect(find('.design-component__download')).toHaveAttribute('href', demoPdf)
+await expect(find('.design-component__zoomIn')).toHaveAttribute('aria-disabled', 'true')
+await key('ArrowRight')
+await waitFor(() => expect(find('.design-component__download')).toBeNull())
 
 // The window ignores a click that follows another one too quickly
 await new Promise(resolve => setTimeout(resolve, 200))
@@ -549,6 +694,15 @@ await waitFor(() => expect(gallery()).toBeNull())
 
 <StorybookDescriptions componentName={'Gallery'} type={'minimal'}/>
 <Canvas of={Component.GalleryMinimal}/>
+
+<StorybookDescriptions componentName={'Gallery'} type={'interface'}/>
+<Canvas of={Component.GalleryInterface}/>
+
+<StorybookDescriptions componentName={'Gallery'} type={'download'}/>
+<Canvas of={Component.GalleryDownload}/>
+
+<StorybookDescriptions componentName={'Gallery'} type={'files'}/>
+<Canvas of={Component.GalleryFiles}/>
     `,
     events: `
 <StorybookDescriptions componentName={'Gallery'} type={'event.change'}/>
@@ -572,7 +726,7 @@ await waitFor(() => expect(gallery()).toBeNull())
   ai: {
     description: `
 A full-screen image viewer built from Window, Carousel, ImageZoom and GalleryThumbnails.
-Props: list ({ image, thumbnail, alt, caption }), v-model:open, v-model:selected (from 1), loop, showArrows, showCounter, showThumbnails, showZoomControls, maxZoom, zoomStep.
+Props: list ({ image, thumbnail, alt, caption }), v-model:open, v-model:selected (from 1), loop, showArrows, showCounter, showThumbnails, showZoomControls (false also turns zooming off), showDownload, showHideButton, hideDelay (ms, 3000 by default, 0 turns it off), maxZoom, zoomStep.
 Slots control (binds, openAt) and caption, events change, window, zoom, expose toOpen, toClose, next, previous, zoomIn, zoomOut, resetZoom.
     `,
     render: `

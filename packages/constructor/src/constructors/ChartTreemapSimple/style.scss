@@ -1,0 +1,95 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartTreemapSimple {
+  position: relative;
+  width: 100%;
+
+  &__canvas {
+    position: relative;
+    width: 100%;
+    height: ui.v('??chartHeight', 240px);
+    overflow: hidden;
+  }
+
+  &__tile {
+    position: absolute;
+    inset-inline-start: calc(#{ui.v('??sys.x', 0%)} + (#{ui.v('??tileGap', 4px)} / 2));
+    top: calc(#{ui.v('??sys.y', 0%)} + (#{ui.v('??tileGap', 4px)} / 2));
+    width: calc(#{ui.v('??sys.width', 0%)} - #{ui.v('??tileGap', 4px)});
+    height: calc(#{ui.v('??sys.height', 0%)} - #{ui.v('??tileGap', 4px)});
+    @include ui.flexY;
+    justify-content: flex-start;
+    align-items: flex-start;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-width: 0;
+    border-style: none;
+    cursor: pointer;
+    @include ui.textAlign('left');
+    opacity: ui.v('??sys.opacity', 1);
+    transition-property: opacity, transform;
+    transition-duration: ui.v('d.sys.transitionDuration.sm');
+    transition-timing-function: ui.v('d.sys.transitionFunction.standard');
+    outline-style: none;
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    &:focus-visible {
+      z-index: 3;
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: -2px;
+    }
+
+    &--active {
+      z-index: 2;
+    }
+
+    &--muted {
+      opacity: calc(#{ui.v('??sys.opacity', 1)} * 0.45);
+    }
+
+    @include ui.mediaForcedColors {
+      border-style: solid;
+      border-width: 1px;
+      border-color: CanvasText;
+    }
+  }
+
+  &__tileLabel {
+    max-width: 100%;
+    @include ui.truncate;
+  }
+
+  &__tileValue {
+    max-width: 100%;
+    @include ui.truncate;
+  }
+
+  &__empty {
+    position: relative;
+    @include ui.flexCenter;
+    width: 100%;
+    height: ui.v('??chartHeight', 200px);
+  }
+
+  &__emptyGrid {
+    @include ui.absolute;
+    pointer-events: none;
+
+    @include ui.mediaForcedColors {
+      border-color: GrayText;
+    }
+  }
+
+  &__emptyLabel {
+    position: relative;
+    z-index: 2;
+    max-width: 100%;
+    @include ui.truncate;
+    @include ui.textSelectNone;
+    @include ui.forcedColorsSurface;
+  }
+}

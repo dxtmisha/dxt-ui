@@ -1,0 +1,71 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartSeriesBoxplot;
+
+@include ui.initDesignBasic('d1.chartSeriesBoxplot') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartSeriesBoxplot.mixinChartSeriesBoxplot;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartSeriesBoxplot-maxSize: var(--d1-ref-spacing-8);
+    --d1-chartSeriesBoxplot-borderRadius: var(--d1-sys-rounded-sm);
+    --d1-chartSeriesBoxplot-strokeWidth: 1.5;
+    
+    &__whisker {
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__cap {
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__box {
+      @include ui.fillOpacity(#{var(--d1-sys-opacity-overlay)});
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__median {
+      @include ui.strokeOpacity(#{1});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__outlier {
+      @include ui.fill(#{var(--d1-sys-palette-surface)});
+      @include ui.fillOpacity(#{1});
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &--boxStyle {
+      &--filled {
+        & .d1-chartSeriesBoxplot__box {
+          @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.fill('init');
+        }
+        
+        & .d1-chartSeriesBoxplot__median {
+          @include ui.stroke(#{var(--d1-sys-palette-surface)});
+          @include ui.strokeOpacity(#{1});
+        }
+      }
+      
+      &--outlined {
+        & .d1-chartSeriesBoxplot__box {
+          @include ui.fill(#{var(--d1-sys-palette-surface)});
+          @include ui.fillOpacity(#{1});
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

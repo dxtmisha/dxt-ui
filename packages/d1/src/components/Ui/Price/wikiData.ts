@@ -5,6 +5,8 @@ import { defaults } from './props'
 
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
+  { name: 'adaptive', type: 'string', option: ['full', 'oldBelowAlways', 'oldBelowSm', 'oldBelowMd', 'oldBelowLg', 'oldBelowXl', 'oldBelow2xl'] },
+  { name: 'container', type: 'string', option: ['oldBelowSm', 'oldBelowMd', 'oldBelowLg', 'oldBelowXl', 'oldBelow2xl'] },
   { name: 'currency', type: 'string' },
   { name: 'discountHide', type: 'boolean' },
   { name: 'formattedNumberAttrs', type: 'ConstrBind<FormattedNumberPropsBasic>' },
@@ -12,6 +14,7 @@ const propsNames: StorybookProps = [
   { name: 'language', type: 'string' },
   { name: 'prefix', type: 'string' },
   { name: 'suffix', type: 'string' },
+  { name: 'textPriceOld', type: 'TextValue' },
   { name: 'value', type: 'NumberOrString' },
   { name: 'valueOld', type: 'NumberOrString' },
   { name: 'valueOldAttrs', type: 'ConstrBind<FormattedNumberPropsBasic>' },

@@ -119,6 +119,8 @@ export class ChartSeriesBarDesign<
     const itemsController = this.item.i('items')
     const bars = itemsController.items.value
     const itemClass = this.classes?.value.item
+    const trackClass = this.classes?.value.track
+    const isShowTrack = this.item.isShowTrack()
     const styleX = this.naming.getStyle('x')
     const styleY = this.naming.getStyle('y')
     const styleSize = this.naming.getStyle('size')
@@ -126,29 +128,45 @@ export class ChartSeriesBarDesign<
     const gradientId = this.item.callInstance('gradient', item => item.isActive() ? item.barGradientId : undefined)
     const gradientFill = gradientId ? `url(#${gradientId})` : undefined
 
+    const trackNodes: VNode[] = isShowTrack
+      ? bars.map(bar => h('rect', {
+          'key': `${bar.id}-track`,
+          'class': trackClass,
+          'aria-hidden': 'true',
+          'style': {
+            [styleX]: bar.x,
+            [styleY]: bar.y
+          }
+        }))
+      : []
+
     const children: VNode[] = [
       ...this.renderDefs(),
+      ...trackNodes,
       ...bars.map(bar => h('rect', {
         'key': bar.id,
-        'class': itemClass
-          ? {
-              [itemClass]: true,
-              [`${itemClass}--start`]: bar.isStart,
-              [`${itemClass}--end`]: bar.isEnd,
-              [`${itemClass}--minMax`]: bar.isMinMax,
-              [`${itemClass}--negative`]: bar.isNegative,
-              [`${itemClass}--focus`]: bar.isFocus
-            }
-          : undefined,
+        'class': [
+          itemClass
+            ? {
+                [itemClass]: true,
+                [`${itemClass}--start`]: bar.isStart,
+                [`${itemClass}--end`]: bar.isEnd,
+                [`${itemClass}--minMax`]: bar.isMinMax,
+                [`${itemClass}--negative`]: bar.isNegative,
+                [`${itemClass}--focus`]: bar.isFocus
+              }
+            : undefined,
+          this.item.getPaletteClasses(bar.item.palette)
+        ],
         'data-chart-focus': bar.name,
         'data-chart-value': String(bar.item.valueByAxis),
-        'fill': gradientFill,
+        'fill': bar.item.palette ? undefined : gradientFill,
         'style': {
           [styleX]: bar.x,
           [styleY]: bar.y,
           [styleSize]: bar.size,
           [styleClip]: `-${bar.clip}px`,
-          ...(gradientFill ? { fill: gradientFill } : {})
+          ...(!bar.item.palette && gradientFill ? { fill: gradientFill } : {})
         }
       }))
     ]
@@ -219,12 +237,15 @@ export class ChartSeriesBarDesign<
           'span',
           {
             'key': label.key,
-            'class': labelClass
-              ? {
-                  [labelClass]: true,
-                  [`${labelClass}--negative`]: label.isNegative
-                }
-              : undefined,
+            'class': [
+              labelClass
+                ? {
+                    [labelClass]: true,
+                    [`${labelClass}--negative`]: label.isNegative
+                  }
+                : undefined,
+              this.item.getPaletteClasses(label.palette)
+            ],
             'data-chart-label': 'true',
             'data-chart-label-priority': label.priority ? 'true' : undefined,
             'style': {
@@ -263,6 +284,7 @@ export class ChartSeriesBarDesign<
         gradient: this.naming.getSubClass('gradient'),
         gradientStopStart: this.naming.getSubClass('gradientStopStart'),
         gradientStopEnd: this.naming.getSubClass('gradientStopEnd'),
+        track: this.naming.getSubClass('track'),
         item: this.naming.getSubClass('item'),
         connectors: this.naming.getSubClass('connectors'),
         connector: this.naming.getSubClass('connector'),

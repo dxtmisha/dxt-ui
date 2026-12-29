@@ -52,7 +52,7 @@ export const ImageZoomVModel: Story = {
     components: { D1ImageZoom },
     setup() {
       const zoom = ref(1)
-      return { image1, zoom }
+            return { image1, zoom }
     },
     template: `
         
@@ -149,10 +149,10 @@ export const ImageZoomEventZoom: Story = {
     components: { D1ImageZoom },
     setup() {
       const message = ref('No event')
-      const onZoom = (detail: ImageZoomDetail) => {
-        message.value = detail.zoom + ' of ' + detail.maxZoom
-      }
-      return { image1, message, onZoom }
+            const onZoom = (detail: ImageZoomDetail) => {
+              message.value = detail.zoom + ' of ' + detail.maxZoom
+            }
+            return { image1, message, onZoom }
     },
     template: `
         
@@ -175,8 +175,8 @@ export const ImageZoomExposeApi: Story = {
     components: { D1ImageZoom },
     setup() {
       const element = ref<ImageZoomExpose>()
-      const state = ref('')
-      return { image1, element, state }
+            const state = ref('')
+            return { image1, element, state }
     },
     template: `
         

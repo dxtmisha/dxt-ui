@@ -1,0 +1,48 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartSeriesHeatmap {
+  @include ui.absolute;
+  pointer-events: none;
+
+  &__svg {
+    @include ui.absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  &__cell {
+    transition-property: fill-opacity, stroke-opacity;
+    transition-duration: ui.v('d.sys.transitionDuration.sm');
+    transition-timing-function: ui.v('d.sys.transitionFunction.standard');
+    vector-effect: non-scaling-stroke;
+
+    @include ui.mediaPrefersReducedMotion {
+      transition: none;
+    }
+
+    &--focus {
+      stroke-width: 2px;
+    }
+
+    @include ui.mediaForcedColors {
+      fill: Highlight;
+      stroke: CanvasText;
+    }
+  }
+
+  &__labels {
+    @include ui.absolute;
+    overflow: visible;
+  }
+
+  &__label {
+    position: absolute;
+    left: ui.v('??sys.x', 0%);
+    top: ui.v('??sys.y', 0%);
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    @include ui.textSelectNone;
+    @include ui.forcedColorsSurface;
+  }
+}

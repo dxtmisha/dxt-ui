@@ -33,6 +33,8 @@ export type ChartSeriesScatterPropsBasic = ChartScalePropsInclude & {
   minPointSize?: number
   /** Maximum bubble diameter in pixels when scaling point `size` / Максимальный диаметр пузырька в пикселях при масштабировании `size` */
   maxPointSize?: number
+  /** Display an ordinary-least-squares linear regression trend line across valid points / Отображать линию линейного тренда (МНК) по валидным точкам */
+  showTrendLine?: boolean
 }
 
 /**

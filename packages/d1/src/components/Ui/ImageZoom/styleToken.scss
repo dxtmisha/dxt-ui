@@ -11,9 +11,26 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
+    &__viewport {
+      &:focus-visible {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+        outline-offset: calc(0px - var(--d1-ref-spacing-2px));
+      }
+    }
+    
     &__content {
       transition-timing-function: var(--d-sys-transitionFunction-standard);
       transition-duration: var(--d-sys-transitionDuration-md-open);
+    }
+    
+    &__controls {
+      & [aria-disabled='true'] {
+        opacity: var(--d1-sys-opacity-surface-disabled);
+      }
     }
   }
   // :style [!] System label / Системная метка

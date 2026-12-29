@@ -25,6 +25,12 @@ export const MockButton = defineComponent({
   })
 })
 
+export const MockIcon = defineComponent({
+  inheritAttrs: false,
+  props: ['icon'],
+  setup: props => () => h('i', { 'data-icon': props.icon })
+})
+
 export const MockImage = defineComponent({
   inheritAttrs: false,
   props: ['value', 'alt', 'tagImg', 'size', 'static', 'lazy'],
@@ -125,6 +131,7 @@ export const components = {
   carousel: RealCarousel,
   collageBar: RealCollageBar,
   galleryThumbnails: RealThumbnails,
+  icon: MockIcon,
   imageZoom: RealImageZoom,
   window: MockWindow
 }

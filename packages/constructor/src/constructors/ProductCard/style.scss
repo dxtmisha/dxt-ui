@@ -24,6 +24,18 @@
     text-decoration: none;
   }
 
+  // Visible only to screen readers
+  &__status {
+    position: absolute;
+    overflow: hidden;
+
+    width: 1px;
+    height: 1px;
+
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   // Keeps the buttons of cards of different heights on one line
   &__actions {
     margin-top: auto;
@@ -33,7 +45,14 @@
     flex-direction: row;
 
     > .#{ui.n('?productCard__media')} {
+      display: flex;
+      flex-direction: column;
       width: ui.v('??mediaWidth', 40%);
+
+      // The media fills the whole height of the card
+      > * {
+        flex-grow: 1;
+      }
     }
   }
 

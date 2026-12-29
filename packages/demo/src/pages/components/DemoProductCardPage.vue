@@ -7,7 +7,7 @@ import DemoFlex from '../../components/DemoFlex.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
 const image = toDemoPicture(2)
-const portrait = toDemoPicture(3, 900, 1400)
+const portrait = toDemoPicture(3)
 const slides = toDemoGallery(3).map(item => ({ value: item.key, image: item.image }))
 const buy = [{ label: 'Buy', value: 'buy' }]
 const two = [{ label: 'Buy', value: 'buy' }, { label: 'Compare', value: 'compare', outline: true }]
@@ -70,13 +70,20 @@ const state = computed(() => `horizontal=${horizontal.value}, stretched=${stretc
         </div>
       </D1Group>
 
+      <D1Group label="schema: microdata of Product, Offer and AggregateRating">
+        <DemoFlex align="start">
+          <div class="demo-product-card-page__card" data-testid="demo-card-schema"><D1ProductCard v-bind="full" schema/></div>
+        </DemoFlex>
+      </D1Group>
+
       <D1Group label="horizontal, stretched, unavailable">
         <DemoFlex align="start">
           <div class="demo-product-card-page__wide" data-testid="demo-card-horizontal"><D1ProductCard v-bind="full" horizontal/></div>
           <div class="demo-product-card-page__card" data-testid="demo-card-stretched"><D1ProductCard v-bind="full" href="#stretched" stretched/></div>
           <div class="demo-product-card-page__card" data-testid="demo-card-unavailable"><D1ProductCard v-bind="full" stock="Out of stock" unavailable/></div>
-          <div class="demo-product-card-page__card"><D1ProductCard v-bind="full" is-skeleton/></div>
-          <div class="demo-product-card-page__wide"><D1ProductCard v-bind="full" horizontal is-skeleton/></div>
+          <div class="demo-product-card-page__card" data-testid="demo-card-unavailable-silent"><D1ProductCard v-bind="full" :stock="undefined" unavailable/></div>
+          <div class="demo-product-card-page__card"><D1Skeleton active><D1ProductCard v-bind="full" is-skeleton/></D1Skeleton></div>
+          <div class="demo-product-card-page__wide"><D1Skeleton active><D1ProductCard v-bind="full" horizontal is-skeleton/></D1Skeleton></div>
         </DemoFlex>
       </D1Group>
 
@@ -180,18 +187,20 @@ const state = computed(() => `horizontal=${horizontal.value}, stretched=${stretc
           <D1Button label="price +25" size="sm" outline @click="price += 25"/>
         </DemoFlex>
         <div :class="horizontal ? 'demo-product-card-page__wide' : 'demo-product-card-page__card'">
-          <D1ProductCard
-            v-bind="full"
-            :image="withImage ? image : undefined"
-            :price="price"
-            :href="withLink ? '#reactive' : undefined"
-            :horizontal="horizontal"
-            :stretched="stretched"
-            :unavailable="unavailable"
-            :is-skeleton="isSkeleton"
-            data-testid="demo-card-reactive"
-            @actions="() => log('actions reactive')"
-          />
+          <D1Skeleton :active="isSkeleton">
+            <D1ProductCard
+              v-bind="full"
+              :image="withImage ? image : undefined"
+              :price="price"
+              :href="withLink ? '#reactive' : undefined"
+              :horizontal="horizontal"
+              :stretched="stretched"
+              :unavailable="unavailable"
+              :is-skeleton="isSkeleton"
+              data-testid="demo-card-reactive"
+              @actions="() => log('actions reactive')"
+            />
+          </D1Skeleton>
         </div>
         <DemoValue label="State" :value="state"/>
       </D1Group>

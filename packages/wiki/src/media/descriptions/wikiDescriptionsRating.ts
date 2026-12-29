@@ -82,6 +82,27 @@ await expect(part('empty', 'value')).toHaveTextContent('0')
 await expect(canvas.getByTestId('ten').querySelectorAll('.design-component__item')).toHaveLength(10)
 await expect(part('hidden', 'value')).toBeNull()
       `
+    },
+    {
+      id: 'RatingTestSkeleton',
+      name: {
+        en: 'Test: Skeleton state',
+        ru: 'Тест: состояние скелетона'
+      },
+      components: ['Skeleton'],
+      template: `
+        <div class="wiki-storybook-flex-column">
+  <DesignSkeleton :active="true">
+    <div data-testid="skeleton"><DesignComponent :value="4.5" :count="10" is-skeleton/></div>
+  </DesignSkeleton>
+  <div data-testid="ready"><DesignComponent :value="4.5" :count="10"/></div>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+await expect(canvas.getByTestId('skeleton').querySelector('[class*="skeleton"]')).not.toBeNull()
+await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).toBeNull()
+      `
     }
   ],
   documentation: {

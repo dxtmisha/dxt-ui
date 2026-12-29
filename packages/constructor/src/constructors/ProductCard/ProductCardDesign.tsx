@@ -118,7 +118,8 @@ export class ProductCardDesign<
         {
           ...this.getKeyClass('title'),
           class: [this.classes?.value.title, this.getSkeletonClasses()],
-          id: this.item.titleId
+          id: this.item.titleId,
+          ...this.item.i('schema').titleBinds
         },
         this.item.isLink()
           ? [h('a', mergeProps(this.getKeyClass('link'), this.item.i('event').binds), content)]
@@ -220,6 +221,14 @@ export class ProductCardDesign<
    * Классы скелетона для текстовых частей.
    * @returns classes / классы
    */
+  readonly renderUnavailable = (): VNode[] => {
+    const label = this.item.getUnavailableLabel()
+
+    return label
+      ? [h('span', { key: 'status', class: this.naming.getSubClass('status') }, label)]
+      : []
+  }
+
   protected getSkeletonClasses(): ConstrClass {
     return this.item.callInstance('skeleton', item => item.classes, {})
   }
@@ -309,7 +318,8 @@ export class ProductCardDesign<
       ...this.renderRating(),
       ...this.item.callInstanceArray('description', item => item.render()),
       ...this.renderPrice(),
-      ...this.renderText('stock', this.props.stock)
+      ...this.renderText('stock', this.props.stock),
+      ...this.renderUnavailable()
     ]
 
     this.initSlot('default', body, this.item.slotData)
@@ -337,6 +347,7 @@ export class ProductCardDesign<
       ),
       [
         ...this.renderMedia(),
+        ...this.item.i('schema').render(),
         h('div', this.getKeyClass('body'), body)
       ]
     )

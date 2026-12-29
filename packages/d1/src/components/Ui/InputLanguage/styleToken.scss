@@ -1,0 +1,20 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as InputLanguage;
+
+@include ui.initDesignBasic('d1.inputLanguage') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include InputLanguage.mixinInputLanguage;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-inputLanguage-main: var(--d-inputLanguage);
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

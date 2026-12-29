@@ -1,0 +1,87 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartSeriesCandlestick;
+
+@include ui.initDesignBasic('d1.chartSeriesCandlestick') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartSeriesCandlestick.mixinChartSeriesCandlestick;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartSeriesCandlestick-maxSize: var(--d1-ref-spacing-8);
+    --d1-chartSeriesCandlestick-borderRadius: var(--d1-ref-spacing-2px);
+    --d1-chartSeriesCandlestick-wickWidth: 1.5;
+    
+    &__item {
+      &--positive {
+        & .d1-chartSeriesCandlestick__wick {
+          @include ui.stroke(#{var(--d1-sys-palette-success)});
+          @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+        }
+        
+        & .d1-chartSeriesCandlestick__body {
+          @include ui.fill(#{var(--d1-sys-palette-success)});
+          @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
+          @include ui.stroke(#{var(--d1-sys-palette-success)});
+          @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+        }
+      }
+      
+      &--negative {
+        & .d1-chartSeriesCandlestick__wick {
+          @include ui.stroke(#{var(--d1-sys-palette-error)});
+          @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+        }
+        
+        & .d1-chartSeriesCandlestick__body {
+          @include ui.fill(#{var(--d1-sys-palette-error)});
+          @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
+          @include ui.stroke(#{var(--d1-sys-palette-error)});
+          @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+        }
+      }
+      
+      &--neutral {
+        & .d1-chartSeriesCandlestick__wick {
+          @include ui.stroke(#{var(--d1-sys-palette-outline)});
+          @include ui.strokeOpacity(#{var(--d1-sys-opacity-surface-high)});
+        }
+        
+        & .d1-chartSeriesCandlestick__body {
+          @include ui.fill(#{var(--d1-sys-palette-outline)});
+          @include ui.fillOpacity(#{var(--d1-sys-opacity-surface-high)});
+          @include ui.stroke(#{var(--d1-sys-palette-outline)});
+          @include ui.strokeOpacity(#{var(--d1-sys-opacity-surface-high)});
+        }
+      }
+    }
+    
+    &__wick {
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__body {
+      @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &--candleStyle {
+      &--hollow {
+        & .d1-chartSeriesCandlestick__item--positive .d1-chartSeriesCandlestick__body {
+          @include ui.fill(#{var(--d1-sys-palette-surface)});
+          @include ui.fillOpacity(#{1});
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

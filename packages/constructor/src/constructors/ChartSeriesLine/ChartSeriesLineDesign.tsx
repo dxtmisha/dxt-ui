@@ -92,18 +92,13 @@ export class ChartSeriesLineDesign<
     const gradientClass = this.classes?.value.gradient
     const definitions: VNode[] = []
 
-    if (!hasPoints || pathController.hasArea()) {
+    if (hasPoints && pathController.hasArea()) {
       definitions.push(
         h(
           'linearGradient',
           {
             id: gradient.areaGradientId,
-            class: gradientClass
-              ? {
-                  [gradientClass]: true,
-                  [`${gradientClass}--empty`]: !hasPoints
-                }
-              : undefined,
+            class: gradientClass,
             gradientTransform: gradient.gradientTransform
           },
           [
@@ -189,15 +184,40 @@ export class ChartSeriesLineDesign<
         )
       }
     } else {
-      content.push(
-        h('rect', {
-          class: [this.classes?.value.empty, this.classes?.value.emptyBase]
-        }),
-        h('rect', {
-          class: [this.classes?.value.empty, this.classes?.value.emptyFade],
-          fill: `url(#${gradient.areaGradientId})`
-        })
-      )
+      const context = this.item.i('context')
+
+      if (context.hasContext()) {
+        return []
+      }
+
+      const isDirectionX = context.getDirection() === 'x'
+
+      return [
+        h(
+          'svg',
+          {
+            class: this.classes?.value.svg,
+            preserveAspectRatio: 'none'
+          },
+          [
+            h('line', isDirectionX
+              ? {
+                  class: this.classes?.value.empty,
+                  x1: '8%',
+                  y1: '50%',
+                  x2: '92%',
+                  y2: '50%'
+                }
+              : {
+                  class: this.classes?.value.empty,
+                  x1: '50%',
+                  y1: '8%',
+                  x2: '50%',
+                  y2: '92%'
+                })
+          ]
+        )
+      ]
     }
 
     return [
@@ -246,12 +266,15 @@ export class ChartSeriesLineDesign<
             { class: this.classes?.value.points },
             items.map(point => h('circle', {
               'key': point.key,
-              'class': pointClass
-                ? {
-                    [pointClass]: true,
-                    [`${pointClass}--focus`]: point.isFocus
-                  }
-                : undefined,
+              'class': [
+                pointClass
+                  ? {
+                      [pointClass]: true,
+                      [`${pointClass}--focus`]: point.isFocus
+                    }
+                  : undefined,
+                this.item.getPaletteClasses(point.palette)
+              ],
               'cx': point.percentX,
               'cy': point.percentY,
               'r': point.isFocus ? focusRadius : baseRadius,
@@ -291,7 +314,10 @@ export class ChartSeriesLineDesign<
           'span',
           {
             'key': label.key,
-            'class': this.classes?.value.label,
+            'class': [
+              this.classes?.value.label,
+              this.item.getPaletteClasses(label.palette)
+            ],
             'data-chart-label': 'true',
             'data-chart-label-priority': label.priority ? 'true' : undefined,
             'style': {
@@ -333,8 +359,6 @@ export class ChartSeriesLineDesign<
         area: this.naming.getSubClass('area'),
         path: this.naming.getSubClass('path'),
         empty: this.naming.getSubClass('empty'),
-        emptyBase: this.naming.getSubClass('emptyBase'),
-        emptyFade: this.naming.getSubClass('emptyFade'),
         pointsSvg: this.naming.getSubClass('pointsSvg'),
         points: this.naming.getSubClass('points'),
         point: this.naming.getSubClass('point'),

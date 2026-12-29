@@ -1,6 +1,6 @@
 import type { ConstrBind } from '@dxtmisha/functional'
 
-import type { SelectValueProps } from './props'
+import type { SelectValueProps, SelectValuePropsBasic } from './props'
 
 /**
  * Type describing selectValue component inclusion/
@@ -12,9 +12,11 @@ export type SelectValueComponentInclude = {
 }
 
 /** Interface for selectValue include props/ Интерфейс для свойств включения selectValue */
-export interface SelectValuePropsInclude {
+export interface SelectValuePropsInclude<
+  SelectValue extends SelectValuePropsBasic = SelectValueProps
+> {
   /** Whether the component is disabled/ Отключен ли компонент */
   disabled?: boolean
   /** Additional attributes for the SelectValue component/ Дополнительные атрибуты для компонента SelectValue */
-  selectValueAttrs?: ConstrBind<SelectValueProps>
+  selectValueAttrs?: ConstrBind<SelectValue>
 }

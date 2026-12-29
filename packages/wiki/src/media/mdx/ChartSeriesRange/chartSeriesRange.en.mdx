@@ -1,0 +1,37 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartSeriesRange` component renders a continuous filled range band between lower and upper `[min, max]` boundaries along a Cartesian coordinate system.
+
+It supports smooth, linear, and stepped interpolation, automatic null-gap splitting or bridging (`connectNulls`), four area styles (`tinted`, `soft`, `gradient`, `filled`), and optional upper and lower boundary lines (`showBoundaries`).
+
+**Key features:**
+
+- **Confidence & Min/Max Bands:** Accepts `[min, max]` tuples on the value axis for forecasts, corridors, and percentile bands
+- **Null Gap Handling:** Automatically splits bands around `null` gaps unless `connectNulls` is enabled
+- **Composable Overlay:** Designed to layer seamlessly beneath `ChartSeriesLine` inside `Chart`
+
+**Common use cases:**
+
+- Forecast confidence intervals and uncertainty corridors
+- Temperature, price, or latency min/max range envelopes
+
+<Source
+    code={`
+<template>
+  <ChartSeriesRange
+    :width="320"
+    :height="180"
+    area-style="tinted"
+    show-boundaries
+    :data="[
+      { x: 0, y: [20, 45] },
+      { x: 1, y: [30, 65] },
+      { x: 2, y: [25, 55] }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSeriesRange provides clean range-envelope visualization that pairs naturally with line series inside Chart.

@@ -1,0 +1,32 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartSeriesBoxplot` component renders statistical box-and-whisker plots showing distribution quartiles (`min`, `q1`, `median`, `q3`, `max`) along with optional outlier markers (`outliers`).
+
+**Key features:**
+
+- **Five-Number Summary:** Renders lower/upper whiskers, end caps, IQR box (`q1`–`q3`), and median line
+- **Outlier Markers:** Displays individual outlier points beyond whiskers (toggleable via `showOutliers`)
+- **Visual Styles:** Supports `tinted`, `filled`, and `outlined` box presets in both vertical and horizontal orientations
+
+**Common use cases:**
+
+- Latency and SLA percentile distributions (p50, p95, p99)
+- A/B experiment and statistical cohort comparisons
+
+<Source
+    code={`
+<template>
+  <ChartSeriesBoxplot
+    :width="320"
+    :height="180"
+    :data="[
+      { x: 0, min: 12, q1: 28, median: 44, q3: 62, max: 80, outliers: [96] },
+      { x: 1, min: 18, q1: 34, median: 52, q3: 70, max: 88 }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSeriesBoxplot summarizes statistical distributions and outliers cleanly inside Chart.

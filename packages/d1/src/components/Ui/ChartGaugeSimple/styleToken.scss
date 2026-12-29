@@ -1,0 +1,212 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartGaugeSimple;
+
+@include ui.initDesignBasic('d1.chartGaugeSimple') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartGaugeSimple.mixinChartGaugeSimple;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartGaugeSimple-chartSize: var(--d1-ref-spacing-44);
+    --d1-chartGaugeSimple-compactChartSize: var(--d1-ref-spacing-36);
+    --d1-chartGaugeSimple-gap: var(--d1-sys-spacing-lg);
+    --d1-chartGaugeSimple-legendGap: var(--d1-sys-spacing-xs);
+    --d1-chartGaugeSimple-itemGap: var(--d1-sys-spacing-xs);
+    --d1-chartGaugeSimple-markerSize: var(--d1-sys-spacing-sm);
+    
+    &__track {
+      @include ui.stroke(#{var(--d1-sys-palette-onSurface)});
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-hover)});
+    }
+    
+    &__arc {
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__target {
+      @include ui.stroke(#{var(--d1-sys-palette-onSurface)});
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__centerValue {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-lg)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-lg)});
+      letter-spacing: var(--d1-sys-letterSpacing-none);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__centerLabel {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__legendItem {
+      @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      border-radius: var(--d1-sys-rounded-md);
+      @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__legendMarker {
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__legendLabel {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-lg);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__legendValue {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+    }
+    
+    &__emptyRing {
+      border-width: var(--d1-ref-spacing-4);
+      border-style: dashed;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &__emptyLabel {
+      @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &--adaptive {
+      &--compactAlways {
+        --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+        --d1-chartGaugeSimple-layoutDirection: column;
+      }
+      
+      &--compactSm {
+        @media screen and (max-width: calc(640px - 1px)) {
+          --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+          --d1-chartGaugeSimple-layoutDirection: column;
+        }
+      }
+      
+      &--compactMd {
+        @media screen and (max-width: calc(768px - 1px)) {
+          --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+          --d1-chartGaugeSimple-layoutDirection: column;
+        }
+      }
+      
+      &--compactLg {
+        @media screen and (max-width: calc(1024px - 1px)) {
+          --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+          --d1-chartGaugeSimple-layoutDirection: column;
+        }
+      }
+      
+      &--compactXl {
+        @media screen and (max-width: calc(1280px - 1px)) {
+          --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+          --d1-chartGaugeSimple-layoutDirection: column;
+        }
+      }
+      
+      &--compact2xl {
+        @media screen and (max-width: calc(1536px - 1px)) {
+          --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+          --d1-chartGaugeSimple-layoutDirection: column;
+        }
+      }
+    }
+    
+    &--container {
+      &--compactSm {
+        @container (max-width: calc(640px - 1px)) {
+          --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+          --d1-chartGaugeSimple-layoutDirection: column;
+        }
+      }
+      
+      &--compactMd {
+        @container (max-width: calc(768px - 1px)) {
+          --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+          --d1-chartGaugeSimple-layoutDirection: column;
+        }
+      }
+      
+      &--compactLg {
+        @container (max-width: calc(1024px - 1px)) {
+          --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+          --d1-chartGaugeSimple-layoutDirection: column;
+        }
+      }
+      
+      &--compactXl {
+        @container (max-width: calc(1280px - 1px)) {
+          --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+          --d1-chartGaugeSimple-layoutDirection: column;
+        }
+      }
+      
+      &--compact2xl {
+        @container (max-width: calc(1536px - 1px)) {
+          --d1-chartGaugeSimple-chartSize: var(--d1-chartGaugeSimple-compactChartSize);
+          --d1-chartGaugeSimple-layoutDirection: column;
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

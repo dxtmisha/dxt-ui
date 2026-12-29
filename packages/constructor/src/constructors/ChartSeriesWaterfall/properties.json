@@ -1,0 +1,19 @@
+{
+  "maxSize": { "_type": "var" },
+  "borderRadius": { "_type": "var" },
+  "labelOffset": { "_type": "var" },
+  "gradientStartOpacity": { "_type": "var" },
+  "gradientEndOpacity": { "_type": "var" },
+  "#svg": {},
+  "#bar": {},
+  "#connector": {},
+  "#labels": {},
+  "#label": {},
+  "~barStyle": {
+    "filled": {},
+    "tinted": {},
+    "~gradient": {},
+    "_default": "filled"
+  },
+  "~coloredLabel": {}
+}

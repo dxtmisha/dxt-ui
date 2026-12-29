@@ -1,0 +1,18 @@
+{
+  "maxSize": { "_type": "var" },
+  "borderRadius": { "_type": "var" },
+  "strokeWidth": { "_type": "var" },
+  "#svg": {},
+  "#item": {},
+  "#whisker": {},
+  "#cap": {},
+  "#box": {},
+  "#median": {},
+  "#outlier": {},
+  "~boxStyle": {
+    "tinted": {},
+    "filled": {},
+    "outlined": {},
+    "_default": "tinted"
+  }
+}

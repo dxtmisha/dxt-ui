@@ -3,5 +3,16 @@
   "#content": {
     "transition-duration": "{d.sys.transitionDuration.md.open}",
     "transition-timing-function": "{d.sys.transitionFunction.standard}"
+  },
+  "#viewport": {
+    "focus-visible": {
+      "outline": "{outline.sm}",
+      "outline-offset": "calc(0px - {ref.spacing.2px})"
+    }
+  },
+  "#controls": {
+    "& [aria-disabled='true']": {
+      "opacity": "{sys.opacity.surface.disabled}"
+    }
   }
 }

@@ -2,6 +2,8 @@
   "labelOffset": { "_type": "var" },
   "strokeWidth": { "_type": "var" },
   "focusScale": { "_type": "var" },
+  "#trendSvg": {},
+  "#trendLine": {},
   "#points": {},
   "#point": {},
   "#marker": {},

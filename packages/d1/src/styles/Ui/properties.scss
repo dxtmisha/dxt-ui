@@ -12678,6 +12678,11 @@
         name: 'd1-chartFunnelSimple',
         type: 'component',
       ),
+      'chartGaugeSimple':(
+        index: 'chartGaugeSimple',
+        name: 'd1-chartGaugeSimple',
+        type: 'component',
+      ),
       'chartGrid':(
         index: 'chartGrid',
         name: 'd1-chartGrid',
@@ -12688,9 +12693,14 @@
         name: 'd1-chartLegend',
         type: 'component',
       ),
-      'chartPie':(
-        index: 'chartPie',
-        name: 'd1-chartPie',
+      'chartPieSimple':(
+        index: 'chartPieSimple',
+        name: 'd1-chartPieSimple',
+        type: 'component',
+      ),
+      'chartRadarSimple':(
+        index: 'chartRadarSimple',
+        name: 'd1-chartRadarSimple',
         type: 'component',
       ),
       'chartReferenceLine':(
@@ -12703,14 +12713,44 @@
         name: 'd1-chartSeriesBar',
         type: 'component',
       ),
+      'chartSeriesBoxplot':(
+        index: 'chartSeriesBoxplot',
+        name: 'd1-chartSeriesBoxplot',
+        type: 'component',
+      ),
+      'chartSeriesCandlestick':(
+        index: 'chartSeriesCandlestick',
+        name: 'd1-chartSeriesCandlestick',
+        type: 'component',
+      ),
+      'chartSeriesHeatmap':(
+        index: 'chartSeriesHeatmap',
+        name: 'd1-chartSeriesHeatmap',
+        type: 'component',
+      ),
       'chartSeriesLine':(
         index: 'chartSeriesLine',
         name: 'd1-chartSeriesLine',
         type: 'component',
       ),
+      'chartSeriesLollipop':(
+        index: 'chartSeriesLollipop',
+        name: 'd1-chartSeriesLollipop',
+        type: 'component',
+      ),
+      'chartSeriesRange':(
+        index: 'chartSeriesRange',
+        name: 'd1-chartSeriesRange',
+        type: 'component',
+      ),
       'chartSeriesScatter':(
         index: 'chartSeriesScatter',
         name: 'd1-chartSeriesScatter',
+        type: 'component',
+      ),
+      'chartSeriesWaterfall':(
+        index: 'chartSeriesWaterfall',
+        name: 'd1-chartSeriesWaterfall',
         type: 'component',
       ),
       'chartSparkline':(
@@ -12726,6 +12766,11 @@
       'chartTooltip':(
         index: 'chartTooltip',
         name: 'd1-chartTooltip',
+        type: 'component',
+      ),
+      'chartTreemapSimple':(
+        index: 'chartTreemapSimple',
+        name: 'd1-chartTreemapSimple',
         type: 'component',
       ),
       'checkbox':(
@@ -12938,6 +12983,11 @@
         name: 'd1-inputCodeItem',
         type: 'component',
       ),
+      'inputCountry':(
+        index: 'inputCountry',
+        name: 'd1-inputCountry',
+        type: 'component',
+      ),
       'inputDate':(
         index: 'inputDate',
         name: 'd1-inputDate',
@@ -12956,6 +13006,11 @@
       'inputImage':(
         index: 'inputImage',
         name: 'd1-inputImage',
+        type: 'component',
+      ),
+      'inputLanguage':(
+        index: 'inputLanguage',
+        name: 'd1-inputLanguage',
         type: 'component',
       ),
       'inputPhone':(
@@ -13831,6 +13886,11 @@
         name: 'd-chartFunnelSimple',
         type: 'component',
       ),
+      'chartGaugeSimple':(
+        index: 'chartGaugeSimple',
+        name: 'd-chartGaugeSimple',
+        type: 'component',
+      ),
       'chartGrid':(
         index: 'chartGrid',
         name: 'd-chartGrid',
@@ -13841,9 +13901,14 @@
         name: 'd-chartLegend',
         type: 'component',
       ),
-      'chartPie':(
-        index: 'chartPie',
-        name: 'd-chartPie',
+      'chartPieSimple':(
+        index: 'chartPieSimple',
+        name: 'd-chartPieSimple',
+        type: 'component',
+      ),
+      'chartRadarSimple':(
+        index: 'chartRadarSimple',
+        name: 'd-chartRadarSimple',
         type: 'component',
       ),
       'chartReferenceLine':(
@@ -13856,14 +13921,44 @@
         name: 'd-chartSeriesBar',
         type: 'component',
       ),
+      'chartSeriesBoxplot':(
+        index: 'chartSeriesBoxplot',
+        name: 'd-chartSeriesBoxplot',
+        type: 'component',
+      ),
+      'chartSeriesCandlestick':(
+        index: 'chartSeriesCandlestick',
+        name: 'd-chartSeriesCandlestick',
+        type: 'component',
+      ),
+      'chartSeriesHeatmap':(
+        index: 'chartSeriesHeatmap',
+        name: 'd-chartSeriesHeatmap',
+        type: 'component',
+      ),
       'chartSeriesLine':(
         index: 'chartSeriesLine',
         name: 'd-chartSeriesLine',
         type: 'component',
       ),
+      'chartSeriesLollipop':(
+        index: 'chartSeriesLollipop',
+        name: 'd-chartSeriesLollipop',
+        type: 'component',
+      ),
+      'chartSeriesRange':(
+        index: 'chartSeriesRange',
+        name: 'd-chartSeriesRange',
+        type: 'component',
+      ),
       'chartSeriesScatter':(
         index: 'chartSeriesScatter',
         name: 'd-chartSeriesScatter',
+        type: 'component',
+      ),
+      'chartSeriesWaterfall':(
+        index: 'chartSeriesWaterfall',
+        name: 'd-chartSeriesWaterfall',
         type: 'component',
       ),
       'chartSparkline':(
@@ -13879,6 +13974,11 @@
       'chartTooltip':(
         index: 'chartTooltip',
         name: 'd-chartTooltip',
+        type: 'component',
+      ),
+      'chartTreemapSimple':(
+        index: 'chartTreemapSimple',
+        name: 'd-chartTreemapSimple',
         type: 'component',
       ),
       'checkbox':(
@@ -14091,6 +14191,11 @@
         name: 'd-inputCodeItem',
         type: 'component',
       ),
+      'inputCountry':(
+        index: 'inputCountry',
+        name: 'd-inputCountry',
+        type: 'component',
+      ),
       'inputDate':(
         index: 'inputDate',
         name: 'd-inputDate',
@@ -14109,6 +14214,11 @@
       'inputImage':(
         index: 'inputImage',
         name: 'd-inputImage',
+        type: 'component',
+      ),
+      'inputLanguage':(
+        index: 'inputLanguage',
+        name: 'd-inputLanguage',
         type: 'component',
       ),
       'inputPhone':(

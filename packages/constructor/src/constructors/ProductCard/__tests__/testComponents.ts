@@ -116,6 +116,7 @@ export const TestProductCard = toComponent(
     'ratingCount',
     'actionsList',
     'unavailable',
+    'schema',
     'isSkeleton'
   ],
   {

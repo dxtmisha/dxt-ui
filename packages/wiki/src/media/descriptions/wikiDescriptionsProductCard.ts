@@ -104,6 +104,48 @@ await expect(canvas.getByTestId('log')).toHaveTextContent('actions')
 await userEvent.click(canvas.getByRole('button', { name: 'Like' }))
 await expect(canvas.getByTestId('log')).toHaveTextContent('media')
       `
+    },
+    {
+      id: 'ProductCardTestSchema',
+      name: {
+        en: 'Test: schema.org microdata and image',
+        ru: 'Тест: микроразметка schema.org и изображение'
+      },
+      template: `
+        <div class="wiki-storybook-flex-column">
+  <DesignComponent label="Chair" image="/chair.png" :price="75" currency="USD" :rating="4" :rating-count="7" schema data-testid="schema"/>
+  <DesignComponent label="Chair" :price="75" currency="USD" data-testid="plain"/>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+const card = canvas.getByTestId('schema')
+await expect(card).toHaveAttribute('itemtype', 'https://schema.org/Product')
+await expect(card.querySelector('[itemprop="price"]')).toHaveAttribute('content', '75')
+await expect(card.querySelector('img')).toHaveAttribute('alt', 'Chair')
+await expect(canvas.getByTestId('plain').querySelector('[itemprop]')).toBeNull()
+      `
+    },
+    {
+      id: 'ProductCardTestSkeleton',
+      name: {
+        en: 'Test: Skeleton state',
+        ru: 'Тест: состояние скелетона'
+      },
+      components: ['Skeleton'],
+      template: `
+        <div class="wiki-storybook-flex-column">
+  <DesignSkeleton :active="true">
+    <div data-testid="skeleton"><DesignComponent label="Chair" :price="75" currency="USD" is-skeleton/></div>
+  </DesignSkeleton>
+  <div data-testid="ready"><DesignComponent label="Chair" :price="75" currency="USD"/></div>
+        </div>
+      `,
+      play: `
+const canvas = within(canvasElement)
+await expect(canvas.getByTestId('skeleton').querySelector('[class*="skeleton"]')).not.toBeNull()
+await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).toBeNull()
+      `
     }
   ],
   documentation: {

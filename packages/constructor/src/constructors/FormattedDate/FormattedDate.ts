@@ -1,4 +1,5 @@
 import {
+  type ConstrClassObject,
   type ConstrItems,
   DesignLogicAbstract,
   GeoIntl,
@@ -8,11 +9,15 @@ import {
 } from '@dxtmisha/functional'
 import { toDate } from '@dxtmisha/functional-basic'
 
+import { SkeletonInclude } from '../Skeleton'
+
 import type { FormattedDateProps } from './props'
 import type { FormattedDateComponents, FormattedDateEmits, FormattedDateSlots } from './types'
 
 /** FormattedDate dependency constructors type / Тип конструкторов зависимостей FormattedDate */
-export type FormattedDateConstructors = {}
+export type FormattedDateConstructors = {
+  skeleton: typeof SkeletonInclude
+}
 
 /**
  * Class for managing date and time formatting logic.
@@ -30,7 +35,17 @@ export class FormattedDate extends DesignLogicAbstract<
   FormattedDateConstructors
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
-  protected override readonly constructorItems: ConstrItems<FormattedDateConstructors> = {}
+  protected override readonly constructorItems: ConstrItems<FormattedDateConstructors> = {
+    skeleton: {
+      item: SkeletonInclude,
+      canCreate: () => SkeletonInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        this.naming,
+        ['classText']
+      ]
+    }
+  }
 
   /**
    * Machine-readable value for the `datetime` attribute, in the local time of the date.
@@ -81,6 +96,12 @@ export class FormattedDate extends DesignLogicAbstract<
    * значение `datetime`, чтобы разметка сервера и клиента совпадала.
    * @returns formatted value / отформатированное значение
    */
+  get classes(): ConstrClassObject {
+    return {
+      ...this.callInstance('skeleton', item => item.classes, {})
+    }
+  }
+
   get item(): string {
     const value = this.props.value
 

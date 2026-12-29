@@ -1,0 +1,21 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Вызывается при клике или активации с клавиатуры (`Enter` / `Space`) по сегменту диаграммы либо соответствующему пункту легенды при активном `interactive`.
+
+**Параметры:**
+
+- `slice: ChartPieSimpleSlice` — данные выбранного сегмента (`index`, `label`, `value`, `percent`, `formattedValue`, `percentLabel`)
+
+<Source
+    code={`
+<template>
+  <ChartPieSimple
+    :data="items"
+    @select="onSelect"
+  />
+</template>
+  `}
+    language="html"
+/>

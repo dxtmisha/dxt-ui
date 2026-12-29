@@ -13,15 +13,23 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { ChartMath } from '../../classes/Chart/ChartMath'
 import { ChartProvideInclude } from '../../classes/Chart/ChartProvideInclude'
 import { ChartScale } from '../../classes/Chart/ChartScale'
+import { TextInclude } from '../../classes/TextInclude'
 
 import { ChartAxisInclude } from '../ChartAxis'
 import { ChartGridInclude } from '../ChartGrid'
 import { ChartLegendInclude } from '../ChartLegend'
 import { ChartReferenceLineInclude } from '../ChartReferenceLine'
 import { ChartSeriesBarInclude } from '../ChartSeriesBar'
+import { ChartSeriesBoxplotInclude } from '../ChartSeriesBoxplot'
+import { ChartSeriesCandlestickInclude } from '../ChartSeriesCandlestick'
+import { ChartSeriesHeatmapInclude } from '../ChartSeriesHeatmap'
 import { ChartSeriesLineInclude } from '../ChartSeriesLine'
+import { ChartSeriesLollipopInclude } from '../ChartSeriesLollipop'
+import { ChartSeriesRangeInclude } from '../ChartSeriesRange'
 import { ChartSeriesScatterInclude } from '../ChartSeriesScatter'
+import { ChartSeriesWaterfallInclude } from '../ChartSeriesWaterfall'
 import { ChartTooltipInclude } from '../ChartTooltip'
+import { SkeletonInclude } from '../Skeleton'
 
 import { ChartData } from './ChartData'
 import { ChartFocus } from './ChartFocus'
@@ -56,10 +64,22 @@ export type ChartConstructors = {
   chartReferenceLine: typeof ChartReferenceLineInclude
   /** Bar series include adapter constructor / Конструктор адаптера столбчатой серии */
   chartSeriesBar: typeof ChartSeriesBarInclude
+  /** Boxplot series include adapter constructor / Конструктор адаптера серии boxplot */
+  chartSeriesBoxplot: typeof ChartSeriesBoxplotInclude
+  /** Candlestick series include adapter constructor / Конструктор адаптера серии свечей */
+  chartSeriesCandlestick: typeof ChartSeriesCandlestickInclude
+  /** Heatmap series include adapter constructor / Конструктор адаптера серии тепловой карты */
+  chartSeriesHeatmap: typeof ChartSeriesHeatmapInclude
   /** Line series include adapter constructor / Конструктор адаптера линейной серии */
   chartSeriesLine: typeof ChartSeriesLineInclude
+  /** Lollipop series include adapter constructor / Конструктор адаптера серии lollipop */
+  chartSeriesLollipop: typeof ChartSeriesLollipopInclude
+  /** Range series include adapter constructor / Конструктор адаптера серии диапазона */
+  chartSeriesRange: typeof ChartSeriesRangeInclude
   /** Scatter series include adapter constructor / Конструктор адаптера точечной серии */
   chartSeriesScatter: typeof ChartSeriesScatterInclude
+  /** Waterfall series include adapter constructor / Конструктор адаптера серии waterfall */
+  chartSeriesWaterfall: typeof ChartSeriesWaterfallInclude
   /** Tooltip include adapter constructor / Конструктор адаптера подсказки */
   chartTooltip: typeof ChartTooltipInclude
   /** Unified chart data manager constructor / Конструктор менеджера данных графика */
@@ -76,6 +96,10 @@ export type ChartConstructors = {
   series: typeof ChartSeries
   /** Canvas resize observer manager constructor / Конструктор наблюдателя размеров области графика */
   size: typeof ChartSize
+  /** Skeleton include constructor / Конструктор подключения скелетона */
+  skeleton: typeof SkeletonInclude
+  /** Localized text resolver constructor / Конструктор резолвера локализованных текстов */
+  text: typeof TextInclude
 }
 
 /**
@@ -162,6 +186,33 @@ export class Chart extends DesignLogicAbstract<
         this.components
       ]
     },
+    chartSeriesBoxplot: {
+      item: ChartSeriesBoxplotInclude,
+      canCreate: () => Boolean(this.components?.is('chartSeriesBoxplot')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
+    chartSeriesCandlestick: {
+      item: ChartSeriesCandlestickInclude,
+      canCreate: () => Boolean(this.components?.is('chartSeriesCandlestick')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
+    chartSeriesHeatmap: {
+      item: ChartSeriesHeatmapInclude,
+      canCreate: () => Boolean(this.components?.is('chartSeriesHeatmap')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
     chartSeriesLine: {
       item: ChartSeriesLineInclude,
       canCreate: () => Boolean(this.components?.is('chartSeriesLine')),
@@ -171,9 +222,36 @@ export class Chart extends DesignLogicAbstract<
         this.components
       ]
     },
+    chartSeriesLollipop: {
+      item: ChartSeriesLollipopInclude,
+      canCreate: () => Boolean(this.components?.is('chartSeriesLollipop')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
+    chartSeriesRange: {
+      item: ChartSeriesRangeInclude,
+      canCreate: () => Boolean(this.components?.is('chartSeriesRange')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
     chartSeriesScatter: {
       item: ChartSeriesScatterInclude,
       canCreate: () => Boolean(this.components?.is('chartSeriesScatter')),
+      parameters: () => [
+        this.props,
+        this.naming,
+        this.components
+      ]
+    },
+    chartSeriesWaterfall: {
+      item: ChartSeriesWaterfallInclude,
+      canCreate: () => Boolean(this.components?.is('chartSeriesWaterfall')),
       parameters: () => [
         this.props,
         this.naming,
@@ -252,6 +330,20 @@ export class Chart extends DesignLogicAbstract<
         this.props,
         this.canvasElement,
         () => this.i('overlap').schedule()
+      ]
+    },
+    skeleton: {
+      item: SkeletonInclude,
+      canCreate: () => SkeletonInclude.is(this.props),
+      parameters: () => [
+        this.props,
+        this.naming
+      ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [
+        this.props
       ]
     }
   }
@@ -339,6 +431,7 @@ export class Chart extends DesignLogicAbstract<
 
     return {
       tabindex: this.props.disabled ? -1 : 0,
+      onClick: focus.onSelect,
       onMousemove: focus.onPointerMove,
       onMouseleave: focus.clearFocus,
       onTouchmovePassive: focus.onPointerMove,
@@ -359,8 +452,19 @@ export class Chart extends DesignLogicAbstract<
 
     return {
       [this.naming.getStatusClass('dense')]: denseThreshold > 0 && gridCount >= denseThreshold,
+      [this.naming.getStatusClass('empty')]: this.isEmpty(),
       [this.naming.getStatusClass('ready')]: this.i('size').isReady()
     }
+  }
+
+  /**
+   * Resolved localized text displayed in the empty state.
+   *
+   * Итоговый локализованный текст пустого состояния.
+   * @returns empty state text / текст пустого состояния
+   */
+  get emptyText(): string {
+    return this.i('text').noData ?? 'No data'
   }
 
   /**
@@ -376,6 +480,20 @@ export class Chart extends DesignLogicAbstract<
       getFocus: () => this.i('focus').focus.value,
       clearFocus: () => this.i('focus').clearFocus()
     }
+  }
+
+  /**
+   * Checks whether all chart series contain no data points.
+   *
+   * Проверяет, отсутствуют ли точки данных во всех сериях графика.
+   * @returns true when chart has no data points / true, если нет точек данных
+   */
+  isEmpty(): boolean {
+    const dataList = this.i('data').list.value
+
+    return dataList.length === 0 || dataList.every(
+      entry => entry.data.every(point => ChartMath.isDataPointNull(point))
+    )
   }
 
   /**
@@ -400,6 +518,26 @@ export class Chart extends DesignLogicAbstract<
     const axisVisibility = this.props.axisVisibility ?? 'all'
 
     return axisVisibility !== 'x' && axisVisibility !== 'none'
+  }
+
+  /**
+   * Returns skeleton background class when `isSkeleton` is enabled.
+   *
+   * Возвращает класс фона скелетона при включённом `isSkeleton`.
+   * @returns background skeleton class / имя класса фона скелетона
+   */
+  getSkeletonBackgroundClass(): string {
+    return this.callInstance('skeleton', item => item.classesSkeleton.classBackground, '')
+  }
+
+  /**
+   * Returns skeleton hide class when `isSkeleton` is enabled.
+   *
+   * Возвращает класс скрытия скелетона при включённом `isSkeleton`.
+   * @returns none skeleton class / имя класса скрытия скелетона
+   */
+  getSkeletonNoneClass(): string {
+    return this.callInstance('skeleton', item => item.classesSkeleton.classNone, '')
   }
 
   /**

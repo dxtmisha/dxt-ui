@@ -183,33 +183,80 @@ export class ChartDesign<
     for (const entry of this.item.i('series').list.value) {
       let rendered: VNode | undefined
 
-      if (entry.resolvedType === 'bar') {
-        rendered = this.item.callInstance(
-          'chartSeriesBar',
-          include => include.renderItem(entry, this.props.seriesAttrs, {
-            labelVisibility: this.props.labelVisibility
-          })
-        )
-      } else if (entry.resolvedType === 'reference') {
-        rendered = this.item.callInstance(
-          'chartReferenceLine',
-          include => include.renderItem(entry, this.props.seriesAttrs)
-        )
-      } else if (entry.resolvedType === 'scatter') {
-        rendered = this.item.callInstance(
-          'chartSeriesScatter',
-          include => include.renderItem(entry, this.props.seriesAttrs, {
-            labelVisibility: this.props.labelVisibility
-          })
-        )
-      } else {
-        rendered = this.item.callInstance(
-          'chartSeriesLine',
-          include => include.renderItem(entry, this.props.seriesAttrs, {
-            labelVisibility: this.props.labelVisibility,
-            pointVisibility: this.props.pointVisibility
-          })
-        )
+      switch (entry.resolvedType) {
+        case 'bar':
+          rendered = this.item.callInstance(
+            'chartSeriesBar',
+            include => include.renderItem(entry, this.props.seriesAttrs, {
+              labelVisibility: this.props.labelVisibility
+            })
+          )
+          break
+        case 'boxplot':
+          rendered = this.item.callInstance(
+            'chartSeriesBoxplot',
+            include => include.renderItem(entry, this.props.seriesAttrs)
+          )
+          break
+        case 'candlestick':
+          rendered = this.item.callInstance(
+            'chartSeriesCandlestick',
+            include => include.renderItem(entry, this.props.seriesAttrs)
+          )
+          break
+        case 'heatmap':
+          rendered = this.item.callInstance(
+            'chartSeriesHeatmap',
+            include => include.renderItem(entry, this.props.seriesAttrs, {
+              labelVisibility: this.props.labelVisibility
+            })
+          )
+          break
+        case 'lollipop':
+          rendered = this.item.callInstance(
+            'chartSeriesLollipop',
+            include => include.renderItem(entry, this.props.seriesAttrs, {
+              labelVisibility: this.props.labelVisibility
+            })
+          )
+          break
+        case 'range':
+          rendered = this.item.callInstance(
+            'chartSeriesRange',
+            include => include.renderItem(entry, this.props.seriesAttrs)
+          )
+          break
+        case 'reference':
+          rendered = this.item.callInstance(
+            'chartReferenceLine',
+            include => include.renderItem(entry, this.props.seriesAttrs)
+          )
+          break
+        case 'scatter':
+          rendered = this.item.callInstance(
+            'chartSeriesScatter',
+            include => include.renderItem(entry, this.props.seriesAttrs, {
+              labelVisibility: this.props.labelVisibility
+            })
+          )
+          break
+        case 'waterfall':
+          rendered = this.item.callInstance(
+            'chartSeriesWaterfall',
+            include => include.renderItem(entry, this.props.seriesAttrs, {
+              labelVisibility: this.props.labelVisibility
+            })
+          )
+          break
+        default:
+          rendered = this.item.callInstance(
+            'chartSeriesLine',
+            include => include.renderItem(entry, this.props.seriesAttrs, {
+              labelVisibility: this.props.labelVisibility,
+              pointVisibility: this.props.pointVisibility
+            })
+          )
+          break
       }
 
       if (rendered) {
@@ -239,13 +286,61 @@ export class ChartDesign<
   }
 
   /**
-   * Renders the interactive canvas container housing grid, series, and tooltip layers.
+   * Renders the unified empty state silhouette and centered badge (or custom `#empty` slot).
    *
-   * Рендерит интерактивный контейнер области графика с сеткой, сериями и подсказкой.
+   * Рендерит единое пустое состояние с пунктирной линией и подписью по центру (или слот `#empty`).
+   * @returns empty state VNode array / массив VNode пустого состояния
+   */
+  readonly renderEmpty = (): VNode[] => {
+    const content: VNode[] = []
+
+    if (this.slots?.empty) {
+      this.initSlot('empty', content, {})
+
+      return [
+        h('div', { class: this.classes?.value.empty }, content)
+      ]
+    }
+
+    const skeletonBackgroundClass = this.item.getSkeletonBackgroundClass()
+    const skeletonNoneClass = this.item.getSkeletonNoneClass()
+
+    return [
+      h(
+        'div',
+        { class: this.classes?.value.empty },
+        [
+          h('span', {
+            'class': [
+              this.classes?.value.emptyLine,
+              skeletonBackgroundClass
+            ],
+            'aria-hidden': 'true'
+          }),
+          h(
+            'div',
+            {
+              class: [
+                this.classes?.value.emptyLabel,
+                skeletonNoneClass
+              ]
+            },
+            this.item.emptyText
+          )
+        ]
+      )
+    ]
+  }
+
+  /**
+   * Renders the interactive canvas container housing grid, series, empty overlay, and tooltip layers.
+   *
+   * Рендерит интерактивный контейнер области графика с сеткой, сериями, пустым состоянием и подсказкой.
    * @returns canvas VNode array / массив VNode области графика
    */
   readonly renderCanvas = (): VNode[] => {
     const isReady = this.item.i('size').isReady()
+    const isEmpty = this.item.isEmpty()
     const hasSlotContent = Boolean(this.slots?.default)
 
     return [
@@ -261,7 +356,8 @@ export class ChartDesign<
         [
           ...(isReady ? this.renderGrid() : []),
           ...(isReady || hasSlotContent ? this.renderSeries() : []),
-          ...(isReady ? this.renderTooltip() : [])
+          ...(isEmpty ? this.renderEmpty() : []),
+          ...(isReady && !isEmpty ? this.renderTooltip() : [])
         ]
       )
     ]
@@ -337,6 +433,9 @@ export class ChartDesign<
         axisX: this.naming.getSubClass('axisX'),
         axisY: this.naming.getSubClass('axisY'),
         canvas: this.naming.getSubClass('canvas'),
+        empty: this.naming.getSubClass('empty'),
+        emptyLine: this.naming.getSubClass('emptyLine'),
+        emptyLabel: this.naming.getSubClass('emptyLabel'),
         legend: this.naming.getSubClass('legend')
         // :classes [!] System label / Системная метка
       }

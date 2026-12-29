@@ -23,5 +23,63 @@
     "=d1-sys-palette-scrim": "var(--d1-ref-palette-black-950)",
     "=d1-sys-palette-onPrimary": "var(--d1-ref-palette-white-50)",
     "=d1-sys-opacity-scrim": "var(--d1-ref-opacity-64)"
+  },
+  "#download": {
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "box-shadow": "{sys.shadow.md}"
+  },
+  "#zoomOut": {
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "box-shadow": "{sys.shadow.md}"
+  },
+  "#zoomReset": {
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "box-shadow": "{sys.shadow.md}"
+  },
+  "#zoomIn": {
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "box-shadow": "{sys.shadow.md}"
+  },
+  "#close": {
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "box-shadow": "{sys.shadow.md}"
+  },
+  "#actions": {
+    "& [aria-disabled='true']": {
+      "opacity": "{sys.opacity.surface.disabled}"
+    }
+  },
+  "#file": {
+    "=d1-icon-width": "calc(var(--d1-ref-spacing-14) * 2)"
+  },
+  "media-max|sm": {
+    "gap": "{sys.spacing.x}",
+    "padding": "{sys.spacing.xs}"
+  },
+  "#hide": {
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "box-shadow": "{sys.shadow.md}"
+  },
+  "& [data-gallery-interface]": {
+    "transition-duration": "{d.sys.transitionDuration.md.open}",
+    "transition-timing-function": "{d.sys.transitionFunction.standard}"
   }
 }

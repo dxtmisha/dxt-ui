@@ -1,0 +1,29 @@
+{
+  "chartHeight": { "_type": "var" },
+  "compactHeight": { "_type": "var" },
+  "tileGap": { "_type": "var" },
+  "#canvas": {},
+  "#tile": {},
+  "#tileLabel": {},
+  "#tileValue": {},
+  "#empty": {},
+  "#emptyGrid": {},
+  "#emptyLabel": {},
+  "~adaptive": {
+    "full": {},
+    "~compactAlways": {
+      "chartHeight": "{??compactHeight}"
+    },
+    "group|compact": {
+      "link|compact": "{??adaptive.compactAlways}",
+      "_type": "media-max-group"
+    },
+    "_default": "full"
+  },
+  "~container": {
+    "group|compact": {
+      "link|compact": "{??adaptive.compactAlways}",
+      "_type": "container-max-group"
+    }
+  }
+}

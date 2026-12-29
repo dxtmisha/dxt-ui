@@ -70,6 +70,32 @@ export const wikiPrice: StorybookArgsToList = {
     },
     hide: true
   },
+  'price.adaptive': {
+    type: StorybookControl.select,
+    options: {
+      category: StorybookCategory.adaptive,
+      type: 'string',
+      options: ['full', 'oldBelowAlways', 'oldBelowSm', 'oldBelowMd', 'oldBelowLg', 'oldBelowXl', 'oldBelow2xl'],
+      description: {
+        en: 'Moves the old price below the current one, always or by screen width',
+        ru: 'Переносит старую цену под текущую всегда или по ширине экрана'
+      }
+    },
+    hide: true
+  },
+  'price.container': {
+    type: StorybookControl.select,
+    options: {
+      category: StorybookCategory.adaptive,
+      type: 'string',
+      options: ['oldBelowSm', 'oldBelowMd', 'oldBelowLg', 'oldBelowXl', 'oldBelow2xl'],
+      description: {
+        en: 'Moves the old price below the current one by the parent container width (@container)',
+        ru: 'Переносит старую цену под текущую по ширине родительского контейнера (@container)'
+      }
+    },
+    hide: true
+  },
   'price.vertical': {
     type: StorybookControl.boolean,
     options: {

@@ -1,9 +1,12 @@
-import { h, mergeProps, type VNode } from 'vue'
+import { h, mergeProps, type Ref, type VNode } from 'vue'
 import {
   type ConstrBind,
+  type ConstrEmit,
   type ConstrOptions,
   type ConstrStyles,
-  DesignConstructorAbstract
+  type DesignComp,
+  DesignConstructorAbstract,
+  type DesignName
 } from '@dxtmisha/functional'
 
 import { Select } from './Select'
@@ -41,7 +44,7 @@ export class SelectDesign<
     P
   > {
   /** Select logic orchestrator instance / Экземпляр логического оркестратора Select */
-  protected readonly item: Select
+  protected readonly item: Select<P>
 
   /**
    * Constructor for SelectDesign.
@@ -56,7 +59,14 @@ export class SelectDesign<
     name: string,
     props: Readonly<P>,
     options?: ConstrOptions<COMP, SelectEmits, P>,
-    ItemConstructor: typeof Select = Select
+    ItemConstructor: new (
+      props: Readonly<P>,
+      element: Ref<HTMLElement | undefined>,
+      naming: DesignName,
+      components?: DesignComp<SelectComponents, P>,
+      slots?: SelectSlots,
+      emits?: ConstrEmit<SelectEmits>
+    ) => Select<P> = Select
   ) {
     super(
       name,
@@ -173,6 +183,32 @@ export class SelectDesign<
   }
 
   /**
+   * Builds binding properties forwarded to SelectValue.
+   *
+   * Формирует свойства привязки, передаваемые в SelectValue.
+   * @param input field control bindings / привязки элемента управления поля
+   * @param props menu control item properties / свойства элемента управления меню
+   * @returns SelectValue binding properties / свойства привязки SelectValue
+   */
+  protected getSelectValueBinds(
+    input: FieldControl,
+    props: MenuControlItem
+  ): ConstrBind {
+    return mergeProps(
+      {
+        class: input.className,
+        disabled: this.props.disabled,
+        readonly: this.props.readonly,
+        value: props.selectedList.value,
+        multiple: this.props.multiple,
+        placeholder: this.props.placeholder,
+        onClick: this.item.i('event').onSelect
+      },
+      this.props.selectValueAttrs ?? {}
+    )
+  }
+
+  /**
    * Renders the static display representation of selected values via SelectValue.
    *
    * Рендерит статическое представление выбранных значений через SelectValue.
@@ -186,15 +222,7 @@ export class SelectDesign<
   ): VNode | undefined => {
     return this.components?.renderOne(
       'selectValue',
-      {
-        class: input.className,
-        disabled: this.props.disabled,
-        readonly: this.props.readonly,
-        value: props.selectedList.value,
-        multiple: this.props.multiple,
-        placeholder: this.props.placeholder,
-        onClick: this.item.i('event').onSelect
-      }
+      this.getSelectValueBinds(input, props)
     )
   }
 

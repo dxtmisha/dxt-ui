@@ -3,6 +3,10 @@
   "labelOffset": "{sys.spacing.x}",
   "strokeWidth": "2",
   "focusScale": "1.35",
+  "#trendLine": {
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.surface.medium}"
+  },
   "#marker": {
     "palette-fill": "{sys.palette.primary}",
     "fill-opacity": "{sys.opacity.primary.high}",

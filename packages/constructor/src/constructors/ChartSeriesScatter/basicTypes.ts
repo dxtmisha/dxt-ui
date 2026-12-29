@@ -14,6 +14,20 @@ export type ChartSeriesScatterPointItem = {
   sizePx: `${number}px`
   /** Whether the point is currently focused / Находится ли точка в фокусе */
   isFocus: boolean
+  /** Optional individual marker palette override / Необязательная индивидуальная палитра маркера */
+  palette?: string
+}
+
+/** Linear regression trend line endpoints in percentage coordinates / Конечные точки линии тренда в процентах */
+export type ChartSeriesScatterTrendLine = {
+  /** Start X percentage / Начальная координата X в процентах */
+  x1: `${number}%`
+  /** Start Y percentage / Начальная координата Y в процентах */
+  y1: `${number}%`
+  /** End X percentage / Конечная координата X в процентах */
+  x2: `${number}%`
+  /** End Y percentage / Конечная координата Y в процентах */
+  y2: `${number}%`
 }
 
 /** Positioned scatter point label descriptor / Описание позиционированной подписи точки */
@@ -28,6 +42,8 @@ export type ChartSeriesScatterLabelItem = {
   percentY: `${number}%`
   /** Whether this label stays visible under dense overlap checks / Сохранять ли подпись видимой при плотном наложении */
   priority: boolean
+  /** Optional individual label palette override / Необязательная индивидуальная палитра подписи */
+  palette?: string
 }
 
 /** Component registration map for embedding ChartSeriesScatter / Карта регистрации для встраивания ChartSeriesScatter */

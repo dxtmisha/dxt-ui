@@ -44,8 +44,6 @@ export type ChartSeriesLineClasses = {
   area: string
   path: string
   empty: string
-  emptyBase: string
-  emptyFade: string
   pointsSvg: string
   points: string
   point: string

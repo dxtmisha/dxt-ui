@@ -4,6 +4,7 @@ import type { ButtonComponentInclude } from '../Button'
 import type { CarouselComponentInclude } from '../Carousel'
 import type { CollageBarComponentInclude } from '../CollageBar'
 import type { GalleryThumbnailsComponentInclude } from '../GalleryThumbnails'
+import type { IconComponentInclude } from '../Icon'
 import type { ImageZoomComponentInclude } from '../ImageZoom'
 import type { WindowComponentInclude, WindowEmitOptions } from '../Window'
 
@@ -20,6 +21,7 @@ export type GalleryComponents = ButtonComponentInclude
   & CarouselComponentInclude
   & CollageBarComponentInclude
   & GalleryThumbnailsComponentInclude
+  & IconComponentInclude
   & ImageZoomComponentInclude
   & WindowComponentInclude
 
@@ -88,12 +90,15 @@ export type GalleryClasses = {
   toolbar: string
   counter: string
   actions: string
+  download: string
   zoomOut: string
   zoomReset: string
   zoomIn: string
+  hide: string
   close: string
   carousel: string
   slide: string
+  file: string
   imageZoom: string
   caption: string
   galleryThumbnails: string

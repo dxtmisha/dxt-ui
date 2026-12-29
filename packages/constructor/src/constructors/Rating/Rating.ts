@@ -1,7 +1,9 @@
 import {
   type ConstrClassObject,
   type ConstrItems,
-  DesignLogicAbstract
+  DesignLogicAbstract,
+  GeoIntl,
+  GeoRef
 } from '@dxtmisha/functional'
 import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
 
@@ -55,8 +57,8 @@ export class Rating extends DesignLogicAbstract<
   /** ARIA attributes of the star list / ARIA-атрибуты списка звёзд */
   get aria(): AriaList {
     const label = this.i('text').rating
-      ?.replace('[value]', String(this.getValue()))
-      .replace('[max]', String(this.getMax()))
+      ?.replace('[value]', this.formatNumber(this.getValue()))
+      .replace('[max]', this.formatNumber(this.getMax()))
 
     return {
       role: 'img',
@@ -72,6 +74,15 @@ export class Rating extends DesignLogicAbstract<
   }
 
   /** Data passed to slots / Данные для слотов */
+  get listClasses(): ConstrClassObject {
+    // Icons are hidden by the skeleton, the row of stars needs its own placeholder
+    return this.callInstance(
+      'skeleton',
+      item => ({ [item.classesSkeleton.classBackground]: Boolean(this.props.isSkeleton) }),
+      {}
+    ) ?? {}
+  }
+
   get slotData(): RatingSlotData {
     return {
       value: this.getValue(),
@@ -99,6 +110,16 @@ export class Rating extends DesignLogicAbstract<
    * Звёзды с состоянием заполнения.
    * @returns list of stars / список звёзд
    */
+  getValueText(): string {
+    return this.formatNumber(this.getValue())
+  }
+
+  getCountText(): string | undefined {
+    const count = this.props.count
+
+    return typeof count === 'number' ? this.formatNumber(count) : count
+  }
+
   getStars(): RatingStar[] {
     const value = this.getValue()
 
@@ -138,6 +159,10 @@ export class Rating extends DesignLogicAbstract<
    * @param fill fill from 0 to 1 / заполнение от 0 до 1
    * @returns fill state / состояние заполнения
    */
+  protected formatNumber(value: number): string {
+    return GeoIntl.getInstance(GeoRef.getLocation().value).number(value)
+  }
+
   protected getState(fill: number): RatingStarState {
     if (fill >= 0.75) {
       return 'full'

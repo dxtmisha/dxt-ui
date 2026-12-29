@@ -3,13 +3,21 @@ import { computedByLanguage } from '@dxtmisha/functional'
 
 import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
 import { ChartMath } from '../../classes/Chart/ChartMath'
-import type { ChartCoordinateList, ChartVisibilityMode } from '../../types/chartTypes'
+import type { ChartCoordinateItem, ChartCoordinateList, ChartPoint2D, ChartVisibilityMode } from '../../types/chartTypes'
 import type { ChartSeriesLineProps } from './props'
 
+/** Stacked point pair linking top curve coordinate and lower area baseline / Пара координат верхней линии и нижней базы стека */
+type ChartSeriesLineSegmentEntry = {
+  /** Top coordinate point / Координата верхней точки */
+  point: ChartCoordinateItem
+  /** Baseline coordinate for stacked area floor / Координата нижней границы для стековой области */
+  base: ChartPoint2D
+}
+
 /**
- * Computes transformed coordinate points, SVG line path, area fill path, and stroke width for ChartSeriesLine.
+ * Computes transformed coordinate points, stacked area coordinates, SVG line path, area fill path, and stroke width for ChartSeriesLine.
  *
- * Вычисляет преобразованные координаты точек, SVG-путь линии, путь заливки области и толщину обводки для ChartSeriesLine.
+ * Вычисляет преобразованные координаты точек, стековые координаты областей, SVG-путь линии, путь заливки и толщину обводки для ChartSeriesLine.
  */
 export class ChartSeriesLinePath {
   /**
@@ -24,119 +32,174 @@ export class ChartSeriesLinePath {
     protected readonly context: () => ChartContextInclude
   ) {}
 
-  /** Transformed coordinate points from explicit data prop or parent context series / Преобразованные точки координат из prop data или родительской серии */
+  /** Transformed coordinate points (adjusted for cumulative stacking when stackedX/stackedY is active) / Преобразованные точки координат (с учётом накопления при stackedX/stackedY) */
   readonly points = computedByLanguage<ChartCoordinateList, ChartCoordinateList>(
     () => {
-      const context = this.context()
-
-      if (this.props.data !== undefined) {
-        return context.toCoordinates(this.props.data)
-      }
-
-      return context.getSeriesByName(this.props.name ?? 'line')
+      return this.segmentEntries.value.map(entry => entry.point)
     },
     []
   )
 
-  /** SVG path `d` attribute for the main line (smooth Bezier, linear, or stepped) / Атрибут `d` SVG-пути основной линии (Безье, ломаная или ступенчатая) */
-  readonly linePath = computed<string>(() => {
-    const list = this.points.value
-    const context = this.context()
+  /** Stacked point/baseline pairs preserving null gaps / Пары точек и базовых границ стека с сохранением пропусков null */
+  protected readonly segmentEntries = computedByLanguage<ChartSeriesLineSegmentEntry[], ChartSeriesLineSegmentEntry[]>(
+    () => {
+      const context = this.context()
+      const rawPoints = this.props.data !== undefined
+        ? context.toCoordinates(this.props.data)
+        : context.getSeriesByName(this.props.name ?? 'line')
 
-    if (list.length > 0) {
-      const segments: string[] = []
+      if (rawPoints.length === 0) {
+        return []
+      }
+
       const isDirectionX = context.getDirection() === 'x'
+      const height = context.getHeight()
+      const isStacked = context.isStacked() && context.getSeriesByType('line').length > 1
+      const seriesName = this.props.name ?? 'line'
 
-      list.forEach((item, index) => {
-        if (index === 0) {
-          segments.push(`M${item.valueX},${item.valueY}`)
-          return
+      return rawPoints.map((point) => {
+        if (point.isNull || !isStacked) {
+          return {
+            point,
+            base: isDirectionX
+              ? { x: point.valueX, y: height }
+              : { x: 0, y: point.valueY }
+          }
         }
 
-        const previous = list[index - 1]
+        const peerPoints = context.getPeerPointsAtAxis(point, 'line')
+        let accumulatedValue = 0
+        let accumulatedPercent = 0
 
-        switch (this.props.curve) {
-          case 'linear':
-            segments.push(`L${item.valueX},${item.valueY}`)
+        for (const peer of peerPoints) {
+          if (peer.name === seriesName) {
             break
-          case 'step':
-            if (isDirectionX) {
-              const middleX = (previous.valueX + item.valueX) / 2
-              segments.push(`H${middleX} V${item.valueY} H${item.valueX}`)
-            } else {
-              const middleY = (previous.valueY + item.valueY) / 2
-              segments.push(`V${middleY} H${item.valueX} V${item.valueY}`)
-            }
-            break
-          case 'stepBefore':
-            if (isDirectionX) {
-              segments.push(`V${item.valueY} H${item.valueX}`)
-            } else {
-              segments.push(`H${item.valueX} V${item.valueY}`)
-            }
-            break
-          case 'stepAfter':
-            if (isDirectionX) {
-              segments.push(`H${item.valueX} V${item.valueY}`)
-            } else {
-              segments.push(`V${item.valueY} H${item.valueX}`)
-            }
-            break
-          default: {
-            const { pointFirst, pointSecond } = ChartMath.getControlPoints(
-              { x: item.valueX, y: item.valueY },
-              { x: previous.valueX, y: previous.valueY }
-            )
+          }
 
-            segments.push(
-              `C${pointFirst.x},${pointFirst.y} ${pointSecond.x},${pointSecond.y} ${item.valueX},${item.valueY}`
-            )
-            break
+          if (isDirectionX) {
+            accumulatedValue += height - peer.item.valueY
+            accumulatedPercent += 100 - peer.item.percentNumberY
+          } else {
+            accumulatedValue += peer.item.valueX
+            accumulatedPercent += peer.item.percentNumberX
+          }
+        }
+
+        if (isDirectionX) {
+          const stackedValueY = point.valueY - accumulatedValue
+          const stackedPercentY = Math.round((point.percentNumberY - accumulatedPercent) * 1e6) / 1e6
+
+          return {
+            point: {
+              ...point,
+              valueY: stackedValueY,
+              valueByAxis: stackedValueY,
+              percentNumberY: stackedPercentY,
+              percentNumberByAxis: stackedPercentY,
+              percentY: `${stackedPercentY}%`
+            },
+            base: {
+              x: point.valueX,
+              y: height - accumulatedValue
+            }
+          }
+        }
+
+        const stackedValueX = point.valueX + accumulatedValue
+        const stackedPercentX = Math.round((point.percentNumberX + accumulatedPercent) * 1e6) / 1e6
+
+        return {
+          point: {
+            ...point,
+            valueX: stackedValueX,
+            valueByAxis: stackedValueX,
+            percentNumberX: stackedPercentX,
+            percentNumberByAxis: stackedPercentX,
+            percentX: `${stackedPercentX}%`
+          },
+          base: {
+            x: accumulatedValue,
+            y: point.valueY
           }
         }
       })
+    },
+    []
+  )
 
-      return segments.join(' ')
+  /** SVG path `d` attribute for the main line, split into separate subpaths on null gaps unless `connectNulls` is enabled / Атрибут `d` SVG-пути основной линии с разрывами на пропусках null */
+  readonly linePath = computed<string>(() => {
+    const runs = this.getContiguousRuns()
+
+    if (runs.length === 0) {
+      const context = this.context()
+      const emptyHeight = this.props.emptyHeight ?? 28
+      const emptyInset = this.props.emptyInset ?? 12
+      const width = context.getWidth()
+      const height = context.getHeight()
+
+      if (context.getDirection() === 'x') {
+        const positionY = height - emptyHeight
+
+        return `M${emptyInset},${positionY} L${width - emptyInset},${positionY}`
+      }
+
+      return `M${emptyHeight},${emptyInset} L${emptyHeight},${height - emptyInset}`
     }
 
-    const emptyHeight = this.props.emptyHeight ?? 28
-    const emptyInset = this.props.emptyInset ?? 12
-    const width = context.getWidth()
-    const height = context.getHeight()
+    const isDirectionX = this.context().getDirection() === 'x'
 
-    if (context.getDirection() === 'x') {
-      const positionY = height - emptyHeight
-
-      return `M${emptyInset},${positionY} L${width - emptyInset},${positionY}`
-    }
-
-    return `M${emptyHeight},${emptyInset} L${emptyHeight},${height - emptyInset}`
+    return runs
+      .map(run => this.buildPathFromPoints(
+        run.map(entry => ({ x: entry.point.valueX, y: entry.point.valueY })),
+        isDirectionX,
+        true
+      ))
+      .join(' ')
   })
 
-  /** SVG path `d` attribute for the filled area beneath the line / Атрибут `d` SVG-пути для залитой области под линией */
+  /** SVG path `d` attribute for the filled area beneath each contiguous run (supports stacked area floor) / Атрибут `d` SVG-пути для заливки области под каждым сегментом (поддерживает стековую базу) */
   readonly areaPath = computed<string | undefined>(() => {
     if (this.props.areaStyle === 'none') {
       return undefined
     }
 
-    const list = this.points.value
+    const runs = this.getContiguousRuns()
     const context = this.context()
-    const line = this.linePath.value
-    const emptyInset = this.props.emptyInset ?? 12
+    const isDirectionX = context.getDirection() === 'x'
 
-    if (list.length > 0) {
-      if (context.getDirection() === 'x') {
-        return `${line} V${context.getHeight()} H${list[0].valueX} Z`
+    if (runs.length === 0) {
+      const emptyInset = this.props.emptyInset ?? 12
+      const line = this.linePath.value
+
+      if (isDirectionX) {
+        return `${line} V${context.getHeight()} H${emptyInset} Z`
       }
 
-      return `${line} H0 V${list[0].valueY} Z`
+      return `${line} H0 V${emptyInset} Z`
     }
 
-    if (context.getDirection() === 'x') {
-      return `${line} V${context.getHeight()} H${emptyInset} Z`
+    const isStacked = context.isStacked() && context.getSeriesByType('line').length > 1
+    const paths: string[] = []
+
+    for (const run of runs) {
+      const topPoints = run.map(entry => ({ x: entry.point.valueX, y: entry.point.valueY }))
+      const topPath = this.buildPathFromPoints(topPoints, isDirectionX, true)
+
+      if (isStacked) {
+        const reversedBase = run.map(entry => entry.base).reverse()
+        const firstBase = reversedBase[0]
+        const basePath = this.buildPathFromPoints(reversedBase, isDirectionX, false)
+
+        paths.push(`${topPath} L${firstBase.x},${firstBase.y} ${basePath} Z`)
+      } else if (isDirectionX) {
+        paths.push(`${topPath} V${context.getHeight()} H${topPoints[0].x} Z`)
+      } else {
+        paths.push(`${topPath} H0 V${topPoints[0].y} Z`)
+      }
     }
 
-    return `${line} H0 V${emptyInset} Z`
+    return paths.join(' ')
   })
 
   /**
@@ -181,13 +244,13 @@ export class ChartSeriesLinePath {
   }
 
   /**
-   * Checks whether the series contains at least one point.
+   * Checks whether the series contains at least one non-null point.
    *
-   * Проверяет, содержит ли серия хотя бы одну точку.
-   * @returns true if at least one point exists / true, если есть хотя бы одна точка
+   * Проверяет, содержит ли серия хотя бы одну непустую точку.
+   * @returns true if at least one non-null point exists / true, если есть хотя бы одна валидная точка
    */
   hasPoints(): boolean {
-    return this.points.value.length > 0
+    return this.points.value.some(point => !point.isNull)
   }
 
   /**
@@ -220,5 +283,115 @@ export class ChartSeriesLinePath {
    */
   getLabelVisibility(): ChartVisibilityMode {
     return this.props.labelVisibility ?? this.context().getLabelVisibility() ?? 'all'
+  }
+
+  /**
+   * Groups valid entries into contiguous runs, splitting on null gaps unless `connectNulls` is enabled.
+   *
+   * Группирует валидные точки в непрерывные сегменты, разрывая их на пропусках null при `connectNulls !== true`.
+   * @returns array of non-empty contiguous entry runs / массив непустых сегментов
+   */
+  protected getContiguousRuns(): ChartSeriesLineSegmentEntry[][] {
+    const entries = this.segmentEntries.value
+
+    if (entries.length === 0) {
+      return []
+    }
+
+    if (this.props.connectNulls) {
+      const valid = entries.filter(entry => !entry.point.isNull)
+
+      return valid.length > 0 ? [valid] : []
+    }
+
+    const runs: ChartSeriesLineSegmentEntry[][] = []
+    let currentRun: ChartSeriesLineSegmentEntry[] = []
+
+    for (const entry of entries) {
+      if (entry.point.isNull) {
+        if (currentRun.length > 0) {
+          runs.push(currentRun)
+          currentRun = []
+        }
+
+        continue
+      }
+
+      currentRun.push(entry)
+    }
+
+    if (currentRun.length > 0) {
+      runs.push(currentRun)
+    }
+
+    return runs
+  }
+
+  /**
+   * Builds an SVG path string connecting an ordered list of 2D coordinates according to the active curve mode.
+   *
+   * Строит строку SVG-пути для упорядоченного списка координат согласно выбранному типу кривой.
+   * @param coordinates ordered 2D points / упорядоченные 2D-координаты
+   * @param isDirectionX whether primary axis is horizontal / горизонтальна ли основная ось
+   * @param includeMoveTo whether to prepend `M` at the first point / добавлять ли `M` в первой точке
+   * @returns SVG path commands string / строка команд SVG-пути
+   */
+  protected buildPathFromPoints(
+    coordinates: ChartPoint2D[],
+    isDirectionX: boolean,
+    includeMoveTo: boolean
+  ): string {
+    const segments: string[] = []
+
+    coordinates.forEach((item, index) => {
+      if (index === 0) {
+        if (includeMoveTo) {
+          segments.push(`M${item.x},${item.y}`)
+        }
+
+        return
+      }
+
+      const previous = coordinates[index - 1]
+
+      switch (this.props.curve) {
+        case 'linear':
+          segments.push(`L${item.x},${item.y}`)
+          break
+        case 'step':
+          if (isDirectionX) {
+            const middleX = (previous.x + item.x) / 2
+            segments.push(`H${middleX} V${item.y} H${item.x}`)
+          } else {
+            const middleY = (previous.y + item.y) / 2
+            segments.push(`V${middleY} H${item.x} V${item.y}`)
+          }
+          break
+        case 'stepBefore':
+          if (isDirectionX) {
+            segments.push(`V${item.y} H${item.x}`)
+          } else {
+            segments.push(`H${item.x} V${item.y}`)
+          }
+          break
+        case 'stepAfter':
+          if (isDirectionX) {
+            segments.push(`H${item.x} V${item.y}`)
+          } else {
+            segments.push(`V${item.y} H${item.x}`)
+          }
+          break
+        default: {
+          const { pointFirst, pointSecond } = ChartMath.getControlPoints(item, previous)
+
+          segments.push(
+            `C${pointFirst.x},${pointFirst.y} ${pointSecond.x},${pointSecond.y} ${item.x},${item.y}`
+          )
+          break
+        }
+      }
+    })
+
+    return segments.join(' ')
   }
 }

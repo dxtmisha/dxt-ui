@@ -11,11 +11,14 @@ import {
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { DescriptionInclude } from '../../classes/DescriptionInclude'
 import { EventClickInclude } from '../../classes/EventClickInclude'
+import { TextInclude } from '../../classes/TextInclude'
 import { ActionsInclude } from '../Actions'
-import { CardMediaAutoplayOnHover, CardMediaInclude } from '../CardMedia'
+import { CardMediaAutoplayOnHover, CardMediaImage, CardMediaInclude } from '../CardMedia'
 import { PriceInclude } from '../Price'
 import { RatingInclude } from '../Rating'
 import { SkeletonInclude } from '../Skeleton'
+
+import { ProductCardSchema } from './ProductCardSchema'
 
 import type { ProductCardSlotData } from './basicTypes'
 import type { ProductCardProps } from './props'
@@ -41,8 +44,10 @@ export type ProductCardConstructors = {
   price: typeof PriceInclude
   /** Rating constructor / Конструктор рейтинга */
   rating: typeof RatingInclude
+  schema: typeof ProductCardSchema
   /** Skeleton constructor / Конструктор скелетона */
   skeleton: typeof SkeletonInclude
+  text: typeof TextInclude
 }
 
 /**
@@ -70,7 +75,7 @@ export class ProductCard extends DesignLogicAbstract<
         this.props,
         this.naming,
         this.components,
-        () => this.getSkeletonBinds(),
+        () => this.getActionsBinds(),
         undefined,
         this.emits
       ]
@@ -126,6 +131,13 @@ export class ProductCard extends DesignLogicAbstract<
         () => this.getSkeletonBinds()
       ]
     },
+    schema: {
+      item: ProductCardSchema,
+      parameters: () => [
+        this.props,
+        () => this.i('event').binds.href
+      ]
+    },
     skeleton: {
       item: SkeletonInclude,
       canCreate: () => SkeletonInclude.is(this.props),
@@ -134,12 +146,17 @@ export class ProductCard extends DesignLogicAbstract<
         this.naming,
         ['classText']
       ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
     }
   }
 
   /** Bindings of the root element / Привязки корневого элемента */
   get binds(): ConstrBind {
     return {
+      ...this.i('schema').binds,
       ...this.callInstance('autoplayOnHover', item => item.binds, {}),
       ...isFilledOrNumber(this.props.label) || this.slots?.title
         ? AriaStaticInclude.labelledby(this.titleId)
@@ -170,6 +187,19 @@ export class ProductCard extends DesignLogicAbstract<
   }
 
   /** Whether the title is a link / Является ли название ссылкой */
+  getUnavailableLabel(): string | undefined {
+    // A visible availability text or an own slot already says it
+    if (
+      !this.props.unavailable
+      || isFilled(this.props.stock)
+      || this.slots?.stock
+    ) {
+      return undefined
+    }
+
+    return this.i('text').unavailable
+  }
+
   isLink(): boolean {
     return isFilled(this.props.href) || isFilled(this.props.to)
   }
@@ -193,15 +223,34 @@ export class ProductCard extends DesignLogicAbstract<
    * накрывает медиа, поэтому автовоспроизведение по наведению обрабатывается здесь и не передаётся дальше.
    */
   protected getMediaProps(): ProductCardProps {
-    return this.callInstance(
+    const autoplayOnHover = this.callInstance(
       'autoplayOnHover',
       item => ({
-        ...this.props,
         autoplayOnHover: undefined,
         carouselAttrs: item.carouselAttrs
       }),
-      this.props
-    ) ?? this.props
+      {}
+    )
+    const props = { ...this.props, ...autoplayOnHover }
+    const label = this.props.label
+    const defaults = isFilledOrNumber(label) ? { alt: String(label) } : {}
+
+    return {
+      ...props,
+      imageAttrs: CardMediaImage.getAttrs(defaults, props.image, props.imageAttrs),
+      carouselAttrs: CardMediaImage.getCarouselAttrs(defaults, props.carouselAttrs)
+    }
+  }
+
+  /** Skeleton state of the buttons / Состояние скелетона кнопок */
+  protected getActionsBinds() {
+    // Actions passes the state to its buttons only through their attributes
+    return this.props.isSkeleton
+      ? {
+          buttonAttrs: { ...this.props.actionsAttrs?.buttonAttrs, isSkeleton: true },
+          buttonSecondaryAttrs: { ...this.props.actionsAttrs?.buttonSecondaryAttrs, isSkeleton: true }
+        }
+      : {}
   }
 
   /** Skeleton state passed to embedded components / Состояние скелетона для вложенных компонентов */

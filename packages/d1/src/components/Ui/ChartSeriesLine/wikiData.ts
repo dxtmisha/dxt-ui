@@ -6,6 +6,7 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'areaStyle', type: 'string', option: ['none', 'gradient', 'soft', 'tinted', 'filled'] },
+  { name: 'connectNulls', type: 'boolean' },
   { name: 'curve', type: 'string', option: ['smooth', 'linear', 'step', 'stepBefore', 'stepAfter'] },
   { name: 'data', type: 'ChartDataList' },
   { name: 'direction', type: 'string', option: ['x', 'y'] },

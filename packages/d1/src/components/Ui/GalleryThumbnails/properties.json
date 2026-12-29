@@ -4,24 +4,27 @@
   "padding": "{sys.spacing.x}",
   "size": "{sys.spacing.size.xl}",
   "#item": {
-    "border-width": "0",
     "border-radius": "{sys.rounded.lg}",
+    "opacity": "{sys.opacity.surface.medium}",
+    "transition-duration": "{d.sys.transitionDuration.standard}",
+    "transition-timing-function": "{d.sys.transitionFunction.standard}",
     "&::after": {
-      "content": "''",
-      "position": "absolute",
-      "inset": "0",
-      "border-radius": "inherit",
-      "border": "{ref.spacing.2px} solid transparent",
-      "pointer-events": "none"
+      "border-style": "solid",
+      "border-width": "0"
+    },
+    "&[aria-current='true']": {
+      "opacity": "1"
     },
     "&[aria-current='true']::after": {
+      "border-width": "{ref.spacing.2px}",
       "border-color": "{sys.palette.primary}"
     },
     "focus-visible": {
-      "outline": "{outline.md}"
+      "outline": "{outline.md}",
+      "outline-offset": "calc(0px - {ref.spacing.1})"
     }
   },
   "#image": {
-    "border-radius": "0"
+    "border-radius": "{sys.rounded.none}"
   }
 }

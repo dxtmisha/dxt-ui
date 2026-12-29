@@ -8,16 +8,20 @@ import { Source } from '@storybook/addon-docs/blocks';
 - Автоматический расчёт скидки в процентах.
 - Тексты до и после цены.
 - Вертикальное расположение.
+- Старая цена на одной строке с текущей или под ней: пропы adaptive и container.
 - Слот для каждой части.
 - Состояние скелетона.
 
 Старая цена выводится, только если она выше текущей.
+
+Зачёркивание не озвучивается программами чтения с экрана, поэтому перед старой ценой есть скрытый текст `text-price-old`.
 
 <Source
     code={`
 <template>
   <Price :value="750" :value-old="1000" currency="USD"/>
   <Price :value="10" prefix="from" suffix="/ month" vertical/>
+  <Price :value="750" :value-old="1000" currency="USD" adaptive="oldBelowSm"/>
 </template>
   `}
     language="html"

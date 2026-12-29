@@ -253,4 +253,110 @@ describe('Chart (Integration)', () => {
     expect(host.querySelectorAll('.d1-chartSeriesBar rect.d1-chartSeriesBar__item')).toHaveLength(2)
     expect(host.querySelectorAll('.d1-chartLegend__item')).toHaveLength(2)
   })
+
+  it('renders unified empty state badge, textNoData override, and skeleton classes when all series are empty', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const props = reactive<ChartProps>({
+      width: 400,
+      height: 200,
+      resolution: 1,
+      data: [{ name: 'emptyLine', type: 'line', data: [] }]
+    })
+
+    const app = createApp(defineComponent({
+      setup() {
+        const design = new ChartDesign<ChartComponents, ChartExpose, ChartClasses, ChartProps>(
+          'd1.chart',
+          props,
+          {
+            components: chartComponents,
+            classes: computed<ConstrClasses>(() => ({ main: { 'd1-chart': true } }))
+          }
+        )
+        return design.render()
+      }
+    }))
+
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    expect(host.querySelector('.d1-chart--empty')).not.toBeNull()
+    expect(host.querySelector('.d1-chart__emptyLine')).not.toBeNull()
+    expect(host.querySelector('.d1-chart__emptyLabel')?.textContent).toBe('No data')
+    expect(host.querySelector('.d1-chartSeriesLine__empty')).toBeNull()
+
+    props.textNoData = 'Nothing recorded'
+    props.isSkeleton = true
+    await nextTick()
+
+    expect(host.querySelector('.d1-chart__emptyLabel')?.textContent).toBe('Nothing recorded')
+    expect(host.querySelector('.d1-chart__emptyLabel')?.classList.contains('d1-skeleton__none')).toBe(true)
+    expect(host.querySelector('.d1-chart__emptyLine')?.classList.contains('d1-skeleton__background')).toBe(true)
+  })
+
+  it('supports cumulative stacked area line series when stackedX is enabled', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const props = reactive<ChartProps>({
+      width: 400,
+      height: 200,
+      resolution: 1,
+      stackedX: true,
+      data: [
+        {
+          name: 'organic',
+          label: 'Organic',
+          type: 'line',
+          palette: 'teal',
+          data: [
+            { x: 1, y: 30 },
+            { x: 2, y: 40 }
+          ],
+          attrs: { areaStyle: 'tinted' }
+        },
+        {
+          name: 'paid',
+          label: 'Paid',
+          type: 'line',
+          palette: 'indigo',
+          data: [
+            { x: 1, y: 20 },
+            { x: 2, y: 30 }
+          ],
+          attrs: { areaStyle: 'tinted' }
+        }
+      ]
+    })
+
+    const app = createApp(defineComponent({
+      setup() {
+        const design = new ChartDesign<ChartComponents, ChartExpose, ChartClasses, ChartProps>(
+          'd1.chart',
+          props,
+          {
+            components: chartComponents,
+            classes: computed<ConstrClasses>(() => ({ main: { 'd1-chart': true } }))
+          }
+        )
+        return design.render()
+      }
+    }))
+
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    const linePaths = host.querySelectorAll('.d1-chartSeriesLine__path')
+    const areaPaths = host.querySelectorAll('.d1-chartSeriesLine__area')
+    expect(linePaths).toHaveLength(2)
+    expect(areaPaths).toHaveLength(2)
+    // Top stacked series path sits higher (smaller Y) than base series
+    expect(linePaths[0].getAttribute('d')).not.toBe(linePaths[1].getAttribute('d'))
+  })
 })

@@ -30,6 +30,11 @@
       @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
     }
     
+    &__track {
+      @include ui.fill(#{var(--d1-sys-palette-onSurface)});
+      @include ui.fillOpacity(#{var(--d1-sys-opacity-hover)});
+    }
+    
     &__item {
       @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-high)});
       @include ui.paletteFill(#{var(--d1-sys-palette-primary)});

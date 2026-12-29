@@ -55,6 +55,7 @@ function createChartContextStub(overrides: Partial<ChartContext> = {}): ChartCon
     toCoordinates: () => [],
     toCoordinateItem: item => ({
       ...item,
+      isNull: false,
       isMinMax: false,
       isNegative: false,
       indexByAxis: 0,

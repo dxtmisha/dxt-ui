@@ -168,6 +168,11 @@ export class TextInclude {
     return this.get('textDeleteConfirm')
   }
 
+  /** Download text / Текст скачивания */
+  get download(): string | undefined {
+    return this.get('textDownload')
+  }
+
   /** Dropzone default text / Текст области загрузки по умолчанию */
   get dropzone(): string | undefined {
     return this.get('textDropzone')
@@ -374,6 +379,10 @@ export class TextInclude {
   }
 
   /** Rating text / Текст рейтинга */
+  get priceOld(): string | undefined {
+    return this.get('textPriceOld')
+  }
+
   get rating(): string | undefined {
     return this.get('textRating')
   }
@@ -456,6 +465,10 @@ export class TextInclude {
   /** Today text / Текст "сегодня" */
   get today(): string | undefined {
     return this.get('textToday')
+  }
+
+  get unavailable(): string | undefined {
+    return this.get('textUnavailable')
   }
 
   /** Upload success text / Текст успешной загрузки */

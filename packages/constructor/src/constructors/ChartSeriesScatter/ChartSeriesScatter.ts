@@ -132,7 +132,8 @@ export class ChartSeriesScatter extends DesignLogicAbstract<
             this.props.direction,
             this.props.palette,
             this.props.shape,
-            this.props.pointStyle
+            this.props.pointStyle,
+            this.props.showTrendLine
           ],
           () => {
             this.syncSeries()
@@ -144,16 +145,13 @@ export class ChartSeriesScatter extends DesignLogicAbstract<
   }
 
   /**
-   * Semantic ARIA attributes for the scatter series group.
+   * Decorative ARIA attributes (semantic summary lives on master Chart).
    *
-   * Семантические ARIA-атрибуты для группы точечной серии.
+   * Декоративные ARIA-атрибуты (семантическое описание находится на главном Chart).
    * @returns ARIA attributes map / карта ARIA-атрибутов
    */
   get aria(): AriaList {
-    return {
-      ...AriaStaticInclude.role('group'),
-      ...AriaStaticInclude.label(this.props.label ?? this.props.name)
-    }
+    return AriaStaticInclude.hidden()
   }
 
   /**
@@ -209,6 +207,17 @@ export class ChartSeriesScatter extends DesignLogicAbstract<
   }
 
   /**
+   * Returns palette CSS classes for an individual marker or label element.
+   *
+   * Возвращает CSS-классы палитры для отдельного маркера или подписи.
+   * @param palette optional palette name / необязательное название палитры
+   * @returns palette class map / карта классов палитры
+   */
+  getPaletteClasses(palette?: string): ConstrClassObject {
+    return ChartContextInclude.getPaletteClasses(this.naming.getDesign(), palette)
+  }
+
+  /**
    * Returns active marker geometric shape.
    *
    * Возвращает активную геометрическую форму маркера.
@@ -226,7 +235,12 @@ export class ChartSeriesScatter extends DesignLogicAbstract<
   protected syncSeries(): void {
     const context = this.i('context')
 
-    if (!context.hasContext() || !this.props.data) {
+    if (!context.hasContext()) {
+      return
+    }
+
+    if (this.props.data === undefined) {
+      context.unregisterSeries()
       return
     }
 
@@ -236,7 +250,12 @@ export class ChartSeriesScatter extends DesignLogicAbstract<
       data: this.props.data,
       type: 'scatter',
       direction: this.props.direction,
-      palette: this.props.palette
+      palette: this.props.palette,
+      attrs: {
+        shape: this.props.shape,
+        pointStyle: this.props.pointStyle,
+        showTrendLine: this.props.showTrendLine
+      }
     })
   }
 }

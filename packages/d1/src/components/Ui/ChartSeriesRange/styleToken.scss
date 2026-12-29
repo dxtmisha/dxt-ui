@@ -1,0 +1,58 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartSeriesRange;
+
+@include ui.initDesignBasic('d1.chartSeriesRange') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartSeriesRange.mixinChartSeriesRange;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartSeriesRange-gradientStartOpacity: var(--d1-sys-opacity-primary-disabled);
+    --d1-chartSeriesRange-gradientEndOpacity: var(--d1-sys-opacity-hover);
+    --d1-chartSeriesRange-dashArray: 6 4;
+    --d1-chartSeriesRange-dotArray: 0.5 5;
+    
+    &__area {
+      @include ui.fillOpacity(#{var(--d1-sys-opacity-overlay)});
+      @include ui.paletteFill(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__boundary {
+      @include ui.strokeOpacity(#{var(--d1-sys-opacity-primary-high)});
+      @include ui.paletteStroke(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &__gradient {
+      @include ui.colorOpacity(#{1}); @include ui.color('init');
+      @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+    }
+    
+    &--areaStyle {
+      &--soft {
+        & .d1-chartSeriesRange__area {
+          @include ui.fillOpacity(#{var(--d1-sys-opacity-border)}); @include ui.fill('init');
+        }
+      }
+      
+      &--gradient {
+        & .d1-chartSeriesRange__area {
+          @include ui.fillOpacity(#{1}); @include ui.fill('init');
+        }
+      }
+      
+      &--filled {
+        & .d1-chartSeriesRange__area {
+          @include ui.fillOpacity(#{var(--d1-sys-opacity-primary-disabled)}); @include ui.fill('init');
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

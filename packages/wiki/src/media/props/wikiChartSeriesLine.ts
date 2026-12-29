@@ -25,6 +25,17 @@ export const wikiChartSeriesLine: StorybookArgsToList = {
     },
     hide: true
   },
+  'chartSeriesLine.connectNulls': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.option,
+      description: {
+        en: 'Bridges null gaps with a continuous line instead of splitting the path',
+        ru: 'Соединяет пропуски (null) непрерывной линией вместо разрыва пути'
+      }
+    },
+    hide: true
+  },
   'chartSeriesLine.curve': {
     type: StorybookControl.select,
     options: {

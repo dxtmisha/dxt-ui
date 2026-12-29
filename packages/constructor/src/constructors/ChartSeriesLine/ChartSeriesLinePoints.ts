@@ -38,15 +38,30 @@ export class ChartSeriesLinePoints {
     const seriesName = this.props.name ?? 'line'
     const activeFocus = this.props.focusIndex ?? this.context().getFocusIndex(seriesName)
 
-    return list.map((point, index) => ({
-      key: `${seriesName}-point-${index}`,
-      cx: point.valueX,
-      cy: point.valueY,
-      percentX: point.percentX,
-      percentY: point.percentY,
-      isFocus: activeFocus === index,
-      isVisible: ChartMath.isIndexVisible(index, list.length, visibilityMode)
-    }))
+    const result: ChartSeriesLinePointItem[] = []
+
+    list.forEach((point, index) => {
+      if (point.isNull) {
+        return
+      }
+
+      result.push({
+        key: `${seriesName}-point-${index}`,
+        cx: point.valueX,
+        cy: point.valueY,
+        percentX: point.percentX,
+        percentY: point.percentY,
+        isFocus: activeFocus === index,
+        isVisible: point.percentNumberX >= 0
+          && point.percentNumberX <= 100
+          && point.percentNumberY >= 0
+          && point.percentNumberY <= 100
+          && ChartMath.isIndexVisible(index, list.length, visibilityMode),
+        palette: point.palette
+      })
+    })
+
+    return result
   })
 
   /**

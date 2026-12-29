@@ -102,7 +102,9 @@ export class ChartSeries {
         continue
       }
 
-      const match = series.coordinates.find(entry => entry.indexByAxis === point.indexByAxis)
+      const match = series.coordinates.find(
+        entry => !entry.isNull && entry.indexByAxis === point.indexByAxis
+      )
 
       if (match) {
         result.push({

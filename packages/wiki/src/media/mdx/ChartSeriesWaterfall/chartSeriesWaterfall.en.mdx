@@ -1,0 +1,34 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartSeriesWaterfall` component renders cascade (waterfall) charts that automatically accumulate sequential positive and negative deltas from step to step, linked by dashed bridge connectors and anchored subtotal/total bars (`isTotal: true`).
+
+**Key features:**
+
+- **Automatic Accumulation:** Each delta bar starts where the previous bar ended, while `isTotal: true` bars anchor at `0`
+- **Bridge Connectors:** Optional dashed lines (`showConnectors`) visually connect consecutive cumulative steps
+- **Semantic Statuses:** Automatically differentiates `positive`, `negative`, and `total` bars with customizable palette overrides
+
+**Common use cases:**
+
+- Profit & Loss (P&L) financial breakdowns
+- Metric bridge analysis showing drivers of period-over-period change
+
+<Source
+    code={`
+<template>
+  <ChartSeriesWaterfall
+    :width="360"
+    :height="180"
+    :data="[
+      { x: 0, y: 120 },
+      { x: 1, y: 45 },
+      { x: 2, y: -60 },
+      { x: 3, isTotal: true }
+    ]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartSeriesWaterfall clarifies how sequential increases and decreases compose a cumulative total.

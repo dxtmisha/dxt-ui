@@ -1,0 +1,41 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+A specialized form select input for choosing languages with automatic flag icons, localized and native names, and built-in search.
+
+`InputLanguage` extends `InputCountry` and `Select`, using `GeoFlagRef.getNationalLanguage` and `MenuLanguageList` to populate its dropdown automatically. It integrates directly with `Field`, `Menu`, `SelectValue`, and `Form`, showing the flag icon of the selected language inside the field (single mode) and on chips (`multiple` mode).
+
+**Key features:**
+
+- **Automatic Language List:** Loads localized language labels, native language names, ISO 639-1 codes, and associated country flags via `GeoFlagRef`
+- **Field Flag Display:** Shows the selected language's flag in the leading field icon (single selection) and inside chips (multiple selection), configurable via `iconShow`
+- **Code Filtering & Localization:** Restricts available languages via `list` and localizes display labels via `language`
+- **Built-in Search & Filtering:** Enables dropdown search by default (`showSearch`, `filterMode`, `highlightLengthStart`) across localized names, native endonyms, and codes
+- **Full Select & Form Capabilities:** Supports `v-model`, `multiple`, `max`, `editValue`, validation, keyboard navigation, slots, and exposed `Field`/`Menu` methods
+
+**Common use cases:**
+
+- Interface language pickers in account settings and profile forms
+- Preferred communication or content language selectors
+- Multi-language proficiency fields in resumes and user forms
+
+<Source
+    code={`
+<script setup>
+import { ref } from 'vue'
+
+const language = ref('en')
+</script>
+
+<template>
+  <InputLanguage
+    v-model="language"
+    name="language"
+    label="Language"
+    placeholder="Select a language"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> InputLanguage combines localized and native language catalogs with flag icons and full Select and Form ergonomics.

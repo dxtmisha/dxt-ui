@@ -42,7 +42,10 @@ const stylesToken = computed<ConstrStyles>(() => ({
 }))
 
 // Actions inside a card do not need the page indents
-const actionsMod = computed(() => ({ paddingByIndent: false, align: 'left' as const }))
+const actionsMod = computed(() => ({ paddingByIndent: false, align: 'right' as const }))
+
+// The media takes the corners of the card
+const cardMediaMod = computed(() => ({ inheritRounded: true }))
 
 const design = new ProductCardDesign(
   'd1.productCard',
@@ -58,7 +61,8 @@ const design = new ProductCardDesign(
       rating: D1Rating
     },
     compMod: {
-      actions: actionsMod
+      actions: actionsMod,
+      cardMedia: cardMediaMod
     }
   }
 )

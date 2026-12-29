@@ -12,6 +12,12 @@ Product card assembled from media, rating, price and buttons, with a slot for ev
 - Title link, stretched to the whole card if needed.
 - Unavailable and skeleton states.
 
+An unavailable card without a `stock` text or slot gets a hidden `text-unavailable` for screen readers.
+
+The image is rendered as an `img` tag with the `label` as its alt text. An own `alt` or `tag-img` of the image has priority.
+
+`schema` adds schema.org microdata: `Product`, `Offer` (needs `price` and `currency`) and `AggregateRating` (needs `rating` and `rating-count`).
+
 <Source
     code={`
 <template>

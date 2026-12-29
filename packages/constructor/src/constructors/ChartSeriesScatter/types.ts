@@ -37,6 +37,8 @@ export type ChartSeriesScatterClasses = {
   /** Root element classes / Классы корневого элемента */
   main: ConstrClass
   // :classes [!] System label / Системная метка
+  trendSvg: string
+  trendLine: string
   points: string
   point: string
   marker: string

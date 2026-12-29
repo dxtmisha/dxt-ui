@@ -61,6 +61,15 @@ describe('WidgetGridWidget', () => {
     expect(create().widget.getBinds(renderItem({ noResize: true }))).toMatchObject({ resizable: false, editing: true })
   })
 
+  it('marks the widgets which cannot be taken by their body', () => {
+    const name = 'test-widgetGrid__widget--noDrag'
+
+    expect(create().widget.getBinds(renderItem()).class).toMatchObject({ [name]: false })
+    expect(create().widget.getBinds(renderItem({ noMove: true })).class).toMatchObject({ [name]: true })
+    expect(create(true, true, { dragHandle: '.grip' }).widget.getBinds(renderItem()).class).toMatchObject({ [name]: true })
+    expect(create(true, false).widget.getBinds(renderItem({ noMove: true })).class).toMatchObject({ [name]: false })
+  })
+
   it('marks the chosen and dragged widget and positions the dragged one', () => {
     const { widget, drag, picked } = create()
 

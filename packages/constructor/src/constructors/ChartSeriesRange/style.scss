@@ -1,0 +1,59 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinChartSeriesRange {
+  @include ui.absolute;
+  pointer-events: none;
+
+  &__svg {
+    @include ui.absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  &__area {
+    stroke: none;
+
+    @include ui.mediaForcedColors {
+      fill: Highlight;
+      fill-opacity: 0.25;
+    }
+  }
+
+  &__gradient {
+    stop:first-child {
+      stop-color: currentColor;
+      stop-opacity: ui.v('??gradientStartOpacity', 0.38);
+    }
+
+    stop:last-child {
+      stop-color: currentColor;
+      stop-opacity: ui.v('??gradientEndOpacity', 0.08);
+    }
+  }
+
+  &__boundary {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+
+    @include ui.mediaForcedColors {
+      stroke: Highlight;
+    }
+  }
+
+  &--lineStyle {
+    &--dashed {
+      .#{ui.n('??__boundary')} {
+        stroke-dasharray: ui.v('??dashArray', 6 4);
+      }
+    }
+
+    &--dotted {
+      .#{ui.n('??__boundary')} {
+        stroke-dasharray: ui.v('??dotArray', 2 4);
+      }
+    }
+  }
+}

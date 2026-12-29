@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import {
   type ConstrClasses,
-  type ConstrStyles
+  type ConstrStyles,
+  inArray
 } from '@dxtmisha/functional'
 import {
   PriceDesign,
@@ -12,7 +13,7 @@ import {
 
 import { D1FormattedNumber } from '../FormattedNumber'
 
-import { defaults, type PriceProps } from './props'
+import { defaults, type PriceProps, propsValues } from './props'
 import './styleToken.scss'
 
 defineOptions({
@@ -27,7 +28,9 @@ const classesToken = computed<ConstrClasses>(() => ({
   main: {
     // :classes-values [!] System label / Системная метка
     'd1-price': true,
-    'd1-price--vertical': props.vertical
+    'd1-price--vertical': props.vertical,
+    [`d1-price--adaptive--${props.adaptive}`]: inArray(propsValues.adaptive, props.adaptive),
+    [`d1-price--container--${props.container}`]: inArray(propsValues.container, props.container)
     // :classes-values [!] System label / Системная метка
   }
 }))

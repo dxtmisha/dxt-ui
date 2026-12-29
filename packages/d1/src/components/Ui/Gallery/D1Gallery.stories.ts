@@ -7,6 +7,7 @@ import { GalleryWikiStorybook } from './wiki'
 import { ref } from 'vue'
 import type { GalleryExpose, GalleryItem } from '@dxtmisha/constructor/Gallery'
 import type { WindowEmitOptions } from '@dxtmisha/constructor/Window'
+import { demoPdf } from '@dxtmisha/wiki/media'
 const image1 = 'https://picsum.photos/id/10/1600/1000'
 const image2 = 'https://picsum.photos/id/11/1600/1000'
 const phone1 = 'https://picsum.photos/id/29/900/1400'
@@ -59,13 +60,13 @@ export const GalleryVModel: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-        { image: image1, alt: 'First', caption: 'First caption' },
-        { image: image2, alt: 'Second', caption: 'Second caption' },
-        { image: phone1, alt: 'Third' }
-      ]
-      const open = ref(false)
-      const selected = ref(1)
-      return { list, open, selected }
+              { image: image1, alt: 'First', caption: 'First caption' },
+              { image: image2, alt: 'Second', caption: 'Second caption' },
+              { image: phone1, alt: 'Third' }
+            ]
+            const open = ref(false)
+            const selected = ref(1)
+            return { list, open, selected }
     },
     template: `
         
@@ -111,11 +112,11 @@ export const GalleryLoop: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-        { image: image1, alt: 'First', caption: 'First caption' },
-        { image: image2, alt: 'Second', caption: 'Second caption' },
-        { image: phone1, alt: 'Third' }
-      ]
-      return { list }
+              { image: image1, alt: 'First', caption: 'First caption' },
+              { image: image2, alt: 'Second', caption: 'Second caption' },
+              { image: phone1, alt: 'Third' }
+            ]
+            return { list }
     },
     template: `
         
@@ -160,11 +161,11 @@ export const GalleryMinimal: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-        { image: image1, alt: 'First', caption: 'First caption' },
-        { image: image2, alt: 'Second', caption: 'Second caption' },
-        { image: phone1, alt: 'Third' }
-      ]
-      return { list }
+              { image: image1, alt: 'First', caption: 'First caption' },
+              { image: image2, alt: 'Second', caption: 'Second caption' },
+              { image: phone1, alt: 'Third' }
+            ]
+            return { list }
     },
     template: `
         
@@ -199,21 +200,159 @@ export const GalleryMinimal: Story = {
     await waitFor(() => expect(gallery()).toBeNull())
   }
 }
+export const GalleryInterface: Story = {
+  name: 'Скрытие интерфейса',
+  render: () => ({
+    components: { D1Gallery },
+    setup() {
+      const list = [
+              { image: image1, alt: 'First' },
+              { image: image2, alt: 'Second' }
+            ]
+            return { list }
+    },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+          <D1Gallery :list="list" :hide-delay="1500" show-download>
+            <template #control="{ binds, openAt }">
+              <button type="button" class="wiki-storybook-button" v-bind="binds" @click="openAt(1)">Open</button>
+            </template>
+          </D1Gallery>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const gallery = () => document.querySelector<HTMLElement>('.d1-gallery[data-status="open"], .d1-gallery[data-status="flash"]')
+    const find = (selector: string) => gallery()?.querySelector<HTMLElement>(selector)
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Open' }))
+    await waitFor(() => expect(find('.d1-gallery__download')).toHaveAttribute('download'))
+    await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+    await userEvent.click(find('.d1-gallery__hide')!)
+    await waitFor(() => expect(find('.d1-gallery__body')).toHaveAttribute('data-gallery-hidden'))
+    await fireEvent.pointerDown(find('.d1-gallery__body')!)
+    await waitFor(() => expect(find('.d1-gallery__body')).not.toHaveAttribute('data-gallery-hidden'))
+
+    // The window ignores a click that follows another one too quickly
+    await new Promise(resolve => setTimeout(resolve, 200))
+    await userEvent.click(find('[data-gallery-close]')!)
+    await waitFor(() => expect(gallery()).toBeNull())
+  }
+}
+export const GalleryDownload: Story = {
+  name: 'Кнопка скачивания',
+  render: () => ({
+    components: { D1Gallery },
+    setup() {
+      const list = [
+              { image: image1, alt: 'With download', download: image1 },
+              { image: image2, alt: 'Without download' }
+            ]
+            return { list }
+    },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+          <D1Gallery :list="list">
+            <template #control="{ binds, openAt }">
+              <button type="button" class="wiki-storybook-button" v-bind="binds" @click="openAt(1)">Open</button>
+            </template>
+          </D1Gallery>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const gallery = () => document.querySelector<HTMLElement>('.d1-gallery[data-status="open"], .d1-gallery[data-status="flash"]')
+    const find = (selector: string) => gallery()?.querySelector<HTMLElement>(selector)
+    const counter = () => find('.d1-gallery__counter')
+    const opened = async (value: string) => {
+      await waitFor(() => expect(counter()).toHaveTextContent(value))
+      await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+    }
+    const key = async (name: string) => fireEvent.keyDown(find('.d1-gallery__body')!, { key: name })
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Open' }))
+    await opened('1 / 2')
+    await expect(find('.d1-gallery__download')).toHaveAttribute('href', 'https://picsum.photos/id/10/1600/1000')
+    await expect(find('.d1-gallery__download')).toHaveAttribute('download')
+    await key('ArrowRight')
+    await waitFor(() => expect(find('.d1-gallery__download')).toBeNull())
+
+    // The window ignores a click that follows another one too quickly
+    await new Promise(resolve => setTimeout(resolve, 200))
+    await userEvent.click(find('[data-gallery-close]')!)
+    await waitFor(() => expect(gallery()).toBeNull())
+  }
+}
+export const GalleryFiles: Story = {
+  name: 'PDF и другие файлы',
+  render: () => ({
+    components: { D1Gallery },
+    setup() {
+      const list = [
+              { image: demoPdf, alt: 'Document' },
+              { image: image1, alt: 'Photo' }
+            ]
+            return { list }
+    },
+    template: `
+        
+        <div class="wiki-storybook-flex-column">
+          <D1Gallery :list="list">
+            <template #control="{ binds, openAt }">
+              <button type="button" class="wiki-storybook-button" v-bind="binds" @click="openAt(1)">Open</button>
+            </template>
+          </D1Gallery>
+        </div>
+      
+    `
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const gallery = () => document.querySelector<HTMLElement>('.d1-gallery[data-status="open"], .d1-gallery[data-status="flash"]')
+    const find = (selector: string) => gallery()?.querySelector<HTMLElement>(selector)
+    const counter = () => find('.d1-gallery__counter')
+    const opened = async (value: string) => {
+      await waitFor(() => expect(counter()).toHaveTextContent(value))
+      await new Promise(resolve => requestAnimationFrame(() => resolve(undefined)))
+    }
+    const key = async (name: string) => fireEvent.keyDown(find('.d1-gallery__body')!, { key: name })
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Open' }))
+    await opened('1 / 2')
+    await waitFor(() => expect(find('.d1-gallery__file')).toBeInTheDocument())
+    await expect(find('.d1-gallery__file')).toHaveAttribute('aria-label', 'Document')
+    await expect(find('.d1-gallery__download')).toHaveAttribute('href', demoPdf)
+    await expect(find('.d1-gallery__zoomIn')).toHaveAttribute('aria-disabled', 'true')
+    await key('ArrowRight')
+    await waitFor(() => expect(find('.d1-gallery__download')).toBeNull())
+
+    // The window ignores a click that follows another one too quickly
+    await new Promise(resolve => setTimeout(resolve, 200))
+    await userEvent.click(find('[data-gallery-close]')!)
+    await waitFor(() => expect(gallery()).toBeNull())
+  }
+}
 export const GalleryEventChange: Story = {
   name: 'Событие смены изображения',
   render: () => ({
     components: { D1Gallery },
     setup() {
       const list = [
-        { image: image1, alt: 'First', caption: 'First caption' },
-        { image: image2, alt: 'Second', caption: 'Second caption' },
-        { image: phone1, alt: 'Third' }
-      ]
-      const message = ref('No event')
-      const onChange = (selected: number, item?: GalleryItem) => {
-        message.value = selected + ' ' + item?.alt
-      }
-      return { list, message, onChange }
+              { image: image1, alt: 'First', caption: 'First caption' },
+              { image: image2, alt: 'Second', caption: 'Second caption' },
+              { image: phone1, alt: 'Third' }
+            ]
+            const message = ref('No event')
+            const onChange = (selected: number, item?: GalleryItem) => {
+              message.value = selected + ' ' + item?.alt
+            }
+            return { list, message, onChange }
     },
     template: `
         
@@ -257,15 +396,15 @@ export const GalleryEventWindow: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-        { image: image1, alt: 'First', caption: 'First caption' },
-        { image: image2, alt: 'Second', caption: 'Second caption' },
-        { image: phone1, alt: 'Third' }
-      ]
-      const message = ref('No event')
-      const onWindow = (options: WindowEmitOptions) => {
-        message.value = 'open: ' + options.open
-      }
-      return { list, message, onWindow }
+              { image: image1, alt: 'First', caption: 'First caption' },
+              { image: image2, alt: 'Second', caption: 'Second caption' },
+              { image: phone1, alt: 'Third' }
+            ]
+            const message = ref('No event')
+            const onWindow = (options: WindowEmitOptions) => {
+              message.value = 'open: ' + options.open
+            }
+            return { list, message, onWindow }
     },
     template: `
         
@@ -308,15 +447,15 @@ export const GalleryEventZoom: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-        { image: image1, alt: 'First', caption: 'First caption' },
-        { image: image2, alt: 'Second', caption: 'Second caption' },
-        { image: phone1, alt: 'Third' }
-      ]
-      const message = ref('No event')
-      const onZoom = (zoom: number) => {
-        message.value = 'Zoom: ' + zoom
-      }
-      return { list, message, onZoom }
+              { image: image1, alt: 'First', caption: 'First caption' },
+              { image: image2, alt: 'Second', caption: 'Second caption' },
+              { image: phone1, alt: 'Third' }
+            ]
+            const message = ref('No event')
+            const onZoom = (zoom: number) => {
+              message.value = 'Zoom: ' + zoom
+            }
+            return { list, message, onZoom }
     },
     template: `
         
@@ -359,14 +498,14 @@ export const GalleryExposeApi: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-        { image: image1, alt: 'First', caption: 'First caption' },
-        { image: image2, alt: 'Second', caption: 'Second caption' },
-        { image: phone1, alt: 'Third' }
-      ]
-      const element = ref<GalleryExpose>()
-      const state = ref('')
-      const onZoom = () => undefined
-      return { list, element, state, onZoom }
+              { image: image1, alt: 'First', caption: 'First caption' },
+              { image: image2, alt: 'Second', caption: 'Second caption' },
+              { image: phone1, alt: 'Third' }
+            ]
+            const element = ref<GalleryExpose>()
+            const state = ref('')
+            const onZoom = () => undefined
+            return { list, element, state, onZoom }
     },
     template: `
         
@@ -427,11 +566,11 @@ export const GallerySlots: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-        { image: image1, alt: 'First', caption: 'First caption' },
-        { image: image2, alt: 'Second', caption: 'Second caption' },
-        { image: phone1, alt: 'Third' }
-      ]
-      return { list }
+              { image: image1, alt: 'First', caption: 'First caption' },
+              { image: image2, alt: 'Second', caption: 'Second caption' },
+              { image: phone1, alt: 'Third' }
+            ]
+            return { list }
     },
     template: `
         
@@ -475,11 +614,11 @@ export const GalleryTestProps: Story = {
     components: { D1Gallery },
     setup() {
       const list = [
-        { image: image1, alt: 'First', caption: 'First caption' },
-        { image: image2, alt: 'Second', caption: 'Second caption' },
-        { image: phone1, alt: 'Third' }
-      ]
-      return { list }
+              { image: image1, alt: 'First', caption: 'First caption' },
+              { image: image2, alt: 'Second', caption: 'Second caption' },
+              { image: phone1, alt: 'Third' }
+            ]
+            return { list }
     },
     template: `
         

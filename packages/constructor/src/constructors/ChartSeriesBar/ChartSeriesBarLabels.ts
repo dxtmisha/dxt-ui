@@ -45,7 +45,14 @@ export class ChartSeriesBarLabels {
     const result: ChartSeriesBarLabelItem[] = []
 
     points.forEach((point, index) => {
-      if (point.showLabel === false) {
+      if (
+        point.isNull
+        || point.showLabel === false
+        || point.percentNumberX < 0
+        || point.percentNumberX > 100
+        || point.percentNumberY < 0
+        || point.percentNumberY > 100
+      ) {
         return
       }
 
@@ -56,7 +63,8 @@ export class ChartSeriesBarLabels {
         percentY: point.percentY,
         isNegative: point.isNegative,
         priority: index === 0 || index === points.length - 1,
-        isVisible: ChartMath.isIndexVisible(index, points.length, visibilityMode)
+        isVisible: ChartMath.isIndexVisible(index, points.length, visibilityMode),
+        palette: point.palette
       })
     })
 

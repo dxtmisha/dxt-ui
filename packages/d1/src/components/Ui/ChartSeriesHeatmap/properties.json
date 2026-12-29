@@ -1,0 +1,25 @@
+{
+  "main": "{d.chartSeriesHeatmap}",
+  "cellRadius": "{sys.rounded.sm}",
+  "#cell": {
+    "palette-fill": "{sys.palette.primary}",
+    "stroke": "{sys.palette.surface}",
+    "stroke-opacity": "1",
+    "&--focus": {
+      "palette-stroke": "{sys.palette.primary}",
+      "stroke-opacity": "1"
+    }
+  },
+  "#label": {
+    "link|font": "{font.labelSmall}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "~coloredLabel": {
+    "#label": {
+      "palette-color": "{sys.palette.primary}",
+      "color-opacity": "{sys.opacity.primary.high}"
+    }
+  },
+  "@@palette": "{palette}"
+}

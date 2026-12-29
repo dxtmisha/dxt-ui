@@ -138,6 +138,21 @@ describe('ImageZoomEvents', () => {
     expect(state.pan).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps the gestures inside a link or a button around the component', () => {
+    const { viewport, state } = createEvents()
+    const link = document.body.appendChild(document.createElement('a'))
+    link.href = '/photo'
+    link.appendChild(viewport)
+    const image = viewport.appendChild(document.createElement('img'))
+
+    image.dispatchEvent(pointer('pointerdown'))
+    image.dispatchEvent(pointer('pointerup'))
+    image.dispatchEvent(pointer('pointerdown'))
+    image.dispatchEvent(pointer('pointerup'))
+
+    expect(state.toggle).toHaveBeenCalledTimes(1)
+  })
+
   it('ignores presses on interactive content', () => {
     const { viewport, state } = createEvents()
     const button = viewport.appendChild(document.createElement('button'))

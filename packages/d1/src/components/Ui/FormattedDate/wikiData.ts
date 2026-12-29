@@ -8,6 +8,7 @@ const propsNames: StorybookProps = [
   { name: 'format', type: 'string', option: ['numeric', '2-digit', 'long', 'short', 'narrow'] },
   { name: 'formatting', type: 'boolean' },
   { name: 'hour24', type: 'boolean' },
+  { name: 'isSkeleton', type: 'boolean' },
   { name: 'language', type: 'string' },
   { name: 'relative', type: 'boolean' },
   { name: 'relativeLimit', type: 'number' },

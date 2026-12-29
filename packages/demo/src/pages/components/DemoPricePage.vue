@@ -37,6 +37,7 @@ const valueOld = ref<number | undefined>(1000)
 const currency = ref<string | undefined>('USD')
 const language = ref('en-US')
 const vertical = ref(false)
+const oldBelow = ref(false)
 const discountHide = ref(false)
 const isSkeleton = ref(false)
 
@@ -73,6 +74,27 @@ const state = computed(() => `value=${value.value}, valueOld=${String(valueOld.v
         </DemoFlex>
       </D1Group>
 
+      <D1Group label="Old price: same line or below (adaptive, container)">
+        <DemoFlex>
+          <DemoBox>
+            <DemoValue label="full" value=""/>
+            <D1Price :value="750" :value-old="1000" currency="USD" language="en-US" data-testid="demo-price-full"/>
+          </DemoBox>
+          <DemoBox>
+            <DemoValue label="oldBelowAlways" value=""/>
+            <D1Price :value="750" :value-old="1000" currency="USD" language="en-US" adaptive="oldBelowAlways" data-testid="demo-price-below"/>
+          </DemoBox>
+          <DemoBox>
+            <DemoValue label="oldBelowSm (screen)" value=""/>
+            <D1Price :value="750" :value-old="1000" currency="USD" language="en-US" adaptive="oldBelowSm" data-testid="demo-price-screen"/>
+          </DemoBox>
+          <DemoBox style="width: 240px; container-type: inline-size">
+            <DemoValue label="oldBelowSm (container 240px)" value=""/>
+            <D1Price :value="750" :value-old="1000" currency="USD" language="en-US" container="oldBelowSm" data-testid="demo-price-container"/>
+          </DemoBox>
+        </DemoFlex>
+      </D1Group>
+
       <D1Group label="Attributes of the current and old price">
         <D1Price
           :value="750.5"
@@ -99,7 +121,7 @@ const state = computed(() => `value=${value.value}, valueOld=${String(valueOld.v
           <DemoBox size="sm" style="width: 110px">
             <D1Price :value="123456789" :value-old="223456789" currency="USD" language="en-US" suffix="per very long period"/>
           </DemoBox>
-          <DemoBox><D1Price :value="750" :value-old="1000" currency="USD" language="en-US" is-skeleton/></DemoBox>
+          <DemoBox><D1Skeleton active><D1Price :value="750" :value-old="1000" currency="USD" language="en-US" is-skeleton/></D1Skeleton></DemoBox>
         </DemoFlex>
       </D1Group>
 
@@ -111,20 +133,24 @@ const state = computed(() => `value=${value.value}, valueOld=${String(valueOld.v
           <D1Button label="USD / VND / none" size="sm" outline @click="currency = currency === 'USD' ? 'VND' : currency === 'VND' ? undefined : 'USD'"/>
           <D1Button label="en-US / ru-RU" size="sm" outline @click="language = language === 'en-US' ? 'ru-RU' : 'en-US'"/>
           <D1Button label="vertical" size="sm" outline @click="vertical = !vertical"/>
+          <D1Button label="old price below" size="sm" outline @click="oldBelow = !oldBelow"/>
           <D1Button label="discount-hide" size="sm" outline @click="discountHide = !discountHide"/>
           <D1Button label="skeleton" size="sm" outline @click="isSkeleton = !isSkeleton"/>
         </DemoFlex>
         <DemoBox>
-          <D1Price
-            :value="value"
-            :value-old="valueOld"
-            :currency="currency"
-            :language="language"
-            :vertical="vertical"
-            :discount-hide="discountHide"
-            :is-skeleton="isSkeleton"
-            data-testid="demo-price-reactive"
-          />
+          <D1Skeleton :active="isSkeleton">
+            <D1Price
+              :value="value"
+              :value-old="valueOld"
+              :currency="currency"
+              :language="language"
+              :vertical="vertical"
+              :adaptive="oldBelow ? 'oldBelowAlways' : 'full'"
+              :discount-hide="discountHide"
+              :is-skeleton="isSkeleton"
+              data-testid="demo-price-reactive"
+            />
+          </D1Skeleton>
         </DemoBox>
         <DemoValue label="State" :value="state"/>
       </D1Group>

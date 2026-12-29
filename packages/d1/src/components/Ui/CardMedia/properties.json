@@ -2,6 +2,9 @@
   "main": "{d.cardMedia}",
   "aspectRatio": "4 / 3",
   "border-radius": "{sys.rounded.lg}",
+  "~inheritRounded": {
+    "border-radius": "inherit"
+  },
   "#badges": {
     "gap": "{sys.spacing.x}",
     "padding": "{sys.spacing.xs}"

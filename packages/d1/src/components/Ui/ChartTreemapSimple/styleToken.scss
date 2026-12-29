@@ -1,0 +1,157 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as ChartTreemapSimple;
+
+@include ui.initDesignBasic('d1.chartTreemapSimple') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include ChartTreemapSimple.mixinChartTreemapSimple;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-chartTreemapSimple-chartHeight: var(--d1-ref-spacing-64);
+    --d1-chartTreemapSimple-compactHeight: var(--d1-ref-spacing-44);
+    --d1-chartTreemapSimple-tileGap: var(--d1-sys-spacing-x);
+    
+    &__tile {
+      padding: var(--d1-sys-spacing-xs);
+      
+      @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.backgroundColor('init');
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      border-radius: var(--d1-sys-rounded-md);
+      @include ui.outlineColor(#{var(--d1-sys-palette-onSurface)});
+    }
+    
+    &__tileLabel {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)});
+    }
+    
+    &__tileValue {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-x)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onPrimary)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-medium)});
+    }
+    
+    &__emptyGrid {
+      border-radius: var(--d1-sys-rounded-md);
+      border-width: var(--d1-ref-spacing-2px);
+      border-style: dashed;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &__emptyLabel {
+      @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &--adaptive {
+      &--compactAlways {
+        --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+      }
+      
+      &--compactSm {
+        @media screen and (max-width: calc(640px - 1px)) {
+          --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+        }
+      }
+      
+      &--compactMd {
+        @media screen and (max-width: calc(768px - 1px)) {
+          --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+        }
+      }
+      
+      &--compactLg {
+        @media screen and (max-width: calc(1024px - 1px)) {
+          --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+        }
+      }
+      
+      &--compactXl {
+        @media screen and (max-width: calc(1280px - 1px)) {
+          --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+        }
+      }
+      
+      &--compact2xl {
+        @media screen and (max-width: calc(1536px - 1px)) {
+          --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+        }
+      }
+    }
+    
+    &--container {
+      &--compactSm {
+        @container (max-width: calc(640px - 1px)) {
+          --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+        }
+      }
+      
+      &--compactMd {
+        @container (max-width: calc(768px - 1px)) {
+          --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+        }
+      }
+      
+      &--compactLg {
+        @container (max-width: calc(1024px - 1px)) {
+          --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+        }
+      }
+      
+      &--compactXl {
+        @container (max-width: calc(1280px - 1px)) {
+          --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+        }
+      }
+      
+      &--compact2xl {
+        @container (max-width: calc(1536px - 1px)) {
+          --d1-chartTreemapSimple-chartHeight: var(--d1-chartTreemapSimple-compactHeight);
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

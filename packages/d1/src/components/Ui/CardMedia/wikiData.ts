@@ -15,6 +15,7 @@ const propsNames: StorybookProps = [
   { name: 'carouselAttrs', type: 'ConstrBind<CarouselProps>' },
   { name: 'image', type: 'string | ConstrBind<ImageProps>' },
   { name: 'imageAttrs', type: 'ConstrBind<ImageProps>' },
+  { name: 'inheritRounded', type: 'boolean' },
   { name: 'isSkeleton', type: 'boolean' }
   // :propsList [!] System label / Системная метка
 ]

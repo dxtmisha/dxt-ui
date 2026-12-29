@@ -1,0 +1,31 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartGaugeSimple` component renders standalone KPI speedometer gauges (`arch`, `semicircle`, `circle`) as well as multi-ring concentric radial bar progress charts with interactive legends, target markers, adaptive compact layouts, empty states, and skeleton loading.
+
+**Key features:**
+
+- **Three Sweep Shapes:** `arch` (260° speedometer), `semicircle` (180° half-arc), and `circle` (360° radial ring)
+- **Single KPI & Multi-Ring Modes:** Pass scalar `value` + `target` for a KPI gauge, or `data` array for concentric radial bars
+- **Adaptive, Accessible & Skeleton Ready:** Container/media compact mode, keyboard selection (`@select`), `#center`/`#legend`/`#empty` slots, and `isSkeleton`
+
+**Common use cases:**
+
+- System health, SLA, or quota utilization speedometers
+- Concentric multi-goal radial progress rings
+
+<Source
+    code={`
+<template>
+  <ChartGaugeSimple
+    :value="76"
+    :target="85"
+    label="CPU Load"
+    unit="%"
+    shape="arch"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartGaugeSimple delivers crisp single-KPI gauges and concentric radial progress bars without requiring a full Cartesian Chart wrapper.

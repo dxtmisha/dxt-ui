@@ -44,7 +44,7 @@ export const wikiDescriptionsChartSeriesScatter: StorybookComponentsDescriptionI
   play: `
 const component = canvasElement.querySelector<HTMLElement>('.design-component')
 await expect(component).toBeInTheDocument()
-await expect(component).toHaveAttribute('role', 'group')
+await expect(component).toHaveAttribute('aria-hidden', 'true')
 await expect(component?.querySelectorAll('.design-component__point').length).toBe(3)
   `,
   stories: [

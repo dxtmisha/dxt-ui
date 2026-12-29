@@ -8,6 +8,7 @@ import {
 } from '@dxtmisha/functional'
 import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
 
+import { TextInclude } from '../../classes/TextInclude'
 import { FormattedNumberInclude } from '../FormattedNumber'
 import { SkeletonInclude } from '../Skeleton'
 
@@ -19,6 +20,7 @@ import type { PriceComponents, PriceEmits, PriceSlots } from './types'
 export type PriceConstructors = {
   /** Skeleton constructor / Конструктор скелетона */
   skeleton: typeof SkeletonInclude
+  text: typeof TextInclude
   /** Current price constructor / Конструктор текущей цены */
   value: typeof FormattedNumberInclude
   /** Old price constructor / Конструктор старой цены */
@@ -48,6 +50,10 @@ export class Price extends DesignLogicAbstract<
         this.naming,
         ['classText']
       ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
     },
     value: {
       item: FormattedNumberInclude,
@@ -95,6 +101,10 @@ export class Price extends DesignLogicAbstract<
    * Скидка в целых процентах, вычисленная по старой и текущей цене.
    * @returns percent or undefined when there is no discount / проценты или undefined, если скидки нет
    */
+  getOldLabel(): string | undefined {
+    return this.i('text').priceOld
+  }
+
   getDiscount(): number | undefined {
     const value = toNumberOrUndefined(this.props.value)
     const valueOld = toNumberOrUndefined(this.props.valueOld)

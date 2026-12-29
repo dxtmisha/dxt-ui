@@ -2,7 +2,7 @@
 
 @mixin mixinGalleryThumbnails {
   position: relative;
-  display: flex;
+  @include ui.flex;
   gap: ui.v('??gap', 8px);
   max-width: 100%;
   min-width: 0;
@@ -27,23 +27,27 @@
     min-height: 24px;
     padding: 0;
     overflow: hidden;
-    border: 2px solid transparent;
+    border: none;
     background-color: transparent;
     color: inherit;
     cursor: pointer;
-    opacity: 0.6;
-    transition: opacity 0.2s, border-color 0.2s;
+    transition-property: opacity;
 
-    &:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: -4px;
-
-      @include ui.forcedColorsFocus;
+    // Geometry of the selection indicator, its look is set by the design
+    &::after {
+      content: '';
+      @include ui.absolute;
+      border-radius: inherit;
+      pointer-events: none;
     }
 
     &[aria-current='true'] {
-      border-color: currentColor;
-      opacity: 1;
+      @include ui.forcedColorsSelected;
+    }
+
+    // Last, so that focus on the selected item stays visible
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
     }
   }
 

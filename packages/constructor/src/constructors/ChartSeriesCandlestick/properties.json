@@ -1,0 +1,14 @@
+{
+  "maxSize": { "_type": "var" },
+  "borderRadius": { "_type": "var" },
+  "wickWidth": { "_type": "var" },
+  "#svg": {},
+  "#item": {},
+  "#wick": {},
+  "#body": {},
+  "~candleStyle": {
+    "filled": {},
+    "hollow": {},
+    "_default": "filled"
+  }
+}

@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `ChartRadarSimple` component renders standalone polar spider/radar charts comparing one or more multi-dimensional series across radial axes with polygon or circular web grids, interactive series highlighting, adaptive compact sizing, empty state, and skeleton loading.
+
+**Key features:**
+
+- **Polygon & Circular Web Grids:** Configurable concentric `levels` and `gridShape` (`polygon` or `circle`)
+- **Multi-Series Comparison:** Translucent area fills (`tinted`, `soft`, `none`), stroke outlines, optional vertex markers, and interactive legend
+- **Adaptive & Accessible:** Keyboard navigation, `@select` emit, custom `#legend`/`#empty` slots, and `isSkeleton`
+
+**Common use cases:**
+
+- Skill, capability, or performance profile comparisons
+- Product feature benchmarking across multiple dimensions
+
+<Source
+    code={`
+<template>
+  <ChartRadarSimple
+    :axes="[{ label: 'Speed' }, { label: 'Quality' }, { label: 'UX' }, { label: 'Security' }, { label: 'Scale' }]"
+    :data="[{ name: 'current', label: 'Current', values: [80, 90, 75, 85, 70] }]"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> ChartRadarSimple makes multi-metric profile comparison immediately readable on polar axes.

@@ -171,4 +171,44 @@ describe('ChartScale', () => {
 
     scope.stop()
   })
+
+  it('expands bounds to include series data exceeding partial gridLines so bars never overflow', () => {
+    const scope = effectScope()
+    const seriesList = reactive<ChartSeriesList>([
+      {
+        name: 'monthly',
+        data: [
+          { x: 1, y: -6566 },
+          { x: 4, y: 5464 },
+          { x: 12, y: 14565 }
+        ]
+      }
+    ])
+    const props = reactive<ChartScalePropsInclude>({
+      tickCountX: 0,
+      tickCountY: 4,
+      gridLines: [
+        { name: 'm1', x: 1 },
+        { name: 'm4', x: 4 },
+        { name: 'y0', y: 0 }
+      ]
+    })
+
+    scope.run(() => {
+      const scale = new ChartScale(() => props, {
+        getSeriesList: () => seriesList
+      })
+
+      expect(scale.minX.value).toBeLessThanOrEqual(1)
+      expect(scale.maxX.value).toBeGreaterThanOrEqual(12)
+      expect(scale.minY.value).toBeLessThanOrEqual(-6566)
+      expect(scale.maxY.value).toBeGreaterThanOrEqual(14565)
+
+      const lastPoint = scale.toCoordinateItem({ x: 12, y: 14565 })
+      expect(lastPoint.percentNumberX).toBeLessThanOrEqual(100)
+      expect(lastPoint.percentNumberY).toBeGreaterThanOrEqual(0)
+    })
+
+    scope.stop()
+  })
 })

@@ -10,7 +10,7 @@
 
     width: 100%;
     height: 100%;
-    overflow: visible;
+    overflow: hidden;
     @include ui.scale(#{ui.isDir()} 1);
   }
 
@@ -52,18 +52,12 @@
   }
 
   &__empty {
-    &Base {
-      x: 8%;
-      y: 92%;
-      width: 84%;
-      height: 8%;
-    }
+    stroke-width: 1.5px;
+    stroke-dasharray: ui.v('??dashArray', 6 4);
+    vector-effect: non-scaling-stroke;
 
-    &Fade {
-      x: 8%;
-      y: 68%;
-      width: 84%;
-      height: 32%;
+    @include ui.mediaForcedColors {
+      stroke: GrayText;
     }
   }
 

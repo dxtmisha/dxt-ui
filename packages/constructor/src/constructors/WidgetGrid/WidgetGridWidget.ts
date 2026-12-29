@@ -58,6 +58,7 @@ export class WidgetGridWidget {
       class: {
         [`${name}--picked`]: edit.picked.value?.value === item.value,
         [`${name}--dragging`]: Boolean(drag),
+        [`${name}--noDrag`]: isEditable && Boolean(item.noMove || this.props.dragHandle),
         [`${name}--static`]: edit.isEditable() && Boolean(item.static)
       },
       style: drag ? this.toDragStyle(drag.style) : undefined,

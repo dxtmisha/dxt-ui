@@ -16,8 +16,14 @@ import { D1ChartGrid } from '../ChartGrid'
 import { D1ChartLegend } from '../ChartLegend'
 import { D1ChartReferenceLine } from '../ChartReferenceLine'
 import { D1ChartSeriesBar } from '../ChartSeriesBar'
+import { D1ChartSeriesBoxplot } from '../ChartSeriesBoxplot'
+import { D1ChartSeriesCandlestick } from '../ChartSeriesCandlestick'
+import { D1ChartSeriesHeatmap } from '../ChartSeriesHeatmap'
 import { D1ChartSeriesLine } from '../ChartSeriesLine'
+import { D1ChartSeriesLollipop } from '../ChartSeriesLollipop'
+import { D1ChartSeriesRange } from '../ChartSeriesRange'
 import { D1ChartSeriesScatter } from '../ChartSeriesScatter'
+import { D1ChartSeriesWaterfall } from '../ChartSeriesWaterfall'
 import { D1ChartTooltip } from '../ChartTooltip'
 
 import { defaults, type ChartProps, propsValues } from './props'
@@ -59,8 +65,14 @@ const design = new ChartDesign(
       chartLegend: D1ChartLegend,
       chartReferenceLine: D1ChartReferenceLine,
       chartSeriesBar: D1ChartSeriesBar,
+      chartSeriesBoxplot: D1ChartSeriesBoxplot,
+      chartSeriesCandlestick: D1ChartSeriesCandlestick,
+      chartSeriesHeatmap: D1ChartSeriesHeatmap,
       chartSeriesLine: D1ChartSeriesLine,
+      chartSeriesLollipop: D1ChartSeriesLollipop,
+      chartSeriesRange: D1ChartSeriesRange,
       chartSeriesScatter: D1ChartSeriesScatter,
+      chartSeriesWaterfall: D1ChartSeriesWaterfall,
       chartTooltip: D1ChartTooltip
     }
   }

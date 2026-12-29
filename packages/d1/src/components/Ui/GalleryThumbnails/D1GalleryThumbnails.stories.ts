@@ -54,12 +54,12 @@ export const GalleryThumbnailsVModel: Story = {
     components: { D1GalleryThumbnails },
     setup() {
       const list = [
-        { image: image1, alt: 'First' },
-        { image: image2, alt: 'Second' },
-        { image: phone1, alt: 'Third' }
-      ]
-      const selected = ref(1)
-      return { list, selected }
+              { image: image1, alt: 'First' },
+              { image: image2, alt: 'Second' },
+              { image: phone1, alt: 'Third' }
+            ]
+            const selected = ref(1)
+            return { list, selected }
     },
     template: `
         
@@ -91,11 +91,11 @@ export const GalleryThumbnailsKeyboard: Story = {
     components: { D1GalleryThumbnails },
     setup() {
       const list = [
-        { image: image1, alt: 'First' },
-        { image: image2, alt: 'Second' },
-        { image: phone1, alt: 'Third' }
-      ]
-      return { list }
+              { image: image1, alt: 'First' },
+              { image: image2, alt: 'Second' },
+              { image: phone1, alt: 'Third' }
+            ]
+            return { list }
     },
     template: `
         
@@ -126,15 +126,15 @@ export const GalleryThumbnailsEventChange: Story = {
     components: { D1GalleryThumbnails },
     setup() {
       const list = [
-        { image: image1, alt: 'First' },
-        { image: image2, alt: 'Second' },
-        { image: phone1, alt: 'Third' }
-      ]
-      const message = ref('No event')
-      const onChange = (selected: number, item?: GalleryThumbnailsItem) => {
-        message.value = selected + ' ' + item?.alt
-      }
-      return { list, message, onChange }
+              { image: image1, alt: 'First' },
+              { image: image2, alt: 'Second' },
+              { image: phone1, alt: 'Third' }
+            ]
+            const message = ref('No event')
+            const onChange = (selected: number, item?: GalleryThumbnailsItem) => {
+              message.value = selected + ' ' + item?.alt
+            }
+            return { list, message, onChange }
     },
     template: `
         
@@ -157,13 +157,13 @@ export const GalleryThumbnailsExposeApi: Story = {
     components: { D1GalleryThumbnails },
     setup() {
       const list = [
-        { image: image1, alt: 'First' },
-        { image: image2, alt: 'Second' },
-        { image: phone1, alt: 'Third' }
-      ]
-      const element = ref<GalleryThumbnailsExpose>()
-      const state = ref('')
-      return { list, element, state }
+              { image: image1, alt: 'First' },
+              { image: image2, alt: 'Second' },
+              { image: phone1, alt: 'Third' }
+            ]
+            const element = ref<GalleryThumbnailsExpose>()
+            const state = ref('')
+            return { list, element, state }
     },
     template: `
         
@@ -191,11 +191,11 @@ export const GalleryThumbnailsSlots: Story = {
     components: { D1GalleryThumbnails },
     setup() {
       const list = [
-        { image: image1, alt: 'First' },
-        { image: image2, alt: 'Second' },
-        { image: phone1, alt: 'Third' }
-      ]
-      return { list }
+              { image: image1, alt: 'First' },
+              { image: image2, alt: 'Second' },
+              { image: phone1, alt: 'Third' }
+            ]
+            return { list }
     },
     template: `
         
@@ -220,8 +220,8 @@ export const GalleryThumbnailsTestProps: Story = {
     components: { D1GalleryThumbnails },
     setup() {
       const plain = [{ image: image1 }, { image: image2 }]
-      const small = [{ image: image1, thumbnail: phone1, alt: 'First', key: 'first' }]
-      return { plain, small }
+            const small = [{ image: image1, thumbnail: phone1, alt: 'First', key: 'first' }]
+            return { plain, small }
     },
     template: `
         

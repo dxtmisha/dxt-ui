@@ -1,6 +1,7 @@
 export * from './CardMedia'
 export * from './CardMediaAutoplayOnHover'
 export * from './CardMediaDesign'
+export * from './CardMediaImage'
 export * from './CardMediaInclude'
 export * from './props'
 export * from './types'

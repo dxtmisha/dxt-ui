@@ -27,6 +27,7 @@
   "#gradient": {},
   "#gradientStopStart": {},
   "#gradientStopEnd": {},
+  "#track": {},
   "#item": {},
   "#connectors": {},
   "#connector": {},
@@ -43,5 +44,6 @@
   },
   "~showConnectors": {},
   "~overlaid": {},
-  "~floating": {}
+  "~floating": {},
+  "~showTrack": {}
 }

@@ -17,19 +17,15 @@
     "&--palette": {
       "gradientStartOpacity": "1",
       "gradientEndOpacity": "1"
-    },
-    "&--empty": {
-      "gradientStartOpacity": "{sys.opacity.border}",
-      "gradientEndOpacity": "0"
     }
   },
   "#path": {
     "palette-stroke": "{sys.palette.primary}",
     "stroke-opacity": "{sys.opacity.primary.high}"
   },
-  "#emptyBase": {
-    "palette-fill": "{sys.palette.primary}",
-    "fill-opacity": "{sys.opacity.scrim}"
+  "#empty": {
+    "stroke": "{sys.palette.outline}",
+    "stroke-opacity": "{sys.opacity.border}"
   },
   "#point": {
     "palette-stroke": "{sys.palette.primary}",

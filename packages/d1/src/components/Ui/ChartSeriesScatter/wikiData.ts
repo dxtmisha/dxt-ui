@@ -28,6 +28,7 @@ const propsNames: StorybookProps = [
   { name: 'pointStyle', type: 'string', option: ['filled', 'tinted', 'outlined'] },
   { name: 'resolution', type: 'number' },
   { name: 'shape', type: 'string', option: ['circle', 'square', 'diamond', 'triangle'] },
+  { name: 'showTrendLine', type: 'boolean' },
   { name: 'stackedX', type: 'boolean' },
   { name: 'stackedY', type: 'boolean' },
   { name: 'tickCountX', type: 'number' },

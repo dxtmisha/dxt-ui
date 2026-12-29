@@ -69,6 +69,6 @@ describe('ChartSeriesLineDesign', () => {
 
     props.data = []
     await nextTick()
-    expect(host.querySelector('linearGradient')?.classList.contains('d1-chartSeriesLine__gradient--empty')).toBe(true)
+    expect(host.querySelector('line.d1-chartSeriesLine__empty')).not.toBeNull()
   })
 })

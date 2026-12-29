@@ -11,6 +11,7 @@ import { ImageInclude } from '../Image'
 import { SkeletonInclude } from '../Skeleton'
 import { CardMediaAutoplayOnHover } from './CardMediaAutoplayOnHover'
 import { CardMediaBadges } from './CardMediaBadges'
+import { CardMediaImage } from './CardMediaImage'
 
 import type { CardMediaSlotData } from './basicTypes'
 import type { CardMediaProps } from './props'
@@ -77,10 +78,13 @@ export class CardMedia extends DesignLogicAbstract<
       parameters: () => [
         () => ({
           ...this.props,
-          carouselAttrs: this.callInstance(
-            'autoplayOnHover',
-            item => item.carouselAttrs,
-            this.props.carouselAttrs
+          carouselAttrs: CardMediaImage.getCarouselAttrs(
+            { tagImg: true },
+            this.callInstance(
+              'autoplayOnHover',
+              item => item.carouselAttrs,
+              this.props.carouselAttrs
+            )
           )
         }),
         this.naming,
@@ -91,7 +95,11 @@ export class CardMedia extends DesignLogicAbstract<
       item: ImageInclude,
       canCreate: () => ImageInclude.is(this.props),
       parameters: () => [
-        this.props,
+        () => ({
+          ...this.props,
+          // A real image tag is indexed by search engines and read by screen readers
+          imageAttrs: CardMediaImage.getAttrs({ tagImg: true }, this.props.image, this.props.imageAttrs)
+        }),
         this.naming,
         this.components,
         this.emits

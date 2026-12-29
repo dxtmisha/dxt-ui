@@ -5,6 +5,7 @@ import type { FieldMessagePropsBasic } from '../FieldMessage'
 import type { FieldCounterPropsBasic } from '../FieldCounter'
 import type { ProgressPropsBasic } from '../Progress'
 import type { MenuPropsBasic, MenuPropsInclude } from '../Menu'
+import type { SelectValuePropsBasic, SelectValuePropsInclude } from '../SelectValue'
 
 import type { FieldSelectProps } from '../../types/fieldTypes'
 
@@ -20,10 +21,12 @@ export type SelectPropsBasic<
   FieldMessage extends FieldMessagePropsBasic = FieldMessagePropsBasic,
   FieldCounter extends FieldCounterPropsBasic = FieldCounterPropsBasic,
   Progress extends ProgressPropsBasic = ProgressPropsBasic,
-  Menu extends MenuPropsBasic = MenuPropsBasic
+  Menu extends MenuPropsBasic = MenuPropsBasic,
+  SelectValue extends SelectValuePropsBasic = SelectValuePropsBasic
 > = FieldPropsInclude<Icon, Field, FieldLabel, FieldMessage, FieldCounter, Progress>
   & FieldSelectProps
   & MenuPropsInclude<Menu>
+  & SelectValuePropsInclude<SelectValue>
   & {
     // Value
     /** Whether the value is editable/ Редактируемое ли значение */

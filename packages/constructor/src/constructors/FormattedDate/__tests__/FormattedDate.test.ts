@@ -77,4 +77,9 @@ describe('FormattedDate', () => {
 
     expect(time().textContent).toBe('06 Feb 2026')
   })
+
+  it('adds the skeleton class only in the skeleton state', async () => {
+    expect((await create({ value: '2026-01-05' })).className).not.toContain('skeleton')
+    expect((await create({ value: '2026-01-05', isSkeleton: true })).className).toContain('skeleton')
+  })
 })

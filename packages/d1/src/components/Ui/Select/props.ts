@@ -7,6 +7,7 @@ import type { FieldMessageProps } from '../FieldMessage'
 import type { FieldCounterProps } from '../FieldCounter'
 import type { ProgressProps } from '../Progress'
 import type { MenuProps } from '../Menu'
+import type { SelectValueProps } from '../SelectValue'
 
 export const propsValues = {
   // :values [!] System label / Системная метка
@@ -28,7 +29,8 @@ export type SelectProps = SelectPropsBasic<
   FieldMessageProps,
   FieldCounterProps,
   ProgressProps,
-  MenuProps
+  MenuProps,
+  SelectValueProps
 > & PropsToken
 
 /**

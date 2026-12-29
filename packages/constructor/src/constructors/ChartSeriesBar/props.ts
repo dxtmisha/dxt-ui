@@ -12,6 +12,7 @@ type ChartSeriesBarPropsToken = {
   showConnectors?: boolean
   overlaid?: boolean
   floating?: boolean
+  showTrack?: boolean
   // :type [!] System label / Системная метка
 }
 

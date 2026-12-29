@@ -2,11 +2,14 @@ import type { ConstrBind, NumberOrString } from '@dxtmisha/functional'
 
 import type { FormattedNumberPropsBasic, FormattedNumberPropsInclude } from '../FormattedNumber'
 import type { SkeletonPropsInclude } from '../Skeleton'
+import type { TextPriceOldPropsInclude } from '../../types/textTypes'
 
 /** Price design token properties / Свойства дизайн-токенов Price */
 type PricePropsToken = {
   // :type [!] System label / Системная метка
   vertical?: boolean
+  adaptive?: 'full' | 'oldBelowAlways'
+  container?: boolean
   // :type [!] System label / Системная метка
 }
 
@@ -15,6 +18,7 @@ export type PricePropsBasic<
   FormattedNumber extends FormattedNumberPropsBasic = FormattedNumberPropsBasic
 > = FormattedNumberPropsInclude<FormattedNumber>
   & SkeletonPropsInclude
+  & TextPriceOldPropsInclude
   & {
     // Value
     /** Current price / Текущая цена */
@@ -56,6 +60,7 @@ export type PriceProps = PricePropsBasic & PricePropsToken
 export const defaultsPrice = {
   ...{
     // :default [!] System label / Системная метка
+    adaptive: 'full'
     // :default [!] System label / Системная метка
   }
 }

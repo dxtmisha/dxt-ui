@@ -1,0 +1,48 @@
+{
+  "main": "{d.chartSeriesBoxplot}",
+  "maxSize": "{ref.spacing.8}",
+  "borderRadius": "{sys.rounded.sm}",
+  "strokeWidth": "1.5",
+  "#whisker": {
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}"
+  },
+  "#cap": {
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}"
+  },
+  "#median": {
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "1"
+  },
+  "#box": {
+    "palette-fill": "{sys.palette.primary}",
+    "fill-opacity": "{sys.opacity.overlay}",
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}"
+  },
+  "#outlier": {
+    "fill": "{sys.palette.surface}",
+    "fill-opacity": "1",
+    "palette-stroke": "{sys.palette.primary}",
+    "stroke-opacity": "{sys.opacity.primary.high}"
+  },
+  "~boxStyle": {
+    "~filled": {
+      "#box": {
+        "fill-opacity": "{sys.opacity.primary.high}"
+      },
+      "#median": {
+        "stroke": "{sys.palette.surface}",
+        "stroke-opacity": "1"
+      }
+    },
+    "~outlined": {
+      "#box": {
+        "fill": "{sys.palette.surface}",
+        "fill-opacity": "1"
+      }
+    }
+  },
+  "@@palette": "{palette}"
+}

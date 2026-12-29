@@ -1,0 +1,43 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as ChartPieSimple from './D1ChartPieSimple.stories'
+import {ChartPieSimpleWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={ChartPieSimple}/>
+<StorybookMain
+    name={ChartPieSimpleWikiStorybook.getName()}
+    description={ChartPieSimpleWikiStorybook.getDescription()}
+    story={ChartPieSimple.ChartPieSimple}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'ChartPieSimple'} type={'chartPieSimple'}/>
+
+<StorybookDescriptions componentName={'ChartPieSimple'} type={'pieAndDonut'}/>
+<Canvas of={ChartPieSimple.ChartPieSimpleModes}/>
+
+<StorybookDescriptions componentName={'ChartPieSimple'} type={'emptyAndSkeleton'}/>
+<Canvas of={ChartPieSimple.ChartPieSimpleEmptyAndSkeleton}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'ChartPieSimple'} type={'event.select'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

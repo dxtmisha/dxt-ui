@@ -78,5 +78,19 @@ describe('ChartSeriesBar (Integration)', () => {
     await nextTick()
     expect(host.querySelector('linearGradient')).toBeNull()
     expect(host.querySelector('rect.d1-chartSeriesBar__item')?.getAttribute('fill')).toBeNull()
+
+    props.showTrack = true
+    props.data = [
+      { x: 1, y: 20, palette: 'emerald' },
+      { x: 2, y: null },
+      { x: 3, y: 80, palette: 'rose' }
+    ]
+    await nextTick()
+
+    const bars = host.querySelectorAll('rect.d1-chartSeriesBar__item')
+    expect(bars).toHaveLength(2)
+    expect(host.querySelectorAll('rect.d1-chartSeriesBar__track')).toHaveLength(2)
+    expect(bars[0].classList.contains('d1-palette--emerald')).toBe(true)
+    expect(bars[1].classList.contains('d1-palette--rose')).toBe(true)
   })
 })

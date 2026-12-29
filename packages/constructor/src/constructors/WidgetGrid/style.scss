@@ -107,6 +107,12 @@
     }
   }
 
+  // The widget cannot be taken by its body: it is not movable, or only its handle starts dragging
+  // Виджет нельзя взять за тело: он не перемещается или перетаскивание начинает только его ручка
+  #{$root}__body > #{$root}__widget--noDrag {
+    cursor: default;
+  }
+
   &--dragging {
     cursor: grabbing;
 

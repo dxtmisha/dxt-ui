@@ -26,10 +26,12 @@ export class GalleryZoom {
    *
    * Конструктор для GalleryZoom.
    * @param props component properties / свойства компонента
+   * @param isFile checks whether the selected item is a file / проверяет, является ли выбранный элемент файлом
    * @param emits component event emitter / функция отправки событий компонента
    */
   constructor(
     protected readonly props: Readonly<GalleryProps>,
+    protected readonly isFile: () => boolean,
     protected readonly emits?: ConstrEmit<GalleryEmits>
   ) {}
 
@@ -65,11 +67,17 @@ export class GalleryZoom {
 
   /**
    * Returns the maximum scale. `imageZoomAttrs.maxZoom` wins over `maxZoom`, as it does for the image itself.
+   * A file is not scaled, and nothing is scaled when zooming is turned off.
    *
    * Возвращает максимальный масштаб. `imageZoomAttrs.maxZoom` важнее `maxZoom`, как и для самого изображения.
+   * Файл не масштабируется, а при отключённом масштабировании не масштабируется ничего.
    * @returns maximum scale / максимальный масштаб
    */
   getMax(): number {
+    if (this.isFile() || this.props.showZoomControls === false) {
+      return 1
+    }
+
     return Math.max(1, toNumber(this.props.imageZoomAttrs?.maxZoom ?? this.props.maxZoom ?? 4))
   }
 
