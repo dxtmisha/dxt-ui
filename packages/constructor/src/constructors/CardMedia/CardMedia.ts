@@ -55,7 +55,7 @@ export class CardMedia extends DesignLogicAbstract<
         this.props,
         this.naming,
         this.components,
-        undefined,
+        () => this.props.actionsInert ? { inert: true } : {},
         undefined,
         this.emits
       ]

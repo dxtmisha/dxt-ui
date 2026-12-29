@@ -2,20 +2,25 @@ import {
   type ConstrClassObject,
   type ConstrItems,
   DesignLogicAbstract,
+  Geo,
   GeoIntl,
   GeoRef,
   isFilled,
-  isNull
+  isNull,
+  isString
 } from '@dxtmisha/functional'
 import { toDate } from '@dxtmisha/functional-basic'
 
 import { SkeletonInclude } from '../Skeleton'
+import { FormattedDateClock } from './FormattedDateClock'
 
 import type { FormattedDateProps } from './props'
 import type { FormattedDateComponents, FormattedDateEmits, FormattedDateSlots } from './types'
 
 /** FormattedDate dependency constructors type / Тип конструкторов зависимостей FormattedDate */
 export type FormattedDateConstructors = {
+  /** Clock of the relative time / Часы относительного времени */
+  clock: typeof FormattedDateClock
   /** Skeleton constructor / Конструктор скелетона */
   skeleton: typeof SkeletonInclude
 }
@@ -37,6 +42,10 @@ export class FormattedDate extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<FormattedDateConstructors> = {
+    clock: {
+      item: FormattedDateClock,
+      parameters: () => [this.props, () => this.getDate()]
+    },
     skeleton: {
       item: SkeletonInclude,
       canCreate: () => SkeletonInclude.is(this.props),
@@ -45,6 +54,13 @@ export class FormattedDate extends DesignLogicAbstract<
         this.naming,
         ['classText']
       ]
+    }
+  }
+
+  /** State classes of the root element / Классы состояний корневого элемента */
+  get classes(): ConstrClassObject {
+    return {
+      ...this.callInstance('skeleton', item => item.classes, {})
     }
   }
 
@@ -61,16 +77,22 @@ export class FormattedDate extends DesignLogicAbstract<
       return undefined
     }
 
+    // Until mounted the markup has to be the same on the server and on the client,
+    // whose time zones may differ: a moment is written in UTC, a time without a zone as it is
+    const isUtc = !this.isMounted.value && this.isMoment()
     const pad = (value: number) => String(value).padStart(2, '0')
-    const year = String(date.getFullYear()).padStart(4, '0')
-    const month = pad(date.getMonth() + 1)
-    const day = pad(date.getDate())
-    const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`
+    const year = String(isUtc ? date.getUTCFullYear() : date.getFullYear()).padStart(4, '0')
+    const month = pad((isUtc ? date.getUTCMonth() : date.getMonth()) + 1)
+    const day = pad(isUtc ? date.getUTCDate() : date.getDate())
+    const time = `${pad(isUtc ? date.getUTCHours() : date.getHours())}:${pad(isUtc ? date.getUTCMinutes() : date.getMinutes())}`
+    const seconds = pad(isUtc ? date.getUTCSeconds() : date.getSeconds())
 
     switch (this.props.type) {
       case 'full':
       case 'datetime':
-        return date.toISOString()
+        return this.isMounted.value || isUtc
+          ? date.toISOString()
+          : `${year}-${month}-${day}T${time}:${seconds}`
       case 'year':
         return year
       case 'month':
@@ -79,18 +101,11 @@ export class FormattedDate extends DesignLogicAbstract<
       case 'day-month':
         return `${month}-${day}`
       case 'time':
-        return `${time}:${pad(date.getSeconds())}`
+        return `${time}:${seconds}`
       case 'hour-minute':
         return time
       default:
         return `${year}-${month}-${day}`
-    }
-  }
-
-  /** State classes of the root element / Классы состояний корневого элемента */
-  get classes(): ConstrClassObject {
-    return {
-      ...this.callInstance('skeleton', item => item.classes, {})
     }
   }
 
@@ -128,11 +143,31 @@ export class FormattedDate extends DesignLogicAbstract<
       return intl.date(date, type, format, hour24)
     }
 
+    // Reading the tick redraws the text when the clock moves
+    void this.i('clock').tick.value
+
     if (relativeLimit === undefined) {
       return intl.relative(date)
     }
 
     return intl.relativeLimit(date, relativeLimit, undefined, undefined, format, type, hour24)
+  }
+
+  /**
+   * Whether the value is a moment in time: a Date, a timestamp or a string with a time zone,
+   * and any string when the time zone is set in Geo.
+   *
+   * Является ли значение моментом времени: Date, отметка времени или строка с часовым поясом,
+   * а при заданном в Geo поясе любая строка.
+   * @returns true for a moment / true для момента времени
+   */
+  protected isMoment(): boolean {
+    const value = this.props.value
+
+    // A time zone set in Geo also fixes the moment of a string without a zone
+    return !isString(value)
+      || /(?:Z|[-+]\d{2}:?\d{2})$/i.test(value.trim())
+      || isFilled(Geo.getTimezoneFormat(true))
   }
 
   /**

@@ -7,6 +7,7 @@ const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'actionsAttrs', type: 'ConstrBind<ActionsProps>' },
   { name: 'actionsHide', type: 'boolean' },
+  { name: 'actionsInert', type: 'boolean' },
   { name: 'actionsList', type: 'ConstrBind<ButtonProps>[]' },
   { name: 'actionsSecondary', type: 'ConstrBind<ButtonProps>[]' },
   { name: 'autoplayOnHover', type: 'number | boolean' },
@@ -24,6 +25,7 @@ const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
   { name: 'actions', description: `Replaces the action buttons / Заменяет кнопки действий`, properties: [{ name: 'props', type: '(CardMediaSlotData) | undefined' }] },
   { name: 'badges', description: `Replaces the badges / Заменяет бейджи`, properties: [{ name: 'props', type: '(CardMediaSlotData) | undefined' }] },
+  { name: 'bottomActions', description: `Buttons in the bottom corner / Кнопки в нижнем углу`, properties: [{ name: 'props', type: '(CardMediaSlotData) | undefined' }] },
   { name: 'default', description: `Replaces the image or carousel / Заменяет изображение или карусель`, properties: [{ name: 'props', type: '(CardMediaSlotData) | undefined' }] },
   { name: 'overlay', description: `Content over the bottom of the media / Содержимое поверх нижней части медиа`, properties: [{ name: 'props', type: '(CardMediaSlotData) | undefined' }] }
   // :slotsList [!] System label / Системная метка

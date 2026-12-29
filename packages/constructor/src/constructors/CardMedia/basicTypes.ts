@@ -54,6 +54,8 @@ export type CardMediaPropsInclude<
   badgesDirection?: CardMediaBadgesDirection
   /** Buttons over the media / Кнопки поверх медиа */
   mediaActionsList?: CardMedia['actionsList']
+  /** Makes the buttons over the media inert / Делает кнопки поверх медиа неактивными (`inert`) */
+  actionsInert?: CardMedia['actionsInert']
   /** Additional attributes for CardMedia / Дополнительные атрибуты для CardMedia */
   cardMediaAttrs?: ConstrBind<CardMedia>
 }

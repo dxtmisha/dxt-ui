@@ -28,6 +28,9 @@ export type CardMediaPropsBasic<
 
     /** Plays the carousel while hovered, a number sets the interval in ms / Проигрывает карусель при наведении, число задаёт интервал в мс */
     autoplayOnHover?: boolean | number
+
+    /** Makes the buttons over the media inert / Делает кнопки поверх медиа неактивными (`inert`) */
+    actionsInert?: boolean
   }
 
 /**

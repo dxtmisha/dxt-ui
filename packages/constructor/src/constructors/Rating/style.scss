@@ -13,4 +13,9 @@
   &__item {
     display: inline-flex;
   }
+
+  // The filled side of a half star is where the row starts
+  &--half:dir(rtl) > * {
+    transform: scaleX(-1);
+  }
 }

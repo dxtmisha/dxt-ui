@@ -25,7 +25,7 @@ const offsets = [
 ]
 
 const inputs: { label: string, value?: NumberOrStringOrDate }[] = [
-  { label: 'Date object', value: new Date(2026, 0, 5, 15, 7) },
+  { label: 'Date object', value: new Date(Date.UTC(2026, 0, 5, 8, 7)) },
   { label: 'timestamp', value: 1767600000000 },
   { label: 'timestamp 0', value: 0 },
   { label: 'ISO with time', value: fixed },

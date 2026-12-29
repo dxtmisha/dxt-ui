@@ -63,6 +63,9 @@
   "~unavailable": {
     "& > .??__media > * > *": {
       "opacity": "{ref.opacity.48}"
+    },
+    "#actions": {
+      "opacity": "{ref.opacity.48}"
     }
   }
 }

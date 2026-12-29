@@ -63,5 +63,6 @@ export type CardMediaClasses = {
   actions: string
   bottomActions: string
   overlay: string
+  bottom: string
   // :classes [!] System label / Системная метка
 }

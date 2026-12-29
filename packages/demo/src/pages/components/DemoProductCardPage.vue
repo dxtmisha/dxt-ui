@@ -11,7 +11,7 @@ const portrait = toDemoPicture(3)
 const slides = toDemoGallery(3).map(item => ({ value: item.key, image: item.image }))
 const buy = [{ label: 'Buy', value: 'buy' }]
 const two = [{ label: 'Buy', value: 'buy' }, { label: 'Compare', value: 'compare', outline: true }]
-const like = [{ icon: 'favorite', value: 'favorite', secondary: true }]
+const like = [{ icon: 'favorite', value: 'favorite', secondary: true, ariaLabel: 'Favorite' }]
 
 const full = {
   image,
@@ -39,6 +39,7 @@ const log = (event: string): void => {
 const horizontal = ref(false)
 const stretched = ref(false)
 const unavailable = ref(false)
+const hideParts = ref(false)
 const cart = ref(0)
 const isSkeleton = ref(false)
 
@@ -161,7 +162,7 @@ const state = computed(() => `horizontal=${horizontal.value}, stretched=${stretc
 
       <D1Group label="autoplay-on-hover: hover anywhere on the card, also with a stretched link">
         <div class="demo-product-card-page__card" data-testid="demo-card-autoplay">
-          <D1ProductCard v-bind="full" :image="undefined" :carousel-attrs="{ list: slides }" autoplay-on-hover stretched href="#autoplay"/>
+          <D1ProductCard v-bind="full" label="Wireless headphones, autoplay" :image="undefined" :carousel-attrs="{ list: slides }" autoplay-on-hover stretched href="#autoplay"/>
         </div>
       </D1Group>
 
@@ -177,7 +178,7 @@ const state = computed(() => `horizontal=${horizontal.value}, stretched=${stretc
               @mediaActions="(_: Event, options?: { value?: string }) => log(`mediaActions ${options?.value}`)"
             />
           </div>
-          <div class="demo-product-card-page__card"><D1ProductCard label="tag=li, title-tag=h4" tag="li" title-tag="h4"/></div>
+          <ul class="demo-product-card-page__card demo-product-card-page__list"><D1ProductCard label="tag=li, title-tag=h4" tag="li" title-tag="h4"/></ul>
         </DemoFlex>
         <DemoValue label="Last event" :value="eventName"/>
         <DemoValue label="Events" :value="events.join(' | ')"/>
@@ -247,6 +248,7 @@ const state = computed(() => `horizontal=${horizontal.value}, stretched=${stretc
           <D1Button label="horizontal" size="sm" outline @click="horizontal = !horizontal"/>
           <D1Button label="stretched" size="sm" outline @click="stretched = !stretched"/>
           <D1Button label="unavailable" size="sm" outline @click="unavailable = !unavailable"/>
+          <D1Button label="hide parts" size="sm" outline @click="hideParts = !hideParts"/>
           <D1Button label="skeleton" size="sm" outline @click="isSkeleton = !isSkeleton"/>
           <D1Button label="link" size="sm" outline @click="withLink = !withLink"/>
           <D1Button label="image" size="sm" outline @click="withImage = !withImage"/>
@@ -262,6 +264,9 @@ const state = computed(() => `horizontal=${horizontal.value}, stretched=${stretc
               :horizontal="horizontal"
               :stretched="stretched"
               :unavailable="unavailable"
+              :brand-hide="hideParts"
+              :rating-hide="hideParts"
+              :stock-hide="hideParts"
               :is-skeleton="isSkeleton"
               data-testid="demo-card-reactive"
               @actions="() => log('actions reactive')"
@@ -276,6 +281,12 @@ const state = computed(() => `horizontal=${horizontal.value}, stretched=${stretc
 
 <style lang="scss">
 .demo-product-card-page {
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   &__card {
     display: flex;
     flex-direction: column;

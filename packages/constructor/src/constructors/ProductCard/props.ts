@@ -40,6 +40,13 @@ export type ProductCardPropsBasic<
     /** Availability text / Текст о наличии */
     stock?: string
 
+    /** Hides the brand / Скрывает бренд */
+    brandHide?: boolean
+    /** Hides the rating / Скрывает рейтинг */
+    ratingHide?: boolean
+    /** Hides the availability text / Скрывает текст о наличии */
+    stockHide?: boolean
+
     /** HTML tag of the root element / HTML-тег корневого элемента */
     tag?: string
     /** HTML tag of the title / HTML-тег названия */

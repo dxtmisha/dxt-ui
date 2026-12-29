@@ -166,6 +166,13 @@ export class ProductCard extends DesignLogicAbstract<
     }
   }
 
+  /** State classes of the root element / Классы состояний корневого элемента */
+  get classes(): ConstrClassObject {
+    return {
+      [this.naming.getStatusClass('link')]: this.isLink()
+    }
+  }
+
   /** Data passed to slots / Данные для слотов */
   get slotData(): ProductCardSlotData {
     return {
@@ -181,11 +188,21 @@ export class ProductCard extends DesignLogicAbstract<
     }
   }
 
-  /** State classes of the root element / Классы состояний корневого элемента */
-  get classes(): ConstrClassObject {
-    return {
-      [this.naming.getStatusClass('link')]: this.isLink()
-    }
+  /** Whether the title is a link / Является ли название ссылкой */
+  isLink(): boolean {
+    return isFilled(this.props.href) || isFilled(this.props.to)
+  }
+
+  /** Whether there is something to show in the media area / Есть ли что показать в медиаобласти */
+  isMedia(): boolean {
+    return CardMediaInclude.is(this.props)
+      || Boolean(
+        this.slots?.media
+        || this.slots?.badges
+        || this.slots?.mediaActions
+        || this.slots?.mediaBottomActions
+        || this.slots?.overlay
+      )
   }
 
   /**
@@ -207,21 +224,18 @@ export class ProductCard extends DesignLogicAbstract<
     return this.i('text').unavailable
   }
 
-  /** Whether the title is a link / Является ли название ссылкой */
-  isLink(): boolean {
-    return isFilled(this.props.href) || isFilled(this.props.to)
-  }
-
-  /** Whether there is something to show in the media area / Есть ли что показать в медиаобласти */
-  isMedia(): boolean {
-    return CardMediaInclude.is(this.props)
-      || Boolean(
-        this.slots?.media
-        || this.slots?.badges
-        || this.slots?.mediaActions
-        || this.slots?.mediaBottomActions
-        || this.slots?.overlay
-      )
+  /** Skeleton and inert state of the footer buttons / Состояния скелетона и `inert` кнопок подвала */
+  protected getActionsBinds(): ConstrBind {
+    // Actions passes the state to its buttons only through their attributes
+    return {
+      ...this.props.unavailable ? { inert: true } : {},
+      ...this.props.isSkeleton
+        ? {
+            buttonAttrs: { ...this.props.actionsAttrs?.buttonAttrs, isSkeleton: true },
+            buttonSecondaryAttrs: { ...this.props.actionsAttrs?.buttonSecondaryAttrs, isSkeleton: true }
+          }
+        : {}
+    }
   }
 
   /**
@@ -244,26 +258,21 @@ export class ProductCard extends DesignLogicAbstract<
     const label = this.props.label
     const defaults = isFilledOrNumber(label) ? { alt: String(label) } : {}
 
+    // Carousels of different cards need different names for screen readers
+    const carouselAttrs = props.carouselAttrs && isFilledOrNumber(label)
+      ? { ariaLabel: String(label), ...props.carouselAttrs }
+      : props.carouselAttrs
+
     return {
       ...props,
+      actionsInert: Boolean(this.props.unavailable),
       imageAttrs: CardMediaImage.getAttrs(defaults, props.image, props.imageAttrs),
-      carouselAttrs: CardMediaImage.getCarouselAttrs(defaults, props.carouselAttrs)
+      carouselAttrs: CardMediaImage.getCarouselAttrs(defaults, carouselAttrs)
     }
   }
 
-  /** Skeleton state of the buttons / Состояние скелетона кнопок */
-  protected getActionsBinds() {
-    // Actions passes the state to its buttons only through their attributes
-    return this.props.isSkeleton
-      ? {
-          buttonAttrs: { ...this.props.actionsAttrs?.buttonAttrs, isSkeleton: true },
-          buttonSecondaryAttrs: { ...this.props.actionsAttrs?.buttonSecondaryAttrs, isSkeleton: true }
-        }
-      : {}
-  }
-
   /** Skeleton state passed to embedded components / Состояние скелетона для вложенных компонентов */
-  protected getSkeletonBinds() {
+  protected getSkeletonBinds(): { isSkeleton?: boolean } {
     return this.props.isSkeleton ? { isSkeleton: true } : {}
   }
 }

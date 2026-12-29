@@ -85,7 +85,11 @@ export class ProductCardSchema {
    * @returns address or undefined / адрес или undefined
    */
   protected getImage(): string | undefined {
+    // A card with a carousel only takes the picture of the first slide
+    const list: unknown = this.props.carouselAttrs?.list
+    const slide: unknown = Array.isArray(list) ? list[0] : undefined
     const image: unknown = this.props.image
+      ?? (isObjectNotArray(slide) && 'image' in slide ? slide.image : undefined)
     const value = isObjectNotArray(image) && 'value' in image ? image.value : image
 
     return isString(value) ? value : undefined
@@ -98,65 +102,12 @@ export class ProductCardSchema {
    * @returns array of nodes / массив узлов
    */
   protected renderBrand(): VNode[] {
-    if (!isFilled(this.props.brand)) {
+    if (this.props.brandHide || !isFilled(this.props.brand)) {
       return []
     }
 
     return this.renderItem('brand', 'Brand', [
       ...this.renderTag('meta', SchemaStaticInclude.meta('name', this.props.brand))
-    ])
-  }
-
-  /**
-   * Renders the offer: price, currency and availability.
-   *
-   * Рендерит предложение: цену, валюту и наличие.
-   * @returns array of nodes / массив узлов
-   */
-  protected renderOffer(): VNode[] {
-    const price = toNumberOrUndefined(this.props.price)
-
-    // An offer is not valid without a price and its currency
-    if (
-      price === undefined
-      || !isFilled(this.props.currency)
-    ) {
-      return []
-    }
-
-    return this.renderItem('offers', 'Offer', [
-      ...this.renderTag('meta', SchemaStaticInclude.meta('price', price)),
-      ...this.renderTag('meta', SchemaStaticInclude.meta('priceCurrency', this.props.currency)),
-      ...this.renderTag('link', SchemaStaticInclude.link(
-        'availability',
-        SchemaStaticInclude.url(this.props.unavailable ? 'OutOfStock' : 'InStock')
-      ))
-    ])
-  }
-
-  /**
-   * Renders the aggregate rating.
-   *
-   * Рендерит сводный рейтинг.
-   * @returns array of nodes / массив узлов
-   */
-  protected renderRating(): VNode[] {
-    const value = toNumberOrUndefined(this.props.rating)
-    const count = toNumberOrUndefined(this.props.ratingCount)
-    const max = this.props.ratingAttrs?.max ?? 5
-
-    // A rating is not valid without the number of reviews
-    if (
-      value === undefined
-      || !count
-    ) {
-      return []
-    }
-
-    return this.renderItem('aggregateRating', 'AggregateRating', [
-      ...this.renderTag('meta', SchemaStaticInclude.meta('ratingValue', Math.min(max, Math.max(0, value)))),
-      ...this.renderTag('meta', SchemaStaticInclude.meta('ratingCount', count)),
-      ...this.renderTag('meta', SchemaStaticInclude.meta('bestRating', max))
     ])
   }
 
@@ -177,6 +128,61 @@ export class ProductCardSchema {
     return [
       h('div', { key: name, ...SchemaStaticInclude.property(name), ...SchemaStaticInclude.scope(type) }, children)
     ]
+  }
+
+  /**
+   * Renders the offer: price, currency and availability.
+   *
+   * Рендерит предложение: цену, валюту и наличие.
+   * @returns array of nodes / массив узлов
+   */
+  protected renderOffer(): VNode[] {
+    const price = toNumberOrUndefined(this.props.price ?? this.props.priceAttrs?.value)
+    const currency = this.props.currency ?? this.props.priceAttrs?.currency
+
+    // An offer is not valid without a price and its currency
+    if (
+      price === undefined
+      || !isFilled(currency)
+    ) {
+      return []
+    }
+
+    return this.renderItem('offers', 'Offer', [
+      ...this.renderTag('meta', SchemaStaticInclude.meta('price', price)),
+      ...this.renderTag('meta', SchemaStaticInclude.meta('priceCurrency', currency)),
+      ...this.renderTag('link', SchemaStaticInclude.link(
+        'availability',
+        SchemaStaticInclude.url(this.props.unavailable ? 'OutOfStock' : 'InStock')
+      ))
+    ])
+  }
+
+  /**
+   * Renders the aggregate rating.
+   *
+   * Рендерит сводный рейтинг.
+   * @returns array of nodes / массив узлов
+   */
+  protected renderRating(): VNode[] {
+    const value = toNumberOrUndefined(this.props.rating ?? this.props.ratingAttrs?.value)
+    const count = toNumberOrUndefined(this.props.ratingCount ?? this.props.ratingAttrs?.count)
+    const max = this.props.ratingAttrs?.max ?? 5
+
+    // A rating is not valid without the number of reviews
+    if (
+      this.props.ratingHide
+      || value === undefined
+      || !count
+    ) {
+      return []
+    }
+
+    return this.renderItem('aggregateRating', 'AggregateRating', [
+      ...this.renderTag('meta', SchemaStaticInclude.meta('ratingValue', Math.min(max, Math.max(0, value)))),
+      ...this.renderTag('meta', SchemaStaticInclude.meta('ratingCount', count)),
+      ...this.renderTag('meta', SchemaStaticInclude.meta('bestRating', max))
+    ])
   }
 
   /**

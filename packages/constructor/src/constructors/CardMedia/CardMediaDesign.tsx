@@ -5,6 +5,7 @@ import {
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
+import { SlotStaticInclude } from '../../classes/SlotStaticInclude'
 import { CardMedia } from './CardMedia'
 
 import {
@@ -97,16 +98,18 @@ export class CardMediaDesign<
    * Оборачивает содержимое в подэлемент, если оно не пустое.
    * @param name sub-element name / имя подэлемента
    * @param content content / содержимое
+   * @param inert makes the content inert / делает содержимое неактивным (`inert`)
    * @returns array of nodes / массив узлов
    */
   readonly renderPart = (
     name: 'body' | 'badges' | 'actions' | 'bottomActions' | 'overlay',
-    content: () => VNodeArrayChildren
+    content: () => VNodeArrayChildren,
+    inert?: boolean
   ): VNode[] => {
     const children = content()
 
-    if (children.length > 0) {
-      return [h('div', this.getKeyClass(name), children)]
+    if (SlotStaticInclude.hasContent(children)) {
+      return [h('div', { ...this.getKeyClass(name), inert: inert || undefined }, children)]
     }
 
     return []
@@ -137,7 +140,8 @@ export class CardMediaDesign<
         badges: this.naming.getSubClass('badges'),
         actions: this.naming.getSubClass('actions'),
         bottomActions: this.naming.getSubClass('bottomActions'),
-        overlay: this.naming.getSubClass('overlay')
+        overlay: this.naming.getSubClass('overlay'),
+        bottom: this.naming.getSubClass('bottom')
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
@@ -151,6 +155,28 @@ export class CardMediaDesign<
    */
   protected initStyles(): ConstrStyles {
     return {}
+  }
+
+  /**
+   * Renders the overlay and the bottom buttons. Together they are stacked, so the buttons do not cover the overlay.
+   *
+   * Рендерит наложение и нижние кнопки. Вместе они идут друг над другом, чтобы кнопки не накрывали наложение.
+   * @returns array of nodes / массив узлов
+   */
+  protected renderBottom(): VNode[] {
+    const data = this.item.slotData
+    const overlay = this.renderPart('overlay', () => this.slots?.overlay ? [this.slots.overlay(data)] : [])
+    const actions = this.renderPart(
+      'bottomActions',
+      () => this.slots?.bottomActions ? [this.slots.bottomActions(data)] : [],
+      this.props.actionsInert
+    )
+
+    if (overlay.length > 0 && actions.length > 0) {
+      return [h('div', this.getKeyClass('bottom'), [...actions, ...overlay])]
+    }
+
+    return [...overlay, ...actions]
   }
 
   /**
@@ -180,11 +206,9 @@ export class CardMediaDesign<
           : this.item.i('badges').render()),
         // The embedded Actions already has the class of this sub-element
         ...this.slots?.actions
-          ? this.renderPart('actions', () => [this.slots?.actions?.(data)])
+          ? this.renderPart('actions', () => [this.slots?.actions?.(data)], this.props.actionsInert)
           : this.item.callInstanceArray('actions', item => item.render()),
-        ...this.renderPart('overlay', () => this.slots?.overlay ? [this.slots.overlay(data)] : []),
-        // Comes after the overlay to stay clickable above it
-        ...this.renderPart('bottomActions', () => this.slots?.bottomActions ? [this.slots.bottomActions(data)] : [])
+        ...this.renderBottom()
       ]
     )
   }

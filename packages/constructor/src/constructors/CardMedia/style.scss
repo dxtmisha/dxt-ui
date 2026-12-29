@@ -69,4 +69,28 @@
     bottom: 0;
     z-index: 2;
   }
+
+  // Buttons above the overlay, the empty space beside them lets clicks through
+  &__bottom {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+
+    > * {
+      pointer-events: auto;
+    }
+
+    > .#{ui.n('?cardMedia__bottomActions')},
+    > .#{ui.n('?cardMedia__overlay')} {
+      position: static;
+    }
+
+    > .#{ui.n('?cardMedia__bottomActions')} {
+      align-self: flex-end;
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import { getObjectNoUndefined } from '@dxtmisha/functional'
+import { getObjectNoUndefined, isFilledOrNumber } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 
@@ -25,8 +25,8 @@ export class PriceInclude extends ComponentIncludeAbstract<
    * @returns true if the price should be shown / true, если цену нужно показать
    */
   static is(props?: PricePropsInclude): boolean {
-    return (props?.price !== undefined && props.price !== '')
-      || props?.priceAttrs?.value !== undefined
+    return isFilledOrNumber(props?.price)
+      || isFilledOrNumber(props?.priceAttrs?.value)
   }
 
   /** Component sub-name / Имя субкомпонента */

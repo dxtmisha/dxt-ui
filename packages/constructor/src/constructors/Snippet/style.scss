@@ -33,13 +33,6 @@
 
   // Visible only to screen readers
   &__status {
-    position: absolute;
-    overflow: hidden;
-
-    width: 1px;
-    height: 1px;
-
-    clip-path: inset(50%);
-    white-space: nowrap;
+    @include ui.visuallyHidden;
   }
 }

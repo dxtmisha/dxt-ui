@@ -1,10 +1,11 @@
-import { Comment, Fragment, h, isVNode, mergeProps, type VNode } from 'vue'
+import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
+import { SlotStaticInclude } from '../../classes/SlotStaticInclude'
 import { Header } from './Header'
 
 import type {
@@ -82,7 +83,7 @@ export class HeaderDesign<
   readonly renderTrailing = (): VNode[] => {
     const trailingNode = this.initSlot('trailing')
 
-    if (trailingNode && this.hasSlotContent(trailingNode)) {
+    if (trailingNode && SlotStaticInclude.hasContent(trailingNode)) {
       return [
         h('div', this.getKeyClass('space')),
         trailingNode
@@ -158,32 +159,5 @@ export class HeaderDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Checks whether the slot output contains meaningful renderable content beyond comments or empty fragments.
-   *
-   * Проверяет, содержит ли результат слота непустой рендеримый контент помимо комментариев и пустых фрагментов.
-   * @param nodes slot render output / результат рендеринга слота
-   * @returns true when renderable content is present / true при наличии рендеримого контента
-   */
-  private hasSlotContent(nodes: unknown): boolean {
-    if (Array.isArray(nodes)) {
-      return nodes.some(node => this.hasSlotContent(node))
-    }
-
-    if (isVNode(nodes)) {
-      if (nodes.type === Comment) {
-        return false
-      }
-
-      if (nodes.type === Fragment && Array.isArray(nodes.children)) {
-        return this.hasSlotContent(nodes.children)
-      }
-
-      return true
-    }
-
-    return Boolean(nodes)
   }
 }

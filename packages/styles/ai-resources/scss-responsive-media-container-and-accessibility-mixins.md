@@ -32,6 +32,7 @@ Practical guide for responsive viewport breakpoints, `@container` queries, and a
 | `ui.mediaForcedColors` | `@media (forced-colors: active)` (Windows High Contrast) |
 | `ui.forcedColorsSelected` | Forced colors: solid `Highlight` outline for the selected state |
 | `ui.forcedColorsFocus` | Forced colors: dashed `CanvasText` outline for a focus state set by a class |
+| `ui.visuallyHidden` | Hides an element visually while screen readers still announce it |
 | `ui.forcedColorsSurface` | Forced colors: solid `CanvasText` outline around a floating surface |
 | `ui.forcedColorsDisabled` | Forced colors: `GrayText` color and no state outline for the disabled state |
 | `ui.forcedColorsStroke($color: CanvasText)` | Forced colors: system color for an SVG stroke |

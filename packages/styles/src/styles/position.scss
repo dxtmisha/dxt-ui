@@ -61,3 +61,17 @@
     @content;
   }
 }
+
+/// Hides an element visually while screen readers still announce it
+///
+/// Скрывает элемент визуально, но программы чтения с экрана его озвучивают
+@mixin visuallyHidden {
+  position: absolute;
+  overflow: hidden;
+
+  width: 1px;
+  height: 1px;
+
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

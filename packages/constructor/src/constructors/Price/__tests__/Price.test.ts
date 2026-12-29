@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { createApp, h, nextTick, reactive } from 'vue'
 
+import { PriceInclude } from '../PriceInclude'
 import { TestPrice } from '../../ProductCard/__tests__/testComponents'
 
 const mount = (props: Record<string, unknown>, slots?: Record<string, any>) => {
@@ -43,6 +44,12 @@ describe('Price', () => {
     const element = mount({ value: 75 }, { old: () => '' })
 
     expect(element.textContent).not.toContain('Old price')
+  })
+
+  it('is not embedded without a price, but a zero price counts', () => {
+    expect(PriceInclude.is({ price: 0 })).toBe(true)
+    expect(PriceInclude.is({ price: null as unknown as undefined })).toBe(false)
+    expect(PriceInclude.is({ price: '' })).toBe(false)
   })
 
   it('lets slots replace parts', () => {

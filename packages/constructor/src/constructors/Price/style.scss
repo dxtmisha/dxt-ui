@@ -6,21 +6,20 @@
   align-items: baseline;
   @include ui.wrapAnywhere;
 
+  // In a right-to-left page a text without letters would move the minus to the end
+  &__value,
+  &__old,
+  &__discount {
+    unicode-bidi: plaintext;
+  }
+
   &__old {
     position: relative;
     text-decoration: line-through;
   }
 
-  // Visible only to screen readers
   &__label {
-    position: absolute;
-    overflow: hidden;
-
-    width: 1px;
-    height: 1px;
-
-    clip-path: inset(50%);
-    white-space: nowrap;
+    @include ui.visuallyHidden;
   }
 
   &--vertical {

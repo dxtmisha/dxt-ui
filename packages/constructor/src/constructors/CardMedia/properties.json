@@ -9,5 +9,6 @@
   },
   "#actions": {},
   "#bottomActions": {},
-  "#overlay": {}
+  "#overlay": {},
+  "#bottom": {}
 }

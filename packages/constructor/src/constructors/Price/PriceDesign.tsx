@@ -6,6 +6,7 @@ import {
   isFilled
 } from '@dxtmisha/functional'
 
+import { SlotStaticInclude } from '../../classes/SlotStaticInclude'
 import { Price } from './Price'
 
 import {
@@ -87,7 +88,7 @@ export class PriceDesign<
     const slot = this.slots?.[name]
     const children = slot ? [slot(this.item.slotData)] : content()
 
-    if (children.length > 0) {
+    if (SlotStaticInclude.hasContent(children)) {
       // Strikethrough is not announced by screen readers
       // An own slot may stay empty without an old price
       if (

@@ -34,6 +34,42 @@ export const wikiProductCard: StorybookArgsToList = {
     },
     hide: true
   },
+  'productCard.brandHide': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.value,
+      type: ['boolean'],
+      description: {
+        en: 'Hides the brand',
+        ru: 'Скрывает бренд'
+      }
+    },
+    hide: true
+  },
+  'productCard.ratingHide': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.value,
+      type: ['boolean'],
+      description: {
+        en: 'Hides the rating',
+        ru: 'Скрывает рейтинг'
+      }
+    },
+    hide: true
+  },
+  'productCard.stockHide': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.value,
+      type: ['boolean'],
+      description: {
+        en: 'Hides the availability text',
+        ru: 'Скрывает текст о наличии'
+      }
+    },
+    hide: true
+  },
   'productCard.schema': {
     type: StorybookControl.boolean,
     options: {

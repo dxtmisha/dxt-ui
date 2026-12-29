@@ -27,6 +27,13 @@ describe('Rating', () => {
     expect(mount({ value: 0 }).querySelector('.d1-rating__value')?.textContent).toBe('0')
   })
 
+  it('shows one decimal place at most', () => {
+    const element = mount({ value: 4.6666667 })
+
+    expect(element.querySelector('.d1-rating__value')?.textContent).toBe('4.7')
+    expect(element.querySelector('.d1-rating__list')?.getAttribute('aria-label')).toBe('Rating 4.7 out of 5')
+  })
+
   it('passes star data to the item slot', () => {
     const element = mount({ value: 1, max: 2 }, { item: ({ state }: { state: string }) => state })
 

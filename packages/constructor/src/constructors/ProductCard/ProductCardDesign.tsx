@@ -7,6 +7,7 @@ import {
   isFilledOrNumber
 } from '@dxtmisha/functional'
 
+import { SlotStaticInclude } from '../../classes/SlotStaticInclude'
 import { ProductCard } from './ProductCard'
 
 import {
@@ -109,7 +110,7 @@ export class ProductCardDesign<
       ? [slot(this.item.slotData)]
       : isFilledOrNumber(this.props.label) ? [this.props.label] : []
 
-    if (content.length === 0) {
+    if (!SlotStaticInclude.hasContent(content)) {
       return []
     }
 
@@ -179,17 +180,20 @@ export class ProductCardDesign<
    * Оборачивает содержимое в подэлемент, если оно не пустое.
    * @param name sub-element name / имя подэлемента
    * @param content content / содержимое
+   * @param className additional class / дополнительный класс
+   * @param inert makes the content inert / делает содержимое неактивным (`inert`)
    * @returns array of nodes / массив узлов
    */
   readonly renderPart = (
     name: Exclude<keyof ProductCardClasses, 'main'>,
     content: () => VNodeArrayChildren,
-    className?: ConstrClass
+    className?: ConstrClass,
+    inert?: boolean
   ): VNode[] => {
     const children = content()
 
-    if (children.length > 0) {
-      return [h('div', mergeProps(this.getKeyClass(name), { class: className }), children)]
+    if (SlotStaticInclude.hasContent(children)) {
+      return [h('div', mergeProps(this.getKeyClass(name), { class: className, inert: inert || undefined }), children)]
     }
 
     return []
@@ -320,12 +324,12 @@ export class ProductCardDesign<
   protected initRender(): VNode {
     const body: VNode[] = [
       ...this.renderText('header'),
-      ...this.renderText('brand', this.props.brand),
+      ...this.props.brandHide ? [] : this.renderText('brand', this.props.brand),
       ...this.renderTitle(),
-      ...this.renderRating(),
+      ...this.props.ratingHide ? [] : this.renderRating(),
       ...this.item.callInstanceArray('description', item => item.render()),
       ...this.renderPrice(),
-      ...this.renderText('stock', this.props.stock),
+      ...this.props.stockHide ? [] : this.renderText('stock', this.props.stock),
       ...this.renderUnavailable()
     ]
 
@@ -336,7 +340,7 @@ export class ProductCardDesign<
     body.push(
       // The embedded Actions already has the class of this sub-element
       ...actions
-        ? this.renderPart('actions', () => [actions(this.item.slotData)])
+        ? this.renderPart('actions', () => [actions(this.item.slotData)], undefined, this.item.slotData.unavailable)
         : this.item.callInstanceArray('actions', item => item.render()),
       ...this.renderText('footer')
     )

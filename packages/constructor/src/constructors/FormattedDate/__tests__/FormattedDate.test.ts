@@ -82,4 +82,16 @@ describe('FormattedDate', () => {
     expect((await create({ value: '2026-01-05' })).className).not.toContain('skeleton')
     expect((await create({ value: '2026-01-05', isSkeleton: true })).className).toContain('skeleton')
   })
+
+  it('updates relative time while mounted', async () => {
+    const time = await create({ value: new Date(), relative: true })
+    const start = time.textContent
+
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(time.textContent).not.toBe(start)
+    expect(time.textContent).toBe('5 seconds ago')
+
+    await vi.advanceTimersByTimeAsync(180000)
+    expect(time.textContent).toBe('3 minutes ago')
+  })
 })

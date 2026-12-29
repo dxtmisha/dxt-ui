@@ -108,7 +108,8 @@ export class CardMediaInclude extends ComponentIncludeAbstract<
         autoplayOnHover: props.autoplayOnHover,
         badges: props.badges,
         badgesDirection: props.badgesDirection,
-        actionsList: props.mediaActionsList
+        actionsList: props.mediaActionsList,
+        actionsInert: props.actionsInert
       }),
       onActions: this.onActions,
       onActionsTo: this.onActionsTo

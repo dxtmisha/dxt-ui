@@ -78,6 +78,14 @@ export class Price extends DesignLogicAbstract<
     }
   }
 
+  /** State classes of the root element / Классы состояний корневого элемента */
+  get classes(): ConstrClassObject {
+    return {
+      [this.naming.getStatusClass('discount')]: this.hasOld(),
+      ...this.callInstance('skeleton', item => item.classes, {})
+    }
+  }
+
   /** Data passed to slots / Данные для слотов */
   get slotData(): PriceSlotData {
     return {
@@ -88,22 +96,20 @@ export class Price extends DesignLogicAbstract<
     }
   }
 
-  /** State classes of the root element / Классы состояний корневого элемента */
-  get classes(): ConstrClassObject {
-    return {
-      [this.naming.getStatusClass('discount')]: this.hasOld(),
-      ...this.callInstance('skeleton', item => item.classes, {})
-    }
-  }
-
   /**
-   * Label of the old price for screen readers.
+   * Whether the old price is higher than the current one. A lower or equal price is not shown,
+   * a struck through price reads as "it used to cost more".
    *
-   * Подпись старой цены для программ чтения с экрана.
-   * @returns label / подпись
+   * Выше ли старая цена, чем текущая. Меньшая или равная цена не показывается:
+   * зачёркнутая цена читается как «раньше было дороже».
    */
-  getOldLabel(): string | undefined {
-    return this.i('text').priceOld
+  hasOld(): boolean {
+    const value = toNumberOrUndefined(this.props.value)
+    const valueOld = toNumberOrUndefined(this.props.valueOld)
+
+    return value !== undefined
+      && valueOld !== undefined
+      && valueOld > value
   }
 
   /**
@@ -152,19 +158,13 @@ export class Price extends DesignLogicAbstract<
   }
 
   /**
-   * Whether the old price is higher than the current one. A lower or equal price is not shown,
-   * a struck through price reads as "it used to cost more".
+   * Label of the old price for screen readers.
    *
-   * Выше ли старая цена, чем текущая. Меньшая или равная цена не показывается:
-   * зачёркнутая цена читается как «раньше было дороже».
+   * Подпись старой цены для программ чтения с экрана.
+   * @returns label / подпись
    */
-  hasOld(): boolean {
-    const value = toNumberOrUndefined(this.props.value)
-    const valueOld = toNumberOrUndefined(this.props.valueOld)
-
-    return value !== undefined
-      && valueOld !== undefined
-      && valueOld > value
+  getOldLabel(): string | undefined {
+    return this.i('text').priceOld
   }
 
   /**
@@ -174,7 +174,7 @@ export class Price extends DesignLogicAbstract<
    * @param value number to format / число для форматирования
    * @returns properties / свойства
    */
-  protected getFormatting(value: PriceProps['value']) {
+  protected getFormatting(value: PriceProps['value']): Pick<PriceProps, 'value' | 'currency' | 'language'> {
     return {
       value,
       currency: this.props.currency,

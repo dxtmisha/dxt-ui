@@ -92,29 +92,6 @@ export class Rating extends DesignLogicAbstract<
     }
   }
 
-  /** Number of stars / Количество звёзд */
-  getMax(): number {
-    return Math.max(0, Math.floor(this.props.max ?? 5))
-  }
-
-  /** Value limited to the range from 0 to max / Значение в пределах от 0 до max */
-  getValue(): number {
-    return Math.min(
-      this.getMax(),
-      Math.max(0, toNumberOrUndefined(this.props.value) ?? 0)
-    )
-  }
-
-  /**
-   * Localized rating value.
-   *
-   * Локализованное значение рейтинга.
-   * @returns text / текст
-   */
-  getValueText(): string {
-    return this.formatNumber(this.getValue())
-  }
-
   /**
    * Number of reviews, localized when it is a number.
    *
@@ -125,6 +102,29 @@ export class Rating extends DesignLogicAbstract<
     const count = this.props.count
 
     return typeof count === 'number' ? this.formatNumber(count) : count
+  }
+
+  /**
+   * Icon of a star by its state.
+   *
+   * Иконка звезды по её состоянию.
+   * @param state fill state / состояние заполнения
+   * @returns icon value / значение иконки
+   */
+  getIcon(state: RatingStarState): RatingProps['iconStar'] {
+    switch (state) {
+      case 'full':
+        return this.props.iconStar
+      case 'half':
+        return this.props.iconStarHalf
+      default:
+        return this.props.iconStarEmpty
+    }
+  }
+
+  /** Number of stars / Количество звёзд */
+  getMax(): number {
+    return Math.max(0, Math.floor(this.props.max ?? 5))
   }
 
   /**
@@ -147,33 +147,22 @@ export class Rating extends DesignLogicAbstract<
     })
   }
 
-  /**
-   * Icon of a star by its state.
-   *
-   * Иконка звезды по её состоянию.
-   * @param state fill state / состояние заполнения
-   * @returns icon value / значение иконки
-   */
-  getIcon(state: RatingStarState) {
-    switch (state) {
-      case 'full':
-        return this.props.iconStar
-      case 'half':
-        return this.props.iconStarHalf
-      default:
-        return this.props.iconStarEmpty
-    }
+  /** Value limited to the range from 0 to max / Значение в пределах от 0 до max */
+  getValue(): number {
+    return Math.min(
+      this.getMax(),
+      Math.max(0, toNumberOrUndefined(this.props.value) ?? 0)
+    )
   }
 
   /**
-   * Formats a number in the current locale.
+   * Localized rating value.
    *
-   * Форматирует число в текущей локали.
-   * @param value number / число
+   * Локализованное значение рейтинга.
    * @returns text / текст
    */
-  protected formatNumber(value: number): string {
-    return GeoIntl.getInstance(GeoRef.getLocation().value).number(value)
+  getValueText(): string {
+    return this.formatNumber(this.getValue())
   }
 
   /**
@@ -189,5 +178,16 @@ export class Rating extends DesignLogicAbstract<
     }
 
     return fill >= 0.25 ? 'half' : 'empty'
+  }
+
+  /**
+   * Formats a number in the current locale with at most one decimal place.
+   *
+   * Форматирует число в текущей локали, не более одного знака после запятой.
+   * @param value number / число
+   * @returns text / текст
+   */
+  protected formatNumber(value: number): string {
+    return GeoIntl.getInstance(GeoRef.getLocation().value).number(value, { maximumFractionDigits: 1 })
   }
 }

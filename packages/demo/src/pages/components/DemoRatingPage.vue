@@ -58,7 +58,7 @@ const isSkeleton = ref(false)
         <DemoFlex>
           <DemoBox><D1Rating :value="3.5" icon-star="filled-favorite" icon-star-half="filled-favorite" icon-star-empty="filled-favorite_border"/></DemoBox>
           <DemoBox dir="rtl"><D1Rating :value="3.5" :count="42"/></DemoBox>
-          <DemoBox size="sm" style="width: 100px"><D1Rating :value="4.5" :count="123456"/></DemoBox>
+          <DemoBox size="sm" style="width: 140px"><D1Rating :value="4.5" :count="123456"/></DemoBox>
           <DemoBox><D1Skeleton active><D1Rating :value="4.5" :count="10" is-skeleton/></D1Skeleton></DemoBox>
         </DemoFlex>
       </D1Group>

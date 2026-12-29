@@ -8,6 +8,7 @@ import {
   type NumberOrString
 } from '@dxtmisha/functional'
 
+import { SlotStaticInclude } from '../../classes/SlotStaticInclude'
 import { Rating } from './Rating'
 
 import type { RatingStar } from './basicTypes'
@@ -123,7 +124,7 @@ export class RatingDesign<
       ? [slot(this.item.slotData)]
       : isFilledOrNumber(content) ? [content] : []
 
-    if (children.length > 0) {
+    if (SlotStaticInclude.hasContent(children)) {
       return [h('span', this.getKeyClass(name), children)]
     }
 

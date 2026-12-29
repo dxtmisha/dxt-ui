@@ -80,6 +80,22 @@ describe('ProductCard', () => {
     expect(element.querySelector('.d1-cardMedia__bottomActions button')?.textContent).toBe('Cart')
   })
 
+  it('makes the buttons of an unavailable product inert', () => {
+    const element = mount({
+      label: 'Chair',
+      image: 'chair.png',
+      unavailable: true,
+      actionsList: [{ label: 'Buy' }],
+      mediaActionsList: [{ label: 'Like' }]
+    }, { mediaBottomActions: () => h('button', 'Cart') })
+
+    for (const part of ['cardMedia__actions', 'cardMedia__bottomActions', 'productCard__actions']) {
+      expect(element.querySelector(`.d1-${part}`)?.closest('[inert]')).not.toBeNull()
+    }
+
+    expect(mount({ actionsList: [{ label: 'Buy' }] }).querySelector('[inert]')).toBeNull()
+  })
+
   it('omits empty sections', () => {
     const element = mount({ label: 'Chair' })
 
@@ -171,5 +187,48 @@ describe('ProductCard', () => {
     for (const selector of ['.d1-productCard__title', '.d1-productCard__brand', '.d1-price']) {
       expect(skeleton(selector)).toContain('skeleton')
     }
+  })
+
+  it('hides the brand, the rating and the availability text, also in the microdata', () => {
+    const element = mount({ label: 'Chair', brand: 'Acme', rating: 4, ratingCount: 7, stock: 'In stock', brandHide: true, ratingHide: true, stockHide: true, schema: true })
+
+    expect(text(element, 'brand')).toBeUndefined()
+    expect(text(element, 'stock')).toBeUndefined()
+    expect(element.querySelector('.d1-rating')).toBeNull()
+    expect(element.querySelector('[itemprop="brand"], [itemprop="aggregateRating"]')).toBeNull()
+  })
+
+  it('takes microdata from the embedded attributes and the first slide', () => {
+    const element = mount({
+      label: 'Chair',
+      schema: true,
+      ratingAttrs: { value: 3, count: 2 },
+      priceAttrs: { value: 10, currency: 'EUR' },
+      carouselAttrs: { list: [{ value: '1', image: 'slide.png' }] }
+    })
+    const content = (name: string) => element.querySelector(`[itemprop="${name}"]`)?.getAttribute('content')
+
+    expect(content('ratingValue')).toBe('3')
+    expect(content('ratingCount')).toBe('2')
+    expect(content('price')).toBe('10')
+    expect(content('priceCurrency')).toBe('EUR')
+    expect(element.querySelector('[itemprop="image"]')?.getAttribute('href')).toBe('slide.png')
+  })
+
+  it('does not wrap a slot that renders nothing', () => {
+    const element = mount({ label: 'Chair' }, { header: () => [], footer: () => [null], title: () => '' })
+
+    expect(element.querySelector('.d1-productCard__header, .d1-productCard__footer, h3')).toBeNull()
+  })
+
+  it('stacks the bottom buttons above the overlay only when both are present', () => {
+    const slot = () => 'x'
+
+    expect(mount({ label: 'Chair' }, { overlay: slot }).querySelector('.d1-cardMedia__bottom')).toBeNull()
+
+    const element = mount({ label: 'Chair' }, { overlay: slot, mediaBottomActions: slot })
+    const names = [...element.querySelector('.d1-cardMedia__bottom')!.children].map(node => node.className)
+
+    expect(names).toEqual(['d1-cardMedia__bottomActions', 'd1-cardMedia__overlay'])
   })
 })

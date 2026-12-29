@@ -88,7 +88,7 @@ export const TestRating = toComponent(
 export const TestCardMedia = toComponent(
   CardMediaDesign,
   'cardMedia',
-  ['image', 'carouselAttrs', 'badges', 'badgesDirection', 'actionsList', 'autoplayOnHover', 'isSkeleton'],
+  ['image', 'carouselAttrs', 'badges', 'badgesDirection', 'actionsList', 'actionsInert', 'autoplayOnHover', 'isSkeleton'],
   { image: MockImage, carousel: MockCarousel, badge: MockBadge, actions: MockActions }
 )
 
@@ -99,6 +99,10 @@ export const TestProductCard = toComponent(
     'label',
     'brand',
     'stock',
+    'brandHide',
+    'ratingHide',
+    'stockHide',
+    'ratingAttrs',
     'description',
     'href',
     'image',

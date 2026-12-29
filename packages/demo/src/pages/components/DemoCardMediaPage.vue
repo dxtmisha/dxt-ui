@@ -10,7 +10,10 @@ import DemoValue from '../../components/DemoValue.vue'
 const landscape = toDemoPicture(1)
 const portrait = toDemoPicture(3)
 const slides = toDemoGallery(3).map(item => ({ value: item.key, image: item.image }))
-const buttons = [{ icon: 'favorite', value: 'favorite', secondary: true }, { icon: 'share', value: 'share', secondary: true }]
+const buttons = [
+  { icon: 'favorite', value: 'favorite', secondary: true, ariaLabel: 'Favorite' },
+  { icon: 'share', value: 'share', secondary: true, ariaLabel: 'Share' }
+]
 
 const { eventName, onEvent } = useDemoEvent()
 const badges = ref<string[]>(['New'])
@@ -19,7 +22,7 @@ const carousel = ref(false)
 const isSkeleton = ref(false)
 const badgesDirection = ref<'vertical' | 'horizontal'>('vertical')
 
-const carouselAttrs = computed(() => carousel.value ? { list: slides, selected: slides[0]?.value } : undefined)
+const carouselAttrs = computed(() => carousel.value ? { list: slides, selected: slides[0]?.value, ariaLabel: 'Photos, controls' } : undefined)
 </script>
 
 <template>
@@ -73,15 +76,15 @@ const carouselAttrs = computed(() => carousel.value ? { list: slides, selected: 
       </D1Group>
 
       <D1Group label="Carousel instead of one image">
-        <DemoBox style="width: 320px">
-          <D1CardMedia :carousel-attrs="{ list: slides, selected: slides[0]?.value }" :badges="['Carousel']" :actions-list="buttons"/>
+        <DemoBox style="width: 320px; max-width: 100%">
+          <D1CardMedia :carousel-attrs="{ list: slides, selected: slides[0]?.value, ariaLabel: 'Photos with badges' }" :badges="['Carousel']" :actions-list="buttons"/>
         </DemoBox>
       </D1Group>
 
       <D1Group label="autoplay-on-hover: default interval and 700 ms">
         <DemoFlex>
-          <DemoBox style="width: 260px"><D1CardMedia :carousel-attrs="{ list: slides }" autoplay-on-hover/></DemoBox>
-          <DemoBox style="width: 260px"><D1CardMedia :carousel-attrs="{ list: slides }" :autoplay-on-hover="700"/></DemoBox>
+          <DemoBox style="width: 260px"><D1CardMedia :carousel-attrs="{ list: slides, ariaLabel: 'Photos, default interval' }" autoplay-on-hover/></DemoBox>
+          <DemoBox style="width: 260px"><D1CardMedia :carousel-attrs="{ list: slides, ariaLabel: 'Photos, 700 ms' }" :autoplay-on-hover="700"/></DemoBox>
         </DemoFlex>
       </D1Group>
 
@@ -103,6 +106,27 @@ const carouselAttrs = computed(() => carousel.value ? { list: slides, selected: 
         </DemoFlex>
       </D1Group>
 
+      <D1Group label="actions-inert: buttons over the media cannot be clicked or focused">
+        <DemoFlex align="start">
+          <DemoBox style="width: 260px" data-testid="demo-media-inert">
+            <D1CardMedia :image="landscape" :badges="['Sold out']" :actions-list="buttons" actions-inert>
+              <template #bottomActions><D1Button label="Cart"/></template>
+            </D1CardMedia>
+          </DemoBox>
+        </DemoFlex>
+      </D1Group>
+
+      <D1Group label="overlay with bottomActions: the button stands above the overlay">
+        <DemoFlex align="start">
+          <DemoBox style="width: 260px">
+            <D1CardMedia :image="landscape">
+              <template #overlay>Free delivery for orders over $50</template>
+              <template #bottomActions><D1Button label="Cart"/></template>
+            </D1CardMedia>
+          </DemoBox>
+        </DemoFlex>
+      </D1Group>
+
       <D1Group label="Controls">
         <DemoFlex>
           <D1Button label="add badge" size="sm" outline @click="badges = [...badges, `Badge ${badges.length + 1}`]"/>
@@ -112,7 +136,7 @@ const carouselAttrs = computed(() => carousel.value ? { list: slides, selected: 
           <D1Button label="badges direction" size="sm" outline @click="badgesDirection = badgesDirection === 'vertical' ? 'horizontal' : 'vertical'"/>
           <D1Button label="skeleton" size="sm" outline @click="isSkeleton = !isSkeleton"/>
         </DemoFlex>
-        <DemoBox style="width: 320px">
+        <DemoBox style="width: 320px; max-width: 100%">
           <D1Skeleton :active="isSkeleton">
             <D1CardMedia
               :image="carousel ? undefined : landscape"

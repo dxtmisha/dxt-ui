@@ -9,9 +9,11 @@ Inline component for displaying dates, time and relative time in the chosen loca
 - Month style or full Intl options.
 - Relative time with a limit in days.
 - Semantic time tag with a datetime attribute.
-- SSR outputs the datetime value, and the formatted text appears after mounting on the client.
+- SSR outputs the datetime value, and the formatted text appears after mounting on the client. Until then the value does not depend on the time zone of the environment: a Date, timestamp or string with a zone is written in UTC, and so is any string when the time zone is set in Geo.
 - ValueInvalid text for an empty or wrong value.
 - Skeleton state.
+
+Relative time updates itself: every second during the first minute, then once a minute.
 
 <Source
     code={`
