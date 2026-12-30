@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `FormattedName` component is an inline text component that displays a full name in the order accepted in the country.
+
+**Key features:**
+
+- **Country Order:** The order of first name, middle name and last name follows the locale
+- **Initials:** `short` shortens the first and middle names to initials
+- **Invalid Value Placeholder:** An empty or invalid value is replaced with the `valueInvalid` text (`--` by default)
+- **Formatting Bypass:** When `formatting` is `false`, the value is shown without formatting
+- **SSR:** On the server and until mounted on the client the value is shown as it is, so the markup matches
+- **Locale Override:** The `language` prop fixes the locale, otherwise the global one is followed reactively
+
+<Source
+    code={`
+<template>
+  <FormattedName first="John" last="Doe" language="en-US"/> <!-- "John Doe" -->
+  <FormattedName first="Иван" surname="Сергеевич" last="Петров" language="ru-RU"/> <!-- "Петров Сергеевич Иван" -->
+  <FormattedName first="John" last="Smith" short language="en-US"/> <!-- "J. Smith" -->
+</template>
+  `}
+    language="html"
+/>
+
+> FormattedName displays a full name in the order accepted in the country.

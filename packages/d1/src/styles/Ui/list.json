@@ -13485,6 +13485,50 @@
           }
         }
       },
+      "formattedFileSize": {
+        "name": "d1-formattedFileSize",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-formattedFileSize-main",
+            "type": "var",
+            "value": "{d.formattedFileSize}"
+          }
+        }
+      },
+      "formattedGeo": {
+        "name": "d1-formattedGeo",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-formattedGeo-main",
+            "type": "var",
+            "value": "{d.formattedGeo}"
+          }
+        }
+      },
+      "formattedList": {
+        "name": "d1-formattedList",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-formattedList-main",
+            "type": "var",
+            "value": "{d.formattedList}"
+          }
+        }
+      },
+      "formattedName": {
+        "name": "d1-formattedName",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-formattedName-main",
+            "type": "var",
+            "value": "{d.formattedName}"
+          }
+        }
+      },
       "formattedNumber": {
         "name": "d1-formattedNumber",
         "type": "component",
@@ -13493,6 +13537,39 @@
             "name": "--d1-formattedNumber-main",
             "type": "var",
             "value": "{d.formattedNumber}"
+          }
+        }
+      },
+      "formattedPercent": {
+        "name": "d1-formattedPercent",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-formattedPercent-main",
+            "type": "var",
+            "value": "{d.formattedPercent}"
+          }
+        }
+      },
+      "formattedPhone": {
+        "name": "d1-formattedPhone",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-formattedPhone-main",
+            "type": "var",
+            "value": "{d.formattedPhone}"
+          }
+        }
+      },
+      "formattedPlural": {
+        "name": "d1-formattedPlural",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-formattedPlural-main",
+            "type": "var",
+            "value": "{d.formattedPlural}"
           }
         }
       },
@@ -17189,6 +17266,11 @@
             "name": "--d1-video-timelineHeight",
             "type": "var",
             "value": "{ref.spacing.1}"
+          },
+          "timelineHeightActive": {
+            "name": "--d1-video-timelineHeightActive",
+            "type": "var",
+            "value": "{ref.spacing.3}"
           },
           "fit": {
             "name": "&--fit",

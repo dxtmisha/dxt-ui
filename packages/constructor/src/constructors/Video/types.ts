@@ -13,6 +13,7 @@ import type {
 import type { ButtonComponentInclude } from '../Button'
 import type { IconComponentInclude } from '../Icon'
 import type { ImageComponentInclude } from '../Image'
+import type { MenuComponentInclude } from '../Menu'
 import type { ProgressComponentInclude } from '../Progress'
 import type { SliderComponentInclude } from '../Slider'
 import type { VideoSlotData } from './basicTypes'
@@ -25,6 +26,7 @@ import type { VideoSlotData } from './basicTypes'
 export type VideoComponents = ButtonComponentInclude
   & IconComponentInclude
   & ImageComponentInclude
+  & MenuComponentInclude
   & ProgressComponentInclude
   & SliderComponentInclude
 

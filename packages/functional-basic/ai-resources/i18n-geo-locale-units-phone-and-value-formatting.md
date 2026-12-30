@@ -63,6 +63,7 @@ intl.unit('15 kilometer') // '15 km' (or intl.unit(15, 'kilometer'))
 
 // Plurals: 'one|two|few|many|other|zero' (2 to 6 pipe-separated forms)
 intl.plural(3, 'apple|apples') // '3 apples'
+intl.list(['A', 'B', 'C']) // 'A, B, and C' by the rules of the locale
 
 // Dates, relative time & calendar helpers
 intl.date(new Date(), 'date') // 'Dec 17, 2026' ('full' | 'datetime' | 'date' | 'year-month' | 'time' | ...)

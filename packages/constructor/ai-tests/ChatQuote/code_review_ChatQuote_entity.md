@@ -21,9 +21,9 @@
 
 ## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-1. **`ChatQuote/style.scss` (`&__body`) — `P2` (Accessibility & Styling Separation)**
-   - **Причина**: В `D1ChatQuote/properties.json` у `#body` задан `focus-visible`, но в `ChatQuote/style.scss` отсутствовал парный `@include ui.forcedColorsFocus`.
-   - **Исправление**: Добавлен `&:focus-visible { @include ui.forcedColorsFocus; }` в `&__body`.
+1. **`ChatQuote/style.scss` (`&__body`, `&--inline`) — `P2` (Accessibility & Styling Separation / Layout)**
+   - **Причина**: В `D1ChatQuote/properties.json` у `#body` задан `focus-visible`, но в `ChatQuote/style.scss` отсутствовал парный `@include ui.forcedColorsFocus`; кроме того, `@include ui.fluid` растягивал standalone-чип `&--inline` на 100% ширины в `flex-direction: column` и по высоте соседнего блока (`68px`) в `flex-direction: row`.
+   - **Исправление**: Добавлен `&:focus-visible { @include ui.forcedColorsFocus; }` в `&__body` и `width: fit-content; height: fit-content;` в `&--inline`. Повторная проверка в браузере подтвердила `width: 242.34px` / `height: 20px` (Basic Usage) и `height: 20px` у всех 3 цветных чипов в Palettes.
 
 ## 3. Подробные замечания и баги (`P0`–`P3`)
 

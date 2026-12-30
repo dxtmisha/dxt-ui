@@ -117,7 +117,14 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Form" name="component-form"/>
         <DemoLink label="Formatted" name="component-formatted"/>
         <DemoLink label="FormattedDate" name="component-formatted-date"/>
+        <DemoLink label="FormattedFileSize" name="component-formatted-file-size"/>
+        <DemoLink label="FormattedGeo" name="component-formatted-geo"/>
+        <DemoLink label="FormattedList" name="component-formatted-list"/>
+        <DemoLink label="FormattedName" name="component-formatted-name"/>
         <DemoLink label="FormattedNumber" name="component-formatted-number"/>
+        <DemoLink label="FormattedPercent" name="component-formatted-percent"/>
+        <DemoLink label="FormattedPhone" name="component-formatted-phone"/>
+        <DemoLink label="FormattedPlural" name="component-formatted-plural"/>
         <DemoLink label="FormattedUnit" name="component-formatted-unit"/>
         <DemoLink label="Gallery" name="component-gallery"/>
         <DemoLink label="GalleryThumbnails" name="component-gallery-thumbnails"/>

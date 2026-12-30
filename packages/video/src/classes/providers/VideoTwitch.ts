@@ -437,6 +437,8 @@ export class VideoTwitch extends VideoAbstract {
     }
 
     const container = document.createElement('div')
+    container.style.width = '100%'
+    container.style.height = '100%'
     element.replaceChildren(container)
     this.playerContainer = container
 

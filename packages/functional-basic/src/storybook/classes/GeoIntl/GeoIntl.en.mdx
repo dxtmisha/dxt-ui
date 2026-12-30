@@ -155,6 +155,17 @@ Applies locale-sensitive pluralization rules.
 
 **Returns:** `string` — Formatted number followed by the correct word form.
 
+### `list`
+
+Joins items into a list by the rules of the locale using `Intl.ListFormat`. When `Intl` is unavailable or fails, the items are joined with a comma.
+
+`list( values: readonly string[], options?: Intl.ListFormatOptions ): string`
+
+```typescript
+intl.list(['A', 'B', 'C']) // 'A, B, and C' for en-US
+intl.list(['A', 'B'], { type: 'disjunction' }) // 'A or B'
+```
+
 ## Dates & Time
 
 ### `date` / `time`

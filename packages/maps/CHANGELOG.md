@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2026-12-30
+
+### Changed
+- Standardized naming to industry conventions across classes, methods, and types:
+  - `MapsLoaderAbstract` -> `MapLoaderAbstract`
+  - `GoogleMapsLoader` -> `GoogleMapLoader`
+  - `MapsCoordinates` -> `MapCoordinates`
+  - `PlaceKind` -> `PlaceType`
+  - `PlaceAbstract.is()` -> `hasData()`, `PlaceAbstract.get()` -> `getRaw()`
+  - `MapMarkerCollectionAbstract` now uses string marker IDs (`marker-1` or explicit `options.id`).
+- Unified `PlaceRulesAbstract` / `GooglePlaceRules` into concrete provider-agnostic `PlaceRules` with pure TypeScript polygon matching.
+- Unified `CurrentLocationAbstract` / `GoogleCurrentLocation` into concrete provider-agnostic `MapGeolocation` with in-flight deduplication and `watchPosition`.
+- Reorganized provider implementations into dedicated subdirectories (`abstract/`, `vector/`, `google/`, `osm/`, `mapbox/`, `yandex/`, `twogis/`, `amap/`, `baidu/`, `goong/`, `vietmap/`).
+
+### Added
+- **Core map functionality**:
+  - Camera controls: `panTo`, `flyTo`, `zoomIn`, `zoomOut`, `fitBounds`, `fitMarkers`, `getBounds`, `getZoomNumber`, `setMapType`, `resize`.
+  - Overlays: `addPolyline`, `removePolyline`, `clearPolylines`, `addPolygon`, `removePolygon`, `clearPolygons`, `addCircle`, `removeCircle`, `clearCircles`.
+  - Events: `onClick`, `onMoveEnd`, `onZoomChange` with unsubscribe callbacks.
+  - Marker enhancements: custom icons (URL-validated), labels, colors, draggable state, z-index, `openPopup`, `closePopup`, `onClick`, `onDragEnd`, `updateMarker`.
+  - Place enhancements: `district`, `street`, `houseNumber`, `postalCode`, `bounds`, `types`, `toJSON()`.
+  - Places service enhancements: lightweight `autocomplete`, `getPlaceById`, `searchNearby`, `limit`, `language`, `near`, `radius`, `bounds`.
+  - Shared `VectorMapViewAbstract` / `VectorMapMarker` / `VectorMapMarkerCollection`.
+- **Utility functions**: `calculateDistance`, `calculateBounds`, `getBoundsCenter`, `isPointInBounds`, `isPointInPolygon`, `isValidCoordinates`, `isSafeMapUrl`, `formatCoordinates`, `resolveMapZoom`, `createCirclePolygon`, `convertCoordinates` (WGS-84 / GCJ-02 / BD-09), `loadExternalScript`, `loadExternalStylesheet`, `createMapApiClient`.
+- **Worldwide providers**: OpenStreetMap (Leaflet + Nominatim) and Mapbox (GL JS + Geocoding v6).
+- **Russia & CIS providers**: Yandex Maps (v3 + Geocoder + Geosuggest) and 2GIS (MapGL + Catalog API 3.0).
+- **China providers**: AMap / Gaode (JS API 2.0 + REST v3) and Baidu Maps (JS API GL + Web Service API) with automatic WGS-84 coordinate conversion.
+- **Vietnam providers**: Goong Maps (Goong JS + REST API) and Vietmap (GL JS + REST API v3).
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

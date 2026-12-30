@@ -9,6 +9,7 @@ import type { AriaLabelPropsInclude } from '../../types/ariaTypes'
 import type {
   TextErrorPropsInclude,
   TextLoadingPropsInclude,
+  TextMorePropsInclude,
   TextPausePropsInclude,
   TextPlayPropsInclude,
   TextRetryPropsInclude,
@@ -29,6 +30,7 @@ import type {
 import type { ButtonPropsBasic, ButtonPropsInclude } from '../Button'
 import type { IconPropsBasic, IconPropsInclude, IconValue } from '../Icon'
 import type { ImagePropsBasic, ImagePropsInclude } from '../Image'
+import type { MenuPropsBasic } from '../Menu'
 import type { ProgressPropsBasic, ProgressPropsInclude } from '../Progress'
 import type { SkeletonPropsInclude } from '../Skeleton'
 import type { SliderPropsBasic } from '../Slider'
@@ -55,7 +57,8 @@ export type VideoPropsBasic<
   Icon extends IconPropsBasic = IconPropsBasic,
   Image extends ImagePropsBasic = ImagePropsBasic,
   Progress extends ProgressPropsBasic = ProgressPropsBasic,
-  Slider extends SliderPropsBasic = SliderPropsBasic
+  Slider extends SliderPropsBasic = SliderPropsBasic,
+  Menu extends MenuPropsBasic = MenuPropsBasic
 > = AriaLabelPropsInclude
   & ButtonPropsInclude<Button>
   & IconPropsInclude<Icon>
@@ -64,6 +67,7 @@ export type VideoPropsBasic<
   & SkeletonPropsInclude
   & TextErrorPropsInclude
   & TextLoadingPropsInclude
+  & TextMorePropsInclude
   & TextPausePropsInclude
   & TextPlayPropsInclude
   & TextRetryPropsInclude
@@ -175,6 +179,8 @@ export type VideoPropsBasic<
     readonly?: boolean
     /** Additional attributes for volume slider component / Дополнительные атрибуты компонента слайдера громкости */
     sliderAttrs?: ConstrBind<Slider>
+    /** Additional attributes for toolbar overflow menu component / Дополнительные атрибуты компонента меню переполнения панели */
+    menuAttrs?: ConstrBind<Menu>
     /** Tabindex for keyboard focus on root container / Атрибут tabindex для фокуса на контейнере */
     tabindex?: number
 
@@ -188,6 +194,10 @@ export type VideoPropsBasic<
     iconVolume?: IconValue<Icon>
     /** Volume muted icon / Иконка выключенного звука */
     iconMute?: IconValue<Icon>
+    /** Playback speed icon in overflow menu / Иконка скорости воспроизведения в меню переполнения */
+    iconPlaybackRate?: IconValue<Icon>
+    /** Overflow menu trigger icon / Иконка кнопки вызова меню переполнения */
+    iconMore?: IconValue<Icon>
     /** Enter fullscreen icon / Иконка входа в полноэкранный режим */
     iconFullscreen?: IconValue<Icon>
     /** Exit fullscreen icon / Иконка выхода из полноэкранного режима */
@@ -241,6 +251,8 @@ export const defaultsVideo = {
   iconStop: 'stop',
   iconVolume: 'volume_up',
   iconMute: 'volume_off',
+  iconPlaybackRate: 'speed',
+  iconMore: 'more_vert',
   iconFullscreen: 'fullscreen',
   iconFullscreenExit: 'fullscreen_exit',
   iconPictureInPicture: 'picture_in_picture_alt',

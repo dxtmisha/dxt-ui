@@ -1,13 +1,19 @@
 /// <reference types="google.maps" />
 
-import type { MapViewOptions } from './mapsTypes'
+import type { MapLoaderOptions, MapViewOptions } from './mapsTypes'
+
+/** Loader options for Google Maps / Параметры загрузчика Google Maps */
+export interface GoogleMapLoaderOptions extends MapLoaderOptions {
+  /** API key from Google Cloud Console / Ключ API из Google Cloud Console */
+  readonly apiKey: string
+}
 
 /** Options of a Google map / Параметры карты Google */
 export interface GoogleMapViewOptions extends MapViewOptions {
   /**
-   * Map ID from Google Cloud Console, required for markers. `DEMO_MAP_ID` can be used for testing
+   * Map ID from Google Cloud Console, required for advanced markers. `DEMO_MAP_ID` can be used for testing
    *
-   * Map ID из Google Cloud Console, нужен для меток. Для тестов подходит `DEMO_MAP_ID`
+   * Map ID из Google Cloud Console, нужен для расширенных меток. Для тестов подходит `DEMO_MAP_ID`
    */
   readonly mapId: string
 }

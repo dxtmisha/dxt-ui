@@ -6,6 +6,9 @@ import {
   isObjectNotArray
 } from '@dxtmisha/functional'
 
+import type { EventClickValue } from '../../types/eventClickTypes'
+import type { MenuControlItem } from '../Menu'
+import type { WindowEmitOptions } from '../Window'
 import { Video } from './Video'
 
 import type { VideoPropsBasic } from './props'
@@ -379,6 +382,11 @@ export class VideoDesign<
     }
 
     const children: VNode[] = []
+    const controlsEnd = this.renderControlsEnd()
+    if (controlsEnd) {
+      children.push(controlsEnd)
+    }
+
     const controlsBar = this.renderControlsBar()
     if (controlsBar) {
       children.push(controlsBar)
@@ -395,11 +403,10 @@ export class VideoDesign<
     return h(
       'div',
       {
-        'key': 'controls',
-        'class': this.classes?.value.controls,
-        'data-video-interface': 'bottom',
-        'onFocusin': controls.onFocusIn,
-        'onFocusout': controls.onFocusOut
+        key: 'controls',
+        class: this.classes?.value.controls,
+        onFocusin: controls.onFocusIn,
+        onFocusout: controls.onFocusOut
       },
       children
     )
@@ -417,8 +424,9 @@ export class VideoDesign<
     return h(
       'div',
       {
-        key: 'timeline',
-        class: this.classes?.value.timeline
+        'key': 'timeline',
+        'class': this.classes?.value.timeline,
+        'data-video-interface': 'bottom'
       },
       [
         h(
@@ -454,6 +462,7 @@ export class VideoDesign<
    */
   readonly renderControlsBar = (): VNode | undefined => {
     const controls = this.item.i('controls')
+    const overflow = this.item.i('overflow')
     const timeline = this.item.i('timeline')
     const startChildren: VNode[] = []
 
@@ -461,18 +470,18 @@ export class VideoDesign<
       startChildren.push(...this.renderToolbarButton('play', controls.playButtonBinds))
     }
 
-    if (this.props.showStop) {
+    if (overflow.isInline('stop')) {
       startChildren.push(...this.renderToolbarButton('stop', controls.stopButtonBinds))
     }
 
     if (this.props.showVolume !== false) {
       const volumeChildren: VNode[] = []
 
-      if (this.props.showMute !== false) {
+      if (overflow.isInline('mute')) {
         volumeChildren.push(...this.renderToolbarButton('mute', controls.muteButtonBinds))
       }
 
-      if (this.props.showVolumeSlider !== false) {
+      if (overflow.isVolumeSliderShown()) {
         const volumeSliderNode = this.components?.renderOne(
           'slider',
           mergeProps(
@@ -512,7 +521,7 @@ export class VideoDesign<
       }
     }
 
-    if (this.props.showTime !== false) {
+    if (overflow.isTimeShown()) {
       startChildren.push(
         h(
           'span',
@@ -522,38 +531,113 @@ export class VideoDesign<
       )
     }
 
-    const endChildren: VNode[] = []
-
-    if (this.props.showPlaybackRate) {
-      endChildren.push(...this.renderToolbarButton('rate', controls.playbackRateButtonBinds))
-    }
-
-    if (this.props.showLoop) {
-      endChildren.push(...this.renderToolbarButton('loop', controls.loopButtonBinds))
-    }
-
-    if (this.props.showPictureInPicture) {
-      endChildren.push(...this.renderToolbarButton('pip', controls.pictureInPictureButtonBinds))
-    }
-
-    if (this.props.showFullscreen !== false) {
-      endChildren.push(...this.renderToolbarButton('fullscreen', controls.fullscreenButtonBinds))
-    }
-
-    if (startChildren.length === 0 && endChildren.length === 0) {
+    if (startChildren.length === 0) {
       return undefined
     }
 
     return h(
       'div',
       {
-        key: 'controlsBar',
-        class: this.classes?.value.controlsBar
+        'key': 'controlsBar',
+        'class': this.classes?.value.controlsBar,
+        'data-video-interface': 'bottom'
       },
       [
-        h('div', { key: 'controlsStart', class: this.classes?.value.controlsStart }, startChildren),
-        h('div', { key: 'controlsEnd', class: this.classes?.value.controlsEnd }, endChildren)
+        h('div', { key: 'controlsStart', class: this.classes?.value.controlsStart }, startChildren)
       ]
+    )
+  }
+
+  /**
+   * Renders top-right utility controls group (speed, loop, Picture-in-Picture, overflow menu, fullscreen).
+   *
+   * Рендерит верхнюю правую группу кнопок (скорость, повтор, картинка-в-картинке, меню переполнения, полный экран).
+   * @returns top-right controls VNode or undefined / VNode верхней правой группы кнопок или undefined
+   */
+  readonly renderControlsEnd = (): VNode | undefined => {
+    const controls = this.item.i('controls')
+    const overflow = this.item.i('overflow')
+    const endChildren: VNode[] = []
+
+    if (overflow.isInline('playbackRate')) {
+      endChildren.push(...this.renderToolbarButton('rate', controls.playbackRateButtonBinds))
+    }
+
+    if (overflow.isInline('loop')) {
+      endChildren.push(...this.renderToolbarButton('loop', controls.loopButtonBinds))
+    }
+
+    if (overflow.isInline('pictureInPicture')) {
+      endChildren.push(...this.renderToolbarButton('pip', controls.pictureInPictureButtonBinds))
+    }
+
+    const overflowMenu = this.renderOverflowMenu()
+    if (overflowMenu) {
+      endChildren.push(overflowMenu)
+    }
+
+    if (overflow.isInline('fullscreen')) {
+      endChildren.push(...this.renderToolbarButton('fullscreen', controls.fullscreenButtonBinds))
+    }
+
+    if (endChildren.length === 0) {
+      return undefined
+    }
+
+    return h(
+      'div',
+      {
+        'key': 'controlsEnd',
+        'class': this.classes?.value.controlsEnd,
+        'data-video-interface': 'top'
+      },
+      endChildren
+    )
+  }
+
+  /**
+   * Renders the responsive overflow menu grouping toolbar actions that do not fit inline.
+   *
+   * Рендерит адаптивное меню переполнения для кнопок панели, не помещающихся в строку.
+   * @returns overflow menu VNode or undefined / VNode меню переполнения или undefined
+   */
+  readonly renderOverflowMenu = (): VNode | undefined => {
+    const overflow = this.item.i('overflow')
+    if (!overflow.hasOverflowMenu()) {
+      return undefined
+    }
+
+    const controls = this.item.i('controls')
+    const engine = this.item.i('engine')
+
+    return this.components?.renderOne(
+      'menu',
+      mergeProps(
+        {
+          key: 'overflowMenu',
+          list: overflow.menuItems.value,
+          selected: overflow.selectedMenuValues.value,
+          tag: 'button',
+          roleList: 'menu',
+          roleItem: 'menuitem',
+          autoClose: true,
+          embedded: engine.fullscreen.value,
+          onClickLite: (eventValue: EventClickValue) => {
+            overflow.onMenuSelect(eventValue.value)
+          },
+          onWindow: (options: WindowEmitOptions) => {
+            controls.setMenuOpen(options.open)
+          }
+        },
+        this.props.menuAttrs ?? {}
+      ),
+      {
+        control: (menuProps: MenuControlItem) => this.renderToolbarButton(
+          'more',
+          mergeProps(menuProps.binds, controls.moreButtonBinds)
+        )
+      },
+      'overflowMenu'
     )
   }
 

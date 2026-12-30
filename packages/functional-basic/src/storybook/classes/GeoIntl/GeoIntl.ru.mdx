@@ -155,6 +155,17 @@ intl.currency('1500 USD')  // '1 500,00 $'
 
 **Возвращает:** `string` — Отформатированное число, за которым следует правильная словоформа.
 
+### `list`
+
+Объединяет элементы в перечень по правилам локали через `Intl.ListFormat`. Если `Intl` недоступен или вызвал ошибку, элементы объединяются через запятую.
+
+`list( values: readonly string[], options?: Intl.ListFormatOptions ): string`
+
+```typescript
+intl.list(['A', 'B', 'C']) // 'A, B, and C' для en-US
+intl.list(['A', 'B'], { type: 'disjunction' }) // 'A or B'
+```
+
 ## Даты и время
 
 ### `date` / `time`

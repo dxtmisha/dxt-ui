@@ -120,6 +120,17 @@ Chọn dạng số nhiều và định dạng số lượng. Truyền các biế
 const label = /*#__PURE__*/ formatter.plural(amount, 'item|items')
 ```
 
+#### `list`
+
+`list( values: RefOrNormal<readonly string[]>, options?: Intl.ListFormatOptions ): ComputedRef<string>`
+
+Ghép các phần tử thành danh sách theo quy tắc của locale.
+
+```typescript
+const names = ref(['Hanoi', 'Hue'])
+const label = /*#__PURE__*/ formatter.list(names, { type: 'conjunction' })
+```
+
 ### Dấu thập phân
 
 - `decimal(): ComputedRef<string>` — Trả dấu thập phân của locale.

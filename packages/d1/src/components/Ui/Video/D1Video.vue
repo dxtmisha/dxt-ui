@@ -14,6 +14,7 @@ import {
 import { D1Button } from '../Button'
 import { D1Icon } from '../Icon'
 import { D1Image } from '../Image'
+import { D1Menu } from '../Menu'
 import { D1Progress } from '../Progress'
 import { D1Slider } from '../Slider'
 
@@ -98,6 +99,7 @@ const design = new VideoDesign(
       button: D1Button,
       icon: D1Icon,
       image: D1Image,
+      menu: D1Menu,
       progress: D1Progress,
       slider: D1Slider
     },
@@ -108,6 +110,7 @@ const design = new VideoDesign(
       rate: buttonMod,
       loop: buttonMod,
       pip: buttonMod,
+      more: buttonMod,
       fullscreen: buttonMod,
       playOverlayButton: playOverlayButtonMod,
       retryButton: retryButtonMod,

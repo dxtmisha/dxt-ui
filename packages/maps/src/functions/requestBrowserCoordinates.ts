@@ -1,17 +1,19 @@
 import { isDomRuntime, type ErrorCenterInstance } from '@dxtmisha/functional-basic'
 
-import type { MapsCoordinates } from '../types/mapsTypes'
+import type { MapCoordinates } from '../types/mapsTypes'
 
 /**
  * Asks the browser geolocation for the coordinates of the user.
  *
  * Запрашивает у геолокации браузера координаты пользователя.
  * @param errorCenter error reporting instance / экземпляр центра ошибок
+ * @param options optional browser position options / необязательные параметры геолокации браузера
  * @returns coordinates, if the browser provides them / координаты, если браузер их отдаёт
  */
 export async function requestBrowserCoordinates(
-  errorCenter: ErrorCenterInstance
-): Promise<MapsCoordinates | undefined> {
+  errorCenter: ErrorCenterInstance,
+  options?: PositionOptions
+): Promise<MapCoordinates | undefined> {
   if (!isDomRuntime() || !navigator.geolocation) {
     return undefined
   }
@@ -25,7 +27,8 @@ export async function requestBrowserCoordinates(
       (error) => {
         errorCenter.on({ group: 'maps', code: 'geolocation', details: error })
         resolve(undefined)
-      }
+      },
+      options
     )
   })
 }

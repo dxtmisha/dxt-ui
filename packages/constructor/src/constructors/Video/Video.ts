@@ -28,6 +28,7 @@ import { SkeletonInclude } from '../Skeleton'
 import { VideoControls } from './VideoControls'
 import { VideoEngine } from './VideoEngine'
 import { VideoKeyboard } from './VideoKeyboard'
+import { VideoOverflow } from './VideoOverflow'
 import { VideoTimeline } from './VideoTimeline'
 
 import type { VideoSlotData } from './basicTypes'
@@ -53,6 +54,8 @@ export type VideoConstructors = {
   image: typeof ImageInclude
   /** Keyboard shortcuts helper constructor / Конструктор горячих клавиш */
   keyboard: typeof VideoKeyboard
+  /** Responsive toolbar overflow constructor / Конструктор адаптивного переполнения панели */
+  overflow: typeof VideoOverflow
   /** Skeleton include constructor / Конструктор подключения скелетона */
   skeleton: typeof SkeletonInclude
   /** Text localization include constructor / Конструктор локализации текстов */
@@ -126,6 +129,16 @@ export class Video extends DesignLogicAbstract<
         () => this.i('engine')
       ]
     },
+    overflow: {
+      item: VideoOverflow,
+      parameters: () => [
+        this.props,
+        this.element,
+        () => this.i('engine'),
+        () => this.i('controls'),
+        () => this.i('text')
+      ]
+    },
     skeleton: {
       item: SkeletonInclude,
       parameters: () => [
@@ -173,9 +186,10 @@ export class Video extends DesignLogicAbstract<
   ) {
     super(props, element, naming, components, slots, emits, constructors)
 
-    // Eagerly instantiate lifecycle engine and controls timer manager
+    // Eagerly instantiate lifecycle engine, controls timer manager, and resize overflow tracker
     this.i('engine')
     this.i('controls')
+    this.i('overflow')
   }
 
   /**

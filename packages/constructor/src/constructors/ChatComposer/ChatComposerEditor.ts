@@ -315,6 +315,40 @@ export class ChatComposerEditor extends DesignLifecycleAbstract {
         event.preventDefault()
         this.placeCaretRelativeToNode(adjacentToken, direction === 'backward' ? 'before' : 'after')
       }
+
+      return
+    }
+
+    if (
+      (event.key === 'Home' || event.key === 'End')
+      && !event.shiftKey
+      && !event.altKey
+      && !event.ctrlKey
+      && !event.metaKey
+    ) {
+      const editor = this.editorElement.value
+
+      if (!editor || !isDomRuntime()) {
+        return
+      }
+
+      const edge = event.key === 'Home' ? 'start' : 'end'
+      const edgeToken = this.getEdgeToken(editor, edge)
+
+      if (!edgeToken) {
+        return
+      }
+
+      const fullText = this.readDomSnapshot(editor).text
+      this.updateCaretOffset()
+
+      if (edge === 'start' && !fullText.slice(0, this.lastCaretOffset).includes('\n')) {
+        event.preventDefault()
+        this.placeCaretRelativeToNode(edgeToken, 'before')
+      } else if (edge === 'end' && !fullText.slice(this.lastCaretOffset).includes('\n')) {
+        event.preventDefault()
+        this.placeCaretRelativeToNode(edgeToken, 'after')
+      }
     }
   }
 
@@ -553,6 +587,34 @@ export class ChatComposerEditor extends DesignLifecycleAbstract {
       }
 
       return this.findSiblingToken(container, editor, direction)
+    }
+
+    return undefined
+  }
+
+  /**
+   * Returns the first or last non-empty direct child of the editor when it is an inline quote token.
+   *
+   * Возвращает первый или последний непустой прямой дочерний узел редактора, если это строчный токен цитаты.
+   * @param editor editor root element / корневой элемент редактора
+   * @param edge boundary edge to inspect / проверяемый край
+   * @returns edge token element or undefined / крайний элемент токена или undefined
+   */
+  protected getEdgeToken(editor: HTMLDivElement, edge: 'start' | 'end'): HTMLElement | undefined {
+    let current = edge === 'start' ? editor.firstChild : editor.lastChild
+
+    while (current) {
+      if (this.isSentinelBreak(current)) {
+        current = edge === 'start' ? current.nextSibling : current.previousSibling
+        continue
+      }
+
+      if (current.nodeType === Node.TEXT_NODE && (current.textContent ?? '').length === 0) {
+        current = edge === 'start' ? current.nextSibling : current.previousSibling
+        continue
+      }
+
+      return this.isTokenElement(current) ? (current as HTMLElement) : undefined
     }
 
     return undefined

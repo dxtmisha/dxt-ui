@@ -97,7 +97,14 @@ import D1FieldLabel from '../../src/components/Ui/FieldLabel/D1FieldLabelAiWiki.
 import D1FieldMessage from '../../src/components/Ui/FieldMessage/D1FieldMessageAiWiki.vue'
 import D1Form from '../../src/components/Ui/Form/D1FormAiWiki.vue'
 import D1FormattedDate from '../../src/components/Ui/FormattedDate/D1FormattedDateAiWiki.vue'
+import D1FormattedFileSize from '../../src/components/Ui/FormattedFileSize/D1FormattedFileSizeAiWiki.vue'
+import D1FormattedGeo from '../../src/components/Ui/FormattedGeo/D1FormattedGeoAiWiki.vue'
+import D1FormattedList from '../../src/components/Ui/FormattedList/D1FormattedListAiWiki.vue'
+import D1FormattedName from '../../src/components/Ui/FormattedName/D1FormattedNameAiWiki.vue'
 import D1FormattedNumber from '../../src/components/Ui/FormattedNumber/D1FormattedNumberAiWiki.vue'
+import D1FormattedPercent from '../../src/components/Ui/FormattedPercent/D1FormattedPercentAiWiki.vue'
+import D1FormattedPhone from '../../src/components/Ui/FormattedPhone/D1FormattedPhoneAiWiki.vue'
+import D1FormattedPlural from '../../src/components/Ui/FormattedPlural/D1FormattedPluralAiWiki.vue'
 import D1FormattedUnit from '../../src/components/Ui/FormattedUnit/D1FormattedUnitAiWiki.vue'
 import D1Gallery from '../../src/components/Ui/Gallery/D1GalleryAiWiki.vue'
 import D1GalleryThumbnails from '../../src/components/Ui/GalleryThumbnails/D1GalleryThumbnailsAiWiki.vue'
@@ -304,7 +311,14 @@ export const aiList: any[] = [
   D1FieldMessage,
   D1Form,
   D1FormattedDate,
+  D1FormattedFileSize,
+  D1FormattedGeo,
+  D1FormattedList,
+  D1FormattedName,
   D1FormattedNumber,
+  D1FormattedPercent,
+  D1FormattedPhone,
+  D1FormattedPlural,
   D1FormattedUnit,
   D1Gallery,
   D1GalleryThumbnails,

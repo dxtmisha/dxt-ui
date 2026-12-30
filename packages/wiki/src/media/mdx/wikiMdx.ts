@@ -104,8 +104,15 @@ import { wikiMdxField } from './Field/wikiMdxField'
 import { wikiMdxFieldCounter } from './FieldCounter/wikiMdxFieldCounter'
 import { wikiMdxFieldLabel } from './FieldLabel/wikiMdxFieldLabel'
 import { wikiMdxFieldMessage } from './FieldMessage/wikiMdxFieldMessage'
+import { wikiMdxFormattedGeo } from './FormattedGeo/wikiMdxFormattedGeo'
 import { wikiMdxFormattedNumber } from './FormattedNumber/wikiMdxFormattedNumber'
 import { wikiMdxFormattedUnit } from './FormattedUnit/wikiMdxFormattedUnit'
+import { wikiMdxFormattedList } from './FormattedList/wikiMdxFormattedList'
+import { wikiMdxFormattedPercent } from './FormattedPercent/wikiMdxFormattedPercent'
+import { wikiMdxFormattedPlural } from './FormattedPlural/wikiMdxFormattedPlural'
+import { wikiMdxFormattedFileSize } from './FormattedFileSize/wikiMdxFormattedFileSize'
+import { wikiMdxFormattedPhone } from './FormattedPhone/wikiMdxFormattedPhone'
+import { wikiMdxFormattedName } from './FormattedName/wikiMdxFormattedName'
 import { wikiMdxForm } from './Form/wikiMdxForm'
 import { wikiMdxGallery } from './Gallery/wikiMdxGallery'
 import { wikiMdxGalleryThumbnails } from './GalleryThumbnails/wikiMdxGalleryThumbnails'
@@ -316,8 +323,15 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxFieldCounter,
   wikiMdxFieldLabel,
   wikiMdxFieldMessage,
+  wikiMdxFormattedGeo,
   wikiMdxFormattedNumber,
   wikiMdxFormattedUnit,
+  wikiMdxFormattedList,
+  wikiMdxFormattedPercent,
+  wikiMdxFormattedPlural,
+  wikiMdxFormattedFileSize,
+  wikiMdxFormattedPhone,
+  wikiMdxFormattedName,
   wikiMdxForm,
   wikiMdxGallery,
   wikiMdxGalleryThumbnails,

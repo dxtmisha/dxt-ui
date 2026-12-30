@@ -43,27 +43,27 @@ const inspectEmbedCode = () => {
 }
 
 const providersMatrix = [
-  { name: 'direct', label: 'Direct MP4 (API)', url: DIRECT_SAMPLE_URL, control: true },
-  { name: 'youtube', label: 'YouTube (API)', url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', control: true },
-  { name: 'vimeo', label: 'Vimeo (API)', url: 'https://vimeo.com/76979871', control: true },
-  { name: 'dailymotion', label: 'Dailymotion (Embed/API)', url: 'https://www.dailymotion.com/video/x84sh87', control: false },
-  { name: 'twitch', label: 'Twitch (API)', url: 'https://www.twitch.tv/videos/123456789', control: true },
-  { name: 'wistia', label: 'Wistia (API)', url: 'https://fast.wistia.com/medias/abc123def4', control: true },
-  { name: 'tiktok', label: 'TikTok (Embed)', url: 'https://www.tiktok.com/@user/video/7123456789012345678', control: false },
-  { name: 'bunny-stream', label: 'Bunny Stream (API)', url: 'https://iframe.mediadelivery.net/embed/12345/abcdef12-3456-7890-abcd-ef1234567890', control: true },
-  { name: 'cloudflare-stream', label: 'Cloudflare Stream (API)', url: 'https://customer-demo.cloudflarestream.com/0123456789abcdef0123456789abcdef/iframe', control: true },
-  { name: 'vk', label: 'VK Video (API)', url: 'https://vk.com/video-123456_789012', control: true },
-  { name: 'rutube', label: 'Rutube (API)', url: 'https://rutube.ru/video/0123456789abcdef0123456789abcdef/', control: true },
-  { name: 'kinescope', label: 'Kinescope (API)', url: 'https://kinescope.io/202345678', control: true },
-  { name: 'ok', label: 'OK Video (Embed)', url: 'https://ok.ru/video/123456789012', control: false },
-  { name: 'dzen', label: 'Dzen Video (Embed)', url: 'https://dzen.ru/video/watch/0123456789abcdef01234567', control: false },
-  { name: 'bilibili', label: 'Bilibili (Embed)', url: 'https://www.bilibili.com/video/BV1GJ411x7h7', control: false },
-  { name: 'youku', label: 'Youku (Embed)', url: 'https://v.youku.com/v_show/id_XNTkxNjA5NjA4MA==.html', control: false },
-  { name: 'tencent', label: 'Tencent Video (Embed)', url: 'https://v.qq.com/x/page/a0123456789.html', control: false },
-  { name: 'douyin', label: 'Douyin (Embed)', url: 'https://www.douyin.com/video/7123456789012345678', control: false },
-  { name: 'iqiyi', label: 'iQIYI (Embed)', url: 'https://www.iqiyi.com/v_19rr123456.html', control: false },
-  { name: 'facebook', label: 'Facebook Video (Embed)', url: 'https://www.facebook.com/watch/?v=123456789012345', control: false },
-  { name: 'loom', label: 'Loom (Embed)', url: 'https://www.loom.com/share/0123456789abcdef0123456789abcdef', control: false }
+  { name: 'direct', label: 'Direct MP4 (API · auto cover)', url: DIRECT_SAMPLE_URL, control: true },
+  { name: 'youtube', label: 'YouTube (API · auto cover)', url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', control: true },
+  { name: 'vimeo', label: 'Vimeo (API · auto cover)', url: 'https://vimeo.com/76979871', control: true },
+  { name: 'dailymotion', label: 'Dailymotion (API · auto cover)', url: 'https://www.dailymotion.com/video/x84sh87', control: true },
+  { name: 'twitch', label: 'Twitch (API)', url: 'https://www.twitch.tv/nasa', control: true, poster: toDemoPicture(1) },
+  { name: 'wistia', label: 'Wistia (API · auto cover)', url: 'https://fast.wistia.com/medias/e4a27b971d', control: true },
+  { name: 'tiktok', label: 'TikTok (API)', url: 'https://www.tiktok.com/@zachking/video/6768504823336815877', control: true, poster: toDemoPicture(2) },
+  { name: 'bunny-stream', label: 'Bunny Stream (API)', url: 'https://player.mediadelivery.net/embed/422431/7f24d2e1-ef59-4614-af69-94746c9fc663', control: true, poster: toDemoPicture(3) },
+  { name: 'cloudflare-stream', label: 'Cloudflare Stream (API · auto cover)', url: 'https://customer-f33zs165nr7gyfy4.cloudflarestream.com/6b9e68b07dfee8cc2d116e4c51d6a957/iframe', control: true },
+  { name: 'vk', label: 'VK Video (API)', url: 'https://vkvideo.ru/video_ext.php?oid=-227034863&id=456239527&hash=99fae216cf20dcdc', control: true, poster: toDemoPicture(4) },
+  { name: 'rutube', label: 'Rutube (API · auto cover)', url: 'https://rutube.ru/video/9e4cd81a6b2566e9d949881dbb53905e/', control: true },
+  { name: 'kinescope', label: 'Kinescope (API · auto cover)', url: 'https://kinescope.io/202345678', control: true },
+  { name: 'ok', label: 'OK Video (Embed)', url: 'https://ok.ru/videoembed/916692339423', control: false, poster: toDemoPicture(5) },
+  { name: 'dzen', label: 'Dzen Video (Embed)', url: 'https://dzen.ru/embed/vkwv7h1XubhU', control: false, poster: toDemoPicture(6) },
+  { name: 'bilibili', label: 'Bilibili (Embed)', url: 'https://www.bilibili.com/video/BV1xx411c7mD', control: false, poster: toDemoPicture(1) },
+  { name: 'youku', label: 'Youku (Embed)', url: 'https://v.youku.com/v_show/id_XMzkxNDU4MDE1Mg==.html', control: false, poster: toDemoPicture(2) },
+  { name: 'tencent', label: 'Tencent Video (Embed)', url: 'https://v.qq.com/x/page/a00269ix3l8.html', control: false, poster: toDemoPicture(3) },
+  { name: 'douyin', label: 'Douyin (Embed)', url: 'https://www.douyin.com/video/7153549929326120227', control: false, poster: toDemoPicture(4) },
+  { name: 'iqiyi', label: 'iQIYI (Embed)', url: 'https://open.iqiyi.com/developer/player_js/coopPlayerIndex.html?vid=680bc897b8e76852d6fc756597a34ae1&tvId=9841696809&accessToken=2.f22860a2479ad60d8da7697274de9346', control: false, poster: toDemoPicture(5) },
+  { name: 'facebook', label: 'Facebook Video (Embed)', url: 'https://www.facebook.com/facebook/videos/10153231379946729/', control: false, poster: toDemoPicture(6) },
+  { name: 'loom', label: 'Loom (Embed · auto cover)', url: 'https://www.loom.com/share/221f217704be4b668928c1a4cacb2f0e', control: false }
 ]
 
 const aspectRatios: VideoAspectRatio[] = ['wide', 'standard', 'square', 'vertical', 'cinema', 'auto']
@@ -208,6 +208,7 @@ const playgroundEmbedPreview = computed(() => playgroundSrc.value)
             <D1TextLabel>{{ item.label }}</D1TextLabel>
             <D1Video
               :src="item.url"
+              :poster="item.poster"
               :title="item.label"
               show-provider-badge
               preview
@@ -238,8 +239,8 @@ const playgroundEmbedPreview = computed(() => playgroundSrc.value)
           </D1GridItem>
           <D1GridItem base="12" md="4">
             <D1Video
-              src="https://www.bilibili.com/video/BV1GJ411x7h7"
-              title="Bilibili live embed"
+              src="https://www.loom.com/share/221f217704be4b668928c1a4cacb2f0e"
+              title="Loom live embed"
               show-provider-badge
               bordered
             />
@@ -421,8 +422,8 @@ const playgroundEmbedPreview = computed(() => playgroundSrc.value)
                 label="Source"
                 :option="[
                   { label: 'Direct MP4', value: DIRECT_SAMPLE_URL },
-                  { label: 'Bilibili (embed)', value: 'https://www.bilibili.com/video/BV1GJ411x7h7' },
-                  { label: 'Loom (embed)', value: 'https://www.loom.com/share/0123456789abcdef0123456789abcdef' },
+                  { label: 'YouTube (API)', value: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ' },
+                  { label: 'Loom (embed)', value: 'https://www.loom.com/share/221f217704be4b668928c1a4cacb2f0e' },
                   { label: 'Empty', value: '' }
                 ]"
               />

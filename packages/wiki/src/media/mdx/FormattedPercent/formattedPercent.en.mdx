@@ -1,0 +1,24 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `FormattedPercent` component is an inline text component that displays a percentage.
+
+**Key features:**
+
+- **Percent or Ratio:** `25` is 25% by default; with `ratio` the value is a fraction and `0.25` is 25%
+- **Precision:** `fractionDigits` limits the digits after the point, 2 by default
+- **Invalid Value Placeholder:** An empty or invalid value is replaced with the `valueInvalid` text (`--` by default)
+- **Formatting Bypass:** When `formatting` is `false`, the value is shown without formatting
+- **SSR:** On the server and until mounted on the client the value is shown as it is, so the markup matches
+- **Locale Override:** The `language` prop fixes the locale, otherwise the global one is followed reactively
+
+<Source
+    code={`
+<template>
+  <FormattedPercent :value="25" language="en-US"/> <!-- "25%" -->
+  <FormattedPercent :value="0.25" ratio language="en-US"/> <!-- "25%" -->
+</template>
+  `}
+    language="html"
+/>
+
+> FormattedPercent displays a percentage.

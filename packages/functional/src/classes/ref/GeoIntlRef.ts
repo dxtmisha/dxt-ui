@@ -216,6 +216,21 @@ export class GeoIntlRef {
   }
 
   /**
+   * Joins the items into a list according to the rules of the language.
+   *
+   * Объединяет элементы в перечень по правилам языка.
+   * @param values Items of the list; a ref is supported where declared. / Элементы перечня; ссылка поддерживается согласно сигнатуре.
+   * @param options Intl.ListFormat options. / Опции Intl.ListFormat.
+   * @returns Computed result; read it through .value. / Вычисляемый результат; читайте через .value.
+   */
+  list(
+    values: RefOrNormal<readonly string[]>,
+    options?: Intl.ListFormatOptions
+  ): ComputedRef<string> {
+    return computed(() => this.intl.value.list(getRef(values), options))
+  }
+
+  /**
    * Selects a plural word form and formats its count. Pass pipe-separated word variants supported by `GeoIntl`.
    *
    * Выбирает форму множественного числа и форматирует количество. Передавайте варианты слов через вертикальную черту по правилам `GeoIntl`.

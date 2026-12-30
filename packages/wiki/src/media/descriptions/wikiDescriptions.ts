@@ -95,8 +95,15 @@ import { wikiDescriptionsFieldCounter } from './wikiDescriptionsFieldCounter'
 import { wikiDescriptionsFieldLabel } from './wikiDescriptionsFieldLabel'
 import { wikiDescriptionsFieldMessage } from './wikiDescriptionsFieldMessage'
 import { wikiDescriptionsFormattedDate } from './wikiDescriptionsFormattedDate'
+import { wikiDescriptionsFormattedGeo } from './wikiDescriptionsFormattedGeo'
 import { wikiDescriptionsFormattedNumber } from './wikiDescriptionsFormattedNumber'
 import { wikiDescriptionsFormattedUnit } from './wikiDescriptionsFormattedUnit'
+import { wikiDescriptionsFormattedList } from './wikiDescriptionsFormattedList'
+import { wikiDescriptionsFormattedPercent } from './wikiDescriptionsFormattedPercent'
+import { wikiDescriptionsFormattedPlural } from './wikiDescriptionsFormattedPlural'
+import { wikiDescriptionsFormattedFileSize } from './wikiDescriptionsFormattedFileSize'
+import { wikiDescriptionsFormattedPhone } from './wikiDescriptionsFormattedPhone'
+import { wikiDescriptionsFormattedName } from './wikiDescriptionsFormattedName'
 import { wikiDescriptionsForm } from './wikiDescriptionsForm'
 import { wikiDescriptionsGallery } from './wikiDescriptionsGallery'
 import { wikiDescriptionsGalleryThumbnails } from './wikiDescriptionsGalleryThumbnails'
@@ -301,8 +308,15 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsFieldLabel,
   wikiDescriptionsFieldMessage,
   wikiDescriptionsFormattedDate,
+  wikiDescriptionsFormattedGeo,
   wikiDescriptionsFormattedNumber,
   wikiDescriptionsFormattedUnit,
+  wikiDescriptionsFormattedList,
+  wikiDescriptionsFormattedPercent,
+  wikiDescriptionsFormattedPlural,
+  wikiDescriptionsFormattedFileSize,
+  wikiDescriptionsFormattedPhone,
+  wikiDescriptionsFormattedName,
   wikiDescriptionsForm,
   wikiDescriptionsGallery,
   wikiDescriptionsGalleryThumbnails,

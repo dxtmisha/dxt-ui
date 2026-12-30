@@ -6,7 +6,9 @@ const GOOGLE_PLACE_FIELDS = [
   'displayName',
   'formattedAddress',
   'addressComponents',
-  'location'
+  'location',
+  'viewport',
+  'types'
 ] as const
 
 /**

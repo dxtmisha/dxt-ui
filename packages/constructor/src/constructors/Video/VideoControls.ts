@@ -23,6 +23,9 @@ export class VideoControls extends DesignLifecycleDelayAbstract<'autohide'> {
   /** Whether focus is inside the controls bar / Находится ли фокус внутри панели управления */
   readonly isFocused = ref<boolean>(false)
 
+  /** Whether the overflow menu is currently open / Открыто ли сейчас меню переполнения */
+  readonly isMenuOpen = ref<boolean>(false)
+
   /** Whether a pointer button is held down / Удерживается ли указатель */
   protected pressed: boolean = false
 
@@ -87,11 +90,28 @@ export class VideoControls extends DesignLifecycleDelayAbstract<'autohide'> {
       return true
     }
 
-    if (this.isFocused.value) {
+    if (this.isFocused.value || this.isMenuOpen.value) {
       return true
     }
 
     return this.isVisible.value
+  }
+
+  /**
+   * Updates overflow menu open state so controls stay visible while the menu is open.
+   *
+   * Обновляет состояние открытия меню переполнения, чтобы панель не скрывалась при открытом меню.
+   * @param open whether the overflow menu is open / открыто ли меню переполнения
+   */
+  readonly setMenuOpen = (open: boolean): void => {
+    this.isMenuOpen.value = open
+
+    if (open) {
+      this.isVisible.value = true
+      this.stopTimeout('autohide')
+    } else {
+      this.scheduleHide()
+    }
   }
 
   /** Shows controls and restarts auto-hide timer / Показывает панель и перезапускает таймер скрытия */
@@ -343,6 +363,15 @@ export class VideoControls extends DesignLifecycleDelayAbstract<'autohide'> {
     }
   }
 
+  /** Overflow menu trigger button bindings / Привязки кнопки вызова меню переполнения */
+  get moreButtonBinds(): ConstrBind {
+    return {
+      icon: this.props.iconMore,
+      disabled: Boolean(this.props.disabled),
+      ...AriaStaticInclude.label(this.text().more)
+    }
+  }
+
   /** Retry button bindings shown in error state / Привязки кнопки повтора в состоянии ошибки */
   get retryButtonBinds(): ConstrBind {
     const engine = this.engine()
@@ -380,7 +409,7 @@ export class VideoControls extends DesignLifecycleDelayAbstract<'autohide'> {
    * @returns true if busy / true, если интерфейс занят пользователем
    */
   protected isBusy(): boolean {
-    if (this.pressed || this.over || this.isFocused.value) {
+    if (this.pressed || this.over || this.isFocused.value || this.isMenuOpen.value) {
       return true
     }
 

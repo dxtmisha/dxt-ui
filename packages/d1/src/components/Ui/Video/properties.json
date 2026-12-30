@@ -8,6 +8,7 @@
   "controlsPadding": "{sys.spacing.sm}",
   "overlayPadding": "{sys.spacing.sm}",
   "timelineHeight": "{ref.spacing.1}",
+  "timelineHeightActive": "{ref.spacing.3}",
   "autoMinHeight": "{ref.spacing.48}",
   "focus-visible": {
     "outline-style": "solid",
@@ -46,22 +47,25 @@
       "outline-width": "{ref.spacing.2px}",
       "outline-color": "{sys.palette.primary}",
       "outline-opacity": "{sys.opacity.outline}",
-      "border-radius": "{sys.rounded.sm}"
+      "outline-offset": "calc(0px - {ref.spacing.2px})",
+      "border-radius": "{sys.rounded.none}"
     }
   },
   "#timelineTrack": {
-    "border-radius": "{sys.rounded.full}",
+    "border-radius": "{sys.rounded.none}",
     "background-color": "{ref.palette.black.950}",
     "background-opacity": "{ref.opacity.52}",
-    "backdrop-filter": "{sys.blur.sm}"
+    "backdrop-filter": "{sys.blur.sm}",
+    "transition-duration": "{d.sys.transitionDuration.sm}",
+    "transition-timing-function": "{d.sys.transitionFunction.standard}"
   },
   "#timelineBuffered": {
-    "border-radius": "{sys.rounded.full}",
+    "border-radius": "{sys.rounded.none}",
     "background-color": "{sys.palette.onSurface}",
     "background-opacity": "{sys.opacity.scrim}"
   },
   "#timelineProgress": {
-    "border-radius": "{sys.rounded.full}",
+    "border-radius": "{sys.rounded.none}",
     "palette-background": "{sys.palette.primary}"
   },
   "#time": {

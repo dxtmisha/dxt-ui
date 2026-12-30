@@ -16,6 +16,7 @@
     --d1-video-controlsPadding: var(--d1-sys-spacing-sm);
     --d1-video-overlayPadding: var(--d1-sys-spacing-sm);
     --d1-video-timelineHeight: var(--d1-ref-spacing-1);
+    --d1-video-timelineHeightActive: var(--d1-ref-spacing-3);
     
     @include ui.color(#{var(--d1-sys-palette-onSurface)});
     
@@ -60,10 +61,11 @@
       &:has(.d1-video__timelineInput:focus-visible) {
         @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
         
-        border-radius: var(--d1-sys-rounded-sm);
+        border-radius: var(--d1-sys-rounded-none);
         outline-width: var(--d1-ref-spacing-2px);
         outline-style: solid;
         @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+        outline-offset: calc(0px - var(--d1-ref-spacing-2px));
       }
     }
     
@@ -71,22 +73,25 @@
       @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
       @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
       
-      border-radius: var(--d1-sys-rounded-full);
+      border-radius: var(--d1-sys-rounded-none);
       
       backdrop-filter: var(--d1-sys-blur-sm);
+      
+      transition-timing-function: var(--d-sys-transitionFunction-standard);
+      transition-duration: var(--d-sys-transitionDuration-sm);
     }
     
     &__timelineBuffered {
       @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
       @include ui.backgroundOpacity(#{var(--d1-sys-opacity-scrim)});
       
-      border-radius: var(--d1-sys-rounded-full);
+      border-radius: var(--d1-sys-rounded-none);
     }
     
     &__timelineProgress {
       @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
       
-      border-radius: var(--d1-sys-rounded-full);
+      border-radius: var(--d1-sys-rounded-none);
     }
     
     &__controlButton {

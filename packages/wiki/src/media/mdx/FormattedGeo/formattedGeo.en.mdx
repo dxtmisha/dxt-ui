@@ -1,0 +1,39 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `FormattedGeo` component is an inline text component that displays the name of a country, a language or a currency by its code, in the language of the user.
+
+It accepts a country code (`VN`), a language code (`vi`) or a full locale (`vi-VN`), takes the part that the selected `type` needs and resolves the name with `GeoIntl`. The name follows the global locale reactively, unless the `language` prop fixes it.
+
+**Key features:**
+
+- **Countries and Languages:** `type` selects what the code stands for: `country` (default), `language` or `currency`
+- **Locale Input:** A full locale is accepted: `vi-VN` gives `Vietnam` for a country and `Vietnamese` for a language
+- **Invalid Value Placeholder:** A code that has no name, including an empty one, is replaced with the `valueInvalid` text (`--` by default) while formatting is enabled
+- **Formatting Bypass:** When `formatting` is `false`, the value is shown as it is
+- **Locale Override:** The `language` prop sets the language of the name, with reactive fallback to the global locale
+- **SSR:** On the server and until mounted on the client the value is shown as it is, so the markup matches; the name appears after mounting
+- **Lightweight Rendering:** Renders inline as a native `<span>` element
+
+**Common use cases:**
+
+- Showing the country of a user, an address or a delivery
+- Listing the languages of a product, a course or a document
+
+<Source
+    code={`
+<template>
+  <FormattedGeo value="VN" language="en-US"/> <!-- "Vietnam" -->
+  <FormattedGeo value="vi" type="language" language="en-US"/> <!-- "Vietnamese" -->
+  <FormattedGeo value="vi-VN" language="ru-RU"/> <!-- "Вьетнам" -->
+
+  <!-- A code that has no name -->
+  <FormattedGeo value="QQ" value-invalid="unknown"/> <!-- "unknown" -->
+
+  <!-- Raw value output -->
+  <FormattedGeo value="VN" :formatting="false"/> <!-- "VN" -->
+</template>
+  `}
+    language="html"
+/>
+
+> FormattedGeo turns country and language codes into readable names without lists or dictionaries in the application.

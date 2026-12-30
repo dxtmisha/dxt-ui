@@ -914,6 +914,34 @@
     "./Video": {
       "types": "./dist/constructors/Video/index.d.ts",
       "default": "./dist/video.js"
+    },
+    "./FormattedGeo": {
+      "types": "./dist/constructors/FormattedGeo/index.d.ts",
+      "default": "./dist/formattedGeo.js"
+    },
+    "./FormattedName": {
+      "types": "./dist/constructors/FormattedName/index.d.ts",
+      "default": "./dist/formattedName.js"
+    },
+    "./FormattedPhone": {
+      "types": "./dist/constructors/FormattedPhone/index.d.ts",
+      "default": "./dist/formattedPhone.js"
+    },
+    "./FormattedFileSize": {
+      "types": "./dist/constructors/FormattedFileSize/index.d.ts",
+      "default": "./dist/formattedFileSize.js"
+    },
+    "./FormattedPlural": {
+      "types": "./dist/constructors/FormattedPlural/index.d.ts",
+      "default": "./dist/formattedPlural.js"
+    },
+    "./FormattedPercent": {
+      "types": "./dist/constructors/FormattedPercent/index.d.ts",
+      "default": "./dist/formattedPercent.js"
+    },
+    "./FormattedList": {
+      "types": "./dist/constructors/FormattedList/index.d.ts",
+      "default": "./dist/formattedList.js"
     }
   },
   "buildOptions": {

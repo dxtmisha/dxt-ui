@@ -921,6 +921,34 @@
     "./D1Video": {
       "types": "./dist/library/D1Video.d.ts",
       "default": "./dist/library/D1Video.js"
+    },
+    "./D1FormattedGeo": {
+      "types": "./dist/library/D1FormattedGeo.d.ts",
+      "default": "./dist/library/D1FormattedGeo.js"
+    },
+    "./D1FormattedName": {
+      "types": "./dist/library/D1FormattedName.d.ts",
+      "default": "./dist/library/D1FormattedName.js"
+    },
+    "./D1FormattedPhone": {
+      "types": "./dist/library/D1FormattedPhone.d.ts",
+      "default": "./dist/library/D1FormattedPhone.js"
+    },
+    "./D1FormattedFileSize": {
+      "types": "./dist/library/D1FormattedFileSize.d.ts",
+      "default": "./dist/library/D1FormattedFileSize.js"
+    },
+    "./D1FormattedPlural": {
+      "types": "./dist/library/D1FormattedPlural.d.ts",
+      "default": "./dist/library/D1FormattedPlural.js"
+    },
+    "./D1FormattedPercent": {
+      "types": "./dist/library/D1FormattedPercent.d.ts",
+      "default": "./dist/library/D1FormattedPercent.js"
+    },
+    "./D1FormattedList": {
+      "types": "./dist/library/D1FormattedList.d.ts",
+      "default": "./dist/library/D1FormattedList.js"
     }
   },
   "buildOptions": {

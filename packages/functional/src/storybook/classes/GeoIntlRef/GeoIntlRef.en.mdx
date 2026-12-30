@@ -120,6 +120,17 @@ Selects a plural word form and formats its count. Pass pipe-separated word varia
 const label = /*#__PURE__*/ formatter.plural(amount, 'item|items')
 ```
 
+#### `list`
+
+`list( values: RefOrNormal<readonly string[]>, options?: Intl.ListFormatOptions ): ComputedRef<string>`
+
+Joins items into a list by the rules of the locale.
+
+```typescript
+const names = ref(['Hanoi', 'Hue'])
+const label = /*#__PURE__*/ formatter.list(names, { type: 'conjunction' })
+```
+
 ### Decimal separator
 
 - `decimal(): ComputedRef<string>` — Returns the locale decimal separator.

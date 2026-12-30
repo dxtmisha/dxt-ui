@@ -1,0 +1,24 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `FormattedPlural` component is an inline text component that displays a number with a word in the matching plural form.
+
+**Key features:**
+
+- **Plural Rules:** The form is selected by the rules of the language
+- **Word Forms:** `words` lists the forms separated by `|` in the order one, two, few, many, other, zero
+- **Invalid Value Placeholder:** An empty or invalid value is replaced with the `valueInvalid` text (`--` by default)
+- **Formatting Bypass:** When `formatting` is `false`, the value is shown without formatting
+- **SSR:** On the server and until mounted on the client the value is shown as it is, so the markup matches
+- **Locale Override:** The `language` prop fixes the locale, otherwise the global one is followed reactively
+
+<Source
+    code={`
+<template>
+  <FormattedPlural :value="5" words="file|files" language="en-US"/> <!-- "5 files" -->
+  <FormattedPlural :value="2" words="файл|файла|файлов" language="ru-RU"/> <!-- "2 файла" -->
+</template>
+  `}
+    language="html"
+/>
+
+> FormattedPlural displays a number with a word in the matching plural form.

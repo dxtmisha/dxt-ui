@@ -91,8 +91,15 @@ import { wikiDialog } from './wikiDialog'
 import { wikiDraggableWrapper } from './wikiDraggableWrapper'
 import { wikiDrawer } from './wikiDrawer'
 import { wikiField } from './wikiField'
+import { wikiFormattedGeo } from './wikiFormattedGeo'
 import { wikiFormattedNumber } from './wikiFormattedNumber'
 import { wikiFormattedUnit } from './wikiFormattedUnit'
+import { wikiFormattedList } from './wikiFormattedList'
+import { wikiFormattedPercent } from './wikiFormattedPercent'
+import { wikiFormattedPlural } from './wikiFormattedPlural'
+import { wikiFormattedFileSize } from './wikiFormattedFileSize'
+import { wikiFormattedPhone } from './wikiFormattedPhone'
+import { wikiFormattedName } from './wikiFormattedName'
 import { wikiGridItem } from './wikiGridItem'
 import { wikiHeadroom } from './wikiHeadroom'
 import { wikiIcon } from './wikiIcon'
@@ -257,8 +264,15 @@ export const wiki: StorybookArgsToList = {
   ...wikiDraggableWrapper,
   ...wikiDrawer,
   ...wikiField,
+  ...wikiFormattedGeo,
   ...wikiFormattedNumber,
   ...wikiFormattedUnit,
+  ...wikiFormattedList,
+  ...wikiFormattedPercent,
+  ...wikiFormattedPlural,
+  ...wikiFormattedFileSize,
+  ...wikiFormattedPhone,
+  ...wikiFormattedName,
   ...wikiGridItem,
   ...wikiHeadroom,
   ...wikiIcon,

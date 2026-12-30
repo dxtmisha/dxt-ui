@@ -17,6 +17,23 @@ export type VideoAspectRatio = 'wide' | 'standard' | 'square' | 'vertical' | 'ci
 /** Media scaling mode inside video stage / Режим масштабирования медиа внутри сцены видео */
 export type VideoFit = 'contain' | 'cover'
 
+/** Toolbar action key that can collapse into the overflow menu / Ключ действия панели, переносимого в меню переполнения */
+export type VideoOverflowAction = 'stop' | 'mute' | 'playbackRate' | 'loop' | 'pictureInPicture' | 'fullscreen'
+
+/**
+ * Calculated responsive toolbar layout describing inline elements and overflow menu actions.
+ *
+ * Вычисленная адаптивная раскладка панели управления со списком видимых элементов и действий в меню.
+ */
+export type VideoControlsLayout = {
+  /** Whether inline volume slider is shown / Отображается ли ползунок громкости в строке */
+  readonly showVolumeSlider: boolean
+  /** Whether formatted time readout is shown / Отображается ли счётчик времени в строке */
+  readonly showTime: boolean
+  /** Toolbar actions grouped into the overflow menu / Действия панели, сгруппированные в меню переполнения */
+  readonly overflowActions: readonly VideoOverflowAction[]
+}
+
 /**
  * Unified reactive state and action bag exposed to video slots.
  *

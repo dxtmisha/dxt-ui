@@ -150,6 +150,23 @@ describe('GeoIntl', () => {
     })
   })
 
+  describe('List Formatting', () => {
+    it('should join items by the rules of the language', () => {
+      const values = ['A', 'B', 'C']
+
+      expect(new GeoIntl('en-US').list(values)).toBe('A, B, and C')
+      expect(new GeoIntl('en-US').list(values, { type: 'disjunction' })).toBe('A, B, or C')
+      expect(new GeoIntl('ru-RU').list(values)).toBe('A, B и C')
+      expect(new GeoIntl('en-US').list([])).toBe('')
+    })
+
+    it('should join items with commas when the options are invalid', () => {
+      const options = { type: 'wrong' } as unknown as Intl.ListFormatOptions
+
+      expect(new GeoIntl('en-US').list(['A', 'B'], options)).toBe('A, B')
+    })
+  })
+
   describe('Full Name Formatting', () => {
     it('should format as first last by default', () => {
       expect(intl.fullName('Doe', 'John')).toBe('John Doe')

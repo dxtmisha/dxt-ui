@@ -319,6 +319,38 @@ export class GeoIntl {
   }
 
   /**
+   * Joins the items into a list according to the rules of the language, e.g. "A, B, and C".
+   * Without `Intl.ListFormat` the items are joined with commas.
+   *
+   * Объединяет элементы в перечень по правилам языка, например «А, Б и В».
+   * Без `Intl.ListFormat` элементы объединяются через запятую.
+   * @param values items of the list / элементы перечня
+   * @param options properties of Intl.ListFormat / свойства Intl.ListFormat
+   * @returns formatted list / отформатированный перечень
+   */
+  list(
+    values: readonly string[],
+    options?: Intl.ListFormatOptions
+  ): string {
+    try {
+      if (
+        this.hasIntl()
+        && typeof Intl.ListFormat !== 'undefined'
+      ) {
+        return new Intl.ListFormat(this.getLocation(), options).format(values)
+      }
+    } catch (error) {
+      this.errorCenter?.on({
+        group: 'intl',
+        code: 'list',
+        details: error
+      })
+    }
+
+    return values.join(', ')
+  }
+
+  /**
    * The method returns a string containing the full name in a specific format.
    *
    * Метод возвращает строку, содержащую полное имя в определённом формате.

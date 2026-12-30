@@ -20,6 +20,9 @@
   "timelineHeight": {
     "_type": "var"
   },
+  "timelineHeightActive": {
+    "_type": "var"
+  },
   "#stage": {},
   "#player": {},
   "#embed": {},

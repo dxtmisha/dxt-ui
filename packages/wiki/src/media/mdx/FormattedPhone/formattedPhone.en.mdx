@@ -1,0 +1,22 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `FormattedPhone` component is an inline text component that displays a phone number by the mask of its country.
+
+**Key features:**
+
+- **Country Mask:** The mask is found by the dialing code of the number
+- **Invalid Value Placeholder:** An empty or invalid value is replaced with the `valueInvalid` text (`--` by default)
+- **Formatting Bypass:** When `formatting` is `false`, the value is shown without formatting
+- **SSR:** On the server and until mounted on the client the value is shown as it is, so the markup matches
+
+<Source
+    code={`
+<template>
+  <FormattedPhone value="84912345678"/>
+  <FormattedPhone :value="79991234567"/>
+</template>
+  `}
+    language="html"
+/>
+
+> FormattedPhone displays a phone number by the mask of its country.

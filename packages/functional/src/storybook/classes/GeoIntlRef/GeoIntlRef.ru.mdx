@@ -120,6 +120,17 @@ const percent = /*#__PURE__*/ formatter.percentBy100(25)
 const label = /*#__PURE__*/ formatter.plural(amount, 'item|items')
 ```
 
+#### `list`
+
+`list( values: RefOrNormal<readonly string[]>, options?: Intl.ListFormatOptions ): ComputedRef<string>`
+
+Объединяет элементы в перечень по правилам локали.
+
+```typescript
+const names = ref(['Hanoi', 'Hue'])
+const label = /*#__PURE__*/ formatter.list(names, { type: 'conjunction' })
+```
+
 ### Десятичный разделитель
 
 - `decimal(): ComputedRef<string>` — Возвращает десятичный разделитель локали.

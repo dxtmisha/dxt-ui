@@ -131,6 +131,13 @@ export const errorCauseList: ErrorCenterCauseList = [
     label: 'Intl Number Error',
     message: 'An unexpected error occurred. Please try again later.'
   },
+  // Intl list error / Ошибка Intl list
+  {
+    group: 'intl',
+    code: 'list',
+    label: 'Intl List Error',
+    message: 'An unexpected error occurred. Please try again later.'
+  },
   // Intl plural error / Ошибка Intl plural
   {
     group: 'intl',

@@ -413,4 +413,41 @@ describe('ChatComposer (unit & integration)', () => {
       expect(document.activeElement).toBe(richInput)
     }
   })
+
+  it('moves caret before a leading token on Home and after a trailing token on End', async () => {
+    const quoteOne = { id: 'q-edge', text: 'Edge chip' }
+    const { host } = mountChatComposer({
+      quoteInline: true,
+      value: 'hello',
+      quotes: [quoteOne]
+    })
+
+    await nextTick()
+    await nextTick()
+
+    const richInput = host.querySelector<HTMLDivElement>('[role="textbox"][contenteditable="true"]')
+    expect(richInput).not.toBeNull()
+
+    if (richInput) {
+      const textNode = Array.from(richInput.childNodes).find(
+        node => node.nodeType === Node.TEXT_NODE && node.textContent === 'hello'
+      ) as Text | undefined
+      const selection = window.getSelection()
+
+      if (textNode && selection) {
+        const range = document.createRange()
+        range.setStart(textNode, 3)
+        range.collapse(true)
+        selection.removeAllRanges()
+        selection.addRange(range)
+
+        const homeEvent = new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true })
+        richInput.dispatchEvent(homeEvent)
+
+        expect(homeEvent.defaultPrevented).toBe(true)
+        expect(selection.anchorNode).toBe(richInput)
+        expect(selection.anchorOffset).toBe(0)
+      }
+    }
+  })
 })

@@ -252,5 +252,25 @@ export const wikiVideo: StorybookArgsToList = {
         ru: 'Включает горячие клавиши управления на корневом элементе плеера'
       }
     }
+  },
+  'video.iconMore': {
+    type: StorybookControl.string,
+    options: {
+      category: StorybookCategory.icon,
+      description: {
+        en: 'Icon name for the overflow menu trigger button shown on narrow containers',
+        ru: 'Иконка кнопки вызова меню переполнения на узких контейнерах'
+      }
+    }
+  },
+  'video.iconPlaybackRate': {
+    type: StorybookControl.string,
+    options: {
+      category: StorybookCategory.icon,
+      description: {
+        en: 'Icon name for the playback speed item inside the overflow menu',
+        ru: 'Иконка пункта скорости воспроизведения внутри меню переполнения'
+      }
+    }
   }
 }

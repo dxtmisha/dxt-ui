@@ -155,6 +155,17 @@ intl.currency('1500 USD')  // '$1,500.00'
 
 **Trả về:** `string` — Số đã định dạng kèm theo dạng từ chính xác.
 
+### `list`
+
+Ghép các phần tử thành danh sách theo quy tắc của locale bằng `Intl.ListFormat`. Khi `Intl` không khả dụng hoặc gặp lỗi, các phần tử được nối bằng dấu phẩy.
+
+`list( values: readonly string[], options?: Intl.ListFormatOptions ): string`
+
+```typescript
+intl.list(['A', 'B', 'C']) // 'A, B, and C' với en-US
+intl.list(['A', 'B'], { type: 'disjunction' }) // 'A or B'
+```
+
 ## Ngày & Giờ
 
 ### `date` / `time`

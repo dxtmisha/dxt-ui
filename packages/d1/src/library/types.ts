@@ -97,7 +97,14 @@ import _D1FieldLabel from '../components/Ui/FieldLabel/D1FieldLabel.vue'
 import _D1FieldMessage from '../components/Ui/FieldMessage/D1FieldMessage.vue'
 import _D1Form from '../components/Ui/Form/D1Form.vue'
 import _D1FormattedDate from '../components/Ui/FormattedDate/D1FormattedDate.vue'
+import _D1FormattedFileSize from '../components/Ui/FormattedFileSize/D1FormattedFileSize.vue'
+import _D1FormattedGeo from '../components/Ui/FormattedGeo/D1FormattedGeo.vue'
+import _D1FormattedList from '../components/Ui/FormattedList/D1FormattedList.vue'
+import _D1FormattedName from '../components/Ui/FormattedName/D1FormattedName.vue'
 import _D1FormattedNumber from '../components/Ui/FormattedNumber/D1FormattedNumber.vue'
+import _D1FormattedPercent from '../components/Ui/FormattedPercent/D1FormattedPercent.vue'
+import _D1FormattedPhone from '../components/Ui/FormattedPhone/D1FormattedPhone.vue'
+import _D1FormattedPlural from '../components/Ui/FormattedPlural/D1FormattedPlural.vue'
 import _D1FormattedUnit from '../components/Ui/FormattedUnit/D1FormattedUnit.vue'
 import _D1Gallery from '../components/Ui/Gallery/D1Gallery.vue'
 import _D1GalleryThumbnails from '../components/Ui/GalleryThumbnails/D1GalleryThumbnails.vue'
@@ -305,7 +312,14 @@ declare module '@vue/runtime-core' {
     D1FieldMessage: typeof _D1FieldMessage
     D1Form: typeof _D1Form
     D1FormattedDate: typeof _D1FormattedDate
+    D1FormattedFileSize: typeof _D1FormattedFileSize
+    D1FormattedGeo: typeof _D1FormattedGeo
+    D1FormattedList: typeof _D1FormattedList
+    D1FormattedName: typeof _D1FormattedName
     D1FormattedNumber: typeof _D1FormattedNumber
+    D1FormattedPercent: typeof _D1FormattedPercent
+    D1FormattedPhone: typeof _D1FormattedPhone
+    D1FormattedPlural: typeof _D1FormattedPlural
     D1FormattedUnit: typeof _D1FormattedUnit
     D1Gallery: typeof _D1Gallery
     D1GalleryThumbnails: typeof _D1GalleryThumbnails

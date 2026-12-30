@@ -118,6 +118,13 @@ import DemoPricePage from './pages/components/DemoPricePage.vue'
 import DemoProductCardPage from './pages/components/DemoProductCardPage.vue'
 import DemoRatingPage from './pages/components/DemoRatingPage.vue'
 import DemoFormattedUnitPage from './pages/components/DemoFormattedUnitPage.vue'
+import DemoFormattedGeoPage from './pages/components/DemoFormattedGeoPage.vue'
+import DemoFormattedListPage from './pages/components/DemoFormattedListPage.vue'
+import DemoFormattedPercentPage from './pages/components/DemoFormattedPercentPage.vue'
+import DemoFormattedPluralPage from './pages/components/DemoFormattedPluralPage.vue'
+import DemoFormattedFileSizePage from './pages/components/DemoFormattedFileSizePage.vue'
+import DemoFormattedPhonePage from './pages/components/DemoFormattedPhonePage.vue'
+import DemoFormattedNamePage from './pages/components/DemoFormattedNamePage.vue'
 import DemoGridPage from './pages/components/DemoGridPage.vue'
 import DemoGridItemPage from './pages/components/DemoGridItemPage.vue'
 import DemoGroupPage from './pages/components/DemoGroupPage.vue'
@@ -768,6 +775,41 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-rating',
     name: 'component-rating',
     component: DemoRatingPage
+  },
+  {
+    path: '/component-formatted-name',
+    name: 'component-formatted-name',
+    component: DemoFormattedNamePage
+  },
+  {
+    path: '/component-formatted-phone',
+    name: 'component-formatted-phone',
+    component: DemoFormattedPhonePage
+  },
+  {
+    path: '/component-formatted-file-size',
+    name: 'component-formatted-file-size',
+    component: DemoFormattedFileSizePage
+  },
+  {
+    path: '/component-formatted-plural',
+    name: 'component-formatted-plural',
+    component: DemoFormattedPluralPage
+  },
+  {
+    path: '/component-formatted-percent',
+    name: 'component-formatted-percent',
+    component: DemoFormattedPercentPage
+  },
+  {
+    path: '/component-formatted-list',
+    name: 'component-formatted-list',
+    component: DemoFormattedListPage
+  },
+  {
+    path: '/component-formatted-geo',
+    name: 'component-formatted-geo',
+    component: DemoFormattedGeoPage
   },
   {
     path: '/component-formatted-unit',

@@ -1,0 +1,36 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as FormattedGeo from './D1FormattedGeo.stories'
+import {FormattedGeoWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={FormattedGeo}/>
+<StorybookMain
+    name={FormattedGeoWikiStorybook.getName()}
+    description={FormattedGeoWikiStorybook.getDescription()}
+    story={FormattedGeo.FormattedGeo}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'FormattedGeo'} type={'formattedGeo'}/>
+
+<StorybookDescriptions componentName={'FormattedGeo'} type={'type'}/>
+<Canvas of={FormattedGeo.FormattedGeoType}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)
