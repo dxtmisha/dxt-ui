@@ -1,4 +1,4 @@
-import { isFilled } from '@dxtmisha/functional'
+import { type ConstrBind, isFilled } from '@dxtmisha/functional'
 
 import { ComponentIncludeAbstract } from '../../classes/ComponentIncludeAbstract'
 
@@ -41,5 +41,18 @@ export class VideoInclude extends ComponentIncludeAbstract<
    */
   override get is(): boolean {
     return VideoInclude.is(this.getProps())
+  }
+
+  /**
+   * Builds video component bindings forwarding `props.video` to `src`.
+   *
+   * Формирует привязки компонента Video, передавая `props.video` в `src`.
+   * @returns resolved bindings / разрешённые привязки
+   */
+  protected override toBinds(): Partial<ConstrBind<VideoPropsBasic>> {
+    return {
+      src: this.getProps().video,
+      ...super.toBinds()
+    }
   }
 }

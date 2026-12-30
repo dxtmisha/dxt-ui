@@ -246,8 +246,8 @@ export interface VkVideoPlayerInstance {
   unmute(): void
   isMuted(): boolean
   getState(): string
-  subscribe(eventName: string, callback: VkEventCallback): void
-  unsubscribe?(eventName: string, callback?: VkEventCallback): void
+  on(eventName: string, callback: VkEventCallback): void
+  off?(eventName: string, callback?: VkEventCallback): void
   destroy?(): void
 }
 

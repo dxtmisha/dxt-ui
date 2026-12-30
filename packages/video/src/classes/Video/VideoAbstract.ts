@@ -30,7 +30,8 @@ export const VIDEO_EMBED_ONLY_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ 
   playbackRate: false,
   loop: false,
   fullscreen: false,
-  pictureInPicture: false
+  pictureInPicture: false,
+  hideControls: false
 })
 
 /**

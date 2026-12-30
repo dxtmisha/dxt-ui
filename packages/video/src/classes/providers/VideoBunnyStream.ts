@@ -29,7 +29,7 @@ const REGEXP_BUNNY_LIBRARY_ID = /^\d+$/
 const REGEXP_BUNNY_VIDEO_ID = /^[A-Za-z0-9-]+$/
 
 /** Bunny Stream Player.js capabilities / Возможности управления Bunny Stream */
-const BUNNY_CAPABILITIES: VideoCapabilities = {
+const BUNNY_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
   control: true,
   play: true,
   pause: true,
@@ -40,8 +40,9 @@ const BUNNY_CAPABILITIES: VideoCapabilities = {
   playbackRate: false,
   loop: true,
   fullscreen: true,
-  pictureInPicture: false
-}
+  pictureInPicture: false,
+  hideControls: false
+})
 
 /**
  * Bunny Stream video controller backed by the Player.js SDK (`playerjs-latest.min.js`).
@@ -54,6 +55,9 @@ export class VideoBunnyStream extends VideoAbstract {
 
   /** Active Player.js instance / Активный экземпляр `playerjs.Player` */
   protected player?: PlayerJsInstance
+
+  /** Deferred play request queued before Bunny Stream `ready` fires / Отложенный запрос запуска до `ready` */
+  protected pendingPlay: boolean = false
 
   /** Registered Player.js event handlers for cleanup / Зарегистрированные обработчики Player.js */
   private readonly handlers: Array<{ eventName: string, callback: PlayerJsCallback }> = []
@@ -170,6 +174,7 @@ export class VideoBunnyStream extends VideoAbstract {
    * Отписывает события Player.js, удаляет iframe и очищает ссылку на плеер.
    */
   protected destroyPlayer(): void {
+    this.pendingPlay = false
     if (this.player) {
       for (const entry of this.handlers) {
         this.player.off(entry.eventName, entry.callback)
@@ -199,16 +204,24 @@ export class VideoBunnyStream extends VideoAbstract {
    * Ставит воспроизведение на паузу.
    */
   protected executePause(): void {
-    this.player?.pause()
+    this.pendingPlay = false
+    if (typeof this.player?.pause === 'function') {
+      this.player.pause()
+    }
   }
 
   /**
-   * Starts playback.
+   * Starts playback, deferring replay on `ready` if Player.js is not ready yet.
    *
-   * Запускает воспроизведение.
+   * Запускает воспроизведение, повторяя вызов при `ready`, если Player.js ещё не готов.
    */
   protected executePlay(): void {
-    this.player?.play()
+    if (!this.isReady()) {
+      this.pendingPlay = true
+    }
+    if (typeof this.player?.play === 'function') {
+      this.player.play()
+    }
   }
 
   /**
@@ -272,8 +285,13 @@ export class VideoBunnyStream extends VideoAbstract {
    * Останавливает воспроизведение и перематывает в начало.
    */
   protected executeStop(): void {
-    this.player?.pause()
-    this.player?.setCurrentTime(0)
+    this.pendingPlay = false
+    if (typeof this.player?.pause === 'function') {
+      this.player.pause()
+    }
+    if (typeof this.player?.setCurrentTime === 'function') {
+      this.player.setCurrentTime(0)
+    }
   }
 
   /**
@@ -403,7 +421,12 @@ export class VideoBunnyStream extends VideoAbstract {
         player.setLoop(true)
       }
       this.executeSyncState()
+      const shouldPlay = this.pendingPlay
+      this.pendingPlay = false
       this.markReady()
+      if (shouldPlay && typeof player.play === 'function') {
+        player.play()
+      }
     })
 
     bind('play', () => {

@@ -38,7 +38,8 @@ const KINESCOPE_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze(
   playbackRate: true,
   loop: true,
   fullscreen: true,
-  pictureInPicture: true
+  pictureInPicture: true,
+  hideControls: true
 })
 
 /**

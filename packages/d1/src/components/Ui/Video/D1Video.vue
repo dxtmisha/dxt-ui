@@ -59,34 +59,34 @@ const stylesToken = computed<ConstrStyles>(() => ({
   // :styles-values [!] System label / Системная метка
 }))
 
-const buttonMod = computed(() => ({
+const buttonMod = {
   roundedFull: true,
   secondary: true,
   blur: true,
   size: 'xs' as const,
   hasLabelMinWidth: false
-}))
+}
 
-const playOverlayButtonMod = computed(() => ({
+const playOverlayButtonMod = {
   roundedFull: true,
   secondary: true,
   blur: true,
   size: 'lg' as const,
   hasLabelMinWidth: false
-}))
+}
 
-const retryButtonMod = computed(() => ({
+const retryButtonMod = {
   roundedFull: true,
   secondary: true,
   blur: true,
   size: 'sm' as const,
   hasLabelMinWidth: false
-}))
+}
 
-const volumeSliderMod = computed(() => ({
+const volumeSliderMod = {
   size: 'xs' as const,
   showThumbLabel: false
-}))
+}
 
 const design = new VideoDesign(
   'd1.video',

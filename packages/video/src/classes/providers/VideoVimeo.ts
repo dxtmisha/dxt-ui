@@ -38,7 +38,8 @@ const VIMEO_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
   playbackRate: true,
   loop: true,
   fullscreen: true,
-  pictureInPicture: true
+  pictureInPicture: true,
+  hideControls: true
 })
 
 /**
@@ -269,7 +270,19 @@ export class VideoVimeo extends VideoAbstract {
    * Запускает воспроизведение Vimeo.
    */
   protected async executePlay(): Promise<void> {
-    await this.player?.play()
+    if (!this.player) {
+      return
+    }
+
+    try {
+      await this.player.play()
+    } catch (error) {
+      const errorName = error instanceof Error ? error.name : (typeof error === 'object' && error !== null && 'name' in error ? String((error as { name?: unknown }).name) : '')
+      if (errorName === 'NotAllowedError' || errorName === 'AbortError' || errorName === 'PlayInterrupted') {
+        return
+      }
+      throw error
+    }
   }
 
   /**

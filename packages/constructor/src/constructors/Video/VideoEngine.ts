@@ -18,11 +18,12 @@ import {
   type VideoStatus
 } from '@dxtmisha/video'
 
+import type { ModelInclude } from '../../classes/ModelInclude'
 import type { VideoPropsBasic } from './props'
 import type { VideoEmits } from './types'
 
 /** Fallback capabilities used when no controllable player is active / Резервные флаги возможностей при отсутствии API управления */
-const DEFAULT_EMBED_ONLY_CAPABILITIES: VideoCapabilities = {
+const DEFAULT_EMBED_ONLY_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
   control: false,
   play: false,
   pause: false,
@@ -33,8 +34,9 @@ const DEFAULT_EMBED_ONLY_CAPABILITIES: VideoCapabilities = {
   playbackRate: false,
   loop: false,
   fullscreen: false,
-  pictureInPicture: false
-}
+  pictureInPicture: false,
+  hideControls: false
+})
 
 /**
  * Lifecycle engine wrapping `@dxtmisha/video` with SSR-safe metadata resolution,
@@ -139,18 +141,30 @@ export class VideoEngine extends DesignLifecycleAbstract {
    * @param props component properties / свойства компонента
    * @param rootElement root container ref / ref корневого контейнера
    * @param playerElement player mount target ref / ref контейнера монтирования плеера
+   * @param modelLoop loop model synchronizer getter / геттер синхронизатора модели повтора
+   * @param modelMuted muted model synchronizer getter / геттер синхронизатора модели звука
+   * @param modelPlaying playing model synchronizer getter / геттер синхронизатора модели воспроизведения
+   * @param modelTime time model synchronizer getter / геттер синхронизатора модели времени
+   * @param modelVolume volume model synchronizer getter / геттер синхронизатора модели громкости
    * @param emits component emitter / эмиттер событий компонента
+   * @param hasControlsSlot callback indicating whether an explicit controls slot is provided / колбэк наличия явного слота controls
    */
   constructor(
     protected readonly props: Readonly<VideoPropsBasic>,
     protected readonly rootElement: Ref<HTMLDivElement | undefined>,
     protected readonly playerElement: Ref<HTMLDivElement | undefined>,
-    protected readonly emits?: ConstrEmit<VideoEmits>
+    protected readonly modelLoop?: () => ModelInclude<boolean>,
+    protected readonly modelMuted?: () => ModelInclude<boolean>,
+    protected readonly modelPlaying?: () => ModelInclude<boolean>,
+    protected readonly modelTime?: () => ModelInclude<number>,
+    protected readonly modelVolume?: () => ModelInclude<number>,
+    protected readonly emits?: ConstrEmit<VideoEmits>,
+    protected readonly hasControlsSlot?: () => boolean
   ) {
     super()
     this.volume.value = this.clampVolume(props.modelVolume ?? props.volume ?? 1)
-    this.muted.value = Boolean(props.muted)
-    this.loop.value = Boolean(props.loop)
+    this.muted.value = Boolean(props.muted || props.modelMuted)
+    this.loop.value = Boolean(props.loop || props.modelLoop)
     this.playbackRate.value = props.playbackRate ?? 1
     this.isPreviewActive.value = Boolean(props.preview)
     this.resolveMetadataOnly()
@@ -187,9 +201,9 @@ export class VideoEngine extends DesignLifecycleAbstract {
         }
       ),
       watch(
-        () => this.props.modelPlaying,
+        () => Boolean(this.props.playing || this.props.modelPlaying),
         (nextPlaying) => {
-          if (this.isSyncingModel || nextPlaying === undefined || !this.isControl()) {
+          if (this.isSyncingModel || !this.isControl()) {
             return
           }
 
@@ -201,7 +215,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
         }
       ),
       watch(
-        () => this.props.modelTime,
+        () => this.props.modelTime ?? this.props.time,
         (nextTime) => {
           if (this.isSyncingModel || nextTime === undefined || !this.isControl()) {
             return
@@ -213,7 +227,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
         }
       ),
       watch(
-        () => this.props.modelVolume,
+        () => this.props.modelVolume ?? this.props.volume,
         (nextVolume) => {
           if (this.isSyncingModel || nextVolume === undefined) {
             return
@@ -227,9 +241,9 @@ export class VideoEngine extends DesignLifecycleAbstract {
         }
       ),
       watch(
-        () => this.props.muted,
+        () => Boolean(this.props.muted || this.props.modelMuted),
         (nextMuted) => {
-          if (this.isSyncingModel || nextMuted === undefined) {
+          if (this.isSyncingModel) {
             return
           }
 
@@ -240,9 +254,9 @@ export class VideoEngine extends DesignLifecycleAbstract {
         }
       ),
       watch(
-        () => this.props.loop,
+        () => Boolean(this.props.loop || this.props.modelLoop),
         (nextLoop) => {
-          if (this.isSyncingModel || nextLoop === undefined) {
+          if (this.isSyncingModel) {
             return
           }
 
@@ -302,6 +316,16 @@ export class VideoEngine extends DesignLifecycleAbstract {
    */
   isControl(): boolean {
     return this.hasControl.value
+  }
+
+  /**
+   * Checks whether the active source is a direct HTML5 video file rather than a third-party hosting.
+   *
+   * Проверяет, является ли активный источник прямым HTML5-видеофайлом, а не сторонним хостингом.
+   * @returns true if provider is `'direct'` / true, если провайдер `'direct'`
+   */
+  isDirect(): boolean {
+    return this.providerName.value === 'direct'
   }
 
   /**
@@ -441,7 +465,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
     const clamped = this.clampVolume(volume)
     this.volume.value = clamped
     this.emitModelUpdate(() => {
-      this.emits?.('update:modelVolume', clamped)
+      this.modelVolume?.().emit(clamped)
     })
     await this.controller?.setVolume(clamped)
   }
@@ -477,7 +501,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
 
     this.muted.value = muted
     this.emitModelUpdate(() => {
-      this.emits?.('update:muted', muted)
+      this.modelMuted?.().emit(muted)
     })
     await this.controller?.setMuted(muted)
   }
@@ -519,7 +543,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
 
     this.loop.value = loop
     this.emitModelUpdate(() => {
-      this.emits?.('update:loop', loop)
+      this.modelLoop?.().emit(loop)
     })
     await this.controller?.setLoop(loop)
   }
@@ -615,6 +639,19 @@ export class VideoEngine extends DesignLifecycleAbstract {
   }
 
   /**
+   * Toggles Picture-in-Picture mode based on current document state.
+   *
+   * Переключает режим Picture-in-Picture в зависимости от текущего состояния документа.
+   */
+  readonly togglePictureInPicture = async (): Promise<void> => {
+    if (isDomRuntime() && document.pictureInPictureElement) {
+      await this.exitPictureInPicture()
+    } else {
+      await this.requestPictureInPicture()
+    }
+  }
+
+  /**
    * Dismisses the preview poster facade, mounts the live player, and starts playback.
    *
    * Скрывает обложку-превью, монтирует живой плеер и запускает воспроизведение.
@@ -627,11 +664,11 @@ export class VideoEngine extends DesignLifecycleAbstract {
     this.isPreviewActive.value = false
     await nextTick()
 
-    if (this.isControl() && !this.controller?.isMounted()) {
+    if (this.mounted && this.isControl() && !this.controller?.isMounted()) {
       await this.mountLiveController()
     }
 
-    if (!this.props.readonly && this.isControl()) {
+    if (this.mounted && !this.props.readonly && this.isControl() && !this.isPlaying.value) {
       await this.controller?.play()
     }
   }
@@ -679,18 +716,53 @@ export class VideoEngine extends DesignLifecycleAbstract {
   }
 
   /**
+   * Resolves the provider identifier for the current source before controller initialization.
+   *
+   * Определяет идентификатор провайдера для текущего источника до инициализации контроллера.
+   * @returns resolved provider name or undefined / имя провайдера или undefined
+   */
+  protected resolveProviderName(): VideoProviderName | undefined {
+    if (this.props.provider) {
+      return this.props.provider
+    }
+
+    if (!this.props.src) {
+      return undefined
+    }
+
+    if (VideoProviders.getNames().length === 0) {
+      registerVideoProviders()
+    }
+
+    return VideoProviders.detect(this.props.src)?.name
+  }
+
+  /**
    * Builds options object passed into `@dxtmisha/video`.
+   * Enables standard native controls for all third-party video hostings unless controls are hidden
+   * or an explicit custom `controls` slot is supplied.
    *
    * Формирует объект опций для `@dxtmisha/video`.
+   * Включает стандартные контролы для всех видеохостингов, если контролы не скрыты
+   * и не передан явный пользовательский слот `controls`.
    * @returns video controller options / опции контроллера видео
    */
   protected buildOptions(): VideoOptions {
+    const providerName = this.resolveProviderName()
+    const isHosting = providerName !== undefined && providerName !== 'direct'
+    const controlsMode = this.props.controlsMode ?? 'custom'
+    const useNativeControls = this.props.showControls !== false
+      && (
+        controlsMode === 'native'
+        || (controlsMode === 'custom' && isHosting && !this.hasControlsSlot?.())
+      )
+
     return {
-      provider: this.props.provider,
+      provider: this.props.provider ?? providerName,
       autoplay: this.props.autoplay,
-      muted: this.props.muted,
-      loop: this.props.loop,
-      controls: this.props.showControls !== false && this.props.controlsMode === 'native',
+      muted: Boolean(this.props.muted || this.props.modelMuted),
+      loop: Boolean(this.props.loop || this.props.modelLoop),
+      controls: useNativeControls,
       playsInline: this.props.playsInline,
       volume: this.props.modelVolume ?? this.props.volume,
       playbackRate: this.props.playbackRate,
@@ -726,6 +798,12 @@ export class VideoEngine extends DesignLifecycleAbstract {
    */
   protected resolveMetadataOnly(): void {
     this.disposeController()
+    this.status.value = 'idle'
+    this.errorData.value = undefined
+    this.currentTime.value = 0
+    this.duration.value = 0
+    this.buffered.value = 0
+    this.statusBeforeBuffering = 'paused'
 
     if (!this.hasSource() || !this.props.src) {
       this.providerName.value = undefined
@@ -734,7 +812,6 @@ export class VideoEngine extends DesignLifecycleAbstract {
       this.embedDescriptor.value = undefined
       this.hasControl.value = false
       this.resolvedPoster.value = undefined
-      this.status.value = 'idle'
       return
     }
 
@@ -816,7 +893,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
       return
     }
 
-    if ((this.props.autoplay || this.props.modelPlaying) && !this.props.disabled && !this.props.readonly && this.isPreviewActive.value === false) {
+    if ((this.props.autoplay || this.props.modelPlaying || this.props.playing) && !this.props.disabled && !this.props.readonly && this.isPreviewActive.value === false) {
       await this.controller.play()
     }
   }
@@ -847,7 +924,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
         this.currentTime.value = payload.currentTime
         this.emits?.('play', payload)
         this.emitModelUpdate(() => {
-          this.emits?.('update:modelPlaying', true)
+          this.modelPlaying?.().emit(true)
         })
       }),
       controller.on('pause', (payload) => {
@@ -855,7 +932,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
         this.currentTime.value = payload.currentTime
         this.emits?.('pause', payload)
         this.emitModelUpdate(() => {
-          this.emits?.('update:modelPlaying', false)
+          this.modelPlaying?.().emit(false)
         })
       }),
       controller.on('stop', (payload) => {
@@ -863,8 +940,8 @@ export class VideoEngine extends DesignLifecycleAbstract {
         this.currentTime.value = payload.currentTime
         this.emits?.('stop', payload)
         this.emitModelUpdate(() => {
-          this.emits?.('update:modelPlaying', false)
-          this.emits?.('update:modelTime', payload.currentTime)
+          this.modelPlaying?.().emit(false)
+          this.modelTime?.().emit(payload.currentTime)
         })
       }),
       controller.on('ended', (payload) => {
@@ -872,7 +949,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
         this.currentTime.value = payload.currentTime
         this.emits?.('ended', payload)
         this.emitModelUpdate(() => {
-          this.emits?.('update:modelPlaying', false)
+          this.modelPlaying?.().emit(false)
         })
       }),
       controller.on('buffering', (payload) => {
@@ -892,7 +969,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
         this.buffered.value = payload.buffered
         this.emits?.('timeupdate', payload)
         this.emitModelUpdate(() => {
-          this.emits?.('update:modelTime', payload.currentTime)
+          this.modelTime?.().emit(payload.currentTime)
         })
       }),
       controller.on('durationchange', (payload) => {
@@ -904,14 +981,14 @@ export class VideoEngine extends DesignLifecycleAbstract {
         this.muted.value = payload.muted
         this.emits?.('volumechange', payload)
         this.emitModelUpdate(() => {
-          this.emits?.('update:modelVolume', payload.volume)
+          this.modelVolume?.().emit(payload.volume)
         })
       }),
       controller.on('mutechange', (payload) => {
         this.muted.value = payload.muted
         this.emits?.('mutechange', payload)
         this.emitModelUpdate(() => {
-          this.emits?.('update:muted', payload.muted)
+          this.modelMuted?.().emit(payload.muted)
         })
       }),
       controller.on('ratechange', (payload) => {
@@ -922,7 +999,7 @@ export class VideoEngine extends DesignLifecycleAbstract {
         this.currentTime.value = payload.currentTime
         this.emits?.('seeked', payload)
         this.emitModelUpdate(() => {
-          this.emits?.('update:modelTime', payload.currentTime)
+          this.modelTime?.().emit(payload.currentTime)
         })
       }),
       controller.on('statechange', (payload) => {

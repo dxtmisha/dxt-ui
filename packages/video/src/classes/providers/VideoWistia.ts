@@ -34,7 +34,8 @@ const WISTIA_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
   playbackRate: true,
   loop: false,
   fullscreen: true,
-  pictureInPicture: false
+  pictureInPicture: false,
+  hideControls: true
 })
 
 /**
@@ -132,11 +133,20 @@ export class VideoWistia extends VideoAbstract {
       return ''
     }
 
+    const controls = this.config.isControls()
+
     return VideoEmbed.buildUrl(`https://fast.wistia.net/embed/iframe/${videoId}`, {
       autoPlay: this.config.isAutoplay() ? 'true' : undefined,
       muted: this.config.isMuted() ? 'true' : undefined,
       silentAutoPlay: this.config.isAutoplay() && this.config.isMuted() ? 'true' : undefined,
-      controlsVisibleOnLoad: this.config.isControls() ? 'true' : 'false'
+      controlsVisibleOnLoad: controls ? 'true' : 'false',
+      playBarControl: controls ? undefined : 'false',
+      playButton: controls ? undefined : 'false',
+      smallPlayButton: controls ? undefined : 'false',
+      volumeControl: controls ? undefined : 'false',
+      fullscreenButton: controls ? undefined : 'false',
+      settingsControl: controls ? undefined : 'false',
+      chromeless: controls ? undefined : 'true'
     })
   }
 
@@ -336,11 +346,25 @@ export class VideoWistia extends VideoAbstract {
       }
     }
 
+    const controls = this.config.isControls()
+
     wistiaWindow._wq.push({
       id: videoId,
       options: {
         autoPlay: this.config.isAutoplay(),
-        muted: this.config.isMuted()
+        muted: this.config.isMuted(),
+        controlsVisibleOnLoad: controls,
+        ...(controls
+          ? {}
+          : {
+              playBarControl: false,
+              playButton: false,
+              smallPlayButton: false,
+              volumeControl: false,
+              fullscreenButton: false,
+              settingsControl: false,
+              chromeless: true
+            })
       },
       onReady: (video) => {
         clearReadyTimer()

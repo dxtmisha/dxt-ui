@@ -23,7 +23,7 @@ const REGEXP_CUSTOMER_HOST = /^customer-([a-z0-9]+)\.cloudflarestream\.com$/i
 const REGEXP_CLOUDFLARE_VIDEO_ID = /^[A-Za-z0-9_-]{8,128}$/
 
 /** Cloudflare Stream SDK capabilities / Возможности управления Cloudflare Stream */
-const CLOUDFLARE_CAPABILITIES: VideoCapabilities = {
+const CLOUDFLARE_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
   control: true,
   play: true,
   pause: true,
@@ -34,8 +34,9 @@ const CLOUDFLARE_CAPABILITIES: VideoCapabilities = {
   playbackRate: true,
   loop: true,
   fullscreen: true,
-  pictureInPicture: false
-}
+  pictureInPicture: false,
+  hideControls: true
+})
 
 /**
  * Cloudflare Stream video controller backed by `sdk.latest.js` (`window.Stream(iframe)`).

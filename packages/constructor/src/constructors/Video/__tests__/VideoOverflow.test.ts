@@ -39,6 +39,7 @@ const createMockEngine = () => {
       fullscreen.value = !fullscreen.value
     }),
     requestPictureInPicture: vi.fn(async () => {}),
+    togglePictureInPicture: vi.fn(async () => {}),
     setPlaybackRate: vi.fn(async (rate: number) => {
       playbackRate.value = rate
     }),
@@ -196,7 +197,7 @@ describe('VideoOverflow', () => {
     expect(loop.value).toBe(true)
 
     overflow.onMenuSelect('pictureInPicture')
-    expect(engine.requestPictureInPicture).toHaveBeenCalledTimes(1)
+    expect(engine.togglePictureInPicture).toHaveBeenCalledTimes(1)
 
     overflow.onMenuSelect('fullscreen')
     expect(engine.toggleFullscreen).toHaveBeenCalledTimes(1)

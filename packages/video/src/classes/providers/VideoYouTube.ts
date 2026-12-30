@@ -49,7 +49,8 @@ const YOUTUBE_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
   playbackRate: true,
   loop: true,
   fullscreen: true,
-  pictureInPicture: false
+  pictureInPicture: false,
+  hideControls: true
 })
 
 /**
@@ -65,6 +66,9 @@ export class VideoYouTube extends VideoAbstract {
 
   /** Container element passed to `YT.Player` / Контейнер для `YT.Player` */
   protected playerContainer?: HTMLDivElement
+
+  /** Deferred play request queued before YouTube `onReady` fires / Отложенный запрос запуска до события `onReady` */
+  protected pendingPlay: boolean = false
 
   /**
    * Checks whether the source URL belongs to YouTube and yields a valid video ID.
@@ -174,6 +178,9 @@ export class VideoYouTube extends VideoAbstract {
       autoplay: this.config.isAutoplay() ? 1 : 0,
       mute: this.config.isMuted() ? 1 : 0,
       controls: this.config.isControls() ? 1 : 0,
+      fs: this.config.isControls() ? 1 : 0,
+      disablekb: this.config.isControls() ? undefined : 1,
+      iv_load_policy: this.config.isControls() ? undefined : 3,
       loop: loop ? 1 : 0,
       playsinline: this.config.isPlaysInline() ? 1 : 0,
       start: startTime !== undefined && startTime > 0 ? Math.floor(startTime) : undefined,
@@ -229,8 +236,11 @@ export class VideoYouTube extends VideoAbstract {
    * Останавливает опрос времени и уничтожает `YT.Player`.
    */
   protected destroyPlayer(): void {
+    this.pendingPlay = false
     this.stopTimePolling()
-    this.player?.destroy()
+    if (typeof this.player?.destroy === 'function') {
+      this.player.destroy()
+    }
     this.player = undefined
     this.playerContainer?.remove()
     this.playerContainer = undefined
@@ -253,16 +263,24 @@ export class VideoYouTube extends VideoAbstract {
    * Ставит YouTube на паузу.
    */
   protected executePause(): void {
-    this.player?.pauseVideo()
+    this.pendingPlay = false
+    if (typeof this.player?.pauseVideo === 'function') {
+      this.player.pauseVideo()
+    }
   }
 
   /**
-   * Starts YouTube playback.
+   * Starts YouTube playback, deferring until `onReady` if `YT.Player` methods are not attached yet.
    *
-   * Запускает воспроизведение YouTube.
+   * Запускает воспроизведение YouTube, откладывая вызов до `onReady`, если методы `YT.Player` ещё не готовы.
    */
   protected executePlay(): void {
-    this.player?.playVideo()
+    if (typeof this.player?.playVideo === 'function') {
+      this.pendingPlay = false
+      this.player.playVideo()
+    } else if (this.player) {
+      this.pendingPlay = true
+    }
   }
 
   /**
@@ -271,7 +289,7 @@ export class VideoYouTube extends VideoAbstract {
    * Запрашивает полноэкранный режим на iframe YouTube.
    */
   protected async executeRequestFullscreen(): Promise<void> {
-    const iframeElement = this.player?.getIframe()
+    const iframeElement = typeof this.player?.getIframe === 'function' ? this.player.getIframe() : undefined
     if (iframeElement?.requestFullscreen) {
       await iframeElement.requestFullscreen()
     }
@@ -284,7 +302,9 @@ export class VideoYouTube extends VideoAbstract {
    * @param seconds target seconds / целевая позиция в секундах
    */
   protected executeSeek(seconds: number): void {
-    this.player?.seekTo(seconds, true)
+    if (typeof this.player?.seekTo === 'function') {
+      this.player.seekTo(seconds, true)
+    }
   }
 
   /**
@@ -294,7 +314,9 @@ export class VideoYouTube extends VideoAbstract {
    * @param loop loop flag / флаг повтора
    */
   protected executeSetLoop(loop: boolean): void {
-    this.player?.setLoop(loop)
+    if (typeof this.player?.setLoop === 'function') {
+      this.player.setLoop(loop)
+    }
   }
 
   /**
@@ -305,9 +327,11 @@ export class VideoYouTube extends VideoAbstract {
    */
   protected executeSetMuted(muted: boolean): void {
     if (muted) {
-      this.player?.mute()
-    } else {
-      this.player?.unMute()
+      if (typeof this.player?.mute === 'function') {
+        this.player.mute()
+      }
+    } else if (typeof this.player?.unMute === 'function') {
+      this.player.unMute()
     }
   }
 
@@ -318,7 +342,9 @@ export class VideoYouTube extends VideoAbstract {
    * @param rate playback rate / скорость воспроизведения
    */
   protected executeSetPlaybackRate(rate: number): void {
-    this.player?.setPlaybackRate(rate)
+    if (typeof this.player?.setPlaybackRate === 'function') {
+      this.player.setPlaybackRate(rate)
+    }
   }
 
   /**
@@ -328,7 +354,9 @@ export class VideoYouTube extends VideoAbstract {
    * @param volume normalized volume / нормализованная громкость
    */
   protected executeSetVolume(volume: number): void {
-    this.player?.setVolume(Math.round(volume * 100))
+    if (typeof this.player?.setVolume === 'function') {
+      this.player.setVolume(Math.round(volume * 100))
+    }
   }
 
   /**
@@ -337,7 +365,10 @@ export class VideoYouTube extends VideoAbstract {
    * Останавливает воспроизведение YouTube.
    */
   protected executeStop(): void {
-    this.player?.stopVideo()
+    this.pendingPlay = false
+    if (typeof this.player?.stopVideo === 'function') {
+      this.player.stopVideo()
+    }
     this.stopTimePolling()
   }
 
@@ -347,18 +378,22 @@ export class VideoYouTube extends VideoAbstract {
    * Синхронизирует состояние с `YT.Player`.
    */
   protected executeSyncState(): void {
-    if (!this.player) {
+    if (!this.player || typeof this.player.getDuration !== 'function') {
       return
     }
 
     const duration = this.player.getDuration()
-    const currentTime = this.player.getCurrentTime()
-    const loadedFraction = this.player.getVideoLoadedFraction()
+    const currentTime = typeof this.player.getCurrentTime === 'function' ? this.player.getCurrentTime() : 0
+    const loadedFraction = typeof this.player.getVideoLoadedFraction === 'function' ? this.player.getVideoLoadedFraction() : 0
     const buffered = duration > 0 ? loadedFraction * duration : 0
 
     this.updateTime(currentTime, duration, buffered)
-    this.updateVolume(this.player.getVolume() / 100, this.player.isMuted())
-    this.updatePlaybackRate(this.player.getPlaybackRate())
+    if (typeof this.player.getVolume === 'function' && typeof this.player.isMuted === 'function') {
+      this.updateVolume(this.player.getVolume() / 100, this.player.isMuted())
+    }
+    if (typeof this.player.getPlaybackRate === 'function') {
+      this.updatePlaybackRate(this.player.getPlaybackRate())
+    }
   }
 
   /**
@@ -393,6 +428,8 @@ export class VideoYouTube extends VideoAbstract {
     }
 
     const container = document.createElement('div')
+    container.style.width = '100%'
+    container.style.height = '100%'
     element.replaceChildren(container)
     this.playerContainer = container
 
@@ -415,6 +452,9 @@ export class VideoYouTube extends VideoAbstract {
         autoplay: this.config.isAutoplay() ? 1 : 0,
         mute: this.config.isMuted() ? 1 : 0,
         controls: this.config.isControls() ? 1 : 0,
+        fs: this.config.isControls() ? 1 : 0,
+        disablekb: this.config.isControls() ? undefined : 1,
+        iv_load_policy: this.config.isControls() ? undefined : 3,
         loop: loop ? 1 : 0,
         playsinline: this.config.isPlaysInline() ? 1 : 0,
         start: startTime !== undefined && startTime > 0 ? Math.floor(startTime) : undefined,
@@ -431,16 +471,23 @@ export class VideoYouTube extends VideoAbstract {
             return
           }
 
-          this.player?.setVolume(Math.round(this.config.getVolume() * 100))
-          if (this.config.isMuted()) {
-            this.player?.mute()
+          if (typeof this.player?.setVolume === 'function') {
+            this.player.setVolume(Math.round(this.config.getVolume() * 100))
           }
-          if (this.config.getPlaybackRate() !== 1) {
-            this.player?.setPlaybackRate(this.config.getPlaybackRate())
+          if (this.config.isMuted() && typeof this.player?.mute === 'function') {
+            this.player.mute()
+          }
+          if (this.config.getPlaybackRate() !== 1 && typeof this.player?.setPlaybackRate === 'function') {
+            this.player.setPlaybackRate(this.config.getPlaybackRate())
           }
 
           this.executeSyncState()
           this.markReady()
+
+          if (this.pendingPlay && typeof this.player?.playVideo === 'function') {
+            this.pendingPlay = false
+            this.player.playVideo()
+          }
         },
         onStateChange: (event) => {
           if (revision !== this.revision || this.destroyed) {

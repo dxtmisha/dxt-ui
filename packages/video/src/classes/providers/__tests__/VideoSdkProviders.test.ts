@@ -122,6 +122,61 @@ describe('SDK-backed video providers', () => {
     expect(mockPlayer.destroy).toHaveBeenCalledTimes(1)
   })
 
+  it('defers YouTube play() cleanly until onReady attaches playVideo without throwing controlError', async () => {
+    const stubPlayer: Record<string, unknown> = {}
+    const playVideo = vi.fn()
+    let capturedEvents: { onReady?: (event: { target: unknown }) => void } = {}
+
+    ;(window as YouTubeWindow).YT = {
+      Player: vi.fn().mockImplementation(function (_element: HTMLElement, options: { events?: typeof capturedEvents }) {
+        capturedEvents = options.events ?? {}
+        return stubPlayer
+      })
+    }
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const youtube = new VideoYouTube('https://www.youtube.com/watch?v=aqz-KE-bpKQ', container)
+    const errorListener = vi.fn()
+    youtube.on('error', errorListener)
+
+    await youtube.mount()
+    // Calling play() before YT.Player attaches playVideo (dismissPreviewAndPlay flow) must not error
+    await youtube.play()
+
+    expect(errorListener).not.toHaveBeenCalled()
+    expect(youtube.getStatus()).not.toBe('error')
+
+    // Simulate YT.Player attaching API methods when iframe finishes loading and fires onReady
+    Object.assign(stubPlayer, {
+      playVideo,
+      pauseVideo: vi.fn(),
+      stopVideo: vi.fn(),
+      seekTo: vi.fn(),
+      setVolume: vi.fn(),
+      getVolume: vi.fn(() => 100),
+      mute: vi.fn(),
+      unMute: vi.fn(),
+      isMuted: vi.fn(() => false),
+      setPlaybackRate: vi.fn(),
+      getPlaybackRate: vi.fn(() => 1),
+      setLoop: vi.fn(),
+      getCurrentTime: vi.fn(() => 0),
+      getDuration: vi.fn(() => 60),
+      getVideoLoadedFraction: vi.fn(() => 0),
+      getPlayerState: vi.fn(() => 5),
+      getIframe: vi.fn(() => document.createElement('iframe')),
+      destroy: vi.fn()
+    })
+
+    capturedEvents.onReady?.({ target: stubPlayer })
+    expect(youtube.isReady()).toBe(true)
+    expect(playVideo).toHaveBeenCalledTimes(1)
+    expect(errorListener).not.toHaveBeenCalled()
+
+    await youtube.destroy()
+  })
+
   it('controls Vimeo player via mocked Vimeo.Player SDK', async () => {
     const handlers = new Map<string, (data?: Record<string, unknown>) => void>()
     const mockPlayer = {
@@ -258,8 +313,8 @@ describe('SDK-backed video providers', () => {
       unmute: vi.fn(),
       isMuted: vi.fn(() => false),
       getState: vi.fn(() => 'paused'),
-      subscribe: vi.fn(),
-      unsubscribe: vi.fn(),
+      on: vi.fn(),
+      off: vi.fn(),
       destroy: vi.fn()
     }
     ;(window as VkWindow).VK = {
@@ -475,8 +530,8 @@ describe('SDK-backed video providers', () => {
       unmute: vi.fn(),
       isMuted: vi.fn(() => false),
       getState: vi.fn(() => 'paused'),
-      subscribe: vi.fn((eventName: string, callback: (state?: Record<string, unknown>) => void) => vkListeners.set(eventName, callback)),
-      unsubscribe: vi.fn(),
+      on: vi.fn((eventName: string, callback: (state?: Record<string, unknown>) => void) => vkListeners.set(eventName, callback)),
+      off: vi.fn(),
       destroy: vi.fn()
     }
     ;(window as VkWindow).VK = { VideoPlayer: vi.fn(() => vkPlayer) }
@@ -647,5 +702,66 @@ describe('SDK-backed video providers', () => {
     expect(kinescope.getStatus()).toBe('error')
     expect(kinescopeError).toHaveBeenCalledTimes(1)
     expect(kinescopeError.mock.calls[0]?.[0]?.error).toMatchObject({ name: 'ErrorCenterError' })
+  })
+
+  it('exposes accurate hideControls capabilities and passes chromeless options for Wistia when controls are disabled', async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+
+    const youtube = new VideoYouTube('https://www.youtube.com/watch?v=dQw4w9WgXcQ', container, { controls: false })
+    const vimeo = new VideoVimeo('https://vimeo.com/22439234', container, { controls: false })
+    const wistia = new VideoWistia('https://home.wistia.com/medias/abcde12345', container, { controls: false })
+    const cloudflare = new VideoCloudflareStream('https://customer-abc123.cloudflarestream.com/uid12345/iframe', container, { controls: false })
+    const kinescope = new VideoKinescope('https://kinescope.io/embed/2026abcd1234', container, { controls: false })
+    const twitch = new VideoTwitch('https://www.twitch.tv/videos/123456', container, { controls: false })
+    const vk = new VideoVk('https://vkvideo.ru/video-123_456', container, { controls: false })
+    const bunny = new VideoBunnyStream('https://iframe.mediadelivery.net/embed/1234/abcd-efgh', container, { controls: false })
+    const dailymotion = new VideoDailymotion('https://geo.dailymotion.com/player/x8lr5.html?video=x84sh87', container, { controls: false })
+
+    expect(youtube.hasCapability('hideControls')).toBe(true)
+    expect(vimeo.hasCapability('hideControls')).toBe(true)
+    expect(wistia.hasCapability('hideControls')).toBe(true)
+    expect(cloudflare.hasCapability('hideControls')).toBe(true)
+    expect(kinescope.hasCapability('hideControls')).toBe(true)
+    expect(twitch.hasCapability('hideControls')).toBe(true)
+
+    expect(vk.hasCapability('hideControls')).toBe(false)
+    expect(bunny.hasCapability('hideControls')).toBe(false)
+    expect(dailymotion.hasCapability('hideControls')).toBe(false)
+
+    expect(youtube.getEmbedUrl()).toContain('controls=0')
+    expect(youtube.getEmbedUrl()).toContain('fs=0')
+    expect(wistia.getEmbedUrl()).toContain('chromeless=true')
+    expect(wistia.getEmbedUrl()).toContain('playBarControl=false')
+
+    const wistiaHandle = {
+      play: vi.fn(),
+      pause: vi.fn(),
+      time: vi.fn(() => 0),
+      duration: vi.fn(() => 30),
+      volume: vi.fn(() => 1),
+      mute: vi.fn(),
+      unmute: vi.fn(),
+      playbackRate: vi.fn(() => 1),
+      state: vi.fn(() => 'paused'),
+      requestFullscreen: vi.fn(),
+      cancelFullscreen: vi.fn(),
+      bind: vi.fn(),
+      unbind: vi.fn(),
+      remove: vi.fn()
+    }
+    vi.spyOn(VideoScriptLoader, 'load').mockImplementation(async () => {
+      const queue = (window as WistiaWindow)._wq
+      queue?.[queue.length - 1]?.onReady(wistiaHandle)
+    })
+
+    await wistia.mount()
+    const queuedEntry = (window as WistiaWindow)._wq?.[0]
+    expect(queuedEntry?.options).toMatchObject({
+      controlsVisibleOnLoad: false,
+      playBarControl: false,
+      chromeless: true
+    })
+    await wistia.destroy()
   })
 })

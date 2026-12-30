@@ -7,6 +7,13 @@ import type {
 
 import type { AriaLabelPropsInclude } from '../../types/ariaTypes'
 import type {
+  ModelPropsLoop,
+  ModelPropsMuted,
+  ModelPropsPlaying,
+  ModelPropsTime,
+  ModelPropsVolume
+} from '../../types/modelTypes'
+import type {
   TextErrorPropsInclude,
   TextLoadingPropsInclude,
   TextMorePropsInclude,
@@ -63,6 +70,11 @@ export type VideoPropsBasic<
   & ButtonPropsInclude<Button>
   & IconPropsInclude<Icon>
   & ImagePropsInclude<Image>
+  & ModelPropsLoop
+  & ModelPropsMuted
+  & ModelPropsPlaying
+  & ModelPropsTime
+  & ModelPropsVolume
   & ProgressPropsInclude<Progress>
   & SkeletonPropsInclude
   & TextErrorPropsInclude
@@ -104,16 +116,10 @@ export type VideoPropsBasic<
 
     /** Start playback automatically / Начинать воспроизведение автоматически */
     autoplay?: boolean
-    /** Start playback muted (two-way via update:muted) / Начинать воспроизведение без звука */
-    muted?: boolean
-    /** Loop playback (two-way via update:loop) / Повторять воспроизведение */
-    loop?: boolean
     /** Play inline on mobile browsers / Воспроизводить встроенно на мобильных устройствах */
     playsInline?: boolean
     /** Direct video preload hint / Режим предзагрузки для прямого видео */
     preload?: 'none' | 'metadata' | 'auto'
-    /** Initial volume in [0, 1] / Начальная громкость в [0, 1] */
-    volume?: number
     /** Initial playback speed multiplier / Начальная скорость воспроизведения */
     playbackRate?: number
     /** Available playback rate cycle presets / Доступные значения цикла скорости воспроизведения */
@@ -124,13 +130,6 @@ export type VideoPropsBasic<
     endTime?: number
     /** Polling interval for APIs without native timeupdate / Интервал опроса времени в мс */
     timeUpdateIntervalMs?: number
-
-    /** Two-way playing state model / Двусторонняя модель состояния воспроизведения */
-    modelPlaying?: boolean
-    /** Two-way playback time model in seconds / Двусторонняя модель текущего времени в секундах */
-    modelTime?: number
-    /** Two-way volume model in [0, 1] / Двусторонняя модель громкости в [0, 1] */
-    modelVolume?: number
 
     /** Controls display mode / Режим отображения элементов управления */
     controlsMode?: VideoControlsMode

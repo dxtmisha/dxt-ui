@@ -253,4 +253,51 @@ describe('Video (integration)', () => {
     expect(slotted.container.querySelector('.slot-loading')?.textContent).toBe('Custom Loading')
     expect(slotted.container.querySelector('.slot-controls')?.textContent).toBe('Custom Controls')
   })
+
+  it('uses standard native controls for all third-party video hostings by default unless an explicit controls slot is provided', async () => {
+    const youtubeDefault = await mountVideo({
+      src: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+      controlsMode: 'custom',
+      showProviderBadge: true
+    })
+    expect(youtubeDefault.exposed?.isControl.value).toBe(true)
+    expect(youtubeDefault.exposed?.getEmbedDescriptor()?.url).toContain('controls=1')
+    expect(youtubeDefault.container.querySelector('.test-video__controls')).toBeNull()
+    expect(youtubeDefault.container.querySelector('.test-video__badge')?.textContent).toBe('youtube')
+    activeApp?.unmount()
+    container?.remove()
+
+    const vimeoDefault = await mountVideo({
+      src: 'https://vimeo.com/22439234',
+      controlsMode: 'custom'
+    })
+    expect(vimeoDefault.exposed?.isControl.value).toBe(true)
+    expect(vimeoDefault.exposed?.getEmbedDescriptor()?.url).toContain('controls=1')
+    expect(vimeoDefault.container.querySelector('.test-video__controls')).toBeNull()
+    activeApp?.unmount()
+    container?.remove()
+
+    const vkDefault = await mountVideo({
+      src: 'https://vkvideo.ru/video-227034863_456239527',
+      controlsMode: 'custom',
+      showProviderBadge: true
+    })
+    expect(vkDefault.exposed?.isControl.value).toBe(true)
+    expect(vkDefault.container.querySelector('.test-video__controls')).toBeNull()
+    expect(vkDefault.container.querySelector('.test-video__badge')?.textContent).toBe('vk')
+    activeApp?.unmount()
+    container?.remove()
+
+    const youtubeWithSlot = await mountVideo(
+      {
+        src: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+        controlsMode: 'custom'
+      },
+      {
+        controls: () => h('div', { class: 'slot-youtube-controls' }, 'Explicit Slot Controls')
+      }
+    )
+    expect(youtubeWithSlot.exposed?.getEmbedDescriptor()?.url).toContain('controls=0')
+    expect(youtubeWithSlot.container.querySelector('.slot-youtube-controls')?.textContent).toBe('Explicit Slot Controls')
+  })
 })

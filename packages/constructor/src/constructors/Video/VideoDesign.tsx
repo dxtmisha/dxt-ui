@@ -6,6 +6,7 @@ import {
   isObjectNotArray
 } from '@dxtmisha/functional'
 
+import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import type { EventClickValue } from '../../types/eventClickTypes'
 import type { MenuControlItem } from '../Menu'
 import type { WindowEmitOptions } from '../Window'
@@ -155,7 +156,13 @@ export class VideoDesign<
       {
         key: 'player',
         ref: this.item.playerElement,
-        class: this.classes?.value.player
+        class: this.classes?.value.player,
+        onClick: this.item.isCustomControlsShown()
+          ? () => {
+              void this.item.i('engine').toggle()
+              this.item.i('controls').show()
+            }
+          : undefined
       }
     )
   }
@@ -177,8 +184,8 @@ export class VideoDesign<
     }
 
     const elementAttrs: Record<string, unknown> = { ...descriptor.attributes }
-    if (descriptor.tag === 'iframe' && !elementAttrs.title && this.props.title) {
-      elementAttrs.title = this.props.title
+    if (descriptor.tag === 'iframe' && !elementAttrs.title) {
+      elementAttrs.title = this.props.title ?? this.item.i('text').video
     }
 
     return h(
@@ -692,7 +699,8 @@ export class VideoDesign<
       'div',
       {
         key: 'error',
-        class: this.classes?.value.error
+        class: this.classes?.value.error,
+        ...AriaStaticInclude.role('alert')
       },
       content
     )

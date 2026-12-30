@@ -64,6 +64,7 @@ export type VideoCapabilityKey =
   | 'loop'
   | 'fullscreen'
   | 'pictureInPicture'
+  | 'hideControls'
 
 /** Player control capabilities / Возможности программного управления плеером */
 export interface VideoCapabilities {
@@ -89,6 +90,8 @@ export interface VideoCapabilities {
   readonly fullscreen: boolean
   /** Whether Picture-in-Picture control is supported / Поддерживается ли режим Picture-in-Picture */
   readonly pictureInPicture: boolean
+  /** Whether native player controls can be hidden for custom UI overlays / Можно ли скрыть стандартную панель управления плеера для собственной панели */
+  readonly hideControls: boolean
 }
 
 /** Readonly snapshot of playback state / Снимок состояния воспроизведения (только чтение) */

@@ -382,7 +382,7 @@ export class VideoOverflow extends DesignLifecycleAbstract implements ResizeObse
         void engine.toggleLoop()
         break
       case 'pictureInPicture':
-        void engine.requestPictureInPicture()
+        void engine.togglePictureInPicture()
         break
       case 'fullscreen':
         void engine.toggleFullscreen()

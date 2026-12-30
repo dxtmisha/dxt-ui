@@ -16,7 +16,7 @@
     --d1-video-controlsPadding: var(--d1-sys-spacing-sm);
     --d1-video-overlayPadding: var(--d1-sys-spacing-sm);
     --d1-video-timelineHeight: var(--d1-ref-spacing-1);
-    --d1-video-timelineHeightActive: var(--d1-ref-spacing-3);
+    --d1-video-timelineHeightActive: var(--d1-ref-spacing-2);
     
     @include ui.color(#{var(--d1-sys-palette-onSurface)});
     
@@ -105,53 +105,74 @@
     }
     
     &__time {
-      @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
-      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
+      
+      @include ui.height(#{var(--d1-ref-spacing-8)});
       
       font-family: var(--d1-sys-font-family-basic), sans-serif;
-      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
       font-weight: var(--d1-sys-font-weight-medium);
-      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
-      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
       
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
       
-      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
-      @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
       
       border-radius: var(--d1-sys-rounded-full);
       
+      box-shadow: var(--d1-sys-shadow-sm);
       backdrop-filter: var(--d1-sys-blur-md);
     }
     
     &__volume {
-      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
-      @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
+      @include ui.height(#{var(--d1-ref-spacing-8)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
       
       border-radius: var(--d1-sys-rounded-full);
       
+      box-shadow: var(--d1-sys-shadow-sm);
       backdrop-filter: var(--d1-sys-blur-md);
+      
+      &:has(.d1-video__volumeSlider) > .d1-video__controlButton {
+        @include ui.backgroundOpacity(#{0}); @include ui.backgroundColor('init');
+        
+        box-shadow: none;
+        backdrop-filter: none;
+      }
+      
+      &:not(:has(.d1-video__volumeSlider)) {
+        @include ui.backgroundOpacity(#{0}); @include ui.backgroundColor('init');
+        
+        box-shadow: none;
+        backdrop-filter: none;
+      }
     }
     
     &__badge {
       @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
-      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      
+      @include ui.height(#{var(--d1-ref-spacing-8)});
       
       font-family: var(--d1-sys-font-family-basic), sans-serif;
-      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
       font-weight: var(--d1-sys-font-weight-medium);
-      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
-      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-xs);
       
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
       
-      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
-      @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
       
       border-radius: var(--d1-sys-rounded-full);
       
+      box-shadow: var(--d1-sys-shadow-sm);
       backdrop-filter: var(--d1-sys-blur-md);
     }
     
@@ -257,6 +278,8 @@
     }
     
     &--bordered {
+      background-clip: padding-box;
+      
       border-width: var(--d1-sys-spacing-outline);
       border-style: solid;
       @include ui.borderColor(#{var(--d1-sys-palette-outline)});

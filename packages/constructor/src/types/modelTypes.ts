@@ -71,6 +71,17 @@ export type ModelEmitsFiles<Value = FileList | undefined> = {
 }
 
 /**
+ * Event signatures for model loop updates/
+ * Сигнатуры событий для обновления повтора модели
+ */
+export type ModelEmitsLoop<Value = boolean> = {
+  /** Update loop event/ Событие обновления повтора */
+  'update:loop': [value: Value]
+  /** Update model loop event/ Событие обновления повтора модели */
+  'update:modelLoop': [value: Value]
+}
+
+/**
  * Event signatures for model menu updates/
  * Сигнатуры событий для обновления меню модели
  */
@@ -79,6 +90,17 @@ export type ModelEmitsMenu<Value = string | undefined> = {
   'update:menu': [value: Value]
   /** Update model menu event/ Событие обновления меню модели */
   'update:modelMenu': [value: Value]
+}
+
+/**
+ * Event signatures for model muted updates/
+ * Сигнатуры событий для обновления беззвучного режима модели
+ */
+export type ModelEmitsMuted<Value = boolean> = {
+  /** Update muted event/ Событие обновления беззвучного режима */
+  'update:muted': [value: Value]
+  /** Update model muted event/ Событие обновления беззвучного режима модели */
+  'update:modelMuted': [value: Value]
 }
 
 /**
@@ -104,6 +126,17 @@ export type ModelEmitsPage<Value = number> = {
 }
 
 /**
+ * Event signatures for model playing updates/
+ * Сигнатуры событий для обновления состояния воспроизведения модели
+ */
+export type ModelEmitsPlaying<Value = boolean> = {
+  /** Update playing event/ Событие обновления состояния воспроизведения */
+  'update:playing': [value: Value]
+  /** Update model playing event/ Событие обновления состояния воспроизведения модели */
+  'update:modelPlaying': [value: Value]
+}
+
+/**
  * Event signatures for model selected updates/
  * Сигнатуры событий для обновления выбранного значения модели
  */
@@ -112,6 +145,28 @@ export type ModelEmitsSelected<Value = string> = {
   'update:selected': [value: Value]
   /** Update model value event/ Событие обновления значения модели */
   'update:modelSelected': [value: Value]
+}
+
+/**
+ * Event signatures for model time updates/
+ * Сигнатуры событий для обновления времени модели
+ */
+export type ModelEmitsTime<Value = number> = {
+  /** Update time event/ Событие обновления времени */
+  'update:time': [value: Value]
+  /** Update model time event/ Событие обновления времени модели */
+  'update:modelTime': [value: Value]
+}
+
+/**
+ * Event signatures for model volume updates/
+ * Сигнатуры событий для обновления громкости модели
+ */
+export type ModelEmitsVolume<Value = number> = {
+  /** Update volume event/ Событие обновления громкости */
+  'update:volume': [value: Value]
+  /** Update model volume event/ Событие обновления громкости модели */
+  'update:modelVolume': [value: Value]
 }
 
 /**
@@ -201,6 +256,21 @@ export type ModelPropsFiles<Value = FileList | undefined, EmitsValue = Value> = 
 }
 
 /**
+ * Props for model loop used with v-model:loop/
+ * Свойства для повтора модели, используемого с v-model:loop
+ */
+export type ModelPropsLoop<Value = boolean, EmitsValue = Value> = {
+  /** Loop prop/ Свойство повтора */
+  'loop'?: Value
+  /** Model loop prop/ Свойство повтора модели */
+  'modelLoop'?: Value
+  /** Update loop handler/ Обработчик обновления повтора */
+  'onUpdate:loop'?: ModelUpdateHandler<EmitsValue>
+  /** Update model loop handler/ Обработчик обновления повтора модели */
+  'onUpdate:modelLoop'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
  * Props for model menu used with v-model/
  * Свойства для значения меню модели, используемого с v-model
  */
@@ -211,6 +281,21 @@ export type ModelPropsMenu<Value = string | undefined, EmitsValue = Value> = {
   'onUpdate:menu'?: ModelUpdateHandler<EmitsValue>
   /** Update model value handler/ Обработчик обновления значения модели */
   'onUpdate:modelMenu'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
+ * Props for model muted used with v-model:muted/
+ * Свойства для беззвучного режима модели, используемого с v-model:muted
+ */
+export type ModelPropsMuted<Value = boolean, EmitsValue = Value> = {
+  /** Muted prop/ Свойство беззвучного режима */
+  'muted'?: Value
+  /** Model muted prop/ Свойство беззвучного режима модели */
+  'modelMuted'?: Value
+  /** Update muted handler/ Обработчик обновления беззвучного режима */
+  'onUpdate:muted'?: ModelUpdateHandler<EmitsValue>
+  /** Update model muted handler/ Обработчик обновления беззвучного режима модели */
+  'onUpdate:modelMuted'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**
@@ -242,6 +327,21 @@ export type ModelPropsPage<Value = number, EmitsValue = Value> = {
 }
 
 /**
+ * Props for model playing used with v-model:playing/
+ * Свойства для состояния воспроизведения модели, используемого с v-model:playing
+ */
+export type ModelPropsPlaying<Value = boolean, EmitsValue = Value> = {
+  /** Playing prop/ Свойство состояния воспроизведения */
+  'playing'?: Value
+  /** Model playing prop/ Свойство состояния воспроизведения модели */
+  'modelPlaying'?: Value
+  /** Update playing handler/ Обработчик обновления состояния воспроизведения */
+  'onUpdate:playing'?: ModelUpdateHandler<EmitsValue>
+  /** Update model playing handler/ Обработчик обновления состояния воспроизведения модели */
+  'onUpdate:modelPlaying'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
  * Props for model selected used with v-model/
  * Свойства для выбранного значения модели, используемого с v-model
  */
@@ -252,4 +352,34 @@ export type ModelPropsSelected<Value = string, EmitsValue = Value> = {
   'onUpdate:selected'?: ModelUpdateHandler<EmitsValue>
   /** Update model value handler/ Обработчик обновления значения модели */
   'onUpdate:modelSelected'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
+ * Props for model time used with v-model:time/
+ * Свойства для времени модели, используемого с v-model:time
+ */
+export type ModelPropsTime<Value = number, EmitsValue = Value> = {
+  /** Time prop/ Свойство времени */
+  'time'?: Value
+  /** Model time prop/ Свойство времени модели */
+  'modelTime'?: Value
+  /** Update time handler/ Обработчик обновления времени */
+  'onUpdate:time'?: ModelUpdateHandler<EmitsValue>
+  /** Update model time handler/ Обработчик обновления времени модели */
+  'onUpdate:modelTime'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
+ * Props for model volume used with v-model:volume/
+ * Свойства для громкости модели, используемого с v-model:volume
+ */
+export type ModelPropsVolume<Value = number, EmitsValue = Value> = {
+  /** Volume prop/ Свойство громкости */
+  'volume'?: Value
+  /** Model volume prop/ Свойство громкости модели */
+  'modelVolume'?: Value
+  /** Update volume handler/ Обработчик обновления громкости */
+  'onUpdate:volume'?: ModelUpdateHandler<EmitsValue>
+  /** Update model volume handler/ Обработчик обновления громкости модели */
+  'onUpdate:modelVolume'?: ModelUpdateHandler<EmitsValue>
 }

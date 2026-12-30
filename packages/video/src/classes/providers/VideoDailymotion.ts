@@ -1,4 +1,4 @@
-import { ErrorCenterThrow, isDomRuntime } from '@dxtmisha/functional-basic'
+import { ErrorCenterThrow, getElementId, isDomRuntime } from '@dxtmisha/functional-basic'
 import type {
   DailymotionEventCallback,
   DailymotionPlayerInstance,
@@ -35,7 +35,8 @@ const DAILYMOTION_SDK_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.f
   playbackRate: false,
   loop: false,
   fullscreen: true,
-  pictureInPicture: false
+  pictureInPicture: false,
+  hideControls: false
 })
 
 /**
@@ -374,9 +375,12 @@ export class VideoDailymotion extends VideoAbstract {
     }
 
     const container = document.createElement('div')
+    container.style.width = '100%'
+    container.style.height = '100%'
     element.replaceChildren(container)
 
-    const player = await dailymotionWindow.dailymotion.createPlayer(container, {
+    const containerId = getElementId(container)
+    const player = await dailymotionWindow.dailymotion.createPlayer(containerId, {
       video: videoId,
       player: playerId,
       params: {

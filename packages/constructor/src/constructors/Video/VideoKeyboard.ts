@@ -4,13 +4,16 @@ import type { VideoEngine } from './VideoEngine'
 import type { VideoPropsBasic } from './props'
 
 /** Interactive descendant tags that handle their own keyboard input / Интерактивные дочерние теги со своей обработкой клавиш */
-const INTERACTIVE_TAGS = new Set([
+const INTERACTIVE_TAGS = /* #__PURE__ */ new Set([
   'INPUT',
   'TEXTAREA',
   'SELECT',
   'BUTTON',
   'A'
 ])
+
+/** Selector matching interactive descendants that own keyboard navigation / Селектор интерактивных потомков со своей клавиатурной навигацией */
+const INTERACTIVE_TARGET_SELECTOR = 'input, textarea, select, button, a, [contenteditable="true"], [contenteditable=""], [role="slider"], [role="menuitem"], [role="menu"]'
 
 /**
  * Helper class translating keyboard shortcuts into video playback actions.
@@ -68,8 +71,10 @@ export class VideoKeyboard {
     }
 
     const engine = this.engine()
-    const seekStep = this.props.seekStep ?? 5
-    const volumeStep = this.props.volumeStep ?? 0.1
+    const rawSeekStep = this.props.seekStep ?? 5
+    const seekStep = Number.isFinite(rawSeekStep) && rawSeekStep > 0 ? rawSeekStep : 5
+    const rawVolumeStep = this.props.volumeStep ?? 0.1
+    const volumeStep = Number.isFinite(rawVolumeStep) && rawVolumeStep > 0 ? rawVolumeStep : 0.1
 
     switch (event.code) {
       case 'Space':
@@ -180,6 +185,6 @@ export class VideoKeyboard {
       return true
     }
 
-    return Boolean(target.closest('input, textarea, select, button, a, [contenteditable="true"]'))
+    return Boolean(target.closest(INTERACTIVE_TARGET_SELECTOR))
   }
 }

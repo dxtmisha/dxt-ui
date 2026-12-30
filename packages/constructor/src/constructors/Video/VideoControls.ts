@@ -205,8 +205,21 @@ export class VideoControls extends DesignLifecycleDelayAbstract<'autohide'> {
     this.stopTimeout('autohide')
   }
 
-  /** Handles focus leaving controls / Обрабатывает выход фокуса из панели управления */
-  readonly onFocusOut = (): void => {
+  /**
+   * Handles focus leaving controls without flickering when moving between sibling controls.
+   *
+   * Обрабатывает выход фокуса из панели управления без мерцания при переходе между соседними кнопками.
+   * @param event focus event / событие фокуса
+   */
+  readonly onFocusOut = (event?: FocusEvent): void => {
+    if (
+      event?.currentTarget instanceof Element
+      && event.relatedTarget instanceof Node
+      && event.currentTarget.contains(event.relatedTarget)
+    ) {
+      return
+    }
+
     this.isFocused.value = false
     this.scheduleHide()
   }
@@ -338,7 +351,7 @@ export class VideoControls extends DesignLifecycleDelayAbstract<'autohide'> {
       disabled: Boolean(this.props.disabled) || !engine.hasCapability('pictureInPicture'),
       ...AriaStaticInclude.label(this.text().videoPictureInPicture),
       onClick: () => {
-        void engine.requestPictureInPicture()
+        void engine.togglePictureInPicture()
         this.show()
       }
     }

@@ -33,7 +33,8 @@ const RUTUBE_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
   playbackRate: false,
   loop: false,
   fullscreen: true,
-  pictureInPicture: false
+  pictureInPicture: false,
+  hideControls: false
 })
 
 /**
@@ -46,6 +47,9 @@ const RUTUBE_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
 export class VideoRutube extends VideoAbstract {
   /** Mounted Rutube iframe element / Смонтированный iframe Rutube */
   protected iframeElement?: HTMLIFrameElement
+
+  /** Deferred play request queued before Rutube `player:ready` fires / Отложенный запрос запуска до `player:ready` */
+  protected pendingPlay: boolean = false
 
   /** Bound window message listener / Привязанный слушатель `window.message` */
   private messageListener?: (event: MessageEvent) => void
@@ -199,6 +203,7 @@ export class VideoRutube extends VideoAbstract {
    * Снимает слушатель `message` и удаляет iframe.
    */
   protected destroyPlayer(): void {
+    this.pendingPlay = false
     if (this.messageListener && isDomRuntime()) {
       window.removeEventListener('message', this.messageListener)
     }
@@ -225,15 +230,19 @@ export class VideoRutube extends VideoAbstract {
    * Отправляет команду `player:pause`.
    */
   protected executePause(): void {
+    this.pendingPlay = false
     this.postCommand('player:pause')
   }
 
   /**
-   * Sends `player:play` command to Rutube iframe.
+   * Sends `player:play` command to Rutube iframe (and queues replay on `player:ready` if not ready yet).
    *
-   * Отправляет команду `player:play`.
+   * Отправляет команду `player:play` (и повторяет при `player:ready`, если плеер ещё загружается).
    */
   protected executePlay(): void {
+    if (!this.isReady()) {
+      this.pendingPlay = true
+    }
     this.postCommand('player:play')
   }
 
@@ -284,6 +293,7 @@ export class VideoRutube extends VideoAbstract {
    * Отправляет команду `player:stop`.
    */
   protected executeStop(): void {
+    this.pendingPlay = false
     this.postCommand('player:stop')
   }
 
@@ -385,10 +395,12 @@ export class VideoRutube extends VideoAbstract {
       if (this.config.isMuted()) {
         this.postCommand('player:mute')
       }
-      if (this.config.isAutoplay()) {
+      const shouldPlay = this.pendingPlay || this.config.isAutoplay()
+      this.pendingPlay = false
+      this.markReady()
+      if (shouldPlay) {
         this.postCommand('player:play')
       }
-      this.markReady()
     } else if (type === 'player:changeState') {
       this.handleStateChange(data.state)
     } else if (type === 'player:currentTime' || type === 'player:timeUpdate') {

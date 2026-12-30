@@ -8,7 +8,7 @@
   "controlsPadding": "{sys.spacing.sm}",
   "overlayPadding": "{sys.spacing.sm}",
   "timelineHeight": "{ref.spacing.1}",
-  "timelineHeightActive": "{ref.spacing.3}",
+  "timelineHeightActive": "{ref.spacing.2}",
   "autoMinHeight": "{ref.spacing.48}",
   "focus-visible": {
     "outline-style": "solid",
@@ -69,32 +69,46 @@
     "palette-background": "{sys.palette.primary}"
   },
   "#time": {
-    "paddingX": "{sys.spacing.xs}",
-    "paddingY": "{sys.spacing.x}",
+    "height": "{ref.spacing.8}",
+    "paddingX": "{sys.spacing.sm}",
     "border-radius": "{sys.rounded.full}",
-    "link|font": "{font.labelMedium}",
+    "link|font": "{font.labelLarge}",
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.high}",
-    "background-color": "{ref.palette.black.950}",
-    "background-opacity": "{ref.opacity.52}",
-    "backdrop-filter": "{sys.blur.md}"
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "backdrop-filter": "{sys.blur.md}",
+    "box-shadow": "{sys.shadow.sm}"
   },
   "#volume": {
+    "height": "{ref.spacing.8}",
     "border-radius": "{sys.rounded.full}",
-    "background-color": "{ref.palette.black.950}",
-    "background-opacity": "{ref.opacity.52}",
-    "backdrop-filter": "{sys.blur.md}"
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "backdrop-filter": "{sys.blur.md}",
+    "box-shadow": "{sys.shadow.sm}",
+    "&:has(.??__volumeSlider) > .??__controlButton": {
+      "background-opacity": "0",
+      "box-shadow": "none",
+      "backdrop-filter": "none"
+    },
+    "&:not(:has(.??__volumeSlider))": {
+      "background-opacity": "0",
+      "box-shadow": "none",
+      "backdrop-filter": "none"
+    }
   },
   "#badge": {
+    "height": "{ref.spacing.8}",
     "paddingX": "{sys.spacing.sm}",
-    "paddingY": "{sys.spacing.x}",
     "border-radius": "{sys.rounded.full}",
-    "link|font": "{font.labelMedium}",
+    "link|font": "{font.labelLarge}",
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.high}",
-    "background-color": "{ref.palette.black.950}",
-    "background-opacity": "{ref.opacity.52}",
-    "backdrop-filter": "{sys.blur.md}"
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "backdrop-filter": "{sys.blur.md}",
+    "box-shadow": "{sys.shadow.sm}"
   },
   "#loading": {
     "color": "{sys.palette.onSurface}",
@@ -144,6 +158,7 @@
     "_default": "lg"
   },
   "~bordered": {
+    "background-clip": "padding-box",
     "border-style": "solid",
     "border-width": "{sys.spacing.outline}",
     "border-color": "{sys.palette.outline}",

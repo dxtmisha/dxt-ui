@@ -45,6 +45,9 @@ export class VideoTimeline {
   /** Pending scrub time in seconds / Предварительное время при перетаскивании в секундах */
   readonly scrubTime = ref<number>(0)
 
+  /** Whether the user moved the timeline during the current scrub gesture / Изменял ли пользователь позицию в текущем перетаскивании */
+  protected hasScrubChange: boolean = false
+
   /**
    * Constructor.
    *
@@ -171,6 +174,7 @@ export class VideoTimeline {
   /** Starts scrubbing interaction / Начинает перетаскивание шкалы */
   readonly onScrubStart = (): void => {
     this.isScrubbing.value = true
+    this.hasScrubChange = false
     this.scrubTime.value = this.engine().currentTime.value
   }
 
@@ -180,9 +184,14 @@ export class VideoTimeline {
       return
     }
 
+    const shouldSeek = this.hasScrubChange
     const target = this.scrubTime.value
     this.isScrubbing.value = false
-    void this.engine().seek(target)
+    this.hasScrubChange = false
+
+    if (shouldSeek) {
+      void this.engine().seek(target)
+    }
   }
 
   /** Handles live timeline range input changes / Обрабатывает ввод значения шкалы перемотки */
@@ -196,7 +205,9 @@ export class VideoTimeline {
 
     this.scrubTime.value = parsed
 
-    if (!this.isScrubbing.value) {
+    if (this.isScrubbing.value) {
+      this.hasScrubChange = true
+    } else {
       void this.engine().seek(parsed)
     }
   }
@@ -207,6 +218,7 @@ export class VideoTimeline {
     const parsed = target ? Number(target.value) : Number.NaN
 
     this.isScrubbing.value = false
+    this.hasScrubChange = false
 
     if (Number.isFinite(parsed)) {
       void this.engine().seek(parsed)
@@ -246,8 +258,13 @@ export class VideoTimeline {
 
     const clamped = Math.min(1, Math.max(0, numeric / 100))
     const engine = this.engine()
+    const shouldUnmute = clamped > 0 && engine.muted.value
 
-    if (clamped > 0 && engine.muted.value) {
+    if (!shouldUnmute && Math.abs(clamped - engine.volume.value) < 0.001) {
+      return
+    }
+
+    if (shouldUnmute) {
       void engine.setMuted(false)
     }
 

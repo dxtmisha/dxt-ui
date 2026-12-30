@@ -10,6 +10,13 @@ import type {
   VideoStatus
 } from '@dxtmisha/video'
 
+import type {
+  ModelEmitsLoop,
+  ModelEmitsMuted,
+  ModelEmitsPlaying,
+  ModelEmitsTime,
+  ModelEmitsVolume
+} from '../../types/modelTypes'
 import type { ButtonComponentInclude } from '../Button'
 import type { IconComponentInclude } from '../Icon'
 import type { ImageComponentInclude } from '../Image'
@@ -37,46 +44,41 @@ export type VideoComponents = ButtonComponentInclude
  */
 export type VideoEmits = {
   /** Fired when player is ready / Событие готовности плеера */
-  'ready': [payload: VideoEventMap['ready']]
+  ready: [payload: VideoEventMap['ready']]
   /** Fired when playback starts / Событие начала воспроизведения */
-  'play': [payload: VideoEventMap['play']]
+  play: [payload: VideoEventMap['play']]
   /** Fired when playback pauses / Событие паузы */
-  'pause': [payload: VideoEventMap['pause']]
+  pause: [payload: VideoEventMap['pause']]
   /** Fired when playback stops / Событие остановки */
-  'stop': [payload: VideoEventMap['stop']]
+  stop: [payload: VideoEventMap['stop']]
   /** Fired when playback finishes / Событие завершения */
-  'ended': [payload: VideoEventMap['ended']]
+  ended: [payload: VideoEventMap['ended']]
   /** Fired when buffering state changes / Событие изменения буферизации */
-  'buffering': [payload: VideoEventMap['buffering']]
+  buffering: [payload: VideoEventMap['buffering']]
   /** Fired on time progress updates / Событие обновления времени */
-  'timeupdate': [payload: VideoEventMap['timeupdate']]
+  timeupdate: [payload: VideoEventMap['timeupdate']]
   /** Fired when duration changes / Событие изменения длительности */
-  'durationchange': [payload: VideoEventMap['durationchange']]
+  durationchange: [payload: VideoEventMap['durationchange']]
   /** Fired when volume changes / Событие изменения громкости */
-  'volumechange': [payload: VideoEventMap['volumechange']]
+  volumechange: [payload: VideoEventMap['volumechange']]
   /** Fired when mute state changes / Событие изменения беззвучного режима */
-  'mutechange': [payload: VideoEventMap['mutechange']]
+  mutechange: [payload: VideoEventMap['mutechange']]
   /** Fired when playback rate changes / Событие изменения скорости */
-  'ratechange': [payload: VideoEventMap['ratechange']]
+  ratechange: [payload: VideoEventMap['ratechange']]
   /** Fired after seek finishes / Событие завершения перемотки */
-  'seeked': [payload: VideoEventMap['seeked']]
+  seeked: [payload: VideoEventMap['seeked']]
   /** Fired on lifecycle status change / Событие изменения статуса */
-  'statechange': [payload: VideoEventMap['statechange']]
+  statechange: [payload: VideoEventMap['statechange']]
   /** Fired when fullscreen mode changes / Событие изменения полноэкранного режима */
-  'fullscreenchange': [payload: VideoEventMap['fullscreenchange']]
+  fullscreenchange: [payload: VideoEventMap['fullscreenchange']]
   /** Fired when an error occurs / Событие ошибки */
-  'error': [payload: VideoEventMap['error']]
-  /** Two-way playing state update / Обновление состояния воспроизведения */
-  'update:modelPlaying': [value: boolean]
-  /** Two-way playback time update / Обновление текущего времени */
-  'update:modelTime': [value: number]
-  /** Two-way volume update / Обновление громкости */
-  'update:modelVolume': [value: number]
-  /** Two-way muted flag update / Обновление флага без звука */
-  'update:muted': [value: boolean]
-  /** Two-way loop flag update / Обновление флага повтора */
-  'update:loop': [value: boolean]
+  error: [payload: VideoEventMap['error']]
 }
+& ModelEmitsLoop
+& ModelEmitsMuted
+& ModelEmitsPlaying
+& ModelEmitsTime
+& ModelEmitsVolume
 
 /**
  * Type describing available exposed properties and methods.

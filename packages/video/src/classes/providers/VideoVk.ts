@@ -41,7 +41,8 @@ const VK_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
   playbackRate: false,
   loop: false,
   fullscreen: true,
-  pictureInPicture: false
+  pictureInPicture: false,
+  hideControls: false
 })
 
 /**
@@ -55,6 +56,9 @@ export class VideoVk extends VideoAbstract {
 
   /** Active VK VideoPlayer instance / Активный экземпляр `VK.VideoPlayer` */
   protected player?: VkVideoPlayerInstance
+
+  /** Deferred play request queued before VK `inited` fires / Отложенный запрос запуска до `inited` */
+  protected pendingPlay: boolean = false
 
   /** Subscribed event handlers for cleanup / Подписанные обработчики событий */
   private readonly handlers: Array<{ eventName: string, callback: VkEventCallback }> = []
@@ -196,9 +200,10 @@ export class VideoVk extends VideoAbstract {
    * Отписывает события, уничтожает плеер и удаляет iframe.
    */
   protected destroyPlayer(): void {
+    this.pendingPlay = false
     if (this.player) {
       for (const entry of this.handlers) {
-        this.player.unsubscribe?.(entry.eventName, entry.callback)
+        this.player.off?.(entry.eventName, entry.callback)
       }
 
       this.handlers.length = 0
@@ -227,16 +232,24 @@ export class VideoVk extends VideoAbstract {
    * Ставит VK на паузу.
    */
   protected executePause(): void {
-    this.player?.pause()
+    this.pendingPlay = false
+    if (typeof this.player?.pause === 'function') {
+      this.player.pause()
+    }
   }
 
   /**
-   * Starts VK playback.
+   * Starts VK playback, deferring until `inited` if player is not ready yet.
    *
-   * Запускает воспроизведение VK.
+   * Запускает воспроизведение VK, откладывая вызов до `inited`, если плеер ещё не готов.
    */
   protected executePlay(): void {
-    this.player?.play()
+    if (!this.isReady()) {
+      this.pendingPlay = true
+    }
+    if (typeof this.player?.play === 'function') {
+      this.player.play()
+    }
   }
 
   /**
@@ -290,8 +303,13 @@ export class VideoVk extends VideoAbstract {
    * Останавливает воспроизведение и перематывает в начало.
    */
   protected executeStop(): void {
-    this.player?.pause()
-    this.player?.seek(0)
+    this.pendingPlay = false
+    if (typeof this.player?.pause === 'function') {
+      this.player.pause()
+    }
+    if (typeof this.player?.seek === 'function') {
+      this.player.seek(0)
+    }
   }
 
   /**
@@ -378,7 +396,7 @@ export class VideoVk extends VideoAbstract {
         callback(state)
       }
       this.handlers.push({ eventName, callback: wrapped })
-      player.subscribe(eventName, wrapped)
+      player.on(eventName, wrapped)
     }
 
     subscribe('inited', () => {
@@ -387,7 +405,12 @@ export class VideoVk extends VideoAbstract {
         player.mute()
       }
       this.executeSyncState()
+      const shouldPlay = this.pendingPlay
+      this.pendingPlay = false
       this.markReady()
+      if (shouldPlay && typeof player.play === 'function') {
+        player.play()
+      }
     })
 
     subscribe('started', (state) => {

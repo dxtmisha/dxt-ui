@@ -53,7 +53,8 @@ const TWITCH_VOD_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze
   playbackRate: false,
   loop: false,
   fullscreen: true,
-  pictureInPicture: false
+  pictureInPicture: false,
+  hideControls: true
 })
 
 /** Twitch live channel capabilities (no seeking) / Возможности управления прямым эфиром Twitch */
@@ -68,7 +69,8 @@ const TWITCH_LIVE_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freez
   playbackRate: false,
   loop: false,
   fullscreen: true,
-  pictureInPicture: false
+  pictureInPicture: false,
+  hideControls: true
 })
 
 /**
@@ -87,6 +89,9 @@ export class VideoTwitch extends VideoAbstract {
 
   /** Fallback iframe element for clips / Резервный iframe для клипов */
   protected iframeElement?: HTMLIFrameElement
+
+  /** Deferred play request queued before Twitch `READY` fires / Отложенный запрос запуска до `READY` */
+  protected pendingPlay: boolean = false
 
   /** Registered SDK event listeners for cleanup / Зарегистрированные слушатели событий SDK */
   private readonly handlers: Array<{ eventName: string, callback: () => void }> = []
@@ -284,6 +289,7 @@ export class VideoTwitch extends VideoAbstract {
    * Останавливает опрос времени, снимает слушатели и удаляет DOM-узлы Twitch.
    */
   protected destroyPlayer(): void {
+    this.pendingPlay = false
     this.stopTimePolling()
 
     if (this.player) {
@@ -317,16 +323,24 @@ export class VideoTwitch extends VideoAbstract {
    * Ставит Twitch на паузу.
    */
   protected executePause(): void {
-    this.player?.pause()
+    this.pendingPlay = false
+    if (typeof this.player?.pause === 'function') {
+      this.player.pause()
+    }
   }
 
   /**
-   * Starts Twitch playback.
+   * Starts Twitch playback, deferring replay on `READY` if player is not ready yet.
    *
-   * Запускает воспроизведение Twitch.
+   * Запускает воспроизведение Twitch, повторяя запуск при `READY`, если плеер ещё не готов.
    */
   protected executePlay(): void {
-    this.player?.play()
+    if (!this.isReady()) {
+      this.pendingPlay = true
+    }
+    if (typeof this.player?.play === 'function') {
+      this.player.play()
+    }
   }
 
   /**
@@ -376,9 +390,12 @@ export class VideoTwitch extends VideoAbstract {
    * Останавливает Twitch и сбрасывает VOD в начало.
    */
   protected executeStop(): void {
-    this.player?.pause()
-    if (this.hasCapability('seek')) {
-      this.player?.seek(0)
+    this.pendingPlay = false
+    if (typeof this.player?.pause === 'function') {
+      this.player.pause()
+    }
+    if (this.hasCapability('seek') && typeof this.player?.seek === 'function') {
+      this.player.seek(0)
     }
     this.stopTimePolling()
   }
@@ -522,7 +539,12 @@ export class VideoTwitch extends VideoAbstract {
       player.setVolume(this.config.getVolume())
       player.setMuted(this.config.isMuted())
       this.executeSyncState()
+      const shouldPlay = this.pendingPlay
+      this.pendingPlay = false
       this.markReady()
+      if (shouldPlay && typeof player.play === 'function') {
+        player.play()
+      }
     })
 
     addListener(playEvent, () => {

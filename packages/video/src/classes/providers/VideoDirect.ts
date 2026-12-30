@@ -26,7 +26,8 @@ const DIRECT_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
   playbackRate: true,
   loop: true,
   fullscreen: true,
-  pictureInPicture: true
+  pictureInPicture: true,
+  hideControls: true
 })
 
 /**
@@ -208,8 +209,18 @@ export class VideoDirect extends VideoAbstract {
    * Запускает воспроизведение нативного видео.
    */
   protected async executePlay(): Promise<void> {
-    if (this.videoElement) {
+    if (!this.videoElement) {
+      return
+    }
+
+    try {
       await this.videoElement.play()
+    } catch (error) {
+      const errorName = error instanceof Error ? error.name : ''
+      if (errorName === 'NotAllowedError' || errorName === 'AbortError') {
+        return
+      }
+      throw error
     }
   }
 

@@ -20,6 +20,7 @@ import type {
 } from '@dxtmisha/video'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { ModelInclude } from '../../classes/ModelInclude'
 import { TextInclude } from '../../classes/TextInclude'
 import type { AriaList } from '../../types/ariaTypes'
 import { ImageInclude } from '../Image'
@@ -54,6 +55,16 @@ export type VideoConstructors = {
   image: typeof ImageInclude
   /** Keyboard shortcuts helper constructor / Конструктор горячих клавиш */
   keyboard: typeof VideoKeyboard
+  /** Model loop synchronizer constructor / Конструктор синхронизатора модели повтора */
+  modelLoop: typeof ModelInclude<boolean>
+  /** Model muted synchronizer constructor / Конструктор синхронизатора модели беззвучного режима */
+  modelMuted: typeof ModelInclude<boolean>
+  /** Model playing synchronizer constructor / Конструктор синхронизатора модели воспроизведения */
+  modelPlaying: typeof ModelInclude<boolean>
+  /** Model time synchronizer constructor / Конструктор синхронизатора модели времени */
+  modelTime: typeof ModelInclude<number>
+  /** Model volume synchronizer constructor / Конструктор синхронизатора модели громкости */
+  modelVolume: typeof ModelInclude<number>
   /** Responsive toolbar overflow constructor / Конструктор адаптивного переполнения панели */
   overflow: typeof VideoOverflow
   /** Skeleton include constructor / Конструктор подключения скелетона */
@@ -97,7 +108,13 @@ export class Video extends DesignLogicAbstract<
         this.props,
         this.element,
         this.playerElement,
-        this.emits
+        () => this.i('modelLoop'),
+        () => this.i('modelMuted'),
+        () => this.i('modelPlaying'),
+        () => this.i('modelTime'),
+        () => this.i('modelVolume'),
+        this.emits,
+        () => Boolean(this.slots?.controls)
       ]
     },
     image: {
@@ -128,6 +145,26 @@ export class Video extends DesignLogicAbstract<
         this.props,
         () => this.i('engine')
       ]
+    },
+    modelLoop: {
+      item: ModelInclude<boolean>,
+      parameters: () => ['loop', this.emits]
+    },
+    modelMuted: {
+      item: ModelInclude<boolean>,
+      parameters: () => ['muted', this.emits]
+    },
+    modelPlaying: {
+      item: ModelInclude<boolean>,
+      parameters: () => ['playing', this.emits]
+    },
+    modelTime: {
+      item: ModelInclude<number>,
+      parameters: () => ['time', this.emits]
+    },
+    modelVolume: {
+      item: ModelInclude<number>,
+      parameters: () => ['volume', this.emits]
     },
     overflow: {
       item: VideoOverflow,
@@ -260,7 +297,7 @@ export class Video extends DesignLogicAbstract<
       [this.naming.getStatusClass('controlsVisible')]: this.isCustomControlsShown() && controls.isControlsShown(),
       [this.naming.getStatusClass('controlsHidden')]: this.isCustomControlsShown() && !controls.isControlsShown(),
       [this.naming.getStatusClass('muted')]: engine.muted.value,
-      [this.naming.getStatusClass('skeleton')]: Boolean(this.props.isSkeleton) || skeleton.isSkeleton(),
+      [this.naming.getStatusClass('skeleton')]: this.isSkeletonActive(),
       ...skeleton.classes
     }
   }
@@ -380,7 +417,7 @@ export class Video extends DesignLogicAbstract<
       setLoop: engine.setLoop,
       toggleLoop: engine.toggleLoop,
       toggleFullscreen: engine.toggleFullscreen,
-      togglePictureInPicture: engine.requestPictureInPicture,
+      togglePictureInPicture: engine.togglePictureInPicture,
       reload: engine.reload
     }
   }
@@ -483,18 +520,25 @@ export class Video extends DesignLogicAbstract<
 
   /**
    * Checks whether custom controls bar should render in DOM.
+   * Uses the built-in custom toolbar for direct HTML5 video files, while third-party video hostings
+   * use their standard native player controls unless an explicit `controls` slot is passed.
    *
    * Проверяет, нужно ли рендерить пользовательскую панель управления.
+   * Использует встроенную кастомную панель для прямых HTML5-видеофайлов, а для сторонних хостингов
+   * применяет их стандартные контролы, если не передан явный слот `controls`.
    * @returns true when custom controls are active / true, если активна пользовательская панель
    */
   isCustomControlsShown(): boolean {
+    const engine = this.i('engine')
+
     return (
       !this.isEmpty()
       && !this.isError()
       && !this.isPreview()
       && this.props.showControls !== false
       && this.props.controlsMode === 'custom'
-      && this.i('engine').isControl()
+      && engine.isControl()
+      && (engine.isDirect() || Boolean(this.slots?.controls))
     )
   }
 

@@ -64,6 +64,12 @@ describe('VideoTimeline', () => {
     timeline.onScrubEnd()
     expect(engine.seek).toHaveBeenCalledWith(90)
     expect(timeline.isScrubbing.value).toBe(false)
+
+    // Ending scrub without moving does not emit a duplicate seek
+    vi.mocked(engine.seek).mockClear()
+    timeline.onScrubStart()
+    timeline.onScrubEnd()
+    expect(engine.seek).not.toHaveBeenCalled()
   })
 
   it('clamps out-of-range duration and volume inputs', () => {

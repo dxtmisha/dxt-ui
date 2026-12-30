@@ -29,7 +29,8 @@ const TIKTOK_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
   playbackRate: false,
   loop: false,
   fullscreen: true,
-  pictureInPicture: false
+  pictureInPicture: false,
+  hideControls: true
 })
 
 /**
@@ -42,6 +43,9 @@ const TIKTOK_CAPABILITIES: VideoCapabilities = /* #__PURE__ */ Object.freeze({
 export class VideoTikTok extends VideoAbstract {
   /** Mounted TikTok iframe element / Смонтированный iframe TikTok */
   protected iframeElement?: HTMLIFrameElement
+
+  /** Deferred play request queued before TikTok `onPlayerReady` fires / Отложенный запрос запуска до `onPlayerReady` */
+  protected pendingPlay: boolean = false
 
   /** Bound window message handler / Привязанный обработчик `window.message` */
   private messageListener?: (event: MessageEvent) => void
@@ -180,6 +184,7 @@ export class VideoTikTok extends VideoAbstract {
    * Снимает слушатель `message` и удаляет iframe.
    */
   protected destroyPlayer(): void {
+    this.pendingPlay = false
     if (this.messageListener && isDomRuntime()) {
       window.removeEventListener('message', this.messageListener)
     }
@@ -206,15 +211,19 @@ export class VideoTikTok extends VideoAbstract {
    * Отправляет команду `pause` в iframe TikTok.
    */
   protected executePause(): void {
+    this.pendingPlay = false
     this.postCommand('pause')
   }
 
   /**
-   * Sends `play` command to TikTok iframe.
+   * Sends `play` command to TikTok iframe (and queues replay on `onPlayerReady` if not ready yet).
    *
-   * Отправляет команду `play` в iframe TikTok.
+   * Отправляет команду `play` в iframe TikTok (и повторяет при `onPlayerReady`, если плеер ещё загружается).
    */
   protected executePlay(): void {
+    if (!this.isReady()) {
+      this.pendingPlay = true
+    }
     this.postCommand('play')
   }
 
@@ -255,6 +264,7 @@ export class VideoTikTok extends VideoAbstract {
    * Останавливает воспроизведение и перематывает в начало.
    */
   protected executeStop(): void {
+    this.pendingPlay = false
     this.postCommand('pause')
     this.postCommand('seekTo', 0)
   }
@@ -346,7 +356,12 @@ export class VideoTikTok extends VideoAbstract {
       if (this.config.isMuted()) {
         this.postCommand('mute')
       }
+      const shouldPlay = this.pendingPlay || this.config.isAutoplay()
+      this.pendingPlay = false
       this.markReady()
+      if (shouldPlay) {
+        this.postCommand('play')
+      }
     } else if (type === 'onStateChange') {
       this.handleStateChange(value)
     } else if (type === 'onCurrentTime' && isObjectNotArray(value)) {

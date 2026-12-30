@@ -30,6 +30,7 @@ const createMockEngine = () => {
     toggleLoop: vi.fn(async () => {}),
     toggleFullscreen: vi.fn(async () => {}),
     requestPictureInPicture: vi.fn(async () => {}),
+    togglePictureInPicture: vi.fn(async () => {}),
     setPlaybackRate: vi.fn(async (rate: number) => {
       playbackRate.value = rate
     }),

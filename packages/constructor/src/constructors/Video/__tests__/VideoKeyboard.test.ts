@@ -92,6 +92,13 @@ describe('VideoKeyboard', () => {
     keyboard.onKeydown(buttonEvent)
     expect(engine.toggle).not.toHaveBeenCalled()
 
+    const slider = document.createElement('div')
+    slider.setAttribute('role', 'slider')
+    const sliderEvent = new KeyboardEvent('keydown', { code: 'ArrowRight', cancelable: true })
+    Object.defineProperty(sliderEvent, 'target', { value: slider })
+    keyboard.onKeydown(sliderEvent)
+    expect(engine.seek).not.toHaveBeenCalled()
+
     const embedKeyboard = new VideoKeyboard(props, () => createEngine(false))
     expect(embedKeyboard.isEnabled()).toBe(false)
   })
