@@ -71,4 +71,37 @@ describe('Quantity (SSR)', () => {
     expect(secondHtml).toContain('Add to cart')
     expect(secondHtml).not.toContain('Buy milk')
   })
+
+  it('renders skeleton classes on __value in active stepper mode and only on the add button when collapsed during SSR', async () => {
+    const storage: Record<string, unknown> = {}
+    ServerStorage.init(() => storage)
+
+    const warn = vi.spyOn(console, 'warn')
+    const error = vi.spyOn(console, 'error')
+
+    const collapsedSkeletonHtml = await renderToString(createSSRApp({
+      render: () => h(TestQuantity, { value: 0, isSkeleton: true, language: 'en-US' })
+    }))
+    expect(collapsedSkeletonHtml).toContain('data-skeleton="true"')
+    expect(collapsedSkeletonHtml).toContain('d1-quantity__add')
+    expect(collapsedSkeletonHtml).not.toContain('d1-skeleton__background')
+
+    const activeSkeletonHtml = await renderToString(createSSRApp({
+      render: () => h(TestQuantity, { value: 2, isSkeleton: true, language: 'en-US' })
+    }))
+    expect(activeSkeletonHtml).not.toMatch(/<div[^>]*d1-skeleton__background/)
+    expect(activeSkeletonHtml).toMatch(/<span[^>]*class="[^"]*d1-quantity__value[^"]*d1-skeleton__background[^"]*"/)
+    expect(activeSkeletonHtml).toContain('data-skeleton="true"')
+
+    const editableSkeletonHtml = await renderToString(createSSRApp({
+      render: () => h(TestQuantity, { value: 2, editable: true, isSkeleton: true, language: 'en-US' })
+    }))
+    expect(editableSkeletonHtml).not.toMatch(/<div[^>]*d1-skeleton__background/)
+    expect(editableSkeletonHtml).toMatch(/<label[^>]*class="[^"]*d1-quantity__value[^"]*d1-skeleton__background[^"]*"/)
+
+    expect(warn).not.toHaveBeenCalled()
+    expect(error).not.toHaveBeenCalled()
+    warn.mockRestore()
+    error.mockRestore()
+  })
 })

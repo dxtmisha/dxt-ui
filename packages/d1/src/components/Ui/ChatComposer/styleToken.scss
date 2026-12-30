@@ -57,6 +57,11 @@
         @include ui.color(#{var(--d1-sys-palette-onSurface)});
         @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
       }
+      
+      &[data-empty='true']::before {
+        @include ui.color(#{var(--d1-sys-palette-onSurface)});
+        @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      }
     }
     
     &__toolbar {

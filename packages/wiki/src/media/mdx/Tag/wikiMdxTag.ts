@@ -8,6 +8,8 @@ import tagClosableEn from './closable.en.mdx'
 import tagClosableRu from './closable.ru.mdx'
 import tagEventCloseEn from './event.close.en.mdx'
 import tagEventCloseRu from './event.close.ru.mdx'
+import tagSlotEn from './slot.en.mdx'
+import tagSlotRu from './slot.ru.mdx'
 
 /**
  * MDX files for Tag component
@@ -32,6 +34,10 @@ export const wikiMdxTag: StorybookComponentsMdxItem = {
     'event.close': {
       en: tagEventCloseEn,
       ru: tagEventCloseRu
+    },
+    'slot': {
+      en: tagSlotEn,
+      ru: tagSlotRu
     }
   }
 }

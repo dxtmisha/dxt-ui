@@ -8,7 +8,7 @@
   "palette": {
     "value": {
       "~black": {
-        "=d1-sys-palette-onPrimary": "{ref.palette.slate.50}"
+        "=d1-sys-palette-onPrimary": "{ref.palette.zinc.50}"
       }
     },
     "_type": "class",

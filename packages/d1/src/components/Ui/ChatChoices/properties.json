@@ -1,6 +1,16 @@
 {
   "main": "{d.chatChoices}",
   "gap": "{sys.spacing.xs}",
+  "padding": "{sys.spacing.md}",
+  "border-radius": "{sys.rounded.xl}",
+  "border-style": "solid",
+  "border-width": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "border-opacity": "{sys.opacity.border}",
+  "background-color": "{sys.palette.inverseOnSurface}",
+  "background-opacity": "{sys.opacity.primary.high}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
   "#question": {
     "link|font": "{font.titleSmall}",
     "color": "{sys.palette.onSurface}",
@@ -74,6 +84,8 @@
     "padding-top": "{sys.spacing.x}"
   },
   "~compact": {
+    "padding": "{sys.spacing.sm}",
+    "border-radius": "{sys.rounded.lg}",
     "#option": {
       "paddingY": "{sys.spacing.x}",
       "paddingX": "{sys.spacing.xs}",
@@ -95,7 +107,11 @@
   },
   "disabled": {
     "color": "{sys.palette.onSurface}",
-    "color-opacity": "{sys.opacity.surface.disabled}"
+    "color-opacity": "{sys.opacity.surface.disabled}",
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.disabled}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})"
   },
   "@@palette": "{palette}"
 }

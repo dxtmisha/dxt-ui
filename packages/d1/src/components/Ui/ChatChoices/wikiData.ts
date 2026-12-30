@@ -24,6 +24,8 @@ const propsNames: StorybookProps = [
   { name: 'isSkeleton', type: 'boolean' },
   { name: 'mode', type: 'string', option: ['single', 'multiple', 'confirm'] },
   { name: 'modelValue', type: 'ChatChoicesValue' },
+  { name: 'onUpdate:modelValue', type: 'ModelUpdateHandler<ChatChoicesValue>' },
+  { name: 'onUpdate:value', type: 'ModelUpdateHandler<ChatChoicesValue>' },
   { name: 'options', type: 'ChatChoiceOption[]' },
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'question', type: 'string' },
@@ -50,7 +52,8 @@ const eventsNames: StorybookSlots = [
   { name: 'custom', description: `Emitted when the user chooses to enter a custom answer / Вызывается при выборе ввода своего ответа` },
   { name: 'select', description: `Emitted whenever an option is clicked or toggled / Вызывается при выборе или переключении варианта`, properties: [{ name: 'option', type: 'ChatChoiceOption' }, { name: 'value', type: 'ChatChoicesValue' }] },
   { name: 'submit', description: `Emitted when the answer is confirmed / Вызывается при подтверждении ответа`, properties: [{ name: 'value', type: 'ChatChoicesValue' }, { name: 'options', type: 'ChatChoiceOption[]' }] },
-  { name: 'update:modelValue', description: `Updates v-model selection / Обновляет выбранное значение v-model`, properties: [{ name: 'value', type: 'ChatChoicesValue' }] }
+  { name: 'update:modelValue', description: `Update model value event/ Событие обновления значения модели`, properties: [{ name: 'value', type: 'ChatChoicesValue' }] },
+  { name: 'update:value', description: `Update value event/ Событие обновления значения`, properties: [{ name: 'value', type: 'ChatChoicesValue' }] }
   // :eventsList [!] System label / Системная метка
 ]
 

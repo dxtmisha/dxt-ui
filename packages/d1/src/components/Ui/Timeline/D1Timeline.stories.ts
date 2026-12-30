@@ -117,7 +117,8 @@ export const TimelinePendingAndReverse: Story = {
     const root = canvas.getByTestId('timeline-pending').querySelector('.d1-timeline')
     await expect(root).toHaveClass('d1-timeline--compact')
     await expect(root?.querySelector('.d1-timeline__pending')).toHaveTextContent('Waiting for courier pickup...')
-    await expect(root?.querySelectorAll('li')[0]).toHaveTextContent('Ready for pickup')
+    await expect(root?.querySelectorAll('li')[0]).toHaveTextContent('Waiting for courier pickup...')
+    await expect(root?.querySelectorAll('li')[1]).toHaveTextContent('Ready for pickup')
   }
 }
 export const TimelineTestSkeleton: Story = {

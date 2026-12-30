@@ -1,5 +1,11 @@
 {
   "main": "{d.steps}",
+  "indicatorSize": "{ref.spacing.8}",
+  "buttonPadding": "{sys.spacing.x}",
+  "connectorThickness": "{ref.spacing.2px}",
+  "connectorGap": "{sys.spacing.xs}",
+  "connectorGapVertical": "{sys.spacing.x}",
+  "labelLineHeight": "{sys.lineHeight.sm}",
   "color": "{sys.palette.onSurface}",
   "color-opacity": "{sys.opacity.surface.high}",
   "#list": {
@@ -10,7 +16,7 @@
   },
   "#button": {
     "gap": "{sys.spacing.xs}",
-    "padding": "{sys.spacing.x}",
+    "padding": "{??buttonPadding}",
     "border-radius": "{sys.rounded.md}",
     "palette-gradient": "{sys.palette.primary}",
     "gradient-opacity": "0",
@@ -24,15 +30,22 @@
     }
   },
   "~clickable": {
-    "#button": {
-      "hover": {
-        "gradient-opacity": "{sys.opacity.hover}"
+    "&:not(.??--readonly)": {
+      "#button": {
+        "&:not(:disabled)": {
+          "hover": {
+            "gradient-opacity": "{sys.opacity.hover}"
+          },
+          "active": {
+            "gradient-opacity": "{sys.opacity.pressed}"
+          }
+        }
       }
     }
   },
   "#indicator": {
-    "width": "{ref.spacing.8}",
-    "height": "{ref.spacing.8}",
+    "width": "{??indicatorSize}",
+    "height": "{??indicatorSize}",
     "border-radius": "{sys.rounded.full}",
     "border-style": "solid",
     "border-width": "{sys.spacing.outline}",
@@ -43,7 +56,8 @@
     "=?image-font-size": "{ref.spacing.4}"
   },
   "#content": {
-    "gap": "{ref.spacing.2px}"
+    "gap": "{ref.spacing.2px}",
+    "padding-top": "calc(({??indicatorSize} - {??labelLineHeight}) / 2)"
   },
   "#label": {
     "link|font": "{font.titleSmall}"
@@ -57,48 +71,76 @@
     "color-opacity": "{sys.opacity.surface.medium}"
   },
   "#connector": {
+    "margin-top": "calc({??buttonPadding} + ({??indicatorSize} - {??connectorThickness}) / 2)",
     "min-width": "{ref.spacing.4}",
     "border-top-style": "solid",
-    "border-top-width": "{ref.spacing.2px}",
+    "border-top-width": "{??connectorThickness}",
     "border-color": "{sys.palette.outline}",
     "border-opacity": "{sys.opacity.border}"
   },
+  "~labelPlacement": {
+    "horizontal": {},
+    "vertical": {
+      "&:not(.??--direction--vertical)": {
+        "#item": {
+          "padding-inline": "{sys.spacing.x}"
+        },
+        "#content": {
+          "padding-top": "0"
+        },
+        "#connector": {
+          "margin-top": "0",
+          "top": "calc({??buttonPadding} + ({??indicatorSize} - {??connectorThickness}) / 2)",
+          "inset-inline-start": "calc(50% + {??indicatorSize} / 2 + {??connectorGap})",
+          "width": "calc(100% - {??indicatorSize} - {??connectorGap} * 2)"
+        }
+      }
+    },
+    "_default": "horizontal"
+  },
   "~direction": {
     "vertical": {
+      "#item": {
+        "padding-bottom": "{sys.spacing.md}",
+        "&:last-child": {
+          "padding-bottom": "0"
+        }
+      },
       "#connector": {
-        "margin-inline-start": "{ref.spacing.5}",
-        "margin-block": "{sys.spacing.x}",
-        "min-width": "0",
-        "min-height": "{ref.spacing.6}",
+        "margin-top": "0",
+        "inset-inline-start": "calc({??buttonPadding} + ({??indicatorSize} - {??connectorThickness}) / 2)",
+        "top": "calc({??buttonPadding} + {??indicatorSize} + {??connectorGapVertical})",
+        "bottom": "0",
         "border-top-width": "0",
         "border-inline-start-style": "solid",
-        "border-inline-start-width": "{ref.spacing.2px}"
+        "border-inline-start-width": "{??connectorThickness}"
       }
     }
   },
   "~size": {
     "sm": {
+      "indicatorSize": "{ref.spacing.6}",
+      "labelLineHeight": "{sys.lineHeight.xs}",
       "#indicator": {
-        "width": "{ref.spacing.6}",
-        "height": "{ref.spacing.6}",
-        "link|font": "{font.labelMedium}"
+        "link|font": "{font.labelMedium}",
+        "=?icon-width": "{ref.spacing.3}",
+        "=?image-font-size": "{ref.spacing.3}"
       },
-      "&.??--direction--vertical .??__connector": {
-        "margin-inline-start": "{ref.spacing.4}"
+      "#label": {
+        "link|font": "{font.labelMedium}"
       }
     },
     "md": {},
     "lg": {
+      "indicatorSize": "{ref.spacing.10}",
+      "labelLineHeight": "{sys.lineHeight.md}",
       "#indicator": {
-        "width": "{ref.spacing.10}",
-        "height": "{ref.spacing.10}",
-        "link|font": "{font.titleSmall}"
+        "link|font": "{font.titleMedium}",
+        "=?icon-width": "{ref.spacing.5}",
+        "=?image-font-size": "{ref.spacing.5}"
       },
       "#label": {
         "link|font": "{font.titleMedium}"
-      },
-      "&.??--direction--vertical .??__connector": {
-        "margin-inline-start": "{ref.spacing.6}"
       }
     },
     "_default": "md"
@@ -117,6 +159,7 @@
   "& .??__item.??--status--process": {
     "& .??__indicator": {
       "color": "{sys.palette.onPrimary}",
+      "color-opacity": "{sys.opacity.primary.high}",
       "palette-background": "{sys.palette.primary}",
       "background-opacity": "{sys.opacity.primary.high}",
       "palette-border": "{sys.palette.primary}",
@@ -154,25 +197,34 @@
     }
   },
   "&.??--dot": {
+    "indicatorSize": "{ref.spacing.3}",
     "& .??__indicator": {
-      "width": "{ref.spacing.3}",
-      "height": "{ref.spacing.3}",
       "border-width": "0",
       "background-color": "{sys.palette.outline}",
-      "background-opacity": "{sys.opacity.primary.high}"
+      "background-opacity": "{sys.opacity.border}"
+    },
+    "& .??__content": {
+      "padding-top": "0"
+    },
+    "&:not(.??--labelPlacement--vertical) .??__indicator, &.??--direction--vertical .??__indicator": {
+      "margin-top": "calc(({??labelLineHeight} - {??indicatorSize}) / 2)"
+    },
+    "&:not(.??--labelPlacement--vertical):not(.??--direction--vertical) .??__connector": {
+      "margin-top": "calc({??buttonPadding} + ({??labelLineHeight} - {??connectorThickness}) / 2)"
     },
     "&.??--direction--vertical .??__connector": {
-      "margin-inline-start": "{ref.spacing.2}"
+      "top": "calc({??buttonPadding} + ({??labelLineHeight} + {??indicatorSize}) / 2 + {??connectorGapVertical})",
+      "bottom": "calc(0px - ({??labelLineHeight} - {??indicatorSize}) / 2)"
     },
-    "& .??__item.??--status--process .??__indicator": {
+    "&:not(.??--disabled) .??__item.??--status--process:not(.??--disabled) .??__indicator": {
       "palette-background": "{sys.palette.primary}",
       "background-opacity": "{sys.opacity.primary.high}"
     },
-    "& .??__item.??--status--finish .??__indicator": {
+    "&:not(.??--disabled) .??__item.??--status--finish:not(.??--disabled) .??__indicator": {
       "palette-background": "{sys.palette.primary}",
       "background-opacity": "{sys.opacity.primary.high}"
     },
-    "& .??__item.??--status--error .??__indicator": {
+    "&:not(.??--disabled) .??__item.??--status--error:not(.??--disabled) .??__indicator": {
       "background-color": "{sys.palette.error}",
       "background-opacity": "{sys.opacity.primary.high}"
     }
@@ -186,9 +238,78 @@
       "border-color": "{sys.palette.outline}",
       "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})"
     },
+    "& .??__connector": {
+      "border-color": "{sys.palette.outline}",
+      "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})"
+    },
     "& .??__label": {
       "color": "{sys.palette.onSurface}",
       "color-opacity": "{sys.opacity.surface.disabled}"
+    },
+    "& .??__caption": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    },
+    "& .??__description": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.disabled}"
+    }
+  },
+  "media-max|sm": {
+    "&:not(.??--direction--vertical), &.??--labelPlacement--vertical:not(.??--direction--vertical)": {
+      "#list": {
+        "flex-direction": "column",
+        "align-items": "stretch",
+        "gap": "0"
+      },
+      "#item": {
+        "flex-direction": "column",
+        "align-items": "flex-start",
+        "flex": "0 0 auto",
+        "gap": "0",
+        "padding-inline": "0",
+        "padding-bottom": "{sys.spacing.md}",
+        "&:last-child": {
+          "flex": "0 0 auto",
+          "padding-bottom": "0"
+        }
+      },
+      "#button": {
+        "flex-direction": "row",
+        "align-items": "flex-start",
+        "text-align": "start"
+      },
+      "#content": {
+        "align-items": "flex-start",
+        "padding-top": "calc(({??indicatorSize} - {??labelLineHeight}) / 2)"
+      },
+      "#connector": {
+        "position": "absolute",
+        "flex": "none",
+        "margin-top": "0",
+        "width": "0",
+        "height": "auto",
+        "min-width": "0",
+        "inset-inline-start": "calc({??buttonPadding} + ({??indicatorSize} - {??connectorThickness}) / 2)",
+        "top": "calc({??buttonPadding} + {??indicatorSize} + {??connectorGapVertical})",
+        "bottom": "0",
+        "border-top-width": "0",
+        "border-inline-start-style": "solid",
+        "border-inline-start-width": "{??connectorThickness}"
+      }
+    },
+    "&.??--dot:not(.??--labelPlacement--vertical):not(.??--direction--vertical), &.??--dot.??--labelPlacement--vertical:not(.??--direction--vertical)": {
+      "#content": {
+        "padding-top": "0"
+      },
+      "#indicator": {
+        "margin-top": "calc(({??labelLineHeight} - {??indicatorSize}) / 2)"
+      },
+      "#connector": {
+        "margin-top": "0",
+        "top": "calc({??buttonPadding} + ({??labelLineHeight} + {??indicatorSize}) / 2 + {??connectorGapVertical})",
+        "bottom": "calc(0px - ({??labelLineHeight} - {??indicatorSize}) / 2)"
+      }
     }
   },
   "@@palette": "{palette}"

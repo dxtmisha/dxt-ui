@@ -102,8 +102,8 @@ export const TagClosable: Story = {
     const canvas = within(canvasElement)
     const closeButton = canvas.getByTestId('tag-Organic').querySelector('button') as HTMLButtonElement
     await userEvent.click(closeButton)
-    await waitFor(() => {
-      expect(canvas.getByTestId('tag-removed')).toHaveTextContent('Organic')
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('tag-removed')).toHaveTextContent('Organic')
     })
   }
 }

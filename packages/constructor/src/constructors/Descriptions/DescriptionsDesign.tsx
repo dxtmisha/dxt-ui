@@ -106,6 +106,7 @@ export class DescriptionsDesign<
             key: `copy-${index}`,
             class: [
               this.classes?.value.copy,
+              this.item.getSkeletonClass('classNone'),
               { [this.naming.getStatusClass('copied')]: copied }
             ]
           },
@@ -158,19 +159,24 @@ export class DescriptionsDesign<
    * Рендерит одну запись «ключ — значение» внутри `<dl>`.
    * @param entry item data / данные записи
    * @param index item index / индекс записи
+   * @param rowIndex visual grid row index / визуальный индекс строки сетки
    * @returns entry VNode / VNode записи
    */
-  readonly renderItem = (entry: DescriptionsItem, index: number): VNode => {
+  readonly renderItem = (entry: DescriptionsItem, index: number, rowIndex: number = index): VNode => {
     const key = this.item.getItemKey(entry, index)
     const slotData = this.item.getSlotData(entry, index)
     const itemStyle = this.item.getItemStyles(entry)
+    const itemClasses = [
+      this.classes?.value.item,
+      { [this.naming.getStatusClass('even')]: rowIndex % 2 === 1 }
+    ]
 
     if (isFunction(this.slots?.item)) {
       return h(
         'div',
         {
           key,
-          class: this.classes?.value.item,
+          class: itemClasses,
           style: itemStyle
         },
         [this.slots.item(slotData)]
@@ -190,27 +196,29 @@ export class DescriptionsDesign<
     const termSchema = activeSchema ? activeSchema.getTermBinds(entry) : {}
     const termMeta = activeSchema ? activeSchema.renderItemMeta(entry) : []
     const valueSchema = activeSchema ? activeSchema.getValueBinds(entry) : {}
+    const skeletonText = this.item.getSkeletonClass('classText')
+    const skeletonTextVariant = this.item.getSkeletonClass('classTextVariant')
 
     return h(
       'div',
       mergeProps(
         {
           key,
-          class: this.classes?.value.item,
+          class: itemClasses,
           style: itemStyle
         },
         itemSchema
       ),
       [
-        h('dt', mergeProps({ class: this.classes?.value.term }, termSchema), [...labelChildren, ...termMeta]),
+        h('dt', mergeProps({ class: [this.classes?.value.term, skeletonTextVariant] }, termSchema), [...labelChildren, ...termMeta]),
         ...(this.props.dotted
-          ? [h('span', { class: this.classes?.value.leader, ...AriaStaticInclude.hidden() })]
+          ? [h('span', { class: [this.classes?.value.leader, this.item.getSkeletonClass('classNone')], ...AriaStaticInclude.hidden() })]
           : []),
         h(
           'dd',
           { class: this.classes?.value.detail },
           [
-            h('span', mergeProps({ class: this.classes?.value.value }, valueSchema), valueChildren),
+            h('span', mergeProps({ class: [this.classes?.value.value, skeletonText] }, valueSchema), valueChildren),
             ...this.renderCopy(entry, index)
           ]
         )
@@ -231,11 +239,19 @@ export class DescriptionsDesign<
       return []
     }
 
+    const rowIndices = this.item.getItemRowIndices(items)
+
     return [
       h(
         'dl',
-        this.getKeyClass('list'),
-        items.map((entry, index) => this.renderItem(entry, index))
+        {
+          key: 'list',
+          class: [
+            this.classes?.value.list,
+            ...(this.props.bordered ? [this.item.getSkeletonClass('classBorder')] : [])
+          ]
+        },
+        items.map((entry, index) => this.renderItem(entry, index, rowIndices[index] ?? index))
       )
     ]
   }
@@ -248,7 +264,7 @@ export class DescriptionsDesign<
    */
   protected initClasses(): Partial<CLASSES> {
     return {
-      main: this.item.classes,
+      main: {},
       ...{
         // :classes [!] System label / Системная метка
         header: this.naming.getSubClass('header'),

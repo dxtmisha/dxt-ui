@@ -1,0 +1,64 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Video from './D1Video.stories'
+import {VideoWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Video}/>
+<StorybookMain
+    name={VideoWikiStorybook.getName()}
+    description={VideoWikiStorybook.getDescription()}
+    story={Video.Video}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Video'} type={'video'}/>
+
+<StorybookDescriptions componentName={'Video'} type={'controlsMode'}/>
+<Canvas of={Video.VideoControlsMode}/>
+
+<StorybookDescriptions componentName={'Video'} type={'preview'}/>
+<Canvas of={Video.VideoPreview}/>
+
+<StorybookDescriptions componentName={'Video'} type={'aspectRatio'}/>
+<Canvas of={Video.VideoAspectRatio}/>
+
+<StorybookDescriptions componentName={'Video'} type={'embedFallback'}/>
+<Canvas of={Video.VideoEmbedFallback}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Video'} type={'event.ready'}/>
+<StorybookDescriptions componentName={'Video'} type={'event.play'}/>
+<StorybookDescriptions componentName={'Video'} type={'event.pause'}/>
+<StorybookDescriptions componentName={'Video'} type={'event.ended'}/>
+<StorybookDescriptions componentName={'Video'} type={'event.timeupdate'}/>
+<StorybookDescriptions componentName={'Video'} type={'event.error'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'Video'} type={'expose'}/>
+<Canvas of={Video.VideoExposeApi}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Video'} type={'slots'}/>
+<Canvas of={Video.VideoSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

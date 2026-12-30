@@ -251,9 +251,9 @@ const cyclePalette = () => {
               language="en-US"
             />
           </DemoBox>
-          <DemoBox dir="rtl" data-testid="demo-quantity-rtl">
+          <DemoBox data-testid="demo-quantity-rtl">
             <DemoValue label="RTL (ar-SA)" value="2"/>
-            <D1Quantity :value="2" suffix="كغ" language="ar-SA"/>
+            <D1Quantity dir="rtl" :value="2" suffix="كغ" language="ar-SA"/>
           </DemoBox>
         </DemoFlex>
       </D1Group>

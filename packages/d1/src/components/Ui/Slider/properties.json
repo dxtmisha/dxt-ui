@@ -90,5 +90,40 @@
       }
     }
   },
+  "~size": {
+    "xs": {
+      "height": "{ref.spacing.6}",
+      "railHeight": "{ref.spacing.1}",
+      "thumbSize": "{ref.spacing.3}",
+      "thumbAreaSize": "{ref.spacing.6}",
+      "thumbAreaShift": "{ref.spacing.1}",
+      "markSize": "{ref.spacing.2px}"
+    },
+    "sm": {
+      "height": "{ref.spacing.8}",
+      "railHeight": "{ref.spacing.1}",
+      "thumbSize": "{ref.spacing.4}",
+      "thumbAreaSize": "{ref.spacing.8}",
+      "thumbAreaShift": "{ref.spacing.1}",
+      "markSize": "{ref.spacing.1}"
+    },
+    "md": {
+      "height": "{ref.spacing.10}",
+      "railHeight": "{ref.spacing.2}",
+      "thumbSize": "{ref.spacing.6}",
+      "thumbAreaSize": "{ref.spacing.12}",
+      "thumbAreaShift": "{ref.spacing.1}",
+      "markSize": "{ref.spacing.1}"
+    },
+    "lg": {
+      "height": "{ref.spacing.12}",
+      "railHeight": "{ref.spacing.3}",
+      "thumbSize": "{ref.spacing.7}",
+      "thumbAreaSize": "{ref.spacing.14}",
+      "thumbAreaShift": "{ref.spacing.2}",
+      "markSize": "{ref.spacing.2}"
+    },
+    "_default": "md"
+  },
   "@@palette": "{palette}"
 }

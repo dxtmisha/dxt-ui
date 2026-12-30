@@ -20,22 +20,26 @@
     "min-width": "{ref.spacing.9}",
     "height": "{ref.spacing.9}",
     "background-color": "{sys.palette.surface}",
-    "border-style": "solid",
-    "border-width": "{sys.spacing.outline}",
-    "border-color": "{sys.palette.outline}",
-    "border-opacity": "{sys.opacity.border}",
     "border-radius": "{sys.rounded.md}",
     "palette-gradient": "{sys.palette.primary}",
     "gradient-opacity": "0",
-    "transition-property": "border-color, outline-color, opacity",
+    "transition-property": "outline-color, opacity",
     "transition-duration": "{d.sys.transitionDuration.sm}",
+    "after": {
+      "border-style": "solid",
+      "border-width": "{sys.spacing.outline}",
+      "border-color": "{sys.palette.outline}",
+      "border-opacity": "{sys.opacity.border}",
+      "transition-property": "border-color, border-width",
+      "transition-duration": "{d.sys.transitionDuration.sm}"
+    },
     "hover": {
       "gradient-opacity": "{sys.opacity.hover}"
     },
     "&:not(.??--visual)": {
       "height": "auto",
       "min-height": "{ref.spacing.9}",
-      "padding-block": "{ref.spacing.2px}"
+      "padding-block": "{sys.spacing.x}"
     },
     "focus-visible": {
       "outline-style": "solid",
@@ -45,18 +49,25 @@
       "outline-opacity": "{sys.opacity.outline}"
     },
     "&.??--selected": {
-      "border-width": "{ref.spacing.2px}",
-      "palette-border": "{sys.palette.primary}",
-      "border-opacity": "{sys.opacity.primary.high}"
+      "after": {
+        "border-width": "{ref.spacing.2px}",
+        "palette-border": "{sys.palette.primary}",
+        "border-opacity": "{sys.opacity.primary.high}"
+      }
     },
-    "&.??--outOfStock": {
+    "&.??--outOfStock:not(.??--disabled)": {
       "opacity": "{sys.opacity.surface.medium}"
     },
     "&.??--disabled": {
       "color": "{sys.palette.onSurface}",
       "color-opacity": "{sys.opacity.surface.disabled}",
-      "border-color": "{sys.palette.outline}",
-      "border-opacity": "calc({sys.opacity.border} * {sys.opacity.surface.disabled})"
+      "& .??__swatch": {
+        "opacity": "{sys.opacity.surface.disabled}"
+      },
+      "after": {
+        "border-color": "{sys.palette.outline}",
+        "border-opacity": "{sys.opacity.border}"
+      }
     }
   },
   "#check": {
@@ -110,6 +121,10 @@
           "min-height": "{ref.spacing.7}"
         }
       },
+      "#check": {
+        "=?icon-width": "{ref.spacing.3}",
+        "=?image-font-size": "{ref.spacing.3}"
+      },
       "#text": {
         "padding-inline": "{sys.spacing.xs}",
         "link|font": "{font.labelSmall}"
@@ -124,6 +139,10 @@
           "height": "auto",
           "min-height": "{ref.spacing.11}"
         }
+      },
+      "#check": {
+        "=?icon-width": "{ref.spacing.5}",
+        "=?image-font-size": "{ref.spacing.5}"
       },
       "#text": {
         "padding-inline": "{sys.spacing.md}",

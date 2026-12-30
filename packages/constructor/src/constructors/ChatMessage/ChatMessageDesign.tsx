@@ -130,7 +130,10 @@ export class ChatMessageDesign<
     return [
       h(
         'div',
-        { key: 'avatar', class: this.classes?.value.avatar },
+        {
+          key: 'avatar',
+          class: [this.classes?.value.avatar, this.item.getSkeletonBackgroundClass()]
+        },
         safeAvatarUrl
           ? [h('img', { src: safeAvatarUrl, alt: this.props.authorName ?? '' })]
           : fallbackText
@@ -156,10 +159,13 @@ export class ChatMessageDesign<
     }
 
     const nodes: VNode[] = []
+    const skeletonBackgroundClass = this.item.getSkeletonBackgroundClass()
+    const skeletonTextClass = this.item.getSkeletonTextClass()
+    const skeletonTextVariantClass = this.item.getSkeletonTextVariantClass()
 
     if (isFilled(this.props.authorName)) {
       nodes.push(
-        h('span', { key: 'author', class: this.classes?.value.author }, this.props.authorName)
+        h('span', { key: 'author', class: [this.classes?.value.author, skeletonTextClass] }, this.props.authorName)
       )
     }
 
@@ -171,7 +177,8 @@ export class ChatMessageDesign<
             {
               key: 'badge',
               class: this.classes?.value.badge,
-              label: this.props.authorBadge
+              label: this.props.authorBadge,
+              isSkeleton: this.props.isSkeleton
             },
             this.props.badgeAttrs ?? {}
           )
@@ -182,14 +189,14 @@ export class ChatMessageDesign<
         }
       } else {
         nodes.push(
-          h('span', { key: 'badge', class: this.classes?.value.badge }, this.props.authorBadge)
+          h('span', { key: 'badge', class: [this.classes?.value.badge, skeletonBackgroundClass] }, this.props.authorBadge)
         )
       }
     }
 
     if (isFilled(this.props.time) && this.item.getTimePlacement() === 'meta') {
       nodes.push(
-        h('time', { key: 'time', class: this.classes?.value.time, title: this.props.timeTitle }, this.props.time)
+        h('time', { key: 'time', class: [this.classes?.value.time, skeletonTextVariantClass], title: this.props.timeTitle }, this.props.time)
       )
     }
 
@@ -211,6 +218,9 @@ export class ChatMessageDesign<
       return []
     }
 
+    const isInnerSkeleton = Boolean(this.props.isSkeleton) && !this.item.hasBubbleBackground()
+    const skeletonBackgroundClass = isInnerSkeleton ? this.item.getSkeletonBackgroundClass() : ''
+
     return [
       h(
         'div',
@@ -229,6 +239,7 @@ export class ChatMessageDesign<
                   author: quote.author,
                   text: quote.text,
                   clickable: isFilled(quote.messageId),
+                  ...(isInnerSkeleton ? { isSkeleton: true } : {}),
                   onClick: () => this.emits?.('quoteClick', quote)
                 },
                 this.props.chatQuoteAttrs ?? {}
@@ -248,9 +259,13 @@ export class ChatMessageDesign<
               ? {
                   key,
                   type: 'button',
+                  class: skeletonBackgroundClass || undefined,
                   onClick: () => this.emits?.('quoteClick', quote)
                 }
-              : { key },
+              : {
+                  key,
+                  class: skeletonBackgroundClass || undefined
+                },
             quote.author ? `${quote.author}: ${quote.text}` : quote.text
           )
         })
@@ -277,6 +292,9 @@ export class ChatMessageDesign<
       return []
     }
 
+    const isInnerSkeleton = Boolean(this.props.isSkeleton) && !this.item.hasBubbleBackground()
+    const skeletonBackgroundClass = isInnerSkeleton ? this.item.getSkeletonBackgroundClass() : ''
+
     return [
       h(
         'div',
@@ -293,6 +311,7 @@ export class ChatMessageDesign<
                   readonly: true,
                   confirmDelete: false,
                   crop: false,
+                  ...(isInnerSkeleton ? { isSkeleton: true } : {}),
                   value: {
                     id: attachment.id,
                     name: attachment.name,
@@ -323,7 +342,7 @@ export class ChatMessageDesign<
             {
               key: attachment.id,
               type: 'button',
-              class: this.classes?.value.attachment,
+              class: [this.classes?.value.attachment, skeletonBackgroundClass],
               onClick: () => this.emits?.('attachmentClick', attachment, index)
             },
             [
@@ -343,7 +362,9 @@ export class ChatMessageDesign<
    * @returns content VNodes / VNode содержимого
    */
   readonly renderContent = (): VNode[] => {
-    const skeletonClasses = this.item.callInstance('skeleton', item => item.classes, {})
+    const hasBubbleBackground = this.item.hasBubbleBackground()
+    const skeletonContentClass = hasBubbleBackground ? '' : this.item.getSkeletonTextVariantClass()
+    const skeletonDotClass = hasBubbleBackground ? '' : this.item.getSkeletonBackgroundClass()
     const selectionRef = this.item.callInstance('selection', item => item.contentElement)
     const nodes: VNode[] = []
 
@@ -354,7 +375,7 @@ export class ChatMessageDesign<
           {
             key: 'content',
             ref: selectionRef,
-            class: [this.classes?.value.content, skeletonClasses]
+            class: [this.classes?.value.content, skeletonContentClass]
           },
           [this.slots.default(this.item.slotData)]
         )
@@ -366,7 +387,7 @@ export class ChatMessageDesign<
           {
             key: 'content',
             ref: selectionRef,
-            class: [this.classes?.value.content, skeletonClasses]
+            class: [this.classes?.value.content, skeletonContentClass]
           },
           this.props.content
         )
@@ -382,9 +403,9 @@ export class ChatMessageDesign<
             'aria-label': this.item.i('text').chatThinking
           },
           [
-            h('span', mergeProps(AriaStaticInclude.hidden(), { key: 'dot1', class: this.classes?.value.typingDot })),
-            h('span', mergeProps(AriaStaticInclude.hidden(), { key: 'dot2', class: this.classes?.value.typingDot })),
-            h('span', mergeProps(AriaStaticInclude.hidden(), { key: 'dot3', class: this.classes?.value.typingDot }))
+            h('span', mergeProps(AriaStaticInclude.hidden(), { key: 'dot1', class: [this.classes?.value.typingDot, skeletonDotClass] })),
+            h('span', mergeProps(AriaStaticInclude.hidden(), { key: 'dot2', class: [this.classes?.value.typingDot, skeletonDotClass] })),
+            h('span', mergeProps(AriaStaticInclude.hidden(), { key: 'dot3', class: [this.classes?.value.typingDot, skeletonDotClass] }))
           ]
         )
       )
@@ -433,10 +454,13 @@ export class ChatMessageDesign<
       const rendered = this.components.renderOne(
         'chatChoices',
         mergeProps(
+          {
+            key: 'chatChoices',
+            isSkeleton: this.props.isSkeleton
+          },
           this.props.choices,
           this.props.chatChoicesAttrs ?? {},
           {
-            key: 'chatChoices',
             onSelect: (option: ChatChoiceOption, value: ChatChoicesValue) => {
               this.emits?.('choiceSelect', option, value, this.props.id)
             },
@@ -490,6 +514,8 @@ export class ChatMessageDesign<
     }
 
     const footerNodes: VNode[] = []
+    const skeletonBackgroundClass = this.item.getSkeletonBackgroundClass()
+    const skeletonTextVariantClass = this.item.getSkeletonTextVariantClass()
 
     if (actionList.length > 0 || hasActionsSlot) {
       const actionButtons = actionList.map((action) => {
@@ -502,6 +528,7 @@ export class ChatMessageDesign<
                 'type': 'button',
                 'icon': action.icon,
                 'selected': action.active,
+                'isSkeleton': this.props.isSkeleton,
                 'aria-label': action.label,
                 'aria-pressed': action.key === 'like' || action.key === 'dislike'
                   ? (action.active ? 'true' : 'false')
@@ -522,6 +549,7 @@ export class ChatMessageDesign<
           {
             'key': action.key,
             'type': 'button',
+            'class': skeletonBackgroundClass || undefined,
             'data-chat-action': action.key,
             'aria-label': action.label,
             'aria-pressed': action.key === 'like' || action.key === 'dislike'
@@ -544,7 +572,7 @@ export class ChatMessageDesign<
 
     if (showFooterTime) {
       footerNodes.push(
-        h('time', { key: 'time', class: this.classes?.value.time, title: this.props.timeTitle }, this.props.time)
+        h('time', { key: 'time', class: [this.classes?.value.time, skeletonTextVariantClass], title: this.props.timeTitle }, this.props.time)
       )
     }
 
@@ -554,7 +582,7 @@ export class ChatMessageDesign<
           'span',
           {
             'key': 'deliveryStatus',
-            'class': this.classes?.value.deliveryStatus,
+            'class': [this.classes?.value.deliveryStatus, skeletonTextVariantClass],
             'data-status': this.props.status
           },
           deliveryLabel
@@ -681,13 +709,17 @@ export class ChatMessageDesign<
       ...this.renderContent()
     ]
 
+    const bubbleSkeletonClass = this.item.hasBubbleBackground()
+      ? this.item.getSkeletonBackgroundClass()
+      : ''
+
     const containerChildren: VNode[] = [
       ...this.renderMeta(),
       ...(this.slots?.before
         ? [h('div', { key: 'before', class: this.classes?.value.before }, [this.slots.before(this.item.slotData)])]
         : []),
       ...(bubbleChildren.length > 0
-        ? [h('div', { key: 'bubble', class: this.classes?.value.bubble }, bubbleChildren)]
+        ? [h('div', { key: 'bubble', class: [this.classes?.value.bubble, bubbleSkeletonClass] }, bubbleChildren)]
         : []),
       ...(this.slots?.after
         ? [h('div', { key: 'after', class: this.classes?.value.after }, [this.slots.after(this.item.slotData)])]

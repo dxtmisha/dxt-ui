@@ -99,9 +99,21 @@
   &--selected {
     @include ui.forcedColorsSelected;
 
-    @include ui.subclass('indicator') {
-      &::after {
-        @include ui.forcedColorsFill;
+    &:not(.#{ui.n('?selectionCard--multiple')}) {
+      @include ui.subclass('indicator') {
+        &::after {
+          @include ui.forcedColorsFill;
+        }
+      }
+    }
+
+    &.#{ui.n('?selectionCard--multiple')} {
+      @include ui.mediaForcedColors {
+        @include ui.subclass('indicator') {
+          &::after {
+            border-color: CanvasText !important;
+          }
+        }
       }
     }
   }

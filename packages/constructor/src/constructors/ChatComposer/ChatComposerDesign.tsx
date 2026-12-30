@@ -1,4 +1,4 @@
-import { h, mergeProps, type VNode } from 'vue'
+import { h, mergeProps, Teleport, type VNode } from 'vue'
 import {
   type ConstrOptions,
   type ConstrStyles,
@@ -128,11 +128,8 @@ export class ChatComposerDesign<
             ...(attachment.status === 'uploading'
               ? {
                   loading: typeof attachment.progress === 'number'
-                    ? { value: attachment.progress }
-                    : true,
-                  ...(typeof attachment.progress === 'number'
-                    ? { progressAttrs: { max: 100 } }
-                    : {})
+                    ? { value: attachment.progress, max: 100 }
+                    : true
                 }
               : {}),
             disabled: this.props.disabled,
@@ -244,7 +241,7 @@ export class ChatComposerDesign<
     index: number
   ): VNode => {
     const isInline = Boolean(this.props.quoteInline)
-    const key = quote.id ?? `${quote.messageId ?? 'quote'}-${index}`
+    const key = this.item.getQuoteKey(quote, index)
 
     if (this.components?.is('chatQuote')) {
       const rendered = this.components.renderOne(
@@ -256,6 +253,7 @@ export class ChatComposerDesign<
             messageId: quote.messageId,
             author: isInline ? undefined : quote.author,
             text: quote.text,
+            ...(quote.icon ? { icon: quote.icon } : {}),
             maxLength: isInline ? this.props.quoteMaxLength : undefined,
             inline: isInline,
             removable: !this.props.readonly,
@@ -332,12 +330,138 @@ export class ChatComposerDesign<
   }
 
   /**
-   * Renders the text input area (TextareaAutosize when registered, otherwise native textarea).
+   * Renders the built-in contenteditable inline-token editor where text flows freely on both sides of quote chips.
    *
-   * Рендерит область ввода текста (TextareaAutosize при подключении, иначе нативный textarea).
+   * Рендерит встроенный contenteditable-редактор, в котором текст свободно вводится слева и справа от чипов цитат.
+   * @returns rich editor VNode / VNode строчного редактора
+   */
+  readonly renderRichEditor = (): VNode => {
+    const placeholder = this.item.getPlaceholder()
+    const quotes = this.props.quotes ?? []
+
+    if (!this.item.isMounted.value) {
+      const currentText = this.item.i('value').getValue()
+      const isEmpty = currentText.length === 0 && quotes.length === 0
+
+      return h(
+        'div',
+        {
+          key: 'editor',
+          class: this.classes?.value.editor
+        },
+        [
+          h(
+            'div',
+            mergeProps(
+              this.props.inputAttrs ?? {},
+              {
+                'key': 'richInputSsr',
+                'class': this.classes?.value.input,
+                'role': 'textbox',
+                'aria-multiline': 'true',
+                'aria-label': placeholder,
+                'aria-disabled': this.props.disabled ? 'true' : undefined,
+                'aria-readonly': this.props.readonly ? 'true' : undefined,
+                'data-placeholder': placeholder,
+                'data-empty': isEmpty ? 'true' : undefined
+              }
+            ),
+            [
+              ...quotes.map((quote, index) => {
+                const tokenKey = this.item.getQuoteKey(quote, index)
+
+                return h(
+                  'span',
+                  {
+                    'key': tokenKey,
+                    'contenteditable': 'false',
+                    'data-chat-quote-token': tokenKey
+                  },
+                  [this.renderQuoteItem(quote, index)]
+                )
+              }),
+              ...(currentText ? [currentText] : [])
+            ]
+          )
+        ]
+      )
+    }
+
+    const editor = this.item.i('editor')
+    const hosts = editor.tokenHosts.value
+    const isEditable = !this.props.disabled && !this.props.readonly
+    const teleports: VNode[] = []
+
+    quotes.forEach((quote, index) => {
+      const key = this.item.getQuoteKey(quote, index)
+      const host = hosts[key]
+
+      if (host) {
+        teleports.push(
+          h(
+            Teleport,
+            {
+              key: `teleport-${key}`,
+              to: host
+            },
+            [this.renderQuoteItem(quote, index)]
+          )
+        )
+      }
+    })
+
+    return h(
+      'div',
+      {
+        key: 'editor',
+        class: this.classes?.value.editor
+      },
+      [
+        h(
+          'div',
+          mergeProps(
+            this.props.inputAttrs ?? {},
+            {
+              'key': 'richInput',
+              'ref': editor.editorElement,
+              'class': this.classes?.value.input,
+              'contenteditable': isEditable ? 'true' : 'false',
+              'tabindex': this.props.disabled ? -1 : 0,
+              'role': 'textbox',
+              'aria-multiline': 'true',
+              'aria-label': placeholder,
+              'aria-disabled': this.props.disabled ? 'true' : undefined,
+              'aria-readonly': this.props.readonly ? 'true' : undefined,
+              'data-placeholder': placeholder,
+              'data-empty': editor.isEmpty.value ? 'true' : undefined,
+              'onInput': editor.onInput,
+              'onKeydown': editor.onKeydown,
+              'onKeyup': editor.onSelectionUpdate,
+              'onMouseup': editor.onSelectionUpdate,
+              'onPaste': editor.onPaste,
+              'onCompositionstart': editor.onCompositionStart,
+              'onCompositionend': editor.onCompositionEnd,
+              'onFocus': editor.onFocus,
+              'onBlur': editor.onBlur
+            }
+          )
+        ),
+        ...teleports
+      ]
+    )
+  }
+
+  /**
+   * Renders the text input area (built-in contenteditable for quoteInline, otherwise TextareaAutosize or native textarea).
+   *
+   * Рендерит область ввода текста (contenteditable при quoteInline, иначе TextareaAutosize или нативный textarea).
    * @returns editor VNode / VNode редактора
    */
   readonly renderEditor = (): VNode => {
+    if (this.item.isRichEditor()) {
+      return this.renderRichEditor()
+    }
+
     const valueController = this.item.i('value')
     const inputBinds = mergeProps(
       this.props.inputAttrs ?? {},
@@ -572,7 +696,8 @@ export class ChatComposerDesign<
       clear: () => this.item.i('value').clear(),
       openFilePicker: () => this.item.i('files').openPicker(),
       submit: () => this.item.i('value').submit(),
-      getValue: () => this.item.i('value').getValue()
+      getValue: () => this.item.i('value').getValue(),
+      getSegments: () => this.item.getSegments()
     } as EXPOSE
   }
 

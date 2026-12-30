@@ -43,6 +43,13 @@
 
   &__actions {
     max-width: 100%;
+
+    &:not(.#{ui.n('?actions')}) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
   }
 
   @at-root #{&}#{&} {

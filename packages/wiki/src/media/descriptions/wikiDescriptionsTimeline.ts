@@ -109,7 +109,8 @@ const canvas = within(canvasElement)
 const root = canvas.getByTestId('timeline-pending').querySelector('.design-component')
 await expect(root).toHaveClass('design-component--compact')
 await expect(root?.querySelector('.design-component__pending')).toHaveTextContent('Waiting for courier pickup...')
-await expect(root?.querySelectorAll('li')[0]).toHaveTextContent('Ready for pickup')
+await expect(root?.querySelectorAll('li')[0]).toHaveTextContent('Waiting for courier pickup...')
+await expect(root?.querySelectorAll('li')[1]).toHaveTextContent('Ready for pickup')
       `
     },
 
@@ -156,6 +157,7 @@ await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).t
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
 <StorybookDescriptions componentName={'Slot'} type={'label'}/>
 <StorybookDescriptions componentName={'Slot'} type={'description'}/>
+<StorybookDescriptions componentName={'Timeline'} type={'slot'}/>
     `
   },
   ai: {

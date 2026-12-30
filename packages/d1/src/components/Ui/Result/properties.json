@@ -30,6 +30,9 @@
     "link|font": "{font.bodyMedium}",
     "color-opacity": "{sys.opacity.surface.medium}"
   },
+  "#extra": {
+    "max-width": "{ref.spacing.px} * 520"
+  },
   "#actions": {
     "gap": "{sys.spacing.xs}"
   },

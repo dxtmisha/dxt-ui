@@ -79,17 +79,22 @@ export class StepsDesign<
    * @returns indicator VNode / VNode индикатора
    */
   readonly renderIndicator = (entry: StepsItem, slotData: StepsSlotData): VNode => {
+    const indicatorClass = [
+      this.classes?.value.indicator,
+      this.item.getSkeletonClass('classBackground')
+    ]
+
     if (this.slots?.indicator) {
       return h(
         'span',
-        { class: this.classes?.value.indicator, ...AriaStaticInclude.hidden() },
+        { class: indicatorClass, ...AriaStaticInclude.hidden() },
         [this.slots.indicator(slotData)]
       )
     }
 
     if (this.props.dot) {
       return h('span', {
-        class: this.classes?.value.indicator,
+        class: indicatorClass,
         ...AriaStaticInclude.hidden()
       })
     }
@@ -99,7 +104,7 @@ export class StepsDesign<
     if (icon) {
       return h(
         'span',
-        { class: this.classes?.value.indicator, ...AriaStaticInclude.hidden() },
+        { class: indicatorClass, ...AriaStaticInclude.hidden() },
         this.components?.render(
           'icon',
           getBind(
@@ -118,7 +123,7 @@ export class StepsDesign<
 
     return h(
       'span',
-      { class: this.classes?.value.indicator, ...AriaStaticInclude.hidden() },
+      { class: indicatorClass, ...AriaStaticInclude.hidden() },
       [h('span', { class: this.classes?.value.number }, String(slotData.index + 1))]
     )
   }
@@ -163,26 +168,26 @@ export class StepsDesign<
       ? [this.slots.description(slotData)]
       : (isFilled(entry.description) ? [entry.description] : [])
 
-    const statusSuffix = slotData.status === 'error'
-      ? ' (error)'
-      : slotData.status === 'finish'
-        ? ' (completed)'
-        : ''
+    const statusText = this.item.getItemStatusText(slotData.status)
+    const statusSuffix = statusText ? ` (${statusText})` : ''
+
+    const skeletonText = this.item.getSkeletonClass('classText')
+    const skeletonTextVariant = this.item.getSkeletonClass('classTextVariant')
 
     const content = [
       this.renderIndicator(entry, slotData),
       h('span', { class: this.classes?.value.content }, [
-        h('span', { class: this.classes?.value.label }, [
+        h('span', { class: [this.classes?.value.label, skeletonText] }, [
           ...labelChildren,
           ...(statusSuffix
             ? [h('span', { class: this.naming.getStatusClass('srOnly') }, statusSuffix)]
             : [])
         ]),
         ...(isFilled(entry.caption)
-          ? [h('span', { class: this.classes?.value.caption }, entry.caption)]
+          ? [h('span', { class: [this.classes?.value.caption, skeletonTextVariant] }, entry.caption)]
           : []),
         ...(descriptionChildren.length > 0
-          ? [h('span', { class: this.classes?.value.description }, descriptionChildren)]
+          ? [h('span', { class: [this.classes?.value.description, skeletonTextVariant] }, descriptionChildren)]
           : [])
       ])
     ]
@@ -202,7 +207,10 @@ export class StepsDesign<
         trigger,
         ...(isLast
           ? []
-          : [h('span', { class: this.classes?.value.connector, ...AriaStaticInclude.hidden() })])
+          : [h('span', {
+              class: [this.classes?.value.connector, this.item.getSkeletonClass('classBorder')],
+              ...AriaStaticInclude.hidden()
+            })])
       ]
     )
   }
@@ -215,7 +223,7 @@ export class StepsDesign<
    */
   protected initClasses(): Partial<CLASSES> {
     return {
-      main: this.item.classes,
+      main: {},
       ...{
         // :classes [!] System label / Системная метка
         list: this.naming.getSubClass('list'),

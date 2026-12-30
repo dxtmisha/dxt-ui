@@ -12,7 +12,7 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { DescriptionInclude } from '../../classes/DescriptionInclude'
 import { LabelInclude } from '../../classes/LabelInclude'
 import { TextInclude } from '../../classes/TextInclude'
-import { SkeletonInclude } from '../Skeleton'
+import { type SkeletonClassesList, SkeletonInclude } from '../Skeleton'
 
 import { DescriptionsCopy } from './DescriptionsCopy'
 import { DescriptionsSchema } from './DescriptionsSchema'
@@ -74,7 +74,8 @@ export class Descriptions extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.naming,
-        this.slots
+        this.slots,
+        () => this.callInstance('skeleton', item => item)
       ]
     },
     label: {
@@ -87,7 +88,8 @@ export class Descriptions extends DesignLogicAbstract<
         this.slots,
         undefined,
         undefined,
-        true
+        true,
+        () => this.callInstance('skeleton', item => item)
       ]
     },
     schema: {
@@ -104,7 +106,7 @@ export class Descriptions extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.naming,
-        ['classBackground']
+        ['classText']
       ]
     },
     text: {
@@ -146,18 +148,6 @@ export class Descriptions extends DesignLogicAbstract<
   get binds(): ConstrBind {
     return {
       ...this.aria
-    }
-  }
-
-  /**
-   * Dynamic classes for the root element.
-   *
-   * Динамические классы для корневого элемента.
-   * @returns classes object / объект классов
-   */
-  get classes(): ConstrClassObject {
-    return {
-      ...this.callInstance('skeleton', item => item.classes, {})
     }
   }
 
@@ -218,10 +208,15 @@ export class Descriptions extends DesignLogicAbstract<
   getCopyBinds(item: DescriptionsItem, index: number): ConstrBind {
     const copied = this.isItemCopied(item, index)
     const text = this.i('text')
+    const baseLabel = copied ? text.copiedClipboard : text.copy
+    const itemLabel = item.label?.trim()
+    const ariaLabel = baseLabel && itemLabel
+      ? `${baseLabel}: ${itemLabel}`
+      : baseLabel
 
     return {
       type: 'button',
-      ...AriaStaticInclude.label(copied ? text.copiedClipboard : text.copy),
+      ...AriaStaticInclude.label(ariaLabel),
       onClick: () => {
         void this.i('copy').copy(this.getItemKey(item, index), item)
       }
@@ -238,6 +233,39 @@ export class Descriptions extends DesignLogicAbstract<
    */
   getItemKey(item: DescriptionsItem, index: number): string | number {
     return item.key ?? `${index}-${item.label}`
+  }
+
+  /**
+   * Computes the zero-based visual grid row index for each visible entry, accounting for column spans.
+   *
+   * Вычисляет визуальный индекс строки сетки (с 0) для каждой видимой записи с учётом объединения колонок.
+   * @param items visible items array / массив видимых записей
+   * @returns array of row indices / массив индексов строк
+   */
+  getItemRowIndices(items: readonly DescriptionsItem[]): number[] {
+    const columns = this.getColumns()
+    const rows: number[] = []
+    let currentRow = 0
+    let currentColumn = 0
+
+    for (const entry of items) {
+      const effectiveSpan = this.getItemSpan(entry, columns)
+
+      if (currentColumn > 0 && currentColumn + effectiveSpan > columns) {
+        currentRow += 1
+        currentColumn = 0
+      }
+
+      rows.push(currentRow)
+      currentColumn += effectiveSpan
+
+      if (currentColumn >= columns) {
+        currentRow += 1
+        currentColumn = 0
+      }
+    }
+
+    return rows
   }
 
   /**
@@ -259,15 +287,30 @@ export class Descriptions extends DesignLogicAbstract<
    */
   getItemStyles(item: DescriptionsItem): ConstrStyles {
     const columns = this.getColumns()
-    const spanValue = isNull(item.span) ? 1 : Math.floor(Number(item.span))
+    const spanValue = this.getItemSpan(item, columns)
 
-    if (!Number.isFinite(spanValue) || spanValue <= 1 || columns <= 1) {
+    if (spanValue <= 1 || columns <= 1) {
       return {}
     }
 
     return {
-      [this.naming.getStyle('span')]: String(Math.min(spanValue, columns))
+      [this.naming.getStyle('span')]: String(spanValue)
     }
+  }
+
+  /**
+   * Returns a specific skeleton utility class when skeleton mode is enabled.
+   *
+   * Возвращает указанный служебный класс скелетона при активном режиме скелетона.
+   * @param type skeleton class key / ключ класса скелетона
+   * @returns classes object / объект классов
+   */
+  getSkeletonClass(type: keyof SkeletonClassesList): ConstrClassObject {
+    return this.callInstance(
+      'skeleton',
+      item => (this.props.isSkeleton ? { [item.classesSkeleton[type]]: true } : {}),
+      {}
+    )
   }
 
   /**
@@ -285,6 +328,24 @@ export class Descriptions extends DesignLogicAbstract<
       copied: this.isItemCopied(item, index),
       copy: () => this.i('copy').copy(this.getItemKey(item, index), item)
     }
+  }
+
+  /**
+   * Normalizes and clamps an item's column span to the available grid columns.
+   *
+   * Нормализует и ограничивает объединение колонок записи доступным количеством колонок сетки.
+   * @param item entry data / данные записи
+   * @param columns total grid columns / общее количество колонок сетки
+   * @returns effective span in range 1..columns / эффективное объединение в диапазоне 1..columns
+   */
+  protected getItemSpan(item: DescriptionsItem, columns: number): number {
+    const spanValue = isNull(item.span) ? 1 : Math.floor(Number(item.span))
+
+    if (!Number.isFinite(spanValue) || spanValue <= 1) {
+      return 1
+    }
+
+    return Math.min(spanValue, columns)
   }
 
   /**

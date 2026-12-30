@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `ready`
+
+Fired when the underlying player controller has initialized and is ready to accept commands.
+
+**Parameters:**
+
+- `payload: { state: VideoStateSnapshot }` — initial playback snapshot.
+
+<Source code={`<Video :src="url" @ready="onReady" />`} language="html"/>

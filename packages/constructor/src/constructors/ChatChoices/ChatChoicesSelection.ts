@@ -6,6 +6,7 @@ import {
   isFilled
 } from '@dxtmisha/functional'
 
+import type { ModelInclude } from '../../classes/ModelInclude'
 import type {
   ChatChoiceOption,
   ChatChoicesMode,
@@ -28,10 +29,12 @@ export class ChatChoicesSelection extends DesignLifecycleAbstract {
    *
    * Конструктор.
    * @param props component properties / свойства компонента
+   * @param model model synchronizer getter / геттер синхронизации модели
    * @param emits emit dispatcher / диспетчер событий
    */
   constructor(
     protected readonly props: Readonly<ChatChoicesProps>,
+    protected readonly model: () => ModelInclude<ChatChoicesValue>,
     protected readonly emits?: ConstrEmit<ChatChoicesEmits>
   ) {
     super()
@@ -118,7 +121,7 @@ export class ChatChoicesSelection extends DesignLifecycleAbstract {
    */
   readonly reset = (): void => {
     this.selected.value = []
-    this.emits?.('update:modelValue', this.mode === 'multiple' ? [] : undefined)
+    this.model().emit(this.mode === 'multiple' ? [] : undefined)
   }
 
   /**
@@ -208,7 +211,7 @@ export class ChatChoicesSelection extends DesignLifecycleAbstract {
     this.selected.value = next
     const payload = this.getPayloadValue(next)
 
-    this.emits?.('update:modelValue', payload)
+    this.model().emit(payload)
     this.emits?.('select', option, payload)
 
     if (this.mode === 'single' && this.props.autoSubmit !== false) {

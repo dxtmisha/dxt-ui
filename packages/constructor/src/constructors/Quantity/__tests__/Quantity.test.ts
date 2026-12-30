@@ -330,10 +330,13 @@ describe('Quantity', () => {
       }
     }))
 
+    const root = host.querySelector<HTMLDivElement>('.d1-quantity')
     const addButton = host.querySelector<HTMLButtonElement>('.d1-quantity__add')
+    expect(root?.classList.contains('d1-skeleton__background')).toBe(false)
     expect(addButton?.textContent).toBe('Buy now')
     expect(addButton?.dataset.primary).toBe('true')
     expect(addButton?.dataset.skeleton).toBe('true')
+    expect(host.querySelector('.d1-quantity__value')).toBeNull()
 
     const slottedHost = mountComponent(() => h(
       TestQuantity,
@@ -349,6 +352,56 @@ describe('Quantity', () => {
     slottedHost.querySelector<HTMLButtonElement>('.custom-increment')?.click()
     await nextTick()
     expect(slottedHost.querySelector('.custom-value')?.textContent).toBe('3 items')
+  })
+
+  it('applies valueClasses skeleton class to __value in active stepper mode instead of root and toggles reactively', async () => {
+    const quantity = ref(0)
+    const isSkeleton = ref(true)
+    const editable = ref(false)
+
+    const host = mountComponent(() => h(TestQuantity, {
+      'modelValue': quantity.value,
+      'onUpdate:modelValue': (next: number) => {
+        quantity.value = next
+      },
+      'isSkeleton': isSkeleton.value,
+      'editable': editable.value,
+      'language': 'en-US'
+    }))
+
+    // Collapsed mode: skeleton is applied to the Add to cart button, never to the root
+    const root = host.querySelector<HTMLDivElement>('.d1-quantity')
+    expect(root?.classList.contains('d1-skeleton__background')).toBe(false)
+    expect(host.querySelector<HTMLButtonElement>('.d1-quantity__add')?.dataset.skeleton).toBe('true')
+    expect(host.querySelector('.d1-quantity__value')).toBeNull()
+
+    // Active non-editable stepper: __value receives d1-skeleton__background, buttons receive isSkeleton, root stays clean
+    quantity.value = 2
+    await nextTick()
+
+    expect(root?.classList.contains('d1-skeleton__background')).toBe(false)
+    const valueSpan = host.querySelector<HTMLElement>('.d1-quantity__value')
+    expect(valueSpan?.tagName).toBe('SPAN')
+    expect(valueSpan?.classList.contains('d1-skeleton__background')).toBe(true)
+    expect(host.querySelector<HTMLButtonElement>('.d1-quantity__decrement')?.dataset.skeleton).toBe('true')
+    expect(host.querySelector<HTMLButtonElement>('.d1-quantity__increment')?.dataset.skeleton).toBe('true')
+
+    // Active editable stepper: <label> __value also receives d1-skeleton__background
+    editable.value = true
+    await nextTick()
+
+    const valueLabel = host.querySelector<HTMLElement>('.d1-quantity__value')
+    expect(valueLabel?.tagName).toBe('LABEL')
+    expect(valueLabel?.classList.contains('d1-skeleton__background')).toBe(true)
+    expect(root?.classList.contains('d1-skeleton__background')).toBe(false)
+
+    // Disabling isSkeleton removes the skeleton class from __value and clears button skeleton state
+    isSkeleton.value = false
+    await nextTick()
+
+    expect(host.querySelector<HTMLElement>('.d1-quantity__value')?.classList.contains('d1-skeleton__background')).toBe(false)
+    expect(host.querySelector<HTMLButtonElement>('.d1-quantity__decrement')?.dataset.skeleton).toBeUndefined()
+    expect(host.querySelector<HTMLButtonElement>('.d1-quantity__increment')?.dataset.skeleton).toBeUndefined()
   })
 
   it('renders an icon-only add button with aria-label when labelHide is enabled', async () => {

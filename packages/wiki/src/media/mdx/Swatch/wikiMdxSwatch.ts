@@ -8,6 +8,10 @@ import swatchTextAndMultipleEn from './textAndMultiple.en.mdx'
 import swatchTextAndMultipleRu from './textAndMultiple.ru.mdx'
 import swatchEventChangeEn from './event.change.en.mdx'
 import swatchEventChangeRu from './event.change.ru.mdx'
+import swatchExposeEn from './expose.en.mdx'
+import swatchExposeRu from './expose.ru.mdx'
+import swatchSlotEn from './slot.en.mdx'
+import swatchSlotRu from './slot.ru.mdx'
 
 /**
  * MDX files for Swatch component
@@ -32,6 +36,14 @@ export const wikiMdxSwatch: StorybookComponentsMdxItem = {
     'event.change': {
       en: swatchEventChangeEn,
       ru: swatchEventChangeRu
+    },
+    'expose': {
+      en: swatchExposeEn,
+      ru: swatchExposeRu
+    },
+    'slot': {
+      en: swatchSlotEn,
+      ru: swatchSlotRu
     }
   }
 }

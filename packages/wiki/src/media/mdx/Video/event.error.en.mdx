@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `error`
+
+Fired when the provider cannot be resolved or playback reports an error.
+
+**Parameters:**
+
+- `payload: { error: unknown, code: string }` — error details and diagnostic error code.
+
+<Source code={`<Video :src="url" @error="onError" />`} language="html"/>

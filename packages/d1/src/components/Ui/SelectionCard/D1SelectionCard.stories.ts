@@ -99,9 +99,9 @@ export const SelectionCardRadioGroup: Story = {
     const canvas = within(canvasElement)
     await expect(canvas.getByTestId('card-courier')).toHaveClass('d1-selectionCard--selected')
     await userEvent.click(canvas.getByTestId('card-pickup'))
-    await waitFor(() => {
-      expect(canvas.getByTestId('card-pickup')).toHaveClass('d1-selectionCard--selected')
-      expect(canvas.getByTestId('radio-output')).toHaveTextContent('pickup')
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('card-pickup')).toHaveClass('d1-selectionCard--selected')
+      await expect(canvas.getByTestId('radio-output')).toHaveTextContent('pickup')
     })
   }
 }
@@ -151,8 +151,8 @@ export const SelectionCardCheckboxGroup: Story = {
     await expect(canvas.getByTestId('addon-gift')).toHaveClass('d1-selectionCard--multiple')
     await userEvent.click(canvas.getByTestId('addon-card'))
     await userEvent.click(canvas.getByTestId('standalone-card'))
-    await waitFor(() => {
-      expect(canvas.getByTestId('checkbox-output')).toHaveTextContent('gift,card | true')
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('checkbox-output')).toHaveTextContent('gift,card | true')
     })
   }
 }
@@ -227,8 +227,8 @@ export const SelectionCardTestStates: Story = {
     await expect(canvas.getByTestId('state-disabled').querySelector('input')).toBeDisabled()
     await expect(canvas.getByTestId('state-readonly')).toHaveClass('d1-selectionCard--readonly')
     await userEvent.click(canvas.getByTestId('expose-toggle'))
-    await waitFor(() => {
-      expect(canvas.getByTestId('expose-output')).toHaveTextContent('true')
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('expose-output')).toHaveTextContent('true')
     })
   }
 }

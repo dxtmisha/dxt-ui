@@ -1,0 +1,279 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Video;
+
+@include ui.initDesignBasic('d1.video') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Video.mixinVideo;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-video-autoMinHeight: var(--d1-ref-spacing-48);
+    --d1-video-controlsGap: var(--d1-sys-spacing-x);
+    --d1-video-controlsPadding: var(--d1-sys-spacing-sm);
+    --d1-video-overlayPadding: var(--d1-sys-spacing-sm);
+    --d1-video-timelineHeight: var(--d1-ref-spacing-1);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    
+    @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+    @include ui.backgroundOpacity(#{1});
+    
+    border-radius: var(--d1-sys-rounded-lg);
+    
+    &__stage {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+      @include ui.backgroundOpacity(#{1});
+    }
+    
+    &__playOverlayButton {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      box-shadow: var(--d1-sys-shadow-md);
+    }
+    
+    &__loading {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      
+      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+      @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
+      
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &__controls {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &__timeline {
+      &:has(.d1-video__timelineInput:focus-visible) {
+        @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+        
+        border-radius: var(--d1-sys-rounded-sm);
+        outline-width: var(--d1-ref-spacing-2px);
+        outline-style: solid;
+        @include ui.outlineColor(#{var(--d1-sys-palette-primary)});
+      }
+    }
+    
+    &__timelineTrack {
+      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+      @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+      
+      backdrop-filter: var(--d1-sys-blur-sm);
+    }
+    
+    &__timelineBuffered {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-scrim)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+    }
+    
+    &__timelineProgress {
+      @include ui.paletteBackground(#{var(--d1-sys-palette-primary)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+    }
+    
+    &__controlButton {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      box-shadow: var(--d1-sys-shadow-sm);
+    }
+    
+    &__time {
+      @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+      @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+      
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &__volume {
+      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+      @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+      
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &__badge {
+      @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
+      @include ui.paddingY(#{var(--d1-sys-spacing-x)});
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+      @include ui.backgroundOpacity(#{var(--d1-ref-opacity-52)});
+      
+      border-radius: var(--d1-sys-rounded-full);
+      
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &__error {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+      @include ui.backgroundOpacity(#{var(--d1-ref-opacity-64)});
+      
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &__empty {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      @include ui.backgroundColor(#{var(--d1-ref-palette-black-950)});
+      @include ui.backgroundOpacity(#{1});
+    }
+    
+    &:focus-visible {
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      outline-width: var(--d1-ref-spacing-2px);
+      outline-style: solid;
+      @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+      outline-offset: calc(0px - var(--d1-ref-spacing-2px));
+    }
+    
+    &--aspectRatio {
+      &--wide {
+        @include ui.aspectRatio(#{16 / 9});
+      }
+      
+      &--standard {
+        @include ui.aspectRatio(#{4 / 3});
+      }
+      
+      &--square {
+        @include ui.aspectRatio(#{1 / 1});
+      }
+      
+      &--vertical {
+        @include ui.aspectRatio(#{9 / 16});
+      }
+      
+      &--cinema {
+        @include ui.aspectRatio(#{21 / 9});
+      }
+      
+      &--auto {
+        @include ui.aspectRatio(#{auto});
+      }
+    }
+    
+    &--fit {
+      &--contain {
+        --d1-video-mediaFit: contain;
+      }
+      
+      &--cover {
+        --d1-video-mediaFit: cover;
+      }
+    }
+    
+    &--disabled {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+    }
+    
+    &--rounded {
+      &--none {
+        border-radius: var(--d1-sys-rounded-none);
+      }
+      
+      &--sm {
+        border-radius: var(--d1-sys-rounded-sm);
+      }
+      
+      &--md {
+        border-radius: var(--d1-sys-rounded-md);
+      }
+      
+      &--lg {
+        border-radius: var(--d1-sys-rounded-lg);
+      }
+      
+      &--xl {
+        border-radius: var(--d1-sys-rounded-xl);
+      }
+    }
+    
+    &--bordered {
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &--elevated {
+      box-shadow: var(--d1-sys-shadow-md);
+    }
+    
+    & [data-video-interface] {
+      transition-timing-function: var(--d-sys-transitionFunction-standard);
+      transition-duration: var(--d-sys-transitionDuration-md-open);
+    }
+    
+    @media screen and (max-width: calc(640px - 1px)) {
+      --d1-video-controlsPadding: var(--d1-sys-spacing-xs);
+      --d1-video-overlayPadding: var(--d1-sys-spacing-xs);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

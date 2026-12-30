@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `pause`
+
+Срабатывает при постановке воспроизведения на паузу.
+
+**Параметры:**
+
+- `payload: { currentTime: number }` — текущая позиция в секундах.
+
+<Source code={`<Video :src="url" @pause="onPause" />`} language="html"/>

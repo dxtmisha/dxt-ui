@@ -3,11 +3,7 @@
   "color": "{sys.palette.onSurface}",
   "color-opacity": "{sys.opacity.surface.high}",
   "#item": {
-    "gap": "{sys.spacing.sm}",
-    "padding-bottom": "{sys.spacing.md}",
-    "&.??--last": {
-      "padding-bottom": "0"
-    }
+    "gap": "{sys.spacing.sm}"
   },
   "#rail": {
     "gap": "{sys.spacing.x}"
@@ -15,9 +11,10 @@
   "#dot": {
     "width": "{ref.spacing.3}",
     "height": "{ref.spacing.3}",
-    "margin-top": "{ref.spacing.2px}",
+    "margin-top": "calc(({sys.lineHeight.sm} - {ref.spacing.3}) / 2)",
     "border-radius": "{sys.rounded.full}",
-    "background-color": "{sys.palette.outline}"
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.surface.medium}"
   },
   "#icon": {
     "width": "{ref.spacing.7}",
@@ -29,13 +26,15 @@
     "=?image-font-size": "{ref.spacing.4}"
   },
   "#connector": {
+    "min-height": "{ref.spacing.3}",
     "border-inline-start-style": "solid",
     "border-inline-start-width": "{ref.spacing.2px}",
     "border-color": "{sys.palette.outline}",
-    "border-opacity": "{sys.opacity.border}"
+    "border-opacity": "{sys.opacity.outlineMedium}"
   },
   "#content": {
-    "gap": "{ref.spacing.2px}"
+    "gap": "{ref.spacing.2px}",
+    "padding-bottom": "{sys.spacing.md}"
   },
   "#header": {
     "gap": "{sys.spacing.xs}"
@@ -58,16 +57,25 @@
   "~direction": {
     "horizontal": {
       "#item": {
-        "padding-bottom": "0",
-        "padding-inline-end": "{sys.spacing.md}",
-        "&.??--last": {
-          "padding-inline-end": "0"
-        }
+        "min-width": "{ref.spacing.px} * 168"
       },
-      "#dot": {
+      "#content": {
+        "gap": "{sys.spacing.x}",
+        "padding-bottom": "0",
+        "padding-inline-end": "{sys.spacing.md}"
+      },
+      "#header": {
+        "gap": "{ref.spacing.2px}"
+      },
+      "&.??--direction--horizontal .??__dot": {
         "margin-top": "0"
       },
+      "&:has(.??__icon) .??__rail": {
+        "min-height": "{ref.spacing.7}"
+      },
       "#connector": {
+        "min-height": "0",
+        "margin-inline-end": "{sys.spacing.x}",
         "border-inline-start-width": "0",
         "border-top-style": "solid",
         "border-top-width": "{ref.spacing.2px}"
@@ -76,19 +84,21 @@
   },
   "~compact": {
     "#item": {
-      "padding-bottom": "{sys.spacing.xs}",
-      "gap": "{sys.spacing.xs}",
-      "&.??--last": {
-        "padding-bottom": "0"
-      }
+      "gap": "{sys.spacing.xs}"
+    },
+    "#connector": {
+      "min-height": "{ref.spacing.2}"
+    },
+    "#content": {
+      "padding-bottom": "{sys.spacing.xs}"
     },
     "&.??--direction--horizontal": {
-      "#item": {
+      "#connector": {
+        "min-height": "0"
+      },
+      "#content": {
         "padding-bottom": "0",
-        "padding-inline-end": "{sys.spacing.xs}",
-        "&.??--last": {
-          "padding-inline-end": "0"
-        }
+        "padding-inline-end": "{sys.spacing.xs}"
       }
     }
   },
@@ -96,7 +106,8 @@
     "sm": {
       "#dot": {
         "width": "{ref.spacing.2}",
-        "height": "{ref.spacing.2}"
+        "height": "{ref.spacing.2}",
+        "margin-top": "calc(({sys.lineHeight.xs} - {ref.spacing.2}) / 2)"
       },
       "#icon": {
         "width": "{ref.spacing.6}",
@@ -106,14 +117,37 @@
       },
       "#label": {
         "link|font": "{font.labelMedium}"
+      },
+      "&.??--size--sm:not(.??--direction--horizontal):has(.??__icon) .??__rail": {
+        "min-width": "{ref.spacing.6}"
+      },
+      "&.??--size--sm:not(.??--direction--horizontal) .??__item:has(> .??__rail > .??__icon) .??__content": {
+        "padding-top": "calc(({ref.spacing.6} - {sys.lineHeight.xs}) / 2)"
+      },
+      "&.??--direction--horizontal:has(.??__icon) .??__rail": {
+        "min-height": "{ref.spacing.6}"
       }
     },
     "md": {},
     "_default": "md"
   },
+  "&:not(.??--direction--horizontal):has(.??__icon) .??__rail": {
+    "min-width": "{ref.spacing.7}"
+  },
+  "&:not(.??--direction--horizontal) .??__item:has(> .??__rail > .??__icon) .??__content": {
+    "padding-top": "calc(({ref.spacing.7} - {sys.lineHeight.sm}) / 2)"
+  },
+  "&:not(.??--direction--horizontal) .??__item:has(+ .??__item > .??__rail > .??__icon) .??__connector": {
+    "margin-bottom": "{sys.spacing.x}"
+  },
+  "& .??__item.??--last .??__content": {
+    "padding-bottom": "0",
+    "padding-inline-end": "0"
+  },
   "& .??__item.??--status--active": {
     "& .??__dot": {
-      "palette-background": "{sys.palette.primary}"
+      "palette-background": "{sys.palette.primary}",
+      "background-opacity": "{sys.opacity.primary.high}"
     },
     "& .??__icon": {
       "palette-color": "{sys.palette.primary}",
@@ -123,7 +157,8 @@
   },
   "& .??__item.??--status--success": {
     "& .??__dot": {
-      "background-color": "{sys.palette.success}"
+      "background-color": "{sys.palette.success}",
+      "background-opacity": "{sys.opacity.primary.high}"
     },
     "& .??__icon": {
       "color": "{sys.palette.success}",
@@ -137,7 +172,8 @@
   },
   "& .??__item.??--status--warning": {
     "& .??__dot": {
-      "background-color": "{sys.palette.warning}"
+      "background-color": "{sys.palette.warning}",
+      "background-opacity": "{sys.opacity.primary.high}"
     },
     "& .??__icon": {
       "color": "{sys.palette.warning}",
@@ -147,7 +183,8 @@
   },
   "& .??__item.??--status--error": {
     "& .??__dot": {
-      "background-color": "{sys.palette.error}"
+      "background-color": "{sys.palette.error}",
+      "background-opacity": "{sys.opacity.primary.high}"
     },
     "& .??__icon": {
       "color": "{sys.palette.error}",
@@ -157,10 +194,31 @@
   },
   "& .??__item.??--status--muted": {
     "& .??__dot": {
-      "background-color": "{sys.palette.outline}"
+      "background-color": "{sys.palette.outline}",
+      "background-opacity": "{sys.opacity.outlineMedium}"
+    },
+    "& .??__icon": {
+      "color-opacity": "{sys.opacity.surface.medium}"
     },
     "& .??__label": {
       "color-opacity": "{sys.opacity.surface.medium}"
+    }
+  },
+  "media-max|sm": {
+    "&.??--align--alternate:not(.??--direction--horizontal)": {
+      "#item": {
+        "display": "flex",
+        "flex-direction": "row",
+        "&:nth-child(even)": {
+          "& .??__content": {
+            "align-items": "flex-start",
+            "text-align": "start"
+          },
+          "& .??__header": {
+            "flex-direction": "row"
+          }
+        }
+      }
     }
   },
   "@@palette": "{palette}"

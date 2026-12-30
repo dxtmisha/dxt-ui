@@ -13,6 +13,20 @@
   & {
     gap: var(--d1-sys-spacing-xs);
     
+    padding: var(--d1-sys-spacing-md);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-inverseOnSurface)});
+    @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+    
+    border-radius: var(--d1-sys-rounded-xl);
+    border-width: var(--d1-sys-spacing-outline);
+    border-style: solid;
+    @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    
     &__question {
       font-family: var(--d1-sys-font-family-basic), sans-serif;
       @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
@@ -134,6 +148,12 @@
     @include ui.disabled {
       @include ui.color(#{var(--d1-sys-palette-onSurface)});
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)});
+      
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled))});
     }
     
     &--resolved {
@@ -149,6 +169,10 @@
     }
     
     &--compact {
+      padding: var(--d1-sys-spacing-sm);
+      
+      border-radius: var(--d1-sys-rounded-lg);
+      
       & .d1-chatChoices__option {
         @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
         @include ui.paddingY(#{var(--d1-sys-spacing-x)});

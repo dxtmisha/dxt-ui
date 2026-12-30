@@ -58,6 +58,7 @@ export class DescriptionsSchema {
   isItem(entry: DescriptionsItem): boolean {
     return Boolean(
       this.is()
+      && !entry.hide
       && !isFunction(this.slots?.item)
       && (isFilled(entry.label) || isFunction(this.slots?.itemLabel))
       && (isFilledOrNumber(entry.value) || isFunction(this.slots?.itemValue))

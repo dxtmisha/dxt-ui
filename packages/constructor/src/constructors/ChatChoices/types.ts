@@ -3,6 +3,7 @@ import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 import type { ButtonComponentInclude } from '../Button'
 import type { IconComponentInclude } from '../Icon'
 
+import type { ModelEmits } from '../../types/modelTypes'
 import type {
   ChatChoiceOption,
   ChatChoicesOptionSlotData,
@@ -22,18 +23,18 @@ export type ChatChoicesComponents = ButtonComponentInclude & IconComponentInclud
  *
  * Тип, описывающий доступные события.
  */
-export type ChatChoicesEmits = {
-  /** Updates v-model selection / Обновляет выбранное значение v-model */
-  'update:modelValue': [value: ChatChoicesValue]
-  /** Emitted whenever an option is clicked or toggled / Вызывается при выборе или переключении варианта */
-  'select': [option: ChatChoiceOption, value: ChatChoicesValue]
-  /** Emitted when the answer is confirmed / Вызывается при подтверждении ответа */
-  'submit': [value: ChatChoicesValue, options: ChatChoiceOption[]]
-  /** Emitted when the user cancels in confirm mode / Вызывается при отмене в режиме confirm */
-  'cancel': []
-  /** Emitted when the user chooses to enter a custom answer / Вызывается при выборе ввода своего ответа */
-  'custom': []
-}
+export type ChatChoicesEmits
+  = ModelEmits<ChatChoicesValue>
+    & {
+      /** Emitted whenever an option is clicked or toggled / Вызывается при выборе или переключении варианта */
+      select: [option: ChatChoiceOption, value: ChatChoicesValue]
+      /** Emitted when the answer is confirmed / Вызывается при подтверждении ответа */
+      submit: [value: ChatChoicesValue, options: ChatChoiceOption[]]
+      /** Emitted when the user cancels in confirm mode / Вызывается при отмене в режиме confirm */
+      cancel: []
+      /** Emitted when the user chooses to enter a custom answer / Вызывается при выборе ввода своего ответа */
+      custom: []
+    }
 
 /**
  * Type describing available properties.

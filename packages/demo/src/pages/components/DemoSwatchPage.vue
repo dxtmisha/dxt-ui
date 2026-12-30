@@ -23,11 +23,18 @@ const packItems: SwatchItem[] = [
 ]
 
 const selectedColor = ref<SwatchValue>('forest')
+const exposedColor = ref<SwatchValue>('forest')
 const selectedEmptyable = ref<SwatchValue>('cream')
 const selectedPack = ref<SwatchValue>('500g')
 const selectedMultiple = ref<SwatchValue>(['250g', '500g'])
 const selectedNotify = ref<SwatchValue>('terracotta')
 const eventLog = ref<string[]>([])
+
+const rtlColorItems: SwatchItem[] = [
+  { value: 'forest', label: 'أخضر غابة', color: '#2e6f40' },
+  { value: 'cream', label: 'كريمي', color: '#f5f0e6' },
+  { value: 'duotone', label: 'محيط / رمل', color: '#1d4ed8', colorSecondary: '#f5deb3' }
+]
 
 const swatchReference = ref<SwatchExpose>()
 const exposeOutput = ref('value=forest')
@@ -71,13 +78,13 @@ const runExpose = (action: 'get' | 'select' | 'clear') => {
 
       <D1Group label="2. Sizes (sm / md / lg) & Palettes">
         <DemoFlex>
-          <DemoBox>
+          <DemoBox style="flex: 1 1 240px">
             <D1Swatch v-model="selectedColor" label="size=sm" size="sm" shape="circle" :items="colorItems"/>
           </DemoBox>
-          <DemoBox>
+          <DemoBox style="flex: 1 1 240px">
             <D1Swatch v-model="selectedColor" label="size=md" size="md" shape="circle" :items="colorItems"/>
           </DemoBox>
-          <DemoBox>
+          <DemoBox style="flex: 1 1 240px">
             <D1Swatch v-model="selectedColor" label="size=lg (emerald)" size="lg" palette="emerald" shape="circle" :items="colorItems"/>
           </DemoBox>
         </DemoFlex>
@@ -102,12 +109,11 @@ const runExpose = (action: 'get' | 'select' | 'clear') => {
 
       <D1Group label="4. Wrap=false Horizontal Scroll, Exposed API, Disabled, Readonly, RTL & Skeleton">
         <DemoFlex>
-          <DemoBox style="width: 240px">
-            <DemoValue label="wrap=false (scroll)" value=""/>
-            <D1Swatch v-model="selectedPack" :wrap="false" shape="pill" :items="packItems"/>
+          <DemoBox style="width: 260px; max-width: 100%">
+            <D1Swatch v-model="selectedPack" label="wrap=false (scroll)" :wrap="false" shape="pill" :items="packItems"/>
           </DemoBox>
           <DemoBox style="flex: 1 1 260px">
-            <D1Swatch ref="swatchReference" v-model="selectedColor" label="Exposed ref" shape="circle" :items="colorItems"/>
+            <D1Swatch ref="swatchReference" v-model="exposedColor" label="Exposed ref" shape="circle" :items="colorItems"/>
             <DemoFlex style="margin-top: 8px">
               <D1Button label="getValue()" size="sm" outline @click="runExpose('get')"/>
               <D1Button label="select('charcoal')" size="sm" outline @click="runExpose('select')"/>
@@ -117,18 +123,18 @@ const runExpose = (action: 'get' | 'select' | 'clear') => {
           </DemoBox>
         </DemoFlex>
         <DemoFlex>
-          <DemoBox>
+          <DemoBox style="flex: 1 1 200px">
             <D1Swatch disabled label="disabled" shape="circle" value="forest" :items="colorItems.slice(0, 3)"/>
           </DemoBox>
-          <DemoBox>
+          <DemoBox style="flex: 1 1 200px">
             <D1Swatch readonly label="readonly" shape="circle" value="forest" :items="colorItems.slice(0, 3)"/>
           </DemoBox>
-          <DemoBox dir="rtl">
-            <D1Swatch label="اللون" shape="circle" value="forest" :items="colorItems.slice(0, 3)"/>
+          <DemoBox style="flex: 1 1 200px">
+            <D1Swatch dir="rtl" label="اللون" shape="circle" value="forest" :items="rtlColorItems"/>
           </DemoBox>
-          <DemoBox>
+          <DemoBox style="flex: 1 1 200px">
             <D1Skeleton :active="true">
-              <D1Swatch is-skeleton label="Loading" shape="circle" :items="colorItems.slice(0, 3)"/>
+              <D1Swatch is-skeleton label="Loading" shape="circle" value="forest" :items="colorItems.slice(0, 3)"/>
             </D1Skeleton>
           </DemoBox>
         </DemoFlex>

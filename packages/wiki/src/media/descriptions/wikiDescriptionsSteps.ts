@@ -93,8 +93,8 @@ const canvas = within(canvasElement)
 const buttons = canvas.getByTestId('steps-linear').querySelectorAll('button')
 await expect(buttons[3]).toBeDisabled()
 await userEvent.click(buttons[0])
-await waitFor(() => {
-  expect(canvas.getByTestId('steps-output')).toHaveTextContent('Step 0')
+await waitFor(async () => {
+  await expect(canvas.getByTestId('steps-output')).toHaveTextContent('Step 0')
 })
       `
     },
@@ -173,8 +173,8 @@ await expect(dotRoot).toHaveClass('design-component--labelPlacement--vertical')
       play: `
 const canvas = within(canvasElement)
 await userEvent.click(canvas.getByTestId('steps-next'))
-await waitFor(() => {
-  expect(canvas.getByTestId('steps-expose-output')).toHaveTextContent('1')
+await waitFor(async () => {
+  await expect(canvas.getByTestId('steps-expose-output')).toHaveTextContent('1')
 })
 await expect(canvas.getByTestId('steps-disabled')).toHaveClass('design-component--disabled')
 await expect(canvas.getByTestId('steps-readonly')).toHaveClass('design-component--readonly')
@@ -220,10 +220,14 @@ await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).t
 <StorybookDescriptions componentName={'Steps'} type={'event.change'}/>
 <StorybookDescriptions componentName={'Event'} type={'click'}/>
     `,
+    expose: `
+<StorybookDescriptions componentName={'Steps'} type={'expose'}/>
+    `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
 <StorybookDescriptions componentName={'Slot'} type={'label'}/>
 <StorybookDescriptions componentName={'Slot'} type={'description'}/>
+<StorybookDescriptions componentName={'Steps'} type={'slot'}/>
     `
   },
   ai: {

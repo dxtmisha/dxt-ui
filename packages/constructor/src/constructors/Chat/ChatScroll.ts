@@ -1,4 +1,4 @@
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, ref, type Ref, unref, watch } from 'vue'
 import {
   type ConstrEmit,
   DesignLifecycleDelayAbstract,
@@ -25,6 +25,9 @@ export class ChatScroll extends DesignLifecycleDelayAbstract {
 
   /** Scroll container DOM element reference / Ссылка на DOM-элемент прокручиваемой области */
   readonly bodyElement = ref<HTMLElement | undefined>(undefined)
+
+  /** Active ResizeObserver tracking thread and container size changes / Активный ResizeObserver для отслеживания изменений размеров ленты и контейнера */
+  protected resizeObserver?: ResizeObserver
 
   /** Flag preventing post-unmount async scroll calls / Флаг защиты от асинхронной прокрутки после размонтирования */
   protected unmounted: boolean = false
@@ -68,19 +71,60 @@ export class ChatScroll extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Initializes scroll monitoring and auto-scroll watchers on mount.
+   * Initializes scroll monitoring, initial bottom positioning, resize tracking, and auto-scroll watchers on mount.
    *
-   * Инициализирует отслеживание прокрутки и автоскролла при монтировании.
+   * Инициализирует отслеживание прокрутки, начальную позицию внизу, наблюдение за размерами и автоскролл при монтировании.
    */
   override readonly onMounted = (): void => {
     this.unmounted = false
+    this.initResizeObserver()
+
+    if (this.isAutoScrollEnabled()) {
+      this.scrollToBottom('auto')
+      this.startAnimationFrame(() => {
+        if (
+          !this.unmounted
+          && this.isAutoScrollEnabled()
+          && this.atBottom.value
+          && !this.highlightedMessageId.value
+        ) {
+          this.scrollToBottom('auto')
+        }
+      })
+    } else {
+      this.onScroll()
+    }
+
     this.stopWatch()
     this.registerWatch(
       watch(
-        () => [
-          this.props.messages?.length ?? 0,
-          this.props.messages?.[Math.max(0, (this.props.messages?.length ?? 1) - 1)]?.content
-        ],
+        () => this.getScrollContainer(),
+        () => {
+          this.initResizeObserver()
+
+          if (
+            this.isAutoScrollEnabled()
+            && this.atBottom.value
+            && !this.highlightedMessageId.value
+          ) {
+            this.scrollToBottom('auto')
+          } else if (!this.isAutoScrollEnabled()) {
+            this.onScroll()
+          }
+        }
+      ),
+      watch(
+        () => {
+          const messages = this.props.messages
+          const lastMessage = messages?.[messages.length - 1]
+
+          return [
+            messages?.length ?? 0,
+            lastMessage?.content,
+            lastMessage?.status,
+            lastMessage?.choices
+          ]
+        },
         async () => {
           if (this.isAutoScrollEnabled() && this.atBottom.value) {
             await nextTick()
@@ -124,12 +168,13 @@ export class ChatScroll extends DesignLifecycleDelayAbstract {
   }
 
   /**
-   * Marks coordinator unmounted to cancel pending async scroll callbacks.
+   * Marks coordinator unmounted and disconnects observers to cancel pending async scroll callbacks.
    *
-   * Помечает координатор размонтированным для отмены отложенных асинхронных прокруток.
+   * Помечает координатор размонтированным и отключает наблюдатели для отмены отложенных прокруток.
    */
   override readonly onUnmounted = (): void => {
     this.unmounted = true
+    this.stopResizeObserver()
   }
 
   /**
@@ -149,10 +194,10 @@ export class ChatScroll extends DesignLifecycleDelayAbstract {
 
     const effectiveBehavior = behavior ?? (this.prefersReducedMotion() ? 'auto' : 'smooth')
 
-    if (typeof container.scrollTo === 'function') {
+    if (effectiveBehavior === 'smooth' && typeof container.scrollTo === 'function') {
       container.scrollTo({
         top: container.scrollHeight,
-        behavior: effectiveBehavior
+        behavior: 'smooth'
       })
     } else {
       container.scrollTop = container.scrollHeight
@@ -223,13 +268,52 @@ export class ChatScroll extends DesignLifecycleDelayAbstract {
    * @returns scrollable element or undefined / прокручиваемый элемент или undefined
    */
   protected getScrollContainer(): HTMLElement | undefined {
-    const target = this.bodyElement.value as (HTMLElement & { elementHtml?: HTMLElement }) | undefined
+    const target = this.bodyElement.value as (HTMLElement & {
+      elementHtml?: Ref<HTMLElement | undefined> | HTMLElement
+      $el?: HTMLElement
+    }) | undefined
 
     if (!target) {
       return undefined
     }
 
-    return target.elementHtml ?? target
+    return unref(target.elementHtml) ?? target.$el ?? target
+  }
+
+  /**
+   * Attaches a ResizeObserver to the scroll container and inner thread to keep the bottom anchored while atBottom.
+   *
+   * Подключает ResizeObserver к контейнеру прокрутки и ленте сообщений для удержания нижней позиции при atBottom.
+   */
+  protected initResizeObserver(): void {
+    this.stopResizeObserver()
+
+    if (!isDomRuntime() || typeof ResizeObserver !== 'function') {
+      return
+    }
+
+    const container = this.getScrollContainer()
+
+    if (!container) {
+      return
+    }
+
+    this.resizeObserver = new ResizeObserver(() => {
+      if (
+        !this.unmounted
+        && this.isAutoScrollEnabled()
+        && this.atBottom.value
+        && !this.highlightedMessageId.value
+      ) {
+        this.scrollToBottom('auto')
+      }
+    })
+
+    this.resizeObserver.observe(container)
+
+    if (container.firstElementChild) {
+      this.resizeObserver.observe(container.firstElementChild)
+    }
   }
 
   /**
@@ -244,5 +328,17 @@ export class ChatScroll extends DesignLifecycleDelayAbstract {
     }
 
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
+
+  /**
+   * Disconnects the active ResizeObserver if present.
+   *
+   * Отключает активный ResizeObserver при его наличии.
+   */
+  protected stopResizeObserver(): void {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect()
+      this.resizeObserver = undefined
+    }
   }
 }

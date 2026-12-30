@@ -1,0 +1,155 @@
+{
+  "main": "{d.video}",
+  "background-color": "{ref.palette.black.950}",
+  "background-opacity": "1",
+  "color": "{sys.palette.onSurface}",
+  "border-radius": "{sys.rounded.lg}",
+  "controlsGap": "{sys.spacing.x}",
+  "controlsPadding": "{sys.spacing.sm}",
+  "overlayPadding": "{sys.spacing.sm}",
+  "timelineHeight": "{ref.spacing.1}",
+  "autoMinHeight": "{ref.spacing.48}",
+  "focus-visible": {
+    "outline-style": "solid",
+    "outline-width": "{ref.spacing.2px}",
+    "palette-outline": "{sys.palette.primary}",
+    "outline-opacity": "{sys.opacity.outline}",
+    "outline-offset": "calc(0px - {ref.spacing.2px})"
+  },
+  "#stage": {
+    "background-color": "{ref.palette.black.950}",
+    "background-opacity": "1",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#controls": {
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}"
+  },
+  "#controlButton": {
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "box-shadow": "{sys.shadow.sm}"
+  },
+  "#playOverlayButton": {
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.surface.high}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "box-shadow": "{sys.shadow.md}"
+  },
+  "#timeline": {
+    "&:has(.??__timelineInput:focus-visible)": {
+      "outline-style": "solid",
+      "outline-width": "{ref.spacing.2px}",
+      "outline-color": "{sys.palette.primary}",
+      "outline-opacity": "{sys.opacity.outline}",
+      "border-radius": "{sys.rounded.sm}"
+    }
+  },
+  "#timelineTrack": {
+    "border-radius": "{sys.rounded.full}",
+    "background-color": "{ref.palette.black.950}",
+    "background-opacity": "{ref.opacity.52}",
+    "backdrop-filter": "{sys.blur.sm}"
+  },
+  "#timelineBuffered": {
+    "border-radius": "{sys.rounded.full}",
+    "background-color": "{sys.palette.onSurface}",
+    "background-opacity": "{sys.opacity.scrim}"
+  },
+  "#timelineProgress": {
+    "border-radius": "{sys.rounded.full}",
+    "palette-background": "{sys.palette.primary}"
+  },
+  "#time": {
+    "paddingX": "{sys.spacing.xs}",
+    "paddingY": "{sys.spacing.x}",
+    "border-radius": "{sys.rounded.full}",
+    "link|font": "{font.labelMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "background-color": "{ref.palette.black.950}",
+    "background-opacity": "{ref.opacity.52}",
+    "backdrop-filter": "{sys.blur.md}"
+  },
+  "#volume": {
+    "border-radius": "{sys.rounded.full}",
+    "background-color": "{ref.palette.black.950}",
+    "background-opacity": "{ref.opacity.52}",
+    "backdrop-filter": "{sys.blur.md}"
+  },
+  "#badge": {
+    "paddingX": "{sys.spacing.sm}",
+    "paddingY": "{sys.spacing.x}",
+    "border-radius": "{sys.rounded.full}",
+    "link|font": "{font.labelMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "background-color": "{ref.palette.black.950}",
+    "background-opacity": "{ref.opacity.52}",
+    "backdrop-filter": "{sys.blur.md}"
+  },
+  "#loading": {
+    "color": "{sys.palette.onSurface}",
+    "background-color": "{ref.palette.black.950}",
+    "background-opacity": "{ref.opacity.52}",
+    "backdrop-filter": "{sys.blur.md}"
+  },
+  "#error": {
+    "link|font": "{font.bodyMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "background-color": "{ref.palette.black.950}",
+    "background-opacity": "{ref.opacity.64}",
+    "backdrop-filter": "{sys.blur.md}"
+  },
+  "#empty": {
+    "link|font": "{font.bodyMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "background-color": "{ref.palette.black.950}",
+    "background-opacity": "1"
+  },
+  "& [data-video-interface]": {
+    "transition-duration": "{d.sys.transitionDuration.md.open}",
+    "transition-timing-function": "{d.sys.transitionFunction.standard}"
+  },
+  "media-max|sm": {
+    "controlsPadding": "{sys.spacing.xs}",
+    "overlayPadding": "{sys.spacing.xs}"
+  },
+  "~rounded": {
+    "none": {
+      "border-radius": "{sys.rounded.none}"
+    },
+    "sm": {
+      "border-radius": "{sys.rounded.sm}"
+    },
+    "md": {
+      "border-radius": "{sys.rounded.md}"
+    },
+    "lg": {
+      "border-radius": "{sys.rounded.lg}"
+    },
+    "xl": {
+      "border-radius": "{sys.rounded.xl}"
+    },
+    "_default": "lg"
+  },
+  "~bordered": {
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "~elevated": {
+    "box-shadow": "{sys.shadow.md}"
+  },
+  "~disabled": {
+    "color-opacity": "{sys.opacity.surface.disabled}"
+  },
+  "@@palette": "{palette}"
+}

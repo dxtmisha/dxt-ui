@@ -90,9 +90,10 @@ const showPending = ref(true)
             <DemoValue label="size=sm" value=""/>
             <D1Timeline size="sm" :items="trackingItems.slice(0, 3)"/>
           </DemoBox>
-          <DemoBox dir="rtl" style="flex: 1 1 260px">
+          <DemoBox style="flex: 1 1 260px">
             <DemoValue label="RTL direction" value=""/>
             <D1Timeline
+              dir="rtl"
               :items="[
                 { label: 'تم إنشاء الطلب', timestamp: '09:15', status: 'success' },
                 { label: 'قيد التوصيل', timestamp: '14:10', status: 'active' }

@@ -1,38 +1,30 @@
-# Код-ревью сущности: `ChatChoices`
+# Регрессионное код-ревью сущности: `ChatChoices`
 
-## 1. Краткое резюме и оценка качества
+## 1. Резюме и оценка качества
 
-**Итоговая оценка:** `84 -> 100 / 100` (**Grade: A**)
-
-Сущность `ChatChoices` (5 логических файлов + `basicTypes.ts`, `props.ts`, `types.ts`, `properties.json`, `style.scss`, `index.ts` и тесты) реализует интерактивные вопросы с готовыми ответами в режимах `single`, `multiple`, `confirm` и историческом состоянии `resolved`. Все найденные при аудите дефекты — включая два неповеденческих бага `P1` в `ChatChoicesSelection.ts` (`reset()`/снятие выбора при `props.value` и авто-сабмит в режиме `confirm`), IME-защиту в `ChatChoicesKeyboard.ts`, проброс `isSkeleton`/`iconAttrs`, активацию `iconSelected` и сортировку методов — исправлены на месте и покрыты тестами.
+- **Оценка**: **A** (`97 -> 100 / 100`) после регрессионного ревью изменений сессии (`ChatChoices.ts`, `ChatChoicesSelection.ts`, `props.ts`, `types.ts`, `style.scss`, `D1ChatChoices/properties.json`, `D1ChatChoices/styleToken.scss`).
+- **Статус финализации**: Fast Track (`0` нерешённых `P0` / `P1`), `eslint`: 0 ошибок, `vitest`: 7/7 + 1/1 SSR.
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
-| Architecture & Modularity | 10/10 | Чёткое разделение Selection / Keyboard / Include / Orchestrator / Design |
-| Dependencies & Usages | 10/10 | Листовой конструктор для `ChatMessage` и `Chat`, `compMod` (`buttonConfirm`/`buttonCancel`/`buttonCustom`) согласован с `D1ChatChoices` |
-| Modernity vs Legacy | 10/10 | Современный TS, `getElementId()`, `DesignLifecycleAbstract` |
-| Component / Class / Hook Design | 10/10 | Чистые контракты `ChatChoiceOption`, `ChatChoicesSlotData`, `ChatChoicesExpose` |
-| Security | 10/10 | Отсутствуют XSS/инъекции |
-| Accessibility & ARIA | 10/10 | `role="group"`, `aria-labelledby`, `aria-pressed`, RTL-стрелки + IME guard, `forcedColorsSelected`/`forcedColorsDisabled` |
-| SSR & Isomorphism | 10/10 | Полная SSR-безопасность, детерминированный `questionId` |
-| Memory Safety | 10/10 | Корректная очистка `watch` через `DesignLifecycleAbstract` |
-| Bugs & Edge Cases | 10/10 | Исправлены неуправляемый `value` + `reset`, `confirm`-режим, дедупликация |
-| Unit Tests | 10/10 | Расширены тесты `ChatChoices.test.ts`, есть `ChatChoices.ssr.test.ts` |
-| Project Rules | 10/10 | Соответствие `basicTypes.ts`, `props.ts`, `types.ts` (слоты `any`), `properties.json`, `style.scss` |
+| Architecture & Modularity | A | Чистое использование `ModelInclude<ChatChoicesValue>`, многострочный вертикальный список опций |
+| Dependencies & Usages | A | Корректная интеграция `ButtonInclude`, `IconInclude`, `SkeletonInclude`, `TextInclude` |
+| Modernity vs Legacy | A | `ModelInclude` вместо ручного `update:value`, логические CSS-свойства |
+| Component / Class / Hook Design | A | Порядок методов и двуязычный TSDoc соблюдены |
+| Security | A | Нет инъекций и сырого HTML |
+| Accessibility & ARIA | A | Добавлен парный `forcedColorsFocus` на `&__option`, `role="group"`, `aria-labelledby`, клавиатурная навигация |
+| SSR & Isomorphism | A | Детерминированный `questionId = getElementId()`, пройден `ChatChoices.ssr.test.ts` |
+| Memory Safety | A | Watcher зарегистрирован через `registerWatch` |
+| Bugs & Edge Cases | A | Проверены режимы `single`, `multiple`, `confirm`, `resolved`, `disabled`, `compact` |
+| Unit Tests | A | `ChatChoices.test.ts` (7/7) + `ChatChoices.ssr.test.ts` (1/1) |
+| Project Rules | A | Инверсивный фон `{sys.palette.inverseOnSurface}` + `{sys.opacity.primary.high}` + рамка, `styleToken.scss` перегенерирован через `dxt-ui` |
 
----
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-## 2. Применённые немедленные исправления (P2 и неповеденческие P1)
+1. **`ChatChoices/style.scss` (`&__option`) — `P2` (Accessibility & Styling Separation)**
+   - **Причина**: В `D1ChatChoices/properties.json` у `#option` задан `focus-visible`, но в `ChatChoices/style.scss` отсутствовал парный `@include ui.forcedColorsFocus`.
+   - **Исправление**: Добавлен `&:focus-visible { @include ui.forcedColorsFocus; }` в `&__option`.
 
-Все немедленные исправления применены и подробно отражены в пофайловых отчётах:
-- `src/constructors/ChatChoices/ChatChoicesSelection.ts` (`P1` × 2, `P2`) — исправление `getSelected()` при `value` + `reset()`/unselect, ограничение `autoSubmit` строго режимом `single`, дедупликация в `normalizeValue()`, `Set` в `getSelectedOptions()`, приведение порядка методов.
-- `src/constructors/ChatChoices/ChatChoicesKeyboard.ts` (`P2`) — добавлена проверка `event.isComposing`.
-- `src/constructors/ChatChoices/ChatChoices.ts` (`P2`) — проброс `isSkeleton` в кнопки действий, настройка класса `optionIcon` в `iconSelected`, алфавитная сортировка `has*`/`get*`.
-- `src/constructors/ChatChoices/ChatChoicesDesign.tsx` (`P2`) — использование `iconSelected` через `callInstance`, проброс `iconAttrs` на `option.icon`, удаление пустого fallback-`<span>`.
-- `src/constructors/ChatChoices/__tests__/ChatChoices.test.ts` — добавлены 2 регрессионных теста.
+## 3. Подробные замечания и баги (`P0`–`P3`)
 
----
-
-## 3. Подробные находки и дефекты (P0–P3)
-
-После проверки межфайловой согласованности и вспомогательных файлов (`basicTypes.ts`, `props.ts`, `types.ts`, `properties.json`, `style.scss`, `index.ts`) нерешённых дефектов `P0`–`P3` не обнаружено.
+Нерешённых замечаний `P0`–`P3` нет.

@@ -43,7 +43,7 @@
       @include ui.width(#{var(--d1-ref-spacing-4)});
       @include ui.height(#{var(--d1-ref-spacing-4)});
       
-      opacity: var(--d1-sys-opacity-surface-medium);
+      opacity: var(--d1-sys-opacity-surface-high);
       
       border-radius: var(--d1-sys-rounded-full);
       
@@ -112,6 +112,9 @@
     
     &--size {
       &--sm {
+        --d1-icon-width: var(--d1-ref-spacing-3);
+        --d1-image-font-size: var(--d1-ref-spacing-3);
+        
         @include ui.height(#{var(--d1-ref-spacing-6)});
         
         font-family: var(--d1-sys-font-family-basic), sans-serif;
@@ -126,6 +129,9 @@
       }
       
       &--lg {
+        --d1-icon-width: var(--d1-ref-spacing-5);
+        --d1-image-font-size: var(--d1-ref-spacing-5);
+        
         @include ui.height(#{var(--d1-ref-spacing-8)});
         
         font-family: var(--d1-sys-font-family-basic), sans-serif;

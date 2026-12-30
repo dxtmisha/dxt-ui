@@ -135,8 +135,8 @@ await expect(root).toHaveClass('design-component--multiple')
 const buttons = root.querySelectorAll('button')
 await expect(buttons[2]).toBeDisabled()
 await userEvent.click(buttons[0])
-await waitFor(() => {
-  expect(canvas.getByTestId('swatch-output')).toHaveTextContent('250 g')
+await waitFor(async () => {
+  await expect(canvas.getByTestId('swatch-output')).toHaveTextContent('250 g')
 })
       `
     },
@@ -175,8 +175,8 @@ await expect(canvas.getByTestId('swatch-nowrap')).not.toHaveClass('design-compon
 await expect(canvas.getByTestId('swatch-disabled')).toHaveClass('design-component--disabled')
 await expect(canvas.getByTestId('swatch-readonly')).toHaveClass('design-component--readonly')
 await userEvent.click(canvas.getByTestId('swatch-clear'))
-await waitFor(() => {
-  expect(canvas.getByTestId('swatch-expose-output')).toHaveTextContent('undefined')
+await waitFor(async () => {
+  await expect(canvas.getByTestId('swatch-expose-output')).toHaveTextContent('undefined')
 })
       `
     },
@@ -221,11 +221,13 @@ await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).t
     `,
     expose: `
 <StorybookDescriptions componentName={'Expose'} type={'getValue'}/>
+<StorybookDescriptions componentName={'Swatch'} type={'expose'}/>
 <StorybookDescriptions componentName={'Expose'} type={'clear'}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
 <StorybookDescriptions componentName={'Slot'} type={'label'}/>
+<StorybookDescriptions componentName={'Swatch'} type={'slot'}/>
     `
   },
   ai: {

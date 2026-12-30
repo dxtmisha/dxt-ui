@@ -49,6 +49,16 @@ describe('InputFileItemProgress', () => {
       const { progress } = createHelper({})
       expect(progress.max).toBe(0)
     })
+
+    it('prefers explicit loading.max over file size', () => {
+      const { progress } = createHelper({
+        loading: { value: 64, max: 100 },
+        value: { size: 92_100 }
+      })
+      expect(progress.max).toBe(100)
+      expect(progress.progressProps.value).toBe(64)
+      expect(progress.progressProps.max).toBe(100)
+    })
   })
 
   describe('isDeterminate', () => {

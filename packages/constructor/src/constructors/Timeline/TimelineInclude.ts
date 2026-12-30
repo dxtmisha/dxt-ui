@@ -22,7 +22,7 @@ export class TimelineInclude extends ComponentIncludeAbstract<
    * @param props input properties / входные свойства
    * @returns true if Timeline should be rendered / true, если Timeline нужно отобразить
    */
-  static is(props?: TimelinePropsInclude): boolean {
+  static is(props?: Readonly<TimelinePropsInclude>): boolean {
     return Boolean(props?.timelineAttrs)
   }
 

@@ -25,23 +25,6 @@ function mountChatQuote(
   const props = reactive<ChatQuoteProps>({ ...defaultsChatQuote, ...initialProps })
   let exposedApi: ChatQuoteExpose | undefined
 
-  const MockButton = defineComponent({
-    props: {
-      icon: { type: [String, Object], default: undefined },
-      disabled: { type: Boolean, default: false }
-    },
-    emits: ['click'],
-    setup(buttonProps, { attrs, emit }) {
-      return () => h('button', {
-        ...attrs,
-        'type': 'button',
-        'disabled': buttonProps.disabled || undefined,
-        'data-mock-button': 'true',
-        'onClick': (event: MouseEvent) => emit('click', event)
-      })
-    }
-  })
-
   const MockIcon = defineComponent({
     props: { icon: { type: [String, Object], default: undefined } },
     setup(iconProps, { attrs }) {
@@ -59,7 +42,6 @@ function mountChatQuote(
             emits[type]?.(...args)
           },
           components: {
-            button: MockButton,
             icon: MockIcon
           }
         }
@@ -95,7 +77,7 @@ describe('ChatQuote (unit, integration & include)', () => {
 
     scope.run(() => {
       const quote = new ChatQuote(props, element, naming)
-      expect(quote.hasInstance('button')).toBe(false)
+      expect(quote.hasInstance('iconRemove')).toBe(false)
       expect(quote.i('quoteText').getDisplayText()).toBe('This is a very long…')
       expect(quote.i('quoteText').getItem()).toEqual({
         id: 'q1',
@@ -126,9 +108,10 @@ describe('ChatQuote (unit, integration & include)', () => {
     )
 
     const bodyButton = host.querySelector<HTMLButtonElement>('.d1-chatQuote__body')
-    const removeButton = host.querySelector<HTMLButtonElement>('[data-mock-button]')
+    const removeButton = host.querySelector<HTMLButtonElement>('.d1-chatQuote__remove')
 
     expect(bodyButton?.tagName).toBe('BUTTON')
+    expect(removeButton?.tagName).toBe('BUTTON')
     expect(bodyButton?.contains(removeButton)).toBe(false)
     expect(host.querySelector('.d1-chatQuote__text')?.textContent).toBe('считан и обновлён 00-constru…')
     expect(exposedApi?.getItem().messageId).toBe('msg-42')
@@ -162,7 +145,7 @@ describe('ChatQuote (unit, integration & include)', () => {
     expect(root?.hasAttribute('aria-disabled')).toBe(false)
 
     host.querySelector<HTMLButtonElement>('.d1-chatQuote__body')?.click()
-    host.querySelector<HTMLButtonElement>('[data-mock-button]')?.click()
+    host.querySelector<HTMLButtonElement>('.d1-chatQuote__remove')?.click()
 
     expect(onClick).not.toHaveBeenCalled()
     expect(onRemove).not.toHaveBeenCalled()

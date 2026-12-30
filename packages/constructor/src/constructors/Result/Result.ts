@@ -1,3 +1,4 @@
+import { mergeProps } from 'vue'
 import {
   type ConstrBind,
   type ConstrClassObject,
@@ -10,12 +11,13 @@ import {
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { DescriptionInclude } from '../../classes/DescriptionInclude'
 import { LabelInclude } from '../../classes/LabelInclude'
-import { ActionsInclude } from '../Actions'
+import { ActionsInclude, type ActionsPropsInclude } from '../Actions'
 import { IconInclude, type IconValue } from '../Icon'
 import { ImageInclude } from '../Image'
-import { SkeletonInclude } from '../Skeleton'
+import { type SkeletonClassesList, SkeletonInclude } from '../Skeleton'
 
 import type { AriaList } from '../../types/ariaTypes'
+import type { LabelAlternativeSlots } from '../../types/labelTypes'
 import type { ResultStatus } from './basicTypes'
 import type { ResultProps } from './props'
 import type { ResultComponents, ResultEmits, ResultSlots } from './types'
@@ -55,7 +57,7 @@ export class Result extends DesignLogicAbstract<
       item: ActionsInclude,
       canCreate: () => ActionsInclude.is(this.props),
       parameters: () => [
-        this.props,
+        () => this.getActionsProps(),
         this.naming,
         this.components,
         () => ({
@@ -73,7 +75,8 @@ export class Result extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.naming,
-        this.slots
+        this.slots,
+        () => this.callInstance('skeleton', item => item)
       ]
     },
     icon: {
@@ -82,7 +85,14 @@ export class Result extends DesignLogicAbstract<
       parameters: () => [
         () => ({
           icon: this.getStatusIcon(),
-          iconAttrs: this.props.iconAttrs,
+          iconAttrs: this.props.isSkeleton
+            ? mergeProps(
+                this.props.iconAttrs ?? {},
+                {
+                  class: this.getSkeletonClass('classBackground')
+                }
+              )
+            : this.props.iconAttrs,
           iconDir: this.props.iconDir,
           iconHide: this.props.iconHide,
           iconPalette: this.props.iconPalette,
@@ -113,7 +123,8 @@ export class Result extends DesignLogicAbstract<
         this.slots,
         undefined,
         undefined,
-        true
+        true,
+        () => this.callInstance('skeleton', item => item)
       ]
     },
     skeleton: {
@@ -122,7 +133,7 @@ export class Result extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.naming,
-        ['classBackground']
+        ['classText']
       ]
     }
   }
@@ -166,9 +177,9 @@ export class Result extends DesignLogicAbstract<
    * @returns classes object / объект классов
    */
   get classes(): ConstrClassObject {
-    return {
-      ...this.callInstance('skeleton', item => item.classes, {})
-    }
+    return this.props.bordered
+      ? this.getSkeletonClass('classBorder')
+      : {}
   }
 
   /**
@@ -179,6 +190,21 @@ export class Result extends DesignLogicAbstract<
    */
   hasImage(): boolean {
     return ImageInclude.is(this.props) || isFunction(this.slots?.image)
+  }
+
+  /**
+   * Returns a specific skeleton utility class when skeleton mode is enabled.
+   *
+   * Возвращает указанный служебный класс скелетона при активном режиме скелетона.
+   * @param type skeleton class key / ключ класса скелетона
+   * @returns classes object / объект классов
+   */
+  getSkeletonClass(type: keyof SkeletonClassesList): ConstrClassObject {
+    return this.callInstance(
+      'skeleton',
+      item => (this.props.isSkeleton ? { [item.classesSkeleton[type]]: true } : {}),
+      {}
+    )
   }
 
   /**
@@ -209,12 +235,41 @@ export class Result extends DesignLogicAbstract<
   }
 
   /**
+   * Returns actions inclusion props with skeleton button flags merged when skeleton mode is active.
+   *
+   * Возвращает свойства подключения действий со слитыми флагами скелетона кнопок при активном режиме скелетона.
+   * @returns actions inclusion properties / свойства подключения действий
+   */
+  protected getActionsProps(): ActionsPropsInclude {
+    if (!this.props.isSkeleton) {
+      return this.props
+    }
+
+    return {
+      actionsList: this.props.actionsList,
+      actionsSecondary: this.props.actionsSecondary,
+      actionsHide: this.props.actionsHide,
+      actionsAttrs: {
+        ...this.props.actionsAttrs,
+        buttonAttrs: {
+          ...this.props.actionsAttrs?.buttonAttrs,
+          isSkeleton: true
+        },
+        buttonSecondaryAttrs: {
+          ...this.props.actionsAttrs?.buttonSecondaryAttrs,
+          isSkeleton: true
+        }
+      }
+    }
+  }
+
+  /**
    * Returns an isolated slots view containing only the `#label` slot for `LabelInclude.is()`.
    *
    * Возвращает изолированный объект слотов только со слотом `#label` для `LabelInclude.is()`.
    * @returns label slot map or undefined / карта слота label или undefined
    */
-  protected getLabelSlots(): Record<string, unknown> | undefined {
+  protected getLabelSlots(): LabelAlternativeSlots | undefined {
     return isFunction(this.slots?.label)
       ? { label: this.slots.label }
       : undefined

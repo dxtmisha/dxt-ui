@@ -25,6 +25,7 @@ export type TextIndex = 'actions'
   | 'clock'
   | 'close'
   | 'codeSample'
+  | 'completed'
   | 'confirm'
   | 'copiedClipboard'
   | 'copy'
@@ -106,6 +107,18 @@ export type TextIndex = 'actions'
   | 'today'
   | 'unavailable'
   | 'uploadSuccess'
+  | 'video'
+  | 'videoEmpty'
+  | 'videoError'
+  | 'videoFullscreen'
+  | 'videoFullscreenExit'
+  | 'videoLoop'
+  | 'videoMute'
+  | 'videoPictureInPicture'
+  | 'videoPlaybackRate'
+  | 'videoSeek'
+  | 'videoUnmute'
+  | 'videoVolume'
   | 'week'
   | 'widgetHint'
   | 'widgetPosition'
@@ -260,6 +273,12 @@ export type TextClosePropsInclude = {
 export type TextCodeSamplePropsInclude = {
   /** Accessible name of a code block/ Доступное имя блока кода */
   textCodeSample?: TextValue
+}
+
+/** Interface for including completed status text/ Интерфейс для включения текста завершённого состояния */
+export type TextCompletedPropsInclude = {
+  /** Completed status text/ Текст завершённого состояния */
+  textCompleted?: TextValue
 }
 
 /** Interface for including confirm text / Интерфейс для включения текста подтверждения */
@@ -748,6 +767,78 @@ export type TextUploadSuccessPropsInclude = {
   textUploadSuccess?: TextValue
 }
 
+/** Interface for including video player text/ Интерфейс для включения текста видеоплеера */
+export type TextVideoPropsInclude = {
+  /** Accessible video player label/ Доступная подпись видеоплеера */
+  textVideo?: TextValue
+}
+
+/** Interface for including empty video text/ Интерфейс для включения текста пустого видео */
+export type TextVideoEmptyPropsInclude = {
+  /** Empty video source text/ Текст при отсутствии источника видео */
+  textVideoEmpty?: TextValue
+}
+
+/** Interface for including video error text/ Интерфейс для включения текста ошибки видео */
+export type TextVideoErrorPropsInclude = {
+  /** Video loading error text/ Текст ошибки загрузки видео */
+  textVideoError?: TextValue
+}
+
+/** Interface for including fullscreen text/ Интерфейс для включения текста полноэкранного режима */
+export type TextVideoFullscreenPropsInclude = {
+  /** Enter fullscreen text/ Текст входа в полноэкранный режим */
+  textVideoFullscreen?: TextValue
+}
+
+/** Interface for including exit fullscreen text/ Интерфейс для включения текста выхода из полноэкранного режима */
+export type TextVideoFullscreenExitPropsInclude = {
+  /** Exit fullscreen text/ Текст выхода из полноэкранного режима */
+  textVideoFullscreenExit?: TextValue
+}
+
+/** Interface for including video loop text/ Интерфейс для включения текста зацикливания видео */
+export type TextVideoLoopPropsInclude = {
+  /** Loop playback text/ Текст зацикливания воспроизведения */
+  textVideoLoop?: TextValue
+}
+
+/** Interface for including video mute text/ Интерфейс для включения текста отключения звука */
+export type TextVideoMutePropsInclude = {
+  /** Mute audio text/ Текст отключения звука */
+  textVideoMute?: TextValue
+}
+
+/** Interface for including Picture-in-Picture text/ Интерфейс для включения текста режима картинка-в-картинке */
+export type TextVideoPictureInPicturePropsInclude = {
+  /** Picture-in-Picture mode text/ Текст режима картинка-в-картинке */
+  textVideoPictureInPicture?: TextValue
+}
+
+/** Interface for including playback speed text/ Интерфейс для включения текста скорости воспроизведения */
+export type TextVideoPlaybackRatePropsInclude = {
+  /** Playback speed text/ Текст скорости воспроизведения */
+  textVideoPlaybackRate?: TextValue
+}
+
+/** Interface for including video seek text/ Интерфейс для включения текста перемотки видео */
+export type TextVideoSeekPropsInclude = {
+  /** Seek video timeline text/ Текст перемотки шкалы видео */
+  textVideoSeek?: TextValue
+}
+
+/** Interface for including video unmute text/ Интерфейс для включения текста включения звука */
+export type TextVideoUnmutePropsInclude = {
+  /** Unmute audio text/ Текст включения звука */
+  textVideoUnmute?: TextValue
+}
+
+/** Interface for including video volume text/ Интерфейс для включения текста громкости видео */
+export type TextVideoVolumePropsInclude = {
+  /** Volume control text/ Текст управления громкостью */
+  textVideoVolume?: TextValue
+}
+
 /** Interface for including week text/ Интерфейс для включения текста "неделя" */
 export type TextWeekPropsInclude = {
   /** Week text/ Текст "неделя" */
@@ -828,6 +919,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextClockPropsInclude
   & TextClosePropsInclude
   & TextCodeSamplePropsInclude
+  & TextCompletedPropsInclude
   & TextConfirmPropsInclude
   & TextCopiedClipboardPropsInclude
   & TextCopyPropsInclude
@@ -909,6 +1001,18 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextTodayPropsInclude
   & TextUnavailablePropsInclude
   & TextUploadSuccessPropsInclude
+  & TextVideoEmptyPropsInclude
+  & TextVideoErrorPropsInclude
+  & TextVideoFullscreenExitPropsInclude
+  & TextVideoFullscreenPropsInclude
+  & TextVideoLoopPropsInclude
+  & TextVideoMutePropsInclude
+  & TextVideoPictureInPicturePropsInclude
+  & TextVideoPlaybackRatePropsInclude
+  & TextVideoPropsInclude
+  & TextVideoSeekPropsInclude
+  & TextVideoUnmutePropsInclude
+  & TextVideoVolumePropsInclude
   & TextWeekPropsInclude
   & TextWidgetHintPropsInclude
   & TextWidgetPositionPropsInclude

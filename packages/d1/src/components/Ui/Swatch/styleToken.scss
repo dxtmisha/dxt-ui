@@ -51,13 +51,20 @@
       @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
       
       border-radius: var(--d1-sys-rounded-md);
-      border-width: var(--d1-sys-spacing-outline);
-      border-style: solid;
-      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
       
       transition-duration: var(--d-sys-transitionDuration-sm);
-      transition-property: border-color, outline-color, opacity;
+      transition-property: outline-color, opacity;
+      
+      &::after {
+        content: ' ';
+        border-width: var(--d1-sys-spacing-outline);
+        border-style: solid;
+        @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+        @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+        
+        transition-duration: var(--d-sys-transitionDuration-sm);
+        transition-property: border-color, border-width;
+      }
       
       @include ui.hover('.d1-swatch') {
         @include ui.gradientOpacity(#{var(--d1-sys-opacity-hover)}); @include ui.gradient('init');
@@ -73,19 +80,22 @@
       }
       
       &:not(.d1-swatch--visual) {
-        padding-block: var(--d1-ref-spacing-2px);
+        padding-block: var(--d1-sys-spacing-x);
         
         @include ui.height(#{auto});
         min-height: var(--d1-ref-spacing-9);
       }
       
       &.d1-swatch--selected {
-        border-width: var(--d1-ref-spacing-2px);
-        @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
-        @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+        &::after {
+          content: ' ';
+          border-width: var(--d1-ref-spacing-2px);
+          @include ui.borderOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.borderColor('init');
+          @include ui.paletteBorder(#{var(--d1-sys-palette-primary)});
+        }
       }
       
-      &.d1-swatch--outOfStock {
+      &.d1-swatch--outOfStock:not(.d1-swatch--disabled) {
         opacity: var(--d1-sys-opacity-surface-medium);
       }
       
@@ -93,8 +103,15 @@
         @include ui.color(#{var(--d1-sys-palette-onSurface)});
         @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
         
-        @include ui.borderColor(#{var(--d1-sys-palette-outline)});
-        @include ui.borderOpacity(#{calc(var(--d1-sys-opacity-border) * var(--d1-sys-opacity-surface-disabled))});
+        &::after {
+          content: ' ';
+          @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+          @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+        }
+        
+        & .d1-swatch__swatch {
+          opacity: var(--d1-sys-opacity-surface-disabled);
+        }
       }
     }
     
@@ -172,6 +189,11 @@
           }
         }
         
+        & .d1-swatch__check {
+          --d1-icon-width: var(--d1-ref-spacing-3);
+          --d1-image-font-size: var(--d1-ref-spacing-3);
+        }
+        
         & .d1-swatch__text {
           padding-inline: var(--d1-sys-spacing-xs);
           
@@ -192,6 +214,11 @@
             @include ui.height(#{auto});
             min-height: var(--d1-ref-spacing-11);
           }
+        }
+        
+        & .d1-swatch__check {
+          --d1-icon-width: var(--d1-ref-spacing-5);
+          --d1-image-font-size: var(--d1-ref-spacing-5);
         }
         
         & .d1-swatch__text {

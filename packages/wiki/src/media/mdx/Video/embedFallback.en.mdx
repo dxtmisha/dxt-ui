@@ -1,0 +1,3 @@
+### Embed fallback
+
+When a detected video provider does not expose a programmatic control API (`isControl() === false`, such as Bilibili or Loom), `Video` automatically renders an SSR-safe declarative `<iframe>` or `<video>` VNode using the descriptor returned by `@dxtmisha/video` without `v-html`.

@@ -2,6 +2,7 @@ import type { ButtonPropsBasic, ButtonPropsInclude } from '../Button'
 import type { IconPropsBasic, IconPropsInclude, IconValue } from '../Icon'
 import type { SkeletonPropsInclude } from '../Skeleton'
 
+import type { ModelProps } from '../../types/modelTypes'
 import type {
   TextCancelPropsInclude,
   TextConfirmPropsInclude,
@@ -25,6 +26,7 @@ export type ChatChoicesPropsBasic<
   Button extends ButtonPropsBasic = ButtonPropsBasic
 > = ButtonPropsInclude<Button>
   & IconPropsInclude<Icon>
+  & ModelProps<ChatChoicesValue>
   & SkeletonPropsInclude
   & TextCancelPropsInclude
   & TextConfirmPropsInclude
@@ -39,8 +41,6 @@ export type ChatChoicesPropsBasic<
     options?: ChatChoiceOption[]
 
     // Value
-    /** Two-way bound selected value (v-model) / Двусторонне связанное выбранное значение (v-model) */
-    modelValue?: ChatChoicesValue
     /** Initial or controlled selected value / Начальное или управляемое выбранное значение */
     value?: ChatChoicesValue
 

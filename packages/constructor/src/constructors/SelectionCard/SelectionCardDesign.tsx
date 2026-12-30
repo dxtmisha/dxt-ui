@@ -95,6 +95,7 @@ export class SelectionCardDesign<
       return this.components.render(
         'badge',
         mergeProps(
+          this.props.isSkeleton !== undefined ? { isSkeleton: this.props.isSkeleton } : {},
           badgeProps,
           this.props.badgeAttrs ?? {},
           {
@@ -106,6 +107,11 @@ export class SelectionCardDesign<
       )
     }
 
+    const badgeClasses = [
+      this.classes?.value.badge,
+      this.item.getSkeletonClass('classBackground')
+    ]
+
     if (isObjectNotArray(badge)) {
       const badgeLabel = badge.label
 
@@ -114,12 +120,12 @@ export class SelectionCardDesign<
       }
 
       return [
-        h('span', this.getKeyClass('badge'), String(badgeLabel))
+        h('span', { key: 'badge', class: badgeClasses }, String(badgeLabel))
       ]
     }
 
     return [
-      h('span', this.getKeyClass('badge'), String(badge))
+      h('span', { key: 'badge', class: badgeClasses }, String(badge))
     ]
   }
 
@@ -132,10 +138,15 @@ export class SelectionCardDesign<
   readonly renderContent = (): VNode[] => {
     const slotData = this.item.slotData
     const headerChildren: VNodeArrayChildren = []
+    const skeletonText = this.item.getSkeletonClass('classText')
+    const skeletonTextVariant = this.item.getSkeletonClass('classTextVariant')
 
-    const labelProps = this.props.labelId
-      ? { ...this.getKeyClass('label'), id: this.props.labelId }
-      : this.getKeyClass('label')
+    const labelId = this.props.labelId?.trim()
+    const labelProps = {
+      key: 'label',
+      class: [this.classes?.value.label, skeletonText],
+      ...(labelId ? { id: labelId } : {})
+    }
 
     if (this.slots?.label) {
       headerChildren.push(h('span', labelProps, [this.slots.label(slotData)]))
@@ -145,10 +156,15 @@ export class SelectionCardDesign<
 
     headerChildren.push(...this.renderBadge())
 
+    const metaProps = {
+      key: 'meta',
+      class: [this.classes?.value.meta, skeletonText]
+    }
+
     if (this.slots?.meta) {
-      headerChildren.push(h('span', this.getKeyClass('meta'), [this.slots.meta(slotData)]))
+      headerChildren.push(h('span', metaProps, [this.slots.meta(slotData)]))
     } else if (isFilledOrNumber(this.props.meta)) {
-      headerChildren.push(h('span', this.getKeyClass('meta'), String(this.props.meta)))
+      headerChildren.push(h('span', metaProps, String(this.props.meta)))
     }
 
     const contentChildren: VNodeArrayChildren = []
@@ -157,9 +173,12 @@ export class SelectionCardDesign<
       contentChildren.push(h('span', this.getKeyClass('header'), headerChildren))
     }
 
-    const descriptionProps = this.props.descriptionId
-      ? { ...this.getKeyClass('description'), id: this.props.descriptionId }
-      : this.getKeyClass('description')
+    const descriptionId = this.props.descriptionId?.trim()
+    const descriptionProps = {
+      key: 'description',
+      class: [this.classes?.value.description, skeletonTextVariant],
+      ...(descriptionId ? { id: descriptionId } : {})
+    }
 
     if (this.slots?.description) {
       contentChildren.push(h('span', descriptionProps, [this.slots.description(slotData)]))
@@ -167,10 +186,15 @@ export class SelectionCardDesign<
       contentChildren.push(h('span', descriptionProps, String(this.props.description)))
     }
 
+    const captionProps = {
+      key: 'caption',
+      class: [this.classes?.value.caption, skeletonTextVariant]
+    }
+
     if (this.slots?.caption) {
-      contentChildren.push(h('span', this.getKeyClass('caption'), [this.slots.caption(slotData)]))
+      contentChildren.push(h('span', captionProps, [this.slots.caption(slotData)]))
     } else if (isFilledOrNumber(this.props.caption)) {
-      contentChildren.push(h('span', this.getKeyClass('caption'), String(this.props.caption)))
+      contentChildren.push(h('span', captionProps, String(this.props.caption)))
     }
 
     if (this.slots?.footer) {
@@ -203,7 +227,8 @@ export class SelectionCardDesign<
 
     return [
       h('span', {
-        ...this.getKeyClass('indicator'),
+        key: 'indicator',
+        class: [this.classes?.value.indicator, this.item.getSkeletonClass('classBackground')],
         ...AriaStaticInclude.hidden()
       })
     ]
@@ -227,7 +252,10 @@ export class SelectionCardDesign<
     if (imageNodes.length > 0) {
       return [
         h('span', this.getKeyClass('leading'), [
-          h('span', this.getKeyClass('image'), imageNodes)
+          h('span', {
+            key: 'image',
+            class: [this.classes?.value.image, this.item.getSkeletonClass('classBackground')]
+          }, imageNodes)
         ])
       ]
     }
@@ -238,7 +266,8 @@ export class SelectionCardDesign<
       return [
         h('span', this.getKeyClass('leading'), [
           h('span', {
-            ...this.getKeyClass('icon'),
+            key: 'icon',
+            class: [this.classes?.value.icon, this.item.getSkeletonClass('classBackground')],
             ...AriaStaticInclude.hidden()
           }, iconNodes)
         ])

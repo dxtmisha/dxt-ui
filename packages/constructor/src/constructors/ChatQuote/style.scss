@@ -23,6 +23,10 @@
     padding: 0;
     margin: 0;
     min-width: 0;
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
   }
 
   &__icon {
@@ -42,12 +46,29 @@
   }
 
   &__remove {
+    @include ui.flexInlineCenter;
+    // WCAG 2.2 SC 2.5.8 minimum 24x24px touch target
+    @include ui.absoluteAfter(calc((100% - 24px) / 2));
+
+    position: relative;
     flex-shrink: 0;
+    box-sizing: border-box;
+    padding: 0;
+    border-width: 0;
     appearance: none;
-    border: none;
     background-color: transparent;
     color: inherit;
+    font: inherit;
     cursor: pointer;
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
+
+    @include ui.mediaPrefersReducedMotion {
+      transition-duration: 0s;
+      transition-property: none;
+    }
   }
 
   &--clickable {
@@ -61,6 +82,8 @@
   &--inline {
     display: inline-flex;
     vertical-align: middle;
+    width: fit-content;
+    height: fit-content;
     max-width: 100%;
 
     & > .#{ui.n('?chatQuote__body')} {

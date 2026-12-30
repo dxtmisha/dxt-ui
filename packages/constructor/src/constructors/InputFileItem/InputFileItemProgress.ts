@@ -30,12 +30,16 @@ export class InputFileItemProgress {
   }
 
   /**
-   * Returns current maximum progress value based on file size.
+   * Returns current maximum progress value from explicit loading max or file size.
    *
-   * Возвращает текущее максимальное значение прогресса на основе размера файла.
-   * @returns maximum progress value in bytes / максимальное значение прогресса в байтах
+   * Возвращает текущее максимальное значение прогресса из явного max или размера файла.
+   * @returns maximum progress value / максимальное значение прогресса
    */
   get max(): number {
+    if (isObjectNotArray(this.props.loading) && this.props.loading.max !== undefined) {
+      return toNumber(this.props.loading.max)
+    }
+
     return this.file().size
   }
 

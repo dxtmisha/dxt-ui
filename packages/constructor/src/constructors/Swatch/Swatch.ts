@@ -17,7 +17,7 @@ import { EnabledInclude } from '../../classes/EnabledInclude'
 import { LabelInclude } from '../../classes/LabelInclude'
 import { ModelValueInclude } from '../../classes/ModelValueInclude'
 import { TextInclude } from '../../classes/TextInclude'
-import { SkeletonInclude } from '../Skeleton'
+import { type SkeletonClassesList, SkeletonInclude } from '../Skeleton'
 
 import { SwatchState } from './SwatchState'
 
@@ -100,7 +100,8 @@ export class Swatch extends DesignLogicAbstract<
         this.slots,
         undefined,
         undefined,
-        true
+        true,
+        () => this.callInstance('skeleton', item => item)
       ]
     },
     model: {
@@ -119,7 +120,7 @@ export class Swatch extends DesignLogicAbstract<
       parameters: () => [
         this.props,
         this.naming,
-        ['classBackground']
+        ['classText']
       ]
     },
     state: {
@@ -137,6 +138,21 @@ export class Swatch extends DesignLogicAbstract<
     }
   }
 
+  /** Active radio item index for WAI-ARIA roving tabindex / Индекс активного radio-варианта для roving tabindex по WAI-ARIA */
+  protected readonly activeTabIndex = computed<number>(() => {
+    const state = this.i('state')
+    const items = state.getItems()
+    const selectedIndex = items.findIndex(
+      entry => state.isSelected(entry.value) && !state.isItemDisabled(entry)
+    )
+
+    if (selectedIndex >= 0) {
+      return selectedIndex
+    }
+
+    return items.findIndex(entry => !state.isItemDisabled(entry))
+  })
+
   /**
    * ARIA attributes for the options list container.
    *
@@ -151,7 +167,7 @@ export class Swatch extends DesignLogicAbstract<
       ...(this.props.ariaLabel
         ? AriaStaticInclude.label(this.props.ariaLabel)
         : (labelId ? AriaStaticInclude.labelledby(labelId) : {})),
-      ...AriaStaticInclude.readonly(this.props.readonly)
+      ...AriaStaticInclude.readonly(Boolean(this.props.readonly))
     }
   }
 
@@ -163,8 +179,7 @@ export class Swatch extends DesignLogicAbstract<
    */
   get classes(): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('multiple')]: Boolean(this.props.multiple),
-      ...this.callInstance('skeleton', item => item.classes, {})
+      [this.naming.getStatusClass('multiple')]: Boolean(this.props.multiple)
     }
   }
 
@@ -193,15 +208,24 @@ export class Swatch extends DesignLogicAbstract<
     const selected = state.isSelected(item.value)
     const disabled = state.isItemDisabled(item)
     const unavailableText = item.outOfStock ? this.i('text').unavailable : undefined
-    const ariaLabel = item.outOfStock && unavailableText
-      ? `${item.label}, ${unavailableText}`
-      : item.label
+    const caption = !this.isVisualSwatch(item) ? item.caption?.trim() : undefined
+    const ariaLabelParts = [item.label]
+
+    if (caption) {
+      ariaLabelParts.push(caption)
+    }
+
+    if (item.outOfStock && unavailableText) {
+      ariaLabelParts.push(unavailableText)
+    }
+
+    const ariaLabel = ariaLabelParts.join(', ')
     const tabIndex = this.props.multiple
       ? undefined
-      : (this.getRovingTabIndex(index, selected, disabled))
+      : this.getRovingTabIndex(index, disabled)
 
     return {
-      'type': 'button',
+      type: 'button',
       ...(this.props.multiple
         ? AriaStaticInclude.pressed(selected)
         : {
@@ -209,11 +233,11 @@ export class Swatch extends DesignLogicAbstract<
             ...AriaStaticInclude.checked(selected),
             tabindex: tabIndex
           }),
-      'aria-label': ariaLabel,
-      'disabled': disabled,
+      ...AriaStaticInclude.label(ariaLabel),
+      disabled: disabled,
       ...(enabled.isReadonly && !disabled ? AriaStaticInclude.disabled(true) : {}),
-      'onClick': () => state.select(item.value),
-      'onKeydown': (event: KeyboardEvent) => this.onKeydown(event, index)
+      onClick: () => state.select(item.value),
+      onKeydown: (event: KeyboardEvent) => this.onKeydown(event, index)
     }
   }
 
@@ -261,6 +285,21 @@ export class Swatch extends DesignLogicAbstract<
   }
 
   /**
+   * Returns a specific skeleton utility class when skeleton mode is enabled.
+   *
+   * Возвращает указанный служебный класс скелетона при активном режиме скелетона.
+   * @param type skeleton class key / ключ класса скелетона
+   * @returns classes object / объект классов
+   */
+  getSkeletonClass(type: keyof SkeletonClassesList): ConstrClassObject {
+    return this.callInstance(
+      'skeleton',
+      item => (this.props.isSkeleton ? { [item.classesSkeleton[type]]: true } : {}),
+      {}
+    )
+  }
+
+  /**
    * Builds slot context data for a swatch item.
    *
    * Формирует контекст слота для варианта.
@@ -286,30 +325,15 @@ export class Swatch extends DesignLogicAbstract<
    *
    * Вычисляет roving tabindex по WAI-ARIA (`0` для выбранного или первого доступного radio, `-1` для остальных).
    * @param index current option index / индекс текущего варианта
-   * @param selected whether the current option is selected / выбран ли текущий вариант
    * @param disabled whether the current option is disabled / отключён ли текущий вариант
    * @returns roving tabindex value / значение tabindex
    */
-  protected getRovingTabIndex(index: number, selected: boolean, disabled: boolean): number {
+  protected getRovingTabIndex(index: number, disabled: boolean): number {
     if (disabled) {
       return -1
     }
 
-    if (selected) {
-      return 0
-    }
-
-    const state = this.i('state')
-    const items = state.getItems()
-    const hasSelectedEnabled = items.some(entry =>
-      state.isSelected(entry.value) && !state.isItemDisabled(entry))
-
-    if (hasSelectedEnabled) {
-      return -1
-    }
-
-    const firstEnabledIndex = items.findIndex(entry => !state.isItemDisabled(entry))
-    return index === firstEnabledIndex ? 0 : -1
+    return index === this.activeTabIndex.value ? 0 : -1
   }
 
   /**

@@ -206,6 +206,7 @@ import { wikiMdxTextLabel } from './TextLabel/wikiMdxTextLabel'
 import { wikiMdxTimeline } from './Timeline/wikiMdxTimeline'
 import { wikiMdxTimePicker } from './TimePicker/wikiMdxTimePicker'
 import { wikiMdxTooltip } from './Tooltip/wikiMdxTooltip'
+import { wikiMdxVideo } from './Video/wikiMdxVideo'
 import { wikiMdxWidget } from './Widget/wikiMdxWidget'
 import { wikiMdxWidgetGrid } from './WidgetGrid/wikiMdxWidgetGrid'
 import { wikiMdxWindow } from './Window/wikiMdxWindow'
@@ -417,6 +418,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxTimeline,
   wikiMdxTimePicker,
   wikiMdxTooltip,
+  wikiMdxVideo,
   wikiMdxWidget,
   wikiMdxWidgetGrid,
   wikiMdxWindow

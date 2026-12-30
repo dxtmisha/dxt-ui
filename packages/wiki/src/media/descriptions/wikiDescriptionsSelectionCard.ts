@@ -93,9 +93,9 @@ await expect(root?.tagName).toBe('LABEL')
 const canvas = within(canvasElement)
 await expect(canvas.getByTestId('card-courier')).toHaveClass('design-component--selected')
 await userEvent.click(canvas.getByTestId('card-pickup'))
-await waitFor(() => {
-  expect(canvas.getByTestId('card-pickup')).toHaveClass('design-component--selected')
-  expect(canvas.getByTestId('radio-output')).toHaveTextContent('pickup')
+await waitFor(async () => {
+  await expect(canvas.getByTestId('card-pickup')).toHaveClass('design-component--selected')
+  await expect(canvas.getByTestId('radio-output')).toHaveTextContent('pickup')
 })
       `
     },
@@ -145,8 +145,8 @@ const canvas = within(canvasElement)
 await expect(canvas.getByTestId('addon-gift')).toHaveClass('design-component--multiple')
 await userEvent.click(canvas.getByTestId('addon-card'))
 await userEvent.click(canvas.getByTestId('standalone-card'))
-await waitFor(() => {
-  expect(canvas.getByTestId('checkbox-output')).toHaveTextContent('gift,card | true')
+await waitFor(async () => {
+  await expect(canvas.getByTestId('checkbox-output')).toHaveTextContent('gift,card | true')
 })
       `
     },
@@ -224,8 +224,8 @@ await expect(canvas.getByTestId('state-disabled')).toHaveClass('design-component
 await expect(canvas.getByTestId('state-disabled').querySelector('input')).toBeDisabled()
 await expect(canvas.getByTestId('state-readonly')).toHaveClass('design-component--readonly')
 await userEvent.click(canvas.getByTestId('expose-toggle'))
-await waitFor(() => {
-  expect(canvas.getByTestId('expose-output')).toHaveTextContent('true')
+await waitFor(async () => {
+  await expect(canvas.getByTestId('expose-output')).toHaveTextContent('true')
 })
       `
     },
@@ -268,8 +268,12 @@ await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).t
 <StorybookDescriptions componentName={'SelectionCard'} type={'layouts'}/>
 <Canvas of={Component.SelectionCardLayouts}/>
     `,
+    events: `
+<StorybookDescriptions componentName={'SelectionCard'} type={'event.change'}/>
+    `,
     expose: `
 <StorybookDescriptions componentName={'Expose'} type={'isSelected'}/>
+<StorybookDescriptions componentName={'SelectionCard'} type={'expose'}/>
 <StorybookDescriptions componentName={'Expose'} type={'focus'}/>
     `,
     slots: `
@@ -278,6 +282,7 @@ await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).t
 <StorybookDescriptions componentName={'Slot'} type={'label'}/>
 <StorybookDescriptions componentName={'Slot'} type={'description'}/>
 <StorybookDescriptions componentName={'Slot'} type={'caption'}/>
+<StorybookDescriptions componentName={'SelectionCard'} type={'slot'}/>
 <StorybookDescriptions componentName={'Slot'} type={'footer'}/>
     `
   },

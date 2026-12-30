@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `ended`
+
+Fired when playback reaches the end of the media.
+
+**Parameters:**
+
+- `payload: { currentTime: number }` — final playback position in seconds.
+
+<Source code={`<Video :src="url" @ended="onEnded" />`} language="html"/>

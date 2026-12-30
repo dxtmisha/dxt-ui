@@ -1,0 +1,36 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Video` component provides a unified, accessible video player interface built on `@dxtmisha/video`.
+
+It automatically detects the video provider from the source URL, checks whether programmatic control API is supported (`isControl()`), and switches seamlessly between a controllable HTML5/SDK player and an SSR-safe iframe/video embed fallback without using `v-html`.
+
+**Key features:**
+
+- **Unified Multi-Provider Engine:** Supports direct HTML5 media files and 20 global and regional video hostings via `@dxtmisha/video`
+- **Custom & Native Controls:** Switch between accessible custom controls (`custom`), native browser controls (`native`), or frameless playback (`none`)
+- **Preview Poster Facade:** Defer player mounting until user interaction with `preview` and `poster`
+- **Safe Embed Fallback:** Renders declarative `<iframe>` or `<video>` VNodes when a provider does not expose a control API
+- **Full Keyboard & ARIA Support:** Space/`K` play/pause, `M` mute, `F` fullscreen, arrows/J/L seek and volume, plus `region` semantics
+
+**Common use cases:**
+
+- Product demos, tutorials, and course lessons
+- News articles and landing pages with embedded YouTube, Vimeo, Bilibili, VK, or Rutube videos
+- Custom branded media players with bespoke toolbars and overlays
+
+<Source
+    code={`
+<template>
+  <Video
+    src="https://example.com/movie.mp4"
+    title="Product overview"
+    controls-mode="custom"
+    show-provider-badge
+    show-playback-rate
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> Video combines multi-provider URL resolution, safe SSR embed fallback, full keyboard accessibility, and extensible slot composition.

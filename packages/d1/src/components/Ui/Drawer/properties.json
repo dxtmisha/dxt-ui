@@ -2,8 +2,32 @@
   "main": "{d.drawer}",
   "paddingX": "{layout.paddingX}",
   "paddingY": "{layout.paddingY}",
+  "& .??__bars:not(.?bars--action)": {
+    "background-color": "transparent",
+    "backdrop-filter": "none"
+  },
   "#footer": {
     "gap": "{sys.spacing.xs}"
+  },
+  "~divider": {
+    "& [data-window-body]:not(:first-child)": {
+      "border-top-style": "solid",
+      "border-top-width": "{sys.spacing.outline}",
+      "border-color": "{sys.palette.outline}",
+      "border-opacity": "{sys.opacity.border}",
+      "#body": {
+        "padding-top": "{??paddingY}"
+      }
+    },
+    "& [data-window-body]:not(:last-child)": {
+      "border-bottom-style": "solid",
+      "border-bottom-width": "{sys.spacing.outline}",
+      "border-color": "{sys.palette.outline}",
+      "border-opacity": "{sys.opacity.border}",
+      "#body": {
+        "padding-bottom": "{??paddingY}"
+      }
+    }
   },
   "~width": {
     "sm": {

@@ -8,6 +8,7 @@ import {
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { ModelInclude } from '../../classes/ModelInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
 import { ButtonInclude } from '../Button'
@@ -18,7 +19,7 @@ import { ChatChoicesKeyboard } from './ChatChoicesKeyboard'
 import { ChatChoicesSelection } from './ChatChoicesSelection'
 
 import type { AriaList } from '../../types/ariaTypes'
-import type { ChatChoicesSlotData } from './basicTypes'
+import type { ChatChoicesSlotData, ChatChoicesValue } from './basicTypes'
 import type { ChatChoicesProps } from './props'
 import type {
   ChatChoicesComponents,
@@ -38,6 +39,8 @@ export type ChatChoicesConstructors = {
   iconSelected: typeof IconInclude
   /** Keyboard navigation controller constructor / Конструктор контроллера клавиатурной навигации */
   keyboard: typeof ChatChoicesKeyboard
+  /** Model value synchronization constructor / Конструктор синхронизации модели */
+  model: typeof ModelInclude<ChatChoicesValue>
   /** Selection coordinator constructor / Конструктор координатора выбора */
   selection: typeof ChatChoicesSelection
   /** Skeleton include constructor / Конструктор включения скелетона */
@@ -140,11 +143,19 @@ export class ChatChoices extends DesignLogicAbstract<
         this.element
       ]
     },
+    model: {
+      item: ModelInclude<ChatChoicesValue>,
+      parameters: () => [
+        'value',
+        this.emits
+      ]
+    },
     selection: {
       item: ChatChoicesSelection,
       conditions: () => true,
       parameters: () => [
         this.props,
+        () => this.i('model'),
         this.emits
       ]
     },

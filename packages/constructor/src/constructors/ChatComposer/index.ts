@@ -1,5 +1,6 @@
 export * from './ChatComposer'
 export * from './ChatComposerDesign'
+export * from './ChatComposerEditor'
 export * from './ChatComposerFiles'
 export * from './ChatComposerInclude'
 export * from './ChatComposerKeyboard'

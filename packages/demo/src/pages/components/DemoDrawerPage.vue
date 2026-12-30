@@ -21,8 +21,8 @@ const logEvent = (message: string) => {
   eventLog.value = [message, ...eventLog.value].slice(0, 8)
 }
 
-const openViaExpose = () => {
-  drawerReference.value?.setOpen(true)
+const openViaExpose = async () => {
+  await drawerReference.value?.setOpen(true)
   exposeStatus.value = drawerReference.value?.getOpen() ? 'open' : 'closed'
   logEvent(`expose.setOpen(true) -> ${exposeStatus.value}`)
 }
@@ -44,9 +44,7 @@ const openViaExpose = () => {
             <template #control="{ binds }">
               <D1Button :label="`Open ${pos}`" v-bind="binds"/>
             </template>
-            <div class="d1-padding--md">
-              <p>This drawer slides in from the <strong>{{ pos }}</strong> edge and traps keyboard focus until dismissed with Escape or the close button.</p>
-            </div>
+            <p>This drawer slides in from the <strong>{{ pos }}</strong> edge and traps keyboard focus until dismissed with Escape or the close button.</p>
             <template #footer="{ classesWindow }">
               <D1Button :class="classesWindow.close" label="Done"/>
             </template>
@@ -55,8 +53,8 @@ const openViaExpose = () => {
       </D1Group>
 
       <D1Group label="2. Width Presets (sm, md, lg, full, auto) & Divider Toggle">
-        <DemoFlex>
-          <D1Button :label="`Divider: ${dividerEnabled}`" size="sm" outline @click="dividerEnabled = !dividerEnabled"/>
+        <DemoFlex align="center">
+          <D1Button :label="`Divider: ${dividerEnabled}`" :outline="!dividerEnabled" @click="dividerEnabled = !dividerEnabled"/>
           <D1Drawer
             v-for="width in (['sm', 'md', 'lg', 'full', 'auto'] as const)"
             :key="width"
@@ -67,9 +65,8 @@ const openViaExpose = () => {
             <template #control="{ binds }">
               <D1Button :label="`width=${width}`" outline v-bind="binds"/>
             </template>
-            <div class="d1-padding--md">
-              <p>Side drawer configured with <code>width="{{ width }}"</code> and <code>divider="{{ dividerEnabled }}"</code>.</p>
-            </div>
+            <p v-if="width === 'auto'">Content-sized panel (<code>width="auto"</code>).</p>
+            <p v-else>Side drawer configured with <code>width="{{ width }}"</code> and <code>divider="{{ dividerEnabled }}"</code>.</p>
             <template #footer="{ classesWindow }">
               <D1Button :class="classesWindow.close" label="Close" outline/>
             </template>
@@ -86,27 +83,21 @@ const openViaExpose = () => {
         <DemoValue label="Expose status" :value="exposeStatus"/>
 
         <D1Drawer v-model:open="controlledOpen" bars-label="Controlled Drawer (open)">
-          <div class="d1-padding--md">
-            <p>Synchronized with <code>v-model:open</code>. Try closing via Escape or clicking the backdrop.</p>
-          </div>
+          <p>Synchronized with <code>v-model:open</code>. Try closing via Escape or clicking the backdrop.</p>
           <template #footer="{ classesWindow }">
             <D1Button :class="classesWindow.close" label="Close"/>
           </template>
         </D1Drawer>
 
         <D1Drawer v-model:model-open="modelOpen" position="left" bars-label="Controlled Drawer (modelOpen)">
-          <div class="d1-padding--md">
-            <p>Synchronized with <code>v-model:modelOpen</code>.</p>
-          </div>
+          <p>Synchronized with <code>v-model:modelOpen</code>.</p>
           <template #footer="{ classesWindow }">
             <D1Button :class="classesWindow.close" label="Close"/>
           </template>
         </D1Drawer>
 
         <D1Drawer ref="drawerReference" bars-label="Exposed Ref Drawer">
-          <div class="d1-padding--md">
-            <p>Opened programmatically via <code>drawerReference.setOpen(true)</code>.</p>
-          </div>
+          <p>Opened programmatically via <code>drawerReference.setOpen(true)</code>.</p>
           <template #footer="{ classesWindow }">
             <D1Button :class="classesWindow.close" label="Close"/>
           </template>
@@ -120,7 +111,7 @@ const openViaExpose = () => {
         </DemoFlex>
 
         <D1Drawer v-model:open="filterOpen" position="left" width="sm" bars-label="Filters" bars-description="Narrow catalog items">
-          <div class="d1-padding--md" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 16px">
             <D1Swatch
               v-model="selectedColors"
               label="Color"
@@ -147,7 +138,7 @@ const openViaExpose = () => {
         </D1Drawer>
 
         <D1Drawer v-model:open="cartOpen" position="right" width="md" bars-label="Shopping Cart" bars-description="2 items">
-          <div class="d1-padding--md" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 16px">
             <D1Descriptions
               dotted
               :items="[
@@ -170,7 +161,7 @@ const openViaExpose = () => {
             <template #control="{ binds }">
               <D1Button label="Long scrollable body" outline v-bind="binds"/>
             </template>
-            <div class="d1-padding--md">
+            <div>
               <p v-for="line in 24" :key="line" style="margin-bottom: 12px">
                 Scrollable drawer paragraph #{{ line }} — verifies independent body scrolling with fixed header and footer.
               </p>
@@ -184,9 +175,7 @@ const openViaExpose = () => {
             <template #control="{ binds }">
               <D1Button label="Persistent (no scrim close)" outline v-bind="binds"/>
             </template>
-            <div class="d1-padding--md">
-              <p>Clicking the dimmed backdrop will not close this drawer. Use the close button or Escape.</p>
-            </div>
+            <p>Clicking the dimmed backdrop will not close this drawer. Use the close button or Escape.</p>
             <template #footer="{ classesWindow }">
               <D1Button :class="classesWindow.close" label="Confirm & Close"/>
             </template>

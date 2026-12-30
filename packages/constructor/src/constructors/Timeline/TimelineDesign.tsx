@@ -127,24 +127,28 @@ export class TimelineDesign<
             ) ?? [])
           : [])
 
+    const skeletonText = this.item.getSkeletonClass('classText')
+    const skeletonTextVariant = this.item.getSkeletonClass('classTextVariant')
+    const skeletonBackground = this.item.getSkeletonClass('classBackground')
+
     const timestampNodes: VNodeArrayChildren = this.slots?.timestamp
-      ? [h('time', { class: this.classes?.value.timestamp }, [this.slots.timestamp(slotData)])]
+      ? [h('time', { class: [this.classes?.value.timestamp, skeletonTextVariant] }, [this.slots.timestamp(slotData)])]
       : (isFilled(entry.timestamp)
-          ? [h('time', { class: this.classes?.value.timestamp }, entry.timestamp)]
+          ? [h('time', { class: [this.classes?.value.timestamp, skeletonTextVariant] }, entry.timestamp)]
           : [])
 
     const labelNodes: VNodeArrayChildren = this.slots?.label
-      ? [h('div', { class: this.classes?.value.label }, [this.slots.label(slotData)])]
-      : [h('div', { class: this.classes?.value.label }, entry.label)]
+      ? [h('div', { class: [this.classes?.value.label, skeletonText] }, [this.slots.label(slotData)])]
+      : [h('div', { class: [this.classes?.value.label, skeletonText] }, entry.label)]
 
     const captionNodes: VNodeArrayChildren = isFilled(entry.caption)
-      ? [h('div', { class: this.classes?.value.caption }, entry.caption)]
+      ? [h('div', { class: [this.classes?.value.caption, skeletonTextVariant] }, entry.caption)]
       : []
 
     const descriptionNodes: VNodeArrayChildren = this.slots?.description
-      ? [h('div', { class: this.classes?.value.description }, [this.slots.description(slotData)])]
+      ? [h('div', { class: [this.classes?.value.description, skeletonTextVariant] }, [this.slots.description(slotData)])]
       : (isFilled(entry.description)
-          ? [h('div', { class: this.classes?.value.description }, entry.description)]
+          ? [h('div', { class: [this.classes?.value.description, skeletonTextVariant] }, entry.description)]
           : [])
 
     return h(
@@ -160,7 +164,8 @@ export class TimelineDesign<
             'span',
             {
               class: [
-                hasIcon || hasDotSlot ? this.classes?.value.icon : this.classes?.value.dot
+                hasIcon || hasDotSlot ? this.classes?.value.icon : this.classes?.value.dot,
+                skeletonBackground
               ],
               ...(hasDotSlot ? {} : AriaStaticInclude.hidden())
             },
@@ -168,7 +173,10 @@ export class TimelineDesign<
           ),
           ...(isLast
             ? []
-            : [h('span', { class: this.classes?.value.connector, ...AriaStaticInclude.hidden() })])
+            : [h('span', {
+                class: [this.classes?.value.connector, this.item.getSkeletonClass('classBorder')],
+                ...AriaStaticInclude.hidden()
+              })])
         ]),
         h('div', { class: this.classes?.value.content }, [
           h('div', { class: this.classes?.value.header }, [
@@ -183,17 +191,21 @@ export class TimelineDesign<
   }
 
   /**
-   * Renders the trailing pending entry when `pending` is set.
+   * Renders the pending entry when `pending` is set.
    *
-   * Рендерит завершающий ожидающий элемент при включённом `pending`.
+   * Рендерит ожидающий элемент при включённом `pending`.
+   * @param isLast whether pending entry is last / является ли ожидающий элемент последним
    * @returns array of VNodes / массив VNode
    */
-  readonly renderPending = (): VNode[] => {
+  readonly renderPending = (isLast: boolean = true): VNode[] => {
     if (!this.item.hasPending()) {
       return []
     }
 
     const label = this.item.getPendingLabel()
+    const hasContent = Boolean(this.slots?.pending) || isFilled(label)
+    const skeletonBackground = this.item.getSkeletonClass('classBackground')
+    const skeletonText = this.item.getSkeletonClass('classText')
 
     return [
       h(
@@ -203,21 +215,30 @@ export class TimelineDesign<
           class: [
             this.classes?.value.item,
             this.classes?.value.pending,
-            this.item.getPendingClasses()
-          ]
+            this.item.getPendingClasses(isLast)
+          ],
+          ...this.item.getPendingAria()
         },
         [
           h('div', { class: this.classes?.value.rail }, [
             h('span', {
-              class: this.classes?.value.dot,
+              class: [this.classes?.value.dot, skeletonBackground],
               ...AriaStaticInclude.hidden()
-            })
+            }),
+            ...(isLast
+              ? []
+              : [h('span', {
+                  class: [this.classes?.value.connector, this.item.getSkeletonClass('classBorder')],
+                  ...AriaStaticInclude.hidden()
+                })])
           ]),
-          h('div', { class: this.classes?.value.content }, [
-            ...(this.slots?.pending
-              ? [this.slots.pending()]
-              : (isFilled(label) ? [h('div', { class: this.classes?.value.label }, label)] : []))
-          ])
+          ...(hasContent
+            ? [h('div', { class: this.classes?.value.content }, [
+                ...(this.slots?.pending
+                  ? [this.slots.pending()]
+                  : [h('div', { class: [this.classes?.value.label, skeletonText] }, label)])
+              ])]
+            : [])
         ]
       )
     ]
@@ -271,10 +292,17 @@ export class TimelineDesign<
   protected initRender(): VNode {
     const items = this.item.getItems()
     const hasPending = this.item.hasPending()
-    const children: VNode[] = [
-      ...items.map((entry, index) => this.renderItem(entry, index, items.length, hasPending)),
-      ...this.renderPending()
-    ]
+    const isPendingFirst = Boolean(this.props.reverse) && hasPending
+    const hasPendingAfter = hasPending && !isPendingFirst
+    const children: VNode[] = isPendingFirst
+      ? [
+          ...this.renderPending(items.length === 0),
+          ...items.map((entry, index) => this.renderItem(entry, index, items.length, false))
+        ]
+      : [
+          ...items.map((entry, index) => this.renderItem(entry, index, items.length, hasPendingAfter)),
+          ...this.renderPending(true)
+        ]
 
     this.initSlot('default', children)
 

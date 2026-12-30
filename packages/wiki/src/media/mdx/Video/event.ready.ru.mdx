@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `ready`
+
+Срабатывает, когда нижележащий контроллер плеера инициализирован и готов принимать команды.
+
+**Параметры:**
+
+- `payload: { state: VideoStateSnapshot }` — начальный снимок состояния.
+
+<Source code={`<Video :src="url" @ready="onReady" />`} language="html"/>

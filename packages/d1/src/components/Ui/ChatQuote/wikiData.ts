@@ -6,7 +6,7 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'author', type: 'string' },
-  { name: 'buttonAttrs', type: 'ConstrBind<ButtonProps>' },
+  { name: 'buttonAttrs', type: 'ConstrBind<ButtonPropsBasic>' },
   { name: 'clickable', type: 'boolean' },
   { name: 'disabled', type: 'boolean' },
   { name: 'icon', type: 'IconValue<IconProps>' },

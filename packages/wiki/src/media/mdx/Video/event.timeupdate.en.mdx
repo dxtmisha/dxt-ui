@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `timeupdate`
+
+Fired periodically while playback time or buffering progress updates.
+
+**Parameters:**
+
+- `payload: { currentTime: number, duration: number, buffered: number }` — current playback time, total duration, and buffered end position in seconds.
+
+<Source code={`<Video :src="url" @timeupdate="onTimeUpdate" />`} language="html"/>

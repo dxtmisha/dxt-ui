@@ -8,17 +8,19 @@ import {
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
+import { ModelInclude } from '../../classes/ModelInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
 import { ButtonInclude } from '../Button'
 
+import { ChatComposerEditor } from './ChatComposerEditor'
 import { ChatComposerFiles } from './ChatComposerFiles'
 import { ChatComposerKeyboard } from './ChatComposerKeyboard'
 import { ChatComposerValue } from './ChatComposerValue'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { ChatQuoteItem } from '../ChatQuote'
-import type { ChatComposerSlotData } from './basicTypes'
+import type { ChatComposerSegment, ChatComposerSlotData } from './basicTypes'
 import type { ChatComposerProps } from './props'
 import type {
   ChatComposerComponents,
@@ -32,10 +34,14 @@ export type ChatComposerConstructors = {
   buttonAttach: typeof ButtonInclude
   /** Submit or stop button include constructor / Конструктор включения кнопки отправки или остановки */
   buttonSubmit: typeof ButtonInclude
+  /** Built-in contenteditable inline-token editor constructor / Конструктор встроенного contenteditable-редактора */
+  editor: typeof ChatComposerEditor
   /** File attachment controller constructor / Конструктор контроллера прикрепления файлов */
   files: typeof ChatComposerFiles
   /** Keyboard interaction handler constructor / Конструктор обработчика клавиатуры */
   keyboard: typeof ChatComposerKeyboard
+  /** Model value synchronization constructor / Конструктор синхронизации модели */
+  model: typeof ModelInclude<string>
   /** Text localization controller constructor / Конструктор контроллера локализации текста */
   text: typeof TextInclude
   /** Text value and submission controller constructor / Конструктор контроллера текста и отправки */
@@ -97,6 +103,17 @@ export class ChatComposer extends DesignLogicAbstract<
         'submitButton'
       ]
     },
+    editor: {
+      item: ChatComposerEditor,
+      canCreate: () => this.isRichEditor(),
+      conditions: () => this.isRichEditor(),
+      parameters: () => [
+        this.props,
+        () => this.i('files'),
+        () => this.i('value'),
+        this.emits
+      ]
+    },
     files: {
       item: ChatComposerFiles,
       conditions: () => true,
@@ -113,6 +130,13 @@ export class ChatComposer extends DesignLogicAbstract<
         this.emits
       ]
     },
+    model: {
+      item: ModelInclude<string>,
+      parameters: () => [
+        'value',
+        this.emits
+      ]
+    },
     text: {
       item: TextInclude,
       parameters: () => [this.props]
@@ -122,6 +146,8 @@ export class ChatComposer extends DesignLogicAbstract<
       conditions: () => true,
       parameters: () => [
         this.props,
+        () => this.isRichEditor() ? this.callInstance('editor', item => item) : undefined,
+        () => this.i('model'),
         this.emits
       ]
     }
@@ -192,6 +218,16 @@ export class ChatComposer extends DesignLogicAbstract<
   }
 
   /**
+   * Checks whether the built-in contenteditable inline-token editor should be active.
+   *
+   * Проверяет, активен ли встроенный contenteditable-редактор строчных токенов.
+   * @returns true when quoteInline is enabled without a custom quotes slot / true при quoteInline без слота quotes
+   */
+  isRichEditor(): boolean {
+    return Boolean(this.props.quoteInline) && !this.slots?.quotes
+  }
+
+  /**
    * Returns bindings for the native textarea element.
    *
    * Возвращает привязки для нативного элемента textarea.
@@ -227,11 +263,38 @@ export class ChatComposer extends DesignLogicAbstract<
   }
 
   /**
-   * Removes focus from the underlying textarea element.
+   * Resolves a deterministic key for a quote item.
    *
-   * Снимает фокус с внутреннего элемента textarea.
+   * Возвращает детерминированный ключ для элемента цитаты.
+   * @param quote quote item / объект цитаты
+   * @param index quote index / индекс цитаты
+   * @returns stable key / стабильный ключ
+   */
+  getQuoteKey(quote: ChatQuoteItem, index: number): string {
+    return ChatComposerEditor.getQuoteKey(quote, index)
+  }
+
+  /**
+   * Returns ordered segments of text and inline quotes.
+   *
+   * Возвращает упорядоченные сегменты текста и строчных цитат.
+   * @returns ordered segments / упорядоченные сегменты
+   */
+  getSegments(): ChatComposerSegment[] {
+    return this.i('value').getSegments()
+  }
+
+  /**
+   * Removes focus from the active text input or inline editor.
+   *
+   * Снимает фокус с активного поля ввода или строчного редактора.
    */
   readonly blur = (): void => {
+    if (this.isRichEditor()) {
+      this.callInstance('editor', item => item.blur())
+      return
+    }
+
     const target = this.inputElement.value
 
     if (!target) {
@@ -249,11 +312,16 @@ export class ChatComposer extends DesignLogicAbstract<
   }
 
   /**
-   * Focuses the underlying textarea element.
+   * Focuses the active text input or inline editor.
    *
-   * Переводит фокус на внутренний элемент textarea.
+   * Переводит фокус на активное поле ввода или строчный редактор.
    */
   readonly focus = (): void => {
+    if (this.isRichEditor()) {
+      this.callInstance('editor', item => item.focus())
+      return
+    }
+
     const target = this.inputElement.value
 
     if (!target) {

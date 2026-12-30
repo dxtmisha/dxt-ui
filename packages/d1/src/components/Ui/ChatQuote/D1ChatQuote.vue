@@ -11,7 +11,6 @@ import {
   type ChatQuoteSlots
 } from '@dxtmisha/constructor/ChatQuote'
 
-import { D1Button } from '../Button'
 import { D1Icon } from '../Icon'
 
 import { defaults, type ChatQuoteProps, propsValues } from './props'
@@ -49,15 +48,7 @@ const design = new ChatQuoteDesign(
     classes: classesToken,
     styles: stylesToken,
     components: {
-      button: D1Button,
       icon: D1Icon
-    },
-    compMod: {
-      remove: {
-        text: true,
-        roundedFull: true,
-        size: 'xs'
-      }
     }
   }
 )

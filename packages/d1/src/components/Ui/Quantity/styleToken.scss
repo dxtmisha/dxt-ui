@@ -24,6 +24,8 @@
       padding-inline: var(--d1-sys-spacing-xs);
       
       min-width: var(--d1-ref-spacing-10);
+      
+      border-radius: calc(var(--sys-height) * var(--d1-sys-rounded-adaptive-md));
     }
     
     &__prefix {
@@ -51,10 +53,6 @@
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)});
       
       &.d1-quantity--editable {
-        & .d1-quantity__mask {
-          opacity: var(--d1-sys-opacity-surface-disabled);
-        }
-        
         & .d1-quantity__value {
           @include ui.backgroundColor(#{var(--d1-sys-palette-onSurface)});
           @include ui.backgroundOpacity(#{var(--d1-sys-opacity-disabled)});
@@ -101,7 +99,6 @@
         @include ui.gradientOpacity(#{0}); @include ui.gradient('init');
         @include ui.paletteGradient(#{var(--d1-sys-palette-primary)});
         
-        border-radius: calc(var(--sys-height) * var(--d1-sys-rounded-adaptive-md));
         border-width: var(--d1-sys-spacing-outline);
         border-style: solid;
         @include ui.borderColor(#{var(--d1-sys-palette-outline)});
@@ -195,10 +192,8 @@
     &--roundedFull {
       border-radius: var(--d1-sys-rounded-full);
       
-      &.d1-quantity--editable {
-        & .d1-quantity__value {
-          border-radius: var(--d1-sys-rounded-full);
-        }
+      & .d1-quantity__value {
+        border-radius: var(--d1-sys-rounded-full);
       }
     }
   }

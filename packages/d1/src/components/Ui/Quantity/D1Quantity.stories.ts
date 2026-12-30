@@ -44,23 +44,23 @@ export const Quantity: Story = {
     const addButton = canvasElement.querySelector('.d1-quantity__add') as HTMLButtonElement | null
     await expect(addButton).not.toBeNull()
     await userEvent.click(addButton!)
-    await waitFor(() => {
-      expect(canvasElement.querySelector('.d1-quantity__value')).toHaveTextContent('1')
-      expect(canvasElement.querySelector('.d1-quantity--remove')).not.toBeNull()
+    await waitFor(async () => {
+      await expect(canvasElement.querySelector('.d1-quantity__value')).toHaveTextContent('1')
+      await expect(canvasElement.querySelector('.d1-quantity--remove')).not.toBeNull()
     })
     const incrementButton = canvasElement.querySelector('.d1-quantity__increment') as HTMLButtonElement | null
     await userEvent.click(incrementButton!)
-    await waitFor(() => {
-      expect(canvasElement.querySelector('.d1-quantity__value')).toHaveTextContent('2')
+    await waitFor(async () => {
+      await expect(canvasElement.querySelector('.d1-quantity__value')).toHaveTextContent('2')
     })
     const decrementButton = canvasElement.querySelector('.d1-quantity__decrement') as HTMLButtonElement | null
     await userEvent.click(decrementButton!)
-    await waitFor(() => {
-      expect(canvasElement.querySelector('.d1-quantity__value')).toHaveTextContent('1')
+    await waitFor(async () => {
+      await expect(canvasElement.querySelector('.d1-quantity__value')).toHaveTextContent('1')
     })
     await userEvent.click(canvasElement.querySelector('.d1-quantity__decrement') as HTMLButtonElement)
-    await waitFor(() => {
-      expect(canvasElement.querySelector('.d1-quantity__add')).not.toBeNull()
+    await waitFor(async () => {
+      await expect(canvasElement.querySelector('.d1-quantity__add')).not.toBeNull()
     })
   }
   // :story-main [!] System label / Системная метка
@@ -101,31 +101,31 @@ export const QuantityDecimal: Story = {
     await step('Add initial minimum weight 0.5 kg', async () => {
       const addButton = container.querySelector('.d1-quantity__add') as HTMLButtonElement
       await userEvent.click(addButton)
-      await waitFor(() => {
-        expect(output).toHaveTextContent('0.5')
-        expect(container.querySelector('.d1-quantity__prefix')).toHaveTextContent('~')
-        expect(container.querySelector('.d1-quantity__suffix')).toHaveTextContent('kg')
+      await waitFor(async () => {
+        await expect(output).toHaveTextContent('0.5')
+        await expect(container.querySelector('.d1-quantity__prefix')).toHaveTextContent('~')
+        await expect(container.querySelector('.d1-quantity__suffix')).toHaveTextContent('kg')
       })
     })
 
     await step('Increment with decimal precision without floating-point drift', async () => {
       const incrementButton = container.querySelector('.d1-quantity__increment') as HTMLButtonElement
       await userEvent.click(incrementButton)
-      await waitFor(() => {
-        expect(output).toHaveTextContent('0.6')
+      await waitFor(async () => {
+        await expect(output).toHaveTextContent('0.6')
       })
     })
 
     await step('Decrement back to 0.5 and then remove to 0', async () => {
       const decrementButton = container.querySelector('.d1-quantity__decrement') as HTMLButtonElement
       await userEvent.click(decrementButton)
-      await waitFor(() => {
-        expect(output).toHaveTextContent('0.5')
+      await waitFor(async () => {
+        await expect(output).toHaveTextContent('0.5')
       })
       await userEvent.click(decrementButton)
-      await waitFor(() => {
-        expect(output).toHaveTextContent('0')
-        expect(container.querySelector('.d1-quantity__add')).not.toBeNull()
+      await waitFor(async () => {
+        await expect(output).toHaveTextContent('0')
+        await expect(container.querySelector('.d1-quantity__add')).not.toBeNull()
       })
     })
   }
@@ -163,8 +163,8 @@ export const QuantityAlwaysOpen: Story = {
     await expect(alwaysOpen.querySelector('.d1-quantity__decrement')).toBeDisabled()
 
     await userEvent.click(alwaysOpen.querySelector('.d1-quantity__increment') as HTMLButtonElement)
-    await waitFor(() => {
-      expect(alwaysOpen.querySelector('.d1-quantity__value')).toHaveTextContent('1')
+    await waitFor(async () => {
+      await expect(alwaysOpen.querySelector('.d1-quantity__value')).toHaveTextContent('1')
     })
 
     await expect(nonRemovable.querySelector('.d1-quantity__decrement')).toBeDisabled()
@@ -231,15 +231,15 @@ export const QuantityEditable: Story = {
     await step('Mask filters invalid characters and commits decimal value on Enter', async () => {
       await userEvent.click(input)
       await userEvent.keyboard('{Backspace}abc2.5{Enter}')
-      await waitFor(() => {
-        expect(output).toHaveTextContent('2.5')
+      await waitFor(async () => {
+        await expect(output).toHaveTextContent('2.5')
       })
     })
 
     await step('Step up with ArrowUp key', async () => {
       await userEvent.keyboard('{ArrowUp}')
-      await waitFor(() => {
-        expect(output).toHaveTextContent('3')
+      await waitFor(async () => {
+        await expect(output).toHaveTextContent('3')
       })
     })
 
@@ -254,8 +254,8 @@ export const QuantityEditable: Story = {
     await step('Integer mask ignores letters and decimal separator', async () => {
       await userEvent.click(integerInput)
       await userEvent.keyboard('{Backspace}1.5xyz{Enter}')
-      await waitFor(() => {
-        expect(integerOutput).toHaveTextContent('15')
+      await waitFor(async () => {
+        await expect(integerOutput).toHaveTextContent('15')
       })
     })
   }
@@ -332,23 +332,23 @@ export const QuantityEvents: Story = {
     const output = canvas.getByTestId('events-output')
 
     await userEvent.click(container.querySelector('.d1-quantity__add') as HTMLButtonElement)
-    await waitFor(() => {
-      expect(output).toHaveTextContent('add:1:add')
+    await waitFor(async () => {
+      await expect(output).toHaveTextContent('add:1:add')
     })
 
     await userEvent.click(container.querySelector('.d1-quantity__increment') as HTMLButtonElement)
-    await waitFor(() => {
-      expect(output).toHaveTextContent('increment:2:increment')
+    await waitFor(async () => {
+      await expect(output).toHaveTextContent('increment:2:increment')
     })
 
     await userEvent.click(container.querySelector('.d1-quantity__decrement') as HTMLButtonElement)
-    await waitFor(() => {
-      expect(output).toHaveTextContent('decrement:1:decrement')
+    await waitFor(async () => {
+      await expect(output).toHaveTextContent('decrement:1:decrement')
     })
 
     await userEvent.click(container.querySelector('.d1-quantity__decrement') as HTMLButtonElement)
-    await waitFor(() => {
-      expect(output).toHaveTextContent('remove:0:remove')
+    await waitFor(async () => {
+      await expect(output).toHaveTextContent('remove:0:remove')
     })
   }
 }
@@ -395,18 +395,18 @@ export const QuantityMethods: Story = {
     const output = canvas.getByTestId('expose-output')
 
     await userEvent.click(canvas.getByTestId('expose-add'))
-    await waitFor(() => {
-      expect(output).toHaveTextContent('1')
+    await waitFor(async () => {
+      await expect(output).toHaveTextContent('1')
     })
 
     await userEvent.click(canvas.getByTestId('expose-set'))
-    await waitFor(() => {
-      expect(output).toHaveTextContent('5')
+    await waitFor(async () => {
+      await expect(output).toHaveTextContent('5')
     })
 
     await userEvent.click(canvas.getByTestId('expose-remove'))
-    await waitFor(() => {
-      expect(output).toHaveTextContent('0')
+    await waitFor(async () => {
+      await expect(output).toHaveTextContent('0')
     })
   }
 }

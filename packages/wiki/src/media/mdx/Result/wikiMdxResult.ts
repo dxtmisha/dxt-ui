@@ -6,6 +6,8 @@ import resultStatusesEn from './statuses.en.mdx'
 import resultStatusesRu from './statuses.ru.mdx'
 import resultMediaAndExtraEn from './mediaAndExtra.en.mdx'
 import resultMediaAndExtraRu from './mediaAndExtra.ru.mdx'
+import resultSlotEn from './slot.en.mdx'
+import resultSlotRu from './slot.ru.mdx'
 
 /**
  * MDX files for Result component
@@ -26,6 +28,10 @@ export const wikiMdxResult: StorybookComponentsMdxItem = {
     mediaAndExtra: {
       en: resultMediaAndExtraEn,
       ru: resultMediaAndExtraRu
+    },
+    slot: {
+      en: resultSlotEn,
+      ru: resultSlotRu
     }
   }
 }

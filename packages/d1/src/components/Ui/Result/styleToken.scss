@@ -66,6 +66,10 @@
       @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)}); @include ui.color('init');
     }
     
+    &__extra {
+      max-width: calc(var(--d1-ref-spacing-px) * 520);
+    }
+    
     &__actions {
       gap: var(--d1-sys-spacing-xs);
     }

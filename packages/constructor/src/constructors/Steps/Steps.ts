@@ -13,13 +13,13 @@ import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { EnabledInclude } from '../../classes/EnabledInclude'
 import { ModelValueInclude } from '../../classes/ModelValueInclude'
 import { TextInclude } from '../../classes/TextInclude'
-import { SkeletonInclude } from '../Skeleton'
+import { type SkeletonClassesList, SkeletonInclude } from '../Skeleton'
 
 import { StepsState } from './StepsState'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { IconValue } from '../Icon'
-import type { StepsItem, StepsSlotData } from './basicTypes'
+import type { StepsItem, StepsSlotData, StepsStatus } from './basicTypes'
 import type { StepsProps } from './props'
 import type { StepsComponents, StepsEmits, StepsSlots } from './types'
 
@@ -74,8 +74,7 @@ export class Steps extends DesignLogicAbstract<
       canCreate: () => SkeletonInclude.is(this.props),
       parameters: () => [
         this.props,
-        this.naming,
-        ['classBackground']
+        this.naming
       ]
     },
     state: {
@@ -110,19 +109,7 @@ export class Steps extends DesignLogicAbstract<
    * @returns root bindings / привязки корневого элемента
    */
   get binds(): ConstrBind {
-    return {
-      ...this.aria
-    }
-  }
-
-  /**
-   * Dynamic classes for the root element.
-   *
-   * Динамические классы для корневого элемента.
-   * @returns classes object / объект классов
-   */
-  get classes(): ConstrClassObject {
-    return this.callInstance('skeleton', item => item.classes, {})
+    return this.aria
   }
 
   /**
@@ -212,6 +199,40 @@ export class Steps extends DesignLogicAbstract<
     }
 
     return undefined
+  }
+
+  /**
+   * Resolves localized screen-reader status text for completed or error steps.
+   *
+   * Возвращает локализованный текст статуса для программ чтения с экрана для завершённых шагов и ошибок.
+   * @param status resolved step status / итоговый статус шага
+   * @returns localized status text or undefined / локализованный текст статуса или undefined
+   */
+  getItemStatusText(status: StepsStatus): string | undefined {
+    if (status === 'error') {
+      return this.i('text').error
+    }
+
+    if (status === 'finish') {
+      return this.i('text').completed
+    }
+
+    return undefined
+  }
+
+  /**
+   * Returns a specific skeleton utility class when skeleton mode is enabled.
+   *
+   * Возвращает указанный служебный класс скелетона при активном режиме скелетона.
+   * @param type skeleton class key / ключ класса скелетона
+   * @returns classes object / объект классов
+   */
+  getSkeletonClass(type: keyof SkeletonClassesList): ConstrClassObject {
+    return this.callInstance(
+      'skeleton',
+      item => (this.props.isSkeleton ? { [item.classesSkeleton[type]]: true } : {}),
+      {}
+    )
   }
 
   /**

@@ -5,6 +5,9 @@ import {
   isFilled
 } from '@dxtmisha/functional'
 
+import type { ModelInclude } from '../../classes/ModelInclude'
+import type { ChatComposerEditor } from './ChatComposerEditor'
+import type { ChatComposerSegment } from './basicTypes'
 import type { ChatComposerProps } from './props'
 import type { ChatComposerEmits } from './types'
 
@@ -22,10 +25,14 @@ export class ChatComposerValue extends DesignLifecycleAbstract {
    *
    * Конструктор.
    * @param props component properties / свойства компонента
+   * @param editor inline editor controller getter / геттер контроллера строчного редактора
+   * @param model model synchronizer getter / геттер синхронизации модели
    * @param emits emit dispatcher / диспетчер событий
    */
   constructor(
     protected readonly props: Readonly<ChatComposerProps>,
+    protected readonly editor: () => ChatComposerEditor | undefined,
+    protected readonly model: () => ModelInclude<string>,
     protected readonly emits?: ConstrEmit<ChatComposerEmits>
   ) {
     super()
@@ -43,6 +50,34 @@ export class ChatComposerValue extends DesignLifecycleAbstract {
   }
 
   /**
+   * Returns ordered segments of text and inline quotes.
+   *
+   * Возвращает упорядоченные сегменты текста и строчных цитат.
+   * @returns ordered segments / упорядоченные сегменты
+   */
+  getSegments(): ChatComposerSegment[] {
+    const editor = this.editor()
+
+    if (editor) {
+      return editor.getSegments()
+    }
+
+    const segments: ChatComposerSegment[] = []
+
+    for (const quote of this.props.quotes ?? []) {
+      segments.push({ type: 'quote', quote })
+    }
+
+    const currentText = this.getValue()
+
+    if (currentText.length > 0) {
+      segments.push({ type: 'text', text: currentText })
+    }
+
+    return segments
+  }
+
+  /**
    * Returns current text value, preferring controlled modelValue when passed.
    *
    * Возвращает текущее текстовое значение с приоритетом управляемого modelValue.
@@ -57,14 +92,14 @@ export class ChatComposerValue extends DesignLifecycleAbstract {
   }
 
   /**
-   * Updates the text value and emits update:modelValue.
+   * Updates the text value and emits model update events via ModelInclude.
    *
-   * Обновляет текстовое значение и отправляет событие update:modelValue.
+   * Обновляет текстовое значение и отправляет события обновления модели через ModelInclude.
    * @param nextValue next text / новый текст
    */
   setValue(nextValue: string): void {
     this.value.value = nextValue
-    this.emits?.('update:modelValue', nextValue)
+    this.model().emit(nextValue)
   }
 
   /**
@@ -163,13 +198,18 @@ export class ChatComposerValue extends DesignLifecycleAbstract {
     }
 
     const text = this.getValue().trim()
-    const quotes = [...(this.props.quotes ?? [])]
+    const segments = this.getSegments()
+    const orderedQuotes = segments
+      .filter((segment): segment is Extract<ChatComposerSegment, { type: 'quote' }> => segment.type === 'quote')
+      .map(segment => segment.quote)
+    const quotes = orderedQuotes.length > 0 ? orderedQuotes : [...(this.props.quotes ?? [])]
     const attachments = [...(this.props.attachments ?? [])]
 
     this.emits?.('submit', {
       text,
       quotes,
-      attachments
+      attachments,
+      segments
     })
 
     if (this.props.clearOnSubmit !== false) {

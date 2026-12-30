@@ -52,7 +52,10 @@ const runExpose = (action: 'prev' | 'next' | 'last' | 'reset') => {
           <D1Steps v-model="freeStep" clickable :items="checkoutSteps" @change="recordChange"/>
         </DemoBox>
         <DemoBox>
-          <DemoValue label="clickable + linear (cannot skip ahead)" :value="String(linearStep)"/>
+          <DemoFlex align="center" justify="between" style="margin-bottom: 8px">
+            <DemoValue label="clickable + linear (cannot skip ahead)" :value="String(linearStep)"/>
+            <D1Button v-if="linearStep < 2" label="Reset to 2" size="sm" outline @click="linearStep = 2"/>
+          </DemoFlex>
           <D1Steps v-model="linearStep" clickable linear :items="checkoutSteps" @change="recordChange"/>
         </DemoBox>
         <DemoValue label="Event log" :value="eventLog.length ? eventLog.join(' | ') : 'Click a step above'"/>
@@ -73,7 +76,7 @@ const runExpose = (action: 'prev' | 'next' | 'last' | 'reset') => {
               ]"
             />
           </DemoBox>
-          <DemoBox style="flex: 1 1 320px">
+          <DemoBox style="flex: 1 1 420px">
             <DemoValue label="labelPlacement=vertical + dot" value=""/>
             <D1Steps
               dot
@@ -117,19 +120,20 @@ const runExpose = (action: 'prev' | 'next' | 'last' | 'reset') => {
           </DemoFlex>
         </DemoBox>
         <DemoFlex>
-          <DemoBox style="flex: 1 1 280px">
+          <DemoBox style="flex: 1 1 420px">
             <DemoValue label="disabled" value=""/>
             <D1Steps disabled clickable :value="1" :items="checkoutSteps.slice(0, 3)"/>
           </DemoBox>
-          <DemoBox style="flex: 1 1 280px">
+          <DemoBox style="flex: 1 1 420px">
             <DemoValue label="readonly" value=""/>
             <D1Steps readonly clickable :value="1" :items="checkoutSteps.slice(0, 3)"/>
           </DemoBox>
         </DemoFlex>
         <DemoFlex>
-          <DemoBox dir="rtl" style="flex: 1 1 300px">
+          <DemoBox style="flex: 1 1 420px">
             <DemoValue label="RTL direction" value=""/>
             <D1Steps
+              dir="rtl"
               :value="1"
               :items="[
                 { label: 'السلة' },
@@ -138,7 +142,7 @@ const runExpose = (action: 'prev' | 'next' | 'last' | 'reset') => {
               ]"
             />
           </DemoBox>
-          <DemoBox style="flex: 1 1 300px">
+          <DemoBox style="flex: 1 1 420px">
             <DemoValue label="Skeleton active" value=""/>
             <D1Skeleton :active="true">
               <D1Steps is-skeleton :items="checkoutSteps.slice(0, 3)"/>

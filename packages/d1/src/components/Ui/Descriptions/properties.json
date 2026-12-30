@@ -3,7 +3,7 @@
   "color": "{sys.palette.onSurface}",
   "color-opacity": "{sys.opacity.surface.high}",
   "#header": {
-    "margin-block-end": "{sys.spacing.sm}",
+    "margin-block-end": "{sys.spacing.xs}",
     "gap": "{sys.spacing.xs}"
   },
   "#label": {
@@ -18,24 +18,30 @@
     "row-gap": "{sys.spacing.xs}"
   },
   "#item": {
-    "gap": "{sys.spacing.xs}",
-    "padding-block": "{sys.spacing.xs}"
+    "gap": "{sys.spacing.xs}"
   },
   "#term": {
     "color-opacity": "{sys.opacity.surface.medium}"
+  },
+  "#detail": {
+    "gap": "{sys.spacing.x}"
   },
   "#value": {
     "color-opacity": "{sys.opacity.surface.high}"
   },
   "#leader": {
-    "border-bottom-style": "dotted",
-    "border-bottom-width": "{sys.spacing.outline}",
+    "margin-block-end": "{ref.spacing.2px}",
+    "border-block-end-style": "dotted",
+    "border-block-end-width": "{sys.spacing.outline}",
     "border-color": "{sys.palette.outline}",
     "border-opacity": "{sys.opacity.border}"
   },
   "#copy": {
-    "width": "{ref.spacing.7}",
-    "height": "{ref.spacing.7}",
+    "width": "{ref.spacing.6}",
+    "height": "{ref.spacing.6}",
+    "margin-block": "calc(0px - {ref.spacing.2px})",
+    "=?icon-width": "{ref.spacing.4}",
+    "=?image-font-size": "{ref.spacing.4}",
     "border-radius": "{sys.rounded.sm}",
     "color": "{sys.palette.onSurface}",
     "color-opacity": "{sys.opacity.surface.medium}",
@@ -58,8 +64,20 @@
       "color-opacity": "{sys.opacity.primary.high}"
     }
   },
+  "~layout": {
+    "horizontal": {},
+    "vertical": {
+      "#list": {
+        "row-gap": "{sys.spacing.sm}"
+      },
+      "#item": {
+        "gap": "{ref.spacing.2px}"
+      }
+    },
+    "_default": "horizontal"
+  },
   "~bordered": {
-    "#list": {
+    "&.??--bordered .??__list": {
       "column-gap": "0",
       "row-gap": "0",
       "background-color": "{sys.palette.surface}",
@@ -70,20 +88,28 @@
       "border-radius": "{sys.rounded.lg}"
     },
     "#item": {
-      "padding-inline": "{sys.spacing.md}",
-      "padding-block": "{sys.spacing.sm}",
-      "border-bottom-style": "solid",
-      "border-bottom-width": "{sys.spacing.outline}",
+      "padding-inline": "{sys.spacing.sm}",
+      "padding-block": "{sys.spacing.xs}",
+      "margin-block-end": "calc(0px - {sys.spacing.outline})",
+      "margin-inline-end": "calc(0px - {sys.spacing.outline})",
+      "border-block-end-style": "solid",
+      "border-block-end-width": "{sys.spacing.outline}",
+      "border-inline-end-style": "solid",
+      "border-inline-end-width": "{sys.spacing.outline}",
       "border-color": "{sys.palette.outline}",
-      "border-opacity": "{sys.opacity.border}",
-      "&:last-child": {
-        "border-bottom-width": "0"
-      }
+      "border-opacity": "{sys.opacity.border}"
     }
   },
   "~striped": {
+    "&.??--striped .??__list": {
+      "row-gap": "0"
+    },
+    "&:not(.??--bordered) .??__item": {
+      "padding-inline": "{sys.spacing.xs}",
+      "padding-block": "{sys.spacing.x}"
+    },
     "#item": {
-      "&:nth-child(even)": {
+      "&.??--even": {
         "background-color": "{sys.palette.onSurface}",
         "background-opacity": "{sys.opacity.overlay}"
       }
@@ -92,7 +118,17 @@
   "~size": {
     "sm": {
       "link|font": "{font.bodySmall}",
-      "#item": {
+      "&:not(.??--bordered):not(.??--striped) .??__list": {
+        "row-gap": "{sys.spacing.x}"
+      },
+      "&:not(.??--bordered):not(.??--striped).??--layout--vertical .??__list": {
+        "row-gap": "{sys.spacing.xs}"
+      },
+      "#copy": {
+        "margin-block": "calc(0px - {sys.spacing.x})"
+      },
+      "&.??--bordered .??__item": {
+        "padding-inline": "{sys.spacing.xs}",
         "padding-block": "{sys.spacing.x}"
       }
     },
@@ -101,19 +137,32 @@
     },
     "lg": {
       "link|font": "{font.bodyLarge}",
-      "#item": {
+      "&:not(.??--bordered):not(.??--striped) .??__list": {
+        "row-gap": "{sys.spacing.sm}"
+      },
+      "&:not(.??--bordered):not(.??--striped).??--layout--vertical .??__list": {
+        "row-gap": "{sys.spacing.md}"
+      },
+      "#copy": {
+        "margin-block": "0"
+      },
+      "&.??--bordered .??__item": {
+        "padding-inline": "{sys.spacing.md}",
         "padding-block": "{sys.spacing.sm}"
       }
     },
     "_default": "md"
   },
   "~compact": {
-    "&.??--compact .??__item": {
-      "padding-block": "{sys.spacing.x}"
+    "&.??--compact:not(.??--bordered):not(.??--striped) .??__list": {
+      "row-gap": "{sys.spacing.x}"
     },
-    "&.??--bordered .??__item": {
-      "padding-inline": "{sys.spacing.sm}",
-      "padding-block": "{sys.spacing.xs}"
+    "&.??--compact:not(.??--bordered):not(.??--striped).??--layout--vertical .??__list": {
+      "row-gap": "{sys.spacing.xs}"
+    },
+    "&.??--compact.??--bordered .??__item": {
+      "padding-inline": "{sys.spacing.xs}",
+      "padding-block": "{sys.spacing.x}"
     }
   },
   "container-max|sm": {
@@ -122,6 +171,13 @@
     },
     "#item": {
       "grid-column": "span 1"
+    },
+    "&.??--striped .??__item.??--even": {
+      "background-color": "transparent"
+    },
+    "&.??--striped .??__item:nth-child(even)": {
+      "background-color": "{sys.palette.onSurface}",
+      "background-opacity": "{sys.opacity.overlay}"
     }
   },
   "@@palette": "{palette}"

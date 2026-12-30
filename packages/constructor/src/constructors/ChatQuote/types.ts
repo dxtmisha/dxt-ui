@@ -1,6 +1,5 @@
 import type { ConstrClass, ConstrExpose } from '@dxtmisha/functional'
 
-import type { ButtonComponentInclude } from '../Button'
 import type { IconComponentInclude } from '../Icon'
 
 import type { ChatQuoteItem, ChatQuoteSlotData } from './basicTypes'
@@ -10,7 +9,7 @@ import type { ChatQuoteItem, ChatQuoteSlotData } from './basicTypes'
  *
  * Интерфейс для описания, какие компоненты надо подключить для работы.
  */
-export type ChatQuoteComponents = ButtonComponentInclude & IconComponentInclude
+export type ChatQuoteComponents = IconComponentInclude
 
 /**
  * Type describing available events.

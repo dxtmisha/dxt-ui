@@ -228,4 +228,46 @@ describe('ChatMessage (unit & integration)', () => {
     exposedApi?.clearSelection()
     expect(selection?.toString()).toBe('External')
   })
+
+  it('applies layout-aware skeleton classes across avatar, meta, bubble, content, and footer and clears them when disabled', async () => {
+    const { host, props } = mountChatMessage({
+      id: 'm-sk',
+      role: 'assistant',
+      layout: 'bubbles',
+      avatar: { label: 'AI' },
+      authorName: 'Gemini Neon',
+      authorBadge: 'AI',
+      content: 'Loading message skeleton placeholder...',
+      time: '24m ago',
+      status: 'read',
+      copyable: true,
+      quotes: [{ id: 'q1', author: 'User', text: 'Quoted text' }],
+      attachments: [{ id: 'a1', name: 'report.pdf', status: 'uploaded' }],
+      isSkeleton: true
+    })
+
+    expect(host.querySelector('.d1-chatMessage__avatar')?.classList.contains('d1-skeleton__background')).toBe(true)
+    expect(host.querySelector('.d1-chatMessage__author')?.classList.contains('d1-skeleton__text')).toBe(true)
+    expect(host.querySelector('.d1-chatMessage__badge')?.classList.contains('d1-skeleton__background')).toBe(true)
+    expect(host.querySelector('.d1-chatMessage__bubble')?.classList.contains('d1-skeleton__background')).toBe(true)
+    expect(host.querySelector('.d1-chatMessage__content')?.classList.contains('d1-skeleton__textVariant')).toBe(false)
+    expect(host.querySelector('.d1-chatMessage__time')?.classList.contains('d1-skeleton__textVariant')).toBe(true)
+    expect(host.querySelector('.d1-chatMessage__deliveryStatus')?.classList.contains('d1-skeleton__textVariant')).toBe(true)
+    expect(host.querySelector('[data-chat-action="copy"]')?.classList.contains('d1-skeleton__background')).toBe(true)
+
+    props.layout = 'feed'
+    await nextTick()
+
+    expect(host.querySelector('.d1-chatMessage__bubble')?.classList.contains('d1-skeleton__background')).toBe(false)
+    expect(host.querySelector('.d1-chatMessage__content')?.classList.contains('d1-skeleton__textVariant')).toBe(true)
+    expect(host.querySelector('.d1-chatMessage__quotes > div')?.classList.contains('d1-skeleton__background')).toBe(true)
+    expect(host.querySelector('.d1-chatMessage__attachment')?.classList.contains('d1-skeleton__background')).toBe(true)
+
+    props.isSkeleton = false
+    await nextTick()
+
+    expect(host.querySelector('.d1-skeleton__background')).toBeNull()
+    expect(host.querySelector('.d1-skeleton__text')).toBeNull()
+    expect(host.querySelector('.d1-skeleton__textVariant')).toBeNull()
+  })
 })

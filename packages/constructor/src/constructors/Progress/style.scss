@@ -272,7 +272,9 @@
       @include ui.initByCustom('width', ui.v('??width-static', var(--sys-line-height)), true);
 
       position: relative;
+      @include ui.inset(auto);
       margin: 0;
+      max-width: none;
       max-height: none;
     }
   }

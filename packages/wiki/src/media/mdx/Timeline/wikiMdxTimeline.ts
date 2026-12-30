@@ -6,6 +6,8 @@ import timelineAlignmentsEn from './alignments.en.mdx'
 import timelineAlignmentsRu from './alignments.ru.mdx'
 import timelinePendingAndReverseEn from './pendingAndReverse.en.mdx'
 import timelinePendingAndReverseRu from './pendingAndReverse.ru.mdx'
+import timelineSlotEn from './slot.en.mdx'
+import timelineSlotRu from './slot.ru.mdx'
 
 /**
  * MDX files for Timeline component
@@ -26,6 +28,10 @@ export const wikiMdxTimeline: StorybookComponentsMdxItem = {
     pendingAndReverse: {
       en: timelinePendingAndReverseEn,
       ru: timelinePendingAndReverseRu
+    },
+    slot: {
+      en: timelineSlotEn,
+      ru: timelineSlotRu
     }
   }
 }

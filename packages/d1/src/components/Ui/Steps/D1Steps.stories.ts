@@ -97,8 +97,8 @@ export const StepsClickable: Story = {
     const buttons = canvas.getByTestId('steps-linear').querySelectorAll('button')
     await expect(buttons[3]).toBeDisabled()
     await userEvent.click(buttons[0])
-    await waitFor(() => {
-      expect(canvas.getByTestId('steps-output')).toHaveTextContent('Step 0')
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('steps-output')).toHaveTextContent('Step 0')
     })
   }
 }
@@ -174,8 +174,8 @@ export const StepsTestStates: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByTestId('steps-next'))
-    await waitFor(() => {
-      expect(canvas.getByTestId('steps-expose-output')).toHaveTextContent('1')
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('steps-expose-output')).toHaveTextContent('1')
     })
     await expect(canvas.getByTestId('steps-disabled')).toHaveClass('d1-steps--disabled')
     await expect(canvas.getByTestId('steps-readonly')).toHaveClass('d1-steps--readonly')

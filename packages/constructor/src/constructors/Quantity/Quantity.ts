@@ -177,8 +177,7 @@ export class Quantity extends DesignLogicAbstract<
     return {
       [this.naming.getStatusClass('active')]: state.isActive(),
       [this.naming.getStatusClass('collapsed')]: state.isCollapsed(),
-      [this.naming.getStatusClass('remove')]: state.isAtRemoveThreshold(),
-      ...this.callInstance('skeleton', item => item.classes, {})
+      [this.naming.getStatusClass('remove')]: state.isAtRemoveThreshold()
     }
   }
 
@@ -210,6 +209,16 @@ export class Quantity extends DesignLogicAbstract<
       remove: () => state.remove(),
       setValue: (value: number) => state.setValue(value)
     }
+  }
+
+  /**
+   * Computed skeleton classes for the central value element.
+   *
+   * Вычисляемые классы скелетона для центрального элемента значения.
+   * @returns classes object / объект классов
+   */
+  get valueClasses(): ConstrClassObject {
+    return this.callInstance('skeleton', item => item.classes, {})
   }
 
   /**

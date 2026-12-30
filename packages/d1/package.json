@@ -917,6 +917,10 @@
     "./D1Chat": {
       "types": "./dist/library/D1Chat.d.ts",
       "default": "./dist/library/D1Chat.js"
+    },
+    "./D1Video": {
+      "types": "./dist/library/D1Video.d.ts",
+      "default": "./dist/library/D1Video.js"
     }
   },
   "buildOptions": {
@@ -934,6 +938,7 @@
     "@dxtmisha/functional-basic": ">=2.6.0",
     "@dxtmisha/media": ">=1.2.0",
     "@dxtmisha/styles": ">=1.2.0",
+    "@dxtmisha/video": ">=0.1.0",
     "vue": ">=3.5.47"
   },
   "devDependencies": {},

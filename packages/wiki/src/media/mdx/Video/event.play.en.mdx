@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `play`
+
+Fired when playback starts or resumes.
+
+**Parameters:**
+
+- `payload: { currentTime: number }` — current playback offset in seconds.
+
+<Source code={`<Video :src="url" @play="onPlay" />`} language="html"/>

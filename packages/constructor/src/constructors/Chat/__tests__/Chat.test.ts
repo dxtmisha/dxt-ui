@@ -160,4 +160,80 @@ describe('Chat (unit & integration)', () => {
     expect(host.querySelector('.d1-chat__dropOverlay')).toBeNull()
     expect(onAttach).not.toHaveBeenCalled()
   })
+
+  it('scrolls to the bottom immediately on mount when autoScroll is enabled and preserves top when disabled', async () => {
+    const originalResizeObserver = globalThis.ResizeObserver
+    let observerCallback: ResizeObserverCallback | undefined
+    const disconnectMock = vi.fn()
+    const observeMock = vi.fn()
+
+    class MockResizeObserver {
+      constructor(callback: ResizeObserverCallback) {
+        observerCallback = callback
+      }
+
+      observe = observeMock
+      unobserve = vi.fn()
+      disconnect = disconnectMock
+    }
+
+    globalThis.ResizeObserver = MockResizeObserver as unknown as typeof ResizeObserver
+
+    try {
+      const { host, exposedApi } = mountChat({
+        autoScroll: true,
+        messages: [
+          { id: 'm1', role: 'user', content: 'First message' },
+          { id: 'm2', role: 'assistant', content: 'Latest message' }
+        ]
+      })
+
+      const body = host.querySelector<HTMLDivElement>('.d1-chat__body')
+      expect(body).not.toBeNull()
+
+      if (body) {
+        Object.defineProperty(body, 'scrollHeight', { value: 900, configurable: true })
+        Object.defineProperty(body, 'clientHeight', { value: 300, configurable: true })
+
+        await vi.advanceTimersToNextFrame()
+        expect(body.scrollTop).toBe(900)
+        expect(exposedApi?.isAtBottom()).toBe(true)
+
+        Object.defineProperty(body, 'scrollHeight', { value: 1050, configurable: true })
+        observerCallback?.([], {} as ResizeObserver)
+        expect(body.scrollTop).toBe(1050)
+
+        body.scrollTop = 100
+        body.dispatchEvent(new Event('scroll'))
+        expect(exposedApi?.isAtBottom()).toBe(false)
+
+        Object.defineProperty(body, 'scrollHeight', { value: 1200, configurable: true })
+        observerCallback?.([], {} as ResizeObserver)
+        expect(body.scrollTop).toBe(100)
+      }
+
+      const { host: disabledHost, exposedApi: disabledApi } = mountChat({
+        autoScroll: false,
+        messages: [
+          { id: 'm1', role: 'user', content: 'First message' },
+          { id: 'm2', role: 'assistant', content: 'Latest message' }
+        ]
+      })
+
+      const disabledBody = disabledHost.querySelector<HTMLDivElement>('.d1-chat__body')
+      if (disabledBody) {
+        Object.defineProperty(disabledBody, 'scrollHeight', { value: 800, configurable: true })
+        Object.defineProperty(disabledBody, 'clientHeight', { value: 300, configurable: true })
+        disabledBody.scrollTop = 0
+        disabledBody.dispatchEvent(new Event('scroll'))
+
+        expect(disabledBody.scrollTop).toBe(0)
+        expect(disabledApi?.isAtBottom()).toBe(false)
+      }
+
+      expect(observeMock).toHaveBeenCalled()
+    } finally {
+      globalThis.ResizeObserver = originalResizeObserver
+    }
+  })
 })

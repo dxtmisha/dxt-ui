@@ -18,7 +18,8 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     max-width: 100%;
-    padding: 3px;
+    // Intentional exception: structural clearance preventing :focus-visible outline clipping inside overflow-x: auto
+    padding: 5px;
   }
 
   &--wrap {
@@ -31,6 +32,7 @@
 
   &__item {
     @include ui.flexCenter;
+    @include ui.textSelectNone;
     position: relative;
     box-sizing: border-box;
     padding: 0;
@@ -42,6 +44,16 @@
     overflow: hidden;
     flex-shrink: 0;
 
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-sizing: border-box;
+      pointer-events: none;
+      z-index: 4;
+    }
+
     &:focus-visible {
       @include ui.forcedColorsFocus;
     }
@@ -49,6 +61,12 @@
     @include ui.disabled {
       cursor: not-allowed;
       @include ui.forcedColorsDisabled;
+    }
+  }
+
+  @include ui.readonly {
+    @include ui.subclass('item') {
+      cursor: default;
     }
   }
 
@@ -106,6 +124,7 @@
       inset-block-start: 50%;
       inset-inline-start: -20%;
       width: 140%;
+      // Intentional exception: structural diagonal out-of-stock strike-through line geometry
       height: 1.5px;
       transform: translateY(-50%) rotate(-38deg);
       background-color: currentColor;
@@ -134,8 +153,11 @@
 
     @include ui.mediaPrefersReducedMotion {
       @include ui.subclass('item') {
-        transition-duration: 0s;
-        transition-property: none;
+        &,
+        &::after {
+          transition-duration: 0s;
+          transition-property: none;
+        }
       }
     }
   }

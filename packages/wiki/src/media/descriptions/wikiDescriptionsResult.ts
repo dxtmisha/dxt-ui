@@ -157,11 +157,13 @@ await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).t
     `,
     events: `
 <StorybookDescriptions componentName={'Event'} type={'actions'}/>
+<StorybookDescriptions componentName={'Image'} type={'event.load'}/>
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
 <StorybookDescriptions componentName={'Slot'} type={'label'}/>
 <StorybookDescriptions componentName={'Slot'} type={'description'}/>
+<StorybookDescriptions componentName={'Result'} type={'slot'}/>
     `
   },
   ai: {

@@ -4,6 +4,7 @@ import type { IconPropsBasic } from '../Icon'
 import type { SkeletonPropsInclude } from '../Skeleton'
 
 import type { AriaLabelPropsInclude } from '../../types/ariaTypes'
+import type { TextLoadingPropsInclude } from '../../types/textTypes'
 import type { TimelineItem } from './basicTypes'
 
 /** Timeline design token properties / Свойства дизайн-токенов Timeline */
@@ -20,6 +21,7 @@ export type TimelinePropsBasic<
   Icon extends IconPropsBasic = IconPropsBasic
 > = AriaLabelPropsInclude
   & SkeletonPropsInclude
+  & TextLoadingPropsInclude
   & {
     /** Timeline entries list / Список событий таймлайна */
     items?: readonly TimelineItem[]

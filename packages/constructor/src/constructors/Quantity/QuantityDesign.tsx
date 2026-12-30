@@ -260,6 +260,9 @@ export class QuantityDesign<
       this.props.editable ? 'label' : 'span',
       mergeProps(
         this.getKeyClass('value'),
+        {
+          class: this.item.valueClasses
+        },
         this.props.editable ? {} : this.item.ariaValue
       ),
       children

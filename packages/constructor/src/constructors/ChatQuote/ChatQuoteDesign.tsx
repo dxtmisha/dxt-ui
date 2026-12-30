@@ -140,9 +140,9 @@ export class ChatQuoteDesign<
   }
 
   /**
-   * Renders the remove button via ButtonInclude or a native button fallback.
+   * Renders the compact remove button with an icon (or '×' fallback).
    *
-   * Рендерит кнопку удаления через ButtonInclude или запасную нативную кнопку.
+   * Рендерит компактную кнопку удаления с иконкой (или запасным символом '×').
    * @returns remove button VNodes / VNode кнопки удаления
    */
   readonly renderRemove = (): VNode[] => {
@@ -150,24 +150,19 @@ export class ChatQuoteDesign<
       return []
     }
 
-    const buttonNodes = this.item.callInstance('button', item => item.render(), [])
-
-    if (buttonNodes.length > 0) {
-      return buttonNodes
-    }
+    const iconNodes = this.item.callInstanceArray('iconRemove', item => item.renderIcon())
 
     return [
       h(
         'button',
-        {
-          'key': 'remove',
-          'type': 'button',
-          'class': this.classes?.value.remove,
-          'disabled': this.props.disabled || undefined,
-          'aria-label': this.item.i('text').removeQuote,
-          'onClick': this.item.i('event').onRemove
-        },
-        '×'
+        mergeProps(
+          this.item.getRemoveBinds(),
+          {
+            key: 'remove',
+            class: this.classes?.value.remove
+          }
+        ),
+        iconNodes.length > 0 ? iconNodes : ['×']
       )
     ]
   }

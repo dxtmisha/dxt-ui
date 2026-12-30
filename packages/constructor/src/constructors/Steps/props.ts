@@ -6,7 +6,11 @@ import type { SkeletonPropsInclude } from '../Skeleton'
 import type { AriaLabelPropsInclude } from '../../types/ariaTypes'
 import type { EnabledProps } from '../../types/enabledTypes'
 import type { ModelProps } from '../../types/modelTypes'
-import type { TextNavigationPropsInclude } from '../../types/textTypes'
+import type {
+  TextCompletedPropsInclude,
+  TextErrorPropsInclude,
+  TextNavigationPropsInclude
+} from '../../types/textTypes'
 import type { StepsItem, StepsStatus } from './basicTypes'
 
 /** Steps design token properties / Свойства дизайн-токенов Steps */
@@ -28,6 +32,8 @@ export type StepsPropsBasic<
   & EnabledProps
   & ModelProps<number, number>
   & SkeletonPropsInclude
+  & TextCompletedPropsInclude
+  & TextErrorPropsInclude
   & TextNavigationPropsInclude
   & {
     /** Current zero-based active step index / Текущий индекс активного шага (с нуля) */

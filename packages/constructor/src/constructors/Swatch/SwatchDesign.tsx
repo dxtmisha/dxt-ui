@@ -90,7 +90,10 @@ export class SwatchDesign<
       h('div', this.getKeyClass('header'), [
         ...labelNodes,
         ...(hasSelectedLabel
-          ? [h('span', this.getKeyClass('selectedLabel'), selectedLabel)]
+          ? [h('span', {
+              key: 'selectedLabel',
+              class: [this.classes?.value.selectedLabel, this.item.getSkeletonClass('classTextVariant')]
+            }, selectedLabel)]
           : [])
       ])
     ]
@@ -108,7 +111,8 @@ export class SwatchDesign<
     const slotData = this.item.getSlotData(entry, index)
     const buttonClasses = [
       this.classes?.value.item,
-      this.item.getItemClasses(entry)
+      this.item.getItemClasses(entry),
+      this.item.getSkeletonClass('classBackground')
     ]
     const buttonProps = mergeProps(
       {
@@ -155,22 +159,26 @@ export class SwatchDesign<
       }
 
       if (slotData.selected && isFilled(this.props.iconCheck)) {
-        swatchChildren.push(
-          h(
-            'span',
-            {
-              class: this.classes?.value.check,
-              ...AriaStaticInclude.hidden()
-            },
-            this.components?.render(
-              'icon',
-              mergeProps(
-                this.props.iconAttrs ?? {},
-                getBind(this.props.iconCheck, 'icon')
-              )
-            ) ?? []
+        const checkNodes = this.components?.render(
+          'icon',
+          mergeProps(
+            this.props.iconAttrs ?? {},
+            getBind(this.props.iconCheck, 'icon')
           )
-        )
+        ) ?? []
+
+        if (checkNodes.length > 0) {
+          swatchChildren.push(
+            h(
+              'span',
+              {
+                class: this.classes?.value.check,
+                ...AriaStaticInclude.hidden()
+              },
+              checkNodes
+            )
+          )
+        }
       }
 
       innerChildren.push(

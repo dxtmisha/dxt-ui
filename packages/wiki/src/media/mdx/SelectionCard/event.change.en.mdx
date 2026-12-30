@@ -1,0 +1,23 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Event fires when the card selection state changes via user interaction or programmatic toggle.
+
+**Parameters:**
+- `selected: boolean` — updated selection state of the card
+- `data: SelectionCardEventData` — payload object containing `{ selected, value, valueVariant }`
+
+<Source
+    code={`
+<template>
+  <SelectionCard
+    v-model:selected="deliveryMethod"
+    value-variant="courier"
+    label="Courier delivery"
+    @change="(selected, data) => console.log(selected, data)"
+  />
+</template>
+  `}
+    language="html"
+/>

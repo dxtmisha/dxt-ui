@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `pause`
+
+Fired when playback is paused.
+
+**Parameters:**
+
+- `payload: { currentTime: number }` — current playback offset in seconds.
+
+<Source code={`<Video :src="url" @pause="onPause" />`} language="html"/>

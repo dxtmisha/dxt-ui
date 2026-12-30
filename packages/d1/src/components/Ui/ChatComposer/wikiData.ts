@@ -24,6 +24,8 @@ const propsNames: StorybookProps = [
   { name: 'maxlength', type: 'number' },
   { name: 'modelValue', type: 'string' },
   { name: 'multiple', type: 'boolean' },
+  { name: 'onUpdate:modelValue', type: 'ModelUpdateHandler<string>' },
+  { name: 'onUpdate:value', type: 'ModelUpdateHandler<string>' },
   { name: 'palette', type: 'string', option: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black'] },
   { name: 'placeholder', type: 'string' },
   { name: 'quoteInline', type: 'boolean' },
@@ -69,7 +71,8 @@ const eventsNames: StorybookSlots = [
   { name: 'retryAttachment', description: `Emitted when retrying a failed attachment / Вызывается при повторе загрузки вложения`, properties: [{ name: 'item', type: 'ChatAttachmentItem' }, { name: 'index', type: 'number' }] },
   { name: 'stop', description: `Emitted when stopping active AI generation / Вызывается при остановке генерации` },
   { name: 'submit', description: `Emitted when submitting the message / Вызывается при отправке сообщения`, properties: [{ name: 'data', type: 'ChatComposerSubmitData' }] },
-  { name: 'update:modelValue', description: `Updates v-model text value / Обновляет текстовое значение v-model`, properties: [{ name: 'value', type: 'string' }] }
+  { name: 'update:modelValue', description: `Update model value event/ Событие обновления значения модели`, properties: [{ name: 'value', type: 'string' }] },
+  { name: 'update:value', description: `Update value event/ Событие обновления значения`, properties: [{ name: 'value', type: 'string' }] }
   // :eventsList [!] System label / Системная метка
 ]
 

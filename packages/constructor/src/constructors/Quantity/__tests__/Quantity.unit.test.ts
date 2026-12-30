@@ -52,18 +52,30 @@ describe('Quantity (Unit)', () => {
     expect(instance.hasInstance('skeleton')).toBe(false)
     expect(instance.hasInstance('formattedNumber')).toBe(false)
 
-    // Evaluating classes without isSkeleton must not instantiate skeleton
+    // Evaluating classes and valueClasses without isSkeleton must not instantiate skeleton
     expect(instance.classes['d1-quantity--active']).toBe(true)
+    expect(instance.valueClasses).toEqual({})
     expect(instance.hasInstance('skeleton')).toBe(false)
 
     // Calling callInstance on formattedNumber while editable=true must skip creation
     expect(instance.callInstance('formattedNumber', item => item.render(), [])).toEqual([])
     expect(instance.hasInstance('formattedNumber')).toBe(false)
 
-    // Enabling skeleton instantiates it on demand
+    // Enabling skeleton instantiates it on demand for the value display only (not root classes)
     props.isSkeleton = true
-    expect(instance.classes).toBeDefined()
+    expect(instance.classes['d1-skeleton__background']).toBeUndefined()
+    expect(instance.valueClasses['d1-skeleton__background']).toBe(true)
     expect(instance.hasInstance('skeleton')).toBe(true)
+    expect(instance.getButtonAddBinds().isSkeleton).toBe(true)
+    expect(instance.getButtonDecrementBinds().isSkeleton).toBe(true)
+    expect(instance.getButtonIncrementBinds().isSkeleton).toBe(true)
+
+    // Disabling skeleton after instantiation clears valueClasses and button propagation
+    props.isSkeleton = false
+    expect(instance.valueClasses).toEqual({})
+    expect(instance.getButtonAddBinds().isSkeleton).toBe(false)
+    expect(instance.getButtonDecrementBinds().isSkeleton).toBe(false)
+    expect(instance.getButtonIncrementBinds().isSkeleton).toBe(false)
   })
 
   it('computes ARIA attributes for group, spinbutton input and live value', () => {

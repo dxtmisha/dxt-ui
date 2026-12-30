@@ -32,7 +32,7 @@ export interface TimelineExpose extends ConstrExpose<HTMLOListElement, object> {
  * Тип, описывающий доступные слоты.
  */
 export interface TimelineSlots {
-  /** Default slot appended after the list / Основной слот после списка */
+  /** Default slot appended inside the list after items / Основной слот внутри списка после записей */
   default?(): any
   /** Custom full item slot / Пользовательский слот записи целиком */
   item?(props: TimelineSlotData): any

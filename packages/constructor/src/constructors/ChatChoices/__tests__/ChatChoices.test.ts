@@ -56,6 +56,7 @@ describe('ChatChoices (unit, integration & include)', () => {
     const onSubmit = vi.fn()
     const onCustom = vi.fn()
     const onUpdate = vi.fn()
+    const onUpdateValue = vi.fn()
 
     const { host } = mountChatChoices(
       {
@@ -71,6 +72,7 @@ describe('ChatChoices (unit, integration & include)', () => {
         'select': onSelect,
         'submit': onSubmit,
         'custom': onCustom,
+        'update:value': onUpdateValue,
         'update:modelValue': onUpdate
       }
     )
@@ -81,6 +83,7 @@ describe('ChatChoices (unit, integration & include)', () => {
     optionButtons[1]?.click()
     await nextTick()
 
+    expect(onUpdateValue).toHaveBeenCalledWith('operator')
     expect(onUpdate).toHaveBeenCalledWith('operator')
     expect(onSelect).toHaveBeenCalledTimes(1)
     expect(onSubmit).toHaveBeenCalledWith('operator', [{ value: 'operator', label: 'Talk to operator' }])

@@ -29,6 +29,7 @@ const propsNames: StorybookProps = [
   { name: 'required', type: 'boolean' },
   { name: 'selected', type: 'boolean' },
   { name: 'showThumbLabel', type: 'boolean' },
+  { name: 'size', type: 'string', option: ['xs', 'sm', 'md', 'lg'] },
   { name: 'step', type: 'NumberOrString' },
   { name: 'textMax', type: 'TextValue' },
   { name: 'textMin', type: 'TextValue' },

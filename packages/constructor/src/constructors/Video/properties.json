@@ -1,0 +1,79 @@
+{
+  "aspectRatio": {
+    "_type": "var"
+  },
+  "mediaFit": {
+    "_type": "var"
+  },
+  "autoMinHeight": {
+    "_type": "var"
+  },
+  "controlsGap": {
+    "_type": "var"
+  },
+  "controlsPadding": {
+    "_type": "var"
+  },
+  "overlayPadding": {
+    "_type": "var"
+  },
+  "timelineHeight": {
+    "_type": "var"
+  },
+  "#stage": {},
+  "#player": {},
+  "#embed": {},
+  "#poster": {},
+  "#playOverlay": {},
+  "#playOverlayButton": {},
+  "#loading": {},
+  "#controls": {},
+  "#timeline": {},
+  "#timelineTrack": {},
+  "#timelineBuffered": {},
+  "#timelineProgress": {},
+  "#timelineInput": {},
+  "#controlsBar": {},
+  "#controlsStart": {},
+  "#controlsEnd": {},
+  "#controlButton": {},
+  "#time": {},
+  "#volume": {},
+  "#volumeSlider": {},
+  "#badge": {},
+  "#overlay": {},
+  "#error": {},
+  "#empty": {},
+  "~aspectRatio": {
+    "wide": {
+      "aspectRatio": "16 / 9"
+    },
+    "standard": {
+      "aspectRatio": "4 / 3"
+    },
+    "square": {
+      "aspectRatio": "1 / 1"
+    },
+    "vertical": {
+      "aspectRatio": "9 / 16"
+    },
+    "cinema": {
+      "aspectRatio": "21 / 9"
+    },
+    "auto": {
+      "aspectRatio": "auto"
+    },
+    "_default": "wide"
+  },
+  "~fit": {
+    "~contain": {
+      "mediaFit": "contain"
+    },
+    "~cover": {
+      "mediaFit": "cover"
+    },
+    "_default": "contain"
+  },
+  "~disabled": {},
+  "~readonly": {}
+}

@@ -31,6 +31,7 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-slider--selected': props.selected,
     'd1-slider--disabled': props.disabled,
     'd1-slider--vertical': props.vertical,
+    [`d1-slider--size--${props.size}`]: inArray(propsValues.size, props.size),
     [`d1-palette d1-palette--${props.palette}`]: inArray(propsValues.palette, props.palette)
     // :classes-values [!] System label / Системная метка
   }

@@ -2,6 +2,7 @@ import { type SliderPropsBasic, defaultsSlider } from '@dxtmisha/constructor/Sli
 
 export const propsValues = {
   // :values [!] System label / Системная метка
+  size: ['xs', 'sm', 'md', 'lg'],
   palette: ['white', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'black']
   // :values [!] System label / Системная метка
 }
@@ -11,6 +12,7 @@ type PropsToken = {
   selected?: boolean
   disabled?: boolean
   vertical?: boolean
+  size?: 'xs' | 'sm' | 'md' | 'lg'
   palette?: 'white' | 'red' | 'orange' | 'amber' | 'yellow' | 'lime' | 'green' | 'emerald' | 'teal' | 'cyan' | 'sky' | 'blue' | 'indigo' | 'violet' | 'purple' | 'fuchsia' | 'pink' | 'rose' | 'slate' | 'gray' | 'zinc' | 'neutral' | 'stone' | 'black'
   // :type [!] System label / Системная метка
 }
@@ -27,6 +29,7 @@ export const defaults: Record<never, never> = {
   ...defaultsSlider,
   ...{
     // :default [!] System label / Системная метка
+    size: 'md'
     // :default [!] System label / Системная метка
   }
 }

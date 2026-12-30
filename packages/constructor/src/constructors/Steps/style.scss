@@ -17,9 +17,10 @@
 
   &__item {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     flex: 1 1 0;
     min-width: 0;
+    position: relative;
 
     &:last-child {
       flex: 0 0 auto;
@@ -28,7 +29,7 @@
 
   &__button {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     min-width: 0;
     padding: 0;
     border-width: 0;
@@ -43,7 +44,7 @@
     }
   }
 
-  &--clickable {
+  &--clickable:not(&--readonly) {
     @include ui.subclass('button') {
       cursor: pointer;
 
@@ -89,13 +90,18 @@
     height: 0;
   }
 
-  &--labelPlacement--vertical {
+  &--labelPlacement--vertical:not(&--direction--vertical) {
+    @include ui.subclass('list') {
+      gap: 0;
+    }
+
     @include ui.subclass('item') {
       flex: 1 1 0;
-      align-items: flex-start;
+      flex-direction: column;
+      align-items: center;
 
       &:last-child {
-        flex: 0 0 auto;
+        flex: 1 1 0;
       }
     }
 
@@ -103,10 +109,17 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
+      max-width: 100%;
     }
 
     @include ui.subclass('content') {
       align-items: center;
+    }
+
+    @include ui.subclass('connector') {
+      position: absolute;
+      flex: none;
+      min-width: 0;
     }
   }
 
@@ -114,12 +127,14 @@
     @include ui.subclass('list') {
       flex-direction: column;
       align-items: stretch;
+      gap: 0;
     }
 
     @include ui.subclass('item') {
       flex-direction: column;
       align-items: flex-start;
       flex: 0 0 auto;
+      gap: 0;
       position: relative;
     }
 
@@ -128,6 +143,8 @@
     }
 
     @include ui.subclass('connector') {
+      position: absolute;
+      flex: none;
       width: 0;
       height: auto;
       min-width: 0;
@@ -143,7 +160,7 @@
       }
 
       @include ui.subclass('item') {
-        &.#{ui.n('?steps--active')} {
+        &.#{ui.n('?steps--active')}:not(.#{ui.n('?steps--disabled')}) {
           @include ui.subclass('indicator') {
             @include ui.forcedColorsSelected;
           }
@@ -151,6 +168,10 @@
 
         &.#{ui.n('?steps--disabled')} {
           @include ui.forcedColorsDisabled;
+
+          @include ui.subclass('indicator') {
+            @include ui.forcedColorsDisabled;
+          }
         }
       }
     }

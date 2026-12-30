@@ -4,11 +4,13 @@ import {
   type ConstrItems,
   DesignLogicAbstract,
   isArray,
+  isFilled,
   isString
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
-import { SkeletonInclude } from '../Skeleton'
+import { TextInclude } from '../../classes/TextInclude'
+import { type SkeletonClassesList, SkeletonInclude } from '../Skeleton'
 
 import type { AriaList } from '../../types/ariaTypes'
 import type { TimelineItem, TimelineSlotData, TimelineStatus } from './basicTypes'
@@ -19,6 +21,8 @@ import type { TimelineComponents, TimelineEmits, TimelineSlots } from './types'
 export type TimelineConstructors = {
   /** Skeleton constructor / Конструктор скелетона */
   skeleton: typeof SkeletonInclude
+  /** Text localization constructor / Конструктор локализации текста */
+  text: typeof TextInclude
 }
 
 /**
@@ -41,9 +45,12 @@ export class Timeline extends DesignLogicAbstract<
       canCreate: () => SkeletonInclude.is(this.props),
       parameters: () => [
         this.props,
-        this.naming,
-        ['classBackground']
+        this.naming
       ]
+    },
+    text: {
+      item: TextInclude,
+      parameters: () => [this.props]
     }
   }
 
@@ -77,9 +84,7 @@ export class Timeline extends DesignLogicAbstract<
    * @returns classes object / объект классов
    */
   get classes(): ConstrClassObject {
-    return {
-      ...this.callInstance('skeleton', item => item.classes, {})
-    }
+    return {}
   }
 
   /**
@@ -163,14 +168,29 @@ export class Timeline extends DesignLogicAbstract<
   }
 
   /**
-   * Builds dynamic classes for the trailing pending timeline entry.
+   * Returns ARIA attributes for the pending timeline entry when no visible label or slot is rendered.
    *
-   * Формирует динамические классы для завершающего ожидающего элемента таймлайна.
+   * Возвращает ARIA-атрибуты для ожидающего элемента таймлайна, если не задана видимая подпись или слот.
+   * @returns ARIA attributes map / карта ARIA-атрибутов
+   */
+  getPendingAria(): AriaList {
+    if (this.slots?.pending || isFilled(this.getPendingLabel())) {
+      return {}
+    }
+
+    return AriaStaticInclude.label(this.i('text').loading)
+  }
+
+  /**
+   * Builds dynamic classes for the pending timeline entry.
+   *
+   * Формирует динамические классы для ожидающего элемента таймлайна.
+   * @param isLast whether pending entry is last / является ли ожидающий элемент последним
    * @returns class object / объект классов
    */
-  getPendingClasses(): ConstrClassObject {
+  getPendingClasses(isLast: boolean = true): ConstrClassObject {
     return {
-      [this.naming.getStatusClass('last')]: true
+      [this.naming.getStatusClass('last')]: isLast
     }
   }
 
@@ -182,6 +202,21 @@ export class Timeline extends DesignLogicAbstract<
    */
   getPendingLabel(): string {
     return isString(this.props.pending) ? this.props.pending : ''
+  }
+
+  /**
+   * Returns a specific skeleton utility class when skeleton mode is enabled.
+   *
+   * Возвращает указанный служебный класс скелетона при активном режиме скелетона.
+   * @param type skeleton class key / ключ класса скелетона
+   * @returns classes object / объект классов
+   */
+  getSkeletonClass(type: keyof SkeletonClassesList): ConstrClassObject {
+    return this.callInstance(
+      'skeleton',
+      item => (this.props.isSkeleton ? { [item.classesSkeleton[type]]: true } : {}),
+      {}
+    )
   }
 
   /**

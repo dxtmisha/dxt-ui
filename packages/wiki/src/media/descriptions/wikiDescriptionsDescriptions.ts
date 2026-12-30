@@ -261,6 +261,7 @@ await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).t
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
 <StorybookDescriptions componentName={'Slot'} type={'label'}/>
 <StorybookDescriptions componentName={'Slot'} type={'description'}/>
+<StorybookDescriptions componentName={'Descriptions'} type={'slot'}/>
     `
   },
   ai: {

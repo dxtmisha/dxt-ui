@@ -222,6 +222,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="Timeline" name="component-timeline"/>
         <DemoLink label="TimePicker" name="component-time-picker"/>
         <DemoLink label="Tooltip" name="component-tooltip"/>
+        <DemoLink label="Video" name="component-video"/>
         <DemoLink label="Widget" name="component-widget"/>
         <DemoLink label="WidgetGrid" name="component-widget-grid"/>
         <DemoLink label="Window" name="component-window"/>

@@ -202,6 +202,7 @@ import D1TextareaAutosize from '../../src/components/Ui/TextareaAutosize/D1Texta
 import D1TimePicker from '../../src/components/Ui/TimePicker/D1TimePickerAiWiki.vue'
 import D1Timeline from '../../src/components/Ui/Timeline/D1TimelineAiWiki.vue'
 import D1Tooltip from '../../src/components/Ui/Tooltip/D1TooltipAiWiki.vue'
+import D1Video from '../../src/components/Ui/Video/D1VideoAiWiki.vue'
 import D1Widget from '../../src/components/Ui/Widget/D1WidgetAiWiki.vue'
 import D1WidgetGrid from '../../src/components/Ui/WidgetGrid/D1WidgetGridAiWiki.vue'
 import D1Window from '../../src/components/Ui/Window/D1WindowAiWiki.vue'
@@ -408,6 +409,7 @@ export const aiList: any[] = [
   D1TimePicker,
   D1Timeline,
   D1Tooltip,
+  D1Video,
   D1Widget,
   D1WidgetGrid,
   D1Window

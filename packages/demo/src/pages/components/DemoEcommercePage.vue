@@ -45,6 +45,19 @@ const resetFilters = () => {
   filterOrigin.value = ['vietnam']
 }
 
+const filterRoastLabel = computed(() =>
+  roastSwatches.find(item => item.value === filterRoast.value)?.label ?? String(filterRoast.value ?? ''))
+
+const filterOriginLabel = computed(() => {
+  const values = Array.isArray(filterOrigin.value)
+    ? filterOrigin.value
+    : (filterOrigin.value ? [filterOrigin.value] : [])
+
+  return values
+    .map(value => originSwatches.find(item => item.value === value)?.label ?? String(value))
+    .join(', ')
+})
+
 // 2. Product Detail Preview
 const selectedRoast = ref<SwatchValue>('medium')
 const selectedPack = ref<SwatchValue>('500g')
@@ -54,6 +67,7 @@ const pdpSpecs: DescriptionsItem[] = [
   { label: 'SKU', value: 'DLT-ROAST-500', copyable: true },
   { label: 'Region', value: 'Dalat Highlands, 1500m' },
   { label: 'Process', value: 'Washed Arabica' },
+  { label: 'Weight', value: '500 g' },
   { label: 'Notes', value: 'Dark chocolate, citrus, caramel', span: 2 }
 ]
 
@@ -67,7 +81,7 @@ type CartProduct = {
 }
 
 const cartItems = reactive<CartProduct[]>([
-  { id: 'coffee', label: 'Dalat Highlands Arabica', description: 'Medium roast · 500 g', price: 14.5, quantity: 1 },
+  { id: 'coffee', label: 'Dalat Highlands Arabica', description: 'Medium roast · 500 g', price: 14.4, quantity: 1 },
   { id: 'honey', label: 'Wildflower Raw Honey', description: 'Glass jar · 350 g', price: 9.8, quantity: 2 }
 ])
 
@@ -151,26 +165,24 @@ const trackingEvents: TimelineItem[] = [
         </DemoFlex>
 
         <DemoFlex style="margin-top: 16px">
-          <DemoBox style="flex: 1 1 260px">
-            <D1ProductCard
-              brand="Dalat Roastery"
-              label="Dalat Highlands Arabica"
-              description="Single-origin medium roast beans"
-              stock="In stock"
-              :price-attrs="{ value: 14.5, valueOld: 18, currency: 'USD', language: 'en-US' }"
-              :rating-attrs="{ value: 4.8, count: 142 }"
-            />
-          </DemoBox>
-          <DemoBox style="flex: 1 1 260px">
-            <D1ProductCard
-              brand="Highland Apiary"
-              label="Wildflower Raw Honey"
-              description="Unfiltered organic mountain honey"
-              stock="Low stock"
-              :price-attrs="{ value: 9.8, currency: 'USD', language: 'en-US' }"
-              :rating-attrs="{ value: 4.9, count: 87 }"
-            />
-          </DemoBox>
+          <D1ProductCard
+            style="flex: 1 1 260px"
+            brand="Dalat Roastery"
+            label="Dalat Highlands Arabica"
+            description="Single-origin medium roast beans"
+            stock="In stock"
+            :price-attrs="{ value: 14.4, valueOld: 18, currency: 'USD', language: 'en-US' }"
+            :rating-attrs="{ value: 4.8, count: 142 }"
+          />
+          <D1ProductCard
+            style="flex: 1 1 260px"
+            brand="Highland Apiary"
+            label="Wildflower Raw Honey"
+            description="Unfiltered organic mountain honey"
+            stock="Low stock"
+            :price-attrs="{ value: 9.8, currency: 'USD', language: 'en-US' }"
+            :rating-attrs="{ value: 4.9, count: 87 }"
+          />
         </DemoFlex>
 
         <!-- Filter Drawer (left) -->
@@ -181,7 +193,7 @@ const trackingEvents: TimelineItem[] = [
           bars-label="Catalog Filters"
           bars-description="Refine coffee and pantry items"
         >
-          <div class="d1-padding--md" style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 20px">
             <D1Swatch
               v-model="filterRoast"
               label="Roast level"
@@ -199,8 +211,8 @@ const trackingEvents: TimelineItem[] = [
               dotted
               compact
               :items="[
-                { label: 'Roast', value: String(filterRoast) },
-                { label: 'Origins', value: Array.isArray(filterOrigin) ? filterOrigin.join(', ') : String(filterOrigin) }
+                { label: 'Roast', value: filterRoastLabel },
+                { label: 'Origins', value: filterOriginLabel || 'Any' }
               ]"
             />
           </div>
@@ -218,16 +230,20 @@ const trackingEvents: TimelineItem[] = [
           bars-label="Mini-Cart"
           :bars-description="`${cartCount} item(s)`"
         >
-          <div class="d1-padding--md" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 16px">
             <template v-if="activeCartItems.length > 0">
               <D1CartItem
                 v-for="item in activeCartItems"
                 :key="item.id"
                 :label="item.label"
                 :description="item.description"
-                :price-attrs="{ value: item.price * item.quantity, currency: 'USD', language: 'en-US' }"
-                :quantity-attrs="{ modelValue: item.quantity, 'onUpdate:modelValue': (value: number) => { item.quantity = value } }"
+                :price="item.price * item.quantity"
+                currency="USD"
+                language="en-US"
+                :quantity="item.quantity"
                 compact
+                @update:quantity="(value: number) => { item.quantity = value }"
+                @remove="item.quantity = 0"
               />
               <D1Descriptions bordered dotted compact :items="cartTotals"/>
             </template>
@@ -269,7 +285,7 @@ const trackingEvents: TimelineItem[] = [
                 <h3 class="d1-font--titleLarge">Dalat Highlands Arabica</h3>
                 <D1Rating :value="4.8" :count="142"/>
               </div>
-              <D1Price :value="14.5" :value-old="18" currency="USD" language="en-US"/>
+              <D1Price :value="14.4" :value-old="18" currency="USD" language="en-US"/>
             </DemoFlex>
             <DemoFlex style="gap: 24px">
               <D1Swatch v-model="selectedRoast" label="Roast profile" shape="circle" :items="roastSwatches"/>
@@ -378,7 +394,6 @@ const trackingEvents: TimelineItem[] = [
               <D1Result
                 status="success"
                 compact
-                bordered
                 label="Order confirmed!"
                 subtitle="Order #ORD-2026-4812"
                 description="We are roasting and packing your order."
@@ -399,7 +414,7 @@ const trackingEvents: TimelineItem[] = [
 
               <div>
                 <h4 class="d1-font--titleMedium" style="margin-bottom: 12px">Live delivery tracking</h4>
-                <D1Timeline pending="Arriving soon..." :items="trackingEvents"/>
+                <D1Timeline :items="trackingEvents"/>
               </div>
             </div>
           </div>

@@ -9,8 +9,7 @@ import {
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
 import { TextInclude } from '../../classes/TextInclude'
 
-import { ButtonInclude } from '../Button'
-import { IconInclude } from '../Icon'
+import { IconInclude, IconLiteInclude } from '../Icon'
 import { SkeletonInclude } from '../Skeleton'
 
 import { ChatQuoteEvent } from './ChatQuoteEvent'
@@ -27,12 +26,12 @@ import type {
 
 /** ChatQuote dependency constructors type / Тип конструкторов зависимостей ChatQuote */
 export type ChatQuoteConstructors = {
-  /** Remove button include constructor / Конструктор включения кнопки удаления */
-  button: typeof ButtonInclude
   /** Event handler constructor / Конструктор обработчика событий */
   event: typeof ChatQuoteEvent
   /** Quote marker icon include constructor / Конструктор включения иконки маркера цитаты */
   icon: typeof IconInclude
+  /** Remove button icon include constructor / Конструктор включения иконки кнопки удаления */
+  iconRemove: typeof IconLiteInclude
   /** Quote text normalizer constructor / Конструктор нормализатора текста цитаты */
   quoteText: typeof ChatQuoteText
   /** Skeleton include constructor / Конструктор включения скелетона */
@@ -58,24 +57,6 @@ export class ChatQuote extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<ChatQuoteConstructors> = {
-    button: {
-      item: ButtonInclude,
-      canCreate: () => Boolean(this.props.removable),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.components,
-        () => ({
-          type: 'button',
-          icon: this.props.iconRemove,
-          disabled: this.props.disabled,
-          ...(this.props.isSkeleton ? { isSkeleton: true } : {}),
-          onClick: this.i('event').onRemove,
-          ...AriaStaticInclude.label(this.i('text').removeQuote)
-        }),
-        'remove'
-      ]
-    },
     event: {
       item: ChatQuoteEvent,
       parameters: () => [
@@ -98,6 +79,15 @@ export class ChatQuote extends DesignLogicAbstract<
           disabled: this.props.disabled,
           ...AriaStaticInclude.hidden()
         })
+      ]
+    },
+    iconRemove: {
+      item: IconLiteInclude,
+      canCreate: () => Boolean(this.props.removable && isFilled(this.props.iconRemove)),
+      parameters: () => [
+        () => ({ icon: isFilled(this.props.iconRemove) ? this.props.iconRemove : undefined }),
+        this.naming,
+        this.components
       ]
     },
     quoteText: {
@@ -198,6 +188,21 @@ export class ChatQuote extends DesignLogicAbstract<
       disabled: this.props.disabled || undefined,
       onClick: this.i('event').onClick,
       ...AriaStaticInclude.label(accessibleLabel)
+    }
+  }
+
+  /**
+   * Returns bindings for the remove trigger button.
+   *
+   * Возвращает привязки для кнопки удаления цитаты.
+   * @returns remove button bindings / привязки кнопки удаления
+   */
+  getRemoveBinds(): ConstrBind {
+    return {
+      type: 'button',
+      disabled: this.props.disabled || undefined,
+      onClick: this.i('event').onRemove,
+      ...AriaStaticInclude.label(this.i('text').removeQuote)
     }
   }
 }

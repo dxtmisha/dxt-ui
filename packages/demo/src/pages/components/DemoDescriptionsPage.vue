@@ -45,7 +45,7 @@ const playgroundCompact = ref(false)
 const playgroundSkeleton = ref(false)
 
 const playgroundSummary = computed(() =>
-  `layout=${playgroundLayout.value}, columns=${playgroundColumns.value}, size=${playgroundSize.value}, colon=${playgroundColon.value}, bordered=${playgroundBordered.value}, dotted=${playgroundDotted.value}, striped=${playgroundStriped.value}, compact=${playgroundCompact.value}`)
+  `layout=${playgroundLayout.value}, columns=${playgroundColumns.value}, size=${playgroundSize.value}, colon=${playgroundColon.value}, bordered=${playgroundBordered.value}, dotted=${playgroundDotted.value}, striped=${playgroundStriped.value}, compact=${playgroundCompact.value}, skeleton=${playgroundSkeleton.value}`)
 
 const cycleColumns = () => {
   playgroundColumns.value = playgroundColumns.value >= 3 ? 1 : playgroundColumns.value + 1
@@ -60,31 +60,29 @@ const cycleSize = () => {
   <D1Page label="Descriptions">
     <D1Section description="Semantic key-value definition lists (<dl>, <dt>, <dd>) for product specifications, receipts, and order metadata.">
       <D1Group label="1. Horizontal & Vertical Layouts, Columns (1–3), Span & Colon">
-        <DemoFlex>
-          <DemoBox style="flex: 1 1 360px">
-            <D1Descriptions
-              label="Product specifications"
-              description="2 columns with span=2 and colon"
-              :columns="2"
-              colon
-              :items="specItems"
-              @copy="onCopy"
-            />
-          </DemoBox>
-          <DemoBox style="flex: 1 1 360px">
-            <D1Descriptions
-              label="Shipping details"
-              layout="vertical"
-              :columns="2"
-              :items="[
-                { label: 'Recipient', value: 'Alex Morgan' },
-                { label: 'Phone', value: '+84 90 123 4567', copyable: true },
-                { label: 'Address', value: '128 Le Loi Blvd, District 1, Ho Chi Minh City', span: 2 }
-              ]"
-              @copy="onCopy"
-            />
-          </DemoBox>
-        </DemoFlex>
+        <DemoBox>
+          <D1Descriptions
+            label="Product specifications"
+            description="2 columns with span=2 and colon"
+            :columns="2"
+            colon
+            :items="specItems"
+            @copy="onCopy"
+          />
+        </DemoBox>
+        <DemoBox>
+          <D1Descriptions
+            label="Shipping details"
+            layout="vertical"
+            :columns="2"
+            :items="[
+              { label: 'Recipient', value: 'Alex Morgan' },
+              { label: 'Phone', value: '+84 90 123 4567', copyable: true },
+              { label: 'Address', value: '128 Le Loi Blvd, District 1, Ho Chi Minh City', span: 2 }
+            ]"
+            @copy="onCopy"
+          />
+        </DemoBox>
         <D1Descriptions
           label="3-column grid"
           :columns="3"
@@ -108,24 +106,22 @@ const cycleSize = () => {
       </D1Group>
 
       <D1Group label="3. Copyable Values & Event Log">
-        <DemoBox>
-          <D1Descriptions
-            label="Order tracking metadata"
-            :columns="2"
-            bordered
-            :items="[
-              { label: 'Order number', value: 'ORD-2026-4812', copyable: true },
-              { label: 'Tracking code', value: 'VN-99881122', copyable: true },
-              { label: 'Promo applied', value: 'FRESH20', copyable: true }
-            ]"
-            @copy="onCopy"
-          />
-        </DemoBox>
+        <D1Descriptions
+          label="Order tracking metadata"
+          :columns="2"
+          bordered
+          :items="[
+            { label: 'Order number', value: 'ORD-2026-4812', copyable: true },
+            { label: 'Tracking code', value: 'VN-99881122', copyable: true },
+            { label: 'Promo applied', value: 'FRESH20', copyable: true }
+          ]"
+          @copy="onCopy"
+        />
         <DemoValue label="Copy event log" :value="copyEventLog.length ? copyEventLog.join(' | ') : 'Click a copy icon'"/>
       </D1Group>
 
       <D1Group label="4. Sizes (sm / md / lg)">
-        <DemoFlex>
+        <DemoFlex align="start">
           <DemoBox style="flex: 1 1 240px">
             <DemoValue label="size=sm" value=""/>
             <D1Descriptions size="sm" dotted :items="orderTotals"/>
@@ -142,27 +138,29 @@ const cycleSize = () => {
       </D1Group>
 
       <D1Group label="5. Custom Slots (extra, itemLabel, itemValue)">
-        <DemoBox>
-          <D1Descriptions
-            label="Custom rendered specs"
-            bordered
-            :items="[
-              { label: 'Status', value: 'In stock' },
-              { label: 'Barcode', value: '8938505974192', copyable: true }
-            ]"
-            @copy="onCopy"
-          >
-            <template #extra>
-              <D1Tag dot label="Verified"/>
-            </template>
-            <template #itemLabel="{ item }">
-              <strong>{{ item.label }}</strong>
-            </template>
-            <template #itemValue="{ item, copied }">
-              <span>{{ item.value }} <em v-if="copied">(copied)</em></span>
-            </template>
-          </D1Descriptions>
-        </DemoBox>
+        <D1Descriptions
+          label="Custom rendered specs"
+          bordered
+          :items="[
+            { label: 'Status', value: 'In stock' },
+            { label: 'Barcode', value: '8938505974192', copyable: true }
+          ]"
+          @copy="onCopy"
+        >
+          <template #extra>
+            <D1Tag dot palette="emerald" label="Verified"/>
+          </template>
+          <template #itemLabel="{ item }">
+            <strong>{{ item.label }}</strong>
+          </template>
+          <template #itemValue="{ item, copied }">
+            <D1Tag
+              size="sm"
+              :palette="item.label === 'Status' ? 'emerald' : 'slate'"
+              :label="copied ? `${item.value} (copied)` : String(item.value)"
+            />
+          </template>
+        </D1Descriptions>
       </D1Group>
 
       <D1Group label="6. Edge Cases: Narrow Container, Long Text, RTL & Skeleton">
@@ -178,9 +176,10 @@ const cycleSize = () => {
               ]"
             />
           </DemoBox>
-          <DemoBox dir="rtl" style="flex: 1 1 280px">
+          <DemoBox style="flex: 1 1 280px">
             <DemoValue label="RTL direction" value=""/>
             <D1Descriptions
+              dir="rtl"
               label="مواصفات المنتج"
               dotted
               :items="[

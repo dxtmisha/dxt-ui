@@ -215,6 +215,7 @@ import DemoTextLabelPage from './pages/components/DemoTextLabelPage.vue'
 import DemoTimelinePage from './pages/components/DemoTimelinePage.vue'
 import DemoTimePickerPage from './pages/components/DemoTimePickerPage.vue'
 import DemoTooltipPage from './pages/components/DemoTooltipPage.vue'
+import DemoVideoPage from './pages/components/DemoVideoPage.vue'
 import DemoWindowPage from './pages/components/DemoWindowPage.vue'
 
 export const routes: RouteRecordRaw[] = [
@@ -1257,6 +1258,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-tooltip',
     name: 'component-tooltip',
     component: DemoTooltipPage
+  },
+  {
+    path: '/component-video',
+    name: 'component-video',
+    component: DemoVideoPage
   },
   {
     path: '/component-window',

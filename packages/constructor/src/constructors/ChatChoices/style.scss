@@ -7,9 +7,7 @@
   box-sizing: border-box;
 
   &__list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: stretch;
+    @include ui.flexStretchY;
   }
 
   &__option {
@@ -19,8 +17,13 @@
     box-sizing: border-box;
     text-align: start;
     cursor: pointer;
+    width: 100%;
     max-width: 100%;
     font: inherit;
+
+    &:focus-visible {
+      @include ui.forcedColorsFocus;
+    }
 
     &--selected {
       @include ui.forcedColorsSelected;

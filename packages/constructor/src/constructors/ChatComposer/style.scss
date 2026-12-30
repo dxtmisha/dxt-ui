@@ -75,20 +75,28 @@
   }
 
   &--quoteInline {
-    .#{ui.n('?chatComposer__editor')} {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: flex-start;
-    }
-
-    .#{ui.n('?chatComposer__quotes')} {
-      flex: 0 1 auto;
-      max-width: 100%;
-    }
-
     .#{ui.n('?chatComposer__input')} {
-      flex: 1 1 10ch;
-      width: auto;
+      min-height: 1.5em;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      cursor: text;
+
+      &[data-empty='true']::before {
+        content: attr(data-placeholder);
+        pointer-events: none;
+        user-select: none;
+      }
+    }
+
+    [data-chat-quote-token] {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      max-width: 100%;
+      margin-inline: 0.15em 0.3em;
+      margin-block: 0.05em;
+      user-select: none;
     }
   }
 
@@ -98,5 +106,9 @@
 
   &--disabled {
     @include ui.forcedColorsDisabled;
+
+    .#{ui.n('?chatComposer__input')} {
+      cursor: default;
+    }
   }
 }

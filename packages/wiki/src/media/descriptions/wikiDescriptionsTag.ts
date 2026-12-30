@@ -96,8 +96,8 @@ await expect(canvas.getByTestId('tag-div').tagName).toBe('DIV')
 const canvas = within(canvasElement)
 const closeButton = canvas.getByTestId('tag-Organic').querySelector('button') as HTMLButtonElement
 await userEvent.click(closeButton)
-await waitFor(() => {
-  expect(canvas.getByTestId('tag-removed')).toHaveTextContent('Organic')
+await waitFor(async () => {
+  await expect(canvas.getByTestId('tag-removed')).toHaveTextContent('Organic')
 })
       `
     },
@@ -166,6 +166,7 @@ await expect(canvas.getByTestId('ready').querySelector('[class*="skeleton"]')).t
     `,
     slots: `
 <StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'Tag'} type={'slot'}/>
     `
   },
   ai: {

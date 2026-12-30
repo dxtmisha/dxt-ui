@@ -1,0 +1,23 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `change`
+
+Событие возникает при изменении состояния выбора карточки после взаимодействия пользователя или программного переключения.
+
+**Параметры:**
+- `selected: boolean` — новое состояние выбора карточки
+- `data: SelectionCardEventData` — объект данных `{ selected, value, valueVariant }`
+
+<Source
+    code={`
+<template>
+  <SelectionCard
+    v-model:selected="deliveryMethod"
+    value-variant="courier"
+    label="Курьерская доставка"
+    @change="(selected, data) => console.log(selected, data)"
+  />
+</template>
+  `}
+    language="html"
+/>

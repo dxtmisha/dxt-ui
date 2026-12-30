@@ -200,6 +200,7 @@ import { wikiDescriptionsTextLabel } from './wikiDescriptionsTextLabel'
 import { wikiDescriptionsTimeline } from './wikiDescriptionsTimeline'
 import { wikiDescriptionsTimePicker } from './wikiDescriptionsTimePicker'
 import { wikiDescriptionsTooltip } from './wikiDescriptionsTooltip'
+import { wikiDescriptionsVideo } from './wikiDescriptionsVideo'
 import { wikiDescriptionsWidget } from './wikiDescriptionsWidget'
 import { wikiDescriptionsWidgetGrid } from './wikiDescriptionsWidgetGrid'
 import { wikiDescriptionsWindow } from './wikiDescriptionsWindow'
@@ -405,6 +406,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsTimeline,
   wikiDescriptionsTimePicker,
   wikiDescriptionsTooltip,
+  wikiDescriptionsVideo,
   wikiDescriptionsWidget,
   wikiDescriptionsWidgetGrid,
   wikiDescriptionsWindow

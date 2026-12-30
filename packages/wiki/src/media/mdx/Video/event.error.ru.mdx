@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `error`
+
+Срабатывает при невозможности определить провайдера или ошибке воспроизведения.
+
+**Параметры:**
+
+- `payload: { error: unknown, code: string }` — данные ошибки и диагностический код.
+
+<Source code={`<Video :src="url" @error="onError" />`} language="html"/>

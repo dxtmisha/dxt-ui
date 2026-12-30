@@ -44,6 +44,25 @@ export interface ChatAttachmentItem {
 }
 
 /**
+ * Single ordered segment of a composed message (plain text or inline quote/mention token).
+ *
+ * Один упорядоченный сегмент набираемого сообщения (обычный текст или строчный токен цитаты/упоминания).
+ */
+export type ChatComposerSegment
+  = {
+    /** Plain text segment / Текстовый сегмент */
+    type: 'text'
+    /** Segment text value / Текст сегмента */
+    text: string
+  }
+  | {
+    /** Inline quote or mention chip segment / Сегмент строчного чипа цитаты или упоминания */
+    type: 'quote'
+    /** Referenced quote descriptor / Описание цитаты или упоминания */
+    quote: ChatQuoteItem
+  }
+
+/**
  * Payload emitted when submitting a message from ChatComposer.
  *
  * Данные события отправки сообщения из ChatComposer.
@@ -55,6 +74,8 @@ export interface ChatComposerSubmitData {
   quotes: ChatQuoteItem[]
   /** Attached files included with the message / Прикреплённые файлы */
   attachments: ChatAttachmentItem[]
+  /** Ordered sequence of text and inline quote segments / Упорядоченная последовательность текстовых сегментов и инлайн-цитат */
+  segments: ChatComposerSegment[]
 }
 
 /**

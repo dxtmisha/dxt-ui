@@ -1,38 +1,28 @@
-# Код-ревью сущности: `Chat`
+# Регрессионное код-ревью сущности: `Chat`
 
-## 1. Краткое резюме и оценка качества
+## 1. Резюме и оценка качества
 
-**Итоговая оценка:** `88 -> 100 / 100` (**Grade: A**)
-
-Сущность `Chat` (4 логических файла + `basicTypes.ts`, `props.ts`, `types.ts`, `properties.json`, `style.scss`, `index.ts` и тесты) объединяет всю линейку чат-конструкторов (`ChatMessage`, `ChatComposer`, `ChatChoices`, `ChatQuote`) в законченный транспортно-независимый контейнер для ИИ, живых операторов и гибридных сценариев. Все выявленные в ходе аудита дефекты (`P1`: двойной `attach` при сбросе файла в композер, залипание `dropOverlay` при `window blur`, затирание `chatMessageAttrs` значениями `undefined`, пост-unmount `nextTick` в `ChatScroll`; `P2`: инкапсуляция `get aria()`, экранирование `\` в селекторе, `Number.isFinite`, сортировка методов) исправлены на месте и покрыты тестами.
+- **Оценка**: **A** (`100 / 100`) — регрессионная проверка изменений `ChatScroll.ts` и `Chat/style.scss`.
+- **Статус финализации**: Fast Track (`0` нерешённых `P0` / `P1`), `eslint`: 0 ошибок, `vitest`: 5/5 + 1/1 SSR.
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
-| Architecture & Modularity | 10/10 | Чистое разделение Scroll / Drop / Orchestrator / Design, все дочерние сущности проверены снизу вверх |
-| Dependencies & Usages | 10/10 | Без циклов, согласован с `D1Chat.vue` (`compMod`: `badge`, `scrollBottomButton`) |
-| Modernity vs Legacy | 10/10 | Семантические landmarks (`<section>`, `<header>`, `<footer>`, `role="log"`), `DesignLifecycleDelayAbstract` |
-| Component / Class / Hook Design | 10/10 | Поддержка как декларативных `messages`, так и кастомного слота `default` + `message` |
-| Security | 10/10 | Безопасное экранирование `data-message-id` в `scrollToMessage`, без raw HTML |
-| Accessibility & ARIA | 10/10 | `role="region"` в `get aria()`, `role="log"` + `aria-live="polite"`, `prefers-reduced-motion`, `forcedColorsSurface`/`forcedColorsSelected` |
-| SSR & Isomorphism | 10/10 | Подтверждено `Chat.ssr.test.ts` |
-| Memory Safety | 10/10 | Очистка `watch`, таймера подсветки, `window` `blur`/`dragend` и флаг `unmounted` |
-| Bugs & Edge Cases | 10/10 | Исправлены вложенный `drop`, отмена drag, `getObjectNoUndefined` для `chatMessageAttrs`, `CSS.escape` fallback |
-| Unit Tests | 10/10 | Интеграционные и SSR-тесты расширены регрессией на `window blur` и `defaultPrevented` |
-| Project Rules | 10/10 | Проверены `basicTypes.ts`, `props.ts`, `types.ts` (слоты `any`), `properties.json`, `style.scss`, `index.ts` |
+| Architecture & Modularity | A | Начальная прокрутка вниз (`autoScroll`), `ResizeObserver` и выравнивание `&__statusBar` по `maxContentWidth` |
+| Dependencies & Usages | A | Безопасное извлечение `unref(target.elementHtml) ?? target.$el ?? target` из `Scrollbar` |
+| Modernity vs Legacy | A | `ResizeObserver`, `CSS.escape`, логический `margin-inline: auto` |
+| Component / Class / Hook Design | A | `scrollToBottom('auto')` + `startAnimationFrame` на монтировании, пропуск автоскролла при активной подсветке `highlightedMessageId` |
+| Security | A | Экранирование `messageId` через `CSS.escape` / regex fallback перед `querySelector` |
+| Accessibility & ARIA | A | `prefers-reduced-motion`, `role="log"`, `role="status"` с `aria-live="polite"` |
+| SSR & Isomorphism | A | Все обращения к `ResizeObserver`/`window` защищены `isDomRuntime()`, пройден `Chat.ssr.test.ts` |
+| Memory Safety | A | `stopResizeObserver()` и флаг `unmounted` в `onUnmounted` предотвращают утечки и пост-размонтировочные вызовы |
+| Bugs & Edge Cases | A | Проверено позиционирование внизу сразу после рендера и выравнивание `statusBar` в `layout="feed"` |
+| Unit Tests | A | `Chat.test.ts` (5/5) + `Chat.ssr.test.ts` (1/1) |
+| Project Rules | A | Полное соответствие правилам конструкторов и разделения стилей |
 
----
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-## 2. Применённые немедленные исправления (P2 и неповеденческие P1)
+No automated fixes required (code is originally clean).
 
-Сводка автоисправлений (подробности в пофайловых отчётах):
-- `ChatDrop.ts` (`P1` × 2, `P2`) — перевод на `DesignLifecycleAbstract` с очисткой `window` `blur`/`dragend` и дедупликацией вложенного `drop` через `event.defaultPrevented`.
-- `ChatDesign.tsx` (`P1`) — `getObjectNoUndefined(...)` вокруг per-message пропсов в `renderMessages`, чтобы не затирать `chatMessageAttrs`.
-- `ChatScroll.ts` (`P1`, `P2`) — флаг `unmounted` для `await nextTick()` и таймера подсветки, экранирование `\` и `"` в селекторе, `Number.isFinite`, сортировка методов.
-- `Chat.ts` (`P2`) — `conditions` для `drop` и вынесение `role="region"`/`aria-label` в `get aria()`.
-- `Chat.test.ts` — добавлен регрессионный тест сброса оверлея и подавления повторного `attach`.
+## 3. Подробные замечания и баги (`P0`–`P3`)
 
----
-
-## 3. Подробные находки и дефекты (P0–P3)
-
-После проверки межфайловой согласованности и вспомогательных файлов нерешённых дефектов `P0`–`P3` не обнаружено.
+Нерешённых замечаний `P0`–`P3` нет.

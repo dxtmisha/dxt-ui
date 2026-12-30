@@ -45,6 +45,10 @@
 
   &__statusBar {
     flex-shrink: 0;
+    width: 100%;
+    max-width: ui.v('??maxContentWidth', 100%);
+    margin-inline: auto;
+    box-sizing: border-box;
   }
 
   &__scrollBottom {

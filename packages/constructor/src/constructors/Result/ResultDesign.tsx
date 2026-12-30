@@ -111,13 +111,20 @@ export class ResultDesign<
       ...this.item.callInstanceArray('label', item => item.render())
     ]
 
-    if (isFunction(this.slots?.subtitle)) {
+    const hasSubtitleSlot = isFunction(this.slots?.subtitle)
+
+    if (hasSubtitleSlot || isFilledOrNumber(this.props.subtitle)) {
+      const subtitleClass = [
+        this.classes?.value.subtitle,
+        this.item.getSkeletonClass('classTextVariant')
+      ]
+
       children.push(
-        h('div', this.getKeyClass('subtitle'), this.initSlot('subtitle'))
-      )
-    } else if (isFilledOrNumber(this.props.subtitle)) {
-      children.push(
-        h('div', this.getKeyClass('subtitle'), String(this.props.subtitle))
+        h(
+          'div',
+          { key: 'subtitle', class: subtitleClass },
+          hasSubtitleSlot ? this.initSlot('subtitle') : String(this.props.subtitle)
+        )
       )
     }
 
@@ -141,20 +148,35 @@ export class ResultDesign<
 
     if (isFunction(this.slots?.image)) {
       children.push(
-        h('div', this.getKeyClass('image'), this.initSlot('image'))
+        h(
+          'div',
+          {
+            key: 'image',
+            class: [this.classes?.value.image, this.item.getSkeletonClass('classBackground')]
+          },
+          this.initSlot('image')
+        )
       )
     } else if (this.item.hasImage()) {
       const imageNodes = this.item.callInstanceArray('image', item => item.render())
 
       if (imageNodes.length > 0) {
         children.push(
-          h('div', this.getKeyClass('image'), imageNodes)
+          h(
+            'div',
+            {
+              key: 'image',
+              class: [this.classes?.value.image, this.item.getSkeletonClass('classBackground')]
+            },
+            imageNodes
+          )
         )
       }
     } else if (isFunction(this.slots?.icon)) {
       children.push(
         h('div', {
-          ...this.getKeyClass('icon'),
+          key: 'icon',
+          class: [this.classes?.value.icon, this.item.getSkeletonClass('classBackground')],
           ...AriaStaticInclude.hidden()
         }, this.initSlot('icon'))
       )

@@ -1,6 +1,5 @@
 import { type ChatQuotePropsBasic, defaultsChatQuote } from '@dxtmisha/constructor/ChatQuote'
 
-import type { ButtonProps } from '../Button'
 import type { IconProps } from '../Icon'
 
 export const propsValues = {
@@ -21,7 +20,7 @@ type PropsToken = {
 /**
  * Type describing incoming properties/ Тип, описывающий входящие свойства
  */
-export type ChatQuoteProps = ChatQuotePropsBasic<IconProps, ButtonProps> & PropsToken
+export type ChatQuoteProps = ChatQuotePropsBasic<IconProps> & PropsToken
 
 /**
  * Default value for property/ Значение по умолчанию для свойства

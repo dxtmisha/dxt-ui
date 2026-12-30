@@ -5,7 +5,8 @@ import {
   type ConstrItems,
   DesignLogicAbstract,
   isArrow,
-  isDomRuntime
+  isDomRuntime,
+  isFilledOrNumber
 } from '@dxtmisha/functional'
 
 import { AriaStaticInclude } from '../../classes/AriaStaticInclude'
@@ -13,7 +14,7 @@ import { EnabledInclude } from '../../classes/EnabledInclude'
 import { ModelValueInclude } from '../../classes/ModelValueInclude'
 import { IconInclude } from '../Icon'
 import { ImageInclude } from '../Image'
-import { SkeletonInclude } from '../Skeleton'
+import { type SkeletonClassesList, SkeletonInclude } from '../Skeleton'
 
 import { SelectionCardState } from './SelectionCardState'
 
@@ -120,8 +121,7 @@ export class SelectionCard extends DesignLogicAbstract<
       canCreate: () => SkeletonInclude.is(this.props),
       parameters: () => [
         this.props,
-        this.naming,
-        ['classBackground']
+        this.naming
       ]
     },
     state: {
@@ -143,8 +143,16 @@ export class SelectionCard extends DesignLogicAbstract<
    * @returns ARIA attributes object / объект ARIA-атрибутов
    */
   get aria(): AriaList {
+    const ariaLabel = this.props.ariaLabel?.trim()
+    const hasLabel = Boolean(this.slots?.label) || isFilledOrNumber(this.props.label)
+    const hasDescription = Boolean(this.slots?.description) || isFilledOrNumber(this.props.description)
+    const labelId = !ariaLabel && hasLabel ? this.props.labelId?.trim() : undefined
+    const descriptionId = hasDescription ? this.props.descriptionId?.trim() : undefined
+
     return {
-      ...AriaStaticInclude.label(this.props.ariaLabel?.trim()),
+      ...AriaStaticInclude.label(ariaLabel),
+      ...AriaStaticInclude.labelledby(labelId),
+      ...AriaStaticInclude.describedby(descriptionId),
       ...AriaStaticInclude.invalid(Boolean(this.props.invalid)),
       ...(this.i('state').isMultiple() ? AriaStaticInclude.readonly(this.i('enabled').isReadonly) : {})
     }
@@ -163,7 +171,7 @@ export class SelectionCard extends DesignLogicAbstract<
       [this.naming.getStatusClass('selected')]: state.isSelected(),
       [this.naming.getStatusClass('multiple')]: state.isMultiple(),
       [this.naming.getStatusClass('indicatorHide')]: Boolean(this.props.indicatorHide),
-      ...this.callInstance('skeleton', item => item.classes, {})
+      ...this.getSkeletonClass('classBorder')
     }
   }
 
@@ -208,6 +216,21 @@ export class SelectionCard extends DesignLogicAbstract<
       onKeydown: this.onInputKeydown,
       onChange: this.onInputChange
     }
+  }
+
+  /**
+   * Returns a specific skeleton utility class when skeleton mode is enabled.
+   *
+   * Возвращает указанный служебный класс скелетона при активном режиме скелетона.
+   * @param type skeleton class key / ключ класса скелетона
+   * @returns classes object / объект классов
+   */
+  getSkeletonClass(type: keyof SkeletonClassesList): ConstrClassObject {
+    return this.callInstance(
+      'skeleton',
+      item => (this.props.isSkeleton ? { [item.classesSkeleton[type]]: true } : {}),
+      {}
+    )
   }
 
   /**

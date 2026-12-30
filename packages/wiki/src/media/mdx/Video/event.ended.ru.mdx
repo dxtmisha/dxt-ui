@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `ended`
+
+Срабатывает при завершении воспроизведения.
+
+**Параметры:**
+
+- `payload: { currentTime: number }` — итоговая позиция в секундах.
+
+<Source code={`<Video :src="url" @ended="onEnded" />`} language="html"/>

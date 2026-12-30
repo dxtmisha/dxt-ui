@@ -141,8 +141,8 @@ export const SwatchTextAndMultiple: Story = {
     const buttons = root.querySelectorAll('button')
     await expect(buttons[2]).toBeDisabled()
     await userEvent.click(buttons[0])
-    await waitFor(() => {
-      expect(canvas.getByTestId('swatch-output')).toHaveTextContent('250 g')
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('swatch-output')).toHaveTextContent('250 g')
     })
   }
 }
@@ -178,8 +178,8 @@ export const SwatchTestStates: Story = {
     await expect(canvas.getByTestId('swatch-disabled')).toHaveClass('d1-swatch--disabled')
     await expect(canvas.getByTestId('swatch-readonly')).toHaveClass('d1-swatch--readonly')
     await userEvent.click(canvas.getByTestId('swatch-clear'))
-    await waitFor(() => {
-      expect(canvas.getByTestId('swatch-expose-output')).toHaveTextContent('undefined')
+    await waitFor(async () => {
+      await expect(canvas.getByTestId('swatch-expose-output')).toHaveTextContent('undefined')
     })
   }
 }

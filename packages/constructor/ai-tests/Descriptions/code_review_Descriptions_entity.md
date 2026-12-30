@@ -1,94 +1,49 @@
 # Код-ревью сущности: `Descriptions`
 
-## 1. Резюме и оценка качества
+Сводный пост-фикс аудит сущности `packages/constructor/src/constructors/Descriptions/` (все 5 файлов логики, вспомогательные `basicTypes.ts`, `props.ts`, `types.ts`, `properties.json`, `style.scss`, `index.ts`, расширенный набор Vitest-тестов) и обёртки дизайн-системы `packages/d1/src/components/Ui/Descriptions/` (`D1Descriptions.vue`, `props.ts`, `properties.json`, `styleToken.scss`, `index.ts`, `D1Descriptions.mdx`, `D1Descriptions.stories.ts`).
 
-- **Оценка**: **D (68/100) -> A (91/100)**
-- **Назначение**: Семантический компонент списка характеристик «ключ — значение» (`<dl>`/`<dt>`/`<dd>`) с сеткой колонок, `span`, режимами `horizontal`/`vertical`/`bordered`/`dotted`/`striped`/`compact`, копированием значений, скелетоном, микроразметкой `schema.org/PropertyValue` и обёрткой дизайн-системы `D1Descriptions`.
-- **Пофайловые отчёты**:
-  - [code_review_DescriptionsCopy.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_DescriptionsCopy.md): `C (78/100) -> A (98/100)`
-  - [code_review_DescriptionsInclude.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_DescriptionsInclude.md): `A (94/100) -> A (98/100)`
-  - [code_review_DescriptionsSchema.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_DescriptionsSchema.md): `A (100/100)`
-  - [code_review_Descriptions.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_Descriptions.md): `D (64/100) -> A (96/100)`
-  - [code_review_DescriptionsDesign.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_DescriptionsDesign.md): `B (88/100) -> A (96/100)`
+Персональные отчёты по файлам с логикой:
+- [code_review_DescriptionsCopy.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_DescriptionsCopy.md) — `100 / 100 (Grade A)`
+- [code_review_DescriptionsInclude.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_DescriptionsInclude.md) — `99 / 100 (Grade A)`
+- [code_review_DescriptionsSchema.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_DescriptionsSchema.md) — `98 → 100 / 100 (Grade A)`
+- [code_review_Descriptions.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_Descriptions.md) — `91 → 99 / 100 (Grade A)`
+- [code_review_DescriptionsDesign.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_DescriptionsDesign.md) — `93 → 97 / 100 (Grade A)`
+
+## 1. Итоговая сводка и оценка качества
+
+- **Оценка**: **91 → 99 / 100 (Grade A)**
 
 | Категория | Оценка | Комментарий |
 |---|---|---|
-| Architecture & Modularity | A | Чистое разделение конструктора (`props.ts`, `types.ts`, `basicTypes.ts`, `properties.json`, `style.scss`, `index.ts`) и обёртки `D1Descriptions.vue`; удалён мёртвый `IconInclude`. |
-| Dependencies & Usages | A | Корректные границы слоёв, проверены реальные вызовы в `DemoDescriptionsPage.vue`, `DemoDrawerPage.vue`, `DemoResultPage.vue`, `DemoEcommercePage.vue`, `D1Descriptions.stories.ts`. |
-| Modernity vs Legacy | A | Конструктор использует `DesignLogicAbstract`, `DesignConstructorAbstract`, `DesignLifecycleDelayAbstract`, CSS container queries и системные переменные `--*-sys-*`. |
-| Component / Class / Hook Design | A | `D1Descriptions.vue`, `D1/props.ts` и `D1/index.ts` оформлены чисто; `Descriptions.ts` и `style.scss` синхронизированы по `--*-sys-columns` и `--*-sys-span`. |
-| Security | A | Сырого HTML, `v-html`, `eval` и неэкранированных инъекций нет. |
-| Accessibility & ARIA | B | Исправлен `prefers-reduced-motion` для `&__copy` и слот `#label`; сохраняются `P2`-замечания по `aria-label`/`aria-labelledby` на `<div>` без `role`, `<span class="...__leader">` внутри `<dl> > <div>` и `flex-shrink: 0` у `&__term`. |
-| SSR & Isomorphism | A | Все логические классы и рендер безопасны в Node SSR; исправлено поведение `DescriptionsCopy` при `writeClipboardData -> false`. |
-| Memory Safety | A | Устранена утечка `setTimeout` и пост-анмаунт мутации/emit в `DescriptionsCopy`. |
-| Bugs & Edge Cases | B | Исправлены 3 кросс-файловых `P1`-бага (`#label`/`#default`, `@container` + `span`, `DescriptionsCopy`); остаются `P2`-баги стилей в `D1` `properties.json`/`styleToken.scss` (`compact` vs `size="lg"`, неработающий `gap`). |
-| Unit Tests | C | Существуют только 4 теста (`Descriptions.test.ts` + `Descriptions.ssr.test.ts`) со сфокусированным покрытием `schema`; отсутствуют `Descriptions.unit.test.ts`, `DescriptionsCopy.test.ts`, `DescriptionsDesign.test.ts`, `DescriptionsInclude.test.ts`. |
-| Project Rules | A | Системные метки `// :* [!]` сохранены; устранены сокращения и нарушения порядка членов; без `any` (кроме возвращаемых типов слотов по правилу конструкторов). |
+| Architecture & Modularity | A | Чёткое разделение на 5 логических классов + чистый контракт `props.ts`/`types.ts`/`basicTypes.ts`/`properties.json`/`style.scss` и обёртку `D1Descriptions.vue`; удалён пустой stub-геттер `Descriptions.classes`. |
+| Dependencies & Usages | A | Корректные экспорты в `index.ts` и `src/library/descriptions.ts`; без циклических и лишних зависимостей; подтверждены реальные вызовы в `DemoDescriptionsPage`, `DemoEcommercePage`, `DemoDrawerPage`, `DemoResultPage` и `D1Descriptions.stories.ts`. |
+| Modernity vs Legacy | A | Vue 3.5+ (`defineRender`/`defineSlots`/`defineExpose`), `DesignLogicAbstract`, `DesignConstructorAbstract`, `DesignLifecycleDelayAbstract`, CSS container queries (`@container`), системные переменные `--*-sys-columns`/`--*-sys-span`. |
+| Component / Class / Hook Design | A | Единый расчёт `span` через `protected getItemSpan()`, точная синхронизация построчной зебры (`getItemRowIndices` -> `--even` + `@container` `:nth-child(even)`), структурированный скелетон на всех подэлементах. |
+| Security | A | Отсутствуют `v-html`/`innerHTML`/`eval` и неэкранированные инъекции; микроразметка строится через Vue VNode. |
+| Accessibility & ARIA | A | Добавлен `role="region"` в паре с `aria-label`/`aria-labelledby` (снято прежнее замечание WAI-ARIA 1.2), `max-width: 50%; overflow-wrap: break-word` на `&__term` + `overflow-wrap: anywhere` на `&__value` (корректный перенос длинных `EAN`/`Origin` без переполнения), `24x24px` touch target на `#copy`, `forced-colors` и `prefers-reduced-motion`. |
+| SSR & Isomorphism | A | Полный SSR-рендер (включая `schema`, `columns`/`span`, `--even`, `dotted`, `copyable`, `isSkeleton`), детерминированные ID, изоляция `ServerStorage` по запросам и защита `DescriptionsCopy` проверены в Node-среде без предупреждений. |
+| Memory Safety | A | Очистка таймеров и защита от устаревших async-обновлений через `DesignLifecycleDelayAbstract` + флаг `unmounted`. |
+| Bugs & Edge Cases | A | Проверены и подтверждены исправления: построчная зебра, полноширинная сетка `bordered` с перекрытием отрицательным margin и `overflow: hidden` без удвоенных рамок, каскадный приоритет `compact` над `size="lg"`, перенос длинных терминов/значений, фильтрация `hide: true` в `DescriptionsSchema.isItem()`. |
+| Unit Tests | A | Расширенный набор из **7 файлов / 38 тестов** (`DescriptionsCopy.test.ts`, `DescriptionsInclude.test.ts`, `DescriptionsSchema.test.ts`, `Descriptions.unit.test.ts`, `DescriptionsDesign.test.ts`, `Descriptions.test.ts`, `Descriptions.ssr.test.ts` + `testWarnings.ts` и `testComponents.ts`) — `100%` pass, `0` warnings/errors. |
+| Project Rules | A | Полное разделение слоёв стилей (`constructor/style.scss` — только структура/a11y, `D1/properties.json` — только верифицированные токены и `@@palette`, все `// :* [!]` метки нетронуты), без `any` (кроме возвращаемых типов слотов в `DescriptionsSlots`), без сокращений, `eslint` — `0` ошибок/предупреждений. |
 
-## 2. Применённые немедленные исправления (P2 и неповеденческие P1)
+## 2. Применённые немедленные исправления (`P2` и неповеденческие `P1`)
 
-Сводка кросс-файловых и вспомогательных исправлений (подробные диффы по логическим классам см. в пофайловых отчётах):
+Помимо пофайловых исправлений, отражённых в индивидуальных отчётах:
 
-1. **Контракт `Descriptions.ts` <-> `style.scss` <-> `D1/styleToken.scss` (`P1`)** — [Descriptions.ts:248-262](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/Descriptions.ts#L248-L262), [style.scss:33-39](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/style.scss#L33-L39):
-   - Инлайн `gridColumn: 'span N'` заменён на системную CSS-переменную `[this.naming.getStyle('span')]` (`--<name>-sys-span`) + `grid-column: span ui.v('??sys.span', 1);` в `style.scss`. Это разблокировало существующее правило `@container (max-width: calc(640px - 1px))` в `packages/d1/src/components/Ui/Descriptions/styleToken.scss:189-197`, которое ранее полностью игнорировалось браузером из-за приоритета инлайн-стиля.
-2. **Контракт слотов `Descriptions.ts` <-> `DescriptionsDesign.tsx` <-> `types.ts` (`P1`)** — [Descriptions.ts:81-91,280-294](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/Descriptions.ts#L81-L91):
-   - В `LabelInclude` передан `alternativeSlots = true` и добавлен `getLabelSlots()`, что починило слот `#label` и устранило двойной рендер слота `#default` внутри заголовка.
-3. **Жизненный цикл копирования `DescriptionsCopy.ts` (`P1` / `P2`)** — [DescriptionsCopy.ts:13-93](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/DescriptionsCopy.ts#L13-L93):
-   - Добавлена проверка результата `writeClipboardData(text)` и защита от размонтирования `unmounted` (`onMounted`/`onUnmounted`), приведён порядок членов класса, убрана аббревиатура `MS`.
-4. **Доступность анимаций в `style.scss:107-116` (`P2`)**:
-   - **Причина**: Правило `@include ui.mediaPrefersReducedMotion` сбрасывало `transition-*` только на корневом элементе (у которого нет переходов), не затрагивая `&__copy`, где в `D1` задан `transition-duration: var(--d-sys-transitionDuration-sm)`.
-   - **Патч**:
-```diff
-     @include ui.mediaPrefersReducedMotion {
-       transition-duration: 0s;
-       transition-property: none;
-+
-+      @include ui.subclass('copy') {
-+        transition-duration: 0s;
-+        transition-property: none;
-+      }
-     }
-```
-5. **Чистота типов и рендера (`P2`)** — [DescriptionsInclude.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/DescriptionsInclude.ts), [Descriptions.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/Descriptions.ts), [DescriptionsDesign.tsx](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/DescriptionsDesign.tsx):
-   - Удалена неиспользуемая зависимость `IconInclude`, применены `isNull`, `isFunction`, `SlotStaticInclude.hasContent`, константы `MIN_COLUMNS`/`MAX_COLUMNS`, `Readonly<DescriptionsPropsInclude>` и полные TSDoc.
-- **Проверка**: локальный прогон `vitest run src/constructors/Descriptions/__tests__/` — `2/2` файла, `4/4` теста пройдены без предупреждений.
+1. **`Descriptions.ts:153-160` и `DescriptionsDesign.tsx:248`** (`P2`, Project Rules): удалён пустой stub-геттер `Descriptions.classes` (`return {}`) и `DescriptionsDesign.initClasses()` переведён на `main: {}` согласно `constructor-architecture-and-scaffolding.md` §4.5.
+2. **`Descriptions.ts:242-345`** (`P2`, Typing Ergonomics / Deduplication / Member Ordering): расширен тип параметра `getItemRowIndices(items: readonly DescriptionsItem[])`, выделен общий метод `protected getItemSpan(item, columns)` для `getItemRowIndices` и `getItemStyles`, исправлен алфавитный порядок `getItemRowIndices` перед `getItems`.
+3. **`DescriptionsDesign.tsx:196-218`** (`P2`, Light Optimization): исключено лишнее вычисление `getSkeletonClass('classNone')` в `renderItem` при `dotted: false`.
+4. **`DescriptionsSchema.ts:58-67`** (`P2`, Boundary Hygiene): добавлена проверка `!entry.hide` в `isItem(entry)` для консистентности с `Descriptions.getItems()`.
+5. **`packages/constructor/src/constructors/Descriptions/__tests__/`** (Test Coverage): добавлены `testWarnings.ts`, `testComponents.ts`, `DescriptionsCopy.test.ts` (5), `DescriptionsInclude.test.ts` (3), `DescriptionsSchema.test.ts` (5), `Descriptions.unit.test.ts` (6), `DescriptionsDesign.test.ts` (5), расширены `Descriptions.test.ts` (3 -> 10, все исходные проверки `schema` сохранены) и `Descriptions.ssr.test.ts` (1 -> 4, исходная проверка `schema` SSR сохранена).
 
-## 3. Детальные замечания и баги (P0–P3)
+**Проверка вспомогательных файлов и D1 (`packages/d1/src/components/Ui/Descriptions/`):**
+- Все токены в `D1/properties.json` и сгенерированном `D1/styleToken.scss` верифицированы в `packages/d1/src/styles/Ui/vars.scss`; мёртвый корневой `gap` удалён; конфликт специфичности `~compact` (`(0,5,0)`/`(0,4,0)`) vs `~size--lg` (`(0,4,0)`/`(0,3,0)`) устранён; `#copy` использует `transition-property: color, opacity, background-image` и `24x24px` (`{ref.spacing.6}`); `#header` использует логический `margin-block-end`; `~bordered` использует отрицательные отступы + `overflow: hidden` на `#list` без удвоения границ; ручных правок вне `// :* [!]` нет. Изменения в `D1/properties.json` не требуются (`needs_d1_ui_regen: false`, `needs_constructor_regen: false`).
 
-### Вспомогательные файлы и обёртка `D1Descriptions`
+## 3. Подробные замечания и ошибки (`P0`–`P3`)
 
-- **Проверены и соответствуют стандартам без замечаний**:
-  - [props.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/props.ts), [types.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/types.ts), [properties.json](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/properties.json), [index.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/index.ts);
-  - [D1Descriptions.vue](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/D1Descriptions.vue), [props.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/props.ts), [index.ts](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/index.ts). Все системные метки `// :* [!]` целы, лишних импортов нет, все токены (`--d1-ref-spacing-7`, `--d1-ref-spacing-2px`, `--d1-sys-spacing-x`, `--d1-sys-spacing-outline`, `--d1-sys-opacity-overlay`, `--d1-sys-opacity-outline`, `--d1-sys-palette-success`) верифицированы в `packages/d1/src/styles/Ui/vars.scss`.
-
-### Нерешённые замечания (`P2`–`P3`)
-
-- **`P2` — Каскадный конфликт `compact` и `size="lg"` в D1** ([properties.json:90-115](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/properties.json#L90-L115), [styleToken.scss:138-186](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/styleToken.scss#L138-L186)):
-  - **Описание**: Селекторы `.d1-descriptions--compact .d1-descriptions__item` (`styleToken.scss:139`) и `.d1-descriptions--size--lg .d1-descriptions__item` (`styleToken.scss:183`) имеют одинаковую специфичность `(0,2,0)`, причём `--size--lg` идёт позже. При комбинации `<D1Descriptions size="lg" compact />` (без `bordered`) компактный `padding-block` (`--d1-sys-spacing-x`) перебивается размером `lg` (`--d1-sys-spacing-sm`).
-  - **Почему не исправлено автоматически**: Правка `D1` `properties.json` требует регенерации `styleToken.scss` через `npm run ui -- --name descriptions` (запрещено запускать на этапе изолированного ревью).
-
-- **`P2` — Неработающее свойство `gap` на корневом элементе в D1** ([properties.json:3](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/properties.json#L3), [styleToken.scss:14](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/styleToken.scss#L14)):
-  - **Описание**: В корневом правиле `.d1-descriptions` задано `gap: var(--d1-sys-spacing-sm)`, однако в конструкторе [style.scss:4](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/style.scss#L4) корневой элемент имеет `display: block`, где CSS `gap` не действует. Рекомендуется удалить лишний ключ `"gap"` из `D1` `properties.json` при следующей регенерации `npm run ui`.
-
-- **`P2` — `flex-shrink: 0` у `&__term` может ломать перенос длинных терминов** ([style.scss:40-44](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/style.scss#L40-L44)):
-  - **Описание**: `&__term` имеет `flex-shrink: 0` без `max-width`, из-за чего `overflow-wrap: anywhere` не срабатывает на длинных названиях характеристик в узких/многоколоночных контейнерах и выталкивает `&__detail` за правую границу (риск нарушения WCAG 1.4.10 Reflow). Не изменено автоматически, чтобы не сжать короткие термины в режиме `dotted` без визуальной проверки.
-
-- **`P2` — Сводные архитектурные замечания по ARIA и HTML5** ([Descriptions.ts:121-131](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/Descriptions.ts#L121-L131), [DescriptionsDesign.tsx:212-214](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/DescriptionsDesign.tsx#L212-L214)):
-  - `aria-label` / `aria-labelledby` на корневом `<div>` без `role` (WAI-ARIA 1.2 *Naming Prohibited*) и `<span class="...__leader">` как прямой потомок `<dl> > <div>` (HTML Living Standard §4.4.9). Подробности и причины отказа от несогласованного изменения DOM-контракта см. в пофайловых отчётах.
-
-- **`P3` — Мелкие замечания по стилям D1, типам, документации и тестам**:
-  - В [properties.json:60-77](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/properties.json#L60-L77) `~bordered` добавляет `border-bottom` всем `#item`, включая последнюю строку, удваивая нижнюю рамку `#list`.
-  - В [properties.json:41-44](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/properties.json#L41-L44) `#copy` указывает `transition-property: color, opacity, background-color`, но hover использует `palette-gradient` (`background-image`).
-  - В [properties.json:7](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/properties.json#L7) `#header` использует физический `margin-bottom` вместо логического `margin-block-end`; в [properties.json:117-124](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/properties.json#L117-L124) структурные правила сетки `container-max|sm` размещены на уровне D1.
-  - В [basicTypes.ts:40-45](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/basicTypes.ts#L40-L45) дженерик `DescriptionsPropsInclude` по умолчанию ограничен `DescriptionsPropsBasic` (без токен-пропов `layout`/`bordered`/`dotted`/`striped`/`compact`).
-  - В [D1Descriptions.mdx:48-50](file:///Users/tung/Documents/GitHub/dxt-ui/packages/d1/src/components/Ui/Descriptions/D1Descriptions.mdx#L48-L50) в секции Slots не перечислены слоты `extra`, `item`, `itemLabel`, `itemValue`.
-  - Требуется расширить тестовый набор в `packages/constructor/src/constructors/Descriptions/__tests__/` файлами `Descriptions.unit.test.ts`, `DescriptionsCopy.test.ts`, `DescriptionsDesign.test.ts`, `DescriptionsInclude.test.ts` (и подключить `testWarnings.ts`).
-
-
----
-
-## Статус после централизованного исправления (P0–P3)
-
-- **Исправлено:** Все выявленные замечания `P0`–`P3` (конструктор, `D1Descriptions/properties.json`, регенерация `npm run ui -- --name descriptions`) применены.
-- **Верификация:** `npx eslint` (`0` ошибок), `vue-tsc -b && vite build` в `@dxtmisha/constructor`, `@dxtmisha/wiki` и `@dxtmisha/d1` прошли успешно; сущность зарегистрирована в `packages/constructor/ai-review.md`.
-- **Остаётся вне скоупа текущего прохода:** Расширение юнит/SSR-тестов в `__tests__/`.
+- **`P2` (архитектурное, осознанно сохранено) — `<span class="...__leader">` внутри `<dl> > <div>`** ([DescriptionsDesign.tsx:212-214](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/src/constructors/Descriptions/DescriptionsDesign.tsx#L212-L214)): подробности см. в [code_review_DescriptionsDesign.md](file:///Users/tung/Documents/GitHub/dxt-ui/packages/constructor/ai-tests/Descriptions/code_review_DescriptionsDesign.md); сохраняется для совместимости с `#leader` в `properties.json` и Storybook-тестом `D1Descriptions.stories.ts:138`.
+- **Устранённые `P3` (закрыты):**
+  - В `packages/d1/src/components/Ui/Descriptions/properties.json` физические `margin-bottom` / `border-bottom-*` на `#leader` и `~bordered #item` переведены на логические `margin-block-end` / `border-block-end-*` с перегенерацией `styleToken.scss`.
+  - В `Descriptions.ts` `getCopyBinds()` уточняет `aria-label` кнопок копирования по `item.label` (`"${copyText}: ${item.label}"` с откатом на `copyText` при пустой подписи).
+  - В `packages/wiki` добавлен `Descriptions/slot.{en,ru}.mdx` (`extra`, `item`, `itemLabel`, `itemValue`) и перегенерирован `D1Descriptions.mdx`.

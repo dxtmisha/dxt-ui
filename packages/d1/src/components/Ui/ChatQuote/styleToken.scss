@@ -11,6 +11,9 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
+    --d1-icon-width: var(--d1-ref-spacing-4);
+    --d1-image-font-size: var(--d1-ref-spacing-4);
+    
     gap: var(--d1-sys-spacing-xs);
     
     @include ui.paddingX(#{var(--d1-sys-spacing-sm)});
@@ -64,14 +67,27 @@
     }
     
     &__remove {
-      padding: var(--d1-ref-spacing-2px);
+      --d1-icon-width: var(--d1-ref-spacing-4);
+      --d1-image-font-size: var(--d1-ref-spacing-4);
+      
+      @include ui.width(#{var(--d1-ref-spacing-5)});
+      @include ui.height(#{var(--d1-ref-spacing-5)});
+      
+      opacity: var(--d1-sys-opacity-surface-medium);
       
       border-radius: var(--d1-sys-rounded-full);
+      
+      transition-duration: var(--d-sys-transitionDuration-sm);
+      transition-property: opacity;
+      
+      @include ui.hover('.d1-chatQuote') {
+        opacity: var(--d1-sys-opacity-primary-high);
+      }
       
       &:focus-visible {
         @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
         
-        outline-width: var(--d1-ref-spacing-1);
+        outline-width: var(--d1-ref-spacing-2px);
         outline-style: solid;
         @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
       }
@@ -99,7 +115,12 @@
     }
     
     &--inline {
-      @include ui.paddingX(#{var(--d1-sys-spacing-xs)});
+      --d1-icon-width: var(--d1-ref-spacing-4);
+      --d1-image-font-size: var(--d1-ref-spacing-4);
+      
+      gap: var(--d1-sys-spacing-x);
+      
+      @include ui.paddingX(#{var(--d1-ref-spacing-6px)});
       @include ui.paddingY(#{var(--d1-ref-spacing-2px)});
       
       @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
@@ -116,13 +137,21 @@
       
       & .d1-chatQuote__text {
         font-family: var(--d1-sys-font-family-basic), sans-serif;
-        @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+        @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
         font-weight: var(--d1-sys-font-weight-medium);
-        @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
-        letter-spacing: var(--d1-sys-letterSpacing-xs);
+        @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+        letter-spacing: var(--d1-sys-letterSpacing-xl);
         
         @include ui.colorOpacity(#{var(--d1-sys-opacity-primary-high)}); @include ui.color('init');
         @include ui.paletteColor(#{var(--d1-sys-palette-primary)});
+      }
+      
+      & .d1-chatQuote__remove {
+        --d1-icon-width: var(--d1-ref-spacing-3);
+        --d1-image-font-size: var(--d1-ref-spacing-3);
+        
+        @include ui.width(#{var(--d1-ref-spacing-4)});
+        @include ui.height(#{var(--d1-ref-spacing-4)});
       }
     }
     

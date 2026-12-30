@@ -4,9 +4,11 @@ import type { ButtonComponentInclude } from '../Button'
 import type { ChatQuoteComponentInclude, ChatQuoteItem } from '../ChatQuote'
 import type { InputFileItemComponentInclude } from '../InputFileItem'
 
+import type { ModelEmits } from '../../types/modelTypes'
 import type {
   ChatAttachmentItem,
   ChatAttachmentRejectReason,
+  ChatComposerSegment,
   ChatComposerSlotData,
   ChatComposerSubmitData
 } from './basicTypes'
@@ -29,32 +31,32 @@ export type ChatComposerComponents = ButtonComponentInclude
  *
  * Тип, описывающий доступные события.
  */
-export type ChatComposerEmits = {
-  /** Updates v-model text value / Обновляет текстовое значение v-model */
-  'update:modelValue': [value: string]
-  /** Emitted on text input change / Вызывается при изменении текста */
-  'input': [value: string, event: Event]
-  /** Emitted when submitting the message / Вызывается при отправке сообщения */
-  'submit': [data: ChatComposerSubmitData]
-  /** Emitted when stopping active AI generation / Вызывается при остановке генерации */
-  'stop': []
-  /** Emitted when valid files are attached via picker, drop, or paste / Вызывается при прикреплении валидных файлов */
-  'attach': [files: File[]]
-  /** Emitted when files fail size or count constraints / Вызывается при отклонении файлов по размеру или количеству */
-  'attachReject': [files: File[], reason: ChatAttachmentRejectReason]
-  /** Emitted when removing an attachment / Вызывается при удалении вложения */
-  'removeAttachment': [item: ChatAttachmentItem, index: number]
-  /** Emitted when retrying a failed attachment / Вызывается при повторе загрузки вложения */
-  'retryAttachment': [item: ChatAttachmentItem, index: number]
-  /** Emitted when removing a quote / Вызывается при удалении цитаты */
-  'removeQuote': [item: ChatQuoteItem, index: number]
-  /** Emitted when clicking a quote in the composer / Вызывается при клике по цитате в композере */
-  'quoteClick': [item: ChatQuoteItem]
-  /** Emitted when the textarea receives focus / Вызывается при фокусе поля ввода */
-  'focus': [event: FocusEvent]
-  /** Emitted when the textarea loses focus / Вызывается при потере фокуса поля ввода */
-  'blur': [event: FocusEvent]
-}
+export type ChatComposerEmits
+  = ModelEmits<string>
+    & {
+      /** Emitted on text input change / Вызывается при изменении текста */
+      input: [value: string, event: Event]
+      /** Emitted when submitting the message / Вызывается при отправке сообщения */
+      submit: [data: ChatComposerSubmitData]
+      /** Emitted when stopping active AI generation / Вызывается при остановке генерации */
+      stop: []
+      /** Emitted when valid files are attached via picker, drop, or paste / Вызывается при прикреплении валидных файлов */
+      attach: [files: File[]]
+      /** Emitted when files fail size or count constraints / Вызывается при отклонении файлов по размеру или количеству */
+      attachReject: [files: File[], reason: ChatAttachmentRejectReason]
+      /** Emitted when removing an attachment / Вызывается при удалении вложения */
+      removeAttachment: [item: ChatAttachmentItem, index: number]
+      /** Emitted when retrying a failed attachment / Вызывается при повторе загрузки вложения */
+      retryAttachment: [item: ChatAttachmentItem, index: number]
+      /** Emitted when removing a quote / Вызывается при удалении цитаты */
+      removeQuote: [item: ChatQuoteItem, index: number]
+      /** Emitted when clicking a quote in the composer / Вызывается при клике по цитате в композере */
+      quoteClick: [item: ChatQuoteItem]
+      /** Emitted when the textarea receives focus / Вызывается при фокусе поля ввода */
+      focus: [event: FocusEvent]
+      /** Emitted when the textarea loses focus / Вызывается при потере фокуса поля ввода */
+      blur: [event: FocusEvent]
+    }
 
 /**
  * Type describing available properties.
@@ -74,6 +76,8 @@ export interface ChatComposerExpose extends ConstrExpose<HTMLDivElement, object>
   submit(): void
   /** Returns current text value / Возвращает текущее текстовое значение */
   getValue(): string
+  /** Returns ordered segments of text and inline quotes / Возвращает упорядоченные сегменты текста и инлайн-цитат */
+  getSegments(): ChatComposerSegment[]
 }
 
 /**

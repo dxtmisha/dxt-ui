@@ -1,4 +1,3 @@
-import type { ButtonPropsBasic, ButtonPropsInclude } from '../Button'
 import type { IconPropsBasic, IconPropsInclude, IconValue } from '../Icon'
 import type { SkeletonPropsInclude } from '../Skeleton'
 
@@ -18,10 +17,8 @@ type ChatQuotePropsToken = {
 
 /** Basic properties of the ChatQuote component / Базовые свойства компонента ChatQuote */
 export type ChatQuotePropsBasic<
-  Icon extends IconPropsBasic = IconPropsBasic,
-  Button extends ButtonPropsBasic = ButtonPropsBasic
-> = ButtonPropsInclude<Button>
-  & IconPropsInclude<Icon>
+  Icon extends IconPropsBasic = IconPropsBasic
+> = IconPropsInclude<Icon>
   & SkeletonPropsInclude
   & TextQuotePropsInclude
   & TextRemoveQuotePropsInclude

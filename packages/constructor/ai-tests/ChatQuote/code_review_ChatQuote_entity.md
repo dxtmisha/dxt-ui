@@ -1,36 +1,30 @@
-# Код-ревью сущности: `ChatQuote`
+# Регрессионное код-ревью сущности: `ChatQuote`
 
-## 1. Краткое резюме и оценка качества
+## 1. Резюме и оценка качества
 
-**Итоговая оценка:** `96 -> 100 / 100` (**Grade: A**)
-
-Сущность `ChatQuote` (5 логических файлов + вспомогательные `basicTypes.ts`, `props.ts`, `types.ts`, `properties.json`, `style.scss`, `index.ts` и тесты) спроектирована как чистый листовой конструктор для цитирования в сообщениях и в строчном pill-формате поля ввода. Межфайловые контракты, `compMod`-привязка (`'remove'`), стили (`mixinChatQuote`), локализация через `TextInclude` и экспорты согласованы. Оба найденных в пофайловых ревью дефекта `P2` (`ChatQuoteText.ts` — Unicode-усечение, `ChatQuote.ts` — `aria-disabled` на `<div>`) устранены на месте и закрыты тестами.
+- **Оценка**: **A** (`97 -> 100 / 100`) после регрессионного ревью изменений сессии (`ChatQuote.ts`, `ChatQuoteDesign.tsx`, `basicTypes.ts`, `props.ts`, `types.ts`, `style.scss`, `D1ChatQuote.vue`, `D1ChatQuote/props.ts`, `D1ChatQuote/properties.json`).
+- **Статус финализации**: Fast Track (`0` нерешённых `P0` / `P1`), `eslint`: 0 ошибок, `vitest`: 5/5 + 1/1 SSR.
 
 | Категория | Оценка | Комментарий |
 | --- | --- | --- |
-| Architecture & Modularity | 10/10 | Чёткое разделение на Text/Event/Include/Orchestrator/Design |
-| Dependencies & Usages | 10/10 | Листовой конструктор для `ChatComposer` и `ChatMessage`, без циклов |
-| Modernity vs Legacy | 10/10 | Типы, слоты, `properties.json` и `style.scss` соответствуют стандарту v2 |
-| Component / Class / Hook Design | 10/10 | Единые контракты `ChatQuoteItem`, `ChatQuoteSlotData`, `ChatQuotePropsInclude` |
-| Security | 10/10 | Отсутствует инъекция HTML/URL |
-| Accessibility & ARIA | 10/10 | Валидный WAI-ARIA после правки `ChatQuote.ts`, `forcedColorsDisabled` в `style.scss`, нет вложенных кнопок |
-| SSR & Isomorphism | 10/10 | Чистый SSR-рендер без браузерных API |
-| Memory Safety | 10/10 | Нет глобального состояния и утечек |
-| Bugs & Edge Cases | 10/10 | Закрыты Unicode/эмодзи, `NaN`/`Infinity`, `disabled`, inline vs block truncation |
-| Unit Tests | 10/10 | Интеграционные (`ChatQuote.test.ts`) и SSR (`ChatQuote.ssr.test.ts`) тесты покрывают все контракты |
-| Project Rules | 10/10 | Проверены `basicTypes.ts`, `props.ts`, `types.ts` (слоты `any`), `style.scss` (без хардкода цветов/отступов), `index.ts` |
+| Architecture & Modularity | A | Замена `ButtonInclude` на `IconLiteInclude` (как в `Tag`) убрала лишнюю зависимость от `Button` и уменьшила высоту строчного чипа до ~20px |
+| Dependencies & Usages | A | `ChatQuotePropsBasic<Icon>` и `D1ChatQuote.vue` синхронизированы; неиспользуемые типы `Button` удалены |
+| Modernity vs Legacy | A | Нативный `<button>` с `IconLiteInclude`, логические CSS-свойства |
+| Component / Class / Hook Design | A | `getRemoveBinds()` и `renderRemove()` соответствуют архитектуре конструкторов |
+| Security | A | Безопасный текстовый вывод без `v-html` |
+| Accessibility & ARIA | A | Область клика 24×24px (WCAG 2.2 SC 2.5.8) через `absoluteAfter`, парный `forcedColorsFocus` на `&__body` и `&__remove`, `aria-label` через `TextInclude` |
+| SSR & Isomorphism | A | Пройден `ChatQuote.ssr.test.ts` |
+| Memory Safety | A | Нет подписок/таймеров |
+| Bugs & Edge Cases | A | Корректная усечённая обрезка суррогатных пар эмодзи, раздельные не вложенные кнопки `body` и `remove` |
+| Unit Tests | A | `ChatQuote.test.ts` (5/5) + `ChatQuote.ssr.test.ts` (1/1) |
+| Project Rules | A | `styleToken.scss` перегенерирован через `dxt-ui`, без ручных правил вне `// :style [!]` |
 
----
+## 2. Применённые немедленные исправления (`P2` и не поведенческие `P1`)
 
-## 2. Применённые немедленные исправления (P2 и неповеденческие P1)
+1. **`ChatQuote/style.scss` (`&__body`) — `P2` (Accessibility & Styling Separation)**
+   - **Причина**: В `D1ChatQuote/properties.json` у `#body` задан `focus-visible`, но в `ChatQuote/style.scss` отсутствовал парный `@include ui.forcedColorsFocus`.
+   - **Исправление**: Добавлен `&:focus-visible { @include ui.forcedColorsFocus; }` в `&__body`.
 
-Все немедленные исправления применены и задокументированы в пофайловых отчётах:
-- `src/constructors/ChatQuote/ChatQuoteText.ts` (`P2`) — безопасное усечение по Unicode code points (`Array.from`) и валидация `Number.isFinite(maxLength)`.
-- `src/constructors/ChatQuote/ChatQuote.ts` (`P2`) — удаление невалидного `aria-disabled` с корневого `<div>`.
-- `src/constructors/ChatQuote/__tests__/ChatQuote.test.ts` — добавлены регрессионные проверки обоих исправлений.
+## 3. Подробные замечания и баги (`P0`–`P3`)
 
----
-
-## 3. Подробные находки и дефекты (P0–P3)
-
-После проверки межфайловых связей, `properties.json`, `style.scss`, `props.ts`, `types.ts`, `basicTypes.ts` и `index.ts` нерешённых дефектов `P0`–`P3` не обнаружено.
+Нерешённых замечаний `P0`–`P3` нет.

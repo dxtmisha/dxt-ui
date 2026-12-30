@@ -45,6 +45,8 @@
     "postinstall": "npm run prompt"
   },
   "files": [
+    "packages/video/dist",
+    "packages/video/package.json",
     "packages/maps/dist",
     "packages/maps/package.json",
     "packages/ai/dist",
@@ -70,6 +72,10 @@
     "LICENSE"
   ],
   "exports": {
+    "./video": {
+      "import": "./dist/video.js",
+      "types": "./dist/video.d.ts"
+    },
     "./maps": {
       "import": "./dist/maps.js",
       "types": "./dist/maps.d.ts"
@@ -191,6 +197,7 @@
     "@microsoft/api-extractor": "^7.61.1"
   },
   "dependencies": {
+    "@dxtmisha/video": "workspace:*",
     "@dxtmisha/ai": "workspace:*",
     "@dxtmisha/cms": "workspace:*",
     "@dxtmisha/cms-api": "workspace:*",

@@ -19,7 +19,7 @@
     "border-radius": "{sys.rounded.full}",
     "=?icon-width": "{ref.spacing.3}",
     "=?image-font-size": "{ref.spacing.3}",
-    "opacity": "{sys.opacity.surface.medium}",
+    "opacity": "{sys.opacity.surface.high}",
     "transition-property": "opacity",
     "transition-duration": "{d.sys.transitionDuration.sm}",
     "hover": {
@@ -63,14 +63,18 @@
   "~size": {
     "sm": {
       "height": "{ref.spacing.6}",
-      "link|font": "{font.labelSmall}"
+      "link|font": "{font.labelSmall}",
+      "=?icon-width": "{ref.spacing.3}",
+      "=?image-font-size": "{ref.spacing.3}"
     },
     "md": {
       "height": "{ref.spacing.7}"
     },
     "lg": {
       "height": "{ref.spacing.8}",
-      "link|font": "{font.labelLarge}"
+      "link|font": "{font.labelLarge}",
+      "=?icon-width": "{ref.spacing.5}",
+      "=?image-font-size": "{ref.spacing.5}"
     },
     "_default": "md"
   },

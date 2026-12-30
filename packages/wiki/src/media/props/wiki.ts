@@ -162,6 +162,7 @@ import { wikiTag } from './wikiTag'
 import { wikiTimeline } from './wikiTimeline'
 import { wikiTimePicker } from './wikiTimePicker'
 import { wikiTooltip } from './wikiTooltip'
+import { wikiVideo } from './wikiVideo'
 import { wikiWindow } from './wikiWindow'
 
 export const wiki: StorybookArgsToList = {
@@ -327,5 +328,6 @@ export const wiki: StorybookArgsToList = {
   ...wikiTimeline,
   ...wikiTimePicker,
   ...wikiTooltip,
+  ...wikiVideo,
   ...wikiWindow
 }

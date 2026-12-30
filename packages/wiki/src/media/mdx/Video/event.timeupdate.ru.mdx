@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `timeupdate`
+
+Срабатывает периодически при обновлении текущей позиции или буферизации.
+
+**Параметры:**
+
+- `payload: { currentTime: number, duration: number, buffered: number }` — текущее время, общая длительность и буферизированная позиция в секундах.
+
+<Source code={`<Video :src="url" @timeupdate="onTimeUpdate" />`} language="html"/>

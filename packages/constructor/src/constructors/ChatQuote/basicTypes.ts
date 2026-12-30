@@ -16,6 +16,8 @@ export interface ChatQuoteItem {
   author?: string
   /** Optional identifier of the source message for jump-to-message navigation / Необязательный идентификатор исходного сообщения для перехода */
   messageId?: string
+  /** Optional custom icon for inline mention or file reference chips / Необязательная иконка для строчного чипа упоминания или файла */
+  icon?: string
 }
 
 /**

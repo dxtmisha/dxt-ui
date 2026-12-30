@@ -33,8 +33,6 @@
 
   &__close {
     @include ui.flexInlineCenter;
-    // WCAG 2.2 SC 2.5.8 minimum 24x24px touch target
-    @include ui.absoluteAfter(calc((100% - 24px) / 2));
 
     flex-shrink: 0;
     box-sizing: border-box;
@@ -44,7 +42,13 @@
     color: inherit;
     font: inherit;
     appearance: none;
-    cursor: pointer;
+
+    &:is(button) {
+      // WCAG 2.2 SC 2.5.8 minimum 24x24px touch target
+      @include ui.absoluteAfter(calc((100% - 24px) / 2));
+
+      cursor: pointer;
+    }
 
     &:focus-visible {
       @include ui.forcedColorsFocus;
@@ -54,6 +58,10 @@
       cursor: not-allowed;
 
       @include ui.forcedColorsDisabled;
+    }
+
+    &[aria-disabled='true'] {
+      cursor: default;
     }
 
     @include ui.mediaPrefersReducedMotion {

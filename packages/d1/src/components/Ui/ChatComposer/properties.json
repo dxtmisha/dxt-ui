@@ -34,6 +34,10 @@
     "placeholder": {
       "color": "{sys.palette.onSurface}",
       "color-opacity": "{sys.opacity.surface.medium}"
+    },
+    "&[data-empty='true']::before": {
+      "color": "{sys.palette.onSurface}",
+      "color-opacity": "{sys.opacity.surface.medium}"
     }
   },
   "#toolbar": {

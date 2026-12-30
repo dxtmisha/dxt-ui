@@ -77,7 +77,7 @@ export class Drawer extends ModalAbstract {
 
         return {
           dense: true,
-          ...(this.props.divider !== undefined ? { divider: this.props.divider } : {}),
+          divider: false,
           alignment: positionSettings.alignment,
           origin: positionSettings.origin,
           ...(this.props.barsBackHide !== undefined ? { closeButton: this.props.barsBackHide } : {})

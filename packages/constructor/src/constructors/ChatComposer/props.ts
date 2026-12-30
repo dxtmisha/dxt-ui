@@ -6,6 +6,7 @@ import type { IconPropsBasic, IconValue } from '../Icon'
 import type { InputFileItemPropsBasic, InputFileItemPropsInclude } from '../InputFileItem'
 import type { TextareaAutosizePropsBasic } from '../TextareaAutosize'
 
+import type { ModelProps } from '../../types/modelTypes'
 import type {
   TextAttachFilePropsInclude,
   TextChatInputPropsInclude,
@@ -36,6 +37,7 @@ export type ChatComposerPropsBasic<
 > = ButtonPropsInclude<Button>
   & ChatQuotePropsInclude<ChatQuote>
   & InputFileItemPropsInclude<InputFileItem>
+  & ModelProps<string>
   & TextAttachFilePropsInclude
   & TextChatInputPropsInclude
   & TextDeletePropsInclude
@@ -44,8 +46,6 @@ export type ChatComposerPropsBasic<
   & TextStopPropsInclude
   & {
     // Value
-    /** Two-way bound text value (v-model) / Двусторонне связанный текст сообщения (v-model) */
-    modelValue?: string
     /** Initial or controlled text value / Начальное или управляемое текстовое значение */
     value?: string
     /** Placeholder text inside the textarea / Плейсхолдер внутри поля ввода */

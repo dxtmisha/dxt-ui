@@ -8,6 +8,10 @@ import stepsVerticalEn from './vertical.en.mdx'
 import stepsVerticalRu from './vertical.ru.mdx'
 import stepsEventChangeEn from './event.change.en.mdx'
 import stepsEventChangeRu from './event.change.ru.mdx'
+import stepsExposeEn from './expose.en.mdx'
+import stepsExposeRu from './expose.ru.mdx'
+import stepsSlotEn from './slot.en.mdx'
+import stepsSlotRu from './slot.ru.mdx'
 
 /**
  * MDX files for Steps component
@@ -32,6 +36,14 @@ export const wikiMdxSteps: StorybookComponentsMdxItem = {
     'event.change': {
       en: stepsEventChangeEn,
       ru: stepsEventChangeRu
+    },
+    'expose': {
+      en: stepsExposeEn,
+      ru: stepsExposeRu
+    },
+    'slot': {
+      en: stepsSlotEn,
+      ru: stepsSlotRu
     }
   }
 }

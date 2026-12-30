@@ -21,7 +21,7 @@ const propsNames: StorybookProps = [
 
 const slotsNames: StorybookSlots = [
   // :slotsList [!] System label / Системная метка
-  { name: 'default', description: `Default slot appended after the list / Основной слот после списка`, properties: [{ name: 'props', type: '(() => any) | undefined' }] },
+  { name: 'default', description: `Default slot appended inside the list after items / Основной слот внутри списка после записей`, properties: [{ name: 'props', type: '(() => any) | undefined' }] },
   { name: 'description', description: `Custom description slot / Пользовательский слот описания`, properties: [{ name: 'props', type: '(TimelineSlotData) | undefined' }] },
   { name: 'dot', description: `Custom dot/node slot / Пользовательский слот маркера узла`, properties: [{ name: 'props', type: '(TimelineSlotData) | undefined' }] },
   { name: 'item', description: `Custom full item slot / Пользовательский слот записи целиком`, properties: [{ name: 'props', type: '(TimelineSlotData) | undefined' }] },

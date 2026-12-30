@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import type { SelectionCardEventData, SelectionCardExpose } from '@dxtmisha/constructor/SelectionCard'
 
-import DemoBox from '../../components/DemoBox.vue'
 import DemoFlex from '../../components/DemoFlex.vue'
 import DemoValue from '../../components/DemoValue.vue'
 
@@ -35,7 +34,7 @@ const runExpose = (action: 'toggle' | 'focus' | 'check') => {
   <D1Page label="SelectionCard">
     <D1Section description="Clickable radio and checkbox option cards wrapping native hidden inputs for delivery methods, payment options, and add-ons.">
       <D1Group label="1. Radio Group (Delivery Methods)">
-        <DemoFlex style="flex-direction: column; align-items: stretch">
+        <div class="demo-selection-card-page__list">
           <D1SelectionCard
             v-model:selected="deliveryMethod"
             name="delivery"
@@ -71,12 +70,12 @@ const runExpose = (action: 'toggle' | 'focus' | 'check') => {
             block
             @change="recordChange"
           />
-        </DemoFlex>
+        </div>
         <DemoValue label="Selected delivery" :value="deliveryMethod"/>
       </D1Group>
 
       <D1Group label="2. Checkbox Group (multiple) & Standalone Boolean Mode">
-        <DemoFlex style="flex-direction: column; align-items: stretch">
+        <div class="demo-selection-card-page__list">
           <D1SelectionCard
             v-model:selected="addons"
             multiple
@@ -110,12 +109,12 @@ const runExpose = (action: 'toggle' | 'focus' | 'check') => {
             block
             @change="recordChange"
           />
-        </DemoFlex>
+        </div>
         <DemoValue label="State" :value="`addons=[${addons.join(', ')}], standalone=${standaloneValue}`"/>
       </D1Group>
 
       <D1Group label="3. Layouts: indicatorPosition=end, indicatorHide, horizontal, compact, invalid">
-        <DemoFlex style="flex-direction: column; align-items: stretch">
+        <div class="demo-selection-card-page__list">
           <D1SelectionCard
             indicator-position="end"
             horizontal
@@ -137,11 +136,11 @@ const runExpose = (action: 'toggle' | 'focus' | 'check') => {
             label="Required selection"
             caption="Please select a valid payment card"
           />
-        </DemoFlex>
+        </div>
       </D1Group>
 
       <D1Group label="4. Sizes (sm / md / lg), roundedFull & Palettes">
-        <DemoFlex>
+        <DemoFlex align="start">
           <D1SelectionCard size="sm" :value="true" label="Size sm" meta="$1" style="flex: 1 1 200px"/>
           <D1SelectionCard size="md" :value="true" label="Size md" meta="$2" style="flex: 1 1 200px"/>
           <D1SelectionCard size="lg" :value="true" rounded-full label="Size lg roundedFull" meta="$3" style="flex: 1 1 220px"/>
@@ -165,18 +164,27 @@ const runExpose = (action: 'toggle' | 'focus' | 'check') => {
           <D1Button label="isSelected()" size="sm" outline @click="runExpose('check')"/>
         </DemoFlex>
         <DemoValue label="Expose result" :value="exposeOutput"/>
-        <DemoFlex>
-          <DemoBox dir="rtl" style="flex: 1 1 260px">
-            <D1SelectionCard :value="true" block label="توصيل سريع" meta="مجاني" description="التسليم غداً"/>
-          </DemoBox>
-          <DemoBox style="flex: 1 1 260px">
-            <D1Skeleton :active="true">
-              <D1SelectionCard is-skeleton block label="Loading option" description="Fetching rates..."/>
-            </D1Skeleton>
-          </DemoBox>
+        <DemoFlex align="start">
+          <D1SelectionCard dir="rtl" :value="true" block label="توصيل سريع" meta="مجاني" description="التسليم غداً" style="flex: 1 1 260px"/>
+          <D1Skeleton :active="true" style="flex: 1 1 260px">
+            <D1SelectionCard is-skeleton block icon="local_shipping" label="Loading option" meta="$4.90" description="Fetching rates..."/>
+          </D1Skeleton>
         </DemoFlex>
         <DemoValue label="Event log" :value="eventLog.length ? eventLog.join(' | ') : 'Click any card above'"/>
       </D1Group>
     </D1Section>
   </D1Page>
 </template>
+
+<style lang="scss">
+@use '@dxtmisha/d1/ui-properties' as ui;
+
+.demo-selection-card-page {
+  &__list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: ui.v('?sys.spacing.xs');
+  }
+}
+</style>

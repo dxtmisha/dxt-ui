@@ -178,6 +178,11 @@ export class TextInclude {
     return this.get('textCodeSample')
   }
 
+  /** Completed status text / Текст завершённого состояния */
+  get completed(): string | undefined {
+    return this.get('textCompleted')
+  }
+
   /** Confirm action text / Текст действия подтверждения */
   get confirm(): string | undefined {
     return this.get('textConfirm')
@@ -579,6 +584,66 @@ export class TextInclude {
   /** Upload success text / Текст успешной загрузки */
   get uploadSuccess(): string | undefined {
     return this.get('textUploadSuccess')
+  }
+
+  /** Accessible video player label / Доступная подпись видеоплеера */
+  get video(): string | undefined {
+    return this.get('textVideo')
+  }
+
+  /** Empty video source text / Текст при отсутствии источника видео */
+  get videoEmpty(): string | undefined {
+    return this.get('textVideoEmpty')
+  }
+
+  /** Video loading error text / Текст ошибки загрузки видео */
+  get videoError(): string | undefined {
+    return this.get('textVideoError')
+  }
+
+  /** Enter fullscreen text / Текст входа в полноэкранный режим */
+  get videoFullscreen(): string | undefined {
+    return this.get('textVideoFullscreen')
+  }
+
+  /** Exit fullscreen text / Текст выхода из полноэкранного режима */
+  get videoFullscreenExit(): string | undefined {
+    return this.get('textVideoFullscreenExit')
+  }
+
+  /** Loop playback text / Текст зацикливания воспроизведения */
+  get videoLoop(): string | undefined {
+    return this.get('textVideoLoop')
+  }
+
+  /** Mute audio text / Текст отключения звука */
+  get videoMute(): string | undefined {
+    return this.get('textVideoMute')
+  }
+
+  /** Picture-in-Picture mode text / Текст режима картинка-в-картинке */
+  get videoPictureInPicture(): string | undefined {
+    return this.get('textVideoPictureInPicture')
+  }
+
+  /** Playback speed text / Текст скорости воспроизведения */
+  get videoPlaybackRate(): string | undefined {
+    return this.get('textVideoPlaybackRate')
+  }
+
+  /** Seek video timeline text / Текст перемотки шкалы видео */
+  get videoSeek(): string | undefined {
+    return this.get('textVideoSeek')
+  }
+
+  /** Unmute audio text / Текст включения звука */
+  get videoUnmute(): string | undefined {
+    return this.get('textVideoUnmute')
+  }
+
+  /** Volume control text / Текст управления громкостью */
+  get videoVolume(): string | undefined {
+    return this.get('textVideoVolume')
   }
 
   /** Week text / Текст "неделя" */

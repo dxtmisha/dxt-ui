@@ -90,8 +90,7 @@ export class ChatMessage extends DesignLogicAbstract<
       canCreate: () => SkeletonInclude.is(this.props),
       parameters: () => [
         this.props,
-        this.naming,
-        ['classTextVariant']
+        this.naming
       ]
     },
     text: {
@@ -202,6 +201,16 @@ export class ChatMessage extends DesignLogicAbstract<
   }
 
   /**
+   * Checks whether the message bubble renders with a filled background surface.
+   *
+   * Проверяет, отображается ли пузырь сообщения с заполненным фоном.
+   * @returns true when bubble has background surface / true, если у пузыря есть фон
+   */
+  hasBubbleBackground(): boolean {
+    return this.props.layout !== 'feed' || this.getRole() === 'user'
+  }
+
+  /**
    * Checks whether metadata header (author, badge, or meta timestamp) should be displayed.
    *
    * Проверяет, нужно ли отображать заголовок метаданных (автор, бейдж, время).
@@ -274,6 +283,48 @@ export class ChatMessage extends DesignLogicAbstract<
    */
   getRole(): ChatMessageRole {
     return this.props.role ?? 'assistant'
+  }
+
+  /**
+   * Returns skeleton background class when `isSkeleton` is enabled.
+   *
+   * Возвращает класс фона скелетона при включённом `isSkeleton`.
+   * @returns background skeleton class / имя класса фона скелетона
+   */
+  getSkeletonBackgroundClass(): string {
+    if (!this.props.isSkeleton) {
+      return ''
+    }
+
+    return this.callInstance('skeleton', item => item.classesSkeleton.classBackground, '')
+  }
+
+  /**
+   * Returns skeleton primary text class when `isSkeleton` is enabled.
+   *
+   * Возвращает класс основного текста скелетона при включённом `isSkeleton`.
+   * @returns primary text skeleton class / имя класса основного текста скелетона
+   */
+  getSkeletonTextClass(): string {
+    if (!this.props.isSkeleton) {
+      return ''
+    }
+
+    return this.callInstance('skeleton', item => item.classesSkeleton.classText, '')
+  }
+
+  /**
+   * Returns skeleton secondary text class when `isSkeleton` is enabled.
+   *
+   * Возвращает класс вторичного текста скелетона при включённом `isSkeleton`.
+   * @returns secondary text skeleton class / имя класса вторичного текста скелетона
+   */
+  getSkeletonTextVariantClass(): string {
+    if (!this.props.isSkeleton) {
+      return ''
+    }
+
+    return this.callInstance('skeleton', item => item.classesSkeleton.classTextVariant, '')
   }
 
   /**

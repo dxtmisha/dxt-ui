@@ -202,6 +202,7 @@ import _D1TextareaAutosize from '../components/Ui/TextareaAutosize/D1TextareaAut
 import _D1TimePicker from '../components/Ui/TimePicker/D1TimePicker.vue'
 import _D1Timeline from '../components/Ui/Timeline/D1Timeline.vue'
 import _D1Tooltip from '../components/Ui/Tooltip/D1Tooltip.vue'
+import _D1Video from '../components/Ui/Video/D1Video.vue'
 import _D1Widget from '../components/Ui/Widget/D1Widget.vue'
 import _D1WidgetGrid from '../components/Ui/WidgetGrid/D1WidgetGrid.vue'
 import _D1Window from '../components/Ui/Window/D1Window.vue'
@@ -409,6 +410,7 @@ declare module '@vue/runtime-core' {
     D1TimePicker: typeof _D1TimePicker
     D1Timeline: typeof _D1Timeline
     D1Tooltip: typeof _D1Tooltip
+    D1Video: typeof _D1Video
     D1Widget: typeof _D1Widget
     D1WidgetGrid: typeof _D1WidgetGrid
     D1Window: typeof _D1Window
