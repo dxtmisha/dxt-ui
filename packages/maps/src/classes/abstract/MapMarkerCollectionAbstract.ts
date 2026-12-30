@@ -3,18 +3,26 @@ import type { MapCoordinates, MapMarkerOptions } from '../../types/mapsTypes'
 
 /**
  * Collection of all markers attached to a single map, keyed by stable string identifiers.
+ * Guards against race conditions when `remove()` or `reset()` is called while a marker is still being created.
  *
  * Набор всех меток одной карты с доступом по постоянным строковым идентификаторам.
+ * Защищён от гонок, когда `remove()` или `reset()` вызываются во время асинхронного создания метки.
  */
 export abstract class MapMarkerCollectionAbstract<
   MapInstance,
   Item extends MapMarkerAbstract<MapInstance, unknown>
 > {
-  /** Markers indexed by identifier / Метки по идентификаторам */
+  /** Active markers indexed by identifier / Активные метки по идентификаторам */
   private readonly markers = new Map<string, Item>()
+
+  /** Markers currently being created asynchronously / Метки в процессе асинхронного создания */
+  private readonly pending = new Map<string, Item>()
 
   /** Auto-increment sequence for generated IDs / Счётчик для автогенерации идентификаторов */
   private nextSequence = 1
+
+  /** Revision incremented on reset to cancel stale pending additions / Счётчик ревизий для отмены устаревших добавлений */
+  private revision = 0
 
   /**
    * Constructor
@@ -82,9 +90,32 @@ export abstract class MapMarkerCollectionAbstract<
    */
   async add(position: MapCoordinates, options: MapMarkerOptions = {}): Promise<string | undefined> {
     const id = options.id ?? `marker-${this.nextSequence++}`
-    const item = this.createItem(id, this.map, position, options)
+    const currentRevision = this.revision
+    const previousPending = this.pending.get(id)
 
-    if (await item.create() === undefined) {
+    if (previousPending) {
+      previousPending.remove()
+    }
+
+    const item = this.createItem(id, this.map, position, options)
+    this.pending.set(id, item)
+
+    let created: unknown
+
+    try {
+      created = await item.create()
+    } finally {
+      if (this.pending.get(id) === item) {
+        this.pending.delete(id)
+      }
+    }
+
+    if (created === undefined) {
+      return undefined
+    }
+
+    if (currentRevision !== this.revision) {
+      item.remove()
       return undefined
     }
 
@@ -99,23 +130,33 @@ export abstract class MapMarkerCollectionAbstract<
   }
 
   /**
-   * Removes a marker by identifier.
+   * Removes a marker by identifier, cancelling it even if creation is still pending.
    *
-   * Удаляет метку по идентификатору.
+   * Удаляет метку по идентификатору, отменяя её даже на этапе создания.
    * @param id marker identifier / идентификатор метки
    */
   remove(id: string): this {
+    const pendingItem = this.pending.get(id)
+
+    if (pendingItem) {
+      pendingItem.remove()
+      this.pending.delete(id)
+    }
+
     this.markers.get(id)?.remove()
     this.markers.delete(id)
     return this
   }
 
   /**
-   * Removes all markers from the collection and the map.
+   * Removes all markers (including pending ones) from the collection and the map.
    *
-   * Удаляет все метки из коллекции и с карты.
+   * Удаляет все метки (включая создающиеся) из коллекции и с карты.
    */
   reset(): this {
+    this.revision++
+    this.pending.forEach(item => item.remove())
+    this.pending.clear()
     this.markers.forEach(item => item.remove())
     this.markers.clear()
     return this

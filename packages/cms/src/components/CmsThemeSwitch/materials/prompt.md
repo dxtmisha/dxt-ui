@@ -13,14 +13,15 @@ Everything below this line has the absolute highest priority and overrides any p
 - **Purpose**: Compact three-mode CMS color theme switcher (`auto`, `light`, `dark`) designed for profile menus and user settings panels.
 
 ## Architecture & Component Resolution Rules
-- **Render Exclusively via `CmsComponentOutlet`**: Do **NOT** import `@dxtmisha/d1` components directly inside `CmsThemeSwitch.vue`.
+- **Render Exclusively via `ComponentStorageOutlet`**: Do **NOT** import `@dxtmisha/d1` components directly inside `CmsThemeSwitch.vue`.
 - **Required Registered Components**:
-  - `cell` (`D1Cell` in `cmsComponentBasicList.ts`) — row layout with localized theme label and `#trailing` slot.
-  - `segment-control-icon` (`D1SegmentControl` with `itemAttrs: { adaptive: 'iconAlways' }` in `cmsComponentAppearanceList.ts`) — compact icon-only segmented control switching between `auto` (`brightness_auto`), `light` (`light_mode`), and `dark` (`dark_mode`).
+  - `cell-compact` (`cell` with `padding: 'none'` in `cmsComponentAppearanceList.ts`) — row layout with localized theme label and `#trailing` slot, rendered only when `isThemeAvailable` (`CmsGlobalKey.themeSwitch`) is `true`.
+  - `segment-control-icon` (`segment-control` with `itemAttrs: { adaptive: 'iconAlways' }` in `cmsComponentAppearanceList.ts`) — compact icon-only segmented control switching between `auto`, `light`, and `dark`, resolving icons via `CmsIcon.get('theme-auto' | 'theme-light' | 'theme-dark')`.
 - **State & Composable (`useCmsTheme`)**:
   - Persists the selected `CmsTheme` (`auto` | `light` | `dark`) via SSR-safe `useStorageRef('cms-theme', CmsTheme.auto)` inside `executeUseLocal`.
+  - Uses `useMountedRef()` in `CmsThemeSwitch.vue` to match the SSR default (`CmsTheme.auto`) until client mount, preventing hydration mismatches.
   - Listens to `window.matchMedia('(prefers-color-scheme: dark)')` when in `auto` mode and cleans up via `onScopeDispose`.
-  - Applies the `d1-dark` class on `document.documentElement` inside `isDomRuntime()` guards.
+  - Applies the dark theme CSS class resolved via `getCmsThemeDarkClass()` (`CmsGlobalKey.themeDarkClass` or `${design}-dark`) on `document.documentElement` inside `isDomRuntime()` guards.
 
 ## Public TypeScript Contract (`types.ts` & `index.ts`)
 - No `interface` or `type` declarations inside `CmsThemeSwitch.vue` (keep them in `types.ts`).

@@ -66,6 +66,7 @@ export interface AmapMapInstance {
   setZoomAndCenter: (zoom: number, center: readonly [number, number]) => void
   panTo: (center: readonly [number, number]) => void
   setMapStyle: (style: string) => void
+  setBounds?: (bounds: unknown, immediately?: boolean, avoid?: readonly number[]) => void
   setFitView: (overlays?: readonly unknown[], immediately?: boolean, avoid?: readonly number[]) => void
   add: (overlay: unknown) => void
   remove: (overlay: unknown) => void
@@ -92,12 +93,12 @@ export interface AmapSdk {
 
 /** Raw place/POI/geocode object returned by AMap REST API v3 / Сырой объект места, возвращаемый AMap REST API v3 */
 export interface AmapRawPlace {
-  readonly id?: string
+  readonly id?: string | readonly unknown[]
   readonly name?: string
-  readonly formatted_address?: string
+  readonly formatted_address?: string | readonly unknown[]
   readonly address?: string | readonly unknown[]
   readonly location?: string | readonly unknown[]
-  readonly type?: string
+  readonly type?: string | readonly unknown[]
   readonly country?: string | readonly unknown[]
   readonly province?: string | readonly unknown[]
   readonly city?: string | readonly unknown[]
@@ -108,20 +109,24 @@ export interface AmapRawPlace {
     readonly street?: string | readonly unknown[]
     readonly number?: string | readonly unknown[]
   }
-  readonly postcode?: string
+  readonly postcode?: string | readonly unknown[]
 }
 
 /** Envelope returned by AMap geocode endpoint / Ответ эндпоинта прямого геокодирования AMap */
 export interface AmapGeocodeResponse {
   readonly status?: string
+  readonly info?: string
+  readonly infocode?: string
   readonly geocodes?: readonly AmapRawPlace[]
 }
 
 /** Envelope returned by AMap reverse geocode endpoint / Ответ эндпоинта обратного геокодирования AMap */
 export interface AmapRegeocodeResponse {
   readonly status?: string
+  readonly info?: string
+  readonly infocode?: string
   readonly regeocode?: {
-    readonly formatted_address?: string
+    readonly formatted_address?: string | readonly unknown[]
     readonly addressComponent?: {
       readonly country?: string
       readonly province?: string | readonly unknown[]
@@ -139,6 +144,8 @@ export interface AmapRegeocodeResponse {
 /** Envelope returned by AMap inputtips endpoint / Ответ эндпоинта подсказок AMap */
 export interface AmapInputTipsResponse {
   readonly status?: string
+  readonly info?: string
+  readonly infocode?: string
   readonly tips?: readonly {
     readonly id?: string | readonly unknown[]
     readonly name?: string
@@ -151,5 +158,7 @@ export interface AmapInputTipsResponse {
 /** Envelope returned by AMap POI search and detail endpoints / Ответ эндпоинтов поиска и деталей POI AMap */
 export interface AmapPoiResponse {
   readonly status?: string
+  readonly info?: string
+  readonly infocode?: string
   readonly pois?: readonly AmapRawPlace[]
 }

@@ -118,6 +118,7 @@ import { wikiDescriptionsImage } from './wikiDescriptionsImage'
 import { wikiDescriptionsImageCrop } from './wikiDescriptionsImageCrop'
 import { wikiDescriptionsImageZoom } from './wikiDescriptionsImageZoom'
 import { wikiDescriptionsInput } from './wikiDescriptionsInput'
+import { wikiDescriptionsInputAddress } from './wikiDescriptionsInputAddress'
 import { wikiDescriptionsInputCode } from './wikiDescriptionsInputCode'
 import { wikiDescriptionsInputCodeItem } from './wikiDescriptionsInputCodeItem'
 import { wikiDescriptionsInputCountry } from './wikiDescriptionsInputCountry'
@@ -128,6 +129,7 @@ import { wikiDescriptionsInputImage } from './wikiDescriptionsInputImage'
 import { wikiDescriptionsInputLanguage } from './wikiDescriptionsInputLanguage'
 import { wikiDescriptionsInputPhone } from './wikiDescriptionsInputPhone'
 import { wikiDescriptionsInputPhoneDialCode } from './wikiDescriptionsInputPhoneDialCode'
+import { wikiDescriptionsInputPlace } from './wikiDescriptionsInputPlace'
 import { wikiDescriptionsInputSearch } from './wikiDescriptionsInputSearch'
 import { wikiDescriptionsInputSocial } from './wikiDescriptionsInputSocial'
 import { wikiDescriptionsInputTime } from './wikiDescriptionsInputTime'
@@ -136,6 +138,15 @@ import { wikiDescriptionsList } from './wikiDescriptionsList'
 import { wikiDescriptionsListGroup } from './wikiDescriptionsListGroup'
 import { wikiDescriptionsListItem } from './wikiDescriptionsListItem'
 import { wikiDescriptionsListMenu } from './wikiDescriptionsListMenu'
+import { wikiDescriptionsMap } from './wikiDescriptionsMap'
+import { wikiDescriptionsMapControlGeolocation } from './wikiDescriptionsMapControlGeolocation'
+import { wikiDescriptionsMapControlMapType } from './wikiDescriptionsMapControlMapType'
+import { wikiDescriptionsMapControls } from './wikiDescriptionsMapControls'
+import { wikiDescriptionsMapControlScale } from './wikiDescriptionsMapControlScale'
+import { wikiDescriptionsMapControlSearch } from './wikiDescriptionsMapControlSearch'
+import { wikiDescriptionsMapControlZoom } from './wikiDescriptionsMapControlZoom'
+import { wikiDescriptionsMapMarker } from './wikiDescriptionsMapMarker'
+import { wikiDescriptionsMapOverlay } from './wikiDescriptionsMapOverlay'
 import { wikiDescriptionsMask } from './wikiDescriptionsMask'
 import { wikiDescriptionsMenu } from './wikiDescriptionsMenu'
 import { wikiDescriptionsMenuButton } from './wikiDescriptionsMenuButton'
@@ -331,6 +342,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsImageCrop,
   wikiDescriptionsImageZoom,
   wikiDescriptionsInput,
+  wikiDescriptionsInputAddress,
   wikiDescriptionsInputCode,
   wikiDescriptionsInputCodeItem,
   wikiDescriptionsInputCountry,
@@ -341,6 +353,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsInputLanguage,
   wikiDescriptionsInputPhone,
   wikiDescriptionsInputPhoneDialCode,
+  wikiDescriptionsInputPlace,
   wikiDescriptionsInputSearch,
   wikiDescriptionsInputSocial,
   wikiDescriptionsInputTime,
@@ -349,6 +362,15 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsListGroup,
   wikiDescriptionsListItem,
   wikiDescriptionsListMenu,
+  wikiDescriptionsMap,
+  wikiDescriptionsMapControlGeolocation,
+  wikiDescriptionsMapControlMapType,
+  wikiDescriptionsMapControls,
+  wikiDescriptionsMapControlScale,
+  wikiDescriptionsMapControlSearch,
+  wikiDescriptionsMapControlZoom,
+  wikiDescriptionsMapMarker,
+  wikiDescriptionsMapOverlay,
   wikiDescriptionsMask,
   wikiDescriptionsMenu,
   wikiDescriptionsMenuButton,

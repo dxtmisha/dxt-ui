@@ -1,0 +1,41 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as MapControlZoom from './D1MapControlZoom.stories'
+import {MapControlZoomWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={MapControlZoom}/>
+<StorybookMain
+    name={MapControlZoomWikiStorybook.getName()}
+    description={MapControlZoomWikiStorybook.getDescription()}
+    story={MapControlZoom.MapControlZoom}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'MapControlZoom'} type={'mapControlZoom'}/>
+
+<StorybookDescriptions componentName={'MapControlZoom'} type={'directionAndLevel'}/>
+<Canvas of={MapControlZoom.MapControlZoomDirectionAndLevel}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'MapControlZoom'} type={'event.zoomIn'}/>
+<StorybookDescriptions componentName={'MapControlZoom'} type={'event.zoomOut'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

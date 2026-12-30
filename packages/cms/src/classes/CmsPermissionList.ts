@@ -1,6 +1,6 @@
 import { CmsCodeListAbstract } from './CmsCodeListAbstract'
 import { CmsPermissionItem } from './CmsPermissionItem'
-import type { CmsPermission } from '../types/cmsPermissionTypes'
+import type { CmsPermission } from '../types/user/cmsPermissionTypes'
 
 /**
  * Frontend list wrapper for working with a collection of CMS permission (`permissionsData`) records.

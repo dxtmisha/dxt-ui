@@ -1,0 +1,25 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinMapControlMapType {
+  display: inline-flex;
+  align-items: center;
+
+  &__group {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: ui.v('??gap', 0);
+  }
+
+  &--direction--vertical {
+    @include ui.subclass('group') {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+    pointer-events: none;
+  }
+}

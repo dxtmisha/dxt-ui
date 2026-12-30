@@ -24,12 +24,12 @@ export class AmapMapLoader extends MapLoaderAbstract<AmapSdk, AmapLoaderOptions>
 
   /** Returns the REST API key / Возвращает ключ REST API */
   getRestApiKey(): string {
-    return this.options.restApiKey ?? this.options.apiKey
+    return this.options.restApiKey?.trim() || this.options.apiKey
   }
 
   /** Returns the REST API base URL / Возвращает базовый URL REST API */
   getRestUrl(): string {
-    return this.options.restUrl ?? DEFAULT_AMAP_REST_URL
+    return this.options.restUrl?.trim() || DEFAULT_AMAP_REST_URL
   }
 
   /** Converts provider GCJ-02 coordinates into the public coordinate system / Из GCJ-02 во внешнюю систему */
@@ -65,9 +65,12 @@ export class AmapMapLoader extends MapLoaderAbstract<AmapSdk, AmapLoaderOptions>
     }
 
     if (!windowRecord.AMap) {
-      const version = this.options.version ?? '2.0'
-      const plugins = this.options.plugins?.length
-        ? `&plugin=${encodeURIComponent(this.options.plugins.join(','))}`
+      const version = this.options.version?.trim() || '2.0'
+      const normalizedPlugins = (this.options.plugins ?? [])
+        .map(plugin => plugin.trim())
+        .filter(Boolean)
+      const plugins = normalizedPlugins.length > 0
+        ? `&plugin=${encodeURIComponent(normalizedPlugins.join(','))}`
         : ''
       const scriptUrl = this.options.scriptUrl
         ?? `https://webapi.amap.com/maps?v=${encodeURIComponent(version)}&key=${encodeURIComponent(this.options.apiKey)}${plugins}`

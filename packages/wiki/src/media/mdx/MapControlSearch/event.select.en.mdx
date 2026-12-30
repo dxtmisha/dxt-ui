@@ -1,0 +1,18 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Triggered when the user picks a place suggestion from the search dropdown.
+
+**Parameters:**
+
+- `event: InputPlaceSelectEvent` — includes the extracted string `value`, structured `MapPlaceData` snapshot (`data`), optional live `PlaceAbstract` (`place`), selected `suggestion`, `coordinates`, and active `placeType`.
+
+<Source
+    code={`
+<template>
+  <MapControlSearch @select="(event) => console.log(event.value, event.coordinates)" />
+</template>
+    `}
+    language="html"
+/>

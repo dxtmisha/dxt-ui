@@ -1,4 +1,4 @@
-import { ErrorCenterThrowInstance } from '@dxtmisha/functional-basic'
+import { ErrorCenterError, ErrorCenterThrowInstance } from '@dxtmisha/functional-basic'
 
 import { MapLoaderAbstract } from '../abstract/MapLoaderAbstract'
 import { convertCoordinates } from '../../functions/convertCoordinates'
@@ -8,6 +8,9 @@ import type { BaiduMapLoaderOptions, BaiduMapsSdk } from '../../types/baiduMapsT
 
 /** Default Baidu Web Service API URL / Базовый URL Web Service API Baidu */
 export const DEFAULT_BAIDU_REST_URL = 'https://api.map.baidu.com/'
+
+/** Default Baidu SDK JSONP callback timeout in milliseconds / Таймаут инициализации JSONP-callback Baidu в миллисекундах */
+const DEFAULT_BAIDU_INIT_TIMEOUT_MS = 15_000
 
 /**
  * Loader for Baidu Maps (百度地图) JS API GL 1.0 and Web Service API.
@@ -27,12 +30,12 @@ export class BaiduMapLoader extends MapLoaderAbstract<BaiduMapsSdk, BaiduMapLoad
 
   /** Returns the REST API AK key / Возвращает ключ AK для REST API */
   getRestApiKey(): string {
-    return this.options.restApiKey ?? this.options.apiKey
+    return this.options.restApiKey?.trim() || this.options.apiKey
   }
 
   /** Returns the REST API base URL / Возвращает базовый URL REST API */
   getRestUrl(): string {
-    return this.options.restUrl ?? DEFAULT_BAIDU_REST_URL
+    return this.options.restUrl?.trim() || DEFAULT_BAIDU_REST_URL
   }
 
   /** Converts provider BD-09 coordinates to the public coordinate system / Из BD-09 во внешнюю систему */
@@ -58,29 +61,73 @@ export class BaiduMapLoader extends MapLoaderAbstract<BaiduMapsSdk, BaiduMapLoad
       return windowRecord.BMapGL
     }
 
-    if (this.options.scriptUrl) {
+    const customScriptUrl = this.options.scriptUrl?.trim()
+
+    if (customScriptUrl) {
       await loadExternalScript(
-        this.options.scriptUrl,
+        customScriptUrl,
         { timeout: this.options.timeout, nonce: this.options.nonce },
         this.errorCenter
       )
     } else {
       const callbackName = `__dxtBaiduMapsInit_${++BaiduMapLoader.callbackSequence}`
+      const rawTimeout = this.options.timeout ?? DEFAULT_BAIDU_INIT_TIMEOUT_MS
+      const timeout = Number.isFinite(rawTimeout) ? rawTimeout : DEFAULT_BAIDU_INIT_TIMEOUT_MS
       const readyPromise = new Promise<void>((resolve, reject) => {
-        windowRecord[callbackName] = (): void => {
+        let isSettled = false
+        let timeoutId: ReturnType<typeof setTimeout> | undefined
+
+        const cleanup = (): void => {
+          if (timeoutId !== undefined) {
+            clearTimeout(timeoutId)
+            timeoutId = undefined
+          }
+
           delete windowRecord[callbackName]
+        }
+
+        windowRecord[callbackName] = (): void => {
+          if (isSettled) {
+            return
+          }
+
+          isSettled = true
+          cleanup()
           resolve()
         }
 
-        const version = this.options.version ?? '1.0'
-        const scriptUrl = `https://api.map.baidu.com/api?v=${encodeURIComponent(version)}&type=webgl&ak=${encodeURIComponent(this.options.apiKey)}&callback=${callbackName}`
+        if (timeout > 0) {
+          timeoutId = setTimeout(() => {
+            if (isSettled) {
+              return
+            }
+
+            isSettled = true
+            cleanup()
+            const cause = this.errorCenter.assign({
+              group: 'maps',
+              code: 'scriptTimeout',
+              message: 'Timed out waiting for Baidu Maps SDK initialization callback'
+            })
+            this.errorCenter.on(cause)
+            reject(new ErrorCenterError(cause))
+          }, timeout)
+        }
+
+        const version = this.options.version?.trim() || '1.0'
+        const scriptUrl = `https://api.map.baidu.com/api?v=${encodeURIComponent(version)}&type=webgl&ak=${encodeURIComponent(this.options.apiKey.trim())}&callback=${callbackName}`
 
         loadExternalScript(
           scriptUrl,
           { timeout: this.options.timeout, nonce: this.options.nonce },
           this.errorCenter
         ).catch((error: unknown) => {
-          delete windowRecord[callbackName]
+          if (isSettled) {
+            return
+          }
+
+          isSettled = true
+          cleanup()
           reject(error)
         })
       })

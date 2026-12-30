@@ -1,0 +1,15 @@
+{
+  "main": "{d.mapControls}",
+  "gap": "{sys.spacing.xs}",
+  "inset": "{sys.spacing.sm}",
+  "#button": {
+    "box-shadow": "{sys.shadow.sm}"
+  },
+  "media-max|sm": {
+    "inset": "{sys.spacing.xs}",
+    "gap": "{sys.spacing.x}"
+  },
+  "~disabled": {
+    "color-opacity": "{sys.opacity.surface.disabled}"
+  }
+}

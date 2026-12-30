@@ -4,7 +4,7 @@ import { useRuntimeConfig } from 'nitro/runtime-config'
 import type { NitroAppPlugin } from 'nitro/types'
 import { isObjectNotArray } from '@dxtmisha/functional-basic'
 
-import { initPluginCms } from './initPluginCms'
+import { initPluginCmsNitro } from './initPluginCmsNitro'
 import { resolveCmsConnection } from './resolveCmsConnection'
 
 /**
@@ -20,7 +20,8 @@ export function createCmsPlugin(): NitroAppPlugin {
     const rawCmsConfig = useRuntimeConfig().cms
     const cmsConfig = isObjectNotArray(rawCmsConfig) ? rawCmsConfig : undefined
 
-    await initPluginCms(nitroApp, {
+    await initPluginCmsNitro(nitroApp, {
+      ...(cmsConfig?.baseUrl !== undefined ? { baseUrl: cmsConfig.baseUrl } : {}),
       connectionString: process.env.DATABASE_URL,
       ...resolveCmsConnection(cmsConfig?.connectionString),
       csrf: cmsConfig?.csrf

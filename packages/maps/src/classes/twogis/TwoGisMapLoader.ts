@@ -19,17 +19,17 @@ export const DEFAULT_TWOGIS_CATALOG_URL = 'https://catalog.api.2gis.com/3.0/'
 export class TwoGisMapLoader extends MapLoaderAbstract<TwoGisSdk, TwoGisLoaderOptions> {
   /** Returns the 2GIS API key / Возвращает ключ API 2GIS */
   getApiKey(): string {
-    return this.options.apiKey
+    return this.options.apiKey.trim()
   }
 
   /** Returns Catalog API key / Возвращает ключ Catalog API */
   getCatalogApiKey(): string {
-    return this.options.catalogApiKey ?? this.options.apiKey
+    return this.options.catalogApiKey?.trim() || this.options.apiKey.trim()
   }
 
   /** Returns Catalog API base URL / Возвращает базовый URL Catalog API */
   getCatalogUrl(): string {
-    return this.options.catalogUrl ?? DEFAULT_TWOGIS_CATALOG_URL
+    return this.options.catalogUrl?.trim() || DEFAULT_TWOGIS_CATALOG_URL
   }
 
   /** Returns the canonical provider identifier / Возвращает идентификатор провайдера */
@@ -43,7 +43,7 @@ export class TwoGisMapLoader extends MapLoaderAbstract<TwoGisSdk, TwoGisLoaderOp
 
     if (!windowRecord.mapgl) {
       await loadExternalScript(
-        this.options.scriptUrl ?? DEFAULT_TWOGIS_SCRIPT_URL,
+        this.options.scriptUrl?.trim() || DEFAULT_TWOGIS_SCRIPT_URL,
         { timeout: this.options.timeout, nonce: this.options.nonce },
         this.errorCenter
       )

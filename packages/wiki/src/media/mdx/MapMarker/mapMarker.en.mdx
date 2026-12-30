@@ -1,0 +1,37 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `MapMarker` component is a declarative, renderless marker registration component designed to be composed inside `<Map>`.
+
+It automatically registers a marker with the ancestor `Map` via `MapContext`, reactively synchronizes coordinate/title/icon/popup updates, emits `click`, `dragEnd`, and `v-model:coordinates`, and automatically unregisters itself when unmounted.
+
+**Key features:**
+
+- **Declarative Vue Composition:** Mount and remove markers using standard `v-if` / `v-for` inside `<Map>`
+- **Two-Way Dragging Sync:** Bind `v-model:coordinates` with `draggable` to keep coordinates synced on drag end
+- **Rich Pin Customization:** Configure `title`, `description`, `label`, `color`, `icon`, `zIndex`, and `openPopup`
+
+**Common use cases:**
+
+- Rendering dynamic lists of store locations, vehicles, or landmarks inside `<Map>`
+- Draggable address pin selector bound to reactive coordinates
+
+<Source
+    code={`
+<template>
+  <Map :center="center" :zoom="14">
+    <MapMarker
+      id="hq"
+      v-model:coordinates="pin"
+      title="Headquarters"
+      description="District 1, Ho Chi Minh City"
+      draggable
+      @click="onMarkerClick"
+      @drag-end="onMarkerDragEnd"
+    />
+  </Map>
+</template>
+    `}
+    language="html"
+/>
+
+> MapMarker brings idiomatic declarative Vue marker lifecycle and two-way dragging sync to modular Map composition.

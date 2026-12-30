@@ -2,13 +2,18 @@ import type { Component } from 'vue'
 import type { ItemList } from '@dxtmisha/functional-basic'
 import type { ConstrBind } from './constructorTypes'
 
+/** Vue component or lazy resolver function / Vue компонент или функция ленивого получения компонента */
+export type ComponentStorageComponent<
+  C extends Component = Component
+> = C | (() => C | undefined)
+
 /** Stored component and its default properties / Сохранённый компонент и его свойства по умолчанию */
 export type ComponentStorageData<
   C extends Component = Component,
   P extends ItemList = ItemList
 > = {
-  /** Vue component / Vue компонент */
-  component: C
+  /** Vue component or lazy resolver function / Vue компонент или функция ленивого получения компонента */
+  component: ComponentStorageComponent<C>
   /** Default component properties / Свойства компонента по умолчанию */
   props?: P
 }

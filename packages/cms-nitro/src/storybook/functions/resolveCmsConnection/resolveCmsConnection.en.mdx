@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `resolveCmsConnection`
 
-Normalizes a PostgreSQL connection string into a spreadable option object for `CmsInitOptions`.
+Normalizes a PostgreSQL connection string into a spreadable option object for `CmsApiInitOptions`.
 
 ## How it works
 
@@ -14,7 +14,7 @@ Normalizes a PostgreSQL connection string into a spreadable option object for `C
 **Parameters:**
 - `connectionString?: string | null` — Raw PostgreSQL connection URI.
 
-**Returns:** `Pick<CmsInitOptions, 'connectionString'>` — Object containing `{ connectionString }` or `{}`.
+**Returns:** `Pick<CmsApiInitOptions, 'connectionString'>` — Object containing `{ connectionString }` or `{}`.
 
 ## Examples
 

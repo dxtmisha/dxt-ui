@@ -27,6 +27,9 @@ An object containing the `app` instance, `router`, and `options`.
 - `icons?: IconsConfig` — configuration for the icon management service.
 - `router?: Router` — Vue Router instance (if already created).
 - `errorCauses?: ErrorCenterCauseList` — error causes list for the error center.
+- `plugins?: readonly NitroAppPluginItem[]` — additional Vue plugins registered via `app.use(...)` (either a `Plugin` directly or a `{ plugin, options }` object).
+- `teleportBody?: string` — body selector for teleporting (defaults to `'#teleports'`).
+- `init?: (app: App<Element>, router: Router | undefined) => void` — optional callback invoked after router, plugins, and `teleportBody` setup.
 
 **Usage Example:**
 
@@ -39,6 +42,9 @@ const { app, router } = uiCreateApp(App, {
     routes: [
       { path: '/', component: () => import('./Home.vue') }
     ]
-  }
+  },
+  plugins: [
+    { plugin: myPlugin, options: { enabled: true } }
+  ]
 })
 ```

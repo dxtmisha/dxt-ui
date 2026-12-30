@@ -54,7 +54,7 @@ CmsEmail.reset()
 **Возвращает:** `typeof CmsEmail` — ссылку на класс `CmsEmail` для цепочки вызовов.
 
 ```typescript
-import { CmsEmail, initCms } from '@dxtmisha/cms-api'
+import { CmsEmail, initCmsApi } from '@dxtmisha/cms-api'
 
 // 1. Регистрация коллбека с отправителем по умолчанию
 CmsEmail.init(
@@ -68,8 +68,8 @@ CmsEmail.init(
 // 2. Прямая регистрация провайдера CmsEmailAbstract (один проход нормализации)
 CmsEmail.init(emailProvider)
 
-// 3. Или настройка через initCms()
-await initCms({ email: emailProvider })
+// 3. Или настройка через initCmsApi()
+await initCmsApi({ email: emailProvider })
 ```
 
 ### Отправка

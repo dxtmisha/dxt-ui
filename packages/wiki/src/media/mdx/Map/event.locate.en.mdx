@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `locate`
+
+Fired when geolocation succeeds through `showGeolocation`, `MapControlGeolocation`, or `locateUser()`.
+
+**Parameters:**
+
+- `event: MapGeolocationEvent` — `{ coordinates, place?, data? }`.
+
+<Source code={`<Map :center="center" show-geolocation @locate="onLocate" />`} language="html"/>

@@ -1,7 +1,12 @@
-import type { ErrorCenterInstance } from '@dxtmisha/functional-basic'
+import {
+  encodeAttribute,
+  ErrorCenterThrowInstance,
+  type ErrorCenterInstance
+} from '@dxtmisha/functional-basic'
 
 import { MapViewAbstract } from '../abstract/MapViewAbstract'
 import { OpenStreetMapMarkerCollection } from './OpenStreetMapMarkerCollection'
+import { isSafeMapUrl } from '../../functions/isSafeMapUrl'
 import { resolveMapZoom } from '../../functions/resolveMapZoom'
 import type { OpenStreetMapLoader } from './OpenStreetMapLoader'
 import type { OpenStreetMapMarker } from './OpenStreetMapMarker'
@@ -33,6 +38,32 @@ const OSM_TILE_URLS: Record<MapType, string> = {
   terrain: 'https://tile.opentopomap.org/{z}/{x}/{y}.png'
 }
 
+/** Default HTML-free tile attributions per map type / Стандартные тексты атрибуции тайлов по типу карты */
+const OSM_TILE_ATTRIBUTIONS: Record<MapType, string> = {
+  roadmap: '© OpenStreetMap contributors',
+  satellite: 'Tiles © Esri',
+  hybrid: 'Tiles © Esri',
+  terrain: '© OpenStreetMap contributors, © OpenTopoMap'
+}
+
+/** Pattern matching Leaflet tile URL template placeholders (`{s}`, `{z}`, `{x}`, `{y}`, `{r}`, `{-y}`) / Шаблон плейсхолдеров URL тайлов Leaflet */
+const TILE_TEMPLATE_PLACEHOLDER_PATTERN = /\{[a-zA-Z0-9_-]+\}/g
+
+/** Default overlay color / Цвет слоёв по умолчанию */
+const DEFAULT_OVERLAY_COLOR = '#2563eb'
+
+/** Default stroke width for shapes / Толщина контура фигур по умолчанию */
+const DEFAULT_STROKE_WEIGHT = 2
+
+/** Default stroke width for polylines / Толщина линий по умолчанию */
+const DEFAULT_POLYLINE_WEIGHT = 3
+
+/** Default stroke opacity / Прозрачность контура по умолчанию */
+const DEFAULT_STROKE_OPACITY = 0.9
+
+/** Default fill opacity / Прозрачность заливки по умолчанию */
+const DEFAULT_FILL_OPACITY = 0.2
+
 /**
  * Interactive OpenStreetMap view powered by Leaflet JS.
  *
@@ -61,30 +92,47 @@ export class OpenStreetMapView extends MapViewAbstract<OpenStreetMapInstance, Op
     super(element, options, errorCenter)
   }
 
-  /** Moves the Leaflet map center / Перемещает центр карты Leaflet */
+  /**
+   * Moves the Leaflet map center.
+   *
+   * Перемещает центр карты Leaflet.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param center target center coordinates / целевые координаты центра
+   */
   protected updateCenter(map: OpenStreetMapInstance, center: MapCoordinates): void {
     map.setView([center.latitude, center.longitude], map.getZoom())
   }
 
-  /** Switches the active tile layer / Переключает активный слой тайлов */
+  /**
+   * Switches the active base tile layer.
+   *
+   * Переключает активный базовый слой тайлов.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param mapType target base layer type / целевой тип базового слоя
+   */
   protected updateMapType(map: OpenStreetMapInstance, mapType: MapType): void {
-    if (!this.sdk) {
-      return
-    }
-
-    this.tileLayer?.remove()
-    this.tileLayer = this.sdk.tileLayer(
-      this.resolveTileUrl(mapType),
-      { attribution: this.loader.getOptions().attribution ?? '© OpenStreetMap contributors' }
-    ).addTo(map)
+    this.setTileLayer(map, mapType)
   }
 
-  /** Changes Leaflet zoom level / Изменяет масштаб Leaflet */
+  /**
+   * Changes Leaflet zoom level.
+   *
+   * Изменяет уровень масштаба Leaflet.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param zoom semantic preset or numeric zoom / пресет или числовой масштаб
+   */
   protected updateZoom(map: OpenStreetMapInstance, zoom: MapZoom): void {
     map.setZoom(resolveMapZoom(zoom))
   }
 
-  /** Fits viewport to bounds / Подстраивает область просмотра под границы */
+  /**
+   * Fits viewport to bounds with pixel padding.
+   *
+   * Подстраивает область просмотра под границы с отступами в пикселях.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param bounds target bounding box / целевые границы
+   * @param padding normalized pixel padding / нормализованные отступы
+   */
   protected applyFitBounds(
     map: OpenStreetMapInstance,
     bounds: MapBounds,
@@ -102,7 +150,14 @@ export class OpenStreetMapView extends MapViewAbstract<OpenStreetMapInstance, Op
     )
   }
 
-  /** Flies camera smoothly / Плавно переносит камеру */
+  /**
+   * Flies camera smoothly to center and optional zoom.
+   *
+   * Плавно переносит камеру в целевой центр с необязательным изменением масштаба.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param center destination coordinates / целевые координаты
+   * @param zoom optional zoom level / необязательный масштаб
+   */
   protected applyFlyTo(map: OpenStreetMapInstance, center: MapCoordinates, zoom?: MapZoom): void {
     map.flyTo(
       [center.latitude, center.longitude],
@@ -110,63 +165,125 @@ export class OpenStreetMapView extends MapViewAbstract<OpenStreetMapInstance, Op
     )
   }
 
-  /** Smoothly pans to center / Плавно перемещает карту к центру */
+  /**
+   * Smoothly pans the map to center.
+   *
+   * Плавно перемещает карту к указанному центру.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param center destination coordinates / целевые координаты
+   */
   protected applyPanTo(map: OpenStreetMapInstance, center: MapCoordinates): void {
     map.panTo([center.latitude, center.longitude])
   }
 
-  /** Triggers Leaflet layout recalculation / Пересчитывает размеры контейнера */
+  /**
+   * Triggers Leaflet container layout recalculation.
+   *
+   * Пересчитывает размеры контейнера карты Leaflet.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   */
   protected applyResize(map: OpenStreetMapInstance): void {
     map.invalidateSize()
   }
 
-  /** Subscribes to clicks on the map / Подписывается на клики */
+  /**
+   * Subscribes to clicks on the map canvas.
+   *
+   * Подписывается на клики по карте.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param listener coordinates callback / обработчик координат клика
+   * @returns unsubscribe callback / функция отписки
+   */
   protected bindClick(
     map: OpenStreetMapInstance,
     listener: (coordinates: MapCoordinates) => void
   ): () => void {
     const handler = (event: OpenStreetMapEvent): void => {
-      if (event.latlng) {
+      if (event.latlng && Number.isFinite(event.latlng.lat) && Number.isFinite(event.latlng.lng)) {
         listener({ latitude: event.latlng.lat, longitude: event.latlng.lng })
       }
     }
 
     map.on('click', handler)
-    return () => map.off('click', handler)
+    return (): void => {
+      map.off('click', handler)
+    }
   }
 
-  /** Subscribes to moveend events / Подписывается на завершение перемещения */
+  /**
+   * Subscribes to viewport moveend events.
+   *
+   * Подписывается на завершение перемещения области просмотра.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param listener viewport state callback / обработчик состояния области просмотра
+   * @returns unsubscribe callback / функция отписки
+   */
   protected bindMoveEnd(
     map: OpenStreetMapInstance,
     listener: (state: MapViewportState) => void
   ): () => void {
     const handler = (): void => {
       const center = map.getCenter()
+      const zoom = map.getZoom()
+
+      if (
+        !Number.isFinite(center.lat)
+        || !Number.isFinite(center.lng)
+        || !Number.isFinite(zoom)
+      ) {
+        return
+      }
+
       listener({
         center: { latitude: center.lat, longitude: center.lng },
-        zoom: map.getZoom(),
+        zoom,
         bounds: this.readBounds(map)
       })
     }
 
     map.on('moveend', handler)
-    return () => map.off('moveend', handler)
+    return (): void => {
+      map.off('moveend', handler)
+    }
   }
 
-  /** Subscribes to zoomend events / Подписывается на изменение масштаба */
+  /**
+   * Subscribes to zoomend events.
+   *
+   * Подписывается на изменение масштаба карты.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param listener zoom level callback / обработчик масштаба
+   * @returns unsubscribe callback / функция отписки
+   */
   protected bindZoomChange(
     map: OpenStreetMapInstance,
     listener: (zoom: number) => void
   ): () => void {
     const handler = (): void => {
-      listener(map.getZoom())
+      const zoom = map.getZoom()
+
+      if (Number.isFinite(zoom)) {
+        listener(zoom)
+      }
     }
 
     map.on('zoomend', handler)
-    return () => map.off('zoomend', handler)
+    return (): void => {
+      map.off('zoomend', handler)
+    }
   }
 
-  /** Adds a circle overlay / Добавляет круг */
+  /**
+   * Adds a circle overlay to the map.
+   *
+   * Добавляет слой круга на карту.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param id overlay identifier / идентификатор слоя
+   * @param center circle center / центр круга
+   * @param radiusMeters circle radius in meters / радиус круга в метрах
+   * @param options circle styling options / параметры стиля круга
+   * @returns overlay handle or undefined / дескриптор слоя или undefined
+   */
   protected createCircle(
     map: OpenStreetMapInstance,
     id: string,
@@ -180,58 +297,104 @@ export class OpenStreetMapView extends MapViewAbstract<OpenStreetMapInstance, Op
 
     const layer = this.sdk.circle([center.latitude, center.longitude], {
       radius: radiusMeters,
-      color: options.strokeColor ?? '#2563eb',
-      weight: options.strokeWeight ?? 2,
-      opacity: options.strokeOpacity ?? 0.9,
-      fillColor: options.fillColor ?? '#2563eb',
-      fillOpacity: options.fillOpacity ?? 0.2
+      color: options.strokeColor ?? DEFAULT_OVERLAY_COLOR,
+      weight: options.strokeWeight ?? DEFAULT_STROKE_WEIGHT,
+      opacity: options.strokeOpacity ?? DEFAULT_STROKE_OPACITY,
+      fillColor: options.fillColor ?? DEFAULT_OVERLAY_COLOR,
+      fillOpacity: options.fillOpacity ?? DEFAULT_FILL_OPACITY
     }).addTo(map)
 
-    return { id, remove: (): void => layer.remove() }
+    return {
+      id,
+      remove: (): void => {
+        layer.remove()
+      }
+    }
   }
 
-  /** Creates the native Leaflet map instance / Создаёт карту Leaflet */
+  /**
+   * Creates the native Leaflet map instance and attaches the initial tile layer.
+   *
+   * Создаёт нативный экземпляр карты Leaflet и подключает начальный слой тайлов.
+   * @param element container DOM element / DOM-контейнер карты
+   * @param center initial map center / начальный центр карты
+   * @param zoom initial zoom level / начальный масштаб
+   * @returns created Leaflet map instance / созданный экземпляр карты Leaflet
+   */
   protected async createMap(
     element: HTMLElement,
     center: MapCoordinates,
     zoom: MapZoom
   ): Promise<OpenStreetMapInstance> {
     const sdk = await this.loader.load()
-    this.sdk = sdk
-
     const interactive = this.options.interactive ?? true
     const controls = this.options.controls
     const map = sdk.map(element, {
       center: [center.latitude, center.longitude],
       zoom: resolveMapZoom(zoom),
-      minZoom: this.options.minZoom,
-      maxZoom: this.options.maxZoom,
+      ...(this.options.minZoom !== undefined && Number.isFinite(this.options.minZoom) && {
+        minZoom: this.options.minZoom
+      }),
+      ...(this.options.maxZoom !== undefined && Number.isFinite(this.options.maxZoom) && {
+        maxZoom: this.options.maxZoom
+      }),
       zoomControl: controls?.zoom ?? true,
       dragging: interactive,
       scrollWheelZoom: interactive,
       doubleClickZoom: interactive,
       touchZoom: interactive,
-      boxZoom: interactive
+      boxZoom: interactive,
+      keyboard: interactive
     })
 
-    this.tileLayer = sdk.tileLayer(
-      this.resolveTileUrl(this.mapType),
-      { attribution: this.loader.getOptions().attribution ?? '© OpenStreetMap contributors' }
-    ).addTo(map)
+    this.sdk = sdk
 
-    if (controls?.scale) {
-      sdk.control.scale().addTo(map)
+    try {
+      this.setTileLayer(map, this.mapType)
+
+      if (controls?.scale) {
+        sdk.control.scale().addTo(map)
+      }
+    } catch (error) {
+      this.destroyMap(map)
+      new ErrorCenterThrowInstance(this.errorCenter).handle(
+        { group: 'maps', code: 'render', details: error },
+        error
+      )
     }
 
     return map
   }
 
-  /** Creates the Leaflet marker collection / Создаёт коллекцию меток Leaflet */
+  /**
+   * Creates the Leaflet marker collection.
+   *
+   * Создаёт коллекцию меток Leaflet.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @returns marker collection / коллекция меток
+   */
   protected createMarkers(map: OpenStreetMapInstance): OpenStreetMapMarkerCollection {
-    return new OpenStreetMapMarkerCollection(this.sdk as OpenStreetMapSdk, map)
+    if (!this.sdk) {
+      return new ErrorCenterThrowInstance(this.errorCenter).on({
+        group: 'maps',
+        code: 'sdkUnavailable',
+        message: 'Leaflet SDK is not initialized'
+      })
+    }
+
+    return new OpenStreetMapMarkerCollection(this.sdk, map)
   }
 
-  /** Adds a polygon overlay / Добавляет многоугольник */
+  /**
+   * Adds a polygon overlay to the map.
+   *
+   * Добавляет слой многоугольника на карту.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param id overlay identifier / идентификатор слоя
+   * @param points polygon vertices / вершины многоугольника
+   * @param options polygon styling options / параметры стиля многоугольника
+   * @returns overlay handle or undefined / дескриптор слоя или undefined
+   */
   protected createPolygon(
     map: OpenStreetMapInstance,
     id: string,
@@ -245,18 +408,32 @@ export class OpenStreetMapView extends MapViewAbstract<OpenStreetMapInstance, Op
     const layer = this.sdk.polygon(
       points.map(point => [point.latitude, point.longitude] as const),
       {
-        color: options.strokeColor ?? '#2563eb',
-        weight: options.strokeWeight ?? 2,
-        opacity: options.strokeOpacity ?? 0.9,
-        fillColor: options.fillColor ?? '#2563eb',
-        fillOpacity: options.fillOpacity ?? 0.2
+        color: options.strokeColor ?? DEFAULT_OVERLAY_COLOR,
+        weight: options.strokeWeight ?? DEFAULT_STROKE_WEIGHT,
+        opacity: options.strokeOpacity ?? DEFAULT_STROKE_OPACITY,
+        fillColor: options.fillColor ?? DEFAULT_OVERLAY_COLOR,
+        fillOpacity: options.fillOpacity ?? DEFAULT_FILL_OPACITY
       }
     ).addTo(map)
 
-    return { id, remove: (): void => layer.remove() }
+    return {
+      id,
+      remove: (): void => {
+        layer.remove()
+      }
+    }
   }
 
-  /** Adds a polyline overlay / Добавляет линию */
+  /**
+   * Adds a polyline overlay to the map.
+   *
+   * Добавляет слой линии на карту.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param id overlay identifier / идентификатор слоя
+   * @param points polyline coordinates / точки линии
+   * @param options polyline styling options / параметры стиля линии
+   * @returns overlay handle or undefined / дескриптор слоя или undefined
+   */
   protected createPolyline(
     map: OpenStreetMapInstance,
     id: string,
@@ -270,42 +447,144 @@ export class OpenStreetMapView extends MapViewAbstract<OpenStreetMapInstance, Op
     const layer = this.sdk.polyline(
       points.map(point => [point.latitude, point.longitude] as const),
       {
-        color: options.color ?? '#2563eb',
-        weight: options.weight ?? 3,
-        opacity: options.opacity ?? 0.9,
+        color: options.color ?? DEFAULT_OVERLAY_COLOR,
+        weight: options.weight ?? DEFAULT_POLYLINE_WEIGHT,
+        opacity: options.opacity ?? DEFAULT_STROKE_OPACITY,
         ...(options.dashed && { dashArray: '6 6' })
       }
     ).addTo(map)
 
-    return { id, remove: (): void => layer.remove() }
+    return {
+      id,
+      remove: (): void => {
+        layer.remove()
+      }
+    }
   }
 
-  /** Destroys Leaflet map resources / Освобождает ресурсы карты Leaflet */
+  /**
+   * Destroys Leaflet map resources and clears SDK and tile layer references.
+   *
+   * Освобождает ресурсы карты Leaflet и очищает ссылки на SDK и слой тайлов.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   */
   protected destroyMap(map: OpenStreetMapInstance): void {
+    const activeTileLayer = this.tileLayer
     this.tileLayer = undefined
+    this.sdk = undefined
+
+    activeTileLayer?.remove()
     map.remove()
   }
 
-  /** Reads visible map bounds / Читает видимые границы карты */
+  /**
+   * Reads visible map bounds safely.
+   *
+   * Безопасно читает видимые границы карты.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @returns visible bounds or undefined / видимые границы или undefined
+   */
   protected readBounds(map: OpenStreetMapInstance): MapBounds | undefined {
-    const bounds = map.getBounds()
-    const northeast = bounds.getNorthEast()
-    const southwest = bounds.getSouthWest()
+    try {
+      const bounds = map.getBounds()
+      const northeast = bounds?.getNorthEast()
+      const southwest = bounds?.getSouthWest()
 
-    return {
-      northeast: { latitude: northeast.lat, longitude: northeast.lng },
-      southwest: { latitude: southwest.lat, longitude: southwest.lng }
+      if (
+        !northeast
+        || !southwest
+        || !Number.isFinite(northeast.lat)
+        || !Number.isFinite(northeast.lng)
+        || !Number.isFinite(southwest.lat)
+        || !Number.isFinite(southwest.lng)
+      ) {
+        return undefined
+      }
+
+      return {
+        northeast: { latitude: northeast.lat, longitude: northeast.lng },
+        southwest: { latitude: southwest.lat, longitude: southwest.lng }
+      }
+    } catch {
+      return undefined
     }
   }
 
-  /** Resolves tile template URL for the given map type / Возвращает URL тайлов для типа карты */
+  /**
+   * Validates that a custom tile URL template uses a safe protocol after normalizing Leaflet placeholders.
+   *
+   * Проверяет безопасность протокола пользовательского шаблона URL тайлов после нормализации плейсхолдеров Leaflet.
+   * @param url candidate tile URL template / проверяемый шаблон URL тайлов
+   * @returns true if safe / true, если шаблон безопасен
+   */
+  private isSafeTileUrl(url: string): boolean {
+    const normalizedUrl = url.replace(TILE_TEMPLATE_PLACEHOLDER_PATTERN, 'a')
+    return isSafeMapUrl(normalizedUrl, false)
+  }
+
+  /**
+   * Replaces the active base tile layer on the Leaflet map.
+   *
+   * Заменяет активный базовый слой тайлов на карте Leaflet.
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param mapType target base layer type / целевой тип базового слоя
+   */
+  private setTileLayer(map: OpenStreetMapInstance, mapType: MapType): void {
+    if (!this.sdk) {
+      return
+    }
+
+    const previousTileLayer = this.tileLayer
+    this.tileLayer = undefined
+    previousTileLayer?.remove()
+
+    this.tileLayer = this.sdk.tileLayer(
+      this.resolveTileUrl(mapType),
+      { attribution: this.resolveAttribution(mapType) }
+    ).addTo(map)
+  }
+
+  /**
+   * Resolves HTML-escaped attribution text for the given map type.
+   *
+   * Возвращает экранированный текст атрибуции для указанного типа карты.
+   * @param mapType base map layer type / тип базового слоя карты
+   * @returns safe plain-text attribution / безопасный текст атрибуции
+   */
+  private resolveAttribution(mapType: MapType): string {
+    const customAttribution = this.loader.getOptions().attribution
+
+    if (customAttribution !== undefined) {
+      return encodeAttribute(customAttribution.trim())
+    }
+
+    return OSM_TILE_ATTRIBUTIONS[mapType]
+  }
+
+  /**
+   * Resolves a validated tile template URL for the given map type.
+   *
+   * Возвращает проверенный шаблон URL тайлов для указанного типа карты.
+   * @param mapType base map layer type / тип базового слоя карты
+   * @returns safe tile URL template / безопасный шаблон URL тайлов
+   */
   private resolveTileUrl(mapType: MapType): string {
     const loaderOptions = this.loader.getOptions()
 
-    if (mapType === 'roadmap' && loaderOptions.tileUrl) {
-      return loaderOptions.tileUrl
+    if (mapType === 'roadmap') {
+      const roadmapUrl = loaderOptions.tileUrl?.trim()
+
+      if (roadmapUrl && this.isSafeTileUrl(roadmapUrl)) {
+        return roadmapUrl
+      }
     }
 
-    return loaderOptions.tileUrls?.[mapType] ?? OSM_TILE_URLS[mapType]
+    const typedUrl = loaderOptions.tileUrls?.[mapType]?.trim()
+
+    if (typedUrl && this.isSafeTileUrl(typedUrl)) {
+      return typedUrl
+    }
+
+    return OSM_TILE_URLS[mapType]
   }
 }

@@ -42,8 +42,12 @@ export interface BaiduMarkerInstance {
   enableDragging: () => void
   disableDragging: () => void
   setTitle?: (title: string) => void
+  setLabel?: (label: unknown) => void
   addEventListener: (event: string, listener: (payload: BaiduEvent) => void) => void
   removeEventListener: (event: string, listener: (payload: BaiduEvent) => void) => void
+  resize?: () => void
+  checkResize?: () => void
+  destroy?: () => void
 }
 
 /** Minimal Baidu Map instance / Минимальный интерфейс карты Baidu Maps */
@@ -69,6 +73,9 @@ export interface BaiduMapInstance {
   closeInfoWindow: () => void
   addEventListener: (event: string, listener: (payload: BaiduEvent) => void) => void
   removeEventListener: (event: string, listener: (payload: BaiduEvent) => void) => void
+  resize?: () => void
+  checkResize?: () => void
+  destroy?: () => void
 }
 
 /** Minimal Baidu Maps GL SDK namespace / Минимальное пространство имён SDK Baidu Maps GL */
@@ -121,24 +128,28 @@ export interface BaiduRawPlace {
 /** Envelope returned by Baidu suggestion API / Ответ API подсказок Baidu */
 export interface BaiduSuggestionResponse {
   readonly status?: number
+  readonly message?: string
   readonly result?: readonly BaiduRawPlace[]
 }
 
 /** Envelope returned by Baidu place search API / Ответ API поиска мест Baidu */
 export interface BaiduPlaceSearchResponse {
   readonly status?: number
+  readonly message?: string
   readonly results?: readonly BaiduRawPlace[]
 }
 
 /** Envelope returned by Baidu place detail API / Ответ API деталей места Baidu */
 export interface BaiduPlaceDetailResponse {
   readonly status?: number
+  readonly message?: string
   readonly result?: BaiduRawPlace
 }
 
 /** Envelope returned by Baidu geocoding API / Ответ API прямого геокодирования Baidu */
 export interface BaiduGeocodingResponse {
   readonly status?: number
+  readonly message?: string
   readonly result?: {
     readonly location?: {
       readonly lat?: number
@@ -151,5 +162,6 @@ export interface BaiduGeocodingResponse {
 /** Envelope returned by Baidu reverse geocoding API / Ответ API обратного геокодирования Baidu */
 export interface BaiduReverseGeocodingResponse {
   readonly status?: number
+  readonly message?: string
   readonly result?: BaiduRawPlace
 }

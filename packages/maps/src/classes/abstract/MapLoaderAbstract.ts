@@ -6,7 +6,8 @@ import {
   type ErrorCenterInstance
 } from '@dxtmisha/functional-basic'
 
-import type { MapLoaderOptions, MapProvider } from '../../types/mapsTypes'
+import type { MapLoaderOptions } from '../../types/mapsTypes'
+import type { MapProviderName } from '../../types/mapsConfigTypes'
 
 /**
  * Loads a map SDK on first use and shares one instance between all consumers.
@@ -24,6 +25,9 @@ export abstract class MapLoaderAbstract<
 
   /** In-flight loading promise / Текущий промис загрузки */
   private promise?: Promise<Sdk>
+
+  /** Revision counter invalidating in-flight loads after reset / Счётчик ревизий для защиты от гонок после reset */
+  private revision = 0
 
   /**
    * Constructor
@@ -72,7 +76,7 @@ export abstract class MapLoaderAbstract<
    * Возвращает идентификатор провайдера.
    * @returns map provider identifier / идентификатор провайдера карт
    */
-  getProvider(): MapProvider {
+  getProvider(): MapProviderName {
     return this.getProviderName()
   }
 
@@ -92,6 +96,7 @@ export abstract class MapLoaderAbstract<
    * Сбрасывает кешированную ссылку на SDK для повторной инициализации.
    */
   reset(): this {
+    this.revision++
     this.sdk = undefined
     this.promise = undefined
     return this
@@ -110,15 +115,36 @@ export abstract class MapLoaderAbstract<
     }
 
     if (!this.promise) {
-      this.promise = this.makeSdk()
+      const currentRevision = this.revision
+      const currentPromise = this.makeSdk(currentRevision)
         .catch((error: unknown) => {
-          this.promise = undefined
+          if (this.promise === currentPromise) {
+            this.promise = undefined
+          }
+
           throw error
         })
+      this.promise = currentPromise
     }
 
     return this.promise
   }
+
+  /**
+   * Returns the canonical provider identifier.
+   *
+   * Возвращает канонический идентификатор провайдера.
+   * @returns provider name / имя провайдера
+   */
+  protected abstract getProviderName(): MapProviderName
+
+  /**
+   * Connects to the SDK of a particular provider.
+   *
+   * Подключает SDK конкретного провайдера.
+   * @returns loaded SDK / загруженный SDK
+   */
+  protected abstract initSdk(): Promise<Sdk>
 
   /**
    * Indicates whether this provider requires an API key to load its SDK.
@@ -131,28 +157,13 @@ export abstract class MapLoaderAbstract<
   }
 
   /**
-   * Returns the canonical provider identifier.
-   *
-   * Возвращает канонический идентификатор провайдера.
-   * @returns provider name / имя провайдера
-   */
-  protected abstract getProviderName(): MapProvider
-
-  /**
-   * Connects to the SDK of a particular provider.
-   *
-   * Подключает SDK конкретного провайдера.
-   * @returns loaded SDK / загруженный SDK
-   */
-  protected abstract initSdk(): Promise<Sdk>
-
-  /**
    * Validates the runtime environment and stores the loaded SDK.
    *
    * Проверяет окружение и сохраняет загруженный SDK.
+   * @param revision load revision snapshot / номер ревизии на момент старта загрузки
    * @returns loaded SDK / загруженный SDK
    */
-  private async makeSdk(): Promise<Sdk> {
+  private async makeSdk(revision: number): Promise<Sdk> {
     const thrower = new ErrorCenterThrowInstance(this.errorCenter)
 
     if (!isDomRuntime()) {
@@ -163,7 +174,7 @@ export abstract class MapLoaderAbstract<
       })
     }
 
-    if (this.requiresApiKey() && !this.options.apiKey) {
+    if (this.requiresApiKey() && !this.options.apiKey?.trim()) {
       thrower.on({
         group: 'maps',
         code: 'apiKeyMissing',
@@ -171,7 +182,12 @@ export abstract class MapLoaderAbstract<
       })
     }
 
-    this.sdk = await this.initSdk()
-    return this.sdk
+    const loadedSdk = await this.initSdk()
+
+    if (revision === this.revision) {
+      this.sdk = loadedSdk
+    }
+
+    return loadedSdk
   }
 }

@@ -10,14 +10,14 @@ import * as Component from './CmsThemeSwitch.stories'
     story={Component.Component}
 />
 
-Compact CMS color theme switcher composed strictly through `CmsComponentOutlet` (`segment-control`) and backed by `useCmsTheme`, designed to fit inside user profile menus, account popovers, and settings panels.
+Compact CMS color theme switcher composed strictly through `ComponentStorageOutlet` (`segment-control`) and backed by `useCmsTheme`, designed to fit inside user profile menus, account popovers, and settings panels.
 
 **Key Features:**
 
 - Switches between `auto` (OS `prefers-color-scheme`), `light`, and `dark` modes
 - Persists user selection across reloads and tabs via SSR-safe `useStorageRef` (`cms-theme`)
 - Automatically toggles the `d1-dark` class on `document.documentElement` in browser runtimes
-- Renders exclusively via `CmsComponentOutlet` (`cell` + `segment-control-icon`) with zero direct UI library imports
+- Renders exclusively via `ComponentStorageOutlet` (`cell` + `segment-control-icon`) with zero direct UI library imports
 - Localizes all labels and `aria-label` across 16 languages via `useTranslateRef`
 
 **Typical Use Cases:**
@@ -74,6 +74,6 @@ ComponentStorage.addList(cmsComponentList)
 
 Visibility and dark-mode CSS class resolution are controlled via `initCmsGlobal` (`GlobalServer`):
 
-- `CmsGlobalKey.design` (`'cmsDesign'`, default: `'d1'`) — Active design system prefix used to build `${design}-dark`
-- `CmsGlobalKey.themeDarkClass` (`'cmsThemeDarkClass'`, optional) — Explicit dark mode CSS class overriding `${design}-dark`
-- `CmsGlobalKey.themeSwitch` (`'cmsThemeSwitch'`, default: `true`) — Controls whether the theme switcher is displayed
+- `CmsGlobalKey.design` (`'cms:design'`, default: `'d1'`) — Active design system prefix used to build `${design}-dark`
+- `CmsGlobalKey.themeDarkClass` (`'cms:theme-dark-class'`, optional) — Explicit dark mode CSS class overriding `${design}-dark`
+- `CmsGlobalKey.themeSwitch` (`'cms:theme-switch'`, default: `true`) — Controls whether the theme switcher is displayed

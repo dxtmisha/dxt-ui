@@ -11,8 +11,6 @@
   // Стили из токенов
   // :style [!] System label / Системная метка
   & {
-    @include ui.height(#{var(--d1-ref-spacing-64)});
-    
     &__body {
       row-gap: var(--d1-sys-spacing-x);
       
@@ -66,6 +64,20 @@
     
     &--disabled {
       opacity: var(--d1-sys-opacity-surface-disabled);
+    }
+    
+    &--size {
+      &--sm {
+        @include ui.height(#{var(--d1-ref-spacing-48)});
+      }
+      
+      &--md {
+        @include ui.height(#{var(--d1-ref-spacing-64)});
+      }
+      
+      &--lg {
+        @include ui.height(#{var(--d1-ref-spacing-96)});
+      }
     }
   }
   // :style [!] System label / Системная метка

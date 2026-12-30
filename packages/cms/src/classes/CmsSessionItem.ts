@@ -1,4 +1,4 @@
-import type { CmsSession } from '../types/cmsSessionTypes'
+import type { CmsSession } from '../types/user/cmsSessionTypes'
 
 /**
  * Immutable frontend item wrapper for working with a single CMS session record.

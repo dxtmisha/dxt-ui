@@ -39,5 +39,10 @@ describe('initCmsComponents', () => {
     expect(addListSpy).toHaveBeenCalledTimes(2)
     expect(addListSpy).toHaveBeenNthCalledWith(1, cmsComponentList)
     expect(addListSpy).toHaveBeenNthCalledWith(2, customComponents)
+    expect(ComponentStorage.get('button')?.component).toBe(CustomButton)
+    expect(ComponentStorage.get('button-outline')).toEqual({
+      component: CustomButton,
+      props: { outline: true }
+    })
   })
 })

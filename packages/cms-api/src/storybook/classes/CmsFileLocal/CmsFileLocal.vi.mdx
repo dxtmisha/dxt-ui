@@ -33,7 +33,7 @@ Khởi tạo nhà cung cấp tệp cục bộ và xác thực `options.directory
 **Giá trị trả về:** `CmsFileLocal` — thực thể nhà cung cấp lưu trữ tệp cục bộ đã cấu hình.
 
 ```typescript
-import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+import { CmsFileLocal, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileLocal({
   directory: './.cms-files',
@@ -41,7 +41,7 @@ const fileStorage = new CmsFileLocal({
   publicUrl: '/uploads'
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -53,7 +53,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — phân giải khóa tệp sang URL có `publicUrl` hoặc khóa chuẩn hóa.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — ghi nguyên tử tệp nhị phân/phương tiện lên đĩa và trả về khóa đã lưu.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — xóa tệp khỏi đĩa, bỏ qua `ENOENT` / `ENOTDIR`.
-- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCmsApi({ file })`.
 
 ### Phương thức bảo vệ (Protected)
 

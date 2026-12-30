@@ -1,13 +1,15 @@
-import { executeUseProvide } from '@dxtmisha/functional'
+import {
+  executeUseProvide,
+  type ComponentStorageOutletExpose
+} from '@dxtmisha/functional'
 
-import type { CmsComponentOutletExpose } from '../../types/cmsComponentOutletTypes'
 import type {
   CmsPasswordResetFormField,
   CmsPasswordResetFormFieldInstance
-} from '../../types/cmsPasswordResetFormTypes'
+} from '../../types/user/cmsPasswordResetFormTypes'
 
 /** Map of mounted field outlet refs / Карта смонтированных ссылок полей */
-type FieldElementMap = Partial<Record<CmsPasswordResetFormField, CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>>>
+type FieldElementMap = Partial<Record<CmsPasswordResetFormField, ComponentStorageOutletExpose<CmsPasswordResetFormFieldInstance>>>
 
 /** Return contract for `useCmsPasswordResetFormElements` / Возвращаемый контракт `useCmsPasswordResetFormElements` */
 export interface UseCmsPasswordResetFormElementsReturn {
@@ -36,11 +38,11 @@ const useCmsPasswordResetFormElementsItem = /* #__PURE__ */ executeUseProvide(()
    * @returns Vue ref callback / Ref-колбэк Vue
    */
   const bindElement = (field: CmsPasswordResetFormField): (target: unknown) => void => {
-    let current: CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance> | undefined
+    let current: ComponentStorageOutletExpose<CmsPasswordResetFormFieldInstance> | undefined
 
     return (target: unknown): void => {
       if (target) {
-        current = target as CmsComponentOutletExpose<CmsPasswordResetFormFieldInstance>
+        current = target as ComponentStorageOutletExpose<CmsPasswordResetFormFieldInstance>
         elements[field] = current
       } else if (current && elements[field] === current) {
         delete elements[field]

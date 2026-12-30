@@ -27,6 +27,9 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - `icons?: IconsConfig` — конфигурация для сервиса управления иконками.
 - `router?: Router` — экземпляр Vue Router (если уже создан).
 - `errorCauses?: ErrorCenterCauseList` — список причин ошибок для центра ошибок.
+- `plugins?: readonly NitroAppPluginItem[]` — дополнительные плагины Vue для регистрации через `app.use(...)` (сам `Plugin` либо объект `{ plugin, options }`).
+- `teleportBody?: string` — селектор контейнера для телепортации (по умолчанию `'#teleports'`).
+- `init?: (app: App<Element>, router: Router | undefined) => void` — необязательный коллбэк, вызываемый после настройки роутера, плагинов и `teleportBody`.
 
 **Пример использования:**
 
@@ -39,6 +42,9 @@ const { app, router } = uiCreateApp(App, {
     routes: [
       { path: '/', component: () => import('./Home.vue') }
     ]
-  }
+  },
+  plugins: [
+    { plugin: myPlugin, options: { enabled: true } }
+  ]
 })
 ```

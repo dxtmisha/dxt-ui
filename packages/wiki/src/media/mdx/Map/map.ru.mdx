@@ -1,0 +1,39 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `Map` — модульный оркестратор интерактивных карт на базе `@dxtmisha/maps`.
+
+Построенный по аналогии с модульной архитектурой `Chart`, компонент `Map` инициализирует экземпляр провайдера карт (через `useMapView()` или явный prop `mapView`), предоставляет реактивный контекст `MapContext` через Vue `provide`/`inject` и поддерживает как декларативный режим (`showControls`, `markers`, `polylines`, `polygons`, `circles`), так и свободную композицию дочерних компонентов `MapControls`, `MapControlZoom`, `MapControlGeolocation`, `MapControlMapType`, `MapControlScale`, `MapMarker` и `MapOverlay`.
+
+**Основные возможности:**
+
+- **Мультипровайдерный движок:** Работает с Google Maps, OpenStreetMap, Mapbox, Яндекс, 2ГИС, AMap, Baidu, Goong, VietMap и пользовательскими провайдерами через `@dxtmisha/maps`
+- **Пользовательские или нативные контролы:** Переключение между модульными контролами (`controlsMode="custom"`) и встроенными элементами провайдера (`controlsMode="native"`)
+- **Декларативные и слотовые слои:** Отображение меток, полилиний, полигонов и кругов через props или дочерние `<MapMarker>` и `<MapOverlay>`
+- **Четыре угловых слота и слоты состояний:** Гибкая настройка через `#controls`, `#topStart`, `#topEnd`, `#bottomStart`, `#bottomEnd`, `#overlay`, `#loading`, `#error` и `#empty`
+- **Двусторонняя синхронизация и Expose API:** Привязки `v-model:center`, `v-model:zoom`, `v-model:mapType` и методы `flyTo()`, `panTo()`, `fitBounds()`, `fitMarkers()`, `locateUser()` и `toggleFullscreen()`
+
+**Типовые сценарии использования:**
+
+- Карты филиалов, магазинов и пунктов выдачи заказов
+- Карты доставки с маршрутами, зонами обслуживания и перетаскиваемыми метками
+- Интерактивные карты недвижимости и путешествий с фирменными панелями управления
+
+<Source
+    code={`
+<template>
+  <Map
+    v-model:center="center"
+    v-model:zoom="zoom"
+    show-zoom
+    show-geolocation
+    show-map-type
+    show-scale
+    show-fullscreen
+    :markers="markers"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> Map объединяет рендеринг разных провайдеров карт с модульными контролами, декларативными слоями, двусторонним управлением камерой и доступными состояниями.

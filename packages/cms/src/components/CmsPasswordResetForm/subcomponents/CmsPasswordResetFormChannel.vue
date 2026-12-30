@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 
 import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
 import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
-
-import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
+import { CmsPasswordResetChannel } from '../../../types/user/cmsPasswordResetTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormChannel'
@@ -40,7 +38,7 @@ const channelList = computed(() => passwordResetFormChannelList.map(channel => (
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     v-if="isPasswordResetFormChannelMultiple"
     name="segment-control"
     class="cms-password-reset-form__channel"

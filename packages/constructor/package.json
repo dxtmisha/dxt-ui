@@ -942,6 +942,50 @@
     "./FormattedList": {
       "types": "./dist/constructors/FormattedList/index.d.ts",
       "default": "./dist/formattedList.js"
+    },
+    "./InputPlace": {
+      "types": "./dist/constructors/InputPlace/index.d.ts",
+      "default": "./dist/inputPlace.js"
+    },
+    "./InputAddress": {
+      "types": "./dist/constructors/InputAddress/index.d.ts",
+      "default": "./dist/inputAddress.js"
+    },
+    "./Map": {
+      "types": "./dist/constructors/Map/index.d.ts",
+      "default": "./dist/map.js"
+    },
+    "./MapControls": {
+      "types": "./dist/constructors/MapControls/index.d.ts",
+      "default": "./dist/mapControls.js"
+    },
+    "./MapControlZoom": {
+      "types": "./dist/constructors/MapControlZoom/index.d.ts",
+      "default": "./dist/mapControlZoom.js"
+    },
+    "./MapControlGeolocation": {
+      "types": "./dist/constructors/MapControlGeolocation/index.d.ts",
+      "default": "./dist/mapControlGeolocation.js"
+    },
+    "./MapControlMapType": {
+      "types": "./dist/constructors/MapControlMapType/index.d.ts",
+      "default": "./dist/mapControlMapType.js"
+    },
+    "./MapControlScale": {
+      "types": "./dist/constructors/MapControlScale/index.d.ts",
+      "default": "./dist/mapControlScale.js"
+    },
+    "./MapMarker": {
+      "types": "./dist/constructors/MapMarker/index.d.ts",
+      "default": "./dist/mapMarker.js"
+    },
+    "./MapOverlay": {
+      "types": "./dist/constructors/MapOverlay/index.d.ts",
+      "default": "./dist/mapOverlay.js"
+    },
+    "./MapControlSearch": {
+      "types": "./dist/constructors/MapControlSearch/index.d.ts",
+      "default": "./dist/mapControlSearch.js"
     }
   },
   "buildOptions": {
@@ -956,6 +1000,7 @@
   "dependencies": {
     "@dxtmisha/functional": ">=2.8.0",
     "@dxtmisha/functional-basic": ">=2.6.0",
+    "@dxtmisha/maps": ">=0.2.0",
     "@dxtmisha/media": ">=1.2.0",
     "@dxtmisha/styles": ">=1.2.0",
     "@dxtmisha/video": ">=0.1.0",

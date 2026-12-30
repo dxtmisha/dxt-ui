@@ -36,7 +36,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 **Возвращает:** `CmsStorageCloudflareKv` — настроенный экземпляр провайдера хранилища Cloudflare KV.
 
 ```typescript
-import { CmsStorageCloudflareKv, initCms } from '@dxtmisha/cms-api'
+import { CmsStorageCloudflareKv, initCmsApi } from '@dxtmisha/cms-api'
 
 // Режим REST API (Node.js)
 const storage = new CmsStorageCloudflareKv({
@@ -46,7 +46,7 @@ const storage = new CmsStorageCloudflareKv({
   prefix: 'cms-storage'
 })
 
-await initCms({
+await initCmsApi({
   storage: storage.toInitOptions()
 })
 ```
@@ -59,7 +59,7 @@ await initCms({
 - `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — сериализует и сохраняет JSON-запись с нативным TTL от `60` секунд и контролем `expiresAt` в JSON.
 - `remove(key?: unknown, group?: string | null): Promise<void>` — удаляет запись KV по ключу и необязательной группе, игнорируя ошибки `404`.
 - `clear(group?: string | null): Promise<void>` — перечисляет и удаляет все ключи KV по префиксу группы или префиксу провайдера.
-- `toInitOptions(): Required<CmsStorageInitOptions>` — возвращает привязанные обработчики `{ get, set, remove, clear }` для `CmsStorage.init()` или `initCms({ storage })`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — возвращает привязанные обработчики `{ get, set, remove, clear }` для `CmsStorage.init()` или `initCmsApi({ storage })`.
 
 ### Защищённые методы реализации
 

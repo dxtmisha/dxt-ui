@@ -33,7 +33,7 @@ Khởi tạo nhà cung cấp tệp Amazon S3 và xác thực `options.bucket`.
 **Giá trị trả về:** `CmsFileAmazon` — thực thể nhà cung cấp lưu trữ tệp S3 đã cấu hình.
 
 ```typescript
-import { CmsFileAmazon, initCms } from '@dxtmisha/cms-api'
+import { CmsFileAmazon, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileAmazon({
   bucket: process.env.AWS_S3_BUCKET!,
@@ -42,7 +42,7 @@ const fileStorage = new CmsFileAmazon({
   clientConfig: { region: process.env.AWS_REGION }
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -54,7 +54,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — phân giải khóa tệp sang URL công khai hoặc khóa chuẩn hóa.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — chuẩn hóa và tải dữ liệu nhị phân lên S3, trả về khóa đã lưu.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — xóa đối tượng khỏi S3, bỏ qua `404` / `NoSuchKey` / `NotFound`.
-- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCmsApi({ file })`.
 
 ### Phương thức bảo vệ (Protected)
 

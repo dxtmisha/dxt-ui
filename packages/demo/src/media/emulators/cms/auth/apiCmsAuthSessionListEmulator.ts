@@ -4,7 +4,7 @@ import {
 } from '@dxtmisha/functional-basic'
 
 import { CmsApiPath } from '../../../../../../cms/src/classes/CmsApiPath'
-import type { CmsSessionCurrent } from '../../../../../../cms/src/types/cmsSessionTypes'
+import type { CmsSessionCurrent } from '../../../../../../cms/src/types/user/cmsSessionTypes'
 import {
   CMS_ACTIVE_SESSIONS,
   CMS_BASE_SESSION,

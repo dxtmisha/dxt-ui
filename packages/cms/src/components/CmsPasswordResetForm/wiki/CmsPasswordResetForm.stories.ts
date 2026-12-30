@@ -20,7 +20,7 @@ import CmsPasswordResetFormStepVerifySent from './../subcomponents/CmsPasswordRe
 import CmsPasswordResetFormSubmitButton from './../subcomponents/CmsPasswordResetFormSubmitButton.vue'
 
 import { CmsGlobalKey } from '../../../types/cmsInitTypes'
-import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep } from '../../../types/user/cmsPasswordResetFormTypes'
 
 initCmsGlobal({
   [CmsGlobalKey.passwordResetSms]: true
@@ -32,7 +32,7 @@ Translate.addSyncByLocation({
 })
 
 const meta = {
-  title: '@dxtmisha/cms/CmsPasswordResetForm - CMS password reset form',
+  title: '@dxtmisha (components)/cms/CmsPasswordResetForm - CMS password reset form',
   component: CmsPasswordResetForm,
   argTypes: {
     step: {

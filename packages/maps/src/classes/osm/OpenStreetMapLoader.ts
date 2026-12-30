@@ -1,6 +1,11 @@
-import { ErrorCenterThrowInstance } from '@dxtmisha/functional-basic'
+import {
+  ErrorCenterThrowInstance,
+  isDomRuntime,
+  type ErrorCenterInstance
+} from '@dxtmisha/functional-basic'
 
 import { MapLoaderAbstract } from '../abstract/MapLoaderAbstract'
+import { isSafeMapUrl } from '../../functions/isSafeMapUrl'
 import { loadExternalScript } from '../../functions/loadExternalScript'
 import { loadExternalStylesheet } from '../../functions/loadExternalStylesheet'
 import { MapProvider } from '../../types/mapsTypes'
@@ -30,36 +35,62 @@ export class OpenStreetMapLoader extends MapLoaderAbstract<OpenStreetMapSdk, Ope
    */
   constructor(
     options: OpenStreetMapLoaderOptions = {},
-    errorCenter?: ConstructorParameters<typeof MapLoaderAbstract>[1]
+    errorCenter?: ErrorCenterInstance
   ) {
     super(options, errorCenter)
   }
 
-  /** Returns the configured Nominatim API base URL / Возвращает базовый URL Nominatim */
+  /**
+   * Returns the configured Nominatim API base URL, falling back to the default endpoint
+   * when omitted, empty, or unsafe.
+   *
+   * Возвращает базовый URL Nominatim, подставляя адрес по умолчанию,
+   * если параметр не задан, пуст или небезопасен.
+   * @returns safe Nominatim base URL / безопасный базовый URL Nominatim
+   */
   getNominatimUrl(): string {
-    return this.options.nominatimUrl ?? DEFAULT_OSM_NOMINATIM_URL
+    const configuredUrl = this.options.nominatimUrl?.trim()
+
+    if (configuredUrl && isSafeMapUrl(configuredUrl, false)) {
+      return configuredUrl
+    }
+
+    return DEFAULT_OSM_NOMINATIM_URL
   }
 
-  /** Returns the canonical provider identifier / Возвращает идентификатор провайдера */
+  /**
+   * Returns the canonical provider identifier.
+   *
+   * Возвращает канонический идентификатор провайдера.
+   * @returns OpenStreetMap provider identifier / идентификатор провайдера OpenStreetMap
+   */
   protected getProviderName(): MapProvider {
     return MapProvider.openStreetMap
   }
 
-  /** OpenStreetMap with Leaflet requires no API key / OpenStreetMap не требует ключа API */
-  protected requiresApiKey(): boolean {
-    return false
-  }
-
-  /** Loads Leaflet JS and CSS from CDN or reuses `window.L` / Загружает Leaflet JS и CSS */
+  /**
+   * Loads Leaflet JS and CSS from CDN or reuses `window.L`.
+   *
+   * Загружает Leaflet JS и CSS из CDN или переиспользует `window.L`.
+   * @returns loaded Leaflet SDK / загруженный SDK Leaflet
+   */
   protected async initSdk(): Promise<OpenStreetMapSdk> {
+    if (!isDomRuntime()) {
+      return new ErrorCenterThrowInstance(this.errorCenter).on({
+        group: 'maps',
+        code: 'browserRequired',
+        message: 'Maps SDK can only be loaded in a browser'
+      })
+    }
+
     const windowRecord = window as unknown as { L?: OpenStreetMapSdk }
 
     if (windowRecord.L) {
       return windowRecord.L
     }
 
-    const scriptUrl = this.options.scriptUrl ?? DEFAULT_LEAFLET_SCRIPT_URL
-    const styleUrl = this.options.styleUrl ?? DEFAULT_LEAFLET_STYLE_URL
+    const scriptUrl = this.options.scriptUrl?.trim() || DEFAULT_LEAFLET_SCRIPT_URL
+    const styleUrl = this.options.styleUrl?.trim() || DEFAULT_LEAFLET_STYLE_URL
     const loadOptions = {
       timeout: this.options.timeout,
       nonce: this.options.nonce
@@ -79,5 +110,15 @@ export class OpenStreetMapLoader extends MapLoaderAbstract<OpenStreetMapSdk, Ope
     }
 
     return windowRecord.L
+  }
+
+  /**
+   * Indicates that OpenStreetMap with Leaflet requires no API key.
+   *
+   * Указывает, что OpenStreetMap с Leaflet не требует ключа API.
+   * @returns false because no API key is required / false, так как ключ API не требуется
+   */
+  protected requiresApiKey(): boolean {
+    return false
   }
 }

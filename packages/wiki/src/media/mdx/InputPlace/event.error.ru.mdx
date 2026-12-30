@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `error`
+
+Срабатывает при ошибке запроса автодополнения или загрузки деталей места в сервисе карт.
+
+**Параметры:**
+
+- `event: InputPlaceErrorEvent` — `{ query, serverQuery, error }`.
+
+<Source code={`<InputPlace @error="onError" />`} language="html"/>

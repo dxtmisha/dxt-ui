@@ -8,8 +8,8 @@ vi.mock('nitro/runtime-config', () => ({
   useRuntimeConfig: () => mockRuntimeConfig
 }))
 
-vi.mock('../initPluginCms', () => ({
-  initPluginCms: (...args: unknown[]) => mockInitPluginCms(...args)
+vi.mock('../initPluginCmsNitro', () => ({
+  initPluginCmsNitro: (...args: unknown[]) => mockInitPluginCms(...args)
 }))
 
 import { createCmsPlugin } from '../createCmsPlugin'
@@ -31,6 +31,7 @@ describe('createCmsPlugin', () => {
   it('initializes CMS plugin from runtimeConfig.cms options', async () => {
     mockRuntimeConfig = {
       cms: {
+        baseUrl: 'https://admin.example.com/cms',
         connectionString: 'postgres://user:pass@localhost:5432/cms',
         csrf: { allowedOrigins: ['https://admin.example.com'] }
       }
@@ -44,6 +45,7 @@ describe('createCmsPlugin', () => {
 
     expect(mockInitPluginCms).toHaveBeenCalledTimes(1)
     expect(mockInitPluginCms).toHaveBeenCalledWith(nitroApp, {
+      baseUrl: 'https://admin.example.com/cms',
       connectionString: 'postgres://user:pass@localhost:5432/cms',
       csrf: { allowedOrigins: ['https://admin.example.com'] }
     })
@@ -95,7 +97,7 @@ describe('createCmsPlugin', () => {
     })
   })
 
-  it('propagates errors thrown by initPluginCms', async () => {
+  it('propagates errors thrown by initPluginCmsNitro', async () => {
     mockInitPluginCms.mockRejectedValue(new Error('Init failed'))
 
     const plugin = createCmsPlugin()

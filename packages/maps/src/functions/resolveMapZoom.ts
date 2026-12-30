@@ -18,6 +18,11 @@ const MIN_MAP_ZOOM = 0
 /** Maximum supported numeric zoom / Максимальный числовой масштаб */
 const MAX_MAP_ZOOM = 22
 
+/** Clamps a numeric zoom value into [MIN_MAP_ZOOM, MAX_MAP_ZOOM] / Ограничивает масштаб в допустимом диапазоне */
+function clampZoom(value: number): number {
+  return Math.min(MAX_MAP_ZOOM, Math.max(MIN_MAP_ZOOM, value))
+}
+
 /**
  * Converts a semantic zoom level or numeric zoom value into a clamped numeric zoom.
  *
@@ -31,12 +36,12 @@ export function resolveMapZoom(
   scale: Record<MapZoomLevel, number> = DEFAULT_MAP_ZOOM_SCALE
 ): number {
   if (typeof zoom === 'number') {
-    if (!Number.isFinite(zoom)) {
-      return scale[MapZoomLevel.city]
-    }
-
-    return Math.min(MAX_MAP_ZOOM, Math.max(MIN_MAP_ZOOM, zoom))
+    const numeric = Number.isFinite(zoom)
+      ? zoom
+      : (scale[MapZoomLevel.city] ?? DEFAULT_MAP_ZOOM_SCALE[MapZoomLevel.city])
+    return clampZoom(numeric)
   }
 
-  return scale[zoom] ?? DEFAULT_MAP_ZOOM_SCALE[zoom]
+  const preset = scale[zoom] ?? DEFAULT_MAP_ZOOM_SCALE[zoom] ?? DEFAULT_MAP_ZOOM_SCALE[MapZoomLevel.city]
+  return clampZoom(preset)
 }

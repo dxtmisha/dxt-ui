@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `dragEnd`
+
+Fired when dragging a draggable marker finishes, alongside `update:coordinates`.
+
+**Parameters:**
+
+- `event: MapMarkerEvent` — `{ id, coordinates, marker }`.
+
+<Source code={`<MapMarker v-model:coordinates="point" draggable @drag-end="onDragEnd" />`} language="html"/>

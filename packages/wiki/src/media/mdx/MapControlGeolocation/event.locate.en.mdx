@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `locate`
+
+Fired when the user's geographic position is resolved.
+
+**Parameters:**
+
+- `event: MapGeolocationEvent` — `{ coordinates, place?, data? }`.
+
+<Source code={`<MapControlGeolocation @locate="onLocate" />`} language="html"/>

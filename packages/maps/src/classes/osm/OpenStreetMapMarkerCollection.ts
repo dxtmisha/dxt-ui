@@ -24,7 +24,16 @@ export class OpenStreetMapMarkerCollection extends MapMarkerCollectionAbstract<
     super(map)
   }
 
-  /** Creates an OpenStreetMap marker item / Создаёт метку OpenStreetMap */
+  /**
+   * Creates an OpenStreetMap marker item.
+   *
+   * Создаёт экземпляр метки OpenStreetMap.
+   * @param id marker identifier / идентификатор метки
+   * @param map Leaflet map instance / экземпляр карты Leaflet
+   * @param position initial position / начальная позиция
+   * @param options marker options / параметры метки
+   * @returns created OpenStreetMap marker / созданная метка OpenStreetMap
+   */
   protected createItem(
     id: string,
     map: OpenStreetMapInstance,

@@ -1,0 +1,23 @@
+{
+  "gap": {
+    "_type": "var"
+  },
+  "inset": {
+    "_type": "var"
+  },
+  "#item": {},
+  "#button": {},
+  "~position": {
+    "~topStart": {},
+    "~topEnd": {},
+    "~bottomStart": {},
+    "~bottomEnd": {},
+    "_default": "topEnd"
+  },
+  "~direction": {
+    "~vertical": {},
+    "~horizontal": {},
+    "_default": "vertical"
+  },
+  "~disabled": {}
+}

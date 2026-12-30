@@ -12,7 +12,7 @@ The `CmsEmailAbstract` class extends `CmsNotificationAbstract` and is the **Abst
 - **Header Injection Prevention** — rejects `\r`, `\n`, and `\0` characters in `subject`, `attachment.filename`, `attachment.contentType`, and sender fields.
 - **Required Content Validation** — enforces a non-empty trimmed `subject` and at least one of `text` or `html`.
 - **Attachment Type Safety** — verifies that each attachment provides a safe non-empty `filename` and valid content (`string`, `ArrayBufferView`, or `ArrayBuffer`).
-- **Direct Registration** — subclasses inherit `send()` and `toInitOptions()` and can be passed directly to `CmsEmail.init(provider)` or `initCms({ email: provider })`.
+- **Direct Registration** — subclasses inherit `send()` and `toInitOptions()` and can be passed directly to `CmsEmail.init(provider)` or `initCmsApi({ email: provider })`.
 
 ## Initialization
 

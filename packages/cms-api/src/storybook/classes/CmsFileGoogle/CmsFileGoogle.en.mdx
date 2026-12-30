@@ -32,7 +32,7 @@ Initializes the Google Cloud Storage file provider and validates `options.bucket
 **Returns:** `CmsFileGoogle` — Configured GCS file storage provider instance.
 
 ```typescript
-import { CmsFileGoogle, initCms } from '@dxtmisha/cms-api'
+import { CmsFileGoogle, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileGoogle({
   bucket: process.env.GCS_BUCKET!,
@@ -41,7 +41,7 @@ const fileStorage = new CmsFileGoogle({
   storageOptions: { projectId: process.env.GCP_PROJECT_ID }
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -53,7 +53,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — Resolves a stored file key into a public URL or normalized key.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — Normalizes and uploads binary bytes to GCS, returning the stored key.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — Deletes the object from GCS, ignoring missing objects.
-- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCmsApi({ file })`.
 
 ### Protected Methods
 

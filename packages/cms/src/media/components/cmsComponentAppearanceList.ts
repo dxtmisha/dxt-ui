@@ -1,22 +1,19 @@
-import type { ComponentStorageList } from '@dxtmisha/functional'
-import { D1Actions } from '@dxtmisha/d1/D1Actions'
-import { D1Alert } from '@dxtmisha/d1/D1Alert'
-import { D1Button } from '@dxtmisha/d1/D1Button'
-import { D1Cell } from '@dxtmisha/d1/D1Cell'
-import { D1Header } from '@dxtmisha/d1/D1Header'
-import { D1Image } from '@dxtmisha/d1/D1Image'
-import { D1SegmentControl } from '@dxtmisha/d1/D1SegmentControl'
-import { D1Surface } from '@dxtmisha/d1/D1Surface'
+import {
+  ComponentStorage,
+  type ComponentStorageList
+} from '@dxtmisha/functional'
 
 /**
  * List of UI components with modified appearance `props` for registration in `ComponentStorage`.
+ * Resolves base components lazily via `ComponentStorage` so base overrides propagate automatically.
  *
  * Список UI-компонентов с модифицированными `props` внешнего вида для регистрации в `ComponentStorage`.
+ * Лениво получает базовые компоненты через `ComponentStorage`, благодаря чему переопределения базовых компонентов применяются автоматически.
  */
 export const cmsComponentAppearanceList: ComponentStorageList = [
   {
     name: 'actions-block',
-    component: D1Actions,
+    component: () => ComponentStorage.getComponent('actions'),
     props: {
       align: 'block',
       paddingByIndent: false
@@ -24,70 +21,70 @@ export const cmsComponentAppearanceList: ComponentStorageList = [
   },
   {
     name: 'alert-error',
-    component: D1Alert,
+    component: () => ComponentStorage.getComponent('alert'),
     props: {
       palette: 'red'
     }
   },
   {
     name: 'alert-info',
-    component: D1Alert,
+    component: () => ComponentStorage.getComponent('alert'),
     props: {
       palette: 'blue'
     }
   },
   {
     name: 'alert-success',
-    component: D1Alert,
+    component: () => ComponentStorage.getComponent('alert'),
     props: {
       palette: 'green'
     }
   },
   {
     name: 'alert-warning',
-    component: D1Alert,
+    component: () => ComponentStorage.getComponent('alert'),
     props: {
       palette: 'amber'
     }
   },
   {
     name: 'button-outline',
-    component: D1Button,
+    component: () => ComponentStorage.getComponent('button'),
     props: {
       outline: true
     }
   },
   {
     name: 'button-text',
-    component: D1Button,
+    component: () => ComponentStorage.getComponent('button'),
     props: {
       text: true
     }
   },
   {
     name: 'cell-compact',
-    component: D1Cell,
+    component: () => ComponentStorage.getComponent('cell'),
     props: {
       padding: 'none'
     }
   },
   {
     name: 'header-h2',
-    component: D1Header,
+    component: () => ComponentStorage.getComponent('header'),
     props: {
       tag: 'h2'
     }
   },
   {
     name: 'image-cover',
-    component: D1Image,
+    component: () => ComponentStorage.getComponent('image'),
     props: {
       size: 'cover'
     }
   },
   {
     name: 'segment-control-icon',
-    component: D1SegmentControl,
+    component: () => ComponentStorage.getComponent('segment-control'),
     props: {
       itemAttrs: {
         adaptive: 'iconAlways'
@@ -96,7 +93,7 @@ export const cmsComponentAppearanceList: ComponentStorageList = [
   },
   {
     name: 'surface-card',
-    component: D1Surface,
+    component: () => ComponentStorage.getComponent('surface'),
     props: {
       elevation: 'lg'
     }

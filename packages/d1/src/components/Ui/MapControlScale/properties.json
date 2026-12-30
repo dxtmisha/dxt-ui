@@ -1,0 +1,16 @@
+{
+  "main": "{d.mapControlScale}",
+  "borderWidth": "{ref.spacing.2px}",
+  "paddingX": "{sys.spacing.x}",
+  "padding": "{sys.spacing.x}",
+  "border-radius": "{sys.rounded.sm}",
+  "color": "{sys.palette.onSurface}",
+  "color-opacity": "{sys.opacity.surface.high}",
+  "background-color": "{sys.palette.surface}",
+  "background-opacity": "{sys.opacity.primary.high}",
+  "backdrop-filter": "{sys.blur.md}",
+  "box-shadow": "{sys.shadow.xs}",
+  "#label": {
+    "link|font": "{font.labelSmall}"
+  }
+}

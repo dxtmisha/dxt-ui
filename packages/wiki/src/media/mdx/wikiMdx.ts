@@ -127,6 +127,7 @@ import { wikiMdxImage } from './Image/wikiMdxImage'
 import { wikiMdxImageCrop } from './ImageCrop/wikiMdxImageCrop'
 import { wikiMdxImageZoom } from './ImageZoom/wikiMdxImageZoom'
 import { wikiMdxInput } from './Input/wikiMdxInput'
+import { wikiMdxInputAddress } from './InputAddress/wikiMdxInputAddress'
 import { wikiMdxInputCode } from './InputCode/wikiMdxInputCode'
 import { wikiMdxInputCodeItem } from './InputCodeItem/wikiMdxInputCodeItem'
 import { wikiMdxInputCountry } from './InputCountry/wikiMdxInputCountry'
@@ -137,6 +138,7 @@ import { wikiMdxInputImage } from './InputImage/wikiMdxInputImage'
 import { wikiMdxInputLanguage } from './InputLanguage/wikiMdxInputLanguage'
 import { wikiMdxInputPhone } from './InputPhone/wikiMdxInputPhone'
 import { wikiMdxInputPhoneDialCode } from './InputPhoneDialCode/wikiMdxInputPhoneDialCode'
+import { wikiMdxInputPlace } from './InputPlace/wikiMdxInputPlace'
 import { wikiMdxInputSearch } from './InputSearch/wikiMdxInputSearch'
 import { wikiMdxInputSocial } from './InputSocial/wikiMdxInputSocial'
 import { wikiMdxInputTime } from './InputTime/wikiMdxInputTime'
@@ -145,6 +147,15 @@ import { wikiMdxList } from './List/wikiMdxList'
 import { wikiMdxListGroup } from './ListGroup/wikiMdxListGroup'
 import { wikiMdxListItem } from './ListItem/wikiMdxListItem'
 import { wikiMdxListMenu } from './ListMenu/wikiMdxListMenu'
+import { wikiMdxMap } from './Map/wikiMdxMap'
+import { wikiMdxMapControlGeolocation } from './MapControlGeolocation/wikiMdxMapControlGeolocation'
+import { wikiMdxMapControlMapType } from './MapControlMapType/wikiMdxMapControlMapType'
+import { wikiMdxMapControls } from './MapControls/wikiMdxMapControls'
+import { wikiMdxMapControlScale } from './MapControlScale/wikiMdxMapControlScale'
+import { wikiMdxMapControlSearch } from './MapControlSearch/wikiMdxMapControlSearch'
+import { wikiMdxMapControlZoom } from './MapControlZoom/wikiMdxMapControlZoom'
+import { wikiMdxMapMarker } from './MapMarker/wikiMdxMapMarker'
+import { wikiMdxMapOverlay } from './MapOverlay/wikiMdxMapOverlay'
 import { wikiMdxMask } from './Mask/wikiMdxMask'
 import { wikiMdxMenu } from './Menu/wikiMdxMenu'
 import { wikiMdxMenuButton } from './MenuButton/wikiMdxMenuButton'
@@ -346,6 +357,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxImageCrop,
   wikiMdxImageZoom,
   wikiMdxInput,
+  wikiMdxInputAddress,
   wikiMdxInputCode,
   wikiMdxInputCodeItem,
   wikiMdxInputCountry,
@@ -356,6 +368,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxInputLanguage,
   wikiMdxInputPhone,
   wikiMdxInputPhoneDialCode,
+  wikiMdxInputPlace,
   wikiMdxInputSearch,
   wikiMdxInputSocial,
   wikiMdxInputTime,
@@ -364,6 +377,15 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxListGroup,
   wikiMdxListItem,
   wikiMdxListMenu,
+  wikiMdxMap,
+  wikiMdxMapControlGeolocation,
+  wikiMdxMapControlMapType,
+  wikiMdxMapControls,
+  wikiMdxMapControlScale,
+  wikiMdxMapControlSearch,
+  wikiMdxMapControlZoom,
+  wikiMdxMapMarker,
+  wikiMdxMapOverlay,
   wikiMdxMask,
   wikiMdxMenu,
   wikiMdxMenuButton,

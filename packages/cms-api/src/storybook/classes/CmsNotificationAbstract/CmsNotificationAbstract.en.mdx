@@ -8,7 +8,7 @@ The `CmsNotificationAbstract` class extends `CmsProviderAbstract` and is the **A
 
 ## Key Features
 
-- **Unified `CmsNotificationProvider` Contract** — implements `send()` and `toInitOptions()`, binding `send` in the constructor so provider instances can be passed directly to `CmsEmail.init()`, `CmsSms.init()`, or `initCms()` with a single validation/normalization pass.
+- **Unified `CmsNotificationProvider` Contract** — implements `send()` and `toInitOptions()`, binding `send` in the constructor so provider instances can be passed directly to `CmsEmail.init()`, `CmsSms.init()`, or `initCmsApi()` with a single validation/normalization pass.
 - **Control-Character Protection (`CR`/`LF`/`NUL`)** — rejects unsafe `\r`, `\n`, and `\0` characters via `hasControlCharacters()` inside `normalizeOptionalSender()` and channel overrides.
 - **`O(n)` Recipient Deduplication** — normalizes single recipients or arrays via `toArray()` and deduplicates normalized values with a `Set<string>`.
 - **Normalized Results & Safe Metadata** — converts `void`, `boolean`, and partial `CmsNotificationResult` values into strict `{ sent, id?, provider?, metadata? }` objects, dropping blank `id`/`provider` strings and stripping prototype-pollution keys from `metadata`.
@@ -76,7 +76,7 @@ const result = await provider.send({
 
 #### `toInitOptions`
 
-Returns bound initialization options compatible with `CmsEmail.init()`, `CmsSms.init()`, and `initCms()`.
+Returns bound initialization options compatible with `CmsEmail.init()`, `CmsSms.init()`, and `initCmsApi()`.
 
 **Returns:** `{ send: CmsNotificationSendListener<TNormalized>; defaultFrom?: string }` — Bound `send` callback and optional normalized `defaultFrom`.
 

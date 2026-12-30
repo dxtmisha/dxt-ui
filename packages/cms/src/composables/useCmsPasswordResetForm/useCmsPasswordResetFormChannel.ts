@@ -6,7 +6,7 @@ import { CMS_GLOBAL_DEFAULTS } from '../../functions/initCms/initCmsGlobal'
 import { useCmsPasswordReset } from '../useCmsPasswordReset'
 
 import { CmsGlobalKey } from '../../types/cmsInitTypes'
-import { CmsPasswordResetChannel } from '../../types/cmsPasswordResetTypes'
+import { CmsPasswordResetChannel } from '../../types/user/cmsPasswordResetTypes'
 
 /** Return contract for `useCmsPasswordResetFormChannel` / Возвращаемый контракт `useCmsPasswordResetFormChannel` */
 export interface UseCmsPasswordResetFormChannelReturn {

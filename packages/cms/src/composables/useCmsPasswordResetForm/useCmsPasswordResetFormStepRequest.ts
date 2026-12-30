@@ -12,11 +12,11 @@ import { useCmsPasswordResetFormValues } from './useCmsPasswordResetFormValues'
 import {
   CmsPasswordResetFormErrorKey,
   CmsPasswordResetFormStep
-} from '../../types/cmsPasswordResetFormTypes'
+} from '../../types/user/cmsPasswordResetFormTypes'
 import {
   CmsPasswordResetChannel,
   type CmsPasswordResetRequestData
-} from '../../types/cmsPasswordResetTypes'
+} from '../../types/user/cmsPasswordResetTypes'
 
 /** Resend delay used when the server does not report one / Пауза повторной отправки, если сервер её не сообщил */
 export const CMS_PASSWORD_RESET_RESEND_COOLDOWN_MS = 30 * 1000

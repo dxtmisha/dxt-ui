@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { inject } from 'vue'
+import { inject, type App, type Plugin } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { uiCreateApp } from '../uiCreateApp'
 
@@ -69,6 +69,67 @@ describe('uiCreateApp', () => {
 
       expect(router).toBe(explicitRouter)
       expect(useSpy).toHaveBeenCalledTimes(1)
+    })
+
+    it('should register Vue plugins passed in options.plugins (both direct plugins and { plugin, options } objects)', () => {
+      const simpleInstall = vi.fn()
+      const simplePlugin: Plugin = {
+        install: simpleInstall
+      }
+
+      const configuredInstall = vi.fn((_app: App, config: { prefix: string }) => {
+        return config
+      })
+      const configuredPlugin: Plugin<[config: { prefix: string }]> = {
+        install: configuredInstall
+      }
+
+      const { app } = uiCreateApp(RootComponent, {
+        plugins: [
+          simplePlugin,
+          {
+            plugin: configuredPlugin,
+            options: { prefix: '/api/cms' }
+          }
+        ]
+      })
+
+      expect(simpleInstall).toHaveBeenCalledTimes(1)
+      expect(simpleInstall).toHaveBeenCalledWith(app)
+      expect(configuredInstall).toHaveBeenCalledTimes(1)
+      expect(configuredInstall).toHaveBeenCalledWith(app, { prefix: '/api/cms' })
+    })
+
+    it('should invoke options.init(app, router) after plugins and teleportBody setup', () => {
+      const order: string[] = []
+      let injectedTeleportBody: unknown
+
+      const testPlugin: Plugin = {
+        install: () => {
+          order.push('plugin')
+        }
+      }
+
+      const initSpy = vi.fn((appInstance: App<Element>) => {
+        order.push('init')
+        appInstance.runWithContext(() => {
+          injectedTeleportBody = inject('__ui-teleport-ssr-body__')
+        })
+      })
+
+      const { app, router } = uiCreateApp(RootComponent, {
+        appRouter: {
+          routes: [{ path: '/', component: RootComponent }]
+        },
+        plugins: [testPlugin],
+        teleportBody: '#after-setup',
+        init: initSpy
+      })
+
+      expect(initSpy).toHaveBeenCalledTimes(1)
+      expect(initSpy).toHaveBeenCalledWith(app, router)
+      expect(order).toEqual(['plugin', 'init'])
+      expect(injectedTeleportBody).toBe('#after-setup')
     })
   })
 })

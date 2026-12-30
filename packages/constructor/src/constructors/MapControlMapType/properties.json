@@ -1,0 +1,14 @@
+{
+  "gap": {
+    "_type": "var"
+  },
+  "#button": {},
+  "#menu": {},
+  "#group": {},
+  "~direction": {
+    "~vertical": {},
+    "~horizontal": {},
+    "_default": "horizontal"
+  },
+  "~disabled": {}
+}

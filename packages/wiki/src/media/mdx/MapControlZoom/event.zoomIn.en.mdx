@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `zoomIn`
+
+Fired when the zoom-in button is activated or `zoomIn()` is invoked.
+
+**Parameters:**
+
+- `zoom: number` — next target zoom level clamped to `maxZoom`.
+
+<Source code={`<MapControlZoom :zoom="zoom" @zoom-in="onZoomIn" />`} language="html"/>

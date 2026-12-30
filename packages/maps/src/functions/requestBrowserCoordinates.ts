@@ -1,4 +1,8 @@
-import { isDomRuntime, type ErrorCenterInstance } from '@dxtmisha/functional-basic'
+import {
+  ErrorCenter,
+  isDomRuntime,
+  type ErrorCenterInstance
+} from '@dxtmisha/functional-basic'
 
 import type { MapCoordinates } from '../types/mapsTypes'
 
@@ -11,7 +15,7 @@ import type { MapCoordinates } from '../types/mapsTypes'
  * @returns coordinates, if the browser provides them / координаты, если браузер их отдаёт
  */
 export async function requestBrowserCoordinates(
-  errorCenter: ErrorCenterInstance,
+  errorCenter: ErrorCenterInstance = ErrorCenter.getItem(),
   options?: PositionOptions
 ): Promise<MapCoordinates | undefined> {
   if (!isDomRuntime() || !navigator.geolocation) {
@@ -19,16 +23,21 @@ export async function requestBrowserCoordinates(
   }
 
   return new Promise((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      position => resolve({
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude
-      }),
-      (error) => {
-        errorCenter.on({ group: 'maps', code: 'geolocation', details: error })
-        resolve(undefined)
-      },
-      options
-    )
+    try {
+      navigator.geolocation.getCurrentPosition(
+        position => resolve({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        }),
+        (error) => {
+          errorCenter.on({ group: 'maps', code: 'geolocation', details: error })
+          resolve(undefined)
+        },
+        options
+      )
+    } catch (error) {
+      errorCenter.on({ group: 'maps', code: 'geolocation', details: error })
+      resolve(undefined)
+    }
   })
 }

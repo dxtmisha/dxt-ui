@@ -1,11 +1,17 @@
+import { isDomRuntime } from '@dxtmisha/functional-basic'
+
 import { MapMarkerAbstract } from '../abstract/MapMarkerAbstract'
 import { isSafeMapUrl } from '../../functions/isSafeMapUrl'
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import type { MapCoordinates, MapMarkerOptions } from '../../types/mapsTypes'
 import type {
   YandexMapInstance,
   YandexMarkerInstance,
   YandexMapsSdk
 } from '../../types/yandexMapsTypes'
+
+/** Default icon dimension in pixels / Размер иконки метки по умолчанию в пикселях */
+const DEFAULT_ICON_SIZE = 32
 
 /**
  * Marker implementation for Yandex Maps JS API v3.
@@ -20,7 +26,7 @@ export class YandexMapMarker extends MapMarkerAbstract<YandexMapInstance, Yandex
   private popupElement?: HTMLElement
 
   /** Click listener cleanup / Ссылка на обработчик клика */
-  private clickHandler?: () => void
+  private clickHandler?: (event: MouseEvent) => void
 
   /**
    * Constructor
@@ -56,26 +62,44 @@ export class YandexMapMarker extends MapMarkerAbstract<YandexMapInstance, Yandex
     position: MapCoordinates,
     options: MapMarkerOptions
   ): Promise<YandexMarkerInstance | undefined> {
+    if (!isDomRuntime()) {
+      return undefined
+    }
+
     const container = document.createElement('div')
     container.style.position = 'relative'
-    container.style.transform = 'translate(-50%, -100%)'
     container.style.cursor = 'pointer'
+
+    const hasCustomIcon = Boolean(options.icon && isSafeMapUrl(options.icon.url))
+    const anchorX = hasCustomIcon && options.icon?.anchorX !== undefined && Number.isFinite(options.icon.anchorX)
+      ? `${-options.icon.anchorX}px`
+      : '-50%'
+    const anchorY = hasCustomIcon && options.icon?.anchorY !== undefined && Number.isFinite(options.icon.anchorY)
+      ? `${-options.icon.anchorY}px`
+      : '-100%'
+    container.style.transform = `translate(${anchorX}, ${anchorY})`
 
     if (options.title) {
       container.title = options.title
       container.setAttribute('aria-label', options.title)
     }
 
-    if (options.zIndex !== undefined) {
+    const hasValidZIndex = options.zIndex !== undefined && Number.isFinite(options.zIndex)
+
+    if (hasValidZIndex) {
       container.style.zIndex = String(options.zIndex)
     }
 
-    if (options.icon && isSafeMapUrl(options.icon.url)) {
+    if (hasCustomIcon && options.icon) {
       const image = document.createElement('img')
       image.src = options.icon.url
       image.alt = options.title ?? ''
-      image.width = options.icon.width ?? 32
-      image.height = options.icon.height ?? 32
+      image.width = options.icon.width !== undefined && Number.isFinite(options.icon.width) && options.icon.width > 0
+        ? options.icon.width
+        : DEFAULT_ICON_SIZE
+      image.height = options.icon.height !== undefined && Number.isFinite(options.icon.height) && options.icon.height > 0
+        ? options.icon.height
+        : DEFAULT_ICON_SIZE
       image.style.display = 'block'
       container.appendChild(image)
     } else {
@@ -97,6 +121,8 @@ export class YandexMapMarker extends MapMarkerAbstract<YandexMapInstance, Yandex
       container.appendChild(pin)
     }
 
+    let popupElement: HTMLElement | undefined
+
     if (options.description) {
       const popup = document.createElement('div')
       popup.textContent = options.description
@@ -112,10 +138,35 @@ export class YandexMapMarker extends MapMarkerAbstract<YandexMapInstance, Yandex
       popup.style.whiteSpace = 'nowrap'
       popup.style.display = 'none'
       container.appendChild(popup)
-      this.popupElement = popup
+      popupElement = popup
     }
 
-    this.clickHandler = (): void => {
+    const marker = new this.sdk.YMapMarker(
+      {
+        coordinates: [position.longitude, position.latitude],
+        draggable: Boolean(options.draggable),
+        ...(hasValidZIndex && { zIndex: options.zIndex }),
+        onDragEnd: (coordinates?: readonly [number, number]): void => {
+          if (coordinates && coordinates.length >= 2) {
+            const nextCoordinates: MapCoordinates = {
+              latitude: coordinates[1],
+              longitude: coordinates[0]
+            }
+
+            if (isValidCoordinates(nextCoordinates)) {
+              this.emitDragEnd(nextCoordinates)
+            }
+          }
+        }
+      },
+      container
+    )
+
+    map.addChild(marker)
+
+    const clickHandler = (event: MouseEvent): void => {
+      event.stopPropagation()
+
       if (this.popupElement) {
         const isHidden = this.popupElement.style.display === 'none'
         this.popupElement.style.display = isHidden ? 'block' : 'none'
@@ -123,21 +174,12 @@ export class YandexMapMarker extends MapMarkerAbstract<YandexMapInstance, Yandex
 
       this.emitClick()
     }
-    container.addEventListener('click', this.clickHandler)
+
+    container.addEventListener('click', clickHandler)
+    this.clickHandler = clickHandler
+    this.popupElement = popupElement
     this.container = container
 
-    const marker = new this.sdk.YMapMarker(
-      {
-        coordinates: [position.longitude, position.latitude],
-        draggable: Boolean(options.draggable),
-        onDragEnd: (coordinates: readonly [number, number]): void => {
-          this.emitDragEnd({ latitude: coordinates[1], longitude: coordinates[0] })
-        }
-      },
-      container
-    )
-
-    map.addChild(marker)
     return marker
   }
 
@@ -147,6 +189,7 @@ export class YandexMapMarker extends MapMarkerAbstract<YandexMapInstance, Yandex
       this.container.removeEventListener('click', this.clickHandler)
     }
 
+    this.container?.remove()
     this.clickHandler = undefined
     this.popupElement = undefined
     this.container = undefined

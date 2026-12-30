@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 
 import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
 import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormStep } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStep'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import CmsPasswordResetFormChannel from './CmsPasswordResetFormChannel.vue'
 import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
 import CmsPasswordResetFormInputEmail from './CmsPasswordResetFormInputEmail.vue'
 import CmsPasswordResetFormInputPhone from './CmsPasswordResetFormInputPhone.vue'
 import CmsPasswordResetFormSubmitButton from './CmsPasswordResetFormSubmitButton.vue'
 
-import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
+import { CmsPasswordResetChannel } from '../../../types/user/cmsPasswordResetTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormStepRequest'
@@ -29,7 +28,7 @@ const translate = useTranslateRef([
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     name="block"
     class="cms-password-reset-form__step-request"
   >
@@ -42,7 +41,7 @@ const translate = useTranslateRef([
 
     <CmsPasswordResetFormSubmitButton />
 
-    <CmsComponentOutlet
+    <ComponentStorageOutlet
       name="link"
       class="cms-password-reset-form__have-code"
       :props="{
@@ -51,7 +50,7 @@ const translate = useTranslateRef([
       }"
       @click="openPasswordResetFormStepVerifyCode"
     />
-  </CmsComponentOutlet>
+  </ComponentStorageOutlet>
 </template>
 
 <style lang="scss"></style>

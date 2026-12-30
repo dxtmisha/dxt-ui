@@ -12,6 +12,17 @@ import { wikiChartInclude } from './wikiChartInclude'
  * Объект wikiChart содержит описание свойств для компонента Chart
  */
 export const wikiChart: StorybookArgsToList = {
+  'chart.auto': {
+    type: StorybookControl.boolean,
+    options: {
+      category: StorybookCategory.style,
+      description: {
+        en: 'Positions the chart absolutely (inset: 0) so width and height adapt to the parent container',
+        ru: 'Абсолютно позиционирует график (inset: 0), адаптируя ширину и высоту под родительский контейнер'
+      }
+    },
+    hide: true
+  },
   'chart.axisVisibility': {
     type: StorybookControl.select,
     options: {
@@ -95,6 +106,19 @@ export const wikiChart: StorybookArgsToList = {
       description: {
         en: 'Enables interactive hover and focus tooltip',
         ru: 'Включает интерактивную подсказку при наведении и фокусе'
+      }
+    },
+    hide: true
+  },
+  'chart.size': {
+    type: StorybookControl.select,
+    options: {
+      category: StorybookCategory.style,
+      type: 'string',
+      options: ['sm', 'md', 'lg'],
+      description: {
+        en: 'Chart height size preset',
+        ru: 'Пресет высоты графика'
       }
     },
     hide: true

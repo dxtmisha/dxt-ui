@@ -1,3 +1,5 @@
+import type { MapCoordinates, MapPlaceData, MapType, MapZoom } from '@dxtmisha/maps'
+
 /**
  * Update handler of v-model. Vue merges it into an array when the consumer also listens to the same event/
  * Обработчик обновления v-model. Vue объединяет его в массив, если потребитель подписан и на само событие
@@ -16,6 +18,17 @@ export type ModelEmits<Value = string> = {
 }
 
 /**
+ * Event signatures for model center updates/
+ * Сигнатуры событий для обновления центра модели
+ */
+export type ModelEmitsCenter<Value = MapCoordinates | undefined> = {
+  /** Update center event/ Событие обновления центра */
+  'update:center': [value: Value]
+  /** Update model center event/ Событие обновления центра модели */
+  'update:modelCenter': [value: Value]
+}
+
+/**
  * Event signatures for model compact updates/
  * Сигнатуры событий для обновления компактности модели
  */
@@ -24,6 +37,17 @@ export type ModelEmitsCompact<Value = boolean> = {
   'update:compact': [value: Value]
   /** Update model compact event/ Событие обновления компактности модели */
   'update:modelCompact': [value: Value]
+}
+
+/**
+ * Event signatures for model coordinates updates/
+ * Сигнатуры событий для обновления координат модели
+ */
+export type ModelEmitsCoordinates<Value = MapCoordinates | undefined> = {
+  /** Update coordinates event/ Событие обновления координат */
+  'update:coordinates': [value: Value]
+  /** Update model coordinates event/ Событие обновления координат модели */
+  'update:modelCoordinates': [value: Value]
 }
 
 /**
@@ -82,6 +106,17 @@ export type ModelEmitsLoop<Value = boolean> = {
 }
 
 /**
+ * Event signatures for model map type updates/
+ * Сигнатуры событий для обновления типа карты модели
+ */
+export type ModelEmitsMapType<Value = MapType> = {
+  /** Update map type event/ Событие обновления типа карты */
+  'update:mapType': [value: Value]
+  /** Update model map type event/ Событие обновления типа карты модели */
+  'update:modelMapType': [value: Value]
+}
+
+/**
  * Event signatures for model menu updates/
  * Сигнатуры событий для обновления меню модели
  */
@@ -123,6 +158,17 @@ export type ModelEmitsPage<Value = number> = {
   'update:page': [value: Value]
   /** Update model page event/ Событие обновления страницы модели */
   'update:modelPage': [value: Value]
+}
+
+/**
+ * Event signatures for model place updates/
+ * Сигнатуры событий для обновления места модели
+ */
+export type ModelEmitsPlace<Value = MapPlaceData | undefined> = {
+  /** Update place event/ Событие обновления места */
+  'update:place': [value: Value]
+  /** Update model place event/ Событие обновления места модели */
+  'update:modelPlace': [value: Value]
 }
 
 /**
@@ -170,6 +216,17 @@ export type ModelEmitsVolume<Value = number> = {
 }
 
 /**
+ * Event signatures for model zoom updates/
+ * Сигнатуры событий для обновления масштаба модели
+ */
+export type ModelEmitsZoom<Value = MapZoom> = {
+  /** Update zoom event/ Событие обновления масштаба */
+  'update:zoom': [value: Value]
+  /** Update model zoom event/ Событие обновления масштаба модели */
+  'update:modelZoom': [value: Value]
+}
+
+/**
  * Props for model value used with v-model/
  * Свойства для значения модели, используемого с v-model
  */
@@ -183,6 +240,21 @@ export type ModelProps<Value = string, EmitsValue = Value> = {
 }
 
 /**
+ * Props for model center used with v-model:center/
+ * Свойства для центра модели, используемого с v-model:center
+ */
+export type ModelPropsCenter<Value = MapCoordinates | undefined, EmitsValue = Value> = {
+  /** Center prop/ Свойство центра */
+  'center'?: Value
+  /** Model center prop/ Свойство центра модели */
+  'modelCenter'?: Value
+  /** Update center handler/ Обработчик обновления центра */
+  'onUpdate:center'?: ModelUpdateHandler<EmitsValue>
+  /** Update model center handler/ Обработчик обновления центра модели */
+  'onUpdate:modelCenter'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
  * Props for model compact used with v-model/
  * Свойства для значения компактности модели, используемого с v-model
  */
@@ -193,6 +265,21 @@ export type ModelPropsCompact<Value = boolean, EmitsValue = Value> = {
   'onUpdate:compact'?: ModelUpdateHandler<EmitsValue>
   /** Update model value handler/ Обработчик обновления значения модели */
   'onUpdate:modelCompact'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
+ * Props for model coordinates used with v-model:coordinates/
+ * Свойства для координат модели, используемых с v-model:coordinates
+ */
+export type ModelPropsCoordinates<Value = MapCoordinates | undefined, EmitsValue = Value> = {
+  /** Coordinates prop/ Свойство координат */
+  'coordinates'?: Value
+  /** Model coordinates prop/ Свойство координат модели */
+  'modelCoordinates'?: Value
+  /** Update coordinates handler/ Обработчик обновления координат */
+  'onUpdate:coordinates'?: ModelUpdateHandler<EmitsValue>
+  /** Update model coordinates handler/ Обработчик обновления координат модели */
+  'onUpdate:modelCoordinates'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**
@@ -271,6 +358,21 @@ export type ModelPropsLoop<Value = boolean, EmitsValue = Value> = {
 }
 
 /**
+ * Props for model map type used with v-model:mapType/
+ * Свойства для типа карты модели, используемого с v-model:mapType
+ */
+export type ModelPropsMapType<Value = MapType, EmitsValue = Value> = {
+  /** Map type prop/ Свойство типа карты */
+  'mapType'?: Value
+  /** Model map type prop/ Свойство типа карты модели */
+  'modelMapType'?: Value
+  /** Update map type handler/ Обработчик обновления типа карты */
+  'onUpdate:mapType'?: ModelUpdateHandler<EmitsValue>
+  /** Update model map type handler/ Обработчик обновления типа карты модели */
+  'onUpdate:modelMapType'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
  * Props for model menu used with v-model/
  * Свойства для значения меню модели, используемого с v-model
  */
@@ -324,6 +426,21 @@ export type ModelPropsPage<Value = number, EmitsValue = Value> = {
   'onUpdate:page'?: ModelUpdateHandler<EmitsValue>
   /** Update model page handler/ Обработчик обновления страницы модели */
   'onUpdate:modelPage'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
+ * Props for model place used with v-model:place/
+ * Свойства для места модели, используемого с v-model:place
+ */
+export type ModelPropsPlace<Value = MapPlaceData | undefined, EmitsValue = Value> = {
+  /** Place prop/ Свойство места */
+  'place'?: Value
+  /** Model place prop/ Свойство места модели */
+  'modelPlace'?: Value
+  /** Update place handler/ Обработчик обновления места */
+  'onUpdate:place'?: ModelUpdateHandler<EmitsValue>
+  /** Update model place handler/ Обработчик обновления места модели */
+  'onUpdate:modelPlace'?: ModelUpdateHandler<EmitsValue>
 }
 
 /**
@@ -382,4 +499,19 @@ export type ModelPropsVolume<Value = number, EmitsValue = Value> = {
   'onUpdate:volume'?: ModelUpdateHandler<EmitsValue>
   /** Update model volume handler/ Обработчик обновления громкости модели */
   'onUpdate:modelVolume'?: ModelUpdateHandler<EmitsValue>
+}
+
+/**
+ * Props for model zoom used with v-model:zoom/
+ * Свойства для масштаба модели, используемого с v-model:zoom
+ */
+export type ModelPropsZoom<Value = MapZoom, EmitsValue = Value> = {
+  /** Zoom prop/ Свойство масштаба */
+  'zoom'?: Value
+  /** Model zoom prop/ Свойство масштаба модели */
+  'modelZoom'?: Value
+  /** Update zoom handler/ Обработчик обновления масштаба */
+  'onUpdate:zoom'?: ModelUpdateHandler<EmitsValue>
+  /** Update model zoom handler/ Обработчик обновления масштаба модели */
+  'onUpdate:modelZoom'?: ModelUpdateHandler<EmitsValue>
 }

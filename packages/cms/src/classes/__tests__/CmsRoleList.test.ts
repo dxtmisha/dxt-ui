@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { CmsRoleList } from '../CmsRoleList'
-import type { CmsRole } from '../../types/cmsRoleTypes'
+import type { CmsRole } from '../../types/user/cmsRoleTypes'
 
 const sharedPermission = {
   id: 1,

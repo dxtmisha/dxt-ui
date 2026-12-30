@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `resolveCmsConnection`
 
-Chuẩn hóa chuỗi kết nối PostgreSQL thành đối tượng để truyền qua spread vào `CmsInitOptions`.
+Chuẩn hóa chuỗi kết nối PostgreSQL thành đối tượng để truyền qua spread vào `CmsApiInitOptions`.
 
 ## Cách hoạt động
 
@@ -14,7 +14,7 @@ Chuẩn hóa chuỗi kết nối PostgreSQL thành đối tượng để truyề
 **Tham số:**
 - `connectionString?: string | null` — Chuỗi kết nối PostgreSQL gốc.
 
-**Trả về:** `Pick<CmsInitOptions, 'connectionString'>` — Đối tượng `{ connectionString }` hoặc `{}`.
+**Trả về:** `Pick<CmsApiInitOptions, 'connectionString'>` — Đối tượng `{ connectionString }` hoặc `{}`.
 
 ## Ví dụ
 

@@ -1,0 +1,10 @@
+@use "@dxtmisha/styles/properties" as ui;
+@use "../InputPlace/style" as inputPlace;
+
+@mixin mixinInputAddress {
+  @include inputPlace.mixinInputPlace;
+
+  &__geolocation {
+    flex-shrink: 0;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "main": "{d.mapControlSearch}",
+  "width": "{ref.spacing.64}",
+  "maxWidth": "100%",
+  "#input": {
+    "border-radius": "{sys.rounded.lg}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "backdrop-filter": "{sys.blur.md}",
+    "box-shadow": "{sys.shadow.sm}"
+  },
+  "media-max|sm": {
+    "width": "50dvw"
+  },
+  "~disabled": {
+    "color-opacity": "{sys.opacity.surface.disabled}"
+  }
+}

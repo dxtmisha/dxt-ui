@@ -86,3 +86,6 @@ export * from './types/errorTypes'
 export * from './types/listTypes'
 export * from './types/refTypes'
 export * from './types/searchTypes'
+
+// Components
+export * from './components/ComponentStorageOutlet/index'

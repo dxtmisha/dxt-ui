@@ -10,13 +10,13 @@ import * as Component from './CmsAuthenticatedWarning.stories'
     story={Component.Component}
 />
 
-Reusable CMS warning banner composed strictly through `CmsComponentOutlet` and `ComponentStorage`, displaying a localized notice when an already-authenticated user visits a guest-only authentication screen (such as `CmsAuthorizationForm` or `CmsPasswordResetForm`).
+Reusable CMS warning banner composed strictly through `ComponentStorageOutlet` and `ComponentStorage`, displaying a localized notice when an already-authenticated user visits a guest-only authentication screen (such as `CmsAuthorizationForm` or `CmsPasswordResetForm`).
 
 All UI primitives are resolved dynamically by their registered names so host applications can customize or substitute design-system components without modifying the banner implementation.
 
 **Key Features:**
 
-- Renders exclusively via `CmsComponentOutlet` (`alert-warning`) with zero direct UI library imports
+- Renders exclusively via `ComponentStorageOutlet` (`alert-warning`) with zero direct UI library imports
 - Resolves the default `cms-auth-already_authenticated` message reactively across 16 languages via `useTranslateRef`
 - Supports an optional `label` prop to override the default warning copy (falling back to the translation when omitted or empty)
 - Provides accessible live-region semantics (`role="status"`, `aria-live="polite"`)
@@ -68,7 +68,7 @@ Pass the optional `label` prop to override the default localized warning message
 
 ## Registered UI Component
 
-The component resolves the following entry from `ComponentStorage` through `CmsComponentOutlet`:
+The component resolves the following entry from `ComponentStorage` through `ComponentStorageOutlet`:
 
 - `alert-warning` — Warning banner configured with `palette: 'amber'` in `cmsComponentAppearanceList.ts`
 

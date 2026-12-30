@@ -12,8 +12,8 @@ import type {
   CmsAuthLogoutAllData,
   CmsAuthLogoutAllPayload,
   CmsAuthLogoutData
-} from '../types/cmsAuthTypes'
-import type { CmsUserSession } from '../types/cmsUserTypes'
+} from '../types/user/cmsAuthTypes'
+import type { CmsUserSession } from '../types/user/cmsUserTypes'
 
 /**
  * Reactive CMS authentication actions and loading state returned by `useCmsAuth` /

@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `locate`
+
+Срабатывает после успешного определения географических координат пользователя.
+
+**Параметры:**
+
+- `event: MapGeolocationEvent` — `{ coordinates, place?, data? }`.
+
+<Source code={`<MapControlGeolocation @locate="onLocate" />`} language="html"/>

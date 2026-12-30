@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `zoomOut`
+
+Срабатывает при нажатии кнопки уменьшения масштаба или вызове `zoomOut()`.
+
+**Параметры:**
+
+- `zoom: number` — следующий целевой уровень масштаба с учётом `minZoom`.
+
+<Source code={`<MapControlZoom :zoom="zoom" @zoom-out="onZoomOut" />`} language="html"/>

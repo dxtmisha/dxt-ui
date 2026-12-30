@@ -1,10 +1,16 @@
-import type { ApiInstance, ErrorCenterInstance } from '@dxtmisha/functional-basic'
+import {
+  isObjectNotArray,
+  isString,
+  type ApiInstance,
+  type ErrorCenterInstance
+} from '@dxtmisha/functional-basic'
 
 import { PlacesServiceAbstract } from '../abstract/PlacesServiceAbstract'
 import { VietmapPlace } from './VietmapPlace'
 import { createMapApiClient, requestMapJson } from '../../functions/createMapApiClient'
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import type { VietmapMapLoader } from './VietmapMapLoader'
-import type { PlaceRules } from '../abstract/PlaceRules'
+import type { PlaceRulesContract } from '../../types/mapsConfigTypes'
 import type {
   MapCoordinates,
   PlaceAddressSearchOptions,
@@ -32,7 +38,7 @@ export class VietmapPlacesService extends PlacesServiceAbstract<VietmapRawPlace,
    */
   constructor(
     protected readonly loader: VietmapMapLoader,
-    rules?: PlaceRules<VietmapRawPlace, VietmapPlace>,
+    rules?: PlaceRulesContract<VietmapPlace>,
     errorCenter?: ErrorCenterInstance
   ) {
     super(rules, errorCenter)
@@ -50,11 +56,15 @@ export class VietmapPlacesService extends PlacesServiceAbstract<VietmapRawPlace,
     _countryCodes: readonly string[],
     options: PlaceAutocompleteOptions
   ): Promise<PlaceSuggestion[]> {
-    const response = await requestMapJson<VietmapRawPlace[]>(this.apiClient, 'autocomplete/v3', {
-      apikey: this.loader.getApiKey(),
+    if (this.isZeroLimit(options.limit)) {
+      return []
+    }
+
+    const nearLocation = isValidCoordinates(options.near) ? options.near : undefined
+    const response = await this.requestJson<VietmapRawPlace[]>('autocomplete/v3', {
       text: query,
-      ...(options.near && {
-        focus: `${options.near.latitude},${options.near.longitude}`
+      ...(nearLocation && {
+        focus: `${nearLocation.latitude},${nearLocation.longitude}`
       })
     })
 
@@ -62,22 +72,25 @@ export class VietmapPlacesService extends PlacesServiceAbstract<VietmapRawPlace,
       return []
     }
 
-    return response.map((item) => {
-      const title = item.name ?? item.address ?? ''
-      const fullText = item.display ?? item.address ?? title
-      const subtitle = item.address ?? ''
+    return response
+      .filter(item => isObjectNotArray(item))
+      .map((item) => {
+        const title = item.name?.trim() || item.address?.trim() || ''
+        const fullText = item.display?.trim() || item.address?.trim() || title
+        const subtitle = item.address?.trim() ?? ''
+        const candidateCoordinates = { latitude: item.lat, longitude: item.lng }
 
-      return {
-        id: item.ref_id ?? title,
-        title,
-        subtitle,
-        fullText,
-        types: item.categories,
-        coordinates: item.lat !== undefined && item.lng !== undefined
-          ? { latitude: item.lat, longitude: item.lng }
-          : undefined
-      }
-    })
+        return {
+          id: item.ref_id?.trim() || title,
+          title,
+          subtitle,
+          fullText,
+          types: Array.isArray(item.categories) ? item.categories : undefined,
+          coordinates: isValidCoordinates(candidateCoordinates)
+            ? candidateCoordinates
+            : undefined
+        }
+      })
   }
 
   /** Reverse geocodes coordinates using Vietmap `/reverse/v3` / Обратное геокодирование */
@@ -86,25 +99,25 @@ export class VietmapPlacesService extends PlacesServiceAbstract<VietmapRawPlace,
     language?: string
   ): Promise<VietmapPlace> {
     const resolvedLanguage = language ?? this.loader.getLanguage()
-    const response = await requestMapJson<VietmapRawPlace[]>(this.apiClient, 'reverse/v3', {
-      apikey: this.loader.getApiKey(),
+    const response = await this.requestJson<VietmapRawPlace[]>('reverse/v3', {
       lat: coordinates.latitude,
       lng: coordinates.longitude
     })
 
     const first = Array.isArray(response) ? response[0] : undefined
-    return first ? new VietmapPlace(first, resolvedLanguage) : this.createEmptyPlace()
+    return this.hasPlaceData(first)
+      ? new VietmapPlace(first, resolvedLanguage)
+      : this.createEmptyPlace()
   }
 
   /** Loads place details by `ref_id` using Vietmap `/place/v3` / Детали места по ID */
   protected async fetchById(placeId: string, language?: string): Promise<VietmapPlace> {
     const resolvedLanguage = language ?? this.loader.getLanguage()
-    const response = await requestMapJson<VietmapRawPlace>(this.apiClient, 'place/v3', {
-      apikey: this.loader.getApiKey(),
+    const response = await this.requestJson<VietmapRawPlace>('place/v3', {
       refid: placeId
     })
 
-    return response && (response.lat !== undefined || response.display !== undefined)
+    return this.hasPlaceData(response)
       ? new VietmapPlace(response, resolvedLanguage)
       : this.createEmptyPlace()
   }
@@ -116,12 +129,16 @@ export class VietmapPlacesService extends PlacesServiceAbstract<VietmapRawPlace,
     options: PlaceSearchOptions | PlaceAddressSearchOptions,
     _type?: PlaceType
   ): Promise<VietmapPlace[]> {
+    if (this.isZeroLimit(options.limit)) {
+      return []
+    }
+
     const resolvedLanguage = options.language ?? this.loader.getLanguage()
-    const response = await requestMapJson<VietmapRawPlace[]>(this.apiClient, 'search/v3', {
-      apikey: this.loader.getApiKey(),
+    const nearLocation = isValidCoordinates(options.near) ? options.near : undefined
+    const response = await this.requestJson<VietmapRawPlace[]>('search/v3', {
       text: query,
-      ...(options.near && {
-        focus: `${options.near.latitude},${options.near.longitude}`
+      ...(nearLocation && {
+        focus: `${nearLocation.latitude},${nearLocation.longitude}`
       })
     })
 
@@ -129,6 +146,58 @@ export class VietmapPlacesService extends PlacesServiceAbstract<VietmapRawPlace,
       return []
     }
 
-    return response.map(item => new VietmapPlace(item, resolvedLanguage))
+    return response
+      .filter((item): item is VietmapRawPlace => this.hasPlaceData(item))
+      .map(item => new VietmapPlace(item, resolvedLanguage))
+  }
+
+  /** Checks whether the requested result limit is finite and non-positive / Проверяет, задан ли нулевой лимит результатов */
+  private isZeroLimit(limit?: number): boolean {
+    return limit !== undefined && Number.isFinite(limit) && Math.trunc(limit) <= 0
+  }
+
+  /** Checks whether a raw Vietmap payload contains meaningful place data / Проверяет наличие значимых данных о месте */
+  private hasPlaceData(rawPlace: unknown): rawPlace is VietmapRawPlace {
+    if (!isObjectNotArray(rawPlace)) {
+      return false
+    }
+
+    const candidate = rawPlace as VietmapRawPlace
+    const hasCoordinates = isValidCoordinates({
+      latitude: candidate.lat,
+      longitude: candidate.lng
+    })
+
+    return Boolean(
+      hasCoordinates
+      || (isString(candidate.ref_id) && candidate.ref_id.trim())
+      || (isString(candidate.display) && candidate.display.trim())
+      || (isString(candidate.name) && candidate.name.trim())
+      || (isString(candidate.address) && candidate.address.trim())
+    )
+  }
+
+  /**
+   * Executes a Vietmap REST GET request with API key and error center routing.
+   *
+   * Выполняет GET-запрос к Vietmap REST API с передачей ключа и центра ошибок.
+   * @param path relative endpoint path / относительный путь эндпоинта
+   * @param parameters query parameters / параметры запроса
+   * @returns parsed Vietmap response / распарсенный ответ Vietmap
+   */
+  private requestJson<Response>(
+    path: string,
+    parameters: Record<string, unknown>
+  ): Promise<Response> {
+    return requestMapJson<Response>(
+      this.apiClient,
+      path,
+      {
+        apikey: this.loader.getApiKey(),
+        ...parameters
+      },
+      undefined,
+      this.errorCenter
+    )
   }
 }

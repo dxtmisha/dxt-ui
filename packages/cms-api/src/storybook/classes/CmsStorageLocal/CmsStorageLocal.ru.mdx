@@ -33,14 +33,14 @@ import { Meta } from '@storybook/addon-docs/blocks'
 **Возвращает:** `CmsStorageLocal` — настроенный экземпляр провайдера локального хранилища.
 
 ```typescript
-import { CmsStorageLocal, initCms } from '@dxtmisha/cms-api'
+import { CmsStorageLocal, initCmsApi } from '@dxtmisha/cms-api'
 
 const storage = new CmsStorageLocal({
   directory: './.cms-storage',
   prefix: 'cms-cache'
 })
 
-await initCms({
+await initCmsApi({
   storage: storage.toInitOptions()
 })
 ```
@@ -53,7 +53,7 @@ await initCms({
 - `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — атомарно сериализует и записывает JSON-файл с необязательным TTL, рекурсивно создавая родительские папки.
 - `remove(key?: unknown, group?: string | null): Promise<void>` — удаляет JSON-файл по ключу и необязательной группе, игнорируя отсутствие файла (`ENOENT` / `ENOTDIR`).
 - `clear(group?: string | null): Promise<void>` — рекурсивно удаляет папку указанной группы, папку префикса или папки хранилища `g/` и `root/`.
-- `toInitOptions(): Required<CmsStorageInitOptions>` — возвращает привязанные обработчики `{ get, set, remove, clear }` для `CmsStorage.init()` или `initCms({ storage })`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — возвращает привязанные обработчики `{ get, set, remove, clear }` для `CmsStorage.init()` или `initCmsApi({ storage })`.
 
 ### Защищённые методы реализации
 

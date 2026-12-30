@@ -11,6 +11,7 @@ Static facade for storing and resolving Vue components with default properties. 
 - **Static interface** — register and resolve components without manual instantiation.
 - **Lazy initialization** — the shared `ComponentStorageInstance` is created only upon the first access via `getItem()`.
 - **`dxtFunctionalPlugin` integration** — automatically populated when passing the `components` option to the application plugin.
+- **Declarative rendering** — render registered components directly in Vue templates via `ComponentStorageOutlet`.
 
 ## Usage
 
@@ -48,6 +49,22 @@ Retrieves a registered component by name and merges its default properties with 
 const item = /*#__PURE__*/ ComponentStorage.get('button', { disabled: true })
 ```
 
+#### `getComponent`
+
+`static getComponent< C extends Component = Component >( name: string ): C | undefined`
+
+Retrieves only the resolved Vue component registered under the given name.
+
+**Parameters:**
+
+- `name: string` — Component name.
+
+**Returns:** `C | undefined` — Resolved Vue component or `undefined` if not found.
+
+```typescript
+const component = /*#__PURE__*/ ComponentStorage.getComponent('button')
+```
+
 #### `has`
 
 `static has(name: string): boolean`
@@ -80,20 +97,21 @@ const instance = /*#__PURE__*/ ComponentStorage.getItem()
 
 #### `add`
 
-`static add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: C, props?: P ): void`
+`static add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: ComponentStorageComponent<C>, props?: P ): void`
 
-Registers a Vue component with optional default properties in the storage.
+Registers a Vue component or lazy resolver function with optional default properties in the storage.
 
 **Parameters:**
 
 - `name: string` — Component name.
-- `component: C` — Vue component.
+- `component: ComponentStorageComponent<C>` — Vue component or lazy resolver function `() => C | undefined`.
 - `props?: P` — Default properties for the component.
 
 **Returns:** `void` — No return value.
 
 ```typescript
 ComponentStorage.add('button', MyButton, { type: 'button' })
+ComponentStorage.add('button-outline', () => ComponentStorage.getComponent('button'), { outline: true })
 ```
 
 #### `addList`

@@ -14173,6 +14173,162 @@
           }
         }
       },
+      "map": {
+        "name": "d1-map",
+        "type": "component",
+        "value": {
+          "minHeight": {
+            "name": "--d1-map-minHeight",
+            "type": "var",
+            "value": "{ref.spacing.64}"
+          },
+          "controlsPadding": {
+            "name": "--d1-map-controlsPadding",
+            "type": "var",
+            "value": "{sys.spacing.sm}"
+          },
+          "controlsGap": {
+            "name": "--d1-map-controlsGap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "mediaMaxSm": {
+            "name": "(max-width: calc(640px - 1px))",
+            "type": "media-max",
+            "value": {
+              "controlsPadding": {
+                "name": "--d1-map-controlsPadding",
+                "type": "var",
+                "value": "{sys.spacing.xs}"
+              },
+              "controlsGap": {
+                "name": "--d1-map-controlsGap",
+                "type": "var",
+                "value": "{sys.spacing.x}"
+              }
+            }
+          }
+        }
+      },
+      "mapControlMapType": {
+        "name": "d1-mapControlMapType",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-mapControlMapType-gap",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          }
+        }
+      },
+      "mapControlScale": {
+        "name": "d1-mapControlScale",
+        "type": "component",
+        "value": {
+          "borderWidth": {
+            "name": "--d1-mapControlScale-borderWidth",
+            "type": "var",
+            "value": "{ref.spacing.2px}"
+          },
+          "paddingX": {
+            "name": "--d1-mapControlScale-paddingX",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          }
+        }
+      },
+      "mapControlSearch": {
+        "name": "d1-mapControlSearch",
+        "type": "component",
+        "value": {
+          "width": {
+            "name": "--d1-mapControlSearch-width",
+            "type": "var",
+            "value": "{ref.spacing.64}"
+          },
+          "maxWidth": {
+            "name": "--d1-mapControlSearch-maxWidth",
+            "type": "var",
+            "value": "100%"
+          },
+          "mediaMaxSm": {
+            "name": "(max-width: calc(640px - 1px))",
+            "type": "media-max",
+            "value": {
+              "width": {
+                "name": "--d1-mapControlSearch-width",
+                "type": "var",
+                "value": "50dvw"
+              }
+            }
+          }
+        }
+      },
+      "mapControlZoom": {
+        "name": "d1-mapControlZoom",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-mapControlZoom-gap",
+            "type": "var",
+            "value": "{sys.spacing.x}"
+          }
+        }
+      },
+      "mapControls": {
+        "name": "d1-mapControls",
+        "type": "component",
+        "value": {
+          "gap": {
+            "name": "--d1-mapControls-gap",
+            "type": "var",
+            "value": "{sys.spacing.xs}"
+          },
+          "inset": {
+            "name": "--d1-mapControls-inset",
+            "type": "var",
+            "value": "{sys.spacing.sm}"
+          },
+          "mediaMaxSm": {
+            "name": "(max-width: calc(640px - 1px))",
+            "type": "media-max",
+            "value": {
+              "inset": {
+                "name": "--d1-mapControls-inset",
+                "type": "var",
+                "value": "{sys.spacing.xs}"
+              },
+              "gap": {
+                "name": "--d1-mapControls-gap",
+                "type": "var",
+                "value": "{sys.spacing.x}"
+              }
+            }
+          }
+        }
+      },
+      "mapMarker": {
+        "name": "d1-mapMarker",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-mapMarker-main",
+            "type": "var",
+            "value": "{d.mapMarker}"
+          }
+        }
+      },
+      "mapOverlay": {
+        "name": "d1-mapOverlay",
+        "type": "component",
+        "value": {
+          "main": {
+            "name": "--d1-mapOverlay-main",
+            "type": "var",
+            "value": "{d.mapOverlay}"
+          }
+        }
+      },
       "mask": {
         "name": "d1-mask",
         "type": "component",
@@ -17270,7 +17426,7 @@
           "timelineHeightActive": {
             "name": "--d1-video-timelineHeightActive",
             "type": "var",
-            "value": "{ref.spacing.3}"
+            "value": "{ref.spacing.2}"
           },
           "fit": {
             "name": "&--fit",

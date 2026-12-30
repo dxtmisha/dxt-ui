@@ -1,5 +1,5 @@
 import { CmsCodeItemAbstract } from './CmsCodeItemAbstract'
-import type { CmsPermission } from '../types/cmsPermissionTypes'
+import type { CmsPermission } from '../types/user/cmsPermissionTypes'
 
 /**
  * Frontend item wrapper for working with a single CMS permission (`permissionsData`) record.

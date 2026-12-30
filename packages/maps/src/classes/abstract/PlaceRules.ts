@@ -1,7 +1,8 @@
-import { Geo, isFunction, toArray } from '@dxtmisha/functional-basic'
+import { Geo, isArray, isFunction, isString, uniqueArray } from '@dxtmisha/functional-basic'
 
 import { isPointInPolygon } from '../../functions/isPointInPolygon'
 import type { PlaceAbstract } from './PlaceAbstract'
+import type { PlaceRulesContract } from '../../types/mapsConfigTypes'
 import type {
   PlaceRule,
   PlaceRuleMatch,
@@ -17,30 +18,57 @@ import type {
  * Набор правил выбирается по текущей стране пользователя; применяется первое подходящее правило.
  * Проверка вхождения в многоугольник выполняется на чистом TypeScript и работает со всеми провайдерами.
  */
-export class PlaceRules<RawPlace, Place extends PlaceAbstract<RawPlace>> {
+export class PlaceRules<
+  RawPlace = unknown,
+  Place extends PlaceAbstract<RawPlace> = PlaceAbstract<RawPlace>
+> implements PlaceRulesContract<Place> {
+  /** Configured rule sets grouped by user country / Настроенные наборы правил по странам пользователя */
+  protected readonly ruleSets: readonly PlaceRuleSet<Place>[]
+
   /**
    * Constructor
    * @param ruleSets rule sets grouped by user country / наборы правил по странам пользователя
    */
   constructor(
-    protected readonly ruleSets: readonly PlaceRuleSet<Place>[] = []
+    ruleSets: readonly PlaceRuleSet<Place>[] = []
   ) {
+    this.ruleSets = [...ruleSets]
   }
 
   /**
-   * Returns the requested country code plus any secondary country codes configured for it.
+   * Returns a shallow copy of the configured rule sets.
    *
-   * Возвращает запрошенный код страны и дополнительные страны для совместного поиска.
+   * Возвращает поверхностную копию настроенных наборов правил.
+   * @returns configured rule sets / настроенные наборы правил
+   */
+  getRuleSets(): readonly PlaceRuleSet<Place>[] {
+    return [...this.ruleSets]
+  }
+
+  /**
+   * Returns the requested country code plus any deduplicated secondary country codes configured for it.
+   *
+   * Возвращает запрошенный код страны и уникальные дополнительные страны для совместного поиска.
    * @param countryCode requested ISO 3166-1 alpha-2 code / запрошенный код страны
-   * @returns combined list of country codes / объединённый список кодов стран
+   * @returns combined deduplicated list of country codes / объединённый список уникальных кодов стран
    */
   getSecondaryCountryCodes(countryCode: string): string[] {
-    const normalizedCode = countryCode.toUpperCase()
+    const normalizedCode = countryCode.trim().toUpperCase()
+
+    if (!normalizedCode) {
+      return []
+    }
+
     const secondary = this.getRuleSet()
       ?.secondaryCountries
-      ?.find(item => this.isMatch(item.countryCode, normalizedCode))
+      ?.find(item => this.isCodeMatch(item.countryCode, normalizedCode))
 
-    return [normalizedCode, ...(secondary?.secondaryCountryCodes ?? []).map(code => code.toUpperCase())]
+    return uniqueArray([
+      normalizedCode,
+      ...(secondary?.secondaryCountryCodes ?? [])
+        .map(code => code.trim().toUpperCase())
+        .filter(Boolean)
+    ])
   }
 
   /**
@@ -83,11 +111,39 @@ export class PlaceRules<RawPlace, Place extends PlaceAbstract<RawPlace>> {
     places: readonly Place[],
     resolveNeutralPlace?: (place: Place) => Promise<Place>
   ): Promise<Place[]> {
+    const validPlaces = places.filter(place => place.hasData())
+
+    if (!this.getRuleSet()?.rules?.length || validPlaces.length === 0) {
+      return validPlaces
+    }
+
     return Promise.all(
-      places
-        .filter(place => place.hasData())
-        .map(place => this.apply(place, resolveNeutralPlace))
+      validPlaces.map(place => this.apply(place, resolveNeutralPlace))
     )
+  }
+
+  /**
+   * Case-insensitively compares a country code against a rule matcher.
+   *
+   * Регистронезависимо сравнивает код страны с условием правила.
+   * @param match condition / условие
+   * @param code uppercase country code / код страны в верхнем регистре
+   * @returns true if matched / true, если условие выполнено
+   */
+  protected isCodeMatch(match: PlaceRuleMatch | undefined, code: string): boolean {
+    if (match === undefined) {
+      return true
+    }
+
+    if (match instanceof RegExp) {
+      return code.search(match) !== -1
+    }
+
+    if (isString(match)) {
+      return match.trim().toUpperCase() === code
+    }
+
+    return match.some(candidate => candidate.trim().toUpperCase() === code)
   }
 
   /**
@@ -107,7 +163,11 @@ export class PlaceRules<RawPlace, Place extends PlaceAbstract<RawPlace>> {
       return value.search(match) !== -1
     }
 
-    return (toArray(match) as string[]).includes(value)
+    if (isArray(match)) {
+      return match.includes(value)
+    }
+
+    return match === value
   }
 
   /**
@@ -121,7 +181,7 @@ export class PlaceRules<RawPlace, Place extends PlaceAbstract<RawPlace>> {
   protected isRuleMatched(rule: PlaceRule<Place>, place: Place): boolean {
     if (
       !this.isMatch(rule.country, place.getCountry())
-      || !this.isMatch(rule.countryCode, place.getCountryCode())
+      || !this.isCodeMatch(rule.countryCode, place.getCountryCode())
       || !this.isMatch(rule.region, place.getRegion())
       || !this.isMatch(rule.city, place.getCity())
       || !this.isMatch(rule.district, place.getDistrict())
@@ -140,14 +200,28 @@ export class PlaceRules<RawPlace, Place extends PlaceAbstract<RawPlace>> {
   }
 
   /**
-   * Returns the rule set matching the current user country.
+   * Returns the rule set matching the current user country, falling back to `'default'` or `'*'` when configured.
    *
-   * Возвращает набор правил для текущей страны пользователя.
+   * Возвращает набор правил для текущей страны пользователя с резервным переходом на `'default'` или `'*'`.
    * @returns rule set or undefined / набор правил или undefined
    */
   protected getRuleSet(): PlaceRuleSet<Place> | undefined {
-    const country = Geo.getCountry().toUpperCase()
-    return this.ruleSets.find(item => item.userCountryCode.toUpperCase() === country)
+    const country = Geo.getCountry().trim().toUpperCase()
+
+    if (country) {
+      const exactMatch = this.ruleSets.find(
+        item => item.userCountryCode.trim().toUpperCase() === country
+      )
+
+      if (exactMatch) {
+        return exactMatch
+      }
+    }
+
+    return this.ruleSets.find((item) => {
+      const normalized = item.userCountryCode.trim().toLowerCase()
+      return normalized === 'default' || normalized === '*'
+    })
   }
 
   /**
@@ -169,7 +243,7 @@ export class PlaceRules<RawPlace, Place extends PlaceAbstract<RawPlace>> {
       return
     }
 
-    // Apply countryName after countryCode so an explicit name takes precedence
+    // Apply country after countryCode so an explicit name takes precedence
     if (override.countryCode !== undefined) {
       place.setCountryCode(override.countryCode)
     }

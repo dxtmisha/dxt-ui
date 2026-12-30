@@ -18,7 +18,7 @@ export class VectorMapMarker extends MapMarkerAbstract<VectorMapInstance, Vector
   private popup?: VectorMapPopupInstance
 
   /** Stored click handler for cleanup / Сохранённый обработчик клика */
-  private clickHandler?: () => void
+  private clickHandler?: (event: MouseEvent) => void
 
   /** Stored dragend handler for cleanup / Сохранённый обработчик завершения перетаскивания */
   private dragEndHandler?: () => void
@@ -83,6 +83,14 @@ export class VectorMapMarker extends MapMarkerAbstract<VectorMapInstance, Vector
       markerOptions.element = customElement
     }
 
+    if (options.icon && (options.icon.anchorX !== undefined || options.icon.anchorY !== undefined)) {
+      const width = options.icon.width ?? 0
+      const height = options.icon.height ?? 0
+      const offsetX = options.icon.anchorX !== undefined ? width / 2 - options.icon.anchorX : 0
+      const offsetY = options.icon.anchorY !== undefined ? height / 2 - options.icon.anchorY : 0
+      markerOptions.offset = [offsetX, offsetY]
+    }
+
     const marker = new this.sdk.Marker(markerOptions)
       .setLngLat([position.longitude, position.latitude])
       .addTo(map)
@@ -98,6 +106,10 @@ export class VectorMapMarker extends MapMarkerAbstract<VectorMapInstance, Vector
       markerElement.style.zIndex = String(options.zIndex)
     }
 
+    if (options.description || options.onClick) {
+      markerElement.style.cursor = 'pointer'
+    }
+
     if (options.description) {
       const popupContent = document.createElement('div')
       popupContent.textContent = options.description
@@ -105,10 +117,13 @@ export class VectorMapMarker extends MapMarkerAbstract<VectorMapInstance, Vector
       marker.setPopup(this.popup)
     }
 
-    this.clickHandler = (): void => this.emitClick()
+    this.clickHandler = (event: MouseEvent): void => {
+      event.stopPropagation()
+      this.emitClick()
+    }
     this.dragEndHandler = (): void => {
-      const lngLat = marker.getLngLat()
-      this.emitDragEnd({ latitude: lngLat.lat, longitude: lngLat.lng })
+      const coordinates = marker.getLngLat()
+      this.emitDragEnd({ latitude: coordinates.lat, longitude: coordinates.lng })
     }
 
     markerElement.addEventListener('click', this.clickHandler)

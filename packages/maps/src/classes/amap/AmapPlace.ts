@@ -1,28 +1,41 @@
+import { isString } from '@dxtmisha/functional-basic'
+
 import { PlaceAbstract } from '../abstract/PlaceAbstract'
 import { convertCoordinates } from '../../functions/convertCoordinates'
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import type { MapCoordinates, MapCoordinateSystem } from '../../types/mapsTypes'
 import type { AmapRawPlace } from '../../types/amapTypes'
 
 /** Safely reads string field from AMap response where empty values may be returned as `[]` / Читает строковое поле AMap */
 function readAmapString(value: unknown): string {
-  return typeof value === 'string' ? value : ''
+  return isString(value) ? value : ''
 }
 
 /** Parses AMap `"longitude,latitude"` string / Парсит строку координат AMap */
 function parseAmapLocation(raw: unknown): MapCoordinates | undefined {
-  if (typeof raw !== 'string' || !raw.includes(',')) {
+  if (!isString(raw)) {
     return undefined
   }
 
-  const [longitudeText, latitudeText] = raw.split(',')
-  const longitude = Number(longitudeText)
-  const latitude = Number(latitudeText)
+  const parts = raw.split(',')
 
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+  if (parts.length !== 2) {
     return undefined
   }
 
-  return { latitude, longitude }
+  const longitudeText = parts[0].trim()
+  const latitudeText = parts[1].trim()
+
+  if (!longitudeText || !latitudeText) {
+    return undefined
+  }
+
+  const coordinates: MapCoordinates = {
+    latitude: Number(latitudeText),
+    longitude: Number(longitudeText)
+  }
+
+  return isValidCoordinates(coordinates) ? coordinates : undefined
 }
 
 /**
@@ -58,12 +71,16 @@ export class AmapPlace extends PlaceAbstract<AmapRawPlace> {
 
   /** Reads country name / Читает название страны */
   protected readCountry(): string {
+    if (!this.hasData()) {
+      return ''
+    }
+
     return readAmapString(this.item?.country) || 'China'
   }
 
   /** Reads country code / Читает код страны */
   protected readCountryCode(): string {
-    return 'CN'
+    return this.hasData() ? 'CN' : ''
   }
 
   /** Reads district name / Читает название района */
@@ -73,8 +90,9 @@ export class AmapPlace extends PlaceAbstract<AmapRawPlace> {
 
   /** Reads formatted address / Читает полный адрес */
   protected readFormattedAddress(): string {
-    return this.item?.formatted_address
-      ?? (readAmapString(this.item?.address) || readAmapString(this.item?.name))
+    return readAmapString(this.item?.formatted_address)
+      || readAmapString(this.item?.address)
+      || readAmapString(this.item?.name)
   }
 
   /** Reads house number / Читает номер дома */
@@ -84,17 +102,17 @@ export class AmapPlace extends PlaceAbstract<AmapRawPlace> {
 
   /** Reads AMap identifier / Читает идентификатор AMap */
   protected readId(): string {
-    return this.item?.id ?? ''
+    return readAmapString(this.item?.id)
   }
 
   /** Reads display name / Читает отображаемое название */
   protected readName(): string {
-    return this.item?.name ?? this.readFormattedAddress()
+    return readAmapString(this.item?.name) || this.readFormattedAddress()
   }
 
   /** Reads postal code / Читает почтовый индекс */
   protected readPostalCode(): string {
-    return this.item?.postcode ?? ''
+    return readAmapString(this.item?.postcode)
   }
 
   /** Reads region/province name / Читает название провинции */
@@ -109,6 +127,9 @@ export class AmapPlace extends PlaceAbstract<AmapRawPlace> {
 
   /** Reads AMap place type / Читает тип объекта AMap */
   protected readTypes(): readonly string[] {
-    return this.item?.type ? this.item.type.split(';').filter(Boolean) : []
+    const rawTypes = readAmapString(this.item?.type)
+    return rawTypes
+      ? rawTypes.split(';').map(item => item.trim()).filter(Boolean)
+      : []
   }
 }

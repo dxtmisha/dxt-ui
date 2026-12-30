@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 
 import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
 import { useCmsPasswordResetFormStep } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStep'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
-
-import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep } from '../../../types/user/cmsPasswordResetFormTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormSubmitButton'
@@ -38,7 +36,7 @@ const label = computed(() => {
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     name="button"
     class="cms-password-reset-form__submit"
     :props="{

@@ -2,8 +2,8 @@
 import { useCmsPasswordResetForm } from '../../../cms/src/composables/useCmsPasswordResetForm/useCmsPasswordResetForm'
 import { useCmsPasswordResetFormChannel } from '../../../cms/src/composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormStep } from '../../../cms/src/composables/useCmsPasswordResetForm/useCmsPasswordResetFormStep'
-import type { CmsPasswordResetFormStep } from '../../../cms/src/types/cmsPasswordResetFormTypes'
-import type { CmsPasswordResetChannel } from '../../../cms/src/types/cmsPasswordResetTypes'
+import type { CmsPasswordResetFormStep } from '../../../cms/src/types/user/cmsPasswordResetFormTypes'
+import type { CmsPasswordResetChannel } from '../../../cms/src/types/user/cmsPasswordResetTypes'
 
 defineOptions({
   name: 'DemoCmsPasswordResetStepScope'

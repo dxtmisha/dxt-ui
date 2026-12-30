@@ -1,21 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
 import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStepRequest'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
 import CmsPasswordResetFormInputCode from './CmsPasswordResetFormInputCode.vue'
 import CmsPasswordResetFormInputToken from './CmsPasswordResetFormInputToken.vue'
 import CmsPasswordResetFormNotice from './CmsPasswordResetFormNotice.vue'
 import CmsPasswordResetFormSubmitButton from './CmsPasswordResetFormSubmitButton.vue'
 
-import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
-import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
+import { CmsPasswordResetFormStep } from '../../../types/user/cmsPasswordResetFormTypes'
+import { CmsPasswordResetChannel } from '../../../types/user/cmsPasswordResetTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormStepVerifySent'
@@ -43,7 +42,7 @@ const resendLabel = computed(() => (
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     name="block"
     class="cms-password-reset-form__step-verify-sent"
   >
@@ -56,7 +55,7 @@ const resendLabel = computed(() => (
 
     <CmsPasswordResetFormSubmitButton />
 
-    <CmsComponentOutlet
+    <ComponentStorageOutlet
       name="link"
       class="cms-password-reset-form__resend"
       :props="{
@@ -65,7 +64,7 @@ const resendLabel = computed(() => (
       }"
       @click="resendPasswordResetFormStepRequest"
     />
-  </CmsComponentOutlet>
+  </ComponentStorageOutlet>
 </template>
 
 <style lang="scss"></style>

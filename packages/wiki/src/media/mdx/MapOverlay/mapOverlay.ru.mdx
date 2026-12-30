@@ -1,0 +1,38 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `MapOverlay` — декларативный renderless-компонент геометрических слоёв внутри `<Map>`.
+
+Поддерживает три типа фигур (`polyline`, `polygon` и `circle`), автоматически регистрирует и обновляет слой в родительском `Map` через `MapContext` и удаляет его при размонтировании.
+
+**Основные возможности:**
+
+- **Три типа геометрии:** Маршруты (`polyline`), зоны обслуживания (`polygon`) и окружности радиуса (`circle`)
+- **Реактивные координаты и стили:** Настройка `points`, `center`, `radius`, `color`, `weight`, `opacity`, `dashed`, `strokeColor`, `strokeWeight`, `strokeOpacity`, `fillColor` и `fillOpacity`
+- **Автоматическая очистка:** Корректная регистрация и удаление слоя при монтировании и размонтировании
+
+**Типовые сценарии использования:**
+
+- Построение маршрутов доставки и треков (`type="polyline"`)
+- Отображение границ районов и зон покрытия (`type="polygon"`)
+- Визуализация радиуса поиска вокруг точки (`type="circle"`)
+
+<Source
+    code={`
+<template>
+  <Map :center="center" :zoom="13">
+    <MapOverlay
+      id="delivery-radius"
+      type="circle"
+      :center="center"
+      :radius="1500"
+      stroke-color="#2563eb"
+      fill-color="#3b82f6"
+      :fill-opacity="0.2"
+    />
+  </Map>
+</template>
+    `}
+    language="html"
+/>
+
+> MapOverlay добавляет декларативные полилинии, многоугольники и окружности в модульную композицию Map.

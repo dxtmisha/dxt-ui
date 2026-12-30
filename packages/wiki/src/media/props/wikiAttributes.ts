@@ -494,6 +494,61 @@ export const wikiAttributes: StorybookArgsToList = {
     },
     hide: true
   },
+  mapControlGeolocationAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the MapControlGeolocation component',
+        ru: 'Дополнительные атрибуты для компонента MapControlGeolocation'
+      }
+    },
+    hide: true
+  },
+  mapControlMapTypeAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the MapControlMapType component',
+        ru: 'Дополнительные атрибуты для компонента MapControlMapType'
+      }
+    },
+    hide: true
+  },
+  mapControlsAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the MapControls toolbar component',
+        ru: 'Дополнительные атрибуты для панели MapControls'
+      }
+    },
+    hide: true
+  },
+  mapControlScaleAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the MapControlScale component',
+        ru: 'Дополнительные атрибуты для компонента MapControlScale'
+      }
+    },
+    hide: true
+  },
+  mapControlZoomAttrs: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.attributes,
+      description: {
+        en: 'Additional attributes for the MapControlZoom component',
+        ru: 'Дополнительные атрибуты для компонента MapControlZoom'
+      }
+    },
+    hide: true
+  },
   menuAttrs: {
     type: StorybookControl.object,
     options: {

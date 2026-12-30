@@ -20,7 +20,7 @@ Xây dựng backend cho CMS đòi hỏi thao tác cơ sở dữ liệu nhất qu
 
 **Lớp Cơ sở dữ liệu & Truy vấn (PostgreSQL + Drizzle ORM)**
 - `CmsDbInstance`, `CmsDbQuery`, `CmsDbRelation` và `useCmsDb` để quản lý kết nối cơ sở dữ liệu, truy vấn định kiểu, liên kết bảng, phân trang, tìm kiếm, sắp xếp và lọc trạng thái hệ thống.
-- `initCms` và các hàm `seedCms*` để khởi tạo dữ liệu mặc định cho nguồn tạo, quyền hạn, vai trò và tài khoản quản trị viên.
+- `initCmsApi` và các hàm `seedCms*` để khởi tạo dữ liệu mặc định cho nguồn tạo, quyền hạn, vai trò và tài khoản quản trị viên.
 
 **Xác thực & Phiên làm việc**
 - `CmsAuth`, `CmsAuthSession`, `CmsAuthCredentials`, `CmsAuthCookie`, `CmsAuthToken` và `CmsAuthRateLimiter` hỗ trợ kiểm tra mật khẩu, giới hạn tốc độ chống dò mật khẩu, mã phiên 256-bit (lưu dưới dạng băm SHA-256), tự động gia hạn phiên và quản lý cookie `HttpOnly` qua `CookieStorage`.

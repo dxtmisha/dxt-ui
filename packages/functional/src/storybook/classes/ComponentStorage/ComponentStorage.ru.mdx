@@ -11,6 +11,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 - **Статический интерфейс** — регистрация и получение компонентов без необходимости ручного создания экземпляра.
 - **Ленивая инициализация** — единый экземпляр `ComponentStorageInstance` создаётся только при первом обращении через `getItem()`.
 - **Интеграция с `dxtFunctionalPlugin`** — автоматически наполняется при передаче опции `components` в плагин инициализации приложения.
+- **Декларативный рендеринг** — отображение зарегистрированных компонентов прямо в шаблонах Vue через `ComponentStorageOutlet`.
 
 ## Использование
 
@@ -48,6 +49,22 @@ const resolved = /*#__PURE__*/ ComponentStorage.get('button', { class: 'btn-prim
 const item = /*#__PURE__*/ ComponentStorage.get('button', { disabled: true })
 ```
 
+#### `getComponent`
+
+`static getComponent< C extends Component = Component >( name: string ): C | undefined`
+
+Возвращает только разрешённый Vue компонент, зарегистрированный под указанным именем.
+
+**Параметры:**
+
+- `name: string` — Название компонента.
+
+**Возвращает:** `C | undefined` — Разрешённый Vue компонент или `undefined`, если не найден.
+
+```typescript
+const component = /*#__PURE__*/ ComponentStorage.getComponent('button')
+```
+
 #### `has`
 
 `static has(name: string): boolean`
@@ -80,20 +97,21 @@ const instance = /*#__PURE__*/ ComponentStorage.getItem()
 
 #### `add`
 
-`static add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: C, props?: P ): void`
+`static add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: ComponentStorageComponent<C>, props?: P ): void`
 
-Регистрирует Vue компонент с необязательными свойствами по умолчанию в хранилище.
+Регистрирует Vue компонент или функцию ленивого получения с необязательными свойствами по умолчанию в хранилище.
 
 **Параметры:**
 
 - `name: string` — Название компонента.
-- `component: C` — Vue компонент.
+- `component: ComponentStorageComponent<C>` — Vue компонент или функция ленивого получения `() => C | undefined`.
 - `props?: P` — Свойства по умолчанию для компонента.
 
 **Возвращает:** `void` — Нет возвращаемого значения.
 
 ```typescript
 ComponentStorage.add('button', MyButton, { type: 'button' })
+ComponentStorage.add('button-outline', () => ComponentStorage.getComponent('button'), { outline: true })
 ```
 
 #### `addList`

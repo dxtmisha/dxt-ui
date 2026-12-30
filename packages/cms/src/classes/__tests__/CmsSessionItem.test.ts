@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { CmsSessionItem } from '../CmsSessionItem'
-import type { CmsSession } from '../../types/cmsSessionTypes'
+import type { CmsSession } from '../../types/user/cmsSessionTypes'
 
 const sampleSession: CmsSession = {
   id: 12,

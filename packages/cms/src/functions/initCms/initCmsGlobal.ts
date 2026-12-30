@@ -5,6 +5,9 @@ import { CmsGlobalKey, type CmsGlobalOptions } from '../../types/cmsInitTypes'
 /** Default design system prefix for `@dxtmisha/cms` / Префикс дизайн-системы `@dxtmisha/cms` по умолчанию */
 export const CMS_DEFAULT_DESIGN = 'd1'
 
+/** Default base URL where the CMS UI is mounted / Базовый URL интерфейса CMS по умолчанию */
+export const CMS_DEFAULT_BASE_URL = '/'
+
 /** Default top title text for CMS pages / Верхний заголовок страниц CMS по умолчанию */
 export const CMS_DEFAULT_TITLE = 'CMS'
 
@@ -17,6 +20,7 @@ export const CMS_DEFAULT_AUTHORIZATION_BACKGROUND = 'https://images.unsplash.com
 /** Default global configuration values for `@dxtmisha/cms` / Значения глобальной конфигурации `@dxtmisha/cms` по умолчанию */
 export const CMS_GLOBAL_DEFAULTS = {
   [CmsGlobalKey.design]: CMS_DEFAULT_DESIGN,
+  [CmsGlobalKey.baseUrl]: CMS_DEFAULT_BASE_URL,
   [CmsGlobalKey.title]: CMS_DEFAULT_TITLE,
   [CmsGlobalKey.footer]: CMS_DEFAULT_FOOTER,
   [CmsGlobalKey.authorizationBackground]: CMS_DEFAULT_AUTHORIZATION_BACKGROUND,

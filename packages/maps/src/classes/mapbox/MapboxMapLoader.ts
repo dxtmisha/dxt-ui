@@ -24,12 +24,12 @@ export const DEFAULT_MAPBOX_GEOCODING_URL = 'https://api.mapbox.com/search/geoco
 export class MapboxMapLoader extends MapLoaderAbstract<VectorMapSdk, MapboxLoaderOptions> {
   /** Returns the Mapbox access token / Возвращает токен доступа Mapbox */
   getApiKey(): string {
-    return this.options.apiKey
+    return this.options.apiKey.trim()
   }
 
   /** Returns the configured Geocoding API base URL / Возвращает базовый URL Geocoding API */
   getGeocodingUrl(): string {
-    return this.options.geocodingUrl ?? DEFAULT_MAPBOX_GEOCODING_URL
+    return this.options.geocodingUrl?.trim() || DEFAULT_MAPBOX_GEOCODING_URL
   }
 
   /** Returns the canonical provider identifier / Возвращает идентификатор провайдера */
@@ -42,14 +42,16 @@ export class MapboxMapLoader extends MapLoaderAbstract<VectorMapSdk, MapboxLoade
     const windowRecord = window as unknown as { mapboxgl?: VectorMapSdk }
 
     if (!windowRecord.mapboxgl) {
+      const styleUrl = this.options.styleUrl?.trim() || DEFAULT_MAPBOX_STYLE_URL
+      const scriptUrl = this.options.scriptUrl?.trim() || DEFAULT_MAPBOX_SCRIPT_URL
       const loadOptions = {
         timeout: this.options.timeout,
         nonce: this.options.nonce
       }
 
       await Promise.all([
-        loadExternalStylesheet(this.options.styleUrl ?? DEFAULT_MAPBOX_STYLE_URL, loadOptions, this.errorCenter).catch(() => {}),
-        loadExternalScript(this.options.scriptUrl ?? DEFAULT_MAPBOX_SCRIPT_URL, loadOptions, this.errorCenter)
+        loadExternalStylesheet(styleUrl, loadOptions, this.errorCenter).catch(() => {}),
+        loadExternalScript(scriptUrl, loadOptions, this.errorCenter)
       ])
     }
 
@@ -62,7 +64,7 @@ export class MapboxMapLoader extends MapLoaderAbstract<VectorMapSdk, MapboxLoade
     }
 
     const sdk = windowRecord.mapboxgl
-    sdk.accessToken = this.options.apiKey
+    sdk.accessToken = this.getApiKey()
     return sdk
   }
 }

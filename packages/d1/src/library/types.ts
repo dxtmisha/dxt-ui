@@ -119,6 +119,7 @@ import _D1Image from '../components/Ui/Image/D1Image.vue'
 import _D1ImageCrop from '../components/Ui/ImageCrop/D1ImageCrop.vue'
 import _D1ImageZoom from '../components/Ui/ImageZoom/D1ImageZoom.vue'
 import _D1Input from '../components/Ui/Input/D1Input.vue'
+import _D1InputAddress from '../components/Ui/InputAddress/D1InputAddress.vue'
 import _D1InputCode from '../components/Ui/InputCode/D1InputCode.vue'
 import _D1InputCodeItem from '../components/Ui/InputCodeItem/D1InputCodeItem.vue'
 import _D1InputCountry from '../components/Ui/InputCountry/D1InputCountry.vue'
@@ -129,6 +130,7 @@ import _D1InputImage from '../components/Ui/InputImage/D1InputImage.vue'
 import _D1InputLanguage from '../components/Ui/InputLanguage/D1InputLanguage.vue'
 import _D1InputPhone from '../components/Ui/InputPhone/D1InputPhone.vue'
 import _D1InputPhoneDialCode from '../components/Ui/InputPhoneDialCode/D1InputPhoneDialCode.vue'
+import _D1InputPlace from '../components/Ui/InputPlace/D1InputPlace.vue'
 import _D1InputSearch from '../components/Ui/InputSearch/D1InputSearch.vue'
 import _D1InputSocial from '../components/Ui/InputSocial/D1InputSocial.vue'
 import _D1InputTime from '../components/Ui/InputTime/D1InputTime.vue'
@@ -137,6 +139,15 @@ import _D1List from '../components/Ui/List/D1List.vue'
 import _D1ListGroup from '../components/Ui/ListGroup/D1ListGroup.vue'
 import _D1ListItem from '../components/Ui/ListItem/D1ListItem.vue'
 import _D1ListMenu from '../components/Ui/ListMenu/D1ListMenu.vue'
+import _D1Map from '../components/Ui/Map/D1Map.vue'
+import _D1MapControlGeolocation from '../components/Ui/MapControlGeolocation/D1MapControlGeolocation.vue'
+import _D1MapControlMapType from '../components/Ui/MapControlMapType/D1MapControlMapType.vue'
+import _D1MapControlScale from '../components/Ui/MapControlScale/D1MapControlScale.vue'
+import _D1MapControlSearch from '../components/Ui/MapControlSearch/D1MapControlSearch.vue'
+import _D1MapControlZoom from '../components/Ui/MapControlZoom/D1MapControlZoom.vue'
+import _D1MapControls from '../components/Ui/MapControls/D1MapControls.vue'
+import _D1MapMarker from '../components/Ui/MapMarker/D1MapMarker.vue'
+import _D1MapOverlay from '../components/Ui/MapOverlay/D1MapOverlay.vue'
 import _D1Mask from '../components/Ui/Mask/D1Mask.vue'
 import _D1Menu from '../components/Ui/Menu/D1Menu.vue'
 import _D1MenuButton from '../components/Ui/MenuButton/D1MenuButton.vue'
@@ -334,6 +345,7 @@ declare module '@vue/runtime-core' {
     D1ImageCrop: typeof _D1ImageCrop
     D1ImageZoom: typeof _D1ImageZoom
     D1Input: typeof _D1Input
+    D1InputAddress: typeof _D1InputAddress
     D1InputCode: typeof _D1InputCode
     D1InputCodeItem: typeof _D1InputCodeItem
     D1InputCountry: typeof _D1InputCountry
@@ -344,6 +356,7 @@ declare module '@vue/runtime-core' {
     D1InputLanguage: typeof _D1InputLanguage
     D1InputPhone: typeof _D1InputPhone
     D1InputPhoneDialCode: typeof _D1InputPhoneDialCode
+    D1InputPlace: typeof _D1InputPlace
     D1InputSearch: typeof _D1InputSearch
     D1InputSocial: typeof _D1InputSocial
     D1InputTime: typeof _D1InputTime
@@ -352,6 +365,15 @@ declare module '@vue/runtime-core' {
     D1ListGroup: typeof _D1ListGroup
     D1ListItem: typeof _D1ListItem
     D1ListMenu: typeof _D1ListMenu
+    D1Map: typeof _D1Map
+    D1MapControlGeolocation: typeof _D1MapControlGeolocation
+    D1MapControlMapType: typeof _D1MapControlMapType
+    D1MapControlScale: typeof _D1MapControlScale
+    D1MapControlSearch: typeof _D1MapControlSearch
+    D1MapControlZoom: typeof _D1MapControlZoom
+    D1MapControls: typeof _D1MapControls
+    D1MapMarker: typeof _D1MapMarker
+    D1MapOverlay: typeof _D1MapOverlay
     D1Mask: typeof _D1Mask
     D1Menu: typeof _D1Menu
     D1MenuButton: typeof _D1MenuButton

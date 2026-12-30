@@ -1,0 +1,53 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as MapControlZoom;
+
+@include ui.initDesignBasic('d1.mapControlZoom') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include MapControlZoom.mixinMapControlZoom;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-mapControlZoom-gap: var(--d1-sys-spacing-x);
+    
+    padding: var(--d1-sys-spacing-x);
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+    @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+    
+    border-radius: var(--d1-sys-rounded-lg);
+    border-width: var(--d1-sys-spacing-outline);
+    border-style: solid;
+    @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    
+    box-shadow: var(--d1-sys-shadow-sm);
+    backdrop-filter: var(--d1-sys-blur-md);
+    
+    &__level {
+      @include ui.paddingX(#{var(--d1-sys-spacing-x)});
+      
+      min-width: var(--d1-ref-spacing-7);
+      
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-xs)});
+      font-weight: var(--d1-sys-font-weight-medium);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-xs)});
+      letter-spacing: var(--d1-sys-letterSpacing-xl);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+    }
+    
+    &--disabled {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

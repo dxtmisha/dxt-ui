@@ -116,6 +116,7 @@
 @forward "../constructors/ImageCrop/style";
 @forward "../constructors/ImageZoom/style";
 @forward "../constructors/Input/style";
+@forward "../constructors/InputAddress/style";
 @forward "../constructors/InputCode/style";
 @forward "../constructors/InputCodeItem/style";
 @forward "../constructors/InputCountry/style";
@@ -127,6 +128,7 @@
 @forward "../constructors/InputLanguage/style";
 @forward "../constructors/InputPhone/style";
 @forward "../constructors/InputPhoneDialCode/style";
+@forward "../constructors/InputPlace/style";
 @forward "../constructors/InputSearch/style";
 @forward "../constructors/InputSocial/style";
 @forward "../constructors/InputTime/style";
@@ -135,6 +137,15 @@
 @forward "../constructors/ListGroup/style";
 @forward "../constructors/ListItem/style";
 @forward "../constructors/ListMenu/style";
+@forward "../constructors/Map/style";
+@forward "../constructors/MapControlGeolocation/style";
+@forward "../constructors/MapControlMapType/style";
+@forward "../constructors/MapControlScale/style";
+@forward "../constructors/MapControlSearch/style";
+@forward "../constructors/MapControlZoom/style";
+@forward "../constructors/MapControls/style";
+@forward "../constructors/MapMarker/style";
+@forward "../constructors/MapOverlay/style";
 @forward "../constructors/Mask/style";
 @forward "../constructors/Menu/style";
 @forward "../constructors/MenuButton/style";

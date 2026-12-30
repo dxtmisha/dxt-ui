@@ -9,8 +9,11 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
   /** Native marker instance of the provider / Нативный экземпляр метки провайдера */
   protected marker?: NativeMarker
 
-  /** Mutable marker options copy / Копия параметров метки */
+  /** Immutable snapshot of initial options / Снимок исходных параметров метки */
   protected readonly options: MapMarkerOptions
+
+  /** Current draggable flag / Текущий флаг перетаскивания */
+  protected draggable: boolean
 
   /** Listeners triggered on marker click / Подписчики события клика по метке */
   private readonly clickListeners = new Set<() => void>()
@@ -38,6 +41,7 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
     options: MapMarkerOptions = {}
   ) {
     this.options = { ...options }
+    this.draggable = Boolean(options.draggable)
 
     if (options.onClick) {
       this.clickListeners.add(options.onClick)
@@ -85,7 +89,10 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
    * @returns marker options / параметры метки
    */
   getOptions(): MapMarkerOptions {
-    return { ...this.options }
+    return {
+      ...this.options,
+      draggable: this.draggable
+    }
   }
 
   /**
@@ -105,7 +112,7 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
    * @param draggable whether draggable / разрешено ли перетаскивание
    */
   setDraggable(draggable: boolean): this {
-    (this.options as { draggable?: boolean }).draggable = draggable
+    this.draggable = draggable
 
     if (this.marker !== undefined) {
       this.updateDraggable(this.marker, draggable)
@@ -131,6 +138,25 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
   }
 
   /**
+   * Removes the marker from the map, even if creation is still pending.
+   *
+   * Удаляет метку с карты, даже если она ещё создаётся.
+   */
+  remove(): this {
+    this.isRemoved = true
+    this.promise = undefined
+    this.clickListeners.clear()
+    this.dragEndListeners.clear()
+
+    if (this.marker !== undefined) {
+      this.destroyMarker(this.marker)
+      this.marker = undefined
+    }
+
+    return this
+  }
+
+  /**
    * Closes the marker popup or info window if open.
    *
    * Закрывает всплывающее окно метки, если оно открыто.
@@ -150,12 +176,20 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
    * @returns native marker instance / нативный экземпляр метки
    */
   async create(): Promise<NativeMarker | undefined> {
+    if (this.isRemoved) {
+      return undefined
+    }
+
     if (!this.promise) {
-      this.promise = this.makeMarker()
+      const currentPromise = this.makeMarker()
         .catch((error: unknown) => {
-          this.promise = undefined
+          if (this.promise === currentPromise) {
+            this.promise = undefined
+          }
+
           throw error
         })
+      this.promise = currentPromise
     }
 
     return this.promise
@@ -203,24 +237,6 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
   }
 
   /**
-   * Removes the marker from the map, even if creation is still pending.
-   *
-   * Удаляет метку с карты, даже если она ещё создаётся.
-   */
-  remove(): this {
-    this.isRemoved = true
-    this.clickListeners.clear()
-    this.dragEndListeners.clear()
-
-    if (this.marker !== undefined) {
-      this.destroyMarker(this.marker)
-      this.marker = undefined
-    }
-
-    return this
-  }
-
-  /**
    * Updates draggable state on the native marker.
    *
    * Обновляет состояние перетаскивания нативной метки.
@@ -250,7 +266,9 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
    * Оповещает подписчиков клика по метке.
    */
   protected emitClick(): void {
-    this.clickListeners.forEach(listener => listener())
+    for (const listener of [...this.clickListeners]) {
+      listener()
+    }
   }
 
   /**
@@ -261,7 +279,10 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
    */
   protected emitDragEnd(coordinates: MapCoordinates): void {
     this.position = coordinates
-    this.dragEndListeners.forEach(listener => listener(coordinates))
+
+    for (const listener of [...this.dragEndListeners]) {
+      listener(coordinates)
+    }
   }
 
   /**
@@ -289,7 +310,8 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
    */
   private async makeMarker(): Promise<NativeMarker | undefined> {
     const initialPosition = this.position
-    const marker = await this.createMarker(this.map, initialPosition, this.options)
+    const initialDraggable = this.draggable
+    const marker = await this.createMarker(this.map, initialPosition, this.getOptions())
 
     if (marker === undefined) {
       return undefined
@@ -304,6 +326,10 @@ export abstract class MapMarkerAbstract<MapInstance, NativeMarker> {
 
     if (initialPosition !== this.position) {
       this.updateMarker(marker, this.position)
+    }
+
+    if (initialDraggable !== this.draggable) {
+      this.updateDraggable(marker, this.draggable)
     }
 
     return marker

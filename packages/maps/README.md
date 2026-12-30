@@ -32,6 +32,106 @@ All other providers load their browser SDKs dynamically on demand (and reuse exi
 
 > **China Coordinate Systems**: `AmapMapLoader` (GCJ-02) and `BaiduMapLoader` (BD-09) transparently convert to/from WGS-84 by default so your application code always works with standard GPS coordinates. Pass `coordinateSystem: 'gcj02'` or `'bd09'` to opt out.
 
+## Initialization & Service Hooks
+
+Configure the active map provider once at application startup via `initMaps()`. The `provider` parameter accepts either a single provider identifier or a country-to-provider map (`{ VN, RU, CN, default }`) resolved dynamically against `Geo.getCountry()` from `@dxtmisha/functional-basic`.
+
+```typescript
+import {
+  initMaps,
+  MapConfig,
+  MapProvider,
+  MapZoomLevel,
+  useMapGeolocation,
+  useMapLoader,
+  useMapPlaceRules,
+  useMapPlacesService,
+  useMapView
+} from '@dxtmisha/maps'
+
+// 1. Single provider
+initMaps({
+  provider: 'google',
+  providers: {
+    google: { apiKey: 'YOUR_GOOGLE_API_KEY', mapId: 'DEMO_MAP_ID' }
+  }
+})
+
+// 2. Country-based provider map with fallback
+initMaps({
+  provider: {
+    VN: MapProvider.vietmap,
+    RU: MapProvider.yandex,
+    CN: MapProvider.amap,
+    default: MapProvider.google
+  },
+  providers: {
+    google: { apiKey: 'YOUR_GOOGLE_API_KEY', mapId: 'DEMO_MAP_ID' },
+    vietmap: { apiKey: 'YOUR_VIETMAP_API_KEY' },
+    yandex: { apiKey: 'YOUR_YANDEX_API_KEY' },
+    amap: { apiKey: 'YOUR_AMAP_API_KEY', securityJsCode: 'YOUR_SECURITY_CODE' }
+  },
+  viewOptions: {
+    zoom: MapZoomLevel.city,
+    controls: { zoom: true, scale: true }
+  }
+})
+
+// Read or update configuration via MapConfig
+const activeProvider = MapConfig.getProvider()
+MapConfig.setProviderByCountry('BY', MapProvider.twoGis)
+
+// Resolve concrete provider service instances via dedicated hooks
+const loader = useMapLoader()
+const view = useMapView(document.getElementById('map') ?? undefined)
+const places = useMapPlacesService()
+const geolocation = useMapGeolocation()
+const rules = useMapPlaceRules()
+```
+
+- `MapConfig` stores provider selection, per-provider options, custom provider definitions (`customProviders`), shared `loaderOptions` / `viewOptions`, `rules`, and optional `errorCenter`.
+- `useMapLoader`, `useMapPlacesService`, `useMapGeolocation`, and `useMapPlaceRules` cache instances inside `ServerStorage` (request-isolated in SSR, shared per page in the browser) and automatically invalidate cached instances whenever `MapConfig` changes.
+- `useMapView` creates a fresh provider map view per container wired to the shared provider loader, merging `MapConfig.getViewOptions()` with call-site options and passing `providers.google.mapId` automatically.
+- Every hook also accepts optional `{ provider, countryCode, errorCenter }` overrides.
+
+### Custom Providers
+
+Register your own map providers (or selectively override individual factories of a built-in provider) via `customProviders` in `initMaps()` or at runtime via `MapConfig.addCustomProvider()`:
+
+```typescript
+import { initMaps, MapProvider, PlaceRules, useMapLoader, useMapView, useMapPlacesService } from '@dxtmisha/maps'
+
+initMaps({
+  provider: {
+    KR: 'naver',
+    default: MapProvider.google
+  },
+  providers: {
+    google: { apiKey: 'YOUR_GOOGLE_API_KEY', mapId: 'DEMO_MAP_ID' },
+    naver: { apiKey: 'YOUR_NAVER_API_KEY' }
+  },
+  rules: new PlaceRules([
+    {
+      userCountryCode: 'KR',
+      rules: [
+        { countryCode: 'KR', city: 'Seoul', override: { city: 'Seoul Metropolitan City' } }
+      ]
+    }
+  ]),
+  customProviders: {
+    naver: {
+      createLoader: ({ options, errorCenter }) => new NaverMapLoader(options, errorCenter),
+      createView: ({ loader, element, options, errorCenter }) => new NaverMapView(loader, element, options, errorCenter),
+      createPlacesService: ({ loader, rules, errorCenter }) => new NaverPlacesService(loader, rules, errorCenter)
+    }
+  }
+})
+
+const loader = useMapLoader({ countryCode: 'KR' })
+const view = useMapView(element, { countryCode: 'KR' })
+const places = useMapPlacesService({ countryCode: 'KR' })
+```
+
 ## Core Map View
 
 ```typescript
@@ -110,21 +210,35 @@ stopWatching()
 
 ## Place Rules
 
-`PlaceRules` works uniformly across every provider using pure TypeScript ray-casting polygon checks:
+`PlaceRules` works uniformly across every provider using pure TypeScript ray-casting polygon checks. You can pass a `PlaceRules` instance (including custom subclasses), a single `PlaceRuleSet`, or an array of `PlaceRuleSet` items directly to `initMaps({ rules })`, update rules incrementally via `MapConfig.addRule()` / `MapConfig.addRules()` / `MapConfig.removeRulesByCountry()`, or pass rules per service call:
 
 ```typescript
-import { PlaceRules, GooglePlacesService } from '@dxtmisha/maps'
+import { initMaps, MapConfig, MapProvider, PlaceRules } from '@dxtmisha/maps'
 
-const rules = new PlaceRules([
+const placeRules = new PlaceRules([
   {
     userCountryCode: 'VN',
     rules: [
       { countryCode: 'VN', city: 'Ho Chi Minh City', override: { city: 'Saigon' } }
     ]
+  },
+  {
+    userCountryCode: 'default',
+    rules: [
+      { city: 'Saint Petersburg', override: { city: 'SPb' } }
+    ]
   }
 ])
 
-const places = new GooglePlacesService(loader, rules)
+initMaps({
+  provider: MapProvider.google,
+  providers: { google: { apiKey: 'YOUR_GOOGLE_API_KEY' } },
+  rules: placeRules
+})
+
+// Or add/remove rules incrementally at runtime
+MapConfig.addRule('VN', { countryCode: 'VN', city: 'Da Nang', override: { city: 'Danang' } })
+MapConfig.removeRulesByCountry('default')
 ```
 
 ## Utility Functions
@@ -145,6 +259,7 @@ const places = new GooglePlacesService(loader, rules)
 
 | Abstract / Core Class | Responsibility |
 | --- | --- |
+| `MapConfig` | Static configuration storage with single-provider and country-map resolution via `Geo.getCountry()` |
 | `MapLoaderAbstract` | Lazy browser SDK loader with SSR guard and deduplicated promises |
 | `PlaceAbstract` | Provider-independent place model with non-destructive overrides and `toJSON()` |
 | `PlaceRules` | Declarative country/region/city/district/polygon place normalization |

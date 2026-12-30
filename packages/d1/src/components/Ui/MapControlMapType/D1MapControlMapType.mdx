@@ -1,0 +1,40 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as MapControlMapType from './D1MapControlMapType.stories'
+import {MapControlMapTypeWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={MapControlMapType}/>
+<StorybookMain
+    name={MapControlMapTypeWikiStorybook.getName()}
+    description={MapControlMapTypeWikiStorybook.getDescription()}
+    story={MapControlMapType.MapControlMapType}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'MapControlMapType'} type={'mapControlMapType'}/>
+
+<StorybookDescriptions componentName={'MapControlMapType'} type={'modes'}/>
+<Canvas of={MapControlMapType.MapControlMapTypeModes}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'MapControlMapType'} type={'event.change'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

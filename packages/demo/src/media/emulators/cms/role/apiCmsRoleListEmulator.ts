@@ -4,7 +4,7 @@ import {
 } from '@dxtmisha/functional-basic'
 
 import { CmsApiPath } from '../../../../../../cms/src/classes/CmsApiPath'
-import type { CmsRole } from '../../../../../../cms/src/types/cmsRoleTypes'
+import type { CmsRole } from '../../../../../../cms/src/types/user/cmsRoleTypes'
 import {
   CMS_EMULATOR_CREATED_AT,
   CMS_EMULATOR_UPDATED_AT,

@@ -36,7 +36,7 @@ Initializes the Cloudflare Workers KV storage provider. Validates non-empty `acc
 **Returns:** `CmsStorageCloudflareKv` — Configured Cloudflare KV storage provider instance.
 
 ```typescript
-import { CmsStorageCloudflareKv, initCms } from '@dxtmisha/cms-api'
+import { CmsStorageCloudflareKv, initCmsApi } from '@dxtmisha/cms-api'
 
 // REST API mode (Node.js)
 const storage = new CmsStorageCloudflareKv({
@@ -46,7 +46,7 @@ const storage = new CmsStorageCloudflareKv({
   prefix: 'cms-storage'
 })
 
-await initCms({
+await initCmsApi({
   storage: storage.toInitOptions()
 })
 ```
@@ -59,7 +59,7 @@ await initCms({
 - `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — Serializes and stores a JSON entry with native TTL when >= `60` seconds and JSON `expiresAt` enforcement.
 - `remove(key?: unknown, group?: string | null): Promise<void>` — Deletes a KV entry by key and optional group, ignoring `404` responses.
 - `clear(group?: string | null): Promise<void>` — Lists and deletes all KV keys matching the group prefix or provider prefix.
-- `toInitOptions(): Required<CmsStorageInitOptions>` — Returns bound `{ get, set, remove, clear }` callbacks for `CmsStorage.init()` or `initCms({ storage })`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — Returns bound `{ get, set, remove, clear }` callbacks for `CmsStorage.init()` or `initCmsApi({ storage })`.
 
 ### Protected Implementation Methods
 

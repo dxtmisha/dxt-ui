@@ -61,10 +61,7 @@ export class AmapMapView extends MapViewAbstract<AmapMapInstance, AmapMapMarker>
 
   /** Switches AMap base layer type / Переключает базовый слой AMap */
   protected updateMapType(map: AmapMapInstance, mapType: MapType): void {
-    for (const layer of this.extraLayers) {
-      map.remove(layer)
-    }
-    this.extraLayers = []
+    this.clearExtraLayers(map)
 
     if ((mapType === 'satellite' || mapType === 'hybrid') && this.sdk?.TileLayer?.Satellite) {
       const satellite = new this.sdk.TileLayer.Satellite()
@@ -90,20 +87,41 @@ export class AmapMapView extends MapViewAbstract<AmapMapInstance, AmapMapMarker>
     bounds: MapBounds,
     padding: Required<MapPadding>
   ): void {
+    const southwest = this.loader.toProviderCoordinates(bounds.southwest)
+    const northeast = this.loader.toProviderCoordinates(bounds.northeast)
+    const avoid = [padding.top, padding.bottom, padding.left, padding.right]
+
+    if (map.setBounds && this.sdk?.Bounds) {
+      map.setBounds(
+        new this.sdk.Bounds(
+          [southwest.longitude, southwest.latitude],
+          [northeast.longitude, northeast.latitude]
+        ),
+        true,
+        avoid
+      )
+      return
+    }
+
     if (!this.sdk?.Polygon) {
       super.applyFitBounds(map, bounds, padding)
       return
     }
 
-    const southwest = this.loader.toProviderCoordinates(bounds.southwest)
-    const northeast = this.loader.toProviderCoordinates(bounds.northeast)
     const helper = new this.sdk.Polygon({
       path: [
         [southwest.longitude, southwest.latitude],
-        [northeast.longitude, northeast.latitude]
+        [northeast.longitude, southwest.latitude],
+        [northeast.longitude, northeast.latitude],
+        [southwest.longitude, northeast.latitude]
       ]
     })
-    map.setFitView([helper], true, [padding.top, padding.bottom, padding.left, padding.right])
+
+    try {
+      map.setFitView([helper], true, avoid)
+    } finally {
+      helper.setMap(null)
+    }
   }
 
   /** Flies camera to target position / Плавно переносит камеру */
@@ -155,6 +173,11 @@ export class AmapMapView extends MapViewAbstract<AmapMapInstance, AmapMapMarker>
   ): () => void {
     const handler = (): void => {
       const center = map.getCenter()
+
+      if (!center) {
+        return
+      }
+
       listener({
         center: this.loader.fromProviderCoordinates({
           latitude: center.getLat(),
@@ -220,8 +243,8 @@ export class AmapMapView extends MapViewAbstract<AmapMapInstance, AmapMapMarker>
 
     const providerCenter = this.loader.toProviderCoordinates(center)
     const interactive = this.options.interactive ?? true
-    const style = this.options.style
-      ?? (this.options.theme === 'dark' ? 'amap://styles/dark' : 'amap://styles/normal')
+    const style = this.options.style?.trim()
+      || (this.options.theme === 'dark' ? 'amap://styles/dark' : 'amap://styles/normal')
 
     const map = new sdk.Map(element, {
       center: [providerCenter.longitude, providerCenter.latitude],
@@ -230,7 +253,7 @@ export class AmapMapView extends MapViewAbstract<AmapMapInstance, AmapMapMarker>
       dragEnable: interactive,
       zoomEnable: interactive,
       doubleClickZoom: interactive,
-      lang: this.loader.getLanguage().startsWith('zh') ? 'zh_cn' : 'en',
+      lang: this.loader.getLanguage().trim().toLowerCase().startsWith('zh') ? 'zh_cn' : 'en',
       mapStyle: style
     })
 
@@ -258,10 +281,7 @@ export class AmapMapView extends MapViewAbstract<AmapMapInstance, AmapMapMarker>
     }
 
     const polygon = new this.sdk.Polygon({
-      path: points.map((point) => {
-        const providerPoint = this.loader.toProviderCoordinates(point)
-        return [providerPoint.longitude, providerPoint.latitude]
-      }),
+      path: this.toProviderPath(points),
       strokeColor: options.strokeColor ?? '#2563eb',
       strokeWeight: options.strokeWeight ?? 2,
       strokeOpacity: options.strokeOpacity ?? 0.9,
@@ -285,10 +305,7 @@ export class AmapMapView extends MapViewAbstract<AmapMapInstance, AmapMapMarker>
     }
 
     const polyline = new this.sdk.Polyline({
-      path: points.map((point) => {
-        const providerPoint = this.loader.toProviderCoordinates(point)
-        return [providerPoint.longitude, providerPoint.latitude]
-      }),
+      path: this.toProviderPath(points),
       strokeColor: options.color ?? '#2563eb',
       strokeWeight: options.weight ?? 3,
       strokeOpacity: options.opacity ?? 0.9,
@@ -301,15 +318,25 @@ export class AmapMapView extends MapViewAbstract<AmapMapInstance, AmapMapMarker>
 
   /** Destroys the AMap instance / Освобождает ресурсы карты AMap */
   protected destroyMap(map: AmapMapInstance): void {
-    this.extraLayers = []
+    this.clearExtraLayers(map)
+    this.sdk = undefined
     map.destroy()
   }
 
   /** Reads visible map bounds / Читает текущие границы области */
   protected readBounds(map: AmapMapInstance): MapBounds | undefined {
     const bounds = map.getBounds()
+
+    if (!bounds) {
+      return undefined
+    }
+
     const northeast = bounds.getNorthEast()
     const southwest = bounds.getSouthWest()
+
+    if (!northeast || !southwest) {
+      return undefined
+    }
 
     return {
       northeast: this.loader.fromProviderCoordinates({
@@ -321,5 +348,22 @@ export class AmapMapView extends MapViewAbstract<AmapMapInstance, AmapMapMarker>
         longitude: southwest.getLng()
       })
     }
+  }
+
+  /** Removes and clears active satellite/roadnet tile layers / Удаляет и очищает дополнительные тайловые слои */
+  private clearExtraLayers(map: AmapMapInstance): void {
+    for (const layer of this.extraLayers) {
+      map.remove(layer)
+    }
+
+    this.extraLayers = []
+  }
+
+  /** Converts a sequence of public coordinates into AMap `[longitude, latitude]` tuples / Преобразует массив координат в путь AMap */
+  private toProviderPath(points: readonly MapCoordinates[]): [number, number][] {
+    return points.map((point) => {
+      const providerPoint = this.loader.toProviderCoordinates(point)
+      return [providerPoint.longitude, providerPoint.latitude]
+    })
   }
 }

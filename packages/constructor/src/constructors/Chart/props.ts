@@ -32,6 +32,7 @@ type ChartPropsToken = {
   // :type [!] System label / Системная метка
   compact?: boolean
   disabled?: boolean
+  auto?: boolean
   axisVisibility?: 'all' | 'x' | 'y' | 'none'
   // :type [!] System label / Системная метка
 }

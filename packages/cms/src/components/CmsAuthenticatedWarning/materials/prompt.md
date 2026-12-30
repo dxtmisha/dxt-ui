@@ -13,7 +13,7 @@ Everything below this line has the absolute highest priority and overrides any p
 - **Purpose**: Reusable CMS warning banner displayed when an already-authenticated user visits a guest-only authentication flow (such as `CmsAuthorizationForm` or `CmsPasswordResetForm`).
 
 ## Architecture & Component Resolution Rules
-- **Render Exclusively via `CmsComponentOutlet`**: Do **NOT** import `@dxtmisha/d1` components or call `ComponentStorage.get(...)` / `ComponentStorage.render(...)` directly inside `CmsAuthenticatedWarning.vue`.
+- **Render Exclusively via `ComponentStorageOutlet`**: Do **NOT** import `@dxtmisha/d1` components or call `ComponentStorage.get(...)` / `ComponentStorage.render(...)` directly inside `CmsAuthenticatedWarning.vue`.
 - **Required Registered Component**:
   - `alert-warning` (`D1Alert` with `palette: 'amber'` in `cmsComponentAppearanceList.ts`) — warning status banner rendered with `role="status"` and `aria-live="polite"`.
 - **Pure Base Registry**: Keep `src/media/components/cmsComponentBasicList.ts` free of `props` overrides; place appearance overrides only in `src/media/components/cmsComponentAppearanceList.ts`.

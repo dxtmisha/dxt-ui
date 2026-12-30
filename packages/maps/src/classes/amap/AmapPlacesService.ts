@@ -1,10 +1,11 @@
-import type { ApiInstance, ErrorCenterInstance } from '@dxtmisha/functional-basic'
+import { isString, type ApiInstance, type ErrorCenterInstance } from '@dxtmisha/functional-basic'
 
 import { PlacesServiceAbstract } from '../abstract/PlacesServiceAbstract'
 import { AmapPlace } from './AmapPlace'
 import { createMapApiClient, requestMapJson } from '../../functions/createMapApiClient'
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import type { AmapMapLoader } from './AmapMapLoader'
-import type { PlaceRules } from '../abstract/PlaceRules'
+import type { PlaceRulesContract } from '../../types/mapsConfigTypes'
 import type {
   MapCoordinates,
   PlaceAddressSearchOptions,
@@ -21,6 +22,18 @@ import type {
   AmapRawPlace,
   AmapRegeocodeResponse
 } from '../../types/amapTypes'
+
+/** Default nearby search radius in meters / Радиус поиска поблизости по умолчанию в метрах */
+const DEFAULT_NEARBY_RADIUS = 1000
+
+/** Maximum AMap nearby search radius in meters / Максимальный радиус поиска поблизости AMap в метрах */
+const MAX_NEARBY_RADIUS = 50_000
+
+/** Default page size for AMap POI search / Размер страницы поиска POI AMap по умолчанию */
+const DEFAULT_PAGE_LIMIT = 10
+
+/** Maximum page size accepted by AMap v3 POI endpoints / Максимальный размер страницы AMap v3 */
+const MAX_PAGE_LIMIT = 25
 
 /**
  * Places and geocoding service built on AMap (Gaode / 高德地图) REST API v3.
@@ -41,7 +54,7 @@ export class AmapPlacesService extends PlacesServiceAbstract<AmapRawPlace, AmapP
    */
   constructor(
     protected readonly loader: AmapMapLoader,
-    rules?: PlaceRules<AmapRawPlace, AmapPlace>,
+    rules?: PlaceRulesContract<AmapPlace>,
     errorCenter?: ErrorCenterInstance
   ) {
     super(rules, errorCenter)
@@ -59,24 +72,32 @@ export class AmapPlacesService extends PlacesServiceAbstract<AmapRawPlace, AmapP
     _countryCodes: readonly string[],
     options: PlaceAutocompleteOptions
   ): Promise<PlaceSuggestion[]> {
-    const response = await requestMapJson<AmapInputTipsResponse>(this.apiClient, 'assistant/inputtips', {
+    const city = options.city?.trim()
+    const path = 'assistant/inputtips'
+    const response = await this.requestJson<AmapInputTipsResponse>(path, {
       key: this.loader.getRestApiKey(),
       keywords: query,
-      ...(options.city && { city: options.city }),
-      ...(options.near && {
+      ...(city && { city }),
+      ...(isValidCoordinates(options.near) && {
         location: this.formatProviderLocation(options.near)
       })
     })
 
-    return (response?.tips ?? []).map((tip, index) => {
-      const id = typeof tip.id === 'string' && tip.id ? tip.id : `${index}-${tip.name ?? ''}`
-      const title = tip.name ?? ''
+    if (this.isErrorResponse(response, 'autocomplete', path)) {
+      return []
+    }
+
+    const tips = Array.isArray(response?.tips) ? response.tips : []
+
+    return tips.map((tip, index) => {
+      const title = isString(tip.name) ? tip.name : ''
+      const id = isString(tip.id) && tip.id ? tip.id : `${index}-${title}`
       const subtitleParts = [
-        typeof tip.district === 'string' ? tip.district : '',
-        typeof tip.address === 'string' ? tip.address : ''
+        isString(tip.district) ? tip.district : '',
+        isString(tip.address) ? tip.address : ''
       ].filter(Boolean)
       const subtitle = subtitleParts.join(' ')
-      const locationText = typeof tip.location === 'string' ? tip.location : ''
+      const locationText = isString(tip.location) ? tip.location : ''
       const coordinates = this.parseCoordinates(locationText)
 
       return {
@@ -95,11 +116,16 @@ export class AmapPlacesService extends PlacesServiceAbstract<AmapRawPlace, AmapP
     language?: string
   ): Promise<AmapPlace> {
     const resolvedLanguage = language ?? this.loader.getLanguage()
-    const providerCoords = this.loader.toProviderCoordinates(coordinates)
-    const response = await requestMapJson<AmapRegeocodeResponse>(this.apiClient, 'geocode/regeo', {
+    const providerLocation = this.formatProviderLocation(coordinates)
+    const path = 'geocode/regeo'
+    const response = await this.requestJson<AmapRegeocodeResponse>(path, {
       key: this.loader.getRestApiKey(),
-      location: `${providerCoords.longitude},${providerCoords.latitude}`
+      location: providerLocation
     })
+
+    if (this.isErrorResponse(response, 'reverseGeocode', path)) {
+      return this.createEmptyPlace()
+    }
 
     const regeocode = response?.regeocode
 
@@ -108,14 +134,27 @@ export class AmapPlacesService extends PlacesServiceAbstract<AmapRawPlace, AmapP
     }
 
     const component = regeocode.addressComponent
+    const formattedAddress = isString(regeocode.formatted_address) ? regeocode.formatted_address : ''
+    const hasAddressData = Boolean(
+      formattedAddress
+      || (isString(component?.country) && component.country)
+      || (isString(component?.province) && component.province)
+      || (isString(component?.city) && component.city)
+      || (isString(component?.district) && component.district)
+    )
+
+    if (!hasAddressData) {
+      return this.createEmptyPlace()
+    }
+
     const rawPlace: AmapRawPlace = {
-      formatted_address: regeocode.formatted_address,
+      formatted_address: formattedAddress || undefined,
       country: component?.country,
       province: component?.province,
       city: component?.city,
       district: component?.district,
       streetNumber: component?.streetNumber,
-      location: `${providerCoords.longitude},${providerCoords.latitude}`
+      location: providerLocation
     }
 
     return new AmapPlace(rawPlace, resolvedLanguage, this.loader.getCoordinateSystem())
@@ -124,12 +163,17 @@ export class AmapPlacesService extends PlacesServiceAbstract<AmapRawPlace, AmapP
   /** Loads place details by POI ID using AMap `/place/detail` / Детали места по ID */
   protected async fetchById(placeId: string, language?: string): Promise<AmapPlace> {
     const resolvedLanguage = language ?? this.loader.getLanguage()
-    const response = await requestMapJson<AmapPoiResponse>(this.apiClient, 'place/detail', {
+    const path = 'place/detail'
+    const response = await this.requestJson<AmapPoiResponse>(path, {
       key: this.loader.getRestApiKey(),
-      id: placeId
+      id: placeId.trim()
     })
 
-    const poi = response?.pois?.[0]
+    if (this.isErrorResponse(response, 'placeDetails', path)) {
+      return this.createEmptyPlace()
+    }
+
+    const poi = Array.isArray(response?.pois) ? response.pois[0] : undefined
     return poi
       ? new AmapPlace(poi, resolvedLanguage, this.loader.getCoordinateSystem())
       : this.createEmptyPlace()
@@ -141,15 +185,23 @@ export class AmapPlacesService extends PlacesServiceAbstract<AmapRawPlace, AmapP
     options: PlaceNearbySearchOptions
   ): Promise<AmapPlace[]> {
     const resolvedLanguage = options.language ?? this.loader.getLanguage()
-    const response = await requestMapJson<AmapPoiResponse>(this.apiClient, 'place/around', {
+    const keywords = options.query?.trim()
+    const path = 'place/around'
+    const response = await this.requestJson<AmapPoiResponse>(path, {
       key: this.loader.getRestApiKey(),
       location: this.formatProviderLocation(coordinates),
-      radius: options.radius ?? 1000,
-      offset: options.limit ?? 10,
-      ...(options.query && { keywords: options.query })
+      radius: this.resolveRadius(options.radius),
+      offset: this.resolveLimit(options.limit),
+      ...(keywords && { keywords })
     })
 
-    return (response?.pois ?? []).map(
+    if (this.isErrorResponse(response, 'searchNearby', path)) {
+      return []
+    }
+
+    const pois = Array.isArray(response?.pois) ? response.pois : []
+
+    return pois.map(
       poi => new AmapPlace(poi, resolvedLanguage, this.loader.getCoordinateSystem())
     )
   }
@@ -162,30 +214,58 @@ export class AmapPlacesService extends PlacesServiceAbstract<AmapRawPlace, AmapP
     type?: PlaceType
   ): Promise<AmapPlace[]> {
     const resolvedLanguage = options.language ?? this.loader.getLanguage()
-    const city = 'city' in options ? options.city : undefined
+    const city = 'city' in options ? options.city?.trim() : undefined
 
     if (type === 'pointOfInterest') {
-      const response = await requestMapJson<AmapPoiResponse>(this.apiClient, 'place/text', {
+      const path = 'place/text'
+      const response = await this.requestJson<AmapPoiResponse>(path, {
         key: this.loader.getRestApiKey(),
         keywords: query,
-        offset: options.limit ?? 10,
+        offset: this.resolveLimit(options.limit),
         ...(city && { city })
       })
 
-      return (response?.pois ?? []).map(
+      if (this.isErrorResponse(response, 'search', path)) {
+        return []
+      }
+
+      const pois = Array.isArray(response?.pois) ? response.pois : []
+
+      return pois.map(
         poi => new AmapPlace(poi, resolvedLanguage, this.loader.getCoordinateSystem())
       )
     }
 
-    const response = await requestMapJson<AmapGeocodeResponse>(this.apiClient, 'geocode/geo', {
+    const path = 'geocode/geo'
+    const response = await this.requestJson<AmapGeocodeResponse>(path, {
       key: this.loader.getRestApiKey(),
       address: query,
       ...(city && { city })
     })
 
-    return (response?.geocodes ?? []).map(
+    if (this.isErrorResponse(response, 'search', path)) {
+      return []
+    }
+
+    const geocodes = Array.isArray(response?.geocodes) ? response.geocodes : []
+
+    return geocodes.map(
       item => new AmapPlace(item, resolvedLanguage, this.loader.getCoordinateSystem())
     )
+  }
+
+  /** Reports AMap API-level error responses (`status === '0'`) / Проверяет и логирует ошибки API AMap */
+  private isErrorResponse(
+    response: { readonly status?: string } | undefined,
+    code: string,
+    path: string
+  ): boolean {
+    if (response?.status === '0') {
+      this.reportError(code, { path, response })
+      return true
+    }
+
+    return false
   }
 
   /** Formats public coordinates as AMap `"longitude,latitude"` string / Форматирует координаты */
@@ -196,18 +276,54 @@ export class AmapPlacesService extends PlacesServiceAbstract<AmapRawPlace, AmapP
 
   /** Parses GCJ-02 string into public coordinates / Парсит строку координат */
   private parseCoordinates(raw: string): MapCoordinates | undefined {
-    if (!raw.includes(',')) {
+    const parts = raw.split(',')
+
+    if (parts.length !== 2) {
       return undefined
     }
 
-    const [longitudeText, latitudeText] = raw.split(',')
-    const longitude = Number(longitudeText)
-    const latitude = Number(latitudeText)
+    const longitudeText = parts[0].trim()
+    const latitudeText = parts[1].trim()
 
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    if (!longitudeText || !latitudeText) {
       return undefined
     }
 
-    return this.loader.fromProviderCoordinates({ latitude, longitude })
+    const coordinates: MapCoordinates = {
+      latitude: Number(latitudeText),
+      longitude: Number(longitudeText)
+    }
+
+    if (!isValidCoordinates(coordinates)) {
+      return undefined
+    }
+
+    return this.loader.fromProviderCoordinates(coordinates)
+  }
+
+  /** Executes a JSON request using this service's ErrorCenter instance / Выполняет JSON-запрос через ErrorCenter сервиса */
+  private requestJson<Response>(
+    path: string,
+    parameters: Record<string, unknown>
+  ): Promise<Response> {
+    return requestMapJson<Response>(this.apiClient, path, parameters, undefined, this.errorCenter)
+  }
+
+  /** Normalizes page size to the range supported by AMap v3 / Нормализует размер страницы для AMap v3 */
+  private resolveLimit(limit?: number): number {
+    if (limit !== undefined && Number.isFinite(limit) && limit > 0) {
+      return Math.min(MAX_PAGE_LIMIT, Math.trunc(limit))
+    }
+
+    return DEFAULT_PAGE_LIMIT
+  }
+
+  /** Normalizes nearby search radius in meters / Нормализует радиус поиска поблизости в метрах */
+  private resolveRadius(radius?: number): number {
+    if (radius !== undefined && Number.isFinite(radius) && radius > 0) {
+      return Math.min(MAX_NEARBY_RADIUS, Math.round(radius))
+    }
+
+    return DEFAULT_NEARBY_RADIUS
   }
 }

@@ -7,7 +7,7 @@ import { DxtTestShowcaseItem } from '@dxtmisha/test'
 
 import { CmsPasswordResetForm } from '../components/CmsPasswordResetForm'
 
-import { CmsPasswordResetFormStep } from '../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep } from '../types/user/cmsPasswordResetFormTypes'
 
 defineOptions({
   name: 'CmsDemoPasswordResetForm'

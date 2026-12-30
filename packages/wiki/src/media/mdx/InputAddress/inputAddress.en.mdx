@@ -1,0 +1,39 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `InputAddress` component is a specialized street-address input inheriting the full capabilities of `InputPlace`.
+
+It defaults to `placeType="address"` and `autocomplete="street-address"`, supports hidden administrative prefixes (`country`, `region`, `city`, `district`, `queryPrefix`) so users only type their street and building number, and provides an optional current-location geolocation trigger button (`showGeolocation`) that reverse-geocodes browser coordinates into a full structured address.
+
+**Key features:**
+
+- **Address-First Defaults:** Preconfigured with `placeType="address"`, `autocomplete="street-address"`, and localized address placeholder fallback
+- **Hidden Geographic Scoping:** Restrict street search to a selected country, region, or city without showing those prefixes in the input
+- **One-Click Geolocation Fill:** Enable `showGeolocation` to resolve current user coordinates and reverse-geocode them into a structured address
+- **Dual `v-model` Output:** Works with both `valueMode="string"` and `valueMode="object"`, plus `v-model:place` and `v-model:coordinates`
+- **Imperative `locate()` API:** Programmatically trigger current-location lookup and inspect reactive `locating` status
+
+**Common use cases:**
+
+- Checkout shipping and billing address inputs
+- Courier delivery and taxi pickup address forms
+- Profile address fields paired with country/city selectors
+
+<Source
+    code={`
+<template>
+  <InputAddress
+    v-model="address"
+    v-model:coordinates="coordinates"
+    label="Delivery address"
+    country="Vietnam"
+    city="Ho Chi Minh City"
+    show-geolocation
+    @locate="onLocate"
+    @select="onSelect"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> InputAddress combines street-level autocomplete, hidden location scoping, and reverse-geocoded browser geolocation in a single form field.

@@ -7,6 +7,7 @@ import { users } from '../../../media/schema/users'
 import { seedCmsAdminUser } from '../seedCmsAdminUser'
 import {
   CmsSystemStatus,
+  type CmsAdminUserSeed,
   type CmsDbExecutor
 } from '../../../types/cmsDbTypes'
 import {
@@ -68,7 +69,10 @@ describe('seedCmsAdminUser', () => {
 
   describe('Standard functional requirements (Defaults, executor compatibility & role linking)', () => {
     it('accepts CmsDbExecutor and returns Promise<CmsUserPublic | undefined>', () => {
-      expectTypeOf<Parameters<typeof seedCmsAdminUser>>().toEqualTypeOf<[database: CmsDbExecutor]>()
+      expectTypeOf<Parameters<typeof seedCmsAdminUser>>().toEqualTypeOf<[
+        database: CmsDbExecutor,
+        customAdminUser?: CmsAdminUserSeed | false
+      ]>()
       expectTypeOf<ReturnType<typeof seedCmsAdminUser>>().toEqualTypeOf<Promise<CmsUserPublic | undefined>>()
     })
 

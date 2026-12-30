@@ -1,0 +1,3 @@
+### Modular slot composition
+
+Set `:show-controls="false"` and compose `<MapMarker>`, `<MapOverlay>`, `<MapControls>`, `<MapControlZoom>`, `<MapControlGeolocation>`, `<MapControlMapType>`, and `<MapControlScale>` inside the default slot of `Map`. Each child automatically connects to the shared `MapContext` via Vue `provide`/`inject`.

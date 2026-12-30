@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `locate`
+
+Срабатывает после успешного определения текущего местоположения через кнопку геолокации или вызов метода `locate()`.
+
+**Параметры:**
+
+- `event: MapGeolocationEvent` — `{ coordinates, place?, data? }`.
+
+<Source code={`<InputAddress show-geolocation @locate="onLocate" />`} language="html"/>

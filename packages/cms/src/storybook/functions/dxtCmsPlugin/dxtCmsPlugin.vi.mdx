@@ -1,0 +1,58 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms/Functions/dxtCmsPlugin - Plugin Vue cho CMS'/>
+
+# `dxtCmsPlugin`
+
+`dxtCmsPlugin` là một plugin Vue 3 giúp khởi tạo `@dxtmisha/cms` thông qua `initCms`. Plugin đăng ký các component UI mặc định của CMS, biểu tượng logic, từ điển dịch 16 ngôn ngữ, đường dẫn API và cấu hình toàn cục trong `GlobalServer` trước khi gắn kết ứng dụng.
+
+**Các tham số:**
+- `app: App` — Thực thể ứng dụng Vue.
+- `options?: CmsInitOptions` — Đối tượng cấu hình khởi tạo CMS tùy chọn (mặc định là `{}`).
+
+**Trả về:**
+`Plugin<[options?: CmsInitOptions]>` — Đối tượng plugin Vue 3 tương thích với `app.use(...)`.
+
+## Cài đặt
+
+Đăng ký plugin trong `main.ts` trước khi gắn kết ứng dụng:
+
+```typescript
+import { createApp } from 'vue'
+import { CmsGlobalKey, dxtCmsPlugin } from '@dxtmisha/cms'
+import App from './App.vue'
+
+const app = createApp(App)
+
+app.use(dxtCmsPlugin, {
+  apiBasePath: '/api/cms',
+  global: {
+    [CmsGlobalKey.title]: 'Bảng quản trị',
+    [CmsGlobalKey.passwordResetSms]: true
+  }
+})
+
+app.mount('#app')
+```
+
+## Luồng khởi tạo
+
+Khi được cài đặt, `dxtCmsPlugin` gọi `initCms(options)` và thực hiện các bước sau theo thứ tự:
+
+1. **Component (`initCmsComponents`)** — Đăng ký `cmsComponentList` vào `ComponentStorage`, sau đó áp dụng các ghi đè tùy chọn từ `options.components`.
+2. **Biểu tượng (`initCmsIcons`)** — Đăng ký các biểu tượng logic mặc định vào `CmsIcon`, sau đó áp dụng `options.icons`.
+3. **Bản dịch (`initCmsTranslate`)** — Đăng ký bộ nạp bản dịch lười cho 16 ngôn ngữ cùng từ điển tiếng Anh đồng bộ mặc định, sau đó áp dụng `options.translateFiles` và `options.translateLocations`.
+4. **Đường dẫn API (`initCmsApiPath`)** — Áp dụng các ghi đè `options.apiBasePath` và `options.apiPathList` vào `CmsApiPath`.
+5. **Cấu hình toàn cục (`initCmsGlobal`)** — Lưu các giá trị đã hợp nhất từ `CMS_GLOBAL_DEFAULTS` và `options.global` vào `GlobalServer`.
+
+## Các kiểu dữ liệu
+
+### `CmsInitOptions`
+
+- `apiBasePath?: string` — Ghi đè tiền tố đường dẫn cơ sở cho CMS API.
+- `apiPathList?: Readonly<CmsApiPathList>` — Ghi đè ánh xạ mã endpoint sang URL cho `CmsApiPath`.
+- `components?: ComponentStorageList` — Các component UI tùy chỉnh được đăng ký sau `cmsComponentList`.
+- `icons?: Readonly<CmsIconList>` — Ghi đè biểu tượng logic tùy chỉnh áp dụng cho `CmsIcon`.
+- `translateFiles?: TranslateDataFile` — Bộ nạp tệp dịch lười bổ sung được đăng ký sau `translateList`.
+- `translateLocations?: Record<string, Record<string, string>>` — Từ điển dịch đồng bộ bổ sung theo ngôn ngữ.
+- `global?: CmsGlobalOptions` — Cấu hình toàn cục cấp tiến trình lưu trong `GlobalServer` (khóa theo `CmsGlobalKey`).

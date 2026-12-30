@@ -4,7 +4,7 @@ import { CmsUserItem } from '../CmsUserItem'
 import {
   type CmsUser,
   CmsUserStatus
-} from '../../types/cmsUserTypes'
+} from '../../types/user/cmsUserTypes'
 
 const sampleUser: CmsUser = {
   id: 1,

@@ -83,6 +83,9 @@ const rawTypes: readonly ChartSeriesType[] = [
 ]
 const visibilityAxes: readonly ChartVisibilityAxis[] = ['all', 'x', 'y', 'none']
 const visibilityModes: readonly ChartVisibilityMode[] = ['all', 'edge', 'start', 'end', 'none']
+const chartSizes = ['sm', 'md', 'lg'] as const
+type ChartSizePreset = (typeof chartSizes)[number]
+const autoFrameHeights: readonly number[] = [160, 280, 400]
 const lineStyles: readonly ChartLineStyle[] = ['solid', 'dashed', 'dotted']
 const areaStyles: readonly ChartAreaStyle[] = ['gradient', 'soft', 'tinted', 'filled', 'none']
 const lineCurves: readonly ChartLineCurve[] = ['smooth', 'linear', 'step', 'stepBefore', 'stepAfter']
@@ -110,6 +113,9 @@ const exposeResult = ref<string>('No expose call yet')
 const datasetPreset = ref<DatasetPreset>('mixed')
 const rawType = ref<ChartSeriesType>('line')
 const direction = ref<ChartAxisDirection>('x')
+const size = ref<ChartSizePreset>('md')
+const auto = ref<boolean>(false)
+const autoFrameHeight = ref<number>(360)
 const compact = ref<boolean>(false)
 const disabled = ref<boolean>(false)
 const clientOnly = ref<boolean>(false)
@@ -550,6 +556,9 @@ const onResetAll = (): void => {
   datasetPreset.value = 'mixed'
   rawType.value = 'line'
   direction.value = 'x'
+  size.value = 'md'
+  auto.value = false
+  autoFrameHeight.value = 360
   compact.value = false
   disabled.value = false
   clientOnly.value = false
@@ -613,6 +622,8 @@ const activeSummary = computed(() => ({
   preset: datasetPreset.value,
   type: datasetPreset.value === 'raw' ? rawType.value : 'per-series',
   direction: direction.value,
+  size: size.value,
+  auto: auto.value,
   compact: compact.value,
   disabled: disabled.value,
   clientOnly: clientOnly.value,
@@ -672,6 +683,52 @@ function nextValue<T>(list: readonly T[], current: T): T {
   </D1Group>
 
   <D1Group label="Interactive Property Mixer (Combine All Properties)">
+    <DemoBox>
+      <div
+        :class="{ 'demo-chart-playground__autoFrame': auto }"
+        :style="auto ? { height: `${autoFrameHeight}px` } : undefined"
+      >
+        <D1Chart
+          ref="chartRef"
+          data-testid="demo-chart-mixer"
+          aria-label="Interactive property mixer chart"
+          :type="rawType"
+          :data="mixerData"
+          :series-attrs="mixerSeriesAttrs"
+          :direction="direction"
+          :size="size"
+          :auto="auto"
+          :compact="compact"
+          :disabled="disabled"
+          :client-only="clientOnly"
+          :stacked-x="stackedX"
+          :stacked-y="stackedY"
+          :axis-visibility="axisVisibility"
+          :grid-visibility="gridVisibility"
+          :grid-line-style="gridLineStyle"
+          :show-baseline="showBaseline"
+          :show-legend="showLegend"
+          :show-tooltip="showTooltip"
+          :group-tooltip="groupTooltip"
+          :grid-lines="mixerGridLines"
+          :point-visibility="pointVisibility"
+          :label-visibility="labelVisibility"
+          :tick-count-x="useCustomGridLines ? 0 : tickCountX"
+          :tick-count-y="tickCountY"
+          :tick-rounding="tickRounding"
+          :padding-x="paddingX"
+          :padding-y="paddingY"
+          :padding-top="paddingTop"
+          :dense-threshold="denseThreshold"
+          :label-collision-gap="labelCollisionGap"
+          :max-points="maxPoints"
+          @focus-change="onFocusChange"
+          @legend-select="onLegendSelect"
+          @select="onPointSelect"
+        />
+      </div>
+    </DemoBox>
+
     <DemoBox class="demo-chart-playground__controls">
       <div class="d1-font--labelSmall demo-chart-playground__row-title">Dataset &amp; Series Mode</div>
       <DemoFlex>
@@ -711,6 +768,31 @@ function nextValue<T>(list: readonly T[], current: T): T {
           :outline="direction !== 'y'"
           :label="`direction: ${direction}`"
           @click="direction = direction === 'x' ? 'y' : 'x'"
+        />
+        <D1Button
+          data-testid="demo-mixer-size"
+          size="xs"
+          :disabled="auto"
+          :primary="!auto && size !== 'md'"
+          :outline="auto || size === 'md'"
+          :label="`size: ${size}`"
+          @click="size = nextValue(chartSizes, size)"
+        />
+        <D1Button
+          data-testid="demo-mixer-auto"
+          size="xs"
+          :primary="auto"
+          :outline="!auto"
+          :label="`auto: ${auto ? 'ON' : 'OFF'}`"
+          @click="auto = !auto"
+        />
+        <D1Button
+          v-if="auto"
+          data-testid="demo-mixer-auto-height"
+          size="xs"
+          secondary
+          :label="`parent height: ${autoFrameHeight}px`"
+          @click="autoFrameHeight = nextValue(autoFrameHeights, autoFrameHeight)"
         />
         <D1Button
           data-testid="demo-mixer-compact"
@@ -1122,45 +1204,6 @@ function nextValue<T>(list: readonly T[], current: T): T {
       </DemoFlex>
     </DemoBox>
 
-    <DemoBox>
-      <D1Chart
-        ref="chartRef"
-        data-testid="demo-chart-mixer"
-        aria-label="Interactive property mixer chart"
-        :type="rawType"
-        :data="mixerData"
-        :series-attrs="mixerSeriesAttrs"
-        :direction="direction"
-        :compact="compact"
-        :disabled="disabled"
-        :client-only="clientOnly"
-        :stacked-x="stackedX"
-        :stacked-y="stackedY"
-        :axis-visibility="axisVisibility"
-        :grid-visibility="gridVisibility"
-        :grid-line-style="gridLineStyle"
-        :show-baseline="showBaseline"
-        :show-legend="showLegend"
-        :show-tooltip="showTooltip"
-        :group-tooltip="groupTooltip"
-        :grid-lines="mixerGridLines"
-        :point-visibility="pointVisibility"
-        :label-visibility="labelVisibility"
-        :tick-count-x="useCustomGridLines ? 0 : tickCountX"
-        :tick-count-y="tickCountY"
-        :tick-rounding="tickRounding"
-        :padding-x="paddingX"
-        :padding-y="paddingY"
-        :padding-top="paddingTop"
-        :dense-threshold="denseThreshold"
-        :label-collision-gap="labelCollisionGap"
-        :max-points="maxPoints"
-        @focus-change="onFocusChange"
-        @legend-select="onLegendSelect"
-        @select="onPointSelect"
-      />
-    </DemoBox>
-
     <DemoValue data-testid="demo-mixer-state" label="Active Props" :value="activeSummary"/>
     <DemoValue data-testid="demo-mixer-event" label="Last Event" :value="`${eventName || 'none'} (#${eventCount}) => ${eventPayload}`"/>
     <DemoValue data-testid="demo-mixer-expose" label="Expose Result" :value="exposeResult"/>
@@ -1185,6 +1228,15 @@ function nextValue<T>(list: readonly T[], current: T): T {
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
     @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
+  }
+
+  &__autoFrame {
+    position: relative;
+    width: 100%;
+    border-radius: ui.v('?sys.rounded.md');
+    border-style: dashed;
+    border-width: ui.v('?sys.spacing.outline');
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
   }
 }
 </style>

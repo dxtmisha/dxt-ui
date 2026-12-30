@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Translate } from '@dxtmisha/functional'
 
 import { CmsRoleItem } from '../CmsRoleItem'
-import type { CmsRole } from '../../types/cmsRoleTypes'
+import type { CmsRole } from '../../types/user/cmsRoleTypes'
 
 const sampleRole: CmsRole = {
   id: 1,

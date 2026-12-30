@@ -16,7 +16,7 @@ Practical guide for configuring file providers, key-value storage with TTL/group
 `CmsFile` delegates `add`, `get`, and `remove` to listeners registered via `CmsFile.init()` (when unconfigured, operations are safe no-ops returning `undefined` / `false`):
 
 ```typescript
-import { CmsFile, CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+import { CmsFile, CmsFileLocal, initCmsApi } from '@dxtmisha/cms-api'
 
 // 1. Initialize once at startup (e.g., local disk, S3, Cloudflare R2, or GCS)
 const localFiles = new CmsFileLocal({
@@ -24,9 +24,9 @@ const localFiles = new CmsFileLocal({
   publicUrl: '/uploads'
 })
 
-// Pass pre-bound handlers directly, or pass localFiles.toInitOptions() to initCms()
+// Pass pre-bound handlers directly, or pass localFiles.toInitOptions() to initCmsApi()
 CmsFile.init(localFiles.add, localFiles.remove, localFiles.get)
-// Or: await initCms({ file: localFiles.toInitOptions() })
+// Or: await initCmsApi({ file: localFiles.toInitOptions() })
 
 // 2. Use CmsFile in domain code with logical groups
 // Supports File, Blob, ArrayBuffer, ArrayBufferView, string/data URL, or descriptor object
@@ -50,7 +50,7 @@ import { CmsStorage, CmsStorageLocal } from '@dxtmisha/cms-api'
 const kvAdapter = new CmsStorageLocal({ directory: './.cms-storage' })
 
 CmsStorage.init(kvAdapter.get, kvAdapter.set, kvAdapter.remove, kvAdapter.clear)
-// Or: await initCms({ storage: kvAdapter.toInitOptions() })
+// Or: await initCmsApi({ storage: kvAdapter.toInitOptions() })
 
 // 2. Store, read, expire, and clear entries under a logical group namespace
 await CmsStorage.set('user:42', { attempts: 1 }, 60_000, 'auth:rate-limit')

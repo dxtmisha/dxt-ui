@@ -64,9 +64,9 @@ export abstract class CmsFileAbstract extends CmsProviderAbstract implements Cms
   protected fileSequence: number = 0
 
   /**
-   * Initializes the base file storage provider and binds public handlers so they can be passed directly to `CmsFile.init()` or `initCms({ file })`.
+   * Initializes the base file storage provider and binds public handlers so they can be passed directly to `CmsFile.init()` or `initCmsApi({ file })`.
    *
-   * Инициализирует базовый провайдер файлового хранилища и привязывает публичные методы для прямой передачи в `CmsFile.init()` или `initCms({ file })`.
+   * Инициализирует базовый провайдер файлового хранилища и привязывает публичные методы для прямой передачи в `CmsFile.init()` или `initCmsApi({ file })`.
    * @param options Base file storage configuration / Базовая конфигурация файлового хранилища
    */
   constructor(options: CmsFileBaseOptions = {}) {
@@ -184,9 +184,9 @@ export abstract class CmsFileAbstract extends CmsProviderAbstract implements Cms
   }
 
   /**
-   * Returns bound `CmsFileInitOptions` handlers ready for `CmsFile.init()` or `initCms({ file })`.
+   * Returns bound `CmsFileInitOptions` handlers ready for `CmsFile.init()` or `initCmsApi({ file })`.
    *
-   * Возвращает привязанные обработчики `CmsFileInitOptions` для передачи в `CmsFile.init()` или `initCms({ file })`.
+   * Возвращает привязанные обработчики `CmsFileInitOptions` для передачи в `CmsFile.init()` или `initCmsApi({ file })`.
    * @returns Bound file handler callbacks / Объект с привязанными обработчиками файлового хранилища
    */
   toInitOptions(): Required<CmsFileInitOptions> {

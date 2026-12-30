@@ -13048,6 +13048,11 @@
         name: 'd1-input',
         type: 'component',
       ),
+      'inputAddress':(
+        index: 'inputAddress',
+        name: 'd1-inputAddress',
+        type: 'component',
+      ),
       'inputCode':(
         index: 'inputCode',
         name: 'd1-inputCode',
@@ -13098,6 +13103,11 @@
         name: 'd1-inputPhoneDialCode',
         type: 'component',
       ),
+      'inputPlace':(
+        index: 'inputPlace',
+        name: 'd1-inputPlace',
+        type: 'component',
+      ),
       'inputSearch':(
         index: 'inputSearch',
         name: 'd1-inputSearch',
@@ -13136,6 +13146,51 @@
       'listMenu':(
         index: 'listMenu',
         name: 'd1-listMenu',
+        type: 'component',
+      ),
+      'map':(
+        index: 'map',
+        name: 'd1-map',
+        type: 'component',
+      ),
+      'mapControlGeolocation':(
+        index: 'mapControlGeolocation',
+        name: 'd1-mapControlGeolocation',
+        type: 'component',
+      ),
+      'mapControlMapType':(
+        index: 'mapControlMapType',
+        name: 'd1-mapControlMapType',
+        type: 'component',
+      ),
+      'mapControlScale':(
+        index: 'mapControlScale',
+        name: 'd1-mapControlScale',
+        type: 'component',
+      ),
+      'mapControlSearch':(
+        index: 'mapControlSearch',
+        name: 'd1-mapControlSearch',
+        type: 'component',
+      ),
+      'mapControlZoom':(
+        index: 'mapControlZoom',
+        name: 'd1-mapControlZoom',
+        type: 'component',
+      ),
+      'mapControls':(
+        index: 'mapControls',
+        name: 'd1-mapControls',
+        type: 'component',
+      ),
+      'mapMarker':(
+        index: 'mapMarker',
+        name: 'd1-mapMarker',
+        type: 'component',
+      ),
+      'mapOverlay':(
+        index: 'mapOverlay',
+        name: 'd1-mapOverlay',
         type: 'component',
       ),
       'mask':(
@@ -14371,6 +14426,11 @@
         name: 'd-input',
         type: 'component',
       ),
+      'inputAddress':(
+        index: 'inputAddress',
+        name: 'd-inputAddress',
+        type: 'component',
+      ),
       'inputCode':(
         index: 'inputCode',
         name: 'd-inputCode',
@@ -14421,6 +14481,11 @@
         name: 'd-inputPhoneDialCode',
         type: 'component',
       ),
+      'inputPlace':(
+        index: 'inputPlace',
+        name: 'd-inputPlace',
+        type: 'component',
+      ),
       'inputSearch':(
         index: 'inputSearch',
         name: 'd-inputSearch',
@@ -14459,6 +14524,51 @@
       'listMenu':(
         index: 'listMenu',
         name: 'd-listMenu',
+        type: 'component',
+      ),
+      'map':(
+        index: 'map',
+        name: 'd-map',
+        type: 'component',
+      ),
+      'mapControlGeolocation':(
+        index: 'mapControlGeolocation',
+        name: 'd-mapControlGeolocation',
+        type: 'component',
+      ),
+      'mapControlMapType':(
+        index: 'mapControlMapType',
+        name: 'd-mapControlMapType',
+        type: 'component',
+      ),
+      'mapControlScale':(
+        index: 'mapControlScale',
+        name: 'd-mapControlScale',
+        type: 'component',
+      ),
+      'mapControlSearch':(
+        index: 'mapControlSearch',
+        name: 'd-mapControlSearch',
+        type: 'component',
+      ),
+      'mapControlZoom':(
+        index: 'mapControlZoom',
+        name: 'd-mapControlZoom',
+        type: 'component',
+      ),
+      'mapControls':(
+        index: 'mapControls',
+        name: 'd-mapControls',
+        type: 'component',
+      ),
+      'mapMarker':(
+        index: 'mapMarker',
+        name: 'd-mapMarker',
+        type: 'component',
+      ),
+      'mapOverlay':(
+        index: 'mapOverlay',
+        name: 'd-mapOverlay',
         type: 'component',
       ),
       'mask':(

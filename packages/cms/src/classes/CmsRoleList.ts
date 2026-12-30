@@ -1,8 +1,8 @@
 import { CmsCodeListAbstract } from './CmsCodeListAbstract'
 import { CmsPermissionList } from './CmsPermissionList'
 import { CmsRoleItem } from './CmsRoleItem'
-import type { CmsPermission } from '../types/cmsPermissionTypes'
-import type { CmsRole } from '../types/cmsRoleTypes'
+import type { CmsPermission } from '../types/user/cmsPermissionTypes'
+import type { CmsRole } from '../types/user/cmsRoleTypes'
 
 /**
  * Frontend list wrapper for working with a collection of CMS role (`rolesData`) records.

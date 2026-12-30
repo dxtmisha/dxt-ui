@@ -7,6 +7,7 @@ import { seedCmsRoles } from '../seedCmsRoles'
 import {
   type CmsDbExecutor,
   type CmsRole,
+  type CmsRoleSeed,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
 
@@ -36,7 +37,10 @@ describe('seedCmsRoles', () => {
   })
 
   it('accepts CmsDbExecutor and returns Promise<CmsRole[]>', () => {
-    expectTypeOf<Parameters<typeof seedCmsRoles>>().toEqualTypeOf<[database: CmsDbExecutor]>()
+    expectTypeOf<Parameters<typeof seedCmsRoles>>().toEqualTypeOf<[
+      database: CmsDbExecutor,
+      customRoles?: readonly CmsRoleSeed[]
+    ]>()
     expectTypeOf<ReturnType<typeof seedCmsRoles>>().toEqualTypeOf<Promise<CmsRole[]>>()
   })
 

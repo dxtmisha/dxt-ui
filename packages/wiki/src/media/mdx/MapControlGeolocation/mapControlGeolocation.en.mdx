@@ -1,0 +1,25 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `MapControlGeolocation` component renders an accessible locate-me button that detects the user's current position, optionally reverse-geocodes it into a structured place, and smoothly moves the parent `Map` camera.
+
+**Key features:**
+
+- **Automatic Loading & Disabled Handling:** Displays loading state during lookup and guards against duplicate concurrent requests
+- **Context & Standalone Support:** Connects to parent `Map` via `MapContext` (`flyTo`, `zoom`, `resolvePlace`) or works standalone with an explicit `geolocation` service
+- **Error Reporting:** Emits `error` with structured `MapErrorEvent` details if permission is denied or lookup fails
+
+**Common use cases:**
+
+- "My location" button inside custom map toolbars
+- Standalone location detector paired with address or store finder widgets
+
+<Source
+    code={`
+<template>
+  <MapControlGeolocation :fly-to="true" :zoom="15" resolve-place @locate="onLocate" />
+</template>
+    `}
+    language="html"
+/>
+
+> MapControlGeolocation delivers one-click geolocation with loading feedback, optional reverse geocoding, and automatic Map camera centering.

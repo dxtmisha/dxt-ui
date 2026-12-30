@@ -1,27 +1,26 @@
 import { PlaceAbstract } from '../abstract/PlaceAbstract'
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import type { MapBounds, MapCoordinates } from '../../types/mapsTypes'
 import type { YandexGeoObject } from '../../types/yandexMapsTypes'
 
 /** Parses a space-separated `"longitude latitude"` pair / Парсит строку координат Yandex */
-function parseYandexPoint(raw?: string): MapCoordinates | undefined {
-  if (!raw) {
+function parseYandexPoint(rawPoint?: string): MapCoordinates | undefined {
+  if (!rawPoint) {
     return undefined
   }
 
-  const parts = raw.trim().split(/\s+/)
+  const parts = rawPoint.trim().split(/\s+/)
 
   if (parts.length < 2) {
     return undefined
   }
 
-  const longitude = Number(parts[0])
-  const latitude = Number(parts[1])
-
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-    return undefined
+  const coordinates: MapCoordinates = {
+    latitude: Number(parts[1]),
+    longitude: Number(parts[0])
   }
 
-  return { latitude, longitude }
+  return isValidCoordinates(coordinates) ? coordinates : undefined
 }
 
 /**
@@ -70,8 +69,8 @@ export class YandexPlace extends PlaceAbstract<YandexGeoObject> {
 
   /** Reads formatted address / Читает полный адрес */
   protected readFormattedAddress(): string {
-    const meta = this.item?.metaDataProperty?.GeocoderMetaData
-    return meta?.Address?.formatted ?? meta?.text ?? this.item?.name ?? ''
+    const metadata = this.item?.metaDataProperty?.GeocoderMetaData
+    return metadata?.Address?.formatted || metadata?.text || this.item?.name || ''
   }
 
   /** Reads house number / Читает номер дома */
@@ -81,12 +80,12 @@ export class YandexPlace extends PlaceAbstract<YandexGeoObject> {
 
   /** Reads identifier or URI / Читает идентификатор */
   protected readId(): string {
-    return this.item?.uri ?? this.item?.metaDataProperty?.GeocoderMetaData?.id ?? ''
+    return this.item?.uri || this.item?.metaDataProperty?.GeocoderMetaData?.id || ''
   }
 
   /** Reads display name / Читает отображаемое название */
   protected readName(): string {
-    return this.item?.name ?? this.readFormattedAddress()
+    return this.item?.name || this.readFormattedAddress()
   }
 
   /** Reads postal code / Читает почтовый индекс */
@@ -110,9 +109,28 @@ export class YandexPlace extends PlaceAbstract<YandexGeoObject> {
     return kind ? [kind] : []
   }
 
-  /** Finds an address component by kind / Находит компонент адреса по типу */
+  /**
+   * Finds the most specific address component of the given kind.
+   * Yandex Geocoder orders components from broadest to most specific (e.g. federal district before oblast).
+   *
+   * Находит наиболее точный компонент адреса указанного типа.
+   * Яндекс Геокодер располагает компоненты от общего к частному (например, федеральный округ перед областью).
+   */
   private findComponent(kind: string): string {
     const components = this.item?.metaDataProperty?.GeocoderMetaData?.Address?.Components
-    return components?.find(component => component.kind === kind)?.name ?? ''
+
+    if (!components) {
+      return ''
+    }
+
+    for (let index = components.length - 1; index >= 0; index--) {
+      const component = components[index]
+
+      if (component.kind === kind && component.name) {
+        return component.name
+      }
+    }
+
+    return ''
   }
 }

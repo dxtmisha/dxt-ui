@@ -5,7 +5,7 @@ import {
   type ApiResponseEmulatorResponses
 } from '@dxtmisha/functional-basic'
 
-import type { CmsRole } from '../../../../../../cms/src/types/cmsRoleTypes'
+import type { CmsRole } from '../../../../../../cms/src/types/user/cmsRoleTypes'
 import {
   CMS_EMULATOR_UPDATED_AT,
   CMS_PERMISSIONS,

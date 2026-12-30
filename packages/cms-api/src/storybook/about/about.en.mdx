@@ -20,7 +20,7 @@ Building a CMS backend requires consistent database access, secure session manag
 
 **Database & Query Layer (PostgreSQL + Drizzle ORM)**
 - `CmsDbInstance`, `CmsDbQuery`, `CmsDbRelation`, and `useCmsDb` for managing database connections, typed queries, joins, pagination, search, sorting, and system-status filtering.
-- `initCms` and `seedCms*` utilities for initializing tables and seeding default created origins, permissions, roles, and administrator users.
+- `initCmsApi` and `seedCms*` utilities for initializing tables and seeding default created origins, permissions, roles, and administrator users.
 
 **Authentication & Sessions**
 - `CmsAuth`, `CmsAuthSession`, `CmsAuthCredentials`, `CmsAuthCookie`, `CmsAuthToken`, and `CmsAuthRateLimiter` for password verification, brute-force rate limiting, opaque 256-bit session tokens (stored as SHA-256 hashes), sliding expiration, and `HttpOnly` cookie management via `CookieStorage`.

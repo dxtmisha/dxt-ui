@@ -151,7 +151,7 @@ await CmsStorage.clear()
 - `(group?: string) => Promise<void> | void` — Custom callback signature for clearing all or group-scoped entries.
 
 ### `CmsStorageInitOptions`
-- `get?: CmsStorageGetListener` — Custom key read handler for `initCms()`.
-- `set?: CmsStorageSetListener` — Custom key write handler for `initCms()`.
-- `remove?: CmsStorageRemoveListener` — Custom key remove handler for `initCms()`.
-- `clear?: CmsStorageClearListener` — Custom clear handler for `initCms()`.
+- `get?: CmsStorageGetListener` — Custom key read handler for `initCmsApi()`.
+- `set?: CmsStorageSetListener` — Custom key write handler for `initCmsApi()`.
+- `remove?: CmsStorageRemoveListener` — Custom key remove handler for `initCmsApi()`.
+- `clear?: CmsStorageClearListener` — Custom clear handler for `initCmsApi()`.

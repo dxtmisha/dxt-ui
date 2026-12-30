@@ -59,6 +59,22 @@ const resolved = /*#__PURE__*/ storage.get('button', { class: 'btn-primary' })
 const item = /*#__PURE__*/ storage.get('button', { disabled: true })
 ```
 
+#### `getComponent`
+
+`getComponent< C extends Component = Component >( name: string ): C | undefined`
+
+Возвращает только разрешённый Vue компонент, зарегистрированный под указанным именем.
+
+**Параметры:**
+
+- `name: string` — Название компонента.
+
+**Возвращает:** `C | undefined` — Разрешённый Vue компонент или `undefined`, если не найден.
+
+```typescript
+const component = /*#__PURE__*/ storage.getComponent('button')
+```
+
 #### `has`
 
 `has(name: string): boolean`
@@ -79,20 +95,21 @@ const exists = /*#__PURE__*/ storage.has('button')
 
 #### `add`
 
-`add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: C, props?: P ): this`
+`add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: ComponentStorageComponent<C>, props?: P ): this`
 
-Регистрирует Vue компонент с необязательными свойствами по умолчанию в хранилище.
+Регистрирует Vue компонент или функцию ленивого получения с необязательными свойствами по умолчанию в хранилище.
 
 **Параметры:**
 
 - `name: string` — Название компонента.
-- `component: C` — Vue компонент.
+- `component: ComponentStorageComponent<C>` — Vue компонент или функция ленивого получения `() => C | undefined`.
 - `props?: P` — Свойства по умолчанию для компонента.
 
 **Возвращает:** `this` — Текущий экземпляр.
 
 ```typescript
 storage.add('button', MyButton, { type: 'button' })
+storage.add('button-outline', () => storage.getComponent('button'), { outline: true })
 ```
 
 #### `addList`

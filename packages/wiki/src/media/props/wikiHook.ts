@@ -10,6 +10,17 @@ import {
  * Объект wikiHook содержит общие hook-свойства для всех компонентов
  */
 export const wikiHook: StorybookArgsToList = {
+  'onUpdate:center': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:center with the new map center coordinates',
+        ru: 'Обработчик события update:center, вызывается с новыми координатами центра карты'
+      }
+    },
+    hide: true
+  },
   'onUpdate:compact': {
     type: StorybookControl.object,
     options: {
@@ -17,6 +28,17 @@ export const wikiHook: StorybookArgsToList = {
       description: {
         en: 'Event handler called on update:compact with the new boolean state',
         ru: 'Обработчик события update:compact, вызывается с новым булевым состоянием'
+      }
+    },
+    hide: true
+  },
+  'onUpdate:coordinates': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:coordinates with the updated geographic coordinates',
+        ru: 'Обработчик события update:coordinates, вызывается с обновлёнными географическими координатами'
       }
     },
     hide: true
@@ -76,6 +98,17 @@ export const wikiHook: StorybookArgsToList = {
     },
     hide: true
   },
+  'onUpdate:mapType': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:mapType with the active map layer type',
+        ru: 'Обработчик события update:mapType, вызывается с активным типом слоя карты'
+      }
+    },
+    hide: true
+  },
   'onUpdate:menu': {
     type: StorybookControl.object,
     options: {
@@ -87,6 +120,17 @@ export const wikiHook: StorybookArgsToList = {
     },
     hide: true
   },
+  'onUpdate:modelCenter': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:modelCenter with the new map center coordinates',
+        ru: 'Обработчик события update:modelCenter, вызывается с новыми координатами центра карты'
+      }
+    },
+    hide: true
+  },
   'onUpdate:modelCompact': {
     type: StorybookControl.object,
     options: {
@@ -94,6 +138,17 @@ export const wikiHook: StorybookArgsToList = {
       description: {
         en: 'Event handler called on update:modelCompact with the new boolean state',
         ru: 'Обработчик события update:modelCompact, вызывается с новым булевым состоянием'
+      }
+    },
+    hide: true
+  },
+  'onUpdate:modelCoordinates': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:modelCoordinates with the updated geographic coordinates',
+        ru: 'Обработчик события update:modelCoordinates, вызывается с обновлёнными географическими координатами'
       }
     },
     hide: true
@@ -142,6 +197,17 @@ export const wikiHook: StorybookArgsToList = {
     },
     hide: true
   },
+  'onUpdate:modelMapType': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:modelMapType with the active map layer type',
+        ru: 'Обработчик события update:modelMapType, вызывается с активным типом слоя карты'
+      }
+    },
+    hide: true
+  },
   'onUpdate:modelMenu': {
     type: StorybookControl.object,
     options: {
@@ -160,6 +226,17 @@ export const wikiHook: StorybookArgsToList = {
       description: {
         en: 'Event handler called on update:modelOpen with the new boolean value',
         ru: 'Обработчик события update:modelOpen, вызывается с новым булевым значением'
+      }
+    },
+    hide: true
+  },
+  'onUpdate:modelPlace': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:modelPlace with the selected MapPlaceData object',
+        ru: 'Обработчик события update:modelPlace, вызывается с выбранным объектом MapPlaceData'
       }
     },
     hide: true
@@ -197,6 +274,17 @@ export const wikiHook: StorybookArgsToList = {
     },
     hide: true
   },
+  'onUpdate:modelZoom': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:modelZoom with the new zoom level',
+        ru: 'Обработчик события update:modelZoom, вызывается с новым уровнем масштабирования'
+      }
+    },
+    hide: true
+  },
   'onUpdate:open': {
     type: StorybookControl.object,
     options: {
@@ -204,6 +292,17 @@ export const wikiHook: StorybookArgsToList = {
       description: {
         en: 'Event handler called on update:open with the new boolean value',
         ru: 'Обработчик события update:open, вызывается с новым булевым значением'
+      }
+    },
+    hide: true
+  },
+  'onUpdate:place': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:place with the selected MapPlaceData object',
+        ru: 'Обработчик события update:place, вызывается с выбранным объектом MapPlaceData'
       }
     },
     hide: true
@@ -248,6 +347,17 @@ export const wikiHook: StorybookArgsToList = {
       description: {
         en: 'Event handler called on update:value with the new value',
         ru: 'Обработчик события update:value, вызывается с новым значением'
+      }
+    },
+    hide: true
+  },
+  'onUpdate:zoom': {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.hook,
+      description: {
+        en: 'Event handler called on update:zoom with the new zoom level',
+        ru: 'Обработчик события update:zoom, вызывается с новым уровнем масштабирования'
       }
     },
     hide: true

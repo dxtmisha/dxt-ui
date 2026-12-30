@@ -1,0 +1,65 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as Map from './D1Map.stories'
+import {MapWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={Map}/>
+<StorybookMain
+    name={MapWikiStorybook.getName()}
+    description={MapWikiStorybook.getDescription()}
+    story={Map.Map}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'Map'} type={'map'}/>
+
+<StorybookDescriptions componentName={'Map'} type={'declarativeControls'}/>
+<Canvas of={Map.MapDeclarativeControls}/>
+
+<StorybookDescriptions componentName={'Map'} type={'modularComposition'}/>
+<Canvas of={Map.MapModularComposition}/>
+
+<StorybookDescriptions componentName={'Map'} type={'aspectRatio'}/>
+<Canvas of={Map.MapAspectRatio}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'Map'} type={'event.ready'}/>
+<StorybookDescriptions componentName={'Map'} type={'event.click'}/>
+<StorybookDescriptions componentName={'Map'} type={'event.moveEnd'}/>
+<StorybookDescriptions componentName={'Map'} type={'event.zoomChange'}/>
+<StorybookDescriptions componentName={'Map'} type={'event.mapTypeChange'}/>
+<StorybookDescriptions componentName={'Map'} type={'event.markerClick'}/>
+<StorybookDescriptions componentName={'Map'} type={'event.markerDragEnd'}/>
+<StorybookDescriptions componentName={'Map'} type={'event.locate'}/>
+<StorybookDescriptions componentName={'Map'} type={'event.fullscreenChange'}/>
+<StorybookDescriptions componentName={'Map'} type={'event.error'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'Map'} type={'expose'}/>
+<Canvas of={Map.MapExposeApi}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Map'} type={'slots'}/>
+<Canvas of={Map.MapSlots}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

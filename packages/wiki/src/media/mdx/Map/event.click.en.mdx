@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `click`
+
+Fired when the user clicks on the map canvas.
+
+**Parameters:**
+
+- `event: MapClickEvent` — clicked geographic coordinates (`{ coordinates, originalEvent? }`).
+
+<Source code={`<Map :center="center" @click="onMapClick" />`} language="html"/>

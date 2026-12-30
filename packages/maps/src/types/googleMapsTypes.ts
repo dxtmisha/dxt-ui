@@ -2,7 +2,13 @@
 
 import type { MapLoaderOptions, MapViewOptions } from './mapsTypes'
 
-/** Loader options for Google Maps / Параметры загрузчика Google Maps */
+/**
+ * Loader options for Google Maps.
+ * Note: inherited `scriptUrl`, `styleUrl`, `timeout`, and `nonce` options are ignored by `@googlemaps/js-api-loader` v2.
+ *
+ * Параметры загрузчика Google Maps.
+ * Примечание: унаследованные параметры `scriptUrl`, `styleUrl`, `timeout` и `nonce` игнорируются в `@googlemaps/js-api-loader` v2.
+ */
 export interface GoogleMapLoaderOptions extends MapLoaderOptions {
   /** API key from Google Cloud Console / Ключ API из Google Cloud Console */
   readonly apiKey: string

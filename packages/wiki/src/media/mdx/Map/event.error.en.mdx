@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `error`
+
+Fired when map initialization or geolocation fails.
+
+**Parameters:**
+
+- `event: MapErrorEvent` — `{ code, message, cause? }`.
+
+<Source code={`<Map :center="center" @error="onError" />`} language="html"/>

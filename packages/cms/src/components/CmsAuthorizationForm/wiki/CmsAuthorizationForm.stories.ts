@@ -14,7 +14,7 @@ Translate.addSyncByLocation({
 })
 
 const meta = {
-  title: '@dxtmisha/cms/CmsAuthorizationForm - CMS user authorization form',
+  title: '@dxtmisha (components)/cms/CmsAuthorizationForm - CMS user authorization form',
   component: CmsAuthorizationForm,
   // CmsAuthorizationForm declares no external props.
   argTypes: {}

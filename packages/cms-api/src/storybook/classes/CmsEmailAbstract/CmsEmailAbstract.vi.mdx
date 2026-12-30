@@ -12,7 +12,7 @@ Lớp `CmsEmailAbstract` kế thừa `CmsNotificationAbstract` và là **Lớp c
 - **Ngăn chặn chèn header** — từ chối các ký tự `\r`, `\n`, `\0` trong `subject`, `attachment.filename`, `attachment.contentType` và thông tin người gửi.
 - **Kiểm tra nội dung bắt buộc** — yêu cầu `subject` không rỗng và có ít nhất một trong hai trường `text` hoặc `html`.
 - **An toàn kiểu cho tệp đính kèm** — đảm bảo mỗi tệp đính kèm có `filename` an toàn không rỗng và `content` hợp lệ (`string`, `ArrayBufferView` hoặc `ArrayBuffer`).
-- **Đăng ký trực tiếp** — các lớp con kế thừa `send()` và `toInitOptions()`, truyền thẳng vào `CmsEmail.init(provider)` hoặc `initCms({ email: provider })`.
+- **Đăng ký trực tiếp** — các lớp con kế thừa `send()` và `toInitOptions()`, truyền thẳng vào `CmsEmail.init(provider)` hoặc `initCmsApi({ email: provider })`.
 
 ## Khởi tạo
 

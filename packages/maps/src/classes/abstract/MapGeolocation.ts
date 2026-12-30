@@ -6,8 +6,16 @@ import {
 
 import { requestBrowserCoordinates } from '../../functions/requestBrowserCoordinates'
 import type { PlaceAbstract } from './PlaceAbstract'
-import type { PlacesServiceAbstract } from './PlacesServiceAbstract'
-import type { MapCoordinates, MapGeolocationOptions } from '../../types/mapsTypes'
+import type { MapCoordinates, MapGeolocationOptions, PlaceReverseGeocodeOptions } from '../../types/mapsTypes'
+
+/** Minimal places service contract required by `MapGeolocation` / Минимальный контракт сервиса мест для `MapGeolocation` */
+export interface MapGeolocationPlacesService<Place> {
+  /** Finds the place located at the provided coordinates / Возвращает место по координатам */
+  reverseGeocode: (
+    coordinates: MapCoordinates,
+    options?: PlaceReverseGeocodeOptions
+  ) => Promise<Place>
+}
 
 /**
  * Provider-independent browser geolocation helper with caching, in-flight deduplication and position watching.
@@ -32,13 +40,16 @@ export class MapGeolocation<RawPlace, Place extends PlaceAbstract<RawPlace>> {
   /** Active browser watch ID / Идентификатор активной подписки watchPosition */
   private watchId?: number
 
+  /** Revision counter preventing stale async lookups from repopulating cache after reset / Счётчик ревизий */
+  private revision = 0
+
   /**
    * Constructor
    * @param placesService optional places service for reverse geocoding / необязательный сервис мест для обратного геокодирования
    * @param errorCenter error reporting instance / экземпляр центра ошибок
    */
   constructor(
-    protected readonly placesService?: PlacesServiceAbstract<RawPlace, Place>,
+    protected readonly placesService?: MapGeolocationPlacesService<Place>,
     protected readonly errorCenter: ErrorCenterInstance = ErrorCenter.getItem()
   ) {
   }
@@ -64,6 +75,7 @@ export class MapGeolocation<RawPlace, Place extends PlaceAbstract<RawPlace>> {
     }
 
     if (!this.coordinatesPromise || options.force) {
+      const currentRevision = this.revision
       const positionOptions: PositionOptions = {
         enableHighAccuracy: options.enableHighAccuracy,
         timeout: options.timeout,
@@ -71,7 +83,7 @@ export class MapGeolocation<RawPlace, Place extends PlaceAbstract<RawPlace>> {
       }
       const promise = requestBrowserCoordinates(this.errorCenter, positionOptions)
         .then((result) => {
-          if (result !== undefined) {
+          if (result !== undefined && currentRevision === this.revision) {
             this.coordinates = result
           }
 
@@ -107,7 +119,8 @@ export class MapGeolocation<RawPlace, Place extends PlaceAbstract<RawPlace>> {
     }
 
     if (!this.placePromise || options.force) {
-      const promise = this.loadPlace(options)
+      const currentRevision = this.revision
+      const promise = this.loadPlace(options, currentRevision)
         .finally(() => {
           if (this.placePromise === promise) {
             this.placePromise = undefined
@@ -118,6 +131,21 @@ export class MapGeolocation<RawPlace, Place extends PlaceAbstract<RawPlace>> {
     }
 
     return this.placePromise
+  }
+
+  /**
+   * Clears cached coordinates, place data, and stops any active watch subscription.
+   *
+   * Очищает кешированные координаты, данные места и останавливает отслеживание.
+   */
+  reset(): this {
+    this.revision++
+    this.clearWatch()
+    this.coordinates = undefined
+    this.place = undefined
+    this.coordinatesPromise = undefined
+    this.placePromise = undefined
+    return this
   }
 
   /**
@@ -135,23 +163,11 @@ export class MapGeolocation<RawPlace, Place extends PlaceAbstract<RawPlace>> {
   }
 
   /**
-   * Clears cached coordinates and place data.
-   *
-   * Очищает кешированные координаты и данные места.
-   */
-  reset(): this {
-    this.clearWatch()
-    this.coordinates = undefined
-    this.place = undefined
-    this.coordinatesPromise = undefined
-    this.placePromise = undefined
-    return this
-  }
-
-  /**
    * Subscribes to live user position updates via `navigator.geolocation.watchPosition`.
+   * Invalidates cached `place` whenever coordinates change.
    *
    * Подписывается на обновления позиции пользователя через `navigator.geolocation.watchPosition`.
+   * Инвалидирует кешированное место при смене координат.
    * @param listener receives updated coordinates / получает обновлённые координаты
    * @param options geolocation options / параметры геолокации
    * @returns unsubscribe function / функция отписки
@@ -166,36 +182,42 @@ export class MapGeolocation<RawPlace, Place extends PlaceAbstract<RawPlace>> {
       return () => {}
     }
 
-    const watchId = navigator.geolocation.watchPosition(
-      (position) => {
-        const nextCoordinates: MapCoordinates = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude
+    try {
+      const watchId = navigator.geolocation.watchPosition(
+        (position) => {
+          const nextCoordinates: MapCoordinates = {
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude
+          }
+          this.coordinates = nextCoordinates
+          this.place = undefined
+          listener(nextCoordinates)
+        },
+        (error) => {
+          this.errorCenter.on({ group: 'maps', code: 'geolocation', details: error })
+        },
+        {
+          enableHighAccuracy: options.enableHighAccuracy,
+          timeout: options.timeout,
+          maximumAge: options.maximumAge
         }
-        this.coordinates = nextCoordinates
-        listener(nextCoordinates)
-      },
-      (error) => {
-        this.errorCenter.on({ group: 'maps', code: 'geolocation', details: error })
-      },
-      {
-        enableHighAccuracy: options.enableHighAccuracy,
-        timeout: options.timeout,
-        maximumAge: options.maximumAge
-      }
-    )
+      )
 
-    this.watchId = watchId
+      this.watchId = watchId
 
-    return () => {
-      if (this.watchId === watchId) {
-        this.clearWatch()
+      return () => {
+        if (this.watchId === watchId) {
+          this.clearWatch()
+        }
       }
+    } catch (error) {
+      this.errorCenter.on({ group: 'maps', code: 'geolocation', details: error })
+      return () => {}
     }
   }
 
   /** Resolves coordinates and reverse-geocodes them into a place / Получает координаты и выполняет обратное геокодирование */
-  private async loadPlace(options: MapGeolocationOptions): Promise<Place | undefined> {
+  private async loadPlace(options: MapGeolocationOptions, revision: number): Promise<Place | undefined> {
     if (!this.placesService) {
       return undefined
     }
@@ -209,7 +231,10 @@ export class MapGeolocation<RawPlace, Place extends PlaceAbstract<RawPlace>> {
     const place = await this.placesService.reverseGeocode(coordinates)
 
     if (place.hasData()) {
-      this.place = place
+      if (revision === this.revision) {
+        this.place = place
+      }
+
       return place
     }
 

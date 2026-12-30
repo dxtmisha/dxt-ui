@@ -135,6 +135,7 @@ import DemoIconPage from './pages/components/DemoIconPage.vue'
 import DemoImagePage from './pages/components/DemoImagePage.vue'
 import DemoImageCropPage from './pages/components/DemoImageCropPage.vue'
 import DemoInputPage from './pages/components/DemoInputPage.vue'
+import DemoInputAddressPage from './pages/components/DemoInputAddressPage.vue'
 import DemoInputCodePage from './pages/components/DemoInputCodePage.vue'
 import DemoInputCodeItemPage from './pages/components/DemoInputCodeItemPage.vue'
 import DemoInputCountryPage from './pages/components/DemoInputCountryPage.vue'
@@ -146,6 +147,7 @@ import DemoInputImagePage from './pages/components/DemoInputImagePage.vue'
 import DemoInputLanguagePage from './pages/components/DemoInputLanguagePage.vue'
 import DemoInputPhonePage from './pages/components/DemoInputPhonePage.vue'
 import DemoInputPhoneDialCodePage from './pages/components/DemoInputPhoneDialCodePage.vue'
+import DemoInputPlacePage from './pages/components/DemoInputPlacePage.vue'
 import DemoInputSearchPage from './pages/components/DemoInputSearchPage.vue'
 import DemoInputSocialPage from './pages/components/DemoInputSocialPage.vue'
 import DemoLinkPage from './pages/components/DemoLinkPage.vue'
@@ -153,6 +155,14 @@ import DemoListPage from './pages/components/DemoListPage.vue'
 import DemoListGroupPage from './pages/components/DemoListGroupPage.vue'
 import DemoListItemPage from './pages/components/DemoListItemPage.vue'
 import DemoListMenuPage from './pages/components/DemoListMenuPage.vue'
+import DemoMapPage from './pages/components/DemoMapPage.vue'
+import DemoMapControlGeolocationPage from './pages/components/DemoMapControlGeolocationPage.vue'
+import DemoMapControlMapTypePage from './pages/components/DemoMapControlMapTypePage.vue'
+import DemoMapControlsPage from './pages/components/DemoMapControlsPage.vue'
+import DemoMapControlScalePage from './pages/components/DemoMapControlScalePage.vue'
+import DemoMapControlZoomPage from './pages/components/DemoMapControlZoomPage.vue'
+import DemoMapMarkerPage from './pages/components/DemoMapMarkerPage.vue'
+import DemoMapOverlayPage from './pages/components/DemoMapOverlayPage.vue'
 import DemoMaskPage from './pages/components/DemoMaskPage.vue'
 import DemoModalPage from './pages/components/DemoModalPage.vue'
 import DemoMenuPage from './pages/components/DemoMenuPage.vue'
@@ -867,6 +877,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoInputPage
   },
   {
+    path: '/component-input-address',
+    name: 'component-input-address',
+    component: DemoInputAddressPage
+  },
+  {
     path: '/component-input-code',
     name: 'component-input-code',
     component: DemoInputCodePage
@@ -922,6 +937,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoInputPhoneDialCodePage
   },
   {
+    path: '/component-input-place',
+    name: 'component-input-place',
+    component: DemoInputPlacePage
+  },
+  {
     path: '/component-input-search',
     name: 'component-input-search',
     component: DemoInputSearchPage
@@ -955,6 +975,46 @@ export const routes: RouteRecordRaw[] = [
     path: '/component-list-menu',
     name: 'component-list-menu',
     component: DemoListMenuPage
+  },
+  {
+    path: '/component-map',
+    name: 'component-map',
+    component: DemoMapPage
+  },
+  {
+    path: '/component-map-control-geolocation',
+    name: 'component-map-control-geolocation',
+    component: DemoMapControlGeolocationPage
+  },
+  {
+    path: '/component-map-control-map-type',
+    name: 'component-map-control-map-type',
+    component: DemoMapControlMapTypePage
+  },
+  {
+    path: '/component-map-controls',
+    name: 'component-map-controls',
+    component: DemoMapControlsPage
+  },
+  {
+    path: '/component-map-control-scale',
+    name: 'component-map-control-scale',
+    component: DemoMapControlScalePage
+  },
+  {
+    path: '/component-map-control-zoom',
+    name: 'component-map-control-zoom',
+    component: DemoMapControlZoomPage
+  },
+  {
+    path: '/component-map-marker',
+    name: 'component-map-marker',
+    component: DemoMapMarkerPage
+  },
+  {
+    path: '/component-map-overlay',
+    name: 'component-map-overlay',
+    component: DemoMapOverlayPage
   },
   {
     path: '/component-mask',

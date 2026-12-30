@@ -59,6 +59,22 @@ Lấy một component đã đăng ký theo tên và hợp nhất thuộc tính m
 const item = /*#__PURE__*/ storage.get('button', { disabled: true })
 ```
 
+#### `getComponent`
+
+`getComponent< C extends Component = Component >( name: string ): C | undefined`
+
+Chỉ trả về component Vue đã phân giải được đăng ký theo tên chỉ định.
+
+**Tham số:**
+
+- `name: string` — Tên component.
+
+**Trả về:** `C | undefined` — Component Vue đã phân giải hoặc `undefined` nếu không tìm thấy.
+
+```typescript
+const component = /*#__PURE__*/ storage.getComponent('button')
+```
+
 #### `has`
 
 `has(name: string): boolean`
@@ -79,20 +95,21 @@ const exists = /*#__PURE__*/ storage.has('button')
 
 #### `add`
 
-`add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: C, props?: P ): this`
+`add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: ComponentStorageComponent<C>, props?: P ): this`
 
-Đăng ký một component Vue cùng các thuộc tính mặc định tùy chọn vào kho lưu trữ.
+Đăng ký một component Vue hoặc hàm phân giải lười cùng các thuộc tính mặc định tùy chọn vào kho lưu trữ.
 
 **Tham số:**
 
 - `name: string` — Tên component.
-- `component: C` — Component Vue.
+- `component: ComponentStorageComponent<C>` — Component Vue hoặc hàm phân giải lười `() => C | undefined`.
 - `props?: P` — Các thuộc tính mặc định cho component.
 
 **Trả về:** `this` — Thực thể hiện tại.
 
 ```typescript
 storage.add('button', MyButton, { type: 'button' })
+storage.add('button-outline', () => storage.getComponent('button'), { outline: true })
 ```
 
 #### `addList`

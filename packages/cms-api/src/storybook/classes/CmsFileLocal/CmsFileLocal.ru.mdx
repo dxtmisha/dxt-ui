@@ -33,7 +33,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 **Возвращает:** `CmsFileLocal` — настроенный экземпляр локального файлового провайдера.
 
 ```typescript
-import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+import { CmsFileLocal, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileLocal({
   directory: './.cms-files',
@@ -41,7 +41,7 @@ const fileStorage = new CmsFileLocal({
   publicUrl: '/uploads'
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -53,7 +53,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — преобразует ключ файла в URL с `publicUrl` или нормализованный ключ.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — атомарно сохраняет бинарный/медиа-файл на диск и возвращает его ключ.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — удаляет файл с диска, игнорируя `ENOENT` / `ENOTDIR`.
-- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCmsApi({ file })`.
 
 ### Защищённые методы
 

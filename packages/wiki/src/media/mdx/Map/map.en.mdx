@@ -1,0 +1,39 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `Map` component is the modular interactive map orchestrator powered by `@dxtmisha/maps`.
+
+Modeled after the composable `Chart` architecture, `Map` mounts a map provider instance (via `useMapView()` or an explicit `mapView` prop), shares reactive viewport and command state through Vue `provide`/`inject` (`MapContext`), and supports both zero-boilerplate declarative props (`showControls`, `markers`, `polylines`, `polygons`, `circles`) and full slot composition using `MapControls`, `MapControlZoom`, `MapControlGeolocation`, `MapControlMapType`, `MapControlScale`, `MapMarker`, and `MapOverlay`.
+
+**Key features:**
+
+- **Multi-Provider Engine:** Works seamlessly with Google Maps, OpenStreetMap, Mapbox, Yandex, 2GIS, AMap, Baidu, Goong, VietMap, and custom providers via `@dxtmisha/maps`
+- **Custom or Native Controls:** Switch between modular custom UI controls (`controlsMode="custom"`) and provider-native controls (`controlsMode="native"`)
+- **Declarative & Composable Layers:** Render markers, polylines, polygons, and circles via props or via `<MapMarker>` and `<MapOverlay>` child components
+- **Four Corner & State Slots:** Customize `#controls`, `#topStart`, `#topEnd`, `#bottomStart`, `#bottomEnd`, `#overlay`, `#loading`, `#error`, and `#empty`
+- **Two-Way Viewport Sync & Expose API:** Bind `v-model:center`, `v-model:zoom`, and `v-model:mapType`, or call `flyTo()`, `panTo()`, `fitBounds()`, `fitMarkers()`, `locateUser()`, and `toggleFullscreen()`
+
+**Common use cases:**
+
+- Store locators, branch directories, and pickup-point maps
+- Delivery tracking maps with routes, service zones, and draggable pins
+- Real-estate and travel map views with bespoke branded toolbars
+
+<Source
+    code={`
+<template>
+  <Map
+    v-model:center="center"
+    v-model:zoom="zoom"
+    show-zoom
+    show-geolocation
+    show-map-type
+    show-scale
+    show-fullscreen
+    :markers="markers"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> Map unifies multi-provider map rendering with modular custom controls, declarative data layers, two-way viewport models, and accessible state overlays.

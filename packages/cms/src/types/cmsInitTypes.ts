@@ -7,29 +7,33 @@ import type { CmsIconList } from './cmsIconTypes'
 /** GlobalServer keys for `@dxtmisha/cms` configuration / Ключи GlobalServer для конфигурации `@dxtmisha/cms` */
 export enum CmsGlobalKey {
   /** Active design system prefix (default: `'d1'`) / Префикс активной дизайн-системы (по умолчанию: `'d1'`) */
-  design = 'cmsDesign',
+  design = 'cms:design',
+  /** Base URL path where the CMS UI is mounted (default: `'/'`) / Базовый URL-путь, по которому смонтирован интерфейс CMS (по умолчанию: `'/'`) */
+  baseUrl = 'cms:base-url',
   /** Top title text displayed on CMS auth pages (default: `'CMS'`) / Верхний заголовок на страницах авторизации CMS (по умолчанию: `'CMS'`) */
-  title = 'cmsTitle',
+  title = 'cms:title',
   /** Bottom footer text displayed on CMS auth pages / Нижний текст на страницах авторизации CMS */
-  footer = 'cmsFooter',
+  footer = 'cms:footer',
   /** Background image URL for the authorization page / Ссылка на фоновую картинку для страницы авторизации */
-  authorizationBackground = 'cmsAuthorizationBackground',
+  authorizationBackground = 'cms:authorization-background',
   /** Whether password reset is available / Доступно ли восстановление пароля */
-  passwordReset = 'cmsPasswordReset',
+  passwordReset = 'cms:password-reset',
   /** Whether password reset via email is available / Доступно ли восстановление пароля через email */
-  passwordResetEmail = 'cmsPasswordResetEmail',
+  passwordResetEmail = 'cms:password-reset-email',
   /** Whether password reset via SMS is available / Доступно ли восстановление пароля через SMS */
-  passwordResetSms = 'cmsPasswordResetSms',
+  passwordResetSms = 'cms:password-reset-sms',
   /** Whether the theme switcher is displayed / Отображается ли переключатель темы */
-  themeSwitch = 'cmsThemeSwitch',
+  themeSwitch = 'cms:theme-switch',
   /** Explicit CSS class name for dark theme overriding `${design}-dark` / Явное имя CSS-класса тёмной темы вместо `${design}-dark` */
-  themeDarkClass = 'cmsThemeDarkClass'
+  themeDarkClass = 'cms:theme-dark-class'
 }
 
 /** Global configuration values stored in `GlobalServer` / Глобальные значения конфигурации, сохраняемые в `GlobalServer` */
 export interface CmsGlobalOptions {
   /** Active design system prefix (default: `'d1'`) / Префикс активной дизайн-системы (по умолчанию: `'d1'`) */
   [CmsGlobalKey.design]?: string
+  /** Base URL path where the CMS UI is mounted (default: `'/'`) / Базовый URL-путь, по которому смонтирован интерфейс CMS (по умолчанию: `'/'`) */
+  [CmsGlobalKey.baseUrl]?: string
   /** Top title text displayed on CMS auth pages (default: `'CMS'`) / Верхний заголовок на страницах авторизации CMS (по умолчанию: `'CMS'`) */
   [CmsGlobalKey.title]?: string
   /** Bottom footer text displayed on CMS auth pages / Нижний текст на страницах авторизации CMS */

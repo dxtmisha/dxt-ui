@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `moveEnd`
+
+Fired when panning or zooming settles on a new viewport state.
+
+**Parameters:**
+
+- `state: MapViewportState` — `{ center, zoom, bounds? }`.
+
+<Source code={`<Map :center="center" @move-end="onMoveEnd" />`} language="html"/>

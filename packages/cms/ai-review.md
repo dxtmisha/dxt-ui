@@ -1,4 +1,3 @@
-CmsComponentOutlet
 CmsApiPath
 CmsCodeItemAbstract
 CmsCodeListAbstract

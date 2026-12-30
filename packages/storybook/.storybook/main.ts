@@ -45,8 +45,8 @@ const config: StorybookConfig = {
     '../../figma-ref/src/storybook/**/*.stories.@(js|jsx|mjs|ts|tsx)',
 
     // Functional & SSR
-    '../../functional/src/storybook/**/*.mdx',
-    '../../functional/src/storybook/**/*.stories.@(js|jsx|mjs|ts|tsx)',
+    '../../functional/src/**/*.mdx',
+    '../../functional/src/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../../functional-basic/src/storybook/**/*.mdx',
     '../../functional-basic/src/storybook/**/*.stories.@(js|jsx|mjs|ts|tsx)',
     '../../nitro-basic/src/storybook/**/*.mdx',

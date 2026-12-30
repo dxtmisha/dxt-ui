@@ -1,6 +1,9 @@
 /// <reference types="google.maps" />
 
+import { isFunction } from '@dxtmisha/functional-basic'
+
 import { PlaceAbstract } from '../abstract/PlaceAbstract'
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import type { MapBounds, MapCoordinates } from '../../types/mapsTypes'
 
 /**
@@ -13,10 +16,18 @@ export class GooglePlace extends PlaceAbstract<google.maps.places.Place> {
    * Finds the first matching address component following priority order.
    *
    * Находит первый подходящий компонент адреса по порядку приоритета.
+   * @param types candidate Google address component types / искомые типы компонентов адреса Google
+   * @returns matching address component or undefined / найденный компонент адреса или undefined
    */
   protected findComponent(...types: string[]): google.maps.places.AddressComponent | undefined {
+    const components = this.item?.addressComponents
+
+    if (!components?.length) {
+      return undefined
+    }
+
     for (const type of types) {
-      const component = this.item?.addressComponents?.find(item => item.types.includes(type))
+      const component = components.find(item => item.types.includes(type))
 
       if (component) {
         return component
@@ -30,17 +41,24 @@ export class GooglePlace extends PlaceAbstract<google.maps.places.Place> {
   protected readBounds(): MapBounds | undefined {
     const viewport = this.item?.viewport
 
-    if (!viewport) {
+    if (!viewport || (isFunction(viewport.isEmpty) && viewport.isEmpty())) {
       return undefined
     }
 
-    const northeast = viewport.getNorthEast()
-    const southwest = viewport.getSouthWest()
-
-    return {
-      northeast: { latitude: northeast.lat(), longitude: northeast.lng() },
-      southwest: { latitude: southwest.lat(), longitude: southwest.lng() }
+    const viewportNorthEast = viewport.getNorthEast()
+    const viewportSouthWest = viewport.getSouthWest()
+    const northeast: MapCoordinates = {
+      latitude: viewportNorthEast.lat(),
+      longitude: viewportNorthEast.lng()
     }
+    const southwest: MapCoordinates = {
+      latitude: viewportSouthWest.lat(),
+      longitude: viewportSouthWest.lng()
+    }
+
+    return isValidCoordinates(northeast) && isValidCoordinates(southwest)
+      ? { northeast, southwest }
+      : undefined
   }
 
   /** Reads city name / Читает название города */
@@ -52,9 +70,16 @@ export class GooglePlace extends PlaceAbstract<google.maps.places.Place> {
   protected readCoordinates(): MapCoordinates | undefined {
     const location = this.item?.location
 
-    return location
-      ? { latitude: location.lat(), longitude: location.lng() }
-      : undefined
+    if (!location) {
+      return undefined
+    }
+
+    const coordinates: MapCoordinates = {
+      latitude: location.lat(),
+      longitude: location.lng()
+    }
+
+    return isValidCoordinates(coordinates) ? coordinates : undefined
   }
 
   /** Reads country name / Читает название страны */

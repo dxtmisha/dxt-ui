@@ -1,0 +1,44 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as MapControlSearch from './D1MapControlSearch.stories'
+import {MapControlSearchWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={MapControlSearch}/>
+<StorybookMain
+    name={MapControlSearchWikiStorybook.getName()}
+    description={MapControlSearchWikiStorybook.getDescription()}
+    story={MapControlSearch.MapControlSearch}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'MapControlSearch'} type={'mapControlSearch'}/>
+
+<StorybookDescriptions componentName={'MapControlSearch'} type={'states'}/>
+<Canvas of={MapControlSearch.MapControlSearchStates}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'MapControlSearch'} type={'event.select'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

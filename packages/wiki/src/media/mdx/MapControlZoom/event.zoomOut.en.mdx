@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `zoomOut`
+
+Fired when the zoom-out button is activated or `zoomOut()` is invoked.
+
+**Parameters:**
+
+- `zoom: number` — next target zoom level clamped to `minZoom`.
+
+<Source code={`<MapControlZoom :zoom="zoom" @zoom-out="onZoomOut" />`} language="html"/>

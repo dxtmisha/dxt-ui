@@ -1,0 +1,65 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinMapControls {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ui.v('??gap', 0);
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: ui.v('??gap', 0);
+
+    @include ui.mediaMaxWidth('sm') {
+      flex-direction: column;
+      align-items: inherit;
+    }
+  }
+
+  &--position--topStart {
+    top: ui.v('??inset', 0);
+    inset-inline-start: ui.v('??inset', 0);
+    align-items: flex-start;
+  }
+
+  &--position--topEnd {
+    top: ui.v('??inset', 0);
+    inset-inline-end: ui.v('??inset', 0);
+    align-items: flex-end;
+  }
+
+  &--position--bottomStart {
+    bottom: ui.v('??inset', 0);
+    inset-inline-start: ui.v('??inset', 0);
+    align-items: flex-start;
+  }
+
+  &--position--bottomEnd {
+    bottom: ui.v('??inset', 0);
+    inset-inline-end: ui.v('??inset', 0);
+    align-items: flex-end;
+  }
+
+  &--direction--horizontal {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+    pointer-events: none;
+
+    > * {
+      pointer-events: none;
+    }
+  }
+}

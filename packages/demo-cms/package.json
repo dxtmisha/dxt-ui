@@ -15,8 +15,10 @@
     "db:up": "docker compose up -d"
   },
   "dependencies": {
+    "@dxtmisha/cms": "*",
     "@dxtmisha/cms-api": "*",
-    "@dxtmisha/cms-nitro": "*"
+    "@dxtmisha/cms-nitro": "*",
+    "@dxtmisha/d1": "*"
   },
   "devDependencies": {
     "@dxtmisha/configuration": "*",

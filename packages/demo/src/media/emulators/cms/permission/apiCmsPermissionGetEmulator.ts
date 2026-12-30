@@ -3,7 +3,7 @@ import {
   type ApiResponseEmulatorItem
 } from '@dxtmisha/functional-basic'
 
-import type { CmsPermission } from '../../../../../../cms/src/types/cmsPermissionTypes'
+import type { CmsPermission } from '../../../../../../cms/src/types/user/cmsPermissionTypes'
 import {
   CMS_EMULATOR_CREATED_AT,
   CMS_EMULATOR_UPDATED_AT,

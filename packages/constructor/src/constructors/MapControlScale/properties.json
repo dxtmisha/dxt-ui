@@ -1,0 +1,10 @@
+{
+  "borderWidth": {
+    "_type": "var"
+  },
+  "paddingX": {
+    "_type": "var"
+  },
+  "#bar": {},
+  "#label": {}
+}

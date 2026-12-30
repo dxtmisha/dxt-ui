@@ -11,7 +11,7 @@ The `CmsSmsAbstract` class extends `CmsNotificationAbstract` and is the **Abstra
 - **E.164 Phone Normalization** — cleans formatting characters and validates recipient numbers using `CmsVerification.normalizePhone(recipient, false)` (digits only, no leading `+`).
 - **Alphanumeric Sender ID Support** — allows both phone numbers and alphanumeric sender identifiers (such as `'DXT-CMS'`) for `from` and `defaultFrom`, while rejecting `CR`, `LF`, and `NUL` characters.
 - **Required Body Validation** — trims `text` and throws `cms-sms:invalidMessage` if empty or missing.
-- **Direct Registration** — subclasses inherit `send()` and `toInitOptions()` and can be passed directly to `CmsSms.init(provider)` or `initCms({ sms: provider })`.
+- **Direct Registration** — subclasses inherit `send()` and `toInitOptions()` and can be passed directly to `CmsSms.init(provider)` or `initCmsApi({ sms: provider })`.
 
 ## Initialization
 

@@ -8,6 +8,7 @@ import type {
   RawSlots
 } from '../types/refTypes'
 import type {
+  ComponentStorageComponent,
   ComponentStorageList,
   ComponentStorageReturn
 } from '../types/componentStorageTypes'
@@ -22,6 +23,17 @@ import type {
 export class ComponentStorage {
   /** Shared component storage instance across the runtime / Общий экземпляр хранилища компонентов для всего процесса */
   protected static item?: ComponentStorageInstance
+
+  /**
+   * Checks if a component with the specified name is registered in the storage.
+   *
+   * Проверяет, зарегистрирован ли в хранилище компонент с указанным именем.
+   * @param name component name / название компонента
+   * @returns true if the component exists / true, если компонент существует
+   */
+  static has(name: string): boolean {
+    return this.getItem().has(name)
+  }
 
   /**
    * Retrieves a registered component by name and merges its default properties with the passed properties.
@@ -42,14 +54,18 @@ export class ComponentStorage {
   }
 
   /**
-   * Checks if a component with the specified name is registered in the storage.
+   * Retrieves only the resolved Vue component registered under the given name.
    *
-   * Проверяет, зарегистрирован ли в хранилище компонент с указанным именем.
+   * Возвращает только разрешённый Vue компонент, зарегистрированный под указанным именем.
    * @param name component name / название компонента
-   * @returns true if the component exists / true, если компонент существует
+   * @returns resolved Vue component or undefined if not found / разрешённый Vue компонент или undefined, если не найден
    */
-  static has(name: string): boolean {
-    return this.getItem().has(name)
+  static getComponent<
+    C extends Component = Component
+  >(
+    name: string
+  ): C | undefined {
+    return this.getItem().getComponent<C>(name)
   }
 
   /**
@@ -67,11 +83,11 @@ export class ComponentStorage {
   }
 
   /**
-   * Registers a Vue component with optional default properties in the storage.
+   * Registers a Vue component or lazy resolver function with optional default properties in the storage.
    *
-   * Регистрирует Vue компонент с необязательными свойствами по умолчанию в хранилище.
+   * Регистрирует Vue компонент или функцию ленивого получения с необязательными свойствами по умолчанию в хранилище.
    * @param name component name / название компонента
-   * @param component Vue component / Vue компонент
+   * @param component Vue component or lazy resolver function / Vue компонент или функция ленивого получения компонента
    * @param props default properties for the component / свойства по умолчанию для компонента
    */
   static add<
@@ -79,7 +95,7 @@ export class ComponentStorage {
     P extends ItemList = ItemList
   >(
     name: string,
-    component: C,
+    component: ComponentStorageComponent<C>,
     props?: P
   ): void {
     this.getItem().add(name, component, props)

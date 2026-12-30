@@ -20,6 +20,16 @@ export class GoogleMapLoader extends MapLoaderAbstract<GoogleMapsImportLibrary, 
   private isConfigured = false
 
   /**
+   * Resets the cached SDK and configuration flag so a subsequent `load()` initializes again.
+   *
+   * Сбрасывает кеш SDK и флаг конфигурации для повторной инициализации.
+   */
+  reset(): this {
+    this.isConfigured = false
+    return super.reset()
+  }
+
+  /**
    * Loads a specific Google Maps library, bootstrapping the SDK first if needed.
    *
    * Загружает указанную библиотеку Google Maps, при необходимости инициализируя SDK.
@@ -30,7 +40,20 @@ export class GoogleMapLoader extends MapLoaderAbstract<GoogleMapsImportLibrary, 
     name: Name
   ): Promise<google.maps.ImportLibraryMap[Name]> {
     const importLibrary = await this.load()
-    return importLibrary(name)
+
+    try {
+      return await importLibrary(name)
+    } catch (error) {
+      return new ErrorCenterThrowInstance(this.errorCenter).handle(
+        {
+          group: 'maps',
+          code: 'libraryLoadFailed',
+          message: `Failed to load Google Maps library "${String(name)}"`,
+          details: error
+        },
+        error
+      )
+    }
   }
 
   /** Returns the canonical provider identifier / Возвращает идентификатор провайдера */
@@ -42,10 +65,12 @@ export class GoogleMapLoader extends MapLoaderAbstract<GoogleMapsImportLibrary, 
    * Dynamically imports `@googlemaps/js-api-loader`, configures it and waits for `core`.
    *
    * Динамически импортирует `@googlemaps/js-api-loader`, настраивает и ожидает библиотеку `core`.
+   * @returns Google Maps library importer / функция загрузки библиотек Google Maps
    */
   protected async initSdk(): Promise<GoogleMapsImportLibrary> {
+    const thrower = new ErrorCenterThrowInstance(this.errorCenter)
     const { importLibrary, setOptions } = await import('@googlemaps/js-api-loader')
-      .catch((error: unknown) => new ErrorCenterThrowInstance(this.errorCenter).handle(
+      .catch((error: unknown) => thrower.handle(
         {
           group: 'maps',
           code: 'sdkUnavailable',
@@ -55,17 +80,34 @@ export class GoogleMapLoader extends MapLoaderAbstract<GoogleMapsImportLibrary, 
         error
       ))
 
-    if (!this.isConfigured) {
-      setOptions({
-        key: this.options.apiKey,
-        v: this.options.version ?? 'weekly',
-        language: this.getLanguage(),
-        region: this.getRegion()
-      })
-      this.isConfigured = true
+    try {
+      if (!this.isConfigured) {
+        const version = this.options.version?.trim() || 'weekly'
+        const language = this.getLanguage().trim()
+        const region = this.getRegion().trim()
+
+        setOptions({
+          key: this.options.apiKey.trim(),
+          v: version,
+          ...(language && { language }),
+          ...(region && { region })
+        })
+        this.isConfigured = true
+      }
+
+      await importLibrary('core')
+    } catch (error) {
+      thrower.handle(
+        {
+          group: 'maps',
+          code: 'sdkLoadFailed',
+          message: 'Failed to initialize Google Maps JavaScript API',
+          details: error
+        },
+        error
+      )
     }
 
-    await importLibrary('core')
     return importLibrary
   }
 }

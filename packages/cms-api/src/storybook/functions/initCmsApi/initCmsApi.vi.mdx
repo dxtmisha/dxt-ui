@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/vi/cms-api/Functions/initCmsApi - Khởi tạo hạ tầng lõi CMS'/>
+
+# `initCmsApi`
+
+Khởi tạo hạ tầng vận hành cốt lõi của CMS theo đúng trình tự khởi động: đăng ký bảng mã lỗi CMS qua `registerCmsErrorCauses`, áp dụng cấu hình bộ xử lý mật khẩu tùy chỉnh (`CmsPassword.init`) và chuỗi kết nối CSDL (`useCmsDb().setCmsDbConnectionString`), sau đó khởi tạo bất biến các bản ghi mặc định bằng `seedCmsDatabase`.
+
+## Cách thức hoạt động
+
+1. Gọi `registerCmsErrorCauses(options.errorCenter, options.causes)` để các mô tả lỗi có cấu trúc sẵn sàng trước khi kiểm tra kết nối DB.
+2. Đăng ký bộ từ điển mặc định của `cms-api` (`translateList` + từ điển tiếng Anh) và các `options.translateFiles` / `options.translateLocations` tùy chọn qua `Translate`.
+3. Áp dụng các provider và cấu hình tùy chọn (`password`, `file`, `email`, `sms`, `storage`, `auth`, `passwordReset`, `connectionString`).
+4. Khi `options.seed === false`, bỏ qua kết nối DB và quá trình seed, trả về `CmsSeedResult` rỗng. Ngược lại lấy `options.database` hoặc `useCmsDb().getCmsDb()` và thực thi `await seedCmsDatabase(database, seedOptions)`.
+
+**Tham số:**
+- `options?: CmsApiInitOptions` — Cấu hình khởi tạo tùy chọn:
+  - `connectionString?: string` — Chuỗi kết nối PostgreSQL truyền cho `useCmsDb().setCmsDbConnectionString()`.
+  - `database?: CmsDbExecutor` — Thực thể Drizzle database đã định kiểu hoặc transaction executor đang hoạt động (mặc định `useCmsDb().getCmsDb()`).
+  - `errorCenter?: ErrorCenterInstance` — Thực thể `ErrorCenter` đích để đăng ký các nguyên nhân lỗi CMS.
+  - `causes?: ErrorCenterCauseList` — Danh sách mô tả lỗi tùy chỉnh.
+  - `password?: CmsPasswordInitOptions` — Tùy chọn cấu hình bộ xử lý mật khẩu:
+    - `hash?: CmsPasswordHashListener` — Hàm callback băm mật khẩu tùy chỉnh.
+    - `verify?: CmsPasswordVerifyListener` — Hàm callback xác thực mật khẩu tùy chỉnh.
+  - `translateFiles?: TranslateDataFile` — Bộ nạp tệp dịch lười bổ sung sau bộ từ điển mặc định của `cms-api`.
+  - `translateLocations?: Record<string, Record<string, string>>` — Từ điển dịch đồng bộ bổ sung theo ngôn ngữ.
+  - `seed?: boolean | CmsSeedOptions` — Điều khiển seed CSDL: `true` (mặc định) seed dữ liệu chuẩn, `false` bỏ qua seed không truy cập DB, hoặc truyền `CmsSeedOptions` (`createdOrigins`, `permissions`, `roles`, `adminUser`) để bổ sung/ghi đè dữ liệu mặc định.
+
+**Trả về:** `Promise<CmsSeedResult>` — Đối tượng kết quả gồm `createdOrigins`, `permissions`, `roles` và `adminUser`.
+
+## Ví dụ
+
+```typescript
+import argon2 from 'argon2'
+import { initCmsApi } from '@dxtmisha/cms-api'
+
+// Khởi tạo với chuỗi kết nối và bộ băm mật khẩu Argon2 tùy chỉnh
+const result = await initCmsApi({
+  connectionString: process.env.DATABASE_URL,
+  password: {
+    hash: password => argon2.hash(password),
+    verify: (password, hash) => argon2.verify(hash, password)
+  }
+})
+```

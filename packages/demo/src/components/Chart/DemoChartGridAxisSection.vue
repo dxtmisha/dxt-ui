@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type {
   ChartLineStyle,
   ChartSeriesList,
@@ -23,6 +24,9 @@ const gridVisibilities: readonly ChartVisibilityAxis[] = ['all', 'x', 'y', 'none
 const lineStyles: readonly ChartLineStyle[] = ['solid', 'dashed', 'dotted']
 const tickRoundingValues: readonly number[] = [0, 0.1, 1, 10]
 const rawTypes: readonly ChartSeriesType[] = ['line', 'bar', 'scatter', 'reference']
+const chartSizes: readonly ('sm' | 'md' | 'lg')[] = ['sm', 'md', 'lg']
+const autoContainerHeights: readonly number[] = [160, 240, 340]
+const autoContainerHeight = ref<number>(220)
 
 const subtleLineSeries: ChartSeriesList = [
   {
@@ -77,6 +81,59 @@ const mixedAllFourSeries: ChartSeriesList = [
 </script>
 
 <template>
+  <D1Group label="Chart Sizes (sm, md, lg) & Auto Parent Fill (auto)">
+    <D1Grid>
+      <D1GridItem
+        v-for="sizeName in chartSizes"
+        :key="`chart-size-${sizeName}`"
+        base="12"
+        md="4"
+      >
+        <DemoBox>
+          <div class="d1-font--labelSmall demo-chart-grid-axis__caption">size: {{ sizeName }}</div>
+          <D1Chart
+            :data-testid="`demo-chart-size-${sizeName}`"
+            :aria-label="`Chart with size ${sizeName}`"
+            :size="sizeName"
+            :data="subtleLineSeries"
+          />
+        </DemoBox>
+      </D1GridItem>
+      <D1GridItem base="12">
+        <DemoBox>
+          <div class="demo-chart-grid-axis__autoHeader">
+            <div class="d1-font--labelSmall demo-chart-grid-axis__caption">
+              auto: true (position: absolute; inset: 0 — adapts to parent width &amp; height: {{ autoContainerHeight }}px)
+            </div>
+            <div class="demo-chart-grid-axis__controls">
+              <D1Button
+                v-for="targetHeight in autoContainerHeights"
+                :key="`auto-height-${targetHeight}`"
+                size="sm"
+                :outline="autoContainerHeight !== targetHeight"
+                @click="autoContainerHeight = targetHeight"
+              >
+                {{ targetHeight }}px
+              </D1Button>
+            </div>
+          </div>
+          <div
+            class="demo-chart-grid-axis__autoFrame"
+            :style="{ height: `${autoContainerHeight}px` }"
+          >
+            <D1Chart
+              data-testid="demo-chart-size-auto"
+              aria-label="Chart adapting to parent container via auto prop"
+              auto
+              show-legend
+              :data="subtleLineSeries"
+            />
+          </div>
+        </DemoBox>
+      </D1GridItem>
+    </D1Grid>
+  </D1Group>
+
   <D1Group label="Grid Lines: Visibility, Stroke Styles, Baseline & Custom gridLines">
     <D1Grid>
       <D1GridItem base="12" md="6">
@@ -347,6 +404,27 @@ const mixedAllFourSeries: ChartSeriesList = [
   &__caption {
     margin-bottom: ui.v('?sys.spacing.xs');
     @include ui.color(ui.v('?sys.palette.onSurface'), ui.v('?sys.opacity.surface.medium'));
+  }
+
+  &__autoHeader {
+    @include ui.flexBetween;
+    flex-wrap: wrap;
+    gap: ui.v('?sys.spacing.xs');
+    margin-bottom: ui.v('?sys.spacing.xs');
+  }
+
+  &__controls {
+    @include ui.flexX;
+    gap: ui.v('?sys.spacing.x');
+  }
+
+  &__autoFrame {
+    position: relative;
+    width: 100%;
+    border-radius: ui.v('?sys.rounded.md');
+    border-style: dashed;
+    border-width: ui.v('?sys.spacing.outline');
+    @include ui.borderColor(ui.v('?sys.palette.outline'), ui.v('?sys.opacity.border'));
   }
 }
 </style>

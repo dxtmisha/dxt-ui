@@ -133,6 +133,12 @@
     @include chartCompact;
   }
 
+  @at-root #{&}#{&}--auto {
+    @include ui.absolute(0);
+    @include ui.width(auto);
+    @include ui.height(auto);
+  }
+
   @include ui.containerMaxWidth('sm') {
     @include chartCompact;
   }

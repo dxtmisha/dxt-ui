@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `error`
+
+Fired when geolocation lookup fails or permission is denied.
+
+**Parameters:**
+
+- `event: MapErrorEvent` — `{ code, message, cause? }`.
+
+<Source code={`<MapControlGeolocation @error="onError" />`} language="html"/>

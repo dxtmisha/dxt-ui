@@ -8,7 +8,7 @@ The `CmsFileAbstract` class extends `CmsProviderAbstract` and is the **Abstract 
 
 ## Key Features
 
-- **Unified `CmsFileProvider` Contract** — implements `get`, `add`, `remove`, and `toInitOptions()`, binding all handlers in the constructor for direct use with `CmsFile.init()` or `initCms({ file })`.
+- **Unified `CmsFileProvider` Contract** — implements `get`, `add`, `remove`, and `toInitOptions()`, binding all handlers in the constructor for direct use with `CmsFile.init()` or `initCmsApi({ file })`.
 - **Universal Binary Normalization** — converts `File`, `Blob`, `ArrayBuffer`, sliced `ArrayBufferView`, RFC 2397 data URLs (with Base64, MIME parameters, and UTF-8 encoding), text strings, descriptor objects, and JSON objects into `{ bytes, contentType, extension }`.
 - **Strict Prefix Isolation & Public URL Resolution** — isolates files by `prefix` and `group` (`g/<group>/<timestamp>-<uuid>.<ext>` or `root/<timestamp>-<uuid>.<ext>`), blocks cross-prefix keys and POSIX/Windows path traversal on `get()`/`remove()`, preserves external third-party URLs on `get()`, and ignores them on `remove()`.
 - **Centralized Error Handling** — validates required configuration via `getRequiredConfigValue()`, wraps missing optional SDKs via `loadSdk()`, and routes operational failures through `ErrorCenterThrow.handle()`.
@@ -93,18 +93,18 @@ await fileProvider.remove(storedKey, 'user:avatar')
 
 #### `toInitOptions`
 
-Returns bound `{ add, remove, get }` callbacks compatible with `CmsFile.init()` and `initCms({ file })`.
+Returns bound `{ add, remove, get }` callbacks compatible with `CmsFile.init()` and `initCmsApi({ file })`.
 
 **Parameters:** none.
 
 **Returns:** `Required<CmsFileInitOptions>` — Object containing bound file storage handler callbacks.
 
 ```typescript
-import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+import { CmsFileLocal, initCmsApi } from '@dxtmisha/cms-api'
 
 const file = new CmsFileLocal({ directory: './public/uploads', prefix: 'media', publicUrl: '/uploads' })
 
-await initCms({
+await initCmsApi({
   file: file.toInitOptions()
 })
 ```

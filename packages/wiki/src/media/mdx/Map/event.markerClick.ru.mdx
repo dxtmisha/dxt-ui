@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `markerClick`
+
+Срабатывает при клике по любой метке на карте (заданной через `markers` или `<MapMarker>`).
+
+**Параметры:**
+
+- `event: MapMarkerEvent` — `{ id, coordinates, marker }`.
+
+<Source code={`<Map :markers="markers" @marker-click="onMarkerClick" />`} language="html"/>

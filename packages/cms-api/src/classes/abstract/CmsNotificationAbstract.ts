@@ -35,9 +35,9 @@ export abstract class CmsNotificationAbstract<
   protected defaultFrom?: string
 
   /**
-   * Initializes the notification provider and binds `send` so it can be passed directly to `CmsEmail.init()`, `CmsSms.init()`, or `initCms()`.
+   * Initializes the notification provider and binds `send` so it can be passed directly to `CmsEmail.init()`, `CmsSms.init()`, or `initCmsApi()`.
    *
-   * Инициализирует провайдер уведомлений и привязывает метод `send` для прямой передачи в `CmsEmail.init()`, `CmsSms.init()` или `initCms()`.
+   * Инициализирует провайдер уведомлений и привязывает метод `send` для прямой передачи в `CmsEmail.init()`, `CmsSms.init()` или `initCmsApi()`.
    * @param options Base notification provider options / Базовые параметры провайдера уведомлений
    */
   constructor(options: CmsNotificationProviderOptions = {}) {
@@ -75,9 +75,9 @@ export abstract class CmsNotificationAbstract<
   }
 
   /**
-   * Returns bound initialization options compatible with `initCms()` and static facades (`CmsEmail.init`, `CmsSms.init`).
+   * Returns bound initialization options compatible with `initCmsApi()` and static facades (`CmsEmail.init`, `CmsSms.init`).
    *
-   * Возвращает привязанные параметры инициализации, совместимые с `initCms()` и статическими фасадами (`CmsEmail.init`, `CmsSms.init`).
+   * Возвращает привязанные параметры инициализации, совместимые с `initCmsApi()` и статическими фасадами (`CmsEmail.init`, `CmsSms.init`).
    * @returns Bound send callback and optional default sender / Привязанная функция отправки и необязательный отправитель по умолчанию
    */
   toInitOptions(): {

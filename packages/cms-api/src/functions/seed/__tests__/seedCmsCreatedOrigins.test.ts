@@ -6,6 +6,7 @@ import { seedCmsCreatedOrigins } from '../seedCmsCreatedOrigins'
 import {
   type CmsCreatedOrigin,
   type CmsDbExecutor,
+  type CmsNewCreatedOrigin,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
 
@@ -45,7 +46,10 @@ describe('seedCmsCreatedOrigins', () => {
   })
 
   it('accepts CmsDbExecutor and returns Promise<CmsCreatedOrigin[]>', () => {
-    expectTypeOf<Parameters<typeof seedCmsCreatedOrigins>>().toEqualTypeOf<[database: CmsDbExecutor]>()
+    expectTypeOf<Parameters<typeof seedCmsCreatedOrigins>>().toEqualTypeOf<[
+      database: CmsDbExecutor,
+      customOrigins?: readonly CmsNewCreatedOrigin[]
+    ]>()
     expectTypeOf<ReturnType<typeof seedCmsCreatedOrigins>>().toEqualTypeOf<Promise<CmsCreatedOrigin[]>>()
   })
 

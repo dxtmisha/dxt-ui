@@ -1,4 +1,4 @@
-import type { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
+import type { CmsPasswordResetFormStep } from '../../types/user/cmsPasswordResetFormTypes'
 
 /** Emitted events for `CmsPasswordResetForm` / События, генерируемые `CmsPasswordResetForm` */
 export type CmsPasswordResetFormEmits = {

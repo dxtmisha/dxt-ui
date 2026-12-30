@@ -1,0 +1,18 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Срабатывает при выборе подсказки места из выпадающего списка поиска.
+
+**Параметры:**
+
+- `event: InputPlaceSelectEvent` — содержит извлечённую строку `value`, структурированный снимок `MapPlaceData` (`data`), опциональный экземпляр `PlaceAbstract` (`place`), выбранную подсказку `suggestion`, координаты `coordinates` и активный `placeType`.
+
+<Source
+    code={`
+<template>
+  <MapControlSearch @select="(event) => console.log(event.value, event.coordinates)" />
+</template>
+    `}
+    language="html"
+/>

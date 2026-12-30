@@ -1,0 +1,36 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as MapOverlay from './D1MapOverlay.stories'
+import {MapOverlayWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={MapOverlay}/>
+<StorybookMain
+    name={MapOverlayWikiStorybook.getName()}
+    description={MapOverlayWikiStorybook.getDescription()}
+    story={MapOverlay.MapOverlay}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'MapOverlay'} type={'mapOverlay'}/>
+
+<StorybookDescriptions componentName={'MapOverlay'} type={'geometryTypes'}/>
+<Canvas of={MapOverlay.MapOverlayGeometryTypes}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

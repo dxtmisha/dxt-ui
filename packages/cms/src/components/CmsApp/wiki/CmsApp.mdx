@@ -1,0 +1,67 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks'
+import { StorybookMain } from '@dxtmisha/wiki/storybook'
+
+import * as Component from './CmsApp.stories'
+
+<Meta of={Component}/>
+<StorybookMain
+    name={'CmsApp'}
+    description={'Master CMS entry-point component'}
+    story={Component.Component}
+/>
+
+Master entry-point component that external applications mount to run `@dxtmisha/cms`. On mount, it triggers the current-user authorization check via `useCmsUser().initUser()` and switches between `CmsMainPage` (when authenticated) and `CmsAuthorizationPage` (when unauthenticated).
+
+**Key Features:**
+
+- Single drop-in entry point for external host applications after calling `initCms(...)`
+- Automatically initializes the current session check via `useCmsUser().initUser()`
+- Renders `CmsMainPage` (or custom `default` slot content) when `isUserAuthenticated` is `true`
+- Renders `CmsAuthorizationPage` when unauthenticated and initial loading has completed
+- Prevents flashing the sign-in screen while the initial authentication check is in progress
+
+**Typical Use Cases:**
+
+- Mounting the entire `@dxtmisha/cms` interface inside a host Vue application
+- Embedding CMS authentication and workspace switching on a dedicated admin route
+- Replacing the default authenticated view with a custom host workspace via the `default` slot
+
+<Source
+  code={`
+<script setup lang="ts">
+import { CmsApp, initCms } from '@dxtmisha/cms'
+
+initCms()
+</script>
+
+<template>
+  <CmsApp />
+</template>
+`}
+  language="html"
+/>
+
+## Custom Authenticated Workspace
+
+Pass custom content into the `default` slot to replace the built-in `CmsMainPage` once the user is authenticated while keeping automatic session checking and `CmsAuthorizationPage` fallback.
+
+<Source
+  code={`
+<script setup lang="ts">
+import { CmsApp, initCms } from '@dxtmisha/cms'
+
+initCms()
+</script>
+
+<template>
+  <CmsApp>
+    <MyCustomAdminWorkspace />
+  </CmsApp>
+</template>
+`}
+  language="html"
+/>
+
+## Slots
+
+- `default: VNode` — Optional authenticated workspace content overriding the default `CmsMainPage`.

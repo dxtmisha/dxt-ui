@@ -12,11 +12,11 @@ import {
   CmsPasswordResetFormErrorKey,
   CmsPasswordResetFormField,
   CmsPasswordResetFormStep
-} from '../../types/cmsPasswordResetFormTypes'
+} from '../../types/user/cmsPasswordResetFormTypes'
 import {
   CmsPasswordResetChannel,
   type CmsPasswordResetConfirmData
-} from '../../types/cmsPasswordResetTypes'
+} from '../../types/user/cmsPasswordResetTypes'
 
 /** Default minimum length for the new password / Минимальная длина нового пароля по умолчанию */
 export const CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH = 8

@@ -43,7 +43,9 @@ const classesToken = computed<ConstrClasses>(() => ({
     'd1-chart': true,
     'd1-chart--compact': props.compact,
     'd1-chart--disabled': props.disabled,
-    [`d1-chart--axisVisibility--${props.axisVisibility}`]: inArray(propsValues.axisVisibility, props.axisVisibility)
+    'd1-chart--auto': props.auto,
+    [`d1-chart--axisVisibility--${props.axisVisibility}`]: inArray(propsValues.axisVisibility, props.axisVisibility),
+    [`d1-chart--size--${props.size}`]: inArray(propsValues.size, props.size)
     // :classes-values [!] System label / Системная метка
   }
 }))

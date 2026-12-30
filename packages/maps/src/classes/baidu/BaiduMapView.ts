@@ -1,4 +1,4 @@
-import type { ErrorCenterInstance } from '@dxtmisha/functional-basic'
+import { isDomRuntime, type ErrorCenterInstance } from '@dxtmisha/functional-basic'
 
 import { MapViewAbstract } from '../abstract/MapViewAbstract'
 import { BaiduMapMarkerCollection } from './BaiduMapMarkerCollection'
@@ -13,11 +13,17 @@ import type {
   MapPadding,
   MapPolygonOptions,
   MapPolylineOptions,
+  MapType,
   MapViewOptions,
   MapViewportState,
   MapZoom
 } from '../../types/mapsTypes'
-import type { BaiduEvent, BaiduMapInstance, BaiduMapsSdk } from '../../types/baiduMapsTypes'
+import type {
+  BaiduEvent,
+  BaiduMapInstance,
+  BaiduMapsSdk,
+  BaiduPoint
+} from '../../types/baiduMapsTypes'
 
 /**
  * Interactive Baidu Maps (百度地图) JS API GL view.
@@ -54,6 +60,11 @@ export class BaiduMapView extends MapViewAbstract<BaiduMapInstance, BaiduMapMark
     map.setCenter(new this.sdk.Point(providerCenter.longitude, providerCenter.latitude))
   }
 
+  /** Switches Baidu Maps GL base layer type / Переключает базовый слой Baidu Maps GL */
+  protected updateMapType(map: BaiduMapInstance, mapType: MapType): void {
+    map.setMapType(this.resolveNativeMapType(mapType))
+  }
+
   /** Changes Baidu zoom level / Изменяет масштаб Baidu */
   protected updateZoom(map: BaiduMapInstance, zoom: MapZoom): void {
     map.setZoom(resolveMapZoom(zoom))
@@ -80,6 +91,22 @@ export class BaiduMapView extends MapViewAbstract<BaiduMapInstance, BaiduMapMark
     )
   }
 
+  /** Flies camera to target position / Плавно переносит камеру */
+  protected applyFlyTo(map: BaiduMapInstance, center: MapCoordinates, zoom?: MapZoom): void {
+    if (!this.sdk) {
+      return
+    }
+
+    const providerCenter = this.loader.toProviderCoordinates(center)
+    const point = new this.sdk.Point(providerCenter.longitude, providerCenter.latitude)
+
+    if (zoom !== undefined) {
+      map.centerAndZoom(point, resolveMapZoom(zoom))
+    } else {
+      map.panTo(point)
+    }
+  }
+
   /** Smoothly pans to center / Плавно перемещает карту */
   protected applyPanTo(map: BaiduMapInstance, center: MapCoordinates): void {
     if (!this.sdk) {
@@ -88,6 +115,15 @@ export class BaiduMapView extends MapViewAbstract<BaiduMapInstance, BaiduMapMark
 
     const providerCenter = this.loader.toProviderCoordinates(center)
     map.panTo(new this.sdk.Point(providerCenter.longitude, providerCenter.latitude))
+  }
+
+  /** Recalculates Baidu map layout dimensions / Пересчитывает размеры карты Baidu */
+  protected applyResize(map: BaiduMapInstance): void {
+    if (map.resize) {
+      map.resize()
+    } else {
+      map.checkResize?.()
+    }
   }
 
   /** Subscribes to clicks on the Baidu map / Подписывается на клики */
@@ -114,6 +150,11 @@ export class BaiduMapView extends MapViewAbstract<BaiduMapInstance, BaiduMapMark
   ): () => void {
     const handler = (): void => {
       const center = map.getCenter()
+
+      if (!center) {
+        return
+      }
+
       listener({
         center: this.loader.fromProviderCoordinates({ latitude: center.lat, longitude: center.lng }),
         zoom: map.getZoom(),
@@ -178,8 +219,8 @@ export class BaiduMapView extends MapViewAbstract<BaiduMapInstance, BaiduMapMark
 
     const providerCenter = this.loader.toProviderCoordinates(center)
     const map = new sdk.Map(element, {
-      minZoom: this.options.minZoom,
-      maxZoom: this.options.maxZoom
+      ...(this.options.minZoom !== undefined && { minZoom: this.options.minZoom }),
+      ...(this.options.maxZoom !== undefined && { maxZoom: this.options.maxZoom })
     })
     map.centerAndZoom(
       new sdk.Point(providerCenter.longitude, providerCenter.latitude),
@@ -194,6 +235,16 @@ export class BaiduMapView extends MapViewAbstract<BaiduMapInstance, BaiduMapMark
     } else {
       map.disableDragging()
       map.disableDoubleClickZoom()
+    }
+
+    if (this.mapType !== 'roadmap') {
+      this.updateMapType(map, this.mapType)
+    }
+
+    const customStyle = this.options.style?.trim()
+
+    if (customStyle && map.setMapStyleV2) {
+      map.setMapStyleV2({ styleId: customStyle })
     }
 
     if (this.options.controls?.zoom && sdk.ZoomControl) {
@@ -223,10 +274,7 @@ export class BaiduMapView extends MapViewAbstract<BaiduMapInstance, BaiduMapMark
       return undefined
     }
 
-    const baiduPoints = points.map((point) => {
-      const converted = this.loader.toProviderCoordinates(point)
-      return new (this.sdk as BaiduMapsSdk).Point(converted.longitude, converted.latitude)
-    })
+    const baiduPoints = this.toProviderPoints(this.sdk, points)
     const overlay = new this.sdk.Polygon(baiduPoints, {
       strokeColor: options.strokeColor ?? '#2563eb',
       strokeWeight: options.strokeWeight ?? 2,
@@ -250,10 +298,7 @@ export class BaiduMapView extends MapViewAbstract<BaiduMapInstance, BaiduMapMark
       return undefined
     }
 
-    const baiduPoints = points.map((point) => {
-      const converted = this.loader.toProviderCoordinates(point)
-      return new (this.sdk as BaiduMapsSdk).Point(converted.longitude, converted.latitude)
-    })
+    const baiduPoints = this.toProviderPoints(this.sdk, points)
     const overlay = new this.sdk.Polyline(baiduPoints, {
       strokeColor: options.color ?? '#2563eb',
       strokeWeight: options.weight ?? 3,
@@ -265,11 +310,27 @@ export class BaiduMapView extends MapViewAbstract<BaiduMapInstance, BaiduMapMark
     return { id, remove: (): void => map.removeOverlay(overlay) }
   }
 
+  /** Releases Baidu Maps GL instance resources and clears SDK reference / Освобождает ресурсы карты Baidu и очищает ссылку на SDK */
+  protected destroyMap(map: BaiduMapInstance): void {
+    map.closeInfoWindow()
+    map.destroy?.()
+    this.sdk = undefined
+  }
+
   /** Reads visible map bounds / Читает текущие границы области */
   protected readBounds(map: BaiduMapInstance): MapBounds | undefined {
     const bounds = map.getBounds()
+
+    if (!bounds) {
+      return undefined
+    }
+
     const northeast = bounds.getNorthEast()
     const southwest = bounds.getSouthWest()
+
+    if (!northeast || !southwest) {
+      return undefined
+    }
 
     return {
       northeast: this.loader.fromProviderCoordinates({
@@ -281,5 +342,30 @@ export class BaiduMapView extends MapViewAbstract<BaiduMapInstance, BaiduMapMark
         longitude: southwest.lng
       })
     }
+  }
+
+  /** Resolves the Baidu Maps GL map type identifier / Преобразует тип карты в константу Baidu Maps GL */
+  private resolveNativeMapType(mapType: MapType): unknown {
+    const windowRecord = isDomRuntime()
+      ? (window as unknown as Record<string, unknown>)
+      : undefined
+
+    if (mapType === 'satellite') {
+      return windowRecord?.BMAP_SATELLITE_MAP ?? windowRecord?.BMAP_EARTH_MAP ?? 'B_SATELLITE_MAP'
+    }
+
+    if (mapType === 'hybrid') {
+      return windowRecord?.BMAP_EARTH_MAP ?? windowRecord?.BMAP_SATELLITE_MAP ?? 'B_EARTH_MAP'
+    }
+
+    return windowRecord?.BMAP_NORMAL_MAP ?? 'B_NORMAL_MAP'
+  }
+
+  /** Converts public coordinates into Baidu BD-09 Point objects / Преобразует массив координат в точки Baidu */
+  private toProviderPoints(sdk: BaiduMapsSdk, points: readonly MapCoordinates[]): BaiduPoint[] {
+    return points.map((point) => {
+      const converted = this.loader.toProviderCoordinates(point)
+      return new sdk.Point(converted.longitude, converted.latitude)
+    })
   }
 }

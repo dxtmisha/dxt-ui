@@ -1,9 +1,15 @@
 /// <reference types="google.maps" />
 
-import { ErrorCenter, type ErrorCenterInstance } from '@dxtmisha/functional-basic'
+import {
+  ErrorCenter,
+  ErrorCenterError,
+  isFunction,
+  type ErrorCenterInstance
+} from '@dxtmisha/functional-basic'
 
 import { MapMarkerAbstract } from '../abstract/MapMarkerAbstract'
 import { isSafeMapUrl } from '../../functions/isSafeMapUrl'
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import type { GoogleMapLoader } from './GoogleMapLoader'
 import type { MapCoordinates, MapMarkerOptions } from '../../types/mapsTypes'
 
@@ -22,10 +28,13 @@ export class GoogleMapMarker extends MapMarkerAbstract<
   private infoWindow?: google.maps.InfoWindow
 
   /** Native click handler / Нативный обработчик клика */
-  private clickListener?: () => void
+  private clickListener?: (event?: Event) => void
 
   /** Native dragend listener / Нативный обработчик окончания перетаскивания */
   private dragEndListener?: google.maps.MapsEventListener
+
+  /** Whether this marker has been removed / Удалена ли метка */
+  private isDisposed = false
 
   /**
    * Constructor
@@ -45,6 +54,18 @@ export class GoogleMapMarker extends MapMarkerAbstract<
     protected readonly errorCenter: ErrorCenterInstance = ErrorCenter.getItem()
   ) {
     super(id, map, position, options)
+  }
+
+  /**
+   * Removes the marker and cancels any pending async InfoWindow/marker initialization.
+   *
+   * Удаляет метку и отменяет любую незавершённую асинхронную инициализацию окна и метки.
+   */
+  remove(): this {
+    this.isDisposed = true
+    this.infoWindow?.close()
+    this.infoWindow = undefined
+    return super.remove()
   }
 
   /** Updates draggable state on the advanced marker / Обновляет перетаскиваемость метки */
@@ -69,44 +90,77 @@ export class GoogleMapMarker extends MapMarkerAbstract<
     position: MapCoordinates,
     options: MapMarkerOptions
   ): Promise<google.maps.marker.AdvancedMarkerElement | undefined> {
+    let marker: google.maps.marker.AdvancedMarkerElement | undefined
+
     try {
       const { AdvancedMarkerElement, PinElement } = await this.loader.importLibrary('marker')
-      const content = this.buildContent(options, PinElement)
 
-      const marker = new AdvancedMarkerElement({
+      if (this.isDisposed) {
+        return undefined
+      }
+
+      const content = this.buildContent(options, PinElement)
+      const anchorLeft = options.icon?.anchorX !== undefined && Number.isFinite(options.icon.anchorX)
+        ? `${-options.icon.anchorX}px`
+        : undefined
+      const anchorTop = options.icon?.anchorY !== undefined && Number.isFinite(options.icon.anchorY)
+        ? `${-options.icon.anchorY}px`
+        : undefined
+
+      marker = new AdvancedMarkerElement({
         map,
         position: { lat: position.latitude, lng: position.longitude },
         title: options.title,
         gmpDraggable: Boolean(options.draggable),
         gmpClickable: true,
         zIndex: options.zIndex,
+        ...(anchorLeft !== undefined && { anchorLeft }),
+        ...(anchorTop !== undefined && { anchorTop }),
         ...(content && { content })
       })
 
       if (options.description) {
         await this.attachInfoWindow(options.description)
+
+        if (this.isDisposed) {
+          this.destroyMarker(marker)
+          return undefined
+        }
       }
 
-      this.clickListener = (): void => {
+      const activeMarker = marker
+      this.clickListener = (event?: Event): void => {
+        event?.stopPropagation()
+
         if (this.infoWindow) {
-          this.infoWindow.open({ map, anchor: marker })
+          this.infoWindow.open({ map, anchor: activeMarker })
         }
 
         this.emitClick()
       }
 
-      marker.addEventListener('gmp-click', this.clickListener)
-      this.dragEndListener = marker.addListener('dragend', () => {
-        const nextPosition = marker.position
+      activeMarker.addEventListener('gmp-click', this.clickListener)
+      this.dragEndListener = activeMarker.addListener('dragend', (event?: google.maps.MapMouseEvent): void => {
+        const nextPosition = this.readMarkerPosition(activeMarker.position)
+          ?? this.readMarkerPosition(event?.latLng)
 
         if (nextPosition) {
-          this.emitDragEnd({ latitude: nextPosition.lat, longitude: nextPosition.lng })
+          this.emitDragEnd(nextPosition)
         }
       })
 
-      return marker
+      return activeMarker
     } catch (error) {
-      this.errorCenter.on({ group: 'maps', code: 'marker', details: error })
+      if (marker) {
+        this.destroyMarker(marker)
+      } else {
+        this.infoWindow?.close()
+        this.infoWindow = undefined
+      }
+
+      if (!(error instanceof ErrorCenterError)) {
+        this.errorCenter.on({ group: 'maps', code: 'marker', details: error })
+      }
     }
 
     return undefined
@@ -140,6 +194,11 @@ export class GoogleMapMarker extends MapMarkerAbstract<
   /** Creates a safe text-only InfoWindow / Создаёт безопасное текстовое InfoWindow */
   private async attachInfoWindow(description: string): Promise<void> {
     const { InfoWindow } = await this.loader.importLibrary('maps')
+
+    if (this.isDisposed) {
+      return
+    }
+
     const content = document.createElement('div')
     content.textContent = description
     this.infoWindow = new InfoWindow({ content })
@@ -155,11 +214,11 @@ export class GoogleMapMarker extends MapMarkerAbstract<
       image.src = options.icon.url
       image.alt = options.title ?? ''
 
-      if (options.icon.width !== undefined) {
+      if (options.icon.width !== undefined && Number.isFinite(options.icon.width) && options.icon.width > 0) {
         image.width = options.icon.width
       }
 
-      if (options.icon.height !== undefined) {
+      if (options.icon.height !== undefined && Number.isFinite(options.icon.height) && options.icon.height > 0) {
         image.height = options.icon.height
       }
 
@@ -171,9 +230,38 @@ export class GoogleMapMarker extends MapMarkerAbstract<
         ...(options.color && { background: options.color }),
         ...(options.label && { glyphText: options.label })
       })
-      return pin.element
+      return pin.element ?? pin
     }
 
     return undefined
+  }
+
+  /**
+   * Reads validated coordinates from a Google `LatLng`, `LatLngAltitude`, or literal position object.
+   *
+   * Извлекает валидные координаты из Google `LatLng`, `LatLngAltitude` или объекта-литерала.
+   * @param position raw marker position / исходная позиция метки
+   * @returns validated coordinates or undefined / валидные координаты или undefined
+   */
+  private readMarkerPosition(
+    position:
+      | google.maps.LatLng
+      | google.maps.LatLngLiteral
+      | google.maps.LatLngAltitude
+      | google.maps.LatLngAltitudeLiteral
+      | null
+      | undefined
+  ): MapCoordinates | undefined {
+    if (!position) {
+      return undefined
+    }
+
+    const rawLatitude = position.lat
+    const rawLongitude = position.lng
+    const latitude = isFunction(rawLatitude) ? rawLatitude.call(position) : rawLatitude
+    const longitude = isFunction(rawLongitude) ? rawLongitude.call(position) : rawLongitude
+    const coordinates: MapCoordinates = { latitude, longitude }
+
+    return isValidCoordinates(coordinates) ? coordinates : undefined
   }
 }

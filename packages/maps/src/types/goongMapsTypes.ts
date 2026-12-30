@@ -39,6 +39,7 @@ export interface GoongRawPlace {
 /** Envelope returned by Goong AutoComplete API / Ответ Goong AutoComplete API */
 export interface GoongAutocompleteResponse {
   readonly status?: string
+  readonly error_message?: string
   readonly predictions?: readonly {
     readonly place_id?: string
     readonly description?: string
@@ -53,11 +54,13 @@ export interface GoongAutocompleteResponse {
 /** Envelope returned by Goong Place Detail API / Ответ Goong Place Detail API */
 export interface GoongPlaceDetailResponse {
   readonly status?: string
+  readonly error_message?: string
   readonly result?: GoongRawPlace
 }
 
 /** Envelope returned by Goong Geocode API / Ответ Goong Geocode API */
 export interface GoongGeocodeResponse {
   readonly status?: string
+  readonly error_message?: string
   readonly results?: readonly GoongRawPlace[]
 }

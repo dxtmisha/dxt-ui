@@ -38,7 +38,7 @@ vi.mock('@dxtmisha/functional', async () => {
 })
 
 import { useCmsPasswordReset } from '../useCmsPasswordReset'
-import { CmsPasswordResetChannel } from '../../types/cmsPasswordResetTypes'
+import { CmsPasswordResetChannel } from '../../types/user/cmsPasswordResetTypes'
 
 describe('useCmsPasswordReset', () => {
   beforeEach(() => {

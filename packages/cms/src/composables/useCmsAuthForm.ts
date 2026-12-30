@@ -1,14 +1,20 @@
 import { ref, useTemplateRef, type ComputedRef, type Ref, type TemplateRef } from 'vue'
-import { isApiSuccess, isFilled, isObjectNotArray, isString, type ApiData } from '@dxtmisha/functional'
+import {
+  isApiSuccess,
+  isFilled,
+  isObjectNotArray,
+  isString,
+  type ApiData,
+  type ComponentStorageOutletExpose
+} from '@dxtmisha/functional'
 import { GlobalServer } from '@dxtmisha/functional-basic'
 
 import { CMS_GLOBAL_DEFAULTS } from '../functions/initCms/initCmsGlobal'
 import { useCmsAuth } from './useCmsAuth'
 import { useCmsUser } from './useCmsUser'
 
-import type { CmsComponentOutletExpose } from '../types/cmsComponentOutletTypes'
 import { CmsGlobalKey } from '../types/cmsInitTypes'
-import type { CmsUserSession } from '../types/cmsUserTypes'
+import type { CmsUserSession } from '../types/user/cmsUserTypes'
 
 /** Error code returned by CMS auth API for blocked, suspended, invited, or inactive accounts / Код ошибки CMS auth API для заблокированных, приостановленных, неактивированных или неактивных аккаунтов */
 const CMS_AUTH_ERROR_CODE_ACCOUNT_INACTIVE = 'accountInactive'
@@ -30,12 +36,12 @@ export interface CmsAuthFormFieldInstance {
 
 /** Return contract for `useCmsAuthForm` / Возвращаемый контракт `useCmsAuthForm` */
 export interface UseCmsAuthFormReturn {
-  /** Template ref to the `CmsComponentOutlet` wrapping the form component / Ссылка на `CmsComponentOutlet`, оборачивающий компонент формы */
-  authFormElement: TemplateRef<CmsComponentOutletExpose<CmsAuthFormInstance>>
-  /** Template ref to the `CmsComponentOutlet` wrapping the identifier input / Ссылка на `CmsComponentOutlet`, оборачивающий поле идентификатора */
-  authFormIdentifierElement: TemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>
-  /** Template ref to the `CmsComponentOutlet` wrapping the password input / Ссылка на `CmsComponentOutlet`, оборачивающий поле пароля */
-  authFormPasswordElement: TemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>
+  /** Template ref to the `ComponentStorageOutlet` wrapping the form component / Ссылка на `ComponentStorageOutlet`, оборачивающий компонент формы */
+  authFormElement: TemplateRef<ComponentStorageOutletExpose<CmsAuthFormInstance>>
+  /** Template ref to the `ComponentStorageOutlet` wrapping the identifier input / Ссылка на `ComponentStorageOutlet`, оборачивающий поле идентификатора */
+  authFormIdentifierElement: TemplateRef<ComponentStorageOutletExpose<CmsAuthFormFieldInstance>>
+  /** Template ref to the `ComponentStorageOutlet` wrapping the password input / Ссылка на `ComponentStorageOutlet`, оборачивающий поле пароля */
+  authFormPasswordElement: TemplateRef<ComponentStorageOutletExpose<CmsAuthFormFieldInstance>>
   /** Email or username input value / Значение поля email или логина */
   authFormIdentifier: Ref<string>
   /** Password input value / Значение поля пароля */
@@ -101,12 +107,12 @@ export function useCmsAuthForm(): UseCmsAuthFormReturn {
   const isPasswordResetAvailable = isPasswordResetEnabled
     && (isPasswordResetEmailEnabled || isPasswordResetSmsEnabled)
 
-  /** Template ref to the `CmsComponentOutlet` wrapping the form component / Ссылка на `CmsComponentOutlet`, оборачивающий компонент формы */
-  const element = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormInstance>>('formElement')
-  /** Template ref to the `CmsComponentOutlet` wrapping the identifier input / Ссылка на `CmsComponentOutlet`, оборачивающий поле идентификатора */
-  const identifierElement = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>('identifierElement')
-  /** Template ref to the `CmsComponentOutlet` wrapping the password input / Ссылка на `CmsComponentOutlet`, оборачивающий поле пароля */
-  const passwordElement = useTemplateRef<CmsComponentOutletExpose<CmsAuthFormFieldInstance>>('passwordElement')
+  /** Template ref to the `ComponentStorageOutlet` wrapping the form component / Ссылка на `ComponentStorageOutlet`, оборачивающий компонент формы */
+  const element = useTemplateRef<ComponentStorageOutletExpose<CmsAuthFormInstance>>('formElement')
+  /** Template ref to the `ComponentStorageOutlet` wrapping the identifier input / Ссылка на `ComponentStorageOutlet`, оборачивающий поле идентификатора */
+  const identifierElement = useTemplateRef<ComponentStorageOutletExpose<CmsAuthFormFieldInstance>>('identifierElement')
+  /** Template ref to the `ComponentStorageOutlet` wrapping the password input / Ссылка на `ComponentStorageOutlet`, оборачивающий поле пароля */
+  const passwordElement = useTemplateRef<ComponentStorageOutletExpose<CmsAuthFormFieldInstance>>('passwordElement')
   /** Current email or username input value / Текущее значение поля email или логина */
   const identifier = ref('')
   /** Current password input value / Текущее значение поля пароля */

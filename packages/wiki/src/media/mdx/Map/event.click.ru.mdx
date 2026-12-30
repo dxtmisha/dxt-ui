@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `click`
+
+Срабатывает при клике пользователя по области карты.
+
+**Параметры:**
+
+- `event: MapClickEvent` — географические координаты клика (`{ coordinates, originalEvent? }`).
+
+<Source code={`<Map :center="center" @click="onMapClick" />`} language="html"/>

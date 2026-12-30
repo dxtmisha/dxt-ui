@@ -25,9 +25,9 @@ export abstract class CmsStorageAbstract extends CmsProviderAbstract implements 
   protected readonly errorGroup = CMS_STORAGE_ERROR_GROUP
 
   /**
-   * Initializes the base storage provider and binds public handlers so they can be passed directly to `CmsStorage.init()` or `initCms({ storage })`.
+   * Initializes the base storage provider and binds public handlers so they can be passed directly to `CmsStorage.init()` or `initCmsApi({ storage })`.
    *
-   * Инициализирует базовый провайдер хранилища и привязывает публичные методы для прямой передачи в `CmsStorage.init()` или `initCms({ storage })`.
+   * Инициализирует базовый провайдер хранилища и привязывает публичные методы для прямой передачи в `CmsStorage.init()` или `initCmsApi({ storage })`.
    * @param options Base storage configuration / Базовая конфигурация хранилища
    */
   constructor(options: CmsStorageBaseOptions = {}) {
@@ -196,9 +196,9 @@ export abstract class CmsStorageAbstract extends CmsProviderAbstract implements 
   }
 
   /**
-   * Returns bound `CmsStorageInitOptions` handlers ready for `CmsStorage.init()` or `initCms({ storage })`.
+   * Returns bound `CmsStorageInitOptions` handlers ready for `CmsStorage.init()` or `initCmsApi({ storage })`.
    *
-   * Возвращает привязанные обработчики `CmsStorageInitOptions` для передачи в `CmsStorage.init()` или `initCms({ storage })`.
+   * Возвращает привязанные обработчики `CmsStorageInitOptions` для передачи в `CmsStorage.init()` или `initCmsApi({ storage })`.
    * @returns Bound storage handler callbacks / Объект с привязанными обработчиками хранилища
    */
   toInitOptions(): Required<CmsStorageInitOptions> {

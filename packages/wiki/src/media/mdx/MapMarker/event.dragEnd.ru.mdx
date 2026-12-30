@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `dragEnd`
+
+Срабатывает после завершения перетаскивания метки вместе с обновлением `update:coordinates`.
+
+**Параметры:**
+
+- `event: MapMarkerEvent` — `{ id, coordinates, marker }`.
+
+<Source code={`<MapMarker v-model:coordinates="point" draggable @drag-end="onDragEnd" />`} language="html"/>

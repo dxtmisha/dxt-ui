@@ -3,9 +3,9 @@ import { cmsComponentAppearanceList } from './cmsComponentAppearanceList'
 import { cmsComponentBasicList } from './cmsComponentBasicList'
 
 /**
- * Master list of components for registration in `ComponentStorage` and resolution via `CmsComponentOutlet`.
+ * Master list of components for registration in `ComponentStorage` and resolution via `ComponentStorageOutlet`.
  *
- * Главный список компонентов для регистрации в `ComponentStorage` и отображения через `CmsComponentOutlet`.
+ * Главный список компонентов для регистрации в `ComponentStorage` и отображения через `ComponentStorageOutlet`.
  */
 export const cmsComponentList: ComponentStorageList = [
   ...cmsComponentBasicList,

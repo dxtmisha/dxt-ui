@@ -1,10 +1,12 @@
 import {
   ErrorCenter,
+  ErrorCenterError,
   ErrorCenterThrowInstance,
   isDomRuntime,
   type ErrorCenterInstance
 } from '@dxtmisha/functional-basic'
 
+import { isSafeMapUrl } from './isSafeMapUrl'
 import type { MapScriptLoadOptions } from '../types/mapsTypes'
 
 /** Default script loading timeout in milliseconds / Таймаут загрузки скрипта по умолчанию */
@@ -13,11 +15,16 @@ const DEFAULT_SCRIPT_TIMEOUT_MS = 15_000
 /** Cache of in-flight and completed browser script loads / Кеш выполняемых и завершённых загрузок скриптов */
 const loadedScripts = /* #__PURE__ */ new Map<string, Promise<void>>()
 
+/** Strips query string and hash so API keys never leak into error logs / Удаляет query и hash из URL для безопасного логирования */
+function sanitizeUrlForLog(url: string): string {
+  return url.split(/[?#]/, 1)[0]
+}
+
 /**
- * Loads an external JavaScript file once in the browser with timeout and nonce support.
+ * Loads an external JavaScript file once in the browser with URL validation, timeout and nonce support.
  * Failed loads are removed from the cache so callers can retry.
  *
- * Однократно загружает внешний JS-файл в браузере с поддержкой таймаута и nonce.
+ * Однократно загружает внешний JS-файл в браузере с проверкой URL, поддержкой таймаута и nonce.
  * Неудачные загрузки удаляются из кеша для возможности повтора.
  * @param url script URL / URL скрипта
  * @param options loading options / параметры загрузки
@@ -39,19 +46,43 @@ export async function loadExternalScript(
     })
   }
 
+  if (!isSafeMapUrl(url, false)) {
+    thrower.on({
+      group: 'maps',
+      code: 'invalidScriptUrl',
+      message: 'Refused to load map script from an unsafe URL'
+    })
+  }
+
   const existing = loadedScripts.get(url)
 
   if (existing) {
     return existing
   }
 
-  const timeout = options.timeout ?? DEFAULT_SCRIPT_TIMEOUT_MS
+  const safeLogUrl = sanitizeUrlForLog(url)
+  const rawTimeout = options.timeout ?? DEFAULT_SCRIPT_TIMEOUT_MS
+  const timeout = Number.isFinite(rawTimeout) ? rawTimeout : DEFAULT_SCRIPT_TIMEOUT_MS
+
   const promise = new Promise<void>((resolve, reject) => {
     const existingTag = Array.from(document.querySelectorAll('script'))
-      .find(tag => tag.src === url && tag.dataset.dxtMapsLoaded === 'true')
+      .find(tag => (tag.src === url || tag.getAttribute('src') === url) && tag.dataset.dxtMapsLoaded === 'true')
 
     if (existingTag) {
       resolve()
+      return
+    }
+
+    const mountTarget = document.head ?? document.documentElement
+
+    if (!mountTarget) {
+      const cause = errorCenter.assign({
+        group: 'maps',
+        code: 'scriptLoadFailed',
+        message: `Document has no mount element for map script: ${safeLogUrl}`
+      })
+      errorCenter.on(cause)
+      reject(new ErrorCenterError(cause))
       return
     }
 
@@ -85,39 +116,45 @@ export async function loadExternalScript(
     const handleError = (event: Event): void => {
       cleanup()
       script.remove()
-      loadedScripts.delete(url)
-      errorCenter.on({
+      const cause = errorCenter.assign({
         group: 'maps',
         code: 'scriptLoadFailed',
-        message: `Failed to load map script: ${url}`,
+        message: `Failed to load map script: ${safeLogUrl}`,
         details: event
       })
-      reject(event)
+      errorCenter.on(cause)
+      reject(new ErrorCenterError(cause))
     }
 
     if (timeout > 0) {
       timeoutId = setTimeout(() => {
         cleanup()
         script.remove()
-        loadedScripts.delete(url)
-        const timeoutError = new Error(`Timed out loading map script: ${url}`)
-        errorCenter.on({
+        const cause = errorCenter.assign({
           group: 'maps',
           code: 'scriptTimeout',
-          message: timeoutError.message,
-          details: timeoutError
+          message: `Timed out loading map script: ${safeLogUrl}`
         })
-        reject(timeoutError)
+        errorCenter.on(cause)
+        reject(new ErrorCenterError(cause))
       }, timeout)
     }
 
     script.addEventListener('load', handleLoad)
     script.addEventListener('error', handleError)
-    document.head.appendChild(script)
+    mountTarget.appendChild(script)
   })
 
-  loadedScripts.set(url, promise)
-  return promise
+  const tracked = promise.catch((error: unknown) => {
+    if (loadedScripts.get(url) === tracked) {
+      loadedScripts.delete(url)
+    }
+
+    throw error
+  })
+
+  loadedScripts.set(url, tracked)
+  return tracked
 }
 
 /**

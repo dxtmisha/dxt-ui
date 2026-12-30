@@ -1,0 +1,39 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as MapControlSearch;
+
+@include ui.initDesignBasic('d1.mapControlSearch') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include MapControlSearch.mixinMapControlSearch;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-mapControlSearch-width: var(--d1-ref-spacing-64);
+    --d1-mapControlSearch-maxWidth: 100%;
+    
+    &__input {
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      border-radius: var(--d1-sys-rounded-lg);
+      
+      box-shadow: var(--d1-sys-shadow-sm);
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &--disabled {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+    }
+    
+    @media screen and (max-width: calc(640px - 1px)) {
+      --d1-mapControlSearch-width: 50dvw;
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

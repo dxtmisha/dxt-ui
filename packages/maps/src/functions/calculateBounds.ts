@@ -8,7 +8,9 @@ import type { MapBounds, MapCoordinates } from '../types/mapsTypes'
  * @returns bounding box or undefined if the list is empty / область границ или undefined для пустого списка
  */
 export function calculateBounds(points: readonly MapCoordinates[]): MapBounds | undefined {
-  if (points.length === 0) {
+  const count = points.length
+
+  if (count === 0) {
     return undefined
   }
 
@@ -17,7 +19,7 @@ export function calculateBounds(points: readonly MapCoordinates[]): MapBounds | 
   let minLongitude = points[0].longitude
   let maxLongitude = points[0].longitude
 
-  for (let index = 1; index < points.length; index++) {
+  for (let index = 1; index < count; index++) {
     const point = points[index]
 
     if (point.latitude < minLatitude) {

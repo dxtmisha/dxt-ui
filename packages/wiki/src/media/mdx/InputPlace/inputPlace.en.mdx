@@ -1,0 +1,38 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `InputPlace` component is a unified geographic place autocomplete field powered by `@dxtmisha/maps`.
+
+It searches countries, regions, cities, districts, streets, full addresses, and points of interest through a single constructor (`placeType`), supports hidden context prefixes prepended only to outgoing server queries (`country`, `region`, `city`, `district`, `street`, `queryPrefix`), and offers dual `v-model` modes (`string` or full `MapPlaceData` object) alongside `v-model:place` and `v-model:coordinates`.
+
+**Key features:**
+
+- **Unified Place Types:** Choose `country`, `region`, `city`, `district`, `street`, `address`, or `pointOfInterest` via `placeType`
+- **Hidden Server Query Prefixes:** Scope user input with hidden `country`, `countryCode`, `region`, `city`, `district`, `street`, and `queryPrefix` segments without cluttering the visible text box
+- **Dual `v-model` & Rich Events:** Bind either the extracted string (`valueMode="string"`) or the full structured object (`valueMode="object"`), while `@select` delivers both the specific string value and full `MapPlaceData` / `PlaceAbstract`
+- **Map Service Connection:** Connects automatically via `useMapPlacesService()` or accepts an explicit `placesService` prop for custom providers or mocks
+- **Field & Combobox Accessibility:** Full `Field` anatomy, ARIA `combobox` attributes, keyboard navigation, debouncing, and stale-response protection
+
+**Common use cases:**
+
+- Cascading location forms (country → region → city → district → street)
+- Delivery checkout city and pickup point pickers
+- Travel origin/destination search fields backed by regional map providers
+
+<Source
+    code={`
+<template>
+  <InputPlace
+    v-model="city"
+    v-model:coordinates="coordinates"
+    label="City"
+    place-type="city"
+    country="Vietnam"
+    country-code="VN"
+    @select="onSelectPlace"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> InputPlace unifies geographic autocomplete across all administrative levels with hidden query context, dual v-model output, and full Field validation.

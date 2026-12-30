@@ -1,0 +1,45 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms-api/Functions/initCmsApi - CMS Runtime Initialization'/>
+
+# `initCmsApi`
+
+Initializes core CMS runtime infrastructure in strict startup order: registers CMS error cause definitions via `registerCmsErrorCauses`, applies optional custom password provider listeners (`CmsPassword.init`) and database connection URI (`useCmsDb().setCmsDbConnectionString`), resolves the database executor, and idempotently seeds default CMS records via `seedCmsDatabase`.
+
+## How it works
+
+1. Calls `registerCmsErrorCauses(options.errorCenter, options.causes)` so structured error messages are registered before any database checks execute.
+2. Registers built-in `cms-api` translation dictionaries (`translateList` + English fallback) and optional `options.translateFiles` / `options.translateLocations` via `Translate`.
+3. Applies optional providers and configs (`password`, `file`, `email`, `sms`, `storage`, `auth`, `passwordReset`, `connectionString`).
+4. When `options.seed === false`, skips database resolution and seeding, returning an empty `CmsSeedResult`. Otherwise resolves `options.database` or `useCmsDb().getCmsDb()` and executes `await seedCmsDatabase(database, seedOptions)`.
+
+**Parameters:**
+- `options?: CmsApiInitOptions` — Optional initialization configuration:
+  - `connectionString?: string` — PostgreSQL connection URI passed to `useCmsDb().setCmsDbConnectionString()`.
+  - `database?: CmsDbExecutor` — Typed Drizzle database instance or active transaction executor (defaults to `useCmsDb().getCmsDb()`).
+  - `errorCenter?: ErrorCenterInstance` — Target `ErrorCenter` instance for registering CMS error causes.
+  - `causes?: ErrorCenterCauseList` — Custom error cause list replacing the built-in CMS causes.
+  - `password?: CmsPasswordInitOptions` — Optional custom password provider settings:
+    - `hash?: CmsPasswordHashListener` — Custom password hashing callback.
+    - `verify?: CmsPasswordVerifyListener` — Custom password verification callback.
+  - `translateFiles?: TranslateDataFile` — Additional lazy translation file loaders registered after default `cms-api` dictionaries.
+  - `translateLocations?: Record<string, Record<string, string>>` — Additional synchronous translation dictionaries by locale.
+  - `seed?: boolean | CmsSeedOptions` — Controls database seeding: `true` (default) seeds defaults, `false` skips seeding without touching the database, or pass `CmsSeedOptions` (`createdOrigins`, `permissions`, `roles`, `adminUser`) to extend/override defaults.
+
+**Returns:** `Promise<CmsSeedResult>` — Structured seed result containing `createdOrigins`, `permissions`, `roles`, and `adminUser`.
+
+## Examples
+
+```typescript
+import argon2 from 'argon2'
+import { initCmsApi } from '@dxtmisha/cms-api'
+
+// Initialize with custom connection string and Argon2 password provider
+const result = await initCmsApi({
+  connectionString: process.env.DATABASE_URL,
+  password: {
+    hash: password => argon2.hash(password),
+    verify: (password, hash) => argon2.verify(hash, password)
+  }
+})
+```

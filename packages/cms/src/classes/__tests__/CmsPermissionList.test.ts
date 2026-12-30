@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { CmsPermissionList } from '../CmsPermissionList'
-import type { CmsPermission } from '../../types/cmsPermissionTypes'
+import type { CmsPermission } from '../../types/user/cmsPermissionTypes'
 
 const samplePermissions: CmsPermission[] = [
   {

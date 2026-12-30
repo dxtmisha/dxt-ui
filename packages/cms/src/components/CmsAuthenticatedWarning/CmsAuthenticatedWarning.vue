@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTranslateRef } from '@dxtmisha/functional'
-
-import CmsComponentOutlet from '../CmsComponentOutlet.vue'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 
 import {
   CmsAuthenticatedWarningDefaults,
@@ -29,7 +27,7 @@ const warningLabel = computed(() => props.label || translate.value['cms-auth-alr
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     name="alert-warning"
     class="cms-authenticated-warning"
     role="status"

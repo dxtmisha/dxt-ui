@@ -359,4 +359,44 @@ describe('Chart (Integration)', () => {
     // Top stacked series path sits higher (smaller Y) than base series
     expect(linePaths[0].getAttribute('d')).not.toBe(linePaths[1].getAttribute('d'))
   })
+
+  it('supports auto modifier class for parent-bound absolute sizing', async () => {
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    cleanups.push(() => host.remove())
+
+    const props = reactive<ChartProps>({
+      auto: true,
+      width: 320,
+      height: 180,
+      data: [{ x: 1, y: 10 }, { x: 2, y: 30 }]
+    })
+
+    const app = createApp(defineComponent({
+      setup() {
+        const design = new ChartDesign<ChartComponents, ChartExpose, ChartClasses, ChartProps>(
+          'd1.chart',
+          props,
+          {
+            components: chartComponents,
+            classes: computed<ConstrClasses>(() => ({
+              main: {
+                'd1-chart': true,
+                'd1-chart--auto': Boolean(props.auto)
+              }
+            }))
+          }
+        )
+        return design.render()
+      }
+    }))
+
+    app.mount(host)
+    cleanups.push(() => app.unmount())
+    await nextTick()
+
+    const root = host.querySelector('.d1-chart')
+    expect(root?.classList.contains('d1-chart--auto')).toBe(true)
+    expect(root?.querySelector('.d1-chart__canvas')).not.toBeNull()
+  })
 })

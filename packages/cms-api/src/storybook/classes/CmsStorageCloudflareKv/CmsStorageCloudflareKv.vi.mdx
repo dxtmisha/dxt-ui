@@ -36,7 +36,7 @@ Khởi tạo nhà cung cấp lưu trữ Cloudflare Workers KV. Xác thực `acco
 **Giá trị trả về:** `CmsStorageCloudflareKv` — thực thể nhà cung cấp lưu trữ Cloudflare KV đã cấu hình.
 
 ```typescript
-import { CmsStorageCloudflareKv, initCms } from '@dxtmisha/cms-api'
+import { CmsStorageCloudflareKv, initCmsApi } from '@dxtmisha/cms-api'
 
 // Chế độ REST API (Node.js)
 const storage = new CmsStorageCloudflareKv({
@@ -46,7 +46,7 @@ const storage = new CmsStorageCloudflareKv({
   prefix: 'cms-storage'
 })
 
-await initCms({
+await initCmsApi({
   storage: storage.toInitOptions()
 })
 ```
@@ -59,7 +59,7 @@ await initCms({
 - `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — tuần tự hóa và lưu mục JSON kèm TTL gốc khi >= `60` giây và kiểm soát `expiresAt` trong JSON.
 - `remove(key?: unknown, group?: string | null): Promise<void>` — xóa mục KV theo khóa và nhóm tùy chọn, bỏ qua phản hồi `404`.
 - `clear(group?: string | null): Promise<void>` — liệt kê và xóa toàn bộ khóa KV khớp tiền tố nhóm hoặc tiền tố nhà cung cấp.
-- `toInitOptions(): Required<CmsStorageInitOptions>` — trả về các hàm `{ get, set, remove, clear }` đã ràng buộc cho `CmsStorage.init()` hoặc `initCms({ storage })`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — trả về các hàm `{ get, set, remove, clear }` đã ràng buộc cho `CmsStorage.init()` hoặc `initCmsApi({ storage })`.
 
 ### Phương thức triển khai bảo vệ (Protected)
 

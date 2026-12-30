@@ -949,6 +949,50 @@
     "./D1FormattedList": {
       "types": "./dist/library/D1FormattedList.d.ts",
       "default": "./dist/library/D1FormattedList.js"
+    },
+    "./D1InputPlace": {
+      "types": "./dist/library/D1InputPlace.d.ts",
+      "default": "./dist/library/D1InputPlace.js"
+    },
+    "./D1InputAddress": {
+      "types": "./dist/library/D1InputAddress.d.ts",
+      "default": "./dist/library/D1InputAddress.js"
+    },
+    "./D1MapControlZoom": {
+      "types": "./dist/library/D1MapControlZoom.d.ts",
+      "default": "./dist/library/D1MapControlZoom.js"
+    },
+    "./D1MapControlGeolocation": {
+      "types": "./dist/library/D1MapControlGeolocation.d.ts",
+      "default": "./dist/library/D1MapControlGeolocation.js"
+    },
+    "./D1MapControlMapType": {
+      "types": "./dist/library/D1MapControlMapType.d.ts",
+      "default": "./dist/library/D1MapControlMapType.js"
+    },
+    "./D1MapControlScale": {
+      "types": "./dist/library/D1MapControlScale.d.ts",
+      "default": "./dist/library/D1MapControlScale.js"
+    },
+    "./D1MapControls": {
+      "types": "./dist/library/D1MapControls.d.ts",
+      "default": "./dist/library/D1MapControls.js"
+    },
+    "./D1MapMarker": {
+      "types": "./dist/library/D1MapMarker.d.ts",
+      "default": "./dist/library/D1MapMarker.js"
+    },
+    "./D1MapOverlay": {
+      "types": "./dist/library/D1MapOverlay.d.ts",
+      "default": "./dist/library/D1MapOverlay.js"
+    },
+    "./D1Map": {
+      "types": "./dist/library/D1Map.d.ts",
+      "default": "./dist/library/D1Map.js"
+    },
+    "./D1MapControlSearch": {
+      "types": "./dist/library/D1MapControlSearch.d.ts",
+      "default": "./dist/library/D1MapControlSearch.js"
     }
   },
   "buildOptions": {
@@ -964,6 +1008,7 @@
     "@dxtmisha/constructor": ">=2.5.0",
     "@dxtmisha/functional": ">=2.8.0",
     "@dxtmisha/functional-basic": ">=2.6.0",
+    "@dxtmisha/maps": ">=0.2.0",
     "@dxtmisha/media": ">=1.2.0",
     "@dxtmisha/styles": ">=1.2.0",
     "@dxtmisha/video": ">=0.1.0",

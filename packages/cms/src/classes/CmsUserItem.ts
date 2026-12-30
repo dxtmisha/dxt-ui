@@ -4,7 +4,7 @@ import { CmsRoleList } from './CmsRoleList'
 import {
   type CmsUser,
   CmsUserStatus
-} from '../types/cmsUserTypes'
+} from '../types/user/cmsUserTypes'
 
 /**
  * Immutable frontend item wrapper for working with a single CMS user record.

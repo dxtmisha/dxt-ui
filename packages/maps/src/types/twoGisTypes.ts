@@ -39,7 +39,7 @@ export interface TwoGisOverlayInstance {
 export interface TwoGisMapInstance {
   getCenter: () => readonly [number, number]
   getZoom: () => number
-  getBounds: () => TwoGisBounds
+  getBounds: () => TwoGisBounds | undefined
   setCenter: (coordinates: readonly [number, number], options?: Record<string, unknown>) => void
   setZoom: (zoom: number, options?: Record<string, unknown>) => void
   fitBounds: (bounds: TwoGisBounds, options?: Record<string, unknown>) => void
@@ -71,8 +71,10 @@ export interface TwoGisCatalogItem {
   readonly id?: string
   readonly name?: string
   readonly full_name?: string
+  readonly full_address_name?: string
   readonly address_name?: string
   readonly building_name?: string
+  readonly country_code?: string
   readonly type?: string
   readonly subtype?: string
   readonly point?: {
@@ -92,6 +94,13 @@ export interface TwoGisCatalogItem {
 
 /** Envelope returned by 2GIS Catalog API 3.0 / Ответ 2GIS Catalog API 3.0 */
 export interface TwoGisCatalogResponse {
+  readonly meta?: {
+    readonly code?: number
+    readonly error?: {
+      readonly type?: string
+      readonly message?: string
+    }
+  }
   readonly result?: {
     readonly items?: readonly TwoGisCatalogItem[]
   }

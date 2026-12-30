@@ -1,13 +1,11 @@
 <script setup lang="ts">
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 
 import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
 import { useCmsPasswordResetFormElements } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormElements'
 import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
-
-import { CmsPasswordResetFormField } from '../../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormField } from '../../../types/user/cmsPasswordResetFormTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormInputEmail'
@@ -28,7 +26,7 @@ const setElement = bindPasswordResetFormElement(CmsPasswordResetFormField.email)
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     :ref="setElement"
     key="email"
     name="input"

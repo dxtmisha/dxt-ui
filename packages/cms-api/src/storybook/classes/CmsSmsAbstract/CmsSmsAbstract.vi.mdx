@@ -11,7 +11,7 @@ Lớp `CmsSmsAbstract` kế thừa `CmsNotificationAbstract` và là **Lớp cơ
 - **Chuẩn hóa số điện thoại E.164** — loại bỏ ký tự định dạng và xác thực số điện thoại bằng `CmsVerification.normalizePhone(recipient, false)` (chỉ gồm chữ số, không có dấu `+`).
 - **Hỗ trợ Sender ID dạng chữ-số** — chấp nhận cả số điện thoại và định danh người gửi (như `'DXT-CMS'`) cho `from`/`defaultFrom`, đồng thời chặn `CR`, `LF`, `NUL`.
 - **Kiểm tra nội dung bắt buộc** — cắt khoảng trắng `text` và ném `cms-sms:invalidMessage` nếu rỗng hoặc thiếu.
-- **Đăng ký trực tiếp** — các lớp con kế thừa `send()` và `toInitOptions()`, truyền thẳng vào `CmsSms.init(provider)` hoặc `initCms({ sms: provider })`.
+- **Đăng ký trực tiếp** — các lớp con kế thừa `send()` và `toInitOptions()`, truyền thẳng vào `CmsSms.init(provider)` hoặc `initCmsApi({ sms: provider })`.
 
 ## Khởi tạo
 

@@ -1,0 +1,27 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `MapControlScale` component renders a live geodesic distance scale bar calculated from the map latitude and zoom level.
+
+It uses the Web Mercator ground resolution formula (`156543.03392 * cos(latitude) / 2^zoom`), snaps distances to clean `1-2-5` steps within `maxWidth`, formats localized units via `GeoIntl.unit`, and updates bar width declaratively through a CSS custom property.
+
+**Key features:**
+
+- **Metric & Imperial Units:** Switch between meters/kilometers (`unit="metric"`) and feet/miles (`unit="imperial"`)
+- **Geodesic Accuracy:** Accounts for latitude cosine projection distortion and current zoom level
+- **Context & Standalone Support:** Reads `center.latitude` and `zoom` from parent `Map` automatically or accepts explicit `latitude` and `zoom` props
+
+**Common use cases:**
+
+- Distance reference bar in the bottom corner of interactive maps
+- Custom telemetry headers displaying live map scale via scoped `#default` slot
+
+<Source
+    code={`
+<template>
+  <MapControlScale unit="metric" :max-width="120" />
+</template>
+    `}
+    language="html"
+/>
+
+> MapControlScale renders an accurate, localized geodesic scale bar that adapts live to latitude and zoom changes.

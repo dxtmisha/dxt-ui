@@ -1,0 +1,12 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `suggestions`
+
+Fired whenever autocomplete suggestions are returned from the connected places service.
+
+**Parameters:**
+
+- `items: PlaceSuggestion[]` — normalized list of place suggestions.
+- `serverQuery: string` — full query string sent to the places service (including hidden prefixes).
+
+<Source code={`<InputPlace @suggestions="onSuggestions" />`} language="html"/>

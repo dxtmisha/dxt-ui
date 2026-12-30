@@ -262,6 +262,18 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textEnterAddress: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Placeholder prompt for entering a street address',
+        ru: 'Подсказка для ввода почтового или уличного адреса'
+      }
+    },
+    hide: true
+  },
   textEntriesMatch: {
     type: StorybookControl.text,
     options: {
@@ -390,6 +402,186 @@ export const wikiText: StorybookArgsToList = {
       description: {
         en: 'Loading file text',
         ru: 'Текст загрузки файла'
+      }
+    },
+    hide: true
+  },
+  textMap: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for the interactive map region',
+        ru: 'Доступное имя интерактивной области карты'
+      }
+    },
+    hide: true
+  },
+  textMapControls: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for map controls toolbar',
+        ru: 'Доступное имя панели элементов управления картой'
+      }
+    },
+    hide: true
+  },
+  textMapEmpty: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Empty state text shown when no map coordinates or markers are provided',
+        ru: 'Текст пустого состояния, когда не заданы координаты и метки карты'
+      }
+    },
+    hide: true
+  },
+  textMapError: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Fallback error message when the map fails to initialize',
+        ru: 'Сообщение об ошибке по умолчанию при сбое инициализации карты'
+      }
+    },
+    hide: true
+  },
+  textMapFitMarkers: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for fitting map bounds to all markers',
+        ru: 'Доступная подпись кнопки подгонки области карты под все метки'
+      }
+    },
+    hide: true
+  },
+  textMapFullscreen: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for entering map fullscreen mode',
+        ru: 'Доступная подпись кнопки перехода карты в полноэкранный режим'
+      }
+    },
+    hide: true
+  },
+  textMapFullscreenExit: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for exiting map fullscreen mode',
+        ru: 'Доступная подпись кнопки выхода карты из полноэкранного режима'
+      }
+    },
+    hide: true
+  },
+  textMapGeolocation: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for locating current user position',
+        ru: 'Доступная подпись кнопки определения текущего местоположения'
+      }
+    },
+    hide: true
+  },
+  textMapHybrid: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Label for hybrid map layer type',
+        ru: 'Подпись типа слоя карты «Гибрид»'
+      }
+    },
+    hide: true
+  },
+  textMapRoadmap: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Label for roadmap base map layer type',
+        ru: 'Подпись базового типа слоя карты «Схема»'
+      }
+    },
+    hide: true
+  },
+  textMapSatellite: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Label for satellite map layer type',
+        ru: 'Подпись типа слоя карты «Спутник»'
+      }
+    },
+    hide: true
+  },
+  textMapScale: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label prefix for map scale bar',
+        ru: 'Префикс доступной подписи линейки масштаба карты'
+      }
+    },
+    hide: true
+  },
+  textMapSearch: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Placeholder and accessible label for map search input',
+        ru: 'Плейсхолдер и доступная подпись поля поиска на карте'
+      }
+    },
+    hide: true
+  },
+  textMapTerrain: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Label for terrain map layer type',
+        ru: 'Подпись типа слоя карты «Рельеф»'
+      }
+    },
+    hide: true
+  },
+  textMapType: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for map layer switcher control',
+        ru: 'Доступная подпись переключателя типов слоёв карты'
       }
     },
     hide: true
@@ -646,6 +838,18 @@ export const wikiText: StorybookArgsToList = {
     },
     hide: true
   },
+  textSelectPlace: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Placeholder prompt for selecting a geographic place',
+        ru: 'Подсказка для выбора географического места'
+      }
+    },
+    hide: true
+  },
   textShow: {
     type: StorybookControl.text,
     options: {
@@ -702,6 +906,30 @@ export const wikiText: StorybookArgsToList = {
       description: {
         en: 'Upload success text',
         ru: 'Текст успешной загрузки'
+      }
+    },
+    hide: true
+  },
+  textZoomIn: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for zooming in on the map',
+        ru: 'Доступная подпись кнопки увеличения масштаба карты'
+      }
+    },
+    hide: true
+  },
+  textZoomOut: {
+    type: StorybookControl.text,
+    options: {
+      category: StorybookCategory.text,
+      type: 'string | (() => string)',
+      description: {
+        en: 'Accessible label for zooming out on the map',
+        ru: 'Доступная подпись кнопки уменьшения масштаба карты'
       }
     },
     hide: true

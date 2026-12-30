@@ -8,7 +8,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 ## Основные возможности
 
-- **Единый контракт `CmsFileProvider`** — реализует `get`, `add`, `remove` и `toInitOptions()`, привязывая обработчики в конструкторе для прямой передачи в `CmsFile.init()` или `initCms({ file })`.
+- **Единый контракт `CmsFileProvider`** — реализует `get`, `add`, `remove` и `toInitOptions()`, привязывая обработчики в конструкторе для прямой передачи в `CmsFile.init()` или `initCmsApi({ file })`.
 - **Универсальная нормализация бинарных данных** — преобразует `File`, `Blob`, `ArrayBuffer`, срезы `ArrayBufferView`, data URL стандарта RFC 2397 (Base64, MIME-параметры, UTF-8), строки, объекты-дескрипторы и JSON-объекты в `{ bytes, contentType, extension }`.
 - **Строгая изоляция префикса и `publicUrl`** — разделяет файлы по `prefix` и `group` (`g/<group>/<timestamp>-<uuid>.<ext>` или `root/<timestamp>-<uuid>.<ext>`), блокирует ключи чужих префиксов и POSIX/Windows path traversal в `get()`/`remove()`, сохраняет внешние URL в `get()` и игнорирует их в `remove()`.
 - **Централизованная обработка ошибок** — проверяет обязательные настройки через `getRequiredConfigValue()`, загружает опциональные SDK через `loadSdk()` и маршрутизирует сбои через `ErrorCenterThrow.handle()`.
@@ -93,18 +93,18 @@ await fileProvider.remove(storedKey, 'user:avatar')
 
 #### `toInitOptions`
 
-Возвращает привязанные обработчики `{ add, remove, get }`, совместимые с `CmsFile.init()` и `initCms({ file })`.
+Возвращает привязанные обработчики `{ add, remove, get }`, совместимые с `CmsFile.init()` и `initCmsApi({ file })`.
 
 **Параметры:** нет.
 
 **Возвращает:** `Required<CmsFileInitOptions>` — объект с привязанными обработчиками файлового хранилища.
 
 ```typescript
-import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+import { CmsFileLocal, initCmsApi } from '@dxtmisha/cms-api'
 
 const file = new CmsFileLocal({ directory: './public/uploads', prefix: 'media', publicUrl: '/uploads' })
 
-await initCms({
+await initCmsApi({
   file: file.toInitOptions()
 })
 ```

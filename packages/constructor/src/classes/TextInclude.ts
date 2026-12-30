@@ -248,6 +248,11 @@ export class TextInclude {
     return this.get('textEndDate')
   }
 
+  /** Enter address text / Текст ввода адреса */
+  get enterAddress(): string | undefined {
+    return this.get('textEnterAddress')
+  }
+
   /** Enter date text / Текст ввода даты */
   get enterDate(): string | undefined {
     return this.get('textEnterDate')
@@ -331,6 +336,81 @@ export class TextInclude {
   /** Loading file text / Текст загрузки файла */
   get loadingFile(): string | undefined {
     return this.get('textLoadingFile')
+  }
+
+  /** Accessible map label / Доступная подпись карты */
+  get map(): string | undefined {
+    return this.get('textMap')
+  }
+
+  /** Accessible map controls label / Доступная подпись панели управления картой */
+  get mapControls(): string | undefined {
+    return this.get('textMapControls')
+  }
+
+  /** Empty map text / Текст пустого состояния карты */
+  get mapEmpty(): string | undefined {
+    return this.get('textMapEmpty')
+  }
+
+  /** Map loading error text / Текст ошибки загрузки карты */
+  get mapError(): string | undefined {
+    return this.get('textMapError')
+  }
+
+  /** Fit all markers button text / Текст кнопки показа всех меток */
+  get mapFitMarkers(): string | undefined {
+    return this.get('textMapFitMarkers')
+  }
+
+  /** Enter map fullscreen text / Текст входа в полноэкранный режим карты */
+  get mapFullscreen(): string | undefined {
+    return this.get('textMapFullscreen')
+  }
+
+  /** Exit map fullscreen text / Текст выхода из полноэкранного режима карты */
+  get mapFullscreenExit(): string | undefined {
+    return this.get('textMapFullscreenExit')
+  }
+
+  /** Locate current user position text / Текст определения текущего местоположения */
+  get mapGeolocation(): string | undefined {
+    return this.get('textMapGeolocation')
+  }
+
+  /** Hybrid map layer label / Подпись гибридного слоя карты */
+  get mapHybrid(): string | undefined {
+    return this.get('textMapHybrid')
+  }
+
+  /** Roadmap layer label / Подпись слоя схемы карты */
+  get mapRoadmap(): string | undefined {
+    return this.get('textMapRoadmap')
+  }
+
+  /** Satellite layer label / Подпись спутникового слоя карты */
+  get mapSatellite(): string | undefined {
+    return this.get('textMapSatellite')
+  }
+
+  /** Accessible map scale bar label / Доступная подпись линейки масштаба карты */
+  get mapScale(): string | undefined {
+    return this.get('textMapScale')
+  }
+
+  /** Accessible map search placeholder and label / Плейсхолдер и доступная подпись поиска на карте */
+  get mapSearch(): string | undefined {
+    return this.get('textMapSearch')
+  }
+
+  /** Terrain layer label / Подпись рельефного слоя карты */
+  get mapTerrain(): string | undefined {
+    return this.get('textMapTerrain')
+  }
+
+  /** Map type switcher label / Подпись переключателя типа карты */
+  get mapType(): string | undefined {
+    return this.get('textMapType')
   }
 
   /** Maximum text / Текст максимума */
@@ -520,6 +600,11 @@ export class TextInclude {
   /** Select month text / Текст выбора месяца */
   get selectMonth(): string | undefined {
     return this.get('textSelectMonth')
+  }
+
+  /** Select place text / Текст выбора места */
+  get selectPlace(): string | undefined {
+    return this.get('textSelectPlace')
   }
 
   /** Select range text / Текст выбора диапазона дат */

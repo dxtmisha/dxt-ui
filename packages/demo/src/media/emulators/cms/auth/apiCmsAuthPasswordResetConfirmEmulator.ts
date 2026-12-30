@@ -10,7 +10,7 @@ import type {
   CmsPasswordResetConfirmData,
   CmsPasswordResetEmailConfirmPayload,
   CmsPasswordResetSmsConfirmPayload
-} from '../../../../../../cms/src/types/cmsPasswordResetTypes'
+} from '../../../../../../cms/src/types/user/cmsPasswordResetTypes'
 import { createCmsError, createCmsSuccess, createCmsSuccessData } from '../fixtures/cmsEmulatorFixtures'
 
 /** Minimum required length for the new password / Минимальная требуемая длина нового пароля */

@@ -1,12 +1,14 @@
 import {
   ErrorCenter,
+  ErrorCenterError,
   isFilled,
   uniqueArray,
   type ErrorCenterInstance
 } from '@dxtmisha/functional-basic'
 
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import type { PlaceAbstract } from './PlaceAbstract'
-import type { PlaceRules } from './PlaceRules'
+import type { PlaceRulesContract } from '../../types/mapsConfigTypes'
 import type {
   MapCoordinates,
   PlaceAddressSearchOptions,
@@ -33,9 +35,35 @@ export abstract class PlacesServiceAbstract<RawPlace, Place extends PlaceAbstrac
    * @param errorCenter error reporting instance / экземпляр центра ошибок
    */
   constructor(
-    protected readonly rules?: PlaceRules<RawPlace, Place>,
+    protected readonly rules?: PlaceRulesContract<Place>,
     protected readonly errorCenter: ErrorCenterInstance = ErrorCenter.getItem()
   ) {
+  }
+
+  /**
+   * Loads full place details by provider identifier.
+   *
+   * Загружает полную информацию о месте по идентификатору провайдера.
+   * @param placeId provider place identifier / идентификатор места у провайдера
+   * @param options details options / параметры запроса деталей
+   * @returns found place or empty place / найденное место или пустое место
+   */
+  async getPlaceById(
+    placeId: string,
+    options: PlaceDetailsOptions = {}
+  ): Promise<Place> {
+    if (!isFilled(placeId.trim())) {
+      return this.createEmptyPlace()
+    }
+
+    try {
+      const place = await this.fetchById(placeId, options.language)
+      return this.applyRules(place)
+    } catch (error) {
+      this.reportError('placeDetails', error)
+    }
+
+    return this.createEmptyPlace()
   }
 
   /**
@@ -59,11 +87,9 @@ export abstract class PlacesServiceAbstract<RawPlace, Place extends PlaceAbstrac
     try {
       const countryCodes = this.resolveCountryCodes(options.countryCode)
       const suggestions = await this.fetchAutocomplete(trimmedQuery, countryCodes, options)
-      return options.limit !== undefined
-        ? suggestions.slice(0, Math.max(0, options.limit))
-        : suggestions
+      return this.applyLimit(suggestions, options.limit)
     } catch (error) {
-      this.errorCenter.on({ group: 'maps', code: 'autocomplete', details: error })
+      this.reportError('autocomplete', error)
     }
 
     return []
@@ -88,32 +114,6 @@ export abstract class PlacesServiceAbstract<RawPlace, Place extends PlaceAbstrac
   }
 
   /**
-   * Loads full place details by provider identifier.
-   *
-   * Загружает полную информацию о месте по идентификатору провайдера.
-   * @param placeId provider place identifier / идентификатор места у провайдера
-   * @param options details options / параметры запроса деталей
-   * @returns found place or empty place / найденное место или пустое место
-   */
-  async getPlaceById(
-    placeId: string,
-    options: PlaceDetailsOptions = {}
-  ): Promise<Place> {
-    if (!isFilled(placeId.trim())) {
-      return this.createEmptyPlace()
-    }
-
-    try {
-      const place = await this.fetchById(placeId, options.language)
-      return this.applyRules(place)
-    } catch (error) {
-      this.errorCenter.on({ group: 'maps', code: 'placeDetails', details: error })
-    }
-
-    return this.createEmptyPlace()
-  }
-
-  /**
    * Finds the place located at the provided coordinates.
    *
    * Возвращает место по координатам.
@@ -125,11 +125,15 @@ export abstract class PlacesServiceAbstract<RawPlace, Place extends PlaceAbstrac
     coordinates: MapCoordinates,
     options: PlaceReverseGeocodeOptions = {}
   ): Promise<Place> {
+    if (!isValidCoordinates(coordinates)) {
+      return this.createEmptyPlace()
+    }
+
     try {
       const place = await this.fetchByCoordinates(coordinates, options.language)
       return this.applyRules(place)
     } catch (error) {
-      this.errorCenter.on({ group: 'maps', code: 'reverseGeocode', details: error })
+      this.reportError('reverseGeocode', error)
     }
 
     return this.createEmptyPlace()
@@ -195,17 +199,19 @@ export abstract class PlacesServiceAbstract<RawPlace, Place extends PlaceAbstrac
     coordinates: MapCoordinates,
     options: PlaceNearbySearchOptions = {}
   ): Promise<Place[]> {
+    if (!isValidCoordinates(coordinates)) {
+      return []
+    }
+
     try {
       const results = await this.fetchNearby(coordinates, options)
       const processed = this.rules
         ? await this.rules.applyList(results, place => this.fetchNeutralPlace(place))
         : results.filter(place => place.hasData())
 
-      return options.limit !== undefined
-        ? processed.slice(0, Math.max(0, options.limit))
-        : processed
+      return this.applyLimit(processed, options.limit)
     } catch (error) {
-      this.errorCenter.on({ group: 'maps', code: 'searchNearby', details: error })
+      this.reportError('searchNearby', error)
     }
 
     return []
@@ -241,6 +247,21 @@ export abstract class PlacesServiceAbstract<RawPlace, Place extends PlaceAbstrac
   ): Promise<string[]> {
     const places = await this.findPlaces(query, options, options.strict ? 'region' : undefined)
     return this.toNames(places, place => place.getRegion())
+  }
+
+  /**
+   * Truncates a result list according to a finite non-negative limit.
+   *
+   * Ограничивает список результатов по конечному неотрицательному лимиту.
+   * @param items source items / исходный список
+   * @param limit optional maximum count / необязательный лимит
+   */
+  protected applyLimit<Item>(items: readonly Item[], limit?: number): Item[] {
+    if (limit !== undefined && Number.isFinite(limit)) {
+      return items.slice(0, Math.max(0, Math.trunc(limit)))
+    }
+
+    return [...items]
   }
 
   /**
@@ -356,7 +377,7 @@ export abstract class PlacesServiceAbstract<RawPlace, Place extends PlaceAbstrac
       const neutralPlace = await this.fetchById(id, 'en')
       return neutralPlace.hasData() ? neutralPlace : place
     } catch (error) {
-      this.errorCenter.on({ group: 'maps', code: 'neutralPlace', details: error })
+      this.reportError('neutralPlace', error)
     }
 
     return place
@@ -396,7 +417,7 @@ export abstract class PlacesServiceAbstract<RawPlace, Place extends PlaceAbstrac
     }
 
     try {
-      const requestedCountry = options.countryCode?.toUpperCase()
+      const requestedCountry = options.countryCode?.trim().toUpperCase()
       const countryCodes = this.resolveCountryCodes(requestedCountry)
       const rawPlaces = await this.fetchPlaces(query, countryCodes, options, type)
       const normalizedPlaces = this.rules
@@ -407,14 +428,25 @@ export abstract class PlacesServiceAbstract<RawPlace, Place extends PlaceAbstrac
         ? normalizedPlaces.filter(place => place.getCountryCode() === requestedCountry)
         : normalizedPlaces
 
-      return options.limit !== undefined
-        ? filteredPlaces.slice(0, Math.max(0, options.limit))
-        : filteredPlaces
+      return this.applyLimit(filteredPlaces, options.limit)
     } catch (error) {
-      this.errorCenter.on({ group: 'maps', code: 'search', details: error })
+      this.reportError('search', error)
     }
 
     return []
+  }
+
+  /**
+   * Reports an error to ErrorCenter without double-reporting already handled `ErrorCenterError` instances.
+   *
+   * Отправляет ошибку в ErrorCenter без дублирования уже обработанных `ErrorCenterError`.
+   * @param code error code / код ошибки
+   * @param error caught error / перехваченная ошибка
+   */
+  protected reportError(code: string, error: unknown): void {
+    if (!(error instanceof ErrorCenterError)) {
+      this.errorCenter.on({ group: 'maps', code, details: error })
+    }
   }
 
   /**
@@ -428,7 +460,12 @@ export abstract class PlacesServiceAbstract<RawPlace, Place extends PlaceAbstrac
       return []
     }
 
-    const normalizedCode = countryCode.toUpperCase()
+    const normalizedCode = countryCode.trim().toUpperCase()
+
+    if (!normalizedCode) {
+      return []
+    }
+
     return this.rules?.getSecondaryCountryCodes(normalizedCode) ?? [normalizedCode]
   }
 

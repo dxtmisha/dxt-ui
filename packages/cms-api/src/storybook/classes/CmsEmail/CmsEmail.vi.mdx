@@ -54,7 +54,7 @@ CmsEmail.reset()
 **Trả về:** `typeof CmsEmail` — tham chiếu lớp `CmsEmail` để gọi nối chuỗi.
 
 ```typescript
-import { CmsEmail, initCms } from '@dxtmisha/cms-api'
+import { CmsEmail, initCmsApi } from '@dxtmisha/cms-api'
 
 // 1. Đăng ký callback listener kèm người gửi mặc định
 CmsEmail.init(
@@ -68,8 +68,8 @@ CmsEmail.init(
 // 2. Đăng ký trực tiếp provider CmsEmailAbstract (chuẩn hóa một lần)
 CmsEmail.init(emailProvider)
 
-// 3. Hoặc cấu hình qua initCms()
-await initCms({ email: emailProvider })
+// 3. Hoặc cấu hình qua initCmsApi()
+await initCmsApi({ email: emailProvider })
 ```
 
 ### Gửi email

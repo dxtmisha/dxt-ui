@@ -1,14 +1,15 @@
 <script setup lang="ts">
+import { ComponentStorageOutlet } from '@dxtmisha/functional'
+
 import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
 import CmsPasswordResetFormInputCode from './CmsPasswordResetFormInputCode.vue'
 import CmsPasswordResetFormInputPhone from './CmsPasswordResetFormInputPhone.vue'
 import CmsPasswordResetFormInputToken from './CmsPasswordResetFormInputToken.vue'
 import CmsPasswordResetFormSubmitButton from './CmsPasswordResetFormSubmitButton.vue'
 
-import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
+import { CmsPasswordResetChannel } from '../../../types/user/cmsPasswordResetTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormStepVerifyCode'
@@ -18,7 +19,7 @@ const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     name="block"
     class="cms-password-reset-form__step-verify-code"
   >
@@ -32,7 +33,7 @@ const { passwordResetFormChannel } = useCmsPasswordResetFormChannel()
     <CmsPasswordResetFormError />
 
     <CmsPasswordResetFormSubmitButton />
-  </CmsComponentOutlet>
+  </ComponentStorageOutlet>
 </template>
 
 <style lang="scss"></style>

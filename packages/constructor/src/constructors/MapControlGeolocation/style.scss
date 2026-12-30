@@ -1,0 +1,11 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinMapControlGeolocation {
+  display: inline-flex;
+  align-items: center;
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+    pointer-events: none;
+  }
+}

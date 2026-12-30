@@ -54,7 +54,7 @@ CmsSms.reset()
 **Возвращает:** `typeof CmsSms` — ссылку на класс `CmsSms` для цепочки вызовов.
 
 ```typescript
-import { CmsSms, initCms } from '@dxtmisha/cms-api'
+import { CmsSms, initCmsApi } from '@dxtmisha/cms-api'
 
 // 1. Регистрация коллбека с буквенно-цифровым Sender ID
 CmsSms.init(
@@ -68,8 +68,8 @@ CmsSms.init(
 // 2. Прямая регистрация провайдера CmsSmsAbstract (один проход нормализации)
 CmsSms.init(smsProvider)
 
-// 3. Или настройка через initCms()
-await initCms({ sms: smsProvider })
+// 3. Или настройка через initCmsApi()
+await initCmsApi({ sms: smsProvider })
 ```
 
 ### Отправка

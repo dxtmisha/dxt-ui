@@ -1,0 +1,58 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms/Functions/dxtCmsPlugin - Vue плагин CMS'/>
+
+# `dxtCmsPlugin`
+
+`dxtCmsPlugin` — это плагин для Vue 3, который инициализирует `@dxtmisha/cms` через вызов `initCms`. Он регистрирует стандартные UI-компоненты CMS, логические иконки, словари переводов на 16 языков, пути конечных точек API и глобальные настройки процесса в `GlobalServer` до монтирования приложения.
+
+**Параметры:**
+- `app: App` — Экземпляр приложения Vue.
+- `options?: CmsInitOptions` — Необязательный объект конфигурации инициализации CMS (по умолчанию `{}`).
+
+**Возвращает:**
+`Plugin<[options?: CmsInitOptions]>` — Объект плагина Vue 3, совместимый с `app.use(...)`.
+
+## Установка
+
+Подключите плагин в `main.ts` перед монтированием приложения:
+
+```typescript
+import { createApp } from 'vue'
+import { CmsGlobalKey, dxtCmsPlugin } from '@dxtmisha/cms'
+import App from './App.vue'
+
+const app = createApp(App)
+
+app.use(dxtCmsPlugin, {
+  apiBasePath: '/api/cms',
+  global: {
+    [CmsGlobalKey.title]: 'Панель управления',
+    [CmsGlobalKey.passwordResetSms]: true
+  }
+})
+
+app.mount('#app')
+```
+
+## Процесс инициализации
+
+При установке `dxtCmsPlugin` вызывает `initCms(options)`, выполняя шаги по порядку:
+
+1. **Компоненты (`initCmsComponents`)** — Регистрирует `cmsComponentList` в `ComponentStorage`, а затем необязательные переопределения из `options.components`.
+2. **Иконки (`initCmsIcons`)** — Регистрирует стандартные логические иконки в `CmsIcon`, а затем переопределения из `options.icons`.
+3. **Переводы (`initCmsTranslate`)** — Регистрирует ленивые загрузчики переводов для 16 локалей и синхронный английский словарь по умолчанию, а затем `options.translateFiles` и `options.translateLocations`.
+4. **Пути API (`initCmsApiPath`)** — Применяет переопределения `options.apiBasePath` и `options.apiPathList` в `CmsApiPath`.
+5. **Глобальные настройки (`initCmsGlobal`)** — Сохраняет объединённые значения `CMS_GLOBAL_DEFAULTS` и `options.global` в `GlobalServer`.
+
+## Типы данных
+
+### `CmsInitOptions`
+
+- `apiBasePath?: string` — Переопределение базового префикса пути CMS API.
+- `apiPathList?: Readonly<CmsApiPathList>` — Переопределения карты URL конечных точек для `CmsApiPath`.
+- `components?: ComponentStorageList` — Пользовательские UI-компоненты, регистрируемые после `cmsComponentList`.
+- `icons?: Readonly<CmsIconList>` — Пользовательские переопределения логических иконок для `CmsIcon`.
+- `translateFiles?: TranslateDataFile` — Дополнительные ленивые загрузчики файлов перевода, регистрируемые после `translateList`.
+- `translateLocations?: Record<string, Record<string, string>>` — Дополнительные синхронные словари переводов по локалям.
+- `global?: CmsGlobalOptions` — Глобальная конфигурация уровня процесса, сохраняемая в `GlobalServer` (ключи из `CmsGlobalKey`).

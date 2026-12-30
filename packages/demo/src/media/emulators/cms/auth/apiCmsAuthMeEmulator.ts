@@ -4,7 +4,7 @@ import {
 } from '@dxtmisha/functional-basic'
 
 import { CmsApiPath } from '../../../../../../cms/src/classes/CmsApiPath'
-import type { CmsUserSession } from '../../../../../../cms/src/types/cmsUserTypes'
+import type { CmsUserSession } from '../../../../../../cms/src/types/user/cmsUserTypes'
 import {
   CMS_ADMIN_USER_SESSION,
   CMS_EDITOR_USER_SESSION,

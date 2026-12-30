@@ -123,7 +123,7 @@ export interface CmsNotificationProvider<
 > {
   /** Validates, normalizes, and delivers a notification message / Проверяет, нормализует и отправляет сообщение */
   send(message: TMessage): Promise<CmsNotificationResult>
-  /** Returns bound init options for `CmsEmail.init()` / `CmsSms.init()` or `initCms()` / Возвращает привязанные параметры для инициализации */
+  /** Returns bound init options for `CmsEmail.init()` / `CmsSms.init()` or `initCmsApi()` / Возвращает привязанные параметры для инициализации */
   toInitOptions(): {
     send: CmsNotificationSendListener<TNormalized>
     defaultFrom?: string

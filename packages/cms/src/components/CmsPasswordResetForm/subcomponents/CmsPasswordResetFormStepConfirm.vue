@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
+import { ComponentStorageOutlet } from '@dxtmisha/functional'
+
 import CmsPasswordResetFormError from './CmsPasswordResetFormError.vue'
 import CmsPasswordResetFormInputPassword from './CmsPasswordResetFormInputPassword.vue'
 import CmsPasswordResetFormInputPasswordConfirm from './CmsPasswordResetFormInputPasswordConfirm.vue'
@@ -11,7 +12,7 @@ defineOptions({
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     name="block"
     class="cms-password-reset-form__step-confirm"
   >
@@ -21,7 +22,7 @@ defineOptions({
     <CmsPasswordResetFormError />
 
     <CmsPasswordResetFormSubmitButton />
-  </CmsComponentOutlet>
+  </ComponentStorageOutlet>
 </template>
 
 <style lang="scss"></style>

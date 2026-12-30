@@ -1,8 +1,8 @@
-import { Translate, TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
+import { TRANSLATE_GLOBAL_PREFIX } from '@dxtmisha/functional-basic'
 
 /**
- * Lazy loaders for CMS translation dictionaries across 16 languages /
- * Ленивые загрузчики словарей перевода CMS для 16 языков
+ * Lazy loaders for CMS API translation dictionaries across 16 languages /
+ * Ленивые загрузчики словарей перевода CMS API для 16 языков
  */
 export const translateList = {
   [TRANSLATE_GLOBAL_PREFIX]: async () => (await import('./translate-en')).default,
@@ -22,5 +22,3 @@ export const translateList = {
   vi: async () => (await import('./translate-vi')).default,
   zh: async () => (await import('./translate-zh')).default
 }
-
-Translate.addSyncByFile(translateList)

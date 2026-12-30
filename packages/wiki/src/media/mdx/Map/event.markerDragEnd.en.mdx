@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `markerDragEnd`
+
+Fired when dragging a draggable marker completes.
+
+**Parameters:**
+
+- `event: MapMarkerEvent` — `{ id, coordinates, marker }`.
+
+<Source code={`<Map :markers="markers" @marker-drag-end="onMarkerDragEnd" />`} language="html"/>

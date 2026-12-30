@@ -1,0 +1,41 @@
+{
+  "aspectRatio": {
+    "_type": "var"
+  },
+  "minHeight": {
+    "_type": "var"
+  },
+  "controlsPadding": {
+    "_type": "var"
+  },
+  "controlsGap": {
+    "_type": "var"
+  },
+  "#stage": {},
+  "#canvas": {},
+  "#controls": {},
+  "#controlsTopStart": {},
+  "#controlsTopEnd": {},
+  "#controlsBottomStart": {},
+  "#controlsBottomEnd": {},
+  "#overlay": {},
+  "#loading": {},
+  "#error": {},
+  "#empty": {},
+  "~aspectRatio": {
+    "wide": {
+      "aspectRatio": "16 / 9"
+    },
+    "standard": {
+      "aspectRatio": "4 / 3"
+    },
+    "square": {
+      "aspectRatio": "1 / 1"
+    },
+    "auto": {
+      "aspectRatio": "auto"
+    },
+    "_default": "wide"
+  },
+  "~disabled": {}
+}

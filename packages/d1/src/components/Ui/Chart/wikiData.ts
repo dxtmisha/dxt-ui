@@ -6,6 +6,7 @@ import { defaults } from './props'
 const propsNames: StorybookProps = [
   // :propsList [!] System label / Системная метка
   { name: 'ariaLabel', type: 'string' },
+  { name: 'auto', type: 'boolean' },
   { name: 'axisVisibility', type: 'string', option: ['all', 'x', 'y', 'none'] },
   { name: 'chartAxisAttrs', type: 'ConstrBind<ChartAxisProps>' },
   { name: 'chartGridAttrs', type: 'ConstrBind<ChartGridProps>' },
@@ -49,6 +50,7 @@ const propsNames: StorybookProps = [
   { name: 'showBaseline', type: 'boolean' },
   { name: 'showLegend', type: 'boolean' },
   { name: 'showTooltip', type: 'boolean' },
+  { name: 'size', type: 'string', option: ['sm', 'md', 'lg'] },
   { name: 'stackedX', type: 'boolean' },
   { name: 'stackedY', type: 'boolean' },
   { name: 'textChart', type: 'TextValue' },

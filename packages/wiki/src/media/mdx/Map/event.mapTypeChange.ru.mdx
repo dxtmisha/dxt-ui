@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `mapTypeChange`
+
+Срабатывает при переключении типа базового слоя карты (`roadmap`, `satellite`, `hybrid` или `terrain`).
+
+**Параметры:**
+
+- `mapType: MapType` — выбранный тип слоя.
+
+<Source code={`<Map :center="center" @map-type-change="onMapTypeChange" />`} language="html"/>

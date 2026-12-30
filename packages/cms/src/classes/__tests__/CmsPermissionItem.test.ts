@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Translate } from '@dxtmisha/functional'
 
 import { CmsPermissionItem } from '../CmsPermissionItem'
-import type { CmsPermission } from '../../types/cmsPermissionTypes'
+import type { CmsPermission } from '../../types/user/cmsPermissionTypes'
 
 const samplePermission: CmsPermission = {
   id: 1,

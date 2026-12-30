@@ -21,7 +21,7 @@ Translate.addSyncByLocation({
 })
 
 const meta = {
-  title: '@dxtmisha/cms/CmsAuthorization - Combined CMS authentication flow',
+  title: '@dxtmisha (components)/cms/CmsAuthorization - Combined CMS authentication flow',
   component: CmsAuthorization,
   argTypes: {
     mode: {

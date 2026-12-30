@@ -2,6 +2,7 @@ import { uiCreateApp } from '@dxtmisha/nitro-basic/client'
 import { Geo, Icons } from '@dxtmisha/functional'
 import { ServerStorage } from '@dxtmisha/functional-basic'
 import { d1MakeIcons } from '@dxtmisha/d1/media'
+import { initMaps, MapProvider } from '@dxtmisha/maps'
 import { registerFileIcons } from '@dxtmisha/media/files'
 import { UsSvg, VnSvg } from '@dxtmisha/media/flags'
 import { registerSocialIcons } from '@dxtmisha/media/socials'
@@ -24,6 +25,22 @@ Icons.add('flag-vn', VnSvg)
 initCms({
   global: {
     [CmsGlobalKey.passwordResetSms]: true
+  }
+})
+const googleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
+initMaps({
+  provider: googleMapsApiKey ? MapProvider.google : MapProvider.openStreetMap,
+  providers: {
+    openStreetMap: {
+      email: 'demo@dxt-ui.dev'
+    },
+    ...(googleMapsApiKey
+      ? {
+          google: {
+            apiKey: googleMapsApiKey
+          }
+        }
+      : {})
   }
 })
 // Emulators are registered at import time, before any request context exists / Эмуляторы регистрируются при импорте, когда контекста запроса ещё нет

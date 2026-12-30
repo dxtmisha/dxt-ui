@@ -189,6 +189,7 @@ await expect(skeletonElement).toHaveClass('design-component--empty')
         'tickCountY',
         'tickRounding',
         'resolution',
+        'auto',
         'clientOnly',
         'textChart',
         'data'
@@ -218,6 +219,19 @@ await expect(skeletonElement).toHaveClass('design-component--empty')
             />
           </div>
           <div class="wiki-storybook-item wiki-storybook-item--widescreen">
+            <div class="wiki-storybook-item__label wiki-storybook-item__label--static">auto (parent fill)</div>
+            <div style="position: relative; width: 100%; height: 180px;">
+              <DesignComponent
+                data-testid="chart-auto"
+                aria-label="Auto-sized chart"
+                auto
+                :width="360"
+                :height="160"
+                :data="[{ x: 1, y: 15 }, { x: 2, y: 45 }, { x: 3, y: 35 }, { x: 4, y: 70 }]"
+              />
+            </div>
+          </div>
+          <div class="wiki-storybook-item wiki-storybook-item--widescreen">
             <div class="wiki-storybook-item__label wiki-storybook-item__label--static">disabled + custom #empty + clientOnly</div>
             <DesignComponent
               data-testid="chart-disabled"
@@ -238,10 +252,12 @@ await expect(skeletonElement).toHaveClass('design-component--empty')
       play: `
 await waitFor(async () => {
   const optionsElement = canvasElement.querySelector('[data-testid="chart-options"]')
+  const autoElement = canvasElement.querySelector('[data-testid="chart-auto"]')
   const disabledElement = canvasElement.querySelector('[data-testid="chart-disabled"]')
   await expect(optionsElement).toHaveAttribute('aria-label', 'Metrics chart')
   const canvasNode = optionsElement?.querySelector<HTMLElement>('.design-component__canvas')
   await expect(canvasNode).toHaveAttribute('tabindex', '0')
+  await expect(autoElement).toHaveClass('design-component--auto')
   await expect(disabledElement).toHaveClass('design-component--disabled')
   await expect(disabledElement).toHaveAttribute('aria-disabled', 'true')
   await expect(disabledElement?.querySelector('[data-testid="chart-custom-empty"]')?.textContent).toBe('No chart data')

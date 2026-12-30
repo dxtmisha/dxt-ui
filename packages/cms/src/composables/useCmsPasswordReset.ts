@@ -14,7 +14,7 @@ import type {
   CmsPasswordResetRequestPayload,
   CmsPasswordResetVerifyData,
   CmsPasswordResetVerifyPayload
-} from '../types/cmsPasswordResetTypes'
+} from '../types/user/cmsPasswordResetTypes'
 
 /**
  * Reactive CMS password reset actions and loading states returned by `useCmsPasswordReset` /

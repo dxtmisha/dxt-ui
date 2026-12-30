@@ -8,8 +8,8 @@ vi.mock('nitro/runtime-config', () => ({
   useRuntimeConfig: () => mockRuntimeConfig
 }))
 
-vi.mock('../functions/initPluginCms', () => ({
-  initPluginCms: (...args: unknown[]) => mockInitPluginCms(...args)
+vi.mock('../functions/initPluginCmsNitro', () => ({
+  initPluginCmsNitro: (...args: unknown[]) => mockInitPluginCms(...args)
 }))
 
 import plugin from '../plugin'
@@ -21,7 +21,7 @@ describe('plugin', () => {
     vi.restoreAllMocks()
   })
 
-  it('exports default Nitro runtime plugin calling initPluginCms', async () => {
+  it('exports default Nitro runtime plugin calling initPluginCmsNitro', async () => {
     mockRuntimeConfig = {
       cms: {
         connectionString: 'postgres://localhost:5432/cms',

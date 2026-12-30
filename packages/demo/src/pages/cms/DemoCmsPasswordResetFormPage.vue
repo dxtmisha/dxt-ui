@@ -18,7 +18,7 @@ import CmsPasswordResetFormSubmitButton from '../../../../cms/src/components/Cms
 import { useCmsPasswordReset } from '../../../../cms/src/composables/useCmsPasswordReset'
 import { useCmsUser } from '../../../../cms/src/composables/useCmsUser'
 import { translateList } from '../../../../cms/src/media/translate/translate'
-import { CmsPasswordResetFormStep } from '../../../../cms/src/types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep } from '../../../../cms/src/types/user/cmsPasswordResetFormTypes'
 
 import DemoBox from '../../components/DemoBox.vue'
 import DemoCmsPasswordResetStepScope from '../../components/DemoCmsPasswordResetStepScope.vue'

@@ -4,7 +4,7 @@ import {
 } from '@dxtmisha/functional-basic'
 
 import { CmsApiPath } from '../../../../../../cms/src/classes/CmsApiPath'
-import type { CmsAuthLogoutData } from '../../../../../../cms/src/types/cmsAuthTypes'
+import type { CmsAuthLogoutData } from '../../../../../../cms/src/types/user/cmsAuthTypes'
 import { createCmsError, createCmsSuccess } from '../fixtures/cmsEmulatorFixtures'
 
 /**

@@ -3,7 +3,7 @@ import { executeUseProvide } from '@dxtmisha/functional'
 
 import { useCmsPasswordResetFormStep } from './useCmsPasswordResetFormStep'
 
-import { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep } from '../../types/user/cmsPasswordResetFormTypes'
 
 /** Return contract for `useCmsPasswordResetFormValues` / Возвращаемый контракт `useCmsPasswordResetFormValues` */
 export interface UseCmsPasswordResetFormValuesReturn {

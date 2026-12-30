@@ -24,6 +24,7 @@ export interface OpenStreetMapLayer {
 /** Minimal Leaflet event payload / Минимальный объект события Leaflet */
 export interface OpenStreetMapEvent {
   readonly latlng?: OpenStreetMapLatLng
+  readonly originalEvent?: Event
 }
 
 /** Minimal Leaflet marker interface / Минимальный интерфейс метки Leaflet */
@@ -32,6 +33,7 @@ export interface OpenStreetMapMarkerInstance extends OpenStreetMapLayer {
   setLatLng: (coordinates: readonly [number, number]) => OpenStreetMapMarkerInstance
   setZIndexOffset: (offset: number) => OpenStreetMapMarkerInstance
   bindPopup: (content: HTMLElement | string) => OpenStreetMapMarkerInstance
+  unbindPopup?: () => OpenStreetMapMarkerInstance
   openPopup: () => OpenStreetMapMarkerInstance
   closePopup: () => OpenStreetMapMarkerInstance
   dragging?: {
@@ -93,6 +95,7 @@ export interface OpenStreetMapAddress {
   readonly country?: string
   readonly country_code?: string
   readonly state?: string
+  readonly state_district?: string
   readonly region?: string
   readonly province?: string
   readonly county?: string
@@ -100,7 +103,11 @@ export interface OpenStreetMapAddress {
   readonly town?: string
   readonly village?: string
   readonly municipality?: string
+  readonly hamlet?: string
+  readonly isolated_dwelling?: string
   readonly suburb?: string
+  readonly borough?: string
+  readonly quarter?: string
   readonly city_district?: string
   readonly district?: string
   readonly neighbourhood?: string
@@ -125,4 +132,5 @@ export interface OpenStreetMapNominatimResult {
   readonly addresstype?: string
   readonly boundingbox?: readonly string[]
   readonly address?: OpenStreetMapAddress
+  readonly error?: string
 }

@@ -33,7 +33,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 **Возвращает:** `CmsFileAmazon` — настроенный экземпляр файлового провайдера S3.
 
 ```typescript
-import { CmsFileAmazon, initCms } from '@dxtmisha/cms-api'
+import { CmsFileAmazon, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileAmazon({
   bucket: process.env.AWS_S3_BUCKET!,
@@ -42,7 +42,7 @@ const fileStorage = new CmsFileAmazon({
   clientConfig: { region: process.env.AWS_REGION }
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -54,7 +54,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — преобразует ключ файла в публичный URL или нормализованный ключ.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — нормализует и загружает бинарный файл в S3, возвращая его ключ.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — удаляет объект из S3, игнорируя `404` / `NoSuchKey` / `NotFound`.
-- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCmsApi({ file })`.
 
 ### Защищённые методы
 

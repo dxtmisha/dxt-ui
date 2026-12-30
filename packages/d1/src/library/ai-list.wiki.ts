@@ -119,6 +119,7 @@ import D1Image from '../../src/components/Ui/Image/D1ImageAiWiki.vue'
 import D1ImageCrop from '../../src/components/Ui/ImageCrop/D1ImageCropAiWiki.vue'
 import D1ImageZoom from '../../src/components/Ui/ImageZoom/D1ImageZoomAiWiki.vue'
 import D1Input from '../../src/components/Ui/Input/D1InputAiWiki.vue'
+import D1InputAddress from '../../src/components/Ui/InputAddress/D1InputAddressAiWiki.vue'
 import D1InputCode from '../../src/components/Ui/InputCode/D1InputCodeAiWiki.vue'
 import D1InputCodeItem from '../../src/components/Ui/InputCodeItem/D1InputCodeItemAiWiki.vue'
 import D1InputCountry from '../../src/components/Ui/InputCountry/D1InputCountryAiWiki.vue'
@@ -129,6 +130,7 @@ import D1InputImage from '../../src/components/Ui/InputImage/D1InputImageAiWiki.
 import D1InputLanguage from '../../src/components/Ui/InputLanguage/D1InputLanguageAiWiki.vue'
 import D1InputPhone from '../../src/components/Ui/InputPhone/D1InputPhoneAiWiki.vue'
 import D1InputPhoneDialCode from '../../src/components/Ui/InputPhoneDialCode/D1InputPhoneDialCodeAiWiki.vue'
+import D1InputPlace from '../../src/components/Ui/InputPlace/D1InputPlaceAiWiki.vue'
 import D1InputSearch from '../../src/components/Ui/InputSearch/D1InputSearchAiWiki.vue'
 import D1InputSocial from '../../src/components/Ui/InputSocial/D1InputSocialAiWiki.vue'
 import D1InputTime from '../../src/components/Ui/InputTime/D1InputTimeAiWiki.vue'
@@ -137,6 +139,15 @@ import D1List from '../../src/components/Ui/List/D1ListAiWiki.vue'
 import D1ListGroup from '../../src/components/Ui/ListGroup/D1ListGroupAiWiki.vue'
 import D1ListItem from '../../src/components/Ui/ListItem/D1ListItemAiWiki.vue'
 import D1ListMenu from '../../src/components/Ui/ListMenu/D1ListMenuAiWiki.vue'
+import D1Map from '../../src/components/Ui/Map/D1MapAiWiki.vue'
+import D1MapControlGeolocation from '../../src/components/Ui/MapControlGeolocation/D1MapControlGeolocationAiWiki.vue'
+import D1MapControlMapType from '../../src/components/Ui/MapControlMapType/D1MapControlMapTypeAiWiki.vue'
+import D1MapControlScale from '../../src/components/Ui/MapControlScale/D1MapControlScaleAiWiki.vue'
+import D1MapControlSearch from '../../src/components/Ui/MapControlSearch/D1MapControlSearchAiWiki.vue'
+import D1MapControlZoom from '../../src/components/Ui/MapControlZoom/D1MapControlZoomAiWiki.vue'
+import D1MapControls from '../../src/components/Ui/MapControls/D1MapControlsAiWiki.vue'
+import D1MapMarker from '../../src/components/Ui/MapMarker/D1MapMarkerAiWiki.vue'
+import D1MapOverlay from '../../src/components/Ui/MapOverlay/D1MapOverlayAiWiki.vue'
 import D1Mask from '../../src/components/Ui/Mask/D1MaskAiWiki.vue'
 import D1Menu from '../../src/components/Ui/Menu/D1MenuAiWiki.vue'
 import D1MenuButton from '../../src/components/Ui/MenuButton/D1MenuButtonAiWiki.vue'
@@ -333,6 +344,7 @@ export const aiList: any[] = [
   D1ImageCrop,
   D1ImageZoom,
   D1Input,
+  D1InputAddress,
   D1InputCode,
   D1InputCodeItem,
   D1InputCountry,
@@ -343,6 +355,7 @@ export const aiList: any[] = [
   D1InputLanguage,
   D1InputPhone,
   D1InputPhoneDialCode,
+  D1InputPlace,
   D1InputSearch,
   D1InputSocial,
   D1InputTime,
@@ -351,6 +364,15 @@ export const aiList: any[] = [
   D1ListGroup,
   D1ListItem,
   D1ListMenu,
+  D1Map,
+  D1MapControlGeolocation,
+  D1MapControlMapType,
+  D1MapControlScale,
+  D1MapControlSearch,
+  D1MapControlZoom,
+  D1MapControls,
+  D1MapMarker,
+  D1MapOverlay,
   D1Mask,
   D1Menu,
   D1MenuButton,

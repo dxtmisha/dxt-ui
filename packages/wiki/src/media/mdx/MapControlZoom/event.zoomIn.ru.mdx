@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `zoomIn`
+
+Срабатывает при нажатии кнопки увеличения масштаба или вызове `zoomIn()`.
+
+**Параметры:**
+
+- `zoom: number` — следующий целевой уровень масштаба с учётом `maxZoom`.
+
+<Source code={`<MapControlZoom :zoom="zoom" @zoom-in="onZoomIn" />`} language="html"/>

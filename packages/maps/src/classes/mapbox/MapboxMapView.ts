@@ -5,6 +5,9 @@ import type { MapboxMapLoader } from './MapboxMapLoader'
 import type { MapTheme, MapType, MapViewOptions } from '../../types/mapsTypes'
 import type { VectorMapSdk } from '../../types/vectorMapTypes'
 
+/** Official Mapbox GL dark roadmap style URL / Официальный URL тёмного стиля Mapbox GL */
+const MAPBOX_DARK_STYLE_URL = 'mapbox://styles/mapbox/dark-v11'
+
 /** Official Mapbox GL style URLs / Официальные URL стилей Mapbox GL */
 const MAPBOX_STYLE_URLS: Record<MapType, string> = {
   roadmap: 'mapbox://styles/mapbox/streets-v12',
@@ -43,9 +46,9 @@ export class MapboxMapView extends VectorMapViewAbstract {
   /** Resolves Mapbox style URL from map type and theme / Возвращает URL стиля Mapbox */
   protected resolveStyleUrl(mapType: MapType, theme: MapTheme): string {
     if (mapType === 'roadmap' && theme === 'dark') {
-      return 'mapbox://styles/mapbox/dark-v11'
+      return MAPBOX_DARK_STYLE_URL
     }
 
-    return MAPBOX_STYLE_URLS[mapType]
+    return MAPBOX_STYLE_URLS[mapType] ?? MAPBOX_STYLE_URLS.roadmap
   }
 }

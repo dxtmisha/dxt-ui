@@ -1,0 +1,38 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `MapOverlay` component is a declarative, renderless geometric layer registration component designed to be composed inside `<Map>`.
+
+It supports three geometry types (`polyline`, `polygon`, and `circle`), automatically registers and updates the shape on the ancestor `Map` via `MapContext`, and cleans up on unmount.
+
+**Key features:**
+
+- **Three Geometry Types:** Render routes (`polyline`), delivery or coverage zones (`polygon`), and radius rings (`circle`)
+- **Reactive Styling & Coordinates:** Configure `points`, `center`, `radius`, `color`, `weight`, `opacity`, `dashed`, `strokeColor`, `strokeWeight`, `strokeOpacity`, `fillColor`, and `fillOpacity`
+- **Automatic Lifecycle Cleanup:** Registers on mount and unregisters cleanly on unmount or prop change
+
+**Common use cases:**
+
+- Delivery courier routes and multi-stop paths (`type="polyline"`)
+- Service area boundaries and district highlights (`type="polygon"`)
+- Proximity search radius visualization (`type="circle"`)
+
+<Source
+    code={`
+<template>
+  <Map :center="center" :zoom="13">
+    <MapOverlay
+      id="delivery-radius"
+      type="circle"
+      :center="center"
+      :radius="1500"
+      stroke-color="#2563eb"
+      fill-color="#3b82f6"
+      :fill-opacity="0.2"
+    />
+  </Map>
+</template>
+    `}
+    language="html"
+/>
+
+> MapOverlay brings reactive declarative polylines, polygons, and geographic circles into modular Map composition.

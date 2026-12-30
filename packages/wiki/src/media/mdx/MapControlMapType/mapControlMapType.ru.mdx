@@ -1,0 +1,27 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `MapControlMapType` переключает активный тип базового слоя карты (`roadmap`, `satellite`, `hybrid`, `terrain`).
+
+Поддерживает два режима отображения — компактное выпадающее меню (`menu`, по умолчанию) и ряд кнопок-переключателей (`buttons`), автоматически синхронизируется с родительским `Map` через `MapContext` и поддерживает автономный `v-model:mapType`.
+
+**Основные возможности:**
+
+- **Режимы меню и кнопок:** Компактное меню `mode="menu"` или группа кнопок `mode="buttons"` (`horizontal` / `vertical`)
+- **Настройка списка слоёв:** Выбор доступных слоёв через `types` и локализация подписей через `textMapRoadmap`, `textMapSatellite`, `textMapHybrid`, `textMapTerrain`
+- **Семантика доступности:** Роль `menuitemradio` в меню и `aria-pressed` на кнопках-переключателях
+
+**Типовые сценарии использования:**
+
+- Переключение между схемой, спутником, гибридом и рельефом
+- Компактное меню на мобильных картах или панель кнопок на широких дашбордах
+
+<Source
+    code={`
+<template>
+  <MapControlMapType v-model:map-type="mapType" mode="buttons" />
+</template>
+    `}
+    language="html"
+/>
+
+> MapControlMapType обеспечивает доступное переключение базовых слоёв карты в формате меню или группы кнопок.

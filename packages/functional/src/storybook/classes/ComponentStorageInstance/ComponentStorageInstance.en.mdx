@@ -59,6 +59,22 @@ Retrieves a registered component by name and merges its default properties with 
 const item = /*#__PURE__*/ storage.get('button', { disabled: true })
 ```
 
+#### `getComponent`
+
+`getComponent< C extends Component = Component >( name: string ): C | undefined`
+
+Retrieves only the resolved Vue component registered under the given name.
+
+**Parameters:**
+
+- `name: string` — Component name.
+
+**Returns:** `C | undefined` — Resolved Vue component or `undefined` if not found.
+
+```typescript
+const component = /*#__PURE__*/ storage.getComponent('button')
+```
+
 #### `has`
 
 `has(name: string): boolean`
@@ -79,20 +95,21 @@ const exists = /*#__PURE__*/ storage.has('button')
 
 #### `add`
 
-`add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: C, props?: P ): this`
+`add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: ComponentStorageComponent<C>, props?: P ): this`
 
-Registers a Vue component with optional default properties in the storage.
+Registers a Vue component or lazy resolver function with optional default properties in the storage.
 
 **Parameters:**
 
 - `name: string` — Component name.
-- `component: C` — Vue component.
+- `component: ComponentStorageComponent<C>` — Vue component or lazy resolver function `() => C | undefined`.
 - `props?: P` — Default properties for the component.
 
 **Returns:** `this` — Current instance.
 
 ```typescript
 storage.add('button', MyButton, { type: 'button' })
+storage.add('button-outline', () => storage.getComponent('button'), { outline: true })
 ```
 
 #### `addList`

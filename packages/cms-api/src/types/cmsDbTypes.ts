@@ -1,6 +1,7 @@
 import type {
   ErrorCenterCauseList,
-  ErrorCenterInstance
+  ErrorCenterInstance,
+  TranslateDataFile
 } from '@dxtmisha/functional-basic'
 import type { SQL } from 'drizzle-orm'
 import type { PgColumn, PgTable, SelectedFields } from 'drizzle-orm/pg-core'
@@ -340,8 +341,22 @@ export interface CmsPasswordInitOptions {
   verify?: CmsPasswordVerifyListener
 }
 
+/** Custom seeding options for CMS database initialization / Пользовательские параметры сидинга при инициализации БД CMS */
+export interface CmsSeedOptions {
+  /** Additional created origins merged by code on top of `CMS_DEFAULT_CREATED_ORIGINS` / Дополнительные источники создания, объединяемые по коду поверх `CMS_DEFAULT_CREATED_ORIGINS` */
+  createdOrigins?: readonly CmsNewCreatedOrigin[]
+  /** Additional permissions merged by code on top of `CMS_DEFAULT_PERMISSIONS` / Дополнительные права доступа, объединяемые по коду поверх `CMS_DEFAULT_PERMISSIONS` */
+  permissions?: readonly CmsNewPermission[]
+  /** Additional roles merged by code on top of `CMS_DEFAULT_ROLES` / Дополнительные роли, объединяемые по коду поверх `CMS_DEFAULT_ROLES` */
+  roles?: readonly CmsRoleSeed[]
+  /** Custom administrator user payload overriding `CMS_DEFAULT_ADMIN_USER`, or `false` to skip admin seeding / Пользовательские данные администратора вместо `CMS_DEFAULT_ADMIN_USER`, либо `false` для пропуска создания администратора */
+  adminUser?: CmsAdminUserSeed | false
+}
+
 /** Options for initializing the CMS runtime / Опции инициализации ядра CMS */
-export interface CmsInitOptions {
+export interface CmsApiInitOptions {
+  /** Public base URL where the CMS UI is hosted (stored in `GlobalServer` as `'cms:base-url'` and used as fallback `passwordReset.resetUrl`) / Публичный базовый URL интерфейса CMS (сохраняется в `GlobalServer` как `'cms:base-url'` и используется как fallback `passwordReset.resetUrl`) */
+  baseUrl?: string
   /** PostgreSQL connection URI passed to `useCmsDb().setCmsDbConnectionString()` / Строка подключения PostgreSQL для `useCmsDb().setCmsDbConnectionString()` */
   connectionString?: string
   /** Typed Drizzle database or transaction executor; defaults to `useCmsDb().getCmsDb()` / Типизированный экземпляр или транзакция БД Drizzle; по умолчанию `useCmsDb().getCmsDb()` */
@@ -364,4 +379,10 @@ export interface CmsInitOptions {
   auth?: CmsAuthConfig
   /** Custom password reset configuration for `CmsAuthPasswordReset.init()` / Пользовательские параметры сброса пароля для `CmsAuthPasswordReset.init()` */
   passwordReset?: CmsPasswordResetConfig
+  /** Additional lazy translation file loaders registered after default `cms-api` dictionaries / Дополнительные ленивые загрузчики файлов перевода, регистрируемые после стандартных словарей `cms-api` */
+  translateFiles?: TranslateDataFile
+  /** Additional synchronous translation dictionaries by locale registered after default English dictionary / Дополнительные синхронные словари переводов по локалям, регистрируемые после английского словаря по умолчанию */
+  translateLocations?: Record<string, Record<string, string>>
+  /** Controls database seeding: `true` (default) seeds defaults, `false` skips seeding, or pass `CmsSeedOptions` to extend/override defaults / Управление сидингом БД: `true` (по умолчанию) сидит дефолты, `false` отключает сидинг, либо `CmsSeedOptions` для дополнения/переопределения дефолтов */
+  seed?: boolean | CmsSeedOptions
 }

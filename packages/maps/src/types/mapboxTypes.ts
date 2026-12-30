@@ -1,6 +1,12 @@
 import type { MapLoaderOptions } from './mapsTypes'
 
-/** Loader options for Mapbox GL JS and Geocoding API v6 / Параметры загрузчика Mapbox GL JS и Geocoding API v6 */
+/**
+ * Loader options for Mapbox GL JS and Geocoding API v6.
+ * Note: `version` does not alter the default `v3.9.4` CDN URLs unless `scriptUrl` / `styleUrl` are explicitly provided.
+ *
+ * Параметры загрузчика Mapbox GL JS и Geocoding API v6.
+ * Примечание: параметр `version` не изменяет CDN URL по умолчанию (`v3.9.4`), если `scriptUrl` / `styleUrl` не переданы явно.
+ */
 export interface MapboxLoaderOptions extends MapLoaderOptions {
   /** Mapbox public access token / Публичный токен доступа Mapbox */
   readonly apiKey: string

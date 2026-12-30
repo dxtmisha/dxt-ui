@@ -6,19 +6,19 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 Перед обработкой запросов `@dxtmisha/cms-api` регистрирует причины ошибок, настраивает подключение к базе данных, хэширование паролей и создаёт базовые системные записи (источники создания, права, роли и учётную запись администратора).
 
-## Быстрый старт с `initCms`
+## Быстрый старт с `initCmsApi`
 
-`initCms` — основная точка входа для инициализации серверной части CMS при запуске приложения:
+`initCmsApi` — основная точка входа для инициализации серверной части CMS при запуске приложения:
 
 ```ts
-import { initCms } from '@dxtmisha/cms-api'
+import { initCmsApi } from '@dxtmisha/cms-api'
 
-const seeded = await initCms({
+const seeded = await initCmsApi({
   connectionString: process.env.DATABASE_URL
 })
 ```
 
-### Что выполняет `initCms`
+### Что выполняет `initCmsApi`
 1. Регистрирует коды ошибок CMS через `registerCmsErrorCauses()`.
 2. Инициализирует подключение к PostgreSQL через `CmsDbInstance` (при передаче `connectionString` или параметров подключения).
 3. Применяет настройки `CmsAuth`, если передан `authConfig`.

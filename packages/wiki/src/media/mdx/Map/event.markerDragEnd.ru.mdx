@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `markerDragEnd`
+
+Срабатывает после завершения перетаскивания метки.
+
+**Параметры:**
+
+- `event: MapMarkerEvent` — `{ id, coordinates, marker }`.
+
+<Source code={`<Map :markers="markers" @marker-drag-end="onMarkerDragEnd" />`} language="html"/>

@@ -1,0 +1,27 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `MapControlMapType` component switches the active base map layer (`roadmap`, `satellite`, `hybrid`, `terrain`).
+
+It supports two presentation modes — compact dropdown `menu` (default) and inline toggle `buttons` — automatically synchronizes with parent `Map` via `MapContext`, and supports standalone `v-model:mapType`.
+
+**Key features:**
+
+- **Menu & Buttons Modes:** Choose compact `mode="menu"` dropdown or inline `mode="buttons"` group (`horizontal` / `vertical`)
+- **Configurable Layer List:** Filter available layers via `types` and localize labels via `textMapRoadmap`, `textMapSatellite`, `textMapHybrid`, and `textMapTerrain`
+- **Accessible Semantics:** Uses `menuitemradio` inside `menu` mode and `aria-pressed` toggle buttons inside `buttons` mode
+
+**Common use cases:**
+
+- Switching between street roadmap, satellite imagery, hybrid overlay, and terrain elevation
+- Compact floating layer menus on small maps or inline segmented bars on wide dashboards
+
+<Source
+    code={`
+<template>
+  <MapControlMapType v-model:map-type="mapType" mode="buttons" />
+</template>
+    `}
+    language="html"
+/>
+
+> MapControlMapType provides accessible base-layer switching in both dropdown menu and toggle-button layouts.

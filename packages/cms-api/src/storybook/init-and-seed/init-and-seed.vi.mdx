@@ -6,19 +6,19 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 Trước khi xử lý các request, `@dxtmisha/cms-api` đăng ký mã lỗi, thiết lập kết nối cơ sở dữ liệu, cấu hình băm mật khẩu và khởi tạo các bản ghi mặc định (nguồn tạo, quyền hạn, vai trò và tài khoản quản trị viên).
 
-## Khởi động nhanh với `initCms`
+## Khởi động nhanh với `initCmsApi`
 
-`initCms` là điểm khởi đầu chính để khởi tạo backend CMS khi máy chủ bắt đầu chạy:
+`initCmsApi` là điểm khởi đầu chính để khởi tạo backend CMS khi máy chủ bắt đầu chạy:
 
 ```ts
-import { initCms } from '@dxtmisha/cms-api'
+import { initCmsApi } from '@dxtmisha/cms-api'
 
-const seeded = await initCms({
+const seeded = await initCmsApi({
   connectionString: process.env.DATABASE_URL
 })
 ```
 
-### Quy trình của `initCms`
+### Quy trình của `initCmsApi`
 1. Đăng ký các mã lỗi CMS qua `registerCmsErrorCauses()`.
 2. Khởi tạo kết nối PostgreSQL qua `CmsDbInstance` (khi có `connectionString` hoặc cấu hình kết nối).
 3. Áp dụng cấu hình mặc định cho `CmsAuth` nếu truyền `authConfig`.

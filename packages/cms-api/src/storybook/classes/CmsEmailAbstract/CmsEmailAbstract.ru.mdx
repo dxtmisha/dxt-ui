@@ -12,7 +12,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - **Защита от инъекции заголовков** — отклоняет символы `\r`, `\n` и `\0` в `subject`, `attachment.filename`, `attachment.contentType` и полях отправителя.
 - **Проверка обязательного содержимого** — требует непустую тему `subject` и хотя бы одно из полей `text` или `html`.
 - **Строгая проверка вложений** — убеждается, что у каждого вложения безопасное непустое `filename` и корректный тип `content` (`string`, `ArrayBufferView` или `ArrayBuffer`).
-- **Прямая регистрация** — подклассы наследуют `send()` и `toInitOptions()` и могут передаваться напрямую в `CmsEmail.init(provider)` или `initCms({ email: provider })`.
+- **Прямая регистрация** — подклассы наследуют `send()` и `toInitOptions()` и могут передаваться напрямую в `CmsEmail.init(provider)` или `initCmsApi({ email: provider })`.
 
 ## Инициализация
 

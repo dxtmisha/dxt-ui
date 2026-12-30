@@ -4,6 +4,7 @@ import type { ErrorCenterInstance } from '@dxtmisha/functional-basic'
 
 import { MapViewAbstract } from '../abstract/MapViewAbstract'
 import { GoogleMapMarkerCollection } from './GoogleMapMarkerCollection'
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import { resolveMapZoom } from '../../functions/resolveMapZoom'
 import type { GoogleMapMarker } from './GoogleMapMarker'
 import type { GoogleMapLoader } from './GoogleMapLoader'
@@ -98,6 +99,15 @@ export class GoogleMapView extends MapViewAbstract<google.maps.Map, GoogleMapMar
       },
       padding
     )
+  }
+
+  /** Smoothly pans to center and optionally updates zoom / Плавно смещает камеру к центру с изменением масштаба */
+  protected applyFlyTo(map: google.maps.Map, center: MapCoordinates, zoom?: MapZoom): void {
+    map.panTo({ lat: center.latitude, lng: center.longitude })
+
+    if (zoom !== undefined) {
+      map.setZoom(resolveMapZoom(zoom, GOOGLE_ZOOM_SCALE))
+    }
   }
 
   /** Smoothly pans to center / Плавно смещает карту к центру */
@@ -203,7 +213,11 @@ export class GoogleMapView extends MapViewAbstract<google.maps.Map, GoogleMapMar
       maxZoom: this.options.maxZoom,
       mapTypeId: this.mapType,
       mapId: this.mapId,
+      ...(this.options.theme && {
+        colorScheme: this.options.theme === 'dark' ? 'DARK' : 'LIGHT'
+      }),
       gestureHandling: interactive ? 'auto' : 'none',
+      ...(!interactive && { keyboardShortcuts: false }),
       zoomControl: controls?.zoom ?? true,
       fullscreenControl: controls?.fullscreen ?? false,
       scaleControl: controls?.scale ?? false,
@@ -254,18 +268,45 @@ export class GoogleMapView extends MapViewAbstract<google.maps.Map, GoogleMapMar
       return undefined
     }
 
+    const strokeColor = options.color ?? '#2563eb'
+    const strokeWeight = options.weight ?? 3
+    const strokeOpacity = options.opacity ?? 0.9
+    const safeWeight = Number.isFinite(strokeWeight) && strokeWeight > 0 ? strokeWeight : 3
+    const dashScale = Math.min(6, Math.max(2, safeWeight))
+    const dashRepeat = `${Math.max(12, Math.round(safeWeight * 5))}px`
+
     const polyline = new this.mapsLibrary.Polyline({
       map,
       path: points.map(point => ({ lat: point.latitude, lng: point.longitude })),
-      strokeColor: options.color ?? '#2563eb',
-      strokeWeight: options.weight ?? 3,
-      strokeOpacity: options.opacity ?? 0.9
+      strokeColor,
+      strokeWeight,
+      strokeOpacity: options.dashed ? 0 : strokeOpacity,
+      ...(options.dashed && {
+        icons: [
+          {
+            icon: {
+              path: 'M 0,-1 0,1',
+              strokeColor,
+              strokeOpacity,
+              strokeWeight,
+              scale: dashScale
+            },
+            offset: '0',
+            repeat: dashRepeat
+          }
+        ]
+      })
     })
 
     return {
       id,
       remove: (): void => polyline.setMap(null)
     }
+  }
+
+  /** Releases cached Google Maps library reference / Освобождает кешированную ссылку на библиотеку Google Maps */
+  protected destroyMap(_map: google.maps.Map): void {
+    this.mapsLibrary = undefined
   }
 
   /** Reads visible Google map bounds / Читает видимые границы карты Google */
@@ -276,12 +317,19 @@ export class GoogleMapView extends MapViewAbstract<google.maps.Map, GoogleMapMar
       return undefined
     }
 
-    const northeast = bounds.getNorthEast()
-    const southwest = bounds.getSouthWest()
-
-    return {
-      northeast: { latitude: northeast.lat(), longitude: northeast.lng() },
-      southwest: { latitude: southwest.lat(), longitude: southwest.lng() }
+    const viewportNorthEast = bounds.getNorthEast()
+    const viewportSouthWest = bounds.getSouthWest()
+    const northeast: MapCoordinates = {
+      latitude: viewportNorthEast.lat(),
+      longitude: viewportNorthEast.lng()
     }
+    const southwest: MapCoordinates = {
+      latitude: viewportSouthWest.lat(),
+      longitude: viewportSouthWest.lng()
+    }
+
+    return isValidCoordinates(northeast) && isValidCoordinates(southwest)
+      ? { northeast, southwest }
+      : undefined
   }
 }

@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `moveEnd`
+
+Срабатывает после завершения перемещения или масштабирования области просмотра карты.
+
+**Параметры:**
+
+- `state: MapViewportState` — `{ center, zoom, bounds? }`.
+
+<Source code={`<Map :center="center" @move-end="onMoveEnd" />`} language="html"/>

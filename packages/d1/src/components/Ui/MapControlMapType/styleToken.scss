@@ -1,0 +1,38 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as MapControlMapType;
+
+@include ui.initDesignBasic('d1.mapControlMapType') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include MapControlMapType.mixinMapControlMapType;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-mapControlMapType-gap: var(--d1-sys-spacing-x);
+    
+    padding: var(--d1-sys-spacing-x);
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+    @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+    
+    border-radius: var(--d1-sys-rounded-lg);
+    border-width: var(--d1-sys-spacing-outline);
+    border-style: solid;
+    @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+    @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    
+    box-shadow: var(--d1-sys-shadow-sm);
+    backdrop-filter: var(--d1-sys-blur-md);
+    
+    &--disabled {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

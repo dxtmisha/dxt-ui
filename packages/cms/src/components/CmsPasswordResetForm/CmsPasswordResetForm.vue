@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 
 import { useCmsPasswordReset } from '../../composables/useCmsPasswordReset'
 import { useCmsPasswordResetForm } from '../../composables/useCmsPasswordResetForm/useCmsPasswordResetForm'
@@ -11,15 +11,14 @@ import { useCmsPasswordResetFormValues } from '../../composables/useCmsPasswordR
 import { useCmsUser } from '../../composables/useCmsUser'
 
 import CmsAuthenticatedWarning from '../CmsAuthenticatedWarning/CmsAuthenticatedWarning.vue'
-import CmsComponentOutlet from '../CmsComponentOutlet.vue'
 import CmsPasswordResetFormStepConfirm from './subcomponents/CmsPasswordResetFormStepConfirm.vue'
 import CmsPasswordResetFormStepRequest from './subcomponents/CmsPasswordResetFormStepRequest.vue'
 import CmsPasswordResetFormStepSuccess from './subcomponents/CmsPasswordResetFormStepSuccess.vue'
 import CmsPasswordResetFormStepVerifyCode from './subcomponents/CmsPasswordResetFormStepVerifyCode.vue'
 import CmsPasswordResetFormStepVerifySent from './subcomponents/CmsPasswordResetFormStepVerifySent.vue'
 
-import { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
-import { CmsPasswordResetChannel } from '../../types/cmsPasswordResetTypes'
+import { CmsPasswordResetFormStep } from '../../types/user/cmsPasswordResetFormTypes'
+import { CmsPasswordResetChannel } from '../../types/user/cmsPasswordResetTypes'
 import {
   CmsPasswordResetFormDefaults,
   type CmsPasswordResetFormEmits,
@@ -145,13 +144,13 @@ const sectionDescription = computed(() => {
     v-if="isUserAuthenticated"
     class="cms-password-reset-form__warning"
   />
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     v-else-if="isPasswordResetFormChannelAvailable"
     name="form"
     class="cms-password-reset-form"
     @submit="onSubmit"
   >
-    <CmsComponentOutlet
+    <ComponentStorageOutlet
       v-if="passwordResetFormStep !== CmsPasswordResetFormStep.success"
       name="link"
       class="cms-password-reset-form__back"
@@ -162,7 +161,7 @@ const sectionDescription = computed(() => {
       @click="goBack"
     />
 
-    <CmsComponentOutlet
+    <ComponentStorageOutlet
       name="section"
       class="cms-password-reset-form__section"
       :props="{
@@ -170,7 +169,7 @@ const sectionDescription = computed(() => {
         description: sectionDescription
       }"
     >
-      <CmsComponentOutlet
+      <ComponentStorageOutlet
         name="motion-axis"
         class="cms-password-reset-form__steps"
         :props="{
@@ -199,9 +198,9 @@ const sectionDescription = computed(() => {
         <template #success>
           <CmsPasswordResetFormStepSuccess />
         </template>
-      </CmsComponentOutlet>
-    </CmsComponentOutlet>
-  </CmsComponentOutlet>
+      </ComponentStorageOutlet>
+    </ComponentStorageOutlet>
+  </ComponentStorageOutlet>
 </template>
 
 <style lang="scss"></style>

@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `mapTypeChange`
+
+Fired when the active base map layer changes (`roadmap`, `satellite`, `hybrid`, or `terrain`).
+
+**Parameters:**
+
+- `mapType: MapType` — selected base layer type.
+
+<Source code={`<Map :center="center" @map-type-change="onMapTypeChange" />`} language="html"/>

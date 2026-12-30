@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import { useCmsPasswordResetFormErrors } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormErrors'
 import { useCmsPasswordResetFormStepRequest } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStepRequest'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
-
-import { CmsPasswordResetFormErrorKey } from '../../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormErrorKey } from '../../../types/user/cmsPasswordResetFormTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormError'
@@ -47,7 +45,7 @@ const label = computed(() => {
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     v-if="label"
     name="alert-error"
     class="cms-password-reset-form__error"

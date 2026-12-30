@@ -86,7 +86,7 @@ export abstract class PlaceAbstract<RawPlace> {
    * @returns country code / код страны
    */
   getCountryCode(): string {
-    return (this.override.countryCode ?? this.readCountryCode()).toUpperCase()
+    return (this.override.countryCode ?? this.readCountryCode()).trim().toUpperCase()
   }
 
   /**
@@ -220,7 +220,12 @@ export abstract class PlaceAbstract<RawPlace> {
    * @param code ISO 3166-1 alpha-2 country code / код страны
    */
   setCountryCode(code: string): this {
-    const normalizedCode = code.toUpperCase()
+    const normalizedCode = code.trim().toUpperCase()
+
+    if (!normalizedCode) {
+      return this
+    }
+
     const countryName = new GeoIntl(this.language).countryName(normalizedCode)
 
     if (countryName) {
@@ -318,62 +323,13 @@ export abstract class PlaceAbstract<RawPlace> {
       postalCode: this.getPostalCode(),
       coordinates: this.getCoordinates(),
       bounds: this.getBounds(),
-      types: this.getTypes()
+      types: [...this.getTypes()]
     }
   }
 
-  /**
-   * Reads the bounding box from the raw response.
-   *
-   * Читает границы области из ответа.
-   */
+  /** Reads the bounding box from the raw response / Читает границы области из ответа */
   protected readBounds(): MapBounds | undefined {
     return undefined
-  }
-
-  /**
-   * Reads the district from the raw response.
-   *
-   * Читает район из ответа.
-   */
-  protected readDistrict(): string {
-    return ''
-  }
-
-  /**
-   * Reads the house number from the raw response.
-   *
-   * Читает номер дома из ответа.
-   */
-  protected readHouseNumber(): string {
-    return ''
-  }
-
-  /**
-   * Reads the postal code from the raw response.
-   *
-   * Читает почтовый индекс из ответа.
-   */
-  protected readPostalCode(): string {
-    return ''
-  }
-
-  /**
-   * Reads the street name from the raw response.
-   *
-   * Читает название улицы из ответа.
-   */
-  protected readStreet(): string {
-    return ''
-  }
-
-  /**
-   * Reads place types from the raw response.
-   *
-   * Читает типы места из ответа.
-   */
-  protected readTypes(): readonly string[] {
-    return []
   }
 
   /** Reads the city from the raw response / Читает город из ответа */
@@ -388,8 +344,18 @@ export abstract class PlaceAbstract<RawPlace> {
   /** Reads the country code from the raw response / Читает код страны из ответа */
   protected abstract readCountryCode(): string
 
+  /** Reads the district from the raw response / Читает район из ответа */
+  protected readDistrict(): string {
+    return ''
+  }
+
   /** Reads the formatted address from the raw response / Читает полный адрес из ответа */
   protected abstract readFormattedAddress(): string
+
+  /** Reads the house number from the raw response / Читает номер дома из ответа */
+  protected readHouseNumber(): string {
+    return ''
+  }
 
   /** Reads the provider identifier from the raw response / Читает идентификатор из ответа */
   protected abstract readId(): string
@@ -397,6 +363,21 @@ export abstract class PlaceAbstract<RawPlace> {
   /** Reads the display name from the raw response / Читает отображаемое название из ответа */
   protected abstract readName(): string
 
+  /** Reads the postal code from the raw response / Читает почтовый индекс из ответа */
+  protected readPostalCode(): string {
+    return ''
+  }
+
   /** Reads the region name from the raw response / Читает название области из ответа */
   protected abstract readRegion(): string
+
+  /** Reads the street name from the raw response / Читает название улицы из ответа */
+  protected readStreet(): string {
+    return ''
+  }
+
+  /** Reads place types from the raw response / Читает типы места из ответа */
+  protected readTypes(): readonly string[] {
+    return []
+  }
 }

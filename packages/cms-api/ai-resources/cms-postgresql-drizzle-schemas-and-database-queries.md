@@ -1,25 +1,25 @@
 ---
 name: cms-postgresql-drizzle-schemas-and-database-queries
-description: CMS PostgreSQL/Drizzle layer with initCms, useCmsDb, getCms*Columns, CmsDbQuery, *Item/*Manager repositories and seedCmsByCode seeders. Use when adding schemas, repositories, database queries, or seeders.
+description: CMS PostgreSQL/Drizzle layer with initCmsApi, useCmsDb, getCms*Columns, CmsDbQuery, *Item/*Manager repositories and seedCmsByCode seeders. Use when adding schemas, repositories, database queries, or seeders.
 ---
 
-# CMS Database, Schemas & Queries (`initCms`, `useCmsDb`, `CmsDbQuery`)
+# CMS Database, Schemas & Queries (`initCmsApi`, `useCmsDb`, `CmsDbQuery`)
 
 Practical guide for bootstrapping PostgreSQL/Drizzle, defining schemas, querying repositories, and writing idempotent seeders in `@dxtmisha/cms-api`.
 
-> Never instantiate `drizzle(...)` or `postgres(...)` directly inside endpoint handlers — always use `CmsDbInstance`, `useCmsDb()`, or `initCms()`.
+> Never instantiate `drizzle(...)` or `postgres(...)` directly inside endpoint handlers — always use `CmsDbInstance`, `useCmsDb()`, or `initCmsApi()`.
 
 ---
 
-## 1. Bootstrap & Connection Lifecycle (`initCms` & `useCmsDb`)
+## 1. Bootstrap & Connection Lifecycle (`initCmsApi` & `useCmsDb`)
 
-Call `initCms()` once on server startup to configure infrastructure and seed default records idempotently:
+Call `initCmsApi()` once on server startup to configure infrastructure and seed default records idempotently:
 
 ```typescript
-import { initCms, useCmsDb } from '@dxtmisha/cms-api'
+import { initCmsApi, useCmsDb } from '@dxtmisha/cms-api'
 
 // 1. Bootstrap infrastructure + run idempotent database seeding
-const seedResult = await initCms({
+const seedResult = await initCmsApi({
   connectionString: process.env.DATABASE_URL
 })
 

@@ -151,7 +151,7 @@ await CmsStorage.clear()
 - `(group?: string) => Promise<void> | void` — сигнатура функции очистки всех или групповых записей.
 
 ### `CmsStorageInitOptions`
-- `get?: CmsStorageGetListener` — обработчик чтения по ключу для `initCms()`.
-- `set?: CmsStorageSetListener` — обработчик записи по ключу для `initCms()`.
-- `remove?: CmsStorageRemoveListener` — обработчик удаления по ключу для `initCms()`.
-- `clear?: CmsStorageClearListener` — обработчик очистки хранилища для `initCms()`.
+- `get?: CmsStorageGetListener` — обработчик чтения по ключу для `initCmsApi()`.
+- `set?: CmsStorageSetListener` — обработчик записи по ключу для `initCmsApi()`.
+- `remove?: CmsStorageRemoveListener` — обработчик удаления по ключу для `initCmsApi()`.
+- `clear?: CmsStorageClearListener` — обработчик очистки хранилища для `initCmsApi()`.

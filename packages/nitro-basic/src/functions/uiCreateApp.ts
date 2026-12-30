@@ -1,5 +1,6 @@
 import { type App, type Component, createSSRApp } from 'vue'
 import type { Router } from 'vue-router'
+import { isObjectNotArray } from '@dxtmisha/functional-basic'
 
 import { uiCreateSsrRouter } from './uiCreateSsrRouter'
 import { type NitroAppOptions } from '../types/nitroAppTypes'
@@ -36,9 +37,25 @@ export function uiCreateApp<A extends Component = Component>(
     app.use(router)
   }
 
+  if (options.plugins) {
+    for (const pluginItem of options.plugins) {
+      if (isObjectNotArray(pluginItem) && 'plugin' in pluginItem) {
+        if (pluginItem.options !== undefined) {
+          app.use(pluginItem.plugin, pluginItem.options)
+        } else {
+          app.use(pluginItem.plugin)
+        }
+      } else {
+        app.use(pluginItem)
+      }
+    }
+  }
+
   app.runWithContext(() => {
     app.provide('__ui-teleport-ssr-body__', options.teleportBody ?? '#teleports')
   })
+
+  options.init?.(app, router)
 
   return {
     app,

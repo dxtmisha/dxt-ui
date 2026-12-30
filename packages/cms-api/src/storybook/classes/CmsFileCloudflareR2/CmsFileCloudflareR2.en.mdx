@@ -24,7 +24,7 @@ Initializes the Cloudflare R2 file storage provider, resolves its S3-compatible 
 **Returns:** `CmsFileCloudflareR2` — Configured Cloudflare R2 file provider instance.
 
 ```typescript
-import { CmsFileCloudflareR2, initCms } from '@dxtmisha/cms-api'
+import { CmsFileCloudflareR2, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileCloudflareR2({
   bucket: process.env.R2_BUCKET!,
@@ -34,7 +34,7 @@ const fileStorage = new CmsFileCloudflareR2({
   publicUrl: process.env.R2_PUBLIC_URL
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -46,7 +46,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — Resolves a stored file key into a public URL or normalized key.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — Normalizes and uploads binary bytes to Cloudflare R2, returning the stored key.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — Deletes the object from Cloudflare R2, ignoring `404` / `NoSuchKey` / `NotFound`.
-- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCmsApi({ file })`.
 
 ### Protected Static Methods
 

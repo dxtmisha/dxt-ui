@@ -1,5 +1,5 @@
-import type { Component, VNode } from 'vue'
-import { forEach, type ItemList } from '@dxtmisha/functional-basic'
+import { isVNode, type Component, type VNode } from 'vue'
+import { forEach, isFunction, type ItemList } from '@dxtmisha/functional-basic'
 
 import { render } from '../functions/ref/render'
 import { toBind } from '../functions/toBind'
@@ -9,6 +9,7 @@ import type {
   RawSlots
 } from '../types/refTypes'
 import type {
+  ComponentStorageComponent,
   ComponentStorageData,
   ComponentStorageList,
   ComponentStorageReturn
@@ -25,6 +26,9 @@ export class ComponentStorageInstance {
   /** Map of registered components and their default properties / Карта зарегистрированных компонентов и их свойств по умолчанию */
   protected readonly items = new Map<string, ComponentStorageData>()
 
+  /** Active component names currently being resolved to guard against circular references / Имена компонентов в процессе разрешения для защиты от циклических ссылок */
+  protected readonly resolving = new Set<string>()
+
   /**
    * Initializes ComponentStorageInstance with an optional list of components.
    *
@@ -37,6 +41,17 @@ export class ComponentStorageInstance {
     if (list) {
       this.addList(list)
     }
+  }
+
+  /**
+   * Checks if a component with the specified name is registered in the storage.
+   *
+   * Проверяет, зарегистрирован ли в хранилище компонент с указанным именем.
+   * @param name component name / название компонента
+   * @returns true if the component exists / true, если компонент существует
+   */
+  has(name: string): boolean {
+    return this.items.has(name)
   }
 
   /**
@@ -57,9 +72,13 @@ export class ComponentStorageInstance {
     const item = this.items.get(name)
 
     if (item) {
-      return {
-        component: item.component as C,
-        props: toBind<P>(item.props, props)
+      const component = this.resolveComponent<C>(name, item.component)
+
+      if (component) {
+        return {
+          component,
+          props: toBind<P>(item.props, props)
+        }
       }
     }
 
@@ -67,22 +86,32 @@ export class ComponentStorageInstance {
   }
 
   /**
-   * Checks if a component with the specified name is registered in the storage.
+   * Retrieves only the resolved Vue component registered under the given name.
    *
-   * Проверяет, зарегистрирован ли в хранилище компонент с указанным именем.
+   * Возвращает только разрешённый Vue компонент, зарегистрированный под указанным именем.
    * @param name component name / название компонента
-   * @returns true if the component exists / true, если компонент существует
+   * @returns resolved Vue component or undefined if not found / разрешённый Vue компонент или undefined, если не найден
    */
-  has(name: string): boolean {
-    return this.items.has(name)
+  getComponent<
+    C extends Component = Component
+  >(
+    name: string
+  ): C | undefined {
+    const item = this.items.get(name)
+
+    if (item) {
+      return this.resolveComponent<C>(name, item.component)
+    }
+
+    return undefined
   }
 
   /**
-   * Registers a Vue component with optional default properties in the storage.
+   * Registers a Vue component or lazy resolver function with optional default properties in the storage.
    *
-   * Регистрирует Vue компонент с необязательными свойствами по умолчанию в хранилище.
+   * Регистрирует Vue компонент или функцию ленивого получения с необязательными свойствами по умолчанию в хранилище.
    * @param name component name / название компонента
-   * @param component Vue component / Vue компонент
+   * @param component Vue component or lazy resolver function / Vue компонент или функция ленивого получения компонента
    * @param props default properties for the component / свойства по умолчанию для компонента
    * @returns current instance / текущий экземпляр
    */
@@ -91,7 +120,7 @@ export class ComponentStorageInstance {
     P extends ItemList = ItemList
   >(
     name: string,
-    component: C,
+    component: ComponentStorageComponent<C>,
     props?: P
   ): this {
     this.items.set(name, {
@@ -150,5 +179,49 @@ export class ComponentStorageInstance {
 
       return undefined
     }
+  }
+
+  /**
+   * Resolves a stored component or lazy component resolver function, guarding against circular lookups.
+   *
+   * Разрешает сохранённый компонент или функцию ленивого получения компонента с защитой от циклических ссылок.
+   * @param name component name currently being resolved / имя разрешаемого компонента
+   * @param component component definition or resolver function / определение компонента или функция-резолвер
+   * @returns resolved Vue component or undefined / разрешённый Vue компонент или undefined
+   */
+  protected resolveComponent<C extends Component = Component>(
+    name: string,
+    component: ComponentStorageComponent
+  ): C | undefined {
+    if (isFunction(component)) {
+      if (
+        component.length > 0
+        || 'props' in component
+        || 'emits' in component
+        || 'displayName' in component
+      ) {
+        return component as unknown as C
+      }
+
+      if (this.resolving.has(name)) {
+        return undefined
+      }
+
+      this.resolving.add(name)
+
+      try {
+        const resolved = (component as () => Component | undefined)()
+
+        if (isVNode(resolved)) {
+          return component as unknown as C
+        }
+
+        return resolved as C | undefined
+      } finally {
+        this.resolving.delete(name)
+      }
+    }
+
+    return component as C
   }
 }

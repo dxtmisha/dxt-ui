@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `error`
+
+Fired when the places service autocomplete search or details lookup rejects.
+
+**Parameters:**
+
+- `event: InputPlaceErrorEvent` — `{ query, serverQuery, error }`.
+
+<Source code={`<InputPlace @error="onError" />`} language="html"/>

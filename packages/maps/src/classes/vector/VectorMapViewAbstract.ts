@@ -27,20 +27,6 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
   /** Active SDK reference / Ссылка на загруженный SDK */
   private sdk?: VectorMapSdk
 
-  /**
-   * Returns the active Vector GL SDK once loaded.
-   *
-   * Возвращает загруженный Vector GL SDK.
-   */
-  protected abstract loadSdk(): Promise<VectorMapSdk>
-
-  /**
-   * Resolves the style URL corresponding to map type and theme.
-   *
-   * Возвращает URL стиля для заданного типа и темы карты.
-   */
-  protected abstract resolveStyleUrl(mapType: MapType, theme: MapTheme): string
-
   /** Moves the Vector GL map center / Перемещает центр карты Vector GL */
   protected updateCenter(map: VectorMapInstance, center: MapCoordinates): void {
     map.setCenter([center.longitude, center.latitude])
@@ -48,8 +34,7 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
 
   /** Switches the style URL when the map type changes / Переключает стиль при смене типа карты */
   protected updateMapType(map: VectorMapInstance, mapType: MapType): void {
-    const styleUrl = this.options.style ?? this.resolveStyleUrl(mapType, this.options.theme ?? 'light')
-    map.setStyle(styleUrl)
+    map.setStyle(this.resolveStyleUrl(mapType, this.options.theme ?? 'light'))
   }
 
   /** Changes the Vector GL map zoom / Изменяет масштаб карты Vector GL */
@@ -145,7 +130,7 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
     options: MapCircleOptions
   ): MapOverlayHandle | undefined {
     const ring = createCirclePolygon(center, radiusMeters)
-    return this.createGeoJsonPolygon(map, id, ring, options)
+    return this.createGeoJsonPolygon(map, id, 'circle', ring, options)
   }
 
   /** Creates the native Vector GL map instance / Создаёт нативный экземпляр Vector GL карты */
@@ -205,7 +190,7 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
       closedPoints.push(first)
     }
 
-    return this.createGeoJsonPolygon(map, id, closedPoints, options)
+    return this.createGeoJsonPolygon(map, id, 'polygon', closedPoints, options)
   }
 
   /** Adds a polyline overlay via GeoJSON source and line layer / Добавляет линию через GeoJSON */
@@ -215,10 +200,15 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
     points: readonly MapCoordinates[],
     options: MapPolylineOptions
   ): MapOverlayHandle | undefined {
-    const sourceId = `dxt-source-${id}`
-    const layerId = `dxt-layer-${id}`
+    const sourceId = `dxt-polyline-source-${id}`
+    const layerId = `dxt-polyline-layer-${id}`
+    let isRemoved = false
 
     const mount = (): void => {
+      if (isRemoved) {
+        return
+      }
+
       if (!map.getSource(sourceId)) {
         map.addSource(sourceId, {
           type: 'geojson',
@@ -249,6 +239,8 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
     }
 
     const handleLoad = (): void => {
+      map.off('load', handleLoad)
+      map.off('style.load', handleLoad)
       mount()
     }
 
@@ -256,12 +248,19 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
       mount()
     } else {
       map.on('load', handleLoad)
+      map.on('style.load', handleLoad)
     }
 
     return {
       id,
       remove: (): void => {
+        isRemoved = true
         map.off('load', handleLoad)
+        map.off('style.load', handleLoad)
+
+        if (!map.isStyleLoaded()) {
+          return
+        }
 
         if (map.getLayer(layerId)) {
           map.removeLayer(layerId)
@@ -276,8 +275,16 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
 
   /** Destroys the Vector GL map instance / Удаляет экземпляр карты Vector GL */
   protected destroyMap(map: VectorMapInstance): void {
+    this.sdk = undefined
     map.remove()
   }
+
+  /**
+   * Returns the active Vector GL SDK once loaded.
+   *
+   * Возвращает загруженный Vector GL SDK.
+   */
+  protected abstract loadSdk(): Promise<VectorMapSdk>
 
   /** Reads visible map bounds / Читает текущие границы области */
   protected readBounds(map: VectorMapInstance): MapBounds | undefined {
@@ -291,18 +298,31 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
     }
   }
 
+  /**
+   * Resolves the style URL corresponding to map type and theme.
+   *
+   * Возвращает URL стиля для заданного типа и темы карты.
+   */
+  protected abstract resolveStyleUrl(mapType: MapType, theme: MapTheme): string
+
   /** Mounts a filled and stroked GeoJSON polygon layer / Монтирует GeoJSON-слой многоугольника */
   private createGeoJsonPolygon(
     map: VectorMapInstance,
     id: string,
+    kind: 'polygon' | 'circle',
     ring: readonly MapCoordinates[],
     options: MapPolygonOptions | MapCircleOptions
   ): MapOverlayHandle {
-    const sourceId = `dxt-source-${id}`
-    const fillLayerId = `dxt-fill-${id}`
-    const lineLayerId = `dxt-line-${id}`
+    const sourceId = `dxt-${kind}-source-${id}`
+    const fillLayerId = `dxt-${kind}-fill-${id}`
+    const lineLayerId = `dxt-${kind}-line-${id}`
+    let isRemoved = false
 
     const mount = (): void => {
+      if (isRemoved) {
+        return
+      }
+
       if (!map.getSource(sourceId)) {
         map.addSource(sourceId, {
           type: 'geojson',
@@ -344,6 +364,8 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
     }
 
     const handleLoad = (): void => {
+      map.off('load', handleLoad)
+      map.off('style.load', handleLoad)
       mount()
     }
 
@@ -351,12 +373,19 @@ export abstract class VectorMapViewAbstract extends MapViewAbstract<VectorMapIns
       mount()
     } else {
       map.on('load', handleLoad)
+      map.on('style.load', handleLoad)
     }
 
     return {
       id,
       remove: (): void => {
+        isRemoved = true
         map.off('load', handleLoad)
+        map.off('style.load', handleLoad)
+
+        if (!map.isStyleLoaded()) {
+          return
+        }
 
         if (map.getLayer(lineLayerId)) {
           map.removeLayer(lineLayerId)

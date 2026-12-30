@@ -1,0 +1,27 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `MapControls` component is a positioned toolbar container (`role="toolbar"`) for organizing custom map controls inside a `Map` or standalone layout.
+
+It anchors to any of the four RTL-aware map corners (`topStart`, `topEnd`, `bottomStart`, `bottomEnd`), arranges controls vertically or horizontally (`direction`), and supports both custom child composition via `#default` and declarative flags (`showZoom`, `showGeolocation`, `showMapType`, `showScale`, `showFitMarkers`, `showFullscreen`).
+
+**Key features:**
+
+- **Corner Anchoring & Direction:** Position in `topStart`, `topEnd`, `bottomStart`, or `bottomEnd` with `vertical` or `horizontal` orientation
+- **Composable or Declarative:** Render custom children in `#default` or toggle built-in zoom, geolocation, layer switcher, scale, fit-markers, and fullscreen controls
+- **Context Connected:** Connects automatically to parent `Map` via `MapContext` while staying safe when rendered standalone
+
+**Common use cases:**
+
+- Floating zoom, geolocation, and fullscreen toolbars anchored to map corners
+- Custom branded map toolbars combining built-in controls with custom buttons
+
+<Source
+    code={`
+<template>
+  <MapControls position="topEnd" direction="vertical" show-zoom show-geolocation show-fullscreen />
+</template>
+    `}
+    language="html"
+/>
+
+> MapControls arranges custom and built-in map controls in an accessible, RTL-aware floating toolbar.

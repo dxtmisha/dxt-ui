@@ -197,6 +197,17 @@ export const wikiTechnical: StorybookArgsToList = {
     },
     hide: true
   },
+  modelCenter: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.technical,
+      description: {
+        en: 'Two-way binding for map center coordinates (v-model:center)',
+        ru: 'Двусторонняя привязка координат центра карты (v-model:center)'
+      }
+    },
+    hide: true
+  },
   modelCompact: {
     type: StorybookControl.boolean,
     options: {
@@ -204,6 +215,17 @@ export const wikiTechnical: StorybookArgsToList = {
       description: {
         en: 'Two-way binding for the compact state (v-model:compact)',
         ru: 'Двусторонняя привязка компактного состояния (v-model:compact)'
+      }
+    },
+    hide: true
+  },
+  modelCoordinates: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.technical,
+      description: {
+        en: 'Two-way binding for geographic coordinates (v-model:coordinates)',
+        ru: 'Двусторонняя привязка географических координат (v-model:coordinates)'
       }
     },
     hide: true
@@ -241,6 +263,18 @@ export const wikiTechnical: StorybookArgsToList = {
     },
     hide: true
   },
+  modelMapType: {
+    type: StorybookControl.select,
+    options: {
+      category: StorybookCategory.technical,
+      options: ['roadmap', 'satellite', 'hybrid', 'terrain'],
+      description: {
+        en: 'Two-way binding for map layer type (v-model:mapType)',
+        ru: 'Двусторонняя привязка типа базового слоя карты (v-model:mapType)'
+      }
+    },
+    hide: true
+  },
   modelMenu: {
     type: StorybookControl.string,
     options: {
@@ -259,6 +293,17 @@ export const wikiTechnical: StorybookArgsToList = {
       description: {
         en: 'Two-way binding for the open state (v-model:open)',
         ru: 'Двусторонняя привязка состояния открытия (v-model:open)'
+      }
+    },
+    hide: true
+  },
+  modelPlace: {
+    type: StorybookControl.object,
+    options: {
+      category: StorybookCategory.technical,
+      description: {
+        en: 'Two-way binding for the selected MapPlaceData object (v-model:place)',
+        ru: 'Двусторонняя привязка выбранного объекта MapPlaceData (v-model:place)'
       }
     },
     hide: true
@@ -303,6 +348,17 @@ export const wikiTechnical: StorybookArgsToList = {
       description: {
         en: 'Two-way binding for component value (v-model)',
         ru: 'Двусторонняя привязка значения компонента (v-model)'
+      }
+    },
+    hide: true
+  },
+  modelZoom: {
+    type: StorybookControl.number,
+    options: {
+      category: StorybookCategory.technical,
+      description: {
+        en: 'Two-way binding for map zoom level (v-model:zoom)',
+        ru: 'Двусторонняя привязка уровня масштабирования карты (v-model:zoom)'
       }
     },
     hide: true

@@ -106,16 +106,27 @@ import { wikiIcon } from './wikiIcon'
 import { wikiImage } from './wikiImage'
 import { wikiImageCrop } from './wikiImageCrop'
 import { wikiInput } from './wikiInput'
+import { wikiInputAddress } from './wikiInputAddress'
 import { wikiInputCode } from './wikiInputCode'
 import { wikiInputCodeItem } from './wikiInputCodeItem'
 import { wikiInputCountry } from './wikiInputCountry'
 import { wikiInputDate } from './wikiInputDate'
 import { wikiInputFileItem } from './wikiInputFileItem'
 import { wikiInputLanguage } from './wikiInputLanguage'
+import { wikiInputPlace } from './wikiInputPlace'
 import { wikiInputSocial } from './wikiInputSocial'
 import { wikiInputTime } from './wikiInputTime'
 import { wikiList } from './wikiList'
 import { wikiListItem } from './wikiListItem'
+import { wikiMap } from './wikiMap'
+import { wikiMapControlGeolocation } from './wikiMapControlGeolocation'
+import { wikiMapControlMapType } from './wikiMapControlMapType'
+import { wikiMapControls } from './wikiMapControls'
+import { wikiMapControlScale } from './wikiMapControlScale'
+import { wikiMapControlSearch } from './wikiMapControlSearch'
+import { wikiMapControlZoom } from './wikiMapControlZoom'
+import { wikiMapMarker } from './wikiMapMarker'
+import { wikiMapOverlay } from './wikiMapOverlay'
 import { wikiNavigationItem } from './wikiNavigationItem'
 import { wikiNavigationList } from './wikiNavigationList'
 import { wikiNavigationPanel } from './wikiNavigationPanel'
@@ -279,16 +290,27 @@ export const wiki: StorybookArgsToList = {
   ...wikiImage,
   ...wikiImageCrop,
   ...wikiInput,
+  ...wikiInputAddress,
   ...wikiInputCode,
   ...wikiInputCodeItem,
   ...wikiInputCountry,
   ...wikiInputDate,
   ...wikiInputFileItem,
   ...wikiInputLanguage,
+  ...wikiInputPlace,
   ...wikiInputSocial,
   ...wikiInputTime,
   ...wikiList,
   ...wikiListItem,
+  ...wikiMap,
+  ...wikiMapControlGeolocation,
+  ...wikiMapControlMapType,
+  ...wikiMapControls,
+  ...wikiMapControlScale,
+  ...wikiMapControlSearch,
+  ...wikiMapControlZoom,
+  ...wikiMapMarker,
+  ...wikiMapOverlay,
   ...wikiNavigationItem,
   ...wikiNavigationList,
   ...wikiNavigationPanel,

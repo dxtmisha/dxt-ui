@@ -32,7 +32,7 @@ Khởi tạo nhà cung cấp tệp Google Cloud Storage và xác thực `options
 **Giá trị trả về:** `CmsFileGoogle` — thực thể nhà cung cấp lưu trữ tệp GCS đã cấu hình.
 
 ```typescript
-import { CmsFileGoogle, initCms } from '@dxtmisha/cms-api'
+import { CmsFileGoogle, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileGoogle({
   bucket: process.env.GCS_BUCKET!,
@@ -41,7 +41,7 @@ const fileStorage = new CmsFileGoogle({
   storageOptions: { projectId: process.env.GCP_PROJECT_ID }
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -53,7 +53,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — phân giải khóa tệp sang URL công khai hoặc khóa chuẩn hóa.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — chuẩn hóa và tải dữ liệu nhị phân lên GCS, trả về khóa đã lưu.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — xóa đối tượng khỏi GCS, bỏ qua khi không tồn tại.
-- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCmsApi({ file })`.
 
 ### Phương thức bảo vệ (Protected)
 

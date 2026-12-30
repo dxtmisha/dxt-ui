@@ -1,0 +1,38 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+Компонент `InputPlace` — универсальное поле автодополнения географических объектов на базе `@dxtmisha/maps`.
+
+Он позволяет выбирать страны, области, города, районы, улицы, адреса и точки интереса через единый конструктор (`placeType`), поддерживает скрытую подстановку контекста в запрос на сервер (`country`, `region`, `city`, `district`, `street`, `queryPrefix`) и двойной режим `v-model` (`string` или объект `MapPlaceData`) наряду с `v-model:place` и `v-model:coordinates`.
+
+**Основные возможности:**
+
+- **Единый выбор типов мест:** Поддержка `country`, `region`, `city`, `district`, `street`, `address` и `pointOfInterest` через `placeType`
+- **Скрытые префиксы запроса:** Автоматическая подстановка `country`, `countryCode`, `region`, `city`, `district`, `street` и `queryPrefix` в запрос на сервер без отображения в видимом поле
+- **Двойной `v-model` и полные события:** Поддержка строкового (`valueMode="string"`) и объектного (`valueMode="object"`) режимов, при этом `@select` передаёт и конкретную строку, и полный объект `MapPlaceData` / `PlaceAbstract`
+- **Подключение сервиса карт:** Автоматическое разрешение через `useMapPlacesService()` либо передача явного `placesService` через props
+- **Доступность и валидация Field:** Полная анатомия `Field`, ARIA-роль `combobox`, навигация с клавиатуры, debounce и защита от устаревших ответов
+
+**Типовые сценарии использования:**
+
+- Каскадные формы выбора локации (страна → область → город → район → улица)
+- Поля выбора города доставки и пунктов выдачи
+- Поиск городов и точек интереса через региональных картографических провайдеров
+
+<Source
+    code={`
+<template>
+  <InputPlace
+    v-model="city"
+    v-model:coordinates="coordinates"
+    label="Город"
+    place-type="city"
+    country="Россия"
+    country-code="RU"
+    @select="onSelectPlace"
+  />
+</template>
+    `}
+    language="html"
+/>
+
+> InputPlace объединяет автодополнение всех географических уровней со скрытым контекстом запроса, двойным v-model и валидацией Field.

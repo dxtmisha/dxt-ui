@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 
 import { useCmsAuthForm } from '../../composables/useCmsAuthForm'
 
 import CmsAuthenticatedWarning from '../CmsAuthenticatedWarning/CmsAuthenticatedWarning.vue'
-import CmsComponentOutlet from '../CmsComponentOutlet.vue'
 
 import {
   CmsAuthorizationFormDefaults,
@@ -61,14 +60,14 @@ const onPasswordReset = (): void => {
     v-if="isAuthFormAuthenticated"
     class="cms-authorization-form__warning"
   />
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     v-else
     ref="formElement"
     name="form"
     class="cms-authorization-form"
     @submit="submitAuthForm"
   >
-    <CmsComponentOutlet
+    <ComponentStorageOutlet
       name="section"
       class="cms-authorization-form__section"
       :props="{
@@ -76,11 +75,11 @@ const onPasswordReset = (): void => {
         description: translate['cms-auth-description']
       }"
     >
-      <CmsComponentOutlet
+      <ComponentStorageOutlet
         name="block"
         class="cms-authorization-form__fields"
       >
-        <CmsComponentOutlet
+        <ComponentStorageOutlet
           ref="identifierElement"
           name="input"
           class="cms-authorization-form__field"
@@ -95,7 +94,7 @@ const onPasswordReset = (): void => {
           @update:model-value="updateAuthFormIdentifier"
         />
 
-        <CmsComponentOutlet
+        <ComponentStorageOutlet
           ref="passwordElement"
           name="input"
           class="cms-authorization-form__field"
@@ -110,7 +109,7 @@ const onPasswordReset = (): void => {
           @update:model-value="updateAuthFormPassword"
         />
 
-        <CmsComponentOutlet
+        <ComponentStorageOutlet
           v-if="authFormError"
           name="alert-error"
           class="cms-authorization-form__error"
@@ -120,7 +119,7 @@ const onPasswordReset = (): void => {
           }"
         />
 
-        <CmsComponentOutlet
+        <ComponentStorageOutlet
           name="button"
           class="cms-authorization-form__submit"
           :props="{
@@ -130,7 +129,7 @@ const onPasswordReset = (): void => {
           }"
         />
 
-        <CmsComponentOutlet
+        <ComponentStorageOutlet
           v-if="isAuthFormPasswordResetAvailable"
           name="link"
           class="cms-authorization-form__password-reset"
@@ -140,9 +139,9 @@ const onPasswordReset = (): void => {
           }"
           @click="onPasswordReset"
         />
-      </CmsComponentOutlet>
-    </CmsComponentOutlet>
-  </CmsComponentOutlet>
+      </ComponentStorageOutlet>
+    </ComponentStorageOutlet>
+  </ComponentStorageOutlet>
 </template>
 
 <style lang="scss"></style>

@@ -1,7 +1,7 @@
 import { CmsCodeItemAbstract } from './CmsCodeItemAbstract'
 import { CmsCreatedOriginItem } from './CmsCreatedOriginItem'
 import { CmsPermissionList } from './CmsPermissionList'
-import type { CmsRole } from '../types/cmsRoleTypes'
+import type { CmsRole } from '../types/user/cmsRoleTypes'
 
 /**
  * Immutable frontend item wrapper for working with a single CMS role (`rolesData`) record.

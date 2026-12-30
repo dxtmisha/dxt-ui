@@ -5,6 +5,7 @@ import { permissions } from '../../../media/schema/permissions'
 import { seedCmsPermissions } from '../seedCmsPermissions'
 import {
   type CmsDbExecutor,
+  type CmsNewPermission,
   type CmsPermission,
   CmsSystemStatus
 } from '../../../types/cmsDbTypes'
@@ -35,7 +36,10 @@ describe('seedCmsPermissions', () => {
   })
 
   it('accepts CmsDbExecutor and returns Promise<CmsPermission[]>', () => {
-    expectTypeOf<Parameters<typeof seedCmsPermissions>>().toEqualTypeOf<[database: CmsDbExecutor]>()
+    expectTypeOf<Parameters<typeof seedCmsPermissions>>().toEqualTypeOf<[
+      database: CmsDbExecutor,
+      customPermissions?: readonly CmsNewPermission[]
+    ]>()
     expectTypeOf<ReturnType<typeof seedCmsPermissions>>().toEqualTypeOf<Promise<CmsPermission[]>>()
   })
 

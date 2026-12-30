@@ -1,3 +1,5 @@
+import { isDomRuntime } from '@dxtmisha/functional-basic'
+
 import { MapMarkerAbstract } from '../abstract/MapMarkerAbstract'
 import { isSafeMapUrl } from '../../functions/isSafeMapUrl'
 import type { AmapMapLoader } from './AmapMapLoader'
@@ -8,6 +10,9 @@ import type {
   AmapMarkerInstance,
   AmapSdk
 } from '../../types/amapTypes'
+
+/** Default icon dimension in pixels / Размер иконки метки по умолчанию в пикселях */
+const DEFAULT_ICON_SIZE = 32
 
 /**
  * Marker implementation for AMap (Gaode) JS API 2.0.
@@ -62,44 +67,25 @@ export class AmapMapMarker extends MapMarkerAbstract<AmapMapInstance, AmapMarker
     options: MapMarkerOptions
   ): Promise<AmapMarkerInstance | undefined> {
     const providerPosition = this.loader.toProviderCoordinates(position)
+    const content = this.buildMarkerContent(options)
     const markerOptions: Record<string, unknown> = {
       position: [providerPosition.longitude, providerPosition.latitude],
-      title: options.title,
       draggable: Boolean(options.draggable),
-      ...(options.zIndex !== undefined && { zIndex: options.zIndex })
-    }
-
-    if (options.icon && isSafeMapUrl(options.icon.url)) {
-      const image = document.createElement('img')
-      image.src = options.icon.url
-      image.alt = options.title ?? ''
-      image.width = options.icon.width ?? 32
-      image.height = options.icon.height ?? 32
-      image.style.display = 'block'
-      markerOptions.content = image
-    } else if (options.label) {
-      const badge = document.createElement('div')
-      badge.textContent = options.label
-      badge.style.padding = '4px 8px'
-      badge.style.borderRadius = '999px'
-      badge.style.fontSize = '12px'
-      badge.style.fontWeight = '600'
-      badge.style.color = '#ffffff'
-      badge.style.backgroundColor = options.color ?? '#2563eb'
-      badge.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.25)'
-      markerOptions.content = badge
+      ...(options.title !== undefined && { title: options.title }),
+      ...(options.zIndex !== undefined && Number.isFinite(options.zIndex) && { zIndex: options.zIndex }),
+      ...(content !== undefined && { content })
     }
 
     const marker = new this.sdk.Marker(markerOptions)
-    marker.setMap(map)
+    let infoWindow: AmapInfoWindowInstance | undefined
 
-    if (options.description) {
-      const content = document.createElement('div')
-      content.textContent = options.description
-      this.infoWindow = new this.sdk.InfoWindow({ content })
+    if (options.description && isDomRuntime()) {
+      const popupContent = document.createElement('div')
+      popupContent.textContent = options.description
+      infoWindow = new this.sdk.InfoWindow({ content: popupContent })
     }
 
-    this.clickHandler = (): void => {
+    const clickHandler = (): void => {
       if (this.infoWindow) {
         const current = this.loader.toProviderCoordinates(this.position)
         this.infoWindow.open(map, [current.longitude, current.latitude])
@@ -107,15 +93,20 @@ export class AmapMapMarker extends MapMarkerAbstract<AmapMapInstance, AmapMarker
 
       this.emitClick()
     }
-    this.dragEndHandler = (): void => {
+    const dragEndHandler = (): void => {
       const current = marker.getPosition()
       this.emitDragEnd(
         this.loader.fromProviderCoordinates({ latitude: current.getLat(), longitude: current.getLng() })
       )
     }
 
-    marker.on('click', this.clickHandler)
-    marker.on('dragend', this.dragEndHandler)
+    marker.on('click', clickHandler)
+    marker.on('dragend', dragEndHandler)
+    marker.setMap(map)
+
+    this.infoWindow = infoWindow
+    this.clickHandler = clickHandler
+    this.dragEndHandler = dragEndHandler
 
     return marker
   }
@@ -148,5 +139,58 @@ export class AmapMapMarker extends MapMarkerAbstract<AmapMapInstance, AmapMarker
       const current = this.loader.toProviderCoordinates(this.position)
       this.infoWindow.open(this.map, [current.longitude, current.latitude])
     }
+  }
+
+  /** Builds a safe custom DOM element for an icon or text badge / Создаёт безопасный DOM-элемент для иконки или подписи */
+  private buildMarkerContent(options: MapMarkerOptions): HTMLElement | undefined {
+    if (!isDomRuntime()) {
+      return undefined
+    }
+
+    if (options.icon && isSafeMapUrl(options.icon.url)) {
+      const image = document.createElement('img')
+      const width = options.icon.width
+      const height = options.icon.height
+      image.src = options.icon.url.trim()
+      image.alt = options.title ?? ''
+      image.width = width !== undefined && Number.isFinite(width) && width > 0 ? width : DEFAULT_ICON_SIZE
+      image.height = height !== undefined && Number.isFinite(height) && height > 0 ? height : DEFAULT_ICON_SIZE
+      image.style.display = 'block'
+
+      if (options.title) {
+        image.title = options.title
+      }
+
+      if (options.description || options.onClick) {
+        image.style.cursor = 'pointer'
+      }
+
+      return image
+    }
+
+    if (options.label) {
+      const badge = document.createElement('div')
+      badge.textContent = options.label
+      badge.style.padding = '4px 8px'
+      badge.style.borderRadius = '999px'
+      badge.style.fontSize = '12px'
+      badge.style.fontWeight = '600'
+      badge.style.color = '#ffffff'
+      badge.style.backgroundColor = options.color ?? '#2563eb'
+      badge.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.25)'
+
+      if (options.title) {
+        badge.title = options.title
+        badge.setAttribute('aria-label', options.title)
+      }
+
+      if (options.description || options.onClick) {
+        badge.style.cursor = 'pointer'
+      }
+
+      return badge
+    }
+
+    return undefined
   }
 }

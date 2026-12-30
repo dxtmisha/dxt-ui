@@ -1,0 +1,16 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinMapControlSearch {
+  display: block;
+  width: ui.v('??width', 280px);
+  max-width: ui.v('??maxWidth', 100%);
+
+  &__input {
+    width: 100%;
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+    pointer-events: none;
+  }
+}

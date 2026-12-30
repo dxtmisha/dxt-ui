@@ -1,0 +1,41 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as MapMarker from './D1MapMarker.stories'
+import {MapMarkerWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={MapMarker}/>
+<StorybookMain
+    name={MapMarkerWikiStorybook.getName()}
+    description={MapMarkerWikiStorybook.getDescription()}
+    story={MapMarker.MapMarker}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'MapMarker'} type={'mapMarker'}/>
+
+<StorybookDescriptions componentName={'MapMarker'} type={'declarativeMarker'}/>
+<Canvas of={MapMarker.MapMarkerDeclarative}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'MapMarker'} type={'event.click'}/>
+<StorybookDescriptions componentName={'MapMarker'} type={'event.dragEnd'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+[//]: # (:documentation-slots [!] System label / Системная метка)

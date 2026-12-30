@@ -33,14 +33,14 @@ Khởi tạo nhà cung cấp lưu trữ tệp cục bộ và xác thực `option
 **Giá trị trả về:** `CmsStorageLocal` — thực thể nhà cung cấp lưu trữ cục bộ đã cấu hình.
 
 ```typescript
-import { CmsStorageLocal, initCms } from '@dxtmisha/cms-api'
+import { CmsStorageLocal, initCmsApi } from '@dxtmisha/cms-api'
 
 const storage = new CmsStorageLocal({
   directory: './.cms-storage',
   prefix: 'cms-cache'
 })
 
-await initCms({
+await initCmsApi({
   storage: storage.toInitOptions()
 })
 ```
@@ -53,7 +53,7 @@ await initCms({
 - `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — tuần tự hóa và ghi nguyên tử tệp JSON kèm TTL tùy chọn, tự động tạo thư mục cha.
 - `remove(key?: unknown, group?: string | null): Promise<void>` — xóa tệp JSON theo khóa và nhóm tùy chọn, bỏ qua khi tệp không tồn tại (`ENOENT` / `ENOTDIR`).
 - `clear(group?: string | null): Promise<void>` — xóa đệ quy thư mục nhóm chỉ định, thư mục tiền tố hoặc hai thư mục `g/` và `root/`.
-- `toInitOptions(): Required<CmsStorageInitOptions>` — trả về các hàm `{ get, set, remove, clear }` đã ràng buộc cho `CmsStorage.init()` hoặc `initCms({ storage })`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — trả về các hàm `{ get, set, remove, clear }` đã ràng buộc cho `CmsStorage.init()` hoặc `initCmsApi({ storage })`.
 
 ### Phương thức triển khai bảo vệ (Protected)
 

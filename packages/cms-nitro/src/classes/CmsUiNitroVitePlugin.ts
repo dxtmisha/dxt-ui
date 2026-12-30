@@ -124,6 +124,7 @@ export class CmsUiNitroVitePlugin extends CmsNitroBasePathAbstract {
     nitro.options.runtimeConfig.cms = {
       ...existingCmsConfig,
       basePath: this.displayBasePath,
+      ...(this.options.baseUrl !== undefined && { baseUrl: this.options.baseUrl }),
       ...(this.options.connectionString !== undefined && { connectionString: this.options.connectionString }),
       ...(this.options.csrf !== undefined && { csrf: this.options.csrf })
     }

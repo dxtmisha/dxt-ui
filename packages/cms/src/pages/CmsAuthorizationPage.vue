@@ -1,16 +1,16 @@
 <script setup lang="ts">
+import { ComponentStorageOutlet } from '@dxtmisha/functional'
 import { GlobalServer } from '@dxtmisha/functional-basic'
 
 import { CMS_GLOBAL_DEFAULTS } from '../functions/initCms/initCmsGlobal'
 
 import CmsAuthorization from '../components/CmsAuthorization/CmsAuthorization.vue'
-import CmsComponentOutlet from '../components/CmsComponentOutlet.vue'
 
 import {
   CmsAuthorizationPageDefaults,
   type CmsAuthorizationPageEmits,
   type CmsAuthorizationPageProps
-} from '../types/cmsAuthorizationPageTypes'
+} from '../types/user/cmsAuthorizationPageTypes'
 import { CmsGlobalKey } from '../types/cmsInitTypes'
 
 defineOptions({
@@ -35,7 +35,7 @@ const backgroundImage = GlobalServer.get(
 
 <template>
   <main class="cms-authorization-page">
-    <CmsComponentOutlet
+    <ComponentStorageOutlet
       v-if="backgroundImage"
       name="image-cover"
       class="cms-authorization-page__background"
@@ -49,7 +49,7 @@ const backgroundImage = GlobalServer.get(
       v-if="title"
       class="cms-authorization-page__header"
     >
-      <CmsComponentOutlet
+      <ComponentStorageOutlet
         name="header"
         class="cms-authorization-page__title"
         :props="{
@@ -59,7 +59,7 @@ const backgroundImage = GlobalServer.get(
     </header>
 
     <section class="cms-authorization-page__content">
-      <CmsComponentOutlet
+      <ComponentStorageOutlet
         name="surface-card"
         class="cms-authorization-page__card"
       >
@@ -68,7 +68,7 @@ const backgroundImage = GlobalServer.get(
           @update:mode="emit('update:mode', $event)"
           @password-reset-success="emit('password-reset-success')"
         />
-      </CmsComponentOutlet>
+      </ComponentStorageOutlet>
     </section>
 
     <footer

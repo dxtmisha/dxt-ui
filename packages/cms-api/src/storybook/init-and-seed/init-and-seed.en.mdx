@@ -6,19 +6,19 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 Before handling requests, `@dxtmisha/cms-api` initializes error causes, database connections, password hashing, and default system records (created origins, permissions, roles, and the initial administrator user).
 
-## Quick Start with `initCms`
+## Quick Start with `initCmsApi`
 
-`initCms` is the main entry point for bootstrapping the CMS backend on server startup:
+`initCmsApi` is the main entry point for bootstrapping the CMS backend on server startup:
 
 ```ts
-import { initCms } from '@dxtmisha/cms-api'
+import { initCmsApi } from '@dxtmisha/cms-api'
 
-const seeded = await initCms({
+const seeded = await initCmsApi({
   connectionString: process.env.DATABASE_URL
 })
 ```
 
-### What `initCms` does
+### What `initCmsApi` does
 1. Registers CMS error causes via `registerCmsErrorCauses()`.
 2. Initializes the PostgreSQL connection via `CmsDbInstance` (when `connectionString` or configuration is provided).
 3. Configures `CmsAuth` defaults when `authConfig` is passed.

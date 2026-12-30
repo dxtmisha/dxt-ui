@@ -33,7 +33,7 @@ Initializes the Amazon S3 file storage provider and validates `options.bucket`.
 **Returns:** `CmsFileAmazon` — Configured S3 file storage provider instance.
 
 ```typescript
-import { CmsFileAmazon, initCms } from '@dxtmisha/cms-api'
+import { CmsFileAmazon, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileAmazon({
   bucket: process.env.AWS_S3_BUCKET!,
@@ -42,7 +42,7 @@ const fileStorage = new CmsFileAmazon({
   clientConfig: { region: process.env.AWS_REGION }
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -54,7 +54,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — Resolves a stored file key into a public URL or normalized key.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — Normalizes and uploads binary bytes to S3, returning the stored key.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — Deletes the object from S3, ignoring `404` / `NoSuchKey` / `NotFound`.
-- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCmsApi({ file })`.
 
 ### Protected Methods
 

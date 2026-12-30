@@ -8,7 +8,7 @@ import {
   CmsPasswordResetChannel,
   type CmsPasswordResetRequestData,
   type CmsPasswordResetRequestPayload
-} from '../../../../../../cms/src/types/cmsPasswordResetTypes'
+} from '../../../../../../cms/src/types/user/cmsPasswordResetTypes'
 import { createCmsError, createCmsSuccess, createCmsSuccessData } from '../fixtures/cmsEmulatorFixtures'
 
 /** Default email reset token lifetime in milliseconds (30 minutes) / Время жизни email-токена сброса по умолчанию (30 минут) */

@@ -1,6 +1,11 @@
-import { ErrorCenter, type ErrorCenterInstance } from '@dxtmisha/functional-basic'
+import {
+  ErrorCenter,
+  ErrorCenterError,
+  type ErrorCenterInstance
+} from '@dxtmisha/functional-basic'
 
 import { calculateBounds } from '../../functions/calculateBounds'
+import { getBoundsCenter } from '../../functions/getBoundsCenter'
 import { requestBrowserCoordinates } from '../../functions/requestBrowserCoordinates'
 import { resolveMapZoom } from '../../functions/resolveMapZoom'
 import {
@@ -21,6 +26,9 @@ import {
 } from '../../types/mapsTypes'
 import type { MapMarkerAbstract } from './MapMarkerAbstract'
 import type { MapMarkerCollectionAbstract } from './MapMarkerCollectionAbstract'
+
+/** Default padding in pixels used by fitBounds / Отступ по умолчанию для fitBounds в пикселях */
+const DEFAULT_FIT_PADDING = 40
 
 /**
  * Provider-independent interactive map rendered into a DOM element.
@@ -265,16 +273,16 @@ export abstract class MapViewAbstract<
    *
    * Рисует круг на карте.
    * @param center circle center / центр круга
-   * @param radiusMeters radius in meters / радиус в метрах
+   * @param radiusMeters positive radius in meters / положительный радиус в метрах
    * @param options circle styling options / параметры стиля круга
-   * @returns overlay handle or undefined if the map is not ready / дескриптор слоя или undefined
+   * @returns overlay handle or undefined if the map is not ready or radius is invalid / дескриптор слоя или undefined
    */
   addCircle(
     center: MapCoordinates,
     radiusMeters: number,
     options: MapCircleOptions = {}
   ): MapOverlayHandle | undefined {
-    if (this.map === undefined) {
+    if (this.map === undefined || !Number.isFinite(radiusMeters) || radiusMeters <= 0) {
       return undefined
     }
 
@@ -658,7 +666,9 @@ export abstract class MapViewAbstract<
     if (!this.promise) {
       const promise = this.makeMap(this.element, this.revision)
         .catch((error: unknown) => {
-          this.errorCenter.on({ group: 'maps', code: 'render', details: error })
+          if (!(error instanceof ErrorCenterError)) {
+            this.errorCenter.on({ group: 'maps', code: 'render', details: error })
+          }
         })
         .finally(() => {
           if (this.promise === promise) {
@@ -685,24 +695,28 @@ export abstract class MapViewAbstract<
   }
 
   /**
-   * Increases the zoom level by the given step.
+   * Increases the zoom level by the given step respecting configured maxZoom.
    *
-   * Увеличивает масштаб на указанный шаг.
+   * Увеличивает масштаб на указанный шаг с учётом настроенного maxZoom.
    * @param step zoom increment / шаг увеличения
    */
   zoomIn(step = 1): this {
-    const nextZoom = Math.min(22, this.getZoomNumber() + Math.max(0, step))
+    const safeStep = Number.isFinite(step) ? Math.max(0, step) : 1
+    const maxZoom = this.options.maxZoom ?? 22
+    const nextZoom = Math.min(maxZoom, this.getZoomNumber() + safeStep)
     return this.setZoom(nextZoom)
   }
 
   /**
-   * Decreases the zoom level by the given step.
+   * Decreases the zoom level by the given step respecting configured minZoom.
    *
-   * Уменьшает масштаб на указанный шаг.
+   * Уменьшает масштаб на указанный шаг с учётом настроенного minZoom.
    * @param step zoom decrement / шаг уменьшения
    */
   zoomOut(step = 1): this {
-    const nextZoom = Math.max(0, this.getZoomNumber() - Math.max(0, step))
+    const safeStep = Number.isFinite(step) ? Math.max(0, step) : 1
+    const minZoom = this.options.minZoom ?? 0
+    const nextZoom = Math.max(minZoom, this.getZoomNumber() - safeStep)
     return this.setZoom(nextZoom)
   }
 
@@ -741,11 +755,7 @@ export abstract class MapViewAbstract<
 
   /** Fits the provider map viewport to bounds / Подстраивает область просмотра карты провайдера */
   protected applyFitBounds(map: MapInstance, bounds: MapBounds, _padding: Required<MapPadding>): void {
-    const center: MapCoordinates = {
-      latitude: (bounds.northeast.latitude + bounds.southwest.latitude) / 2,
-      longitude: (bounds.northeast.longitude + bounds.southwest.longitude) / 2
-    }
-    this.updateCenter(map, center)
+    this.updateCenter(map, getBoundsCenter(bounds))
   }
 
   /** Flies the provider map to a target position / Плавно переносит камеру карты провайдера */
@@ -857,24 +867,6 @@ export abstract class MapViewAbstract<
   }
 
   /**
-   * Normalizes padding into a complete four-sided object.
-   *
-   * Приводит отступы к полному объекту с четырьмя сторонами.
-   */
-  private normalizePadding(padding?: MapPadding | number): Required<MapPadding> {
-    if (typeof padding === 'number') {
-      return { top: padding, right: padding, bottom: padding, left: padding }
-    }
-
-    return {
-      top: padding?.top ?? 40,
-      right: padding?.right ?? 40,
-      bottom: padding?.bottom ?? 40,
-      left: padding?.left ?? 40
-    }
-  }
-
-  /**
    * Initializes the map, event listeners and optional main marker.
    * Aborts cleanly if `destroy()` ran while awaiting async initialization.
    *
@@ -908,16 +900,24 @@ export abstract class MapViewAbstract<
           this.moveMainMarker(coordinates)
         }
 
-        this.clickListeners.forEach(listener => listener({ coordinates }))
+        for (const listener of [...this.clickListeners]) {
+          listener({ coordinates })
+        }
       }),
       this.bindMoveEnd(map, (state) => {
         this.center = state.center
         this.zoom = state.zoom
-        this.moveEndListeners.forEach(listener => listener(state))
+
+        for (const listener of [...this.moveEndListeners]) {
+          listener(state)
+        }
       }),
       this.bindZoomChange(map, (zoom) => {
         this.zoom = zoom
-        this.zoomChangeListeners.forEach(listener => listener(zoom))
+
+        for (const listener of [...this.zoomChangeListeners]) {
+          listener(zoom)
+        }
       })
     )
 
@@ -941,6 +941,29 @@ export abstract class MapViewAbstract<
   private moveMainMarker(position: MapCoordinates): void {
     if (this.mainMarkerId !== undefined) {
       this.markers?.get(this.mainMarkerId)?.setPosition(position)
+    }
+  }
+
+  /**
+   * Normalizes padding into a complete non-negative four-sided object.
+   *
+   * Приводит отступы к полному объекту с неотрицательными числами по четырём сторонам.
+   */
+  private normalizePadding(padding?: MapPadding | number): Required<MapPadding> {
+    const sanitize = (value: number | undefined): number => (
+      value !== undefined && Number.isFinite(value) ? Math.max(0, value) : DEFAULT_FIT_PADDING
+    )
+
+    if (typeof padding === 'number') {
+      const value = sanitize(padding)
+      return { top: value, right: value, bottom: value, left: value }
+    }
+
+    return {
+      top: sanitize(padding?.top),
+      right: sanitize(padding?.right),
+      bottom: sanitize(padding?.bottom),
+      left: sanitize(padding?.left)
     }
   }
 }

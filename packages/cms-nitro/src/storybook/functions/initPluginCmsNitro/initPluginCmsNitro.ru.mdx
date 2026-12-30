@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/ru/cms-nitro/Functions/initPluginCmsNitro - Инициализация плагина CMS Nitro'/>
+
+# `initPluginCmsNitro`
+
+Инициализирует плагин CMS для Nitro: при необходимости регистрирует CSRF-защиту запросов и выполняет сидинг базы данных при запуске сервера.
+
+## Как это работает
+
+- **Опциональная CSRF-защита**: Передаёт `options` в `const initOptions = initCmsCsrf(nitro, options)`, регистрируя хук `request` с вызовом `CmsNitroCsrf.verify(...)`, если `options.csrf` равен `true` или объекту `CmsNitroCsrfOptions` (по умолчанию для путей `/api`), и возвращая `CmsApiInitOptions` без `csrf`.
+- **Инициализация и сидинг CMS**: Вызывает `await initCmsNitro(initOptions)` для нормализации `connectionString` и запуска `initCmsApi` из `@dxtmisha/cms-api` (описания ошибок, провайдеры и сидинг БД).
+- **Обработка ошибок**: Перехватывает сбои инициализации, фиксирует детали через `ErrorCenter` (`group: 'cms'`, `code: 'initPlugin'`) и пробрасывает ошибку дальше, чтобы сбой старта был явным.
+
+**Параметры:**
+- `nitro: N` (`Pick<NitroApp, 'hooks'>`) — экземпляр приложения Nitro.
+- `options?: CmsNitroOptions` — необязательная конфигурация плагина (поля `CmsApiInitOptions` и `csrf`).
+
+**Возвращает:** `Promise<CmsNitroInitResult>` — списки добавленных или обновлённых прав доступа и ролей.
+
+## Примеры
+
+```typescript
+import { definePlugin } from 'nitro'
+import { initPluginCmsNitro } from '@dxtmisha/cms-nitro'
+
+export default definePlugin(async (nitroApp) => {
+  await initPluginCmsNitro(nitroApp, {
+    connectionString: process.env.DATABASE_URL,
+    csrf: {
+      allowedOrigins: ['https://admin.example.com']
+    }
+  })
+})
+```

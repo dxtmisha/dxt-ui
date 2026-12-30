@@ -1,5 +1,3 @@
-import _CmsComponentOutlet from './components/CmsComponentOutlet.vue'
-
 // Classes
 export * from './classes/CmsApiPath'
 export * from './classes/CmsCodeItemAbstract'
@@ -35,6 +33,7 @@ export * from './composables/useCmsTheme'
 export * from './composables/useCmsUser'
 
 // Functions
+export * from './functions/dxtCmsPlugin'
 export * from './functions/getCmsThemeDarkClass'
 export * from './functions/initCms/initCms'
 export * from './functions/initCms/initCmsApiPath'
@@ -45,25 +44,24 @@ export * from './functions/initCms/initCmsTranslate'
 
 // Types
 export * from './types/cmsApiPathTypes'
-export * from './types/cmsAuthTypes'
-export * from './types/cmsAuthorizationPageTypes'
 export * from './types/cmsCodeItemTypes'
-export * from './types/cmsComponentOutletTypes'
 export * from './types/cmsCreatedOriginTypes'
 export * from './types/cmsIconTypes'
 export * from './types/cmsInitTypes'
-export * from './types/cmsPasswordResetFormTypes'
-export * from './types/cmsPasswordResetTypes'
-export * from './types/cmsPermissionTypes'
-export * from './types/cmsRoleTypes'
-export * from './types/cmsSessionTypes'
 export * from './types/cmsThemeTypes'
-export * from './types/cmsUserTypes'
+export * from './types/user/cmsAuthTypes'
+export * from './types/user/cmsAuthorizationPageTypes'
+export * from './types/user/cmsPasswordResetFormTypes'
+export * from './types/user/cmsPasswordResetTypes'
+export * from './types/user/cmsPermissionTypes'
+export * from './types/user/cmsRoleTypes'
+export * from './types/user/cmsSessionTypes'
+export * from './types/user/cmsUserTypes'
 
 // Components
+export * from './components/CmsApp/index'
 export * from './components/CmsAuthenticatedWarning/index'
 export * from './components/CmsAuthorization/index'
 export * from './components/CmsAuthorizationForm/index'
-export const CmsComponentOutlet = _CmsComponentOutlet
 export * from './components/CmsPasswordResetForm/index'
 export * from './components/CmsThemeSwitch/index'

@@ -1,7 +1,7 @@
 import type {
   CmsAuthConfig,
   CmsDbInstance,
-  CmsInitOptions,
+  CmsApiInitOptions,
   CmsSeedResult
 } from '@dxtmisha/cms-api'
 import type { NitroModule } from 'nitro/types'
@@ -33,7 +33,7 @@ export interface CmsNitroCsrfOptions {
  * Configuration options for initializing the CMS Nitro plugin /
  * Опции конфигурации для инициализации плагина CMS для Nitro
  */
-export interface CmsNitroOptions extends CmsInitOptions {
+export interface CmsNitroOptions extends CmsApiInitOptions {
   /** Optional CSRF protection setup (`true` for defaults or custom `CmsNitroCsrfOptions`) / Необязательная настройка CSRF-защиты (`true` для параметров по умолчанию или объект `CmsNitroCsrfOptions`) */
   csrf?: boolean | CmsNitroCsrfOptions
 }
@@ -58,6 +58,8 @@ export interface CmsNitroBasePathConfig {
  * Структура runtime-конфигурации, сохраняемой в `runtimeConfig.cms` в Nitro
  */
 export interface CmsNitroRuntimeConfig extends CmsNitroBasePathConfig {
+  /** Optional public base URL where the CMS UI is hosted / Необязательный публичный базовый URL интерфейса CMS */
+  baseUrl?: string
   /** Optional PostgreSQL connection string (prefer `DATABASE_URL` or `NITRO_CMS_CONNECTION_STRING` at runtime) / Необязательная строка подключения PostgreSQL (в runtime предпочтительнее `DATABASE_URL` или `NITRO_CMS_CONNECTION_STRING`) */
   connectionString?: string
   /** Optional CSRF protection setup (`true` for defaults or custom `CmsNitroCsrfOptions`) / Необязательная настройка CSRF-защиты (`true` для параметров по умолчанию или объект `CmsNitroCsrfOptions`) */

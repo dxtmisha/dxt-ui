@@ -24,7 +24,7 @@ Khởi tạo nhà cung cấp tệp Cloudflare R2, phân giải cấu hình `clie
 **Giá trị trả về:** `CmsFileCloudflareR2` — thực thể nhà cung cấp lưu trữ tệp Cloudflare R2 đã cấu hình.
 
 ```typescript
-import { CmsFileCloudflareR2, initCms } from '@dxtmisha/cms-api'
+import { CmsFileCloudflareR2, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileCloudflareR2({
   bucket: process.env.R2_BUCKET!,
@@ -34,7 +34,7 @@ const fileStorage = new CmsFileCloudflareR2({
   publicUrl: process.env.R2_PUBLIC_URL
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -46,7 +46,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — phân giải khóa tệp sang URL công khai hoặc khóa chuẩn hóa.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — chuẩn hóa và tải dữ liệu nhị phân lên Cloudflare R2, trả về khóa đã lưu.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — xóa đối tượng khỏi Cloudflare R2, bỏ qua `404` / `NoSuchKey` / `NotFound`.
-- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — trả về các hàm `{ add, remove, get }` đã ràng buộc cho `CmsFile.init()` hoặc `initCmsApi({ file })`.
 
 ### Phương thức tĩnh bảo vệ (Protected Static)
 

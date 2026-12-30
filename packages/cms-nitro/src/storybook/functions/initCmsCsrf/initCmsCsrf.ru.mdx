@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `initCmsCsrf`
 
-Условно регистрирует хук жизненного цикла `request` в Nitro для проверки CSRF через `CmsNitroCsrf.verify()` на входящих изменяющих HTTP-запросах и возвращает оставшиеся `CmsInitOptions` без поля `csrf`.
+Условно регистрирует хук жизненного цикла `request` в Nitro для проверки CSRF через `CmsNitroCsrf.verify()` на входящих изменяющих HTTP-запросах и возвращает оставшиеся `CmsApiInitOptions` без поля `csrf`.
 
 ## Как это работает
 
@@ -16,7 +16,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - `nitro: N` (`Pick<NitroApp, 'hooks'>`) — экземпляр приложения Nitro.
 - `options?: CmsNitroOptions` — необязательная конфигурация плагина с полем `csrf` (`true` для настроек по умолчанию или объект `CmsNitroCsrfOptions`).
 
-**Возвращает:** `CmsInitOptions` — оставшиеся параметры инициализации CMS без поля `csrf`.
+**Возвращает:** `CmsApiInitOptions` — оставшиеся параметры инициализации CMS без поля `csrf`.
 
 ## Примеры
 

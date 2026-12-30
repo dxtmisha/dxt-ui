@@ -84,6 +84,25 @@ describe('ComponentStorage', () => {
         props: { count: 0 }
       })
     })
+
+    it('should resolve lazy component getter functions via get() and getComponent()', () => {
+      ComponentStorage.add('card', CardStub)
+      ComponentStorage.add('card-elevated', () => ComponentStorage.getComponent('card'), {
+        elevated: true
+      })
+
+      expect(ComponentStorage.getComponent('card')).toBe(CardStub)
+      expect(ComponentStorage.get('card-elevated')).toEqual({
+        component: CardStub,
+        props: { elevated: true }
+      })
+
+      // Overriding base component dynamically updates dependent lazy entry
+      ComponentStorage.add('card', BadgeStub)
+
+      expect(ComponentStorage.getComponent('card-elevated')).toBe(BadgeStub)
+      expect(ComponentStorage.get('card-elevated')?.component).toBe(BadgeStub)
+    })
   })
 
   describe('addList()', () => {

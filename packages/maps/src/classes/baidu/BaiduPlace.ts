@@ -1,5 +1,6 @@
 import { PlaceAbstract } from '../abstract/PlaceAbstract'
 import { convertCoordinates } from '../../functions/convertCoordinates'
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import type { MapCoordinates, MapCoordinateSystem } from '../../types/mapsTypes'
 import type { BaiduRawPlace } from '../../types/baiduMapsTypes'
 
@@ -25,7 +26,7 @@ export class BaiduPlace extends PlaceAbstract<BaiduRawPlace> {
 
   /** Reads city name / Читает название города */
   protected readCity(): string {
-    return this.item?.addressComponent?.city ?? this.item?.city ?? ''
+    return this.item?.addressComponent?.city || this.item?.city || ''
   }
 
   /** Reads coordinates converted to the public coordinate system / Читает координаты */
@@ -36,36 +37,49 @@ export class BaiduPlace extends PlaceAbstract<BaiduRawPlace> {
       return undefined
     }
 
-    return convertCoordinates(
-      { latitude: location.lat, longitude: location.lng },
-      'bd09',
-      this.coordinateSystem
-    )
+    const coordinates: MapCoordinates = {
+      latitude: location.lat,
+      longitude: location.lng
+    }
+
+    if (!isValidCoordinates(coordinates)) {
+      return undefined
+    }
+
+    return convertCoordinates(coordinates, 'bd09', this.coordinateSystem)
   }
 
   /** Reads country name / Читает название страны */
   protected readCountry(): string {
-    return this.item?.addressComponent?.country ?? 'China'
+    if (!this.hasData()) {
+      return ''
+    }
+
+    return this.item?.addressComponent?.country?.trim() || 'China'
   }
 
   /** Reads country code / Читает код страны */
   protected readCountryCode(): string {
-    return this.item?.addressComponent?.country_code_iso2 ?? 'CN'
+    if (!this.hasData()) {
+      return ''
+    }
+
+    return this.item?.addressComponent?.country_code_iso2?.trim() || 'CN'
   }
 
   /** Reads district name / Читает название района */
   protected readDistrict(): string {
-    return this.item?.addressComponent?.district ?? this.item?.district ?? this.item?.area ?? ''
+    return this.item?.addressComponent?.district || this.item?.district || this.item?.area || ''
   }
 
   /** Reads formatted address / Читает полный адрес */
   protected readFormattedAddress(): string {
-    return this.item?.formatted_address ?? this.item?.address ?? this.item?.name ?? ''
+    return this.item?.formatted_address || this.item?.address || this.item?.name || ''
   }
 
   /** Reads house number / Читает номер дома */
   protected readHouseNumber(): string {
-    return this.item?.addressComponent?.street_number ?? this.item?.street_number ?? ''
+    return this.item?.addressComponent?.street_number || this.item?.street_number || ''
   }
 
   /** Reads Baidu identifier / Читает идентификатор Baidu */
@@ -75,27 +89,31 @@ export class BaiduPlace extends PlaceAbstract<BaiduRawPlace> {
 
   /** Reads display name / Читает отображаемое название */
   protected readName(): string {
-    return this.item?.name ?? this.readFormattedAddress()
+    return this.item?.name || this.readFormattedAddress()
   }
 
   /** Reads region/province name / Читает название провинции */
   protected readRegion(): string {
-    return this.item?.addressComponent?.province ?? this.item?.province ?? ''
+    return this.item?.addressComponent?.province || this.item?.province || ''
   }
 
   /** Reads street name / Читает название улицы */
   protected readStreet(): string {
-    return this.item?.addressComponent?.street ?? this.item?.street ?? ''
+    return this.item?.addressComponent?.street || this.item?.street || ''
   }
 
   /** Reads Baidu place tags / Читает типы объекта Baidu */
   protected readTypes(): readonly string[] {
-    if (this.item?.tag) {
-      return [this.item.tag]
+    const tag = this.item?.tag?.trim()
+
+    if (tag) {
+      return [tag]
     }
 
-    if (this.item?.level) {
-      return [this.item.level]
+    const level = this.item?.level?.trim()
+
+    if (level) {
+      return [level]
     }
 
     return []

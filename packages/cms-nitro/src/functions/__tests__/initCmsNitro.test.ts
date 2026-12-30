@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const mockInitCms = vi.fn()
 
 vi.mock('@dxtmisha/cms-api', () => ({
-  initCms: (...args: unknown[]) => mockInitCms(...args)
+  initCmsApi: (...args: unknown[]) => mockInitCms(...args)
 }))
 
 import { initCmsNitro } from '../initCmsNitro'
@@ -14,7 +14,7 @@ describe('initCmsNitro', () => {
     vi.restoreAllMocks()
   })
 
-  it('trims connectionString and forwards remaining options to initCms', async () => {
+  it('trims connectionString and forwards remaining options to initCmsApi', async () => {
     const expectedResult = {
       createdOrigins: ['system'],
       permissions: ['cms.read'],

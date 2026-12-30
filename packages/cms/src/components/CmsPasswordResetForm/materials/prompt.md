@@ -13,7 +13,7 @@ Everything below this line has the absolute highest priority and overrides any p
 - **Purpose**: Multi-step CMS password reset form supporting both Email and SMS delivery channels across `request`, `verify`, `confirm`, and `success` steps.
 
 ## Architecture & Component Resolution Rules
-- **Render Exclusively via `CmsComponentOutlet`**: Do **NOT** import `@dxtmisha/d1` components or call `ComponentStorage.get(...)` / `ComponentStorage.render(...)` directly inside `CmsPasswordResetForm.vue`.
+- **Render Exclusively via `ComponentStorageOutlet`**: Do **NOT** import `@dxtmisha/d1` components or call `ComponentStorage.get(...)` / `ComponentStorage.render(...)` directly inside `CmsPasswordResetForm.vue`.
 - **No Raw HTML Substitutes**: Do **NOT** replace missing UI library components with raw HTML tags or custom markup. If a required component is missing from `src/media/components/`, stop and ask the developer to add it.
 - **Required Registered Components**:
   - `form` (`D1Form`) — root form container handling `@submit` and exposing `checkValidity()`.

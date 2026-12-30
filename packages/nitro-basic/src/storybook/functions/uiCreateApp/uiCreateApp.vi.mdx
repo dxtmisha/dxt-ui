@@ -27,6 +27,9 @@ Một đối tượng chứa thực thể `app`, `router`, và `options`.
 - `icons?: IconsConfig` — cấu hình cho dịch vụ quản lý icon.
 - `router?: Router` — thực thể Vue Router (nếu đã được tạo).
 - `errorCauses?: ErrorCenterCauseList` — danh sách nguyên nhân lỗi cho trung tâm lỗi.
+- `plugins?: readonly NitroAppPluginItem[]` — các plugin Vue bổ sung được đăng ký qua `app.use(...)` (`Plugin` trực tiếp hoặc đối tượng `{ plugin, options }`).
+- `teleportBody?: string` — bộ chọn vùng chứa cho teleport (mặc định `'#teleports'`).
+- `init?: (app: App<Element>, router: Router | undefined) => void` — hàm callback tùy chọn được gọi sau khi thiết lập router, plugin và `teleportBody`.
 
 **Ví dụ sử dụng:**
 
@@ -39,6 +42,9 @@ const { app, router } = uiCreateApp(App, {
     routes: [
       { path: '/', component: () => import('./Home.vue') }
     ]
-  }
+  },
+  plugins: [
+    { plugin: myPlugin, options: { enabled: true } }
+  ]
 })
 ```

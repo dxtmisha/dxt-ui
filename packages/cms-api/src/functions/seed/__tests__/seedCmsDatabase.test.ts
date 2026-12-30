@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 
 import { seedCmsDatabase } from '../seedCmsDatabase'
-import type { CmsDbExecutor, CmsSeedResult } from '../../../types/cmsDbTypes'
+import type {
+  CmsDbExecutor,
+  CmsSeedOptions,
+  CmsSeedResult
+} from '../../../types/cmsDbTypes'
 
 interface MockSeedChain {
   from: ReturnType<typeof vi.fn>
@@ -41,7 +45,10 @@ describe('seedCmsDatabase', () => {
   })
 
   it('accepts CmsDbExecutor and returns Promise<CmsSeedResult>', () => {
-    expectTypeOf<Parameters<typeof seedCmsDatabase>>().toEqualTypeOf<[database: CmsDbExecutor]>()
+    expectTypeOf<Parameters<typeof seedCmsDatabase>>().toEqualTypeOf<[
+      database: CmsDbExecutor,
+      options?: CmsSeedOptions
+    ]>()
     expectTypeOf<ReturnType<typeof seedCmsDatabase>>().toEqualTypeOf<Promise<CmsSeedResult>>()
   })
 

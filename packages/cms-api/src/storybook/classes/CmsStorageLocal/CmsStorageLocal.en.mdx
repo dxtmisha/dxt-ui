@@ -33,14 +33,14 @@ Initializes the local filesystem storage provider and validates that `options.di
 **Returns:** `CmsStorageLocal` — Configured local filesystem storage provider instance.
 
 ```typescript
-import { CmsStorageLocal, initCms } from '@dxtmisha/cms-api'
+import { CmsStorageLocal, initCmsApi } from '@dxtmisha/cms-api'
 
 const storage = new CmsStorageLocal({
   directory: './.cms-storage',
   prefix: 'cms-cache'
 })
 
-await initCms({
+await initCmsApi({
   storage: storage.toInitOptions()
 })
 ```
@@ -53,7 +53,7 @@ await initCms({
 - `set<T = unknown>(key: unknown, value: T, ttlMs?: number | null, group?: string | null): Promise<void>` — Atomically serializes and writes a JSON file with optional TTL, creating parent folders recursively.
 - `remove(key?: unknown, group?: string | null): Promise<void>` — Deletes a JSON file by key and optional group, ignoring missing files (`ENOENT` / `ENOTDIR`).
 - `clear(group?: string | null): Promise<void>` — Recursively removes the target group folder, prefix folder, or `g/` and `root/` storage folders.
-- `toInitOptions(): Required<CmsStorageInitOptions>` — Returns bound `{ get, set, remove, clear }` callbacks for `CmsStorage.init()` or `initCms({ storage })`.
+- `toInitOptions(): Required<CmsStorageInitOptions>` — Returns bound `{ get, set, remove, clear }` callbacks for `CmsStorage.init()` or `initCmsApi({ storage })`.
 
 ### Protected Implementation Methods
 

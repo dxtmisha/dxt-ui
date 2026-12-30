@@ -54,7 +54,7 @@ export interface CmsStorageInitOptions {
 export interface CmsStorageProvider extends Required<Omit<CmsStorageInitOptions, 'consume'>> {
   /** Optional atomic read-and-delete handler / Необязательный обработчик атомарного чтения и удаления */
   consume?: CmsStorageConsumeListener
-  /** Returns bound `CmsStorageInitOptions` handlers for `CmsStorage.init()` or `initCms({ storage })` / Возвращает привязанные обработчики `CmsStorageInitOptions` для `CmsStorage.init()` или `initCms({ storage })` */
+  /** Returns bound `CmsStorageInitOptions` handlers for `CmsStorage.init()` or `initCmsApi({ storage })` / Возвращает привязанные обработчики `CmsStorageInitOptions` для `CmsStorage.init()` или `initCmsApi({ storage })` */
   toInitOptions(): Required<Omit<CmsStorageInitOptions, 'consume'>> & Pick<CmsStorageInitOptions, 'consume'>
 }
 

@@ -7,7 +7,7 @@ import { CmsApiPath } from '../../../../../../cms/src/classes/CmsApiPath'
 import type {
   CmsAuthLogoutAllData,
   CmsAuthLogoutAllPayload
-} from '../../../../../../cms/src/types/cmsAuthTypes'
+} from '../../../../../../cms/src/types/user/cmsAuthTypes'
 import { createCmsError, createCmsSuccess } from '../fixtures/cmsEmulatorFixtures'
 
 /**

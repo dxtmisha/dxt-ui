@@ -22,22 +22,42 @@ export const DEFAULT_VIETMAP_REST_URL = 'https://maps.vietmap.vn/api/'
  * Загрузчик Vietmap (Вьетнам) GL JS SDK и REST API v3.
  */
 export class VietmapMapLoader extends MapLoaderAbstract<VectorMapSdk, VietmapLoaderOptions> {
-  /** Returns the Vietmap API key / Возвращает ключ API Vietmap */
+  /**
+   * Returns the Vietmap API key.
+   *
+   * Возвращает ключ API Vietmap.
+   * @returns API key / ключ API
+   */
   getApiKey(): string {
-    return this.options.apiKey
+    return this.options.apiKey?.trim() ?? ''
   }
 
-  /** Returns the Vietmap REST API base URL / Возвращает базовый URL REST API Vietmap */
+  /**
+   * Returns the Vietmap REST API base URL.
+   *
+   * Возвращает базовый URL REST API Vietmap.
+   * @returns REST API base URL / базовый URL REST API
+   */
   getRestUrl(): string {
-    return this.options.restUrl ?? DEFAULT_VIETMAP_REST_URL
+    return this.options.restUrl?.trim() || DEFAULT_VIETMAP_REST_URL
   }
 
-  /** Returns the canonical provider identifier / Возвращает идентификатор провайдера */
+  /**
+   * Returns the canonical provider identifier.
+   *
+   * Возвращает канонический идентификатор провайдера.
+   * @returns provider identifier / идентификатор провайдера
+   */
   protected getProviderName(): MapProvider {
     return MapProvider.vietmap
   }
 
-  /** Loads Vietmap GL JS SDK and CSS from CDN or reuses `window.vietmapgl` / Загружает SDK Vietmap GL */
+  /**
+   * Loads Vietmap GL JS SDK and CSS from CDN or reuses `window.vietmapgl`.
+   *
+   * Загружает SDK и стили Vietmap GL JS с CDN или переиспользует `window.vietmapgl`.
+   * @returns loaded Vietmap GL JS SDK / загруженный SDK Vietmap GL JS
+   */
   protected async initSdk(): Promise<VectorMapSdk> {
     const windowRecord = window as unknown as { vietmapgl?: VectorMapSdk }
 
@@ -46,10 +66,12 @@ export class VietmapMapLoader extends MapLoaderAbstract<VectorMapSdk, VietmapLoa
         timeout: this.options.timeout,
         nonce: this.options.nonce
       }
+      const scriptUrl = this.options.scriptUrl?.trim() || DEFAULT_VIETMAP_SCRIPT_URL
+      const styleUrl = this.options.styleUrl?.trim() || DEFAULT_VIETMAP_STYLE_URL
 
       await Promise.all([
-        loadExternalStylesheet(this.options.styleUrl ?? DEFAULT_VIETMAP_STYLE_URL, loadOptions, this.errorCenter).catch(() => {}),
-        loadExternalScript(this.options.scriptUrl ?? DEFAULT_VIETMAP_SCRIPT_URL, loadOptions, this.errorCenter)
+        loadExternalStylesheet(styleUrl, loadOptions, this.errorCenter).catch(() => {}),
+        loadExternalScript(scriptUrl, loadOptions, this.errorCenter)
       ])
     }
 

@@ -14,7 +14,7 @@ Translate.addSyncByLocation({
 })
 
 const meta = {
-  title: '@dxtmisha/cms/CmsAuthenticatedWarning - CMS already-authenticated warning',
+  title: '@dxtmisha (components)/cms/CmsAuthenticatedWarning - CMS already-authenticated warning',
   component: CmsAuthenticatedWarning,
   argTypes: {
     label: {

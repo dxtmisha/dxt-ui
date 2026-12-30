@@ -1,0 +1,74 @@
+{
+  "main": "{d.map}",
+  "background-color": "{sys.palette.surface}",
+  "background-opacity": "{sys.opacity.primary.high}",
+  "color": "{sys.palette.onSurface}",
+  "border-radius": "{sys.rounded.lg}",
+  "minHeight": "{ref.spacing.64}",
+  "controlsPadding": "{sys.spacing.sm}",
+  "controlsGap": "{sys.spacing.xs}",
+  "focus-visible": {
+    "outline-style": "solid",
+    "outline-width": "{ref.spacing.2px}",
+    "palette-outline": "{sys.palette.primary}",
+    "outline-opacity": "{sys.opacity.outline}",
+    "outline-offset": "calc(0px - {ref.spacing.2px})"
+  },
+  "#loading": {
+    "color": "{sys.palette.onSurface}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.medium}",
+    "backdrop-filter": "{sys.blur.md}"
+  },
+  "#error": {
+    "link|font": "{font.bodyMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.high}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}",
+    "backdrop-filter": "{sys.blur.md}"
+  },
+  "#empty": {
+    "link|font": "{font.bodyMedium}",
+    "color": "{sys.palette.onSurface}",
+    "color-opacity": "{sys.opacity.surface.medium}",
+    "background-color": "{sys.palette.surface}",
+    "background-opacity": "{sys.opacity.primary.high}"
+  },
+  "media-max|sm": {
+    "controlsPadding": "{sys.spacing.xs}",
+    "controlsGap": "{sys.spacing.x}"
+  },
+  "~rounded": {
+    "none": {
+      "border-radius": "{sys.rounded.none}"
+    },
+    "sm": {
+      "border-radius": "{sys.rounded.sm}"
+    },
+    "md": {
+      "border-radius": "{sys.rounded.md}"
+    },
+    "lg": {
+      "border-radius": "{sys.rounded.lg}"
+    },
+    "xl": {
+      "border-radius": "{sys.rounded.xl}"
+    },
+    "_default": "lg"
+  },
+  "~bordered": {
+    "background-clip": "padding-box",
+    "border-style": "solid",
+    "border-width": "{sys.spacing.outline}",
+    "border-color": "{sys.palette.outline}",
+    "border-opacity": "{sys.opacity.border}"
+  },
+  "~elevated": {
+    "box-shadow": "{sys.shadow.md}"
+  },
+  "~disabled": {
+    "color-opacity": "{sys.opacity.surface.disabled}"
+  },
+  "@@palette": "{palette}"
+}

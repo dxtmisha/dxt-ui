@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 
 import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
 import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
 import CmsPasswordResetFormNotice from './CmsPasswordResetFormNotice.vue'
 
-import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep } from '../../../types/user/cmsPasswordResetFormTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormStepSuccess'
@@ -23,13 +22,13 @@ const translate = useTranslateRef([
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     name="block"
     class="cms-password-reset-form__step-success"
   >
     <CmsPasswordResetFormNotice :step="CmsPasswordResetFormStep.success" />
 
-    <CmsComponentOutlet
+    <ComponentStorageOutlet
       name="button-outline"
       class="cms-password-reset-form__back-success"
       :props="{
@@ -39,7 +38,7 @@ const translate = useTranslateRef([
       }"
       @click="updatePasswordResetFormBack(true)"
     />
-  </CmsComponentOutlet>
+  </ComponentStorageOutlet>
 </template>
 
 <style lang="scss"></style>

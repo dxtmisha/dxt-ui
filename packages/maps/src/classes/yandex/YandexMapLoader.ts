@@ -19,22 +19,22 @@ export const DEFAULT_YANDEX_SUGGEST_URL = 'https://suggest-maps.yandex.ru/v1/'
 export class YandexMapLoader extends MapLoaderAbstract<YandexMapsSdk, YandexMapLoaderOptions> {
   /** Returns API key for HTTP Geocoder / Возвращает ключ API для HTTP Геокодера */
   getGeocoderApiKey(): string {
-    return this.options.geocoderApiKey ?? this.options.apiKey
+    return this.options.geocoderApiKey?.trim() || this.options.apiKey.trim()
   }
 
   /** Returns Geocoder API base URL / Возвращает базовый URL Геокодера */
   getGeocoderUrl(): string {
-    return this.options.geocoderUrl ?? DEFAULT_YANDEX_GEOCODER_URL
+    return this.options.geocoderUrl?.trim() || DEFAULT_YANDEX_GEOCODER_URL
   }
 
   /** Returns API key for Geosuggest / Возвращает ключ API для Геосаджеста */
   getSuggestApiKey(): string {
-    return this.options.suggestApiKey ?? this.options.apiKey
+    return this.options.suggestApiKey?.trim() || this.options.apiKey.trim()
   }
 
   /** Returns Geosuggest API base URL / Возвращает базовый URL Геосаджеста */
   getSuggestUrl(): string {
-    return this.options.suggestUrl ?? DEFAULT_YANDEX_SUGGEST_URL
+    return this.options.suggestUrl?.trim() || DEFAULT_YANDEX_SUGGEST_URL
   }
 
   /** Returns the canonical provider identifier / Возвращает идентификатор провайдера */
@@ -42,37 +42,13 @@ export class YandexMapLoader extends MapLoaderAbstract<YandexMapsSdk, YandexMapL
     return MapProvider.yandex
   }
 
-  /** Formats Yandex locale code such as `ru_RU` or `en_US` / Форматирует локаль Yandex */
-  protected toYandexLocale(): string {
-    const language = this.getLanguage().toLowerCase()
-    const region = this.getRegion().toUpperCase()
-
-    if (language === 'ru') {
-      return 'ru_RU'
-    }
-
-    if (language === 'en') {
-      return 'en_US'
-    }
-
-    if (language === 'tr') {
-      return 'tr_TR'
-    }
-
-    if (language === 'uk') {
-      return 'uk_UA'
-    }
-
-    return `${language}_${region || 'US'}`
-  }
-
   /** Loads Yandex Maps v3 script and awaits `ymaps3.ready` / Загружает SDK Yandex Maps v3 */
   protected async initSdk(): Promise<YandexMapsSdk> {
     const windowRecord = window as unknown as { ymaps3?: YandexMapsSdk }
 
     if (!windowRecord.ymaps3) {
-      const scriptUrl = this.options.scriptUrl
-        ?? `https://api-maps.yandex.ru/v3/?apikey=${encodeURIComponent(this.options.apiKey)}&lang=${encodeURIComponent(this.toYandexLocale())}`
+      const scriptUrl = this.options.scriptUrl?.trim()
+        || `https://api-maps.yandex.ru/v3/?apikey=${encodeURIComponent(this.options.apiKey.trim())}&lang=${encodeURIComponent(this.toYandexLocale())}`
 
       await loadExternalScript(
         scriptUrl,
@@ -90,7 +66,41 @@ export class YandexMapLoader extends MapLoaderAbstract<YandexMapsSdk, YandexMapL
     }
 
     const sdk = windowRecord.ymaps3
-    await sdk.ready
+    await sdk.ready.catch((error: unknown) => new ErrorCenterThrowInstance(this.errorCenter).handle(
+      {
+        group: 'maps',
+        code: 'sdkReadyFailed',
+        message: 'Yandex Maps SDK failed to initialize',
+        details: error
+      },
+      error
+    ))
     return sdk
+  }
+
+  /** Formats Yandex locale code such as `ru_RU` or `en_US` / Форматирует локаль Yandex */
+  protected toYandexLocale(): string {
+    const parts = this.getLanguage().trim().split(/[-_]/).filter(Boolean)
+    const language = (parts[0] || 'en').toLowerCase()
+    const explicitRegion = parts[1]?.toUpperCase()
+    const region = explicitRegion || this.getRegion().trim().toUpperCase()
+
+    if (language === 'ru') {
+      return explicitRegion === 'UA' ? 'ru_UA' : 'ru_RU'
+    }
+
+    if (language === 'en') {
+      return explicitRegion === 'RU' ? 'en_RU' : 'en_US'
+    }
+
+    if (language === 'tr') {
+      return 'tr_TR'
+    }
+
+    if (language === 'uk') {
+      return 'uk_UA'
+    }
+
+    return `${language}_${region || 'US'}`
   }
 }

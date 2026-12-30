@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, type FunctionalComponent } from 'vue'
 import { ComponentStorageInstance } from '../ComponentStorageInstance'
 import type { ComponentStorageList } from '../../types/componentStorageTypes'
 
@@ -253,6 +253,76 @@ describe('ComponentStorageInstance', () => {
         key: '.button'
       })
       expect(vnode?.children).toBe('Click me')
+    })
+  })
+
+  describe('getComponent() & Lazy Component Resolvers', () => {
+    it('should resolve a direct component via getComponent()', () => {
+      const storage = new ComponentStorageInstance([
+        { name: 'button', component: ButtonStub }
+      ])
+
+      expect(storage.getComponent('button')).toBe(ButtonStub)
+      expect(storage.getComponent('missing')).toBeUndefined()
+    })
+
+    it('should resolve a lazy component getter function and track base overrides dynamically', () => {
+      const storage = new ComponentStorageInstance()
+      storage.add('button', ButtonStub)
+      storage.add('button-outline', () => storage.getComponent('button'), {
+        disabled: true
+      })
+
+      expect(storage.getComponent('button-outline')).toBe(ButtonStub)
+      expect(storage.get('button-outline', { label: 'Save' })).toEqual({
+        component: ButtonStub,
+        props: {
+          disabled: true,
+          label: 'Save'
+        }
+      })
+
+      // Swap base component — derived entry resolves to the new component
+      storage.add('button', IconStub)
+      expect(storage.getComponent('button-outline')).toBe(IconStub)
+      expect(storage.get('button-outline')?.component).toBe(IconStub)
+    })
+
+    it('should return undefined when a lazy resolver returns undefined', () => {
+      const storage = new ComponentStorageInstance()
+      storage.add('button-outline', () => storage.getComponent('missing'), {
+        disabled: true
+      })
+
+      expect(storage.has('button-outline')).toBe(true)
+      expect(storage.getComponent('button-outline')).toBeUndefined()
+      expect(storage.get('button-outline')).toBeUndefined()
+      expect(storage.render('button-outline')()).toBeUndefined()
+    })
+
+    it('should guard against circular component resolvers without overflowing the call stack', () => {
+      const storage = new ComponentStorageInstance()
+      storage.add('alpha', () => storage.getComponent('beta'))
+      storage.add('beta', () => storage.getComponent('alpha'))
+
+      expect(storage.getComponent('alpha')).toBeUndefined()
+      expect(storage.get('alpha')).toBeUndefined()
+    })
+
+    it('should preserve Vue functional components without treating them as lazy resolvers', () => {
+      const FunctionalWithProps: FunctionalComponent<{ label: string }> = props => h('div', props.label)
+      const FunctionalNoArgs: FunctionalComponent = () => h('span', 'static')
+      const FunctionalWithMetadata: FunctionalComponent = () => h('p', 'meta')
+      FunctionalWithMetadata.displayName = 'FunctionalWithMetadata'
+
+      const storage = new ComponentStorageInstance()
+      storage.add('fn-props', FunctionalWithProps)
+      storage.add('fn-no-args', FunctionalNoArgs)
+      storage.add('fn-meta', FunctionalWithMetadata)
+
+      expect(storage.getComponent('fn-props')).toBe(FunctionalWithProps)
+      expect(storage.getComponent('fn-no-args')).toBe(FunctionalNoArgs)
+      expect(storage.getComponent('fn-meta')).toBe(FunctionalWithMetadata)
     })
   })
 })

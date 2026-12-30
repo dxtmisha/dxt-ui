@@ -4,11 +4,11 @@ import { useCmsPasswordReset } from '../useCmsPasswordReset'
 import { useCmsPasswordResetFormElements } from './useCmsPasswordResetFormElements'
 import { useCmsPasswordResetFormValues } from './useCmsPasswordResetFormValues'
 
-import { CmsPasswordResetFormField } from '../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormField } from '../../types/user/cmsPasswordResetFormTypes'
 import {
   CmsPasswordResetChannel,
   type CmsPasswordResetRequestData
-} from '../../types/cmsPasswordResetTypes'
+} from '../../types/user/cmsPasswordResetTypes'
 
 /** Return contract for `useCmsPasswordResetFormInputPhone` / Возвращаемый контракт `useCmsPasswordResetFormInputPhone` */
 export interface UseCmsPasswordResetFormInputPhoneReturn {

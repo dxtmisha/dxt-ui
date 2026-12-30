@@ -24,9 +24,10 @@ export function calculateDistance(from: MapCoordinates, to: MapCoordinates): num
 
   const sinLatitude = Math.sin(latitudeDelta / 2)
   const sinLongitude = Math.sin(longitudeDelta / 2)
-  const haversine = sinLatitude * sinLatitude
+  const rawHaversine = sinLatitude * sinLatitude
     + Math.cos(fromLatitude) * Math.cos(toLatitude) * sinLongitude * sinLongitude
+  const clampedHaversine = Math.min(1, Math.max(0, rawHaversine))
 
-  const centralAngle = 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(Math.max(0, 1 - haversine)))
+  const centralAngle = 2 * Math.atan2(Math.sqrt(clampedHaversine), Math.sqrt(1 - clampedHaversine))
   return EARTH_RADIUS_METERS * centralAngle
 }

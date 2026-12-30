@@ -1,0 +1,25 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinMapControlZoom {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ui.v('??gap', 0);
+
+  &--direction--horizontal {
+    flex-direction: row;
+  }
+
+  &__level {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  &--disabled {
+    @include ui.forcedColorsDisabled;
+    pointer-events: none;
+  }
+}

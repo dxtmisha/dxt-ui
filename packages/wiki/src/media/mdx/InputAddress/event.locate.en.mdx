@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `locate`
+
+Fired when current-location lookup succeeds via the geolocation button or imperative `locate()` method.
+
+**Parameters:**
+
+- `event: MapGeolocationEvent` — `{ coordinates, place?, data? }`.
+
+<Source code={`<InputAddress show-geolocation @locate="onLocate" />`} language="html"/>

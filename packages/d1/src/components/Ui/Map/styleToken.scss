@@ -1,0 +1,139 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as Map;
+
+@include ui.initDesignBasic('d1.map') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include Map.mixinMap;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    --d1-map-minHeight: var(--d1-ref-spacing-64);
+    --d1-map-controlsPadding: var(--d1-sys-spacing-sm);
+    --d1-map-controlsGap: var(--d1-sys-spacing-xs);
+    
+    @include ui.color(#{var(--d1-sys-palette-onSurface)});
+    
+    @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+    @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+    
+    border-radius: var(--d1-sys-rounded-lg);
+    
+    &__loading {
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-medium)});
+      
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &__error {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-high)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+      
+      backdrop-filter: var(--d1-sys-blur-md);
+    }
+    
+    &__empty {
+      font-family: var(--d1-sys-font-family-basic), sans-serif;
+      @include ui.fontSize(#{var(--d1-sys-font-size-sm)});
+      font-weight: var(--d1-sys-font-weight-regular);
+      @include ui.lineHeight(#{var(--d1-sys-lineHeight-sm)});
+      letter-spacing: var(--d1-sys-letterSpacing-md);
+      
+      @include ui.color(#{var(--d1-sys-palette-onSurface)});
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-medium)});
+      
+      @include ui.backgroundColor(#{var(--d1-sys-palette-surface)});
+      @include ui.backgroundOpacity(#{var(--d1-sys-opacity-primary-high)});
+    }
+    
+    &:focus-visible {
+      @include ui.outlineOpacity(#{var(--d1-sys-opacity-outline)});
+      
+      outline-width: var(--d1-ref-spacing-2px);
+      outline-style: solid;
+      @include ui.paletteOutline(#{var(--d1-sys-palette-primary)});
+      outline-offset: calc(0px - var(--d1-ref-spacing-2px));
+    }
+    
+    &--aspectRatio {
+      &--wide {
+        @include ui.aspectRatio(#{16 / 9});
+      }
+      
+      &--standard {
+        @include ui.aspectRatio(#{4 / 3});
+      }
+      
+      &--square {
+        @include ui.aspectRatio(#{1 / 1});
+      }
+      
+      &--auto {
+        @include ui.aspectRatio(#{auto});
+      }
+    }
+    
+    &--disabled {
+      @include ui.colorOpacity(#{var(--d1-sys-opacity-surface-disabled)}); @include ui.color('init');
+    }
+    
+    &--rounded {
+      &--none {
+        border-radius: var(--d1-sys-rounded-none);
+      }
+      
+      &--sm {
+        border-radius: var(--d1-sys-rounded-sm);
+      }
+      
+      &--md {
+        border-radius: var(--d1-sys-rounded-md);
+      }
+      
+      &--lg {
+        border-radius: var(--d1-sys-rounded-lg);
+      }
+      
+      &--xl {
+        border-radius: var(--d1-sys-rounded-xl);
+      }
+    }
+    
+    &--bordered {
+      background-clip: padding-box;
+      
+      border-width: var(--d1-sys-spacing-outline);
+      border-style: solid;
+      @include ui.borderColor(#{var(--d1-sys-palette-outline)});
+      @include ui.borderOpacity(#{var(--d1-sys-opacity-border)});
+    }
+    
+    &--elevated {
+      box-shadow: var(--d1-sys-shadow-md);
+    }
+    
+    @media screen and (max-width: calc(640px - 1px)) {
+      --d1-map-controlsPadding: var(--d1-sys-spacing-xs);
+      --d1-map-controlsGap: var(--d1-sys-spacing-x);
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

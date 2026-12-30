@@ -33,7 +33,7 @@ Initializes the local filesystem file provider and validates `options.directory`
 **Returns:** `CmsFileLocal` — Configured local file storage provider instance.
 
 ```typescript
-import { CmsFileLocal, initCms } from '@dxtmisha/cms-api'
+import { CmsFileLocal, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileLocal({
   directory: './.cms-files',
@@ -41,7 +41,7 @@ const fileStorage = new CmsFileLocal({
   publicUrl: '/uploads'
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -53,7 +53,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — Resolves a stored file key to a `publicUrl`-prefixed URL or normalized key.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — Atomically saves a binary/media file to disk and returns its stored key.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — Deletes a file from disk, ignoring `ENOENT` / `ENOTDIR`.
-- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — Returns bound `{ add, remove, get }` callbacks for `CmsFile.init()` or `initCmsApi({ file })`.
 
 ### Protected Methods
 

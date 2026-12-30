@@ -9,8 +9,15 @@ const KRASOVSKY_ECCENTRICITY = 0.006693421622965943
 /** Baidu coordinate offset constant / Константа смещения координат Baidu */
 const BAIDU_PI = (Math.PI * 3000) / 180
 
-/** Checks whether coordinates lie outside mainland China / Проверяет, находятся ли координаты за пределами материкового Китая */
+/** Iterations used for high-precision GCJ-02 to WGS-84 inversion / Число итераций точного обратного преобразования GCJ-02 -> WGS-84 */
+const GCJ_INVERSE_ITERATIONS = 3
+
+/** Checks whether coordinates are non-finite or lie outside mainland China / Проверяет, выходят ли координаты за пределы материкового Китая */
 function isOutsideChina(coordinates: MapCoordinates): boolean {
+  if (!Number.isFinite(coordinates.latitude) || !Number.isFinite(coordinates.longitude)) {
+    return true
+  }
+
   return coordinates.longitude < 72.004
     || coordinates.longitude > 137.8347
     || coordinates.latitude < 0.8293
@@ -82,10 +89,10 @@ export function convertWgs84ToGcj02(coordinates: MapCoordinates): MapCoordinates
 }
 
 /**
- * Converts GCJ-02 coordinates back to WGS-84.
+ * Converts GCJ-02 coordinates back to WGS-84 using iterative fixed-point refinement (sub-millimeter precision).
  * Coordinates outside mainland China are returned unchanged.
  *
- * Преобразует координаты GCJ-02 обратно в WGS-84.
+ * Преобразует координаты GCJ-02 обратно в WGS-84 методом итерационного уточнения (точность выше миллиметра).
  * Координаты за пределами материкового Китая возвращаются без изменений.
  * @param coordinates GCJ-02 coordinates / координаты GCJ-02
  * @returns WGS-84 coordinates / координаты WGS-84
@@ -95,11 +102,20 @@ export function convertGcj02ToWgs84(coordinates: MapCoordinates): MapCoordinates
     return { latitude: coordinates.latitude, longitude: coordinates.longitude }
   }
 
-  const delta = calculateGcjDelta(coordinates)
-  return {
-    latitude: coordinates.latitude - delta.latitude,
-    longitude: coordinates.longitude - delta.longitude
+  let estimated: MapCoordinates = {
+    latitude: coordinates.latitude,
+    longitude: coordinates.longitude
   }
+
+  for (let iteration = 0; iteration < GCJ_INVERSE_ITERATIONS; iteration++) {
+    const projected = convertWgs84ToGcj02(estimated)
+    estimated = {
+      latitude: estimated.latitude + (coordinates.latitude - projected.latitude),
+      longitude: estimated.longitude + (coordinates.longitude - projected.longitude)
+    }
+  }
+
+  return estimated
 }
 
 /**
@@ -110,6 +126,10 @@ export function convertGcj02ToWgs84(coordinates: MapCoordinates): MapCoordinates
  * @returns BD-09 coordinates / координаты BD-09
  */
 export function convertGcj02ToBd09(coordinates: MapCoordinates): MapCoordinates {
+  if (!Number.isFinite(coordinates.latitude) || !Number.isFinite(coordinates.longitude)) {
+    return { latitude: coordinates.latitude, longitude: coordinates.longitude }
+  }
+
   const longitude = coordinates.longitude
   const latitude = coordinates.latitude
   const radius = Math.sqrt(longitude * longitude + latitude * latitude)
@@ -131,6 +151,10 @@ export function convertGcj02ToBd09(coordinates: MapCoordinates): MapCoordinates 
  * @returns GCJ-02 coordinates / координаты GCJ-02
  */
 export function convertBd09ToGcj02(coordinates: MapCoordinates): MapCoordinates {
+  if (!Number.isFinite(coordinates.latitude) || !Number.isFinite(coordinates.longitude)) {
+    return { latitude: coordinates.latitude, longitude: coordinates.longitude }
+  }
+
   const shiftedLongitude = coordinates.longitude - 0.0065
   const shiftedLatitude = coordinates.latitude - 0.006
   const radius = Math.sqrt(shiftedLongitude * shiftedLongitude + shiftedLatitude * shiftedLatitude)
@@ -184,25 +208,20 @@ export function convertCoordinates(
     return { latitude: coordinates.latitude, longitude: coordinates.longitude }
   }
 
-  if (from === 'wgs84' && to === 'gcj02') {
-    return convertWgs84ToGcj02(coordinates)
+  switch (`${from}:${to}` as const) {
+    case 'wgs84:gcj02':
+      return convertWgs84ToGcj02(coordinates)
+    case 'gcj02:wgs84':
+      return convertGcj02ToWgs84(coordinates)
+    case 'gcj02:bd09':
+      return convertGcj02ToBd09(coordinates)
+    case 'bd09:gcj02':
+      return convertBd09ToGcj02(coordinates)
+    case 'wgs84:bd09':
+      return convertWgs84ToBd09(coordinates)
+    case 'bd09:wgs84':
+      return convertBd09ToWgs84(coordinates)
+    default:
+      return { latitude: coordinates.latitude, longitude: coordinates.longitude }
   }
-
-  if (from === 'gcj02' && to === 'wgs84') {
-    return convertGcj02ToWgs84(coordinates)
-  }
-
-  if (from === 'gcj02' && to === 'bd09') {
-    return convertGcj02ToBd09(coordinates)
-  }
-
-  if (from === 'bd09' && to === 'gcj02') {
-    return convertBd09ToGcj02(coordinates)
-  }
-
-  if (from === 'wgs84' && to === 'bd09') {
-    return convertWgs84ToBd09(coordinates)
-  }
-
-  return convertBd09ToWgs84(coordinates)
 }

@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { CmsApp } from '@dxtmisha/cms'
 </script>
 
 <template>
-  <div>Home</div>
+  <CmsApp />
 </template>
 
 <style lang="scss"></style>

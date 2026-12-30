@@ -1,0 +1,132 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks'
+import { StorybookMain } from '@dxtmisha/wiki/storybook'
+
+import * as Component from './ComponentStorageOutlet.stories'
+
+<Meta of={Component}/>
+<StorybookMain
+    name={'ComponentStorageOutlet'}
+    description={'Dynamic component storage outlet'}
+    story={Component.Component}
+/>
+
+Wrapperless dynamic Vue 3 outlet component that resolves a registered component from `ComponentStorage` by its logical `name`, merges registered default properties with incoming `props` and fallthrough attributes (`$attrs`), forwards all slots, and renders directly without introducing extra DOM wrapper nodes.
+
+When `name` is omitted, empty, or not registered in `ComponentStorage`, `ComponentStorageOutlet` renders its `default` slot as a fallback. It is SSR-safe and exposes typed access to the underlying component instance or DOM element via `getElement()`.
+
+**Key Features:**
+
+- Dynamic component lookup by logical `name` from the shared `ComponentStorage` registry
+- Zero wrapper elements in the rendered DOM (`inheritAttrs: false`)
+- Automatic merging of stored default properties, explicit `props`, classes, styles, and event listeners via Vue `mergeProps`
+- Full forwarding of default, named, and scoped slots to the resolved component
+- Safe fallback rendering of the `default` slot when a component is missing or `name` is unset
+- Typed access to the mounted component instance or root DOM element via `getElement<T>()`
+- Full SSR compatibility without browser-only globals
+
+**Typical Use Cases:**
+
+- Decoupling reusable feature packages (such as CMS or form modules) from a concrete UI component library
+- Swapping design-system implementations or appearance presets globally through `ComponentStorage`
+- Providing graceful fallback markup when an optional plugin or theme component is not registered
+
+## Basic Usage
+
+Register components in `ComponentStorage` at application startup and render them declaratively by `name` using `ComponentStorageOutlet`.
+
+<Source
+  code={`
+<script setup lang="ts">
+import { ComponentStorage, ComponentStorageOutlet } from '@dxtmisha/functional'
+import MyButton from './MyButton.vue'
+
+ComponentStorage.add('button-primary', MyButton, {
+  appearance: 'primary'
+})
+</script>
+
+<template>
+  <ComponentStorageOutlet
+    name="button-primary"
+    class="submit-button"
+    :props="{ label: 'Save' }"
+    @click="handleSave"
+  />
+</template>
+`}
+  language="html"
+/>
+
+## Component Resolution and Properties
+
+`ComponentStorageOutlet` looks up `name` in `ComponentStorage`, merges stored default properties with the explicit `props` object via `toBind`, and then merges the result with fallthrough attributes (`$attrs`) using Vue `mergeProps`.
+
+- `name` — Logical component name registered in `ComponentStorage`. When omitted or unregistered, the outlet renders the fallback `default` slot.
+- `props` — Runtime property object merged on top of the default properties stored for `name`.
+
+<Source
+  code={`
+<script setup lang="ts">
+import { ref } from 'vue'
+import { ComponentStorageOutlet, type ComponentStorageOutletExpose } from '@dxtmisha/functional'
+
+const inputOutlet = ref<ComponentStorageOutletExpose<{ toFocus: () => void }>>()
+
+const focusInput = (): void => {
+  inputOutlet.value?.getElement()?.toFocus()
+}
+</script>
+
+<template>
+  <ComponentStorageOutlet
+    ref="inputOutlet"
+    name="input"
+    data-testid="email-field"
+    :props="{
+      type: 'email',
+      required: true
+    }"
+  />
+</template>
+`}
+  language="html"
+/>
+
+## Fallback Rendering and Slot Forwarding
+
+All slots passed to `ComponentStorageOutlet` (default, named, and scoped) are forwarded directly to the resolved component. If `name` does not match any registered entry in `ComponentStorage`, the `default` slot renders directly in place as fallback content.
+
+<Source
+  code={`
+<template>
+  <ComponentStorageOutlet name="custom-card" :props="{ title: 'Overview' }">
+    <template #header="{ title }">
+      <h2>{{ title }}</h2>
+    </template>
+
+    <p>Rendered inside the resolved card, or shown as fallback when unregistered.</p>
+  </ComponentStorageOutlet>
+</template>
+`}
+  language="html"
+/>
+
+## Data Types
+
+**`ComponentStorageOutletProps`:**
+
+- `name?: string` — Registered component name in `ComponentStorage`.
+- `props?: ConstrItem` — Additional properties passed to the resolved component.
+
+**`ComponentStorageOutletExpose<ElementType = Element>`:**
+
+- `getElement<T = ElementType>(): T | undefined` — Returns the resolved component instance or DOM element.
+
+## Expose
+
+- `getElement<T = Element>(): T | undefined` — Returns the resolved component instance or root DOM element, or `undefined` when unmounted or rendering fallback content.
+
+## Slots
+
+- `default(props: ConstrItem): VNode[]` — Default slot forwarded to the resolved component, or rendered directly as fallback when no component is resolved.
+- `[key: string](props: ConstrItem): VNode[]` — Any named or scoped slot forwarded directly to the resolved component.

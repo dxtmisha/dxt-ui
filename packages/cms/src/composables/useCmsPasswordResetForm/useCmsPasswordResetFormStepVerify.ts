@@ -15,11 +15,11 @@ import { useCmsPasswordResetFormValues } from './useCmsPasswordResetFormValues'
 import {
   CmsPasswordResetFormErrorKey,
   CmsPasswordResetFormStep
-} from '../../types/cmsPasswordResetFormTypes'
+} from '../../types/user/cmsPasswordResetFormTypes'
 import {
   CmsPasswordResetChannel,
   type CmsPasswordResetVerifyData
-} from '../../types/cmsPasswordResetTypes'
+} from '../../types/user/cmsPasswordResetTypes'
 
 export { CMS_PASSWORD_RESET_SMS_CODE_LENGTH } from './useCmsPasswordResetFormInputCode'
 

@@ -10,13 +10,13 @@ import * as Component from './CmsAuthorizationForm.stories'
     story={Component.Component}
 />
 
-Ready-to-use CMS sign-in form composed strictly through `CmsComponentOutlet` and `ComponentStorage`, delegating state, validation, focus handling, and submission to `useCmsAuthForm`.
+Ready-to-use CMS sign-in form composed strictly through `ComponentStorageOutlet` and `ComponentStorage`, delegating state, validation, focus handling, and submission to `useCmsAuthForm`.
 
 All UI primitives are resolved dynamically by their registered names so host applications can customize or substitute design-system components without modifying the form implementation.
 
 **Key Features:**
 
-- Renders exclusively via `CmsComponentOutlet` with zero direct UI library imports
+- Renders exclusively via `ComponentStorageOutlet` with zero direct UI library imports
 - Encapsulates reactive state, validation, error state, and submission inside `useCmsAuthForm`
 - Validates form fields with `checkValidity()` and moves focus to the first empty input via `toFocus()`
 - Displays localized error feedback using the registered `alert-error` component with `role="alert"`
@@ -53,7 +53,7 @@ ComponentStorage.addList(cmsComponentList)
 
 ## Registered UI Components
 
-The component resolves the following entries from `ComponentStorage` through `CmsComponentOutlet`:
+The component resolves the following entries from `ComponentStorage` through `ComponentStorageOutlet`:
 
 - `form` — Root form container handling `@submit` and exposing `checkValidity()`
 - `section` — Outer layout section displaying the title (`label`), description (`description`), and vertical spacing

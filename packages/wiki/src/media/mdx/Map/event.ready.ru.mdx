@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `ready`
+
+Срабатывает после завершения инициализации экземпляра `MapView` и готовности к операциям с камерой.
+
+**Параметры:**
+
+- `mapView: MapViewAny` — активный экземпляр карты провайдера.
+
+<Source code={`<Map :center="center" @ready="onReady" />`} language="html"/>

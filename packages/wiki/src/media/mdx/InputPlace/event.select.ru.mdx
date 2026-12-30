@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Срабатывает при выборе подсказки из списка (или при определении места через геолокацию). Передаёт как конкретное извлечённое строковое значение, так и структурированные объекты `MapPlaceData` и `PlaceAbstract`.
+
+**Параметры:**
+
+- `event: InputPlaceSelectEvent` — `{ value, data, place, suggestion, coordinates, placeType }`.
+
+<Source code={`<InputPlace place-type="city" @select="onSelect" />`} language="html"/>

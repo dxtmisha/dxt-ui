@@ -39,7 +39,7 @@ export interface CmsFileInitOptions {
  * Общий интерфейс, реализуемый адаптерами файловых хранилищ CMS
  */
 export interface CmsFileProvider extends Required<CmsFileInitOptions> {
-  /** Returns bound `CmsFileInitOptions` handlers for `CmsFile.init()` or `initCms({ file })` / Возвращает привязанные обработчики `CmsFileInitOptions` для `CmsFile.init()` или `initCms({ file })` */
+  /** Returns bound `CmsFileInitOptions` handlers for `CmsFile.init()` or `initCmsApi({ file })` / Возвращает привязанные обработчики `CmsFileInitOptions` для `CmsFile.init()` или `initCmsApi({ file })` */
   toInitOptions(): Required<CmsFileInitOptions>
 }
 

@@ -14,7 +14,7 @@ Translate.addSyncByLocation({
 })
 
 const meta = {
-  title: '@dxtmisha/cms/CmsThemeSwitch - CMS color theme switcher',
+  title: '@dxtmisha (components)/cms/CmsThemeSwitch - CMS color theme switcher',
   component: CmsThemeSwitch,
   argTypes: {
     disabled: {

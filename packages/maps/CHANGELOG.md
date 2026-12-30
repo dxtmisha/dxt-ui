@@ -17,6 +17,10 @@ All notable changes to this project will be documented in this file.
 - Reorganized provider implementations into dedicated subdirectories (`abstract/`, `vector/`, `google/`, `osm/`, `mapbox/`, `yandex/`, `twogis/`, `amap/`, `baidu/`, `goong/`, `vietmap/`).
 
 ### Added
+- **Configuration & Service Hooks**:
+  - `initMaps(options)` master initializer supporting either a single map provider string or a country-to-provider map (`{ default, VN, RU, CN, ... }`), per-provider options, custom provider factory definitions (`customProviders`), shared loader/view defaults, place rules, and error center.
+  - `MapConfig` static configuration storage class with `Geo.getCountry()` dynamic resolution, custom provider registry (`addCustomProvider`, `addCustomProviders`, `removeCustomProvider`, `setCustomProviders`), atomic validation, defensive cloning, and revision-based cache invalidation.
+  - Dedicated per-service hooks: `useMapLoader`, `useMapView`, `useMapPlacesService`, `useMapGeolocation`, and `useMapPlaceRules`, supporting both built-in and custom providers with SSR-isolated caching via `ServerStorage`.
 - **Core map functionality**:
   - Camera controls: `panTo`, `flyTo`, `zoomIn`, `zoomOut`, `fitBounds`, `fitMarkers`, `getBounds`, `getZoomNumber`, `setMapType`, `resize`.
   - Overlays: `addPolyline`, `removePolyline`, `clearPolylines`, `addPolygon`, `removePolygon`, `clearPolygons`, `addCircle`, `removeCircle`, `clearCircles`.

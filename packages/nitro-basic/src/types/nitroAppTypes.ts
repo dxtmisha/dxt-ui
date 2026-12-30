@@ -1,4 +1,5 @@
-import type { RouteRecordRaw, RouterOptions } from 'vue-router'
+import type { App, Plugin } from 'vue'
+import type { RouteRecordRaw, Router, RouterOptions } from 'vue-router'
 import type { FunctionalPluginOptions } from '@dxtmisha/functional'
 
 /**
@@ -22,6 +23,23 @@ export type NitroAppBasicConfig = {
 export type NitroAppRouterOptions = Partial<RouterOptions>
 
 /**
+ * Vue plugin entry with explicit options for `uiCreateApp` /
+ * Элемент плагина Vue с явными опциями для `uiCreateApp`
+ */
+export interface NitroAppPluginConfig {
+  /** Vue plugin instance / Экземпляр плагина Vue */
+  plugin: Plugin
+  /** Optional configuration passed as the second argument to `app.use(plugin, options)` / Необязательная конфигурация, передаваемая вторым аргументом в `app.use(plugin, options)` */
+  options?: unknown
+}
+
+/**
+ * Vue plugin entry for `uiCreateApp`: either a plugin directly or a `{ plugin, options }` object /
+ * Элемент списка плагинов Vue для `uiCreateApp`: сам плагин либо объект `{ plugin, options }`
+ */
+export type NitroAppPluginItem = Plugin | NitroAppPluginConfig
+
+/**
  * Interface for Nitro application initialization options/
  * Интерфейс для опций инициализации приложения Nitro
  */
@@ -35,8 +53,12 @@ export interface NitroAppOptions extends FunctionalPluginOptions {
     /** Base path for the router / Базовый путь для маршрутизатора */
     base?: string
   }
+  /** Additional Vue plugins to register via `app.use(...)` / Дополнительные плагины Vue для регистрации через `app.use(...)` */
+  plugins?: readonly NitroAppPluginItem[]
   /** Body selector for teleporting / Селектор тела для телепортации */
   teleportBody?: string
+  /** Optional callback invoked after app, router, plugins, and context setup / Необязательный коллбэк, вызываемый после инициализации приложения, роутера, плагинов и контекста */
+  init?: (app: App<Element>, router: Router | undefined) => void
 }
 
 /**

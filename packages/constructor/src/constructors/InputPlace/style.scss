@@ -1,0 +1,8 @@
+@use "@dxtmisha/styles/properties" as ui;
+
+@mixin mixinInputPlace {
+  &__input {
+    width: 100%;
+    min-width: 0;
+  }
+}

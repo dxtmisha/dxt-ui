@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 - **Чтение runtime-конфигурации**: Безопасно проверяет `useRuntimeConfig().cms` через `isObjectNotArray(...)` внутри колбэка плагина, когда runtimeConfig Nitro уже загружен.
 - **Резервная строка подключения**: Использует `runtimeConfig.cms.connectionString`, если это непустая строка после `trim()`; иначе автоматически подставляет `process.env.DATABASE_URL`.
-- **Делегирование инициализации**: Вызывает `await initPluginCms(nitroApp, { connectionString, csrf })` для регистрации CSRF-хука (если включён) и сидинга БД при старте сервера.
+- **Делегирование инициализации**: Вызывает `await initPluginCmsNitro(nitroApp, { connectionString, csrf })` для регистрации CSRF-хука (если включён) и сидинга БД при старте сервера.
 
 **Возвращает:** `NitroAppPlugin` — runtime-плагин Nitro, совместимый с `server/plugins/*.ts` и массивом `nitro.plugins` (`@dxtmisha/cms-nitro/plugin`).
 

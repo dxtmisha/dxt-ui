@@ -8,7 +8,7 @@ Lớp `CmsNotificationAbstract` kế thừa `CmsProviderAbstract` và là **Lớ
 
 ## Các tính năng chính
 
-- **Hợp đồng `CmsNotificationProvider` thống nhất** — triển khai `send()` và `toInitOptions()`, ràng buộc ngữ cảnh `send` trong constructor để truyền trực tiếp instance vào `CmsEmail.init()`, `CmsSms.init()` hoặc `initCms()` với duy nhất một lần kiểm tra và chuẩn hóa.
+- **Hợp đồng `CmsNotificationProvider` thống nhất** — triển khai `send()` và `toInitOptions()`, ràng buộc ngữ cảnh `send` trong constructor để truyền trực tiếp instance vào `CmsEmail.init()`, `CmsSms.init()` hoặc `initCmsApi()` với duy nhất một lần kiểm tra và chuẩn hóa.
 - **Bảo vệ khỏi ký tự điều khiển (`CR`/`LF`/`NUL`)** — từ chối `\r`, `\n`, `\0` thông qua `hasControlCharacters()` trong `normalizeOptionalSender()` và các lớp con.
 - **Loại trùng người nhận `O(n)`** — chuẩn hóa người nhận đơn lẻ hoặc mảng qua `toArray()` và loại trùng bằng `Set<string>`.
 - **Kết quả chuẩn hóa & metadata an toàn** — chuyển đổi `void`, `boolean` và đối tượng `CmsNotificationResult` thành cấu trúc `{ sent, id?, provider?, metadata? }`, bỏ qua `id`/`provider` chỉ chứa khoảng trắng và làm sạch `metadata` khỏi prototype pollution.
@@ -76,7 +76,7 @@ const result = await provider.send({
 
 #### `toInitOptions`
 
-Trả về các tùy chọn khởi tạo đã ràng buộc, tương thích với `CmsEmail.init()`, `CmsSms.init()` và `initCms()`.
+Trả về các tùy chọn khởi tạo đã ràng buộc, tương thích với `CmsEmail.init()`, `CmsSms.init()` và `initCmsApi()`.
 
 **Trả về:** `{ send: CmsNotificationSendListener<TNormalized>; defaultFrom?: string }` — hàm `send` đã ràng buộc và `defaultFrom` tùy chọn.
 

@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `markerClick`
+
+Fired when any marker on the map (from `markers` prop or `<MapMarker>`) is clicked.
+
+**Parameters:**
+
+- `event: MapMarkerEvent` — `{ id, coordinates, marker }`.
+
+<Source code={`<Map :markers="markers" @marker-click="onMarkerClick" />`} language="html"/>

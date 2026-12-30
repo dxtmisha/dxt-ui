@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `initCmsCsrf`
 
-Đăng ký có điều kiện hook vòng đời `request` của Nitro để thực thi kiểm tra CSRF thông qua `CmsNitroCsrf.verify()` trên các yêu cầu HTTP làm thay đổi trạng thái và trả về `CmsInitOptions` còn lại đã loại bỏ `csrf`.
+Đăng ký có điều kiện hook vòng đời `request` của Nitro để thực thi kiểm tra CSRF thông qua `CmsNitroCsrf.verify()` trên các yêu cầu HTTP làm thay đổi trạng thái và trả về `CmsApiInitOptions` còn lại đã loại bỏ `csrf`.
 
 ## Cách hoạt động
 
@@ -16,7 +16,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 - `nitro: N` (`Pick<NitroApp, 'hooks'>`) — Thực thể ứng dụng Nitro.
 - `options?: CmsNitroOptions` — Cấu hình plugin tùy chọn chứa `csrf` (`true` cho mặc định hoặc `CmsNitroCsrfOptions`).
 
-**Trả về:** `CmsInitOptions` — Các tùy chọn khởi tạo CMS còn lại đã loại bỏ `csrf`.
+**Trả về:** `CmsApiInitOptions` — Các tùy chọn khởi tạo CMS còn lại đã loại bỏ `csrf`.
 
 ## Ví dụ
 

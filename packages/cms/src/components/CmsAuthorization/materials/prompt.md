@@ -13,7 +13,7 @@ Everything below this line has the absolute highest priority and overrides any p
 - **Purpose**: Combined CMS authentication orchestrator uniting `CmsAuthorizationForm` (sign-in) and `CmsPasswordResetForm` (multi-step password recovery) inside a directional `motion-axis` slide container, with automatic `CmsAuthenticatedWarning` display when already authenticated.
 
 ## Architecture & Component Resolution Rules
-- **Render Exclusively via `CmsComponentOutlet` and CMS Components**: Do **NOT** import `@dxtmisha/d1` components directly inside `CmsAuthorization.vue`.
+- **Render Exclusively via `ComponentStorageOutlet` and CMS Components**: Do **NOT** import `@dxtmisha/d1` components directly inside `CmsAuthorization.vue`.
 - **Required Registered Components**:
   - `motion-axis` (`D1MotionAxis`) — horizontal slide transition container (`axis: 'x'`, `direction: 'auto'`, `animationHeight: true`) switching between `#authorization` and `#passwordReset`.
   - Plus all components required by `CmsAuthenticatedWarning`, `CmsAuthorizationForm`, and `CmsPasswordResetForm`.

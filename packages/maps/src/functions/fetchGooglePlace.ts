@@ -1,7 +1,7 @@
 /// <reference types="google.maps" />
 
 /** Fields requested for every place, they affect billing / Запрашиваемые поля места, влияют на стоимость запроса */
-const GOOGLE_PLACE_FIELDS = [
+export const GOOGLE_PLACE_FIELDS = [
   'id',
   'displayName',
   'formattedAddress',

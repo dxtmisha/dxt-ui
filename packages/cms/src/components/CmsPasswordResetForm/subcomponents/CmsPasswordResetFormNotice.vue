@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import { useCmsPasswordResetFormChannel } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormChannel'
 import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
-
-import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
-import { CmsPasswordResetChannel } from '../../../types/cmsPasswordResetTypes'
+import { CmsPasswordResetFormStep } from '../../../types/user/cmsPasswordResetFormTypes'
+import { CmsPasswordResetChannel } from '../../../types/user/cmsPasswordResetTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormNotice'
@@ -72,7 +70,7 @@ const label = computed(() => {
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     v-if="label"
     :name="name"
     class="cms-password-reset-form__notice"

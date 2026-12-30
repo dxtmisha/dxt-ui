@@ -8,7 +8,7 @@ Lớp `CmsStorageAbstract` kế thừa `CmsProviderAbstract` và là **lớp cơ
 
 ## Tính năng chính
 
-- **Giao diện chuẩn `CmsStorageProvider`** — triển khai `get`, `set`, `remove`, `clear` và `toInitOptions()`, ràng buộc tất cả phương thức công khai vào ngữ cảnh `this` trong hàm khởi tạo để truyền trực tiếp thực thể hoặc callback đã tách vào `CmsStorage.init()` hay `initCms({ storage })`.
+- **Giao diện chuẩn `CmsStorageProvider`** — triển khai `get`, `set`, `remove`, `clear` và `toInitOptions()`, ràng buộc tất cả phương thức công khai vào ngữ cảnh `this` trong hàm khởi tạo để truyền trực tiếp thực thể hoặc callback đã tách vào `CmsStorage.init()` hay `initCmsApi({ storage })`.
 - **Cô lập khóa và nhóm an toàn, không xung đột** — tách biệt khóa gốc (`root/<key>.json`) và khóa theo nhóm (`g/<group>/<key>.json`) thông qua `encodeSegment()` (mã hóa ký tự URI và phân đoạn dấu chấm `'.'` / `'..'`) cùng `prefix` đã chuẩn hóa.
 - **Định dạng JSON TTL thống nhất** — lưu `{ value, expiresAt? }` và xóa lười các mục hết hạn khi đọc (`get()`), không làm gián đoạn thao tác đọc nếu bước dọn dẹp gặp lỗi.
 - **Xử lý lỗi tập trung** — kiểm tra cấu hình bắt buộc qua `getRequiredConfigValue()`, bọc lỗi thiếu gói SDK tùy chọn qua `loadSdk()`, và định tuyến lỗi tuần tự hóa hay lỗi backend qua `ErrorCenterThrow.handle()`.
@@ -113,18 +113,18 @@ await storage.clear()
 
 #### `toInitOptions`
 
-Trả về các hàm xử lý `{ get, set, remove, clear }` đã ràng buộc ngữ cảnh, tương thích với `CmsStorage.init()` và `initCms({ storage })`.
+Trả về các hàm xử lý `{ get, set, remove, clear }` đã ràng buộc ngữ cảnh, tương thích với `CmsStorage.init()` và `initCmsApi({ storage })`.
 
 **Tham số:** không có.
 
 **Giá trị trả về:** `Required<CmsStorageInitOptions>` — đối tượng chứa các hàm xử lý lưu trữ đã ràng buộc.
 
 ```typescript
-import { CmsStorageLocal, initCms } from '@dxtmisha/cms-api'
+import { CmsStorageLocal, initCmsApi } from '@dxtmisha/cms-api'
 
 const storage = new CmsStorageLocal({ directory: './.cms-storage', prefix: 'cms' })
 
-await initCms({
+await initCmsApi({
   storage: storage.toInitOptions()
 })
 ```

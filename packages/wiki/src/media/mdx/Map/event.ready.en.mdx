@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `ready`
+
+Fired when the underlying `MapView` finishes rendering and is ready for camera operations.
+
+**Parameters:**
+
+- `mapView: MapViewAny` — active provider map instance.
+
+<Source code={`<Map :center="center" @ready="onReady" />`} language="html"/>

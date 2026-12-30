@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `error`
+
+Срабатывает при ошибке инициализации карты или определения геолокации.
+
+**Параметры:**
+
+- `event: MapErrorEvent` — `{ code, message, cause? }`.
+
+<Source code={`<Map :center="center" @error="onError" />`} language="html"/>

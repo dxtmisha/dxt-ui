@@ -24,7 +24,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 **Возвращает:** `CmsFileCloudflareR2` — настроенный экземпляр файлового провайдера Cloudflare R2.
 
 ```typescript
-import { CmsFileCloudflareR2, initCms } from '@dxtmisha/cms-api'
+import { CmsFileCloudflareR2, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileCloudflareR2({
   bucket: process.env.R2_BUCKET!,
@@ -34,7 +34,7 @@ const fileStorage = new CmsFileCloudflareR2({
   publicUrl: process.env.R2_PUBLIC_URL
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -46,7 +46,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — преобразует ключ файла в публичный URL или нормализованный ключ.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — нормализует и загружает бинарный файл в Cloudflare R2, возвращая его ключ.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — удаляет объект из Cloudflare R2, игнорируя `404` / `NoSuchKey` / `NotFound`.
-- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCmsApi({ file })`.
 
 ### Защищённые статические методы
 

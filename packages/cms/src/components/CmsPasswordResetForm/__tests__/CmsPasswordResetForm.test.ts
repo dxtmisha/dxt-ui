@@ -35,7 +35,7 @@ import translateEn from '../../../media/translate/translate-en'
 import CmsPasswordResetForm from '../CmsPasswordResetForm.vue'
 
 import { CmsGlobalKey } from '../../../types/cmsInitTypes'
-import { CmsPasswordResetFormStep } from '../../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep } from '../../../types/user/cmsPasswordResetFormTypes'
 
 function clearComponentStorage(): void {
   ;(ComponentStorage.getItem() as unknown as { items: Map<string, unknown> }).items.clear()

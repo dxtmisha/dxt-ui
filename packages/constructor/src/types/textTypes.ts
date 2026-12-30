@@ -39,6 +39,7 @@ export type TextIndex = 'actions'
   | 'dropzone'
   | 'edit'
   | 'endDate'
+  | 'enterAddress'
   | 'enterDate'
   | 'enterTime'
   | 'entriesMatch'
@@ -56,6 +57,21 @@ export type TextIndex = 'actions'
   | 'like'
   | 'loading'
   | 'loadingFile'
+  | 'map'
+  | 'mapControls'
+  | 'mapEmpty'
+  | 'mapError'
+  | 'mapFitMarkers'
+  | 'mapFullscreen'
+  | 'mapFullscreenExit'
+  | 'mapGeolocation'
+  | 'mapHybrid'
+  | 'mapRoadmap'
+  | 'mapSatellite'
+  | 'mapScale'
+  | 'mapSearch'
+  | 'mapTerrain'
+  | 'mapType'
   | 'max'
   | 'min'
   | 'minute'
@@ -94,6 +110,7 @@ export type TextIndex = 'actions'
   | 'selectDate'
   | 'selectItem'
   | 'selectMonth'
+  | 'selectPlace'
   | 'selectRange'
   | 'selectTime'
   | 'selectYear'
@@ -359,6 +376,12 @@ export type TextEndDatePropsInclude = {
   textEndDate?: TextValue
 }
 
+/** Interface for including enter address text / Интерфейс для включения текста ввода адреса */
+export type TextEnterAddressPropsInclude = {
+  /** Enter address text / Текст ввода адреса */
+  textEnterAddress?: TextValue
+}
+
 /** Interface for including enter date text / Интерфейс для включения текста ввода даты */
 export type TextEnterDatePropsInclude = {
   /** Enter date text / Текст ввода даты */
@@ -459,6 +482,96 @@ export type TextLoadingPropsInclude = {
 export type TextLoadingFilePropsInclude = {
   /** Loading file text/ Текст загрузки файла */
   textLoadingFile?: TextValue
+}
+
+/** Interface for including map accessible label text / Интерфейс для включения текста доступной подписи карты */
+export type TextMapPropsInclude = {
+  /** Accessible map label / Доступная подпись карты */
+  textMap?: TextValue
+}
+
+/** Interface for including map controls label text / Интерфейс для включения текста панели управления картой */
+export type TextMapControlsPropsInclude = {
+  /** Accessible map controls label / Доступная подпись панели управления картой */
+  textMapControls?: TextValue
+}
+
+/** Interface for including empty map text / Интерфейс для включения текста пустой карты */
+export type TextMapEmptyPropsInclude = {
+  /** Empty map text / Текст пустого состояния карты */
+  textMapEmpty?: TextValue
+}
+
+/** Interface for including map loading error text / Интерфейс для включения текста ошибки загрузки карты */
+export type TextMapErrorPropsInclude = {
+  /** Map loading error text / Текст ошибки загрузки карты */
+  textMapError?: TextValue
+}
+
+/** Interface for including fit markers text / Интерфейс для включения текста подгонки всех меток */
+export type TextMapFitMarkersPropsInclude = {
+  /** Fit all markers button text / Текст кнопки показа всех меток */
+  textMapFitMarkers?: TextValue
+}
+
+/** Interface for including map fullscreen text / Интерфейс для включения текста полноэкранного режима карты */
+export type TextMapFullscreenPropsInclude = {
+  /** Enter map fullscreen text / Текст входа в полноэкранный режим карты */
+  textMapFullscreen?: TextValue
+}
+
+/** Interface for including map exit fullscreen text / Интерфейс для включения текста выхода из полноэкранного режима карты */
+export type TextMapFullscreenExitPropsInclude = {
+  /** Exit map fullscreen text / Текст выхода из полноэкранного режима карты */
+  textMapFullscreenExit?: TextValue
+}
+
+/** Interface for including geolocation button text / Интерфейс для включения текста кнопки геолокации */
+export type TextMapGeolocationPropsInclude = {
+  /** Locate current user position text / Текст определения текущего местоположения */
+  textMapGeolocation?: TextValue
+}
+
+/** Interface for including hybrid map type text / Интерфейс для включения текста гибридного слоя карты */
+export type TextMapHybridPropsInclude = {
+  /** Hybrid map layer label / Подпись гибридного слоя карты */
+  textMapHybrid?: TextValue
+}
+
+/** Interface for including roadmap layer text / Интерфейс для включения текста дорожного слоя карты */
+export type TextMapRoadmapPropsInclude = {
+  /** Roadmap layer label / Подпись слоя схемы карты */
+  textMapRoadmap?: TextValue
+}
+
+/** Interface for including satellite layer text / Интерфейс для включения текста спутникового слоя карты */
+export type TextMapSatellitePropsInclude = {
+  /** Satellite layer label / Подпись спутникового слоя карты */
+  textMapSatellite?: TextValue
+}
+
+/** Interface for including map scale bar label text / Интерфейс для включения текста линейки масштаба карты */
+export type TextMapScalePropsInclude = {
+  /** Accessible map scale bar label / Доступная подпись линейки масштаба карты */
+  textMapScale?: TextValue
+}
+
+/** Interface for including map search input text / Интерфейс для включения текста поиска на карте */
+export type TextMapSearchPropsInclude = {
+  /** Accessible map search placeholder and label / Плейсхолдер и доступная подпись поиска на карте */
+  textMapSearch?: TextValue
+}
+
+/** Interface for including terrain layer text / Интерфейс для включения текста рельефного слоя карты */
+export type TextMapTerrainPropsInclude = {
+  /** Terrain layer label / Подпись рельефного слоя карты */
+  textMapTerrain?: TextValue
+}
+
+/** Interface for including map type switcher text / Интерфейс для включения текста переключателя типа карты */
+export type TextMapTypePropsInclude = {
+  /** Map type switcher label / Подпись переключателя типа карты */
+  textMapType?: TextValue
 }
 
 /** Interface for including maximum text / Интерфейс для включения текста максимума */
@@ -687,6 +800,12 @@ export type TextSelectItemPropsInclude = {
 export type TextSelectMonthPropsInclude = {
   /** Select month text / Текст выбора месяца */
   textSelectMonth?: TextValue
+}
+
+/** Interface for including select place text / Интерфейс для включения текста выбора места */
+export type TextSelectPlacePropsInclude = {
+  /** Select place text / Текст выбора места */
+  textSelectPlace?: TextValue
 }
 
 /** Interface for including select range text / Интерфейс для включения текста выбора диапазона дат */
@@ -933,6 +1052,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextDropzonePropsInclude
   & TextEditPropsInclude
   & TextEndDatePropsInclude
+  & TextEnterAddressPropsInclude
   & TextEnterDatePropsInclude
   & TextEnterTimePropsInclude
   & TextEntriesMatchPropsInclude
@@ -950,6 +1070,21 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextLikePropsInclude
   & TextLoadingPropsInclude
   & TextLoadingFilePropsInclude
+  & TextMapControlsPropsInclude
+  & TextMapEmptyPropsInclude
+  & TextMapErrorPropsInclude
+  & TextMapFitMarkersPropsInclude
+  & TextMapFullscreenExitPropsInclude
+  & TextMapFullscreenPropsInclude
+  & TextMapGeolocationPropsInclude
+  & TextMapHybridPropsInclude
+  & TextMapPropsInclude
+  & TextMapRoadmapPropsInclude
+  & TextMapSatellitePropsInclude
+  & TextMapScalePropsInclude
+  & TextMapSearchPropsInclude
+  & TextMapTerrainPropsInclude
+  & TextMapTypePropsInclude
   & TextMaxPropsInclude
   & TextMinPropsInclude
   & TextMinutePropsInclude
@@ -988,6 +1123,7 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextSelectDatePropsInclude
   & TextSelectItemPropsInclude
   & TextSelectMonthPropsInclude
+  & TextSelectPlacePropsInclude
   & TextSelectRangePropsInclude
   & TextSelectTimePropsInclude
   & TextSelectYearPropsInclude

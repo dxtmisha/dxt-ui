@@ -11,6 +11,7 @@ Facade tĩnh để lưu trữ và phân giải các component Vue kèm thuộc t
 - **Giao diện tĩnh** — đăng ký và lấy component mà không cần khởi tạo thủ công.
 - **Khởi tạo lười (Lazy initialization)** — thực thể `ComponentStorageInstance` dùng chung chỉ được tạo ở lần truy cập đầu tiên qua `getItem()`.
 - **Tích hợp với `dxtFunctionalPlugin`** — tự động nạp danh sách component khi truyền tùy chọn `components` vào plugin khởi tạo ứng dụng.
+- **Hiển thị khai báo** — render trực tiếp các component đã đăng ký trong template Vue thông qua `ComponentStorageOutlet`.
 
 ## Cách dùng
 
@@ -48,6 +49,22 @@ Lấy một component đã đăng ký theo tên và hợp nhất thuộc tính m
 const item = /*#__PURE__*/ ComponentStorage.get('button', { disabled: true })
 ```
 
+#### `getComponent`
+
+`static getComponent< C extends Component = Component >( name: string ): C | undefined`
+
+Chỉ trả về component Vue đã phân giải được đăng ký theo tên chỉ định.
+
+**Tham số:**
+
+- `name: string` — Tên component.
+
+**Trả về:** `C | undefined` — Component Vue đã phân giải hoặc `undefined` nếu không tìm thấy.
+
+```typescript
+const component = /*#__PURE__*/ ComponentStorage.getComponent('button')
+```
+
 #### `has`
 
 `static has(name: string): boolean`
@@ -80,20 +97,21 @@ const instance = /*#__PURE__*/ ComponentStorage.getItem()
 
 #### `add`
 
-`static add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: C, props?: P ): void`
+`static add< C extends Component = Component, P extends ItemList = ItemList >( name: string, component: ComponentStorageComponent<C>, props?: P ): void`
 
-Đăng ký một component Vue cùng các thuộc tính mặc định tùy chọn vào kho lưu trữ.
+Đăng ký một component Vue hoặc hàm phân giải lười cùng các thuộc tính mặc định tùy chọn vào kho lưu trữ.
 
 **Tham số:**
 
 - `name: string` — Tên component.
-- `component: C` — Component Vue.
+- `component: ComponentStorageComponent<C>` — Component Vue hoặc hàm phân giải lười `() => C | undefined`.
 - `props?: P` — Các thuộc tính mặc định cho component.
 
 **Trả về:** `void` — Không có giá trị trả về.
 
 ```typescript
 ComponentStorage.add('button', MyButton, { type: 'button' })
+ComponentStorage.add('button-outline', () => ComponentStorage.getComponent('button'), { outline: true })
 ```
 
 #### `addList`

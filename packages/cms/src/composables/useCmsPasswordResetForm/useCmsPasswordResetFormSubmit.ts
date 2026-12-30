@@ -6,7 +6,7 @@ import { useCmsPasswordResetFormStepConfirm } from './useCmsPasswordResetFormSte
 import { useCmsPasswordResetFormStepRequest } from './useCmsPasswordResetFormStepRequest'
 import { useCmsPasswordResetFormStepVerify } from './useCmsPasswordResetFormStepVerify'
 
-import { CmsPasswordResetFormStep } from '../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormStep } from '../../types/user/cmsPasswordResetFormTypes'
 
 /** Return contract for `useCmsPasswordResetFormSubmit` / Возвращаемый контракт `useCmsPasswordResetFormSubmit` */
 export interface UseCmsPasswordResetFormSubmitReturn {

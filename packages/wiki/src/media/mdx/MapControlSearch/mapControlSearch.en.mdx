@@ -1,0 +1,28 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `MapControlSearch` component embeds a place search input directly onto an interactive map, powered by `InputPlace` and connected to the parent `Map` via `MapContext`.
+
+It automatically inherits the active map provider, country code, disabled state, and current map center bias from its parent `Map`. When the user selects a suggestion, `MapControlSearch` smoothly flies the map camera to the found location and optionally manages a temporary result marker that cleans up automatically when cleared or unmounted.
+
+**Key features:**
+
+- **Automatic Map Integration:** Connects to ancestor `Map` via `MapContext` to fly to selected places and bias suggestions around the current viewport center
+- **Temporary Result Marker:** Automatically places and updates a marker at the selected coordinates when `showMarker` is enabled, removing it on clear
+- **Multi-Provider Search:** Inherits the parent map's provider (`google`, `openStreetMap`, `yandex`, `mapbox`, `twoGis`, `vietmap`, `goong`, `baidu`, `amap`) or accepts explicit `provider` / `placesService` overrides
+- **Flexible Composition:** Works standalone inside `Map` corner slots (`#topStart`, `#topEnd`, `#bottomStart`, `#bottomEnd`) or automatically via `Map`'s `showSearch` prop
+
+**Common use cases:**
+
+- Quick place, address, landmark, or city lookup floating in the top corner of a map
+- Store locator, delivery picker, or travel map with instant fly-to-selection and search pin
+
+<Source
+    code={`
+<template>
+  <Map :center="{ latitude: 16.0544, longitude: 108.2022 }" show-search />
+</template>
+    `}
+    language="html"
+/>
+
+> MapControlSearch brings instant provider-backed place autocomplete directly onto the map with automatic fly-to navigation and result marker lifecycle.

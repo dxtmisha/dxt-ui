@@ -13,7 +13,7 @@ import type {
   CmsApiErrorItem,
   CmsUser,
   CmsUserSession
-} from '../types/cmsUserTypes'
+} from '../types/user/cmsUserTypes'
 
 /**
  * Reactive CMS current-user state returned by `useCmsUser` /

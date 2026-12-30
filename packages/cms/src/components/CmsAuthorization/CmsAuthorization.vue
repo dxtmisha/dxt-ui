@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { ComponentStorageOutlet } from '@dxtmisha/functional'
 import { GlobalServer } from '@dxtmisha/functional-basic'
 
 import { useCmsUser } from '../../composables/useCmsUser'
@@ -7,7 +8,6 @@ import { CMS_GLOBAL_DEFAULTS } from '../../functions/initCms/initCmsGlobal'
 
 import CmsAuthenticatedWarning from '../CmsAuthenticatedWarning/CmsAuthenticatedWarning.vue'
 import CmsAuthorizationForm from '../CmsAuthorizationForm/CmsAuthorizationForm.vue'
-import CmsComponentOutlet from '../CmsComponentOutlet.vue'
 import CmsPasswordResetForm from '../CmsPasswordResetForm/CmsPasswordResetForm.vue'
 
 import { CmsGlobalKey } from '../../types/cmsInitTypes'
@@ -98,7 +98,7 @@ const openAuthorization = (): void => {
     v-if="isUserAuthenticated"
     class="cms-authorization__warning"
   />
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     v-else
     name="motion-axis"
     class="cms-authorization"
@@ -119,7 +119,7 @@ const openAuthorization = (): void => {
         @success="emit('password-reset-success')"
       />
     </template>
-  </CmsComponentOutlet>
+  </ComponentStorageOutlet>
 </template>
 
 <style lang="scss"></style>

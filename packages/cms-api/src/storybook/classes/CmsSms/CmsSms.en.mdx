@@ -54,7 +54,7 @@ Registers either an SMS provider instance directly (single validation/normalizat
 **Returns:** `typeof CmsSms` — The `CmsSms` class reference for chaining.
 
 ```typescript
-import { CmsSms, initCms } from '@dxtmisha/cms-api'
+import { CmsSms, initCmsApi } from '@dxtmisha/cms-api'
 
 // 1. Register a callback listener with an alphanumeric sender ID
 CmsSms.init(
@@ -68,8 +68,8 @@ CmsSms.init(
 // 2. Register a CmsSmsAbstract provider directly (single normalization pass)
 CmsSms.init(smsProvider)
 
-// 3. Or configure during initCms()
-await initCms({ sms: smsProvider })
+// 3. Or configure during initCmsApi()
+await initCmsApi({ sms: smsProvider })
 ```
 
 ### Delivery

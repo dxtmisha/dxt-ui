@@ -1,4 +1,7 @@
+import { isArray, isString } from '@dxtmisha/functional-basic'
+
 import { PlaceAbstract } from '../abstract/PlaceAbstract'
+import { isValidCoordinates } from '../../functions/isValidCoordinates'
 import type { MapBounds, MapCoordinates } from '../../types/mapsTypes'
 import type { OpenStreetMapNominatimResult } from '../../types/openStreetMapTypes'
 
@@ -8,118 +11,268 @@ import type { OpenStreetMapNominatimResult } from '../../types/openStreetMapType
  * Данные о месте из ответа OpenStreetMap Nominatim.
  */
 export class OpenStreetMapPlace extends PlaceAbstract<OpenStreetMapNominatimResult> {
-  /** Reads place bounding box / Читает границы места */
+  /**
+   * Reads place bounding box from Nominatim `[south, north, west, east]`.
+   *
+   * Читает границы места из массива Nominatim `[south, north, west, east]`.
+   * @returns validated bounding box or undefined / проверенные границы или undefined
+   */
   protected readBounds(): MapBounds | undefined {
-    const box = this.item?.boundingbox
+    const boundingBox: unknown = this.item?.boundingbox
 
-    if (!box || box.length < 4) {
+    if (!isArray(boundingBox) || boundingBox.length < 4) {
       return undefined
     }
 
-    const south = Number(box[0])
-    const north = Number(box[1])
-    const west = Number(box[2])
-    const east = Number(box[3])
+    const south = this.parseCoordinate(boundingBox[0])
+    const north = this.parseCoordinate(boundingBox[1])
+    const west = this.parseCoordinate(boundingBox[2])
+    const east = this.parseCoordinate(boundingBox[3])
+    const northeast: MapCoordinates = { latitude: north, longitude: east }
+    const southwest: MapCoordinates = { latitude: south, longitude: west }
 
-    if ([south, north, west, east].some(value => !Number.isFinite(value))) {
+    if (
+      !isValidCoordinates(northeast)
+      || !isValidCoordinates(southwest)
+      || south > north
+    ) {
       return undefined
     }
 
-    return {
-      northeast: { latitude: north, longitude: east },
-      southwest: { latitude: south, longitude: west }
-    }
+    return { northeast, southwest }
   }
 
-  /** Reads city name / Читает название города */
+  /**
+   * Reads city or locality name.
+   *
+   * Читает название города или населённого пункта.
+   * @returns city name / название города
+   */
   protected readCity(): string {
     const address = this.item?.address
-    return address?.city ?? address?.town ?? address?.village ?? address?.municipality ?? ''
+    return this.readFirstString(
+      address?.city,
+      address?.town,
+      address?.village,
+      address?.municipality,
+      address?.hamlet,
+      address?.isolated_dwelling
+    )
   }
 
-  /** Reads coordinates / Читает координаты */
+  /**
+   * Reads and validates geographic coordinates.
+   *
+   * Читает и проверяет географические координаты.
+   * @returns validated coordinates or undefined / проверенные координаты или undefined
+   */
   protected readCoordinates(): MapCoordinates | undefined {
-    const latitude = this.item?.lat !== undefined ? Number(this.item.lat) : Number.NaN
-    const longitude = this.item?.lon !== undefined ? Number(this.item.lon) : Number.NaN
+    const latitude = this.parseCoordinate(this.item?.lat)
+    const longitude = this.parseCoordinate(this.item?.lon)
+    const coordinates: MapCoordinates = { latitude, longitude }
 
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-      return undefined
-    }
-
-    return { latitude, longitude }
+    return isValidCoordinates(coordinates) ? coordinates : undefined
   }
 
-  /** Reads country name / Читает название страны */
+  /**
+   * Reads country name.
+   *
+   * Читает название страны.
+   * @returns country name / название страны
+   */
   protected readCountry(): string {
-    return this.item?.address?.country ?? ''
+    return this.item?.address?.country?.trim() ?? ''
   }
 
-  /** Reads country code / Читает код страны */
+  /**
+   * Reads ISO country code.
+   *
+   * Читает код страны.
+   * @returns raw country code / исходный код страны
+   */
   protected readCountryCode(): string {
-    return this.item?.address?.country_code ?? ''
+    return this.item?.address?.country_code?.trim() ?? ''
   }
 
-  /** Reads district or suburb / Читает район */
+  /**
+   * Reads district or suburb name.
+   *
+   * Читает название района или пригорода.
+   * @returns district name / название района
+   */
   protected readDistrict(): string {
     const address = this.item?.address
-    return address?.city_district ?? address?.district ?? address?.suburb ?? address?.neighbourhood ?? ''
+    return this.readFirstString(
+      address?.city_district,
+      address?.district,
+      address?.borough,
+      address?.suburb,
+      address?.quarter,
+      address?.neighbourhood
+    )
   }
 
-  /** Reads formatted address / Читает полный адрес */
+  /**
+   * Reads full formatted address.
+   *
+   * Читает полный отформатированный адрес.
+   * @returns formatted address / полный адрес
+   */
   protected readFormattedAddress(): string {
-    return this.item?.display_name ?? ''
+    return this.item?.display_name?.trim() ?? ''
   }
 
-  /** Reads house number / Читает номер дома */
+  /**
+   * Reads house or building number.
+   *
+   * Читает номер дома или здания.
+   * @returns house number / номер дома
+   */
   protected readHouseNumber(): string {
-    return this.item?.address?.house_number ?? ''
+    return this.item?.address?.house_number?.trim() ?? ''
   }
 
-  /** Reads OSM typed identifier / Читает идентификатор OSM */
+  /**
+   * Reads OSM typed identifier (`node:123`) or fallback `place_id`.
+   *
+   * Читает типизированный идентификатор OSM (`node:123`) или резервный `place_id`.
+   * @returns place identifier / идентификатор места
+   */
   protected readId(): string {
-    if (this.item?.osm_type && this.item.osm_id !== undefined) {
-      return `${this.item.osm_type}:${this.item.osm_id}`
+    const elementType = this.item?.osm_type?.trim()
+    const rawElementId = this.item?.osm_id
+    const elementId = rawElementId !== undefined && rawElementId !== null
+      ? String(rawElementId).trim()
+      : ''
+
+    if (elementType && elementId) {
+      return `${elementType}:${elementId}`
     }
 
-    return this.item?.place_id !== undefined ? String(this.item.place_id) : ''
+    const rawPlaceId = this.item?.place_id
+
+    if (rawPlaceId !== undefined && rawPlaceId !== null) {
+      return String(rawPlaceId).trim()
+    }
+
+    return ''
   }
 
-  /** Reads display name / Читает отображаемое название */
+  /**
+   * Reads display name, falling back to the first non-empty segment of `display_name` when `name` is blank.
+   *
+   * Читает отображаемое название, используя первый непустой сегмент `display_name`, если `name` пустое.
+   * @returns display name / отображаемое название
+   */
   protected readName(): string {
-    return this.item?.name ?? this.item?.display_name?.split(',')[0]?.trim() ?? ''
+    const primaryName = this.item?.name?.trim()
+
+    if (primaryName) {
+      return primaryName
+    }
+
+    return this.item?.display_name
+      ?.split(',')
+      .map(segment => segment.trim())
+      .find(Boolean) ?? ''
   }
 
-  /** Reads postal code / Читает почтовый индекс */
+  /**
+   * Reads postal code.
+   *
+   * Читает почтовый индекс.
+   * @returns postal code / почтовый индекс
+   */
   protected readPostalCode(): string {
-    return this.item?.address?.postcode ?? ''
+    return this.item?.address?.postcode?.trim() ?? ''
   }
 
-  /** Reads region name / Читает название области */
+  /**
+   * Reads region or state name.
+   *
+   * Читает название области или региона.
+   * @returns region name / название области
+   */
   protected readRegion(): string {
     const address = this.item?.address
-    return address?.state ?? address?.region ?? address?.province ?? address?.county ?? ''
+    return this.readFirstString(
+      address?.state,
+      address?.region,
+      address?.province,
+      address?.state_district,
+      address?.county
+    )
   }
 
-  /** Reads street name / Читает название улицы */
+  /**
+   * Reads street or road name.
+   *
+   * Читает название улицы или дороги.
+   * @returns street name / название улицы
+   */
   protected readStreet(): string {
     const address = this.item?.address
-    return address?.road ?? address?.pedestrian ?? ''
+    return this.readFirstString(address?.road, address?.pedestrian)
   }
 
-  /** Reads OSM place types / Читает типы места */
+  /**
+   * Reads deduplicated OSM place category and type labels.
+   *
+   * Читает уникальные метки категории и типа места OSM.
+   * @returns list of place types / список типов места
+   */
   protected readTypes(): readonly string[] {
     const types: string[] = []
+    const primaryType = this.readFirstString(this.item?.category, this.item?.class)
+    const secondaryType = this.item?.type?.trim()
 
-    if (this.item?.category) {
-      types.push(this.item.category)
-    } else if (this.item?.class) {
-      types.push(this.item.class)
+    if (primaryType) {
+      types.push(primaryType)
     }
 
-    if (this.item?.type) {
-      types.push(this.item.type)
+    if (secondaryType && secondaryType !== primaryType) {
+      types.push(secondaryType)
     }
 
     return types
+  }
+
+  /**
+   * Parses a numeric coordinate from string or number while rejecting blank strings.
+   *
+   * Преобразует координату из строки или числа, отклоняя пустые строки.
+   * @param value raw coordinate value / исходное значение координаты
+   * @returns parsed number or NaN / число или NaN
+   */
+  private parseCoordinate(value: unknown): number {
+    if (typeof value === 'number') {
+      return value
+    }
+
+    if (isString(value)) {
+      const trimmed = value.trim()
+      return trimmed ? Number(trimmed) : Number.NaN
+    }
+
+    return Number.NaN
+  }
+
+  /**
+   * Returns the first non-empty trimmed string from the provided candidates.
+   *
+   * Возвращает первую непустую обрезанную строку из списка кандидатов.
+   * @param values candidate string values / строки-кандидаты
+   * @returns first non-empty string or empty string / первая непустая строка или пустая строка
+   */
+  private readFirstString(...values: readonly (string | undefined)[]): string {
+    for (const value of values) {
+      const trimmed = value?.trim()
+
+      if (trimmed) {
+        return trimmed
+      }
+    }
+
+    return ''
   }
 }

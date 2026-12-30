@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useTranslateRef } from '@dxtmisha/functional'
 import { applyTemplate } from '@dxtmisha/functional-basic'
 
 import { useCmsPasswordReset } from '../../../composables/useCmsPasswordReset'
@@ -8,9 +8,7 @@ import { useCmsPasswordResetFormElements } from '../../../composables/useCmsPass
 import { CMS_PASSWORD_RESET_PASSWORD_MIN_LENGTH } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormStepConfirm'
 import { useCmsPasswordResetFormValues } from '../../../composables/useCmsPasswordResetForm/useCmsPasswordResetFormValues'
 
-import CmsComponentOutlet from '../../CmsComponentOutlet.vue'
-
-import { CmsPasswordResetFormField } from '../../../types/cmsPasswordResetFormTypes'
+import { CmsPasswordResetFormField } from '../../../types/user/cmsPasswordResetFormTypes'
 
 defineOptions({
   name: 'CmsPasswordResetFormInputPassword'
@@ -42,7 +40,7 @@ const setElement = bindPasswordResetFormElement(CmsPasswordResetFormField.passwo
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     :ref="setElement"
     key="password"
     name="input"

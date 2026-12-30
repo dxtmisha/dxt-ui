@@ -54,7 +54,7 @@ CmsSms.reset()
 **Trả về:** `typeof CmsSms` — tham chiếu lớp `CmsSms` để gọi nối chuỗi.
 
 ```typescript
-import { CmsSms, initCms } from '@dxtmisha/cms-api'
+import { CmsSms, initCmsApi } from '@dxtmisha/cms-api'
 
 // 1. Đăng ký callback listener kèm Sender ID chữ-số
 CmsSms.init(
@@ -68,8 +68,8 @@ CmsSms.init(
 // 2. Đăng ký trực tiếp provider CmsSmsAbstract (chuẩn hóa một lần)
 CmsSms.init(smsProvider)
 
-// 3. Hoặc cấu hình qua initCms()
-await initCms({ sms: smsProvider })
+// 3. Hoặc cấu hình qua initCmsApi()
+await initCmsApi({ sms: smsProvider })
 ```
 
 ### Gửi SMS

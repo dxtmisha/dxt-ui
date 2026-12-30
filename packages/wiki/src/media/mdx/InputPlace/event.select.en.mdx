@@ -1,0 +1,11 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `select`
+
+Fired when the user selects a place suggestion (or when reverse geocoding commits a place). Delivers both the specific extracted string value and the structured `MapPlaceData` / `PlaceAbstract` objects.
+
+**Parameters:**
+
+- `event: InputPlaceSelectEvent` — `{ value, data, place, suggestion, coordinates, placeType }`.
+
+<Source code={`<InputPlace place-type="city" @select="onSelect" />`} language="html"/>

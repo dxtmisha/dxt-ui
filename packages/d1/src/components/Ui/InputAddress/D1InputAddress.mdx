@@ -1,0 +1,62 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as InputAddress from './D1InputAddress.stories'
+import {InputAddressWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={InputAddress}/>
+<StorybookMain
+    name={InputAddressWikiStorybook.getName()}
+    description={InputAddressWikiStorybook.getDescription()}
+    story={InputAddress.InputAddress}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'InputAddress'} type={'inputAddress'}/>
+
+<StorybookDescriptions componentName={'InputAddress'} type={'geolocation'}/>
+<Canvas of={InputAddress.InputAddressGeolocation}/>
+
+<StorybookDescriptions componentName={'InputAddress'} type={'hiddenContext'}/>
+<Canvas of={InputAddress.InputAddressHiddenContext}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'InputAddress'} type={'event.locate'}/>
+<StorybookDescriptions componentName={'InputPlace'} type={'event.select'}/>
+<StorybookDescriptions componentName={'InputPlace'} type={'event.suggestions'}/>
+<StorybookDescriptions componentName={'InputPlace'} type={'event.error'}/>
+<StorybookDescriptions componentName={'Event'} type={'input'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'Expose'} type={'value'}/>
+<StorybookDescriptions componentName={'Expose'} type={'getValue'}/>
+<StorybookDescriptions componentName={'Expose'} type={'setValue'}/>
+<StorybookDescriptions componentName={'Expose'} type={'clear'}/>
+<StorybookDescriptions componentName={'Expose'} type={'checkValidity'}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<StorybookDescriptions componentName={'Slot'} type={'label'} />
+<StorybookDescriptions componentName={'Slot'} type={'leading'} />
+<StorybookDescriptions componentName={'Slot'} type={'trailing'} />
+<StorybookDescriptions componentName={'Slot'} type={'caption'} />
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

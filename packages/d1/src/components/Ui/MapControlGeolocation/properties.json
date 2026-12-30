@@ -1,0 +1,16 @@
+{
+  "main": "{d.mapControlGeolocation}",
+  "padding": "{sys.spacing.x}",
+  "border-radius": "{sys.rounded.lg}",
+  "background-color": "{sys.palette.surface}",
+  "background-opacity": "{sys.opacity.primary.high}",
+  "backdrop-filter": "{sys.blur.md}",
+  "box-shadow": "{sys.shadow.sm}",
+  "border-style": "solid",
+  "border-width": "{sys.spacing.outline}",
+  "border-color": "{sys.palette.outline}",
+  "border-opacity": "{sys.opacity.border}",
+  "~disabled": {
+    "color-opacity": "{sys.opacity.surface.disabled}"
+  }
+}

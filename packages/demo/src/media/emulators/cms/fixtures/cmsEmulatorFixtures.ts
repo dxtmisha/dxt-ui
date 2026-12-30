@@ -1,12 +1,12 @@
 import type { CmsCreatedOrigin } from '../../../../../../cms/src/types/cmsCreatedOriginTypes'
-import type { CmsPermission } from '../../../../../../cms/src/types/cmsPermissionTypes'
-import type { CmsRole } from '../../../../../../cms/src/types/cmsRoleTypes'
-import type { CmsSession, CmsSessionCurrent } from '../../../../../../cms/src/types/cmsSessionTypes'
+import type { CmsPermission } from '../../../../../../cms/src/types/user/cmsPermissionTypes'
+import type { CmsRole } from '../../../../../../cms/src/types/user/cmsRoleTypes'
+import type { CmsSession, CmsSessionCurrent } from '../../../../../../cms/src/types/user/cmsSessionTypes'
 import {
   CmsUserStatus,
   type CmsUser,
   type CmsUserSession
-} from '../../../../../../cms/src/types/cmsUserTypes'
+} from '../../../../../../cms/src/types/user/cmsUserTypes'
 
 /** Standard CMS API pagination metadata / Стандартные метаданные пагинации CMS API */
 export interface EmulatedCmsPaginationMeta {

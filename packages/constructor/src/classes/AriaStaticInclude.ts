@@ -66,6 +66,17 @@ export class AriaStaticInclude {
   }
 
   /**
+   * Returns the ARIA autocomplete attribute indicating whether inputting text triggers suggestions and how they are presented.
+   *
+   * Возвращает атрибут ARIA autocomplete, указывающий, отображаются ли подсказки при вводе текста и способ их представления.
+   * @param value autocomplete behavior ('none' | 'inline' | 'list' | 'both') / режим автодополнения ('none' | 'inline' | 'list' | 'both')
+   * @returns ARIA attributes object / Объект ARIA атрибутов
+   */
+  static autocomplete(value?: AriaList['aria-autocomplete']): AriaList {
+    return this.isDataToData('aria-autocomplete', value)
+  }
+
+  /**
    * Returns the ARIA busy attribute indicating an element is currently being modified, signaling assistive technologies to wait before reading changes.
    *
    * Возвращает атрибут ARIA busy, указывающий, что элемент в данный момент изменяется, сообщая вспомогательным технологиям подождать перед чтением изменений.

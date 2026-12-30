@@ -9,7 +9,7 @@ import {
   type CmsPasswordResetEmailVerifyPayload,
   type CmsPasswordResetSmsVerifyPayload,
   type CmsPasswordResetVerifyData
-} from '../../../../../../cms/src/types/cmsPasswordResetTypes'
+} from '../../../../../../cms/src/types/user/cmsPasswordResetTypes'
 import {
   CMS_EMULATOR_EXPIRES_AT,
   createCmsError,

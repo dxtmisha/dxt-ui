@@ -1,0 +1,27 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `MapControlZoom` component renders custom accessible zoom-in and zoom-out buttons with an optional live numeric zoom readout.
+
+It automatically syncs with an ancestor `Map` via `MapContext` (and clamps against `minZoom`/`maxZoom`), or works standalone via explicit `zoom`, `minZoom`, `maxZoom`, `step`, and `@zoom-in` / `@zoom-out` events.
+
+**Key features:**
+
+- **Vertical & Horizontal Layouts:** Arrange zoom controls as a column or row via `direction`
+- **Boundary Awareness:** Automatically disables zoom-in at `maxZoom` and zoom-out at `minZoom`
+- **Optional Zoom Level Readout:** Display the rounded numeric zoom level via `showLevel` or customize via `#level`, `#zoomIn`, and `#zoomOut` slots
+
+**Common use cases:**
+
+- Composable custom map toolbars inside `<Map>` and `<MapControls>`
+- Standalone zoom steppers driving external map or canvas controllers
+
+<Source
+    code={`
+<template>
+  <MapControlZoom show-level :min-zoom="2" :max-zoom="18" />
+</template>
+    `}
+    language="html"
+/>
+
+> MapControlZoom provides accessible, boundary-aware zoom controls usable both inside Map and standalone.

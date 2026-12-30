@@ -32,7 +32,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 **Возвращает:** `CmsFileGoogle` — настроенный экземпляр файлового провайдера GCS.
 
 ```typescript
-import { CmsFileGoogle, initCms } from '@dxtmisha/cms-api'
+import { CmsFileGoogle, initCmsApi } from '@dxtmisha/cms-api'
 
 const fileStorage = new CmsFileGoogle({
   bucket: process.env.GCS_BUCKET!,
@@ -41,7 +41,7 @@ const fileStorage = new CmsFileGoogle({
   storageOptions: { projectId: process.env.GCP_PROJECT_ID }
 })
 
-await initCms({
+await initCmsApi({
   file: fileStorage.toInitOptions()
 })
 ```
@@ -53,7 +53,7 @@ await initCms({
 - `get(file?: unknown, group?: string | null): Promise<string | undefined>` — преобразует ключ файла в публичный URL или нормализованный ключ.
 - `add(file?: CmsFileValue | null, group?: string | null): Promise<string | undefined>` — нормализует и загружает бинарный файл в GCS, возвращая его ключ.
 - `remove(file?: unknown, group?: string | null): Promise<boolean>` — удаляет объект из GCS, игнорируя отсутствующие объекты.
-- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCms({ file })`.
+- `toInitOptions(): Required<CmsFileInitOptions>` — возвращает привязанные обработчики `{ add, remove, get }` для `CmsFile.init()` или `initCmsApi({ file })`.
 
 ### Защищённые методы
 

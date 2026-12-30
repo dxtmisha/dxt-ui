@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 # `initCmsCsrf`
 
-Conditionally registers a Nitro `request` lifecycle hook that enforces CSRF validation via `CmsNitroCsrf.verify()` on incoming state-changing HTTP requests and returns the remaining `CmsInitOptions` without `csrf`.
+Conditionally registers a Nitro `request` lifecycle hook that enforces CSRF validation via `CmsNitroCsrf.verify()` on incoming state-changing HTTP requests and returns the remaining `CmsApiInitOptions` without `csrf`.
 
 ## How it works
 
@@ -16,7 +16,7 @@ Conditionally registers a Nitro `request` lifecycle hook that enforces CSRF vali
 - `nitro: N` (`Pick<NitroApp, 'hooks'>`) — Nitro application instance.
 - `options?: CmsNitroOptions` — Optional plugin configuration containing `csrf` (`true` for defaults or `CmsNitroCsrfOptions`).
 
-**Returns:** `CmsInitOptions` — Remaining CMS initialization options with `csrf` stripped.
+**Returns:** `CmsApiInitOptions` — Remaining CMS initialization options with `csrf` stripped.
 
 ## Examples
 

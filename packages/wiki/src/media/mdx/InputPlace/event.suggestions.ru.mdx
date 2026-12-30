@@ -1,0 +1,12 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `suggestions`
+
+Срабатывает после получения списка подсказок автодополнения от сервиса карт.
+
+**Параметры:**
+
+- `items: PlaceSuggestion[]` — нормализованный список подсказок.
+- `serverQuery: string` — полный запрос, отправленный на сервер (включая скрытые префиксы).
+
+<Source code={`<InputPlace @suggestions="onSuggestions" />`} language="html"/>

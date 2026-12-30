@@ -139,6 +139,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="ImageCrop" name="component-image-crop"/>
         <DemoLink label="ImageZoom" name="component-image-zoom"/>
         <DemoLink label="Input" name="component-input"/>
+        <DemoLink label="InputAddress" name="component-input-address"/>
         <DemoLink label="InputCode" name="component-input-code"/>
         <DemoLink label="InputCodeItem" name="component-input-code-item"/>
         <DemoLink label="InputCountry" name="component-input-country"/>
@@ -150,6 +151,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="InputLanguage" name="component-input-language"/>
         <DemoLink label="InputPhone" name="component-input-phone"/>
         <DemoLink label="InputPhoneDialCode" name="component-input-phone-dial-code"/>
+        <DemoLink label="InputPlace" name="component-input-place"/>
         <DemoLink label="InputSearch" name="component-input-search"/>
         <DemoLink label="InputSocial" name="component-input-social"/>
         <DemoLink label="Link" name="component-link"/>
@@ -157,6 +159,14 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="ListGroup" name="component-list-group"/>
         <DemoLink label="ListItem" name="component-list-item"/>
         <DemoLink label="ListMenu" name="component-list-menu"/>
+        <DemoLink label="Map" name="component-map"/>
+        <DemoLink label="MapControlGeolocation" name="component-map-control-geolocation"/>
+        <DemoLink label="MapControlMapType" name="component-map-control-map-type"/>
+        <DemoLink label="MapControls" name="component-map-controls"/>
+        <DemoLink label="MapControlScale" name="component-map-control-scale"/>
+        <DemoLink label="MapControlZoom" name="component-map-control-zoom"/>
+        <DemoLink label="MapMarker" name="component-map-marker"/>
+        <DemoLink label="MapOverlay" name="component-map-overlay"/>
         <DemoLink label="Mask" name="component-mask"/>
         <DemoLink label="Modal" name="component-modal"/>
         <DemoLink label="Menu" name="component-menu"/>

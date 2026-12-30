@@ -8,7 +8,7 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 ## Ключевые особенности
 
-- **Единый контракт `CmsNotificationProvider`** — реализует `send()` и `toInitOptions()`, привязывая `send` в конструкторе, чтобы экземпляр провайдера можно было передавать напрямую в `CmsEmail.init()`, `CmsSms.init()` или `initCms()` с одним проходом валидации и нормализации.
+- **Единый контракт `CmsNotificationProvider`** — реализует `send()` и `toInitOptions()`, привязывая `send` в конструкторе, чтобы экземпляр провайдера можно было передавать напрямую в `CmsEmail.init()`, `CmsSms.init()` или `initCmsApi()` с одним проходом валидации и нормализации.
 - **Защита от управляющих символов (`CR`/`LF`/`NUL`)** — отклоняет небезопасные символы `\r`, `\n` и `\0` через `hasControlCharacters()` в `normalizeOptionalSender()` и переопределениях каналов.
 - **Дедупликация получателей за `O(n)`** — преобразует одиночного получателя или массив через `toArray()` и удаляет дубликаты с помощью `Set<string>`.
 - **Нормализованный результат и безопасные метаданные** — приводит `void`, `boolean` и частичный `CmsNotificationResult` к строгому объекту `{ sent, id?, provider?, metadata? }`, отбрасывая пробельные `id`/`provider` и очищая `metadata` от ключей prototype pollution.
@@ -76,7 +76,7 @@ const result = await provider.send({
 
 #### `toInitOptions`
 
-Возвращает привязанные параметры инициализации, совместимые с `CmsEmail.init()`, `CmsSms.init()` и `initCms()`.
+Возвращает привязанные параметры инициализации, совместимые с `CmsEmail.init()`, `CmsSms.init()` и `initCmsApi()`.
 
 **Возвращает:** `{ send: CmsNotificationSendListener<TNormalized>; defaultFrom?: string }` — привязанную функцию `send` и необязательный нормализованный `defaultFrom`.
 

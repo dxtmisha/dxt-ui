@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useMountedRef, useTranslateRef } from '@dxtmisha/functional'
+import { ComponentStorageOutlet, useMountedRef, useTranslateRef } from '@dxtmisha/functional'
 
 import { CmsIcon } from '../../classes/CmsIcon'
 import { useCmsTheme } from '../../composables/useCmsTheme'
-
-import CmsComponentOutlet from '../CmsComponentOutlet.vue'
 
 import { CmsTheme } from '../../types/cmsThemeTypes'
 import {
@@ -115,7 +113,7 @@ const onUpdateSelected = (value: unknown): void => {
 </script>
 
 <template>
-  <CmsComponentOutlet
+  <ComponentStorageOutlet
     v-if="isThemeAvailable"
     name="cell-compact"
     class="cms-theme-switch"
@@ -124,7 +122,7 @@ const onUpdateSelected = (value: unknown): void => {
     }"
   >
     <template #trailing>
-      <CmsComponentOutlet
+      <ComponentStorageOutlet
         name="segment-control-icon"
         class="cms-theme-switch__control"
         :aria-label="translate['cms-theme-aria']"
@@ -135,7 +133,7 @@ const onUpdateSelected = (value: unknown): void => {
         @update:selected="onUpdateSelected"
       />
     </template>
-  </CmsComponentOutlet>
+  </ComponentStorageOutlet>
 </template>
 
 <style lang="scss"></style>

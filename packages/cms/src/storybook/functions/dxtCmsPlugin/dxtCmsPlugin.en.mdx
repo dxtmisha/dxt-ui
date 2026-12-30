@@ -1,0 +1,58 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title='@dxtmisha/en/cms/Functions/dxtCmsPlugin - CMS Vue Plugin'/>
+
+# `dxtCmsPlugin`
+
+`dxtCmsPlugin` is a Vue 3 plugin that initializes `@dxtmisha/cms` by delegating to `initCms`. It registers default CMS UI components, logical icons, 16-language translation dictionaries, API endpoint paths, and process-wide `GlobalServer` settings before the application mounts.
+
+**Parameters:**
+- `app: App` — The Vue application instance.
+- `options?: CmsInitOptions` — Optional CMS initialization configuration (defaults to `{}`).
+
+**Returns:**
+`Plugin<[options?: CmsInitOptions]>` — A Vue 3 plugin object compatible with `app.use(...)`.
+
+## Installation
+
+Register the plugin in `main.ts` before mounting the application:
+
+```typescript
+import { createApp } from 'vue'
+import { CmsGlobalKey, dxtCmsPlugin } from '@dxtmisha/cms'
+import App from './App.vue'
+
+const app = createApp(App)
+
+app.use(dxtCmsPlugin, {
+  apiBasePath: '/api/cms',
+  global: {
+    [CmsGlobalKey.title]: 'My Admin Panel',
+    [CmsGlobalKey.passwordResetSms]: true
+  }
+})
+
+app.mount('#app')
+```
+
+## Initialization Flow
+
+When installed, `dxtCmsPlugin` calls `initCms(options)`, which executes the following steps in order:
+
+1. **Components (`initCmsComponents`)** — Registers `cmsComponentList` in `ComponentStorage`, followed by optional `options.components` overrides.
+2. **Icons (`initCmsIcons`)** — Registers default logical CMS icons in `CmsIcon`, followed by optional `options.icons` overrides.
+3. **Translations (`initCmsTranslate`)** — Registers lazy translation loaders for all 16 locales and the default synchronous English dictionary, followed by optional `options.translateFiles` and `options.translateLocations`.
+4. **API Paths (`initCmsApiPath`)** — Applies optional `options.apiBasePath` and `options.apiPathList` overrides to `CmsApiPath`.
+5. **Global Settings (`initCmsGlobal`)** — Stores merged `CMS_GLOBAL_DEFAULTS` and `options.global` values in `GlobalServer`.
+
+## Data Types
+
+### `CmsInitOptions`
+
+- `apiBasePath?: string` — Base CMS API path prefix override.
+- `apiPathList?: Readonly<CmsApiPathList>` — Endpoint code-to-URL overrides for `CmsApiPath`.
+- `components?: ComponentStorageList` — Custom UI components registered after `cmsComponentList`.
+- `icons?: Readonly<CmsIconList>` — Custom logical icon overrides applied to `CmsIcon`.
+- `translateFiles?: TranslateDataFile` — Additional lazy translation file loaders registered after default `translateList`.
+- `translateLocations?: Record<string, Record<string, string>>` — Additional synchronous translation dictionaries by locale.
+- `global?: CmsGlobalOptions` — Global process-wide configuration stored in `GlobalServer` (keyed by `CmsGlobalKey`).

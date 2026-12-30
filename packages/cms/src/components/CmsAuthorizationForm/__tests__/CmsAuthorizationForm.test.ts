@@ -266,7 +266,7 @@ describe('CmsAuthorizationForm', () => {
     expect(document.activeElement).toBe(passwordInput)
   })
 
-  it('respects form checkValidity and input toFocus through CmsComponentOutlet', async () => {
+  it('respects form checkValidity and input toFocus through ComponentStorageOutlet', async () => {
     const checkValidityMock = vi.fn(() => false)
     const toFocusMock = vi.fn()
 
