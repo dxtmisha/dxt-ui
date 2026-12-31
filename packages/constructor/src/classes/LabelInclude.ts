@@ -55,6 +55,42 @@ export class LabelInclude<
   protected readonly elementIdDefault = getElementId()
 
   /**
+   * Returns the `constructorItems` entry that creates LabelInclude only when there is a label or its slot.
+   *
+   * Возвращает запись `constructorItems`, которая создаёт LabelInclude только при наличии метки или её слота.
+   * @param props input data / входные данные
+   * @param naming component naming helper / помощник именования компонента
+   * @param slots component slots / слоты компонента
+   * @param skeleton access to the skeleton dependency / доступ к зависимости скелетона
+   * @returns dependency description / описание зависимости
+   */
+  static getConstrItem(
+    props: Readonly<LabelProps>,
+    naming: DesignName,
+    slots?: LabelSlots | LabelAlternativeSlots,
+    skeleton?: () => SkeletonInclude | undefined
+  ): {
+    item: typeof LabelInclude
+    canCreate: () => boolean
+    parameters: () => ConstructorParameters<typeof LabelInclude>
+  } {
+    return {
+      item: LabelInclude,
+      canCreate: () => LabelInclude.is(props, slots),
+      parameters: () => [
+        props,
+        naming,
+        undefined,
+        slots,
+        undefined,
+        undefined,
+        undefined,
+        skeleton
+      ]
+    }
+  }
+
+  /**
    * Constructor for initializing LabelInclude properties.
    *
    * Конструктор для инициализации свойств LabelInclude.

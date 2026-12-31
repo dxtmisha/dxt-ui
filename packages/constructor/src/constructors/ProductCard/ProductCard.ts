@@ -87,16 +87,12 @@ export class ProductCard extends DesignLogicAbstract<
       canCreate: () => CardMediaAutoplayOnHover.is(this.props),
       parameters: () => [this.props]
     },
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots,
-        () => this.callInstance('skeleton', item => item)
-      ]
-    },
+    description: DescriptionInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots,
+      () => this.callInstance('skeleton', item => item)
+    ),
     event: {
       item: EventClickInclude,
       parameters: () => [

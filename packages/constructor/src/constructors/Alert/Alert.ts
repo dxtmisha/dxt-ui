@@ -136,16 +136,12 @@ export class Alert extends DesignLogicAbstract<
         'buttonClose'
       ]
     },
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots,
-        () => this.callInstance('skeleton', item => item)
-      ]
-    },
+    description: DescriptionInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots,
+      () => this.callInstance('skeleton', item => item)
+    ),
     event: {
       item: EventClickInclude,
       parameters: () => [
@@ -170,20 +166,12 @@ export class Alert extends DesignLogicAbstract<
         this.components
       ]
     },
-    label: {
-      item: LabelInclude,
-      canCreate: () => LabelInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        undefined,
-        this.slots,
-        undefined,
-        undefined,
-        undefined,
-        () => this.callInstance('skeleton', item => item)
-      ]
-    },
+    label: LabelInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots,
+      () => this.callInstance('skeleton', item => item)
+    ),
     link: {
       item: AlertLinkInclude,
       canCreate: () => AlertLinkInclude.is(this.props),

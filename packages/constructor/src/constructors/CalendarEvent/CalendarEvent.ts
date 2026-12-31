@@ -54,17 +54,13 @@ export class CalendarEvent extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию */
   protected override readonly constructorItems: ConstrItems<CalendarEventConstructors> = {
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots,
-        undefined,
-        'span'
-      ]
-    },
+    description: DescriptionInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots,
+      undefined,
+      'span'
+    ),
     enabled: {
       item: EnabledInclude,
       parameters: () => [this.props]

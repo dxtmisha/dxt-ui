@@ -38,17 +38,13 @@ export class BulletItem extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<BulletItemConstructors> = {
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots,
-        () => this.callInstance('skeleton', item => item),
-        'span'
-      ]
-    },
+    description: DescriptionInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots,
+      () => this.callInstance('skeleton', item => item),
+      'span'
+    ),
     skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classTextVariant'])
   }
 }

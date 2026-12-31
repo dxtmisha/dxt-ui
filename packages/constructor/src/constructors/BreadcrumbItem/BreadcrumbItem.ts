@@ -80,20 +80,12 @@ export class BreadcrumbItem extends DesignLogicAbstract<
         () => (this.props.isSkeleton ? { isSkeleton: true } : undefined)
       ]
     },
-    label: {
-      item: LabelInclude,
-      canCreate: () => LabelInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        undefined,
-        this.slots,
-        undefined,
-        undefined,
-        undefined,
-        () => this.callInstance('skeleton', item => item)
-      ]
-    },
+    label: LabelInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots,
+      () => this.callInstance('skeleton', item => item)
+    ),
     schema: {
       item: BreadcrumbItemSchema,
       canCreate: () => BreadcrumbItemSchema.is(this.props),

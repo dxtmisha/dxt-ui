@@ -113,17 +113,13 @@ export class Checkbox extends DesignLogicAbstract<
       item: FieldCodeInclude,
       parameters: () => [this.props]
     },
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots,
-        () => this.callInstance('skeleton', item => item),
-        'span'
-      ]
-    },
+    description: DescriptionInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots,
+      () => this.callInstance('skeleton', item => item),
+      'span'
+    ),
     elementItem: {
       item: FieldElementInclude,
       parameters: () => [
@@ -157,20 +153,12 @@ export class Checkbox extends DesignLogicAbstract<
         this.type
       ]
     },
-    label: {
-      item: LabelInclude,
-      canCreate: () => LabelInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        undefined,
-        this.slots,
-        undefined,
-        undefined,
-        undefined,
-        () => this.callInstance('skeleton', item => item)
-      ]
-    },
+    label: LabelInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots,
+      () => this.callInstance('skeleton', item => item)
+    ),
     message: {
       item: FieldMessageInclude,
       canCreate: () => FieldMessageInclude.is(

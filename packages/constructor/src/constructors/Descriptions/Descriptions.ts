@@ -68,16 +68,12 @@ export class Descriptions extends DesignLogicAbstract<
       item: DescriptionsCopy,
       parameters: () => [this.emits]
     },
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots,
-        () => this.callInstance('skeleton', item => item)
-      ]
-    },
+    description: DescriptionInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots,
+      () => this.callInstance('skeleton', item => item)
+    ),
     label: {
       item: LabelInclude,
       canCreate: () => LabelInclude.is(this.props, this.getLabelSlots()),

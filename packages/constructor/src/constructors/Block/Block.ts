@@ -53,15 +53,11 @@ export class Block extends DesignLogicAbstract<
       item: AreaInclude,
       parameters: () => [this.props]
     },
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots
-      ]
-    },
+    description: DescriptionInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots
+    ),
     header: {
       item: HeaderInclude,
       canCreate: () => HeaderInclude.is(this.props, this.slots),

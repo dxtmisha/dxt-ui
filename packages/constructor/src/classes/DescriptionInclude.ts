@@ -44,6 +44,41 @@ export class DescriptionInclude {
   protected readonly elementIdDefault = getElementId()
 
   /**
+   * Returns the `constructorItems` entry that creates DescriptionInclude only when there is a description or its slot.
+   *
+   * Возвращает запись `constructorItems`, которая создаёт DescriptionInclude только при наличии описания или его слота.
+   * @param props input data / входные данные
+   * @param naming component naming helper / помощник именования компонента
+   * @param slots component slots / слоты компонента
+   * @param skeleton access to the skeleton dependency / доступ к зависимости скелетона
+   * @param tag HTML tag of the description / HTML-тег описания
+   * @returns dependency description / описание зависимости
+   */
+  static getConstrItem(
+    props: Readonly<DescriptionProps & SkeletonPropsInclude>,
+    naming: DesignName,
+    slots?: DescriptionSlots,
+    skeleton?: () => SkeletonInclude | undefined,
+    tag?: string
+  ): {
+    item: typeof DescriptionInclude
+    canCreate: () => boolean
+    parameters: () => ConstructorParameters<typeof DescriptionInclude>
+  } {
+    return {
+      item: DescriptionInclude,
+      canCreate: () => DescriptionInclude.is(props, slots),
+      parameters: () => [
+        props,
+        naming,
+        slots,
+        skeleton,
+        tag
+      ]
+    }
+  }
+
+  /**
    * Constructor for initializing DescriptionInclude properties.
    *
    * Конструктор для инициализации свойств DescriptionInclude.

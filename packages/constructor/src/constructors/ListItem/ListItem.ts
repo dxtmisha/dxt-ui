@@ -99,16 +99,12 @@ export class ListItem extends DesignLogicAbstract<
         () => this.callInstance('skeleton', item => item)
       ]
     },
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots,
-        () => this.callInstance('skeleton', item => item)
-      ]
-    },
+    description: DescriptionInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots,
+      () => this.callInstance('skeleton', item => item)
+    ),
     enabled: {
       item: EnabledInclude,
       parameters: () => [

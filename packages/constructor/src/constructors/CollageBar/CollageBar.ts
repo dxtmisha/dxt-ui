@@ -75,15 +75,11 @@ export class CollageBar extends DesignLogicAbstract<
         }
       ]
     },
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots
-      ]
-    },
+    description: DescriptionInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots
+    ),
     event: {
       item: EventClickInclude,
       parameters: () => [
@@ -92,16 +88,11 @@ export class CollageBar extends DesignLogicAbstract<
         this.emits
       ]
     },
-    label: {
-      item: LabelInclude,
-      canCreate: () => LabelInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        undefined,
-        this.slots
-      ]
-    }
+    label: LabelInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots
+    )
   }
 
   /**

@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   type ConstrEmit,
   DesignLifecycleAbstract,
@@ -23,6 +23,9 @@ import type { ChatChoicesEmits } from './types'
 export class ChatChoicesSelection extends DesignLifecycleAbstract {
   /** Internal reactive list of selected values / Внутренний реактивный список выбранных значений */
   readonly selected = ref<string[]>([])
+
+  /** Selected values for constant-time lookup, rebuilt when the selection changes / Выбранные значения для поиска за постоянное время, пересобираются при изменении выбора */
+  protected readonly selectedSet = computed(() => new Set(this.getSelected()))
 
   /**
    * Constructor.
@@ -69,7 +72,7 @@ export class ChatChoicesSelection extends DesignLifecycleAbstract {
    * @returns true if selected / true, если выбрано
    */
   isSelected(value: string): boolean {
-    return this.getSelected().includes(value)
+    return this.selectedSet.value.has(value)
   }
 
   /**

@@ -86,15 +86,11 @@ export class Tooltip extends DesignLogicAbstract<
       item: TooltipClassesData,
       parameters: () => [this.naming]
     },
-    description: {
-      item: DescriptionInclude,
-      canCreate: () => DescriptionInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        this.slots
-      ]
-    },
+    description: DescriptionInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots
+    ),
     event: {
       item: TooltipEvent,
       parameters: () => [
@@ -106,16 +102,11 @@ export class Tooltip extends DesignLogicAbstract<
         () => this.i('tabIndex')
       ]
     },
-    label: {
-      item: LabelInclude,
-      canCreate: () => LabelInclude.is(this.props, this.slots),
-      parameters: () => [
-        this.props,
-        this.naming,
-        undefined,
-        this.slots
-      ]
-    },
+    label: LabelInclude.getConstrItem(
+      this.props,
+      this.naming,
+      this.slots
+    ),
     open: {
       item: TooltipOpen,
       conditions: () => TooltipOpen.is(this.props),

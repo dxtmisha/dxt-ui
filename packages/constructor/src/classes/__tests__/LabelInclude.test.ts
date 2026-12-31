@@ -374,3 +374,20 @@ describe('LabelInclude', () => {
     })
   })
 })
+
+describe('LabelInclude.getConstrItem', () => {
+  it('should create the dependency only when there is content', () => {
+    const props = reactive<{ label?: string }>({})
+    const naming = new DesignName('d1.test')
+    const skeleton = vi.fn()
+    const description = LabelInclude.getConstrItem(props, naming, undefined, skeleton)
+
+    expect(description.item).toBe(LabelInclude)
+    expect(description.canCreate()).toBe(false)
+
+    Object.assign(props, { label: 'Name' })
+    expect(description.canCreate()).toBe(true)
+    expect(description.parameters()).toEqual([props, naming, undefined, undefined, undefined, undefined, undefined, skeleton])
+    expect(skeleton).not.toHaveBeenCalled()
+  })
+})
