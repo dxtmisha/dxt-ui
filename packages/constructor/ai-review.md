@@ -1156,3 +1156,5 @@ src/constructors/Map/MapInclude.ts
 src/constructors/Map/Map.ts
 src/constructors/Map/MapDesign.tsx
 src/constructors/Map
+src/constructors/Chart/ChartFocus.ts
+src/constructors/Chart/ChartOverlap.ts

@@ -3,8 +3,10 @@ import { type ConstrEmit, isDomRuntime, isFilled } from '@dxtmisha/functional'
 
 import type { ChartScale } from '../../classes/Chart/ChartScale'
 import type {
+  ChartCoordinateItem,
   ChartFocusItem,
   ChartPoint2D,
+  ChartSeriesCoordinates,
   ChartTooltipItem
 } from '../../types/chartTypes'
 import type { ChartSeries } from './ChartSeries'
@@ -13,10 +15,10 @@ import type { ChartEmits } from './types'
 
 /**
  * Manages pointer, touch, DOM element hit-test, and keyboard focus tracking for Chart.
- * Fixes coordinate typo (`x >= 0 && y >= 0`) and touch viewport coordinate extraction (`clientX`/`clientY`).
+ * The nearest point is searched in data sorted along the category axis.
  *
  * Управляет фокусом по указателю, касанию, DOM-элементам и клавиатуре для Chart.
- * Исправляет проверку границ (`x >= 0 && y >= 0`) и координаты касания (`clientX`/`clientY`).
+ * Ближайшая точка ищется в данных, отсортированных по оси категорий.
  */
 export class ChartFocus {
   /** Pointer X position in viewBox coordinates (-1 when inactive) / Координата X указателя в viewBox (-1 когда неактивна) */
@@ -31,8 +33,8 @@ export class ChartFocus {
   /** Whether element hit-testing mode was requested by ChartSeriesBar / Включён ли режим поиска по элементам */
   protected readonly elementModeRequested = ref<boolean>(false)
 
-  /** Explicit keyboard-selected focus item / Явно выбранный элемент фокуса с клавиатуры */
-  protected readonly keyboardFocus = ref<ChartFocusItem | undefined>()
+  /** Point selected from the keyboard; coordinates are resolved from current data / Точка, выбранная с клавиатуры; координаты берутся из текущих данных */
+  protected readonly keyboardFocus = ref<Pick<ChartFocusItem, 'name' | 'index'> | undefined>()
 
   /** Last emitted focus signature to suppress redundant events / Последняя сигнатура фокуса */
   protected lastEmittedKey: string = ''
@@ -55,6 +57,43 @@ export class ChartFocus {
     protected readonly emits?: ConstrEmit<ChartEmits>
   ) {}
 
+  /** Point indexes of every series sorted along the category axis, rebuilt only when data changes / Индексы точек каждой серии, отсортированные по оси категорий, пересобираются только при изменении данных */
+  protected readonly sortedSeries = computed(() => {
+    const key = this.getPrimaryKey()
+
+    return this.series().list.value.map(entry => ({
+      entry,
+      order: [...entry.coordinates.keys()]
+        .filter(index => Number.isFinite(entry.coordinates[index][key]))
+        .sort((first, second) => entry.coordinates[first][key] - entry.coordinates[second][key])
+    }))
+  })
+
+  /** First point index of every category value per series, used by element focus / Первый индекс точки для каждого значения категории по сериям, для фокуса по элементу */
+  protected readonly indicesByValue = computed(() => {
+    const series = new Map<string, { entry: ChartSeriesCoordinates, indices: Map<string, number> }>()
+
+    for (const entry of this.series().list.value) {
+      if (series.has(entry.name)) {
+        continue
+      }
+
+      const indices = new Map<string, number>()
+
+      entry.coordinates.forEach((point, index) => {
+        const value = String(point.valueByAxis)
+
+        if (!indices.has(value)) {
+          indices.set(value, index)
+        }
+      })
+
+      series.set(entry.name, { entry, indices })
+    }
+
+    return series
+  })
+
   /** Active focused point item / Активная сфокусированная точка данных */
   readonly focus = computed<ChartFocusItem | undefined>(() => {
     if (this.props.disabled) {
@@ -62,7 +101,7 @@ export class ChartFocus {
     }
 
     if (this.keyboardFocus.value) {
-      return this.keyboardFocus.value
+      return this.resolveFocusFromKeyboard(this.keyboardFocus.value)
     }
 
     const list = this.series().list.value
@@ -77,42 +116,7 @@ export class ChartFocus {
       return this.resolveFocusFromElement(this.focusedElement.value)
     }
 
-    let nearestName = ''
-    let nearestX = 0
-    let nearestY = 0
-    let nearestIndex = 0
-    let minDistance = Number.POSITIVE_INFINITY
-
-    for (const entry of list) {
-      entry.coordinates.forEach((point, index) => {
-        if (point.isNull) {
-          return
-        }
-
-        const distanceX = point.valueX - pointerX
-        const distanceY = point.valueY - pointerY
-        const distance = distanceX * distanceX + distanceY * distanceY
-
-        if (distance < minDistance) {
-          nearestName = entry.name
-          nearestX = point.valueX
-          nearestY = point.valueY
-          nearestIndex = index
-          minDistance = distance
-        }
-      })
-    }
-
-    if (!Number.isFinite(minDistance)) {
-      return undefined
-    }
-
-    return {
-      name: nearestName,
-      x: nearestX,
-      y: nearestY,
-      index: nearestIndex
-    }
+    return this.findNearest(pointerX, pointerY)
   })
 
   /** Tooltip anchor coordinates in CSS pixels relative to canvas / Координаты подсказки в пикселях CSS */
@@ -137,43 +141,32 @@ export class ChartFocus {
       }
     }
 
-    const list = this.series().list.value
     const resolution = scale.resolution
     let positionX = active.x
     let positionY = active.y
 
     if (this.props.groupTooltip) {
       const isAxisX = scale.direction === 'x'
+      const points = this.getPointsAt(isAxisX ? positionX : positionY)
 
       if (scale.isStacked()) {
-        let sumX = 0
-        let sumY = 0
+        let sum = 0
 
-        for (const entry of list) {
-          for (const point of entry.coordinates) {
-            if (point.valueX === positionX) {
-              sumY += scale.height - point.valueY
-            }
-
-            if (point.valueY === positionY) {
-              sumX += point.valueX
-            }
-          }
+        for (const point of points) {
+          sum += isAxisX ? scale.height - point.valueY : point.valueX
         }
 
         if (isAxisX) {
-          positionY = scale.height - sumY
+          positionY = scale.height - sum
         } else {
-          positionX = sumX
+          positionX = sum
         }
       } else {
-        for (const entry of list) {
-          for (const point of entry.coordinates) {
-            if (isAxisX && point.valueX === positionX && point.valueY < positionY) {
-              positionY = point.valueY
-            } else if (!isAxisX && point.valueY === positionY && point.valueX > positionX) {
-              positionX = point.valueX
-            }
+        for (const point of points) {
+          if (isAxisX && point.valueY < positionY) {
+            positionY = point.valueY
+          } else if (!isAxisX && point.valueX > positionX) {
+            positionX = point.valueX
           }
         }
       }
@@ -252,18 +245,30 @@ export class ChartFocus {
       return undefined
     }
 
-    const entry = this.series().list.value.find(series => series.name === name)
+    const series = this.sortedSeries.value.find(item => item.entry.name === name)
 
-    if (!entry) {
+    if (!series) {
       return undefined
     }
 
-    const isAxisX = this.scale().direction === 'x'
-    const matchedIndex = entry.coordinates.findIndex(
-      point => !point.isNull && (isAxisX ? point.valueX === active.x : point.valueY === active.y)
-    )
+    const { entry, order } = series
+    const key = this.getPrimaryKey()
+    const value = key === 'valueX' ? active.x : active.y
 
-    return matchedIndex > -1 ? matchedIndex : undefined
+    for (let position = this.findPosition(entry.coordinates, order, value); position < order.length; position++) {
+      const index = order[position]
+      const point = entry.coordinates[index]
+
+      if (point[key] !== value) {
+        break
+      }
+
+      if (!point.isNull) {
+        return index
+      }
+    }
+
+    return undefined
   }
 
   /**
@@ -286,6 +291,107 @@ export class ChartFocus {
     this.focusedElement.value = undefined
     this.keyboardFocus.value = undefined
     this.emitIfChanged()
+  }
+
+  /**
+   * Handles keyboard navigation across data points inside the focused chart canvas.
+   *
+   * Обрабатывает навигацию с клавиатуры по точкам данных внутри области графика.
+   * @param event keyboard event / событие клавиатуры
+   */
+  readonly onKeydown = (event: KeyboardEvent): void => {
+    if (this.props.disabled) {
+      return
+    }
+
+    if (event.key === 'Escape') {
+      if (this.focus.value) {
+        event.preventDefault()
+        this.clearFocus()
+      }
+
+      return
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      if (this.focus.value) {
+        event.preventDefault()
+        this.onSelect()
+      }
+
+      return
+    }
+
+    const list = this.series().list.value.filter(entry => entry.coordinates.some(point => !point.isNull))
+
+    if (list.length === 0) {
+      return
+    }
+
+    const current = this.focus.value
+    const currentSeriesIndex = current
+      ? Math.max(0, list.findIndex(entry => entry.name === current.name))
+      : 0
+    const activeSeries = list[currentSeriesIndex]
+    const validIndices = this.getValidIndices(activeSeries.coordinates)
+
+    if (validIndices.length === 0) {
+      return
+    }
+
+    const currentValidPosition = current
+      ? Math.max(0, validIndices.indexOf(current.index))
+      : 0
+    let nextSeriesIndex = currentSeriesIndex
+    let nextPointIndex = current?.index ?? validIndices[0]
+
+    switch (event.key) {
+      case 'ArrowRight':
+        nextPointIndex = current
+          ? validIndices[Math.min(validIndices.length - 1, currentValidPosition + 1)]
+          : validIndices[0]
+        break
+      case 'ArrowLeft':
+        nextPointIndex = current
+          ? validIndices[Math.max(0, currentValidPosition - 1)]
+          : validIndices[validIndices.length - 1]
+        break
+      case 'ArrowDown':
+      case 'ArrowUp': {
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        // Without a focused point the arrows enter from the first or the last series.
+        nextSeriesIndex = current
+          ? (currentSeriesIndex + step + list.length) % list.length
+          : (step > 0 ? 0 : list.length - 1)
+        const nextValid = this.getValidIndices(list[nextSeriesIndex].coordinates)
+        nextPointIndex = nextValid.includes(nextPointIndex)
+          ? nextPointIndex
+          : (nextValid[Math.min(currentValidPosition, nextValid.length - 1)] ?? 0)
+        break
+      }
+      case 'Home':
+        nextPointIndex = validIndices[0]
+        break
+      case 'End':
+        nextPointIndex = validIndices[validIndices.length - 1]
+        break
+      default:
+        return
+    }
+
+    event.preventDefault()
+
+    const targetSeries = list[nextSeriesIndex]
+    const targetPoint = targetSeries.coordinates[nextPointIndex]
+
+    if (targetPoint) {
+      this.focusedElement.value = undefined
+      this.keyboardFocus.value = {
+        name: targetSeries.name,
+        index: nextPointIndex
+      }
+      this.emitIfChanged()
+    }
   }
 
   /**
@@ -350,148 +456,52 @@ export class ChartFocus {
   }
 
   /**
-   * Handles keyboard navigation across data points inside the focused chart canvas.
+   * Returns points of all series lying exactly at the category axis position, in series and data order.
    *
-   * Обрабатывает навигацию с клавиатуры по точкам данных внутри области графика.
-   * @param event keyboard event / событие клавиатуры
+   * Возвращает точки всех серий, лежащие точно на позиции оси категорий, в порядке серий и данных.
+   * @param value category axis coordinate / координата по оси категорий
+   * @returns matching points / подходящие точки
    */
-  readonly onKeydown = (event: KeyboardEvent): void => {
-    if (this.props.disabled) {
-      return
-    }
+  protected getPointsAt(value: number): ChartCoordinateItem[] {
+    const key = this.getPrimaryKey()
+    const points: ChartCoordinateItem[] = []
 
-    if (event.key === 'Escape') {
-      if (this.focus.value) {
-        event.preventDefault()
-        this.clearFocus()
+    for (const { entry, order } of this.sortedSeries.value) {
+      for (let position = this.findPosition(entry.coordinates, order, value); position < order.length; position++) {
+        const point = entry.coordinates[order[position]]
+
+        if (point[key] !== value) {
+          break
+        }
+
+        points.push(point)
       }
-
-      return
     }
 
-    if (event.key === 'Enter' || event.key === ' ') {
-      if (this.focus.value) {
-        event.preventDefault()
-        this.onSelect()
-      }
-
-      return
-    }
-
-    const list = this.series().list.value.filter(entry => entry.coordinates.some(point => !point.isNull))
-
-    if (list.length === 0) {
-      return
-    }
-
-    const current = this.focus.value
-    const currentSeriesIndex = current
-      ? Math.max(0, list.findIndex(entry => entry.name === current.name))
-      : 0
-    const activeSeries = list[currentSeriesIndex]
-    const validIndices = activeSeries.coordinates
-      .map((point, index) => (point.isNull ? -1 : index))
-      .filter(index => index >= 0)
-
-    if (validIndices.length === 0) {
-      return
-    }
-
-    const currentValidPosition = current
-      ? Math.max(0, validIndices.indexOf(current.index))
-      : 0
-    let nextSeriesIndex = currentSeriesIndex
-    let nextPointIndex = current?.index ?? validIndices[0]
-
-    switch (event.key) {
-      case 'ArrowRight':
-        nextPointIndex = current
-          ? validIndices[Math.min(validIndices.length - 1, currentValidPosition + 1)]
-          : validIndices[0]
-        break
-      case 'ArrowLeft':
-        nextPointIndex = current
-          ? validIndices[Math.max(0, currentValidPosition - 1)]
-          : validIndices[validIndices.length - 1]
-        break
-      case 'ArrowDown': {
-        nextSeriesIndex = (currentSeriesIndex + 1) % list.length
-        const nextValid = list[nextSeriesIndex].coordinates
-          .map((point, index) => (point.isNull ? -1 : index))
-          .filter(index => index >= 0)
-        nextPointIndex = nextValid.includes(nextPointIndex)
-          ? nextPointIndex
-          : (nextValid[Math.min(currentValidPosition, nextValid.length - 1)] ?? 0)
-        break
-      }
-      case 'ArrowUp': {
-        nextSeriesIndex = (currentSeriesIndex - 1 + list.length) % list.length
-        const nextValid = list[nextSeriesIndex].coordinates
-          .map((point, index) => (point.isNull ? -1 : index))
-          .filter(index => index >= 0)
-        nextPointIndex = nextValid.includes(nextPointIndex)
-          ? nextPointIndex
-          : (nextValid[Math.min(currentValidPosition, nextValid.length - 1)] ?? 0)
-        break
-      }
-      case 'Home':
-        nextPointIndex = validIndices[0]
-        break
-      case 'End':
-        nextPointIndex = validIndices[validIndices.length - 1]
-        break
-      default:
-        return
-    }
-
-    event.preventDefault()
-
-    const targetSeries = list[nextSeriesIndex]
-    const targetPoint = targetSeries.coordinates[nextPointIndex]
-
-    if (targetPoint) {
-      this.focusedElement.value = undefined
-      this.keyboardFocus.value = {
-        name: targetSeries.name,
-        x: targetPoint.valueX,
-        y: targetPoint.valueY,
-        index: nextPointIndex
-      }
-      this.emitIfChanged()
-    }
+    return points
   }
 
   /**
-   * Resolves a ChartFocusItem from a DOM element bearing `data-chart-focus`.
+   * Returns the coordinate that runs along the category axis.
    *
-   * Определяет ChartFocusItem из DOM-элемента с атрибутом `data-chart-focus`.
-   * @param element matched DOM element / найденный DOM-элемент
-   * @returns resolved focus item or undefined / найденный элемент фокуса или undefined
+   * Возвращает координату, идущую вдоль оси категорий.
+   * @returns coordinate name / название координаты
    */
-  protected resolveFocusFromElement(element: HTMLElement | SVGElement): ChartFocusItem | undefined {
-    const seriesName = element.dataset.chartFocus ?? ''
-    const entry = this.series().list.value.find(series => series.name === seriesName)
+  protected getPrimaryKey(): 'valueX' | 'valueY' {
+    return this.scale().direction === 'x' ? 'valueX' : 'valueY'
+  }
 
-    if (!entry) {
-      return undefined
-    }
-
-    const index = entry.coordinates.findIndex(
-      point => String(point.valueByAxis) === element.dataset.chartValue
-    )
-
-    if (index < 0) {
-      return undefined
-    }
-
-    const point = entry.coordinates[index]
-
-    return {
-      name: seriesName,
-      x: point.valueX,
-      y: point.valueY,
-      index
-    }
+  /**
+   * Returns indexes of the points that can receive focus.
+   *
+   * Возвращает индексы точек, которые могут получить фокус.
+   * @param coordinates series points / точки серии
+   * @returns indexes of non-null points / индексы непустых точек
+   */
+  protected getValidIndices(coordinates: readonly ChartCoordinateItem[]): number[] {
+    return coordinates
+      .map((point, index) => (point.isNull ? -1 : index))
+      .filter(index => index >= 0)
   }
 
   /**
@@ -533,6 +543,158 @@ export class ChartFocus {
     if (signature !== this.lastEmittedKey) {
       this.lastEmittedKey = signature
       this.emits?.('focusChange', active)
+    }
+  }
+
+  /**
+   * Finds the nearest point. Only points close enough along the category axis are compared;
+   * on equal distances the earlier series and then the earlier point win.
+   *
+   * Находит ближайшую точку. Сравниваются только точки, достаточно близкие по оси категорий;
+   * при равных расстояниях побеждает более ранняя серия, затем более ранняя точка.
+   * @param pointerX pointer X coordinate / координата X указателя
+   * @param pointerY pointer Y coordinate / координата Y указателя
+   * @returns nearest focus item or undefined / ближайший элемент фокуса или undefined
+   */
+  protected findNearest(
+    pointerX: number,
+    pointerY: number
+  ): ChartFocusItem | undefined {
+    const key = this.getPrimaryKey()
+    const pointer = key === 'valueX' ? pointerX : pointerY
+    let nearest: ChartFocusItem | undefined
+    let nearestSeries = 0
+    let minDistance = Number.POSITIVE_INFINITY
+
+    this.sortedSeries.value.forEach(({
+      entry,
+      order
+    }, seriesIndex) => {
+      const coordinates = entry.coordinates
+      const start = this.findPosition(coordinates, order, pointer)
+
+      for (const step of [1, -1]) {
+        for (let position = step > 0 ? start : start - 1; position >= 0 && position < order.length; position += step) {
+          const index = order[position]
+          const point = coordinates[index]
+          const primaryDistance = point[key] - pointer
+
+          if (primaryDistance * primaryDistance > minDistance) {
+            break
+          }
+
+          if (point.isNull) {
+            continue
+          }
+
+          const distanceX = point.valueX - pointerX
+          const distanceY = point.valueY - pointerY
+          const distance = distanceX * distanceX + distanceY * distanceY
+
+          if (
+            distance < minDistance
+            || (
+              distance === minDistance
+              && nearest
+              && seriesIndex === nearestSeries
+              && index < nearest.index
+            )
+          ) {
+            nearest = {
+              name: entry.name,
+              x: point.valueX,
+              y: point.valueY,
+              index
+            }
+            nearestSeries = seriesIndex
+            minDistance = distance
+          }
+        }
+      }
+    })
+
+    return nearest
+  }
+
+  /**
+   * Finds the first position in the sorted order whose coordinate is not less than the value.
+   *
+   * Находит первую позицию в отсортированном порядке, координата которой не меньше значения.
+   * @param coordinates series points / точки серии
+   * @param order sorted point indexes / отсортированные индексы точек
+   * @param value searched coordinate / искомая координата
+   * @returns position in the order / позиция в порядке
+   */
+  protected findPosition(
+    coordinates: readonly ChartCoordinateItem[],
+    order: readonly number[],
+    value: number
+  ): number {
+    const key = this.getPrimaryKey()
+    let start = 0
+    let end = order.length
+
+    while (start < end) {
+      const middle = (start + end) >> 1
+
+      if (coordinates[order[middle]][key] < value) {
+        start = middle + 1
+      } else {
+        end = middle
+      }
+    }
+
+    return start
+  }
+
+  /**
+   * Resolves a ChartFocusItem from a DOM element bearing `data-chart-focus`.
+   *
+   * Определяет ChartFocusItem из DOM-элемента с атрибутом `data-chart-focus`.
+   * @param element matched DOM element / найденный DOM-элемент
+   * @returns resolved focus item or undefined / найденный элемент фокуса или undefined
+   */
+  protected resolveFocusFromElement(element: HTMLElement | SVGElement): ChartFocusItem | undefined {
+    const seriesName = element.dataset.chartFocus ?? ''
+    const series = this.indicesByValue.value.get(seriesName)
+    const index = series?.indices.get(element.dataset.chartValue ?? '')
+
+    if (!series || index === undefined) {
+      return undefined
+    }
+
+    const point = series.entry.coordinates[index]
+
+    return {
+      name: seriesName,
+      x: point.valueX,
+      y: point.valueY,
+      index
+    }
+  }
+
+  /**
+   * Resolves the keyboard selection against current data, so it follows data and size changes.
+   *
+   * Разрешает выбор с клавиатуры по текущим данным, чтобы он следовал за изменениями данных и размера.
+   * @param selected selected series name and point index / имя выбранной серии и индекс точки
+   * @returns focus item or undefined if the point no longer exists / элемент фокуса или undefined, если точки больше нет
+   */
+  protected resolveFocusFromKeyboard({
+    name,
+    index
+  }: Pick<ChartFocusItem, 'name' | 'index'>): ChartFocusItem | undefined {
+    const point = this.series().list.value.find(series => series.name === name)?.coordinates[index]
+
+    if (!point || point.isNull) {
+      return undefined
+    }
+
+    return {
+      name,
+      x: point.valueX,
+      y: point.valueY,
+      index
     }
   }
 }

@@ -18,7 +18,7 @@
 
 ## BND — Boundaries, Resilience & Security-Sensitive Input
 
-- `TC-BND-001` (P1): Empty `data: []` activates `--empty` modifier, renders 2 placeholder `<rect>` elements, and uses gradient `url(#...)` fill on `emptyFade`.
+- `TC-BND-001` (P1): Empty `data: []` activates the `--empty` modifier and renders one placeholder `line.d1-chartSeriesLine__empty`.
 - `TC-BND-002` (P1): `paletteGradient` renders 2 `<linearGradient>` defs and applies computed `url(#...)` stroke on `.d1-chartSeriesLine__path`.
 
 ## RSP — Responsive Layout

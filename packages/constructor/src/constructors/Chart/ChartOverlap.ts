@@ -105,7 +105,9 @@ export class ChartOverlap extends DesignLifecycleAbstract {
     }
 
     const hideClass = `${this.naming.getSubClass('label')}--hide`
-    const gap = this.props.labelCollisionGap ?? 2
+    const requestedGap = Number(this.props.labelCollisionGap ?? 2)
+    // With a non-finite gap every comparison fails and almost all labels would be hidden.
+    const gap = Number.isFinite(requestedGap) ? requestedGap : 2
     const occupied: DOMRect[] = []
 
     const check = ({ label, rectangle, priority }: typeof labels[number]): void => {

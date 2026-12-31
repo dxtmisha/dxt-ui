@@ -12,7 +12,7 @@
 
 ## INT — Functional Behavior & Interaction States
 
-- `TC-INT-001` (P1): Toggle `showConnectors` ON (`2` polygons) and switch `labelVisibility` to `edge` (`2` labels).
+- `TC-INT-001` (P1): Toggle `showConnectors` ON (`2` `rect.d1-chartSeriesBar__connector` elements with a `polygon()` clip path) and switch `labelVisibility` to `edge` (`2` labels).
 - `TC-INT-002` (P2): Press `Reset` and confirm restoration.
 
 ## BND — Boundaries, Resilience & Security-Sensitive Input
