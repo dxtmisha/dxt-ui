@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFunction
 } from '@dxtmisha/functional'
@@ -157,7 +156,7 @@ export class CellDesign<
    * Инициализирует экспортируемые свойства для компонента ячейки.
    * @returns exposed object / экспортируемый объект
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('event').expose
     } as EXPOSE
@@ -187,16 +186,6 @@ export class CellDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for the cell component.
-   *
-   * Инициализирует стили для компонента ячейки.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

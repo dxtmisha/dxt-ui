@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -294,7 +293,7 @@ export class CalendarBoardDesign<
    * Инициализирует открытые свойства и методы.
    * @returns exposed API / экспортируемое API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getView: () => this.item.i('state').getView(),
       setView: (view: CalendarBoardView) => this.item.i('state').setView(view),
@@ -330,16 +329,6 @@ export class CalendarBoardDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for the component.
-   *
-   * Инициализирует стили для компонента.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

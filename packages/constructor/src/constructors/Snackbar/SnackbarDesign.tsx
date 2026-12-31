@@ -1,7 +1,6 @@
 import { h, mergeProps, toRaw, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isString
 } from '@dxtmisha/functional'
@@ -147,7 +146,7 @@ export class SnackbarDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed methods object / объект экспортируемых методов
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       isItem: () => this.item.i('data').isItem(),
       add: (item: SnackbarValue) => this.item.i('data').add(item),
@@ -173,16 +172,6 @@ export class SnackbarDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns custom styles object / объект пользовательских стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

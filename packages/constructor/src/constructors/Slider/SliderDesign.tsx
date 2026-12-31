@@ -319,7 +319,7 @@ export class SliderDesign<
    * Инициализация экспонируемых свойств.
    * @returns expose object / объект экспорта
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getValue: () => this.item.i('model').get(),
       setValue: (value: SliderValueType) => {
@@ -361,7 +361,7 @@ export class SliderDesign<
    * Доработка полученного списка стилей.
    * @returns custom styles / пользовательские стили
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 

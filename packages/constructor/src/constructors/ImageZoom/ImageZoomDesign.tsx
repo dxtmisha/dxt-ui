@@ -133,7 +133,7 @@ export class ImageZoomDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / открытые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getZoom: (): number => this.item.i('state').get(),
       isZoomed: (): boolean => this.item.i('state').isZoomed(),
@@ -173,7 +173,7 @@ export class ImageZoomDesign<
    * Доработка полученного списка стилей.
    * @returns list of styles / список стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 

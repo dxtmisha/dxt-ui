@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFunction
 } from '@dxtmisha/functional'
@@ -152,16 +151,6 @@ export class AlertDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties object / объект экспортируемых свойств
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * A method for rendering.
    *
    * Метод для рендеринга.
@@ -188,15 +177,5 @@ export class AlertDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns custom styles object / объект пользовательских стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

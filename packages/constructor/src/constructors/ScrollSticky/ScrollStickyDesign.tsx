@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -198,16 +197,6 @@ export class ScrollStickyDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / открытые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * A method for rendering.
    *
    * Метод для рендеринга.
@@ -225,15 +214,5 @@ export class ScrollStickyDesign<
         this.renderScroll()
       ]
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns custom styles object / объект пользовательских стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

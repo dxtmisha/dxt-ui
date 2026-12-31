@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode, type VNodeArrayChildren } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   getBind,
   isFilled,
@@ -267,16 +266,6 @@ export class TimelineDesign<
   }
 
   /**
-   * Initialization of exposed properties.
-   *
-   * Инициализация экспортируемых свойств.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * A method for rendering.
    *
    * Метод для рендеринга.
@@ -312,15 +301,5 @@ export class TimelineDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

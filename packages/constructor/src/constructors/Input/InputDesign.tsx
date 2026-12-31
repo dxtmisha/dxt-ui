@@ -71,7 +71,7 @@ export class InputDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / экспонируемые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('value').expose(),
       ...this.item.i('validation').expose(),

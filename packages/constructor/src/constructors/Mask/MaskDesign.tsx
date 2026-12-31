@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -179,7 +178,7 @@ export class MaskDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / экспонируемые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getValueBasic: () => this.item.i('control').basic.value,
       getValue: () => this.item.i('value').item.value,
@@ -210,16 +209,6 @@ export class MaskDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

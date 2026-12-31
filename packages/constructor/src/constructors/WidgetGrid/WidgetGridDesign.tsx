@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -69,7 +68,7 @@ export class WidgetGridDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / открытые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       move: (value: string, x: number, y?: number) => this.item.move(value, x, y),
       resize: (value: string, width: number, height: number) => this.item.resize(value, width, height)
@@ -95,16 +94,6 @@ export class WidgetGridDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

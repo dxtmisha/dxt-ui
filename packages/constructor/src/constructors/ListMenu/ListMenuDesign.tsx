@@ -1,7 +1,6 @@
 import { mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -115,7 +114,7 @@ export class ListMenuDesign<
    * Инициализация всех необходимых свойств для экспозиции.
    * @returns exposed properties / экспонируемые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('window').expose
     } as EXPOSE
@@ -139,15 +138,5 @@ export class ListMenuDesign<
         this.getRootBindings(false)
       )
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns initialized styles / инициализированные стили
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

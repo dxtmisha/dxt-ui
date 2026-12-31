@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -194,16 +193,6 @@ export class ChartFunnelSimpleDesign<
   }
 
   /**
-   * Initializes exposed properties.
-   *
-   * Инициализирует экспортируемые свойства.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Initializes class names for ChartFunnelSimple.
    *
    * Инициализирует имена классов для ChartFunnelSimple.
@@ -229,16 +218,6 @@ export class ChartFunnelSimpleDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for ChartFunnelSimple.
-   *
-   * Инициализирует стили для ChartFunnelSimple.
-   * @returns styles map / карта стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

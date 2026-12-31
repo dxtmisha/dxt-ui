@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode, type VNodeArrayChildren } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   getBind,
   isFilled
@@ -234,7 +233,7 @@ export class SwatchDesign<
    * Инициализация экспортируемых свойств и методов.
    * @returns exposed object / экспортируемый объект
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getValue: () => this.item.i('state').getValue(),
       select: (value: string | number) => this.item.i('state').select(value),
@@ -272,15 +271,5 @@ export class SwatchDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

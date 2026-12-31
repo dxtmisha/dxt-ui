@@ -227,7 +227,7 @@ export class ImageDesign<
    * Предоставляет текущий тип изображения и загруженные данные.
    * @returns public image API / публичный API изображения
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getType: (): ImageTypeItem => this.item.i('type').get(),
       getData: (): ImageEventItem => this.item.data
@@ -266,7 +266,7 @@ export class ImageDesign<
    * Доработка полученного списка стилей.
    * @returns image styles / стили изображения
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 }

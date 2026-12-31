@@ -2,7 +2,6 @@ import { EventClickInclude } from '../../classes/EventClickInclude'
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   getObjectNoUndefined
 } from '@dxtmisha/functional'
@@ -69,16 +68,6 @@ export class ButtonGroupDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / экспортируемые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -93,16 +82,6 @@ export class ButtonGroupDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns style dictionary / словарь стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

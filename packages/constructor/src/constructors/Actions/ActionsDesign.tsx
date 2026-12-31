@@ -2,7 +2,6 @@ import { EventClickInclude } from '../../classes/EventClickInclude'
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -68,16 +67,6 @@ export class ActionsDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for exposure.
-   *
-   * Инициализация всех необходимых свойств для экспозиции.
-   * @returns exposed properties / экспонируемые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -95,16 +84,6 @@ export class ActionsDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns initialized styles / инициализированные стили
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

@@ -2,7 +2,6 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -110,7 +109,7 @@ export class InputSearchDesign<
    * Инициализация всех необходимых свойств для экспорта.
    * @returns expose object / объект экспонируемых свойств
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('value').expose(),
       ...this.item.i('validation').expose(),
@@ -139,15 +138,5 @@ export class InputSearchDesign<
         }
       ) as Partial<ConstrBind<FieldPropsBasic>>
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

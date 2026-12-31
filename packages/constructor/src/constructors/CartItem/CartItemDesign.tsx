@@ -3,7 +3,6 @@ import {
   type ConstrClass,
   type ConstrClassObject,
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFilled,
   isFilledOrNumber,
@@ -518,7 +517,7 @@ export class CartItemDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / открытые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     const event = this.item.i('event')
 
     return {
@@ -558,16 +557,6 @@ export class CartItemDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

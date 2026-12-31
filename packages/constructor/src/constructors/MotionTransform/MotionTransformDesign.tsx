@@ -1,7 +1,6 @@
 import { h, mergeProps, shallowRef, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -239,7 +238,7 @@ export class MotionTransformDesign<
    * Инициализирует экспортируемые свойства для компонента трансформации.
    * @returns exposed object / экспортируемый объект
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getOpen: () => this.item.i('state').open.value,
       isShow: () => this.item.i('state').isShow(),
@@ -274,15 +273,5 @@ export class MotionTransformDesign<
         { disabled: !this.item.i('state').teleport.value }
       )
     )
-  }
-
-  /**
-   * Initializes styles for the transform component.
-   *
-   * Инициализирует стили для компонента трансформации.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

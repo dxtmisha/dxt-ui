@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -68,7 +67,7 @@ export class CarouselItemDesign<
    * Инициализация всех экспортируемых свойств.
    * @returns expose object / объект экспортируемых свойств
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       isSelected: () => this.item.i('data').isSelected(),
       getSlide: () => this.item.i('data').slide,
@@ -92,16 +91,6 @@ export class CarouselItemDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Returns dynamic inline styles for the component.
-   *
-   * Возвращает динамические inline-стили для компонента.
-   * @returns dynamic inline styles / динамические inline-стили
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

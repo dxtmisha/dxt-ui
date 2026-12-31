@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -140,7 +139,7 @@ export class CropAreaDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / экспортируемые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       get: () => this.item.i('position').get(),
       set: (coordinator: CropAreaCoordinator) => this.item.i('position').set(coordinator),
@@ -167,16 +166,6 @@ export class CropAreaDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

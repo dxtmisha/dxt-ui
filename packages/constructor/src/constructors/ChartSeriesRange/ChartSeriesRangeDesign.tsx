@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -158,16 +157,6 @@ export class ChartSeriesRangeDesign<
   }
 
   /**
-   * Initializes exposed properties.
-   *
-   * Инициализирует экспортируемые свойства.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Initializes class names for ChartSeriesRange.
    *
    * Инициализирует имена классов для ChartSeriesRange.
@@ -185,16 +174,6 @@ export class ChartSeriesRangeDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for ChartSeriesRange.
-   *
-   * Инициализирует стили для ChartSeriesRange.
-   * @returns styles map / карта стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

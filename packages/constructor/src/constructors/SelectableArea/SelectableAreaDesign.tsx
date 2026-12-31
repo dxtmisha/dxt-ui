@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -108,7 +107,7 @@ export class SelectableAreaDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / экспортируемые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       reset: () => this.item.i('item').reset(),
       setSelected: this.item.setSelected
@@ -136,15 +135,5 @@ export class SelectableAreaDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -173,16 +172,6 @@ export class ChartBarSimpleDesign<
   }
 
   /**
-   * Initializes exposed properties.
-   *
-   * Инициализирует экспортируемые свойства.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Initializes class names for ChartBarSimple.
    *
    * Инициализирует имена классов для ChartBarSimple.
@@ -204,16 +193,6 @@ export class ChartBarSimpleDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for ChartBarSimple.
-   *
-   * Инициализирует стили для ChartBarSimple.
-   * @returns styles map / карта стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

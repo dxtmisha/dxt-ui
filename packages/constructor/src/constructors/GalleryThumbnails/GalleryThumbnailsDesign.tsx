@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -114,7 +113,7 @@ export class GalleryThumbnailsDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / открытые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getSelected: (): number => this.item.i('selected').get(),
       setSelected: (selected: number): void => this.item.i('selected').set(selected)
@@ -137,16 +136,6 @@ export class GalleryThumbnailsDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

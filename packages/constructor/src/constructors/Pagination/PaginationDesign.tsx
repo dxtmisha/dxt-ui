@@ -2,7 +2,6 @@ import { cloneVNode, h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -505,16 +504,6 @@ export class PaginationDesign<
   }
 
   /**
-   * Initializes exposed APIs and properties for external reference.
-   *
-   * Инициализирует публичные API и свойства для внешних ссылок.
-   * @returns object containing exposed properties / объект, содержащий экспонируемые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Computes dynamic CSS class configuration mapping based on component configuration and styling modifiers.
    *
    * Вычисляет карту конфигурации динамических CSS-классов на основе настроек компонента и модификаторов стилей.
@@ -537,16 +526,6 @@ export class PaginationDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes and calculates inline dynamic CSS style properties mapping.
-   *
-   * Инициализирует и рассчитывает карту инлайновых динамических свойств CSS-стилей.
-   * @returns calculated dynamic CSS styles mapping / рассчитанная карта динамических стилей CSS
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

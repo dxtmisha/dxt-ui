@@ -1,7 +1,6 @@
 import { mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -73,7 +72,7 @@ export class MenuCountryDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / экспонируемые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('menu').expose
     } as EXPOSE
@@ -93,16 +92,6 @@ export class MenuCountryDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns object of constructor styles / объект стилей конструктора
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

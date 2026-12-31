@@ -24,7 +24,7 @@ Hàm dựng kết xuất Vue trừu tượng kết hợp đặt tên, ref phần
 
 ## Hành vi và vòng đời
 
-Tham số kiểu: `E` là phần tử gốc; `COMP` là bộ đăng ký; `EMITS` là sự kiện; `EXPOSE` là dữ liệu công khai; `SLOTS` là slot; `CLASSES` là bản đồ lớp CSS; `P` là thuộc tính. Triển khai `initExpose`, `initClasses`, `initStyles` và `initRender`. Hàm dựng khởi tạo trạng thái ngay; gọi `render()` một lần trong `setup()` để lấy hàm kết xuất. `getAttrs()` loại `class` và `style`. Mục lớp CSS từ tùy chọn ghi đè mục logic cùng tên, trừ `main` được chuẩn hóa từ cả ba nguồn. `expose()` luôn thêm ref gốc dưới tên `elementHtml`.
+Tham số kiểu: `E` là phần tử gốc; `COMP` là bộ đăng ký; `EMITS` là sự kiện; `EXPOSE` là dữ liệu công khai; `SLOTS` là slot; `CLASSES` là bản đồ lớp CSS; `P` là thuộc tính. Triển khai `initClasses` và `initRender`. Ghi đè `initExpose` và `initStyles` khi thành phần có API hoặc kiểu riêng. Hàm dựng khởi tạo trạng thái ngay; gọi `render()` một lần trong `setup()` để lấy hàm kết xuất. `getAttrs()` loại `class` và `style`. Mục lớp CSS từ tùy chọn ghi đè mục logic cùng tên, trừ `main` được chuẩn hóa từ cả ba nguồn. `expose()` luôn thêm ref gốc dưới tên `elementHtml`.
 
 ## Cách dùng
 
@@ -36,9 +36,7 @@ class ExampleDesign extends DesignConstructorAbstract<
   HTMLElement, {}, {}, {}, {}, { main: string }, {}
 > {
   constructor() { super('d1.example', {}) }
-  protected initExpose(): {} { return {} }
   protected initClasses(): { main: string } { return { main: 'd1-example' } }
-  protected initStyles(): {} { return {} }
   protected initRender(): VNode {
     return h('div', {
       ...this.getAttrs(),
@@ -128,12 +126,12 @@ mergeProps(this.getAttrs(), this.getRootBindings(false))
 
 `initExpose(): EXPOSE`
 
-Triển khai trong lớp con để trả dữ liệu công khai.
+Ghi đè phương thức để công khai thuộc tính và phương thức của thành phần. TypeScript cho phép dùng giá trị mặc định ngay cả khi kiểu có thành viên bắt buộc.
 
-**Trả về:** `EXPOSE` — Giá trị hoặc đối tượng được yêu cầu theo chữ ký.
+**Trả về:** `EXPOSE` — Mặc định là đối tượng rỗng.
 
 ```typescript
-protected initExpose(): {} { return {} }
+protected override initExpose(): { focus: () => void } { return { focus: () => this.element.value?.focus() } }
 ```
 
 #### `initClasses`
@@ -152,12 +150,12 @@ protected initClasses(): { main: string } { return { main: 'd1-example' } }
 
 `initStyles(): ConstrStyles`
 
-Triển khai trong lớp con để trả kiểu trước khi áp dụng tùy chọn và thuộc tính ngoài.
+Ghi đè phương thức để thêm kiểu cục bộ trước khi áp dụng tùy chọn và thuộc tính bên ngoài.
 
-**Trả về:** `ConstrStyles` — Giá trị hoặc đối tượng được yêu cầu theo chữ ký.
+**Trả về:** `ConstrStyles` — Mặc định là đối tượng rỗng.
 
 ```typescript
-protected initStyles(): {} { return {} }
+protected override initStyles(): { color: string } { return { color: 'inherit' } }
 ```
 
 #### `initRender`

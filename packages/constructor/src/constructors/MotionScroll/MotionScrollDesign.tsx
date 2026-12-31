@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isDomRuntime,
   isObjectNotArray
@@ -119,7 +118,7 @@ export class MotionScrollDesign<
    * Инициализирует открытые свойства и методы.
    * @returns exposed API / экспортируемое API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getPage: () => this.item.i('state').getPage(),
       setPage: (page: number) => this.item.i('state').setPage(page),
@@ -148,16 +147,6 @@ export class MotionScrollDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for the component.
-   *
-   * Инициализирует стили для компонента.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

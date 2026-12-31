@@ -2,7 +2,6 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFunction
 } from '@dxtmisha/functional'
@@ -169,7 +168,7 @@ export class InputTimeDesign<
    * Инициализирует открытые свойства и методы Window, FieldValue и валидации.
    * @returns exposed API / экспортируемое API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('window').expose,
       ...this.item.i('value').expose(),
@@ -194,16 +193,6 @@ export class InputTimeDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for the component.
-   *
-   * Инициализирует стили для компонента.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

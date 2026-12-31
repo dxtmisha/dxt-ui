@@ -2,7 +2,6 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   getObjectNoUndefined,
   isFilledOrNumber,
@@ -414,7 +413,7 @@ export class SliderFieldDesign<
    * Инициализация экспонируемых свойств.
    * @returns exposed properties object / объект экспонируемых свойств
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('value').expose(),
       ...this.item.i('validation').expose(),
@@ -447,15 +446,5 @@ export class SliderFieldDesign<
         ...this.item.callInstance('fieldMessage', item => item.render(), [])
       ]
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles map / карта стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

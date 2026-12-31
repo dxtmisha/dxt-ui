@@ -24,7 +24,7 @@ Abstract Vue rendering constructor combining naming, a root element ref, optiona
 
 ## Behavior and lifecycle
 
-Generic parameters: `E` is the root element; `COMP` the component registry; `EMITS` events; `EXPOSE` exposed data; `SLOTS` slots; `CLASSES` class map; `P` props. Implement `initExpose`, `initClasses`, `initStyles` and `initRender`. The constructor initializes state directly; call `render()` once during `setup()` to obtain the render function. `getAttrs()` excludes `class` and `style`. Non-root class entries from options replace matching logic entries; `main` is normalized from all three sources. `expose()` always adds the root ref as `elementHtml`.
+Generic parameters: `E` is the root element; `COMP` the component registry; `EMITS` events; `EXPOSE` exposed data; `SLOTS` slots; `CLASSES` class map; `P` props. Implement `initClasses` and `initRender`. Override `initExpose` and `initStyles` when the component provides its own API or styles. The constructor initializes state directly; call `render()` once during `setup()` to obtain the render function. `getAttrs()` excludes `class` and `style`. Non-root class entries from options replace matching logic entries; `main` is normalized from all three sources. `expose()` always adds the root ref as `elementHtml`.
 
 ## Usage
 
@@ -36,9 +36,7 @@ class ExampleDesign extends DesignConstructorAbstract<
   HTMLElement, {}, {}, {}, {}, { main: string }, {}
 > {
   constructor() { super('d1.example', {}) }
-  protected initExpose(): {} { return {} }
   protected initClasses(): { main: string } { return { main: 'd1-example' } }
-  protected initStyles(): {} { return {} }
   protected initRender(): VNode {
     return h('div', {
       ...this.getAttrs(),
@@ -128,12 +126,12 @@ mergeProps(this.getAttrs(), this.getRootBindings(false))
 
 `initExpose(): EXPOSE`
 
-Implement in a subclass to return the externally exposed data.
+Override this method for component-specific properties and methods. TypeScript allows the default even when the contract requires members.
 
-**Returns:** `EXPOSE` — The requested value or object as declared in the signature.
+**Returns:** `EXPOSE` — An empty object by default.
 
 ```typescript
-protected initExpose(): {} { return {} }
+protected override initExpose(): { focus: () => void } { return { focus: () => this.element.value?.focus() } }
 ```
 
 #### `initClasses`
@@ -152,12 +150,12 @@ protected initClasses(): { main: string } { return { main: 'd1-example' } }
 
 `initStyles(): ConstrStyles`
 
-Implement in a subclass to return styles before options and attrs are applied.
+Override this method to add local styles before options and external attributes.
 
-**Returns:** `ConstrStyles` — The requested value or object as declared in the signature.
+**Returns:** `ConstrStyles` — An empty object by default.
 
 ```typescript
-protected initStyles(): {} { return {} }
+protected override initStyles(): { color: string } { return { color: 'inherit' } }
 ```
 
 #### `initRender`

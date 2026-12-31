@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   forOwn,
   type ListDataFullItem
@@ -209,18 +208,8 @@ export abstract class TabsNavigationDesignAbstract<
    * Инициализирует методы API, экспортируемые в родительский шаблон или контекст.
    * @returns object containing exposed API maps / объект, содержащий карты экспортируемого API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return this.item.expose as EXPOSE
-  }
-
-  /**
-   * Generates and returns custom inline CSS styles map.
-   *
-   * Генерирует и возвращает карту пользовательских встроенных стилей CSS.
-   * @returns object containing inline CSS rules / объект, содержащий встроенные правила CSS
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

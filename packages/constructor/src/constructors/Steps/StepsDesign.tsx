@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode, type VNodeArrayChildren } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   getBind,
   isFilled,
@@ -241,7 +240,7 @@ export class StepsDesign<
    * Инициализация экспортируемых свойств и методов.
    * @returns exposed object / экспортируемый объект
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getCurrent: () => this.item.i('state').getCurrent(),
       setCurrent: (index: number) => this.item.i('state').setCurrent(index),
@@ -277,15 +276,5 @@ export class StepsDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

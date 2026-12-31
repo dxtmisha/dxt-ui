@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -364,7 +363,7 @@ export class ChartRadarSimpleDesign<
    * Инициализирует экспортируемые свойства.
    * @returns exposed object / экспортируемый объект
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return this.item.expose as EXPOSE
   }
 
@@ -398,16 +397,6 @@ export class ChartRadarSimpleDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for ChartRadarSimple.
-   *
-   * Инициализирует стили для ChartRadarSimple.
-   * @returns styles map / карта стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

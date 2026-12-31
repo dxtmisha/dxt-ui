@@ -2,7 +2,6 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrItem,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -111,15 +110,5 @@ export abstract class InputDesignAbstract<
         }
       ) as Partial<ConstrBind<FieldPropsBasic>>
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

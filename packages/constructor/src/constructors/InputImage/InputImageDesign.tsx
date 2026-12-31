@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -121,7 +120,7 @@ export class InputImageDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns object of exported properties / объект экспортируемых свойств
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('value').expose(),
       ...this.item.i('validation').expose(),
@@ -162,15 +161,5 @@ export class InputImageDesign<
         ...this.item.i('message').render()
       ]
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

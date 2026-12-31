@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   getObjectNoUndefined
 } from '@dxtmisha/functional'
@@ -129,16 +128,6 @@ export class ChipGroupDesign<
   }
 
   /**
-   * Initializes the component's exposed properties.
-   *
-   * Инициализирует экспортируемые свойства компонента.
-   * @returns exposed properties / экспортируемые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * A method for rendering the root container with chip items and default slot children.
    *
    * Метод для рендеринга корневого контейнера с элементами чипов и содержимым слота по умолчанию.
@@ -157,15 +146,5 @@ export class ChipGroupDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns style dictionary / словарь стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

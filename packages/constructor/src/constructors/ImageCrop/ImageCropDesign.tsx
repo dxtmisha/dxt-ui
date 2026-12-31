@@ -65,16 +65,6 @@ export class ImageCropDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns object of exported properties / объект экспортируемых свойств
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
@@ -100,7 +90,7 @@ export class ImageCropDesign<
    * Доработка полученного списка стилей.
    * @returns list of styles / список стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 

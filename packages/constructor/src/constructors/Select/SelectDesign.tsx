@@ -3,9 +3,8 @@ import {
   type ConstrBind,
   type ConstrEmit,
   type ConstrOptions,
-  type ConstrStyles,
-  type DesignComp,
   DesignConstructorAbstract,
+  type DesignComp,
   type DesignName
 } from '@dxtmisha/functional'
 
@@ -269,7 +268,7 @@ export class SelectDesign<
    * Инициализирует экспонируемые методы и реактивные свойства компонента.
    * @returns exposed API object / объект экспонируемого API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('menu').expose,
       ...this.item.i('value').expose(),
@@ -292,16 +291,6 @@ export class SelectDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes dynamic inline styles for the component.
-   *
-   * Инициализирует динамические встроенные стили компонента.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

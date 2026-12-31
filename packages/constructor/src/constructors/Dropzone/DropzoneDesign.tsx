@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -109,7 +108,7 @@ export class DropzoneDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns expose object / объект экспонирования
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       open: () => this.item.i('input').open(),
       clear: this.item.clear
@@ -139,15 +138,5 @@ export class DropzoneDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

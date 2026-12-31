@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -116,7 +115,7 @@ export class InputCodeItemDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed API object / объект экспортируемого API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return this.item.expose as EXPOSE
   }
 
@@ -140,15 +139,5 @@ export class InputCodeItemDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns custom styles map / карта пользовательских стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

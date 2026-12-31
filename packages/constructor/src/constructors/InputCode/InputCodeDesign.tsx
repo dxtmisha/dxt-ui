@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFilled
 } from '@dxtmisha/functional'
@@ -160,7 +159,7 @@ export class InputCodeDesign<
    * Инициализирует методы и свойства компонента, доступные извне.
    * @returns object with exposed methods / объект с открытыми методами
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return this.item.expose as EXPOSE
   }
 
@@ -195,15 +194,5 @@ export class InputCodeDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Resolves and modifies inline styles for the component.
-   *
-   * Получает и дорабатывает список стилей для компонента.
-   * @returns map of inline styles / карта встроенных стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

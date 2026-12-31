@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFunction
 } from '@dxtmisha/functional'
@@ -185,7 +184,7 @@ export abstract class ModalDesignAbstract<
    * Инициализация всех необходимых свойств для работы.
    * @returns expose object / объект экспортируемых свойств
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('window').expose
     } as EXPOSE
@@ -219,15 +218,5 @@ export abstract class ModalDesignAbstract<
         this.getRootBindings(false)
       )
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

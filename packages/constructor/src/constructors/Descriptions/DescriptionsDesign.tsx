@@ -278,16 +278,6 @@ export class DescriptionsDesign<
   }
 
   /**
-   * Initialization of exposed properties.
-   *
-   * Инициализация экспортируемых свойств.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * A method for rendering.
    *
    * Метод для рендеринга.
@@ -318,7 +308,7 @@ export class DescriptionsDesign<
    * Доработка полученного списка стилей.
    * @returns styles object / объект стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 }

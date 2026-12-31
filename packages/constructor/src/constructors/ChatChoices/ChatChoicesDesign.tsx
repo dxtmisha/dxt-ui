@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFilled
 } from '@dxtmisha/functional'
@@ -332,7 +331,7 @@ export class ChatChoicesDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / открытые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getSelected: () => this.item.i('selection').getSelected(),
       reset: () => this.item.i('selection').reset(),
@@ -364,16 +363,6 @@ export class ChatChoicesDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

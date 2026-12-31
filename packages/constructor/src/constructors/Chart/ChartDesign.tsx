@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -406,7 +405,7 @@ export class ChartDesign<
    * Инициализирует экспортируемые методы API.
    * @returns exposed API object / объект экспортируемого API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return this.item.expose as EXPOSE
   }
 
@@ -433,16 +432,6 @@ export class ChartDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for Chart.
-   *
-   * Инициализирует стили для Chart.
-   * @returns styles map / карта стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

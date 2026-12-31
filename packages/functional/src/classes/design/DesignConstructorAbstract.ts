@@ -200,12 +200,14 @@ export abstract class DesignConstructorAbstract<
   protected abstract initClasses(): Partial<CLASSES>
 
   /**
-   * Implement in a subclass to return the externally exposed data.
+   * Override to expose component-specific properties and methods. The root reference is added by expose().
    *
-   * Реализуйте в подклассе для получения внешнего API.
-   * @returns The requested value or object as declared in the signature. / Запрошенное значение либо объект согласно сигнатуре.
+   * Переопределите для публикации свойств и методов компонента. Ссылку на корень добавляет expose().
+   * @returns empty component API by default / по умолчанию пустой API компонента
    */
-  protected abstract initExpose(): EXPOSE
+  protected initExpose(): EXPOSE {
+    return {} as EXPOSE
+  }
 
   /**
    * Implement the VNode tree. The result may be one node, an array, or `undefined`.
@@ -243,12 +245,14 @@ export abstract class DesignConstructorAbstract<
   }
 
   /**
-   * Implement in a subclass to return styles before options and attrs are applied.
+   * Override to supply local styles before options and external attributes are applied.
    *
-   * Реализуйте в подклассе для получения стилей до применения опций и атрибутов.
-   * @returns The requested value or object as declared in the signature. / Запрошенное значение либо объект согласно сигнатуре.
+   * Переопределите для задания локальных стилей до применения опций и внешних атрибутов.
+   * @returns empty local styles by default / по умолчанию пустые локальные стили
    */
-  protected abstract initStyles(): ConstrStyles
+  protected initStyles(): ConstrStyles {
+    return {}
+  }
 
   /**
    * Updating data about classes by merging constructor, options, and attribute classes.

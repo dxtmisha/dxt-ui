@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   forOwn,
   isFunction
@@ -147,7 +146,7 @@ export class MotionAxisDesign<
    * Инициализация всех необходимых свойств для работы с ленивым делегированием навигации.
    * @returns exposed API map / экспортируемая карта API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       next: () => this.item.i('go').next(),
       back: () => this.item.i('go').back(),
@@ -177,15 +176,5 @@ export class MotionAxisDesign<
       ),
       this.renderSlides()
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns calculated inline styles / рассчитанные инлайн-стили
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

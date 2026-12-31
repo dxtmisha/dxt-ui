@@ -2,7 +2,6 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFilled,
   toArray
@@ -480,16 +479,6 @@ export class TableDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Main render function for the table component.
    *
    * Основная функция рендеринга для компонента таблицы.
@@ -497,15 +486,5 @@ export class TableDesign<
    */
   protected initRender(): VNode {
     return this.renderScrollSticky() || this.renderMain()
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

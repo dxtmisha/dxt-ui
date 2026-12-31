@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   forOwn,
   isFunction
@@ -130,7 +129,7 @@ export class MotionFadeDesign<
    * Инициализирует экспортируемые свойства и методы.
    * @returns exposed object / экспортируемый объект
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       back: this.item.back,
       next: this.item.next,
@@ -153,15 +152,5 @@ export class MotionFadeDesign<
       ),
       this.renderSlides()
     )
-  }
-
-  /**
-   * Initializes styles for the component.
-   *
-   * Инициализирует стили для компонента.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

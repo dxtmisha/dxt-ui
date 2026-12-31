@@ -1,7 +1,6 @@
 import { type ComponentPublicInstance, h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isDomRuntime
 } from '@dxtmisha/functional'
@@ -268,7 +267,7 @@ export class ClockDialDesign<
    * Инициализация экспонируемых свойств.
    * @returns expose object / объект экспорта
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getValue: () => this.item.i('model').get(),
       setValue: (value?: number) => this.item.i('model').set(value),
@@ -303,16 +302,6 @@ export class ClockDialDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns custom styles / пользовательские стили
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

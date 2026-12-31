@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFunction
 } from '@dxtmisha/functional'
@@ -149,7 +148,7 @@ export class TooltipDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed API object / объект экспортируемого API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       toggle: (open: boolean, flash?: boolean) => this.item.i('open').toggle(open, flash)
     } as EXPOSE
@@ -171,16 +170,6 @@ export class TooltipDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

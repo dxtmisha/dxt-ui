@@ -1,7 +1,6 @@
 import { h, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   forOwn,
   hasKey,
@@ -146,7 +145,7 @@ export class TabsDesign<
    * Инициализирует экспортируемые свойства и методы API.
    * @returns object containing exposed API methods / объект, содержащий экспортируемые методы API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return this.item.expose as EXPOSE
   }
 
@@ -161,15 +160,5 @@ export class TabsDesign<
       ...this.item.callInstance('tabsNavigation', item => item.render(), []),
       ...this.item.i('motionAxis').render(this.renderSlides())
     ]
-  }
-
-  /**
-   * Generates and returns custom inline CSS styles map.
-   *
-   * Генерирует и возвращает карту пользовательских встроенных стилей CSS.
-   * @returns object containing inline CSS rules / объект, содержащий встроенные правила CSS
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

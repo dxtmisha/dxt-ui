@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -92,7 +91,7 @@ export class MotionFlipDesign<
    * Публичные методы компонента.
    * @returns object containing exposed methods / объект, содержащий публичные методы
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       stop: this.item.stop,
       update: this.item.update
@@ -115,15 +114,5 @@ export class MotionFlipDesign<
       ),
       this.initSlot('default')
     )
-  }
-
-  /**
-   * Style list preparation.
-   *
-   * Подготовка списка стилей.
-   * @returns object containing component inline styles / объект, содержащий встроенные стили компонента
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

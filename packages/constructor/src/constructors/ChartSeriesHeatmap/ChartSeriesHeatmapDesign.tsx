@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -156,16 +155,6 @@ export class ChartSeriesHeatmapDesign<
   }
 
   /**
-   * Initializes exposed properties.
-   *
-   * Инициализирует экспортируемые свойства.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Initializes class names for ChartSeriesHeatmap.
    *
    * Инициализирует имена классов для ChartSeriesHeatmap.
@@ -183,16 +172,6 @@ export class ChartSeriesHeatmapDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for ChartSeriesHeatmap.
-   *
-   * Инициализирует стили для ChartSeriesHeatmap.
-   * @returns styles map / карта стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

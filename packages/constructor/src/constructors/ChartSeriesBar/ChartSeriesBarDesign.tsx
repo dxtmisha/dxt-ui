@@ -255,16 +255,6 @@ export class ChartSeriesBarDesign<
   }
 
   /**
-   * Initializes exposed properties.
-   *
-   * Инициализирует экспортируемые свойства.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Initializes class names for ChartSeriesBar.
    *
    * Инициализирует имена классов для ChartSeriesBar.
@@ -296,7 +286,7 @@ export class ChartSeriesBarDesign<
    * Инициализирует стили для ChartSeriesBar.
    * @returns styles map / карта стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 

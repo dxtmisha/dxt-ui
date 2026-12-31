@@ -58,7 +58,7 @@ export class InputSocialDesign<
    * Инициализирует все необходимые свойства для экспонируемого интерфейса компонента.
    * @returns exposed properties / экспонируемые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('value').expose(),
       ...this.item.i('validation').expose(),

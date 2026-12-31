@@ -3,9 +3,8 @@ import {
   type ConstrBind,
   type ConstrEmit,
   type ConstrOptions,
-  type ConstrStyles,
-  type DesignComp,
   DesignConstructorAbstract,
+  type DesignComp,
   type DesignName,
   isNumber,
   isString
@@ -169,7 +168,7 @@ export class InputPlaceDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / открытые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return this.item.expose as EXPOSE
   }
 
@@ -189,16 +188,6 @@ export class InputPlaceDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

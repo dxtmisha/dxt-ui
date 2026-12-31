@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -94,7 +93,7 @@ export class RippleDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / открытые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       add: coordinator => this.item.i('item').add(coordinator),
       addCenter: () => this.item.i('item').addCenter()
@@ -116,15 +115,5 @@ export class RippleDesign<
       onPointerdown: this.item.onPointerdown,
       ...AriaStaticInclude.hidden()
     }))
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

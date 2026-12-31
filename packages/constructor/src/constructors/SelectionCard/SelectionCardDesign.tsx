@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode, type VNodeArrayChildren } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFilledOrNumber,
   isObjectNotArray
@@ -305,7 +304,7 @@ export class SelectionCardDesign<
    * Инициализация экспортируемых свойств и методов.
    * @returns exposed object / экспортируемый объект
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       isSelected: () => this.item.i('state').isSelected(),
       toggle: () => this.item.i('state').toggle(),
@@ -335,15 +334,5 @@ export class SelectionCardDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

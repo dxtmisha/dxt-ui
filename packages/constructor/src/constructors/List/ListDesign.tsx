@@ -2,7 +2,6 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   hasKey,
   isObject,
@@ -81,7 +80,7 @@ export class ListDesign<
    * Инициализация всех необходимых свойств для экспозиции.
    * @returns exposed properties / экспонируемые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       isSelected: () => this.item.i('data').isSelected.value,
       getSelectedList: () => this.item.i('data').selectedList.value,
@@ -113,16 +112,6 @@ export class ListDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns initialized styles / инициализированные стили
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

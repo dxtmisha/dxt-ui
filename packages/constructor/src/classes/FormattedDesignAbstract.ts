@@ -4,7 +4,6 @@ import {
   type ConstrComponent,
   type ConstrItem,
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   type DesignLogicAbstract
 } from '@dxtmisha/functional'
@@ -49,16 +48,6 @@ export abstract class FormattedDesignAbstract<
   }
 
   /**
-   * Leaves the root ref to the design constructor.
-   *
-   * Передаёт публикацию ссылки на корень конструктору дизайна.
-   * @returns empty component API / пустой API компонента
-   */
-  protected initExpose(): Expose {
-    return {} as Expose
-  }
-
-  /**
    * Renders the current value and forwards attributes to the span.
    *
    * Выводит текущее значение и передаёт атрибуты в span.
@@ -70,15 +59,5 @@ export abstract class FormattedDesignAbstract<
       mergeProps(this.getAttrs(), this.getRootBindings()),
       this.item.item
     )
-  }
-
-  /**
-   * Uses only the styles supplied by the design and external attributes.
-   *
-   * Использует только стили дизайна и внешних атрибутов.
-   * @returns empty local styles / пустые локальные стили
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

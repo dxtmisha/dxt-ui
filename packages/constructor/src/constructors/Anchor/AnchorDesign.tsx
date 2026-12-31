@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 import { getClassTagAStatic } from '../../functions/getClassTagAStatic'
@@ -182,7 +181,7 @@ export class AnchorDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed API object / объект экспортируемого API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       go: () => this.item.i('to').go()
     } as EXPOSE
@@ -208,15 +207,5 @@ export class AnchorDesign<
     }
 
     return undefined
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

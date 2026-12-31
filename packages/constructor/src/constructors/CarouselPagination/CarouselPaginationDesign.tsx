@@ -145,7 +145,7 @@ export class CarouselPaginationDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / экспортируемые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getSelected: () => this.item.i('selected').get(),
       getCount: () => this.item.i('selected').total.value,
@@ -181,7 +181,7 @@ export class CarouselPaginationDesign<
    * Доработка полученного списка стилей.
    * @returns style dictionary / словарь стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 

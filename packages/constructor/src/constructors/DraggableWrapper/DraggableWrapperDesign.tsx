@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -87,7 +86,7 @@ export class DraggableWrapperDesign<
    * Инициализирует свойства, доступные извне компонента.
    * @returns exposed properties / свойства, доступные извне
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       toNewPosition: (values, parameters) => this.item.toNewPosition(values, parameters)
     } as EXPOSE
@@ -109,16 +108,6 @@ export class DraggableWrapperDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns style properties map / карта свойств стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

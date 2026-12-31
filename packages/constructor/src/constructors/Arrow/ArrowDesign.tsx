@@ -168,7 +168,7 @@ export class ArrowDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns expose object / объект expose
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       update: () => this.item.i('position').update()
     } as EXPOSE
@@ -200,7 +200,7 @@ export class ArrowDesign<
    * Доработка полученного списка стилей.
    * @returns styles object / объект стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 

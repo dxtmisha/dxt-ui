@@ -67,7 +67,7 @@ export class InputFileDesign<
    *
    * Инициализация всех необходимых свойств для работы.
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       // TODO: list of properties for export
       // TODO: список свойств для экспорта
@@ -94,7 +94,7 @@ export class InputFileDesign<
    *
    * Доработка полученного списка стилей.
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return {
       // TODO: list of user styles
       // TODO: список пользовательских стилей

@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -80,16 +79,6 @@ export class TableItemDesign<
   }
 
   /**
-   * Initializes exposed interface for the table item component.
-   *
-   * Инициализирует экспортируемые свойства для компонента ячейки таблицы.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Initializes classes for elements in the table item component.
    *
    * Инициализирует классы для элементов компонента ячейки таблицы.
@@ -105,16 +94,6 @@ export class TableItemDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Initializes styles for the table item component.
-   *
-   * Инициализирует стили для компонента ячейки таблицы.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

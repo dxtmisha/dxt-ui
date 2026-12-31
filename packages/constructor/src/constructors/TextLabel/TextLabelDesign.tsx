@@ -1,7 +1,6 @@
 import { mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -88,16 +87,6 @@ export class TextLabelDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties object / объект экспортируемых свойств
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * A method for rendering the label element.
    *
    * Метод для рендеринга элемента метки.
@@ -115,15 +104,5 @@ export class TextLabelDesign<
       ),
       []
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns custom styles object / объект пользовательских стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

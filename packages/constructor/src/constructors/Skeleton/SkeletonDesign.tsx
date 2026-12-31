@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -90,7 +89,7 @@ export class SkeletonDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns expose object / объект expose
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       isActive: this.item.isActive
     } as EXPOSE
@@ -112,15 +111,5 @@ export class SkeletonDesign<
       ),
       this.initSlot('default', undefined, this.item.classesSkeleton)
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

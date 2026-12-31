@@ -70,7 +70,7 @@ export class ConstructorsDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / открытые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       // TODO: list of properties for export
       // TODO: список свойств для экспорта
@@ -99,7 +99,7 @@ export class ConstructorsDesign<
    * Доработка полученного списка стилей.
    * @returns list of styles / список стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return {
       ...this.item.styles
     }

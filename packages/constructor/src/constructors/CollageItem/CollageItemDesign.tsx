@@ -152,7 +152,7 @@ export class CollageItemDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties object / объект экспортируемых свойств
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('event').expose,
       ...this.item.i('dimensions').expose
@@ -217,7 +217,7 @@ export class CollageItemDesign<
    * Доработка полученного списка стилей.
    * @returns custom styles object / объект пользовательских стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 }

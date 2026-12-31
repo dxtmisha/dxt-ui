@@ -125,16 +125,6 @@ export class ChartTooltipDesign<
   }
 
   /**
-   * Initializes exposed properties.
-   *
-   * Инициализирует экспортируемые свойства.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Initializes class names for ChartTooltip.
    *
    * Инициализирует имена классов для ChartTooltip.
@@ -160,7 +150,7 @@ export class ChartTooltipDesign<
    * Инициализирует стили для ChartTooltip.
    * @returns styles map / карта стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 

@@ -24,7 +24,7 @@ import {Meta} from '@storybook/addon-docs/blocks'
 
 ## Поведение и жизненный цикл
 
-Параметры типов: `E` — корневой элемент; `COMP` — реестр компонентов; `EMITS` — события; `EXPOSE` — экспортируемые данные; `SLOTS` — слоты; `CLASSES` — карта классов; `P` — свойства. Реализуйте `initExpose`, `initClasses`, `initStyles` и `initRender`. Конструктор сразу инициализирует состояние; вызовите `render()` один раз в `setup()`, чтобы получить функцию рендеринга. `getAttrs()` исключает `class` и `style`. Записи классов опций, кроме `main`, заменяют одноимённые записи логики; `main` нормализуется из всех трёх источников. `expose()` всегда добавляет ссылку на корень как `elementHtml`.
+Параметры типов: `E` — корневой элемент; `COMP` — реестр компонентов; `EMITS` — события; `EXPOSE` — экспортируемые данные; `SLOTS` — слоты; `CLASSES` — карта классов; `P` — свойства. Реализуйте `initClasses` и `initRender`. Переопределите `initExpose` и `initStyles`, если у компонента есть собственный API или стили. Конструктор сразу инициализирует состояние; вызовите `render()` один раз в `setup()`, чтобы получить функцию рендеринга. `getAttrs()` исключает `class` и `style`. Записи классов опций, кроме `main`, заменяют одноимённые записи логики; `main` нормализуется из всех трёх источников. `expose()` всегда добавляет ссылку на корень как `elementHtml`.
 
 ## Использование
 
@@ -36,9 +36,7 @@ class ExampleDesign extends DesignConstructorAbstract<
   HTMLElement, {}, {}, {}, {}, { main: string }, {}
 > {
   constructor() { super('d1.example', {}) }
-  protected initExpose(): {} { return {} }
   protected initClasses(): { main: string } { return { main: 'd1-example' } }
-  protected initStyles(): {} { return {} }
   protected initRender(): VNode {
     return h('div', {
       ...this.getAttrs(),
@@ -128,12 +126,12 @@ mergeProps(this.getAttrs(), this.getRootBindings(false))
 
 `initExpose(): EXPOSE`
 
-Реализуйте в подклассе для получения внешнего API.
+Переопределите метод для публикации свойств и методов компонента. TypeScript допускает реализацию по умолчанию даже при наличии обязательных полей контракта.
 
-**Возвращает:** `EXPOSE` — Запрошенное значение либо объект согласно сигнатуре.
+**Возвращает:** `EXPOSE` — По умолчанию пустой объект.
 
 ```typescript
-protected initExpose(): {} { return {} }
+protected override initExpose(): { focus: () => void } { return { focus: () => this.element.value?.focus() } }
 ```
 
 #### `initClasses`
@@ -152,12 +150,12 @@ protected initClasses(): { main: string } { return { main: 'd1-example' } }
 
 `initStyles(): ConstrStyles`
 
-Реализуйте в подклассе для получения стилей до применения опций и атрибутов.
+Переопределите метод для добавления локальных стилей до применения опций и внешних атрибутов.
 
-**Возвращает:** `ConstrStyles` — Запрошенное значение либо объект согласно сигнатуре.
+**Возвращает:** `ConstrStyles` — По умолчанию пустой объект.
 
 ```typescript
-protected initStyles(): {} { return {} }
+protected override initStyles(): { color: string } { return { color: 'inherit' } }
 ```
 
 #### `initRender`

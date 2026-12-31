@@ -2,7 +2,6 @@ import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrBind,
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract,
   hasKey,
   isObject,
@@ -75,7 +74,7 @@ export class NavigationRailDesign<
    * Инициализация экспортируемых свойств.
    * @returns object with exposed properties / объект с экспортируемыми свойствами
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       isSelected: () => this.item.i('data').isSelected.value,
       getSelectedList: () => this.item.i('data').selectedList.value,
@@ -104,16 +103,6 @@ export class NavigationRailDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns list of styles / список стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

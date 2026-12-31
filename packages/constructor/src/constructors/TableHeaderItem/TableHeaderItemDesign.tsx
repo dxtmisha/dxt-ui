@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -151,16 +150,6 @@ export class TableHeaderItemDesign<
   }
 
   /**
-   * Initializes exposed interface for the table header item component.
-   *
-   * Инициализирует экспортируемые свойства для компонента ячейки шапки таблицы.
-   * @returns exposed object / экспортируемый объект
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * Main render function for the table header item component.
    *
    * Основная функция рендеринга для компонента ячейки шапки таблицы.
@@ -183,15 +172,5 @@ export class TableHeaderItemDesign<
       ),
       children
     )
-  }
-
-  /**
-   * Initializes styles for the table header item component.
-   *
-   * Инициализирует стили для компонента ячейки шапки таблицы.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

@@ -235,7 +235,7 @@ export class ListItemDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns expose object / объект экспонирования
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('event').expose
     } as EXPOSE
@@ -284,7 +284,7 @@ export class ListItemDesign<
    * Доработка полученного списка стилей.
    * @returns list of styles / список стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 }

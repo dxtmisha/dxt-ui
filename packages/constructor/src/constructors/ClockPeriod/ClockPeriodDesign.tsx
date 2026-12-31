@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -125,7 +124,7 @@ export class ClockPeriodDesign<
    * Инициализация экспонируемых свойств.
    * @returns expose object / объект экспорта
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       get: () => this.item.i('value').get(),
       set: (value?: ClockPeriodType) => this.item.i('value').set(value),
@@ -150,16 +149,6 @@ export class ClockPeriodDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns custom styles / пользовательские стили
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 
   /**

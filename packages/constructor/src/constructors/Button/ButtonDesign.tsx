@@ -1,7 +1,6 @@
 import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
@@ -92,7 +91,7 @@ export class ButtonDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties object / объект экспортируемых свойств
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('event').expose
     } as EXPOSE
@@ -119,15 +118,5 @@ export class ButtonDesign<
         ...this.item.callInstance('ripple', item => item.render(), [])
       ]
     )
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns custom styles object / объект пользовательских стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }

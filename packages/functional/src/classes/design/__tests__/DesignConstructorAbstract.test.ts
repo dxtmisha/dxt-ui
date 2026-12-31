@@ -54,16 +54,6 @@ class SlotDesign extends DesignConstructorAbstract<
   }
 
   /**
-   * Returns no additional exposed data.
-   *
-   * Возвращает пустой набор дополнительных экспортируемых данных.
-   * @returns exposed data / экспортируемые данные
-   */
-  protected override initExpose(): Record<string, never> {
-    return {}
-  }
-
-  /**
    * Returns the fixture classes.
    *
    * Возвращает классы тестового компонента.
@@ -71,16 +61,6 @@ class SlotDesign extends DesignConstructorAbstract<
    */
   protected override initClasses(): Partial<ConstrClasses> {
     return { main: {} }
-  }
-
-  /**
-   * Returns no additional styles.
-   *
-   * Возвращает пустой набор дополнительных стилей.
-   * @returns styles / стили
-   */
-  protected override initStyles(): ConstrStyles {
-    return {}
   }
 
   /**
@@ -580,7 +560,7 @@ class ExposeDesign extends DesignConstructorAbstract<HTMLElement, {}, {}, Expose
    * Возвращает экспортируемую ссылку без распаковки.
    * @returns exposed state / экспортируемое состояние
    */
-  protected initExpose(): ExposedState {
+  protected override initExpose(): ExposedState {
     return { value: this.value }
   }
 
@@ -595,16 +575,6 @@ class ExposeDesign extends DesignConstructorAbstract<HTMLElement, {}, {}, Expose
   }
 
   /**
-   * Returns empty fixture styles.
-   *
-   * Возвращает пустые стили тестового компонента.
-   * @returns styles / стили
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
    * Renders the element assigned to the exposed root ref.
    *
    * Рендерит элемент, присваиваемый экспортируемой ссылке корня.
@@ -616,6 +586,33 @@ class ExposeDesign extends DesignConstructorAbstract<HTMLElement, {}, {}, Expose
 }
 
 describe('DesignConstructorAbstract public state', () => {
+  it('exposes only the root ref and merges option and external styles by default', () => {
+    class DefaultDesign extends SlotDesign {
+      protected override initRender(): VNode {
+        return h('main', this.getRootBindings())
+      }
+    }
+
+    let design: DefaultDesign | undefined
+    const container = mountApplication(createApp({
+      inheritAttrs: false,
+      setup() {
+        design = new DefaultDesign({}, {
+          styles: shallowRef<ConstrStyles>({ padding: '4px', color: 'red' })
+        })
+        return design.render()
+      }
+    }, { style: { color: 'blue' } }))
+
+    assert(design)
+    const root = container.querySelector('main')
+    assert(root)
+    expect(Object.keys(design.expose())).toEqual(['elementHtml'])
+    expect(design.expose().elementHtml?.value).toBe(root)
+    expect(root.style.padding).toBe('4px')
+    expect(root.style.color).toBe('blue')
+  })
+
   it('passes the design context to replacement logic and omits the root ref on request', () => {
     class Logic extends DesignLogicAbstract<HTMLElement, Record<string, object>, Record<string, never>, Slots, SlotProps> {
       protected readonly constructorItems = {}
@@ -704,16 +701,8 @@ describe('DesignConstructorAbstract public state', () => {
         return this.components
       }
 
-      protected initExpose(): Record<string, never> {
-        return {}
-      }
-
       protected initClasses(): Partial<ConstrClasses> {
         return { main: 'd1-host' }
-      }
-
-      protected initStyles(): ConstrStyles {
-        return {}
       }
 
       protected initRender(): VNode {

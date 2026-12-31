@@ -148,16 +148,6 @@ export class ProgressDesign<
   }
 
   /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns exposed properties / экспортируемые свойства
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
-  }
-
-  /**
    * A method for rendering the main component.
    *
    * Метод для рендеринга основного компонента.
@@ -192,7 +182,7 @@ export class ProgressDesign<
    * Доработка полученного списка стилей.
    * @returns refined styles / доработанные стили
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 }

@@ -149,7 +149,7 @@ export class CollageDesign<
    * Инициализация всех необходимых свойств для работы.
    * @returns expose object / объект экспонируемых свойств
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       getValue: () => this.item.i('event').expose.getValue?.(),
       getDetail: () => this.item.i('event').expose.getDetail?.(),
@@ -181,7 +181,7 @@ export class CollageDesign<
    * Доработка полученного списка стилей.
    * @returns styles object / объект стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return this.item.styles
   }
 

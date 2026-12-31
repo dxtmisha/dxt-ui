@@ -87,7 +87,7 @@ export class MenuChipDesign<
    * Инициализирует экспонируемые свойства, связывая внутренние методы и состояние с экземпляром компонента.
    * @returns exposed API object / объект экспонируемого API
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return {
       ...this.item.i('value').expose(),
       ...this.item.i('validation').expose(),

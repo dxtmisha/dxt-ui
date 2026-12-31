@@ -429,7 +429,7 @@ export abstract class CarouselDesignAbstract<
    * Инициализация всех необходимых свойств для работы.
    * @returns exposed properties / открытые свойства
    */
-  protected initExpose(): EXPOSE {
+  protected override initExpose(): EXPOSE {
     return this.item.expose as EXPOSE
   }
 
@@ -439,7 +439,7 @@ export abstract class CarouselDesignAbstract<
    * Доработка полученного списка стилей.
    * @returns list of styles / список стилей
    */
-  protected initStyles(): ConstrStyles {
+  protected override initStyles(): ConstrStyles {
     return {
       ...this.item.styles
     }

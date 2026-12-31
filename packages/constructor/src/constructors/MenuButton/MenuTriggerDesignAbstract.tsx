@@ -1,7 +1,6 @@
 import { h, mergeProps, type Ref, type VNode, type VNodeChild } from 'vue'
 import {
   type ConstrInstance,
-  type ConstrStyles,
   DesignConstructorAbstract,
   isFilled,
   type ListNames
@@ -222,15 +221,5 @@ export abstract class MenuTriggerDesignAbstract<
         }
       )
     )
-  }
-
-  /**
-   * Initializes dynamic styles for the component.
-   *
-   * Инициализирует динамические стили для компонента.
-   * @returns style mapping object / объект маппинга стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
   }
 }
