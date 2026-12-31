@@ -294,10 +294,7 @@ export class Window extends DesignLogicAbstract<
     teleport: {
       item: TeleportInclude
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     verification: {
       item: WindowVerification,
       parameters: () => [

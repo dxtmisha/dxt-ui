@@ -62,10 +62,7 @@ export class SelectValue extends DesignLogicAbstract<
         this.emits
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     window: {
       item: WindowClassesInclude,
       parameters: () => [this.naming.getDesign()]

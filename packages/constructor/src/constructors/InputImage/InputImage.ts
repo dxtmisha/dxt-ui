@@ -248,10 +248,7 @@ export class InputImage extends DesignLogicAbstract<
         () => this.i('files')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     validation: {
       item: FieldValidationInclude,
       parameters: () => [

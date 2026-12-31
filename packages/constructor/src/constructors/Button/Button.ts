@@ -114,15 +114,7 @@ export class Button extends DesignLogicAbstract<
         this.components
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classBackground']
-      ]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classBackground'])
   }
 
   /**

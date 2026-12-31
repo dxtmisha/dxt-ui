@@ -255,15 +255,7 @@ export class InputFileItem extends DesignLogicAbstract<
         () => this.i('status')
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classBackground']
-      ]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classBackground']),
     status: {
       item: InputFileItemStatus,
       parameters: () => [
@@ -272,10 +264,7 @@ export class InputFileItem extends DesignLogicAbstract<
         () => this.i('text')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

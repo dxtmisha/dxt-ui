@@ -190,12 +190,7 @@ export class Calendar extends DesignLogicAbstract<
         () => this.i('model')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [
-        this.props
-      ]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

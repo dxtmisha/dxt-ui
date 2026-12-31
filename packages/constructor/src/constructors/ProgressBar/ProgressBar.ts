@@ -39,14 +39,7 @@ export class ProgressBar extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<ProgressBarConstructors> = {
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming
-      ]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming)
   }
 
   /**

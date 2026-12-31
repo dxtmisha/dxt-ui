@@ -49,10 +49,7 @@ export class ChartLegend extends DesignLogicAbstract<
         () => ({})
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

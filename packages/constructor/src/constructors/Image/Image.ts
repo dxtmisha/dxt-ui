@@ -167,10 +167,7 @@ export class Image extends DesignLogicAbstract<
         () => this.i('type')
       ]
     },
-    textInclude: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    textInclude: TextInclude.getConstrItem(this.props),
     type: {
       item: ImageType,
       parameters: () => [this.props, this.isMounted]

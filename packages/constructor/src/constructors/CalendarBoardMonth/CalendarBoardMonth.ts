@@ -111,10 +111,7 @@ export class CalendarBoardMonth extends DesignLogicAbstract<
         () => this.i('date')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     weekdays: {
       item: CalendarWeekdaysInclude,
       parameters: () => [

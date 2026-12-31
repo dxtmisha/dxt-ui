@@ -50,10 +50,7 @@ export class Progress extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<ProgressConstructors> = {
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     visible: {
       item: ProgressVisible,
       parameters: () => [

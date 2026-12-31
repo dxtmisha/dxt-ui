@@ -206,10 +206,7 @@ export class Input extends DesignLogicAbstract<
       item: FieldPatternInclude,
       parameters: () => [this.props]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     type: {
       item: FieldTypeInclude,
       parameters: () => [

@@ -68,12 +68,7 @@ export class MapControlGeolocation extends DesignLogicAbstract<
         })
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [
-        this.props
-      ]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

@@ -130,10 +130,7 @@ export class CalendarMultiple extends DesignLogicAbstract<
         })
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     weekdays: {
       item: CalendarWeekdaysInclude,
       parameters: () => [

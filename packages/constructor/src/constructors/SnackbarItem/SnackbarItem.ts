@@ -163,12 +163,7 @@ export class SnackbarItem extends DesignLogicAbstract<
         this.slots
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [
-        this.props
-      ]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

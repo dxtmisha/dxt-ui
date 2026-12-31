@@ -40,18 +40,8 @@ export class Timeline extends DesignLogicAbstract<
 > {
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<TimelineConstructors> = {
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming
-      ]
-    },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming),
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

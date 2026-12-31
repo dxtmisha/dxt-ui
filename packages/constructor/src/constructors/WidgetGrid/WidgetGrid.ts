@@ -118,10 +118,7 @@ export class WidgetGrid extends DesignLogicAbstract<
         () => this.i('geometry')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     widget: {
       item: WidgetInclude,
       parameters: () => [

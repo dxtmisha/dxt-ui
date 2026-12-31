@@ -149,10 +149,7 @@ export class List extends DesignLogicAbstract<
       item: ListSearch,
       parameters: () => [this.props]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     windowClasses: {
       item: WindowClassesInclude,
       parameters: () => [this.naming.getDesign()]

@@ -262,10 +262,7 @@ export class InputPhone extends DesignLogicAbstract<
         () => this.i('value')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     validation: {
       item: InputPhoneValidation,
       parameters: () => [

@@ -129,19 +129,8 @@ export class Bars extends DesignLogicAbstract<
       item: MotionTransformClassesInclude,
       parameters: () => [this.naming.getDesign()]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classTextVariant']
-      ]
-    },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classTextVariant']),
+    text: TextInclude.getConstrItem(this.props),
     windowClasses: {
       item: WindowClassesInclude,
       parameters: () => [this.naming.getDesign()]

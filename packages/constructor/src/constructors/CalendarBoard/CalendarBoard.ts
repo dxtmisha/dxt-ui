@@ -113,10 +113,7 @@ export class CalendarBoard extends DesignLogicAbstract<
         this.isMounted
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     views: {
       item: CalendarBoardViewsInclude,
       canCreate: () => !this.slots?.toolbarCenter && this.i('state').views.value.length > 1,

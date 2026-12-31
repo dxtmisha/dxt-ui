@@ -73,15 +73,7 @@ export abstract class TableItemAbstract<
         () => this.callInstance('skeleton', item => item)
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classTextVariant']
-      ]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classTextVariant'])
   } satisfies ConstrItems<TableItemConstructors>
 
   /**

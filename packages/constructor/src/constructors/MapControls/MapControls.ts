@@ -112,12 +112,7 @@ export class MapControls extends DesignLogicAbstract<
         })
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [
-        this.props
-      ]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

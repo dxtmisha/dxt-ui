@@ -56,12 +56,7 @@ export class MapControlZoom extends DesignLogicAbstract<
         () => this.props
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [
-        this.props
-      ]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

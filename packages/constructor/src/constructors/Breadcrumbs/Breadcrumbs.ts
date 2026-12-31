@@ -64,10 +64,7 @@ export class Breadcrumbs extends DesignLogicAbstract<
       canCreate: () => BreadcrumbsSchema.is(this.props),
       parameters: () => [this.props]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

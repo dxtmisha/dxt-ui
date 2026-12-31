@@ -114,15 +114,7 @@ export class Swatch extends DesignLogicAbstract<
         () => this.props.readonly
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classText']
-      ]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classText']),
     state: {
       item: SwatchState,
       parameters: () => [
@@ -132,10 +124,7 @@ export class Swatch extends DesignLogicAbstract<
         this.emits
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /** Active radio item index for WAI-ARIA roving tabindex / Индекс активного radio-варианта для roving tabindex по WAI-ARIA */

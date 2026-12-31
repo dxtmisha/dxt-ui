@@ -127,15 +127,7 @@ export class Result extends DesignLogicAbstract<
         () => this.callInstance('skeleton', item => item)
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classText']
-      ]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classText'])
   }
 
   /**

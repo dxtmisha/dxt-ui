@@ -49,6 +49,25 @@ export class TextInclude {
     this.getObject().initText(texts)
   }
 
+  /**
+   * Returns the `constructorItems` entry that lazily creates TextInclude.
+   *
+   * Возвращает запись `constructorItems` для ленивого создания TextInclude.
+   * @param props component properties / свойства компонента
+   * @returns dependency description / описание зависимости
+   */
+  static getConstrItem(
+    props: Readonly<TextAllPropsInclude>
+  ): {
+    item: typeof TextInclude
+    parameters: () => ConstructorParameters<typeof TextInclude>
+  } {
+    return {
+      item: TextInclude,
+      parameters: () => [props]
+    }
+  }
+
   /** Cached text getter functions / Кэшированные функции-геттеры для текстов */
   readonly texts: Record<string, () => (string | undefined)> = {}
 

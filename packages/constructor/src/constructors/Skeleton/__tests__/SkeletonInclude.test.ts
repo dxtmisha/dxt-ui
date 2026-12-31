@@ -37,6 +37,21 @@ describe('SkeletonInclude (isolated class)', () => {
       expect(SkeletonInclude.is({ isSkeleton: true })).toBe(true)
     })
 
+    it('should describe a dependency that can be created only while the skeleton is active', () => {
+      const props = reactive<SkeletonPropsInclude>({ isSkeleton: false })
+      const naming = new DesignName('d1.button')
+      const classesList = ['classBackground'] as const
+      const description = SkeletonInclude.getConstrItem(props, naming, classesList)
+
+      expect(Object.keys(description)).toEqual(['item', 'canCreate', 'parameters'])
+      expect(description.item).toBe(SkeletonInclude)
+      expect(description.parameters()).toEqual([props, naming, classesList])
+      expect(description.canCreate()).toBe(false)
+
+      props.isSkeleton = true
+      expect(description.canCreate()).toBe(true)
+    })
+
     it('should resolve classesSkeleton by design prefix and accept readonly class lists', () => {
       const props = reactive<SkeletonPropsInclude>({ isSkeleton: true })
       const naming = new DesignName('d1.button')

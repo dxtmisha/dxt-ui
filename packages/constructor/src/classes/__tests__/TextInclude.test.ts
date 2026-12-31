@@ -20,6 +20,17 @@ describe('TextInclude', () => {
     vi.restoreAllMocks()
   })
 
+  describe('constructorItems description', () => {
+    it('should describe an unconditional dependency built from the given props', () => {
+      const props = reactive<TextAllPropsInclude>({})
+      const description = TextInclude.getConstrItem(props)
+
+      expect(Object.keys(description)).toEqual(['item', 'parameters'])
+      expect(description.item).toBe(TextInclude)
+      expect(description.parameters()[0]).toBe(props)
+    })
+  })
+
   describe('Standard functional requirements (Happy path & All 45 getters)', () => {
     it.each<[keyof TextInclude, keyof TextAllPropsInclude, string]>([
       ['actions', 'textActions', 'Actions'],

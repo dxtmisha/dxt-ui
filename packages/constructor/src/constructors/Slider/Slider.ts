@@ -181,14 +181,7 @@ export class Slider extends DesignLogicAbstract<
         this.components
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming
-      ]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming),
     sliderElement: {
       item: SliderElement,
       parameters: () => [
@@ -198,12 +191,7 @@ export class Slider extends DesignLogicAbstract<
         () => this.i('thumbMin')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [
-        this.props
-      ]
-    },
+    text: TextInclude.getConstrItem(this.props),
     thumbMax: {
       item: SliderThumbMax,
       parameters: () => [

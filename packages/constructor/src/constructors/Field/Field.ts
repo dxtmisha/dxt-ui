@@ -188,15 +188,7 @@ export class Field extends DesignLogicAbstract<
         this.naming
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classBackground']
-      ]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classBackground']),
     space: {
       item: FieldSpace,
       canCreate: () => CaptionInclude.is(this.props, this.slots),
@@ -214,10 +206,7 @@ export class Field extends DesignLogicAbstract<
         this.slots
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

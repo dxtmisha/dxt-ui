@@ -94,15 +94,7 @@ export class Quantity extends DesignLogicAbstract<
         () => this.props.readonly
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classBackground']
-      ]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classBackground']),
     state: {
       item: QuantityState,
       parameters: () => [
@@ -112,10 +104,7 @@ export class Quantity extends DesignLogicAbstract<
         this.emits
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

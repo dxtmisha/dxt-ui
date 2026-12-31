@@ -116,14 +116,7 @@ export class SelectionCard extends DesignLogicAbstract<
         () => this.props.readonly
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming
-      ]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming),
     state: {
       item: SelectionCardState,
       parameters: () => [

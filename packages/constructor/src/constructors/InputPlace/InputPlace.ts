@@ -431,10 +431,7 @@ export class InputPlace<
           this.emits as ConstrEmit<InputPlaceEmits> | undefined
         ]
       },
-      text: {
-        item: TextInclude,
-        parameters: () => [this.props]
-      },
+      text: TextInclude.getConstrItem(this.props),
       validation: {
         item: FieldValidationInclude,
         parameters: () => [

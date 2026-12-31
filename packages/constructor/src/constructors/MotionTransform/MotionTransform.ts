@@ -111,10 +111,7 @@ export class MotionTransform extends DesignLogicAbstract<
         () => this.i('state')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     hidden: {
       item: MotionTransformHidden,
       parameters: () => [

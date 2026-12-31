@@ -87,24 +87,8 @@ export class Snippet extends DesignLogicAbstract<
         this.emits
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classTextVariant']
-      ]
-    },
-    skeletonBackground: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classBackground']
-      ]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classTextVariant']),
+    skeletonBackground: SkeletonInclude.getConstrItem(this.props, this.naming, ['classBackground']),
     status: {
       item: SnippetStatus,
       parameters: () => [
@@ -113,10 +97,7 @@ export class Snippet extends DesignLogicAbstract<
         () => this.i('text')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

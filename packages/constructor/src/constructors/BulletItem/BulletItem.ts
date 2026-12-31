@@ -49,14 +49,6 @@ export class BulletItem extends DesignLogicAbstract<
         'span'
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classTextVariant']
-      ]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classTextVariant'])
   }
 }

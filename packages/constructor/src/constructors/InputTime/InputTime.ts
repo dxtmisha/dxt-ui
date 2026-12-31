@@ -148,10 +148,7 @@ export class InputTime extends DesignLogicAbstract<
         () => this.focus()
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     timePicker: {
       item: TimePickerInclude,
       parameters: () => [

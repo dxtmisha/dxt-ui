@@ -102,15 +102,7 @@ export class BreadcrumbItem extends DesignLogicAbstract<
         () => this.i('event').href.href
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classTextVariant']
-      ]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classTextVariant'])
   }
 
   /**

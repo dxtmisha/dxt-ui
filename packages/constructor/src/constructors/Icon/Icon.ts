@@ -61,15 +61,7 @@ export class Icon extends DesignLogicAbstract<
         this.emits
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classBackgroundVariant']
-      ]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classBackgroundVariant'])
   }
 
   /**

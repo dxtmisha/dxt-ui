@@ -47,15 +47,7 @@ export class CalendarWeekdays extends DesignLogicAbstract<
       item: CalendarWeekdaysList,
       parameters: () => [this.props]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classTextVariant']
-      ]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classTextVariant'])
   }
 
   /**

@@ -238,15 +238,7 @@ export class Checkbox extends DesignLogicAbstract<
         () => this.i('model')
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classText']
-      ]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classText']),
     validation: {
       item: FieldValidationInclude,
       parameters: () => [

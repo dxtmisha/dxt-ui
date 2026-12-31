@@ -73,15 +73,7 @@ export class InputCodeItem extends DesignLogicAbstract<
         this.element
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classBackground']
-      ]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classBackground']),
     tabindex: {
       item: InputCodeItemTabIndex,
       parameters: () => [this.props]

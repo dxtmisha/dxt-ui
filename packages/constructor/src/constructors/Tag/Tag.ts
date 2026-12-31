@@ -80,19 +80,8 @@ export class Tag extends DesignLogicAbstract<
         this.slots
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classBackground']
-      ]
-    },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classBackground']),
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

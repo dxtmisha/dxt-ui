@@ -201,10 +201,7 @@ export class Gallery extends DesignLogicAbstract<
         () => this.i('selected')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    },
+    text: TextInclude.getConstrItem(this.props),
     window: {
       item: WindowInclude,
       parameters: () => [

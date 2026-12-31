@@ -53,19 +53,8 @@ export class Rating extends DesignLogicAbstract<
         () => this.getValue()
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classText']
-      ]
-    },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classText']),
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /** ARIA attributes of the star list / ARIA-атрибуты списка звёзд */

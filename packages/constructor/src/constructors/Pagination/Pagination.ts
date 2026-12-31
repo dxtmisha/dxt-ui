@@ -140,10 +140,7 @@ export class Pagination extends DesignLogicAbstract<
         () => this.i('modelValue')
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /** Prefix of the button identifiers / Префикс идентификаторов кнопок */

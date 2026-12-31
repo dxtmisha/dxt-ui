@@ -94,10 +94,7 @@ export class Sidebar extends DesignLogicAbstract<
       item: TabIndexInclude,
       parameters: () => [this.element]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

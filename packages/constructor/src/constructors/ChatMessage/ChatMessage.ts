@@ -85,18 +85,8 @@ export class ChatMessage extends DesignLogicAbstract<
         this.emits
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming
-      ]
-    },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming),
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

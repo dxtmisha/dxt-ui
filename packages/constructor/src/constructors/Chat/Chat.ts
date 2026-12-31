@@ -135,10 +135,7 @@ export class Chat extends DesignLogicAbstract<
         this.components
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

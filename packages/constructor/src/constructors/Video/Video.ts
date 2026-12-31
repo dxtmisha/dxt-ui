@@ -184,12 +184,7 @@ export class Video extends DesignLogicAbstract<
         ['classBackground']
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [
-        this.props
-      ]
-    },
+    text: TextInclude.getConstrItem(this.props),
     timeline: {
       item: VideoTimeline,
       parameters: () => [

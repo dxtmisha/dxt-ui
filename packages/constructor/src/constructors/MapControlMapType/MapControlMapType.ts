@@ -77,12 +77,7 @@ export class MapControlMapType extends DesignLogicAbstract<
         this.emits
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [
-        this.props
-      ]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

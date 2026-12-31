@@ -69,14 +69,7 @@ export class Steps extends DesignLogicAbstract<
         () => this.props.readonly
       ]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming
-      ]
-    },
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming),
     state: {
       item: StepsState,
       parameters: () => [
@@ -86,10 +79,7 @@ export class Steps extends DesignLogicAbstract<
         this.emits
       ]
     },
-    text: {
-      item: TextInclude,
-      parameters: () => [this.props]
-    }
+    text: TextInclude.getConstrItem(this.props)
   }
 
   /**

@@ -26,6 +26,31 @@ export class SkeletonInclude {
     return Boolean(props?.isSkeleton)
   }
 
+  /**
+   * Returns the `constructorItems` entry that creates SkeletonInclude only while the skeleton is active.
+   *
+   * Возвращает запись `constructorItems`, которая создаёт SkeletonInclude только при активном скелетоне.
+   * @param props input data / входные данные
+   * @param naming component naming helper / помощник именования компонента
+   * @param classesList list of available classes / список доступных классов
+   * @returns dependency description / описание зависимости
+   */
+  static getConstrItem(
+    props: Readonly<SkeletonPropsInclude>,
+    naming: DesignName,
+    classesList?: readonly (keyof SkeletonClassesList)[]
+  ): {
+    item: typeof SkeletonInclude
+    canCreate: () => boolean
+    parameters: () => ConstructorParameters<typeof SkeletonInclude>
+  } {
+    return {
+      item: SkeletonInclude,
+      canCreate: () => SkeletonInclude.is(props),
+      parameters: () => [props, naming, classesList]
+    }
+  }
+
   /** A list of available classes for the Skeleton / Список доступных классов для Skeleton */
   readonly classesSkeleton: SkeletonClassesList
 

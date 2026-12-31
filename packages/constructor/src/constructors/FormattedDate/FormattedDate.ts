@@ -44,15 +44,7 @@ export class FormattedDate extends FormattedIntlAbstract<
       item: FormattedDateClock,
       parameters: () => [this.props, () => this.getDate()]
     },
-    skeleton: {
-      item: SkeletonInclude,
-      canCreate: () => SkeletonInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        this.naming,
-        ['classText']
-      ]
-    }
+    skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classText'])
   }
 
   /** State classes of the root element / Классы состояний корневого элемента */

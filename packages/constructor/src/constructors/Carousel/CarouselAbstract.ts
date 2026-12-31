@@ -461,10 +461,7 @@ export abstract class CarouselAbstract<
           emits
         ]
       },
-      text: {
-        item: TextInclude,
-        parameters: () => [this.props]
-      },
+      text: TextInclude.getConstrItem(this.props),
       track: {
         item: CarouselTrack,
         conditions: () => true,
