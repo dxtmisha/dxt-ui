@@ -78,4 +78,18 @@ describe('ChartSeriesHeatmap', () => {
     expect(cells[1].classList.contains('d1-chartSeriesHeatmap__cell--focus')).toBe(true)
     expect(labels.length).toBe(3)
   })
+
+  it('uses half of each axis for a single cell before subtracting the gap', () => {
+    const { container: root } = mountHeatmap({
+      width: 200,
+      height: 100,
+      resolution: 1,
+      cellGap: 2,
+      data: [{ x: 1, y: 1, value: 5 }]
+    })
+
+    const cell = root.querySelector('rect.d1-chartSeriesHeatmap__cell')
+    expect(cell?.getAttribute('width')).toBe('98')
+    expect(cell?.getAttribute('height')).toBe('48')
+  })
 })

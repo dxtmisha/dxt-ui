@@ -1,12 +1,11 @@
 import {
   type ConstrItems,
-  DesignLogicAbstract,
-  GeoIntl,
-  GeoRef,
   isFilled,
   isNull
 } from '@dxtmisha/functional'
 import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
+
+import { FormattedIntlAbstract } from '../../classes/FormattedIntlAbstract'
 
 import type { FormattedNumberProps } from './props'
 import type { FormattedNumberComponents, FormattedNumberEmits, FormattedNumberSlots } from './types'
@@ -21,7 +20,7 @@ export type FormattedNumberConstructors = {}
  * Класс для управления логикой форматирования чисел, валют и единиц измерения.
  * Форматирует числовые значения согласно настройкам локали, валюты и единицы измерения через `GeoIntl` и реактивный `GeoRef`.
  */
-export class FormattedNumber extends DesignLogicAbstract<
+export class FormattedNumber extends FormattedIntlAbstract<
   HTMLSpanElement,
   FormattedNumberComponents,
   FormattedNumberEmits,
@@ -62,19 +61,5 @@ export class FormattedNumber extends DesignLogicAbstract<
     }
 
     return intl.number(value)
-  }
-
-  /**
-   * Returns the GeoIntl instance for the configured language or reactive global locale.
-   *
-   * Возвращает экземпляр GeoIntl для указанного языка или реактивной глобальной локали.
-   * @returns GeoIntl formatter instance / экземпляр форматировщика GeoIntl
-   */
-  protected getIntl(): GeoIntl {
-    return GeoIntl.getInstance(
-      isFilled(this.props.language)
-        ? this.props.language
-        : GeoRef.getLocation().value
-    )
   }
 }

@@ -2,8 +2,8 @@ import { computed } from 'vue'
 import { computedByLanguage } from '@dxtmisha/functional'
 import { GeoIntl, isNumber } from '@dxtmisha/functional-basic'
 
-import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
 import { ChartMath } from '../../classes/Chart/ChartMath'
+import { ChartSeriesStepAbstract } from '../../classes/Chart/ChartSeriesStepAbstract'
 import type { ChartVisibilityMode } from '../../types/chartTypes'
 import type {
   ChartSeriesWaterfallConnectorItem,
@@ -17,19 +17,7 @@ import type { ChartSeriesWaterfallProps } from './props'
  *
  * Вычисляет накопительные столбцы и соединительные линии для ChartSeriesWaterfall.
  */
-export class ChartSeriesWaterfallItems {
-  /**
-   * Constructor for ChartSeriesWaterfallItems.
-   *
-   * Конструктор для ChartSeriesWaterfallItems.
-   * @param props component properties / свойства компонента
-   * @param context lazy getter for ChartContextInclude / ленивый геттер для ChartContextInclude
-   */
-  constructor(
-    protected readonly props: Readonly<ChartSeriesWaterfallProps>,
-    protected readonly context: () => ChartContextInclude
-  ) {}
-
+export class ChartSeriesWaterfallItems extends ChartSeriesStepAbstract<ChartSeriesWaterfallProps> {
   /** Computed waterfall bar items / Вычисленные элементы столбцов waterfall */
   readonly items = computedByLanguage<ChartSeriesWaterfallItem[], ChartSeriesWaterfallItem[]>(
     () => {
@@ -211,28 +199,6 @@ export class ChartSeriesWaterfallItems {
   })
 
   /**
-   * SVG viewBox attribute string.
-   *
-   * Строка атрибута SVG viewBox.
-   * @returns SVG viewBox string / строка SVG viewBox
-   */
-  get viewBox(): string {
-    return this.context().getViewBox()
-  }
-
-  /**
-   * Checks whether the SVG viewport has positive dimensions.
-   *
-   * Проверяет, имеет ли область SVG положительные размеры.
-   * @returns true when width and height are greater than zero / true, если ширина и высота больше нуля
-   */
-  hasViewBox(): boolean {
-    const context = this.context()
-
-    return context.getWidth() > 0 && context.getHeight() > 0
-  }
-
-  /**
    * Resolves effective label visibility mode.
    *
    * Определяет итоговый режим отображения подписей значений.
@@ -240,37 +206,5 @@ export class ChartSeriesWaterfallItems {
    */
   getLabelVisibility(): ChartVisibilityMode {
     return this.props.labelVisibility ?? this.context().getLabelVisibility() ?? 'all'
-  }
-
-  /**
-   * Resolves minimum step distance between distinct category coordinates.
-   *
-   * Вычисляет минимальный шаг между уникальными позициями категорий.
-   * @param coordinates category SVG coordinates / координаты категорий SVG
-   * @param totalSize total axis length in SVG units / полная длина оси в единицах SVG
-   * @returns step size / размер шага
-   */
-  protected resolveStep(
-    coordinates: number[],
-    totalSize: number
-  ): number {
-    const unique = Array.from(new Set(coordinates.map(value => Math.round(value * 1000) / 1000)))
-      .sort((first, second) => first - second)
-
-    if (unique.length < 2) {
-      return totalSize * 0.25
-    }
-
-    let minGap = Number.POSITIVE_INFINITY
-
-    for (let index = 1; index < unique.length; index++) {
-      const gap = unique[index] - unique[index - 1]
-
-      if (gap > 0.001 && gap < minGap) {
-        minGap = gap
-      }
-    }
-
-    return Number.isFinite(minGap) ? minGap : totalSize / unique.length
   }
 }

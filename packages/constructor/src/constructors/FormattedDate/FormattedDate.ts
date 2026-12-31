@@ -1,16 +1,14 @@
 import {
   type ConstrClassObject,
   type ConstrItems,
-  DesignLogicAbstract,
   Geo,
-  GeoIntl,
-  GeoRef,
   isFilled,
   isNull,
   isString
 } from '@dxtmisha/functional'
 import { toDate } from '@dxtmisha/functional-basic'
 
+import { FormattedIntlAbstract } from '../../classes/FormattedIntlAbstract'
 import { SkeletonInclude } from '../Skeleton'
 import { FormattedDateClock } from './FormattedDateClock'
 
@@ -32,7 +30,7 @@ export type FormattedDateConstructors = {
  * Класс для управления логикой форматирования даты и времени.
  * Форматирует значения согласно настройкам локали через `GeoIntl` и реактивный `GeoRef`.
  */
-export class FormattedDate extends DesignLogicAbstract<
+export class FormattedDate extends FormattedIntlAbstract<
   HTMLTimeElement,
   FormattedDateComponents,
   FormattedDateEmits,
@@ -186,19 +184,5 @@ export class FormattedDate extends DesignLogicAbstract<
     const date = toDate(value)
 
     return Number.isNaN(date.getTime()) ? undefined : date
-  }
-
-  /**
-   * Returns the GeoIntl instance for the configured language or reactive global locale.
-   *
-   * Возвращает экземпляр GeoIntl для указанного языка или реактивной глобальной локали.
-   * @returns GeoIntl formatter instance / экземпляр форматировщика GeoIntl
-   */
-  protected getIntl(): GeoIntl {
-    return GeoIntl.getInstance(
-      isFilled(this.props.language)
-        ? this.props.language
-        : GeoRef.getLocation().value
-    )
   }
 }

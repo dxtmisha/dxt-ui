@@ -61,6 +61,19 @@ export class ChartSeries {
     }))
   })
 
+  /** First non-null point per axis coordinate, indexed on demand / Первая непустая точка по координате оси, индекс строится по запросу */
+  private readonly pointsByAxis = computed(() => this.list.value.map((series) => {
+    const points = new Map<number, ChartCoordinateItem>()
+
+    for (const point of series.coordinates) {
+      if (!point.isNull && !points.has(point.indexByAxis)) {
+        points.set(point.indexByAxis, point)
+      }
+    }
+
+    return { series, points }
+  }))
+
   /**
    * Returns transformed coordinates for a series by name.
    *
@@ -97,14 +110,16 @@ export class ChartSeries {
   ): ChartPeerPoint[] {
     const result: ChartPeerPoint[] = []
 
-    for (const series of this.list.value) {
+    if (Number.isNaN(point.indexByAxis)) {
+      return result
+    }
+
+    for (const { series, points } of this.pointsByAxis.value) {
       if (type && series.resolvedType !== type) {
         continue
       }
 
-      const match = series.coordinates.find(
-        entry => !entry.isNull && entry.indexByAxis === point.indexByAxis
-      )
+      const match = points.get(point.indexByAxis)
 
       if (match) {
         result.push({

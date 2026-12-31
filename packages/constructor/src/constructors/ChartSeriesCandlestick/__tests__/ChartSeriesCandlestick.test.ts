@@ -77,4 +77,15 @@ describe('ChartSeriesCandlestick', () => {
     expect(groups[1].classList.contains('d1-chartSeriesCandlestick__item--negative')).toBe(true)
     expect(groups[2].classList.contains('d1-chartSeriesCandlestick__item--neutral')).toBe(true)
   })
+
+  it('uses one quarter of the category axis for a single candle slot', () => {
+    const { container: root } = mountCandlestick({
+      width: 80,
+      height: 100,
+      resolution: 1,
+      data: [{ x: 1, open: 10, close: 15, high: 18, low: 8 }]
+    })
+
+    expect(root.querySelector('rect.d1-chartSeriesCandlestick__body')?.getAttribute('width')).toBe('13')
+  })
 })

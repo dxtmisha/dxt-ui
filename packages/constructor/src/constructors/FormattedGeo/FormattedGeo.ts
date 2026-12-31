@@ -1,10 +1,6 @@
-import {
-  type ConstrItems,
-  DesignLogicAbstract,
-  GeoIntl,
-  GeoRef,
-  isFilled
-} from '@dxtmisha/functional'
+import type { ConstrItems } from '@dxtmisha/functional'
+
+import { FormattedIntlAbstract } from '../../classes/FormattedIntlAbstract'
 
 import type { FormattedGeoProps } from './props'
 import type { FormattedGeoComponents, FormattedGeoEmits, FormattedGeoSlots } from './types'
@@ -27,7 +23,7 @@ export type FormattedGeoConstructors = {}
  * Класс для отображения названия страны, языка или валюты по коду.
  * Названия берутся из `GeoIntl` на языке из свойств или из реактивного `GeoRef`.
  */
-export class FormattedGeo extends DesignLogicAbstract<
+export class FormattedGeo extends FormattedIntlAbstract<
   HTMLSpanElement,
   FormattedGeoComponents,
   FormattedGeoEmits,
@@ -118,19 +114,5 @@ export class FormattedGeo extends DesignLogicAbstract<
     }
 
     return COUNTRY_CODE.exec(value)?.[1]?.toUpperCase()
-  }
-
-  /**
-   * Returns the GeoIntl instance for the configured language or reactive global locale.
-   *
-   * Возвращает экземпляр GeoIntl для указанного языка или реактивной глобальной локали.
-   * @returns GeoIntl formatter instance / экземпляр форматировщика GeoIntl
-   */
-  protected getIntl(): GeoIntl {
-    return GeoIntl.getInstance(
-      isFilled(this.props.language)
-        ? this.props.language
-        : GeoRef.getLocation().value
-    )
   }
 }

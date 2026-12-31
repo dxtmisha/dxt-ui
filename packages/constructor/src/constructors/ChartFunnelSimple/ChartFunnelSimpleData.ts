@@ -41,7 +41,7 @@ export class ChartFunnelSimpleData {
         return []
       }
 
-      const maxValue = Math.max(...validItems.map(entry => entry.value), 0)
+      const maxValue = validItems.reduce((maximum, entry) => Math.max(maximum, entry.value), 0)
       const firstValue = validItems[0].value
       const intl = GeoIntl.getInstance()
       const palettes = this.props.palettes

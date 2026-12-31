@@ -1,10 +1,6 @@
-import { h, mergeProps, type VNode } from 'vue'
-import {
-  type ConstrOptions,
-  type ConstrStyles,
-  DesignConstructorAbstract
-} from '@dxtmisha/functional'
+import type { ConstrOptions } from '@dxtmisha/functional'
 
+import { FormattedDesignAbstract } from '../../classes/FormattedDesignAbstract'
 import { FormattedPlural } from './FormattedPlural'
 
 import type {
@@ -28,18 +24,15 @@ export class FormattedPluralDesign<
   EXPOSE extends FormattedPluralExpose,
   CLASSES extends FormattedPluralClasses,
   P extends FormattedPluralPropsBasic
-> extends DesignConstructorAbstract<
-    HTMLSpanElement,
+> extends FormattedDesignAbstract<
     COMP,
     FormattedPluralEmits,
     EXPOSE,
     FormattedPluralSlots,
     CLASSES,
-    P
+    P,
+    FormattedPlural
   > {
-  /** FormattedPlural logic orchestrator instance / Экземпляр оркестратора логики FormattedPlural */
-  protected readonly item: FormattedPlural
-
   /**
    * Constructor for creating a FormattedPluralDesign instance.
    *
@@ -55,30 +48,7 @@ export class FormattedPluralDesign<
     options?: ConstrOptions<COMP, FormattedPluralEmits, P>,
     ItemConstructor: typeof FormattedPlural = FormattedPlural
   ) {
-    super(
-      name,
-      props,
-      options
-    )
-
-    this.item = new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
-  }
-
-  /**
-   * Initialization of all the necessary properties for work.
-   *
-   * Инициализация всех необходимых свойств для работы.
-   * @returns object with exposed properties / объект с экспортируемыми свойствами
-   */
-  protected initExpose(): EXPOSE {
-    return {} as EXPOSE
+    super(name, props, options, ItemConstructor)
   }
 
   /**
@@ -95,36 +65,5 @@ export class FormattedPluralDesign<
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
-  }
-
-  /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   * @returns styles object / объект стилей
-   */
-  protected initStyles(): ConstrStyles {
-    return {}
-  }
-
-  /**
-   * A method for rendering the formatted value inside a root `<span>` element.
-   *
-   * Метод для рендеринга отформатированного значения внутри корневого элемента `<span>`.
-   * @returns virtual node / виртуальный узел
-   */
-  protected initRender(): VNode {
-    return h(
-      'span',
-      mergeProps(
-        this.getAttrs(),
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
-      ),
-      this.item.item
-    )
   }
 }

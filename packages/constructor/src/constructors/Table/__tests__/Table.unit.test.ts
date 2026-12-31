@@ -373,4 +373,26 @@ describe('Table (Unit)', () => {
     expect(match?.[1]).toMatch(/top:\s*auto\s*;/)
     expect(match?.[1]).not.toMatch(/position:\s*relative\s*;/)
   })
+
+  it('checks virtual helpers lazily against the current page size and threshold', ({ onTestFinished }) => {
+    const scope = effectScope()
+    onTestFinished(() => scope.stop())
+
+    scope.run(() => {
+      const props = reactive<TableProps>({ lazy: false, virtualThreshold: 2, list: [{ id: 1 }, { id: 2 }] })
+      const table = new Table(props, ref<HTMLElement>(), naming)
+
+      expect(table.callInstance('virtualHeights', () => true)).toBeUndefined()
+      expect(table.hasInstance('pagination')).toBe(false)
+
+      props.lazy = true
+      expect(table.callInstance('virtualHeights', () => true)).toBeUndefined()
+      props.virtualThreshold = 1
+      expect(table.callInstance('virtualHeights', () => true)).toBe(true)
+      expect(table.callInstance('virtualColumns', () => true)).toBe(true)
+
+      props.list = []
+      expect(table.callInstance('virtualBlocks', () => true)).toBeUndefined()
+    })
+  })
 })

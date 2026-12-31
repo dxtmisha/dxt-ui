@@ -1,8 +1,7 @@
 import { computed } from 'vue'
 import { computedByLanguage } from '@dxtmisha/functional'
 
-import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
-import { ChartMath } from '../../classes/Chart/ChartMath'
+import { ChartSeriesPathAbstract } from '../../classes/Chart/ChartSeriesPathAbstract'
 import type { ChartCoordinateItem, ChartCoordinateList, ChartPoint2D, ChartVisibilityMode } from '../../types/chartTypes'
 import type { ChartSeriesLineProps } from './props'
 
@@ -19,19 +18,7 @@ type ChartSeriesLineSegmentEntry = {
  *
  * Вычисляет преобразованные координаты точек, стековые координаты областей, SVG-путь линии, путь заливки и толщину обводки для ChartSeriesLine.
  */
-export class ChartSeriesLinePath {
-  /**
-   * Constructor for ChartSeriesLinePath.
-   *
-   * Конструктор для ChartSeriesLinePath.
-   * @param props component properties / свойства компонента
-   * @param context lazy getter for ChartContextInclude / ленивый геттер для ChartContextInclude
-   */
-  constructor(
-    protected readonly props: Readonly<ChartSeriesLineProps>,
-    protected readonly context: () => ChartContextInclude
-  ) {}
-
+export class ChartSeriesLinePath extends ChartSeriesPathAbstract<ChartSeriesLineProps, ChartSeriesLineSegmentEntry> {
   /** Transformed coordinate points (adjusted for cumulative stacking when stackedX/stackedY is active) / Преобразованные точки координат (с учётом накопления при stackedX/stackedY) */
   readonly points = computedByLanguage<ChartCoordinateList, ChartCoordinateList>(
     () => {
@@ -129,7 +116,7 @@ export class ChartSeriesLinePath {
 
   /** SVG path `d` attribute for the main line, split into separate subpaths on null gaps unless `connectNulls` is enabled / Атрибут `d` SVG-пути основной линии с разрывами на пропусках null */
   readonly linePath = computed<string>(() => {
-    const runs = this.getContiguousRuns()
+    const runs = this.runs.value
 
     if (runs.length === 0) {
       const context = this.context()
@@ -147,15 +134,7 @@ export class ChartSeriesLinePath {
       return `M${emptyHeight},${emptyInset} L${emptyHeight},${height - emptyInset}`
     }
 
-    const isDirectionX = this.context().getDirection() === 'x'
-
-    return runs
-      .map(run => this.buildPathFromPoints(
-        run.map(entry => ({ x: entry.point.valueX, y: entry.point.valueY })),
-        isDirectionX,
-        true
-      ))
-      .join(' ')
+    return this.upperPaths.value.join(' ')
   })
 
   /** SVG path `d` attribute for the filled area beneath each contiguous run (supports stacked area floor) / Атрибут `d` SVG-пути для заливки области под каждым сегментом (поддерживает стековую базу) */
@@ -164,7 +143,7 @@ export class ChartSeriesLinePath {
       return undefined
     }
 
-    const runs = this.getContiguousRuns()
+    const runs = this.runs.value
     const context = this.context()
     const isDirectionX = context.getDirection() === 'x'
 
@@ -180,37 +159,22 @@ export class ChartSeriesLinePath {
     }
 
     const isStacked = context.isStacked() && context.getSeriesByType('line').length > 1
-    const paths: string[] = []
+    const upperPaths = this.upperPaths.value
 
-    for (const run of runs) {
-      const topPoints = run.map(entry => ({ x: entry.point.valueX, y: entry.point.valueY }))
-      const topPath = this.buildPathFromPoints(topPoints, isDirectionX, true)
+    return runs.map((run, index) => {
+      const upperPath = upperPaths[index]
 
       if (isStacked) {
-        const reversedBase = run.map(entry => entry.base).reverse()
-        const firstBase = reversedBase[0]
-        const basePath = this.buildPathFromPoints(reversedBase, isDirectionX, false)
-
-        paths.push(`${topPath} L${firstBase.x},${firstBase.y} ${basePath} Z`)
-      } else if (isDirectionX) {
-        paths.push(`${topPath} V${context.getHeight()} H${topPoints[0].x} Z`)
-      } else {
-        paths.push(`${topPath} H0 V${topPoints[0].y} Z`)
+        return this.buildAreaPath(upperPath, run.map(entry => entry.base).reverse(), isDirectionX)
       }
-    }
 
-    return paths.join(' ')
+      const first = run[0].point
+
+      return isDirectionX
+        ? `${upperPath} V${context.getHeight()} H${first.valueX} Z`
+        : `${upperPath} H0 V${first.valueY} Z`
+    }).join(' ')
   })
-
-  /**
-   * SVG viewBox attribute string.
-   *
-   * Строка атрибута SVG viewBox.
-   * @returns SVG viewBox string / строка SVG viewBox
-   */
-  get viewBox(): string {
-    return this.context().getViewBox()
-  }
 
   /**
    * Effective SVG stroke width scaled by resolution multiplier.
@@ -244,28 +208,6 @@ export class ChartSeriesLinePath {
   }
 
   /**
-   * Checks whether the series contains at least one non-null point.
-   *
-   * Проверяет, содержит ли серия хотя бы одну непустую точку.
-   * @returns true if at least one non-null point exists / true, если есть хотя бы одна валидная точка
-   */
-  hasPoints(): boolean {
-    return this.points.value.some(point => !point.isNull)
-  }
-
-  /**
-   * Checks whether the resolved SVG viewport has positive dimensions suitable for a viewBox attribute.
-   *
-   * Проверяет, имеет ли вычисленная область SVG положительные размеры для атрибута viewBox.
-   * @returns true when width and height are greater than zero / true, если ширина и высота больше нуля
-   */
-  hasViewBox(): boolean {
-    const context = this.context()
-
-    return context.getWidth() > 0 && context.getHeight() > 0
-  }
-
-  /**
    * Resolves effective point visibility mode.
    *
    * Определяет итоговый режим отображения точек.
@@ -292,106 +234,17 @@ export class ChartSeriesLinePath {
    * @returns array of non-empty contiguous entry runs / массив непустых сегментов
    */
   protected getContiguousRuns(): ChartSeriesLineSegmentEntry[][] {
-    const entries = this.segmentEntries.value
-
-    if (entries.length === 0) {
-      return []
-    }
-
-    if (this.props.connectNulls) {
-      const valid = entries.filter(entry => !entry.point.isNull)
-
-      return valid.length > 0 ? [valid] : []
-    }
-
-    const runs: ChartSeriesLineSegmentEntry[][] = []
-    let currentRun: ChartSeriesLineSegmentEntry[] = []
-
-    for (const entry of entries) {
-      if (entry.point.isNull) {
-        if (currentRun.length > 0) {
-          runs.push(currentRun)
-          currentRun = []
-        }
-
-        continue
-      }
-
-      currentRun.push(entry)
-    }
-
-    if (currentRun.length > 0) {
-      runs.push(currentRun)
-    }
-
-    return runs
+    return this.splitRuns(this.segmentEntries.value, entry => entry.point.isNull)
   }
 
   /**
-   * Builds an SVG path string connecting an ordered list of 2D coordinates according to the active curve mode.
+   * Projects the stacked point onto the line.
    *
-   * Строит строку SVG-пути для упорядоченного списка координат согласно выбранному типу кривой.
-   * @param coordinates ordered 2D points / упорядоченные 2D-координаты
-   * @param isDirectionX whether primary axis is horizontal / горизонтальна ли основная ось
-   * @param includeMoveTo whether to prepend `M` at the first point / добавлять ли `M` в первой точке
-   * @returns SVG path commands string / строка команд SVG-пути
+   * Переносит точку с учётом накопления на линию.
+   * @param entry line segment entry / элемент сегмента линии
+   * @returns curve point / точка кривой
    */
-  protected buildPathFromPoints(
-    coordinates: ChartPoint2D[],
-    isDirectionX: boolean,
-    includeMoveTo: boolean
-  ): string {
-    const segments: string[] = []
-
-    coordinates.forEach((item, index) => {
-      if (index === 0) {
-        if (includeMoveTo) {
-          segments.push(`M${item.x},${item.y}`)
-        }
-
-        return
-      }
-
-      const previous = coordinates[index - 1]
-
-      switch (this.props.curve) {
-        case 'linear':
-          segments.push(`L${item.x},${item.y}`)
-          break
-        case 'step':
-          if (isDirectionX) {
-            const middleX = (previous.x + item.x) / 2
-            segments.push(`H${middleX} V${item.y} H${item.x}`)
-          } else {
-            const middleY = (previous.y + item.y) / 2
-            segments.push(`V${middleY} H${item.x} V${item.y}`)
-          }
-          break
-        case 'stepBefore':
-          if (isDirectionX) {
-            segments.push(`V${item.y} H${item.x}`)
-          } else {
-            segments.push(`H${item.x} V${item.y}`)
-          }
-          break
-        case 'stepAfter':
-          if (isDirectionX) {
-            segments.push(`H${item.x} V${item.y}`)
-          } else {
-            segments.push(`V${item.y} H${item.x}`)
-          }
-          break
-        default: {
-          const { pointFirst, pointSecond } = ChartMath.getControlPoints(item, previous)
-
-          segments.push(
-            `C${pointFirst.x},${pointFirst.y} ${pointSecond.x},${pointSecond.y} ${item.x},${item.y}`
-          )
-          break
-        }
-      }
-    })
-
-    return segments.join(' ')
+  protected getUpperPoint(entry: ChartSeriesLineSegmentEntry): ChartPoint2D {
+    return { x: entry.point.valueX, y: entry.point.valueY }
   }
 }

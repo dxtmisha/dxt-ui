@@ -1,12 +1,10 @@
 import {
   type ConstrItems,
-  DesignLogicAbstract,
-  GeoIntl,
-  GeoRef,
-  isFilled,
   isNull
 } from '@dxtmisha/functional'
 import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
+
+import { FormattedIntlAbstract } from '../../classes/FormattedIntlAbstract'
 
 import type { FormattedPercentProps } from './props'
 import type { FormattedPercentComponents, FormattedPercentEmits, FormattedPercentSlots } from './types'
@@ -22,7 +20,7 @@ export type FormattedPercentConstructors = {}
  *
  * Класс для отображения процентов.
  */
-export class FormattedPercent extends DesignLogicAbstract<
+export class FormattedPercent extends FormattedIntlAbstract<
   HTMLSpanElement,
   FormattedPercentComponents,
   FormattedPercentEmits,
@@ -79,19 +77,5 @@ export class FormattedPercent extends DesignLogicAbstract<
         ? undefined
         : Math.min(Math.max(Math.trunc(digits), 0), FRACTION_DIGITS_MAX)
     }
-  }
-
-  /**
-   * Returns the GeoIntl instance for the configured language or reactive global locale.
-   *
-   * Возвращает экземпляр GeoIntl для указанного языка или реактивной глобальной локали.
-   * @returns GeoIntl formatter instance / экземпляр форматировщика GeoIntl
-   */
-  protected getIntl(): GeoIntl {
-    return GeoIntl.getInstance(
-      isFilled(this.props.language)
-        ? this.props.language
-        : GeoRef.getLocation().value
-    )
   }
 }

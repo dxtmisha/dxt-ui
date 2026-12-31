@@ -119,4 +119,30 @@ describe('ChartSeriesScatter (Unit)', () => {
     })
     scope.stop()
   })
+
+  it('excludes gaps and invalid weights while retaining zero and equal weights', ({ onTestFinished }) => {
+    const scope = effectScope()
+    onTestFinished(() => scope.stop())
+
+    scope.run(() => {
+      const props = reactive<ChartSeriesScatterProps>({
+        pointSize: 8,
+        minPointSize: 10,
+        maxPointSize: 30,
+        data: [
+          { x: 0, y: 10, size: 0 },
+          { x: 1, y: 12, size: -1 },
+          { x: 2, y: 14, size: Number.POSITIVE_INFINITY },
+          { x: 3, y: null, size: 200 },
+          { x: 4, y: 18, size: 10 }
+        ]
+      })
+      const chart = new ChartSeriesScatter(props, ref<HTMLDivElement>(), new DesignName('d1.chartSeriesScatter'))
+      const points = chart.i('points')
+
+      expect(points.items.value.map(item => item.sizePx)).toEqual(['10px', '8px', '8px', '30px'])
+      props.data = [{ x: 1, y: 10, size: 0 }]
+      expect(points.items.value[0].sizePx).toBe('20px')
+    })
+  })
 })

@@ -66,8 +66,10 @@ export class ChartFocus {
     }
 
     const list = this.series().list.value
+    const pointerX = this.pointerX.value
+    const pointerY = this.pointerY.value
 
-    if (list.length === 0 || this.pointerX.value < 0 || this.pointerY.value < 0) {
+    if (list.length === 0 || pointerX < 0 || pointerY < 0) {
       return undefined
     }
 
@@ -87,8 +89,8 @@ export class ChartFocus {
           return
         }
 
-        const distanceX = point.valueX - this.pointerX.value
-        const distanceY = point.valueY - this.pointerY.value
+        const distanceX = point.valueX - pointerX
+        const distanceY = point.valueY - pointerY
         const distance = distanceX * distanceX + distanceY * distanceY
 
         if (distance < minDistance) {

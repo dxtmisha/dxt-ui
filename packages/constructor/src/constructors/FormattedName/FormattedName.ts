@@ -1,10 +1,9 @@
 import {
   type ConstrItems,
-  DesignLogicAbstract,
-  GeoIntl,
-  GeoRef,
   isFilled
 } from '@dxtmisha/functional'
+
+import { FormattedIntlAbstract } from '../../classes/FormattedIntlAbstract'
 
 import type { FormattedNameProps } from './props'
 import type { FormattedNameComponents, FormattedNameEmits, FormattedNameSlots } from './types'
@@ -17,7 +16,7 @@ export type FormattedNameConstructors = {}
  *
  * Класс для отображения полного имени в порядке, принятом в стране.
  */
-export class FormattedName extends DesignLogicAbstract<
+export class FormattedName extends FormattedIntlAbstract<
   HTMLSpanElement,
   FormattedNameComponents,
   FormattedNameEmits,
@@ -59,19 +58,5 @@ export class FormattedName extends DesignLogicAbstract<
       .fullName(last?.trim() ?? '', first?.trim() ?? '', surname?.trim(), this.props.short)
       .replace(/\s+/g, ' ')
       .trim()
-  }
-
-  /**
-   * Returns the GeoIntl instance for the configured language or reactive global locale.
-   *
-   * Возвращает экземпляр GeoIntl для указанного языка или реактивной глобальной локали.
-   * @returns GeoIntl formatter instance / экземпляр форматировщика GeoIntl
-   */
-  protected getIntl(): GeoIntl {
-    return GeoIntl.getInstance(
-      isFilled(this.props.language)
-        ? this.props.language
-        : GeoRef.getLocation().value
-    )
   }
 }

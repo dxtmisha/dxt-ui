@@ -8,6 +8,17 @@ import type { ChartSeriesScatterPointItem, ChartSeriesScatterTrendLine } from '.
 import type { ChartSeriesScatterProps } from './props'
 
 /**
+ * Checks whether a bubble weight participates in scaling.
+ *
+ * Проверяет, участвует ли вес пузырька в расчёте масштаба.
+ * @param size raw weight / исходный вес
+ * @returns whether the weight is finite and non-negative / конечный ли вес и неотрицательный ли он
+ */
+function isBubbleWeight(size?: number): size is number {
+  return isNumber(size) && Number.isFinite(size) && size >= 0
+}
+
+/**
  * Computes scatter/bubble coordinates, normalized marker sizes, and focus state for ChartSeriesScatter.
  *
  * Вычисляет координаты, нормализованные размеры маркеров и состояние фокуса для ChartSeriesScatter.
@@ -53,14 +64,18 @@ export class ChartSeriesScatterPoints {
     const minSize = this.getMinPointSize()
     const maxSize = Math.max(minSize, this.getMaxPointSize())
 
-    const finiteSizes = list
-      .filter(point => !point.isNull)
-      .map(point => point.size)
-      .filter((value): value is number => isNumber(value) && Number.isFinite(value) && value >= 0)
+    let minWeight = Number.POSITIVE_INFINITY
+    let maxWeight = 0
 
-    const hasBubbleSizes = finiteSizes.length > 0
-    const minWeight = hasBubbleSizes ? Math.min(...finiteSizes) : 0
-    const maxWeight = hasBubbleSizes ? Math.max(...finiteSizes) : 0
+    for (const point of list) {
+      const size = point.size
+
+      if (!point.isNull && isBubbleWeight(size)) {
+        minWeight = Math.min(minWeight, size)
+        maxWeight = Math.max(maxWeight, size)
+      }
+    }
+
     const weightSpan = maxWeight - minWeight
 
     const result: ChartSeriesScatterPointItem[] = []
@@ -78,7 +93,7 @@ export class ChartSeriesScatterPoints {
 
       let diameter = defaultSize
 
-      if (hasBubbleSizes && isNumber(point.size) && Number.isFinite(point.size) && point.size >= 0) {
+      if (isBubbleWeight(point.size)) {
         const ratio = weightSpan > 0
           ? (point.size - minWeight) / weightSpan
           : 0.5

@@ -1,10 +1,9 @@
 import {
   type ConstrItems,
-  DesignLogicAbstract,
-  GeoIntl,
-  GeoRef,
   isFilled
 } from '@dxtmisha/functional'
+
+import { FormattedIntlAbstract } from '../../classes/FormattedIntlAbstract'
 
 import type { FormattedListProps } from './props'
 import type { FormattedListComponents, FormattedListEmits, FormattedListSlots } from './types'
@@ -17,7 +16,7 @@ export type FormattedListConstructors = {}
  *
  * Класс для отображения перечня по правилам языка.
  */
-export class FormattedList extends DesignLogicAbstract<
+export class FormattedList extends FormattedIntlAbstract<
   HTMLSpanElement,
   FormattedListComponents,
   FormattedListEmits,
@@ -57,19 +56,5 @@ export class FormattedList extends DesignLogicAbstract<
     const { type, format } = this.props
 
     return this.getIntl().list(items, { type, style: format })
-  }
-
-  /**
-   * Returns the GeoIntl instance for the configured language or reactive global locale.
-   *
-   * Возвращает экземпляр GeoIntl для указанного языка или реактивной глобальной локали.
-   * @returns GeoIntl formatter instance / экземпляр форматировщика GeoIntl
-   */
-  protected getIntl(): GeoIntl {
-    return GeoIntl.getInstance(
-      isFilled(this.props.language)
-        ? this.props.language
-        : GeoRef.getLocation().value
-    )
   }
 }

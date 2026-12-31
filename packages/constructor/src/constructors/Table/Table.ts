@@ -99,6 +99,17 @@ export class Table extends DesignLogicAbstract<
   /** Table items container element reference / Ссылка на контейнер элементов строк таблицы */
   readonly itemsElement = shallowRef<HTMLElement>()
 
+  /**
+   * Checks the current page size only when virtualization is enabled.
+   *
+   * Проверяет размер текущей страницы только при включённой виртуализации.
+   * @returns whether virtual helpers can be created / можно ли создать помощники виртуализации
+   */
+  private readonly canCreateVirtual = (): boolean => TableVirtual.is(
+    this.props,
+    () => this.callInstanceArray('pagination', item => item.list).length
+  )
+
   /** Item configurations and default constructors by constructor name / Конфигурации элементов и конструкторы по умолчанию по имени конструктора */
   protected override readonly constructorItems: ConstrItems<TableConstructors> = {
     caption: {
@@ -206,10 +217,7 @@ export class Table extends DesignLogicAbstract<
     },
     virtual: {
       item: TableVirtual,
-      canCreate: () => TableVirtual.is(
-        this.props,
-        () => this.callInstanceArray('pagination', item => item.list).length
-      ),
+      canCreate: this.canCreateVirtual,
       parameters: () => [
         this.props,
         this.element,
@@ -225,10 +233,7 @@ export class Table extends DesignLogicAbstract<
     },
     virtualBlocks: {
       item: TableVirtualBlocks,
-      canCreate: () => TableVirtual.is(
-        this.props,
-        () => this.callInstanceArray('pagination', item => item.list).length
-      ),
+      canCreate: this.canCreateVirtual,
       parameters: () => [
         () => this.callInstance('virtualGroups', item => item),
         () => this.callInstance('virtualHeights', item => item),
@@ -239,10 +244,7 @@ export class Table extends DesignLogicAbstract<
     },
     virtualColumns: {
       item: TableVirtualColumns,
-      canCreate: () => Boolean(this.tagColgroup) && TableVirtual.is(
-        this.props,
-        () => this.callInstanceArray('pagination', item => item.list).length
-      ),
+      canCreate: () => Boolean(this.tagColgroup) && this.canCreateVirtual(),
       parameters: () => [
         this.props,
         this.element,
@@ -251,10 +253,7 @@ export class Table extends DesignLogicAbstract<
     },
     virtualGroups: {
       item: TableVirtualGroups,
-      canCreate: () => TableVirtual.is(
-        this.props,
-        () => this.callInstanceArray('pagination', item => item.list).length
-      ),
+      canCreate: this.canCreateVirtual,
       parameters: () => [
         () => this.callInstance('columns', item => item),
         () => this.callInstance('pagination', item => item)
@@ -262,10 +261,7 @@ export class Table extends DesignLogicAbstract<
     },
     virtualHeights: {
       item: TableVirtualHeights,
-      canCreate: () => TableVirtual.is(
-        this.props,
-        () => this.callInstanceArray('pagination', item => item.list).length
-      ),
+      canCreate: this.canCreateVirtual,
       parameters: () => [
         this.props,
         this.itemsElement
@@ -273,10 +269,7 @@ export class Table extends DesignLogicAbstract<
     },
     virtualScrollAnchor: {
       item: TableVirtualScrollAnchor,
-      canCreate: () => TableVirtual.is(
-        this.props,
-        () => this.callInstanceArray('pagination', item => item.list).length
-      ),
+      canCreate: this.canCreateVirtual,
       parameters: () => [
         this.props,
         () => this.callInstance('virtualSticky', item => item),
@@ -286,10 +279,7 @@ export class Table extends DesignLogicAbstract<
     },
     virtualSticky: {
       item: TableVirtualSticky,
-      canCreate: () => TableVirtual.is(
-        this.props,
-        () => this.callInstanceArray('pagination', item => item.list).length
-      ),
+      canCreate: this.canCreateVirtual,
       parameters: () => [
         this.props,
         () => this.callInstance('columns', item => item),
@@ -299,10 +289,7 @@ export class Table extends DesignLogicAbstract<
     },
     virtualViewport: {
       item: TableVirtualViewport,
-      canCreate: () => TableVirtual.is(
-        this.props,
-        () => this.callInstanceArray('pagination', item => item.list).length
-      ),
+      canCreate: this.canCreateVirtual,
       parameters: () => [
         this.element,
         () => this.callInstance('virtual', item => item)
@@ -310,10 +297,7 @@ export class Table extends DesignLogicAbstract<
     },
     virtualWindow: {
       item: TableVirtualWindow,
-      canCreate: () => TableVirtual.is(
-        this.props,
-        () => this.callInstanceArray('pagination', item => item.list).length
-      ),
+      canCreate: this.canCreateVirtual,
       parameters: () => [
         this.props,
         () => this.callInstance('pagination', item => item),

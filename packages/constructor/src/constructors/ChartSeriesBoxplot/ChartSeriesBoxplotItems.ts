@@ -1,8 +1,8 @@
 import { computedByLanguage } from '@dxtmisha/functional'
 import { isNumber } from '@dxtmisha/functional-basic'
 
-import type { ChartContextInclude } from '../../classes/Chart/ChartContextInclude'
 import { ChartMath } from '../../classes/Chart/ChartMath'
+import { ChartSeriesStepAbstract } from '../../classes/Chart/ChartSeriesStepAbstract'
 import type {
   ChartSeriesBoxplotItem,
   ChartSeriesBoxplotOutlierItem
@@ -14,19 +14,7 @@ import type { ChartSeriesBoxplotProps } from './props'
  *
  * Вычисляет усы, ящики IQR, линии медиан и выбросы SVG для ChartSeriesBoxplot.
  */
-export class ChartSeriesBoxplotItems {
-  /**
-   * Constructor for ChartSeriesBoxplotItems.
-   *
-   * Конструктор для ChartSeriesBoxplotItems.
-   * @param props component properties / свойства компонента
-   * @param context lazy getter for ChartContextInclude / ленивый геттер для ChartContextInclude
-   */
-  constructor(
-    protected readonly props: Readonly<ChartSeriesBoxplotProps>,
-    protected readonly context: () => ChartContextInclude
-  ) {}
-
+export class ChartSeriesBoxplotItems extends ChartSeriesStepAbstract<ChartSeriesBoxplotProps> {
   /** Computed boxplot items / Вычисленные элементы диаграммы размаха */
   readonly items = computedByLanguage<ChartSeriesBoxplotItem[], ChartSeriesBoxplotItem[]>(
     () => {
@@ -183,16 +171,6 @@ export class ChartSeriesBoxplotItems {
   )
 
   /**
-   * SVG viewBox attribute string.
-   *
-   * Строка атрибута SVG viewBox.
-   * @returns SVG viewBox string / строка SVG viewBox
-   */
-  get viewBox(): string {
-    return this.context().getViewBox()
-  }
-
-  /**
    * Effective stroke width scaled by resolution.
    *
    * Эффективная толщина линий с учётом множителя разрешения.
@@ -204,49 +182,5 @@ export class ChartSeriesBoxplotItems {
       : 1.5
 
     return rawWidth / this.context().getResolution()
-  }
-
-  /**
-   * Checks whether the SVG viewport has positive dimensions.
-   *
-   * Проверяет, имеет ли область SVG положительные размеры.
-   * @returns true when width and height are greater than zero / true, если ширина и высота больше нуля
-   */
-  hasViewBox(): boolean {
-    const context = this.context()
-
-    return context.getWidth() > 0 && context.getHeight() > 0
-  }
-
-  /**
-   * Resolves minimum step distance between distinct category coordinates.
-   *
-   * Вычисляет минимальный шаг между уникальными позициями категорий.
-   * @param coordinates category SVG coordinates / координаты категорий SVG
-   * @param totalSize total axis length in SVG units / полная длина оси в единицах SVG
-   * @returns step size / размер шага
-   */
-  protected resolveStep(
-    coordinates: number[],
-    totalSize: number
-  ): number {
-    const unique = Array.from(new Set(coordinates.map(value => Math.round(value * 1000) / 1000)))
-      .sort((first, second) => first - second)
-
-    if (unique.length < 2) {
-      return totalSize * 0.25
-    }
-
-    let minGap = Number.POSITIVE_INFINITY
-
-    for (let index = 1; index < unique.length; index++) {
-      const gap = unique[index] - unique[index - 1]
-
-      if (gap > 0.001 && gap < minGap) {
-        minGap = gap
-      }
-    }
-
-    return Number.isFinite(minGap) ? minGap : totalSize / unique.length
   }
 }

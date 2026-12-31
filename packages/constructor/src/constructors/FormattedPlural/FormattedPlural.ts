@@ -1,12 +1,10 @@
 import {
   type ConstrItems,
-  DesignLogicAbstract,
-  GeoIntl,
-  GeoRef,
-  isFilled,
   isNull
 } from '@dxtmisha/functional'
 import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
+
+import { FormattedIntlAbstract } from '../../classes/FormattedIntlAbstract'
 
 import type { FormattedPluralProps } from './props'
 import type { FormattedPluralComponents, FormattedPluralEmits, FormattedPluralSlots } from './types'
@@ -19,7 +17,7 @@ export type FormattedPluralConstructors = {}
  *
  * Класс для отображения числа со словом в нужной форме множественного числа.
  */
-export class FormattedPlural extends DesignLogicAbstract<
+export class FormattedPlural extends FormattedIntlAbstract<
   HTMLSpanElement,
   FormattedPluralComponents,
   FormattedPluralEmits,
@@ -57,19 +55,5 @@ export class FormattedPlural extends DesignLogicAbstract<
     }
 
     return this.getIntl().plural(value, this.props.words ?? '')
-  }
-
-  /**
-   * Returns the GeoIntl instance for the configured language or reactive global locale.
-   *
-   * Возвращает экземпляр GeoIntl для указанного языка или реактивной глобальной локали.
-   * @returns GeoIntl formatter instance / экземпляр форматировщика GeoIntl
-   */
-  protected getIntl(): GeoIntl {
-    return GeoIntl.getInstance(
-      isFilled(this.props.language)
-        ? this.props.language
-        : GeoRef.getLocation().value
-    )
   }
 }

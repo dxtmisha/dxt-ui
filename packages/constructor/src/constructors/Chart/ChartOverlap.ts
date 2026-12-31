@@ -82,110 +82,65 @@ export class ChartOverlap extends DesignLifecycleAbstract {
   }
 
   /**
-   * Measures visible label bounding boxes and toggles the hidden modifier on colliding non-priority labels.
+   * Measures labels before applying visibility changes. Earlier priority labels and later regular labels win ties.
    *
-   * Измеряет ограничивающие прямоугольники подписей и скрывает пересекающиеся неприоритетные подписи.
+   * Измеряет подписи до изменения видимости. При пересечении побеждает первая приоритетная или последняя обычная подпись.
    */
   readonly checkCollisions = (): void => {
     if (!isDomRuntime() || !this.element.value) {
       return
     }
 
-    const labels = Array.from(this.element.value.querySelectorAll<HTMLElement>('[data-chart-label="true"]'))
+    const labels = Array.from(
+      this.element.value.querySelectorAll<HTMLElement>('[data-chart-label="true"]'),
+      label => ({
+        label,
+        rectangle: label.getBoundingClientRect(),
+        priority: label.dataset.chartLabelPriority === 'true'
+      })
+    )
 
-    if (labels.length === 0) {
+    if (!labels.length) {
       return
     }
 
     const hideClass = `${this.naming.getSubClass('label')}--hide`
     const gap = this.props.labelCollisionGap ?? 2
-    const rectangles = labels.map(label => label.getBoundingClientRect())
+    const occupied: DOMRect[] = []
 
-    labels.forEach((label) => {
-      label.classList.remove(hideClass)
-      label.removeAttribute('data-chart-label-hidden')
-    })
+    const check = ({ label, rectangle, priority }: typeof labels[number]): void => {
+      const measurable = rectangle.width !== 0 || rectangle.height !== 0
+      const hidden = measurable && occupied.some(other => !(
+        rectangle.right + gap <= other.left
+        || rectangle.left - gap >= other.right
+        || rectangle.bottom + gap <= other.top
+        || rectangle.top - gap >= other.bottom
+      ))
 
-    const isColliding = (first: DOMRect, second: DOMRect): boolean => !(
-      first.right + gap <= second.left
-      || first.left - gap >= second.right
-      || first.bottom + gap <= second.top
-      || first.top - gap >= second.bottom
-    )
-
-    // Pass 1: resolve collisions among priority labels (keep earlier priority label)
-    labels.forEach((candidate, candidateIndex) => {
-      if (candidate.dataset.chartLabelPriority !== 'true') {
-        return
+      // Later regular labels participate even if they are themselves hidden by another label.
+      if (measurable && (!priority || !hidden)) {
+        occupied.push(rectangle)
       }
 
-      const candidateRect = rectangles[candidateIndex]
+      label.classList.toggle(hideClass, hidden)
 
-      if (candidateRect.width === 0 && candidateRect.height === 0) {
-        return
+      if (hidden) {
+        label.setAttribute('data-chart-label-hidden', 'true')
+      } else {
+        label.removeAttribute('data-chart-label-hidden')
       }
+    }
 
-      for (let otherIndex = 0; otherIndex < candidateIndex; otherIndex++) {
-        const other = labels[otherIndex]
-
-        if (other.dataset.chartLabelPriority !== 'true' || other.classList.contains(hideClass)) {
-          continue
-        }
-
-        const otherRect = rectangles[otherIndex]
-
-        if (otherRect.width === 0 && otherRect.height === 0) {
-          continue
-        }
-
-        if (isColliding(candidateRect, otherRect)) {
-          candidate.classList.add(hideClass)
-          candidate.setAttribute('data-chart-label-hidden', 'true')
-          break
-        }
+    for (const item of labels) {
+      if (item.priority) {
+        check(item)
       }
-    })
+    }
 
-    // Pass 2: resolve non-priority labels against visible priority labels and earlier visible non-priority labels
-    labels.forEach((candidate, candidateIndex) => {
-      if (candidate.dataset.chartLabelPriority === 'true') {
-        return
+    for (let index = labels.length - 1; index >= 0; index--) {
+      if (!labels[index].priority) {
+        check(labels[index])
       }
-
-      const candidateRect = rectangles[candidateIndex]
-
-      if (candidateRect.width === 0 && candidateRect.height === 0) {
-        return
-      }
-
-      for (let otherIndex = 0; otherIndex < labels.length; otherIndex++) {
-        if (candidateIndex === otherIndex) {
-          continue
-        }
-
-        const other = labels[otherIndex]
-        const isOtherPriority = other.dataset.chartLabelPriority === 'true'
-
-        if (!isOtherPriority && otherIndex <= candidateIndex) {
-          continue
-        }
-
-        if (other.classList.contains(hideClass)) {
-          continue
-        }
-
-        const otherRect = rectangles[otherIndex]
-
-        if (otherRect.width === 0 && otherRect.height === 0) {
-          continue
-        }
-
-        if (isColliding(candidateRect, otherRect)) {
-          candidate.classList.add(hideClass)
-          candidate.setAttribute('data-chart-label-hidden', 'true')
-          break
-        }
-      }
-    })
+    }
   }
 }

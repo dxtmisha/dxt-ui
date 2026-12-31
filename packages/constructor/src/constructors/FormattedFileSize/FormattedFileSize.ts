@@ -1,12 +1,10 @@
 import {
   type ConstrItems,
-  DesignLogicAbstract,
-  GeoIntl,
-  GeoRef,
-  isFilled,
   isNull
 } from '@dxtmisha/functional'
 import { toNumberOrUndefined } from '@dxtmisha/functional-basic'
+
+import { FormattedIntlAbstract } from '../../classes/FormattedIntlAbstract'
 
 import type { FormattedFileSizeProps } from './props'
 import type { FormattedFileSizeComponents, FormattedFileSizeEmits, FormattedFileSizeSlots } from './types'
@@ -19,7 +17,7 @@ export type FormattedFileSizeConstructors = {}
  *
  * Класс для отображения размера файла.
  */
-export class FormattedFileSize extends DesignLogicAbstract<
+export class FormattedFileSize extends FormattedIntlAbstract<
   HTMLSpanElement,
   FormattedFileSizeComponents,
   FormattedFileSizeEmits,
@@ -59,19 +57,5 @@ export class FormattedFileSize extends DesignLogicAbstract<
     }
 
     return this.getIntl().sizeFile(size, this.props.unit)
-  }
-
-  /**
-   * Returns the GeoIntl instance for the configured language or reactive global locale.
-   *
-   * Возвращает экземпляр GeoIntl для указанного языка или реактивной глобальной локали.
-   * @returns GeoIntl formatter instance / экземпляр форматировщика GeoIntl
-   */
-  protected getIntl(): GeoIntl {
-    return GeoIntl.getInstance(
-      isFilled(this.props.language)
-        ? this.props.language
-        : GeoRef.getLocation().value
-    )
   }
 }
