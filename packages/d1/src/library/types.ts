@@ -124,6 +124,7 @@ import _D1InputCode from '../components/Ui/InputCode/D1InputCode.vue'
 import _D1InputCodeItem from '../components/Ui/InputCodeItem/D1InputCodeItem.vue'
 import _D1InputCountry from '../components/Ui/InputCountry/D1InputCountry.vue'
 import _D1InputDate from '../components/Ui/InputDate/D1InputDate.vue'
+import _D1InputFile from '../components/Ui/InputFile/D1InputFile.vue'
 import _D1InputFileDropzone from '../components/Ui/InputFileDropzone/D1InputFileDropzone.vue'
 import _D1InputFileItem from '../components/Ui/InputFileItem/D1InputFileItem.vue'
 import _D1InputImage from '../components/Ui/InputImage/D1InputImage.vue'
@@ -350,6 +351,7 @@ declare module '@vue/runtime-core' {
     D1InputCodeItem: typeof _D1InputCodeItem
     D1InputCountry: typeof _D1InputCountry
     D1InputDate: typeof _D1InputDate
+    D1InputFile: typeof _D1InputFile
     D1InputFileDropzone: typeof _D1InputFileDropzone
     D1InputFileItem: typeof _D1InputFileItem
     D1InputImage: typeof _D1InputImage

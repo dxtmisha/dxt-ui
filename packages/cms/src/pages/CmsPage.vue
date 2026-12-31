@@ -7,11 +7,12 @@ import { useCmsUser } from '../composables/useCmsUser'
 import { CMS_GLOBAL_DEFAULTS } from '../functions/initCms/initCmsGlobal'
 
 import CmsThemeSwitch from '../components/CmsThemeSwitch/CmsThemeSwitch.vue'
+import CmsLayoutDefault from '../layout/CmsLayoutDefault.vue'
 
 import { CmsGlobalKey } from '../types/cmsInitTypes'
 
 defineOptions({
-  name: 'CmsMainPage'
+  name: 'CmsPage'
 })
 
 const { userItem } = useCmsUser()
@@ -28,53 +29,55 @@ const userLabel = computed(() => userItem.value.getFullName() || userItem.value.
 </script>
 
 <template>
-  <main class="cms-main-page">
-    <header class="cms-main-page__header">
-      <ComponentStorageOutlet
-        v-if="title"
-        name="header"
-        class="cms-main-page__title"
-        :props="{
-          label: title
-        }"
-      />
-
-      <CmsThemeSwitch class="cms-main-page__theme" />
-    </header>
-
-    <section class="cms-main-page__content">
-      <ComponentStorageOutlet
-        name="surface-card"
-        class="cms-main-page__card"
-      >
+  <CmsLayoutDefault>
+    <main class="cms-page">
+      <header class="cms-page__header">
         <ComponentStorageOutlet
-          name="alert-success"
-          class="cms-main-page__status"
+          v-if="title"
+          name="header"
+          class="cms-page__title"
           :props="{
-            label: translate['cms-auth-already_authenticated'],
-            description: userLabel
+            label: title
           }"
         />
-      </ComponentStorageOutlet>
-    </section>
-  </main>
+
+        <CmsThemeSwitch class="cms-page__theme" />
+      </header>
+
+      <section class="cms-page__content">
+        <ComponentStorageOutlet
+          name="surface-card"
+          class="cms-page__card"
+        >
+          <ComponentStorageOutlet
+            name="alert-success"
+            class="cms-page__status"
+            :props="{
+              label: translate['cms-auth-already_authenticated'],
+              description: userLabel
+            }"
+          />
+        </ComponentStorageOutlet>
+      </section>
+    </main>
+  </CmsLayoutDefault>
 </template>
 
 <style lang="scss">
-.cms-main-page {
+.cms-page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  min-height: 100dvh;
-  padding-block: 24px;
-  padding-inline: 16px;
+  gap: var(--cms-page-gap);
+  flex: 1 1 0;
+  padding-block: var(--cms-page-padding-block);
+  padding-inline: var(--cms-page-padding-inline);
   box-sizing: border-box;
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--cms-header-gap);
   }
 
   &__content {
@@ -85,7 +88,7 @@ const userLabel = computed(() => userItem.value.getFullName() || userItem.value.
 
   &__card {
     width: 100%;
-    max-width: 640px;
+    max-width: var(--cms-card-max-width);
   }
 }
 </style>

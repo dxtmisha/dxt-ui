@@ -1,0 +1,15 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `reject`
+
+Срабатывает для файлов, которые не добавлены: больше `maxFileSize` или сверх `maxlength`. За один выбор событие может прийти дважды, поэтому накапливайте файлы, а не заменяйте их.
+
+**Параметры:**
+- `files: File[]` — отклонённые файлы.
+
+<Source
+    code={`
+<InputFile :maxlength="3" @reject="files => rejected.push(...files)"/>
+  `}
+    language="html"
+/>

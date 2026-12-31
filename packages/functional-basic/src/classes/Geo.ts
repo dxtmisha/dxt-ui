@@ -2,8 +2,13 @@ import { GeoInstance } from './GeoInstance'
 import { ServerStorage } from './ServerStorage'
 
 import {
+  type GeoClimate,
+  type GeoHemisphere,
   type GeoItem,
-  type GeoItemFull
+  type GeoItemFull,
+  type GeoRegion,
+  type GeoSeason,
+  type GeoTimeOfDay
 } from '../types/geoTypes'
 
 /** Storage key for GeoInstance / Ключ хранилища для GeoInstance */
@@ -42,6 +47,16 @@ export class Geo {
    */
   static set(code?: string, save?: boolean): void {
     this.getObject().set(code, save)
+  }
+
+  /**
+   * Checks whether the current country is in the Southern Hemisphere.
+   *
+   * Проверяет, находится ли текущая страна в Южном полушарии.
+   * @returns true if in the Southern Hemisphere / true, если страна в Южном полушарии
+   */
+  static isSouthernHemisphere(): boolean {
+    return this.getObject().isSouthernHemisphere()
   }
 
   /**
@@ -89,6 +104,16 @@ export class Geo {
   }
 
   /**
+   * Returns the climatic belt for the current country.
+   *
+   * Возвращает климатический пояс для текущей страны.
+   * @returns climatic belt / климатический пояс
+   */
+  static getClimate(): GeoClimate {
+    return this.getObject().getClimate()
+  }
+
+  /**
    * Returns the 2-letter code of the current country.
    *
    * Возвращает 2-буквенный код текущей страны.
@@ -106,6 +131,16 @@ export class Geo {
    */
   static getFirstDay(): string {
     return this.getObject().getFirstDay()
+  }
+
+  /**
+   * Returns the Earth hemisphere ('north' or 'south') for the current country.
+   *
+   * Возвращает полушарие Земли ('north' или 'south') для текущей страны.
+   * @returns Earth hemisphere / полушарие Земли
+   */
+  static getHemisphere(): GeoHemisphere {
+    return this.getObject().getHemisphere()
   }
 
   /**
@@ -180,6 +215,29 @@ export class Geo {
   }
 
   /**
+   * Returns the geographic world region for the current country.
+   *
+   * Возвращает географический регион мира для текущей страны.
+   * @returns geographic region / географический регион
+   */
+  static getRegion(): GeoRegion {
+    return this.getObject().getRegion()
+  }
+
+  /**
+   * Returns the meteorological season for the current country and given date.
+   * Takes the country's hemisphere into account (seasons are inverted in the Southern Hemisphere).
+   *
+   * Возвращает метеорологический сезон для текущей страны и указанной даты.
+   * Учитывает полушарие страны (в Южном полушарии сезоны инвертированы).
+   * @param date reference date (defaults to current date) / дата для расчёта (по умолчанию текущая)
+   * @returns meteorological season / метеорологический сезон
+   */
+  static getSeason(date?: Date): GeoSeason {
+    return this.getObject().getSeason(date)
+  }
+
+  /**
    * Returns the combined locale string in the standard format (e.g., 'en-US').
    *
    * Возвращает комбинированную строку локали в стандартном формате (например, 'ru-RU').
@@ -197,6 +255,17 @@ export class Geo {
    */
   static getTimezone(): number {
     return this.getObject().getTimezone()
+  }
+
+  /**
+   * Returns the time of day period ('morning', 'day', 'evening', or 'night') for a given date.
+   *
+   * Возвращает время суток ('morning', 'day', 'evening' или 'night') для указанной даты.
+   * @param date reference date (defaults to current date) / дата для расчёта (по умолчанию текущая)
+   * @returns time of day / время суток
+   */
+  static getTimeOfDay(date?: Date): GeoTimeOfDay {
+    return this.getObject().getTimeOfDay(date)
   }
 
   /**

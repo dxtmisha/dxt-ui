@@ -1,0 +1,15 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `delete`
+
+Срабатывает после удаления файла из значения кнопкой удаления. По умолчанию удаление подтверждается в диалоге.
+
+**Параметры:**
+- `item: InputFileValueItem` — удалённый элемент.
+
+<Source
+    code={`
+<InputFile v-model="files" @delete="removeFromServer"/>
+  `}
+    language="html"
+/>

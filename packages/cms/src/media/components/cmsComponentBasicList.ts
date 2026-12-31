@@ -15,7 +15,9 @@ import { D1MotionAxis } from '@dxtmisha/d1/D1MotionAxis'
 import { D1NavigationPanel } from '@dxtmisha/d1/D1NavigationPanel'
 import { D1Section } from '@dxtmisha/d1/D1Section'
 import { D1SegmentControl } from '@dxtmisha/d1/D1SegmentControl'
+import { D1Sidebar } from '@dxtmisha/d1/D1Sidebar'
 import { D1Surface } from '@dxtmisha/d1/D1Surface'
+import { D1TextDescription } from '@dxtmisha/d1/D1TextDescription'
 
 import { CmsAuthorizationForm } from '../../components/CmsAuthorizationForm'
 import { CmsNavigation } from '../../components/CmsNavigation'
@@ -105,8 +107,16 @@ export const cmsComponentBasicList: ComponentStorageList = [
     component: D1SegmentControl
   },
   {
+    name: 'sidebar',
+    component: D1Sidebar
+  },
+  {
     name: 'surface',
     component: D1Surface
+  },
+  {
+    name: 'text-description',
+    component: D1TextDescription
   },
   {
     name: 'theme-switch',

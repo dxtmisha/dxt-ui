@@ -15019,12 +15019,12 @@
               "width": {
                 "name": "--d1-navigationPanel-width",
                 "type": "var",
-                "value": "88dvw"
+                "value": "min(88dvw, {ref.spacing.80})"
               },
               "menuWidth": {
                 "name": "--d1-navigationPanel-menuWidth",
                 "type": "var",
-                "value": "calc(88dvw - {??compactWidth})"
+                "value": "calc({??width} - {??compactWidth})"
               }
             }
           }

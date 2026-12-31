@@ -1,0 +1,15 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `retry`
+
+Triggered by the retry button of an item with the `error` status. The application starts the upload again and updates `status`.
+
+**Parameters:**
+- `item: InputFileValueItem` — item to upload again.
+
+<Source
+    code={`
+<InputFile v-model="files" @retry="upload"/>
+  `}
+    language="html"
+/>

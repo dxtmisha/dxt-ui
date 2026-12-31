@@ -1,0 +1,15 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `crop`
+
+Triggered after the crop area of an image is saved. The coordinates are written into `crop` of the item.
+
+**Parameters:**
+- `item: InputFileValueItem` — item with the new `crop`.
+
+<Source
+    code={`
+<InputFile v-model="files" crop @crop="saveCrop"/>
+  `}
+    language="html"
+/>

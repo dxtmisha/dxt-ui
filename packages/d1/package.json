@@ -993,6 +993,10 @@
     "./D1MapControlSearch": {
       "types": "./dist/library/D1MapControlSearch.d.ts",
       "default": "./dist/library/D1MapControlSearch.js"
+    },
+    "./D1InputFile": {
+      "types": "./dist/library/D1InputFile.d.ts",
+      "default": "./dist/library/D1InputFile.js"
     }
   },
   "buildOptions": {

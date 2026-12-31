@@ -2,7 +2,7 @@
 import { useCmsUser } from '../../composables/useCmsUser'
 
 import CmsAuthorizationPage from '../../pages/CmsAuthorizationPage.vue'
-import CmsMainPage from '../../pages/CmsMainPage.vue'
+import CmsPage from '../../pages/CmsPage.vue'
 
 import {
   CmsAppDefaults,
@@ -31,7 +31,7 @@ initUser()
 <template>
   <div class="cms-app">
     <slot v-if="isUserAuthenticated">
-      <CmsMainPage />
+      <CmsPage />
     </slot>
     <CmsAuthorizationPage v-else-if="!userLoading" />
   </div>

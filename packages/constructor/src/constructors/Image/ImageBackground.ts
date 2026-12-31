@@ -183,12 +183,19 @@ export class ImageBackground {
    * @returns background-size string or null / строка background-size или null
    */
   protected getSizeByCoordinator(): string | null {
-    const {
-      width,
-      height
-    } = this.coordinator().backgroundSize
+    const data = this.data()
 
-    return this.getSize(width, height)
+    if (data.isImage()) {
+      const image = data.image.value
+      const coordinator = this.coordinator()
+      const { width, height } = coordinator.backgroundSize
+      const area = coordinator.size
+
+      // The side is chosen by the shape of the selected area, not of the whole image, so that the area covers the element
+      return image.height * area.height < image.width * area.width ? `auto ${height}` : `${width} auto`
+    }
+
+    return null
   }
 
   /**

@@ -49,6 +49,13 @@
       gap: var(--d1-sys-spacing-x);
     }
     
+    &__imageCrop {
+      margin: 0 auto;
+      
+      @include ui.width(#{100%});
+      max-width: calc(60dvh * var(--d1-imageCrop-sys-aspect-ratio));
+    }
+    
     @include ui.focus {
       @include ui.gradientOpacity(#{var(--d1-sys-opacity-focus)}); @include ui.gradient('init');
     }

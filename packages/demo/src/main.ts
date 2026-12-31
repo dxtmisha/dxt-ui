@@ -7,7 +7,7 @@ import { registerFileIcons } from '@dxtmisha/media/files'
 import { UsSvg, VnSvg } from '@dxtmisha/media/flags'
 import { registerSocialIcons } from '@dxtmisha/media/socials'
 
-import { initCms } from '../../cms/src/functions/initCms/initCms'
+import { dxtCmsPlugin } from '../../cms/src/functions/dxtCmsPlugin'
 import { CmsGlobalKey } from '../../cms/src/types/cmsInitTypes'
 
 import App from './App.vue'
@@ -22,11 +22,6 @@ registerFileIcons()
 registerSocialIcons()
 Icons.add('flag-us', UsSvg)
 Icons.add('flag-vn', VnSvg)
-initCms({
-  global: {
-    [CmsGlobalKey.passwordResetSms]: true
-  }
-})
 const googleMapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY
 initMaps({
   provider: googleMapsApiKey ? MapProvider.google : MapProvider.openStreetMap,
@@ -60,6 +55,16 @@ export function createApp() {
       options: {
         scrollBehavior: () => ({ top: 0, left: 0 })
       }
-    }
+    },
+    plugins: [
+      {
+        plugin: dxtCmsPlugin,
+        options: {
+          global: {
+            [CmsGlobalKey.passwordResetSms]: true
+          }
+        }
+      }
+    ]
   })
 }

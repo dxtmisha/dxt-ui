@@ -64,6 +64,9 @@ const design = new InputFileItemDesign(
       progress: D1Progress
     },
     compMod: {
+      dialogCrop: computed(() => ({
+        width: 'lg'
+      })),
       buttonCrop: computed(() => ({
         secondary: true,
         roundedFull: true,

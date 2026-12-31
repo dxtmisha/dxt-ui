@@ -124,6 +124,7 @@ import D1InputCode from '../../src/components/Ui/InputCode/D1InputCodeAiWiki.vue
 import D1InputCodeItem from '../../src/components/Ui/InputCodeItem/D1InputCodeItemAiWiki.vue'
 import D1InputCountry from '../../src/components/Ui/InputCountry/D1InputCountryAiWiki.vue'
 import D1InputDate from '../../src/components/Ui/InputDate/D1InputDateAiWiki.vue'
+import D1InputFile from '../../src/components/Ui/InputFile/D1InputFileAiWiki.vue'
 import D1InputFileDropzone from '../../src/components/Ui/InputFileDropzone/D1InputFileDropzoneAiWiki.vue'
 import D1InputFileItem from '../../src/components/Ui/InputFileItem/D1InputFileItemAiWiki.vue'
 import D1InputImage from '../../src/components/Ui/InputImage/D1InputImageAiWiki.vue'
@@ -349,6 +350,7 @@ export const aiList: any[] = [
   D1InputCodeItem,
   D1InputCountry,
   D1InputDate,
+  D1InputFile,
   D1InputFileDropzone,
   D1InputFileItem,
   D1InputImage,

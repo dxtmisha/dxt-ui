@@ -1,0 +1,11 @@
+{
+  "main": "{d.inputFile}",
+  "gap": "{sys.spacing.x}",
+  "~appearance": {
+    "~tile": {
+      "#list": {
+        "gap": "{sys.spacing.x}"
+      }
+    }
+  }
+}

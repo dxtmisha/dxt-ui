@@ -1,0 +1,15 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `delete`
+
+Triggered after a file is removed from the value by the delete button. By default the removal is confirmed in a dialog.
+
+**Parameters:**
+- `item: InputFileValueItem` — removed item.
+
+<Source
+    code={`
+<InputFile v-model="files" @delete="removeFromServer"/>
+  `}
+    language="html"
+/>

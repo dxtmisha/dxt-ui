@@ -123,6 +123,7 @@ import { wikiDescriptionsInputCode } from './wikiDescriptionsInputCode'
 import { wikiDescriptionsInputCodeItem } from './wikiDescriptionsInputCodeItem'
 import { wikiDescriptionsInputCountry } from './wikiDescriptionsInputCountry'
 import { wikiDescriptionsInputDate } from './wikiDescriptionsInputDate'
+import { wikiDescriptionsInputFile } from './wikiDescriptionsInputFile'
 import { wikiDescriptionsInputFileDropzone } from './wikiDescriptionsInputFileDropzone'
 import { wikiDescriptionsInputFileItem } from './wikiDescriptionsInputFileItem'
 import { wikiDescriptionsInputImage } from './wikiDescriptionsInputImage'
@@ -347,6 +348,7 @@ export const wikiDescriptions: StorybookComponentsDescription = [
   wikiDescriptionsInputCodeItem,
   wikiDescriptionsInputCountry,
   wikiDescriptionsInputDate,
+  wikiDescriptionsInputFile,
   wikiDescriptionsInputFileDropzone,
   wikiDescriptionsInputFileItem,
   wikiDescriptionsInputImage,

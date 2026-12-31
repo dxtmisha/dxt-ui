@@ -1,0 +1,15 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `retry`
+
+Срабатывает по кнопке повтора у элемента со статусом `error`. Приложение запускает загрузку заново и обновляет `status`.
+
+**Параметры:**
+- `item: InputFileValueItem` — элемент для повторной загрузки.
+
+<Source
+    code={`
+<InputFile v-model="files" @retry="upload"/>
+  `}
+    language="html"
+/>

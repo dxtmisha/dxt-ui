@@ -1,3 +1,5 @@
+import './style.scss'
+
 // Classes
 export * from './classes/CmsApiPath'
 export * from './classes/CmsCodeItemAbstract'
@@ -14,6 +16,7 @@ export * from './classes/CmsUserItem'
 // Composables
 export * from './composables/useCmsAuth'
 export * from './composables/useCmsAuthForm'
+export * from './composables/useCmsAuthorizationBackground'
 export * from './composables/useCmsNavigation'
 export * from './composables/useCmsPasswordReset'
 export * from './composables/useCmsPasswordResetForm/useCmsPasswordResetForm'
@@ -36,6 +39,7 @@ export * from './composables/useCmsUser'
 
 // Functions
 export * from './functions/dxtCmsPlugin'
+export * from './functions/getCmsAuthorizationBackground'
 export * from './functions/getCmsThemeDarkClass'
 export * from './functions/initCms/initCms'
 export * from './functions/initCms/initCmsApiPath'
@@ -51,6 +55,7 @@ export * from './types/cmsCodeItemTypes'
 export * from './types/cmsCreatedOriginTypes'
 export * from './types/cmsIconTypes'
 export * from './types/cmsInitTypes'
+export * from './types/cmsLandscapeTypes'
 export * from './types/cmsNavigationTypes'
 export * from './types/cmsThemeTypes'
 export * from './types/user/cmsAuthTypes'

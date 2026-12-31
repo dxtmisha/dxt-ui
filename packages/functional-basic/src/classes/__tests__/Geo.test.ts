@@ -238,4 +238,54 @@ describe('Geo', () => {
       expect(() => Geo.addList(undefined)).not.toThrow()
     })
   })
+
+  describe('Geography Metadata & Season', () => {
+    it('should return region, hemisphere, climate, and isSouthernHemisphere for countries', () => {
+      Geo.set('vi-VN')
+      expect(Geo.getRegion()).toBe('asia')
+      expect(Geo.getHemisphere()).toBe('north')
+      expect(Geo.isSouthernHemisphere()).toBe(false)
+      expect(Geo.getClimate()).toBe('tropical')
+
+      Geo.set('en-AU')
+      expect(Geo.getRegion()).toBe('oceania')
+      expect(Geo.getHemisphere()).toBe('south')
+      expect(Geo.isSouthernHemisphere()).toBe(true)
+      expect(Geo.getClimate()).toBe('subtropical')
+
+      Geo.set('is-IS')
+      expect(Geo.getRegion()).toBe('europe')
+      expect(Geo.getClimate()).toBe('polar')
+
+      Geo.set('ar-AE')
+      expect(Geo.getRegion()).toBe('middle-east')
+      expect(Geo.getClimate()).toBe('arid')
+    })
+
+    it('should compute Northern Hemisphere seasons accurately', () => {
+      Geo.set('en-GB')
+      expect(Geo.getSeason(new Date(2026, 0, 15))).toBe('winter')
+      expect(Geo.getSeason(new Date(2026, 3, 15))).toBe('spring')
+      expect(Geo.getSeason(new Date(2026, 6, 15))).toBe('summer')
+      expect(Geo.getSeason(new Date(2026, 9, 15))).toBe('autumn')
+      expect(Geo.getSeason(new Date(2026, 11, 20))).toBe('winter')
+    })
+
+    it('should invert seasons for Southern Hemisphere countries', () => {
+      Geo.set('en-AU')
+      expect(Geo.getSeason(new Date(2026, 0, 15))).toBe('summer')
+      expect(Geo.getSeason(new Date(2026, 3, 15))).toBe('autumn')
+      expect(Geo.getSeason(new Date(2026, 6, 15))).toBe('winter')
+      expect(Geo.getSeason(new Date(2026, 9, 15))).toBe('spring')
+      expect(Geo.getSeason(new Date(2026, 11, 20))).toBe('summer')
+    })
+
+    it('should determine time of day period accurately', () => {
+      expect(Geo.getTimeOfDay(new Date(2026, 0, 1, 7, 0))).toBe('morning')
+      expect(Geo.getTimeOfDay(new Date(2026, 0, 1, 14, 0))).toBe('day')
+      expect(Geo.getTimeOfDay(new Date(2026, 0, 1, 19, 0))).toBe('evening')
+      expect(Geo.getTimeOfDay(new Date(2026, 0, 1, 23, 0))).toBe('night')
+      expect(Geo.getTimeOfDay(new Date(2026, 0, 1, 3, 0))).toBe('night')
+    })
+  })
 })

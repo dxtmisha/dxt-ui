@@ -29,6 +29,9 @@ export enum CmsGlobalKey {
   themeDarkClass = 'cms:theme-dark-class'
 }
 
+/** Authorization background value: static URL string or sync/async resolver function / Значение фона авторизации: статическая строка URL или синхронная/асинхронная функция-резолвер */
+export type CmsAuthorizationBackground = string | (() => string | Promise<string>)
+
 /** Global configuration values stored in `GlobalServer` / Глобальные значения конфигурации, сохраняемые в `GlobalServer` */
 export interface CmsGlobalOptions {
   /** Active design system prefix (default: `'d1'`) / Префикс активной дизайн-системы (по умолчанию: `'d1'`) */
@@ -39,8 +42,8 @@ export interface CmsGlobalOptions {
   [CmsGlobalKey.title]?: string
   /** Bottom footer text displayed on CMS auth pages / Нижний текст на страницах авторизации CMS */
   [CmsGlobalKey.footer]?: string
-  /** Background image URL for the authorization page / Ссылка на фоновую картинку для страницы авторизации */
-  [CmsGlobalKey.authorizationBackground]?: string
+  /** Background image URL or sync/async resolver function for the authorization page / Ссылка или синхронная/асинхронная функция-резолвер фоновой картинки для страницы авторизации */
+  [CmsGlobalKey.authorizationBackground]?: CmsAuthorizationBackground
   /** Whether password reset is available (default: `true`) / Доступно ли восстановление пароля (по умолчанию: `true`) */
   [CmsGlobalKey.passwordReset]?: boolean
   /** Whether password reset via email is available (default: `true`) / Доступно ли восстановление пароля через email (по умолчанию: `true`) */

@@ -205,4 +205,29 @@ describe('useCmsSections', () => {
     expect(sections.sectionsListTop.value[0]?.label).toBe('Панель управления')
     expect(sections.sectionsRoutes.value[0]?.name).toBe('cms-nav-dashboard-route')
   })
+
+  it('strips router-only fields from navigation items and avoids double slashes in generated route paths', () => {
+    const DummyView = { name: 'DummyView' }
+
+    Registry.add({
+      id: '/reports',
+      group: CmsNavigationGroup.top,
+      data: {
+        label: 'Reports',
+        component: DummyView,
+        meta: { requiresAuth: true },
+        redirect: '/reports/main',
+        children: []
+      }
+    })
+
+    const sections = useCmsSections()
+    const item = sections.sectionsListTop.value[0]
+
+    expect(item?.component).toBeUndefined()
+    expect(item?.meta).toBeUndefined()
+    expect(item?.redirect).toBeUndefined()
+    expect(item?.children).toBeUndefined()
+    expect(sections.sectionsRoutes.value[0]?.path).toBe('/reports')
+  })
 })

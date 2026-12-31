@@ -1,0 +1,15 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `add`
+
+Срабатывает после того, как выбранные или сброшенные файлы добавлены в значение. Во время обработки `v-model` уже содержит новые элементы.
+
+**Параметры:**
+- `items: InputFileValueItem[]` — добавленные элементы.
+
+<Source
+    code={`
+<InputFile v-model="files" @add="upload"/>
+  `}
+    language="html"
+/>

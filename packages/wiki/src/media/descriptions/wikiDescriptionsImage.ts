@@ -155,9 +155,9 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         // 2. Coordinator: verifies computed position variables on img
         const coordinatorImg = images[3].querySelector('img')
         await expect(coordinatorImg).toBeInTheDocument()
-        await expect(coordinatorImg?.style.objectPosition).toBe('65% 75%')
-        await expect(coordinatorImg?.style.getPropertyValue('--sys-transform-originX')).toBe('65%')
-        await expect(coordinatorImg?.style.getPropertyValue('--sys-transform-originY')).toBe('75%')
+        await expect(coordinatorImg?.style.objectPosition).toBe('80% 85.7143%')
+        await expect(coordinatorImg?.style.getPropertyValue('--sys-transform-originX')).toBe('80%')
+        await expect(coordinatorImg?.style.getPropertyValue('--sys-transform-originY')).toContain('85.714')
 
         // 3. x, y: verifies exact object-position and transform origins
         const offsetImg = images[4].querySelector('img')
@@ -865,10 +865,10 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         await expect(images[4].style.backgroundPositionY).toBe('50%')
 
         await expect(images[5].style.backgroundPositionX).toBe('50%')
-        await expect(images[5].style.backgroundPositionY).toBe('35%')
+        await expect(images[5].style.backgroundPositionY).toBe('20%')
 
-        await expect(images[6].style.backgroundPositionX).toBe('55%')
-        await expect(images[6].style.backgroundPositionY).toBe('45%')
+        await expect(images[6].style.backgroundPositionX).toBe('60%')
+        await expect(images[6].style.backgroundPositionY).toBe('37.5%')
 
         // x only, y only, and x + y positioning styles on root element
         await expect(images[7].style.backgroundPositionX).toBe('20%')
@@ -881,15 +881,15 @@ export const wikiDescriptionsImage: StorybookComponentsDescriptionItem = {
         await expect(images[9].style.backgroundPositionY).toBe('80%')
 
         // Coordinator takes priority over explicit x and y props ([10, 20, 30, 40] -> 60%, 40%)
-        await expect(images[10].style.backgroundPositionX).toBe('60%')
-        await expect(images[10].style.backgroundPositionY).toBe('40%')
+        await expect(images[10].style.backgroundPositionX).toBe('66.6667%')
+        await expect(images[10].style.backgroundPositionY).toBe('25%')
 
         // 11-13. tag-img combined with coordinator, x only, and y only
         const img11 = images[11].querySelector('img')
         await expect(img11).toBeInTheDocument()
-        await expect(img11?.style.objectPosition).toBe('50% 35%')
+        await expect(img11?.style.objectPosition).toBe('50% 20%')
         await expect(img11?.style.getPropertyValue('--sys-transform-originX')).toBe('50%')
-        await expect(img11?.style.getPropertyValue('--sys-transform-originY')).toBe('35%')
+        await expect(img11?.style.getPropertyValue('--sys-transform-originY')).toBe('20%')
 
         const img12 = images[12].querySelector('img')
         await expect(img12).toBeInTheDocument()

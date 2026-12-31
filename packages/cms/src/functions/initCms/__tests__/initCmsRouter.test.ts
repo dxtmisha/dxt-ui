@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RouterItemRef } from '@dxtmisha/functional'
 import { Registry } from '@dxtmisha/functional-basic'
 
-import { useCmsNavigation } from '../../../composables/useCmsNavigation'
 import { useCmsSections } from '../../../composables/useCmsSections'
 import { initCmsRouter } from '../initCmsRouter'
 
@@ -21,12 +20,10 @@ const DummyPage = defineComponent({
 describe('initCmsRouter', () => {
   beforeEach(() => {
     Registry.reset()
-    useCmsNavigation().destroyExecute?.()
     useCmsSections().destroyExecute?.()
   })
 
   afterEach(() => {
-    useCmsNavigation().destroyExecute?.()
     useCmsSections().destroyExecute?.()
     Registry.reset()
     vi.restoreAllMocks()
@@ -67,7 +64,7 @@ describe('initCmsRouter', () => {
     expect(RouterItemRef.get()).toBe(router)
   })
 
-  it('adds CMS routes to an existing router without overwriting existing routes by name', () => {
+  it('adds CMS routes to an existing router with priority over existing routes with the same name', () => {
     const existingRouter = createRouter({
       history: createMemoryHistory(),
       routes: [
@@ -96,7 +93,7 @@ describe('initCmsRouter', () => {
 
     expect(returnedRouter).toBe(existingRouter)
     expect(existingRouter.hasRoute('users')).toBe(true)
-    expect(existingRouter.getRoutes().find(route => route.name === 'dashboard')?.path).toBe('/custom-home')
+    expect(existingRouter.getRoutes().find(route => route.name === 'dashboard')?.path).toBe('/dashboard')
     expect(RouterItemRef.get()).toBe(existingRouter)
   })
 
@@ -137,33 +134,5 @@ describe('initCmsRouter', () => {
     expect(existingRouter.hasRoute('dashboard')).toBe(false)
     expect(existingRouter.hasRoute('reports')).toBe(true)
     expect(existingRouter.hasRoute('app-home')).toBe(true)
-  })
-
-  it('synchronizes useCmsNavigation().navigationSelected on route changes', async () => {
-    const existingRouter = createRouter({
-      history: createMemoryHistory(),
-      routes: []
-    })
-
-    Registry.addList([
-      {
-        id: 'dashboard',
-        group: CmsNavigationGroup.top,
-        data: { path: '/dashboard', component: DummyPage }
-      },
-      {
-        id: 'settings',
-        group: CmsNavigationGroup.bottom,
-        data: { path: '/settings', component: DummyPage }
-      }
-    ])
-
-    initCmsRouter(existingRouter)
-
-    await existingRouter.push('/dashboard')
-    expect(useCmsNavigation().navigationSelected.value).toBe('dashboard')
-
-    await existingRouter.push('/settings')
-    expect(useCmsNavigation().navigationSelected.value).toBe('settings')
   })
 })

@@ -297,6 +297,16 @@ export class TextInclude {
     return this.get('textFavorite')
   }
 
+  /** File limit reached text / Текст о достижении лимита файлов */
+  get fileLimit(): string | undefined {
+    return this.get('textFileLimit')
+  }
+
+  /** Plural forms of the word for files / Формы множественного числа слова «файл» */
+  get fileWords(): string | undefined {
+    return this.get('textFileWords')
+  }
+
   /** First page text / Текст первой страницы */
   get first(): string | undefined {
     return this.get('textFirst')

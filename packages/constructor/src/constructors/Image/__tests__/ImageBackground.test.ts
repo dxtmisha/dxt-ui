@@ -110,6 +110,21 @@ describe('ImageBackground', () => {
     })
   })
 
+  describe('Crop area shape', () => {
+    it.each([
+      [200, 400, [80, 0, 0, 0], 'auto 500%'],
+      [400, 200, [0, 80, 0, 0], '500% auto']
+    ] satisfies Array<[number, number, ImageProps['coordinator'], string]>)('should cover the element by the shape of the area of a %i by %i image', async (width, height, coordinator, expected) => {
+      const fixture = mountImageGraph(reactive({ value: '/photo.png', coordinator }))
+
+      await flushUpdates()
+      loadImage(browser.images[0]!, width, height)
+      await flushUpdates()
+
+      expect(fixture.item.background.size.value).toBe(expected)
+    })
+  })
+
   describe('Priority resolution and fallback chain', () => {
     it('should resolve priority in order: coordinator -> adaptive -> size', async () => {
       const props = reactive<ImageProps>({

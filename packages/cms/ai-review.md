@@ -14,3 +14,5 @@ CmsAuthenticatedWarning
 CmsAuthorization
 CmsThemeSwitch
 CmsIcon
+useCmsNavigation
+useCmsSections

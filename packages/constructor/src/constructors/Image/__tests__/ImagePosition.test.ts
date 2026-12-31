@@ -21,14 +21,24 @@ describe('ImagePosition', () => {
       expect(coordinatorGetter).not.toHaveBeenCalled()
     })
 
-    it('should calculate center position percentages from crop coordinates', () => {
+    it.each([
+      [[0, 50, 50, 0], '0%', '0%'],
+      [[50, 0, 0, 50], '100%', '100%']
+    ] satisfies Array<[ImageProps['coordinator'], string, string]>)('should align the area of %j with the same edges of the element', (coordinator, x, y) => {
+      const props: ImageProps = { coordinator }
+      const position = new ImagePosition(props, () => new ImageCoordinator(props))
+
+      expect([position.x, position.y]).toEqual([x, y])
+    })
+
+    it('should calculate position percentages from crop coordinates', () => {
       const props: ImageProps = { coordinator: [10, 20, 30, 40] }
       const coordinator = new ImageCoordinator(props)
       const position = new ImagePosition(props, () => coordinator)
 
-      // x: left (40) + width (100 - 20 - 40 = 40) / 2 = 60%
-      // y: top (10) + height (100 - 30 - 10 = 60) / 2 = 40%
-      expect([position.x, position.y]).toEqual(['60%', '40%'])
+      // x: left (40) of the cut part (40 + 20 = 60)
+      // y: top (10) of the cut part (10 + 30 = 40)
+      expect([position.x, position.y]).toEqual(['66.66666666666666%', '25%'])
     })
   })
 
@@ -60,7 +70,7 @@ describe('ImagePosition', () => {
       const coordinator = new ImageCoordinator(props)
       const position = new ImagePosition(props, () => coordinator)
 
-      expect([position.x, position.y]).toEqual(['60%', '40%'])
+      expect([position.x, position.y]).toEqual(['66.66666666666666%', '25%'])
 
       props.coordinator = [0, 10]
       expect([position.x, position.y]).toEqual(['50%', '50%'])

@@ -1,0 +1,15 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `add`
+
+Triggered after files are selected or dropped and added to the value. A `v-model` already contains the new items when the handler runs.
+
+**Parameters:**
+- `items: InputFileValueItem[]` — added items.
+
+<Source
+    code={`
+<InputFile v-model="files" @add="upload"/>
+  `}
+    language="html"
+/>

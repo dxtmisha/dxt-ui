@@ -1,0 +1,40 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+The `InputFile` component is a form field for several files: a drop zone on top and the list of chosen files below.
+
+It is assembled from the field label, `InputFileDropzone`, the field message and one `InputFileItem` per file. The value of the field is an array of file items (`name`, `size`, `type`, `file`, `value`, `crop`, `status`, `loading`). The component does not send files anywhere: the application uploads them and writes `status` and `loading` back into the items.
+
+The native file input holds only the last selection, so it gets no `name`: read the files from the value or from `Form`. A `required` field is satisfied by any listed file, including a file saved earlier and known only by its name.
+
+**Key features:**
+
+- **Drop zone and list:** drag and drop or a file dialog, new files are added to the list
+- **Value as data:** `v-model` with an array of file items
+- **Upload state:** progress, success, error and retry per file
+- **Limits:** `accept`, `maxFileSize`, `maxlength` and single file mode
+- **Field behaviour:** label, messages, validation, `disabled`, `readonly` and `Form` registration
+
+**Common use cases:**
+
+- Attachments of a message, a request or a ticket
+- Documents and photos of a profile form
+
+<Source
+    code={`
+<script setup>
+const files = ref([])
+</script>
+
+<template>
+  <InputFile
+    v-model="files"
+    label="Attachments"
+    accept=".pdf,image/*"
+    :maxlength="5"
+  />
+</template>
+  `}
+    language="html"
+/>
+
+> InputFile keeps the list of files as a field value and leaves the upload itself to the application.

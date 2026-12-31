@@ -1,25 +1,26 @@
-import { h, type VNode } from 'vue'
+import { h, mergeProps, type VNode } from 'vue'
 import {
   type ConstrOptions,
-  type ConstrStyles,
   DesignConstructorAbstract
 } from '@dxtmisha/functional'
 
 import { InputFile } from './InputFile'
 
-import {
-  type InputFilePropsBasic
-} from './props'
-import {
-  type InputFileClasses,
-  type InputFileComponents,
-  type InputFileEmits,
-  type InputFileExpose,
-  type InputFileSlots
+import type { InputFilePropsBasic } from './props'
+import type {
+  InputFileClasses,
+  InputFileComponents,
+  InputFileEmits,
+  InputFileExpose,
+  InputFileSlots
 } from './types'
 
 /**
- * InputFileDesign
+ * Design constructor class representing the visual assembly of the InputFile component:
+ * label, drop zone, message and the list of files.
+ *
+ * Класс конструктора дизайна, представляющий визуальную сборку компонента InputFile:
+ * метка, область сброса, сообщение и список файлов.
  */
 export class InputFileDesign<
   COMP extends InputFileComponents,
@@ -35,14 +36,17 @@ export class InputFileDesign<
     CLASSES,
     P
   > {
+  /** Orchestrator item / Элемент оркестратора */
   protected readonly item: InputFile
 
   /**
-   * Constructor
-   * @param name class name/ название класса
-   * @param props properties/ свойства
-   * @param options list of additional parameters/ список дополнительных параметров
-   * @param ItemConstructor constructors item class/ класс элемента конструкторов
+   * Constructor.
+   *
+   * Конструктор.
+   * @param name class name / название класса
+   * @param props properties / свойства
+   * @param options list of additional parameters / список дополнительных параметров
+   * @param ItemConstructor constructors item class / класс элемента конструкторов
    */
   constructor(
     name: string,
@@ -57,20 +61,46 @@ export class InputFileDesign<
     )
 
     this.item = this.createLogic(ItemConstructor)
-
-    // TODO: Method for initializing base objects
-    // TODO: Метод для инициализации базовых объектов
   }
 
   /**
-   * Initialization of all the necessary properties for work
+   * Rendering method for the list of files.
+   *
+   * Метод рендеринга списка файлов.
+   * @returns array of virtual nodes / массив виртуальных нод
+   */
+  readonly renderList = (): VNode[] => {
+    const list = this.item.i('list')
+
+    if (!list.is) {
+      return []
+    }
+
+    return [
+      h(
+        'div',
+        {
+          ...this.getKeyClass('list'),
+          role: 'list'
+        },
+        list.render()
+      )
+    ]
+  }
+
+  /**
+   * Initialization of all the necessary properties for work.
    *
    * Инициализация всех необходимых свойств для работы.
+   * @returns expose object / объект экспонирования
    */
   protected override initExpose(): EXPOSE {
     return {
-      // TODO: list of properties for export
-      // TODO: список свойств для экспорта
+      ...this.item.i('value').expose(),
+      ...this.item.i('validation').expose(),
+      toFocus: () => this.item.focus(),
+      open: this.item.i('eventItem').open,
+      clear: this.item.clear
     } as EXPOSE
   }
 
@@ -78,42 +108,44 @@ export class InputFileDesign<
    * Improvement of the obtained list of classes.
    *
    * Доработка полученного списка классов.
+   * @returns list of classes / список классов
    */
   protected initClasses(): Partial<CLASSES> {
     return {
       main: {},
       ...{
         // :classes [!] System label / Системная метка
+        dropzone: this.naming.getSubClass('dropzone'),
+        list: this.naming.getSubClass('list'),
+        item: this.naming.getSubClass('item')
         // :classes [!] System label / Системная метка
       }
     } as Partial<CLASSES>
   }
 
   /**
-   * Refinement of the received list of styles.
-   *
-   * Доработка полученного списка стилей.
-   */
-  protected override initStyles(): ConstrStyles {
-    return {
-      // TODO: list of user styles
-      // TODO: список пользовательских стилей
-    }
-  }
-
-  /**
    * A method for rendering.
    *
    * Метод для рендеринга.
+   * @returns rendered virtual node / отрендеренная виртуальная нода
    */
   protected initRender(): VNode {
-    // const children: any[] = []
-
-    return h('div', {
-      // ...this.getAttrs(),
-      ref: this.element,
-      class: this.classes?.value.main,
-      style: this.styles?.value
-    })
+    return h(
+      'div',
+      mergeProps(
+        this.getAttrs(),
+        this.item.aria,
+        this.getRootBindings()
+      ),
+      [
+        ...this.item.i('label').render(this.slots?.label ? { label: this.slots.label } : undefined),
+        ...this.item.i('dropzone').render(
+          this.slots?.default ? { default: this.slots.default } : undefined,
+          { class: this.classes?.value.dropzone }
+        ),
+        ...this.item.i('message').render(),
+        ...this.renderList()
+      ]
+    )
   }
 }

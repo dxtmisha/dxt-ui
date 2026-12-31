@@ -53,6 +53,8 @@ export class TextIncludeInstance {
     entriesMatch: 'Entries do not match',
     error: 'Error',
     favorite: 'Favorite',
+    fileLimit: 'File limit reached',
+    fileWords: 'file|files',
     first: 'First',
     gallery: 'Image gallery',
     galleryCounter: '[index] / [count]',

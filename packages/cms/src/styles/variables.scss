@@ -1,0 +1,20 @@
+:root {
+  // Page layout & spacing / Лейаут и отступы страниц
+  --cms-page-gap: var(--d1-sys-spacing-xl, 1.5rem);
+  --cms-page-padding-block: var(--d1-sys-spacing-xl, 1.5rem);
+  --cms-page-padding-inline: var(--d1-sys-spacing-md, 1rem);
+  --cms-page-min-height: 100dvh;
+
+  // Header / Шапка страницы
+  --cms-header-gap: var(--d1-sys-spacing-md, 1rem);
+
+  // Content cards / Карточки контента
+  --cms-card-max-width: var(--d1-ref-spacing-160, 40rem);
+  --cms-auth-card-max-width: var(--d1-ref-spacing-112, 28rem);
+
+  // Time of day background filters / Фильтры фона по времени суток
+  --cms-background-filter-morning: brightness(1.02) saturate(0.95);
+  --cms-background-filter-day: none;
+  --cms-background-filter-evening: sepia(0.14) saturate(0.9) brightness(0.93);
+  --cms-background-filter-night: brightness(0.58) saturate(0.78) hue-rotate(-10deg);
+}

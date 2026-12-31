@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "component": "dxt-component",
-    "library": "dxt-library --no-style",
+    "library": "dxt-library",
     "types": "npm run library && npm run build && dxt-types",
     "screenshot": "dxt-screenshot",
     "prepublishOnly": "npm run library && npm run build && dxt-types-save",
@@ -18,6 +18,8 @@
   },
   "files": [
     "dist",
+    "src/style.scss",
+    "src/styles/",
     "ai-resources/",
     "ai-screenshot/",
     "ai-description.md",
@@ -41,7 +43,9 @@
     "./ai-description.md": "./ai-description.md",
     "./ai-resources/*": "./ai-resources/*",
     "./ai-screenshot/*": "./ai-screenshot/*",
-    "./style.css": "./dist/style.css"
+    "./style.css": "./dist/style.css",
+    "./style.scss": "./src/style.scss",
+    "./styles/*": "./src/styles/*"
   },
   "dependencies": {
     "@dxtmisha/d1": ">=0.122.0",
@@ -54,7 +58,9 @@
   },
   "sideEffects": [
     "*.css",
-    "**/*.css"
+    "*.scss",
+    "**/*.css",
+    "**/*.scss"
   ],
   "ui-priority": 550
 }

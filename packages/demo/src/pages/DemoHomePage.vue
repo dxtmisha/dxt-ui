@@ -16,6 +16,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="CmsAuthenticatedWarning" name="cms-authenticated-warning"/>
         <DemoLink label="CmsAuthorization" name="cms-authorization"/>
         <DemoLink label="CmsAuthorizationForm" name="cms-authorization-form"/>
+        <DemoLink label="CmsNavigation" name="cms-navigation"/>
         <DemoLink label="CmsPasswordResetForm" name="cms-password-reset-form"/>
         <DemoLink label="CmsThemeSwitch" name="cms-theme-switch"/>
       </D1Group>
@@ -145,6 +146,7 @@ import DemoLink from '../components/DemoLink.vue'
         <DemoLink label="InputCountry" name="component-input-country"/>
         <DemoLink label="InputDate" name="component-input-date"/>
         <DemoLink label="InputTime" name="component-input-time"/>
+        <DemoLink label="InputFile" name="component-input-file"/>
         <DemoLink label="InputFileDropzone" name="component-input-file-dropzone"/>
         <DemoLink label="InputFileItem" name="component-input-file-item"/>
         <DemoLink label="InputImage" name="component-input-image"/>

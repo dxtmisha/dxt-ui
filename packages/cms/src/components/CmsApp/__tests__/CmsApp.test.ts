@@ -23,9 +23,9 @@ vi.mock('../../../pages/CmsAuthorizationPage.vue', () => ({
   })
 }))
 
-vi.mock('../../../pages/CmsMainPage.vue', () => ({
+vi.mock('../../../pages/CmsPage.vue', () => ({
   default: defineComponent({
-    name: 'CmsMainPageStub',
+    name: 'CmsPageStub',
     setup() {
       return () => h('div', { class: 'test-main-page' }, 'Main page')
     }

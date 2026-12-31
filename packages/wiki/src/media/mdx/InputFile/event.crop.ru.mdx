@@ -1,0 +1,15 @@
+import { Source } from '@storybook/addon-docs/blocks';
+
+### `crop`
+
+Срабатывает после сохранения области кадрирования изображения. Координаты записываются в `crop` элемента.
+
+**Параметры:**
+- `item: InputFileValueItem` — элемент с новым `crop`.
+
+<Source
+    code={`
+<InputFile v-model="files" crop @crop="saveCrop"/>
+  `}
+    language="html"
+/>

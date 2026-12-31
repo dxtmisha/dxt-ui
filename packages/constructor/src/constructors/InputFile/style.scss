@@ -1,5 +1,19 @@
 @use "@dxtmisha/styles/properties" as ui;
 
 @mixin mixinInputFile {
+  box-sizing: border-box;
+  @include ui.flexStretchY;
 
+  &__list {
+    @include ui.flexStretchY;
+  }
+
+  &--appearance {
+    &--tile {
+      @include ui.subclass('list') {
+        flex-flow: row wrap;
+        align-items: flex-start;
+      }
+    }
+  }
 }

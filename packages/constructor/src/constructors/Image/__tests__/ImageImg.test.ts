@@ -172,7 +172,7 @@ describe('ImageImg', () => {
       loadImage(browser.images[0]!, 400, 200)
       await flushUpdates()
 
-      expect(fixture.item.img.styles['object-position']).toBe('60% 40%')
+      expect(fixture.item.img.styles['object-position']).toBe('66.66666666666666% 25%')
       expect(fixture.item.img.styles['--sys-transform-scale']).toBe('166.66666666666669%')
     })
 

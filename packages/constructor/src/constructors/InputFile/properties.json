@@ -1,2 +1,13 @@
 {
+  "#dropzone": {},
+  "#list": {},
+  "#item": {},
+  "~disabled": {},
+  "~readonly": {},
+  "~appearance": {
+    "~list": {},
+    "~compact": {},
+    "~tile": {},
+    "_default": "list"
+  }
 }

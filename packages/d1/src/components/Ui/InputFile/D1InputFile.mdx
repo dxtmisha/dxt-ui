@@ -1,0 +1,70 @@
+import {Canvas, Meta} from '@storybook/addon-docs/blocks'
+import {
+    StorybookDescriptions,
+    StorybookMain
+} from '@dxtmisha/wiki/storybook'
+
+import * as InputFile from './D1InputFile.stories'
+import {InputFileWikiStorybook} from './wiki'
+
+[//]: # (:documentation-import [!] System label / Системная метка)
+[//]: # (:documentation-import [!] System label / Системная метка)
+
+<Meta of={InputFile}/>
+<StorybookMain
+    name={InputFileWikiStorybook.getName()}
+    description={InputFileWikiStorybook.getDescription()}
+    story={InputFile.InputFile}
+/>
+
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+<StorybookDescriptions componentName={'InputFile'} type={'inputFile'}/>
+
+<StorybookDescriptions componentName={'InputFile'} type={'appearance'}/>
+<Canvas of={InputFile.InputFileAppearance}/>
+
+<StorybookDescriptions componentName={'InputFile'} type={'statuses'}/>
+<Canvas of={InputFile.InputFileStatuses}/>
+
+<StorybookDescriptions componentName={'InputFile'} type={'limits'}/>
+<Canvas of={InputFile.InputFileLimits}/>
+
+<StorybookDescriptions componentName={'InputFile'} type={'deletion'}/>
+<Canvas of={InputFile.InputFileDeletion}/>
+
+<StorybookDescriptions componentName={'InputFile'} type={'crop'}/>
+<Canvas of={InputFile.InputFileCrop}/>
+
+<StorybookDescriptions componentName={'Style'} type={'isSkeleton'}/>
+<Canvas of={InputFile.InputFileSkeleton}/>
+    
+[//]: # (:documentation-body [!] System label / Системная метка)
+
+[//]: # (:documentation-events [!] System label / Системная метка)
+## Events
+
+<StorybookDescriptions componentName={'InputFile'} type={'event.add'}/>
+<StorybookDescriptions componentName={'InputFile'} type={'event.reject'}/>
+<StorybookDescriptions componentName={'InputFile'} type={'event.delete'}/>
+<StorybookDescriptions componentName={'InputFile'} type={'event.retry'}/>
+<StorybookDescriptions componentName={'InputFile'} type={'event.crop'}/>
+    
+[//]: # (:documentation-events [!] System label / Системная метка)
+
+[//]: # (:documentation-expose [!] System label / Системная метка)
+## Expose
+
+<StorybookDescriptions componentName={'InputFile'} type={'expose'}/>
+<Canvas of={InputFile.InputFileExposeMethods}/>
+    
+[//]: # (:documentation-expose [!] System label / Системная метка)
+
+[//]: # (:documentation-slots [!] System label / Системная метка)
+## Slots
+
+<Canvas of={InputFile.InputFileSlots}/>
+<StorybookDescriptions componentName={'Slot'} type={'default'}/>
+<StorybookDescriptions componentName={'Slot'} type={'label'}/>
+    
+[//]: # (:documentation-slots [!] System label / Системная метка)

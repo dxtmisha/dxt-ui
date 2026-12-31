@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <!-- Polar — Spring: Calm blush-pewter sky, dusty ice-blue facets, muted slate water -->
+
+  <!-- LAYER 1: SKY & ATMOSPHERIC HAZE -->
+  <g id="sky">
+    <rect width="1920" height="1080" fill="#dad7dc"/>
+    <path d="M0 0H1920V256Q1440 274 960 258T0 266Z" fill="#d3d1d8"/>
+    <path d="M0 370Q480 345 960 368T1920 355V550H0Z" fill="#e1d8db" fill-opacity="0.72"/>
+    <path d="M0 440Q620 422 1280 436T1920 425V550H0Z" fill="#e7dcde" fill-opacity="0.6"/>
+  </g>
+
+  <!-- LAYER 2: LOW PALE ROSE-TINTED SUN (RIGHT HORIZON) -->
+  <g id="sun">
+    <circle cx="1410" cy="488" r="158" fill="#efe2e2" fill-opacity="0.34"/>
+    <circle cx="1410" cy="488" r="112" fill="#f2e4e4" fill-opacity="0.52"/>
+    <circle cx="1410" cy="488" r="74" fill="#f6e9e8"/>
+  </g>
+
+  <!-- LAYER 3: SOFT ORGANIC FLAT CLOUDS -->
+  <g id="clouds">
+    <path d="M165 198H470C474 185 462 174 446 175C442 152 414 140 392 152C376 128 334 126 314 150C295 138 265 144 256 164C236 158 214 166 208 180C186 178 168 186 165 198Z" fill="#ebe7e9"/>
+    <path d="M180 198H462C464 191 452 187 438 189H204C190 188 182 192 180 198Z" fill="#cfced5"/>
+    <path d="M675 244H915C918 234 906 226 892 228C884 208 856 202 838 214C820 196 782 198 768 218C750 212 728 218 720 230C700 227 680 233 675 244Z" fill="#ebe7e9" fill-opacity="0.88"/>
+    <path d="M692 244H906C905 238 892 236 878 237H714C700 237 694 240 692 244Z" fill="#cfced5" fill-opacity="0.8"/>
+    <path d="M1475 218H1790C1795 204 1780 193 1762 195C1754 168 1718 158 1692 174C1670 148 1622 150 1602 178C1580 168 1552 176 1544 192C1518 186 1484 196 1475 218Z" fill="#ebe7e9"/>
+    <path d="M1492 218H1782C1782 211 1766 207 1748 209H1520C1502 208 1495 212 1492 218Z" fill="#cfced5"/>
+    <path d="M1070 342H1275C1276 334 1262 327 1246 329C1235 314 1208 312 1192 323C1176 311 1146 314 1136 327C1114 323 1082 329 1070 342Z" fill="#ede7e9" fill-opacity="0.78"/>
+  </g>
+
+  <!-- LAYER 4: GENTLE HORIZON ICY RIDGES -->
+  <g id="horizon-ridges">
+    <polygon points="0,536 95,502 210,516 320,486 435,512 560,492 695,518 825,504 940,522 1085,506 1210,524 1345,514 1470,520 1585,498 1720,514 1835,490 1920,508 1920,552 0,552" fill="#c5ccd5"/>
+    <polygon points="95,502 210,516 142,526" fill="#d9d5dc"/>
+    <polygon points="320,486 435,512 355,522" fill="#d9d5dc"/>
+    <polygon points="560,492 695,518 605,528" fill="#dad6dd"/>
+    <polygon points="825,504 940,522 862,530" fill="#dcd7de"/>
+    <polygon points="1085,506 1210,524 1126,532" fill="#dfd8dd"/>
+    <polygon points="1585,498 1525,526 1585,532" fill="#dfd7dc"/>
+    <polygon points="1835,490 1765,522 1830,528" fill="#dcd6dc"/>
+    <polygon points="0,545 140,520 265,534 395,508 525,532 650,516 790,536 910,524 1030,538 1175,526 1300,538 1435,530 1560,516 1685,534 1805,512 1920,528 1920,562 0,562" fill="#b4c0cc"/>
+    <polygon points="140,520 265,534 186,545" fill="#ccd2da"/>
+    <polygon points="395,508 525,532 442,542" fill="#ced3db"/>
+    <polygon points="650,516 790,536 698,546" fill="#d1d5dc"/>
+    <polygon points="1175,526 1300,538 1222,546" fill="#dad5da"/>
+    <polygon points="1560,516 1495,542 1565,546" fill="#dad4d9"/>
+    <polygon points="1805,512 1736,538 1802,544" fill="#d5d2d8"/>
+    <path d="M0 538Q360 524 720 538T1440 535T1920 542V572H0Z" fill="#e2dde0" fill-opacity="0.52"/>
+  </g>
+
+  <!-- LAYER 5: WIDE FROZEN SEA-ICE EXPANSE -->
+  <g id="sea-ice-expanse">
+    <polygon points="0,548 1920,548 1920,1080 0,1080" fill="#c4ced8"/>
+    <polygon points="0,548 1920,548 1920,655 0,665" fill="#cdd6df"/>
+    <polygon points="0,785 1920,765 1920,1080 0,1080" fill="#b8c4d1"/>
+    <polygon points="960,554 1660,552 1560,648 920,635" fill="#dfd6da" fill-opacity="0.55"/>
+    <polygon points="1120,625 1620,618 1480,695 1040,680" fill="#dcd5da" fill-opacity="0.38"/>
+    <polygon points="0,632 420,614 680,645 480,675 0,682" fill="#d4dce3"/>
+    <polygon points="1180,690 1920,668 1920,735 1290,742" fill="#cfd8e0"/>
+    <polygon points="0,742 540,722 790,758 620,795 0,805" fill="#ccd5de"/>
+    <polygon points="1220,810 1920,782 1920,842 1350,860" fill="#c8d2dc"/>
+    <polygon points="160,868 680,845 815,876 590,910 110,912" fill="#c5d0da"/>
+    <polygon points="1340,915 1920,892 1920,948 1410,962" fill="#c2cdd8"/>
+    <polygon points="180,715 490,702 520,706 185,720" fill="#9fb0c1" fill-opacity="0.45"/>
+    <polygon points="1390,755 1740,742 1755,746 1398,760" fill="#9fb0c1" fill-opacity="0.42"/>
+    <polygon points="340,845 640,832 652,836 346,850" fill="#97a8b9" fill-opacity="0.42"/>
+  </g>
+
+  <!-- LAYER 6: DIAGONAL MUTED SLATE OPEN WATER LEAD -->
+  <g id="water-lead">
+    <path d="M794 548C832 588 866 628 898 678C938 732 992 794 1076 868C1156 938 1244 1008 1328 1080H1660C1560 986 1442 902 1320 822C1204 744 1102 680 1012 620C950 578 902 558 864 548Z" fill="#708090"/>
+    <path d="M824 568C876 618 932 676 986 738C1050 812 1138 894 1248 978C1308 1024 1356 1056 1392 1080H1560C1474 1006 1368 928 1262 854C1154 778 1058 708 972 642C924 606 880 580 848 566Z" fill="#647384"/>
+    <polygon points="882,625 990,625 1008,634 894,634" fill="#8e9eae" fill-opacity="0.34"/>
+    <polygon points="1015,720 1142,720 1154,728 1028,728" fill="#d9ced2" fill-opacity="0.28"/>
+    <polygon points="1055,744 1178,744 1188,750 1066,750" fill="#d9ced2" fill-opacity="0.24"/>
+    <polygon points="1145,832 1308,832 1322,840 1158,840" fill="#d9ced2" fill-opacity="0.22"/>
+    <polygon points="1205,906 1395,906 1412,914 1220,914" fill="#8e9eae" fill-opacity="0.3"/>
+    <rect x="862" y="608" width="95" height="3" rx="1.5" fill="#92a2b2" fill-opacity="0.55"/>
+    <rect x="920" y="662" width="118" height="3" rx="1.5" fill="#92a2b2" fill-opacity="0.5"/>
+    <rect x="985" y="710" width="110" height="3" rx="1.5" fill="#9aa9b8" fill-opacity="0.48"/>
+    <rect x="1115" y="776" width="118" height="3.5" rx="1.7" fill="#92a2b2" fill-opacity="0.5"/>
+    <rect x="1065" y="814" width="115" height="3" rx="1.5" fill="#9aa9b8" fill-opacity="0.45"/>
+    <rect x="1220" y="886" width="156" height="3.5" rx="1.7" fill="#92a2b2" fill-opacity="0.52"/>
+    <rect x="1310" y="946" width="168" height="4" rx="2" fill="#92a2b2" fill-opacity="0.48"/>
+    <rect x="1245" y="992" width="128" height="3.5" rx="1.7" fill="#8e9eae" fill-opacity="0.45"/>
+    <!-- Floating pancake & brash ice floes -->
+    <polygon points="942,692 988,688 1004,696 968,704 934,700" fill="#d5dce3"/>
+    <polygon points="934,700 968,704 1004,696 1004,702 968,710 934,706" fill="#8d9dae"/>
+    <polygon points="1138,798 1192,792 1216,802 1178,814 1130,808" fill="#d7dee5"/>
+    <polygon points="1130,808 1178,814 1216,802 1216,809 1178,821 1130,815" fill="#8898a8"/>
+    <polygon points="1182,918 1265,910 1296,924 1244,938 1172,930" fill="#d2dae2"/>
+    <polygon points="1172,930 1244,938 1296,924 1296,933 1244,947 1172,939" fill="#8293a4"/>
+    <polygon points="1398,962 1456,956 1478,966 1435,976 1388,970" fill="#cfd8e0"/>
+    <polygon points="1388,970 1435,976 1478,966 1478,973 1435,983 1388,977" fill="#8293a4"/>
+    <!-- Ice-shelf rim thickness and snow lip along both banks -->
+    <path d="M788 548C826 588 860 628 892 678C932 732 985 792 1068 864C1148 934 1235 1004 1320 1080H1338C1254 1008 1166 938 1086 868C1002 794 948 732 908 678C876 628 840 588 802 548Z" fill="#92a3b4"/>
+    <path d="M784 548C822 588 856 628 889 676C929 730 982 790 1065 862C1145 932 1232 1002 1316 1080H1328C1244 1002 1158 932 1078 862C995 790 942 730 902 676C870 628 834 588 796 548Z" fill="#dce2e8"/>
+    <path d="M870 548C908 558 956 578 1018 620C1108 680 1210 744 1326 822C1446 902 1564 986 1666 1080H1650C1548 990 1430 906 1310 826C1194 748 1094 684 1006 624C946 582 898 562 860 548Z" fill="#8fa0b2"/>
+    <path d="M874 548C912 558 960 578 1022 620C1112 680 1214 744 1330 822C1450 902 1568 986 1672 1080H1660C1558 986 1440 902 1320 822C1204 744 1104 680 1016 620C954 578 906 558 868 548Z" fill="#dce2e8"/>
+  </g>
+
+  <!-- LAYER 7: SCULPTED MULTI-FACETED PALE ICEBERGS (OFF-CENTER LEFT & RIGHT) -->
+  <g id="icebergs-left">
+    <polygon points="585,568 632,458 664,474 705,436 738,505 758,568" fill="#c2ceda"/>
+    <polygon points="632,458 612,568 585,568" fill="#a2b3c4"/>
+    <polygon points="705,436 682,568 648,568 664,474" fill="#b4c2d0"/>
+    <polygon points="705,436 738,505 758,568 682,568" fill="#e1e1e6"/>
+    <path d="M582 568Q665 562 760 568L754 573Q665 570 586 573Z" fill="#b4c2d0" fill-opacity="0.72"/>
+    <polygon points="155,665 208,520 264,442 308,334 364,268 418,358 468,395 512,348 564,446 618,526 654,648 520,672 320,678" fill="#c2ced9"/>
+    <polygon points="155,665 208,520 264,442 292,554 248,668" fill="#9fb1c2"/>
+    <polygon points="264,442 308,334 345,440 292,554" fill="#aec0d0"/>
+    <polygon points="308,334 364,268 378,408 345,440" fill="#a2b3c5"/>
+    <polygon points="248,668 292,554 345,440 398,538 386,674" fill="#b6c5d3"/>
+    <polygon points="468,395 512,348 518,482 478,546 446,488" fill="#9eb0c2"/>
+    <polygon points="386,674 398,538 446,488 478,546 495,672" fill="#8fa2b4"/>
+    <polygon points="364,268 418,358 446,488 398,538 378,408" fill="#e1e2e7"/>
+    <polygon points="364,268 418,358 402,382 378,408" fill="#eae0e3"/>
+    <polygon points="512,348 564,446 575,552 518,482" fill="#e3e3e8"/>
+    <polygon points="512,348 564,446 544,462 518,420" fill="#ece2e4"/>
+    <polygon points="564,446 618,526 654,648 575,552" fill="#d9dce2"/>
+    <polygon points="478,546 518,482 575,552 654,648 520,672 495,672" fill="#cfd6df"/>
+    <path d="M155 665Q280 654 410 662T654 648L644 668Q400 682 166 675Z" fill="#d4dce3" fill-opacity="0.72"/>
+  </g>
+
+  <g id="icebergs-right">
+    <polygon points="1165,582 1218,472 1254,404 1296,466 1332,535 1354,585" fill="#bcc9d6"/>
+    <polygon points="1165,582 1218,472 1254,404 1244,584" fill="#9fb1c2"/>
+    <polygon points="1254,404 1296,466 1332,535 1354,585 1272,584" fill="#e6dfe2"/>
+    <polygon points="1244,584 1254,404 1272,584" fill="#cbd5df"/>
+    <path d="M1162 582Q1258 577 1356 585L1348 590Q1258 586 1168 588Z" fill="#b4c2d0" fill-opacity="0.7"/>
+    <polygon points="1495,652 1538,518 1586,396 1644,312 1724,334 1785,408 1848,376 1920,446 1920,664 1665,672" fill="#b4c2d0"/>
+    <polygon points="1495,652 1538,518 1586,396 1612,512 1574,658" fill="#e7dfe2"/>
+    <polygon points="1586,396 1644,312 1656,434 1612,512" fill="#ebe2e4"/>
+    <polygon points="1574,658 1612,512 1656,434 1686,542 1665,672" fill="#d9dce2"/>
+    <polygon points="1785,408 1848,376 1842,482 1796,526" fill="#e2dde1"/>
+    <polygon points="1644,312 1724,334 1712,462 1656,434" fill="#b6c4d2"/>
+    <polygon points="1724,334 1785,408 1796,526 1732,578 1712,462" fill="#9fb0c2"/>
+    <polygon points="1656,434 1712,462 1732,578 1665,672 1686,542" fill="#a8b9ca"/>
+    <polygon points="1848,376 1920,446 1920,664 1812,668 1842,482" fill="#94a6b8"/>
+    <polygon points="1732,578 1796,526 1842,482 1812,668 1665,672" fill="#899cae"/>
+    <path d="M1495 652Q1640 644 1790 655T1920 648V670L1665 674L1502 664Z" fill="#d5dce3" fill-opacity="0.7"/>
+  </g>
+
+  <!-- LAYER 8: STORYTELLING DETAILS -->
+  <g id="storytelling">
+    <!-- Arctic terns gliding in calm sky -->
+    <path d="M1142 308Q1152 298 1162 306Q1172 298 1182 308Q1172 303 1162 310Q1152 303 1142 308Z" fill="#6f7f90"/>
+    <path d="M1194 282Q1203 273 1212 280Q1221 273 1230 282Q1221 278 1212 284Q1203 278 1194 282Z" fill="#6f7f90"/>
+    <path d="M1248 318Q1256 310 1264 316Q1272 310 1280 318Q1272 314 1264 319Q1256 314 1248 318Z" fill="#778798"/>
+    <path d="M1288 294Q1295 287 1302 293Q1309 287 1316 294Q1309 290 1302 295Q1295 290 1288 294Z" fill="#7b8b9b"/>
+    <path d="M1062 308Q1069 302 1076 307Q1083 302 1090 308Q1083 305 1076 309Q1069 305 1062 308Z" fill="#8291a1"/>
+    <!-- Weathered survey cairn & muted pennant on mid-left ice ridge -->
+    <ellipse cx="484" cy="732" rx="18" ry="2.5" fill="#9fb0c1" fill-opacity="0.5"/>
+    <polygon points="468,726 484,714 500,726 496,732 472,732" fill="#7e8d9c"/>
+    <rect x="483" y="684" width="2.5" height="36" fill="#6b7988"/>
+    <polygon points="485.5,686 508,691 485.5,697" fill="#b88e8d"/>
+    <!-- Small expedition skiff gliding in the lower-mid water lead -->
+    <rect x="1182" y="863" width="84" height="3" rx="1.5" fill="#92a2b2" fill-opacity="0.52"/>
+    <polygon points="1200,864 1252,864 1246,871 1206,871" fill="#5e6e7f" fill-opacity="0.35"/>
+    <polygon points="1188,854 1262,854 1252,864 1200,864" fill="#5d6d7e"/>
+    <polygon points="1204,847 1244,847 1249,854 1199,854" fill="#8e9dac"/>
+    <polygon points="1212,842 1232,842 1234,847 1210,847" fill="#b38f8c"/>
+  </g>
+
+  <!-- LAYER 9: FOREGROUND ICE SHELVES & CALM BOTTOM FLANK MARGINS -->
+  <g id="foreground">
+    <polygon points="0,818 115,792 215,834 315,824 410,874 520,894 610,956 760,992 920,1030 980,1080 0,1080" fill="#96a7b8"/>
+    <polygon points="0,818 115,792 162,864 65,912 0,906" fill="#7a8b9c"/>
+    <polygon points="115,792 215,834 248,895 162,864" fill="#b4c2d0"/>
+    <polygon points="215,834 315,824 334,884 248,895" fill="#8697a8"/>
+    <polygon points="315,824 410,874 378,926 334,884" fill="#c2ced9"/>
+    <polygon points="0,906 162,864 248,895 378,926 520,894 610,956 760,992 920,1030 980,1080 0,1080" fill="#8394a5"/>
+    <polygon points="410,874 520,894 558,948 452,962 378,926" fill="#a8b8c7"/>
+    <path d="M0 976Q340 958 680 984Q920 1002 1040 1080H0Z" fill="#728293"/>
+    <path d="M0 1018Q420 1002 820 1026Q930 1036 1020 1080H0Z" fill="#6a7a8b"/>
+    <polygon points="1532,934 1575,882 1680,828 1795,846 1920,796 1920,1080 1702,1080 1618,992" fill="#94a5b6"/>
+    <polygon points="1575,882 1680,828 1692,894 1605,934 1554,938" fill="#c6d2dd"/>
+    <polygon points="1680,828 1795,846 1775,914 1692,894" fill="#8596a7"/>
+    <polygon points="1795,846 1920,796 1920,908 1775,914" fill="#78899a"/>
+    <polygon points="1554,938 1605,934 1775,914 1920,908 1920,1080 1702,1080 1618,992" fill="#7c8d9e"/>
+    <path d="M1618 992Q1765 968 1920 968V1080H1702Z" fill="#728293"/>
+    <path d="M1660 1036Q1785 1012 1920 1008V1080H1702Z" fill="#6a7a8b"/>
+  </g>
+</svg>

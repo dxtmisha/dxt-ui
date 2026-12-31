@@ -7,6 +7,7 @@ import DemoGeoRefPage from './pages/DemoGeoRefPage.vue'
 import DemoCmsAuthenticatedWarningPage from './pages/cms/DemoCmsAuthenticatedWarningPage.vue'
 import DemoCmsAuthorizationPage from './pages/cms/DemoCmsAuthorizationPage.vue'
 import DemoCmsAuthorizationFormPage from './pages/cms/DemoCmsAuthorizationFormPage.vue'
+import DemoCmsNavigationPage from './pages/cms/DemoCmsNavigationPage.vue'
 import DemoCmsPasswordResetFormPage from './pages/cms/DemoCmsPasswordResetFormPage.vue'
 import DemoCmsThemeSwitchPage from './pages/cms/DemoCmsThemeSwitchPage.vue'
 
@@ -141,6 +142,7 @@ import DemoInputCodeItemPage from './pages/components/DemoInputCodeItemPage.vue'
 import DemoInputCountryPage from './pages/components/DemoInputCountryPage.vue'
 import DemoInputDatePage from './pages/components/DemoInputDatePage.vue'
 import DemoInputTimePage from './pages/components/DemoInputTimePage.vue'
+import DemoInputFilePage from './pages/components/DemoInputFilePage.vue'
 import DemoInputFileDropzonePage from './pages/components/DemoInputFileDropzonePage.vue'
 import DemoInputFileItemPage from './pages/components/DemoInputFileItemPage.vue'
 import DemoInputImagePage from './pages/components/DemoInputImagePage.vue'
@@ -912,6 +914,11 @@ export const routes: RouteRecordRaw[] = [
     component: DemoInputFileDropzonePage
   },
   {
+    path: '/component-input-file',
+    name: 'component-input-file',
+    component: DemoInputFilePage
+  },
+  {
     path: '/component-input-file-item',
     name: 'component-input-file-item',
     component: DemoInputFileItemPage
@@ -1385,6 +1392,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/cms-authorization-form',
     name: 'cms-authorization-form',
     component: DemoCmsAuthorizationFormPage
+  },
+  {
+    path: '/cms-navigation',
+    name: 'cms-navigation',
+    component: DemoCmsNavigationPage
   },
   {
     path: '/cms-password-reset-form',

@@ -1,0 +1,28 @@
+@use "../../../styles/Ui/properties";
+@use "@dxtmisha/styles/properties" as ui;
+@use "@dxtmisha/constructor/style.scss" as InputFile;
+
+@include ui.initDesignBasic('d1.inputFile') {
+  // Basic styles for a component
+  // Базовый стили для компонента
+  @include InputFile.mixinInputFile;
+
+  // Styles from tokens
+  // Стили из токенов
+  // :style [!] System label / Системная метка
+  & {
+    gap: var(--d1-sys-spacing-x);
+    
+    &--appearance {
+      &--tile {
+        & .d1-inputFile__list {
+          gap: var(--d1-sys-spacing-x);
+        }
+      }
+    }
+  }
+  // :style [!] System label / Системная метка
+
+  // Here are the user styles
+  // Здесь пользовательские стили
+}

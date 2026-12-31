@@ -3,6 +3,11 @@
   "gap": "{sys.spacing.md}",
   "palette-gradient": "{sys.palette.primary}",
   "gradient-opacity": "0",
+  "#imageCrop": {
+    "width": "100%",
+    "max-width": "calc(60dvh * var(--d1-imageCrop-sys-aspect-ratio))",
+    "margin": "0 auto"
+  },
   "#thumbnail": {
     "background-color": "{sys.palette.onSurface}",
     "background-opacity": "{sys.opacity.overlay}"

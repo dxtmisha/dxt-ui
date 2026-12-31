@@ -132,6 +132,7 @@ import { wikiMdxInputCode } from './InputCode/wikiMdxInputCode'
 import { wikiMdxInputCodeItem } from './InputCodeItem/wikiMdxInputCodeItem'
 import { wikiMdxInputCountry } from './InputCountry/wikiMdxInputCountry'
 import { wikiMdxInputDate } from './InputDate/wikiMdxInputDate'
+import { wikiMdxInputFile } from './InputFile/wikiMdxInputFile'
 import { wikiMdxInputFileDropzone } from './InputFileDropzone/wikiMdxInputFileDropzone'
 import { wikiMdxInputFileItem } from './InputFileItem/wikiMdxInputFileItem'
 import { wikiMdxInputImage } from './InputImage/wikiMdxInputImage'
@@ -362,6 +363,7 @@ export const wikiMdx: StorybookComponentsMdx = [
   wikiMdxInputCodeItem,
   wikiMdxInputCountry,
   wikiMdxInputDate,
+  wikiMdxInputFile,
   wikiMdxInputFileDropzone,
   wikiMdxInputFileItem,
   wikiMdxInputImage,

@@ -2,6 +2,7 @@
 import { ComponentStorageOutlet } from '@dxtmisha/functional'
 import { GlobalServer } from '@dxtmisha/functional-basic'
 
+import { useCmsAuthorizationBackground } from '../composables/useCmsAuthorizationBackground'
 import { CMS_GLOBAL_DEFAULTS } from '../functions/initCms/initCmsGlobal'
 
 import CmsAuthorization from '../components/CmsAuthorization/CmsAuthorization.vue'
@@ -26,22 +27,24 @@ const title = GlobalServer.get(CmsGlobalKey.title, CMS_GLOBAL_DEFAULTS[CmsGlobal
 /** Bottom centered footer text resolved from `GlobalServer` / Нижний текст по центру из `GlobalServer` */
 const footer = GlobalServer.get(CmsGlobalKey.footer, CMS_GLOBAL_DEFAULTS[CmsGlobalKey.footer])
 
-/** Full-bleed background image URL resolved from `GlobalServer` / URL фонового изображения из `GlobalServer` */
-const backgroundImage = GlobalServer.get(
-  CmsGlobalKey.authorizationBackground,
-  CMS_GLOBAL_DEFAULTS[CmsGlobalKey.authorizationBackground]
-)
+const {
+  authorizationBackgroundImage,
+  authorizationBackgroundTimeOfDay
+} = useCmsAuthorizationBackground()
 </script>
 
 <template>
-  <main class="cms-authorization-page">
+  <main
+    class="cms-authorization-page"
+    :class="`cms-authorization-page--${authorizationBackgroundTimeOfDay}`"
+  >
     <ComponentStorageOutlet
-      v-if="backgroundImage"
+      v-if="authorizationBackgroundImage"
       name="image-cover"
       class="cms-authorization-page__background"
       aria-hidden="true"
       :props="{
-        value: backgroundImage
+        value: authorizationBackgroundImage
       }"
     />
 
@@ -71,44 +74,51 @@ const backgroundImage = GlobalServer.get(
       </ComponentStorageOutlet>
     </section>
 
-    <footer
+    <ComponentStorageOutlet
       v-if="footer"
+      name="text-description-sm"
       class="cms-authorization-page__footer"
-    >
-      {{ footer }}
-    </footer>
+      :props="{
+        tag: 'footer',
+        description: footer
+      }"
+    />
   </main>
 </template>
 
 <style lang="scss">
 .cms-authorization-page {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 100dvh;
-  padding-block: 24px;
-  padding-inline: 16px;
+  gap: var(--cms-page-gap);
+  min-height: var(--cms-page-min-height);
+  padding: var(--cms-page-padding-block) var(--cms-page-padding-inline);
   box-sizing: border-box;
-  overflow: hidden;
+  overflow: clip;
 
   &__background {
     position: absolute;
     inset: 0;
-    z-index: 0;
-    width: 100%;
-    height: 100%;
+    z-index: -1;
     pointer-events: none;
   }
 
-  &__header,
-  &__content,
-  &__footer {
-    position: relative;
-    z-index: 1;
-    width: 100%;
+  &--morning &__background {
+    filter: var(--cms-background-filter-morning);
+  }
+
+  &--day &__background {
+    filter: var(--cms-background-filter-day);
+  }
+
+  &--evening &__background {
+    filter: var(--cms-background-filter-evening);
+  }
+
+  &--night &__background {
+    filter: var(--cms-background-filter-night);
   }
 
   &__header {
@@ -118,20 +128,17 @@ const backgroundImage = GlobalServer.get(
   }
 
   &__content {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    margin-block: auto;
   }
 
   &__card {
     width: 100%;
-    max-width: 440px;
+    max-width: var(--cms-auth-card-max-width);
+    margin-inline: auto;
   }
 
   &__footer {
     text-align: center;
-    font-size: 0.875rem;
-    opacity: 0.85;
   }
 }
 </style>

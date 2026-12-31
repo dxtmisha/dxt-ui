@@ -364,7 +364,8 @@ export class InputFileItemDesign<
         {
           default: this.renderCrop,
           control: this.renderButtonCrop
-        }
+        },
+        'dialogCrop'
       )
     }
 

@@ -11,7 +11,7 @@ export type CmsAppEmits = {}
  * Слоты, поддерживаемые `CmsApp`
  */
 export interface CmsAppSlots {
-  /** Custom authenticated workspace content overriding `CmsMainPage` / Пользовательский контент для авторизованного состояния вместо `CmsMainPage` */
+  /** Custom authenticated workspace content overriding `CmsPage` / Пользовательский контент для авторизованного состояния вместо `CmsPage` */
   default?(props: Record<string, never>): VNode[]
 }
 

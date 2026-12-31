@@ -73,6 +73,6 @@ The `default` slot of `Field` receives `binds` (`id`, `class`, `disabled`, `read
 | `InputImage` | image field with crop and resize to `maxPixel` |
 | `InputFileItem` | one file row, emits `crop`, `delete`, `retry`; asks before deleting unless `confirmDelete` is `false` |
 | `ImageCrop`, `CropArea` | crop coordinates; `CropArea` exposes `get`, `set`, `reset` |
-| `InputFile` | drop zone with a file list: `v-model` is `InputFileValueItem[]`, `multiple` by default (`maxlength` limits the count); events `add`, `reject`, `delete`, `retry`, `crop`; exposes `open`, `clear` |
+| `InputFile` | drop zone with a file list: `v-model` is `InputFileValueItem[]`, `multiple` by default (`maxlength` limits the count, `counterShow` shows it); events `add`, `reject`, `delete`, `retry`, `crop`; exposes `open`, `clear` |
 
 Uploading is yours: set `status` on the items.

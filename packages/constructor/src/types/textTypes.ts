@@ -45,6 +45,8 @@ export type TextIndex = 'actions'
   | 'entriesMatch'
   | 'error'
   | 'favorite'
+  | 'fileLimit'
+  | 'fileWords'
   | 'first'
   | 'gallery'
   | 'galleryCounter'
@@ -410,6 +412,21 @@ export type TextErrorPropsInclude = {
 export type TextFavoritePropsInclude = {
   /** Favorite action text / Текст действия избранного */
   textFavorite?: TextValue
+}
+
+/** Interface for including file limit text / Интерфейс для включения текста лимита файлов */
+export type TextFileLimitPropsInclude = {
+  /** File limit reached text / Текст о достижении лимита файлов */
+  textFileLimit?: TextValue
+}
+
+/** Interface for including file word forms / Интерфейс для включения форм слова «файл» */
+export type TextFileWordsPropsInclude = {
+  /**
+   * Plural forms of the word for files in the `GeoIntl.plural` format (`one|two|few|many|other|zero`) /
+   * Формы множественного числа слова «файл» в формате `GeoIntl.plural`
+   */
+  textFileWords?: TextValue
 }
 
 /** Interface for including first text/ Интерфейс для включения текста первой страницы */
@@ -1058,6 +1075,8 @@ export type TextAllPropsInclude = TextActionsPropsInclude
   & TextEntriesMatchPropsInclude
   & TextErrorPropsInclude
   & TextFavoritePropsInclude
+  & TextFileLimitPropsInclude
+  & TextFileWordsPropsInclude
   & TextFirstPropsInclude
   & TextGalleryPropsInclude
   & TextGalleryCounterPropsInclude

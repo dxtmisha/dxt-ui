@@ -2,7 +2,8 @@
 
 @mixin mixinImageCrop {
   @include ui.flexCenter;
-  overflow-x: clip;
+  // Corner handles of CropArea stick out of the image and must not create a scroll
+  overflow: clip;
 
   &__body {
     position: relative;

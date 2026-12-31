@@ -17,6 +17,44 @@ export type GeoDate
     | 'minute'
     | 'second'
 
+/** Geographic world region / Географический регион мира */
+export type GeoRegion
+  = 'europe'
+    | 'asia'
+    | 'middle-east'
+    | 'africa'
+    | 'north-america'
+    | 'south-america'
+    | 'oceania'
+    | 'antarctica'
+
+/** Earth hemisphere (northern or southern) / Полушарие Земли (северное или южное) */
+export type GeoHemisphere = 'north' | 'south'
+
+/** Climatic belt / Климатический пояс */
+export type GeoClimate
+  = 'equatorial'
+    | 'tropical'
+    | 'subtropical'
+    | 'arid'
+    | 'temperate'
+    | 'polar'
+
+/** Meteorological season / Метеорологический сезон */
+export type GeoSeason = 'winter' | 'spring' | 'summer' | 'autumn'
+
+/** Time of day period / Время суток */
+export type GeoTimeOfDay = 'morning' | 'day' | 'evening' | 'night'
+
+/** Default world region / Регион мира по умолчанию */
+export const GEO_DEFAULT_REGION: GeoRegion = 'europe'
+
+/** Default Earth hemisphere / Полушарие Земли по умолчанию */
+export const GEO_DEFAULT_HEMISPHERE: GeoHemisphere = 'north'
+
+/** Default climatic belt / Климатический пояс по умолчанию */
+export const GEO_DEFAULT_CLIMATE: GeoClimate = 'temperate'
+
 /** First day of week code (0 = Sunday, 1 = Monday, 5 = Friday, 6 = Saturday) / Код первого дня недели (0 = воскресенье, 1 = понедельник, 5 = пятница, 6 = суббота) */
 export type GeoFirstDay = 1 | 6 | 5 | 0
 
@@ -43,6 +81,12 @@ export interface GeoItem {
   firstDay?: string | null
   /** Timezone / Часовой пояс */
   zone?: string | null
+  /** Geographic world region / Географический регион мира */
+  region?: GeoRegion
+  /** Earth hemisphere (northern or southern) / Полушарие Земли (северное или южное) */
+  hemisphere?: GeoHemisphere
+  /** Climatic belt / Климатический пояс */
+  climate?: GeoClimate
   /** Phone country code / Телефонный код страны */
   phoneCode?: string
   /** Phone code for domestic calls / Телефонный код для внутренних звонков */

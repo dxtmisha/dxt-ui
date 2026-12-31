@@ -1158,3 +1158,10 @@ src/constructors/Map/MapDesign.tsx
 src/constructors/Map
 src/constructors/Chart/ChartFocus.ts
 src/constructors/Chart/ChartOverlap.ts
+src/constructors/InputFile/InputFileFiles.ts
+src/constructors/InputFile/InputFileEvent.ts
+src/constructors/InputFile/InputFileList.ts
+src/constructors/InputFile/InputFileValidation.ts
+src/constructors/InputFile/InputFile.ts
+src/constructors/InputFile/InputFileDesign.tsx
+src/constructors/InputFile

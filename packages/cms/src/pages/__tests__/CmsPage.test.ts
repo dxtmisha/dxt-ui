@@ -6,6 +6,7 @@ import { GlobalServer } from '@dxtmisha/functional-basic'
 
 import { CmsUserItem } from '../../classes/CmsUserItem'
 import { CMS_DEFAULT_TITLE } from '../../functions/initCms/initCmsGlobal'
+
 import { CmsGlobalKey } from '../../types/cmsInitTypes'
 import { CmsUserStatus, type CmsUser } from '../../types/user/cmsUserTypes'
 
@@ -26,12 +27,20 @@ vi.mock('../../components/CmsThemeSwitch/CmsThemeSwitch.vue', () => ({
   })
 }))
 
-import CmsMainPage from '../CmsMainPage.vue'
+import CmsPage from '../CmsPage.vue'
 
 const cleanups: Array<() => void> = []
 
 function registerStubs(): void {
   ComponentStorage.addList([
+    {
+      name: 'navigation',
+      component: defineComponent({
+        setup() {
+          return () => h('nav', { class: 'test-navigation' })
+        }
+      })
+    },
     {
       name: 'header',
       component: defineComponent({
@@ -71,7 +80,7 @@ function mountPage(): HTMLDivElement {
 
   const app = createApp({
     render() {
-      return h(CmsMainPage)
+      return h(CmsPage)
     }
   })
 
@@ -84,7 +93,7 @@ function mountPage(): HTMLDivElement {
   return host
 }
 
-describe('CmsMainPage', () => {
+describe('CmsPage', () => {
   beforeEach(() => {
     currentUser.value = undefined
     registerStubs()
@@ -97,7 +106,7 @@ describe('CmsMainPage', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders page title, theme switch, and authenticated user name', () => {
+  it('renders default layout with navigation, page title, theme switch, and authenticated user name', () => {
     vi.spyOn(GlobalServer, 'get').mockImplementation((_name: string, defaultValue?: unknown) => defaultValue as never)
     currentUser.value = {
       id: 1,
@@ -125,6 +134,8 @@ describe('CmsMainPage', () => {
 
     const host = mountPage()
 
+    expect(host.querySelector('.cms-layout-default')).not.toBeNull()
+    expect(host.querySelector('.test-navigation')).not.toBeNull()
     expect(host.querySelector('.test-header')?.textContent).toBe(CMS_DEFAULT_TITLE)
     expect(host.querySelector('.test-theme-switch')).not.toBeNull()
     expect(host.querySelector('.test-alert-success')?.getAttribute('data-description')).toBe('Ada Lovelace')

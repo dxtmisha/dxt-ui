@@ -13073,6 +13073,11 @@
         name: 'd1-inputDate',
         type: 'component',
       ),
+      'inputFile':(
+        index: 'inputFile',
+        name: 'd1-inputFile',
+        type: 'component',
+      ),
       'inputFileDropzone':(
         index: 'inputFileDropzone',
         name: 'd1-inputFileDropzone',
@@ -14449,6 +14454,11 @@
       'inputDate':(
         index: 'inputDate',
         name: 'd-inputDate',
+        type: 'component',
+      ),
+      'inputFile':(
+        index: 'inputFile',
+        name: 'd-inputFile',
         type: 'component',
       ),
       'inputFileDropzone':(

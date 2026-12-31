@@ -1,6 +1,12 @@
 import { getObjectNoUndefined, GlobalServer } from '@dxtmisha/functional-basic'
 
-import { CmsGlobalKey, type CmsGlobalOptions } from '../../types/cmsInitTypes'
+import { getCmsAuthorizationBackground } from '../getCmsAuthorizationBackground'
+
+import {
+  CmsGlobalKey,
+  type CmsAuthorizationBackground,
+  type CmsGlobalOptions
+} from '../../types/cmsInitTypes'
 
 /** Default design system prefix for `@dxtmisha/cms` / Префикс дизайн-системы `@dxtmisha/cms` по умолчанию */
 export const CMS_DEFAULT_DESIGN = 'd1'
@@ -14,8 +20,8 @@ export const CMS_DEFAULT_TITLE = 'CMS'
 /** Default footer text (copyright, year, author, version) / Нижний текст по умолчанию (копирайт, год, автор, версия) */
 export const CMS_DEFAULT_FOOTER = '© 2007 dxtmisha · v0.0.0'
 
-/** Default background image URL for the authorization page / URL фоновой картинки страницы авторизации по умолчанию */
-export const CMS_DEFAULT_AUTHORIZATION_BACKGROUND = 'https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=1920&q=80'
+/** Default background resolver for the authorization page / Резолвер фоновой картинки страницы авторизации по умолчанию */
+export const CMS_DEFAULT_AUTHORIZATION_BACKGROUND: CmsAuthorizationBackground = getCmsAuthorizationBackground
 
 /** Default global configuration values for `@dxtmisha/cms` / Значения глобальной конфигурации `@dxtmisha/cms` по умолчанию */
 export const CMS_GLOBAL_DEFAULTS = {

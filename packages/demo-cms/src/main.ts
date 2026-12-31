@@ -1,4 +1,4 @@
-import { uiCreateApp } from '@dxtmisha/nitro-basic'
+import { uiCreateApp } from '@dxtmisha/nitro-basic/client'
 import { d1MakeIcons } from '@dxtmisha/d1/media'
 import { CmsGlobalKey, dxtCmsPlugin } from '@dxtmisha/cms'
 
@@ -17,17 +17,15 @@ export function createApp() {
     appRouter: {
       routes
     },
-    plugins: [
-      {
-        plugin: dxtCmsPlugin,
-        options: {
-          global: {
-            [CmsGlobalKey.baseUrl]: '/',
-            [CmsGlobalKey.title]: 'Demo CMS',
-            [CmsGlobalKey.passwordResetSms]: true
-          }
+    init: (app, router) => {
+      app.use(dxtCmsPlugin, {
+        router,
+        global: {
+          [CmsGlobalKey.baseUrl]: '/',
+          [CmsGlobalKey.title]: 'Demo CMS',
+          [CmsGlobalKey.passwordResetSms]: true
         }
-      }
-    ]
+      })
+    }
   })
 }

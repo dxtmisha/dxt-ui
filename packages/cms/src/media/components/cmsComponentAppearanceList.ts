@@ -92,10 +92,24 @@ export const cmsComponentAppearanceList: ComponentStorageList = [
     }
   },
   {
+    name: 'sidebar-navigation',
+    component: () => ComponentStorage.getComponent('sidebar'),
+    props: {
+      adaptive: 'staticMd'
+    }
+  },
+  {
     name: 'surface-card',
     component: () => ComponentStorage.getComponent('surface'),
     props: {
       elevation: 'lg'
+    }
+  },
+  {
+    name: 'text-description-sm',
+    component: () => ComponentStorage.getComponent('text-description'),
+    props: {
+      size: 'sm'
     }
   }
 ]
