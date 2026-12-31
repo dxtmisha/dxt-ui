@@ -67,14 +67,7 @@ export class TableDesign<
       options
     )
 
-    this.item = new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
+    this.item = this.createLogic(ItemConstructor)
   }
 
   /**
@@ -320,10 +313,7 @@ export class TableDesign<
       'div',
       mergeProps(
         this.getAttrs(),
-        {
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
+        this.getRootBindings(false)
       ),
       this.renderTable()
     )
@@ -392,10 +382,7 @@ export class TableDesign<
         'scrollSticky',
         mergeProps(
           this.getAttrs(),
-          {
-            class: this.classes?.value.main,
-            style: this.styles?.value
-          }
+          this.getRootBindings(false)
         ),
         { default: () => this.renderTable() }
       )

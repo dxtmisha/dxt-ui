@@ -97,6 +97,33 @@ context.expose(design.expose())
 
 ### Защищённые точки расширения
 
+#### `createLogic`
+
+`createLogic<Logic>(ItemConstructor: new (...parameters: ConstructorParameters<typeof DesignLogicAbstract<E, COMP, EMITS, SLOTS, P>>) => Logic): Logic`
+
+Создаёт экземпляр переданного класса логики с текущими свойствами, ссылкой на элемент, именованием, компонентами, слотами и обработчиком событий.
+
+- `ItemConstructor` — Класс логики или его замена, переданная вызывающим кодом.
+
+Экземпляр переданного класса.
+
+```typescript
+this.item = this.createLogic(ItemConstructor)
+```
+
+#### `getRootBindings`
+
+`getRootBindings(includeRef: boolean = true): ConstrBind`
+
+Возвращает текущие классы и стили корня с необязательной ссылкой на элемент. Сохраняйте исходный порядок аргументов в `mergeProps`.
+
+- `includeRef` — `true` → `ref: this.element`, `false` → `class`, `style`.
+
+```typescript
+mergeProps(this.getAttrs(), this.item.binds, this.getRootBindings())
+mergeProps(this.getAttrs(), this.getRootBindings(false))
+```
+
 #### `initExpose`
 
 `initExpose(): EXPOSE`

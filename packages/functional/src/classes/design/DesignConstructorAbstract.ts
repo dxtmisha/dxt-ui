@@ -13,9 +13,11 @@ import {
 import { isFilled, isFunction } from '@dxtmisha/functional-basic'
 
 import { DesignComponents } from './DesignComponents'
+import type { DesignLogicAbstract } from './DesignLogicAbstract'
 import { DesignName } from './DesignName'
 
 import type {
+  ConstrBind,
   ConstrClasses,
   ConstrComponent,
   ConstrEmit,
@@ -145,6 +147,48 @@ export abstract class DesignConstructorAbstract<
    */
   render(): () => VNode | VNode[] | undefined {
     return () => this.initRender()
+  }
+
+  /**
+   * Creates the supplied logic class with the current design context.
+   *
+   * Создаёт экземпляр переданного класса логики с текущим контекстом дизайна.
+   * @param ItemConstructor logic class, including a caller-provided replacement / класс логики, в том числе переданный для подмены
+   * @returns logic instance / экземпляр логики
+   */
+  protected createLogic<Logic>(
+    ItemConstructor: new (...parameters: ConstructorParameters<
+      typeof DesignLogicAbstract<E, COMP, EMITS, SLOTS, P>
+    >) => Logic
+  ): Logic {
+    return new ItemConstructor(
+      this.props,
+      this.element,
+      this.naming,
+      this.components,
+      this.slots,
+      this.emits
+    )
+  }
+
+  /**
+   * Collects root bindings for use at the desired position in mergeProps.
+   *
+   * Собирает привязки корневого элемента для передачи в нужной позиции mergeProps.
+   * @param includeRef whether to include the root element reference / включать ли ссылку на корневой элемент
+   * @returns current classes, styles and optional root reference / текущие классы, стили и необязательная ссылка на корень
+   */
+  protected getRootBindings(includeRef: boolean = true): ConstrBind {
+    const bindings: ConstrBind = {}
+
+    if (includeRef) {
+      bindings.ref = this.element
+    }
+
+    bindings.class = this.classes?.value.main
+    bindings.style = this.styles?.value
+
+    return bindings
   }
 
   /**

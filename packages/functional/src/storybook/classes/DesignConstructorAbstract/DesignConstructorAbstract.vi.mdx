@@ -97,6 +97,33 @@ context.expose(design.expose())
 
 ### Điểm mở rộng được bảo vệ
 
+#### `createLogic`
+
+`createLogic<Logic>(ItemConstructor: new (...parameters: ConstructorParameters<typeof DesignLogicAbstract<E, COMP, EMITS, SLOTS, P>>) => Logic): Logic`
+
+Tạo đối tượng logic với các thuộc tính, tham chiếu phần tử, tên, thành phần, slot và hàm phát sự kiện hiện tại.
+
+- `ItemConstructor` — Lớp logic hoặc lớp thay thế do bên gọi cung cấp.
+
+Đối tượng của lớp được truyền vào.
+
+```typescript
+this.item = this.createLogic(ItemConstructor)
+```
+
+#### `getRootBindings`
+
+`getRootBindings(includeRef: boolean = true): ConstrBind`
+
+Trả về lớp CSS và kiểu của phần tử gốc cùng tham chiếu tùy chọn. Giữ nguyên thứ tự đối số trong `mergeProps`.
+
+- `includeRef` — `true` → `ref: this.element`, `false` → `class`, `style`.
+
+```typescript
+mergeProps(this.getAttrs(), this.item.binds, this.getRootBindings())
+mergeProps(this.getAttrs(), this.getRootBindings(false))
+```
+
 #### `initExpose`
 
 `initExpose(): EXPOSE`

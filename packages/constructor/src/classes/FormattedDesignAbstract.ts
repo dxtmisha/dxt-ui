@@ -45,14 +45,7 @@ export abstract class FormattedDesignAbstract<
   ) {
     super(name, props, options)
 
-    this.item = new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
+    this.item = this.createLogic(ItemConstructor)
   }
 
   /**
@@ -74,11 +67,7 @@ export abstract class FormattedDesignAbstract<
   protected initRender(): VNode {
     return h(
       'span',
-      mergeProps(this.getAttrs(), {
-        ref: this.element,
-        class: this.classes?.value.main,
-        style: this.styles?.value
-      }),
+      mergeProps(this.getAttrs(), this.getRootBindings()),
       this.item.item
     )
   }

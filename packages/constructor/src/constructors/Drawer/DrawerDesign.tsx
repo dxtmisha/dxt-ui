@@ -58,13 +58,6 @@ export class DrawerDesign<
    * @returns Drawer instance / экземпляр Drawer
    */
   protected initItem(ItemConstructor: typeof Drawer = Drawer): Drawer {
-    return new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
+    return this.createLogic(ItemConstructor)
   }
 }

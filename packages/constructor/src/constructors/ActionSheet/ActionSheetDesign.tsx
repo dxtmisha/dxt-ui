@@ -46,14 +46,7 @@ export class ActionSheetDesign<
    * @returns ActionSheet instance / экземпляр ActionSheet
    */
   protected initItem(ItemConstructor: typeof ActionSheet = ActionSheet): ActionSheet {
-    return new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
+    return this.createLogic(ItemConstructor)
   }
 
   /**

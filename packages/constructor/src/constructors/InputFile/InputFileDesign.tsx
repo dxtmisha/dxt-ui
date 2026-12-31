@@ -56,14 +56,7 @@ export class InputFileDesign<
       options
     )
 
-    this.item = new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
+    this.item = this.createLogic(ItemConstructor)
 
     // TODO: Method for initializing base objects
     // TODO: Метод для инициализации базовых объектов

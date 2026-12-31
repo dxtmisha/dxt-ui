@@ -111,14 +111,7 @@ export class DialogDesign<
    * @returns Dialog instance / экземпляр Dialog
    */
   protected initItem(ItemConstructor: typeof Dialog = Dialog): Dialog {
-    return new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
+    return this.createLogic(ItemConstructor)
   }
 
   /**
@@ -137,10 +130,7 @@ export class DialogDesign<
       },
       mergeProps(
         this.getAttrs(),
-        {
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
+        this.getRootBindings(false)
       )
     )
   }

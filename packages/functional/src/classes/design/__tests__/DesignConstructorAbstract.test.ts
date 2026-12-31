@@ -4,6 +4,7 @@ import { createApp, createSSRApp, defineComponent, h, isVNode, nextTick, onUnmou
 import { renderToString } from 'vue/server-renderer'
 
 import { DesignConstructorAbstract } from '../DesignConstructorAbstract'
+import { DesignLogicAbstract } from '../DesignLogicAbstract'
 import type { ConstrClass, ConstrClasses, ConstrItem, ConstrOptions, ConstrStyles } from '../../../types/constructorTypes'
 
 /** Slot fixture properties / Свойства тестового компонента со слотами */
@@ -615,6 +616,51 @@ class ExposeDesign extends DesignConstructorAbstract<HTMLElement, {}, {}, Expose
 }
 
 describe('DesignConstructorAbstract public state', () => {
+  it('passes the design context to replacement logic and omits the root ref on request', () => {
+    class Logic extends DesignLogicAbstract<HTMLElement, Record<string, object>, Record<string, never>, Slots, SlotProps> {
+      protected readonly constructorItems = {}
+
+      get content(): VNode[] | undefined {
+        return this.slots?.default?.({ value: this.props.value })
+      }
+    }
+
+    class Replacement extends Logic {
+      override get content(): VNode[] {
+        return [h('strong', this.naming.getName()), ...(super.content ?? [])]
+      }
+    }
+
+    class HostDesign extends SlotDesign {
+      private readonly logic: Logic
+
+      constructor(ItemConstructor: typeof Logic, private readonly includeRef: boolean) {
+        super({ value: 'scoped' })
+        this.logic = this.createLogic(ItemConstructor)
+      }
+
+      protected override initRender(): VNode {
+        const bindings = this.getRootBindings(this.includeRef)
+        expect(Object.hasOwn(bindings, 'ref')).toBe(this.includeRef)
+        return h('main', bindings, this.logic.content)
+      }
+    }
+
+    const host = defineComponent({
+      setup() {
+        const first = new HostDesign(Replacement, true)
+        const second = new HostDesign(Logic, false)
+        return () => [first.render()(), second.render()()]
+      }
+    })
+    const container = mountApplication(createApp({
+      setup: () => () => h(host, {}, { default: (props: SlotProps) => h('span', props.value) })
+    }))
+    expect(container.querySelector('strong')?.textContent).toBe('d1-slotTest')
+    expect(Array.from(container.querySelectorAll('span'), element => element.textContent))
+      .toEqual(['scoped', 'scoped'])
+  })
+
   it('exposes custom refs and the actual root element while retaining naming identity', () => {
     let design: ExposeDesign | undefined
     const container = mountApplication(createApp({

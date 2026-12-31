@@ -59,13 +59,6 @@ export class ModalDesign<
    * @returns modal instance / экземпляр модального окна
    */
   protected initItem(ItemConstructor: typeof Modal = Modal): Modal {
-    return new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
+    return this.createLogic(ItemConstructor)
   }
 }

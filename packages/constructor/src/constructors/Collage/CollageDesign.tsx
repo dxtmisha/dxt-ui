@@ -63,14 +63,7 @@ export class CollageDesign<
       options
     )
 
-    this.item = new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
+    this.item = this.createLogic(ItemConstructor)
   }
 
   /**

@@ -63,14 +63,7 @@ export class ChartDesign<
       options
     )
 
-    this.item = new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
+    this.item = this.createLogic(ItemConstructor)
   }
 
   /**
@@ -464,11 +457,7 @@ export class ChartDesign<
       mergeProps(
         this.getAttrs(),
         this.item.binds,
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
+        this.getRootBindings()
       ),
       this.item.isRender() ? [this.renderBody()] : []
     )

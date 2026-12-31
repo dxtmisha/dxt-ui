@@ -69,14 +69,7 @@ export class CalendarBoardMonthDesign<
       options
     )
 
-    this.item = new ItemConstructor(
-      this.props,
-      this.element,
-      this.naming,
-      this.components,
-      this.slots,
-      this.emits
-    )
+    this.item = this.createLogic(ItemConstructor)
   }
 
   /**
@@ -436,11 +429,7 @@ export class CalendarBoardMonthDesign<
       mergeProps(
         this.item.aria,
         this.getAttrs(),
-        {
-          ref: this.element,
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
+        this.getRootBindings()
       ),
       [
         ...this.item.i('weekdays').render(),

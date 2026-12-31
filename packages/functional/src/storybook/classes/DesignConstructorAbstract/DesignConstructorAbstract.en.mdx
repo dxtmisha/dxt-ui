@@ -97,6 +97,33 @@ context.expose(design.expose())
 
 ### Protected extension points
 
+#### `createLogic`
+
+`createLogic<Logic>(ItemConstructor: new (...parameters: ConstructorParameters<typeof DesignLogicAbstract<E, COMP, EMITS, SLOTS, P>>) => Logic): Logic`
+
+Creates the supplied logic class with the current props, element, naming, components, slots and emitter.
+
+- `ItemConstructor` — Logic class or a replacement supplied by the caller.
+
+An instance of the supplied class.
+
+```typescript
+this.item = this.createLogic(ItemConstructor)
+```
+
+#### `getRootBindings`
+
+`getRootBindings(includeRef: boolean = true): ConstrBind`
+
+Returns the current root classes and styles with an optional element reference. Keep the original order of arguments in `mergeProps`.
+
+- `includeRef` — `true` → `ref: this.element`, `false` → `class`, `style`.
+
+```typescript
+mergeProps(this.getAttrs(), this.item.binds, this.getRootBindings())
+mergeProps(this.getAttrs(), this.getRootBindings(false))
+```
+
 #### `initExpose`
 
 `initExpose(): EXPOSE`

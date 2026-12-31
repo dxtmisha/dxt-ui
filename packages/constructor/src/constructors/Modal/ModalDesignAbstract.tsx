@@ -216,10 +216,7 @@ export abstract class ModalDesignAbstract<
       },
       mergeProps(
         this.getAttrs(),
-        {
-          class: this.classes?.value.main,
-          style: this.styles?.value
-        }
+        this.getRootBindings(false)
       )
     )
   }
