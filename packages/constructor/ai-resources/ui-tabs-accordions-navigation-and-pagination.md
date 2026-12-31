@@ -1,6 +1,6 @@
 ---
 name: ui-tabs-accordions-navigation-and-pagination
-description: Navigation components — Tabs, SegmentControl, Accordion, Breadcrumbs, NavigationRail, Pagination, CarouselPagination in UI libraries on @dxtmisha/constructor. Use when building navigation bars, tabs, accordions, breadcrumbs, pagination, or carousels.
+description: Navigation components — Tabs, SegmentControl, Accordion, Steps, Breadcrumbs, NavigationRail, NavigationPanel, Sidebar, Pagination, Carousel in UI libraries on @dxtmisha/constructor. Use when building navigation bars, tabs, accordions, steps, sidebars, breadcrumbs, pagination, or carousels.
 ---
 
 # Navigation, Tabs, Accordions & Pagination
@@ -11,6 +11,34 @@ Practical guide for tabs, segmented controls, accordions, breadcrumbs, side navi
 > - `Ui*` (`<UiTabs>`, `<UiAccordion>`, `<UiPagination>`) is a placeholder prefix. Replace it with your project's active component prefix (`package.json`, `vite.config.ts`, `src/library/design.ts`, or `ai-types.md`).
 > - Confirm each component exists in your active UI library before importing or rendering it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
+
+## Constructors in This Group
+
+**Use ready components first.** A subcomponent is a part of a ready component and has **low priority**: take it only when the props and slots of the ready component cannot do the job.
+
+### Ready Components
+
+| Area | Constructors |
+| :--- | :--- |
+| Tabs | `Tabs`, `TabsNavigation` |
+| Disclosure and steps | `Accordion`, `Steps` |
+| App navigation | `NavigationRail`, `NavigationList`, `NavigationPanel`, `Sidebar` |
+| Page navigation | `Breadcrumbs`, `Pagination`, `Bars` (top bar), `Anchor` (heading link) |
+| Carousels | `Carousel`, `CarouselMultiple` |
+
+### Subcomponents — Low Priority
+
+| Subcomponent | Part of |
+| :--- | :--- |
+| `TabItem` | `Tabs`, `TabsNavigation` |
+| `NavigationRailItem` | `NavigationRail` |
+| `NavigationItem` | `NavigationList`, `NavigationRail` |
+| `BreadcrumbItem` | `Breadcrumbs` |
+| `CarouselItem` | `Carousel`, `CarouselMultiple` — one slide |
+| `CarouselPagination` | `Carousel`, `CarouselMultiple` |
+| `CarouselPaginationItem` | `CarouselPagination` |
+
+`SegmentControl` — forms group. Behaviour — `@dxtmisha/constructor:constructor-navigation-mechanics.md`.
 
 Related guides: `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controllers.md`, `@dxtmisha/constructor:ui-motion-drag-selection-and-environment-wrappers.md`, `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md`, `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md`.
 
@@ -23,7 +51,7 @@ Related guides: `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controll
 import { ref } from 'vue'
 import type { ListSelectedList } from '@dxtmisha/functional'
 
-const activeTab = ref<ListSelectedList>('general')
+const activeTab = ref<string>('general')
 const mode = ref<ListSelectedList>('grid')
 const isFaqOpen = ref(false)
 </script>
@@ -31,13 +59,14 @@ const isFaqOpen = ref(false)
 <template>
   <!-- Tabs: TabsNavigation + animated MotionAxis panel -->
   <UiTabs
-    v-model:selected="activeTab"
-    divider
-    :list="[
+    :selected="activeTab"
+    @update:selected="(value) => (activeTab = String(value))"
+    :tabs="[
       { label: 'General', value: 'general' },
       { label: 'Security', value: 'security', badge: '2' },
       { label: 'Billing', value: 'billing' }
     ]"
+    :tabs-navigation-attrs="{ divider: true }"
   >
     <template #general>General settings panel</template>
     <template #security>Security & 2FA panel</template>
@@ -65,14 +94,14 @@ const isFaqOpen = ref(false)
 </template>
 ```
 
-### Tabs, SegmentControl & Accordion Reference
+### Contracts
 
-| Component | Composition & Model | Key Props, Slots & Expose |
+| Component | Model | Remember |
 |---|---|---|
-| `Tabs` | `TabsNavigation` + `MotionAxis` + `TabItem`; `v-model:selected` | `list`, `selected`, `divider`, `axis`, `direction`, `animation-height`, `in-dom`; dynamic `#<value>` panel slots rendered with `role="tabpanel"` and `aria-labelledby`; `getValue()`, `getDetail()` |
-| `TabsNavigation` | Standalone scrollable tab bar (`HorizontalScroll` + `TabItem`); `v-model:selected` | `horizontal-scroll-bleed: true`, `horizontal-scroll-align: 'left'`, `list`, `divider`, `item-attrs`, `key-label`, `key-value`; `#leading`, `#trailing`; `TabsNavigationExpose.ids()` |
-| `SegmentControl` | Specializes `TabsNavigation` with `SegmentControlItem` | Overrides defaults to `horizontal-scroll-align: 'block'`, `horizontal-scroll-bleed: false` |
-| `Accordion` | `Cell` head + `MotionTransform` body; `v-model:open` / `open` | `divider: true`, `click-open: true`, `auto-close: true`, `icon-arrow-down`, `cell-attrs`, `motion-transform-attrs`; emits `open`, `update:open`, `update:modelOpen`, `click`, `clickLite`; `AccordionExpose` (`MotionTransformExposeInclude`) |
+| `Tabs` | `v-model:selected` | the list is `tabs` (**there is no `list` prop**); panel slot name = tab `value`; TypeScript rejects `v-model:selected` — bind `:selected` + `@update:selected` |
+| `TabsNavigation` | `v-model:selected` | tab bar without panels |
+| `SegmentControl` | `v-model:selected` | `list`; the toggle variant of the tab bar |
+| `Accordion` | `v-model:open` | `group` — accordions with one name close each other |
 
 ---
 
@@ -105,13 +134,16 @@ import { UiBreadcrumbs, UiNavigationRail } from '@scope/ui-lib'
 </template>
 ```
 
-### Navigation Components Reference
+### Contracts
 
-| Component | Purpose | Key Props & Behavior |
+| Component | Model | Remember |
 |---|---|---|
-| `Breadcrumbs` | `<nav>` breadcrumb landmark (`aria-label` via `TextBreadcrumbPropsInclude`) | `list` (`BreadcrumbItemProps[]`), `item-attrs`, `is-skeleton`; `BreadcrumbItem` supports `label`, `icon`, `to`, `href`, `back`, `disabled`, `readonly`, `icon-arrow-left`, `icon-arrow-right`; emits `click`, `clickLite` |
-| `NavigationRail` | Vertical rail navigation (`NavigationRailItem` / `NavigationItem`, `ListMenu`) | `list`, `selected`, `focus`, `disabled`, `divider`, `tag` (`'div'`), `role` (`'listbox'`), `role-item`, `tabindex` (`0`), `control`, `item-attrs`; emits `click`, `clickLite`, `close`; `NavigationRailExpose` extends `ListExpose` |
-| `NavigationList` | Specialized `List` for vertical or horizontal navigation links | Inherits `ListPropsBasic` with `tag: 'a'`, `axis: 'y'` (`'x' \| 'y'`), `divider`; `NavigationItem` defaults `tag: 'a'`, `role: 'option'`, `selection-style: 'none'` |
+| `Breadcrumbs` | — | `list` of `BreadcrumbItem` props; mark the current page `readonly` |
+| `NavigationRail` | `selected` | `list`; no `v-model`, update `selected` yourself |
+| `NavigationList` | `selected` | a `List` of links |
+| `NavigationPanel` | `v-model:menu`, `v-model:compact` | menus are slots named by menu id |
+| `Sidebar` | `v-model:open` | overlay or static by screen size |
+| `Steps` | `v-model` (from `0`) | `items` |
 
 ---
 
@@ -153,10 +185,10 @@ const carouselPaginationRef = ref<CarouselPaginationExpose>()
 </template>
 ```
 
-### Pagination & Carousel Reference
+### Contracts
 
-| Component | Model & Events | Key Props, Defaults, Slots & Expose |
+| Component | Model | Remember |
 |---|---|---|
-| `Pagination` | `v-model` / `value` (`number`, default `1`), `v-model:rows` (`number`, default `10`); the page panel is one Tab stop, arrows, Home and End move its active button (FocusDirectionInclude); a page outside the range moves to the last one and emits `update:value`; emits `update:value`, `update:modelValue`, `update:rows`, `update:modelRows`, `click`, `clickLite`, `more`, `moreLite`, `morePrev`, `morePrevLite`, `rows`, `rowsLite` | `count`, `rows`, `menu-rows`, `visible` (`3`), `ends` (`1`), `ellipsis` (`'...'`), `hide-if-one` (`true`), `show-pagination` (`true`), `show-arrows` (`true`), `show-first-last` (`true`), `show-ends`, `show-more`, `show-more-prev`, `show-info`, `show-rows-per-page-label` (`true`), `area`; slots `#leading`, `#info`, `#trailing` |
-| `CarouselPagination` | `v-model:selected` / `selected` (`number`, **1-based** `1..count`, clamped automatically); emits `update:selected`, `update:modelSelected`, `change` | `type` (`'bullet' \| 'dot' \| 'line' \| 'fraction' \| 'progressbar'`, default `'bullet'`), `count` (`0`), `visible` (`5`), `hide-if-one` (`true`), `vertical`, `dynamic`, `control` (`true`), `template` (`'[active] / [total]'`), `tag` (`'div'`); slots `#item`, `#fraction`, `#progress`; `CarouselPaginationExpose`: `getSelected()`, `getCount()`, `set(n)`, `next()`, `previous()` |
-| `CarouselItem` | Click/keyboard slide item | `image` (`ImagePropsInclude`), `slide`, `total`, `selected`, `snap` (`'start' \| 'center' \| 'end' \| 'none'`, default `'start'`), `hide-unselected`, `click`, `tag` |
+| `Pagination` | `v-model` (page from `1`), `v-model:rows` | `count` is the number of items, not pages |
+| `CarouselPagination` | `v-model:selected` (from `1`) | `count` is the number of slides; subcomponent — `Carousel` already includes it |
+| `Carousel`, `CarouselMultiple` | `v-model:selected` (from `1`) | `list`, or slides in slots |

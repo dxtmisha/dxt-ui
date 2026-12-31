@@ -1,6 +1,6 @@
 ---
 name: ui-motion-drag-selection-and-environment-wrappers
-description: Motion transitions (`MotionAxis`, `MotionFlip`, `MotionSticky`), `DraggableWrapper`, `SelectableArea`, and SSR/dynamic wrappers (`ComponentOutlet`, `ClientOnly`, `Dummy`). Use when animating transitions, drag-and-drop sorting, marquee selection, or client-only rendering. For MotionTransform use `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md`.
+description: Motion transitions (`MotionAxis`, `MotionFade`, `MotionFlip`, `MotionSticky`, `MotionScroll`), `DraggableWrapper`, `SelectableArea`, and SSR/dynamic wrappers (`ComponentOutlet`, `ClientOnly`, `Dummy`). Use when animating transitions, drag-and-drop sorting, marquee selection, or client-only rendering. For MotionTransform use `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md`.
 ---
 
 # Motion, Drag, Selection & Environment Wrappers
@@ -12,11 +12,23 @@ Practical guide for axis/FLIP/sticky transitions, drag-and-drop reordering, marq
 > - Confirm each component exists in your active UI library before importing or rendering it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
 
+## Constructors in This Group
+
+All of them are ready components — this group has no subcomponents.
+
+| Area | Constructors |
+| :--- | :--- |
+| Transitions | `MotionAxis`, `MotionFade`, `MotionFlip`, `MotionScroll` |
+| Drag and selection | `DraggableWrapper`, `SelectableArea` |
+| Environment | `ClientOnly`, `ComponentOutlet` |
+
+`MotionSticky` — scroll group, `MotionTransform` — overlays group. Behaviour — `@dxtmisha/constructor:constructor-motion-drag-selection-mechanics.md`.
+
 Related guides: `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md` (`MotionTransform`), `@dxtmisha/constructor:ui-tabs-accordions-navigation-and-pagination.md`, `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controllers.md`.
 
 ---
 
-## 1. Motion Transitions (`MotionAxis`, `MotionFlip`, `MotionSticky`)
+## 1. Motion Transitions (`MotionAxis`, `MotionFade`, `MotionFlip`, `MotionSticky`, `MotionScroll`)
 
 ```vue
 <script setup lang="ts">
@@ -24,7 +36,7 @@ import { ref } from 'vue'
 import type { MotionAxisExpose } from '@dxtmisha/constructor/MotionAxis'
 import type { MotionFlipExpose } from '@dxtmisha/constructor/MotionFlip'
 
-const step = ref<'step1' | 'step2' | 'step3'>('step1')
+const step = ref<string | undefined>('step1')
 const axisRef = ref<MotionAxisExpose>()
 const flipRef = ref<MotionFlipExpose>()
 const isHeaderSticky = ref(false)
@@ -58,14 +70,16 @@ async function shuffleItems() {
 </template>
 ```
 
-### Motion Components Reference
+### Contracts
 
-| Component | Key Props & Defaults | Events, Slots & Expose |
+| Component | Model | Remember |
 |---|---|---|
-| `MotionAxis` | `selected` / `v-model:selected` (`string \| number`), `axis` (`'x'` default \| `'y'` \| `'z'`), `direction` (`'auto'` default \| `'next'` \| `'back'`), `animation-height`, `in-dom`, `in-dom-slide` | Dynamic named slots `#[slideKey]`; emits `update:selected`, `update:modelSelected`, `motion-axis`, `start`, `end`; `MotionAxisExpose`: `next()`, `back()`, `to(sel)`, `top(sel)`, `right(sel)`, `bottom(sel)`, `left(sel)`, `up(sel)`, `down(sel)` |
-| `MotionFlip` | `auto` (`true` default), `disabled` | Slot `#default`; `MotionFlipExpose`: `update(callback: () => Promise<void> \| void)`, `stop()` |
-| `MotionSticky` | `element-scroll` (`string \| HTMLElement \| Window`, defaults to `window`), `class-activity` (`string` toggled on sticky state), `tag` (`'div'`) | Emits `sticky(status: boolean)`; `#default` |
-| `MotionTransform` | Morphing head/body collapse transition (used by `Accordion`) | Documented in `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md` |
+| `MotionAxis`, `MotionFade` | `v-model:selected` | one named slot per slide, slot name = key |
+| `MotionFlip` | — | with `auto` off, change data inside `update(callback)` on the ref |
+| `MotionScroll` | `v-model:page` | you load the data on `reachTop` / `reachBottom` |
+| `MotionSticky` | — | emits `sticky(status)` |
+
+`MotionTransform` — `@dxtmisha/constructor:ui-overlays-menus-and-list-architecture.md`.
 
 ---
 
@@ -126,17 +140,12 @@ function onPosition(params: DraggableWrapperEventParameters) {
 </template>
 ```
 
-### Interaction Wrappers Reference
+### Remember
 
-- **`DraggableWrapper`**:
-  - **Props**: `delay` (`number | string`), `disabled`, `classes-square`, `tag` (`'div'`).
-  - **Scoped slot (`DraggableWrapperControl`)**: `{ className, classClick, classDrop, classPosition, classSelected }`. Add `className` and `data-value` to draggable items, `classClick` to drag handles, and `classDrop` to drop zones.
-  - **Events & Expose**: emits `drop(params)` and `position(params)` (`DraggableWrapperEventParameters`: `{ active, selection, to, value, valueActive, valueSelection, valueTo, before }`); `DraggableWrapperExpose.toNewPosition(values, parameters)` returns the reordered array.
-- **`SelectableArea`**:
-  - **Marquee gesture**: a mouse starts the square at once; a finger has to rest for 400 ms first, so a swipe keeps scrolling the page. A gesture cancelled by the browser or by `Escape` restores the previous selection. An `Escape` press that cancels the square or clears the selection does not reach outer overlays.
-  - **Props**: `selected` / `v-model:selected` (`string | string[]`), `active`, `disabled`, `tag` (`'div'`).
-  - **Scoped slot (`SelectableAreaControl`)**: `{ className, classSelection, classClick, onClick, onKeydown, selected }`.
-  - **Events & Expose**: emits `update:selected`, `update:modelSelected`, `selected(params: SelectableAreaEventParameters)`; `SelectableAreaExpose` provides `setSelected(value)` and `reset()`.
+- An item needs both `className` from the scoped slot and `data-value`; `classClick` is the drag handle, `classDrop` the drop zone.
+- `DraggableWrapper` does not reorder your data: use `toNewPosition(values, params)` from its ref.
+- `SelectableArea` works with `v-model:selected`; on touch the finger has to rest before the frame starts, so a swipe still scrolls.
+- An `Escape` that cancels the frame or clears the selection does not reach outer overlays.
 
 ---
 
@@ -145,6 +154,7 @@ function onPosition(params: DraggableWrapperEventParameters) {
 ```vue
 <script setup lang="ts">
 import { ComponentStorage } from '@dxtmisha/functional'
+import BrowserOnlyChart from './BrowserOnlyChart.vue'
 import CustomCard from './CustomCard.vue'
 
 // Register once at startup or plugin setup

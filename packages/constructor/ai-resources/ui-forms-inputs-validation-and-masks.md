@@ -1,6 +1,6 @@
 ---
 name: ui-forms-inputs-validation-and-masks
-description: Form and input components (Form, Input, InputPhone, InputCode, Select, Checkbox, Slider, InputFileDropzone, Mask), `FormExpose`, validation (`validationCode`, `match`), masks, and v-model in UI libraries on @dxtmisha/constructor. Use when building forms, wiring inputs, configuring masks, or validating user input.
+description: Form and input components (Form, Input, InputPhone, InputCode, Select, Checkbox, Slider, InputDate, DatePicker, InputPlace, Mask), `FormExpose`, validation (`validationCode`, `match`), masks, and v-model in UI libraries on @dxtmisha/constructor. Use when building forms, wiring inputs, configuring masks, or validating user input.
 ---
 
 # Forms, Fields, Validation & Input Masks
@@ -11,6 +11,39 @@ Practical guide for using ready-made form controls, validation props, input mask
 > - `Ui*` (`<UiForm>`, `<UiInput>`, `<UiSelect>`) in the examples below is a placeholder prefix. Replace it with your project's component prefix (from `package.json`, `vite.config.ts`, `src/library/design.ts`, or `ai-types.md`).
 > - **Not every design system includes all components listed below** — always check your active UI library's exports (`ai-types.md` / `package.json`) to confirm a component exists before using it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
+
+## Constructors in This Group
+
+**Use ready components first.** A subcomponent is a part of a ready component and has **low priority**: take it only when the props and slots of the ready component cannot do the job.
+
+### Ready Components
+
+| Area | Constructors |
+| :--- | :--- |
+| Form | `Form` |
+| Text inputs | `Input`, `InputSearch`, `InputSocial`, `Textarea` |
+| Codes and phones | `InputCode`, `InputPhone` |
+| Lists and places | `Select`, `InputCountry`, `InputLanguage`, `InputPlace`, `InputAddress` |
+| Toggles and choice | `Checkbox`, `Radio`, `Switch`, `SegmentControl` |
+| Ranges | `Slider`, `SliderField` |
+| Files and images | `InputFile`, `InputFileDropzone`, `InputImage`, `Dropzone`, `ImageCrop` |
+
+### Subcomponents — Low Priority
+
+| Subcomponent | Part of |
+| :--- | :--- |
+| `Field` | Shell of `Input`, `Select` and other fields — take it only to build your own field |
+| `FieldLabel`, `FieldMessage`, `FieldCounter` | `Field` and other controls with a label or a message |
+| `TextareaAutosize` | `Textarea` with `autosize` |
+| `Mask` | `Input` with `mask`; also inside `InputPhone` and `InputSocial` |
+| `InputCodeItem` | `InputCode` |
+| `InputFileItem` | `InputFile` — alone only for your own file list |
+| `InputPhoneDialCode` | `InputPhone` |
+| `SelectValue` | `Select`, `InputCountry`, `InputLanguage` |
+| `SegmentControlItem` | `SegmentControl` |
+| `CropArea` | `ImageCrop` |
+
+Dates and time — `ui-calendar-date-and-time.md`. Behaviour of fields — `@dxtmisha/constructor:constructor-forms-mechanics.md`.
 
 Related guides: `@dxtmisha/constructor:constructor-component-scaffolding-and-child-wiring.md`, `@dxtmisha/constructor:constructor-vite-vue-ssr-design-system-setup.md`, `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md`.
 
@@ -29,7 +62,7 @@ import type { FieldValidationItem } from '@dxtmisha/constructor'
 // Or rely on Vite plugin auto-imports; replace '@scope/ui-lib' and 'Ui*' with your active library
 import { UiCheckbox, UiInput, UiInputPhone, UiSelect } from '@scope/ui-lib'
 
-const email = ref('')
+const email = ref<string | number>('')
 const phone = ref('')
 const phoneCountry = ref('VN')
 const phoneE164 = ref<string | undefined>()
@@ -38,7 +71,7 @@ const role = ref('editor')
 const selectedPlans = ref<string | undefined>('pro')
 const accepted = ref(false)
 
-function onEmailInput(event: InputEvent | Event, item: FieldValidationItem<string>) {
+function onEmailInput(event: InputEvent | Event, item: FieldValidationItem<string | number>) {
   // item -> { status, value, valueInput, validationMessage, validityMessage, validity, isFull, detail }
   console.info('Typing:', item.value, 'valid:', item.status)
 }
@@ -148,8 +181,9 @@ function patchEmail() {
 
 ### Form Behavior & Caveats
 
-- **Components that auto-register with `<UiForm>` when given `name`**: `Input`, `InputPhone`, `InputSearch`, `InputSocial`, `Textarea`, `Select`, `Checkbox`, `Switch`, `Radio`, `SliderField`, `InputImage`, `MenuButton`, and `MenuChip`.
+- **Components that auto-register with `<UiForm>` when given `name`**: `Input`, `InputPhone`, `InputSearch`, `InputSocial`, `Textarea`, `Select`, `Checkbox`, `Switch`, `Radio`, `SliderField`, `InputImage`, `InputDate`, `InputTime`, `InputPlace`, `InputAddress`, `InputCountry`, `InputLanguage`, `InputFile`, `MenuButton`, and `MenuChip`.
 - **Components that do NOT auto-register with `<UiForm>`**: `InputCode`, `Slider`, `Mask`, `Dropzone`, and `InputFileDropzone`. (`InputCode`, `Slider`, and `Mask` render `<input type="hidden" :name="name">`, so they work with `<UiForm native>` or native `<form>` submission, not with default `<UiForm>` state.)
+- **`prevent-submit`**: blocks the native browser submission while `submit` is still emitted (no `event.preventDefault()` needed).
 - **Native HTML mode (`native`)**: validates and collects native `<input>`, `<textarea>`, and `<select>` elements inside `<form>` instead of UI component bindings.
 - **`checkValidity()`**: `formRef.checkValidity()` returns `true` when all registered fields are valid and `false` otherwise; it does not expose per-field error maps on `FormExpose` and does not mark untouched fields as changed/dirty.
 - **Reset & submit**: initial `value` / `modelValue` is saved on mount so `formRef.reset()` restores starting values; `<form>` renders with `novalidate="true"` and supports `#header`, `#default`, and `#footer` slots. Calling `formRef.submit()` triggers native `requestSubmit()` (firing `@submit`) with fallback to `submit()`.
@@ -158,33 +192,21 @@ function patchEmail() {
 
 ## 3. Component Catalog & Usage Examples
 
-### Components Quick Reference
+### Model Contracts
 
-| Component | Model / Events Contract | Key Props & Features |
-|---|---|---|
-| `Form` | `v-model` / `value`: `FormElementsValues`; emits `input*`, `change*`, `reset`, `submit` | `native`, `action`, `method`, `enctype`, `target`, `autocomplete`; `FormExpose` |
-| `Input` | `v-model` / `value`: `NumberOrString`; `FieldBasicEmits` | Auto-activates mask for numeric/date types, password visibility toggle, `arrow` steppers |
-| `InputPhone` | `v-model` + `v-model:country`, `:digits`, `:e164`; `FieldBasicEmits` | Country dial-code selector, `country-default`, `country-block`, `country-readonly`, `format-output`, `phone-match` |
-| `InputCode` | `v-model` / `value`: `string`; emits `input(value)` | `length` (`4`), `match` (`/[0-9]/`), `autocomplete: 'one-time-code'`, `input-mode: 'numeric'`, `success`, `loading`, `validation` |
-| `InputSearch` | `v-model` / `value`: `string`; `FieldBasicEmits` | `min-query` (`2`), `delay` (`320` ms), `input-mode: 'search'`, search icon |
-| `InputSocial` | `v-model` / `value`: `string`; `FieldBasicEmits` | `social-type` automatically sets `label`, `prefix`, `suffix`, `icon`, and hidden input mask |
-| `Textarea` | `v-model` / `value`: `string`; `FieldBasicEmits` | `rows`, `cols`, `wrap`, `field-sizing`, `autosize` |
-| `Select` | `v-model` / `value`: selected value or array; `FieldBasicEmits` | `option`, `multiple`, `show-search`, `filter-mode`, `edit-value` |
-| `Checkbox` | `v-model`: `boolean`, `v-model:selected`: `string`; `FieldBasicEmits` | `value-variant`, `value-variant-hide` (`'0'`), `indeterminate`, `label-props`, `description-props` |
-| `Switch` | Same contract as `Checkbox` | Toggle switch UI with `role="switch"` |
-| `Radio` | Same contract as `Checkbox` (`type="radio"`) | Mutually exclusive selection via `v-model:selected` + `value-variant` |
-| `Slider` | `v-model` / `value`: number or `[number, number]`; emits `input*` / `change*` | `min` (`0`), `max` (`100`), `step` (`1`), `multiple`, `minimum-distance` (`1`), `marks`, `magnet`, `vertical` |
-| `SliderField` | `v-model` / `value`: number or `[number, number]`; `FieldBasicEmits` | Labeled slider with `show-value`, `show-input`, `show-value-in-label` |
-| `InputImage` | `v-model` / `value`: `InputImageItem`; `FieldBasicEmits<FieldFileValue>` | `accept: 'image/*'`, `crop`, `max-pixel` (`1280`), `max-file-size` |
-| `InputFileDropzone` | No `v-model`; emits `add(files: File[])`, `reject(files: File[])` | `accept`, `multiple`, `max-file-size`, `label`, helper/validation messages; `open()` |
-| `Dropzone` | `v-model:files`: `FileList \| undefined`; emits `update:files` | `accept`, `multiple`, drag-and-drop; `open()`, `clear()` |
-| `Mask` | `value` / `value-default` (no `v-model`); emits `input*`, `change*` | Pattern, numeric, currency, date/time masks, rubber groups, per-group validation |
-| `Field` | Wrapper layout with label, messages, counter, clear (`cancel`), `arrow` | Slots `#default`, `#leading`, `#trailing`, `#label`, `#caption`, `#prefix`, `#suffix` |
-| `FieldLabel` | Label element (`for`, `required`) | Supports embedded counter and loading progress |
-| `FieldMessage` | Status messages (`validation-message`, `warning-message`, `helper-message`) | Priority (`validation` > `warning` > `helper`), `force-show`, `has-html-code` |
-| `FieldCounter` | Character count display (`counter`, `maxlength`, `maxlength-once`) | `template` (`[c]` / `[m]`), `text-character-limit` / `text-character-remaining` screen-reader alerts |
+Full props, events and slots are in the active library's `ai-types.md`. Only what is easy to get wrong:
 
-> `InputFile` is currently an unimplemented placeholder; use `InputFileDropzone`, `InputImage`, or `Dropzone`.
+| Component | Model |
+|---|---|
+| `Form` | `v-model`: object of field values; a new object replaces all fields |
+| `Checkbox`, `Switch`, `Radio` | `v-model`: `boolean` (with `value-variant` it emits that value or `undefined`); group — `v-model:selected` + `value-variant` |
+| `InputPhone` | `v-model`, plus `v-model:country`, `:digits`, `:e164` |
+| `Dropzone` | `v-model:files` (`FileList`) |
+| `InputFile` | `v-model`: array of file items; `add`, `reject`, `delete`, `retry`, `crop`. Upload is yours — set `status` on the items |
+| `InputFileDropzone` | no model — `add(files)`, `reject(files)` |
+| `Mask` | no `v-model` — `value` and `input` / `change` events |
+| `InputCode` | emits only `input` |
+| `InputDate`, `InputTime`, `DatePicker`, `TimePicker` | see `ui-calendar-date-and-time.md`; pickers do not register in `Form` |
 
 ### Phone, OTP Code, Search & Social Examples
 
@@ -251,7 +273,7 @@ import type { InputImageItem } from '@dxtmisha/constructor/InputImage'
 
 const tags = ref<string[]>([])
 const delivery = ref('courier')
-const priceRange = ref<[number, number]>([20, 80])
+const priceRange = ref<number | [number, number]>([20, 80])
 const avatar = ref<InputImageItem>()
 const droppedFiles = ref<FileList>()
 </script>
@@ -321,10 +343,10 @@ Configure constraints with native HTML props (`required`, `minlength`, `maxlengt
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const password = ref('')
-const confirmPassword = ref('')
+const password = ref<string | number>('')
+const confirmPassword = ref<string | number>('')
 const serverError = ref('')
-const bio = ref('')
+const bio = ref<string | number>('')
 </script>
 
 <template>
@@ -361,7 +383,7 @@ const bio = ref('')
     label="Bio"
     maxlength="120"
     counter-show
-    counter-template="[c] / [m]"
+    :field-counter-attrs="{ template: '[c] / [m]' }"
     helper-message="Visible on your public profile."
     :validation-message="serverError"
   />
@@ -393,9 +415,9 @@ const bio = ref('')
 import { ref } from 'vue'
 
 const price = ref<string | number>('1250.5')
-const birthDate = ref('')
-const cardOrId = ref('')
-const customCode = ref('')
+const birthDate = ref<string | number>('')
+const cardOrId = ref<string | number>('')
+const customCode = ref<string | number>('')
 </script>
 
 <template>
@@ -427,7 +449,7 @@ const customCode = ref('')
 </template>
 ```
 
-### Standalone `<UiMask>` (No `v-model`)
+### Standalone `<UiMask>` — Subcomponent, Low Priority (No `v-model`)
 
 `<UiMask>` reads `value` / `value-default` and emits `input` / `input-lite` / `change` / `change-lite` (it does **not** accept `modelValue` or emit `update:modelValue`):
 
@@ -458,13 +480,7 @@ function onMaskInput(event: InputEvent, item: FieldValidationItem<string>) {
 </template>
 ```
 
-### Mask Types & Options Reference
-
-| Type Group | `type` Values | Built-in Behavior |
-|---|---|---|
-| **Custom Pattern** | `'text'` (default) | Template characters (`mask`) + special token (`special`, default `'*'`) + character matcher (`match`, default `/[0-9]/`), `view` (default `'_'`) |
-| **Numeric / Currency** | `'number'`, `'number-format'`, `'currency'` | Locale-aware grouping and decimal separators, `currency`, `currency-hide`, `fraction` (`number` or `true`), expandable integer/fraction groups |
-| **Date & Time** | `'full'`, `'datetime'`, `'date'`, `'year-month'`, `'year'`, `'month'`, `'day'`, `'day-month'`, `'time'`, `'hour-minute'`, `'hour'`, `'minute'`, `'second'` | Locale-aware date/time segment order with calendar validation (`Y`: 4 digits, `M`: `1..12`, `D`: `1..maxDay(Y, M)`, `h`: `0..23`, `m`/`s`: `0..59`) |
+### Mask Validation
 
 - **Two-stage mask validation (SSR-safe)**: Stage 1 validates each completed group (`special[group].pattern ?? pattern`, or calendar rules for date/time types). Stage 2 validates the full value **only against `check`** once all required groups are filled (`isFull === true`).
-- **Display & completeness options**: `visible` / `mask-visible` (default `true`), `visible-partly`, `align` (`'left' | 'center' | 'right'`), `dir` (`'ltr' | 'rtl'`), `group-save` (default `true`), `full-only` (emits `''` until all groups are filled for `'text'` masks); `MaskExpose` provides `getValueBasic()`, `getValue()`, `setValue(val)`, and `clear()`.
+- For text masks `full-only` emits `''` until all groups are filled.

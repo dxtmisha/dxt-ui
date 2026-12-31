@@ -1,6 +1,6 @@
 ---
 name: ui-page-layout-grids-and-galleries
-description: Page layout components (Page, Section, Block, Group, PageArea, Area), 12-column grids (Container, Grid, GridItem, Surface, Bleed), and galleries (`Collage`, `CollageItem`, `CollageBar`) in UI libraries on @dxtmisha/constructor. Use when structuring pages, nesting sections, building grids, or rendering image collages.
+description: Page layout components (Page, Section, Block, Group, PageArea, Area), grids (Container, Grid, GridItem, Surface, Panel, Bleed, WidgetGrid), and galleries (`Collage`, `CollageItem`, `CollageBar`) in UI libraries on @dxtmisha/constructor. Use when structuring pages, nesting sections, building grids or widget dashboards, or rendering image collages.
 ---
 
 # Layout Containers, Grids & Galleries
@@ -11,6 +11,32 @@ Practical guide for composing page landmarks, semantic area hierarchies, 12-colu
 > - `Ui*` (`<UiPage>`, `<UiGrid>`, `<UiCollage>`) is a placeholder prefix. Replace it with your project's active component prefix (`package.json`, `vite.config.ts`, `src/library/design.ts`, or `ai-types.md`).
 > - Confirm each component exists in your active UI library before importing or rendering it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
+
+## Constructors in This Group
+
+**Use ready components first.** A subcomponent is a part of a ready component and has **low priority**: take it only when the props and slots of the ready component cannot do the job.
+
+### Ready Components
+
+| Area | Constructors |
+| :--- | :--- |
+| Page hierarchy | `Page`, `Section`, `Block`, `Group`, `PageArea`, `Area` |
+| Containers and grid | `Container`, `Grid`, `Bleed`, `Divider`, `Surface`, `Panel` |
+| Dashboards | `WidgetGrid` |
+| Galleries | `Collage` |
+| Other | `Snippet` (copyable text) |
+
+### Subcomponents — Low Priority
+
+| Subcomponent | Part of |
+| :--- | :--- |
+| `Header` | Heading of `Page`, `Section`, `Block`, `Group` |
+| `GridItem` | `Grid` — **required exception**: `Grid` has only a slot, so write `GridItem` yourself |
+| `Widget` | `WidgetGrid` |
+| `CollageItem`, `CollageBar` | `Collage` — item and its caption |
+| `Dummy` | Technical empty wrapper for places where a component is required |
+
+Behaviour — `@dxtmisha/constructor:constructor-page-layout-mechanics.md`.
 
 Related guides: `@dxtmisha/constructor:ui-data-tables-sort-filter-and-pagination.md`, `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controllers.md`, `@dxtmisha/functional:ui-skeleton-loading-states.md`, `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md`.
 
@@ -44,16 +70,16 @@ import { UiArea, UiBlock, UiContainer, UiPage, UiPageArea, UiSection } from '@sc
 </template>
 ```
 
-### Hierarchy & Area Mapping Reference
+### Area Levels
 
-| Component | Default `area` | Default `tag` | Default `tag-header` | Slots & Key Props |
-|---|---|---|---|---|
-| `Page` | `'page'` | `'main'` | `'h1'` | Inherits `BlockPropsBasic` & `BlockSlots` (`#headline`, `#label`, `#caption`, `#trailing`, `#description`, `#default`) |
-| `Section` | `'section'` | `'section'` | `'h2'` | Inherits `BlockPropsBasic` & `BlockSlots` |
-| `Block` | `'block'` | `'div'` | `'h3'` | `label`, `headline`, `description`, `caption`, `icon`, `header-attrs`, `area`, `tag`, `tag-header` |
-| `Group` | `'group'` | `'div'` | `'h4'` | Inherits `BlockPropsBasic` & `BlockSlots` |
-| `PageArea` | Reads injected area | Delegated | Delegated | Maps parent area: `'container' -> page`, `'page' -> section`, `'section' -> block`, `'block' -> group` (default fallback `'group'`) |
-| `Area` | Reads injected area | Slot output | — | Renders slot matching injected area (`#[areaName]`), falling back to `#default`; `area-default` sets a fallback slot name when injected area is empty |
+| Component | Area | Tag | Heading |
+|---|---|---|---|
+| `Page` | `page` | `main` | `h1` |
+| `Section` | `section` | `section` | `h2` |
+| `Block` | `block` | `div` | `h3` |
+| `Group` | `group` | `div` | `h4` |
+
+- `PageArea` renders the next level under its parent area; `Area` renders the slot named after the area.
 
 ---
 
@@ -90,16 +116,11 @@ import { UiBleed, UiContainer, UiDivider, UiGrid, UiGridItem, UiSurface } from '
 </template>
 ```
 
-### Containers & Grid Reference
+### Remember
 
-| Component | Key Props & Defaults | Slots & Behavior |
-|---|---|---|
-| `Container` | `area` (`'container'`), `align` (`'center'` \| `'left'` \| `'right'`) | Centered or aligned max-width wrapper providing `'container'` area context |
-| `Grid` | `align` (`'center'` \| `'top'` \| `'bottom'` \| `'stretch'` \| `'baseline'` \| `'start'` \| `'end'`) | 12-column grid container (`#default`) |
-| `GridItem` | `base` (`'1'`..`'12'`, default `'1'`), `align` (same values as `Grid`) | Sets `grid-column: span <base>` and `align-self` |
-| `Surface` | `tag` (`'div'`), inherits `CellPropsInclude` (`label`, `description`, `caption`, `icon`, `icon-trailing`, etc.) | Surface card wrapper with `#default`, `#body`, `#trailing`, `#label`, `#description`, `#caption` |
-| `Bleed` | `tag` (`'div'`) | Breaks child content out of padded parent containers (`#default`) |
-| `Divider` | No required props | Renders a visual `<div role="separator">` hairline divider |
+- `Grid` has 12 columns; `GridItem` `base` is the span (`'1'` by default).
+- `Bleed` needs the parent padding in the `marginX` CSS variable of the design.
+- `WidgetGrid` uses `v-model:list`; `editable` turns on moving and resizing.
 
 ---
 
@@ -121,7 +142,7 @@ const gallery: CollageItemProps[] = [
   {
     value: 'photo-1',
     image: '/images/mountain.jpg',
-    alt: 'Mountain ridge',
+    imageAttrs: { alt: 'Mountain ridge' },
     label: 'Dolomites',
     description: 'Morning light',
     span: 'large',
@@ -130,14 +151,14 @@ const gallery: CollageItemProps[] = [
   {
     value: 'photo-2',
     image: '/images/coast.jpg',
-    alt: 'Coastline',
+    imageAttrs: { alt: 'Coastline' },
     label: 'Ha Long Bay',
     span: 'tall'
   },
   {
     value: 'photo-3',
     image: '/images/city.jpg',
-    alt: 'Night skyline',
+    imageAttrs: { alt: 'Night skyline' },
     label: 'Hanoi'
   }
 ]
@@ -157,9 +178,8 @@ const gallery: CollageItemProps[] = [
 </template>
 ```
 
-### Collage Reference & Caveats
+### Remember
 
-- **`Collage` props**: `images` (`ListRecord<CollageItem>`), `columns` (`'1'`..`'12'`, default `'4'`), `variant` (`'standard' | 'quilted' | 'woven' | 'masonryHorizontal' | 'masonryVertical'`, default `'standard'`), `cell-size` (`string | number`), `key-value`, `key-label`, `control` (`boolean`), `selected` / `v-model:selected`, `collage-item-attrs`.
-- **Interactive selection requires `control`**: without `control`, `Collage` treats selection as read-only (`ModelValueInclude` receives `readonly: !props.control`) and disables `FocusDirectionInclude` arrow-key navigation. When `control` is enabled, selection operates in multi-select toggle mode.
-- **`Collage` expose & events**: emits `update:selected`, `update:modelSelected`, `click`, `clickLite`; `CollageExpose` provides `update()` (recalculates masonry/woven/grow layout), `getValue()`, and `getDetail()`.
-- **`CollageItem` & `CollageBar`**: each `CollageItem` defaults `tag: 'a'`, `span: 'standard'` (`'standard' | 'banner' | 'huge' | 'large' | 'tall' | 'wide'`), forwards `size` / `coordinator` / `x` / `y` to `Image` (`tagImg: true`), displays check icon `icon-check` (default `'check_circle'`) when selected, and renders `CollageBar` (`tag: 'figcaption'`, `position: 'static' | 'top' | 'bottom'`, `label`, `description`, `button`).
+- **Selection needs `control`**: without it `selected` is read-only and arrow keys do nothing.
+- A `CollageItem` is a link (`tag: 'a'`) by default; its caption is `CollageBar`.
+- After changing sizes by hand, call `update()` on the collage ref.

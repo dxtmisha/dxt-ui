@@ -15,6 +15,19 @@ For related topics, see:
 
 ---
 
+## Constructors in This Group
+
+All of them are ready components — this group has no subcomponents.
+
+| Constructor | Purpose |
+| :--- | :--- |
+| `TextLabel` | Standalone label text |
+| `TextDescription` | Standalone description text |
+
+Texts inside other components come from shared include classes — `@dxtmisha/constructor:constructor-text-mechanics.md`.
+
+---
+
 ## 1. Resolving `text*` Props on Active UI Library Components
 
 When passing `text*` props or locale controls (`MenuLanguage`, `MenuCountry`) to UI components:
@@ -36,15 +49,12 @@ Component constructors in `@dxtmisha/constructor` **must use `TextInclude`** (`t
   1. **Local prop override**: any non-empty `text*` prop on the component (`textClose`, `textCancel`, `textNotFound`, `textOk`, etc.; may be `string` or `() => string`; falsy/empty values fall back to global text).
   2. **Global dictionary fallback**: `TextInclude.initText(texts)` merges partial overrides into `TextIncludeInstance.list` for all constructors.
 
-### Built-in `TextInclude` Keys (`TextIndex`)
+### Built-in Keys
 
-`TextIncludeInstance` provides English defaults for the standard UI keys (mapped in `TextInclude` getters and `Text*PropsInclude` props):
-
-- **Actions & Dialogs**: `actions`, `cancel`, `change`, `close`, `codeSample`, `copy`, `crop`, `decrement`, `delete`, `deleteConfirm`, `edit`, `increment`, `ok`, `retry`
-- **Status & Feedback**: `copiedClipboard`, `error`, `loading`, `loadingFile`, `notFound`, `notifications`, `uploadSuccess`
-- **Navigation & Pagination**: `breadcrumb`, `first`, `last`, `more`, `morePrev`, `next`, `page`, `pagination`, `previous`, `rowsPerPage`, `slide` (`'Slide [index]'`), `info` (`'[item] of [count]'`)
-- **Fields & Validation**: `characterLimit`, `characterRemaining` (`'Remaining [count]'`, also accepts `[left]`), `characterWords` (`'character|characters'`), `dropzone`, `entriesMatch`, `hide`, `invalidPhone`, `max`, `min`, `search`, `show`, `symbol` (`'Symbol [index]'`)
-- **Time**: `am`, `clock`, `enterTime`, `hour`, `minute`, `pm`, `second`, `selectTime`
+- The prop name is `text` + the key (`close` → `textClose`).
+- The full list with the English defaults is `list` in `src/classes/TextIncludeInstance.ts`; a component's own `text*` props are in `ai-types.md`.
+- Texts with placeholders keep the placeholder when you override them: `characterRemaining` (`'Remaining [count]'`, also `[left]`), `galleryCounter` (`'[index] / [count]'`), `info` (`'[item] of [count]'`), `moreEvents` (`'+[count] more'`), `rating` (`'Rating [value] out of [max]'`), `slide` (`'Slide [index]'`), `symbol` (`'Symbol [index]'`), `widgetPosition` (`[column]`, `[row]`, `[width]`, `[height]`).
+- `characterWords` holds the word forms separated by `|` (`'character|characters'`).
 
 ### Wiring `TextInclude` into a Constructor
 

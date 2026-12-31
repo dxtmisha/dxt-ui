@@ -12,6 +12,29 @@ Practical guide for rendering structured tabular data with sorting, search, pagi
 > - Confirm each component exists in your active UI library before importing or rendering it.
 > - **Design-system-specific props**: each concrete UI library component adds its own props (variants, sizes, palettes, rounding, tokens) on top of `@dxtmisha/constructor` — **always study that component's props in the active library's `ai-types.md` / `props.ts`**.
 
+## Constructors in This Group
+
+**Use ready components first.** A subcomponent is a part of a ready component and has **low priority**: take it only when the props and slots of the ready component cannot do the job.
+
+### Ready Components
+
+| Area | Constructors |
+| :--- | :--- |
+| Semantic table | `Table` |
+| Grid table | `TableFlex` |
+| Related row | `Cell` — list or settings row with leading and trailing parts |
+
+### Subcomponents — Low Priority
+
+| Subcomponent | Part of |
+| :--- | :--- |
+| `TableRecord` | `Table` — one row |
+| `TableHeaderItem`, `TableItem` | `TableRecord` — header and data cell |
+| `TableFlexRecord` | `TableFlex` — one row |
+| `TableFlexHeaderItem`, `TableFlexItem` | `TableFlexRecord` — header and data cell |
+
+Pagination — `ui-tabs-accordions-navigation-and-pagination.md`. Behaviour — `@dxtmisha/constructor:constructor-tables-mechanics.md`.
+
 Related guides: `@dxtmisha/constructor:ui-page-layout-grids-and-galleries.md`, `@dxtmisha/constructor:ui-tabs-accordions-navigation-and-pagination.md`, `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controllers.md`, `@dxtmisha/functional:ui-skeleton-loading-states.md`.
 
 ---
@@ -44,7 +67,8 @@ const rows: TableList = [
 ]
 
 function onSort(item: SortColumnItem) {
-  sortColumn.value = String(item.column ?? '')
+  // the third click has no direction: sorting is removed
+  sortColumn.value = item.dir ? String(item.column ?? '') : ''
   sortDir.value = item.dir ?? 'asc'
 }
 </script>
@@ -97,21 +121,21 @@ function onSort(item: SortColumnItem) {
 
 - **Column resolution (`TableColumns`)**: specify `columns: string[]` explicitly, or omit it to infer keys automatically from `header` (specifically from the last header row object when `header` is an array of `TableHeaders`).
 - **`columns-width`**: accepts `Record<string, string | number>`. Numbers convert to `px` (e.g. `240` -> `'240px'`); strings are applied as-is (`'20%'`, `'12rem'`, `'minmax(160px, 2fr)'`). In `Table`, widths apply via `<colgroup><col>`; in `TableFlex`, widths map to CSS Grid `grid-template-columns` tracks via `--<design>-tableFlex-sys-columns` (bare `fr` units and unspecified columns in partial maps become `minmax(<minimum>, <value>)`). In `TableFlex`, a column without a fixed width never gets narrower than `--<design>-tableFlex-columnMinWidth` (`80px` by default), so the table can be wider than its container. The table does not scroll by itself: wrap it in a container with `overflow-x: auto`, otherwise it spills out. Set the minimum to `0px` to squeeze the columns into the container instead.
-- **Cell values**: each cell in `header`, `foot`, or `list` can be a plain `string | number` (rendered as `label`) or a `ConstrBind<TableItem>` / `ConstrBind<TableHeaderItem>` object (`label`, `description`, `align`, `alignVertical`, `colspan`, `rowspan`, `dividerX`, `dividerY`, `labelClamp`, `isHeader`).
+- **Cell values**: each cell in `header`, `foot`, or `list` is a plain `string | number` (rendered as `label`) or an object of cell props (`TableItem` / `TableHeaderItem`, see `ai-types.md`).
 - **Hiding a cell**: passing `'*none'` as a cell value adds the `--none` status class on that cell.
-- **Row selection & keys**: `TableRecord` resolves `data-key` from `props.index`, then `item.index`, then `item.value`; `selected` accepts `string | string[]` matched against `keyValue` / row keys.
+- **Row selection & keys**: the row key (`data-key`) is the `keyValue` field when set, else `item.index`, `item.value`, or the position in the list; `selected` accepts `string | string[]` of these keys.
 
 ### Built-in Search, Sort, Pagination & Performance
 
 1. **Pipeline order**: `list` -> `SearchInclude` (`search`, `search-columns`, `search-options`) -> `TableSort` (`sort`, `sort-dir`, `sort-function`) -> `PaginationInclude` (`page`, `rows`).
-2. **Sorting**: set `showSort: true` in `TableHeaderItem` entries. Clicking a header cell toggles direction, updates reactive `sortColumn`/`sortDir` provided to headers, and emits `@sort` with `SortColumnItem`.
+2. **Sorting**: set `showSort: true` in `TableHeaderItem` entries. The sort control of a header cell cycles ascending → descending → unsorted, updates reactive `sortColumn`/`sortDir` provided to headers, and emits `@sort` with `SortColumnItem`.
 3. **Pagination**: defaults `page: 1`. Combine with `<UiPagination>` (`v-model="page"` and `v-model:rows`) to control the active slice.
 4. **Sticky & scrolling**:
    - `header-top`: sticks table headers to the top edge.
    - `sticky-left`: array of column keys (e.g. `['name']`) to stick horizontally on the left.
    - `sticky-top`: array of row keys/values to stick vertically.
    - `sticky-scroll-bottom` (default `true`): wraps the table in `ScrollSticky` + `StickyInclude` so a horizontal scrollbar stays pinned to the bottom of the viewport while scrolling tall tables.
-5. **Lazy row rendering & virtualization**: `lazy` defaults to `true` (`default-height` sets estimated row height before measurement). Large lists automatically enable `TableVirtual` windowing, configurable via `virtual-initial-count` (default `40`, SSR & initial render), `virtual-threshold` (default `64`), `virtual-min-count` (default `12`), `virtual-overscan` (default `640` px), and `virtual-chunk-size` (default `6`).
+5. **Lazy rows & virtualization**: lazy rows are off by default in `Table` (pass `lazy`; `default-height` estimates a row). Virtualization starts by itself above `virtual-threshold` (`64`) rows; `:lazy="false"` turns it off.
 
 ---
 
@@ -124,6 +148,3 @@ function onSort(item: SortColumnItem) {
 | `#foot-<column>` (fallback `#foot-default`) | Custom footer cell renderer (`TableRecordItemSlotProps`) |
 | `#caption` | Custom table caption content (`caption-bottom` moves caption below the table) |
 | `#header` / `#foot` / `#items` / `#body` | Structural overrides receiving `{ columns }` (`#body` receives generic props) |
-| `table-item-column-attrs` | `Record<string, ConstrBind<TableItem>>` to apply shared props (`align`, `dividerX`, etc.) per column index |
-| `table-record-attrs` | Shared attributes forwarded to every `TableRecord` |
-| `bleed` | Extends table edges flush to its parent padding |
