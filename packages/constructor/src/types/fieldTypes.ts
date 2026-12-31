@@ -1,3 +1,8 @@
+import type { FieldAttributesInclude } from '../classes/Field/FieldAttributesInclude'
+import type { FieldChangeInclude } from '../classes/Field/FieldChangeInclude'
+import type { FieldCodeInclude } from '../classes/Field/FieldCodeInclude'
+import type { FieldValidationInclude } from '../classes/Field/FieldValidationInclude'
+import type { FieldValueInclude } from '../classes/Field/FieldValueInclude'
 import type { Ref } from 'vue'
 import type { ConstrBind, ListRecord, NumberOrString, NumberOrStringOrBoolean } from '@dxtmisha/functional'
 import type { FieldInputCheckInclude } from '../classes/Field/FieldInputCheckInclude'
@@ -508,3 +513,24 @@ export type FieldAllProps<Value = any>
     & FieldTextareaProps<Value>
     & FieldSelectProps<Value>
     & FieldSliderProps<Value>
+
+/** Access to the field dependencies required by FieldValidationInclude / Доступ к зависимостям поля, нужным FieldValidationInclude */
+export interface FieldValidationGetter {
+  (name: 'attributes'): FieldAttributesInclude
+  (name: 'change'): FieldChangeInclude
+  (name: 'code'): FieldCodeInclude
+  (name: 'value'): FieldValueInclude
+}
+
+/** Access to the field dependencies required by FieldEventInclude / Доступ к зависимостям поля, нужным FieldEventInclude */
+export interface FieldEventGetter {
+  (name: 'change'): FieldChangeInclude
+  (name: 'validation'): FieldValidationInclude
+  (name: 'value'): FieldValueInclude
+}
+
+/** Access to the field dependencies required by FieldFormInclude / Доступ к зависимостям поля, нужным FieldFormInclude */
+export interface FieldFormGetter {
+  (name: 'validation'): FieldValidationInclude
+  (name: 'value'): FieldValueInclude
+}

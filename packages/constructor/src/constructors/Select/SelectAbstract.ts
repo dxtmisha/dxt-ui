@@ -30,7 +30,14 @@ import {
   type MenuSlotInclude
 } from '../Menu'
 
-import type { FieldArrowProps, FieldBasicEmits, FieldSelectLiteProps } from '../../types/fieldTypes'
+import type {
+  FieldArrowProps,
+  FieldBasicEmits,
+  FieldEventGetter,
+  FieldFormGetter,
+  FieldSelectLiteProps,
+  FieldValidationGetter
+} from '../../types/fieldTypes'
 
 /**
  * Base properties contract shared by all Select-derived components.
@@ -269,28 +276,17 @@ export abstract class SelectAbstract<
           this.element
         ]
       },
-      event: {
-        item: FieldEventInclude,
-        parameters: () => [
-          this.props,
-          () => this.i('change'),
-          () => this.i('value'),
-          () => this.i('validation'),
-          emits,
-          () => this.callInstance('form', item => item)
-        ]
-      },
-      form: {
-        item: FieldFormInclude,
-        canCreate: () => FieldFormInclude.is(this.props),
-        parameters: () => [
-          this.props,
-          () => this.i('value'),
-          () => this.i('validation'),
-          undefined,
-          () => this.focus()
-        ]
-      },
+      event: FieldEventInclude.getConstrItem(
+        this.props,
+        this.i.bind(this) as FieldEventGetter,
+        emits,
+        () => this.callInstance('form', item => item)
+      ),
+      form: FieldFormInclude.getConstrItem(
+        this.props,
+        this.i.bind(this) as FieldFormGetter,
+        () => this.focus()
+      ),
       menu: {
         item: MenuInclude,
         parameters: () => [
@@ -300,18 +296,11 @@ export abstract class SelectAbstract<
           () => this.getMenuExtra()
         ]
       },
-      validation: {
-        item: FieldValidationInclude,
-        parameters: () => [
-          this.props,
-          () => this.i('attributes'),
-          () => this.i('value'),
-          () => this.i('change'),
-          () => this.i('code'),
-          undefined,
-          this.isMounted
-        ]
-      },
+      validation: FieldValidationInclude.getConstrItem(
+        this.props,
+        this.i.bind(this) as FieldValidationGetter,
+        this.isMounted
+      ),
       value: {
         item: FieldValueInclude<ListSelectedList>,
         parameters: () => [

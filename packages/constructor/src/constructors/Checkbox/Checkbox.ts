@@ -138,28 +138,17 @@ export class Checkbox extends DesignLogicAbstract<
         () => this.callInstance('progress', item => item)
       ]
     },
-    event: {
-      item: FieldEventInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('change'),
-        () => this.i('value'),
-        () => this.i('validation'),
-        this.emits,
-        () => this.callInstance('form', item => item)
-      ]
-    },
-    form: {
-      item: FieldFormInclude,
-      canCreate: () => FieldFormInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        () => this.i('value'),
-        () => this.i('validation'),
-        undefined,
-        () => this.i('elementItem').focus()
-      ]
-    },
+    event: FieldEventInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.emits,
+      () => this.callInstance('form', item => item)
+    ),
+    form: FieldFormInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      () => this.i('elementItem').focus()
+    ),
     icon: {
       item: CheckboxIcon,
       parameters: () => [
@@ -239,18 +228,11 @@ export class Checkbox extends DesignLogicAbstract<
       ]
     },
     skeleton: SkeletonInclude.getConstrItem(this.props, this.naming, ['classText']),
-    validation: {
-      item: FieldValidationInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('attributes'),
-        () => this.i('value'),
-        () => this.i('change'),
-        () => this.i('code'),
-        undefined,
-        this.isMounted
-      ]
-    },
+    validation: FieldValidationInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.isMounted
+    ),
     value: {
       item: FieldValueInclude<boolean>,
       parameters: () => [

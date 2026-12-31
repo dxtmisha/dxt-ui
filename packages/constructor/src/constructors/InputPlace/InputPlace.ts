@@ -1,4 +1,8 @@
 import { computed, mergeProps, type Ref } from 'vue'
+import type {
+  FieldFormGetter,
+  FieldValidationGetter
+} from '../../types/fieldTypes'
 import {
   type ConstrBind,
   type ConstrEmit,
@@ -383,17 +387,11 @@ export class InputPlace<
           () => this.i('event')
         ]
       },
-      form: {
-        item: FieldFormInclude,
-        canCreate: () => FieldFormInclude.is(this.props),
-        parameters: () => [
-          this.props,
-          () => this.i('value'),
-          () => this.i('validation'),
-          undefined,
-          () => this.i('elementItem').focus()
-        ]
-      },
+      form: FieldFormInclude.getConstrItem(
+        this.props,
+        this.i.bind(this) as FieldFormGetter,
+        () => this.i('elementItem').focus()
+      ),
       inputMode: {
         item: FieldInputModeInclude,
         parameters: () => [this.props]
@@ -432,18 +430,11 @@ export class InputPlace<
         ]
       },
       text: TextInclude.getConstrItem(this.props),
-      validation: {
-        item: FieldValidationInclude,
-        parameters: () => [
-          this.props,
-          () => this.i('attributes'),
-          () => this.i('value'),
-          () => this.i('change'),
-          () => this.i('code'),
-          undefined,
-          this.isMounted
-        ]
-      },
+      validation: FieldValidationInclude.getConstrItem(
+        this.props,
+        this.i.bind(this) as FieldValidationGetter,
+        this.isMounted
+      ),
       value: {
         item: FieldValueInclude<InputPlaceValue>,
         parameters: () => [

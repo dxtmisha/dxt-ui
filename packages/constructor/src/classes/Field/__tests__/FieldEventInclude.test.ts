@@ -556,3 +556,27 @@ describe('FieldEventInclude', () => {
     })
   })
 })
+
+describe('FieldEventInclude.getConstrItem', () => {
+  it('should pass emits and form through and resolve getters lazily', () => {
+    const props = {}
+    const get = vi.fn()
+    const emits = vi.fn()
+    const form = vi.fn()
+    const description = FieldEventInclude.getConstrItem(props, get, emits, form)
+
+    expect(description.item).toBe(FieldEventInclude)
+
+    const [first, change, value, validation, emitsParameter, formParameter] = description.parameters()
+
+    expect(first).toBe(props)
+    expect(emitsParameter).toBe(emits)
+    expect(formParameter).toBe(form)
+    expect(get).not.toHaveBeenCalled()
+
+    change()
+    value()
+    validation?.()
+    expect(get.mock.calls).toEqual([['change'], ['value'], ['validation']])
+  })
+})

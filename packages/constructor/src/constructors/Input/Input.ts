@@ -123,17 +123,12 @@ export class Input extends DesignLogicAbstract<
         this.element
       ]
     },
-    event: {
-      item: FieldEventInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('change'),
-        () => this.i('value'),
-        () => this.i('validation'),
-        this.emits,
-        () => this.callInstance('form', item => item)
-      ]
-    },
+    event: FieldEventInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.emits,
+      () => this.callInstance('form', item => item)
+    ),
     field: {
       item: FieldInclude,
       parameters: () => [
@@ -152,17 +147,11 @@ export class Input extends DesignLogicAbstract<
         () => this.callInstance('password', item => item.toggle())
       ]
     },
-    form: {
-      item: FieldFormInclude,
-      canCreate: () => FieldFormInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        () => this.i('value'),
-        () => this.i('validation'),
-        undefined,
-        () => this.i('elementItem').focus()
-      ]
-    },
+    form: FieldFormInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      () => this.i('elementItem').focus()
+    ),
     inputMode: {
       item: FieldInputModeInclude,
       parameters: () => [this.props]
@@ -214,18 +203,12 @@ export class Input extends DesignLogicAbstract<
         () => this.i('visibility')
       ]
     },
-    validation: {
-      item: FieldValidationInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('attributes'),
-        () => this.i('value'),
-        () => this.i('change'),
-        () => this.i('code'),
-        () => this.i('match'),
-        this.isMounted
-      ]
-    },
+    validation: FieldValidationInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.isMounted,
+      () => this.i('match')
+    ),
     value: {
       item: FieldValueInclude<NumberOrString>,
       parameters: () => [

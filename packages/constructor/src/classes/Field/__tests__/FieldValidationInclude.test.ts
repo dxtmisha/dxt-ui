@@ -400,3 +400,29 @@ describe('FieldValidationInclude', () => {
     })
   })
 })
+
+describe('FieldValidationInclude.getConstrItem', () => {
+  it('should pass the mount state and match getter and resolve dependencies lazily', () => {
+    const props = {}
+    const get = vi.fn()
+    const isMounted = ref(false)
+    const match = vi.fn()
+    const description = FieldValidationInclude.getConstrItem(props, get, isMounted, match)
+
+    expect(description.item).toBe(FieldValidationInclude)
+
+    const [first, attributes, value, change, code, matchParameter, mounted] = description.parameters()
+
+    expect(first).toBe(props)
+    expect(matchParameter).toBe(match)
+    expect(mounted).toBe(isMounted)
+    expect(get).not.toHaveBeenCalled()
+
+    attributes()
+    value()
+    change?.()
+    code?.()
+    expect(get.mock.calls).toEqual([['attributes'], ['value'], ['change'], ['code']])
+    expect(FieldValidationInclude.getConstrItem(props, get, isMounted).parameters()[5]).toBeUndefined()
+  })
+})

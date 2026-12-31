@@ -93,17 +93,12 @@ export class SliderField extends DesignLogicAbstract<
       item: FieldCodeInclude,
       parameters: () => [this.props]
     },
-    event: {
-      item: FieldEventInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('change'),
-        () => this.i('value'),
-        () => this.i('validation'),
-        this.emits,
-        () => this.callInstance('form', item => item)
-      ]
-    },
+    event: FieldEventInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.emits,
+      () => this.callInstance('form', item => item)
+    ),
     fieldLabel: {
       item: FieldLabelInclude,
       canCreate: () => FieldLabelInclude.is(this.props, undefined, this.slots) || Boolean(this.props.showValueInLabel),
@@ -125,17 +120,11 @@ export class SliderField extends DesignLogicAbstract<
         () => this.i('validation').message
       ]
     },
-    form: {
-      item: FieldFormInclude,
-      canCreate: () => FieldFormInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        () => this.i('value'),
-        () => this.i('validation'),
-        undefined,
-        () => this.focus()
-      ]
-    },
+    form: FieldFormInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      () => this.focus()
+    ),
     icon: {
       item: IconTrailingInclude,
       canCreate: () => IconTrailingInclude.is(this.props),
@@ -161,18 +150,11 @@ export class SliderField extends DesignLogicAbstract<
       ]
     },
     text: TextInclude.getConstrItem(this.props),
-    validation: {
-      item: FieldValidationInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('attributes'),
-        () => this.i('value'),
-        () => this.i('change'),
-        () => this.i('code'),
-        undefined,
-        this.isMounted
-      ]
-    },
+    validation: FieldValidationInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.isMounted
+    ),
     value: {
       item: FieldValueInclude<SliderValueType>,
       parameters: () => [

@@ -190,17 +190,11 @@ export class InputPhone extends DesignLogicAbstract<
         () => this.i('event')
       ]
     },
-    form: {
-      item: FieldFormInclude,
-      canCreate: () => FieldFormInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        () => this.i('value'),
-        () => this.i('validation'),
-        undefined,
-        () => this.i('elementItem').focus()
-      ]
-    },
+    form: FieldFormInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      () => this.i('elementItem').focus()
+    ),
     format: {
       item: InputPhoneFormat,
       parameters: () => [

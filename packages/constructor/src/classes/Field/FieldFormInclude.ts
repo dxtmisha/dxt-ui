@@ -14,7 +14,11 @@ import {
   type FormElementItem,
   type FormElementRegistration
 } from '../../constructors/Form/basicTypes'
-import type { FieldAllProps, FieldValidationItem } from '../../types/fieldTypes'
+import type {
+  FieldAllProps,
+  FieldValidationItem,
+  FieldFormGetter
+} from '../../types/fieldTypes'
 
 /**
  * Class for working with the form element context.
@@ -43,6 +47,37 @@ export class FieldFormInclude extends DesignLifecycleAbstract {
 
   /** Flag indicating whether the element is currently registered / Флаг, указывающий, зарегистрирован ли элемент в данный момент */
   protected isRegistered = false
+
+  /**
+   * Returns the `constructorItems` entry that creates FieldFormInclude only for a named field.
+   *
+   * Возвращает запись `constructorItems`, которая создаёт FieldFormInclude только для поля с именем.
+   * @param props input data / входные данные
+   * @param get access to field dependencies / доступ к зависимостям поля
+   * @param elementFocus focuses the field element / переводит фокус на элемент поля
+   * @returns dependency description / описание зависимости
+   */
+  static getConstrItem(
+    props: Readonly<FieldAllProps>,
+    get: FieldFormGetter,
+    elementFocus: () => void
+  ): {
+    item: typeof FieldFormInclude
+    canCreate: () => boolean
+    parameters: () => ConstructorParameters<typeof FieldFormInclude>
+  } {
+    return {
+      item: FieldFormInclude,
+      canCreate: () => FieldFormInclude.is(props),
+      parameters: () => [
+        props,
+        () => get('value'),
+        () => get('validation'),
+        undefined,
+        elementFocus
+      ]
+    }
+  }
 
   /**
    * Constructor

@@ -110,17 +110,12 @@ export class InputDate extends DesignLogicAbstract<
         this.element
       ]
     },
-    event: {
-      item: FieldEventInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('change'),
-        () => this.i('value'),
-        () => this.i('validation'),
-        this.emits,
-        () => this.callInstance('form', item => item)
-      ]
-    },
+    event: FieldEventInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.emits,
+      () => this.callInstance('form', item => item)
+    ),
     field: {
       item: FieldInclude,
       parameters: () => [
@@ -140,29 +135,16 @@ export class InputDate extends DesignLogicAbstract<
         () => this.toggleWindow()
       ]
     },
-    form: {
-      item: FieldFormInclude,
-      canCreate: () => FieldFormInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        () => this.i('value'),
-        () => this.i('validation'),
-        undefined,
-        () => this.focus()
-      ]
-    },
-    validation: {
-      item: FieldValidationInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('attributes'),
-        () => this.i('value'),
-        () => this.i('change'),
-        () => this.i('code'),
-        undefined,
-        this.isMounted
-      ]
-    },
+    form: FieldFormInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      () => this.focus()
+    ),
+    validation: FieldValidationInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.isMounted
+    ),
     value: {
       item: FieldValueInclude<CalendarValue>,
       parameters: () => [

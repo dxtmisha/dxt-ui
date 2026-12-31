@@ -13,7 +13,8 @@ import {
   FIELD_GROUP_DEFAULT,
   type FieldAllProps,
   type FieldBasicExpose,
-  type FieldValidationItem
+  type FieldValidationItem,
+  type FieldValidationGetter
 } from '../../types/fieldTypes'
 
 /**
@@ -32,6 +33,39 @@ import {
 export class FieldValidationInclude {
   /** Internal validation state / Внутреннее состояние валидации */
   protected readonly validation = ref<FieldValidationItem>()
+
+  /**
+   * Returns the `constructorItems` entry that lazily creates FieldValidationInclude.
+   *
+   * Возвращает запись `constructorItems` для ленивого создания FieldValidationInclude.
+   * @param props input data / входные данные
+   * @param get access to field dependencies / доступ к зависимостям поля
+   * @param isMounted component mount state / признак монтирования компонента
+   * @param match access to the match dependency / доступ к зависимости проверки совпадения
+   * @returns dependency description / описание зависимости
+   */
+  static getConstrItem(
+    props: Readonly<FieldAllProps>,
+    get: FieldValidationGetter,
+    isMounted: Ref<boolean>,
+    match?: () => FieldMatchInclude | undefined
+  ): {
+    item: typeof FieldValidationInclude
+    parameters: () => ConstructorParameters<typeof FieldValidationInclude>
+  } {
+    return {
+      item: FieldValidationInclude,
+      parameters: () => [
+        props,
+        () => get('attributes'),
+        () => get('value'),
+        () => get('change'),
+        () => get('code'),
+        match,
+        isMounted
+      ]
+    }
+  }
 
   /**
    * Constructor

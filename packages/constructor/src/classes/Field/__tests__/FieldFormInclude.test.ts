@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { createApp, createSSRApp, defineComponent, effectScope, h, provide, ref } from 'vue'
+import { createApp, createSSRApp, defineComponent, effectScope, h, provide, reactive, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { DesignLifecycleAbstract, type FunctionOr } from '@dxtmisha/functional'
 
@@ -412,5 +412,31 @@ describe('FieldFormInclude', () => {
 
       expect(() => withoutFocus.getElement()?.toFocus()).not.toThrow()
     })
+  })
+})
+
+describe('FieldFormInclude.getConstrItem', () => {
+  it('should create the dependency only for a named field and resolve getters lazily', () => {
+    const props = reactive<{ name?: string }>({})
+    const get = vi.fn()
+    const elementFocus = vi.fn()
+    const description = FieldFormInclude.getConstrItem(props, get, elementFocus)
+
+    expect(description.item).toBe(FieldFormInclude)
+    expect(description.canCreate()).toBe(false)
+
+    props.name = 'email'
+    expect(description.canCreate()).toBe(true)
+
+    const [first, value, validation, extra, focus] = description.parameters()
+
+    expect(first).toBe(props)
+    expect(extra).toBeUndefined()
+    expect(focus).toBe(elementFocus)
+    expect(get).not.toHaveBeenCalled()
+
+    value()
+    validation()
+    expect(get.mock.calls).toEqual([['value'], ['validation']])
   })
 })

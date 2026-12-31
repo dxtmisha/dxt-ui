@@ -96,17 +96,12 @@ export class InputSearch extends DesignLogicAbstract<
         this.element
       ]
     },
-    event: {
-      item: FieldEventInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('change'),
-        () => this.i('value'),
-        () => this.i('validation'),
-        this.emits,
-        () => this.callInstance('form', item => item)
-      ]
-    },
+    event: FieldEventInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.emits,
+      () => this.callInstance('form', item => item)
+    ),
     field: {
       item: FieldInclude,
       parameters: () => [
@@ -122,17 +117,11 @@ export class InputSearch extends DesignLogicAbstract<
         () => this.getFieldEvent()
       ]
     },
-    form: {
-      item: FieldFormInclude,
-      canCreate: () => FieldFormInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        () => this.i('value'),
-        () => this.i('validation'),
-        undefined,
-        () => this.i('elementItem').focus()
-      ]
-    },
+    form: FieldFormInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      () => this.i('elementItem').focus()
+    ),
     inputMode: {
       item: FieldInputModeInclude,
       parameters: () => [this.props]
@@ -146,18 +135,11 @@ export class InputSearch extends DesignLogicAbstract<
       ]
     },
     text: TextInclude.getConstrItem(this.props),
-    validation: {
-      item: FieldValidationInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('attributes'),
-        () => this.i('value'),
-        () => this.i('change'),
-        () => this.i('code'),
-        undefined,
-        this.isMounted
-      ]
-    },
+    validation: FieldValidationInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.isMounted
+    ),
     value: {
       item: FieldValueInclude<string>,
       parameters: () => [

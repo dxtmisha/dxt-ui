@@ -11,7 +11,8 @@ import {
   FIELD_GROUP_DEFAULT,
   type FieldAllProps,
   type FieldBasicEmits,
-  type FieldValidationItem
+  type FieldValidationItem,
+  type FieldEventGetter
 } from '../../types/fieldTypes'
 
 /**
@@ -24,6 +25,38 @@ import {
 export class FieldEventInclude extends DesignLifecycleAbstract {
   /** Model inclusion instance / Экземпляр включения модели */
   protected readonly model: ModelInclude<unknown>
+
+  /**
+   * Returns the `constructorItems` entry that lazily creates FieldEventInclude.
+   *
+   * Возвращает запись `constructorItems` для ленивого создания FieldEventInclude.
+   * @param props input data / входные данные
+   * @param get access to field dependencies / доступ к зависимостям поля
+   * @param emits event emitter function / функция отправки событий
+   * @param form access to the form dependency / доступ к зависимости формы
+   * @returns dependency description / описание зависимости
+   */
+  static getConstrItem(
+    props: Readonly<FieldAllProps>,
+    get: FieldEventGetter,
+    emits: ConstrEmit<FieldBasicEmits> | undefined,
+    form: () => FieldFormInclude | undefined
+  ): {
+    item: typeof FieldEventInclude
+    parameters: () => ConstructorParameters<typeof FieldEventInclude>
+  } {
+    return {
+      item: FieldEventInclude,
+      parameters: () => [
+        props,
+        () => get('change'),
+        () => get('value'),
+        () => get('validation'),
+        emits,
+        form
+      ]
+    }
+  }
 
   /**
    * Constructor

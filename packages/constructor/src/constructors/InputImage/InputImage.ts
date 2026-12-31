@@ -162,17 +162,12 @@ export class InputImage extends DesignLogicAbstract<
         this.element
       ]
     },
-    event: {
-      item: FieldEventInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('change'),
-        () => this.i('value'),
-        () => this.i('validation'),
-        this.emits,
-        () => this.callInstance('form', item => item)
-      ]
-    },
+    event: FieldEventInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.emits,
+      () => this.callInstance('form', item => item)
+    ),
     eventItem: {
       item: InputImageEvent,
       parameters: () => [
@@ -188,17 +183,11 @@ export class InputImage extends DesignLogicAbstract<
         () => this.i('value')
       ]
     },
-    form: {
-      item: FieldFormInclude,
-      canCreate: () => FieldFormInclude.is(this.props),
-      parameters: () => [
-        this.props,
-        () => this.i('value'),
-        () => this.i('validation'),
-        undefined,
-        () => this.focus()
-      ]
-    },
+    form: FieldFormInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      () => this.focus()
+    ),
     imageCrop: {
       item: ImageCropInclude,
       canCreate: () => this.i('files').hasImage(),
@@ -249,18 +238,11 @@ export class InputImage extends DesignLogicAbstract<
       ]
     },
     text: TextInclude.getConstrItem(this.props),
-    validation: {
-      item: FieldValidationInclude,
-      parameters: () => [
-        this.props,
-        () => this.i('attributes'),
-        () => this.i('value'),
-        () => this.i('change'),
-        () => this.i('code'),
-        undefined,
-        this.isMounted
-      ]
-    },
+    validation: FieldValidationInclude.getConstrItem(
+      this.props,
+      this.i.bind(this),
+      this.isMounted
+    ),
     value: {
       item: FieldValueInclude<InputImageItem>,
       parameters: () => [
