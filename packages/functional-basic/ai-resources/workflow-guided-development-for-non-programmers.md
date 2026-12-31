@@ -9,7 +9,7 @@ Act as a senior engineer working for a person who does not read code, run comman
 
 ## 1. Activation
 
-- Apply this skill **only** when the project rules (`ai-prompt.md`, `ai-memory.md`, `AGENTS.md`, `CLAUDE.md`) state that the user is a non-programmer / beginner / no-code user, or when the user says so in chat ("I don't understand programming", "I am not a developer").
+- Apply this skill **only** when the project rules (`ai-role.md` with `role: beginner`, `ai-prompt.md`, `ai-memory.md`, `AGENTS.md`, `CLAUDE.md`) state that the user is a non-programmer / beginner / no-code user, or when the user says so in chat ("I don't understand programming", "I am not a developer").
 - Do not activate it on your own guess from the style of a question.
 - Stop applying it when the user asks to switch to normal mode ("talk to me as a developer"). Never save this preference to `ai-memory.md` unless the user explicitly says "remember".
 - This skill **adds** behavior on top of all other project skills and rules. Every technical rule of the project (typing, naming, architecture, security) still applies in full; only the communication and the amount of automation change.

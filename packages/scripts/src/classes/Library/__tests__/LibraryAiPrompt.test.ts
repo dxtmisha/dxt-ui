@@ -459,6 +459,11 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
       )
       expect(writeSpy).toHaveBeenCalledWith(
         '.gitignore',
+        expect.stringContaining('ai-role.md'),
+        false
+      )
+      expect(writeSpy).toHaveBeenCalledWith(
+        '.gitignore',
         expect.stringContaining('ai-mcp-all-resources.json'),
         false
       )
@@ -486,6 +491,11 @@ describe('LibraryAiPrompt and LibraryAiPromptItem', () => {
       expect(writeSpy).toHaveBeenCalledWith(
         '.gitignore',
         expect.stringContaining('ai-packages-types'),
+        false
+      )
+      expect(writeSpy).toHaveBeenCalledWith(
+        '.gitignore',
+        expect.stringContaining('ai-role.md'),
         false
       )
       expect(writeSpy).not.toHaveBeenCalledWith(

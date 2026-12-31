@@ -106,6 +106,8 @@ export const UI_FILE_AI_PROMPT_DESCRIPTION = 'ai-description.md'
 export const UI_FILE_AI_PROMPT_INFO = 'ai-doc.md'
 /** AI prompt instruction file name / Название файла с инструкцией промпта AI */
 export const UI_FILE_AI_PROMPT_INSTRUCTION = 'ai-instruction.md'
+/** AI user role file name / Название файла с ролью пользователя AI */
+export const UI_FILE_AI_ROLE = 'ai-role.md'
 /** AI prompt result file name / Название файла с результатом промпта AI */
 export const UI_FILE_AI_PROMPT_PROMPT = 'ai-prompt.md'
 /** AI prompt types file name / Название файла с типами промпта AI */
