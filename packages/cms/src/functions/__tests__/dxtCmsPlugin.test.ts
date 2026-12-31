@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { createApp, h } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import * as initCmsModule from '../initCms/initCms'
@@ -13,7 +14,8 @@ describe('dxtCmsPlugin', () => {
   })
 
   it('calls initCms with empty options when installed without arguments', () => {
-    const initCmsSpy = vi.spyOn(initCmsModule, 'initCms').mockImplementation(() => undefined)
+    const router = createRouter({ history: createMemoryHistory(), routes: [] })
+    const initCmsSpy = vi.spyOn(initCmsModule, 'initCms').mockReturnValue({ router })
     const app = createApp({ render: () => h('div') })
 
     app.use(dxtCmsPlugin)
@@ -23,7 +25,8 @@ describe('dxtCmsPlugin', () => {
   })
 
   it('forwards custom CmsInitOptions to initCms on app.use', () => {
-    const initCmsSpy = vi.spyOn(initCmsModule, 'initCms').mockImplementation(() => undefined)
+    const router = createRouter({ history: createMemoryHistory(), routes: [] })
+    const initCmsSpy = vi.spyOn(initCmsModule, 'initCms').mockReturnValue({ router })
     const app = createApp({ render: () => h('div') })
     const options: CmsInitOptions = {
       apiBasePath: '/custom/cms',

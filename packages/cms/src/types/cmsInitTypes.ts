@@ -1,3 +1,4 @@
+import type { Router } from 'vue-router'
 import type { ComponentStorageList } from '@dxtmisha/functional'
 import type { TranslateDataFile } from '@dxtmisha/functional-basic'
 
@@ -70,4 +71,12 @@ export interface CmsInitOptions {
   translateLocations?: Record<string, Record<string, string>>
   /** Global process-wide configuration stored in `GlobalServer` / Глобальная конфигурация уровня процесса, сохраняемая в `GlobalServer` */
   global?: CmsGlobalOptions
+  /** Optional existing Vue Router instance to register CMS routes into; a new router is created when omitted / Необязательный экземпляр Vue Router для добавления маршрутов CMS; если не передан, создаётся новый */
+  router?: Router
+}
+
+/** Result returned by master CMS frontend initialization (`initCms`) / Результат мастер-инициализации фронтенда CMS (`initCms`) */
+export interface CmsInitReturn {
+  /** Initialized or extended Vue Router instance / Инициализированный или дополненный экземпляр Vue Router */
+  router: Router
 }

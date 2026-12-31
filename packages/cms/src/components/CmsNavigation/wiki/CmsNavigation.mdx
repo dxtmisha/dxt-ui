@@ -1,0 +1,92 @@
+import { Meta, Source } from '@storybook/addon-docs/blocks'
+import { StorybookMain } from '@dxtmisha/wiki/storybook'
+
+import * as Component from './CmsNavigation.stories'
+
+<Meta of={Component}/>
+<StorybookMain
+    name={'CmsNavigation'}
+    description={'CMS side navigation panel powered by Registry groups'}
+    story={Component.Component}
+/>
+
+Side navigation panel for `@dxtmisha/cms` composed strictly through `ComponentStorageOutlet` (`navigation-panel`). Menu items in the top and bottom sections are populated reactively from global `Registry` entries matched by group key and sorted by descending priority.
+
+**Key Features:**
+
+- Reactively reads top and bottom lists from `CmsNavigationGroup.top` (`cms:navigation-top`) and `CmsNavigationGroup.bottom` (`cms:navigation-bottom`) via `RegistryRef.getByGroup(...)`
+- Invokes `Registry.execute(id)` automatically when an active menu item is clicked
+- Resolves logical CMS icon keys via `CmsIcon.get(...)`
+- Forwards `selected`, `compact`, `adaptive`, `menu`, `disabled`, `tag`, slots (`header`, `footer`, `[menu]`), and panel control methods (`openMenu`, `closeMenu`, `toggle`, `setCompact`)
+
+## Basic Usage
+
+Register navigation items in `Registry` under `CmsNavigationGroup.top` / `CmsNavigationGroup.bottom` (or custom group keys) and render `CmsNavigation`.
+
+<Source
+  code={`
+<script setup lang="ts">
+import { ref } from 'vue'
+import { ComponentStorage } from '@dxtmisha/functional'
+import { Registry } from '@dxtmisha/functional-basic'
+import { CmsNavigation, CmsNavigationGroup, cmsComponentList } from '@dxtmisha/cms'
+
+ComponentStorage.addList(cmsComponentList)
+
+const activeSection = ref('dashboard')
+
+Registry.addList([
+  {
+    id: 'dashboard',
+    group: CmsNavigationGroup.top,
+    priority: 100,
+    data: { label: 'Dashboard', icon: 'dashboard' },
+    execute: () => { activeSection.value = 'dashboard' }
+  },
+  {
+    id: 'users',
+    group: CmsNavigationGroup.top,
+    priority: 90,
+    data: { label: 'Users', icon: 'group' },
+    execute: () => { activeSection.value = 'users' }
+  },
+  {
+    id: 'settings',
+    group: CmsNavigationGroup.bottom,
+    priority: 10,
+    data: { label: 'Settings', icon: 'settings' },
+    execute: () => { activeSection.value = 'settings' }
+  }
+])
+</script>
+
+<template>
+  <CmsNavigation :selected="activeSection" />
+</template>
+`}
+  language="html"
+/>
+
+## Props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `selected` | `ListSelectedList` | `undefined` | Currently selected item value(s) |
+| `compact` | `boolean` | `false` | Enables compact rail view |
+| `adaptive` | `CmsNavigationAdaptive` | `undefined` | Responsive compact breakpoint mode |
+| `menu` | `string` | `undefined` | Currently open additional menu slot name |
+| `disabled` | `boolean` | `false` | Disables all menu items and suppresses execution |
+| `tag` | `string` | `'nav'` | Root HTML tag passed to `navigation-panel` |
+
+## Events
+
+| Event | Payload | Description |
+|---|---|---|
+| `click` | `[event: MouseEvent, value: CmsNavigationClickValue]` | Emitted when a navigation item is clicked |
+| `clickLite` | `[value: CmsNavigationClickValue]` | Lightweight click event carrying the clicked item payload |
+| `update:compact` / `update:modelCompact` | `[value: boolean]` | Emitted when compact mode toggles |
+| `update:menu` / `update:modelMenu` | `[value: string \| undefined]` | Emitted when the active additional menu changes |
+
+## Registered UI Components
+
+- `navigation-panel` — Base `D1NavigationPanel` registered in `cmsComponentBasicList.ts`

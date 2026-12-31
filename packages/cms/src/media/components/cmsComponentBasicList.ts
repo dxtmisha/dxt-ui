@@ -12,11 +12,13 @@ import { D1InputCode } from '@dxtmisha/d1/D1InputCode'
 import { D1InputPhone } from '@dxtmisha/d1/D1InputPhone'
 import { D1Link } from '@dxtmisha/d1/D1Link'
 import { D1MotionAxis } from '@dxtmisha/d1/D1MotionAxis'
+import { D1NavigationPanel } from '@dxtmisha/d1/D1NavigationPanel'
 import { D1Section } from '@dxtmisha/d1/D1Section'
 import { D1SegmentControl } from '@dxtmisha/d1/D1SegmentControl'
 import { D1Surface } from '@dxtmisha/d1/D1Surface'
 
 import { CmsAuthorizationForm } from '../../components/CmsAuthorizationForm'
+import { CmsNavigation } from '../../components/CmsNavigation'
 import { CmsPasswordResetForm } from '../../components/CmsPasswordResetForm'
 import { CmsThemeSwitch } from '../../components/CmsThemeSwitch'
 
@@ -81,6 +83,14 @@ export const cmsComponentBasicList: ComponentStorageList = [
   {
     name: 'motion-axis',
     component: D1MotionAxis
+  },
+  {
+    name: 'navigation',
+    component: CmsNavigation
+  },
+  {
+    name: 'navigation-panel',
+    component: D1NavigationPanel
   },
   {
     name: 'password-reset-form',

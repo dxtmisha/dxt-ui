@@ -1,34 +1,42 @@
+// @vitest-environment jsdom
 import { defineComponent, h } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ComponentStorage } from '@dxtmisha/functional'
-import { GlobalServer, Translate } from '@dxtmisha/functional-basic'
+import { GlobalServer, Registry, Translate } from '@dxtmisha/functional-basic'
 
 import { CmsApiPath } from '../../../classes/CmsApiPath'
 import { CmsIcon } from '../../../classes/CmsIcon'
+import { useCmsSections } from '../../../composables/useCmsSections'
 import { initCms } from '../initCms'
 import { CMS_GLOBAL_DEFAULTS } from '../initCmsGlobal'
 
 import { CmsGlobalKey } from '../../../types/cmsInitTypes'
+import { CmsNavigationGroup } from '../../../types/cmsNavigationTypes'
 
 describe('initCms', () => {
   beforeEach(() => {
     CmsApiPath.reset()
     CmsIcon.reset()
+    Registry.reset()
+    useCmsSections().destroyExecute?.()
   })
 
   afterEach(() => {
     CmsApiPath.reset()
     CmsIcon.reset()
+    useCmsSections().destroyExecute?.()
+    Registry.reset()
     vi.restoreAllMocks()
   })
 
-  it('registers default components, translations, and default global settings', () => {
+  it('registers default components, translations, global settings, and returns a created router', () => {
     const addListSpy = vi.spyOn(ComponentStorage, 'addList')
     const addSyncByFileSpy = vi.spyOn(Translate, 'addSyncByFile')
     const addSyncByLocationSpy = vi.spyOn(Translate, 'addSyncByLocation')
     const globalAddSpy = vi.spyOn(GlobalServer, 'add').mockImplementation(() => undefined)
 
-    initCms()
+    const result = initCms()
 
     expect(addListSpy).toHaveBeenCalledTimes(1)
     expect(addSyncByFileSpy).toHaveBeenCalledTimes(1)
@@ -36,6 +44,8 @@ describe('initCms', () => {
     expect(globalAddSpy).toHaveBeenCalledWith({
       ...CMS_GLOBAL_DEFAULTS
     })
+    expect(result.router).toBeDefined()
+    expect(typeof result.router.addRoute).toBe('function')
   })
 
   it('applies custom components, translations, API path overrides, and global options', () => {
@@ -56,7 +66,21 @@ describe('initCms', () => {
       en: { 'custom-sync-key': 'Custom sync value' }
     }
 
-    initCms({
+    const existingRouter = createRouter({
+      history: createMemoryHistory(),
+      routes: []
+    })
+
+    Registry.add({
+      id: 'users',
+      group: CmsNavigationGroup.top,
+      data: {
+        path: '/users',
+        component: CustomButton
+      }
+    })
+
+    const result = initCms({
       apiBasePath: '/custom/cms',
       apiPathList: {
         'auth:login': 'sign-in'
@@ -74,7 +98,8 @@ describe('initCms', () => {
       translateLocations: customTranslateLocations,
       global: {
         [CmsGlobalKey.passwordResetSms]: true
-      }
+      },
+      router: existingRouter
     })
 
     expect(addListSpy).toHaveBeenCalledTimes(2)
@@ -89,5 +114,7 @@ describe('initCms', () => {
       ...CMS_GLOBAL_DEFAULTS,
       [CmsGlobalKey.passwordResetSms]: true
     })
+    expect(result.router).toBe(existingRouter)
+    expect(existingRouter.hasRoute('users')).toBe(true)
   })
 })
