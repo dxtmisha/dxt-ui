@@ -98,6 +98,35 @@ describe('ChartFocus nearest point', () => {
   })
 })
 
+describe('ChartFocus stretched canvas', () => {
+  it.each([
+    { title: 'stretched', rectangle: { left: 0, top: 0, width: 400, height: 50 }, pointer: { clientX: 300, clientY: 25 } },
+    { title: 'not laid out', rectangle: { left: 0, top: 0, width: 0, height: 0 }, pointer: { clientX: 150, clientY: 50 } }
+  ])('should match pointer and tooltip to the real canvas size when $title', ({ rectangle, pointer }) => {
+    const canvas = document.createElement('div')
+    canvas.getBoundingClientRect = () => rectangle as DOMRect
+
+    const list = ref([{
+      name: 'first',
+      coordinates: [
+        { valueX: 20, valueY: 20, valueByAxis: 1, isNull: false },
+        { valueX: 150, valueY: 50, valueByAxis: 2, isNull: false }
+      ]
+    }])
+    const focus = new ChartFocus(
+      {},
+      ref(canvas),
+      () => ({ direction: 'x', resolution: 1, width: 200, height: 100 }) as unknown as ChartScale,
+      () => ({ list }) as unknown as ChartSeries
+    )
+
+    focus.onPointerMove(pointer as MouseEvent)
+
+    expect(focus.focus.value?.index).toBe(1)
+    expect(focus.tooltipPosition.value).toEqual({ x: pointer.clientX, y: pointer.clientY })
+  })
+})
+
 describe('ChartFocus keyboard selection', () => {
   const createPoint = (valueX: number, valueY: number, valueByAxis = valueX) => ({ valueX, valueY, valueByAxis, isNull: false })
   const create = () => {

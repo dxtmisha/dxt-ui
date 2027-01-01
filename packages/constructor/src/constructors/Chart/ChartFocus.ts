@@ -141,7 +141,6 @@ export class ChartFocus {
       }
     }
 
-    const resolution = scale.resolution
     let positionX = active.x
     let positionY = active.y
 
@@ -172,9 +171,13 @@ export class ChartFocus {
       }
     }
 
+    const unit = this.getUnitSize(
+      isDomRuntime() ? this.canvasElement.value?.getBoundingClientRect() : undefined
+    )
+
     return {
-      x: positionX * resolution,
-      y: positionY * resolution
+      x: positionX * unit.x,
+      y: positionY * unit.y
     }
   })
 
@@ -423,11 +426,11 @@ export class ChartFocus {
       return
     }
 
-    const resolution = this.scale().resolution
+    const unit = this.getUnitSize(rectangle)
 
     this.keyboardFocus.value = undefined
-    this.pointerX.value = (clientX - rectangle.left) / resolution
-    this.pointerY.value = (clientY - rectangle.top) / resolution
+    this.pointerX.value = (clientX - rectangle.left) / unit.x
+    this.pointerY.value = (clientY - rectangle.top) / unit.y
 
     this.updateElementAtPoint(clientX, clientY)
     this.emitIfChanged()
@@ -489,6 +492,26 @@ export class ChartFocus {
    */
   protected getPrimaryKey(): 'valueX' | 'valueY' {
     return this.scale().direction === 'x' ? 'valueX' : 'valueY'
+  }
+
+  /**
+   * Returns the size of one viewBox unit in CSS pixels. The canvas may be stretched
+   * to a size other than the `width` and `height` props, so its real size comes first
+   * and `resolution` is used only while the canvas has no layout.
+   *
+   * Возвращает размер одной единицы viewBox в пикселях CSS. Область графика может быть
+   * растянута до размера, отличного от свойств `width` и `height`, поэтому сначала берётся
+   * её реальный размер, а `resolution` используется только пока разметка не рассчитана.
+   * @param rectangle canvas rectangle / прямоугольник области графика
+   * @returns unit size by axis / размер единицы по осям
+   */
+  protected getUnitSize(rectangle?: DOMRect): ChartPoint2D {
+    const { width, height, resolution } = this.scale()
+
+    return {
+      x: rectangle?.width && width ? rectangle.width / width : resolution,
+      y: rectangle?.height && height ? rectangle.height / height : resolution
+    }
   }
 
   /**
