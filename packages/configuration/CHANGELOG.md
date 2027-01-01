@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.5.0] - 2027-01-01
+
+### Added
+- **`vitePluginLicenses`**: Reports third-party dependency licenses, exported as `./vitePluginLicenses`.
+
+### Changed
+- `viteBasicBase` presets and `viteFigma` include the license report in their builds.
+
 ## [1.4.1] - 2027-01-01
 
 ### Changed

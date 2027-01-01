@@ -78,3 +78,17 @@ const messages = ref([
 ## 6. `ChatQuote`
 
 A quoted fragment. With `clickable` a click emits `click` (`ChatMessage` and `ChatComposer` set it for quotes with `messageId`); `removable` adds a remove button that emits `remove`. Neither fires when `disabled`.
+
+## 7. `ChatList` and `ChatListItem`
+
+- A row is a `button`, or an `a` with `href` / `to`; `selected` sets `aria-current`.
+- `ChatList` emits `select(id, item)` on every click and `update:selected(id)` only when the id changes; a `disabled` row emits neither.
+- `typing` replaces the preview with the typing text; `unread` above `0` adds a badge and a hidden status text.
+- `avatar` as a string is an image address; without an image the initials come from `name`. The avatar is decorative.
+- Slots of the list: `avatar`, `message`, `meta` (next to the time), `empty`. Shared row props go in `itemAttrs`.
+
+## 8. `ChatReactions` and `ChatDivider`
+
+- `ChatReactions` is a `group` of toggle chips (`aria-pressed`). Items with an empty `value` or `count: 0` are not rendered.
+- `select(value, selected)` and `add(event)` only report: open your own emoji picker on `add`. The add button needs `addable`.
+- `ChatDivider` has `role="separator"` named by its label. With a `default` slot and no label the role is dropped, so screen readers read the content.

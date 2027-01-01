@@ -1,6 +1,6 @@
 {
   "name": "@dxtmisha/video",
-  "private": true,
+  "private": false,
   "version": "0.1.0",
   "type": "module",
   "description": "Framework-agnostic headless video controller and embed library for direct video files and global/regional video hosting platforms.",

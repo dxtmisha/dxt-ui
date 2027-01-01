@@ -1,6 +1,6 @@
 ---
 name: ui-actions-feedback-content-and-media
-description: Usage of action, feedback, content, and media components (Button, Link, Chip, Alert, Result, Progress, Avatar, Price, ProductCard, Image, Gallery, Video, Formatted*) in UI libraries on @dxtmisha/constructor. Use when wiring buttons, chip selectors, alerts, progress, product cards, images, video, or formatted values.
+description: Usage of action, feedback, content, and media components (Button, Chip, Alert, Progress, ProductCard, Image, Gallery, CommentList, NotificationList, SocialList, Formatted*). Use when wiring buttons, alerts, product cards, media, comments, notifications, social links or formatted values.
 ---
 
 # Actions, Feedback, Content & Media Primitives
@@ -24,6 +24,8 @@ Practical guide for actions, feedback, content, commerce, media, and formatted v
 | Chips and marks | `Chip`, `ChipGroup`, `Tag`, `Badge`, `Avatar`, `Swatch`, `SelectionCard` |
 | Feedback | `Alert`, `Result`, `Placeholder`, `Progress`, `ProgressBar`, `Skeleton` |
 | Content | `Descriptions`, `Bullet`, `Timeline` |
+| Comments and notifications | `CommentList`, `NotificationList` |
+| Social links | `SocialList` |
 | Commerce | `Price`, `Rating`, `Quantity`, `ProductCard`, `CartItem` |
 | Media | `Icon`, `Image`, `ImageZoom`, `Gallery`, `Video` |
 | Formatted values | `FormattedDate`, `FormattedFileSize`, `FormattedGeo`, `FormattedList`, `FormattedName`, `FormattedNumber`, `FormattedPercent`, `FormattedPhone`, `FormattedPlural`, `FormattedUnit` |
@@ -38,6 +40,9 @@ Practical guide for actions, feedback, content, commerce, media, and formatted v
 | `BulletItem` | `Bullet` |
 | `CardMedia` | `ProductCard` |
 | `GalleryThumbnails` | `Gallery` |
+| `Comment` | `CommentList` |
+| `NotificationItem` | `NotificationList` |
+| `SocialItem` | `SocialList` |
 
 Behaviour — `@dxtmisha/constructor:constructor-actions-feedback-content-and-media-mechanics.md`.
 
@@ -211,3 +216,38 @@ const colorItems = [
 - `Icon` is hidden from screen readers unless `dynamic`; set `dynamic` with `aria-label` for an interactive one.
 - `Gallery` opens with `v-model:open` or `toOpen(index)` on its ref.
 - `ImageCrop`, `CropArea` — `ui-forms-inputs-validation-and-masks.md`; `ClockDial`, `ClockPeriod` — `ui-calendar-date-and-time.md`; `Cell` — `ui-data-tables-sort-filter-and-pagination.md`.
+
+---
+
+## Comments, Notifications and Social Links
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { UiCommentList, UiNotificationList, UiSocialList } from '@scope/ui-lib'
+
+const comments = ref([
+  { id: 1, authorName: 'Anna', content: 'Great', time: '10:24', likeable: true, replyable: true }
+])
+const notifications = ref([
+  { id: 1, headline: 'Order sent', time: '5 min', unread: true, removable: true }
+])
+
+const remove = (id: string | number): void => {
+  notifications.value = notifications.value.filter(item => item.id !== id)
+}
+const readAll = (): void => {
+  notifications.value = notifications.value.map(item => ({ ...item, unread: false }))
+}
+</script>
+
+<template>
+  <UiCommentList :list="comments" aria-label="Comments" />
+  <UiNotificationList :list="notifications" @remove="remove" @read-all="readAll" />
+  <UiSocialList :list="[{ type: 'github', value: 'vuejs' }]" aria-label="Social networks" />
+</template>
+```
+
+- `CommentList` and `NotificationList` do not change `list`: handle `like`, `reply`, `edit`, `remove`, `select`, `readAll` yourself.
+- Comment actions appear only with `likeable`, `replyable`, `editable`, `removable`.
+- Nested comments go in `replies`; levels deeper than `maxDepth` (`2`) are shown on the last level.

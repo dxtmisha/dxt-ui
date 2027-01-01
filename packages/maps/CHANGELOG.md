@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file.
 - Reorganized provider implementations into dedicated subdirectories (`abstract/`, `vector/`, `google/`, `osm/`, `mapbox/`, `yandex/`, `twogis/`, `amap/`, `baidu/`, `goong/`, `vietmap/`).
 
 ### Added
+- **Attribution**: OpenStreetMap views show the credits of the active tile layer.
 - **Configuration & Service Hooks**:
   - `initMaps(options)` master initializer supporting either a single map provider string or a country-to-provider map (`{ default, VN, RU, CN, ... }`), per-provider options, custom provider factory definitions (`customProviders`), shared loader/view defaults, place rules, and error center.
   - `MapConfig` static configuration storage class with `Geo.getCountry()` dynamic resolution, custom provider registry (`addCustomProvider`, `addCustomProviders`, `removeCustomProvider`, `setCustomProviders`), atomic validation, defensive cloning, and revision-based cache invalidation.

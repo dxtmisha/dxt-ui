@@ -1,6 +1,6 @@
 ---
 name: d1-vue-ui-component-catalog-and-usage
-description: Catalog of all 224 @dxtmisha/d1 Vue 3 components (D1Page, D1Grid, D1Block, D1Cell, D1Button, D1Input, D1Table, D1Modal, etc.) with links to usage, props, validation and A11y guides. Use when choosing an existing design-system component or looking up component usage.
+description: Catalog of @dxtmisha/d1 Vue 3 components (D1Page, D1Grid, D1Block, D1Cell, D1Button, D1Input, D1Table, D1Modal, etc.) with links to usage, props, validation and A11y guides. Use when choosing an existing design-system component or looking up component usage.
 ---
 
 # Components Catalog (`@dxtmisha/d1`)
@@ -15,6 +15,8 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 
 - **`D1Page`**: Top-level page root container (defaults to `<main>`) wrapping primary view content.
 - **`D1PageArea`**: Renders the next area level under its parent (`page` → `D1Section`, `section` → `D1Block`, `block` → `D1Group`).
+- **`D1PageMain`**: Bare `<main>` landmark that sets the `page` area, without a heading.
+- **`D1Footer`**: `<footer>` landmark that sets the `footer` area, optional top divider.
 - **`D1Area`**: Dynamic slot switcher driven by injected `"area"` context.
 - **`D1Container`**: Layout wrapper constraining content width with configurable horizontal alignment.
 - **`D1Grid`**: Responsive CSS Grid container (12 columns by default) for multi-column layouts.
@@ -155,6 +157,12 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 - **`D1Accordion`**: Collapsible disclosure container with smooth height transition via `D1MotionTransform`.
 - **`D1Descriptions`**: Key-value list of specifications or order details.
 - **`D1Timeline`**: Ordered history of events.
+- **`D1CommentList`**: Threaded list of comments with actions.
+- **`D1Comment`**: One comment with author, actions and replies.
+- **`D1NotificationList`**: Notification feed with a read-all button.
+- **`D1NotificationItem`**: One notification, clickable and removable.
+- **`D1SocialList`**: Row of social network links.
+- **`D1SocialItem`**: One social network link with its icon.
 - **`D1Table`**: Semantic HTML `<table>` data table with headers, sorting, and row/cell orchestration.
 - **`D1TableRecord`**: `<tr>` row orchestrator mapping column indexes to `D1TableItem` / `D1TableHeaderItem`.
 - **`D1TableItem`**: Standard `<td>` table cell with label, description, alignment, and dividers.
@@ -228,6 +236,10 @@ Concise index of all `@dxtmisha/d1` components grouped by role. Import from `@dx
 - **`D1ChatComposer`**: Message input with attachments, quotes and send or stop button.
 - **`D1ChatChoices`**: Question with answer options (single, multiple, confirm, custom).
 - **`D1ChatQuote`**: Quoted message.
+- **`D1ChatList`**: List of conversations with unread counters and selection.
+- **`D1ChatListItem`**: One conversation row with avatar, preview and time.
+- **`D1ChatReactions`**: Reaction chips with an add button.
+- **`D1ChatDivider`**: Date or unread separator in a message list.
 
 ---
 

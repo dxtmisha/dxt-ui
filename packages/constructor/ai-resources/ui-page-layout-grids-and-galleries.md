@@ -1,6 +1,6 @@
 ---
 name: ui-page-layout-grids-and-galleries
-description: Page layout components (Page, Section, Block, Group, PageArea, Area), grids (Container, Grid, GridItem, Surface, Panel, Bleed, WidgetGrid), and galleries (`Collage`, `CollageItem`, `CollageBar`) in UI libraries on @dxtmisha/constructor. Use when structuring pages, nesting sections, building grids or widget dashboards, or rendering image collages.
+description: Page layout (Page, PageMain, Footer, Section, Block, Group, Area), grids (Container, Grid, GridItem, Surface, Panel, Bleed, WidgetGrid), and galleries (`Collage`, `CollageItem`, `CollageBar`) in UI libraries on @dxtmisha/constructor. Use when structuring pages, nesting sections, building grids or widget dashboards, or rendering image collages.
 ---
 
 # Layout Containers, Grids & Galleries
@@ -21,6 +21,7 @@ Practical guide for composing page landmarks, semantic area hierarchies, 12-colu
 | Area | Constructors |
 | :--- | :--- |
 | Page hierarchy | `Page`, `Section`, `Block`, `Group`, `PageArea`, `Area` |
+| Page landmarks | `PageMain`, `Footer` |
 | Containers and grid | `Container`, `Grid`, `Bleed`, `Divider`, `Surface`, `Panel` |
 | Dashboards | `WidgetGrid` |
 | Galleries | `Collage` |
@@ -41,6 +42,18 @@ Behaviour — `@dxtmisha/constructor:constructor-page-layout-mechanics.md`.
 Related guides: `@dxtmisha/constructor:ui-data-tables-sort-filter-and-pagination.md`, `@dxtmisha/constructor:ui-scrollbar-sticky-and-headroom-controllers.md`, `@dxtmisha/functional:ui-skeleton-loading-states.md`, `@dxtmisha/functional:a11y-web-ui-accessibility-wcag-and-aria.md`.
 
 ---
+
+## Page Landmarks (`PageMain`, `Footer`)
+
+- `PageMain` is a bare `<main>` with area `page`, without a heading. Use `Page` when the page needs its own headline.
+- `Footer` is a `<footer>` with area `footer`; `divider` draws a top line.
+
+```vue
+<UiPageMain>
+  <UiSection label="Highlights" />
+</UiPageMain>
+<UiFooter divider>Footer content</UiFooter>
+```
 
 ## 1. Semantic Area Hierarchy (`Page`, `Section`, `Block`, `Group`, `PageArea`, `Area`)
 

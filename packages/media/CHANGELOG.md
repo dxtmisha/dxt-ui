@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.1] - 2027-01-01
+
+### Added
+- **License notices**: Attribution and licenses of the bundled assets in `licenses/`, included in the package.
+
 ## [1.3.0] - 2027-01-01
 
 ### Added

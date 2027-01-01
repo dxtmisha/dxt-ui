@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/ui-chat.md",
-  "md5": "79a3b58df0620f8487ef102d4900b69d",
+  "md5": "2d8a0d1063f47531dab845476284ade1",
   "name": "Chat",
-  "description": "Chat and AI assistant screens (`Chat`, `ChatMessage`, `ChatComposer`, `ChatChoices`, `ChatQuote`). Use when building messengers, support chats, AI dialogs, message inputs or answer options."
+  "description": "Chat and AI assistant screens (`Chat`, `ChatComposer`, `ChatChoices`, `ChatList`, `ChatReactions`, `ChatDivider`). Use when building messengers, dialog lists, support chats, AI dialogs, message inputs, reactions or answer options."
 }

@@ -34,7 +34,12 @@
     "window",
     "mask",
     "snackbar",
-    "pagination"
+    "pagination",
+    "chat",
+    "comment",
+    "notification",
+    "footer",
+    "social-links"
   ],
   "author": "dxtmisha@gmail.com",
   "license": "MIT",

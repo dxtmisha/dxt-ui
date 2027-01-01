@@ -1,6 +1,6 @@
 ---
 name: constructor-actions-feedback-content-and-media-mechanics
-description: Behaviour of buttons, badges, alerts, loaders, images, gallery, video, quantity, cards and formatted values. Use when building on these constructors or debugging them. For the component catalog use `ui-actions-feedback-content-and-media.md`.
+description: Behaviour of buttons, badges, alerts, loaders, images, gallery, video, quantity, cards, comments, notifications, social links and formatted values. Use when building on these constructors or debugging them. For the component catalog use `ui-actions-feedback-content-and-media.md`.
 ---
 
 # Actions, Feedback, Content and Media Mechanics (`@dxtmisha/constructor`)
@@ -84,3 +84,19 @@ Give short operations a `Progress` — the delay prevents flashing.
 - `FormattedDate`, `FormattedFileSize`, `FormattedGeo`, `FormattedList`, `FormattedName`, `FormattedNumber`, `FormattedPercent`, `FormattedPhone`, `FormattedPlural`, `FormattedUnit` render a value by locale.
 - A bad input shows `valueInvalid`. Use them instead of formatting in the template.
 - `FormattedDate` renders a `time` element; before mount it shows the ISO value (safe for SSR).
+
+## 9. Comments and Notifications
+
+- `Comment` is an `article`. `like` gives the next state and the `id`; `likes` and `liked` change only through props. A rating is shown only when the rating props are filled.
+- `CommentList` removes nothing by itself. On `remove` it keeps the focus inside the list, so update `list` in the handler.
+- `NotificationItem` is clickable as a `button`, or an `a` with `href` / `to`; the remove button needs `removable`. `autoHide` hides the row itself after `remove`.
+- `NotificationList` shows the read-all button only while some item is `unread`; `headerHide` drops the whole header, `readAllHide` only the button.
+- `NotificationList` with `autoHide` (list, `itemAttrs` or item) hides removed rows locally; an id that leaves `list` is forgotten.
+
+## 10. Social Links
+
+- `SocialItem` builds the address from `type` and `value`; `href` wins, and a dangerous protocol is rejected.
+- Without an address it renders a `span`. Networks that only give a username never become a relative link.
+- The icon comes from `type`; without an icon the network name is the visible label.
+- `target` is `_blank` by default and adds `rel="noopener noreferrer"`.
+- `SocialList` has `role="group"` only when it is named by `ariaLabel` or `ariaLabelledby`.

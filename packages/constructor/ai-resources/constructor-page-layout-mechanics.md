@@ -8,6 +8,7 @@ description: Layout mechanics — area context, Block family, grid, bleed, colla
 ## 1. Area Context
 
 - `Page`, `Section`, `Block`, `Group`, `Container` publish their `area` downward (`AreaInclude`, `setAreaValue`).
+- `PageMain` (`page`) and `Footer` (`footer`) publish it too; they are plain wrappers with a `tag`.
 - Children read it with `getAreaValue()`: `PageArea` picks the next level (`container` → page, `page` → section, `section` → block, `block` → group), `Area` renders the slot named after the area.
 - `Page`, `Section`, `Group` are `Block` with other defaults: `tag` (`main`, `section`, `div`), `tagHeader` (`h1`, `h2`, `h4`; `Block` — `div`, `h3`). Change `tagHeader` to keep the heading order.
 - `Block` elements: `__headline`, `__header`, `__description`, `__body`. Its heading is `Header` (`__label`, `__caption`, `__icon`), which also works alone.

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.9.0] - 2027-01-01
+
+### Added
+- Descriptions, MDX documentation and stories for `ChatDivider`, `ChatList`, `ChatListItem`, `ChatReactions`, `Comment`, `CommentList`, `Footer`, `NotificationItem`, `NotificationList`, `PageMain`, `SocialItem`, `SocialList`.
+
+### Changed
+- Updated `Window` descriptions and example images.
+
 ## [1.8.0] - 2027-01-01
 
 ### Added

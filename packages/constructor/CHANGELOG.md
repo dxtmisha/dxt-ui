@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
 - **Formatted values**: `FormattedDate`, `FormattedFileSize`, `FormattedGeo`, `FormattedList`, `FormattedName`, `FormattedPercent`, `FormattedPhone`, `FormattedPlural`.
 - **Commerce and content**: `CardMedia`, `CartItem`, `ProductCard`, `Price`, `Quantity`, `Rating`, `Descriptions`, `Result`, `SelectionCard`, `Steps`, `Swatch`, `Tag`, `Timeline`.
 - **Layout, media and navigation**: `Carousel`, `CarouselMultiple`, `Drawer`, `Gallery`, `GalleryThumbnails`, `ImageZoom`, `InputCountry`, `InputLanguage`, `Link`, `MotionFade`, `MotionScroll`, `NavigationPanel`, `Panel`, `Sidebar`, `Snippet`, `Video`, `Widget`, `WidgetGrid`.
+- **Chat lists**: `ChatList`, `ChatListItem`, `ChatReactions`, `ChatDivider`.
+- **Comments and notifications**: `Comment`, `CommentList`, `NotificationItem`, `NotificationList`.
+- **Page and social**: `PageMain`, `Footer`, `SocialList`, `SocialItem`.
 - **Skills**: Mechanics guides in `ai-resources/`.
 
 ### Changed

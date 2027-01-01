@@ -24,7 +24,7 @@
 
 - [ai-types.md](ai-types.md): Comprehensive TypeScript reference with all constructor signatures and `@keywords`.
 - [ai-developer.md](ai-developer.md): Architectural developer guidelines and constructor implementation rules.
-- [ai-resources/constructor-actions-feedback-content-and-media-mechanics.md](ai-resources/constructor-actions-feedback-content-and-media-mechanics.md): Behaviour of buttons, badges, alerts, loaders, images, gallery, video, quantity, cards and formatted values.
+- [ai-resources/constructor-actions-feedback-content-and-media-mechanics.md](ai-resources/constructor-actions-feedback-content-and-media-mechanics.md): Behaviour of buttons, badges, alerts, loaders, images, gallery, video, quantity, cards, comments, notifications, social links and formatted values.
 - [ai-resources/constructor-architecture-and-scaffolding.md](ai-resources/constructor-architecture-and-scaffolding.md): Constructor Architecture & Scaffolding Guide.
 - [ai-resources/constructor-calendar-mechanics.md](ai-resources/constructor-calendar-mechanics.md): Calendar and time mechanics — value formats, ranges, disabled dates, keyboard, picker draft and confirm, input windows, event board, SSR.
 - [ai-resources/constructor-charts-mechanics.md](ai-resources/constructor-charts-mechanics.md): Chart mechanics — data and series registration, sizing, focus, tooltip, legend and select events, empty and skeleton states.
@@ -48,16 +48,16 @@
 - [ai-resources/constructor-vite-vue-ssr-design-system-setup.md](ai-resources/constructor-vite-vue-ssr-design-system-setup.md): Vite Plugin, App Setup, Media & Project Configuration Guide.
 - [ai-resources/constructor-write-component-group-skills.md](ai-resources/constructor-write-component-group-skills.md): Writing `ui-*` usage skills and `constructor-*-mechanics` skills for groups of @dxtmisha/constructor components.
 - [ai-resources/constructor-write-design-system-skills.md](ai-resources/constructor-write-design-system-skills.md): Which `ai-resources` skills a design-system library built on @dxtmisha/constructor needs (tokens, utility classes, app setup, component catalog, as in @dxtmisha/d1) and how to write them.
-- [ai-resources/ui-actions-feedback-content-and-media.md](ai-resources/ui-actions-feedback-content-and-media.md): Actions, Feedback, Content & Media Primitives.
+- [ai-resources/ui-actions-feedback-content-and-media.md](ai-resources/ui-actions-feedback-content-and-media.md): Usage of action, feedback, content, and media components (Button, Chip, Alert, Progress, ProductCard, Image, Gallery, CommentList, NotificationList, SocialList, Formatted*).
 - [ai-resources/ui-calendar-date-and-time.md](ai-resources/ui-calendar-date-and-time.md): Dates and time (`Calendar*`, `CalendarBoard*`, `DatePicker`, `TimePicker`, `InputDate`, `InputTime`, `Clock*`).
 - [ai-resources/ui-charts-and-graphs.md](ai-resources/ui-charts-and-graphs.md): Charts (`Chart`, `ChartSeries*`, `ChartAxis`, `ChartGrid`, `ChartLegend`, `ChartTooltip`, `ChartSparkline`, `Chart*Simple` pie, gauge, radar, bar, funnel, treemap).
-- [ai-resources/ui-chat.md](ai-resources/ui-chat.md): Chat and AI assistant screens (`Chat`, `ChatMessage`, `ChatComposer`, `ChatChoices`, `ChatQuote`).
+- [ai-resources/ui-chat.md](ai-resources/ui-chat.md): Chat and AI assistant screens (`Chat`, `ChatComposer`, `ChatChoices`, `ChatList`, `ChatReactions`, `ChatDivider`).
 - [ai-resources/ui-data-tables-sort-filter-and-pagination.md](ai-resources/ui-data-tables-sort-filter-and-pagination.md): Data Tables (`Table` & `TableFlex`).
 - [ai-resources/ui-forms-inputs-validation-and-masks.md](ai-resources/ui-forms-inputs-validation-and-masks.md): Forms, Fields, Validation & Input Masks.
 - [ai-resources/ui-maps.md](ai-resources/ui-maps.md): Maps (`Map`, `MapControls`, `MapControlZoom`, `MapControlGeolocation`, `MapControlMapType`, `MapControlScale`, `MapControlSearch`, `MapMarker`, `MapOverlay`).
 - [ai-resources/ui-motion-drag-selection-and-environment-wrappers.md](ai-resources/ui-motion-drag-selection-and-environment-wrappers.md): Motion, Drag, Selection & Environment Wrappers.
 - [ai-resources/ui-overlays-menus-and-list-architecture.md](ai-resources/ui-overlays-menus-and-list-architecture.md): Overlays, Menus & Lists Architecture Guide.
-- [ai-resources/ui-page-layout-grids-and-galleries.md](ai-resources/ui-page-layout-grids-and-galleries.md): Layout Containers, Grids & Galleries.
+- [ai-resources/ui-page-layout-grids-and-galleries.md](ai-resources/ui-page-layout-grids-and-galleries.md): Page layout (Page, PageMain, Footer, Section, Block, Group, Area), grids (Container, Grid, GridItem, Surface, Panel, Bleed, WidgetGrid), and galleries (`Collage`, `CollageItem`, `CollageBar`) in UI libraries on @dxtmisha/constructor.
 - [ai-resources/ui-scrollbar-sticky-and-headroom-controllers.md](ai-resources/ui-scrollbar-sticky-and-headroom-controllers.md): Scroll, Sticky & Headroom Controllers.
 - [ai-resources/ui-scss-color-palette-and-opacity.md](ai-resources/ui-scss-color-palette-and-opacity.md): UI Color, Palette & Opacity Styling Guide.
 - [ai-resources/ui-tabs-accordions-navigation-and-pagination.md](ai-resources/ui-tabs-accordions-navigation-and-pagination.md): Navigation, Tabs, Accordions & Pagination.

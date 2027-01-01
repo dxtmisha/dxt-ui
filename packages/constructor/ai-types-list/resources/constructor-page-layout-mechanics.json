@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/constructor-page-layout-mechanics.md",
-  "md5": "2b313fe763bd4e639b3210deb8697d46",
+  "md5": "cd13831ac42a6ed46e537c117a10fd02",
   "name": "Page Layout Mechanics (`@dxtmisha/constructor`)",
   "description": "Layout mechanics — area context, Block family, grid, bleed, collage, widget grid, snippet. Use when building on layout constructors or when nested blocks render the wrong tag or level. For the catalog use `ui-page-layout-grids-and-galleries.md`."
 }

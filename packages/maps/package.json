@@ -1,6 +1,6 @@
 {
   "name": "@dxtmisha/maps",
-  "private": true,
+  "private": false,
   "version": "0.2.0",
   "type": "module",
   "description": "Framework-agnostic maps library for DXT UI with unified abstractions for map views, markers, overlays, places autocomplete, geocoding, geolocation, coordinate conversions, and 9 global/regional providers.",

@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - **New components**: D1 versions of the calendar, time, chart, chat, map, formatted value, commerce, layout, media and navigation constructors added in `@dxtmisha/constructor` 2.6.0.
+- **Chat, comments, notifications and page**: `D1ChatList`, `D1ChatListItem`, `D1ChatReactions`, `D1ChatDivider`, `D1Comment`, `D1CommentList`, `D1NotificationItem`, `D1NotificationList`, `D1PageMain`, `D1Footer`, `D1SocialList`, `D1SocialItem`.
+- **License notices**: Third-party asset notices in `licenses/`, included in the package.
 
 ### Changed
 - Synchronized design tokens, generated components, stories, documentation and `ai-resources/`.

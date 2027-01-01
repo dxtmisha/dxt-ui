@@ -1,6 +1,6 @@
 {
   "path": "ai-resources/constructor-actions-feedback-content-and-media-mechanics.md",
-  "md5": "a673d493b52c189c94f94abf1991e3ee",
+  "md5": "f1a6325e6a1f57626bf237c58ea0f48a",
   "name": "Actions, Feedback, Content and Media Mechanics (`@dxtmisha/constructor`)",
-  "description": "Behaviour of buttons, badges, alerts, loaders, images, gallery, video, quantity, cards and formatted values. Use when building on these constructors or debugging them. For the component catalog use `ui-actions-feedback-content-and-media.md`."
+  "description": "Behaviour of buttons, badges, alerts, loaders, images, gallery, video, quantity, cards, comments, notifications, social links and formatted values. Use when building on these constructors or debugging them. For the component catalog use `ui-actions-feedback-content-and-media.md`."
 }
